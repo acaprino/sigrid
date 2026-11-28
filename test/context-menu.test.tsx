@@ -137,7 +137,8 @@ test('the Menu key and Shift+F10 open it for the thing with the focus; Escape cl
     expect(screen.getAllByRole('menu')).toHaveLength(1)
     fireEvent.keyDown(screen.getByRole('menuitem'), { key: 'Escape' })
     await waitFor(() => expect(menu()).toBeNull())
-    expect(document.activeElement).toBe(row)
+    // The menu gives the focus back from a microtask after it closes, which may come after the card has left.
+    await waitFor(() => expect(document.activeElement).toBe(row))
   }
   // F10 alone, or with Control, is not the menu.
   fireEvent.keyDown(row, { key: 'F10' })
