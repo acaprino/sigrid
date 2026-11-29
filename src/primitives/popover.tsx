@@ -19,6 +19,7 @@ import { useEntrance } from "../internal/motion"
 import { useMergedRef } from "../lib/refs"
 import { inToasts } from "../internal/overlay"
 import { OverlayPortal } from "../internal/portal"
+import { SharedTriggerIdContext } from "../internal/trigger-id"
 import { Tooltip } from "./tooltip"
 
 type Side = "top" | "right" | "bottom" | "left"
@@ -181,11 +182,19 @@ function PopoverTrigger({ asChild, children, hint, animated, ...props }: Popover
       {children}
     </PopoverPrimitive.Trigger>
   )
-  if (hint === undefined) return trigger
+  // A hint inside the button (a `ToolbarButton` that shows an icon alone) takes the popover's id for the button too. The
+  // provider is the outermost element: a trigger with `asChild` hands its attributes to the element it wraps, which
+  // a provider would drop.
   return (
-    <Tooltip label={hint} animated={animated} triggerId={ctx?.triggerId}>
-      {trigger}
-    </Tooltip>
+    <SharedTriggerIdContext.Provider value={ctx?.triggerId}>
+      {hint === undefined ? (
+        trigger
+      ) : (
+        <Tooltip label={hint} animated={animated} triggerId={ctx?.triggerId}>
+          {trigger}
+        </Tooltip>
+      )}
+    </SharedTriggerIdContext.Provider>
   )
 }
 

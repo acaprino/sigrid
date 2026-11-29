@@ -16,6 +16,7 @@ import { GROUP_LABEL, LIST_CARD, LIST_ROW, ROW_POPUP_OPEN } from "../lib/rows"
 import { useEntrance } from "../internal/motion"
 import { useMergedRef } from "../lib/refs"
 import { OverlayPortal } from "../internal/portal"
+import { SharedTriggerIdContext } from "../internal/trigger-id"
 import { Tooltip } from "./tooltip"
 
 type Side = "top" | "right" | "bottom" | "left"
@@ -187,11 +188,19 @@ function DropdownMenuTrigger({ asChild, children, hint, hintShortcut, animated, 
       {children}
     </Menu.Trigger>
   )
-  if (hint === undefined) return trigger
+  // A hint inside the button (a `ToolbarButton` that shows an icon alone) takes the menu's id for the button too. The
+  // provider is the outermost element: a trigger with `asChild` hands its attributes to the element it wraps, which
+  // a provider would drop.
   return (
-    <Tooltip label={hint} shortcut={hintShortcut} animated={animated} triggerId={ctx?.triggerId}>
-      {trigger}
-    </Tooltip>
+    <SharedTriggerIdContext.Provider value={ctx?.triggerId}>
+      {hint === undefined ? (
+        trigger
+      ) : (
+        <Tooltip label={hint} shortcut={hintShortcut} animated={animated} triggerId={ctx?.triggerId}>
+          {trigger}
+        </Tooltip>
+      )}
+    </SharedTriggerIdContext.Provider>
   )
 }
 

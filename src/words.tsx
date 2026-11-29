@@ -485,6 +485,15 @@ export interface Words {
     readonly next: string
     readonly count: (position: number, total: number) => string
   }
+  readonly toolbar: {
+    /**
+     * A `ToolbarPager`: the names of its two buttons when the app gives none, and where the open item is among the
+     * others («2 of 6»).
+     */
+    readonly previous: string
+    readonly next: string
+    readonly count: (position: number, total: number) => string
+  }
   readonly onThisPage: {
     /** The name of the index of a reading page's sections (`OnThisPage`). */
     readonly label: string
@@ -877,6 +886,11 @@ export const DEFAULT_WORDS: Words = {
   lightbox: {
     previous: 'Previous picture',
     next: 'Next picture',
+    count: (position, total) => `${position} of ${total}`,
+  },
+  toolbar: {
+    previous: 'Previous',
+    next: 'Next',
     count: (position, total) => `${position} of ${total}`,
   },
   onThisPage: { label: 'On this page' },

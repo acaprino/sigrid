@@ -13,4 +13,4 @@ export { Sidebar, SidebarGroup, type SidebarGroupProps, type SidebarProps } from
 export { SidebarRow, type SidebarRowProps } from './layout/sidebar-row'
 export { TitleBar, TitleBarDragContext, TitleBarSizeContext, WindowControls, type TitleBarDragProps, type TitleBarProps, type WindowControlsProps } from './layout/title-bar'
 export { SplitPane, type SplitPaneProps } from './layout/split-pane'
-export { Toolbar, ToolbarBrand, brandInitial, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator, ToolbarSpacer, ToolbarTab, ToolbarTabs, ToolbarTitle, type ToolbarBrandProps, type ToolbarButtonProps, type ToolbarGroupProps, type ToolbarProps, type ToolbarSearchProps, type ToolbarTabProps, type ToolbarTabsProps } from './layout/toolbar'
+export { Toolbar, ToolbarBrand, brandInitial, ToolbarButton, ToolbarGroup, ToolbarPager, ToolbarSearch, ToolbarSeparator, ToolbarSpacer, ToolbarTab, ToolbarTabs, ToolbarTitle, type ToolbarBrandProps, type ToolbarButtonProps, type ToolbarGroupProps, type ToolbarPagerProps, type ToolbarProps, type ToolbarSearchProps, type ToolbarTabProps, type ToolbarTabsProps } from './layout/toolbar'

@@ -18,11 +18,17 @@
 //   word), or small in the status bar (`size="sm"` in the `footer`).
 // - A button with a word shows its `shortcut` after the word, as plain text («Commands Ctrl K»): the way into the
 //   command palette.
+// - `ToolbarPager` is where the open item stands among the others («2 of 6») with the buttons to the one before and
+//   the one after: a reader of messages, of results, of documents. At the ends the button that leads nowhere is
+//   disabled (still in the arrows' path).
 // - `ToolbarSeparator`, `ToolbarGroup`, `ToolbarTitle` and `ToolbarSpacer` lay the row out. Inside a `TitleBar` the
 //   root, the title and the spacers also carry the bar's drag attributes, so the empty parts of the bar move the window.
 // Short of room the bar gives way in fixed steps, measured on the toolbar itself and not on the screen (a container
 // query, as Imago's frame does: a window half-snapped is narrow on a wide screen). Under 448px a button with an icon
 // and a word keeps the icon alone, and the search shown as a field is its magnifier; under 256px the title goes.
+// Wider than that, the bar also measures its tools: when they do not fit in its width (long words, a language with
+// longer ones, many tools) the words give way the same way, and come back when the bar is again as wide as they
+// need. With `wrap`, a bar whose icons alone still do not fit goes on to a second row instead of being cut.
 // What the user needs to act (the buttons) is never what gives way.
 // The tools keep their places from one page or state to the next (the owner's rule, above all on a phone): a tool that
 // a view lacks keeps its place, empty (`absent`), and a view's word is as wide chosen as not. What grows (a search that
@@ -32,7 +38,7 @@
 // «Edit», «View») make the menu bar of such a program out of the same parts.
 // Icons are the app's (an `Icon`, or any 16px drawing); the magnifier is functional chrome, as in `SearchField`.
 import * as React from "react"
-import { ChevronRight } from "../internal/sigrid-icons"
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "../internal/sigrid-icons"
 import { Icon } from "../icons"
 import { cn, isEmptyNode } from "../lib/utils"
 import { KEY_CAP } from "../primitives/kbd"
@@ -42,6 +48,7 @@ import { buttonVariants } from "../primitives/button"
 import { SearchField } from "../components/search-field"
 import { Tooltip } from "../primitives/tooltip"
 import { TitleBarDragContext, TitleBarSizeContext } from "./title-bar"
+import { useWords } from "../words"
 
 /** The size of the toolbar around: its buttons, its search and its brand read it. */
 const ToolbarSizeContext = React.createContext<"md" | "sm">("md")
@@ -54,8 +61,32 @@ export type ToolbarProps = {
    * program. Absent: `sm` in a compact `TitleBar`, `md` elsewhere.
    */
   size?: "md" | "sm" | undefined
+  /**
+   * The last step short of room: when the tools do not fit even with their words gone, the row goes on to a second
+   * one instead of being cut (a reader's bar on a narrow window). Off: one row, always.
+   */
+  wrap?: boolean | undefined
   className?: string | undefined
   children?: React.ReactNode
+}
+
+/**
+ * The width the items of the bar take in one row: each as wide as it is drawn (a spacer as its least), the gaps
+ * between them and the bar's own padding. Not the bar's scroll width, which a row that wraps does not show.
+ */
+function rowWidth(el: HTMLElement): number {
+  const style = getComputedStyle(el)
+  const gap = parseFloat(style.columnGap) || 0
+  let width = (parseFloat(style.paddingInlineStart) || 0) + (parseFloat(style.paddingInlineEnd) || 0)
+  let items = 0
+  for (const child of Array.from(el.children)) {
+    if (!(child instanceof HTMLElement)) continue
+    const own = getComputedStyle(child)
+    if (own.display === "none") continue
+    width += (child.dataset["slot"] === "toolbar-spacer" ? parseFloat(own.minWidth) || 0 : child.getBoundingClientRect().width) + (items > 0 ? gap : 0)
+    items++
+  }
+  return width
 }
 
 const NAV_SELECTOR = "[data-toolbar-nav]"
@@ -66,11 +97,36 @@ function navItems(root: HTMLElement): HTMLElement[] {
   )
 }
 
-function Toolbar({ size, className, children, ...props }: ToolbarProps) {
+function Toolbar({ size, wrap = false, className, children, ...props }: ToolbarProps) {
   const drag = React.useContext(TitleBarDragContext)
   const bar = React.useContext(TitleBarSizeContext)
   const own = size ?? (bar === "compact" ? "sm" : "md")
   const root = React.useRef<HTMLDivElement>(null)
+  // The words give way while the tools do not fit (`data-tight`); `roomy` is the width they needed when they went,
+  // and they come back once the bar is that wide again. Measured on every change of the bar's size or of a tool's
+  // (a word in another language); a bar that is not laid out (no width) is left as it is.
+  const [tight, setTight] = React.useState(false)
+  const roomy = React.useRef(0)
+  React.useLayoutEffect(() => {
+    const el = root.current
+    if (!el || typeof ResizeObserver === "undefined") return
+    const measure = () => {
+      const width = el.clientWidth
+      if (width === 0) return
+      if (!tight) {
+        const needed = rowWidth(el)
+        if (needed > width + 0.5) {
+          roomy.current = needed
+          setTight(true)
+        }
+      } else if (width >= roomy.current) setTight(false)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    for (const child of Array.from(el.children)) observer.observe(child)
+    return () => observer.disconnect()
+  })
 
   // Keep a single Tab stop across the toolbar's visible items: active element first, then existing tabIndex 0, then first item.
   React.useLayoutEffect(() => {
@@ -120,11 +176,12 @@ function Toolbar({ size, className, children, ...props }: ToolbarProps) {
       aria-orientation="horizontal"
       data-slot="toolbar"
       data-size={own}
+      data-tight={tight ? "" : undefined}
       onFocusCapture={onFocusCapture}
       onKeyDown={onKeyDown}
       {...drag}
       {...props}
-      className={cn("@container/toolbar flex min-w-0 flex-1 items-center self-stretch", own === "sm" ? "gap-0.5" : "gap-1", className)}
+      className={cn("group/toolbar @container/toolbar flex min-w-0 flex-1 items-center self-stretch", wrap && "flex-wrap gap-y-1", own === "sm" ? "gap-x-0.5" : "gap-x-1", className)}
     >
       <ToolbarSizeContext.Provider value={own}>{children}</ToolbarSizeContext.Provider>
     </div>
@@ -162,8 +219,8 @@ export type ToolbarButtonProps = Omit<React.ComponentProps<"button">, "aria-labe
 // A switch that is on has the selection tint and its ink; a disabled item stays in the arrows' path, dimmed.
 const ITEM = "aria-pressed:bg-selected aria-pressed:text-selected-ink data-disabled:pointer-events-none data-disabled:opacity-50"
 
-/** Gone while the toolbar is under 448px wide. */
-const NARROW_GONE = "@max-md/toolbar:hidden"
+/** Gone while the toolbar is under 448px wide, or while its tools do not fit (`data-tight`). */
+const NARROW_GONE = "@max-md/toolbar:hidden group-data-[tight]/toolbar:hidden"
 
 // The quiet button of a bar: the outline button with the muted ink, and its hairline kept where a theme's strong
 // control borders would replace it (one attribute heavier than that rule, which sits in `:where()`).
@@ -403,6 +460,48 @@ function ToolbarSpacer({ className }: { className?: string | undefined }) {
   return <span data-slot="toolbar-spacer" aria-hidden="true" {...drag} className={cn("min-w-2 flex-1 self-stretch", className)} />
 }
 
+export type ToolbarPagerProps = {
+  /** Where the open item stands, from 1. */
+  position: number
+  /** How many items there are. */
+  total: number
+  /** Opens the item before; the button is disabled on the first. */
+  onPrevious: () => void
+  /** Opens the item after; the button is disabled on the last. */
+  onNext: () => void
+  /** The names of the two buttons, for what the app shows («Previous message»). Default: the toolkit's words. */
+  previousLabel?: string | undefined
+  nextLabel?: string | undefined
+  /** The keys that do the same, shown in the hints («↑», «↓»). */
+  previousShortcut?: string | undefined
+  nextShortcut?: string | undefined
+  /** `vertical` (the default): items of a list, one under the other (up and down); `horizontal`: pages side by side. */
+  direction?: "vertical" | "horizontal" | undefined
+  className?: string | undefined
+}
+
+/**
+ * Where the open item stands among the others («2 of 6», in the words of the toolkit: `words.toolbar.count`), and
+ * the buttons to the one before and the one after. The place is read out when it changes.
+ */
+function ToolbarPager({ position, total, onPrevious, onNext, previousLabel, nextLabel, previousShortcut, nextShortcut, direction = "vertical", className }: ToolbarPagerProps) {
+  const words = useWords().toolbar
+  const vertical = direction === "vertical"
+  const Before = vertical ? ChevronUp : ChevronLeft
+  const After = vertical ? ChevronDown : ChevronRight
+  // Pages side by side mirror in a language written from the right; a list does not.
+  const mirror = vertical ? undefined : "rtl:-scale-x-100"
+  return (
+    <span data-slot="toolbar-pager" className={cn("flex shrink-0 items-center gap-0.5", className)}>
+      <span data-slot="toolbar-pager-count" aria-live="polite" aria-atomic="true" className="whitespace-nowrap px-1 text-xs text-ink-mute tabular-nums">
+        {words.count(position, total)}
+      </span>
+      <ToolbarButton label={previousLabel ?? words.previous} shortcut={previousShortcut} icon={<Before aria-hidden="true" className={cn("size-4", mirror)} />} disabled={position <= 1} onClick={onPrevious} />
+      <ToolbarButton label={nextLabel ?? words.next} shortcut={nextShortcut} icon={<After aria-hidden="true" className={cn("size-4", mirror)} />} disabled={position >= total} onClick={onNext} />
+    </span>
+  )
+}
+
 export type ToolbarSearchProps = {
   /** The name of the search («Search the mail»): of the magnifier, of the field, and its placeholder. */
   label: string
@@ -520,4 +619,4 @@ function ToolbarSearch({ label, value, onValueChange, open, defaultOpen = false,
   )
 }
 
-export { Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator, ToolbarSpacer, ToolbarTab, ToolbarTabs, ToolbarTitle }
+export { Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarPager, ToolbarSearch, ToolbarSeparator, ToolbarSpacer, ToolbarTab, ToolbarTabs, ToolbarTitle }

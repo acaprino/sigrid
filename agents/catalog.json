@@ -1531,6 +1531,11 @@
          "required": true
         },
         {
+         "name": "toolbar",
+         "type": "{ readonly previous: string; readonly next: string; readonly count: (position: number, total: number) => string; }",
+         "required": true
+        },
+        {
          "name": "onThisPage",
          "type": "{ readonly label: string; }",
          "required": true
@@ -1724,6 +1729,10 @@
         },
         {
          "name": "lightbox",
+         "type": "Partial<{ readonly previous: string; readonly next: string; readonly count: (position: number, total: number) => string; }>"
+        },
+        {
+         "name": "toolbar",
          "type": "Partial<{ readonly previous: string; readonly next: string; readonly count: (position: number, total: number) => string; }>"
         },
         {
@@ -4265,7 +4274,7 @@
         {
          "name": "triggerId",
          "type": "string",
-         "doc": "The button's id, when another part owns the same button (the trigger of a menu or a popover): both find it by this id. Without it each would write its own id on the button and one of them would lose it. A menu's or a popover's `hint` passes it; an app does not need it."
+         "doc": "The button's id, when another part owns the same button (the trigger of a menu or a popover): both find it by this id. Without it each would write its own id on the button and one of them would lose it. A menu's or a popover's `hint` passes it, and a tooltip inside the button of a menu or a popover takes it by itself (a `ToolbarButton` that opens a menu); an app does not need it."
         },
         {
          "name": "className",
@@ -7846,7 +7855,7 @@
     },
     {
      "file": "src/layout/toolbar.tsx",
-     "about": "The toolbar: one row of actions that is a single Tab stop. Native WAI-ARIA roving tabindex carries the behaviour\n(the arrows move among the items, Home and End reach the ends, a disabled item stays reachable); the form is the toolkit's\n`Button` recipe at the dense height, so an item is the same control as everywhere else.\n- `ToolbarButton` is an action. With no children it is an icon alone: its `label` is its accessible name and the\n  hint under the pointer (with the `shortcut` after it, as plain text: R5). With children it is an icon and a word.\n  `pressed` makes it a switch (a filter that is on, a panel that is open): the selection tint, never the accent fill.\n  One item of a toolbar may be `variant=\"default\"`, the one solid action of the screen (R3); the rest stay quiet.\n- `ToolbarSearch` is a search box that takes no room until it is asked for: a magnifier that opens into the\n  toolkit's `SearchField` on a press (or when the app opens it from its own key), and closes again with Esc, or when\n  it is left empty. While it holds text it stays open, so what filters the page is always in sight.\n- `ToolbarBrand` is the app at the start of the bar, as in Imago's apps: a small square in the accent holding the\n  initial of the product's name, and the name beside it, or the name alone (`mark={false}`). With `page` the place\n  follows the name after a chevron («Daodan › Settings»). No drawn logo: the hue and the name tell the apps apart.\n- `ToolbarTabs` are the views of the app as words in the bar, after the brand, as in Xiox («Cleanup · Registry ·\n  Developers · Settings»): the view the user is in has the stronger text and a short bar in the accent under it. The\n  same tabs can sit in a toolbar of their own directly under the title bar (`AppShell`'s `tabs`), in a bar at the\n  foot of the window (`bottomBar`, with `edge=\"top\"` and, on a narrow window, `layout=\"stacked\"`: the icon over the\n  word), or small in the status bar (`size=\"sm\"` in the `footer`).\n- A button with a word shows its `shortcut` after the word, as plain text («Commands Ctrl K»): the way into the\n  command palette.\n- `ToolbarSeparator`, `ToolbarGroup`, `ToolbarTitle` and `ToolbarSpacer` lay the row out. Inside a `TitleBar` the\n  root, the title and the spacers also carry the bar's drag attributes, so the empty parts of the bar move the window.\nShort of room the bar gives way in fixed steps, measured on the toolbar itself and not on the screen (a container\nquery, as Imago's frame does: a window half-snapped is narrow on a wide screen). Under 448px a button with an icon\nand a word keeps the icon alone, and the search shown as a field is its magnifier; under 256px the title goes.\nWhat the user needs to act (the buttons) is never what gives way.\nThe tools keep their places from one page or state to the next (the owner's rule, above all on a phone): a tool that\na view lacks keeps its place, empty (`absent`), and a view's word is as wide chosen as not. What grows (a search that\nopens, the place in the brand) sits next to a `ToolbarSpacer`, so it takes the spacer's room and not a tool's place.\nTwo sizes, chosen with a parameter: `md`, and `sm` for the dense bars of a classic desktop program (28px items, a\n20px mark). A toolbar in a compact `TitleBar` is `sm` by itself. Text buttons that open a `DropdownMenu` («File»,\n«Edit», «View») make the menu bar of such a program out of the same parts.\nIcons are the app's (an `Icon`, or any 16px drawing); the magnifier is functional chrome, as in `SearchField`.",
+     "about": "The toolbar: one row of actions that is a single Tab stop. Native WAI-ARIA roving tabindex carries the behaviour\n(the arrows move among the items, Home and End reach the ends, a disabled item stays reachable); the form is the toolkit's\n`Button` recipe at the dense height, so an item is the same control as everywhere else.\n- `ToolbarButton` is an action. With no children it is an icon alone: its `label` is its accessible name and the\n  hint under the pointer (with the `shortcut` after it, as plain text: R5). With children it is an icon and a word.\n  `pressed` makes it a switch (a filter that is on, a panel that is open): the selection tint, never the accent fill.\n  One item of a toolbar may be `variant=\"default\"`, the one solid action of the screen (R3); the rest stay quiet.\n- `ToolbarSearch` is a search box that takes no room until it is asked for: a magnifier that opens into the\n  toolkit's `SearchField` on a press (or when the app opens it from its own key), and closes again with Esc, or when\n  it is left empty. While it holds text it stays open, so what filters the page is always in sight.\n- `ToolbarBrand` is the app at the start of the bar, as in Imago's apps: a small square in the accent holding the\n  initial of the product's name, and the name beside it, or the name alone (`mark={false}`). With `page` the place\n  follows the name after a chevron («Daodan › Settings»). No drawn logo: the hue and the name tell the apps apart.\n- `ToolbarTabs` are the views of the app as words in the bar, after the brand, as in Xiox («Cleanup · Registry ·\n  Developers · Settings»): the view the user is in has the stronger text and a short bar in the accent under it. The\n  same tabs can sit in a toolbar of their own directly under the title bar (`AppShell`'s `tabs`), in a bar at the\n  foot of the window (`bottomBar`, with `edge=\"top\"` and, on a narrow window, `layout=\"stacked\"`: the icon over the\n  word), or small in the status bar (`size=\"sm\"` in the `footer`).\n- A button with a word shows its `shortcut` after the word, as plain text («Commands Ctrl K»): the way into the\n  command palette.\n- `ToolbarPager` is where the open item stands among the others («2 of 6») with the buttons to the one before and\n  the one after: a reader of messages, of results, of documents. At the ends the button that leads nowhere is\n  disabled (still in the arrows' path).\n- `ToolbarSeparator`, `ToolbarGroup`, `ToolbarTitle` and `ToolbarSpacer` lay the row out. Inside a `TitleBar` the\n  root, the title and the spacers also carry the bar's drag attributes, so the empty parts of the bar move the window.\nShort of room the bar gives way in fixed steps, measured on the toolbar itself and not on the screen (a container\nquery, as Imago's frame does: a window half-snapped is narrow on a wide screen). Under 448px a button with an icon\nand a word keeps the icon alone, and the search shown as a field is its magnifier; under 256px the title goes.\nWider than that, the bar also measures its tools: when they do not fit in its width (long words, a language with\nlonger ones, many tools) the words give way the same way, and come back when the bar is again as wide as they\nneed. With `wrap`, a bar whose icons alone still do not fit goes on to a second row instead of being cut.\nWhat the user needs to act (the buttons) is never what gives way.\nThe tools keep their places from one page or state to the next (the owner's rule, above all on a phone): a tool that\na view lacks keeps its place, empty (`absent`), and a view's word is as wide chosen as not. What grows (a search that\nopens, the place in the brand) sits next to a `ToolbarSpacer`, so it takes the spacer's room and not a tool's place.\nTwo sizes, chosen with a parameter: `md`, and `sm` for the dense bars of a classic desktop program (28px items, a\n20px mark). A toolbar in a compact `TitleBar` is `sm` by itself. Text buttons that open a `DropdownMenu` («File»,\n«Edit», «View») make the menu bar of such a program out of the same parts.\nIcons are the app's (an `Icon`, or any 16px drawing); the magnifier is functional chrome, as in `SearchField`.",
      "components": [
       {
        "name": "Toolbar",
@@ -7861,6 +7870,11 @@
          "name": "size",
          "type": "\"md\" | \"sm\"",
          "doc": "`md` (the default): 32px items at normal density. `sm`: 28px items, for the dense bars of a classic desktop program. Absent: `sm` in a compact `TitleBar`, `md` elsewhere."
+        },
+        {
+         "name": "wrap",
+         "type": "boolean",
+         "doc": "The last step short of room: when the tools do not fit even with their words gone, the row goes on to a second one instead of being cut (a reader's bar on a narrow window). Off: one row, always."
         },
         {
          "name": "className",
@@ -7961,6 +7975,63 @@
         {
          "name": "children",
          "type": "React.ReactNode"
+        }
+       ]
+      },
+      {
+       "name": "ToolbarPager",
+       "doc": "Where the open item stands among the others («2 of 6», in the words of the toolkit: `words.toolbar.count`), and the buttons to the one before and the one after. The place is read out when it changes.",
+       "props": [
+        {
+         "name": "position",
+         "type": "number",
+         "required": true,
+         "doc": "Where the open item stands, from 1."
+        },
+        {
+         "name": "total",
+         "type": "number",
+         "required": true,
+         "doc": "How many items there are."
+        },
+        {
+         "name": "onPrevious",
+         "type": "() => void",
+         "required": true,
+         "doc": "Opens the item before; the button is disabled on the first."
+        },
+        {
+         "name": "onNext",
+         "type": "() => void",
+         "required": true,
+         "doc": "Opens the item after; the button is disabled on the last."
+        },
+        {
+         "name": "previousLabel",
+         "type": "string",
+         "doc": "The names of the two buttons, for what the app shows («Previous message»). Default: the toolkit's words."
+        },
+        {
+         "name": "nextLabel",
+         "type": "string"
+        },
+        {
+         "name": "previousShortcut",
+         "type": "string",
+         "doc": "The keys that do the same, shown in the hints («↑», «↓»)."
+        },
+        {
+         "name": "nextShortcut",
+         "type": "string"
+        },
+        {
+         "name": "direction",
+         "type": "\"horizontal\" | \"vertical\"",
+         "doc": "`vertical` (the default): items of a list, one under the other (up and down); `horizontal`: pages side by side."
+        },
+        {
+         "name": "className",
+         "type": "string"
         }
        ]
       },
@@ -8139,6 +8210,7 @@
       "ToolbarBrandProps",
       "ToolbarButtonProps",
       "ToolbarGroupProps",
+      "ToolbarPagerProps",
       "ToolbarProps",
       "ToolbarSearchProps",
       "ToolbarTabProps",

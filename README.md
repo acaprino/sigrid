@@ -213,7 +213,12 @@ writes none of its own. Where a browser cannot ease a height to and from `auto`,
   key; Esc empties and closes it, and so does leaving it empty.
   `closed="field"` rests it as a quiet field with its name and key.
 - Short of room the bar gives way in fixed steps measured on the toolbar itself, not on the screen: under 448px a word
-  beside an icon goes (`keepWord` keeps it) and the search field is its magnifier; under 256px the title goes.
+  beside an icon goes (`keepWord` keeps it) and the search field is its magnifier; under 256px the title goes. Wider
+  than that, the words also go while the tools do not fit (long words, another language, many tools) and come back
+  when the bar is as wide as they need; with `wrap`, a bar whose icons alone still do not fit goes on to a second row.
+- `ToolbarPager`: where the open item stands among the others («2 of 6», `words.toolbar.count`) and the buttons to
+  the one before and after (`previousLabel`, `nextLabel`, with their keys); at the ends the button that leads nowhere
+  is disabled. `direction="horizontal"` for pages side by side.
 - `ToolbarBrand`: the app at the start of the bar, as in Imago's apps: a square in the accent with the initial of
   its `name`, and the name beside it; `mark={false}` shows the name alone, and `page`
   puts the place after it («Daodan › Settings»).
