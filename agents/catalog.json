@@ -3029,7 +3029,7 @@
     },
     {
      "file": "src/primitives/logo.tsx",
-     "about": "A small square picture of a thing that has one of its own: the logo of a service, of a framework, of a library, of\na client. The picture is whole in its box (never cropped, never recoloured: it is content, the same in light and in\ndark), 16 or 20px, with no border and no ground. While it loads and when it fails the box holds one of Sigrid's\nicons, or nothing, and never changes size, so nothing shifts. It is not an icon of the interface: those are Sigrid's\none set (`Icon`, R6), and an app draws no logo in their place where an action or a kind of thing is meant. It is not\nan `Avatar` either (a person: round, cropped, with initials). It goes where an icon goes: the `leading` of an\n`ItemRow`, the `icon` of a `NavItem`, beside a name in a `DescriptionList` or a `Cluster`; a `TreeNode` and a\n`GraphNode` draw it from their `image`. Ours: no library; a plain `img`, whose load and failure are followed here.",
+     "about": "A small square picture of a thing that has one of its own: the logo of a service, of a framework, of a library, of\na client. The picture is whole in its box (never cropped, never recoloured: it is content, the same in light and in\ndark), 16, 20 or 44px, with no border and no ground. While it loads and when it fails the box holds one of Sigrid's\nicons, or nothing, and never changes size, so nothing shifts. It is not an icon of the interface: those are Sigrid's\none set (`Icon`, R6), and an app draws no logo in their place where an action or a kind of thing is meant. It is not\nan `Avatar` either (a person: round, cropped, with initials). It goes where an icon goes: the `leading` of an\n`ItemRow`, the `icon` of a `NavItem`, beside a name in a `DescriptionList` or a `Cluster`; a `TreeNode` and a\n`GraphNode` draw it from their `image`. Ours: no library; a plain `img`, whose load and failure are followed here.",
      "components": [
       {
        "name": "Logo",
@@ -3052,8 +3052,8 @@
         },
         {
          "name": "size",
-         "type": "\"md\" | \"sm\"",
-         "doc": "`sm` 16px (the default), `md` 20px."
+         "type": "\"md\" | \"sm\" | \"lg\"",
+         "doc": "`sm` 16px (the default), `md` 20px, `lg` 44px: at the head of a card."
         },
         {
          "name": "icon",
