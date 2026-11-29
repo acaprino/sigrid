@@ -20,6 +20,7 @@ import { useWords } from "../words"
 import { CommandsContext, PALETTE_COMMAND, useCommands } from "./commands"
 import { Dialog, DialogContent, DialogTitle } from "../primitives/dialog"
 import { DirectionProvider } from "../internal/direction"
+import { useCloseFocus } from "../components/Dialog"
 
 export type Command = {
   id: string
@@ -104,10 +105,21 @@ function CommandPalette({ open: openProp, onOpenChange: onOpenChangeProp, comman
   React.useEffect(() => {
     list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView?.({ block: "nearest" })
   }, [current])
+  // A command runs when the palette has gone and the focus is back where it was: while the dialog is open it keeps the
+  // focus inside, and as it closes it would take it back from the view or the field the command gave it to.
+  const chosen = React.useRef<(() => void) | null>(null)
+  const runChosen = React.useCallback(() => {
+    const command = chosen.current
+    chosen.current = null
+    command?.()
+  }, [])
+  const finalFocus = useCloseFocus(open, undefined, undefined, runChosen)
+  // An app that draws the palette only while it is open takes it away before that.
+  React.useEffect(() => runChosen, [runChosen])
   const run = (command: Command | undefined) => {
     if (!command || command.disabled) return
+    chosen.current = command.onSelect
     onOpenChange(false)
-    command.onSelect()
   }
   const move = (step: 1 | -1) => {
     if (usable.length === 0) return
@@ -118,7 +130,7 @@ function CommandPalette({ open: openProp, onOpenChange: onOpenChangeProp, comman
     // Often put beside the app's `AppShell` (in its `CommandsProvider`): it takes the page's direction itself.
     <DirectionProvider>
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent showCloseButton={false} animated={animated} data-slot="command-palette" className="mt-20 self-start gap-0 overflow-hidden p-0 md:p-0">
+      <DialogContent showCloseButton={false} animated={animated} finalFocus={finalFocus} data-slot="command-palette" className="mt-20 self-start gap-0 overflow-hidden p-0 md:p-0">
         <DialogTitle className="sr-only">{name}</DialogTitle>
         <label className="flex min-h-12 items-center gap-2 border-b border-line px-4">
           <Icon name="search" className="size-4 text-ink-mute" />

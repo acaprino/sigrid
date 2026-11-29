@@ -52,8 +52,9 @@ export type DialogProps = {
  * (`setTimeout` 0, like Radix's `FocusScope`), with the page visible again: first the caller's handler, with a
  * cancelable event; if it does not cancel, `restoreFocusTo` (`restoreFocus`); if that is missing, the element that had
  * focus on open, if it is still there and is not the `body`. Once per close, and never if the window was reopened.
+ * `then` runs after that: what a choice in the window does, which may move the focus on (the command palette).
  */
-function useCloseFocus(open: boolean, onCloseAutoFocus: DialogProps['onCloseAutoFocus'], restoreFocusTo: DialogProps['restoreFocusTo']) {
+export function useCloseFocus(open: boolean, onCloseAutoFocus: DialogProps['onCloseAutoFocus'], restoreFocusTo: DialogProps['restoreFocusTo'], then?: () => void) {
   const owner = usePortalContainer()?.ownerDocument ?? (typeof document === 'undefined' ? null : document)
   const state = useRef({ open: false, session: 0, handled: -1, before: null as Element | null })
   const s = state.current
@@ -63,8 +64,8 @@ function useCloseFocus(open: boolean, onCloseAutoFocus: DialogProps['onCloseAuto
     s.before = owner?.activeElement ?? null
   }
   s.open = open
-  const latest = useRef({ onCloseAutoFocus, restoreFocusTo })
-  latest.current = { onCloseAutoFocus, restoreFocusTo }
+  const latest = useRef({ onCloseAutoFocus, restoreFocusTo, then })
+  latest.current = { onCloseAutoFocus, restoreFocusTo, then }
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => () => {
     if (timer.current !== null) clearTimeout(timer.current)
@@ -79,9 +80,9 @@ function useCloseFocus(open: boolean, onCloseAutoFocus: DialogProps['onCloseAuto
       now.handled = session
       const event = new Event('closeautofocus', { cancelable: true })
       restoreFocus(latest.current.onCloseAutoFocus, latest.current.restoreFocusTo)(event)
-      if (event.defaultPrevented) return
       const before = now.before
-      if (before?.isConnected && before !== before.ownerDocument.body && 'focus' in before) (before as HTMLElement).focus()
+      if (!event.defaultPrevented && before?.isConnected && before !== before.ownerDocument.body && 'focus' in before) (before as HTMLElement).focus()
+      latest.current.then?.()
     }, 0)
     return false
   }, [])
