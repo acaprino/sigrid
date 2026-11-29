@@ -1101,13 +1101,17 @@ svg[data-glyph][stroke-width="2"] {
 }
 
 /* The measures of the layout parts (layout.tsx): the columns of `Grid`, each at least its `min` wide and as many as the
-   width holds; the height `ScrollArea bounded` never passes, about half of what the person sees now (`--app-height`, below); the
+   width holds (`auto-fit` stretches a sparse row across the width; `-fill` keeps empty tracks so a sparse row matches full rows);
+   the height `ScrollArea bounded` never passes, about half of what the person sees now (`--app-height`, below); the
    widest the body of a page (`Page`) grows, DESIGN.md's `content-max`. */
 @layer theme {
   :root {
     --grid-columns-sm: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
     --grid-columns-md: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
     --grid-columns-lg: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+    --grid-columns-sm-fill: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
+    --grid-columns-md-fill: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+    --grid-columns-lg-fill: repeat(auto-fill, minmax(min(24rem, 100%), 1fr));
     --scroll-bounded: calc(var(--app-height) * 0.48);
     --content-max: 1152px;
   }
