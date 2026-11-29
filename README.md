@@ -272,7 +272,7 @@ make a menu bar («File», «Edit», «View») out of the same parts.
 
 `CommandPalette` is quick access to everything an app can do: a dialog near the top of the window with one field and
 the app's commands under it. Typing narrows them (every word, in the name or the `keywords`), the arrows move, Enter
-runs one and closes the palette. Each command shows its own key at the end of its row. `useCommandKey(open)` binds
+closes the palette, gives the focus back to what had it and runs the command, which may move it on. Each command shows its own key at the end of its row. `useCommandKey(open)` binds
 Ctrl+K (Cmd+K on a Mac).
 
 ```tsx

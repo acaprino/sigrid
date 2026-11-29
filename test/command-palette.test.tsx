@@ -1,7 +1,7 @@
 // The command palette (`CommandPalette`), the key that opens it (`useCommandKey`) and the view tabs of a toolbar
 // (`ToolbarTabs`): quick access from the keyboard, and the views of an app as words in the bar.
-import { fireEvent, render, screen } from '@testing-library/react'
-import { useState } from 'react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { useRef, useState } from 'react'
 import { expect, test, vi } from 'vitest'
 import { AppShell, Toolbar, ToolbarButton, ToolbarTab, ToolbarTabs } from '../src/layout'
 import { CommandPalette, filterCommands, useCommandKey, type Command } from '../src/assemblies'
@@ -70,6 +70,51 @@ test('the arrows move over the commands that can run, typing narrows them, and E
   await flush()
   expect(ran).toEqual(['cleanup'])
   expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+test('the focus goes where the command puts it, and back where it was when the palette closes without one', async () => {
+  const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 50)))
+  const ran: (string | null)[] = []
+  function Views() {
+    const [open, setOpen] = useState(false)
+    const content = useRef<HTMLDivElement>(null)
+    useCommandKey(() => setOpen(true))
+    return (
+      <>
+        <button>Row</button>
+        <div ref={content} tabIndex={-1} data-testid="content" />
+        <CommandPalette open={open} onOpenChange={setOpen} commands={[{ id: 'go', label: 'Go', onSelect: () => { ran.push(document.activeElement?.textContent ?? null); content.current?.focus() } }]} />
+      </>
+    )
+  }
+  render(<Views />)
+  const row = screen.getByRole('button', { name: 'Row' })
+  row.focus()
+  fireEvent.keyDown(window, { key: 'k', ctrlKey: true })
+  await settle()
+  fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape' })
+  await settle()
+  expect(document.activeElement).toBe(row)
+  expect(ran).toEqual([])
+  fireEvent.keyDown(window, { key: 'k', ctrlKey: true })
+  await settle()
+  fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' })
+  await settle()
+  expect(ran).toEqual(['Row'])
+  expect(document.activeElement).toBe(screen.getByTestId('content'))
+})
+
+test('a palette drawn only while it is open runs its command too, once', async () => {
+  const ran: string[] = []
+  function Drawn() {
+    const [open, setOpen] = useState(true)
+    return open ? <CommandPalette open onOpenChange={setOpen} commands={commands(ran)} /> : null
+  }
+  render(<Drawn />)
+  await flush()
+  fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' })
+  await act(() => new Promise((resolve) => setTimeout(resolve, 50)))
+  expect(ran).toEqual(['find'])
 })
 
 test('with an IME, Enter that confirms a candidate runs nothing and keeps the palette open', async () => {
