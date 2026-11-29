@@ -3,7 +3,7 @@
 // of open paths with no fill, drawn with the stroke of the theme (`--icon-stroke`, `--icon-cap` and `--icon-join` in
 // `src/styles/theme.css`) and in the colour of the text around it. The set has two kinds of drawing. Most are taken
 // from MynaUI Icons 0.4.12 (MIT, `THIRD_PARTY.md`): their paths are copied here as they are, under MynaUI's own names,
-// and no package of icons is a dependency. Seventeen are Sigrid's own, drawn by hand on the same grid for the meanings
+// and no package of icons is a dependency. Nineteen are Sigrid's own, drawn by hand on the same grid for the meanings
 // MynaUI has no drawing for, or only one that says something else (the owner, 2026-11-24: «disegnale tu»). A drawing
 // the set lacks is added here, never imported by a part: a part of the toolkit takes its glyphs from this file, and an
 // app takes none of them, it asks `Icon` for a meaning (`src/icons.tsx`).
@@ -128,6 +128,10 @@ export const FilterX = glyph('FilterX', ['M12.5 4H7.21c-.98 0-1.47 0-1.73.2a.98.
 export const TextQuote = glyph('TextQuote', ['M9 6h10.5M9 12h10.5M9 18h6', 'M4.5 6v12'])
 /** The arrow that goes back round a clock: what happened before. */
 export const History = glyph('History', ['M5.636 18.364A9 9 0 1 0 12 3C7.942 3 5.482 5.705 3 8.5', 'M3 4.5v4h4', 'M12 7.5V12l3 2'])
+/** The reply arrow turned the other way: a message sent on to someone else. */
+export const CornerUpRight = glyph('CornerUpRight', ['M19 10.027H9a4 4 0 0 0-4 4V19M14.22 5 19 10.027l-4.78 5.028'])
+/** An hourglass: waiting for something to come, a reply or the end of a time. */
+export const Hourglass = glyph('Hourglass', ['M6 3h12M6 21h12', 'M7 3v2.17a4 4 0 0 0 1.37 3.01L12 11.5l3.63-3.32A4 4 0 0 0 17 5.17V3', 'M7 21v-2.17a4 4 0 0 1 1.37-3.01L12 12.5l3.63 3.32A4 4 0 0 1 17 18.83V21'])
 /** The reply arrow with a second head: an answer to everyone. */
 export const ReplyAll = glyph('ReplyAll', ['M7 10.027h10a4 4 0 0 1 4 4V19M11.78 5 7 10.027l4.78 5.028', 'M6.78 5 2 10.027l4.78 5.028'])
 /** Two tags, one behind the other: the labels. */
