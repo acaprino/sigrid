@@ -1,6 +1,6 @@
 // A small square picture of a thing that has one of its own: the logo of a service, of a framework, of a library, of
 // a client. The picture is whole in its box (never cropped, never recoloured: it is content, the same in light and in
-// dark), 16 or 20px, with no border and no ground. While it loads and when it fails the box holds one of Sigrid's
+// dark), 16, 20 or 44px, with no border and no ground. While it loads and when it fails the box holds one of Sigrid's
 // icons, or nothing, and never changes size, so nothing shifts. It is not an icon of the interface: those are Sigrid's
 // one set (`Icon`, R6), and an app draws no logo in their place where an action or a kind of thing is meant. It is not
 // an `Avatar` either (a person: round, cropped, with initials). It goes where an icon goes: the `leading` of an
@@ -15,6 +15,8 @@ const SIZES = {
   sm: "size-4",
   /** 20px: beside a title or a 16px name that should not dwarf it. */
   md: "size-5",
+  /** 44px: at the head of a card, where the picture is what the thing is recognised by among many. */
+  lg: "size-11",
 } as const
 
 /**
@@ -42,7 +44,7 @@ export type LogoProps = {
   name?: string | undefined
   /** The name is written beside the picture: hide it from screen readers even with a `name`. */
   decorative?: boolean | undefined
-  /** `sm` 16px (the default), `md` 20px. */
+  /** `sm` 16px (the default), `md` 20px, `lg` 44px: at the head of a card. */
   size?: keyof typeof SIZES | undefined
   /** One of Sigrid's icons, drawn in the box while the picture loads and when it fails. Without it the box is empty, at the same size. */
   icon?: IconName | (string & {}) | undefined
@@ -69,7 +71,7 @@ function Logo({ src, name, decorative = false, size = "sm", icon, children, clas
       {...(named ? { role: "img", "aria-label": name } : { "aria-hidden": true })}
       className={cn("relative inline-flex shrink-0 items-center justify-center align-middle", SIZES[size], className)}
     >
-      {state === "shown" ? null : (children ?? (icon !== undefined ? <span className="inline-flex text-ink-mute"><Icon name={icon} /></span> : null))}
+      {state === "shown" ? null : (children ?? (icon !== undefined ? <span className="inline-flex text-ink-mute"><Icon name={icon} className={size === "lg" ? "size-6" : undefined} /></span> : null))}
       {state === "failed" ? null : (
         <img
           src={src}
