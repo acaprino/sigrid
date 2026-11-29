@@ -216,8 +216,11 @@ export type ToolbarButtonProps = Omit<React.ComponentProps<"button">, "aria-labe
   absent?: boolean | undefined
 }
 
-// A switch that is on has the selection tint and its ink; a disabled item stays in the arrows' path, dimmed.
-const ITEM = "aria-pressed:bg-selected aria-pressed:text-selected-ink data-disabled:pointer-events-none data-disabled:opacity-50"
+// A switch that is on has the selection tint and its ink; a disabled item stays in the arrows' path, dimmed. With a
+// mouse a button is pressed on more than it draws: 6px above and below it (a 28px icon is a 40px target, as tall as the
+// bar it sits in) and 2px at each side, half the gap to the next tool, so two targets never overlap. A finger gets the
+// toolkit's own `touch-area` instead.
+const ITEM = "relative aria-pressed:bg-selected aria-pressed:text-selected-ink data-disabled:pointer-events-none data-disabled:opacity-50 pointer-fine:after:absolute pointer-fine:after:-inset-x-0.5 pointer-fine:after:-inset-y-1.5 pointer-fine:after:content-['']"
 
 /** Gone while the toolbar is under 448px wide, or while its tools do not fit (`data-tight`). */
 const NARROW_GONE = "@max-md/toolbar:hidden group-data-[tight]/toolbar:hidden"

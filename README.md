@@ -208,7 +208,8 @@ writes none of its own. Where a browser cannot ease a height to and from `auto`,
 
 - `ToolbarButton`: with no children it shows an icon alone, and its `label` is its accessible name and its hint (with
   `shortcut` after it); `pressed` makes it a switch with the selection tint; `variant="default"` is the one solid
-  action (R3).
+  action (R3). With a mouse it is pressed on 6px above and below what it draws and 2px at each side (a 28px icon is a
+  40px target), never over the next tool; a finger gets the toolkit's `touch-area`.
 - `ToolbarSearch`: a magnifier that opens into a `SearchField` on a press, or when the app sets `open` from its own
   key; Esc empties and closes it, and so does leaving it empty.
   `closed="field"` rests it as a quiet field with its name and key.
