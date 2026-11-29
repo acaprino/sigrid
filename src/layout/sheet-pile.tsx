@@ -76,7 +76,7 @@ function SheetPile({ "aria-label": label, items, value, onValueChange, children,
 
   // While a sheet rises: the page pressed is the rising sheet, the page left fades, every head keeps its own name.
   const pageMark: React.CSSProperties | undefined =
-    move === null ? undefined : value === move.rise ? mark(name(value), "sigrid-sheet sigrid-sheet-rising") : value === move.sink ? mark(`sheet-${id}-left`, "sigrid-sheet-left") : undefined
+    move === null ? undefined : value === move.rise ? mark(name(value), cn("sigrid-sheet sigrid-sheet-rising", !move.covered && "sigrid-sheet-front")) : value === move.sink ? mark(`sheet-${id}-left`, "sigrid-sheet-left") : undefined
 
   return (
     <div data-slot="sheet-pile" className={cn("flex min-h-0 flex-1 flex-col", className)}>
@@ -95,7 +95,7 @@ function SheetPile({ "aria-label": label, items, value, onValueChange, children,
             key={item.value}
             type="button"
             data-slot="sheet-pile-head"
-            style={move === null ? undefined : mark(name(item.value), cn("sigrid-sheet", move.rise === item.value && "sigrid-sheet-rising", move.rise === item.value && move.covered && "sigrid-sheet-covered"))}
+            style={move === null ? undefined : mark(name(item.value), cn("sigrid-sheet", move.rise === item.value && "sigrid-sheet-rising", move.rise === item.value && (move.covered ? "sigrid-sheet-covered" : "sigrid-sheet-front")))}
             onClick={() => pick(item.value)}
             className={cn(
               "flex min-h-14 items-center gap-3 rounded-t-lg border-t border-line bg-raised px-4 py-2 text-start text-ink outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-ink-mute",

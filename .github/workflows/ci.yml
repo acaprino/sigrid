@@ -42,6 +42,10 @@ jobs:
 
       # When a step fails, the catalogue's test among them (test/agents.test.ts), keep the agents' catalogue the source
       # writes, so it can be committed: `npm run agents` compiles, and nothing is compiled on the owner's machine.
+      # An app's build minifies the styles and refuses what is not CSS: so does this one.
+      - name: build the showcase
+        run: npm run showcase:build
+
       - name: write the agents' catalogue
         if: failure()
         run: npm run agents
