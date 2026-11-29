@@ -4324,6 +4324,81 @@
      ]
     },
     {
+     "file": "src/components/chip-strip.tsx",
+     "about": "A single horizontal scrolling row of toggleable pill chips, for quick picks (places, tags, filters) on a phone\ncard or inside a sheet. Chips stay on one line so the next chip peeks at the edge; pressed chips fill in the\nprimary colour, and an optional 8px colour dot marks user-coloured items (R10). Marks itself with `data-scroll-x`\nso a parent horizontal page swipe yields to scrolling the strip.",
+     "components": [
+      {
+       "name": "ChipStrip",
+       "doc": "Horizontally scrolling strip of toggleable pill chips.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true,
+         "doc": "Name of the choice group for screen readers."
+        },
+        {
+         "name": "items",
+         "type": "readonly ChipStripItem[]",
+         "required": true,
+         "doc": "Choices in the order they appear."
+        },
+        {
+         "name": "onToggle",
+         "type": "(value: string) => void",
+         "required": true,
+         "doc": "Called with the item's value when pressed."
+        },
+        {
+         "name": "surface",
+         "type": "\"card\" | \"sheet\"",
+         "doc": "Surface behind the strip: `card` uses crisp paper chips on a tinted card; `sheet` uses quiet fills on white."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "ChipStripItem",
+       "fields": [
+        {
+         "name": "value",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "Visible text of the chip."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "Optional user colour shown as an 8px dot before the label (R10)."
+        },
+        {
+         "name": "pressed",
+         "type": "boolean",
+         "required": true,
+         "doc": "Whether the chip is currently selected."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ChipStripProps"
+     ]
+    },
+    {
      "file": "src/components/ChipsInput.tsx",
      "about": "Park UI (MIT) tags-input 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/tags-input.ts)\n\nFrom Park's `tags-input` recipe (md) comes the look: the field 40px tall with l2 corners and 6px of side padding,\n6px between the chips, each chip 28px tall with l1 corners and its own 20px remove button. What the field does rests\non Ark UI's TagsInput (`@ark-ui/react/tags-input`).\nArk gives: Enter and the comma that close a label, a pasted «a, b, c» split into labels, the text left in the box\nadded when the field is left, the arrows that walk the chips from the box (Delete or Backspace removes the one\nreached), the remove button of each chip with its name, the announcements to screen readers, one Tab stop for the\nwhole field. Ours: the chip is the neutral `Badge` with a dot in the color of its name (`tag-color.ts`, R10); the words are about\n«labels», in English; a label already there is not added again whatever its case; Backspace in the empty box removes\nthe last label at once (Ark would first select it and remove it at the second press); a chip is not edited in place;\na comma that arrives with other text in one go (an autocorrection, a keyboard's suggestion) closes the labels before\nit and leaves the rest in the box (Ark would add the text it had before that event).\nWith `suggestions` the box is also a combobox (Ark UI's Combobox, on the same text box): while the user writes, the\nlabels that match and are not in the field yet are listed under it; the arrows move, Enter or a click adds the one\nreached, Esc closes the list only. Any other text is still a label of its own (Enter, the comma, leaving the box).\nNo animation.",
      "components": [
@@ -5605,6 +5680,134 @@
       "FilterBarProps",
       "FilterOperator",
       "FilterPopoverProps"
+     ]
+    },
+    {
+     "file": "src/components/focus-card.tsx",
+     "about": "A single-focus card for doing or deciding one thing at a time: a tinted rounded surface with a short eyebrow, an\noptional corner badge (such as a running timer), a large heading (optionally clickable to open details), a body\nslot, and a centered row of round actions overhanging its lower edge (the center primary action larger and solid,\nthe side actions raised circles with their label underneath).",
+     "components": [
+      {
+       "name": "FocusCard",
+       "doc": "Focused hero card with overhanging circular actions.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "doc": "Accessible name of the card region."
+        },
+        {
+         "name": "tone",
+         "type": "FocusCardTone",
+         "doc": "Surface tone of the card. Default `soft`."
+        },
+        {
+         "name": "eyebrow",
+         "type": "React.ReactNode",
+         "doc": "Short uppercase label at the top of the card (e.g. «2 · Decide · 1 of 4»)."
+        },
+        {
+         "name": "badge",
+         "type": "React.ReactNode",
+         "doc": "Optional pill badge in the top-end corner (e.g. a countdown clock)."
+        },
+        {
+         "name": "title",
+         "type": "React.ReactNode",
+         "doc": "Main heading of the item in focus."
+        },
+        {
+         "name": "onTitleClick",
+         "type": "(() => void)",
+         "doc": "When set, the title is a button that opens the item's details."
+        },
+        {
+         "name": "titleLabel",
+         "type": "string",
+         "doc": "Accessible label for the clickable title when different from the title text."
+        },
+        {
+         "name": "subtitle",
+         "type": "React.ReactNode",
+         "doc": "Supporting line under the title (metadata, place, time)."
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "doc": "Content inside the card (an input field, chip strips, extra details)."
+        },
+        {
+         "name": "actions",
+         "type": "readonly FocusCardAction[]",
+         "doc": "Up to three round action buttons overhanging the bottom edge of the card."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "FocusCardAction",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Short label shown beneath the round button and announced as its accessible name."
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "Icon inside the round button."
+        },
+        {
+         "name": "primary",
+         "type": "boolean",
+         "doc": "Center primary action: larger solid primary circle. At most one per card (R3)."
+        },
+        {
+         "name": "pressed",
+         "type": "boolean",
+         "doc": "Pressed toggle state (such as an active focus timer): fills the side circle in primary."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean",
+         "doc": "Disabled state: dimmed and non-interactive."
+        },
+        {
+         "name": "type",
+         "type": "\"button\" | \"submit\"",
+         "doc": "Button type; use `\"submit\"` with `form` to submit a form inside the card."
+        },
+        {
+         "name": "form",
+         "type": "string",
+         "doc": "Form id this button submits when `type=\"submit\"`."
+        },
+        {
+         "name": "ariaLabel",
+         "type": "string",
+         "doc": "Accessible name when different from `label`."
+        },
+        {
+         "name": "onClick",
+         "type": "(() => void)"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "FocusCardProps",
+      "FocusCardTone"
      ]
     },
     {
@@ -7472,8 +7675,115 @@
      ]
     },
     {
+     "file": "src/layout/pill-bar.tsx",
+     "about": "A floating row of pills at the foot of a narrow screen: two to four steps of one flow, with a solid pill under the\nopen step (sliding on the toolkit's spring when motion is on) and an optional round trailing action (such as a More\nmenu). Each item holds an icon, a short word and an optional rolling count; on very narrow screens the item icons\nstep aside so the labels never clip.",
+     "components": [
+      {
+       "name": "PillBar",
+       "doc": "Floating pill navigator at the foot of a phone screen.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true,
+         "doc": "Name of the navigation bar for screen readers."
+        },
+        {
+         "name": "items",
+         "type": "readonly PillBarItem[]",
+         "required": true,
+         "doc": "The steps, in order."
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "required": true,
+         "doc": "The open step (or a value outside `items` when viewing a page reached via `action`)."
+        },
+        {
+         "name": "onValueChange",
+         "type": "(value: string) => void",
+         "required": true
+        },
+        {
+         "name": "action",
+         "type": "PillBarAction",
+         "doc": "Optional round icon-only button at the end of the floating row (for secondary destinations or layout choices)."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "The solid pill slides to the chosen step on the toolkit's spring (off by default, never with prefers-reduced-motion)."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "PillBarAction",
+       "fields": [
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Accessible name of the trailing button (e.g. «More»)."
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "The icon shown inside the round button."
+        },
+        {
+         "name": "active",
+         "type": "boolean",
+         "doc": "True when the page open is reached through this button: lights it with the selection tint."
+        },
+        {
+         "name": "onClick",
+         "type": "() => void",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "PillBarItem",
+       "fields": [
+        {
+         "name": "value",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "Short name of the step."
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode",
+         "doc": "An icon before the label."
+        },
+        {
+         "name": "count",
+         "type": "number",
+         "doc": "How many items wait in this step; nothing is drawn at zero."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "PillBarProps"
+     ]
+    },
+    {
      "file": "src/layout/sheet-pile.tsx",
-     "about": "A pile of sheets: a few pages of one flow (the steps of a sequence, the sides of a thing) of which one is open and\nthe others wait at the foot as their heads, each with its name, a line of what is in it and a count. A press on a\nhead brings that sheet up: it rises from its place at the foot and becomes the page, the page that was open fades\nwhere it is and its head takes a place at the foot. For two to four pages a person moves between many times a\nsession, on a phone above all; more pages, or pages people rarely visit, are a `NavList` or `Tabs`.\n\nThe app keeps which page is open (`value`) and draws it as the children. The rise is a view transition of the\nbrowser on the toolkit's spring (theme.css, «SheetPile»): only with motion on and not reduced, and only where the\nbrowser has view transitions; otherwise the page changes at once. The heads are buttons of a `nav`; the page is a\nregion named by its head.",
+     "about": "A pile of sheets: a few pages of one flow (the steps of a sequence, the sides of a thing) of which one is open and\nthe others wait at the foot as their heads, each with its name, a line of what is in it and a count. A press on a\nhead brings that sheet up: it rises from its place at the foot and becomes the page, the page that was open fades\nwhere it is and its head takes a place at the foot. For two to four pages a person moves between many times a\nsession, on a phone above all; more pages, or pages people rarely visit, are a `NavList` or `Tabs`.\n\nThe app keeps which page is open (`value`) and draws it as the children. The rise is a view transition of the\nbrowser on the toolkit's spring (theme.css, «SheetPile»): only with motion on and not reduced, and only where the\nbrowser has view transitions; otherwise the page changes at once. The heads are buttons of a `nav`; the page is a\nregion named by its head. With `swipe` a horizontal touch swipe on the page moves to the adjacent sheet.",
      "components": [
       {
        "name": "SheetPile",
@@ -7513,6 +7823,11 @@
          "doc": "The sheet pressed rises on the toolkit's spring (off by default, never with prefers-reduced-motion)."
         },
         {
+         "name": "swipe",
+         "type": "boolean",
+         "doc": "Allow a horizontal touch swipe on the page to move to the adjacent sheet."
+        },
+        {
          "name": "className",
          "type": "string"
         }
@@ -7548,12 +7863,18 @@
          "name": "count",
          "type": "number",
          "doc": "How many things wait in it; nothing is drawn at zero."
+        },
+        {
+         "name": "tone",
+         "type": "SheetPileTone",
+         "doc": "Surface tone of the head at the foot, so stacked sheets read apart at a glance. Default `paper`."
         }
        ]
       }
      ],
      "also": [
-      "SheetPileProps"
+      "SheetPileProps",
+      "SheetPileTone"
      ]
     },
     {

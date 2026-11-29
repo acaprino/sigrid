@@ -1007,10 +1007,7 @@ svg[data-glyph][stroke-width="2"] {
   stroke-width: 2.2;
 }
 
-/* ChipStrip: single-line horizontally scrolling picker strip with hidden scrollbar; bleeds to FocusCard edges. */
-[data-slot="chip-strip"] {
-  scrollbar-width: none;
-}
+/* ChipStrip: single-line horizontally scrolling picker strip; bleeds to FocusCard edges. */
 [data-slot="chip-strip"]::-webkit-scrollbar {
   display: none;
 }
