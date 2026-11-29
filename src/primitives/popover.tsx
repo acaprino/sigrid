@@ -177,19 +177,24 @@ type PopoverTriggerProps = React.ComponentProps<typeof PopoverPrimitive.Trigger>
 
 function PopoverTrigger({ asChild, children, hint, animated, ...props }: PopoverTriggerProps) {
   const ctx = React.useContext(PopoverStateContext)
-  // A hint inside the button (a `ToolbarButton` that shows an icon alone) takes the popover's id for the button too.
   const trigger = (
-    <SharedTriggerIdContext.Provider value={ctx?.triggerId}>
-      <PopoverPrimitive.Trigger data-slot="popover-trigger" asChild={asChild} {...props}>
-        {children}
-      </PopoverPrimitive.Trigger>
-    </SharedTriggerIdContext.Provider>
+    <PopoverPrimitive.Trigger data-slot="popover-trigger" asChild={asChild} {...props}>
+      {children}
+    </PopoverPrimitive.Trigger>
   )
-  if (hint === undefined) return trigger
+  // A hint inside the button (a `ToolbarButton` that shows an icon alone) takes the popover's id for the button too. The
+  // provider is the outermost element: a trigger with `asChild` hands its attributes to the element it wraps, which
+  // a provider would drop.
   return (
-    <Tooltip label={hint} animated={animated} triggerId={ctx?.triggerId}>
-      {trigger}
-    </Tooltip>
+    <SharedTriggerIdContext.Provider value={ctx?.triggerId}>
+      {hint === undefined ? (
+        trigger
+      ) : (
+        <Tooltip label={hint} animated={animated} triggerId={ctx?.triggerId}>
+          {trigger}
+        </Tooltip>
+      )}
+    </SharedTriggerIdContext.Provider>
   )
 }
 

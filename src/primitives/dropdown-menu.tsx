@@ -183,19 +183,24 @@ type DropdownMenuTriggerProps = React.ComponentProps<typeof Menu.Trigger> & {
 
 function DropdownMenuTrigger({ asChild, children, hint, hintShortcut, animated, ...props }: DropdownMenuTriggerProps) {
   const ctx = React.useContext(MenuStateContext)
-  // A hint inside the button (a `ToolbarButton` that shows an icon alone) takes the menu's id for the button too.
   const trigger = (
-    <SharedTriggerIdContext.Provider value={ctx?.triggerId}>
-      <Menu.Trigger data-slot="dropdown-menu-trigger" asChild={asChild} {...props}>
-        {children}
-      </Menu.Trigger>
-    </SharedTriggerIdContext.Provider>
+    <Menu.Trigger data-slot="dropdown-menu-trigger" asChild={asChild} {...props}>
+      {children}
+    </Menu.Trigger>
   )
-  if (hint === undefined) return trigger
+  // A hint inside the button (a `ToolbarButton` that shows an icon alone) takes the menu's id for the button too. The
+  // provider is the outermost element: a trigger with `asChild` hands its attributes to the element it wraps, which
+  // a provider would drop.
   return (
-    <Tooltip label={hint} shortcut={hintShortcut} animated={animated} triggerId={ctx?.triggerId}>
-      {trigger}
-    </Tooltip>
+    <SharedTriggerIdContext.Provider value={ctx?.triggerId}>
+      {hint === undefined ? (
+        trigger
+      ) : (
+        <Tooltip label={hint} shortcut={hintShortcut} animated={animated} triggerId={ctx?.triggerId}>
+          {trigger}
+        </Tooltip>
+      )}
+    </SharedTriggerIdContext.Provider>
   )
 }
 
