@@ -3052,7 +3052,7 @@
         },
         {
          "name": "size",
-         "type": "\"lg\" | \"md\" | \"sm\"",
+         "type": "\"md\" | \"sm\" | \"lg\"",
          "doc": "`sm` 16px (the default), `md` 20px, `lg` 44px: at the head of a card."
         },
         {
