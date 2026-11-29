@@ -2779,6 +2779,11 @@
          "doc": "The space between the cells (default `md`)."
         },
         {
+         "name": "stretch",
+         "type": "boolean",
+         "doc": "False: keep empty column tracks (`auto-fill`) so a row with fewer items than columns keeps the same column width instead of stretching across the page. Default true."
+        },
+        {
          "name": "as",
          "type": "LayoutElement",
          "doc": "The element it is: a `div` (the default), or a list, a list item, a section, an aside, a navigation. A list keeps `role=\"list\"`."

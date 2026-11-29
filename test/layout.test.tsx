@@ -65,11 +65,14 @@ describe('piles and rows', () => {
     expect(classes(slot('split'))).toEqual(expect.arrayContaining(['flex', 'flex-wrap', 'justify-between', 'gap-3']))
   })
 
-  test('a grid takes as many columns as the width holds, each at least its minimum', () => {
+  test('a grid takes as many columns as the width holds, each at least its minimum; stretch={false} keeps empty tracks', () => {
     const { rerender } = render(<Grid>x</Grid>)
     expect(classes(slot('grid'))).toEqual(expect.arrayContaining(['grid', 'grid-cols-(--grid-columns-md)', 'gap-3']))
     rerender(<Grid min="lg" gap="xl">x</Grid>)
     expect(classes(slot('grid'))).toEqual(expect.arrayContaining(['grid-cols-(--grid-columns-lg)', 'gap-6']))
+    rerender(<Grid min="sm" stretch={false}>x</Grid>)
+    expect(classes(slot('grid'))).toEqual(expect.arrayContaining(['grid-cols-(--grid-columns-sm-fill)']))
+    expect(slot('grid').hasAttribute('stretch')).toBe(false)
   })
 
   test('a part lines up by itself, or takes the room the others leave; without either it is a plain place', () => {
