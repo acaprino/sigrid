@@ -53,3 +53,23 @@ test("the toolkit's spring settles in under 400 ms and overshoots by less than t
   expect(points[points.length - 1]).toBe(1)
   expect(Math.max(...points)).toBeLessThan(1.02)
 })
+
+test('with swipe enabled, a horizontal touch swipe moves to the adjacent sheet and ignores inputs', () => {
+  const onValueChange = vi.fn()
+  render(
+    <SheetPile aria-label="Steps" items={ITEMS} value="decide" onValueChange={onValueChange} swipe>
+      <p>card</p>
+      <textarea aria-label="Thought" />
+    </SheetPile>,
+  )
+  const page = screen.getByRole('region', { name: 'Decide' })
+  fireEvent.touchStart(page, { touches: [{ clientX: 220, clientY: 100 }] })
+  fireEvent.touchEnd(page, { changedTouches: [{ clientX: 100, clientY: 104 }] })
+  expect(onValueChange).toHaveBeenCalledWith('do')
+
+  onValueChange.mockClear()
+  const box = screen.getByRole('textbox', { name: 'Thought' })
+  fireEvent.touchStart(box, { touches: [{ clientX: 100, clientY: 100 }] })
+  fireEvent.touchEnd(box, { changedTouches: [{ clientX: 240, clientY: 102 }] })
+  expect(onValueChange).not.toHaveBeenCalled()
+})

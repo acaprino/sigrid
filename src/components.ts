@@ -2,6 +2,7 @@
 // its error, a date, a search box, a note, a row that opens, a list of items, a message of a conversation, a notice.
 // A component may use primitives and other components, never a part of the frame or an assembly (test/layers.test.ts).
 export { CALENDAR_WORDS, Calendar, calendarWords, type CalendarProps } from './components/calendar'
+export { ChipStrip, type ChipStripItem, type ChipStripProps } from './components/chip-strip'
 export { ChipsInput, type ChipsInputProps } from './components/ChipsInput'
 export { Combobox, type ComboboxOption, type ComboboxProps } from './components/combobox'
 export { ConfirmDialog, type ConfirmDialogProps } from './components/confirm-dialog'
@@ -15,6 +16,7 @@ export { DurationField, type DurationFieldProps, type DurationParts } from './co
 export { Empty, type EmptyProps } from './components/empty'
 export { FileDrop, type FileDropProps, type FileDropReason, type FileDropRefusal } from './components/file-drop'
 export { FilterBar, FilterPopover, type FilterBarProps, type FilterBarSearch, type FilterField, type FilterOperator, type FilterPopoverProps, type FilterRule } from './components/filter-bar'
+export { FocusCard, type FocusCardAction, type FocusCardProps, type FocusCardTone } from './components/focus-card'
 export { FrameSurface, frameRect, type FramePoint, type FrameKeyEvent, type FramePointerEvent, type FrameSize, type FrameSource, type FrameSurfaceHandle, type FrameSurfaceProps, type FrameWheelEvent } from './components/frame-surface'
 export { FormField, type FormFieldProps } from './components/form-field'
 export { InputGroup, InputGroupButton, InputGroupText, type InputGroupButtonProps, type InputGroupProps, type InputGroupTextProps } from './components/input-group'
