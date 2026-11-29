@@ -14,6 +14,7 @@ import { cn } from "../lib/utils"
 import { KEY_CAP, KEY_CAP_IN_TEXT } from "./kbd"
 import { useEntrance } from "../internal/motion"
 import { OverlayPortal } from "../internal/portal"
+import { SharedTriggerIdContext } from "../internal/trigger-id"
 
 /** The delay before the hint appears, on pointer hover. On focus (Tab) it appears right away. */
 export const TOOLTIP_DELAY_MS = 500
@@ -36,7 +37,8 @@ export type TooltipProps = {
   /**
    * The button's id, when another part owns the same button (the trigger of a menu or a popover): both find it by
    * this id. Without it each would write its own id on the button and one of them would lose it. A menu's or a
-   * popover's `hint` passes it; an app does not need it.
+   * popover's `hint` passes it, and a tooltip inside the button of a menu or a popover takes it by itself (a
+   * `ToolbarButton` that opens a menu); an app does not need it.
    */
   triggerId?: string | undefined
   className?: string | undefined
@@ -46,7 +48,9 @@ export type TooltipProps = {
  * The hint of an icon-only button: it repeats its name on pointer hover and on focus.
  * The button stays the same as before (same `aria-label`, same Tab), without `title`.
  */
-function Tooltip({ label, shortcut, children, side = "bottom", sideOffset = 6, delay = TOOLTIP_DELAY_MS, animated, triggerId, className }: TooltipProps) {
+function Tooltip({ label, shortcut, children, side = "bottom", sideOffset = 6, delay = TOOLTIP_DELAY_MS, animated, triggerId: given, className }: TooltipProps) {
+  const shared = React.useContext(SharedTriggerIdContext)
+  const triggerId = given ?? shared
   const enter = useEntrance<HTMLDivElement>(animated, (motion, el) => motion.enterTooltip(el))
   const positioning = React.useMemo(
     () => ({ placement: side, gutter: sideOffset, overflowPadding: 8 }),

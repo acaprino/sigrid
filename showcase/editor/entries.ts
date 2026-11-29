@@ -51,7 +51,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'APP_SHELL_STEPS', 'AppShell', 'AppShellContext', 'appShellLayout', 'brandInitial', 'ContentSplit',
     'DocumentTab', 'DocumentTabs', 'DrawerButton', 'Inspector', 'NavItem', 'NavList', 'Panel', 'SheetPile', 'Sidebar', 'SidebarGroup', 'SidebarRow', 'SplitPane', 'TitleBar',
     'TitleBarDragContext', 'TitleBarSizeContext', 'Toolbar', 'ToolbarBrand', 'ToolbarButton', 'ToolbarGroup',
-    'ToolbarSearch', 'ToolbarSeparator', 'ToolbarSpacer', 'ToolbarTab', 'ToolbarTabs', 'ToolbarTitle', 'useAppShell',
+    'ToolbarPager', 'ToolbarSearch', 'ToolbarSeparator', 'ToolbarSpacer', 'ToolbarTab', 'ToolbarTabs', 'ToolbarTitle', 'useAppShell',
     'WindowControls',
   ],
   '@acaprino/sigrid/assemblies': [

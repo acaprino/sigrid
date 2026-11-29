@@ -16,6 +16,7 @@ import { GROUP_LABEL, LIST_CARD, LIST_ROW, ROW_POPUP_OPEN } from "../lib/rows"
 import { useEntrance } from "../internal/motion"
 import { useMergedRef } from "../lib/refs"
 import { OverlayPortal } from "../internal/portal"
+import { SharedTriggerIdContext } from "../internal/trigger-id"
 import { Tooltip } from "./tooltip"
 
 type Side = "top" | "right" | "bottom" | "left"
@@ -182,10 +183,13 @@ type DropdownMenuTriggerProps = React.ComponentProps<typeof Menu.Trigger> & {
 
 function DropdownMenuTrigger({ asChild, children, hint, hintShortcut, animated, ...props }: DropdownMenuTriggerProps) {
   const ctx = React.useContext(MenuStateContext)
+  // A hint inside the button (a `ToolbarButton` that shows an icon alone) takes the menu's id for the button too.
   const trigger = (
-    <Menu.Trigger data-slot="dropdown-menu-trigger" asChild={asChild} {...props}>
-      {children}
-    </Menu.Trigger>
+    <SharedTriggerIdContext.Provider value={ctx?.triggerId}>
+      <Menu.Trigger data-slot="dropdown-menu-trigger" asChild={asChild} {...props}>
+        {children}
+      </Menu.Trigger>
+    </SharedTriggerIdContext.Provider>
   )
   if (hint === undefined) return trigger
   return (

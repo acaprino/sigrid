@@ -1,11 +1,12 @@
 // The toolbar (`Toolbar` and its parts) and the bar of a window (`TitleBar`, `WindowControls`): one Tab stop moved by
-// the arrows, buttons that are an icon alone with their name, a search box that opens on a press, and a bar that
-// knows no window API (the drag mark and the three actions come from the app).
+// the arrows, buttons that are an icon alone with their name, a search box that opens on a press, words that give way
+// when the tools do not fit, a pager, and a bar that knows no window API (the drag mark and the three actions come
+// from the app).
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { expect, test, vi } from 'vitest'
 import { WordsProvider } from '../src'
-import { TitleBar, Toolbar, ToolbarBrand, brandInitial, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator, ToolbarSpacer, ToolbarTitle, WindowControls } from '../src/layout'
+import { TitleBar, Toolbar, ToolbarBrand, brandInitial, ToolbarButton, ToolbarGroup, ToolbarPager, ToolbarSearch, ToolbarSeparator, ToolbarSpacer, ToolbarTitle, WindowControls } from '../src/layout'
 import { flush } from './helpers'
 
 function Bar({ onOpenChange, open }: { onOpenChange?: (open: boolean) => void; open?: boolean }) {
@@ -234,4 +235,108 @@ test('a toolbar chooses its own size wherever it is', () => {
   )
   expect(screen.getByRole('button', { name: 'Cut' }).className).toContain('size-(--control-xs)')
   expect(screen.getByRole('button', { name: 'Copy' }).className).toContain('size-(--control-sm)')
+})
+
+test('when its tools do not fit, the bar says so and its words give way; they come back once it is as wide as they need', () => {
+  // jsdom lays nothing out: the bar is `bar` pixels wide, and each of its three tools 120.
+  let bar = 300
+  const observed: { measure?: () => void } = {}
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(callback: () => void) {
+        observed.measure = callback
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  )
+  const ownWidth = Object.getOwnPropertyDescriptor(Element.prototype, 'clientWidth')!
+  const ownRect = Element.prototype.getBoundingClientRect
+  Object.defineProperty(Element.prototype, 'clientWidth', {
+    configurable: true,
+    get(this: Element) {
+      return this.getAttribute('data-slot') === 'toolbar' ? bar : 0
+    },
+  })
+  Element.prototype.getBoundingClientRect = function (this: Element) {
+    const width = this.parentElement?.getAttribute('data-slot') === 'toolbar' ? 120 : 0
+    return { width, height: 32, top: 0, left: 0, right: width, bottom: 32, x: 0, y: 0, toJSON: () => ({}) } as DOMRect
+  }
+  try {
+    render(
+      <Toolbar aria-label="Message">
+        <ToolbarButton label="Reply" icon={<svg />} variant="default">Reply</ToolbarButton>
+        <ToolbarButton label="Reply all" icon={<svg />}>Reply all</ToolbarButton>
+        <ToolbarButton label="Forward" icon={<svg />}>Forward</ToolbarButton>
+      </Toolbar>,
+    )
+    const toolbar = screen.getByRole('toolbar', { name: 'Message' })
+    expect(toolbar.hasAttribute('data-tight')).toBe(true)
+    expect(screen.getByText('Reply all').closest('[data-slot="toolbar-button-word"]')?.className).toContain('group-data-[tight]/toolbar:hidden')
+    // Wider, but not as wide as the 360px the words need: they stay away, so the bar does not flicker.
+    bar = 340
+    act(() => observed.measure?.())
+    expect(toolbar.hasAttribute('data-tight')).toBe(true)
+    bar = 400
+    act(() => observed.measure?.())
+    expect(toolbar.hasAttribute('data-tight')).toBe(false)
+    // Its buttons kept their names all along.
+    expect(screen.getByRole('button', { name: 'Reply all' })).toBeTruthy()
+  } finally {
+    Object.defineProperty(Element.prototype, 'clientWidth', ownWidth)
+    Element.prototype.getBoundingClientRect = ownRect
+    vi.unstubAllGlobals()
+  }
+})
+
+test('a bar that is not laid out is left as it is, and only a bar asked to wraps on to a second row', () => {
+  const { rerender } = render(
+    <Toolbar aria-label="Message">
+      <ToolbarButton label="Reply" icon={<svg />}>Reply</ToolbarButton>
+    </Toolbar>,
+  )
+  const toolbar = screen.getByRole('toolbar', { name: 'Message' })
+  expect(toolbar.hasAttribute('data-tight')).toBe(false)
+  expect(toolbar.className).not.toContain('flex-wrap')
+  rerender(
+    <Toolbar aria-label="Message" wrap>
+      <ToolbarButton label="Reply" icon={<svg />}>Reply</ToolbarButton>
+    </Toolbar>,
+  )
+  expect(toolbar.className).toContain('flex-wrap')
+})
+
+test("a pager says where the open item stands, its ends lead nowhere, and its words are the app's", () => {
+  const onPrevious = vi.fn()
+  const onNext = vi.fn()
+  const pager = (position: number) => (
+    <Toolbar aria-label="Message">
+      <ToolbarPager position={position} total={3} onPrevious={onPrevious} onNext={onNext} previousLabel="Previous message" nextLabel="Next message" previousShortcut="↑" nextShortcut="↓" />
+    </Toolbar>
+  )
+  const { rerender } = render(pager(1))
+  expect(screen.getByText('1 of 3').getAttribute('aria-live')).toBe('polite')
+  const previous = screen.getByRole('button', { name: 'Previous message' })
+  expect(previous.getAttribute('aria-disabled')).toBe('true')
+  fireEvent.click(previous)
+  expect(onPrevious).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByRole('button', { name: 'Next message' }))
+  expect(onNext).toHaveBeenCalledTimes(1)
+  rerender(pager(3))
+  expect(screen.getByText('3 of 3')).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Next message' }).getAttribute('aria-disabled')).toBe('true')
+  expect(screen.getByRole('button', { name: 'Previous message' }).getAttribute('aria-disabled')).toBeNull()
+  // Without names of its own it says the toolkit's words, in the app's language.
+  rerender(
+    <WordsProvider words={{ toolbar: { previous: 'Precedente', next: 'Successivo', count: (position, total) => `${position} di ${total}` } }}>
+      <Toolbar aria-label="Messaggio">
+        <ToolbarPager position={2} total={3} onPrevious={onPrevious} onNext={onNext} />
+      </Toolbar>
+    </WordsProvider>,
+  )
+  expect(screen.getByText('2 di 3')).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Precedente' }).getAttribute('aria-disabled')).toBeNull()
+  expect(screen.getByRole('button', { name: 'Successivo' })).toBeTruthy()
 })

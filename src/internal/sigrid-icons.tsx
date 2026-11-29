@@ -41,6 +41,7 @@ export const Check = glyph('Check', ['m6 13.626 1.606 1.722c.886.95 1.329 1.424 
 export const ChevronDown = glyph('ChevronDown', ['m6 9 6 6 6-6'])
 export const ChevronLeft = glyph('ChevronLeft', ['m15 6-6 6 6 6'])
 export const ChevronRight = glyph('ChevronRight', ['m9 18 6-6-6-6'])
+export const ChevronUp = glyph('ChevronUp', ['m18 15-6-6-6 6'])
 export const Circle = glyph('Circle', ['M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0'])
 export const ClockCircle = glyph('ClockCircle', ['M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0', 'M12 6v6l4 2'])
 export const Cloud = glyph('Cloud', ['M20.278 17.497c3.678-3.154-.214-7.384-4.256-7.384C13.175-.969-3.526 8.197 3.875 16.55'])

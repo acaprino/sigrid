@@ -19,6 +19,7 @@ import { useEntrance } from "../internal/motion"
 import { useMergedRef } from "../lib/refs"
 import { inToasts } from "../internal/overlay"
 import { OverlayPortal } from "../internal/portal"
+import { SharedTriggerIdContext } from "../internal/trigger-id"
 import { Tooltip } from "./tooltip"
 
 type Side = "top" | "right" | "bottom" | "left"
@@ -176,10 +177,13 @@ type PopoverTriggerProps = React.ComponentProps<typeof PopoverPrimitive.Trigger>
 
 function PopoverTrigger({ asChild, children, hint, animated, ...props }: PopoverTriggerProps) {
   const ctx = React.useContext(PopoverStateContext)
+  // A hint inside the button (a `ToolbarButton` that shows an icon alone) takes the popover's id for the button too.
   const trigger = (
-    <PopoverPrimitive.Trigger data-slot="popover-trigger" asChild={asChild} {...props}>
-      {children}
-    </PopoverPrimitive.Trigger>
+    <SharedTriggerIdContext.Provider value={ctx?.triggerId}>
+      <PopoverPrimitive.Trigger data-slot="popover-trigger" asChild={asChild} {...props}>
+        {children}
+      </PopoverPrimitive.Trigger>
+    </SharedTriggerIdContext.Provider>
   )
   if (hint === undefined) return trigger
   return (

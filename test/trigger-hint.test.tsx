@@ -1,5 +1,6 @@
 // The hint of an icon-only button that opens a menu or a popover is given to the trigger (`hint`), and the button keeps
-// one id that both find it by: the menu is named by its button and the focus can go back to it. A `""` choice of a radio
+// one id that both find it by: the menu is named by its button and the focus can go back to it; a hint inside the button
+// (a toolbar button that shows an icon alone) takes the same id by itself. A `""` choice of a radio
 // group (`No filter`) is a choice like the others, by pointer and by keyboard.
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
@@ -14,6 +15,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '../src/primitives'
+import { Toolbar, ToolbarButton } from '../src/layout'
 
 test("a menu's hint keeps the button's id, so the open menu is named by its button", async () => {
   render(
@@ -58,6 +60,33 @@ test("a popover's hint shows on the button, and the button stays the popover's o
   expect(button.getAttribute('aria-expanded')).toBe('true')
   // The button keeps the popover's own id (the hint shares it), the one Ark finds the button by.
   expect(button.id).toMatch(/^popover-trigger-/)
+  expect(document.getElementById(button.id)).toBe(button)
+})
+
+test('a toolbar button that shows an icon alone and opens a menu keeps its hint and the menu one id', async () => {
+  render(
+    <Toolbar aria-label="Message">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <ToolbarButton label="More actions" icon={<svg />} />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuRadioGroup value="a">
+            <DropdownMenuRadioItem value="a">Pin</DropdownMenuRadioItem>
+          </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </Toolbar>,
+  )
+  const button = screen.getByRole('button', { name: 'More actions' })
+  // Its own hint (the name of an icon alone) is there, and it takes the menu's id for the button.
+  fireEvent.pointerMove(button, { pointerType: 'mouse' })
+  await waitFor(() => expect(document.querySelector('[data-slot="tooltip-content"]')?.textContent).toBe('More actions'), { timeout: 2000 })
+  fireEvent.pointerLeave(button, { pointerType: 'mouse' })
+  expect(button.id).toMatch(/^menu-trigger-/)
+  fireEvent.click(button)
+  const menu = await screen.findByRole('menu')
+  expect(menu.getAttribute('aria-labelledby')).toBe(button.id)
   expect(document.getElementById(button.id)).toBe(button)
 })
 
