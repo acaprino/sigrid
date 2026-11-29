@@ -703,8 +703,8 @@ the key to what has the focus and to the app's commands.
 `ThemeGallery` displays an app's themes as keyboard-selectable tiles. Each tile previews its theme in the active scheme and tone. Pass `selected={null}` and a `custom` choice to mark a user-defined palette. The app supplies the labels and handles preference storage.
 
 `Logo` is a small square picture of a thing that has one of its own: the logo of a service, a framework, a library.
-`src` is the address of an SVG or a PNG the app serves; the picture is whole in a box of 16px (`size="sm"`, the default)
-or 20px (`"md"`), with no border and no ground, and is never recoloured (the same in light and in dark). `icon` is drawn
+`src` is the address of an SVG or a PNG the app serves; the picture is whole in a box of 16px (`size="sm"`, the default),
+20px (`"md"`) or 44px (`"lg"`, at the head of a card), with no border and no ground, and is never recoloured (the same in light and in dark). `icon` is drawn
 in the box while the picture loads and when it fails (without it the box is empty), and the box never changes size.
 `name` is its accessible name; without it, or with `decorative`, it is hidden from screen readers, as it should be
 beside the written name. It goes where an icon goes (`ItemRow leading`, `NavItem icon`, beside a name in a

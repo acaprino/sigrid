@@ -1970,6 +1970,7 @@ function Pickers() {
       <Row label="logo: a small square picture, with the icon it falls back to">
         <Logo src={PIXEL} name="Sample service" />
         <Logo src={PIXEL} name="Sample service, larger" size="md" />
+        <Logo src={PIXEL} name="Sample service, at the head of a card" size="lg" />
         {/* An address that answers nothing: the icon stays in the box. */}
         <Logo src="missing-logo.svg" icon="layers" name="A service whose picture is missing" />
         <div className="flex items-center gap-2">
