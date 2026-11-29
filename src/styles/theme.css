@@ -891,7 +891,8 @@ svg[data-glyph][stroke-width="2"] {
   ::view-transition-group(*.sigrid-sheet-rising) {
     background: var(--color-paper);
   }
-  ::view-transition-group(*.sigrid-sheet-rising:not(.sigrid-sheet-covered)) {
+  /* The argument takes a name and classes, never a `:not()`: the sheet that rises in front has a class of its own. */
+  ::view-transition-group(*.sigrid-sheet-front) {
     z-index: 1;
   }
   ::view-transition-old(*.sigrid-sheet-covered) {
