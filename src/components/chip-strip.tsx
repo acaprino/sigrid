@@ -1,0 +1,71 @@
+// A single horizontal scrolling row of toggleable pill chips, for quick picks (places, tags, filters) on a phone
+// card or inside a sheet. Chips stay on one line so the next chip peeks at the edge; pressed chips fill in the
+// primary colour, and an optional 8px colour dot marks user-coloured items (R10). Marks itself with `data-scroll-x`
+// so a parent horizontal page swipe yields to scrolling the strip.
+import type * as React from "react"
+
+import { FOCUS_RING } from "../lib/focus"
+import { cn } from "../lib/utils"
+import { Dot } from "../primitives/dot"
+
+export type ChipStripItem = {
+  value: string
+  /** Visible text of the chip. */
+  label: React.ReactNode
+  /** Optional user colour shown as an 8px dot before the label (R10). */
+  color?: string | undefined
+  /** Whether the chip is currently selected. */
+  pressed: boolean
+  disabled?: boolean | undefined
+}
+
+export type ChipStripProps = {
+  /** Name of the choice group for screen readers. */
+  "aria-label": string
+  /** Choices in the order they appear. */
+  items: readonly ChipStripItem[]
+  /** Called with the item's value when pressed. */
+  onToggle: (value: string) => void
+  /** Surface behind the strip: `card` uses crisp paper chips on a tinted card; `sheet` uses quiet fills on white. */
+  surface?: "card" | "sheet" | undefined
+  className?: string | undefined
+}
+
+/** Horizontally scrolling strip of toggleable pill chips. */
+function ChipStrip({ "aria-label": label, items, onToggle, surface = "card", className }: ChipStripProps) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      data-slot="chip-strip"
+      data-surface={surface}
+      data-scroll-x=""
+      className={cn("flex gap-1.5 overflow-x-auto py-1", className)}
+    >
+      {items.map((item) => (
+        <button
+          key={item.value}
+          type="button"
+          disabled={item.disabled}
+          aria-pressed={item.pressed}
+          onClick={() => onToggle(item.value)}
+          data-slot="chip-strip-item"
+          className={cn(
+            "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-medium whitespace-nowrap touch-area disabled:pointer-events-none disabled:opacity-50",
+            FOCUS_RING,
+            item.pressed
+              ? "bg-primary text-primary-foreground"
+              : surface === "sheet"
+                ? "bg-paper-2 text-ink"
+                : "bg-paper text-ink",
+          )}
+        >
+          {item.color ? <Dot color={item.color} /> : null}
+          <span>{item.label}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export { ChipStrip }
