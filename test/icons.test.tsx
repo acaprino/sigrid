@@ -5,7 +5,7 @@
 import { render } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { Check, Code, CogFour, DangerTriangle, Devices, ExternalLink, File, Folder, FolderOpen, GitBranch, Globe, Graph, InfoCircle, Key, LayersThree, Package, Router, Sliders, Split, Terminal, Trash, XCircle, type Glyph } from '../src/internal/sigrid-icons'
+import { Check, Code, CogFour, DangerTriangle, Devices, ExternalLink, File, Folder, FolderOpen, GitBranch, Globe, Graph, InfoCircle, Key, LayersThree, Package, Router, Sliders, Split, Terminal, Trash, WindowRestore, XCircle, type Glyph } from '../src/internal/sigrid-icons'
 import { expect, test } from 'vitest'
 import * as UI from './all'
 import { ICON_NAMES, Icon, isIconName, type IconName } from '../src/primitives'
@@ -66,12 +66,15 @@ test("an icon is the set's own drawing for its meaning", () => {
     ['terminal', Terminal],
     ['split', Split],
     ['sliders', Sliders],
+    ['windowRestore', WindowRestore],
   ]
   for (const [name, Glyph] of MEANINGS) {
     expect(draw(name), name).toBe(glyph(Glyph))
     expect(draw(name, 'size-5'), name).toBe(glyph(Glyph, 'size-5'))
   }
   expect(draw('settings')).not.toBe(draw('delete'))
+  expect(draw('windowRestore')).not.toBe(draw('copy'))
+  expect(draw('windowRestore')).not.toBe(draw('windowMaximize'))
 })
 
 test('every glyph is one kind of drawing: marked for the theme, on a 24px grid, stroked at 2 with round ends, with no fill', () => {

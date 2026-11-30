@@ -112,13 +112,12 @@ import {
   UserPen,
   Users,
   Video,
+  WindowRestore,
   X,
   XCircle,
   Zap,
   type Glyph,
-  type GlyphProps,
 } from './internal/sigrid-icons'
-import { forwardRef } from 'react'
 import { cn } from './lib/utils'
 
 /**
@@ -251,13 +250,6 @@ export type IconName = (typeof ICON_NAMES)[number]
 export function isIconName(value: unknown): value is IconName {
   return typeof value === 'string' && (ICON_NAMES as readonly string[]).includes(value)
 }
-
-/**
- * A window to restore: two windows, the one behind up and to the right, as the systems draw it. The set has no such
- * glyph: it is `Copy` turned over left to right, the drawing the title bar's button has always had.
- */
-const WindowRestore = forwardRef<SVGSVGElement, GlyphProps>(({ className, ...props }, ref) => <Copy ref={ref} {...props} className={cn('-scale-x-100', className)} />)
-WindowRestore.displayName = 'WindowRestore'
 
 /** The drawing of each meaning. Two meanings may share one (`all` and `bulletList`, `minus` and `windowMinimize`). */
 const GLYPHS: Readonly<Record<IconName, Glyph>> = {
