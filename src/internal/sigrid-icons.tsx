@@ -3,7 +3,7 @@
 // of open paths with no fill, drawn with the stroke of the theme (`--icon-stroke`, `--icon-cap` and `--icon-join` in
 // `src/styles/theme.css`) and in the colour of the text around it. The set has two kinds of drawing. Most are taken
 // from MynaUI Icons 0.4.12 (MIT, `THIRD_PARTY.md`): their paths are copied here as they are, under MynaUI's own names,
-// and no package of icons is a dependency. Nineteen are Sigrid's own, drawn by hand on the same grid for the meanings
+// and no package of icons is a dependency. Twenty are Sigrid's own, drawn by hand on the same grid for the meanings
 // MynaUI has no drawing for, or only one that says something else (the owner, 2026-11-24: «disegnale tu»). A drawing
 // the set lacks is added here, never imported by a part: a part of the toolkit takes its glyphs from this file, and an
 // app takes none of them, it asks `Icon` for a meaning (`src/icons.tsx`).
@@ -158,3 +158,5 @@ export const Devices = glyph('Devices', ['M10.5 17H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2
 export const Split = glyph('Split', ['M3 9.4c0-2.24 0-3.36.436-4.216a4 4 0 0 1 1.748-1.748C6.04 3 7.16 3 9.4 3h5.2c2.24 0 3.36 0 4.216.436a4 4 0 0 1 1.748 1.748C21 6.04 21 7.16 21 9.4v5.2c0 2.24 0 3.36-.436 4.216a4 4 0 0 1-1.748 1.748C17.96 21 16.84 21 14.6 21H9.4c-2.24 0-3.36 0-4.216-.436a4 4 0 0 1-1.748-1.748C3 17.96 3 16.84 3 14.6z', 'M12 3.5v17'])
 /** Two lines with a knob each at a different place: the settings of one thing, adjusted. */
 export const Sliders = glyph('Sliders', ['M4 7h9m4 0h3', 'M17 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0', 'M4 17h3m4 0h9', 'M11 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0'])
+/** Two overlapping windows, the one behind up and to the right: restore a maximized window. */
+export const WindowRestore = glyph('WindowRestore', ['M5.5 7h9A2.5 2.5 0 0 1 17 9.5v9a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 3 18.5v-9A2.5 2.5 0 0 1 5.5 7z', 'M7 7V5.5A2.5 2.5 0 0 1 9.5 3h9A2.5 2.5 0 0 1 21 5.5v9a2.5 2.5 0 0 1-2.5 2.5H17'])
