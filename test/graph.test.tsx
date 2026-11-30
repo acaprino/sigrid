@@ -7,7 +7,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import * as React from 'react'
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 import { WordsProvider } from '../src'
-import { linesOf, openedFor, viewFor } from '../src/assemblies/GraphCanvas'
+import { linesOf, openedFor, viewFor, zoomWheelView } from '../src/assemblies/GraphCanvas'
 import { LINE_NEAR, LINE_PATH, LINE_STYLES, LINE_TONES } from '../src/assemblies/graph-lines'
 import { GraphCanvas, layoutGraph, visibleGraph, type Graph, type GraphCanvasHandle, type GraphChange, type GraphEdge, type GraphNode } from '../src/graph'
 
@@ -717,6 +717,47 @@ describe('the canvas with a path and with lines that do not hang', () => {
       const { container } = render(<GraphCanvas aria-label="Groups" nodes={GROUPS.nodes} edges={GROUPS.edges} defaultCollapsed={ALL_GROUPS} minFitZoom={0} />)
       await act(async () => {})
       expect(viewOf(container).zoom).toBeCloseTo(0.669, 3)
+    })
+
+    test('trackpad pinch (`ctrlKey` wheel) zooms smoothly around the pointer on every platform and does not bubble to page zoom', async () => {
+      const anchored = zoomWheelView({ x: 100, y: 50, zoom: 1 }, { x: 400, y: 300 }, -10, 0)!
+      expect(anchored.zoom).toBeCloseTo(Math.pow(2, 0.2), 4)
+      // The graph coordinate under the pointer stays at the same screen pixel.
+      expect(anchored.x + ((400 - 100) / 1) * anchored.zoom).toBeCloseTo(400, 4)
+      expect(anchored.y + ((300 - 50) / 1) * anchored.zoom).toBeCloseTo(300, 4)
+      // Discrete Ctrl+mouse-wheel notches stay gentle instead of jumping 4x.
+      expect(zoomWheelView({ x: 0, y: 0, zoom: 1 }, { x: 0, y: 0 }, -100, 0)!.zoom).toBeCloseTo(Math.pow(2, 0.2), 4)
+      expect(zoomWheelView({ x: 0, y: 0, zoom: 1 }, { x: 0, y: 0 }, -3, 1)!.zoom).toBeCloseTo(Math.pow(2, 0.15), 4)
+      expect(zoomWheelView({ x: 0, y: 0, zoom: 1.5 }, { x: 0, y: 0 }, -10, 0)).toBeNull()
+      expect(zoomWheelView({ x: 0, y: 0, zoom: 1 }, { x: 0, y: 0 }, 0, 0)).toBeNull()
+
+      const { container } = render(<GraphCanvas aria-label="Plan" nodes={GRAPH.nodes} edges={GRAPH.edges} />)
+      await act(async () => {})
+      const box = container.querySelector<HTMLElement>('[data-slot="graph"]')!
+      const before = viewOf(container)
+      let bubbled = false
+      const onDocWheel = () => {
+        bubbled = true
+      }
+      document.addEventListener('wheel', onDocWheel)
+      try {
+        const pinchIn = new WheelEvent('wheel', { ctrlKey: true, deltaY: -10, deltaMode: 0, clientX: 400, clientY: 300, bubbles: true, cancelable: true })
+        act(() => {
+          box.dispatchEvent(pinchIn)
+        })
+        expect(pinchIn.defaultPrevented).toBe(true)
+        expect(bubbled).toBe(false)
+        const zoomedIn = viewOf(container)
+        expect(zoomedIn.zoom).toBeCloseTo(Math.min(1.5, before.zoom * Math.pow(2, 0.2)), 3)
+
+        const pinchOut = new WheelEvent('wheel', { ctrlKey: true, deltaY: 10, deltaMode: 0, clientX: 400, clientY: 300, bubbles: true, cancelable: true })
+        act(() => {
+          box.dispatchEvent(pinchOut)
+        })
+        expect(viewOf(container).zoom).toBeLessThan(zoomedIn.zoom)
+      } finally {
+        document.removeEventListener('wheel', onDocWheel)
+      }
     })
   })
 })
