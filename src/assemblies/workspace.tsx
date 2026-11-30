@@ -754,7 +754,7 @@ function Workspace<T extends WorkspaceTab = WorkspaceTab>({
           aria-hidden="true"
           data-slot="workspace-ghost"
           style={{ left: drag.x + 14, top: drag.y + 12 }}
-          className="pointer-events-none fixed z-50 max-w-56 truncate rounded-md bg-raised px-3 py-1 text-sm font-medium text-ink shadow-md"
+          className="pointer-events-none fixed z-50 max-w-56 truncate rounded-md bg-popover px-3 py-1 text-sm font-medium text-ink shadow-md"
         >
           {drag.title}
         </div>

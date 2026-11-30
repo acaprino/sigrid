@@ -20,7 +20,7 @@ const PALETTES: [string, Record<string, string>][] = [
  * The backgrounds the content text is drawn on: page, lanes and headers, sheets and rows. The sidebar is a dark column with
  * its own inks (`sidebar-*`), in light too: the content inks never sit on it, and its own are tested below ("the sidebar column").
  */
-const BACKGROUNDS = ['paper', 'paper-2', 'raised'] as const
+const BACKGROUNDS = ['paper', 'paper-2', 'raised', 'overlay'] as const
 /** The muted text: every use of it must stay readable. `muted-foreground` is the placeholder of the primitives. */
 const MUTED = ['ink-mute', 'muted-foreground'] as const
 /** The same backgrounds with the semantic names the primitives use. */

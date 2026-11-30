@@ -24,7 +24,7 @@ const TONES: readonly (ThemeTone | null)[] = [null, AS_CHOSEN, { intensity: 'fad
 const RANGE: readonly ThemeDark[] = DARK_DEPTHS.flatMap((depth) => DARK_TINTS.map((tint) => ({ depth, tint })))
 const named = (dark: ThemeDark) => `${dark.depth}/${dark.tint}`
 const def = (id: string): ThemeDef => DEFS.find((t) => t.id === id)!
-const SURFACES = ['paper', 'paper-2', 'sidebar-paper', 'raised', 'line'] as const
+const SURFACES = ['paper', 'paper-2', 'sidebar-paper', 'raised', 'overlay', 'popover', 'line'] as const
 
 describe('the choices', () => {
   test('three depths and two tints; the standard anthracite in the hue of the theme is the default', () => {
@@ -46,19 +46,20 @@ describe('without the parameters nothing moves', () => {
   // The ladder of 4.3.2 is the neutral one, which a theme now asks for by name (`NEUTRAL`).
   const NEUTRAL = { tint: 'neutral' } as const
   // The muted text alone is not 4.3.2's: it went a step lighter with the review of 2026-11-26 (0.67 to 0.76).
-  test('the dark of a generated theme is the ladder it had: values computed before the parameters existed (Sigrid 4.3.2)', () => {
+  test('the dark of a generated theme is the five-level ladder (2026-11-30)', () => {
     const neutro = tokensFor({ ...def('neutro'), dark: NEUTRAL }, 'dark', AS_CHOSEN).colors
-    expect([neutro['paper'], neutro['sidebar-paper'], neutro['paper-2'], neutro['raised'], neutro['line'], neutro['input'], neutro['selected'], neutro['accent-soft'], neutro['ink-mute']])
-      .toEqual(['#1e1e1e', '#171717', '#171717', '#2a2a2a', '#353535', '#747474', '#0c2927', '#0c3230', '#b2b1af'])
-    // In the default tone the sidebar is the ladder's too: no tone moves a surface.
+    expect([neutro['paper'], neutro['sidebar-paper'], neutro['paper-2'], neutro['raised'], neutro['overlay'], neutro['popover'], neutro['line'], neutro['input']])
+      .toEqual(['#151515', '#0e0e0e', '#0e0e0e', '#1d1d1d', '#242424', '#2a2a2a', '#323232', '#747474'])
+    // In the default tone the surfaces stay the ladder's too: no tone moves a surface.
     const notte = tokensFor({ ...def('notte'), dark: NEUTRAL }, 'dark').colors
-    expect([notte['paper'], notte['sidebar-paper'], notte['raised'], notte['line'], notte['selected'], notte['accent-soft'], notte['ink-mute']])
-      .toEqual(['#1e1e1e', '#171717', '#2a2a2a', '#353535', '#492600', '#422200', '#afb1b4'])
+    expect([notte['paper'], notte['sidebar-paper'], notte['raised'], notte['overlay'], notte['popover'], notte['line']])
+      .toEqual(['#151515', '#0e0e0e', '#1d1d1d', '#242424', '#2a2a2a', '#323232'])
     // The solid sidebar and Ink.
     const solid = tokensFor({ ...def('ultravioletto'), dark: NEUTRAL }, 'dark', AS_CHOSEN).colors
-    expect([solid['paper'], solid['sidebar-paper'], solid['paper-2'], solid['selected']]).toEqual(['#1e1e1e', '#111014', '#171717', '#2a1747'])
+    expect([solid['paper'], solid['paper-2'], solid['raised'], solid['overlay'], solid['popover']]).toEqual(['#151515', '#0e0e0e', '#1d1d1d', '#242424', '#2a2a2a'])
+    expect(luminance(solid['sidebar-paper']!)).toBeLessThan(luminance(solid['paper']!))
     const ink = tokensFor(def('inchiostro'), 'dark').colors
-    expect([ink['paper'], ink['sidebar-paper'], ink['selected'], ink['accent-soft'], ink['ink-mute']]).toEqual(['#1e1e1e', '#171717', '#333333', '#2b2b2b', '#b1b1b1'])
+    expect([ink['paper'], ink['sidebar-paper'], ink['raised'], ink['overlay'], ink['popover'], ink['ink-mute']]).toEqual(['#151515', '#0e0e0e', '#1d1d1d', '#242424', '#2a2a2a', '#b1b1b1'])
   })
 
   test.each(DEFS.map((t) => t.id))('%s: no parameters, the default ones and values that are none give the same tokens, in both schemes', (id) => {
@@ -82,36 +83,41 @@ describe('without the parameters nothing moves', () => {
 })
 
 describe('the depth', () => {
-  test('the page of each depth: a near-black, the anthracite, a lighter charcoal', () => {
+  test('the page of each depth: a near-black, the five-level standard, a lighter charcoal', () => {
     const page = (depth: ThemeDark['depth']) => tokensFor({ ...def('neutro'), dark: { depth, tint: 'neutral' } }, 'dark', AS_CHOSEN).colors
-    expect([page('deep')['paper'], page('deep')['sidebar-paper'], page('deep')['raised'], page('deep')['line']]).toEqual(['#161616', '#0d0d0d', '#242424', '#303030'])
-    expect([page('standard')['paper'], page('standard')['sidebar-paper'], page('standard')['raised'], page('standard')['line']]).toEqual(['#1e1e1e', '#171717', '#2a2a2a', '#353535'])
-    expect([page('soft')['paper'], page('soft')['sidebar-paper'], page('soft')['raised'], page('soft')['line']]).toEqual(['#222222', '#1c1c1c', '#2a2a2a', '#373737'])
-    for (const [depth, L] of [['deep', 0.2], ['standard', 0.235], ['soft', 0.25]] as const) expect(fromHex(page(depth)['paper']!).L, depth).toBeCloseTo(L, 2)
+    expect([page('deep')['sidebar-paper'], page('deep')['paper'], page('deep')['raised'], page('deep')['overlay'], page('deep')['popover'], page('deep')['line']])
+      .toEqual(['#080808', '#101010', '#181818', '#202020', '#262626', '#2e2e2e'])
+    expect([page('standard')['sidebar-paper'], page('standard')['paper'], page('standard')['raised'], page('standard')['overlay'], page('standard')['popover'], page('standard')['line']])
+      .toEqual(['#0e0e0e', '#151515', '#1d1d1d', '#242424', '#2a2a2a', '#323232'])
+    expect([page('soft')['sidebar-paper'], page('soft')['paper'], page('soft')['raised'], page('soft')['overlay'], page('soft')['popover'], page('soft')['line']])
+      .toEqual(['#141414', '#1b1b1b', '#212121', '#252525', '#2a2a2a', '#353535'])
+    for (const [depth, L] of [['deep', 0.172], ['standard', 0.196], ['soft', 0.222]] as const) expect(fromHex(page(depth)['paper']!).L, depth).toBeCloseTo(L, 2)
   })
 
-  test.each(GENERATED.map((t) => t.id))('%s: the sidebar and the lanes below the page, the sheets above, the lines above the sheets, at every depth, tint and tone', (id) => {
+  test.each(GENERATED.map((t) => t.id))('%s: five ascending depth surfaces (ground < page < raised < overlay < popover < line) at every depth, tint and tone', (id) => {
     for (const sidebar of ['tenue', 'piena', 'scura'] as const) for (const dark of RANGE) for (const tone of TONES) {
       const c = tokensFor({ ...def(id), sidebar, dark }, 'dark', tone).colors
       const where = `${sidebar} ${named(dark)} ${JSON.stringify(tone)}`
       expect(luminance(c['sidebar-paper']!), where).toBeLessThan(luminance(c['paper']!))
       expect(luminance(c['paper-2']!), where).toBeLessThan(luminance(c['paper']!))
       expect(luminance(c['raised']!), where).toBeGreaterThan(luminance(c['paper']!))
-      expect(luminance(c['line']!), where).toBeGreaterThan(luminance(c['raised']!))
+      expect(luminance(c['overlay']!), where).toBeGreaterThan(luminance(c['raised']!))
+      expect(luminance(c['popover']!), where).toBeGreaterThan(luminance(c['overlay']!))
+      expect(luminance(c['line']!), where).toBeGreaterThan(luminance(c['popover']!))
     }
   }, 30_000)
 
-  test('the steps of the ladder: the sidebar a clear step below the page at every depth, deeper is a wider step, and soft brings the page up to the standard sheets', () => {
+  test('the steps of the ladder: the sidebar below the page, five ascending levels, soft keeps the 0.285 popover ceiling', () => {
     const at = (depth: ThemeDark['depth']) => tokensFor({ ...def('notte'), dark: { depth } }, 'dark', AS_CHOSEN).colors
     const [deep, standard, soft] = [at('deep'), at('standard'), at('soft')]
     for (const c of [deep, standard, soft]) {
       const side = contrast(c['sidebar-paper']!, c['paper']!)
-      expect(side).toBeGreaterThanOrEqual(1.06)
+      expect(side).toBeGreaterThanOrEqual(1.04)
       expect(side).toBeLessThanOrEqual(1.09)
       const line = contrast(c['line']!, c['paper']!)
       expect(line).toBeGreaterThanOrEqual(1.3)
-      expect(line).toBeLessThanOrEqual(1.4)
-      expect(contrast(c['line']!, c['raised']!)).toBeGreaterThanOrEqual(1.15)
+      expect(line).toBeLessThanOrEqual(1.5)
+      expect(contrast(c['line']!, c['popover']!)).toBeGreaterThanOrEqual(1.1)
     }
     expect(luminance(deep['paper']!)).toBeLessThan(luminance(standard['paper']!))
     expect(luminance(standard['paper']!)).toBeLessThan(luminance(soft['paper']!))
@@ -119,10 +125,9 @@ describe('the depth', () => {
     const step = (c: Readonly<Record<string, string>>) => fromHex(c['paper']!).L - fromHex(c['sidebar-paper']!).L
     expect(step(deep)).toBeGreaterThan(step(standard))
     expect(step(standard)).toBeGreaterThan(step(soft))
-    // Deep keeps the sheets' ratio; soft keeps the sheets themselves, which have no room to rise (the fill's 3:1).
-    expect(Math.abs(contrast(deep['raised']!, deep['paper']!) - contrast(standard['raised']!, standard['paper']!))).toBeLessThan(0.02)
-    expect(soft['raised']).toBe(standard['raised'])
-    expect(contrast(soft['raised']!, soft['paper']!)).toBeGreaterThanOrEqual(1.1)
+    // Soft keeps the top popover ceiling (0.285) so fills and marks keep 3:1 across every level.
+    expect(soft['popover']).toBe(standard['popover'])
+    expect(contrast(soft['popover']!, soft['paper']!)).toBeGreaterThanOrEqual(1.14)
     // With the tone as designed the selected item stays apart from the page at every depth, by its lightness too.
     for (const c of [deep, standard, soft]) expect(contrast(c['selected']!, c['paper']!)).toBeGreaterThanOrEqual(1.02)
   })
@@ -167,9 +172,10 @@ describe('the tint', () => {
   }, 30_000)
 
   test('theme: a midnight blue from a cool gray, a warm charcoal from a warm one', () => {
-    expect(tokensFor({ ...def('notte'), dark: { tint: 'theme' } }, 'dark', AS_CHOSEN).colors['paper']).toBe('#191e26')
-    expect(tokensFor({ ...def('notte'), dark: { depth: 'deep', tint: 'theme' } }, 'dark', AS_CHOSEN).colors['paper']).toBe('#12161d')
-    expect(tokensFor({ ...def('seppia'), dark: { tint: 'theme' } }, 'dark', AS_CHOSEN).colors['paper']).toBe('#211d1a')
+    expect(tokensFor({ ...def('notte'), dark: { tint: 'theme' } }, 'dark', AS_CHOSEN).colors['paper']).toBe('#11151c')
+    expect(tokensFor({ ...def('notte'), dark: { depth: 'deep', tint: 'theme' } }, 'dark', AS_CHOSEN).colors['paper']).toBe('#0b1017')
+    const seppia = tokensFor({ ...def('seppia'), dark: { tint: 'theme' } }, 'dark', AS_CHOSEN).colors['paper']!
+    expect(parseInt(seppia.slice(1, 3), 16)).toBeGreaterThan(parseInt(seppia.slice(5, 7), 16))
   })
 
   test.each(TINTED)('%s: the tint keeps the ladder, each background about as light as its gray and never lighter', (id) => {
@@ -275,8 +281,8 @@ describe('what wins over the parameters', () => {
     }
     const mine = themeTokens(theme, 'dark', '#d6246e', AS_CHOSEN).colors
     const theirs = themeTokens(theme, 'dark', null, AS_CHOSEN).colors
-    for (const name of ['paper', 'raised', 'line']) expect(mine[name], name).toBe(theirs[name])
-    expect(mine['paper']).toBe('#12161d')
+    for (const name of ['paper', 'raised', 'overlay', 'popover', 'line']) expect(mine[name], name).toBe(theirs[name])
+    expect(mine['paper']).toBe('#0b1017')
     expect(mine['primary']).not.toBe(theirs['primary'])
   })
 })

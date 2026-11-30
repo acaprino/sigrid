@@ -898,7 +898,17 @@
          "name": "raised",
          "type": "string",
          "required": true,
-         "doc": "The raised sheets (\"Now\", panels, menus)."
+         "doc": "The raised surfaces (cards, tiles, active segment thumb)."
+        },
+        {
+         "name": "overlay",
+         "type": "string",
+         "doc": "Modal overlays (dialogs, sheets, command palette). Absent: derived from `raised` in dark, equal to `raised` in light."
+        },
+        {
+         "name": "popover",
+         "type": "string",
+         "doc": "Floating menus, select lists and popovers. Absent: derived from `raised` in dark, equal to `raised` in light."
         },
         {
          "name": "line",

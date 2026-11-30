@@ -48,7 +48,7 @@ test('a sheet floats on the raised surface; one that covers a narrow window is o
     unmount()
     return classes
   }
-  expect(drawn(false)).toContain('bg-raised')
+  expect(drawn(false)).toContain('bg-overlay')
   expect(drawn(false)).not.toContain('max-sm:bg-paper')
-  expect(drawn(true)).toEqual(expect.arrayContaining(['bg-raised', 'w-full', 'max-sm:bg-paper']))
+  expect(drawn(true)).toEqual(expect.arrayContaining(['bg-overlay', 'w-full', 'max-sm:bg-paper']))
 })

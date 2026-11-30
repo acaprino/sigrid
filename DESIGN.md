@@ -25,34 +25,32 @@ x-zsd:
     status: draft
   intent:
     audience: People who use the owner's apps (to-do, mail and more), many with ADHD.
-    primary-task: Find, read and act on the items of an app, with one clear action at a time.
-    character: ADHD first. Two mood colours (the page and the bar in the theme's tint) and one guiding accent; icons as visual anchors; Park UI controls; calm motion only on a gesture.
+    primary-task: Find, read and act on items with one clear action at a time.
+    character: ADHD first. Neutral surfaces, one guiding accent, Park UI controls, calm gesture-only motion.
     density: "configurable: compact, normal (default), large"
-    theme: light and dark; each app passes its own themes (the toolkit ships only the engine and a gray baseline); the user can make a palette from one base colour
+    theme: light and dark; apps pass themes over the gray baseline; users can derive a palette from one colour
     references:
-      - "Ark UI 5.39.3: part anatomy, data attributes and keyboard (approved for behaviour)."
-      - "Park UI preset 102769c: recipes for sizes, variants, states, radius level and shadow level (approved for form)."
-      - "Approved previews of 2026-11-20 after their review: one for each app and the catalogue toolkit-catalogo.html."
-      - "Owner rules since 2026-11-20 (R1 to R14)."
-      - "Owner revision of 2026-11-20: the neutral look read as dull, with no accent to guide the ADHD eye; R1, R2 and R6 changed; default tone, toast stack and undo order added."
-      - "Owner revision of 2026-11-20: the colours belong to the app: the toolkit keeps the engine, the palettes from one base colour, the three tone presets, the look controls and a gray baseline; tone presets tinted the sidebar until 2026-11-28; icons are one set, Lucide (owner, 2026-11-23)."
+      - "Ark UI 5.39.3: behaviour, anatomy, keyboard."
+      - "Park UI preset 102769c: sizes, variants, states, radius and shadow levels."
+      - "Approved previews (2026-11-20) and owner rules R1 to R14."
+      - "Revisions: 2026-11-20 (R1/R2/R6, Vivid tone, toast undo, app-owned themes); 2026-11-23 (Lucide icons); 2026-11-30 (five depth levels, layered light shadows, top-lit dark steps)."
   preferences:
     must-use:
-      - "Identity: calm neutral surfaces and one accent that means «act here» or «this is on»; one row highlight and one group heading in every list; red only for danger. Elegant and modern, made for an ADHD eye: what matters first, one primary action, state always in sight."
-      - "R1: the chosen row of a list or of the navigation has the selection tint, stronger text and a short accent bar; one selection tint for each view."
-      - "R2: the accent tells the ADHD eye where to look and what to click: the primary action, add actions, the current selection, what is on (checkbox, radio, switch, slider), the icons of the main views, progress, today and unread state, and focus. Everything else stays neutral, so the accent keeps its pull."
-      - "R3: one solid primary button on each screen, and a solid red one to delete; other actions are outline or text buttons."
+      - "Identity: calm neutral surfaces, one accent for action/state, red only for danger."
+      - "R1: chosen list/nav row uses selection tint, stronger text and short accent bar; one tint per view."
+      - "R2: accent marks primary/add actions, selection, checked controls, main-view icons, progress, today, unread and focus; everything else stays neutral."
+      - "R3: one solid primary button per screen, solid red only to delete; other actions outline or ghost."
       - "R4: inputs and outline buttons use a border; raised surfaces use a shadow."
-      - "R5: counts are tabular numbers, pills on a navigation row (accent on the chosen one); key hints are plain 12px text (caps if `keys` is boxed), hidden at phone widths."
-      - "R6: icons are visual anchors: every navigation item, section heading, menu entry and settings group has an icon from Sigrid Icons; an empty slot keeps alignment."
-      - "R11: the default tone is Vivid: accent fills, selection and data colours more saturated. The settings offer Calm, Balanced and Vivid; each moves the accents, the selection and the data colours, never a surface, so the three read apart at a glance."
-      - "R12: toasts stack up to ten; Z, outside a text field, undoes the newest action still undoable, and each further Z undoes the one before, in time order."
-      - "R13: every settings section shows only its essential choices; the rest sits under its own Advanced fold, closed by default."
-      - "R14: controls every page shares keep their place, above all on a phone."
-      - "R7: radii 2, 4 and 6px, or a theme's `soft` 4/6/10 or `round` 6/10/14; round shapes only for avatars, dots and switches; 4px spacing grid; heights 36/32/28px (compact 32/28/24; large 40/36/32); icons 16 or 14px; weights 400, 500 and 600 (700 for the choice if `tabs` is bold); text sizes from tokens."
-      - "R8: the focus ring is 2px in the accent text colour, 2px away (a field: on its border), 3:1 or more in every theme, on every control."
-      - "R9: accent text keeps 4.5:1 on both page surfaces in every theme; the theme rule takes step 12 where step 11 falls short."
-      - "R10: data colours (what the user colours, labels, events) appear as 8px dots."
+      - "R5: tabular counts (pills on nav rows); plain 12px key hints (caps if boxed), hidden on phones."
+      - "R6: every nav row, section heading, menu item and settings group has a Sigrid icon or empty slot."
+      - "R7: radii 2/4/6px (`soft` 4/6/10, `round` 6/10/14); round only for avatars, dots, switches; 4px grid; heights 36/32/28px (compact 32/28/24; large 40/36/32); icons 16/14px; weights 400/500/600 (700 if bold tabs)."
+      - "R8: 2px accent focus ring, 2px offset (on border for fields), >=3:1 on every control."
+      - "R9: accent text >=4.5:1 on all page surfaces (step 12 when step 11 falls short)."
+      - "R10: user data colours appear as 8px dots."
+      - "R11: default tone Vivid; Calm/Balanced/Vivid move accents, selection and marks, never surfaces."
+      - "R12: toasts stack up to ten; Z outside text fields undoes in reverse time order."
+      - "R13: settings show essential choices; extras sit in a closed Advanced fold."
+      - "R14: shared controls keep their place across views, especially on phones."
     must-avoid:
       - Side rails and accent bars on cards or fields.
       - A border and a shadow on the same element.
@@ -65,15 +63,15 @@ x-zsd:
       - Colour values outside the theme engine.
       - Data colours as filled blocks.
     preserve:
-      - "Park UI native form: controls are 36px (normal density; its 40px md is large), 14px text; the light sidebar is the default, the dark column an option."
-      - "Checkbox, radio and switch boundaries keep 3:1; fields and outline buttons use the light divider (owner, 2026-11-22); 3:1 if `controls` is strong."
-      - "Toasts: a column, ten at most (R12), the newest at the bottom; the oldest leaves from the top; an error stays until closed; inverted: dark in light, light in dark."
-      - "Motion: Fluent 2 tweens and one calm spring, on a gesture or live data, app-enabled; with motion on, colours ease in 100ms; all works with motion off or reduced."
-      - "Colours come only from the theme engine; Park and Radix 12-step palettes are the target palette system; user themes follow the same curves."
-      - "Coarse pointer: a control is 36px or more in a 44px target; a text field is its own height; a row is 44px or more (owner, 2026-11-28)."
-      - "Exception to R10 (approved): the colour picker shows 24px filled swatches; there the colour is the content."
-      - "One backdrop for every overlay that dims: the drop colour at 40%."
-      - "Three font roles: the interface, the titles (`applyHeadingFont`), inline code."
+      - "Park UI controls: 36px normal (40px large), 14px text; light sidebar default, dark column optional."
+      - "Checkbox/radio/switch borders >=3:1; fields and outline buttons use divider (3:1 if `controls` strong)."
+      - "Toasts: inverted column (max 10, newest bottom, errors persist until closed)."
+      - "Motion: Fluent 2 tweens and one calm spring on gestures/live data, app-enabled; works with motion off."
+      - "Colours come only from the theme engine (Park/Radix 12-step target)."
+      - "Coarse pointer: controls >=36px in 44px hit target; rows >=44px."
+      - "R10 exception: colour picker uses 24px filled swatches."
+      - "Overlay dim backdrop: drop colour at 40%."
+      - "Three font roles: interface, titles (`applyHeadingFont`), inline code."
   implementation:
     token-source: src/styles/theme.css
     component-sources:
@@ -106,16 +104,16 @@ x-zsd:
     color-control: "{colors.control-border}"
     color-divider: "{colors.divider}"
   elevation:
-    xs: "0 1px 2px #14171712, 0 0 1px #1417171C"
-    sm: "0 1px 2px #1417170F, 0 2px 6px #14171712, 0 0 1px #1417171C"
-    md: "0 1px 2px #1417170F, 0 4px 8px #1417170F, 0 12px 24px #14171714, 0 0 1px #1417171F"
-    lg: "0 2px 4px #1417170F, 0 8px 16px #14171712, 0 20px 40px #1417171A, 0 0 1px #1417171F"
-    float: "0 2px 4px #1417170F, 0 8px 16px #14171714, 0 24px 48px #14171724, 0 0 1px #1417171F"
-    xs-dark: "0 1px 1px #05060678, inset 0 0 1px #E3E5E554"
-    sm-dark: "0 2px 6px #05060678, inset 0 0 1px #E3E5E554"
-    md-dark: "0 6px 16px #05060678, inset 0 0 1px #E3E5E554"
-    lg-dark: "0 12px 32px #05060678, inset 0 0 1px #E3E5E554"
-    float-dark: "0 24px 48px #0506068C, inset 0 0 1px #E3E5E554"
+    xs: "0 1px 2px #1417171A, 0 2px 5px #1417170F, 0 0 0 1px #14171714"
+    sm: "0 1px 2px #14171717, 0 3px 8px #14171714, 0 0 0 1px #14171714"
+    md: "0 1px 2px #14171714, 0 6px 14px #1417171A, 0 16px 32px #1417171A, 0 0 0 1px #14171717"
+    lg: "0 2px 4px #14171714, 0 10px 20px #1417171F, 0 24px 48px #14171724, 0 0 0 1px #1417171A"
+    float: "0 2px 4px #14171717, 0 12px 24px #14171724, 0 28px 56px #1417172E, 0 0 0 1px #1417171A"
+    xs-dark: "0 1px 2px #05060673, inset 0 1px 0 #E3E5E51F, inset 0 0 0 1px #E3E5E512"
+    sm-dark: "0 2px 6px #05060680, inset 0 1px 0 #E3E5E521, inset 0 0 0 1px #E3E5E514"
+    md-dark: "0 2px 6px #05060666, 0 8px 20px #0506068C, inset 0 1px 0 #E3E5E529, inset 0 0 0 1px #E3E5E51A"
+    lg-dark: "0 4px 12px #05060673, 0 16px 36px #050606A6, inset 0 1px 0 #E3E5E524, inset 0 0 0 1px #E3E5E517"
+    float-dark: "0 6px 16px #05060680, 0 24px 48px #050606B3, inset 0 1px 0 #E3E5E529, inset 0 0 0 1px #E3E5E51A"
   motion:
     duration-press: 100ms
     duration-tooltip: 100ms
@@ -166,10 +164,12 @@ x-zsd:
         accent-soft: "#0C3230"
         selected: "#1A3634"
         on-selected: "#DBF0EE"
-        surface: "#171919"
+        surface: "#151515"
         on-surface: "#E3E5E5"
-        surface-ground: "#101313"
-        surface-raised: "#242727"
+        surface-ground: "#0E0E0E"
+        surface-raised: "#1D1D1D"
+        surface-overlay: "#242424"
+        surface-popover: "#2A2A2A"
         text-soft: "#BCBEBE"
         text-muted: "#989A9A"
         divider: "#2F3232"
@@ -191,10 +191,12 @@ colors:
   accent-soft: "#D4F3F0"
   selected: "#CEEEEB"
   on-selected: "#00504D"
-  surface: "#FAFCFC"
+  surface: "#F4F4F4"
   on-surface: "#141717"
-  surface-ground: "#F0F3F3"
-  surface-raised: "#FFFFFF"
+  surface-ground: "#E9E9E9"
+  surface-raised: "#FDFEFE"
+  surface-overlay: "#FDFEFE"
+  surface-popover: "#FDFEFE"
   text-soft: "#3B3E3E"
   text-muted: "#616464"
   divider: "#DEE0E0"
@@ -352,7 +354,7 @@ components:
     textColor: "{colors.text-muted}"
     typography: "{typography.label-sm}"
   menu:
-    backgroundColor: "{colors.surface-raised}"
+    backgroundColor: "{colors.surface-popover}"
     textColor: "{colors.on-surface}"
     typography: "{typography.body-md}"
     rounded: "{rounded.l3}"
@@ -365,7 +367,7 @@ components:
     padding: "{spacing.sm}"
     height: "{spacing.control-md}"
   overlay-card:
-    backgroundColor: "{colors.surface-raised}"
+    backgroundColor: "{colors.surface-overlay}"
     textColor: "{colors.on-surface}"
     typography: "{typography.body-md}"
     rounded: "{rounded.l3}"
@@ -440,8 +442,10 @@ Read `docs/component-inventory.md` and `docs/tokens.css` before a UI change; `np
 - `on-selected`: Use for text on `selected`.
 - `surface`: Use for the page, inputs and outline buttons.
 - `on-surface`: Use for body text, checked boxes, the tooltip and the toast surface.
-- `surface-ground`: Use for lanes, the segment track, quiet fills and highlighted items.
-- `surface-raised`: Use for cards, menus, popovers, dialogs, sheets and the segment thumb. A sheet that covers a narrow window (`cover`) is on `surface` there.
+- `surface-ground`: Use for sunken chrome: sidebar, sheet ground, lanes, segment track and quiet cards.
+- `surface-raised`: Use for raised surfaces: cards, metrics, attachments and the segment thumb.
+- `surface-overlay`: Use for modal panels: dialogs, sheets, command palette and drawer inspector. Narrow `cover` sheets stay on `surface`.
+- `surface-popover`: Use for menus, select lists, popovers, date cards and dragged tiles.
 - `text-soft`: Use for secondary text and the label of the plain button.
 - `text-muted`: Use for placeholders, descriptions, metadata and key hints. It keeps 4.5:1.
 - `divider`: Use for lines and the border of inputs, selects and outline buttons.
@@ -479,14 +483,13 @@ Below `x-zsd.breakpoints.md` the sidebar becomes a drawer. With a coarse pointer
 
 ## Elevation & Depth
 
-Raised surfaces use a shadow from `x-zsd.elevation`, no border. Inputs, selects and outline buttons use a border, no shadow.
+Five depth levels: `surface-ground`, `surface`, `surface-raised`, `surface-overlay`, `surface-popover`. In light mode `surface-ground` to `surface-raised` step lighter, and upper layers separate with layered shadows. In dark mode all five step lighter up to `L 0.285` with top-edge `on-surface` highlights. Raised surfaces use `x-zsd.elevation` without borders; inputs and outline buttons use borders without shadows.
 
-- Use `xs` for the segment thumb, board cards, file tiles.
-- Use `sm` for the tooltip, `md` for menus, select lists.
-- Use `lg` for popovers, dialogs, sheets, toasts, the date card.
-- Use `float` for a dragged item.
-
-Shadows are the ink in light and near black in dark, where an inner `on-surface` ring replaces the outer one.
+- `xs`: segment thumb, cards, tiles.
+- `sm`: tooltips, graph nodes.
+- `md`: menus, select lists.
+- `lg`: dialogs, sheets, popovers, toasts.
+- `float`: dragged items.
 
 ## Shapes
 
@@ -555,7 +558,7 @@ Use `menu` for menus and select lists, and `menu-item-highlighted` for the item 
 
 ### Overlay and backdrop
 
-Use `overlay-card` for popovers, dialogs, sheets and the date card. Use `backdrop` behind them.
+Use `overlay-card` (`L3`) for dialogs, sheets and command palette, `menu` (`L4`) for menus, selects and popovers, and `backdrop` behind modal overlays.
 
 ### Tooltip
 

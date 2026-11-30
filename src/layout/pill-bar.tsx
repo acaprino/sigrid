@@ -51,7 +51,7 @@ function PillBar({ "aria-label": label, items, value, onValueChange, action, ani
 
   return (
     <nav aria-label={label} data-slot="pill-bar" className={cn("fixed inset-x-0 bottom-0 z-30 pointer-events-none", className)}>
-      <div data-slot="pill-bar-track" className="pointer-events-auto flex items-center gap-1 rounded-full bg-raised p-1 shadow-lg">
+      <div data-slot="pill-bar-track" className="pointer-events-auto flex items-center gap-1 rounded-full bg-popover p-1 shadow-lg">
         {items.map((item) => {
           const active = item.value === value
           return (

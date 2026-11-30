@@ -25,7 +25,7 @@ const zsd = (...args: string[]) => {
 
 /* ———— DESIGN.md front matter: the values the rules permit ———— */
 
-const design = readFileSync(join(root, 'DESIGN.md'), 'utf8')
+const design = readFileSync(join(root, 'DESIGN.md'), 'utf8').replace(/\r\n/g, '\n')
 const front = design.slice(design.indexOf('---') + 3, design.indexOf('\n---', 3))
 /** The scalar values under a top-level key (or `x-zsd.<key>`), by name: `rounded`, `x-zsd.icons`. */
 function group(path: string): Record<string, string> {

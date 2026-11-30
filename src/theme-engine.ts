@@ -253,11 +253,11 @@ function shiftOf(tone: ThemeTone | null): Shift {
 }
 
 /**
- * The page of the light scheme, in every theme: a near-white with a trace of cool (`#fafcfc`, DESIGN.md's `surface`),
- * not pure white. It was a cream until 2026-11-22: a warm page under neutral grays and cool accents read as two
- * temperatures at once (the owner's decision).
+ * The page of the light scheme, in every theme: a calm light neutral (`#f4f4f4`, `L 0.967`), a clear step above the
+ * sunken ground (`#e9e9e9`, `L 0.934`) and a clear step below raised cards (`#fdfefe`, `L 0.996`) so depth reads in
+ * light mode without glare (owner revision of 2026-11-30).
  */
-const PAPER_LIGHT: Oklch = fromHex('#fafcfc')
+const PAPER_LIGHT: Oklch = fromHex('#f4f4f4')
 const PAGE_LIGHT = toHex(PAPER_LIGHT)
 
 /** Adapts one of the 18 user colors to the theme's profile and to the scheme, as a dot that holds 3:1 on every background. */
@@ -302,25 +302,19 @@ function adaptMarkColor(raw: string, t: ThemeDef, backgrounds: readonly string[]
 }
 
 /**
- * The dark ladder of each depth (`ThemeDark.depth`), as OKLCH lightness: the page, the sidebar and the lanes below it,
- * the solid sidebar, the sheets, the dividers, the soft background of the accent, the selected item and the selected
- * row of a sidebar with its own colors. `standard` is the ladder every theme had before the depth was a parameter
- * (2026-11-23), value for value.
+ * The dark ladder of each depth (`ThemeDark.depth`), as OKLCH lightness across five depth levels: sunken chrome and
+ * lanes (`sidebar`, `paper-2`), base page (`page`), raised cards (`raised`), modal overlays (`overlay`) and floating
+ * popovers/menus (`popover`), plus dividers, soft accent fill, selected item and solid-bar selected row.
  *
- * `deep` keeps its steps as contrast ratios from a darker page (the sidebar about 1.07:1 below; the sheets 1.16:1, the
- * selected item 1.26:1 and the dividers 1.36:1 above): the same ratio is a wider step of lightness there. Its solid
- * sidebar sits closer than the ratio asks, to stay above the drop of the elevation (0.12).
- *
- * `soft` can only bring the page up toward its sheets, because the standard ladder is already at two ceilings: with
- * sheets above 0.285 a fill with a light label no longer holds 3:1 on them, and with a selected item above 0.32 the
- * user's colors no longer hold 3:1 on it. So its sheets are the standard's, a closer step above a lighter page (about
- * 1.11:1), its selected item rises by the little there is, to stay apart from the page in a calm tone, and the
- * sidebar keeps its ratio below.
+ * Every depth caps `popover` at or below `0.285`, preserving 3:1 graphic contrast for fills with light labels and user
+ * marks across all five surfaces (owner revision of 2026-11-30). `standard` spans `0.164 -> 0.285` (`+0.025..0.035` per
+ * step); `deep` shifts darker with wider lower steps; `soft` lifts the page toward `0.222` while keeping the `0.285`
+ * ceiling.
  */
-const DARK_LADDER: Readonly<Record<DarkDepth, { readonly page: number; readonly sidebar: number; readonly solid: number; readonly raised: number; readonly line: number; readonly soft: number; readonly selected: number; readonly row: number }>> = {
-  deep: { page: 0.2, sidebar: 0.16, solid: 0.15, raised: 0.26, line: 0.31, soft: 0.265, selected: 0.285, row: 0.275 },
-  standard: { page: 0.235, sidebar: 0.205, solid: 0.176, raised: 0.285, line: 0.33, soft: 0.29, selected: 0.31, row: 0.3 },
-  soft: { page: 0.25, sidebar: 0.225, solid: 0.2, raised: 0.285, line: 0.335, soft: 0.29, selected: 0.315, row: 0.3 },
+const DARK_LADDER: Readonly<Record<DarkDepth, { readonly page: number; readonly sidebar: number; readonly solid: number; readonly raised: number; readonly overlay: number; readonly popover: number; readonly line: number; readonly soft: number; readonly selected: number; readonly row: number }>> = {
+  deep: { page: 0.172, sidebar: 0.132, solid: 0.125, raised: 0.21, overlay: 0.242, popover: 0.268, line: 0.3, soft: 0.245, selected: 0.275, row: 0.255 },
+  standard: { page: 0.196, sidebar: 0.164, solid: 0.15, raised: 0.231, overlay: 0.26, popover: 0.285, line: 0.318, soft: 0.265, selected: 0.295, row: 0.275 },
+  soft: { page: 0.222, sidebar: 0.19, solid: 0.175, raised: 0.246, overlay: 0.266, popover: 0.285, line: 0.33, soft: 0.275, selected: 0.305, row: 0.285 },
 }
 
 /**
@@ -366,9 +360,15 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT) {
     const side = fromHex(s.sidebar)
     // The selected item takes the accent's hue, or the theme's second color; in light it sits clearly below the sidebar.
     const [selC, selH] = t.second ? [t.second[0] * tone.k, t.second[1]] : [accent.C, accent.h]
+    const raised = fromHex(s.raised)
+    // Curated palettes can state overlay/popover directly; absent, light shares `raised` (shadow separates layers) and
+    // dark steps slightly lighter up to the 0.285 contrast ceiling (never pushing a palette already at or above it).
+    const cap = Math.max(raised.L, 0.285)
+    const overlay = isAccentColor(s.overlay) ? fromHex(s.overlay) : light ? raised : fit({ ...raised, L: Math.min(raised.L + 0.024, cap) })
+    const popover = isAccentColor(s.popover) ? fromHex(s.popover) : light ? raised : fit({ ...raised, L: Math.min(raised.L + 0.046, cap) })
     return {
       // The control border: the palette's own when it states one (`Surfaces.input`), or derived from its dividers.
-      raised: fromHex(s.raised), paper, paper2: side, line: fromHex(s.line), input: isAccentColor(s.input) ? fromHex(s.input.toLowerCase()) : { ...fromHex(s.line), L: light ? 0.63 : 0.525 },
+      raised, overlay, popover, paper, paper2: side, line: fromHex(s.line), input: isAccentColor(s.input) ? fromHex(s.input.toLowerCase()) : { ...fromHex(s.line), L: light ? 0.63 : 0.525 },
       ink: { ...ink, L: light ? Math.min(ink.L, 0.28) : ink.L }, inkSoft: { ...ink, L: light ? 0.38 : Math.min(ink.L - 0.08, 0.8) }, inkMute: isAccentColor(s.mute) ? fromHex(s.mute.toLowerCase()) : { ...ink, L: light ? 0.5 : 0.67 },
       accent, accentStrong: light ? ok(0.39, accent.C, accent.h) : ok(0.92, Math.min(accent.C * 0.4, 0.06), accent.h),
       fill, onFill: labelOn(fill, light ? ok(1, 0, 0) : ok(0.99, 0.008, fill.h)),
@@ -398,17 +398,16 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT) {
       return c
     }
     return {
-      // The page is a cool near-white in every theme and the sheets a step lighter, never pure white, which glares (the
-      // owner's decisions of 2026-11-19 and 2026-11-22); the theme's tint sits in the sidebar and the lanes, a clear
-      // step below the page.
-      raised: fromHex('#fdfefe'), paper: PAPER_LIGHT, paper2: g(0.95, 1.3), line: g(0.895), input: g(0.63),
+      // Five depth levels in light: sunken ground (`paper2`/`sidebar`, L 0.934), base canvas (`paper`, L 0.967), and
+      // glare-free raised/overlay/popover (`#fdfefe`, L 0.996), separated above L2 by layered shadows (2026-11-30).
+      raised: fromHex('#fdfefe'), overlay: fromHex('#fdfefe'), popover: fromHex('#fdfefe'), paper: PAPER_LIGHT, paper2: g(0.934, 1.3), line: g(0.875), input: g(0.63),
       ink: g(0.2, 1.5), inkSoft: g(0.36, 1.5), inkMute: g(0.5, 1.2),
       // The accent as text is step 11 of the palette; step 12 is the stronger text step, taken where 11 falls short.
-      accent, accentStrong: mono ? ok(0.2, 0, 0) : ok(0.39, ac, ah), fill: plain ?? accent, onFill: plain ? labelOn(plain, ok(1, 0, 0)) : ok(1, 0, 0), accentSoft: ok(0.94, mono ? 0 : tint(strong ? 0.045 : 0.032), ah),
-      selected: mono ? ok(0.9, 0, 0) : ok(0.915, tint(strong ? 0.062 : 0.046), sh), selectedInk: mono ? ok(0.2, 0, 0) : ok(0.39, sc, sh),
+      accent, accentStrong: mono ? ok(0.2, 0, 0) : ok(0.39, ac, ah), fill: plain ?? accent, onFill: plain ? labelOn(plain, ok(1, 0, 0)) : ok(1, 0, 0), accentSoft: ok(0.92, mono ? 0 : tint(strong ? 0.045 : 0.032), ah),
+      selected: mono ? ok(0.88, 0, 0) : ok(0.895, tint(strong ? 0.062 : 0.046), sh), selectedInk: mono ? ok(0.2, 0, 0) : ok(0.39, sc, sh),
       // The solid sidebar is dark enough for the user's colors to hold 3:1 on it and on the light page at once.
       // The sidebar is one of the theme's grays, the most tinted of them: no tone moves it.
-      sidebar: column ? bar(0.205, 0.008) : full ? ok(0.215, Math.max(t.chroma * 2.4, 0.018), t.hue) : belowPage(g(0.946, 1.7)),
+      sidebar: column ? bar(0.205, 0.008) : full ? ok(0.215, Math.max(t.chroma * 2.4, 0.018), t.hue) : belowPage(g(0.932, 1.7)),
       barInk: column ? bar(0.87, 0.008) : ok(0.95, 0.008, t.hue), barMute: column ? bar(0.71, 0.012) : ok(0.77, 0.012, t.hue),
       barSelected: column ? bar(0.29, 0.012) : ok(0.35, 0.036, t.hue), barSelectedInk: ok(1, 0, 0),
       barAccent: mono ? ok(0.93, 0, 0) : ok(0.8, Math.min(ac * 1.2, 0.13), ah), barAccentInk: ok(0.22, mono ? 0 : 0.03, ah),
@@ -439,7 +438,7 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT) {
     // owner's decision of 2026-11-19): the theme's character is its accent, and in light the tint of its sidebar. Since
     // 2026-11-23 that is the default of a parameter (`ThemeDef.dark`): the depth picks the ladder, the tint its chroma,
     // spread as on a page the user derives (`surfacesFrom`: the sidebar and the sheets as the page, the lines a little less).
-    raised: n(d.raised), paper: n(d.page), paper2: n(d.sidebar), line: n(d.line, 0.9), input: n(0.53, 0.9),
+    raised: n(d.raised), overlay: n(d.overlay), popover: n(d.popover), paper: n(d.page), paper2: n(d.sidebar), line: n(d.line, 0.9), input: n(0.53, 0.9),
     // The muted text sits at 0.76 and the secondary at 0.86 (they were 0.67 and 0.8 until the review of 2026-11-26):
     // small muted text on a dark sheet passed 4.5:1 and still read faint.
     ink: f(0.92, 0.4), inkSoft: f(0.86, 0.45), inkMute: f(0.76, 0.5),
@@ -474,27 +473,24 @@ const at = (token: string, percent: number) => `color-mix(in srgb, var(--color-$
  */
 function elevationOf(scheme: ThemeScheme): Record<string, string> {
   if (scheme === 'light') {
-    // Layered (the review of 2026-11-26, refined for lighter cards): a tight drop where the surface touches the page, a
-    // wider one under it and, from `md` up, a faint one far around, with a quiet hairline ring (`11%` on xs/sm, `12%` above).
-    const ring = at('drop', 11)
-    const edge = at('drop', 12)
-    const contact = at('drop', 6)
+    // Layered shadows in light (2026-11-30): clear contact shadow + soft ambient spread + quiet hairline ring, so
+    // L2 cards, L3 modals and L4 floating menus separate physically without borders (R4).
     return {
-      '--elevation-xs': `0 1px 2px ${at('drop', 7)}, 0 0 1px ${ring}`,
-      '--elevation-sm': `0 1px 2px ${contact}, 0 2px 6px ${at('drop', 7)}, 0 0 1px ${ring}`,
-      '--elevation-md': `0 1px 2px ${contact}, 0 4px 8px ${contact}, 0 12px 24px ${at('drop', 8)}, 0 0 1px ${edge}`,
-      '--elevation-lg': `0 2px 4px ${contact}, 0 8px 16px ${at('drop', 7)}, 0 20px 40px ${at('drop', 10)}, 0 0 1px ${edge}`,
-      '--elevation-float': `0 2px 4px ${contact}, 0 8px 16px ${at('drop', 8)}, 0 24px 48px ${at('drop', 14)}, 0 0 1px ${edge}`,
+      '--elevation-xs': `0 1px 2px ${at('drop', 10)}, 0 2px 5px ${at('drop', 6)}, 0 0 0 1px ${at('drop', 8)}`,
+      '--elevation-sm': `0 1px 2px ${at('drop', 9)}, 0 3px 8px ${at('drop', 8)}, 0 0 0 1px ${at('drop', 8)}`,
+      '--elevation-md': `0 1px 2px ${at('drop', 8)}, 0 6px 14px ${at('drop', 10)}, 0 16px 32px ${at('drop', 10)}, 0 0 0 1px ${at('drop', 9)}`,
+      '--elevation-lg': `0 2px 4px ${at('drop', 8)}, 0 10px 20px ${at('drop', 12)}, 0 24px 48px ${at('drop', 14)}, 0 0 0 1px ${at('drop', 10)}`,
+      '--elevation-float': `0 2px 4px ${at('drop', 9)}, 0 12px 24px ${at('drop', 14)}, 0 28px 56px ${at('drop', 18)}, 0 0 0 1px ${at('drop', 10)}`,
     }
   }
-  const drop = at('drop', 47)
-  const ring = `inset 0 0 1px ${at('ink', 33)}`
+  // In dark mode light comes from above (2026-11-30): deep dark drop + subtle directional top highlight (`inset 0 1px 0`)
+  // + quiet perimeter hairline (`inset 0 0 0 1px`), pairing with the 5-step luminance ladder.
   return {
-    '--elevation-xs': `0 1px 1px ${drop}, ${ring}`,
-    '--elevation-sm': `0 2px 6px ${drop}, ${ring}`,
-    '--elevation-md': `0 6px 16px ${drop}, ${ring}`,
-    '--elevation-lg': `0 12px 32px ${drop}, ${ring}`,
-    '--elevation-float': `0 24px 48px ${at('drop', 55)}, ${ring}`,
+    '--elevation-xs': `0 1px 2px ${at('drop', 45)}, inset 0 1px 0 ${at('ink', 12)}, inset 0 0 0 1px ${at('ink', 7)}`,
+    '--elevation-sm': `0 2px 6px ${at('drop', 50)}, inset 0 1px 0 ${at('ink', 13)}, inset 0 0 0 1px ${at('ink', 8)}`,
+    '--elevation-md': `0 2px 6px ${at('drop', 40)}, 0 8px 20px ${at('drop', 55)}, inset 0 1px 0 ${at('ink', 16)}, inset 0 0 0 1px ${at('ink', 10)}`,
+    '--elevation-lg': `0 4px 12px ${at('drop', 45)}, 0 16px 36px ${at('drop', 65)}, inset 0 1px 0 ${at('ink', 14)}, inset 0 0 0 1px ${at('ink', 9)}`,
+    '--elevation-float': `0 6px 16px ${at('drop', 50)}, 0 24px 48px ${at('drop', 70)}, inset 0 1px 0 ${at('ink', 16)}, inset 0 0 0 1px ${at('ink', 10)}`,
   }
 }
 
@@ -578,14 +574,16 @@ function surfacesFrom(p: Oklch, scheme: ThemeScheme, accent: string): Surfaces {
   const tinted = p.C > 0.0005
   const c = (k: number, plus = 0) => (tinted ? p.C * k + plus : 0)
   if (scheme === 'light') {
+    const raised = toHex(ok(Math.min(0.996, p.L + 0.03), c(0.3), p.h))
     return {
-      paper: toHex(p), sidebar: toHex(ok(p.L - 0.05, c(1.6, 0.004), p.h)), raised: toHex(ok(Math.min(0.992, p.L + 0.03), c(0.3), p.h)),
+      paper: toHex(p), sidebar: toHex(ok(p.L - 0.04, c(1.6, 0.004), p.h)), raised, overlay: raised, popover: raised,
       line: toHex(ok(p.L - 0.09, c(1.2), p.h)), ink: toHex(ok(0.2, Math.min(c(1.5, 0.004), 0.03), p.h)), accent, fill: accent,
     }
   }
   return {
-    paper: toHex(p), sidebar: toHex(ok(p.L - 0.028, c(1), p.h)), raised: toHex(ok(p.L + 0.056, c(1), p.h)),
-    line: toHex(ok(p.L + 0.1, c(0.9), p.h)), ink: toHex(ok(0.92, Math.min(c(0.4), 0.012), p.h)), accent, fill: accent,
+    paper: toHex(p), sidebar: toHex(ok(p.L - 0.032, c(1), p.h)),
+    raised: toHex(ok(p.L + 0.035, c(1), p.h)), overlay: toHex(ok(p.L + 0.064, c(1), p.h)), popover: toHex(ok(p.L + 0.089, c(1), p.h)),
+    line: toHex(ok(p.L + 0.115, c(0.9), p.h)), ink: toHex(ok(0.92, Math.min(c(0.4), 0.012), p.h)), accent, fill: accent,
   }
 }
 
@@ -631,13 +629,13 @@ function withOwn(t: ThemeDef, own: OwnTheme): ThemeDef {
       lightPaper = ok(0.98, Math.min(p.C, 0.02), p.h)
     }
   } else if (bg === 'neutral' || a.C < 0.02) {
-    lightPaper = ok(0.985, 0, 0)
-    darkPaper = ok(0.235, 0, 0)
+    lightPaper = ok(0.967, 0, 0)
+    darkPaper = ok(0.196, 0, 0)
   } else {
     const h = bg === 'complement' ? (a.h + 180) % 360 : a.h
     const [cl, cd] = TINT_CHROMA[own.tint ?? 'medium']
-    lightPaper = ok(own.tint === 'strong' ? 0.975 : 0.985, cl, h)
-    darkPaper = ok(0.235, cd, h)
+    lightPaper = ok(own.tint === 'strong' ? 0.96 : 0.967, cl, h)
+    darkPaper = ok(0.196, cd, h)
   }
   return {
     id: t.id, label: t.label, hue: lightPaper.h, chroma: lightPaper.C, accent: [c, a.h], sidebar, palette: t.palette, ...(second ? { second } : {}),
@@ -685,9 +683,11 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   const paper = hex(s.paper)
   const paper2 = hex(s.paper2)
   const raised = hex(s.raised)
+  const overlay = hex(s.overlay)
+  const popover = hex(s.popover)
   const sidebar = hex(s.sidebar)
   // The solid sidebar has its own inks: the content text does not sit on it. The light sidebar uses the content's.
-  const backgrounds = full ? [paper, paper2, raised] : [paper, paper2, raised, sidebar]
+  const backgrounds = full ? [paper, paper2, raised, overlay, popover] : [paper, paper2, raised, overlay, popover, sidebar]
 
   const take = (role: string, start: Oklch, d: -1 | 1, okay: (h: string, c: Oklch) => boolean): Oklch => {
     const r = settle(start, d, okay)
@@ -833,8 +833,8 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
 
   const colors: Record<string, string> = {
     paper, 'paper-2': paper2, 'sidebar-paper': sidebar, ink, 'ink-soft': inkSoft, 'ink-mute': inkMute, line,
-    accent, 'accent-hover': accentHover, 'accent-soft': accentSoft, raised, drop,
-    background: paper, foreground: ink, popover: raised, 'popover-foreground': ink,
+    accent, 'accent-hover': accentHover, 'accent-soft': accentSoft, raised, overlay, drop,
+    background: paper, foreground: ink, popover, 'popover-foreground': ink,
     primary, 'primary-foreground': onFill, 'muted-foreground': inkMute,
     // The focus ring is the accent as text (R8): 2px, offset 2px, at least 3:1 on every background and on the selection.
     ...fixed, destructive, 'destructive-foreground': onDestructive, ...status, success: statusText('success'), warning: statusText('warning'), info: statusText('info'), highlight, border: line, input, ring: accent,
