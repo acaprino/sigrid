@@ -979,16 +979,6 @@ svg[data-glyph][stroke-width="2"] {
   padding-inline: max(0.75rem, var(--safe-area-inset-left, 0px)) max(0.75rem, var(--safe-area-inset-right, 0px));
   padding-bottom: calc(0.625rem + var(--safe-area-max-inset-bottom, 0px));
 }
-[data-slot="pill-bar"]::before {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: calc(100% + 1.75rem);
-  z-index: -1;
-  background: linear-gradient(to top, var(--color-paper) 60%, transparent);
-  pointer-events: none;
-}
 [data-slot="pill-bar-item"] {
   font-size: 0.8125rem;
 }
@@ -1151,6 +1141,17 @@ svg[data-glyph][stroke-width="2"] {
     animation: scroll-shade-x linear both;
     animation-timeline: scroll(self inline);
   }
+}
+/* Soft paper fade behind the floating PillBar so scrolling list rows clear smoothly above the bar. */
+[data-slot="pill-bar"]::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: calc(100% + 1.75rem);
+  z-index: -1;
+  background: linear-gradient(to top, var(--color-paper) 60%, transparent);
+  pointer-events: none;
 }
 /* With Windows forced colors (high-contrast themes) Tailwind's focus ring is a shadow and disappears, and
    `outline-none` also removes the outline: here the outline comes back, in the system color. Outside the layers, so that it

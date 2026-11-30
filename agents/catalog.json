@@ -1104,6 +1104,7 @@
       "DEFAULT_DARK_TINT",
       "DEFAULT_FONT",
       "DEFAULT_SHAPE",
+      "DISPLAY_FONT",
       "FontId",
       "FONTS",
       "isThemeRadii",
@@ -5386,6 +5387,11 @@
          "doc": "An icon above the title (decorative, `aria-hidden`)."
         },
         {
+         "name": "art",
+         "type": "React.ReactNode",
+         "doc": "An illustration above the title (decorative, `aria-hidden`)."
+        },
+        {
          "name": "titleClassName",
          "type": "string",
          "doc": "Classes for the title, in place of the default ones where they overlap."
@@ -5734,6 +5740,11 @@
          "name": "subtitle",
          "type": "React.ReactNode",
          "doc": "Supporting line under the title (metadata, place, time)."
+        },
+        {
+         "name": "art",
+         "type": "React.ReactNode",
+         "doc": "Optional decorative illustration shown at the foot of the card body (`aria-hidden`)."
         },
         {
          "name": "children",
