@@ -74,16 +74,24 @@ describe('a dot', () => {
     const { container } = render(
       <>
         <Dot color="#297abc" />
+        <Dot color="#c28a00" />
+        <Dot color="not-a-color" />
         <Dot tone="success" />
         <Dot />
       </>,
     )
-    const [given, state, plain] = [...container.querySelectorAll('[data-slot="dot"]')] as [Element, Element, Element]
+    const [given, custom, invalid, state, plain] = [...container.querySelectorAll('[data-slot="dot"]')] as [HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement]
     expect(classes(given)).toEqual(expect.arrayContaining(['size-2', 'rounded-full', 'bg-(--mark-dot)']))
     expect(given?.getAttribute('data-mark-hue')).not.toBeNull()
+    expect(given?.getAttribute('style')).toBeNull()
+    expect(classes(custom)).toContain('bg-(--mark-dot)')
+    expect(custom?.getAttribute('data-mark-hue')).toBeNull()
+    expect(custom?.style.getPropertyValue('--mark-dot')).toBe('#c28a00')
+    expect(classes(invalid)).toContain('bg-ink-mute')
+    expect(invalid?.getAttribute('style')).toBeNull()
     expect(classes(state)).toContain('bg-success')
     expect(classes(plain)).toContain('bg-ink-mute')
-    for (const dot of [given, state, plain]) expect(dot?.getAttribute('aria-hidden')).toBe('true')
+    for (const dot of [given, custom, invalid, state, plain]) expect(dot?.getAttribute('aria-hidden')).toBe('true')
   })
 })
 

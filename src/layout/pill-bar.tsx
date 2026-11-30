@@ -62,7 +62,7 @@ function PillBar({ "aria-label": label, items, value, onValueChange, action, ani
               aria-current={active ? "page" : undefined}
               onClick={() => onValueChange(item.value)}
               className={cn(
-                "relative isolate flex h-12 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-xs font-semibold whitespace-nowrap [&_svg]:size-4 [&_svg]:shrink-0",
+                "relative isolate flex h-12 min-w-0 flex-auto items-center justify-center gap-1 rounded-full px-1.5 text-xs font-semibold whitespace-nowrap [&_svg]:size-4 [&_svg]:shrink-0",
                 FOCUS_RING,
                 active ? (motion ? "text-primary-foreground" : "bg-primary text-primary-foreground") : "text-ink-soft hover:text-ink",
               )}

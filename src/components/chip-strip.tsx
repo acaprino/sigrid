@@ -57,7 +57,7 @@ function ChipStrip({ "aria-label": label, items, onToggle, surface = "card", cla
               ? "bg-primary text-primary-foreground"
               : surface === "sheet"
                 ? "bg-paper-2 text-ink"
-                : "bg-paper text-ink",
+                : "bg-raised text-ink",
           )}
         >
           {item.color ? <Dot color={item.color} /> : null}
