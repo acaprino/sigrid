@@ -54,7 +54,7 @@ export type CommandDeclaration = {
   /** Semantic tone of the interaction. Absent: «toggle» when `checked` is set, otherwise «commit». */
   tone?: InteractionTone | undefined
   /** What it does (sync or async); the one of the latest render runs. */
-  run: () => void | Promise<void>
+  run: () => unknown
 }
 
 /** The id of the command the registry holds by itself: Ctrl+K, which opens the palette. */
@@ -293,7 +293,7 @@ function CommandsRoot({ ownKeysIn, palette = true, keysIn, children }: CommandsP
       bridge?.emit({ ...base, kind: "start" })
       const previous = dispatchSource.current
       dispatchSource.current = source
-      let result: void | Promise<void>
+      let result: unknown
       try {
         result = command.run()
       } catch (error) {
@@ -540,7 +540,7 @@ function useInteractionUndo(options: InteractionUndoOptions = {}): InteractionUn
           ...(event.commandId ? { commandId: event.commandId } : {}),
           label,
         }
-        let result: void | Promise<void>
+        let result: unknown
         try {
           result = undoSpec.run()
         } catch (error) {

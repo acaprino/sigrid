@@ -139,10 +139,10 @@ describe('InteractionBridge and CommandsProvider', () => {
     const events: InteractionEvent[] = []
     let pending = deferred()
     let calls = 0
-    let bridgeRef: ReturnType<typeof useInteractionBridge> = null
+    const bridgeBox: { current: ReturnType<typeof useInteractionBridge> } = { current: null }
 
     function AsyncHarness() {
-      bridgeRef = useInteractionBridge()
+      bridgeBox.current = useInteractionBridge()
       useInteractionEvents((event) => events.push(event))
       useCommand({
         id: 'doc.sync',
@@ -165,8 +165,8 @@ describe('InteractionBridge and CommandsProvider', () => {
 
     fireEvent.keyDown(screen.getByText('Idle'), { key: 'r' })
     expect(calls).toBe(1)
-    expect(bridgeRef?.isCommandBusy('doc.sync')).toBe(true)
-    expect(bridgeRef?.command('doc.sync')?.busy).toBe(true)
+    expect(bridgeBox.current?.isCommandBusy('doc.sync')).toBe(true)
+    expect(bridgeBox.current?.command('doc.sync')?.busy).toBe(true)
 
     // Second trigger while in flight is ignored.
     fireEvent.keyDown(screen.getByText('Idle'), { key: 'r' })
@@ -176,7 +176,7 @@ describe('InteractionBridge and CommandsProvider', () => {
       pending.resolve()
       await pending.promise
     })
-    expect(bridgeRef?.isCommandBusy('doc.sync')).toBe(false)
+    expect(bridgeBox.current?.isCommandBusy('doc.sync')).toBe(false)
     expect(events.map((event) => [event.kind, event.tone, event.cue])).toEqual([
       ['start', 'commit', 'sync-count'],
       ['commit', 'commit', 'sync-count'],
@@ -186,12 +186,12 @@ describe('InteractionBridge and CommandsProvider', () => {
     const boom = new Error('network down')
     pending = deferred()
     fireEvent.keyDown(screen.getByText('Idle'), { key: 'r' })
-    expect(bridgeRef?.isCommandBusy('doc.sync')).toBe(true)
+    expect(bridgeBox.current?.isCommandBusy('doc.sync')).toBe(true)
     await act(async () => {
       pending.reject(boom)
       await Promise.resolve()
     })
-    expect(bridgeRef?.isCommandBusy('doc.sync')).toBe(false)
+    expect(bridgeBox.current?.isCommandBusy('doc.sync')).toBe(false)
     const last = events[events.length - 1]
     expect(last).toMatchObject({ kind: 'reject', tone: 'reject', commandId: 'doc.sync', error: boom })
   })

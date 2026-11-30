@@ -30,8 +30,8 @@ export type InteractionUndo = {
   label?: string | undefined
   /** Key hint shown beside the Undo button (e.g. «Z»). */
   hint?: string | undefined
-  /** Reverses the committed action. */
-  run: () => void | Promise<void>
+  /** Reverses the committed action (sync or async). */
+  run: () => unknown
 }
 
 /** One event flowing across the interaction bridge. */
