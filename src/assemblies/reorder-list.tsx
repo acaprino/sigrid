@@ -53,7 +53,7 @@ function ReorderRow({ id, name, moving, children }: { id: string; name: string; 
       data-dragging={isDragging ? "" : undefined}
       // Up and down only: the row keeps its place across.
       style={{ transform: CSS.Translate.toString(transform ? { ...transform, x: 0 } : null), transition: moving ? transition : undefined }}
-      className={cn(ROW, isDragging && "z-10 bg-raised shadow-float")}
+      className={cn(ROW, isDragging && "z-10 bg-popover shadow-float")}
     >
       <Button
         ref={setActivatorNodeRef}

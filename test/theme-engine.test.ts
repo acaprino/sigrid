@@ -146,7 +146,7 @@ describe.each(CASES)('%s', (_name, themeId, scheme) => {
   const t = tk.colors
   const own = tk.attributes['data-sidebar'] === 'own'
   // The backgrounds of the content text; the sidebar counts only when it has no colors of its own.
-  const BG = ['paper', 'paper-2', 'raised', ...(own ? [] : ['sidebar-paper'])].map((k) => t[k]!)
+  const BG = ['paper', 'paper-2', 'raised', 'overlay', ...(own ? [] : ['sidebar-paper'])].map((k) => t[k]!)
   const SEMANTIC = ['background', 'popover'].map((k) => t[k]!)
 
   test('declares every color token of theme.css, as #rrggbb', () => {
@@ -326,30 +326,39 @@ describe.each(CASES)('%s', (_name, themeId, scheme) => {
     if ((def as ThemeDef).surfaces === undefined) expect(contrast(t['sidebar-paper']!, t['paper']!)).toBeLessThan(1.15)
   })
 
-  test('the scheme shows: three distinct levels (sidebar/lanes, page, raised) and no mud in the dark', () => {
+  test('the scheme shows: five depth levels (ground, page, raised, overlay, popover) and no mud in the dark', () => {
     const curated = (THEMES.find((x) => x.id === themeId)! as ThemeDef).surfaces !== undefined
     if (curated) {
-      // A curated palette has its own surfaces (a cream sheet, a tinted dark page): the three levels stay in order.
+      // A curated palette has its own surfaces (a cream sheet, a tinted dark page): the levels stay in order.
       const up = scheme === 'light' ? 1 : -1
       expect(up * (luminance(t['paper']!) - luminance(t['ink']!))).toBeGreaterThan(0)
       expect(luminance(t['raised']!)).toBeGreaterThan(luminance(t['paper']!))
       expect(luminance(t['paper']!)).toBeGreaterThan(luminance(t['sidebar-paper']!))
+      expect(luminance(t['overlay']!)).toBeGreaterThanOrEqual(luminance(t['raised']!))
+      expect(luminance(t['popover']!)).toBeGreaterThanOrEqual(luminance(t['overlay']!))
       if (scheme === 'dark') expect(contrast(t['raised']!, t['paper']!)).toBeGreaterThanOrEqual(1.14)
       return
     }
     if (scheme === 'light') {
       expect(luminance(t['paper']!)).toBeGreaterThan(luminance(t['ink']!))
-      // A near-white page and lighter sheets, never pure white (2026-11-19); the sidebar sits a clear step below.
+      // Five depth levels in light (2026-11-30): sunken ground < base page < glare-free raised/overlay/popover, never pure white.
       expect(t['paper']).not.toBe('#ffffff')
       expect(t['raised']).not.toBe('#ffffff')
       expect(luminance(t['raised']!)).toBeGreaterThan(luminance(t['paper']!))
+      expect(contrast(t['raised']!, t['paper']!)).toBeGreaterThanOrEqual(1.06)
       expect(luminance(t['paper']!)).toBeGreaterThan(luminance(t['sidebar-paper']!))
+      expect(t['overlay']).toBe(t['raised'])
+      expect(t['popover']).toBe(t['raised'])
     } else {
       expect(luminance(t['paper']!)).toBeLessThan(luminance(t['ink']!))
-      // In the dark: sidebar and lanes below the page, and the sheets («Now») stand out clearly above the page.
+      // In dark (2026-11-30): five ascending luminance steps (ground < page < raised < overlay < popover).
       expect(luminance(t['sidebar-paper']!)).toBeLessThan(luminance(t['paper']!))
       expect(luminance(t['paper-2']!)).toBeLessThanOrEqual(luminance(t['paper']!))
-      expect(contrast(t['raised']!, t['paper']!)).toBeGreaterThanOrEqual(1.14)
+      expect(luminance(t['raised']!)).toBeGreaterThan(luminance(t['paper']!))
+      expect(luminance(t['overlay']!)).toBeGreaterThan(luminance(t['raised']!))
+      expect(luminance(t['popover']!)).toBeGreaterThan(luminance(t['overlay']!))
+      expect(contrast(t['raised']!, t['paper']!)).toBeGreaterThanOrEqual(1.07)
+      expect(contrast(t['popover']!, t['paper']!)).toBeGreaterThanOrEqual(1.2)
       // No muddy or overly tinted backgrounds in the dark: the paper's RGB spread stays sober. The bound was 12 while
       // the dark page was a gray by default; the page in the theme's hue (the default since 2026-11-26) reaches 14 on
       // the coolest grays.
@@ -400,7 +409,8 @@ describe.each(CASES)('%s', (_name, themeId, scheme) => {
     if (scheme === 'light') expect(t['drop']).toBe(t['ink'])
     else {
       expect(luminance(t['drop']!)).toBeLessThan(luminance(t['sidebar-paper']!))
-      expect(tk.shape['--elevation-md']).toContain('inset 0 0 1px color-mix(in srgb, var(--color-ink)')
+      expect(tk.shape['--elevation-md']).toContain('inset 0 1px 0 color-mix(in srgb, var(--color-ink)')
+      expect(tk.shape['--elevation-md']).toContain('inset 0 0 0 1px color-mix(in srgb, var(--color-ink)')
     }
   })
 })

@@ -128,7 +128,7 @@ export function ChartTooltip({ active, payload, label, nameFromPayload = false, 
   if (!active || !payload || payload.length === 0) return null
   const heading = label !== undefined && label !== null && label !== '' ? (formatLabel ? formatLabel(label) : String(label)) : null
   return (
-    <div data-slot="chart-tooltip" className="flex flex-col gap-1 rounded-lg bg-raised px-3 py-2 text-xs text-ink shadow-md tabular-nums">
+    <div data-slot="chart-tooltip" className="flex flex-col gap-1 rounded-lg bg-popover px-3 py-2 text-xs text-ink shadow-md tabular-nums">
       {heading ? <p className="font-medium text-ink-soft">{heading}</p> : null}
       <div className="flex flex-col gap-0.5">
         {payload.map((entry, index) => {

@@ -171,8 +171,12 @@ export interface Surfaces {
   readonly paper: string
   /** The sidebar and the lanes, a step away from the page. */
   readonly sidebar: string
-  /** The raised sheets ("Now", panels, menus). */
+  /** The raised surfaces (cards, tiles, active segment thumb). */
   readonly raised: string
+  /** Modal overlays (dialogs, sheets, command palette). Absent: derived from `raised` in dark, equal to `raised` in light. */
+  readonly overlay?: string | undefined
+  /** Floating menus, select lists and popovers. Absent: derived from `raised` in dark, equal to `raised` in light. */
+  readonly popover?: string | undefined
   /** The dividers. */
   readonly line: string
   /** The strongest text. */

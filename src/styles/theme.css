@@ -1,18 +1,19 @@
 /* The first paint of the toolkit: a plain gray baseline (`BASE_THEME`), in light (`@theme`) and for the dark system
    (the block below). It names every colour token; an app paints its own default theme over it. Imported by an app (with Tailwind compiled by it) and by entry.css (precompiled styles.css). */
 @theme {
-  --color-paper: #fafcfc;
-  --color-paper-2: #eeeeee;
-  --color-sidebar-paper: #ededed;
+  --color-paper: #f4f4f4;
+  --color-paper-2: #e9e9e9;
+  --color-sidebar-paper: #e6e6e6;
   --color-ink: #161616;
   --color-ink-soft: #3d3d3d;
   /* Muted text: at least 4.5:1 on paper, paper-2 and raised (test/contrast.test.ts). */
-  --color-ink-mute: #626262;
-  --color-line: #dcdcdc;
+  --color-ink-mute: #5d5d5d;
+  --color-line: #d6d6d6;
   --color-accent: #1f1f1f;
   --color-accent-hover: #303030;
-  --color-accent-soft: #ebebeb;
+  --color-accent-soft: #e4e4e4;
   --color-raised: #fdfefe;
+  --color-overlay: #fdfefe;
 
   /* Park UI's three nested corner levels as it ships them, the default shape (`sharp`; a theme may choose `soft` 4/6/10 or `round` 6/10/14: `ThemeDef.shape`): l1/l2/l3 = 2/4/6px. `sm` is l1 (what sits inside a control: a key, a
      menu item, a small box), `md` is l2 (controls: buttons, fields, selects, labels), `lg` is l3 (what holds controls:
@@ -70,20 +71,20 @@
 
   /* Semantic names that the toolkit's own primitives (src/primitives) use, mapped onto the paper:
      they are not part of the vocabulary for whoever builds screens (use paper/ink/accent). */
-  --color-background: #fafcfc;
+  --color-background: #f4f4f4;
   --color-foreground: #161616;
   --color-popover: #fdfefe;
   --color-popover-foreground: #161616;
   /* The solid button: the accent as a fill, with light text. */
   --color-primary: #1f1f1f;
   --color-primary-foreground: #ffffff;
-  --color-muted-foreground: #626262; /* placeholders and descriptions of the primitives: the same value as ink-mute */
+  --color-muted-foreground: #5d5d5d; /* placeholders and descriptions of the primitives: the same value as ink-mute */
   --color-destructive: #ad2a1e;
   --color-destructive-soft: #fef1ef;
-  --color-border: #dcdcdc;
+  --color-border: #d6d6d6;
   /* Border of the controls (checkbox, fields, textarea, selects): at least 3:1 on paper, paper-2 and raised
      (WCAG 1.4.11, test/contrast.test.ts). Decorative dividers stay `line`/`border`. */
-  --color-input: #878787;
+  --color-input: #838383;
   /* The focus ring is the accent as text (R8): a 2px outline with a 2px offset, at least 3:1 on every background and on
      the selection tint (src/lib/focus.ts, test/theme-engine.test.ts). */
   --color-ring: #1f1f1f;
@@ -97,11 +98,11 @@
   --color-info: #2b4a80;
   --color-info-soft: #e1e6ed;
   --color-highlight: #ffe38a;
-  --color-selected: #dedede;
+  --color-selected: #d7d7d7;
   --color-selected-ink: #161616;
   --color-sidebar-ink: #3d3d3d;
-  --color-sidebar-mute: #626262;
-  --color-sidebar-selected: #dedede;
+  --color-sidebar-mute: #5d5d5d;
+  --color-sidebar-selected: #d7d7d7;
   --color-sidebar-selected-ink: #161616;
   --color-mark-1: #605553;
   --color-mark-2: #605553;
@@ -122,11 +123,11 @@
   --color-mark-17: #5f5558;
   --color-mark-18: #605556;
   --color-sidebar-accent: #1f1f1f;
-  --color-sidebar-accent-ink: #fafcfc;
+  --color-sidebar-accent-ink: #f4f4f4;
   --color-drop: #161616;
   --color-spot: #1f1f1f;
   --color-spot-foreground: #ffffff;
-  --color-spot-soft: #ebebeb;
+  --color-spot-soft: #e4e4e4;
   --color-spot-ink: #1f1f1f;
 }
 
@@ -137,11 +138,11 @@
 @layer theme {
   :root,
   :host {
-    --elevation-xs: 0 1px 2px color-mix(in srgb, var(--color-drop) 7%, transparent), 0 0 1px color-mix(in srgb, var(--color-drop) 11%, transparent);
-    --elevation-sm: 0 1px 2px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 2px 6px color-mix(in srgb, var(--color-drop) 7%, transparent), 0 0 1px color-mix(in srgb, var(--color-drop) 11%, transparent);
-    --elevation-md: 0 1px 2px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 4px 8px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 12px 24px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 0 1px color-mix(in srgb, var(--color-drop) 12%, transparent);
-    --elevation-lg: 0 2px 4px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 8px 16px color-mix(in srgb, var(--color-drop) 7%, transparent), 0 20px 40px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 0 1px color-mix(in srgb, var(--color-drop) 12%, transparent);
-    --elevation-float: 0 2px 4px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 8px 16px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 24px 48px color-mix(in srgb, var(--color-drop) 14%, transparent), 0 0 1px color-mix(in srgb, var(--color-drop) 12%, transparent);
+    --elevation-xs: 0 1px 2px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 2px 5px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
+    --elevation-sm: 0 1px 2px color-mix(in srgb, var(--color-drop) 9%, transparent), 0 3px 8px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
+    --elevation-md: 0 1px 2px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 6px 14px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 16px 32px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 9%, transparent);
+    --elevation-lg: 0 2px 4px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 10px 20px color-mix(in srgb, var(--color-drop) 12%, transparent), 0 24px 48px color-mix(in srgb, var(--color-drop) 14%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 10%, transparent);
+    --elevation-float: 0 2px 4px color-mix(in srgb, var(--color-drop) 9%, transparent), 0 12px 24px color-mix(in srgb, var(--color-drop) 14%, transparent), 0 28px 56px color-mix(in srgb, var(--color-drop) 18%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 10%, transparent);
     /* Hairline for chart grids and ultra-quiet dividers: blends with any ground in light and dark. */
     --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
   }
@@ -156,27 +157,27 @@
   @media (prefers-color-scheme: dark) {
     :root,
     :host {
-      --color-paper: #1e1e1e;
-      --color-paper-2: #171717;
-      --color-sidebar-paper: #171717;
+      --color-paper: #151515;
+      --color-paper-2: #0e0e0e;
+      --color-sidebar-paper: #0e0e0e;
       --color-ink: #efefef;
       --color-ink-soft: #d1d1d1;
       --color-ink-mute: #b1b1b1;
-      --color-line: #353535;
+      --color-line: #323232;
       --color-accent: #dedede;
       --color-accent-hover: #cfcfcf;
-      --color-accent-soft: #2b2b2b;
-      --color-raised: #2a2a2a;
+      --color-accent-soft: #252525;
+      --color-raised: #1d1d1d;
+      --color-overlay: #242424;
 
-      /* In dark a drop of ink would be a glow: the drop is the engine's near-black `drop` and the ring is the ink inside
-         the edge (Park's dark shadows: black a8 and an inset gray a8). */
-      --elevation-xs: 0 1px 1px color-mix(in srgb, var(--color-drop) 47%, transparent), inset 0 0 1px color-mix(in srgb, var(--color-ink) 33%, transparent);
-      --elevation-sm: 0 2px 6px color-mix(in srgb, var(--color-drop) 47%, transparent), inset 0 0 1px color-mix(in srgb, var(--color-ink) 33%, transparent);
-      --elevation-md: 0 6px 16px color-mix(in srgb, var(--color-drop) 47%, transparent), inset 0 0 1px color-mix(in srgb, var(--color-ink) 33%, transparent);
-      --elevation-lg: 0 12px 32px color-mix(in srgb, var(--color-drop) 47%, transparent), inset 0 0 1px color-mix(in srgb, var(--color-ink) 33%, transparent);
-      --elevation-float: 0 24px 48px color-mix(in srgb, var(--color-drop) 55%, transparent), inset 0 0 1px color-mix(in srgb, var(--color-ink) 33%, transparent);
+      /* In dark mode light comes from above: deep dark drop, top-edge highlight (`inset 0 1px 0`) and subtle perimeter hairline. */
+      --elevation-xs: 0 1px 2px color-mix(in srgb, var(--color-drop) 45%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 12%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent);
+      --elevation-sm: 0 2px 6px color-mix(in srgb, var(--color-drop) 50%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 13%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent);
+      --elevation-md: 0 2px 6px color-mix(in srgb, var(--color-drop) 40%, transparent), 0 8px 20px color-mix(in srgb, var(--color-drop) 55%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 16%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent);
+      --elevation-lg: 0 4px 12px color-mix(in srgb, var(--color-drop) 45%, transparent), 0 16px 36px color-mix(in srgb, var(--color-drop) 65%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 14%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 9%, transparent);
+      --elevation-float: 0 6px 16px color-mix(in srgb, var(--color-drop) 50%, transparent), 0 24px 48px color-mix(in srgb, var(--color-drop) 70%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 16%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent);
 
-      --color-background: #1e1e1e;
+      --color-background: #151515;
       --color-foreground: #efefef;
       --color-popover: #2a2a2a;
       --color-popover-foreground: #efefef;
@@ -185,10 +186,10 @@
       --color-muted-foreground: #b1b1b1;
       --color-destructive: #ff9a8d;
       --color-destructive-soft: #3d2420;
-      --color-border: #353535;
+      --color-border: #323232;
       --color-input: #747474;
       --color-ring: #dedede;
-      --color-destructive-foreground: #17161a;
+      --color-destructive-foreground: #151515;
       --color-success: #7fd3a0;
       --color-success-soft: #1c3326;
       --color-warning: #f0b85a;
@@ -196,11 +197,11 @@
       --color-info: #9db8ea;
       --color-info-soft: #2c3547;
       --color-highlight: #4f3f08;
-      --color-selected: #333333;
+      --color-selected: #2f2f2f;
       --color-selected-ink: #f2f2f2;
       --color-sidebar-ink: #d1d1d1;
       --color-sidebar-mute: #b1b1b1;
-      --color-sidebar-selected: #333333;
+      --color-sidebar-selected: #2f2f2f;
       --color-sidebar-selected-ink: #f2f2f2;
       --color-mark-1: #a19593;
       --color-mark-2: #a19592;
@@ -221,11 +222,11 @@
       --color-mark-17: #a19598;
       --color-mark-18: #a19596;
       --color-sidebar-accent: #dedede;
-      --color-sidebar-accent-ink: #1e1e1e;
+      --color-sidebar-accent-ink: #151515;
       --color-drop: #060606;
       --color-spot: #dedede;
       --color-spot-foreground: #0d0d0d;
-      --color-spot-soft: #2b2b2b;
+      --color-spot-soft: #252525;
       --color-spot-ink: #dedede;
     }
   }
