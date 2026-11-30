@@ -46,6 +46,7 @@ export type TauriCall =
   | 'snapLayouts'
   | 'listen'
   | 'setTheme'
+  | 'interaction'
 
 /**
  * Where a refused or failed call goes: which call, and the error. A window that cannot be reached at all (no Tauri,

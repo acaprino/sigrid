@@ -24,6 +24,7 @@
 //   run only while the focus is inside it, so two apps on one page do not both answer one key.
 import * as React from "react"
 import { FIELDS, within } from "../internal/desktop-guard"
+import { InteractionProvider, useInteractionBridge, useInteractionEvents, type InteractionCommandsAdapter, type InteractionSource, type InteractionTone, type InteractionUndo } from "../internal/interaction"
 import { escapeLeft } from "../internal/overlay"
 import { cn } from "../lib/utils"
 import { DEFAULT_WORDS, useWords, type Words } from "../words"
@@ -46,12 +47,24 @@ export type CommandDeclaration = {
   when?: boolean | undefined
   /** For a command that chooses one of several (light, dark, the system's look): true for the one in use, which the palette marks with a check, false for the others. Absent: the command is not a choice. */
   checked?: boolean | undefined
-  /** What it does; the one of the latest render runs. */
-  run: () => void
+  /** Named target cue signaled on the interaction bridge when this command commits. */
+  cue?: string | undefined
+  /** Reversible action emitted on commit so the shell or app can offer Undo in a notice and bind Z (R12). */
+  undo?: InteractionUndo | undefined
+  /** Semantic tone of the interaction. Absent: «toggle» when `checked` is set, otherwise «commit». */
+  tone?: InteractionTone | undefined
+  /** What it does (sync or async); the one of the latest render runs. */
+  run: () => void | Promise<void>
 }
 
 /** The id of the command the registry holds by itself: Ctrl+K, which opens the palette. */
 export const PALETTE_COMMAND = "sigrid.palette"
+
+/** The id of the command registered by `useInteractionUndo`: Z, which reverses the latest undoable commit (R12). */
+export const UNDO_COMMAND = "sigrid.undo"
+
+/** Maximum undoable entries kept in reverse time order by `useInteractionUndo` (R12: ten). */
+export const UNDO_STACK_MAX = 10
 
 type Entry = { order: number; command: CommandDeclaration }
 type Registry = {
@@ -60,12 +73,14 @@ type Registry = {
   changed: () => void
   subscribe: (listener: () => void) => () => void
   version: () => number
-  all: () => CommandDeclaration[]
+  allEntries: () => Entry[]
+  get: (id: string) => Entry | undefined
 }
 
-// What a list hands out: the command as it is now, whose `run` is read when it runs, so a palette that kept the list
-// still runs the latest one.
-const view = (entry: Entry): CommandDeclaration => ({ ...entry.command, run: () => entry.command.run() })
+const isPromiseLike = (value: unknown): value is PromiseLike<unknown> =>
+  typeof value === "object" && value !== null && "then" in value && typeof (value as { then?: unknown }).then === "function"
+
+const useIsomorphicLayoutEffect = typeof document !== "undefined" ? React.useLayoutEffect : React.useEffect
 
 function createRegistry(): Registry {
   const entries = new Set<Entry>()
@@ -74,6 +89,11 @@ function createRegistry(): Registry {
   const changed = () => {
     version += 1
     for (const listener of listeners) listener()
+  }
+  const allEntries = (): Entry[] => {
+    const sorted = [...entries].sort((a, b) => a.order - b.order)
+    const last = new Map(sorted.map((entry) => [entry.command.id, entry]))
+    return sorted.filter((entry) => last.get(entry.command.id) === entry)
   }
   return {
     put: (entry) => {
@@ -90,10 +110,10 @@ function createRegistry(): Registry {
       return () => listeners.delete(listener)
     },
     version: () => version,
-    all: () => {
-      const sorted = [...entries].sort((a, b) => a.order - b.order)
-      const last = new Map(sorted.map((entry) => [entry.command.id, entry]))
-      return sorted.filter((entry) => last.get(entry.command.id) === entry).map(view)
+    allEntries,
+    get: (id) => {
+      const sorted = [...entries].filter((entry) => entry.command.id === id).sort((a, b) => a.order - b.order)
+      return sorted[sorted.length - 1]
     },
   }
 }
@@ -101,7 +121,14 @@ function createRegistry(): Registry {
 // The order of declaration: taken at a component's first render, which runs from the root down the tree.
 let declared = 0
 
-type Commands = { registry: Registry; open: boolean; setOpen: (open: boolean) => void; mac: boolean }
+type Commands = {
+  registry: Registry
+  open: boolean
+  setOpen: (open: boolean) => void
+  mac: boolean
+  run: (id: string, source?: InteractionSource, origin?: DOMRect) => boolean
+  activeSource: () => InteractionSource
+}
 const CommandsContext = React.createContext<Commands | null>(null)
 
 /** True on a Mac, an iPhone or an iPad: there Ctrl is the Command key. */
@@ -196,18 +223,36 @@ export type CommandsProviderProps = {
 }
 
 /**
- * The registry of an app's commands, around the whole app (outside `AppShell`): it runs their keys, holds the palette's
- * open state for a `CommandPalette` with no list, and holds Ctrl+K itself.
+ * The registry of an app's commands, around the whole app (outside `AppShell`): it mounts an `InteractionProvider`
+ * (or adopts an outer one), runs their keys, emits semantic interaction events, holds the palette's open state for a
+ * `CommandPalette` with no list, and holds Ctrl+K itself.
  */
-function CommandsProvider({ ownKeysIn, palette = true, keysIn, children }: CommandsProviderProps) {
+function CommandsProvider(props: CommandsProviderProps) {
+  return (
+    <InteractionProvider>
+      <CommandsRoot {...props} />
+    </InteractionProvider>
+  )
+}
+
+function CommandsRoot({ ownKeysIn, palette = true, keysIn, children }: CommandsProviderProps) {
   const words = useWords()
+  const bridge = useInteractionBridge()
   const [registry] = React.useState(createRegistry)
   const [open, setOpen] = React.useState(false)
   // The system is read after the first paint, so the page drawn on a server and in the browser is the same.
   const [mac, setMac] = React.useState(false)
   React.useEffect(() => setMac(onMac()), [])
+  const macRef = React.useRef(mac)
+  const keyNamesRef = React.useRef(words.keys)
+  const dispatchSource = React.useRef<InteractionSource>("program")
+  React.useEffect(() => {
+    macRef.current = mac
+    keyNamesRef.current = words.keys
+    registry.changed()
+  }, [registry, mac, words.keys])
   // Ctrl+K opens the palette: a command like the app's, first of the list, so the list of keys in the foot can name it.
-  const [own] = React.useState<Entry>(() => ({ order: 0, command: { id: PALETTE_COMMAND, label: "", keys: "Ctrl+K", run: () => setOpen(true) } }))
+  const [own] = React.useState<Entry>(() => ({ order: 0, command: { id: PALETTE_COMMAND, label: "", keys: "Ctrl+K", tone: "toggle", run: () => setOpen(true) } }))
   own.command = { ...own.command, label: words.palette.command }
   React.useEffect(() => {
     if (!palette) return
@@ -217,22 +262,118 @@ function CommandsProvider({ ownKeysIn, palette = true, keysIn, children }: Comma
   React.useEffect(() => {
     registry.changed()
   }, [registry, words.palette.command])
+
+  const executeEntry = React.useCallback(
+    (entry: Entry, source: InteractionSource, origin?: DOMRect): boolean => {
+      const command = entry.command
+      if (command.when === false) return false
+      if (bridge?.isCommandBusy(command.id)) return false
+      if (source === "keyboard" || source === "palette") bridge?.pulseCommand(command.id)
+      // `useInteractionUndo` emits the authoritative `undo` or `reject` event for the original action.
+      if (command.id === UNDO_COMMAND) {
+        const previous = dispatchSource.current
+        dispatchSource.current = source
+        try {
+          command.run()
+        } finally {
+          dispatchSource.current = previous
+        }
+        return true
+      }
+      const tone: InteractionTone = command.tone ?? (command.checked !== undefined ? "toggle" : "commit")
+      const { id, label, cue, undo } = command
+      const base = {
+        source,
+        tone,
+        commandId: id,
+        label,
+        ...(cue ? { cue } : {}),
+        ...(origin ? { origin } : {}),
+      }
+      bridge?.emit({ ...base, kind: "start" })
+      const previous = dispatchSource.current
+      dispatchSource.current = source
+      let result: void | Promise<void>
+      try {
+        result = command.run()
+      } catch (error) {
+        bridge?.emit({ ...base, kind: "reject", tone: "reject", error })
+        return true
+      } finally {
+        dispatchSource.current = previous
+      }
+      if (isPromiseLike(result)) {
+        bridge?.setCommandBusy(id, true)
+        Promise.resolve(result).then(
+          () => {
+            bridge?.setCommandBusy(id, false)
+            bridge?.emit({ ...base, kind: "commit", ...(undo ? { undo } : {}) })
+          },
+          (error: unknown) => {
+            bridge?.setCommandBusy(id, false)
+            bridge?.emit({ ...base, kind: "reject", tone: "reject", error })
+          },
+        )
+        return true
+      }
+      bridge?.emit({ ...base, kind: "commit", ...(undo ? { undo } : {}) })
+      return true
+    },
+    [bridge],
+  )
+
+  const runById = React.useCallback(
+    (id: string, source: InteractionSource = "program", origin?: DOMRect): boolean => {
+      const entry = registry.get(id)
+      if (!entry) return false
+      return executeEntry(entry, source, origin)
+    },
+    [registry, executeEntry],
+  )
+
+  const activeSource = React.useCallback(() => dispatchSource.current, [])
+
+  useIsomorphicLayoutEffect(() => {
+    if (!bridge) return
+    const adapter: InteractionCommandsAdapter = {
+      get: (id) => {
+        const entry = registry.get(id)
+        if (!entry) return undefined
+        const { command } = entry
+        return {
+          id: command.id,
+          label: command.label,
+          shortcut: command.keys ? formatKeys(command.keys, macRef.current, keyNamesRef.current) : undefined,
+          when: command.when !== false,
+          checked: command.checked,
+          busy: bridge.isCommandBusy(id),
+        }
+      },
+      has: (id) => registry.get(id) !== undefined,
+      run: (id, source, origin) => runById(id, source, origin),
+      subscribe: registry.subscribe,
+      version: registry.version,
+    }
+    return bridge.attachCommands(adapter)
+  }, [bridge, registry, runById])
+
   React.useEffect(() => {
     const listen = (event: KeyboardEvent) => {
       if (event.isComposing || (ownKeysIn && within(event, ownKeysIn)) || (keysIn && !within(event, keysIn))) return
-      for (const command of registry.all().reverse()) {
+      for (const entry of registry.allEntries().reverse()) {
+        const { command } = entry
         if (!command.keys || command.when === false) continue
         const want = combination(command.keys)
         if (!pressed(want, event, mac) || leftToFocus(want, event)) continue
         event.preventDefault()
-        command.run()
+        executeEntry(entry, "keyboard")
         return
       }
     }
     window.addEventListener("keydown", listen)
     return () => window.removeEventListener("keydown", listen)
-  }, [registry, ownKeysIn, keysIn, mac])
-  const value = React.useMemo(() => ({ registry, open, setOpen, mac }), [registry, open, mac])
+  }, [registry, ownKeysIn, keysIn, mac, executeEntry])
+  const value = React.useMemo(() => ({ registry, open, setOpen, mac, run: runById, activeSource }), [registry, open, mac, runById, activeSource])
   return <CommandsContext.Provider value={value}>{children}</CommandsContext.Provider>
 }
 
@@ -265,13 +406,207 @@ function useCommands(): readonly (CommandDeclaration & { shortcut: string | unde
   const registry = context?.registry ?? NONE
   const version = React.useSyncExternalStore(registry.subscribe, registry.version, registry.version)
   const mac = context?.mac ?? false
-  return React.useMemo(() => registry.all().map((command) => ({ ...command, shortcut: command.keys ? formatKeys(command.keys, mac, names) : undefined })), [registry, version, mac, names])
+  const run = context?.run
+  return React.useMemo(
+    () =>
+      registry.allEntries().map((entry) => ({
+        ...entry.command,
+        run: () => {
+          if (run) run(entry.command.id, "program")
+          else entry.command.run()
+        },
+        shortcut: entry.command.keys ? formatKeys(entry.command.keys, mac, names) : undefined,
+      })),
+    [registry, version, mac, names, run],
+  )
 }
 
 /** The palette's open state, for a button that opens it (in a title bar) or an app that opens it itself. */
 function useCommandPalette(): { open: boolean; setOpen: (open: boolean) => void } {
   const context = React.useContext(CommandsContext)
   return { open: context?.open ?? false, setOpen: context?.setOpen ?? (() => {}) }
+}
+
+/** One pending undoable action tracked by `useInteractionUndo`. */
+export type UndoEntry = {
+  /** Unique id of this undoable action (also suitable as a notice id). */
+  readonly id: string
+  /** Notice text describing what was done (`undo.label` or the command's own `label`). */
+  readonly label: string
+  /** Key hint shown on the notice's Undo button («Z»), or undefined when the shortcut is disabled. */
+  readonly hint?: string | undefined
+  /** Command id that produced this entry, when triggered through commands. */
+  readonly commandId?: string | undefined
+  /** Reverses the action once; subsequent calls are no-ops. */
+  readonly undo: () => void
+}
+
+export type InteractionUndoOptions = {
+  /** Called when a `commit` with `undo` arrives: show a notice (`Toasts`, `useNotify`) with `entry.undo`. */
+  onOffer?: ((entry: UndoEntry) => void) | undefined
+  /** Called when an entry is undone (via `Z` or `entry.undo()`) or evicted past `max`: dismiss its notice. */
+  onConsumed?: ((entry: UndoEntry) => void) | undefined
+  /** Maximum undo entries kept in reverse time order (R12 default: 10). */
+  max?: number | undefined
+  /** Shortcut key registered as a command (R12 default: «Z»). Pass `false` to disable the shortcut. */
+  keys?: string | false | undefined
+  /** Optional heading for the Undo command in the palette. */
+  group?: string | undefined
+  /** Whether undo collection and shortcut are active (default true). */
+  enabled?: boolean | undefined
+}
+
+export type InteractionUndoState = {
+  /** Number of pending undoable actions in reverse time order. */
+  readonly count: number
+  /** Reverses the most recent pending action, if any. Returns true when an action ran. */
+  readonly undoLast: () => boolean
+  /** Drops all pending undoable actions without running them. */
+  readonly clear: () => void
+}
+
+type PendingUndo = {
+  readonly entry: UndoEntry
+  readonly run: (source: InteractionSource) => void
+  done: boolean
+}
+
+let undoSeq = 0
+
+/**
+ * Connects `commit` events carrying `undo` on the interaction bridge to a LIFO undo history (up to `max`, default 10)
+ * and registers the `Z` shortcut outside text fields (`UNDO_COMMAND`, R12). Sigrid draws no notices itself: the shell
+ * or app supplies `onOffer` and `onConsumed` to connect its own `Toasts` or notice stack.
+ */
+function useInteractionUndo(options: InteractionUndoOptions = {}): InteractionUndoState {
+  const { max = UNDO_STACK_MAX, keys = "Z", group, enabled = true } = options
+  const words = useWords()
+  const bridge = useInteractionBridge()
+  const context = React.useContext(CommandsContext)
+  const latest = React.useRef(options)
+  React.useEffect(() => {
+    latest.current = options
+  })
+  const mounted = React.useRef(true)
+  React.useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
+  const pending = React.useRef<PendingUndo[]>([])
+  const [count, setCount] = React.useState(0)
+
+  const syncCount = React.useCallback(() => {
+    if (mounted.current) setCount(pending.current.length)
+  }, [])
+
+  const remove = React.useCallback(
+    (item: PendingUndo) => {
+      const index = pending.current.indexOf(item)
+      if (index >= 0) {
+        pending.current.splice(index, 1)
+        syncCount()
+      }
+    },
+    [syncCount],
+  )
+
+  const shortcutHint = keys === false ? undefined : formatKeys(keys, context?.mac ?? false, words.keys)
+
+  useInteractionEvents((event) => {
+    if (!enabled || event.kind !== "commit" || !event.undo) return
+    const undoSpec = event.undo
+    const id = `sigrid-undo-${++undoSeq}`
+    const label = undoSpec.label ?? event.label ?? words.common.undo
+    const hint = undoSpec.hint ?? shortcutHint
+    const item: PendingUndo = {
+      done: false,
+      entry: {
+        id,
+        label,
+        ...(hint ? { hint } : {}),
+        ...(event.commandId ? { commandId: event.commandId } : {}),
+        undo: () => item.run("pointer"),
+      },
+      run: (source) => {
+        if (item.done) return
+        item.done = true
+        remove(item)
+        latest.current.onConsumed?.(item.entry)
+        const base = {
+          source,
+          tone: "commit" as const,
+          ...(event.commandId ? { commandId: event.commandId } : {}),
+          label,
+        }
+        let result: void | Promise<void>
+        try {
+          result = undoSpec.run()
+        } catch (error) {
+          bridge?.emit({ ...base, kind: "reject", tone: "reject", error })
+          return
+        }
+        if (isPromiseLike(result)) {
+          Promise.resolve(result).then(
+            () => {
+              bridge?.emit({ ...base, kind: "undo" })
+            },
+            (error: unknown) => {
+              bridge?.emit({ ...base, kind: "reject", tone: "reject", error })
+            },
+          )
+          return
+        }
+        bridge?.emit({ ...base, kind: "undo" })
+      },
+    }
+    const limit = Math.max(1, max)
+    pending.current.push(item)
+    while (pending.current.length > limit) {
+      const evicted = pending.current.shift()
+      if (evicted && !evicted.done) {
+        evicted.done = true
+        latest.current.onConsumed?.(evicted.entry)
+      }
+    }
+    syncCount()
+    latest.current.onOffer?.(item.entry)
+  })
+
+  const undoLast = React.useCallback((): boolean => {
+    const top = pending.current[pending.current.length - 1]
+    if (!top) return false
+    top.run("program")
+    return true
+  }, [])
+
+  const clear = React.useCallback(() => {
+    const dropped = pending.current.splice(0)
+    for (const item of dropped) {
+      if (!item.done) {
+        item.done = true
+        latest.current.onConsumed?.(item.entry)
+      }
+    }
+    syncCount()
+  }, [syncCount])
+
+  useCommand({
+    id: UNDO_COMMAND,
+    label: words.common.undo,
+    ...(group ? { group } : {}),
+    keys: keys === false ? undefined : keys,
+    when: enabled && count > 0,
+    run: () => {
+      const top = pending.current[pending.current.length - 1]
+      if (!top) return
+      const source = context?.activeSource() ?? "keyboard"
+      top.run(source)
+    },
+  })
+
+  return React.useMemo(() => ({ count, undoLast, clear }), [count, undoLast, clear])
 }
 
 /** A key that is not a command of the registry but works all the same (F6 of the frame): its key and its name. */
@@ -315,4 +650,4 @@ function KeyHints({ ids, "aria-label": label }: KeyHintsProps) {
   )
 }
 
-export { CommandsContext, CommandsProvider, KeyHints, useCommand, useCommandPalette, useCommands }
+export { CommandsContext, CommandsProvider, KeyHints, useCommand, useCommandPalette, useCommands, useInteractionUndo }

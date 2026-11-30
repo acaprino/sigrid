@@ -83,9 +83,22 @@ function CommandPalette({ open: openProp, onOpenChange: onOpenChangeProp, comman
       grouped(
         declared
           .filter((command) => command.id !== PALETTE_COMMAND)
-          .map((command) => ({ id: command.id, label: command.label, group: command.group, shortcut: command.shortcut, icon: command.icon, keywords: command.keywords, disabled: command.when === false, checked: command.checked, onSelect: command.run })),
+          .map((command) => ({
+            id: command.id,
+            label: command.label,
+            group: command.group,
+            shortcut: command.shortcut,
+            icon: command.icon,
+            keywords: command.keywords,
+            disabled: command.when === false,
+            checked: command.checked,
+            onSelect: () => {
+              if (registry) registry.run(command.id, "palette")
+              else command.run()
+            },
+          })),
       ),
-    [commandsProp, declared],
+    [commandsProp, declared, registry],
   )
   const name = label ?? words.palette.placeholder
   const [text, setText] = React.useState("")

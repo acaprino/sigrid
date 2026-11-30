@@ -14,6 +14,7 @@
 // config, its capabilities) is not the toolkit's: the tauri-app-builder plugin makes it.
 export { tauriApi, type TauriApi, type TauriCall, type TauriErrorHandler, type TauriWebview, type TauriWindow, type Unlisten } from './api'
 export { DRAG_REGION, readHost, type TauriHost } from './host'
+export { DEFAULT_FEEDBACK_KINDS, useInteractionFeedback, type InteractionFeedbackEvent, type InteractionFeedbackOptions } from './interaction'
 export { TAURI_PERMISSIONS } from './permissions'
 export { useSnapLayouts, type CaptionRect, type SnapLayoutsOptions, type SnapLayoutsWiring } from './snap-layouts'
 export { useWindowControls, type WindowControlsOptions, type WindowControlsWiring } from './window-controls'

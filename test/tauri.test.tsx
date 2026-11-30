@@ -8,17 +8,21 @@ import { useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { TitleBar, WindowControls, type TitleBarDragProps } from '../src/layout'
 import {
+  DEFAULT_FEEDBACK_KINDS,
   DRAG_REGION,
   TAURI_PERMISSIONS,
   clampZoom,
   createZoom,
   readHost,
   stepZoom,
+  useInteractionFeedback,
   useSnapLayouts,
   useWindowControls,
   useWindowTheme,
   useZoom,
   zoomKey,
+  type InteractionFeedbackEvent,
+  type InteractionFeedbackOptions,
   type SnapLayoutsOptions,
   type TauriApi,
   type TauriWindow,
@@ -91,14 +95,18 @@ describe('in a browser', () => {
   test('importing the entry and drawing its parts calls and loads nothing of Tauri', async () => {
     function App() {
       useWindowTheme('dark')
+      const feedback = useInteractionFeedback({ command: 'feedback' })
       const { zoom } = useZoom()
       return (
         <TitleBar dragProps={DRAG_REGION} windowControls={<WindowControls {...useWindowControls()} {...useSnapLayouts({ command: 'caption', event: 'caption-state' })} />}>
-          {zoom}
+          <button type="button" onClick={() => feedback({ kind: 'commit', tone: 'commit', source: 'pointer' })}>
+            {zoom}
+          </button>
         </TitleBar>
       )
     }
-    render(<App />)
+    const view = render(<App />)
+    fireEvent.click(view.getByRole('button', { name: '1' }))
     for (const name of ['minimize', 'maximize', 'close']) fireEvent.click(button(name)!)
     fireEvent.keyDown(document.body, { key: '=', code: 'Equal', ctrlKey: true })
     await flush()
@@ -598,6 +606,58 @@ describe('the window theme', () => {
     fireEvent.click(view.getByText('Dark'))
     await waitFor(() => expect(invoke).toHaveBeenLastCalledWith('set_window_theme', { theme: 'dark' }))
     expect(invoke).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('interaction feedback', () => {
+  function Feedback({ onReady, ...options }: InteractionFeedbackOptions & { onReady: (send: (event: InteractionFeedbackEvent) => void) => void }) {
+    onReady(useInteractionFeedback(options))
+    return null
+  }
+
+  test('forwards matching interaction kinds as plain serializable payloads and ignores start and cue by default', async () => {
+    const invoke = vi.fn(async () => {})
+    let send: ((event: InteractionFeedbackEvent) => void) | undefined
+    render(<Feedback command="plugin:shell|feedback" api={{ invoke }} onReady={(fn) => { send = fn }} />)
+
+    expect(DEFAULT_FEEDBACK_KINDS).toEqual(['commit', 'reject', 'undo', 'detent'])
+    send!({ kind: 'start', tone: 'commit', source: 'keyboard', commandId: 'item.archive' })
+    send!({ kind: 'cue', tone: 'commit', source: 'program', cue: 'archive' })
+    // Extra non-serializable properties carried by an InteractionEvent must not be forwarded.
+    const richEvent = { kind: 'commit', tone: 'commit', source: 'keyboard', commandId: 'item.archive', cue: 'archive', undo: { run: () => {} } } as InteractionFeedbackEvent
+    send!(richEvent)
+    send!({ kind: 'reject', tone: 'reject', source: 'pointer', commandId: 'item.save' })
+    await flush()
+
+    expect(invoke).toHaveBeenCalledTimes(2)
+    expect(invoke).toHaveBeenNthCalledWith(1, 'plugin:shell|feedback', { kind: 'commit', tone: 'commit', source: 'keyboard', commandId: 'item.archive', cue: 'archive' })
+    expect(invoke).toHaveBeenNthCalledWith(2, 'plugin:shell|feedback', { kind: 'reject', tone: 'reject', source: 'pointer', commandId: 'item.save' })
+  })
+
+  test('supports custom kinds and args and forwards failures to onError as interaction', async () => {
+    const denied = new Error('feedback command denied')
+    const onError = vi.fn()
+    const invoke = vi.fn(() => Promise.reject(denied))
+    let send: ((event: InteractionFeedbackEvent) => void) | undefined
+
+    render(
+      <Feedback
+        command="native_haptic"
+        kinds={['cue']}
+        args={(event) => ({ haptic: event.cue ?? event.tone })}
+        api={{ invoke }}
+        onError={onError}
+        onReady={(fn) => { send = fn }}
+      />,
+    )
+
+    send!({ kind: 'commit', tone: 'commit', source: 'pointer' })
+    send!({ kind: 'cue', tone: 'commit', source: 'program', cue: 'inbox' })
+    await flush()
+
+    expect(invoke).toHaveBeenCalledTimes(1)
+    expect(invoke).toHaveBeenCalledWith('native_haptic', { haptic: 'inbox' })
+    expect(onError).toHaveBeenCalledWith('interaction', denied)
   })
 })
 

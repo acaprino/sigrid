@@ -16,6 +16,7 @@ export { guardDesktop, isBrowserKey, useDesktopGuard, type DesktopGuardOptions }
 export { DirectionProvider } from './internal/direction'
 export { MAX_FILE_BYTES, limitLabel, overLimitNotice, payloadFromDataTransfer, useDropTarget, withinLimit, type AttachPayload, type DropPayload, type DropTarget } from './internal/drop'
 export { useEdgeAutoScroll } from './internal/edge-scroll'
+export { CUE_COOLDOWN_MS, INTERACTION_TRACE_LIMIT, InteractionProvider, createInteractionBridge, useInteraction, useInteractionBridge, useInteractionCue, useInteractionEvents, type InteractionBridge, type InteractionCommandSnapshot, type InteractionCommandsAdapter, type InteractionDebugHandle, type InteractionEvent, type InteractionEventInput, type InteractionKind, type InteractionListener, type InteractionOrphans, type InteractionProviderProps, type InteractionSource, type InteractionTone, type InteractionUndo } from './internal/interaction'
 export { kindIcon, kindLabel, type AttachmentKind, type ItemKind } from './internal/kinds'
 export type { Glyph, GlyphProps } from './internal/sigrid-icons'
 export { splitLines } from './internal/lines'
