@@ -40,6 +40,30 @@ export type UnifiedShellState = {
 
 export const UnifiedShellContext = createContext<UnifiedShellState | undefined>(undefined)
 
+/** Optional sidebar resize settings passed on `AppShell` and inherited by `Sidebar`. */
+export type ShellSidebarSizing = {
+  readonly resizable?: boolean | undefined
+  readonly width?: number | null | undefined
+  readonly defaultWidth?: number | 'auto' | undefined
+  readonly minWidth?: number | undefined
+  readonly maxWidth?: number | undefined
+  readonly onWidthChange?: ((width: number | null) => void) | undefined
+  readonly storageKey?: string | undefined
+}
+
+/**
+ * Shared resize bridge between `AppShell`, `Sidebar` and `Inspector`: carries the frame's measured width (so neither
+ * panel can crush the content), optional sidebar sizing props from `AppShell`, and a live `--sidebar-width` writer so
+ * the unified top-start cell tracks the sidebar while dragging.
+ */
+export type ShellResizeState = {
+  readonly shellWidth: number
+  readonly sidebar: ShellSidebarSizing
+  readonly syncSidebarWidth: (width: number | null) => void
+}
+
+export const ShellResizeContext = createContext<ShellResizeState | undefined>(undefined)
+
 /**
  * The button that shrinks and widens the sidebar, one wherever it is drawn: in the `Sidebar` (at its foot or in its
  * head row) and in the one top row of `AppShell frame="sheet"`, on the sidebar's surface. As tall as the smallest

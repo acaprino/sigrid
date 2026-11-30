@@ -1370,7 +1370,7 @@
         },
         {
          "name": "sidebar",
-         "type": "{ readonly collapse: string; readonly expand: string; readonly search: string; readonly empty: string; readonly open: string; }",
+         "type": "{ readonly collapse: string; readonly expand: string; readonly search: string; readonly empty: string; readonly open: string; readonly resize: string; }",
          "required": true
         },
         {
@@ -1447,7 +1447,7 @@
         },
         {
          "name": "shell",
-         "type": "{ readonly skip: string; readonly views: string; }",
+         "type": "{ readonly skip: string; readonly views: string; readonly resizeInspector: string; }",
          "required": true
         },
         {
@@ -1604,7 +1604,7 @@
         },
         {
          "name": "sidebar",
-         "type": "Partial<{ readonly collapse: string; readonly expand: string; readonly search: string; readonly empty: string; readonly open: string; }>"
+         "type": "Partial<{ readonly collapse: string; readonly expand: string; readonly search: string; readonly empty: string; readonly open: string; readonly resize: string; }>"
         },
         {
          "name": "contextMenu",
@@ -1667,7 +1667,7 @@
         },
         {
          "name": "shell",
-         "type": "Partial<{ readonly skip: string; readonly views: string; }>"
+         "type": "Partial<{ readonly skip: string; readonly views: string; readonly resizeInspector: string; }>"
         },
         {
          "name": "window",
@@ -7263,6 +7263,41 @@
          "doc": "With `top=\"unified\"`, where the sidebar is a drawer (under 620px of frame): a button at the start of the row opens it."
         },
         {
+         "name": "sidebarResizable",
+         "type": "boolean",
+         "doc": "Allow dragging the sidebar's inner edge to resize it. Forwarded to `Sidebar` when not set on `Sidebar` directly. Default `true`."
+        },
+        {
+         "name": "sidebarWidth",
+         "type": "number | null",
+         "doc": "Controlled expanded sidebar width in px (synced with `top=\"unified\"` start cell). `null` resets to default."
+        },
+        {
+         "name": "defaultSidebarWidth",
+         "type": "number | \"auto\"",
+         "doc": "Initial expanded sidebar width in px, or `\"auto\"` to fit its content between `minSidebarWidth` and `maxSidebarWidth`. Default 256."
+        },
+        {
+         "name": "minSidebarWidth",
+         "type": "number",
+         "doc": "Minimum expanded sidebar width in px. Default 180."
+        },
+        {
+         "name": "maxSidebarWidth",
+         "type": "number",
+         "doc": "Maximum expanded sidebar width in px. Default 420."
+        },
+        {
+         "name": "onSidebarWidthChange",
+         "type": "((width: number | null) => void)",
+         "doc": "Called when the sidebar is resized by pointer release, keyboard, or reset (`null`)."
+        },
+        {
+         "name": "sidebarStorageKey",
+         "type": "string",
+         "doc": "Optional `localStorage` key where the sidebar keeps its width when uncontrolled."
+        },
+        {
          "name": "dragProps",
          "type": "Readonly<Record<`data-${string}`, string>>",
          "doc": "With `top=\"unified\"`: the host's own mark of a drag region, as `TitleBar`'s `dragProps`."
@@ -7323,6 +7358,41 @@
          "name": "footer",
          "type": "React.ReactNode",
          "doc": "Under the body, always in sight: the actions on what is selected."
+        },
+        {
+         "name": "resizable",
+         "type": "boolean",
+         "doc": "Allow dragging the docked inspector's inner edge (or using arrow keys on it) to resize it. Default `true`."
+        },
+        {
+         "name": "width",
+         "type": "number | null",
+         "doc": "Controlled width of the docked inspector in px; `null` uses `defaultWidth`."
+        },
+        {
+         "name": "defaultWidth",
+         "type": "number | \"auto\"",
+         "doc": "Initial width of the docked inspector in px, or `\"auto\"` to fit its content between `minWidth` and `maxWidth`. Restored on double click. Default 300."
+        },
+        {
+         "name": "minWidth",
+         "type": "number",
+         "doc": "Minimum width of the docked inspector in px. Default 240."
+        },
+        {
+         "name": "maxWidth",
+         "type": "number",
+         "doc": "Maximum width of the docked inspector in px. Default 520."
+        },
+        {
+         "name": "onWidthChange",
+         "type": "((width: number | null) => void)",
+         "doc": "Called once when a drag finishes, on keyboard resize, or with `null` on double-click reset."
+        },
+        {
+         "name": "storageKey",
+         "type": "string",
+         "doc": "Optional `localStorage` key where the docked inspector keeps its width when uncontrolled."
         },
         {
          "name": "animated",
@@ -7969,6 +8039,41 @@
         {
          "name": "onOpenChange",
          "type": "((open: boolean) => void)"
+        },
+        {
+         "name": "resizable",
+         "type": "boolean",
+         "doc": "Allow dragging the inner edge (or using arrow keys on it) to resize the expanded sidebar column. Default `true`."
+        },
+        {
+         "name": "width",
+         "type": "number | null",
+         "doc": "Controlled width of the expanded sidebar column in px; `null` uses `defaultWidth`."
+        },
+        {
+         "name": "defaultWidth",
+         "type": "number | \"auto\"",
+         "doc": "Initial width of the expanded sidebar column in px, or `\"auto\"` to fit its content between `minWidth` and `maxWidth`. Restored on double click. Default 256."
+        },
+        {
+         "name": "minWidth",
+         "type": "number",
+         "doc": "Minimum width of the expanded sidebar column in px. Default 180."
+        },
+        {
+         "name": "maxWidth",
+         "type": "number",
+         "doc": "Maximum width of the expanded sidebar column in px. Default 420."
+        },
+        {
+         "name": "onWidthChange",
+         "type": "((width: number | null) => void)",
+         "doc": "Called once when a drag finishes, on keyboard resize, or with `null` on double-click reset."
+        },
+        {
+         "name": "storageKey",
+         "type": "string",
+         "doc": "Optional `localStorage` key where the sidebar keeps its resized width when uncontrolled."
         },
         {
          "name": "header",

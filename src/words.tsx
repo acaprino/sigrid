@@ -77,6 +77,8 @@ export interface Words {
     readonly empty: string
     /** The button in the bar that opens the sidebar where the frame has made it a drawer (`DrawerButton`). */
     readonly open: string
+    /** The name of the handle that resizes the sidebar column (`Sidebar`). */
+    readonly resize: string
   }
   readonly contextMenu: {
     /** The name of a menu opened on a thing with the right button or the Menu key (`ContextMenu`), when the app gives none. */
@@ -212,6 +214,8 @@ export interface Words {
     readonly skip: string
     /** The name of the navigation that holds the views of the app, under the bar of an `AppShell` (`tabs`). */
     readonly views: string
+    /** The name of the handle that resizes a docked `Inspector`. */
+    readonly resizeInspector: string
   }
   /** The names of the buttons of a window (`WindowControls`). */
   readonly window: {
@@ -600,6 +604,7 @@ export const DEFAULT_WORDS: Words = {
     search: 'Search the menu',
     empty: 'No results',
     open: 'Open the menu',
+    resize: 'Resize the sidebar',
   },
   contextMenu: {
     label: 'Actions',
@@ -691,6 +696,7 @@ export const DEFAULT_WORDS: Words = {
   shell: {
     skip: 'Skip to the content',
     views: 'Views',
+    resizeInspector: 'Resize the panel',
   },
   window: {
     minimize: 'Minimize',

@@ -633,6 +633,26 @@ const MIN_ZOOM = 0.2
 const MAX_ZOOM = 1.5
 const READABLE = 0.8
 
+/**
+ * The next viewport for a `ctrlKey` wheel gesture (trackpad pinch on Windows, Linux and macOS, or Ctrl+wheel),
+ * anchored at `point` inside the canvas. Trackpad pinch sends small pixel deltas (`deltaMode === 0`, `|deltaY| < 50`)
+ * that React Flow only boosts on macOS; boosting those pixel deltas on every platform makes trackpad pinch work
+ * everywhere while keeping discrete Ctrl+mouse-wheel notches gentle. Null when `deltaY` is 0 or zoom is at its clamp.
+ */
+export function zoomWheelView(
+  view: { x: number; y: number; zoom: number },
+  point: { x: number; y: number },
+  deltaY: number,
+  deltaMode: number,
+): { x: number; y: number; zoom: number } | null {
+  if (!Number.isFinite(deltaY) || deltaY === 0 || !Number.isFinite(view.zoom) || view.zoom <= 0) return null
+  const step = deltaMode === 1 ? deltaY * 0.05 : deltaMode ? deltaY : deltaY * (Math.abs(deltaY) < 50 ? 0.02 : 0.002)
+  const zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, view.zoom * Math.pow(2, -step)))
+  if (zoom === view.zoom) return null
+  const ratio = zoom / view.zoom
+  return { x: point.x - (point.x - view.x) * ratio, y: point.y - (point.y - view.y) * ratio, zoom }
+}
+
 /** What hangs from each thing and what each hangs from, in the order the joins were given: the `child` lines only. Joins to things that are not there are left out. */
 function links(graph: Graph) {
   const ids = new Set(graph.nodes.map((node) => node.id))
@@ -2461,6 +2481,29 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
   const zoomIn = () => void flow.zoomIn({ duration: glide })
   const zoomOut = () => void flow.zoomOut({ duration: glide })
   const fit = () => view.handle.fit()
+  // Trackpad pinch sends a `ctrlKey` wheel event with small pixel deltas; React Flow boosts those deltas only on macOS,
+  // leaving Windows and Linux trackpad pinch 10x too slow. Handling `ctrlKey` wheel zoom here in the capture phase
+  // makes trackpad pinch work on every platform and stops the page's own zoom (`useZoom`) from taking it.
+  React.useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const onWheel = (event: WheelEvent) => {
+      if (!event.ctrlKey || event.metaKey) return
+      const from = event.target instanceof Element ? event.target : null
+      if (from?.closest('.react-flow__minimap')) return
+      if (from?.closest('.nowheel')) {
+        event.preventDefault()
+        return
+      }
+      event.preventDefault()
+      event.stopPropagation()
+      const rect = el.getBoundingClientRect()
+      const next = zoomWheelView(flowNow.current.getViewport(), { x: event.clientX - rect.left, y: event.clientY - rect.top }, event.deltaY, event.deltaMode)
+      if (next) void flowNow.current.setViewport(next, { duration: 0 })
+    }
+    el.addEventListener('wheel', onWheel, { capture: true, passive: false })
+    return () => el.removeEventListener('wheel', onWheel, { capture: true })
+  }, [])
   // After a new layout of the app's (`layoutKey`) the whole graph is fitted again; on a draw of the same layout the view
   // stays where the user put it. Which one it is, the app says, as an app that lays out with an engine of its own knows
   // (the direction, the things and the lines it laid out): the canvas cannot tell, since a draw of the same layout hands

@@ -28,12 +28,18 @@ import { NARROW, useMedia } from "../internal/media"
 import { useMotion } from "../internal/motion"
 import { useReveal } from "../internal/reveal"
 import { useWords } from "../words"
-import { SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, UnifiedShellContext } from "../internal/frame"
+import { SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellResizeContext, UnifiedShellContext } from "../internal/frame"
+import { ResizeHandle, useResizableWidth } from "../internal/resize-handle"
 import { AppShellContext } from "./app-shell"
 import { COUNT_PILL, COUNT_PILL_ON_SIDEBAR, NavContext, ToneContext } from "./nav-list"
 import { SearchField } from "../components/search-field"
 import { Sheet, SheetContent, SheetTitle } from "../primitives/sheet"
 import { Tooltip } from "../primitives/tooltip"
+
+const SIDEBAR_DEFAULT_WIDTH = 256
+const SIDEBAR_MIN_WIDTH = 180
+const SIDEBAR_MAX_WIDTH = 420
+const SHELL_MIN_CONTENT = 240
 
 export type SidebarProps = {
   /** Name of the navigation for screen readers («Main»); also the title of the drawer. */
@@ -57,6 +63,20 @@ export type SidebarProps = {
    */
   open?: boolean | undefined
   onOpenChange?: ((open: boolean) => void) | undefined
+  /** Allow dragging the inner edge (or using arrow keys on it) to resize the expanded sidebar column. Default `true`. */
+  resizable?: boolean | undefined
+  /** Controlled width of the expanded sidebar column in px; `null` uses `defaultWidth`. */
+  width?: number | null | undefined
+  /** Initial width of the expanded sidebar column in px, or `"auto"` to fit its content between `minWidth` and `maxWidth`. Restored on double click. Default 256. */
+  defaultWidth?: number | "auto" | undefined
+  /** Minimum width of the expanded sidebar column in px. Default 180. */
+  minWidth?: number | undefined
+  /** Maximum width of the expanded sidebar column in px. Default 420. */
+  maxWidth?: number | undefined
+  /** Called once when a drag finishes, on keyboard resize, or with `null` on double-click reset. */
+  onWidthChange?: ((width: number | null) => void) | undefined
+  /** Optional `localStorage` key where the sidebar keeps its resized width when uncontrolled. */
+  storageKey?: string | undefined
   /** Above the groups: the app's name, a menu that changes workspace. On the rail it is not shown. */
   header?: React.ReactNode
   /** Below the groups: the account, a link to the settings. On the rail it is not shown. */
@@ -87,7 +107,7 @@ const CONTROL = cn(
 // design-check-ignore-next-line dimension-value: the frame's place of the sidebar's button less the sidebar's own 8px
 const HEAD_START = cn(SIDEBAR_TOGGLE_INSET, "ps-[calc(var(--sidebar-toggle-inset)_-_0.5rem)]")
 
-function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: place = "foot", open = false, onOpenChange, header, footer, search = false, animated, className, children, ...props }: SidebarProps) {
+function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: place = "foot", open = false, onOpenChange, resizable, width, defaultWidth, minWidth, maxWidth, onWidthChange, storageKey, header, footer, search = false, animated, className, children, ...props }: SidebarProps) {
   const words = useWords()
   // A frame that draws the one top row owns the button and the sidebar's form: the sidebar follows it and keeps no
   // button or head of its own.
@@ -97,10 +117,42 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
   // Inside an `AppShell` the frame's own width decides (a rail from 620px to 850px, a drawer under 620px); alone, the
   // screen does (a drawer under 860px).
   const shell = React.useContext(AppShellContext)
+  const shellResize = React.useContext(ShellResizeContext)
   const media = useMedia(NARROW)
   const narrow = shell ? shell.sidebar === "drawer" : media
   const forced = shell?.sidebar === "rail"
   const rail = (collapsed || forced) && !narrow
+  const panelId = React.useId()
+  const panelRef = React.useRef<HTMLDivElement>(null)
+  const canResize = resizable ?? shellResize?.sidebar.resizable ?? true
+  const resolvedWidth = width !== undefined ? width : shellResize?.sidebar.width
+  const resolvedDefault = defaultWidth ?? shellResize?.sidebar.defaultWidth ?? SIDEBAR_DEFAULT_WIDTH
+  const resolvedMin = minWidth ?? shellResize?.sidebar.minWidth ?? SIDEBAR_MIN_WIDTH
+  const resolvedMax = maxWidth ?? shellResize?.sidebar.maxWidth ?? SIDEBAR_MAX_WIDTH
+  const resolvedOnChange = onWidthChange ?? shellResize?.sidebar.onWidthChange
+  const resolvedKey = storageKey ?? shellResize?.sidebar.storageKey
+  const effectiveMax = shellResize && shellResize.shellWidth > 0 ? Math.max(resolvedMin, Math.min(resolvedMax, shellResize.shellWidth - SHELL_MIN_CONTENT)) : resolvedMax
+  const sizing = useResizableWidth({
+    width: resolvedWidth,
+    defaultWidth: resolvedDefault,
+    fallbackWidth: SIDEBAR_DEFAULT_WIDTH,
+    minWidth: resolvedMin,
+    maxWidth: effectiveMax,
+    onWidthChange: resolvedOnChange,
+    storageKey: resolvedKey,
+    targetRef: panelRef,
+    active: !rail && !narrow,
+  })
+  const showResize = canResize && !rail && !narrow
+  const autoWidth = !rail && !narrow && sizing.auto
+  const customWidth = !rail && !narrow && !autoWidth && (canResize || resolvedWidth !== undefined || resolvedDefault !== SIDEBAR_DEFAULT_WIDTH)
+  React.useLayoutEffect(() => {
+    if (!shellResize) return
+    if (rail || narrow) shellResize.syncSidebarWidth(null)
+    else if (sizing.auto) shellResize.syncSidebarWidth(sizing.measured !== null ? sizing.clamp(sizing.measured) : null)
+    else shellResize.syncSidebarWidth(customWidth ? sizing.current : null)
+  }, [shellResize, rail, narrow, sizing.auto, sizing.measured, sizing.current, sizing.min, sizing.max, customWidth])
+  React.useLayoutEffect(() => () => shellResize?.syncSidebarWidth(null), [shellResize])
   const [typed, setTyped] = React.useState("")
   const query = rail ? "" : typed.trim().toLowerCase()
   const nav = React.useRef<HTMLElement>(null)
@@ -139,12 +191,21 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
   ) : null
   const body = (
     <div
+      ref={panelRef}
+      id={panelId}
       data-slot="sidebar"
       data-collapsed={rail || undefined}
+      style={
+        autoWidth
+          ? ({ "--sidebar-min": `${Math.round(sizing.min)}px`, "--sidebar-max": `${Math.round(sizing.max)}px` } as React.CSSProperties)
+          : customWidth
+            ? ({ "--sidebar-width": `${Math.round(sizing.current)}px` } as React.CSSProperties)
+            : undefined
+      }
       // design-check-ignore-next-line dimension-value: the rail is one row wide (or wide enough to align with the macOS titlebar start cell when unified) and the sidebar's own 8px of padding on each side
       className={cn(
         "flex h-full shrink-0 flex-col gap-2 bg-sidebar-paper p-2 text-sm text-sidebar-ink",
-        rail ? (owned ? "w-[max(calc(var(--row-height)_+_1rem),calc(var(--titlebar-start,0px)_+_var(--control-xs)_+_1rem))]" : "w-[calc(var(--row-height)_+_1rem)]") : "w-64",
+        rail ? (owned ? "w-[max(calc(var(--row-height)_+_1rem),calc(var(--titlebar-start,0px)_+_var(--control-xs)_+_1rem))]" : "w-[calc(var(--row-height)_+_1rem)]") : autoWidth ? "w-fit min-w-(--sidebar-min) max-w-(--sidebar-max)" : customWidth ? "w-(--sidebar-width)" : "w-64",
         narrow && "w-full",
         className,
       )}
@@ -209,7 +270,12 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
       </Sheet>
     )
   }
-  return <aside className="h-full shrink-0">{body}</aside>
+  return (
+    <aside className="relative flex h-full shrink-0">
+      {body}
+      {showResize ? <ResizeHandle edge="end" label={words.sidebar.resize} controls={panelId} slot="sidebar-resize" state={sizing} /> : null}
+    </aside>
+  )
 }
 
 export type SidebarGroupProps = {
