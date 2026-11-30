@@ -151,8 +151,10 @@ function Split({ gap = "md", pad, as = "div", children, ...props }: SplitProps) 
   )
 }
 
-// The column tracks are custom properties of theme.css: `repeat(auto-fit, minmax(min(<width>, 100%), 1fr))`.
+// The column tracks are custom properties of theme.css: `repeat(auto-fit, minmax(min(<width>, 100%), 1fr))` by default,
+// or `auto-fill` with `stretch={false}` so a sparse row keeps empty tracks instead of widening its items across the page.
 const COLUMNS = { sm: "grid-cols-(--grid-columns-sm)", md: "grid-cols-(--grid-columns-md)", lg: "grid-cols-(--grid-columns-lg)" } as const
+const COLUMNS_FILL = { sm: "grid-cols-(--grid-columns-sm-fill)", md: "grid-cols-(--grid-columns-md-fill)", lg: "grid-cols-(--grid-columns-lg-fill)" } as const
 // A cell two columns wide (`Cell span={2}`). A span wider than the grid would make a column of its own and push the
 // grid out of its place, so the cell is two columns wide only where the grid has two: the grid measures itself (a
 // container, and only when it holds such a cell, so every other grid is as it was) and the cell reads that width. The
@@ -170,6 +172,8 @@ export type GridProps = LayoutAttributes & {
   min?: keyof typeof COLUMNS | undefined
   /** The space between the cells (default `md`). */
   gap?: Space | undefined
+  /** False: keep empty column tracks (`auto-fill`) so a row with fewer items than columns keeps the same column width instead of stretching across the page. Default true. */
+  stretch?: boolean | undefined
   /** The element it is: a `div` (the default), or a list, a list item, a section, an aside, a navigation. A list keeps `role="list"`. */
   as?: LayoutElement | undefined
   children?: React.ReactNode
@@ -179,10 +183,10 @@ export type GridProps = LayoutAttributes & {
  * Cells in as many columns as the width holds, each at least `min` wide: tiles and panels that reflow with the window.
  * Every part is one cell; one that asks for more room than the others (a chart among numbers) is a `Cell` with `span`.
  */
-function Grid({ min = "md", gap = "md", as = "div", children, ...props }: GridProps) {
+function Grid({ min = "md", gap = "md", stretch = true, as = "div", children, ...props }: GridProps) {
   const Tag = as
   return (
-    <Tag role={listRole(as)} {...own(props)} data-slot="grid" className={cn("grid min-w-0", COLUMNS[min], GAP[gap], MEASURED, SPAN_TWO[min])}>
+    <Tag role={listRole(as)} {...own(props)} data-slot="grid" className={cn("grid min-w-0", stretch ? COLUMNS[min] : COLUMNS_FILL[min], GAP[gap], MEASURED, SPAN_TWO[min])}>
       {children}
     </Tag>
   )

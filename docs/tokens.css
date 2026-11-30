@@ -406,6 +406,9 @@
   --grid-columns-sm: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
   --grid-columns-md: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
   --grid-columns-lg: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+  --grid-columns-sm-fill: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
+  --grid-columns-md-fill: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  --grid-columns-lg-fill: repeat(auto-fill, minmax(min(24rem, 100%), 1fr));
   --scroll-bounded: calc(var(--app-height) * 0.48);
   --content-max: 1152px;
 }
