@@ -48,6 +48,8 @@ export type FocusCardProps = {
   titleLabel?: string | undefined
   /** Supporting line under the title (metadata, place, time). */
   subtitle?: React.ReactNode
+  /** Optional decorative illustration shown at the foot of the card body (`aria-hidden`). */
+  art?: React.ReactNode
   /** Content inside the card (an input field, chip strips, extra details). */
   children?: React.ReactNode
   /** Up to three round action buttons overhanging the bottom edge of the card. */
@@ -56,7 +58,7 @@ export type FocusCardProps = {
 }
 
 /** Focused hero card with overhanging circular actions. */
-function FocusCard({ "aria-label": ariaLabel, tone = "soft", eyebrow, badge, title, onTitleClick, titleLabel, subtitle, children, actions, className }: FocusCardProps) {
+function FocusCard({ "aria-label": ariaLabel, tone = "soft", eyebrow, badge, title, onTitleClick, titleLabel, subtitle, art, children, actions, className }: FocusCardProps) {
   const hasActions = Boolean(actions && actions.length > 0)
 
   return (
@@ -69,7 +71,7 @@ function FocusCard({ "aria-label": ariaLabel, tone = "soft", eyebrow, badge, tit
           </span>
         ) : null}
         {title ? (
-          <h2 className="mt-2.5 mb-2 font-heading text-2xl font-semibold leading-tight text-ink">
+          <h2 data-slot="focus-card-title" className="mt-2.5 mb-2 font-heading text-2xl font-semibold leading-tight text-ink">
             {onTitleClick ? (
               <button
                 type="button"
@@ -86,6 +88,11 @@ function FocusCard({ "aria-label": ariaLabel, tone = "soft", eyebrow, badge, tit
         ) : null}
         {subtitle ? <div className="text-xs text-ink-soft">{subtitle}</div> : null}
         {children}
+        {art ? (
+          <div aria-hidden="true" data-slot="focus-card-art">
+            {art}
+          </div>
+        ) : null}
       </section>
       {hasActions ? (
         <div data-slot="focus-card-actions" className="relative flex items-start justify-center gap-5">

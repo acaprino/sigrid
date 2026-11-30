@@ -23,6 +23,8 @@ export type EmptyProps = Omit<React.ComponentProps<"div">, "title"> & {
   action?: React.ReactNode
   /** An icon above the title (decorative, `aria-hidden`). */
   icon?: React.ReactNode
+  /** An illustration above the title (decorative, `aria-hidden`). */
+  art?: React.ReactNode
   /** Classes for the title, in place of the default ones where they overlap. */
   titleClassName?: string | undefined
   /** The whole of a view: as tall as the region it is in, centred in it, with the margins of a page (24px). */
@@ -35,9 +37,14 @@ export type EmptyProps = Omit<React.ComponentProps<"div">, "title"> & {
  * the sentence what happens next, the action moves on. A task of several steps never ends on a notice alone. A failure
  * is a `Note` with `tone="error"`, never an empty state.
  */
-function Empty({ action, className, description, icon, title, titleClassName, fill = false, ...props }: EmptyProps) {
+function Empty({ action, art, className, description, icon, title, titleClassName, fill = false, ...props }: EmptyProps) {
   return (
     <div data-slot="empty" data-fill={fill || undefined} className={cn("flex w-full flex-col items-center justify-center gap-2 text-center", fill && "h-full flex-1 p-6", className)} {...props}>
+      {art ? (
+        <div aria-hidden="true" data-slot="empty-art" className="mb-1 flex items-center justify-center text-accent">
+          {art}
+        </div>
+      ) : null}
       {icon ? (
         <div aria-hidden="true" data-slot="empty-icon" className="mb-1 flex items-center justify-center text-ink-mute [&_svg]:size-4">
           {icon}

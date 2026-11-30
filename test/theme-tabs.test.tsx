@@ -9,10 +9,10 @@ import { preloadMotion } from '../src/internal/motion'
 import { densityVariables } from '../src/density'
 import { AppShell, TitleBar, Toolbar, ToolbarTab, ToolbarTabs, WindowControls } from '../src/layout'
 import { Tabs, TabsList, TabsTrigger, ToggleGroup, ToggleGroupItem } from '../src/primitives'
-import { DEFAULT_FONT, FONTS, SYSTEM_FONT } from '../src/theme-catalog'
+import { DEFAULT_FONT, DISPLAY_FONT, FONTS, SYSTEM_FONT } from '../src/theme-catalog'
 import type { ThemeDef } from '../src/theme-catalog'
 import { themeTokens, tokensFor } from '../src/theme-engine'
-import { BASE_THEME, THEME_ATTRIBUTES, applyFont, applyTheme, copyTheme, fontById, isFontId } from '../src/themes'
+import { BASE_THEME, THEME_ATTRIBUTES, applyFont, applyHeadingFont, applyTheme, copyTheme, fontById, isFontId } from '../src/themes'
 import { THEMES } from './fixtures/sample-themes'
 import { SHELL_ACCENTS, SHELL_TONE, shellPreset } from './fixtures/shell-preset'
 import { classes, contrast, systemMotion } from './helpers'
@@ -248,6 +248,16 @@ describe('the system\'s font', () => {
     expect(themeCss.slice(rule, themeCss.indexOf('}', rule))).toContain('--font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;')
     expect(themeCss).not.toMatch(/@font-face[^}]*Segoe/)
     expect(themeCss).not.toMatch(/@font-face[^}]*Cascadia/)
+  })
+
+  test('DISPLAY_FONT (Fraunces) stays outside FONTS and works with applyHeadingFont', () => {
+    expect((FONTS as readonly { id: string }[]).some((f) => f.id === DISPLAY_FONT.id)).toBe(false)
+    expect(isFontId('fraunces')).toBe(true)
+    expect(fontById('fraunces')).toBe(DISPLAY_FONT)
+    const el = document.createElement('div')
+    applyHeadingFont(el, 'fraunces', 600)
+    expect(el.getAttribute('data-font-heading')).toBe('fraunces')
+    expect(el.style.getPropertyValue('--font-heading')).toBe('"Fraunces", Georgia, serif')
   })
 })
 

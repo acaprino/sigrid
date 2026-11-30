@@ -1,7 +1,7 @@
 // `FocusCard` and `ChipStrip`: single-item focus card with round actions and horizontal toggleable chips.
 import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
-import { ChipStrip, FocusCard } from '../src/components'
+import { ChipStrip, Empty, FocusCard } from '../src/components'
 
 test('FocusCard renders eyebrow, badge, clickable title and round actions', () => {
   const onOpen = vi.fn()
@@ -57,4 +57,19 @@ test('ChipStrip exposes pressed state and toggles the clicked item', () => {
   expect(work.getAttribute('aria-pressed')).toBe('false')
   fireEvent.click(work)
   expect(onToggle).toHaveBeenCalledWith('work')
+})
+
+test('FocusCard and Empty render optional art slots marked aria-hidden', () => {
+  const { container } = render(
+    <>
+      <FocusCard aria-label="Now" title="Write notes" art={<svg data-testid="card-art" />} />
+      <Empty title="Clear" art={<svg data-testid="empty-art" />} />
+    </>,
+  )
+  const cardArt = container.querySelector('[data-slot="focus-card-art"]')
+  const emptyArt = container.querySelector('[data-slot="empty-art"]')
+  expect(cardArt?.getAttribute('aria-hidden')).toBe('true')
+  expect(cardArt?.querySelector('[data-testid="card-art"]')).toBeTruthy()
+  expect(emptyArt?.getAttribute('aria-hidden')).toBe('true')
+  expect(emptyArt?.querySelector('[data-testid="empty-art"]')).toBeTruthy()
 })

@@ -255,8 +255,14 @@ export const FONTS = [
  */
 export const SYSTEM_FONT = { id: 'system', label: 'System', stack: '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif' } as const satisfies FontDef
 
-/** A font `applyFont` can set: one of `FONTS`, or the system's own (`SYSTEM_FONT`). */
-export type FontId = (typeof FONTS)[number]['id'] | (typeof SYSTEM_FONT)['id']
+/**
+ * Editorial display serif for titles (`applyHeadingFont(el, 'fraunces')`): not in `FONTS` (the interface font picker
+ * keeps its 13 faces); an app that wants it loads Fraunces locally (e.g. `@fontsource/fraunces`) and passes `'fraunces'`.
+ */
+export const DISPLAY_FONT = { id: 'fraunces', label: 'Fraunces', stack: '"Fraunces", Georgia, serif' } as const satisfies FontDef
+
+/** A font `applyFont` or `applyHeadingFont` can set: one of `FONTS`, the system's own (`SYSTEM_FONT`), or `DISPLAY_FONT`. */
+export type FontId = (typeof FONTS)[number]['id'] | (typeof SYSTEM_FONT)['id'] | (typeof DISPLAY_FONT)['id']
 
 /** The font before any choice (the default). */
 export const DEFAULT_FONT: FontId = 'plex'
