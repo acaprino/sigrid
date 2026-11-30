@@ -442,6 +442,337 @@
      ]
     },
     {
+     "file": "src/internal/interaction.ts",
+     "about": "The interaction bridge of an app: a lightweight, optional semantic event bus that links controls, keyboard commands,\ndistant targets (such as counters) and the outer shell without coupling any component to notices, sounds or platform\nAPIs. When no `InteractionProvider` is mounted (standalone primitives), every hook degrades cleanly to a no-op.\n- Closed vocabulary: events carry a `kind` (`start`, `commit`, `reject`, `undo`, `cue`, `detent`), a `source`\n  (`pointer`, `keyboard`, `palette`, `program`) and an auto-derived semantic `tone`.\n- Cue coalescing: repeated signals to the same `cue` target within `CUE_COOLDOWN_MS` (160 ms) trigger a single reaction\n  so bulk updates stay calm.\n- Inspection: while mounted in a browser, the active bridge exposes a small ring buffer (`INTERACTION_TRACE_LIMIT` = 50)\n  and unresolved `command`/`cue` orphan diagnostics on `window.__sigridInteractions` for tests and coding agents.",
+     "components": [
+      {
+       "name": "InteractionProvider",
+       "doc": "Provides an `InteractionBridge` to a subtree. Nested providers without an explicit `bridge` adopt the outer bridge so `CommandsProvider` and an outer shell always share one event bus.",
+       "props": [
+        {
+         "name": "bridge",
+         "type": "InteractionBridge",
+         "doc": "An explicit bridge instance to share. Absent: reuses an outer provider's bridge, or creates one for this subtree."
+        },
+        {
+         "name": "children",
+         "type": "ReactNode",
+         "doc": "The subtree connected to this interaction bridge."
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "InteractionBridge",
+       "doc": "The event bus and command/cue coordination store shared across a subtree.",
+       "fields": [
+        {
+         "name": "emit",
+         "type": "(input: InteractionEventInput) => InteractionEvent",
+         "required": true,
+         "doc": "Emits an event to subscribers, records it in the trace buffer and signals its cue target if any."
+        },
+        {
+         "name": "subscribe",
+         "type": "(listener: InteractionListener) => () => void",
+         "required": true,
+         "doc": "Subscribes to every event emitted on the bridge. Returns an unsubscribe function."
+        },
+        {
+         "name": "subscribeCue",
+         "type": "(cue: string, listener: InteractionListener) => () => void",
+         "required": true,
+         "doc": "Subscribes a named cue target (`cue`). Returns an unsubscribe function."
+        },
+        {
+         "name": "pulseCommand",
+         "type": "(commandId: string) => void",
+         "required": true,
+         "doc": "Notifies controls bound to `commandId` that the command was triggered from keyboard or palette."
+        },
+        {
+         "name": "subscribeCommandPulse",
+         "type": "(commandId: string, listener: () => void) => () => void",
+         "required": true,
+         "doc": "Subscribes to synthetic press pulses for `commandId`. Returns an unsubscribe function."
+        },
+        {
+         "name": "setCommandBusy",
+         "type": "(commandId: string, busy: boolean) => void",
+         "required": true,
+         "doc": "Updates the async busy state of `commandId` and notifies listeners when it changes."
+        },
+        {
+         "name": "isCommandBusy",
+         "type": "(commandId: string) => boolean",
+         "required": true,
+         "doc": "True while an async execution of `commandId` is in flight."
+        },
+        {
+         "name": "subscribeCommandBusy",
+         "type": "(commandId: string, listener: () => void) => () => void",
+         "required": true,
+         "doc": "Subscribes to busy-state changes for `commandId`. Returns an unsubscribe function."
+        },
+        {
+         "name": "attachCommands",
+         "type": "(adapter: InteractionCommandsAdapter) => () => void",
+         "required": true,
+         "doc": "Attaches the command registry adapter (`CommandsProvider`). Returns a detach function."
+        },
+        {
+         "name": "command",
+         "type": "(id: string) => InteractionCommandSnapshot",
+         "required": true,
+         "doc": "Current snapshot of a command by id, or undefined when unavailable."
+        },
+        {
+         "name": "runCommand",
+         "type": "(id: string, source?: InteractionSource, origin?: DOMRect) => boolean",
+         "required": true,
+         "doc": "Runs a command by id through the attached registry adapter. Returns true when a command ran."
+        },
+        {
+         "name": "subscribeCommands",
+         "type": "(listener: () => void) => () => void",
+         "required": true,
+         "doc": "Subscribes to command registry updates through the attached adapter."
+        },
+        {
+         "name": "commandsVersion",
+         "type": "() => number",
+         "required": true,
+         "doc": "Monotonic version counter incremented on command registry or adapter changes."
+        },
+        {
+         "name": "registerCommandControl",
+         "type": "(commandId: string) => () => void",
+         "required": true,
+         "doc": "Marks a mounted control as bound to `commandId`, for orphan diagnostics."
+        },
+        {
+         "name": "trace",
+         "type": "() => readonly InteractionEvent[]",
+         "required": true,
+         "doc": "Returns the recent events retained in the ring buffer, oldest first."
+        },
+        {
+         "name": "clearTrace",
+         "type": "() => void",
+         "required": true,
+         "doc": "Clears the trace buffer and recorded orphan cues."
+        },
+        {
+         "name": "orphans",
+         "type": "() => InteractionOrphans",
+         "required": true,
+         "doc": "Reports mounted command controls with no matching command and signaled cues with no mounted target."
+        }
+       ]
+      },
+      {
+       "name": "InteractionCommandsAdapter",
+       "doc": "Adapter attached by `CommandsProvider` so controls at lower levels can bind to commands by id.",
+       "fields": [
+        {
+         "name": "get",
+         "type": "(id: string) => InteractionCommandSnapshot",
+         "required": true
+        },
+        {
+         "name": "has",
+         "type": "(id: string) => boolean",
+         "required": true
+        },
+        {
+         "name": "run",
+         "type": "(id: string, source: InteractionSource, origin?: DOMRect) => boolean",
+         "required": true
+        },
+        {
+         "name": "subscribe",
+         "type": "(listener: () => void) => () => void",
+         "required": true
+        },
+        {
+         "name": "version",
+         "type": "() => number",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "InteractionCommandSnapshot",
+       "doc": "Snapshot of a registered command, exposed through the bridge so primitives need not import assemblies.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "shortcut",
+         "type": "string"
+        },
+        {
+         "name": "when",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "checked",
+         "type": "boolean"
+        },
+        {
+         "name": "busy",
+         "type": "boolean",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "InteractionDebugHandle",
+       "doc": "Dev and test inspection handle attached to `window.__sigridInteractions` while a bridge is mounted.",
+       "fields": [
+        {
+         "name": "events",
+         "type": "() => readonly InteractionEvent[]",
+         "required": true
+        },
+        {
+         "name": "clear",
+         "type": "() => void",
+         "required": true
+        },
+        {
+         "name": "orphans",
+         "type": "() => InteractionOrphans",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "InteractionEvent",
+       "doc": "One event flowing across the interaction bridge.",
+       "fields": [
+        {
+         "name": "kind",
+         "type": "InteractionKind",
+         "required": true,
+         "doc": "Phase or signal of the interaction."
+        },
+        {
+         "name": "source",
+         "type": "InteractionSource",
+         "required": true,
+         "doc": "Input channel that triggered the interaction."
+        },
+        {
+         "name": "tone",
+         "type": "InteractionTone",
+         "required": true,
+         "doc": "Semantic tone guiding visual, audio or platform feedback."
+        },
+        {
+         "name": "commandId",
+         "type": "string",
+         "doc": "Identifier of the command in the registry, when triggered through commands."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Human-readable label of the action, when known."
+        },
+        {
+         "name": "cue",
+         "type": "string",
+         "doc": "Named target to cue on the page (e.g. a counter in the sidebar)."
+        },
+        {
+         "name": "undo",
+         "type": "InteractionUndo",
+         "doc": "Reversible handler emitted with a `commit` event; the bridge never renders notices itself."
+        },
+        {
+         "name": "error",
+         "type": "unknown",
+         "doc": "Cause of a `reject` event."
+        },
+        {
+         "name": "origin",
+         "type": "DOMRect",
+         "doc": "Bounding box of the element that initiated the gesture, when available."
+        },
+        {
+         "name": "ts",
+         "type": "number",
+         "required": true,
+         "doc": "Event timestamp in milliseconds (`Date.now()`)."
+        }
+       ]
+      },
+      {
+       "name": "InteractionOrphans",
+       "doc": "Bound controls or signaled cues that currently have no matching declaration or target.",
+       "fields": [
+        {
+         "name": "commands",
+         "type": "readonly string[]",
+         "required": true
+        },
+        {
+         "name": "cues",
+         "type": "readonly string[]",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "InteractionUndo",
+       "doc": "Reversible action attached to a `commit` event so a shell or app can offer Undo in a notice and bind Z (R12).",
+       "fields": [
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Notice text describing what was done. Absent: the action's own label."
+        },
+        {
+         "name": "hint",
+         "type": "string",
+         "doc": "Key hint shown beside the Undo button (e.g. «Z»)."
+        },
+        {
+         "name": "run",
+         "type": "() => unknown",
+         "required": true,
+         "doc": "Reverses the committed action (sync or async)."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "createInteractionBridge",
+      "CUE_COOLDOWN_MS",
+      "INTERACTION_TRACE_LIMIT",
+      "InteractionEventInput",
+      "InteractionKind",
+      "InteractionListener",
+      "InteractionProviderProps",
+      "InteractionSource",
+      "InteractionTone",
+      "useInteraction",
+      "useInteractionBridge",
+      "useInteractionCue",
+      "useInteractionEvents"
+     ]
+    },
+    {
      "file": "src/internal/kinds.ts",
      "about": "Kind of an item of the stack.",
      "also": [
@@ -1799,7 +2130,7 @@
        "props": [
         {
          "name": "name",
-         "type": "\"split\" | \"link\" | \"file\" | \"filter\" | \"key\" | \"code\" | \"data\" | \"search\" | \"video\" | \"stop\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"graph\" | \"terminal\" | \"mail\" | \"a…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"gra…",
          "required": true
         },
         {
@@ -2663,7 +2994,7 @@
        "props": [
         {
          "name": "align",
-         "type": "\"end\" | \"center\" | \"start\" | \"stretch\"",
+         "type": "\"center\" | \"start\" | \"end\" | \"stretch\"",
          "doc": "How this part alone lines up across its row or pile, whatever the others do: at the start, the centre or the end, or stretched. In a `Cluster` that is up and down (an avatar at the top of a message that runs to four lines); in a `Column`, side to side; in a `Grid`, up and down in its cell. Absent: as the row, the pile or the grid says."
         },
         {
@@ -2704,12 +3035,12 @@
         },
         {
          "name": "justify",
-         "type": "\"end\" | \"center\" | \"start\" | \"between\"",
+         "type": "\"center\" | \"start\" | \"end\" | \"between\"",
          "doc": "Where the parts gather along the row (default `start`)."
         },
         {
          "name": "align",
-         "type": "\"end\" | \"center\" | \"start\" | \"stretch\"",
+         "type": "\"center\" | \"start\" | \"end\" | \"stretch\"",
          "doc": "How they line up across the row (default `center`)."
         },
         {
@@ -2750,7 +3081,7 @@
         },
         {
          "name": "align",
-         "type": "\"end\" | \"center\" | \"start\" | \"stretch\"",
+         "type": "\"center\" | \"start\" | \"end\" | \"stretch\"",
          "doc": "How its parts sit across it: stretched to its width (the default), or at its start, centre or end."
         },
         {
@@ -3073,7 +3404,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"file\" | \"filter\" | \"key\" | \"code\" | \"data\" | \"search\" | \"video\" | \"stop\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"graph\" | \"terminal\" | \"mail\" | \"a…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"gra…",
          "doc": "One of Sigrid's icons, drawn in the box while the picture loads and when it fails. Without it the box is empty, at the same size."
         },
         {
@@ -4729,7 +5060,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"file\" | \"filter\" | \"key\" | \"code\" | \"data\" | \"search\" | \"video\" | \"stop\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"graph\" | \"terminal\" | \"mail\" | \"a…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"gra…",
          "doc": "Its icon, by one of Sigrid's names; without one the row keeps the empty slot (R6)."
         },
         {
@@ -4766,7 +5097,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"file\" | \"filter\" | \"key\" | \"code\" | \"data\" | \"search\" | \"video\" | \"stop\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"graph\" | \"terminal\" | \"mail\" | \"a…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"gra…",
          "doc": "Its icon, by one of Sigrid's names; without one the row keeps the empty slot (R6)."
         },
         {
@@ -4821,7 +5152,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"file\" | \"filter\" | \"key\" | \"code\" | \"data\" | \"search\" | \"video\" | \"stop\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"graph\" | \"terminal\" | \"mail\" | \"a…"
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"gra…"
         },
         {
          "name": "disabled",
@@ -5598,7 +5929,7 @@
         },
         {
          "name": "align",
-         "type": "\"end\" | \"center\" | \"start\"",
+         "type": "\"center\" | \"start\" | \"end\"",
          "doc": "Alignment of the popover relative to the trigger. Default `start`."
         },
         {
@@ -6173,7 +6504,7 @@
         },
         {
          "name": "controlSide",
-         "type": "\"end\" | \"start\"",
+         "type": "\"start\" | \"end\"",
          "doc": "Where the control is: at the `start` of the row (the default: a box to tick) or at its `end`."
         },
         {
@@ -6974,7 +7305,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"file\" | \"filter\" | \"key\" | \"code\" | \"data\" | \"search\" | \"video\" | \"stop\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"graph\" | \"terminal\" | \"mail\" | \"a…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"gra…",
          "doc": "An icon that tells what kind of request it is; none for most."
         }
        ]
@@ -8209,7 +8540,7 @@
         },
         {
          "name": "show",
-         "type": "\"end\" | \"start\"",
+         "type": "\"start\" | \"end\"",
          "doc": "The pane on screen when only one fits: the start pane (the default) or the end pane (`end`)."
         },
         {
@@ -9067,7 +9398,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"file\" | \"filter\" | \"key\" | \"code\" | \"data\" | \"search\" | \"video\" | \"stop\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"graph\" | \"terminal\" | \"mail\" | \"a…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"gra…",
          "doc": "One of Sigrid's icons, drawn while the logo loads, or in its place."
         }
        ]
@@ -9456,7 +9787,7 @@
      "components": [
       {
        "name": "CommandsProvider",
-       "doc": "The registry of an app's commands, around the whole app (outside `AppShell`): it runs their keys, holds the palette's open state for a `CommandPalette` with no list, and holds Ctrl+K itself.",
+       "doc": "The registry of an app's commands, around the whole app (outside `AppShell`): it mounts an `InteractionProvider` (or adopts an outer one), runs their keys, emits semantic interaction events, holds the palette's open state for a `CommandPalette` with no list, and holds Ctrl+K itself.",
        "props": [
         {
          "name": "ownKeysIn",
@@ -9544,10 +9875,83 @@
          "doc": "For a command that chooses one of several (light, dark, the system's look): true for the one in use, which the palette marks with a check, false for the others. Absent: the command is not a choice."
         },
         {
+         "name": "cue",
+         "type": "string",
+         "doc": "Named target cue signaled on the interaction bridge when this command commits."
+        },
+        {
+         "name": "undo",
+         "type": "InteractionUndo",
+         "doc": "Reversible action emitted on commit so the shell or app can offer Undo in a notice and bind Z (R12)."
+        },
+        {
+         "name": "tone",
+         "type": "InteractionTone",
+         "doc": "Semantic tone of the interaction. Absent: «toggle» when `checked` is set, otherwise «commit»."
+        },
+        {
          "name": "run",
+         "type": "() => unknown",
+         "required": true,
+         "doc": "What it does (sync or async); the one of the latest render runs."
+        }
+       ]
+      },
+      {
+       "name": "InteractionUndoOptions",
+       "fields": [
+        {
+         "name": "onOffer",
+         "type": "((entry: UndoEntry) => void)",
+         "doc": "Called when a `commit` with `undo` arrives: show a notice (`Toasts`, `useNotify`) with `entry.undo`."
+        },
+        {
+         "name": "onConsumed",
+         "type": "((entry: UndoEntry) => void)",
+         "doc": "Called when an entry is undone (via `Z` or `entry.undo()`) or evicted past `max`: dismiss its notice."
+        },
+        {
+         "name": "max",
+         "type": "number",
+         "doc": "Maximum undo entries kept in reverse time order (R12 default: 10)."
+        },
+        {
+         "name": "keys",
+         "type": "string | false",
+         "doc": "Shortcut key registered as a command (R12 default: «Z»). Pass `false` to disable the shortcut."
+        },
+        {
+         "name": "group",
+         "type": "string",
+         "doc": "Optional heading for the Undo command in the palette."
+        },
+        {
+         "name": "enabled",
+         "type": "boolean",
+         "doc": "Whether undo collection and shortcut are active (default true)."
+        }
+       ]
+      },
+      {
+       "name": "InteractionUndoState",
+       "fields": [
+        {
+         "name": "count",
+         "type": "number",
+         "required": true,
+         "doc": "Number of pending undoable actions in reverse time order."
+        },
+        {
+         "name": "undoLast",
+         "type": "() => boolean",
+         "required": true,
+         "doc": "Reverses the most recent pending action, if any. Returns true when an action ran."
+        },
+        {
+         "name": "clear",
          "type": "() => void",
          "required": true,
-         "doc": "What it does; the one of the latest render runs."
+         "doc": "Drops all pending undoable actions without running them."
         }
        ]
       },
@@ -9597,6 +10001,40 @@
          "required": true
         }
        ]
+      },
+      {
+       "name": "UndoEntry",
+       "doc": "One pending undoable action tracked by `useInteractionUndo`.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Unique id of this undoable action (also suitable as a notice id)."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Notice text describing what was done (`undo.label` or the command's own `label`)."
+        },
+        {
+         "name": "hint",
+         "type": "string",
+         "doc": "Key hint shown on the notice's Undo button («Z»), or undefined when the shortcut is disabled."
+        },
+        {
+         "name": "commandId",
+         "type": "string",
+         "doc": "Command id that produced this entry, when triggered through commands."
+        },
+        {
+         "name": "undo",
+         "type": "() => void",
+         "required": true,
+         "doc": "Reverses the action once; subsequent calls are no-ops."
+        }
+       ]
       }
      ],
      "also": [
@@ -9604,9 +10042,12 @@
       "formatKeys",
       "KeyHintsProps",
       "PALETTE_COMMAND",
+      "UNDO_COMMAND",
+      "UNDO_STACK_MAX",
       "useCommand",
       "useCommandPalette",
-      "useCommands"
+      "useCommands",
+      "useInteractionUndo"
      ]
     },
     {
@@ -10337,12 +10778,12 @@
         },
         {
          "name": "leftIcon",
-         "type": "\"split\" | \"link\" | \"file\" | \"filter\" | \"key\" | \"code\" | \"data\" | \"search\" | \"video\" | \"stop\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"graph\" | \"terminal\" | \"mail\" | \"a…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"gra…",
          "doc": "The icons of the two buttons. Default the two arrows."
         },
         {
          "name": "rightIcon",
-         "type": "\"split\" | \"link\" | \"file\" | \"filter\" | \"key\" | \"code\" | \"data\" | \"search\" | \"video\" | \"stop\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"graph\" | \"terminal\" | \"mail\" | \"a…"
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"gra…"
         },
         {
          "name": "empty",
@@ -10566,12 +11007,12 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"file\" | \"filter\" | \"key\" | \"code\" | \"data\" | \"search\" | \"video\" | \"stop\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"graph\" | \"terminal\" | \"mail\" | \"a…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"gra…",
          "doc": "A meaning of Sigrid's icons (`folder`, `file`…); a name Sigrid does not draw is an empty slot. In a tree where some rows have one, a row without keeps an empty slot (R6)."
         },
         {
          "name": "openIcon",
-         "type": "\"split\" | \"link\" | \"file\" | \"filter\" | \"key\" | \"code\" | \"data\" | \"search\" | \"video\" | \"stop\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"graph\" | \"terminal\" | \"mail\" | \"a…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"gra…",
          "doc": "The icon of a branch while it is open (`folderOpen` for a `folder`). Absent: `icon`, open or closed."
         },
         {
@@ -10915,7 +11356,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"file\" | \"filter\" | \"key\" | \"code\" | \"data\" | \"search\" | \"video\" | \"stop\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"graph\" | \"terminal\" | \"mail\" | \"a…"
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"gra…"
         },
         {
          "name": "color",
@@ -11370,13 +11811,13 @@
        "doc": "The thread of a long conversation: only the messages in sight are in the page, and it follows the latest one.",
        "props": [
         {
-         "name": "className",
-         "type": "string"
-        },
-        {
          "name": "label",
          "type": "string",
          "doc": "The name of the thread for screen readers («Chat with the assistant»). Absent: the toolkit's word."
+        },
+        {
+         "name": "className",
+         "type": "string"
         },
         {
          "name": "animated",
@@ -12077,7 +12518,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"file\" | \"filter\" | \"key\" | \"code\" | \"data\" | \"search\" | \"video\" | \"stop\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"graph\" | \"terminal\" | \"mail\" | \"a…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"gra…",
          "doc": "One of Sigrid's icons before the name."
         },
         {
@@ -13378,6 +13819,85 @@
      "also": [
       "DRAG_REGION",
       "readHost"
+     ]
+    },
+    {
+     "file": "tauri/interaction.ts",
+     "about": "Native interaction feedback, opt-in: forwards semantic interaction events (`commit`, `reject`, `undo`, `detent`)\nfrom the page's interaction bridge to a command of the app's native side (for example haptics, system sound or\ntaskbar cues). Only serializable fields are sent (never functions or DOM rectangles). In a browser it does nothing\nand loads nothing of Tauri; a refused or failed call goes to `onError` as `interaction`.",
+     "types": [
+      {
+       "name": "InteractionFeedbackEvent",
+       "doc": "Structural view of an event emitted by Sigrid's interaction bridge (`useInteractionEvents`).",
+       "fields": [
+        {
+         "name": "kind",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "tone",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "source",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "commandId",
+         "type": "string"
+        },
+        {
+         "name": "cue",
+         "type": "string"
+        },
+        {
+         "name": "ts",
+         "type": "number"
+        }
+       ]
+      },
+      {
+       "name": "InteractionFeedbackOptions",
+       "fields": [
+        {
+         "name": "command",
+         "type": "string",
+         "required": true,
+         "doc": "The app's native command that receives interaction feedback (e.g. `plugin:imago-shell|feedback`)."
+        },
+        {
+         "name": "kinds",
+         "type": "readonly string[]",
+         "doc": "Event kinds forwarded to `command`. Default `DEFAULT_FEEDBACK_KINDS` (`commit`, `reject`, `undo`, `detent`)."
+        },
+        {
+         "name": "args",
+         "type": "((event: InteractionFeedbackEvent) => Record<string, unknown>)",
+         "doc": "Arguments sent to `command` for an event. Default `{ kind, tone, source, commandId?, cue? }`."
+        },
+        {
+         "name": "onError",
+         "type": "TauriErrorHandler",
+         "doc": "Where a refused or failed call goes, as `interaction`."
+        },
+        {
+         "name": "enabled",
+         "type": "boolean",
+         "doc": "Default: in a Tauri app (`readHost().native`), or when `api` is given."
+        },
+        {
+         "name": "api",
+         "type": "Partial<TauriApi>",
+         "doc": "What to call instead of Tauri's API (a fake `invoke` in a test)."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "DEFAULT_FEEDBACK_KINDS",
+      "useInteractionFeedback"
      ]
     },
     {
