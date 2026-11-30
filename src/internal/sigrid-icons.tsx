@@ -160,3 +160,5 @@ export const Split = glyph('Split', ['M3 9.4c0-2.24 0-3.36.436-4.216a4 4 0 0 1 1
 export const Sliders = glyph('Sliders', ['M4 7h9m4 0h3', 'M17 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0', 'M4 17h3m4 0h9', 'M11 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0'])
 /** Two overlapping windows, the one behind up and to the right: restore a maximized window. */
 export const WindowRestore = glyph('WindowRestore', ['M5.5 7h9A2.5 2.5 0 0 1 17 9.5v9a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 3 18.5v-9A2.5 2.5 0 0 1 5.5 7z', 'M7 7V5.5A2.5 2.5 0 0 1 9.5 3h9A2.5 2.5 0 0 1 21 5.5v9a2.5 2.5 0 0 1-2.5 2.5H17'])
+/** Two concentric circles: focus on one thing. */
+export const Target = glyph('Target', ['M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0', 'M14.5 12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0'])

@@ -131,7 +131,7 @@ function SheetPile({ "aria-label": label, items, value, onValueChange, children,
       >
         {children}
       </div>
-      <nav aria-label={label} data-slot="sheet-pile-heads" className="flex shrink-0 flex-col bg-paper">
+      <nav aria-label={label} data-slot="sheet-pile-heads" className="relative z-10 flex shrink-0 flex-col">
         {heads.map((item, index) => (
           <button
             key={item.value}
@@ -142,7 +142,7 @@ function SheetPile({ "aria-label": label, items, value, onValueChange, children,
             style={move === null ? undefined : mark(name(item.value), cn("sigrid-sheet", move.rise === item.value && "sigrid-sheet-rising", move.rise === item.value && (move.covered ? "sigrid-sheet-covered" : "sigrid-sheet-front")))}
             onClick={() => pick(item.value)}
             className={cn(
-              "flex items-center gap-3 px-4 text-start text-ink [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-ink-soft",
+              "relative flex items-center gap-3 px-4 text-start text-ink focus-visible:z-10 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-ink-soft",
               FOCUS_RING,
             )}
           >

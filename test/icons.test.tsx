@@ -5,7 +5,7 @@
 import { render } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { Check, Code, CogFour, DangerTriangle, Devices, ExternalLink, File, Folder, FolderOpen, GitBranch, Globe, Graph, InfoCircle, Key, LayersThree, Package, Router, Sliders, Split, Terminal, Trash, WindowRestore, XCircle, type Glyph } from '../src/internal/sigrid-icons'
+import { Check, Code, CogFour, DangerTriangle, Devices, ExternalLink, File, Folder, FolderOpen, GitBranch, Globe, Graph, InfoCircle, Key, LayersThree, Package, Router, Sliders, Split, Target, Terminal, Trash, WindowRestore, XCircle, type Glyph } from '../src/internal/sigrid-icons'
 import { expect, test } from 'vitest'
 import * as UI from './all'
 import { ICON_NAMES, Icon, isIconName, type IconName } from '../src/primitives'
@@ -66,6 +66,7 @@ test("an icon is the set's own drawing for its meaning", () => {
     ['terminal', Terminal],
     ['split', Split],
     ['sliders', Sliders],
+    ['focus', Target],
     ['windowRestore', WindowRestore],
   ]
   for (const [name, Glyph] of MEANINGS) {
