@@ -257,7 +257,7 @@ test('shrunk by the user, the row keeps its button in place and enabled, names i
   expect(toggle().getAttribute('aria-label')).toBe('Collapse the sidebar')
   expect(toggle().getAttribute('aria-expanded')).toBe('true')
   expect(toggle().querySelector('[data-icon]')?.getAttribute('data-icon')).toBe('sidebarClose')
-  expect(cell().className).toContain('w-[max(16rem')
+  expect(cell().className).toContain('w-[max(var(--sidebar-width,16rem)')
   expect(container.querySelector('[data-slot="app-shell-top-divider"]')).not.toBeNull()
   expect(container.querySelector('[data-slot="app-shell-top-head"]')?.textContent).toBe('Notes')
   expect(container.querySelector('[data-slot="sidebar"]')?.hasAttribute('data-collapsed')).toBe(false)

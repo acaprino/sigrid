@@ -71,7 +71,8 @@
 import * as React from "react"
 import { useRevealAfterMount } from "../internal/reveal"
 import { motionMs } from "../internal/motion"
-import { AppShellContext, SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, UnifiedShellContext, type AppShellLayout, type UnifiedShellState } from "../internal/frame"
+import { AppShellContext, SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellResizeContext, UnifiedShellContext, type AppShellLayout, type ShellResizeState, type UnifiedShellState } from "../internal/frame"
+import { ResizeHandle, useResizableWidth } from "../internal/resize-handle"
 import { Icon } from "../icons"
 import { cn } from "../lib/utils"
 import { FOCUS_RING, FOCUS_RING_INSET } from "../lib/focus"
@@ -222,6 +223,20 @@ export type AppShellProps = {
   onSidebarCollapsedChange?: ((collapsed: boolean) => void) | undefined
   /** With `top="unified"`, where the sidebar is a drawer (under 620px of frame): a button at the start of the row opens it. */
   onSidebarOpen?: (() => void) | undefined
+  /** Allow dragging the sidebar's inner edge to resize it. Forwarded to `Sidebar` when not set on `Sidebar` directly. Default `true`. */
+  sidebarResizable?: boolean | undefined
+  /** Controlled expanded sidebar width in px (synced with `top="unified"` start cell). `null` resets to default. */
+  sidebarWidth?: number | null | undefined
+  /** Initial expanded sidebar width in px, or `"auto"` to fit its content between `minSidebarWidth` and `maxSidebarWidth`. Default 256. */
+  defaultSidebarWidth?: number | "auto" | undefined
+  /** Minimum expanded sidebar width in px. Default 180. */
+  minSidebarWidth?: number | undefined
+  /** Maximum expanded sidebar width in px. Default 420. */
+  maxSidebarWidth?: number | undefined
+  /** Called when the sidebar is resized by pointer release, keyboard, or reset (`null`). */
+  onSidebarWidthChange?: ((width: number | null) => void) | undefined
+  /** Optional `localStorage` key where the sidebar keeps its width when uncontrolled. */
+  sidebarStorageKey?: string | undefined
   /** With `top="unified"`: the host's own mark of a drag region, as `TitleBar`'s `dragProps`. */
   dragProps?: TitleBarDragProps | undefined
   /** With `top="unified"`: the window's buttons (`WindowControls`), at the end of the row and flush with its corner. */
@@ -250,8 +265,8 @@ const STRIP_BODY_TEXT = "[[data-status-strip=tall]_&]:text-sm"
 // sidebar's button with 16px of room beside it, which the button's place (`TOP_START_INSET`, 8px to 16px) never passes:
 // the button always fits, at every density and with a finger (`--control-xs` and `--row-height` are 44px then). On a
 // Mac the cell widens over the rail rather than the button reaching the traffic lights.
-// design-check-ignore-next-line dimension-value: the sidebar's column (w-64), or the system's buttons and the sidebar's button with 16px of room
-const TOP_START_COLUMN = "w-[max(16rem,calc(var(--titlebar-start,0px)_+_var(--control-xs)_+_1rem))]"
+// design-check-ignore-next-line dimension-value: the sidebar's column (`--sidebar-width`, default 16rem), or the system's buttons and the sidebar's button with 16px of room
+const TOP_START_COLUMN = "w-[max(var(--sidebar-width,16rem),calc(var(--titlebar-start,0px)_+_var(--control-xs)_+_1rem))]"
 // design-check-ignore-next-line dimension-value: the sidebar's rail (one row and 8px on each side), or the system's buttons and the sidebar's button with 16px of room
 const TOP_START_RAIL = "w-[max(calc(var(--row-height)_+_1rem),calc(var(--titlebar-start,0px)_+_var(--control-xs)_+_1rem))]"
 // The button's place, after the system's buttons and the same in the column and on the rail (R14): the sidebar's own
@@ -271,11 +286,12 @@ const TOP_START_OWN = cn(
 /** Outside the one top row: the sidebar keeps its own button and head, and a strip of tabs its own look. */
 const NOT_UNIFIED: UnifiedShellState = { unifiedTop: false, collapsed: false, attachedTabs: false }
 
-function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "end", actions, footer, bottomBar, desktop = false, frame = "line", top = "bar", sidebarHead, sidebarCollapsed, onSidebarCollapsedChange, onSidebarOpen, dragProps, windowControls, topActions, steps, contentLabel, className, children }: AppShellProps) {
+function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "end", actions, footer, bottomBar, desktop = false, frame = "line", top = "bar", sidebarHead, sidebarCollapsed, onSidebarCollapsedChange, onSidebarOpen, sidebarResizable, sidebarWidth, defaultSidebarWidth, minSidebarWidth, maxSidebarWidth, onSidebarWidthChange, sidebarStorageKey, dragProps, windowControls, topActions, steps, contentLabel, className, children }: AppShellProps) {
   const words = useWords()
   const root = React.useRef<HTMLDivElement>(null)
   const content = React.useRef<HTMLElement>(null)
   const [layout, setLayout] = React.useState<AppShellLayout>(WIDE)
+  const [shellWidth, setShellWidth] = React.useState(0)
   const inspectorStep = steps?.inspector ?? APP_SHELL_STEPS.inspector
   const sidebarStep = steps?.sidebar ?? APP_SHELL_STEPS.sidebar
   const railStep = steps?.rail ?? APP_SHELL_STEPS.rail
@@ -285,6 +301,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
     const read = (width: number) => {
       // A frame not laid out yet measures nothing: the wide layout stays.
       if (width <= 0) return
+      setShellWidth((now) => (now === width ? now : width))
       const next = appShellLayout(width, { inspector: inspectorStep, sidebar: sidebarStep, rail: railStep })
       setLayout((now) => (now.sidebar === next.sidebar && now.inspector === next.inspector ? now : next))
     }
@@ -538,10 +555,33 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
       </div>
     </>
   )
+  const syncSidebarWidth = React.useCallback((width: number | null) => {
+    const el = root.current
+    if (!el) return
+    if (width === null) el.style.removeProperty("--sidebar-width")
+    else el.style.setProperty("--sidebar-width", `${Math.round(width)}px`)
+  }, [])
+  const resizeState = React.useMemo<ShellResizeState>(
+    () => ({
+      shellWidth,
+      sidebar: {
+        resizable: sidebarResizable,
+        width: sidebarWidth,
+        defaultWidth: defaultSidebarWidth,
+        minWidth: minSidebarWidth,
+        maxWidth: maxSidebarWidth,
+        onWidthChange: onSidebarWidthChange,
+        storageKey: sidebarStorageKey,
+      },
+      syncSidebarWidth,
+    }),
+    [shellWidth, sidebarResizable, sidebarWidth, defaultSidebarWidth, minSidebarWidth, maxSidebarWidth, onSidebarWidthChange, sidebarStorageKey, syncSidebarWidth],
+  )
   return (
     // The page's direction for every Ark-based part the frame holds, those that open over it among them.
     <DirectionProvider>
     <AppShellContext.Provider value={layout}>
+      <ShellResizeContext.Provider value={resizeState}>
       <ContentContext.Provider value={content}>
       {/* Outside the row and the sidebar (the content, a frame drawn inside it) nothing is in the one top row. */}
       <UnifiedShellContext.Provider value={NOT_UNIFIED}>
@@ -570,6 +610,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
       </div>
       </UnifiedShellContext.Provider>
       </ContentContext.Provider>
+      </ShellResizeContext.Provider>
     </AppShellContext.Provider>
     </DirectionProvider>
   )
@@ -577,6 +618,10 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
 
 /** How long a closing inspector keeps what it showed: the time of its slide (the sheet's and the docked column's, 200ms) and a frame more. */
 const LEAVE_MS = 240
+const INSPECTOR_DEFAULT_WIDTH = 300
+const INSPECTOR_MIN_WIDTH = 240
+const INSPECTOR_MAX_WIDTH = 520
+const SHELL_MIN_CONTENT = 240
 
 export type InspectorProps = {
   /** What it shows («Details»): its heading and its name for screen readers. */
@@ -590,6 +635,20 @@ export type InspectorProps = {
   onOpenChange?: ((open: boolean) => void) | undefined
   /** Under the body, always in sight: the actions on what is selected. */
   footer?: React.ReactNode
+  /** Allow dragging the docked inspector's inner edge (or using arrow keys on it) to resize it. Default `true`. */
+  resizable?: boolean | undefined
+  /** Controlled width of the docked inspector in px; `null` uses `defaultWidth`. */
+  width?: number | null | undefined
+  /** Initial width of the docked inspector in px, or `"auto"` to fit its content between `minWidth` and `maxWidth`. Restored on double click. Default 300. */
+  defaultWidth?: number | "auto" | undefined
+  /** Minimum width of the docked inspector in px. Default 240. */
+  minWidth?: number | undefined
+  /** Maximum width of the docked inspector in px. Default 520. */
+  maxWidth?: number | undefined
+  /** Called once when a drag finishes, on keyboard resize, or with `null` on double-click reset. */
+  onWidthChange?: ((width: number | null) => void) | undefined
+  /** Optional `localStorage` key where the docked inspector keeps its width when uncontrolled. */
+  storageKey?: string | undefined
   /** The drawer slides in (off by default, never with prefers-reduced-motion). */
   animated?: boolean | undefined
   className?: string | undefined
@@ -608,10 +667,28 @@ export type InspectorProps = {
  * stays in it, on the inspector itself (it takes the focus, with the ring of a region: F6 lands there too when it
  * holds no control).
  */
-function Inspector({ open, onOpenChange, animated, className, ...given }: InspectorProps) {
+function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth = INSPECTOR_DEFAULT_WIDTH, minWidth = INSPECTOR_MIN_WIDTH, maxWidth = INSPECTOR_MAX_WIDTH, onWidthChange, storageKey, animated, className, ...given }: InspectorProps) {
   // Docked, it slides in from the edge it stands at and out to it when the app opens or closes it; never on load.
   const reveal = useRevealAfterMount(open)
   const at = React.useContext(InspectorAtContext)
+  const { inspector } = useAppShell()
+  const shellResize = React.useContext(ShellResizeContext)
+  const panelId = React.useId()
+  const root = React.useRef<HTMLElement | null>(null)
+  const effectiveMax = shellResize && shellResize.shellWidth > 0 ? Math.max(minWidth, Math.min(maxWidth, shellResize.shellWidth - SHELL_MIN_CONTENT)) : maxWidth
+  const sizing = useResizableWidth({
+    width,
+    defaultWidth,
+    fallbackWidth: INSPECTOR_DEFAULT_WIDTH,
+    minWidth,
+    maxWidth: effectiveMax,
+    onWidthChange,
+    storageKey,
+    targetRef: root,
+    active: inspector === "docked" && open,
+  })
+  const autoWidth = sizing.auto
+  const customWidth = !autoWidth && (resizable || width !== undefined || defaultWidth !== INSPECTOR_DEFAULT_WIDTH)
   // What it showed while open is what it shows on its way out: an app that closes it because nothing is chosen any
   // more hands it nothing to show (no title, no body), and it must not empty while it slides. Kept for the time of
   // the slide (`LEAVE_MS`), then it is the app's again; opened again before that, it is the app's at once.
@@ -628,7 +705,6 @@ function Inspector({ open, onOpenChange, animated, className, ...given }: Inspec
   }, [open])
   const { title, footer, children } = open ? given : (kept.current ?? given)
   const words = useWords()
-  const { inspector } = useAppShell()
   const content = React.useContext(ContentContext)
   // The focus, the same way in both forms, kept in three facts:
   // - `at`: the last thing that took the focus in the inspector, from the focus events that reach it (those of a menu
@@ -646,7 +722,6 @@ function Inspector({ open, onOpenChange, animated, className, ...given }: Inspec
   // `from` is dropped when the focus leaves it for nothing (a touch outside any control): a later closing must not
   // bring back a field the person had left, and its keyboard with it.
   const focus = React.useRef<{ at: EventTarget | null; from: HTMLElement | null; inside: boolean }>({ at: null, from: null, inside: false })
-  const root = React.useRef<HTMLElement | null>(null)
   const setRoot = React.useCallback((el: HTMLElement | null) => {
     root.current = el
   }, [])
@@ -765,6 +840,7 @@ function Inspector({ open, onOpenChange, animated, className, ...given }: Inspec
   }
   return (
     <aside
+      id={panelId}
       data-slot="inspector"
       data-inspector-form="docked"
       data-inspector-at={at}
@@ -784,11 +860,25 @@ function Inspector({ open, onOpenChange, animated, className, ...given }: Inspec
         event.preventDefault()
         onOpenChange(false)
       }}
+      style={
+        autoWidth
+          ? ({ "--inspector-min": `${Math.round(sizing.min)}px`, "--inspector-max": `${Math.round(sizing.max)}px` } as React.CSSProperties)
+          : customWidth
+            ? ({ "--inspector-width": `${Math.round(sizing.current)}px` } as React.CSSProperties)
+            : undefined
+      }
       // The line is at its inner edge: towards the content.
-      className={cn("flex w-75 shrink-0 flex-col border-line bg-paper", at === "sidebar" ? "border-e" : "border-s", FOCUS_RING_INSET, className)}
+      className={cn(
+        "relative flex shrink-0 flex-col border-line bg-paper",
+        autoWidth ? "w-fit min-w-(--inspector-min) max-w-(--inspector-max)" : customWidth ? "w-(--inspector-width)" : "w-75",
+        at === "sidebar" ? "border-e" : "border-s",
+        FOCUS_RING_INSET,
+        className,
+      )}
     >
       {heading}
       {body}
+      {resizable && open ? <ResizeHandle edge={at === "sidebar" ? "end" : "start"} label={words.shell.resizeInspector} controls={panelId} slot="inspector-resize" state={sizing} /> : null}
     </aside>
   )
 }
