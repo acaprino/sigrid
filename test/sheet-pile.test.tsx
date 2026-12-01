@@ -78,7 +78,7 @@ test('rapid taps handle aborted view transitions and unmount cleans up data-shee
   const controls: Array<{ resolve: () => void; reject: (err: Error) => void }> = []
   const origStart = document.startViewTransition
   const origMatch = window.matchMedia
-  window.matchMedia = ((query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} })) as typeof window.matchMedia
+  window.matchMedia = ((query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia
   document.startViewTransition = ((cb: () => void) => {
     cb()
     return {
