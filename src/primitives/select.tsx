@@ -131,7 +131,7 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
         if (typeof next === "string" && next !== value) onValueChange(next)
       }}
     >
-      <SelectPrimitive.Control className={size === "sm" ? "inline-flex" : "w-full"}>
+      <SelectPrimitive.Control className={size === "sm" ? "inline-flex min-w-0" : "w-full min-w-0"}>
         <SelectPrimitive.Trigger
           ref={trigger}
           tabIndex={disabled ? -1 : undefined}
@@ -141,7 +141,7 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
           data-slot="select-trigger"
           // The field's surface, text, hover and invalid border (`lib/field.ts`); open, the border is the ink.
           className={cn(
-            "flex w-full items-center justify-between gap-2 pe-(--pad-xs) ps-(--pad-sm) text-start touch-area",
+            "flex w-full items-center justify-between min-w-0 gap-2 pe-(--pad-xs) ps-(--pad-sm) text-start touch-area",
             FIELD_SURFACE,
             FIELD_TEXT,
             FIELD_HOVER,
@@ -165,7 +165,6 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
           <SelectPrimitive.Content
             ref={mergedContentRef}
             data-slot="select-content"
-            hidden={!open}
             aria-label={aria["aria-label"]}
             className={cn(LIST_CARD, "min-w-[max(var(--reference-width),10rem)]")}
           >

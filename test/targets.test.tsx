@@ -33,7 +33,7 @@ describe('hit areas: 24px on every pointer, 44px on a coarse one, same look on a
     // 18px: `size-4.5` is 1.125rem on the 4px spacing scale.
     expect(c).toContain('size-4.5')
     expect(c).toContain('relative')
-    // The area is 18 + 2 x (inset - 1px of border): 1.5 -> 28px, 4.5 -> 52px. Never less than 24 and 44.
+    // The area is 18 + 2 x (inset - 1px of border): 1.5 -> 28px, 3.5 -> 44px. Never less than 24 and 44.
     const inset = (prefix: string) => Number(c.map((t) => t.startsWith(prefix) ? /after:-inset-([\d.]+)$/.exec(t)?.[1] : undefined).find(Boolean))
     expect(inset('after:-inset-') * 4 * 2 + 16).toBeGreaterThanOrEqual(24)
     expect(inset(COARSE) * 4 * 2 + 16).toBeGreaterThanOrEqual(44)

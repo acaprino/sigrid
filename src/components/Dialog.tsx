@@ -100,7 +100,7 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
           {description ? <SheetDescription>{description}</SheetDescription> : null}
         </SheetHeader>
         {/* The room of a focus ring drawn outside its control (2px, offset 2px): a scrolling box would cut it off at its edges. */}
-        <div className="relative -m-1 min-h-0 flex-1 overflow-y-auto p-1">{children}</div>
+        <div className="relative -m-1 min-h-0 flex-1 overflow-y-auto overscroll-contain p-1">{children}</div>
         {footer ? <SheetFooter className="shrink-0 flex-row flex-wrap justify-end p-0">{footer}</SheetFooter> : null}
       </SheetContent>
     </Sheet>

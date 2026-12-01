@@ -74,7 +74,7 @@ function Lightbox({ open, onOpenChange, title, images, index, onIndexChange, ani
           <figure data-slot="lightbox-figure" className="flex min-h-0 flex-1 flex-col gap-2">
             {/* The picture whole, on the quiet ground of what is looked at (as the pages of a file). */}
             <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-md bg-paper-2">
-              <img key={image.id} src={image.src} alt={image.alt} draggable={false} className="max-h-full max-w-full object-contain" />
+              <img key={image.id} src={image.src} alt={image.alt} draggable={false} className="max-h-full max-w-full object-contain outline-1 -outline-offset-1 outline-(--image-outline)" />
             </div>
             {image.caption ? <figcaption className="text-sm text-ink-soft wrap-anywhere">{image.caption}</figcaption> : null}
           </figure>

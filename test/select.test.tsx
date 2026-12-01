@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { Select } from '../src/primitives/select'
 import { noop, settle } from './helpers'
@@ -46,7 +46,7 @@ test('accessible name, shown value, opening with a click and picking with the mo
   await mouseClick(screen.getByRole('option', { name: 'Done' }))
   expect(onValueChange).toHaveBeenCalledWith('done')
   expect(onValueChange).toHaveBeenCalledTimes(1)
-  expect(screen.queryByRole('listbox')).toBeNull()
+  await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull())
 })
 
 test('keyboard: arrow down opens, arrow down moves, Enter picks and closes', async () => {
@@ -61,7 +61,7 @@ test('keyboard: arrow down opens, arrow down moves, Enter picks and closes', asy
   await press('Enter')
   expect(onValueChange).toHaveBeenCalledTimes(1)
   expect(onValueChange).toHaveBeenCalledWith('doing')
-  expect(screen.queryByRole('listbox')).toBeNull()
+  await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull())
 })
 
 test('type-ahead: with the list open “d” highlights “Done” and Enter picks it', async () => {
@@ -99,7 +99,7 @@ test('keyboard: arrow opens, Esc closes without picking', async () => {
   await screen.findByRole('listbox')
   fireEvent.keyDown(document.activeElement ?? trigger, { key: 'Escape' })
   await settle(0)
-  expect(screen.queryByRole('listbox')).toBeNull()
+  await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull())
   expect(onValueChange).not.toHaveBeenCalled()
 })
 

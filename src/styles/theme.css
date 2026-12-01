@@ -145,6 +145,8 @@
     --elevation-float: 0 2px 4px color-mix(in srgb, var(--color-drop) 9%, transparent), 0 12px 24px color-mix(in srgb, var(--color-drop) 14%, transparent), 0 28px 56px color-mix(in srgb, var(--color-drop) 18%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 10%, transparent);
     /* Hairline for chart grids and ultra-quiet dividers: blends with any ground in light and dark. */
     --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
+    /* 1px inset outline on content photographs and avatars so light/dark edges never bleed into the surface. */
+    --image-outline: color-mix(in srgb, var(--color-ink) 10%, transparent);
   }
 }
 
@@ -513,10 +515,24 @@
   [data-scheme="light"] {
     color-scheme: light;
     --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
+    --image-outline: color-mix(in srgb, var(--color-ink) 10%, transparent);
   }
   [data-scheme="dark"] {
     color-scheme: dark;
     --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
+    --image-outline: color-mix(in srgb, var(--color-ink) 10%, transparent);
+  }
+  button,
+  a,
+  summary,
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"],
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
   }
   /* A `border` without a color (sheets, windows, menus and shadcn popovers) takes the divider, not `currentColor` as
      Tailwind 4 wants: that would be the ink, a dark line on the paper and almost white in dark. */
@@ -628,11 +644,35 @@
    each one is used here or in @theme. */
 
 /* Icons: the theme's stroke and caps. Only those with the default stroke (2): an icon with a deliberately chosen stroke
-   (the check mark, the big "+") keeps it. */
+   (the check mark, the big "+") keeps it. Non-scaling strokes keep stroke weight uniform across 12px–24px slots. */
 svg[data-glyph][stroke-width="2"] {
   stroke-width: var(--icon-stroke, 1.75);
   stroke-linecap: var(--icon-cap, round);
   stroke-linejoin: var(--icon-join, round);
+}
+svg[data-glyph][stroke-width="2"] path {
+  vector-effect: non-scaling-stroke;
+}
+/* Directional icons mirror under RTL (`dir="ltr"` subtrees like Lightbox/SwipeDeck keep physical arrows; `Tabs` handles its own local strip direction; rotated chevrons stay unmirrored until call sites invert rotation). */
+[data-icon]:dir(rtl):is(
+  [data-icon="back"],
+  [data-icon="forward"],
+  [data-icon="reply"],
+  [data-icon="replyAll"],
+  [data-icon="undo"],
+  [data-icon="redo"],
+  [data-icon="send"],
+  [data-icon="external"],
+  [data-icon="signOut"],
+  [data-icon="moveLeft"],
+  [data-icon="moveRight"],
+  [data-icon="sidebarClose"],
+  [data-icon="sidebarOpen"]
+) {
+  scale: -1 1;
+}
+[data-slot="tabs-overflow"] [data-icon]:dir(rtl) {
+  scale: revert-layer;
 }
 
 /* Solid and bordered buttons: the theme's radius (Park's l2). */
@@ -770,7 +810,32 @@ svg[data-glyph][stroke-width="2"] {
   transition: none !important;
 }
 @keyframes surface-leave {
+  from { opacity: 1; }
   to { opacity: 0; }
+}
+@keyframes popup-leave {
+  from { opacity: 1; scale: 1; }
+  to { opacity: 0; scale: 0.98; }
+}
+@keyframes dialog-leave {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: 0 6px; }
+}
+@keyframes sheet-leave-right {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: 32px 0; }
+}
+@keyframes sheet-leave-left {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: -32px 0; }
+}
+@keyframes sheet-leave-top {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: 0 -32px; }
+}
+@keyframes sheet-leave-bottom {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: 0 32px; }
 }
 @keyframes button-pulse {
   0% { scale: 1; }
@@ -1224,7 +1289,13 @@ svg[data-glyph][stroke-width="2"] {
     opacity: 0;
   }
   :where(:root[data-motion]) :is([data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="select-content"])[data-state="closed"] {
+    transition: none;
     scale: 0.98;
+    animation: popup-leave var(--motion-faster) var(--motion-ease-leave) forwards;
+  }
+  :where(:root[data-motion]) [data-slot="tooltip-content"][data-state="closed"]:not([data-instant]) {
+    transition: none;
+    animation: surface-leave var(--motion-faster) var(--motion-ease-leave) forwards;
   }
   /* Spotlight-style subtle scale settle on CommandPalette. */
   :where(:root[data-motion]) [data-slot="command-palette"] {
@@ -1240,27 +1311,29 @@ svg[data-glyph][stroke-width="2"] {
     }
   }
   :where(:root[data-motion]) [data-slot="command-palette"][data-state="closed"] {
+    transition: none;
     opacity: 0;
     scale: 0.98;
-    transition-duration: var(--motion-faster);
-    transition-timing-function: var(--motion-ease-leave);
+    animation: popup-leave var(--motion-faster) var(--motion-ease-leave) forwards;
   }
   /* Menu check/radio indicator micro-stamp when checked. */
   :where(:root[data-motion]) [data-slot="dropdown-menu-indicator"][data-state="checked"] {
     animation: icon-stamp var(--motion-fast) var(--motion-ease-enter);
   }
   :where(:root[data-motion]) [data-slot="dialog-content"][data-state="closed"] {
+    transition: none;
     translate: 0 6px;
+    animation: dialog-leave var(--motion-faster) var(--motion-ease-leave) forwards;
   }
   /* A sheet goes back to its edge and is seen all the way there: it fades for as long as it travels. */
   :where(:root[data-motion]) [data-slot="sheet-content"][data-state="closed"] {
-    transition-duration: var(--motion-fast);
-    &[data-side="right"] { translate: 32px 0; }
-    &[data-side="left"] { translate: -32px 0; }
-    &:dir(rtl)[data-side="right"] { translate: -32px 0; }
-    &:dir(rtl)[data-side="left"] { translate: 32px 0; }
-    &[data-side="top"] { translate: 0 -32px; }
-    &[data-side="bottom"] { translate: 0 32px; }
+    transition: none;
+    &[data-side="right"] { translate: 32px 0; animation: sheet-leave-right var(--motion-fast) var(--motion-ease-leave) forwards; }
+    &[data-side="left"] { translate: -32px 0; animation: sheet-leave-left var(--motion-fast) var(--motion-ease-leave) forwards; }
+    &:dir(rtl)[data-side="right"] { translate: -32px 0; animation: sheet-leave-left var(--motion-fast) var(--motion-ease-leave) forwards; }
+    &:dir(rtl)[data-side="left"] { translate: 32px 0; animation: sheet-leave-right var(--motion-fast) var(--motion-ease-leave) forwards; }
+    &[data-side="top"] { translate: 0 -32px; animation: sheet-leave-top var(--motion-fast) var(--motion-ease-leave) forwards; }
+    &[data-side="bottom"] { translate: 0 32px; animation: sheet-leave-bottom var(--motion-fast) var(--motion-ease-leave) forwards; }
   }
   /* The lists and the card that Ark draws (a combo box's, the suggestions of the labels, the calendar) leave the same
      way: Ark keeps one in the page while an animation of its closed state runs, so their fade is one, played once. */
@@ -1273,14 +1346,15 @@ svg[data-glyph][stroke-width="2"] {
     @starting-style { opacity: 0; }
   }
   :where(:root[data-motion]) :is([data-slot="dialog-overlay"], [data-slot="sheet-overlay"])[data-state="closed"] {
+    transition: none;
     opacity: 0;
   }
   /* A pair leaves on one clock: the veil of a window is gone with the window, the veil of a sheet with the sheet. */
   :where(:root[data-motion]) [data-slot="dialog-overlay"][data-state="closed"] {
-    transition: opacity var(--motion-faster) var(--motion-ease-leave);
+    animation: surface-leave var(--motion-faster) var(--motion-ease-leave) forwards;
   }
   :where(:root[data-motion]) [data-slot="sheet-overlay"][data-state="closed"] {
-    transition: opacity var(--motion-fast) var(--motion-ease-leave);
+    animation: surface-leave var(--motion-fast) var(--motion-ease-leave) forwards;
   }
 
   /* SheetPile: a sheet rising (a view transition the part starts only with motion on; it marks the root while it
@@ -1288,6 +1362,9 @@ svg[data-glyph][stroke-width="2"] {
      spring and unveils its page (its box grows, clipped, the page's top travelling on its top edge) over the page
      left, which fades where it is; a head that arrives at the foot comes up into its place; the frame behind changes
      at once, so nothing shows through between the two pages. */
+  :root[data-sheet-pile] [data-slot="count-value"] {
+    transition: none;
+  }
   :root[data-sheet-pile]::view-transition-old(root) {
     display: none;
   }
@@ -1547,6 +1624,11 @@ svg[data-glyph][stroke-width="2"] {
 @keyframes sheet-pile-head {
   from { translate: 0 100%; }
 }
+/* Physical left/right safe-area insets on screen-filling AppShell so RTL never swaps notch margins. */
+[data-slot="app-shell"][data-screen] {
+  padding-left: var(--safe-area-inset-left, 0px);
+  padding-right: var(--safe-area-inset-right, 0px);
+}
 @media (prefers-reduced-motion: no-preference) {
   [data-scroll-shade] {
     mask-image: linear-gradient(to bottom, transparent, black var(--shade-top), black calc(100% - var(--shade-bottom)), transparent);
@@ -1557,6 +1639,9 @@ svg[data-glyph][stroke-width="2"] {
     mask-image: linear-gradient(to right, transparent, black var(--shade-left), black calc(100% - var(--shade-right)), transparent);
     animation: scroll-shade-x linear both;
     animation-timeline: scroll(self inline);
+  }
+  [data-scroll-shade="x"]:dir(rtl) {
+    mask-image: linear-gradient(to left, transparent, black var(--shade-left), black calc(100% - var(--shade-right)), transparent);
   }
   /* Functional Undo countdown indicator on timed toasts: linear progress tied to durationMs, pauses while hovered/focused. */
   [data-slot="toast-progress"] {
@@ -1589,6 +1674,24 @@ svg[data-glyph][stroke-width="2"] {
   :focus-visible {
     outline: 2px solid Highlight;
     outline-offset: 2px;
+  }
+  /* Elevated surfaces rely on box-shadow rings that forced-colors strips: draw a 1px system border instead. */
+  :is(
+    [data-slot="dialog-content"],
+    [data-slot="sheet-content"],
+    [data-slot="popover-content"],
+    [data-slot="select-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="combobox-content"],
+    [data-slot="date-field-content"],
+    [data-slot="tooltip-content"],
+    [data-scope="toast"][data-part="root"],
+    [data-slot="card"][data-variant="raised"],
+    [data-slot="pill-bar-track"],
+    [data-slot="command-palette"]
+  ) {
+    border: 1px solid CanvasText;
   }
 }
 

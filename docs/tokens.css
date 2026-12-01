@@ -216,6 +216,7 @@
 }
 :root, :host {
   --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  --image-outline: color-mix(in srgb, var(--color-ink) 10%, transparent);
 }
 :root {
   --touch-target: 44px;
@@ -390,9 +391,11 @@
 }
 [data-scheme="light"] {
   --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  --image-outline: color-mix(in srgb, var(--color-ink) 10%, transparent);
 }
 [data-scheme="dark"] {
   --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  --image-outline: color-mix(in srgb, var(--color-ink) 10%, transparent);
 }
 [data-slot="card"] {
   --surface-pad: 1rem;

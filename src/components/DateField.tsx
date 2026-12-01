@@ -51,7 +51,7 @@ function parseDay(value: string | null | undefined): CalendarDate | null {
 const dayText = (day: CalendarDate, locale: string = DEFAULT_LOCALE) => longDate(locale).format(new Date(day.year, day.month - 1, day.day))
 
 // The surface of `Input` (Park's md field: same border, ring, 40px height, 12px of side padding), on a button.
-const TRIGGER_CLASS = cn(FIELD_SURFACE, FIELD_HEIGHT, 'flex w-full min-w-0 items-center gap-2 px-(--pad-sm) py-1 text-start', FIELD_TEXT, FIELD_HOVER, FIELD_OFF, FOCUS_FIELD)
+const TRIGGER_CLASS = cn(FIELD_SURFACE, FIELD_HEIGHT, 'touch-area flex w-full min-w-0 items-center gap-2 px-(--pad-sm) py-1 text-start', FIELD_TEXT, FIELD_HOVER, FIELD_OFF, FOCUS_FIELD)
 
 // The button is named by the field's `<label>`: Ark's own name for it («Open calendar») would replace that.
 const NO_TRIGGER_NAME = () => undefined as unknown as string
@@ -69,7 +69,7 @@ const PHONE_SHEET = cn(
   "max-md:pointer-coarse:before:fixed max-md:pointer-coarse:before:inset-0 max-md:pointer-coarse:before:-z-10 max-md:pointer-coarse:before:bg-drop/40 max-md:pointer-coarse:before:content-['']",
 )
 const PHONE_SHEET_CARD =
-  'max-md:pointer-coarse:max-h-[85dvh] max-md:pointer-coarse:w-full max-md:pointer-coarse:overflow-y-auto max-md:pointer-coarse:rounded-b-none max-md:pointer-coarse:pb-(--safe-area-max-inset-bottom) max-md:pointer-coarse:[&>[data-slot=calendar]]:mx-auto'
+  'max-md:pointer-coarse:max-h-[85dvh] max-md:pointer-coarse:w-full max-md:pointer-coarse:overflow-y-auto max-md:pointer-coarse:overscroll-contain max-md:pointer-coarse:rounded-b-none max-md:pointer-coarse:pb-(--safe-area-max-inset-bottom) max-md:pointer-coarse:[&>[data-slot=calendar]]:mx-auto'
 
 /** A quick choice above the calendar, as the card takes it: one day, or the two ends of a range. */
 type ShellPick = { label: string; days: readonly CalendarDate[] }
@@ -460,7 +460,7 @@ export function DateTimeField({ id, value, onChange, animated, placeholder, min,
       disabled={disabled}
       locale={locale}
     >
-      <div className="flex items-center gap-2 border-t border-border px-4 py-2.5">
+      <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-2.5">
         <Checkbox
           id={withTimeId}
           checked={withTime}
@@ -488,7 +488,7 @@ export function DateTimeField({ id, value, onChange, animated, placeholder, min,
           step={60}
           value={typed}
           disabled={!withTime}
-          className="h-(--control-sm) w-28 max-md:w-34"
+          className="h-auto min-h-(--control-sm) w-28 max-md:w-34"
           onChange={(e) => {
             const next = e.target.value
             setTyped(next)

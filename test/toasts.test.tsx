@@ -346,3 +346,38 @@ test('ignoreToasts: the handler of the caller speaks first and may decide, a toa
   expect(other.defaultPrevented).toBe(true)
   toast.remove()
 })
+
+test('hiding the document pauses toast countdowns until the tab is visible again', async () => {
+  vi.useFakeTimers()
+  const original = Object.getOwnPropertyDescriptor(document, 'hidden')
+  Object.defineProperty(document, 'hidden', { value: false, configurable: true })
+  const onDismiss = vi.fn()
+  try {
+    render(<Toasts items={[{ id: 't1', text: 'Archived.', undo: { onClick: noop } }]} durationMs={6000} onDismiss={onDismiss} />)
+    await settle()
+    const region = screen.getByRole('status', { name: 'Notices' })
+    expect(region.hasAttribute('data-paused')).toBe(false)
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true })
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    await settle()
+    expect(region.hasAttribute('data-paused')).toBe(true)
+    await tick(10_000)
+    expect(onDismiss).not.toHaveBeenCalled()
+    Object.defineProperty(document, 'hidden', { value: false, configurable: true })
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    await settle()
+    expect(region.hasAttribute('data-paused')).toBe(false)
+    await tick(5900)
+    expect(onDismiss).not.toHaveBeenCalled()
+    await tick(300)
+    expect(onDismiss).toHaveBeenCalledWith('t1')
+  } finally {
+    vi.useRealTimers()
+    if (original) Object.defineProperty(document, 'hidden', original)
+    else delete (document as { hidden?: boolean }).hidden
+  }
+})

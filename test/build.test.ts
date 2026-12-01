@@ -177,7 +177,7 @@ describe('build output', () => {
       '.pointer-coarse\\:min-h-11 {',
       '.pointer-coarse\\:min-w-11 {',
       '.pointer-coarse\\:size-11 {',
-      '.pointer-coarse\\:after\\:-inset-4\\.5::after {',
+      '.pointer-coarse\\:after\\:-inset-3\\.5::after {',
     ]) expect(conditions(rule), rule).toEqual(['@media (pointer: coarse)'])
     // 1 unit = 0.25rem = 4px: 11 units are 44px.
     expect(c).toMatch(/--spacing:\s*0\.25rem/)
