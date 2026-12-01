@@ -232,7 +232,7 @@ function PageColumn({ pages, zoom, onNeedPage, onCurrent }: PageColumnProps) {
             style={{ aspectRatio: `${Math.max(page.width, 1)} / ${Math.max(page.height, 1)}` }}
           >
             {page.src ? (
-              <img src={page.src} alt="" draggable={false} className="absolute inset-0 size-full select-none" />
+              <img src={page.src} alt="" draggable={false} className="absolute inset-0 size-full select-none outline-1 -outline-offset-1 outline-(--image-outline)" />
             ) : (
               <span className="absolute inset-0 grid place-items-center text-xs text-ink-mute">{index + 1}</span>
             )}

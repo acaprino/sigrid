@@ -73,3 +73,47 @@ test('with swipe enabled, a horizontal touch swipe moves to the adjacent sheet a
   fireEvent.touchEnd(box, { changedTouches: [{ clientX: 240, clientY: 102 }] })
   expect(onValueChange).not.toHaveBeenCalled()
 })
+
+test('rapid taps handle aborted view transitions and unmount cleans up data-sheet-pile', async () => {
+  const controls: Array<{ resolve: () => void; reject: (err: Error) => void }> = []
+  const origStart = document.startViewTransition
+  const origMatch = window.matchMedia
+  window.matchMedia = ((query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} })) as typeof window.matchMedia
+  document.startViewTransition = ((cb: () => void) => {
+    cb()
+    return {
+      finished: new Promise<void>((resolve, reject) => controls.push({ resolve, reject })),
+    } as unknown as ViewTransition
+  }) as typeof document.startViewTransition
+  try {
+    const onValueChange = vi.fn()
+    const { unmount } = render(
+      <SheetPile aria-label="Steps" items={ITEMS} value="capture" onValueChange={onValueChange} animated>
+        <p>the page</p>
+      </SheetPile>,
+    )
+    const [decide, todo] = within(screen.getByRole('navigation', { name: 'Steps' })).getAllByRole('button')
+    fireEvent.click(decide!)
+    fireEvent.click(todo!)
+    expect(document.documentElement.hasAttribute('data-sheet-pile')).toBe(true)
+    // First transition is aborted by Chromium when a second starts: rejection must be handled and root mark must stay.
+    controls[0]?.reject(new DOMException('Transition was skipped', 'AbortError'))
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(document.documentElement.hasAttribute('data-sheet-pile')).toBe(true)
+    controls[1]?.resolve()
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(document.documentElement.hasAttribute('data-sheet-pile')).toBe(false)
+
+    // Unmounting mid-transition must not strand data-sheet-pile on the root.
+    fireEvent.click(decide!)
+    expect(document.documentElement.hasAttribute('data-sheet-pile')).toBe(true)
+    unmount()
+    expect(document.documentElement.hasAttribute('data-sheet-pile')).toBe(false)
+  } finally {
+    document.startViewTransition = origStart
+    window.matchMedia = origMatch
+    document.documentElement.removeAttribute('data-sheet-pile')
+  }
+})

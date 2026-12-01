@@ -61,9 +61,9 @@ const buttonVariants = cva(
     variants: {
       variant: {
         // Park solid.
-        default: "bg-primary text-primary-foreground hover:bg-accent-hover",
+        default: "bg-primary text-primary-foreground hover:bg-accent-hover active:opacity-90",
         // Park solid, in red: a destructive action is a filled red button (the owner's design of 2026-11-22).
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90 active:bg-destructive/80",
         // Park outline: a border, no fill; a quiet fill under the pointer. The border is the light divider colour, as
         // on fields and selects (the owner's design of 2026-11-22): the label says it is a button, not the border.
         // Under a theme with strong control borders (`ThemeDef.controls`) it is the control border, as on a field

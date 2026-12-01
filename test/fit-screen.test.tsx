@@ -3,6 +3,7 @@
 // page of exactly one screen whose body gives way (`Page fit`). jsdom lays nothing out: what is checked is the number
 // measured, where it is written, and the classes that make the frame and the page take exactly that height. That they
 // do is seen in a browser, on the showcase (Practices, «Phone layouts», the fit screen and its conditions).
+import { readFileSync } from 'node:fs'
 import { fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
@@ -158,7 +159,9 @@ describe('the frame is as tall as what is seen, and says how tall its bottom bar
     expect(frame().hasAttribute('data-screen')).toBe(true)
     expect(bar().hasAttribute('data-screen')).toBe(true)
     expect(read(BOTTOM_BAR_ROOM_VAR)).toBe('49px')
-    expect(classes(frame())).toEqual(expect.arrayContaining(['data-screen:pt-(--safe-area-inset-top)', 'data-screen:ps-(--safe-area-inset-left)', 'data-screen:pe-(--safe-area-inset-right)']))
+    expect(classes(frame())).toContain('data-screen:pt-(--safe-area-inset-top)')
+    const themeCss = readFileSync(new URL('../src/styles/theme.css', import.meta.url), 'utf8')
+    expect(themeCss).toMatch(/\[data-slot="app-shell"\]\[data-screen\]\s*\{[^}]*padding-left:\s*var\(--safe-area-inset-left,\s*0px\);[^}]*padding-right:\s*var\(--safe-area-inset-right,\s*0px\);/s)
     // The bar keeps clear of the gesture bar with the MAXIMUM inset (it does not change while the page scrolls), and
     // the frame then does not pad its own foot a second time.
     expect(classes(bar())).toContain('data-screen:pb-(--safe-area-max-inset-bottom)')

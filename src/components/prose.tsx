@@ -38,10 +38,10 @@ const PROSE = [
   '[&_:is(th,td)]:border-b [&_:is(th,td)]:border-line [&_:is(th,td)]:py-2 [&_:is(th,td)]:pe-4 [&_:is(th,td)]:text-start [&_:is(th,td)]:align-top',
   '[&_th]:font-medium',
   // A picture and its words.
-  '[&_img]:my-4 [&_img]:max-w-full [&_img]:rounded-md',
+  '[&_img]:my-4 [&_img]:max-w-full [&_img]:rounded-md [&_img]:outline-1 [&_img]:-outline-offset-1 [&_img]:outline-(--image-outline)',
   '[&_figure]:my-6 [&_figure>img]:my-0 [&_figcaption]:mt-2 [&_figcaption]:text-xs [&_figcaption]:text-ink-mute',
   // Links and marks: a link is underlined in the muted ink, whole under the pointer; never the accent (R2).
-  '[&_a]:underline [&_a]:decoration-ink-mute [&_a]:underline-offset-2 [&_a:hover]:decoration-ink',
+  '[&_a]:underline [&_a]:decoration-ink-mute [&_a]:underline-offset-2 [&_a]:hover:decoration-ink',
   '[&_:is(strong,b)]:font-semibold',
 ].join(' ')
 

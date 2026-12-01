@@ -3,7 +3,7 @@
 // 8px by 6px of padding.
 // Behaviour: Ark UI's Tooltip (`@ark-ui/react/tooltip`: Root, Trigger with `asChild`, Positioner, Content). Adapted to
 // icon-only buttons: the text is the button's accessible name (`label`, the same as its `aria-label`), not free
-// content; each hint has its own hover delay (500 ms). With `animated` true (off by default, never with
+// content; initial hover waits 500 ms (`TOOLTIP_DELAY_MS`) with a 300 ms close/warm-handoff grace window (`closeDelay`). With `animated` true (off by default, never with
 // prefers-reduced-motion) the card fades in a few pixels from its button in 100 ms (`enterTooltip` in `motion-impl`).
 // The hint does not capture the pointer (`pointer-events-none`, `interactive={false}`), closes on click on the button
 // and with Esc, and sits below sheets and windows (`z-[45]`: above the drawer, z-40, below the sheets, z-50). The
@@ -51,7 +51,9 @@ export type TooltipProps = {
 function Tooltip({ label, shortcut, children, side = "bottom", sideOffset = 6, delay = TOOLTIP_DELAY_MS, animated, triggerId: given, className }: TooltipProps) {
   const shared = React.useContext(SharedTriggerIdContext)
   const triggerId = given ?? shared
-  const enter = useEntrance<HTMLDivElement>(animated, (motion, el) => motion.enterTooltip(el))
+  const enter = useEntrance<HTMLDivElement>(animated, (motion, el) => {
+    if (!el.hasAttribute("data-instant")) motion.enterTooltip(el)
+  })
   const positioning = React.useMemo(
     () => ({ placement: side, gutter: sideOffset, overflowPadding: 8 }),
     [side, sideOffset],
@@ -60,7 +62,7 @@ function Tooltip({ label, shortcut, children, side = "bottom", sideOffset = 6, d
     <TooltipPrimitive.Root
       {...(triggerId !== undefined ? { ids: { trigger: triggerId } } : {})}
       openDelay={delay}
-      closeDelay={0}
+      closeDelay={300}
       interactive={false}
       closeOnClick
       closeOnEscape

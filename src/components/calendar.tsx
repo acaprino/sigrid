@@ -216,7 +216,7 @@ function Calendar({ onPressSelected, className }: CalendarProps) {
     </div>
   )
   return (
-    <div ref={root} data-slot="calendar" data-months={picker.numOfMonths} className={cn('w-fit p-4 [--cell-size:var(--control-sm)] pointer-coarse:[--cell-size:2.75rem]', className)}>
+    <div ref={root} data-slot="calendar" data-months={picker.numOfMonths} className={cn('w-fit p-4 [--cell-size:var(--control-sm)] pointer-coarse:[--cell-size:min(2.75rem,calc((100vw-3.5rem)/7))]', className)}>
       <DatePicker.View view="day" className="flex flex-col gap-3">
         <Header view="day" />
         {second ? (

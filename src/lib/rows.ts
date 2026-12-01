@@ -35,7 +35,7 @@ export const ROW_POPUP_OPEN = 'data-popup-open:bg-selected/60 data-popup-open:te
  * with l2 corners and the md elevation in place of a border (R4), 4px of padding, 2px between the rows, 14px text, and
  * at most 320px tall before it scrolls. A menu is the same card with l3 corners (`dropdown-menu.tsx`).
  */
-export const LIST_CARD = 'relative flex max-h-80 flex-col gap-0.5 overflow-y-auto rounded-md bg-popover p-1 text-sm text-popover-foreground shadow-md outline-none'
+export const LIST_CARD = 'relative flex max-h-80 flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-md bg-popover p-1 text-sm text-popover-foreground shadow-md outline-none'
 
 /**
  * A row of that list: a row tall (44px with a finger, `--row-height`), the density's padding above and below, 8px at

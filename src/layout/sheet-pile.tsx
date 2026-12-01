@@ -62,7 +62,17 @@ function SheetPile({ "aria-label": label, items, value, onValueChange, children,
   const allowed = useMotionAllowed(animated)
   const id = React.useId().replace(/[^a-zA-Z0-9_-]/g, "")
   const [move, setMove] = React.useState<Rise | null>(null)
+  const flight = React.useRef<Rise | null>(null)
   const touchStart = React.useRef<{ x: number; y: number } | null>(null)
+  React.useEffect(
+    () => () => {
+      if (flight.current !== null) {
+        flight.current = null
+        document.documentElement.removeAttribute(MOVING)
+      }
+    },
+    [],
+  )
   const heads = items.filter((item) => item.value !== value)
   const open = items.find((item) => item.value === value)
   const name = (of: string) => `sheet-${id}-${items.findIndex((item) => item.value === of)}`
@@ -75,15 +85,25 @@ function SheetPile({ "aria-label": label, items, value, onValueChange, children,
     }
     // A head that is not the last one at the foot is partly under the next: it rises from behind it.
     const rise: Rise = { rise: next, sink: open ? value : null, covered: heads[heads.length - 1]?.value !== next }
+    flight.current = rise
     const root = document.documentElement
+    const done = () => {
+      if (flight.current === rise) {
+        flight.current = null
+        root.removeAttribute(MOVING)
+      }
+      setMove((now) => (now === rise ? null : now))
+    }
     // The names are on the old page before the browser takes its picture.
     flushSync(() => setMove(rise))
     root.setAttribute(MOVING, "")
-    const transition = start(() => flushSync(() => onValueChange(next)))
-    void transition.finished.finally(() => {
-      root.removeAttribute(MOVING)
-      setMove((now) => (now === rise ? null : now))
-    })
+    try {
+      const transition = start(() => flushSync(() => onValueChange(next)))
+      // Rapid taps abort the previous transition (rejecting `finished` with AbortError): settle quietly without unhandled rejection.
+      void transition.finished.then(done, done)
+    } catch {
+      done()
+    }
   }
 
   const onTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {

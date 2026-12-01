@@ -39,7 +39,7 @@ const GROUP_CLASS = cn(
   FIELD_HEIGHT,
   "flex w-full min-w-0 items-center",
   FOCUS_FIELD_HAS_INPUT,
-  "has-[input:disabled]:opacity-50 [&:has(input:disabled)_button]:opacity-100 [&:not(:has(input[aria-invalid=true])):hover]:border-input [&:has(input[aria-invalid=true]):not([data-invalid]_*)]:border-destructive",
+  "has-[input:disabled]:opacity-50 [&:has(input:disabled)_button]:opacity-100 hover:[&:not(:has(input[aria-invalid=true]))]:border-input [&:has(input[aria-invalid=true]):not([data-invalid]_*)]:border-destructive",
 )
 
 // The text of `Input` (14px, 16px on a phone so iOS does not zoom), with no border, corners or ring of its own: those

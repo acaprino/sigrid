@@ -595,8 +595,9 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
         data-inspector={layout.inspector}
         className={cn(
           // `overflow-clip` keeps positioned descendants inside the frame without making the frame itself a scroll container.
+          // Left/right safe-area insets are physical screen edges applied in `theme.css` (`[data-slot="app-shell"][data-screen]`).
           "relative flex h-(--app-height) max-h-full min-h-0 w-full flex-col overflow-clip text-ink",
-          "data-screen:pt-(--safe-area-inset-top) data-screen:ps-(--safe-area-inset-left) data-screen:pe-(--safe-area-inset-right)",
+          "data-screen:pt-(--safe-area-inset-top)",
           // With a bottom bar the bar keeps clear of the gesture bar, with its own fill under it.
           !hasBar && "data-screen:pb-(--safe-area-max-inset-bottom)",
           sheet ? "bg-sidebar-paper in-data-[sidebar=own]:bg-paper-2" : "bg-paper",

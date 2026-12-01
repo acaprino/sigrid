@@ -320,7 +320,7 @@ function SheetContent({
           className={cn(
             // A sheet floats over the page: the overlay surface (DESIGN.md L3), told from the page and from popovers above it.
             // One that covers the whole of a narrow window is that window's page, on the page's ground, and an overlay from `sm` up.
-            "pointer-events-auto relative flex flex-col gap-4 bg-overlay shadow-lg outline-none data-dragging:select-none",
+            "pointer-events-auto relative flex flex-col gap-4 overscroll-contain bg-overlay shadow-lg outline-none data-dragging:select-none",
             POPUP_SIDE_CLASS[side],
             (side === "left" || side === "right") && SIDE_WIDTH_CLASS[width],
             // After the side's own width, which it replaces.

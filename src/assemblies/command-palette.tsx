@@ -180,7 +180,7 @@ function CommandPalette({ open: openProp, onOpenChange: onOpenChangeProp, comman
             className="min-w-0 flex-1 bg-transparent py-3 text-sm text-ink outline-none placeholder:text-ink-mute"
           />
         </label>
-        <div ref={list} id={`${id}-list`} role="listbox" aria-label={name} data-slot="command-palette-list" className="relative flex max-h-80 flex-col gap-0.5 overflow-y-auto p-1">
+        <div ref={list} id={`${id}-list`} role="listbox" aria-label={name} data-slot="command-palette-list" className="relative flex max-h-80 flex-col gap-0.5 overflow-y-auto overscroll-contain p-1">
           {found.length === 0 ? (
             <div data-slot="command-palette-empty" className="flex items-center justify-between gap-2 px-3 py-4 text-sm text-ink-mute">
               <p role="status">{emptyText ?? words.palette.empty}</p>

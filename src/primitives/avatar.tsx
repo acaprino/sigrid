@@ -70,7 +70,7 @@ function Avatar({ name, src, size = "md", decorative, color, children, className
       <AvatarPrimitive.Fallback data-slot="avatar-fallback" aria-hidden="true" className="leading-none">
         {children ?? initials(name)}
       </AvatarPrimitive.Fallback>
-      {src ? <AvatarPrimitive.Image data-slot="avatar-image" src={src} alt="" className="size-full object-cover" /> : null}
+      {src ? <AvatarPrimitive.Image data-slot="avatar-image" src={src} alt="" className="size-full rounded-full object-cover outline-1 -outline-offset-1 outline-(--image-outline)" /> : null}
     </AvatarPrimitive.Root>
   )
 }
