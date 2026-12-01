@@ -4,13 +4,14 @@
 // measured, where it is written, and the classes that make the frame and the page take exactly that height. That they
 // do is seen in a browser, on the showcase (Practices, «Phone layouts», the fit screen and its conditions).
 import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { APP_HEIGHT_VAR, BOTTOM_BAR_ROOM_VAR, SHORT, useAppHeight } from '../src'
 import { Page } from '../src/primitives'
 import { AppShell, Toolbar, ToolbarTab, ToolbarTabs } from '../src/layout'
-import { classes, noop } from './helpers'
+import { classes, noop, root as pkgRoot } from './helpers'
 
 const root = document.documentElement
 const read = (name = APP_HEIGHT_VAR) => root.style.getPropertyValue(name)
@@ -160,7 +161,7 @@ describe('the frame is as tall as what is seen, and says how tall its bottom bar
     expect(bar().hasAttribute('data-screen')).toBe(true)
     expect(read(BOTTOM_BAR_ROOM_VAR)).toBe('49px')
     expect(classes(frame())).toContain('data-screen:pt-(--safe-area-inset-top)')
-    const themeCss = readFileSync(new URL('../src/styles/theme.css', import.meta.url), 'utf8')
+    const themeCss = readFileSync(resolve(pkgRoot, 'src/styles/theme.css'), 'utf8')
     expect(themeCss).toMatch(/\[data-slot="app-shell"\]\[data-screen\]\s*\{[^}]*padding-left:\s*var\(--safe-area-inset-left,\s*0px\);[^}]*padding-right:\s*var\(--safe-area-inset-right,\s*0px\);/s)
     // The bar keeps clear of the gesture bar with the MAXIMUM inset (it does not change while the page scrolls), and
     // the frame then does not pad its own foot a second time.
