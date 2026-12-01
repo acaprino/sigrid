@@ -159,6 +159,13 @@ export type GraphNode = {
   /** The colour the user gave the thing (`#rrggbb`): an 8px dot before the name (R10). */
   color?: string | undefined
   /**
+   * The thing is outside what the app's own filter keeps in focus (for example a filter that highlights matching
+   * things instead of hiding the rest): drawn dimmed (`opacity-40`, `data-dimmed`), together with the lines to it.
+   * Choosing the thing, putting it on the path (`steps`), or finding it with `search` keeps it at full strength so it
+   * stays readable.
+   */
+  dimmed?: boolean | undefined
+  /**
    * In the graph mode, the thing is a group the app opens in place. `true`: it is drawn as a frame, with its title, a
    * button that closes it and, inside, the things whose `group` is its id; give it the `width` and `height` of the
    * frame with the app's places (the title takes its first 44px). `false`: a thing as the others, with a button that
@@ -361,6 +368,13 @@ export type GraphCanvasProps = {
   search?: boolean | undefined
   /** A small map of the whole graph in a corner. */
   minimap?: boolean | undefined
+  /**
+   * A compact face for the things: logo, icon or colour dot and name on one line, without the second line (`detail`),
+   * the word «external» or the hidden count, in a smaller box (default 144 wide and 32 tall when the app gives no
+   * `width` and `height`). Screen readers still hear «external» and the hidden count in each thing's name, and open
+   * groups keep their title and close button.
+   */
+  compact?: boolean | undefined
   /** The user can hang a new thing, join two and take one away. Each change is asked for with `onChange`. */
   editable?: boolean | undefined
   /** The graph after a change, and the change: the app keeps the graph. */
@@ -380,12 +394,15 @@ export type GraphCanvasProps = {
 
 /**
  * The size of a thing in px, which the layout needs before anything is drawn: the app's `width` and `height`, or 208
- * wide and 44 tall, 56 with a second line. React Flow gives its box that size and the thing fills it.
+ * wide and 44 tall, 56 with a second line (144 wide and 32 tall when `compact`). React Flow gives its box that size
+ * and the thing fills it.
  */
 const WIDTH = 208
+const COMPACT_WIDTH = 144
+const COMPACT_HEIGHT = 32
 const finite = (value: number | undefined): value is number => typeof value === 'number' && Number.isFinite(value)
-const widthOf = (node: GraphNode) => (finite(node.width) && node.width > 0 ? node.width : WIDTH)
-const heightOf = (node: GraphNode) => (finite(node.height) && node.height > 0 ? node.height : node.detail ? 56 : 44)
+const widthOf = (node: GraphNode, compact = false) => (finite(node.width) && node.width > 0 ? node.width : compact ? COMPACT_WIDTH : WIDTH)
+const heightOf = (node: GraphNode, compact = false) => (finite(node.height) && node.height > 0 ? node.height : compact ? COMPACT_HEIGHT : node.detail ? 56 : 44)
 
 /**
  * The app's places, when it placed every thing it passes (an `x` and a `y` on each); otherwise null, and the canvas
@@ -403,7 +420,7 @@ function placesOf(nodes: readonly GraphNode[]): Map<string, { x: number; y: numb
 }
 /** The size of a thing's box: the app's, or the canvas's own. */
 type Size = { width: number; height: number }
-const sizeOfNode = (node: GraphNode | undefined): Size => (node ? { width: widthOf(node), height: heightOf(node) } : { width: WIDTH, height: 44 })
+const sizeOfNode = (node: GraphNode | undefined, compact = false): Size => (node ? { width: widthOf(node, compact), height: heightOf(node, compact) } : { width: compact ? COMPACT_WIDTH : WIDTH, height: compact ? COMPACT_HEIGHT : 44 })
 /** The title of an open group's frame, in px: what it holds starts under it. */
 const HEAD = 44
 /** How far a thing goes at each press of Alt and an arrow: the step of the canvas's dots. */
@@ -465,7 +482,7 @@ function nestOf(byId: ReadonlyMap<string, GraphNode>): Nest | null {
  * counts, in each layout, between the two things of that layout it reaches. The places of what a group holds are from
  * the group's corner, as the app's are.
  */
-function layoutNested(graph: Graph, shown: readonly string[], direction: 'right' | 'down', nest: Nest): { rel: Map<string, { x: number; y: number }>; sizes: Map<string, Size> } {
+function layoutNested(graph: Graph, shown: readonly string[], direction: 'right' | 'down', nest: Nest, compact = false): { rel: Map<string, { x: number; y: number }>; sizes: Map<string, Size> } {
   const inSight = new Set(shown)
   const rel = new Map<string, { x: number; y: number }>()
   const sizes = new Map<string, Size>()
@@ -484,7 +501,7 @@ function layoutNested(graph: Graph, shown: readonly string[], direction: 'right'
   const layoutIn = (holder: string | undefined): Size => {
     const members = things.filter((node) => nest.parent.get(node.id) === holder)
     const boxes = members.map((node) => (nest.frames.has(node.id) ? { ...node, ...layoutIn(node.id) } : node))
-    for (const box of boxes) if (nest.frames.has(box.id)) sizes.set(box.id, sizeOfNode(box))
+    for (const box of boxes) if (nest.frames.has(box.id)) sizes.set(box.id, sizeOfNode(box, compact))
     const ids = new Set(members.map((node) => node.id))
     const lines: GraphEdge[] = []
     for (const edge of graph.edges) {
@@ -493,16 +510,16 @@ function layoutNested(graph: Graph, shown: readonly string[], direction: 'right'
       if (from === undefined || to === undefined || from === to || !ids.has(from) || !ids.has(to)) continue
       lines.push({ from, to, kind: edge.kind })
     }
-    const places = layoutGraph({ nodes: boxes, edges: lines }, [...ids], direction)
-    let width = WIDTH
+    const places = layoutGraph({ nodes: boxes, edges: lines }, [...ids], direction, compact)
+    let width = compact ? COMPACT_WIDTH : WIDTH
     let height = 0
     for (const box of boxes) {
       const at = places.get(box.id)
       if (!at) continue
       // Under the title of the group that holds them; dagre's own 16px are the room around them.
       rel.set(box.id, holder === undefined ? at : { x: at.x, y: at.y + HEAD })
-      width = Math.max(width, at.x + widthOf(box) + 16)
-      height = Math.max(height, at.y + heightOf(box) + 16)
+      width = Math.max(width, at.x + widthOf(box, compact) + 16)
+      height = Math.max(height, at.y + heightOf(box, compact) + 16)
     }
     return { width, height: HEAD + height }
   }
@@ -755,12 +772,12 @@ function wholeGraph(graph: Graph): { order: string[]; level: Map<string, number>
  * (`width`, `height`, or the canvas's); the places the app may give (`x`, `y`) are not read here. Only `child` lines
  * make the ranks.
  */
-export function layoutGraph(graph: Graph, shown: readonly string[], direction: 'right' | 'down'): Map<string, { x: number; y: number }> {
+export function layoutGraph(graph: Graph, shown: readonly string[], direction: 'right' | 'down', compact = false): Map<string, { x: number; y: number }> {
   const inSight = new Set(shown)
   const g = new dagre.graphlib.Graph()
   g.setGraph({ rankdir: direction === 'right' ? 'LR' : 'TB', nodesep: 16, ranksep: 56, marginx: 16, marginy: 16 })
   g.setDefaultEdgeLabel(() => ({}))
-  for (const node of graph.nodes) if (inSight.has(node.id)) g.setNode(node.id, { width: widthOf(node), height: heightOf(node) })
+  for (const node of graph.nodes) if (inSight.has(node.id)) g.setNode(node.id, { width: widthOf(node, compact), height: heightOf(node, compact) })
   for (const edge of graph.edges) if (isChild(edge) && inSight.has(edge.from) && inSight.has(edge.to) && edge.from !== edge.to) g.setEdge(edge.from, edge.to)
   dagre.layout(g)
   const places = new Map<string, { x: number; y: number }>()
@@ -768,14 +785,14 @@ export function layoutGraph(graph: Graph, shown: readonly string[], direction: '
     if (!inSight.has(node.id)) continue
     const at = g.node(node.id)
     // dagre gives the middle of a box.
-    places.set(node.id, { x: Math.round(at.x - widthOf(node) / 2), y: Math.round(at.y - heightOf(node) / 2) })
+    places.set(node.id, { x: Math.round(at.x - widthOf(node, compact) / 2), y: Math.round(at.y - heightOf(node, compact) / 2) })
   }
   return places
 }
 
 /** The places of what is in sight: the app's when it gave them all (`given`), otherwise dagre's. */
-function placesIn(graph: Graph, shown: readonly string[], direction: 'right' | 'down', given: ReadonlyMap<string, { x: number; y: number }> | null): Map<string, { x: number; y: number }> {
-  if (!given) return layoutGraph(graph, shown, direction)
+function placesIn(graph: Graph, shown: readonly string[], direction: 'right' | 'down', given: ReadonlyMap<string, { x: number; y: number }> | null, compact = false): Map<string, { x: number; y: number }> {
+  if (!given) return layoutGraph(graph, shown, direction, compact)
   const places = new Map<string, { x: number; y: number }>()
   for (const id of shown) {
     const at = given.get(id)
@@ -1024,6 +1041,7 @@ type Drawn = {
   about: string
   aboutId: string
   dim: boolean
+  compact: boolean
   stop: boolean
   editable: boolean
   direction: 'right' | 'down'
@@ -1065,8 +1083,8 @@ function nameOf(node: GraphNode, steps: readonly number[] | undefined, words: Wo
   return node.external ? `${name}, ${words.external}` : name
 }
 
-/** What a thing shows: its picture, its icon or the dot of its colour, its name and the line under it, and «external» on an external one. */
-function Face({ node, tinted, words }: { node: GraphNode; tinted: boolean; words: Words['graph'] }) {
+/** What a thing shows: its picture, its icon or the dot of its colour, its name and, when not compact, the line under it and «external». */
+function Face({ node, tinted, compact, words }: { node: GraphNode; tinted: boolean; compact: boolean; words: Words['graph'] }) {
   const mark = node.icon ? (
     <span aria-hidden="true" className="inline-flex shrink-0 text-ink-mute [&_svg]:size-4">
       <Icon name={node.icon} />
@@ -1085,12 +1103,12 @@ function Face({ node, tinted, words }: { node: GraphNode; tinted: boolean; words
         mark
       )}
       {/* Beside «external» the name keeps 64px: in a narrow box the word is cut first. */}
-      <span className={cn('flex flex-1 flex-col', node.external ? 'min-w-16' : 'min-w-0')}>
+      <span className={cn('flex flex-1 flex-col', !compact && node.external ? 'min-w-16' : 'min-w-0')}>
         <span className="truncate">{node.label}</span>
-        {node.detail ? <span className={cn('truncate text-xs font-normal', tinted ? 'opacity-80' : 'text-ink-mute')}>{node.detail}</span> : null}
+        {!compact && node.detail ? <span className={cn('truncate text-xs font-normal', tinted ? 'opacity-80' : 'text-ink-mute')}>{node.detail}</span> : null}
       </span>
       {/* Said in words, 12px in the muted ink (on the tint, as the line under the name is): never a dashed border (R4). Read in the thing's name. */}
-      {node.external ? (
+      {!compact && node.external ? (
         <span aria-hidden="true" data-slot="graph-external" className={cn('min-w-0 truncate text-2xs font-normal', tinted ? 'opacity-80' : 'text-ink-mute')}>
           {words.external}
         </span>
@@ -1141,6 +1159,7 @@ const Thing = React.memo(function Thing({ data }: NodeProps<Node<Drawn>>) {
       data-slot="graph-node"
       data-node-id={node.id}
       data-thing={node.id}
+      data-dimmed={data.dim || undefined}
       tabIndex={data.stop ? 0 : -1}
       aria-level={data.level}
       // One thing is the choice, also when the app marks several: the others say so in their description.
@@ -1151,7 +1170,8 @@ const Thing = React.memo(function Thing({ data }: NodeProps<Node<Drawn>>) {
       onFocus={(event) => (event.target === event.currentTarget ? data.onFocus(node.id) : undefined)}
       className={cn(
         // The size of its box, which React Flow is given (`widthOf`, `heightOf`).
-        'group relative flex size-full cursor-default items-center gap-2 rounded-md bg-raised px-3 text-sm text-ink shadow-sm',
+        'group relative flex size-full cursor-default items-center rounded-md bg-raised text-ink shadow-sm',
+        data.compact ? 'gap-1.5 px-2 text-xs' : 'gap-2 px-3 text-sm',
         tinted && 'bg-selected text-selected-ink',
         data.chosen && 'font-semibold',
         data.dim && 'opacity-40',
@@ -1160,7 +1180,7 @@ const Thing = React.memo(function Thing({ data }: NodeProps<Node<Drawn>>) {
     >
       {/* Where a line arrives and where it leaves: in sight only where the user may draw one. */}
       <Handle type="target" position={direction === 'right' ? Position.Left : Position.Top} isConnectable={editable} className={cn(HANDLE, !editable && 'opacity-0')} />
-      <Face node={node} tinted={tinted} words={words} />
+      <Face node={node} tinted={tinted} compact={data.compact} words={words} />
       {steps ? <StepDots steps={steps} words={words} /> : null}
       {data.about ? (
         <span id={data.aboutId} hidden>
@@ -1233,9 +1253,10 @@ const Point = React.memo(function Point({ data }: NodeProps<Node<Drawn>>) {
         id={data.domId || undefined}
         data-slot="graph-node"
         data-node-id={node.id}
+        data-dimmed={data.dim || undefined}
         tabIndex={data.stop ? 0 : -1}
-        // Its name (with its steps on the path, «external», how many it hides) and its second line, as the eye reads them.
-        aria-label={node.detail ? `${name}, ${node.detail}` : name}
+        // Its name (with its steps on the path, «external», how many it hides) and, when not compact, its second line.
+        aria-label={!data.compact && node.detail ? `${name}, ${node.detail}` : name}
         // A group that opens in place is closed here: open, it is a frame.
         aria-expanded={toggles ? false : undefined}
         // The chosen thing is the one the app shows: a choice, not a toggle that is pressed. When the app marks several
@@ -1247,18 +1268,19 @@ const Point = React.memo(function Point({ data }: NodeProps<Node<Drawn>>) {
         // A double press goes into the thing the app opens; on a group that only opens in place, it opens it.
         onDoubleClick={openLabel ? () => data.onOpen(node.id) : toggles ? () => data.onGroup(node.id) : undefined}
         className={cn(
-          'flex size-full cursor-default items-center gap-2 rounded-md bg-raised ps-3 text-sm text-ink shadow-sm',
+          'flex size-full cursor-default items-center rounded-md bg-raised text-ink shadow-sm',
+          data.compact ? 'gap-1.5 ps-2 text-xs' : 'gap-2 ps-3 text-sm',
           // Room at the end for the buttons that lie over it, and more with a finger, where each is 44px.
-          ends === 3 ? 'pe-26 pointer-coarse:pe-36' : ends === 2 ? 'pe-18 pointer-coarse:pe-25' : ends === 1 ? 'pe-10 pointer-coarse:pe-14' : 'pe-3',
+          ends === 3 ? 'pe-26 pointer-coarse:pe-36' : ends === 2 ? 'pe-18 pointer-coarse:pe-25' : ends === 1 ? 'pe-10 pointer-coarse:pe-14' : data.compact ? 'pe-2' : 'pe-3',
           tinted && 'bg-selected text-selected-ink',
           data.chosen && 'font-semibold',
           FOCUS_RING,
         )}
       >
-        <Face node={node} tinted={tinted} words={words} />
+        <Face node={node} tinted={tinted} compact={data.compact} words={words} />
         {steps ? <StepDots steps={steps} words={words} /> : null}
         {/* The count of a closed thing of the tree mode, at the same place: read in the name. */}
-        <Count value={hides} />
+        {!data.compact ? <Count value={hides} /> : null}
       </div>
       {data.about ? (
         <span id={data.aboutId} hidden>
@@ -1356,8 +1378,9 @@ const Frame = React.memo(function Frame({ data }: NodeProps<Node<Drawn>>) {
         id={data.domId || undefined}
         data-slot="graph-node"
         data-node-id={node.id}
+        data-dimmed={data.dim || undefined}
         tabIndex={data.stop ? 0 : -1}
-        aria-label={node.detail ? `${name}, ${node.detail}` : name}
+        aria-label={!data.compact && node.detail ? `${name}, ${node.detail}` : name}
         aria-expanded="true"
         aria-current={data.primary ? 'true' : undefined}
         aria-describedby={[relations ? described : '', data.about ? data.aboutId : '', data.keysId].filter(Boolean).join(' ') || undefined}
@@ -1372,7 +1395,7 @@ const Frame = React.memo(function Frame({ data }: NodeProps<Node<Drawn>>) {
           FOCUS_RING,
         )}
       >
-        <Face node={node} tinted={tinted} words={words} />
+        <Face node={node} tinted={tinted} compact={data.compact} words={words} />
         {steps ? <StepDots steps={steps} words={words} /> : null}
         <Count value={data.holds} />
       </div>
@@ -1644,7 +1667,7 @@ const NO_NAMES: readonly string[] = []
 let made = 0
 const freshId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `node-${Date.now()}-${++made}`)
 
-function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, selected = null, onSelect: onSelectThing, selectedEdge = null, onSelectEdge, onOpen, onToggle, movable = false, onMove, animated, steps, collapsed, defaultCollapsed, onCollapsedChange, minFitZoom = READABLE, search = false, minimap = false, editable = false, onChange, ref, fill = false, className, ...props }: GraphCanvasProps) {
+function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, selected = null, onSelect: onSelectThing, selectedEdge = null, onSelectEdge, onOpen, onToggle, movable = false, onMove, animated, steps, collapsed, defaultCollapsed, onCollapsedChange, minFitZoom = READABLE, search = false, minimap = false, compact = false, editable = false, onChange, ref, fill = false, className, ...props }: GraphCanvasProps) {
   const words = useWords().graph
   const flow = useReactFlow()
   // The library's helpers, as they are now: the view's own helpers below are made once.
@@ -1706,8 +1729,8 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
   // The place of each thing from the corner of the group that holds it (from the canvas's, for the others), and the
   // sizes the canvas gave the open groups it laid out itself.
   const layout = React.useMemo<{ rel: Map<string, { x: number; y: number }>; sizes: ReadonlyMap<string, Size> | null }>(
-    () => (nest && !given ? layoutNested(graph, sight.order, direction, nest) : { rel: placesIn(graph, sight.order, direction, given), sizes: null }),
-    [graph, sight, direction, given, nest],
+    () => (nest && !given ? layoutNested(graph, sight.order, direction, nest, compact) : { rel: placesIn(graph, sight.order, direction, given, compact), sizes: null }),
+    [graph, sight, direction, given, nest, compact],
   )
   // Where the person put the things they moved, kept for the layout they were moved on: another `layoutKey` forgets them.
   const [movedOn, setMovedOn] = React.useState<{ key: string | undefined; at: ReadonlyMap<string, { x: number; y: number }> }>({ key: layoutKey, at: NOT_MOVED })
@@ -1725,7 +1748,7 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
   }, [layout, moved])
   // The places on the canvas: what the view, the lines and the focus read.
   const places = React.useMemo(() => (nest && nest.parent.size > 0 ? absolute(rel, nest.parent) : rel), [rel, nest])
-  const sizeOf = React.useCallback((id: string): Size => layout.sizes?.get(id) ?? sizeOfNode(byId.get(id)), [layout, byId])
+  const sizeOf = React.useCallback((id: string): Size => layout.sizes?.get(id) ?? sizeOfNode(byId.get(id), compact), [layout, byId, compact])
   // What was moved or is being dragged, and what such a group holds: a route the app gave no longer reaches them, so
   // their lines go from side to side, and follow a thing while it is dragged.
   const loose = React.useMemo(() => {
@@ -1780,11 +1803,29 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
     return set
   }, [chosen, joined, nest])
   const pathNear = React.useMemo(() => (path.length > 0 ? new Set(path.flatMap((id) => [id, ...(joined.get(id) ?? [])])) : null), [path, joined])
-  // Found by the field, then the chosen things and the path: the rest is dimmed.
+  // Things the app itself marked dimmed (for example outside a highlight filter).
+  const appDimmed = React.useMemo(() => {
+    const ids = sight.order.filter((id) => byId.get(id)?.dimmed === true)
+    return ids.length > 0 ? new Set(ids) : null
+  }, [sight, byId])
+  // Found by the field, then the chosen things, the path, and the app's own dimming: a chosen thing or one on the path
+  // stays at full strength so it stays readable even when the app dimmed it.
   const dimmed = React.useMemo(() => {
-    if (!found && !near && !pathNear) return null
-    return new Set(sight.order.filter((id) => (found ? !found.has(id) : !(near?.has(id) || pathNear?.has(id)))))
-  }, [sight, found, near, pathNear])
+    if (!found && !near && !pathNear && !appDimmed) return null
+    return new Set(
+      sight.order.filter((id) => {
+        if (found) return !found.has(id)
+        const quiet = appDimmed?.has(id) === true && !chosen.has(id) && !(marked?.has(id) ?? false)
+        if (near || pathNear) return quiet || !(near?.has(id) || pathNear?.has(id))
+        return quiet
+      }),
+    )
+  }, [sight, found, near, pathNear, appDimmed, chosen, marked])
+  const appEdgeDimmed = React.useMemo(() => {
+    if (!appDimmed) return null
+    const ids = [...appDimmed].filter((id) => !chosen.has(id) && !(marked?.has(id) ?? false))
+    return ids.length > 0 ? new Set(ids) : null
+  }, [appDimmed, chosen, marked])
 
   // When the things on the path change, what hides one of them opens; after that the user may close it again. The
   // canvas that keeps its own opened them from the start; one the app keeps asks at once.
@@ -1873,8 +1914,8 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
     if (focus(id)) wanted.current = null
   })
 
-  const latest = React.useRef({ graph, closed, sight, places, given, below, above, path, size, minFitZoom, direction, byId, chosen: choice.first, onSelect, onOpen, onToggle, onChange, setClosed, focus, editable, tree, sizeOf, glide, stop, held })
-  latest.current = { graph, closed, sight, places, given, below, above, path, size, minFitZoom, direction, byId, chosen: choice.first, onSelect, onOpen, onToggle, onChange, setClosed, focus, editable, tree, sizeOf, glide, stop, held }
+  const latest = React.useRef({ graph, closed, sight, places, given, below, above, path, size, minFitZoom, direction, compact, byId, chosen: choice.first, onSelect, onOpen, onToggle, onChange, setClosed, focus, editable, tree, sizeOf, glide, stop, held })
+  latest.current = { graph, closed, sight, places, given, below, above, path, size, minFitZoom, direction, compact, byId, chosen: choice.first, onSelect, onOpen, onToggle, onChange, setClosed, focus, editable, tree, sizeOf, glide, stop, held }
   // The lines as they are now, for what is read after a draw (a thing taken away, the end of a move of the view).
   const lineNow = React.useRef<{ edgeOf: ReadonlyMap<string, GraphEdge>; stop: string | null; selectedEdge: string | null; onSelectEdge: GraphCanvasProps['onSelectEdge'] }>({ edgeOf: new Map(), stop: null, selectedEdge, onSelectEdge })
   // When a gesture that changes the places was made (a group opened or closed, the reset): the next change of places
@@ -1903,7 +1944,7 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
       const ids = aim === 'all' ? [] : aim === 'path' ? now.path : aim
       let at = now.places
       const next = opening && ids.length > 0 ? openedFor(now.graph, now.closed, ids) : now.closed
-      if (next !== now.closed) at = placesIn(now.graph, visibleGraph(now.graph, next).order, now.direction, now.given)
+      if (next !== now.closed) at = placesIn(now.graph, visibleGraph(now.graph, next).order, now.direction, now.given, now.compact)
       const boxOf = (id: string) => ({ ...at.get(id)!, ...now.sizeOf(id) })
       const all = [...at.keys()].map(boxOf)
       const shown = ids.filter((id) => at.has(id)).map(boxOf)
@@ -2291,7 +2332,7 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
           draggable: movable,
           selectable: false,
           focusable: false,
-          data: { node, level: sight.level.get(id) ?? 1, children: (below.get(id) ?? []).length, hidden: sight.hidden.get(id) ?? 0, open: !closed.includes(id), chosen: chosen.has(id), primary: id === primary, steps: numbers && numbers.length > 0 ? numbers : undefined, about: [too, within, ...(about.get(id) ?? [])].filter(Boolean).join('. '), aboutId: `${uid}-about-${index}`, dim: dimmed?.has(id) ?? false, stop: false, editable, direction, opens, leadsTo: related?.leadsTo ?? NO_NAMES, comesFrom: related?.comesFrom ?? NO_NAMES, toggles: groups && node.open !== undefined, holds: inside.length, owns: inside.map((it) => nameIn?.get(it) ?? '').filter(Boolean).join(' '), domId: nameIn?.get(id) ?? '', keysId: movable ? `${uid}-keys` : '', onToggle: handlers.toggle, onAdd: handlers.add, onOpen: handlers.open, onFocus: handlers.focus, onGroup: handlers.group, onDrawn: handlers.drawn },
+          data: { node, level: sight.level.get(id) ?? 1, children: (below.get(id) ?? []).length, hidden: sight.hidden.get(id) ?? 0, open: !closed.includes(id), chosen: chosen.has(id), primary: id === primary, steps: numbers && numbers.length > 0 ? numbers : undefined, about: [too, within, ...(about.get(id) ?? [])].filter(Boolean).join('. '), aboutId: `${uid}-about-${index}`, dim: dimmed?.has(id) ?? false, compact, stop: false, editable, direction, opens, leadsTo: related?.leadsTo ?? NO_NAMES, comesFrom: related?.comesFrom ?? NO_NAMES, toggles: groups && node.open !== undefined, holds: inside.length, owns: inside.map((it) => nameIn?.get(it) ?? '').filter(Boolean).join(' '), domId: nameIn?.get(id) ?? '', keysId: movable ? `${uid}-keys` : '', onToggle: handlers.toggle, onAdd: handlers.add, onOpen: handlers.open, onFocus: handlers.focus, onGroup: handlers.group, onDrawn: handlers.drawn },
         },
       ]
     })
@@ -2314,7 +2355,7 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
     }
     const deep = new Map(same.map((it) => [it.id, depth(it.id)]))
     return same.sort((a, b) => deep.get(a.id)! - deep.get(b.id)!)
-  }, [sight, byId, places, rel, sizeOf, nest, marked, about, uid, dimmed, below, closed, chosen, primary, words, editable, direction, tree, opens, groups, movable, relations, handlers])
+  }, [sight, byId, places, rel, sizeOf, nest, marked, about, uid, dimmed, compact, below, closed, chosen, primary, words, editable, direction, tree, opens, groups, movable, relations, handlers])
   const drawn = React.useMemo<Node<Drawn>[]>(() => still.map((it) => (it.id === tabStop ? { ...it, data: { ...it.data, stop: true } } : it)), [still, tabStop])
   // The name of a line that can be chosen, for screen readers: its two things, whether it goes both ways, its words.
   const lineName = React.useMemo(() => {
@@ -2323,8 +2364,8 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
     return (edge: GraphEdge) => words.lineName(name(edge.from), name(edge.to), edge.directed === false, edge.label || undefined)
   }, [picks, byId, words])
   const { lines: placed, edgeOf } = React.useMemo(
-    () => linesOf(edges, places, { direction, chosen: chosen.size > 0 ? chosen : null, marked: path.length > 0 ? new Set(path) : null, dimmed: path.length > 0 && !found ? dimmed : null, editable, routes: given !== null, loose, picked: selectedEdge, pick: lineName }),
-    [edges, places, direction, chosen, path, found, dimmed, editable, given, loose, selectedEdge, lineName],
+    () => linesOf(edges, places, { direction, chosen: chosen.size > 0 ? chosen : null, marked: path.length > 0 ? new Set(path) : null, dimmed: found ? null : path.length > 0 ? dimmed : appEdgeDimmed, editable, routes: given !== null, loose, picked: selectedEdge, pick: lineName }),
+    [edges, places, direction, chosen, path, found, dimmed, appEdgeDimmed, editable, given, loose, selectedEdge, lineName],
   )
   // The words that wait for a choice show too while one of the line's two things has the focus: only those lines are
   // handed over anew as the focus moves, so the others are not drawn again at every arrow.
@@ -2580,6 +2621,7 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
       {...props}
       data-slot="graph"
       data-fill={fill || undefined}
+      data-compact={compact || undefined}
       onKeyDown={onKeyDown}
       // A press or a key here is a gesture: a new layout of the app's that follows at once may glide (`animated`).
       onPointerDownCapture={() => (touched.current = Date.now())}

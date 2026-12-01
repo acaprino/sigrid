@@ -14,7 +14,7 @@ import { Position, type Edge, type EdgeProps, type Node, type ReactFlowProps } f
 import { WordsProvider } from '../src'
 import { linesOf } from '../src/assemblies/GraphCanvas'
 import { LINE_NEAR, LINE_PATH, LINE_STYLES, LINE_TONES } from '../src/assemblies/graph-lines'
-import { GraphCanvas, type Graph, type GraphCanvasProps, type GraphChange, type GraphEdge, type GraphNode } from '../src/graph'
+import { GraphCanvas, layoutGraph, type Graph, type GraphCanvasProps, type GraphChange, type GraphEdge, type GraphNode } from '../src/graph'
 import { classes } from './helpers'
 
 // What the canvas hands React Flow, kept to be read (as in test/graph-places.test.tsx): React Flow draws as ever.
@@ -474,7 +474,117 @@ describe('the path has one line between two of its things', () => {
     render(<Calls steps={new Map([['orders', [1]], ['ledger', [2]]])} />)
     expect(between('orders', 'ledger').map((line) => line.style)).toMatchObject([
       { '--sigrid-line-stroke': LINE_TONES.accent.stroke, '--sigrid-line-width': String(LINE_PATH.width) },
-      { '--sigrid-line-dash': LINE_STYLES.dashed.dash, '--sigrid-line-stroke': LINE_TONES.default.stroke, '--sigrid-line-width': String(LINE_STYLES.dashed.width) },
+      { '--sigrid-line-dash': LINE_STYLES.dashed.dash, '--sigrid-line-stroke': LINE_TONES.default.stroke, '--sigrid-line-width': String(LINE_PATH.width) },
     ])
+  })
+})
+
+describe('a thing the app dims (`dimmed`)', () => {
+  test('marks dimmed things with `data-dimmed` and dims lines touching them, while keeping bright links untouched in both modes', () => {
+    const nodes = NODES.map((node) => (node.id === 'pay' || node.id === 'replica' ? { ...node, dimmed: true } : node))
+    const { unmount } = render(<Calls nodes={nodes} />)
+    expect(thing('Payments, external').hasAttribute('data-dimmed')).toBe(true)
+    expect(thing('Replica').hasAttribute('data-dimmed')).toBe(true)
+    expect(thing('Gateway').hasAttribute('data-dimmed')).toBe(false)
+    expect(thing('Orders, hides 12').hasAttribute('data-dimmed')).toBe(false)
+    expect(thing('Ledger').hasAttribute('data-dimmed')).toBe(false)
+    // Lines touching a dimmed thing are dimmed; lines between bright things stay untouched.
+    expect(between('orders', 'pay')[0]?.className).toContain('sigrid-graph-dim')
+    expect(between('gateway', 'replica')[0]?.className).toContain('sigrid-graph-dim')
+    expect(between('gateway', 'orders')[0]?.className).toBeUndefined()
+    expect(between('orders', 'ledger')[0]?.className).toBeUndefined()
+    unmount()
+    // Tree mode reads `dimmed` the same way.
+    render(<GraphCanvas aria-label="Calls" nodes={nodes} edges={EDGES} />)
+    expect(item('Payments, external').hasAttribute('data-dimmed')).toBe(true)
+    expect(item('Gateway').hasAttribute('data-dimmed')).toBe(false)
+  })
+
+  test('choosing a dimmed thing, putting it on the path, or matching it with search restores it, while dimmed neighbours stay dimmed', () => {
+    const nodes = NODES.map((node) => (node.id === 'pay' || node.id === 'replica' ? { ...node, dimmed: true } : node))
+    const { rerender } = render(<Calls nodes={nodes} selected="orders" />)
+    // Selecting a bright thing leaves its dimmed neighbour dimmed (filter stays intact).
+    expect(thing('Orders, hides 12').hasAttribute('data-dimmed')).toBe(false)
+    expect(thing('Gateway').hasAttribute('data-dimmed')).toBe(false)
+    expect(thing('Payments, external').hasAttribute('data-dimmed')).toBe(true)
+    expect(between('orders', 'pay')[0]?.className).toContain('sigrid-graph-dim')
+    // Choosing a dimmed thing itself restores it and its bright edge so the selection stays readable.
+    rerender(<Calls nodes={nodes} selected="pay" />)
+    expect(thing('Payments, external').hasAttribute('data-dimmed')).toBe(false)
+    expect(thing('Orders, hides 12').hasAttribute('data-dimmed')).toBe(false)
+    expect(thing('Replica').hasAttribute('data-dimmed')).toBe(true)
+    expect(between('orders', 'pay')[0]?.className).toBeUndefined()
+    // Choosing a line to a dimmed thing keeps that chosen line bright.
+    rerender(<Calls nodes={nodes} selected={null} selectedEdge="orders→pay" onSelectEdge={() => {}} />)
+    expect(between('orders', 'pay')[0]?.className).not.toContain('sigrid-graph-dim')
+    // Putting a dimmed thing on the path restores it.
+    rerender(<Calls nodes={nodes} selected={null} steps={new Map([['orders', [1]], ['pay', [2]]])} />)
+    expect(thing('Payments, step 2, external').hasAttribute('data-dimmed')).toBe(false)
+    expect(thing('Replica').hasAttribute('data-dimmed')).toBe(true)
+    // Searching for a dimmed thing restores the match.
+    rerender(<Calls nodes={nodes} selected={null} search />)
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Payments' } })
+    expect(thing('Payments, external').hasAttribute('data-dimmed')).toBe(false)
+    expect(thing('Gateway').hasAttribute('data-dimmed')).toBe(true)
+  })
+})
+
+describe('a compact face for the things (`compact`)', () => {
+  test('omits second line, external word and hidden count visually while keeping logo/icon, name, screen-reader labels, steps and group toggle', () => {
+    const onToggle = vi.fn()
+    const nodes: GraphNode[] = [
+      { id: 'gateway', label: 'Gateway', detail: 'HTTP entry', icon: 'globe' },
+      { id: 'orders', label: 'Orders', detail: '12 files', open: false, hiddenCount: 12, image: '/marks/orders.svg', icon: 'folder' },
+      { id: 'pay', label: 'Payments', detail: 'Stripe', external: true, icon: 'globe' },
+    ]
+    const edges: GraphEdge[] = [
+      { from: 'gateway', to: 'orders' },
+      { from: 'orders', to: 'pay' },
+    ]
+    const { rerender } = render(<GraphCanvas aria-label="Calls" model="graph" nodes={nodes} edges={edges} onToggle={onToggle} compact />)
+    expect(screen.getByRole('group', { name: 'Calls' }).hasAttribute('data-compact')).toBe(true)
+    // Visual face omits `detail`, the external word, and the hidden count badge.
+    expect(screen.queryByText('HTTP entry')).toBeNull()
+    expect(screen.queryByText('12 files')).toBeNull()
+    expect(screen.queryByText('Stripe')).toBeNull()
+    expect(document.querySelector('[data-slot="graph-external"]')).toBeNull()
+    expect(document.querySelector('[data-slot="count"]')).toBeNull()
+    // Names, logos/icons, and screen-reader roles & labels stay intact (without `detail`).
+    expect(thing('Gateway').textContent).toBe('Gateway')
+    expect(thing('Orders, hides 12').querySelector('[data-slot="logo"]')).toBeTruthy()
+    expect(thing('Payments, external').textContent).toBe('Payments')
+    // Group opening and flow steps still work in compact mode.
+    fireEvent.click(screen.getByRole('button', { name: 'Open Orders' }))
+    expect(onToggle).toHaveBeenCalledWith('orders')
+    rerender(<GraphCanvas aria-label="Calls" model="graph" nodes={nodes} edges={edges} onToggle={onToggle} steps={new Map([['gateway', [1]]])} compact />)
+    expect(thing('Gateway, step 1').querySelector('[data-slot="graph-steps"]')?.textContent).toBe('1')
+    // Turning compact off restores `detail`, external word, and hidden count.
+    rerender(<GraphCanvas aria-label="Calls" model="graph" nodes={nodes} edges={edges} onToggle={onToggle} compact={false} />)
+    expect(screen.getByRole('group', { name: 'Calls' }).hasAttribute('data-compact')).toBe(false)
+    expect(screen.getByText('HTTP entry')).toBeTruthy()
+    expect(document.querySelector('[data-slot="graph-external"]')?.textContent).toBe('external')
+    expect(document.querySelector('[data-slot="count"]')?.textContent).toBe('12')
+  })
+
+  test('uses smaller default boxes when compact and lays out tighter; app-given sizes still win', () => {
+    const nodes: GraphNode[] = [
+      { id: 'a', label: 'Alpha', detail: 'Second line' },
+      { id: 'b', label: 'Beta', width: 180, height: 40 },
+    ]
+    const edges: GraphEdge[] = [{ from: 'a', to: 'b' }]
+    const { rerender } = render(<GraphCanvas aria-label="Calls" model="graph" nodes={nodes} edges={edges} />)
+    const normalA = flowNodes().find((it) => it.id === 'a')!
+    const normalB = flowNodes().find((it) => it.id === 'b')!
+    expect([normalA.width, normalA.height]).toEqual([208, 56])
+    expect([normalB.width, normalB.height]).toEqual([180, 40])
+    rerender(<GraphCanvas aria-label="Calls" model="graph" nodes={nodes} edges={edges} compact />)
+    const compactA = flowNodes().find((it) => it.id === 'a')!
+    const compactB = flowNodes().find((it) => it.id === 'b')!
+    expect([compactA.width, compactA.height]).toEqual([144, 32])
+    expect([compactB.width, compactB.height]).toEqual([180, 40])
+    // Dagre layout places the second rank closer when compact.
+    const normalPlaces = layoutGraph({ nodes: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }], edges }, ['a', 'b'], 'right', false)
+    const compactPlaces = layoutGraph({ nodes: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }], edges }, ['a', 'b'], 'right', true)
+    expect(compactPlaces.get('b')!.x).toBeLessThan(normalPlaces.get('b')!.x)
   })
 })
