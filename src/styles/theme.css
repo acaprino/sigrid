@@ -1,0 +1,1719 @@
+/* The first paint of the toolkit: a plain gray baseline (`BASE_THEME`), in light (`@theme`) and for the dark system
+   (the block below). It names every colour token; an app paints its own default theme over it. Imported by an app (with Tailwind compiled by it) and by entry.css (precompiled styles.css). */
+@theme {
+  --color-paper: #f4f4f4;
+  --color-paper-2: #e9e9e9;
+  --color-sidebar-paper: #e6e6e6;
+  --color-ink: #161616;
+  --color-ink-soft: #3d3d3d;
+  /* Muted text: at least 4.5:1 on paper, paper-2 and raised (test/contrast.test.ts). */
+  --color-ink-mute: #5d5d5d;
+  --color-line: #d6d6d6;
+  --color-accent: #1f1f1f;
+  --color-accent-hover: #303030;
+  --color-accent-soft: #e4e4e4;
+  --color-raised: #fdfefe;
+  --color-overlay: #fdfefe;
+
+  /* Park UI's three nested corner levels as it ships them, the default shape (`sharp`; a theme may choose `soft` 4/6/10 or `round` 6/10/14: `ThemeDef.shape`): l1/l2/l3 = 2/4/6px. `sm` is l1 (what sits inside a control: a key, a
+     menu item, a small box), `md` is l2 (controls: buttons, fields, selects, labels), `lg` is l3 (what holds controls:
+     cards, windows, menus, toasts, the segmented group). There is no fourth level: `xl` is l3 too. */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 6px;
+
+  /* Park UI's elevation (its `shadows` tokens): a soft drop and a 1px ring, in place of a border. The values change
+     with the scheme, so each one is a variable the theme engine writes (`--elevation-*`, below for the first paint):
+     Tailwind copies a shadow token into its utility at build time, and a literal value here could never follow the
+     scheme. `xs`: the surface button, the fields with a fill, the chosen item of a segmented control, the cards of a
+     board. `sm`: the tooltip. `md`: the cards of the page, menus and select lists. `lg`: popovers, windows, toasts,
+     the calendar. `float`: what is being dragged. */
+  --shadow-xs: var(--elevation-xs);
+  --shadow-sm: var(--elevation-sm);
+  --shadow-md: var(--elevation-md);
+  --shadow-lg: var(--elevation-lg);
+  --shadow-float: var(--elevation-float);
+
+  /* Park UI's type scale (its text styles): text 14px/20px (`sm`), titles 16px/24px (`base`, Park's `md`), labels and
+     keys 12px/18px (`2xs`, Park's `xs`). `xs` is the 13px step of the approved preview, for dates and counts beside a
+     14px title. The sizes are the same with a finger: a touch layout does not shrink (and a field at 16px keeps iOS
+     from zooming the page on focus: the fields use `text-base` below 860px). */
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1.5;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: calc(1.125 / 0.8125);
+  --text-sm: 0.875rem;
+  --text-sm--line-height: calc(1.25 / 0.875);
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  /* Titles of what is larger than a dialog: a card or a panel (`lg`, 18px/28px), a section (`xl`, 20px/28px), a page
+     (`2xl`, 24px/32px). The toolkit's own surfaces stop at 16px; these are for an app's pages, so that every app
+     takes its titles from one scale (the owner's decision of 2026-11-22). A title is set a little tighter the larger
+     it is (the owner, 2026-11-23): at these sizes the system font's own spacing reads loose. */
+  --text-lg: 1.125rem;
+  --text-lg--line-height: calc(1.75 / 1.125);
+  --text-lg--letter-spacing: -0.01em;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: calc(1.75 / 1.25);
+  --text-xl--letter-spacing: -0.015em;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: calc(2 / 1.5);
+  --text-2xl--letter-spacing: -0.02em;
+
+  /* Two of the three font roles of DESIGN.md (the titles' is `font-heading`, below): the interface (`font-sans`) and inline code in notes (`font-mono`, the system's
+     monospace faces: DESIGN.md `code-sm`). */
+  --font-sans: "IBM Plex Sans", "Inter", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* `md:` is the point where the sidebar stops being a drawer. */
+  --breakpoint-md: 860px;
+
+  /* Semantic names that the toolkit's own primitives (src/primitives) use, mapped onto the paper:
+     they are not part of the vocabulary for whoever builds screens (use paper/ink/accent). */
+  --color-background: #f4f4f4;
+  --color-foreground: #161616;
+  --color-popover: #fdfefe;
+  --color-popover-foreground: #161616;
+  /* The solid button: the accent as a fill, with light text. */
+  --color-primary: #1f1f1f;
+  --color-primary-foreground: #ffffff;
+  --color-muted-foreground: #5d5d5d; /* placeholders and descriptions of the primitives: the same value as ink-mute */
+  --color-destructive: #ad2a1e;
+  --color-destructive-soft: #fef1ef;
+  --color-border: #d6d6d6;
+  /* Border of the controls (checkbox, fields, textarea, selects): at least 3:1 on paper, paper-2 and raised
+     (WCAG 1.4.11, test/contrast.test.ts). Decorative dividers stay `line`/`border`. */
+  --color-input: #838383;
+  /* The focus ring is the accent as text (R8): a 2px outline with a 2px offset, at least 3:1 on every background and on
+     the selection tint (src/lib/focus.ts, test/theme-engine.test.ts). */
+  --color-ring: #1f1f1f;
+  --color-destructive-foreground: #ffffff;
+  /* Status colours (theme-engine.ts `STATUS`): text colours with a soft background each, and the highlight of a match
+     inside a text, with the ink on it. Meanings, never the only signal. */
+  --color-success: #1c6b3f;
+  --color-success-soft: #eef8f1;
+  --color-warning: #855000;
+  --color-warning-soft: #fdf4e3;
+  --color-info: #2b4a80;
+  --color-info-soft: #e1e6ed;
+  --color-highlight: #ffe38a;
+  --color-selected: #d7d7d7;
+  --color-selected-ink: #161616;
+  --color-sidebar-ink: #3d3d3d;
+  --color-sidebar-mute: #5d5d5d;
+  --color-sidebar-selected: #d7d7d7;
+  --color-sidebar-selected-ink: #161616;
+  --color-mark-1: #605553;
+  --color-mark-2: #605553;
+  --color-mark-3: #5f5651;
+  --color-mark-4: #5e5651;
+  --color-mark-5: #5d574f;
+  --color-mark-6: #575950;
+  --color-mark-7: #545a53;
+  --color-mark-8: #515b55;
+  --color-mark-9: #525a5a;
+  --color-mark-10: #4f5b5c;
+  --color-mark-11: #525960;
+  --color-mark-12: #56585c;
+  --color-mark-13: #555861;
+  --color-mark-14: #575760;
+  --color-mark-15: #5b565e;
+  --color-mark-16: #5d555c;
+  --color-mark-17: #5f5558;
+  --color-mark-18: #605556;
+  --color-sidebar-accent: #1f1f1f;
+  --color-sidebar-accent-ink: #f4f4f4;
+  --color-drop: #161616;
+  --color-spot: #1f1f1f;
+  --color-spot-foreground: #ffffff;
+  --color-spot-soft: #e4e4e4;
+  --color-spot-ink: #1f1f1f;
+}
+
+/* The elevation of the first paint, in light: the drop and the ring are the engine's `drop` color (the ink, in light)
+   in layers (a tight drop at the edge, a wider one under it, a faint one far around from `md` up; 6 to 14%, hairline 11 to 12%),
+   so the shadow takes the tint of the theme's grays.
+   `applyTheme` writes the same values (`elevationOf` in src/theme-engine.ts). */
+@layer theme {
+  :root,
+  :host {
+    --elevation-xs: 0 1px 2px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 2px 5px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
+    --elevation-sm: 0 1px 2px color-mix(in srgb, var(--color-drop) 9%, transparent), 0 3px 8px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
+    --elevation-md: 0 1px 2px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 6px 14px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 16px 32px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 9%, transparent);
+    --elevation-lg: 0 2px 4px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 10px 20px color-mix(in srgb, var(--color-drop) 12%, transparent), 0 24px 48px color-mix(in srgb, var(--color-drop) 14%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 10%, transparent);
+    --elevation-float: 0 2px 4px color-mix(in srgb, var(--color-drop) 9%, transparent), 0 12px 24px color-mix(in srgb, var(--color-drop) 14%, transparent), 0 28px 56px color-mix(in srgb, var(--color-drop) 18%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 10%, transparent);
+    /* Hairline for chart grids and ultra-quiet dividers: blends with any ground in light and dark. */
+    --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  }
+}
+
+/* The gray baseline in dark. It follows the system (`prefers-color-scheme`, which the browser engine takes from the OS setting): no
+   window permission and no JavaScript. It redefines all the colors of the light theme with the same names; the contrast
+   ratios are the same ones checked for light (test/contrast.test.ts, which proves the two palettes). Intended
+   differences: the accent as text is lightened to read on dark, while the solid button (`primary`) is a deep tone
+   of the accent with light text; the sheets (`raised`) are the lightest level; the sheets' shadow is deeper. */
+@layer theme {
+  @media (prefers-color-scheme: dark) {
+    :root,
+    :host {
+      --color-paper: #151515;
+      --color-paper-2: #0e0e0e;
+      --color-sidebar-paper: #0e0e0e;
+      --color-ink: #efefef;
+      --color-ink-soft: #d1d1d1;
+      --color-ink-mute: #bababa;
+      --color-line: #323232;
+      --color-accent: #dedede;
+      --color-accent-hover: #cfcfcf;
+      --color-accent-soft: #252525;
+      --color-raised: #1d1d1d;
+      --color-overlay: #242424;
+
+      /* In dark mode light comes from above: deep dark drop, top-edge highlight (`inset 0 1px 0`) and subtle perimeter hairline. */
+      --elevation-xs: 0 1px 2px color-mix(in srgb, var(--color-drop) 45%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 12%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent);
+      --elevation-sm: 0 2px 6px color-mix(in srgb, var(--color-drop) 50%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 13%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent);
+      --elevation-md: 0 2px 6px color-mix(in srgb, var(--color-drop) 40%, transparent), 0 8px 20px color-mix(in srgb, var(--color-drop) 55%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 16%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent);
+      --elevation-lg: 0 4px 12px color-mix(in srgb, var(--color-drop) 45%, transparent), 0 16px 36px color-mix(in srgb, var(--color-drop) 65%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 14%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 9%, transparent);
+      --elevation-float: 0 6px 16px color-mix(in srgb, var(--color-drop) 50%, transparent), 0 24px 48px color-mix(in srgb, var(--color-drop) 70%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 16%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent);
+
+      --color-background: #151515;
+      --color-foreground: #efefef;
+      --color-popover: #2a2a2a;
+      --color-popover-foreground: #efefef;
+      --color-primary: #dedede;
+      --color-primary-foreground: #0d0d0d;
+      --color-muted-foreground: #bababa;
+      --color-destructive: #ff8a7b;
+      --color-destructive-soft: #3d2420;
+      --color-border: #323232;
+      --color-input: #797979;
+      --color-ring: #dedede;
+      --color-destructive-foreground: #151515;
+      --color-success: #8de0ae;
+      --color-success-soft: #1c3326;
+      --color-warning: #f0b85a;
+      --color-warning-soft: #3a2c12;
+      --color-info: #9db8ea;
+      --color-info-soft: #2c3547;
+      --color-highlight: #4f3f08;
+      --color-selected: #2f2f2f;
+      --color-selected-ink: #f2f2f2;
+      --color-sidebar-ink: #d1d1d1;
+      --color-sidebar-mute: #bababa;
+      --color-sidebar-selected: #2f2f2f;
+      --color-sidebar-selected-ink: #f2f2f2;
+      --color-mark-1: #a19593;
+      --color-mark-2: #a19592;
+      --color-mark-3: #a09690;
+      --color-mark-4: #9f9690;
+      --color-mark-5: #9e978e;
+      --color-mark-6: #979a90;
+      --color-mark-7: #949b92;
+      --color-mark-8: #919b95;
+      --color-mark-9: #929a9a;
+      --color-mark-10: #8e9b9d;
+      --color-mark-11: #9199a1;
+      --color-mark-12: #96989c;
+      --color-mark-13: #9598a2;
+      --color-mark-14: #9797a1;
+      --color-mark-15: #9b969f;
+      --color-mark-16: #9e959c;
+      --color-mark-17: #a19598;
+      --color-mark-18: #a19596;
+      --color-sidebar-accent: #dedede;
+      --color-sidebar-accent-ink: #151515;
+      --color-drop: #060606;
+      --color-spot: #dedede;
+      --color-spot-foreground: #0d0d0d;
+      --color-spot-soft: #252525;
+      --color-spot-ink: #dedede;
+    }
+  }
+}
+
+/* The theme and font an app chooses are not here: `applyTheme` and `applyFont` (src/themes.ts)
+   put on the root the variables computed by `themeTokens` (src/theme-engine.ts) and the attributes `data-theme`,
+   `data-scheme`, `data-font`. The two blocks above are the gray baseline (`BASE_THEME`) in light and in dark, for the first paint: they are generated
+   and checked by test/first-paint.test.ts (`UPDATE_THEME_CSS=1` rewrites them). */
+
+/* Density (src/density.ts): `applyDensity` writes the measures of the chosen density on the root as `--density-*` and
+   its id as `data-density`. Here they become the tokens the components use: the three control heights, the three side
+   paddings of a control, and the least height and the padding of a list or menu row. The value after the comma is
+   `normal`, for the first paint and for a page that never sets a density (test/density.test.ts keeps it equal to the
+   preset). With a coarse pointer a row is never shorter than `--touch-target` and a control never shorter than
+   `--touch-control`, whatever the density asks: the floors are here, above every definition, and a density that asks
+   for more gets more on touch as well. A control is not drawn `--touch-target` tall (the owner, 2026-11-28: it took
+   room for nothing): what a finger presses is that large, around it (`.touch-area`, below).
+   An element with `data-density` (a preview) computes its own tokens from the measures written on it. */
+@layer theme {
+  :root {
+    --touch-target: 44px;
+    --touch-control: 36px;
+  }
+  :where(:root, [data-density]) {
+    --control-md: var(--density-control-md, 36px);
+    --control-sm: var(--density-control-sm, 32px);
+    --control-xs: var(--density-control-xs, 28px);
+    --pad-md: var(--density-pad-md, 12px);
+    --pad-sm: var(--density-pad-sm, 10px);
+    --pad-xs: var(--density-pad-xs, 8px);
+    --row-height: var(--density-row-height, 40px);
+    --row-pad: var(--density-row-pad, 8px);
+  }
+  @media (pointer: coarse) {
+    :where(:root, [data-density]) {
+      --control-md: max(var(--touch-control), var(--density-control-md, 36px));
+      --control-sm: max(var(--touch-control), var(--density-control-sm, 32px));
+      --control-xs: max(var(--touch-control), var(--density-control-xs, 28px));
+      --row-height: max(var(--touch-target), var(--density-row-height, 40px));
+    }
+  }
+}
+
+/* What a finger presses (`touch-area` on a button, a select, a segment, a tab): with a coarse pointer the control keeps
+   its height and an area of `--touch-target` is laid around its middle, where it is smaller than that; a control
+   already that large gets nothing. In the base layer, so a control that is placed (`absolute`, `sticky`) stays so.
+   Not for a text field: an `<input>` has no such area, and is pressed where it is drawn.
+   shortcut: two controls nearer than 8px share the strip between them, which goes to the later one; give them the gap. */
+@layer base {
+  @media (pointer: coarse) {
+    .touch-area {
+      position: relative;
+    }
+    .touch-area::after {
+      content: "";
+      position: absolute;
+      inset-block: min(0px, calc((100% - var(--touch-target)) / 2));
+      inset-inline: min(0px, calc((100% - var(--touch-target)) / 2));
+    }
+  }
+}
+
+/* The title bar (src/layout/title-bar.tsx): its height follows the density (a dense control and 8px above and
+   below it). `--titlebar-start` and `--titlebar-end` are the room the system keeps for its own window buttons over the
+   page: an installed web app with the window-controls overlay reports it through `env(titlebar-area-*)`, in a browser
+   tab it is zero, and an app whose host says nothing sets the two itself. The bar moves the window (`app-region`),
+   and every control inside it does not, so it stays a control. A compact bar is the smallest control and 2px above
+   and below it. */
+@layer theme {
+  :root {
+    --titlebar-start: env(titlebar-area-x, 0px);
+    --titlebar-end: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw));
+  }
+  :where(:root, [data-density]) {
+    --titlebar-height: calc(var(--control-sm) + 1rem);
+  }
+}
+[data-slot="title-bar"] {
+  min-height: var(--titlebar-height);
+  padding-inline: calc(var(--titlebar-start) + 0.5rem) calc(var(--titlebar-end) + 0.5rem);
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+[data-slot="title-bar"][data-size="compact"] {
+  min-height: calc(var(--control-xs) + 0.25rem);
+}
+/* Under a theme with bold tabs (`data-tabs="bold"`) the bar is 2px taller (46px at compact density): the line of the
+   chosen view stops 3px short of the bar's edge (toolbar.tsx), and the views keep their room above it. A compact bar
+   holds no views of that kind and keeps its height, and so does the one top row of the sheet frame (`data-unified`),
+   whose document tabs have no such line. What is in the bar stays in its middle: the bar centres it. */
+[data-tabs="bold"] [data-slot="title-bar"]:not([data-size="compact"]):not([data-unified]) {
+  min-height: calc(var(--titlebar-height) + 0.125rem);
+}
+[data-slot="title-bar"][data-window-controls] {
+  padding-inline-end: var(--titlebar-end);
+}
+[data-slot="title-bar"] :is(button, a, input, textarea, select, [tabindex], [data-no-drag]) {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+/* In the sheet frame (`AppShell frame="sheet"`) the bar sits on the window's ground: no fill and no line of its own,
+   the top edge of the sheet under it is the line. Only the frame's own bar: a frame drawn inside it keeps its line. */
+[data-slot="app-shell"][data-frame="sheet"] > [data-slot="title-bar"] {
+  border-bottom-width: 0;
+  background-color: transparent;
+}
+/* The one top row of the sheet frame (`AppShell frame="sheet" top="unified"`, src/layout/app-shell.tsx) is that bar:
+   as tall, on the ground, moving the window from its empty parts and keeping `--titlebar-end` (with the window's
+   buttons, flush with the corner) as the bar does. Its start is the frame's own, so the cell over the sidebar lines up
+   with the sidebar under it: that cell, or the work area's part where there is none, keeps clear of the system's
+   buttons itself (`--titlebar-start`), and the sidebar's button in it never moves. A tab does not move the window,
+   up to its edges: a press on it is the tab's. */
+[data-slot="title-bar"][data-unified] {
+  padding-inline-start: 0;
+}
+[data-slot="title-bar"][data-unified] [data-slot="document-tab"] {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+/* What the app puts at the end of the row (`topActions`, a `Toolbar`) takes the room it needs, before the window's
+   buttons. A toolbar measures its own width for its steps (`@container/toolbar`), and such a box counts as empty
+   wherever its room is its content's: in this cell, which is as wide as what it holds and never shrinks, it would be
+   nothing wide and its buttons would spill over the window's. Here it is not measured (its words stay), and short of
+   room the row's tabs give way to it instead: they scroll. */
+[data-slot="title-bar"][data-unified] [data-slot="app-shell-top-actions"] > [data-slot="toolbar"] {
+  container-type: normal;
+}
+
+/* The frame of an app as the window of a program (`AppShell desktop`, src/layout/app-shell.tsx). Its chrome is
+   not selectable and keeps the arrow cursor; the content, the body of the inspector, every field and what carries
+   `data-selectable` are selectable; a control is chrome wherever it is. The overlays of the frame mount into a layer
+   that starts under the title bar: the transform makes it the box their `position: fixed` is measured from, so a
+   dialog's backdrop stops at the bar and the window can still be moved and closed. The layer itself takes no pointer;
+   what mounts in it does. */
+[data-slot="app-shell"][data-desktop] {
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+[data-slot="app-shell"][data-desktop] :is([data-slot="app-shell-content"], [data-slot="inspector-body"], input, textarea, [contenteditable]:not([contenteditable="false"]), [data-selectable]) {
+  -webkit-user-select: text;
+  user-select: text;
+  cursor: auto;
+}
+[data-slot="app-shell"][data-desktop] :is(button, [role="button"], [role="option"], [role="menuitem"], a, label, summary, select) {
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+/* A link or a label inside what is selectable is read and copied with the text around it. */
+[data-slot="app-shell"][data-desktop] :is([data-slot="app-shell-content"], [data-slot="inspector-body"], [data-selectable]) :is(a, label, summary),
+[data-slot="app-shell"][data-desktop] :is(a, label, summary)[data-selectable] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+[data-slot="app-shell-overlays"] {
+  transform: translateZ(0);
+}
+[data-slot="app-shell-overlays"] > * {
+  pointer-events: auto;
+}
+
+/* Label colors (`@pharmacy`): eight background/ink pairs, one per scheme. A label's color comes from its
+   name (`tagHue` in `src/internal/tag.tsx`), so the same name has the same color everywhere and on every device,
+   without an extra datum. Each pair passes 4.5:1 (test/tag-colors.test.ts). Selectors in `:where()`: zero specificity,
+   and an element with `data-scheme` (the theme thumbnails) takes its palette. */
+@layer theme {
+  :where(:root:not([data-scheme]), [data-scheme="light"]) {
+    --tag-1-bg: #fde8e4;
+    --tag-1-ink: #a3291b;
+    --tag-2-bg: #fdf0d5;
+    --tag-2-ink: #7a4a00;
+    --tag-3-bg: #eef3d9;
+    --tag-3-ink: #4d5e12;
+    --tag-4-bg: #e1f2e6;
+    --tag-4-ink: #1f6b3c;
+    --tag-5-bg: #ddf1f1;
+    --tag-5-ink: #155e63;
+    --tag-6-bg: #e2ecfa;
+    --tag-6-ink: #1d4f91;
+    --tag-7-bg: #ece6fb;
+    --tag-7-ink: #5133a6;
+    --tag-8-bg: #fbe4f0;
+    --tag-8-ink: #9a2464;
+  }
+  @media (prefers-color-scheme: dark) {
+    :where(:root:not([data-scheme])) {
+      --tag-1-bg: #4a221c;
+      --tag-1-ink: #ffb4a6;
+      --tag-2-bg: #43321a;
+      --tag-2-ink: #f6c977;
+      --tag-3-bg: #343a1c;
+      --tag-3-ink: #cfdc8a;
+      --tag-4-bg: #1e3a28;
+      --tag-4-ink: #98dbac;
+      --tag-5-bg: #173a3b;
+      --tag-5-ink: #8fd6d8;
+      --tag-6-bg: #1c2f4d;
+      --tag-6-ink: #a9c8f5;
+      --tag-7-bg: #2f2752;
+      --tag-7-ink: #c8b8fa;
+      --tag-8-bg: #48203a;
+      --tag-8-ink: #f5aed2;
+    }
+  }
+  :where([data-scheme="dark"]) {
+    --tag-1-bg: #4a221c;
+    --tag-1-ink: #ffb4a6;
+    --tag-2-bg: #43321a;
+    --tag-2-ink: #f6c977;
+    --tag-3-bg: #343a1c;
+    --tag-3-ink: #cfdc8a;
+    --tag-4-bg: #1e3a28;
+    --tag-4-ink: #98dbac;
+    --tag-5-bg: #173a3b;
+    --tag-5-ink: #8fd6d8;
+    --tag-6-bg: #1c2f4d;
+    --tag-6-ink: #a9c8f5;
+    --tag-7-bg: #2f2752;
+    --tag-7-ink: #c8b8fa;
+    --tag-8-bg: #48203a;
+    --tag-8-ink: #f5aed2;
+  }
+  /* The color of a pill: `data-tag-hue` is set by `tagColorAttrs`, `TAG_COLOR` reads the two variables. */
+  [data-tag-hue="1"] {
+    --tag-bg: var(--tag-1-bg);
+    --tag-ink: var(--tag-1-ink);
+  }
+  [data-tag-hue="2"] {
+    --tag-bg: var(--tag-2-bg);
+    --tag-ink: var(--tag-2-ink);
+  }
+  [data-tag-hue="3"] {
+    --tag-bg: var(--tag-3-bg);
+    --tag-ink: var(--tag-3-ink);
+  }
+  [data-tag-hue="4"] {
+    --tag-bg: var(--tag-4-bg);
+    --tag-ink: var(--tag-4-ink);
+  }
+  [data-tag-hue="5"] {
+    --tag-bg: var(--tag-5-bg);
+    --tag-ink: var(--tag-5-ink);
+  }
+  [data-tag-hue="6"] {
+    --tag-bg: var(--tag-6-bg);
+    --tag-ink: var(--tag-6-ink);
+  }
+  [data-tag-hue="7"] {
+    --tag-bg: var(--tag-7-bg);
+    --tag-ink: var(--tag-7-ink);
+  }
+  [data-tag-hue="8"] {
+    --tag-bg: var(--tag-8-bg);
+    --tag-ink: var(--tag-8-ink);
+  }
+  /* The eighteen free colors (of a folder, a group, a mark) adapted to the active theme (`markHueAttrs` in `colors.ts`). */
+  [data-mark-hue="1"] { --mark-dot: var(--color-mark-1); }
+  [data-mark-hue="2"] { --mark-dot: var(--color-mark-2); }
+  [data-mark-hue="3"] { --mark-dot: var(--color-mark-3); }
+  [data-mark-hue="4"] { --mark-dot: var(--color-mark-4); }
+  [data-mark-hue="5"] { --mark-dot: var(--color-mark-5); }
+  [data-mark-hue="6"] { --mark-dot: var(--color-mark-6); }
+  [data-mark-hue="7"] { --mark-dot: var(--color-mark-7); }
+  [data-mark-hue="8"] { --mark-dot: var(--color-mark-8); }
+  [data-mark-hue="9"] { --mark-dot: var(--color-mark-9); }
+  [data-mark-hue="10"] { --mark-dot: var(--color-mark-10); }
+  [data-mark-hue="11"] { --mark-dot: var(--color-mark-11); }
+  [data-mark-hue="12"] { --mark-dot: var(--color-mark-12); }
+  [data-mark-hue="13"] { --mark-dot: var(--color-mark-13); }
+  [data-mark-hue="14"] { --mark-dot: var(--color-mark-14); }
+  [data-mark-hue="15"] { --mark-dot: var(--color-mark-15); }
+  [data-mark-hue="16"] { --mark-dot: var(--color-mark-16); }
+  [data-mark-hue="17"] { --mark-dot: var(--color-mark-17); }
+  [data-mark-hue="18"] { --mark-dot: var(--color-mark-18); }
+}
+
+@layer base {
+  /* Native scrollbars, boxes and menus follow the theme. */
+  :root {
+    color-scheme: light dark;
+  }
+  [data-scheme="light"] {
+    color-scheme: light;
+    --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  }
+  [data-scheme="dark"] {
+    color-scheme: dark;
+    --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  }
+  /* A `border` without a color (sheets, windows, menus and shadcn popovers) takes the divider, not `currentColor` as
+     Tailwind 4 wants: that would be the ink, a dark line on the paper and almost white in dark. */
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-border, currentColor);
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    -webkit-font-smoothing: antialiased;
+    /* Native feel: the interface is not a document. Its text is not selected by dragging and the pointer stays an arrow;
+       what the user writes or reads as content stays selectable (below). */
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: default;
+  }
+  /* Content, not interface: fields, notes, titles of the user's things, comments. `data-selectable` marks a piece of
+     content that is not a field. */
+  input,
+  textarea,
+  [contenteditable]:not([contenteditable="false"]),
+  [data-selectable],
+  [data-slot="markdown"] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  input,
+  textarea,
+  [contenteditable]:not([contenteditable="false"]) {
+    cursor: text;
+  }
+  :is(input:is([type="checkbox"], [type="radio"], [type="file"], [type="button"], [type="submit"], [type="range"], [type="color"])) {
+    cursor: default;
+  }
+
+  /* Scrollbars: a light ink pill on a transparent track (it sits on the paper and on the sidebar),
+     without arrows. The color comes only from `--color-ink`, so it follows every theme and every accent without an extra
+     token (test/scrollbars.test.ts). It gets darker when passing over the scrolling area, then over the pill, then
+     when dragging it. Only with a precise pointer: with a finger the system's overlay bars stay (in Chrome for
+     Android a `::-webkit-scrollbar` style would turn them into bars that take up space). With Windows forced colors
+     the system's bars stay. */
+  @media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+    ::-webkit-scrollbar {
+      width: 12px;
+      height: 12px;
+    }
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background-color: transparent;
+    }
+    ::-webkit-scrollbar-button {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+    ::-webkit-scrollbar-thumb {
+      min-width: 32px;
+      min-height: 32px;
+      border: 3px solid transparent;
+      border-radius: 9999px;
+      background-clip: padding-box;
+      background-color: color-mix(in oklab, var(--color-ink) 18%, transparent);
+    }
+    :hover::-webkit-scrollbar-thumb {
+      background-color: color-mix(in oklab, var(--color-ink) 30%, transparent);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      border-width: 2px;
+      background-color: color-mix(in oklab, var(--color-ink) 45%, transparent);
+    }
+    ::-webkit-scrollbar-thumb:active {
+      border-width: 2px;
+      background-color: color-mix(in oklab, var(--color-ink) 58%, transparent);
+    }
+    @media (prefers-contrast: more) {
+      ::-webkit-scrollbar-thumb,
+      :hover::-webkit-scrollbar-thumb {
+        background-color: color-mix(in oklab, var(--color-ink) 55%, transparent);
+      }
+      ::-webkit-scrollbar-thumb:hover,
+      ::-webkit-scrollbar-thumb:active {
+        background-color: color-mix(in oklab, var(--color-ink) 72%, transparent);
+      }
+    }
+  }
+  /* Firefox has no `::-webkit-scrollbar`. In Chromium `scrollbar-color` would turn off the rules above: that is why it sits
+     only where that selector does not exist. */
+  @media (forced-colors: none) {
+    @supports not selector(::-webkit-scrollbar) {
+      * {
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in oklab, var(--color-ink) 30%, transparent) transparent;
+      }
+    }
+  }
+}
+
+/* The theme's shape: the same for every theme (the sketch design/bozzetti/lista-attivita.html), except the sidebar
+   (light or solid) and the sheets' shadow, deeper in dark. Outside the layers on purpose: these rules must win
+   over the components' utilities without rewriting them one by one. Each variable has as its fallback the value that `applyTheme`
+   writes, so before the script sets the choice (and in tests) nothing changes; `test/themes.test.ts` checks that
+   each one is used here or in @theme. */
+
+/* Icons: the theme's stroke and caps. Only those with the default stroke (2): an icon with a deliberately chosen stroke
+   (the check mark, the big "+") keeps it. */
+svg[data-glyph][stroke-width="2"] {
+  stroke-width: var(--icon-stroke, 1.75);
+  stroke-linecap: var(--icon-cap, round);
+  stroke-linejoin: var(--icon-join, round);
+}
+
+/* Solid and bordered buttons: the theme's radius (Park's l2). */
+[data-slot="button"]:is([data-variant="default"], [data-variant="outline"], [data-variant="secondary"], [data-variant="destructive"]) {
+  border-radius: var(--radius-button, 4px);
+}
+[data-slot="badge"] {
+  border-radius: var(--radius-chip, 4px);
+}
+
+/* Nested concentric border radius (R_outer = R_inner + padding, DESIGN.md R7 / Shapes, 2026-11-30):
+   Every padded surface computes its outer corner from `--radius-md` (or `--radius-sm`) plus its padding so arcs share
+   one centre of curvature across all ThemeShape presets (`sharp`, `soft`, `round`) and custom radii. */
+[data-slot="card"] {
+  --surface-pad: 1rem;
+  border-radius: calc(var(--radius-md, 4px) + var(--surface-pad));
+}
+[data-slot="card"][data-pad="xs"] { --surface-pad: 0.25rem; }
+[data-slot="card"][data-pad="sm"] { --surface-pad: 0.5rem; }
+[data-slot="card"][data-pad="md"] { --surface-pad: 0.75rem; }
+[data-slot="card"][data-pad="lg"] { --surface-pad: 1rem; }
+[data-slot="card"][data-pad="xl"] { --surface-pad: 1.5rem; }
+[data-slot="card"][data-pad="2xl"] { --surface-pad: 2rem; }
+[data-slot="card"][data-pad="3xl"] { --surface-pad: 3rem; }
+[data-slot="card"][data-pad="4xl"] { --surface-pad: 4rem; }
+/* A card nested inside another card, dialog or popover inherits l2 so `(l2 + pad) - pad = l2` stays concentric. */
+:is([data-slot="card"], [data-slot="dialog-content"], [data-slot="popover-content"]) [data-slot="card"] {
+  border-radius: var(--radius-md, 4px);
+}
+/* 2px inset around l1 / l2 items. */
+[data-tabs="bold"] [data-slot="toggle-group"] {
+  border-radius: calc(var(--radius-sm, 2px) + 2px);
+}
+[data-slot="graph-view-bar"] {
+  border-radius: calc(var(--radius-md, 4px) + 2px);
+}
+/* 4px (`p-1`) padded lists, menus and rich-text bar. */
+:is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="select-content"], [data-slot="combobox-content"], [data-slot="chips-suggestions"], [data-slot="command-palette"], [data-slot="rich-text"]) {
+  border-radius: calc(var(--radius-md, 4px) + 0.25rem);
+}
+/* 8px (`py-2`, `p-2`, `p-1.5 + 2px border`) padded surfaces. */
+:is([data-slot="file-drop"], [data-scope="toast"][data-part="root"], [data-slot="choice-card"], [data-slot="message"][data-from="user"] [data-slot="message-body"]) {
+  border-radius: calc(var(--radius-md, 4px) + 0.5rem);
+}
+:is([data-slot="chart-tooltip"], [data-slot="graph-words"]) {
+  border-radius: calc(var(--radius-sm, 2px) + 0.5rem);
+}
+/* 10px (`py-2.5`) and 12px (`p-3`) padded surfaces. */
+[data-slot="attachment-item"] {
+  border-radius: calc(var(--radius-md, 4px) + 0.625rem);
+}
+[data-slot="color-match-sample"] {
+  border-radius: calc(var(--radius-md, 4px) + 0.75rem);
+}
+/* Density-coupled prompt box (`--pad-xs` around action buttons). */
+[data-slot="prompt-input"] {
+  border-radius: calc(var(--radius-md, 4px) + var(--pad-xs, 8px));
+}
+/* 16px (`p-4`) padded surfaces and mobile dialogs. */
+:is([data-slot="popover-content"], [data-slot="metric"], [data-slot="note"], [data-slot="swipe-deck-card"], [data-slot="swipe-deck-next"], [data-slot="date-field-content"]) {
+  border-radius: calc(var(--radius-md, 4px) + 1rem);
+}
+[data-slot="dialog-content"]:not([data-slot="command-palette"]) {
+  border-radius: calc(var(--radius-md, 4px) + 1rem);
+}
+@media (min-width: 860px) {
+  [data-slot="dialog-content"]:not([data-slot="command-palette"]) {
+    border-radius: calc(var(--radius-md, 4px) + 1.5rem);
+  }
+}
+@media (max-width: 859px) and (pointer: coarse) {
+  [data-slot="date-field-content"] {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+}
+/* A list that scrolls fades out on the edge where it goes on, never where it ends (`data-scroll-shade`, or
+   `data-scroll-shade="x"` for a row that scrolls sideways): a row cut by the edge reads as "there is more", not as a
+   mistake. The fade follows the list's own scroll (`scroll(self)`); a list that does not scroll has no timeline, so no
+   fade. Where scroll timelines are missing, or with reduced motion, the list is simply cut. */
+@property --shade-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --shade-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes scroll-shade {
+  from { --shade-top: 0px; --shade-bottom: 28px; }
+  10% { --shade-top: 28px; }
+  90% { --shade-bottom: 28px; }
+  to { --shade-top: 28px; --shade-bottom: 0px; }
+}
+@property --shade-left {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --shade-right {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes scroll-shade-x {
+  from { --shade-left: 0px; --shade-right: 28px; }
+  10% { --shade-left: 28px; }
+  90% { --shade-right: 28px; }
+  to { --shade-left: 28px; --shade-right: 0px; }
+}
+/* How the toolkit moves, for what the stylesheet itself moves: three times (Fluent's `faster`, `fast`, `normal`) and
+   the curve of each kind of movement (what enters, what leaves, what changes place or size while staying). At first
+   each kind has its own curve of Fluent's (what enters decelerates, what leaves accelerates, what moves in place eases
+   at both ends); an app chooses the curve and the pace with `applyMotionFeel` (or `MotionProvider`'s `ease` and
+   `pace`), which writes these on the root; what moves by script reads the same choice. */
+:root {
+  --motion-faster: 100ms;
+  --motion-fast: 150ms;
+  --motion-normal: 200ms;
+  --motion-ease-enter: cubic-bezier(0, 0, 0, 1);
+  --motion-ease-leave: cubic-bezier(0.8, 0, 0.78, 1);
+  --motion-ease-move: cubic-bezier(0.33, 0, 0.67, 1);
+  /* The toolkit's spring (`MOTION_SPRING`) as a curve and its time: for what changes place. */
+  --motion-spring: linear(0, 0.045, 0.15, 0.283, 0.42, 0.548, 0.662, 0.756, 0.832, 0.89, 0.934, 0.965, 0.986, 1, 1.008, 1.012, 1.013, 1.013, 1.012, 1.01, 1);
+  --motion-spring-ms: 378ms;
+}
+/* While a theme or a scheme is being put on (`applyTheme` marks the root for two frames), nothing eases: every colour
+   changes on the same frame, instead of the controls fading after the page has already changed. */
+:root[data-theme-swap],
+:root[data-theme-swap] *,
+:root[data-theme-swap] *::before,
+:root[data-theme-swap] *::after {
+  transition: none !important;
+}
+@keyframes surface-leave {
+  to { opacity: 0; }
+}
+@keyframes button-pulse {
+  0% { scale: 1; }
+  40% { scale: 0.96; }
+  100% { scale: 1; }
+}
+@keyframes button-recoil {
+  0%, 100% { translate: 0 0; }
+  25% { translate: -3px 0; }
+  75% { translate: 3px 0; }
+}
+@keyframes count-cue {
+  0% { scale: 1; }
+  40% { scale: 1.12; color: var(--color-accent); }
+  100% { scale: 1; }
+}
+@keyframes item-row-leave {
+  from { opacity: 1; translate: var(--item-exit-from, 0px) 0; }
+  to { opacity: 0; translate: var(--item-exit-to, -12px) 0; }
+}
+@keyframes swipe-detent-pop {
+  0% { scale: 1; }
+  45% { scale: 1.18; }
+  100% { scale: 1; }
+}
+@keyframes icon-stamp {
+  from { opacity: 0; scale: 0.65; }
+  to { opacity: 1; scale: 1; }
+}
+@keyframes toast-countdown {
+  from { scale: 1 1; }
+  to { scale: 0 1; }
+}
+[data-slot="button"][data-interaction="reject"] {
+  border-color: var(--color-destructive);
+}
+/* Hold-to-confirm progress fill inside `Button hold`: linear fill from the inline start while pressed, so the person
+   sees how long remains without a modal dialog (functional progress indicator, works with reduced motion too). */
+[data-slot="button-hold-fill"] {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: currentColor;
+  opacity: 0.16;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform var(--motion-faster) var(--motion-ease-leave);
+}
+:dir(rtl) [data-slot="button-hold-fill"] {
+  transform-origin: right center;
+}
+[data-slot="button"][data-holding] > [data-slot="button-hold-fill"] {
+  transform: scaleX(1);
+  transition: transform var(--hold-ms, 900ms) linear;
+}
+/* Everything below moves only where the app turned motion on (`MotionProvider` marks the root with `data-motion`) and
+   the system allows motion. Zero specificity on the gate (`:where`), so a part's own rule still wins. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Visceral one-shot feedback on buttons (`command` / `onAction`), field validation (`FormField`), and distant cued
+     counts (`Count cue`): never loops, always under 250 ms, gated on motion allowed. */
+  [data-slot="button"][data-interaction="pulse"][data-interaction-motion] {
+    animation: button-pulse var(--motion-fast) var(--motion-ease-move);
+  }
+  [data-slot="button"][data-interaction="reject"][data-interaction-motion],
+  [data-slot="field"][data-error-recoil][data-error-motion] {
+    animation: button-recoil var(--motion-normal) var(--motion-ease-move);
+  }
+  [data-slot="count"][data-cued][data-cue-motion] {
+    display: inline-flex;
+    animation: count-cue var(--motion-normal) var(--motion-ease-enter);
+  }
+  /* What moves with its data rather than after a gesture (DESIGN.md, «Motion»). These parts mark themselves only where
+     the app turned motion on, for them or for the page, so the gate is their own mark, not the root's. */
+  /* A rolling count (`Count rolling`): the new value comes up from below, inside the count's own line. */
+  [data-slot="count"][data-rolling] {
+    display: inline-flex;
+    overflow: clip;
+  }
+  [data-slot="count"][data-rolling] > [data-slot="count-value"] {
+    transition: translate var(--motion-fast) var(--motion-ease-enter);
+    @starting-style {
+      translate: 0 100%;
+    }
+  }
+  /* A live level (`LevelMeter`): each bar eases to its new height in the time of a press, following the data. */
+  [data-slot="level-meter"][data-live] > [data-slot="level-bar"] {
+    transition: scale var(--motion-faster) var(--motion-ease-move);
+  }
+  /* A row added to a moving list (`ItemList animated`) once it is shown comes in: it fades and comes down 4px. The
+     hover background the list draws is not a row. */
+  [data-slot="item-list"][data-entering] > :is(li[data-slot="item-row"], li:has(> [data-slot="item-row"])) {
+    transition:
+      opacity var(--motion-normal) var(--motion-ease-enter),
+      translate var(--motion-normal) var(--motion-ease-enter);
+    @starting-style {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+  /* Three-stage staged exit (`ItemList animated`): Phase 1 leaves (fade + slide), Phase 2 holds the empty void so the
+     eye registers removal, Phase 3 smoothly collapses height + flex gap so every row below glides up together. */
+  [data-slot="item-exit"] {
+    overflow: clip;
+    pointer-events: none;
+    transition:
+      height var(--motion-normal) var(--motion-ease-move),
+      margin-block-end var(--motion-normal) var(--motion-ease-move);
+  }
+  [data-slot="item-exit"][data-direction="left"] {
+    --item-exit-to: calc(var(--item-exit-from, 0px) - 36px);
+  }
+  [data-slot="item-exit"][data-direction="right"] {
+    --item-exit-to: calc(var(--item-exit-from, 0px) + 36px);
+  }
+  [data-slot="item-exit"][data-phase="leave"] > [data-slot="item-exit-inner"] {
+    animation: item-row-leave var(--motion-fast) var(--motion-ease-leave) forwards;
+  }
+  [data-slot="item-exit"][data-phase="hold"] > [data-slot="item-exit-inner"],
+  [data-slot="item-exit"][data-phase="collapse"] > [data-slot="item-exit-inner"] {
+    opacity: 0;
+    visibility: hidden;
+  }
+  [data-slot="item-exit"][data-phase="collapse"] {
+    height: 0;
+    margin-block-end: -0.125rem;
+  }
+  /* Swipeable row (`ItemRow swipe`): spring-back on cancel and crisp detent icon pop when crossing the threshold. */
+  [data-slot="item-row-swipe-fg"]:not([data-dragging]) {
+    transition: translate var(--motion-spring-ms) var(--motion-spring);
+  }
+  [data-slot="item-row-swipe-rail"] {
+    transition:
+      background-color var(--motion-faster) var(--motion-ease-move),
+      color var(--motion-faster) var(--motion-ease-move);
+  }
+  [data-slot="item-row-swipe-rail"][data-armed="true"] [data-slot="item-row-swipe-icon"] {
+    animation: swipe-detent-pop var(--motion-fast) var(--motion-ease-enter);
+  }
+  /* New chip added to `ChipsInput`: subtle tactile pop after first paint. */
+  [data-slot="chips-control"][data-entering] [data-slot="chip"] {
+    transition:
+      opacity var(--motion-fast) var(--motion-ease-enter),
+      scale var(--motion-fast) var(--motion-ease-enter),
+      translate var(--motion-fast) var(--motion-ease-enter),
+      background-color var(--motion-faster) var(--motion-ease-move),
+      border-color var(--motion-faster) var(--motion-ease-move),
+      color var(--motion-faster) var(--motion-ease-move);
+    @starting-style {
+      opacity: 0;
+      scale: 0.92;
+      translate: -4px 0;
+    }
+  }
+  /* DocumentTabs hover-hold close spacer: glides width to 0 when the pointer leaves the tab strip. */
+  [data-slot="document-tab-spacer"] {
+    transition: width var(--motion-normal) var(--motion-ease-move);
+  }
+  /* Quick 3-stage exit (`AttachmentsSection`, `FilterPopover`): fade out, brief hold, smooth height collapse. */
+  [data-slot="staged-exit"] {
+    overflow: clip;
+    pointer-events: none;
+    transition:
+      height var(--motion-normal) var(--motion-ease-move),
+      margin-block-end var(--motion-normal) var(--motion-ease-move);
+  }
+  [data-slot="staged-exit"][data-phase="leave"] > [data-slot="staged-exit-inner"] {
+    animation: item-row-leave var(--motion-fast) var(--motion-ease-leave) forwards;
+  }
+  [data-slot="staged-exit"][data-phase="hold"] > [data-slot="staged-exit-inner"],
+  [data-slot="staged-exit"][data-phase="collapse"] > [data-slot="staged-exit-inner"] {
+    opacity: 0;
+    visibility: hidden;
+  }
+  [data-slot="staged-exit"][data-phase="collapse"] {
+    height: 0;
+  }
+  /* ChipStrip tactile press and post-mount entry. */
+  :where(:root[data-motion]) [data-slot="chip-strip-item"] {
+    transition:
+      background-color var(--motion-faster) var(--motion-ease-move),
+      color var(--motion-faster) var(--motion-ease-move),
+      scale var(--motion-faster) var(--motion-ease-move);
+  }
+  :where(:root[data-motion]) [data-slot="chip-strip-item"]:active {
+    scale: 0.96;
+  }
+  [data-slot="chip-strip"][data-entering] > [data-slot="chip-strip-item"] {
+    transition:
+      opacity var(--motion-fast) var(--motion-ease-enter),
+      scale var(--motion-fast) var(--motion-ease-enter),
+      background-color var(--motion-faster) var(--motion-ease-move),
+      color var(--motion-faster) var(--motion-ease-move);
+    @starting-style {
+      opacity: 0;
+      scale: 0.92;
+    }
+  }
+  /* CopyButton check micro-stamp & Note smooth entrance. */
+  :where(:root[data-motion]) [data-slot="copy-button-icon"][data-copied] {
+    animation: icon-stamp var(--motion-fast) var(--motion-ease-enter);
+  }
+  :where(:root[data-motion]) [data-slot="note"] {
+    transition:
+      opacity var(--motion-normal) var(--motion-ease-enter),
+      translate var(--motion-normal) var(--motion-ease-enter);
+    @starting-style {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+  /* Steps connector glide & done stamp; Progress discrete value glide. */
+  :where(:root[data-motion]) [data-slot="step-line"] {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--color-line);
+  }
+  :where(:root[data-motion]) [data-slot="step-line"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-primary);
+    transition: scale var(--motion-normal) var(--motion-ease-move);
+  }
+  :where(:root[data-motion]) [data-slot="steps"][data-orientation="horizontal"] [data-slot="step-line"]::after {
+    transform-origin: left center;
+    scale: 0 1;
+  }
+  :where(:root[data-motion]):dir(rtl) [data-slot="steps"][data-orientation="horizontal"] [data-slot="step-line"]::after {
+    transform-origin: right center;
+  }
+  :where(:root[data-motion]) [data-slot="steps"][data-orientation="vertical"] [data-slot="step-line"]::after {
+    transform-origin: center top;
+    scale: 1 0;
+  }
+  :where(:root[data-motion]) [data-slot="step-line"][data-lit]::after {
+    scale: 1 1;
+  }
+  :where(:root[data-motion]) [data-slot="step-dot"] {
+    transition:
+      background-color var(--motion-fast) var(--motion-ease-move),
+      color var(--motion-fast) var(--motion-ease-move);
+  }
+  :where(:root[data-motion]) [data-slot="step-dot-mark"][data-done] {
+    animation: icon-stamp var(--motion-fast) var(--motion-ease-enter);
+  }
+  :where(:root[data-motion]) [data-slot="progress-range"] {
+    transition:
+      width var(--motion-normal) var(--motion-ease-move),
+      background-color var(--motion-fast) var(--motion-ease-move);
+  }
+  :where(:root[data-motion]) [data-slot="progress-ring-range"] {
+    transition:
+      stroke-dasharray var(--motion-normal) var(--motion-ease-move),
+      stroke var(--motion-fast) var(--motion-ease-move);
+  }
+  :where(:root[data-motion]) [data-slot="progress-segment"] {
+    transition: background-color var(--motion-fast) var(--motion-ease-move);
+  }
+  /* Three-stage exit on TableBody rows: fade cells -> brief empty row hold -> smooth collapse. */
+  [data-slot="table-row-exit"] {
+    pointer-events: none;
+    transition: border-color var(--motion-normal) var(--motion-ease-move);
+  }
+  [data-slot="table-row-exit"] > td {
+    transition:
+      padding-block var(--motion-normal) var(--motion-ease-move),
+      line-height var(--motion-normal) var(--motion-ease-move),
+      font-size var(--motion-normal) var(--motion-ease-move),
+      height var(--motion-normal) var(--motion-ease-move),
+      border-width var(--motion-normal) var(--motion-ease-move);
+  }
+  [data-slot="table-row-exit"][data-phase="leave"] > td {
+    animation: item-row-leave var(--motion-fast) var(--motion-ease-leave) forwards;
+  }
+  [data-slot="table-row-exit"][data-phase="hold"],
+  [data-slot="table-row-exit"][data-phase="collapse"] {
+    border-color: transparent;
+  }
+  [data-slot="table-row-exit"][data-phase="hold"] > td,
+  [data-slot="table-row-exit"][data-phase="collapse"] > td {
+    opacity: 0;
+    visibility: hidden;
+  }
+  [data-slot="table-row-exit"][data-phase="collapse"] > td {
+    height: 0;
+    padding-block: 0;
+    line-height: 0;
+    font-size: 0;
+    border-bottom-width: 0;
+  }
+  /* Toast swipe spring-back when released before dismiss threshold. */
+  [data-scope="toast"][data-part="root"]:not([data-swiping]) {
+    transition: translate var(--motion-spring-ms) var(--motion-spring);
+  }
+  /* Conversation post-mount message rise & ToolCall completion micro-stamp. */
+  [data-slot="conversation-content"][data-entering] > :is([data-slot="message"], [data-slot="tool-call"], [data-slot="reasoning"]) {
+    transition:
+      opacity var(--motion-normal) var(--motion-ease-enter),
+      translate var(--motion-normal) var(--motion-ease-enter);
+    @starting-style {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+  :where(:root[data-motion]) [data-slot="tool-call-state"]:is([data-status="success"], [data-status="error"]) {
+    animation: icon-stamp var(--motion-fast) var(--motion-ease-enter);
+  }
+
+  /* State changes ease instead of snapping: the fill, the border and the text of a control take the time of a press
+     to reach the state under the pointer. Colours only: the focus ring and keyboard-swept options/menus/tabs never lag. */
+  :where(:root[data-motion]) :where(button, a, input, textarea, [data-slot="switch-control"], [data-slot="slider-thumb"], [data-slot="chip"], [data-part="control"]) {
+    transition-property: background-color, border-color, color;
+    transition-duration: var(--motion-faster);
+    transition-timing-function: var(--motion-ease-move);
+  }
+
+  /* The line under the chosen view of a bar, under a theme with bold tabs (`data-tabs="bold"`, toolbar.tsx), grows
+     from its middle and shrinks back. Without that theme its scale never changes, so nothing moves. */
+  :where(:root[data-motion]) [data-slot="toolbar-tab"]::after {
+    transition: scale var(--motion-normal) var(--motion-ease-enter);
+  }
+
+  /* The sidebar shrinks to its rail and widens again: its width eases, and labels crossfade cleanly on expand. */
+  :where(:root[data-motion]) :where([data-slot="sidebar"]) {
+    transition: width var(--motion-normal) var(--motion-ease-move);
+  }
+  :where(:root[data-motion]) [data-slot="sidebar"] :is([data-slot="nav-item-label"], [data-slot="sidebar-group-heading"], [data-slot="sidebar-header"], [data-slot="sidebar-footer"]) {
+    transition:
+      opacity var(--motion-fast) var(--motion-ease-enter),
+      translate var(--motion-fast) var(--motion-ease-enter);
+    @starting-style {
+      opacity: 0;
+      translate: -4px 0;
+    }
+  }
+
+  /* What opens in place after the reader's press (`data-reveal`: internal/reveal.ts) glides open and shut: its height
+     eases to and from its own, and it fades. Where a height cannot ease to `auto` (`interpolate-size`), it only
+     fades; the element is the same either way. `display` waits for the end, so what closes is seen closing. */
+  /* On the root, and inherited: it has to hold before the element starts to change, not from the change on. */
+  :where(:root[data-motion]) {
+    interpolate-size: allow-keywords;
+  }
+  :where(:root[data-motion]) [data-reveal=""] {
+    overflow: clip;
+    /* In a column of a flex box a part is never shorter than what it holds, unless told so. */
+    min-height: 0;
+    transition:
+      height var(--motion-normal) var(--motion-ease-move),
+      padding-block var(--motion-normal) var(--motion-ease-move),
+      opacity var(--motion-normal) var(--motion-ease-move),
+      display var(--motion-normal) allow-discrete;
+    @starting-style {
+      height: 0;
+      padding-block: 0;
+      opacity: 0;
+    }
+  }
+  :where(:root[data-motion]) [data-reveal=""] > * {
+    transition: translate var(--motion-normal) var(--motion-ease-move);
+    @starting-style {
+      translate: 0 -4px;
+    }
+  }
+  :where(:root[data-motion]) [data-reveal=""]:is([hidden], [data-state="closed"]) {
+    height: 0;
+    padding-block: 0;
+    opacity: 0;
+  }
+  :where(:root[data-motion]) [data-reveal=""]:is([hidden], [data-state="closed"]) > * {
+    translate: 0 -4px;
+  }
+  /* A region beside the page that the app opens and closes (the inspector, docked) slides in from the end and out to
+     it: it keeps its width, so what is in it does not wrap again on the way, and the page takes the room it leaves. */
+  :where(:root[data-motion]) [data-reveal="side"] {
+    transition:
+      margin-inline-end var(--motion-normal) var(--motion-ease-move),
+      opacity var(--motion-normal) var(--motion-ease-move),
+      display var(--motion-normal) allow-discrete;
+    @starting-style {
+      margin-inline-end: -18.75rem;
+      opacity: 0;
+    }
+  }
+  :where(:root[data-motion]) [data-reveal="side"][hidden] {
+    margin-inline-end: -18.75rem;
+    opacity: 0;
+  }
+  /* Docked beside the sidebar (`inspectorAt="sidebar"`) it slides in from the start instead, and out to it. */
+  :where(:root[data-motion]) [data-reveal="side"][data-inspector-at="sidebar"] {
+    transition:
+      margin-inline-start var(--motion-normal) var(--motion-ease-move),
+      opacity var(--motion-normal) var(--motion-ease-move),
+      display var(--motion-normal) allow-discrete;
+    @starting-style {
+      margin-inline-start: -18.75rem;
+      margin-inline-end: 0;
+      opacity: 0;
+    }
+  }
+  :where(:root[data-motion]) [data-reveal="side"][data-inspector-at="sidebar"][hidden] {
+    margin-inline-start: -18.75rem;
+    margin-inline-end: 0;
+  }
+  /* A panel the person changed to (a tab's) fades in, from the side of its tab; the one it takes the place of is gone
+     at once. */
+  :where(:root[data-motion]) [data-reveal="fade"] {
+    transition:
+      opacity var(--motion-fast) var(--motion-ease-enter),
+      translate var(--motion-fast) var(--motion-ease-enter);
+    @starting-style {
+      opacity: 0;
+    }
+    /* From the side of the tab pressed, by the short way of a card (8px). */
+    &[data-from="end"] { @starting-style { translate: 8px 0; } }
+    &[data-from="start"] { @starting-style { translate: -8px 0; } }
+    &:dir(rtl)[data-from="end"] { @starting-style { translate: -8px 0; } }
+    &:dir(rtl)[data-from="start"] { @starting-style { translate: 8px 0; } }
+  }
+  /* Wizard step change: clear 16px directional slide along the step order (honours both root MotionProvider and local `animated`). */
+  :is(:where(:root[data-motion]) [data-slot="wizard-body"][data-reveal="fade"], [data-slot="wizard-body"][data-wizard-motion][data-reveal="fade"]) {
+    transition:
+      opacity var(--motion-normal) var(--motion-ease-enter),
+      translate var(--motion-normal) var(--motion-ease-enter);
+    @starting-style {
+      opacity: 0;
+    }
+    &[data-from="end"] { @starting-style { translate: 16px 0; } }
+    &[data-from="start"] { @starting-style { translate: -16px 0; } }
+    &:dir(rtl)[data-from="end"] { @starting-style { translate: -16px 0; } }
+    &:dir(rtl)[data-from="start"] { @starting-style { translate: 16px 0; } }
+  }
+
+  /* A surface that closes leaves as it came, in the short time of what leaves: it fades, and a sheet goes back
+     towards its edge. (Its entrance is the script's, which knows the side it opens from.) Ark keeps it in the page
+     while its closed state runs (`data-state="closed"`). */
+  :where(:root[data-motion]) :where([data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="select-content"], [data-slot="tooltip-content"]) {
+    transition:
+      opacity var(--motion-faster) var(--motion-ease-leave),
+      translate var(--motion-fast) var(--motion-ease-leave),
+      scale var(--motion-fast) var(--motion-ease-enter);
+  }
+  /* Anchor-origin micro-scale bloom on floating menus, popovers, selects, comboboxes and date cards. */
+  :where(:root[data-motion]) :where([data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="select-content"], [data-slot="combobox-content"], [data-slot="date-field-content"]) {
+    transform-origin: var(--transform-origin, top center);
+    @starting-style {
+      scale: 0.97;
+    }
+  }
+  :where(:root[data-motion]) :is([data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="select-content"], [data-slot="tooltip-content"])[data-state="closed"] {
+    opacity: 0;
+  }
+  :where(:root[data-motion]) :is([data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="select-content"])[data-state="closed"] {
+    scale: 0.98;
+  }
+  /* Spotlight-style subtle scale settle on CommandPalette. */
+  :where(:root[data-motion]) [data-slot="command-palette"] {
+    transform-origin: top center;
+    transition:
+      opacity var(--motion-fast) var(--motion-ease-enter),
+      translate var(--motion-fast) var(--motion-ease-enter),
+      scale var(--motion-fast) var(--motion-ease-enter);
+    @starting-style {
+      opacity: 0;
+      translate: 0 -6px;
+      scale: 0.98;
+    }
+  }
+  :where(:root[data-motion]) [data-slot="command-palette"][data-state="closed"] {
+    opacity: 0;
+    scale: 0.98;
+    transition-duration: var(--motion-faster);
+    transition-timing-function: var(--motion-ease-leave);
+  }
+  /* Menu check/radio indicator micro-stamp when checked. */
+  :where(:root[data-motion]) [data-slot="dropdown-menu-indicator"][data-state="checked"] {
+    animation: icon-stamp var(--motion-fast) var(--motion-ease-enter);
+  }
+  :where(:root[data-motion]) [data-slot="dialog-content"][data-state="closed"] {
+    translate: 0 6px;
+  }
+  /* A sheet goes back to its edge and is seen all the way there: it fades for as long as it travels. */
+  :where(:root[data-motion]) [data-slot="sheet-content"][data-state="closed"] {
+    transition-duration: var(--motion-fast);
+    &[data-side="right"] { translate: 32px 0; }
+    &[data-side="left"] { translate: -32px 0; }
+    &:dir(rtl)[data-side="right"] { translate: -32px 0; }
+    &:dir(rtl)[data-side="left"] { translate: 32px 0; }
+    &[data-side="top"] { translate: 0 -32px; }
+    &[data-side="bottom"] { translate: 0 32px; }
+  }
+  /* The lists and the card that Ark draws (a combo box's, the suggestions of the labels, the calendar) leave the same
+     way: Ark keeps one in the page while an animation of its closed state runs, so their fade is one, played once. */
+  :where(:root[data-motion]) :is([data-slot="combobox-content"], [data-slot="chips-suggestions"], [data-slot="date-field-content"])[data-state="closed"] {
+    animation: surface-leave var(--motion-faster) var(--motion-ease-leave) forwards;
+  }
+  /* The veil behind a window or a sheet fades in and out with it. */
+  :where(:root[data-motion]) :where([data-slot="dialog-overlay"], [data-slot="sheet-overlay"]) {
+    transition: opacity var(--motion-fast) var(--motion-ease-move);
+    @starting-style { opacity: 0; }
+  }
+  :where(:root[data-motion]) :is([data-slot="dialog-overlay"], [data-slot="sheet-overlay"])[data-state="closed"] {
+    opacity: 0;
+  }
+  /* A pair leaves on one clock: the veil of a window is gone with the window, the veil of a sheet with the sheet. */
+  :where(:root[data-motion]) [data-slot="dialog-overlay"][data-state="closed"] {
+    transition: opacity var(--motion-faster) var(--motion-ease-leave);
+  }
+  :where(:root[data-motion]) [data-slot="sheet-overlay"][data-state="closed"] {
+    transition: opacity var(--motion-fast) var(--motion-ease-leave);
+  }
+
+  /* SheetPile: a sheet rising (a view transition the part starts only with motion on; it marks the root while it
+     runs, and its sheets with the classes below). One motion: the sheet pressed rises from its head on the toolkit's
+     spring and unveils its page (its box grows, clipped, the page's top travelling on its top edge) over the page
+     left, which fades where it is; a head that arrives at the foot comes up into its place; the frame behind changes
+     at once, so nothing shows through between the two pages. */
+  :root[data-sheet-pile]::view-transition-old(root) {
+    display: none;
+  }
+  :root[data-sheet-pile]::view-transition-new(root) {
+    animation: none;
+  }
+  ::view-transition-group(*.sigrid-sheet) {
+    overflow: clip;
+    border-radius: 1.375rem 1.375rem 0 0;
+    animation-duration: var(--motion-spring-ms);
+    animation-timing-function: var(--motion-spring);
+  }
+  /* The rising sheet is opaque while its page fades in on it, in front of the head it covered; one that another head
+     covered rises from behind it, cut where it was covered. */
+  ::view-transition-group(*.sigrid-sheet-rising) {
+    background: var(--color-paper);
+  }
+  /* The argument takes a name and classes, never a `:not()`: the sheet that rises in front has a class of its own. */
+  ::view-transition-group(*.sigrid-sheet-front) {
+    z-index: 1;
+  }
+  ::view-transition-old(*.sigrid-sheet-covered) {
+    clip-path: inset(0 0 14px 0);
+  }
+  ::view-transition-old(*.sigrid-sheet) {
+    animation: surface-leave var(--motion-faster) var(--motion-ease-leave) both;
+  }
+  ::view-transition-new(*.sigrid-sheet-rising) {
+    animation: sheet-pile-in var(--motion-fast) var(--motion-ease-enter) calc(var(--motion-faster) / 2) both;
+  }
+  ::view-transition-new(*.sigrid-sheet):only-child {
+    animation: sheet-pile-head var(--motion-spring-ms) var(--motion-spring) both;
+  }
+  ::view-transition-old(*.sigrid-sheet-left) {
+    animation: surface-leave var(--motion-faster) var(--motion-ease-leave) both;
+  }
+
+  /* Tactile press feedback on stacked sheet heads, floating pill bar items and focus card round actions. */
+  :where(:root[data-motion]) :where([data-slot="sheet-pile-head"], [data-slot="pill-bar-item"], [data-slot="pill-bar-action"], [data-slot="focus-card-action"]) {
+    transition-property: background-color, border-color, color, scale;
+    transition-duration: var(--motion-faster);
+    transition-timing-function: var(--motion-ease-move);
+  }
+  :where(:root[data-motion]) [data-slot="sheet-pile-head"]:active {
+    scale: 0.985;
+  }
+  :where(:root[data-motion]) :is([data-slot="pill-bar-item"], [data-slot="pill-bar-action"], [data-slot="focus-card-action"]):active {
+    scale: 0.96;
+  }
+}
+
+/* SheetPile heads: stacked overlapping sheets at the foot, with large top corners, an upward shadow and distinct
+   tones derived from the active theme so each step reads apart at a glance. */
+[data-slot="sheet-pile-head"] {
+  min-height: 4.375rem;
+  padding-block: 0.75rem 1.5rem;
+  padding-left: max(1.125rem, var(--safe-area-inset-left, 0px));
+  padding-right: max(1.125rem, var(--safe-area-inset-right, 0px));
+  margin-bottom: -0.875rem;
+  border-radius: 1.375rem 1.375rem 0 0;
+  box-shadow: 0 -4px 16px color-mix(in srgb, var(--color-drop) 16%, transparent), 0 -1px 3px color-mix(in srgb, var(--color-drop) 10%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-line) 75%, transparent);
+}
+[data-slot="sheet-pile-head"] > svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+[data-slot="sheet-pile-title"] {
+  font-size: 1.0625rem;
+  line-height: 1.2;
+}
+[data-slot="sheet-pile-head"][data-tone="paper"] {
+  background-color: var(--color-raised);
+}
+[data-slot="sheet-pile-head"][data-tone="soft"] {
+  background-color: color-mix(in oklab, var(--color-accent-soft) 65%, var(--color-paper));
+}
+[data-slot="sheet-pile-head"][data-tone="accent"] {
+  background-color: var(--color-selected);
+}
+[data-slot="sheet-pile-head"][data-last] {
+  margin-bottom: 0;
+  min-height: 3.75rem;
+  padding-bottom: calc(0.875rem + var(--safe-area-max-inset-bottom, 0px));
+}
+[data-slot="sheet-pile-count"] {
+  background-color: var(--color-selected-ink);
+  color: var(--color-raised);
+}
+[data-slot="sheet-pile-count"] [data-slot="count"] {
+  color: inherit;
+  font-size: 0.8125rem;
+}
+[data-scheme="dark"] [data-slot="sheet-pile-head"] {
+  box-shadow: 0 -4px 18px color-mix(in srgb, var(--color-drop) 45%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 12%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-scheme]) [data-slot="sheet-pile-head"] {
+    box-shadow: 0 -4px 18px color-mix(in srgb, var(--color-drop) 45%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 12%, transparent);
+  }
+}
+
+/* PillBar: floating pill navigator with container-driven icon hiding and physical safe-area insets. */
+[data-slot="pill-bar"] {
+  container-type: inline-size;
+  padding-left: max(0.75rem, var(--safe-area-inset-left, 0px));
+  padding-right: max(0.75rem, var(--safe-area-inset-right, 0px));
+  padding-bottom: calc(0.625rem + var(--safe-area-max-inset-bottom, 0px));
+}
+[data-slot="pill-bar-item"] {
+  font-size: 0.8125rem;
+}
+[data-slot="pill-bar-item"] svg,
+[data-slot="pill-bar-action"] svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+[data-slot="pill-bar-item"][aria-current="page"] {
+  color: var(--color-raised);
+}
+[data-slot="pill-bar-item"][aria-current="page"]:not(:has([data-slot="highlight"])),
+[data-slot="pill-bar-item"][aria-current="page"] [data-slot="highlight"] {
+  background-color: var(--color-selected-ink);
+}
+[data-slot="pill-bar-item"][aria-current="page"] [data-slot="count"] {
+  color: var(--color-selected);
+}
+@container (max-width: 359px) {
+  [data-slot="pill-bar-item"] svg {
+    display: none;
+  }
+}
+
+/* FocusCard: prominent concentric surface (`R_outer = R_inner + 18px`) with overhanging circular actions. */
+[data-slot="focus-card"] {
+  border-radius: calc(var(--radius-md, 4px) + 1.125rem);
+  padding: 1.125rem;
+}
+[data-slot="focus-card"][data-has-actions] {
+  padding-bottom: 3.125rem;
+}
+[data-slot="focus-card"][data-tone="accent"] {
+  background-color: var(--color-selected);
+}
+[data-slot="focus-card"][data-tone="soft"] {
+  background-color: color-mix(in oklab, var(--color-accent-soft) 65%, var(--color-paper));
+}
+[data-slot="focus-card"][data-tone="quiet"] {
+  background-color: var(--color-paper-2);
+}
+[data-slot="focus-card-title"] {
+  font-size: 1.6875rem;
+  line-height: 1.16;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+[data-slot="focus-card"] textarea {
+  border-radius: var(--radius-md, 4px);
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+[data-slot="focus-card-art"] {
+  margin-top: 0.75rem;
+  color: var(--color-accent);
+}
+[data-slot="focus-card-art"] svg {
+  display: block;
+  width: 100%;
+  height: 5.375rem;
+}
+[data-slot="focus-card-actions"] {
+  margin-top: -2.125rem;
+}
+[data-slot="focus-card-action"] {
+  width: 3.25rem;
+  height: 3.25rem;
+}
+[data-slot="focus-card-action"] svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+[data-slot="focus-card-action"][data-primary] {
+  width: 4.5rem;
+  height: 4.5rem;
+}
+[data-slot="focus-card-action"][data-primary] svg {
+  width: 1.875rem;
+  height: 1.875rem;
+  stroke-width: 2.2;
+}
+[data-slot="focus-card-action"][data-pressed] {
+  background-color: var(--color-selected-ink);
+  color: var(--color-raised);
+}
+
+/* Empty: optional editorial illustration above the title. */
+[data-slot="empty-art"] svg {
+  display: block;
+  width: 13.75rem;
+  height: 7.5rem;
+}
+
+/* Bottom Sheet: rounded top corners, viewport cap and safe-area floor for mobile sheets. */
+[data-slot="sheet-content"][data-side="bottom"] {
+  border-radius: 1.375rem 1.375rem 0 0;
+  max-height: 85dvh;
+  overflow-y: auto;
+  padding-top: 0.75rem;
+  padding-bottom: var(--safe-area-max-inset-bottom, 0px);
+}
+
+/* ChipStrip: single-line horizontally scrolling picker strip; bleeds to FocusCard edges. */
+[data-slot="chip-strip"]::-webkit-scrollbar {
+  display: none;
+}
+[data-slot="chip-strip-item"] {
+  font-size: 0.8125rem;
+}
+[data-slot="chip-strip-item"][aria-pressed="true"] {
+  background-color: var(--color-selected-ink);
+  color: var(--color-raised);
+}
+[data-slot="focus-card"] [data-slot="chip-strip"] {
+  margin-inline: -1.125rem;
+  padding-inline: 1.125rem;
+}
+
+/* In dark mode active pills, badges and chips keep the calmer primary fill instead of inverting to light selected-ink. */
+[data-scheme="dark"] [data-slot="sheet-pile-count"],
+[data-scheme="dark"] [data-slot="chip-strip-item"][aria-pressed="true"],
+[data-scheme="dark"] [data-slot="focus-card-action"][data-pressed],
+[data-scheme="dark"] [data-slot="pill-bar-item"][aria-current="page"]:not(:has([data-slot="highlight"])),
+[data-scheme="dark"] [data-slot="pill-bar-item"][aria-current="page"] [data-slot="highlight"] {
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+}
+[data-scheme="dark"] [data-slot="pill-bar-item"][aria-current="page"],
+[data-scheme="dark"] [data-slot="pill-bar-item"][aria-current="page"] [data-slot="count"] {
+  color: var(--color-primary-foreground);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-scheme]) [data-slot="sheet-pile-count"],
+  :root:not([data-scheme]) [data-slot="chip-strip-item"][aria-pressed="true"],
+  :root:not([data-scheme]) [data-slot="focus-card-action"][data-pressed],
+  :root:not([data-scheme]) [data-slot="pill-bar-item"][aria-current="page"]:not(:has([data-slot="highlight"])),
+  :root:not([data-scheme]) [data-slot="pill-bar-item"][aria-current="page"] [data-slot="highlight"] {
+    background-color: var(--color-primary);
+    color: var(--color-primary-foreground);
+  }
+  :root:not([data-scheme]) [data-slot="pill-bar-item"][aria-current="page"],
+  :root:not([data-scheme]) [data-slot="pill-bar-item"][aria-current="page"] [data-slot="count"] {
+    color: var(--color-primary-foreground);
+  }
+}
+@keyframes sheet-pile-in {
+  from { opacity: 0; }
+}
+@keyframes sheet-pile-head {
+  from { translate: 0 100%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-scroll-shade] {
+    mask-image: linear-gradient(to bottom, transparent, black var(--shade-top), black calc(100% - var(--shade-bottom)), transparent);
+    animation: scroll-shade linear both;
+    animation-timeline: scroll(self);
+  }
+  [data-scroll-shade="x"] {
+    mask-image: linear-gradient(to right, transparent, black var(--shade-left), black calc(100% - var(--shade-right)), transparent);
+    animation: scroll-shade-x linear both;
+    animation-timeline: scroll(self inline);
+  }
+  /* Functional Undo countdown indicator on timed toasts: linear progress tied to durationMs, pauses while hovered/focused. */
+  [data-slot="toast-progress"] {
+    transform-origin: left center;
+    animation: toast-countdown var(--toast-duration, 6000ms) linear forwards;
+  }
+  :dir(rtl) [data-slot="toast-progress"] {
+    transform-origin: right center;
+  }
+  [data-slot="toast-progress"][data-paused],
+  [data-paused] [data-slot="toast-progress"] {
+    animation-play-state: paused;
+  }
+}
+/* Keep scrolling rows clear behind the floating PillBar without gradients (DESIGN.md must-avoid). */
+[data-slot="pill-bar"]::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 100%;
+  z-index: -1;
+  background-color: var(--color-paper);
+  pointer-events: none;
+}
+/* With Windows forced colors (high-contrast themes) Tailwind's focus ring is a shadow and disappears, and
+   `outline-none` also removes the outline: here the outline comes back, in the system color. Outside the layers, so that it
+   wins over the utilities (`outline-none` sits in `@layer utilities`). */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
+/* Glass (`ThemeDef.material: 'glass'`, which `applyTheme` writes as `data-material="glass"` on the document's root): the
+   window's own material shows through the ground of the page. The toolkit draws no blur: the host gives a window that
+   is transparent, with the system's acrylic behind it; in a browser tab what shows is the browser's own canvas.
+   - the page (`html`) paints nothing and `body` is the ground: `--glass-ground`, one of the theme's backgrounds made as
+     thin as what is drawn on it allows (`glassGround` in src/theme-engine.ts: text 4.5:1, the control border and the
+     user's colours 3:1, over a white and a black desktop behind an acrylic that keeps half of it);
+   - the frame paints no ground of its own, so the title bar, the bars and a sidebar in the content's colours sit on
+     that one ground; a sidebar with colours of its own keeps its column (its inks are held on its colour only);
+   - the work area is the paper, opaque, unless the palette states its glass (`Surfaces.glass.sheet`, `--glass-sheet`):
+     parts inside it paint the paper to cover what scrolls under them, and a frame, a bar or a sidebar inside it is a
+     sample, drawn as without glass;
+   - what opens over the page is opaque, unless the palette states its glass (`Surfaces.glass.float`, `--glass-float`,
+     with `data-float="glass"` on the root): then menus, lists, popovers and dialogs take it. Sheets, the sidebar as a
+     drawer, notices and hints are never named here: opaque.
+   A palette that states the ground (`Surfaces.glass.ground`) gives `--glass-ground` its own colour; the engine raises
+   the opacity of a stated level where its text would fall short (`glassLevels`).
+   Opaque again with forced colours and where the person asked for less transparency; an engine that cannot tell
+   (it has no `prefers-reduced-transparency`) draws opaque too. Outside the layers, to win over the utilities
+   (test/glass.test.ts). */
+@media (forced-colors: none) and (prefers-reduced-transparency: no-preference) {
+  :root[data-material="glass"] {
+    background-color: transparent;
+  }
+  :root[data-material="glass"] body {
+    background-color: var(--glass-ground, var(--color-paper));
+  }
+  :root[data-material="glass"] :is([data-slot="app-shell"], [data-slot="title-bar"]):not([data-slot="app-shell-work"] *),
+  :root[data-material="glass"]:not([data-sidebar="own"]) [data-slot="sidebar"]:not([data-slot="app-shell-work"] *) {
+    background-color: transparent;
+  }
+  :root[data-material="glass"] [data-slot="app-shell-work"] {
+    background-color: var(--glass-sheet, var(--color-paper));
+  }
+  :root[data-material="glass"][data-float="glass"] :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="select-content"], [data-slot="combobox-content"], [data-slot="popover-content"], [data-slot="date-field-content"], [data-slot="dialog-content"]) {
+    background-color: var(--glass-float, var(--color-raised));
+  }
+}
+
+/* Clear (`ThemeDef.material: 'clear'`, `data-material="clear"` on the root): the page paints no ground, so a window of its own that is
+   transparent shows the desktop around the one part it holds (a notice card with its own surface). Not under glass, whose ground is
+   the window's material. Outside the layers, to win over `body`'s ground. */
+:root[data-material="clear"],
+:root[data-material="clear"] body {
+  background-color: transparent;
+}
+
+/* The chosen tab of a strip joined to the sheet (`DocumentTabs` attached, src/layout/document-tabs.tsx) is cut from the
+   work area's own surface: where the palette states the work area's glass (`--glass-sheet`, which the engine writes for
+   a glass theme only) the tab paints that glass too, as the work area does (above); elsewhere it is the paper its class
+   already paints. Under the same gate as glass, and outside the layers, to win over that class as the work area's rule
+   does. Its corners into the sheet are not drawn under glass (the tab's own classes): two thin layers would show a seam. */
+@media (forced-colors: none) and (prefers-reduced-transparency: no-preference) {
+  [data-slot="document-tabs"][data-appearance="attached"] [data-slot="document-tab"][data-selected] {
+    background-color: var(--glass-sheet, var(--color-paper));
+  }
+}
+
+/* The measures of the layout parts (layout.tsx): the columns of `Grid`, each at least its `min` wide and as many as the
+   width holds (`auto-fit` stretches a sparse row across the width; `-fill` keeps empty tracks so a sparse row matches full rows);
+   the height `ScrollArea bounded` never passes, about half of what the person sees now (`--app-height`, below); the
+   widest the body of a page (`Page`) grows, DESIGN.md's `content-max`. */
+@layer theme {
+  :root {
+    --grid-columns-sm: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+    --grid-columns-md: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+    --grid-columns-lg: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+    --grid-columns-sm-fill: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
+    --grid-columns-md-fill: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+    --grid-columns-lg-fill: repeat(auto-fill, minmax(min(24rem, 100%), 1fr));
+    --scroll-bounded: calc(var(--app-height) * 0.48);
+    --content-max: 1152px;
+  }
+}
+
+/* The heights a screen is laid out to, and the room the device keeps at its edges (docs/mobile.md, «Heights and
+   orientation»). A height is the host's, never a guess:
+   - `--app-height` is what the person sees: `useAppHeight` (which `AppShell` runs by itself) writes it in px from
+     `visualViewport`, so it follows the browser's bars, the keyboard, a rotation and a window resized; until a script
+     writes it, and where none does, it is `100dvh`. Never `100vh`: with the address bar showing, that is taller than
+     the screen, and a page that fits still scrolls.
+   - `--safe-area-max-inset-bottom` is the most the device keeps at the foot (the gesture bar, the home indicator). From
+     Chrome 135 on Android a page with `viewport-fit=cover` is drawn under that bar, and the bar slides away while the
+     page scrolls: `env(safe-area-inset-bottom)` then changes while the page scrolls, so it must never size anything (a
+     height that changes with the scroll is a page that scrolls by itself, and Chrome then does not slide the bar).
+     Room is kept with the maximum, which does not change; where the browser has no maximum, the live inset, then 0.
+   - the other three sides do not slide: their insets are the device's own (the notch, a phone lying down).
+   - `--fit-height` is a screen that must fit, outside a frame: what the person sees less the room kept at the foot
+     (`--bottom-bar-room`, which an app with a bar of its own sets; `AppShell` writes it for what it keeps there). */
+@layer theme {
+  :root {
+    --app-height: 100dvh;
+    --safe-area-max-inset-bottom: env(safe-area-max-inset-bottom, env(safe-area-inset-bottom, 0px));
+    --safe-area-inset-top: env(safe-area-inset-top, 0px);
+    --safe-area-inset-left: env(safe-area-inset-left, 0px);
+    --safe-area-inset-right: env(safe-area-inset-right, 0px);
+    --fit-height: calc(var(--app-height) - var(--bottom-bar-room, 0px));
+  }
+}
+
+/* `short:` is a window under 500px tall: a phone lying down, a window shrunk in height (`SHORT` in media.ts). There the
+   frame keeps its bars thin: the bottom bar is 44px and its views put the word beside the icon. */
+@custom-variant short (@media (height < 500px));
+
+/* A page that must fit one screen (`Page fit`) does not move while it is shown: no bounce, no pull to refresh, no glow
+   at its edges (a document that cannot scroll still shows them). */
+@layer base {
+  html:has([data-slot="page"][data-fit]) {
+    overscroll-behavior-y: none;
+  }
+}
+
+/* The titles' font role (DESIGN.md: three font roles), written by `applyHeadingFont` on an element. Unset, a title is
+   the interface font at 600, as before the role. Read where it is used, not declared in `@theme`, so a font put on an
+   element reaches the titles inside it. */
+@utility font-heading {
+  font-family: var(--font-heading, var(--font-sans));
+  font-weight: var(--font-heading-weight, 600);
+}
+
+/* The system's font as the interface font (`SYSTEM_FONT`, written by `applyFont` as `data-font`): the monospace of
+   keys and code is the system's own too, Cascadia where it is. Nothing is shipped or fetched. Outside the layers, so
+   it wins over the `@theme` value on the same element. */
+[data-font="system"] {
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+}

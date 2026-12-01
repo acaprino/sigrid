@@ -1,0 +1,531 @@
+// Park UI (MIT) button 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/button.ts)
+// A plain `<button>` with `type="button"` by default and `asChild` via Ark UI's `ark.button` factory (`@ark-ui/react/factory`,
+// which merges classes, styles, handlers and ref). Our variant and size names stay (the ones the package uses).
+// From Park's `button` recipe comes the form: l2 corners, and its variants and sizes under our names. The label is
+// medium (Park's is semibold: lighter here).
+// Variants: `default` is Park's solid, `secondary` its subtle in the neutral gray, `outline` its outline (with the 3:1
+// control border), `ghost` its plain, `destructive` its subtle in red; `link` is ours. A neutral subtle chip is
+// `QUIET_CHIP` below, for an app's chips: it is not a public variant.
+// Sizes: `default`, `sm` and `xs` are 36, 32 and 28px at normal density, one 4px step under Park's md, sm and xs (40, 36
+// and 32px, which is the large density); `lg` is the default height with a 16px label; the `icon-*` sizes are the same
+// heights, square; `inline` is a link in a line of text or in a cell, with no padding and no height of its own. Colors are the theme engine's
+// tokens, not Park's palettes. Focus: the toolkit's ring (`lib/focus.ts`, R8).
+// A button that is a switch (Details open or not, in a panel's header) says so with `aria-pressed`: on, it has the selection tint and
+// its ink, as the toolbar's switch has. A button that is not one says nothing and looks as before.
+// The variant `secondary` is Park's subtle in the neutral gray (R4: no border and shadow together).
+// Motion, only with `animated` true and without prefers-reduced-motion: the button goes down a little while pressed
+// (`tapScale`) and, if asked, grows under the pointer (`hoverScale`). The gestures are attached to the `<button>` that is
+// already there (`pressable` in `motion-impl`), so the element is the same with animations on or off and nothing
+// remounts when the Motion chunk arrives. With `animated` false the DOM is the same as before.
+// Park's `loading` state, without its spinner (the owner's decision of 2026-11-20: no looping animation, as the
+// attachment viewer): a busy button keeps its size and its place, is `aria-busy` and `aria-disabled` (it keeps focus,
+// unlike `disabled`), ignores clicks and the pointer, and may show the caller's `loadingText` ("Saving…") in place of
+// its label. With `loadingText` the label and the loading text share one grid cell (`SwapLabel`), so the width is the
+// wider of the two before, during and after the wait.
+import * as React from "react"
+import { cva, type VariantProps } from "class-variance-authority"
+import { ark } from "@ark-ui/react/factory"
+import { cn } from "../lib/utils"
+import { FOCUS_RING } from "../lib/focus"
+import { useMotion, useMotionAllowed } from "../internal/motion"
+import { useInteractionBridge, type InteractionTone, type InteractionUndo, type SigridCommandId, type SigridCueId } from "../internal/interaction"
+import { useMergedRef } from "../lib/refs"
+import { SwapLabel } from "../internal/swap-label"
+
+const isPromiseLike = (value: unknown): value is PromiseLike<unknown> =>
+  typeof value === "object" && value !== null && "then" in value && typeof (value as { then?: unknown }).then === "function"
+
+const PULSE_MS = 150
+const REJECT_MS = 220
+const CONFIRM_MS = 900
+const HOLD_DEFAULT_MS = 900
+const HOLD_MIN_MS = 250
+const HOLD_MAX_MS = 5000
+const NOOP = () => {}
+const SERVER_VERSION = () => 0
+
+function resolveHoldMs(hold: boolean | number | undefined): number {
+  if (hold === true) return HOLD_DEFAULT_MS
+  if (typeof hold === "number" && Number.isFinite(hold) && hold > 0) {
+    return Math.min(HOLD_MAX_MS, Math.max(HOLD_MIN_MS, Math.round(hold)))
+  }
+  return 0
+}
+
+const buttonVariants = cva(
+  cn(
+    "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap touch-area disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-pressed:bg-selected aria-pressed:text-selected-ink [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:opacity-80 hover:[&_svg]:opacity-100 focus-visible:[&_svg]:opacity-100 aria-pressed:[&_svg]:opacity-100 [&_svg:not([class*='size-'])]:size-4",
+    FOCUS_RING
+  ),
+  {
+    variants: {
+      variant: {
+        // Park solid.
+        default: "bg-primary text-primary-foreground hover:bg-accent-hover",
+        // Park solid, in red: a destructive action is a filled red button (the owner's design of 2026-11-22).
+        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+        // Park outline: a border, no fill; a quiet fill under the pointer. The border is the light divider colour, as
+        // on fields and selects (the owner's design of 2026-11-22): the label says it is a button, not the border.
+        // Under a theme with strong control borders (`ThemeDef.controls`) it is the control border, as on a field
+        // (`STRONG_BORDER` in lib/field.ts, written out here because Tailwind reads the classes as they are written).
+        outline: "border border-line text-ink hover:bg-ink/4 active:bg-ink/6 [:where([data-controls=strong])_&]:border-input",
+        // Park subtle, in the neutral gray: a quiet fill, no border and no shadow (R4: a control has a border or a
+        // shadow, never both; Park's surface added both).
+        secondary: "bg-ink/6 text-ink hover:bg-ink/9 active:bg-ink/12",
+        // Park plain: text only; a quiet fill under the pointer. A step quieter than Park's (soft ink): here it
+        // is the weakest action of a row, next to a solid or a surface one.
+        ghost: "text-ink-soft hover:bg-ink/6 hover:text-ink active:bg-ink/9",
+        // A link is underlined at rest, as a link in a text is (`md-link`): without the line it reads as plain text
+        // until the pointer finds it. The line is muted, and takes the text colour under the pointer.
+        link: "text-ink underline decoration-ink-mute underline-offset-2 hover:decoration-current",
+      },
+      size: {
+        // A control is 36px tall, with a finger too: what is pressed is 44px around it (`touch-area`, from the base classes). The heights and the side padding are the
+        // density tokens (`src/density.ts`): 36/32/28px and 12/10/8px at `normal`.
+        default: "h-(--control-md) min-w-(--control-md) px-(--pad-md)",
+        // Park xs and sm: only inside a dense row.
+        xs: "h-(--control-xs) min-w-(--control-xs) px-(--pad-xs)",
+        sm: "h-(--control-sm) min-w-(--control-sm) px-(--pad-sm)",
+        // R7 caps a control at the default height: `lg` keeps its name for compatibility and differs from `default` only by its 16px label.
+        lg: "h-(--control-md) min-w-(--control-md) px-4 text-base",
+        icon: "size-(--control-md) [&_svg]:opacity-100",
+        "icon-xs": "size-(--control-xs) [&_svg]:opacity-100",
+        "icon-sm": "size-(--control-sm) [&_svg]:opacity-100",
+        // As `icon` (R7): kept for compatibility.
+        "icon-lg": "size-(--control-md) [&_svg]:opacity-100",
+        // In a line of text or a cell of a table (a `link`): no side padding and no height of a control, so the line
+        // is as tall as its words (24px at least, the least target; 44px with a finger, from the base classes); its
+        // words start where the line does, and it gives way, so a `Text truncate` in it is cut.
+        inline: "h-auto min-h-6 max-w-full min-w-0 shrink justify-start px-0",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
+  }
+)
+
+export type ButtonProps = React.ComponentProps<"button"> &
+  VariantProps<typeof buttonVariants> & {
+    /** Renders the child in place of the `<button>` (for a link that looks like a button). */
+    asChild?: boolean
+    /** The button goes down a little while pressed (off by default, never with prefers-reduced-motion). */
+    animated?: boolean | undefined
+    /** Scale under the pointer, with `animated`. Default 1: still. */
+    hoverScale?: number | undefined
+    /** Override the default press scale (0.96 with at most 2px of travel per edge). */
+    tapScale?: number | undefined
+    /**
+     * Waiting for the result of its action: the button keeps its size, is `aria-busy="true"` and `aria-disabled="true"`,
+     * keeps focus and ignores clicks. No spinner and no looping animation.
+     */
+    loading?: boolean | undefined
+    /**
+     * The label while `loading` ("Saving…"), written by the caller. The button reserves the room of the wider of the two
+     * texts, so it does not change size when the wait starts or ends. Absent: the label stays.
+     */
+    loadingText?: React.ReactNode
+    /**
+     * Binds the button to a command declared with `useCommand`: clicking runs it through the interaction bridge,
+     * `disabled`, `aria-pressed` and busy state follow the command automatically, and keyboard/palette runs pulse the button.
+     */
+    command?: SigridCommandId | undefined
+    /**
+     * Action handler wired to the interaction bridge (sync or async): blocks duplicate clicks while awaiting a promise,
+     * enters the busy state automatically, emits `start`/`commit`/`reject`, and shows subtle feedback on completion or error.
+     */
+    onAction?: ((event: React.MouseEvent<HTMLButtonElement>) => unknown) | undefined
+    /** Named target cue signaled on the interaction bridge when `onAction` commits (e.g. a `<Count cue="..." />`). */
+    cue?: SigridCueId | undefined
+    /** Reversible undo handler emitted when `onAction` commits so a shell can offer Undo and bind Z (R12). */
+    undo?: InteractionUndo | undefined
+    /** Semantic tone emitted by `onAction`. Absent: `delete` for destructive buttons, `toggle` when `aria-pressed` is set, else `commit`. */
+    tone?: InteractionTone | undefined
+    /**
+     * Brief confirmation label ("Saved") swapped into the button's fixed-width cell after `onAction` or `command` commits.
+     * Reserves width via `SwapLabel` so neighbouring controls never shift.
+     */
+    confirmText?: React.ReactNode
+    /**
+     * Hold-to-confirm gesture for destructive or high-stakes actions: press and hold with pointer or Space/Enter for the
+     * duration (`true` = 900 ms, or milliseconds clamped to 250–5000 ms). Releasing early cancels without acting.
+     */
+    hold?: boolean | number | undefined
+  }
+
+function Button({
+  className,
+  variant = "default",
+  size = "default",
+  asChild = false,
+  animated,
+  hoverScale,
+  tapScale,
+  loading = false,
+  loadingText,
+  command,
+  onAction,
+  cue,
+  undo,
+  tone,
+  confirmText,
+  hold,
+  type = "button",
+  ref: outer,
+  children,
+  onClick,
+  onPointerDown,
+  onPointerUp,
+  onPointerLeave,
+  onPointerCancel,
+  onLostPointerCapture,
+  onKeyDown,
+  onKeyUp,
+  onBlur,
+  ...props
+}: ButtonProps) {
+  const motion = useMotion(animated)
+  const motionAllowed = useMotionAllowed(animated)
+  const bridge = useInteractionBridge()
+  const holdMs = resolveHoldMs(hold)
+  const [el, setEl] = React.useState<HTMLElement | null>(null)
+  const [actionBusy, setActionBusy] = React.useState(false)
+  const [holding, setHolding] = React.useState(false)
+  const [feedback, setFeedback] = React.useState<"pulse" | "commit" | "reject" | null>(null)
+  const [confirmed, setConfirmed] = React.useState(false)
+  const inFlightRef = React.useRef(false)
+  const mountedRef = React.useRef(true)
+  const feedbackTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+  const confirmTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+  const holdTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+  const hasConfirmRef = React.useRef(confirmText !== undefined)
+  hasConfirmRef.current = confirmText !== undefined
+
+  const cancelHold = React.useCallback(() => {
+    if (holdTimer.current !== null) {
+      clearTimeout(holdTimer.current)
+      holdTimer.current = null
+    }
+    setHolding(false)
+  }, [])
+
+  React.useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      if (feedbackTimer.current !== null) clearTimeout(feedbackTimer.current)
+      if (confirmTimer.current !== null) clearTimeout(confirmTimer.current)
+      if (holdTimer.current !== null) clearTimeout(holdTimer.current)
+    }
+  }, [])
+
+  const triggerFeedback = React.useCallback((kind: "pulse" | "commit" | "reject", durationMs: number) => {
+    if (feedbackTimer.current !== null) clearTimeout(feedbackTimer.current)
+    setFeedback(kind)
+    feedbackTimer.current = setTimeout(() => {
+      feedbackTimer.current = null
+      setFeedback(null)
+    }, durationMs)
+  }, [])
+
+  const triggerConfirm = React.useCallback(() => {
+    if (confirmTimer.current !== null) clearTimeout(confirmTimer.current)
+    setConfirmed(true)
+    confirmTimer.current = setTimeout(() => {
+      confirmTimer.current = null
+      setConfirmed(false)
+    }, CONFIRM_MS)
+  }, [])
+
+  const subscribeCommands = React.useCallback(
+    (notify: () => void) => (bridge && command ? bridge.subscribeCommands(notify) : NOOP),
+    [bridge, command],
+  )
+  const commandsVersion = React.useCallback(
+    () => (bridge && command ? bridge.commandsVersion() : 0),
+    [bridge, command],
+  )
+  React.useSyncExternalStore(subscribeCommands, commandsVersion, SERVER_VERSION)
+  const snapshot = bridge && command ? bridge.command(command) : undefined
+
+  React.useEffect(() => {
+    if (!bridge || !command) return
+    return bridge.registerCommandControl(command)
+  }, [bridge, command])
+
+  React.useEffect(() => {
+    if (!bridge || !command) return
+    return bridge.subscribeCommandPulse(command, () => triggerFeedback("pulse", PULSE_MS))
+  }, [bridge, command, triggerFeedback])
+
+  React.useEffect(() => {
+    if (!bridge || !command) return
+    return bridge.subscribe((event) => {
+      if (event.commandId !== command) return
+      if (event.kind === "commit") {
+        // Keep the synthetic keyboard/palette press pulse visible instead of overwriting it on synchronous commits.
+        if (event.source !== "keyboard" && event.source !== "palette") triggerFeedback("commit", PULSE_MS)
+        if (hasConfirmRef.current) triggerConfirm()
+      } else if (event.kind === "reject") {
+        triggerFeedback("reject", REJECT_MS)
+      }
+    })
+  }, [bridge, command, triggerFeedback, triggerConfirm])
+
+  // One ref for the caller and for the gestures; without `animated` the state is never set and nothing re-renders.
+  const gestures = React.useCallback(
+    (node: HTMLButtonElement | null) => {
+      if (motion) setEl(node)
+    },
+    [motion]
+  )
+  const ref = useMergedRef(gestures, outer)
+  React.useEffect(() => {
+    if (!motion || !el) return
+    return motion.pressable(el, { ...(hoverScale === undefined ? {} : { hoverScale }), ...(tapScale === undefined ? {} : { tapScale }) })
+  }, [motion, el, hoverScale, tapScale])
+
+  const isBusy = loading || actionBusy || (snapshot?.busy ?? false)
+  const isDisabled = props.disabled ?? (command && snapshot ? !snapshot.when : undefined)
+  const pressed = props["aria-pressed"] ?? (snapshot?.checked !== undefined ? snapshot.checked : undefined)
+  const content = children === undefined && snapshot ? snapshot.label : children
+  const actionLabel = props["aria-label"] ?? (typeof content === "string" ? content : undefined)
+
+  React.useEffect(() => {
+    if (isBusy || isDisabled || holdMs === 0) cancelHold()
+  }, [isBusy, isDisabled, holdMs, cancelHold])
+
+  const own = {
+    "data-slot": "button",
+    "data-variant": variant,
+    "data-size": size,
+    "data-command": command,
+    "data-holding": holding ? "" : undefined,
+    "data-interaction": feedback ?? undefined,
+    "data-interaction-motion": feedback && motionAllowed ? "" : undefined,
+    className: cn(buttonVariants({ variant, size, className }), holdMs > 0 && "relative overflow-hidden", isBusy && BUSY, isBusy && loadingText === undefined && WAITING),
+  }
+
+  const runAction = (
+    event: React.SyntheticEvent<HTMLButtonElement>,
+    source: "pointer" | "keyboard",
+    syntheticClick?: React.MouseEvent<HTMLButtonElement>,
+    explicitOrigin?: DOMRect,
+  ) => {
+    const origin = explicitOrigin ?? (
+      typeof event.currentTarget?.getBoundingClientRect === "function"
+        ? event.currentTarget.getBoundingClientRect()
+        : undefined
+    )
+    if (command && bridge) {
+      bridge.runCommand(command, source, origin)
+      return
+    }
+    if (!onAction) {
+      if (syntheticClick) onClick?.(syntheticClick)
+      return
+    }
+    if (inFlightRef.current) return
+    const resolvedTone: InteractionTone =
+      tone ?? (variant === "destructive" ? "delete" : pressed !== undefined ? "toggle" : "commit")
+    const base = {
+      source,
+      tone: resolvedTone,
+      ...(actionLabel ? { label: actionLabel } : {}),
+      ...(cue ? { cue } : {}),
+      ...(origin ? { origin } : {}),
+    }
+    bridge?.emit({ ...base, kind: "start" })
+    let result: unknown
+    try {
+      result = onAction(event as React.MouseEvent<HTMLButtonElement>)
+    } catch (error) {
+      bridge?.emit({ ...base, kind: "reject", tone: "reject", error })
+      triggerFeedback("reject", REJECT_MS)
+      return
+    }
+    if (isPromiseLike(result)) {
+      inFlightRef.current = true
+      setActionBusy(true)
+      Promise.resolve(result).then(
+        () => {
+          inFlightRef.current = false
+          if (mountedRef.current) setActionBusy(false)
+          bridge?.emit({ ...base, kind: "commit", ...(undo ? { undo } : {}) })
+          if (mountedRef.current) {
+            triggerFeedback("commit", PULSE_MS)
+            if (hasConfirmRef.current) triggerConfirm()
+          }
+        },
+        (error: unknown) => {
+          inFlightRef.current = false
+          if (mountedRef.current) setActionBusy(false)
+          bridge?.emit({ ...base, kind: "reject", tone: "reject", error })
+          if (mountedRef.current) triggerFeedback("reject", REJECT_MS)
+        },
+      )
+      return
+    }
+    bridge?.emit({ ...base, kind: "commit", ...(undo ? { undo } : {}) })
+    triggerFeedback("commit", PULSE_MS)
+    if (hasConfirmRef.current) triggerConfirm()
+  }
+
+  const startHold = (event: React.SyntheticEvent<HTMLButtonElement>, source: "pointer" | "keyboard") => {
+    if (holdMs === 0 || isBusy || isDisabled || holdTimer.current !== null) return
+    const target = event.currentTarget
+    setHolding(true)
+    holdTimer.current = setTimeout(() => {
+      holdTimer.current = null
+      if (!mountedRef.current) return
+      setHolding(false)
+      const origin = typeof target?.getBoundingClientRect === "function" ? target.getBoundingClientRect() : undefined
+      bridge?.emit({
+        kind: "detent",
+        source,
+        tone: "detent",
+        ...(actionLabel ? { label: actionLabel } : {}),
+        ...(origin ? { origin } : {}),
+      })
+      runAction(event, source, !command && !onAction ? (event as unknown as React.MouseEvent<HTMLButtonElement>) : undefined, origin)
+    }, holdMs)
+  }
+
+  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    if (isBusy) {
+      event.preventDefault()
+      return
+    }
+    if (holdMs > 0) {
+      // Hold-to-confirm buttons never act on a plain tap/click; only completed holds commit.
+      event.preventDefault()
+      return
+    }
+    onClick?.(event)
+    if (event.defaultPrevented) return
+    runAction(event, "pointer")
+  }
+
+  const holdHandlers = holdMs > 0
+    ? {
+        onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => {
+          onPointerDown?.(event)
+          if (event.defaultPrevented || event.button !== 0) return
+          startHold(event, "pointer")
+        },
+        onPointerUp: (event: React.PointerEvent<HTMLButtonElement>) => {
+          onPointerUp?.(event)
+          cancelHold()
+        },
+        onPointerLeave: (event: React.PointerEvent<HTMLButtonElement>) => {
+          onPointerLeave?.(event)
+          cancelHold()
+        },
+        onPointerCancel: (event: React.PointerEvent<HTMLButtonElement>) => {
+          onPointerCancel?.(event)
+          cancelHold()
+        },
+        onLostPointerCapture: (event: React.PointerEvent<HTMLButtonElement>) => {
+          onLostPointerCapture?.(event)
+          cancelHold()
+        },
+        onKeyDown: (event: React.KeyboardEvent<HTMLButtonElement>) => {
+          onKeyDown?.(event)
+          if (event.defaultPrevented || event.repeat) return
+          if (event.key === " " || event.key === "Enter") {
+            event.preventDefault()
+            startHold(event, "keyboard")
+          }
+        },
+        onKeyUp: (event: React.KeyboardEvent<HTMLButtonElement>) => {
+          onKeyUp?.(event)
+          if (event.key === " " || event.key === "Enter") cancelHold()
+        },
+        onBlur: (event: React.FocusEvent<HTMLButtonElement>) => {
+          onBlur?.(event)
+          cancelHold()
+        },
+      }
+    : {
+        ...(onPointerDown ? { onPointerDown } : {}),
+        ...(onPointerUp ? { onPointerUp } : {}),
+        ...(onPointerLeave ? { onPointerLeave } : {}),
+        ...(onPointerCancel ? { onPointerCancel } : {}),
+        ...(onLostPointerCapture ? { onLostPointerCapture } : {}),
+        ...(onKeyDown ? { onKeyDown } : {}),
+        ...(onKeyUp ? { onKeyUp } : {}),
+        ...(onBlur ? { onBlur } : {}),
+      }
+
+  // While busy a click (or the Enter and Space that become one, or a form's implicit submit) does nothing.
+  const interactionProps = isBusy
+    ? {
+        "aria-busy": true as const,
+        "aria-disabled": true as const,
+        onClick: (event: React.MouseEvent<HTMLButtonElement>) => event.preventDefault(),
+      }
+    : onClick || command || onAction || holdMs > 0
+      ? { onClick: handleClick }
+      : {}
+
+  const mergedProps = {
+    ...props,
+    ...holdHandlers,
+    ...(isDisabled !== undefined ? { disabled: isDisabled } : {}),
+    ...(pressed !== undefined ? { "aria-pressed": pressed } : {}),
+  }
+
+  // With `asChild` the child takes classes, attributes and handlers (merged by Ark's factory, with the ref composed);
+  // without a child element nothing is rendered.
+  if (asChild) {
+    return (
+      <ark.button asChild ref={ref} {...own} {...mergedProps} {...interactionProps}>
+        {content}
+      </ark.button>
+    )
+  }
+
+  const hasSwap = loadingText !== undefined || confirmText !== undefined
+  const secondLabel = isBusy && loadingText !== undefined ? loadingText : (confirmText ?? loadingText)
+  const showSecond = isBusy ? loadingText !== undefined : confirmed && confirmText !== undefined
+  const holdFill = holdMs > 0 ? (
+    <span
+      aria-hidden="true"
+      data-slot="button-hold-fill"
+      style={{ "--hold-ms": `${holdMs}ms` } as React.CSSProperties}
+    />
+  ) : null
+
+  return (
+    <button ref={ref} {...own} type={type} {...mergedProps} {...interactionProps}>
+      {holdFill}
+      {!hasSwap ? content : <SwapLabel slot="button-label" first={content} second={secondLabel} showSecond={showSecond} />}
+    </button>
+  )
+}
+
+/** A busy button: no pointer (no hover, no press, no click). */
+const BUSY = "pointer-events-none"
+/**
+ * A busy button with no `loadingText`: with nothing to swap the label for, the button steps back a little, so the
+ * press is seen to have been taken. Lighter than `disabled` (half): it is still the action in hand, not one out of reach.
+ */
+const WAITING = "opacity-70"
+
+/**
+ * The neutral quiet chip: Park's subtle variant for chips (a row of quick choices in an app), on top of the `ghost`
+ * variant. R2 keeps the accent for the primary action, the selection, today and focus: chips are neutral, so the fill is
+ * the subtle fill (the ink at 6%) with the ink as text; the pressed chip is the caller's selection tint.
+ */
+const QUIET_CHIP = "bg-ink/6 font-semibold text-ink hover:bg-ink/9 hover:text-ink active:bg-ink/12"
+
+/**
+ * A quiet icon button that is the toolkit's own chrome, not an action of the screen (the close of a window, the button
+ * that empties a field, the handle that drags a row): a `ghost` icon button, one step quieter at rest (the muted ink),
+ * with the ink and the quiet fill under the pointer and while pressed, as every ghost button. Its class, on top of
+ * `variant="ghost"` and an `icon-*` size.
+ */
+const QUIET_ICON = "text-ink-mute"
+
+export { Button, buttonVariants, QUIET_CHIP, QUIET_ICON }

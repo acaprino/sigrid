@@ -1,0 +1,723 @@
+// A list of things to read and act on (messages, files, records): the content of the «list and detail» layout. Each
+// row has a title and, if the app has them, a second line under it, something before the title (an avatar, an icon), a
+// short fact at the end (a date, a size) and whatever else the caller adds there (a `Count`, a label).
+// It speaks the one language of every list of the toolkit:
+// - the row the user chose has the selection tint, stronger text and a short accent bar at its start (R1), and under
+//   the pointer a row takes a share of that tint;
+// - a row not read yet has a dot in the accent before its title and the title in semibold (R2: unread is one of the
+//   accent's places); the dot's slot stays when empty, so the titles line up;
+// - a row is one line as tall as the density's row, or two lines; with a finger it is at least 44px.
+// With `animated` the share of the tint under the pointer is one background for the whole list, which follows the
+// pointer from row to row (`HoverFollow`); the chosen row keeps its own tint over it, and the keyboard's focus ring
+// is the row's own, as without it.
+// The second line is a sentence (`description`), or short facts side by side (`facts`: a label with its dot, a project,
+// the day, a count of steps), which wrap rather than cut.
+// A row is a button, or a link with `href`, so nothing in it is a control: a button cannot hold a button. A thing one
+// both ticks and opens (a task, a file to clean) carries its one control beside the button (`control`, at the start or
+// the end): the list item is then the row, with the tint, the bar and the hover, and the control and the button are
+// two tab stops with their own names; a press on the control is the control's and never opens the row.
+// The rows of a navigation are `NavItem`: those are places, these are things.
+// A row only to read (`plain`: what a dictation has caught so far, as it arrives) is the same row without the button:
+// no press, no hover, no focus, not chosen; its words and facts are drawn the same.
+import * as React from "react"
+import { cn } from "../lib/utils"
+import { FOCUS_RING_INSET } from "../lib/focus"
+import { ROW_CHOSEN, ROW_HOVER, ROW_HOVER_FOLLOWED } from "../lib/rows"
+import { motionMs, useMotion, useMotionAllowed } from "../internal/motion"
+import { useInteraction } from "../internal/interaction"
+import { useWords } from "../words"
+import { Dot } from "../primitives/dot"
+import { HoverFollow } from "../primitives/hover-follow"
+import { Icon, type IconName } from "../icons"
+
+/** Horizontal travel (px) before a row swipe arms its action. */
+export const SWIPE_ROW_THRESHOLD_PX = 80
+/** Release hysteresis (px) so crossing the swipe threshold does not chatter. */
+const SWIPE_ROW_HYSTERESIS_PX = 12
+/** Minimum horizontal travel (px) before locking a pointer drag against vertical scroll. */
+const SWIPE_ROW_SLOP_PX = 8
+/** Default pause (ms, at pace 1) an exiting row holds its empty slot before collapsing. */
+export const DEFAULT_EXIT_HOLD_MS = 280
+/** Leave phase duration (ms, at pace 1): matches `--motion-fast`. */
+const EXIT_LEAVE_MS = 150
+/** Collapse phase duration (ms, at pace 1): matches `--motion-normal`. */
+const EXIT_COLLAPSE_MS = 200
+
+export type ItemListProps = {
+  /** Name of the list for screen readers («Messages»). */
+  "aria-label": string
+  /**
+   * One hover background follows the pointer from row to row, added rows fade down 4px, and removed keyed rows run a
+   * three-stage exit (leave -> hold empty slot -> smooth collapse so siblings glide up). Off by default, never with
+   * prefers-reduced-motion.
+   */
+  animated?: boolean | undefined
+  /**
+   * How long (ms, scaled by motion pace) a removed row holds its empty space after fading out so the eye registers
+   * what left before the rows below rise. Default `280`; pass `0` to collapse right after fade. Ignored when motion is off.
+   */
+  exitHoldMs?: number | undefined
+  className?: string | undefined
+  children?: React.ReactNode
+}
+
+/** True for the rows of a list whose hover is the one background that follows the pointer: they leave the fill to it. */
+const FollowedContext = React.createContext(false)
+
+/** True inside a frozen exiting snapshot so `ItemRow` renders a `<div>` inside `<li data-slot="item-exit">`. */
+const ExitingRowContext = React.createContext(false)
+
+type SwipeExitHandoff = { direction: "left" | "right"; offsetPx: number; ts: number }
+type ExitDirectionApi = {
+  mark: (direction: "left" | "right", offsetPx: number) => void
+  consume: () => SwipeExitHandoff | null
+}
+const ExitDirectionContext = React.createContext<ExitDirectionApi | null>(null)
+
+type KeyedChild = { key: string; element: React.ReactElement }
+type StagedEntry = {
+  key: string
+  element: React.ReactElement
+  status: "present" | "exiting"
+  direction: "left" | "right" | "none"
+  offsetPx: number
+}
+
+function collectKeyedChildren(children: React.ReactNode): KeyedChild[] | null {
+  const out: KeyedChild[] = []
+  let hasUnkeyed = false
+  const walk = (node: React.ReactNode) => {
+    React.Children.forEach(node, (child) => {
+      if (child === null || child === undefined || typeof child === "boolean") return
+      if (React.isValidElement(child)) {
+        if (child.type === React.Fragment) {
+          walk((child.props as { children?: React.ReactNode }).children)
+          return
+        }
+        if (child.key === null) {
+          hasUnkeyed = true
+          return
+        }
+        out.push({ key: String(child.key), element: child })
+      } else {
+        hasUnkeyed = true
+      }
+    })
+  }
+  walk(children)
+  if (hasUnkeyed) return null
+  return out
+}
+
+type ExitPhase = "leave" | "hold" | "collapse"
+
+/**
+ * Frozen snapshot of a removed row: holds exact measured height while fading/sliding out (`leave`), keeps the empty
+ * gap readable (`hold`), then smoothly collapses height + flex gap (`collapse`) before unmounting.
+ */
+function ExitingItem({
+  element,
+  direction,
+  offsetPx,
+  holdMs,
+  onDone,
+}: {
+  element: React.ReactElement
+  direction: "left" | "right" | "none"
+  offsetPx: number
+  holdMs: number
+  onDone: () => void
+}) {
+  const ref = React.useRef<HTMLLIElement | null>(null)
+  const [phase, setPhase] = React.useState<ExitPhase>("leave")
+  const [height, setHeight] = React.useState<number | undefined>(undefined)
+  const doneRef = React.useRef(onDone)
+  doneRef.current = onDone
+
+  React.useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const h = el.getBoundingClientRect().height
+    if (h > 0) setHeight(h)
+  }, [])
+
+  React.useEffect(() => {
+    const leaveDuration = motionMs(EXIT_LEAVE_MS)
+    const holdDuration = holdMs > 0 ? motionMs(holdMs) : 0
+    const collapseDuration = motionMs(EXIT_COLLAPSE_MS)
+    let t2: ReturnType<typeof setTimeout> | null = null
+    let t3: ReturnType<typeof setTimeout> | null = null
+    const t1 = setTimeout(() => {
+      if (holdDuration > 0) {
+        setPhase("hold")
+        t2 = setTimeout(() => {
+          setPhase("collapse")
+          t3 = setTimeout(() => doneRef.current(), collapseDuration)
+        }, holdDuration)
+      } else {
+        setPhase("collapse")
+        t3 = setTimeout(() => doneRef.current(), collapseDuration)
+      }
+    }, leaveDuration)
+    return () => {
+      clearTimeout(t1)
+      if (t2 !== null) clearTimeout(t2)
+      if (t3 !== null) clearTimeout(t3)
+    }
+  }, [holdMs])
+
+  const style: React.CSSProperties & Record<string, string | number | undefined> = {
+    height: phase === "collapse" ? 0 : height,
+    ...(offsetPx !== 0 ? { "--item-exit-from": `${offsetPx}px` } : {}),
+  }
+
+  return (
+    <li ref={ref} data-slot="item-exit" data-phase={phase} data-direction={direction} aria-hidden="true" inert style={style}>
+      <div data-slot="item-exit-inner">
+        <ExitingRowContext.Provider value={true}>{element}</ExitingRowContext.Provider>
+      </div>
+    </li>
+  )
+}
+
+function ItemList({ animated, exitHoldMs = DEFAULT_EXIT_HOLD_MS, className, children, ...props }: ItemListProps) {
+  // The same answer `HoverFollow` gets: the rows give up their own hover fill only while it draws the shared one.
+  const followed = useMotion(animated) !== null
+  const allowed = useMotionAllowed(animated)
+  const [list, setList] = React.useState<HTMLUListElement | null>(null)
+  // Only rows added after the first paint come in (the stylesheet: `theme.css`), so the mark waits for it.
+  const [shown, setShown] = React.useState(false)
+  React.useEffect(() => setShown(true), [])
+
+  const lastSwipeRef = React.useRef<SwipeExitHandoff | null>(null)
+  const exitDirection = React.useMemo<ExitDirectionApi>(
+    () => ({
+      mark: (direction, offsetPx) => {
+        lastSwipeRef.current = { direction, offsetPx, ts: Date.now() }
+      },
+      consume: () => {
+        const cur = lastSwipeRef.current
+        lastSwipeRef.current = null
+        if (!cur || Date.now() - cur.ts > 250) return null
+        return cur
+      },
+    }),
+    [],
+  )
+
+  const keyed = allowed ? collectKeyedChildren(children) : null
+  const entriesRef = React.useRef<StagedEntry[]>([])
+  const [, forceTick] = React.useReducer((n: number) => n + 1, 0)
+
+  const finishExit = React.useCallback((key: string) => {
+    const before = entriesRef.current
+    const after = before.filter((e) => !(e.key === key && e.status === "exiting"))
+    if (after.length !== before.length) {
+      entriesRef.current = after
+      forceTick()
+    }
+  }, [])
+
+  let rendered: React.ReactNode = children
+  if (!allowed || keyed === null) {
+    entriesRef.current = []
+  } else {
+    const prev = entriesRef.current
+    const nextMap = new Map(keyed.map((k) => [k.key, k.element]))
+    const nextEntries: StagedEntry[] = []
+    const placed = new Set<string>()
+    let nextIdx = 0
+
+    // Walk previous order so exiting items stay pinned in their exact slot between surviving neighbors.
+    for (const entry of prev) {
+      const live = nextMap.get(entry.key)
+      if (live !== undefined) {
+        // Flush any brand-new keys that precede this live key in the new order.
+        while (nextIdx < keyed.length && keyed[nextIdx]!.key !== entry.key) {
+          const incoming = keyed[nextIdx]!
+          if (!placed.has(incoming.key)) {
+            placed.add(incoming.key)
+            nextEntries.push({ key: incoming.key, element: incoming.element, status: "present", direction: "none", offsetPx: 0 })
+          }
+          nextIdx += 1
+        }
+        if (nextIdx < keyed.length && keyed[nextIdx]!.key === entry.key) nextIdx += 1
+        if (!placed.has(entry.key)) {
+          placed.add(entry.key)
+          nextEntries.push({ key: entry.key, element: live, status: "present", direction: "none", offsetPx: 0 })
+        }
+      } else if (entry.status === "present") {
+        // Newly removed key: capture swipe direction if just swiped and enter 3-stage exit.
+        const swipe = exitDirection.consume()
+        nextEntries.push({
+          key: entry.key,
+          element: entry.element,
+          status: "exiting",
+          direction: swipe?.direction ?? "none",
+          offsetPx: swipe?.offsetPx ?? 0,
+        })
+      } else {
+        // Already mid-exit: keep until `finishExit` unmounts it.
+        nextEntries.push(entry)
+      }
+    }
+    while (nextIdx < keyed.length) {
+      const incoming = keyed[nextIdx]!
+      if (!placed.has(incoming.key)) {
+        placed.add(incoming.key)
+        nextEntries.push({ key: incoming.key, element: incoming.element, status: "present", direction: "none", offsetPx: 0 })
+      }
+      nextIdx += 1
+    }
+    entriesRef.current = nextEntries
+    rendered = nextEntries.map((entry) =>
+      entry.status === "present" ? (
+        entry.element
+      ) : (
+        <ExitingItem
+          key={`__exit__${entry.key}`}
+          element={entry.element}
+          direction={entry.direction}
+          offsetPx={entry.offsetPx}
+          holdMs={exitHoldMs}
+          onDone={() => finishExit(entry.key)}
+        />
+      ),
+    )
+  }
+
+  return (
+    <ul ref={setList} role="list" data-slot="item-list" data-entering={(allowed && shown) || undefined} {...props} className={cn("flex flex-col gap-0.5", className)}>
+      <ExitDirectionContext.Provider value={exitDirection}>
+        <FollowedContext.Provider value={followed}>{rendered}</FollowedContext.Provider>
+      </ExitDirectionContext.Provider>
+      {followed ? <HoverFollow container={list} rows='[data-slot="item-row"]:not([data-plain])' as="li" animated={animated} /> : null}
+    </ul>
+  )
+}
+
+/** A short fact of a row, in the line under its title. */
+export type ItemFact = {
+  /** The words of the fact («@home», «Kitchen renovation», «1/3»). */
+  text: React.ReactNode
+  /** A colour the person gave to it (a label's, a project's), one of the palette's: an 8px dot before the words (R10). */
+  color?: string | undefined
+  /**
+   * `strong`: the medium weight, for the fact that matters most (a priority). `accent`: semibold in the accent, for one
+   * of the accent's places only (today, R2); on the chosen row it is the row's own ink, as every fact there.
+   */
+  tone?: "strong" | "accent" | undefined
+  /** Tabular figures: a count, a time. */
+  numeric?: boolean | undefined
+}
+
+/** One action revealed by swiping a list row horizontally. */
+export type ItemSwipeAction = {
+  /** Short verb shown in the revealed rail and emitted on the interaction bridge («Delete», «Archive»). */
+  label: string
+  /** Icon name from Sigrid's icon set (`delete`, `archive`, `check`…). */
+  icon: IconName
+  /** Visual tone of the revealed rail: `destructive`, `accent`, or `neutral` (default). */
+  tone?: "destructive" | "accent" | "neutral" | undefined
+  /** Called once when the swipe crosses the threshold and is released. */
+  onAction: () => void
+}
+
+/** Optional horizontal swipe actions on a row (`start`: swipe toward end; `end`: swipe toward start). */
+export type ItemRowSwipe = {
+  /** Action revealed at the start edge when dragging toward the end (left-to-right in LTR). */
+  start?: ItemSwipeAction | undefined
+  /** Action revealed at the end edge when dragging toward the start (right-to-left in LTR, e.g. Delete). */
+  end?: ItemSwipeAction | undefined
+}
+
+export type ItemRowProps = {
+  /** What the thing is: one line, cut with an ellipsis. */
+  title: React.ReactNode
+  /** The title takes up to two lines before it is cut: a list on a narrow screen, where a long name would lose its end. */
+  wrapTitle?: boolean | undefined
+  /** A second line under the title: who, where, the first words. */
+  description?: React.ReactNode
+  /** Short facts under the title (and under `description`), 8px apart, wrapping to a new line rather than cut. */
+  facts?: readonly ItemFact[] | undefined
+  /** Before the title: an avatar, an icon. Not a control: the row is itself a button or a link. */
+  leading?: React.ReactNode
+  /** A short fact at the end of the row, in tabular figures: a date, a size. */
+  meta?: React.ReactNode
+  /** After the fact: a `Count`, a label. Not a control: the row is itself a button or a link. */
+  end?: React.ReactNode
+  /**
+   * One control beside the row's button (a `Checkbox` with its own `aria-label`, «Complete «Pay the rent»»): the list
+   * item holds the two side by side, inside the row's tint. Two tab stops; a press on the control does not open the row.
+   */
+  control?: React.ReactNode
+  /** Where the control is: at the `start` of the row (the default: a box to tick) or at its `end`. */
+  controlSide?: "start" | "end" | undefined
+  /** This row is the one shown in the detail. */
+  current?: boolean | undefined
+  /** Not read yet: a dot in the accent and a stronger title. Absent: the list has no such state and keeps no slot for it. */
+  unread?: boolean | undefined
+  /**
+   * Only to read: the row is a plain list item, not a button or a link (what a dictation has caught, shown as it arrives).
+   * No hover, no focus, never chosen: `href`, `onClick`, `disabled`, `control` and `current` are not used.
+   */
+  plain?: boolean | undefined
+  /**
+   * Optional horizontal swipe actions (`start` and/or `end`). Tracks the pointer 1:1 to 80px, applies rubber-band
+   * resistance past the threshold with a tactile detent, and hands off into the list's 3-stage exit when removed.
+   */
+  swipe?: ItemRowSwipe | undefined
+  /** With it the row is a link. */
+  href?: string | undefined
+  onClick?: React.MouseEventHandler<HTMLElement> | undefined
+  disabled?: boolean | undefined
+  className?: string | undefined
+}
+
+const ROW_SHAPE = "relative flex min-h-(--row-height) w-full cursor-default items-center gap-3 rounded-md px-3 py-1.5 text-start text-sm text-ink-soft pointer-coarse:min-h-11"
+const ROW_STATES = cn(ROW_CHOSEN, "disabled:pointer-events-none disabled:opacity-50", FOCUS_RING_INSET)
+// The one look of a row of things, shared with `Tree` (`lib/rows.ts`).
+const ROW = cn(ROW_SHAPE, ROW_HOVER, ROW_STATES)
+// In a list whose hover background follows the pointer, the fill under the pointer is that background's.
+const ROW_FOLLOWED = cn(ROW_SHAPE, ROW_HOVER_FOLLOWED, ROW_STATES)
+
+// A row with a control: the list item is the row. It has the row's height and hover, and the chosen look of
+// `ROW_CHOSEN` (the tint, its ink, the accent bar at its start), said here by `data-current`: what is current is the
+// button inside, which says it with `aria-current`. The button takes the rest of the width with its own focus ring; the
+// 12px between the control and the words are the button's, so a press there opens the row.
+const ROW_BOX_SHAPE = "relative flex min-h-(--row-height) w-full cursor-default items-stretch rounded-md text-sm text-ink-soft pointer-coarse:min-h-11"
+const ROW_BOX_CHOSEN =
+  "data-current:bg-selected data-current:text-selected-ink data-current:before:absolute data-current:before:top-1/2 data-current:before:start-0 data-current:before:h-4 data-current:before:w-0.75 data-current:before:-translate-y-1/2 data-current:before:rounded-full data-current:before:bg-primary data-current:before:content-['']"
+const ROW_BOX = cn(ROW_BOX_SHAPE, ROW_HOVER, ROW_BOX_CHOSEN)
+const ROW_BOX_FOLLOWED = cn(ROW_BOX_SHAPE, ROW_HOVER_FOLLOWED, ROW_BOX_CHOSEN)
+const ROW_BUTTON = cn(
+  "flex min-w-0 flex-1 cursor-default items-center gap-3 rounded-md px-3 py-1.5 text-start",
+  "disabled:pointer-events-none disabled:opacity-50",
+  FOCUS_RING_INSET,
+)
+
+function swipeRailTone(tone: ItemSwipeAction["tone"], armed: boolean): string {
+  if (tone === "destructive") return armed ? "bg-destructive text-destructive-foreground" : "bg-destructive-soft text-destructive"
+  if (tone === "accent") return armed ? "bg-primary text-primary-foreground" : "bg-selected text-accent"
+  return armed ? "bg-ink/12 text-ink" : "bg-subtle text-ink-soft"
+}
+
+function SwipeableShell({
+  swipe,
+  disabled,
+  children,
+}: {
+  swipe: ItemRowSwipe
+  disabled?: boolean | undefined
+  children: React.ReactNode
+}) {
+  const interaction = useInteraction()
+  const exitDirection = React.useContext(ExitDirectionContext)
+  const [offset, setOffset] = React.useState(0)
+  const [dragging, setDragging] = React.useState(false)
+  const [armed, setArmed] = React.useState<"start" | "end" | null>(null)
+  const dragRef = React.useRef<{
+    pointerId: number
+    startX: number
+    startY: number
+    locked: boolean
+    aborted: boolean
+    rtl: boolean
+    armed: "start" | "end" | null
+    offset: number
+  } | null>(null)
+  const suppressClickRef = React.useRef(false)
+
+  const rubberBand = (abs: number): number => {
+    if (abs <= SWIPE_ROW_THRESHOLD_PX) return abs
+    return Math.min(140, SWIPE_ROW_THRESHOLD_PX + (abs - SWIPE_ROW_THRESHOLD_PX) * 0.35)
+  }
+
+  const onPointerDown: React.PointerEventHandler<HTMLDivElement> = (event) => {
+    if (disabled || event.button !== 0) return
+    const target = event.target as Element | null
+    // Let a nested checkbox/button control keep its own pointer gesture without dragging the row.
+    if (target?.closest('[data-slot="item-row-control"]')) return
+    const rtl = typeof getComputedStyle === "function" && getComputedStyle(event.currentTarget).direction === "rtl"
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      locked: false,
+      aborted: false,
+      rtl,
+      armed: null,
+      offset: 0,
+    }
+  }
+
+  const onPointerMove: React.PointerEventHandler<HTMLDivElement> = (event) => {
+    const state = dragRef.current
+    if (!state || state.aborted || state.pointerId !== event.pointerId) return
+    const rawDx = event.clientX - state.startX
+    const rawDy = event.clientY - state.startY
+    if (!state.locked) {
+      if (Math.abs(rawDy) > SWIPE_ROW_SLOP_PX && Math.abs(rawDy) > Math.abs(rawDx)) {
+        state.aborted = true
+        return
+      }
+      if (Math.abs(rawDx) < SWIPE_ROW_SLOP_PX) return
+      state.locked = true
+      setDragging(true)
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId)
+      } catch {
+        // Synthetic pointer events in jsdom do not hold an active pointer id.
+      }
+    }
+    const towardEnd = state.rtl ? rawDx < 0 : rawDx > 0
+    const side: "start" | "end" = towardEnd ? "start" : "end"
+    const action = swipe[side]
+    const sign = rawDx >= 0 ? 1 : -1
+    const abs = Math.abs(rawDx)
+    const nextOffset = action ? sign * rubberBand(abs) : sign * Math.min(16, abs * 0.12)
+    state.offset = nextOffset
+    setOffset(nextOffset)
+    if (action) {
+      const nextArmed: "start" | "end" | null =
+        abs >= SWIPE_ROW_THRESHOLD_PX
+          ? side
+          : state.armed === side && abs >= SWIPE_ROW_THRESHOLD_PX - SWIPE_ROW_HYSTERESIS_PX
+            ? side
+            : null
+      if (nextArmed !== state.armed) {
+        state.armed = nextArmed
+        setArmed(nextArmed)
+        if (nextArmed !== null) {
+          interaction.emit({ kind: "detent", source: "pointer", tone: "detent", label: action.label })
+        }
+      }
+    } else if (state.armed !== null) {
+      state.armed = null
+      setArmed(null)
+    }
+  }
+
+  const finish = (event: React.PointerEvent<HTMLDivElement>, cancelled: boolean) => {
+    const state = dragRef.current
+    if (!state || state.pointerId !== event.pointerId) return
+    dragRef.current = null
+    if (state.locked) {
+      try {
+        if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+          event.currentTarget.releasePointerCapture(event.pointerId)
+        }
+      } catch {
+        // Ignore release errors on synthetic events.
+      }
+      suppressClickRef.current = true
+      setTimeout(() => {
+        suppressClickRef.current = false
+      }, 0)
+    }
+    const committedSide = !cancelled ? state.armed : null
+    const committedAction = committedSide ? swipe[committedSide] : undefined
+    const committedOffset = state.offset
+    setDragging(false)
+    setArmed(null)
+    setOffset(0)
+    if (committedAction) {
+      const dir: "left" | "right" = committedOffset < 0 ? "left" : "right"
+      exitDirection?.mark(dir, Math.round(committedOffset))
+      interaction.emit({
+        kind: "commit",
+        source: "pointer",
+        tone: committedAction.tone === "destructive" ? "delete" : "commit",
+        label: committedAction.label,
+      })
+      committedAction.onAction()
+    }
+  }
+
+  const activeSide: "start" | "end" | null =
+    offset === 0 ? null : (dragRef.current?.rtl ? offset < 0 : offset > 0) ? "start" : "end"
+  const activeAction = activeSide ? swipe[activeSide] : undefined
+  const isArmed = activeSide !== null && armed === activeSide
+
+  return (
+    <div
+      data-slot="item-row-swipe"
+      className="relative min-w-0 overflow-hidden rounded-md touch-pan-y select-none"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={(e) => finish(e, false)}
+      onPointerCancel={(e) => finish(e, true)}
+      onClickCapture={(e) => {
+        if (suppressClickRef.current) {
+          e.preventDefault()
+          e.stopPropagation()
+        }
+      }}
+    >
+      {activeAction ? (
+        <div
+          aria-hidden="true"
+          data-slot="item-row-swipe-rail"
+          data-side={activeSide}
+          data-armed={isArmed || undefined}
+          className={cn(
+            "pointer-events-none absolute inset-0 flex items-center gap-2 rounded-md px-4 text-xs font-medium",
+            activeSide === "start" ? "justify-start" : "justify-end",
+            swipeRailTone(activeAction.tone, isArmed),
+          )}
+        >
+          <span data-slot="item-row-swipe-icon" className="inline-flex items-center">
+            <Icon name={activeAction.icon} className="size-4" />
+          </span>
+          <span>{activeAction.label}</span>
+        </div>
+      ) : null}
+      <div
+        data-slot="item-row-swipe-fg"
+        data-dragging={dragging || undefined}
+        style={offset !== 0 ? { translate: `${offset}px 0` } : undefined}
+        className="relative rounded-md bg-paper"
+      >
+        {children}
+      </div>
+    </div>
+  )
+}
+
+function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, end, control, controlSide = "start", current: chosen = false, unread, plain = false, swipe, href, onClick, disabled, className }: ItemRowProps) {
+  const words = useWords()
+  const followed = React.useContext(FollowedContext)
+  const exiting = React.useContext(ExitingRowContext)
+  const current = chosen && !plain
+  // On the chosen row the muted ink would not keep its contrast on the tint: the row's own ink, a step quieter.
+  const quiet = current ? "opacity-80" : "text-ink-mute"
+  const body = (
+    <>
+      {unread === undefined ? null : (
+        <span data-slot="item-row-unread" className="flex size-2 shrink-0 items-center justify-center">
+          {unread ? (
+            <>
+              <span aria-hidden="true" className="size-2 rounded-full bg-primary" />
+              <span className="sr-only">{words.list.unread}, </span>
+            </>
+          ) : null}
+        </span>
+      )}
+      {leading ? <span data-slot="item-row-leading" className="flex shrink-0 items-center [&_svg:not([class*='size-'])]:size-4">{leading}</span> : null}
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span data-slot="item-row-title" className={cn(wrapTitle ? "line-clamp-2" : "truncate", (unread || current) && "font-semibold", unread && !current && "text-ink")}>
+          {title}
+        </span>
+        {description ? (
+          <span data-slot="item-row-description" className={cn("truncate text-xs", quiet)}>
+            {description}
+          </span>
+        ) : null}
+        {facts && facts.length > 0 ? (
+          <span data-slot="item-row-facts" className={cn("flex min-w-0 flex-wrap items-center gap-x-2 text-xs", quiet)}>
+            {facts.map((fact, at) => (
+              <span
+                // The facts are a row's own, in their order: their place is what tells them apart.
+                key={at}
+                data-slot="item-row-fact"
+                className={cn(
+                  "inline-flex min-w-0 items-center gap-1",
+                  fact.numeric && "tabular-nums",
+                  fact.tone === "strong" && "font-medium",
+                  fact.tone === "accent" && !current && "font-semibold text-accent",
+                )}
+              >
+                {fact.color ? <Dot color={fact.color} /> : null}
+                <span className="truncate">{fact.text}</span>
+              </span>
+            ))}
+          </span>
+        ) : null}
+      </span>
+      {meta ? (
+        <span data-slot="item-row-meta" className={cn("shrink-0 text-2xs tabular-nums", quiet)}>
+          {meta}
+        </span>
+      ) : null}
+      {end}
+    </>
+  )
+  const hasSwipe = !plain && !exiting && Boolean(swipe?.start || swipe?.end)
+  const wrap = (inner: React.ReactNode) => {
+    if (exiting) return <div data-slot="item-row-snapshot">{inner}</div>
+    if (hasSwipe && swipe) {
+      return (
+        <li>
+          <SwipeableShell swipe={swipe} disabled={disabled}>
+            {inner}
+          </SwipeableShell>
+        </li>
+      )
+    }
+    return <li>{inner}</li>
+  }
+
+  if (plain) {
+    if (exiting) {
+      return (
+        <div data-slot="item-row" data-plain="" className={cn(ROW_SHAPE, className)}>
+          {body}
+        </div>
+      )
+    }
+    return (
+      <li data-slot="item-row" data-plain="" className={cn(ROW_SHAPE, className)}>
+        {body}
+      </li>
+    )
+  }
+  const currentAttr = current ? ("true" as const) : undefined
+  if (control !== undefined && control !== null && control !== false) {
+    const start = controlSide === "start"
+    const pressable =
+      href !== undefined && !disabled ? (
+        <a data-slot="item-row-button" aria-current={currentAttr} href={href} onClick={onClick} className={ROW_BUTTON}>
+          {body}
+        </a>
+      ) : (
+        <button data-slot="item-row-button" type="button" aria-current={currentAttr} disabled={disabled} onClick={onClick} className={ROW_BUTTON}>
+          {body}
+        </button>
+      )
+    // The control keeps the row's 12px from its edge.
+    const held = (
+      <span data-slot="item-row-control" className={cn("flex shrink-0 items-center", start ? "ps-3" : "pe-3")}>
+        {control}
+      </span>
+    )
+    const rowBox = (
+      <div data-slot="item-row" data-control={controlSide} data-current={current ? "" : undefined} className={cn(followed ? ROW_BOX_FOLLOWED : ROW_BOX, className)}>
+        {start ? held : null}
+        {pressable}
+        {start ? null : held}
+      </div>
+    )
+    if (exiting || hasSwipe) return wrap(rowBox)
+    return (
+      <li data-slot="item-row" data-control={controlSide} data-current={current ? "" : undefined} className={cn(followed ? ROW_BOX_FOLLOWED : ROW_BOX, className)}>
+        {start ? held : null}
+        {pressable}
+        {start ? null : held}
+      </li>
+    )
+  }
+  const shared = { "data-slot": "item-row", "aria-current": currentAttr, className: cn(followed ? ROW_FOLLOWED : ROW, className) }
+  return wrap(
+    href !== undefined && !disabled ? (
+      <a {...shared} href={href} onClick={onClick}>
+        {body}
+      </a>
+    ) : (
+      <button {...shared} type="button" disabled={disabled} onClick={onClick}>
+        {body}
+      </button>
+    ),
+  )
+}
+
+export { ItemList, ItemRow }

@@ -1,0 +1,471 @@
+/*
+ * @acaprino/sigrid: every design token with its value. Written from the source by scripts/tokens.mjs (do not edit it:
+ * run `node scripts/tokens.mjs`; test/tokens-doc.test.ts fails when it is behind). A reference, not a stylesheet the
+ * package loads: the live sources are src/styles/theme.css, src/theme-engine.ts, src/density.ts and
+ * src/internal/motion-impl.tsx.
+ * The colours are those of the gray baseline (`BASE_THEME`), the first paint of src/styles/theme.css. An app passes its
+ * own themes: the engine computes every colour of them with the same rules, so the values differ while the names and
+ * the guarantees (test/contrast.test.ts, test/theme-engine.test.ts) do not.
+ */
+
+/* ———— Colour, light: themeTokens(BASE_THEME, 'light').colors, written on the root by applyTheme ———— */
+:root {
+  --color-paper: #f4f4f4; /* the page */
+  --color-paper-2: #e9e9e9; /* lanes, headers, quiet fills, the segment track */
+  --color-sidebar-paper: #e6e6e6; /* the sidebar */
+  --color-ink: #161616; /* text, at least 7:1 on every background */
+  --color-ink-soft: #3d3d3d; /* secondary text, at least 4.5:1 */
+  --color-ink-mute: #5d5d5d; /* muted text, at least 4.5:1 */
+  --color-line: #d6d6d6; /* decorative dividers, under 3:1 on purpose */
+  --color-accent: #1f1f1f; /* the accent as text and the focus ring: 4.5:1 on every background and on accent-soft */
+  --color-accent-hover: #303030; /* the solid button under the pointer */
+  --color-accent-soft: #e4e4e4; /* the accent tint */
+  --color-raised: #fdfefe; /* sheets, cards, menus, popovers */
+  --color-overlay: #fdfefe;
+  --color-drop: #161616; /* the colour of the shadows */
+  --color-background: #f4f4f4;
+  --color-foreground: #161616;
+  --color-popover: #fdfefe;
+  --color-popover-foreground: #161616;
+  --color-primary: #1f1f1f; /* the fill of the one solid button */
+  --color-primary-foreground: #ffffff;
+  --color-muted-foreground: #5d5d5d;
+  --color-destructive: #ad2a1e;
+  --color-destructive-soft: #fef1ef;
+  --color-destructive-foreground: #ffffff;
+  --color-success: #1c6b3f;
+  --color-success-soft: #eef8f1;
+  --color-warning: #855000;
+  --color-warning-soft: #fdf4e3;
+  --color-info: #2b4a80;
+  --color-info-soft: #e1e6ed;
+  --color-highlight: #ffe38a; /* behind a match inside a text, with the ink on it */
+  --color-border: #d6d6d6;
+  --color-input: #838383; /* control borders, at least 3:1 */
+  --color-ring: #1f1f1f; /* the focus ring: the accent as text */
+  --color-selected: #d7d7d7; /* the selection tint */
+  --color-selected-ink: #161616;
+  --color-spot: #1f1f1f; /* the theme's second colour as a fill; without one, the fill */
+  --color-spot-foreground: #ffffff;
+  --color-spot-soft: #e4e4e4;
+  --color-spot-ink: #1f1f1f;
+  --color-sidebar-ink: #3d3d3d;
+  --color-sidebar-mute: #5d5d5d;
+  --color-sidebar-selected: #d7d7d7;
+  --color-sidebar-selected-ink: #161616;
+  --color-sidebar-accent: #1f1f1f;
+  --color-sidebar-accent-ink: #f4f4f4;
+  --color-mark-1: #605553;
+  --color-mark-2: #605553;
+  --color-mark-3: #5f5651;
+  --color-mark-4: #5e5651;
+  --color-mark-5: #5d574f;
+  --color-mark-6: #575950;
+  --color-mark-7: #545a53;
+  --color-mark-8: #515b55;
+  --color-mark-9: #525a5a;
+  --color-mark-10: #4f5b5c;
+  --color-mark-11: #525960;
+  --color-mark-12: #56585c;
+  --color-mark-13: #555861;
+  --color-mark-14: #575760;
+  --color-mark-15: #5b565e;
+  --color-mark-16: #5d555c;
+  --color-mark-17: #5f5558;
+  --color-mark-18: #605556;
+}
+
+/* ———— Colour, dark: themeTokens(BASE_THEME, 'dark').colors ———— */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: #151515;
+    --color-paper-2: #0e0e0e;
+    --color-sidebar-paper: #0e0e0e;
+    --color-ink: #efefef;
+    --color-ink-soft: #d1d1d1;
+    --color-ink-mute: #bababa;
+    --color-line: #323232;
+    --color-accent: #dedede;
+    --color-accent-hover: #cfcfcf;
+    --color-accent-soft: #252525;
+    --color-raised: #1d1d1d;
+    --color-overlay: #242424;
+    --color-drop: #060606;
+    --color-background: #151515;
+    --color-foreground: #efefef;
+    --color-popover: #2a2a2a;
+    --color-popover-foreground: #efefef;
+    --color-primary: #dedede;
+    --color-primary-foreground: #0d0d0d;
+    --color-muted-foreground: #bababa;
+    --color-destructive: #ff8a7b;
+    --color-destructive-soft: #3d2420;
+    --color-destructive-foreground: #151515;
+    --color-success: #8de0ae;
+    --color-success-soft: #1c3326;
+    --color-warning: #f0b85a;
+    --color-warning-soft: #3a2c12;
+    --color-info: #9db8ea;
+    --color-info-soft: #2c3547;
+    --color-highlight: #4f3f08;
+    --color-border: #323232;
+    --color-input: #797979;
+    --color-ring: #dedede;
+    --color-selected: #2f2f2f;
+    --color-selected-ink: #f2f2f2;
+    --color-spot: #dedede;
+    --color-spot-foreground: #0d0d0d;
+    --color-spot-soft: #252525;
+    --color-spot-ink: #dedede;
+    --color-sidebar-ink: #d1d1d1;
+    --color-sidebar-mute: #bababa;
+    --color-sidebar-selected: #2f2f2f;
+    --color-sidebar-selected-ink: #f2f2f2;
+    --color-sidebar-accent: #dedede;
+    --color-sidebar-accent-ink: #151515;
+    --color-mark-1: #a19593;
+    --color-mark-2: #a19592;
+    --color-mark-3: #a09690;
+    --color-mark-4: #9f9690;
+    --color-mark-5: #9e978e;
+    --color-mark-6: #979a90;
+    --color-mark-7: #949b92;
+    --color-mark-8: #919b95;
+    --color-mark-9: #929a9a;
+    --color-mark-10: #8e9b9d;
+    --color-mark-11: #9199a1;
+    --color-mark-12: #96989c;
+    --color-mark-13: #9598a2;
+    --color-mark-14: #9797a1;
+    --color-mark-15: #9b969f;
+    --color-mark-16: #9e959c;
+    --color-mark-17: #a19598;
+    --color-mark-18: #a19596;
+  }
+}
+
+/* ———— Shape: themeTokens(BASE_THEME, …).shape, written on the root by applyTheme; in dark only what differs ———— */
+:root {
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 6px;
+  --radius-button: 4px;
+  --radius-check: 9999px;
+  --radius-chip: 4px;
+  --icon-stroke: 1.75;
+  --icon-cap: round;
+  --icon-join: round;
+  --border-width: 1px;
+  --elevation-xs: 0 1px 2px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 2px 5px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
+  --elevation-sm: 0 1px 2px color-mix(in srgb, var(--color-drop) 9%, transparent), 0 3px 8px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
+  --elevation-md: 0 1px 2px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 6px 14px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 16px 32px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 9%, transparent);
+  --elevation-lg: 0 2px 4px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 10px 20px color-mix(in srgb, var(--color-drop) 12%, transparent), 0 24px 48px color-mix(in srgb, var(--color-drop) 14%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 10%, transparent);
+  --elevation-float: 0 2px 4px color-mix(in srgb, var(--color-drop) 9%, transparent), 0 12px 24px color-mix(in srgb, var(--color-drop) 14%, transparent), 0 28px 56px color-mix(in srgb, var(--color-drop) 18%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 10%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --elevation-xs: 0 1px 2px color-mix(in srgb, var(--color-drop) 45%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 12%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent);
+    --elevation-sm: 0 2px 6px color-mix(in srgb, var(--color-drop) 50%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 13%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent);
+    --elevation-md: 0 2px 6px color-mix(in srgb, var(--color-drop) 40%, transparent), 0 8px 20px color-mix(in srgb, var(--color-drop) 55%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 16%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent);
+    --elevation-lg: 0 4px 12px color-mix(in srgb, var(--color-drop) 45%, transparent), 0 16px 36px color-mix(in srgb, var(--color-drop) 65%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 14%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 9%, transparent);
+    --elevation-float: 0 6px 16px color-mix(in srgb, var(--color-drop) 50%, transparent), 0 24px 48px color-mix(in srgb, var(--color-drop) 70%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 16%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent);
+  }
+}
+
+/* ———— Density: densityVariables, written on the root by applyDensity; `normal` is the default ———— */
+:root {
+  --density-control-md: 36px; /* compact 32px, large 40px */
+  --density-control-sm: 32px; /* compact 28px, large 36px */
+  --density-control-xs: 28px; /* compact 24px, large 32px */
+  --density-pad-md: 12px; /* compact 10px, large 14px */
+  --density-pad-sm: 10px; /* compact 8px, large 12px */
+  --density-pad-xs: 8px; /* compact 6px, large 10px */
+  --density-row-height: 40px; /* compact 32px, large 48px */
+  --density-row-pad: 8px; /* compact 4px, large 12px */
+}
+
+/* ———— Declared in src/styles/theme.css (Tailwind's `@theme`, the density and title bar tokens, the label colours,
+   the layout and the heights) ———— */
+@theme {
+  --shadow-xs: var(--elevation-xs);
+  --shadow-sm: var(--elevation-sm);
+  --shadow-md: var(--elevation-md);
+  --shadow-lg: var(--elevation-lg);
+  --shadow-float: var(--elevation-float);
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1.5;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: calc(1.125 / 0.8125);
+  --text-sm: 0.875rem;
+  --text-sm--line-height: calc(1.25 / 0.875);
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: calc(1.75 / 1.125);
+  --text-lg--letter-spacing: -0.01em;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: calc(1.75 / 1.25);
+  --text-xl--letter-spacing: -0.015em;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: calc(2 / 1.5);
+  --text-2xl--letter-spacing: -0.02em;
+  --font-sans: "IBM Plex Sans", "Inter", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --breakpoint-md: 860px;
+}
+:root, :host {
+  --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
+}
+:root {
+  --touch-target: 44px;
+  --touch-control: 36px;
+}
+:where(:root, [data-density]) {
+  --control-md: var(--density-control-md, 36px);
+  --control-sm: var(--density-control-sm, 32px);
+  --control-xs: var(--density-control-xs, 28px);
+  --pad-md: var(--density-pad-md, 12px);
+  --pad-sm: var(--density-pad-sm, 10px);
+  --pad-xs: var(--density-pad-xs, 8px);
+  --row-height: var(--density-row-height, 40px);
+  --row-pad: var(--density-row-pad, 8px);
+}
+@media (pointer: coarse) {
+  :where(:root, [data-density]) {
+    --control-md: max(var(--touch-control), var(--density-control-md, 36px));
+    --control-sm: max(var(--touch-control), var(--density-control-sm, 32px));
+    --control-xs: max(var(--touch-control), var(--density-control-xs, 28px));
+    --row-height: max(var(--touch-target), var(--density-row-height, 40px));
+  }
+}
+:root {
+  --titlebar-start: env(titlebar-area-x, 0px);
+  --titlebar-end: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw));
+}
+:where(:root, [data-density]) {
+  --titlebar-height: calc(var(--control-sm) + 1rem);
+}
+:where(:root:not([data-scheme]), [data-scheme="light"]) {
+  --tag-1-bg: #fde8e4;
+  --tag-1-ink: #a3291b;
+  --tag-2-bg: #fdf0d5;
+  --tag-2-ink: #7a4a00;
+  --tag-3-bg: #eef3d9;
+  --tag-3-ink: #4d5e12;
+  --tag-4-bg: #e1f2e6;
+  --tag-4-ink: #1f6b3c;
+  --tag-5-bg: #ddf1f1;
+  --tag-5-ink: #155e63;
+  --tag-6-bg: #e2ecfa;
+  --tag-6-ink: #1d4f91;
+  --tag-7-bg: #ece6fb;
+  --tag-7-ink: #5133a6;
+  --tag-8-bg: #fbe4f0;
+  --tag-8-ink: #9a2464;
+}
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-scheme])) {
+    --tag-1-bg: #4a221c;
+    --tag-1-ink: #ffb4a6;
+    --tag-2-bg: #43321a;
+    --tag-2-ink: #f6c977;
+    --tag-3-bg: #343a1c;
+    --tag-3-ink: #cfdc8a;
+    --tag-4-bg: #1e3a28;
+    --tag-4-ink: #98dbac;
+    --tag-5-bg: #173a3b;
+    --tag-5-ink: #8fd6d8;
+    --tag-6-bg: #1c2f4d;
+    --tag-6-ink: #a9c8f5;
+    --tag-7-bg: #2f2752;
+    --tag-7-ink: #c8b8fa;
+    --tag-8-bg: #48203a;
+    --tag-8-ink: #f5aed2;
+  }
+}
+:where([data-scheme="dark"]) {
+  --tag-1-bg: #4a221c;
+  --tag-1-ink: #ffb4a6;
+  --tag-2-bg: #43321a;
+  --tag-2-ink: #f6c977;
+  --tag-3-bg: #343a1c;
+  --tag-3-ink: #cfdc8a;
+  --tag-4-bg: #1e3a28;
+  --tag-4-ink: #98dbac;
+  --tag-5-bg: #173a3b;
+  --tag-5-ink: #8fd6d8;
+  --tag-6-bg: #1c2f4d;
+  --tag-6-ink: #a9c8f5;
+  --tag-7-bg: #2f2752;
+  --tag-7-ink: #c8b8fa;
+  --tag-8-bg: #48203a;
+  --tag-8-ink: #f5aed2;
+}
+[data-tag-hue="1"] {
+  --tag-bg: var(--tag-1-bg);
+  --tag-ink: var(--tag-1-ink);
+}
+[data-tag-hue="2"] {
+  --tag-bg: var(--tag-2-bg);
+  --tag-ink: var(--tag-2-ink);
+}
+[data-tag-hue="3"] {
+  --tag-bg: var(--tag-3-bg);
+  --tag-ink: var(--tag-3-ink);
+}
+[data-tag-hue="4"] {
+  --tag-bg: var(--tag-4-bg);
+  --tag-ink: var(--tag-4-ink);
+}
+[data-tag-hue="5"] {
+  --tag-bg: var(--tag-5-bg);
+  --tag-ink: var(--tag-5-ink);
+}
+[data-tag-hue="6"] {
+  --tag-bg: var(--tag-6-bg);
+  --tag-ink: var(--tag-6-ink);
+}
+[data-tag-hue="7"] {
+  --tag-bg: var(--tag-7-bg);
+  --tag-ink: var(--tag-7-ink);
+}
+[data-tag-hue="8"] {
+  --tag-bg: var(--tag-8-bg);
+  --tag-ink: var(--tag-8-ink);
+}
+[data-mark-hue="1"] {
+  --mark-dot: var(--color-mark-1);
+}
+[data-mark-hue="2"] {
+  --mark-dot: var(--color-mark-2);
+}
+[data-mark-hue="3"] {
+  --mark-dot: var(--color-mark-3);
+}
+[data-mark-hue="4"] {
+  --mark-dot: var(--color-mark-4);
+}
+[data-mark-hue="5"] {
+  --mark-dot: var(--color-mark-5);
+}
+[data-mark-hue="6"] {
+  --mark-dot: var(--color-mark-6);
+}
+[data-mark-hue="7"] {
+  --mark-dot: var(--color-mark-7);
+}
+[data-mark-hue="8"] {
+  --mark-dot: var(--color-mark-8);
+}
+[data-mark-hue="9"] {
+  --mark-dot: var(--color-mark-9);
+}
+[data-mark-hue="10"] {
+  --mark-dot: var(--color-mark-10);
+}
+[data-mark-hue="11"] {
+  --mark-dot: var(--color-mark-11);
+}
+[data-mark-hue="12"] {
+  --mark-dot: var(--color-mark-12);
+}
+[data-mark-hue="13"] {
+  --mark-dot: var(--color-mark-13);
+}
+[data-mark-hue="14"] {
+  --mark-dot: var(--color-mark-14);
+}
+[data-mark-hue="15"] {
+  --mark-dot: var(--color-mark-15);
+}
+[data-mark-hue="16"] {
+  --mark-dot: var(--color-mark-16);
+}
+[data-mark-hue="17"] {
+  --mark-dot: var(--color-mark-17);
+}
+[data-mark-hue="18"] {
+  --mark-dot: var(--color-mark-18);
+}
+[data-scheme="light"] {
+  --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
+}
+[data-scheme="dark"] {
+  --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
+}
+[data-slot="card"] {
+  --surface-pad: 1rem;
+}
+[data-slot="card"][data-pad="xs"] {
+  --surface-pad: 0.25rem;
+}
+[data-slot="card"][data-pad="sm"] {
+  --surface-pad: 0.5rem;
+}
+[data-slot="card"][data-pad="md"] {
+  --surface-pad: 0.75rem;
+}
+[data-slot="card"][data-pad="lg"] {
+  --surface-pad: 1rem;
+}
+[data-slot="card"][data-pad="xl"] {
+  --surface-pad: 1.5rem;
+}
+[data-slot="card"][data-pad="2xl"] {
+  --surface-pad: 2rem;
+}
+[data-slot="card"][data-pad="3xl"] {
+  --surface-pad: 3rem;
+}
+[data-slot="card"][data-pad="4xl"] {
+  --surface-pad: 4rem;
+}
+:root {
+  --motion-faster: 100ms;
+  --motion-fast: 150ms;
+  --motion-normal: 200ms;
+  --motion-ease-enter: cubic-bezier(0, 0, 0, 1);
+  --motion-ease-leave: cubic-bezier(0.8, 0, 0.78, 1);
+  --motion-ease-move: cubic-bezier(0.33, 0, 0.67, 1);
+  --motion-spring: linear(0, 0.045, 0.15, 0.283, 0.42, 0.548, 0.662, 0.756, 0.832, 0.89, 0.934, 0.965, 0.986, 1, 1.008, 1.012, 1.013, 1.013, 1.012, 1.01, 1);
+  --motion-spring-ms: 378ms;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="item-exit"][data-direction="left"] {
+    --item-exit-to: calc(var(--item-exit-from, 0px) - 36px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="item-exit"][data-direction="right"] {
+    --item-exit-to: calc(var(--item-exit-from, 0px) + 36px);
+  }
+}
+:root {
+  --grid-columns-sm: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  --grid-columns-md: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+  --grid-columns-lg: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+  --grid-columns-sm-fill: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
+  --grid-columns-md-fill: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  --grid-columns-lg-fill: repeat(auto-fill, minmax(min(24rem, 100%), 1fr));
+  --scroll-bounded: calc(var(--app-height) * 0.48);
+  --content-max: 1152px;
+}
+:root {
+  --app-height: 100dvh;
+  --safe-area-max-inset-bottom: env(safe-area-max-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --safe-area-inset-top: env(safe-area-inset-top, 0px);
+  --safe-area-inset-left: env(safe-area-inset-left, 0px);
+  --safe-area-inset-right: env(safe-area-inset-right, 0px);
+  --fit-height: calc(var(--app-height) - var(--bottom-bar-room, 0px));
+}
+[data-font="system"] {
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+}
+
+/* ———— Motion (src/internal/motion-impl.tsx; only with `animated`, never with prefers-reduced-motion) ————
+   Curves: decelerateMid cubic-bezier(0, 0, 0, 1); accelerateMin cubic-bezier(0.8, 0, 0.78, 1); easyEase cubic-bezier(0.33, 0, 0.67, 1).
+   Durations: toast 200ms, mark 100ms, sheet 200ms, row 200ms, popup 150ms, land 150ms, throw 200ms, settle 150ms.
+   Gestures: press 100ms, release 150ms, tooltip 100ms, follow 100ms, leave 100ms, turn 150ms, slide 150ms, enter 200ms, list 200ms.
+   Travel: hint 4px, card 8px, row 8px, notice 24px, sheet 32px.
+   Pressed scale: 0.96. Touch target: 44px. */

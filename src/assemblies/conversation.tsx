@@ -1,0 +1,161 @@
+// The thread of a conversation with an assistant (or with a person): the column that scrolls. It stays at the last
+// message while the reader is there, so an answer being written is followed, and it stops following as soon as the
+// reader moves up, by however little; a button then leads back to the latest message. What is in it are the turns
+// (`Message`), and what an assistant did on the way (`Reasoning`, `ToolCall`); the field under it is `PromptInput`.
+// Screen readers meet the thread as a log: while an answer is being written (`busy`) the log waits, so the answer is
+// read once, whole, and not word by word.
+// Nothing moves by itself: no typing dots, no shimmer. That an answer is on its way is said by the stop button of
+// `PromptInput` and by the row of `Reasoning`. Following the answer and going back to its end are done at once, never
+// as a glide: a long way across the screen is not a movement of this toolkit. The button back, which the reader's own
+// scroll brings up, enters as a hint does when motion is on.
+import * as React from "react"
+import { cn, isEmptyNode } from "../lib/utils"
+import { FOCUS_RING_INSET } from "../lib/focus"
+import { Icon } from "../icons"
+import { useWords } from "../words"
+import { useEntrance, useMotionAllowed } from "../internal/motion"
+import { Button } from "../primitives/button"
+import { Tooltip } from "../primitives/tooltip"
+
+/** How near the end, in px, the reader counts as back at the latest message. */
+export const CONVERSATION_NEAR_PX = 48
+
+export type ConversationProps = {
+  /** The name of the thread for screen readers («Chat with the assistant»). Absent: the toolkit's word. */
+  label?: string | undefined
+  /** An answer is being written: screen readers wait for its end, and read it once. */
+  busy?: boolean | undefined
+  /** What is shown in place of the thread while it has no message: a greeting, an `Empty`, a `Suggestions`. */
+  empty?: React.ReactNode
+  /** The button back to the latest message enters with a movement. Absent: as `MotionProvider` says. */
+  animated?: boolean | undefined
+  className?: string | undefined
+  /** The messages, oldest first: `Message`, `Reasoning`, `ToolCall`, a `Note` for a failure. */
+  children?: React.ReactNode
+}
+
+/**
+ * What a thread does about its end, for `Conversation` and for `VirtualConversation`: it follows the latest message
+ * while the reader is at the end, stops as soon as the reader moves up, and says so (`away`), for the button back.
+ * The thread is `scroller`; `content` is what grows inside it, watched for size.
+ */
+export function useStickToEnd(scroller: React.RefObject<HTMLDivElement | null>, content: React.RefObject<HTMLElement | null>) {
+  // Whether the reader is at the end: a ref for the following (read while content grows), a state for the button.
+  const atEnd = React.useRef(true)
+  // Where the thread was last seen: a place further up than this is the reader's own move.
+  const lastTop = React.useRef(0)
+  const [away, setAway] = React.useState(false)
+
+  const toEnd = React.useCallback(() => {
+    const el = scroller.current
+    if (!el) return
+    el.scrollTop = el.scrollHeight
+    lastTop.current = el.scrollTop
+  }, [scroller])
+  const follow = React.useCallback(() => {
+    if (atEnd.current) toEnd()
+  }, [toEnd])
+
+  // After every draw (a new message, a longer answer); and when what is in it changes size by itself (an image that
+  // arrives, a reasoning that opens) or the thread itself does (the field under it grows, a phone's keyboard opens).
+  React.useLayoutEffect(follow)
+  React.useEffect(() => {
+    if (typeof ResizeObserver !== "function") return
+    const observer = new ResizeObserver(follow)
+    if (content.current) observer.observe(content.current)
+    if (scroller.current) observer.observe(scroller.current)
+    return () => observer.disconnect()
+  }, [follow, content, scroller])
+
+  const onScroll = () => {
+    const el = scroller.current
+    if (!el) return
+    // Any move up leaves the end, so a slow scroll is not pulled back by the next word of the answer; coming back
+    // within reach of the end takes it up again. A thread that got shorter (a reasoning that closed) is moved up by
+    // the browser while still at its very end: that is not the reader's move.
+    const gap = el.scrollHeight - el.scrollTop - el.clientHeight
+    const up = el.scrollTop < lastTop.current
+    lastTop.current = el.scrollTop
+    if (up && gap > 1) atEnd.current = false
+    else if (gap <= CONVERSATION_NEAR_PX) atEnd.current = true
+    setAway(!atEnd.current)
+  }
+
+  /** The thread goes to the latest message, and follows the next ones again. */
+  const end = () => {
+    atEnd.current = true
+    setAway(false)
+    toEnd()
+  }
+  /** The reader is taken away from the end (to a message, to the start): the thread no longer follows. */
+  const leave = () => {
+    atEnd.current = false
+    setAway(true)
+  }
+  /** The reader asks for the latest message: the end is taken up again and the focus goes to the thread. */
+  const back = () => {
+    end()
+    // The button goes: the focus it had goes to the thread it acted on.
+    scroller.current?.focus()
+  }
+  return { away, onScroll, back, end, leave }
+}
+
+/** The button that leads back to the latest message, which the reader's own scroll brings up: it floats over the thread. */
+export function ConversationLatest({ away, onBack, animated }: { away: boolean; onBack: () => void; animated?: boolean | undefined }) {
+  const words = useWords().chat
+  const enter = useEntrance<HTMLDivElement>(animated, (motion, el) => motion.enterTooltip(el), away)
+  if (!away) return null
+  return (
+    <div ref={enter} data-slot="conversation-latest" className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
+      <Tooltip label={words.latest} side="top" animated={animated}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={words.latest}
+          animated={animated}
+          // A control that floats over the content: the raised fill and a small shadow, no border (R4). Its fill
+          // stays the raised one under the pointer, or the thread would show through: the ink answers instead.
+          className="pointer-events-auto bg-raised text-ink-soft shadow-sm hover:bg-raised hover:text-ink active:bg-raised"
+          onClick={onBack}
+        >
+          <Icon name="moveDown" />
+        </Button>
+      </Tooltip>
+    </div>
+  )
+}
+
+/** The thread of a conversation: it follows the latest message while the reader is at the end. */
+function Conversation({ label, busy = false, empty, animated, className, children }: ConversationProps) {
+  const words = useWords().chat
+  const allowed = useMotionAllowed(animated)
+  const [shown, setShown] = React.useState(false)
+  React.useEffect(() => setShown(true), [])
+  const scroller = React.useRef<HTMLDivElement>(null)
+  const content = React.useRef<HTMLDivElement>(null)
+  const { away, onScroll, back } = useStickToEnd(scroller, content)
+  // A condition that came out false is not a message: `{turns.map(…)}{busy ? … : null}` with no turn is empty.
+  const none = React.Children.toArray(children).length === 0
+  return (
+    <div data-slot="conversation" className={cn("relative flex min-h-0 min-w-0 flex-1 flex-col", className)}>
+      <div
+        ref={scroller}
+        data-slot="conversation-thread"
+        role="log"
+        aria-label={label ?? words.conversation}
+        aria-busy={busy || undefined}
+        tabIndex={0}
+        onScroll={onScroll}
+        className={cn("relative min-h-0 flex-1 overflow-y-auto overscroll-contain", FOCUS_RING_INSET)}
+      >
+        <div ref={content} data-slot="conversation-content" data-entering={(allowed && shown) || undefined} className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4">
+          {none && !isEmptyNode(empty) ? empty : children}
+        </div>
+      </div>
+      <ConversationLatest away={away} onBack={back} animated={animated} />
+    </div>
+  )
+}
+
+export { Conversation }
