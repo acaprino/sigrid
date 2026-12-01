@@ -40,7 +40,7 @@
   stroke-linecap: var(--sigrid-line-cap, butt);
 }
 
-/* With a path, a line to a dimmed thing is dimmed as the thing is. */
+/* With a path or an app-dimmed thing, a line to a dimmed thing is dimmed as the thing is. */
 .react-flow__edge.sigrid-graph-dim {
   opacity: 0.4;
 }

@@ -12641,6 +12641,11 @@
          "doc": "A small map of the whole graph in a corner."
         },
         {
+         "name": "compact",
+         "type": "boolean",
+         "doc": "A compact face for the things: logo, icon or colour dot and name on one line, without the second line (`detail`), the word «external» or the hidden count, in a smaller box (default 144 wide and 32 tall when the app gives no `width` and `height`). Screen readers still hear «external» and the hidden count in each thing's name, and open groups keep their title and close button."
+        },
+        {
          "name": "editable",
          "type": "boolean",
          "doc": "The user can hang a new thing, join two and take one away. Each change is asked for with `onChange`."
@@ -12828,6 +12833,11 @@
          "name": "color",
          "type": "string",
          "doc": "The colour the user gave the thing (`#rrggbb`): an 8px dot before the name (R10)."
+        },
+        {
+         "name": "dimmed",
+         "type": "boolean",
+         "doc": "The thing is outside what the app's own filter keeps in focus (for example a filter that highlights matching things instead of hiding the rest): drawn dimmed (`opacity-40`, `data-dimmed`), together with the lines to it. Choosing the thing, putting it on the path (`steps`), or finding it with `search` keeps it at full strength so it stays readable."
         },
         {
          "name": "open",
