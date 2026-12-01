@@ -474,7 +474,7 @@ describe('the path has one line between two of its things', () => {
     render(<Calls steps={new Map([['orders', [1]], ['ledger', [2]]])} />)
     expect(between('orders', 'ledger').map((line) => line.style)).toMatchObject([
       { '--sigrid-line-stroke': LINE_TONES.accent.stroke, '--sigrid-line-width': String(LINE_PATH.width) },
-      { '--sigrid-line-dash': LINE_STYLES.dashed.dash, '--sigrid-line-stroke': LINE_TONES.default.stroke, '--sigrid-line-width': String(LINE_PATH.width) },
+      { '--sigrid-line-dash': LINE_STYLES.dashed.dash, '--sigrid-line-stroke': LINE_TONES.default.stroke, '--sigrid-line-width': String(LINE_STYLES.dashed.width) },
     ])
   })
 })
