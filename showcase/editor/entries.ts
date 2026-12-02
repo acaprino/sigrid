@@ -56,7 +56,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'WindowControls',
   ],
   '@acaprino/sigrid/assemblies': [
-    'applyKeptScheme', 'AttachmentMarks', 'AttachmentsSection', 'AttachmentViewer', 'AUTH_PASSWORD_MIN', 'AuthForm',
+    'AgentSteering', 'applyKeptScheme', 'AttachmentMarks', 'AttachmentsSection', 'AttachmentViewer', 'AUTH_PASSWORD_MIN', 'AuthForm',
     'Board', 'BOARD_COLUMN_TYPE', 'BOARD_ITEM_TYPE', 'BoardCard',
     'BaseColorChoice', 'Chat', 'ChoiceCard', 'ChoiceCards', 'ChoiceGroup', 'ChoicePreview', 'ColorMatch',
     'CommandPalette', 'CommandsProvider', 'Conversation', 'CONVERSATION_NEAR_PX', 'DensityChoice', 'filterCommands',

@@ -13,10 +13,19 @@
 // For screen readers it is an ordered list; the step on the screen has `aria-current="step"`, and each step says what
 // became of it (`words.steps`, in any language).
 // A step that failed has the one look of a failure: Sigrid's `error` icon (the circle with an X) in its dot, in red.
+// A row too narrow for the names (a phone, a sidebar) keeps every step in sight as a small dot of its state, the step on
+// the screen alone at its full size, and says under the row where it is («Step 2 of 9»), its name and its line: the row
+// never sticks out of its place, with nine steps at 390px too. In a column a step may show how far it is (`progress`,
+// a thin bar under its name) and hold what the app has to say of it (`content`: the notes it took, a short list).
+// A step that failed may be taken up again from where it stopped (`onStepRetry`): a quiet button under it, «Retry from
+// here», so a long task is not started over for its one part that went wrong.
+import * as React from "react"
 import { Icon } from "../icons"
 import { cn } from "../lib/utils"
 import { FOCUS_RING } from "../lib/focus"
 import { useWords } from "../words"
+import { Progress } from "../primitives/progress"
+import { Button } from "../primitives/button"
 
 export type StepItem = {
   /** The name of the step («Account», «Choose a plan»): short, as it is the next thing the user reads. */
@@ -30,6 +39,13 @@ export type StepItem = {
   status?: "done" | "running" | "todo" | "skipped" | "error" | undefined
   /** A short fact at the end of the row («2 min», «3 of 6»), in figures of one width. In a column only. */
   meta?: string | undefined
+  /**
+   * How far a step under way is, from 0 to 100: a thin bar under its name, with the value read by screen readers. In a
+   * column only, and only while the step is `running`. Absent: no bar (a step that does not know how far it is has none).
+   */
+  progress?: number | undefined
+  /** Under the name and its line, in a column only: what the app has to say of the step (the notes it took, a short list). */
+  content?: React.ReactNode
   /** The step cannot be gone to yet: it is never a button. Say why in `reason`. */
   disabled?: boolean | undefined
   /** Why a `disabled` step cannot be gone to yet («Run the analysis first»): shown under its name, so read by everyone. */
@@ -51,9 +67,14 @@ export type StepsProps = {
    */
   onStepSelect?: ((index: number) => void) | undefined
   /**
+   * With it, a step that failed (`status: 'error'`) has the button «Retry from here» under it, unless it is `disabled`:
+   * the app runs the task again from that step, not from the first.
+   */
+  onStepRetry?: ((index: number) => void) | undefined
+  /**
    * `vertical` (the default): a column, with the descriptions beside the dots. `horizontal`: a row; it measures its own
-   * width, so it needs one of its own (`w-full`, or a width), and in a place too narrow for the names it keeps the
-   * current one and says «Step 2 of 4».
+   * width, so it needs one of its own (`w-full`, or a width), and in a place too narrow for the names the steps are
+   * small dots, the current one at its full size, with «Step 2 of 4», its name and its line under the row.
    */
   orientation?: "vertical" | "horizontal" | undefined
   className?: string | undefined
@@ -80,18 +101,27 @@ const LABEL: Record<State, string> = {
   skipped: "text-ink-mute",
 }
 // The mark of a status in its dot; a step to do shows its number.
+// In a row too narrow for the names a step that is not on the screen is an 8px dot of its state, with no mark in it.
+const SMALL: Record<State, string> = {
+  done: "@max-md:bg-primary",
+  current: "",
+  upcoming: "@max-md:bg-ink/20",
+  error: "@max-md:bg-destructive",
+  running: "@max-md:bg-primary",
+  skipped: "@max-md:bg-ink/20",
+}
 const MARK = { done: "check", running: "clock", skipped: "minus", error: "error" } as const
 // In a column the button's target and its focus ring (R8) are the whole row: 8px over the row's own box at each end, so
 // the rows meet and the ring is even around the name. Under forced colours the system's outline is on the name.
 const ROW_TARGET =
   "outline-hidden after:absolute after:inset-x-0 after:-top-2 after:rounded-sm after:content-[''] focus-visible:after:outline-solid focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring"
 
-function Steps({ steps, current, onStepSelect, orientation = "vertical", className, ...props }: StepsProps) {
+function Steps({ steps, current, onStepSelect, onStepRetry, orientation = "vertical", className, ...props }: StepsProps) {
   const words = useWords()
   const horizontal = orientation === "horizontal"
   return (
     <div className={cn(horizontal && "@container", className)}>
-      <ol data-slot="steps" data-orientation={orientation} role="list" aria-label={props["aria-label"]} className={cn("flex", horizontal ? "items-start gap-2" : "flex-col")}>
+      <ol data-slot="steps" data-orientation={orientation} role="list" aria-label={props["aria-label"]} className={cn("flex", horizontal ? "items-start gap-2 @max-md:gap-1" : "flex-col")}>
         {steps.map((step, index) => {
           const status: Status = step.status ?? (index < current ? "done" : "todo")
           const on = index === current
@@ -102,7 +132,7 @@ function Steps({ steps, current, onStepSelect, orientation = "vertical", classNa
           const mark = status === "todo" ? null : MARK[status]
           const button = onStepSelect !== undefined && !step.disabled && (status !== "todo" || step.status !== undefined)
           const dot = (
-            <span data-slot="step-dot" data-state={shown} aria-hidden="true" className={cn("flex size-6 shrink-0 items-center justify-center rounded-full text-2xs font-medium tabular-nums", DOT[shown])}>
+            <span data-slot="step-dot" data-state={shown} aria-hidden="true" className={cn("flex size-6 shrink-0 items-center justify-center rounded-full text-2xs font-medium tabular-nums", DOT[shown], horizontal && !on && cn("@max-md:size-2 @max-md:*:hidden", SMALL[shown]))}>
               <span key={mark ?? "num"} data-slot="step-dot-mark" data-done={shown === "done" ? "" : undefined} data-peak={last && shown === "done" ? "" : undefined} className="inline-flex items-center justify-center">
                 {mark ? <Icon name={mark} className="size-3.5" /> : index + 1}
               </span>
@@ -110,7 +140,7 @@ function Steps({ steps, current, onStepSelect, orientation = "vertical", classNa
           )
           // The line to the next step: the accent after a step done (without a status: as far as the steps before `current`), the divider after.
           const lit = step.status === undefined || step.status === "error" ? index < current : step.status === "done"
-          const line = last ? null : <span data-slot="step-line" data-lit={lit ? "" : undefined} aria-hidden="true" className={cn(horizontal ? "h-px min-w-4 flex-1" : "my-1 min-h-4 w-px flex-1", lit ? "bg-primary" : "bg-line")} />
+          const line = last ? null : <span data-slot="step-line" data-lit={lit ? "" : undefined} aria-hidden="true" className={cn(horizontal ? "h-px min-w-4 flex-1 @max-md:min-w-1" : "my-1 min-h-4 w-px flex-1", lit ? "bg-primary" : "bg-line")} />
           // A running step says so where it is seen, at the end of its row, unless the app has a fact to put there.
           const meta = horizontal ? undefined : (step.meta ?? (status === "running" ? words.steps.running : undefined))
           const text = (
@@ -120,8 +150,8 @@ function Steps({ steps, current, onStepSelect, orientation = "vertical", classNa
             </>
           )
           const body = (
-            // A row too narrow for the names keeps the current one; the others are still read, and the summary says where it is.
-            <div className={cn("min-w-0", horizontal ? cn("pe-2", index !== current && "@max-md:sr-only") : last ? "" : "pb-4")}>
+            // In a row too narrow for the names they are still read, and the summary under the row shows the current one.
+            <div className={cn("min-w-0", horizontal ? "pe-2 @max-md:sr-only" : last ? "flex-1" : "flex-1 pb-4")}>
               {button ? (
                 <button
                   type="button"
@@ -142,6 +172,20 @@ function Steps({ steps, current, onStepSelect, orientation = "vertical", classNa
                   {step.reason}
                 </p>
               ) : null}
+              {status === "error" && onStepRetry !== undefined && !step.disabled ? (
+                <Button data-slot="step-retry" variant="outline" size="sm" className="relative mt-2" onClick={() => onStepRetry(index)}>
+                  <Icon name="refresh" />
+                  {words.steps.retry}
+                </Button>
+              ) : null}
+              {!horizontal && status === "running" && step.progress !== undefined ? (
+                <Progress data-slot="step-progress" aria-label={step.label} value={Math.max(0, Math.min(100, step.progress))} size="sm" className="mt-1" />
+              ) : null}
+              {horizontal || step.content === undefined || step.content === null || step.content === false ? null : (
+                <div data-slot="step-content" className="mt-1">
+                  {step.content}
+                </div>
+              )}
             </div>
           )
           return (
@@ -151,11 +195,11 @@ function Steps({ steps, current, onStepSelect, orientation = "vertical", classNa
               data-state={state}
               data-disabled={step.disabled ? "" : undefined}
               aria-current={on ? "step" : undefined}
-              className={cn("flex", horizontal ? cn("min-w-0 flex-col gap-2", last ? "flex-none" : "flex-1") : cn("gap-3", button && "relative pointer-coarse:min-h-11"))}
+              className={cn("flex", horizontal ? cn("min-w-0 flex-col gap-2 @max-md:gap-0", last ? "flex-none" : "flex-1") : cn("gap-3", button && "relative pointer-coarse:min-h-11"))}
             >
               {horizontal ? (
                 <>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 @max-md:min-h-6 @max-md:gap-1">
                     {dot}
                     {line}
                   </div>
@@ -181,9 +225,12 @@ function Steps({ steps, current, onStepSelect, orientation = "vertical", classNa
         })}
       </ol>
       {horizontal && current >= 0 ? (
-        <p data-slot="steps-summary" aria-hidden="true" className="mt-2 text-xs text-ink-mute @md:hidden">
-          {words.steps.summary(Math.min(current + 1, steps.length), steps.length)}
-        </p>
+        // Seen only where the names are not; the list above already says it all to a screen reader.
+        <div data-slot="steps-summary" aria-hidden="true" className="mt-2 @md:hidden">
+          <p className="text-xs text-ink-mute">{words.steps.summary(Math.min(current + 1, steps.length), steps.length)}</p>
+          {steps[current] ? <p data-slot="steps-summary-name" className="text-sm font-semibold text-ink">{steps[current].label}</p> : null}
+          {steps[current]?.description ? <p className="text-xs text-ink-mute">{steps[current].description}</p> : null}
+        </div>
       ) : null}
     </div>
   )

@@ -3,6 +3,7 @@
 // of rows, the attachments and their viewer, the look settings. An assembly may use every level before it. Those that
 // rest on a library an app may not need are entries of their own: `/table`, `/virtual`, `/reorder`, `/rich-text`,
 // `/graph`.
+export { AgentSteering, type AgentSteeringProps, type SteeringNote, type SteeringStep } from './assemblies/agent-steering'
 export { AttachmentMarks, AttachmentsSection, stateText, summarize, typedUrl, type AttachmentMarksInput, type AttachmentState, type AttachmentSummary, type AttachmentView, type AttachmentsSectionProps } from './assemblies/Attachments'
 export { AttachmentViewer, VIEWER_ZOOMS, type AttachmentViewerProps, type AttachmentViewerStatus, type ViewerPage } from './assemblies/AttachmentViewer'
 export { BOARD_COLUMN_TYPE, BOARD_ITEM_TYPE, Board, BoardCard, type BoardCardProps, type BoardColumn, type BoardProps } from './assemblies/board'
