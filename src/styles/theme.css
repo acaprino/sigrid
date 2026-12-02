@@ -47,18 +47,20 @@
   --text-sm--line-height: calc(1.25 / 0.875);
   --text-base: 1rem;
   --text-base--line-height: 1.5;
-  /* Titles of what is larger than a dialog: a card or a panel (`lg`, 18px/28px), a section (`xl`, 20px/28px), a page
-     (`2xl`, 24px/32px). The toolkit's own surfaces stop at 16px; these are for an app's pages, so that every app
+  /* Titles of what is larger than a dialog: a card or a panel (`lg`, 18px/24px), a section (`xl`, 20px/24px), a page
+     (`2xl`, 24px/28px). The toolkit's own surfaces stop at 16px; these are for an app's pages, so that every app
      takes its titles from one scale (the owner's decision of 2026-11-22). A title is set a little tighter the larger
-     it is (the owner, 2026-11-23): at these sizes the system font's own spacing reads loose. */
+     it is (the owner, 2026-11-23): at these sizes the system font's own spacing reads loose. Its lines are closer
+     too, the more so the larger it is (1.33, 1.2, 1.17, on the 4px grid): the weight of a title carries it, and a
+     title of two lines set as loose as the body reads as two titles. */
   --text-lg: 1.125rem;
-  --text-lg--line-height: calc(1.75 / 1.125);
+  --text-lg--line-height: calc(1.5 / 1.125);
   --text-lg--letter-spacing: -0.01em;
   --text-xl: 1.25rem;
-  --text-xl--line-height: calc(1.75 / 1.25);
+  --text-xl--line-height: calc(1.5 / 1.25);
   --text-xl--letter-spacing: -0.015em;
   --text-2xl: 1.5rem;
-  --text-2xl--line-height: calc(2 / 1.5);
+  --text-2xl--line-height: calc(1.75 / 1.5);
   --text-2xl--letter-spacing: -0.02em;
 
   /* Two of the three font roles of DESIGN.md (the titles' is `font-heading`, below): the interface (`font-sans`) and inline code in notes (`font-mono`, the system's
@@ -1557,6 +1559,43 @@ svg[data-glyph][stroke-width="2"] path {
 [data-slot="focus-card-action"][data-pressed] {
   background-color: var(--color-selected-ink);
   color: var(--color-raised);
+}
+
+/* Optical centre: what stands alone in the middle of a region (a window over the page, the empty state that is a whole
+   view) sits a little above the middle, about 45% from the top. Set at exactly half it reads as sagging: the eye takes
+   the upper half of a field for the larger one. Only where there is height to spare: a phone, or a window under 500px
+   tall, keeps every pixel for the window itself. The height is the host's (`--app-height`), never the viewport's. */
+@media (min-width: 860px) and (min-height: 500px) {
+  [data-slot="dialog-positioner"] {
+    padding-bottom: calc(1rem + var(--app-height) * 0.09);
+  }
+}
+[data-slot="empty"][data-fill] {
+  justify-content: flex-start;
+}
+[data-slot="empty"][data-fill]::before {
+  content: "";
+  flex: 45 1 0;
+  margin-bottom: -0.5rem;
+}
+[data-slot="empty"][data-fill]::after {
+  content: "";
+  flex: 55 1 0;
+  margin-top: -0.5rem;
+}
+
+/* Optical margin alignment: a line that opens with a quotation mark hangs the mark into the margin by about half its
+   width (`data-hang`, which `Heading`, `Prose` and `MarkdownBlocks` put on such a line: internal/hang.ts). A quotation
+   mark has almost no ink at its edge, so set flush the line reads as indented beside the straight lines under it.
+   Half, not all of it: a mark wholly outside reads as detached. The indent is the block's own and not its children's. */
+[data-hang="double"] {
+  text-indent: -0.22em;
+}
+[data-hang="single"] {
+  text-indent: -0.11em;
+}
+[data-hang] > * {
+  text-indent: 0;
 }
 
 /* Empty: optional editorial illustration above the title. */

@@ -33,7 +33,7 @@ x-zsd:
       - "Ark UI 5.39.3: behaviour, anatomy, keyboard."
       - "Park UI preset 102769c: sizes, variants, states, radius and shadow levels."
       - "Approved previews (2026-11-20) and owner rules R1 to R14."
-      - "Revisions: 2026-11-20 (R1/R2/R6, Vivid tone, toast undo, app-owned themes); 2026-11-23 (Lucide icons); 2026-11-30 (five depth levels, layered shadows, concentric nested radii)."
+      - "Revisions: 2026-11-20 (R1/R2/R6, Vivid tone, toast undo, app-owned themes); 2026-11-23 (Lucide icons); 2026-11-30 (five depth levels, layered shadows, concentric nested radii); 2026-12-02 (optical corrections: hung quotation marks, optical centre, icon-side padding, tighter title lines)."
   preferences:
     must-use:
       - "Identity: calm neutral surfaces, one accent for action/state, red only for danger."
@@ -214,15 +214,15 @@ typography:
   title-lg:
     fontSize: 24px
     fontWeight: 600
-    lineHeight: 1.33
+    lineHeight: 1.17
   title-md:
     fontSize: 20px
     fontWeight: 600
-    lineHeight: 1.4
+    lineHeight: 1.2
   title-sm:
     fontSize: 18px
     fontWeight: 600
-    lineHeight: 1.56
+    lineHeight: 1.33
   headline-md:
     fontFamily: "IBM Plex Sans, Inter, system-ui, sans-serif"
     fontSize: 16px

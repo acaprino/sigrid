@@ -3,10 +3,13 @@
 // interface font at 600 unless the app names another with `applyHeadingFont`); or the small label over a group (12px,
 // medium, muted, always in the interface font: «Now», «In the stack»). The level of the element is the screen's outline, chosen apart from the size.
 // An icon before it (R6) sits in a muted 16px slot. It takes no class or style: an app that titles a part with it
-// writes none (the owner's rule of 2026-11-23). With `truncate` it is one line, cut where its place ends.
+// writes none (the owner's rule of 2026-11-23). With `truncate` it is one line, cut where its place ends. A title of
+// several lines is balanced (no word alone on the last one), and one that opens with a quotation mark hangs the mark
+// into the margin by half its width, so its edge reads straight (internal/hang.ts).
 import type * as React from "react"
 import { cn } from "../lib/utils"
 import type { LayoutAttributes } from "./layout"
+import { hangOf } from "../internal/hang"
 
 const SIZE = {
   page: "text-2xl font-heading text-ink",
@@ -42,7 +45,9 @@ function Heading({ size = "section", level, icon, truncate = false, children, ..
       title={truncate && typeof children === "string" ? children : undefined}
       data-slot="heading"
       data-size={size}
-      className={cn("min-w-0", SIZE[size], icon ? "flex items-center gap-2" : truncate ? "truncate" : undefined)}
+      // Only a title that starts at its own edge and is shown whole: an icon is the edge of one, a cut one is clipped.
+      data-hang={!icon && !truncate && typeof children === "string" ? hangOf(children) : undefined}
+      className={cn("min-w-0", SIZE[size], icon ? "flex items-center gap-2" : truncate ? "truncate" : "text-balance")}
     >
       {icon ? (
         <span aria-hidden="true" data-slot="heading-icon" className="inline-flex size-4 shrink-0 items-center justify-center text-ink-mute [&_svg]:size-4">

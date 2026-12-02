@@ -22,6 +22,10 @@
 // unlike `disabled`), ignores clicks and the pointer, and may show the caller's `loadingText` ("Saving…") in place of
 // its label. With `loadingText` the label and the loading text share one grid cell (`SwapLabel`), so the width is the
 // wider of the two before, during and after the wait.
+// Optical padding: a button with an icon before its words has 4px less padding on the icon's side, and one with an
+// icon after them 4px less on that side (`LEAD`, `TRAIL`). An icon is lighter than a word and has room of its own
+// inside its box, so with equal padding the words read as pushed off the middle; the side follows the direction of
+// the text. A button of words alone, or of an icon alone, stays symmetric.
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { ark } from "@ark-ui/react/factory"
@@ -31,6 +35,8 @@ import { useMotion, useMotionAllowed } from "../internal/motion"
 import { useInteractionBridge, type InteractionTone, type InteractionUndo, type SigridCommandId, type SigridCueId } from "../internal/interaction"
 import { useMergedRef } from "../lib/refs"
 import { SwapLabel } from "../internal/swap-label"
+import { Icon } from "../icons"
+import { isGlyph } from "../internal/sigrid-icons"
 
 const isPromiseLike = (value: unknown): value is PromiseLike<unknown> =>
   typeof value === "object" && value !== null && "then" in value && typeof (value as { then?: unknown }).then === "function"
@@ -105,6 +111,33 @@ const buttonVariants = cva(
     },
   }
 )
+
+/**
+ * The padding on the side of an icon that sits before the words, by size: 4px under the size's own (2px for the
+ * smallest, which never goes under the 6px an icon alone has around it there).
+ */
+const LEAD: Partial<Record<string, string>> = {
+  default: "ps-[calc(var(--pad-md)-0.25rem)]",
+  sm: "ps-[calc(var(--pad-sm)-0.25rem)]",
+  xs: "ps-[calc(var(--pad-xs)-0.125rem)]",
+  lg: "ps-3",
+}
+/** The same on the side of an icon that sits after the words. */
+const TRAIL: Partial<Record<string, string>> = {
+  default: "pe-[calc(var(--pad-md)-0.25rem)]",
+  sm: "pe-[calc(var(--pad-sm)-0.25rem)]",
+  xs: "pe-[calc(var(--pad-xs)-0.125rem)]",
+  lg: "pe-3",
+}
+
+const isIcon = (node: unknown): boolean => React.isValidElement(node) && (node.type === Icon || isGlyph(node.type))
+
+/** Whether what a button holds starts or ends with an icon and has something else beside it (words, a key hint). */
+function iconEdges(content: React.ReactNode): { lead: boolean; trail: boolean } {
+  const parts = React.Children.toArray(content)
+  if (parts.length < 2 || parts.every(isIcon)) return { lead: false, trail: false }
+  return { lead: isIcon(parts[0]), trail: isIcon(parts[parts.length - 1]) }
+}
 
 export type ButtonProps = React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
@@ -291,6 +324,9 @@ function Button({
   const pressed = props["aria-pressed"] ?? (snapshot?.checked !== undefined ? snapshot.checked : undefined)
   const content = children === undefined && snapshot ? snapshot.label : children
   const actionLabel = props["aria-label"] ?? (typeof content === "string" ? content : undefined)
+  // With `asChild` the icon and the words are the child's own.
+  const held = asChild && React.isValidElement<{ children?: React.ReactNode }>(content) ? content.props.children : content
+  const edges = variant === "link" ? { lead: false, trail: false } : iconEdges(held)
 
   React.useEffect(() => {
     if (isBusy || isDisabled || holdMs === 0) cancelHold()
@@ -301,10 +337,11 @@ function Button({
     "data-variant": variant,
     "data-size": size,
     "data-command": command,
+    "data-icon-side": edges.lead && edges.trail ? "both" : edges.lead ? "start" : edges.trail ? "end" : undefined,
     "data-holding": holding ? "" : undefined,
     "data-interaction": feedback ?? undefined,
     "data-interaction-motion": feedback && motionAllowed ? "" : undefined,
-    className: cn(buttonVariants({ variant, size, className }), holdMs > 0 && "relative overflow-hidden", isBusy && BUSY, isBusy && loadingText === undefined && WAITING),
+    className: cn(buttonVariants({ variant, size }), edges.lead && LEAD[size ?? "default"], edges.trail && TRAIL[size ?? "default"], className, holdMs > 0 && "relative overflow-hidden", isBusy && BUSY, isBusy && loadingText === undefined && WAITING),
   }
 
   const runAction = (

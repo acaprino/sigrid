@@ -147,6 +147,13 @@ const TOASTS: ToastItem[] = [
   { id: 't4', text: 'Could not reach the server', kind: 'error' },
 ]
 
+/** A page of reading whose title and second paragraph open with a quotation mark: both hang it into the margin. */
+const ARTICLE = `## “Typography is what language looks like.”
+
+Ellen Lupton, in an interview about the craft of setting text.
+
+“A quotation mark has almost no ink at its edge,” so a line that opens with one reads as indented, though it is aligned with the lines under it.`
+
 const MARKDOWN = `**Before the call**
 
 - Check the *contract* number
@@ -3446,7 +3453,7 @@ function Files() {
 
 function Content() {
   return (
-    <Section id="markdown" title="Markdown and label colours" note="Notes as Markdown, with a fenced block of code (mono, the language, a copy button, no colours); a title with inline Markdown; the labels' colour pairs.">
+    <Section id="markdown" title="Markdown and label colours" note="Notes as Markdown, with a fenced block of code (mono, the language, a copy button, no colours); a title with inline Markdown; a page of reading, where a line that opens with a quotation mark hangs it into the margin; the labels' colour pairs.">
       <Row label="blocks">
         <div className="w-96">
           <MarkdownBlocks text={MARKDOWN} />
@@ -3456,6 +3463,12 @@ function Content() {
         <p className="text-sm">
           <InlineMarkdown text="Ask **the supplier** about the `invoice`" />
         </p>
+      </Row>
+      <Row label="a page of reading">
+        {/* Optical margin alignment: the title and the paragraph that open with a quotation mark hang it by half its width, so their edge reads straight with the lines under them. */}
+        <div className="w-96 rounded-md bg-raised p-6 shadow-xs">
+          <MarkdownBlocks variant="article" text={ARTICLE} />
+        </div>
       </Row>
       <Row label="label colours">
         {Array.from({ length: TAG_HUES }, (_, i) => (
