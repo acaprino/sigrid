@@ -1741,6 +1741,7 @@
       "DEFAULT_TONE_LIGHT",
       "fit",
       "FIXED",
+      "fromHex",
       "isAccentColor",
       "isSpotKind",
       "luminance",

@@ -746,9 +746,10 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
 
   // Dividers below 3:1 (decorative), control border above 3:1 and above the dividers.
   const line = hex(take('line', s.line, (-dir) as -1 | 1, (h) => backgrounds.every((bg) => contrast(h, bg) < 3 - MARGIN)))
-  // A control border the palette states (`Surfaces.input`) also holds on the chosen row, where a checkbox sits: the
-  // derived one is held on the backgrounds only, as it always was.
-  const inputOn = theme.surfaces && isAccentColor(theme.surfaces[scheme].input) ? [...backgrounds, selected] : backgrounds
+  // A control border the palette states (`Surfaces.input`) also holds on the chosen row, where a checkbox sits, and so does
+  // every one under strong control borders (`controls: 'strong'`), where it is the border of the fields and the outline
+  // buttons too, which sit on a chosen row as well. Otherwise the derived one is held on the backgrounds only.
+  const inputOn = (theme.surfaces && isAccentColor(theme.surfaces[scheme].input)) || theme.controls === 'strong' ? [...backgrounds, selected] : backgrounds
   const input = hex(take('input', s.input, dir, (h) => atLeast(inputOn, 3)(h) && backgrounds.every((bg) => contrast(h, bg) > contrast(line, bg))))
 
   // The solid button: the text holds on the fill at rest and on hover (which darkens, see `hoverOf`). With light text

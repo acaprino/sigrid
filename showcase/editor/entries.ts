@@ -9,7 +9,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'contrast', 'copyTheme', 'createInteractionBridge', 'CUE_COOLDOWN_MS', 'DARK_DEPTHS', 'DARK_TINTS', 'DEFAULT_DARK_DEPTH', 'DEFAULT_DARK_TINT',
     'DEFAULT_DENSITY', 'DEFAULT_FONT', 'DEFAULT_MOTION_FEEL', 'DEFAULT_SHAPE', 'DEFAULT_SOUND_VOLUME', 'DEFAULT_TONE_INTENSITY',
     'DEFAULT_TONE_LIGHT', 'DEFAULT_WORDS', 'DENSITIES', 'DENSITY_LIMITS', 'DENSITY_VARIABLES', 'densityById',
-    'densityOf', 'densityVariables', 'densityWith', 'DirectionProvider', 'DISPLAY_FONT', 'duoTheme', 'eventToSoundCue', 'fit', 'FIXED', 'focusContent', 'focusCurrent', 'FONT_VARIABLE', 'fontById', 'FONTS',
+    'densityOf', 'densityVariables', 'densityWith', 'DirectionProvider', 'DISPLAY_FONT', 'duoTheme', 'eventToSoundCue', 'fit', 'FIXED', 'focusContent', 'focusCurrent', 'FONT_VARIABLE', 'fontById', 'FONTS', 'fromHex',
     'grayScale', 'guardDesktop', 'HARMONIES', 'hasMarkdown', 'HEADING_FONT_VARIABLE', 'HEADING_WEIGHT_VARIABLE', 'HUE_NAMES', 'hueColor', 'hueScale', 'ignoreToasts', 'INTERACTION_SOUND_CUES', 'INTERACTION_TRACE_LIMIT', 'InteractionProvider', 'InteractionSound', 'isAccentColor', 'isBrowserKey', 'isDensityId',
     'isFontId', 'isHueName', 'isMotionEase', 'isSpotKind', 'isThemeRadii', 'isThemeShape', 'kindIcon', 'kindLabel', 'limitLabel',
     'loadMotion', 'luminance', 'markdownHeadings', 'markHueAttrs', 'MAX_FILE_BYTES', 'MOTION_EASE_NAMES', 'MOTION_EASES', 'MOTION_PACE', 'MOTION_SPRING',

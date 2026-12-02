@@ -174,3 +174,13 @@ test('a ground tints the grays with its hue, a breath in light and more in dark;
     expect(contrast(c['ink-mute']!, c['paper']!), `${scheme}: muted text`).toBeGreaterThanOrEqual(4.5)
   }
 })
+
+test('under strong control borders the control border holds 3:1 on the chosen row too, in both schemes', () => {
+  for (const color of ['#006398', '#d0b2ff', '#68ddb8', '#ffa3c8', '#f2b966']) {
+    const theme = { ...colorTheme({ id: 'a', label: 'A', color, accentAt: 'scheme', ground: '#1a202c' }), controls: 'strong' as const }
+    for (const scheme of ['light', 'dark'] as const) {
+      const c = themeTokens(theme, scheme, null, AS_CHOSEN).colors
+      expect(contrast(c['input']!, c['selected']!), `${color} ${scheme}`).toBeGreaterThanOrEqual(3)
+    }
+  }
+})

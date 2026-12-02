@@ -51,6 +51,13 @@ const gray = (L: number) => toHex({ L, C: 0, h: 0 })
 
 /** The accent of a hue in each scheme, for `accentAt: 'scheme'`: where it reads best as text and as a fill there. */
 const SCHEME_ACCENT = { light: { L: 0.47, C: 0.13 }, dark: { L: 0.82, C: 0.12 } } as const
+/**
+ * The glass of a colour theme, read only under `material: 'glass'`: the ground, the work area and what floats, each its own
+ * gray at this opacity. The engine raises one where its text would fall short.
+ */
+const GLASS_ALPHA = { light: { ground: 'e0', sheet: 'f2', float: 'f7' }, dark: { ground: 'cc', sheet: 'f0', float: 'f5' } } as const
+const glassOf = (scheme: 'light' | 'dark', ground: string, sheet: string, float: string) => ({ ground: ground + GLASS_ALPHA[scheme].ground, sheet: sheet + GLASS_ALPHA[scheme].sheet, float: float + GLASS_ALPHA[scheme].float })
+
 /** The most a ground's hue tints the grays, in each scheme: a breath, never a colour of its own. */
 const GROUND_TINT = { light: 0.004, dark: 0.02 } as const
 
@@ -95,10 +102,10 @@ export function colorTheme(pick: ColorThemePick): ThemeDef {
     // No spot asked for by name (`null`) is said to the engine, which would otherwise work one out.
     ...(spot ? { spot } : pick.spot === null ? { spot: 'none' } : {}),
     surfaces: {
-      light: { paper: lightGray(0.988), sidebar: lightGray(0.965), raised: gray(1), line: lightGray(0.9), ink: lightGray(0.2), accent: lightAccent, fill: lightAccent },
+      light: { paper: lightGray(0.988), sidebar: lightGray(0.965), raised: gray(1), line: lightGray(0.9), ink: lightGray(0.2), accent: lightAccent, fill: lightAccent, glass: glassOf('light', lightGray(0.965), lightGray(0.988), gray(1)) },
       dark: {
         paper: darkGray(0.235), sidebar: darkGray(0.195), raised: darkGray(0.285), line: darkGray(0.33), ink: darkGray(0.92),
-        accent: darkAccent, fill: darkFill,
+        accent: darkAccent, fill: darkFill, glass: glassOf('dark', darkGray(0.165), darkGray(0.235), darkGray(0.285)),
       },
     },
   }
