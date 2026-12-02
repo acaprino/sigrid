@@ -653,11 +653,12 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
       )}
       {leading ? <span data-slot="item-row-leading" className="flex shrink-0 items-center [&_svg:not([class*='size-'])]:size-4">{leading}</span> : null}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span data-slot="item-row-title" data-done={done ? "" : undefined} className={cn(wrapTitle ? "line-clamp-2" : "truncate", (unread || current) && "font-semibold", unread && !current && "text-ink", done && cn("line-through", quiet))}>
+        {/* A title or a line of words that is cut where the row ends shows the whole of it under the pointer. */}
+        <span data-slot="item-row-title" data-done={done ? "" : undefined} title={typeof title === "string" ? title : undefined} className={cn(wrapTitle ? "line-clamp-2" : "truncate", (unread || current) && "font-semibold", unread && !current && "text-ink", done && cn("line-through", quiet))}>
           {title}
         </span>
         {description ? (
-          <span data-slot="item-row-description" className={cn("truncate text-xs", quiet)}>
+          <span data-slot="item-row-description" title={typeof description === "string" ? description : undefined} className={cn("truncate text-xs", quiet)}>
             {description}
           </span>
         ) : null}

@@ -67,3 +67,21 @@ describe('focusCurrent and focusContent', () => {
     expect(document.activeElement).toBe(getByTestId('main'))
   })
 })
+
+test('an ItemRow whose title and line of words are words shows the whole of each under the pointer, as they may be cut', async () => {
+  const { ItemRow, ItemList } = await import('../src/components')
+  const { container } = render(<ItemList aria-label="Rows"><ItemRow title="A very long name of a thing" description="where it comes from, at length" /></ItemList>)
+  expect(container.querySelector('[data-slot="item-row-title"]')?.getAttribute('title')).toBe('A very long name of a thing')
+  expect(container.querySelector('[data-slot="item-row-description"]')?.getAttribute('title')).toBe('where it comes from, at length')
+})
+
+test('focusCurrent with no region looks in the frame\'s content, and only there', () => {
+  const { getByTestId } = render(
+    <div>
+      <aside><div role="treeitem" tabIndex={0} data-testid="outside">Out</div></aside>
+      <main data-slot="app-shell-content"><div role="treeitem" tabIndex={0} data-testid="inside">In</div></main>
+    </div>,
+  )
+  expect(focusCurrent()).toBe(true)
+  expect(document.activeElement).toBe(getByTestId('inside'))
+})
