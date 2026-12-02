@@ -252,7 +252,8 @@ runs (a workflow, the states of a run) is the same canvas in the graph mode: eac
 `state` (`running`, `waiting`, `failed`, `done`), a step the person can start, approve or stop has its own button
 (`actionLabel`, `onAction`), the lines the run took are the path (`path` of an edge, or `steps`), and what waits for the
 person or failed is counted at the head of the canvas, each count a button that goes to the next one. Several flows to
-choose from are a `ToggleGroup` over the canvas, which passes the path of the chosen one.
+choose from are a `ToggleGroup` over the canvas, which passes the path of the chosen one. With motion on (`animated`) a
+light runs once down the lines that become the path's, so the eye follows where the run went.
 
 **Sidebar and page.** For settings and documents. One column of text no wider than 65 characters, centred. Each
 choice is a row with its name at the start and its control at the end; a choice takes effect at once, with no Save
