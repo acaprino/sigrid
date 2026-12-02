@@ -61,4 +61,28 @@ describe('PermissionRequest', () => {
     rerender(<PermissionRequest title="Ask" decision={{ allowed: false, text: 'Denied' }} onAllow={() => {}} onDeny={() => {}} />)
     expect(screen.queryByRole('button')).toBeNull()
   })
+
+  test('the answer takes the pressed button away: the focus goes to the card, not to the page', () => {
+    const { rerender } = render(<PermissionRequest title="Ask" onAllow={() => {}} onDeny={() => {}} />)
+    screen.getByRole('button', { name: 'Allow' }).focus()
+    rerender(<PermissionRequest title="Ask" decision={{ allowed: true, text: 'Allowed' }} onAllow={() => {}} onDeny={() => {}} />)
+    expect(document.activeElement).toBe(screen.getByRole('article', { name: 'Ask' }))
+  })
+
+  test('a focus elsewhere on the page is left where it is when the answer arrives', () => {
+    const { rerender } = render(
+      <>
+        <input aria-label="Other" />
+        <PermissionRequest title="Ask" onAllow={() => {}} onDeny={() => {}} />
+      </>,
+    )
+    screen.getByRole('textbox', { name: 'Other' }).focus()
+    rerender(
+      <>
+        <input aria-label="Other" />
+        <PermissionRequest title="Ask" decision={{ allowed: true, text: 'Allowed' }} onAllow={() => {}} onDeny={() => {}} />
+      </>,
+    )
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Other' }))
+  })
 })

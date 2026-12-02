@@ -101,6 +101,18 @@ describe('Treemap', () => {
   })
 })
 
+describe('Treemap, its movement', () => {
+  test('the tiles are marked as moving when the parts change, never at the first paint nor for the same parts', () => {
+    const { container, rerender } = render(<Treemap aria-label="Files" items={ITEMS} />)
+    const map = () => container.querySelector('[data-slot="treemap-map"]')!
+    expect(map().hasAttribute('data-moving')).toBe(false)
+    rerender(<Treemap aria-label="Files" items={ITEMS} height={300} />)
+    expect(map().hasAttribute('data-moving')).toBe(false)
+    rerender(<Treemap aria-label="Files" items={[...ITEMS, { id: 'rs', label: 'Rust', value: 20 }]} />)
+    expect(map().hasAttribute('data-moving')).toBe(true)
+  })
+})
+
 describe('FileMap', () => {
   const FILES = [
     { path: 'src/lib/session.ts', size: 240 },

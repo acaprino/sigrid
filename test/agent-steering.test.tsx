@@ -1,8 +1,9 @@
 // `AgentSteering`: an agent steered while it runs. What matters: a note either waits (Enter, the button) or is applied
 // at once (Ctrl+Enter, «Now»), the app is told which, the run's one button pauses and resumes in the same place, an
 // ended run turns the field and the button off, and what happened is said to screen readers.
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
+import { systemMotion } from './helpers'
 import { AgentSteering, PromptInput, type SteeringStep } from '../src/assemblies'
 
 const STEPS: SteeringStep[] = [
@@ -113,6 +114,28 @@ describe('AgentSteering', () => {
     render(<AgentSteering title="Map" steps={[STEPS[0]!, { ...STEPS[1]!, status: 'error' }]} queue={[]} onQueue={() => {}} onRetry={onRetry} />)
     fireEvent.click(screen.getByRole('button', { name: 'Retry from here' }))
     expect(onRetry).toHaveBeenCalledWith('read')
+  })
+})
+
+describe('AgentSteering, its movement', () => {
+  test('its rows are marked as entering only with motion on, and never at the first paint', async () => {
+    systemMotion(false)
+    const props = { title: 'Map', steps: STEPS, queue: QUEUE, onQueue: () => {} }
+    const { container, rerender } = render(<AgentSteering {...props} animated={false} />)
+    const root = () => container.querySelector('[data-slot="agent-steering"]')!
+    await waitFor(() => expect(root().hasAttribute('data-entering')).toBe(false))
+    rerender(<AgentSteering {...props} animated />)
+    await waitFor(() => expect(root().hasAttribute('data-entering')).toBe(true))
+    vi.unstubAllGlobals()
+  })
+
+  test('a run under way shows the dot of what is running; a paused or ended one does not', () => {
+    const props = { title: 'Map', steps: STEPS, queue: [], onQueue: () => {} }
+    const { container, rerender } = render(<AgentSteering {...props} />)
+    const dot = () => container.querySelector('[data-slot="agent-steering-state"] [data-slot="dot"]')
+    expect(dot()).not.toBeNull()
+    rerender(<AgentSteering {...props} status="paused" />)
+    expect(dot()).toBeNull()
   })
 })
 

@@ -19,6 +19,8 @@
 // a thin bar under its name) and hold what the app has to say of it (`content`: the notes it took, a short list).
 // A step that failed may be taken up again from where it stopped (`onStepRetry`): a quiet button under it, «Retry from
 // here», so a long task is not started over for its one part that went wrong.
+// With motion on, what a step gains (its bar, its content, the button of a failure) arrives as a note does: it fades in
+// and comes down 4px, once (theme.css).
 import * as React from "react"
 import { Icon } from "../icons"
 import { ownColorAttrs } from "../internal/own-color"
@@ -179,13 +181,17 @@ function Steps({ steps, current, onStepSelect, onStepRetry, orientation = "verti
                 </p>
               ) : null}
               {status === "error" && onStepRetry !== undefined && !step.disabled ? (
-                <Button data-slot="step-retry" variant="outline" size="sm" className="relative mt-2" onClick={() => onStepRetry(index)}>
-                  <Icon name="refresh" />
-                  {words.steps.retry}
-                </Button>
+                <div data-slot="step-retry" className="relative mt-2">
+                  <Button variant="outline" size="sm" onClick={() => onStepRetry(index)}>
+                    <Icon name="refresh" />
+                    {words.steps.retry}
+                  </Button>
+                </div>
               ) : null}
               {!horizontal && status === "running" && step.progress !== undefined ? (
-                <Progress data-slot="step-progress" aria-label={step.label} value={Math.max(0, Math.min(100, step.progress))} size="sm" className="mt-1" />
+                <div data-slot="step-progress" className="mt-1">
+                  <Progress aria-label={step.label} value={Math.max(0, Math.min(100, step.progress))} size="sm" />
+                </div>
               ) : null}
               {horizontal || step.content === undefined || step.content === null || step.content === false ? null : (
                 <div data-slot="step-content" className="mt-1">

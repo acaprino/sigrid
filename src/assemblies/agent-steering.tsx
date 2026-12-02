@@ -10,8 +10,15 @@
 // ended, and the field is off then, neither left out (R14); the time is the app's words, written out, so a clock ticks
 // only when the app says a new one; nothing moves by itself. Queueing, applying, taking away and a note taken by a
 // step are said to screen readers in a polite live region.
+// With motion on (`animated`, or `MotionProvider`) a note that joins the queue, and one a step takes, rises into its
+// place as a row added to a list does (those that arrive together one after the other), and the icon of the pause
+// button is stamped when the run changes state; never at the first paint. A run under way has the theme's second
+// colour as a dot before its state (the spot: what is running now); it stands still.
 import * as React from 'react'
 import { cn } from '../lib/utils'
+import { useMotionAllowed } from '../internal/motion'
+import { useStagger } from '../internal/stagger'
+import { Dot } from '../primitives/dot'
 import { useWords } from '../words'
 import { Icon } from '../icons'
 import { Button } from '../primitives/button'
@@ -90,6 +97,12 @@ function AgentSteering({ title, agent, elapsed, steps, queue, status = 'running'
     onDraftChange?.(next)
   }
   const [said, setSaid] = React.useState('')
+  // What is there at the first paint does not move: the rows are marked as entering only from the second paint on.
+  const allowed = useMotionAllowed(animated)
+  const [shown, setShown] = React.useState(false)
+  const [root, setRoot] = React.useState<HTMLElement | null>(null)
+  React.useEffect(() => setShown(true), [])
+  useStagger(root, allowed && shown, '[data-slot="agent-steering-queue"] > li, [data-slot="agent-steering-notes"] > li')
   const done = status === 'done'
   const ready = text.trim() !== '' && !done
 
@@ -125,13 +138,14 @@ function AgentSteering({ title, agent, elapsed, steps, queue, status = 'running'
   const paused = status === 'paused'
 
   return (
-    <section data-slot="agent-steering" data-status={status} aria-label={title} className={cn('flex min-w-0 flex-col gap-4', className)}>
+    <section ref={setRoot} data-slot="agent-steering" data-status={status} data-entering={(allowed && shown) || undefined} aria-label={title} className={cn('flex min-w-0 flex-col gap-4', className)}>
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <h3 data-slot="agent-steering-title" className="font-heading text-base text-ink">
             {title}
           </h3>
-          <p data-slot="agent-steering-state" className="text-xs text-ink-mute tabular-nums">
+          <p data-slot="agent-steering-state" className="flex items-center gap-2 text-xs text-ink-mute tabular-nums">
+            {status === 'running' ? <Dot tone="spot" /> : null}
             {state}
           </p>
         </div>
@@ -145,7 +159,9 @@ function AgentSteering({ title, agent, elapsed, steps, queue, status = 'running'
             disabledReason={done ? words.ended : undefined}
             onClick={paused ? onResume : onPause}
           >
-            <Icon name={paused ? 'play' : 'pause'} />
+            <span key={paused ? 'play' : 'pause'} data-slot="agent-steering-pause-icon" data-changed={shown ? '' : undefined} className="inline-flex">
+              <Icon name={paused ? 'play' : 'pause'} />
+            </span>
             {paused ? words.resume : words.pause}
           </Button>
         ) : null}

@@ -12,6 +12,9 @@
 // - while the app sends the answer (`busy`) that button waits and the other is off;
 // - once answered (`decision`) the card is one line that says what was decided, read by screen readers as a status,
 //   with «Change» when the app can take the answer back.
+// The answer takes the pressed button away: the focus then goes to the card itself, so the keyboard stays where the
+// person was. With motion on the card arrives as a note does, and once decided its line arrives and its mark is
+// stamped, once (theme.css).
 // It has no keys of its own: Enter and Escape stay the page's, so no request is answered by a key meant for
 // something else.
 import * as React from "react"
@@ -83,6 +86,16 @@ function PermissionRequest({ title, target, icon = "key", reason, caution, items
   const id = React.useId()
   const [own, setOwn] = React.useState(defaultScope ?? scopes?.[0]?.id)
   const known = scopes?.some((item) => item.id === (scope ?? own)) ? (scope ?? own) : scopes?.[0]?.id
+  // The buttons leave with the answer (and «Change» with its press): a focus that was on one goes to the card.
+  const card = React.useRef<HTMLElement>(null)
+  const decided = Boolean(decision)
+  const was = React.useRef(decided)
+  React.useEffect(() => {
+    if (was.current === decided) return
+    was.current = decided
+    const doc = card.current?.ownerDocument
+    if (doc && (doc.activeElement === null || doc.activeElement === doc.body)) card.current?.focus({ preventScroll: true })
+  }, [decided])
   const choose = (next: string) => {
     if (scope === undefined) setOwn(next)
     onScopeChange?.(next)
@@ -90,9 +103,11 @@ function PermissionRequest({ title, target, icon = "key", reason, caution, items
 
   if (decision) {
     return (
-      <article aria-labelledby={`${id}-title`} data-slot="permission-request" data-state={decision.allowed ? "allowed" : "denied"} className="flex min-w-0 flex-col rounded-lg bg-paper-2 p-3">
-        <div className="flex min-h-(--control-sm) items-center gap-2">
-          <Icon name={decision.allowed ? "check" : "minus"} aria-hidden="true" className="size-4 shrink-0 text-ink-mute" />
+      <article ref={card} tabIndex={-1} aria-labelledby={`${id}-title`} data-slot="permission-request" data-state={decision.allowed ? "allowed" : "denied"} className="flex min-w-0 flex-col rounded-lg bg-paper-2 p-3 outline-hidden">
+        <div data-slot="permission-request-decided" className="flex min-h-(--control-sm) items-center gap-2">
+          <span data-slot="permission-request-mark" aria-hidden="true" className="inline-flex shrink-0 text-ink-mute">
+            <Icon name={decision.allowed ? "check" : "minus"} className="size-4" />
+          </span>
           <div className="min-w-0 flex-1">
             <p id={`${id}-title`} className="truncate text-sm text-ink-soft">
               {title}
@@ -113,7 +128,7 @@ function PermissionRequest({ title, target, icon = "key", reason, caution, items
 
   return (
     // A raised surface: a shadow and no border (R4).
-    <article aria-labelledby={`${id}-title`} aria-describedby={reason ? `${id}-reason` : undefined} data-slot="permission-request" data-state="asking" className="flex min-w-0 flex-col gap-3 rounded-lg bg-raised p-4 shadow-xs">
+    <article ref={card} tabIndex={-1} aria-labelledby={`${id}-title`} aria-describedby={reason ? `${id}-reason` : undefined} data-slot="permission-request" data-state="asking" className="flex min-w-0 flex-col gap-3 rounded-lg bg-raised p-4 shadow-xs outline-hidden">
       <div className="flex items-start gap-2">
         <Icon name={icon} aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-ink-mute" />
         <div className="min-w-0 flex-1">

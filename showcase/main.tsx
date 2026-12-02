@@ -3059,12 +3059,19 @@ const REPO_FILES = [
 function Treemaps() {
   const [chosen, setChosen] = React.useState<string | null>('py')
   const [file, setFile] = React.useState<string | null>('viewer/app/model.ts')
+  const [scanned, setScanned] = React.useState(0)
+  const languages = React.useMemo(() => LANGUAGES.map((item, at) => ({ ...item, value: item.value + scanned * (at % 3 === 1 ? 140 : at % 3 === 2 ? 60 : 10) })), [scanned])
   const files = (value: number) => `${value} files`
   return (
     <Section id="treemap" title="Treemap" note="A whole and the weight of its parts: each part is a tile whose area is its share. For many parts of very different weight, where a pie has too many slices. The colours are Sigrid's: each part takes one of the eighteen tints, on the quiet steps of its scale in the page's scheme and tone, so no tile is a saturated block and all weigh the same to the eye. A tile too small for its name shows none: every part is in the legend and in a tooltip. The parts beyond maxItems are one neutral tile, Other. With onSelect a tile is a button. Nothing moves.">
       <Row label="the files of a repository by language: a tile is a button">
         <div className="w-full max-w-2xl">
-          <Treemap aria-label="Files by language" items={LANGUAGES} formatValue={files} selected={chosen} onSelect={setChosen} />
+          <Treemap aria-label="Files by language" items={languages} formatValue={files} selected={chosen} onSelect={setChosen} />
+          <div className="pt-3">
+            <Button variant="outline" size="sm" onClick={() => setScanned((n) => (n + 1) % 4)}>
+              Scan on (the parts change, the tiles move)
+            </Button>
+          </div>
         </div>
       </Row>
       <Row label="in a narrow place, the smallest parts together">

@@ -15,10 +15,13 @@
 // together in a quiet frame with the group's name, the frames themselves sized by what they hold; a part's `kind`
 // (its language, its type) gives one tint to every part of that kind, and the legend then lists the kinds with their
 // weight. `FileMap` is that map for the files of a repository, from their paths.
-// Nothing moves.
+// With motion on a tile's colour eases under the pointer, and when the parts change (a scan that goes on, a filter)
+// the tiles and the frames move to their new places and sizes in the time of a progress; a change of the box's width
+// moves nothing, and nothing moves at the first paint.
 import * as React from 'react'
 import { HUE_NAMES, hueScale, type HueName } from '../hues'
 import { useChartScheme } from '../internal/chart-scheme'
+import { MOTION_TIMES } from '../internal/motion-registry'
 import { cn } from '../lib/utils'
 import { FOCUS_RING_INSET } from '../lib/focus'
 import type { TonePreset } from '../theme-engine'
@@ -136,6 +139,18 @@ export function Treemap({ 'aria-label': ariaLabel, items, formatValue, maxItems 
   const mapRef = React.useRef<HTMLUListElement>(null)
   const [width, setWidth] = React.useState(320)
   const [looked, setLooked] = React.useState<string | null>(null)
+  // The parts changed since the last paint: the tiles glide to their new places, for the time of the longest movement.
+  const [drawn, setDrawn] = React.useState(items)
+  const [moving, setMoving] = React.useState(false)
+  if (drawn !== items) {
+    setDrawn(items)
+    setMoving(true)
+  }
+  React.useEffect(() => {
+    if (!moving) return
+    const timer = window.setTimeout(() => setMoving(false), MOTION_TIMES.peak * 2)
+    return () => window.clearTimeout(timer)
+  }, [moving, drawn])
   React.useLayoutEffect(() => {
     const el = mapRef.current
     if (!el) return
@@ -205,7 +220,7 @@ export function Treemap({ 'aria-label': ariaLabel, items, formatValue, maxItems 
         </div>
       ) : (
         <>
-          <ul ref={mapRef} role="list" aria-label={ariaLabel} data-slot="treemap-map" style={{ height }} className="relative w-full min-w-0" onPointerLeave={() => setLooked(null)}>
+          <ul ref={mapRef} role="list" aria-label={ariaLabel} data-slot="treemap-map" data-moving={moving ? '' : undefined} style={{ height }} className="relative w-full min-w-0" onPointerLeave={() => setLooked(null)}>
             {groups.flatMap((group, at) => {
               const frame = frames[at]!
               // A frame too small for a name has none; its tiles still sit inside it.

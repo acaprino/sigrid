@@ -1154,6 +1154,47 @@ svg[data-glyph][stroke-width="2"] path {
       translate: 0 calc(var(--motion-travel-hint) * -1);
     }
   }
+  /* What a step gains while it runs or after it failed (its bar, what the app says of it, «Retry from here»), a request
+     for a right (`PermissionRequest`) and the line of its answer arrive as a note does; the mark of the answer is stamped. */
+  :where(:root[data-motion]) :is([data-slot="step-content"], [data-slot="step-retry"], [data-slot="step-progress"], [data-slot="permission-request"][data-state="asking"], [data-slot="permission-request-decided"]) {
+    transition:
+      opacity var(--motion-t-note) var(--motion-ease-enter),
+      translate var(--motion-t-note) var(--motion-ease-enter);
+    @starting-style {
+      opacity: 0;
+      translate: 0 calc(var(--motion-travel-hint) * -1);
+    }
+  }
+  :where(:root[data-motion]) :is([data-slot="permission-request-mark"], [data-slot="agent-steering-pause-icon"][data-changed]) {
+    animation: icon-stamp var(--motion-t-stamp) var(--motion-ease-enter);
+  }
+  /* An agent steered while it runs (`AgentSteering`): a note that joins the queue, and one a step takes, rises into its
+     place as a row added to a list, those that arrive together one after the other; never at the first paint. */
+  [data-slot="agent-steering"][data-entering] :is([data-slot="agent-steering-queue"], [data-slot="agent-steering-notes"]) > li {
+    transition:
+      opacity var(--motion-t-row-enter) var(--motion-ease-enter),
+      translate var(--motion-t-row-enter) var(--motion-ease-enter),
+      background-color var(--motion-t-colour) var(--motion-ease-move);
+    transition-delay: calc(var(--i, 0) * var(--motion-stagger)), calc(var(--i, 0) * var(--motion-stagger)), 0s;
+    @starting-style {
+      opacity: 0;
+      translate: 0 var(--motion-travel-row);
+    }
+  }
+  /* A map of tiles (`Treemap`, `FileMap`): the colour of a tile eases under the pointer; when the parts change the
+     tiles and the frames go to their new places and sizes, following the data (never when the box changes width). */
+  :where(:root[data-motion]) [data-slot="treemap-tile"] > :is(button, div) {
+    transition:
+      background-color var(--motion-t-colour) var(--motion-ease-move),
+      box-shadow var(--motion-t-colour) var(--motion-ease-move);
+  }
+  :where(:root[data-motion]) [data-slot="treemap-map"][data-moving] > li {
+    transition:
+      inset-inline-start var(--motion-t-progress) var(--motion-ease-move),
+      top var(--motion-t-progress) var(--motion-ease-move),
+      width var(--motion-t-progress) var(--motion-ease-move),
+      height var(--motion-t-progress) var(--motion-ease-move);
+  }
   /* Steps connector glide & done stamp; Progress discrete value glide. */
   :where(:root[data-motion]) [data-slot="step-line"] {
     position: relative;
