@@ -455,7 +455,12 @@ Imago's `imago-shell` crate does these for Tauri on Windows.
 - A pipeline whose stages end out of order (an analysis in parts): `Steps` in a column, each step with its own `status`
   (`done`, `running`, `todo`, `skipped`, `error`) and a fact at the end of its row (`meta`); `current` is the step on the
   screen (-1: none), and `onStepSelect` makes the rows the way to each part. A part not ready yet is `disabled` with its
-  `reason`.
+  `reason`. A step under way that knows how far it is shows it (`progress`, 0 to 100: a thin bar under its name), one
+  that failed can be taken up again from there (`onStepRetry`: «Retry from here»), and `content` holds what the app
+  has to say of a step. In a narrow place (a sidebar, a phone) the row keeps every step in sight as a small dot of its
+  state, with the current one whole and its name under the row.
+- An agent at work that takes instructions while it runs: `AgentSteering` (`/assemblies`), the plan with the notes
+  that wait for its next step and the field they are written in. A task that takes none is `Steps` alone.
 - One thing with a size (a file, an export): `Progress` under its name, with the speed or the size beside the name; at
   the end the text says «Complete» and the size takes the speed's place. A failure keeps the range where it stopped
   (`status="error"`), and Retry is the one solid action.

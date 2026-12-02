@@ -328,7 +328,7 @@ const PHONE_FACTS: readonly (readonly [string, React.ReactNode])[] = [
   ['Height', <>The frame is as tall as what is seen (<Code>--app-height</Code>, measured from <Code>visualViewport</Code>: the browser&apos;s bars, the keyboard, a rotation), never taller than its box. As the whole screen it keeps clear of the notch and the gesture bar by itself. Under 500px of height (<Code>{SHORT}</Code>, the <Code>short:</Code> variant) its bottom bar is 44px.</>],
   ['Places', <>A segment, a tab and a view are as wide chosen as not, so a two-state switch stays where it is in both states and nothing beside it moves. A tool that a view lacks keeps its place, empty (<Code>absent</Code>).</>],
   ['Notices', <>In the middle of the foot below 860px, above the bottom bar: the frame writes its bar&apos;s height to <Code>--bottom-bar-room</Code>; a bar of the app&apos;s own sets it.</>],
-  ['Steps', 'A row too narrow for its names keeps the current one and says «Step 2 of 4».'],
+  ['Steps', 'A row too narrow for its names draws the steps as small dots of their state, the current one whole, and says «Step 2 of 4» with its name under the row.'],
   ['Hover', 'Drawn only where the pointer can hover: a tap leaves no stuck hover.'],
 ]
 

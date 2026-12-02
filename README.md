@@ -584,12 +584,20 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   and the app's own (`actions`).
 - `PromptInput` grows with the text up to eight lines. Enter sends, Shift+Enter makes a new line (with a finger Enter
   makes a new line and the button sends). Its one button sends; while `busy` it stops the answer (`onStop`), in the
-  same place. On a chat screen it is the one solid button (R3).
+  same place. On a chat screen it is the one solid button (R3). With `onSubmitNow`, Ctrl+Enter (Cmd+Enter on a Mac)
+  sends the second way (a note applied at once instead of waiting its turn); `sendLabel` names the button when it
+  does something more exact than send.
 - `Suggestions` are quiet chips: `onSelect` usually puts the text in the field, for the user to send or change.
 - `Reasoning` is open while it is written (`busy`) and closes when it is done, unless the reader chose; `ToolCall`
   says a tool's name and its state (`pending`, `running`, `success`, `error`) and opens on `input` and `output`.
 - Nothing loops: no typing dots, no shimmer, no spinner. A failure of the answer is a `Note` with `tone="error"`
   and «Retry», in the thread.
+- `AgentSteering` (`/assemblies`) is an agent steered while it runs: its plan as `Steps`, the notes that wait for its
+  next step, and the field a note is written in. Enter or the field's button queues a note (`onQueue`); Ctrl+Enter or
+  «Now» applies it to the step under way (`onInterrupt`); a waiting note can be applied now or taken away
+  (`onRemove`); one button pauses and resumes (`onPause`, `onResume`); a step that failed is retried from there
+  (`onRetry`). The app holds the run as data (`steps`, `queue`, `status`, the time written out in `elapsed`) and
+  moves a note the agent took from `queue` into that step's `notes`, with the same `id`.
 
 ```tsx
 <Column fill gap="md">
@@ -782,7 +790,7 @@ list below goes by what a part is for, and names parts of every level):
   `DrawerButton`, `NavList`/`NavItem`, `Panel`, `ContentSplit`, `SplitPane`.
 - `/assemblies`: `CommandPalette`, `CommandsProvider` and `KeyHints`, `useSchemeCommands`, `AuthForm`, `Wizard`,
   `Lightbox`, `Chat`, `Conversation`,
-  `PromptInput`, `SwipeDeck`, `Tree`, `Workspace` and its tree operations, `AttachmentsSection`, `AttachmentViewer`, the look settings, `ThemeGallery`,
+  `PromptInput`, `AgentSteering`, `SwipeDeck`, `Tree`, `Workspace` and its tree operations, `AttachmentsSection`, `AttachmentViewer`, the look settings, `ThemeGallery`,
   `ColorMatch`.
 
 What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Textarea`,

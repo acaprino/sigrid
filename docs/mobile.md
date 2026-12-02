@@ -67,7 +67,7 @@ height is what the person sees (`--app-height`), measured by the frame itself: s
 | Date card | A sheet at the foot of the screen, 85% of its height at most, with room for the home indicator | `DateField`, `DateRangeField`, `DateTimeField` |
 | Dialog | As wide as the screen less 16px at each side | `Dialog` |
 | Notices | In the middle of the foot below 860px, above what the frame keeps there (its actions, its footer and its bottom bar: the frame writes that room to `--bottom-bar-room`; an app with a bar of its own sets it) | `Toasts`, `--bottom-bar-room` |
-| Steps | A row too narrow for its names keeps the current one and says «Step 2 of 4» | `Steps` |
+| Steps | A row too narrow for its names draws the steps as small dots of their state, the current one whole, and says «Step 2 of 4» with its name under the row | `Steps` |
 | Hover | Drawn only where the pointer can hover: a tap leaves no stuck hover | Tailwind's `hover:` |
 | Height | The frame is as tall as what the person sees: the browser's bars, the keyboard, a rotation are followed, never `100vh`; it is never taller than the box it is put in | `AppShell`, `useAppHeight`, `--app-height` |
 | Edges | Where the frame is the whole screen it keeps clear of the notch, the status bar and the gesture bar (`env(safe-area-inset-*)`, the foot with its maximum, which does not change while the page scrolls) | `AppShell` (`data-screen`), `--safe-area-max-inset-bottom` |
