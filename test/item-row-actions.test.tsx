@@ -85,3 +85,59 @@ test('what is below is in the row\'s list item, outside its button and outside i
   // The list around has one item of its own: the step is an item of the list below, not of the list of tasks.
   expect(screen.getByRole('list', { name: 'Today' }).querySelectorAll(':scope > li')).toHaveLength(1)
 })
+
+test('a fact with onClick is a button of its own, outside the row\'s button, after the facts that are only read', () => {
+  const onOpen = vi.fn()
+  const onFilter = vi.fn()
+  render(
+    <ItemList aria-label="Today">
+      <ItemRow title="Pay the rent" onClick={onOpen} facts={[{ text: '@home', onClick: onFilter, label: 'Filter by @home' }, { text: 'today' }]} />
+    </ItemList>,
+  )
+  const row = screen.getByRole('button', { name: /Pay the rent/ })
+  const label = screen.getByRole('button', { name: 'Filter by @home' })
+  expect(row.contains(label)).toBe(false)
+  expect(row.closest('li')?.contains(label)).toBe(true)
+  // What is only read stays in the row's button; the control follows it.
+  expect(within(row).getByText('today')).toBeTruthy()
+  expect(within(row).queryByText('@home')).toBeNull()
+  expect(row.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  fireEvent.click(label)
+  expect(onFilter).toHaveBeenCalledTimes(1)
+  expect(onOpen).not.toHaveBeenCalled()
+})
+
+test('on a plain row a fact is only read, whatever it carries', () => {
+  render(
+    <ItemList aria-label="Caught">
+      <ItemRow plain title="Pay the rent" facts={[{ text: '@home', onClick: () => {} }]} />
+    </ItemList>,
+  )
+  expect(screen.queryByRole('button')).toBeNull()
+  expect(screen.getByText('@home')).toBeTruthy()
+})
+
+test('done marks the title, and data attributes are on the row\'s list item whatever the row holds', () => {
+  const { rerender } = render(
+    <ItemList aria-label="Today">
+      <ItemRow done data-task-id="t1" title="Pay the rent" onClick={() => {}} />
+    </ItemList>,
+  )
+  const item = () => screen.getByRole('list', { name: 'Today' }).querySelector(':scope > li')!
+  expect(item().getAttribute('data-task-id')).toBe('t1')
+  expect(screen.getByText('Pay the rent').closest('[data-slot="item-row-title"]')!.hasAttribute('data-done')).toBe(true)
+  rerender(
+    <ItemList aria-label="Today">
+      <ItemRow
+        data-task-id="t1"
+        title="Pay the rent"
+        onClick={() => {}}
+        control={<Checkbox aria-label="Complete «Pay the rent»" checked={false} onCheckedChange={() => {}} />}
+        swipe={{ start: { label: 'Done', icon: 'check', onAction: () => {} } }}
+        below={<p>steps</p>}
+      />
+    </ItemList>,
+  )
+  expect(item().getAttribute('data-task-id')).toBe('t1')
+  expect(screen.getByText('Pay the rent').closest('[data-slot="item-row-title"]')!.hasAttribute('data-done')).toBe(false)
+})
