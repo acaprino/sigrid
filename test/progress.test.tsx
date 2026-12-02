@@ -3,7 +3,7 @@
 // done and failed are said as well as coloured, nothing is clamped wrongly, and the words are the app's.
 import { render, screen } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
-import { COLORS, WordsProvider } from '../src'
+import { COLORS, WordsProvider, hueScale } from '../src'
 import { Icon, Progress, ProgressRing, ProgressSegments } from '../src/primitives'
 
 /** The drawing of Sigrid's `error` at the size given: the one look of a failure, in a `Note`, a toast and a step too. */
@@ -211,11 +211,15 @@ describe('a colour of its own', () => {
   // The dark red that is not one of the palette's: a colour an app brings.
   const OWN = `#${'7a1f2b'}`
 
-  test('one of the palette goes by its place, so the theme draws its own shade of it', () => {
-    const { container } = render(<Progress aria-label="Proteins" value={50} max={132} color={COLORS[0]} />)
-    const root = container.querySelector('[data-slot="progress"]') as HTMLElement
-    expect(root.getAttribute('data-mark-hue')).toBe('1')
-    expect(root.style.getPropertyValue('--mark-dot')).toBe('')
+  test('a tint goes by its name, or by its colour of the palette: its Vivid scale, for the two schemes', () => {
+    const { container, rerender } = render(<Progress aria-label="Proteins" value={50} max={132} color="red" />)
+    const root = () => container.querySelector('[data-slot="progress"]') as HTMLElement
+    expect(root().getAttribute('data-own-color')).toBe('hue')
+    expect(root().getAttribute('data-hue')).toBe('red')
+    expect(root().style.getPropertyValue('--own-fill-l')).toBe(hueScale('red', 'vivid', 'light').steps[8])
+    expect(root().style.getPropertyValue('--own-fill-d')).toBe(hueScale('red', 'vivid', 'dark').steps[8])
+    rerender(<Progress aria-label="Proteins" value={50} max={132} color={COLORS[0]} />)
+    expect(root().getAttribute('data-hue')).toBe('red')
   })
 
   test('any other colour is carried as given, by the bar, the ring and the blocks', () => {
@@ -229,7 +233,7 @@ describe('a colour of its own', () => {
     for (const slot of ['progress', 'progress-ring', 'progress-segments']) {
       const root = container.querySelector(`[data-slot="${slot}"]`) as HTMLElement
       expect(root.style.getPropertyValue('--mark-dot')).toBe(OWN)
-      expect(root.hasAttribute('data-mark-hue')).toBe(false)
+      expect(root.getAttribute('data-own-color')).toBe('given')
     }
   })
 
@@ -237,13 +241,13 @@ describe('a colour of its own', () => {
     const { container } = render(<Progress aria-label="Upload" value={40} color="tomato; background: url(x)" />)
     const root = container.querySelector('[data-slot="progress"]') as HTMLElement
     expect(root.style.getPropertyValue('--mark-dot')).toBe('')
-    expect(root.hasAttribute('data-mark-hue')).toBe(false)
+    expect(root.hasAttribute('data-own-color')).toBe(false)
   })
 
   test('a failure is not the colour of the thing: it is red, and says so', () => {
     const { container } = render(<Progress aria-label="Proteins" value={50} color={COLORS[0]} status="error" />)
     const root = container.querySelector('[data-slot="progress"]') as HTMLElement
-    expect(root.hasAttribute('data-mark-hue')).toBe(false)
+    expect(root.hasAttribute('data-own-color')).toBe(false)
     expect(container.querySelector('[data-slot="progress-text"]')!.textContent).toBe('Failed')
   })
 

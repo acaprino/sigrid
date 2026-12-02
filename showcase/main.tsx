@@ -624,7 +624,7 @@ function StepsSection() {
 function ProgressSection() {
   const [sent, setSent] = React.useState(40)
   return (
-    <Section id="progress" title="Progress" note="How far a task is, as a bar, a ring or blocks: one set of props for the three. The accent is progress (R2), done is the success colour and a failure the destructive one, each with a word. With `color` the range is the colour of what is measured, in place of the accent: one of the palette's in the theme's shade of it, or any other as given. Not knowing how far it is is a track with no range and the word «In progress», not a loop. Nothing moves: the range jumps to the value, so a screen that changes often does not flicker. Screen readers get the value and the words, never each percent.">
+    <Section id="progress" title="Progress" note="How far a task is, as a bar, a ring or blocks: one set of props for the three. The accent is progress (R2), done is the success colour and a failure the destructive one, each with a word. With `color` the range is the colour of what is measured, in place of the accent: a tint of the toolkit's colour system by its name, in its Vivid scale, or any other colour as given. Not knowing how far it is is a track with no range and the word «In progress», not a loop. Nothing moves: the range jumps to the value, so a screen that changes often does not flicker. Screen readers get the value and the words, never each percent.">
       <Row label="a bar">
         <div className="flex w-full max-w-md flex-col gap-4">
           <Progress aria-label="Upload" value={sent} showValue />
@@ -654,30 +654,31 @@ function ProgressSection() {
       </Row>
       <Row label="a colour of its own: bars side by side, each for a thing that has a colour">
         <div data-sample="progress-color" className="flex w-full max-w-md flex-col gap-3">
-          {([['Proteins', 50, 132, 0], ['Carbohydrates', 83, 243, 4], ['Fats', 26, 77, 10], ['Fibre', 9, 20, 7]] as const).map(([name, value, max, at]) => (
+          {([['Proteins', 50, 132, 'red'], ['Carbohydrates', 83, 243, 'amber'], ['Fats', 26, 77, 'blue'], ['Fibre', 9, 20, 'emerald']] as const).map(([name, value, max, hue]) => (
             <Cell key={name} label={`${name}: ${value} of ${max}`}>
-              <Progress aria-label={name} value={value} max={max} size="sm" color={COLORS[at]} />
+              <Progress aria-label={name} value={value} max={max} size="sm" color={hue} />
             </Cell>
           ))}
           <div className="flex items-center gap-4">
-            <ProgressRing aria-label="Proteins" value={50} max={132} color={COLORS[0]} showValue />
-            <ProgressSegments aria-label="Fats" value={3} max={8} color={COLORS[10]} />
+            <ProgressRing aria-label="Proteins" value={50} max={132} color="red" showValue />
+            <ProgressSegments aria-label="Fats" value={3} max={8} color="blue" />
           </div>
         </div>
       </Row>
       <Row label="the same colour on the other parts that draw with the accent">
         <div data-sample="own-color" className="flex w-full max-w-md flex-col gap-4">
           <div className="flex flex-wrap items-center gap-3">
-            <Button color={COLORS[10]}>Save</Button>
-            <Button color={COLORS[4]}>Light fill, dark text</Button>
-            <Badge color={COLORS[0]}>Proteins</Badge>
-            <Badge color={COLORS[4]}>Carbohydrates</Badge>
+            <Button color="blue">Save</Button>
+            <Button color="amber">Light fill, dark text</Button>
+            <Badge color="red">Proteins</Badge>
+            <Badge color="amber">Carbohydrates</Badge>
+            <Badge color={`#${'7a1f2b'}`}>As given</Badge>
           </div>
           <div className="flex flex-wrap items-center gap-4">
-            <Checkbox defaultChecked label="Checked" color={COLORS[7]} />
-            <Switch defaultChecked color={COLORS[7]}>On</Switch>
+            <Checkbox defaultChecked label="Checked" color="emerald" />
+            <Switch defaultChecked color="emerald">On</Switch>
           </div>
-          <Slider aria-label="Sent" value={sent} min={0} max={100} onValueChange={setSent} color={COLORS[13]} />
+          <Slider aria-label="Sent" value={sent} min={0} max={100} onValueChange={setSent} color="violet" />
         </div>
       </Row>
       <Row label="in a line of words (the status row)">

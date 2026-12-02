@@ -175,8 +175,7 @@ export type ButtonProps = React.ComponentProps<"button"> &
     asChild?: boolean
     /**
      * A colour of its own, in place of the accent: the fill of the solid button (`default`), with black or white text,
-     * whichever reads. One of the palette's (`COLORS`), drawn in the theme's shade of it, or any `#rrggbb`, drawn as
-     * given. The other variants have no accent to replace. Absent, or not a colour: the accent.
+     * whichever reads. A tint of the toolkit's colour system by its name (`red`, `amber`, `blue`…, `HUE_NAMES`) or by its colour of the palette (`COLORS`), drawn in its Vivid scale, or any other `#rrggbb`, drawn as given. The other variants have no accent to replace. Absent, or not a colour: the accent.
      */
     color?: string | undefined
     /** The button goes down a little while pressed (off by default, never with prefers-reduced-motion). */

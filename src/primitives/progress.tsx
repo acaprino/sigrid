@@ -20,9 +20,9 @@
 // is what it has when the app gives none. It is the rule, not an exception to R2 or R10: R2 says what the accent marks
 // where the theme chooses, R10 how a colour the person gave to a thing is shown; this is the app's own choice for a
 // part. So where the bar measures one thing among others that each have a colour (a nutrient, a category, a budget),
-// the range is that colour. One of the palette's (`COLORS`) is drawn in the theme's own shade
-// of it (`--color-mark-N`, 3:1 on the page in every theme); any other `#rrggbb` is drawn as given, and holding its
-// contrast is then the app's. It stays that colour when it is full: it says what is measured, not how the task went.
+// the range is that colour. The colours are the toolkit's colour system (`internal/own-color.ts`): a tint by its
+// name or by its colour of the palette is drawn in its Vivid scale, any other `#rrggbb` as given.
+// It stays that colour when it is full: it says what is measured, not how the task went.
 // A failure is still red, and every state still says its word.
 // For screen readers: `role="progressbar"` named by the app, with `aria-valuenow` and, always, `aria-valuetext` («45%»,
 // «Complete»). The visible text repeats it and is hidden from them. A page that updates a value often should
@@ -56,8 +56,7 @@ export type ProgressProps = {
   /** `error`: the task failed. The range stays where it stopped, in red, and the text says so, after Sigrid's `error` icon (the one look of a failure). */
   status?: "error" | undefined
   /**
-   * The colour of what is measured, in place of the accent: one of the palette's (`COLORS`), drawn in the theme's shade of
-   * it, or any `#rrggbb`, drawn as given. For bars that stand side by side and each measure a thing with a colour of its
+   * The colour of what is measured, in place of the accent: a tint of the toolkit's colour system by its name (`red`, `amber`, `blue`…, `HUE_NAMES`) or by its colour of the palette (`COLORS`), drawn in its Vivid scale, or any other `#rrggbb`, drawn as given. For bars that stand side by side and each measure a thing with a colour of its
    * own (proteins, carbohydrates, fats). A failure stays red. Absent, or not a colour: the accent.
    */
   color?: string | undefined
