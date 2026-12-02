@@ -3,9 +3,11 @@
 // (Typography): a 16px body with a reading line, the headings of `Heading`'s sizes in the flow with the room of their
 // level, and every colour from the tokens. It is the one place an app writes bare elements: only the written kinds,
 // never a control (a control sits outside it, or the text is a `MarkdownBlocks variant="article"`). It sets no width:
-// a column of reading is its place's (`Column width="prose"`, or a pane).
-import type * as React from 'react'
+// a column of reading is its place's (`Column width="prose"`, or a pane). A paragraph or a title that opens with a
+// quotation mark hangs it into the margin by half its width, so the edge of the text reads straight (internal/hang.ts).
+import * as React from 'react'
 import { cn } from '../lib/utils'
+import { useHangingQuotes } from '../internal/hang'
 
 const PROSE = [
   // The body: 16px, a reading line, the ink; the first and last block keep the edge.
@@ -56,8 +58,10 @@ export type ProseProps = {
 /** The reading ground of a long text: plain written elements inside take the reading scale, from the tokens. */
 export function Prose({ as = 'div', children, className }: ProseProps) {
   const Tag = as
+  const ref = React.useRef<HTMLElement | null>(null)
+  useHangingQuotes(ref)
   return (
-    <Tag data-slot="prose" className={cn(PROSE, className)}>
+    <Tag ref={ref as React.Ref<HTMLDivElement>} data-slot="prose" className={cn(PROSE, className)}>
       {children}
     </Tag>
   )

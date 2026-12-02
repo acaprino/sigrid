@@ -7,13 +7,14 @@
 // A fenced block («```ts») is a quiet box in the mono face, the language above it and a `CopyButton` beside it, always
 // there (nothing is revealed by the pointer): the text is shown as written, with no syntax colours (R1), and a line
 // longer than the box scrolls sideways; the box is a Tab stop so the keyboard can scroll it.
-import { Fragment } from 'react'
+import { Fragment, useRef } from 'react'
 import { cn } from '../lib/utils'
 import { FOCUS_RING_INSET } from '../lib/focus'
 import { useWords } from '../words'
 import { InlineMarkdown, headingAnchors, parseBlocks } from '../internal/markdown'
 import { CopyButton } from './copy-button'
 import { Prose } from './prose'
+import { useHangingQuotes } from '../internal/hang'
 
 export type MarkdownBlocksProps = {
   /** The Markdown source. */
@@ -39,6 +40,10 @@ function Lines({ lines }: { lines: string[] }) {
 
 /** The notes and the answers: paragraphs, lists, checkboxes (read-only), headings, quotes, rules and fenced code; `article` for a page of reading. */
 export function MarkdownBlocks({ text, variant = 'note', className }: MarkdownBlocksProps) {
+  // A paragraph or a title that opens with a quotation mark hangs it by half its width (internal/hang.ts); the
+  // article's own ground (`Prose`) does the same for its blocks.
+  const root = useRef<HTMLDivElement | null>(null)
+  useHangingQuotes(root)
   const words = useWords().checklist
   const article = variant === 'article'
   const blocks = parseBlocks(text)
@@ -135,7 +140,7 @@ export function MarkdownBlocks({ text, variant = 'note', className }: MarkdownBl
       </Prose>
     )
   return (
-    <div data-slot="markdown" className={cn('space-y-2 text-sm break-words', className)}>
+    <div ref={root} data-slot="markdown" className={cn('space-y-2 text-sm break-words', className)}>
       {children}
     </div>
   )

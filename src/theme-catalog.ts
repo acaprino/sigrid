@@ -145,6 +145,12 @@ export interface ThemeDef {
    */
   readonly dark?: ThemeDark | undefined
   /**
+   * The light scheme: `bright` is the ladder of a colour theme (`colorTheme`): a near-white page, the sidebar one small
+   * step under it and white sheets, with lighter lines. Absent: the catalogue's own ladder, a grayer page with the
+   * sidebar a clear step below it. A curated palette (`surfaces`) keeps its own backgrounds, whatever is here.
+   */
+  readonly light?: 'bright' | undefined
+  /**
    * A strong accent: the OKLCH lightness and chroma of the fill (the hue is the accent's). Without it the fill is the
    * accent as text in light, and a deeper tone of it in dark. The engine still guarantees the label and the 3:1.
    */

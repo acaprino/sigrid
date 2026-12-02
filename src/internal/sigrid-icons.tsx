@@ -14,6 +14,14 @@ export type GlyphProps = Omit<SVGProps<SVGSVGElement>, 'ref'>
 /** A drawing of the set, as a component. */
 export type Glyph = ForwardRefExoticComponent<GlyphProps & RefAttributes<SVGSVGElement>>
 
+/** Every drawing of the set, so that a part can tell a glyph among its children (a button, to space it: `isGlyph`). */
+const DRAWINGS = new WeakSet<object>()
+
+/** True for the component of a drawing of the set (the `type` of its element), and for nothing else. */
+export function isGlyph(type: unknown): boolean {
+  return typeof type === 'object' && type !== null && DRAWINGS.has(type)
+}
+
 /** A glyph from its paths on the 24px grid. The stroke is 2 until the theme sets its own. */
 function glyph(name: string, paths: readonly string[]): Glyph {
   const drawing = forwardRef<SVGSVGElement, GlyphProps>(({ strokeWidth = 2, ...props }, ref) => (
@@ -24,6 +32,7 @@ function glyph(name: string, paths: readonly string[]): Glyph {
     </svg>
   ))
   drawing.displayName = name
+  DRAWINGS.add(drawing)
   return drawing
 }
 

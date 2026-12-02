@@ -32,8 +32,12 @@ function tokensOf(pick: ThemePick): ThemeTokens {
   return pick.palette ? tokensFor({ ...paletteTheme(pick.palette), keys: pick.theme.keys, controls: pick.theme.controls, tabs: pick.theme.tabs, statusStrip: pick.theme.statusStrip, material: pick.theme.material }, pick.scheme, pick.tone) : themeTokens(pick.theme, pick.scheme, pick.own, pick.tone)
 }
 
-/** A plain gray theme with no accent: the toolkit's baseline for the first paint and the names of the variables. */
-export const BASE_THEME: ThemeDef = { id: 'base', label: 'Base', hue: 0, chroma: 0, accent: [0, 0], sidebar: 'tenue', palette: 'mono' }
+/**
+ * A plain gray theme with no accent: the toolkit's baseline for the first paint and the names of the variables. In
+ * light it stands on the bright ladder, the ground of the apps' colour themes (`colorTheme`), so the first paint of an
+ * app and its own theme share their page, sidebar and sheets (the owner, 2026-12-02).
+ */
+export const BASE_THEME: ThemeDef = { id: 'base', label: 'Base', hue: 0, chroma: 0, accent: [0, 0], sidebar: 'tenue', palette: 'mono', light: 'bright' }
 
 /** The root attributes that carry the theme, the font and the density: another document that shows part of the app copies them (`copyTheme`). */
 export const THEME_ATTRIBUTES = ['data-theme', 'data-scheme', 'data-sidebar', 'data-keys', 'data-controls', 'data-tabs', 'data-status-strip', 'data-material', 'data-float', 'data-font', 'data-font-heading', 'data-density'] as const

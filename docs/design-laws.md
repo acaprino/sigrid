@@ -60,7 +60,7 @@ people use. A later step never rescues an earlier one: a polished screen nobody 
 | 3 | Recognition over recall | `CommandPalette` lists the commands before a letter is typed; `Combobox` and `ChipsInput` suggest; `ToolbarTitle` says where the person is | Puts recents first. Up to five choices are a `RadioGroup` or a `ToggleGroup`, never a closed `Select`. Never makes people carry a value from one screen to the next |
 | 3 | Paradox of the active user: nobody reads the manual | `Empty` says what to do first and offers it; `FormField`'s `help` sits by its control; `Tooltip` names an icon | No tour before the first action |
 | 3 | Parkinson: a task fills the time it is given | `Input` passes `autocomplete` to the field | Sets `autocomplete` on every field the system can fill; says how long a long task takes |
-| 4 | Proximity | `FormField` (6px from a label to its control), `SidebarGroup` (2px between rows, 12px before a group), `Section`, the `gap` steps of `Column` and `Cluster` | Leaves between two groups at least twice the gap inside one |
+| 4 | Proximity | `FormField` (6px from a label to its control), `SidebarGroup` (2px between rows, 20px before a group), `Section`, the `gap` steps of `Column` and `Cluster` | Leaves between two groups at least twice the gap inside one |
 | 4 | Common region | `Panel`, the sheet, `ToolbarGroup`, `Inspector` | One region, one group. Never a region in a region in a region |
 | 4 | Uniform connectedness | `Steps` joins its dots with a line filled up to the current one | Draws no line between unrelated things |
 | 4 | Similarity | One look per role: the `Button` variants, `link` underlined at rest like a link in a text, `destructive` for a delete only | Uses one variant for one role on a screen: `outline` for the second action, `ghost` for the third |
@@ -83,6 +83,26 @@ people use. A later step never rescues an earlier one: a polished screen nobody 
 - **The accent on the chosen row and on what is unread (R2).** Von Restorff asks for one thing that stands out. The
   solid button is that one; the tint of the chosen row is quieter than it and says where the person is, which is the
   other thing a person with little attention to spare must not lose.
+
+## What the eye corrects
+
+A thing set by its numbers can still look wrong: the eye does not measure, it weighs. The toolkit makes these
+corrections by itself, so an app writes nothing for them and none is undone by hand.
+
+- **Optical margin.** A line that opens with a quotation mark hangs the mark into the margin by half its width
+  (`Heading`, `Prose`, `MarkdownBlocks`). A quotation mark has almost no ink at its edge: set flush, the line reads as
+  indented beside the lines under it. Half, not all: a mark wholly outside reads as detached.
+- **Optical centre.** What stands alone in the middle of a region sits about 45% from its top, not at half: a
+  `Dialog` over the page, an `Empty fill`. Set at half it reads as sagging. Not on a phone or in a short window,
+  where the height is needed.
+- **The side of an icon.** A `Button` with an icon before its words has 4px less padding on that side (after them,
+  on the other). An icon is lighter than a word and has room of its own inside its box: with equal padding the words
+  read as pushed off the middle.
+- **A title's lines.** The larger a title, the closer its lines (18px on 24, 20px on 24, 24px on 28): its weight
+  carries it, and a title of two lines set as loose as the body reads as two titles. A title of several lines is
+  balanced, so no word is left alone on the last one.
+- **Groups.** The room before a group is clearly more than the room inside it (`SidebarGroup`: 20px before a group,
+  2px between its rows), so a group is told by its space before its label is read.
 
 ## A review, written down
 

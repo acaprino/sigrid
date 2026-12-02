@@ -246,7 +246,7 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
         ref={setNav}
         aria-label={props["aria-label"]}
         data-slot="sidebar-nav"
-        className="relative flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto"
+        className="relative flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto"
         onClick={(e) => {
           // In the drawer, choosing a place closes it: the page behind is where the user is going.
           if (narrow && e.target instanceof Element && e.target.closest('[data-slot="nav-item"]')) onOpenChange?.(false)

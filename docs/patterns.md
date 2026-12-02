@@ -276,7 +276,7 @@ pages (a `Tree` for a wiki's folders, a `NavList` for a handbook's few), the con
 (`Column width="prose"`, centred) with the page's name as a `Heading size="page"` and the text in a `Prose`, and the
 inspector is an `OnThisPage`: the page's sections as links, the one in view marked by itself. Inside `Prose` the text
 is written as plain elements — headings, paragraphs, lists, quotes, tables, figures, rules — and takes the reading
-scale (a 16px body on a reading line; the headings `Heading`'s sizes) with no class; it is the one place bare elements are written,
+scale (a 16px body on a reading line; the headings `Heading`'s sizes; a line that opens with a quotation mark hangs it into the margin) with no class; it is the one place bare elements are written,
 and it holds only the written kinds, never a control. Text kept as Markdown is a `MarkdownBlocks variant="article"`:
 its headings are real (`h2`, `h3`…) and anchored, and `markdownHeadings` reads from the same source the sections an
 `OnThisPage` is given. The page scrolls as one (`Page`, never `fit`); the actions on the page (edit, history, share)

@@ -1,19 +1,19 @@
 /* The first paint of the toolkit: a plain gray baseline (`BASE_THEME`), in light (`@theme`) and for the dark system
    (the block below). It names every colour token; an app paints its own default theme over it. Imported by an app (with Tailwind compiled by it) and by entry.css (precompiled styles.css). */
 @theme {
-  --color-paper: #f4f4f4;
-  --color-paper-2: #e9e9e9;
-  --color-sidebar-paper: #e6e6e6;
+  --color-paper: #fbfbfb;
+  --color-paper-2: #f3f3f3;
+  --color-sidebar-paper: #f3f3f3;
   --color-ink: #161616;
   --color-ink-soft: #3d3d3d;
   /* Muted text: at least 4.5:1 on paper, paper-2 and raised (test/contrast.test.ts). */
-  --color-ink-mute: #5d5d5d;
-  --color-line: #d6d6d6;
+  --color-ink-mute: #636363;
+  --color-line: #dedede;
   --color-accent: #1f1f1f;
   --color-accent-hover: #303030;
-  --color-accent-soft: #e4e4e4;
-  --color-raised: #fdfefe;
-  --color-overlay: #fdfefe;
+  --color-accent-soft: #efefef;
+  --color-raised: #ffffff;
+  --color-overlay: #ffffff;
 
   /* Park UI's three nested corner levels as it ships them, the default shape (`sharp`; a theme may choose `soft` 4/6/10 or `round` 6/10/14: `ThemeDef.shape`): l1/l2/l3 = 2/4/6px. `sm` is l1 (what sits inside a control: a key, a
      menu item, a small box), `md` is l2 (controls: buttons, fields, selects, labels), `lg` is l3 (what holds controls:
@@ -47,18 +47,20 @@
   --text-sm--line-height: calc(1.25 / 0.875);
   --text-base: 1rem;
   --text-base--line-height: 1.5;
-  /* Titles of what is larger than a dialog: a card or a panel (`lg`, 18px/28px), a section (`xl`, 20px/28px), a page
-     (`2xl`, 24px/32px). The toolkit's own surfaces stop at 16px; these are for an app's pages, so that every app
+  /* Titles of what is larger than a dialog: a card or a panel (`lg`, 18px/24px), a section (`xl`, 20px/24px), a page
+     (`2xl`, 24px/28px). The toolkit's own surfaces stop at 16px; these are for an app's pages, so that every app
      takes its titles from one scale (the owner's decision of 2026-11-22). A title is set a little tighter the larger
-     it is (the owner, 2026-11-23): at these sizes the system font's own spacing reads loose. */
+     it is (the owner, 2026-11-23): at these sizes the system font's own spacing reads loose. Its lines are closer
+     too, the more so the larger it is (1.33, 1.2, 1.17, on the 4px grid): the weight of a title carries it, and a
+     title of two lines set as loose as the body reads as two titles. */
   --text-lg: 1.125rem;
-  --text-lg--line-height: calc(1.75 / 1.125);
+  --text-lg--line-height: calc(1.5 / 1.125);
   --text-lg--letter-spacing: -0.01em;
   --text-xl: 1.25rem;
-  --text-xl--line-height: calc(1.75 / 1.25);
+  --text-xl--line-height: calc(1.5 / 1.25);
   --text-xl--letter-spacing: -0.015em;
   --text-2xl: 1.5rem;
-  --text-2xl--line-height: calc(2 / 1.5);
+  --text-2xl--line-height: calc(1.75 / 1.5);
   --text-2xl--letter-spacing: -0.02em;
 
   /* Two of the three font roles of DESIGN.md (the titles' is `font-heading`, below): the interface (`font-sans`) and inline code in notes (`font-mono`, the system's
@@ -71,20 +73,20 @@
 
   /* Semantic names that the toolkit's own primitives (src/primitives) use, mapped onto the paper:
      they are not part of the vocabulary for whoever builds screens (use paper/ink/accent). */
-  --color-background: #f4f4f4;
+  --color-background: #fbfbfb;
   --color-foreground: #161616;
-  --color-popover: #fdfefe;
+  --color-popover: #ffffff;
   --color-popover-foreground: #161616;
   /* The solid button: the accent as a fill, with light text. */
   --color-primary: #1f1f1f;
   --color-primary-foreground: #ffffff;
-  --color-muted-foreground: #5d5d5d; /* placeholders and descriptions of the primitives: the same value as ink-mute */
+  --color-muted-foreground: #636363; /* placeholders and descriptions of the primitives: the same value as ink-mute */
   --color-destructive: #ad2a1e;
   --color-destructive-soft: #fef1ef;
-  --color-border: #d6d6d6;
+  --color-border: #dedede;
   /* Border of the controls (checkbox, fields, textarea, selects): at least 3:1 on paper, paper-2 and raised
      (WCAG 1.4.11, test/contrast.test.ts). Decorative dividers stay `line`/`border`. */
-  --color-input: #838383;
+  --color-input: #898989;
   /* The focus ring is the accent as text (R8): a 2px outline with a 2px offset, at least 3:1 on every background and on
      the selection tint (src/lib/focus.ts, test/theme-engine.test.ts). */
   --color-ring: #1f1f1f;
@@ -98,11 +100,11 @@
   --color-info: #2b4a80;
   --color-info-soft: #e1e6ed;
   --color-highlight: #ffe38a;
-  --color-selected: #d7d7d7;
+  --color-selected: #e6e6e6;
   --color-selected-ink: #161616;
   --color-sidebar-ink: #3d3d3d;
-  --color-sidebar-mute: #5d5d5d;
-  --color-sidebar-selected: #d7d7d7;
+  --color-sidebar-mute: #636363;
+  --color-sidebar-selected: #e6e6e6;
   --color-sidebar-selected-ink: #161616;
   --color-mark-1: #605553;
   --color-mark-2: #605553;
@@ -123,11 +125,11 @@
   --color-mark-17: #5f5558;
   --color-mark-18: #605556;
   --color-sidebar-accent: #1f1f1f;
-  --color-sidebar-accent-ink: #f4f4f4;
+  --color-sidebar-accent-ink: #fbfbfb;
   --color-drop: #161616;
   --color-spot: #1f1f1f;
   --color-spot-foreground: #ffffff;
-  --color-spot-soft: #e4e4e4;
+  --color-spot-soft: #efefef;
   --color-spot-ink: #1f1f1f;
 }
 
@@ -685,10 +687,13 @@ svg[data-glyph][stroke-width="2"] path {
 
 /* Nested concentric border radius (R_outer = R_inner + padding, DESIGN.md R7 / Shapes, 2026-11-30):
    Every padded surface computes its outer corner from `--radius-md` (or `--radius-sm`) plus its padding so arcs share
-   one centre of curvature across all ThemeShape presets (`sharp`, `soft`, `round`) and custom radii. */
+   one centre of curvature across all ThemeShape presets (`sharp`, `soft`, `round`) and custom radii.
+   Never over twice l3 (12px `sharp`, 20px `soft`, 28px `round`; the owner, 2026-12-02): with a wide padding the sum
+   outgrows the controls it holds (a 28px window around 4px buttons), and very round surfaces around square controls
+   read as two systems. Under that the corners are concentric; at it every large surface has the one same corner. */
 [data-slot="card"] {
   --surface-pad: 1rem;
-  border-radius: calc(var(--radius-md, 4px) + var(--surface-pad));
+  border-radius: min(calc(var(--radius-md, 4px) + var(--surface-pad)), calc(var(--radius-lg, 6px) * 2));
 }
 [data-slot="card"][data-pad="xs"] { --surface-pad: 0.25rem; }
 [data-slot="card"][data-pad="sm"] { --surface-pad: 0.5rem; }
@@ -704,43 +709,43 @@ svg[data-glyph][stroke-width="2"] path {
 }
 /* 2px inset around l1 / l2 items. */
 [data-tabs="bold"] [data-slot="toggle-group"] {
-  border-radius: calc(var(--radius-sm, 2px) + 2px);
+  border-radius: min(calc(var(--radius-sm, 2px) + 2px), calc(var(--radius-lg, 6px) * 2));
 }
 [data-slot="graph-view-bar"] {
-  border-radius: calc(var(--radius-md, 4px) + 2px);
+  border-radius: min(calc(var(--radius-md, 4px) + 2px), calc(var(--radius-lg, 6px) * 2));
 }
 /* 4px (`p-1`) padded lists, menus and rich-text bar. */
 :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="select-content"], [data-slot="combobox-content"], [data-slot="chips-suggestions"], [data-slot="command-palette"], [data-slot="rich-text"]) {
-  border-radius: calc(var(--radius-md, 4px) + 0.25rem);
+  border-radius: min(calc(var(--radius-md, 4px) + 0.25rem), calc(var(--radius-lg, 6px) * 2));
 }
 /* 8px (`py-2`, `p-2`, `p-1.5 + 2px border`) padded surfaces. */
 :is([data-slot="file-drop"], [data-scope="toast"][data-part="root"], [data-slot="choice-card"], [data-slot="message"][data-from="user"] [data-slot="message-body"]) {
-  border-radius: calc(var(--radius-md, 4px) + 0.5rem);
+  border-radius: min(calc(var(--radius-md, 4px) + 0.5rem), calc(var(--radius-lg, 6px) * 2));
 }
 :is([data-slot="chart-tooltip"], [data-slot="graph-words"]) {
-  border-radius: calc(var(--radius-sm, 2px) + 0.5rem);
+  border-radius: min(calc(var(--radius-sm, 2px) + 0.5rem), calc(var(--radius-lg, 6px) * 2));
 }
 /* 10px (`py-2.5`) and 12px (`p-3`) padded surfaces. */
 [data-slot="attachment-item"] {
-  border-radius: calc(var(--radius-md, 4px) + 0.625rem);
+  border-radius: min(calc(var(--radius-md, 4px) + 0.625rem), calc(var(--radius-lg, 6px) * 2));
 }
 [data-slot="color-match-sample"] {
-  border-radius: calc(var(--radius-md, 4px) + 0.75rem);
+  border-radius: min(calc(var(--radius-md, 4px) + 0.75rem), calc(var(--radius-lg, 6px) * 2));
 }
 /* Density-coupled prompt box (`--pad-xs` around action buttons). */
 [data-slot="prompt-input"] {
-  border-radius: calc(var(--radius-md, 4px) + var(--pad-xs, 8px));
+  border-radius: min(calc(var(--radius-md, 4px) + var(--pad-xs, 8px)), calc(var(--radius-lg, 6px) * 2));
 }
 /* 16px (`p-4`) padded surfaces and mobile dialogs. */
 :is([data-slot="popover-content"], [data-slot="metric"], [data-slot="note"], [data-slot="swipe-deck-card"], [data-slot="swipe-deck-next"], [data-slot="date-field-content"]) {
-  border-radius: calc(var(--radius-md, 4px) + 1rem);
+  border-radius: min(calc(var(--radius-md, 4px) + 1rem), calc(var(--radius-lg, 6px) * 2));
 }
 [data-slot="dialog-content"]:not([data-slot="command-palette"]) {
-  border-radius: calc(var(--radius-md, 4px) + 1rem);
+  border-radius: min(calc(var(--radius-md, 4px) + 1rem), calc(var(--radius-lg, 6px) * 2));
 }
 @media (min-width: 860px) {
   [data-slot="dialog-content"]:not([data-slot="command-palette"]) {
-    border-radius: calc(var(--radius-md, 4px) + 1.5rem);
+    border-radius: min(calc(var(--radius-md, 4px) + 1.5rem), calc(var(--radius-lg, 6px) * 2));
   }
 }
 @media (max-width: 859px) and (pointer: coarse) {
@@ -1557,6 +1562,43 @@ svg[data-glyph][stroke-width="2"] path {
 [data-slot="focus-card-action"][data-pressed] {
   background-color: var(--color-selected-ink);
   color: var(--color-raised);
+}
+
+/* Optical centre: what stands alone in the middle of a region (a window over the page, the empty state that is a whole
+   view) sits a little above the middle, about 45% from the top. Set at exactly half it reads as sagging: the eye takes
+   the upper half of a field for the larger one. Only where there is height to spare: a phone, or a window under 500px
+   tall, keeps every pixel for the window itself. The height is the host's (`--app-height`), never the viewport's. */
+@media (min-width: 860px) and (min-height: 500px) {
+  [data-slot="dialog-positioner"] {
+    padding-bottom: calc(1rem + var(--app-height) * 0.09);
+  }
+}
+[data-slot="empty"][data-fill] {
+  justify-content: flex-start;
+}
+[data-slot="empty"][data-fill]::before {
+  content: "";
+  flex: 45 1 0;
+  margin-bottom: -0.5rem;
+}
+[data-slot="empty"][data-fill]::after {
+  content: "";
+  flex: 55 1 0;
+  margin-top: -0.5rem;
+}
+
+/* Optical margin alignment: a line that opens with a quotation mark hangs the mark into the margin by about half its
+   width (`data-hang`, which `Heading`, `Prose` and `MarkdownBlocks` put on such a line: internal/hang.ts). A quotation
+   mark has almost no ink at its edge, so set flush the line reads as indented beside the straight lines under it.
+   Half, not all of it: a mark wholly outside reads as detached. The indent is the block's own and not its children's. */
+[data-hang="double"] {
+  text-indent: -0.22em;
+}
+[data-hang="single"] {
+  text-indent: -0.11em;
+}
+[data-hang] > * {
+  text-indent: 0;
 }
 
 /* Empty: optional editorial illustration above the title. */
