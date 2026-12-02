@@ -1362,8 +1362,9 @@ fetches the three files at once.
 `sha256sum -c` has to say `OK` for the package and for `manifest.json`. Inside the package, `provenance.json` is
 `{ "package": "@acaprino/sigrid", "version", "commit", "files": { "<path>": "<sha256>" } }`: the source commit the
 release was built from and the SHA-256 of every file of the package except itself, so an installed copy can be checked
-file by file. `commit` is the commit the `v<version>` tag points to: the release workflow reads the version from `package.json` without
-bumping it automatically, and replaces the tag and GitHub Release of that version on each merge into `main`.
+file by file. `commit` is the commit the `v<version>` tag points to: each merge into `main` is a release with a new version (a patch, or
+a minor or major step by the pull request's label), written on `main` by the release workflow; a published version is
+never replaced.
 The release is built by `npm run release` (`scripts/release.mjs`: build, the checks CI runs, tests, then pack). To try it
 locally, `npm run release -- --skip-test` fills `release/` (not committed) without the tests.
 

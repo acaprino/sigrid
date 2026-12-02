@@ -245,6 +245,7 @@ if it carries no concept of one app, and only when a function needs it: never to
 (the first section). A new source file starts with a comment that says what it is: the catalogue
 reads it. A dependency is
 pinned to an exact version and listed in `THIRD_PARTY.md`. Work goes to `develop`; a merge of `develop` into `main`
-is a release, rebuilding and replacing the `v<version>` tag and GitHub Release without raising the version. The package
-version is pinned to `1.0.0` (`package.json` and `package-lock.json`) and changes only when the owner asks for it or
-approves it explicitly.
+is a release with a version of its own (owner, 2026-12-02: a version names one content): the release workflow raises it
+by a patch, or by a minor or major step when the pull request has the label `release:minor` or `release:major`, writes
+it in `package.json` and `package-lock.json` on `main`, tags `v<version>` and brings `main` back into `develop`. A
+published version is never replaced, and its tag is never moved. Never change the version or create a tag by hand.
