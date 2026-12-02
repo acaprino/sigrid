@@ -102,6 +102,9 @@ to `@acaprino/sigrid`. Point local dependencies and Tailwind source paths at you
    reads a saved value. A curated palette (`surfaces`, and so `colorTheme`) keeps its own backgrounds. A theme can also be made
    from two colours (`src/color-theme.ts`): `colorTheme` takes the theme colour and a spot colour, the one loud colour
    for the few things that ask for attention (tokens `spot`, `spot-foreground`, `spot-soft`, `spot-ink`);
+   every theme with a hue has one: with none named the engine works it out from the accent, its split complement
+   (`ThemeDef.spot`: `quiet`, `balanced`, `loud`, a colour, or `none`; `spotFor`), and `Badge`, `Dot` and `Text` draw it with
+   `tone="spot"`;
    `spotSuggestions` proposes three spot colours that go with a theme colour, from quiet to loud, and the `ColorMatch`
    component lets a user pick both (the showcase has it in its theme gallery). A theme can also be made from a base
    and an accent (`src/harmony.ts`): `pageTint` brings any base colour to a very light tone, the page (no base is the

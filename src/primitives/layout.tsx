@@ -391,7 +391,7 @@ export type TextProps = LayoutAttributes & {
   children?: React.ReactNode
 }
 
-const TONE: Record<BadgeTone, string> = { success: "text-success", warning: "text-warning", danger: "text-destructive", info: "text-info" }
+const TONE: Record<BadgeTone, string> = { success: "text-success", warning: "text-warning", danger: "text-destructive", info: "text-info", spot: "text-spot-ink" }
 // On the selection tint the status colours do not all hold 4.5:1 (success under the pointer in seven light themes, run
 // 45617020632): in the chosen row and in a row under the pointer (a table's, an `ItemRow`, a `Tree`'s) the word takes
 // the row's ink, which is measured there. The word still says the status.

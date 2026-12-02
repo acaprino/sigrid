@@ -162,9 +162,12 @@ export interface ThemeDef {
   readonly second?: readonly [number, number]
   /**
    * The spot color (`#rrggbb`): a second, louder color for the few things that ask for attention now (what is due, what
-   * is running), never for structure. Without it the spot tokens are the theme's own fill and accent.
+   * is running), never for structure. A colour of the theme's own, or one of the three the engine works out from the
+   * accent by its place on the colour wheel: `quiet` (a neighbour), `balanced` (the split complement), `loud` (the
+   * complement). Absent: `balanced`, so every theme with a hue has a spot. `none`: the spot tokens are the theme's own
+   * fill and accent (as for a theme with no hue).
    */
-  readonly spot?: string
+  readonly spot?: string | undefined
   /**
    * A curated palette: the theme's own surfaces, ink and accents in each scheme, as `#rrggbb`, instead of the common
    * lightness ladder. The engine still corrects text, accents and borders until they hold the contrast thresholds.

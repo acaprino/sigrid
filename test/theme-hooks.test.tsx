@@ -134,7 +134,7 @@ describe('H2: the tone of a badge', () => {
   })
 
   test('a tone is the status colour on its soft ground with a 6px dot, in place of the variant\'s colours; the word stays', () => {
-    const ground = { success: 'success', warning: 'warning', danger: 'destructive', info: 'info' } as const
+    const ground = { success: 'success', warning: 'warning', danger: 'destructive', info: 'info' } as Record<string, string>
     for (const tone of TONES) {
       const { container, unmount } = render(<Badge tone={tone}>Running</Badge>)
       const badge = container.querySelector('[data-slot="badge"]')!

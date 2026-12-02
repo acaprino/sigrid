@@ -4,38 +4,10 @@
 // wheel: three colours that go with the theme colour are proposed, from quiet to loud, and the engine then moves each
 // one until its contrast thresholds hold.
 import type { ThemeDef } from './theme-catalog'
-import { fit, fromHex, isAccentColor, toHex } from './theme-engine'
+import { SPOT_KINDS, fromHex, isAccentColor, isSpotKind, spotFor, toHex, type SpotKind } from './theme-engine'
 
-/** The three spot colours proposed for a theme colour, from the quietest to the loudest. */
-export const SPOT_KINDS = ['quiet', 'balanced', 'loud'] as const
-export type SpotKind = (typeof SPOT_KINDS)[number]
-
-export function isSpotKind(value: unknown): value is SpotKind {
-  return (SPOT_KINDS as readonly unknown[]).includes(value)
-}
-
-/** The hue of the fixed red (errors, deleting): a spot colour keeps away from it, so that attention never reads as an error. */
-const RED_HUE = 27
-const RED_ROOM = 24
-const turn = (h: number) => ((h % 360) + 360) % 360
-const apart = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180)
-
-/** A hue moved out of the red's room, to the side it was already on. */
-function awayFromRed(h: number): number {
-  if (apart(h, RED_HUE) >= RED_ROOM) return h
-  const side = turn(h - RED_HUE) < 180 ? 1 : -1
-  return turn(RED_HUE + side * RED_ROOM)
-}
-
-/** How each proposal sits against the theme colour: how far around the wheel, how saturated, how light. */
-const SPOTS: Record<SpotKind, { readonly turn: number; readonly C: number; readonly L: number }> = {
-  // A neighbour on the wheel: it reads as a second voice of the same colour.
-  quiet: { turn: 55, C: 0.11, L: 0.6 },
-  // A split complement: clearly another colour, without the vibration of the exact opposite.
-  balanced: { turn: -150, C: 0.16, L: 0.68 },
-  // The complement: the strongest pair there is.
-  loud: { turn: 180, C: 0.2, L: 0.66 },
-}
+// The three kinds and their colorimetry are the engine's (`spotFor`), which also gives a spot to a theme that names none.
+export { SPOT_KINDS, isSpotKind, type SpotKind }
 
 /** Below this the theme colour is a gray and has no hue to start from: the proposals start from a blue-green. */
 const GRAY = 0.02
@@ -45,10 +17,7 @@ const GRAY_HUE = 190
 export function spotSuggestions(color: string): Record<SpotKind, string> {
   const base = isAccentColor(color) ? fromHex(color) : { L: 0.5, C: 0, h: GRAY_HUE }
   const hue = base.C < GRAY ? GRAY_HUE : base.h
-  const one = (kind: SpotKind) => {
-    const s = SPOTS[kind]
-    return toHex(fit({ L: s.L, C: s.C, h: awayFromRed(turn(hue + s.turn)) }))
-  }
+  const one = (kind: SpotKind) => spotFor(hue, kind)
   return { quiet: one('quiet'), balanced: one('balanced'), loud: one('loud') }
 }
 
@@ -58,7 +27,10 @@ export interface ColorThemePick {
   readonly label: string
   /** The theme colour, `#rrggbb`. */
   readonly color: string
-  /** The spot colour: one of the three proposals, or a colour of the user's own (`#rrggbb`). Absent: no spot. */
+  /**
+   * The spot colour: one of the three proposals, or a colour of the user's own (`#rrggbb`). Absent: the engine works
+   * one out from the theme colour (the split complement). `null`: no spot.
+   */
   readonly spot?: SpotKind | string | null
 }
 
@@ -91,7 +63,8 @@ export function colorTheme(pick: ColorThemePick): ThemeDef {
   const spot = spotOf(pick)
   return {
     id: pick.id, label: pick.label, hue: 80, chroma: 0, accent: [chroma, p.h], sidebar: 'tenue', palette: 'crisp',
-    ...(spot ? { spot } : {}),
+    // No spot asked for by name (`null`) is said to the engine, which would otherwise work one out.
+    ...(spot ? { spot } : pick.spot === null ? { spot: 'none' } : {}),
     surfaces: {
       light: { paper: gray(0.988), sidebar: gray(0.965), raised: gray(1), line: gray(0.9), ink: gray(0.2), accent: pick.color, fill: pick.color },
       dark: {

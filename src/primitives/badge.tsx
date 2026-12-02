@@ -39,13 +39,15 @@ const badgeVariants = cva(
 )
 
 /** The status a badge can say: each is the status text colour on its soft ground. `danger` is the destructive red. */
-export type BadgeTone = "success" | "warning" | "danger" | "info"
+export type BadgeTone = "success" | "warning" | "danger" | "info" | "spot"
 
 const TONE: Record<BadgeTone, string> = {
   success: "bg-success-soft text-success",
   warning: "bg-warning-soft text-warning",
   danger: "bg-destructive-soft text-destructive",
   info: "bg-info-soft text-info",
+  // The theme's second colour: what asks for attention now and is not a status (what is due, what is running, what is new).
+  spot: "bg-spot-soft text-spot-ink",
 }
 
 /** The 6px dot before the word of a toned badge, in the tone's colour: drawn by the badge itself, so it is there with `asChild` too. */

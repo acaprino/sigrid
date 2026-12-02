@@ -43,9 +43,21 @@ test('the spot tokens hold their thresholds in light and in dark, for every prop
   }
 })
 
-test('without a spot colour the spot tokens are the theme\'s own fill and accent', () => {
+test('with no spot named, the engine works one out from the theme colour: another hue, held on every background', () => {
   for (const scheme of ['light', 'dark'] as const) {
     const c = themeTokens(colorTheme({ id: 'one', label: 'One', color: '#00857a' }), scheme, null, AS_CHOSEN).colors
+    const balanced = themeTokens(colorTheme({ id: 'one', label: 'One', color: '#00857a', spot: 'balanced' }), scheme, null, AS_CHOSEN).colors
+    // The split complement, the same as asking for it by name.
+    for (const token of ['spot', 'spot-foreground', 'spot-soft', 'spot-ink']) expect(c[token], token).toBe(balanced[token])
+    expect(c['spot']).not.toBe(c['primary'])
+    expect(contrast(c['spot-foreground']!, c['spot']!), 'label on the spot').toBeGreaterThanOrEqual(4.5)
+    for (const bg of ['paper', 'sidebar-paper', 'raised', 'spot-soft']) expect(contrast(c['spot-ink']!, c[bg]!), `spot as text on ${bg}`).toBeGreaterThanOrEqual(4.5)
+  }
+})
+
+test('a theme that asks for no spot has the spot tokens equal to its own fill and accent', () => {
+  for (const scheme of ['light', 'dark'] as const) {
+    const c = themeTokens(colorTheme({ id: 'one', label: 'One', color: '#00857a', spot: null }), scheme, null, AS_CHOSEN).colors
     expect(c['spot']).toBe(c['primary'])
     expect(c['spot-foreground']).toBe(c['primary-foreground'])
     expect(c['spot-soft']).toBe(c['accent-soft'])

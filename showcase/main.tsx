@@ -3676,10 +3676,12 @@ function ThemePanel({ theme, scheme, tone }: { theme: ThemeId; scheme: ThemeSche
         </Button>
       </div>
       <Input placeholder="Search by name" />
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Checkbox aria-label="Done" defaultChecked />
         <Checkbox aria-label="Not done" />
         <Badge variant="secondary">Label</Badge>
+        {/* The theme's second colour, worked out from its accent: what asks for attention and is not the action. */}
+        <Badge tone="spot">Due</Badge>
         <span className="text-sm text-accent">Today</span>
         <span className="text-sm text-ink-mute">2 days</span>
         <Kbd>Ctrl K</Kbd>

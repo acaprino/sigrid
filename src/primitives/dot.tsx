@@ -8,13 +8,13 @@ import type * as React from "react"
 import { colorHue } from "../colors"
 import { cn } from "../lib/utils"
 
-const TONE = { neutral: "bg-ink-mute", accent: "bg-primary", success: "bg-success", warning: "bg-warning", danger: "bg-destructive" } as const
+const TONE = { neutral: "bg-ink-mute", accent: "bg-primary", success: "bg-success", warning: "bg-warning", danger: "bg-destructive", spot: "bg-spot" } as const
 const HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/
 
 export type DotProps = {
   /** A colour the person chose, one of the palette's (`COLORS`): drawn in the theme's shade of it. */
   color?: string | undefined
-  /** The state it marks, where there is no `color`: `neutral` (the default), `accent`, `success`, `warning`, `danger`. */
+  /** The state it marks, where there is no `color`: `neutral` (the default), `accent`, `success`, `warning`, `danger`; `spot` is the theme's second colour, for what asks for attention now and is not a status. */
   tone?: keyof typeof TONE | undefined
 }
 

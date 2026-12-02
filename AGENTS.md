@@ -133,6 +133,11 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
   `ghost` (R3).
 - The accent is for the primary action, add actions, the current selection, what is on (checkbox, radio, switch,
   slider), the icons of the main views, progress, today, unread and focus. Everything else stays neutral (R2).
+- A theme has a second colour, the spot, for what asks for attention now and is neither the action nor a status (what
+  is due, what is running, what is new): `Badge tone="spot"`, `Dot tone="spot"`, `Text tone="spot"`. The engine works
+  it out from the accent by its place on the colour wheel (the split complement; `ThemeDef.spot` names `quiet`,
+  `balanced`, `loud`, a colour of the app's own, or `none`) and holds its contrast. Never for structure, never for a
+  second primary action.
 - A field or an outline button has a border; a raised surface (card, menu, sheet, toast) has a shadow. Never both on
   one element (R4).
 - No colour written by hand, no Tailwind palette class (`bg-red-500`, `text-gray-600`): colours come from the theme

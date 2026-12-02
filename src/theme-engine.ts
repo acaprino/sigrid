@@ -463,6 +463,41 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT) {
   }
 }
 
+/** The three spot colours a theme can take by itself, from the nearest to its accent to the farthest. */
+export const SPOT_KINDS = ['quiet', 'balanced', 'loud'] as const
+export type SpotKind = (typeof SPOT_KINDS)[number]
+export function isSpotKind(value: unknown): value is SpotKind {
+  return (SPOT_KINDS as readonly unknown[]).includes(value)
+}
+/** The spot a theme takes when it names none (the owner, 2026-12-02): the split complement of its accent. */
+export const DEFAULT_SPOT: SpotKind = 'balanced'
+
+/** The hue of the fixed red (errors, deleting): a spot colour keeps away from it, so that attention never reads as an error. */
+const RED_HUE = 27
+const RED_ROOM = 24
+const turnHue = (h: number) => ((h % 360) + 360) % 360
+const huesApart = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180)
+/** A hue moved out of the red's room, to the side it was already on. */
+function awayFromRed(h: number): number {
+  if (huesApart(h, RED_HUE) >= RED_ROOM) return h
+  const side = turnHue(h - RED_HUE) < 180 ? 1 : -1
+  return turnHue(RED_HUE + side * RED_ROOM)
+}
+/** How each spot sits against the accent: how far around the wheel (OKLCH's, where equal turns are equal steps for the eye), how saturated, how light. */
+const SPOTS: Record<SpotKind, { readonly turn: number; readonly C: number; readonly L: number }> = {
+  // A neighbour on the wheel: it reads as a second voice of the same colour.
+  quiet: { turn: 55, C: 0.11, L: 0.6 },
+  // A split complement: clearly another colour, without the vibration of the exact opposite.
+  balanced: { turn: -150, C: 0.16, L: 0.68 },
+  // The complement: the strongest pair there is.
+  loud: { turn: 180, C: 0.2, L: 0.66 },
+}
+/** The spot colour that goes with an accent of this hue, as `#rrggbb`: the engine then holds its contrast, as for any colour. */
+export function spotFor(hue: number, kind: SpotKind = DEFAULT_SPOT): string {
+  const s = SPOTS[kind]
+  return toHex(fit({ L: s.L, C: s.C, h: awayFromRed(turnHue(hue + s.turn)) }))
+}
+
 /** A color token at one of Park's alpha steps: the color of a drop shadow or of its ring. */
 const at = (token: string, percent: number) => `color-mix(in srgb, var(--color-${token}) ${percent}%, transparent)`
 
@@ -765,11 +800,16 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   const accent = hex(take('accent', accentStep.c, dir, accentOk))
 
   // The spot color: a fill to be seen without text (3:1 on the backgrounds) with a label readable on it, its soft
-  // background, and the spot as text (4.5:1 on the backgrounds and on its soft background). Without a spot color in
-  // the theme the four tokens are the theme's own fill and accent, so that whoever uses them needs no second case.
+  // background, and the spot as text (4.5:1 on the backgrounds and on its soft background). The colour is the theme's
+  // own (`ThemeDef.spot`: a colour, or one of the three kinds), and with none named it is worked out from the accent:
+  // its split complement (`DEFAULT_SPOT`), so a theme of one colour still has a second voice for what asks for
+  // attention. Only a theme with no hue (the gray baseline), or one that asks for `none`, has the four tokens equal to
+  // its own fill and accent, so that whoever uses them needs no second case.
   let spot: Record<string, string> = { spot: primary, 'spot-foreground': onFill, 'spot-soft': accentSoft, 'spot-ink': accent }
-  if (theme.spot && isAccentColor(theme.spot)) {
-    const base = fit(fromHex(theme.spot))
+  const accentAt = fromHex(accent)
+  const spotColor = isAccentColor(theme.spot) ? theme.spot : theme.spot === 'none' || accentAt.C < 0.02 ? null : spotFor(accentAt.h, isSpotKind(theme.spot) ? theme.spot : DEFAULT_SPOT)
+  if (spotColor) {
+    const base = fit(fromHex(spotColor))
     const lightLabel = hex(ok(1, 0, 0))
     const darkLabel = hex(ok(0.13, 0.02, base.h))
     const label = contrast(lightLabel, hex(base)) >= contrast(darkLabel, hex(base)) ? lightLabel : darkLabel

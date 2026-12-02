@@ -32,16 +32,13 @@
         {
          "name": "spot",
          "type": "string | null",
-         "doc": "The spot colour: one of the three proposals, or a colour of the user's own (`#rrggbb`). Absent: no spot."
+         "doc": "The spot colour: one of the three proposals, or a colour of the user's own (`#rrggbb`). Absent: the engine works one out from the theme colour (the split complement). `null`: no spot."
         }
        ]
       }
      ],
      "also": [
       "colorTheme",
-      "isSpotKind",
-      "SPOT_KINDS",
-      "SpotKind",
       "spotOf",
       "spotSuggestions"
      ]
@@ -1540,7 +1537,7 @@
         {
          "name": "spot",
          "type": "string",
-         "doc": "The spot color (`#rrggbb`): a second, louder color for the few things that ask for attention now (what is due, what is running), never for structure. Without it the spot tokens are the theme's own fill and accent."
+         "doc": "The spot color (`#rrggbb`): a second, louder color for the few things that ask for attention now (what is due, what is running), never for structure. A colour of the theme's own, or one of the three the engine works out from the accent by its place on the colour wheel: `quiet` (a neighbour), `balanced` (the split complement), `loud` (the complement). Absent: `balanced`, so every theme with a hue has a spot. `none`: the spot tokens are the theme's own fill and accent (as for a theme with no hue)."
         },
         {
          "name": "surfaces",
@@ -1727,6 +1724,7 @@
       "fit",
       "FIXED",
       "isAccentColor",
+      "isSpotKind",
       "luminance",
       "over",
       "OWN_BACKGROUNDS",
@@ -1735,6 +1733,8 @@
       "OWN_TINTS",
       "ownTheme",
       "presetTone",
+      "SPOT_KINDS",
+      "SpotKind",
       "STATUS",
       "ThemeScheme",
       "themeTokens",
@@ -2807,8 +2807,8 @@
         },
         {
          "name": "tone",
-         "type": "\"neutral\" | \"accent\" | \"success\" | \"warning\" | \"danger\"",
-         "doc": "The state it marks, where there is no `color`: `neutral` (the default), `accent`, `success`, `warning`, `danger`."
+         "type": "\"neutral\" | \"accent\" | \"success\" | \"warning\" | \"danger\" | \"spot\"",
+         "doc": "The state it marks, where there is no `color`: `neutral` (the default), `accent`, `success`, `warning`, `danger`; `spot` is the theme's second colour, for what asks for attention now and is not a status."
         }
        ]
       }
