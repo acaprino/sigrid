@@ -623,7 +623,7 @@ function StepsSection() {
 function ProgressSection() {
   const [sent, setSent] = React.useState(40)
   return (
-    <Section id="progress" title="Progress" note="How far a task is, as a bar, a ring or blocks: one set of props for the three. The accent is progress (R2), done is the success colour and a failure the destructive one, each with a word. Not knowing how far it is is a track with no range and the word «In progress», not a loop. Nothing moves: the range jumps to the value, so a screen that changes often does not flicker. Screen readers get the value and the words, never each percent.">
+    <Section id="progress" title="Progress" note="How far a task is, as a bar, a ring or blocks: one set of props for the three. The accent is progress (R2), done is the success colour and a failure the destructive one, each with a word. With `color` the range is the colour of what is measured, in place of the accent: one of the palette's in the theme's shade of it, or any other as given. Not knowing how far it is is a track with no range and the word «In progress», not a loop. Nothing moves: the range jumps to the value, so a screen that changes often does not flicker. Screen readers get the value and the words, never each percent.">
       <Row label="a bar">
         <div className="flex w-full max-w-md flex-col gap-4">
           <Progress aria-label="Upload" value={sent} showValue />
@@ -649,6 +649,19 @@ function ProgressSection() {
           <Cell label="failed: the range stays where it stopped">
             <Progress aria-label="Import, failed" value={35} status="error" showValue />
           </Cell>
+        </div>
+      </Row>
+      <Row label="a colour of its own: bars side by side, each for a thing that has a colour">
+        <div data-sample="progress-color" className="flex w-full max-w-md flex-col gap-3">
+          {([['Proteins', 50, 132, 0], ['Carbohydrates', 83, 243, 4], ['Fats', 26, 77, 10], ['Fibre', 9, 20, 7]] as const).map(([name, value, max, at]) => (
+            <Cell key={name} label={`${name}: ${value} of ${max}`}>
+              <Progress aria-label={name} value={value} max={max} size="sm" color={COLORS[at]} />
+            </Cell>
+          ))}
+          <div className="flex items-center gap-4">
+            <ProgressRing aria-label="Proteins" value={50} max={132} color={COLORS[0]} showValue />
+            <ProgressSegments aria-label="Fats" value={3} max={8} color={COLORS[10]} />
+          </div>
         </div>
       </Row>
       <Row label="in a line of words (the status row)">

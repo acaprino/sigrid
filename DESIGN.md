@@ -70,6 +70,7 @@ x-zsd:
       - "Colours come only from the theme engine (Park/Radix 12-step target)."
       - "Coarse pointer: controls >=36px in 44px hit target; rows >=44px."
       - "R10 exception: colour picker uses 24px filled swatches."
+      - "A part takes the colour the app gives it (`color`); absent, the theme's. First: `Progress`."
       - "Overlay dim backdrop: drop colour at 40%."
       - "Three font roles: interface, titles (`applyHeadingFont`), inline code."
   implementation:
