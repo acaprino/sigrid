@@ -1201,6 +1201,67 @@
      ]
     },
     {
+     "file": "src/internal/swipe-pages.ts",
+     "about": "Moving between a few pages of one flow with a sideways swipe: the hook behind the pages of a `PillBar`. It draws\nnothing; the app gives it the element of the page and the area a finger swipes on.",
+     "types": [
+      {
+       "name": "SwipePages",
+       "fields": [
+        {
+         "name": "page",
+         "type": "RefObject<HTMLDivElement | null>",
+         "required": true,
+         "doc": "The `ref` of the element that holds the open page: it is what moves."
+        },
+        {
+         "name": "area",
+         "type": "{ onTouchStart?: (e: TouchEvent<HTMLElement>) => void; onTouchMove?: (e: TouchEvent<HTMLElement>) => void; onTouchEnd?: (e: TouchEvent<HTMLElement>) => void; onTouchCancel?: () => void; style?: CSSPr…",
+         "required": true,
+         "doc": "Spread on the element a finger swipes on (the page's scrolling region, as large as the screen): its touch handlers, and `touch-action: pan-y` so a sideways finger is the swipe and never the browser's own pan. Empty when nothing swipes."
+        }
+       ]
+      },
+      {
+       "name": "SwipePagesOptions",
+       "parameters": [
+        "Id extends string"
+       ],
+       "fields": [
+        {
+         "name": "ids",
+         "type": "readonly Id[]",
+         "required": true,
+         "doc": "The pages in their order (the steps of a `PillBar`)."
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "required": true,
+         "doc": "The open page, or a value that is none of them (a page outside the flow): then nothing swipes."
+        },
+        {
+         "name": "onValueChange",
+         "type": "(id: Id) => void",
+         "required": true
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "The page settles and the next one glides in (off by default, never with prefers-reduced-motion); off, both happen at once. The page follows the finger either way: that is the gesture, not an animation."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean",
+         "doc": "No swipe for now (a wide window, a page that is not one of the flow's)."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "useSwipePages"
+     ]
+    },
+    {
      "file": "src/internal/tag-color.ts",
      "about": "The colors of a user's labels (tags): eight background/ink pairs per scheme in `theme.css` (`--tag-1-*` …\n`--tag-8-*`), picked from the label's name, so the same name has the same color everywhere and on every device,\nwithout an extra datum. The chips of the labels field (`ChipsInput.tsx`) use them, and so can an app's own label pills.",
      "also": [
@@ -2212,7 +2273,7 @@
        "props": [
         {
          "name": "name",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"gra…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | (string & {}) | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" |…",
          "required": true
         },
         {
@@ -3531,7 +3592,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"gra…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | (string & {}) | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" |…",
          "doc": "One of Sigrid's icons, drawn in the box while the picture loads and when it fails. Without it the box is empty, at the same size."
         },
         {
@@ -6735,6 +6796,37 @@
          "type": "string"
         }
        ]
+      },
+      {
+       "name": "SwipeRow",
+       "doc": "The swipe of an `ItemRow` around a row of the app's own: for a row that holds more than `ItemRow` has slots for (a menu, parts that open) and must answer the same gesture as the lists beside it. The row follows the pointer one to one up to 80px and gives less beyond; past the mark the strip behind it fills, and letting go there does the action (`onAction`); let go before, the row goes back and nothing is done. A side with no action only gives a little. The swipe is a shortcut, never the only way: the app keeps a control for each action (a checkbox, a menu), since the strip is not read by a screen reader. Inside an `ItemList` a row the swipe removes leaves to the side it was thrown. With neither action the children are drawn as they are.",
+       "props": [
+        {
+         "name": "start",
+         "type": "ItemSwipeAction",
+         "doc": "The action a swipe toward the end of the line does (left to right in LTR): the answer the list is for («Done»)."
+        },
+        {
+         "name": "end",
+         "type": "ItemSwipeAction",
+         "doc": "The action a swipe toward the start of the line does (right to left in LTR): «Postpone», «Archive», «Delete»."
+        },
+        {
+         "name": "touchOnly",
+         "type": "boolean",
+         "doc": "Only a finger swipes: for a row a mouse drags elsewhere (onto a sidebar, to reorder). Off by default."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean",
+         "doc": "No swipe for now: the row is drawn as it is."
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "doc": "The row: whatever the app lays out in it."
+        }
+       ]
       }
      ],
      "types": [
@@ -6815,7 +6907,8 @@
       "DEFAULT_EXIT_HOLD_MS",
       "ItemListProps",
       "ItemRowProps",
-      "SWIPE_ROW_THRESHOLD_PX"
+      "SWIPE_ROW_THRESHOLD_PX",
+      "SwipeRowProps"
      ]
     },
     {
@@ -11300,12 +11393,12 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"gra…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | (string & {}) | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" |…",
          "doc": "A meaning of Sigrid's icons (`folder`, `file`…); a name Sigrid does not draw is an empty slot. In a tree where some rows have one, a row without keeps an empty slot (R6)."
         },
         {
          "name": "openIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"gra…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | (string & {}) | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" |…",
          "doc": "The icon of a branch while it is open (`folderOpen` for a `folder`). Absent: `icon`, open or closed."
         },
         {
