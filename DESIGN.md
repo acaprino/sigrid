@@ -66,7 +66,7 @@ x-zsd:
       - "Park UI controls: 36px normal (40px large), 14px text; light sidebar default, dark column optional."
       - "Checkbox/radio/switch borders >=3:1; fields and outline buttons use divider (3:1 if `controls` strong)."
       - "Toasts: inverted column (max 10, newest bottom, errors persist until closed)."
-      - "Motion: Fluent 2 tweens and one calm spring on gestures/live data, app-enabled; works with motion off."
+      - "Motion: named movements from one registry, Fluent 2 tweens, a calm spring and a lively one for rare moments, on gestures/live data, app-enabled, tuned by the person; works with motion off."
       - "Colours come only from the theme engine (Park/Radix 12-step target)."
       - "Coarse pointer: controls >=36px in 44px hit target; rows >=44px."
       - "R10 exception: colour picker uses 24px filled swatches."
@@ -589,7 +589,7 @@ Use `calendar-day-selected` for the chosen day. Today is a short `accent-text` d
 
 ## Motion
 
-`MotionProvider` enables motion; `animated` overrides. Use Fluent 2 curves and one calm spring (`MOTION_SPRING`). Limit press travel on wide buttons. Reduced motion changes states at once. Event progress jumps unless live (`Count rolling`, `LevelMeter`, `ItemList`).
+`MotionProvider` enables motion; `animated` overrides. Every movement is named in one registry (`src/internal/motion-registry.ts`) and takes its time from `--motion-t-<name>`: no part writes a time, a distance or a scale of its own. Times are 100, 150, 200, 320 and 400 ms; the two longest are for rare moments. Use Fluent 2 curves, the calm spring (`MOTION_SPRING`) for what changes place, and the lively spring only for a thing turned on, a completion and the end of a path. A movement swept from the keyboard many times a day (the palette, a tab's panel) is still until the person turns it on. The person chooses a preset (`premium`, `calm`, `quiet`), each movement and each behaviour (bounce, stagger, follow-through, wide refusal) with `MotionChoice`. Never a loop, a spinner or motion on load. Limit press travel on wide buttons. Reduced motion changes states at once. Event progress jumps unless live (`Count rolling`, `LevelMeter`, `ItemList`).
 
 ## Iconography
 
