@@ -134,3 +134,43 @@ test('ColorMatch: two radio groups, the proposals named, a pick reported', async
   fireEvent.change(screen.getByLabelText('Spot colour: Your own colour'), { target: { value: '#aa3300' } })
   expect(onSpot).toHaveBeenCalledWith('#aa3300')
 })
+
+test('accentAt scheme: a pale and a deep shade of one hue give the same accents, each where its scheme reads it best, and every threshold holds', () => {
+  const pale = colorTheme({ id: 'a', label: 'A', color: '#d0b2ff', accentAt: 'scheme' })
+  const deep = colorTheme({ id: 'a', label: 'A', color: '#674698', accentAt: 'scheme' })
+  // The two shades are 2° apart on the wheel: the accents are the same lightness and saturation, that hue apart.
+  for (const scheme of ['light', 'dark'] as const) {
+    const [a, b] = [fromHex(pale.surfaces![scheme].accent), fromHex(deep.surfaces![scheme].accent)]
+    expect(Math.abs(a.L - b.L), scheme).toBeLessThan(0.005)
+    expect(Math.abs(a.C - b.C), scheme).toBeLessThan(0.005)
+    expect(Math.abs(a.h - b.h), scheme).toBeLessThan(3)
+  }
+  for (const scheme of ['light', 'dark'] as const) {
+    const c = themeTokens(pale, scheme, null, AS_CHOSEN).colors
+    for (const bg of ['paper', 'sidebar-paper', 'raised']) expect(contrast(c['accent']!, c[bg]!), `${scheme}: accent on ${bg}`).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(c['primary-foreground']!, c['primary']!), `${scheme}: label on the fill`).toBeGreaterThanOrEqual(4.5)
+  }
+  // Light: a deep accent; dark: a light one.
+  expect(fromHex(pale.surfaces!.light.accent).L).toBeLessThan(0.5)
+  expect(fromHex(pale.surfaces!.dark.accent).L).toBeGreaterThan(0.75)
+  // As given (the default) the colour stays what it was.
+  expect(colorTheme({ id: 'a', label: 'A', color: '#d0b2ff' }).surfaces!.light.accent).toBe('#d0b2ff')
+})
+
+test('a ground tints the grays with its hue, a breath in light and more in dark; without one they are neutral', () => {
+  const plain = colorTheme({ id: 'a', label: 'A', color: '#006398' })
+  const slate = colorTheme({ id: 'a', label: 'A', color: '#006398', ground: '#1a202c' })
+  const g = fromHex('#1a202c')
+  for (const scheme of ['light', 'dark'] as const) {
+    const page = fromHex(slate.surfaces![scheme].paper)
+    expect(Math.abs(page.L - fromHex(plain.surfaces![scheme].paper).L), `${scheme}: same lightness`).toBeLessThan(0.01)
+    expect(page.C, `${scheme}: tinted`).toBeGreaterThan(0.001)
+    expect(Math.abs(((page.h - g.h + 540) % 360) - 180), `${scheme}: the ground's hue`).toBeLessThan(8)
+    expect(fromHex(plain.surfaces![scheme].paper).C, `${scheme}: neutral without a ground`).toBeLessThan(0.001)
+  }
+  expect(fromHex(slate.surfaces!.dark.paper).C).toBeGreaterThan(fromHex(slate.surfaces!.light.paper).C)
+  for (const scheme of ['light', 'dark'] as const) {
+    const c = themeTokens(slate, scheme, null, AS_CHOSEN).colors
+    expect(contrast(c['ink-mute']!, c['paper']!), `${scheme}: muted text`).toBeGreaterThanOrEqual(4.5)
+  }
+})

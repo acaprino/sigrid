@@ -32,6 +32,8 @@ export type HeadingProps = Omit<LayoutAttributes, "title"> & {
   /** One line, cut with an ellipsis where its place ends (the name of a thing, as long as the user made it); the whole title is its hint when it is plain words. */
   truncate?: boolean | undefined
   children?: React.ReactNode
+  /** The element, for a page that puts the focus on its title when it opens (give it `tabIndex={-1}`). */
+  ref?: React.Ref<HTMLHeadingElement> | undefined
 }
 
 /** A title of a page, a section, a card or a group: one size for each, from the type scale. */
