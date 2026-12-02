@@ -9,6 +9,7 @@
 // (the direction Ark is given, `DirectionProvider`) the slider fills from the right and Left grows it. No animation: the
 // thumb follows the pointer.
 import * as React from "react"
+import { ownColorAttrs } from "../internal/own-color"
 import { Slider as SliderPrimitive } from "@ark-ui/react/slider"
 import { cn } from "../lib/utils"
 import { resendKey } from "../lib/keys"
@@ -29,6 +30,11 @@ export type SliderProps = {
   "aria-label": string
   disabled?: boolean | undefined
   className?: string | undefined
+  /**
+   * A colour of its own, in place of the accent: one of the palette's (`COLORS`), drawn in the theme's shade of it, or
+   * any `#rrggbb`, drawn as given. Absent, or not a colour: the accent.
+   */
+  color?: string | undefined
 }
 
 /**
@@ -44,7 +50,7 @@ function vertical(event: React.KeyboardEvent<HTMLDivElement>) {
   resendKey(event.currentTarget, key, event)
 }
 
-function Slider({ value, onValueChange, min, max, step = 1, disabled, className, ...aria }: SliderProps) {
+function Slider({ value, onValueChange, min, max, step = 1, disabled, className, color, ...aria }: SliderProps) {
   const bridge = useInteractionBridge()
   const sourceRef = React.useRef<InteractionSource>("pointer")
   const lastDetentAt = React.useRef(0)
@@ -52,6 +58,7 @@ function Slider({ value, onValueChange, min, max, step = 1, disabled, className,
   return (
     <SliderPrimitive.Root
       data-slot="slider"
+      {...ownColorAttrs(color)}
       value={[value]}
       min={min}
       max={max}

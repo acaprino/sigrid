@@ -4,6 +4,7 @@
 // their height and the words beside it say what is going on. The bars are 3px wide, 20px tall at most, in the accent:
 // something is on (R2). A height is one of eight steps, so a level never draws a size off the scale.
 import { cn } from "../lib/utils"
+import { ownColorAttrs } from "../internal/own-color"
 import { useMotionAllowed } from "../internal/motion"
 
 export type LevelMeterProps = {
@@ -14,6 +15,11 @@ export type LevelMeterProps = {
   /** Motion for this meter only, over `MotionProvider`. */
   animated?: boolean | undefined
   className?: string | undefined
+  /**
+   * A colour of its own, in place of the accent: one of the palette's (`COLORS`), drawn in the theme's shade of it, or
+   * any `#rrggbb`, drawn as given. Absent, or not a colour: the accent.
+   */
+  color?: string | undefined
 }
 
 /** The heights a bar takes, in eighths of the meter's height. */
@@ -27,7 +33,7 @@ function stepOf(level: number): number {
   return Math.round(sure * (STEPS.length - 1))
 }
 
-function LevelMeter({ levels, label, animated, className }: LevelMeterProps) {
+function LevelMeter({ levels, label, animated, color, className }: LevelMeterProps) {
   const live = useMotionAllowed(animated)
   const last = levels.length ? stepOf(levels[levels.length - 1]!) : 0
   return (
@@ -38,6 +44,7 @@ function LevelMeter({ levels, label, animated, className }: LevelMeterProps) {
       aria-valuemax={100}
       aria-valuenow={Math.round((last / (STEPS.length - 1)) * 100)}
       data-slot="level-meter"
+      {...ownColorAttrs(color)}
       data-live={live || undefined}
       className={cn("inline-flex h-5 shrink-0 items-center gap-0.5", className)}
     >

@@ -2865,6 +2865,11 @@
          "name": "label",
          "type": "React.ReactNode",
          "doc": "Its words, beside it: a press on them checks it too, and they name it for screen readers."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "A colour of its own, in place of the accent: one of the palette's (`COLORS`), drawn in the theme's shade of it, or any `#rrggbb`, drawn as given. Absent, or not a colour: the accent."
         }
        ],
        "passesOn": true
@@ -3802,6 +3807,11 @@
         {
          "name": "className",
          "type": "string"
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "A colour of its own, in place of the accent: one of the palette's (`COLORS`), drawn in the theme's shade of it, or any `#rrggbb`, drawn as given. Absent, or not a colour: the accent."
         }
        ]
       }
@@ -4217,6 +4227,11 @@
          "name": "orientation",
          "type": "\"horizontal\" | \"vertical\"",
          "doc": "Layout only: the arrows work in both directions, as in a WAI-ARIA radio group."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "A colour of its own for every item of the group, in place of the accent: one of the palette's (`COLORS`), drawn in the theme's shade of it, or any `#rrggbb`, drawn as given. Absent, or not a colour: the accent."
         }
        ],
        "passesOn": true
@@ -4560,6 +4575,11 @@
         {
          "name": "className",
          "type": "string"
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "A colour of its own, in place of the accent: one of the palette's (`COLORS`), drawn in the theme's shade of it, or any `#rrggbb`, drawn as given. Absent, or not a colour: the accent."
         }
        ]
       }
@@ -4633,6 +4653,11 @@
          "name": "animated",
          "type": "boolean",
          "doc": "The thumb slides to its new place (off by default, never with prefers-reduced-motion)."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "A colour of its own, in place of the accent: one of the palette's (`COLORS`), drawn in the theme's shade of it, or any `#rrggbb`, drawn as given. Absent, or not a colour: the accent."
         }
        ]
       }
@@ -7920,6 +7945,11 @@
          "doc": "Colour role of the line. Default `accent`."
         },
         {
+         "name": "color",
+         "type": "string",
+         "doc": "A colour of its own for the line, in place of the tone's: one of the palette's (`COLORS`), drawn in the theme's shade of it, or any `#rrggbb`, drawn as given. Absent, or not a colour: the tone."
+        },
+        {
          "name": "area",
          "type": "boolean",
          "doc": "Draw a flat, translucent fill under the line (no gradient). Default false."
@@ -7958,6 +7988,11 @@
       {
        "name": "Steps",
        "props": [
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "A colour of its own, in place of the accent (the steps done, the one on the screen, the line): one of the palette's (`COLORS`), drawn in the theme's shade of it, or any `#rrggbb`, drawn as given. Absent, or not a colour: the accent."
+        },
         {
          "name": "aria-label",
          "type": "string",

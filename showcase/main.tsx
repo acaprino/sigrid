@@ -665,6 +665,21 @@ function ProgressSection() {
           </div>
         </div>
       </Row>
+      <Row label="the same colour on the other parts that draw with the accent">
+        <div data-sample="own-color" className="flex w-full max-w-md flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <Button color={COLORS[10]}>Save</Button>
+            <Button color={COLORS[4]}>Light fill, dark text</Button>
+            <Badge color={COLORS[0]}>Proteins</Badge>
+            <Badge color={COLORS[4]}>Carbohydrates</Badge>
+          </div>
+          <div className="flex flex-wrap items-center gap-4">
+            <Checkbox defaultChecked label="Checked" color={COLORS[7]} />
+            <Switch defaultChecked color={COLORS[7]}>On</Switch>
+          </div>
+          <Slider aria-label="Sent" value={sent} min={0} max={100} onValueChange={setSent} color={COLORS[13]} />
+        </div>
+      </Row>
       <Row label="in a line of words (the status row)">
         <div data-sample="progress-inline" className="flex h-10 w-full max-w-2xl items-center gap-2 rounded-md bg-paper-2 px-3">
           <Badge variant="secondary">Cleaning</Badge>

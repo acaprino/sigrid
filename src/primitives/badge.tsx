@@ -7,6 +7,7 @@
 // `tone` (the owner, 2026-11-24) is a status as a label: the status colour on its soft ground, with a 6px dot before the
 // word. It is a meaning, not a colour the user gave (R10's 8px dots), and not the accent (R2); the word is always there.
 import * as React from "react"
+import { hasOwnColor, ownColorAttrs } from "../internal/own-color"
 import { cva, type VariantProps } from "class-variance-authority"
 import { ark } from "@ark-ui/react/factory"
 import { cn } from "../lib/utils"
@@ -51,14 +52,19 @@ const TONE: Record<BadgeTone, string> = {
 }
 
 /** The 6px dot before the word of a toned badge, in the tone's colour: drawn by the badge itself, so it is there with `asChild` too. */
+/** The fill and its text for a badge with a colour of its own: the accent's tokens, which the part reads from that colour. */
+const OWN = "bg-primary text-primary-foreground"
+
 const TONE_DOT = "before:size-1.5 before:shrink-0 before:rounded-full before:bg-current before:content-['']"
 
 function Badge({
   className,
   variant = "default",
   tone,
+  color,
   asChild = false,
   children,
+  style,
   ...props
 }: React.ComponentProps<"span"> &
   VariantProps<typeof badgeVariants> & {
@@ -68,12 +74,26 @@ function Badge({
      * variant's colours. Always with a word: the colour is never the only signal. Absent: the variant as it is.
      */
     tone?: BadgeTone | undefined
+    /**
+     * A colour of its own for the fill, in place of the variant's and the tone's: one of the palette's (`COLORS`), drawn
+     * in the theme's shade of it, or any `#rrggbb`, drawn as given; the text on it is black or white, whichever reads.
+     * Absent, or not a colour: the variant, or the tone.
+     */
+    color?: string | undefined
   }) {
+  const { style: colorStyle, ...colorData } = ownColorAttrs(color)
+  const coloured = hasOwnColor(colorData)
   const own = {
     "data-slot": "badge",
     "data-variant": variant,
-    ...(tone ? { "data-tone": tone } : {}),
-    className: tone ? cn(badgeVariants({ variant: null }), TONE[tone], TONE_DOT, className) : cn(badgeVariants({ variant }), className),
+    ...(tone && !coloured ? { "data-tone": tone } : {}),
+    ...colorData,
+    ...(colorStyle || style ? { style: { ...colorStyle, ...style } } : {}),
+    className: coloured
+      ? cn(badgeVariants({ variant: null }), OWN, className)
+      : tone
+        ? cn(badgeVariants({ variant: null }), TONE[tone], TONE_DOT, className)
+        : cn(badgeVariants({ variant }), className),
   }
   // With `asChild` the child takes classes, attributes and handlers (merged by Ark's factory);
   // without a child element nothing is rendered.

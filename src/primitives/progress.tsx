@@ -30,7 +30,7 @@
 import * as React from "react"
 import { Check as CheckIcon } from "../internal/sigrid-icons"
 import { Icon } from "../icons"
-import { colorHue } from "../colors"
+import { hasOwnColor, ownColorAttrs, type OwnColorAttrs } from "../internal/own-color"
 import { cn } from "../lib/utils"
 import { useWords } from "../words"
 
@@ -88,18 +88,10 @@ function useProgress({ value, max = 100, valueText, status, countdown }: Pick<Pr
   return { mood, now, top, fraction: now / top, text, aria }
 }
 
-const HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/
-
-/**
- * The colour the app gave to the range: what the root carries (the palette's place, or the colour itself) and whether
- * there is one. The classes of the range then read `--mark-dot`, as a `Dot` does.
- */
-function ownColor(color: string | undefined, mood: Mood): { own: boolean; attrs: { "data-mark-hue"?: string; style?: React.CSSProperties } } {
-  if (mood === "error" || typeof color !== "string") return { own: false, attrs: {} }
-  const hue = colorHue(color)
-  if (hue !== null) return { own: true, attrs: { "data-mark-hue": String(hue) } }
-  if (HEX.test(color)) return { own: true, attrs: { style: { "--mark-dot": color } as React.CSSProperties } }
-  return { own: false, attrs: {} }
+/** The colour the app gave to the range, unless the task failed: a failure is red, whatever is measured. */
+function ownColor(color: string | undefined, mood: Mood): { own: boolean; attrs: OwnColorAttrs } {
+  const attrs = mood === "error" ? {} : ownColorAttrs(color)
+  return { own: hasOwnColor(attrs), attrs }
 }
 const OWN_FILL = "bg-(--mark-dot)"
 const OWN_STROKE = "stroke-(--mark-dot)"
