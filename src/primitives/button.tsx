@@ -29,6 +29,7 @@
 // inside its box, so with equal padding the words read as pushed off the middle; the side follows the direction of
 // the text. A button of words alone, or of an icon alone, stays symmetric.
 import * as React from "react"
+import { ownColorAttrs } from "../internal/own-color"
 import { cva, type VariantProps } from "class-variance-authority"
 import { ark } from "@ark-ui/react/factory"
 import { cn } from "../lib/utils"
@@ -146,6 +147,12 @@ export type ButtonProps = React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     /** Renders the child in place of the `<button>` (for a link that looks like a button). */
     asChild?: boolean
+    /**
+     * A colour of its own, in place of the accent: the fill of the solid button (`default`), with black or white text,
+     * whichever reads. One of the palette's (`COLORS`), drawn in the theme's shade of it, or any `#rrggbb`, drawn as
+     * given. The other variants have no accent to replace. Absent, or not a colour: the accent.
+     */
+    color?: string | undefined
     /** The button goes down a little while pressed (off by default, never with prefers-reduced-motion). */
     animated?: boolean | undefined
     /** Scale under the pointer, with `animated`. Default 1: still. */
@@ -214,6 +221,7 @@ function Button({
   confirmText,
   hold,
   disabledReason,
+  color,
   type = "button",
   ref: outer,
   children,
@@ -348,7 +356,9 @@ function Button({
     if (isBusy || isDisabled || holdMs === 0) cancelHold()
   }, [isBusy, isDisabled, holdMs, cancelHold])
 
+  const { style: colorStyle, ...colorData } = ownColorAttrs(color)
   const own = {
+    ...colorData,
     "data-slot": "button",
     "data-variant": variant,
     "data-size": size,
@@ -528,6 +538,7 @@ function Button({
 
   const mergedProps = {
     ...props,
+    ...(colorStyle ? { style: { ...colorStyle, ...props.style } } : {}),
     ...holdHandlers,
     ...(isDisabled !== undefined && !explained ? { disabled: isDisabled } : {}),
     ...(explained ? { disabled: undefined, "aria-disabled": true as const, "data-disabled": "", title: disabledReason, "aria-description": disabledReason } : {}),

@@ -10,6 +10,7 @@
 // With `label` the box comes with its words: one `<label>` around both, so a press on the words checks it too, the
 // row as tall as the smallest control (44px with a finger), in the text of what is around it.
 import * as React from "react"
+import { ownColorAttrs } from "../internal/own-color"
 import { Checkbox as CheckboxPrimitive } from "@ark-ui/react/checkbox"
 import { cn } from "../lib/utils"
 import { useMotion } from "../internal/motion"
@@ -34,6 +35,11 @@ type CheckboxOwnProps = {
   animated?: boolean | undefined
   /** Its words, beside it: a press on them checks it too, and they name it for screen readers. */
   label?: React.ReactNode
+  /**
+   * A colour of its own, in place of the accent: one of the palette's (`COLORS`), drawn in the theme's shade of it, or
+   * any `#rrggbb`, drawn as given. Absent, or not a colour: the accent.
+   */
+  color?: string | undefined
 }
 
 /** The `<input>` attributes (ref, `aria-*`, `data-*`, handlers) go on the hidden checkbox control. */
@@ -80,6 +86,7 @@ function Checkbox({
   className,
   animated,
   label,
+  color,
   ref: outerRef,
   ...props
 }: CheckboxOwnProps & CheckboxNativeProps) {
@@ -100,6 +107,7 @@ function Checkbox({
   return (
     <CheckboxPrimitive.Root
       data-slot={hasLabel ? "checkbox-label" : "checkbox"}
+      {...ownColorAttrs(color)}
       className={
         hasLabel
           ? "flex min-h-(--control-xs) min-w-0 items-center gap-2 text-sm pointer-coarse:min-h-11"

@@ -9,6 +9,7 @@
 // `animated` the thumb changes place at once; with it (or under a `MotionProvider`) it slides in 100 ms, never with
 // `prefers-reduced-motion`.
 import * as React from "react"
+import { ownColorAttrs } from "../internal/own-color"
 import { Switch as SwitchPrimitive } from "@ark-ui/react/switch"
 import { cn } from "../lib/utils"
 import { useMotionAllowed } from "../internal/motion"
@@ -34,9 +35,14 @@ export type SwitchProps = {
   className?: string | undefined
   /** The thumb slides to its new place (off by default, never with prefers-reduced-motion). */
   animated?: boolean | undefined
+  /**
+   * A colour of its own, in place of the accent: one of the palette's (`COLORS`), drawn in the theme's shade of it, or
+   * any `#rrggbb`, drawn as given. Absent, or not a colour: the accent.
+   */
+  color?: string | undefined
 }
 
-function Switch({ checked, defaultChecked, onCheckedChange, disabled, invalid, required, name, id, children, className, animated, ...aria }: SwitchProps) {
+function Switch({ checked, defaultChecked, onCheckedChange, disabled, invalid, required, name, id, children, className, animated, color, ...aria }: SwitchProps) {
   // The thumb moves with CSS alone: whether it may is all that is asked, and the Motion chunk is not loaded for it.
   const moving = useMotionAllowed(animated)
   // Without a visible label Ark still points the input at its label part (`aria-labelledby`), which is not on the page:
@@ -48,6 +54,7 @@ function Switch({ checked, defaultChecked, onCheckedChange, disabled, invalid, r
   return (
     <SwitchPrimitive.Root
       data-slot="switch"
+      {...ownColorAttrs(color)}
       className={cn("relative inline-flex items-center gap-3 align-middle data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50", className)}
       {...(checked !== undefined ? { checked } : {})}
       {...(defaultChecked !== undefined ? { defaultChecked } : {})}

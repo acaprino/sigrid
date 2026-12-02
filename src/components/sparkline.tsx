@@ -3,6 +3,7 @@
 // is set, a flat translucent fill sits under the line; `highlightLast` marks the final point with a circular dot that
 // stays round at any aspect ratio via `vectorEffect="non-scaling-stroke"`.
 import { cn } from "../lib/utils"
+import { hasOwnColor, ownColorAttrs } from "../internal/own-color"
 
 /** Token colour of the trend line: accent (default), neutral, success or danger. */
 export type SparklineTone = "accent" | "neutral" | "success" | "danger"
@@ -21,6 +22,11 @@ export type SparklineProps = {
   label: string
   /** Colour role of the line. Default `accent`. */
   tone?: SparklineTone | undefined
+  /**
+   * A colour of its own for the line, in place of the tone's: one of the palette's (`COLORS`), drawn in the theme's
+   * shade of it, or any `#rrggbb`, drawn as given. Absent, or not a colour: the tone.
+   */
+  color?: string | undefined
   /** Draw a flat, translucent fill under the line (no gradient). Default false. */
   area?: boolean | undefined
   /** Mark the last point with a crisp circular dot. Default false. */
@@ -36,7 +42,7 @@ const VIEW_WIDTH = 120
 const PAD = 3
 
 /** A lightweight inline trend line in pure SVG, suitable inside `Metric` cards and dense rows. */
-export function Sparkline({ values, label, tone = "accent", area = false, highlightLast = false, height = 32, width, className }: SparklineProps) {
+export function Sparkline({ values, label, tone = "accent", color, area = false, highlightLast = false, height = 32, width, className }: SparklineProps) {
   const clean: number[] = []
   let min = Infinity
   let max = -Infinity
@@ -47,6 +53,7 @@ export function Sparkline({ values, label, tone = "accent", area = false, highli
     if (n > max) max = n
   }
   if (clean.length < 2) return null
+  const own = ownColorAttrs(color)
 
   const h = Number.isFinite(height) ? Math.max(16, height) : 32
   const w = width !== undefined && Number.isFinite(width) && width > 0 ? width : undefined
@@ -73,11 +80,12 @@ export function Sparkline({ values, label, tone = "accent", area = false, highli
       role="img"
       aria-label={label}
       data-slot="sparkline"
+      {...own}
       viewBox={`0 0 ${VIEW_WIDTH} ${h}`}
       width={w}
       height={h}
       preserveAspectRatio="none"
-      className={cn("block overflow-visible", w === undefined && "w-full", TONE[tone], className)}
+      className={cn("block overflow-visible", w === undefined && "w-full", hasOwnColor(own) ? TONE.accent : TONE[tone], className)}
     >
       {area ? <path d={fillPath} fill="currentColor" fillOpacity={0.12} stroke="none" /> : null}
       <path d={line} fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
