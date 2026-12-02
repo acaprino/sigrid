@@ -3,7 +3,7 @@
 // done and failed are said as well as coloured, nothing is clamped wrongly, and the words are the app's.
 import { render, screen } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
-import { WordsProvider } from '../src'
+import { COLORS, WordsProvider } from '../src'
 import { Icon, Progress, ProgressRing, ProgressSegments } from '../src/primitives'
 
 /** The drawing of Sigrid's `error` at the size given: the one look of a failure, in a `Note`, a toast and a step too. */
@@ -204,5 +204,51 @@ describe('ProgressSegments', () => {
   test('a part of a block is not filled: the value is rounded to whole blocks', () => {
     const { container } = render(<ProgressSegments aria-label="Level" value={2.6} max={5} />)
     expect(container.querySelectorAll('[data-filled]')).toHaveLength(3)
+  })
+})
+
+describe('a colour of its own', () => {
+  // The dark red that is not one of the palette's: a colour an app brings.
+  const OWN = `#${'7a1f2b'}`
+
+  test('one of the palette goes by its place, so the theme draws its own shade of it', () => {
+    const { container } = render(<Progress aria-label="Proteins" value={50} max={132} color={COLORS[0]} />)
+    const root = container.querySelector('[data-slot="progress"]') as HTMLElement
+    expect(root.getAttribute('data-mark-hue')).toBe('1')
+    expect(root.style.getPropertyValue('--mark-dot')).toBe('')
+  })
+
+  test('any other colour is carried as given, by the bar, the ring and the blocks', () => {
+    const { container } = render(
+      <>
+        <Progress aria-label="Bar" value={40} color={OWN} />
+        <ProgressRing aria-label="Ring" value={40} color={OWN} />
+        <ProgressSegments aria-label="Blocks" value={4} color={OWN} />
+      </>,
+    )
+    for (const slot of ['progress', 'progress-ring', 'progress-segments']) {
+      const root = container.querySelector(`[data-slot="${slot}"]`) as HTMLElement
+      expect(root.style.getPropertyValue('--mark-dot')).toBe(OWN)
+      expect(root.hasAttribute('data-mark-hue')).toBe(false)
+    }
+  })
+
+  test('what is not a colour is left out: the accent, as without it', () => {
+    const { container } = render(<Progress aria-label="Upload" value={40} color="tomato; background: url(x)" />)
+    const root = container.querySelector('[data-slot="progress"]') as HTMLElement
+    expect(root.style.getPropertyValue('--mark-dot')).toBe('')
+    expect(root.hasAttribute('data-mark-hue')).toBe(false)
+  })
+
+  test('a failure is not the colour of the thing: it is red, and says so', () => {
+    const { container } = render(<Progress aria-label="Proteins" value={50} color={COLORS[0]} status="error" />)
+    const root = container.querySelector('[data-slot="progress"]') as HTMLElement
+    expect(root.hasAttribute('data-mark-hue')).toBe(false)
+    expect(container.querySelector('[data-slot="progress-text"]')!.textContent).toBe('Failed')
+  })
+
+  test('full, it still says it is complete', () => {
+    render(<Progress aria-label="Proteins" value={132} max={132} color={COLORS[0]} />)
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuetext')).toBe('Complete')
   })
 })
