@@ -16,9 +16,11 @@
 // In a line of words (the frame's status row, docs/patterns.md «Progress of a task») the bar is `inline`: a fixed width
 // that does not give way, so the words beside it stay put while the value moves. Its text (the value, «Complete»,
 // «In progress») stands beside the bar, in the same line, and never under it: a status row has one line.
-// A colour of its own (`color`; the owner, 2026-12-02: a part takes the colour the app gives it): where the bar measures
-// one thing among others that each have a colour (a nutrient, a category, a budget), the range is that colour in place
-// of the accent, as a `Dot` beside its name would be. One of the palette's (`COLORS`) is drawn in the theme's own shade
+// A colour of its own (`color`). The owner's rule of 2026-12-02: a part takes the colour the app gives it; the accent
+// is what it has when the app gives none. It is the rule, not an exception to R2 or R10: R2 says what the accent marks
+// where the theme chooses, R10 how a colour the person gave to a thing is shown; this is the app's own choice for a
+// part. So where the bar measures one thing among others that each have a colour (a nutrient, a category, a budget),
+// the range is that colour. One of the palette's (`COLORS`) is drawn in the theme's own shade
 // of it (`--color-mark-N`, 3:1 on the page in every theme); any other `#rrggbb` is drawn as given, and holding its
 // contrast is then the app's. It stays that colour when it is full: it says what is measured, not how the task went.
 // A failure is still red, and every state still says its word.
@@ -56,7 +58,7 @@ export type ProgressProps = {
   /**
    * The colour of what is measured, in place of the accent: one of the palette's (`COLORS`), drawn in the theme's shade of
    * it, or any `#rrggbb`, drawn as given. For bars that stand side by side and each measure a thing with a colour of its
-   * own (proteins, carbohydrates, fats). A failure stays red. Absent, or not a colour: the accent (R2).
+   * own (proteins, carbohydrates, fats). A failure stays red. Absent, or not a colour: the accent.
    */
   color?: string | undefined
   className?: string | undefined
