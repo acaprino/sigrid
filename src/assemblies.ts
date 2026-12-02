@@ -5,6 +5,7 @@
 // `/graph`.
 export { AttachmentMarks, AttachmentsSection, stateText, summarize, typedUrl, type AttachmentMarksInput, type AttachmentState, type AttachmentSummary, type AttachmentView, type AttachmentsSectionProps } from './assemblies/Attachments'
 export { AttachmentViewer, VIEWER_ZOOMS, type AttachmentViewerProps, type AttachmentViewerStatus, type ViewerPage } from './assemblies/AttachmentViewer'
+export { BOARD_COLUMN_TYPE, BOARD_ITEM_TYPE, Board, BoardCard, type BoardCardProps, type BoardColumn, type BoardProps } from './assemblies/board'
 export { ColorMatch, type ColorMatchProps } from './assemblies/ColorMatch'
 export { AUTH_PASSWORD_MIN, AuthForm, type AuthFormProps, type AuthMode, type AuthProvider, type AuthValues } from './assemblies/auth-form'
 export { Chat, type ChatMessage, type ChatProps, type ChatTool } from './assemblies/chat'

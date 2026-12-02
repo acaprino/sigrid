@@ -506,6 +506,12 @@ export interface Words {
     readonly trail: string
   }
   /** Pages turned one at a time (`SwipePager`). */
+  readonly board: {
+    /** The name of the strip of chips that takes a phone to a column. */
+    readonly columns: string
+    /** What an empty column says, when the app gives no words of its own. */
+    readonly empty: string
+  }
   readonly pager: {
     /** The names of its two buttons. */
     readonly previous: string
@@ -915,6 +921,7 @@ export const DEFAULT_WORDS: Words = {
     count: (position, total) => `${position} of ${total}`,
   },
   navPages: { back: (to) => `Back to ${to}`, trail: 'You are in' },
+  board: { columns: 'Columns', empty: 'Nothing here yet' },
   pager: { previous: 'Previous page', next: 'Next page', page: (position, total) => `Page ${position} of ${total}` },
   onThisPage: { label: 'On this page' },
   checklist: { done: 'Done: ', todo: 'To do: ' },
