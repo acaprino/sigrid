@@ -340,6 +340,30 @@ export const ROW_EXIT = {
   transition: { duration: s(DURATION_MS.row), ease: FLUENT_CURVES.easyEase, opacity: MOTION.leave },
 } as const
 
+/**
+ * The picture of a card being dragged: a copy of it tilted a little, with the shadow of what floats, like a sheet of
+ * paper held in the hand. The browser takes the picture during `dragstart`; the copy is taken away right after. `x`
+ * and `y` are the pointer, so the card stays where it was taken from under it.
+ */
+export function tiltDragImage(data: DataTransfer, card: HTMLElement, x: number, y: number): void {
+  if (typeof data.setDragImage !== 'function') return
+  const PAD = 28
+  const wrap = document.createElement('div')
+  wrap.setAttribute('aria-hidden', 'true')
+  wrap.style.cssText = `position:fixed;top:-3000px;left:0;padding:${PAD}px;pointer-events:none`
+  const copy = card.cloneNode(true) as HTMLElement
+  copy.style.width = `${card.offsetWidth}px`
+  copy.style.boxSizing = 'border-box'
+  copy.style.transform = 'rotate(4deg)'
+  copy.style.boxShadow = 'var(--elevation-float)'
+  copy.style.opacity = '1'
+  wrap.appendChild(copy)
+  document.body.appendChild(wrap)
+  const box = card.getBoundingClientRect()
+  data.setDragImage(wrap, x - box.left + PAD, y - box.top + PAD)
+  setTimeout(() => wrap.remove(), 0)
+}
+
 /** The card just placed in a column of the board: it comes down a little into its place, only once. */
 export function landCard(el: Element): void {
   enterStyle(el, 'opacity', '0', DURATION_MS.land)

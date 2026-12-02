@@ -14,7 +14,7 @@ import { cn } from "../lib/utils"
 import { FOCUS_RING } from "../lib/focus"
 import { GROUP_LABEL } from "../lib/rows"
 import { NARROW, useMedia } from "../internal/media"
-import { useMotionAllowed } from "../internal/motion"
+import { useMotion, useMotionAllowed } from "../internal/motion"
 import { useEdgeAutoScroll } from "../internal/edge-scroll"
 import { useWords } from "../words"
 import { Count } from "../primitives/count"
@@ -72,7 +72,12 @@ export type BoardProps<T> = {
   /** The column shown under 860px, when the app holds it. */
   column?: string | undefined
   onColumnChange?: ((columnId: string) => void) | undefined
-  /** Turning to a column on a phone glides (off by default, never with prefers-reduced-motion). */
+  /**
+   * The board answers the hand (off by default, never with prefers-reduced-motion): a card taken up is a tilted sheet
+   * under the pointer and its place stays dimmed; a card that reaches another column (dragged there, or moved by the
+   * app's menu) comes down into its place; a card the app takes away fades and its room closes up; a phone glides to
+   * the column its chip names.
+   */
   animated?: boolean | undefined
 }
 
@@ -83,7 +88,23 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
   const words = useWords()
   const narrow = useMedia(NARROW)
   const glide = useMotionAllowed(animated)
+  const motion = useMotion(animated)
   const row = React.useRef<HTMLDivElement>(null)
+  // Where each card was at the last drawing: a card found in another column has just arrived there, and lands.
+  const placed = React.useRef(new Map<string, string>())
+  React.useLayoutEffect(() => {
+    const before = placed.current
+    const now = new Map<string, string>()
+    for (const col of columns) for (const item of col.items) now.set(getKey(item), col.id)
+    placed.current = now
+    if (!motion) return
+    for (const [key, col] of now) {
+      const was = before.get(key)
+      if (was === undefined || was === col) continue
+      const el = lanes.current.get(col)?.querySelector(`[data-item-key="${CSS.escape(key)}"]`)
+      if (el) motion.landCard(el)
+    }
+  })
   useEdgeAutoScroll(row)
   const lanes = React.useRef(new Map<string, HTMLElement>())
   const real = columns.filter((c) => !c.dropOnly)
@@ -161,13 +182,14 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
     onExternalDrop?.({ column: col.id }, e.dataTransfer)
   }
 
-  const card = (item: T, col: BoardColumn<T>) => {
+  /** The surface of a card: what is taken up and carried. */
+  const surface = (item: T, col: BoardColumn<T>) => {
     const key = getKey(item)
     const isHeld = held === key
     return (
-      <li
-        key={key}
+      <div
         data-slot="board-item"
+        data-item-key={key}
         data-held={isHeld ? "" : undefined}
         draggable={Boolean(onItemMove) && !narrow ? true : undefined}
         onDragStart={
@@ -176,6 +198,7 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
                 e.dataTransfer.setData(BOARD_ITEM_TYPE, key)
                 for (const [type, value] of Object.entries(itemData?.(item) ?? {})) e.dataTransfer.setData(type, value)
                 e.dataTransfer.effectAllowed = "move"
+                if (motion) motion.tiltDragImage(e.dataTransfer, e.currentTarget, e.clientX, e.clientY)
                 // After the browser has taken the card's picture: dimmed before, the picture would be dimmed too.
                 setTimeout(() => setHeld(key), 0)
               }
@@ -195,9 +218,27 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
         className={cn("relative rounded-lg bg-raised shadow-xs hover:shadow-sm data-held:opacity-40", glide && "motion-safe:transition-[opacity,box-shadow] motion-safe:duration-200")}
       >
         {renderItem(item, { column: col.id, held: isHeld })}
-      </li>
+      </div>
     )
   }
+  /** The cards of a lane: with motion on, a card taken away fades and its room closes up (`ROW_EXIT`). */
+  const cards = (col: BoardColumn<T>) =>
+    motion ? (
+      <motion.Presence>
+        {col.items.map((item) => (
+          <motion.Leaving key={getKey(item)}>
+            {(leaving) => (
+              // Inert while it leaves: a second press does not act twice.
+              <motion.m.li {...motion.ROW_EXIT} inert={leaving} className={leaving ? "overflow-hidden" : undefined}>
+                {surface(item, col)}
+              </motion.m.li>
+            )}
+          </motion.Leaving>
+        ))}
+      </motion.Presence>
+    ) : (
+      col.items.map((item) => <li key={getKey(item)}>{surface(item, col)}</li>)
+    )
 
   return (
     <div data-slot="board" className="flex min-h-0 w-full min-w-0 max-w-full flex-1 flex-col">
@@ -257,7 +298,7 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
               }
               empty={col.empty ?? words.board.empty}
             >
-              {col.items.map((item) => card(item, col))}
+              {col.items.length === 0 ? null : cards(col)}
             </BoardLane>
           ),
         )}
@@ -313,7 +354,8 @@ function BoardLane<T>({ col, narrow, mark, laneRef, onDragOver, onDragLeave, onD
             {empty}
           </p>
         ) : (
-          <ul role="list" aria-labelledby={id} className="flex flex-col gap-2">
+          // `space-y` and not `gap`: a card that leaves also closes up the space above it (`ROW_EXIT`).
+          <ul role="list" aria-labelledby={id} className="space-y-2">
             {children}
           </ul>
         )}

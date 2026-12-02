@@ -37,6 +37,8 @@ const board = (over: Partial<React.ComponentProps<typeof Board<Item>>> = {}) =>
   render(<Board<Item> aria-label="Kitchen, board" columns={COLUMNS} getKey={(i) => i.id} renderItem={(i) => <BoardCard title={i.title} />} {...over} />)
 
 const lane = (name: string) => screen.getByRole('region', { name })
+/** The surface of a card, what is carried: inside its list item. */
+const surfaces = (el: HTMLElement) => Array.from(el.querySelectorAll<HTMLElement>('[data-slot="board-item"]'))
 
 test('each column is a region named by its heading, with its count and its cards in a list; an empty one says so', () => {
   board()
@@ -51,7 +53,8 @@ test('each column is a region named by its heading, with its count and its cards
 test('a card dragged to another column asks the app to move it, and carries the data the app adds', () => {
   const onItemMove = vi.fn()
   board({ onItemMove, itemData: (i) => ({ 'application/x-task': i.id }) })
-  const card = within(lane('To do')).getAllByRole('listitem')[0]!
+  const card = surfaces(lane('To do'))[0]!
+  expect(card.closest('li')).not.toBeNull()
   expect(card.getAttribute('draggable')).toBe('true')
   const data = transfer()
   fireEvent.dragStart(card, { dataTransfer: data })
@@ -64,7 +67,7 @@ test('a card dragged to another column asks the app to move it, and carries the 
 
 test('without onItemMove the cards are not dragged', () => {
   board()
-  for (const card of screen.getAllByRole('listitem')) expect(card.hasAttribute('draggable')).toBe(false)
+  for (const card of surfaces(document.body)) expect(card.hasAttribute('draggable')).toBe(false)
 })
 
 test('a movable column dragged by its heading goes before the column it is dropped on, or after it, and not onto itself', () => {
@@ -93,7 +96,7 @@ test('what comes from outside reaches the app with the column, and with the card
   const files = transfer({ Files: '' })
   fireEvent.drop(lane('Doing'), { dataTransfer: files })
   expect(onExternalDrop).toHaveBeenLastCalledWith({ column: 'doing' }, expect.anything())
-  fireEvent.drop(within(lane('To do')).getAllByRole('listitem')[1]!, { dataTransfer: files })
+  fireEvent.drop(surfaces(lane('To do'))[1]!, { dataTransfer: files })
   expect(onExternalDrop).toHaveBeenLastCalledWith({ column: 'todo', item: 'b' }, expect.anything())
   expect(onExternalDrop).toHaveBeenCalledTimes(2)
 })
@@ -118,7 +121,7 @@ test('on a phone the chips name the columns and take the person to one; the card
   fireEvent.click(within(chips).getByRole('button', { name: 'Done' }))
   expect(onColumnChange).toHaveBeenCalledWith('done')
   expect(within(chips).getByRole('button', { name: 'Done' }).getAttribute('aria-pressed')).toBe('true')
-  for (const card of screen.getAllByRole('listitem')) expect(card.hasAttribute('draggable')).toBe(false)
+  for (const card of surfaces(document.body)) expect(card.hasAttribute('draggable')).toBe(false)
 })
 
 test('BoardCard: the card opens with one press, and its controls and actions are outside that button', () => {
