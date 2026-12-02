@@ -20,7 +20,7 @@ import { parseDate } from '@internationalized/date'
 import { Archive, ArrowUpDown as ArrowDownUp, Bell, ChevronRight, CogFour as Settings, CornerUpLeft as Reply, Dots as Ellipsis, Inbox, PanelLeft, Plus, Search, Terminal, Trash as Trash2 } from '../src/internal/sigrid-icons'
 import { BACKDROP, BASE_THEME, DEFAULT_MOTION_FEEL, DEFAULT_MOTION_SETTINGS, type MotionSettings, MOTION_EASE_NAMES, isMotionEase, type MotionEase, MotionProvider, COLORS, COLOR_NAMES, cn, TAG_COLOR, TAG_HUES, TAG_PILL, DENSITIES, DEFAULT_SHAPE, THEME_SHAPES, isThemeShape, PALETTE_COMBOS, applyDensity, applyFont, DEFAULT_FONT, applyTheme, colorTheme, contrast, tokensFor, isAccentColor, isSpotKind, isDensityId, markHueAttrs, paletteTheme, presetTone, tonePresetOf, useMotion, useMedia, WordsProvider, useWords, type DensityId, type SpotKind, type ThemeDef, type ThemeScheme, type ThemeShape, type ThemeTone, HUE_NAMES, TONE_PRESETS, grayScale, hueScale, type TonePreset } from '../src/index'
 import { Logo, Badge, Button, Avatar, Checkbox, Card as SampleCard, Cluster, Column, Dot, Heading, Separator, Text, Slider, Progress, ProgressRing, ProgressSegments, Loading, Skeleton, Count, Switch, Tabs, TabsContent, TabsList, TabsTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Icon, Input, Kbd, Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, RadioGroup, RadioGroupItem, Select, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Shortcut, Textarea, Thumbnail, ToggleGroup, ToggleGroupItem, Tooltip, isIconName, type IconName } from '../src/primitives'
-import { FrameSurface, type FrameSurfaceHandle, type FrameSize, ConfirmDialog, Message, Reasoning, Suggestions, ToolCall, CALENDAR_WORDS, Calendar, Combobox, SearchField, CopyButton, Disclosure, InputGroup, InputGroupButton, InputGroupText, ItemList, ItemRow, OverflowList, DescriptionList, SettingRow, Steps, type StepItem, FormField, ChipsInput, DateField, DateRangeField, dayPicks, rangePicks, DateTimeField, Dialog, DurationField, Empty, Note, MarkdownBlocks, InlineMarkdown, Swatches, Toasts, type DateRange, type ToastItem } from '../src/components'
+import { FrameSurface, type FrameSurfaceHandle, type FrameSize, ConfirmDialog, Message, PermissionRequest, Reasoning, Suggestions, ToolCall, CALENDAR_WORDS, Calendar, Combobox, SearchField, CopyButton, Disclosure, InputGroup, InputGroupButton, InputGroupText, ItemList, ItemRow, OverflowList, DescriptionList, SettingRow, Steps, type StepItem, FormField, ChipsInput, DateField, DateRangeField, dayPicks, rangePicks, DateTimeField, Dialog, DurationField, Empty, Note, MarkdownBlocks, InlineMarkdown, Swatches, Toasts, type DateRange, type ToastItem } from '../src/components'
 import { AppShell, DocumentTab, DocumentTabs, ToolbarTab, ToolbarTabs, Inspector, DrawerButton, SidebarRow, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator, ToolbarSpacer, ToolbarTitle, WindowControls, Sidebar, SidebarGroup, NavItem, NavList, AppShellContext } from '../src/layout'
 import { FileMap, Treemap } from '../src/assemblies/Treemap'
 import { AgentSteering, type SteeringNote, type SteeringStep, AuthForm, type AuthMode, Lightbox, Wizard, AttachmentMarks, Chat, type ChatMessage, CommandPalette, CommandsProvider, Conversation, PromptInput, SwipeDeck, AttachmentViewer, AttachmentsSection, ThemeGallery, ColorMatch, useCommandKey, useCommandPalette, TonePresetChoice, Tree, type AttachmentView, type KeptMotion, type TreeNode } from '../src/assemblies'
@@ -2983,6 +2983,55 @@ const SETUP_STEPS = [
   { id: 'check', label: 'Check', title: 'Check and start' },
 ]
 
+const PERMISSION_SCOPES = [
+  { id: 'once', label: 'This analysis' },
+  { id: 'always', label: 'Always for the project' },
+]
+
+function Permissions() {
+  const [busy, setBusy] = React.useState<'allow' | 'deny' | null>(null)
+  const [decision, setDecision] = React.useState<{ allowed: boolean; text: string } | null>(null)
+  const answer = (allowed: boolean) => (scope: string | undefined) => {
+    setBusy(allowed ? 'allow' : 'deny')
+    setTimeout(() => {
+      setBusy(null)
+      setDecision({ allowed, text: `${allowed ? 'Allowed' : 'Denied'} ${scope === 'always' ? 'always for the project' : 'for this analysis'}` })
+    }, 700)
+  }
+  return (
+    <Section id="permission-request" title="PermissionRequest" note="A request for one right, waiting for the person's answer: who asks and what, on what, why, exactly what would happen, how long the answer holds, and the two answers. One card for one request, so several can wait one under the other. Allow is outline and Deny is ghost, never solid: a request is not the screen's primary action (R3). How long the answer holds is one choice that goes with either answer: allow always, or deny always. A request that needs care says why in a warning note. Once answered the card is one line, with Change when the app can take the answer back. It has no keys of its own.">
+      <Row label="a tool asks to reach hosts outside">
+        <div className="flex w-full max-w-sm flex-col gap-3">
+          <PermissionRequest
+            title="npm wants to reach 2 hosts"
+            target="Project Daodan"
+            reason="The install step downloads two packages from outside the registries."
+            caution={{ title: 'One host is in your local network.', text: 'Allowing it opens your network to the container.' }}
+            items={[
+              { id: 'a', label: 'downloads.example.com:443', code: true, facts: [{ name: 'Address', value: '203.0.113.20' }, { name: 'Declared in', value: 'package.json', code: true }] },
+              { id: 'b', label: 'nas.local:8080', code: true, facts: [{ name: 'Address', value: '192.168.1.14' }, { name: 'Declared in', value: 'no file of the project' }] },
+            ]}
+            note="The connection waits for your answer, which holds for every host above."
+            scopes={PERMISSION_SCOPES}
+            busy={busy}
+            decision={decision}
+            onAllow={answer(true)}
+            onDeny={answer(false)}
+            onChange={() => setDecision(null)}
+          />
+        </div>
+      </Row>
+      <Row label="the shortest request, and the two answers once given">
+        <div className="flex w-full max-w-sm flex-col gap-3">
+          <PermissionRequest title="The assistant wants to run the tests" icon="terminal" onAllow={() => {}} onDeny={() => {}} />
+          <PermissionRequest title="pip wants to reach 1 host" decision={{ allowed: true, text: 'Allowed for this analysis' }} onAllow={() => {}} onDeny={() => {}} onChange={() => {}} />
+          <PermissionRequest title="cargo wants to reach 3 hosts" decision={{ allowed: false, text: 'Denied always for the project' }} onAllow={() => {}} onDeny={() => {}} />
+        </div>
+      </Row>
+    </Section>
+  )
+}
+
 const LANGUAGES = [
   { id: 'ts', label: 'TypeScript', value: 412 },
   { id: 'py', label: 'Python', value: 268 },
@@ -4221,6 +4270,7 @@ function ShowcaseShell({
     chat: <ChatParts />,
     'agent-steering': <Steering animated={animated} />,
     treemap: <Treemaps />,
+    'permission-request': <Permissions />,
     wizard: <Wizards animated={animated} />,
     'auth-form': <AuthForms animated={animated} />,
     lightbox: <Lightboxes animated={animated} />,

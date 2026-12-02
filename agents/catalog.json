@@ -2199,6 +2199,12 @@
          "required": true
         },
         {
+         "name": "permission",
+         "type": "{ readonly allow: string; readonly deny: string; readonly change: string; readonly scope: string; readonly asks: string; }",
+         "required": true,
+         "doc": "What a `PermissionRequest` says by itself."
+        },
+        {
          "name": "steering",
          "type": "{ readonly plan: string; readonly queue: string; readonly field: string; readonly placeholder: string; readonly send: string; readonly now: string; readonly nowOf: (note: string) => string; readonly …",
          "required": true,
@@ -2436,6 +2442,11 @@
         {
          "name": "chat",
          "type": "Partial<{ readonly conversation: string; readonly latest: string; readonly user: string; readonly assistant: string; readonly retry: string; readonly good: string; readonly bad: string; readonly mess…"
+        },
+        {
+         "name": "permission",
+         "type": "Partial<{ readonly allow: string; readonly deny: string; readonly change: string; readonly scope: string; readonly asks: string; }>",
+         "doc": "What a `PermissionRequest` says by itself."
         },
         {
          "name": "steering",
@@ -7803,6 +7814,158 @@
      ],
      "also": [
       "OverflowListProps"
+     ]
+    },
+    {
+     "file": "src/components/permission-request.tsx",
+     "about": "A request for one right, waiting for the person's answer: who asks and what («npm wants to reach 2 hosts»), on what,\nwhy, exactly what would happen (each thing with its facts), how long the answer holds, and the two answers. It is\nwhat an app shows when a tool, an agent or a file wants to do something it may not do yet: reach a host outside,\nrun a command, write somewhere, spend something.\nOne card for one request, so several can wait one under the other (a drawer, an inspector) and each is answered by\nitself. What it decides, so every app asks alike:\n- the answers are two, in one place: «Allow» (`outline`) and «Deny» (`ghost`), never a solid button, since a\n  request is not the screen's primary action and several may be in sight (R3); neither moves (R14);\n- how long the answer holds is one choice above them (`scopes`: «This time», «Always»), which goes with either\n  answer: allow always, or deny always. One scope, or none, shows no choice;\n- a request that needs care says why in words, in a warning note (`caution`), never by colour alone;\n- while the app sends the answer (`busy`) that button waits and the other is off;\n- once answered (`decision`) the card is one line that says what was decided, read by screen readers as a status,\n  with «Change» when the app can take the answer back.\nIt has no keys of its own: Enter and Escape stay the page's, so no request is answered by a key meant for\nsomething else.",
+     "components": [
+      {
+       "name": "PermissionRequest",
+       "doc": "A request for one right, waiting for the person's answer: who asks, what would happen, how long, allow or deny.",
+       "props": [
+        {
+         "name": "title",
+         "type": "string",
+         "required": true,
+         "doc": "Who asks and what, whole, in the app's words («npm wants to reach 2 hosts»): the name of the card."
+        },
+        {
+         "name": "target",
+         "type": "string",
+         "doc": "On what, under the title («Project Daodan», «Stripe, live mode»)."
+        },
+        {
+         "name": "icon",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"gra…",
+         "doc": "The icon before the title: one of Sigrid's names. `key` by default."
+        },
+        {
+         "name": "reason",
+         "type": "string",
+         "doc": "Why it asks, in the asker's own words."
+        },
+        {
+         "name": "caution",
+         "type": "{ title: string; text?: string | undefined; }",
+         "doc": "The request needs care: what the person should know before answering, in a warning note."
+        },
+        {
+         "name": "items",
+         "type": "readonly PermissionItem[]",
+         "doc": "Exactly what would happen: the things asked for, each with its facts."
+        },
+        {
+         "name": "note",
+         "type": "string",
+         "doc": "A line under the things («The connection waits for your answer»)."
+        },
+        {
+         "name": "scopes",
+         "type": "readonly PermissionScope[]",
+         "doc": "How long the answer may hold, as a choice above the answers. One, or none: no choice is shown."
+        },
+        {
+         "name": "scope",
+         "type": "string",
+         "doc": "The chosen scope, when the app keeps it."
+        },
+        {
+         "name": "defaultScope",
+         "type": "string",
+         "doc": "The scope chosen at first, for a card that keeps its own. Absent: the first."
+        },
+        {
+         "name": "onScopeChange",
+         "type": "((scope: string) => void)"
+        },
+        {
+         "name": "onAllow",
+         "type": "(scope: string | undefined) => void",
+         "required": true,
+         "doc": "The person allowed it, for the chosen scope (its `id`; `undefined` when the card has no scopes)."
+        },
+        {
+         "name": "onDeny",
+         "type": "(scope: string | undefined) => void",
+         "required": true,
+         "doc": "The person denied it, for the chosen scope."
+        },
+        {
+         "name": "allowLabel",
+         "type": "string",
+         "doc": "The words of the two buttons, when «Allow» and «Deny» are not exact enough."
+        },
+        {
+         "name": "denyLabel",
+         "type": "string"
+        },
+        {
+         "name": "busy",
+         "type": "\"allow\" | \"deny\" | null",
+         "doc": "The app is sending that answer: its button waits and the other is off."
+        },
+        {
+         "name": "decision",
+         "type": "{ allowed: boolean; text: string; } | null",
+         "doc": "The answer given: the card is one line that says it (`text`: «Allowed for this analysis»). `null` or absent: it still asks."
+        },
+        {
+         "name": "onChange",
+         "type": "(() => void)",
+         "doc": "Take the answer back, from the line of a decided request: «Change». Absent: no button."
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "PermissionItem",
+       "doc": "One thing a request would do, or reach.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "The thing itself («registry.example.com:443», «src/main.ts»)."
+        },
+        {
+         "name": "code",
+         "type": "boolean",
+         "doc": "The label is code, a host or a path: the monospace face."
+        },
+        {
+         "name": "facts",
+         "type": "readonly (false | DescriptionItem | null | undefined)[]",
+         "doc": "Its facts, names and values («Address», «Declared in»)."
+        }
+       ]
+      },
+      {
+       "name": "PermissionScope",
+       "doc": "How long an answer holds.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Short, as it is one of a few choices side by side («This analysis», «Always»)."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "PermissionRequestProps"
      ]
     },
     {

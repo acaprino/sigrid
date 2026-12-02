@@ -592,6 +592,10 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   says a tool's name and its state (`pending`, `running`, `success`, `error`) and opens on `input` and `output`.
 - Nothing loops: no typing dots, no shimmer, no spinner. A failure of the answer is a `Note` with `tone="error"`
   and «Retry», in the thread.
+- `PermissionRequest` (`/components`) is a request for one right that waits for the person's answer (a tool that
+  wants to reach a host outside, a command someone proposes): the `title` says who asks and what, `items` exactly
+  what would happen, `scopes` how long the answer may hold, and `onAllow(scope)` / `onDeny(scope)` take the answer.
+  One card for one request; with a `decision` it is one line, with «Change» when `onChange` is given.
 - `Treemap` and `FileMap` (`/chart`) draw a whole and the weight of its parts as a map of tiles: `Treemap` from
   `items` (a `label`, a `value`, and when needed a `kind` that gives the tint and a `group` that frames the parts of
   one folder together), `FileMap` from `files` (a `path`, a `size`, a `kind` such as the language). The tints are

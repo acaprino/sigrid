@@ -26,6 +26,7 @@ export { Message, type MessageProps, type MessageVote } from './components/messa
 export { Metric, type MetricDelta, type MetricDeltaDirection, type MetricDeltaTone, type MetricProps } from './components/metric'
 export { Note, type NoteProps, type NoteTone } from './components/note'
 export { OverflowList, type OverflowListProps } from './components/overflow-list'
+export { PermissionRequest, type PermissionItem, type PermissionRequestProps, type PermissionScope } from './components/permission-request'
 export { Reasoning, ToolCall, type ReasoningProps, type ToolCallProps, type ToolCallStatus } from './components/reasoning'
 export { SearchField, type SearchFieldProps } from './components/search-field'
 export { SettingRow, type SettingRowProps } from './components/setting-row'

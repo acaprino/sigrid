@@ -447,6 +447,16 @@ export interface Words {
     readonly toolInput: string
     readonly toolOutput: string
   }
+  /** What a `PermissionRequest` says by itself. */
+  readonly permission: {
+    /** The two answers, and the button that takes an answer back. */
+    readonly allow: string
+    readonly deny: string
+    readonly change: string
+    /** The names of the choice of how long the answer holds, and of the list of what is asked. */
+    readonly scope: string
+    readonly asks: string
+  }
   /** What `AgentSteering` says: an agent at work, steered with notes while it runs. */
   readonly steering: {
     /** The names of the list of the steps and of the list of the notes that wait. */
@@ -935,6 +945,13 @@ export const DEFAULT_WORDS: Words = {
     toolError: 'failed',
     toolInput: 'Input',
     toolOutput: 'Output',
+  },
+  permission: {
+    allow: 'Allow',
+    deny: 'Deny',
+    change: 'Change',
+    scope: 'How long the answer holds',
+    asks: 'What it asks',
   },
   steering: {
     plan: 'Plan',

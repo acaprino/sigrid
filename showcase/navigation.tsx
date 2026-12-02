@@ -96,6 +96,7 @@ export const COMPONENT_GROUPS: readonly ComponentGroup[] = [
     items: [
       { id: 'chat', title: 'Chat and AI', keywords: 'Chat Conversation Message PromptInput Suggestions Reasoning ToolCall' },
       { id: 'agent-steering', title: 'AgentSteering', keywords: 'agent run plan steps queue note interrupt pause steer' },
+      { id: 'permission-request', title: 'PermissionRequest', keywords: 'permission allow deny firewall host network approval request scope' },
       { id: 'treemap', title: 'Treemap', keywords: 'chart share weight part whole tiles proportion languages' },
       { id: 'wizard', title: 'Wizard', keywords: 'onboarding flow steps ChoiceCards' },
       { id: 'auth-form', title: 'AuthForm', keywords: 'login sign in sign up magic link' },
