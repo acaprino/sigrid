@@ -40,9 +40,10 @@ through `Icon`), the same in every app, and the user does not choose another.
 | To know | Read |
 |---|---|
 | Which component there is, the entry it is imported from, its props and what each is for | `agents/catalog.json` (written from the source, one list for each entry of the package: file, what it is, components and their props, the object types those props are made of) |
-| A whole app in the frame, to start from | `agents/examples/tasks.tsx`, `agents/examples/mail.tsx`, `agents/examples/workspace.tsx` (the sheet frame), `agents/examples/notes.tsx` (the sheet frame with one top row and document tabs), `agents/examples/triage.tsx` (a screen that fits), `agents/examples/signup.tsx` (signing in or up, then a path of steps) |
+| A whole app in the frame, to start from | `agents/examples/tasks.tsx`, `agents/examples/mail.tsx`, `agents/examples/workspace.tsx` (the sheet frame), `agents/examples/notes.tsx` (the sheet frame with one top row and document tabs), `agents/examples/triage.tsx` (a screen that fits), `agents/examples/signup.tsx` (signing in or up, then a path of steps), `agents/examples/wallet.tsx` (one navigation on a computer and on a phone: a sidebar or a hub, and pages with the way back) |
 | The rules (R1 to R14), the tokens and what each component looks like | `DESIGN.md` |
 | How to lay out a screen: the frame, its regions, five screens to start from | `docs/patterns.md` |
+| How a person moves around the app, and which part of navigation to choose on a computer and on a phone | `docs/patterns.md`, «Choosing how to move around» and «Seven ways to move around» |
 | How to design and review a screen: twenty laws of use, and what is Sigrid's own | `docs/design-laws.md` |
 | What changes on a phone, and what does not | `docs/mobile.md` |
 | Setup, themes, density, words, icons, the entries of the package | `README.md` |
@@ -54,7 +55,9 @@ copy a component of the toolkit into the app, and do not add another component l
 
 ## How to build a screen
 
-1. Start from `AppShell` and fill only the regions the screen needs (`docs/patterns.md` says what goes where). The
+1. Start from `AppShell` and fill only the regions the screen needs (`docs/patterns.md` says what goes where). Choose
+   the navigation before the screens (`docs/patterns.md`, «Choosing how to move around»): one part holds the places of
+   the app, the same places on a computer and on a phone. The
    frame measures its own width and gives way by itself: do not write breakpoints for the sidebar or the inspector.
    It has two forms: with lines (the default) or `frame="sheet"` (Xiox's: the work area one sheet on the window's
    ground). Lay a region out inside with `Panel`.

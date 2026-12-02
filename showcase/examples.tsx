@@ -17,6 +17,7 @@ import { Qamille } from './qamille'
 import { Shinatama } from './shinatama'
 import { Xiox } from './xiox'
 import { App as Signup } from './written/signup'
+import { App as Wallet } from './written/wallet'
 
 const params = new URLSearchParams(location.search)
 const initialDevice: Device = params.get('device') === 'phone' ? 'phone' : 'desktop'
@@ -98,6 +99,13 @@ export function ExamplesView({ animated, density, look }: { animated: boolean; d
           {/* A window of its own: the frame is as tall as this box. */}
           <div style={{ '--app-height': '100%' } as React.CSSProperties} className="relative h-160 w-260 max-w-full overflow-hidden rounded-lg bg-paper text-ink shadow-lg">
             <Signup />
+          </div>
+        </div>
+      </Section>
+      <Section id="examples-wallet" icon="structure" title="Wallet: one navigation, a sidebar or a hub" note="An app written by hand to show one model of navigation on two kinds of window (Practices, «Seven ways to move around»; docs/patterns.md, «Choosing how to move around»). On a wide window the five parts are the sidebar; under 620px they are a HubGrid on the first page. A place inside a place is a page of a NavPages on both, with the way back named by the page it leads to. Narrow this window to see the hub. The same file goes out with the package (agents/examples/wallet.tsx).">
+        <div className="max-w-full overflow-x-auto p-1 pb-6">
+          <div style={{ '--app-height': '100%' } as React.CSSProperties} className="relative h-160 w-260 max-w-full overflow-hidden rounded-lg bg-paper text-ink shadow-lg">
+            <Wallet />
           </div>
         </div>
       </Section>

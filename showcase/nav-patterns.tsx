@@ -15,11 +15,19 @@ const PATTERNS = [
   { id: 'tabs', name: 'Tabs at the foot', line: 'The key screens, one tap away.', when: 'Two to five places of the same weight, each used every day.', not: 'Six places or more, or places inside places.', parts: 'AppShell bottomBar, ToolbarTabs edge="top" layout="stacked"; PillBar for the steps of one flow' },
   { id: 'drawer', name: 'Drawer', line: 'The extras, tucked away.', when: 'Six places or more, places with counts, or places the person makes (folders, lists).', not: 'The two or three places used all day: out of sight, they are used less.', parts: 'Sidebar with open, DrawerButton, NavItem, SidebarGroup' },
   { id: 'top', name: 'Tabs at the top', line: 'Other views of the same page.', when: 'Two to four views of one set of things: for you, charts, all; list, board.', not: 'Places of the app: those are the foot or the drawer. Never both rows on one screen.', parts: 'ToggleGroup fill (up to four); Tabs for panels; ToolbarTabs in AppShell tabs' },
-  { id: 'sheet', name: 'Sheet from the foot', line: 'Make a pick, keep the page.', when: 'A choice or a short form that belongs to what is behind it: a ride on a map, a new task on a list.', not: 'A whole task of several steps, or a text to read: that is a page.', parts: 'Sheet, SheetContent side="bottom"; ItemList of choices; one solid action' },
+  { id: 'sheet', name: 'Sheet from the foot', line: 'Make a pick, keep the page.', when: 'A choice or a short form that belongs to what is behind it: a ride on a map, a new task on a list.', not: 'A whole task of several steps, or a text to read: that is a page.', parts: 'Sheet, SheetContent side="bottom"; with modal={false} and disablePointerDismissal the page behind stays in use; ItemList of choices' },
   { id: 'hub', name: 'Hub', line: 'One home that leads to every part.', when: 'Many small parts of equal weight, each opened, used and left: a wallet, a bank, a set of tools.', not: 'An app with one main list: start on the list. More than twelve tiles: group them.', parts: 'HubGrid; each place a page of a NavPages' },
   { id: 'swipe', name: 'Pages by a swipe', line: 'The swipe itself is the way on.', when: 'Things looked at whole, one a screen, in an order that matters little: clips, cards, a walk-through.', not: 'Things compared or searched: a list shows many at once.', parts: 'SwipePager; SwipeDeck when each card is a decision' },
   { id: 'stack', name: 'Stack', line: 'Go a level deeper, then step back.', when: 'Places inside places: settings, a mailbox and its message, a folder and its files.', not: 'More than three levels: flatten, or search.', parts: 'NavPages; SettingRow or ItemRow as the rows that go deeper' },
 ] as const
+/** Where the places of an app live on each kind of window: the same words as docs/patterns.md, «Choosing how to move around». */
+const WHERE: readonly (readonly [string, string, string])[] = [
+  ['Two to five places of the same weight', 'ToolbarTabs in the title bar, right after the app', 'Tabs at the foot (bottomBar)'],
+  ['Six places or more, places with counts, places the person makes', 'Sidebar (a rail by itself when the width is short)', 'The drawer (Sidebar with open, DrawerButton)'],
+  ['Many small parts, each opened, used and left', 'A Sidebar of the parts, or a HubGrid as the first page', 'HubGrid as the home'],
+  ['Things opened, closed and kept side by side', 'DocumentTabs in the one top row; Workspace when panes are split', 'One thing at a time, and a list to choose it from'],
+  ['A place inside a place', 'Beside the list: Inspector, ContentSplit, SplitPane', 'Over it: a page with the way back (NavPages)'],
+]
 type PatternId = (typeof PATTERNS)[number]['id']
 
 const PLACES: readonly { id: string; label: string; icon: IconName; count?: number }[] = [
@@ -164,7 +172,7 @@ export function NavPatterns({ animated }: { animated: boolean }) {
             Choose a ride
           </Button>
         </Column>
-        <Sheet open={picking} onOpenChange={setPicking}>
+        <Sheet open={picking} onOpenChange={setPicking} modal={false} disablePointerDismissal>
           <SheetContent side="bottom" animated={animated}>
             <SheetHeader>
               <SheetTitle>Choose a ride</SheetTitle>
@@ -224,6 +232,31 @@ export function NavPatterns({ animated }: { animated: boolean }) {
 
   return (
     <Section id="practices-nav-patterns" icon="structure" title="Seven ways to move around" note="The seven patterns of navigation on a phone, each live and built with the toolkit's parts. Choose one place for the places of an app: tabs at the foot, the drawer or a hub, never two of them on one screen. The other four work inside any of the three.">
+      <div className="max-w-4xl overflow-x-auto">
+        <table data-sample="nav-places" className="w-full text-sm">
+          <caption className="sr-only">Where the places of an app live</caption>
+          <thead>
+            <tr className="border-b border-line text-start text-2xs font-medium text-ink-mute">
+              {['The app has', 'On a computer', 'On a phone'].map((head) => (
+                <th key={head} scope="col" className="py-2 pe-4 text-start font-medium">
+                  {head}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {WHERE.map(([has, computer, phone]) => (
+              <tr key={has} className="border-b border-line align-top">
+                <th scope="row" className="py-2 pe-4 text-start font-medium text-ink">
+                  {has}
+                </th>
+                <td className="py-2 pe-4 text-ink-soft">{computer}</td>
+                <td className="py-2 pe-4 text-ink-soft">{phone}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <div className="flex flex-wrap gap-2">
         {PATTERNS.map((p, i) => (
           <Button key={p.id} variant={p.id === pattern ? 'secondary' : 'ghost'} size="sm" aria-pressed={p.id === pattern} onClick={() => setPattern(p.id)}>

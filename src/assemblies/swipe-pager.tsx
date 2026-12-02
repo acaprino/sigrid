@@ -3,6 +3,7 @@
 // page, so the finger, the wheel, the keyboard and a screen reader all turn them the way the system does. Three ways
 // to turn, all the same one: swipe; the arrows, Page Up and Down, Home and End with the pages in focus; and the two
 // buttons at the end side, which are always there and never move (R14), so nothing depends on a gesture.
+// Not the sideways swipe between the steps of one flow: that is `useSwipePages`, behind a `PillBar`.
 // The app holds what the pages are and may hold which one is open (`index`); the pager keeps nothing else. A page is
 // as tall as the pager, which is as tall as its place: give it one (`Page fit`, a `Column fill`).
 // Turning with a button or a key glides only where motion is on; with it off the next page is simply there.

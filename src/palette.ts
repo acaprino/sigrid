@@ -37,7 +37,10 @@ function midTone(hue: number, chroma: number) {
   return fromHex(hexFromArgb(Hct.from(hue, chroma, 50).toInt()))
 }
 
-/** The theme the engine builds a palette's tokens from. */
+/**
+ * The theme the engine builds a palette's tokens from. In light it stands on the bright ladder (`ThemeDef.light`), as
+ * the baseline and the colour themes do, so every theme the toolkit builds shares its page, sidebar and sheets.
+ */
 export function paletteTheme(pick: PalettePick): ThemeDef {
   const seed = fromHex(pick.seed)
   const source = Hct.fromInt(argbFromHex(pick.seed))
@@ -47,12 +50,12 @@ export function paletteTheme(pick: PalettePick): ThemeDef {
     const complement = new TemperatureCache(source).complement
     const accent = midTone(complement.hue, Math.max(complement.chroma, 40))
     const accentChroma = Math.max(accent.C, 0.12)
-    return { ...base, chroma: 0.02, accent: [accentChroma, accent.h], fill: [0.6, Math.min(accentChroma, 0.22)], second: [chroma, seed.h], sidebar: 'piena', palette: 'crisp' }
+    return { ...base, chroma: 0.02, accent: [accentChroma, accent.h], fill: [0.6, Math.min(accentChroma, 0.22)], second: [chroma, seed.h], sidebar: 'piena', palette: 'crisp', light: 'bright' }
   }
   if (pick.combo === 'soft') {
     const tertiary = new SchemeTonalSpot(source, false, 0).tertiaryPalette
     const accent = midTone(tertiary.hue, Math.max(tertiary.chroma, 40))
-    return { ...base, chroma: 0.02, accent: [Math.max(accent.C, 0.1), accent.h], second: [chroma, seed.h], sidebar: 'tenue', palette: 'soft' }
+    return { ...base, chroma: 0.02, accent: [Math.max(accent.C, 0.1), accent.h], second: [chroma, seed.h], sidebar: 'tenue', palette: 'soft', light: 'bright' }
   }
-  return { ...base, chroma: 0.014, accent: [chroma, seed.h], sidebar: 'tenue', palette: 'crisp' }
+  return { ...base, chroma: 0.014, accent: [chroma, seed.h], sidebar: 'tenue', palette: 'crisp', light: 'bright' }
 }
