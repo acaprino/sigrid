@@ -22,7 +22,7 @@ import { BACKDROP, BASE_THEME, DEFAULT_MOTION_FEEL, DEFAULT_MOTION_SETTINGS, typ
 import { Logo, Badge, Button, Avatar, Checkbox, Card as SampleCard, Cluster, Column, Dot, Heading, Separator, Text, Slider, Progress, ProgressRing, ProgressSegments, Count, Switch, Tabs, TabsContent, TabsList, TabsTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Icon, Input, Kbd, Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, RadioGroup, RadioGroupItem, Select, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Shortcut, Textarea, Thumbnail, ToggleGroup, ToggleGroupItem, Tooltip, isIconName, type IconName } from '../src/primitives'
 import { FrameSurface, type FrameSurfaceHandle, type FrameSize, ConfirmDialog, Message, Reasoning, Suggestions, ToolCall, CALENDAR_WORDS, Calendar, Combobox, SearchField, CopyButton, Disclosure, InputGroup, InputGroupButton, InputGroupText, ItemList, ItemRow, OverflowList, DescriptionList, SettingRow, Steps, type StepItem, FormField, ChipsInput, DateField, DateRangeField, dayPicks, rangePicks, DateTimeField, Dialog, DurationField, Empty, Note, MarkdownBlocks, InlineMarkdown, Swatches, Toasts, type DateRange, type ToastItem } from '../src/components'
 import { AppShell, DocumentTab, DocumentTabs, ToolbarTab, ToolbarTabs, Inspector, DrawerButton, SidebarRow, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator, ToolbarSpacer, ToolbarTitle, WindowControls, Sidebar, SidebarGroup, NavItem, NavList, AppShellContext } from '../src/layout'
-import { AuthForm, type AuthMode, Lightbox, Wizard, AttachmentMarks, Chat, type ChatMessage, CommandPalette, CommandsProvider, Conversation, PromptInput, SwipeDeck, AttachmentViewer, AttachmentsSection, ThemeGallery, ColorMatch, useCommandKey, useCommandPalette, TonePresetChoice, Tree, type AttachmentView, type KeptMotion, type TreeNode } from '../src/assemblies'
+import { AgentSteering, type SteeringNote, type SteeringStep, AuthForm, type AuthMode, Lightbox, Wizard, AttachmentMarks, Chat, type ChatMessage, CommandPalette, CommandsProvider, Conversation, PromptInput, SwipeDeck, AttachmentViewer, AttachmentsSection, ThemeGallery, ColorMatch, useCommandKey, useCommandPalette, TonePresetChoice, Tree, type AttachmentView, type KeptMotion, type TreeNode } from '../src/assemblies'
 import { GuidelinesView, PhilosophyView, PracticesView } from './guide'
 import { PhoneLayouts } from './phone'
 import { NavPatterns } from './nav-patterns'
@@ -557,6 +557,11 @@ const PIPELINE: StepItem[] = [
   { label: 'Architecture', status: 'running' },
   { label: 'Report', status: 'todo', disabled: true, reason: 'After the analysis ends' },
 ]
+const SCAN: StepItem[] = ['List the files', 'Read the code', 'Recognize the stack', 'Find the modules', 'Find the entry points', 'Link the calls', 'Run and observe', 'Assemble the graph', 'Report'].map((label, index) => ({
+  label,
+  status: index < 3 ? 'done' : index === 3 ? 'error' : index === 4 ? 'running' : 'todo',
+  description: index === 4 ? 'Routes, commands and scheduled jobs' : undefined,
+}))
 const TUTORIAL = [{ label: 'Welcome' }, { label: 'Add a task' }, { label: 'Set a day' }, { label: 'Finish' }]
 
 function StepsSection() {
@@ -574,7 +579,7 @@ function StepsSection() {
     </div>
   )
   return (
-    <Section id="steps" title="Steps" note="The steps of a task as a path: numbered dots joined by a line that lights up one by one. A step done is a check on the accent tint, the step the user is on is the one solid dot with its name in strong text, the steps to come are quiet (R2: the accent is progress). Show the next step by its name: people finish when they know what is left. Steps already done can be buttons that go back to them; a step that failed is red with the circle with an X (the one look of a failure, as in a Note error) and says so. A step may say what became of it whatever its place (done, running, to do, skipped, failed), with a short fact at the end of its row, and one that cannot be gone to yet says why. Nothing moves: a running step is a clock and the words «in progress». Each step also says its state in words for screen readers. In a row too narrow for the names only the current one stays, with «Step 2 of 4» under it.">
+    <Section id="steps" title="Steps" note="The steps of a task as a path: numbered dots joined by a line that lights up one by one. A step done is a check on the accent tint, the step the user is on is the one solid dot with its name in strong text, the steps to come are quiet (R2: the accent is progress). Show the next step by its name: people finish when they know what is left. Steps already done can be buttons that go back to them; a step that failed is red with the circle with an X (the one look of a failure, as in a Note error) and says so. A step may say what became of it whatever its place (done, running, to do, skipped, failed), with a short fact at the end of its row, and one that cannot be gone to yet says why. Nothing moves: a running step is a clock and the words «in progress». Each step also says its state in words for screen readers. In a row too narrow for the names the steps are small dots of their state, the current one whole, with «Step 2 of 4» and its name under the row: nine steps fit a phone. In a column a running step may show how far it is as a thin bar, and hold what the app has to say of it.">
       <Row label="a wizard">
         <div className="flex flex-col gap-4">
           <Steps aria-label="Signup" steps={SIGNUP} current={current} onStepSelect={setCurrent} />
@@ -607,6 +612,24 @@ function StepsSection() {
       <Row label="in a narrow place">
         <div className="w-72">
           <Steps aria-label="Signup, narrow" orientation="horizontal" steps={SIGNUP} current={1} />
+        </div>
+        <Cell label="nine steps in 342px (a phone of 390px): small dots of their state, the current one whole, its name under the row">
+          <div className="w-[342px]">
+            <Steps aria-label="Scan, narrow" orientation="horizontal" steps={SCAN} current={4} />
+          </div>
+        </Cell>
+      </Row>
+      <Row label="a step that knows how far it is, and what it was told">
+        <div className="w-full max-w-md">
+          <Steps
+            aria-label="Scan"
+            current={1}
+            steps={[
+              { label: 'List the files', status: 'done', meta: '4 s' },
+              { label: 'Read the code', status: 'running', meta: '212 of 640', progress: 33, content: <Text variant="caption">Asked: leave the generated folders out.</Text> },
+              { label: 'Link the calls', status: 'todo' },
+            ]}
+          />
         </div>
       </Row>
       <Row label="the ends">
@@ -2876,6 +2899,63 @@ const SETUP_STEPS = [
   { id: 'check', label: 'Check', title: 'Check and start' },
 ]
 
+const STEERING_PLAN: SteeringStep[] = [
+  { id: 'list', label: 'List the files', status: 'done', meta: '4 s' },
+  { id: 'read', label: 'Read the code', status: 'running', meta: '212 of 640', progress: 33, notes: [{ id: 'n0', text: 'Leave the generated folders out.' }] },
+  { id: 'link', label: 'Link the calls' },
+  { id: 'report', label: 'Write the report' },
+]
+
+/** `AgentSteering` wired to a run that is a button: «Next step» stands for the agent starting its next step. */
+function Steering({ animated }: { animated: boolean }) {
+  const [steps, setSteps] = React.useState(STEERING_PLAN)
+  const [queue, setQueue] = React.useState<SteeringNote[]>([{ id: 'n1', text: 'Count the tests apart from the code.' }])
+  const [paused, setPaused] = React.useState(false)
+  const at = steps.findIndex((step) => step.status === 'running')
+  const note = (text: string): SteeringNote => ({ id: `n${Date.now()}`, text })
+  const give = (index: number, notes: readonly SteeringNote[]) =>
+    setSteps((all) => all.map((step, i) => (i === index ? { ...step, notes: [...(step.notes ?? []), ...notes] } : step)))
+  const next = () => {
+    setSteps((all) => all.map((step, i) => (i === at ? { ...step, status: 'done', progress: undefined } : i === at + 1 ? { ...step, status: 'running', notes: [...(step.notes ?? []), ...queue] } : step)))
+    setQueue([])
+  }
+  return (
+    <Section id="agent-steering" title="AgentSteering" note="An agent at work, steered while it runs. Its plan is a path of steps; a note written in the field waits for the next step (Enter, or the solid button: the one primary, R3) or is applied to the step under way at once (Ctrl+Enter, or Now). A note the agent took stays under the step that took it, so a reader sees which instruction changed which step. Pause and Resume are one button in one place; once the run has ended it and the field are off, not left out (R14). The app holds the run as data and says the time in its own words; nothing moves by itself.">
+      <Row label="a run under way">
+        <div className="flex w-full max-w-md flex-col gap-4">
+          <AgentSteering
+            title="Map the repository"
+            agent="Scanner"
+            elapsed="2 min 10 s"
+            steps={steps}
+            queue={queue}
+            status={at === -1 ? 'done' : paused ? 'paused' : 'running'}
+            animated={animated}
+            onQueue={(text) => setQueue((all) => [...all, note(text)])}
+            onInterrupt={(text, id) => {
+              if (id !== undefined) setQueue((all) => all.filter((item) => item.id !== id))
+              give(at, [id === undefined ? note(text) : { id, text }])
+            }}
+            onRemove={(id) => setQueue((all) => all.filter((item) => item.id !== id))}
+            onPause={() => setPaused(true)}
+            onResume={() => setPaused(false)}
+          />
+          <div>
+            <Button variant="outline" size="sm" disabled={at === -1} onClick={next}>
+              Next step (the agent's part)
+            </Button>
+          </div>
+        </div>
+      </Row>
+      <Row label="ended: the field and the button are off, in their places">
+        <div className="w-full max-w-md" data-primary-free="">
+          <AgentSteering title="Map the repository" agent="Scanner" elapsed="6 min 2 s" status="done" steps={STEERING_PLAN.map((step) => ({ ...step, status: 'done' as const, progress: undefined }))} queue={[]} onQueue={() => {}} onInterrupt={() => {}} onPause={() => {}} onResume={() => {}} />
+        </div>
+      </Row>
+    </Section>
+  )
+}
+
 function Wizards({ animated }: { animated: boolean }) {
   const [at, setAt] = React.useState(0)
   const [name, setName] = React.useState('')
@@ -4000,6 +4080,7 @@ function ShowcaseShell({
     sidebar: <SidebarSample animated={animated} />,
     toolbar: <Toolbars animated={animated} />,
     chat: <ChatParts />,
+    'agent-steering': <Steering animated={animated} />,
     wizard: <Wizards animated={animated} />,
     'auth-form': <AuthForms animated={animated} />,
     lightbox: <Lightboxes animated={animated} />,
