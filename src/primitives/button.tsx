@@ -63,7 +63,7 @@ function resolveHoldMs(hold: boolean | number | undefined): number {
 
 const buttonVariants = cva(
   cn(
-    "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap touch-area disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-pressed:bg-selected aria-pressed:text-selected-ink [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:opacity-80 hover:[&_svg]:opacity-100 focus-visible:[&_svg]:opacity-100 aria-pressed:[&_svg]:opacity-100 [&_svg:not([class*='size-'])]:size-4",
+    "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap touch-area disabled:pointer-events-none disabled:opacity-50 data-disabled:opacity-50 data-disabled:cursor-not-allowed aria-invalid:border-destructive aria-pressed:bg-selected aria-pressed:text-selected-ink [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:opacity-80 hover:[&_svg]:opacity-100 focus-visible:[&_svg]:opacity-100 aria-pressed:[&_svg]:opacity-100 [&_svg:not([class*='size-'])]:size-4",
     FOCUS_RING
   ),
   {
@@ -188,6 +188,12 @@ export type ButtonProps = React.ComponentProps<"button"> &
      * duration (`true` = 900 ms, or milliseconds clamped to 250–5000 ms). Releasing early cancels without acting.
      */
     hold?: boolean | number | undefined
+    /**
+     * Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in
+     * the Tab order and under the pointer (`aria-disabled`, not `disabled`), so the reason is read and shown as its hint;
+     * a press does nothing. Without `disabled` it is ignored.
+     */
+    disabledReason?: string | undefined
   }
 
 function Button({
@@ -207,6 +213,7 @@ function Button({
   tone,
   confirmText,
   hold,
+  disabledReason,
   type = "button",
   ref: outer,
   children,
@@ -505,7 +512,11 @@ function Button({
       }
 
   // While busy a click (or the Enter and Space that become one, or a form's implicit submit) does nothing.
-  const interactionProps = isBusy
+  // Disabled with a reason: still reached and hovered, so the reason is heard and seen; a press does nothing.
+  const explained = isDisabled === true && typeof disabledReason === "string" && disabledReason.trim() !== ""
+  const interactionProps = explained
+    ? { onClick: (event: React.MouseEvent<HTMLButtonElement>) => event.preventDefault() }
+    : isBusy
     ? {
         "aria-busy": true as const,
         "aria-disabled": true as const,
@@ -518,7 +529,8 @@ function Button({
   const mergedProps = {
     ...props,
     ...holdHandlers,
-    ...(isDisabled !== undefined ? { disabled: isDisabled } : {}),
+    ...(isDisabled !== undefined && !explained ? { disabled: isDisabled } : {}),
+    ...(explained ? { disabled: undefined, "aria-disabled": true as const, "data-disabled": "", title: disabledReason, "aria-description": disabledReason } : {}),
     ...(pressed !== undefined ? { "aria-pressed": pressed } : {}),
   }
 

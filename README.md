@@ -102,6 +102,8 @@ to `@acaprino/sigrid`. Point local dependencies and Tailwind source paths at you
    reads a saved value. A curated palette (`surfaces`, and so `colorTheme`) keeps its own backgrounds. A theme can also be made
    from two colours (`src/color-theme.ts`): `colorTheme` takes the theme colour and a spot colour, the one loud colour
    for the few things that ask for attention (tokens `spot`, `spot-foreground`, `spot-soft`, `spot-ink`);
+   `colorTheme`'s `accentAt: 'scheme'` takes only the hue of the colour given and puts it where each scheme reads it
+   best (one colour per app, a suite that reads alike), and `ground` tints the grays with a hue;
    every theme with a hue has one: with none named the engine works it out from the accent, its split complement
    (`ThemeDef.spot`: `quiet`, `balanced`, `loud`, a colour, or `none`; `spotFor`), and `Badge`, `Dot` and `Text` draw it with
    `tone="spot"`;

@@ -4,7 +4,7 @@
 // wheel: three colours that go with the theme colour are proposed, from quiet to loud, and the engine then moves each
 // one until its contrast thresholds hold.
 import type { ThemeDef } from './theme-catalog'
-import { SPOT_KINDS, fromHex, isAccentColor, isSpotKind, spotFor, toHex, type SpotKind } from './theme-engine'
+import { SPOT_KINDS, fit, fromHex, isAccentColor, isSpotKind, spotFor, toHex, type SpotKind } from './theme-engine'
 
 // The three kinds and their colorimetry are the engine's (`spotFor`), which also gives a spot to a theme that names none.
 export { SPOT_KINDS, isSpotKind, type SpotKind }
@@ -32,9 +32,27 @@ export interface ColorThemePick {
    * one out from the theme colour (the split complement). `null`: no spot.
    */
   readonly spot?: SpotKind | string | null
+  /**
+   * How the colour becomes the accent. `given` (the default): as it is, in light, and lifted in dark; the engine then
+   * only moves it as far as its contrast needs. `scheme`: only its hue and its saturation count, and the accent of each
+   * scheme is that hue where it reads best there (a lightness of 0.47 in light, 0.82 in dark, the saturation held in
+   * what a screen shows): the same accent comes from a pale or a deep shade of one colour, the way a suite of apps gives
+   * each app one colour and has them all read alike.
+   */
+  readonly accentAt?: 'given' | 'scheme' | undefined
+  /**
+   * The colour of the grounds (`#rrggbb`): only its hue counts, as a breath of tint in the grays of the page, the
+   * sidebar, the sheets and the lines, more in dark than in light. Absent: neutral grays.
+   */
+  readonly ground?: string | undefined
 }
 
 const gray = (L: number) => toHex({ L, C: 0, h: 0 })
+
+/** The accent of a hue in each scheme, for `accentAt: 'scheme'`: where it reads best as text and as a fill there. */
+const SCHEME_ACCENT = { light: { L: 0.47, C: 0.13 }, dark: { L: 0.82, C: 0.12 } } as const
+/** The most a ground's hue tints the grays, in each scheme: a breath, never a colour of its own. */
+const GROUND_TINT = { light: 0.004, dark: 0.02 } as const
 
 /** The spot colour a pick asks for, as `#rrggbb`, or nothing. */
 export function spotOf(pick: Pick<ColorThemePick, 'color' | 'spot'>): string | undefined {
@@ -61,15 +79,26 @@ export function colorTheme(pick: ColorThemePick): ThemeDef {
   // Never exactly zero: zero chroma would be a theme whose accent is the ink itself.
   const chroma = Math.max(p.C, 0.001)
   const spot = spotOf(pick)
+  // The grays, tinted by the ground's hue where there is one.
+  const g = isAccentColor(pick.ground) ? fromHex(pick.ground) : null
+  const tinted = (scheme: 'light' | 'dark') => (L: number) => (g && g.C >= 0.002 ? toHex(fit({ L, C: Math.min(g.C, GROUND_TINT[scheme]), h: g.h })) : gray(L))
+  const lightGray = tinted('light')
+  const darkGray = tinted('dark')
+  // The accent of each scheme: the colour as given (lifted in dark), or its hue where each scheme reads it best.
+  const atScheme = pick.accentAt === 'scheme' && p.C >= 0.02
+  const at = (scheme: 'light' | 'dark') => toHex(fit({ L: SCHEME_ACCENT[scheme].L, C: SCHEME_ACCENT[scheme].C, h: p.h }))
+  const lightAccent = atScheme ? at('light') : pick.color
+  const darkAccent = atScheme ? at('dark') : toHex({ L: 0.8, C: Math.min(p.C, 0.15), h: p.h })
+  const darkFill = atScheme ? darkAccent : toHex({ L: 0.62, C: p.C, h: p.h })
   return {
     id: pick.id, label: pick.label, hue: 80, chroma: 0, accent: [chroma, p.h], sidebar: 'tenue', palette: 'crisp',
     // No spot asked for by name (`null`) is said to the engine, which would otherwise work one out.
     ...(spot ? { spot } : pick.spot === null ? { spot: 'none' } : {}),
     surfaces: {
-      light: { paper: gray(0.988), sidebar: gray(0.965), raised: gray(1), line: gray(0.9), ink: gray(0.2), accent: pick.color, fill: pick.color },
+      light: { paper: lightGray(0.988), sidebar: lightGray(0.965), raised: gray(1), line: lightGray(0.9), ink: lightGray(0.2), accent: lightAccent, fill: lightAccent },
       dark: {
-        paper: gray(0.235), sidebar: gray(0.195), raised: gray(0.285), line: gray(0.33), ink: gray(0.92),
-        accent: toHex({ L: 0.8, C: Math.min(p.C, 0.15), h: p.h }), fill: toHex({ L: 0.62, C: p.C, h: p.h }),
+        paper: darkGray(0.235), sidebar: darkGray(0.195), raised: darkGray(0.285), line: darkGray(0.33), ink: darkGray(0.92),
+        accent: darkAccent, fill: darkFill,
       },
     },
   }

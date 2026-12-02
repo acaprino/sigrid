@@ -33,6 +33,16 @@
          "name": "spot",
          "type": "string | null",
          "doc": "The spot colour: one of the three proposals, or a colour of the user's own (`#rrggbb`). Absent: the engine works one out from the theme colour (the split complement). `null`: no spot."
+        },
+        {
+         "name": "accentAt",
+         "type": "\"given\" | \"scheme\"",
+         "doc": "How the colour becomes the accent. `given` (the default): as it is, in light, and lifted in dark; the engine then only moves it as far as its contrast needs. `scheme`: only its hue and its saturation count, and the accent of each scheme is that hue where it reads best there (a lightness of 0.47 in light, 0.82 in dark, the saturation held in what a screen shows): the same accent comes from a pale or a deep shade of one colour, the way a suite of apps gives each app one colour and has them all read alike."
+        },
+        {
+         "name": "ground",
+         "type": "string",
+         "doc": "The colour of the grounds (`#rrggbb`): only its hue counts, as a breath of tint in the grays of the page, the sidebar, the sheets and the lines, more in dark than in light. Absent: neutral grays."
         }
        ]
       }
@@ -444,6 +454,14 @@
      "about": "A row that scrolls sideways by itself while something is dragged near its left or right edge.",
      "also": [
       "useEdgeAutoScroll"
+     ]
+    },
+    {
+     "file": "src/internal/focus-current.ts",
+     "about": "Where the focus goes back to after a view changes or a dialog closes: the content of the frame, or the row a list,\na tree or a table holds as its own (the one Tab reaches: its roving stop). An app never looks for these by their\nattributes; it calls one of these with the region it means.",
+     "also": [
+      "focusContent",
+      "focusCurrent"
      ]
     },
     {
@@ -2543,6 +2561,11 @@
          "name": "hold",
          "type": "number | boolean",
          "doc": "Hold-to-confirm gesture for destructive or high-stakes actions: press and hold with pointer or Space/Enter for the duration (`true` = 900 ms, or milliseconds clamped to 250–5000 ms). Releasing early cancels without acting."
+        },
+        {
+         "name": "disabledReason",
+         "type": "string",
+         "doc": "Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in the Tab order and under the pointer (`aria-disabled`, not `disabled`), so the reason is read and shown as its hint; a press does nothing. Without `disabled` it is ignored."
         }
        ],
        "passesOn": true
@@ -3081,6 +3104,11 @@
         {
          "name": "children",
          "type": "React.ReactNode"
+        },
+        {
+         "name": "ref",
+         "type": "React.Ref<HTMLHeadingElement>",
+         "doc": "The element, for a page that puts the focus on its title when it opens (give it `tabIndex={-1}`)."
         }
        ],
        "passesOn": true
@@ -5467,6 +5495,11 @@
          "name": "hold",
          "type": "number | boolean",
          "doc": "Hold-to-confirm gesture for destructive or high-stakes actions: press and hold with pointer or Space/Enter for the duration (`true` = 900 ms, or milliseconds clamped to 250–5000 ms). Releasing early cancels without acting."
+        },
+        {
+         "name": "disabledReason",
+         "type": "string",
+         "doc": "Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in the Tab order and under the pointer (`aria-disabled`, not `disabled`), so the reason is read and shown as its hint; a press does nothing. Without `disabled` it is ignored."
         },
         {
          "name": "value",
