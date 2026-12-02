@@ -22,6 +22,8 @@
 // unlike `disabled`), ignores clicks and the pointer, and may show the caller's `loadingText` ("Saving…") in place of
 // its label. With `loadingText` the label and the loading text share one grid cell (`SwapLabel`), so the width is the
 // wider of the two before, during and after the wait.
+// One solid button in sight (R3): while an app is made, a region that shows two `default` buttons says so in the
+// console (internal/primary-actions.ts); nothing is counted in production.
 // Optical padding: a button with an icon before its words has 4px less padding on the icon's side, and one with an
 // icon after them 4px less on that side (`LEAD`, `TRAIL`). An icon is lighter than a word and has room of its own
 // inside its box, so with equal padding the words read as pushed off the middle; the side follows the direction of
@@ -35,6 +37,7 @@ import { useMotion, useMotionAllowed } from "../internal/motion"
 import { useInteractionBridge, type InteractionTone, type InteractionUndo, type SigridCommandId, type SigridCueId } from "../internal/interaction"
 import { useMergedRef } from "../lib/refs"
 import { SwapLabel } from "../internal/swap-label"
+import { trackPrimary } from "../internal/primary-actions"
 import { Icon } from "../icons"
 import { isGlyph } from "../internal/sigrid-icons"
 
@@ -313,7 +316,13 @@ function Button({
     },
     [motion]
   )
-  const ref = useMergedRef(gestures, outer)
+  // The one solid action of a region (R3): counted while the app is made (internal/primary-actions.ts).
+  const element = React.useRef<HTMLButtonElement | null>(null)
+  const ref = useMergedRef(gestures, element, outer)
+  React.useEffect(() => {
+    if (variant !== "default" || !element.current) return
+    return trackPrimary(element.current)
+  }, [variant])
   React.useEffect(() => {
     if (!motion || !el) return
     return motion.pressable(el, { ...(hoverScale === undefined ? {} : { hoverScale }), ...(tapScale === undefined ? {} : { tapScale }) })

@@ -64,7 +64,7 @@ people use. A later step never rescues an earlier one: a polished screen nobody 
 | 4 | Common region | `Panel`, the sheet, `ToolbarGroup`, `Inspector` | One region, one group. Never a region in a region in a region |
 | 4 | Uniform connectedness | `Steps` joins its dots with a line filled up to the current one | Draws no line between unrelated things |
 | 4 | Similarity | One look per role: the `Button` variants, `link` underlined at rest like a link in a text, `destructive` for a delete only | Uses one variant for one role on a screen: `outline` for the second action, `ghost` for the third |
-| 5 | Von Restorff: the odd one is seen | One solid button per view (R3); the accent kept for it and for where the person is (R2) | Has exactly one solid action per view, a dialog over it included |
+| 5 | Von Restorff: the odd one is seen | One solid button per view (R3); the accent kept for it and for where the person is (R2) | Has exactly one solid action per view, a dialog over it included. While the app is made, a region that shows two solid buttons says so in the console (`window.__sigridPrimaryActions`) |
 | 5 | Serial position: first and last are remembered | The `actions` region ends on the main action; the sidebar opens on the main views | Orders by hand with the two most used at the ends; a list sorted by its data keeps its sort |
 | 6 | Goal gradient | `Steps`, `Progress`, `ProgressSegments`, `ProgressRing` | Shows how far along and what is left on every step; counts work already done |
 | 6 | Zeigarnik: the unfinished stays in mind | `Steps` keeps done, current and to come apart; `OverflowList` says «+2» | Saves as people go; opens where they stopped; takes a finished list away |

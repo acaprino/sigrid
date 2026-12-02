@@ -81,6 +81,8 @@ export function Section({ id, title, note, icon, children }: { id: string; title
     <section
       id={id}
       data-showcase={id}
+      // A gallery, not a screen: its many solid buttons are not counted (R3; an app inside it is, in its own frame).
+      data-primary-free=""
       data-icon={icon}
       aria-labelledby={`${id}-title`}
       className={level === 1 ? 'scroll-mt-4 pt-2 pb-8' : 'scroll-mt-4 border-t border-line py-8'}

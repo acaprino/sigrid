@@ -116,6 +116,11 @@ timers or animations by hand:
   autocomplete and fail typecheck on typos (falling back to `string` when not augmented). `sigrid-check` also enables
   `command-with-onclick` by default to catch `<Button>` elements that pair `command` or `onAction` with a parallel
   `onClick` handler.
+- **One solid action in sight, watched while you build (R3)**: every solid `Button` (`variant="default"`) is counted in
+  its region (the screen's `AppShell`, a `Dialog`, a `Sheet`, a `Popover`, a notice; `data-primary-region` marks one of the
+  app's own). A region that shows two says so once in the console, with the names of the buttons, and
+  `window.__sigridPrimaryActions.conflicts()` gives the same to a test. Nothing is counted in production. Fix it by
+  making all but one `outline` or `ghost`; never silence it with `data-primary-free`, which is for a gallery of buttons.
 - **Inspectable by agents and tests (`window.__sigridInteractions`)**: while mounted, the bridge retains the last fifty
   events (`events()`) and unresolved command/cue bindings (`orphans()`), so Playwright and coding agents can assert
   keyboard → command → undo/cue chains directly.
@@ -194,8 +199,8 @@ It does not find, so read your own code for them:
 - a named class off the toolkit's scale: `rounded-xl` and above, `text-3xl` and above, `font-bold`, `font-serif`,
   `shadow-2xl`, `blur-*`, `animate-*`;
 - a number, a colour name or a font in an inline `style`;
-- a border and a shadow on the same element; more than one solid button on a screen; the accent where it does not
-  belong; a navigation row without an icon;
+- a border and a shadow on the same element; the accent where it does not belong; a navigation row without an icon
+  (more than one solid button in a region is said in the browser's console while the app runs, not by this check);
 - anything of the layout, the contrast as drawn and the states: those are looked at in a browser.
 
 A clean check is needed; it is not enough.
