@@ -118,7 +118,8 @@
 // - A flow that runs (a workflow, the states of a run). A thing says where it is with `state`: `running` (the dot of the
 //   theme's second colour, what is going on now), `waiting` (it waits for the person: the icon `waiting`, the warning
 //   colour), `failed` (the icon `error`, the destructive colour), `done` (the check, the success colour); each also by
-//   its word in the thing's name, never by its colour alone. Nothing loops: a thing that runs is still. The things that
+//   its word in the thing's name, never by its colour alone. The thing that runs also has the tint of that second
+//   colour, unless it is chosen: it is where the flow is now. Nothing loops: a thing that runs is still. The things that
 //   wait and the ones that failed are counted at the head of the canvas, under the field, each count a button that goes
 //   to the next of them (as the field's Enter goes to what it found); a row that is there only while there is one.
 //   In the graph mode a thing with an `actionLabel` («Run the build», «Approve», «Stop») has a button of that name, with
@@ -1164,6 +1165,11 @@ const STATE_MARKS = {
   failed: { icon: 'error', tone: 'text-destructive' },
   done: { icon: 'check', tone: 'text-success' },
 } as const satisfies Record<GraphState, { icon: IconName | null; tone: string }>
+/**
+ * The thing that runs is where the flow is now: the tint of the theme's second colour and its ink, as a `Badge` of that
+ * tone, so the eye finds it among the others. A chosen thing, or one of the path the app numbers, keeps the selection tint.
+ */
+const LIVE = 'bg-spot-soft text-spot-ink'
 /** The state of a thing, when it is one the canvas knows (a value from JavaScript that is not is no state). */
 const stateOf = (node: GraphNode): GraphState | undefined => (typeof node.state === 'string' && Object.prototype.hasOwnProperty.call(STATE_MARKS, node.state) ? node.state : undefined)
 
@@ -1253,6 +1259,7 @@ const Thing = React.memo(function Thing({ data }: NodeProps<Node<Drawn>>) {
   const has = data.children > 0
   const name = nameOf(node, steps, words)
   const tinted = data.chosen || steps !== undefined
+  const live = !tinted && stateOf(node) === 'running'
   React.useEffect(() => onDrawn(node.id), [onDrawn, node.id])
   return (
     <div
@@ -1274,6 +1281,7 @@ const Thing = React.memo(function Thing({ data }: NodeProps<Node<Drawn>>) {
         'group relative flex size-full cursor-default items-center rounded-md bg-raised text-ink shadow-sm',
         data.compact ? 'gap-1.5 px-2 text-xs' : 'gap-2 px-3 text-sm',
         tinted && 'bg-selected text-selected-ink',
+        live && LIVE,
         data.chosen && 'font-semibold',
         data.dim && 'opacity-40',
         FOCUS_RING,
@@ -1281,7 +1289,7 @@ const Thing = React.memo(function Thing({ data }: NodeProps<Node<Drawn>>) {
     >
       {/* Where a line arrives and where it leaves: in sight only where the user may draw one. */}
       <Handle type="target" position={direction === 'right' ? Position.Left : Position.Top} isConnectable={editable} className={cn(HANDLE, !editable && 'opacity-0')} />
-      <Face node={node} tinted={tinted} compact={data.compact} words={words} />
+      <Face node={node} tinted={tinted || live} compact={data.compact} words={words} />
       {steps ? <StepDots steps={steps} words={words} /> : null}
       {data.about ? (
         <span id={data.aboutId} hidden>
@@ -1330,6 +1338,7 @@ const Point = React.memo(function Point({ data }: NodeProps<Node<Drawn>>) {
   const described = React.useId()
   const { node, direction, editable, steps, onDrawn } = data
   const tinted = data.chosen || steps !== undefined
+  const live = !tinted && stateOf(node) === 'running'
   // One clear action: the plus on the choice alone, not on each of the several chosen.
   const add = editable && data.primary
   // Only a thing the app says it opens has a →, under the app's name for the action, and opens on a double press.
@@ -1376,11 +1385,12 @@ const Point = React.memo(function Point({ data }: NodeProps<Node<Drawn>>) {
           // Room at the end for the buttons that lie over it, and more with a finger, where each is 44px.
           ends === 4 ? 'pe-34 pointer-coarse:pe-47' : ends === 3 ? 'pe-26 pointer-coarse:pe-36' : ends === 2 ? 'pe-18 pointer-coarse:pe-25' : ends === 1 ? 'pe-10 pointer-coarse:pe-14' : data.compact ? 'pe-2' : 'pe-3',
           tinted && 'bg-selected text-selected-ink',
+          live && LIVE,
           data.chosen && 'font-semibold',
           FOCUS_RING,
         )}
       >
-        <Face node={node} tinted={tinted} compact={data.compact} words={words} />
+        <Face node={node} tinted={tinted || live} compact={data.compact} words={words} />
         {steps ? <StepDots steps={steps} words={words} /> : null}
         {/* The count of a closed thing of the tree mode, at the same place: read in the name. */}
         {!data.compact ? <Count value={hides} /> : null}
@@ -1413,7 +1423,7 @@ const Point = React.memo(function Point({ data }: NodeProps<Node<Drawn>>) {
                 }}
                 onDoubleClick={(event) => event.stopPropagation()}
                 onFocus={() => data.onFocus(node.id)}
-                className={cn(ON_THING, TOUCH, tinted ? 'text-selected-ink' : 'text-ink-mute hover:text-ink', FOCUS_RING)}
+                className={cn(ON_THING, TOUCH, tinted ? 'text-selected-ink' : live ? 'text-spot-ink' : 'text-ink-mute hover:text-ink', FOCUS_RING)}
               >
                 <Icon name={node.actionIcon ?? 'play'} />
               </button>
