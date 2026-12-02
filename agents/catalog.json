@@ -6810,6 +6810,68 @@
      "about": "A list of things to read and act on (messages, files, records): the content of the «list and detail» layout. Each\nrow has a title and, if the app has them, a second line under it, something before the title (an avatar, an icon), a\nshort fact at the end (a date, a size) and whatever else the caller adds there (a `Count`, a label).\nIt speaks the one language of every list of the toolkit:\n- the row the user chose has the selection tint, stronger text and a short accent bar at its start (R1), and under\n  the pointer a row takes a share of that tint;\n- a row not read yet has a dot in the theme's spot colour (the accent itself, in a theme with no second colour) before its title and the title in semibold (R2: unread is one of the\n  accent's places); the dot's slot stays when empty, so the titles line up;\n- a row is one line as tall as the density's row, or two lines; with a finger it is at least 44px.\nWith `animated` the share of the tint under the pointer is one background for the whole list, which follows the\npointer from row to row (`HoverFollow`); the chosen row keeps its own tint over it, and the keyboard's focus ring\nis the row's own, as without it.\nThe second line is a sentence (`description`), or short facts side by side (`facts`: a label with its dot, a project,\nthe day, a count of steps), which wrap rather than cut.\nA row is a button, or a link with `href`, so nothing in it is a control: a button cannot hold a button. A thing one\nboth ticks and opens (a task, a file to clean) carries its one control beside the button (`control`, at the start or\nthe end): the list item is then the row, with the tint, the bar and the hover, and the control and the button are\ntwo tab stops with their own names; a press on the control is the control's and never opens the row.\nThe rows of a navigation are `NavItem`: those are places, these are things.\nA row only to read (`plain`: what a dictation has caught so far, as it arrives) is the same row without the button:\nno press, no hover, no focus, not chosen; its words and facts are drawn the same.",
      "components": [
       {
+       "name": "ItemGroup",
+       "doc": "A group of rows in a list of things: the rows of one day, of one project, of one sender. Its heading is the small label over a group (the same as a group of the sidebar), with the colour or icon of the group before the name, the count after it, and the group's actions at the end, outside the button. With `collapsible` the heading folds and unfolds the rows (a button with `aria-expanded` that names them), and the arrow turns where motion is on. The attributes and handlers the app gives (a `data-*`, the handlers of a drop) go on the group's own element.",
+       "props": [
+        {
+         "name": "title",
+         "type": "string",
+         "required": true,
+         "doc": "The name of the group («Today», «Kitchen renovation»): its heading, and the name of the region for a screen reader."
+        },
+        {
+         "name": "level",
+         "type": "3 | 4 | 2",
+         "doc": "The level of its heading: 2 (the default) for a group of the page, 3 for a group inside a part."
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode",
+         "doc": "Before the name: the colour the person gave to it (a `Dot`) or an icon. Without one the slot stays, empty, so the names line up."
+        },
+        {
+         "name": "count",
+         "type": "string | number",
+         "doc": "How many things it holds, beside the name (a `Count`); nothing is drawn without it."
+        },
+        {
+         "name": "actions",
+         "type": "React.ReactNode",
+         "doc": "What is done to the whole group (a menu), at the end of its heading and outside the button that folds it."
+        },
+        {
+         "name": "collapsible",
+         "type": "boolean",
+         "doc": "The heading folds and unfolds the group."
+        },
+        {
+         "name": "defaultOpen",
+         "type": "boolean",
+         "doc": "A group that folds: open at first (the default) or folded, when the group keeps its own state."
+        },
+        {
+         "name": "open",
+         "type": "boolean",
+         "doc": "Open or folded, when the app keeps it."
+        },
+        {
+         "name": "onOpenChange",
+         "type": "((open: boolean) => void)"
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "The arrow turns and the rows glide when the reader folds or unfolds the group. Absent: as `MotionProvider` says."
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "doc": "The rows of the group: an `ItemList`. Not drawn while the group is folded."
+        }
+       ],
+       "passesOn": true
+      },
+      {
        "name": "ItemList",
        "props": [
         {
@@ -7059,6 +7121,7 @@
      ],
      "also": [
       "DEFAULT_EXIT_HOLD_MS",
+      "ItemGroupProps",
       "ItemListProps",
       "ItemRowData",
       "ItemRowProps",

@@ -22,7 +22,9 @@
 import * as React from "react"
 import { cn } from "../lib/utils"
 import { FOCUS_RING, FOCUS_RING_INSET } from "../lib/focus"
-import { ROW_CHOSEN, ROW_HOVER, ROW_HOVER_FOLLOWED } from "../lib/rows"
+import { GROUP_LABEL, ROW_CHOSEN, ROW_HOVER, ROW_HOVER_FOLLOWED } from "../lib/rows"
+import { useReveal } from "../internal/reveal"
+import { Count } from "../primitives/count"
 import { motionMs, useMotion, useMotionAllowed } from "../internal/motion"
 import { useInteraction } from "../internal/interaction"
 import { useWords } from "../words"
@@ -845,4 +847,92 @@ function SwipeRow({ start, end, touchOnly, disabled, children }: SwipeRowProps) 
   )
 }
 
-export { ItemList, ItemRow, SwipeRow }
+export type ItemGroupProps = Omit<React.HTMLAttributes<HTMLElement>, "className" | "style" | "title" | "children"> & {
+  /** The name of the group («Today», «Kitchen renovation»): its heading, and the name of the region for a screen reader. */
+  title: string
+  /** The level of its heading: 2 (the default) for a group of the page, 3 for a group inside a part. */
+  level?: 2 | 3 | 4 | undefined
+  /** Before the name: the colour the person gave to it (a `Dot`) or an icon. Without one the slot stays, empty, so the names line up. */
+  icon?: React.ReactNode
+  /** How many things it holds, beside the name (a `Count`); nothing is drawn without it. */
+  count?: number | string | undefined
+  /** What is done to the whole group (a menu), at the end of its heading and outside the button that folds it. */
+  actions?: React.ReactNode
+  /** The heading folds and unfolds the group. */
+  collapsible?: boolean | undefined
+  /** A group that folds: open at first (the default) or folded, when the group keeps its own state. */
+  defaultOpen?: boolean | undefined
+  /** Open or folded, when the app keeps it. */
+  open?: boolean | undefined
+  onOpenChange?: ((open: boolean) => void) | undefined
+  /** The arrow turns and the rows glide when the reader folds or unfolds the group. Absent: as `MotionProvider` says. */
+  animated?: boolean | undefined
+  /** The rows of the group: an `ItemList`. Not drawn while the group is folded. */
+  children?: React.ReactNode
+}
+
+/**
+ * A group of rows in a list of things: the rows of one day, of one project, of one sender. Its heading is the small
+ * label over a group (the same as a group of the sidebar), with the colour or icon of the group before the name, the
+ * count after it, and the group's actions at the end, outside the button. With `collapsible` the heading folds and
+ * unfolds the rows (a button with `aria-expanded` that names them), and the arrow turns where motion is on. The
+ * attributes and handlers the app gives (a `data-*`, the handlers of a drop) go on the group's own element.
+ */
+function ItemGroup({ title, level = 2, icon, count, actions, collapsible = false, defaultOpen = true, open: held, onOpenChange, animated, children, ...rest }: ItemGroupProps) {
+  const motion = useMotion(animated)
+  const [own, setOwn] = React.useState(defaultOpen)
+  const shown = !collapsible || (held ?? own)
+  const reveal = useReveal(shown)
+  const headingId = React.useId()
+  const bodyId = React.useId()
+  const Heading = `h${level}` as "h2" | "h3" | "h4"
+  const toggle = () => {
+    reveal.pressed()
+    if (held === undefined) setOwn(!shown)
+    onOpenChange?.(!shown)
+  }
+  const arrow = <Icon name="chevron" className="size-3.5" />
+  const name = (
+    <>
+      <span aria-hidden="true" data-slot="item-group-icon" className="inline-flex size-4 shrink-0 items-center justify-center">
+        {icon}
+      </span>
+      <span className="min-w-0 truncate">{title}</span>
+      {count === undefined ? null : <Count value={count} />}
+    </>
+  )
+  return (
+    <section {...rest} aria-labelledby={headingId} data-slot="item-group" data-open={shown ? "" : undefined} className="flex min-w-0 flex-col gap-0.5">
+      <div data-slot="item-group-heading" className="flex min-h-(--control-xs) items-center gap-1 text-ink-mute pointer-coarse:min-h-11">
+        <Heading id={headingId} className={cn("flex min-w-0 flex-1", GROUP_LABEL)}>
+          {collapsible ? (
+            <button type="button" aria-expanded={shown} aria-controls={bodyId} onClick={toggle} className={cn("flex min-h-(--control-xs) min-w-0 flex-1 cursor-default items-center gap-2 rounded-md px-3 text-start hover:text-ink pointer-coarse:min-h-11", FOCUS_RING_INSET)}>
+              {name}
+              {motion ? (
+                <motion.Turn key={reveal.changes} open={shown}>
+                  {arrow}
+                </motion.Turn>
+              ) : (
+                <span aria-hidden="true" className={cn("inline-flex", shown && "rotate-90")}>
+                  {arrow}
+                </span>
+              )}
+            </button>
+          ) : (
+            <span className="flex min-w-0 flex-1 items-center gap-2 px-3">{name}</span>
+          )}
+        </Heading>
+        {actions === undefined || actions === null || actions === false ? null : (
+          <span data-slot="item-group-actions" className="flex shrink-0 items-center gap-1 pe-1.5">
+            {actions}
+          </span>
+        )}
+      </div>
+      <div id={bodyId} data-slot="item-group-rows" hidden={!shown} {...reveal.attrs}>
+        {children}
+      </div>
+    </section>
+  )
+}
+
+export { ItemGroup, ItemList, ItemRow, SwipeRow }
