@@ -22,6 +22,7 @@ import { BACKDROP, BASE_THEME, DEFAULT_MOTION_FEEL, DEFAULT_MOTION_SETTINGS, typ
 import { Logo, Badge, Button, Avatar, Checkbox, Card as SampleCard, Cluster, Column, Dot, Heading, Separator, Text, Slider, Progress, ProgressRing, ProgressSegments, Loading, Skeleton, Count, Switch, Tabs, TabsContent, TabsList, TabsTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Icon, Input, Kbd, Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, RadioGroup, RadioGroupItem, Select, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Shortcut, Textarea, Thumbnail, ToggleGroup, ToggleGroupItem, Tooltip, isIconName, type IconName } from '../src/primitives'
 import { FrameSurface, type FrameSurfaceHandle, type FrameSize, ConfirmDialog, Message, Reasoning, Suggestions, ToolCall, CALENDAR_WORDS, Calendar, Combobox, SearchField, CopyButton, Disclosure, InputGroup, InputGroupButton, InputGroupText, ItemList, ItemRow, OverflowList, DescriptionList, SettingRow, Steps, type StepItem, FormField, ChipsInput, DateField, DateRangeField, dayPicks, rangePicks, DateTimeField, Dialog, DurationField, Empty, Note, MarkdownBlocks, InlineMarkdown, Swatches, Toasts, type DateRange, type ToastItem } from '../src/components'
 import { AppShell, DocumentTab, DocumentTabs, ToolbarTab, ToolbarTabs, Inspector, DrawerButton, SidebarRow, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator, ToolbarSpacer, ToolbarTitle, WindowControls, Sidebar, SidebarGroup, NavItem, NavList, AppShellContext } from '../src/layout'
+import { FileMap, Treemap } from '../src/assemblies/Treemap'
 import { AgentSteering, type SteeringNote, type SteeringStep, AuthForm, type AuthMode, Lightbox, Wizard, AttachmentMarks, Chat, type ChatMessage, CommandPalette, CommandsProvider, Conversation, PromptInput, SwipeDeck, AttachmentViewer, AttachmentsSection, ThemeGallery, ColorMatch, useCommandKey, useCommandPalette, TonePresetChoice, Tree, type AttachmentView, type KeptMotion, type TreeNode } from '../src/assemblies'
 import { GuidelinesView, PhilosophyView, PracticesView } from './guide'
 import { PhoneLayouts } from './phone'
@@ -2982,6 +2983,60 @@ const SETUP_STEPS = [
   { id: 'check', label: 'Check', title: 'Check and start' },
 ]
 
+const LANGUAGES = [
+  { id: 'ts', label: 'TypeScript', value: 412 },
+  { id: 'py', label: 'Python', value: 268 },
+  { id: 'rs', label: 'Rust', value: 143 },
+  { id: 'md', label: 'Markdown', value: 96 },
+  { id: 'json', label: 'JSON', value: 71 },
+  { id: 'css', label: 'CSS', value: 38 },
+  { id: 'yaml', label: 'YAML', value: 22 },
+  { id: 'sh', label: 'Shell', value: 9 },
+  { id: 'toml', label: 'TOML', value: 6 },
+  { id: 'sql', label: 'SQL', value: 4 },
+]
+
+const REPO_FILES = [
+  ['viewer/app/model.ts', 604, 'TypeScript'], ['viewer/app/premap-screen.tsx', 260, 'TypeScript'], ['viewer/app/premap.ts', 233, 'TypeScript'], ['viewer/app/plan.ts', 230, 'TypeScript'],
+  ['viewer/app/main.tsx', 187, 'TypeScript'], ['viewer/app/commands.ts', 185, 'TypeScript'], ['viewer/app/graph-screen.tsx', 183, 'TypeScript'], ['viewer/app/project-screen.tsx', 177, 'TypeScript'],
+  ['viewer/pipeline/data.ts', 183, 'TypeScript'], ['viewer/pipeline/tree.ts', 104, 'TypeScript'], ['viewer/pipeline/main.tsx', 81, 'TypeScript'], ['viewer/index.html', 24, 'HTML'],
+  ['daodan/scan/files.py', 412, 'Python'], ['daodan/scan/read.py', 388, 'Python'], ['daodan/scan/stack.py', 301, 'Python'], ['daodan/graph/assemble.py', 520, 'Python'],
+  ['daodan/graph/calls.py', 344, 'Python'], ['daodan/graph/entries.py', 190, 'Python'], ['daodan/server.py', 260, 'Python'], ['daodan/cli.py', 140, 'Python'],
+  ['apps/desktop/src-tauri/src/main.rs', 310, 'Rust'], ['apps/desktop/src-tauri/src/window.rs', 150, 'Rust'], ['apps/desktop/src-tauri/tauri.conf.json', 60, 'JSON'],
+  ['tests/test_scan.py', 280, 'Python'], ['tests/test_graph.py', 240, 'Python'], ['docs/pipeline.md', 180, 'Markdown'], ['docs/setup.md', 90, 'Markdown'],
+  ['README.md', 120, 'Markdown'], ['pyproject.toml', 48, 'TOML'], ['LICENSE', 21, 'Text'],
+].map(([path, size, kind]) => ({ path: path as string, size: size as number, kind: kind as string }))
+
+function Treemaps() {
+  const [chosen, setChosen] = React.useState<string | null>('py')
+  const [file, setFile] = React.useState<string | null>('viewer/app/model.ts')
+  const files = (value: number) => `${value} files`
+  return (
+    <Section id="treemap" title="Treemap" note="A whole and the weight of its parts: each part is a tile whose area is its share. For many parts of very different weight, where a pie has too many slices. The colours are Sigrid's: each part takes one of the eighteen tints, on the quiet steps of its scale in the page's scheme and tone, so no tile is a saturated block and all weigh the same to the eye. A tile too small for its name shows none: every part is in the legend and in a tooltip. The parts beyond maxItems are one neutral tile, Other. With onSelect a tile is a button. Nothing moves.">
+      <Row label="the files of a repository by language: a tile is a button">
+        <div className="w-full max-w-2xl">
+          <Treemap aria-label="Files by language" items={LANGUAGES} formatValue={files} selected={chosen} onSelect={setChosen} />
+        </div>
+      </Row>
+      <Row label="in a narrow place, the smallest parts together">
+        <div className="w-72">
+          <Treemap aria-label="Files by language, narrow" items={LANGUAGES} formatValue={files} maxItems={5} height={200} />
+        </div>
+      </Row>
+      <Row label="FileMap: the files of a repository, in the frames of their folders and the tints of their kinds">
+        <div className="w-full max-w-3xl">
+          <FileMap aria-label="Repository" files={REPO_FILES} formatValue={(lines) => `${lines} lines`} selected={file} onSelect={setFile} />
+        </div>
+      </Row>
+      <Row label="no data">
+        <div className="w-72">
+          <Treemap aria-label="Nothing" items={[]} height={120} />
+        </div>
+      </Row>
+    </Section>
+  )
+}
+
 const STEERING_PLAN: SteeringStep[] = [
   { id: 'list', label: 'List the files', status: 'done', meta: '4 s' },
   { id: 'read', label: 'Read the code', status: 'running', meta: '212 of 640', progress: 33, notes: [{ id: 'n0', text: 'Leave the generated folders out.' }] },
@@ -4165,6 +4220,7 @@ function ShowcaseShell({
     toolbar: <Toolbars animated={animated} />,
     chat: <ChatParts />,
     'agent-steering': <Steering animated={animated} />,
+    treemap: <Treemaps />,
     wizard: <Wizards animated={animated} />,
     'auth-form': <AuthForms animated={animated} />,
     lightbox: <Lightboxes animated={animated} />,

@@ -2275,7 +2275,7 @@
         },
         {
          "name": "chart",
-         "type": "{ readonly empty: string; readonly seriesSummary: (series: number, points: number) => string; }",
+         "type": "{ readonly empty: string; readonly seriesSummary: (series: number, points: number) => string; readonly other: string; readonly share: (name: string, value: string, percent: string) => string; }",
          "required": true,
          "doc": "What a chart says when it has no data or describes itself to screen readers."
         },
@@ -2500,7 +2500,7 @@
         },
         {
          "name": "chart",
-         "type": "Partial<{ readonly empty: string; readonly seriesSummary: (series: number, points: number) => string; }>",
+         "type": "Partial<{ readonly empty: string; readonly seriesSummary: (series: number, points: number) => string; readonly other: string; readonly share: (name: string, value: string, percent: string) => string;…",
          "doc": "What a chart says when it has no data or describes itself to screen readers."
         },
         {
@@ -15319,6 +15319,204 @@
       "PieChartProps",
       "RadialGaugeProps",
       "selectEvenlySpacedItems"
+     ]
+    },
+    {
+     "file": "src/assemblies/Treemap.tsx",
+     "about": "A whole and the weight of its parts, as a map of tiles: each part is a rectangle whose area is its share (the\nlanguages of a repository by their files, the folders of a disk by their size, a budget by its entries). It reads\nwell where the parts are many and of very different weight, where a pie has too many slices and a bar chart too\nmany rows. It needs nothing of Recharts: the tiles are laid out here (squarified, so they stay close to squares)\nand drawn as the page's own elements.\nThe colours are Sigrid's, never the app's (R10, R11): each part takes a tint of the eighteen (`hue`, or the next\nfree one), drawn on the quiet steps of that tint's twelve-step scale in the page's scheme and the chart's tone: a\ntile is the background of a component (step 3; step 4 under the pointer, step 5 chosen), its words the tint's own\nink (step 12), so every tile has the same weight to the eye and the map stays calm. Never a saturated block.\nThe parts are drawn largest first; those beyond `maxItems` are one neutral tile, «Other». A tile too small for its\nname shows none: a line under the map says the part under the pointer or with the focus, whole, and the legend\n(an 8px dot, the name, the figures) holds every tint. For screen readers the map is a list, each part read whole\n(«Python: 412 files, 38%»). With `onSelect` a tile is a button, and the chosen one is pressed.\nTwo things make it the map of a tree of things: a part's `group` (the folder it is in) draws the parts of one group\ntogether in a quiet frame with the group's name, the frames themselves sized by what they hold; a part's `kind`\n(its language, its type) gives one tint to every part of that kind, and the legend then lists the kinds with their\nweight. `FileMap` is that map for the files of a repository, from their paths.\nNothing moves.",
+     "components": [
+      {
+       "name": "FileMap",
+       "doc": "The files of a repository as a map: a tile for each file, as large as its weight, in the frame of its folder and in the tint of its kind. `selected` and `onSelect` speak of a file by its path.",
+       "props": [
+        {
+         "name": "tone",
+         "type": "\"balanced\" | \"calm\" | \"vivid\"",
+         "doc": "The tone the tints are drawn in. `vivid` by default, as the other charts."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "height",
+         "type": "number",
+         "doc": "The height of the map, in pixels. 240 by default."
+        },
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true,
+         "doc": "The name of the map («Files by language»)."
+        },
+        {
+         "name": "onSelect",
+         "type": "((id: string) => void)",
+         "doc": "With it each tile is a button; the tile of the others («Other») is not."
+        },
+        {
+         "name": "selected",
+         "type": "string | null",
+         "doc": "The chosen part, by its `id`: its tile is pressed."
+        },
+        {
+         "name": "formatValue",
+         "type": "((value: number) => string)",
+         "doc": "A value as the reader sees it («412 files», «1.2 MB»). Absent: the number."
+        },
+        {
+         "name": "showLegend",
+         "type": "boolean",
+         "doc": "The list under the map: every part with its value and its share, or every kind when the parts have one. On by default."
+        },
+        {
+         "name": "files",
+         "type": "readonly FileMapFile[]",
+         "required": true,
+         "doc": "The files, in any order."
+        },
+        {
+         "name": "depth",
+         "type": "number",
+         "doc": "How many levels of folders group the files: 2 by default («src/lib»). 0 draws no frame."
+        },
+        {
+         "name": "maxItems",
+         "type": "number",
+         "doc": "How many files have a tile of their own; the smaller ones are one tile in their folder. 300 by default."
+        }
+       ]
+      },
+      {
+       "name": "Treemap",
+       "doc": "A whole and the weight of its parts, as a map of tiles in Sigrid's tints, with a legend of every part or kind.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true,
+         "doc": "The name of the map («Files by language»)."
+        },
+        {
+         "name": "items",
+         "type": "readonly TreemapItem[]",
+         "required": true,
+         "doc": "The parts, in any order: they are drawn largest first."
+        },
+        {
+         "name": "formatValue",
+         "type": "((value: number) => string)",
+         "doc": "A value as the reader sees it («412 files», «1.2 MB»). Absent: the number."
+        },
+        {
+         "name": "maxItems",
+         "type": "number",
+         "doc": "How many parts have a tile of their own; the smaller ones are one tile, «Other» (one in each group). 12 by default."
+        },
+        {
+         "name": "selected",
+         "type": "string | null",
+         "doc": "The chosen part, by its `id`: its tile is pressed."
+        },
+        {
+         "name": "onSelect",
+         "type": "((id: string) => void)",
+         "doc": "With it each tile is a button; the tile of the others («Other») is not."
+        },
+        {
+         "name": "tone",
+         "type": "\"balanced\" | \"calm\" | \"vivid\"",
+         "doc": "The tone the tints are drawn in. `vivid` by default, as the other charts."
+        },
+        {
+         "name": "showLegend",
+         "type": "boolean",
+         "doc": "The list under the map: every part with its value and its share, or every kind when the parts have one. On by default."
+        },
+        {
+         "name": "height",
+         "type": "number",
+         "doc": "The height of the map, in pixels. 240 by default."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "FileMapFile",
+       "doc": "One file of a `FileMap`.",
+       "fields": [
+        {
+         "name": "path",
+         "type": "string",
+         "required": true,
+         "doc": "Its path from the root, with `/` between the folders («src/lib/session.ts»). A path given twice is drawn once."
+        },
+        {
+         "name": "size",
+         "type": "number",
+         "required": true,
+         "doc": "Its weight: lines, bytes, whatever the app counts."
+        },
+        {
+         "name": "kind",
+         "type": "string",
+         "doc": "What it is (its language, its type): the files of one kind share a tint. Absent: its extension."
+        }
+       ]
+      },
+      {
+       "name": "TreemapItem",
+       "doc": "One part of the whole of a `Treemap`.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "The name of the part."
+        },
+        {
+         "name": "value",
+         "type": "number",
+         "required": true,
+         "doc": "Its weight: the area of its tile. A part that weighs nothing, or less, is not drawn."
+        },
+        {
+         "name": "hue",
+         "type": "\"red\" | \"coral\" | \"orange\" | \"brown\" | \"amber\" | \"lime\" | \"green\" | \"emerald\" | \"teal\" | \"turquoise\" | \"blue\" | \"slate\" | \"indigo\" | \"violet\" | \"orchid\" | \"magenta\" | \"pink\" | \"burgundy\"",
+         "doc": "One of Sigrid's eighteen tints, by name. Absent: the next one no other part asked for."
+        },
+        {
+         "name": "kind",
+         "type": "string",
+         "doc": "What the part is (a language, a type): the parts of one kind share a tint, and the legend lists the kinds. Absent: a tint of its own."
+        },
+        {
+         "name": "group",
+         "type": "string",
+         "doc": "What holds the part (a folder): the parts of one group are drawn together in a frame with this name."
+        },
+        {
+         "name": "detail",
+         "type": "string",
+         "doc": "Its whole name, where `label` is the short one (a file's path): read by screen readers and in the line under the map."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "FileMapProps",
+      "layoutTreemap",
+      "TreemapProps"
      ]
     }
    ]

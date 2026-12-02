@@ -459,6 +459,8 @@ Imago's `imago-shell` crate does these for Tauri on Windows.
   that failed can be taken up again from there (`onStepRetry`: «Retry from here»), and `content` holds what the app
   has to say of a step. In a narrow place (a sidebar, a phone) the row keeps every step in sight as a small dot of its
   state, with the current one whole and its name under the row.
+- The weight of the parts of a whole, many and of very different size (the languages of a repository, its files by
+  folder): `Treemap` or `FileMap` (`/chart`). A few parts are a `PieChart` or a `BarChart`.
 - An agent at work that takes instructions while it runs: `AgentSteering` (`/assemblies`), the plan with the notes
   that wait for its next step and the field they are written in. A task that takes none is `Steps` alone.
 - One thing with a size (a file, an export): `Progress` under its name, with the speed or the size beside the name; at
