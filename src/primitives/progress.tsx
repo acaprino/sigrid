@@ -92,8 +92,9 @@ function ownColor(color: string | undefined, mood: Mood): { own: boolean; attrs:
   const attrs = mood === "error" ? {} : ownColorAttrs(color)
   return { own: hasOwnColor(attrs), attrs }
 }
-const OWN_FILL = "bg-(--mark-dot)"
-const OWN_STROKE = "stroke-(--mark-dot)"
+// The accent's tokens, which the part reads from its own colour (`theme.css`): they hold when it is full too.
+const OWN_FILL = "bg-primary"
+const OWN_STROKE = "stroke-primary"
 
 const TRACK = "bg-ink/6"
 

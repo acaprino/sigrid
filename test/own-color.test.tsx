@@ -6,6 +6,7 @@ import { render, screen } from '@testing-library/react'
 import type * as React from 'react'
 import { describe, expect, test } from 'vitest'
 import { COLORS, hueScale } from '../src'
+import { hueFill } from '../src/hues'
 import { Sparkline, Steps } from '../src/components'
 import { Badge, Button, Checkbox, LevelMeter, RadioGroup, RadioGroupItem, Slider, Switch } from '../src/primitives'
 
@@ -36,12 +37,12 @@ describe('a colour of its own', () => {
     test(`${name}: a tint by its name or its colour of the palette, any other colour as given, and what is not a colour is left out`, () => {
       const { container, rerender } = render(draw('blue'))
       const root = () => container.querySelector(`[data-slot="${slot}"]`) as HTMLElement
-      const blue = hueScale('blue', 'vivid', 'light')
+      const blue = hueFill('blue', 'vivid')
       expect(root().getAttribute('data-own-color')).toBe('hue')
       expect(root().getAttribute('data-hue')).toBe('blue')
-      expect(root().style.getPropertyValue('--own-fill-l')).toBe(blue.steps[8])
+      expect(root().style.getPropertyValue('--own-fill-l')).toBe(blue.fill)
       expect(root().style.getPropertyValue('--own-on-l')).toBe(blue.on)
-      expect(root().style.getPropertyValue('--own-fill-d')).toBe(hueScale('blue', 'vivid', 'dark').steps[8])
+      expect(root().style.getPropertyValue('--own-text-d')).toBe(hueScale('blue', 'vivid', 'dark').steps[10])
       expect(root().style.getPropertyValue('--mark-dot')).toBe('')
       expect(container.querySelector('[color]')).toBeNull()
 

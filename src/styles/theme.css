@@ -509,11 +509,10 @@
   [data-mark-hue="18"] { --mark-dot: var(--color-mark-18); }
   /* A part with a colour of its own (`ownColorAttrs` in `internal/own-color.ts`; the owner, 2026-12-02): inside it the
      accent's tokens are read from that colour, so its classes stay as they are.
-     A tint of the toolkit's colour system (`data-own-color="hue"`): the steps of its Vivid scale, which the part
-     carries for the two schemes (`--own-*-l`, `--own-*-d`): the fill (step 9), the fill under the pointer (10), the tint
-     as text (11), its soft background (3) and the label that reads on the fill. */
+     A tint of the toolkit's colour system (`data-own-color="hue"`), in its Vivid tone, which the part carries for the
+     two schemes (`--own-*-l`, `--own-*-d`): the fill, the fill under the pointer and the label that reads on them
+     (`hueFill`), the tint as text (step 11 of its scale) and its soft background (step 3). */
   [data-own-color="hue"] {
-    --mark-dot: var(--own-fill-l);
     --color-primary: var(--own-fill-l);
     --color-accent-hover: var(--own-hover-l);
     --color-accent: var(--own-text-l);
@@ -521,7 +520,6 @@
     --color-primary-foreground: var(--own-on-l);
   }
   [data-scheme="dark"] [data-own-color="hue"] {
-    --mark-dot: var(--own-fill-d);
     --color-primary: var(--own-fill-d);
     --color-accent-hover: var(--own-hover-d);
     --color-accent: var(--own-text-d);
@@ -530,7 +528,6 @@
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-scheme]) [data-own-color="hue"] {
-      --mark-dot: var(--own-fill-d);
       --color-primary: var(--own-fill-d);
       --color-accent-hover: var(--own-hover-d);
       --color-accent: var(--own-text-d);

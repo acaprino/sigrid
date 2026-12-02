@@ -3,16 +3,16 @@
 // `data-own-color`, and `theme.css` then reads the accent's tokens from that colour inside the part (`--color-primary`,
 // its hover, its soft tint, the accent as text and the text on the fill), so the part's own classes stay as they are.
 // The colours are the toolkit's own colour system (`hueScale`, hues.ts): a tint by its name (`red`, `amber`, `blue`…,
-// `HUE_NAMES`) or by its colour of the palette (`COLORS`) is drawn in the Vivid tone, on the steps the engine's roles
-// sit on: step 9 the fill, 10 the fill under the pointer, 11 the tint as text, 3 its soft background, and the label
-// that reads on the fill. Each holds its contrast in light and in dark, as a chart's series do. The two schemes are
+// `HUE_NAMES`) or by its colour of the palette (`COLORS`) is drawn in the Vivid tone: the fill is the named colour at
+// its own lightness, with its hover and the label that reads on it (`hueFill`: an amber stays an amber, with dark
+// words on it); the tint as text and its soft background are steps 11 and 3 of its scale. The two schemes are
 // written on the root as variables and `theme.css` takes the one of the scheme in sight, so no part waits for a
 // script to know the scheme. Any other `#rrggbb` is carried as given (`--mark-dot`): its hover, its tint and its text
 // are mixed from it in the stylesheet, and holding its contrast is then the app's. What is not a colour is left out:
 // the part is drawn in the accent, as without it.
 import type * as React from 'react'
 import { colorHue } from '../colors'
-import { HUE_NAMES, hueScale, isHueName, type HueName } from '../hues'
+import { HUE_NAMES, hueFill, hueScale, isHueName, type HueName } from '../hues'
 
 const HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/
 
@@ -29,13 +29,14 @@ function hueVariables(hue: HueName): React.CSSProperties {
   const known = SCALES.get(hue)
   if (known) return known
   const vars: Record<string, string> = {}
+  const made = hueFill(hue, 'vivid')
   for (const [scheme, end] of [['light', 'l'], ['dark', 'd']] as const) {
     const scale = hueScale(hue, 'vivid', scheme)
-    vars[`--own-fill-${end}`] = scale.steps[8]!
-    vars[`--own-hover-${end}`] = scale.steps[9]!
+    vars[`--own-fill-${end}`] = made.fill
+    vars[`--own-hover-${end}`] = made.hover
+    vars[`--own-on-${end}`] = made.on
     vars[`--own-text-${end}`] = scale.steps[10]!
     vars[`--own-soft-${end}`] = scale.steps[2]!
-    vars[`--own-on-${end}`] = scale.on
   }
   SCALES.set(hue, vars as React.CSSProperties)
   return vars as React.CSSProperties

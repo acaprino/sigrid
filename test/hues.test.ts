@@ -3,6 +3,7 @@
 import { expect, test } from 'vitest'
 import { COLORS, COLOR_NAMES, HUE_NAMES, TONE_PRESETS, grayScale, hueColor, hueScale, isHueName, namedTheme, presetTone, tokensFor, type HueScale } from '../src'
 import { contrast, fromHex, luminance, toneChroma } from '../src/theme-engine'
+import { hueFill } from '../src/hues'
 
 const SCHEMES = ['light', 'dark'] as const
 const HEX = /^#[0-9a-f]{6}$/
@@ -84,6 +85,22 @@ test('a scale is twelve colours, and steps 1 to 8 go one way: darker in light, l
       else expect(lum[i]!, `${at}: step ${i + 1}`).toBeGreaterThan(lum[i - 1]!)
     }
   }
+})
+
+test('the fill of a coloured part keeps its label easy to read: it never moves towards it, and a light tint stays light', () => {
+  for (const hue of HUE_NAMES) {
+    for (const tone of TONE_PRESETS) {
+      const made = hueFill(hue, tone)
+      for (const hex of [made.fill, made.hover, made.on]) expect(hex, `${hue} ${tone}`).toMatch(HEX)
+      expect(least(made.on, [made.fill, made.hover]), `${hue} ${tone}: label`).toBeGreaterThanOrEqual(4.5)
+    }
+  }
+  // Amber, the tint the owner could not read (2026-12-02): dark words on a fill that is still light, far above the least.
+  const amber = hueFill('amber', 'vivid')
+  expect(luminance(amber.on)).toBeLessThan(0.05)
+  expect(luminance(amber.fill)).toBeGreaterThan(luminance(hueScale('amber', 'vivid', 'light').steps[8]!))
+  expect(contrast(amber.on, amber.fill)).toBeGreaterThanOrEqual(7)
+  expect(hueFill('blue', 'vivid')).toEqual(hueFill('blue', 'vivid'))
 })
 
 test('every scale holds the thresholds its steps are for', () => {

@@ -4,6 +4,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { COLORS, WordsProvider, hueScale } from '../src'
+import { hueFill } from '../src/hues'
 import { Icon, Progress, ProgressRing, ProgressSegments } from '../src/primitives'
 
 /** The drawing of Sigrid's `error` at the size given: the one look of a failure, in a `Note`, a toast and a step too. */
@@ -216,8 +217,8 @@ describe('a colour of its own', () => {
     const root = () => container.querySelector('[data-slot="progress"]') as HTMLElement
     expect(root().getAttribute('data-own-color')).toBe('hue')
     expect(root().getAttribute('data-hue')).toBe('red')
-    expect(root().style.getPropertyValue('--own-fill-l')).toBe(hueScale('red', 'vivid', 'light').steps[8])
-    expect(root().style.getPropertyValue('--own-fill-d')).toBe(hueScale('red', 'vivid', 'dark').steps[8])
+    expect(root().style.getPropertyValue('--own-fill-l')).toBe(hueFill('red', 'vivid').fill)
+    expect(root().style.getPropertyValue('--own-text-d')).toBe(hueScale('red', 'vivid', 'dark').steps[10])
     rerender(<Progress aria-label="Proteins" value={50} max={132} color={COLORS[0]} />)
     expect(root().getAttribute('data-hue')).toBe('red')
   })
