@@ -15,7 +15,8 @@ import { cn } from "../lib/utils"
 import { FOCUS_RING_INSET } from "../lib/focus"
 import { ROW_HOVER } from "../lib/rows"
 import { useMergedRef } from "../lib/refs"
-import { motionMs, useMotionAllowed } from "../internal/motion"
+import { motionMs, moveMs, useMotionAllowed } from "../internal/motion"
+import { MOTION_TIMING } from "../internal/motion-registry"
 import { useStagedItems } from "../internal/staged-list"
 import { useWords } from "../words"
 
@@ -74,9 +75,7 @@ export type TableBodyProps = React.ComponentProps<"tbody"> & {
   exitHoldMs?: number | undefined
 }
 
-const TABLE_EXIT_LEAVE_MS = 150
-const TABLE_EXIT_HOLD_MS = 220
-const TABLE_EXIT_COLLAPSE_MS = 200
+const TABLE_EXIT_HOLD_MS = MOTION_TIMING.gap.table
 
 function collectTableRows(children: React.ReactNode): { key: string; element: React.ReactElement<Record<string, unknown>> }[] | null {
   const out: { key: string; element: React.ReactElement<Record<string, unknown>> }[] = []
@@ -117,9 +116,10 @@ function ExitingTableRow({
   doneRef.current = onDone
 
   React.useEffect(() => {
-    const leaveMs = motionMs(TABLE_EXIT_LEAVE_MS)
-    const pauseMs = holdMs > 0 ? motionMs(holdMs) : 0
-    const collapseMs = motionMs(TABLE_EXIT_COLLAPSE_MS)
+    // The row leaves in the time of `row-exit` and the gap closes in the time of `row-close` (the registry's, 0 for one the person turned off); the place stays empty in between only where the gap is seen closing.
+    const leaveMs = moveMs("row-exit")
+    const collapseMs = moveMs("row-close")
+    const pauseMs = holdMs > 0 && collapseMs > 0 ? motionMs(holdMs) : 0
     let t2: ReturnType<typeof setTimeout> | null = null
     let t3: ReturnType<typeof setTimeout> | null = null
     const t1 = setTimeout(() => {

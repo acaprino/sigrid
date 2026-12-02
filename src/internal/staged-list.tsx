@@ -2,12 +2,11 @@
 // (AttachmentsSection, FilterPopover): fades the removed row while holding its exact height for a brief calm beat,
 // then smoothly collapses height + gap so surviving rows glide up together. Zero DOM change when motion is off.
 import * as React from "react"
-import { motionMs } from "./motion"
+import { motionMs, moveMs } from "./motion"
+import { MOTION_TIMING } from "./motion-registry"
 
 /** Quick empty-slot pause (ms, at pace 1) for compact lists (attachments, filter rules). */
-export const QUICK_EXIT_HOLD_MS = 180
-const LEAVE_MS = 150
-const COLLAPSE_MS = 200
+export const QUICK_EXIT_HOLD_MS = MOTION_TIMING.gap.quick
 
 export type StagedItem<T> = {
   key: string
@@ -119,9 +118,10 @@ export function StagedExitBox({
   }, [])
 
   React.useEffect(() => {
-    const leaveMs = motionMs(LEAVE_MS)
-    const pauseMs = holdMs > 0 ? motionMs(holdMs) : 0
-    const collapseMs = motionMs(COLLAPSE_MS)
+    // The row leaves in the time of `row-exit` and the gap closes in the time of `row-close` (the registry's, 0 for one the person turned off); the place stays empty in between only where the gap is seen closing.
+    const leaveMs = moveMs("row-exit")
+    const collapseMs = moveMs("row-close")
+    const pauseMs = holdMs > 0 && collapseMs > 0 ? motionMs(holdMs) : 0
     let t2: ReturnType<typeof setTimeout> | null = null
     let t3: ReturnType<typeof setTimeout> | null = null
     const t1 = setTimeout(() => {

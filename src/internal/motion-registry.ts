@@ -3,8 +3,9 @@
 // follow-through, the busy times, the two springs and every named movement (`MOVEMENTS`) are written here and nowhere
 // else; the stylesheet's `:root` repeats only the first paint, `motionVariables` (motion.ts) writes the rest on the
 // root, and what moves by script reads them from here. The person's choices (`MotionSettings`: a preset, a movement
-// turned off, a keyboard movement turned on, a speed for one movement) are resolved here too, so an app can offer
-// them with `MotionChoice` and keep them with `applyKeptMotion` (motion-settings.ts). It has no React and loads nothing.
+// turned off, a keyboard movement turned on, a speed for one movement, a behaviour switched) are resolved here too, so
+// an app can offer them with `MotionChoice` and keep them with `applyKeptMotion` (assemblies/motion-commands.tsx). It
+// has no React and loads nothing.
 
 /** The toolkit's times, in milliseconds. Fluent 2's `faster`, `fast` and `normal`, and two longer ones for rare moments. */
 export const MOTION_TIMES = { faster: 100, fast: 150, normal: 200, large: 320, peak: 400 } as const
@@ -20,7 +21,7 @@ export type MotionTime = keyof typeof MOTION_TIMES
 export const MOTION_TRAVEL = { hint: 4, card: 8, row: 8, leave: 6, page: 16, notice: 24, sheet: 32, exit: 36, swipe: 56 } as const
 
 /** The scales of what is itself pressed, stamped or cued. A surface that opens starts at `popupFrom` and leaves to `popupLeave`. */
-export const MOTION_SCALE = { press: 0.96, pressWide: 0.985, popupFrom: 0.97, popupLeave: 0.98, chipFrom: 0.92, stampFrom: 0.65, markFrom: 0.5, cue: 1.12, detent: 1.18, pop: 1.08 } as const
+export const MOTION_SCALE = { press: 0.96, pressSmall: 0.92, pressWide: 0.985, popupFrom: 0.97, popupLeave: 0.98, chipFrom: 0.92, stampFrom: 0.65, markFrom: 0.5, cue: 1.12, detent: 1.18, pop: 1.08 } as const
 
 /** How much of a drag past its end shows: past a threshold a row or a notice follows by this fraction (`rubberBand`); a page at the end of a path by `edge`. */
 export const MOTION_RESIST = { rubber: 0.35, edge: 0.25 } as const
@@ -30,7 +31,8 @@ export const MOTION_RESIST = { rubber: 0.35, edge: 0.25 } as const
  * milliseconds apart, the first `max` of them. `follow`: what is inside a moving container settles this long after it.
  * `busy`: a waiting button says so only after `showAfter`, and keeps saying it at least `holdFor` once shown. `hold`: a
  * press that confirms. `tooltip`: how long before a hint opens and how long it stays warm for the next one. `reject`:
- * how far a refusal swings, in pixels, in a calm and in a lively preset.
+ * how far a refusal swings, in pixels, in a calm and in a lively preset. `gap`: how long the place of a removed row
+ * stays empty before the rows below close it (a list row, a quick list, a table row), so the eye sees what went.
  */
 export const MOTION_TIMING = {
   stagger: { gap: 40, max: 6 },
@@ -39,6 +41,7 @@ export const MOTION_TIMING = {
   hold: 900,
   tooltip: { open: 500, close: 300 },
   reject: { calm: 3, lively: 8 },
+  gap: { row: 280, quick: 180, table: 220 },
 } as const
 
 /**
@@ -94,8 +97,8 @@ export const MOVEMENT_GROUPS: readonly MovementGroup[] = ['press', 'surfaces', '
 
 /**
  * One named movement. `time` is its time, or the time of its spring when it has one; `frequency` says how often a person
- * meets it (a `keyboard` movement is swept from the keyboard many times a day and is still by default: SWOOP rule 18);
- * `essential` ones stay in the quietest preset; `rules` are the SWOOP rules it answers.
+ * meets it (a `keyboard` movement is swept from the keyboard many times a day and is still until the person turns it
+ * on); `essential` ones stay in the quietest preset; `tells` is what it says to the person, the reason it exists.
  */
 export type MovementSpec = {
   label: string
@@ -104,7 +107,6 @@ export type MovementSpec = {
   spring?: MotionSpringName
   frequency: MotionFrequency
   essential?: true
-  rules: readonly number[]
   tells: string
 }
 
@@ -113,37 +115,42 @@ export type MovementSpec = {
  * (`WordsProvider` changes them). Order is the order of the settings.
  */
 export const MOVEMENTS = {
-  press: { label: 'Press', group: 'press', time: 'faster', frequency: 'often', essential: true, rules: [8, 4], tells: 'the press was felt' },
-  colour: { label: 'Colour of state', group: 'press', time: 'faster', frequency: 'often', essential: true, rules: [14], tells: 'what is under the pointer' },
-  'hover-follow': { label: 'Hover glide', group: 'press', time: 'faster', frequency: 'often', rules: [18, 9], tells: 'the row the pointer is on' },
-  chip: { label: 'Chips', group: 'press', time: 'fast', frequency: 'often', rules: [8, 3], tells: 'a chip was added or pressed' },
-  popup: { label: 'Menus and popovers', group: 'surfaces', time: 'fast', frequency: 'often', rules: [2, 14], tells: 'where it came from' },
-  tooltip: { label: 'Hints', group: 'surfaces', time: 'faster', frequency: 'often', rules: [14, 18], tells: 'the name of the control' },
-  dialog: { label: 'Windows', group: 'surfaces', time: 'fast', frequency: 'rare', rules: [2, 14], tells: 'answer this now' },
-  drawer: { label: 'Drawers and sheets', group: 'surfaces', time: 'large', frequency: 'rare', rules: [2, 9, 11, 15], tells: 'a layer that came from its edge' },
-  palette: { label: 'Command palette', group: 'surfaces', time: 'fast', frequency: 'keyboard', rules: [18], tells: 'the palette is open' },
-  toast: { label: 'Notices', group: 'surfaces', time: 'normal', frequency: 'rare', rules: [2, 5], tells: 'done, and it can be undone' },
-  'tab-pill': { label: 'Tab mark', group: 'navigation', time: 'normal', spring: 'calm', frequency: 'often', rules: [9, 16], tells: 'the view you are on' },
-  'tab-panel': { label: 'Tab panel', group: 'navigation', time: 'fast', frequency: 'keyboard', rules: [18, 2], tells: 'the panel changed' },
-  'nav-page': { label: 'Pages', group: 'navigation', time: 'large', frequency: 'rare', rules: [2, 11, 14], tells: 'forward or back one page' },
-  'swipe-page': { label: 'Swipe between pages', group: 'navigation', time: 'normal', spring: 'calm', frequency: 'often', rules: [5, 9], tells: 'the next page under the finger' },
-  sidebar: { label: 'Sidebar', group: 'navigation', time: 'normal', frequency: 'rare', rules: [11, 14], tells: 'the page takes the room' },
-  inspector: { label: 'Inspector', group: 'navigation', time: 'normal', frequency: 'rare', rules: [2, 11], tells: 'a column beside the page' },
-  reveal: { label: 'Open in place', group: 'navigation', time: 'normal', frequency: 'rare', rules: [11, 9], tells: 'it opened here' },
-  'sheet-pile': { label: 'Stacked sheets', group: 'navigation', time: 'normal', spring: 'calm', frequency: 'rare', rules: [9, 15], tells: 'a sheet rising' },
-  'row-enter': { label: 'Rows added', group: 'lists', time: 'normal', frequency: 'often', rules: [3, 14], tells: 'a row was added' },
-  'row-exit': { label: 'Rows removed', group: 'lists', time: 'fast', frequency: 'often', rules: [15, 11], tells: 'it is gone and can be brought back' },
-  rubber: { label: 'Swipe resistance', group: 'lists', time: 'normal', spring: 'calm', frequency: 'often', rules: [5], tells: 'the end is here' },
-  deck: { label: 'Deck cards', group: 'lists', time: 'large', frequency: 'often', rules: [12, 7], tells: 'decided right or left' },
-  'card-land': { label: 'Cards placed', group: 'lists', time: 'fast', frequency: 'often', rules: [12], tells: 'the card is in its column' },
-  pulse: { label: 'Command pulse', group: 'feedback', time: 'fast', frequency: 'often', rules: [16], tells: 'the command ran' },
-  reject: { label: 'Refusal', group: 'feedback', time: 'peak', frequency: 'rare', rules: [1], tells: 'it was refused' },
-  cue: { label: 'Count cue', group: 'feedback', time: 'normal', frequency: 'often', rules: [13, 16], tells: 'a number changed elsewhere' },
-  stamp: { label: 'Check marks', group: 'feedback', time: 'fast', frequency: 'rare', rules: [4], tells: 'it is checked' },
-  busy: { label: 'Waiting', group: 'feedback', time: 'faster', frequency: 'often', essential: true, rules: [6], tells: 'it is working' },
-  hold: { label: 'Hold to confirm', group: 'feedback', time: 'faster', frequency: 'rare', essential: true, rules: [8], tells: 'keep pressing to confirm' },
-  pop: { label: 'Turned on', group: 'moments', time: 'peak', spring: 'lively', frequency: 'rare', rules: [4, 19], tells: 'it is on' },
-  peak: { label: 'End of a path', group: 'moments', time: 'peak', spring: 'lively', frequency: 'rare', rules: [19], tells: 'you finished' },
+  press: { label: 'Press', group: 'press', time: 'faster', frequency: 'often', essential: true, tells: 'the press was felt' },
+  colour: { label: 'Colour of state', group: 'press', time: 'faster', frequency: 'often', essential: true, tells: 'what is under the pointer' },
+  'hover-follow': { label: 'Hover glide', group: 'press', time: 'faster', frequency: 'often', tells: 'the row the pointer is on' },
+  chip: { label: 'Chips', group: 'press', time: 'fast', frequency: 'often', tells: 'a chip was added or pressed' },
+  popup: { label: 'Menus and popovers', group: 'surfaces', time: 'fast', frequency: 'often', tells: 'where it came from' },
+  tooltip: { label: 'Hints', group: 'surfaces', time: 'faster', frequency: 'often', tells: 'the name of the control' },
+  dialog: { label: 'Windows', group: 'surfaces', time: 'fast', frequency: 'rare', tells: 'answer this now' },
+  drawer: { label: 'Drawers and sheets', group: 'surfaces', time: 'large', frequency: 'rare', tells: 'a layer that came from its edge' },
+  palette: { label: 'Command palette', group: 'surfaces', time: 'fast', frequency: 'keyboard', tells: 'the palette is open' },
+  toast: { label: 'Notices', group: 'surfaces', time: 'normal', frequency: 'rare', tells: 'done, and it can be undone' },
+  'tab-pill': { label: 'Tab mark', group: 'navigation', time: 'normal', spring: 'calm', frequency: 'often', tells: 'the view you are on' },
+  'tab-panel': { label: 'Tab panel', group: 'navigation', time: 'fast', frequency: 'keyboard', tells: 'the panel changed' },
+  'nav-page': { label: 'Pages', group: 'navigation', time: 'large', frequency: 'rare', tells: 'forward or back one page' },
+  'swipe-page': { label: 'Swipe between pages', group: 'navigation', time: 'normal', spring: 'calm', frequency: 'often', tells: 'the next page under the finger' },
+  sidebar: { label: 'Sidebar', group: 'navigation', time: 'normal', frequency: 'rare', tells: 'the page takes the room' },
+  inspector: { label: 'Inspector', group: 'navigation', time: 'normal', frequency: 'rare', tells: 'a column beside the page' },
+  reveal: { label: 'Open in place', group: 'navigation', time: 'normal', frequency: 'rare', tells: 'it opened here' },
+  'sheet-pile': { label: 'Stacked sheets', group: 'navigation', time: 'normal', spring: 'calm', frequency: 'rare', tells: 'a sheet rising' },
+  'row-enter': { label: 'Rows added', group: 'lists', time: 'normal', frequency: 'often', tells: 'a row was added' },
+  'row-exit': { label: 'Rows removed', group: 'lists', time: 'fast', frequency: 'often', tells: 'it is gone and can be brought back' },
+  'row-close': { label: 'Gap closing', group: 'lists', time: 'normal', frequency: 'often', tells: 'the rows below take its place' },
+  rubber: { label: 'Swipe resistance', group: 'lists', time: 'normal', spring: 'calm', frequency: 'often', tells: 'the end is here' },
+  detent: { label: 'Threshold reached', group: 'lists', time: 'fast', frequency: 'often', tells: 'it acts if you let go' },
+  deck: { label: 'Deck cards', group: 'lists', time: 'large', frequency: 'often', tells: 'decided right or left' },
+  'card-land': { label: 'Cards placed', group: 'lists', time: 'fast', frequency: 'often', tells: 'the card is in its column' },
+  pulse: { label: 'Command pulse', group: 'feedback', time: 'fast', frequency: 'often', tells: 'the command ran' },
+  reject: { label: 'Refusal', group: 'feedback', time: 'peak', frequency: 'rare', tells: 'it was refused' },
+  cue: { label: 'Count cue', group: 'feedback', time: 'normal', frequency: 'often', tells: 'a number changed elsewhere' },
+  stamp: { label: 'Check marks', group: 'feedback', time: 'fast', frequency: 'rare', tells: 'it is checked' },
+  progress: { label: 'Progress and steps', group: 'feedback', time: 'normal', frequency: 'often', tells: 'how far it is' },
+  live: { label: 'Live values', group: 'feedback', time: 'faster', frequency: 'often', tells: 'the value as it is now' },
+  note: { label: 'Notes appearing', group: 'feedback', time: 'normal', frequency: 'rare', tells: 'something to read arrived' },
+  busy: { label: 'Waiting', group: 'feedback', time: 'faster', frequency: 'often', essential: true, tells: 'it is working' },
+  hold: { label: 'Hold to confirm', group: 'feedback', time: 'faster', frequency: 'rare', essential: true, tells: 'keep pressing to confirm' },
+  pop: { label: 'Turned on', group: 'moments', time: 'peak', spring: 'lively', frequency: 'rare', tells: 'it is on' },
+  peak: { label: 'End of a path', group: 'moments', time: 'peak', spring: 'lively', frequency: 'rare', tells: 'you finished' },
 } as const satisfies Record<string, MovementSpec>
 
 /** The name of a movement. */
@@ -188,22 +195,47 @@ export function isMotionPreset(value: unknown): value is MotionPresetName {
   return typeof value === 'string' && (MOTION_PRESET_NAMES as readonly string[]).includes(value)
 }
 
+/**
+ * The behaviours of a preset that a person may switch by themselves, whatever the preset says. `bounce`: a thing turned
+ * on or finished grows a little past its size and settles. `stagger`: rows that arrive together come one after the
+ * other. `follow`: what is inside a container that moves settles a moment after it. `swing`: a refusal swings wide.
+ */
+export type MotionEffect = 'bounce' | 'stagger' | 'follow' | 'swing'
+
+/** The behaviours, in the order they are offered. */
+export const MOTION_EFFECTS: readonly MotionEffect[] = ['bounce', 'stagger', 'follow', 'swing']
+
+/** True for a value that names a behaviour. */
+export function isMotionEffect(value: unknown): value is MotionEffect {
+  return typeof value === 'string' && (MOTION_EFFECTS as readonly string[]).includes(value)
+}
+
 /** The limits of the speed of one movement, as a multiple of its own time. */
 export const MOTION_SPEED = { min: 0.5, max: 2 } as const
 
 /**
- * What the person chose: a preset, the movements turned off, the movements of the keyboard turned on again, and the
- * speed of single movements. Nothing here turns motion on: `MotionProvider animated` does.
+ * What the person chose: a preset, the movements turned off, the movements of the keyboard turned on again, the
+ * speed of single movements, and the behaviours switched over what the preset says (`effects`; one left out follows
+ * the preset). Nothing here turns motion on: `MotionProvider animated` does.
  */
 export type MotionSettings = {
   preset: MotionPresetName
   off: readonly MovementName[]
   on: readonly MovementName[]
   speed: Readonly<Partial<Record<MovementName, number>>>
+  effects?: Readonly<Partial<Record<MotionEffect, boolean>>> | undefined
 }
 
 /** What a page starts with. */
-export const DEFAULT_MOTION_SETTINGS: MotionSettings = { preset: DEFAULT_MOTION_PRESET, off: [], on: [], speed: {} }
+export const DEFAULT_MOTION_SETTINGS: MotionSettings = { preset: DEFAULT_MOTION_PRESET, off: [], on: [], speed: {}, effects: {} }
+
+/** Whether a behaviour plays under these settings: the person's own choice, or else the preset's. */
+export function effectPlays(effect: MotionEffect, settings: MotionSettings = DEFAULT_MOTION_SETTINGS): boolean {
+  const own = settings.effects?.[effect]
+  if (own !== undefined) return own
+  const preset = MOTION_PRESETS[settings.preset]
+  return effect === 'swing' ? preset.swing === MOTION_TIMING.reject.lively : preset[effect]
+}
 
 /** Settings read from what an app kept (anything may be there): what is not valid is left out. */
 export function readMotionSettings(value: unknown): MotionSettings {
@@ -214,7 +246,11 @@ export function readMotionSettings(value: unknown): MotionSettings {
   if (typeof given.speed === 'object' && given.speed !== null) {
     for (const [name, factor] of Object.entries(given.speed)) if (isMovementName(name) && typeof factor === 'number' && Number.isFinite(factor)) speed[name] = Math.min(MOTION_SPEED.max, Math.max(MOTION_SPEED.min, factor))
   }
-  return { preset: isMotionPreset(given.preset) ? given.preset : DEFAULT_MOTION_PRESET, off: names(given.off), on: names(given.on), speed }
+  const effects: Partial<Record<MotionEffect, boolean>> = {}
+  if (typeof given.effects === 'object' && given.effects !== null) {
+    for (const [name, on] of Object.entries(given.effects)) if (isMotionEffect(name) && typeof on === 'boolean') effects[name] = on
+  }
+  return { preset: isMotionPreset(given.preset) ? given.preset : DEFAULT_MOTION_PRESET, off: names(given.off), on: names(given.on), speed, effects }
 }
 
 /** Whether a movement plays under these settings: it is not turned off, a keyboard one was turned on, and the preset keeps it. */
@@ -234,7 +270,7 @@ export function movementMs(name: MovementName, settings: MotionSettings = DEFAUL
   if (!movementPlays(name, settings)) return 0
   const spec: MovementSpec = MOVEMENTS[name]
   const preset = MOTION_PRESETS[settings.preset]
-  const base = spec.spring === undefined ? preset.times[spec.time] : springEasing(MOTION_SPRINGS[spec.spring === 'lively' && !preset.bounce ? 'calm' : spec.spring]).ms
+  const base = spec.spring === undefined ? preset.times[spec.time] : springEasing(MOTION_SPRINGS[spec.spring === 'lively' && !effectPlays('bounce', settings) ? 'calm' : spec.spring]).ms
   return Math.round(base * (settings.speed[name] ?? 1))
 }
 
@@ -253,22 +289,24 @@ export function registryVariables(settings: MotionSettings = DEFAULT_MOTION_SETT
   const ms = (value: number) => `${Math.round(value * pace)}ms`
   const px = (value: number) => `${value}px`
   const calm = springEasing(MOTION_SPRINGS.calm)
-  const lively = preset.bounce ? springEasing(MOTION_SPRINGS.lively) : calm
+  const bounce = effectPlays('bounce', settings)
+  const lively = bounce ? springEasing(MOTION_SPRINGS.lively) : calm
   const vars: Record<string, string> = {
     '--motion-faster': ms(preset.times.faster),
     '--motion-fast': ms(preset.times.fast),
     '--motion-normal': ms(preset.times.normal),
     '--motion-large': ms(preset.times.large),
     '--motion-peak': ms(preset.times.peak),
-    '--motion-stagger': preset.stagger ? ms(MOTION_TIMING.stagger.gap) : '0ms',
-    '--motion-follow': preset.follow ? ms(MOTION_TIMING.follow) : '0ms',
-    '--motion-swing': px(preset.swing),
+    '--motion-stagger': effectPlays('stagger', settings) ? ms(MOTION_TIMING.stagger.gap) : '0ms',
+    '--motion-follow': effectPlays('follow', settings) ? ms(MOTION_TIMING.follow) : '0ms',
+    '--motion-swing': px(effectPlays('swing', settings) ? MOTION_TIMING.reject.lively : MOTION_TIMING.reject.calm),
     // The springs keep their own curves under every feel; only the pace stretches them.
     '--motion-spring': calm.linear,
     '--motion-spring-ms': ms(calm.ms),
     '--motion-spring-lively': lively.linear,
     '--motion-spring-lively-ms': ms(lively.ms),
     '--motion-scale-press': String(MOTION_SCALE.press),
+    '--motion-scale-press-small': String(MOTION_SCALE.pressSmall),
     '--motion-scale-press-wide': String(MOTION_SCALE.pressWide),
     '--motion-scale-popup-from': String(MOTION_SCALE.popupFrom),
     '--motion-scale-popup-leave': String(MOTION_SCALE.popupLeave),
@@ -277,7 +315,7 @@ export function registryVariables(settings: MotionSettings = DEFAULT_MOTION_SETT
     '--motion-scale-cue': String(MOTION_SCALE.cue),
     '--motion-scale-detent': String(MOTION_SCALE.detent),
     // How far a thing done grows past its size before it settles: nothing in a preset without a bounce.
-    '--motion-scale-pop': String(preset.bounce ? MOTION_SCALE.pop : 1),
+    '--motion-scale-pop': String(bounce ? MOTION_SCALE.pop : 1),
   }
   for (const [name, value] of Object.entries(MOTION_TRAVEL)) vars[`--motion-travel-${name}`] = px(value)
   for (const name of MOVEMENT_NAMES) vars[movementVariable(name)] = ms(movementMs(name, settings))

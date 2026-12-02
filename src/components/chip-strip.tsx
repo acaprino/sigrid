@@ -7,6 +7,7 @@ import * as React from "react"
 import { FOCUS_RING } from "../lib/focus"
 import { cn } from "../lib/utils"
 import { useMotionAllowed } from "../internal/motion"
+import { useStagger } from "../internal/stagger"
 import { Dot } from "../primitives/dot"
 
 export type ChipStripItem = {
@@ -39,8 +40,11 @@ function ChipStrip({ "aria-label": label, items, onToggle, surface = "card", ani
   const allowed = useMotionAllowed(animated)
   const [shown, setShown] = React.useState(false)
   React.useEffect(() => setShown(true), [])
+  const [strip, setStrip] = React.useState<HTMLDivElement | null>(null)
+  useStagger(strip, allowed, ':scope > [data-slot="chip-strip-item"]')
   return (
     <div
+      ref={setStrip}
       role="group"
       aria-label={label}
       data-slot="chip-strip"

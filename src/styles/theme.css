@@ -817,6 +817,7 @@ svg[data-glyph][stroke-width="2"] path {
   --motion-spring-lively-ms: 388ms;
   /* Scales of what is pressed, stamped or cued, and of a surface that opens. */
   --motion-scale-press: 0.96;
+  --motion-scale-press-small: 0.92;
   --motion-scale-press-wide: 0.985;
   --motion-scale-popup-from: 0.97;
   --motion-scale-popup-leave: 0.98;
@@ -856,13 +857,18 @@ svg[data-glyph][stroke-width="2"] path {
   --motion-t-sheet-pile: 378ms;
   --motion-t-row-enter: 200ms;
   --motion-t-row-exit: 150ms;
+  --motion-t-row-close: 200ms;
   --motion-t-rubber: 378ms;
+  --motion-t-detent: 150ms;
   --motion-t-deck: 320ms;
   --motion-t-card-land: 150ms;
   --motion-t-pulse: 150ms;
   --motion-t-reject: 400ms;
   --motion-t-cue: 200ms;
   --motion-t-stamp: 150ms;
+  --motion-t-progress: 200ms;
+  --motion-t-live: 100ms;
+  --motion-t-note: 200ms;
   --motion-t-busy: 100ms;
   --motion-t-hold: 100ms;
   --motion-t-pop: 388ms;
@@ -909,7 +915,7 @@ svg[data-glyph][stroke-width="2"] path {
   40% { scale: var(--motion-scale-press); }
   100% { scale: 1; }
 }
-/* A refusal swings and settles: four swings, each smaller than the last (SWOOP rule 1). `--motion-swing` is how far
+/* A refusal swings and settles: four swings, each smaller than the last. `--motion-swing` is how far
    the first one goes: a few pixels in the calm preset, more in the premium one. */
 @keyframes button-recoil {
   0%, 100% { translate: 0 0; }
@@ -936,8 +942,8 @@ svg[data-glyph][stroke-width="2"] path {
   from { opacity: 0; scale: var(--motion-scale-stamp-from); }
   to { opacity: 1; scale: 1; }
 }
-/* The rare moment: a thing that was done, once. It grows a little past its size and settles (squash and stretch, SWOOP
-   rule 4); `--motion-scale-pop` is 1 in a preset without a bounce, so it only grows into place. */
+/* The rare moment: a thing that was done, once. It grows a little past its size and settles;
+   `--motion-scale-pop` is 1 in a preset without a bounce, so it only grows into place. */
 @keyframes pop-on {
   0% { opacity: 0; scale: var(--motion-scale-stamp-from); }
   60% { opacity: 1; scale: var(--motion-scale-pop); }
@@ -960,7 +966,7 @@ svg[data-glyph][stroke-width="2"] path {
   opacity: 0.16;
   transform-origin: left center;
   transform: scaleX(0);
-  transition: transform var(--motion-faster) var(--motion-ease-leave);
+  transition: transform var(--motion-t-hold) var(--motion-ease-leave);
 }
 :dir(rtl) [data-slot="button-hold-fill"] {
   transform-origin: right center;
@@ -978,7 +984,8 @@ svg[data-glyph][stroke-width="2"] path {
     animation: button-pulse var(--motion-t-pulse) var(--motion-ease-move);
   }
   [data-slot="button"][data-interaction="reject"][data-interaction-motion],
-  [data-slot="field"][data-error-recoil][data-error-motion] {
+  [data-slot="field"][data-error-recoil][data-error-motion],
+  :where(:root[data-motion]) [data-reject] {
     animation: button-recoil var(--motion-t-reject) var(--motion-ease-move);
   }
   [data-slot="count"][data-cued][data-cue-motion] {
@@ -993,14 +1000,14 @@ svg[data-glyph][stroke-width="2"] path {
     overflow: clip;
   }
   [data-slot="count"][data-rolling] > [data-slot="count-value"] {
-    transition: translate var(--motion-fast) var(--motion-ease-enter);
+    transition: translate var(--motion-t-live) var(--motion-ease-enter);
     @starting-style {
       translate: 0 100%;
     }
   }
   /* A live level (`LevelMeter`): each bar eases to its new height in the time of a press, following the data. */
   [data-slot="level-meter"][data-live] > [data-slot="level-bar"] {
-    transition: scale var(--motion-faster) var(--motion-ease-move);
+    transition: scale var(--motion-t-live) var(--motion-ease-move);
   }
   /* A row added to a moving list (`ItemList animated`) once it is shown comes in: it fades and comes down 4px. The
      hover background the list draws is not a row. */
@@ -1008,7 +1015,7 @@ svg[data-glyph][stroke-width="2"] path {
     transition:
       opacity var(--motion-t-row-enter) var(--motion-ease-enter),
       translate var(--motion-t-row-enter) var(--motion-ease-enter);
-    /* Rows added together come one after the other (SWOOP rule 3): the list numbers them from 0 (`--i`, at most the
+    /* Rows added together come one after the other: the list numbers them from 0 (`--i`, at most the
        first six) and the delay is zero in a preset without a stagger. */
     transition-delay: calc(var(--i, 0) * var(--motion-stagger));
     @starting-style {
@@ -1022,8 +1029,8 @@ svg[data-glyph][stroke-width="2"] path {
     overflow: clip;
     pointer-events: none;
     transition:
-      height var(--motion-normal) var(--motion-ease-move),
-      margin-block-end var(--motion-normal) var(--motion-ease-move);
+      height var(--motion-t-row-close) var(--motion-ease-move),
+      margin-block-end var(--motion-t-row-close) var(--motion-ease-move);
   }
   [data-slot="item-exit"][data-direction="left"] {
     --item-exit-to: calc(var(--item-exit-from, 0px) - var(--motion-travel-exit));
@@ -1047,23 +1054,25 @@ svg[data-glyph][stroke-width="2"] path {
   :where(:root[data-motion]) [data-slot="item-row-swipe-fg"]:not([data-dragging]) {
     transition: translate var(--motion-t-rubber) var(--motion-spring);
   }
-  [data-slot="item-row-swipe-rail"] {
+  :where(:root[data-motion]) [data-slot="item-row-swipe-rail"] {
     transition:
-      background-color var(--motion-faster) var(--motion-ease-move),
-      color var(--motion-faster) var(--motion-ease-move);
+      background-color var(--motion-t-colour) var(--motion-ease-move),
+      color var(--motion-t-colour) var(--motion-ease-move);
   }
-  [data-slot="item-row-swipe-rail"][data-armed="true"] [data-slot="item-row-swipe-icon"] {
-    animation: swipe-detent-pop var(--motion-fast) var(--motion-ease-enter);
+  :where(:root[data-motion]) [data-slot="item-row-swipe-rail"][data-armed="true"] [data-slot="item-row-swipe-icon"] {
+    animation: swipe-detent-pop var(--motion-t-detent) var(--motion-ease-enter);
   }
   /* New chip added to `ChipsInput`: subtle tactile pop after first paint. */
   [data-slot="chips-control"][data-entering] [data-slot="chip"] {
     transition:
-      opacity var(--motion-fast) var(--motion-ease-enter),
-      scale var(--motion-fast) var(--motion-ease-enter),
-      translate var(--motion-fast) var(--motion-ease-enter),
-      background-color var(--motion-faster) var(--motion-ease-move),
-      border-color var(--motion-faster) var(--motion-ease-move),
-      color var(--motion-faster) var(--motion-ease-move);
+      opacity var(--motion-t-chip) var(--motion-ease-enter),
+      scale var(--motion-t-chip) var(--motion-ease-enter),
+      translate var(--motion-t-chip) var(--motion-ease-enter),
+      background-color var(--motion-t-colour) var(--motion-ease-move),
+      border-color var(--motion-t-colour) var(--motion-ease-move),
+      color var(--motion-t-colour) var(--motion-ease-move);
+    /* Chips added together (pasted, or picked in one go) come one after the other, as rows do. */
+    transition-delay: calc(var(--i, 0) * var(--motion-stagger)), calc(var(--i, 0) * var(--motion-stagger)), calc(var(--i, 0) * var(--motion-stagger)), 0s, 0s, 0s;
     @starting-style {
       opacity: 0;
       scale: var(--motion-scale-chip-from);
@@ -1079,8 +1088,8 @@ svg[data-glyph][stroke-width="2"] path {
     overflow: clip;
     pointer-events: none;
     transition:
-      height var(--motion-normal) var(--motion-ease-move),
-      margin-block-end var(--motion-normal) var(--motion-ease-move);
+      height var(--motion-t-row-close) var(--motion-ease-move),
+      margin-block-end var(--motion-t-row-close) var(--motion-ease-move);
   }
   [data-slot="staged-exit"][data-phase="leave"] > [data-slot="staged-exit-inner"] {
     animation: item-row-leave var(--motion-t-row-exit) var(--motion-ease-leave) forwards;
@@ -1096,19 +1105,20 @@ svg[data-glyph][stroke-width="2"] path {
   /* ChipStrip tactile press and post-mount entry. */
   :where(:root[data-motion]) [data-slot="chip-strip-item"] {
     transition:
-      background-color var(--motion-faster) var(--motion-ease-move),
-      color var(--motion-faster) var(--motion-ease-move),
-      scale var(--motion-faster) var(--motion-ease-move);
+      background-color var(--motion-t-colour) var(--motion-ease-move),
+      color var(--motion-t-colour) var(--motion-ease-move),
+      scale var(--motion-t-press) var(--motion-ease-move);
   }
   :where(:root[data-motion]) [data-slot="chip-strip-item"]:active {
     scale: var(--motion-scale-press);
   }
   [data-slot="chip-strip"][data-entering] > [data-slot="chip-strip-item"] {
     transition:
-      opacity var(--motion-fast) var(--motion-ease-enter),
-      scale var(--motion-fast) var(--motion-ease-enter),
-      background-color var(--motion-faster) var(--motion-ease-move),
-      color var(--motion-faster) var(--motion-ease-move);
+      opacity var(--motion-t-chip) var(--motion-ease-enter),
+      scale var(--motion-t-chip) var(--motion-ease-enter),
+      background-color var(--motion-t-colour) var(--motion-ease-move),
+      color var(--motion-t-colour) var(--motion-ease-move);
+    transition-delay: calc(var(--i, 0) * var(--motion-stagger)), calc(var(--i, 0) * var(--motion-stagger)), 0s, 0s;
     @starting-style {
       opacity: 0;
       scale: var(--motion-scale-chip-from);
@@ -1120,11 +1130,11 @@ svg[data-glyph][stroke-width="2"] path {
   }
   :where(:root[data-motion]) [data-slot="note"] {
     transition:
-      opacity var(--motion-normal) var(--motion-ease-enter),
-      translate var(--motion-normal) var(--motion-ease-enter);
+      opacity var(--motion-t-note) var(--motion-ease-enter),
+      translate var(--motion-t-note) var(--motion-ease-enter);
     @starting-style {
       opacity: 0;
-      translate: 0 -4px;
+      translate: 0 calc(var(--motion-travel-hint) * -1);
     }
   }
   /* Steps connector glide & done stamp; Progress discrete value glide. */
@@ -1138,7 +1148,7 @@ svg[data-glyph][stroke-width="2"] path {
     position: absolute;
     inset: 0;
     background-color: var(--color-primary);
-    transition: scale var(--motion-normal) var(--motion-ease-move);
+    transition: scale var(--motion-t-progress) var(--motion-ease-move);
   }
   :where(:root[data-motion]) [data-slot="steps"][data-orientation="horizontal"] [data-slot="step-line"]::after {
     transform-origin: left center;
@@ -1156,8 +1166,8 @@ svg[data-glyph][stroke-width="2"] path {
   }
   :where(:root[data-motion]) [data-slot="step-dot"] {
     transition:
-      background-color var(--motion-fast) var(--motion-ease-move),
-      color var(--motion-fast) var(--motion-ease-move);
+      background-color min(var(--motion-fast), var(--motion-t-progress)) var(--motion-ease-move),
+      color min(var(--motion-fast), var(--motion-t-progress)) var(--motion-ease-move);
   }
   :where(:root[data-motion]) [data-slot="step-dot-mark"][data-done] {
     animation: icon-stamp var(--motion-t-stamp) var(--motion-ease-enter);
@@ -1173,29 +1183,29 @@ svg[data-glyph][stroke-width="2"] path {
   }
   :where(:root[data-motion]) [data-slot="progress-range"] {
     transition:
-      width var(--motion-normal) var(--motion-ease-move),
-      background-color var(--motion-fast) var(--motion-ease-move);
+      width var(--motion-t-progress) var(--motion-ease-move),
+      background-color min(var(--motion-fast), var(--motion-t-progress)) var(--motion-ease-move);
   }
   :where(:root[data-motion]) [data-slot="progress-ring-range"] {
     transition:
-      stroke-dasharray var(--motion-normal) var(--motion-ease-move),
-      stroke var(--motion-fast) var(--motion-ease-move);
+      stroke-dasharray var(--motion-t-progress) var(--motion-ease-move),
+      stroke min(var(--motion-fast), var(--motion-t-progress)) var(--motion-ease-move);
   }
   :where(:root[data-motion]) [data-slot="progress-segment"] {
-    transition: background-color var(--motion-fast) var(--motion-ease-move);
+    transition: background-color min(var(--motion-fast), var(--motion-t-progress)) var(--motion-ease-move);
   }
   /* Three-stage exit on TableBody rows: fade cells -> brief empty row hold -> smooth collapse. */
   [data-slot="table-row-exit"] {
     pointer-events: none;
-    transition: border-color var(--motion-normal) var(--motion-ease-move);
+    transition: border-color var(--motion-t-row-close) var(--motion-ease-move);
   }
   [data-slot="table-row-exit"] > td {
     transition:
-      padding-block var(--motion-normal) var(--motion-ease-move),
-      line-height var(--motion-normal) var(--motion-ease-move),
-      font-size var(--motion-normal) var(--motion-ease-move),
-      height var(--motion-normal) var(--motion-ease-move),
-      border-width var(--motion-normal) var(--motion-ease-move);
+      padding-block var(--motion-t-row-close) var(--motion-ease-move),
+      line-height var(--motion-t-row-close) var(--motion-ease-move),
+      font-size var(--motion-t-row-close) var(--motion-ease-move),
+      height var(--motion-t-row-close) var(--motion-ease-move),
+      border-width var(--motion-t-row-close) var(--motion-ease-move);
   }
   [data-slot="table-row-exit"][data-phase="leave"] > td {
     animation: item-row-leave var(--motion-t-row-exit) var(--motion-ease-leave) forwards;
@@ -1223,11 +1233,11 @@ svg[data-glyph][stroke-width="2"] path {
   /* Conversation post-mount message rise & ToolCall completion micro-stamp. */
   [data-slot="conversation-content"][data-entering] > :is([data-slot="message"], [data-slot="tool-call"], [data-slot="reasoning"]) {
     transition:
-      opacity var(--motion-normal) var(--motion-ease-enter),
-      translate var(--motion-normal) var(--motion-ease-enter);
+      opacity var(--motion-t-row-enter) var(--motion-ease-enter),
+      translate var(--motion-t-row-enter) var(--motion-ease-enter);
     @starting-style {
       opacity: 0;
-      translate: 0 8px;
+      translate: 0 var(--motion-travel-row);
     }
   }
   :where(:root[data-motion]) [data-slot="tool-call-state"]:is([data-status="success"], [data-status="error"]) {
@@ -1245,7 +1255,7 @@ svg[data-glyph][stroke-width="2"] path {
   /* The line under the chosen view of a bar, under a theme with bold tabs (`data-tabs="bold"`, toolbar.tsx), grows
      from its middle and shrinks back. Without that theme its scale never changes, so nothing moves. */
   :where(:root[data-motion]) [data-slot="toolbar-tab"]::after {
-    transition: scale var(--motion-normal) var(--motion-ease-enter);
+    transition: scale var(--motion-t-tab-pill) var(--motion-ease-enter);
   }
 
   /* The sidebar shrinks to its rail and widens again: its width eases, and labels crossfade cleanly on expand. */
@@ -1253,12 +1263,13 @@ svg[data-glyph][stroke-width="2"] path {
     transition: width var(--motion-t-sidebar) var(--motion-ease-move);
   }
   :where(:root[data-motion]) [data-slot="sidebar"] :is([data-slot="nav-item-label"], [data-slot="sidebar-group-heading"], [data-slot="sidebar-header"], [data-slot="sidebar-footer"]) {
+    /* The words come a moment after the sidebar starts to widen (the follow-through), in less time than it takes. */
     transition:
-      opacity var(--motion-fast) var(--motion-ease-enter),
-      translate var(--motion-fast) var(--motion-ease-enter);
+      opacity min(var(--motion-fast), var(--motion-t-sidebar)) var(--motion-ease-enter) var(--motion-follow),
+      translate min(var(--motion-fast), var(--motion-t-sidebar)) var(--motion-ease-enter) var(--motion-follow);
     @starting-style {
       opacity: 0;
-      translate: -4px 0;
+      translate: calc(var(--motion-travel-hint) * -1) 0;
     }
   }
 
@@ -1284,7 +1295,7 @@ svg[data-glyph][stroke-width="2"] path {
       opacity: 0;
     }
   }
-  /* What is inside settles a moment after the container (follow-through, SWOOP rule 11). */
+  /* What is inside settles a moment after the container (the follow-through). */
   :where(:root[data-motion]) [data-reveal=""] > * {
     transition: translate var(--motion-t-reveal) var(--motion-ease-move) var(--motion-follow);
     @starting-style {
@@ -1314,6 +1325,11 @@ svg[data-glyph][stroke-width="2"] path {
   :where(:root[data-motion]) [data-reveal="side"][hidden] {
     margin-inline-end: -18.75rem;
     opacity: 0;
+  }
+  /* What is inside it settles a moment after it (the follow-through). */
+  :where(:root[data-motion]) [data-reveal="side"]:not([hidden]) > * {
+    transition: translate var(--motion-t-inspector) var(--motion-ease-move) var(--motion-follow);
+    @starting-style { translate: 0 var(--motion-travel-hint); }
   }
   /* Docked beside the sidebar (`inspectorAt="sidebar"`) it slides in from the start instead, and out to it. */
   :where(:root[data-motion]) [data-reveal="side"][data-inspector-at="sidebar"] {
@@ -1370,10 +1386,20 @@ svg[data-glyph][stroke-width="2"] path {
      towards its edge. (Its entrance is the script's, which knows the side it opens from.) Ark keeps it in the page
      while its closed state runs (`data-state="closed"`). */
   :where(:root[data-motion]) :where([data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="select-content"], [data-slot="tooltip-content"]) {
+    --surface-ms: var(--motion-t-popup);
     transition:
-      opacity var(--motion-faster) var(--motion-ease-leave),
-      translate var(--motion-fast) var(--motion-ease-leave),
-      scale var(--motion-t-popup) var(--motion-ease-enter);
+      opacity min(var(--motion-faster), var(--surface-ms)) var(--motion-ease-leave),
+      translate min(var(--motion-fast), var(--surface-ms)) var(--motion-ease-leave),
+      scale var(--surface-ms) var(--motion-ease-enter);
+  }
+  :where(:root[data-motion]) :where([data-slot="dialog-content"]) { --surface-ms: var(--motion-t-dialog); }
+  :where(:root[data-motion]) :where([data-slot="sheet-content"]) { --surface-ms: var(--motion-t-drawer); }
+  :where(:root[data-motion]) :where([data-slot="tooltip-content"]) { --surface-ms: var(--motion-t-tooltip); }
+  /* What is inside a drawer settles a moment after it (the follow-through): the drawer is a large surface, so its
+     own entrance is long enough to see it. */
+  :where(:root[data-motion]) [data-slot="sheet-content"]:not([data-state="closed"]) > * {
+    transition: translate var(--motion-t-drawer) var(--motion-ease-enter) var(--motion-follow);
+    @starting-style { translate: 0 var(--motion-travel-card); }
   }
   /* Anchor-origin micro-scale bloom on floating menus, popovers, selects, comboboxes and date cards. */
   :where(:root[data-motion]) :where([data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="select-content"], [data-slot="combobox-content"], [data-slot="date-field-content"]) {
@@ -1395,7 +1421,7 @@ svg[data-glyph][stroke-width="2"] path {
     animation: surface-leave max(1ms, min(var(--motion-faster), var(--motion-t-tooltip))) var(--motion-ease-leave) forwards;
   }
   /* Spotlight-style subtle scale settle on CommandPalette. It is opened from the keyboard many times a day, so it
-     appears at once (`--motion-t-palette` is 0 by default, SWOOP rule 18); the person may turn its movement on. */
+     appears at once (`--motion-t-palette` is 0 by default: it is opened from the keyboard many times a day); the person may turn its movement on. */
   :where(:root[data-motion]) [data-slot="command-palette"] {
     transform-origin: top center;
     transition:
@@ -1437,7 +1463,7 @@ svg[data-glyph][stroke-width="2"] path {
   /* The lists and the card that Ark draws (a combo box's, the suggestions of the labels, the calendar) leave the same
      way: Ark keeps one in the page while an animation of its closed state runs, so their fade is one, played once. */
   :where(:root[data-motion]) :is([data-slot="combobox-content"], [data-slot="chips-suggestions"], [data-slot="date-field-content"])[data-state="closed"] {
-    animation: surface-leave var(--motion-faster) var(--motion-ease-leave) forwards;
+    animation: surface-leave max(1ms, min(var(--motion-faster), var(--motion-t-popup))) var(--motion-ease-leave) forwards;
   }
   /* The veil behind a window or a sheet fades in and out with it. */
   :where(:root[data-motion]) :where([data-slot="dialog-overlay"], [data-slot="sheet-overlay"]) {
@@ -1492,22 +1518,22 @@ svg[data-glyph][stroke-width="2"] path {
     clip-path: inset(0 0 14px 0);
   }
   ::view-transition-old(*.sigrid-sheet) {
-    animation: surface-leave var(--motion-faster) var(--motion-ease-leave) both;
+    animation: surface-leave min(var(--motion-faster), var(--motion-t-sheet-pile)) var(--motion-ease-leave) both;
   }
   ::view-transition-new(*.sigrid-sheet-rising) {
-    animation: sheet-pile-in var(--motion-fast) var(--motion-ease-enter) calc(var(--motion-faster) / 2) both;
+    animation: sheet-pile-in min(var(--motion-fast), var(--motion-t-sheet-pile)) var(--motion-ease-enter) calc(min(var(--motion-faster), var(--motion-t-sheet-pile)) / 2) both;
   }
   ::view-transition-new(*.sigrid-sheet):only-child {
     animation: sheet-pile-head var(--motion-t-sheet-pile) var(--motion-spring) both;
   }
   ::view-transition-old(*.sigrid-sheet-left) {
-    animation: surface-leave var(--motion-faster) var(--motion-ease-leave) both;
+    animation: surface-leave min(var(--motion-faster), var(--motion-t-sheet-pile)) var(--motion-ease-leave) both;
   }
 
   /* Tactile press feedback on stacked sheet heads, floating pill bar items and focus card round actions. */
   :where(:root[data-motion]) :where([data-slot="sheet-pile-head"], [data-slot="pill-bar-item"], [data-slot="pill-bar-action"], [data-slot="focus-card-action"]) {
     transition-property: background-color, border-color, color, scale;
-    transition-duration: var(--motion-faster);
+    transition-duration: var(--motion-t-colour), var(--motion-t-colour), var(--motion-t-colour), var(--motion-t-press);
     transition-timing-function: var(--motion-ease-move);
   }
   :where(:root[data-motion]) [data-slot="sheet-pile-head"]:active {
@@ -1515,6 +1541,36 @@ svg[data-glyph][stroke-width="2"] path {
   }
   :where(:root[data-motion]) :is([data-slot="pill-bar-item"], [data-slot="pill-bar-action"], [data-slot="focus-card-action"]):active {
     scale: var(--motion-scale-press);
+  }
+
+  /* Every control that is pressed answers the press, as a button does by script: the item of a group, a tab, a card
+     that is a choice go down a little; the small ones (a check box, a radio button, a switch) a little more, since a
+     hair of 16px cannot be seen. A row answers with its colour, which is already there. */
+  :where(:root[data-motion]) :where([data-slot="toggle-group-item"], [data-slot="tabs-trigger"], [data-slot="toolbar-tab"], [data-slot="choice-card"], [data-slot="checkbox-control"], [data-slot="radio-group-item"], [data-slot="switch-control"]) {
+    transition-property: background-color, border-color, color, scale;
+    transition-duration: var(--motion-t-colour), var(--motion-t-colour), var(--motion-t-colour), var(--motion-t-press);
+    transition-timing-function: var(--motion-ease-move);
+  }
+  :where(:root[data-motion]) :is([data-slot="toggle-group-item"], [data-slot="tabs-trigger"], [data-slot="toolbar-tab"]):active:not(:disabled, [data-disabled]) {
+    scale: var(--motion-scale-press);
+  }
+  :where(:root[data-motion]) [data-slot="choice-card"]:active {
+    scale: var(--motion-scale-press-wide);
+  }
+  :where(:root[data-motion]) :is([data-slot="checkbox-control"], [data-slot="radio-group-item"], [data-slot="switch-control"]):is(:active, [data-active]):not([data-disabled]) {
+    scale: var(--motion-scale-press-small);
+  }
+  /* A switch turned on: its thumb crosses on the lively spring, so it lands a hair past its place and settles; turned
+     off it only goes back, in the time of a press. The switch marks its thumb only where it may move (`data-moving`). */
+  [data-slot="switch-thumb"][data-moving] {
+    transition:
+      translate var(--motion-t-press) var(--motion-ease-move),
+      background-color var(--motion-t-colour) var(--motion-ease-move);
+  }
+  [data-slot="switch-thumb"][data-moving][data-state="checked"] {
+    transition:
+      translate max(var(--motion-t-press), var(--motion-t-pop)) var(--motion-spring-lively),
+      background-color var(--motion-t-colour) var(--motion-ease-move);
   }
 }
 

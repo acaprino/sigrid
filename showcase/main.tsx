@@ -37,7 +37,7 @@ import { VirtualList } from '../src/virtual'
 import { Cell, Code, Go, Page, Row, Section, SectionLevel, See, VIEWS, isViewId, viewOfId, type ViewId } from './parts'
 import { COMPONENT_ITEMS, ComponentPager, ShowcaseCommands, ShowcaseIndex, componentMeta, useShowcaseNav } from './navigation'
 import { LookPanel } from './look-panel'
-import { MotionMovements, MotionNavigation, MotionRules, MotionSettingsSection } from './motion-gallery'
+import { MotionNavigation, MotionSettingsSection } from './motion-gallery'
 
 /* ———— The address ———— */
 
@@ -3998,8 +3998,6 @@ function ShowcaseShell({
     workspace: <Workspaces animated={animated} />,
     terminal: <Terminals />,
     code: <CodeViews />,
-    'motion-rules': <MotionRules animated={animated} onSettings={setMotionSettings} />,
-    'motion-movements': <MotionMovements />,
     'motion-navigation': <MotionNavigation animated={animated} />,
     'motion-settings': <MotionSettingsSection kept={{ enabled: animated, settings: motionSettings, ease, pace }} onChange={changeMotion} />,
     'motion-feel': <MotionFeelSection animated={animated} ease={ease} onEase={setEase} pace={pace} onPace={setPace} />,

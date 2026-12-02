@@ -25,8 +25,9 @@ import { FOCUS_RING, FOCUS_RING_INSET } from "../lib/focus"
 import { GROUP_LABEL, ROW_CHOSEN, ROW_HOVER, ROW_HOVER_FOLLOWED } from "../lib/rows"
 import { useReveal } from "../internal/reveal"
 import { Count } from "../primitives/count"
-import { motionMs, useMotion, useMotionAllowed } from "../internal/motion"
+import { motionMs, moveMs, useMotion, useMotionAllowed } from "../internal/motion"
 import { MOTION_TIMING, rubberBand as rubber } from "../internal/motion-registry"
+import { STAGGER_CLEAR_MS } from "../internal/stagger"
 import { useInteraction } from "../internal/interaction"
 import { useWords } from "../words"
 import { Dot } from "../primitives/dot"
@@ -40,11 +41,7 @@ const SWIPE_ROW_HYSTERESIS_PX = 12
 /** Minimum horizontal travel (px) before locking a pointer drag against vertical scroll. */
 const SWIPE_ROW_SLOP_PX = 8
 /** Default pause (ms, at pace 1) an exiting row holds its empty slot before collapsing. */
-export const DEFAULT_EXIT_HOLD_MS = 280
-/** Leave phase duration (ms, at pace 1): matches `--motion-fast`. */
-const EXIT_LEAVE_MS = 150
-/** Collapse phase duration (ms, at pace 1): matches `--motion-normal`. */
-const EXIT_COLLAPSE_MS = 200
+export const DEFAULT_EXIT_HOLD_MS = MOTION_TIMING.gap.row
 
 export type ItemListProps = {
   /** Name of the list for screen readers («Messages»). */
@@ -145,9 +142,10 @@ function ExitingItem({
   }, [])
 
   React.useEffect(() => {
-    const leaveDuration = motionMs(EXIT_LEAVE_MS)
-    const holdDuration = holdMs > 0 ? motionMs(holdMs) : 0
-    const collapseDuration = motionMs(EXIT_COLLAPSE_MS)
+    // The row leaves in the time of `row-exit` and the gap closes in the time of `row-close` (the registry's, 0 for one the person turned off); the place stays empty in between only where the gap is seen closing.
+    const leaveDuration = moveMs("row-exit")
+    const collapseDuration = moveMs("row-close")
+    const holdDuration = holdMs > 0 && collapseDuration > 0 ? motionMs(holdMs) : 0
     let t2: ReturnType<typeof setTimeout> | null = null
     let t3: ReturnType<typeof setTimeout> | null = null
     const t1 = setTimeout(() => {
@@ -308,7 +306,7 @@ function ItemList({ animated, exitHoldMs = DEFAULT_EXIT_HOLD_MS, className, chil
       if (!(row instanceof HTMLElement) || n >= MOTION_TIMING.stagger.max) return
       row.style.setProperty("--i", String(n))
       n += 1
-      window.setTimeout(() => row.style.removeProperty("--i"), 600)
+      window.setTimeout(() => row.style.removeProperty("--i"), STAGGER_CLEAR_MS)
     })
   })
 

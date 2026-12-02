@@ -23,6 +23,7 @@ import { Badge } from '../primitives/badge'
 import { Tooltip } from '../primitives/tooltip'
 import { cn } from '../lib/utils'
 import { useEntrance, useMotionAllowed } from '../internal/motion'
+import { useStagger } from '../internal/stagger'
 import { FOCUS_RING, FOCUS_WITHIN_FIELD } from '../lib/focus'
 import { FIELD_HOVER_DATA, FIELD_SURFACE, FIELD_TEXT } from '../lib/field'
 import { LIST_CARD, LIST_ROW } from '../lib/rows'
@@ -114,6 +115,8 @@ function Box({ value, onChange, typed, display, invalid, split, dot = true, anim
   const removeName = words.remove
   const allowed = useMotionAllowed(animated)
   const [shown, setShown] = useState(false)
+  const [control, setControl] = useState<HTMLDivElement | null>(null)
+  useStagger(control, allowed, '[data-slot="chip"]')
   useEffect(() => setShown(true), [])
   /** The last key was an Esc kept from the sheet. */
   const held = useRef(false)
@@ -165,7 +168,7 @@ function Box({ value, onChange, typed, display, invalid, split, dot = true, anim
   const input = <TagsInput.Input onKeyDown={onKeyDown} onInput={onInput} onBlur={onBlur} className={cn('min-w-12 flex-1 bg-transparent px-1 py-0.5 outline-none', FIELD_TEXT)} />
   return (
     // design-check-ignore-next-line dimension-value: Park's md tags-input padding (5px), so a row of 28px chips with the 1px border makes a 40px field; with the density it is half of what the control height leaves (30px: the chip and the two borders)
-    <TagsInput.Control data-slot="chips-control" data-entering={(allowed && shown) || undefined} className={cn(FIELD_SURFACE, 'flex min-h-(--control-md) w-full flex-wrap items-center gap-1.5 px-1.5 py-[calc((var(--control-md)_-_30px)/2)]', FIELD_HOVER_DATA, FOCUS_WITHIN_FIELD)}>
+    <TagsInput.Control ref={setControl} data-slot="chips-control" data-entering={(allowed && shown) || undefined} className={cn(FIELD_SURFACE, 'flex min-h-(--control-md) w-full flex-wrap items-center gap-1.5 px-1.5 py-[calc((var(--control-md)_-_30px)/2)]', FIELD_HOVER_DATA, FOCUS_WITHIN_FIELD)}>
       {value.map((tag, index) => {
         const name = display?.(tag) ?? tag
         const wrong = invalid?.(tag) === true

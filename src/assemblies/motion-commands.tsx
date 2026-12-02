@@ -164,7 +164,7 @@ export function useMotionCommands(options: KeptMotionOptions): void {
     keywords: words.keywords,
     icon: ICONS.on,
     checked: kept.enabled && kept.settings.preset === name,
-    run: () => change({ enabled: true, settings: { ...kept.settings, preset: name } }),
+    run: () => change({ enabled: true, settings: { ...kept.settings, preset: name, effects: {} } }),
   })
   useCommand({ id: 'sigrid.motion.off', label: words.off, group: words.group, keywords: words.keywords, icon: ICONS.off, checked: !kept.enabled, run: () => change({ enabled: false }) })
   useCommand(preset('premium'))

@@ -55,7 +55,7 @@ const NOOP = () => {}
 const SERVER_VERSION = () => 0
 
 /**
- * Whether a waiting button says so yet, in words (SWOOP rule 6, the Doherty threshold). A short wait would only flash
+ * Whether a waiting button says so yet, in words. A short wait would only flash
  * "Saving…", so with motion on the words wait `MOTION_TIMING.busy.showAfter` and, once shown, stay at least `holdFor`;
  * the button is `aria-busy` and ignores clicks from the first moment either way. With motion off the words are at once.
  */

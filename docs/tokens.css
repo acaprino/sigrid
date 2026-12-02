@@ -441,6 +441,7 @@
   --motion-spring-lively: linear(0, 0.06, 0.198, 0.368, 0.537, 0.687, 0.81, 0.903, 0.969, 1.011, 1.034, 1.044, 1.045, 1.041, 1.034, 1.026, 1.019, 1.012, 1.007, 1.003, 1);
   --motion-spring-lively-ms: 388ms;
   --motion-scale-press: 0.96;
+  --motion-scale-press-small: 0.92;
   --motion-scale-press-wide: 0.985;
   --motion-scale-popup-from: 0.97;
   --motion-scale-popup-leave: 0.98;
@@ -478,13 +479,18 @@
   --motion-t-sheet-pile: 378ms;
   --motion-t-row-enter: 200ms;
   --motion-t-row-exit: 150ms;
+  --motion-t-row-close: 200ms;
   --motion-t-rubber: 378ms;
+  --motion-t-detent: 150ms;
   --motion-t-deck: 320ms;
   --motion-t-card-land: 150ms;
   --motion-t-pulse: 150ms;
   --motion-t-reject: 400ms;
   --motion-t-cue: 200ms;
   --motion-t-stamp: 150ms;
+  --motion-t-progress: 200ms;
+  --motion-t-live: 100ms;
+  --motion-t-note: 200ms;
   --motion-t-busy: 100ms;
   --motion-t-hold: 100ms;
   --motion-t-pop: 388ms;
@@ -498,6 +504,26 @@
 @media (prefers-reduced-motion: no-preference) {
   [data-slot="item-exit"][data-direction="right"] {
     --item-exit-to: calc(var(--item-exit-from, 0px) + var(--motion-travel-exit));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(:root[data-motion]) :where([data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="select-content"], [data-slot="tooltip-content"]) {
+    --surface-ms: var(--motion-t-popup);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(:root[data-motion]) :where([data-slot="dialog-content"]) {
+    --surface-ms: var(--motion-t-dialog);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(:root[data-motion]) :where([data-slot="sheet-content"]) {
+    --surface-ms: var(--motion-t-drawer);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(:root[data-motion]) :where([data-slot="tooltip-content"]) {
+    --surface-ms: var(--motion-t-tooltip);
   }
 }
 :root {
@@ -529,7 +555,7 @@
    Durations: toast 200ms, mark 100ms, sheet 320ms, row 200ms, popup 150ms, land 150ms, throw 320ms, settle 150ms.
    Gestures: press 100ms, release 150ms, tooltip 100ms, follow 100ms, leave 100ms, turn 150ms, slide 150ms, enter 200ms, list 200ms.
    Travel: hint 4px, card 8px, row 8px, leave 6px, page 16px, notice 24px, sheet 32px, exit 36px, swipe 56px.
-   Scales: press 0.96, pressWide 0.985, popupFrom 0.97, popupLeave 0.98, chipFrom 0.92, stampFrom 0.65, markFrom 0.5, cue 1.12, detent 1.18, pop 1.08. Resistance: rubber 0.35, edge 0.25.
+   Scales: press 0.96, pressSmall 0.92, pressWide 0.985, popupFrom 0.97, popupLeave 0.98, chipFrom 0.92, stampFrom 0.65, markFrom 0.5, cue 1.12, detent 1.18, pop 1.08. Resistance: rubber 0.35, edge 0.25.
    Timing: stagger 40ms for the first 6, follow 60ms, words of a waiting button after 300ms and held 500ms, hold 900ms, hint opens 500ms and stays warm 300ms.
    Presets: premium, calm, quiet.
    Pressed scale: 0.96. Touch target: 44px.
@@ -555,13 +581,18 @@
    sheet-pile    200ms  rare
    row-enter     200ms  often
    row-exit      150ms  often
+   row-close     200ms  often
    rubber        200ms  often
+   detent        150ms  often
    deck          320ms  often
    card-land     150ms  often
    pulse         150ms  often
    reject        400ms  rare
    cue           200ms  often
    stamp         150ms  rare
+   progress      200ms  often
+   live          100ms  often
+   note          200ms  rare
    busy          100ms  often
    hold          100ms  rare
    pop           400ms  rare

@@ -397,7 +397,7 @@ export function throwCard(el: Element, direction: 'left' | 'right'): { done: Pro
   const far = (direction === 'left' ? -1 : 1) * Math.max(node.offsetWidth, TRAVEL_PX.sheet)
   const duration = moveMs('deck')
   const run = node.animate({ opacity: [1, 0], translate: [from, `${far}px 0px`] }, { duration, easing: bezier(motionCurve('leave')), fill: 'forwards' })
-  // An arc, not a line (SWOOP rule 12): the card rises a little on the curve of what enters while it goes out on the one
+  // An arc, not a line: the card rises a little on the curve of what enters while it goes out on the one
   // of what leaves, so its two axes keep different times. `transform` is free on the card (the drag uses the others).
   const arc = duration === 0 ? null : node.animate({ transform: ['translateY(0px)', `translateY(${-TRAVEL_PX.card}px)`] }, { duration, easing: bezier(motionCurve('enter')), fill: 'forwards' })
   return { done: run.finished.then(() => {}, () => {}), release: () => { run.cancel(); arc?.cancel() } }
