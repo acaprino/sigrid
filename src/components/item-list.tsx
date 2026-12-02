@@ -353,6 +353,17 @@ export type ItemRowProps = {
   control?: React.ReactNode
   /** Where the control is: at the `start` of the row (the default: a box to tick) or at its `end`. */
   controlSide?: "start" | "end" | undefined
+  /**
+   * What is done to the thing, beside the row's button and outside it, at the end of the row: a menu («…»), a button or
+   * two. Every row of a list has them at the same place (R14), so a row with fewer keeps the same controls and turns
+   * off what does not apply. A press on one does not open the row, and a swipe does not start from them.
+   */
+  actions?: React.ReactNode
+  /**
+   * Under the row, in the same list item: the parts of the thing that are rows themselves (the steps of a task, the
+   * files of a folder, as an `ItemList` of their own). They are not swiped with the row and are not part of its button.
+   */
+  below?: React.ReactNode
   /** This row is the one shown in the detail. */
   current?: boolean | undefined
   /** Not read yet: a dot in the accent and a stronger title. Absent: the list has no such state and keeps no slot for it. */
@@ -441,7 +452,7 @@ function SwipeableShell({
     if (touchOnly && event.pointerType !== "touch") return
     const target = event.target as Element | null
     // Let a nested checkbox/button control keep its own pointer gesture without dragging the row.
-    if (target?.closest('[data-slot="item-row-control"]')) return
+    if (target?.closest('[data-slot="item-row-control"], [data-slot="item-row-actions"]')) return
     const rtl = typeof getComputedStyle === "function" && getComputedStyle(event.currentTarget).direction === "rtl"
     dragRef.current = {
       pointerId: event.pointerId,
@@ -588,7 +599,7 @@ function SwipeableShell({
   )
 }
 
-function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, end, control, controlSide = "start", current: chosen = false, unread, plain = false, swipe, href, onClick, disabled, className }: ItemRowProps) {
+function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, end, control, controlSide = "start", actions, below, current: chosen = false, unread, plain = false, swipe, href, onClick, disabled, className }: ItemRowProps) {
   const words = useWords()
   const followed = React.useContext(FollowedContext)
   const exiting = React.useContext(ExitingRowContext)
@@ -647,18 +658,39 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
     </>
   )
   const hasSwipe = !plain && !exiting && Boolean(swipe?.start || swipe?.end)
+  const hasControl = control !== undefined && control !== null && control !== false
+  const hasActions = !plain && actions !== undefined && actions !== null && actions !== false
+  const hasBelow = !plain && below !== undefined && below !== null && below !== false
+  // Under the row and in line with its title: past the box of a control at the start, else at the row's own 12px.
+  const under = hasBelow ? (
+    <div data-slot="item-row-below" className={hasControl && controlSide === "start" ? "ps-9" : "ps-3"}>
+      {below}
+    </div>
+  ) : null
   const wrap = (inner: React.ReactNode) => {
-    if (exiting) return <div data-slot="item-row-snapshot">{inner}</div>
+    if (exiting)
+      return (
+        <div data-slot="item-row-snapshot">
+          {inner}
+          {under}
+        </div>
+      )
     if (hasSwipe && swipe) {
       return (
         <li>
           <SwipeableShell swipe={swipe} disabled={disabled}>
             {inner}
           </SwipeableShell>
+          {under}
         </li>
       )
     }
-    return <li>{inner}</li>
+    return (
+      <li>
+        {inner}
+        {under}
+      </li>
+    )
   }
 
   if (plain) {
@@ -676,7 +708,7 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
     )
   }
   const currentAttr = current ? ("true" as const) : undefined
-  if (control !== undefined && control !== null && control !== false) {
+  if (hasControl || hasActions) {
     const start = controlSide === "start"
     const pressable =
       href !== undefined && !disabled ? (
@@ -689,26 +721,28 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
         </button>
       )
     // The control keeps the row's 12px from its edge.
-    const held = (
+    const held = hasControl ? (
       <span data-slot="item-row-control" className={cn("flex shrink-0 items-center", start ? "ps-3" : "pe-3")}>
         {control}
       </span>
-    )
-    const rowBox = (
-      <div data-slot="item-row" data-control={controlSide} data-current={current ? "" : undefined} className={cn(followed ? ROW_BOX_FOLLOWED : ROW_BOX, className)}>
+    ) : null
+    // The actions close the row, after a control at its end: each keeps its own size, a step in from the row's edge.
+    const acts = hasActions ? (
+      <span data-slot="item-row-actions" className="flex shrink-0 items-center gap-1 pe-1.5">
+        {actions}
+      </span>
+    ) : null
+    const parts = (
+      <>
         {start ? held : null}
         {pressable}
         {start ? null : held}
-      </div>
+        {acts}
+      </>
     )
-    if (exiting || hasSwipe) return wrap(rowBox)
-    return (
-      <li data-slot="item-row" data-control={controlSide} data-current={current ? "" : undefined} className={cn(followed ? ROW_BOX_FOLLOWED : ROW_BOX, className)}>
-        {start ? held : null}
-        {pressable}
-        {start ? null : held}
-      </li>
-    )
+    const box = { "data-slot": "item-row", "data-control": hasControl ? controlSide : undefined, "data-current": current ? "" : undefined, className: cn(followed ? ROW_BOX_FOLLOWED : ROW_BOX, className) }
+    if (exiting || hasSwipe || hasBelow) return wrap(<div {...box}>{parts}</div>)
+    return <li {...box}>{parts}</li>
   }
   const shared = { "data-slot": "item-row", "aria-current": currentAttr, className: cn(followed ? ROW_FOLLOWED : ROW, className) }
   return wrap(
