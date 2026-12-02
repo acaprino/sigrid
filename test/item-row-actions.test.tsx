@@ -1,5 +1,6 @@
-// A row of the list of things with more to do than open and tick (`ItemRow actions`: a menu beside the row's button)
-// and with parts that are rows themselves under it (`ItemRow below`: the steps of a task).
+// A row of the list of things with more to do than open and tick (`ItemRow actions`: a menu beside the row's button),
+// with parts that are rows themselves under it (`ItemRow below`: the steps of a task), and that can be taken elsewhere
+// (`ItemRow drag`); and the plain row, which keeps its actions.
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { Button, Checkbox } from '../src/primitives'
@@ -140,4 +141,151 @@ test('done marks the title, and data attributes are on the row\'s list item what
   )
   expect(item().getAttribute('data-task-id')).toBe('t1')
   expect(screen.getByText('Pay the rent').closest('[data-slot="item-row-title"]')!.hasAttribute('data-done')).toBe(false)
+})
+
+test('a plain row is not a button and keeps its actions, which are controls of their own', () => {
+  const onJoin = vi.fn()
+  const onOpen = vi.fn()
+  render(
+    <ItemList aria-label="Meetings">
+      <ItemRow
+        plain
+        title="Budget review"
+        onClick={onOpen}
+        actions={
+          <Button variant="ghost" size="icon-sm" aria-label="Join: Budget review" onClick={onJoin}>
+            …
+          </Button>
+        }
+        below={<p>agenda</p>}
+      />
+    </ItemList>,
+  )
+  const item = screen.getByRole('list', { name: 'Meetings' }).querySelector(':scope > li')!
+  const join = screen.getByRole('button', { name: 'Join: Budget review' })
+  // The row is nothing to press; what is done to it is, after the words and inside the list item.
+  expect(item.hasAttribute('data-plain')).toBe(true)
+  expect(screen.getAllByRole('button')).toHaveLength(1)
+  expect(item.contains(join)).toBe(true)
+  expect(screen.getByText('Budget review').compareDocumentPosition(join) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  fireEvent.click(join)
+  expect(onJoin).toHaveBeenCalledTimes(1)
+  expect(onOpen).not.toHaveBeenCalled()
+  // `below` is still left out of a plain row.
+  expect(screen.queryByText('agenda')).toBeNull()
+})
+
+/** A drag's data, as the browser keeps it between dragstart and drop. */
+function transfer() {
+  const data = new Map<string, string>()
+  return { setData: (type: string, value: string) => void data.set(type, value), getData: (type: string) => data.get(type) ?? '', effectAllowed: '', setDragImage: vi.fn() }
+}
+
+test('a row with drag is taken by its list item, with what it carries and what the place may do with it', () => {
+  render(
+    <ItemList aria-label="Mail">
+      <ItemRow
+        title="Offer"
+        onClick={() => {}}
+        drag={{ data: { 'application/x-mail': '[12]' }, effect: 'copy' }}
+        actions={
+          <Button variant="ghost" size="icon-sm" aria-label="More actions: Offer">
+            …
+          </Button>
+        }
+      />
+    </ItemList>,
+  )
+  const item = screen.getByRole('button', { name: 'Offer' }).closest('li')!
+  expect(item.getAttribute('draggable')).toBe('true')
+  expect(item.contains(screen.getByRole('button', { name: 'More actions: Offer' }))).toBe(true)
+  const data = transfer()
+  fireEvent.dragStart(item, { dataTransfer: data })
+  expect(data.getData('application/x-mail')).toBe('[12]')
+  expect(data.effectAllowed).toBe('copy')
+  // Carrying only itself, the row keeps its own picture.
+  expect(data.setDragImage).not.toHaveBeenCalled()
+})
+
+test('a row without drag and a plain row are not taken, and the effect is move by default', () => {
+  render(
+    <ItemList aria-label="Mail">
+      <ItemRow title="Offer" onClick={() => {}} />
+      <ItemRow plain title="Caught" drag={{ data: { 'application/x-mail': '[1]' } }} />
+      <ItemRow title="Invoice" onClick={() => {}} drag={{ data: { 'application/x-mail': '[2]' } }} />
+    </ItemList>,
+  )
+  const items = screen.getByRole('list', { name: 'Mail' }).querySelectorAll(':scope > li')
+  expect(items[0]!.hasAttribute('draggable')).toBe(false)
+  expect(items[1]!.hasAttribute('draggable')).toBe(false)
+  const data = transfer()
+  fireEvent.dragStart(items[2]!, { dataTransfer: data })
+  expect(data.effectAllowed).toBe('move')
+})
+
+test('a row that carries several things shows a badge with the words in place of its picture, and takes it away at once', () => {
+  vi.useFakeTimers()
+  try {
+    render(
+      <ItemList aria-label="Mail">
+        <ItemRow title="Offer" onClick={() => {}} drag={{ data: { 'application/x-mail': '[12,13,14]' }, label: '3 emails' }} />
+      </ItemList>,
+    )
+    const data = transfer()
+    fireEvent.dragStart(screen.getByRole('button', { name: 'Offer' }).closest('li')!, { dataTransfer: data })
+    expect(data.setDragImage).toHaveBeenCalledTimes(1)
+    const badge = data.setDragImage.mock.calls[0]![0] as HTMLElement
+    expect(badge.textContent).toBe('3 emails')
+    expect(document.body.contains(badge)).toBe(true)
+    vi.runAllTimers()
+    expect(document.body.contains(badge)).toBe(false)
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+test('a row inside a row that can be dragged takes only itself', () => {
+  render(
+    <ItemList aria-label="Folders">
+      <ItemRow
+        title="Inbox"
+        onClick={() => {}}
+        drag={{ data: { 'application/x-outer': '1' } }}
+        below={
+          <ItemList aria-label="Parts of «Inbox»">
+            <ItemRow title="Part" onClick={() => {}} drag={{ data: { 'application/x-inner': '2' } }} />
+          </ItemList>
+        }
+      />
+    </ItemList>,
+  )
+  const data = transfer()
+  fireEvent.dragStart(screen.getByRole('button', { name: 'Part' }).closest('li')!, { dataTransfer: data })
+  expect(data.getData('application/x-inner')).toBe('2')
+  expect(data.getData('application/x-outer')).toBe('')
+})
+
+test('a row that can be dragged is swiped by a finger only: a mouse takes it, it does not swipe it', () => {
+  const onDone = vi.fn()
+  render(
+    <ItemList aria-label="Today">
+      <ItemRow
+        title="Pay the rent"
+        onClick={() => {}}
+        drag={{ data: { 'application/x-task': 't1' } }}
+        swipe={{ start: { label: 'Done', icon: 'check', onAction: onDone } }}
+      />
+    </ItemList>,
+  )
+  const row = screen.getByRole('button', { name: 'Pay the rent' })
+  const swipeBy = (pointerType: string) => {
+    fireEvent.pointerDown(row, { pointerId: 1, pointerType, button: 0, clientX: 60, clientY: 10 })
+    fireEvent.pointerMove(row, { pointerId: 1, pointerType, clientX: 120, clientY: 10 })
+    fireEvent.pointerMove(row, { pointerId: 1, pointerType, clientX: 200, clientY: 10 })
+    fireEvent.pointerUp(row, { pointerId: 1, pointerType, clientX: 200, clientY: 10 })
+  }
+  swipeBy('mouse')
+  expect(onDone).not.toHaveBeenCalled()
+  swipeBy('touch')
+  expect(onDone).toHaveBeenCalledTimes(1)
 })

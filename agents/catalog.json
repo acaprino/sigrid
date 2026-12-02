@@ -3798,7 +3798,7 @@
     },
     {
      "file": "src/primitives/progress.tsx",
-     "about": "How far a task is: a bar (`Progress`), a ring (`ProgressRing`) or blocks (`ProgressSegments`), one API for the three.\nWritten by hand: Ark's Progress names the bar with its own value («45%») and gives no `aria-valuetext`, and there is no\nkeyboard to inherit; here the app names the bar, the toolkit says the value. The form is Park UI's progress recipe\n(102769c): a track 8px (`sm`) or 10px (`md`) tall with the corners of a control (l1), the range filling it from the\nstart. Not taken from it: the stripes, the gradient of its indeterminate state and its animation (no gradient, no\nloop but the skeletons: DESIGN.md), and the pill shape (round only for avatars, dots and switches, R7).\nThe ring and the blocks are ours; Park's circular recipe was not read.\nThe colours: the track is the quiet fill (the ink at 6%), the range is the accent as progress (R2); done is the\nsuccess colour and a failure the destructive one, each with a word (DESIGN.md \"Status\": a colour is never alone).\nA failure also has the one look it has everywhere: Sigrid's `error` icon (the circle with an X), inside the ring and\nbefore the word of the bar and of the blocks.\nNothing moves: the range jumps to the value, as the steps do. A progress that changes by events (an upload) is not a\ngesture, so no tween (DESIGN.md Motion). The range is `primary`, the fill of the accent, as in the checkbox and the\nswitch (DESIGN.md Colors).\nNot knowing how far it is (`value={null}`) is a track with no range and the word «In progress», not a loop.\nIn a line of words (the frame's status row, docs/patterns.md «Progress of a task») the bar is `inline`: a fixed width\nthat does not give way, so the words beside it stay put while the value moves. Its text (the value, «Complete»,\n«In progress») stands beside the bar, in the same line, and never under it: a status row has one line.\nFor screen readers: `role=\"progressbar\"` named by the app, with `aria-valuenow` and, always, `aria-valuetext` («45%»,\n«Complete»). The visible text repeats it and is hidden from them. A page that updates a value often should\nannounce the end and the failure only, in a live region of its own, not every percent.",
+     "about": "How far a task is: a bar (`Progress`), a ring (`ProgressRing`) or blocks (`ProgressSegments`), one API for the three.\nWritten by hand: Ark's Progress names the bar with its own value («45%») and gives no `aria-valuetext`, and there is no\nkeyboard to inherit; here the app names the bar, the toolkit says the value. The form is Park UI's progress recipe\n(102769c): a track 8px (`sm`) or 10px (`md`) tall with the corners of a control (l1), the range filling it from the\nstart. Not taken from it: the stripes, the gradient of its indeterminate state and its animation (no gradient, no\nloop but the skeletons: DESIGN.md), and the pill shape (round only for avatars, dots and switches, R7).\nThe ring and the blocks are ours; Park's circular recipe was not read.\nThe colours: the track is the quiet fill (the ink at 6%), the range is the accent as progress (R2); done is the\nsuccess colour and a failure the destructive one, each with a word (DESIGN.md \"Status\": a colour is never alone).\nA failure also has the one look it has everywhere: Sigrid's `error` icon (the circle with an X), inside the ring and\nbefore the word of the bar and of the blocks.\nNothing moves: the range jumps to the value, as the steps do. A progress that changes by events (an upload) is not a\ngesture, so no tween (DESIGN.md Motion). The range is `primary`, the fill of the accent, as in the checkbox and the\nswitch (DESIGN.md Colors).\nNot knowing how far it is (`value={null}`) is a track with no range and the word «In progress», not a loop.\nIn a line of words (the frame's status row, docs/patterns.md «Progress of a task») the bar is `inline`: a fixed width\nthat does not give way, so the words beside it stay put while the value moves. Its text (the value, «Complete»,\n«In progress») stands beside the bar, in the same line, and never under it: a status row has one line.\nA colour of its own (`color`). The owner's rule of 2026-12-02: a part takes the colour the app gives it; the accent\nis what it has when the app gives none. It is the rule, not an exception to R2 or R10: R2 says what the accent marks\nwhere the theme chooses, R10 how a colour the person gave to a thing is shown; this is the app's own choice for a\npart. So where the bar measures one thing among others that each have a colour (a nutrient, a category, a budget),\nthe range is that colour. One of the palette's (`COLORS`) is drawn in the theme's own shade\nof it (`--color-mark-N`, 3:1 on the page in every theme); any other `#rrggbb` is drawn as given, and holding its\ncontrast is then the app's. It stays that colour when it is full: it says what is measured, not how the task went.\nA failure is still red, and every state still says its word.\nFor screen readers: `role=\"progressbar\"` named by the app, with `aria-valuenow` and, always, `aria-valuetext` («45%»,\n«Complete»). The visible text repeats it and is hidden from them. A page that updates a value often should\nannounce the end and the failure only, in a live region of its own, not every percent.",
      "components": [
       {
        "name": "Progress",
@@ -3849,6 +3849,11 @@
          "name": "status",
          "type": "\"error\"",
          "doc": "`error`: the task failed. The range stays where it stopped, in red, and the text says so, after Sigrid's `error` icon (the one look of a failure)."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "The colour of what is measured, in place of the accent: one of the palette's (`COLORS`), drawn in the theme's shade of it, or any `#rrggbb`, drawn as given. For bars that stand side by side and each measure a thing with a colour of its own (proteins, carbohydrates, fats). A failure stays red. Absent, or not a colour: the accent."
         },
         {
          "name": "className",
@@ -3905,6 +3910,11 @@
          "name": "status",
          "type": "\"error\"",
          "doc": "`error`: the task failed. The range stays where it stopped, in red, and the text says so, after Sigrid's `error` icon (the one look of a failure)."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "The colour of what is measured, in place of the accent: one of the palette's (`COLORS`), drawn in the theme's shade of it, or any `#rrggbb`, drawn as given. For bars that stand side by side and each measure a thing with a colour of its own (proteins, carbohydrates, fats). A failure stays red. Absent, or not a colour: the accent."
         },
         {
          "name": "className",
@@ -3966,6 +3976,11 @@
          "name": "status",
          "type": "\"error\"",
          "doc": "`error`: the task failed. The range stays where it stopped, in red, and the text says so, after Sigrid's `error` icon (the one look of a failure)."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "The colour of what is measured, in place of the accent: one of the palette's (`COLORS`), drawn in the theme's shade of it, or any `#rrggbb`, drawn as given. For bars that stand side by side and each measure a thing with a colour of its own (proteins, carbohydrates, fats). A failure stays red. Absent, or not a colour: the accent."
         },
         {
          "name": "className",
@@ -6967,7 +6982,7 @@
         {
          "name": "actions",
          "type": "React.ReactNode",
-         "doc": "What is done to the thing, beside the row's button and outside it, at the end of the row: a menu («…»), a button or two. Every row of a list has them at the same place (R14), so a row with fewer keeps the same controls and turns off what does not apply. A press on one does not open the row, and a swipe does not start from them."
+         "doc": "What is done to the thing, beside the row's button and outside it, at the end of the row: a menu («…»), a button or two. Every row of a list has them at the same place (R14), so a row with fewer keeps the same controls and turns off what does not apply. A press on one does not open the row, and a swipe does not start from them. A `plain` row keeps them too: a thing that cannot be opened (an event not yet begun) still has what is done to it («Join»)."
         },
         {
          "name": "below",
@@ -6992,12 +7007,17 @@
         {
          "name": "plain",
          "type": "boolean",
-         "doc": "Only to read: the row is a plain list item, not a button or a link (what a dictation has caught, shown as it arrives). No hover, no focus, never chosen: `href`, `onClick`, `disabled`, `control` and `current` are not used."
+         "doc": "Only to read: the row is a plain list item, not a button or a link (what a dictation has caught, shown as it arrives). No hover, no focus, never chosen: `href`, `onClick`, `disabled`, `control`, `current`, `swipe`, `drag` and `below` are not used. Only `actions` stay, after the words: the row is not a control, what is done to the thing is."
         },
         {
          "name": "swipe",
          "type": "ItemRowSwipe",
          "doc": "Optional horizontal swipe actions (`start` and/or `end`). Tracks the pointer 1:1 to 80px, applies rubber-band resistance past the threshold with a tactile detent, and hands off into the list's 3-stage exit when removed."
+        },
+        {
+         "name": "drag",
+         "type": "ItemRowDrag",
+         "doc": "The row can be taken and dropped elsewhere (the browser's own drag: a mouse takes it, a finger does not, and a swipe then answers only to a finger). The place it lands on decides what happens (`onDrop`, reading `drag.data`); the row stays where it is. Reorder a list with `ReorderList`, and move cards between lanes with `Board`: this is for a row that leaves the list for another part of the app. A drag is for a mouse: the app keeps the same thing in an action or a menu."
         },
         {
          "name": "href",
@@ -7085,6 +7105,28 @@
          "name": "label",
          "type": "string",
          "doc": "The name of that control for screen readers («Filter by"
+        }
+       ]
+      },
+      {
+       "name": "ItemRowDrag",
+       "doc": "What a row carries when it is taken up and dropped on another place of the app (a mail on a composer, a task on a project).",
+       "fields": [
+        {
+         "name": "data",
+         "type": "Readonly<Record<string, string>>",
+         "required": true,
+         "doc": "What it carries, by type: `{ \"application/x-mail\": \"[12,13]\" }`. The place it is dropped on reads it with `getData`. Use a type of the app's own: editors and other targets that do not know it leave it alone."
+        },
+        {
+         "name": "effect",
+         "type": "\"link\" | \"copy\" | \"move\"",
+         "doc": "What the place may do with it: `move` (the default), `copy` (attach it, the thing stays) or `link`."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "When it carries more than the row («3 emails»: the rows ticked, taken with this one): a small badge says so in place of the row's picture."
         }
        ]
       },

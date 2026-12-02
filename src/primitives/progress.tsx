@@ -16,12 +16,21 @@
 // In a line of words (the frame's status row, docs/patterns.md «Progress of a task») the bar is `inline`: a fixed width
 // that does not give way, so the words beside it stay put while the value moves. Its text (the value, «Complete»,
 // «In progress») stands beside the bar, in the same line, and never under it: a status row has one line.
+// A colour of its own (`color`). The owner's rule of 2026-12-02: a part takes the colour the app gives it; the accent
+// is what it has when the app gives none. It is the rule, not an exception to R2 or R10: R2 says what the accent marks
+// where the theme chooses, R10 how a colour the person gave to a thing is shown; this is the app's own choice for a
+// part. So where the bar measures one thing among others that each have a colour (a nutrient, a category, a budget),
+// the range is that colour. One of the palette's (`COLORS`) is drawn in the theme's own shade
+// of it (`--color-mark-N`, 3:1 on the page in every theme); any other `#rrggbb` is drawn as given, and holding its
+// contrast is then the app's. It stays that colour when it is full: it says what is measured, not how the task went.
+// A failure is still red, and every state still says its word.
 // For screen readers: `role="progressbar"` named by the app, with `aria-valuenow` and, always, `aria-valuetext` («45%»,
 // «Complete»). The visible text repeats it and is hidden from them. A page that updates a value often should
 // announce the end and the failure only, in a live region of its own, not every percent.
 import * as React from "react"
 import { Check as CheckIcon } from "../internal/sigrid-icons"
 import { Icon } from "../icons"
+import { colorHue } from "../colors"
 import { cn } from "../lib/utils"
 import { useWords } from "../words"
 
@@ -46,6 +55,12 @@ export type ProgressProps = {
   inline?: boolean | undefined
   /** `error`: the task failed. The range stays where it stopped, in red, and the text says so, after Sigrid's `error` icon (the one look of a failure). */
   status?: "error" | undefined
+  /**
+   * The colour of what is measured, in place of the accent: one of the palette's (`COLORS`), drawn in the theme's shade of
+   * it, or any `#rrggbb`, drawn as given. For bars that stand side by side and each measure a thing with a colour of its
+   * own (proteins, carbohydrates, fats). A failure stays red. Absent, or not a colour: the accent.
+   */
+  color?: string | undefined
   className?: string | undefined
 }
 
@@ -73,16 +88,32 @@ function useProgress({ value, max = 100, valueText, status, countdown }: Pick<Pr
   return { mood, now, top, fraction: now / top, text, aria }
 }
 
+const HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/
+
+/**
+ * The colour the app gave to the range: what the root carries (the palette's place, or the colour itself) and whether
+ * there is one. The classes of the range then read `--mark-dot`, as a `Dot` does.
+ */
+function ownColor(color: string | undefined, mood: Mood): { own: boolean; attrs: { "data-mark-hue"?: string; style?: React.CSSProperties } } {
+  if (mood === "error" || typeof color !== "string") return { own: false, attrs: {} }
+  const hue = colorHue(color)
+  if (hue !== null) return { own: true, attrs: { "data-mark-hue": String(hue) } }
+  if (HEX.test(color)) return { own: true, attrs: { style: { "--mark-dot": color } as React.CSSProperties } }
+  return { own: false, attrs: {} }
+}
+const OWN_FILL = "bg-(--mark-dot)"
+const OWN_STROKE = "stroke-(--mark-dot)"
+
 const TRACK = "bg-ink/6"
 
 /**
  * The text beside the shape: the value, or what became of the task. Said once to screen readers, by `aria-valuetext`.
  * With `mark`, a failure starts with the `error` icon (the ring holds its own, inside it).
  */
-const Text = ({ mood, mark = false, inline = false, children }: { mood: Mood; mark?: boolean; inline?: boolean; children: React.ReactNode }) => {
+const Text = ({ mood, mark = false, inline = false, own = false, children }: { mood: Mood; mark?: boolean; inline?: boolean; own?: boolean; children: React.ReactNode }) => {
   const failed = mark && mood === "error"
   return (
-    <span data-slot="progress-text" aria-hidden="true" className={cn("text-xs font-medium tabular-nums", TEXT[mood], failed && "inline-flex items-center gap-1", inline && "shrink-0 whitespace-nowrap")}>
+    <span data-slot="progress-text" aria-hidden="true" className={cn("text-xs font-medium tabular-nums", own ? TEXT.active : TEXT[mood], failed && "inline-flex items-center gap-1", inline && "shrink-0 whitespace-nowrap")}>
       {failed ? <Icon name="error" className="size-3.5" /> : null}
       {children}
     </span>
@@ -90,15 +121,16 @@ const Text = ({ mood, mark = false, inline = false, children }: { mood: Mood; ma
 }
 
 /** A bar that fills from the start. */
-function Progress({ size = "md", showValue, inline = false, className, ...props }: ProgressProps) {
+function Progress({ size = "md", showValue, inline = false, color, className, ...props }: ProgressProps) {
   const p = useProgress(props)
+  const c = ownColor(color, p.mood)
   return (
-    <div data-slot="progress" data-state={p.mood} className={cn("flex w-full flex-col gap-1.5", inline && "w-48 shrink-0 flex-row items-center gap-2", className)}>
+    <div data-slot="progress" data-state={p.mood} {...c.attrs} className={cn("flex w-full flex-col gap-1.5", inline && "w-48 shrink-0 flex-row items-center gap-2", className)}>
       <div {...p.aria} aria-label={props["aria-label"]} className={cn("w-full overflow-hidden rounded-sm", TRACK, size === "sm" ? "h-2" : "h-2.5", inline && "min-w-0 flex-1")}>
-        <div data-slot="progress-range" className={cn("h-full", FILL[p.mood])} style={{ width: `${p.fraction * 100}%` }} />
+        <div data-slot="progress-range" className={cn("h-full", c.own ? OWN_FILL : FILL[p.mood])} style={{ width: `${p.fraction * 100}%` }} />
       </div>
       {showValue || p.mood !== "active" ? (
-        <Text mood={p.mood} mark inline={inline}>
+        <Text mood={p.mood} mark inline={inline} own={c.own}>
           {p.text}
         </Text>
       ) : null}
@@ -112,39 +144,41 @@ export type ProgressRingProps = ProgressProps & {
 }
 
 /** A ring that fills from the top, clockwise. With the value falling (the time left) it empties: a countdown. */
-function ProgressRing({ size = "md", showValue, children, className, ...props }: ProgressRingProps) {
+function ProgressRing({ size = "md", showValue, children, color, className, ...props }: ProgressRingProps) {
   const p = useProgress(props)
+  const c = ownColor(color, p.mood)
   const inside =
     children ?? (p.mood === "complete" ? <CheckIcon aria-hidden="true" className="size-4" /> : p.mood === "error" ? <Icon name="error" /> : showValue && p.mood === "active" ? p.text : null)
   return (
-    <div data-slot="progress-ring" data-state={p.mood} className={cn("inline-flex flex-col items-center gap-1.5", className)}>
+    <div data-slot="progress-ring" data-state={p.mood} {...c.attrs} className={cn("inline-flex flex-col items-center gap-1.5", className)}>
       <div {...p.aria} aria-label={props["aria-label"]} className={cn("relative flex items-center justify-center", size === "sm" ? "size-10" : "size-16")}>
         <svg viewBox="0 0 36 36" aria-hidden="true" className="size-full -rotate-90">
           <circle cx="18" cy="18" r="16" fill="none" strokeWidth="4" className="stroke-ink/6" />
-          <circle data-slot="progress-ring-range" cx="18" cy="18" r="16" fill="none" strokeWidth="4" pathLength={100} strokeDasharray={`${p.fraction * 100} 100`} strokeLinecap={p.fraction > 0 ? "round" : "butt"} className={STROKE[p.mood]} />
+          <circle data-slot="progress-ring-range" cx="18" cy="18" r="16" fill="none" strokeWidth="4" pathLength={100} strokeDasharray={`${p.fraction * 100} 100`} strokeLinecap={p.fraction > 0 ? "round" : "butt"} className={c.own ? OWN_STROKE : STROKE[p.mood]} />
         </svg>
-        <span aria-hidden="true" className={cn("absolute font-medium tabular-nums", TEXT[p.mood], size === "sm" ? "text-2xs" : "text-sm")}>
+        <span aria-hidden="true" className={cn("absolute font-medium tabular-nums", c.own ? TEXT.active : TEXT[p.mood], size === "sm" ? "text-2xs" : "text-sm")}>
           {inside}
         </span>
       </div>
-      {p.mood !== "active" ? <Text mood={p.mood}>{p.text}</Text> : null}
+      {p.mood !== "active" ? <Text mood={p.mood} own={c.own}>{p.text}</Text> : null}
     </div>
   )
 }
 
 /** Blocks that fill in one by one, like the level of a meter: `value` of `max` blocks (10 by default, at most 24). */
-function ProgressSegments({ size = "md", showValue, className, max = 10, ...props }: ProgressProps) {
+function ProgressSegments({ size = "md", showValue, color, className, max = 10, ...props }: ProgressProps) {
   const p = useProgress({ ...props, max: Math.min(Math.max(Math.round(max), 1), 24) })
+  const c = ownColor(color, p.mood)
   const filled = Math.round(p.now)
   return (
-    <div data-slot="progress-segments" data-state={p.mood} className={cn("flex w-full flex-col gap-1.5", className)}>
+    <div data-slot="progress-segments" data-state={p.mood} {...c.attrs} className={cn("flex w-full flex-col gap-1.5", className)}>
       <div {...p.aria} aria-label={props["aria-label"]} className="flex w-full gap-1">
         {Array.from({ length: p.top }, (_, i) => (
-          <span key={i} data-slot="progress-segment" data-filled={i < filled ? "" : undefined} className={cn("flex-1 rounded-sm", size === "sm" ? "h-2" : "h-2.5", i < filled ? FILL[p.mood] : TRACK)} />
+          <span key={i} data-slot="progress-segment" data-filled={i < filled ? "" : undefined} className={cn("flex-1 rounded-sm", size === "sm" ? "h-2" : "h-2.5", i < filled ? (c.own ? OWN_FILL : FILL[p.mood]) : TRACK)} />
         ))}
       </div>
       {showValue || p.mood !== "active" ? (
-        <Text mood={p.mood} mark>
+        <Text mood={p.mood} mark own={c.own}>
           {p.text}
         </Text>
       ) : null}

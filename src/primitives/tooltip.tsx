@@ -13,11 +13,12 @@ import { Tooltip as TooltipPrimitive } from "@ark-ui/react/tooltip"
 import { cn } from "../lib/utils"
 import { KEY_CAP, KEY_CAP_IN_TEXT } from "./kbd"
 import { useEntrance } from "../internal/motion"
+import { MOTION_TIMING } from "../internal/motion-registry"
 import { OverlayPortal } from "../internal/portal"
 import { SharedTriggerIdContext } from "../internal/trigger-id"
 
 /** The delay before the hint appears, on pointer hover. On focus (Tab) it appears right away. */
-export const TOOLTIP_DELAY_MS = 500
+export const TOOLTIP_DELAY_MS = MOTION_TIMING.tooltip.open
 
 export type TooltipProps = {
   /** The hint text: the button's accessible name, in English. */
@@ -62,7 +63,7 @@ function Tooltip({ label, shortcut, children, side = "bottom", sideOffset = 6, d
     <TooltipPrimitive.Root
       {...(triggerId !== undefined ? { ids: { trigger: triggerId } } : {})}
       openDelay={delay}
-      closeDelay={300}
+      closeDelay={MOTION_TIMING.tooltip.close}
       interactive={false}
       closeOnClick
       closeOnEscape

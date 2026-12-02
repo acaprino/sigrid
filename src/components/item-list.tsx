@@ -26,6 +26,7 @@ import { GROUP_LABEL, ROW_CHOSEN, ROW_HOVER, ROW_HOVER_FOLLOWED } from "../lib/r
 import { useReveal } from "../internal/reveal"
 import { Count } from "../primitives/count"
 import { motionMs, useMotion, useMotionAllowed } from "../internal/motion"
+import { MOTION_TIMING, rubberBand as rubber } from "../internal/motion-registry"
 import { useInteraction } from "../internal/interaction"
 import { useWords } from "../words"
 import { Dot } from "../primitives/dot"
@@ -288,6 +289,29 @@ function ItemList({ animated, exitHoldMs = DEFAULT_EXIT_HOLD_MS, className, chil
     )
   }
 
+  // Rows that arrive together after a gesture come one after the other (the registry's stagger: the first few, never on load):
+  // each gets its number (`--i`) before the first paint, and loses it once it is in, so it delays nothing later.
+  const seen = React.useRef<Set<string> | null>(null)
+  React.useLayoutEffect(() => {
+    if (!allowed || list === null) {
+      seen.current = null
+      return
+    }
+    const before = seen.current
+    const entries = entriesRef.current
+    seen.current = new Set(entries.filter((entry) => entry.status === "present").map((entry) => entry.key))
+    if (before === null) return
+    let n = 0
+    entries.forEach((entry, index) => {
+      if (entry.status !== "present" || before.has(entry.key)) return
+      const row = list.children[index]
+      if (!(row instanceof HTMLElement) || n >= MOTION_TIMING.stagger.max) return
+      row.style.setProperty("--i", String(n))
+      n += 1
+      window.setTimeout(() => row.style.removeProperty("--i"), 600)
+    })
+  })
+
   return (
     <ul ref={setList} role="list" data-slot="item-list" data-entering={(allowed && shown) || undefined} {...props} className={cn("flex flex-col gap-0.5", className)}>
       <ExitDirectionContext.Provider value={exitDirection}>
@@ -341,6 +365,19 @@ export type ItemRowSwipe = {
   end?: ItemSwipeAction | undefined
 }
 
+/** What a row carries when it is taken up and dropped on another place of the app (a mail on a composer, a task on a project). */
+export type ItemRowDrag = {
+  /**
+   * What it carries, by type: `{ "application/x-mail": "[12,13]" }`. The place it is dropped on reads it with
+   * `getData`. Use a type of the app's own: editors and other targets that do not know it leave it alone.
+   */
+  data: Readonly<Record<string, string>>
+  /** What the place may do with it: `move` (the default), `copy` (attach it, the thing stays) or `link`. */
+  effect?: "copy" | "move" | "link" | undefined
+  /** When it carries more than the row («3 emails»: the rows ticked, taken with this one): a small badge says so in place of the row's picture. */
+  label?: string | undefined
+}
+
 export type ItemRowProps = {
   /** What the thing is: one line, cut with an ellipsis. */
   title: React.ReactNode
@@ -366,7 +403,8 @@ export type ItemRowProps = {
   /**
    * What is done to the thing, beside the row's button and outside it, at the end of the row: a menu («…»), a button or
    * two. Every row of a list has them at the same place (R14), so a row with fewer keeps the same controls and turns
-   * off what does not apply. A press on one does not open the row, and a swipe does not start from them.
+   * off what does not apply. A press on one does not open the row, and a swipe does not start from them. A `plain` row
+   * keeps them too: a thing that cannot be opened (an event not yet begun) still has what is done to it («Join»).
    */
   actions?: React.ReactNode
   /**
@@ -382,7 +420,8 @@ export type ItemRowProps = {
   unread?: boolean | undefined
   /**
    * Only to read: the row is a plain list item, not a button or a link (what a dictation has caught, shown as it arrives).
-   * No hover, no focus, never chosen: `href`, `onClick`, `disabled`, `control` and `current` are not used.
+   * No hover, no focus, never chosen: `href`, `onClick`, `disabled`, `control`, `current`, `swipe`, `drag` and `below` are not
+   * used. Only `actions` stay, after the words: the row is not a control, what is done to the thing is.
    */
   plain?: boolean | undefined
   /**
@@ -390,6 +429,13 @@ export type ItemRowProps = {
    * resistance past the threshold with a tactile detent, and hands off into the list's 3-stage exit when removed.
    */
   swipe?: ItemRowSwipe | undefined
+  /**
+   * The row can be taken and dropped elsewhere (the browser's own drag: a mouse takes it, a finger does not, and a swipe
+   * then answers only to a finger). The place it lands on decides what happens (`onDrop`, reading `drag.data`); the row
+   * stays where it is. Reorder a list with `ReorderList`, and move cards between lanes with `Board`: this is for a row that
+   * leaves the list for another part of the app. A drag is for a mouse: the app keeps the same thing in an action or a menu.
+   */
+  drag?: ItemRowDrag | undefined
   /** With it the row is a link. */
   href?: string | undefined
   onClick?: React.MouseEventHandler<HTMLElement> | undefined
@@ -472,10 +518,7 @@ function SwipeableShell({
   } | null>(null)
   const suppressClickRef = React.useRef(false)
 
-  const rubberBand = (abs: number): number => {
-    if (abs <= SWIPE_ROW_THRESHOLD_PX) return abs
-    return Math.min(140, SWIPE_ROW_THRESHOLD_PX + (abs - SWIPE_ROW_THRESHOLD_PX) * 0.35)
-  }
+  const rubberBand = (abs: number): number => rubber(abs, SWIPE_ROW_THRESHOLD_PX, 140)
 
   const onPointerDown: React.PointerEventHandler<HTMLDivElement> = (event) => {
     if (disabled || event.button !== 0) return
@@ -630,7 +673,27 @@ function SwipeableShell({
   )
 }
 
-function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, end, control, controlSide = "start", actions, below, current: chosen = false, done = false, unread, plain = false, swipe, href, onClick, disabled, className, ...rest }: ItemRowProps) {
+/**
+ * The start of a drag of a row: what it carries, what the place may do with it, and, for several things, a badge in place of
+ * the row's picture. The badge is made for the browser to take its picture during `dragstart` and taken away right after.
+ * It stops here, so a row inside a row (`below`) that is taken does not also take the one around it.
+ */
+function carry(event: React.DragEvent<HTMLElement>, drag: ItemRowDrag): void {
+  event.stopPropagation()
+  const transfer = event.dataTransfer
+  for (const [type, value] of Object.entries(drag.data)) transfer.setData(type, value)
+  transfer.effectAllowed = drag.effect ?? "move"
+  if (!drag.label || typeof transfer.setDragImage !== "function") return
+  const badge = document.createElement("div")
+  badge.setAttribute("aria-hidden", "true")
+  badge.className = "pointer-events-none fixed -top-full start-0 w-max rounded-md bg-raised px-3 py-1.5 text-sm font-medium text-ink shadow-md"
+  badge.textContent = drag.label
+  document.body.append(badge)
+  transfer.setDragImage(badge, 12, 12)
+  setTimeout(() => badge.remove(), 0)
+}
+
+function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, end, control, controlSide = "start", actions, below, current: chosen = false, done = false, unread, plain = false, swipe, drag, href, onClick, disabled, className, ...rest }: ItemRowProps) {
   const data = dataOf(rest)
   // The facts that are controls leave the row's button: a button holds no button.
   const read = plain ? facts : facts?.filter((fact) => !fact.onClick)
@@ -695,7 +758,7 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
   )
   const hasSwipe = !plain && !exiting && Boolean(swipe?.start || swipe?.end)
   const hasControl = control !== undefined && control !== null && control !== false
-  const hasActions = !plain && actions !== undefined && actions !== null && actions !== false
+  const hasActions = actions !== undefined && actions !== null && actions !== false
   const hasBelow = !plain && below !== undefined && below !== null && below !== false
   // Under the row and in line with its title: past the box of a control at the start, else at the row's own 12px.
   const under = hasBelow ? (
@@ -703,6 +766,15 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
       {below}
     </div>
   ) : null
+  // The actions close the row, after a control at its end: each keeps its own size, a step in from the row's edge (a row
+  // that is a button has its own 12px before them; a `plain` one has the list item's).
+  const acts = hasActions ? (
+    <span data-slot="item-row-actions" className={cn("flex shrink-0 items-center gap-1", !plain && "pe-1.5")}>
+      {actions}
+    </span>
+  ) : null
+  // Taken up by the list item, so the row's button, its control and its actions are carried together.
+  const carried = drag && !plain && !exiting ? { draggable: true, onDragStart: (event: React.DragEvent<HTMLElement>) => carry(event, drag) } : undefined
   const wrap = (inner: React.ReactNode) => {
     if (exiting)
       return (
@@ -713,8 +785,8 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
       )
     if (hasSwipe && swipe) {
       return (
-        <li {...data}>
-          <SwipeableShell swipe={swipe} disabled={disabled}>
+        <li {...data} {...carried}>
+          <SwipeableShell swipe={swipe} disabled={disabled} touchOnly={drag !== undefined}>
             {inner}
           </SwipeableShell>
           {under}
@@ -722,7 +794,7 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
       )
     }
     return (
-      <li {...data}>
+      <li {...data} {...carried}>
         {inner}
         {under}
       </li>
@@ -734,12 +806,14 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
       return (
         <div data-slot="item-row" data-plain="" className={cn(ROW_SHAPE, className)}>
           {body}
+          {acts}
         </div>
       )
     }
     return (
       <li {...data} data-slot="item-row" data-plain="" className={cn(ROW_SHAPE, className)}>
         {body}
+        {acts}
       </li>
     )
   }
@@ -760,12 +834,6 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
     const held = hasControl ? (
       <span data-slot="item-row-control" className={cn("flex shrink-0 items-center", start ? "ps-3" : "pe-3")}>
         {control}
-      </span>
-    ) : null
-    // The actions close the row, after a control at its end: each keeps its own size, a step in from the row's edge.
-    const acts = hasActions ? (
-      <span data-slot="item-row-actions" className="flex shrink-0 items-center gap-1 pe-1.5">
-        {actions}
       </span>
     ) : null
     // With facts that are controls the button and their line are one column: the line sits under the button, in line
@@ -797,7 +865,7 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
     const box = { "data-slot": "item-row", "data-control": hasControl ? controlSide : undefined, "data-current": current ? "" : undefined, className: cn(followed ? ROW_BOX_FOLLOWED : ROW_BOX, className) }
     if (exiting || hasSwipe || hasBelow) return wrap(<div {...box}>{parts}</div>)
     return (
-      <li {...data} {...box}>
+      <li {...data} {...carried} {...box}>
         {parts}
       </li>
     )

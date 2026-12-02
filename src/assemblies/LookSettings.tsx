@@ -6,9 +6,14 @@ import { densityOf, type DensityDef } from '../density'
 import { FOCUS_RING, FOCUS_RING_SWATCH } from '../lib/focus'
 import { cn } from '../lib/utils'
 import { SWATCH_CHOSEN } from '../primitives/radio-group'
+import { Select } from '../primitives/select'
+import { Slider } from '../primitives/slider'
 import { Switch } from '../primitives/switch'
+import { Disclosure } from '../components/disclosure'
 import { SettingRow } from '../components/setting-row'
-import { useMotion } from '../internal/motion'
+import { MOTION_EASES, MOTION_PACE, useMotion, type MotionEase } from '../internal/motion'
+import { MOTION_PRESETS, MOTION_PRESET_NAMES, MOTION_TIMES, MOVEMENTS, MOVEMENT_GROUPS, movementPlays, movementsOf, type MotionPresetName, type MovementGroup, type MovementName, type MovementSpec } from '../internal/motion-registry'
+import type { KeptMotion } from './motion-commands'
 import { playInteractionSound } from '../internal/interaction-sound'
 import { PALETTE_COMBOS, type PaletteCombo, type PalettePick } from '../palette'
 import type { ThemeDef } from '../theme-catalog'
@@ -450,5 +455,121 @@ export function SoundChoice({
         />
       }
     />
+  )
+}
+
+export interface MotionChoiceText {
+  /** The name of the whole choice and what it is for. */
+  readonly label: string
+  readonly hint: string
+  /** The switch that turns the interface's movement on and off: its name and what it does. */
+  readonly enabled: ChoiceText
+  /** Each preset's name and note. */
+  readonly presets: Readonly<Record<MotionPresetName, ChoiceText>>
+  /** The curve of every movement: the label of the field and the name of each curve. */
+  readonly ease: { readonly label: string; readonly options: Readonly<Record<MotionEase, string>> }
+  /** The pace: the label of the slider and how a value is said («×1.25»). */
+  readonly pace: { readonly label: string; readonly value: (pace: number) => string }
+  /** The fold with each movement on its own. */
+  readonly advanced: {
+    readonly label: string
+    /** The name of each group of movements. */
+    readonly groups: Readonly<Record<MovementGroup, string>>
+    /** What a movement of the keyboard says under its name: it is used many times a day, so it is still until it is turned on. */
+    readonly keyboard: string
+    /** Said under the list while the quiet preset keeps only what answers a press. */
+    readonly quiet: string
+    /** The name of a movement, by name. A movement without words here shows the registry's label. */
+    readonly movements?: Readonly<Partial<Record<MovementName, string>>> | undefined
+  }
+}
+
+/** The times of a preset as three bars to scale: how long a short, a middle and a long movement take. Still, never moving. */
+function MotionPreview({ preset }: { preset: MotionPresetName }) {
+  const { times } = MOTION_PRESETS[preset]
+  const widest = MOTION_TIMES.peak
+  return (
+    <span data-slot="motion-preview" className="flex h-full flex-col justify-center gap-1.5 px-2.5">
+      {[times.fast, times.normal, times.peak].map((ms, index) => (
+        <span key={index} className="h-1 rounded-full bg-input" style={{ width: `${Math.round((ms / widest) * 100)}%` }} />
+      ))}
+    </span>
+  )
+}
+
+/**
+ * How the interface moves, among what the app offers: whether it moves at all, a preset (each card draws its three times
+ * to scale), the curve and the pace and, in a fold of its own, each movement of the registry (`MOVEMENTS`) turned on
+ * or off. `value` is what the person chose (`KeptMotion`, from `useKeptMotion`) and `onChange` receives the part that
+ * changed; the app keeps it and puts it on the page. The words are the app's.
+ */
+export function MotionChoice({ value, onChange, text }: { value: KeptMotion; onChange: (next: Partial<KeptMotion>) => void; text: MotionChoiceText }) {
+  const id = useId()
+  const { settings } = value
+  const quiet = MOTION_PRESETS[settings.preset].onlyEssential
+  const setPreset = (preset: MotionPresetName) => onChange({ enabled: true, settings: { ...settings, preset } })
+  const setMovement = (name: MovementName, on: boolean) => {
+    const keyboard = (MOVEMENTS[name] as MovementSpec).frequency === 'keyboard'
+    const off = on ? settings.off.filter((n) => n !== name) : settings.off.includes(name) ? settings.off : [...settings.off, name]
+    const turnedOn = keyboard ? (on ? (settings.on.includes(name) ? settings.on : [...settings.on, name]) : settings.on.filter((n) => n !== name)) : settings.on
+    onChange({ settings: { ...settings, off, on: turnedOn } })
+  }
+  const eases: MotionEase[] = ['fluent', ...(Object.keys(MOTION_EASES) as (keyof typeof MOTION_EASES)[])]
+  return (
+    <ChoiceGroup id={id} label={text.label} hint={text.hint}>
+      <SettingRow
+        label={text.enabled.name}
+        description={text.enabled.note}
+        control={<Switch checked={value.enabled} aria-label={text.enabled.name} onCheckedChange={(enabled) => onChange({ enabled })} />}
+      />
+      <ChoiceCards labelledBy={id}>
+        {MOTION_PRESET_NAMES.map((name) => (
+          <ChoiceCard
+            key={name}
+            choice={settings.preset === name}
+            name={text.presets[name].name}
+            note={text.presets[name].note}
+            onChoose={() => setPreset(name)}
+            preview={
+              <ChoicePreview kind={`motion-${name}`}>
+                <MotionPreview preset={name} />
+              </ChoicePreview>
+            }
+          />
+        ))}
+      </ChoiceCards>
+      <SettingRow
+        label={text.ease.label}
+        control={<Select aria-label={text.ease.label} value={value.ease} onValueChange={(ease) => onChange({ ease: ease as MotionEase })} options={eases.map((ease) => ({ value: ease, label: text.ease.options[ease] }))} />}
+      />
+      <SettingRow
+        label={text.pace.label}
+        description={text.pace.value(value.pace)}
+        control={<Slider aria-label={text.pace.label} value={value.pace} min={MOTION_PACE.min} max={MOTION_PACE.max} step={0.25} onValueChange={(pace) => onChange({ pace })} />}
+      />
+      <Disclosure label={text.advanced.label}>
+        <div className="flex flex-col gap-4">
+          {MOVEMENT_GROUPS.map((group) => (
+            <ChoiceGroup key={group} level={4} label={text.advanced.groups[group]}>
+              <div className="flex flex-col">
+                {movementsOf(group).map((name) => {
+                  const spec: MovementSpec = MOVEMENTS[name]
+                  const label = text.advanced.movements?.[name] ?? spec.label
+                  return (
+                    <SettingRow
+                      key={name}
+                      label={label}
+                      description={spec.frequency === 'keyboard' ? text.advanced.keyboard : undefined}
+                      control={<Switch checked={movementPlays(name, settings)} disabled={quiet && spec.essential !== true} aria-label={label} onCheckedChange={(on) => setMovement(name, on)} />}
+                    />
+                  )
+                })}
+              </div>
+            </ChoiceGroup>
+          ))}
+          {quiet ? <p className="max-w-prose text-xs text-ink-mute">{text.advanced.quiet}</p> : null}
+        </div>
+      </Disclosure>
+    </ChoiceGroup>
   )
 }

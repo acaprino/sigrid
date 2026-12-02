@@ -1,7 +1,9 @@
-// The chunk with Motion, loaded only with animations on (see `motion.ts`). All of the toolkit's motion is designed here.
+// The chunk with Motion, loaded only with animations on (see `motion.ts`). What moves by script is played from here;
+// every number it needs (times, travel, scales, springs) is the registry's (`motion-registry.ts`).
 //
 // What motion is for. It answers a gesture: it shows where a thing came from, where it went, or that a press was
-// felt. It never asks for attention by itself, so nothing starts on load, nothing repeats, nothing swings past its end.
+// felt. It never asks for attention by itself, so nothing starts on load and nothing repeats. Only the rare moments
+// (a thing turned on, a completion, the end of a path) take the lively spring, which swings a little past its end.
 //
 // The values are Fluent 2's motion tokens (Microsoft, MIT; see THIRD_PARTY.md): its durations (`FLUENT_DURATIONS`) and
 // its curves (`FLUENT_CURVES`), so the toolkit moves as the system around it does. Only the token values are taken;
@@ -15,19 +17,23 @@
 // The app may choose another feel (`applyMotionFeel`, motion.ts): one of the four curves of CSS for every movement
 // or these of Fluent's (the default), and a pace that multiplies the times below. The movements read
 // it when they run (`tr`, `motionCurve`, `motionMs`); the constants here are Fluent's own, at the toolkit's pace.
-// Every duration is under 250 ms, so of Fluent's eight only the first four are used:
-//   100  `faster`  small and near: a press, a hint, the check mark, the hover background, whatever leaves
-//   150  `fast`    a button coming back, an arrow turning, the pill, a menu or popover card, a card landing
-//   150  (also)    a card of a deck coming back to its place
+// Most times are short, the first three of Fluent's eight; two longer ones (`MOTION_TIMES.large`, `.peak`) are for the
+// rare moments, and the presets (`MOTION_PRESETS`) may fold them back to 200 ms:
+//   100  `faster`  small and near: a press, a hint, the hover background, whatever leaves
+//   150  `fast`    a button coming back, an arrow turning, a menu or popover card, a card landing, the check mark
 //   200  `normal`  several things moving together (a list, the column of notices), a row closing up, a side sheet;
-//                  a card of a deck thrown to its side (the one long way out: the way is the decision);
 //                  and how long a leaving notice stays in the DOM, after its exit has ended
+//   320  `large`   a drawer, a page, a card of a deck thrown to its side (the way is the decision)
+//   400  `peak`    the end of a path, a refusal that swings: once, never repeated
 //
 // In the plane. Things slide and fade; they do not zoom, which would add a depth the flat page does not have. A
 // surface that opens comes from the side of what opened it, by a distance that grows with its size (`TRAVEL_PX`).
 // That side is read one frame after it mounts, when it has been placed: until then it is held unseen.
-// Scale is kept for two things that are themselves pressed: the button under the finger and the stamped check mark.
+// Scale is for what is itself pressed, stamped or cued (`MOTION_SCALE`): the button under the finger, the check mark,
+// a count, and a surface that opens, which starts a hair smaller than it ends (0.97), so it never looks flat.
 // Only `transform` and `opacity` move; the one exception is the height of a row that closes up (`ROW_EXIT`).
+// Every movement has a name (`MOVEMENTS`) and the person may turn it off, or turn on one of the keyboard: a movement
+// that does not play has a time of 0 (`moveMs`), and every function below that plays one checks it first.
 //
 // `layout` is on (the items of a list slide into place): it needs `domMax` instead of `domAnimation`: with the gesture
 // helpers the chunk goes from 94 to 157 kB minified (esbuild), and it only reaches the browser with animations on.
@@ -36,15 +42,16 @@ import { animate, hover, press } from 'motion'
 import { animate as animateStyle } from 'motion/mini'
 import { AnimatePresence, LazyMotion, MotionConfig, domMax, m, useIsPresent, type HTMLMotionProps } from 'motion/react'
 
-import { MOTION_SPRING, motionCurve, motionMs, type MotionKind } from './motion'
+import { MOTION_SPRING, motionCurve, motionMs, moveMs, moves, type MotionKind } from './motion'
+import { MOTION_SCALE, MOTION_TIMES, MOTION_TRAVEL, type MovementName } from './motion-registry'
 
 export { m }
 
 /**
  * Fluent 2's duration tokens, in milliseconds (`@fluentui/tokens`, `durationFaster`, `durationFast`,
- * `durationNormal`): the ones under 250 ms that the toolkit uses. The values are Fluent's, unchanged.
+ * `durationNormal`): the three short ones, written once in the registry. The values are Fluent's, unchanged.
  */
-export const FLUENT_DURATIONS = { faster: 100, fast: 150, normal: 200 } as const
+export const FLUENT_DURATIONS = { faster: MOTION_TIMES.faster, fast: MOTION_TIMES.fast, normal: MOTION_TIMES.normal } as const
 
 /**
  * Fluent 2's curve tokens, as the control points of a cubic Bézier (`@fluentui/tokens`, `curveDecelerateMid`,
@@ -61,10 +68,11 @@ export const FLUENT_CURVES = {
 } as const
 
 /**
- * Durations in milliseconds of what enters or leaves once: all under 250 ms (test/animated.test.tsx). `toast` is how
- * long a notice that leaves the column stays in the DOM (Ark's `removeDelay`): longer than its exit (`GESTURE_MS.leave`).
+ * Durations in milliseconds of what enters or leaves once, each one a time of the registry (test/animated.test.tsx).
+ * `toast` is how long a notice that leaves the column stays in the DOM (Ark's `removeDelay`): longer than its exit
+ * (`GESTURE_MS.leave`). These are the times of the premium preset; what plays is `moveMs(name)`.
  */
-export const DURATION_MS = { toast: FLUENT_DURATIONS.normal, mark: FLUENT_DURATIONS.faster, sheet: FLUENT_DURATIONS.normal, row: FLUENT_DURATIONS.normal, popup: FLUENT_DURATIONS.fast, land: FLUENT_DURATIONS.fast, throw: FLUENT_DURATIONS.normal, settle: FLUENT_DURATIONS.fast } as const
+export const DURATION_MS = { toast: MOTION_TIMES.normal, mark: MOTION_TIMES.faster, sheet: MOTION_TIMES.large, row: MOTION_TIMES.normal, popup: MOTION_TIMES.fast, land: MOTION_TIMES.fast, throw: MOTION_TIMES.large, settle: MOTION_TIMES.fast } as const
 
 const s = (ms: number) => ms / 1000
 
@@ -107,16 +115,20 @@ export const MOTION = {
 /** The kind of each of the toolkit's movements: what arrives, what goes, what changes place while staying. */
 const KIND: Record<keyof typeof MOTION, MotionKind> = { enter: 'enter', list: 'move', leave: 'leave', slide: 'move', follow: 'move', turn: 'move', press: 'enter', release: 'enter' }
 
+/** The named movement each of `MOTION` belongs to: the person turns it off or changes its speed by that name. */
+const NAMED: Record<keyof typeof MOTION, MovementName> = { enter: 'row-enter', list: 'row-exit', leave: 'row-exit', slide: 'tab-pill', follow: 'hover-follow', turn: 'reveal', press: 'press', release: 'press' }
+
 /** A movement as Motion takes it. */
 export type Movement = { duration: number; ease: [number, number, number, number] }
 
 /**
- * A movement of `MOTION` under the feel in use (`applyMotionFeel`): its time at the app's pace, on the app's curve.
- * With the `fluent` feel at the toolkit's own pace its values are `MOTION`'s own.
+ * A movement of `MOTION` under the feel in use (`applyMotionFeel`): its time at the app's pace, on the app's curve; 0
+ * when the settings turn its named movement off. With the `fluent` feel at the toolkit's own pace and the preset's
+ * times its values are `MOTION`'s own.
  */
 export function tr(name: keyof typeof MOTION): Movement {
   const [a, b, c, d] = motionCurve(KIND[name])
-  return { duration: s(motionMs(GESTURE_MS[name])), ease: [a, b, c, d] }
+  return { duration: moves(NAMED[name]) ? s(motionMs(GESTURE_MS[name])) : 0, ease: [a, b, c, d] }
 }
 
 /** A duration of the toolkit, in milliseconds, at the pace in use. */
@@ -131,7 +143,7 @@ export function spring(): { type: 'spring'; stiffness: number; damping: number; 
  * How far a thing travels as it enters, in pixels on the 4px grid: the larger the surface, the longer the way, and
  * always a small part of its own size (it settles into place, it does not cross the screen).
  */
-export const TRAVEL_PX = { hint: 4, card: 8, row: 8, notice: 24, sheet: 32 } as const
+export const TRAVEL_PX = MOTION_TRAVEL
 
 /**
  * The column of notices (`Toasts`): where a notice starts when it arrives and where it goes when it leaves.
@@ -238,10 +250,11 @@ export function Leaving({ children }: { children: (leaving: boolean) => ReactNod
  * End on the element's own declaration. An empty final CSS keyframe resolves to the underlying style.
  * The individual translate/scale properties compose with the positioning or drag transform of the primitive.
  */
-function enterStyle(el: Element, property: 'opacity' | 'translate' | 'scale', from: string, ms: number): void {
-  if (typeof el.animate !== 'function') return
+function enterStyle(el: Element, property: 'opacity' | 'translate' | 'scale', from: string, name: MovementName): void {
+  const ms = moveMs(name)
+  if (typeof el.animate !== 'function' || ms === 0) return
   const rest = (el as HTMLElement).style.getPropertyValue(property)
-  animateStyle(el, { [property]: [from, rest] }, { duration: s(motionMs(ms)), ease: [...motionCurve('enter')] })
+  animateStyle(el, { [property]: [from, rest] }, { duration: s(ms), ease: [...motionCurve('enter')] })
 }
 
 /**
@@ -249,14 +262,14 @@ function enterStyle(el: Element, property: 'opacity' | 'translate' | 'scale', fr
  * once the positioning library has placed the surface (it may have flipped it for lack of room), which happens after
  * it mounts. Start the fade immediately and measure the offset on the next frame.
  */
-function playFromAnchor(el: Element, anchor: Element | null | undefined, px: number, ms: number): void {
-  if (typeof el.animate !== 'function') return
-  enterStyle(el, 'opacity', '0', ms)
+function playFromAnchor(el: Element, anchor: Element | null | undefined, px: number, name: MovementName): void {
+  if (typeof el.animate !== 'function' || moveMs(name) === 0) return
+  enterStyle(el, 'opacity', '0', name)
   const frame = el.ownerDocument.defaultView?.requestAnimationFrame ?? requestAnimationFrame
   frame(() => {
     if (!el.isConnected) return
     const delta = fromSide(sideOf(el, anchor), px)
-    if (delta) enterStyle(el, 'translate', delta, ms)
+    if (delta) enterStyle(el, 'translate', delta, name)
   })
 }
 
@@ -292,32 +305,32 @@ function fromSide(side: string, px: number): string {
 
 /** The mark of a Checkbox just checked: stamped once while its SVG stroke draws briskly along its path (under 250 ms). */
 export function popCheck(el: Element): void {
-  enterStyle(el, 'opacity', '0', DURATION_MS.mark)
-  enterStyle(el, 'scale', '0.5', DURATION_MS.mark)
+  enterStyle(el, 'opacity', '0', 'stamp')
+  enterStyle(el, 'scale', String(MOTION_SCALE.markFrom), 'stamp')
   const path = el.querySelector('path')
-  if (path && typeof path.animate === 'function') {
+  if (path && typeof path.animate === 'function' && moves('stamp')) {
     const measured = typeof (path as SVGPathElement).getTotalLength === 'function' ? (path as SVGPathElement).getTotalLength() : 0
     const span = measured > 0 ? measured : 24
     path.animate(
       // Checkbox's snapshotted check path runs top-right -> bottom -> left (`M20 6L9 17l-5-5`); `-span -> 0` draws it left-to-right.
       { strokeDasharray: [`${span}`, `${span}`], strokeDashoffset: [`-${span}`, '0'] },
-      { duration: motionMs(DURATION_MS.popup), easing: bezier(motionCurve('enter')), iterations: 1 },
+      { duration: moveMs('stamp'), easing: bezier(motionCurve('enter')), iterations: 1 },
     )
   }
 }
 
 /** The panel enters from its own edge. Its swipe transform remains under the finger. */
 export function enterSheet(el: Element, side: 'left' | 'right' | 'top' | 'bottom' = 'right'): void {
-  enterStyle(el, 'opacity', '0', DURATION_MS.sheet)
-  enterStyle(el, 'translate', fromSide(side, -TRAVEL_PX.sheet), DURATION_MS.sheet)
+  enterStyle(el, 'opacity', '0', 'drawer')
+  enterStyle(el, 'translate', fromSide(side, -TRAVEL_PX.sheet), 'drawer')
 }
 
 export function enterDialog(el: Element): void {
-  enterStyle(el, 'opacity', '0', DURATION_MS.popup)
-  enterStyle(el, 'translate', `0px ${TRAVEL_PX.card}px`, DURATION_MS.popup)
+  enterStyle(el, 'opacity', '0', 'dialog')
+  enterStyle(el, 'translate', `0px ${TRAVEL_PX.card}px`, 'dialog')
 }
 
-/** Duration of the entrance of the card of a menu or popover, in milliseconds (under 250). */
+/** Duration of the entrance of the card of a menu or popover under the premium preset, in milliseconds. */
 export const CARD_DURATION_MS = DURATION_MS.popup
 
 /**
@@ -325,7 +338,7 @@ export const CARD_DURATION_MS = DURATION_MS.popup
  * button, for a caller whose positioning library does not tell the side in time: the side is then measured.
  */
 export function enterPopup(el: Element, anchor?: Element | null): void {
-  playFromAnchor(el, anchor, TRAVEL_PX.card, CARD_DURATION_MS)
+  playFromAnchor(el, anchor, TRAVEL_PX.card, 'popup')
 }
 
 /**
@@ -366,8 +379,8 @@ export function tiltDragImage(data: DataTransfer, card: HTMLElement, x: number, 
 
 /** The card just placed in a column of the board: it comes down a little into its place, only once. */
 export function landCard(el: Element): void {
-  enterStyle(el, 'opacity', '0', DURATION_MS.land)
-  enterStyle(el, 'translate', `0px ${-TRAVEL_PX.card}px`, DURATION_MS.land)
+  enterStyle(el, 'opacity', '0', 'card-land')
+  enterStyle(el, 'translate', `0px ${-TRAVEL_PX.card}px`, 'card-land')
 }
 
 /**
@@ -382,8 +395,12 @@ export function throwCard(el: Element, direction: 'left' | 'right'): { done: Pro
   const node = el as HTMLElement
   const from = node.style.getPropertyValue('translate') || '0px 0px'
   const far = (direction === 'left' ? -1 : 1) * Math.max(node.offsetWidth, TRAVEL_PX.sheet)
-  const run = node.animate({ opacity: [1, 0], translate: [from, `${far}px 0px`] }, { duration: motionMs(DURATION_MS.throw), easing: bezier(motionCurve('leave')), fill: 'forwards' })
-  return { done: run.finished.then(() => {}, () => {}), release: () => run.cancel() }
+  const duration = moveMs('deck')
+  const run = node.animate({ opacity: [1, 0], translate: [from, `${far}px 0px`] }, { duration, easing: bezier(motionCurve('leave')), fill: 'forwards' })
+  // An arc, not a line (SWOOP rule 12): the card rises a little on the curve of what enters while it goes out on the one
+  // of what leaves, so its two axes keep different times. `transform` is free on the card (the drag uses the others).
+  const arc = duration === 0 ? null : node.animate({ transform: ['translateY(0px)', `translateY(${-TRAVEL_PX.card}px)`] }, { duration, easing: bezier(motionCurve('enter')), fill: 'forwards' })
+  return { done: run.finished.then(() => {}, () => {}), release: () => { run.cancel(); arc?.cancel() } }
 }
 
 /**
@@ -393,7 +410,9 @@ export function throwCard(el: Element, direction: 'left' | 'right'): { done: Pro
 export function settleCard(el: Element, from: { translate: string; rotate: string }): void {
   if (typeof el.animate !== 'function') return
   // Only the start is given: the end is the card's own place, whatever its style says once it is drawn again.
-  el.animate([{ ...from, offset: 0 }], { duration: motionMs(DURATION_MS.settle), easing: bezier(motionCurve('enter')) })
+  const duration = moveMs('card-land')
+  if (duration === 0) return
+  el.animate([{ ...from, offset: 0 }], { duration, easing: bezier(motionCurve('enter')) })
 }
 
 /** A curve of `FLUENT_CURVES` as the Web Animations API takes it. */
@@ -408,7 +427,7 @@ function bezier(curve: readonly number[]): string {
  * enough to be seen and too little to look like a bounce. Under the pointer it stays still by default (1), as desktop
  * buttons do, in rows where many sit side by side. An app may ask for a hover scale.
  */
-export const PRESS_SCALE = { hover: 1, tap: 0.96 } as const
+export const PRESS_SCALE = { hover: 1, tap: MOTION_SCALE.press } as const
 
 /**
  * Press feedback on the existing `<button>`: the scale of `tapScale` while pressed (`MOTION.press`), back when released
@@ -480,7 +499,7 @@ export function pressable(el: HTMLElement, { hoverScale = PRESS_SCALE.hover, tap
 
 /** A hint appearing: it fades in a few pixels from its button, quickly, so it never trails the pointer. */
 export function enterTooltip(el: Element, anchor?: Element | null): void {
-  playFromAnchor(el, anchor, TRAVEL_PX.hint, GESTURE_MS.tooltip)
+  playFromAnchor(el, anchor, TRAVEL_PX.hint, 'tooltip')
 }
 
 /**
@@ -492,7 +511,7 @@ export function enterTooltip(el: Element, anchor?: Element | null): void {
 export function Highlight({ id, className }: { id: string; className?: string }) {
   return (
     <Motion>
-      <m.span aria-hidden="true" data-slot="highlight" layoutId={id} layoutDependency={id} transition={spring()} className={className} />
+      <m.span aria-hidden="true" data-slot="highlight" layoutId={id} layoutDependency={id} transition={moves('tab-pill') ? spring() : AT_ONCE} className={className} />
     </Motion>
   )
 }

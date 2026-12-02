@@ -18,11 +18,11 @@ import { createRoot } from 'react-dom/client'
 import { DatePicker } from '@ark-ui/react/date-picker'
 import { parseDate } from '@internationalized/date'
 import { Archive, ArrowUpDown as ArrowDownUp, Bell, ChevronRight, CogFour as Settings, CornerUpLeft as Reply, Dots as Ellipsis, Inbox, PanelLeft, Plus, Search, Terminal, Trash as Trash2 } from '../src/internal/sigrid-icons'
-import { BACKDROP, BASE_THEME, DEFAULT_MOTION_FEEL, MOTION_EASE_NAMES, isMotionEase, type MotionEase, MotionProvider, COLORS, COLOR_NAMES, cn, TAG_COLOR, TAG_HUES, TAG_PILL, DENSITIES, DEFAULT_SHAPE, THEME_SHAPES, isThemeShape, PALETTE_COMBOS, applyDensity, applyFont, DEFAULT_FONT, applyTheme, colorTheme, contrast, tokensFor, isAccentColor, isSpotKind, isDensityId, markHueAttrs, paletteTheme, presetTone, tonePresetOf, useMotion, useMedia, WordsProvider, useWords, type DensityId, type SpotKind, type ThemeDef, type ThemeScheme, type ThemeShape, type ThemeTone, HUE_NAMES, TONE_PRESETS, grayScale, hueScale, type TonePreset } from '../src/index'
+import { BACKDROP, BASE_THEME, DEFAULT_MOTION_FEEL, DEFAULT_MOTION_SETTINGS, type MotionSettings, MOTION_EASE_NAMES, isMotionEase, type MotionEase, MotionProvider, COLORS, COLOR_NAMES, cn, TAG_COLOR, TAG_HUES, TAG_PILL, DENSITIES, DEFAULT_SHAPE, THEME_SHAPES, isThemeShape, PALETTE_COMBOS, applyDensity, applyFont, DEFAULT_FONT, applyTheme, colorTheme, contrast, tokensFor, isAccentColor, isSpotKind, isDensityId, markHueAttrs, paletteTheme, presetTone, tonePresetOf, useMotion, useMedia, WordsProvider, useWords, type DensityId, type SpotKind, type ThemeDef, type ThemeScheme, type ThemeShape, type ThemeTone, HUE_NAMES, TONE_PRESETS, grayScale, hueScale, type TonePreset } from '../src/index'
 import { Logo, Badge, Button, Avatar, Checkbox, Card as SampleCard, Cluster, Column, Dot, Heading, Separator, Text, Slider, Progress, ProgressRing, ProgressSegments, Count, Switch, Tabs, TabsContent, TabsList, TabsTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Icon, Input, Kbd, Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, RadioGroup, RadioGroupItem, Select, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Shortcut, Textarea, Thumbnail, ToggleGroup, ToggleGroupItem, Tooltip, isIconName, type IconName } from '../src/primitives'
 import { FrameSurface, type FrameSurfaceHandle, type FrameSize, ConfirmDialog, Message, Reasoning, Suggestions, ToolCall, CALENDAR_WORDS, Calendar, Combobox, SearchField, CopyButton, Disclosure, InputGroup, InputGroupButton, InputGroupText, ItemList, ItemRow, OverflowList, DescriptionList, SettingRow, Steps, type StepItem, FormField, ChipsInput, DateField, DateRangeField, dayPicks, rangePicks, DateTimeField, Dialog, DurationField, Empty, Note, MarkdownBlocks, InlineMarkdown, Swatches, Toasts, type DateRange, type ToastItem } from '../src/components'
 import { AppShell, DocumentTab, DocumentTabs, ToolbarTab, ToolbarTabs, Inspector, DrawerButton, SidebarRow, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator, ToolbarSpacer, ToolbarTitle, WindowControls, Sidebar, SidebarGroup, NavItem, NavList, AppShellContext } from '../src/layout'
-import { AuthForm, type AuthMode, Lightbox, Wizard, AttachmentMarks, Chat, type ChatMessage, CommandPalette, CommandsProvider, Conversation, PromptInput, SwipeDeck, AttachmentViewer, AttachmentsSection, ThemeGallery, ColorMatch, useCommandKey, useCommandPalette, TonePresetChoice, Tree, type AttachmentView, type TreeNode } from '../src/assemblies'
+import { AuthForm, type AuthMode, Lightbox, Wizard, AttachmentMarks, Chat, type ChatMessage, CommandPalette, CommandsProvider, Conversation, PromptInput, SwipeDeck, AttachmentViewer, AttachmentsSection, ThemeGallery, ColorMatch, useCommandKey, useCommandPalette, TonePresetChoice, Tree, type AttachmentView, type KeptMotion, type TreeNode } from '../src/assemblies'
 import { GuidelinesView, PhilosophyView, PracticesView } from './guide'
 import { PhoneLayouts } from './phone'
 import { NavPatterns } from './nav-patterns'
@@ -37,6 +37,7 @@ import { VirtualList } from '../src/virtual'
 import { Cell, Code, Go, Page, Row, Section, SectionLevel, See, VIEWS, isViewId, viewOfId, type ViewId } from './parts'
 import { COMPONENT_ITEMS, ComponentPager, ShowcaseCommands, ShowcaseIndex, componentMeta, useShowcaseNav } from './navigation'
 import { LookPanel } from './look-panel'
+import { MotionMovements, MotionNavigation, MotionRules, MotionSettingsSection } from './motion-gallery'
 
 /* ———— The address ———— */
 
@@ -623,7 +624,7 @@ function StepsSection() {
 function ProgressSection() {
   const [sent, setSent] = React.useState(40)
   return (
-    <Section id="progress" title="Progress" note="How far a task is, as a bar, a ring or blocks: one set of props for the three. The accent is progress (R2), done is the success colour and a failure the destructive one, each with a word. Not knowing how far it is is a track with no range and the word «In progress», not a loop. Nothing moves: the range jumps to the value, so a screen that changes often does not flicker. Screen readers get the value and the words, never each percent.">
+    <Section id="progress" title="Progress" note="How far a task is, as a bar, a ring or blocks: one set of props for the three. The accent is progress (R2), done is the success colour and a failure the destructive one, each with a word. With `color` the range is the colour of what is measured, in place of the accent: one of the palette's in the theme's shade of it, or any other as given. Not knowing how far it is is a track with no range and the word «In progress», not a loop. Nothing moves: the range jumps to the value, so a screen that changes often does not flicker. Screen readers get the value and the words, never each percent.">
       <Row label="a bar">
         <div className="flex w-full max-w-md flex-col gap-4">
           <Progress aria-label="Upload" value={sent} showValue />
@@ -649,6 +650,19 @@ function ProgressSection() {
           <Cell label="failed: the range stays where it stopped">
             <Progress aria-label="Import, failed" value={35} status="error" showValue />
           </Cell>
+        </div>
+      </Row>
+      <Row label="a colour of its own: bars side by side, each for a thing that has a colour">
+        <div data-sample="progress-color" className="flex w-full max-w-md flex-col gap-3">
+          {([['Proteins', 50, 132, 0], ['Carbohydrates', 83, 243, 4], ['Fats', 26, 77, 10], ['Fibre', 9, 20, 7]] as const).map(([name, value, max, at]) => (
+            <Cell key={name} label={`${name}: ${value} of ${max}`}>
+              <Progress aria-label={name} value={value} max={max} size="sm" color={COLORS[at]} />
+            </Cell>
+          ))}
+          <div className="flex items-center gap-4">
+            <ProgressRing aria-label="Proteins" value={50} max={132} color={COLORS[0]} showValue />
+            <ProgressSegments aria-label="Fats" value={3} max={8} color={COLORS[10]} />
+          </div>
         </div>
       </Row>
       <Row label="in a line of words (the status row)">
@@ -2970,7 +2984,7 @@ function Lightboxes({ animated }: { animated: boolean }) {
 function MotionFeelSection({ animated, ease, onEase, pace, onPace }: { animated: boolean; ease: MotionEase; onEase: (ease: MotionEase) => void; pace: number; onPace: (pace: number) => void }) {
   const [far, setFar] = React.useState(false)
   return (
-    <Section id="motion-feel" title="The feel: curve and pace" note="How the toolkit moves is the app's choice, once for the whole page: the curve of every movement (one of the four of CSS, ease-in-out at first, or Fluent's own, one for each kind of movement) and the pace, a multiple of the toolkit's times (100, 150 and 200ms). Choose here, or in Look, and try the sections below: every movement follows. Nothing moves with animations off, or where the system asks for less motion.">
+    <Section id="motion-feel" title="The feel: curve and pace" note="How the toolkit moves is the app's choice, once for the whole page: the curve of every movement (Fluent's own at first, one for each kind of movement, or one of the four of CSS) and the pace, a multiple of the toolkit's times (100 to 400ms). Which movements play, and the preset, are chosen in Look, under Motion. Choose here, or in Look, and try the sections below: every movement follows. Nothing moves with animations off, or where the system asks for less motion.">
       <Row label="the curve">
         <ToggleGroup aria-label="Curve of the movements" value={ease} onValueChange={(v) => isMotionEase(v) && onEase(v)} animated={animated}>
           {MOTION_EASE_NAMES.map((name) => (
@@ -3719,8 +3733,9 @@ function App() {
   const [animated, setAnimated] = React.useState(params.get('animated') !== '0')
   const [ease, setEase] = React.useState<MotionEase>(DEFAULT_MOTION_FEEL.ease)
   const [pace, setPace] = React.useState(DEFAULT_MOTION_FEEL.pace)
+  const [motionSettings, setMotionSettings] = React.useState<MotionSettings>(DEFAULT_MOTION_SETTINGS)
   return (
-    <MotionProvider animated={animated} ease={ease} pace={pace}>
+    <MotionProvider animated={animated} ease={ease} pace={pace} settings={motionSettings}>
       <CommandsProvider>
         <ShowcaseShell
           animated={animated}
@@ -3729,6 +3744,8 @@ function App() {
           onEase={setEase}
           pace={pace}
           onPace={setPace}
+          motionSettings={motionSettings}
+          onMotionSettings={setMotionSettings}
         />
       </CommandsProvider>
     </MotionProvider>
@@ -3742,6 +3759,8 @@ function ShowcaseShell({
   onEase: setEase,
   pace,
   onPace: setPace,
+  motionSettings,
+  onMotionSettings: setMotionSettings,
 }: {
   animated: boolean
   onAnimated: React.Dispatch<React.SetStateAction<boolean>>
@@ -3749,6 +3768,8 @@ function ShowcaseShell({
   onEase: React.Dispatch<React.SetStateAction<MotionEase>>
   pace: number
   onPace: React.Dispatch<React.SetStateAction<number>>
+  motionSettings: MotionSettings
+  onMotionSettings: React.Dispatch<React.SetStateAction<MotionSettings>>
 }) {
   const palette = useCommandPalette()
   const [theme, setTheme] = React.useState<ThemeId>(initialTheme)
@@ -3781,6 +3802,16 @@ function ShowcaseShell({
   const narrow = useMedia(`(width < ${FRAME_STEPS.sidebar}px)`)
   // Five names at the foot need 360px: under that the longest one takes its short form.
   const tight = useMedia('(width < 360px)')
+  // What the person chose under Motion, in one place: the Look panel and the gallery's settings both change these four.
+  const changeMotion = React.useCallback(
+    (next: Partial<KeptMotion>) => {
+      if (next.enabled !== undefined) setAnimated(next.enabled)
+      if (next.settings !== undefined) setMotionSettings(next.settings)
+      if (next.ease !== undefined) setEase(next.ease)
+      if (next.pace !== undefined) setPace(next.pace)
+    },
+    [setAnimated, setMotionSettings, setEase, setPace],
+  )
   const openEditor = React.useCallback(() => {
     window.open('builder.html', '_blank', 'noopener,noreferrer')
   }, [])
@@ -3793,6 +3824,7 @@ function ShowcaseShell({
     !animated ||
     ease !== DEFAULT_MOTION_FEEL.ease ||
     pace !== DEFAULT_MOTION_FEEL.pace ||
+    motionSettings !== DEFAULT_MOTION_SETTINGS ||
     boxedKeys ||
     strongControls ||
     boldTabs ||
@@ -3808,13 +3840,14 @@ function ShowcaseShell({
     setAnimated(true)
     setEase(DEFAULT_MOTION_FEEL.ease)
     setPace(DEFAULT_MOTION_FEEL.pace)
+    setMotionSettings(DEFAULT_MOTION_SETTINGS)
     setBoxedKeys(false)
     setStrongControls(false)
     setBoldTabs(false)
     setTallStrip(false)
     setSystemFont(false)
     setGlass(false)
-  }, [setAnimated, setEase, setPace])
+  }, [setAnimated, setEase, setPace, setMotionSettings])
   React.useEffect(() => {
     const next = new URLSearchParams(location.search)
     next.set('animated', animated ? '1' : '0')
@@ -3965,6 +3998,10 @@ function ShowcaseShell({
     workspace: <Workspaces animated={animated} />,
     terminal: <Terminals />,
     code: <CodeViews />,
+    'motion-rules': <MotionRules animated={animated} onSettings={setMotionSettings} />,
+    'motion-movements': <MotionMovements />,
+    'motion-navigation': <MotionNavigation animated={animated} />,
+    'motion-settings': <MotionSettingsSection kept={{ enabled: animated, settings: motionSettings, ease, pace }} onChange={changeMotion} />,
     'motion-feel': <MotionFeelSection animated={animated} ease={ease} onEase={setEase} pace={pace} onPace={setPace} />,
     'motion-open': <MotionOpens animated={animated} />,
     'motion-surfaces': <MotionSurfaces animated={animated} />,
@@ -4107,6 +4144,8 @@ function ShowcaseShell({
                 onEase={setEase}
                 pace={pace}
                 onPace={setPace}
+                motionSettings={motionSettings}
+                onMotionSettings={setMotionSettings}
                 boxedKeys={boxedKeys}
                 onBoxedKeys={setBoxedKeys}
                 strongControls={strongControls}

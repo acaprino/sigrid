@@ -30,6 +30,7 @@ import { Button } from '../primitives/button'
 import { TOASTS_ATTR, TOASTS_LAYER, TOASTS_ROOM_VAR } from '../internal/overlay'
 import { OverlayPortal } from '../internal/portal'
 import { useMotion } from '../internal/motion'
+import { rubberBand } from '../internal/motion-registry'
 import { DirectionProvider } from '../internal/direction'
 import { cn } from '../lib/utils'
 import { KEY_CAP } from '../primitives/kbd'
@@ -212,7 +213,7 @@ function Notice({ id }: { id: string }) {
             }
           }
           const abs = Math.abs(dx)
-          const clamped = abs <= TOAST_SWIPE_THRESHOLD_PX ? abs : Math.min(160, TOAST_SWIPE_THRESHOLD_PX + (abs - TOAST_SWIPE_THRESHOLD_PX) * 0.35)
+          const clamped = rubberBand(abs, TOAST_SWIPE_THRESHOLD_PX, 160)
           const next = (dx >= 0 ? 1 : -1) * clamped
           s.x = next
           setSwipeX(next)

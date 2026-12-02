@@ -113,6 +113,10 @@ export const COMPONENT_GROUPS: readonly ComponentGroup[] = [
     label: 'Motion',
     icon: 'animations',
     items: [
+      { id: 'motion-rules', title: 'The 19 rules', keywords: 'SWOOP premium stagger rubber band peak play' },
+      { id: 'motion-movements', title: 'Every movement', keywords: 'registry times frequency keyboard preset' },
+      { id: 'motion-navigation', title: 'Moving around', keywords: 'tabs pages drawer sidebar inspector direction' },
+      { id: 'motion-settings', title: 'Settings: how it moves', keywords: 'MotionChoice preset premium calm quiet useKeptMotion' },
       { id: 'motion-feel', title: 'Curve and pace', keywords: 'MotionProvider easing fluent pace' },
       { id: 'motion-open', title: 'Opening in place', keywords: 'disclosure popover accordion' },
       { id: 'motion-surfaces', title: 'Surfaces in and out', keywords: 'dialog sheet drawer toast' },

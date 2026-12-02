@@ -33,7 +33,8 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { ark } from "@ark-ui/react/factory"
 import { cn } from "../lib/utils"
 import { FOCUS_RING } from "../lib/focus"
-import { useMotion, useMotionAllowed } from "../internal/motion"
+import { moves, useMotion, useMotionAllowed } from "../internal/motion"
+import { MOTION_TIMING } from "../internal/motion-registry"
 import { useInteractionBridge, type InteractionTone, type InteractionUndo, type SigridCommandId, type SigridCueId } from "../internal/interaction"
 import { useMergedRef } from "../lib/refs"
 import { SwapLabel } from "../internal/swap-label"
@@ -47,11 +48,36 @@ const isPromiseLike = (value: unknown): value is PromiseLike<unknown> =>
 const PULSE_MS = 150
 const REJECT_MS = 220
 const CONFIRM_MS = 900
-const HOLD_DEFAULT_MS = 900
+const HOLD_DEFAULT_MS = MOTION_TIMING.hold
 const HOLD_MIN_MS = 250
 const HOLD_MAX_MS = 5000
 const NOOP = () => {}
 const SERVER_VERSION = () => 0
+
+/**
+ * Whether a waiting button says so yet, in words (SWOOP rule 6, the Doherty threshold). A short wait would only flash
+ * "Saving…", so with motion on the words wait `MOTION_TIMING.busy.showAfter` and, once shown, stay at least `holdFor`;
+ * the button is `aria-busy` and ignores clicks from the first moment either way. With motion off the words are at once.
+ */
+function useBusyWord(busy: boolean, timed: boolean): boolean {
+  const [shown, setShown] = React.useState(false)
+  const since = React.useRef(0)
+  React.useEffect(() => {
+    if (!timed) return
+    if (busy) {
+      if (shown) return
+      const timer = setTimeout(() => {
+        since.current = Date.now()
+        setShown(true)
+      }, MOTION_TIMING.busy.showAfter)
+      return () => clearTimeout(timer)
+    }
+    if (!shown) return
+    const timer = setTimeout(() => setShown(false), Math.max(0, MOTION_TIMING.busy.holdFor - (Date.now() - since.current)))
+    return () => clearTimeout(timer)
+  }, [busy, shown, timed])
+  return timed ? shown : busy
+}
 
 function resolveHoldMs(hold: boolean | number | undefined): number {
   if (hold === true) return HOLD_DEFAULT_MS
@@ -336,6 +362,7 @@ function Button({
   }, [motion, el, hoverScale, tapScale])
 
   const isBusy = loading || actionBusy || (snapshot?.busy ?? false)
+  const busyWord = useBusyWord(isBusy, motionAllowed && moves("busy"))
   const isDisabled = props.disabled ?? (command && snapshot ? !snapshot.when : undefined)
   const pressed = props["aria-pressed"] ?? (snapshot?.checked !== undefined ? snapshot.checked : undefined)
   const content = children === undefined && snapshot ? snapshot.label : children
@@ -545,8 +572,8 @@ function Button({
   }
 
   const hasSwap = loadingText !== undefined || confirmText !== undefined
-  const secondLabel = isBusy && loadingText !== undefined ? loadingText : (confirmText ?? loadingText)
-  const showSecond = isBusy ? loadingText !== undefined : confirmed && confirmText !== undefined
+  const secondLabel = busyWord && loadingText !== undefined ? loadingText : (confirmText ?? loadingText)
+  const showSecond = busyWord ? loadingText !== undefined : !isBusy && confirmed && confirmText !== undefined
   const holdFill = holdMs > 0 ? (
     <span
       aria-hidden="true"
