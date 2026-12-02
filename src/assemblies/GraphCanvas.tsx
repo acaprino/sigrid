@@ -115,6 +115,15 @@
 //   which is among the view's buttons only while something was moved. A group is dragged by its title (its ground lets
 //   a press through to the canvas) and takes what it holds with it; a line to a moved thing leaves its route and goes
 //   from side to side.
+// - A flow that runs (a workflow, the states of a run). A thing says where it is with `state`: `running` (the dot of the
+//   theme's second colour, what is going on now), `waiting` (it waits for the person: the icon `waiting`, the warning
+//   colour), `failed` (the icon `error`, the destructive colour), `done` (the check, the success colour); each also by
+//   its word in the thing's name, never by its colour alone. Nothing loops: a thing that runs is still. The things that
+//   wait and the ones that failed are counted at the head of the canvas, under the field, each count a button that goes
+//   to the next of them (as the field's Enter goes to what it found); a row that is there only while there is one.
+//   In the graph mode a thing with an `actionLabel` («Run the build», «Approve», «Stop») has a button of that name, with
+//   `onAction`: the app starts, approves or stops, and passes the new states. The path that run takes is the app's to
+//   mark, with `steps` or the lines' `path`.
 // - Motion (`animated`, or a `MotionProvider` around it, and never with reduced motion): after a gesture that changes
 //   the places the things glide there in 200ms, the lines are hidden meanwhile and drawn again at the end, with what
 //   is new, and the view goes where a gesture sends it in the same time. The gesture is the canvas's own (a group
@@ -139,6 +148,9 @@ import { lineLook, lineVars } from './graph-lines'
 import { SearchField } from '../components/search-field'
 import { Button } from '../primitives/button'
 import { Tooltip } from '../primitives/tooltip'
+
+/** Where a thing is in a flow that runs: going on now, waiting for the person, failed, done. */
+export type GraphState = 'running' | 'waiting' | 'failed' | 'done'
 
 export type GraphNode = {
   id: string
@@ -191,6 +203,21 @@ export type GraphNode = {
    * thing is (`globe` for the web), and the icon `external` is for a press that leaves the app.
    */
   external?: boolean | undefined
+  /**
+   * Where the thing is in a flow that runs (a step of a workflow, a state of a run), at the end of its face and in its
+   * name: `running` (going on now: the dot of the theme's second colour, still), `waiting` (it waits for the person),
+   * `failed`, `done`. Said by a mark of its own drawing and by its word (`graph.state`), never by colour alone. Absent:
+   * at rest, nothing drawn. The things that wait and the ones that failed are counted at the head of the canvas.
+   */
+  state?: GraphState | undefined
+  /**
+   * In the graph mode, the name of the thing's own action and of its button («Run the build», «Approve», «Stop»):
+   * only a thing with it has the button, and only when `onAction` is given. The app does it and passes the new
+   * `state`s. The tree mode does not read it.
+   */
+  actionLabel?: string | undefined
+  /** The icon of that button, one of Sigrid's. Default `play`. */
+  actionIcon?: IconName | undefined
   /**
    * In the graph mode, how many things the app keeps out of sight inside this one (a group it has not opened): a
    * count at its end, as a closed thing of the tree mode shows it, and in its name («Orders, hides 12», the word
@@ -330,6 +357,11 @@ export type GraphCanvasProps = {
    */
   onToggle?: ((id: string) => void) | undefined
   /**
+   * In the graph mode, the person pressed the action of a thing (the button of one with an `actionLabel`: run, approve,
+   * stop): the app does it and passes the things with their new `state`. Without it no thing has that button.
+   */
+  onAction?: ((id: string) => void) | undefined
+  /**
    * The person can move the things: a drag (after 4px), or Alt and an arrow on the thing that has the focus (16px a
    * step). The canvas keeps the place until `layoutKey` changes or «Reset the layout» is pressed (a button among the
    * view's, there only while something was moved). An open group moves what it holds; a thing in a group stays in it.
@@ -435,6 +467,8 @@ const GLIDE_MS = 200
  * and are not animated.
  */
 const ARMED_MS = 1000
+/** The states that ask for the person, counted at the head of the canvas, in the order they are shown. */
+const ATTENTION: readonly GraphState[] = ['waiting', 'failed']
 /** No ids: the same set at every draw. */
 const NO_IDS: ReadonlySet<string> = new Set()
 /** Nothing moved: the same map at every draw. */
@@ -1052,6 +1086,8 @@ type Drawn = {
   comesFrom: readonly string[]
   /** In the graph mode, a group the app opens in place (`open` of the node, with `onToggle`): it has the button that opens it, or closes it. */
   toggles: boolean
+  /** In the graph mode, whether the app does the things' actions (`onAction`): a thing with an `actionLabel` then has its button. */
+  acts: boolean
   /** An open group: how many things it holds, and the ids of their surfaces in the page, which screen readers hear inside it (`aria-owns`). */
   holds: number
   owns: string
@@ -1062,6 +1098,7 @@ type Drawn = {
   onToggle: (id: string) => void
   onAdd: (id: string) => void
   onOpen: (id: string) => void
+  onAction: (id: string) => void
   onFocus: (id: string) => void
   /** Opens or closes a group in place: asked of the app. */
   onGroup: (id: string) => void
@@ -1080,11 +1117,43 @@ const SURFACE = '[data-slot="graph-node"]'
 /** The name of a thing as the eye reads it, for screen readers: its name, its steps on the path, the word «external». */
 function nameOf(node: GraphNode, steps: readonly number[] | undefined, words: Words['graph']): string {
   const name = steps ? words.onPath(node.label, steps) : node.label
-  return node.external ? `${name}, ${words.external}` : name
+  const named = node.external ? `${name}, ${words.external}` : name
+  const state = stateOf(node)
+  return state ? `${named}, ${words.state[state]}` : named
+}
+
+/**
+ * The mark of each state: an icon in the tone of what it says, 14px. A thing that runs has no icon: a still dot of the
+ * theme's second colour (what is going on now), so it is not taken for the play of a button. On the selection tint the
+ * mark takes the tint's ink: the drawing says the state, as its word does in the name.
+ */
+const STATE_MARKS = {
+  running: { icon: null, tone: 'bg-spot' },
+  waiting: { icon: 'waiting', tone: 'text-warning' },
+  failed: { icon: 'error', tone: 'text-destructive' },
+  done: { icon: 'check', tone: 'text-success' },
+} as const satisfies Record<GraphState, { icon: IconName | null; tone: string }>
+/** The state of a thing, when it is one the canvas knows (a value from JavaScript that is not is no state). */
+const stateOf = (node: GraphNode): GraphState | undefined => (typeof node.state === 'string' && Object.prototype.hasOwnProperty.call(STATE_MARKS, node.state) ? node.state : undefined)
+
+/** The mark of a state: on a thing (read in its name) and on the count at the head of the canvas. */
+function StateMark({ state, tinted = false }: { state: GraphState; tinted?: boolean }) {
+  const mark = STATE_MARKS[state]
+  return mark.icon === null ? (
+    // 8px in the 14px of the other marks, so the names beside them line up.
+    <span aria-hidden="true" data-slot="graph-state" data-state={state} className="inline-flex size-3.5 shrink-0 items-center justify-center">
+      <span className={cn('size-2 rounded-full', tinted ? 'bg-current' : mark.tone)} />
+    </span>
+  ) : (
+    <span aria-hidden="true" data-slot="graph-state" data-state={state} className={cn('inline-flex shrink-0 [&_svg]:size-3.5', !tinted && mark.tone)}>
+      <Icon name={mark.icon} />
+    </span>
+  )
 }
 
 /** What a thing shows: its picture, its icon or the dot of its colour, its name and, when not compact, the line under it and «external». */
 function Face({ node, tinted, compact, words }: { node: GraphNode; tinted: boolean; compact: boolean; words: Words['graph'] }) {
+  const state = stateOf(node)
   const mark = node.icon ? (
     <span aria-hidden="true" className="inline-flex shrink-0 text-ink-mute [&_svg]:size-4">
       <Icon name={node.icon} />
@@ -1113,6 +1182,7 @@ function Face({ node, tinted, compact, words }: { node: GraphNode; tinted: boole
           {words.external}
         </span>
       ) : null}
+      {state ? <StateMark state={state} tinted={tinted} /> : null}
     </>
   )
 }
@@ -1236,7 +1306,9 @@ const Point = React.memo(function Point({ data }: NodeProps<Node<Drawn>>) {
   // A group the app opens in place has the arrow of every list that opens (a chevron), before the → that goes into it
   // (an arrow): one control for each action, and no two drawn alike.
   const toggles = data.toggles
-  const ends = (add ? 1 : 0) + (toggles ? 1 : 0) + (openLabel ? 1 : 0)
+  // The thing's own action (run, approve, stop), under the app's name for it: the first of the buttons, where it stays.
+  const actionLabel = data.acts && node.actionLabel ? node.actionLabel : undefined
+  const ends = (add ? 1 : 0) + (toggles ? 1 : 0) + (openLabel ? 1 : 0) + (actionLabel ? 1 : 0)
   React.useEffect(() => onDrawn(node.id), [onDrawn, node.id])
   // How many the app keeps out of sight inside it: shown and said only above 0.
   const hides = finite(node.hiddenCount) && node.hiddenCount > 0 ? node.hiddenCount : 0
@@ -1271,7 +1343,7 @@ const Point = React.memo(function Point({ data }: NodeProps<Node<Drawn>>) {
           'flex size-full cursor-default items-center rounded-md bg-raised text-ink shadow-sm',
           data.compact ? 'gap-1.5 ps-2 text-xs' : 'gap-2 ps-3 text-sm',
           // Room at the end for the buttons that lie over it, and more with a finger, where each is 44px.
-          ends === 3 ? 'pe-26 pointer-coarse:pe-36' : ends === 2 ? 'pe-18 pointer-coarse:pe-25' : ends === 1 ? 'pe-10 pointer-coarse:pe-14' : data.compact ? 'pe-2' : 'pe-3',
+          ends === 4 ? 'pe-34 pointer-coarse:pe-47' : ends === 3 ? 'pe-26 pointer-coarse:pe-36' : ends === 2 ? 'pe-18 pointer-coarse:pe-25' : ends === 1 ? 'pe-10 pointer-coarse:pe-14' : data.compact ? 'pe-2' : 'pe-3',
           tinted && 'bg-selected text-selected-ink',
           data.chosen && 'font-semibold',
           FOCUS_RING,
@@ -1294,6 +1366,28 @@ const Point = React.memo(function Point({ data }: NodeProps<Node<Drawn>>) {
       ) : null}
       {ends > 0 ? (
         <span className="absolute inset-y-0 end-2 flex items-center gap-2 pointer-coarse:gap-0">
+          {actionLabel ? (
+            <Tooltip label={actionLabel}>
+              <button
+                type="button"
+                // A Tab stop after the thing that has it, as its → is.
+                tabIndex={data.stop ? 0 : -1}
+                data-slot="graph-action"
+                aria-label={actionLabel}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  // The second click of a double press does it no second time.
+                  if (event.detail > 1) return
+                  data.onAction(node.id)
+                }}
+                onDoubleClick={(event) => event.stopPropagation()}
+                onFocus={() => data.onFocus(node.id)}
+                className={cn(ON_THING, TOUCH, tinted ? 'text-selected-ink' : 'text-ink-mute hover:text-ink', FOCUS_RING)}
+              >
+                <Icon name={node.actionIcon ?? 'play'} />
+              </button>
+            </Tooltip>
+          ) : null}
           {add ? (
             <Tooltip label={words.addAfter(node.label)}>
               <button type="button" tabIndex={-1} data-slot="graph-add" aria-label={words.addAfter(node.label)} onClick={(event) => { event.stopPropagation(); data.onAdd(node.id) }} className={cn(ON_THING, TOUCH, 'text-selected-ink', FOCUS_RING)}>
@@ -1667,7 +1761,7 @@ const NO_NAMES: readonly string[] = []
 let made = 0
 const freshId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `node-${Date.now()}-${++made}`)
 
-function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, selected = null, onSelect: onSelectThing, selectedEdge = null, onSelectEdge, onOpen, onToggle, movable = false, onMove, animated, steps, collapsed, defaultCollapsed, onCollapsedChange, minFitZoom = READABLE, search = false, minimap = false, compact = false, editable = false, onChange, ref, fill = false, className, ...props }: GraphCanvasProps) {
+function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, selected = null, onSelect: onSelectThing, selectedEdge = null, onSelectEdge, onOpen, onToggle, onAction, movable = false, onMove, animated, steps, collapsed, defaultCollapsed, onCollapsedChange, minFitZoom = READABLE, search = false, minimap = false, compact = false, editable = false, onChange, ref, fill = false, className, ...props }: GraphCanvasProps) {
   const words = useWords().graph
   const flow = useReactFlow()
   // The library's helpers, as they are now: the view's own helpers below are made once.
@@ -1677,6 +1771,7 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
   const box = React.useRef<HTMLDivElement>(null)
   const tree = model === 'tree'
   const opens = !tree && onOpen !== undefined
+  const acts = !tree && onAction !== undefined
   // A group opens in place only where the app can be asked to.
   const groups = !tree && onToggle !== undefined
   // The time of what moves after a gesture: none unless the app turned motion on and the system allows it.
@@ -1914,8 +2009,8 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
     if (focus(id)) wanted.current = null
   })
 
-  const latest = React.useRef({ graph, closed, sight, places, given, below, above, path, size, minFitZoom, direction, compact, byId, chosen: choice.first, onSelect, onOpen, onToggle, onChange, setClosed, focus, editable, tree, sizeOf, glide, stop, held })
-  latest.current = { graph, closed, sight, places, given, below, above, path, size, minFitZoom, direction, compact, byId, chosen: choice.first, onSelect, onOpen, onToggle, onChange, setClosed, focus, editable, tree, sizeOf, glide, stop, held }
+  const latest = React.useRef({ graph, closed, sight, places, given, below, above, path, size, minFitZoom, direction, compact, byId, chosen: choice.first, onSelect, onOpen, onAction, onToggle, onChange, setClosed, focus, editable, tree, sizeOf, glide, stop, held })
+  latest.current = { graph, closed, sight, places, given, below, above, path, size, minFitZoom, direction, compact, byId, chosen: choice.first, onSelect, onOpen, onAction, onToggle, onChange, setClosed, focus, editable, tree, sizeOf, glide, stop, held }
   // The lines as they are now, for what is read after a draw (a thing taken away, the end of a move of the view).
   const lineNow = React.useRef<{ edgeOf: ReadonlyMap<string, GraphEdge>; stop: string | null; selectedEdge: string | null; onSelectEdge: GraphCanvasProps['onSelectEdge'] }>({ edgeOf: new Map(), stop: null, selectedEdge, onSelectEdge })
   // When a gesture that changes the places was made (a group opened or closed, the reset): the next change of places
@@ -2119,7 +2214,7 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
       const line = lines.selectedEdge === null ? undefined : lines.edgeOf.get(lines.selectedEdge)
       if (line && gone.includes(line)) lines.onSelectEdge?.(null)
     }
-    return { toggle, add, remove, group, drawn, open: (id: string) => latest.current.onOpen?.(id), focus: (id: string) => setFocused(id) }
+    return { toggle, add, remove, group, drawn, open: (id: string) => latest.current.onOpen?.(id), action: (id: string) => latest.current.onAction?.(id), focus: (id: string) => setFocused(id) }
   }, [words.newNode])
 
   // What screen readers hear of each thing's `link` lines: their words, which way, the thing at the other end.
@@ -2332,7 +2427,7 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
           draggable: movable,
           selectable: false,
           focusable: false,
-          data: { node, level: sight.level.get(id) ?? 1, children: (below.get(id) ?? []).length, hidden: sight.hidden.get(id) ?? 0, open: !closed.includes(id), chosen: chosen.has(id), primary: id === primary, steps: numbers && numbers.length > 0 ? numbers : undefined, about: [too, within, ...(about.get(id) ?? [])].filter(Boolean).join('. '), aboutId: `${uid}-about-${index}`, dim: dimmed?.has(id) ?? false, compact, stop: false, editable, direction, opens, leadsTo: related?.leadsTo ?? NO_NAMES, comesFrom: related?.comesFrom ?? NO_NAMES, toggles: groups && node.open !== undefined, holds: inside.length, owns: inside.map((it) => nameIn?.get(it) ?? '').filter(Boolean).join(' '), domId: nameIn?.get(id) ?? '', keysId: movable ? `${uid}-keys` : '', onToggle: handlers.toggle, onAdd: handlers.add, onOpen: handlers.open, onFocus: handlers.focus, onGroup: handlers.group, onDrawn: handlers.drawn },
+          data: { node, level: sight.level.get(id) ?? 1, children: (below.get(id) ?? []).length, hidden: sight.hidden.get(id) ?? 0, open: !closed.includes(id), chosen: chosen.has(id), primary: id === primary, steps: numbers && numbers.length > 0 ? numbers : undefined, about: [too, within, ...(about.get(id) ?? [])].filter(Boolean).join('. '), aboutId: `${uid}-about-${index}`, dim: dimmed?.has(id) ?? false, compact, stop: false, editable, direction, opens, acts, leadsTo: related?.leadsTo ?? NO_NAMES, comesFrom: related?.comesFrom ?? NO_NAMES, toggles: groups && node.open !== undefined, holds: inside.length, owns: inside.map((it) => nameIn?.get(it) ?? '').filter(Boolean).join(' '), domId: nameIn?.get(id) ?? '', keysId: movable ? `${uid}-keys` : '', onToggle: handlers.toggle, onAdd: handlers.add, onOpen: handlers.open, onAction: handlers.action, onFocus: handlers.focus, onGroup: handlers.group, onDrawn: handlers.drawn },
         },
       ]
     })
@@ -2355,7 +2450,7 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
     }
     const deep = new Map(same.map((it) => [it.id, depth(it.id)]))
     return same.sort((a, b) => deep.get(a.id)! - deep.get(b.id)!)
-  }, [sight, byId, places, rel, sizeOf, nest, marked, about, uid, dimmed, compact, below, closed, chosen, primary, words, editable, direction, tree, opens, groups, movable, relations, handlers])
+  }, [sight, byId, places, rel, sizeOf, nest, marked, about, uid, dimmed, compact, below, closed, chosen, primary, words, editable, direction, tree, opens, acts, groups, movable, relations, handlers])
   const drawn = React.useMemo<Node<Drawn>[]>(() => still.map((it) => (it.id === tabStop ? { ...it, data: { ...it.data, stop: true } } : it)), [still, tabStop])
   // The name of a line that can be chosen, for screen readers: its two things, whether it goes both ways, its words.
   const lineName = React.useMemo(() => {
@@ -2597,6 +2692,10 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
     onSelect?.(id)
     wanted.current = id
   }
+  // What asks for the person: the things that wait for them and the ones that failed, in the order of the things.
+  const asking = ATTENTION.map((state) => ({ state, ids: nodes.filter((node) => stateOf(node) === state).map((node) => node.id) })).filter((it) => it.ids.length > 0)
+  // The next of them after the choice, and round to the first: each press goes one further.
+  const nextOf = (ids: readonly string[]) => ids[(choice.first === null ? -1 : ids.indexOf(choice.first)) + 1] ?? ids[0]
 
   return (
     // What a screen reader meets is this box, named by the app. Inside it React Flow's own box is always an
@@ -2695,8 +2794,9 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
         <Background variant={BackgroundVariant.Dots} gap={16} size={1} />
         {/* At the start of the foot: the end of the foot is the library's own name, which it asks to be left in sight. */}
         {minimap ? <MiniMap position="bottom-left" pannable zoomable ariaLabel={words.map} nodeBorderRadius={4} nodeClassName={mapClass} /> : null}
-        {search ? (
-          <Panel position="top-left">
+        {search || asking.length > 0 ? (
+          <Panel position="top-left" className="pointer-events-none flex flex-col items-start gap-2">
+            {search ? (
             <SearchField
               aria-label={words.find}
               placeholder={words.find}
@@ -2708,8 +2808,31 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
                 event.preventDefault()
                 reveal(found1.id)
               }}
-              className="w-56 rounded-md bg-raised shadow-sm"
+              className="pointer-events-auto w-56 rounded-md bg-raised shadow-sm"
             />
+            ) : null}
+            {/* Under the field, which stays where it is (R14): what waits for the person and what failed, each a button that goes to the next one. */}
+            {asking.length > 0 ? (
+              <div data-slot="graph-asking" className="pointer-events-auto flex items-center gap-0.5 rounded-md bg-raised p-0.5 shadow-sm">
+                {asking.map(({ state, ids }) => (
+                  <Button
+                    key={state}
+                    variant="ghost"
+                    size="sm"
+                    data-state={state}
+                    aria-label={words.nextIn(words.state[state], ids.length)}
+                    onClick={() => {
+                      const id = nextOf(ids)
+                      if (id !== undefined) reveal(id)
+                    }}
+                  >
+                    <StateMark state={state} />
+                    {words.state[state]}
+                    <Count value={ids.length} />
+                  </Button>
+                ))}
+              </div>
+            ) : null}
           </Panel>
         ) : null}
         {/* The box of the two takes no press: beside the buttons, over the list's width, a press or a pan reaches the canvas. */}

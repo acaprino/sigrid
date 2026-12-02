@@ -367,6 +367,10 @@ export interface Words {
     readonly moved: (item: string, x: number, y: number) => string
     /** What a thing of the path with more than two steps shows after its first number: how many more («+3»). They are all in its name. */
     readonly moreSteps: (count: number) => string
+    /** The word of each state of a thing in a flow that runs (`state` of a node): after its name for screen readers, and on the counts at the head of the canvas. */
+    readonly state: { readonly running: string; readonly waiting: string; readonly failed: string; readonly done: string }
+    /** The name of a count at the head of the canvas, a button that goes to the next thing in that state: the state's word and how many («Failed, 2: go to the next»). */
+    readonly nextIn: (state: string, count: number) => string
   }
   readonly reorder: {
     /** The name of the handle that moves an item («Move Inbox»). */
@@ -834,6 +838,8 @@ export const DEFAULT_WORDS: Words = {
     moveKeys: 'Alt and an arrow key move it',
     moved: (item, x, y) => `${item} moved to ${x}, ${y}`,
     moreSteps: (count) => `+${count}`,
+    state: { running: 'Running', waiting: 'Needs you', failed: 'Failed', done: 'Done' },
+    nextIn: (state, count) => `${state}, ${count}: go to the next`,
   },
   reorder: {
     handle: (item) => `Move ${item}`,

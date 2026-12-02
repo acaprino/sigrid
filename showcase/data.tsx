@@ -9,7 +9,7 @@ import { DataTable, type DataColumn, type DataSelection, type DataSort } from '.
 import { VirtualConversation, VirtualList } from '../src/virtual'
 import { ReorderList } from '../src/reorder'
 import { EMPTY_EMAIL, EmailComposer, RichTextField, type EmailDraft } from '../src/rich-text'
-import { GraphCanvas, GraphLegend, type GraphCanvasHandle, type GraphEdge, type GraphLegendEntry, type GraphNode } from '../src/graph'
+import { GraphCanvas, GraphLegend, type GraphCanvasHandle, type GraphEdge, type GraphLegendEntry, type GraphNode, type GraphState } from '../src/graph'
 import '../src/styles/graph.css'
 import { Code, Row, Section } from './parts'
 
@@ -486,6 +486,33 @@ const CALL_LINES: GraphEdge[] = [
 ]
 
 /**
+ * A flow that runs: the steps of a release, each with its state. The lint failed and can be run again, the review waits
+ * for a person, and the deploy starts when the review is approved.
+ */
+const FLOW: GraphNode[] = [
+  { id: 'fetch', label: 'Fetch the sources', icon: 'branch' },
+  { id: 'build', label: 'Build', icon: 'package' },
+  { id: 'test', label: 'Test', detail: '412 passed', icon: 'tasks' },
+  { id: 'lint', label: 'Lint', detail: '3 findings', icon: 'code' },
+  { id: 'review', label: 'Review', detail: 'Ana Ruiz', icon: 'contacts' },
+  { id: 'deploy', label: 'Deploy', icon: 'upload' },
+  { id: 'notify', label: 'Tell the team', icon: 'send' },
+]
+const FLOW_LINES: GraphEdge[] = [
+  { from: 'fetch', to: 'build' }, { from: 'build', to: 'test' }, { from: 'build', to: 'lint' }, { from: 'test', to: 'review' },
+  { from: 'lint', to: 'review' }, { from: 'review', to: 'deploy' }, { from: 'deploy', to: 'notify' },
+]
+type FlowStates = Readonly<Record<string, GraphState | undefined>>
+const FLOW_START: FlowStates = { fetch: 'done', build: 'done', test: 'done', lint: 'failed', review: 'waiting' }
+/** What the person can do to a step in each state: the name of its button, its icon, and the states after it. */
+function flowAction(id: string, states: FlowStates): { label: string; icon: GraphNode['icon']; next: FlowStates } | undefined {
+  if (id === 'lint' && states.lint === 'failed') return { label: 'Run Lint again', icon: 'refresh', next: { ...states, lint: 'done' } }
+  if (id === 'review' && states.review === 'waiting') return { label: 'Approve the review', icon: 'thumbUp', next: { ...states, review: 'done', deploy: 'running' } }
+  if (id === 'deploy' && states.deploy === 'running') return { label: 'Stop the deploy', icon: 'stop', next: { ...states, review: 'waiting', deploy: undefined } }
+  return undefined
+}
+
+/**
  * The parts of a shop's system, each with the icon of what it is: a thing of the web is a `globe`. Three of them are
  * outside it, which the word says (`external: true`), never an icon; the icon `external` is for the press that leaves
  * the app (the button over the canvas).
@@ -552,6 +579,16 @@ export function Graphs() {
   const lines = outside ? PART_LINES : INSIDE_LINES
   const chosen = graph.nodes.find((node) => node.id === selected)
   const [openGroups, setOpenGroups] = React.useState<readonly string[]>(['orders'])
+  const [step, setStep] = React.useState<string | null>(null)
+  const [states, setStates] = React.useState<FlowStates>(FLOW_START)
+  // The flow as it is now: each step with its state and its action, and the lines the run took as the path.
+  const flow = React.useMemo(() => {
+    const nodes = FLOW.map((node): GraphNode => {
+      const action = flowAction(node.id, states)
+      return { ...node, state: states[node.id], actionLabel: action?.label, actionIcon: action?.icon }
+    })
+    return { nodes, edges: FLOW_LINES.map((line): GraphEdge => ({ ...line, path: states[line.from] === 'done' && states[line.to] !== undefined })) }
+  }, [states])
   const [moves, setMoves] = React.useState(true)
   const [glides, setGlides] = React.useState(true)
   const [part, setPart] = React.useState<string | null>(null)
@@ -624,6 +661,28 @@ export function Graphs() {
         <div data-sample="graph-model" className="flex w-full max-w-4xl flex-col gap-3">
           <GraphCanvas aria-label="Calls of the service" model="graph" nodes={CALLS} edges={CALL_LINES} selected={call} onSelect={setCall} onOpen={setOpened} search className="h-80" />
           <p className="text-xs text-ink-mute">{openedPart ? `The app opens «${openedPart.label}» as it likes: here it only says which.` : 'Nothing is opened. Press Orders or Store twice, or its →.'}</p>
+        </div>
+      </Row>
+      <Row label="a flow that runs: states, actions, the path it took">
+        <div data-sample="graph-flow" className="flex w-full max-w-4xl flex-col gap-3">
+          <GraphCanvas
+            aria-label="Release"
+            model="graph"
+            nodes={flow.nodes}
+            edges={flow.edges}
+            selected={step}
+            onSelect={setStep}
+            onAction={(id) => setStates((now) => flowAction(id, now)?.next ?? now)}
+            search
+            minFitZoom={0.5}
+            className="h-80"
+          />
+          <div className="flex flex-wrap items-center gap-3">
+            <Button variant="outline" size="sm" onClick={() => setStates(FLOW_START)}>
+              Start over
+            </Button>
+            <p className="text-xs text-ink-mute">A step says where it is with its <Code>state</Code>; what waits for the person and what failed are counted under the field, each count a button that goes to the next one. The button on a step is its own action (<Code>actionLabel</Code>, <Code>onAction</Code>): run the lint again, approve the review.</p>
+          </div>
         </div>
       </Row>
       <Row label="lines the person chooses">

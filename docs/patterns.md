@@ -247,7 +247,12 @@ and the layout is put back with the canvas's own button. A canvas
 that is the content takes its height (`fill`); under a row of filters, the two in a `Column fill`, what the row leaves
 (a plain `Column` has no height to give). The
 examples use them: the Archive and the composer of the mail client, the Stack of the to-do list. Lines of several
-kinds have their key under the canvas: a `GraphLegend`, from the same entry.
+kinds have their key under the canvas: a `GraphLegend`, from the same entry. A flow that
+runs (a workflow, the states of a run) is the same canvas in the graph mode: each step says where it is with its
+`state` (`running`, `waiting`, `failed`, `done`), a step the person can start, approve or stop has its own button
+(`actionLabel`, `onAction`), the lines the run took are the path (`path` of an edge, or `steps`), and what waits for the
+person or failed is counted at the head of the canvas, each count a button that goes to the next one. Several flows to
+choose from are a `ToggleGroup` over the canvas, which passes the path of the chosen one.
 
 **Sidebar and page.** For settings and documents. One column of text no wider than 65 characters, centred. Each
 choice is a row with its name at the start and its control at the end; a choice takes effect at once, with no Save
