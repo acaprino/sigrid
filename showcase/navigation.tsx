@@ -56,6 +56,7 @@ export const COMPONENT_GROUPS: readonly ComponentGroup[] = [
       { id: 'popover', title: 'Popover and Tooltip', keywords: 'hint floating overlay' },
       { id: 'overlays', title: 'Dialog, Sheet and Viewer', keywords: 'modal drawer AttachmentViewer' },
       { id: 'progress', title: 'Progress', keywords: 'ProgressRing ProgressSegments bar' },
+      { id: 'skeleton', title: 'Skeleton and Loading', keywords: 'placeholder loading wait shimmer busy' },
       { id: 'table', title: 'Table and DataTable', keywords: 'grid rows sort columns' },
     ],
   },

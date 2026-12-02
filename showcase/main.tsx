@@ -19,7 +19,7 @@ import { DatePicker } from '@ark-ui/react/date-picker'
 import { parseDate } from '@internationalized/date'
 import { Archive, ArrowUpDown as ArrowDownUp, Bell, ChevronRight, CogFour as Settings, CornerUpLeft as Reply, Dots as Ellipsis, Inbox, PanelLeft, Plus, Search, Terminal, Trash as Trash2 } from '../src/internal/sigrid-icons'
 import { BACKDROP, BASE_THEME, DEFAULT_MOTION_FEEL, DEFAULT_MOTION_SETTINGS, type MotionSettings, MOTION_EASE_NAMES, isMotionEase, type MotionEase, MotionProvider, COLORS, COLOR_NAMES, cn, TAG_COLOR, TAG_HUES, TAG_PILL, DENSITIES, DEFAULT_SHAPE, THEME_SHAPES, isThemeShape, PALETTE_COMBOS, applyDensity, applyFont, DEFAULT_FONT, applyTheme, colorTheme, contrast, tokensFor, isAccentColor, isSpotKind, isDensityId, markHueAttrs, paletteTheme, presetTone, tonePresetOf, useMotion, useMedia, WordsProvider, useWords, type DensityId, type SpotKind, type ThemeDef, type ThemeScheme, type ThemeShape, type ThemeTone, HUE_NAMES, TONE_PRESETS, grayScale, hueScale, type TonePreset } from '../src/index'
-import { Logo, Badge, Button, Avatar, Checkbox, Card as SampleCard, Cluster, Column, Dot, Heading, Separator, Text, Slider, Progress, ProgressRing, ProgressSegments, Count, Switch, Tabs, TabsContent, TabsList, TabsTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Icon, Input, Kbd, Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, RadioGroup, RadioGroupItem, Select, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Shortcut, Textarea, Thumbnail, ToggleGroup, ToggleGroupItem, Tooltip, isIconName, type IconName } from '../src/primitives'
+import { Logo, Badge, Button, Avatar, Checkbox, Card as SampleCard, Cluster, Column, Dot, Heading, Separator, Text, Slider, Progress, ProgressRing, ProgressSegments, Loading, Skeleton, Count, Switch, Tabs, TabsContent, TabsList, TabsTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Icon, Input, Kbd, Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, RadioGroup, RadioGroupItem, Select, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Shortcut, Textarea, Thumbnail, ToggleGroup, ToggleGroupItem, Tooltip, isIconName, type IconName } from '../src/primitives'
 import { FrameSurface, type FrameSurfaceHandle, type FrameSize, ConfirmDialog, Message, Reasoning, Suggestions, ToolCall, CALENDAR_WORDS, Calendar, Combobox, SearchField, CopyButton, Disclosure, InputGroup, InputGroupButton, InputGroupText, ItemList, ItemRow, OverflowList, DescriptionList, SettingRow, Steps, type StepItem, FormField, ChipsInput, DateField, DateRangeField, dayPicks, rangePicks, DateTimeField, Dialog, DurationField, Empty, Note, MarkdownBlocks, InlineMarkdown, Swatches, Toasts, type DateRange, type ToastItem } from '../src/components'
 import { AppShell, DocumentTab, DocumentTabs, ToolbarTab, ToolbarTabs, Inspector, DrawerButton, SidebarRow, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator, ToolbarSpacer, ToolbarTitle, WindowControls, Sidebar, SidebarGroup, NavItem, NavList, AppShellContext } from '../src/layout'
 import { AgentSteering, type SteeringNote, type SteeringStep, AuthForm, type AuthMode, Lightbox, Wizard, AttachmentMarks, Chat, type ChatMessage, CommandPalette, CommandsProvider, Conversation, PromptInput, SwipeDeck, AttachmentViewer, AttachmentsSection, ThemeGallery, ColorMatch, useCommandKey, useCommandPalette, TonePresetChoice, Tree, type AttachmentView, type KeptMotion, type TreeNode } from '../src/assemblies'
@@ -639,6 +639,89 @@ function StepsSection() {
         <Cell label="all done">
           <Steps aria-label="All done" steps={SIGNUP.slice(0, 3)} current={3} />
         </Cell>
+      </Row>
+    </Section>
+  )
+}
+
+const RUNS = [
+  { id: 'r1', who: 'Ana Ruiz', what: 'Deploy to production', when: '2 min ago' },
+  { id: 'r2', who: 'Li Wei', what: 'Nightly build', when: '1 h ago' },
+  { id: 'r3', who: 'Omar Haddad', what: 'Lint and test', when: 'Yesterday' },
+]
+
+function SkeletonSection() {
+  // The list loads for a while each time it is asked again: long enough for the shapes, or too short for them.
+  const [loaded, setLoaded] = React.useState(true)
+  const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+  const load = (ms: number) => {
+    if (timer.current !== null) clearTimeout(timer.current)
+    setLoaded(false)
+    timer.current = setTimeout(() => setLoaded(true), ms)
+  }
+  React.useEffect(() => () => { if (timer.current !== null) clearTimeout(timer.current) }, [])
+  return (
+    <Section id="skeleton" title="Skeleton and Loading" note="A place kept for content that is on its way, so the page keeps its shape and nothing jumps when it lands. A Skeleton is one still shape of the size of what it stands for: a bar for text, a badge, a button or a picture, round for an avatar; with `line` it sits in a box as tall as a line of the text around it, so a row is as tall with the shape as with the words. Nothing moves: no sheen (a gradient) and no pulse (a loop). Loading holds the shapes of one area, laid out as the content will be, and is a status that says once what is loading; it shows the shapes only if the wait lasts more than the toolkit's 300ms, so content that comes at once never flashes a skeleton. Not for one action under way (a Button with `loading`), nor for how far a task is (Progress), nor for what will never come (Empty).">
+      <Row label="a list that loads">
+        <div data-sample="skeleton-list" className="flex w-full max-w-md flex-col gap-3">
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" size="sm" onClick={() => load(2000)}>
+              Load for 2 s
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => load(150)}>
+              Load for 150 ms
+            </Button>
+          </div>
+          {loaded ? (
+            <ul className="flex flex-col gap-3">
+              {RUNS.map((run) => (
+                <li key={run.id} className="flex items-center gap-3">
+                  <Avatar name={run.who} />
+                  <span className="flex min-w-0 flex-1 flex-col text-sm">
+                    <span className="truncate font-medium text-ink">{run.what}</span>
+                    <span className="truncate text-xs text-ink-mute">{run.who}</span>
+                  </span>
+                  <span className="text-xs text-ink-mute">{run.when}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Loading label="Loading the runs" className="flex flex-col gap-3">
+              {[168, 112, 136].map((wide) => (
+                <div key={wide} className="flex items-center gap-3">
+                  <Skeleton shape="round" width={32} />
+                  <span className="flex min-w-0 flex-1 flex-col text-sm">
+                    <Skeleton line width={wide} />
+                    <span className="text-xs">
+                      <Skeleton line width={72} height={10} />
+                    </span>
+                  </span>
+                  <span className="text-xs">
+                    <Skeleton line width={56} height={10} />
+                  </span>
+                </div>
+              ))}
+            </Loading>
+          )}
+          <p className="text-xs text-ink-mute">In 2 s the shapes appear after the wait and the rows take their place without a jump. In 150 ms no shape is ever drawn: the room is kept and the rows land in it.</p>
+        </div>
+      </Row>
+      <Row label="the shapes">
+        <div data-sample="skeleton-shapes" className="flex w-full max-w-md flex-col gap-4">
+          <Loading immediate label="Loading the article" className="flex flex-col gap-3">
+            <Skeleton width={220} height={20} />
+            <span className="flex flex-col text-sm">
+              <Skeleton line />
+              <Skeleton line />
+              <Skeleton line width="60%" />
+            </span>
+            <span className="flex items-center gap-2">
+              <Skeleton width={64} height={24} />
+              <Skeleton width={88} height={32} />
+            </span>
+            <Skeleton height={120} />
+          </Loading>
+        </div>
       </Row>
     </Section>
   )
@@ -4060,6 +4143,7 @@ function ShowcaseShell({
     popover: <Popovers animated={animated} />,
     overlays: <Overlays animated={animated} />,
     progress: <ProgressSection />,
+    skeleton: <SkeletonSection />,
     table: <Tables />,
     composition: <Composition animated={animated} />,
     'composition-panes': <CompositionPanes animated={animated} />,

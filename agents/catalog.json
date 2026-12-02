@@ -2070,6 +2070,12 @@
          "required": true
         },
         {
+         "name": "loading",
+         "type": "{ readonly label: string; }",
+         "required": true,
+         "doc": "What `Loading` says by itself."
+        },
+        {
          "name": "tree",
          "type": "{ readonly loading: string; readonly failed: string; readonly retry: string; readonly filter: string; }",
          "required": true,
@@ -2325,6 +2331,11 @@
         {
          "name": "copy",
          "type": "Partial<{ readonly copy: string; readonly copied: string; readonly failed: string; }>"
+        },
+        {
+         "name": "loading",
+         "type": "Partial<{ readonly label: string; }>",
+         "doc": "What `Loading` says by itself."
         },
         {
          "name": "tree",
@@ -4538,6 +4549,67 @@
      "also": [
       "SheetCloseReason",
       "SheetWidth"
+     ]
+    },
+    {
+     "file": "src/primitives/skeleton.tsx",
+     "about": "A place kept for content that is on its way: `Skeleton` is one still shape of the size of what it stands for (a line\nof text, a picture, a badge, a button), and `Loading` holds the shapes of one area (a list, a card, a panel) and says\nonce to screen readers what is loading. The page keeps its shape, so nothing jumps when the content lands.\n- Nothing moves: no sheen and no pulse (a sheen is a gradient, and nothing in the toolkit loops). The shapes are a\n  quiet share of the ink on the ground they lie on, in both schemes.\n- Never for a moment: `Loading` shows its shapes only after the toolkit's wait (`MOTION_TIMING.busy.showAfter`, the\n  one a waiting `Button` says so after), so content that comes at once never flashes a skeleton. It keeps the room of\n  its shapes meanwhile. `immediate` shows them at once, where the app already knows the wait is long.\n- A shape is hidden from screen readers; `Loading` is a status named by its `label` («Loading the runs»), said when\n  the shapes appear. The app puts the content in its place when it arrives, and the status goes with it.\n- Not for one action under way (a `Button loading`), nor for how far a task is (`Progress`), nor for what will never\n  come (an `Empty` with a first step).",
+     "components": [
+      {
+       "name": "Loading",
+       "doc": "The shapes of one area that is loading: a status that says so once, and shows them only if the wait lasts.",
+       "props": [
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "What is loading, for screen readers («Loading the runs»). Default: the word `loading.label`."
+        },
+        {
+         "name": "immediate",
+         "type": "boolean",
+         "doc": "Show the shapes at once, without the wait that spares a load that ends at once."
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "doc": "The shapes, laid out as the content will be (the same `Column`, `Cluster` or `Grid`)."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "Skeleton",
+       "doc": "One still shape of the size of the content it stands for. Hidden from screen readers: `Loading` says what loads.",
+       "props": [
+        {
+         "name": "width",
+         "type": "string | number",
+         "doc": "The width of what it stands for: px, or any CSS length. Never wider than its place. Default: the whole width."
+        },
+        {
+         "name": "height",
+         "type": "string | number",
+         "doc": "Its height: px, or any CSS length. Default 12, the weight of a line of text; a `round` one is as tall as it is wide."
+        },
+        {
+         "name": "shape",
+         "type": "\"round\" | \"bar\"",
+         "doc": "`bar` (the default): text, a badge, a button, a picture. `round`: an avatar, a dot."
+        },
+        {
+         "name": "line",
+         "type": "boolean",
+         "doc": "It stands for a line of text: the shape sits in the middle of a box as tall as a line of the text around it, so a row is as tall with the shape as it will be with the words."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "LoadingProps",
+      "SkeletonProps"
      ]
     },
     {

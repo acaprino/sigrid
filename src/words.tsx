@@ -134,6 +134,11 @@ export interface Words {
     /** Said when the system refused the clipboard. */
     readonly failed: string
   }
+  /** What `Loading` says by itself. */
+  readonly loading: {
+    /** What screen readers hear of an area that is loading, when the app names none. */
+    readonly label: string
+  }
   /** What a `Tree` says by itself. */
   readonly tree: {
     /** Said at the end of a branch while its children load. */
@@ -712,6 +717,9 @@ export const DEFAULT_WORDS: Words = {
     copy: 'Copy',
     copied: 'Copied',
     failed: 'Could not copy',
+  },
+  loading: {
+    label: 'Loading',
   },
   tree: {
     loading: 'Loading',
