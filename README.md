@@ -135,7 +135,10 @@ to `@acaprino/sigrid`. Point local dependencies and Tailwind source paths at you
    gives) show through the ground of the page and of the frame, as thin as the engine measures its text allows; the
    work area and what opens over the page stay opaque unless the palette states its glass (`surfaces.<scheme>.glass`: the
    `ground`, `sheet` and `float` as `#rrggbbaa`, each kept as stated or raised in opacity where its text needs it), the toolkit draws no blur, and with forced colours or less
-   transparency asked every surface is opaque again (`docs/component-inventory.md`).
+   transparency asked every surface is opaque again (`docs/component-inventory.md`). In light a theme stands on the catalogue's ladder (a gray page with the sidebar a clear step below it) unless it
+   asks for the bright one (`ThemeDef.light: 'bright'`): the ground of a colour theme (`colorTheme`), a near-white page,
+   the sidebar a small step under it and white sheets. The baseline (`BASE_THEME`) is on the bright ladder, so an app's
+   first paint and its own colour theme share their surfaces.
 
 Third-party provenance is in `THIRD_PARTY.md`, checked by `test/provenance.test.ts`.
 

@@ -10,26 +10,26 @@
 
 /* ———— Colour, light: themeTokens(BASE_THEME, 'light').colors, written on the root by applyTheme ———— */
 :root {
-  --color-paper: #f4f4f4; /* the page */
-  --color-paper-2: #e9e9e9; /* lanes, headers, quiet fills, the segment track */
-  --color-sidebar-paper: #e6e6e6; /* the sidebar */
+  --color-paper: #fbfbfb; /* the page */
+  --color-paper-2: #f3f3f3; /* lanes, headers, quiet fills, the segment track */
+  --color-sidebar-paper: #f3f3f3; /* the sidebar */
   --color-ink: #161616; /* text, at least 7:1 on every background */
   --color-ink-soft: #3d3d3d; /* secondary text, at least 4.5:1 */
-  --color-ink-mute: #5d5d5d; /* muted text, at least 4.5:1 */
-  --color-line: #d6d6d6; /* decorative dividers, under 3:1 on purpose */
+  --color-ink-mute: #636363; /* muted text, at least 4.5:1 */
+  --color-line: #dedede; /* decorative dividers, under 3:1 on purpose */
   --color-accent: #1f1f1f; /* the accent as text and the focus ring: 4.5:1 on every background and on accent-soft */
   --color-accent-hover: #303030; /* the solid button under the pointer */
-  --color-accent-soft: #e4e4e4; /* the accent tint */
-  --color-raised: #fdfefe; /* sheets, cards, menus, popovers */
-  --color-overlay: #fdfefe;
+  --color-accent-soft: #efefef; /* the accent tint */
+  --color-raised: #ffffff; /* sheets, cards, menus, popovers */
+  --color-overlay: #ffffff;
   --color-drop: #161616; /* the colour of the shadows */
-  --color-background: #f4f4f4;
+  --color-background: #fbfbfb;
   --color-foreground: #161616;
-  --color-popover: #fdfefe;
+  --color-popover: #ffffff;
   --color-popover-foreground: #161616;
   --color-primary: #1f1f1f; /* the fill of the one solid button */
   --color-primary-foreground: #ffffff;
-  --color-muted-foreground: #5d5d5d;
+  --color-muted-foreground: #636363;
   --color-destructive: #ad2a1e;
   --color-destructive-soft: #fef1ef;
   --color-destructive-foreground: #ffffff;
@@ -40,21 +40,21 @@
   --color-info: #2b4a80;
   --color-info-soft: #e1e6ed;
   --color-highlight: #ffe38a; /* behind a match inside a text, with the ink on it */
-  --color-border: #d6d6d6;
-  --color-input: #838383; /* control borders, at least 3:1 */
+  --color-border: #dedede;
+  --color-input: #898989; /* control borders, at least 3:1 */
   --color-ring: #1f1f1f; /* the focus ring: the accent as text */
-  --color-selected: #d7d7d7; /* the selection tint */
+  --color-selected: #e6e6e6; /* the selection tint */
   --color-selected-ink: #161616;
   --color-spot: #1f1f1f; /* the theme's second colour as a fill; without one, the fill */
   --color-spot-foreground: #ffffff;
-  --color-spot-soft: #e4e4e4;
+  --color-spot-soft: #efefef;
   --color-spot-ink: #1f1f1f;
   --color-sidebar-ink: #3d3d3d;
-  --color-sidebar-mute: #5d5d5d;
-  --color-sidebar-selected: #d7d7d7;
+  --color-sidebar-mute: #636363;
+  --color-sidebar-selected: #e6e6e6;
   --color-sidebar-selected-ink: #161616;
   --color-sidebar-accent: #1f1f1f;
-  --color-sidebar-accent-ink: #f4f4f4;
+  --color-sidebar-accent-ink: #fbfbfb;
   --color-mark-1: #605553;
   --color-mark-2: #605553;
   --color-mark-3: #5f5651;

@@ -33,7 +33,7 @@ x-zsd:
       - "Ark UI 5.39.3: behaviour, anatomy, keyboard."
       - "Park UI preset 102769c: sizes, variants, states, radius and shadow levels."
       - "Approved previews (2026-11-20) and owner rules R1 to R14."
-      - "Revisions: 2026-11-20 (R1/R2/R6, Vivid tone, toast undo, app-owned themes); 2026-11-23 (Lucide icons); 2026-11-30 (five depth levels, layered shadows, concentric nested radii); 2026-12-02 (optical corrections: hung quotation marks, optical centre, icon-side padding, tighter title lines)."
+      - "Revisions: 2026-11-20 (R1/R2/R6, Vivid tone, toast undo, app-owned themes); 2026-11-23 (Lucide icons); 2026-11-30 (five depth levels, layered shadows, concentric nested radii); 2026-12-02 (optical corrections: hung quotation marks, optical centre, icon-side padding, tighter title lines; container radii capped at twice l3; baseline on the bright light ladder)."
   preferences:
     must-use:
       - "Identity: calm neutral surfaces, one accent for action/state, red only for danger."
@@ -43,7 +43,7 @@ x-zsd:
       - "R4: inputs and outline buttons use a border; raised surfaces use a shadow."
       - "R5: tabular counts (pills on nav rows); plain 12px key hints (caps if boxed), hidden on phones."
       - "R6: every nav row, section heading, menu item and settings group has a Sigrid icon or empty slot."
-      - "R7: radii 2/4/6px (`soft` 4/6/10, `round` 6/10/14), concentric on padded containers (`R_outer = R_inner + padding`); round only for avatars, dots, switches; 4px grid; heights 36/32/28px (compact 32/28/24; large 40/36/32); icons 16/14px; weights 400/500/600 (700 if bold tabs)."
+      - "R7: radii 2/4/6px (`soft` 4/6/10, `round` 6/10/14), concentric on padded containers (`R_outer = R_inner + padding`, at most twice `l3`); round only for avatars, dots, switches; 4px grid; heights 36/32/28px (compact 32/28/24; large 40/36/32); icons 16/14px; weights 400/500/600 (700 if bold tabs)."
       - "R8: 2px accent focus ring, 2px offset (on border for fields), >=3:1 on every control."
       - "R9: accent text >=4.5:1 on all page surfaces (step 12 when step 11 falls short)."
       - "R10: user data colours appear as 8px dots."
@@ -498,7 +498,7 @@ Five depth levels: `surface-ground`, `surface`, `surface-raised`, `surface-overl
 - `l3`: Use for unpadded container surfaces: flush segment track, attached sheet corners.
 - `full`: Use for avatars, dots, radios and switches only.
 
-Padded containers compute concentric corners (`R_outer = R_inner + padding`) in `src/styles/theme.css`. Nested cards inherit `l2`.
+Padded containers compute concentric corners (`R_outer = R_inner + padding`, capped at twice `l3`) in `src/styles/theme.css`. Nested cards inherit `l2`.
 
 The checkbox keeps `l1`. `--radius-check` defaults to `full`, so an app can round its own boxes.
 
