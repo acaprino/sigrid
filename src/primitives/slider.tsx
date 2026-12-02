@@ -31,8 +31,7 @@ export type SliderProps = {
   disabled?: boolean | undefined
   className?: string | undefined
   /**
-   * A colour of its own, in place of the accent: one of the palette's (`COLORS`), drawn in the theme's shade of it, or
-   * any `#rrggbb`, drawn as given. Absent, or not a colour: the accent.
+   * A colour of its own, in place of the accent: a tint of the toolkit's colour system by its name (`red`, `amber`, `blue`…, `HUE_NAMES`) or by its colour of the palette (`COLORS`), drawn in its Vivid scale, or any other `#rrggbb`, drawn as given. Absent, or not a colour: the accent.
    */
   color?: string | undefined
 }

@@ -23,8 +23,7 @@ export type SparklineProps = {
   /** Colour role of the line. Default `accent`. */
   tone?: SparklineTone | undefined
   /**
-   * A colour of its own for the line, in place of the tone's: one of the palette's (`COLORS`), drawn in the theme's
-   * shade of it, or any `#rrggbb`, drawn as given. Absent, or not a colour: the tone.
+   * A colour of its own for the line, in place of the tone's: a tint of the toolkit's colour system by its name (`red`, `amber`, `blue`…, `HUE_NAMES`) or by its colour of the palette (`COLORS`), drawn in its Vivid scale, or any other `#rrggbb`, drawn as given. Absent, or not a colour: the tone.
    */
   color?: string | undefined
   /** Draw a flat, translucent fill under the line (no gradient). Default false. */

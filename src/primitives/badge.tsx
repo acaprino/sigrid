@@ -75,8 +75,7 @@ function Badge({
      */
     tone?: BadgeTone | undefined
     /**
-     * A colour of its own for the fill, in place of the variant's and the tone's: one of the palette's (`COLORS`), drawn
-     * in the theme's shade of it, or any `#rrggbb`, drawn as given; the text on it is black or white, whichever reads.
+     * A colour of its own for the fill, in place of the variant's and the tone's: a tint of the toolkit's colour system by its name (`red`, `amber`, `blue`…, `HUE_NAMES`) or by its colour of the palette (`COLORS`), drawn in its Vivid scale, or any other `#rrggbb`, drawn as given; the text on it is black or white, whichever reads.
      * Absent, or not a colour: the variant, or the tone.
      */
     color?: string | undefined

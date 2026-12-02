@@ -508,19 +508,46 @@
   [data-mark-hue="17"] { --mark-dot: var(--color-mark-17); }
   [data-mark-hue="18"] { --mark-dot: var(--color-mark-18); }
   /* A part with a colour of its own (`ownColorAttrs` in `internal/own-color.ts`; the owner, 2026-12-02): inside it the
-     accent's tokens are read from that colour, so its classes stay as they are. The fill is the colour; under the
-     pointer it goes a step towards the ink; its tint is the colour at 14%; as text it goes towards the ink, to hold on
-     the page and on its tint. */
-  [data-own-color] {
+     accent's tokens are read from that colour, so its classes stay as they are.
+     A tint of the toolkit's colour system (`data-own-color="hue"`), in its Vivid tone, which the part carries for the
+     two schemes (`--own-*-l`, `--own-*-d`): the fill, the fill under the pointer and the label that reads on them
+     (`hueFill`), the tint as text (step 11 of its scale) and its soft background (step 3). */
+  [data-own-color="hue"] {
+    --color-primary: var(--own-fill-l);
+    --color-accent-hover: var(--own-hover-l);
+    --color-accent: var(--own-text-l);
+    --color-accent-soft: var(--own-soft-l);
+    --color-primary-foreground: var(--own-on-l);
+  }
+  [data-scheme="dark"] [data-own-color="hue"] {
+    --color-primary: var(--own-fill-d);
+    --color-accent-hover: var(--own-hover-d);
+    --color-accent: var(--own-text-d);
+    --color-accent-soft: var(--own-soft-d);
+    --color-primary-foreground: var(--own-on-d);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-scheme]) [data-own-color="hue"] {
+      --color-primary: var(--own-fill-d);
+      --color-accent-hover: var(--own-hover-d);
+      --color-accent: var(--own-text-d);
+      --color-accent-soft: var(--own-soft-d);
+      --color-primary-foreground: var(--own-on-d);
+    }
+  }
+  /* Any other colour, as given (`data-own-color="given"`): the fill is the colour; under the pointer it goes a step
+     towards the ink; its tint is the colour at 14%; as text it goes towards the ink, to hold on the page and on its
+     tint. */
+  [data-own-color="given"] {
     --color-primary: var(--mark-dot);
     --color-accent-hover: color-mix(in oklab, var(--mark-dot) 88%, var(--color-ink));
     --color-accent-soft: color-mix(in oklab, var(--mark-dot) 14%, transparent);
     --color-accent: color-mix(in oklab, var(--mark-dot) 70%, var(--color-ink));
   }
-  /* The text on the fill: black on a light colour, white on a dark one, worked out from the colour's own lightness.
-     Where the browser cannot, the theme's text on the accent stays. */
+  /* The text on it: black on a light colour, white on a dark one, worked out from the colour's own lightness. Where
+     the browser cannot, the theme's text on the accent stays. */
   @supports (color: oklch(from red l c h)) {
-    [data-own-color] {
+    [data-own-color="given"] {
       --color-primary-foreground: oklch(from var(--mark-dot) clamp(0, (0.62 - l) * 1000, 1) 0 0);
     }
   }

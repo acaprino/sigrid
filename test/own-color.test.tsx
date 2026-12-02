@@ -1,11 +1,12 @@
 // A colour of its own (`color`): the owner's rule of 2026-12-02, a part takes the colour the app gives it. What
 // matters: every part that takes it says so on its root in the one way `theme.css` reads (the palette's place, or the
-// colour itself), what is not a colour is left out, the colour never reaches the page as an attribute of its own, and
+// colour itself), in the toolkit's own colour system (a tint's Vivid scale, for light and for dark), what is not a colour is left out, the colour never reaches the page as an attribute of its own, and
 // a part keeps what it does (its role, its state, its value).
 import { render, screen } from '@testing-library/react'
 import type * as React from 'react'
 import { describe, expect, test } from 'vitest'
-import { COLORS } from '../src'
+import { COLORS, hueScale } from '../src'
+import { hueFill } from '../src/hues'
 import { Sparkline, Steps } from '../src/components'
 import { Badge, Button, Checkbox, LevelMeter, RadioGroup, RadioGroupItem, Slider, Switch } from '../src/primitives'
 
@@ -33,18 +34,27 @@ const PARTS: readonly (readonly [name: string, slot: string, draw: (color: strin
 
 describe('a colour of its own', () => {
   for (const [name, slot, draw] of PARTS) {
-    test(`${name}: one of the palette goes by its place, any other colour as given, and what is not a colour is left out`, () => {
-      const { container, rerender } = render(draw(COLORS[10]))
+    test(`${name}: a tint by its name or its colour of the palette, any other colour as given, and what is not a colour is left out`, () => {
+      const { container, rerender } = render(draw('blue'))
       const root = () => container.querySelector(`[data-slot="${slot}"]`) as HTMLElement
-      expect(root().hasAttribute('data-own-color')).toBe(true)
-      expect(root().getAttribute('data-mark-hue')).toBe('11')
+      const blue = hueFill('blue', 'vivid')
+      expect(root().getAttribute('data-own-color')).toBe('hue')
+      expect(root().getAttribute('data-hue')).toBe('blue')
+      expect(root().style.getPropertyValue('--own-fill-l')).toBe(blue.fill)
+      expect(root().style.getPropertyValue('--own-on-l')).toBe(blue.on)
+      expect(root().style.getPropertyValue('--own-text-d')).toBe(hueScale('blue', 'vivid', 'dark').steps[10])
       expect(root().style.getPropertyValue('--mark-dot')).toBe('')
       expect(container.querySelector('[color]')).toBeNull()
 
+      // The colour of the palette the tint is named after is the same tint.
+      rerender(draw(COLORS[10]))
+      expect(root().getAttribute('data-hue')).toBe('blue')
+
       rerender(draw(OWN))
-      expect(root().hasAttribute('data-own-color')).toBe(true)
-      expect(root().hasAttribute('data-mark-hue')).toBe(false)
+      expect(root().getAttribute('data-own-color')).toBe('given')
+      expect(root().hasAttribute('data-hue')).toBe(false)
       expect(root().style.getPropertyValue('--mark-dot')).toBe(OWN)
+      expect(root().style.getPropertyValue('--own-fill-l')).toBe('')
 
       rerender(draw('tomato; background: url(x)'))
       expect(root().hasAttribute('data-own-color')).toBe(false)
@@ -55,7 +65,7 @@ describe('a colour of its own', () => {
   test('Steps: the path carries the colour, and the step on the screen is still the current one', () => {
     const { container } = render(<Steps aria-label="Signup" current={1} steps={[{ label: 'Account' }, { label: 'Plan' }]} color={COLORS[0]} />)
     const root = container.querySelector('[data-own-color]') as HTMLElement
-    expect(root.getAttribute('data-mark-hue')).toBe('1')
+    expect(root.getAttribute('data-hue')).toBe('red')
     expect(root.querySelector('[data-slot="steps"]')).not.toBeNull()
     expect(container.querySelector('[aria-current="step"]')!.textContent).toContain('Plan')
   })
@@ -79,7 +89,7 @@ describe('a colour of its own', () => {
     )
     const badge = container.querySelector('[data-slot="badge"]') as HTMLElement
     expect(badge.hasAttribute('data-tone')).toBe(false)
-    expect(badge.getAttribute('data-mark-hue')).toBe('1')
+    expect(badge.getAttribute('data-hue')).toBe('red')
   })
 
   test('the controls still say what they are and their state', () => {

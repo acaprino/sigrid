@@ -170,6 +170,28 @@ export function grayScale(hue: HueName | null, scheme: ThemeScheme): HueScale {
   }
 }
 
+/** The fill of a part in a tint, its hover and the label that reads on both. */
+export interface HueFill {
+  readonly fill: string
+  readonly hover: string
+  readonly on: string
+}
+
+/**
+ * The fill of a part that an app colours with a tint (`color` on a button, a badge, a bar: `internal/own-color.ts`):
+ * the named colour at its own lightness, with the label that reads on it and on its hover (4.5:1). It is not step 9
+ * of the scale: step 9 is also a mark to be seen on the page without text (a chart's line), so in light a tint that
+ * is light by nature (amber, lime) is darkened there towards its own dark label, and the label, though it holds its
+ * ratio, is hard to read on it (the owner, 2026-12-02: «è illeggibile»). Here the label wins outright: the fill never
+ * moves towards it, so an amber stays an amber with dark words on it. On a light page such a fill is under 3:1: it
+ * is the app's colour for a part that has its words on it or beside it. The same in both schemes. Pure.
+ */
+export function hueFill(hue: HueName, tone: TonePreset): HueFill {
+  const tint = fromHex(hueColor(hue))
+  const made = solid({ L: Math.min(Math.max(tint.L, 0.5), 0.8), C: tint.C * toneChroma(tone), h: tint.h }, [], 'light')
+  return { fill: toHex(made.c), hover: toHex(hoverOf(made.c)), on: made.on }
+}
+
 /**
  * A tint in twelve steps, in one of the three tones (the engine's: Calm 0.45, Balanced 1 and Vivid 1.7 times the
  * tint's chroma, inside what a screen can show) and in a scheme. Steps 3 to 8 are another colour in each tone, for
