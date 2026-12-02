@@ -2,7 +2,7 @@
 // mode a thing with an `actionLabel` has a button of that name that asks the app (`onAction`); the things that wait for
 // the person and the ones that failed are counted at the head of the canvas, each count a button that goes to the next.
 // With motion on, a line that becomes the path's is handed its light once: none at the first paint, none without motion.
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import * as React from 'react'
 import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import type { Edge, ReactFlowProps } from '@xyflow/react'
@@ -125,6 +125,18 @@ describe('the action of a thing', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Approve the review' }), { detail: 2 })
     expect(onAction).toHaveBeenCalledTimes(1)
     expect(onSelect).not.toHaveBeenCalled()
+  })
+
+  test('an action done once leaves no button: the focus it had goes to its thing', async () => {
+    function Once() {
+      const [approved, setApproved] = React.useState(false)
+      return <Flow nodes={NODES.map((node) => (node.id === 'review' && approved ? { ...node, state: 'done' as const, actionLabel: undefined } : node))} onAction={() => setApproved(true)} />
+    }
+    render(<Once />)
+    const button = screen.getByRole('button', { name: 'Approve the review' })
+    button.focus()
+    fireEvent.click(button, { detail: 0 })
+    await waitFor(() => expect(document.activeElement).toBe(thing('Review, Done')))
   })
 
   test('the tree mode does not read it', () => {

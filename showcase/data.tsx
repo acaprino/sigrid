@@ -585,7 +585,8 @@ export function Graphs() {
   const flow = React.useMemo(() => {
     const nodes = FLOW.map((node): GraphNode => {
       const action = flowAction(node.id, states)
-      return { ...node, state: states[node.id], actionLabel: action?.label, actionIcon: action?.icon }
+      // A step the run has not reached is quiet, as the lines to it are.
+      return { ...node, state: states[node.id], dimmed: states[node.id] === undefined, actionLabel: action?.label, actionIcon: action?.icon }
     })
     return { nodes, edges: FLOW_LINES.map((line): GraphEdge => ({ ...line, path: states[line.from] === 'done' && states[line.to] !== undefined })) }
   }, [states])

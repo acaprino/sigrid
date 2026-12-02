@@ -127,7 +127,7 @@
 //   mark, with `steps` or the lines' `path`.
 // - The light of the path (with motion on: `animated`, or a `MotionProvider`; never with reduced motion). When a line
 //   becomes the path's (a step hands over to the next, the person chooses another path) a light runs along it once,
-//   from its start to its end, in 200ms: a short piece of the line, thicker, in the line's own colour. Of several lines
+//   from its start to its end, in 200ms: a piece of the line, thicker, in the theme's second colour. Of several lines
 //   that become the path's together, each waits for the ones that lead to it, so the light goes down the path from
 //   its start. Nothing runs at the first paint, by itself or twice, and a line that was the path's already stays still.
 // - Motion (`animated`, or a `MotionProvider` around it, and never with reduced motion): after a gesture that changes
@@ -1419,7 +1419,13 @@ const Point = React.memo(function Point({ data }: NodeProps<Node<Drawn>>) {
                   event.stopPropagation()
                   // The second click of a double press does it no second time.
                   if (event.detail > 1) return
+                  const button = event.currentTarget
+                  const surface = button.closest('[data-thing]')?.querySelector<HTMLElement>(SURFACE)
                   data.onAction(node.id)
+                  // An action done once leaves no button (an approval): the focus it had goes to its thing, not to the page.
+                  requestAnimationFrame(() => {
+                    if (!button.isConnected && surface?.isConnected && (document.activeElement === null || document.activeElement === document.body)) surface.focus()
+                  })
                 }}
                 onDoubleClick={(event) => event.stopPropagation()}
                 onFocus={() => data.onFocus(node.id)}
@@ -1604,7 +1610,7 @@ type Lit = { run: number; at: number }
 
 /**
  * The light that runs once along a line (graph.css, `sigrid-graph-light`): the line's own path again, a short piece of
- * it in the line's colour and thicker, from the start to the end. It takes no press and screen readers do not meet it.
+ * it in the theme's second colour and thicker, from the start to the end. It takes no press and screen readers do not meet it.
  */
 function Light({ path, style, at }: { path: string; style: React.CSSProperties | undefined; at: number }) {
   return <path aria-hidden="true" data-slot="graph-light" d={path} pathLength={1} className="sigrid-graph-light" style={{ ...style, '--sigrid-light-at': String(at) } as React.CSSProperties} />
@@ -2926,7 +2932,8 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
                 event.preventDefault()
                 reveal(found1.id)
               }}
-              className="pointer-events-auto w-56 rounded-md bg-raised shadow-sm"
+              // Narrower on a phone, where the view's buttons are beside it.
+              className="pointer-events-auto w-56 rounded-md bg-raised shadow-sm max-sm:w-48"
             />
             ) : null}
             {/* Under the field, which stays where it is (R14): what waits for the person and what failed, each a button that goes to the next one. */}
