@@ -3,7 +3,7 @@
 // (`./virtual`), a list put in order by its handles (`./reorder`) and a field for text with a little form
 // (`./rich-text`). The data are made up and made here once, so the ten thousand rows are the same at every paint.
 import * as React from 'react'
-import { Avatar, Badge, Button, Column, Icon, Input, Split, Switch, Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '../src/primitives'
+import { Avatar, Badge, Button, Column, Icon, Input, Split, Switch, Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, ToggleGroup, ToggleGroupItem } from '../src/primitives'
 import { FormField, ItemRow, Message } from '../src/components'
 import { DataTable, type DataColumn, type DataSelection, type DataSort } from '../src/table'
 import { VirtualConversation, VirtualList } from '../src/virtual'
@@ -513,6 +513,31 @@ function flowAction(id: string, states: FlowStates): { label: string; icon: Grap
 }
 
 /**
+ * Paths to choose from: the ways a request for help can go. The app marks the lines of the chosen way (`path` of an
+ * edge) and quiets the steps off it; with motion on, a light runs down the lines that become the path's.
+ */
+const WAYS: GraphNode[] = [
+  { id: 'intake', label: 'Request', icon: 'inbox' },
+  { id: 'triage', label: 'Triage', icon: 'split' },
+  { id: 'docs', label: 'Answer from the docs', icon: 'search' },
+  { id: 'person', label: 'Hand to a person', icon: 'contacts' },
+  { id: 'refund', label: 'Refund', icon: 'undo' },
+  { id: 'finance', label: 'Tell finance', icon: 'send' },
+  { id: 'close', label: 'Close', icon: 'archive' },
+]
+const WAY_LINES: GraphEdge[] = [
+  { from: 'intake', to: 'triage' }, { from: 'triage', to: 'docs' }, { from: 'triage', to: 'person' }, { from: 'triage', to: 'refund' },
+  { from: 'docs', to: 'close' }, { from: 'person', to: 'close' }, { from: 'refund', to: 'finance' }, { from: 'finance', to: 'close' },
+]
+const ROUTES = {
+  docs: { label: 'From the docs', steps: ['intake', 'triage', 'docs', 'close'] },
+  person: { label: 'To a person', steps: ['intake', 'triage', 'person', 'close'] },
+  refund: { label: 'Refunded', steps: ['intake', 'triage', 'refund', 'finance', 'close'] },
+} as const
+type RouteId = keyof typeof ROUTES
+const isRoute = (value: string): value is RouteId => value in ROUTES
+
+/**
  * The parts of a shop's system, each with the icon of what it is: a thing of the web is a `globe`. Three of them are
  * outside it, which the word says (`external: true`), never an icon; the icon `external` is for the press that leaves
  * the app (the button over the canvas).
@@ -581,11 +606,22 @@ export function Graphs() {
   const [openGroups, setOpenGroups] = React.useState<readonly string[]>(['orders'])
   const [step, setStep] = React.useState<string | null>(null)
   const [states, setStates] = React.useState<FlowStates>(FLOW_START)
+  const [lights, setLights] = React.useState(true)
+  const [route, setRoute] = React.useState<RouteId>('docs')
+  // The chosen way: its lines are the path's, the steps off it are quiet.
+  const way = React.useMemo(() => {
+    const steps: readonly string[] = ROUTES[route].steps
+    return {
+      nodes: WAYS.map((node): GraphNode => ({ ...node, dimmed: !steps.includes(node.id) })),
+      edges: WAY_LINES.map((line): GraphEdge => ({ ...line, path: steps.indexOf(line.to) === steps.indexOf(line.from) + 1 && steps.includes(line.from) })),
+    }
+  }, [route])
   // The flow as it is now: each step with its state and its action, and the lines the run took as the path.
   const flow = React.useMemo(() => {
     const nodes = FLOW.map((node): GraphNode => {
       const action = flowAction(node.id, states)
-      return { ...node, state: states[node.id], actionLabel: action?.label, actionIcon: action?.icon }
+      // A step the run has not reached is quiet, as the lines to it are.
+      return { ...node, state: states[node.id], dimmed: states[node.id] === undefined, actionLabel: action?.label, actionIcon: action?.icon }
     })
     return { nodes, edges: FLOW_LINES.map((line): GraphEdge => ({ ...line, path: states[line.from] === 'done' && states[line.to] !== undefined })) }
   }, [states])
@@ -614,7 +650,7 @@ export function Graphs() {
       title="GraphCanvas"
       note={
         <>
-          A canvas for a graph of things and what joins them, from the entry <Code>@acaprino/sigrid/graph</Code> (React Flow for the canvas, dagre for the places), with its stylesheet <Code>@acaprino/sigrid/graph.css</Code>. The graph lays itself out in ranks. A thing is a raised surface; the chosen one has the selection tint, what is joined to it stays and the rest is dimmed. A thing with others hanging from it opens and closes, and closed it says how many it hides. The keyboard is the one of a tree: Down and Up, Right to open or go in, Left to close or go back, Enter to choose. With <Code>editable</Code> the plus hangs a new thing, a drag between two handles joins them, Delete takes one away. With <Code>model="graph"</Code> the lines are relations: nothing closes, the arrows follow the lines, and a double press or the → of a thing the app opens (one with an <Code>openLabel</Code>) asks the app to open it (<Code>onOpen</Code>). In both, +, − and 0 zoom in, out and fit. A line of kind <Code>link</Code> joins two things without hanging: it has its words, its dash (<Code>dashed</Code>, <Code>dotted</Code>), its tone and an arrowhead unless it goes both ways, and screen readers hear it in the description of its two things. With <Code>steps</Code> the app numbers a path: its things have the selection tint and their numbers, the lines between them take the accent, the rest is dimmed and what hides them opens. The view is fitted at the first paint and at every change of size (with a <Code>layoutKey</Code>, a view the user moved stays), never smaller than a name can be read (<Code>minFitZoom</Code>): a large graph starts at its top left, and the edges fall between things wherever the layout leaves a gap. The app moves it through a <Code>ref</Code>: <Code>focus</Code>, <Code>fit</Code>, <Code>zoomTo</Code>. Under a graph, <Code>GraphLegend</Code> is the key of its lines: each kind, its word and how many there are, each sample drawn by the same definitions as the lines. The box is 384px tall; with <Code>fill</Code> it is as tall as the region that holds it, or in a <Code>Column fill</Code> as what the other parts leave, and gives way with it, never under 224px (232px with a finger), where the field and the small map are both whole: in a shorter region the region scrolls, and the canvas never covers what follows it.
+          A canvas for a graph of things and what joins them, from the entry <Code>@acaprino/sigrid/graph</Code> (React Flow for the canvas, dagre for the places), with its stylesheet <Code>@acaprino/sigrid/graph.css</Code>. The graph lays itself out in ranks. A thing is a raised surface; the chosen one has the selection tint, what is joined to it stays and the rest is dimmed. A thing with others hanging from it opens and closes, and closed it says how many it hides. The keyboard is the one of a tree: Down and Up, Right to open or go in, Left to close or go back, Enter to choose. With <Code>editable</Code> the plus hangs a new thing, a drag between two handles joins them, Delete takes one away. With <Code>model="graph"</Code> the lines are relations: nothing closes, the arrows follow the lines, and a double press or the → of a thing the app opens (one with an <Code>openLabel</Code>) asks the app to open it (<Code>onOpen</Code>). In both, +, − and 0 zoom in, out and fit. A line of kind <Code>link</Code> joins two things without hanging: it has its words, its dash (<Code>dashed</Code>, <Code>dotted</Code>), its tone and an arrowhead unless it goes both ways, and screen readers hear it in the description of its two things. With <Code>steps</Code> the app numbers a path: its things have the selection tint and their numbers, the lines between them take the accent, the rest is dimmed and what hides them opens. A flow that runs is the same canvas: a thing says where it is with its <Code>state</Code> (running, waiting for the person, failed, done), by a mark and by its word, never by colour alone; in the graph mode a thing with an <Code>actionLabel</Code> has its own button (<Code>onAction</Code>); what waits for the person and what failed are counted at the head of the canvas; and with motion on a light runs once down the lines that become the path's, never in a loop. The view is fitted at the first paint and at every change of size (with a <Code>layoutKey</Code>, a view the user moved stays), never smaller than a name can be read (<Code>minFitZoom</Code>): a large graph starts at its top left, and the edges fall between things wherever the layout leaves a gap. The app moves it through a <Code>ref</Code>: <Code>focus</Code>, <Code>fit</Code>, <Code>zoomTo</Code>. Under a graph, <Code>GraphLegend</Code> is the key of its lines: each kind, its word and how many there are, each sample drawn by the same definitions as the lines. The box is 384px tall; with <Code>fill</Code> it is as tall as the region that holds it, or in a <Code>Column fill</Code> as what the other parts leave, and gives way with it, never under 224px (232px with a finger), where the field and the small map are both whole: in a shorter region the region scrolls, and the canvas never covers what follows it.
         </>
       }
     >
@@ -675,14 +711,35 @@ export function Graphs() {
             onAction={(id) => setStates((now) => flowAction(id, now)?.next ?? now)}
             search
             minFitZoom={0.5}
+            animated={lights}
             className="h-80"
           />
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-4">
             <Button variant="outline" size="sm" onClick={() => setStates(FLOW_START)}>
               Start over
             </Button>
-            <p className="text-xs text-ink-mute">A step says where it is with its <Code>state</Code>; what waits for the person and what failed are counted under the field, each count a button that goes to the next one. The button on a step is its own action (<Code>actionLabel</Code>, <Code>onAction</Code>): run the lint again, approve the review.</p>
+            <Switch checked={lights} onCheckedChange={setLights}>
+              Motion
+            </Switch>
           </div>
+          <p className="text-xs text-ink-mute">
+            A step says where it is with its <Code>state</Code>: done, failed, waiting for the person, or running, which also has the tint of the theme's second colour. What waits for the person and what failed are counted under the field, each count a button that goes to the next one. The button on a step is its own action (<Code>actionLabel</Code>, <Code>onAction</Code>): run the lint again, approve the review, stop the deploy. The lines the run took are the path (<Code>path</Code> of an edge), and here the app quiets the steps not reached (<Code>dimmed</Code>). With motion on, a light runs once along a line when it becomes the path's.
+          </p>
+        </div>
+      </Row>
+      <Row label="paths to choose from: a light runs down the chosen one">
+        <div data-sample="graph-ways" className="flex w-full max-w-4xl flex-col gap-3">
+          <ToggleGroup aria-label="How the request went" value={route} onValueChange={(value) => isRoute(value) && setRoute(value)}>
+            {Object.entries(ROUTES).map(([id, it]) => (
+              <ToggleGroupItem key={id} value={id}>
+                {it.label}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+          <GraphCanvas aria-label="Ways of a request" model="graph" nodes={way.nodes} edges={way.edges} minFitZoom={0.5} animated={lights} className="h-80" />
+          <p className="text-xs text-ink-mute">
+            The switch is the app's, a <Code>ToggleGroup</Code> at the start of its row, and passes the lines of the chosen way as the path. The lines that become the path's light up one after the other from where the ways part; the first line, the path's already, stays still. The «Motion» switch of the row above turns the light off here too: the path is then marked at once.
+          </p>
         </div>
       </Row>
       <Row label="lines the person chooses">

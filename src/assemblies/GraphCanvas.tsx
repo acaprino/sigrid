@@ -118,12 +118,18 @@
 // - A flow that runs (a workflow, the states of a run). A thing says where it is with `state`: `running` (the dot of the
 //   theme's second colour, what is going on now), `waiting` (it waits for the person: the icon `waiting`, the warning
 //   colour), `failed` (the icon `error`, the destructive colour), `done` (the check, the success colour); each also by
-//   its word in the thing's name, never by its colour alone. Nothing loops: a thing that runs is still. The things that
+//   its word in the thing's name, never by its colour alone. The thing that runs also has the tint of that second
+//   colour, unless it is chosen: it is where the flow is now. Nothing loops: a thing that runs is still. The things that
 //   wait and the ones that failed are counted at the head of the canvas, under the field, each count a button that goes
 //   to the next of them (as the field's Enter goes to what it found); a row that is there only while there is one.
 //   In the graph mode a thing with an `actionLabel` («Run the build», «Approve», «Stop») has a button of that name, with
 //   `onAction`: the app starts, approves or stops, and passes the new states. The path that run takes is the app's to
 //   mark, with `steps` or the lines' `path`.
+// - The light of the path (with motion on: `animated`, or a `MotionProvider`; never with reduced motion). When a line
+//   becomes the path's (a step hands over to the next, the person chooses another path) a light runs along it once,
+//   from its start to its end, in 200ms: a piece of the line, thicker, in the theme's second colour. Of several lines
+//   that become the path's together, each waits for the ones that lead to it, so the light goes down the path from
+//   its start. Nothing runs at the first paint, by itself or twice, and a line that was the path's already stays still.
 // - Motion (`animated`, or a `MotionProvider` around it, and never with reduced motion): after a gesture that changes
 //   the places the things glide there in 200ms, the lines are hidden meanwhile and drawn again at the end, with what
 //   is new, and the view goes where a gesture sends it in the same time. The gesture is the canvas's own (a group
@@ -964,9 +970,11 @@ export function linesOf(
   edges: readonly GraphEdge[],
   places: ReadonlyMap<string, { x: number; y: number }>,
   { direction, chosen, marked, dimmed, editable, routes = false, loose = null, picked: line1 = null, pick = null }: { direction: 'right' | 'down'; chosen: string | ReadonlySet<string> | null; marked: ReadonlySet<string> | null; dimmed: ReadonlySet<string> | null; editable: boolean; routes?: boolean; loose?: ReadonlySet<string> | null; picked?: string | null; pick?: ((edge: GraphEdge) => string) | null },
-): { lines: Edge[]; edgeOf: Map<string, GraphEdge> } {
+): { lines: Edge[]; edgeOf: Map<string, GraphEdge>; onPath: Set<string> } {
   const lines: Edge[] = []
   const edgeOf = new Map<string, GraphEdge>()
+  // The names of the lines that are the path's, for the light that runs along a line when it becomes one.
+  const ofPath = new Set<string>()
   const picked = idSet(chosen)
   // The copies drawn already, the two things of the path whose line is drawn already, and the lines without a route
   // by their two ends and the side they reach.
@@ -996,6 +1004,7 @@ export function linesOf(
     const pair = edge.from < edge.to ? `${edge.from}\n${edge.to}` : `${edge.to}\n${edge.from}`
     const onPath = said ? edge.path === true : marked !== null && marked.has(edge.from) && marked.has(edge.to) && !stepped.has(pair)
     if (onPath && !said) stepped.add(pair)
+    if (onPath) ofPath.add(id)
     // The words of a line drawn only on a choice wait for one of its ends to be chosen, or for the path; they are heard either way.
     const own1 = line1 === id
     const words = edge.label && (edge.labelShown !== 'chosen' || near || onPath || own1) ? edge.label : undefined
@@ -1055,7 +1064,30 @@ export function linesOf(
       line.data = { offset: (at - (group.length - 1) / 2) * gap }
     })
   }
-  return { lines, edgeOf }
+  return { lines, edgeOf, onPath: ofPath }
+}
+
+/**
+ * When each of the lines that became the path's together starts its light, in lights: 0 for a line no other of them
+ * leads to, and for the others one more than the latest line that reaches the thing they leave. So the light goes down
+ * the path from its start, and two branches run side by side. A ring of lines stops at their number.
+ */
+export function lightOrder(fresh: readonly string[], edgeOf: ReadonlyMap<string, GraphEdge>): Map<string, number> {
+  const at = new Map<string, number>(fresh.map((id) => [id, 0]))
+  for (let pass = 0; pass < fresh.length; pass += 1) {
+    let moved = false
+    for (const id of fresh) {
+      const from = edgeOf.get(id)?.from
+      let want = 0
+      for (const other of fresh) if (other !== id && edgeOf.get(other)?.to === from) want = Math.max(want, (at.get(other) ?? 0) + 1)
+      if (want > (at.get(id) ?? 0) && want < fresh.length) {
+        at.set(id, want)
+        moved = true
+      }
+    }
+    if (!moved) break
+  }
+  return at
 }
 
 type Drawn = {
@@ -1133,6 +1165,11 @@ const STATE_MARKS = {
   failed: { icon: 'error', tone: 'text-destructive' },
   done: { icon: 'check', tone: 'text-success' },
 } as const satisfies Record<GraphState, { icon: IconName | null; tone: string }>
+/**
+ * The thing that runs is where the flow is now: the tint of the theme's second colour and its ink, as a `Badge` of that
+ * tone, so the eye finds it among the others. A chosen thing, or one of the path the app numbers, keeps the selection tint.
+ */
+const LIVE = 'bg-spot-soft text-spot-ink'
 /** The state of a thing, when it is one the canvas knows (a value from JavaScript that is not is no state). */
 const stateOf = (node: GraphNode): GraphState | undefined => (typeof node.state === 'string' && Object.prototype.hasOwnProperty.call(STATE_MARKS, node.state) ? node.state : undefined)
 
@@ -1222,6 +1259,7 @@ const Thing = React.memo(function Thing({ data }: NodeProps<Node<Drawn>>) {
   const has = data.children > 0
   const name = nameOf(node, steps, words)
   const tinted = data.chosen || steps !== undefined
+  const live = !tinted && stateOf(node) === 'running'
   React.useEffect(() => onDrawn(node.id), [onDrawn, node.id])
   return (
     <div
@@ -1243,6 +1281,7 @@ const Thing = React.memo(function Thing({ data }: NodeProps<Node<Drawn>>) {
         'group relative flex size-full cursor-default items-center rounded-md bg-raised text-ink shadow-sm',
         data.compact ? 'gap-1.5 px-2 text-xs' : 'gap-2 px-3 text-sm',
         tinted && 'bg-selected text-selected-ink',
+        live && LIVE,
         data.chosen && 'font-semibold',
         data.dim && 'opacity-40',
         FOCUS_RING,
@@ -1250,7 +1289,7 @@ const Thing = React.memo(function Thing({ data }: NodeProps<Node<Drawn>>) {
     >
       {/* Where a line arrives and where it leaves: in sight only where the user may draw one. */}
       <Handle type="target" position={direction === 'right' ? Position.Left : Position.Top} isConnectable={editable} className={cn(HANDLE, !editable && 'opacity-0')} />
-      <Face node={node} tinted={tinted} compact={data.compact} words={words} />
+      <Face node={node} tinted={tinted || live} compact={data.compact} words={words} />
       {steps ? <StepDots steps={steps} words={words} /> : null}
       {data.about ? (
         <span id={data.aboutId} hidden>
@@ -1299,6 +1338,7 @@ const Point = React.memo(function Point({ data }: NodeProps<Node<Drawn>>) {
   const described = React.useId()
   const { node, direction, editable, steps, onDrawn } = data
   const tinted = data.chosen || steps !== undefined
+  const live = !tinted && stateOf(node) === 'running'
   // One clear action: the plus on the choice alone, not on each of the several chosen.
   const add = editable && data.primary
   // Only a thing the app says it opens has a →, under the app's name for the action, and opens on a double press.
@@ -1345,11 +1385,12 @@ const Point = React.memo(function Point({ data }: NodeProps<Node<Drawn>>) {
           // Room at the end for the buttons that lie over it, and more with a finger, where each is 44px.
           ends === 4 ? 'pe-34 pointer-coarse:pe-47' : ends === 3 ? 'pe-26 pointer-coarse:pe-36' : ends === 2 ? 'pe-18 pointer-coarse:pe-25' : ends === 1 ? 'pe-10 pointer-coarse:pe-14' : data.compact ? 'pe-2' : 'pe-3',
           tinted && 'bg-selected text-selected-ink',
+          live && LIVE,
           data.chosen && 'font-semibold',
           FOCUS_RING,
         )}
       >
-        <Face node={node} tinted={tinted} compact={data.compact} words={words} />
+        <Face node={node} tinted={tinted || live} compact={data.compact} words={words} />
         {steps ? <StepDots steps={steps} words={words} /> : null}
         {/* The count of a closed thing of the tree mode, at the same place: read in the name. */}
         {!data.compact ? <Count value={hides} /> : null}
@@ -1378,11 +1419,17 @@ const Point = React.memo(function Point({ data }: NodeProps<Node<Drawn>>) {
                   event.stopPropagation()
                   // The second click of a double press does it no second time.
                   if (event.detail > 1) return
+                  const button = event.currentTarget
+                  const surface = button.closest('[data-thing]')?.querySelector<HTMLElement>(SURFACE)
                   data.onAction(node.id)
+                  // An action done once leaves no button (an approval): the focus it had goes to its thing, not to the page.
+                  requestAnimationFrame(() => {
+                    if (!button.isConnected && surface?.isConnected && (document.activeElement === null || document.activeElement === document.body)) surface.focus()
+                  })
                 }}
                 onDoubleClick={(event) => event.stopPropagation()}
                 onFocus={() => data.onFocus(node.id)}
-                className={cn(ON_THING, TOUCH, tinted ? 'text-selected-ink' : 'text-ink-mute hover:text-ink', FOCUS_RING)}
+                className={cn(ON_THING, TOUCH, tinted ? 'text-selected-ink' : live ? 'text-spot-ink' : 'text-ink-mute hover:text-ink', FOCUS_RING)}
               >
                 <Icon name={node.actionIcon ?? 'play'} />
               </button>
@@ -1558,11 +1605,52 @@ function middleOf(points: Points): { x: number; y: number } | undefined {
  * to point, the corners as the app's layout made them. What React Flow hands a line besides (an arrowhead, a label,
  * a style) is drawn by its `BaseEdge`, as on the other lines. It reads nothing of React Flow's state.
  */
-const Route = React.memo(function Route({ id, data, style, markerStart, markerEnd, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, interactionWidth }: EdgeProps<Edge<{ points: Points }, 'route'>>) {
+/** The light of a line that just became the path's: which run it is of (a new one plays again) and when it starts, in lights. */
+type Lit = { run: number; at: number }
+
+/**
+ * The light that runs once along a line (graph.css, `sigrid-graph-light`): the line's own path again, a short piece of
+ * it in the theme's second colour and thicker, from the start to the end. It takes no press and screen readers do not meet it.
+ */
+function Light({ path, style, at }: { path: string; style: React.CSSProperties | undefined; at: number }) {
+  return <path aria-hidden="true" data-slot="graph-light" d={path} pathLength={1} className="sigrid-graph-light" style={{ ...style, '--sigrid-light-at': String(at) } as React.CSSProperties} />
+}
+
+/**
+ * A line from side to side with no other beside it: React Flow's own smoothstep path, drawn here (under its name,
+ * `smoothstep`) so the light of the path can run along it.
+ */
+const Step = React.memo(function Step({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data, style, markerStart, markerEnd, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, interactionWidth }: EdgeProps<Edge<{ light?: Lit }, 'smoothstep'>>) {
+  const [path, labelX, labelY] = getSmoothStepPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition })
+  return (
+    <>
+      <BaseEdge
+        id={id}
+        path={path}
+        style={style}
+        markerStart={markerStart}
+        markerEnd={markerEnd}
+        label={label}
+        labelX={labelX}
+        labelY={labelY}
+        labelStyle={labelStyle}
+        labelShowBg={labelShowBg}
+        labelBgStyle={labelBgStyle}
+        labelBgPadding={labelBgPadding}
+        labelBgBorderRadius={labelBgBorderRadius}
+        interactionWidth={interactionWidth}
+      />
+      {data?.light ? <Light key={data.light.run} path={path} style={style} at={data.light.at} /> : null}
+    </>
+  )
+})
+
+const Route = React.memo(function Route({ id, data, style, markerStart, markerEnd, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, interactionWidth }: EdgeProps<Edge<{ points: Points; light?: Lit }, 'route'>>) {
   const points: Points = data?.points ?? []
   const path = points.map((at, index) => `${index === 0 ? 'M' : 'L'}${at.x},${at.y}`).join(' ')
   const middle = middleOf(points)
   return (
+    <>
     <BaseEdge
       id={id}
       path={path}
@@ -1579,6 +1667,8 @@ const Route = React.memo(function Route({ id, data, style, markerStart, markerEn
       labelBgBorderRadius={labelBgBorderRadius}
       interactionWidth={interactionWidth}
     />
+    {data?.light ? <Light key={data.light.run} path={path} style={style} at={data.light.at} /> : null}
+    </>
   )
 })
 
@@ -1590,9 +1680,10 @@ const Route = React.memo(function Route({ id, data, style, markerStart, markerEn
  * side) has its ends moved opposite ways and goes further out the further out it is, so the lines nest. What React Flow
  * hands a line besides is drawn by its `BaseEdge`, as on the other lines. It reads nothing of React Flow's state.
  */
-const Apart = React.memo(function Apart({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data, style, markerStart, markerEnd, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, interactionWidth }: EdgeProps<Edge<{ offset: number }, 'apart'>>) {
+const Apart = React.memo(function Apart({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data, style, markerStart, markerEnd, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, interactionWidth }: EdgeProps<Edge<{ offset: number; light?: Lit }, 'apart'>>) {
   const [path, labelX, labelY] = apartPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition }, data?.offset ?? 0)
   return (
+    <>
     <BaseEdge
       id={id}
       path={path}
@@ -1609,6 +1700,8 @@ const Apart = React.memo(function Apart({ id, sourceX, sourceY, targetX, targetY
       labelBgBorderRadius={labelBgBorderRadius}
       interactionWidth={interactionWidth}
     />
+    {data?.light ? <Light key={data.light.run} path={path} style={style} at={data.light.at} /> : null}
+    </>
   )
 })
 
@@ -1742,7 +1835,7 @@ function LineWords({ rows }: { rows: readonly WordRow[] }) {
 }
 
 const NODE_TYPES = { thing: Thing, point: Point, frame: Frame }
-const EDGE_TYPES = { route: Route, apart: Apart }
+const EDGE_TYPES = { route: Route, apart: Apart, smoothstep: Step }
 /** Room around what is fitted, and at the head for the field and the buttons. */
 const PAD = { top: 64, right: 24, bottom: 24, left: 24 }
 /**
@@ -2458,7 +2551,7 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
     const name = (id: string) => byId.get(id)?.label ?? id
     return (edge: GraphEdge) => words.lineName(name(edge.from), name(edge.to), edge.directed === false, edge.label || undefined)
   }, [picks, byId, words])
-  const { lines: placed, edgeOf } = React.useMemo(
+  const { lines: placed, edgeOf, onPath } = React.useMemo(
     () => linesOf(edges, places, { direction, chosen: chosen.size > 0 ? chosen : null, marked: path.length > 0 ? new Set(path) : null, dimmed: found ? null : path.length > 0 ? dimmed : appEdgeDimmed, editable, routes: given !== null, loose, picked: selectedEdge, pick: lineName }),
     [edges, places, direction, chosen, path, found, dimmed, appEdgeDimmed, editable, given, loose, selectedEdge, lineName],
   )
@@ -2611,7 +2704,38 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
     if (!movable) return
     for (const change of changes) if (change.type === 'position' && change.dragging === false && change.position && !draggedNow.current.has(change.id)) settle(change.id, change.position)
   }
-  React.useEffect(() => setFlowEdges(handed), [handed, setFlowEdges])
+  // The light of the path: the lines that became the path's since the last draw, each with when its light starts. None
+  // at the first paint, none without motion; it is given up when the last light has run, so a line that leaves the
+  // view and comes back, or is drawn again, does not play it twice.
+  const lightKey = [...onPath].join('\n')
+  const pathBefore = React.useRef<ReadonlySet<string> | null>(null)
+  const runs = React.useRef(0)
+  const [lit, setLit] = React.useState<{ run: number; at: ReadonlyMap<string, number>; last: number } | null>(null)
+  React.useEffect(() => {
+    const was = pathBefore.current
+    pathBefore.current = onPath
+    if (was === null || glide === 0) return
+    const fresh = [...onPath].filter((id) => !was.has(id))
+    if (fresh.length === 0) return
+    const at = lightOrder(fresh, edgeOf)
+    runs.current += 1
+    setLit({ run: runs.current, at, last: Math.max(0, ...at.values()) })
+    // The lines are read as they are when the path changes: a new draw of the same path runs nothing.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lightKey, glide])
+  React.useEffect(() => {
+    if (lit === null) return
+    const timer = window.setTimeout(() => setLit(null), (lit.last + 1) * glide + 100)
+    return () => window.clearTimeout(timer)
+  }, [lit, glide])
+  const litLines = React.useMemo(() => {
+    if (lit === null) return handed
+    return handed.map((line) => {
+      const at = lit.at.get(line.id)
+      return at === undefined ? line : { ...line, data: { ...line.data, light: { run: lit.run, at } } }
+    })
+  }, [handed, lit])
+  React.useEffect(() => setFlowEdges(litLines), [litLines, setFlowEdges])
 
   // The view: the buttons at the head of the canvas and the keys +, − and 0 do the same.
   const zoomIn = () => void flow.zoomIn({ duration: glide })
@@ -2808,7 +2932,8 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
                 event.preventDefault()
                 reveal(found1.id)
               }}
-              className="pointer-events-auto w-56 rounded-md bg-raised shadow-sm"
+              // Narrower on a phone, where the view's buttons are beside it.
+              className="pointer-events-auto w-56 rounded-md bg-raised shadow-sm max-sm:w-48"
             />
             ) : null}
             {/* Under the field, which stays where it is (R14): what waits for the person and what failed, each a button that goes to the next one. */}

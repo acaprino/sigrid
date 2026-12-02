@@ -19,10 +19,11 @@ import { DatePicker } from '@ark-ui/react/date-picker'
 import { parseDate } from '@internationalized/date'
 import { Archive, ArrowUpDown as ArrowDownUp, Bell, ChevronRight, CogFour as Settings, CornerUpLeft as Reply, Dots as Ellipsis, Inbox, PanelLeft, Plus, Search, Terminal, Trash as Trash2 } from '../src/internal/sigrid-icons'
 import { BACKDROP, BASE_THEME, DEFAULT_MOTION_FEEL, DEFAULT_MOTION_SETTINGS, type MotionSettings, MOTION_EASE_NAMES, isMotionEase, type MotionEase, MotionProvider, COLORS, COLOR_NAMES, cn, TAG_COLOR, TAG_HUES, TAG_PILL, DENSITIES, DEFAULT_SHAPE, THEME_SHAPES, isThemeShape, PALETTE_COMBOS, applyDensity, applyFont, DEFAULT_FONT, applyTheme, colorTheme, contrast, tokensFor, isAccentColor, isSpotKind, isDensityId, markHueAttrs, paletteTheme, presetTone, tonePresetOf, useMotion, useMedia, WordsProvider, useWords, type DensityId, type SpotKind, type ThemeDef, type ThemeScheme, type ThemeShape, type ThemeTone, HUE_NAMES, TONE_PRESETS, grayScale, hueScale, type TonePreset } from '../src/index'
-import { Logo, Badge, Button, Avatar, Checkbox, Card as SampleCard, Cluster, Column, Dot, Heading, Separator, Text, Slider, Progress, ProgressRing, ProgressSegments, Count, Switch, Tabs, TabsContent, TabsList, TabsTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Icon, Input, Kbd, Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, RadioGroup, RadioGroupItem, Select, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Shortcut, Textarea, Thumbnail, ToggleGroup, ToggleGroupItem, Tooltip, isIconName, type IconName } from '../src/primitives'
-import { FrameSurface, type FrameSurfaceHandle, type FrameSize, ConfirmDialog, Message, Reasoning, Suggestions, ToolCall, CALENDAR_WORDS, Calendar, Combobox, SearchField, CopyButton, Disclosure, InputGroup, InputGroupButton, InputGroupText, ItemList, ItemRow, OverflowList, DescriptionList, SettingRow, Steps, type StepItem, FormField, ChipsInput, DateField, DateRangeField, dayPicks, rangePicks, DateTimeField, Dialog, DurationField, Empty, Note, MarkdownBlocks, InlineMarkdown, Swatches, Toasts, type DateRange, type ToastItem } from '../src/components'
+import { Logo, Badge, Button, Avatar, Checkbox, Card as SampleCard, Cluster, Column, Dot, Heading, Separator, Text, Slider, Progress, ProgressRing, ProgressSegments, Loading, Skeleton, Count, Switch, Tabs, TabsContent, TabsList, TabsTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Icon, Input, Kbd, Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, RadioGroup, RadioGroupItem, Select, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Shortcut, Textarea, Thumbnail, ToggleGroup, ToggleGroupItem, Tooltip, isIconName, type IconName } from '../src/primitives'
+import { FrameSurface, type FrameSurfaceHandle, type FrameSize, ConfirmDialog, Message, PermissionRequest, Reasoning, Suggestions, ToolCall, CALENDAR_WORDS, Calendar, Combobox, SearchField, CopyButton, Disclosure, InputGroup, InputGroupButton, InputGroupText, ItemList, ItemRow, OverflowList, DescriptionList, SettingRow, Steps, type StepItem, FormField, ChipsInput, DateField, DateRangeField, dayPicks, rangePicks, DateTimeField, Dialog, DurationField, Empty, Note, MarkdownBlocks, InlineMarkdown, Swatches, Toasts, type DateRange, type ToastItem } from '../src/components'
 import { AppShell, DocumentTab, DocumentTabs, ToolbarTab, ToolbarTabs, Inspector, DrawerButton, SidebarRow, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator, ToolbarSpacer, ToolbarTitle, WindowControls, Sidebar, SidebarGroup, NavItem, NavList, AppShellContext } from '../src/layout'
-import { AuthForm, type AuthMode, Lightbox, Wizard, AttachmentMarks, Chat, type ChatMessage, CommandPalette, CommandsProvider, Conversation, PromptInput, SwipeDeck, AttachmentViewer, AttachmentsSection, ThemeGallery, ColorMatch, useCommandKey, useCommandPalette, TonePresetChoice, Tree, type AttachmentView, type KeptMotion, type TreeNode } from '../src/assemblies'
+import { FileMap, Treemap } from '../src/assemblies/Treemap'
+import { AgentSteering, type SteeringNote, type SteeringStep, AuthForm, type AuthMode, Lightbox, Wizard, AttachmentMarks, Chat, type ChatMessage, CommandPalette, CommandsProvider, Conversation, PromptInput, SwipeDeck, AttachmentViewer, AttachmentsSection, ThemeGallery, ColorMatch, useCommandKey, useCommandPalette, TonePresetChoice, Tree, type AttachmentView, type KeptMotion, type TreeNode } from '../src/assemblies'
 import { GuidelinesView, PhilosophyView, PracticesView } from './guide'
 import { PhoneLayouts } from './phone'
 import { NavPatterns } from './nav-patterns'
@@ -557,6 +558,11 @@ const PIPELINE: StepItem[] = [
   { label: 'Architecture', status: 'running' },
   { label: 'Report', status: 'todo', disabled: true, reason: 'After the analysis ends' },
 ]
+const SCAN: StepItem[] = ['List the files', 'Read the code', 'Recognize the stack', 'Find the modules', 'Find the entry points', 'Link the calls', 'Run and observe', 'Assemble the graph', 'Report'].map((label, index) => ({
+  label,
+  status: index < 3 ? 'done' : index === 3 ? 'error' : index === 4 ? 'running' : 'todo',
+  description: index === 4 ? 'Routes, commands and scheduled jobs' : undefined,
+}))
 const TUTORIAL = [{ label: 'Welcome' }, { label: 'Add a task' }, { label: 'Set a day' }, { label: 'Finish' }]
 
 function StepsSection() {
@@ -574,7 +580,7 @@ function StepsSection() {
     </div>
   )
   return (
-    <Section id="steps" title="Steps" note="The steps of a task as a path: numbered dots joined by a line that lights up one by one. A step done is a check on the accent tint, the step the user is on is the one solid dot with its name in strong text, the steps to come are quiet (R2: the accent is progress). Show the next step by its name: people finish when they know what is left. Steps already done can be buttons that go back to them; a step that failed is red with the circle with an X (the one look of a failure, as in a Note error) and says so. A step may say what became of it whatever its place (done, running, to do, skipped, failed), with a short fact at the end of its row, and one that cannot be gone to yet says why. Nothing moves: a running step is a clock and the words «in progress». Each step also says its state in words for screen readers. In a row too narrow for the names only the current one stays, with «Step 2 of 4» under it.">
+    <Section id="steps" title="Steps" note="The steps of a task as a path: numbered dots joined by a line that lights up one by one. A step done is a check on the accent tint, the step the user is on is the one solid dot with its name in strong text, the steps to come are quiet (R2: the accent is progress). Show the next step by its name: people finish when they know what is left. Steps already done can be buttons that go back to them; a step that failed is red with the circle with an X (the one look of a failure, as in a Note error) and says so. A step may say what became of it whatever its place (done, running, to do, skipped, failed), with a short fact at the end of its row, and one that cannot be gone to yet says why. Nothing moves: a running step is a clock and the words «in progress». Each step also says its state in words for screen readers. In a row too narrow for the names the steps are small dots of their state, the current one whole, with «Step 2 of 4» and its name under the row: nine steps fit a phone. In a column a running step may show how far it is as a thin bar, and hold what the app has to say of it.">
       <Row label="a wizard">
         <div className="flex flex-col gap-4">
           <Steps aria-label="Signup" steps={SIGNUP} current={current} onStepSelect={setCurrent} />
@@ -608,6 +614,24 @@ function StepsSection() {
         <div className="w-72">
           <Steps aria-label="Signup, narrow" orientation="horizontal" steps={SIGNUP} current={1} />
         </div>
+        <Cell label="nine steps in 342px (a phone of 390px): small dots of their state, the current one whole, its name under the row">
+          <div className="w-[342px]">
+            <Steps aria-label="Scan, narrow" orientation="horizontal" steps={SCAN} current={4} />
+          </div>
+        </Cell>
+      </Row>
+      <Row label="a step that knows how far it is, and what it was told">
+        <div className="w-full max-w-md">
+          <Steps
+            aria-label="Scan"
+            current={1}
+            steps={[
+              { label: 'List the files', status: 'done', meta: '4 s' },
+              { label: 'Read the code', status: 'running', meta: '212 of 640', progress: 33, content: <Text variant="caption">Asked: leave the generated folders out.</Text> },
+              { label: 'Link the calls', status: 'todo' },
+            ]}
+          />
+        </div>
       </Row>
       <Row label="the ends">
         <Cell label="first step">
@@ -616,6 +640,89 @@ function StepsSection() {
         <Cell label="all done">
           <Steps aria-label="All done" steps={SIGNUP.slice(0, 3)} current={3} />
         </Cell>
+      </Row>
+    </Section>
+  )
+}
+
+const RUNS = [
+  { id: 'r1', who: 'Ana Ruiz', what: 'Deploy to production', when: '2 min ago' },
+  { id: 'r2', who: 'Li Wei', what: 'Nightly build', when: '1 h ago' },
+  { id: 'r3', who: 'Omar Haddad', what: 'Lint and test', when: 'Yesterday' },
+]
+
+function SkeletonSection() {
+  // The list loads for a while each time it is asked again: long enough for the shapes, or too short for them.
+  const [loaded, setLoaded] = React.useState(true)
+  const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+  const load = (ms: number) => {
+    if (timer.current !== null) clearTimeout(timer.current)
+    setLoaded(false)
+    timer.current = setTimeout(() => setLoaded(true), ms)
+  }
+  React.useEffect(() => () => { if (timer.current !== null) clearTimeout(timer.current) }, [])
+  return (
+    <Section id="skeleton" title="Skeleton and Loading" note="A place kept for content that is on its way, so the page keeps its shape and nothing jumps when it lands. A Skeleton is one still shape of the size of what it stands for: a bar for text, a badge, a button or a picture, round for an avatar; with `line` it sits in a box as tall as a line of the text around it, so a row is as tall with the shape as with the words. Nothing moves: no sheen (a gradient) and no pulse (a loop). Loading holds the shapes of one area, laid out as the content will be, and is a status that says once what is loading; it shows the shapes only if the wait lasts more than the toolkit's 300ms, so content that comes at once never flashes a skeleton. Not for one action under way (a Button with `loading`), nor for how far a task is (Progress), nor for what will never come (Empty).">
+      <Row label="a list that loads">
+        <div data-sample="skeleton-list" className="flex w-full max-w-md flex-col gap-3">
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" size="sm" onClick={() => load(2000)}>
+              Load for 2 s
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => load(150)}>
+              Load for 150 ms
+            </Button>
+          </div>
+          {loaded ? (
+            <ul className="flex flex-col gap-3">
+              {RUNS.map((run) => (
+                <li key={run.id} className="flex items-center gap-3">
+                  <Avatar name={run.who} />
+                  <span className="flex min-w-0 flex-1 flex-col text-sm">
+                    <span className="truncate font-medium text-ink">{run.what}</span>
+                    <span className="truncate text-xs text-ink-mute">{run.who}</span>
+                  </span>
+                  <span className="text-xs text-ink-mute">{run.when}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Loading label="Loading the runs" className="flex flex-col gap-3">
+              {[168, 112, 136].map((wide) => (
+                <div key={wide} className="flex items-center gap-3">
+                  <Skeleton shape="round" width={32} />
+                  <span className="flex min-w-0 flex-1 flex-col text-sm">
+                    <Skeleton line width={wide} />
+                    <span className="text-xs">
+                      <Skeleton line width={72} height={10} />
+                    </span>
+                  </span>
+                  <span className="text-xs">
+                    <Skeleton line width={56} height={10} />
+                  </span>
+                </div>
+              ))}
+            </Loading>
+          )}
+          <p className="text-xs text-ink-mute">In 2 s the shapes appear after the wait and the rows take their place without a jump. In 150 ms no shape is ever drawn: the room is kept and the rows land in it.</p>
+        </div>
+      </Row>
+      <Row label="the shapes">
+        <div data-sample="skeleton-shapes" className="flex w-full max-w-md flex-col gap-4">
+          <Loading immediate label="Loading the article" className="flex flex-col gap-3">
+            <Skeleton width={220} height={20} />
+            <span className="flex flex-col text-sm">
+              <Skeleton line />
+              <Skeleton line />
+              <Skeleton line width="60%" />
+            </span>
+            <span className="flex items-center gap-2">
+              <Skeleton width={64} height={24} />
+              <Skeleton width={88} height={32} />
+            </span>
+            <Skeleton height={120} />
+          </Loading>
+        </div>
       </Row>
     </Section>
   )
@@ -2877,6 +2984,173 @@ const SETUP_STEPS = [
   { id: 'check', label: 'Check', title: 'Check and start' },
 ]
 
+const PERMISSION_SCOPES = [
+  { id: 'once', label: 'This analysis' },
+  { id: 'always', label: 'Always for the project' },
+]
+
+function Permissions() {
+  const [busy, setBusy] = React.useState<'allow' | 'deny' | null>(null)
+  const [decision, setDecision] = React.useState<{ allowed: boolean; text: string } | null>(null)
+  const answer = (allowed: boolean) => (scope: string | undefined) => {
+    setBusy(allowed ? 'allow' : 'deny')
+    setTimeout(() => {
+      setBusy(null)
+      setDecision({ allowed, text: `${allowed ? 'Allowed' : 'Denied'} ${scope === 'always' ? 'always for the project' : 'for this analysis'}` })
+    }, 700)
+  }
+  return (
+    <Section id="permission-request" title="PermissionRequest" note="A request for one right, waiting for the person's answer: who asks and what, on what, why, exactly what would happen, how long the answer holds, and the two answers. One card for one request, so several can wait one under the other. Allow is outline and Deny is ghost, never solid: a request is not the screen's primary action (R3). How long the answer holds is one choice that goes with either answer: allow always, or deny always. A request that needs care says why in a warning note. Once answered the card is one line, with Change when the app can take the answer back. It has no keys of its own.">
+      <Row label="a tool asks to reach hosts outside">
+        <div className="flex w-full max-w-sm flex-col gap-3">
+          <PermissionRequest
+            title="npm wants to reach 2 hosts"
+            target="Project Daodan"
+            reason="The install step downloads two packages from outside the registries."
+            caution={{ title: 'One host is in your local network.', text: 'Allowing it opens your network to the container.' }}
+            items={[
+              { id: 'a', label: 'downloads.example.com:443', code: true, facts: [{ name: 'Address', value: '203.0.113.20' }, { name: 'Declared in', value: 'package.json', code: true }] },
+              { id: 'b', label: 'nas.local:8080', code: true, facts: [{ name: 'Address', value: '192.168.1.14' }, { name: 'Declared in', value: 'no file of the project' }] },
+            ]}
+            note="The connection waits for your answer, which holds for every host above."
+            scopes={PERMISSION_SCOPES}
+            busy={busy}
+            decision={decision}
+            onAllow={answer(true)}
+            onDeny={answer(false)}
+            onChange={() => setDecision(null)}
+          />
+        </div>
+      </Row>
+      <Row label="the shortest request, and the two answers once given">
+        <div className="flex w-full max-w-sm flex-col gap-3">
+          <PermissionRequest title="The assistant wants to run the tests" icon="terminal" onAllow={() => {}} onDeny={() => {}} />
+          <PermissionRequest title="pip wants to reach 1 host" decision={{ allowed: true, text: 'Allowed for this analysis' }} onAllow={() => {}} onDeny={() => {}} onChange={() => {}} />
+          <PermissionRequest title="cargo wants to reach 3 hosts" decision={{ allowed: false, text: 'Denied always for the project' }} onAllow={() => {}} onDeny={() => {}} />
+        </div>
+      </Row>
+    </Section>
+  )
+}
+
+const LANGUAGES = [
+  { id: 'ts', label: 'TypeScript', value: 412 },
+  { id: 'py', label: 'Python', value: 268 },
+  { id: 'rs', label: 'Rust', value: 143 },
+  { id: 'md', label: 'Markdown', value: 96 },
+  { id: 'json', label: 'JSON', value: 71 },
+  { id: 'css', label: 'CSS', value: 38 },
+  { id: 'yaml', label: 'YAML', value: 22 },
+  { id: 'sh', label: 'Shell', value: 9 },
+  { id: 'toml', label: 'TOML', value: 6 },
+  { id: 'sql', label: 'SQL', value: 4 },
+]
+
+const REPO_FILES = [
+  ['viewer/app/model.ts', 604, 'TypeScript'], ['viewer/app/premap-screen.tsx', 260, 'TypeScript'], ['viewer/app/premap.ts', 233, 'TypeScript'], ['viewer/app/plan.ts', 230, 'TypeScript'],
+  ['viewer/app/main.tsx', 187, 'TypeScript'], ['viewer/app/commands.ts', 185, 'TypeScript'], ['viewer/app/graph-screen.tsx', 183, 'TypeScript'], ['viewer/app/project-screen.tsx', 177, 'TypeScript'],
+  ['viewer/pipeline/data.ts', 183, 'TypeScript'], ['viewer/pipeline/tree.ts', 104, 'TypeScript'], ['viewer/pipeline/main.tsx', 81, 'TypeScript'], ['viewer/index.html', 24, 'HTML'],
+  ['daodan/scan/files.py', 412, 'Python'], ['daodan/scan/read.py', 388, 'Python'], ['daodan/scan/stack.py', 301, 'Python'], ['daodan/graph/assemble.py', 520, 'Python'],
+  ['daodan/graph/calls.py', 344, 'Python'], ['daodan/graph/entries.py', 190, 'Python'], ['daodan/server.py', 260, 'Python'], ['daodan/cli.py', 140, 'Python'],
+  ['apps/desktop/src-tauri/src/main.rs', 310, 'Rust'], ['apps/desktop/src-tauri/src/window.rs', 150, 'Rust'], ['apps/desktop/src-tauri/tauri.conf.json', 60, 'JSON'],
+  ['tests/test_scan.py', 280, 'Python'], ['tests/test_graph.py', 240, 'Python'], ['docs/pipeline.md', 180, 'Markdown'], ['docs/setup.md', 90, 'Markdown'],
+  ['README.md', 120, 'Markdown'], ['pyproject.toml', 48, 'TOML'], ['LICENSE', 21, 'Text'],
+].map(([path, size, kind]) => ({ path: path as string, size: size as number, kind: kind as string }))
+
+function Treemaps() {
+  const [chosen, setChosen] = React.useState<string | null>('py')
+  const [file, setFile] = React.useState<string | null>('viewer/app/model.ts')
+  const [scanned, setScanned] = React.useState(0)
+  const languages = React.useMemo(() => LANGUAGES.map((item, at) => ({ ...item, value: item.value + scanned * (at % 3 === 1 ? 140 : at % 3 === 2 ? 60 : 10) })), [scanned])
+  const files = (value: number) => `${value} files`
+  return (
+    <Section id="treemap" title="Treemap" note="A whole and the weight of its parts: each part is a tile whose area is its share. For many parts of very different weight, where a pie has too many slices. The colours are Sigrid's: each part takes one of the eighteen tints, on the quiet steps of its scale in the page's scheme and tone, so no tile is a saturated block and all weigh the same to the eye. A tile too small for its name shows none: every part is in the legend and in a tooltip. The parts beyond maxItems are one neutral tile, Other. With onSelect a tile is a button. Nothing moves.">
+      <Row label="the files of a repository by language: a tile is a button">
+        <div className="w-full max-w-2xl">
+          <Treemap aria-label="Files by language" items={languages} formatValue={files} selected={chosen} onSelect={setChosen} />
+          <div className="pt-3">
+            <Button variant="outline" size="sm" onClick={() => setScanned((n) => (n + 1) % 4)}>
+              Scan on (the parts change, the tiles move)
+            </Button>
+          </div>
+        </div>
+      </Row>
+      <Row label="in a narrow place, the smallest parts together">
+        <div className="w-72">
+          <Treemap aria-label="Files by language, narrow" items={LANGUAGES} formatValue={files} maxItems={5} height={200} />
+        </div>
+      </Row>
+      <Row label="FileMap: the files of a repository, in the frames of their folders and the tints of their kinds">
+        <div className="w-full max-w-3xl">
+          <FileMap aria-label="Repository" files={REPO_FILES} formatValue={(lines) => `${lines} lines`} selected={file} onSelect={setFile} />
+        </div>
+      </Row>
+      <Row label="no data">
+        <div className="w-72">
+          <Treemap aria-label="Nothing" items={[]} height={120} />
+        </div>
+      </Row>
+    </Section>
+  )
+}
+
+const STEERING_PLAN: SteeringStep[] = [
+  { id: 'list', label: 'List the files', status: 'done', meta: '4 s' },
+  { id: 'read', label: 'Read the code', status: 'running', meta: '212 of 640', progress: 33, notes: [{ id: 'n0', text: 'Leave the generated folders out.' }] },
+  { id: 'link', label: 'Link the calls' },
+  { id: 'report', label: 'Write the report' },
+]
+
+/** `AgentSteering` wired to a run that is a button: «Next step» stands for the agent starting its next step. */
+function Steering({ animated }: { animated: boolean }) {
+  const [steps, setSteps] = React.useState(STEERING_PLAN)
+  const [queue, setQueue] = React.useState<SteeringNote[]>([{ id: 'n1', text: 'Count the tests apart from the code.' }])
+  const [paused, setPaused] = React.useState(false)
+  const at = steps.findIndex((step) => step.status === 'running')
+  const note = (text: string): SteeringNote => ({ id: `n${Date.now()}`, text })
+  const give = (index: number, notes: readonly SteeringNote[]) =>
+    setSteps((all) => all.map((step, i) => (i === index ? { ...step, notes: [...(step.notes ?? []), ...notes] } : step)))
+  const next = () => {
+    setSteps((all) => all.map((step, i) => (i === at ? { ...step, status: 'done', progress: undefined } : i === at + 1 ? { ...step, status: 'running', notes: [...(step.notes ?? []), ...queue] } : step)))
+    setQueue([])
+  }
+  return (
+    <Section id="agent-steering" title="AgentSteering" note="An agent at work, steered while it runs. Its plan is a path of steps; a note written in the field waits for the next step (Enter, or the solid button: the one primary, R3) or is applied to the step under way at once (Ctrl+Enter, or Now). A note the agent took stays under the step that took it, so a reader sees which instruction changed which step. Pause and Resume are one button in one place; once the run has ended it and the field are off, not left out (R14). The app holds the run as data and says the time in its own words; nothing moves by itself.">
+      <Row label="a run under way">
+        <div className="flex w-full max-w-md flex-col gap-4">
+          <AgentSteering
+            title="Map the repository"
+            agent="Scanner"
+            elapsed="2 min 10 s"
+            steps={steps}
+            queue={queue}
+            status={at === -1 ? 'done' : paused ? 'paused' : 'running'}
+            animated={animated}
+            onQueue={(text) => setQueue((all) => [...all, note(text)])}
+            onInterrupt={(text, id) => {
+              if (id !== undefined) setQueue((all) => all.filter((item) => item.id !== id))
+              give(at, [id === undefined ? note(text) : { id, text }])
+            }}
+            onRemove={(id) => setQueue((all) => all.filter((item) => item.id !== id))}
+            onPause={() => setPaused(true)}
+            onResume={() => setPaused(false)}
+          />
+          <div>
+            <Button variant="outline" size="sm" disabled={at === -1} onClick={next}>
+              Next step (the agent's part)
+            </Button>
+          </div>
+        </div>
+      </Row>
+      <Row label="ended: the field and the button are off, in their places">
+        <div className="w-full max-w-md" data-primary-free="">
+          <AgentSteering title="Map the repository" agent="Scanner" elapsed="6 min 2 s" status="done" steps={STEERING_PLAN.map((step) => ({ ...step, status: 'done' as const, progress: undefined }))} queue={[]} onQueue={() => {}} onInterrupt={() => {}} onPause={() => {}} onResume={() => {}} />
+        </div>
+      </Row>
+    </Section>
+  )
+}
+
 function Wizards({ animated }: { animated: boolean }) {
   const [at, setAt] = React.useState(0)
   const [name, setName] = React.useState('')
@@ -3981,6 +4255,7 @@ function ShowcaseShell({
     popover: <Popovers animated={animated} />,
     overlays: <Overlays animated={animated} />,
     progress: <ProgressSection />,
+    skeleton: <SkeletonSection />,
     table: <Tables />,
     composition: <Composition animated={animated} />,
     'composition-panes': <CompositionPanes animated={animated} />,
@@ -4001,6 +4276,9 @@ function ShowcaseShell({
     sidebar: <SidebarSample animated={animated} />,
     toolbar: <Toolbars animated={animated} />,
     chat: <ChatParts />,
+    'agent-steering': <Steering animated={animated} />,
+    treemap: <Treemaps />,
+    'permission-request': <Permissions />,
     wizard: <Wizards animated={animated} />,
     'auth-form': <AuthForms animated={animated} />,
     lightbox: <Lightboxes animated={animated} />,

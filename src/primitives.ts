@@ -27,6 +27,7 @@ export { Progress, ProgressRing, ProgressSegments, type ProgressProps, type Prog
 export { RadioGroup, RadioGroupItem, type RadioGroupItemProps, type RadioGroupProps } from './primitives/radio-group'
 export { Select, type SelectGroup, type SelectOption, type SelectProps } from './primitives/select'
 export { Separator, type SeparatorProps } from './primitives/separator'
+export { Loading, Skeleton, type LoadingProps, type SkeletonProps } from './primitives/skeleton'
 export { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from './primitives/sheet'
 export type { SheetCloseReason } from './primitives/sheet'
 export type { SheetWidth } from './primitives/sheet'

@@ -86,8 +86,9 @@ to `@acaprino/sigrid`. Point local dependencies and Tailwind source paths at you
    so an app composes them with the toolkit's single copy. `Toolbar` uses native WAI-ARIA roving tabindex.
 2. **Form: Park UI's recipes**, translated by hand to Tailwind classes (Park is not installed): sizes, variants, corner
    levels and elevation of every primitive in `src/primitives/`.
-3. **Motion on Fluent 2's tokens**: short tweens with Microsoft Fluent 2's durations and curves (100 to 200 ms; entering
-   decelerates, leaving accelerates, moving in place eases; no springs), enabled app-wide with `<MotionProvider animated={true}>` or per control with the `animated` prop, never
+3. **Motion on Fluent 2's tokens**: short tweens with Microsoft Fluent 2's durations and curves (100 to 200 ms, and 320 and
+   400 ms for rare moments; entering decelerates, leaving accelerates, moving in place eases), every movement named in one
+   registry (`src/internal/motion-registry.ts`), enabled app-wide with `<MotionProvider animated={true}>` or per control with the `animated` prop, never
    with `prefers-reduced-motion`, only in answer to a gesture. `motion` (14.6.0) is imported by
    `src/internal/motion-impl.tsx` alone, a chunk loaded lazily (`useMotion`, `preloadMotion`): with animations off it
    never reaches the browser.
@@ -205,10 +206,30 @@ applyMotionFeel({ ease: 'ease-out', pace: 1.5 })
 `ease` is the curve of every movement: `fluent` (the default), or `ease-in-out`, `ease`, `ease-out`, `ease-in` (the four of CSS;
 `MOTION_EASE_NAMES` lists them for a settings page). Under `fluent` each kind of movement has its own curve of Fluent
 2's (what enters decelerates, what leaves accelerates, what moves in place eases). No movement is linear. `pace`
-multiplies the toolkit's times (100, 150 and 200ms): 1 at first, from 0.5 to 2. What moves by script reads the
+multiplies the toolkit's times (100, 150, 200, 320 and 400ms): 1 at first, from 0.5 to 2. What moves by script reads the
 choice at each movement; what the stylesheet moves reads it from variables on the root (`--motion-fast`,
 `--motion-ease-move`…: `motionVariables`). A part added to the toolkit takes its time and its curve from there and
 writes none of its own. Where a browser cannot ease a height to and from `auto`, what opens in place only fades.
+
+Every movement has a name in the registry (`MOVEMENTS`: `press`, `popup`, `drawer`, `nav-page`, `row-enter`, `reject`…)
+and its own variable (`--motion-t-drawer`), 0 when it does not play. A movement swept from the keyboard many times a
+day (the command palette, the panel of a tab) is still until it is turned on. What a person may choose is
+`MotionSettings`: a preset (`premium` at first, `calm`, `quiet`), each movement on or off and at its own speed, and
+each behaviour over what the preset says (`bounce`, `stagger`, `follow`, `swing`):
+
+```tsx
+import { MotionProvider } from '@acaprino/sigrid'
+import { MotionChoice, applyKeptMotion, useKeptMotion, useMotionCommands } from '@acaprino/sigrid/assemblies'
+
+const KEPT = { storageKey: 'myapp.motion', defaultEnabled: true }
+applyKeptMotion(KEPT)                       // in the entry file, before the first paint
+const [kept, change] = useKeptMotion(KEPT)  // what the person chose, kept between visits
+<MotionProvider animated={kept.enabled} ease={kept.ease} pace={kept.pace} settings={kept.settings}>…</MotionProvider>
+<MotionChoice value={kept} onChange={change} text={words} />   // in the app's settings
+useMotionCommands(KEPT)                     // the presets in the palette, inside CommandsProvider
+```
+
+`docs/adr/0002-motion-registry.md` says why, and what the limits are.
 
 ## Toolbar and title bar
 
@@ -584,12 +605,28 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   and the app's own (`actions`).
 - `PromptInput` grows with the text up to eight lines. Enter sends, Shift+Enter makes a new line (with a finger Enter
   makes a new line and the button sends). Its one button sends; while `busy` it stops the answer (`onStop`), in the
-  same place. On a chat screen it is the one solid button (R3).
+  same place. On a chat screen it is the one solid button (R3). With `onSubmitNow`, Ctrl+Enter (Cmd+Enter on a Mac)
+  sends the second way (a note applied at once instead of waiting its turn); `sendLabel` names the button when it
+  does something more exact than send.
 - `Suggestions` are quiet chips: `onSelect` usually puts the text in the field, for the user to send or change.
 - `Reasoning` is open while it is written (`busy`) and closes when it is done, unless the reader chose; `ToolCall`
   says a tool's name and its state (`pending`, `running`, `success`, `error`) and opens on `input` and `output`.
 - Nothing loops: no typing dots, no shimmer, no spinner. A failure of the answer is a `Note` with `tone="error"`
   and «Retry», in the thread.
+- `PermissionRequest` (`/components`) is a request for one right that waits for the person's answer (a tool that
+  wants to reach a host outside, a command someone proposes): the `title` says who asks and what, `items` exactly
+  what would happen, `scopes` how long the answer may hold, and `onAllow(scope)` / `onDeny(scope)` take the answer.
+  One card for one request; with a `decision` it is one line, with «Change» when `onChange` is given.
+- `Treemap` and `FileMap` (`/chart`) draw a whole and the weight of its parts as a map of tiles: `Treemap` from
+  `items` (a `label`, a `value`, and when needed a `kind` that gives the tint and a `group` that frames the parts of
+  one folder together), `FileMap` from `files` (a `path`, a `size`, a `kind` such as the language). The tints are
+  Sigrid's, on the quiet steps of each tint's scale; an app passes no colour. With `onSelect` a tile is a button.
+- `AgentSteering` (`/assemblies`) is an agent steered while it runs: its plan as `Steps`, the notes that wait for its
+  next step, and the field a note is written in. Enter or the field's button queues a note (`onQueue`); Ctrl+Enter or
+  «Now» applies it to the step under way (`onInterrupt`); a waiting note can be applied now or taken away
+  (`onRemove`); one button pauses and resumes (`onPause`, `onResume`); a step that failed is retried from there
+  (`onRetry`). The app holds the run as data (`steps`, `queue`, `status`, the time written out in `elapsed`) and
+  moves a note the agent took from `queue` into that step's `notes`, with the same `id`.
 
 ```tsx
 <Column fill gap="md">
@@ -782,7 +819,7 @@ list below goes by what a part is for, and names parts of every level):
   `DrawerButton`, `NavList`/`NavItem`, `Panel`, `ContentSplit`, `SplitPane`.
 - `/assemblies`: `CommandPalette`, `CommandsProvider` and `KeyHints`, `useSchemeCommands`, `AuthForm`, `Wizard`,
   `Lightbox`, `Chat`, `Conversation`,
-  `PromptInput`, `SwipeDeck`, `Tree`, `Workspace` and its tree operations, `AttachmentsSection`, `AttachmentViewer`, the look settings, `ThemeGallery`,
+  `PromptInput`, `AgentSteering`, `SwipeDeck`, `Tree`, `Workspace` and its tree operations, `AttachmentsSection`, `AttachmentViewer`, the look settings, `ThemeGallery`,
   `ColorMatch`.
 
 What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Textarea`,

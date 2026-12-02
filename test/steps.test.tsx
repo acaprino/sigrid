@@ -86,9 +86,32 @@ describe('Steps', () => {
 
   test('the row says where it is for a place too narrow for the names, the column does not', () => {
     const { container, rerender } = render(<Steps aria-label="Signup" steps={STEPS} current={1} orientation="horizontal" />)
-    expect(container.querySelector('[data-slot="steps-summary"]')!.textContent).toBe('Step 2 of 4')
+    const summary = container.querySelector('[data-slot="steps-summary"]')!
+    expect(summary.firstElementChild!.textContent).toBe('Step 2 of 4')
+    // The name and the line of the current step are under the row, hidden from screen readers: the list says them.
+    expect(summary.querySelector('[data-slot="steps-summary-name"]')!.textContent).toBe('Profile')
+    expect(summary.textContent).toContain('Your name and photo')
+    expect(summary.getAttribute('aria-hidden')).toBe('true')
     rerender(<Steps aria-label="Signup" steps={STEPS} current={1} />)
     expect(container.querySelector('[data-slot="steps-summary"]')).toBeNull()
+  })
+
+  test('a running step says how far it is, and holds what the app has to say of it', () => {
+    render(<Steps aria-label="Scan" current={0} steps={[{ label: 'Read', status: 'running', progress: 40, content: <span>Asked: skip dist</span> }, { label: 'Link', progress: 10 }]} />)
+    const bar = screen.getByRole('progressbar', { name: 'Read' })
+    expect(bar.getAttribute('aria-valuenow')).toBe('40')
+    // A step that is not under way has no bar, whatever the app passes.
+    expect(screen.getAllByRole('progressbar')).toHaveLength(1)
+    expect(screen.getByText('Asked: skip dist')).toBeTruthy()
+  })
+
+  test('a step that failed can be taken up again from there, a disabled one cannot', () => {
+    const onStepRetry = vi.fn()
+    render(<Steps aria-label="Scan" current={1} onStepRetry={onStepRetry} steps={[{ label: 'Read', status: 'done' }, { label: 'Link', status: 'error' }, { label: 'Run', status: 'error', disabled: true }]} />)
+    const buttons = screen.getAllByRole('button', { name: 'Retry from here' })
+    expect(buttons).toHaveLength(1)
+    fireEvent.click(buttons[0]!)
+    expect(onStepRetry).toHaveBeenCalledWith(1)
   })
 
   test('the words are the app’s: replaced once for the whole tree, in any language', () => {

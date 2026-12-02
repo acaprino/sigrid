@@ -114,6 +114,42 @@
   }
 }
 
+/* The light of the path: when a line becomes the path's (a step hands over to the next, another path is chosen) a
+   piece of it, a third of its length, thicker and in the theme's second colour, runs once from its start to its end, in the time of the
+   glide; of several lines at once each waits its turn (`--sigrid-light-at`, in lights), so the light goes down the
+   path. Only where the app turned motion on (the canvas draws it only then) and the system allows it: without it the
+   light is not seen at all. It never loops, and at its end it is gone. */
+.sigrid-graph-light {
+  fill: none;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sigrid-graph-light {
+    /* The theme's second colour, what is going on now, so it is told from the line it runs on; its width is from the
+       look of its line, which it carries (`lineVars`). */
+    stroke: var(--color-spot);
+    stroke-width: calc(var(--sigrid-line-width) + 4);
+    stroke-linecap: round;
+    stroke-dasharray: 0.3 2;
+    animation: sigrid-graph-light var(--motion-normal, 200ms) var(--motion-ease-move, cubic-bezier(0.42, 0, 0.58, 1)) forwards;
+    animation-delay: calc(var(--sigrid-light-at, 0) * var(--motion-normal, 200ms));
+  }
+}
+@keyframes sigrid-graph-light {
+  from {
+    opacity: 1;
+    stroke-dashoffset: 0.3;
+  }
+  90% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    stroke-dashoffset: -1;
+  }
+}
+
 /* On the small map an open group is its outline, so the things it holds are told from it. */
 .react-flow__minimap-node.sigrid-graph-map-group {
   fill: transparent;

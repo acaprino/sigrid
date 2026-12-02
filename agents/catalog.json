@@ -2070,6 +2070,12 @@
          "required": true
         },
         {
+         "name": "loading",
+         "type": "{ readonly label: string; }",
+         "required": true,
+         "doc": "What `Loading` says by itself."
+        },
+        {
          "name": "tree",
          "type": "{ readonly loading: string; readonly failed: string; readonly retry: string; readonly filter: string; }",
          "required": true,
@@ -2193,6 +2199,18 @@
          "required": true
         },
         {
+         "name": "permission",
+         "type": "{ readonly allow: string; readonly deny: string; readonly change: string; readonly scope: string; readonly asks: string; }",
+         "required": true,
+         "doc": "What a `PermissionRequest` says by itself."
+        },
+        {
+         "name": "steering",
+         "type": "{ readonly plan: string; readonly queue: string; readonly field: string; readonly placeholder: string; readonly send: string; readonly now: string; readonly nowOf: (note: string) => string; readonly …",
+         "required": true,
+         "doc": "What `AgentSteering` says: an agent at work, steered with notes while it runs."
+        },
+        {
          "name": "deck",
          "type": "{ readonly left: (count: number) => string; readonly empty: string; }",
          "required": true
@@ -2263,7 +2281,7 @@
         },
         {
          "name": "chart",
-         "type": "{ readonly empty: string; readonly seriesSummary: (series: number, points: number) => string; }",
+         "type": "{ readonly empty: string; readonly seriesSummary: (series: number, points: number) => string; readonly other: string; readonly share: (name: string, value: string, percent: string) => string; }",
          "required": true,
          "doc": "What a chart says when it has no data or describes itself to screen readers."
         },
@@ -2319,6 +2337,11 @@
         {
          "name": "copy",
          "type": "Partial<{ readonly copy: string; readonly copied: string; readonly failed: string; }>"
+        },
+        {
+         "name": "loading",
+         "type": "Partial<{ readonly label: string; }>",
+         "doc": "What `Loading` says by itself."
         },
         {
          "name": "tree",
@@ -2421,6 +2444,16 @@
          "type": "Partial<{ readonly conversation: string; readonly latest: string; readonly user: string; readonly assistant: string; readonly retry: string; readonly good: string; readonly bad: string; readonly mess…"
         },
         {
+         "name": "permission",
+         "type": "Partial<{ readonly allow: string; readonly deny: string; readonly change: string; readonly scope: string; readonly asks: string; }>",
+         "doc": "What a `PermissionRequest` says by itself."
+        },
+        {
+         "name": "steering",
+         "type": "Partial<{ readonly plan: string; readonly queue: string; readonly field: string; readonly placeholder: string; readonly send: string; readonly now: string; readonly nowOf: (note: string) => string; r…",
+         "doc": "What `AgentSteering` says: an agent at work, steered with notes while it runs."
+        },
+        {
          "name": "deck",
          "type": "Partial<{ readonly left: (count: number) => string; readonly empty: string; }>"
         },
@@ -2478,7 +2511,7 @@
         },
         {
          "name": "chart",
-         "type": "Partial<{ readonly empty: string; readonly seriesSummary: (series: number, points: number) => string; }>",
+         "type": "Partial<{ readonly empty: string; readonly seriesSummary: (series: number, points: number) => string; readonly other: string; readonly share: (name: string, value: string, percent: string) => string;…",
          "doc": "What a chart says when it has no data or describes itself to screen readers."
         },
         {
@@ -4527,6 +4560,67 @@
      "also": [
       "SheetCloseReason",
       "SheetWidth"
+     ]
+    },
+    {
+     "file": "src/primitives/skeleton.tsx",
+     "about": "A place kept for content that is on its way: `Skeleton` is one still shape of the size of what it stands for (a line\nof text, a picture, a badge, a button), and `Loading` holds the shapes of one area (a list, a card, a panel) and says\nonce to screen readers what is loading. The page keeps its shape, so nothing jumps when the content lands.\n- Nothing moves: no sheen and no pulse (a sheen is a gradient, and nothing in the toolkit loops). The shapes are a\n  quiet share of the ink on the ground they lie on, in both schemes.\n- Never for a moment: `Loading` shows its shapes only after the toolkit's wait (`MOTION_TIMING.busy.showAfter`, the\n  one a waiting `Button` says so after), so content that comes at once never flashes a skeleton. It keeps the room of\n  its shapes meanwhile. `immediate` shows them at once, where the app already knows the wait is long.\n- A shape is hidden from screen readers; `Loading` is a status named by its `label` («Loading the runs»), said when\n  the shapes appear. The app puts the content in its place when it arrives, and the status goes with it.\n- Not for one action under way (a `Button loading`), nor for how far a task is (`Progress`), nor for what will never\n  come (an `Empty` with a first step).",
+     "components": [
+      {
+       "name": "Loading",
+       "doc": "The shapes of one area that is loading: a status that says so once, and shows them only if the wait lasts.",
+       "props": [
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "What is loading, for screen readers («Loading the runs»). Default: the word `loading.label`."
+        },
+        {
+         "name": "immediate",
+         "type": "boolean",
+         "doc": "Show the shapes at once, without the wait that spares a load that ends at once."
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "doc": "The shapes, laid out as the content will be (the same `Column`, `Cluster` or `Grid`)."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "Skeleton",
+       "doc": "One still shape of the size of the content it stands for. Hidden from screen readers: `Loading` says what loads.",
+       "props": [
+        {
+         "name": "width",
+         "type": "string | number",
+         "doc": "The width of what it stands for: px, or any CSS length. Never wider than its place. Default: the whole width."
+        },
+        {
+         "name": "height",
+         "type": "string | number",
+         "doc": "Its height: px, or any CSS length. Default 12, the weight of a line of text; a `round` one is as tall as it is wide."
+        },
+        {
+         "name": "shape",
+         "type": "\"round\" | \"bar\"",
+         "doc": "`bar` (the default): text, a badge, a button, a picture. `round`: an avatar, a dot."
+        },
+        {
+         "name": "line",
+         "type": "boolean",
+         "doc": "It stands for a line of text: the shape sits in the middle of a box as tall as a line of the text around it, so a row is as tall with the shape as it will be with the words."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "LoadingProps",
+      "SkeletonProps"
      ]
     },
     {
@@ -7723,6 +7817,158 @@
      ]
     },
     {
+     "file": "src/components/permission-request.tsx",
+     "about": "A request for one right, waiting for the person's answer: who asks and what («npm wants to reach 2 hosts»), on what,\nwhy, exactly what would happen (each thing with its facts), how long the answer holds, and the two answers. It is\nwhat an app shows when a tool, an agent or a file wants to do something it may not do yet: reach a host outside,\nrun a command, write somewhere, spend something.\nOne card for one request, so several can wait one under the other (a drawer, an inspector) and each is answered by\nitself. What it decides, so every app asks alike:\n- the answers are two, in one place: «Allow» (`outline`) and «Deny» (`ghost`), never a solid button, since a\n  request is not the screen's primary action and several may be in sight (R3); neither moves (R14);\n- how long the answer holds is one choice above them (`scopes`: «This time», «Always»), which goes with either\n  answer: allow always, or deny always. One scope, or none, shows no choice;\n- a request that needs care says why in words, in a warning note (`caution`), never by colour alone;\n- while the app sends the answer (`busy`) that button waits and the other is off;\n- once answered (`decision`) the card is one line that says what was decided, read by screen readers as a status,\n  with «Change» when the app can take the answer back.\nThe answer takes the pressed button away: the focus then goes to the card itself, so the keyboard stays where the\nperson was. With motion on the card arrives as a note does, and once decided its line arrives and its mark is\nstamped, once (theme.css).\nIt has no keys of its own: Enter and Escape stay the page's, so no request is answered by a key meant for\nsomething else.",
+     "components": [
+      {
+       "name": "PermissionRequest",
+       "doc": "A request for one right, waiting for the person's answer: who asks, what would happen, how long, allow or deny.",
+       "props": [
+        {
+         "name": "title",
+         "type": "string",
+         "required": true,
+         "doc": "Who asks and what, whole, in the app's words («npm wants to reach 2 hosts»): the name of the card."
+        },
+        {
+         "name": "target",
+         "type": "string",
+         "doc": "On what, under the title («Project Daodan», «Stripe, live mode»)."
+        },
+        {
+         "name": "icon",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labels\" | \"gra…",
+         "doc": "The icon before the title: one of Sigrid's names. `key` by default."
+        },
+        {
+         "name": "reason",
+         "type": "string",
+         "doc": "Why it asks, in the asker's own words."
+        },
+        {
+         "name": "caution",
+         "type": "{ title: string; text?: string | undefined; }",
+         "doc": "The request needs care: what the person should know before answering, in a warning note."
+        },
+        {
+         "name": "items",
+         "type": "readonly PermissionItem[]",
+         "doc": "Exactly what would happen: the things asked for, each with its facts."
+        },
+        {
+         "name": "note",
+         "type": "string",
+         "doc": "A line under the things («The connection waits for your answer»)."
+        },
+        {
+         "name": "scopes",
+         "type": "readonly PermissionScope[]",
+         "doc": "How long the answer may hold, as a choice above the answers. One, or none: no choice is shown."
+        },
+        {
+         "name": "scope",
+         "type": "string",
+         "doc": "The chosen scope, when the app keeps it."
+        },
+        {
+         "name": "defaultScope",
+         "type": "string",
+         "doc": "The scope chosen at first, for a card that keeps its own. Absent: the first."
+        },
+        {
+         "name": "onScopeChange",
+         "type": "((scope: string) => void)"
+        },
+        {
+         "name": "onAllow",
+         "type": "(scope: string | undefined) => void",
+         "required": true,
+         "doc": "The person allowed it, for the chosen scope (its `id`; `undefined` when the card has no scopes)."
+        },
+        {
+         "name": "onDeny",
+         "type": "(scope: string | undefined) => void",
+         "required": true,
+         "doc": "The person denied it, for the chosen scope."
+        },
+        {
+         "name": "allowLabel",
+         "type": "string",
+         "doc": "The words of the two buttons, when «Allow» and «Deny» are not exact enough."
+        },
+        {
+         "name": "denyLabel",
+         "type": "string"
+        },
+        {
+         "name": "busy",
+         "type": "\"allow\" | \"deny\" | null",
+         "doc": "The app is sending that answer: its button waits and the other is off."
+        },
+        {
+         "name": "decision",
+         "type": "{ allowed: boolean; text: string; } | null",
+         "doc": "The answer given: the card is one line that says it (`text`: «Allowed for this analysis»). `null` or absent: it still asks."
+        },
+        {
+         "name": "onChange",
+         "type": "(() => void)",
+         "doc": "Take the answer back, from the line of a decided request: «Change». Absent: no button."
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "PermissionItem",
+       "doc": "One thing a request would do, or reach.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "The thing itself («registry.example.com:443», «src/main.ts»)."
+        },
+        {
+         "name": "code",
+         "type": "boolean",
+         "doc": "The label is code, a host or a path: the monospace face."
+        },
+        {
+         "name": "facts",
+         "type": "readonly (false | DescriptionItem | null | undefined)[]",
+         "doc": "Its facts, names and values («Address», «Declared in»)."
+        }
+       ]
+      },
+      {
+       "name": "PermissionScope",
+       "doc": "How long an answer holds.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Short, as it is one of a few choices side by side («This analysis», «Always»)."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "PermissionRequestProps"
+     ]
+    },
+    {
      "file": "src/components/prose.tsx",
      "about": "The reading ground of a long text: an article, a wiki page, help, notes kept as pages. Inside it plain written\nelements (headings, paragraphs, lists, quotes, tables, figures, rules) take the reading scale of DESIGN.md\n(Typography): a 16px body with a reading line, the headings of `Heading`'s sizes in the flow with the room of their\nlevel, and every colour from the tokens. It is the one place an app writes bare elements: only the written kinds,\nnever a control (a control sits outside it, or the text is a `MarkdownBlocks variant=\"article\"`). It sets no width:\na column of reading is its place's (`Column width=\"prose\"`, or a pane). A paragraph or a title that opens with a\nquotation mark hangs it into the margin by half its width, so the edge of the text reads straight (internal/hang.ts).",
      "components": [
@@ -7983,7 +8229,7 @@
     },
     {
      "file": "src/components/steps.tsx",
-     "about": "The steps of a task as a path (a signup, an import, a lesson, a pipeline): numbered dots joined by a line. It shows\nwhat is done, where the user is and what is left, and the next step by its name: people finish when they know what\nremains. Two facts are kept apart: what became of a step (`status`: done, running, to do, skipped, failed; without\nit, what comes before `current` is done) and which step is on the screen (`current`). The accent is progress (R2):\na step done is a check on the accent tint, a running one a clock on it, the step on the screen is the one solid dot\n(with its number, or the mark of its status: a done step looked at keeps its check), the steps to come and the\nskipped ones (a dash) are a quiet fill, and the line is the accent after each step done. Round, as a dot may be (R7).\nNothing moves: the toolkit has no loop to reuse (a progress that does not know how far it is stands still too), so a\nrunning step is told by its mark and its word («in progress», shown at the end of its row in a column).\nWith `onStepSelect` a step that is done, running, skipped or failed is a button that goes to it; one to come only when\nthe app gave it a `status` itself; a `disabled` one never, and it shows why (`reason`). In a column the whole row is\nthe target and takes the focus ring.\nFor screen readers it is an ordered list; the step on the screen has `aria-current=\"step\"`, and each step says what\nbecame of it (`words.steps`, in any language).\nA step that failed has the one look of a failure: Sigrid's `error` icon (the circle with an X) in its dot, in red.",
+     "about": "The steps of a task as a path (a signup, an import, a lesson, a pipeline): numbered dots joined by a line. It shows\nwhat is done, where the user is and what is left, and the next step by its name: people finish when they know what\nremains. Two facts are kept apart: what became of a step (`status`: done, running, to do, skipped, failed; without\nit, what comes before `current` is done) and which step is on the screen (`current`). The accent is progress (R2):\na step done is a check on the accent tint, a running one a clock on it, the step on the screen is the one solid dot\n(with its number, or the mark of its status: a done step looked at keeps its check), the steps to come and the\nskipped ones (a dash) are a quiet fill, and the line is the accent after each step done. Round, as a dot may be (R7).\nNothing moves: the toolkit has no loop to reuse (a progress that does not know how far it is stands still too), so a\nrunning step is told by its mark and its word («in progress», shown at the end of its row in a column).\nWith `onStepSelect` a step that is done, running, skipped or failed is a button that goes to it; one to come only when\nthe app gave it a `status` itself; a `disabled` one never, and it shows why (`reason`). In a column the whole row is\nthe target and takes the focus ring.\nFor screen readers it is an ordered list; the step on the screen has `aria-current=\"step\"`, and each step says what\nbecame of it (`words.steps`, in any language).\nA step that failed has the one look of a failure: Sigrid's `error` icon (the circle with an X) in its dot, in red.\nA row too narrow for the names (a phone, a sidebar) keeps every step in sight as a small dot of its state, the step on\nthe screen alone at its full size, and says under the row where it is («Step 2 of 9»), its name and its line: the row\nnever sticks out of its place, with nine steps at 390px too. In a column a step may show how far it is (`progress`,\na thin bar under its name) and hold what the app has to say of it (`content`: the notes it took, a short list).\nA step that failed may be taken up again from where it stopped (`onStepRetry`): a quiet button under it, «Retry from\nhere», so a long task is not started over for its one part that went wrong.\nWith motion on, what a step gains (its bar, its content, the button of a failure) arrives as a note does: it fades in\nand comes down 4px, once (theme.css).",
      "components": [
       {
        "name": "Steps",
@@ -8016,9 +8262,14 @@
          "doc": "With it, each step that is done, running, skipped or failed is a button that goes to it; a step to come only when its `status` is given, and a `disabled` one never. In a column the whole row is the target."
         },
         {
+         "name": "onStepRetry",
+         "type": "((index: number) => void)",
+         "doc": "With it, a step that failed (`status: 'error'`) has the button «Retry from here» under it, unless it is `disabled`: the app runs the task again from that step, not from the first."
+        },
+        {
          "name": "orientation",
          "type": "\"horizontal\" | \"vertical\"",
-         "doc": "`vertical` (the default): a column, with the descriptions beside the dots. `horizontal`: a row; it measures its own width, so it needs one of its own (`w-full`, or a width), and in a place too narrow for the names it keeps the current one and says «Step 2 of 4»."
+         "doc": "`vertical` (the default): a column, with the descriptions beside the dots. `horizontal`: a row; it measures its own width, so it needs one of its own (`w-full`, or a width), and in a place too narrow for the names the steps are small dots, the current one at its full size, with «Step 2 of 4», its name and its line under the row."
         },
         {
          "name": "className",
@@ -8051,6 +8302,16 @@
          "name": "meta",
          "type": "string",
          "doc": "A short fact at the end of the row («2 min», «3 of 6»), in figures of one width. In a column only."
+        },
+        {
+         "name": "progress",
+         "type": "number",
+         "doc": "How far a step under way is, from 0 to 100: a thin bar under its name, with the value read by screen readers. In a column only, and only while the step is `running`. Absent: no bar (a step that does not know how far it is has none)."
+        },
+        {
+         "name": "content",
+         "type": "React.ReactNode",
+         "doc": "Under the name and its line, in a column only: what the app has to say of the step (the notes it took, a short list)."
         },
         {
          "name": "disabled",
@@ -9887,6 +10148,167 @@
   {
    "import": "@acaprino/sigrid/assemblies",
    "files": [
+    {
+     "file": "src/assemblies/agent-steering.tsx",
+     "about": "An agent at work, steered while it runs: what it is doing as a path of steps, the notes that wait for its next step,\nand the field a note is written in. A note either waits its turn (Enter, or the field's button: it goes in the queue\nand the agent takes it when it starts its next step) or is applied to the step under way at once (Ctrl+Enter, Cmd on a\nMac, or «Now»). A note the agent took is shown under the step that took it, so a reader sees later which instruction\nchanged which step. The app holds the run as data (the steps, the queue, the state) and talks to its agent; this part\ndraws it and tells the app what the person did: queued a note, applied one now, took one away, paused, resumed.\nIt is the toolkit's parts and nothing more: `Steps` for the plan, `PromptInput` for the field, `Button` for the rest.\nWhat it decides, so every app's run behaves alike: the one solid button is the field's, which queues (R3), and every\nother is `outline` or `ghost`; «Pause» and «Resume» are one button in one place, off with its reason once the run has\nended, and the field is off then, neither left out (R14); the time is the app's words, written out, so a clock ticks\nonly when the app says a new one; nothing moves by itself. Queueing, applying, taking away and a note taken by a\nstep are said to screen readers in a polite live region.\nWith motion on (`animated`, or `MotionProvider`) a note that joins the queue, and one a step takes, rises into its\nplace as a row added to a list does (those that arrive together one after the other), and the icon of the pause\nbutton is stamped when the run changes state; never at the first paint. A run under way has the theme's second\ncolour as a dot before its state (the spot: what is running now); it stands still.",
+     "components": [
+      {
+       "name": "AgentSteering",
+       "doc": "An agent at work, steered while it runs: its plan, the notes that wait for its next step, and the field a note is written in.",
+       "props": [
+        {
+         "name": "title",
+         "type": "string",
+         "required": true,
+         "doc": "What the agent is working on: the heading."
+        },
+        {
+         "name": "agent",
+         "type": "string",
+         "doc": "The name of the agent or of its model, under the title."
+        },
+        {
+         "name": "elapsed",
+         "type": "string",
+         "doc": "How long the run has taken, written out by the app («2 min 10 s»): the app says a new one as the time passes."
+        },
+        {
+         "name": "steps",
+         "type": "readonly SteeringStep[]",
+         "required": true,
+         "doc": "The plan, in its order."
+        },
+        {
+         "name": "queue",
+         "type": "readonly SteeringNote[]",
+         "required": true,
+         "doc": "The notes that wait for the next step, oldest first. A note the agent takes leaves it and joins a step's `notes`, with the same `id`."
+        },
+        {
+         "name": "status",
+         "type": "\"done\" | \"running\" | \"paused\"",
+         "doc": "The state of the run. `running` by default; `done` turns the field and the pause button off."
+        },
+        {
+         "name": "onQueue",
+         "type": "(text: string) => void",
+         "required": true,
+         "doc": "The person wrote a note for the next step: the app adds it to `queue`."
+        },
+        {
+         "name": "onInterrupt",
+         "type": "((text: string, queuedId?: string) => void)",
+         "doc": "The person wants a note applied to the step under way at once: a new one (its text), or one that waits (its text and its `id`, for the app to take it out of `queue`). Absent: notes only wait, and there is no «Now»."
+        },
+        {
+         "name": "onRemove",
+         "type": "((id: string) => void)",
+         "doc": "The person took a waiting note away. Absent: no button."
+        },
+        {
+         "name": "onRetry",
+         "type": "((id: string) => void)",
+         "doc": "Run again from a step that failed (its `id`): «Retry from here» under it. Absent: no button."
+        },
+        {
+         "name": "onPause",
+         "type": "(() => void)",
+         "doc": "Pause the run, and take it up again. With neither, there is no button."
+        },
+        {
+         "name": "onResume",
+         "type": "(() => void)"
+        },
+        {
+         "name": "draft",
+         "type": "string",
+         "doc": "The text of the field, when the app keeps it (a suggestion to start from)."
+        },
+        {
+         "name": "onDraftChange",
+         "type": "((text: string) => void)"
+        },
+        {
+         "name": "placeholder",
+         "type": "string",
+         "doc": "What the field shows while empty. Absent: the toolkit's words."
+        },
+        {
+         "name": "maxLength",
+         "type": "number",
+         "doc": "The most characters a note may have."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Its buttons answer the press with a movement. Absent: as `MotionProvider` says."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "SteeringNote",
+       "doc": "A note for the agent: what the person asked of it while it works.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "SteeringStep",
+       "doc": "One step of the agent's plan.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "The name of the step, short."
+        },
+        {
+         "name": "status",
+         "type": "\"error\" | \"done\" | \"running\" | \"todo\" | \"skipped\"",
+         "doc": "What became of it. `todo` by default."
+        },
+        {
+         "name": "meta",
+         "type": "string",
+         "doc": "A short fact at the end of its row, written out («2 min», «3 of 6»)."
+        },
+        {
+         "name": "progress",
+         "type": "number",
+         "doc": "How far it is while it runs, from 0 to 100: a thin bar under its name."
+        },
+        {
+         "name": "notes",
+         "type": "readonly SteeringNote[]",
+         "doc": "The notes it took, in the order it took them: shown under its name."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "AgentSteeringProps"
+     ]
+    },
     {
      "file": "src/assemblies/Attachments.tsx",
      "about": "Park UI (MIT) file-upload 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/file-upload.ts)\n\n«Attachments» (a section of an entry's details): the list of the attachments and the zone to add one. From Park's `file-upload`\nrecipe comes the look: the zone on the raised sheet with l3 corners and a 2px dashed border that turns solid (in the\nink, R2) while something is dragged over it, two lines of text (no upload icon: the words say it, R6), and each\nattachment a raised item with l3 corners and the xs shadow in place of Park's hairline (R4: file tiles get a shadow). The control rests on Ark UI's\nFileUpload (`@ark-ui/react/file-upload`).\nArk gives: the button that opens the system picker and the `<input type=\"file\">` behind it (outside the\naccessibility tree and the Tab order, emptied before each choice so the same file can be chosen again), and the\ncheck of every file against the limit (`maxFileSize`): the ones within it are accepted, the others rejected with\ntheir reason. Its list of chosen files is kept empty: a file goes to `onAttach` at once and the list is the caller's\n(`AttachmentView`), with thumbnail, state, «Open» and «Remove» that hand the actions back to `onAction`.\nOurs: the drop (`useDropTarget`: Ark's dropzone takes files only and keeps every other drag for itself, while here a\nlink is an attachment too and dropped text is refused with a message; a dropped file goes through Ark's check like a\nchosen one); the words, in English; the field for a typed link; focus after «Remove». No animation, no preview, no\nnetwork.",
@@ -11863,7 +12285,7 @@
     },
     {
      "file": "src/assemblies/prompt-input.tsx",
-     "about": "The field a message of a conversation is written in: a text box that grows with what is typed, up to eight lines,\nthen scrolls; under it a row with the app's own tools at the start (attach a file, choose a model) and, at the end,\nthe one button that sends. While an answer is being written (`busy`) that same button, in the same place, stops it:\nthe control never moves (R14). Enter sends and Shift+Enter makes a new line; with a finger Enter makes a new line,\nas a phone's keyboard does, and the button sends. An empty message is not sent.\nForm: one field (`lib/field.ts`): the border of a field around the text and its row, and the focus ring on that\nborder while the text has the focus. The send button is the solid action: on a chat screen it is the one primary\n(R3); the stop button is `outline`.",
+     "about": "The field a message of a conversation is written in: a text box that grows with what is typed, up to eight lines,\nthen scrolls; under it a row with the app's own tools at the start (attach a file, choose a model) and, at the end,\nthe one button that sends. While an answer is being written (`busy`) that same button, in the same place, stops it:\nthe control never moves (R14). Enter sends and Shift+Enter makes a new line; with a finger Enter makes a new line,\nas a phone's keyboard does, and the button sends. An empty message is not sent.\nA field with a second way to send (`onSubmitNow`: a note that is applied at once instead of waiting its turn) sends\nthat way with Ctrl+Enter, Cmd+Enter on a Mac; the app shows the same action as a quiet button among its `tools`.\nForm: one field (`lib/field.ts`): the border of a field around the text and its row, and the focus ring on that\nborder while the text has the focus. The send button is the solid action: on a chat screen it is the one primary\n(R3); the stop button is `outline`.",
      "components": [
       {
        "name": "PromptInput",
@@ -11888,6 +12310,16 @@
          "type": "(text: string) => void",
          "required": true,
          "doc": "A message was sent: its text, without the blanks around it. Never called with an empty one, nor while `busy`."
+        },
+        {
+         "name": "onSubmitNow",
+         "type": "((text: string) => void)",
+         "doc": "The second way to send, with Ctrl+Enter (Cmd+Enter on a Mac): the same text, for an app where a message either waits its turn (`onSubmit`) or is applied at once. Never called with an empty one, nor while `busy`. Absent: the keys send as Enter does."
+        },
+        {
+         "name": "sendLabel",
+         "type": "string",
+         "doc": "The name of the button that sends, when it does something more exact than send («Queue for the next step»). Absent: the toolkit's word."
         },
         {
          "name": "busy",
@@ -13556,7 +13988,7 @@
    "files": [
     {
      "file": "src/assemblies/GraphCanvas.tsx",
-     "about": "A canvas for a graph of things and what joins them (tasks and what they wait for, the parts of a project, notes\nthat lead to other notes, the calls between the parts of a program): the user moves over it, looks at one thing and\nwhat is joined to it, opens and closes what hangs from a thing and, where the app lets them, draws: adds a thing,\njoins two, takes one away. The canvas, its pan and zoom, the lines and the joining by hand are React Flow's\n(`@xyflow/react`), the places of the things are dagre's (`@dagrejs/dagre`): npm dependencies, pinned, see\nTHIRD_PARTY.md. The form is the toolkit's. It has its own entry of the package (`./graph`) and its own stylesheet\n(`./graph.css`), so an app without a graph loads neither.\n- The graph is laid out by itself, in ranks: from the start to the end of the line (`direction=\"right\"`) or from\n  the head to the foot (`\"down\"`). The user does not place things by hand, so nothing can be lost off the canvas.\n- Or the app lays it out, with a layout engine of its own (ELK in a worker) or by hand: a thing with an `x` and a\n  `y` is drawn there, a line with `points` follows that route, and nothing is laid out here. All or nothing: the app's places are read only when every thing it passes has one;\n  when one has none (a thing just added with the plus) dagre places them all again, until the app places it. A\n  thing's `width` and `height` are its size in both cases (dagre lays out with them); without them it is 208px\n  wide and 44px tall, 56px with a second line.\n- After a new layout of the app's (a new `layoutKey`) the view is fitted to the whole graph again; a draw on the\n  same key (another choice, new flags, the same places) keeps the view where the user moved it, and so does a change\n  of the box's size.\n- A thing is a raised surface with a shadow and no border (R4): an icon or a dot of its colour (R10), a name, a\n  line under it, and on a thing outside what the graph is about (`external`) the word «external», 12px in the muted\n  ink, never a dashed border; the name keeps some room and the word gives way first (the word, not the icon of that\n  name, which leaves the app: `icons.tsx`). The chosen one has the selection\n  tint (R1), or each of the several the app marks when it draws one of its things in several places; what is joined\n  to them stays as it is and the rest is dimmed, so the eye finds the neighbourhood. Of the several, one is the\n  choice: the first in the order of the things, which holds the Tab stop and is the one screen readers hear chosen;\n  the others say in their description that they are chosen with it. The app shows the details of the chosen thing\n  where it likes (the `Inspector` of the frame).\n- Two ways to read the lines (`model`). In the tree mode, the default, a line says that a thing hangs from another:\n  - A thing with others hanging from it has an arrow: closed, it says how many it hides, and the graph is laid out\n    again without them. What can be reached another way stays in sight.\n  - The keyboard is the one of a tree, and the things are one Tab stop: Down and Up go through what is in sight,\n    Right opens or goes to the first thing that hangs, Left closes or goes back to what it hangs from, Home and End\n    reach the ends, Enter chooses. Screen readers hear a tree: the name of a thing, its level, whether it is open,\n    how many it hides.\n- In the graph mode (`model=\"graph\"`) a line is a relation (a call, an import, data that flows), not «hangs from»:\n  - Nothing closes: every thing is in sight and none has an arrow. Opening a thing is the app's (going into it,\n    showing what it holds), and only for the things it says it opens: a thing with an `openLabel` («Open Orders»)\n    has a → button of that name, and a double press on it or its → calls `onOpen` with its id. Without `onOpen`,\n    or on a thing without `openLabel`, there is no → and nothing opens. A thing that holds others the app keeps out\n    of sight (a group it has not opened) says how many (`hiddenCount`), at its end as a closed thing of the tree does,\n    and in its name.\n  - The things are one Tab stop, and the → of the one that has it is the next. Along the ranks the arrows follow the\n    lines: with `direction=\"right\"` Right goes to what the thing's first line leads to and Left back to what its\n    first line comes from, while Down and Up go through the things in the order the app gave them; downwards the\n    axes swap. Home and End reach the first and the last thing of that order, Enter chooses. From the → the arrows,\n    Home and End move as from its thing. Screen readers hear a group called a graph, of buttons named by their name\n    and second line, described by where their lines lead and come from, the chosen one `aria-current`.\n- In both modes + (or =, the same key without Shift), − and 0 zoom in, out and fit the whole graph, as the buttons\n  at the head of the canvas do, and with `editable` Delete takes the thing away.\n- Two kinds of line. A `child` line (the default) is the one each mode reads as above: in the tree mode these lines\n  alone make the tree, what opens and closes, what a closed thing hides, the ranks and the keys. A `link` line joins\n  two things without any of that (one waits for the other, one refers to the other, the two never go together) and\n  is drawn only while both ends are in sight. A line may have words on it, a dash (`dashed`, `dotted`), a tone of the\n  theme (`accent`, `warning`, `destructive`) and an arrowhead (a `link` has one unless it goes both ways): what a\n  kind of line means is said by its dash and its words, never by its colour alone. Screen readers hear a thing's\n  `link` lines in its description, with their words and the thing at the other end; the lines are not read twice.\n  The words may be drawn only while one of the two things is chosen or has the focus, or while the line is the\n  path's (`labelShown: 'chosen'`), and are heard always.\n  Words are drawn on their line only where they have room: over no thing and over no other words (`wordsOf`). The\n  others are listed under the view's buttons, each with a sample of its line and the two things it joins\n  (`LineWords`). No room is made for them: the places are the same with a thing chosen or not, so a choice never\n  makes the layout jump, and the app's own places and routes are kept as they are.\n  An edge with an `id` is a line of its own: two between the same two things are two lines, each with its words. An\n  edge without one is one line with its exact copies (the same ends, kind, words, dash, tone and arrowhead, and no\n  route), and taking that line away takes them all; edges without ids that differ in any of those are lines of\n  their own, numbered after their ends. Without the app's routes, two lines or more between the same two things are\n  drawn side by side (a line type of the canvas's, `apart`), so the lines and their words do not lie on each\n  other; with the routes each follows its own.\n- A line the person chooses (`onSelectEdge`, `selectedEdge`): with `onSelectEdge` a press on a line or on its words\n  chooses it (the press is taken 12px from the line on each side, 22px with a finger), and the lines are one Tab stop\n  after the things: Down and Right go to the next line in the order of the edges, Up and Left to the one before,\n  Home and End to the ends, Enter or Space chooses, Escape gives the choice up, and with `editable` Delete takes the\n  line away. Each line is then a button named by its two things and its words («Client to Server, 2 calls»), the\n  chosen one `aria-current`; it is drawn in the accent (a tone of its own stays) and thicker than any other line,\n  with its words. One choice at a time: choosing a thing gives up the chosen line, choosing a line the chosen\n  things, a press on the ground both. Without `onSelectEdge` no line takes a press or the focus, as before.\n- With `steps` the app numbers a path through the graph (the steps of a plan, the answer to a question): each\n  thing on it has the selection tint and its numbers in small dots and in its name, one line between two of them\n  (the first in the order of the edges) is the path's, in the accent or in a tone of its own and thicker, what is\n  neither on the path nor joined to it is dimmed, and what hides a thing of the path opens.\n- The view is fitted at the first paint (on the path, when there is one), again whenever the box changes size, and\n  with the button or the key: never smaller than a name can be read (`minFitZoom`, about 11px names). With a\n  `layoutKey`, a view the user moved is not fitted again when the box changes size: it stays, panned only by what\n  brings the chosen thing back into it. A graph too\n  large for that starts at its top left, and the edges of the view fall between things wherever the layout leaves\n  a gap between the floor and 1.5 (a dense graph in a small box may still have one cut). The app\n  moves the view through a `ref`: `focus` (onto some things, opening what hides them), `fit`, `zoomTo`.\n- With `search` a field finds things by name; the others are dimmed, and Enter goes to the first one found,\n  opening what hides it.\n- The box is 384px tall, or with `fill` as tall as the region that holds it (the content of the frame, a pane, the\n  body of a `Page fit`, a `Column fill`), as `VirtualList fill` is: an app writes no class for it. Beside other parts\n  in a pile (a row of filters above it, its key under it) it takes what they leave, and gives way when the region\n  does; the view is fitted again. Never under 224px (232px with a finger): the field and the small map, one over the\n  other at the start, are both whole (`FILL`). In less than that the region scrolls, and the canvas covers nothing\n  that follows it (`Column fill`); in a region with no height of its own (a plain `Column`, a page that grows with\n  what it holds) the box is that tall.\n- With `editable` a thing shows its handles: drag from one to another thing to join them, press the plus on the\n  chosen thing (the first of several, alone) to hang a new one from it (in the graph mode, to add one after it).\n  Every change is asked of the app with `onChange`, which keeps the graph (and its undo, R12): nothing is kept here\n  but what is open and where the view is.\nThe cost is the layout, done again when the graph changes or a thing opens or closes: about 30ms for 200 things in\nsight, 200ms for a thousand, most of a second for three thousand (measured). In the tree mode a larger graph starts\nwith its branches closed (`defaultCollapsed`); in the graph mode every thing is in sight, so the whole graph is laid\nout at every change of the nodes, the edges or the direction (choosing a thing or moving the focus lays out\nnothing). With the app's places nothing is laid out here. Moving the view costs little: only what is in it is drawn.\n- Groups opened in place (the graph mode). A thing with `open: true` is a frame: its title (the thing's own face\n  and count), a button that closes it («Close Orders», `onToggle`), a line around it and a quiet fill, under the\n  things and the lines. A thing whose `group` is the id of an open group is drawn inside it (React Flow's\n  `parentId`): its `x` and `y` are then from the top left corner of the group, as a nested layout answers them; the\n  routes of the lines (`points`) stay in the canvas's own px. Without the app's places the canvas lays each open\n  group out by itself (dagre, the innermost first) and then the group as one box among the others. A group that is\n  not open (`open: false`) is a thing as ever, with a button that opens it («Open Orders»). `onOpen` and `openLabel`\n  are another thing: the app goes into the thing and shows something else; `onToggle` keeps the rest in sight.\n- Things that move (`movable`): a drag (after 4px, so a press is not one) puts a thing elsewhere, and so do Alt and\n  an arrow, 16px a step. The place is kept here until `layoutKey` changes or the person presses «Reset the layout»,\n  which is among the view's buttons only while something was moved. A group is dragged by its title (its ground lets\n  a press through to the canvas) and takes what it holds with it; a line to a moved thing leaves its route and goes\n  from side to side.\n- A flow that runs (a workflow, the states of a run). A thing says where it is with `state`: `running` (the dot of the\n  theme's second colour, what is going on now), `waiting` (it waits for the person: the icon `waiting`, the warning\n  colour), `failed` (the icon `error`, the destructive colour), `done` (the check, the success colour); each also by\n  its word in the thing's name, never by its colour alone. Nothing loops: a thing that runs is still. The things that\n  wait and the ones that failed are counted at the head of the canvas, under the field, each count a button that goes\n  to the next of them (as the field's Enter goes to what it found); a row that is there only while there is one.\n  In the graph mode a thing with an `actionLabel` («Run the build», «Approve», «Stop») has a button of that name, with\n  `onAction`: the app starts, approves or stops, and passes the new states. The path that run takes is the app's to\n  mark, with `steps` or the lines' `path`.\n- Motion (`animated`, or a `MotionProvider` around it, and never with reduced motion): after a gesture that changes\n  the places the things glide there in 200ms, the lines are hidden meanwhile and drawn again at the end, with what\n  is new, and the view goes where a gesture sends it in the same time. The gesture is the canvas's own (a group\n  opened or closed, the reset) that new places follow within a second, or a press or a key in the canvas\n  that a new `layoutKey` follows within a second. A new layout the app pushes by itself jumps. Nothing moves at the\n  first paint, while a thing is dragged, or by itself. Without it everything jumps.\nThe name of React Flow stays at the foot of the canvas, as its makers ask of whoever does not pay for it.",
+     "about": "A canvas for a graph of things and what joins them (tasks and what they wait for, the parts of a project, notes\nthat lead to other notes, the calls between the parts of a program): the user moves over it, looks at one thing and\nwhat is joined to it, opens and closes what hangs from a thing and, where the app lets them, draws: adds a thing,\njoins two, takes one away. The canvas, its pan and zoom, the lines and the joining by hand are React Flow's\n(`@xyflow/react`), the places of the things are dagre's (`@dagrejs/dagre`): npm dependencies, pinned, see\nTHIRD_PARTY.md. The form is the toolkit's. It has its own entry of the package (`./graph`) and its own stylesheet\n(`./graph.css`), so an app without a graph loads neither.\n- The graph is laid out by itself, in ranks: from the start to the end of the line (`direction=\"right\"`) or from\n  the head to the foot (`\"down\"`). The user does not place things by hand, so nothing can be lost off the canvas.\n- Or the app lays it out, with a layout engine of its own (ELK in a worker) or by hand: a thing with an `x` and a\n  `y` is drawn there, a line with `points` follows that route, and nothing is laid out here. All or nothing: the app's places are read only when every thing it passes has one;\n  when one has none (a thing just added with the plus) dagre places them all again, until the app places it. A\n  thing's `width` and `height` are its size in both cases (dagre lays out with them); without them it is 208px\n  wide and 44px tall, 56px with a second line.\n- After a new layout of the app's (a new `layoutKey`) the view is fitted to the whole graph again; a draw on the\n  same key (another choice, new flags, the same places) keeps the view where the user moved it, and so does a change\n  of the box's size.\n- A thing is a raised surface with a shadow and no border (R4): an icon or a dot of its colour (R10), a name, a\n  line under it, and on a thing outside what the graph is about (`external`) the word «external», 12px in the muted\n  ink, never a dashed border; the name keeps some room and the word gives way first (the word, not the icon of that\n  name, which leaves the app: `icons.tsx`). The chosen one has the selection\n  tint (R1), or each of the several the app marks when it draws one of its things in several places; what is joined\n  to them stays as it is and the rest is dimmed, so the eye finds the neighbourhood. Of the several, one is the\n  choice: the first in the order of the things, which holds the Tab stop and is the one screen readers hear chosen;\n  the others say in their description that they are chosen with it. The app shows the details of the chosen thing\n  where it likes (the `Inspector` of the frame).\n- Two ways to read the lines (`model`). In the tree mode, the default, a line says that a thing hangs from another:\n  - A thing with others hanging from it has an arrow: closed, it says how many it hides, and the graph is laid out\n    again without them. What can be reached another way stays in sight.\n  - The keyboard is the one of a tree, and the things are one Tab stop: Down and Up go through what is in sight,\n    Right opens or goes to the first thing that hangs, Left closes or goes back to what it hangs from, Home and End\n    reach the ends, Enter chooses. Screen readers hear a tree: the name of a thing, its level, whether it is open,\n    how many it hides.\n- In the graph mode (`model=\"graph\"`) a line is a relation (a call, an import, data that flows), not «hangs from»:\n  - Nothing closes: every thing is in sight and none has an arrow. Opening a thing is the app's (going into it,\n    showing what it holds), and only for the things it says it opens: a thing with an `openLabel` («Open Orders»)\n    has a → button of that name, and a double press on it or its → calls `onOpen` with its id. Without `onOpen`,\n    or on a thing without `openLabel`, there is no → and nothing opens. A thing that holds others the app keeps out\n    of sight (a group it has not opened) says how many (`hiddenCount`), at its end as a closed thing of the tree does,\n    and in its name.\n  - The things are one Tab stop, and the → of the one that has it is the next. Along the ranks the arrows follow the\n    lines: with `direction=\"right\"` Right goes to what the thing's first line leads to and Left back to what its\n    first line comes from, while Down and Up go through the things in the order the app gave them; downwards the\n    axes swap. Home and End reach the first and the last thing of that order, Enter chooses. From the → the arrows,\n    Home and End move as from its thing. Screen readers hear a group called a graph, of buttons named by their name\n    and second line, described by where their lines lead and come from, the chosen one `aria-current`.\n- In both modes + (or =, the same key without Shift), − and 0 zoom in, out and fit the whole graph, as the buttons\n  at the head of the canvas do, and with `editable` Delete takes the thing away.\n- Two kinds of line. A `child` line (the default) is the one each mode reads as above: in the tree mode these lines\n  alone make the tree, what opens and closes, what a closed thing hides, the ranks and the keys. A `link` line joins\n  two things without any of that (one waits for the other, one refers to the other, the two never go together) and\n  is drawn only while both ends are in sight. A line may have words on it, a dash (`dashed`, `dotted`), a tone of the\n  theme (`accent`, `warning`, `destructive`) and an arrowhead (a `link` has one unless it goes both ways): what a\n  kind of line means is said by its dash and its words, never by its colour alone. Screen readers hear a thing's\n  `link` lines in its description, with their words and the thing at the other end; the lines are not read twice.\n  The words may be drawn only while one of the two things is chosen or has the focus, or while the line is the\n  path's (`labelShown: 'chosen'`), and are heard always.\n  Words are drawn on their line only where they have room: over no thing and over no other words (`wordsOf`). The\n  others are listed under the view's buttons, each with a sample of its line and the two things it joins\n  (`LineWords`). No room is made for them: the places are the same with a thing chosen or not, so a choice never\n  makes the layout jump, and the app's own places and routes are kept as they are.\n  An edge with an `id` is a line of its own: two between the same two things are two lines, each with its words. An\n  edge without one is one line with its exact copies (the same ends, kind, words, dash, tone and arrowhead, and no\n  route), and taking that line away takes them all; edges without ids that differ in any of those are lines of\n  their own, numbered after their ends. Without the app's routes, two lines or more between the same two things are\n  drawn side by side (a line type of the canvas's, `apart`), so the lines and their words do not lie on each\n  other; with the routes each follows its own.\n- A line the person chooses (`onSelectEdge`, `selectedEdge`): with `onSelectEdge` a press on a line or on its words\n  chooses it (the press is taken 12px from the line on each side, 22px with a finger), and the lines are one Tab stop\n  after the things: Down and Right go to the next line in the order of the edges, Up and Left to the one before,\n  Home and End to the ends, Enter or Space chooses, Escape gives the choice up, and with `editable` Delete takes the\n  line away. Each line is then a button named by its two things and its words («Client to Server, 2 calls»), the\n  chosen one `aria-current`; it is drawn in the accent (a tone of its own stays) and thicker than any other line,\n  with its words. One choice at a time: choosing a thing gives up the chosen line, choosing a line the chosen\n  things, a press on the ground both. Without `onSelectEdge` no line takes a press or the focus, as before.\n- With `steps` the app numbers a path through the graph (the steps of a plan, the answer to a question): each\n  thing on it has the selection tint and its numbers in small dots and in its name, one line between two of them\n  (the first in the order of the edges) is the path's, in the accent or in a tone of its own and thicker, what is\n  neither on the path nor joined to it is dimmed, and what hides a thing of the path opens.\n- The view is fitted at the first paint (on the path, when there is one), again whenever the box changes size, and\n  with the button or the key: never smaller than a name can be read (`minFitZoom`, about 11px names). With a\n  `layoutKey`, a view the user moved is not fitted again when the box changes size: it stays, panned only by what\n  brings the chosen thing back into it. A graph too\n  large for that starts at its top left, and the edges of the view fall between things wherever the layout leaves\n  a gap between the floor and 1.5 (a dense graph in a small box may still have one cut). The app\n  moves the view through a `ref`: `focus` (onto some things, opening what hides them), `fit`, `zoomTo`.\n- With `search` a field finds things by name; the others are dimmed, and Enter goes to the first one found,\n  opening what hides it.\n- The box is 384px tall, or with `fill` as tall as the region that holds it (the content of the frame, a pane, the\n  body of a `Page fit`, a `Column fill`), as `VirtualList fill` is: an app writes no class for it. Beside other parts\n  in a pile (a row of filters above it, its key under it) it takes what they leave, and gives way when the region\n  does; the view is fitted again. Never under 224px (232px with a finger): the field and the small map, one over the\n  other at the start, are both whole (`FILL`). In less than that the region scrolls, and the canvas covers nothing\n  that follows it (`Column fill`); in a region with no height of its own (a plain `Column`, a page that grows with\n  what it holds) the box is that tall.\n- With `editable` a thing shows its handles: drag from one to another thing to join them, press the plus on the\n  chosen thing (the first of several, alone) to hang a new one from it (in the graph mode, to add one after it).\n  Every change is asked of the app with `onChange`, which keeps the graph (and its undo, R12): nothing is kept here\n  but what is open and where the view is.\nThe cost is the layout, done again when the graph changes or a thing opens or closes: about 30ms for 200 things in\nsight, 200ms for a thousand, most of a second for three thousand (measured). In the tree mode a larger graph starts\nwith its branches closed (`defaultCollapsed`); in the graph mode every thing is in sight, so the whole graph is laid\nout at every change of the nodes, the edges or the direction (choosing a thing or moving the focus lays out\nnothing). With the app's places nothing is laid out here. Moving the view costs little: only what is in it is drawn.\n- Groups opened in place (the graph mode). A thing with `open: true` is a frame: its title (the thing's own face\n  and count), a button that closes it («Close Orders», `onToggle`), a line around it and a quiet fill, under the\n  things and the lines. A thing whose `group` is the id of an open group is drawn inside it (React Flow's\n  `parentId`): its `x` and `y` are then from the top left corner of the group, as a nested layout answers them; the\n  routes of the lines (`points`) stay in the canvas's own px. Without the app's places the canvas lays each open\n  group out by itself (dagre, the innermost first) and then the group as one box among the others. A group that is\n  not open (`open: false`) is a thing as ever, with a button that opens it («Open Orders»). `onOpen` and `openLabel`\n  are another thing: the app goes into the thing and shows something else; `onToggle` keeps the rest in sight.\n- Things that move (`movable`): a drag (after 4px, so a press is not one) puts a thing elsewhere, and so do Alt and\n  an arrow, 16px a step. The place is kept here until `layoutKey` changes or the person presses «Reset the layout»,\n  which is among the view's buttons only while something was moved. A group is dragged by its title (its ground lets\n  a press through to the canvas) and takes what it holds with it; a line to a moved thing leaves its route and goes\n  from side to side.\n- A flow that runs (a workflow, the states of a run). A thing says where it is with `state`: `running` (the dot of the\n  theme's second colour, what is going on now), `waiting` (it waits for the person: the icon `waiting`, the warning\n  colour), `failed` (the icon `error`, the destructive colour), `done` (the check, the success colour); each also by\n  its word in the thing's name, never by its colour alone. The thing that runs also has the tint of that second\n  colour, unless it is chosen: it is where the flow is now. Nothing loops: a thing that runs is still. The things that\n  wait and the ones that failed are counted at the head of the canvas, under the field, each count a button that goes\n  to the next of them (as the field's Enter goes to what it found); a row that is there only while there is one.\n  In the graph mode a thing with an `actionLabel` («Run the build», «Approve», «Stop») has a button of that name, with\n  `onAction`: the app starts, approves or stops, and passes the new states. The path that run takes is the app's to\n  mark, with `steps` or the lines' `path`.\n- The light of the path (with motion on: `animated`, or a `MotionProvider`; never with reduced motion). When a line\n  becomes the path's (a step hands over to the next, the person chooses another path) a light runs along it once,\n  from its start to its end, in 200ms: a piece of the line, thicker, in the theme's second colour. Of several lines\n  that become the path's together, each waits for the ones that lead to it, so the light goes down the path from\n  its start. Nothing runs at the first paint, by itself or twice, and a line that was the path's already stays still.\n- Motion (`animated`, or a `MotionProvider` around it, and never with reduced motion): after a gesture that changes\n  the places the things glide there in 200ms, the lines are hidden meanwhile and drawn again at the end, with what\n  is new, and the view goes where a gesture sends it in the same time. The gesture is the canvas's own (a group\n  opened or closed, the reset) that new places follow within a second, or a press or a key in the canvas\n  that a new `layoutKey` follows within a second. A new layout the app pushes by itself jumps. Nothing moves at the\n  first paint, while a thing is dragged, or by itself. Without it everything jumps.\nThe name of React Flow stays at the foot of the canvas, as its makers ask of whoever does not pay for it.",
      "components": [
       {
        "name": "GraphCanvas",
@@ -15050,6 +15482,204 @@
       "PieChartProps",
       "RadialGaugeProps",
       "selectEvenlySpacedItems"
+     ]
+    },
+    {
+     "file": "src/assemblies/Treemap.tsx",
+     "about": "A whole and the weight of its parts, as a map of tiles: each part is a rectangle whose area is its share (the\nlanguages of a repository by their files, the folders of a disk by their size, a budget by its entries). It reads\nwell where the parts are many and of very different weight, where a pie has too many slices and a bar chart too\nmany rows. It needs nothing of Recharts: the tiles are laid out here (squarified, so they stay close to squares)\nand drawn as the page's own elements.\nThe colours are Sigrid's, never the app's (R10, R11): each part takes a tint of the eighteen (`hue`, or the next\nfree one), drawn on the quiet steps of that tint's twelve-step scale in the page's scheme and the chart's tone: a\ntile is the background of a component (step 3; step 4 under the pointer, step 5 chosen), its words the tint's own\nink (step 12), so every tile has the same weight to the eye and the map stays calm. Never a saturated block.\nThe parts are drawn largest first; those beyond `maxItems` are one neutral tile, «Other». A tile too small for its\nname shows none: a line under the map says the part under the pointer or with the focus, whole, and the legend\n(an 8px dot, the name, the figures) holds every tint. For screen readers the map is a list, each part read whole\n(«Python: 412 files, 38%»). With `onSelect` a tile is a button, and the chosen one is pressed.\nTwo things make it the map of a tree of things: a part's `group` (the folder it is in) draws the parts of one group\ntogether in a quiet frame with the group's name, the frames themselves sized by what they hold; a part's `kind`\n(its language, its type) gives one tint to every part of that kind, and the legend then lists the kinds with their\nweight. `FileMap` is that map for the files of a repository, from their paths.\nWith motion on a tile's colour eases under the pointer, and when the parts change (a scan that goes on, a filter)\nthe tiles and the frames move to their new places and sizes in the time of a progress; a change of the box's width\nmoves nothing, and nothing moves at the first paint.",
+     "components": [
+      {
+       "name": "FileMap",
+       "doc": "The files of a repository as a map: a tile for each file, as large as its weight, in the frame of its folder and in the tint of its kind. `selected` and `onSelect` speak of a file by its path.",
+       "props": [
+        {
+         "name": "tone",
+         "type": "\"balanced\" | \"calm\" | \"vivid\"",
+         "doc": "The tone the tints are drawn in. `vivid` by default, as the other charts."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "height",
+         "type": "number",
+         "doc": "The height of the map, in pixels. 240 by default."
+        },
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true,
+         "doc": "The name of the map («Files by language»)."
+        },
+        {
+         "name": "onSelect",
+         "type": "((id: string) => void)",
+         "doc": "With it each tile is a button; the tile of the others («Other») is not."
+        },
+        {
+         "name": "selected",
+         "type": "string | null",
+         "doc": "The chosen part, by its `id`: its tile is pressed."
+        },
+        {
+         "name": "formatValue",
+         "type": "((value: number) => string)",
+         "doc": "A value as the reader sees it («412 files», «1.2 MB»). Absent: the number."
+        },
+        {
+         "name": "showLegend",
+         "type": "boolean",
+         "doc": "The list under the map: every part with its value and its share, or every kind when the parts have one. On by default."
+        },
+        {
+         "name": "files",
+         "type": "readonly FileMapFile[]",
+         "required": true,
+         "doc": "The files, in any order."
+        },
+        {
+         "name": "depth",
+         "type": "number",
+         "doc": "How many levels of folders group the files: 2 by default («src/lib»). 0 draws no frame."
+        },
+        {
+         "name": "maxItems",
+         "type": "number",
+         "doc": "How many files have a tile of their own; the smaller ones are one tile in their folder. 300 by default."
+        }
+       ]
+      },
+      {
+       "name": "Treemap",
+       "doc": "A whole and the weight of its parts, as a map of tiles in Sigrid's tints, with a legend of every part or kind.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true,
+         "doc": "The name of the map («Files by language»)."
+        },
+        {
+         "name": "items",
+         "type": "readonly TreemapItem[]",
+         "required": true,
+         "doc": "The parts, in any order: they are drawn largest first."
+        },
+        {
+         "name": "formatValue",
+         "type": "((value: number) => string)",
+         "doc": "A value as the reader sees it («412 files», «1.2 MB»). Absent: the number."
+        },
+        {
+         "name": "maxItems",
+         "type": "number",
+         "doc": "How many parts have a tile of their own; the smaller ones are one tile, «Other» (one in each group). 12 by default."
+        },
+        {
+         "name": "selected",
+         "type": "string | null",
+         "doc": "The chosen part, by its `id`: its tile is pressed."
+        },
+        {
+         "name": "onSelect",
+         "type": "((id: string) => void)",
+         "doc": "With it each tile is a button; the tile of the others («Other») is not."
+        },
+        {
+         "name": "tone",
+         "type": "\"balanced\" | \"calm\" | \"vivid\"",
+         "doc": "The tone the tints are drawn in. `vivid` by default, as the other charts."
+        },
+        {
+         "name": "showLegend",
+         "type": "boolean",
+         "doc": "The list under the map: every part with its value and its share, or every kind when the parts have one. On by default."
+        },
+        {
+         "name": "height",
+         "type": "number",
+         "doc": "The height of the map, in pixels. 240 by default."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "FileMapFile",
+       "doc": "One file of a `FileMap`.",
+       "fields": [
+        {
+         "name": "path",
+         "type": "string",
+         "required": true,
+         "doc": "Its path from the root, with `/` between the folders («src/lib/session.ts»). A path given twice is drawn once."
+        },
+        {
+         "name": "size",
+         "type": "number",
+         "required": true,
+         "doc": "Its weight: lines, bytes, whatever the app counts."
+        },
+        {
+         "name": "kind",
+         "type": "string",
+         "doc": "What it is (its language, its type): the files of one kind share a tint. Absent: its extension."
+        }
+       ]
+      },
+      {
+       "name": "TreemapItem",
+       "doc": "One part of the whole of a `Treemap`.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "The name of the part."
+        },
+        {
+         "name": "value",
+         "type": "number",
+         "required": true,
+         "doc": "Its weight: the area of its tile. A part that weighs nothing, or less, is not drawn."
+        },
+        {
+         "name": "hue",
+         "type": "\"red\" | \"coral\" | \"orange\" | \"brown\" | \"amber\" | \"lime\" | \"green\" | \"emerald\" | \"teal\" | \"turquoise\" | \"blue\" | \"slate\" | \"indigo\" | \"violet\" | \"orchid\" | \"magenta\" | \"pink\" | \"burgundy\"",
+         "doc": "One of Sigrid's eighteen tints, by name. Absent: the next one no other part asked for."
+        },
+        {
+         "name": "kind",
+         "type": "string",
+         "doc": "What the part is (a language, a type): the parts of one kind share a tint, and the legend lists the kinds. Absent: a tint of its own."
+        },
+        {
+         "name": "group",
+         "type": "string",
+         "doc": "What holds the part (a folder): the parts of one group are drawn together in a frame with this name."
+        },
+        {
+         "name": "detail",
+         "type": "string",
+         "doc": "Its whole name, where `label` is the short one (a file's path): read by screen readers and in the line under the map."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "FileMapProps",
+      "layoutTreemap",
+      "TreemapProps"
      ]
     }
    ]

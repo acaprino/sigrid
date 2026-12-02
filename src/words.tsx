@@ -134,6 +134,11 @@ export interface Words {
     /** Said when the system refused the clipboard. */
     readonly failed: string
   }
+  /** What `Loading` says by itself. */
+  readonly loading: {
+    /** What screen readers hear of an area that is loading, when the app names none. */
+    readonly label: string
+  }
   /** What a `Tree` says by itself. */
   readonly tree: {
     /** Said at the end of a branch while its children load. */
@@ -206,6 +211,8 @@ export interface Words {
     readonly skipped: string
     /** «Step 2 of 4»: said under a row of steps too narrow for their names, and the only name left is the current one. */
     readonly summary: (position: number, total: number) => string
+    /** The button under a step that failed: run the task again from that step. */
+    readonly retry: string
   }
   /** What a `Progress` says about itself: its value, and what became of the task. */
   readonly progress: {
@@ -440,6 +447,47 @@ export interface Words {
     readonly toolInput: string
     readonly toolOutput: string
   }
+  /** What a `PermissionRequest` says by itself. */
+  readonly permission: {
+    /** The two answers, and the button that takes an answer back. */
+    readonly allow: string
+    readonly deny: string
+    readonly change: string
+    /** The names of the choice of how long the answer holds, and of the list of what is asked. */
+    readonly scope: string
+    readonly asks: string
+  }
+  /** What `AgentSteering` says: an agent at work, steered with notes while it runs. */
+  readonly steering: {
+    /** The names of the list of the steps and of the list of the notes that wait. */
+    readonly plan: string
+    readonly queue: string
+    /** The name of the field a note is written in, what it shows while empty, and the name of its button. */
+    readonly field: string
+    readonly placeholder: string
+    readonly send: string
+    /** The button that applies a note to the step under way at once, and its name for one note that waits. */
+    readonly now: string
+    readonly nowOf: (note: string) => string
+    readonly remove: (note: string) => string
+    /** The one button of the run, in its two states, and why it is off once the run has ended. */
+    readonly pause: string
+    readonly resume: string
+    readonly ended: string
+    /** The state of the run, after the agent's name. */
+    readonly running: string
+    readonly paused: string
+    readonly done: string
+    /** Under the field: what its keys do; `key` is the key written out («Ctrl Enter»). */
+    readonly hint: (key: string) => string
+    /** Read before a note under the step that took it. */
+    readonly note: string
+    /** What screen readers hear: a note was put in the queue, applied at once, taken away, or taken by a step. */
+    readonly queued: string
+    readonly applied: string
+    readonly removed: string
+    readonly taken: (step: string) => string
+  }
   readonly deck: {
     /** What screen readers hear after a card is decided: how many are left. */
     readonly left: (count: number) => string
@@ -576,6 +624,9 @@ export interface Words {
   readonly chart: {
     readonly empty: string
     readonly seriesSummary: (series: number, points: number) => string
+    /** In a `Treemap`: the name of the part that holds what is too small to draw, and how a part is read («Python: 412 files, 38%»). */
+    readonly other: string
+    readonly share: (name: string, value: string, percent: string) => string
   }
   /** What the tab strip of a `DocumentTabs` says by itself. */
   readonly documentTabs: {
@@ -680,6 +731,9 @@ export const DEFAULT_WORDS: Words = {
     copied: 'Copied',
     failed: 'Could not copy',
   },
+  loading: {
+    label: 'Loading',
+  },
   tree: {
     loading: 'Loading',
     failed: 'Not loaded',
@@ -726,6 +780,7 @@ export const DEFAULT_WORDS: Words = {
     running: 'in progress',
     skipped: 'skipped',
     summary: (position, total) => `Step ${position} of ${total}`,
+    retry: 'Retry from here',
   },
   progress: {
     value: (value, max) => `${Math.round((value / max) * 100)}%`,
@@ -891,6 +946,35 @@ export const DEFAULT_WORDS: Words = {
     toolInput: 'Input',
     toolOutput: 'Output',
   },
+  permission: {
+    allow: 'Allow',
+    deny: 'Deny',
+    change: 'Change',
+    scope: 'How long the answer holds',
+    asks: 'What it asks',
+  },
+  steering: {
+    plan: 'Plan',
+    queue: 'Waiting for the next step',
+    field: 'Steer the agent',
+    placeholder: 'Steer the agent…',
+    send: 'Queue for the next step',
+    now: 'Now',
+    nowOf: (note) => `Apply now: ${note}`,
+    remove: (note) => `Remove: ${note}`,
+    pause: 'Pause',
+    resume: 'Resume',
+    ended: 'The run has ended',
+    running: 'running',
+    paused: 'paused',
+    done: 'done',
+    hint: (key) => `Enter queues for the next step, ${key} applies now`,
+    note: 'Note',
+    queued: 'Queued for the next step',
+    applied: 'Applied to the step under way',
+    removed: 'Removed from the queue',
+    taken: (step) => `A note was taken by the step ${step}`,
+  },
   deck: {
     left: (count) => (count === 0 ? 'No cards left' : count === 1 ? '1 card left' : `${count} cards left`),
     empty: 'Nothing left',
@@ -980,6 +1064,8 @@ export const DEFAULT_WORDS: Words = {
   chart: {
     empty: 'No data to display',
     seriesSummary: (series, points) => `${plural(series, 'series', 'series')}, ${plural(points, 'point', 'points')}`,
+    other: 'Other',
+    share: (name, value, percent) => `${name}: ${value}, ${percent}%`,
   },
   documentTabs: {
     tabs: 'Open tabs',
