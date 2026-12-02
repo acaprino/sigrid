@@ -104,7 +104,7 @@ export const COMPONENT_GROUPS: readonly ComponentGroup[] = [
       { id: 'virtual-list', title: 'VirtualList', keywords: 'long list virtualized' },
       { id: 'reorder', title: 'ReorderList', keywords: 'drag drop sortable' },
       { id: 'rich-text', title: 'RichTextField', keywords: 'editor tiptap EmailComposer' },
-      { id: 'graph', title: 'GraphCanvas', keywords: 'nodes edges flow dagre GraphLegend' },
+      { id: 'graph', title: 'GraphCanvas', keywords: 'nodes edges flow workflow state machine run path steps dagre GraphLegend' },
       { id: 'workspace', title: 'Workspace and ContextMenu', keywords: 'split panes tabs tiling' },
       { id: 'terminal', title: 'Terminal and OverviewStrip', keywords: 'xterm shell console' },
       { id: 'code', title: 'CodeView', keywords: 'codemirror syntax editor' },
