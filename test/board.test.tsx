@@ -1,7 +1,7 @@
 // `Board`: columns of cards, a card carried to another column, a column carried by its heading, what comes from outside,
 // the column that is only a place to drop, and on a phone the chips that take the person to a column. `BoardCard`: the
 // parts of a card, its controls outside the button that opens it.
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { createEvent, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { Board, BoardCard, BOARD_COLUMN_TYPE, BOARD_ITEM_TYPE, type BoardColumn } from '../src/assemblies'
 import { Button, Checkbox } from '../src/primitives'
@@ -77,17 +77,25 @@ test('a movable column dragged by its heading goes before the column it is dropp
   const data = transfer()
   fireEvent.dragStart(heading, { dataTransfer: data })
   expect(data.getData(BOARD_COLUMN_TYPE)).toBe('todo')
-  // jsdom lays nothing out: every box is zero wide, so a drop at x 0 is on its start half and one at x 10 on its end half.
-  fireEvent.drop(lane('Done'), { dataTransfer: data, clientX: 0 })
+  // jsdom lays nothing out and its drag events carry no coordinates: each lane is given a box 100px wide and each drop a
+  // pointer, on the start half (x 20) or the end half (x 80).
+  for (const name of ['To do', 'Doing', 'Done']) lane(name).getBoundingClientRect = () => ({ left: 0, width: 100, top: 0, height: 400, right: 100, bottom: 400, x: 0, y: 0, toJSON() {} })
+  const dropAt = (name: string, x: number) => {
+    const event = createEvent.drop(lane(name), { dataTransfer: data })
+    Object.defineProperty(event, 'clientX', { value: x })
+    fireEvent(lane(name), event)
+  }
+  dropAt('Done', 20)
   expect(onColumnMove).toHaveBeenLastCalledWith('todo', 'done')
-  fireEvent.drop(lane('Done'), { dataTransfer: data, clientX: 10 })
+  dropAt('Done', 80)
   expect(onColumnMove).toHaveBeenLastCalledWith('todo', null)
   onColumnMove.mockClear()
   // Onto itself, or just before the column that already follows it: it would not move.
-  fireEvent.drop(lane('To do'), { dataTransfer: data, clientX: 0 })
-  fireEvent.drop(lane('Doing'), { dataTransfer: data, clientX: 0 })
-  expect(onColumnMove).toHaveBeenCalledTimes(1)
-  expect(onColumnMove).toHaveBeenLastCalledWith('todo', 'doing')
+  dropAt('To do', 20)
+  dropAt('To do', 80)
+  expect(onColumnMove).not.toHaveBeenCalled()
+  dropAt('Doing', 80)
+  expect(onColumnMove).toHaveBeenLastCalledWith('todo', 'done')
 })
 
 test('what comes from outside reaches the app with the column, and with the card when it fell on one', () => {

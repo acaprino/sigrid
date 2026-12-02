@@ -1025,6 +1025,12 @@
          "doc": "The card of a menu or popover opening: it fades in, coming a few pixels from the side of its button. `anchor` is that button, for a caller whose positioning library does not tell the side in time: the side is then measured."
         },
         {
+         "name": "tiltDragImage",
+         "type": "(data: DataTransfer, card: HTMLElement, x: number, y: number) => void",
+         "required": true,
+         "doc": "The picture of a card being dragged: a copy of it tilted a little, with the shadow of what floats, like a sheet of paper held in the hand. The browser takes the picture during `dragstart`; the copy is taken away right after. `x` and `y` are the pointer, so the card stays where it was taken from under it."
+        },
+        {
          "name": "landCard",
          "type": "(el: Element) => void",
          "required": true,
@@ -10125,7 +10131,7 @@
         {
          "name": "animated",
          "type": "boolean",
-         "doc": "Turning to a column on a phone glides (off by default, never with prefers-reduced-motion)."
+         "doc": "The board answers the hand (off by default, never with prefers-reduced-motion): a card taken up is a tilted sheet under the pointer and its place stays dimmed; a card that reaches another column (dragged there, or moved by the app's menu) comes down into its place; a card the app takes away fades and its room closes up; a phone glides to the column its chip names."
         }
        ]
       },
