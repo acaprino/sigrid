@@ -269,6 +269,38 @@ places are tabs at the foot, the list is the screen and the thing chosen takes i
 row's tools (`ToolbarButton absent` where the list is in sight) and its action under it. The gallery shows a notebook
 made so: view Examples, section «Notes».
 
+## Seven ways to move around
+
+How a person gets from one part of an app to another, on a phone first. Three of the seven are where the **places**
+of an app live, and an app takes one of them: tabs at the foot, the drawer or a hub, never two on one screen. The
+other four work inside any of the three. Each is live in the showcase (Practices, «Seven ways to move around»).
+
+| Pattern | Use it for | Not for | Built with |
+|---|---|---|---|
+| **Tabs at the foot.** The key screens, one tap away | Two to five places of the same weight, each used every day | Six places or more; places inside places | `AppShell bottomBar` with `ToolbarTabs edge="top" layout="stacked"`; `PillBar` for the steps of one flow |
+| **Drawer.** The extras, tucked away | Six places or more, places with counts, places the person makes (folders, lists) | The two or three places used all day: out of sight, they are used less | `Sidebar` (a drawer by itself under 860px), `DrawerButton`, `NavItem`, `SidebarGroup` |
+| **Hub.** One home that leads to every part | Many small parts of equal weight, each opened, used and left: a wallet, a bank, a set of tools | An app with one main list (start on the list); more than twelve tiles (group them under headings) | `HubGrid`; each place a page of a `NavPages` |
+| **Tabs at the top.** Other views of the same page | Two to four views of one set of things: for you, charts, all; list, board | The places of the app: those are one of the three above | `ToggleGroup fill` (up to four); `Tabs` for panels; `ToolbarTabs` in `AppShell tabs` |
+| **Sheet from the foot.** Make a pick, keep the page | A choice or a short form that belongs to what is behind it: a ride on a map, a new task on a list | A task of several steps, or a text to read: that is a page | `Sheet`, `SheetContent side="bottom"`, an `ItemList` of choices, one solid action |
+| **Pages by a swipe.** The swipe itself is the way on | Things looked at whole, one a screen, in an order that matters little: clips, cards, a walk-through | Things compared or searched: a list shows many at once | `SwipePager`; `SwipeDeck` when each card is a decision |
+| **Stack.** Go a level deeper, then step back | Places inside places: settings, a mailbox and its message, a folder and its files | More than three levels: flatten, or search | `NavPages`, with `SettingRow` or `ItemRow` as the rows that go deeper |
+
+What holds for all seven:
+
+- **A gesture is never the only way.** Every swipe has a button that does the same and never moves (R14): the two
+  arrows of a `SwipePager`, the way back of a `NavPages`, the × of a sheet. A key does it too (the arrows and Page
+  Up and Down; Alt and the arrow to the start; Esc).
+- **The way back says where it leads.** The button of a `NavPages` is named «Back to Settings», and the trail over
+  the title names every level above, each a way back to it. The app holds the stack: it adds a page when a row is
+  pressed and takes off the pages above the one `onBack` names. On a wide window the same places are a sidebar and an
+  inspector (`docs/mobile.md`, «Detail as a page»), not a stack.
+- **One place is «here».** The tab, the row of the drawer or the title of the page says where the person is, with
+  the selection tint or the weight of a title (R1), on every screen.
+- **The focus follows.** A page that opens takes the focus on its title; a sheet or a drawer that closes gives it
+  back to what opened it. The toolkit's parts do both.
+- **Motion says the direction.** A page deeper comes from the end, the way back from the start; a sheet rises from
+  the foot and goes back to it. Only with motion on, and everything works with it off.
+
 ## A page of reading, and the home of a wiki
 
 **Reading page.** For text read whole: an article, a page of a wiki or of help, release notes. The sidebar is the

@@ -15,6 +15,7 @@ export { BaseColorChoice, ChoiceCard, ChoiceCards, ChoiceGroup, ChoicePreview, D
 export { PromptInput, type PromptInputProps } from './assemblies/prompt-input'
 export { applyKeptScheme, useSchemeCommands, type SchemeChoice, type SchemeCommandsOptions, type SchemeState } from './assemblies/scheme-commands'
 export { SWIPE_DISTANCE_PX, SWIPE_FLICK, SwipeDeck, type SwipeDeckProps, type SwipeDirection } from './assemblies/swipe-deck'
+export { SwipePager, type SwipePagerProps } from './assemblies/swipe-pager'
 export { ThemeGallery, type ThemeGalleryProps } from './assemblies/ThemeGallery'
 export { Tree, type TreeNode, type TreeProps } from './assemblies/tree'
 export { Lightbox, type LightboxImage, type LightboxProps } from './assemblies/lightbox'

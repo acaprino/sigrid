@@ -16,6 +16,7 @@ export { DurationField, type DurationFieldProps, type DurationParts } from './co
 export { Empty, type EmptyProps } from './components/empty'
 export { FileDrop, type FileDropProps, type FileDropReason, type FileDropRefusal } from './components/file-drop'
 export { FilterBar, FilterPopover, type FilterBarProps, type FilterBarSearch, type FilterField, type FilterOperator, type FilterPopoverProps, type FilterRule } from './components/filter-bar'
+export { HubGrid, type HubGridProps, type HubItem } from './components/hub-grid'
 export { FocusCard, type FocusCardAction, type FocusCardProps, type FocusCardTone } from './components/focus-card'
 export { FrameSurface, frameRect, type FramePoint, type FrameKeyEvent, type FramePointerEvent, type FrameSize, type FrameSource, type FrameSurfaceHandle, type FrameSurfaceProps, type FrameWheelEvent } from './components/frame-surface'
 export { FormField, type FormFieldProps } from './components/form-field'

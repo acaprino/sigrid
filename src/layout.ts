@@ -6,6 +6,7 @@ export { APP_SHELL_STEPS, AppShell, AppShellContext, Inspector, appShellLayout, 
 export { ContentSplit, type ContentSplitProps } from './layout/content-split'
 export { DocumentTab, DocumentTabs, type DocumentTabProps, type DocumentTabsProps } from './layout/document-tabs'
 export { DrawerButton, type DrawerButtonProps } from './layout/drawer-button'
+export { NAV_PAGES_SWIPE, NavPages, type NavPage, type NavPagesProps } from './layout/nav-pages'
 export { PillBar, type PillBarAction, type PillBarItem, type PillBarProps } from './layout/pill-bar'
 export { SheetPile, type SheetPileItem, type SheetPileProps, type SheetPileTone } from './layout/sheet-pile'
 export { NavItem, NavList, type NavItemProps, type NavListProps } from './layout/nav-list'

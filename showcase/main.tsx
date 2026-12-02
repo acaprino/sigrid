@@ -25,6 +25,7 @@ import { AppShell, DocumentTab, DocumentTabs, ToolbarTab, ToolbarTabs, Inspector
 import { AuthForm, type AuthMode, Lightbox, Wizard, AttachmentMarks, Chat, type ChatMessage, CommandPalette, CommandsProvider, Conversation, PromptInput, SwipeDeck, AttachmentViewer, AttachmentsSection, ThemeGallery, ColorMatch, useCommandKey, useCommandPalette, TonePresetChoice, Tree, type AttachmentView, type TreeNode } from '../src/assemblies'
 import { GuidelinesView, PhilosophyView, PracticesView } from './guide'
 import { PhoneLayouts } from './phone'
+import { NavPatterns } from './nav-patterns'
 import { ExamplesView } from './examples'
 import { Graphs, LongLists, RichTexts, Reorders, Tables } from './data'
 import { CodeViews, Terminals } from './terminal-code'
@@ -4137,7 +4138,7 @@ function ShowcaseShell({
           {/* The gallery's own samples are standalone: a Sidebar sample follows the screen, not this frame. */}
           <AppShellContext.Provider value={undefined}>
             <div className="@container/showcase relative mx-auto w-full max-w-6xl px-4 pb-24 @2xl/showcase:px-6">
-              {view === 'philosophy' ? <PhilosophyView /> : view === 'guidelines' ? <GuidelinesView /> : view === 'practices' ? <PracticesView gallery={<Shells animated={animated} scheme={scheme} onScheme={setScheme} />} phones={<PhoneLayouts animated={animated} density={density} />} /> : view === 'examples' ? <ExamplesView animated={animated} density={density} look={{ scheme, shape }} /> : components}
+              {view === 'philosophy' ? <PhilosophyView /> : view === 'guidelines' ? <GuidelinesView /> : view === 'practices' ? <PracticesView gallery={<Shells animated={animated} scheme={scheme} onScheme={setScheme} />} phones={<><NavPatterns animated={animated} /><PhoneLayouts animated={animated} density={density} /></>} /> : view === 'examples' ? <ExamplesView animated={animated} density={density} look={{ scheme, shape }} /> : components}
             </div>
           </AppShellContext.Provider>
       </AppShell>

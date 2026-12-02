@@ -268,6 +268,9 @@ tall, the text at 100, 130 or 160%, the keyboard open, the phone lying down.
 foot; the one solid action (add) is last in the bar. Today is in the accent (R2). An empty list says so and names the
 way to add (`Empty`).
 
+The seven ways to move around an app on a phone, when each fits and the parts that make it, are in
+`docs/patterns.md`, «Seven ways to move around».
+
 **Detail as a page.** What a wide window shows in the inspector is a page of its own on a phone: the title, the
 facts, the text, the few controls. The bar says the way back by its name. The actions are at the foot, the solid one
 last. The `Inspector` still works on a phone, as a panel three quarters of the frame wide: it suits a few facts, not a

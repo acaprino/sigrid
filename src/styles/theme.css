@@ -1601,6 +1601,15 @@ svg[data-glyph][stroke-width="2"] path {
   text-indent: 0;
 }
 
+/* HubGrid: as many tiles in a row as the width holds, each at least 4.5rem wide. */
+[data-slot="hub-grid-list"] {
+  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+}
+/* SwipePager: the pages scroll with no bar of their own; where they are is said by the two buttons. */
+[data-slot="swipe-pager-pages"]::-webkit-scrollbar {
+  display: none;
+}
+
 /* Empty: optional editorial illustration above the title. */
 [data-slot="empty-art"] svg {
   display: block;

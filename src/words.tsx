@@ -498,6 +498,21 @@ export interface Words {
     readonly next: string
     readonly count: (position: number, total: number) => string
   }
+  /** A stack of pages (`NavPages`). */
+  readonly navPages: {
+    /** The name of the button that goes one level back, from the name of the page it goes to («Back to Settings»). */
+    readonly back: (to: string) => string
+    /** The name of the trail of the pages above the one shown. */
+    readonly trail: string
+  }
+  /** Pages turned one at a time (`SwipePager`). */
+  readonly pager: {
+    /** The names of its two buttons. */
+    readonly previous: string
+    readonly next: string
+    /** The name of a page, from its place among the others («Page 2 of 6»). */
+    readonly page: (position: number, total: number) => string
+  }
   readonly onThisPage: {
     /** The name of the index of a reading page's sections (`OnThisPage`). */
     readonly label: string
@@ -899,6 +914,8 @@ export const DEFAULT_WORDS: Words = {
     next: 'Next',
     count: (position, total) => `${position} of ${total}`,
   },
+  navPages: { back: (to) => `Back to ${to}`, trail: 'You are in' },
+  pager: { previous: 'Previous page', next: 'Next page', page: (position, total) => `Page ${position} of ${total}` },
   onThisPage: { label: 'On this page' },
   checklist: { done: 'Done: ', todo: 'To do: ' },
   filters: {
