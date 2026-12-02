@@ -21,7 +21,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'tagHue', 'THEME_ATTRIBUTES', 'THEME_SHAPES', 'THEME_VARIABLES', 'themeDark', 'themeTokens', 'themeTone',
     'themeVariables', 'TOASTS_ATTR', 'TOASTS_LAYER', 'TOASTS_ROOM_VAR', 'toHex', 'tokensFor', 'TONE_INTENSITIES',
     'TONE_LIGHTS', 'TONE_PRESETS', 'toneHasEffect', 'tonePresetOf', 'TOUCH_TARGET', 'useAppHeight', 'useDesktopGuard',
-    'useDropTarget', 'useEdgeAutoScroll', 'useInteraction', 'useInteractionBridge', 'useInteractionCue', 'useInteractionEvents', 'useInteractionSound', 'useMedia', 'useMotion', 'usePhone', 'usePortalContainer', 'useWords',
+    'useDropTarget', 'useEdgeAutoScroll', 'useInteraction', 'useInteractionBridge', 'useInteractionCue', 'useInteractionEvents', 'useInteractionSound', 'useMedia', 'useMotion', 'usePhone', 'usePortalContainer', 'useSwipePages', 'useWords',
     'withinLimit', 'withWords', 'WordsProvider',
   ],
   '@acaprino/sigrid/primitives': [
@@ -45,7 +45,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'CopyButton', 'DEFAULT_EXIT_HOLD_MS', 'DateField', 'DateRangeField', 'DateTimeField', 'dayPicks', 'DescriptionList', 'Dialog',
     'Disclosure', 'DurationField', 'Empty', 'FileDrop', 'FilterBar', 'FilterPopover', 'FocusCard', 'FormField', 'frameRect', 'FrameSurface', 'InlineMarkdown', 'InputGroup',
     'InputGroupButton', 'InputGroupText', 'ItemList', 'ItemRow', 'MarkdownBlocks', 'markdownHeadings', 'Message', 'Metric', 'Note', 'OnThisPage', 'OverflowList',
-    'pastRangePicks', 'Prose', 'rangePicks', 'Reasoning', 'SWIPE_ROW_THRESHOLD_PX', 'SearchField', 'SettingRow', 'Sparkline', 'Steps', 'Suggestions', 'Swatches', 'Toasts', 'ToolCall',
+    'pastRangePicks', 'Prose', 'rangePicks', 'Reasoning', 'SWIPE_ROW_THRESHOLD_PX', 'SearchField', 'SettingRow', 'Sparkline', 'Steps', 'Suggestions', 'Swatches', 'SwipeRow', 'Toasts', 'ToolCall',
   ],
   '@acaprino/sigrid/layout': [
     'APP_SHELL_STEPS', 'AppShell', 'AppShellContext', 'appShellLayout', 'brandInitial', 'ContentSplit',

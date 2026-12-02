@@ -405,10 +405,12 @@ function swipeRailTone(tone: ItemSwipeAction["tone"], armed: boolean): string {
 function SwipeableShell({
   swipe,
   disabled,
+  touchOnly = false,
   children,
 }: {
   swipe: ItemRowSwipe
   disabled?: boolean | undefined
+  touchOnly?: boolean | undefined
   children: React.ReactNode
 }) {
   const interaction = useInteraction()
@@ -435,6 +437,8 @@ function SwipeableShell({
 
   const onPointerDown: React.PointerEventHandler<HTMLDivElement> = (event) => {
     if (disabled || event.button !== 0) return
+    // A row that a mouse drags elsewhere (onto a sidebar, to reorder) leaves the swipe to the finger.
+    if (touchOnly && event.pointerType !== "touch") return
     const target = event.target as Element | null
     // Let a nested checkbox/button control keep its own pointer gesture without dragging the row.
     if (target?.closest('[data-slot="item-row-control"]')) return
@@ -720,4 +724,35 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
   )
 }
 
-export { ItemList, ItemRow }
+export type SwipeRowProps = {
+  /** The action a swipe toward the end of the line does (left to right in LTR): the answer the list is for («Done»). */
+  start?: ItemSwipeAction | undefined
+  /** The action a swipe toward the start of the line does (right to left in LTR): «Postpone», «Archive», «Delete». */
+  end?: ItemSwipeAction | undefined
+  /** Only a finger swipes: for a row a mouse drags elsewhere (onto a sidebar, to reorder). Off by default. */
+  touchOnly?: boolean | undefined
+  /** No swipe for now: the row is drawn as it is. */
+  disabled?: boolean | undefined
+  /** The row: whatever the app lays out in it. */
+  children?: React.ReactNode
+}
+
+/**
+ * The swipe of an `ItemRow` around a row of the app's own: for a row that holds more than `ItemRow` has slots for (a
+ * menu, parts that open) and must answer the same gesture as the lists beside it. The row follows the pointer one to
+ * one up to 80px and gives less beyond; past the mark the strip behind it fills, and letting go there does the action
+ * (`onAction`); let go before, the row goes back and nothing is done. A side with no action only gives a little.
+ * The swipe is a shortcut, never the only way: the app keeps a control for each action (a checkbox, a menu), since the
+ * strip is not read by a screen reader. Inside an `ItemList` a row the swipe removes leaves to the side it was thrown.
+ * With neither action the children are drawn as they are.
+ */
+function SwipeRow({ start, end, touchOnly, disabled, children }: SwipeRowProps) {
+  if (!start && !end) return <>{children}</>
+  return (
+    <SwipeableShell swipe={{ start, end }} touchOnly={touchOnly} disabled={disabled}>
+      {children}
+    </SwipeableShell>
+  )
+}
+
+export { ItemList, ItemRow, SwipeRow }
