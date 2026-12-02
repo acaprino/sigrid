@@ -675,6 +675,7 @@ export function Graphs() {
             onAction={(id) => setStates((now) => flowAction(id, now)?.next ?? now)}
             search
             minFitZoom={0.5}
+            animated
             className="h-80"
           />
           <div className="flex flex-wrap items-center gap-3">
