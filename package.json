@@ -90,7 +90,8 @@
     "provenance.json"
   ],
   "bin": {
-    "sigrid-check": "./bin/sigrid-check.mjs"
+    "sigrid-check": "./bin/sigrid-check.mjs",
+    "sigrid-colors": "./bin/sigrid-colors.mjs"
   },
   "sideEffects": [
     "*.css"

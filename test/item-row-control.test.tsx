@@ -100,7 +100,7 @@ test('facts: side by side under the title, wrapping; a colour is a dot, today is
   const facts = Array.from(line.querySelectorAll('[data-slot="item-row-fact"]'))
   expect(facts.map((f) => f.textContent)).toEqual(['@home', 'Today', '1/3', 'P1'])
   expect(facts[0]!.querySelector('[data-slot="dot"]')).not.toBeNull()
-  expect(facts[1]!.className).toContain('text-accent')
+  expect(facts[1]!.className).toContain('text-spot-ink')
   expect(facts[2]!.className).toContain('tabular-nums')
   expect(facts[3]!.className).toContain('font-medium')
   rerender(
@@ -108,7 +108,7 @@ test('facts: side by side under the title, wrapping; a colour is a dot, today is
       <ItemRow current title="Read the contract" facts={[{ text: 'Today', tone: 'accent' }]} />
     </ItemList>,
   )
-  expect(document.querySelector('[data-slot="item-row-fact"]')!.className).not.toContain('text-accent')
+  expect(document.querySelector('[data-slot="item-row-fact"]')!.className).not.toContain('text-spot-ink')
 })
 
 test('wrapTitle lets the title take two lines before it is cut', () => {

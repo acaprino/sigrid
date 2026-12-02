@@ -38,7 +38,7 @@ x-zsd:
     must-use:
       - "Identity: calm neutral surfaces, one accent for action/state, red only for danger."
       - "R1: chosen list/nav row uses selection tint, stronger text and short accent bar; one tint per view."
-      - "R2: accent marks primary/add actions, selection, checked controls, main-view icons, progress, today, unread and focus; everything else stays neutral."
+      - "R2: accent marks primary/add actions, selection, checked controls, main-view icons, progress and focus; the spot colour (worked out from the accent, or the app's own) marks today and unread; everything else stays neutral."
       - "R3: one solid primary button per screen, solid red only to delete; other actions outline or ghost."
       - "R4: inputs and outline buttons use a border; raised surfaces use a shadow."
       - "R5: tabular counts (pills on nav rows); plain 12px key hints (caps if boxed), hidden on phones."

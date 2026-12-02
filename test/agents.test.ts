@@ -99,7 +99,7 @@ describe('the documents for agents', () => {
       expect(pkg.files, path).toContain(path)
       expect(existsSync(`${root}${path}`), path).toBe(true)
     }
-    expect(pkg.bin).toEqual({ 'sigrid-check': './bin/sigrid-check.mjs' })
+    expect(pkg.bin).toEqual({ 'sigrid-check': './bin/sigrid-check.mjs', 'sigrid-colors': './bin/sigrid-colors.mjs' })
   })
 
   test('every path AGENTS.md, llms.txt and the skill name is in the package', () => {

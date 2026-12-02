@@ -137,7 +137,10 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
   is due, what is running, what is new): `Badge tone="spot"`, `Dot tone="spot"`, `Text tone="spot"`. The engine works
   it out from the accent by its place on the colour wheel (the split complement; `ThemeDef.spot` names `quiet`,
   `balanced`, `loud`, a colour of the app's own, or `none`) and holds its contrast. Never for structure, never for a
-  second primary action.
+  second primary action. The toolkit draws it by itself where a thing asks for attention: the dot of a row not read
+  yet, a fact that says «today» (`ItemFact tone="accent"`), the mark of today in a `Calendar`. To see the colours that
+  go with a colour before choosing: `npx --no sigrid-colors '#00857a'` (the three spots, and every token as the
+  engine draws it in light and in dark), or `--base '#e8f0ff'` for the accents that go with a page colour.
 - A field or an outline button has a border; a raised surface (card, menu, sheet, toast) has a shadow. Never both on
   one element (R4).
 - No colour written by hand, no Tailwind palette class (`bg-red-500`, `text-gray-600`): colours come from the theme

@@ -4,7 +4,7 @@
 // It speaks the one language of every list of the toolkit:
 // - the row the user chose has the selection tint, stronger text and a short accent bar at its start (R1), and under
 //   the pointer a row takes a share of that tint;
-// - a row not read yet has a dot in the accent before its title and the title in semibold (R2: unread is one of the
+// - a row not read yet has a dot in the theme's spot colour (the accent itself, in a theme with no second colour) before its title and the title in semibold (R2: unread is one of the
 //   accent's places); the dot's slot stays when empty, so the titles line up;
 // - a row is one line as tall as the density's row, or two lines; with a finger it is at least 44px.
 // With `animated` the share of the tint under the pointer is one background for the whole list, which follows the
@@ -601,7 +601,7 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
         <span data-slot="item-row-unread" className="flex size-2 shrink-0 items-center justify-center">
           {unread ? (
             <>
-              <span aria-hidden="true" className="size-2 rounded-full bg-primary" />
+              <span aria-hidden="true" className="size-2 rounded-full bg-spot" />
               <span className="sr-only">{words.list.unread}, </span>
             </>
           ) : null}
@@ -628,7 +628,7 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
                   "inline-flex min-w-0 items-center gap-1",
                   fact.numeric && "tabular-nums",
                   fact.tone === "strong" && "font-medium",
-                  fact.tone === "accent" && !current && "font-semibold text-accent",
+                  fact.tone === "accent" && !current && "font-semibold text-spot-ink",
                 )}
               >
                 {fact.color ? <Dot color={fact.color} /> : null}

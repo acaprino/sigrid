@@ -35,7 +35,7 @@ test('an unread row has the accent dot, a stronger title and says so; a read one
     </ItemList>,
   )
   const fresh = screen.getByRole('button', { name: /^Unread, ?New$/ })
-  expect(fresh.querySelector('[data-slot="item-row-unread"] [aria-hidden]')?.className).toContain('bg-primary')
+  expect(fresh.querySelector('[data-slot="item-row-unread"] [aria-hidden]')?.className).toContain('bg-spot')
   expect(fresh.querySelector('[data-slot="item-row-title"]')?.className).toContain('font-semibold')
   const old = screen.getByRole('button', { name: 'Old' })
   expect(old.querySelector('[data-slot="item-row-unread"]')?.childElementCount).toBe(0)
