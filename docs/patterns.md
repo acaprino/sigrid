@@ -269,6 +269,40 @@ places are tabs at the foot, the list is the screen and the thing chosen takes i
 row's tools (`ToolbarButton absent` where the list is in sight) and its action under it. The gallery shows a notebook
 made so: view Examples, section «Notes».
 
+## Choosing how to move around
+
+An app has one model of navigation, and it is the same app on a computer and on a phone: the places and their order
+do not change, only the part that shows them. Choose in this order, and stop at the first step that answers.
+
+1. **What are the places?** Count the parts of the app a person goes to on purpose. Views of one set of things (all,
+   unread; list, board) are not places: they are tabs over the content (step 4).
+2. **Where do the places live?** One part, on every screen:
+
+   | The app has | On a computer | On a phone |
+   |---|---|---|
+   | Two to five places of the same weight | `ToolbarTabs` in the title bar, right after the app | Tabs at the foot (`bottomBar`) |
+   | Six places or more, places with counts, places the person makes | `Sidebar` (a rail by itself when the width is short) | The drawer (`Sidebar` with `open`, `DrawerButton`) |
+   | Many small parts, each opened, used and left | A `Sidebar` of the parts, or a `HubGrid` as the first page | `HubGrid` as the home |
+   | Things the person opens, closes and keeps side by side | `DocumentTabs` in the one top row; `Workspace` when panes are split | One thing at a time, and a list to choose it from |
+   | A tree of the person's things (folders, a wiki) | `Tree` in the sidebar | `Tree` in the drawer, or `NavPages` level by level |
+
+3. **How does one go deeper?** On a computer deeper is *beside*: the list stays and the thing chosen opens next to
+   it (`Inspector`, `ContentSplit`, `SplitPane`), so the person never loses the list. On a phone deeper is *over*:
+   the thing chosen is a page with the way back (`NavPages`). The same data, the same order; `ToolbarPager` moves to
+   the one before and after without going back to the list.
+4. **Other views of the same things?** `ToggleGroup` (up to four) or `ToolbarTabs` under the bar (`AppShell tabs`),
+   on both. Never a second row of places.
+5. **Something short that belongs to this page?** A `Popover` or a `Dialog` on a computer, a `Sheet` from the foot on
+   a phone. A task of several steps is a page (`Wizard`, `Steps`), on both.
+6. **Everything else is reached by name.** The `CommandPalette` lists every place and every action with its key
+   (Ctrl+K), and a `ToolbarSearch` finds things. On a computer they are the fast way; they never replace the places
+   in sight.
+
+What does not change between the two: where the person is has one mark (the selection tint and the short accent bar,
+R1); a shared control keeps its place (R14); every gesture and every key has a button; the way back says where it
+leads. What an app never does: two parts that list the same places (a sidebar and tabs, tabs at the foot and a
+drawer); places hidden behind a gesture alone; a modal over the list the person was choosing from.
+
 ## Seven ways to move around
 
 How a person gets from one part of an app to another, on a phone first. Three of the seven are where the **places**
