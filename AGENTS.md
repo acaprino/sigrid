@@ -163,7 +163,8 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
   stands for an action or a kind of thing.
 - An app never looks for a part by its attributes (`document.querySelector('[data-slot=…]')`, `[role="treeitem"]`) and
   never wraps a part in a raw element to reach it: the focus goes back with `focusContent()` (the frame's content) or
-  `focusCurrent(region)` (the current row of a `Tree`, a `DataTable`, a list), from `@acaprino/sigrid`; a page puts the
+  `focusCurrent(region)` (the current row of a `Tree`, a `DataTable`, a list), and a refused form with `focusInvalid()`
+  (its first field in error, in the dialog on top), from `@acaprino/sigrid`; a page puts the
   focus on its title with `Heading ref tabIndex={-1}`; a button that cannot be pressed says why with
   `Button disabled disabledReason="…"` (never a `<span title>` around it).
 - Sides are logical: `ps-`, `pe-`, `ms-`, `me-`, `start-`, `end-`, `text-start`, `border-s`, never `pl-`, `mr-`,

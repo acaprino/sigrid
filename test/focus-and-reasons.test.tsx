@@ -1,10 +1,11 @@
 // What an app needs so it never looks for a part by its attributes: a disabled button that says why, a title that
-// takes the focus, and the focus put back on the content or on a list's current row.
+// takes the focus, the focus put back on the content or on a list's current row, and on a refused form's first error.
 import { fireEvent, render } from '@testing-library/react'
 import * as React from 'react'
 import { describe, expect, test, vi } from 'vitest'
-import { focusContent, focusCurrent } from '../src/index'
-import { Button, Heading } from '../src/primitives'
+import { focusContent, focusCurrent, focusInvalid } from '../src/index'
+import { FormField } from '../src/components'
+import { Button, Heading, Input } from '../src/primitives'
 
 describe('Button disabledReason', () => {
   test('disabled with a reason: reached by Tab, says why, and a press does nothing', () => {
@@ -84,4 +85,32 @@ test('focusCurrent with no region looks in the frame\'s content, and only there'
   )
   expect(focusCurrent()).toBe(true)
   expect(document.activeElement).toBe(getByTestId('inside'))
+})
+
+describe('focusInvalid', () => {
+  test('goes to the first field in error, in the order of the page', () => {
+    const { getByLabelText, getByTestId } = render(
+      <form data-testid="form">
+        <FormField label="Name"><Input /></FormField>
+        <FormField label="Plugin id" error="Lowercase letters only"><Input /></FormField>
+        <FormField label="Author" error="Who wrote it?"><Input /></FormField>
+      </form>,
+    )
+    expect(focusInvalid(getByTestId('form'))).toBe(true)
+    expect(document.activeElement).toBe(getByLabelText('Plugin id'))
+  })
+
+  test('with no region it looks in the dialog on top first, and says when there is nothing to fix', () => {
+    const { getByLabelText, getByTestId } = render(
+      <div>
+        <main data-slot="app-shell-content"><FormField label="Behind" error="Old error"><Input /></FormField></main>
+        <div role="dialog"><FormField label="In front" error="Fix me"><Input /></FormField></div>
+        <form data-testid="clean"><FormField label="Fine"><Input /></FormField></form>
+      </div>,
+    )
+    expect(focusInvalid()).toBe(true)
+    expect(document.activeElement).toBe(getByLabelText('In front'))
+    expect(focusInvalid(getByTestId('clean'))).toBe(false)
+    expect(focusInvalid(null)).toBe(false)
+  })
 })

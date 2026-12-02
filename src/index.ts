@@ -64,4 +64,4 @@ export interface SigridCommands {}
  */
 export interface SigridCues {}
 // Where the focus goes back to: the content of the frame, or a list's current row.
-export { focusContent, focusCurrent } from './internal/focus-current'
+export { focusContent, focusCurrent, focusInvalid } from './internal/focus-current'

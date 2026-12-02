@@ -458,10 +458,11 @@
     },
     {
      "file": "src/internal/focus-current.ts",
-     "about": "Where the focus goes back to after a view changes or a dialog closes: the content of the frame, or the row a list,\na tree or a table holds as its own (the one Tab reaches: its roving stop). An app never looks for these by their\nattributes; it calls one of these with the region it means.",
+     "about": "Where the focus goes back to after a view changes or a dialog closes: the content of the frame, or the row a list,\na tree or a table holds as its own (the one Tab reaches: its roving stop); and where it goes when a form is refused:\nits first field in error. An app never looks for these by their attributes; it calls one of these with the region it\nmeans.",
      "also": [
       "focusContent",
-      "focusCurrent"
+      "focusCurrent",
+      "focusInvalid"
      ]
     },
     {
