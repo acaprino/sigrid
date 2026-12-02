@@ -21,6 +21,7 @@
 // here», so a long task is not started over for its one part that went wrong.
 import * as React from "react"
 import { Icon } from "../icons"
+import { ownColorAttrs } from "../internal/own-color"
 import { cn } from "../lib/utils"
 import { FOCUS_RING } from "../lib/focus"
 import { useWords } from "../words"
@@ -53,6 +54,11 @@ export type StepItem = {
 }
 
 export type StepsProps = {
+  /**
+   * A colour of its own, in place of the accent (the steps done, the one on the screen, the line): one of the palette's (`COLORS`), drawn in the theme's shade of it, or
+   * any `#rrggbb`, drawn as given. Absent, or not a colour: the accent.
+   */
+  color?: string | undefined
   /** Name of the path for screen readers («Signup»). */
   "aria-label": string
   steps: readonly StepItem[]
@@ -116,11 +122,11 @@ const MARK = { done: "check", running: "clock", skipped: "minus", error: "error"
 const ROW_TARGET =
   "outline-hidden after:absolute after:inset-x-0 after:-top-2 after:rounded-sm after:content-[''] focus-visible:after:outline-solid focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring"
 
-function Steps({ steps, current, onStepSelect, onStepRetry, orientation = "vertical", className, ...props }: StepsProps) {
+function Steps({ steps, current, onStepSelect, onStepRetry, orientation = "vertical", color, className, ...props }: StepsProps) {
   const words = useWords()
   const horizontal = orientation === "horizontal"
   return (
-    <div className={cn(horizontal && "@container", className)}>
+    <div {...ownColorAttrs(color)} className={cn(horizontal && "@container", className)}>
       <ol data-slot="steps" data-orientation={orientation} role="list" aria-label={props["aria-label"]} className={cn("flex", horizontal ? "items-start gap-2 @max-md:gap-1" : "flex-col")}>
         {steps.map((step, index) => {
           const status: Status = step.status ?? (index < current ? "done" : "todo")

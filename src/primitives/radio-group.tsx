@@ -2,6 +2,7 @@
 // ends, Home and End to jump and select, and two variants: "radio" (18px circle, Park's sm control, accent dot) and
 // "swatch" (24px filled pill, 44px with touch, detached 2px ink ring when chosen and focus outline 6px away). No motion.
 import * as React from "react"
+import { ownColorAttrs } from "../internal/own-color"
 import { RadioGroup as RadioGroupPrimitive } from "@ark-ui/react/radio-group"
 import { cn } from "../lib/utils"
 import { useMergedRef } from "../lib/refs"
@@ -21,6 +22,11 @@ type RadioGroupOwnProps = {
   name?: string | undefined
   /** Layout only: the arrows work in both directions, as in a WAI-ARIA radio group. */
   orientation?: "horizontal" | "vertical" | undefined
+  /**
+   * A colour of its own for every item of the group, in place of the accent: one of the palette's (`COLORS`), drawn in the theme's shade of it, or
+   * any `#rrggbb`, drawn as given. Absent, or not a colour: the accent.
+   */
+  color?: string | undefined
 }
 
 /** The `<div>` attributes (ref, `aria-label`, `aria-describedby`, `data-*`, handlers) go on the group. */
@@ -46,10 +52,12 @@ function RadioGroup({
   name,
   required,
   orientation = "vertical",
+  color,
   onKeyDown,
   ref: outerRef,
   ...props
 }: RadioGroupProps) {
+  const { style: colorStyle, ...colorData } = ownColorAttrs(color)
   const root = React.useRef<HTMLDivElement>(null)
   const rootRef = useMergedRef(root, outerRef)
   const hasLabelledBy = props["aria-labelledby"] !== undefined
@@ -106,6 +114,8 @@ function RadioGroup({
     <GroupNameContext.Provider value={name}>
       <RadioGroupPrimitive.Root
         {...props}
+        {...colorData}
+        {...(colorStyle ? { style: { ...colorStyle, ...props.style } } : {})}
         ref={rootRef}
         data-slot="radio-group"
         className={cn(orientation === "vertical" ? "grid gap-3" : "flex items-center gap-4", className)}
