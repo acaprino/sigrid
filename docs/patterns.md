@@ -459,6 +459,9 @@ Imago's `imago-shell` crate does these for Tauri on Windows.
   that failed can be taken up again from there (`onStepRetry`: «Retry from here»), and `content` holds what the app
   has to say of a step. In a narrow place (a sidebar, a phone) the row keeps every step in sight as a small dot of its
   state, with the current one whole and its name under the row.
+- Something asks for a right it does not have yet (a host outside, a command, a write): a `PermissionRequest` for
+  each request, one under the other where they wait (the inspector, a drawer). What cannot be taken back and is the
+  person's own action stays a `ConfirmDialog`.
 - The weight of the parts of a whole, many and of very different size (the languages of a repository, its files by
   folder): `Treemap` or `FileMap` (`/chart`). A few parts are a `PieChart` or a `BarChart`.
 - An agent at work that takes instructions while it runs: `AgentSteering` (`/assemblies`), the plan with the notes
