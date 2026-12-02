@@ -3,16 +3,15 @@
 import * as React from 'react'
 import {
   DENSITIES,
-  MOTION_EASE_NAMES,
   THEME_SHAPES,
   TONE_PRESETS,
   isDensityId,
-  isMotionEase,
   isThemeShape,
   presetTone,
   tonePresetOf,
   type DensityId,
   type MotionEase,
+  type MotionSettings,
   type ThemeDef,
   type ThemeScheme,
   type ThemeShape,
@@ -20,19 +19,14 @@ import {
 } from '../src/index'
 import { Button, Icon, Select, Separator, Switch, ToggleGroup, ToggleGroupItem } from '../src/primitives'
 import { Disclosure, FormField } from '../src/components'
+import { MotionChoice, type KeptMotion } from '../src/assemblies'
+import { MOTION_TEXT } from './motion-text'
 
 const TONE_LABELS: Record<(typeof TONE_PRESETS)[number], string> = {
   calm: 'Calm',
   balanced: 'Balanced',
   vivid: 'Vivid',
 }
-
-const PACE_OPTIONS = [
-  ['0.75', 'Quick'],
-  ['1', 'Normal'],
-  ['1.5', 'Slow'],
-  ['2', 'Slower'],
-] as const
 
 function LookField({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -71,6 +65,8 @@ export type LookPanelProps = {
   onEase: (ease: MotionEase) => void
   pace: number
   onPace: (pace: number) => void
+  motionSettings: MotionSettings
+  onMotionSettings: (settings: MotionSettings) => void
   boxedKeys: boolean
   onBoxedKeys: (next: boolean) => void
   strongControls: boolean
@@ -106,6 +102,8 @@ export function LookPanel({
   onEase,
   pace,
   onPace,
+  motionSettings,
+  onMotionSettings,
   boxedKeys,
   onBoxedKeys,
   strongControls,
@@ -122,8 +120,6 @@ export function LookPanel({
   onReset,
 }: LookPanelProps) {
   const advancedCount = [boxedKeys, strongControls, boldTabs, tallStrip, systemFont, glass].filter(Boolean).length
-  const paceLabel = PACE_OPTIONS.find(([v]) => Number(v) === pace)?.[1] ?? `${pace}x`
-  const motionSummary = `${ease} · ${paceLabel}`
   const tonePreset = tonePresetOf(tone)
 
   return (
@@ -201,41 +197,16 @@ export function LookPanel({
       </LookSection>
 
       <LookSection title="Motion">
-        <Switch checked={animated} onCheckedChange={onAnimated} animated={animated}>
-          Animations
-        </Switch>
-        {animated ? (
-          <Disclosure label="Motion tuning" summary={motionSummary} animated={animated}>
-            <div className="flex flex-col gap-3">
-              <FormField label="Curve">
-                <Select
-                  aria-label="Curve of the movements"
-                  value={ease}
-                  onValueChange={(v) => isMotionEase(v) && onEase(v)}
-                  options={MOTION_EASE_NAMES.map((name) => ({
-                    value: name,
-                    label: name === 'fluent' ? 'Fluent (one per kind)' : name,
-                  }))}
-                />
-              </FormField>
-              <LookField label="Pace">
-                <ToggleGroup
-                  aria-label="Pace"
-                  value={String(pace)}
-                  onValueChange={(v) => onPace(Number(v))}
-                  animated={animated}
-                  className="self-start"
-                >
-                  {PACE_OPTIONS.map(([value, label]) => (
-                    <ToggleGroupItem key={value} value={value}>
-                      {label}
-                    </ToggleGroupItem>
-                  ))}
-                </ToggleGroup>
-              </LookField>
-            </div>
-          </Disclosure>
-        ) : null}
+        <MotionChoice
+          value={{ enabled: animated, settings: motionSettings, ease, pace }}
+          onChange={(next: Partial<KeptMotion>) => {
+            if (next.enabled !== undefined) onAnimated(next.enabled)
+            if (next.settings !== undefined) onMotionSettings(next.settings)
+            if (next.ease !== undefined) onEase(next.ease)
+            if (next.pace !== undefined) onPace(next.pace)
+          }}
+          text={MOTION_TEXT}
+        />
       </LookSection>
 
       <Separator />

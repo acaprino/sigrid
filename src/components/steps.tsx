@@ -103,7 +103,7 @@ function Steps({ steps, current, onStepSelect, orientation = "vertical", classNa
           const button = onStepSelect !== undefined && !step.disabled && (status !== "todo" || step.status !== undefined)
           const dot = (
             <span data-slot="step-dot" data-state={shown} aria-hidden="true" className={cn("flex size-6 shrink-0 items-center justify-center rounded-full text-2xs font-medium tabular-nums", DOT[shown])}>
-              <span key={mark ?? "num"} data-slot="step-dot-mark" data-done={shown === "done" ? "" : undefined} className="inline-flex items-center justify-center">
+              <span key={mark ?? "num"} data-slot="step-dot-mark" data-done={shown === "done" ? "" : undefined} data-peak={last && shown === "done" ? "" : undefined} className="inline-flex items-center justify-center">
                 {mark ? <Icon name={mark} className="size-3.5" /> : index + 1}
               </span>
             </span>

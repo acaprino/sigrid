@@ -428,20 +428,76 @@
   --motion-faster: 100ms;
   --motion-fast: 150ms;
   --motion-normal: 200ms;
+  --motion-large: 320ms;
+  --motion-peak: 400ms;
   --motion-ease-enter: cubic-bezier(0, 0, 0, 1);
   --motion-ease-leave: cubic-bezier(0.8, 0, 0.78, 1);
   --motion-ease-move: cubic-bezier(0.33, 0, 0.67, 1);
+  --motion-stagger: 40ms;
+  --motion-follow: 60ms;
+  --motion-swing: 8px;
   --motion-spring: linear(0, 0.045, 0.15, 0.283, 0.42, 0.548, 0.662, 0.756, 0.832, 0.89, 0.934, 0.965, 0.986, 1, 1.008, 1.012, 1.013, 1.013, 1.012, 1.01, 1);
   --motion-spring-ms: 378ms;
+  --motion-spring-lively: linear(0, 0.06, 0.198, 0.368, 0.537, 0.687, 0.81, 0.903, 0.969, 1.011, 1.034, 1.044, 1.045, 1.041, 1.034, 1.026, 1.019, 1.012, 1.007, 1.003, 1);
+  --motion-spring-lively-ms: 388ms;
+  --motion-scale-press: 0.96;
+  --motion-scale-press-wide: 0.985;
+  --motion-scale-popup-from: 0.97;
+  --motion-scale-popup-leave: 0.98;
+  --motion-scale-chip-from: 0.92;
+  --motion-scale-stamp-from: 0.65;
+  --motion-scale-cue: 1.12;
+  --motion-scale-detent: 1.18;
+  --motion-scale-pop: 1.08;
+  --motion-travel-hint: 4px;
+  --motion-travel-card: 8px;
+  --motion-travel-row: 8px;
+  --motion-travel-leave: 6px;
+  --motion-travel-page: 16px;
+  --motion-travel-notice: 24px;
+  --motion-travel-sheet: 32px;
+  --motion-travel-exit: 36px;
+  --motion-travel-swipe: 56px;
+  --motion-t-press: 100ms;
+  --motion-t-colour: 100ms;
+  --motion-t-hover-follow: 100ms;
+  --motion-t-chip: 150ms;
+  --motion-t-popup: 150ms;
+  --motion-t-tooltip: 100ms;
+  --motion-t-dialog: 150ms;
+  --motion-t-drawer: 320ms;
+  --motion-t-palette: 0ms;
+  --motion-t-toast: 200ms;
+  --motion-t-tab-pill: 378ms;
+  --motion-t-tab-panel: 0ms;
+  --motion-t-nav-page: 320ms;
+  --motion-t-swipe-page: 378ms;
+  --motion-t-sidebar: 200ms;
+  --motion-t-inspector: 200ms;
+  --motion-t-reveal: 200ms;
+  --motion-t-sheet-pile: 378ms;
+  --motion-t-row-enter: 200ms;
+  --motion-t-row-exit: 150ms;
+  --motion-t-rubber: 378ms;
+  --motion-t-deck: 320ms;
+  --motion-t-card-land: 150ms;
+  --motion-t-pulse: 150ms;
+  --motion-t-reject: 400ms;
+  --motion-t-cue: 200ms;
+  --motion-t-stamp: 150ms;
+  --motion-t-busy: 100ms;
+  --motion-t-hold: 100ms;
+  --motion-t-pop: 388ms;
+  --motion-t-peak: 388ms;
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-slot="item-exit"][data-direction="left"] {
-    --item-exit-to: calc(var(--item-exit-from, 0px) - 36px);
+    --item-exit-to: calc(var(--item-exit-from, 0px) - var(--motion-travel-exit));
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-slot="item-exit"][data-direction="right"] {
-    --item-exit-to: calc(var(--item-exit-from, 0px) + 36px);
+    --item-exit-to: calc(var(--item-exit-from, 0px) + var(--motion-travel-exit));
   }
 }
 :root {
@@ -466,9 +522,47 @@
   --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
 }
 
-/* ———— Motion (src/internal/motion-impl.tsx; only with `animated`, never with prefers-reduced-motion) ————
+/* ———— Motion (src/internal/motion-registry.ts is the one source; only with `animated`, never with prefers-reduced-motion) ————
    Curves: decelerateMid cubic-bezier(0, 0, 0, 1); accelerateMin cubic-bezier(0.8, 0, 0.78, 1); easyEase cubic-bezier(0.33, 0, 0.67, 1).
-   Durations: toast 200ms, mark 100ms, sheet 200ms, row 200ms, popup 150ms, land 150ms, throw 200ms, settle 150ms.
+   Times: faster 100ms, fast 150ms, normal 200ms, large 320ms, peak 400ms.
+   Springs: calm (stiffness 300, damping 28), lively (stiffness 380, damping 27.3).
+   Durations: toast 200ms, mark 100ms, sheet 320ms, row 200ms, popup 150ms, land 150ms, throw 320ms, settle 150ms.
    Gestures: press 100ms, release 150ms, tooltip 100ms, follow 100ms, leave 100ms, turn 150ms, slide 150ms, enter 200ms, list 200ms.
-   Travel: hint 4px, card 8px, row 8px, notice 24px, sheet 32px.
-   Pressed scale: 0.96. Touch target: 44px. */
+   Travel: hint 4px, card 8px, row 8px, leave 6px, page 16px, notice 24px, sheet 32px, exit 36px, swipe 56px.
+   Scales: press 0.96, pressWide 0.985, popupFrom 0.97, popupLeave 0.98, chipFrom 0.92, stampFrom 0.65, markFrom 0.5, cue 1.12, detent 1.18, pop 1.08. Resistance: rubber 0.35, edge 0.25.
+   Timing: stagger 40ms for the first 6, follow 60ms, words of a waiting button after 300ms and held 500ms, hold 900ms, hint opens 500ms and stays warm 300ms.
+   Presets: premium, calm, quiet.
+   Pressed scale: 0.96. Touch target: 44px.
+   Movements, each with its time (the time of its spring when it has one) and how often a person meets it; a keyboard
+   one is still by default:
+   press         100ms  often
+   colour        100ms  often
+   hover-follow  100ms  often
+   chip          150ms  often
+   popup         150ms  often
+   tooltip       100ms  often
+   dialog        150ms  rare
+   drawer        320ms  rare
+   palette       150ms  keyboard
+   toast         200ms  rare
+   tab-pill      200ms  often
+   tab-panel     150ms  keyboard
+   nav-page      320ms  rare
+   swipe-page    200ms  often
+   sidebar       200ms  rare
+   inspector     200ms  rare
+   reveal        200ms  rare
+   sheet-pile    200ms  rare
+   row-enter     200ms  often
+   row-exit      150ms  often
+   rubber        200ms  often
+   deck          320ms  often
+   card-land     150ms  often
+   pulse         150ms  often
+   reject        400ms  rare
+   cue           200ms  often
+   stamp         150ms  rare
+   busy          100ms  often
+   hold          100ms  rare
+   pop           400ms  rare
+   peak          400ms  rare */

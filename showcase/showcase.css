@@ -7,6 +7,15 @@
 @source "./";
 @source not "../src/internal/motion-impl.tsx";
 
+/* The motion gallery's «without»: the same part with everything that moves held still, so the rule can be seen by its absence. */
+[data-demo="still"],
+[data-demo="still"] *,
+[data-demo="still"] *::before,
+[data-demo="still"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
 /* Forced states, for the showcase only: an element with `data-force="hover"` (or `active`, `focus`) is drawn as if the
    pointer were on it, as if it were pressed, or as if it had keyboard focus. The components' own classes are not
    touched: the variants they use are redefined here, so every state can be seen at once, side by side. */

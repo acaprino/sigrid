@@ -173,6 +173,18 @@ export interface Words {
     /** Other words the three are found by in the palette. */
     readonly keywords: string
   }
+  /** The commands that choose how the interface moves in the palette (`useMotionCommands`). */
+  readonly motion: {
+    /** The heading they sit under in the palette. */
+    readonly group: string
+    /** Each name stands alone, without the heading, as the scheme's do. */
+    readonly off: string
+    readonly premium: string
+    readonly calm: string
+    readonly quiet: string
+    /** Other words the four are found by in the palette. */
+    readonly keywords: string
+  }
   /** The names of the keys that are held, where a key of a command is written out (`formatKeys`): Cmd and Option on a Mac. */
   readonly keys: {
     readonly ctrl: string
@@ -686,6 +698,14 @@ export const DEFAULT_WORDS: Words = {
     dark: 'Dark theme',
     system: 'System theme',
     keywords: 'look theme scheme mode appearance',
+  },
+  motion: {
+    group: 'Motion',
+    off: 'No motion',
+    premium: 'Premium motion',
+    calm: 'Calm motion',
+    quiet: 'Quiet motion',
+    keywords: 'motion animation animations movement transitions reduce',
   },
   keys: {
     ctrl: 'Ctrl',

@@ -236,6 +236,7 @@ function DocumentTabs({ "aria-label": label, value, onValueChange, onAdd, addLab
           key={`__tab_exit__${entry.key}`}
           data-slot="document-tab-spacer"
           data-phase={entry.status}
+          data-moving={motionAllowed || undefined}
           aria-hidden="true"
           inert
           style={{ width: entry.status === "collapse" ? 0 : entry.width }}

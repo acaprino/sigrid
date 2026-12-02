@@ -1,16 +1,17 @@
 // Moving between a few pages of one flow with a sideways swipe: the hook behind the pages of a `PillBar`. It draws
 // nothing; the app gives it the element of the page and the area a finger swipes on.
 import { useLayoutEffect, useRef, type CSSProperties, type RefObject, type TouchEvent } from 'react'
-import { useMotionAllowed } from './motion'
+import { moveMs, moves, useMotionAllowed } from './motion'
+import { MOTION_RESIST, MOTION_TRAVEL, rubberBand } from './motion-registry'
 
 /** What a finger that starts here keeps for itself: a strip that scrolls sideways, a row that swipes, a field. */
 const OWN_GESTURE = '[data-scroll-x], [data-scroll-shade="x"], [data-slot="item-row-swipe"], [data-swipe-own], textarea, input, select, [contenteditable="true"]'
 /** How far the finger moves before the gesture is read as sideways or as the page's own scroll. */
 const SLOP = 10
-/** A page with no neighbour on that side gives a little and comes back. */
-const RESISTANCE = 0.25
+/** A page with no neighbour on that side gives a little and comes back: the registry's resistance at the end of a path. */
+const RESISTANCE = MOTION_RESIST.edge
 /** How far the next page comes in from, once the finger is up. */
-const ENTER_FROM = 56
+const ENTER_FROM = MOTION_TRAVEL.swipe
 
 export type SwipePagesOptions<Id extends string> = {
   /** The pages in their order (the steps of a `PillBar`). */
@@ -68,18 +69,18 @@ export function useSwipePages<Id extends string>({ ids, value, onValueChange, an
     // What a swipe left on the page (it stays under the finger until the next page is drawn) goes with the old page.
     el.style.transition = ''
     el.style.transform = ''
-    if (!glide || from < 0 || index < 0) return
+    if (!glide || !moves('swipe-page') || from < 0 || index < 0) return
     el.style.transition = 'none'
     el.style.transform = `translate3d(${index > from ? ENTER_FROM : -ENTER_FROM}px,0,0)`
     el.style.opacity = '0'
     const frame = requestAnimationFrame(() => {
-      el.style.transition = 'transform var(--motion-normal, 200ms) var(--motion-ease-enter, ease-out), opacity var(--motion-fast, 150ms) var(--motion-ease-enter, ease-out)'
+      el.style.transition = 'transform var(--motion-t-nav-page) var(--motion-ease-enter), opacity var(--motion-t-nav-page) var(--motion-ease-enter)'
       el.style.transform = ''
       el.style.opacity = ''
     })
     const done = setTimeout(() => {
       el.style.transition = ''
-    }, 400)
+    }, moveMs('nav-page') + 80)
     return () => {
       cancelAnimationFrame(frame)
       clearTimeout(done)
@@ -94,12 +95,13 @@ export function useSwipePages<Id extends string>({ ids, value, onValueChange, an
   const rest = (moving: boolean) => {
     const el = page.current
     if (!el) return
-    el.style.transition = moving ? 'transform var(--motion-normal, 200ms) var(--motion-ease-enter, ease-out)' : ''
+    // What the finger let go of settles on the calm spring: it goes on from where it was left, without a jolt.
+    el.style.transition = moving && moves('swipe-page') ? 'transform var(--motion-t-swipe-page) var(--motion-spring)' : ''
     el.style.transform = ''
     if (moving)
       setTimeout(() => {
         if (gesture.current === null) el.style.transition = ''
-      }, 400)
+      }, moveMs('swipe-page') + 80)
   }
   const neighbour = (dx: number): Id | undefined => ids[index + (dx < 0 ? 1 : -1)]
 
@@ -130,7 +132,7 @@ export function useSwipePages<Id extends string>({ ids, value, onValueChange, an
             return
           }
         }
-        g.dx = neighbour(dx) ? dx : dx * RESISTANCE
+        g.dx = neighbour(dx) ? dx : rubberBand(dx, 0, Number.POSITIVE_INFINITY, RESISTANCE)
         const el = page.current
         if (!el) return
         el.style.transition = 'none'

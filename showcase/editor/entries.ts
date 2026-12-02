@@ -23,6 +23,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'TONE_LIGHTS', 'TONE_PRESETS', 'toneHasEffect', 'tonePresetOf', 'TOUCH_TARGET', 'useAppHeight', 'useDesktopGuard',
     'useDropTarget', 'useEdgeAutoScroll', 'useInteraction', 'useInteractionBridge', 'useInteractionCue', 'useInteractionEvents', 'useInteractionSound', 'useMedia', 'useMotion', 'usePhone', 'usePortalContainer', 'useSwipePages', 'useWords',
     'withinLimit', 'withWords', 'WordsProvider',
+    'applyMotionSettings', 'DEFAULT_MOTION_PRESET', 'DEFAULT_MOTION_SETTINGS', 'isMotionPreset', 'isMovementName', 'motionSettings', 'MOTION_PRESET_NAMES', 'MOTION_PRESETS', 'MOTION_RESIST', 'MOTION_SCALE', 'MOTION_SPEED', 'MOTION_SPRINGS', 'MOTION_TIMES', 'MOTION_TIMING', 'MOTION_TRAVEL', 'moveMs', 'moves', 'MOVEMENT_GROUPS', 'MOVEMENT_NAMES', 'movementMs', 'movementPlays', 'MOVEMENTS', 'movementsOf', 'onMotionChange', 'readMotionSettings', 'registryVariables', 'rubberBand', 'useMotionSettings',
   ],
   '@acaprino/sigrid/primitives': [
     'Avatar', 'AvatarGroup', 'Badge', 'badgeVariants', 'Button', 'buttonVariants', 'Card', 'Cell', 'Checkbox', 'Cluster', 'Collapsible',
@@ -67,6 +68,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'findWorkspaceTab', 'layoutWorkspace', 'moveWorkspaceTab', 'normalizeWorkspace', 'resizeWorkspace',
     'shiftWorkspaceWeights', 'splitWorkspaceGroup', 'workspaceGroups', 'workspaceMinimum', 'workspaceNeighbor',
     'workspaceNodeAt', 'workspaceZone',
+    'applyKeptMotion', 'MotionChoice', 'useKeptMotion', 'useMotionCommands',
   ],
 }
 

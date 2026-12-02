@@ -23,6 +23,7 @@ async function source() {
         "export { BASE_THEME } from './src/themes'",
         "export { DENSITIES, TOUCH_TARGET, densityVariables } from './src/density'",
         "export { DURATION_MS, FLUENT_CURVES, GESTURE_MS, PRESS_SCALE, TRAVEL_PX } from './src/internal/motion-impl'",
+        "export { MOTION_PRESETS, MOTION_RESIST, MOTION_SCALE, MOTION_SPRINGS, MOTION_TIMES, MOTION_TIMING, MOVEMENTS } from './src/internal/motion-registry'",
       ].join('\n'),
       resolveDir: root,
       loader: 'ts',
@@ -122,6 +123,13 @@ async function tokensCss() {
   const ms = (o) => Object.entries(o).map(([k, v]) => `${k} ${v}ms`).join(', ')
   const px = (o) => Object.entries(o).map(([k, v]) => `${k} ${v}px`).join(', ')
   const curves = Object.entries(src.FLUENT_CURVES).map(([k, v]) => `${k} cubic-bezier(${v.join(', ')})`).join('; ')
+  const plain = (o) => Object.entries(o).map(([k, v]) => `${k} ${v}`).join(', ')
+  const springs = Object.entries(src.MOTION_SPRINGS).map(([k, v]) => `${k} (stiffness ${v.stiffness}, damping ${v.damping})`).join(', ')
+  const t = src.MOTION_TIMING
+  const timing = `stagger ${t.stagger.gap}ms for the first ${t.stagger.max}, follow ${t.follow}ms, words of a waiting button after ${t.busy.showAfter}ms and held ${t.busy.holdFor}ms, hold ${t.hold}ms, hint opens ${t.tooltip.open}ms and stays warm ${t.tooltip.close}ms`
+  const movements = Object.entries(src.MOVEMENTS)
+    .map(([name, m]) => `   ${name.padEnd(13)} ${String(src.MOTION_TIMES[m.time]).padStart(3)}ms  ${m.frequency}`)
+    .join('\n')
   return `/*
  * @acaprino/sigrid: every design token with its value. Written from the source by scripts/tokens.mjs (do not edit it:
  * run \`node scripts/tokens.mjs\`; test/tokens-doc.test.ts fails when it is behind). A reference, not a stylesheet the
@@ -162,12 +170,20 @@ ${lines(Object.entries(normal), '  ', densityNote)}
 /* ———— Declared in src/styles/theme.css (Tailwind's \`@theme\`, the density and title bar tokens, the label colours,
    the layout and the heights) ———— */
 ${rules.map(ruleCss).join('')}
-/* ———— Motion (src/internal/motion-impl.tsx; only with \`animated\`, never with prefers-reduced-motion) ————
+/* ———— Motion (src/internal/motion-registry.ts is the one source; only with \`animated\`, never with prefers-reduced-motion) ————
    Curves: ${curves}.
+   Times: ${ms(src.MOTION_TIMES)}.
+   Springs: ${springs}.
    Durations: ${ms(src.DURATION_MS)}.
    Gestures: ${ms(src.GESTURE_MS)}.
    Travel: ${px(src.TRAVEL_PX)}.
-   Pressed scale: ${src.PRESS_SCALE.tap}. Touch target: ${src.TOUCH_TARGET}px. */
+   Scales: ${plain(src.MOTION_SCALE)}. Resistance: ${plain(src.MOTION_RESIST)}.
+   Timing: ${timing}.
+   Presets: ${Object.keys(src.MOTION_PRESETS).join(', ')}.
+   Pressed scale: ${src.PRESS_SCALE.tap}. Touch target: ${src.TOUCH_TARGET}px.
+   Movements, each with its time (the time of its spring when it has one) and how often a person meets it; a keyboard
+   one is still by default:
+${movements} */
 `
 }
 

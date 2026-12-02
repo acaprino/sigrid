@@ -26,6 +26,7 @@ import { GROUP_LABEL, ROW_CHOSEN, ROW_HOVER, ROW_HOVER_FOLLOWED } from "../lib/r
 import { useReveal } from "../internal/reveal"
 import { Count } from "../primitives/count"
 import { motionMs, useMotion, useMotionAllowed } from "../internal/motion"
+import { MOTION_TIMING, rubberBand as rubber } from "../internal/motion-registry"
 import { useInteraction } from "../internal/interaction"
 import { useWords } from "../words"
 import { Dot } from "../primitives/dot"
@@ -288,6 +289,29 @@ function ItemList({ animated, exitHoldMs = DEFAULT_EXIT_HOLD_MS, className, chil
     )
   }
 
+  // Rows that arrive together after a gesture come one after the other (the registry's stagger: the first few, never on load):
+  // each gets its number (`--i`) before the first paint, and loses it once it is in, so it delays nothing later.
+  const seen = React.useRef<Set<string> | null>(null)
+  React.useLayoutEffect(() => {
+    if (!allowed || list === null) {
+      seen.current = null
+      return
+    }
+    const before = seen.current
+    const entries = entriesRef.current
+    seen.current = new Set(entries.filter((entry) => entry.status === "present").map((entry) => entry.key))
+    if (before === null) return
+    let n = 0
+    entries.forEach((entry, index) => {
+      if (entry.status !== "present" || before.has(entry.key)) return
+      const row = list.children[index]
+      if (!(row instanceof HTMLElement) || n >= MOTION_TIMING.stagger.max) return
+      row.style.setProperty("--i", String(n))
+      n += 1
+      window.setTimeout(() => row.style.removeProperty("--i"), 600)
+    })
+  })
+
   return (
     <ul ref={setList} role="list" data-slot="item-list" data-entering={(allowed && shown) || undefined} {...props} className={cn("flex flex-col gap-0.5", className)}>
       <ExitDirectionContext.Provider value={exitDirection}>
@@ -494,10 +518,7 @@ function SwipeableShell({
   } | null>(null)
   const suppressClickRef = React.useRef(false)
 
-  const rubberBand = (abs: number): number => {
-    if (abs <= SWIPE_ROW_THRESHOLD_PX) return abs
-    return Math.min(140, SWIPE_ROW_THRESHOLD_PX + (abs - SWIPE_ROW_THRESHOLD_PX) * 0.35)
-  }
+  const rubberBand = (abs: number): number => rubber(abs, SWIPE_ROW_THRESHOLD_PX, 140)
 
   const onPointerDown: React.PointerEventHandler<HTMLDivElement> = (event) => {
     if (disabled || event.button !== 0) return

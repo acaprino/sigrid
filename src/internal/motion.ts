@@ -1,8 +1,13 @@
 import { createContext, createElement, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 
-// Optional animations: only in response to a gesture, under 250 ms, off by default. A component animates
-// when MotionProvider or the control enables it and the system allows motion. Motion lives in a separate chunk
-// (`motion-impl`), loaded the first time it is needed: with animations off it never even reaches the browser.
+import { DEFAULT_MOTION_SETTINGS, MOTION_SPRINGS, movementMs, movementPlays, registryVariables, type MotionSettings, type MovementName } from './motion-registry'
+
+export { springEasing } from './motion-registry'
+
+// Optional animations: only in response to a gesture, off by default, with the times, the travel and the springs of
+// the registry (`motion-registry.ts`). A component animates when MotionProvider or the control enables it and the
+// system allows motion. Motion lives in a separate chunk (`motion-impl`), loaded the first time it is needed: with
+// animations off it never even reaches the browser.
 
 /** The Motion chunk's module: what `useMotion` returns when a component animates. */
 export type MotionImpl = typeof import('./motion-impl')
@@ -17,7 +22,7 @@ let marking = 0
  * one provider has motion on, the document root carries `data-motion`: with it (and only where the system allows
  * motion) a control's fill, border and text ease to the state under the pointer instead of snapping (theme.css).
  */
-export function MotionProvider({ animated, ease, pace, children }: { animated: boolean; /** The curve of every movement. Absent: the one in use (Fluent's curves at first). */ ease?: MotionEase | undefined; /** How long movements take, as a multiple of the toolkit's times. Absent: the one in use (1 at first). */ pace?: number | undefined; children: ReactNode }) {
+export function MotionProvider({ animated, ease, pace, settings: chosen, children }: { animated: boolean; /** The curve of every movement. Absent: the one in use (Fluent's curves at first). */ ease?: MotionEase | undefined; /** How long movements take, as a multiple of the toolkit's times. Absent: the one in use (1 at first). */ pace?: number | undefined; /** The preset and the movements turned off or on (`MotionSettings`). Absent: the ones in use (the premium preset at first). */ settings?: Partial<MotionSettings> | undefined; children: ReactNode }) {
   useEffect(() => {
     if (!animated || typeof document === 'undefined') return
     const root = document.documentElement
@@ -32,6 +37,9 @@ export function MotionProvider({ animated, ease, pace, children }: { animated: b
     if (ease === undefined && pace === undefined) return
     applyMotionFeel({ ...(ease === undefined ? {} : { ease }), ...(pace === undefined ? {} : { pace }) })
   }, [ease, pace])
+  useEffect(() => {
+    if (chosen !== undefined) applyMotionSettings(chosen)
+  }, [chosen])
   return createElement(MotionPreference.Provider, { value: animated }, children)
 }
 
@@ -95,44 +103,66 @@ export function motionMs(ms: number): number {
 }
 
 /**
- * The toolkit's spring, for what changes place or size after a gesture (a sheet of a `SheetPile` rising, the pill
- * under the chosen item): nearly critically damped, so it settles with an overshoot of about one part in a hundred and
- * never bounces. The owner's rule of 2026-11-28 (before it the toolkit had no springs).
+ * The toolkit's calm spring, for what changes place or size after a gesture (a sheet of a `SheetPile` rising, the pill
+ * under the chosen item): nearly critically damped, so it settles with an overshoot of about one part in a hundred. The
+ * owner's rule of 2026-11-28 (before it the toolkit had no springs). The lively one, with a small visible bounce for the
+ * rare moments (2026-12-02), is `MOTION_SPRINGS.lively`.
  */
-export const MOTION_SPRING = { stiffness: 300, damping: 28, mass: 1 } as const
+export const MOTION_SPRING = MOTION_SPRINGS.calm
 
-/** How many points the spring's curve has in CSS, after its start. */
-const SPRING_STEPS = 20
+/** What the person chose: the preset, the movements turned off, the ones of the keyboard turned on, the speeds. */
+let settings: MotionSettings = DEFAULT_MOTION_SETTINGS
+const changes = new Set<() => void>()
 
-/**
- * A spring as CSS can play it: its curve as a `linear()` easing and the time it takes to come within half a part in a
- * hundred of its end, in milliseconds. The same spring Motion plays by script (`spring()` of the Motion chunk).
- */
-export function springEasing(spring: { stiffness: number; damping: number; mass: number } = MOTION_SPRING): { ms: number; linear: string } {
-  const w = Math.sqrt(spring.stiffness / spring.mass)
-  const z = spring.damping / (2 * Math.sqrt(spring.stiffness * spring.mass))
-  const wd = w * Math.sqrt(Math.max(0, 1 - z * z))
-  const at = (t: number) => (z < 1 ? 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + ((z * w) / wd) * Math.sin(wd * t)) : 1 - Math.exp(-w * t) * (1 + w * t))
-  const seconds = Math.log(200) / (Math.min(z, 1) * w)
-  const points = Array.from({ length: SPRING_STEPS + 1 }, (_, i) => (i === SPRING_STEPS ? 1 : Number(at((seconds * i) / SPRING_STEPS).toFixed(3))))
-  return { ms: Math.round(seconds * 1000), linear: `linear(${points.join(', ')})` }
+/** The settings in use. The same object until they change. */
+export function motionSettings(): MotionSettings {
+  return settings
 }
 
-/** The CSS variables the stylesheet's own movements read (theme.css), for a feel. */
-export function motionVariables(of: MotionFeel): Record<string, string> {
+/** Calls `listener` when the feel or the settings change; returns what stops it. For `useSyncExternalStore`. */
+export function onMotionChange(listener: () => void): () => void {
+  changes.add(listener)
+  return () => {
+    changes.delete(listener)
+  }
+}
+
+/** The settings in use, for a part that draws them (the settings page, the gallery): it draws again when they change. */
+export function useMotionSettings(): MotionSettings {
+  return useSyncExternalStore(onMotionChange, motionSettings, motionSettings)
+}
+
+/**
+ * How long a named movement takes now, in milliseconds, at the pace in use: its time in the registry, 0 for one the
+ * settings turn off (a movement of the keyboard is off until the person turns it on).
+ */
+export function moveMs(name: MovementName): number {
+  return Math.round(movementMs(name, settings) * feel.pace)
+}
+
+/** True if the settings let a named movement play. */
+export function moves(name: MovementName): boolean {
+  return movementPlays(name, settings)
+}
+
+/**
+ * The CSS variables the stylesheet's own movements read (theme.css), for a feel and for the settings in use: the
+ * curves of the feel, and the registry's times, travel, scales and springs at its pace.
+ */
+export function motionVariables(of: MotionFeel, chosen: MotionSettings = settings): Record<string, string> {
   const curve = (kind: MotionKind) => `cubic-bezier(${(of.ease === 'fluent' ? FLUENT_BY_KIND[kind] : MOTION_EASES[of.ease]).join(', ')})`
-  const ms = (value: number) => `${Math.round(value * of.pace)}ms`
   return {
-    '--motion-faster': ms(100),
-    '--motion-fast': ms(150),
-    '--motion-normal': ms(200),
+    ...registryVariables(chosen, of.pace),
     '--motion-ease-enter': curve('enter'),
     '--motion-ease-leave': curve('leave'),
     '--motion-ease-move': curve('move'),
-    // The spring keeps its own curve under every feel; only the pace stretches it.
-    '--motion-spring': springEasing().linear,
-    '--motion-spring-ms': ms(springEasing().ms),
   }
+}
+
+/** Writes the variables on the root and tells whoever listens. */
+function publish(root: HTMLElement | null): void {
+  if (root) for (const [name, value] of Object.entries(motionVariables(feel))) root.style.setProperty(name, value)
+  changes.forEach((listener) => listener())
 }
 
 /**
@@ -145,8 +175,19 @@ export function applyMotionFeel(next: Partial<MotionFeel>, root: HTMLElement | n
   const ease = next.ease !== undefined && isMotionEase(next.ease) ? next.ease : feel.ease
   const pace = typeof next.pace === 'number' && Number.isFinite(next.pace) ? Math.min(MOTION_PACE.max, Math.max(MOTION_PACE.min, next.pace)) : feel.pace
   feel = { ease, pace }
-  if (root) for (const [name, value] of Object.entries(motionVariables(feel))) root.style.setProperty(name, value)
+  publish(root)
   return feel
+}
+
+/**
+ * Chooses which movements play, for the whole page: a preset, the movements turned off, the movements of the keyboard
+ * turned on, the speed of single ones (what is not given stays as it is). Like `applyMotionFeel` it turns nothing on:
+ * `MotionProvider animated` does. An app calls it in its entry file with what the user kept (`applyKeptMotion` does).
+ */
+export function applyMotionSettings(next: Partial<MotionSettings>, root: HTMLElement | null = typeof document === 'undefined' ? null : document.documentElement): MotionSettings {
+  settings = { ...settings, ...next }
+  publish(root)
+  return settings
 }
 
 type Impl = MotionImpl
