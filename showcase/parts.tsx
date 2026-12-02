@@ -70,6 +70,9 @@ export function Page({ title, lead, children }: { title: string; lead: React.Rea
   )
 }
 
+/** A note written as plain text names a prop or a value between backticks: each is drawn as code, without the marks. */
+const coded = (text: string): React.ReactNode => text.split('`').map((piece, at) => (at % 2 === 1 ? <Code key={at}>{piece}</Code> : piece))
+
 /**
  * One section of a view. The index at the side is read from these (`data-showcase`, and `data-icon` for the row's icon),
  * so it cannot fall behind the page. A section with an `icon` shows it before the title (R6).
@@ -96,7 +99,7 @@ export function Section({ id, title, note, icon, children }: { id: string; title
         {title}
       </HeadingTag>
       {/* Reading measure capped at 65ch (docs/patterns.md) while demo grids below take the full container width. */}
-      {note ? <p className="mt-2 max-w-prose text-sm text-ink-soft">{note}</p> : null}
+      {note ? <p className="mt-2 max-w-prose text-sm text-ink-soft">{typeof note === 'string' ? coded(note) : note}</p> : null}
       <div className="mt-6 flex flex-col gap-6">{children}</div>
     </section>
   )
