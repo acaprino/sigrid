@@ -910,8 +910,161 @@
      ]
     },
     {
+     "file": "src/internal/motion-registry.ts",
+     "about": "The registry of the toolkit's movements: the one place that says how long, how far, how big and how often. The times\n(`MOTION_TIMES`), the travel (`MOTION_TRAVEL`), the scales (`MOTION_SCALE`), the resistances, the stagger, the\nfollow-through, the busy times, the two springs and every named movement (`MOVEMENTS`) are written here and nowhere\nelse; the stylesheet's `:root` repeats only the first paint, `motionVariables` (motion.ts) writes the rest on the\nroot, and what moves by script reads them from here. The person's choices (`MotionSettings`: a preset, a movement\nturned off, a keyboard movement turned on, a speed for one movement) are resolved here too, so an app can offer\nthem with `MotionChoice` and keep them with `applyKeptMotion` (motion-settings.ts). It has no React and loads nothing.",
+     "types": [
+      {
+       "name": "MotionPreset",
+       "doc": "What a preset sets: the times of the longer movements, the bounce, the stagger, the follow-through and how far a refusal swings.",
+       "fields": [
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "hint",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "times",
+         "type": "Record<\"normal\" | \"large\" | \"faster\" | \"fast\" | \"peak\", number>",
+         "required": true
+        },
+        {
+         "name": "bounce",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "stagger",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "follow",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "swing",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "onlyEssential",
+         "type": "boolean",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "MotionSettings",
+       "doc": "What the person chose: a preset, the movements turned off, the movements of the keyboard turned on again, and the speed of single movements. Nothing here turns motion on: `MotionProvider animated` does.",
+       "fields": [
+        {
+         "name": "preset",
+         "type": "MotionPresetName",
+         "required": true
+        },
+        {
+         "name": "off",
+         "type": "readonly (\"dialog\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"toast\" | \"tab-pill\" | \"tab-panel\" | \"nav-page\" | …",
+         "required": true
+        },
+        {
+         "name": "on",
+         "type": "readonly (\"dialog\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"toast\" | \"tab-pill\" | \"tab-panel\" | \"nav-page\" | …",
+         "required": true
+        },
+        {
+         "name": "speed",
+         "type": "Readonly<Partial<Record<\"dialog\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"toast\" | \"tab-pill\" | \"tab-panel\" |…",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "MovementSpec",
+       "doc": "One named movement. `time` is its time, or the time of its spring when it has one; `frequency` says how often a person meets it (a `keyboard` movement is swept from the keyboard many times a day and is still by default: SWOOP rule 18); `essential` ones stay in the quietest preset; `rules` are the SWOOP rules it answers.",
+       "fields": [
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "group",
+         "type": "MovementGroup",
+         "required": true
+        },
+        {
+         "name": "time",
+         "type": "\"normal\" | \"large\" | \"faster\" | \"fast\" | \"peak\"",
+         "required": true
+        },
+        {
+         "name": "spring",
+         "type": "\"calm\" | \"lively\""
+        },
+        {
+         "name": "frequency",
+         "type": "MotionFrequency",
+         "required": true
+        },
+        {
+         "name": "essential",
+         "type": "true"
+        },
+        {
+         "name": "rules",
+         "type": "readonly number[]",
+         "required": true
+        },
+        {
+         "name": "tells",
+         "type": "string",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      "DEFAULT_MOTION_PRESET",
+      "DEFAULT_MOTION_SETTINGS",
+      "isMotionPreset",
+      "isMovementName",
+      "MOTION_PRESET_NAMES",
+      "MOTION_PRESETS",
+      "MOTION_RESIST",
+      "MOTION_SCALE",
+      "MOTION_SPEED",
+      "MOTION_SPRINGS",
+      "MOTION_TIMES",
+      "MOTION_TIMING",
+      "MOTION_TRAVEL",
+      "MotionFrequency",
+      "MotionPresetName",
+      "MotionSpringName",
+      "MotionTime",
+      "MOVEMENT_GROUPS",
+      "MOVEMENT_NAMES",
+      "MovementGroup",
+      "movementMs",
+      "MovementName",
+      "movementPlays",
+      "MOVEMENTS",
+      "movementsOf",
+      "readMotionSettings",
+      "registryVariables",
+      "rubberBand",
+      "springEasing"
+     ]
+    },
+    {
      "file": "src/internal/motion.ts",
-     "about": "Optional animations: only in response to a gesture, under 250 ms, off by default. A component animates\nwhen MotionProvider or the control enables it and the system allows motion. Motion lives in a separate chunk\n(`motion-impl`), loaded the first time it is needed: with animations off it never even reaches the browser.",
+     "about": "",
      "components": [
       {
        "name": "MotionProvider",
@@ -929,6 +1082,10 @@
         {
          "name": "pace",
          "type": "number"
+        },
+        {
+         "name": "settings",
+         "type": "Partial<MotionSettings>"
         },
         {
          "name": "children",
@@ -963,7 +1120,7 @@
          "name": "tr",
          "type": "(name: keyof typeof MOTION) => Movement",
          "required": true,
-         "doc": "A movement of `MOTION` under the feel in use (`applyMotionFeel`): its time at the app's pace, on the app's curve. With the `fluent` feel at the toolkit's own pace its values are `MOTION`'s own."
+         "doc": "A movement of `MOTION` under the feel in use (`applyMotionFeel`): its time at the app's pace, on the app's curve; 0 when the settings turn its named movement off. With the `fluent` feel at the toolkit's own pace and the preset's times its values are `MOTION`'s own."
         },
         {
          "name": "spring",
@@ -1087,7 +1244,7 @@
          "name": "FLUENT_DURATIONS",
          "type": "{ readonly faster: 100; readonly fast: 150; readonly normal: 200; }",
          "required": true,
-         "doc": "Fluent 2's duration tokens, in milliseconds (`@fluentui/tokens`, `durationFaster`, `durationFast`, `durationNormal`): the ones under 250 ms that the toolkit uses. The values are Fluent's, unchanged."
+         "doc": "Fluent 2's duration tokens, in milliseconds (`@fluentui/tokens`, `durationFaster`, `durationFast`, `durationNormal`): the three short ones, written once in the registry. The values are Fluent's, unchanged."
         },
         {
          "name": "FLUENT_CURVES",
@@ -1097,9 +1254,9 @@
         },
         {
          "name": "DURATION_MS",
-         "type": "{ readonly toast: 200; readonly mark: 100; readonly sheet: 200; readonly row: 200; readonly popup: 150; readonly land: 150; readonly throw: 200; readonly settle: 150; }",
+         "type": "{ readonly toast: 200; readonly mark: 100; readonly sheet: 320; readonly row: 200; readonly popup: 150; readonly land: 150; readonly throw: 320; readonly settle: 150; }",
          "required": true,
-         "doc": "Durations in milliseconds of what enters or leaves once: all under 250 ms (test/animated.test.tsx). `toast` is how long a notice that leaves the column stays in the DOM (Ark's `removeDelay`): longer than its exit (`GESTURE_MS.leave`)."
+         "doc": "Durations in milliseconds of what enters or leaves once, each one a time of the registry (test/animated.test.tsx). `toast` is how long a notice that leaves the column stays in the DOM (Ark's `removeDelay`): longer than its exit (`GESTURE_MS.leave`). These are the times of the premium preset; what plays is `moveMs(name)`."
         },
         {
          "name": "GESTURE_MS",
@@ -1121,7 +1278,7 @@
         },
         {
          "name": "TRAVEL_PX",
-         "type": "{ readonly hint: 4; readonly card: 8; readonly row: 8; readonly notice: 24; readonly sheet: 32; }",
+         "type": "{ readonly hint: 4; readonly card: 8; readonly row: 8; readonly leave: 6; readonly page: 16; readonly notice: 24; readonly sheet: 32; readonly exit: 36; readonly swipe: 56; }",
          "required": true,
          "doc": "How far a thing travels as it enters, in pixels on the 4px grid: the larger the surface, the longer the way, and always a small part of its own size (it settles into place, it does not cross the screen)."
         },
@@ -1141,7 +1298,7 @@
          "name": "CARD_DURATION_MS",
          "type": "150",
          "required": true,
-         "doc": "Duration of the entrance of the card of a menu or popover, in milliseconds (under 250)."
+         "doc": "Duration of the entrance of the card of a menu or popover under the premium preset, in milliseconds."
         },
         {
          "name": "ROW_EXIT",
@@ -1160,6 +1317,7 @@
      ],
      "also": [
       "applyMotionFeel",
+      "applyMotionSettings",
       "DEFAULT_MOTION_FEEL",
       "isMotionEase",
       "loadMotion",
@@ -1169,10 +1327,14 @@
       "MOTION_SPRING",
       "MotionEase",
       "motionFeel",
+      "motionSettings",
       "motionVariables",
+      "moveMs",
+      "moves",
+      "onMotionChange",
       "preloadMotion",
-      "springEasing",
-      "useMotion"
+      "useMotion",
+      "useMotionSettings"
      ]
     },
     {
@@ -1927,6 +2089,12 @@
          "doc": "The three commands that choose the look's scheme in the palette (`useSchemeCommands`)."
         },
         {
+         "name": "motion",
+         "type": "{ readonly group: string; readonly off: string; readonly premium: string; readonly calm: string; readonly quiet: string; readonly keywords: string; }",
+         "required": true,
+         "doc": "The commands that choose how the interface moves in the palette (`useMotionCommands`)."
+        },
+        {
          "name": "keys",
          "type": "{ readonly ctrl: string; readonly cmd: string; readonly alt: string; readonly option: string; readonly shift: string; }",
          "required": true,
@@ -2166,6 +2334,11 @@
          "name": "scheme",
          "type": "Partial<{ readonly group: string; readonly light: string; readonly dark: string; readonly system: string; readonly keywords: string; }>",
          "doc": "The three commands that choose the look's scheme in the palette (`useSchemeCommands`)."
+        },
+        {
+         "name": "motion",
+         "type": "Partial<{ readonly group: string; readonly off: string; readonly premium: string; readonly calm: string; readonly quiet: string; readonly keywords: string; }>",
+         "doc": "The commands that choose how the interface moves in the palette (`useMotionCommands`)."
         },
         {
          "name": "keys",
@@ -5491,6 +5664,11 @@
          "doc": "The button goes down a little while pressed (off by default, never with prefers-reduced-motion)."
         },
         {
+         "name": "hold",
+         "type": "number | boolean",
+         "doc": "Hold-to-confirm gesture for destructive or high-stakes actions: press and hold with pointer or Space/Enter for the duration (`true` = 900 ms, or milliseconds clamped to 250–5000 ms). Releasing early cancels without acting."
+        },
+        {
          "name": "variant",
          "type": "\"link\" | \"default\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | null"
         },
@@ -5522,11 +5700,6 @@
          "name": "confirmText",
          "type": "React.ReactNode",
          "doc": "Brief confirmation label (\"Saved\") swapped into the button's fixed-width cell after `onAction` or `command` commits. Reserves width via `SwapLabel` so neighbouring controls never shift."
-        },
-        {
-         "name": "hold",
-         "type": "number | boolean",
-         "doc": "Hold-to-confirm gesture for destructive or high-stakes actions: press and hold with pointer or Space/Enter for the duration (`true` = 900 ms, or milliseconds clamped to 250–5000 ms). Releasing early cancels without acting."
         },
         {
          "name": "disabledReason",
@@ -8099,7 +8272,7 @@
        "fields": [
         {
          "name": "sidebar",
-         "type": "\"full\" | \"rail\" | \"drawer\"",
+         "type": "\"drawer\" | \"full\" | \"rail\"",
          "required": true,
          "doc": "`full`: the user's choice holds. `rail`: forced to its icons. `drawer`: out of the layout, opened over the page."
         },
@@ -11201,6 +11374,27 @@
        ]
       },
       {
+       "name": "MotionChoice",
+       "doc": "How the interface moves, among what the app offers: whether it moves at all, a preset (each card draws its three times to scale), the curve and the pace and, in a fold of its own, each movement of the registry (`MOVEMENTS`) turned on or off. `value` is what the person chose (`KeptMotion`, from `useKeptMotion`) and `onChange` receives the part that changed; the app keeps it and puts it on the page. The words are the app's.",
+       "props": [
+        {
+         "name": "value",
+         "type": "KeptMotion",
+         "required": true
+        },
+        {
+         "name": "onChange",
+         "type": "(next: Partial<KeptMotion>) => void",
+         "required": true
+        },
+        {
+         "name": "text",
+         "type": "MotionChoiceText",
+         "required": true
+        }
+       ]
+      },
+      {
        "name": "PaletteComboChoice",
        "doc": "How the palette shares the page: each card shows the palette that combination makes from the base colour.",
        "props": [
@@ -11432,6 +11626,52 @@
        ]
       },
       {
+       "name": "MotionChoiceText",
+       "fields": [
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "The name of the whole choice and what it is for."
+        },
+        {
+         "name": "hint",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "enabled",
+         "type": "ChoiceText",
+         "required": true,
+         "doc": "The switch that turns the interface's movement on and off: its name and what it does."
+        },
+        {
+         "name": "presets",
+         "type": "Readonly<Record<MotionPresetName, ChoiceText>>",
+         "required": true,
+         "doc": "Each preset's name and note."
+        },
+        {
+         "name": "ease",
+         "type": "{ readonly label: string; readonly options: Readonly<Record<MotionEase, string>>; }",
+         "required": true,
+         "doc": "The curve of every movement: the label of the field and the name of each curve."
+        },
+        {
+         "name": "pace",
+         "type": "{ readonly label: string; readonly value: (pace: number) => string; }",
+         "required": true,
+         "doc": "The pace: the label of the slider and how a value is said («×1.25»)."
+        },
+        {
+         "name": "advanced",
+         "type": "{ readonly label: string; readonly groups: Readonly<Record<MovementGroup, string>>; readonly keyboard: string; readonly quiet: string; readonly movements?: Readonly<Partial<Record<MovementName, strin…",
+         "required": true,
+         "doc": "The fold with each movement on its own."
+        }
+       ]
+      },
+      {
        "name": "PaletteComboText",
        "fields": [
         {
@@ -11515,6 +11755,64 @@
      ],
      "also": [
       "radioArrows"
+     ]
+    },
+    {
+     "file": "src/assemblies/motion-commands.tsx",
+     "about": "How the interface moves, kept by the person (owner, 2026-12-02): the same in every app of the suite, as the scheme is.\nA person chooses whether the interface moves at all, a preset (premium, calm, quiet), the curve and the pace, and,\nin the choice's «Advanced» fold, each movement of the registry (`MOVEMENTS`) on its own. The app calls\n`applyKeptMotion` in its entry file, before React renders, so what was kept is on the root as soon as that script\nruns; `useKeptMotion` inside the app reads the same choice (and reaches the other pages and tabs that keep it under\nthe same key); `useMotionCommands` puts the presets in the palette, in a group of their own, each with its icon (R6).\nThe choice is the app's `animated`: `<MotionProvider animated={kept.enabled}>` (off by default, README, «Motion»).\nA value kept that is not valid is left out (`readMotionSettings`); where the browser gives no storage the choice\nholds in the page, until it is closed.",
+     "types": [
+      {
+       "name": "KeptMotion",
+       "doc": "What the person chose: whether the interface moves, which movements, with which curve and at which pace.",
+       "fields": [
+        {
+         "name": "enabled",
+         "type": "boolean",
+         "required": true,
+         "doc": "The interface moves at all: the app's `animated`. Never with the system's «reduce motion», whatever this says."
+        },
+        {
+         "name": "settings",
+         "type": "MotionSettings",
+         "required": true,
+         "doc": "The preset and the movements turned off or on, and the speed of single ones."
+        },
+        {
+         "name": "ease",
+         "type": "MotionEase",
+         "required": true,
+         "doc": "The curve of every movement."
+        },
+        {
+         "name": "pace",
+         "type": "number",
+         "required": true,
+         "doc": "How long movements take, as a multiple of the toolkit's times."
+        }
+       ]
+      },
+      {
+       "name": "KeptMotionOptions",
+       "doc": "Where the choice is kept and what it is until the person has made one.",
+       "fields": [
+        {
+         "name": "storageKey",
+         "type": "string",
+         "required": true,
+         "doc": "The key of the browser's storage (`localStorage`) the choice is kept under: one for the app, the same in each of its pages."
+        },
+        {
+         "name": "defaultEnabled",
+         "type": "boolean",
+         "doc": "Whether the interface moves before the person has chosen. Default `false`: motion is off until it is turned on."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "applyKeptMotion",
+      "useKeptMotion",
+      "useMotionCommands"
      ]
     },
     {
