@@ -2052,10 +2052,15 @@
          "doc": "A stack of pages (`NavPages`)."
         },
         {
-         "name": "pager",
-         "type": "{ readonly previous: string; readonly next: string; readonly page: (position: number, total: number) => string; }",
+         "name": "board",
+         "type": "{ readonly columns: string; readonly empty: string; }",
          "required": true,
          "doc": "Pages turned one at a time (`SwipePager`)."
+        },
+        {
+         "name": "pager",
+         "type": "{ readonly previous: string; readonly next: string; readonly page: (position: number, total: number) => string; }",
+         "required": true
         },
         {
          "name": "onThisPage",
@@ -2263,9 +2268,13 @@
          "doc": "A stack of pages (`NavPages`)."
         },
         {
-         "name": "pager",
-         "type": "Partial<{ readonly previous: string; readonly next: string; readonly page: (position: number, total: number) => string; }>",
+         "name": "board",
+         "type": "Partial<{ readonly columns: string; readonly empty: string; }>",
          "doc": "Pages turned one at a time (`SwipePager`)."
+        },
+        {
+         "name": "pager",
+         "type": "Partial<{ readonly previous: string; readonly next: string; readonly page: (position: number, total: number) => string; }>"
         },
         {
          "name": "onThisPage",
@@ -10046,6 +10055,200 @@
       "AUTH_PASSWORD_MIN",
       "AuthFormProps",
       "AuthMode"
+     ]
+    },
+    {
+     "file": "src/assemblies/board.tsx",
+     "about": "A board: the columns of one flow side by side (to do, doing, done; the sections of a project), each a lane of cards\nthe person carries from one column to another. The board keeps nothing: the app holds the columns and their cards\nand moves a card when `onItemMove` asks. What a card shows is the app's (`renderItem`), laid out with `BoardCard`.\nThe cards are dragged with the pointer (the browser's own drag, so a card can also be dropped outside the board, on a\nplace of the sidebar, with the data `itemData` adds), and every move has another way: the app puts a «Move to…» in\nthe card's menu (R14 of the rules: nothing depends on a gesture). A column the app marks `movable` is dragged by its\nheading to another place. Files and links dropped from outside reach `onExternalDrop`, with the column and the card\nunder the pointer. Under 860px a column is almost the screen wide, the next peeking in, a finger turns them one by one,\nand above them a strip of chips names the columns and takes the person to one with a tap; there a finger does not\ndrag, and the menu moves the card.",
+     "components": [
+      {
+       "name": "Board",
+       "doc": "The columns of one flow side by side, each a lane of cards carried from one to another.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true,
+         "doc": "The name of the board for screen readers («Kitchen renovation, board»)."
+        },
+        {
+         "name": "columns",
+         "type": "readonly BoardColumn<T>[]",
+         "required": true
+        },
+        {
+         "name": "getKey",
+         "type": "(item: T) => string",
+         "required": true,
+         "doc": "What tells a card from the others: the key a move names."
+        },
+        {
+         "name": "renderItem",
+         "type": "(item: T, state: { column: string; held: boolean; }) => React.ReactNode",
+         "required": true,
+         "doc": "What a card shows (a `BoardCard`). `held` is true while it is being dragged."
+        },
+        {
+         "name": "onItemMove",
+         "type": "((key: string, columnId: string) => void)",
+         "doc": "A card dropped on a column: the app moves it there. Absent: the cards are not dragged."
+        },
+        {
+         "name": "itemData",
+         "type": "((item: T) => Readonly<Record<string, string>>)",
+         "doc": "The data a dragged card also carries, by type: what a place outside the board reads when the card is dropped on it."
+        },
+        {
+         "name": "onColumnMove",
+         "type": "((columnId: string, beforeId: string | null) => void)",
+         "doc": "A movable column dropped on another: it goes before it (on its start half) or after it; `beforeId` null is the end."
+        },
+        {
+         "name": "onExternalDrop",
+         "type": "((target: { column: string; item?: string | undefined; }, data: DataTransfer) => void)",
+         "doc": "Something dropped from outside the board (files, a link): on a column, and on a card when it fell on one."
+        },
+        {
+         "name": "after",
+         "type": "React.ReactNode",
+         "doc": "After the last column: a lane that adds a column (a field)."
+        },
+        {
+         "name": "column",
+         "type": "string",
+         "doc": "The column shown under 860px, when the app holds it."
+        },
+        {
+         "name": "onColumnChange",
+         "type": "((columnId: string) => void)"
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Turning to a column on a phone glides (off by default, never with prefers-reduced-motion)."
+        }
+       ]
+      },
+      {
+       "name": "BoardCard",
+       "doc": "What a card of a `Board` shows: the same parts as a row of a list, laid out on a card.",
+       "props": [
+        {
+         "name": "title",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "What the card is: the whole of it, on as many lines as it needs."
+        },
+        {
+         "name": "titleLabel",
+         "type": "string",
+         "doc": "The name of the button that opens the card, when the title is not plain words."
+        },
+        {
+         "name": "onClick",
+         "type": "(() => void)",
+         "doc": "Opens the thing: the whole card is its button, under the controls."
+        },
+        {
+         "name": "done",
+         "type": "boolean",
+         "doc": "The thing is done: the title is struck through and muted."
+        },
+        {
+         "name": "control",
+         "type": "React.ReactNode",
+         "doc": "Before the title, on its first line: a `Checkbox`."
+        },
+        {
+         "name": "leading",
+         "type": "React.ReactNode",
+         "doc": "Before the title: a thumbnail, the mark of a kind. Not a control."
+        },
+        {
+         "name": "facts",
+         "type": "readonly ItemFact[]",
+         "doc": "Short facts under the title, as an `ItemRow`'s: those with `onClick` are controls, after the ones only read."
+        },
+        {
+         "name": "actions",
+         "type": "React.ReactNode",
+         "doc": "At the end of the title's line: what is done to the thing (a menu)."
+        },
+        {
+         "name": "below",
+         "type": "React.ReactNode",
+         "doc": "Under the facts: the parts of the thing (its steps), a bar of how far it is, a button that moves it on."
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "BoardColumn",
+       "parameters": [
+        "T"
+       ],
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "required": true,
+         "doc": "The name of the column: the heading of its lane, and the name of its chip on a phone."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "The colour the person gave to it: an 8px dot before the name (R10)."
+        },
+        {
+         "name": "count",
+         "type": "string | number",
+         "doc": "How many cards it holds, beside the name; the app's number (a column may show fewer than it holds)."
+        },
+        {
+         "name": "items",
+         "type": "readonly T[]",
+         "required": true,
+         "doc": "Its cards, in their order."
+        },
+        {
+         "name": "empty",
+         "type": "React.ReactNode",
+         "doc": "What an empty column says. Default: the toolkit's words (`board.empty`)."
+        },
+        {
+         "name": "actions",
+         "type": "React.ReactNode",
+         "doc": "What is done to the column (a menu), at the end of its heading."
+        },
+        {
+         "name": "footer",
+         "type": "React.ReactNode",
+         "doc": "At the foot of the lane, under the last card: a field that adds a card to this column."
+        },
+        {
+         "name": "dropOnly",
+         "type": "boolean",
+         "doc": "A column that is there only to be dropped on (the cards that belong to none of the others): a narrow strip, always in its place so the board does not shift, lit while a card is dragged. It shows no cards and has no chip."
+        },
+        {
+         "name": "movable",
+         "type": "boolean",
+         "doc": "Its heading drags it to another place among the other movable columns (with `onColumnMove`)."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "BOARD_COLUMN_TYPE",
+      "BOARD_ITEM_TYPE",
+      "BoardCardProps",
+      "BoardProps"
      ]
     },
     {

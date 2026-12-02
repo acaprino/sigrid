@@ -70,18 +70,21 @@ test('without onItemMove the cards are not dragged', () => {
 test('a movable column dragged by its heading goes before the column it is dropped on, or after it, and not onto itself', () => {
   const onColumnMove = vi.fn()
   board({ onColumnMove })
-  const heading = lane('Done').querySelector('[data-slot="board-column-heading"]')!
+  const heading = lane('To do').querySelector('[data-slot="board-column-heading"]')!
   const data = transfer()
   fireEvent.dragStart(heading, { dataTransfer: data })
-  expect(data.getData(BOARD_COLUMN_TYPE)).toBe('done')
-  // jsdom lays nothing out: the box is zero wide, so a drop at x 0 is on its start half.
-  fireEvent.drop(lane('To do'), { dataTransfer: data, clientX: 0 })
-  expect(onColumnMove).toHaveBeenLastCalledWith('done', 'todo')
-  fireEvent.drop(lane('Doing'), { dataTransfer: data, clientX: 10 })
-  expect(onColumnMove).toHaveBeenLastCalledWith('done', null)
-  onColumnMove.mockClear()
+  expect(data.getData(BOARD_COLUMN_TYPE)).toBe('todo')
+  // jsdom lays nothing out: every box is zero wide, so a drop at x 0 is on its start half and one at x 10 on its end half.
   fireEvent.drop(lane('Done'), { dataTransfer: data, clientX: 0 })
-  expect(onColumnMove).not.toHaveBeenCalled()
+  expect(onColumnMove).toHaveBeenLastCalledWith('todo', 'done')
+  fireEvent.drop(lane('Done'), { dataTransfer: data, clientX: 10 })
+  expect(onColumnMove).toHaveBeenLastCalledWith('todo', null)
+  onColumnMove.mockClear()
+  // Onto itself, or just before the column that already follows it: it would not move.
+  fireEvent.drop(lane('To do'), { dataTransfer: data, clientX: 0 })
+  fireEvent.drop(lane('Doing'), { dataTransfer: data, clientX: 0 })
+  expect(onColumnMove).toHaveBeenCalledTimes(1)
+  expect(onColumnMove).toHaveBeenLastCalledWith('todo', 'doing')
 })
 
 test('what comes from outside reaches the app with the column, and with the card when it fell on one', () => {
