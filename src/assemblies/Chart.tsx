@@ -25,7 +25,7 @@ import {
   YAxis,
 } from 'recharts'
 import { hueScale, type HueName } from '../hues'
-import { watchLook } from '../internal/look'
+import { useChartScheme } from '../internal/chart-scheme'
 import { cn } from '../lib/utils'
 import type { ThemeScheme, TonePreset } from '../theme-engine'
 import { useWords } from '../words'
@@ -75,34 +75,6 @@ export function chartSeriesColors(series: readonly Pick<ChartSeries, 'hue'>[], s
     auto += 1
     return hueScale(fallback, tone, scheme).steps[8]!
   })
-}
-
-function readScheme(doc: Document, el: Element | null): ThemeScheme {
-  const local = el?.closest('[data-scheme]')?.getAttribute('data-scheme')
-  if (local === 'dark' || local === 'light') return local
-  const attr = doc.documentElement.getAttribute('data-scheme')
-  if (attr === 'dark' || attr === 'light') return attr
-  return typeof doc.defaultView?.matchMedia === 'function' && doc.defaultView.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-}
-
-/** Tracks the nearest `[data-scheme]` ancestor or document scheme so `hueScale` series colours update on theme switch. */
-function useChartScheme(ref: React.RefObject<HTMLElement | null>): ThemeScheme {
-  const [scheme, setScheme] = React.useState<ThemeScheme>(() => (typeof document === 'undefined' ? 'light' : readScheme(document, null)))
-  React.useEffect(() => {
-    if (typeof document === 'undefined') return
-    const sync = () => setScheme(readScheme(document, ref.current))
-    sync()
-    const stopRoot = watchLook(document, sync)
-    const ancestor = ref.current?.closest('[data-scheme]')
-    if (!ancestor || ancestor === document.documentElement || typeof MutationObserver !== 'function') return stopRoot
-    const localObserver = new MutationObserver(sync)
-    localObserver.observe(ancestor, { attributes: true, attributeFilter: ['data-scheme'] })
-    return () => {
-      stopRoot()
-      localObserver.disconnect()
-    }
-  }, [ref])
-  return scheme
 }
 
 type TooltipEntry = {

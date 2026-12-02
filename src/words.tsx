@@ -609,6 +609,9 @@ export interface Words {
   readonly chart: {
     readonly empty: string
     readonly seriesSummary: (series: number, points: number) => string
+    /** In a `Treemap`: the name of the part that holds what is too small to draw, and how a part is read («Python: 412 files, 38%»). */
+    readonly other: string
+    readonly share: (name: string, value: string, percent: string) => string
   }
   /** What the tab strip of a `DocumentTabs` says by itself. */
   readonly documentTabs: {
@@ -1036,6 +1039,8 @@ export const DEFAULT_WORDS: Words = {
   chart: {
     empty: 'No data to display',
     seriesSummary: (series, points) => `${plural(series, 'series', 'series')}, ${plural(points, 'point', 'points')}`,
+    other: 'Other',
+    share: (name, value, percent) => `${name}: ${value}, ${percent}%`,
   },
   documentTabs: {
     tabs: 'Open tabs',
