@@ -21,7 +21,7 @@ export { FocusCard, type FocusCardAction, type FocusCardProps, type FocusCardTon
 export { FrameSurface, frameRect, type FramePoint, type FrameKeyEvent, type FramePointerEvent, type FrameSize, type FrameSource, type FrameSurfaceHandle, type FrameSurfaceProps, type FrameWheelEvent } from './components/frame-surface'
 export { FormField, type FormFieldProps } from './components/form-field'
 export { InputGroup, InputGroupButton, InputGroupText, type InputGroupButtonProps, type InputGroupProps, type InputGroupTextProps } from './components/input-group'
-export { DEFAULT_EXIT_HOLD_MS, ItemList, ItemRow, SWIPE_ROW_THRESHOLD_PX, SwipeRow, type ItemFact, type ItemListProps, type ItemRowProps, type ItemRowSwipe, type ItemSwipeAction, type SwipeRowProps } from './components/item-list'
+export { DEFAULT_EXIT_HOLD_MS, ItemList, ItemRow, SWIPE_ROW_THRESHOLD_PX, SwipeRow, type ItemFact, type ItemListProps, type ItemRowData, type ItemRowProps, type ItemRowSwipe, type ItemSwipeAction, type SwipeRowProps } from './components/item-list'
 export { Message, type MessageProps, type MessageVote } from './components/message'
 export { Metric, type MetricDelta, type MetricDeltaDirection, type MetricDeltaTone, type MetricProps } from './components/metric'
 export { Note, type NoteProps, type NoteTone } from './components/note'

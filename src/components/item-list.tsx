@@ -21,7 +21,7 @@
 // no press, no hover, no focus, not chosen; its words and facts are drawn the same.
 import * as React from "react"
 import { cn } from "../lib/utils"
-import { FOCUS_RING_INSET } from "../lib/focus"
+import { FOCUS_RING, FOCUS_RING_INSET } from "../lib/focus"
 import { ROW_CHOSEN, ROW_HOVER, ROW_HOVER_FOLLOWED } from "../lib/rows"
 import { motionMs, useMotion, useMotionAllowed } from "../internal/motion"
 import { useInteraction } from "../internal/interaction"
@@ -309,6 +309,14 @@ export type ItemFact = {
   tone?: "strong" | "accent" | undefined
   /** Tabular figures: a count, a time. */
   numeric?: boolean | undefined
+  /**
+   * With it the fact is a control of its own (a label that filters the list, a count that opens the parts): a small
+   * button under the row's button, after the facts that are only read, so a press on it does not open the row. Not on a
+   * `plain` row, which has no controls.
+   */
+  onClick?: (() => void) | undefined
+  /** The name of that control for screen readers («Filter by @home»), when its words alone do not say what it does. */
+  label?: string | undefined
 }
 
 /** One action revealed by swiping a list row horizontally. */
@@ -366,6 +374,8 @@ export type ItemRowProps = {
   below?: React.ReactNode
   /** This row is the one shown in the detail. */
   current?: boolean | undefined
+  /** The thing is done (a task ticked): its title is struck through and muted. The control says the same to a screen reader. */
+  done?: boolean | undefined
   /** Not read yet: a dot in the accent and a stronger title. Absent: the list has no such state and keeps no slot for it. */
   unread?: boolean | undefined
   /**
@@ -383,7 +393,26 @@ export type ItemRowProps = {
   onClick?: React.MouseEventHandler<HTMLElement> | undefined
   disabled?: boolean | undefined
   className?: string | undefined
+} & ItemRowData
+
+/**
+ * What tells a row from the others for the app's own code: `data-*` attributes, put on the row's list item (a task's id,
+ * for a sound, a test, bringing the focus back to it). They style nothing.
+ */
+export type ItemRowData = { [name: `data-${string}`]: string | undefined }
+
+/** The `data-*` attributes among the props of a row. */
+function dataOf(props: Record<string, unknown>): Record<string, string> {
+  const data: Record<string, string> = {}
+  for (const [name, value] of Object.entries(props)) if (name.startsWith("data-") && typeof value === "string") data[name] = value
+  return data
 }
+
+/** A fact that is a control keeps the line of the facts and takes a taller press with a finger. */
+const FACT_CONTROL = cn(
+  "relative inline-flex min-w-0 cursor-default items-center gap-1 rounded-sm text-ink-mute hover:text-ink after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] pointer-coarse:after:-inset-y-3",
+  FOCUS_RING,
+)
 
 const ROW_SHAPE = "relative flex min-h-(--row-height) w-full cursor-default items-center gap-3 rounded-md px-3 py-1.5 text-start text-sm text-ink-soft pointer-coarse:min-h-11"
 const ROW_STATES = cn(ROW_CHOSEN, "disabled:pointer-events-none disabled:opacity-50", FOCUS_RING_INSET)
@@ -452,7 +481,7 @@ function SwipeableShell({
     if (touchOnly && event.pointerType !== "touch") return
     const target = event.target as Element | null
     // Let a nested checkbox/button control keep its own pointer gesture without dragging the row.
-    if (target?.closest('[data-slot="item-row-control"], [data-slot="item-row-actions"]')) return
+    if (target?.closest('[data-slot="item-row-control"], [data-slot="item-row-actions"], [data-slot="item-row-fact-controls"]')) return
     const rtl = typeof getComputedStyle === "function" && getComputedStyle(event.currentTarget).direction === "rtl"
     dragRef.current = {
       pointerId: event.pointerId,
@@ -599,7 +628,11 @@ function SwipeableShell({
   )
 }
 
-function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, end, control, controlSide = "start", actions, below, current: chosen = false, unread, plain = false, swipe, href, onClick, disabled, className }: ItemRowProps) {
+function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, end, control, controlSide = "start", actions, below, current: chosen = false, done = false, unread, plain = false, swipe, href, onClick, disabled, className, ...rest }: ItemRowProps) {
+  const data = dataOf(rest)
+  // The facts that are controls leave the row's button: a button holds no button.
+  const read = plain ? facts : facts?.filter((fact) => !fact.onClick)
+  const pressed = plain ? [] : (facts?.filter((fact) => fact.onClick) ?? [])
   const words = useWords()
   const followed = React.useContext(FollowedContext)
   const exiting = React.useContext(ExitingRowContext)
@@ -620,7 +653,7 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
       )}
       {leading ? <span data-slot="item-row-leading" className="flex shrink-0 items-center [&_svg:not([class*='size-'])]:size-4">{leading}</span> : null}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span data-slot="item-row-title" className={cn(wrapTitle ? "line-clamp-2" : "truncate", (unread || current) && "font-semibold", unread && !current && "text-ink")}>
+        <span data-slot="item-row-title" data-done={done ? "" : undefined} className={cn(wrapTitle ? "line-clamp-2" : "truncate", (unread || current) && "font-semibold", unread && !current && "text-ink", done && cn("line-through", quiet))}>
           {title}
         </span>
         {description ? (
@@ -628,9 +661,9 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
             {description}
           </span>
         ) : null}
-        {facts && facts.length > 0 ? (
+        {read && read.length > 0 ? (
           <span data-slot="item-row-facts" className={cn("flex min-w-0 flex-wrap items-center gap-x-2 text-xs", quiet)}>
-            {facts.map((fact, at) => (
+            {read.map((fact, at) => (
               <span
                 // The facts are a row's own, in their order: their place is what tells them apart.
                 key={at}
@@ -677,7 +710,7 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
       )
     if (hasSwipe && swipe) {
       return (
-        <li>
+        <li {...data}>
           <SwipeableShell swipe={swipe} disabled={disabled}>
             {inner}
           </SwipeableShell>
@@ -686,7 +719,7 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
       )
     }
     return (
-      <li>
+      <li {...data}>
         {inner}
         {under}
       </li>
@@ -702,13 +735,13 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
       )
     }
     return (
-      <li data-slot="item-row" data-plain="" className={cn(ROW_SHAPE, className)}>
+      <li {...data} data-slot="item-row" data-plain="" className={cn(ROW_SHAPE, className)}>
         {body}
       </li>
     )
   }
   const currentAttr = current ? ("true" as const) : undefined
-  if (hasControl || hasActions) {
+  if (hasControl || hasActions || pressed.length > 0) {
     const start = controlSide === "start"
     const pressable =
       href !== undefined && !disabled ? (
@@ -732,17 +765,39 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
         {actions}
       </span>
     ) : null
+    // With facts that are controls the button and their line are one column: the line sits under the button, in line
+    // with the title (the button's own 12px, and past what leads it there is nothing to line up with).
+    const main =
+      pressed.length > 0 ? (
+        <span data-slot="item-row-main" className="flex min-w-0 flex-1 flex-col">
+          {pressable}
+          <span data-slot="item-row-fact-controls" className="flex min-w-0 flex-wrap items-center gap-x-2 px-3 pb-1.5 text-xs">
+            {pressed.map((fact, at) => (
+              <button key={at} type="button" data-slot="item-row-fact" aria-label={fact.label} disabled={disabled} onClick={fact.onClick} className={cn(FACT_CONTROL, fact.numeric && "tabular-nums", fact.tone === "strong" && "font-medium")}>
+                {fact.color ? <Dot color={fact.color} /> : null}
+                <span className="truncate">{fact.text}</span>
+              </button>
+            ))}
+          </span>
+        </span>
+      ) : (
+        pressable
+      )
     const parts = (
       <>
         {start ? held : null}
-        {pressable}
+        {main}
         {start ? null : held}
         {acts}
       </>
     )
     const box = { "data-slot": "item-row", "data-control": hasControl ? controlSide : undefined, "data-current": current ? "" : undefined, className: cn(followed ? ROW_BOX_FOLLOWED : ROW_BOX, className) }
     if (exiting || hasSwipe || hasBelow) return wrap(<div {...box}>{parts}</div>)
-    return <li {...box}>{parts}</li>
+    return (
+      <li {...data} {...box}>
+        {parts}
+      </li>
+    )
   }
   const shared = { "data-slot": "item-row", "aria-current": currentAttr, className: cn(followed ? ROW_FOLLOWED : ROW, className) }
   return wrap(

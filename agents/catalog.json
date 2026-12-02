@@ -6902,6 +6902,11 @@
          "doc": "This row is the one shown in the detail."
         },
         {
+         "name": "done",
+         "type": "boolean",
+         "doc": "The thing is done (a task ticked): its title is struck through and muted. The control says the same to a screen reader."
+        },
+        {
          "name": "unread",
          "type": "boolean",
          "doc": "Not read yet: a dot in the accent and a stronger title. Absent: the list has no such state and keeps no slot for it."
@@ -6992,6 +6997,16 @@
          "name": "numeric",
          "type": "boolean",
          "doc": "Tabular figures: a count, a time."
+        },
+        {
+         "name": "onClick",
+         "type": "(() => void)",
+         "doc": "With it the fact is a control of its own (a label that filters the list, a count that opens the parts): a small button under the row's button, after the facts that are only read, so a press on it does not open the row. Not on a `plain` row, which has no controls."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "The name of that control for screen readers («Filter by"
         }
        ]
       },
@@ -7044,6 +7059,7 @@
      "also": [
       "DEFAULT_EXIT_HOLD_MS",
       "ItemListProps",
+      "ItemRowData",
       "ItemRowProps",
       "SWIPE_ROW_THRESHOLD_PX",
       "SwipeRowProps"
