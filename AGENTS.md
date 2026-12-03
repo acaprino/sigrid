@@ -291,3 +291,7 @@ is a release with a version of its own (owner, 2026-12-02: a version names one c
 by a patch, or by a minor or major step when the pull request has the label `release:minor` or `release:major`, writes
 it in `package.json` and `package-lock.json` on `main`, tags `v<version>` and brings `main` back into `develop`. A
 published version is never replaced, and its tag is never moved. Never change the version or create a tag by hand.
+
+## Markdown documentation
+
+Do not add, run, or require automated checks of the repository's Markdown documentation, including its formatting, links, contents, and consistency with code. Review documentation changes by reading them. Test executable behavior, including Markdown input or output where the product supports it.

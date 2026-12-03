@@ -1,8 +1,7 @@
 /**
  * The theme and the font on an element: how a choice (a theme definition in a scheme, with its own colours, a tone or a
  * palette; a font) becomes CSS variables and attributes. Parametric: the app passes its own theme definitions. The
- * blocks of `styles/theme.css` carry `BASE_THEME` for the first paint, before the script sets the
- * choice (`test/first-paint.test.ts` keeps them equal to the computation); an app paints its own default over them.
+ * blocks of `styles/theme.css` carry `BASE_THEME` for the first paint before the app sets its chosen theme.
  */
 import { DENSITY_VARIABLES } from './density'
 import { DEFAULT_FONT, DISPLAY_FONT, FONTS, SYSTEM_FONT } from './theme-catalog'

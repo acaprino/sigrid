@@ -653,41 +653,8 @@ export function spotFor(hue: number, kind: SpotKind = DEFAULT_SPOT): string {
   return toHex(fit({ L: s.L, C: s.C, h: awayFromRed(turnHue(hue + s.turn)) }))
 }
 
-/** A color token at one of Park's alpha steps: the color of a drop shadow or of its ring. */
-const at = (token: string, percent: number) => `color-mix(in srgb, var(--color-${token}) ${percent}%, transparent)`
-
-/**
- * Park UI's elevation (its `shadows` tokens, `packages/preset/src/theme/tokens/shadows.ts`): a soft drop with a 1px ring,
- * in place of a border. The drop is the engine's `drop` color (the theme's darkest gray: the ink in light, a near-black
- * in dark) at Park's alpha steps (its gray a4 9%, a6 15%, a7 19%; in dark its black a8, ~47%). In light the ring is the
- * same drop color around the edge; in dark it is the ink inside the edge (a drop of light ink would be a glow). `float`
- * is what is lifted and dragged (Park's `xl`, with a second, closer drop).
- * The finish is the toolkit's own (the owner, 2026-11-23, refined for crisp cards): the edge is a quiet hairline (11%
- * on xs/sm, 12% above) and the drop under it is wide and faint, with a blur of about three times its offset, so a
- * raised surface reads as lifted off the page and not as resting on a smudge. The higher the surface, the wider the drop.
- */
-function elevationOf(scheme: ThemeScheme): Record<string, string> {
-  if (scheme === 'light') {
-    // Layered shadows in light (2026-11-30): clear contact shadow + soft ambient spread + quiet hairline ring, so
-    // L2 cards, L3 modals and L4 floating menus separate physically without borders (R4).
-    return {
-      '--elevation-xs': `0 1px 2px ${at('drop', 10)}, 0 2px 5px ${at('drop', 6)}, 0 0 0 1px ${at('drop', 8)}`,
-      '--elevation-sm': `0 1px 2px ${at('drop', 9)}, 0 3px 8px ${at('drop', 8)}, 0 0 0 1px ${at('drop', 8)}`,
-      '--elevation-md': `0 1px 2px ${at('drop', 8)}, 0 6px 14px ${at('drop', 10)}, 0 16px 32px ${at('drop', 10)}, 0 0 0 1px ${at('drop', 9)}`,
-      '--elevation-lg': `0 2px 4px ${at('drop', 8)}, 0 10px 20px ${at('drop', 12)}, 0 24px 48px ${at('drop', 14)}, 0 0 0 1px ${at('drop', 10)}`,
-      '--elevation-float': `0 2px 4px ${at('drop', 9)}, 0 12px 24px ${at('drop', 14)}, 0 28px 56px ${at('drop', 18)}, 0 0 0 1px ${at('drop', 10)}`,
-    }
-  }
-  // In dark mode light comes from above (2026-11-30): deep dark drop + subtle directional top highlight (`inset 0 1px 0`)
-  // + quiet perimeter hairline (`inset 0 0 0 1px`), pairing with the 5-step luminance ladder.
-  return {
-    '--elevation-xs': `0 1px 2px ${at('drop', 45)}, inset 0 1px 0 ${at('ink', 12)}, inset 0 0 0 1px ${at('ink', 7)}`,
-    '--elevation-sm': `0 2px 6px ${at('drop', 50)}, inset 0 1px 0 ${at('ink', 13)}, inset 0 0 0 1px ${at('ink', 8)}`,
-    '--elevation-md': `0 2px 6px ${at('drop', 40)}, 0 8px 20px ${at('drop', 55)}, inset 0 1px 0 ${at('ink', 16)}, inset 0 0 0 1px ${at('ink', 10)}`,
-    '--elevation-lg': `0 4px 12px ${at('drop', 45)}, 0 16px 36px ${at('drop', 65)}, inset 0 1px 0 ${at('ink', 14)}, inset 0 0 0 1px ${at('ink', 9)}`,
-    '--elevation-float': `0 6px 16px ${at('drop', 50)}, 0 24px 48px ${at('drop', 70)}, inset 0 1px 0 ${at('ink', 16)}, inset 0 0 0 1px ${at('ink', 10)}`,
-  }
-}
+/** The engine selects a scheme's recipes in theme.css. The CSS resolves their colours in the painted scope. */
+const ELEVATIONS = ['xs', 'sm', 'md', 'lg', 'float'] as const
 
 /**
  * The shape of a theme: its corners (`ThemeDef.shape`: three nested levels l1/l2/l3 as `sm`, `md`, `lg`; `xl` is l3
@@ -705,7 +672,7 @@ function shapeOf(theme: ThemeDef, scheme: ThemeScheme): Record<string, string> {
     '--radius-button': `${own?.button ?? md}px`, '--radius-check': '9999px', '--radius-chip': `${own?.chip ?? md}px`,
     '--icon-stroke': '1.75', '--icon-cap': 'round', '--icon-join': 'round',
     '--border-width': '1px',
-    ...elevationOf(scheme),
+    ...Object.fromEntries(ELEVATIONS.map((level) => [`--elevation-${level}`, `var(--elevation-${scheme}-${level})`])),
   }
 }
 
@@ -904,11 +871,8 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
 
   // Dividers below 3:1 (decorative), control border above 3:1 and above the dividers.
   const line = hex(take('line', s.line, (-dir) as -1 | 1, (h) => backgrounds.every((bg) => contrast(h, bg) < 3 - MARGIN)))
-  // A control border the palette states (`Surfaces.input`) also holds on the chosen row, where a checkbox sits, and so does
-  // every one under strong control borders (`controls: 'strong'`), where it is the border of the fields and the outline
-  // buttons too, which sit on a chosen row as well. Otherwise the derived one is held on the backgrounds only.
-  const inputOn = (theme.surfaces && isAccentColor(theme.surfaces[scheme].input)) || theme.controls === 'strong' ? [...backgrounds, selected] : backgrounds
-  const input = hex(take('input', s.input, dir, (h) => atLeast(inputOn, 3)(h) && backgrounds.every((bg) => contrast(h, bg) > contrast(line, bg))))
+  // An editable selected row also contains fields or checkboxes. Keep their edges distinguishable on its tint.
+  const input = hex(take('input', s.input, dir, atLeast([...backgrounds, selected], 3)))
 
   // Two separated roles for the accent (owner, 2026-12-02):
   // 1. `primary` (fill WITH text: solid button, solid badge, active step): solved by the universal polarity rule

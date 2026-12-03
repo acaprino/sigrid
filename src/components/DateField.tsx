@@ -21,7 +21,7 @@ import { Button } from '../primitives/button'
 import { Checkbox } from '../primitives/checkbox'
 import { Input } from '../primitives/input'
 import { useEntrance } from '../internal/motion'
-import { OverlayPortal } from '../internal/portal'
+import { PresentOverlayPortal } from '../internal/portal'
 import { NARROW, useMedia } from '../internal/media'
 import { cn } from '../lib/utils'
 import { FOCUS_FIELD } from '../lib/focus'
@@ -59,6 +59,16 @@ const TRIGGER_BASE = cn('touch-area flex w-full min-w-0 items-center gap-2 px-(-
 const NO_TRIGGER_NAME = () => undefined as unknown as string
 const POSITIONING = { placement: 'bottom-start', gutter: 4, strategy: 'fixed' } as const
 
+// Zag focuses day cells without scrolling. Reveal a clipped keyboard target inside the card without moving the page.
+function revealDateFocus({ currentTarget: card, target }: React.FocusEvent<HTMLDivElement>) {
+  if (target === card || card.scrollHeight <= card.clientHeight) return
+  const top = card.getBoundingClientRect().top + card.clientTop
+  const bottom = top + card.clientHeight
+  const focused = target.getBoundingClientRect()
+  if (focused.top < top) card.scrollTop += focused.top - top
+  else if (focused.bottom > bottom) card.scrollTop += focused.bottom - bottom
+}
+
 // On a phone (narrow and with a finger, as `usePhone`) the card is a sheet at the bottom of the window, not a card under
 // the field: there the calendar is taller than what is left under the field, and it would end below the window. The
 // positioner (Ark writes its place inline, hence the `!`) takes the bottom edge and dims the page behind it with the
@@ -66,13 +76,13 @@ const POSITIONING = { placement: 'bottom-start', gutter: 4, strategy: 'fixed' } 
 // whole width, with the calendar in the middle, and leaves room for the home indicator with the most the device keeps
 // at the foot (`--safe-area-max-inset-bottom`, as the frame's foot does): the live inset changes while the page scrolls.
 const PHONE_SHEET = cn(
-  'z-50 max-md:pointer-coarse:fixed! max-md:pointer-coarse:inset-x-0! max-md:pointer-coarse:top-auto! max-md:pointer-coarse:bottom-0! max-md:pointer-coarse:transform-none!',
+  'max-md:pointer-coarse:fixed! max-md:pointer-coarse:inset-x-0! max-md:pointer-coarse:top-auto! max-md:pointer-coarse:bottom-0! max-md:pointer-coarse:transform-none!',
   // `bg-drop/40` is `BACKDROP` (internal/overlay.ts), written out: a class built from a constant is not compiled.
   "max-md:pointer-coarse:before:fixed max-md:pointer-coarse:before:inset-0 max-md:pointer-coarse:before:-z-10 max-md:pointer-coarse:before:bg-drop/40 max-md:pointer-coarse:before:content-['']",
 )
 // design-check-ignore-next-line dimension-value: 85% of host-measured --app-height, matching bottom Sheet height cap
 const PHONE_SHEET_CARD =
-  'max-md:pointer-coarse:max-h-[calc(var(--app-height)*0.85)] max-md:pointer-coarse:w-full max-md:pointer-coarse:overflow-y-auto max-md:pointer-coarse:overscroll-contain max-md:pointer-coarse:rounded-b-none max-md:pointer-coarse:pb-(--safe-area-max-inset-bottom) max-md:pointer-coarse:[&>[data-slot=calendar]]:mx-auto'
+  'max-md:pointer-coarse:max-h-[calc(var(--app-height)*0.85)] max-md:pointer-coarse:w-full max-md:pointer-coarse:max-w-none max-md:pointer-coarse:rounded-b-none max-md:pointer-coarse:pb-(--safe-area-max-inset-bottom) max-md:pointer-coarse:[&>[data-slot=calendar]]:mx-auto'
 
 /** A quick choice above the calendar, as the card takes it: one day, or the two ends of a range. */
 type ShellPick = { label: string; days: readonly CalendarDate[] }
@@ -193,16 +203,17 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
         </DatePicker.Trigger>
         {required ? <span id={requirement} hidden>{toolkit.common.required ?? DEFAULT_WORDS.common.required}</span> : null}
       </DatePicker.Control>
-      <OverlayPortal>
+      <PresentOverlayPortal>
         <DatePicker.Positioner data-slot="date-field-positioner" className={PHONE_SHEET}>
           <DatePicker.Content
             ref={entered}
             data-slot="date-field-content"
+            onFocus={revealDateFocus}
             // Esc closes the card (Ark hears it first, on the document): it must not go on to the sheet that holds the field.
             onKeyDown={(e) => {
               if (e.key === 'Escape') e.stopPropagation()
             }}
-            className={cn('relative w-fit origin-(--transform-origin) rounded-lg bg-popover text-popover-foreground shadow-lg outline-hidden', PHONE_SHEET_CARD)}
+            className={cn('relative max-h-(--available-height) w-fit max-w-(--available-width) origin-(--transform-origin) overflow-auto overscroll-contain rounded-lg bg-popover text-popover-foreground shadow-lg outline-hidden', PHONE_SHEET_CARD)}
           >
             {allowedPicks?.length ? (
               <Picks
@@ -221,7 +232,7 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
             {children}
           </DatePicker.Content>
         </DatePicker.Positioner>
-      </OverlayPortal>
+      </PresentOverlayPortal>
     </DatePicker.Root>
   )
 }

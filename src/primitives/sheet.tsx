@@ -14,7 +14,7 @@ import { useMotionAllowed } from "../internal/motion"
 import { useInteraction } from "../internal/interaction"
 import { BACKDROP, inFloatingOverlay, inTitleBar, inToasts, keepWindowOpen, leaveEscape } from "../internal/overlay"
 import { useMergedRef } from "../lib/refs"
-import { OverlayPortal } from "../internal/portal"
+import { PresentOverlayPortal } from "../internal/portal"
 
 type SheetSide = "top" | "right" | "bottom" | "left"
 
@@ -235,12 +235,8 @@ function SheetClose({ ...props }: React.ComponentProps<typeof SheetPrimitive.Clo
   return <SheetPrimitive.CloseTrigger data-slot="sheet-close" {...props} />
 }
 
-function SheetPortal({ children, container }: { children: React.ReactNode; container?: HTMLElement | null | undefined }) {
-  return <OverlayPortal container={container}>{children}</OverlayPortal>
-}
-
 function SheetOverlay({ className, ...props }: React.ComponentProps<typeof SheetPrimitive.Backdrop>) {
-  return <SheetPrimitive.Backdrop data-slot="sheet-overlay" className={cn("fixed inset-0 z-50", BACKDROP, className)} {...props} />
+  return <SheetPrimitive.Backdrop data-slot="sheet-overlay" className={cn("pointer-events-auto fixed inset-0", BACKDROP, className)} {...props} />
 }
 
 type SheetContentProps = React.ComponentProps<typeof SheetPrimitive.Content> & {
@@ -347,13 +343,13 @@ function SheetContent({
   const popupRef = useMergedRef(register, ref, surface)
 
   return (
-    <SheetPortal>
+    <PresentOverlayPortal>
       {modal ? <SheetOverlay data-surface-motion={motion} /> : null}
       {/* Non-modal: the viewport still places the sheet, but only the sheet takes the pointer. */}
       <SheetPrimitive.Positioner
         data-slot="sheet-viewport"
         data-modal={modal ? undefined : "false"}
-        className={cn("fixed inset-0 z-50 flex", !modal && "pointer-events-none", VIEWPORT_SIDE_CLASS[side])}
+        className={cn("fixed inset-0 flex", !modal && "pointer-events-none", VIEWPORT_SIDE_CLASS[side])}
       >
         <SheetPrimitive.Content
           ref={popupRef}
@@ -405,7 +401,7 @@ function SheetContent({
           )}
         </SheetPrimitive.Content>
       </SheetPrimitive.Positioner>
-    </SheetPortal>
+    </PresentOverlayPortal>
   )
 }
 

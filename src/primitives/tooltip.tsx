@@ -14,7 +14,7 @@ import { cn } from "../lib/utils"
 import { KEY_CAP, KEY_CAP_IN_TEXT } from "./kbd"
 import { useEntrance } from "../internal/motion"
 import { MOTION_TIMING } from "../internal/motion-registry"
-import { OverlayPortal } from "../internal/portal"
+import { PresentOverlayPortal } from "../internal/portal"
 import { isBackEscape } from "../internal/overlay"
 import { SharedTriggerIdContext } from "../internal/trigger-id"
 
@@ -98,8 +98,8 @@ function Tooltip({ label, shortcut, children, side = "bottom", sideOffset = 6, d
       <ark.button ref={trigger} asChild {...triggerProps}>
         {children}
       </ark.button>
-      <OverlayPortal>
-        <TooltipPrimitive.Positioner data-slot="tooltip-positioner" className="pointer-events-none z-50 outline-none">
+      <PresentOverlayPortal kind="hint">
+        <TooltipPrimitive.Positioner data-slot="tooltip-positioner" className="pointer-events-none outline-none">
           <TooltipPrimitive.Content
             data-slot="tooltip-content"
             aria-hidden="true"
@@ -117,7 +117,7 @@ function Tooltip({ label, shortcut, children, side = "bottom", sideOffset = 6, d
             ) : null}
           </TooltipPrimitive.Content>
         </TooltipPrimitive.Positioner>
-      </OverlayPortal>
+      </PresentOverlayPortal>
     </TooltipPrimitive.RootProvider>
   )
 }

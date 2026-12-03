@@ -93,9 +93,12 @@ function FormField({ label, help, error, required, id, animated, className, chil
       data-invalid={hasError || undefined}
       data-error-recoil={recoiling ? "" : undefined}
       data-error-motion={recoiling && motionAllowed ? "" : undefined}
-      // With an error the box under the control says what is wrong: the control keeps its own border, not a red one
-      // (the control border under a theme with strong control borders, `ThemeDef.controls`).
-      className={cn("flex flex-col gap-1.5 [&[data-invalid]_[aria-invalid=true]]:border-line [[data-controls=strong]_&[data-invalid]_[aria-invalid=true]]:border-input", className)}
+      // The note announces the error. Keep the outline border and the quiet variant's transparent border.
+      className={cn(
+        "flex flex-col gap-1.5 [&[data-invalid]_[aria-invalid=true]]:border-input",
+        "[&[data-invalid]_[data-variant=quiet][aria-invalid=true]]:border-transparent [&[data-invalid]_[data-variant=quiet]_[aria-invalid=true]]:border-transparent",
+        className,
+      )}
     >
       <label id={labelId} data-slot="field-label" htmlFor={controlId} className="flex items-center gap-0.5 text-start text-sm font-medium text-ink select-none">
         {label}

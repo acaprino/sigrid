@@ -1,6 +1,6 @@
 /*
  * @acaprino/sigrid: every design token with its value. Written from the source by scripts/tokens.mjs (do not edit it:
- * run `node scripts/tokens.mjs`; test/tokens-doc.test.ts fails when it is behind). A reference, not a stylesheet the
+ * run `node scripts/tokens.mjs`). A reference, not a stylesheet the
  * package loads: the live sources are src/styles/theme.css, src/theme-engine.ts, src/density.ts and
  * src/internal/motion-impl.tsx.
  * The colours are those of the gray baseline (`BASE_THEME`), the first paint of src/styles/theme.css. An app passes its
@@ -48,7 +48,7 @@
   --color-info-soft: #e1e6ed;
   --color-highlight: #ffe38a; /* behind a match inside a text, with the ink on it */
   --color-border: #dedede;
-  --color-input: #898989; /* control borders, at least 3:1 */
+  --color-input: #838383; /* control borders, at least 3:1 */
   --color-ring: #1f1f1f; /* the focus ring: the accent as text */
   --color-selected: #e6e6e6; /* the selection tint */
   --color-selected-ink: #161616;
@@ -175,20 +175,20 @@
   --icon-cap: round;
   --icon-join: round;
   --border-width: 1px;
-  --elevation-xs: 0 1px 2px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 2px 5px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
-  --elevation-sm: 0 1px 2px color-mix(in srgb, var(--color-drop) 9%, transparent), 0 3px 8px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
-  --elevation-md: 0 1px 2px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 6px 14px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 16px 32px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 9%, transparent);
-  --elevation-lg: 0 2px 4px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 10px 20px color-mix(in srgb, var(--color-drop) 12%, transparent), 0 24px 48px color-mix(in srgb, var(--color-drop) 14%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 10%, transparent);
-  --elevation-float: 0 2px 4px color-mix(in srgb, var(--color-drop) 9%, transparent), 0 12px 24px color-mix(in srgb, var(--color-drop) 14%, transparent), 0 28px 56px color-mix(in srgb, var(--color-drop) 18%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 10%, transparent);
+  --elevation-xs: var(--elevation-light-xs);
+  --elevation-sm: var(--elevation-light-sm);
+  --elevation-md: var(--elevation-light-md);
+  --elevation-lg: var(--elevation-light-lg);
+  --elevation-float: var(--elevation-light-float);
   --primary-edge: none;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --elevation-xs: 0 1px 2px color-mix(in srgb, var(--color-drop) 45%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 12%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent);
-    --elevation-sm: 0 2px 6px color-mix(in srgb, var(--color-drop) 50%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 13%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent);
-    --elevation-md: 0 2px 6px color-mix(in srgb, var(--color-drop) 40%, transparent), 0 8px 20px color-mix(in srgb, var(--color-drop) 55%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 16%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent);
-    --elevation-lg: 0 4px 12px color-mix(in srgb, var(--color-drop) 45%, transparent), 0 16px 36px color-mix(in srgb, var(--color-drop) 65%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 14%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 9%, transparent);
-    --elevation-float: 0 6px 16px color-mix(in srgb, var(--color-drop) 50%, transparent), 0 24px 48px color-mix(in srgb, var(--color-drop) 70%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 16%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent);
+    --elevation-xs: var(--elevation-dark-xs);
+    --elevation-sm: var(--elevation-dark-sm);
+    --elevation-md: var(--elevation-dark-md);
+    --elevation-lg: var(--elevation-dark-lg);
+    --elevation-float: var(--elevation-dark-float);
   }
 }
 
@@ -233,7 +233,17 @@
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   --breakpoint-md: 860px;
 }
-:root, :host {
+:where(:root, :host, [data-scheme], [style*="--elevation-xs"]) {
+  --elevation-light-xs: 0 1px 2px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 2px 5px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
+  --elevation-light-sm: 0 1px 2px color-mix(in srgb, var(--color-drop) 9%, transparent), 0 3px 8px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
+  --elevation-light-md: 0 1px 2px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 6px 14px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 16px 32px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 9%, transparent);
+  --elevation-light-lg: 0 2px 4px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 10px 20px color-mix(in srgb, var(--color-drop) 12%, transparent), 0 24px 48px color-mix(in srgb, var(--color-drop) 14%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 10%, transparent);
+  --elevation-light-float: 0 2px 4px color-mix(in srgb, var(--color-drop) 9%, transparent), 0 12px 24px color-mix(in srgb, var(--color-drop) 14%, transparent), 0 28px 56px color-mix(in srgb, var(--color-drop) 18%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 10%, transparent);
+  --elevation-dark-xs: 0 1px 2px color-mix(in srgb, var(--color-drop) 45%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 12%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent);
+  --elevation-dark-sm: 0 2px 6px color-mix(in srgb, var(--color-drop) 50%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 13%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent);
+  --elevation-dark-md: 0 2px 6px color-mix(in srgb, var(--color-drop) 40%, transparent), 0 8px 20px color-mix(in srgb, var(--color-drop) 55%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 16%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent);
+  --elevation-dark-lg: 0 4px 12px color-mix(in srgb, var(--color-drop) 45%, transparent), 0 16px 36px color-mix(in srgb, var(--color-drop) 65%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 14%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 9%, transparent);
+  --elevation-dark-float: 0 6px 16px color-mix(in srgb, var(--color-drop) 50%, transparent), 0 24px 48px color-mix(in srgb, var(--color-drop) 70%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 16%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent);
   --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
   --image-outline: color-mix(in srgb, var(--color-ink) 10%, transparent);
 }
@@ -265,6 +275,14 @@
 }
 :where(:root, [data-density]) {
   --titlebar-height: calc(var(--control-sm) + 1rem);
+}
+:root, :host {
+  --sigrid-z-frame-overlay: 40;
+  --sigrid-z-overlay: 50;
+  --sigrid-z-notice: 1000;
+}
+[data-sigrid-portal] {
+  --sigrid-layer-base: calc(var(--sigrid-z-overlay) + 3 * var(--sigrid-layer-index, 0));
 }
 :where(:root:not([data-scheme]), [data-scheme="light"]) {
   --tag-1-bg: #fde8e4;
@@ -440,7 +458,8 @@
   --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
   --image-outline: color-mix(in srgb, var(--color-ink) 10%, transparent);
 }
-[data-slot="card"] {
+:where( [data-slot="card"], [data-slot="graph-view-bar"], [data-picker-surface], [data-slot="command-palette"], [data-slot="rich-text"], [data-slot="file-drop"], [data-scope="toast"][data-part="root"], [data-slot="choice-card"], [data-slot="message"][data-from="user"] [data-slot="message-body"], [data-slot="chart-tooltip"], [data-slot="heatmap-tooltip"], [data-slot="graph-words"], [data-slot="attachment-item"], [data-slot="color-match-sample"], [data-slot="prompt-input"], [data-slot="popover-content"], [data-slot="metric"], [data-slot="note"], [data-slot="swipe-deck-card"], [data-slot="swipe-deck-next"], [data-slot="swipe-deck-back"], [data-slot="card-carousel-card"], [data-slot="date-field-content"], [data-slot="dialog-content"] ) {
+  --surface-inner-radius: var(--radius-md, 4px);
   --surface-pad: 1rem;
 }
 [data-slot="card"][data-pad="xs"] {
@@ -466,6 +485,33 @@
 }
 [data-slot="card"][data-pad="4xl"] {
   --surface-pad: 4rem;
+}
+[data-slot="graph-view-bar"] {
+  --surface-pad: 2px;
+}
+:is([data-picker-surface], [data-slot="command-palette"], [data-slot="rich-text"]) {
+  --surface-pad: 0.25rem;
+}
+:is([data-slot="file-drop"], [data-scope="toast"][data-part="root"], [data-slot="choice-card"], [data-slot="message"][data-from="user"] [data-slot="message-body"]) {
+  --surface-pad: 0.5rem;
+}
+:is([data-slot="chart-tooltip"], [data-slot="heatmap-tooltip"], [data-slot="graph-words"]) {
+  --surface-inner-radius: var(--radius-sm, 2px);
+  --surface-pad: 0.5rem;
+}
+[data-slot="attachment-item"] {
+  --surface-pad: 0.625rem;
+}
+[data-slot="color-match-sample"] {
+  --surface-pad: 0.75rem;
+}
+[data-slot="prompt-input"] {
+  --surface-pad: var(--pad-xs, 8px);
+}
+@media (width >= 860px) {
+  [data-slot="dialog-content"] {
+    --surface-pad: 1.5rem;
+  }
 }
 [data-slot="toggle-group"] {
   --segment-size: var(--control-md);
@@ -682,6 +728,16 @@
 @media (prefers-reduced-motion: no-preference) {
   :where(:root[data-motion]) :where([data-slot="tooltip-content"]) {
     --surface-ms: var(--motion-t-tooltip);
+  }
+}
+@media (forced-colors: none) and (prefers-reduced-transparency: no-preference) {
+  :where([data-theme], [data-sigrid-portal][data-scheme]) {
+    --glass-overlay-background: initial;
+  }
+}
+@media (forced-colors: none) and (prefers-reduced-transparency: no-preference) {
+  :where([data-material="glass"][data-float="glass"]) {
+    --glass-overlay-background: var(--glass-float, var(--color-raised));
   }
 }
 :root {

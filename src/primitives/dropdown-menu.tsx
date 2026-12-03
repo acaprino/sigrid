@@ -15,7 +15,7 @@ import { KEY_CAP } from "./kbd"
 import { GROUP_LABEL, LIST_CARD, LIST_ROW, ROW_POPUP_OPEN } from "../lib/rows"
 import { useEntrance } from "../internal/motion"
 import { useMergedRef } from "../lib/refs"
-import { OverlayPortal } from "../internal/portal"
+import { OverlayPortal, PresentOverlayPortal } from "../internal/portal"
 import { SharedTriggerIdContext } from "../internal/trigger-id"
 import { Tooltip } from "./tooltip"
 
@@ -279,10 +279,11 @@ function DropdownMenuContent({
     }
   })
   return (
-    <OverlayPortal>
-      <Menu.Positioner data-slot="dropdown-menu-positioner" className="z-50 outline-none">
+    <PresentOverlayPortal>
+      <Menu.Positioner data-slot="dropdown-menu-positioner" className="outline-none">
         <Menu.Content
           data-slot="dropdown-menu-content"
+          data-picker-surface=""
           ref={refs}
           className={cn(CARD, className)}
           {...props}
@@ -299,7 +300,7 @@ function DropdownMenuContent({
           }}
         />
       </Menu.Positioner>
-    </OverlayPortal>
+    </PresentOverlayPortal>
   )
 }
 
@@ -535,10 +536,11 @@ function DropdownMenuSubContent({
     setConfig?.({ side: "right", align: "start", sideOffset })
   }, [setConfig, sideOffset])
   return (
-    <OverlayPortal>
-      <Menu.Positioner data-slot="dropdown-menu-sub-positioner" className="z-50 outline-none">
+    <PresentOverlayPortal>
+      <Menu.Positioner data-slot="dropdown-menu-sub-positioner" className="outline-none">
         <Menu.Content
           data-slot="dropdown-menu-sub-content"
+          data-picker-surface=""
           className={cn(CARD, className)}
           {...props}
           onFocus={(event) => {
@@ -547,7 +549,7 @@ function DropdownMenuSubContent({
           }}
         />
       </Menu.Positioner>
-    </OverlayPortal>
+    </PresentOverlayPortal>
   )
 }
 

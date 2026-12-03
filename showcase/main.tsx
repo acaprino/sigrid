@@ -46,6 +46,8 @@ import { Schedules } from './schedule'
 import { CodeViews, Terminals } from './terminal-code'
 import { LayoutParts } from './layout-parts'
 import { HoverCardExample, MenubarExample, SearchableSelectExample } from './interaction-examples'
+import { DialogClose, DialogContent, DialogRoot, DialogTitle, DialogTrigger } from '../src/primitives'
+import { SearchableSelect } from '../src/components'
 import { Workspaces } from './workspace'
 import { HoverFollow, PopoverAnchor, type DialogWidth, type SheetWidth } from '../src/primitives'
 import { APP_SHELL_STEPS, ContentSplit, SplitPane } from '../src/layout'
@@ -3720,6 +3722,7 @@ function MotionSurfaces({ animated }: { animated: boolean }) {
   const [choice, setChoice] = React.useState('week')
   const [person, setPerson] = React.useState<string | null>(null)
   const [day, setDay] = React.useState<string | null>(null)
+  const [due, setDue] = React.useState<string | null>(null)
   return (
     <Section id="motion-surfaces" title="Opening and closing" note="Open and close the popover in quick succession to see it reverse direction. Use Escape, a press outside, or the close button to dismiss a surface.">
       <Row label="a window and two sheets">
@@ -3739,6 +3742,9 @@ function MotionSurfaces({ animated }: { animated: boolean }) {
               <SheetTitle>A sheet</SheetTitle>
               <SheetDescription>It comes from its edge and goes back to it.</SheetDescription>
             </SheetHeader>
+            <FormField label="Due date">
+              <DateField value={due} onChange={setDue} animated={animated} />
+            </FormField>
           </SheetContent>
         </Sheet>
       </Row>
@@ -4198,6 +4204,49 @@ function Notices({ animated }: { animated: boolean }) {
   )
 }
 
+function NonModalDialogExample() {
+  const [ready, setReady] = React.useState(false)
+  return (
+    <Row label="Keep the page available">
+      <DialogRoot modal={false}>
+        <DialogTrigger asChild><Button variant="outline">Open a non-modal dialog</Button></DialogTrigger>
+        <DialogContent>
+          <DialogTitle>Folder information</DialogTitle>
+          <Text variant="muted">Keep this open while you mark the folder ready.</Text>
+          <DialogClose asChild><Button variant="outline">Done</Button></DialogClose>
+        </DialogContent>
+      </DialogRoot>
+      <Button variant="ghost" aria-pressed={ready} onClick={() => setReady(!ready)}>Mark folder ready</Button>
+    </Row>
+  )
+}
+
+const ASSIGNMENT_PROJECTS = [
+  { value: 'archive', label: 'Archive' },
+  { value: 'contracts', label: 'Contracts' },
+]
+
+function ThemedDialogExample() {
+  const scope = React.useRef<HTMLDivElement>(null)
+  const [project, setProject] = React.useState<string | null>(null)
+  React.useLayoutEffect(() => {
+    if (scope.current) applyTheme(scope.current, { theme: { ...BASE_THEME, shape: 'round' }, scheme: 'dark' })
+  }, [])
+  return (
+    <Row label="Search inside a dialog with its own theme">
+      <div ref={scope} className="rounded-lg bg-paper p-2 text-ink">
+        <DialogRoot>
+          <DialogTrigger asChild><Button variant="outline">Assign to project</Button></DialogTrigger>
+          <DialogContent>
+            <DialogTitle>Project assignment</DialogTitle>
+            <SearchableSelect aria-label="Project" options={ASSIGNMENT_PROJECTS} value={project} onValueChange={setProject} />
+          </DialogContent>
+        </DialogRoot>
+      </div>
+    </Row>
+  )
+}
+
 function Dialogs() {
   const [dialog, setDialog] = React.useState(isOpenDemo('dialog'))
   const [drawer, setDrawer] = React.useState(isOpenDemo('drawer'))
@@ -4274,6 +4323,8 @@ function Dialogs() {
           <Swatches value={COLORS[10]} onChange={() => {}} />
         </div>
       </Dialog>
+      <NonModalDialogExample />
+      <ThemedDialogExample />
       <Cluster>
         <See view="primitives" id="sheet">See Sheet</See>
         <See view="assemblies" id="attachment-viewer">See AttachmentViewer</See>

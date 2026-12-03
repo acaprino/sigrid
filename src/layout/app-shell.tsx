@@ -80,7 +80,7 @@ import { FOCUS_RING, FOCUS_RING_INSET } from "../lib/focus"
 import { useAppHeight, visibleHeight } from "../internal/app-height"
 import { BOTTOM_BAR_ROOM_VAR } from "../internal/overlay"
 import { useWords } from "../words"
-import { PortalContainerProvider, usePortalContainer } from "../internal/portal-container"
+import { FramePortalContainerProvider } from "../internal/portal-container"
 import { DirectionProvider } from "../internal/direction"
 import { Sheet, SheetContent, SheetTitle } from "../primitives/sheet"
 import { Button, QUIET_ICON } from "../primitives/button"
@@ -393,8 +393,6 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
     return () => doc.removeEventListener("keydown", listen, { capture: true })
   }, [])
   const [overlays, setOverlays] = React.useState<HTMLDivElement | null>(null)
-  // Until the layer is there (the first render), the overlays go where they would have gone without the frame.
-  const outer = usePortalContainer() ?? null
   const sheet = frame === "sheet"
   // The sheet has its corner and its start edge only where a sidebar lies beside it.
   const beside = Boolean(sidebar) && layout.sidebar !== "drawer"
@@ -553,7 +551,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
       {unified ? band : titleBar}
       <div data-slot="app-shell-below" className="relative flex min-h-0 flex-1 flex-col">
         {below}
-        {desktop ? <div ref={setOverlays} data-slot="app-shell-overlays" className="pointer-events-none absolute inset-0 z-40" /> : null}
+        {desktop ? <div ref={setOverlays} data-slot="app-shell-overlays" className="pointer-events-none absolute inset-0" /> : null}
       </div>
     </>
   )
@@ -629,7 +627,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
           {words.shell.skip}
         </a>
         {/* The provider is there from the first render, with or without its layer: the frame is never mounted twice. */}
-        {desktop ? <PortalContainerProvider container={overlays ?? outer}>{regions}</PortalContainerProvider> : regions}
+        {desktop ? <FramePortalContainerProvider container={overlays}>{regions}</FramePortalContainerProvider> : regions}
       </div>
       </UnifiedShellContext.Provider>
       </ContentContext.Provider>

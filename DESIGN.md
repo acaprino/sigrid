@@ -67,7 +67,7 @@ x-zsd:
       - Data colours as filled blocks.
     preserve:
       - "Park UI controls: 36px normal (40px large), 14px text; light sidebar default, dark column optional."
-      - "Checkbox/radio/switch borders >=3:1; fields and outline buttons use divider (3:1 if `controls` strong)."
+      - "Outline fields and checkbox/radio/switch borders use the 3:1 control border. Outline buttons use the divider, or the control border when `controls` is strong."
       - "Toasts: inverted column (max 10, newest bottom, errors persist until closed)."
       - "Motion: named registry movements, Fluent 2 tweens, calm/lively springs, gesture/live-data only, works when off."
       - "Colours: engine only (Park/Radix 12-step target), with opaque pressed tokens (`primary-active`, `destructive-hover/active`)."
@@ -145,9 +145,10 @@ x-zsd:
     stroke: 1.75
     cap: round
   layers:
-    tooltip: 50
+    frame-overlay: 40
     overlay: 50
-    toasts: 70
+    overlay-step: 3
+    toasts: 1000
   density:
     compact: "controls 32/28/24px, pads 10/8/6px, row 32px, row-pad 4px"
     large: "controls 40/36/32px, pads 14/12/10px, row 48px, row-pad 12px"
@@ -469,8 +470,8 @@ Read `docs/component-inventory.md` and `docs/tokens.css` before a UI change; `np
 - `surface-popover`: Menus, select lists, popovers, date cards, dragged tiles.
 - `text-soft`: Secondary text and plain button label.
 - `text-muted`: Placeholders, descriptions, metadata and key hints (4.5:1).
-- `divider`: Lines and border of inputs, selects and outline buttons.
-- `control-border`: Checkbox, radio borders and switch track (3:1).
+- `divider`: Decorative lines and the default edge of outline buttons.
+- `control-border`: Outline fields, checkboxes, radio borders and switch tracks (3:1).
 - `destructive`: Destructive text and invalid borders.
 - `destructive-hover`: Opaque hover step of `destructive`.
 - `destructive-active`: Opaque pressed step of `destructive`.
@@ -586,6 +587,7 @@ Use `menu` for menus and select lists, and `menu-item-highlighted` for the item 
 ### Overlay and backdrop
 
 Use `overlay-card` (`L3`) for dialogs, sheets and command palette, `menu` (`L4`) for menus, selects and popovers, and `backdrop` behind modal overlays.
+The desktop shell's overlay host starts below the title bar. The dismissal stack assigns each mounted layer three positions, in order: backdrop, panel, and its tooltip. A new overlay takes the next layer so it can cover everything owned by the earlier one. Notices use the notice layer in the document that owns the window.
 
 ### Tooltip
 
@@ -625,7 +627,7 @@ Thumbnails crop square with empty alt text because the row names them.
 
 ## Accessibility
 
-Every control shows the `x-zsd.accessibility` ring (toast text colour inside inverted toasts). Text holds 4.5:1 and borders/rings 3:1 across all themes. Hidden inputs show focus via their label.
+Every control shows the `x-zsd.accessibility` ring (toast text colour inside inverted toasts). Text holds 4.5:1 across themes. Focus rings and the boundaries that identify outline fields, checkboxes, radios and switches hold 3:1. Outline buttons are identified by their text or icon. Their decorative border also reaches 3:1 when `controls` is strong. Hidden inputs show focus via their label.
 
 ### Review checks
 

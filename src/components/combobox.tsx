@@ -14,7 +14,7 @@ import { Check } from "../internal/sigrid-icons"
 import { Icon } from "../icons"
 import { cn } from "../lib/utils"
 import { useEntrance } from "../internal/motion"
-import { OverlayPortal } from "../internal/portal"
+import { PresentOverlayPortal } from "../internal/portal"
 import { useMergedRef } from "../lib/refs"
 import { useWords } from "../words"
 import { FOCUS_FIELD } from "../lib/focus"
@@ -226,11 +226,12 @@ function Combobox<O extends ComboboxOption = ComboboxOption>({
           <Icon name="chevronDown" className="size-4" />
         </ComboboxPrimitive.Trigger>
       </ComboboxPrimitive.Control>
-      <OverlayPortal>
-        <ComboboxPrimitive.Positioner className="z-50">
+      <PresentOverlayPortal>
+        <ComboboxPrimitive.Positioner>
           <ComboboxPrimitive.Content
             ref={mergedContentRef}
             data-slot="combobox-content"
+            data-picker-surface=""
             aria-busy={loading || undefined}
             className={LIST_CARD}
           >
@@ -242,7 +243,7 @@ function Combobox<O extends ComboboxOption = ComboboxOption>({
             {available.map((option) => <ComboboxOptionRow key={option.value} option={option} slot="combobox-item" />)}
           </ComboboxPrimitive.Content>
         </ComboboxPrimitive.Positioner>
-      </OverlayPortal>
+      </PresentOverlayPortal>
     </ComboboxPrimitive.Root>
   )
 }

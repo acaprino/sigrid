@@ -3,16 +3,8 @@
 // these parts and add what is their own. The focus ring is in `focus.ts` (`FOCUS_FIELD` and its forms). Tailwind reads
 // the classes as they are written here, so a part with a variant is a constant of its own, in each form it is used.
 
-/**
- * Under a theme that asks for strong control borders (`ThemeDef.controls: 'strong'`, `data-controls="strong"` on the
- * root): the control border (`input`, 3:1) in place of the light divider, on fields and on the outline button. The
- * one approved exception to the light divider of 2026-11-22 (the owner, 2026-11-24), off unless the theme asks.
- * `:where()` keeps it as weak as the divider it replaces, so the invalid red and every state still win over it.
- */
-export const STRONG_BORDER = '[:where([data-controls=strong])_&]:border-input'
-
-/** The surface: l2 corners, the light divider border (as an outline button) and no fill; the control border under `controls: 'strong'`. */
-export const FIELD_SURFACE = `rounded-md border border-line bg-transparent ${STRONG_BORDER}`
+/** An outline field has l2 corners, no fill, and the 3:1 control border that identifies the input area. */
+export const FIELD_SURFACE = 'rounded-md border border-input bg-transparent'
 
 /** The height of a one-line field: the density token on desktop, at least 44px for touch. */
 export const FIELD_HEIGHT = 'h-(--control-md) pointer-coarse:min-h-11'
@@ -34,16 +26,16 @@ export const PICKER_QUIET = 'rounded-md border border-transparent bg-transparent
 export const FIELD_TEXT = 'text-sm pointer-coarse:text-base placeholder:text-muted-foreground'
 
 /**
- * Under the pointer the border goes one step darker (the field answers before it is pressed); invalid, it is the
- * destructive colour and stays so. For the element that carries `aria-invalid` itself.
+ * The border takes the stronger muted ink under the pointer and the destructive colour when invalid.
+ * For the element that carries `aria-invalid` itself.
  */
-export const FIELD_HOVER = 'not-aria-invalid:hover:border-input aria-invalid:border-destructive'
+export const FIELD_HOVER = 'not-aria-invalid:hover:border-ink-mute aria-invalid:border-destructive'
 
 /**
  * The same for a field made of several parts, which says it is invalid with `data-invalid` on its frame and off with
  * `data-disabled` (an off field does not answer the pointer).
  */
-export const FIELD_HOVER_DATA = 'not-data-invalid:not-data-disabled:hover:border-input data-invalid:border-destructive'
+export const FIELD_HOVER_DATA = 'not-data-invalid:not-data-disabled:hover:border-ink-mute data-invalid:border-destructive'
 
 /** Off: half opacity, and no pointer (no hover, no press). For a native control that is `disabled`. */
 export const FIELD_OFF = 'disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50'
@@ -70,7 +62,6 @@ export const FIELD_QUIET_RADIUS = 'rounded-full'
  *   is not an elevation (R4 keeps those for what is raised), and in dark it is next to nothing, as the drop is there.
  * - In focus the fill gives way to the page and the shade goes: the field is where the user writes, with the ring
  *   of every field (`FOCUS_FIELD`), which follows its round ends.
- * - Under the pointer the light divider shows; a theme's strong control border does not apply to it; invalid, it is
- *   the destructive colour.
+ * - Under the pointer the light divider shows; invalid, the border is the destructive colour.
  */
-export const FIELD_QUIET = `${FIELD_QUIET_RADIUS} border-transparent bg-ink/6 inset-shadow-xs inset-shadow-drop/7 focus:bg-paper focus:inset-shadow-none [:where([data-controls=strong])_&]:border-transparent not-aria-invalid:hover:border-line`
+export const FIELD_QUIET = `${FIELD_QUIET_RADIUS} border-transparent bg-ink/6 inset-shadow-xs inset-shadow-drop/7 focus:bg-paper focus:inset-shadow-none not-aria-invalid:hover:border-line`

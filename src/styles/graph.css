@@ -57,7 +57,7 @@
 /* The small map is a raised surface: a shadow, no border (R4). */
 .react-flow__minimap {
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--elevation-sm);
   overflow: hidden;
 }
 

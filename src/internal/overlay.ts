@@ -31,8 +31,8 @@ export const TOASTS_ATTR = 'data-toasts'
  */
 export const BACKDROP = 'bg-drop/40'
 
-/** The layer of notices: above every backdrop and sheet (windows use `z-50`), even when a modal is open. */
-export const TOASTS_LAYER = 'z-[70]'
+/** The layer of notices, above interactive overlays even when a modal is open. */
+export const TOASTS_LAYER = 'z-(--sigrid-z-notice)'
 
 /**
  * The space the stack of notices takes at the bottom (its height and the 16px from below), written by `Toasts` on the
@@ -69,7 +69,7 @@ export const inToasts = (target: EventTarget | null | undefined): boolean => tar
 export const inFloatingOverlay = (target: EventTarget | null | undefined): boolean =>
   target instanceof Element &&
   target.closest(
-    '[data-slot="select-content"], [data-slot="combobox-content"], [data-slot="searchable-select-content"], [data-slot="chips-suggestions"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="context-menu"], [data-slot="popover-content"], [data-slot="date-field-content"], [data-slot="tooltip-content"]',
+    '[data-picker-surface], [data-slot="context-menu"], [data-slot="popover-content"], [data-slot="date-field-content"], [data-slot="tooltip-content"]',
   ) !== null
 
 /**
