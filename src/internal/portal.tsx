@@ -27,17 +27,60 @@ function ancestors(element: Element): Element[] {
   return result
 }
 
-function syncTheme(source: Element, host: HTMLElement, scope: Element[]) {
-  const style = source.ownerDocument.defaultView?.getComputedStyle(source)
-  const target = parentScope(host) ?? host.ownerDocument.documentElement
-  const targetStyle = target.ownerDocument.defaultView?.getComputedStyle(target)
-  if (!style || !targetStyle) return
+function inlineStyle(element: Element): CSSStyleDeclaration | null {
+  const style = (element as Partial<ElementCSSInlineStyle>).style
+  return style && style.length > 0 ? style : null
+}
 
-  const direction = style.direction
-  const variables = THEME_VARIABLES.map((name) => {
+function inlineProperty(styles: readonly CSSStyleDeclaration[], name: string): string {
+  for (const style of styles) {
     const value = style.getPropertyValue(name)
-    return [name, value === targetStyle.getPropertyValue(name) ? '' : value] as const
-  })
+    if (value) return value
+  }
+  return ''
+}
+
+function inlineDirection(scope: readonly Element[]): string {
+  for (const element of scope) {
+    const inline = inlineStyle(element)?.direction
+    if (inline === 'rtl' || inline === 'ltr') return inline
+    const attr = element.getAttribute('dir')?.toLowerCase()
+    if (attr === 'rtl' || attr === 'ltr') return attr
+  }
+  return 'ltr'
+}
+
+function hasStyleSheets(source: Element, target: Element, scope: readonly Element[]): boolean {
+  const doc = source.ownerDocument
+  if (doc.styleSheets.length > 0 || (doc.adoptedStyleSheets?.length ?? 0) > 0) return true
+  if (target.getRootNode() !== doc) return true
+  return scope.some((element) => element.getRootNode() !== doc)
+}
+
+function syncTheme(source: Element, host: HTMLElement, scope: Element[]) {
+  const target = parentScope(host) ?? host.ownerDocument.documentElement
+  let direction: string
+  let variables: readonly (readonly [string, string])[]
+  if (hasStyleSheets(source, target, scope)) {
+    const style = source.ownerDocument.defaultView?.getComputedStyle(source)
+    const targetStyle = target.ownerDocument.defaultView?.getComputedStyle(target)
+    if (!style || !targetStyle) return
+    direction = style.direction
+    variables = THEME_VARIABLES.map((name) => {
+      const value = style.getPropertyValue(name)
+      return [name, value === targetStyle.getPropertyValue(name) ? '' : value] as const
+    })
+  } else {
+    // Without author stylesheets, custom properties come only from inline styles along the ancestor chain.
+    // Reading them directly avoids jsdom's O(2^depth) inheritance walk on unset custom properties.
+    const sourceStyles = scope.map(inlineStyle).filter((style): style is CSSStyleDeclaration => style !== null)
+    const targetStyles = ancestors(target).map(inlineStyle).filter((style): style is CSSStyleDeclaration => style !== null)
+    direction = inlineDirection(scope)
+    variables = THEME_VARIABLES.map((name) => {
+      const value = inlineProperty(sourceStyles, name)
+      return [name, value === inlineProperty(targetStyles, name) ? '' : value] as const
+    })
+  }
   const theme = scope.findIndex((element) => element.hasAttribute('data-theme'))
   const modifiers = theme === -1 ? scope : scope.slice(0, theme + 1)
   for (const name of THEME_ATTRIBUTES) {
