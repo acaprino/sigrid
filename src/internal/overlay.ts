@@ -69,7 +69,7 @@ export const inToasts = (target: EventTarget | null | undefined): boolean => tar
 export const inFloatingOverlay = (target: EventTarget | null | undefined): boolean =>
   target instanceof Element &&
   target.closest(
-    '[data-slot="select-content"], [data-slot="combobox-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="context-menu"], [data-slot="popover-content"], [data-slot="date-field-content"], [data-slot="tooltip-content"]',
+    '[data-slot="select-content"], [data-slot="combobox-content"], [data-slot="searchable-select-content"], [data-slot="chips-suggestions"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="context-menu"], [data-slot="popover-content"], [data-slot="date-field-content"], [data-slot="tooltip-content"]',
   ) !== null
 
 /**

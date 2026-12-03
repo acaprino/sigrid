@@ -23,6 +23,7 @@ import { Badge } from '../primitives/badge'
 import { Tooltip } from '../primitives/tooltip'
 import { cn } from '../lib/utils'
 import { useEntrance, useMotionAllowed } from '../internal/motion'
+import { OverlayPortal } from '../internal/portal'
 import { useStagger } from '../internal/stagger'
 import { FOCUS_RING, FOCUS_WITHIN_FIELD } from '../lib/focus'
 import { FIELD_HOVER_DATA, FIELD_SURFACE, FIELD_TEXT } from '../lib/field'
@@ -352,7 +353,7 @@ function SuggestingChips({ id, value, onChange, placeholder, suggestions, onQuer
           outside-press handling when it opens. Not in a portal: it stays inside the sheet that holds the field. */}
       {/* Always given to Ark, which draws it only while open (`lazyMount`, `unmountOnExit`) and keeps it until it has
           left (theme.css): a list taken out here at once could not be seen closing. */}
-      {(
+      <OverlayPortal>
         <Combobox.Positioner className="z-50">
           <Combobox.Content
             ref={enter}
@@ -378,7 +379,7 @@ function SuggestingChips({ id, value, onChange, placeholder, suggestions, onQuer
             ))}
           </Combobox.Content>
         </Combobox.Positioner>
-      )}
+      </OverlayPortal>
     </Combobox.Root>
   )
 }
