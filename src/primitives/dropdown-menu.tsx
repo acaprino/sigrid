@@ -228,6 +228,22 @@ type DropdownMenuContentProps = React.ComponentProps<"div"> & {
   animated?: boolean | undefined
 }
 
+/**
+ * Zag's `focusMenu` schedules a `requestAnimationFrame` on open without cancelling it on close. If the menu closes
+ * before that frame runs (while Presence still keeps the node mounted), the stale frame steals focus into the closing
+ * popup right before unmount and drops focus to `document.body`. Bounce focus back to where it came from.
+ */
+function rejectClosingFocus(event: React.FocusEvent<HTMLDivElement>): boolean {
+  if (event.currentTarget.dataset.state !== "closed") return false
+  const previous = event.relatedTarget
+  if (previous instanceof HTMLElement && previous.isConnected && !event.currentTarget.contains(previous)) {
+    previous.focus({ preventScroll: true })
+  } else if (event.target instanceof HTMLElement) {
+    event.target.blur()
+  }
+  return true
+}
+
 function DropdownMenuContent({
   className,
   align = "center",
@@ -270,6 +286,10 @@ function DropdownMenuContent({
           ref={refs}
           className={cn(CARD, className)}
           {...props}
+          onFocus={(event) => {
+            if (rejectClosingFocus(event)) return
+            props.onFocus?.(event)
+          }}
           onKeyDown={(event) => {
             props.onKeyDown?.(event)
             if (event.key === "Escape" && !event.defaultPrevented && !event.nativeEvent.isComposing) {
@@ -521,6 +541,10 @@ function DropdownMenuSubContent({
           data-slot="dropdown-menu-sub-content"
           className={cn(CARD, className)}
           {...props}
+          onFocus={(event) => {
+            if (rejectClosingFocus(event)) return
+            props.onFocus?.(event)
+          }}
         />
       </Menu.Positioner>
     </OverlayPortal>

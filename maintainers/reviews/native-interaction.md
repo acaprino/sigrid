@@ -17,7 +17,7 @@ Use this guide when reviewing a change to navigation, gestures, overlays, form c
 
 ## Verification
 
-Run the design lint and code checks, all three TypeScript checks, and the Vitest suite. Run `npm run build` and inspect the built CSS where cascade, pointer media queries or motion tokens are involved. Regenerate the catalogue using `npm run agents` after API changes. When the theme engine changes the first-paint values, run the first-paint test with `UPDATE_THEME_CSS=1`, regenerate `docs/tokens.css` using `node scripts/tokens.mjs`, and rerun the checks.
+Run the design lint and code checks, all three TypeScript checks, and `npm test` for the Vitest regressions and Playwright scenarios. Run `npm run build` and inspect the built CSS where cascade, pointer media queries or motion tokens are involved. Regenerate the catalogue using `npm run agents` after API changes. When the theme engine changes the first-paint values, update the light and dark defaults in `src/styles/theme.css`, regenerate `docs/tokens.css` using `node scripts/tokens.mjs`, and check the first paint in the browser.
 
 Use the showcase in a wide viewport and at 390px. Check touch targets, nested light and dark previews, focus and scroll recovery, and drag cancellation. Repeat the native checks on Android WebView and iOS WKWebView before treating simulator or desktop results as device coverage. Include hardware or predictive Back, keyboard opening and closing, pinch zoom, multi-touch and a scrolled bottom sheet.
 

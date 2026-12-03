@@ -1,0 +1,59 @@
+// Product-like flows that cross Sigrid's commands, forms, feedback and navigation.
+import { expect, test } from 'playwright/test'
+
+test('undo restores the completed task to the same list', async ({ page }) => {
+  await page.goto('/?view=prototypes&device=desktop#examples-daylist')
+  const app = page.getByRole('group', { name: 'Daylist live preview' })
+  const task = 'Send the kitchen measurements'
+  const row = app.getByRole('list', { name: 'Other due tasks' }).getByRole('button', { name: new RegExp(task) })
+  await expect(row).toBeVisible()
+  await app.getByRole('checkbox', { name: `Complete “${task}”` }).press('Space')
+  await expect(row).toBeHidden()
+  const notice = app.getByRole('status', { name: 'Notices' })
+  await expect(notice).toContainText(task)
+  await notice.getByRole('button', { name: 'Undo' }).click()
+  await expect(row).toBeVisible()
+})
+
+test('onboarding preserves an answer when stepping back and creates the workspace', async ({ page }) => {
+  await page.goto('/?view=prototypes#examples-field-studio')
+  const app = page.getByRole('group', { name: 'Field Studio live preview' })
+  await app.getByRole('button', { name: /demo account/i }).click()
+  const name = app.getByRole('textbox', { name: 'Workspace name' })
+  await name.fill('Harbor Studio')
+  await name.press('Enter')
+  await expect(app.getByRole('heading', { name: 'Choose a plan' })).toBeFocused()
+  await app.getByRole('button', { name: 'Back', exact: true }).click()
+  await expect(name).toHaveValue('Harbor Studio')
+  await name.press('Enter')
+  await app.getByRole('button', { name: 'Continue' }).click()
+  await app.getByRole('button', { name: 'Create workspace' }).click()
+  await expect(app.getByRole('heading', { name: 'Your workspace is ready' })).toBeFocused()
+  await app.getByRole('button', { name: 'Open workspace' }).click()
+  await expect(app.getByRole('heading', { name: 'Harbor Studio' })).toBeFocused()
+})
+
+test.describe('phone prototype', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  test('cancelling a payment leaves the bill open and confirming it creates a receipt', async ({ page }) => {
+    await page.goto('/?view=prototypes&device=phone#examples-pocket-ledger')
+    const app = page.getByRole('group', { name: 'Pocket Ledger live preview' })
+    await app.getByRole('button', { name: 'Pay', exact: true }).tap()
+    await app.getByRole('button', { name: 'Review payment' }).tap()
+    const pay = app.getByRole('button', { name: 'Pay bill' })
+    await pay.tap()
+    const confirm = page.getByRole('dialog', { name: /^Pay .+ to Northstar Energy\?$/ })
+    await expect(confirm.getByRole('button', { name: 'Cancel' })).toBeFocused()
+    await confirm.getByRole('button', { name: 'Cancel' }).tap()
+    await expect(confirm).toBeHidden()
+    await expect(pay).toBeInViewport()
+
+    await pay.tap()
+    await confirm.getByRole('button', { name: /^Pay / }).tap()
+    const receipt = app.getByRole('region', { name: 'Receipt details' })
+    await expect(receipt).toContainText('NE-4821')
+    await app.getByRole('button', { name: 'Back to Pay' }).tap()
+    await expect(app.getByRole('article', { name: 'Next bill' })).toContainText('City Water')
+  })
+})

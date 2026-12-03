@@ -197,7 +197,7 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
   `Button disabled disabledReason="…"` (never a `<span title>` around it).
 - Sides are logical: `ps-`, `pe-`, `ms-`, `me-`, `start-`, `end-`, `text-start`, `border-s`, never `pl-`, `mr-`,
   `left-`, `text-left`, so a language written from the right mirrors by itself. A physical side only where the side
-  is the meaning (`test/logical-sides.test.ts`).
+  is the meaning.
 - With a finger every control and row is at least 44px and every text field steps up to 16px so iOS never zooms: the
   toolkit's components do it by themselves; a part added to the toolkit does it with `pointer-coarse:min-h-11` and
   `FIELD_TEXT` (`pointer-coarse:text-base`). Solid fills press with opaque tokens (`active:bg-accent-active`,
@@ -273,9 +273,11 @@ Sigrid copied, adapted, integrated or drew inspiration from it. Keep licences an
 [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
 In the repository of the toolkit: `npm run design:lint`, `npm run design:check`, `npm run typecheck`,
-`npm run showcase:typecheck`, `npm run typecheck:test`, `npm test`, `npm run build`. No test checks a class, a measure or
-a colour (the owner, 2026-11-28): a test is for what a part does (keys, focus, values, states, what is announced), and
-the look is checked in a browser, at 390px too. After a change to a component's props or comments run
+`npm run showcase:typecheck`, `npm run typecheck:test`, `npm test`, `npm run build`. Keep at most 100 cases across
+Vitest and Playwright, including parameterized cases and browser projects. Cover user interactions in the showcase,
+with focused Vitest cases for rare regressions and package contracts. Test what a part does (keys, focus, values,
+states, what is announced). Review the appearance in the browser, including at 390px. After a change to a
+component's props or comments run
 `npm run agents`, which writes `agents/` again (a test fails if it is behind); where nothing may be compiled, take `agents/`
 from the artifact `agents` that a failed CI run keeps. A part goes in the folder and the entry of its level
 (`src/primitives`, `src/components`, `src/layout`, `src/assemblies`), imports from no level after it

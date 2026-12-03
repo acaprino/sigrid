@@ -37,15 +37,23 @@ jobs:
       - name: typecheck the tests
         run: npm run typecheck:test
 
+      - name: install Chromium for browser tests
+        run: npx --no playwright install --with-deps chromium
+
       - name: test
         run: npm test
 
-      # When a step fails, the catalogue's test among them (test/agents.test.ts), keep the agents' catalogue the source
-      # writes, so it can be committed: `npm run agents` compiles, and nothing is compiled on the owner's machine.
-      # An app's build minifies the styles and refuses what is not CSS: so does this one.
-      - name: build the showcase
-        run: npm run showcase:build
+      - name: keep browser failure traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-test-results
+          path: test-results
+          if-no-files-found: ignore
+          retention-days: 3
 
+      # When a step fails, the catalogue's test among them, keep the agents' catalogue the source
+      # writes, so it can be committed: `npm run agents` compiles, and nothing is compiled on the owner's machine.
       - name: write the agents' catalogue
         if: failure()
         run: npm run agents

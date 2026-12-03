@@ -625,7 +625,7 @@ Thumbnails crop square with empty alt text because the row names them.
 
 ## Accessibility
 
-Every control shows the `x-zsd.accessibility` ring (toast text colour inside inverted toasts). Text holds 4.5:1 and borders/rings 3:1 across all themes (`test/contrast.test.ts`, `test/theme-engine.test.ts`). Hidden inputs show focus via their label.
+Every control shows the `x-zsd.accessibility` ring (toast text colour inside inverted toasts). Text holds 4.5:1 and borders/rings 3:1 across all themes. Hidden inputs show focus via their label.
 
 ### Review checks
 

@@ -148,7 +148,7 @@ to `@acaprino/sigrid`. Point local dependencies and Tailwind source paths at you
 
 The [component provenance register](docs/component-provenance.md) links each documented design influence or
 adaptation to its original source and Sigrid implementation. The [third-party notices](THIRD_PARTY.md) record
-versions and licences and are checked by `test/provenance.test.ts`.
+versions and licences.
 
 ## Density
 
@@ -1333,9 +1333,8 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
     style and no element of its own, so it passes `sigrid-check` with `own-class` on), in a project
     that runs in a browser as it is (Vite, Tailwind, the entry file with the look) and as a native app in Tauri after
     the steps of its README (the window's bar and buttons, the browser's keys taken away, the safe areas of a phone).
-    `test/editor-export.test.ts` type-checks that source against the toolkit, for the apps the editor starts from and
-    for one that holds every component in every setting, and fails on a class, a style or an element of its own in it
-    or in the examples written from it for agents (`agents/examples`). The app can also be saved as data and opened again.
+    `test/editor-export.test.ts` type-checks that source against the toolkit for the editor's starter apps and a
+    fixture covering the component catalogue. The app can also be saved as data and opened again.
   - The inspector holds the component chosen, the screen, the app and the look: everything the toolkit lets an app
     configure (scheme, the theme's two colours, the tone of the accents, the corner shape, the font, the density and
     each of its measures, motion; the icons are Sigrid's one set, not a choice). What is made is kept in the browser.
@@ -1345,10 +1344,9 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
     is itself an app in the one frame. Its pieces are in `showcase/editor/`.
 - Checks: `npm run design:lint` (DESIGN.md is valid) and `npm run design:check` (the code uses no colour, palette
   class, arbitrary size, font or effect that DESIGN.md does not permit; config `design-check.config.json`, accepted
-  findings in `design-check.known.json`) use the copy of the tool in `tools/zero-slop-design/` (v0.2.1, MIT); the
-  scale classes they do not read (text sizes, radii, shadows, weights, icons, border with shadow, boxed key hints,
-  loops and effects) are checked against DESIGN.md by `test/design-rules.test.ts`. CI runs both (`.github/workflows/ci.yml`,
-  job `toolkit`). An exception needs a `design-check-ignore-next-line <rule>: <cause>` comment.
+  findings in `design-check.known.json`) use the copy of the tool in `tools/zero-slop-design/` (v0.2.1, MIT).
+  CI runs both (`.github/workflows/ci.yml`, job `toolkit`). An exception needs a
+  `design-check-ignore-next-line <rule>: <cause>` comment.
 
 ## For coding agents
 
@@ -1435,8 +1433,14 @@ npm run typecheck            # tsc --noEmit, the sources and tauri/
 npm run showcase:typecheck   # the showcase
 npm run typecheck:test       # the sources and the tests together
 npm run build                # dist/index.js (+ chunks/, Motion separate), dist/index.d.ts, dist/styles.css, dist/fonts/
-npm test                     # vitest run
+npx --no playwright install chromium
+npm test                     # Vitest and Playwright
 ```
+
+Use `npm run test:unit` for focused regressions and package contracts. `npm run test:browser` starts the built
+showcase and runs the interaction scenarios in Chromium, including touch scenarios at 390px. CI installs Chromium
+and its system dependencies before running both suites. For an installed Chrome or Edge, set `SIGRID_TEST_BROWSER`
+to `chrome` or `msedge`.
 
 An app's product package bundles the toolkit from this `dist` (its build and tests can rebuild it when the sources are
 newer), and the app builds both before its own build.

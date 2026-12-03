@@ -3,7 +3,7 @@
   "tagPrefix": "v",
   "files": ["package.json", "package-lock.json"],
   "runner": "ubuntu-latest",
-  "prepare": ["npm ci"],
+  "prepare": ["npm ci", "npx --no playwright install --with-deps chromium"],
   "build": "npm run release",
   "assets": "files"
 }

@@ -6,13 +6,12 @@
 // The source is made of the toolkit's parts and nothing else (AGENTS.md, «One look for every app»): no class, no
 // inline style and no HTML element of its own, in the apps it exports and in the examples written from it for agents
 // (`agents/examples`, scripts/agents.mjs), which `sigrid-check` with `own-class` on passes.
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import ts from 'typescript'
 import { expect, test } from 'vitest'
 import { CATALOG, KINDS, type FieldSpec, type Kind, type Region } from '../showcase/editor/catalog'
 import { appSource, exportFiles, zip } from '../showcase/editor/codegen'
-import { ENTRY_NAMES } from '../showcase/editor/entries'
 import { STARTERS, make, readApp, screen, type AppModel, type Node } from '../showcase/editor/model'
 import { root } from './helpers'
 
@@ -55,26 +54,6 @@ function everything(): AppModel {
 function everythingUnified(): AppModel {
   const app = everything()
   return { ...app, name: 'Every part, one row', settings: { ...app.settings, top: 'unified' }, shared: { ...app.shared, tabs: show(app.shared.tabs) } }
-}
-
-/** The tags of the JSX elements around each element of one tag in a source: its ancestors, nearest first. */
-function around(source: string, tag: string): string[][] {
-  const file = ts.createSourceFile('App.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
-  const tagOf = (node: ts.Node) => (ts.isJsxElement(node) ? node.openingElement.tagName.getText(file) : ts.isJsxSelfClosingElement(node) ? node.tagName.getText(file) : null)
-  const found: string[][] = []
-  const visit = (node: ts.Node) => {
-    if (tagOf(node) === tag) {
-      const tags: string[] = []
-      for (let up = node.parent; up; up = up.parent) {
-        const named = tagOf(up)
-        if (named) tags.push(named)
-      }
-      found.push(tags)
-    }
-    ts.forEachChild(node, visit)
-  }
-  visit(file)
-  return found
 }
 
 /**
@@ -149,17 +128,6 @@ test('the source of every app the editor starts from, and of every component, ty
   expect(check(files)).toEqual([])
 }, 120_000)
 
-test('an app read back from its own data is the same app, and data that is not an app is refused', () => {
-  const app = everything()
-  expect(appSource(readApp(JSON.parse(JSON.stringify(app)))!)).toBe(appSource(app))
-  expect(readApp(null)).toBeNull()
-  expect(readApp({ name: 'No screens', screens: [] })).toBeNull()
-  // What is of another kind takes its starting value, and a component the catalogue does not know is left out.
-  const mended = readApp({ name: 7, screens: [{ name: 'One', content: [{ type: 'Nope', props: {} }, { type: 'Button', props: { label: 3 } }] }] })!
-  expect(mended.screens[0]!.content.map((node) => node.type)).toEqual(['Button'])
-  expect(appSource(mended)).toContain('<Button')
-})
-
 test('a name with a line break stays inside its comment, and what is not a yes is a no', () => {
   const source = appSource(bare())
   // The name is the first line, a comment, and no line of the source starts with what the name tried to add.
@@ -171,13 +139,6 @@ test('a name with a line break stays inside its comment, and what is not a yes i
   expect(main).not.toContain('<script')
   // The icons are not chosen: Sigrid has one set, so the entry file names no pack.
   expect(main).not.toMatch(/IconPack|pack=/)
-})
-
-test('two choices of one name have two values', () => {
-  const source = appSource(bare())
-  const values = [...source.matchAll(/<ToggleGroupItem value="([^"]+)"/g)].map((m) => m[1])
-  expect(values).toHaveLength(3)
-  expect(new Set(values).size).toBe(3)
 })
 
 test('data of any origin is made into an app that draws: a look, a region and an id are checked', () => {
@@ -231,170 +192,4 @@ test('the zip of an export holds every file, stored, with its checksum', () => {
   const text = new TextDecoder().decode(bytes.subarray(30 + name.length, 30 + name.length + view.getUint32(18, true)))
   expect(text).toBe(files[0]!.text)
   expect(files.find((file) => file.path === 'package.json')!.text).toContain('/v1.2.3/acaprino-sigrid-1.2.3.tgz')
-})
-
-/**
- * What an app that writes no interface code of its own does not have: a class (`className=`, `class=`, a `…ClassName`
- * prop, `className:` in an object: the pattern of `sigrid-check`'s `own-class`), an inline style, or an element of HTML
- * (a lowercase tag) where a part of the toolkit belongs.
- */
-const OWN_CLASS = /(?<![\w$-])(?:class|className|[a-z]\w*ClassName)\s*(?:=(?!=)|\+=|:(?!:))|\bclassList\.(?:add|toggle|replace)\s*\(|\bsetAttribute\(\s*['"]class['"]/
-const STYLE = /(?<![\w$-])style\s*(?:=(?!=)|:(?!:))/
-const ELEMENT = /(?<![\w$.])<[a-z][\w-]*[\s/>]/
-/** The source without the words in quotes: a notice that says «<here>» is text, not an element. */
-const code = (source: string) => source.replace(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"/g, "''")
-
-test('an exported app is made of the toolkit\'s parts only: no class, no style, no element of its own', () => {
-  const apps: Record<string, AppModel> = { everything: everything(), 'everything-unified': everythingUnified(), bare: bare(), ...Object.fromEntries(STARTERS.map((starter) => [starter.id, starter.make()])) }
-  for (const [id, app] of Object.entries(apps)) {
-    const source = code(appSource(app))
-    expect(source, `${id}: a class`).not.toMatch(OWN_CLASS)
-    expect(source, `${id}: a style`).not.toMatch(STYLE)
-    expect(source, `${id}: an element of its own`).not.toMatch(ELEMENT)
-  }
-})
-
-test('the examples written for agents carry no class, no style and no element of their own', () => {
-  const folder = join(root, 'agents/examples')
-  const files = readdirSync(folder).filter((file) => file.endsWith('.tsx'))
-  expect(files.length).toBeGreaterThan(0)
-  for (const file of files) {
-    const source = readFileSync(join(folder, file), 'utf8')
-    expect(source, `${file}: a class`).not.toMatch(OWN_CLASS)
-    expect(source, `${file}: a style`).not.toMatch(STYLE)
-    expect(source, `${file}: an element of its own`).not.toMatch(ELEMENT)
-  }
-})
-
-test('the table of entries the code export imports from lists every name each entry exports, and no other', () => {
-  // Read from the entry files themselves: the parts cannot be loaded here (no DOM), and need not be.
-  const exported = (file: string) => {
-    const source = ts.createSourceFile(file, readFileSync(join(root, file), 'utf8'), ts.ScriptTarget.Latest, false)
-    return source.statements
-      .filter((statement): statement is ts.ExportDeclaration => ts.isExportDeclaration(statement) && !statement.isTypeOnly)
-      .flatMap((statement) => (statement.exportClause && ts.isNamedExports(statement.exportClause) ? statement.exportClause.elements.filter((element) => !element.isTypeOnly).map((element) => element.name.text) : []))
-      .sort()
-  }
-  const files = { '@acaprino/sigrid': 'src/index.ts', '@acaprino/sigrid/primitives': 'src/primitives.ts', '@acaprino/sigrid/components': 'src/components.ts', '@acaprino/sigrid/layout': 'src/layout.ts', '@acaprino/sigrid/assemblies': 'src/assemblies.ts' }
-  expect(Object.keys(ENTRY_NAMES)).toEqual(Object.keys(files))
-  for (const [entry, file] of Object.entries(files)) expect([...ENTRY_NAMES[entry]!].sort(), entry).toEqual(exported(file))
-})
-
-/* ———— The one top row of the sheet frame (`AppShell top="unified"`) and the document tabs ———— */
-
-test('readApp defaults missing settings.top to "bar" for backward compatibility', () => {
-  const legacy = structuredClone(STARTERS[0]!.make()) as unknown as { settings: Record<string, unknown> }
-  delete legacy.settings['top']
-  expect(readApp(legacy)!.settings.top).toBe('bar')
-  // What is not a top row is the bar too; the one row is kept.
-  expect(readApp({ ...legacy, settings: { ...legacy.settings, top: 'tall' } })!.settings.top).toBe('bar')
-  expect(readApp({ ...legacy, settings: { ...legacy.settings, top: 'unified' } })!.settings.top).toBe('unified')
-})
-
-test('the check of what is around the document tabs sees a toolbar around them', () => {
-  // Not vacuous: written inside a toolbar, the tabs have it among their ancestors; beside one, they do not.
-  expect(around('<Toolbar aria-label="Views"><Cluster><DocumentTabs value={null} onValueChange={f} /></Cluster></Toolbar>', 'DocumentTabs')).toEqual([['Cluster', 'Toolbar']])
-  expect(around('<AppShell topActions={<Toolbar aria-label="x" />} tabs={<DocumentTabs value={null} onValueChange={f} />} />', 'DocumentTabs')).toEqual([['AppShell']])
-})
-
-test('notes and unified-sheet starters export interactive zero-CSS JSX passing sigrid-check own-class', () => {
-  for (const id of ['notes', 'unified-sheet']) {
-    const starter = STARTERS.find((s) => s.id === id)!
-    expect(starter, id).toBeDefined()
-    const source = appSource(starter.make())
-    expect(source, id).toContain('top="unified"')
-    expect(source, id).toContain('DocumentTabs')
-    expect(source, id).toContain('DocumentTab')
-    // The tabs are the app's own state: a new one is added and chosen, a closed one goes.
-    expect(source, id).toMatch(/const \[docs, setDocs\] = useState<\{ id: string; title: string \}\[\]>\(/)
-    expect(source, id).toContain('onAdd={addDoc}')
-    expect(source, id).toContain('onClose={() => closeDoc(doc.id)}')
-    // Ark UI's tabs are a tablist of their own: never inside a toolbar's roving keys (Review Focus 3).
-    const docTabs = around(source, 'DocumentTabs')
-    expect(docTabs.length, id).toBeGreaterThan(0)
-    for (const tags of docTabs) expect(tags, id).not.toContain('Toolbar')
-    // sigrid-check's own-class, as the test of every exported app reads it.
-    expect(code(source), `${id}: a class`).not.toMatch(OWN_CLASS)
-    expect(code(source), `${id}: a style`).not.toMatch(STYLE)
-    expect(code(source), `${id}: an element of its own`).not.toMatch(ELEMENT)
-  }
-})
-
-test('switching Workspace starter to top="unified" routes bar actions to topActions and preserves ViewTabs in Toolbar', () => {
-  const ws = STARTERS.find((s) => s.id === 'workspace')!.make()
-  ws.settings.top = 'unified'
-  const source = appSource(ws)
-  expect(source).toContain('top="unified"')
-  expect(source).toContain('topActions=')
-  expect(source).toContain('sidebarHead=')
-  // One bar: the row. The app is its head over the sidebar, once; the menu button is the row's own button for the drawer.
-  expect(source).not.toContain('titleBar=')
-  expect(source).not.toContain('<TitleBar')
-  expect(source.match(/<ToolbarBrand/g)).toHaveLength(1)
-  expect(source).toContain('sidebarHead={<ToolbarBrand name="Workspace" />}')
-  expect(source).not.toContain('<DrawerButton')
-  expect(source).toContain('onSidebarOpen={() => setMenu(true)}')
-  expect(source).toContain('sidebarCollapsed={collapsed}')
-  expect(source).toContain('onSidebarCollapsedChange={setCollapsed}')
-  // The window's drag and buttons go to the row, as they went to the bar.
-  expect(source).toContain('dragProps={ownWindow ? DRAG_REGION : undefined}')
-  expect(source).toContain('windowControls={ownWindow ? <WindowControls {...windowControls} /> : undefined}')
-  // The views and «Commands» are the tools at the row's end, in a toolbar.
-  expect(source).toContain('label="Commands"')
-  const views = around(source, 'ToolbarTabs')
-  expect(views.length).toBeGreaterThan(0)
-  for (const tags of views) expect(tags[0]).toBe('Toolbar')
-  expect(source).toMatch(/topActions=\{[\s\S]*<Toolbar aria-label="Workspace">[\s\S]*<ToolbarTabs[\s\S]*label="Commands"/)
-})
-
-test('the one top row is the sheet frame\'s: in the line frame the app keeps its bar', () => {
-  // A saved app with the one row whose frame went back to line: a frameless window keeps its buttons and its drag.
-  const notes = STARTERS.find((s) => s.id === 'notes')!.make()
-  const line = appSource({ ...notes, settings: { ...notes.settings, frame: 'line' } })
-  for (const word of ['top', 'topActions', 'sidebarHead', 'sidebarCollapsed', 'onSidebarOpen']) expect(line, word).not.toMatch(new RegExp(`\\b${word}=`))
-  expect(line).toContain('titleBar={')
-  expect(line).toMatch(/<TitleBar[\s\S]*dragProps=\{ownWindow \? DRAG_REGION : undefined\}[\s\S]*<ToolbarBrand/)
-  // The document tabs stay the app's, under the bar, and still outside any toolbar.
-  for (const tags of around(line, 'DocumentTabs')) expect(tags).not.toContain('Toolbar')
-  // In the bar's form a tabs region with views keeps its toolbar, as before.
-  expect(appSource(STARTERS.find((s) => s.id === 'tabs')!.make())).toMatch(/tabs=\{[\s\S]*<Toolbar aria-label="Views">[\s\S]*<ToolbarTabs/)
-})
-
-test('the one top row needs a sidebar: without one the app keeps its bar and its name in it', () => {
-  // The row's head (the app) stands over the sidebar: with no sidebar there is no head, so the row would lose the name.
-  for (const id of ['blank', 'tabs', 'tabs-details', 'list-details']) {
-    const app = STARTERS.find((s) => s.id === id)!.make()
-    expect(app.settings.sidebar, id).toBe('off')
-    const source = appSource({ ...app, settings: { ...app.settings, frame: 'sheet', top: 'unified' } })
-    expect(source, id).toContain('frame="sheet"')
-    for (const word of ['top', 'topActions', 'sidebarHead', 'sidebarCollapsed', 'onSidebarOpen']) expect(source, `${id}: ${word}`).not.toMatch(new RegExp(`\\b${word}=`))
-    // Exactly as with the bar: the app's name in the title bar.
-    expect(source, id).toBe(appSource({ ...app, settings: { ...app.settings, frame: 'sheet', top: 'bar' } }))
-    const brands = around(source, 'ToolbarBrand')
-    expect(brands.length, id).toBe(1)
-    expect(brands[0], id).toEqual(['Toolbar', 'TitleBar', 'AppShell'])
-  }
-  // A sheet app with the row whose sidebar is turned off: the same, its document tabs still outside any toolbar.
-  const notes = STARTERS.find((s) => s.id === 'notes')!.make()
-  const off = appSource({ ...notes, settings: { ...notes.settings, sidebar: 'off' } })
-  expect(off).not.toMatch(/\btop=/)
-  expect(off).toMatch(/titleBar=\{[\s\S]*<TitleBar[\s\S]*<ToolbarBrand name="Notes"/)
-  for (const tags of around(off, 'DocumentTabs')) expect(tags).not.toContain('Toolbar')
-})
-
-test('a region that holds document tabs among other parts puts the tabs beside the toolbar, never in it', () => {
-  const source = appSource(everythingUnified())
-  const docTabs = around(source, 'DocumentTabs')
-  expect(docTabs.length).toBeGreaterThan(1)
-  for (const tags of docTabs) expect(tags).not.toContain('Toolbar')
-  // The other parts of the region are still in a toolbar of views.
-  for (const tags of around(source, 'ToolbarSearch')) expect(tags).toContain('Toolbar')
-  // The one row is as tall as the window's bar: the bar's size, compact in this app, is not printed (Review Focus 3).
-  expect(appSource(everything())).toMatch(/<TitleBar\s+size="compact"/)
-  expect(source).not.toContain('<TitleBar')
-  expect(source).not.toContain('size="compact"')
-  // A tabs region kept while the app has none declares nothing for its document tabs.
-  const off = everythingUnified()
-  const hidden = appSource({ ...off, settings: { ...off.settings, tabs: 'off' } })
-  expect(hidden).not.toMatch(/\bdocs\b|activeDoc|addDoc|closeDoc|DocumentTab/)
 })

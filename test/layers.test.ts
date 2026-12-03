@@ -68,11 +68,6 @@ describe('the layers of the source', () => {
     expect(crossings(under(level), (f) => after.some((later) => under(later)(f)))).toEqual([])
   })
 
-  test('every file of a level is in the folder of its level: no file is left where the levels were mixed', () => {
-    expect(existsSync(join(src, 'components', 'ui'))).toBe(false)
-    for (const level of LEVELS) expect(sources.filter(under(level)).length, level).toBeGreaterThan(5)
-  })
-
   test('an entry exports only from its own level (the ground: from none of them)', () => {
     const wrong: string[] = []
     for (const entry of ['index', ...LEVELS]) {

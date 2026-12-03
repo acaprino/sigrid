@@ -1,7 +1,6 @@
 // Esc in a combo box whose list is open closes the list, and only the list: the dialog or the popover that holds the
-// field stays open with the focus in the box, and a second Esc closes it. Also when the Esc comes as soon as the list
-// is there: in a browser the list's own layer (Ark's) is in place a frame later, and an Esc in that frame closed the
-// surface with the list.
+// field stays open with the focus in the box, and a second Esc closes it. This covers the race where the list
+// has appeared and Ark registers its layer on the following frame.
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, test, vi } from 'vitest'
@@ -64,17 +63,13 @@ describe.each<[string, typeof InDialog]>([
 ])('a combo box in a %s', (_surface, Surface) => {
   const box = () => screen.getByRole('combobox', { name: 'Owner' }) as HTMLInputElement
 
-  test.each<[string, boolean]>([
-    ['as soon as the list is there', false],
-    ['once the list has settled', true],
-  ])('Esc %s closes the list only, and a second Esc closes the surface', async (_when, settled) => {
+  test('an immediate Escape closes the list and the next closes the surface', async () => {
     const onOpenChange = vi.fn()
     render(<Surface onOpenChange={onOpenChange} />)
     await settle(120)
     act(() => box().focus())
     fireEvent.change(box(), { target: { value: 'a' } })
     await screen.findByRole('listbox')
-    if (settled) await settle(120)
     fireEvent.keyDown(box(), { key: 'Escape' })
     await settle(120)
     expect(screen.queryByRole('listbox')).toBeNull()

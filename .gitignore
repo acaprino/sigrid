@@ -5,3 +5,5 @@ provenance.json
 .jcode/local/
 effectiveness-metrics.json
 /sounds/
+/test-results/
+/playwright-report/

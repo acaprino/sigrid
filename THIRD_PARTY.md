@@ -34,8 +34,6 @@ app's own package, with its own `THIRD_PARTY.md`) are not listed here.
   `data-scope`/`data-part` and state attributes. Nothing of Ark animates by itself: what moves does so only with
   `animated`, through `src/internal/motion-impl.tsx`.
 
-The test `test/provenance.test.ts` checks the pinned versions and that this list and the imports match.
-
 | File | Ark UI component | Import |
 |---|---|---|
 | `src/components/Toasts.tsx` | `toast` | `@ark-ui/react/toast` |
@@ -128,7 +126,6 @@ token, WCAG 1.4.11), its 16px text in selects (14px here), its animations (the m
 its loading button (a loop: `loading` keeps the size and may show the caller's `loadingText` instead).
 
 Each file carries the comment `// Park UI (MIT) <recipe> 102769c — recipe translated to Tailwind for @acaprino/sigrid (<URL>)`.
-The test `test/provenance.test.ts` checks that the list and the headers match.
 
 | File | Park UI recipe | Source |
 |---|---|---|
@@ -209,7 +206,7 @@ SOFTWARE.
 
 What is taken: the **values** of the motion tokens the toolkit uses, and nothing else. No code of Fluent is copied
 or adapted, no component, no style, no animation. They are the constants `FLUENT_DURATIONS` and `FLUENT_CURVES` in
-`src/internal/motion-impl.tsx`, with Fluent's names; `test/provenance.test.ts` keeps them equal to Fluent's.
+`src/internal/motion-impl.tsx`, with Fluent's names.
 
 - Durations: `durationFaster` 100ms, `durationFast` 150ms, `durationNormal` 200ms. The other Fluent durations were
   left out. Sigrid's 320 ms and 400 ms timings are defined in its own [motion registry](src/internal/motion-registry.ts).
@@ -342,9 +339,8 @@ toolkit's: its tokens, its `Table` parts, its `Toolbar` and its icons.
   `BarChart`, `PieChart` and `RadialGauge` in `./chart`, styled with the toolkit's tokens, `hueScale`, non-animated
   rendering, raised tooltips and R10 dot legends.
 
-The test `test/provenance.test.ts` checks the pinned versions, that this list and the imports match, and that the main
-entry of the package imports none of them. (The seven languages of CodeMirror are reached with `import()` in
-`code-languages.ts`, so they are not rows of the table: they are in the list above and pinned in `package.json`.)
+The layer tests check that the main entry does not statically load these libraries. The CodeMirror languages are
+reached with `import()` in `code-languages.ts` and pinned in `package.json`.
 
 | File | Library | Entry of the package |
 |---|---|---|
@@ -373,6 +369,11 @@ outside `src/`: the toolkit itself knows no shell (`test/no-shell.test.ts`).
 - The ways of the window's buttons, of the zoom and of Snap Layouts are those of Imago's windows (the owner's own
   app), written again for the entry.
 
+## Browser tests
+
+The showcase scenarios in `test/browser/` use [Playwright](https://github.com/microsoft/playwright) 1.57.0
+by Microsoft under Apache-2.0. It is an exact development dependency.
+
 ## SmoothUI
 
 - Project: SmoothUI, https://smoothui.dev (repository https://github.com/educlopez/smoothui)
@@ -381,7 +382,7 @@ outside `src/`: the toolkit itself knows no shell (`test/no-shell.test.ts`).
 - Decision: ADR-0009 v3 (Accepted, 2026-11-08)
 
 The files below are copied from the SmoothUI registry and **adapted** for `@acaprino/sigrid`. Each file carries a
-source header checked by `test/provenance.test.ts`.
+source header.
 
 | File | Slug SmoothUI | Source |
 |---|---|---|

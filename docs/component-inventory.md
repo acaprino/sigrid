@@ -90,7 +90,7 @@ Behaviour: Ark UI carries Calendar/DateField/DateTimeField (DatePicker), ChipsIn
 | F40 | Radio, Checkbox (`--radius-check`), switches | R7 round shapes | — | The radio is round (Park, every platform); the shape token `--radius-check` is round (9999px) by default, for an app that rounds its own boxes (the toolkit's `Checkbox` keeps l1). | approved for the radio (a dot control); Q5: the toolkit states its default and an app may round its boxes (an app's setting) |
 | F41 | Tooltip, Popover | Ark parity | — | No arrow part. | approved (Park's form has none by default) |
 | F42 | every surface | R1 | — | No component of the toolkit draws a rail or an accent bar; active rows (menu, select) are neutral fills. | approved (follows R1) |
-| F43 | `test/__snapshots__/animated.test.tsx.snap` | AGENTS.md "no test snapshots" | low | A snapshot file in the toolkit's tests. | open (outside the design review; reported) |
+| F43 | Former animated markup snapshot | AGENTS.md "no test snapshots" | low | A snapshot file in the toolkit's tests. | resolved in the test suite rewrite |
 
 ## Internal parity
 
@@ -454,7 +454,7 @@ packs. An icon a function needs that is not among the names is added to Sigrid's
 
 Four parts whose behaviour is hard to get right by hand and already exists, well kept, under the MIT licence. Each is
 in its own entry of the package, so an app that does not use it does not load its library; the versions are pinned
-(`THIRD_PARTY.md`, `test/provenance.test.ts`). The form, the words (`src/words.tsx`) and the rules are the toolkit's.
+(`THIRD_PARTY.md`). The form, the words (`src/words.tsx`) and the rules are the toolkit's.
 
 | Component | Entry | Behaviour | Form | Rules |
 |---|---|---|---|---|

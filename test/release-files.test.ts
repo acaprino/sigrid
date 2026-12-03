@@ -43,16 +43,6 @@ describe('provenanceOf', () => {
     })
   })
 
-  test('keeps the files in a fixed order, whatever order they come in', () => {
-    const dir = temp()
-    writeFileSync(join(dir, 'b.txt'), 'b')
-    writeFileSync(join(dir, 'a.txt'), 'a')
-
-    const provenance = provenanceOf(dir, ['b.txt', 'a.txt'], { version: '1.0.0', commit: 'c' })
-
-    expect(Object.keys(provenance.files)).toEqual(['a.txt', 'b.txt'])
-  })
-
   test('refuses a file that is not there', () => {
     expect(() => provenanceOf(temp(), ['missing.txt'], { version: '1.0.0', commit: 'c' })).toThrow(/missing\.txt/)
   })

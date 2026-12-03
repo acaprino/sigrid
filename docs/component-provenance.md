@@ -119,8 +119,7 @@ With the procedural bank, each event can use any of the 14 sounds. An omitted as
 event. [`useKeptSound`](../src/assemblies/kept-sound.ts#L71) stores the opt-in state, volume and assignments.
 The [settings example](../agents/examples/settings.tsx) wires the same preferences to playback and the settings
 panel. The [showcase demo wrapper](../showcase/demo-sound.tsx) gives each component demo its own preferences and
-displays the latest cue it emits. The [sound tests](../test/interaction-sound.test.tsx) exercise synthesis,
-event mapping, overrides and mute.
+displays the latest cue it emits.
 
 ### Local starter recordings
 
