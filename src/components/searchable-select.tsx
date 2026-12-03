@@ -5,8 +5,10 @@ import { ComboboxOptionRow, ComboboxPrimitive, createListCollection, type Combob
 import { Icon } from '../icons'
 import { Input } from '../primitives/input'
 import { useEntrance } from '../internal/motion'
+import { OverlayPortal } from '../internal/portal'
 import { FIELD_HOVER, FIELD_OFF, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET } from '../lib/field'
 import { FOCUS_FIELD } from '../lib/focus'
+import { useMergedRef } from '../lib/refs'
 import { LIST_CARD } from '../lib/rows'
 import { cn } from '../lib/utils'
 import { useWords } from '../words'
@@ -56,6 +58,7 @@ function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
   const requiredId = `${generated}-required`
   const trigger = React.useRef<HTMLButtonElement>(null)
   const root = React.useRef<HTMLDivElement>(null)
+  const content = React.useRef<HTMLDivElement>(null)
   const [externalLabel, setExternalLabel] = React.useState<string>()
   const [open, setOpen] = React.useState(false)
   const [query, setQuery] = React.useState('')
@@ -76,6 +79,7 @@ function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
   const describedBy = [description, required ? requiredId : undefined, label || externalLabel ? valueId : undefined].filter(Boolean).join(' ')
   const expanded = open && !disabled
   const enter = useEntrance<HTMLDivElement>(animated, (motion, el) => motion.enterPopup(el, trigger.current), expanded)
+  const mergedContentRef = useMergedRef(content, enter)
 
   React.useLayoutEffect(() => {
     // Buttons are labelable. Reuse the label for the dialog and listbox as well as the button.
@@ -90,7 +94,9 @@ function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
     const view = element?.ownerDocument.defaultView
     const escape = (event: KeyboardEvent) => {
       // Zag attaches its layer on the following frame. Catch Escape here during that first frame as well.
-      if (event.key !== 'Escape' || event.defaultPrevented || !element || !event.composedPath().includes(element)) return
+      const path = event.composedPath()
+      const inSelf = (element !== null && path.includes(element)) || (content.current !== null && path.includes(content.current))
+      if (event.key !== 'Escape' || event.defaultPrevented || !inSelf) return
       event.stopPropagation()
       if (event.isComposing) return
       event.preventDefault()
@@ -186,47 +192,49 @@ function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
           {options.map((option) => <option key={option.value} value={option.value} disabled={option.disabled}>{option.label}</option>)}
         </select>
       ) : null}
-      <ComboboxPrimitive.Positioner className="z-50">
-        <ComboboxPrimitive.Content
-          ref={enter}
-          data-slot="searchable-select-content"
-          className={cn(
-            LIST_CARD,
-            size === 'sm' ? 'min-w-[min(var(--available-width,100vw),max(var(--reference-width,0px),12rem))]' : 'w-(--reference-width)',
-            'overflow-hidden rounded-lg',
-          )}
-          onKeyDown={(event) => {
-            // The input handles choosing first. Even with nothing highlighted, Enter belongs to this popup.
-            if (event.key === 'Enter' && !event.nativeEvent.isComposing) event.preventDefault()
-          }}
-        >
-          <ComboboxPrimitive.Input asChild aria-label={search} aria-controls={listId} placeholder={search}>
-            <Input
-              data-slot="searchable-select-search"
-              className="shrink-0"
-              // The popup suppresses pointer focus on options. A tap inside text should place its caret.
-              onPointerDown={(event) => event.stopPropagation()}
-              onKeyDownCapture={(event) => {
-                // Keep native caret navigation in the editable search input.
-                if (event.key === 'Home' || event.key === 'End') event.stopPropagation()
-              }}
-              onBlur={(event) => {
-                if (event.relatedTarget !== trigger.current) return
-                setOpen(false)
-                setQuery('')
-              }}
-            />
-          </ComboboxPrimitive.Input>
-          <ComboboxPrimitive.List id={listId} className="min-h-0 overflow-y-auto overscroll-contain">
-            {shown.map((option) => (
-              <ComboboxOptionRow key={option.value} option={option} slot="searchable-select-option" />
-            ))}
-          </ComboboxPrimitive.List>
-          <p role="status" className={shown.length === 0 ? 'flex min-h-(--row-height) items-center px-2 text-ink-mute' : 'sr-only'}>
-            {shown.length === 0 ? emptyText ?? words.combobox.empty : null}
-          </p>
-        </ComboboxPrimitive.Content>
-      </ComboboxPrimitive.Positioner>
+      <OverlayPortal>
+        <ComboboxPrimitive.Positioner className="z-50">
+          <ComboboxPrimitive.Content
+            ref={mergedContentRef}
+            data-slot="searchable-select-content"
+            className={cn(
+              LIST_CARD,
+              size === 'sm' ? 'min-w-[min(var(--available-width,100vw),max(var(--reference-width,0px),12rem))]' : 'w-(--reference-width)',
+              'overflow-hidden rounded-lg',
+            )}
+            onKeyDown={(event) => {
+              // The input handles choosing first. Even with nothing highlighted, Enter belongs to this popup.
+              if (event.key === 'Enter' && !event.nativeEvent.isComposing) event.preventDefault()
+            }}
+          >
+            <ComboboxPrimitive.Input asChild aria-label={search} aria-controls={listId} placeholder={search}>
+              <Input
+                data-slot="searchable-select-search"
+                className="shrink-0"
+                // The popup suppresses pointer focus on options. A tap inside text should place its caret.
+                onPointerDown={(event) => event.stopPropagation()}
+                onKeyDownCapture={(event) => {
+                  // Keep native caret navigation in the editable search input.
+                  if (event.key === 'Home' || event.key === 'End') event.stopPropagation()
+                }}
+                onBlur={(event) => {
+                  if (event.relatedTarget !== trigger.current) return
+                  setOpen(false)
+                  setQuery('')
+                }}
+              />
+            </ComboboxPrimitive.Input>
+            <ComboboxPrimitive.List id={listId} className="min-h-0 overflow-y-auto overscroll-contain">
+              {shown.map((option) => (
+                <ComboboxOptionRow key={option.value} option={option} slot="searchable-select-option" />
+              ))}
+            </ComboboxPrimitive.List>
+            <p role="status" className={shown.length === 0 ? 'flex min-h-(--row-height) items-center px-2 text-ink-mute' : 'sr-only'}>
+              {shown.length === 0 ? emptyText ?? words.combobox.empty : null}
+            </p>
+          </ComboboxPrimitive.Content>
+        </ComboboxPrimitive.Positioner>
+      </OverlayPortal>
     </ComboboxPrimitive.Root>
   )
 }

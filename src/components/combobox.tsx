@@ -7,14 +7,15 @@
 // the list: a dialog, sheet or popover that holds the field stays, see `KeepsEscape`). The text must end as one of the
 // options: on leaving, a text that is none goes back to the chosen one.
 // Ours: the options are filtered here by their label, ignoring case, unless the caller answers `onQuery` with a new
-// list (people from a server); the list is not moved to a portal (as the date field's card: it stays inside the sheet
-// that holds it, and `fixed` keeps a scrolling body from clipping it). No animation.
+// list (people from a server); the list mounts in `OverlayPortal` so `@container` or scrolling sheets never clip or bury it. No animation.
 import * as React from "react"
 import { Combobox as ComboboxPrimitive, createListCollection, useComboboxContext } from "@ark-ui/react/combobox"
 import { Check } from "../internal/sigrid-icons"
 import { Icon } from "../icons"
 import { cn } from "../lib/utils"
 import { useEntrance } from "../internal/motion"
+import { OverlayPortal } from "../internal/portal"
+import { useMergedRef } from "../lib/refs"
 import { useWords } from "../words"
 import { FOCUS_FIELD } from "../lib/focus"
 import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET } from "../lib/field"
@@ -76,7 +77,7 @@ const NO_OPTIONS: readonly never[] = []
  * frame closed the surface with the list. A sheet asked first (`closesOnEscape`, on `window` since it opened) still
  * answers first.
  */
-function KeepsEscape({ root }: { root: React.RefObject<HTMLDivElement | null> }) {
+function KeepsEscape({ root, content }: { root: React.RefObject<HTMLDivElement | null>; content: React.RefObject<HTMLDivElement | null> }) {
   const combobox = useComboboxContext()
   const latest = React.useRef(combobox)
   latest.current = combobox
@@ -85,14 +86,14 @@ function KeepsEscape({ root }: { root: React.RefObject<HTMLDivElement | null> })
     if (!open) return
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.isComposing || event.defaultPrevented) return
-      if (!(event.target instanceof Node) || !root.current?.contains(event.target)) return
+      if (!(event.target instanceof Node) || (!root.current?.contains(event.target) && !content.current?.contains(event.target))) return
       event.preventDefault()
       event.stopPropagation()
       latest.current.setOpen(false)
     }
     window.addEventListener("keydown", onKey, true)
     return () => window.removeEventListener("keydown", onKey, true)
-  }, [open, root])
+  }, [open, root, content])
   return null
 }
 
@@ -136,7 +137,9 @@ function Combobox<O extends ComboboxOption = ComboboxOption>({
   // The list comes from the side of its field, as a select's and a menu's do.
   const control = React.useRef<HTMLDivElement>(null)
   const root = React.useRef<HTMLDivElement>(null)
+  const contentRef = React.useRef<HTMLDivElement>(null)
   const enter = useEntrance<HTMLDivElement>(animated, (motion, el) => motion.enterPopup(el, control.current))
+  const mergedContentRef = useMergedRef(contentRef, enter)
   const invalid = invalidProp || aria["aria-invalid"] === true || aria["aria-invalid"] === "true"
   const [open, setOpen] = React.useState(false)
   // What was typed since the list opened: empty again when it closes, so the next opening shows every option.
@@ -191,7 +194,7 @@ function Combobox<O extends ComboboxOption = ComboboxOption>({
       invalid={invalid}
       className={cn("flex w-full min-w-0 flex-col", className)}
     >
-      <KeepsEscape root={root} />
+      <KeepsEscape root={root} content={contentRef} />
       <div role="status" className="sr-only">{open ? message : undefined}</div>
       <ComboboxPrimitive.Control ref={control} data-slot="combobox-control" className="relative">
         <ComboboxPrimitive.Input
@@ -223,21 +226,23 @@ function Combobox<O extends ComboboxOption = ComboboxOption>({
           <Icon name="chevronDown" className="size-4" />
         </ComboboxPrimitive.Trigger>
       </ComboboxPrimitive.Control>
-      <ComboboxPrimitive.Positioner className="z-50">
-        <ComboboxPrimitive.Content
-          ref={enter}
-          data-slot="combobox-content"
-          aria-busy={loading || undefined}
-          className={LIST_CARD}
-        >
-          {message !== undefined ? (
-            <ComboboxPrimitive.Empty aria-hidden="true" data-slot="combobox-empty" className={cn("flex min-h-(--row-height) items-center px-2", !loading && errorMessage ? "text-destructive" : "text-ink-mute")}>
-              {message}
-            </ComboboxPrimitive.Empty>
-          ) : null}
-          {available.map((option) => <ComboboxOptionRow key={option.value} option={option} slot="combobox-item" />)}
-        </ComboboxPrimitive.Content>
-      </ComboboxPrimitive.Positioner>
+      <OverlayPortal>
+        <ComboboxPrimitive.Positioner className="z-50">
+          <ComboboxPrimitive.Content
+            ref={mergedContentRef}
+            data-slot="combobox-content"
+            aria-busy={loading || undefined}
+            className={LIST_CARD}
+          >
+            {message !== undefined ? (
+              <ComboboxPrimitive.Empty aria-hidden="true" data-slot="combobox-empty" className={cn("flex min-h-(--row-height) items-center px-2", !loading && errorMessage ? "text-destructive" : "text-ink-mute")}>
+                {message}
+              </ComboboxPrimitive.Empty>
+            ) : null}
+            {available.map((option) => <ComboboxOptionRow key={option.value} option={option} slot="combobox-item" />)}
+          </ComboboxPrimitive.Content>
+        </ComboboxPrimitive.Positioner>
+      </OverlayPortal>
     </ComboboxPrimitive.Root>
   )
 }

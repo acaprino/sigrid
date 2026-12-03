@@ -82,9 +82,9 @@ describe.each<[string, typeof InDialog]>([
 })
 
 
-test('pickers support compact sm sizing and quiet borderless variant', () => {
+test('pickers support compact sm sizing, quiet borderless variant, and portal popups outside their container', async () => {
   const { container } = render(
-    <div>
+    <div data-testid="card">
       <Select aria-label="Role" size="sm" variant="quiet" options={PEOPLE} value="ada" onValueChange={() => {}} />
       <Combobox aria-label="Assignee" size="sm" variant="quiet" options={PEOPLE} value="ada" onValueChange={() => {}} />
       <DateField aria-label="Due" size="sm" variant="quiet" value="2026-12-03" onChange={() => {}} />
@@ -99,4 +99,10 @@ test('pickers support compact sm sizing and quiet borderless variant', () => {
     expect(el?.className).toContain('border-transparent')
     expect(el?.className).not.toContain('[:where([data-controls=strong])_&]:border-input')
   }
+  fireEvent.click(screen.getByRole('button', { name: 'Due' }))
+  await screen.findByRole('grid')
+  const card = screen.getByTestId('card')
+  const datePositioner = document.querySelector('[data-slot="date-field-positioner"]')
+  expect(datePositioner).not.toBeNull()
+  expect(card.contains(datePositioner)).toBe(false)
 })

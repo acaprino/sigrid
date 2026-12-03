@@ -8,8 +8,9 @@
 // zones, no «tomorrow». The button takes the `id` of the field's `<label>` (accessible name «Due date», «Reminder»).
 // Ark gives: the open state and its dismissal (Esc or a click outside close without choosing, and focus returns to the
 // button), the position of the card, focus on the chosen day when it opens, the grid (see `components/calendar.tsx`).
-// The card is not moved to a portal: it stays inside the field, so it is part of the modal sheet that holds it (its
-// focus trap, its Esc), and `fixed` keeps the scrolling body of the sheet from clipping it.
+// The card mounts into `OverlayPortal` (as `Select` and `Popover` do) so ancestors with `@container`, `overflow` or
+// `transform` never clip it or trap its z-index underneath surrounding content; Zag's focus-trap and `inFloatingOverlay`
+// keep it part of any modal sheet or dialog that holds the field.
 import * as React from 'react'
 import { DatePicker, useDatePickerContext } from '@ark-ui/react/date-picker'
 import { CalendarDate, getDayOfWeek, getLocalTimeZone, parseDate } from '@internationalized/date'
@@ -20,6 +21,7 @@ import { Button } from '../primitives/button'
 import { Checkbox } from '../primitives/checkbox'
 import { Input } from '../primitives/input'
 import { useEntrance } from '../internal/motion'
+import { OverlayPortal } from '../internal/portal'
 import { NARROW, useMedia } from '../internal/media'
 import { cn } from '../lib/utils'
 import { FOCUS_FIELD } from '../lib/focus'
@@ -191,33 +193,35 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
         </DatePicker.Trigger>
         {required ? <span id={requirement} hidden>{toolkit.common.required ?? DEFAULT_WORDS.common.required}</span> : null}
       </DatePicker.Control>
-      <DatePicker.Positioner data-slot="date-field-positioner" className={PHONE_SHEET}>
-        <DatePicker.Content
-          ref={entered}
-          data-slot="date-field-content"
-          // Esc closes the card (Ark hears it first, on the document): it must not go on to the sheet that holds the field.
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') e.stopPropagation()
-          }}
-          className={cn('relative w-fit origin-(--transform-origin) rounded-lg bg-popover text-popover-foreground shadow-lg outline-hidden', PHONE_SHEET_CARD)}
-        >
-          {allowedPicks?.length ? (
-            <Picks
-              picks={allowedPicks}
-              current={chosen}
-              closes={closeOnSelect}
-              onPick={(days) => {
-                setFirst(null)
-                const [a, b] = days
-                if (ranged && a) onRange(a, b ?? a)
-                else if (a) onSelect(a)
-              }}
-            />
-          ) : null}
-          <Calendar onPressSelected={onPressSelected} />
-          {children}
-        </DatePicker.Content>
-      </DatePicker.Positioner>
+      <OverlayPortal>
+        <DatePicker.Positioner data-slot="date-field-positioner" className={PHONE_SHEET}>
+          <DatePicker.Content
+            ref={entered}
+            data-slot="date-field-content"
+            // Esc closes the card (Ark hears it first, on the document): it must not go on to the sheet that holds the field.
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') e.stopPropagation()
+            }}
+            className={cn('relative w-fit origin-(--transform-origin) rounded-lg bg-popover text-popover-foreground shadow-lg outline-hidden', PHONE_SHEET_CARD)}
+          >
+            {allowedPicks?.length ? (
+              <Picks
+                picks={allowedPicks}
+                current={chosen}
+                closes={closeOnSelect}
+                onPick={(days) => {
+                  setFirst(null)
+                  const [a, b] = days
+                  if (ranged && a) onRange(a, b ?? a)
+                  else if (a) onSelect(a)
+                }}
+              />
+            ) : null}
+            <Calendar onPressSelected={onPressSelected} />
+            {children}
+          </DatePicker.Content>
+        </DatePicker.Positioner>
+      </OverlayPortal>
     </DatePicker.Root>
   )
 }
