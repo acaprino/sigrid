@@ -17,7 +17,7 @@ import { cn } from "../lib/utils"
 import { useEntrance } from "../internal/motion"
 import { useWords } from "../words"
 import { FOCUS_FIELD } from "../lib/focus"
-import { FIELD_HEIGHT, FIELD_HOVER, FIELD_OFF, FIELD_SURFACE, FIELD_TEXT } from "../lib/field"
+import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET } from "../lib/field"
 import { LIST_CARD, LIST_ROW } from "../lib/rows"
 
 export type ComboboxOption = {
@@ -60,6 +60,10 @@ export type ComboboxProps<O extends ComboboxOption = ComboboxOption> = {
   invalid?: boolean | undefined
   required?: boolean | undefined
   className?: string | undefined
+  /** Compact (`sm`, `--control-sm`) or default (`--control-md`) field height. */
+  size?: "sm" | "default" | undefined
+  /** `outline` (the default): the field's border. `quiet`: borderless at rest with a quiet fill on hover. */
+  variant?: "outline" | "quiet" | undefined
 }
 
 const POSITIONING = { placement: "bottom-start", sameWidth: true, gutter: 4, overflowPadding: 8, strategy: "fixed" } as const
@@ -124,6 +128,8 @@ function Combobox<O extends ComboboxOption = ComboboxOption>({
   required,
   animated,
   className,
+  size = "default",
+  variant = "outline",
   ...aria
 }: ComboboxProps<O>) {
   const words = useWords()
@@ -190,17 +196,29 @@ function Combobox<O extends ComboboxOption = ComboboxOption>({
       <ComboboxPrimitive.Control ref={control} data-slot="combobox-control" className="relative">
         <ComboboxPrimitive.Input
           data-slot="combobox-input"
+          data-variant={variant === "quiet" ? variant : undefined}
           aria-label={aria["aria-label"]}
           aria-describedby={aria["aria-describedby"]}
           // `Input`'s field (`lib/field.ts`), with room at its end for the chevron. Ark puts `aria-invalid` on the box.
-          className={cn(FIELD_SURFACE, FIELD_HEIGHT, "w-full min-w-0 truncate py-1 pe-(--control-md) ps-(--pad-sm)", FIELD_TEXT, FIELD_OFF, FOCUS_FIELD, FIELD_HOVER)}
+          className={cn(
+            variant === "quiet" ? PICKER_QUIET : FIELD_SURFACE,
+            size === "sm" ? FIELD_HEIGHT_SM : FIELD_HEIGHT,
+            size === "sm" ? "w-full min-w-0 truncate py-1 pe-(--control-sm) ps-(--pad-sm)" : "w-full min-w-0 truncate py-1 pe-(--control-md) ps-(--pad-sm)",
+            FIELD_TEXT,
+            FIELD_OFF,
+            FOCUS_FIELD,
+            variant !== "quiet" && FIELD_HOVER,
+          )}
         />
         <ComboboxPrimitive.Trigger
           data-slot="combobox-trigger"
           aria-label={triggerLabel ?? words.combobox.trigger}
           // Out of the Tab order: the box opens the list with the arrows, and this button is for the pointer.
           tabIndex={-1}
-          className="absolute inset-y-0 end-0 flex w-(--control-md) items-center justify-center rounded-e-md text-ink-mute hover:text-ink active:bg-ink/6 active:text-ink disabled:pointer-events-none disabled:opacity-50"
+          className={cn(
+            "absolute inset-y-0 end-0 flex items-center justify-center rounded-e-md text-ink-mute hover:text-ink active:bg-ink/6 active:text-ink disabled:pointer-events-none disabled:opacity-50",
+            size === "sm" ? "w-(--control-sm)" : "w-(--control-md)",
+          )}
         >
           <Icon name="chevronDown" className="size-4" />
         </ComboboxPrimitive.Trigger>

@@ -19,7 +19,7 @@ import { Icon } from "../icons"
 import { cn } from "../lib/utils"
 import { GROUP_LABEL, LIST_CARD, LIST_ROW } from "../lib/rows"
 import { FOCUS_FIELD } from "../lib/focus"
-import { FIELD_HOVER, FIELD_OFF_NOW, FIELD_SURFACE, FIELD_TEXT } from "../lib/field"
+import { FIELD_HOVER, FIELD_OFF_NOW, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET } from "../lib/field"
 import { OverlayPortal } from "../internal/portal"
 import { useEntrance } from "../internal/motion"
 import { useMergedRef } from "../lib/refs"
@@ -59,6 +59,8 @@ export type SelectProps<O extends SelectOption = SelectOption> = {
   required?: boolean | undefined
   /** The value is not accepted: `aria-invalid` and the control border in the destructive colour. */
   invalid?: boolean | undefined
+  /** `outline` (the default): the field's border. `quiet`: borderless at rest with a quiet fill on hover, for inline rows and toolbars. */
+  variant?: "outline" | "quiet" | undefined
 }
 
 /** The row of every list (`LIST_ROW`), with room at its end for the check of the chosen one. */
@@ -78,7 +80,7 @@ function OptionItem<O extends SelectOption>({ o, renderMark }: { o: O; renderMar
   )
 }
 
-function Select<O extends SelectOption = SelectOption>({ options, value, onValueChange, id, className, size = "default", groups, placeholder, renderMark, disabled = false, name, required, invalid: invalidProp = false, animated, ...aria }: SelectProps<O>) {
+function Select<O extends SelectOption = SelectOption>({ options, value, onValueChange, id, className, size = "default", variant = "outline", groups, placeholder, renderMark, disabled = false, name, required, invalid: invalidProp = false, animated, ...aria }: SelectProps<O>) {
   const invalid = invalidProp || aria["aria-invalid"] === true || aria["aria-invalid"] === "true"
   const trigger = React.useRef<HTMLButtonElement>(null)
   const contentRef = React.useRef<HTMLDivElement>(null)
@@ -148,12 +150,13 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
           aria-describedby={aria["aria-describedby"]}
           aria-invalid={invalid || undefined}
           data-slot="select-trigger"
+          data-variant={variant === "quiet" ? variant : undefined}
           // The field's surface, text, hover and invalid border (`lib/field.ts`); open, the border is the ink.
           className={cn(
             "flex w-full items-center justify-between min-w-0 gap-2 pe-(--pad-xs) ps-(--pad-sm) text-start touch-area active:bg-ink/6",
-            FIELD_SURFACE,
+            variant === "quiet" ? PICKER_QUIET : FIELD_SURFACE,
             FIELD_TEXT,
-            FIELD_HOVER,
+            variant !== "quiet" && FIELD_HOVER,
             "not-aria-invalid:data-[state=open]:border-ring",
             disabled && FIELD_OFF_NOW,
             FOCUS_FIELD,

@@ -4490,6 +4490,11 @@
          "name": "invalid",
          "type": "boolean",
          "doc": "The value is not accepted: `aria-invalid` and the control border in the destructive colour."
+        },
+        {
+         "name": "variant",
+         "type": "\"quiet\" | \"outline\"",
+         "doc": "`outline` (the default): the field's border. `quiet`: borderless at rest with a quiet fill on hover, for inline rows and toolbars."
         }
        ]
       }
@@ -5635,6 +5640,16 @@
         {
          "name": "className",
          "type": "string"
+        },
+        {
+         "name": "size",
+         "type": "\"sm\" | \"default\"",
+         "doc": "Compact (`sm`, `--control-sm`) or default (`--control-md`) field height."
+        },
+        {
+         "name": "variant",
+         "type": "\"quiet\" | \"outline\"",
+         "doc": "`outline` (the default): the field's border. `quiet`: borderless at rest with a quiet fill on hover."
         }
        ]
       }
@@ -6076,6 +6091,16 @@
          "name": "picks",
          "type": "readonly DatePick[]",
          "doc": "Quick choices in a row above the calendar: `dayPicks()` gives today, tomorrow and this weekend."
+        },
+        {
+         "name": "size",
+         "type": "\"sm\" | \"default\"",
+         "doc": "Compact inline button (`sm`, `--control-sm`) or default full-width field (`default`, `--control-md`)."
+        },
+        {
+         "name": "variant",
+         "type": "\"quiet\" | \"outline\"",
+         "doc": "`outline` (the default): the field's border. `quiet`: borderless at rest with a quiet fill on hover, for inline rows and toolbars."
         }
        ],
        "passesOn": true
@@ -6100,6 +6125,16 @@
         {
          "name": "animated",
          "type": "boolean"
+        },
+        {
+         "name": "variant",
+         "type": "\"quiet\" | \"outline\"",
+         "doc": "`outline` (the default): the field's border. `quiet`: borderless at rest with a quiet fill on hover, for inline rows and toolbars."
+        },
+        {
+         "name": "size",
+         "type": "\"sm\" | \"default\"",
+         "doc": "Compact inline button (`sm`, `--control-sm`) or default full-width field (`default`, `--control-md`)."
         },
         {
          "name": "disabled",
@@ -6206,6 +6241,16 @@
          "name": "picks",
          "type": "readonly DatePick[]",
          "doc": "Quick choices in a row above the calendar: `dayPicks()` gives today, tomorrow and this weekend."
+        },
+        {
+         "name": "size",
+         "type": "\"sm\" | \"default\"",
+         "doc": "Compact inline button (`sm`, `--control-sm`) or default full-width field (`default`, `--control-md`)."
+        },
+        {
+         "name": "variant",
+         "type": "\"quiet\" | \"outline\"",
+         "doc": "`outline` (the default): the field's border. `quiet`: borderless at rest with a quiet fill on hover, for inline rows and toolbars."
         }
        ],
        "passesOn": true
@@ -8491,6 +8536,16 @@
         {
          "name": "className",
          "type": "string"
+        },
+        {
+         "name": "size",
+         "type": "\"sm\" | \"default\"",
+         "doc": "Compact inline button (`sm`, `--control-sm`) or default full-width field (`default`, `--control-md`)."
+        },
+        {
+         "name": "variant",
+         "type": "\"quiet\" | \"outline\"",
+         "doc": "`outline` (the default): the field's border. `quiet`: borderless at rest with a quiet fill on hover, for inline rows and toolbars."
         }
        ]
       }

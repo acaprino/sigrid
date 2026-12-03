@@ -4,8 +4,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, test, vi } from 'vitest'
-import { Combobox } from '../src/components'
-import { DialogContent, DialogRoot, DialogTitle, Popover, PopoverContent, PopoverTrigger } from '../src/primitives'
+import { Combobox, DateField, SearchableSelect } from '../src/components'
+import { DialogContent, DialogRoot, DialogTitle, Popover, PopoverContent, PopoverTrigger, Select } from '../src/primitives'
 import { settle } from './helpers'
 
 const PEOPLE = [
@@ -79,4 +79,24 @@ describe.each<[string, typeof InDialog]>([
     await settle(120)
     expect(onOpenChange).toHaveBeenLastCalledWith(false)
   })
+})
+
+
+test('pickers support compact sm sizing and quiet borderless variant', () => {
+  const { container } = render(
+    <div>
+      <Select aria-label="Role" size="sm" variant="quiet" options={PEOPLE} value="ada" onValueChange={() => {}} />
+      <Combobox aria-label="Assignee" size="sm" variant="quiet" options={PEOPLE} value="ada" onValueChange={() => {}} />
+      <DateField aria-label="Due" size="sm" variant="quiet" value="2026-12-03" onChange={() => {}} />
+      <SearchableSelect aria-label="Owner" size="sm" variant="quiet" options={PEOPLE} value="ada" onValueChange={() => {}} />
+    </div>,
+  )
+  for (const slot of ['select-trigger', 'combobox-input', 'date-field', 'searchable-select-trigger']) {
+    const el = container.querySelector<HTMLElement>(`[data-slot="${slot}"]`)
+    expect(el).not.toBeNull()
+    expect(el?.getAttribute('data-variant')).toBe('quiet')
+    expect(el?.className).toContain('h-(--control-sm)')
+    expect(el?.className).toContain('border-transparent')
+    expect(el?.className).not.toContain('[:where([data-controls=strong])_&]:border-input')
+  }
 })

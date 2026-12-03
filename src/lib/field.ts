@@ -17,6 +17,16 @@ export const FIELD_SURFACE = `rounded-md border border-line bg-transparent ${STR
 /** The height of a one-line field: the density token on desktop, at least 44px for touch. */
 export const FIELD_HEIGHT = 'h-(--control-md) pointer-coarse:min-h-11'
 
+/** The compact height of a one-line text field (a small combobox): `--control-sm` on desktop, at least 44px for touch. */
+export const FIELD_HEIGHT_SM = 'h-(--control-sm) pointer-coarse:min-h-11'
+
+/**
+ * Surface and hover of a quiet inline picker (`variant="quiet"` on `Select`, `DateField`, `SearchableSelect`,
+ * `Combobox`): transparent 1px border at rest (keeps the same height and forced-colors outline, unaffected by
+ * `controls: 'strong'`), quiet neutral fill under the pointer, and destructive border when invalid.
+ */
+export const PICKER_QUIET = 'rounded-md border border-transparent bg-transparent not-aria-invalid:hover:bg-ink/6 aria-invalid:border-destructive'
+
 /**
  * The text: 14px on desktop, stepping up to 16px (`pointer-coarse:text-base`) on coarse pointers so iOS WKWebView
  * and Safari never zoom the viewport on focus (Native Test 4) without ever disabling user zoom (WCAG 1.4.4).
