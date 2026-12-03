@@ -1,0 +1,270 @@
+// Compact visual examples for the primitives chapter of the showcase.
+import type { ReactNode } from 'react'
+import { usePhone } from '../../src'
+import {
+  Avatar,
+  AvatarGroup,
+  Badge,
+  Button,
+  Card,
+  Cell,
+  Checkbox,
+  Cluster,
+  Column,
+  Dot,
+  DropdownMenuShortcut,
+  Heading,
+  Icon,
+  Input,
+  Kbd,
+  Loading,
+  Logo,
+  PopoverDescription,
+  PopoverHeader,
+  Progress,
+  RadioGroup,
+  RadioGroupItem,
+  Select,
+  Separator,
+  Shortcut,
+  Skeleton,
+  Slider,
+  Split,
+  Switch,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  Text,
+  Textarea,
+  ToggleGroup,
+  ToggleGroupItem,
+} from '../../src/primitives'
+
+const keepSample = () => {}
+
+function ShortcutPreview() {
+  const phone = usePhone()
+  return (
+    <Card pad="sm" gap="sm">
+      {phone ? <Text variant="soft" dir="auto">On desktop, Ctrl + K opens the command palette.</Text> : (
+        <>
+          <Split><Text>Find in page</Text><Shortcut keys={['Ctrl', 'F']} /></Split>
+          <Split><Text>Command palette</Text><Shortcut keys={['Ctrl', 'K']} /></Split>
+          <Split><Text>Close</Text><Kbd>Esc</Kbd></Split>
+        </>
+      )}
+    </Card>
+  )
+}
+
+export const primitivePreviews = {
+  button: (
+    <Cluster justify="center">
+      <Button size="sm"><Icon name="check" />Save changes</Button>
+      <Button size="sm" variant="outline">Cancel</Button>
+    </Cluster>
+  ),
+  'toggle-group': (
+    <Cluster justify="center">
+      <ToggleGroup aria-label="View" value="list" onValueChange={keepSample} animated={false}>
+        <ToggleGroupItem value="list">List</ToggleGroupItem>
+        <ToggleGroupItem value="board">Board</ToggleGroupItem>
+        <ToggleGroupItem value="calendar">Calendar</ToggleGroupItem>
+      </ToggleGroup>
+    </Cluster>
+  ),
+  checkbox: (
+    <Column gap="xs" align="start">
+      <Checkbox label="Include attachments" defaultChecked animated={false} />
+      <Checkbox label="Send me a copy" animated={false} />
+    </Column>
+  ),
+  switch: (
+    <Column gap="xs" align="start">
+      <Switch defaultChecked animated={false}>Reminders</Switch>
+      <Switch animated={false}>Daily summary</Switch>
+    </Column>
+  ),
+  tabs: (
+    <Tabs value="overview" onValueChange={keepSample} animated={false}>
+      <TabsList aria-label="Project details">
+        <TabsTrigger value="overview">Overview</TabsTrigger>
+        <TabsTrigger value="activity">Activity</TabsTrigger>
+      </TabsList>
+      <TabsContent value="overview">
+        <Text as="p" variant="soft" dir="auto">3 tasks are due this week.</Text>
+      </TabsContent>
+    </Tabs>
+  ),
+  input: (
+    <Column gap="sm" width="prose">
+      <Input aria-label="Project name" defaultValue="Studio notes" readOnly />
+      <Textarea aria-label="Description" defaultValue="Ideas for the next release." readOnly maxRows={2} />
+    </Column>
+  ),
+  select: (
+    <Column gap="sm">
+      <Text variant="note">Sort by</Text>
+      <Select
+        aria-label="Sort by"
+        size="sm"
+        options={[
+          { value: 'latest', label: 'Most recent' },
+          { value: 'oldest', label: 'Oldest first' },
+        ]}
+        value="latest"
+        onValueChange={keepSample}
+        animated={false}
+      />
+    </Column>
+  ),
+  radio: (
+    <RadioGroup aria-label="File format" defaultValue="pdf" orientation="vertical">
+      <RadioGroupItem value="pdf">PDF document</RadioGroupItem>
+      <RadioGroupItem value="text">Plain text</RadioGroupItem>
+    </RadioGroup>
+  ),
+  slider: (
+    <Column gap="sm" width="prose">
+      <Split>
+        <Text variant="strong">Playback volume</Text>
+        <Text mono>40%</Text>
+      </Split>
+      <Slider aria-label="Playback volume" min={0} max={100} value={40} onValueChange={keepSample} />
+    </Column>
+  ),
+  menu: (
+    <Card pad="sm" gap="sm">
+      <Text variant="note">File actions</Text>
+      <Split>
+        <Cluster wrap={false}><Icon name="rename" /><Text>Rename</Text></Cluster>
+        <DropdownMenuShortcut>F2</DropdownMenuShortcut>
+      </Split>
+      <Separator decorative />
+      <Split>
+        <Cluster wrap={false}><Icon name="copy" /><Text>Duplicate</Text></Cluster>
+        <DropdownMenuShortcut>Ctrl+D</DropdownMenuShortcut>
+      </Split>
+    </Card>
+  ),
+  popover: (
+    <Card pad="md" gap="sm">
+      <PopoverHeader>
+        <Heading size="small">Share link</Heading>
+        <PopoverDescription>Anyone with the link can view.</PopoverDescription>
+      </PopoverHeader>
+      <Cluster><Button size="xs" variant="outline"><Icon name="copy" />Copy link</Button></Cluster>
+    </Card>
+  ),
+  sheet: (
+    <Cluster gap="sm" wrap={false} justify="end">
+      <Column gap="xs" align="start">
+        <Skeleton width={36} height={8} />
+        <Skeleton width={24} height={8} />
+        <Skeleton width={32} height={8} />
+      </Column>
+      <Card pad="sm" gap="sm">
+        <Split><Heading size="small">Details</Heading><Icon name="close" /></Split>
+        <Separator decorative />
+        <Text variant="note">Project status</Text>
+        <Cluster><Badge tone="success">Ready</Badge></Cluster>
+      </Card>
+    </Cluster>
+  ),
+  badge: (
+    <Cluster justify="center">
+      <Badge tone="success">Ready</Badge>
+      <Badge tone="warning">Review</Badge>
+      <Badge tone="spot">Due today</Badge>
+    </Cluster>
+  ),
+  kbd: <ShortcutPreview />,
+  progress: (
+    <Column width="prose">
+      <Card pad="lg" gap="md">
+        <Split><Text variant="strong">Site survey.mov</Text><Text mono>40%</Text></Split>
+        <Progress aria-label="Upload" value={40} />
+        <Text variant="caption"><bdi>85 of 212 MB</bdi></Text>
+      </Card>
+    </Column>
+  ),
+  skeleton: (
+    <Column width="prose">
+      <Loading label="Loading conversation" immediate>
+        <Column gap="md">
+          <Cluster wrap={false}>
+            <Skeleton shape="round" width={32} />
+            <Cell grow>
+              <Column gap="xs">
+                <Skeleton width="70%" />
+                <Skeleton width="46%" height={8} />
+              </Column>
+            </Cell>
+          </Cluster>
+          <Skeleton width="90%" height={8} />
+          <Skeleton width="62%" height={8} />
+        </Column>
+      </Loading>
+    </Column>
+  ),
+  composition: (
+    <Card pad="md" gap="sm">
+      <Heading size="small" icon={<Icon name="folder" />}>Project files</Heading>
+      <Separator decorative />
+      <Cluster gap="xs">
+        <Dot tone="success" />
+        <Text variant="note">Synced just now</Text>
+      </Cluster>
+    </Card>
+  ),
+  avatar: (
+    <Cluster gap="lg" justify="center">
+      <Avatar size="md" name="Ada Lovelace" />
+      <AvatarGroup
+        label="Project members"
+        max={3}
+        items={[{ name: 'Grace Hopper' }, { name: 'Katherine Johnson' }, { name: 'Alan Turing' }, { name: 'Annie Easley' }]}
+      />
+    </Cluster>
+  ),
+  logo: (
+    <Cluster justify="center">
+      <Logo src="data:," icon="package" size="lg" name="Package registry" />
+      <Column gap="xs">
+        <Text variant="strong">Package registry</Text>
+        <Text variant="note">Connected service</Text>
+      </Column>
+    </Cluster>
+  ),
+  layout: (
+    <Column gap="sm" width="prose">
+      <Split>
+        <Heading size="small" icon={<Icon name="folder" />}>Workspace</Heading>
+        <Badge><bdi>2 files</bdi></Badge>
+      </Split>
+      <Separator decorative />
+      <Cluster wrap={false}>
+        <Cell grow><Card pad="sm" gap="xs"><Icon name="file" /><Text variant="note">Brief</Text></Card></Cell>
+        <Cell grow><Card pad="sm" gap="xs"><Icon name="file" /><Text variant="note">Notes</Text></Card></Cell>
+      </Cluster>
+    </Column>
+  ),
+  table: (
+    <Table aria-label="Files">
+      <TableHeader>
+        <TableRow><TableHead>File</TableHead><TableHead align="end">Size</TableHead></TableRow>
+      </TableHeader>
+      <TableBody animated={false}>
+        <TableRow key="brief"><TableCell>Brief.pdf</TableCell><TableCell align="end"><bdi>28 KB</bdi></TableCell></TableRow>
+        <TableRow key="notes"><TableCell>Notes.md</TableCell><TableCell align="end"><bdi>4 KB</bdi></TableCell></TableRow>
+      </TableBody>
+    </Table>
+  ),
+} satisfies Record<string, ReactNode>

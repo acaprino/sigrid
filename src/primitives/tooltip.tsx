@@ -1,0 +1,125 @@
+// Park UI (MIT) tooltip 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/tooltip.ts)
+// From Park's `tooltip` recipe comes the form: a solid ink card with l2 corners, the sm elevation, 12px semibold text,
+// 8px by 6px of padding.
+// Behaviour: Ark UI's Tooltip (`@ark-ui/react/tooltip`: Root, Trigger with `asChild`, Positioner, Content). Adapted to
+// icon-only buttons: the text is the button's accessible name (`label`, the same as its `aria-label`), not free
+// content; initial hover waits 500 ms (`TOOLTIP_DELAY_MS`) with a 300 ms close/warm-handoff grace window (`closeDelay`). With `animated` true (off by default, never with
+// prefers-reduced-motion) the card fades in a few pixels from its button in 100 ms (`enterTooltip` in `motion-impl`).
+// The pointer can cross from the trigger onto the hint during the close delay. Esc closes the hint before its
+// containing overlay, and the card is `aria-hidden` so a screen reader hears the trigger's name once.
+import * as React from "react"
+import { ark } from "@ark-ui/react/factory"
+import { Tooltip as TooltipPrimitive, useTooltip } from "@ark-ui/react/tooltip"
+import { cn } from "../lib/utils"
+import { KEY_CAP, KEY_CAP_IN_TEXT } from "./kbd"
+import { useEntrance } from "../internal/motion"
+import { MOTION_TIMING } from "../internal/motion-registry"
+import { OverlayPortal } from "../internal/portal"
+import { isBackEscape } from "../internal/overlay"
+import { SharedTriggerIdContext } from "../internal/trigger-id"
+
+/** The delay before the hint appears, on pointer hover. On focus (Tab) it appears right away. */
+export const TOOLTIP_DELAY_MS = MOTION_TIMING.tooltip.open
+
+const ESCAPE_SCOPE = ':is([role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"])[data-state="open"]'
+
+export type TooltipProps = {
+  /** The hint text: the button's accessible name, in English. */
+  label: string
+  /** The key that does the same («Ctrl K»): plain text after the name, never a boxed key (R5). */
+  shortcut?: string | undefined
+  /** The button (a single element): it receives the hint's handlers via Ark's `asChild`, without an extra node. */
+  children: React.ReactElement
+  /** Where it sits, if there is room. Default below. */
+  side?: "top" | "right" | "bottom" | "left" | undefined
+  /** Distance from the button in px. */
+  sideOffset?: number | undefined
+  /** Hover delay in ms. Default 500. */
+  delay?: number | undefined
+  /** The card fades in quickly (off by default, never with prefers-reduced-motion). */
+  animated?: boolean | undefined
+  /**
+   * The button's id, when another part owns the same button (the trigger of a menu or a popover): both find it by
+   * this id. Without it each would write its own id on the button and one of them would lose it. A menu's or a
+   * popover's `hint` passes it, and a tooltip inside the button of a menu or a popover takes it by itself (a
+   * `ToolbarButton` that opens a menu); an app does not need it.
+   */
+  triggerId?: string | undefined
+  className?: string | undefined
+}
+
+/**
+ * The hint of an icon-only button: it repeats its name on pointer hover and on focus.
+ * The button stays the same as before (same `aria-label`, same Tab), without `title`.
+ */
+function Tooltip({ label, shortcut, children, side = "bottom", sideOffset = 6, delay = TOOLTIP_DELAY_MS, animated, triggerId: given, className }: TooltipProps) {
+  const shared = React.useContext(SharedTriggerIdContext)
+  const triggerId = given ?? shared
+  const enter = useEntrance<HTMLDivElement>(animated, (motion, el) => {
+    if (!el.hasAttribute("data-instant")) motion.enterTooltip(el)
+  })
+  const positioning = React.useMemo(
+    () => ({ placement: side, gutter: sideOffset, overflowPadding: 8 }),
+    [side, sideOffset],
+  )
+  const trigger = React.useRef<HTMLButtonElement>(null)
+  const tooltip = useTooltip({
+    ...(triggerId !== undefined ? { ids: { trigger: triggerId } } : {}),
+    openDelay: delay,
+    closeDelay: MOTION_TIMING.tooltip.close,
+    interactive: true,
+    closeOnClick: true,
+    closeOnEscape: false,
+    positioning,
+  })
+  const { open, setOpen } = tooltip
+  const { "aria-describedby": _hintDescription, ...triggerProps } = tooltip.getTriggerProps()
+
+  React.useLayoutEffect(() => {
+    const button = trigger.current
+    const view = button?.ownerDocument.defaultView
+    if (!open || !button || !view) return
+
+    // Ark's dialog and menu handlers capture Escape on the document before React's handlers on the trigger.
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || isBackEscape(event)) return
+      const focusedOverlay = button.ownerDocument.activeElement?.closest(ESCAPE_SCOPE)
+      if (focusedOverlay && !focusedOverlay.contains(button)) return
+      event.preventDefault()
+      event.stopPropagation()
+      setOpen(false)
+    }
+    view.addEventListener("keydown", dismiss, true)
+    return () => view.removeEventListener("keydown", dismiss, true)
+  }, [open, setOpen])
+
+  return (
+    <TooltipPrimitive.RootProvider value={tooltip} lazyMount unmountOnExit>
+      <ark.button ref={trigger} asChild {...triggerProps}>
+        {children}
+      </ark.button>
+      <OverlayPortal>
+        <TooltipPrimitive.Positioner data-slot="tooltip-positioner" className="pointer-events-none z-50 outline-none">
+          <TooltipPrimitive.Content
+            data-slot="tooltip-content"
+            aria-hidden="true"
+            ref={enter}
+            className={cn(
+              "pointer-events-auto max-w-[min(--spacing(80),var(--available-width,100vw))] rounded-md bg-ink px-3 py-1.5 text-xs leading-4 font-medium text-paper shadow-sm wrap-anywhere outline-none select-none",
+              className,
+            )}
+          >
+            {label}
+            {shortcut ? (
+              <span data-slot="tooltip-shortcut" className={cn("ms-2 font-medium opacity-80", KEY_CAP, KEY_CAP_IN_TEXT)}>
+                {shortcut}
+              </span>
+            ) : null}
+          </TooltipPrimitive.Content>
+        </TooltipPrimitive.Positioner>
+      </OverlayPortal>
+    </TooltipPrimitive.RootProvider>
+  )
+}
+
+export { Tooltip }

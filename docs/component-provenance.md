@@ -1,0 +1,294 @@
+# Component and design provenance
+
+This register maps Sigrid's components, tokens and behaviours to the material they use or were designed from. Each entry identifies the original item and the Sigrid implementation. The [third-party notices](../THIRD_PARTY.md) carry versions and licence notices. The [component inventory](component-inventory.md) records design decisions and deviations.
+
+The register covers the source and Git history available from [`f09a717`](https://github.com/acaprino/sigrid/commit/f09a71707be2a1d8e8f8fa94452476b103031440), with earlier decisions recovered from the suite's ADRs. An exact registry URL can identify a historical item even when the registry no longer serves that revision. Where the source relationship or the old revision remains unverified, the entry says so.
+
+## Code and assets adapted into Sigrid
+
+| Original | Sigrid code | Material retained |
+|---|---|---|
+| **SmoothUI 4.0.0**, `base-nova/empty` ([registry source](https://smoothui.dev/r/base-nova/empty.json), [primitive catalogue](https://smoothui.dev/docs/primitives)) | [`Empty`](../src/components/empty.tsx#L1) | Adapted empty-state structure and the slots `empty`, `empty-icon`, `empty-title`, `empty-description` and `empty-action`. The words, tokens and full-region layout are Sigrid's. |
+| **SmoothUI 4.0.0**, `base-nova/toast` ([registry source](https://smoothui.dev/r/base-nova/toast.json), [Toast docs](https://smoothui.dev/docs/primitives/toast)) | [`Toasts`](../src/components/Toasts.tsx#L1) | Adapted notice face with an inverted surface, a row for text, action and close button, and a second row for quick choices. Park supplies the form, Ark the toast machinery and Sigrid the queue layout and movement. |
+| **MynaUI Icons**, [`@mynaui/icons` 0.4.12](https://www.npmjs.com/package/@mynaui/icons/v/0.4.12) ([upstream repository](https://github.com/praveenjuge/mynaui-icons)) | [Glyph definitions](../src/internal/sigrid-icons.tsx#L39) · [public `Icon` name map](../src/icons.tsx) | Original SVG paths under their upstream glyph names. The wrapper, the stroke token and the semantic public names are Sigrid's. See the [complete list](#mynaui-glyphs). |
+| **IBM Plex Sans 3.201**, [IBM Plex](https://github.com/IBM/plex) via [Fontsource IBM Plex Sans](https://www.npmjs.com/package/@fontsource/ibm-plex-sans) 5.2 | [Font faces](../src/styles/fonts.css) · [bundled WOFF2 files](../src/styles/fonts) | The Latin and extended Latin assets at weights 400, 500 and 600. |
+| **Inter 4.001**, [upstream Inter repository](https://github.com/rsms/inter) | [Font faces](../src/styles/fonts.css) · [bundled WOFF2 files](../src/styles/fonts) | Seven WOFF2 files, `inter-0.woff2` to `inter-6.woff2`, used as fallback. The [font notices](../THIRD_PARTY.md#fonts) record the embedded font version and both font licences. |
+
+### MynaUI glyphs
+
+The [source block](../src/internal/sigrid-icons.tsx#L39) contains these 90 upstream glyphs, in order. The [public icon map](../src/icons.tsx) shows every Sigrid name that points to them.
+
+| First glyph | Original glyphs |
+|---|---|
+| `Archive` | `Archive`, `ArrowDown`, `ArrowLeft`, `ArrowRight`, `ArrowUp`, `ArrowUpDown`, `Bell`, `Calendar`, `ChatMessages`, `Check`, `ChevronDown`, `ChevronLeft`, `ChevronRight`, `ChevronUp`, `Circle`, `ClockCircle`, `Cloud`, `Code`, `CogFour`, `Columns`, `Copy`, `CornerUpLeft`, `DangerTriangle` |
+| `Database` | `Database`, `Dislike`, `Dots`, `Download`, `ExternalLink`, `File`, `FileText`, `Film`, `Filter`, `Folder`, `FolderPlus`, `GitBranch`, `Globe`, `GripVertical`, `Inbox`, `InfoCircle`, `Key`, `Label`, `LayersThree`, `Layout`, `Like`, `Link` |
+| `List` | `List`, `ListCheck`, `ListNumber`, `Logout`, `Mail`, `Maximize`, `Microphone`, `Minus`, `Moon`, `Package`, `Paint`, `PanelLeft`, `PanelLeftClose`, `PanelLeftOpen`, `PanelRight`, `Paperclip`, `Pause`, `Pencil`, `Pin`, `Play`, `Plus`, `Printer` |
+| `Redo` | `Redo`, `Refresh`, `Search`, `Send`, `Square`, `Stop`, `Sun`, `Swatches`, `Terminal`, `TextAlignLeft`, `Trash`, `TypeBold`, `TypeItalic`, `TypeText`, `TypeUnderline`, `Undo`, `Upload`, `User`, `Users`, `Video`, `X`, `XCircle`, `Zap` |
+
+| Original MynaUI shape | Sigrid variant | Adaptation |
+|---|---|---|
+| [`Folder`](../src/internal/sigrid-icons.tsx#L72) | [`FolderMove`](../src/internal/sigrid-icons.tsx#L133), [`FolderOpen`](../src/internal/sigrid-icons.tsx#L155) | Added movement arrow or redrew the folder as open. |
+| [`Filter`](../src/internal/sigrid-icons.tsx#L71) | [`FilterX`](../src/internal/sigrid-icons.tsx#L135) | Adapted the funnel and added the clear mark. |
+| [`Undo`](../src/internal/sigrid-icons.tsx#L122) | [`History`](../src/internal/sigrid-icons.tsx#L139) | Retained the undo outline and added clock hands. |
+| [`CornerUpLeft`](../src/internal/sigrid-icons.tsx#L61) | [`ReplyAll`](../src/internal/sigrid-icons.tsx#L145) | Adapted the turn and used two arrowheads. |
+
+## Control recipes and headless implementation
+
+[Park UI](https://park-ui.com/) supplied visual recipe values at [commit `102769cc91a9d36753dbc5893c74b7954b495efe`][park-commit]. Sigrid translated the values into Tailwind classes on its own tokens. [Ark UI React 5.39.3](https://www.npmjs.com/package/@ark-ui/react/v/5.39.3) supplies behaviour through the modules listed below and uses [Zag.js](https://zagjs.com/) state machines. The [Ark import table](../THIRD_PARTY.md#ark-ui) records exact module specifiers. An em dash marks a layer with no source recorded in that column.
+
+| Sigrid component or module | Park UI recipe at the recorded commit | Ark UI module or other headless source |
+|---|---|---|
+| [`AttachmentsSection`](../src/assemblies/Attachments.tsx) | [File Upload][park-upload] | [File Upload][ark-upload] |
+| [`Avatar`](../src/primitives/avatar.tsx) | [Avatar][park-avatar] | [Avatar][ark-avatar] |
+| [`Badge`](../src/primitives/badge.tsx) | [Badge][park-badge] | [Factory][ark-factory] |
+| [`Button`](../src/primitives/button.tsx) | [Button][park-button] | [Factory][ark-factory] |
+| [`Calendar`](../src/components/calendar.tsx) | [Date Picker][park-date] | [Date Picker][ark-date] |
+| [`Checkbox`](../src/primitives/checkbox.tsx) | [Checkbox][park-check] | [Checkbox][ark-check] |
+| [`ChipsInput`](../src/components/ChipsInput.tsx) | [Tags Input][park-tags] | [Tags Input][ark-tags] and, via Sigrid's Combobox, [Combobox][ark-combo] for suggestions |
+| [`Combobox`](../src/components/combobox.tsx) | [Combobox][park-combo] | [Combobox][ark-combo] |
+| [`SearchableSelect`](../src/components/searchable-select.tsx) | Sigrid's select field and popup rows | [Combobox][ark-combo] through Ark UI 5.39.3 |
+| [`HoverCard`](../src/components/hover-card.tsx) | Sigrid's popover surface | Sigrid's [Popover](../src/primitives/popover.tsx) over Ark UI 5.39.3 |
+| [`DateField`, `DateRangeField`, `DateTimeField`](../src/components/DateField.tsx) | [Input][park-input] for the trigger, with Sigrid's `Calendar` in the popup | [Date Picker][ark-date] and [Adobe `@internationalized/date` 3.12.4](https://www.npmjs.com/package/@internationalized/date/v/3.12.4) for date values |
+| [`DialogRoot` and dialog parts](../src/primitives/dialog.tsx) · [composed `Dialog`](../src/components/Dialog.tsx) | [Dialog][park-dialog] | [Dialog][ark-dialog]. The composed dialog also references [Radix focus restoration](#interaction-and-tokens). |
+| [`Disclosure`](../src/components/disclosure.tsx) | — | [Collapsible][ark-collapse] |
+| [`DropdownMenu` parts](../src/primitives/dropdown-menu.tsx) · [`ContextMenu`](../src/components/context-menu.tsx) | [Menu][park-menu] | [Menu][ark-menu]. `ContextMenu` composes Sigrid's menu parts. |
+| [`Menubar`](../src/layout/menubar.tsx) | Sigrid's toolbar and menu rows | Sigrid's [DropdownMenu](../src/primitives/dropdown-menu.tsx) over Ark UI 5.39.3 |
+| [`FileDrop`](../src/components/file-drop.tsx) | [File Upload][park-upload] | [File Upload][ark-upload] |
+| [`FormField`](../src/components/form-field.tsx) | [Field][park-field] | — |
+| [`Input`](../src/primitives/input.tsx), [`InputGroup`](../src/components/input-group.tsx), [`Textarea`](../src/primitives/textarea.tsx) | [Input][park-input] and [Textarea][park-textarea] | [Field][ark-field] |
+| [`Kbd` and `Shortcut`](../src/primitives/kbd.tsx) | [Kbd][park-kbd], plain variant | — |
+| [`Note`](../src/components/note.tsx) | [Alert][park-alert] | — |
+| [`Popover` parts](../src/primitives/popover.tsx) | [Popover][park-popover] | [Popover][ark-popover] |
+| [`Progress`](../src/primitives/progress.tsx#L1) | [Progress][park-progress], determinate track and range. `ProgressRing` and `ProgressSegments` are Sigrid's. | Native `progressbar` semantics implemented in Sigrid |
+| [`RadioGroup` and `RadioGroupItem`](../src/primitives/radio-group.tsx) | [Radio Group][park-radio] as a reference for the 18 px round control | [Radio Group][ark-radio] |
+| [`Select`](../src/primitives/select.tsx) | [Select][park-select] | [Select][ark-select] |
+| [`Sheet` parts](../src/primitives/sheet.tsx) · [`Drawer`](../src/layout/drawer.tsx) | [Drawer][park-drawer] | [Drawer][ark-drawer]. `Drawer` composes Sigrid's sheet parts. |
+| [`Slider`](../src/primitives/slider.tsx) | [Slider][park-slider] | [Slider][ark-slider] |
+| [`Switch`](../src/primitives/switch.tsx) | [Switch][park-switch] | [Switch][ark-switch] |
+| [`Tabs` parts](../src/primitives/tabs.tsx) · [`DocumentTabs`](../src/layout/document-tabs.tsx) | [Tabs][park-tabs] | [Tabs][ark-tabs]. `DocumentTabs` uses Sigrid's tab parts. |
+| [`Toasts`](../src/components/Toasts.tsx) | [Toast][park-toast] | [Toast][ark-toast] for timing, presence and the region |
+| [`ToggleGroup` and `ToggleGroupItem`](../src/primitives/toggle-group.tsx) | [Segment Group][park-segment] | [Toggle Group][ark-toggle] |
+| [`Tree`](../src/assemblies/tree.tsx) | [Tree View][park-tree] | [Tree View][ark-tree] |
+| [`Collapsible`, `Field`, `PopoverPrimitive`](../src/primitives/headless.ts) | — | Direct re-exports of [Collapsible][ark-collapse], [Field][ark-field] and [Popover][ark-popover] |
+| [`OverlayPortal`](../src/internal/portal.tsx), [`DirectionProvider`](../src/internal/direction.tsx) | — | [Portal][ark-portal] and [LocaleProvider][ark-locale] respectively |
+
+## Interaction and tokens
+
+| Original | What Sigrid uses | Code and evidence |
+|---|---|---|
+| **Park UI**, [theme tokens at the recorded commit][park-theme] | Control sizing, type scale, nested radii and layered elevation as visual targets. Sigrid translates them into its own density, radius and elevation tokens. | [Theme stylesheet](../src/styles/theme.css#L18) · [density](../src/density.ts) · [Park notice](../THIRD_PARTY.md#park-ui) |
+| **Radix Colors**, [Understanding the scale](https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale), alongside Park's scale | The 12-step role model for surfaces, states, borders, fills and text. Sigrid computes its own OKLCH colors for its hues and tones. The theme engine also uses the step 11/12 contrast principle for colored text. | [`hueScale` and `grayScale`](../src/hues.ts) · [theme engine](../src/theme-engine.ts#L283) |
+| **Radix Primitives**, [`FocusScope`](https://github.com/radix-ui/primitives/blob/main/packages/react/focus-scope/src/focus-scope.tsx) | The pattern of deferring focus restoration until the modal has exited. The exact upstream revision read was unrecorded. | [`useCloseFocus`](../src/components/Dialog.tsx#L48) |
+| **Fluent 2 / Microsoft**, [durations](https://github.com/microsoft/fluentui/blob/a568b4db7806f8642ab4ad296d2c80ad512de8a8/packages/tokens/src/global/durations.ts) and [curves](https://github.com/microsoft/fluentui/blob/a568b4db7806f8642ab4ad296d2c80ad512de8a8/packages/tokens/src/global/curves.ts) at `a568b4d` | Exact token values for `durationFaster` 100 ms, `durationFast` 150 ms, `durationNormal` 200 ms, and the `curveDecelerateMid`, `curveAccelerateMin` and `curveEasyEase` Bézier curves. The named motions, springs and long durations are Sigrid's. | [Motion implementation](../src/internal/motion-impl.tsx#L49) · [motion registry](../src/internal/motion-registry.ts#L10) · [ADR-0002](adr/0002-motion-registry.md) |
+| **Google Material Color Utilities**, [`@material/material-color-utilities` 0.4.0](https://www.npmjs.com/package/@material/material-color-utilities/v/0.4.0) ([source](https://github.com/material-foundation/material-color-utilities)) | Library calls to `Hct`, `SchemeTonalSpot` and `TemperatureCache` for the seed, its complement and tertiary. The `clean`, `bold` and `soft` theme combinations are Sigrid's. | [`palette.ts`](../src/palette.ts#L1) |
+| **Myndex APCA-W3 0.1.9** ([versioned source](https://unpkg.com/apca-w3@0.1.9/src/apca-w3.js)) · **W3C WCAG**, [contrast minimum](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) and [non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) | The local APCA calculation uses the reference constants and returns absolute lightness contrast. Relative luminance and contrast ratio follow WCAG. The rule for labels on fills is Sigrid's ADR decision, which calls it Apple/Radix-style. | [`apca`, `contrast` and `labelReads`](../src/theme-engine.ts#L56) · [ADR-0003](adr/0003-a-label-reads-on-its-fill.md) |
+| **W3C WAI-ARIA APG**, [Toolbar](https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/) | One Tab stop, with arrows and Home/End inside the toolbar. Sigrid implements roving focus and shares it with `BottomTabs`. | [Toolbar focus management](../src/layout/toolbar.tsx#L1) · [BottomTabs](../src/layout/bottom-tabs.tsx) |
+| **W3C WAI-ARIA APG**, [Combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) | Guidance for preserving native text-editing keys while a user navigates suggestions. | [`CommandPalette`](../src/assemblies/command-palette.tsx) · [`SearchableSelect`](../src/components/searchable-select.tsx) |
+| **Ariakit**, [Hovercard disclosure](https://ariakit.com/examples/hovercard-disclosure), [Searchable select](https://ariakit.com/examples/select-combobox), [Menubar](https://ariakit.com/components/menubar) and [Tooltip](https://ariakit.com/reference/tooltip#hideonhoveroutside), live documentation read December 2026 | Inspiration for keyboard access to a preview, a searchable picker with a persistent trigger, a classic application menu and hoverable hints. | [`HoverCard`](../src/components/hover-card.tsx) · [`SearchableSelect`](../src/components/searchable-select.tsx) · [`Menubar`](../src/layout/menubar.tsx) · [`Tooltip`](../src/primitives/tooltip.tsx) |
+| **Ariakit Styles** v0.2 preview, [Frame](https://preview.ariakit.com/tailwind/styles/ak-frame/) and [App Shell recipe](https://preview.ariakit.com/react/recipes/app-shell/) | Inspiration for separating the content padding, frame inset and viewport clearance, and for sharing a column gutter. Sigrid applies its own scale and concentric-radius policy. | [Layout patterns](patterns.md#inside-a-region-piles-rows-grids-and-one-parts-own-place) · [`Popover`](../src/primitives/popover.tsx) · [`ToggleGroup`](../src/primitives/toggle-group.tsx) |
+| **Microsoft Windows 11**, [Snap Layouts guidance](https://learn.microsoft.com/en-us/windows/apps/desktop/modernize/ui/apply-snap-layout-menu) | Host integration for the operating system's Snap Layouts over the maximize button, following Imago's window pattern. | [`WindowControls`](../src/layout/title-bar.tsx) · [`useSnapLayouts`](../tauri/snap-layouts.ts) |
+| **Chrome Developers**, [edge-to-edge](https://developer.chrome.com/docs/css-ui/edge-to-edge), [viewport resize](https://developer.chrome.com/blog/viewport-resize-behavior), [URL-bar resize](https://developer.chrome.com/blog/url-bar-resizing) and [OS text scale](https://developer.chrome.com/docs/modern-web-guidance/guides/accessibility/respect-os-text-scale) | Mobile platform references for safe-area sizing, keyboard and address-bar behaviour, and system text scaling. | [Mobile guide](mobile.md) · [viewport hook](../src/internal/app-height.ts) · [theme stylesheet](../src/styles/theme.css) |
+
+## Interaction sounds
+
+The sound design uses two references from the 2026-12-03 sound-system discussion. Their exact upstream revisions at
+the time of the discussion were unrecorded.
+
+| Original reference | Idea used in Sigrid | Sigrid code |
+|---|---|---|
+| **UI SFX**, by Romain Simon. [Sound Library](https://uisfx.com/#sound-library) · [semantic cue design](https://github.com/romainsimon/uisfx#why-semantic-cues) · [cue taxonomy](https://github.com/romainsimon/uisfx/blob/main/docs/taxonomy.md) · [source catalogue](https://github.com/romainsimon/uisfx/blob/main/packages/uisfx/src/catalog.ts) | Separate what happened in the UI from which sound plays. Sigrid maps bridge events and tones to its own cue IDs, then resolves each cue to a default sound, a replacement or silence. | [`eventToSoundCue`](../src/internal/interaction-sound.ts#L115) · [`InteractionSoundMap`](../src/internal/interaction-sound.ts#L14) · [`useInteractionSound`](../src/internal/interaction-sound.ts#L143) |
+| **Button Sounds**, by Josh W. Comeau. [Sound Playground](https://buttons.joshwcomeau.com/) · [project README](https://github.com/joshwcomeau/button-sounds#button-sounds) | Audition individual tactile sounds on demand. Sigrid's Listen controls preview a selected library sound or the sound assigned to a specific event. | [`SoundSettings` and its `listen` handler](../src/assemblies/sound-settings.tsx#L82) · [`playInteractionSound`](../src/internal/interaction-sound.ts#L130) |
+| **Web Audio API**, [`AudioContext`](https://developer.mozilla.org/en-US/docs/Web/API/AudioContext) · [`createOscillator()`](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/createOscillator) · [`createGain()`](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/createGain) | Browser API used to synthesize procedural sounds and to decode and play recordings at the selected volume. | [`SOUND_RECIPES`](../src/internal/interaction-sound-bank.ts) · [sample playback](../src/internal/interaction-sound-samples.ts) |
+
+The 14 procedural sounds are synthesized at playback. Sigrid's seven **Classic** recipes carry forward the original profiles
+in [`interaction-sound.ts` at `1e9598e`](https://github.com/acaprino/sigrid/blob/1e9598e4580676e4c835cdaf5be0ca97d699747b/src/internal/interaction-sound.ts).
+The **Felt** recipes are additional profiles in [Sigrid's sound bank](../src/internal/interaction-sound-bank.ts#L11).
+The toolkit ships zero imported packages, recordings, rendered audio assets or recipe code from the two projects.
+
+| Event cue | Default sound in Classic | Corresponding Felt sound |
+|---|---|---|
+| `commit` | `commit` — Double tap | `felt-rise` — Rise |
+| `toggle` | `toggle` — Snap | `felt-click` — Click |
+| `delete` | `delete` — Drop | `felt-drop` — Drop |
+| `reject` | `reject` — Double thud | `felt-thud` — Double thud |
+| `undo` | `undo` — Return | `felt-return` — Return |
+| `detent` | `detent` — Tick | `felt-tick` — Tick |
+| `cue` | `cue` — Ping | `felt-ping` — Ping |
+
+With the procedural bank, each event can use any of the 14 sounds. An omitted assignment selects its Classic default, and `null` mutes that
+event. [`useKeptSound`](../src/assemblies/kept-sound.ts#L71) stores the opt-in state, volume and assignments.
+The [settings example](../agents/examples/settings.tsx) wires the same preferences to playback and the settings
+panel. The [showcase demo wrapper](../showcase/demo-sound.tsx) gives each component demo its own preferences and
+displays the latest cue it emits. The [sound tests](../test/interaction-sound.test.tsx) exercise synthesis,
+event mapping, overrides and mute.
+
+### Local starter recordings
+
+The local showcase uses seven prepared mono PCM WAVs at 48 kHz under `sounds/starter`. The five source WAVs were
+supplied by the owner on 2026-12-03. Error and Signal use takes from the [2026-12-03 ElevenCreative flow](https://elevenlabs.io/app/flows/aSsMz2pWIBhyXSD3iVtD),
+generated with ElevenLabs Sound Effects v2 (`eleven_text_to_sound_v2`). The samples were adapted by trimming,
+fading and setting peak levels. This is the recorded set shown in the [local showcase](../showcase/local-sound-samples.ts).
+
+| Cue and prepared file | Source in `sounds/` | Processing and peak |
+|---|---|---|
+| `commit.wav` | `conferma.wav` | 486 ms, −6 dBFS |
+| `toggle.wav` | `switch.wav` | 220 ms, −9 dBFS |
+| `delete.wav` | `elimina.wav` | 240 ms, low-pass at 1250 Hz, −9 dBFS |
+| `reject.wav` | `elevenlabs/errore-2.mp3` (`y8GYFRapX4VYHhNpe3x8`) | 335 ms, 180–1750 Hz filtering before pitching down one octave, −8 dBFS |
+| `undo.wav` | `annulla.wav` | Start at 55 ms, keep 430 ms, −8 dBFS |
+| `detent.wav` | `slider.wav` | 110 ms, −12 dBFS |
+| `cue.wav` | `elevenlabs/segnale-3.mp3` (`Dc1NbS5X6NZJngu4t6ON`) | 290 ms, low-pass at 750 Hz, −9 dBFS |
+
+The owner-supplied Undo take keeps its two midrange notes. In every ElevenLabs Undo take, more than 70% of the energy
+was below 150 Hz. [Asset terms and package scope](../THIRD_PARTY.md#local-interaction-sound-recordings).
+
+## Component inspiration recorded in design decisions
+
+| Original item | Sigrid component | What transferred and evidence |
+|---|---|---|
+| **affectUI** [Agent Graph](https://www.affectui.com/components/agent-graph) and [Agent State Machine](https://www.affectui.com/components/agent-state-machine) | [`GraphCanvas`](../src/assemblies/GraphCanvas.tsx) | Ideas for run states, actions on nodes and controls to jump to waiting or failed nodes. The [design record](component-inventory.md#L462) identifies the ideas and records that Sigrid wrote its own implementation. [Introduction commit](https://github.com/acaprino/sigrid/commit/373f232afd870d26722636218f72a0a72c12e2df). |
+| **affectUI** [Skeleton and Loading](https://www.affectui.com/components/skeleton) | [`Skeleton` and `Loading`](../src/primitives/skeleton.tsx) | Fixed-size placeholders that reserve layout, plus delayed loading announcements. Sigrid draws static shapes. The [design record](component-inventory.md#L521) credits the idea and records a local implementation. [Introduction commit](https://github.com/acaprino/sigrid/commit/776251a35b56dae4adff24d752269963ab81a447). |
+| **NTG Claude Tips 81**, style 04 | [`Steps`](../src/components/steps.tsx) | The arrangement of a guided sequence with step markers. The [design record](component-inventory.md#L373) supplies the title and style number. The publication URL and revision remain unverified. |
+| **Imago** `im-shell`, `regions` and desktop guard | [`AppShell`](../src/layout/app-shell.tsx#L1) · [desktop guard](../src/internal/desktop-guard.ts) | Responsive frame regions, focus navigation between regions and the desktop-window behaviour. Sigrid's source names the old Imago symbols. [Imago shell documentation](https://github.com/acaprino/imago/blob/62ccc93/docs/desktop-shell.md). |
+| **Imago** `im-panel` and **Xiox** content list | [`Panel`](../src/layout/panel.tsx#L1) | Header, tools, independently scrolling body and fixed footer. |
+| **Imago** `im-mark`, `openPalette`, `createRegistry`, `mountApp` and window controls | [`ToolbarBrand`](../src/layout/toolbar.tsx) · [`CommandPalette`](../src/assemblies/command-palette.tsx#L1) · [commands](../src/assemblies/commands.tsx) · [scheme commands](../src/assemblies/scheme-commands.tsx#L12) · [window controls](../tauri/window-controls.ts) · [zoom](../tauri/zoom.ts) | Brand treatment, palette, key dispatch, look commands and window behaviour. The [Imago integration](https://github.com/acaprino/imago/blob/62ccc93/ts/app-window.tsx) shows the later Sigrid-based shell. The original symbols are named in [Sigrid's design record](component-inventory.md#L380). |
+| **Imago** `im-stack`, `im-cluster`, `im-split`, `im-auto-grid`, `im-spacer`, `im-section`, `im-scroll` and related helpers | [Layout primitives](../src/primitives/layout.tsx#L8) | The shared layout vocabulary underlying `Column`, `Cluster`, `Split`, `Grid`, `Cell`, `Spacer`, `Section`, `ScrollArea`, `Page` and `Text`. |
+| **Xiox** in Imago's Smooth shell | [`AppShell frame="sheet"`](../src/layout/app-shell.tsx#L30) · [`ToolbarTabs` and `ToolbarTab`](../src/layout/toolbar.tsx#L14) · [`DescriptionList`](../src/components/description-list.tsx) | A single work sheet on the window ground, view tabs next to the window brand, and facts in the inspector. The [Xiox showcase source](https://github.com/acaprino/sigrid/blob/f09a71707be2a1d8e8f8fa94452476b103031440/showcase/xiox.tsx#L1) records Imago's original capture path, `examples/demo/captures/smooth-light-over-bright.png`. That capture was unavailable in the current Imago checkout. |
+| **Daodan** host permission prompt | [`PermissionRequest`, `PermissionItem` and `PermissionScope`](../src/components/permission-request.tsx) | The request to allow a tool to reach specific hosts. The [Sigrid introduction commit](https://github.com/acaprino/sigrid/commit/9885ceb0c2cd162e65ebce845fe757ced422ae3e) names Daodan as the source. |
+| [**Ethel**](https://github.com/acaprino/ethel-app) Capture / Decide / Do, dictation and task rows | [`SheetPile`](../src/layout/sheet-pile.tsx) · [`LevelMeter`](../src/primitives/level-meter.tsx) · [`Count`](../src/primitives/count.tsx) · [`ItemRow` and `ItemList`](../src/components/item-list.tsx) | App patterns generalized into sheet navigation, microphone level, changing counts and task/dictation rows. [Design record](component-inventory.md#L527). |
+| [**Qamille Mail**](https://github.com/acaprino/qamille-mail) message list, composer and archive | [`ContentSplit`](../src/layout/content-split.tsx) · [`ItemRow` drag](../src/components/item-list.tsx) · [`VirtualList`](../src/assemblies/virtual-list.tsx) · [`SheetContent`](../src/primitives/sheet.tsx) | Side-by-side mail and message panes, dragging messages to the composer, a virtual archive folder and composer width beside the list. [Design record](component-inventory.md#L539). |
+| **Shinatama** terminal panes, file tree, answers and streamed browser | [`Workspace`](../src/assemblies/workspace.tsx) · [`ContentSplit`](../src/layout/content-split.tsx) · [`ContextMenu`](../src/components/context-menu.tsx) · [`MarkdownBlocks`](../src/components/markdown-blocks.tsx) · [`FrameSurface`](../src/components/frame-surface.tsx) | Workspace splits and tabs, tree beside file, row and tab menus, fenced command examples, and a surface for JPEG frames. `CodeView` also follows Shinatama's CodeMirror package selections. [Design record](component-inventory.md#L550) · [CodeMirror notice](../THIRD_PARTY.md#tanstack-table-tanstack-virtual-dnd-kit-tiptap-react-flow-xterm-and-codemirror). |
+| **Mukade** sessions beside the transcript | [`SplitPane`](../src/layout/split-pane.tsx) | An independently scrolling, resizable split. [Design record](component-inventory.md#L551). |
+| **Charles Liu**, [`charles-design-laws` at `3769248`](https://github.com/LemonFace0309/charles-skills/tree/37692481effc68b1f66597e23d88900a35495970/skills/drops/charles-design-laws) and **Jon Yablonski**, [Laws of UX](https://lawsofux.com/) | [Design laws](design-laws.md) | The review procedure, order of the laws and form of a review, rewritten around Sigrid's choices. |
+
+## Libraries used by assemblies and tooling
+
+These are integrations. Their UI decisions are recorded against the relevant component above. Exact pins and notices are in [`package.json`](../package.json) and [`THIRD_PARTY.md`](../THIRD_PARTY.md).
+
+| Upstream library | Integration in Sigrid |
+|---|---|
+| [TanStack Table](https://tanstack.com/table) | [`DataTable`](../src/assemblies/DataTable.tsx). Columns, sorting and table state. |
+| [TanStack Virtual](https://tanstack.com/virtual) | [`DataTable`](../src/assemblies/DataTable.tsx) and [`VirtualList`](../src/assemblies/virtual-list.tsx). Virtual rows, including in [`VirtualConversation`](../src/assemblies/virtual-conversation.tsx) via Sigrid's shared hook. |
+| [dnd-kit](https://github.com/clauderic/dnd-kit) | [`ReorderList`](../src/assemblies/reorder-list.tsx). Pointer and keyboard sorting. |
+| [Tiptap](https://github.com/ueberdosis/tiptap) and [ProseMirror](https://prosemirror.net/) | [`RichTextField`](../src/assemblies/RichTextField.tsx). Text editing, transactions and StarterKit extensions. |
+| [React Flow](https://reactflow.dev/) and [dagre](https://github.com/dagrejs/dagre) | [`GraphCanvas`](../src/assemblies/GraphCanvas.tsx). Canvas, pan, zoom, links, minimap and ranked layout. [`graph.css`](../src/styles/graph.css) includes React Flow's packaged base CSS. |
+| [xterm.js](https://github.com/xtermjs/xterm.js) and its Fit addon | [`Terminal`](../src/assemblies/Terminal.tsx) and [terminal theme](../src/assemblies/terminal-theme.ts). Emulation, fit and its packaged CSS. |
+| [CodeMirror 6](https://codemirror.net/) and [Lezer](https://lezer.codemirror.net/) | [`CodeView`](../src/assemblies/CodeView.tsx), [theme](../src/assemblies/code-theme.ts) and [language loaders](../src/assemblies/code-languages.ts). Editing, highlighting, search and lazy languages. |
+| [Recharts](https://recharts.org/) | [`LineChart`, `BarChart`, `PieChart` and `RadialGauge`](../src/assemblies/Chart.tsx). Plot rendering. |
+| [Motion](https://github.com/motiondivision/motion) | [Motion implementation](../src/internal/motion-impl.tsx). Execution of the toolkit's scripted transitions and springs in the optional chunk. |
+| [Tauri](https://v2.tauri.app/reference/javascript/api/) | [Native entry](../tauri/index.ts) and [API bridge](../tauri/api.ts). Optional native host calls. |
+| [CVA](https://github.com/joe-bell/cva), [clsx](https://github.com/lukeed/clsx), [tailwind-merge](https://github.com/dcastil/tailwind-merge) and [Tailwind CSS](https://tailwindcss.com/) | [Button](../src/primitives/button.tsx), [Badge](../src/primitives/badge.tsx), [`cn`](../src/lib/utils.ts) and [theme stylesheet](../src/styles/theme.css). Variants, utility class composition and styling. |
+| [Puck](https://github.com/puckeditor/puck), including its transitive Radix Popover | [Showcase editor](https://github.com/acaprino/sigrid/blob/f09a71707be2a1d8e8f8fa94452476b103031440/showcase/editor/puck.tsx). Development-only drag, selection, outline and history. |
+| [zero-slop-design](https://www.zeroslop.design/) 0.2.1 | [Vendored tool and notices](../tools/zero-slop-design/THIRD_PARTY_NOTICES.md) · [`DESIGN.md`](../DESIGN.md). The design-file format and linting tooling. |
+
+## Historical sources and replacements
+
+### SmoothUI and Base UI
+
+The [Ethel ADR-0009 v3][ethel-v3] gives the context for SmoothUI 4.0.0 on the Base UI registry. The [Sigrid notice](../THIRD_PARTY.md#smoothui) names the older adaptations below. The active paths identified as SmoothUI adaptations are [`Empty`](../src/components/empty.tsx#L1) and [`Toasts`](../src/components/Toasts.tsx#L1).
+
+| Original SmoothUI item | Sigrid code | Recorded change |
+|---|---|---|
+| [Select](https://smoothui.dev/r/base-nova/select.json) | [`Select`](../src/primitives/select.tsx) | The historical notice identifies SmoothUI's data API and shape. The current component declares Park's recipe and imports Ark Select. |
+| [Radio Group](https://smoothui.dev/r/base-nova/radio-group.json) | [`RadioGroup`](../src/primitives/radio-group.tsx) · [`Swatches`](../src/components/Swatches.tsx) | The historical adaptation added Home/End and swatches. The current radio group uses Ark, with the old SmoothUI/Base UI reference still in the Swatches comment. |
+| [Tooltip](https://smoothui.dev/r/base-nova/tooltip.json) | [`Tooltip`](../src/primitives/tooltip.tsx) | The earlier adaptation kept its structure and slots. Current code attributes the form to Park and uses Ark Tooltip. |
+| [Kbd](https://smoothui.dev/r/base-nova/kbd.json) | [`Kbd` and `Shortcut`](../src/primitives/kbd.tsx) | Rewritten. The form now follows Park Kbd. |
+| [Calendar](https://smoothui.dev/r/base-nova/calendar.json) | [`Calendar`](../src/components/calendar.tsx) · [date fields](../src/components/DateField.tsx) | Replaced by Ark Date Picker and Park recipes. |
+| [Tags Input](https://smoothui.dev/r/base-nova/tags-input.json) | [`ChipsInput`](../src/components/ChipsInput.tsx) | Replaced by Ark Tags Input and Park's tags-input recipe. |
+| [File Upload](https://smoothui.dev/r/base-nova/file-upload.json) | [`AttachmentsSection`](../src/assemblies/Attachments.tsx) | Replaced by Ark File Upload and Park's file-upload recipe. |
+| [Toggle](https://smoothui.dev/r/base-nova/toggle.json) | [`ToggleGroup`](../src/primitives/toggle-group.tsx) | The historical notice records direct Base UI Toggle use at the time and says the SmoothUI Toggle item was skipped. Current code uses Ark Toggle Group and Park Segment Group. |
+
+[Base UI](https://base-ui.com/react/overview/about) also supplied headless behaviour independently of SmoothUI. The [Qamille migration plan][qamille-plan] records the Sigrid 3.0.0 split, including Base UI Dialog, Drawer, Select, Popover, Menu, Tooltip, Checkbox, Radio Group, Toggle Group, Input and `useRender` under `Button` and `Badge`. The [current manifest](../package.json) and [Ark table](../THIRD_PARTY.md#ark-ui) record the completed migration away from that dependency.
+
+### unlumen UI and shadcn/ui
+
+The [Ethel ADR-0009 v4][ethel-v4] records the six free **unlumen UI** registry items read on 2026-11-19 in Sigrid's predecessor context. Its 2026-11-20 amendment records the rewrite and removal from the shared toolkit and Ethel. The table maps the historical source items to today's equivalent code, where available.
+
+| Original unlumen registry item | Historical use | Current Sigrid counterpart |
+|---|---|---|
+| [`kbd`](https://ui.unlumen.com/r/kbd.json) | Key hint component | [`Kbd` and `Shortcut`](../src/primitives/kbd.tsx) |
+| [`button`](https://ui.unlumen.com/r/button.json) | Button motion | [`Button`](../src/primitives/button.tsx) · [motion implementation](../src/internal/motion-impl.tsx) |
+| [`animated-list`](https://ui.unlumen.com/r/animated-list.json) ([demo](https://ui.unlumen.com/components/animated-list)) | Stack list motion | [`ItemList`](../src/components/item-list.tsx) · [staged list](../src/internal/staged-list.tsx) |
+| [`tabs`](https://ui.unlumen.com/r/tabs.json) | Sliding highlight for the layout switch | [`ToggleGroup`](../src/primitives/toggle-group.tsx) · [`Tabs`](../src/primitives/tabs.tsx) |
+| [`sidebar-001`](https://ui.unlumen.com/r/sidebar-001.json) ([demo](https://ui.unlumen.com/components/sidebar-001)) | Gliding hover and turning disclosure arrow | [`Sidebar`](../src/layout/sidebar.tsx) · [`HoverFollow`](../src/primitives/hover-follow.tsx) |
+| [`primitives-animate-tooltip`](https://ui.unlumen.com/r/primitives-animate-tooltip.json) | Hint entrance | [`Tooltip`](../src/primitives/tooltip.tsx) |
+
+**shadcn/ui** appears in [Ethel's early ADR][ethel-v2] as the planned base over Radix and was superseded by SmoothUI. Sigrid's [inventory finding F25](component-inventory.md#L75) explicitly traces the old narrow-screen `DialogHeader` centering to [shadcn/ui's DialogHeader](https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/new-york-v4/ui/dialog.tsx). The [current dialog](../src/primitives/dialog.tsx) follows the Park recipe. The [bare-border compatibility rule](../src/styles/theme.css#L667) still mentions shadcn popovers.
+
+### Retired icon sources
+
+The [icon notice](../THIRD_PARTY.md#icons) records [Lucide](https://github.com/lucide-icons/lucide) through 2026-11-24, and the removal on 2026-11-23 of [Fluent Color](https://github.com/microsoft/fluentui-system-icons), [Phosphor Duotone](https://phosphoricons.com/), [Solar Duotone](https://icon-sets.iconify.design/solar/), [Fluent Emoji Flat](https://github.com/microsoft/fluentui-emoji) and [Twemoji](https://github.com/twitter/twemoji). Fluent Color and Lucide had package dependencies. The other sets had vendored drawings. Their individual asset names and historical source revisions are unavailable in the checked Sigrid history.
+
+## References with unconfirmed attribution
+
+| Candidate source | Sigrid component or subsystem | Evidence and remaining gap |
+|---|---|---|
+| **affectUI** [Agent Steering](https://www.affectui.com/components/agent-steering) | [`AgentSteering`](../src/assemblies/agent-steering.tsx) · [`PromptInput`](../src/assemblies/prompt-input.tsx) | The same interaction is visible in both, including the plan, notes for the next step, immediate submission with Ctrl/Cmd+Enter and notes attached to the step that took them. Sigrid's [introduction commit](https://github.com/acaprino/sigrid/commit/470f68044136cf4ca97015b90e39b0600daa871b) names the interaction and leaves its origin unstated. |
+| **affectUI** [Repo Map](https://www.affectui.com/components/repo-map) | [`Treemap` and `FileMap`](../src/assemblies/Treemap.tsx) | Both use area to show file size in a repository. The Sigrid [introduction commit](https://github.com/acaprino/sigrid/commit/b4ed985e90d38201db45fafeeff883d6f8022537) documents a local squarified layout and leaves the external attribution unstated. |
+| **SmoothUI** [Contribution Graph](https://smoothui.dev/docs/components/contribution-graph), **unlumen UI** [GitHub Graph](https://ui.unlumen.com/components/github-graph), **GitHub** [Contributions calendar](https://docs.github.com/en/account-and-profile/concepts/contributions-on-your-profile#contributions-calendar) | [`Heatmap`](../src/assemblies/Heatmap.tsx) | Comparable day-by-week activity grids. Sigrid writes its own grid, date arithmetic and colors. Its [introduction commit][native-commit] leaves a specific upstream source unstated. |
+| **SmoothUI** [Coverflow Carousel](https://smoothui.dev/docs/components/coverflow-carousel), [Scrollable Card Stack](https://smoothui.dev/docs/components/scrollable-card-stack) | [`CardCarousel`](../src/assemblies/card-carousel.tsx) | Related carousel and stack patterns. The [introduction commit][native-commit] leaves the upstream attribution unstated. |
+| **SmoothUI** [Card Swipe Deck](https://smoothui.dev/docs/components/card-swipe-deck) | [`SwipeDeck`](../src/assemblies/swipe-deck.tsx) | Related two-way card throw and velocity threshold. The [stacked deck commit][native-commit] leaves the upstream attribution unstated. |
+| **Motion Primitives**, [Morphing Dialog](https://motion-primitives.com/docs/morphing-dialog) | [Lightbox](../src/assemblies/lightbox.tsx) | Visual reference for a thumbnail and its enlarged image sharing a transition. Sigrid uses its own dialog, geometry and timing. |
+| **Motion Primitives**, [Transition Panel](https://motion-primitives.com/docs/transition-panel) | [Wizard](../src/assemblies/wizard.tsx) and [ContentSplit](../src/layout/content-split.tsx) | Visual reference for continuity while changing panels. Sigrid implements the step height and pane direction with its own registry and focus rules. |
+| **Motion Primitives**, [Animated Group](https://motion-primitives.com/docs/animated-group) | [AttachmentsSection](../src/assemblies/Attachments.tsx) | Visual reference for staged group arrivals. The component uses Sigrid's existing row timing and stagger. |
+| **Motion Primitives**, [Animated Number](https://motion-primitives.com/docs/animated-number) and [Scroll Progress](https://motion-primitives.com/docs/scroll-progress) | [Count](../src/primitives/count.tsx) and [OnThisPage](../src/components/on-this-page.tsx) | Visual references for showing numeric change and reading position. Sigrid's implementation uses its own count transition and actual pane scroll position. |
+
+For a future entry, record the upstream project, component or symbol, revision or release where available, a direct source link, the Sigrid path or symbol, and the part that was copied, translated or used as inspiration. Cite the decision or commit when the relationship is historical. Keep copyright and licence notices in [`THIRD_PARTY.md`](../THIRD_PARTY.md).
+
+[park-commit]: https://github.com/chakra-ui/park-ui/tree/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/recipes
+[park-theme]: https://github.com/chakra-ui/park-ui/tree/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/theme
+[park-alert]: https://github.com/chakra-ui/park-ui/blob/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/recipes/alert.ts
+[park-avatar]: https://github.com/chakra-ui/park-ui/blob/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/recipes/avatar.ts
+[park-badge]: https://github.com/chakra-ui/park-ui/blob/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/recipes/badge.ts
+[park-button]: https://github.com/chakra-ui/park-ui/blob/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/recipes/button.ts
+[park-check]: https://github.com/chakra-ui/park-ui/blob/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/recipes/checkbox.ts
+[park-combo]: https://github.com/chakra-ui/park-ui/blob/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/recipes/combobox.ts
+[park-date]: https://github.com/chakra-ui/park-ui/blob/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/recipes/date-picker.ts
+[park-dialog]: https://github.com/chakra-ui/park-ui/blob/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/recipes/dialog.ts
+[park-drawer]: https://github.com/chakra-ui/park-ui/blob/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/recipes/drawer.ts
+[park-field]: https://github.com/chakra-ui/park-ui/blob/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/recipes/field.ts
+[park-input]: https://github.com/chakra-ui/park-ui/blob/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/recipes/input.ts
+[park-kbd]: https://github.com/chakra-ui/park-ui/blob/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/recipes/kbd.ts
+[park-menu]: https://github.com/chakra-ui/park-ui/blob/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/recipes/menu.ts
+[park-popover]: https://github.com/chakra-ui/park-ui/blob/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/recipes/popover.ts
+[park-progress]: https://github.com/chakra-ui/park-ui/blob/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/recipes/progress.ts
+[park-radio]: https://github.com/chakra-ui/park-ui/blob/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/recipes/radio-group.ts
+[park-segment]: https://github.com/chakra-ui/park-ui/blob/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/recipes/segment-group.ts
+[park-select]: https://github.com/chakra-ui/park-ui/blob/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/recipes/select.ts
+[park-slider]: https://github.com/chakra-ui/park-ui/blob/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/recipes/slider.ts
+[park-switch]: https://github.com/chakra-ui/park-ui/blob/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/recipes/switch.ts
+[park-tabs]: https://github.com/chakra-ui/park-ui/blob/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/recipes/tabs.ts
+[park-tags]: https://github.com/chakra-ui/park-ui/blob/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/recipes/tags-input.ts
+[park-textarea]: https://github.com/chakra-ui/park-ui/blob/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/recipes/textarea.ts
+[park-toast]: https://github.com/chakra-ui/park-ui/blob/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/recipes/toast.ts
+[park-tooltip]: https://github.com/chakra-ui/park-ui/blob/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/recipes/tooltip.ts
+[park-tree]: https://github.com/chakra-ui/park-ui/blob/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/recipes/tree-view.ts
+[park-upload]: https://github.com/chakra-ui/park-ui/blob/102769cc91a9d36753dbc5893c74b7954b495efe/packages/preset/src/recipes/file-upload.ts
+[ark-avatar]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/avatar/index.js
+[ark-check]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/checkbox/index.js
+[ark-collapse]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/collapsible/index.js
+[ark-combo]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/combobox/index.js
+[ark-date]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/date-picker/index.js
+[ark-dialog]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/dialog/index.js
+[ark-drawer]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/drawer/index.js
+[ark-factory]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/factory.js
+[ark-field]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/field/index.js
+[ark-locale]: https://unpkg.com/@ark-ui/react@5.39.3/dist/providers/locale/index.js
+[ark-menu]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/menu/index.js
+[ark-popover]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/popover/index.js
+[ark-portal]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/portal/index.js
+[ark-radio]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/radio-group/index.js
+[ark-select]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/select/index.js
+[ark-slider]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/slider/index.js
+[ark-switch]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/switch/index.js
+[ark-tabs]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/tabs/index.js
+[ark-tags]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/tags-input/index.js
+[ark-toast]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/toast/index.js
+[ark-toggle]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/toggle-group/index.js
+[ark-tree]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/tree-view/index.js
+[ark-upload]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/file-upload/index.js
+[ethel-v2]: https://github.com/acaprino/ethel-app/blob/a1bce967eaaa69b94545f6b7b544b3ea098fef33/docs/adr/ADR-0009-v2-ethel-redesign-stack-first.md
+[ethel-v3]: https://github.com/acaprino/ethel-app/blob/a1bce967eaaa69b94545f6b7b544b3ea098fef33/docs/adr/ADR-0009-v3-ethel-redesign-stack-first.md
+[ethel-v4]: https://github.com/acaprino/ethel-app/blob/a1bce967eaaa69b94545f6b7b544b3ea098fef33/docs/adr/ADR-0009-v4-ethel-redesign-stack-first.md
+[qamille-plan]: https://github.com/acaprino/qamille-mail/blob/8f02d3b3899700cd083b3e0c86c3a070cd8e3d8d/docs/superpowers/plans/2026-11-22-qamille-su-sigrid.md
+[native-commit]: https://github.com/acaprino/sigrid/commit/f09a71707be2a1d8e8f8fa94452476b103031440

@@ -1,0 +1,157 @@
+/* The stylesheet of the graph canvas and of the key of its lines (`GraphCanvas`, `GraphLegend`, the `./graph`
+   entry): what React Flow needs to lay its canvas out (its `base.css`, which has no look of its own), and its colours
+   taken from the toolkit's tokens, so the canvas follows the theme and the scheme as everything else does. An app
+   imports it once, after `theme.css`: `@import "@acaprino/sigrid/graph.css";`. */
+@import "@xyflow/react/dist/base.css";
+
+.react-flow {
+  --xy-background-color: transparent;
+  --xy-background-pattern-color: var(--color-line);
+  --xy-edge-stroke-selected: var(--color-ink);
+  --xy-connectionline-stroke: var(--color-accent);
+  --xy-connectionline-stroke-width: 2;
+  --xy-handle-background-color: var(--color-ink-mute);
+  --xy-handle-border-color: transparent;
+  --xy-node-color: var(--color-ink);
+  --xy-node-border: 0;
+  --xy-node-border-selected: 0;
+  --xy-node-background-color: transparent;
+  --xy-node-boxshadow-hover: none;
+  --xy-node-boxshadow-selected: none;
+  --xy-selection-background-color: var(--color-selected);
+  --xy-selection-border: 0;
+  --xy-minimap-background-color: var(--color-raised);
+  --xy-minimap-mask-background-color: var(--color-paper-2);
+  --xy-minimap-node-background-color: var(--color-line);
+  --xy-attribution-background-color: transparent;
+}
+
+/* A line is drawn as `graph-lines.ts` says: the colour of its tone, its width, its dash and its ends, also for a line
+   of the chosen thing (the soft ink, a little thicker) and the path's (as thick as the accent). Each line of the
+   canvas (`linesOf`) and each sample of the key (`GraphLegend`) carries them as custom properties, and this one rule
+   draws both, so the key and the lines cannot part. What a kind of line means is said by its dash and its words,
+   never by its colour alone. Each property falls back on the default line (`lineLook()`: solid, 1px, the muted
+   ink), so a line drawn without them is still a line. */
+.react-flow__edge .react-flow__edge-path,
+.sigrid-graph-sample {
+  stroke: var(--sigrid-line-stroke, var(--color-ink-mute));
+  stroke-width: var(--sigrid-line-width, 1px);
+  stroke-dasharray: var(--sigrid-line-dash, none);
+  stroke-linecap: var(--sigrid-line-cap, butt);
+}
+
+/* With a path or an app-dimmed thing, a line to a dimmed thing is dimmed as the thing is. */
+.react-flow__edge.sigrid-graph-dim {
+  opacity: 0.4;
+}
+
+/* The words of a line: 12px in the soft ink, on the canvas's own ground so the line stops around them. */
+.react-flow__edge-text {
+  font-size: var(--text-xs);
+  fill: var(--color-ink-soft);
+}
+.react-flow__edge-textbg {
+  fill: var(--color-paper-2);
+}
+
+/* The small map is a raised surface: a shadow, no border (R4). */
+.react-flow__minimap {
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+/* The library's name at the foot: plain 12px text in the muted ink, as a key hint is (R5). */
+.react-flow__attribution {
+  font-size: var(--text-xs);
+  color: var(--color-ink-mute);
+}
+.react-flow__attribution a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* A line the user picked to take away (with `editable`) looks picked whatever its tone. The chosen line
+   (`selectedEdge`) keeps its own look there: the accent, or its tone. */
+.react-flow .react-flow__edge.selected .react-flow__edge-path {
+  stroke: var(--xy-edge-stroke-selected);
+}
+.react-flow__edge.sigrid-graph-chosen {
+  --xy-edge-stroke-selected: var(--sigrid-line-stroke);
+}
+
+/* A line the person can choose (`onSelectEdge`): the pointer of a press, the focus ring of every control around it
+   (2px in `--color-ring`, 2px away, on the keyboard alone), and with a finger 44px of room across it to press. */
+.react-flow__edge.sigrid-graph-pick {
+  cursor: pointer;
+}
+.react-flow__edge.sigrid-graph-pick:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .react-flow__edge.sigrid-graph-pick .react-flow__edge-interaction {
+    stroke-width: calc(var(--spacing, 0.25rem) * 11);
+  }
+}
+
+/* After a gesture that changes the places (a group opened or closed, a new layout, the reset), where the app turned
+   motion on (`animated`, `MotionProvider`), the canvas marks its box for 200ms (`data-gliding`): the things glide to
+   their new places in that time, on the toolkit's easy-ease curve (Fluent's `normal` and `easyEase`), and the lines,
+   which React Flow draws at once where the things will be, are hidden until the things are there. Never with reduced
+   motion (the canvas does not mark the box, and this rule is not read), at the first paint or while a thing is dragged. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="graph"][data-gliding] .react-flow__node {
+    transition: transform var(--motion-t-graph) var(--motion-ease-move);
+  }
+  [data-slot="graph"][data-gliding] .react-flow__edges {
+    visibility: hidden;
+  }
+  /* What is drawn during the glide (a group just opened and what it holds) is shown at its end, with the lines: the
+     things a frame holds are never there before the frame. Not `visibility`: such a thing may take the focus. */
+  [data-slot="graph"][data-gliding] .react-flow__node[data-arriving] {
+    opacity: 0;
+  }
+}
+
+/* The light of the path: when a line becomes the path's (a step hands over to the next, another path is chosen) a
+   piece of it, a third of its length, thicker and in the theme's second colour, runs once from its start to its end, in the time of the
+   glide; of several lines at once each waits its turn (`--sigrid-light-at`, in lights), so the light goes down the
+   path. Only where the app turned motion on (the canvas draws it only then) and the system allows it: without it the
+   light is not seen at all. It never loops, and at its end it is gone. */
+.sigrid-graph-light {
+  fill: none;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sigrid-graph-light {
+    /* The theme's second colour, what is going on now, so it is told from the line it runs on; its width is from the
+       look of its line, which it carries (`lineVars`). */
+    stroke: var(--color-spot);
+    stroke-width: calc(var(--sigrid-line-width) + 4);
+    stroke-linecap: round;
+    stroke-dasharray: 0.3 2;
+    animation: sigrid-graph-light var(--motion-t-graph) var(--motion-ease-move) forwards;
+    animation-delay: calc(var(--sigrid-light-at, 0) * var(--motion-t-graph));
+  }
+}
+@keyframes sigrid-graph-light {
+  from {
+    opacity: 1;
+    stroke-dashoffset: 0.3;
+  }
+  90% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    stroke-dashoffset: -1;
+  }
+}
+
+/* On the small map an open group is its outline, so the things it holds are told from it. */
+.react-flow__minimap-node.sigrid-graph-map-group {
+  fill: transparent;
+  stroke: var(--color-ink-mute);
+}

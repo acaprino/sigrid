@@ -1,0 +1,110 @@
+// The entry of the package each part is imported from, by level: every name the main entry and the entries of the
+// levels export. Written out, and not read from the modules, so the code export runs where the parts themselves
+// cannot be loaded (scripts/agents.mjs, in Node); test/editor-export.test.ts holds it against what each entry really
+// exports, so a part added to the toolkit is added here too.
+export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
+  '@acaprino/sigrid': [
+    'accentSuggestions', 'activeOf', 'apca', 'APP_HEIGHT_VAR', 'APP_OFFSET_TOP_VAR', 'applyDensity', 'applyFont', 'applyHeadingFont', 'applyMotionFeel', 'applyTheme', 'BACKDROP',
+    'BASE_THEME', 'BOTTOM_BAR_ROOM_VAR', 'cn', 'COARSE', 'COLOR_NAMES', 'colorHue', 'COLORS', 'colorTheme',
+    'contrast', 'copyTheme', 'createInteractionBridge', 'CUE_COOLDOWN_MS', 'DARK_DEPTHS', 'DARK_POLARITY_LC', 'DARK_TINTS', 'DEFAULT_DARK_DEPTH', 'DEFAULT_DARK_TINT',
+    'DEFAULT_DENSITY', 'DEFAULT_FONT', 'DEFAULT_MOTION_FEEL', 'DEFAULT_SHAPE', 'DEFAULT_SOUND_VOLUME', 'DEFAULT_TONE_INTENSITY',
+    'DEFAULT_TONE_LIGHT', 'DEFAULT_WORDS', 'DENSITIES', 'DENSITY_LIMITS', 'DENSITY_VARIABLES', 'densityById',
+    'densityOf', 'densityVariables', 'densityWith', 'DirectionProvider', 'DISPLAY_FONT', 'duoTheme', 'eventToSoundCue', 'fillLabel', 'fit', 'FIXED', 'focusContent', 'focusCurrent', 'focusInvalid', 'FONT_VARIABLE', 'fontById', 'FONTS', 'fromHex',
+    'grayScale', 'guardDesktop', 'HARMONIES', 'hasMarkdown', 'HEADING_FONT_VARIABLE', 'HEADING_WEIGHT_VARIABLE', 'hoverOf', 'HUE_NAMES', 'hueColor', 'hueScale', 'ignoreToasts', 'INTERACTION_SOUND_CUES', 'INTERACTION_SOUNDS', 'INTERACTION_TRACE_LIMIT', 'InteractionProvider', 'InteractionSound', 'isAccentColor', 'isBrowserKey', 'isDensityId',
+    'isFontId', 'isHueName', 'isMotionEase', 'isSpotKind', 'isThemeRadii', 'isThemeShape', 'kindIcon', 'kindLabel', 'LABEL_LC', 'LABEL_WCAG', 'labelReads', 'limitLabel',
+    'loadMotion', 'luminance', 'markdownHeadings', 'markHueAttrs', 'MAX_FILE_BYTES', 'MOTION_EASE_NAMES', 'MOTION_EASES', 'MOTION_PACE', 'MOTION_SPRING',
+    'motionFeel', 'MotionProvider', 'motionVariables', 'namedTheme', 'NARROW', 'over', 'overLimitNotice', 'OWN_BACKGROUNDS',
+    'OWN_SECONDS', 'OWN_SIDEBARS', 'OWN_TINTS', 'ownTheme', 'pageTint', 'PALETTE_COMBOS', 'palettePick',
+    'paletteTheme', 'parseBlocks', 'parseInline', 'payloadFromDataTransfer', 'plainText', 'playInteractionSound', 'PortalContainerProvider',
+    'preloadMotion', 'presetTone', 'restoreFocus', 'SHAPE_RADII', 'SHEET_TOASTS_ROOM', 'SHORT', 'solveFill', 'solveMark', 'SOUND_COOLDOWN_MS', 'splitLines',
+    'SPOT_KINDS', 'spotOf', 'spotSuggestions', 'springEasing', 'STATUS', 'SYSTEM_FONT', 'TAG_COLOR', 'TAG_HUES', 'TAG_PILL', 'tagColorAttrs',
+    'tagHue', 'THEME_ATTRIBUTES', 'THEME_SHAPES', 'THEME_VARIABLES', 'themeDark', 'themeTokens', 'themeTone',
+    'themeVariables', 'TOASTS_ATTR', 'TOASTS_LAYER', 'TOASTS_ROOM_VAR', 'toHex', 'tokensFor', 'TONE_INTENSITIES',
+    'TONE_LIGHTS', 'TONE_PRESETS', 'toneHasEffect', 'tonePresetOf', 'TOUCH_TARGET', 'useAppHeight', 'useDesktopGuard',
+    'useDropTarget', 'useEdgeAutoScroll', 'useInteraction', 'useInteractionBridge', 'useInteractionCue', 'useInteractionEvents', 'useInteractionSound', 'useMedia', 'useMotion', 'usePhone', 'usePortalContainer', 'useSwipePages', 'useWords',
+    'withinLimit', 'withWords', 'WordsProvider',
+    'applyMotionSettings', 'DEFAULT_MOTION_PRESET', 'DEFAULT_MOTION_SETTINGS', 'effectPlays', 'isMotionEffect', 'isMotionPreset', 'MOTION_EFFECTS', 'isMovementName', 'motionSettings', 'MOTION_PRESET_NAMES', 'MOTION_PRESETS', 'MOTION_RESIST', 'MOTION_SCALE', 'MOTION_SPEED', 'MOTION_SPRINGS', 'MOTION_TIMES', 'MOTION_TIMING', 'MOTION_TRAVEL', 'moveMs', 'moves', 'MOVEMENT_GROUPS', 'MOVEMENT_NAMES', 'movementMs', 'movementPlays', 'MOVEMENTS', 'movementsOf', 'onMotionChange', 'readMotionSettings', 'registryVariables', 'rubberBand', 'useMotionSettings',
+  ],
+  '@acaprino/sigrid/primitives': [
+    'Avatar', 'AvatarGroup', 'Badge', 'badgeVariants', 'Button', 'buttonVariants', 'Card', 'Cell', 'Checkbox', 'Cluster', 'Collapsible',
+    'Column', 'Count', 'DialogClose', 'DialogContent', 'DialogDescription', 'DialogFooter', 'DialogHeader',
+    'DialogOverlay', 'DialogPortal', 'DialogRoot', 'DialogTitle', 'DialogTrigger', 'Dot', 'DropdownMenu',
+    'DropdownMenuCheckboxItem', 'DropdownMenuContent', 'DropdownMenuGroup', 'DropdownMenuItem', 'DropdownMenuLabel',
+    'DropdownMenuPortal', 'DropdownMenuRadioGroup', 'DropdownMenuRadioItem', 'DropdownMenuSeparator',
+    'DropdownMenuShortcut', 'DropdownMenuSub', 'DropdownMenuSubContent', 'DropdownMenuSubTrigger',
+    'DropdownMenuTrigger', 'Field', 'Grid', 'Heading', 'HoverFollow', 'Icon', 'ICON_NAMES', 'initials', 'Input', 'isIconName', 'Kbd', 'LevelMeter', 'Loading', 'Logo',
+    'NeedThumbnail', 'Page', 'Popover', 'PopoverAnchor', 'PopoverContent', 'PopoverDescription', 'PopoverHeader',
+    'PopoverPrimitive', 'PopoverTitle', 'PopoverTrigger', 'Progress', 'ProgressRing', 'ProgressSegments',
+    'QUIET_CHIP', 'RadioGroup', 'RadioGroupItem', 'safeThumbnail', 'ScrollArea', 'Section', 'Select', 'Separator',
+    'Sheet', 'SheetClose', 'SheetContent', 'SheetDescription', 'SheetFooter', 'SheetHeader', 'SheetTitle', 'Skeleton',
+    'SheetTrigger', 'Shortcut', 'Slider', 'Spacer', 'Split', 'Switch', 'Table', 'TableBody', 'TableCaption',
+    'TableCell', 'TableHead', 'TableHeader', 'TableRow', 'Tabs', 'TabsContent', 'TabsList', 'TabsTrigger', 'Text',
+    'TextList', 'Textarea', 'Thumbnail', 'ToggleGroup', 'ToggleGroupItem', 'Tooltip', 'TOOLTIP_DELAY_MS',
+  ],
+  '@acaprino/sigrid/components': [
+    'Calendar', 'CALENDAR_WORDS', 'calendarWords', 'ChipStrip', 'ChipsInput', 'Combobox', 'ConfirmDialog', 'ContextMenu', 'COPIED_MS',
+    'CopyButton', 'DEFAULT_EXIT_HOLD_MS', 'DateField', 'DateRangeField', 'DateTimeField', 'dayPicks', 'DescriptionList', 'Dialog',
+    'Disclosure', 'DurationField', 'Empty', 'FileDrop', 'FilterBar', 'FilterPopover', 'FocusCard', 'FormField', 'HoverCard', 'HubGrid', 'frameRect', 'FrameSurface', 'InlineMarkdown', 'InputGroup',
+    'InputGroupButton', 'InputGroupText', 'ItemGroup', 'ItemList', 'ItemRow', 'MarkdownBlocks', 'markdownHeadings', 'Message', 'Metric', 'Note', 'OnThisPage', 'OverflowList',
+    'pastRangePicks', 'PermissionRequest', 'PreviewCard', 'Prose', 'rangePicks', 'Reasoning', 'SWIPE_ROW_THRESHOLD_PX', 'SearchField', 'SearchableSelect', 'SettingRow', 'Sparkline', 'Steps', 'Suggestions', 'Swatches', 'SwipeRow', 'Toasts', 'ToolCall',
+  ],
+  '@acaprino/sigrid/layout': [
+    'APP_SHELL_STEPS', 'AppShell', 'AppShellContext', 'appShellLayout', 'BottomTab', 'BottomTabs', 'brandInitial', 'ContentSplit',
+    'DocumentTab', 'DocumentTabs', 'Drawer', 'DrawerButton', 'Inspector', 'Menubar', 'NAV_PAGES_SWIPE', 'NavItem', 'NavList', 'NavPages', 'Panel', 'PillBar', 'Rail', 'SheetPile', 'Sidebar', 'SidebarGroup', 'SidebarRow', 'SplitPane', 'TitleBar',
+    'TitleBarDragContext', 'TitleBarSizeContext', 'Toolbar', 'ToolbarBrand', 'ToolbarButton', 'ToolbarGroup',
+    'ToolbarPager', 'ToolbarSearch', 'ToolbarSeparator', 'ToolbarSpacer', 'ToolbarTab', 'ToolbarTabs', 'ToolbarTitle', 'useAppShell',
+    'WindowControls',
+  ],
+  '@acaprino/sigrid/assemblies': [
+    'AgentSteering', 'applyKeptScheme', 'AttachmentMarks', 'AttachmentsSection', 'AttachmentViewer', 'AUTH_PASSWORD_MIN', 'AuthForm',
+    'Board', 'BOARD_COLUMN_TYPE', 'BOARD_ITEM_TYPE', 'BoardCard',
+    'BaseColorChoice', 'CardCarousel', 'carouselVisibleCards', 'Chat', 'ChoiceCard', 'ChoiceCards', 'ChoiceGroup', 'ChoicePreview', 'ColorMatch',
+    'CommandPalette', 'CommandsProvider', 'Conversation', 'CONVERSATION_NEAR_PX', 'DEFAULT_SOUND_SETTINGS_TEXT', 'DensityChoice', 'filterCommands',
+    'formatKeys', 'KeyHints', 'Lightbox', 'PALETTE_COMMAND', 'PaletteComboChoice', 'PaletteStrip', 'PromptInput',
+    'radioArrows', 'resolveCarouselIndex', 'SoundChoice', 'SoundSettings', 'stateText', 'summarize', 'SWIPE_DISTANCE_PX', 'SWIPE_FLICK', 'SwipeDeck', 'SwipePager', 'ThemeCatalogChoice',
+    'ThemeGallery', 'TonePresetChoice', 'TonePreview', 'Tree', 'typedUrl', 'UNDO_COMMAND', 'UNDO_STACK_MAX', 'useCommand', 'useCommandKey',
+    'useCommandPalette', 'useCommands', 'useInteractionUndo', 'useSchemeCommands', 'VIEWER_ZOOMS', 'Wizard', 'Workspace',
+    'activateWorkspaceTab', 'addWorkspaceTab', 'closeWorkspaceTab', 'emptyWorkspace', 'findWorkspaceGroup',
+    'findWorkspaceTab', 'layoutWorkspace', 'moveWorkspaceTab', 'normalizeWorkspace', 'resizeWorkspace',
+    'shiftWorkspaceWeights', 'splitWorkspaceGroup', 'workspaceGroups', 'workspaceMinimum', 'workspaceNeighbor',
+    'workspaceNodeAt', 'workspaceZone',
+    'applyKeptMotion', 'MOTION_SPEED_STEPS', 'MotionChoice', 'useKeptMotion', 'useKeptSound', 'useMotionCommands',
+    'SCHEDULE_EVENT_TYPE', 'Schedule', 'ScheduleEventItem', 'ScheduleSpanBar', 'ScheduleTimeBlock',
+    'addDays', 'addMonths', 'buildAgendaDays', 'dayOfWeek', 'diffDays', 'formatISODate', 'formatMinutes',
+    'isMultiDayEvent', 'isSpanEvent', 'layoutDayTimedEvents', 'layoutMonthWeek', 'layoutWeekSpans', 'monthWeeks',
+    'normalizeScheduleEvent', 'parseScheduleDate', 'parseScheduleDateTime', 'resizeEventEnd', 'shiftDateByView',
+    'shiftEventToDate', 'startOfWeek', 'todayISODate', 'weekDays',
+  ],
+}
+
+/** The types the code export names, which no module holds when it runs, and the part each comes with. */
+const TYPE_WITH: Readonly<Record<string, string>> = {
+  BoardCardProps: 'BoardCard',
+  BoardColumn: 'Board',
+  BoardItemState: 'Board',
+  BoardProps: 'Board',
+  ScheduleEvent: 'Schedule',
+  ScheduleEventItemProps: 'ScheduleEventItem',
+  ScheduleProps: 'Schedule',
+  ScheduleSlot: 'Schedule',
+  ScheduleSpanBarProps: 'ScheduleSpanBar',
+  ScheduleTimeBlockProps: 'ScheduleTimeBlock',
+  ScheduleView: 'Schedule',
+  ToastItem: 'Toasts',
+}
+
+/**
+ * The names sorted into the entries they are imported from, in the order of the levels. A name may be `type X`. A name
+ * no entry lists is an error of the export, said at once: add it to `ENTRY_NAMES`.
+ */
+export function byEntry(names: readonly string[]): [entry: string, names: string[]][] {
+  const groups = new Map<string, string[]>()
+  for (const name of names) {
+    const bare = name.replace(/^type /, '')
+    const value = name === bare ? bare : (TYPE_WITH[bare] ?? bare)
+    const entry = Object.keys(ENTRY_NAMES).find((key) => ENTRY_NAMES[key]!.includes(value))
+    if (!entry) throw new Error(`No entry is listed for ${bare} (showcase/editor/entries.ts)`)
+    groups.set(entry, [...(groups.get(entry) ?? []), name])
+  }
+  return Object.keys(ENTRY_NAMES).filter((entry) => groups.has(entry)).map((entry) => [entry, groups.get(entry)!])
+}

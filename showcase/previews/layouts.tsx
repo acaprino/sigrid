@@ -1,0 +1,151 @@
+// Compact thumbnails of the shell parts and navigation controls in their resting states.
+import type { ReactNode } from 'react'
+import {
+  AppShellContext, BottomTab, BottomTabs, DocumentTab, DocumentTabs, DrawerButton,
+  NavItem, NavList, NavPages, PillBar, Rail, SheetPile, Sidebar, SidebarGroup, SidebarRow,
+  SplitPane, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarPager, ToolbarSpacer,
+  ToolbarTab, ToolbarTabs, WindowControls,
+} from '../../src/layout'
+import { Avatar, Card, Cluster, Column, Count, Heading, Icon, Text } from '../../src/primitives'
+import { DocumentMenus } from '../interaction-examples'
+
+const noop = () => {}
+const fullFrame = { sidebar: 'full', inspector: 'docked' } as const
+const destinations = [
+  { value: 'inbox', label: 'Inbox', icon: <Icon name="inbox" /> },
+  { value: 'archive', label: 'Archive', icon: <Icon name="archive" /> },
+  { value: 'saved', label: 'Saved', icon: <Icon name="pin" /> },
+] as const
+const rows = destinations.map(({ value, label, icon }) =>
+  <NavItem key={value} current={value === 'inbox'} icon={icon}>{label}</NavItem>,
+)
+const message = (
+  <Column gap="xs">
+    <Text variant="strong">Project brief</Text>
+    <Text variant="note">Ready for your review.</Text>
+  </Column>
+)
+
+export const layoutPreviews = {
+  menubar: <DocumentMenus />,
+  toolbar: (
+    <div className="w-full overflow-hidden rounded-lg border border-line bg-paper">
+      <TitleBar size="compact" windowControls={<WindowControls onMinimize={noop} onClose={noop} />}>
+        <Toolbar aria-label="Project tools">
+          <ToolbarBrand name="Projects" />
+        </Toolbar>
+      </TitleBar>
+      <Toolbar aria-label="File actions">
+        <ToolbarButton label="Search" icon={<Icon name="search" />} />
+        <ToolbarSpacer />
+        <ToolbarButton label="New file" variant="outline" icon={<Icon name="plus" />}>New file</ToolbarButton>
+      </Toolbar>
+    </div>
+  ),
+  'composition-panes': (
+    <div className="h-28 w-full overflow-hidden rounded-lg border border-line bg-paper">
+      <SplitPane
+        start={<NavList aria-label="Files"><NavItem icon={<Icon name="file" />} current>Brief</NavItem><NavItem icon={<Icon name="file" />}>Notes</NavItem></NavList>}
+        startLabel="Files" endLabel="Document" label="Resize panes" defaultSize={84} minStart={72} minEnd={80}
+      >
+        <Column pad="sm">{message}</Column>
+      </SplitPane>
+    </div>
+  ),
+  sidebar: (
+    <AppShellContext.Provider value={fullFrame}>
+      <Sidebar aria-label="Mailboxes" width={156} minWidth={120} resizable={false} animated={false}>
+        <SidebarGroup label="Mail" icon={<Icon name="mail" />}>{rows}</SidebarGroup>
+      </Sidebar>
+    </AppShellContext.Provider>
+  ),
+  'sidebar-controls': (
+    <div className="w-full overflow-hidden rounded-lg bg-sidebar-paper">
+      <SidebarRow leading={<Avatar name="Ada Moretti" size="xs" decorative />} end={<Icon name="chevronDown" />}>Ada Moretti</SidebarRow>
+      <Toolbar aria-label="Files navigation">
+        <DrawerButton always onOpen={noop} />
+        <ToolbarBrand name="Files" />
+      </Toolbar>
+    </div>
+  ),
+  rail: (
+    <div className="flex items-center gap-3">
+      <Rail aria-label="Mailboxes" animated={false} className="rounded-lg">{rows}</Rail>
+      {message}
+    </div>
+  ),
+  drawer: (
+    // The drawer surface is drawn in the tile. The real Drawer portals out of it and takes focus.
+    <div className="flex w-full overflow-hidden rounded-lg bg-paper-2">
+      <AppShellContext.Provider value={fullFrame}>
+        <Sidebar aria-label="Open drawer" width={122} minWidth={112} resizable={false} animated={false} className="shadow-sm">
+          <SidebarGroup>{rows}</SidebarGroup>
+        </Sidebar>
+      </AppShellContext.Provider>
+      <Column gap="xs" pad="sm">
+        <Heading size="small">Inbox</Heading>
+        <Text variant="note">Project brief</Text>
+      </Column>
+    </div>
+  ),
+  'nav-list': (
+    <div className="w-full">
+      <NavList aria-label="Mailboxes">
+        <NavItem current icon={<Icon name="inbox" />} end={<Count value={4} />}>Inbox</NavItem>
+        <NavItem icon={<Icon name="archive" />}>Archive</NavItem>
+        <NavItem icon={<Icon name="pin" />}>Saved</NavItem>
+      </NavList>
+    </div>
+  ),
+  'toolbar-tabs': (
+    <div className="w-full">
+      <ToolbarTabs aria-label="Views" value="list" onValueChange={noop} scrollTopOnReselect={false}>
+        <ToolbarTab value="list" icon={<Icon name="all" />}>List</ToolbarTab>
+        <ToolbarTab value="board" icon={<Icon name="column" />}>Board</ToolbarTab>
+      </ToolbarTabs>
+    </div>
+  ),
+  'bottom-tabs': (
+    <div className="w-full overflow-hidden rounded-lg bg-paper">
+      <Column pad="sm">{message}</Column>
+      <BottomTabs aria-label="Mailboxes" value="inbox" onValueChange={noop} scrollTopOnReselect={false}>
+        {destinations.map(({ value, label, icon }) => <BottomTab key={value} value={value} icon={icon}>{label}</BottomTab>)}
+      </BottomTabs>
+    </div>
+  ),
+  'document-tabs': (
+    <div className="w-full overflow-hidden rounded-lg bg-paper">
+      <DocumentTabs aria-label="Open files" appearance="attached" value="brief" onValueChange={noop} onAdd={noop} animated={false}>
+        <DocumentTab value="brief" icon={<Icon name="file" />} onClose={noop}>Brief</DocumentTab>
+        <DocumentTab value="notes" icon={<Icon name="file" />} onClose={noop}>Notes</DocumentTab>
+      </DocumentTabs>
+    </div>
+  ),
+  'nav-pages': (
+    <div className="h-28 w-full overflow-hidden rounded-lg border border-line bg-paper">
+      <NavPages pages={[{ id: 'projects', title: 'Projects' }, { id: 'brief', title: 'Project brief' }]} onBack={noop}>
+        <Text variant="note">Ready for your review.</Text>
+      </NavPages>
+    </div>
+  ),
+  'pill-bar': (
+    <div className="w-full">
+      <PillBar aria-label="Mailboxes" items={destinations} value="inbox" onValueChange={noop} scrollTopOnReselect={false} animated={false} className="static" />
+    </div>
+  ),
+  'sheet-pile': (
+    <div className="h-32 w-full overflow-hidden rounded-lg bg-paper">
+      <SheetPile aria-label="Project steps" items={[{ value: 'plan', title: 'Plan', icon: <Icon name="tasks" /> }, { value: 'review', title: 'Review', icon: <Icon name="check" />, tone: 'soft' }]} value="plan" onValueChange={noop} animated={false}>
+        <Column pad="sm">{message}</Column>
+      </SheetPile>
+    </div>
+  ),
+  'toolbar-pager': (
+    <Card pad="sm">
+      <Cluster gap="md">
+        <Text variant="strong">Messages</Text>
+        <ToolbarPager position={2} total={6} direction="horizontal" onPrevious={noop} onNext={noop} />
+      </Cluster>
+    </Card>
+  ),
+} as const satisfies Record<string, ReactNode>

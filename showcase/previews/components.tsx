@@ -1,0 +1,150 @@
+// Small, static examples of the Components chapter for its catalogue grid.
+import type { ReactNode } from 'react'
+import { COLORS } from '../../src/index'
+import {
+  ChipsInput, DateField, DateRangeField, DescriptionList, DurationField, Empty,
+  FormField, HubGrid, ItemList, ItemRow, MarkdownBlocks, Note, OnThisPage,
+  OverflowList, PermissionRequest, SearchField, SettingRow, Steps, Swatches, Toasts,
+} from '../../src/components'
+import { Badge, Button, Card, Checkbox, Cluster, Column, Heading, Icon, Input, Skeleton, Switch, Text } from '../../src/primitives'
+import { ContactPreview, ProjectPicker } from '../interaction-examples'
+
+const noop = () => {}
+
+const swatchColors = COLORS.slice(0, 5)
+
+export const componentPreviews = {
+  'form-field': (
+    <FormField label="Work email" help="We’ll send the invitation here.">
+      <Input type="email" defaultValue="alex@example.com" />
+    </FormField>
+  ),
+  pickers: (
+    <Column gap="sm">
+      <SearchField aria-label="Search projects" value="Research" onValueChange={noop} />
+      <ItemList aria-label="Matching projects" animated={false}>
+        <ItemRow title="Research notes" leading={<Icon name="file" />} plain />
+      </ItemList>
+    </Column>
+  ),
+  'searchable-select': <ProjectPicker />,
+  'hover-card': <ContactPreview />,
+  date: (
+    <Column gap="sm">
+      <FormField label="Due date"><DateField value="2026-12-03" onChange={noop} /></FormField>
+      <FormField label="Review window">
+        <DateRangeField value={{ start: '2026-12-07', end: '2026-12-11' }} onChange={noop} />
+      </FormField>
+    </Column>
+  ),
+  fields: (
+    <Column gap="sm">
+      <FormField label="Labels">
+        <ChipsInput id="catalog-preview-labels" value={['Design', 'Review']} onChange={noop} />
+      </FormField>
+      <DurationField value={{ hours: 1, minutes: 30 }} onChange={noop} />
+    </Column>
+  ),
+  swatches: <Swatches label="Project colour" colors={swatchColors} value={swatchColors[0]!} onChange={noop} />,
+  steps: (
+    <Steps
+      aria-label="Project setup"
+      current={1}
+      steps={[{ label: 'Name the project' }, { label: 'Invite teammates' }, { label: 'Review and finish' }]}
+    />
+  ),
+  toasts: <Toasts inline animated={false} items={[{ id: 'preview-archived', text: 'Task archived', undo: { label: 'Undo', onClick: noop } }]} />,
+  empty: (
+    <Empty
+      title="No saved searches"
+      description="Save a search to find it here later."
+      action={<Button variant="outline" size="sm">New search</Button>}
+    />
+  ),
+  note: (
+    <Note tone="success" title="Changes saved">
+      Your teammates can see the new version.
+    </Note>
+  ),
+  overlays: (
+    <Card pad="sm" gap="sm">
+      <Heading size="card" level={3}>Rename project</Heading>
+      <Input aria-label="Project name" defaultValue="Research notes" />
+      <Cluster justify="end">
+        <Button size="sm" variant="ghost">Cancel</Button>
+        <Button size="sm">Save</Button>
+      </Cluster>
+    </Card>
+  ),
+  confirm: (
+    <Card pad="sm" gap="sm">
+      <Heading size="card" level={3}>Delete this draft?</Heading>
+      <Text variant="soft">Its contents will be removed permanently.</Text>
+      <Cluster justify="end">
+        <Button size="sm" variant="outline">Cancel</Button>
+        <Button size="sm" variant="destructive">Delete draft</Button>
+      </Cluster>
+    </Card>
+  ),
+  'permission-request': (
+    <PermissionRequest
+      title="Allow access to project files?"
+      target="Research workspace"
+      onAllow={noop}
+      onDeny={noop}
+    />
+  ),
+  'item-rows': (
+    <ItemList aria-label="Tasks" animated={false}>
+      <ItemRow title="Review draft" description="Research project" control={<Checkbox aria-label="Complete review" />} />
+      <ItemRow title="Share notes" description="Research project" control={<Checkbox aria-label="Complete sharing" />} />
+    </ItemList>
+  ),
+  'description-rows': (
+    <Column gap="sm">
+      <DescriptionList items={[{ name: 'Owner', value: 'Rae Chen' }, { name: 'Updated', value: 'Today' }]} />
+      <SettingRow label="Daily digest" control={<Switch aria-label="Daily digest" defaultChecked />} />
+    </Column>
+  ),
+  'overflow-list': (
+    <OverflowList>
+      <Badge>Design</Badge>
+      <Badge>Research</Badge>
+      <Badge>Planning</Badge>
+      <Badge>Internal</Badge>
+      <Badge>Review</Badge>
+    </OverflowList>
+  ),
+  markdown: <MarkdownBlocks text={'## Release notes\n\n- Added **saved searches**.\n- Improved keyboard navigation.'} />,
+  'hub-grid': (
+    <HubGrid
+      aria-label="Workspace"
+      items={[
+        { id: 'tasks', label: 'Tasks', icon: <Icon name="tasks" /> },
+        { id: 'mail', label: 'Inbox', icon: <Icon name="mail" /> },
+        { id: 'files', label: 'Files', icon: <Icon name="folder" /> },
+      ]}
+      onSelect={noop}
+    />
+  ),
+  'on-this-page': (
+    <OnThisPage
+      currentId="preview-installation"
+      items={[
+        { id: 'preview-introduction', title: 'Introduction' },
+        { id: 'preview-installation', title: 'Installation' },
+        { id: 'preview-settings', title: 'Settings', level: 3 },
+      ]}
+    />
+  ),
+  'frame-surface': (
+    <Card pad="sm" gap="sm">
+      <Heading size="card" level={3} icon={<Icon name="device" />}>Remote view</Heading>
+      <Column gap="xs">
+        <Skeleton width="70%" />
+        <Skeleton width="95%" />
+        <Skeleton width="90%" />
+      </Column>
+    </Card>
+  ),
+} as const satisfies Record<string, ReactNode>

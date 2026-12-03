@@ -1,0 +1,519 @@
+# Layout patterns
+
+How to put the toolkit's parts together into a whole screen. These are recommendations, drawn from what works in the
+suite's apps (Imago's frame is their source): nothing here is checked by a program, and an app that has a reason does
+otherwise. The owner's rules R1 to R14 (`DESIGN.md`) are a separate matter: those are checked.
+
+The gallery shows every pattern live, at the widths where the frame changes: `npm run showcase`, view
+Practices, section «Layout patterns». Its last pattern, «Documents», is the sheet with one top row. The parts are
+optimized for these layouts, and work outside them too.
+
+The app editor of the showcase (`/builder.html`) is these patterns as a tool: an app is made by dragging parts into the
+regions of the frame, each region takes only what the table below puts there, and the result runs and is exported as
+source.
+
+## Start from the one frame
+
+Use `AppShell` for the window of an app, and fill in only the regions the app needs.
+
+| Region | Put there | Leave out when |
+|---|---|---|
+| `titleBar` | The name of the place, the toolbar, the window's buttons | Never: it is where the user finds where they are |
+| `status` | The last result, one line | The app has notices for it (`Toasts`) |
+| `sidebar` | The places of the app, as rows with an icon | The app has one place, or three or four views (use tabs in the bar) |
+| content | What the app is for | Never |
+| `inspector` | The details or the form of the one thing selected | Nothing is ever selected |
+| `actions` | What can be done to the content, the main action last | The actions fit in the toolbar |
+| `footer` | The state of the service, counts, the keys that work now | There is nothing to say |
+
+Recommended:
+
+- Let the frame measure itself. Its steps (inspector docked from 1000px, sidebar whole from 850px, a rail from 620px,
+  a drawer under it) follow the window, so a window half-snapped on a wide screen is laid out as a narrow one. Pass
+  `steps` only when a region of the app has another width.
+- Let it take its height too: it is as tall as what is seen (the browser's bars, the keyboard, a rotation:
+  `--app-height`), never taller than the box it is put in, and where it is the whole screen it keeps clear of the
+  notch and the gesture bar. No `h-dvh`, `h-screen` or `100vh` around it.
+- Keep every control that is on every page in one place: the tools of the bar, the bar at the foot, a switch. A tool
+  that a view lacks keeps its place, empty (`ToolbarButton absent`); what changes length sits next to a
+  `ToolbarSpacer`. A two-state switch stays where it is in both states.
+- Keep one solid action in the window (R3). Where there is an action bar it is there, last; otherwise it is in the
+  toolbar, last before the window's buttons.
+- Show the button that opens the sidebar only where the sidebar is a drawer (`useAppShell().sidebar === 'drawer'`).
+
+## The shared controls stay where they are (R14)
+
+A control every page of an app shares never moves from one page to the next: an ADHD eye that has to look for it
+again is distracted, and frustrated. The owner's rule of 2026-11-23, above all on a phone.
+
+- The title bar, the views (tabs in the bar, under it or at the foot), the sidebar, the footer and the bottom bar are
+  the same on every page: the same parts, in the same order, in the same place. Build them once, outside the pages.
+- A shared control that does nothing on one page stays, disabled; it is not taken away, and nothing slides into its
+  place.
+- The primary action is always in the same place: the end of the action bar, or the end of the toolbar, on every
+  page that has one.
+- A page's own tools go in its own regions (the content, a `Panel`'s header and tools, the inspector), never between
+  the shared controls.
+- On a phone the bar at the head and the views at the foot are there on every page, in the same order; a page does
+  not hide them, and a sheet opens over them, not in their place.
+
+## Two forms of the frame: lines, or a sheet
+
+The frame has two forms with the same regions and the same steps; `frame` chooses one.
+
+- `line`, the default: one surface, the page, with a line between the regions.
+- `sheet`, Xiox's frame: the title bar and the sidebar sit on the window's ground, with no line and no fill of their
+  own; the work area (status, content, inspector, actions, footer) is one sheet of the page's surface, with a line at
+  its top and, where a sidebar lies beside it, at its start, with the large corner there. The ground is the sidebar's
+  surface, so a light sidebar and the ground are one; a theme whose sidebar has colours of its own (a dark or solid
+  column) keeps its column, and the ground is the lanes' surface. Where the sidebar is a drawer, or there is none, the
+  sheet has no corner. The toolkit draws no blur: under a theme with `material: 'glass'` the ground lets the window's
+  own material through, and the sheet stays opaque unless the palette states its glass (`Surfaces.glass`,
+  `docs/component-inventory.md`).
+
+Recommended for the sheet, as Xiox does it: the views as tabs in the bar, «Commands» with its shortcut before the
+window's buttons (`ToolbarButton variant="outline"` with `shortcut="Ctrl K"`), the status row at the head of the
+sheet, the content as a `Panel`, the actions at its foot, and the keys that work now in the footer (`KeyHints`, read from
+the registry of commands, with `{ keys: 'F6', label: … }` for the frame's own move between regions). The gallery
+shows it: view Examples, section «Xiox».
+
+A `Panel` lays out a region inside: a header with the title, a line that says how much is there and the tools of the
+whole panel at its end (a filter); a row of tools under it (a search); a body that alone scrolls; a foot that stays in
+sight, with a line above it. It paints nothing: it lies on the surface of the region that holds it.
+
+## The sheet with one top row, and document tabs
+
+For an app whose person keeps several things open (notes, files, documents) the sheet frame has a second top, chosen
+with `top="unified"`. There is no separate title bar: one row, flush above the sheet, is the window's title bar, and
+the open things are tabs that rise from the sheet's top line as one piece with it. The gallery shows it: view
+Practices, «Layout patterns», the «Documents» pattern; view Examples, section «Notes», a whole app in its four hosts;
+view Components, section «DocumentTabs». The app editor starts it as the `Notes` app and the «One top row» layout.
+
+- The row is shared. At its start, over the sidebar and as wide as it, stand the button that shrinks and widens the
+  sidebar, a hairline and the app (`sidebarHead`, a `ToolbarBrand`). After it come the open things (`tabs`, a
+  `DocumentTabs`), room that moves the window, the app's tools (`topActions`, a `Toolbar`) and the window's buttons
+  (`windowControls`), at the end of the row and flush with its corner. `titleBar` is not drawn: with `top="unified"` the
+  row is the bar. In a window of its own pass `dragProps` too, as for `TitleBar`; on the web pass neither.
+- The frame owns the sidebar's button and its form. The app keeps the state (`sidebarCollapsed`,
+  `onSidebarCollapsedChange`) and passes the `Sidebar` as it is: inside this row the sidebar draws no button or head of
+  its own and follows the frame. The button is always in the same place, in the column and on the rail (R14); where
+  the width forces the rail (620px to 850px) it stays there, disabled, and on the rail the app's name is not drawn.
+- `top="unified"` takes effect only with `frame="sheet"`. With `frame="line"` the frame draws the ordinary bar and
+  ignores `windowControls`, `dragProps`, `topActions` and `sidebarHead`: do not pair them. The row is for an app with
+  a sidebar, which it shares the row with (the app editor offers it only then); an app without one keeps the ordinary
+  bar with its `ToolbarBrand`.
+- The row is the first stop of F6, above the layers of what opens, so the window stays movable and closable while a
+  dialog is open.
+
+`DocumentTabs` is the strip of open documents, with a `DocumentTab` for each (a title, an `Icon`, a `color` as the
+8px dot of R10). Its `value` is the tab shown (`null` when none is), `onValueChange` chooses another, `onAdd` is the
+`+` after the strip (without it there is none) and a tab with `onClose` has its cross. The app keeps the list, and
+removes the tab and chooses the one shown next when `onClose` is called; the focus goes to the tab beside it, or to
+the `+` when none is left. A tab closes with its cross, a middle press or Delete, and a tab that must stay open is
+`closable={false}`.
+
+- Where the row of tabs is longer than its room, it scrolls and its arrow forward appears at the end. After the tabs
+  stand, always in this order and never moving: the arrow (disabled while nothing overflows), a hairline and the `+`.
+  The same arrows are `TabsList overflow="buttons"` of the plain `Tabs`.
+- Inside `top="unified"` the tab shown is cut from the sheet below it, with its top corners rounded and two small
+  curves into the sheet's top line; the other tabs are quiet text on the ground. Anywhere else the strip takes the
+  tint of a selection, as `Tabs`; `appearance` chooses either by hand.
+- The words of the strip («Open tabs», «New tab», «Close Trip», the arrows) are `useWords().documentTabs`; an app in
+  another language passes its own with `WordsProvider`.
+- Written from the right, an app sets `<html dir="rtl">` (with its `lang`) and nothing else: `AppShell` gives the
+  page's direction to every Ark-based part it holds (the strip, the tabs, menus, selects and what opens over the
+  frame), and follows it while the app is open. The strip then mirrors with the row: from the sheet's start edge its
+  tabs, the arrow, the hairline and the `+`, and the arrow forward steps toward the left. The notices (`Toasts`) and
+  the `CommandPalette` an app puts beside its `AppShell` follow the page by themselves. Any other part outside an
+  `AppShell`, or a subtree written the other way from its page (whose element carries that `dir` too), takes its
+  direction from a `DirectionProvider` (`@acaprino/sigrid`). A `DirectionProvider` without `dir` (the one `AppShell`
+  mounts, and those of the notices and the palette) follows the nearest one above that has a `dir`, else the page: so
+  `<DirectionProvider dir="rtl">` around an `AppShell` turns the whole frame.
+
+A phone has no room for a sidebar beside the row, and a drawer for four places is one tap more than tabs at the foot.
+So the recommended form, for two to five places, has no drawer:
+
+- Pass the `sidebar` only where the frame is wide, and the places as a `ToolbarTabs` in `bottomBar` (`edge="top"`,
+  `layout="stacked"`: the icon over the word) where it is narrow. Never both: one place for the places on one screen.
+- Under 620px the open things then take the whole row, with no sidebar button; the sheet reaches the window's edge,
+  joined to the tab shown, and the strip keeps its `+` and its arrow.
+- An app of six places or more keeps the drawer: it passes `sidebar` at every width and `onSidebarOpen`, and the row
+  starts with the button that opens it, then the strip; it has no `bottomBar` then.
+- With a finger the tabs, the crosses and the `+` are 44px, by themselves.
+
+For the sidebar outside this row, `Sidebar toggle="head-start"` is the same arrangement made by the sidebar itself:
+the button first, at a start offset that is the same in the column and on the rail, then a hairline and the header.
+
+## The title bar and its toolbar
+
+- Start the bar with the app (`ToolbarBrand`): a square in the accent with the initial of its name, and the name. It
+  is how a user tells one window of the suite from another at a glance. The name alone (`mark={false}`) is as good where the app has no colour of its own. A drawn logo is not needed.
+- Say where the user is right after the app's name, with a chevron between them: «Daodan › Settings»
+  (`ToolbarBrand page`). On a narrow bar the name gives way and the place stays.
+- Order: the app and the place, then room that moves the window (`ToolbarSpacer`), then find (`ToolbarSearch`), then
+  switches of the view, then actions, the solid one last.
+- An action used many times a day is an icon alone with its name as a hint and its key. An action used rarely, or one
+  whose icon nobody would guess, keeps its word, or goes in a menu.
+- Rest the search as a field (`closed="field"`) where searching is the main way in, as the magnifier where it is one
+  tool among others.
+- Two actions in one bar never share an icon. The magnifier is the search; the button that opens the command palette
+  has another drawing (a prompt), or its word alone.
+- A switch that is on (`pressed`) says so with the selection tint. Do not use the solid variant for a switch.
+- At most seven items in sight. More than that, group them (`ToolbarGroup`, `ToolbarSeparator`) or move the rare ones
+  to a menu.
+- In a shell that draws no frame, pass `dragProps` and `WindowControls`; on the web pass neither. Nothing else changes.
+
+## A compact bar, or the bars of a classic desktop program
+
+The same parts give a denser, older look by a parameter, with no second set of components.
+
+- `TitleBar size="compact"` is a thin caption (32px at normal density, in place of 48px); the toolbar inside it takes
+  28px items by itself. Use it where the content needs every row: tables, logs, editors.
+- For a classic desktop program, keep the compact caption for the app and the place. Put `Menubar` in `AppShell`'s
+  `tabs` for menus such as File, Edit and View. Each menu accepts the regular `DropdownMenuItem`, groups and submenus.
+  The bar is one Tab stop and horizontal arrows move between menus. Use `Toolbar size="sm"` for the separate row of
+  frequent actions.
+- The regular bar is still the recommendation for an app used with a finger, or by someone new to it: bigger targets,
+  fewer things in sight. With a coarse pointer every control is 44px in both.
+
+## Views as tabs: in the bar, under it, or at the foot
+
+An app with a few views of the same weight (Xiox: Cleanup, Registry, Developers, Settings) shows them as words:
+`ToolbarTabs`. The view the user is in has the stronger text and a short bar in the accent under it.
+
+- In the title bar, right after the app, when the views are the app's main places and there are up to five. It is the
+  form that reads as a native window: app, views, room that moves the window, commands, the window's buttons.
+- Directly under the bar (`AppShell`'s `tabs`), when the bar is already full, or when the tabs are views of what the
+  sidebar chose (All, Unread, Flagged) and not places of the app.
+- In a bar at the foot of the window (`AppShell`'s `bottomBar`, tabs with `edge="top"` and `layout="stacked"`: the icon
+  over the word), on a narrow window or a phone, where the thumb reaches the foot and not the head. Up to five.
+- Small, in the status bar (`footer`, tabs with `edge="top"` and `size="sm"`), for views that change what the content
+  shows without being places of the app: the sheets of a document, the panes of a console.
+- One place for the views on one screen, and not together with a sidebar that lists the same places.
+
+## The command palette
+
+Give the app a `CommandPalette` and open it with Ctrl+K and from a «Commands Ctrl K» button in the bar: declared in
+a `CommandsProvider` (`useCommand`), the commands are listed and their keys run with no list kept by hand, and the
+registry opens the palette itself (or `useCommandKey`, for a palette given its list). Put in it every place the app can go to and every action that has no button in sight, each with its own key at
+the end of its row: the palette is where a user learns the keys. Group the commands («Go to», «Look») once there are
+more than seven. A command that cannot run now stays in the list, dimmed, so the list does not jump.
+
+## Navigation: which form
+
+| Form | Fits | Built with |
+|---|---|---|
+| Whole sidebar | Five places or more, or places with counts | `Sidebar`, `SidebarGroup`, `NavItem` |
+| Rail of icons | The same places, when the content needs the width | `Rail` (standalone, always a rail), or `Sidebar collapsed`; the frame does it by itself from 620px to 850px |
+| Drawer | A narrow window, a phone, or hidden desktop navigation | `Drawer` (standalone, always a drawer) with `DrawerButton always`, or `Sidebar` with `open`; the frame does it under 620px |
+| Tabs: in the bar, under it, or in a status bar | Up to five views of the same weight | `ToolbarTabs` (see above) |
+| Tabs at the foot | Two to five primary places on a narrow window or phone | `BottomTabs`, `BottomTab` (standalone or in `AppShell bottomBar`) |
+| Document tabs | Things the person opens, closes and moves between (notes, files, pages) | `DocumentTabs`, in the sheet frame's one top row (see above) |
+
+Recommended: every row has an icon (R6) so the rail needs no second design; the rows used most are the first group; a
+count is a pill at the end of the row (R5).
+
+## Five screens to start from
+
+**List and detail.** For things to read and act on: mail, tasks, files. The sidebar says where, the content is the
+list (`ItemList`, `ItemRow`: a title, a line under it, a fact at the end, a dot for unread), the inspector shows the
+one selected. The row chosen has the selection tint (R1). Under 1000px the inspector
+covers the end of the list and the list stays usable beside it: choosing another row does not close the inspector
+(a press outside it never does, unlike a sheet), it shows the new one, and the focus stays in the list. Its button and
+Escape with the focus in it close it (a swipe towards its edge too, under 1000px), and the focus goes back to where
+it last was outside it. Escape with the focus in the list or in the search field is theirs, or the app's: to close
+the details with Escape from anywhere, the app declares a command on Escape (`useCommand`, `when` the details are
+open). In the inspector, Escape on a field that holds text, or with a list open, stays there.
+Where the thing chosen is the work itself and not its details (a message to read, a file to edit), it needs the
+width the inspector does not have: the content is two panes, `ContentSplit`, the list a column of a fixed width and
+the thing chosen in the room that is left. The split measures itself as the frame does and, where the two do not fit,
+shows one at a time (`show`); the app then puts its way back to the list in the bar. Where the person should give each pane the width it needs (a list and a transcript), the split is a `SplitPane`: the same two panes with a divider that moves with the pointer and the arrow keys, its size kept by the app or under a `storageKey`. The inspector stays for the
+details. A thing one both ticks and opens (a task) keeps its box beside the row's button: `ItemRow control`.
+A list that can hold thousands of rows (a mail folder, a log) is a `VirtualList` (`@acaprino/sigrid/virtual`): the
+same rows, of which only the ones in sight are drawn. Things with several facts to compare and sort by (files, records,
+invoices) are a `DataTable` (`@acaprino/sigrid/table`); on a phone a table keeps two or three columns, or is a list. A
+list whose order is the user's (the columns of a board, a queue) is a `ReorderList` (`@acaprino/sigrid/reorder`). Where the person lays out the work itself, as panes of tabs they divide, move and close (terminals beside code, a log under a file), the content is a `Workspace` (`@acaprino/sigrid/assemblies`): the app keeps its tree and each tab's content stays mounted whatever is moved; on a phone it shows one pane at a time (`maximizedId`). A menu on a row, a tab or a file is a `ContextMenu`, never the only way to its actions.
+A program's output and input is a `Terminal` (`@acaprino/sigrid/terminal`), with an `OverviewStrip` beside it for a long scrollback, in the content or a pane; a file's text, to read or to edit, is a `CodeView` (`@acaprino/sigrid/code`). A terminal keeps the keys the program can take; the app's own chords are the ones `appKeys` names. A font the person chose for the terminal is its `fontFamily`, which goes before the toolkit's monospace stack. Text with a little form (a message, a note) is written in a `RichTextField` (`@acaprino/sigrid/rich-text`). A message
+of mail, with its addresses and its subject, is an `EmailComposer`, from the same entry. Things
+that hang from one another (tasks and what they wait for, the parts of a project) are a `GraphCanvas`
+(`@acaprino/sigrid/graph`) in the content, with the chosen thing's details in the inspector; things joined by
+relations that are not «hangs from» (calls, imports, data) are one with `model="graph"`, where nothing closes. There a
+group of things opens in one of two ways, and an app gives a thing one of them. In place (`open` on the node,
+`onToggle`): the group becomes a frame with its things in it and the rest of the graph stays in sight; for a group the
+person looks into while reading what is around it (the parts of a module among the modules that call it). Or the app
+goes into it (`openLabel`, `onOpen`): the canvas then shows only what the thing holds, and the app gives the way back
+(a row of the places above it, a command); for a thing too large to read among the others, or one the person works in
+for a while. Where the places are the app's and the person may want another arrangement, the things move (`movable`),
+and the layout is put back with the canvas's own button. A canvas
+that is the content takes its height (`fill`); under a row of filters, the two in a `Column fill`, what the row leaves
+(a plain `Column` has no height to give). The
+examples use them: the Archive and the composer of the mail client, the Stack of the to-do list. Lines of several
+kinds have their key under the canvas: a `GraphLegend`, from the same entry. A flow that
+runs (a workflow, the states of a run) is the same canvas in the graph mode: each step says where it is with its
+`state` (`running`, `waiting`, `failed`, `done`), a step the person can start, approve or stop has its own button
+(`actionLabel`, `onAction`), the lines the run took are the path (`path` of an edge, or `steps`), and what waits for the
+person or failed is counted at the head of the canvas, each count a button that goes to the next one. Several flows to
+choose from are a `ToggleGroup` over the canvas, which passes the path of the chosen one. With motion on (`animated`) a
+light runs once down the lines that become the path's, so the eye follows where the run went.
+
+**Sidebar and page.** For settings and documents. One column of text no wider than 65 characters, centred. Each
+choice is a row with its name at the start and its control at the end; a choice takes effect at once, with no Save
+button, unless it can fail. Each section shows its essential choices and keeps the rest under Advanced (R13).
+
+**Board.** Use `Board` and `BoardCard` from `@acaprino/sigrid/assemblies` for work that moves through stages. The app
+owns the columns and their card order. `onItemReorder(key, columnId, beforeKey)` gives the insertion point for a move
+within or between columns. A null `beforeKey` appends the card. Render `moveAction(cardTitle)` in the card's actions so
+the same moves are available from the keyboard and on touch. On a narrow window people swipe between columns or
+choose one from the chips. If the screen also has a list view, put the view switch in the toolbar.
+
+**Focus.** For one thing at a time. No sidebar and no inspector: the thing, how many are left, the way out, and the
+actions with the main one first. It is the screen where the accent has the least to compete with. A focus screen that
+must fit one screen with no scrolling (sort, triage) is a `Page fit`: the head (a switch, a count) and the foot (the
+answers) keep their height and the body between them gives way and scrolls inside itself, never the document.
+
+**Documents.** For several things kept open: notes, files, pages. The sheet frame with its one top row (above, «The
+sheet with one top row, and document tabs»): the places in the sidebar, the open things as `DocumentTabs` in the row,
+the things of the place as a column of the content with the one in sight beside it (`ContentSplit`). On a phone the
+places are tabs at the foot, the list is the screen and the thing chosen takes its place, with the way back among the
+row's tools (`ToolbarButton absent` where the list is in sight) and its action under it. The gallery shows a notebook
+made so: view Examples, section «Notes».
+
+## Choosing how to move around
+
+An app has one model of navigation, and it is the same app on a computer and on a phone: the places and their order
+do not change, only the part that shows them. Choose in this order, and stop at the first step that answers.
+
+1. **What are the places?** Count the parts of the app a person goes to on purpose. Views of one set of things (all,
+   unread; list, board) are not places: they are tabs over the content (step 4).
+2. **Where do the places live?** One part, on every screen:
+
+   | The app has | On a computer | On a phone |
+   |---|---|---|
+   | Two to five places of the same weight | `ToolbarTabs` in the title bar, right after the app | Tabs at the foot (`bottomBar`) |
+   | Six places or more, places with counts, places the person makes | `Sidebar` (a rail by itself when the width is short) | The drawer (`Sidebar` with `open`, `DrawerButton`) |
+   | Many small parts, each opened, used and left | A `Sidebar` of the parts, or a `HubGrid` as the first page | `HubGrid` as the home |
+   | Things the person opens, closes and keeps side by side | `DocumentTabs` in the one top row; `Workspace` when panes are split | One thing at a time, and a list to choose it from |
+   | A tree of the person's things (folders, a wiki) | `Tree` in the sidebar | `Tree` in the drawer, or `NavPages` level by level |
+
+3. **How does one go deeper?** On a computer deeper is *beside*: the list stays and the thing chosen opens next to
+   it (`Inspector`, `ContentSplit`, `SplitPane`), so the person never loses the list. On a phone deeper is *over*:
+   the thing chosen is a page with the way back (`NavPages`). The same data, the same order; `ToolbarPager` moves to
+   the one before and after without going back to the list.
+4. **Other views of the same things?** `ToggleGroup` (up to four) or `ToolbarTabs` under the bar (`AppShell tabs`),
+   on both. Never a second row of places.
+5. **Something short that belongs to this page?** A `Popover` or a `Dialog` on a computer, a `Sheet` from the foot on
+   a phone. A task of several steps is a page (`Wizard`, `Steps`), on both.
+6. **Everything else is reached by name.** The `CommandPalette` lists every place and every action with its key
+   (Ctrl+K), and a `ToolbarSearch` finds things. On a computer they are the fast way; they never replace the places
+   in sight.
+
+What does not change between the two: where the person is has one mark (the selection tint and the short accent bar,
+R1); a shared control keeps its place (R14); every gesture and every key has a button; the way back says where it
+leads. What an app never does: two parts that list the same places (a sidebar and tabs, tabs at the foot and a
+drawer); places hidden behind a gesture alone; a modal over the list the person was choosing from.
+
+## Seven ways to move around
+
+How a person gets from one part of an app to another, on a phone first. Three of the seven are where the **places**
+of an app live, and an app takes one of them: tabs at the foot, the drawer or a hub, never two on one screen. The
+other four work inside any of the three. Each is live in the showcase (Practices, «Seven ways to move around»).
+
+| Pattern | Use it for | Not for | Built with |
+|---|---|---|---|
+| **Tabs at the foot.** The key screens, one tap away | Two to five places of the same weight, each used every day (re-tapping the active tab scrolls to top) | Six places or more; places inside places | `BottomTabs` and `BottomTab` (standalone or in `AppShell bottomBar`); `PillBar` for the steps of one flow |
+| **Drawer.** The extras, tucked away | Six places or more, places with counts, places the person makes (folders, lists) | The two or three places used all day: out of sight, they are used less | `Drawer` with `DrawerButton always`, or `Sidebar` (a drawer by itself under 860px) with `DrawerButton`, `NavItem`, `SidebarGroup` |
+| **Hub.** One home that leads to every part | Many small parts of equal weight, each opened, used and left: a wallet, a bank, a set of tools | An app with one main list (start on the list); more than twelve tiles (group them under headings) | `HubGrid`; each place a page of a `NavPages` |
+| **Tabs at the top.** Other views of the same page | Two to four views of one set of things: for you, charts, all; list, board | The places of the app: those are one of the three above | `ToggleGroup fill` (up to four); `Tabs` for panels; `ToolbarTabs` in `AppShell tabs` |
+| **Sheet from the foot.** Make a pick, keep the page | A choice or a short form that belongs to what is behind it: a ride on a map, a new task on a list (grabber handle, spring settle, optional `snapPoints`) | A task of several steps, or a text to read: that is a page | `Sheet`, `SheetContent side="bottom"`, an `ItemList` of choices, one solid action; with `modal={false}` and `disablePointerDismissal` the page behind stays in use (a map under the choice) |
+| **Pages by a swipe.** The swipe itself is the way on | Things looked at whole, one a screen, in an order that matters little: clips, cards, a walk-through | Things compared or searched: a list shows many at once | `SwipePager` (up and down, one page a screen); `SwipeDeck` when each card is a decision. A sideways swipe between the steps of one flow is another thing: `useSwipePages`, behind a `PillBar` |
+| **Stack.** Go a level deeper, then step back | Places inside places: settings, a mailbox and its message, a folder and its files (1:1 leading-edge swipe back with spring settle) | More than three levels: flatten, or search | `NavPages`, with `SettingRow` or `ItemRow` as the rows that go deeper |
+
+What holds for all seven:
+
+- **A gesture is never the only way.** Every swipe has a button that does the same and never moves (R14): the two
+  arrows of a `SwipePager`, the way back of a `NavPages`, the × of a sheet. A key does it too (the arrows and Page
+  Up and Down; Alt and the arrow to the start; Esc).
+- **The way back says where it leads.** The button of a `NavPages` is named «Back to Settings», and the trail over
+  the title names every level above, each a way back to it. The app holds the stack: it adds a page when a row is
+  pressed and takes off the pages above the one `onBack` names. On a wide window the same places are a sidebar and an
+  inspector (`docs/mobile.md`, «Detail as a page»), not a stack.
+- **One place is «here».** The tab, the row of the drawer or the title of the page says where the person is, with
+  the selection tint or the weight of a title (R1), on every screen.
+- **The focus follows.** A page that opens takes the focus on its title; a sheet or a drawer that closes gives it
+  back to what opened it. The toolkit's parts do both.
+- **Motion says the direction.** A page deeper comes from the end, the way back from the start; a sheet rises from
+  the foot and goes back to it. Only with motion on, and everything works with it off.
+
+## The settings of how it moves and sounds
+
+One page, the same in every app (`agents/examples/settings.tsx`). `MotionChoice` holds the whole choice of motion: the
+switch, the three presets, each behaviour (the bounce, the stagger, the follow-through, the wide refusal), the curve and
+the pace, and in a fold each movement on or off and at its own speed. `SoundSettings` holds the sound switch, volume,
+library previews and the sound assigned to each UI event. The app draws no control of its own for either.
+
+- Keep the choice with `useKeptMotion({ storageKey, defaultEnabled })` and give it to `MotionProvider` (`animated`,
+  `ease`, `pace`, `settings`). Call `applyKeptMotion` with the same options in the entry file, before the first paint.
+- `useMotionCommands`, inside `CommandsProvider`, puts the presets in the palette: the same choice from the keyboard.
+- Keep the sound choice with `useKeptSound(storageKey)` and pass it to the settings and the root `InteractionSound`.
+- The words are the app's (`text`), in the person's language.
+
+## A page of reading, and the home of a wiki
+
+**Reading page.** For text read whole: an article, a page of a wiki or of help, release notes. The sidebar is the
+pages (a `Tree` for a wiki's folders, a `NavList` for a handbook's few), the content is one column of reading
+(`Column width="prose"`, centred) with the page's name as a `Heading size="page"` and the text in a `Prose`, and the
+inspector is an `OnThisPage`: the page's sections as links, the one in view marked by itself. Inside `Prose` the text
+is written as plain elements — headings, paragraphs, lists, quotes, tables, figures, rules — and takes the reading
+scale (a 16px body on a reading line; the headings `Heading`'s sizes; a line that opens with a quotation mark hangs it into the margin) with no class; it is the one place bare elements are written,
+and it holds only the written kinds, never a control. Text kept as Markdown is a `MarkdownBlocks variant="article"`:
+its headings are real (`h2`, `h3`…) and anchored, and `markdownHeadings` reads from the same source the sections an
+`OnThisPage` is given. The page scrolls as one (`Page`, never `fit`); the actions on the page (edit, history, share)
+are the toolbar's, not buttons in the text; a width wider than the column stays empty at both sides, since the
+measure is for reading. Under 1000px the inspector covers the text when opened from the bar; a page that wants its
+index always at hand puts it above the text in a `Disclosure` instead.
+
+**Wiki hub and visual galleries.** The first page of a wiki, template catalogue or component gallery shows the ways in,
+not the full content. Use a `Heading size="page"`, an optional `SearchField` (or the command palette alone), then a
+`Grid` of tiles:
+
+- For text links grouped by category, use `Card`s (`bg-raised shadow-xs`) with `NavItem` or `ItemList` rows inside.
+- For visual tiles (templates, themes, plugins, component previews), use `PreviewCard` (`@acaprino/sigrid/components`)
+  inside `<Grid as="ul" stretch={false} gap="lg">`: one raised `bg-raised` card with a flush decorative preview stage
+  (`data-surface-free`, `aria-hidden`, `inert`), a hairline `border-t border-line`, and a footer link/button whose hit
+  area covers the full tile. Never wrap previews in a sunken `bg-paper-2` rectangle inside a raised card.
+
+The hub composes Sigrid parts and writes no classes of its own (`own-class`); decorative cover banners, colour bands or
+emoji marks are not of the suite.
+
+## Inside a region: piles, rows, grids, and one part's own place
+
+A region is laid out with the layout parts, each named by what it is for: `Column` a pile, `Cluster` a row that
+wraps, `Split` two groups at the two ends of a row, `Grid` cells in as many columns as the width holds, `Spacer` the
+empty room that pushes what follows to the end. None has a breakpoint: each measures the room it has, so the same
+screen holds beside an open inspector and on a phone. Keep surfaces monotonic (R4): `Card` is always a single raised
+surface (`bg-raised shadow-xs`); separate sections inside a card with `Column` gaps or `Separator`, never sunken
+`bg-paper-2` trays or nested `Card`s (`window.__sigridSurfaces`, `sigrid-check` `surface-nesting`).
+
+Words are a `Text`: `truncate` keeps a long name on one line with its whole as a hint (in a table, inside a
+`TableCell grow`), `mono` sets a path or an id in the monospace face, `tone` colours a status beside its word, `srOnly`
+keeps words for screen readers only. Lines with bullets or numbers are a `TextList`. A link in a sentence or a cell is
+`<Button variant="link" size="inline">`. A field for a path or code is `Input mono` or `Textarea mono`, a short one
+`Input short`, and a text area stops growing at `maxRows`.
+
+The pile, the row and the grid decide for all their parts. Where one part must sit differently it is a `Cell`:
+
+- **It lines up by itself** (`align`). A row that lines its parts up at the top keeps a picture beside the first line
+  of a long message; the one button of that row sits at its foot with `<Cell align="end">`.
+- **It takes the room the others leave** (`grow`). `Spacer` leaves that room empty; `<Cell grow>` gives it to a part:
+  the words between a picture and a button, the field beside its button, the list between the filters and the foot of
+  a `Column fill`.
+- **It is wider than a column of the grid** (`span`). In a board of numbers the chart is `<Cell span={2}>`: two
+  columns where the grid has two, one where it has one, so nothing is pushed out on a phone. `span="full"` is a whole
+  row at any width: a note or a heading between the rows of cells.
+
+A part that sits as the others do needs no `Cell`. One `Cell` in a row is a choice; a `Cell` round every part means
+the row, the pile or the grid was the wrong one.
+
+Space is a step of one scale. `xs` to `xl` (4 to 24px) is the whole of it for a screen that is worked in: a list, a
+form, a panel, a board. `2xl`, `3xl` and `4xl` (32, 48 and 64px) are for a page of a few large parts that is read
+once, such as a welcome or a first run, where the room is what tells the parts apart. More room on a working screen
+only spreads out what the eye has to gather; and a region with nothing in it yet is an `Empty`, not a pile with a
+large gap.
+
+Title, tools and content in the same column share a logical gutter. The frame inset places the controls and inner surfaces. Content padding places the label or text within each control. When matching concentric corners, count the border and any frame margin in the inset between the two edges. For an anchored surface, keep its gap from the trigger separate from the clearance at the viewport edge.
+
+## Narrow windows and phones
+
+- Do not design a second app. The same regions give way in order: the inspector becomes a panel, the sidebar a rail
+  and then a drawer, the words beside icons go (under 448px of toolbar), the title last.
+- What the user needs to act never gives way: the solid action and the window's buttons stay at every width.
+- With a finger every control is at least 44px (the toolkit does it); leave the key hints out on a phone.
+
+- The height is the host's: the frame and `Page fit` take what is seen, a phone lying down (under 500px tall, `short:`)
+  keeps the bars thin. `docs/mobile.md`, «Heights and orientation», says what each host does.
+- Controls never change place between pages or states (above, «Start from the one frame»).
+
+A phone has a guide of its own, `docs/mobile.md`: the idea, what the toolkit does by itself, what an app adds, the
+heights of each host, and seven layouts (list, detail as a page, capture sheet, board with one lane, settings page,
+focus, a screen that fits) with their code. The gallery shows them as one small app in a frame as wide as a phone,
+with the conditions to try the screen that fits in: view Practices, section «Phone layouts».
+
+## An app in a window of its own
+
+For an app that runs in its own window (Tauri, or any host without a browser around the page), three switches make
+it behave as a program. They are Imago's techniques; on a page in a browser tab leave them off.
+
+- `AppShell desktop`: the chrome is not selectable and keeps the arrow cursor, while the content, the inspector's body
+  and every field stay selectable (mark anything else with `data-selectable`). What opens over the window opens under
+  the title bar, so the window can still be moved, minimized and closed while a dialog is open.
+- `useDesktopGuard()`: the browser's own keys (reload, print, find, the developer tools), its right-press menu outside
+  fields, the mouse's back and forward buttons and the dragging of pictures and links do nothing. Name a terminal or
+  an editor in `ownKeysIn` and it keeps its keys.
+- `TitleBar` with `dragProps` and `WindowControls`, as above.
+
+In Tauri, `@acaprino/sigrid/tauri` wires both desktop windows and mobile hosts from the page, with nothing of Tauri loaded in a browser:
+
+```tsx
+import { useInteractionEvents } from '@acaprino/sigrid'
+import { DRAG_REGION, readHost, useBackNavigation, useHaptics, useNativeHost, useWindowControls } from '@acaprino/sigrid/tauri'
+
+useNativeHost() // marks the root with data-tauri + data-platform and locks document overscroll
+useInteractionEvents(useHaptics()) // maps Sigrid interaction events (detent, commit, reject, undo) to Tauri mobile haptics
+useBackNavigation(canPop ? popPage : undefined) // Android Back closes an overlay, pops a page, uses history or exits.
+
+const ownWindow = readHost().ownWindow // a Tauri window on a computer
+const controls = useWindowControls({ enabled: ownWindow, onError: (what, error) => say(`${what} failed`) })
+<TitleBar dragProps={ownWindow ? DRAG_REGION : undefined} windowControls={ownWindow ? <WindowControls {...controls} /> : undefined} />
+```
+
+`readPlatform` reports `'ios' | 'android' | 'macos' | 'windows' | 'linux' | 'web'`. `useZoom` gives a desktop window Ctrl with + - 0 and the wheel; `useSnapLayouts` and `useWindowTheme` (supporting desktop window theme and optional mobile status-bar commands) are opt-in, with the names of the app's own native commands; `TAURI_PERMISSIONS` lists what the app's capability file grants.
+
+Android's default root Back exit uses Tauri 2.12 and `core:app:allow-exit`. Supply `onUnhandled` if your app owns the root behavior or uses an older native version. Pass a native `command` with `mobile: true` to synchronize a mobile status bar with `useWindowTheme`.
+
+The gallery shows the same app with and without these switches: view Examples, where a to-do list, a mail client and
+a notebook (the sheet with one top row, whose row is the window's bar) are drawn in a browser tab and in a Tauri
+window, on a computer and on a phone, with a table of what the host changes.
+
+What the page cannot do is the host's: a transparent window with no white flash, the place and size of the window
+kept between runs, a minimum width (500px is Imago's), navigation limited to the app's origin, and recovery when the
+web view is lost. The native skeleton of an app (`src-tauri`) is made by the tauri-app-builder plugin of Claude Code;
+Imago's `imago-shell` crate does these for Tauri on Windows.
+
+## Progress of a task
+
+- A task of a few named stages (a signup, a tutorial, an import): `Steps`, in a column on a phone and in a row where
+  there is width. The app moves `current` on as each stage ends and marks the one that failed with `status: 'error'`.
+  A wizard keeps its own Back and Continue (one solid action, R3); `Steps` has none.
+- A pipeline whose stages end out of order (an analysis in parts): `Steps` in a column, each step with its own `status`
+  (`done`, `running`, `todo`, `skipped`, `error`) and a fact at the end of its row (`meta`); `current` is the step on the
+  screen (-1: none), and `onStepSelect` makes the rows the way to each part. A part not ready yet is `disabled` with its
+  `reason`. A step under way that knows how far it is shows it (`progress`, 0 to 100: a thin bar under its name), one
+  that failed can be taken up again from there (`onStepRetry`: «Retry from here»), and `content` holds what the app
+  has to say of a step. In a narrow place (a sidebar, a phone) the row keeps every step in sight as a small dot of its
+  state, with the current one whole and its name under the row.
+- Something asks for a right it does not have yet (a host outside, a command, a write): a `PermissionRequest` for
+  each request, one under the other where they wait (the inspector, a drawer). What cannot be taken back and is the
+  person's own action stays a `ConfirmDialog`.
+- The weight of the parts of a whole, many and of very different size (the languages of a repository, its files by
+  folder): `Treemap` or `FileMap` (`/chart`). A few parts are a `PieChart` or a `BarChart`.
+- An agent at work that takes instructions while it runs: `AgentSteering` (`/assemblies`), the plan with the notes
+  that wait for its next step and the field they are written in. A task that takes none is `Steps` alone.
+- One thing with a size (a file, an export): `Progress` under its name, with the speed or the size beside the name; at
+  the end the text says «Complete» and the size takes the speed's place. A failure keeps the range where it stopped
+  (`status="error"`), and Retry is the one solid action.
+- A job of the whole window (an analysis, a scan, a cleaning), as Xiox does it: the frame's `status` row is its
+  progress while it runs, and appears there by itself, under the tabs. In order: the state as a word («Analyzing»),
+  the job, a `Progress` of a fixed width (`inline`, with `showValue` its percent stands beside the bar, in the one line of the row), how far as text («36%»), and the item it is on; what the row says at its end
+  stays. The list is frozen meanwhile: what the job works on cannot change. At the end the row says the result
+  («Analysis done · 13.48 GB to delete»).
+- A time that runs out: `ProgressRing` with the time left as its value and as its text; it empties by itself.
+- Where it is not known how far it is, `value={null}`: a track and the word «In progress». Nothing loops.
+- Do not make screen readers read every percent: say the end in a toast (`Toasts`), and the failure with a `Note`
+  `tone="error"` beside the progress (announced as it appears, with «Retry» as its action): one look for a failure.
+
+## What to avoid
+
+- Two toolbars on one screen, or actions both in the toolbar and in an action bar.
+- A modal inspector: the user loses the list they were choosing from.
+- A sidebar that mixes places and actions. Rows are places; actions are buttons.
+- Empty regions kept for symmetry. A frame with three regions is a good frame.

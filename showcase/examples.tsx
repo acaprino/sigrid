@@ -1,0 +1,144 @@
+// The showcase's app gallery: one live prototype at a time, with its own address and simulated host.
+import * as React from 'react'
+import { colorTheme, type DensityId } from '../src/index'
+import { Button, Cluster, Column, Heading, Icon, Select, Text, ToggleGroup, ToggleGroupItem } from '../src/primitives'
+import { Disclosure } from '../src/components'
+import { PROTOTYPES, findPrototype, type PrototypeId } from './catalog'
+import { Daylist } from './daylist'
+import { Host, type AppProps, type Device, type HostKind, type Look } from './hosts'
+import { LeafNotes } from './leaf-notes'
+import { Go, useShowcaseLinks } from './parts'
+import { Mailroom } from './mailroom'
+import { Runbench } from './runbench'
+import { DiskSweep } from './disk-sweep'
+import { App as Signup } from './written/signup'
+import { App as Wallet } from './written/wallet'
+
+const signupTheme = colorTheme({ id: 'field-studio', label: 'Field Studio', color: '#315b9a' })
+const walletTheme = colorTheme({ id: 'pocket-ledger', label: 'Pocket Ledger', color: '#0d756b' })
+
+function SignupExample(props: AppProps) {
+  return <Host {...props} app="field-studio" theme={signupTheme} address="field-studio.example/signup"><Signup /></Host>
+}
+
+function WalletExample(props: AppProps) {
+  return <Host {...props} app="pocket-ledger" theme={walletTheme} address="pocket-ledger.example"><Wallet /></Host>
+}
+
+const PREVIEWS: Record<PrototypeId, {
+  app: React.ComponentType<AppProps>
+  mode: 'both' | 'native' | 'web'
+  prompt: string
+}> = {
+  'examples-daylist': { app: Daylist, mode: 'both', prompt: 'Move a task on the Board or schedule one from the Stack.' },
+  'examples-mailroom': { app: Mailroom, mode: 'both', prompt: 'Read the proposal, preview its attachment, and send a demo reply.' },
+  'examples-runbench': { app: Runbench, mode: 'native', prompt: 'Answer the paused run, then follow its plan and terminal output.' },
+  'examples-disk-sweep': { app: DiskSweep, mode: 'native', prompt: 'Inspect a finding, review the cleanup, and see the space reclaimed in History.' },
+  'examples-leaf-notes': { app: LeafNotes, mode: 'both', prompt: 'Edit a note or create one, then try archiving and restoring it.' },
+  'examples-field-studio': { app: SignupExample, mode: 'web', prompt: 'Set up a sample workspace and walk through onboarding.' },
+  'examples-pocket-ledger': { app: WalletExample, mode: 'web', prompt: 'Check the next bill, simulate a payment, and open the receipt.' },
+}
+
+const PROTOTYPE_OPTIONS = PROTOTYPES.map(({ id, name, icon }) => ({ value: id, label: name, icon }))
+
+function HostGuide({ open }: { open: boolean }) {
+  return (
+    <section id="examples-hosts" aria-labelledby="examples-hosts-title">
+      <Heading id="examples-hosts-title" level={2} size="card" tabIndex={-1} icon={<Icon name="device" />}>Preview hosts</Heading>
+      <Disclosure key={String(open)} label="Compare browser and native previews" defaultOpen={open}>
+        <Column gap="md">
+          <Text as="p" variant="soft"><strong>Browser.</strong> The address strip represents the browser. The app supplies its toolbar and the browser keeps its own Back, reload, and search shortcuts.</Text>
+          <Text as="p" variant="soft"><strong>Native (Tauri).</strong> The desktop app supplies the title bar and window controls. Its overlays open below that bar. On phones the app extends into the system insets and keeps content clear of the clock and home indicator.</Text>
+          <Text as="p" variant="soft">The showcase simulates the window and browser chrome. Device previews use the same React components and measure the space inside the frame.</Text>
+        </Column>
+      </Disclosure>
+    </section>
+  )
+}
+
+export function ExamplesView({ id, animated, density, look }: { id: string; animated: boolean; density: DensityId; look: Look }) {
+  const link = useShowcaseLinks()
+  const go = React.useContext(Go)
+  const [selectedDevice, selectDevice] = React.useState<Device>(() => {
+    const device = new URLSearchParams(location.search).get('device')
+    if (device === 'phone' || device === 'desktop') return device
+    return matchMedia('(width < 720px)').matches ? 'phone' : 'desktop'
+  })
+  const [selectedHost, selectHost] = React.useState<HostKind>(() => new URLSearchParams(location.search).get('host') === 'native' ? 'native' : 'web')
+  const [run, setRun] = React.useState(0)
+  const prototype = findPrototype(id) ?? PROTOTYPES[0]
+  const { app: App, mode, prompt } = PREVIEWS[prototype.id]
+  const device = mode === 'native' ? 'desktop' : selectedDevice
+  const host = mode === 'both' ? selectedHost : mode
+
+  return (
+    <div data-showcase-page="app prototypes" className="min-w-0 pt-5 @3xl/showcase:pt-7">
+      <Column gap="lg">
+        <Heading id="showcase-title" size="page" tabIndex={-1}>App prototypes</Heading>
+
+        <nav aria-label="Choose a prototype" className="hidden @3xl/showcase:block">
+          <Cluster gap="xs">
+            {PROTOTYPES.map((item) => {
+              const current = item.id === prototype.id
+              return (
+                <Button key={item.id} variant={current ? 'outline' : 'ghost'} size="sm" asChild>
+                  <a {...link('prototypes', item.id)} aria-current={current ? 'page' : undefined}>
+                    <Icon name={item.icon} /> {item.name}
+                  </a>
+                </Button>
+              )
+            })}
+          </Cluster>
+        </nav>
+
+        <div className="@3xl/showcase:hidden">
+          <Select aria-label="Choose a prototype" options={PROTOTYPE_OPTIONS} value={prototype.id} animated={animated}
+            onValueChange={(value) => go('prototypes', value)}
+            renderMark={({ icon }) => <Icon name={icon} />}
+          />
+        </div>
+
+        <section id={prototype.id} aria-labelledby={`${prototype.id}-title`}>
+          <Column gap="md">
+            <Column gap="xs">
+              <Heading id={`${prototype.id}-title`} tabIndex={-1} icon={<Icon name={prototype.icon} />}>{prototype.title}</Heading>
+              <Text variant="soft">{prompt}</Text>
+            </Column>
+            <Cluster gap="sm" justify="between">
+              <Cluster gap="sm" role="group" aria-label="Preview settings">
+                {mode !== 'native' ? (
+                  <ToggleGroup aria-label="Preview device" value={device} onValueChange={selectDevice} animated={animated}>
+                    <ToggleGroupItem value="desktop">Computer</ToggleGroupItem>
+                    <ToggleGroupItem value="phone">Phone</ToggleGroupItem>
+                  </ToggleGroup>
+                ) : null}
+                {mode === 'both' ? (
+                  <ToggleGroup aria-label="Preview host" value={host} onValueChange={selectHost} animated={animated}>
+                    <ToggleGroupItem value="web">Browser</ToggleGroupItem>
+                    <ToggleGroupItem value="native">Tauri</ToggleGroupItem>
+                  </ToggleGroup>
+                ) : <Text variant="note">{mode === 'native' ? 'Desktop · Tauri simulation' : 'Browser preview'}</Text>}
+              </Cluster>
+              <Button variant="ghost" size="sm" onAction={() => setRun((current) => current + 1)}>
+                <Icon name="refresh" /> Reset preview
+              </Button>
+            </Cluster>
+            <div className="min-w-0 pb-2" role="group" aria-label={`${prototype.name} live preview`}>
+              <App key={`${prototype.id}:${device}:${host}:${run}`} device={device} host={host} animated={animated} density={density} look={look} />
+            </div>
+            <div role="status" className="sr-only">
+              {run > 0 ? <span key={run}>Preview reset to sample data.</span> : null}
+            </div>
+          </Column>
+        </section>
+
+        <HostGuide open={id === 'examples-hosts'} />
+        <Cluster>
+          <Button size="sm" variant="outline" asChild>
+            <a href="builder.html" target="_blank" rel="noopener noreferrer"><Icon name="external" /> Open app editor</a>
+          </Button>
+        </Cluster>
+      </Column>
+    </div>
+  )
+}

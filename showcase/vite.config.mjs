@@ -1,0 +1,87 @@
+// The toolkit's showcase: a page that renders most exported components in their variants, sizes and states, in light
+// and dark and in several palettes (some are shown nowhere yet: KeyHints, CommandsProvider, FileDrop and the
+// look-settings controls DensityChoice, BaseColorChoice, PaletteComboChoice, ThemeCatalogChoice, ChoiceCards and
+// ChoiceGroup). Development only: `npm run showcase` serves it, `npm run showcase:build` writes `showcase/dist/`. It
+// is not part of the package (`files` in package.json publishes dist, src, tauri, bin, agents, docs,
+// tools/zero-slop-design and the files at the root, never showcase/) and it is not read by the package's own Tailwind
+// build (`src/styles/entry.css` excludes this folder).
+import { existsSync, readFile } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import tailwind from '@tailwindcss/vite'
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+function serveLocalSoundSamples(server) {
+  const prefix = '/__sigrid/sounds'
+  const cues = ['commit', 'toggle', 'delete', 'reject', 'undo', 'detent', 'cue']
+  const wavFiles = new Map(cues.map((cue) => {
+    const name = `${cue}.wav`
+    return [`/${name}`, fileURLToPath(new URL(`../sounds/starter/${name}`, import.meta.url))]
+  }))
+  const urls = Object.fromEntries(cues.map((cue) => [cue, `${prefix}/${cue}.wav`]))
+  const loopback = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1'])
+  server.middlewares.use(prefix, (request, response, next) => {
+    if (request.method !== 'GET' || !loopback.has(request.socket.remoteAddress)) return next()
+    const route = request.url?.split('?')[0]
+    if (route === '/manifest.json') {
+      if (![...wavFiles.values()].every(existsSync)) {
+        response.statusCode = 404
+        response.end()
+        return
+      }
+      response.setHeader('Content-Type', 'application/json')
+      response.setHeader('Cache-Control', 'no-store')
+      response.end(JSON.stringify(urls))
+      return
+    }
+    const file = wavFiles.get(route)
+    if (!file) return next()
+    readFile(file, (error, bytes) => {
+      if (error) {
+        response.statusCode = 404
+        response.end()
+        return
+      }
+      response.setHeader('Content-Type', 'audio/wav')
+      response.setHeader('Cache-Control', 'no-store')
+      response.end(bytes)
+    })
+  })
+}
+
+export default defineConfig({
+  root: fileURLToPath(new URL('.', import.meta.url)),
+  plugins: [
+    react(),
+    tailwind(),
+    { name: 'sigrid-local-sound-samples', configureServer: serveLocalSoundSamples, configurePreviewServer: serveLocalSoundSamples },
+  ],
+  // The example apps written by hand (showcase/written) import the package as an app does: here its entries are the source.
+  resolve: {
+    alias: [
+      ...['primitives', 'components', 'layout', 'assemblies'].map((entry) => ({ find: `@acaprino/sigrid/${entry}`, replacement: fileURLToPath(new URL(`../src/${entry}.ts`, import.meta.url)) })),
+      { find: '@acaprino/sigrid/tauri', replacement: fileURLToPath(new URL('../tauri/index.ts', import.meta.url)) },
+      { find: /^@acaprino\/sigrid$/, replacement: fileURLToPath(new URL('../src/index.ts', import.meta.url)) },
+    ],
+  },
+  server: {
+    port: 5180,
+    host: '127.0.0.1',
+    // Hot-reloaded source should never depend on the browser retaining an older response body.
+    headers: { 'Cache-Control': 'no-store' },
+  },
+  preview: { port: 5181, host: '127.0.0.1' },
+  build: {
+    outDir: 'dist',
+    emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        index: fileURLToPath(new URL('./index.html', import.meta.url)),
+        builder: fileURLToPath(new URL('./builder.html', import.meta.url)),
+        run: fileURLToPath(new URL('./run.html', import.meta.url)),
+        settings: fileURLToPath(new URL('./settings.html', import.meta.url)),
+        progressStudy: fileURLToPath(new URL('./progress-study.html', import.meta.url)),
+      },
+    },
+  },
+})

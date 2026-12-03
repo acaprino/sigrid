@@ -1,0 +1,1218 @@
+// The words of the toolkit. A component's content is the app's: what a field holds, what a button says, the title
+// of a dialog all come from the caller. What is left here are the few words a component has to say by itself: the
+// name of a close button, the announcement of a label added, «Page 2 of 5». They are placeholders, in English: an app
+// replaces them, all or some, once for the whole tree with `WordsProvider`, in the user's language, and again when
+// the language changes. A word that takes a value is a function, so each language orders and inflects it as it needs.
+// Where a component also takes the word as a prop (`placeholder`, `clearLabel`, `textNotice`), the prop wins.
+// The helpers that return a sentence outside a component (`kindLabel`, `stateText`, `overLimitNotice`, `withinLimit`)
+// take the words as their last argument: `useWords()` gives them to an app's own component.
+import { createContext, useContext, useMemo, type ReactNode } from 'react'
+import { COLOR_NAMES } from './colors'
+
+/** The span the calendar's arrows move by, in its three views. */
+export type CalendarSpan = 'month' | 'year' | 'decade'
+
+export interface Words {
+  readonly common: {
+    /** The name of the button that closes a dialog or a sheet. */
+    readonly close: string
+    /** The button that leaves a question unanswered and closes it (a confirmation). */
+    readonly cancel: string
+    /** The button of a notice that takes the action back. */
+    readonly undo: string
+    /** The name of the region that holds the notices. */
+    readonly notices: string
+    /** The name of the button that closes a notice, from the notice's text. */
+    readonly closeNotice: (text: string) => string
+    /** What screen readers hear before the text of an error: a notice that is an error, and a `Note` with `tone="error"` («Error: Could not reach the server»). */
+    readonly error: string
+    /** The accessible description of a required control whose role has no required state. */
+    readonly required?: string
+    /** How a key combination is read: keys pressed together, and one after the other. */
+    readonly keysTogether: (keys: readonly string[]) => string
+    readonly keysInSequence: (keys: readonly string[]) => string
+  }
+  readonly colors: {
+    /** The name of the group of swatches. */
+    readonly group: string
+    /** The name of each colour of the palette, by its `#rrggbb`. */
+    readonly names: Readonly<Record<string, string>>
+    /** The name of a colour outside the palette: its place in the list, never the hexadecimal. */
+    readonly numbered: (position: number) => string
+  }
+  readonly date: {
+    readonly noDate: string
+    readonly noDateTime: string
+    /** The button text of a range field without a value. */
+    readonly noRange: string
+    /** The quick choices above the calendar (`dayPicks`, `rangePicks`, `pastRangePicks`). */
+    readonly today: string
+    readonly tomorrow: string
+    readonly weekend: string
+    readonly nextDays: (days: number) => string
+    readonly lastDays: (days: number) => string
+    readonly thisMonth: string
+    readonly lastMonth: string
+    readonly thisYear: string
+    readonly time: string
+    readonly timeOfDay: string
+    readonly done: string
+    /** The name of the calendar's card. */
+    readonly calendar: string
+    readonly previous: (span: CalendarSpan) => string
+    readonly next: (span: CalendarSpan) => string
+  }
+  readonly duration: {
+    readonly hours: string
+    readonly minutes: string
+    readonly none: string
+    /** A shortcut: «15m», «1h». */
+    readonly short: (hours: number, minutes: number) => string
+  }
+  readonly sidebar: {
+    /** The button at the foot of the sidebar, and its name once the sidebar is a rail. */
+    readonly collapse: string
+    readonly expand: string
+    /** The search box that filters the rows: its name and its placeholder. */
+    readonly search: string
+    /** Said when no row holds the text searched for: by the sidebar's search, and by a `Tree`'s filter. */
+    readonly empty: string
+    /** The button in the bar that opens the sidebar where the frame has made it a drawer (`DrawerButton`). */
+    readonly open: string
+    /** The name of the handle that resizes the sidebar column (`Sidebar`). */
+    readonly resize: string
+  }
+  readonly contextMenu: {
+    /** The name of a menu opened on a thing with the right button or the Menu key (`ContextMenu`), when the app gives none. */
+    readonly label: string
+  }
+  readonly splitPane: {
+    /** The hint of the divider between two panes (`SplitPane`): how it moves and how it goes back. */
+    readonly hint: string
+  }
+  /** What a `Workspace` says by itself. */
+  readonly workspace: {
+    /** The name of a pane (a group of tabs), from its place in the workspace: «Pane 2». */
+    readonly pane: (place: number) => string
+    /** The name of the strip of a pane's tabs. */
+    readonly tabs: string
+    /** The name of a tab's close button, and of the action in the menu: «Close Build». */
+    readonly close: (title: string) => string
+    /** The name of the button that adds a tab to a pane. */
+    readonly newTab: string
+    /** Said in a pane that has no tab, when the app gives nothing to show there. */
+    readonly empty: string
+    /** The name of the divider between two panes. */
+    readonly resize: string
+    /** The button of a pane that fills the workspace, and the one that puts it back. */
+    readonly maximize: string
+    readonly restore: string
+    /** The entries of a tab's menu. «Split» divides the pane the tab is in and puts the tab in the new one; where it is the pane's only tab it goes to the pane beside it. */
+    readonly moveEarlier: string
+    readonly moveLater: string
+    readonly splitStart: string
+    readonly splitEnd: string
+    readonly splitTop: string
+    readonly splitBottom: string
+    /** Written on the box that shows where a dragged tab will go. */
+    readonly dropHere: string
+    readonly dropStart: string
+    readonly dropEnd: string
+    readonly dropTop: string
+    readonly dropBottom: string
+    /** Said after a tab is moved or split with a key (a polite status). */
+    readonly moved: (title: string, place: number) => string
+    /** Said after a tab is put in another place of its pane with a key. */
+    readonly reordered: (title: string, place: number, total: number) => string
+  }
+  readonly search: {
+    readonly clear: string
+  }
+  readonly copy: {
+    /** The name of a `CopyButton` that was given none. */
+    readonly copy: string
+    /** Shown and said right after the text is on the clipboard. */
+    readonly copied: string
+    /** Said when the system refused the clipboard. */
+    readonly failed: string
+  }
+  /** What `Loading` says by itself. */
+  readonly loading: {
+    /** What screen readers hear of an area that is loading, when the app names none. */
+    readonly label: string
+  }
+  /** What a `Tree` says by itself. */
+  readonly tree: {
+    /** Said at the end of a branch while its children load. */
+    readonly loading: string
+    /** Said at the end of a branch whose children could not be loaded. */
+    readonly failed: string
+    /** Read after `failed` by screen readers: how to try again (the branch loads again when it is opened again). */
+    readonly retry: string
+    /** The field that filters the tree by name: its name and its placeholder. Nothing found says `sidebar.empty`, as every search of rows. */
+    readonly filter: string
+  }
+  readonly list: {
+    /** Read before the title of a row not read yet (`ItemRow`). */
+    readonly unread: string
+    /** Read in place of «+2» after a line cut short (`OverflowList`): how many of its items are not shown. */
+    readonly more: (count: number) => string
+  }
+  readonly palette: {
+    /** The name of the command palette and the placeholder of its field. */
+    readonly placeholder: string
+    /** Said when no command holds the text. */
+    readonly empty: string
+    /** The name of the command that opens the palette (Ctrl+K), in a list of keys (`CommandsProvider`). */
+    readonly command: string
+    /** The name of the list of the keys that work now, in the window's foot (`KeyHints`). */
+    readonly keys: string
+    /** Accessible descriptions of an enabled or disabled toggle setting in the list. */
+    readonly checked?: string
+    readonly unchecked?: string
+  }
+  /** The three commands that choose the look's scheme in the palette (`useSchemeCommands`). */
+  readonly scheme: {
+    /** The heading they sit under in the palette. */
+    readonly group: string
+    /** Each name stands alone, without the heading: a screen reader says the row and its state («Light theme, checked»), not the group. */
+    readonly light: string
+    readonly dark: string
+    /** The choice that follows the system's light or dark setting. */
+    readonly system: string
+    /** Other words the three are found by in the palette. */
+    readonly keywords: string
+  }
+  /** The commands that choose how the interface moves in the palette (`useMotionCommands`). */
+  readonly motion: {
+    /** The heading they sit under in the palette. */
+    readonly group: string
+    /** Each name stands alone, without the heading, as the scheme's do. */
+    readonly off: string
+    readonly premium: string
+    readonly calm: string
+    readonly quiet: string
+    /** Other words the four are found by in the palette. */
+    readonly keywords: string
+  }
+  /** The names of the keys that are held, where a key of a command is written out (`formatKeys`): Cmd and Option on a Mac. */
+  readonly keys: {
+    readonly ctrl: string
+    readonly cmd: string
+    readonly alt: string
+    readonly option: string
+    readonly shift: string
+  }
+  /** What a step of `Steps` is, read after its name. */
+  readonly steps: {
+    readonly done: string
+    readonly current: string
+    readonly upcoming: string
+    /** A step that failed. */
+    readonly error: string
+    /** A step under way now: also shown at the end of its row. */
+    readonly running: string
+    /** A step left out. */
+    readonly skipped: string
+    /** «Step 2 of 4»: said under a row of steps too narrow for their names, and the only name left is the current one. */
+    readonly summary: (position: number, total: number) => string
+    /** The button under a step that failed: run the task again from that step. */
+    readonly retry: string
+  }
+  /** What a `Progress` says about itself: its value, and what became of the task. */
+  readonly progress: {
+    readonly value: (value: number, max: number) => string
+    /** It is not known how far it is. */
+    readonly indeterminate: string
+    readonly complete: string
+    readonly error: string
+  }
+  /** The tone of a `Note`, read by screen readers before its title («Warning: The map is out of date»). An error says `common.error`. */
+  readonly note: {
+    readonly info: string
+    readonly success: string
+    readonly warning: string
+  }
+  readonly shell: {
+    /** The link, shown on keyboard focus, that jumps over the bars to the content of an `AppShell`. */
+    readonly skip: string
+    /** The name of the navigation that holds the views of the app, under the bar of an `AppShell` (`tabs`). */
+    readonly views: string
+    /** The name of the handle that resizes a docked `Inspector`. */
+    readonly resizeInspector: string
+  }
+  /** The names of the buttons of a window (`WindowControls`). */
+  readonly window: {
+    readonly minimize: string
+    readonly maximize: string
+    /** The middle button, once the window fills the screen. */
+    readonly restore: string
+    readonly close: string
+  }
+  readonly combobox: {
+    readonly empty: string
+    readonly trigger: string
+    readonly loading: string
+    readonly error: string
+  }
+  readonly searchableSelect: {
+    readonly choose: string
+    readonly search: string
+    readonly required: string
+  }
+  readonly labels: {
+    /** Native validation message for a required chips field without any labels. */
+    readonly required: string
+    readonly remove: (label: string) => string
+    readonly added: (label: string) => string
+    readonly pasted: (count: number) => string
+    readonly removed: (label: string) => string
+    readonly selected: (label: string) => string
+    readonly noneSelected: string
+    readonly count: (count: number) => string
+    readonly removeAll: string
+    /** The name of the list of suggestions. */
+    readonly suggestions: string
+    /** Said after the name of a chip whose value is not valid. */
+    readonly invalid: string
+  }
+  readonly kinds: {
+    readonly text: string
+    readonly file: string
+    readonly email: string
+    readonly link: string
+  }
+  readonly attachments: {
+    readonly heading: string
+    /** «3 attachments», on a row. */
+    readonly count: (count: number) => string
+    readonly open: string
+    readonly openNamed: (title: string) => string
+    readonly remove: string
+    readonly removeNamed: (title: string) => string
+    /** The name of the zone that adds. */
+    readonly add: string
+    readonly addFile: string
+    readonly dropHere: string
+    /** The second line of the zone: how to add, and the limit («25 MB»). */
+    readonly hint: (limit: string) => string
+    readonly link: string
+    readonly pasteLink: string
+    readonly addLink: string
+    readonly badAddress: string
+    /** What the zone says when text is dropped on it. */
+    readonly textNotice: string
+    readonly arriving: string
+    readonly notUploaded: string
+    readonly uploading: string
+    readonly failed: string
+    readonly retry: string
+    readonly retryNamed: (title: string) => string
+    readonly overLimit: (limit: string) => string
+    readonly fileOverLimit: (name: string, limit: string) => string
+    readonly filesOverLimit: (count: number, limit: string) => string
+  }
+  readonly viewer: {
+    readonly zoom: string
+    readonly zoomOut: string
+    readonly zoomIn: string
+    readonly pages: string
+    readonly page: (page: number, total: number) => string
+    readonly openOriginal: string
+  }
+  readonly table: {
+    /** The name of the box of a table that scrolls sideways, when the table has no `aria-label` of its own. */
+    readonly region: string
+    /** The name of the button in a column's heading that sorts by it («Sort by Size»). */
+    readonly sortBy: (column: string) => string
+    /** What a table says when it has no rows. */
+    readonly empty: string
+    /** The check in the heading that chooses all the rows, the check of a row that has no name of its own, and the heading of the column of checks. */
+    readonly selectAll: string
+    readonly selectRow: string
+    readonly select: string
+    /** The caret of a row that holds others, closed and open. */
+    readonly unfold: string
+    readonly fold: string
+  }
+  readonly graph: {
+    /** The names of the buttons that move the view, and of their row. */
+    readonly view: string
+    readonly zoomIn: string
+    readonly zoomOut: string
+    readonly fit: string
+    /** The name of the field that finds a thing, and what it shows while empty. */
+    readonly find: string
+    /** The name of the small map of the whole graph. */
+    readonly map: string
+    /** The names of the arrow of a thing in the tree mode: to show what hangs from it, to hide it. (The → of the graph mode is named by the app: `openLabel`.) */
+    readonly open: (item: string) => string
+    readonly close: (item: string) => string
+    /** What screen readers hear of a closed thing: its name and how many it hides. */
+    readonly closed: (item: string, hidden: number) => string
+    /** What screen readers hear of a thing of the graph mode that holds others the app keeps out of sight (`hiddenCount` of a node): its name and how many («Orders, hides 12»). */
+    readonly hides: (item: string, count: number) => string
+    /** The word after the name of a thing outside what the graph is about (`external` of a node), 12px in the muted ink; also said in its name. */
+    readonly external: string
+    /** What screen readers hear in the description of a thing chosen with the choice, when the app marks several (`selected`): the name of the one that is the choice («chosen with Ledger»). */
+    readonly chosenToo: (item: string) => string
+    /** The name of the button that hangs a new thing from one, in the tree mode. */
+    readonly add: (item: string) => string
+    /** The name of the button that adds a new thing after one, joined by a line from it, in the graph mode. */
+    readonly addAfter: (item: string) => string
+    /** What screen readers hear after the name of a thing in the graph mode: the names of what its lines lead to, and of what the lines into it come from. */
+    readonly leadsTo: (items: readonly string[]) => string
+    readonly comesFrom: (items: readonly string[]) => string
+    /** The name a new thing starts with. */
+    readonly newNode: string
+    /** What screen readers call the kind of thing the canvas is in the graph mode (`model="graph"`), where it is not a tree: its `aria-roledescription`. */
+    readonly roleDescription: string
+    /** What screen readers hear of a thing on the path the app numbers: its name and its steps («Copy, step 2»). */
+    readonly onPath: (item: string, steps: readonly number[]) => string
+    /**
+     * What screen readers hear of a line that joins a thing to another without hanging (a `link`): its words, which
+     * way it goes (`to` the other thing, `from` it, or `with` it both ways) and the other thing. Said after the name.
+     */
+    readonly line: (item: string, way: 'to' | 'from' | 'with', label?: string) => string
+    /** What screen readers hear of a group opened in place (`open` of a node), the name of its frame: its name and how many things it holds («Orders, open, holds 3»). */
+    readonly holds: (item: string, count: number) => string
+    /** What screen readers hear in the description of a thing inside a group opened in place: the group («in Orders»). */
+    readonly inGroup: (group: string) => string
+    /** The name of the button that puts the things the person moved back where the layout had them (`movable`): in the view's buttons only while something was moved. */
+    readonly resetLayout: string
+    /** The name screen readers hear of a line the person can choose (`onSelectEdge` of the canvas): its two things, whether it goes both ways, and its words («Client to Server, 2 calls»). */
+    readonly lineName: (from: string, to: string, both: boolean, label?: string) => string
+    /** With `movable`, how a thing is moved from the keyboard: in the description of each thing. */
+    readonly moveKeys: string
+    /** What screen readers hear when a thing was moved with the keys: its name and its new place in px. */
+    readonly moved: (item: string, x: number, y: number) => string
+    /** What a thing of the path with more than two steps shows after its first number: how many more («+3»). They are all in its name. */
+    readonly moreSteps: (count: number) => string
+    /** The word of each state of a thing in a flow that runs (`state` of a node): after its name for screen readers, and on the counts at the head of the canvas. */
+    readonly state: { readonly running: string; readonly waiting: string; readonly failed: string; readonly done: string }
+    /** The name of a count at the head of the canvas, a button that goes to the next thing in that state: the state's word and how many («Failed, 2: go to the next»). */
+    readonly nextIn: (state: string, count: number) => string
+  }
+  readonly reorder: {
+    /** The name of the handle that moves an item («Move Inbox»). */
+    readonly handle: (item: string) => string
+    /** What kind of thing a handle is, said after its name by screen readers. */
+    readonly role: string
+    /** How the handle is used with the keyboard: read once, when it takes the focus. */
+    readonly instructions: string
+    /** What screen readers hear while an item is moved: taken, over another place, put down, put back. */
+    readonly taken: (item: string, position: number, total: number) => string
+    readonly moved: (item: string, position: number, total: number) => string
+    readonly put: (item: string, position: number, total: number) => string
+    readonly back: (item: string) => string
+  }
+  readonly terminal: {
+    /** The name of the terminal for screen readers (its input), when the app gives none. */
+    readonly label: string
+    /** The name of the strip that shows the lines of a terminal in miniature and moves them (a scroll bar by another face), when the app gives none. */
+    readonly overview: string
+    /** What screen readers hear of the strip's position: the first line in sight and how many there are («Line 40 of 900»). */
+    readonly overviewAt: (line: number, total: number) => string
+  }
+  readonly code: {
+    /** The name of the code view when the app gives none. */
+    readonly label: string
+    /** The name of the view when it cannot be changed («Code, read only»). */
+    readonly readOnly: (label: string) => string
+  }
+  readonly richText: {
+    /** The name of the row of buttons above the text. */
+    readonly toolbar: string
+    readonly bold: string
+    readonly italic: string
+    readonly underline: string
+    readonly bulletList: string
+    readonly orderedList: string
+    readonly quote: string
+    readonly undo: string
+    readonly redo: string
+  }
+  readonly chat: {
+    /** The name of the thread of a conversation, when the app gives none. */
+    readonly conversation: string
+    /** The name of the button that goes back to the last message, shown while the reader is further up. */
+    readonly latest: string
+    /** Who a message is from, read by screen readers before its text, when the app gives no name. */
+    readonly user: string
+    readonly assistant: string
+    /** The names of the buttons under an answer: ask for it again, say it was good, say it was not. */
+    readonly retry: string
+    readonly good: string
+    readonly bad: string
+    /** The name of the field a message is written in, and of its two buttons. */
+    readonly message: string
+    readonly send: string
+    readonly stop: string
+    /** The name of the row of ready-made requests. */
+    readonly suggestions: string
+    /** The row of a reasoning: while it is being written, and once it is done (with the seconds it took, when known). */
+    readonly thinking: string
+    readonly thought: (seconds?: number) => string
+    /** The state of a tool's call, read after its name; and the headings of what it was given and what it gave back. */
+    readonly toolPending: string
+    readonly toolRunning: string
+    readonly toolSuccess: string
+    readonly toolError: string
+    readonly toolInput: string
+    readonly toolOutput: string
+  }
+  /** What a `PermissionRequest` says by itself. */
+  readonly permission: {
+    /** The two answers, and the button that takes an answer back. */
+    readonly allow: string
+    readonly deny: string
+    readonly change: string
+    /** The names of the choice of how long the answer holds, and of the list of what is asked. */
+    readonly scope: string
+    readonly asks: string
+  }
+  /** What `AgentSteering` says: an agent at work, steered with notes while it runs. */
+  readonly steering: {
+    /** The names of the list of the steps and of the list of the notes that wait. */
+    readonly plan: string
+    readonly queue: string
+    /** The name of the field a note is written in, what it shows while empty, and the name of its button. */
+    readonly field: string
+    readonly placeholder: string
+    readonly send: string
+    /** The button that applies a note to the step under way at once, and its name for one note that waits. */
+    readonly now: string
+    readonly nowOf: (note: string) => string
+    readonly remove: (note: string) => string
+    /** The one button of the run, in its two states, and why it is off once the run has ended. */
+    readonly pause: string
+    readonly resume: string
+    readonly ended: string
+    /** The state of the run, after the agent's name. */
+    readonly running: string
+    readonly paused: string
+    readonly done: string
+    /** Under the field: what its keys do; `key` is the key written out («Ctrl Enter»). */
+    readonly hint: (key: string) => string
+    /** Read before a note under the step that took it. */
+    readonly note: string
+    /** What screen readers hear: a note was put in the queue, applied at once, taken away, or taken by a step. */
+    readonly queued: string
+    readonly applied: string
+    readonly removed: string
+    readonly taken: (step: string) => string
+  }
+  readonly deck: {
+    /** What screen readers hear after a card is decided: how many are left. */
+    readonly left: (count: number) => string
+    /** What the deck says when no card is left and the app gives nothing to show. */
+    readonly empty: string
+  }
+  readonly mail: {
+    /** The name of the form a message is written in. */
+    readonly compose: string
+    /** The names of its rows. */
+    readonly from: string
+    readonly to: string
+    readonly cc: string
+    readonly bcc: string
+    readonly subject: string
+    /** The name of the text of the message. */
+    readonly body: string
+    /** The button of the «To» row that shows the rows of the copies. */
+    readonly copies: string
+    readonly send: string
+    readonly sending: string
+    readonly discard: string
+    /** Why a message was not sent. */
+    readonly noRecipient: string
+    readonly badAddress: string
+  }
+  readonly wizard: {
+    /** The two buttons of a path of steps, and the one of its last step. */
+    readonly back: string
+    readonly next: string
+    readonly finish: string
+  }
+  readonly auth: {
+    /** The titles of the form and the words of its one button, for each of its three forms. */
+    readonly signIn: string
+    readonly signUp: string
+    readonly link: string
+    readonly sendLink: string
+    /** The names of its fields, and of the switch that shows the password. */
+    readonly name: string
+    readonly email: string
+    readonly password: string
+    readonly show: string
+    /** A button that goes on with an account kept elsewhere («Continue with Acme»), and the word between those and the form. */
+    readonly continueWith: (provider: string) => string
+    readonly or: string
+    /** The way to the other form, as a question and the link that answers it. */
+    readonly haveAccount: string
+    readonly noAccount: string
+    readonly forgot: string
+    /** What is wrong with what was written. */
+    readonly missingName: string
+    readonly invalidEmail: string
+    readonly shortPassword: (least: number) => string
+    /** After the link was sent: where to look, and the way back. */
+    readonly sentTitle: string
+    readonly sentText: (email: string) => string
+    readonly another: string
+  }
+  readonly lightbox: {
+    /** The names of the two buttons, and where the picture is among the others («2 of 5»). */
+    readonly previous: string
+    readonly next: string
+    readonly count: (position: number, total: number) => string
+  }
+  readonly toolbar: {
+    /**
+     * A `ToolbarPager`: the names of its two buttons when the app gives none, and where the open item is among the
+     * others («2 of 6»).
+     */
+    readonly previous: string
+    readonly next: string
+    readonly count: (position: number, total: number) => string
+  }
+  /** A stack of pages (`NavPages`). */
+  readonly nav: {
+    /** The name of the arrow of a place that holds places, from the place's name: closed («Open Home»), open («Close Home»). */
+    readonly open: (name: string) => string
+    readonly close: (name: string) => string
+  }
+  readonly navPages: {
+    /** The name of the button that goes one level back, from the name of the page it goes to («Back to Settings»). */
+    readonly back: (to: string) => string
+    /** The name of the trail of the pages above the one shown. */
+    readonly trail: string
+  }
+  /** Kanban columns and card actions (`Board`). */
+  readonly board: {
+    /** The name of the strip of chips that takes a phone to a column. */
+    readonly columns: string
+    /** What an empty column says, when the app gives no words of its own. */
+    readonly empty: string
+    readonly move: string
+    readonly moveCard: (card: string) => string
+    readonly moveUp: string
+    readonly moveDown: string
+  }
+  /** Pages turned one at a time (`SwipePager`). */
+  readonly pager: {
+    /** The names of its two buttons. */
+    readonly previous: string
+    readonly next: string
+    /** The name of a page, from its place among the others («Page 2 of 6»). */
+    readonly page: (position: number, total: number) => string
+  }
+  /** A horizontal card carousel (`CardCarousel`). */
+  readonly carousel: {
+    /** The names of its two buttons. */
+    readonly previous: string
+    readonly next: string
+    /** How a card is announced («2 of 5: Launch dinner»). */
+    readonly card: (position: number, total: number, label: string) => string
+    /** Compact tabular count below the stage («2 of 5»). */
+    readonly count: (position: number, total: number) => string
+    /** Shown when the carousel has no cards. */
+    readonly empty: string
+  }
+  readonly onThisPage: {
+    /** The name of the index of a reading page's sections (`OnThisPage`). */
+    readonly label: string
+    /** The name of the optional reading progress bar. */
+    readonly progress: string
+  }
+  readonly checklist: {
+    /** Read before an item of a checklist, with its colon and space. */
+    readonly done: string
+    readonly todo: string
+  }
+  /** What a `FilterBar` and its `FilterPopover` say by themselves. */
+  readonly filters: {
+    readonly label: string
+    readonly add: string
+    readonly apply: string
+    readonly clearAll: string
+    readonly remove: string
+    readonly field: string
+    readonly operator: string
+    readonly value: string
+    readonly from: string
+    readonly to: string
+    readonly rule: (position: number) => string
+    readonly empty: string
+    readonly opIs: string
+    readonly opIsNot: string
+    readonly opContains: string
+    readonly opGt: string
+    readonly opLt: string
+    readonly opBetween: string
+  }
+  /** What a `Metric` says to screen readers for its delta direction and trend sparkline. */
+  readonly metric: {
+    readonly up: string
+    readonly down: string
+    readonly flat: string
+    readonly trend: (label: string) => string
+  }
+  /** What a chart says when it has no data or describes itself to screen readers. */
+  readonly chart: {
+    readonly empty: string
+    readonly seriesSummary: (series: number, points: number) => string
+    /** In a `Treemap`: the name of the part that holds what is too small to draw, and how a part is read («Python: 412 files, 38%»). */
+    readonly other: string
+    readonly share: (name: string, value: string, percent: string) => string
+    /** In a `Heatmap`: the ends of the intensity legend, an empty day, a day readout and the figure summary. */
+    readonly less: string
+    readonly more: string
+    readonly noActivity: string
+    readonly heatmapDay: (date: string, value: string) => string
+    readonly heatmapSummary: (activeDays: number, totalDays: number) => string
+  }
+  /** What the tab strip of a `DocumentTabs` says by itself. */
+  readonly documentTabs: {
+    /** The name of the strip of open tabs. */
+    readonly tabs: string
+    /** The name of the button that opens a new tab. */
+    readonly newTab: string
+    /** The name of the button that closes a tab, from the tab's title. */
+    readonly close: (title: string) => string
+    /** The names of the two arrows that scroll a strip too long for its room. */
+    readonly scrollNext: string
+    readonly scrollPrev: string
+  }
+  /** What a full-screen `Schedule` says by itself. */
+  readonly schedule: {
+    /** The button that returns the view to today. */
+    readonly today: string
+    /** Navigation arrow labels. */
+    readonly previous: string
+    readonly next: string
+    /** View switcher labels. */
+    readonly views: string
+    readonly month: string
+    readonly week: string
+    readonly day: string
+    readonly agenda: string
+    /** Header label for the all-day and multi-day band in Week and Day views. */
+    readonly allDay: string
+    /** Overflow button label in a crowded Month cell («+2 more»). */
+    readonly more: (count: number) => string
+    /** Day progress label for a multi-day event («Day 2 of 4»). */
+    readonly dayOf: (position: number, total: number) => string
+    /** Shown in Agenda view or compact mobile day list when no events fall in range. */
+    readonly empty: string
+    /** Accessible name for the resize handle on the bottom edge of a timed event. */
+    readonly resize: (title: string) => string
+    /** Accessible name for an empty slot button that creates an event. */
+    readonly addAt: (when: string) => string
+  }
+}
+
+const plural = (count: number, one: string, many: string) => (count === 1 ? `1 ${one}` : `${count} ${many}`)
+
+/** The toolkit's own words, in English: the placeholders an app replaces. */
+export const DEFAULT_WORDS: Words = {
+  common: {
+    close: 'Close',
+    cancel: 'Cancel',
+    undo: 'Undo',
+    notices: 'Notices',
+    closeNotice: (text) => `Close the notice: ${text}`,
+    error: 'Error',
+    required: 'Required',
+    keysTogether: (keys) => keys.join(' + '),
+    keysInSequence: (keys) => keys.join(' then '),
+  },
+  colors: {
+    group: 'Color',
+    names: COLOR_NAMES,
+    numbered: (position) => `Color ${position}`,
+  },
+  date: {
+    noDate: 'No date',
+    noDateTime: 'No date and time',
+    noRange: 'No dates',
+    today: 'Today',
+    tomorrow: 'Tomorrow',
+    weekend: 'This weekend',
+    nextDays: (days) => `Next ${days} days`,
+    lastDays: (days) => `Last ${days} days`,
+    thisMonth: 'This month',
+    lastMonth: 'Last month',
+    thisYear: 'This year',
+    time: 'Time',
+    timeOfDay: 'Time of day',
+    done: 'Done',
+    calendar: 'Calendar',
+    previous: (span) => `Previous ${span}`,
+    next: (span) => `Next ${span}`,
+  },
+  duration: {
+    hours: 'hours',
+    minutes: 'minutes',
+    none: 'None',
+    short: (hours, minutes) => (hours > 0 && minutes > 0 ? `${hours}h ${minutes}m` : hours > 0 ? `${hours}h` : `${minutes}m`),
+  },
+  sidebar: {
+    collapse: 'Collapse the sidebar',
+    expand: 'Expand the sidebar',
+    search: 'Search the menu',
+    empty: 'No results',
+    open: 'Open the menu',
+    resize: 'Resize the sidebar',
+  },
+  contextMenu: {
+    label: 'Actions',
+  },
+  splitPane: {
+    hint: 'Drag or use the arrow keys to resize · double press to reset',
+  },
+  workspace: {
+    pane: (place) => `Pane ${place}`,
+    tabs: 'Tabs',
+    close: (title) => `Close ${title}`,
+    newTab: 'New tab',
+    empty: 'Nothing is open in this pane',
+    resize: 'Resize the panes',
+    maximize: 'Fill the workspace with this pane',
+    restore: 'Put the panes back',
+    moveEarlier: 'Move earlier',
+    moveLater: 'Move later',
+    splitStart: 'Split to the start',
+    splitEnd: 'Split to the end',
+    splitTop: 'Split above',
+    splitBottom: 'Split below',
+    dropHere: 'Move to this pane',
+    dropStart: 'New pane at the start',
+    dropEnd: 'New pane at the end',
+    dropTop: 'New pane above',
+    dropBottom: 'New pane below',
+    moved: (title, place) => `${title} is in pane ${place}`,
+    reordered: (title, place, total) => `${title}: ${place} of ${total}`,
+  },
+  search: {
+    clear: 'Clear the search',
+  },
+  copy: {
+    copy: 'Copy',
+    copied: 'Copied',
+    failed: 'Could not copy',
+  },
+  loading: {
+    label: 'Loading',
+  },
+  tree: {
+    loading: 'Loading',
+    failed: 'Not loaded',
+    retry: 'Open it to try again',
+    filter: 'Filter by name',
+  },
+  list: {
+    unread: 'Unread',
+    more: (count) => `${count} more`,
+  },
+  palette: {
+    placeholder: 'Type a command',
+    empty: 'No command found',
+    command: 'Commands',
+    keys: 'Keys',
+    checked: 'Checked',
+    unchecked: 'Unchecked',
+  },
+  scheme: {
+    group: 'Look',
+    light: 'Light theme',
+    dark: 'Dark theme',
+    system: 'System theme',
+    keywords: 'look theme scheme mode appearance',
+  },
+  motion: {
+    group: 'Motion',
+    off: 'No motion',
+    premium: 'Premium motion',
+    calm: 'Calm motion',
+    quiet: 'Quiet motion',
+    keywords: 'motion animation animations movement transitions reduce',
+  },
+  keys: {
+    ctrl: 'Ctrl',
+    cmd: 'Cmd',
+    alt: 'Alt',
+    option: 'Option',
+    shift: 'Shift',
+  },
+  steps: {
+    done: 'done',
+    current: 'current step',
+    upcoming: 'not started',
+    error: 'failed',
+    running: 'in progress',
+    skipped: 'skipped',
+    summary: (position, total) => `Step ${position} of ${total}`,
+    retry: 'Retry from here',
+  },
+  progress: {
+    value: (value, max) => `${Math.round((value / max) * 100)}%`,
+    indeterminate: 'In progress',
+    complete: 'Complete',
+    error: 'Failed',
+  },
+  note: {
+    info: 'Information',
+    success: 'Success',
+    warning: 'Warning',
+  },
+  shell: {
+    skip: 'Skip to the content',
+    views: 'Views',
+    resizeInspector: 'Resize the panel',
+  },
+  window: {
+    minimize: 'Minimize',
+    maximize: 'Maximize',
+    restore: 'Restore',
+    close: 'Close',
+  },
+  combobox: {
+    empty: 'No results',
+    trigger: 'Show the options',
+    loading: 'Loading results',
+    error: 'Could not load results',
+  },
+  searchableSelect: {
+    choose: 'Choose an option',
+    search: 'Search options',
+    required: 'Required',
+  },
+  labels: {
+    required: 'Add at least one label.',
+    remove: (label) => `Remove label ${label}`,
+    added: (label) => `Label ${label} added`,
+    pasted: (count) => `${plural(count, 'label', 'labels')} added`,
+    removed: (label) => `Label ${label} removed`,
+    selected: (label) => `Label ${label} selected. Delete or Backspace removes it.`,
+    noneSelected: 'No label selected',
+    count: (count) => plural(count, 'label', 'labels'),
+    removeAll: 'Remove all labels',
+    suggestions: 'Suggestions',
+    invalid: 'not valid',
+  },
+  kinds: { text: 'text', file: 'file', email: 'email', link: 'link' },
+  attachments: {
+    heading: 'Attachments',
+    count: (count) => plural(count, 'attachment', 'attachments'),
+    open: 'Open',
+    openNamed: (title) => `Open: ${title}`,
+    remove: 'Remove',
+    removeNamed: (title) => `Remove: ${title}`,
+    add: 'Add a file or a link',
+    addFile: 'Add a file',
+    dropHere: 'Drop here: it becomes an attachment',
+    hint: (limit) => `Drag a file or a link here, or press to choose one · at most ${limit}`,
+    link: 'Link',
+    pasteLink: 'Paste a link',
+    addLink: 'Add link',
+    badAddress: 'Type a web address, for example https://example.com',
+    textNotice: 'Files and links are added here: text is not an attachment.',
+    arriving: 'Arriving',
+    notUploaded: 'Not uploaded yet from the other device',
+    uploading: 'Uploading',
+    failed: 'Upload failed',
+    retry: 'Try again',
+    retryNamed: (title) => `Try again: ${title}`,
+    overLimit: (limit) => `Over the limit of ${limit}`,
+    fileOverLimit: (name, limit) => `“${name}” is over the limit of ${limit}: it was not added.`,
+    filesOverLimit: (count, limit) => `${count} files are over the limit of ${limit}: they were not added.`,
+  },
+  viewer: {
+    zoom: 'Zoom',
+    zoomOut: 'Zoom out',
+    zoomIn: 'Zoom in',
+    pages: 'Pages of the document',
+    page: (page, total) => `Page ${page} of ${total}`,
+    openOriginal: 'Open the original',
+  },
+  table: {
+    region: 'Table',
+    sortBy: (column) => `Sort by ${column}`,
+    empty: 'Nothing to show',
+    selectAll: 'Select all',
+    selectRow: 'Select',
+    select: 'Select',
+    unfold: 'Open',
+    fold: 'Close',
+  },
+  graph: {
+    view: 'View',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    fit: 'Fit the view',
+    find: 'Find',
+    map: 'Map',
+    open: (item) => `Open ${item}`,
+    close: (item) => `Close ${item}`,
+    closed: (item, hidden) => `${item}, closed, hides ${hidden}`,
+    hides: (item, count) => `${item}, hides ${count}`,
+    external: 'external',
+    chosenToo: (item) => `chosen with ${item}`,
+    add: (item) => `Add under ${item}`,
+    addAfter: (item) => `Add after ${item}`,
+    leadsTo: (items) => `leads to ${items.join(', ')}`,
+    comesFrom: (items) => `comes from ${items.join(', ')}`,
+    newNode: 'New',
+    roleDescription: 'graph',
+    onPath: (item, steps) => `${item}, ${steps.length === 1 ? `step ${steps[0]}` : `steps ${steps.slice(0, -1).join(', ')} and ${steps[steps.length - 1]}`}`,
+    line: (item, way, label) => `${label ? `${label}, ` : ''}${way} ${item}`,
+    holds: (item, count) => `${item}, open, holds ${count}`,
+    inGroup: (group) => `in ${group}`,
+    resetLayout: 'Reset the layout',
+    lineName: (from, to, both, label) => `${from} ${both ? 'with' : 'to'} ${to}${label ? `, ${label}` : ''}`,
+    moveKeys: 'Alt and an arrow key move it',
+    moved: (item, x, y) => `${item} moved to ${x}, ${y}`,
+    moreSteps: (count) => `+${count}`,
+    state: { running: 'Running', waiting: 'Needs you', failed: 'Failed', done: 'Done' },
+    nextIn: (state, count) => `${state}, ${count}: go to the next`,
+  },
+  reorder: {
+    handle: (item) => `Move ${item}`,
+    role: 'handle to move',
+    instructions: 'Press Space to take it, the arrows to move it, Space to put it down, Escape to put it back.',
+    taken: (item, position, total) => `${item} taken, at ${position} of ${total}`,
+    moved: (item, position, total) => `${item} at ${position} of ${total}`,
+    put: (item, position, total) => `${item} put down at ${position} of ${total}`,
+    back: (item) => `${item} put back`,
+  },
+  terminal: {
+    label: 'Terminal',
+    overview: 'Lines of the terminal',
+    overviewAt: (line, total) => `Line ${line} of ${total}`,
+  },
+  code: {
+    label: 'Code',
+    readOnly: (label) => `${label}, read only`,
+  },
+  richText: {
+    toolbar: 'Text format',
+    bold: 'Bold',
+    italic: 'Italic',
+    underline: 'Underline',
+    bulletList: 'Bulleted list',
+    orderedList: 'Numbered list',
+    quote: 'Quote',
+    undo: 'Undo',
+    redo: 'Redo',
+  },
+  chat: {
+    conversation: 'Conversation',
+    latest: 'Go to the latest message',
+    user: 'You',
+    assistant: 'Assistant',
+    retry: 'Try again',
+    good: 'Good answer',
+    bad: 'Bad answer',
+    message: 'Message',
+    send: 'Send',
+    stop: 'Stop',
+    suggestions: 'Suggestions',
+    thinking: 'Thinking',
+    thought: (seconds) => (seconds === undefined ? 'Thought' : `Thought for ${seconds} s`),
+    toolPending: 'waiting',
+    toolRunning: 'running',
+    toolSuccess: 'done',
+    toolError: 'failed',
+    toolInput: 'Input',
+    toolOutput: 'Output',
+  },
+  permission: {
+    allow: 'Allow',
+    deny: 'Deny',
+    change: 'Change',
+    scope: 'How long the answer holds',
+    asks: 'What it asks',
+  },
+  steering: {
+    plan: 'Plan',
+    queue: 'Waiting for the next step',
+    field: 'Steer the agent',
+    placeholder: 'Steer the agent…',
+    send: 'Queue for the next step',
+    now: 'Now',
+    nowOf: (note) => `Apply now: ${note}`,
+    remove: (note) => `Remove: ${note}`,
+    pause: 'Pause',
+    resume: 'Resume',
+    ended: 'The run has ended',
+    running: 'running',
+    paused: 'paused',
+    done: 'done',
+    hint: (key) => `Enter queues for the next step, ${key} applies now`,
+    note: 'Note',
+    queued: 'Queued for the next step',
+    applied: 'Applied to the step under way',
+    removed: 'Removed from the queue',
+    taken: (step) => `A note was taken by the step ${step}`,
+  },
+  deck: {
+    left: (count) => (count === 0 ? 'No cards left' : count === 1 ? '1 card left' : `${count} cards left`),
+    empty: 'Nothing left',
+  },
+  mail: {
+    compose: 'New message',
+    from: 'From',
+    to: 'To',
+    cc: 'Cc',
+    bcc: 'Bcc',
+    subject: 'Subject',
+    body: 'Message',
+    copies: 'Cc, Bcc',
+    send: 'Send',
+    sending: 'Sending…',
+    discard: 'Discard',
+    noRecipient: 'Add at least one address to send it to.',
+    badAddress: 'One of the addresses is not valid.',
+  },
+  wizard: {
+    back: 'Back',
+    next: 'Continue',
+    finish: 'Finish',
+  },
+  auth: {
+    signIn: 'Sign in',
+    signUp: 'Create your account',
+    link: 'Sign in with a link',
+    sendLink: 'Send me a link',
+    name: 'Name',
+    email: 'Email',
+    password: 'Password',
+    show: 'Show',
+    continueWith: (provider) => `Continue with ${provider}`,
+    or: 'or',
+    haveAccount: 'Already have an account?',
+    noAccount: 'New here?',
+    forgot: 'Forgot your password?',
+    missingName: 'Write your name.',
+    invalidEmail: 'Write an address like name@example.com.',
+    shortPassword: (least) => `Use at least ${least} characters.`,
+    sentTitle: 'Check your inbox',
+    sentText: (email) => `We sent a link to ${email}. It opens your account.`,
+    another: 'Use another address',
+  },
+  lightbox: {
+    previous: 'Previous picture',
+    next: 'Next picture',
+    count: (position, total) => `${position} of ${total}`,
+  },
+  toolbar: {
+    previous: 'Previous',
+    next: 'Next',
+    count: (position, total) => `${position} of ${total}`,
+  },
+  navPages: { back: (to) => `Back to ${to}`, trail: 'You are in' },
+  board: { columns: 'Columns', empty: 'Nothing here yet', move: 'Move card', moveCard: (card) => `Move ${card}`, moveUp: 'Move up', moveDown: 'Move down' },
+  nav: { open: (name) => `Open ${name}`, close: (name) => `Close ${name}` },
+  pager: { previous: 'Previous page', next: 'Next page', page: (position, total) => `Page ${position} of ${total}` },
+  carousel: {
+    previous: 'Previous card',
+    next: 'Next card',
+    card: (position, total, label) => `${position} of ${total}: ${label}`,
+    count: (position, total) => `${position} of ${total}`,
+    empty: 'Nothing to show',
+  },
+  onThisPage: { label: 'On this page', progress: 'Reading progress' },
+  checklist: { done: 'Done: ', todo: 'To do: ' },
+  filters: {
+    label: 'Filters',
+    add: 'Add filter',
+    apply: 'Apply',
+    clearAll: 'Clear filters',
+    remove: 'Remove filter',
+    field: 'Field',
+    operator: 'Condition',
+    value: 'Value',
+    from: 'From',
+    to: 'To',
+    rule: (position) => `Filter ${position}`,
+    empty: 'No filters added yet.',
+    opIs: 'is',
+    opIsNot: 'is not',
+    opContains: 'contains',
+    opGt: 'greater than',
+    opLt: 'less than',
+    opBetween: 'between',
+  },
+  metric: {
+    up: 'Up',
+    down: 'Down',
+    flat: 'No change',
+    trend: (label) => `${label} trend`,
+  },
+  chart: {
+    empty: 'No data to display',
+    seriesSummary: (series, points) => `${plural(series, 'series', 'series')}, ${plural(points, 'point', 'points')}`,
+    other: 'Other',
+    share: (name, value, percent) => `${name}: ${value}, ${percent}%`,
+    less: 'Less',
+    more: 'More',
+    noActivity: 'No activity',
+    heatmapDay: (date, value) => `${date}: ${value}`,
+    heatmapSummary: (activeDays, totalDays) => `${plural(activeDays, 'active day', 'active days')} of ${plural(totalDays, 'day', 'days')}`,
+  },
+  documentTabs: {
+    tabs: 'Open tabs',
+    newTab: 'New tab',
+    close: (title) => `Close ${title}`,
+    scrollNext: 'Scroll tabs forward',
+    scrollPrev: 'Scroll tabs backward',
+  },
+  schedule: {
+    today: 'Today',
+    previous: 'Previous period',
+    next: 'Next period',
+    views: 'Calendar view',
+    month: 'Month',
+    week: 'Week',
+    day: 'Day',
+    agenda: 'Agenda',
+    allDay: 'All day',
+    more: (count) => `+${count} more`,
+    dayOf: (position, total) => `Day ${position} of ${total}`,
+    empty: 'No events scheduled',
+    resize: (title) => `Change duration of ${title}`,
+    addAt: (when) => `Add event for ${when}`,
+  },
+}
+
+/** Some of the words, group by group: what is left out stays as it is. */
+export type WordsOverride = { readonly [Group in keyof Words]?: Partial<Words[Group]> }
+
+/** `base` with the words of `override` in their place. */
+export function withWords(base: Words, override: WordsOverride | undefined): Words {
+  if (!override) return base
+  const merged: Record<string, unknown> = { ...base }
+  for (const group of Object.keys(override) as (keyof Words)[]) {
+    const own = override[group]
+    if (own) merged[group] = { ...base[group], ...own }
+  }
+  return merged as unknown as Words
+}
+
+const WordsContext = createContext<Words>(DEFAULT_WORDS)
+
+/**
+ * The words every component below says: the app passes its own (a constant for each language: the same object at
+ * every render), all or some. A provider inside another replaces only what it names.
+ */
+export function WordsProvider({ words, children }: { words: WordsOverride | undefined; children: ReactNode }) {
+  const above = useContext(WordsContext)
+  const value = useMemo(() => withWords(above, words), [above, words])
+  return <WordsContext.Provider value={value}>{children}</WordsContext.Provider>
+}
+
+/** The words in use here. */
+export function useWords(): Words {
+  return useContext(WordsContext)
+}

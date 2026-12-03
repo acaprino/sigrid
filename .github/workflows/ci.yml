@@ -1,0 +1,59 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  toolkit:
+    name: design checks, typecheck and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: install
+        run: npm ci
+
+      # DESIGN.md is a valid zero-slop-design file (tools/zero-slop-design, a copy of the tool: no npm package).
+      - name: lint DESIGN.md
+        run: npm run design:lint
+
+      # New code with a colour, palette class, arbitrary size, font or effect that DESIGN.md does not permit fails.
+      - name: check the code against DESIGN.md
+        run: npm run design:check
+
+      - name: typecheck
+        run: npm run typecheck
+
+      - name: typecheck the showcase
+        run: npm run showcase:typecheck
+
+      # The tests and the sources together, with the lib of Node 22 (tsconfig.test.json).
+      - name: typecheck the tests
+        run: npm run typecheck:test
+
+      - name: test
+        run: npm test
+
+      # When a step fails, the catalogue's test among them (test/agents.test.ts), keep the agents' catalogue the source
+      # writes, so it can be committed: `npm run agents` compiles, and nothing is compiled on the owner's machine.
+      # An app's build minifies the styles and refuses what is not CSS: so does this one.
+      - name: build the showcase
+        run: npm run showcase:build
+
+      - name: write the agents' catalogue
+        if: failure()
+        run: npm run agents
+
+      - name: keep the agents' catalogue
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agents
+          path: agents
+          retention-days: 3

@@ -1,0 +1,423 @@
+// Composable event primitives and localized formatting helpers for `Schedule`: single-day rows (`ScheduleEventItem`),
+// continuous multi-day and all-day bars (`ScheduleSpanBar`), and hourly time blocks (`ScheduleTimeBlock`).
+// Follows Sigrid's calm ADHD-first rules: neutral surfaces, 8px data-colour dots (R10), selection tint (R1),
+// logical sides only, and no border+shadow combination (R4).
+import * as React from 'react'
+import { Icon } from '../icons'
+import { FOCUS_RING_INSET } from '../lib/focus'
+import { cn } from '../lib/utils'
+import { Dot } from '../primitives/dot'
+import {
+  addDays,
+  parseScheduleDate,
+  weekDays,
+  type ScheduleEvent,
+  type ScheduleEventTone,
+  type ScheduleView,
+} from './schedule-model'
+
+/** MIME type carried by a dragged `Schedule` event (its `id`). */
+export const SCHEDULE_EVENT_TYPE = 'application/x-sigrid-schedule-event'
+
+/** An empty calendar slot clicked by the user (to open a create-event flow). */
+export type ScheduleSlot = {
+  /** Calendar date (`YYYY-MM-DD`). */
+  readonly date: string
+  /** Local start time (`HH:mm`), present for timed Week/Day slots. */
+  readonly startTime?: string | undefined
+  /** Local end time (`HH:mm`), present for timed Week/Day slots. */
+  readonly endTime?: string | undefined
+  /** True for Month day cells and Week/Day all-day strip slots. */
+  readonly allDay: boolean
+}
+
+/** Context supplied to `Schedule.renderEvent` for each rendered event occurrence. */
+export type ScheduleRenderContext<T extends ScheduleEvent = ScheduleEvent> = {
+  readonly view: ScheduleView
+  readonly kind: 'single' | 'span' | 'timed'
+  readonly selected: boolean
+  readonly compact: boolean
+  readonly continuesBefore: boolean
+  readonly continuesAfter: boolean
+  readonly dayIndex?: number | undefined
+  readonly totalDays?: number | undefined
+  readonly defaultNode: React.ReactNode
+  readonly event: T
+}
+
+export type ScheduleEventItemProps = {
+  /** Event title. */
+  title: React.ReactNode
+  /** Optional formatted start time or time range (e.g. `9:30 AM` or `09:30 – 10:30`). */
+  time?: string | undefined
+  /** User/calendar colour (`COLORS` hex), shown as an 8px dot (R10). */
+  color?: string | undefined
+  /** Semantic dot tone when `color` is absent. */
+  tone?: ScheduleEventTone | undefined
+  /** Optional secondary detail (location, calendar name). */
+  meta?: React.ReactNode
+  /** Trailing content (badge or status). */
+  trailing?: React.ReactNode
+  /** Completed or cancelled state. */
+  done?: boolean | undefined
+  /** Selected state (R1). */
+  selected?: boolean | undefined
+  /** Density of the row: `compact` inside Month cells, `comfortable` in Agenda and day panels. */
+  size?: 'compact' | 'comfortable' | undefined
+  onClick?: ((e: React.MouseEvent<HTMLButtonElement>) => void) | undefined
+  draggable?: boolean | undefined
+  onDragStart?: ((e: React.DragEvent<HTMLButtonElement>) => void) | undefined
+  onDragEnd?: ((e: React.DragEvent<HTMLButtonElement>) => void) | undefined
+  'aria-label'?: string | undefined
+  className?: string | undefined
+}
+
+/** Single-day event row for Month cells, Agenda lists and companion panels. */
+export function ScheduleEventItem({
+  title,
+  time,
+  color,
+  tone = 'accent',
+  meta,
+  trailing,
+  done = false,
+  selected = false,
+  size = 'compact',
+  onClick,
+  draggable,
+  onDragStart,
+  onDragEnd,
+  'aria-label': ariaLabel,
+  className,
+}: ScheduleEventItemProps) {
+  const isCompact = size === 'compact'
+  return (
+    <button
+      type="button"
+      data-slot="schedule-event-item"
+      data-selected={selected || undefined}
+      data-done={done || undefined}
+      aria-pressed={selected}
+      aria-label={ariaLabel}
+      draggable={draggable}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+      onClick={onClick}
+      className={cn(
+        'group flex w-full min-w-0 touch-manipulation select-none items-center gap-1.5 rounded-md text-start transition-none',
+        isCompact ? 'h-6 px-1.5 text-xs pointer-coarse:min-h-8' : 'min-h-10 px-2.5 py-2 text-sm pointer-coarse:min-h-11',
+        selected ? 'bg-selected text-selected-ink' : 'text-ink hover:bg-ink/6 active:bg-ink/10',
+        FOCUS_RING_INSET,
+        className,
+      )}
+    >
+      <Dot color={color} tone={tone} />
+      {time ? (
+        <span className={cn('shrink-0 tabular-nums', isCompact ? 'text-2xs' : 'text-xs', selected ? 'text-selected-ink' : 'text-ink-mute')}>
+          {time}
+        </span>
+      ) : null}
+      <span className={cn('min-w-0 flex-1 truncate font-medium', done && 'line-through text-ink-mute')}>
+        {title}
+      </span>
+      {meta && !isCompact ? (
+        <span className={cn('hidden max-w-44 shrink-0 truncate text-xs sm:inline', selected ? 'text-selected-ink' : 'text-ink-mute')}>
+          {meta}
+        </span>
+      ) : null}
+      {trailing ? <span className="ms-auto flex shrink-0 items-center gap-1">{trailing}</span> : null}
+    </button>
+  )
+}
+
+export type ScheduleSpanBarProps = {
+  /** Event title. */
+  title: React.ReactNode
+  /** Optional short label beside the title (start time or «Day 2 of 4»). */
+  detail?: string | undefined
+  /** User/calendar colour (`COLORS` hex), shown as an 8px dot (R10). */
+  color?: string | undefined
+  /** Semantic dot tone when `color` is absent. */
+  tone?: ScheduleEventTone | undefined
+  /** Completed or cancelled state. */
+  done?: boolean | undefined
+  /** Selected state (R1). */
+  selected?: boolean | undefined
+  /** Event continues from an earlier week row: flattens the start corners. */
+  continuesBefore?: boolean | undefined
+  /** Event continues into the next week row: flattens the end corners. */
+  continuesAfter?: boolean | undefined
+  onClick?: ((e: React.MouseEvent<HTMLButtonElement>) => void) | undefined
+  draggable?: boolean | undefined
+  onDragStart?: ((e: React.DragEvent<HTMLButtonElement>) => void) | undefined
+  onDragEnd?: ((e: React.DragEvent<HTMLButtonElement>) => void) | undefined
+  'aria-label'?: string | undefined
+  className?: string | undefined
+}
+
+/** Continuous horizontal bar for all-day and multi-day events across one or more columns. */
+export function ScheduleSpanBar({
+  title,
+  detail,
+  color,
+  tone = 'accent',
+  done = false,
+  selected = false,
+  continuesBefore = false,
+  continuesAfter = false,
+  onClick,
+  draggable,
+  onDragStart,
+  onDragEnd,
+  'aria-label': ariaLabel,
+  className,
+}: ScheduleSpanBarProps) {
+  return (
+    <button
+      type="button"
+      data-slot="schedule-span-bar"
+      data-selected={selected || undefined}
+      data-done={done || undefined}
+      data-continues-before={continuesBefore || undefined}
+      data-continues-after={continuesAfter || undefined}
+      aria-pressed={selected}
+      aria-label={ariaLabel}
+      draggable={draggable}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+      onClick={onClick}
+      className={cn(
+        'flex h-6 w-full min-w-0 touch-manipulation select-none items-center gap-1.5 rounded-md px-2 text-start text-xs pointer-coarse:min-h-7',
+        continuesBefore && 'rounded-s-none ps-1.5',
+        continuesAfter && 'rounded-e-none pe-1.5',
+        selected ? 'bg-selected text-selected-ink shadow-xs' : 'bg-raised text-ink shadow-xs hover:bg-paper-2 active:bg-selected',
+        FOCUS_RING_INSET,
+        className,
+      )}
+    >
+      {continuesBefore ? (
+        <Icon name="back" className="size-3.5 text-ink-mute" />
+      ) : (
+        <Dot color={color} tone={tone} />
+      )}
+      <span className={cn('min-w-0 flex-1 truncate font-medium', done && 'line-through text-ink-mute')}>
+        {title}
+      </span>
+      {detail ? (
+        <span className={cn('shrink-0 text-2xs tabular-nums', selected ? 'text-selected-ink' : 'text-ink-mute')}>
+          {detail}
+        </span>
+      ) : null}
+      {continuesAfter ? <Icon name="chevron" className="size-3.5 text-ink-mute" /> : null}
+    </button>
+  )
+}
+
+export type ScheduleTimeBlockProps = {
+  /** Event title. */
+  title: React.ReactNode
+  /** Formatted time range (e.g. `9:30 AM – 10:45 AM`). */
+  timeRange: string
+  /** Optional formatted start time shown in compact mode (defaults to `timeRange`). */
+  startTime?: string | undefined
+  /** User/calendar colour (`COLORS` hex), shown as an 8px dot (R10). */
+  color?: string | undefined
+  /** Semantic dot tone when `color` is absent. */
+  tone?: ScheduleEventTone | undefined
+  /** Optional secondary detail (room, location). */
+  meta?: React.ReactNode
+  /** Completed or cancelled state. */
+  done?: boolean | undefined
+  /** Selected state (R1). */
+  selected?: boolean | undefined
+  /** True for short durations (<= 35 min): renders title and start time on a single compact line. */
+  compact?: boolean | undefined
+  onClick?: ((e: React.MouseEvent<HTMLButtonElement>) => void) | undefined
+  draggable?: boolean | undefined
+  onDragStart?: ((e: React.DragEvent<HTMLButtonElement>) => void) | undefined
+  onDragEnd?: ((e: React.DragEvent<HTMLButtonElement>) => void) | undefined
+  /** Pointer down on the bottom resize handle (enabled when `Schedule.onEventResize` is provided). */
+  onResizeStart?: ((e: React.PointerEvent<HTMLDivElement>) => void) | undefined
+  /** Keyboard resize step (`-1` shorter, `+1` longer) on ArrowUp/ArrowDown of the resize separator. */
+  onResizeStep?: ((deltaSteps: -1 | 1) => void) | undefined
+  /** Accessible label for the bottom resize handle. */
+  resizeLabel?: string | undefined
+  'aria-label'?: string | undefined
+  className?: string | undefined
+}
+
+/** Positioned timed event card inside a Week or Day hourly grid column. */
+export function ScheduleTimeBlock({
+  title,
+  timeRange,
+  startTime,
+  color,
+  tone = 'accent',
+  meta,
+  done = false,
+  selected = false,
+  compact = false,
+  onClick,
+  draggable,
+  onDragStart,
+  onDragEnd,
+  onResizeStart,
+  onResizeStep,
+  resizeLabel,
+  'aria-label': ariaLabel,
+  className,
+}: ScheduleTimeBlockProps) {
+  const showResize = Boolean(onResizeStart || onResizeStep)
+  return (
+    <div
+      data-slot="schedule-time-block"
+      data-selected={selected || undefined}
+      data-compact={compact || undefined}
+      className={cn('relative flex h-full w-full flex-col overflow-hidden rounded-md', className)}
+    >
+      <button
+        type="button"
+        data-slot="schedule-time-block-trigger"
+        data-done={done || undefined}
+        aria-pressed={selected}
+        aria-label={ariaLabel}
+        draggable={draggable}
+        onDragStart={onDragStart}
+        onDragEnd={onDragEnd}
+        onClick={onClick}
+        className={cn(
+          'flex h-full w-full min-w-0 touch-manipulation select-none flex-col items-stretch overflow-hidden rounded-md text-start',
+          compact ? 'justify-center px-1.5 py-0.5' : 'gap-0.5 px-2 py-1.5',
+          selected ? 'bg-selected text-selected-ink shadow-xs' : 'bg-raised text-ink shadow-xs hover:bg-paper-2 active:bg-selected',
+          FOCUS_RING_INSET,
+        )}
+      >
+        {compact ? (
+          <span className="flex min-w-0 items-center gap-1.5 text-2xs leading-none">
+            <Dot color={color} tone={tone} />
+            <span className={cn('min-w-0 truncate font-medium', done && 'line-through text-ink-mute')}>{title}</span>
+            <span className={cn('ms-auto shrink-0 tabular-nums', selected ? 'text-selected-ink' : 'text-ink-mute')}>
+              {startTime ?? timeRange}
+            </span>
+          </span>
+        ) : (
+          <>
+            <span className="flex min-w-0 items-center gap-1.5 text-xs">
+              <Dot color={color} tone={tone} />
+              <span className={cn('min-w-0 truncate font-medium', done && 'line-through text-ink-mute')}>{title}</span>
+            </span>
+            <span className={cn('truncate ps-3.5 text-2xs tabular-nums', selected ? 'text-selected-ink' : 'text-ink-mute')}>
+              {timeRange}
+            </span>
+            {meta ? (
+              <span className={cn('truncate ps-3.5 text-2xs', selected ? 'text-selected-ink' : 'text-ink-mute')}>
+                {meta}
+              </span>
+            ) : null}
+          </>
+        )}
+      </button>
+      {showResize ? (
+        <div
+          role="separator"
+          tabIndex={0}
+          aria-orientation="horizontal"
+          aria-label={resizeLabel}
+          data-slot="schedule-resize-handle"
+          onPointerDown={(e) => {
+            e.stopPropagation()
+            onResizeStart?.(e)
+          }}
+          onKeyDown={(e) => {
+            if (!onResizeStep) return
+            if (e.key === 'ArrowUp') {
+              e.preventDefault()
+              onResizeStep(-1)
+            } else if (e.key === 'ArrowDown') {
+              e.preventDefault()
+              onResizeStep(1)
+            }
+          }}
+          className={cn(
+            'absolute inset-x-1 bottom-0 z-10 h-2 cursor-ns-resize touch-none rounded-b-md hover:bg-ink/10',
+            FOCUS_RING_INSET,
+          )}
+        />
+      ) : null}
+    </div>
+  )
+}
+
+/* ———— Shared drag & localization helpers ———— */
+
+/** Safe check across browsers and DOMStringList implementations. */
+export function hasScheduleDragType(e: React.DragEvent): boolean {
+  return Array.from(e.dataTransfer?.types ?? []).includes(SCHEDULE_EVENT_TYPE)
+}
+
+/** Populates drag data for a `Schedule` event. */
+export function startScheduleDrag<T extends ScheduleEvent>(e: React.DragEvent, event: T, canDrag: boolean): void {
+  if (!canDrag) return
+  e.dataTransfer.setData(SCHEDULE_EVENT_TYPE, event.id)
+  e.dataTransfer.setData('text/plain', event.title)
+  e.dataTransfer.effectAllowed = 'move'
+}
+
+export function dateToLocalDate(isoDate: string): Date {
+  const p = parseScheduleDate(isoDate)
+  if (!p) return new Date(2026, 0, 1, 12, 0, 0)
+  return new Date(p.year, p.month - 1, p.day, 12, 0, 0)
+}
+
+export function makeScheduleFormatters(locale: string | undefined) {
+  const monthYear = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' })
+  const monthShort = new Intl.DateTimeFormat(locale, { month: 'short' })
+  const monthDay = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' })
+  const rangeFmt = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', year: 'numeric' })
+  const fullDay = new Intl.DateTimeFormat(locale, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+  const weekdayShort = new Intl.DateTimeFormat(locale, { weekday: 'short' })
+  const weekdayLong = new Intl.DateTimeFormat(locale, { weekday: 'long' })
+  const timeFmt = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' })
+
+  const formatTime = (minutes: number) => {
+    const clamped = Math.max(0, Math.min(24 * 60, Math.round(minutes)))
+    const h = Math.floor(clamped / 60) % 24
+    const m = clamped % 60
+    return timeFmt.format(new Date(2026, 0, 1, h, m, 0))
+  }
+
+  const formatTimeRange = (startMinutes: number, endMinutes: number) =>
+    `${formatTime(startMinutes)} – ${formatTime(endMinutes)}`
+
+  const formatPeriodTitle = (anchor: string, view: ScheduleView, weekStart: 0 | 1, agendaDays: number): string => {
+    if (view === 'month') return monthYear.format(dateToLocalDate(anchor))
+    if (view === 'day') return fullDay.format(dateToLocalDate(anchor))
+    const dates = view === 'week' ? weekDays(anchor, weekStart) : [anchor, addDays(anchor, Math.max(1, agendaDays) - 1)]
+    const first = dateToLocalDate(dates[0]!)
+    const last = dateToLocalDate(dates[dates.length - 1]!)
+    const withRange = rangeFmt as Intl.DateTimeFormat & { formatRange?: (startDate: Date, endDate: Date) => string }
+    if (typeof withRange.formatRange === 'function') return withRange.formatRange(first, last)
+    return `${monthDay.format(first)} – ${rangeFmt.format(last)}`
+  }
+
+  return {
+    monthYear,
+    monthShort,
+    monthDay,
+    fullDay,
+    weekdayShort,
+    weekdayLong,
+    formatTime,
+    formatTimeRange,
+    formatPeriodTitle,
+  }
+}
+
+export type ScheduleFormatters = ReturnType<typeof makeScheduleFormatters>
+
+export function renderCustomOrDefault<T extends ScheduleEvent>(
+  renderEvent: ((event: T, context: ScheduleRenderContext<T>) => React.ReactNode) | undefined,
+  ctx: ScheduleRenderContext<T>,
+): React.ReactNode {
+  return renderEvent ? renderEvent(ctx.event, ctx) : ctx.defaultNode
+}
