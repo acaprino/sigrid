@@ -166,8 +166,8 @@ attributes, keyboard); Park parity (recipe, sizes, variants, states, radius leve
 - **Park parity**: md: 40px, px 12, l2, outline; text 16px in Park (F37 approved); border colour (F36 approved); focus ring inside the border in Park, outside with 2px offset under R8 (approved by R8).
 - **Findings**: F01, F36, F37.
 - **Do**: pair with a visible label. **Don't**: a fill and a shadow on a field.
-- **Border** (2026-11-22, then 2026-11-24): the light divider (`line`) at rest and `input` under the pointer; under a
-  theme with `controls: 'strong'` (hook H3 below) the control border (`input`, 3:1) at rest.
+- **Border**: outline fields use the control border (`input`, 3:1) at rest and muted ink under the pointer.
+  Quiet fields keep their own surface treatment.
 
 ### Textarea
 
@@ -577,8 +577,8 @@ is written. `test/theme-hooks.test.tsx` holds each one and measures the contrast
 |---|---|---|---|
 | H1 Boxed keys | `ThemeDef.keys: 'boxed'` (the default is `plain`); the engine writes `data-keys="boxed"` on the root, `copyTheme` carries it | Every key hint the toolkit draws takes the one cap (`KEY_CAP` in `primitives/kbd.tsx`) beside its own text style: `Kbd`, each key of a `Shortcut`, `KeyHints`, the `shortcut` of `ToolbarButton` and `ToolbarSearch`, a row of `CommandPalette`, `DropdownMenuShortcut`, the hint of a toast, the key of a `Tooltip`. The cap is 20px tall and at least 20px wide, a 1px `line` hairline, l1 corners, 4px at the sides, the monospace face on an 18px line; each hint keeps its own size, weight, colour and opacity. On a fill (in a button, so in a toast's action; in the inverted tooltip) the hairline is the text's colour at 35%. Hidden where it was hidden before. A tooltip with a key is 2px taller. The hairline is decoration (under 3:1): the key is read by its letter | R5, the must-avoid «Key hints drawn as boxes», the law «Keys as words» |
 | H2 Badge tone | `Badge tone="success" \| "warning" \| "danger" \| "info"` (no tone by default), and the tokens `info` and `info-soft` in both schemes (`STATUS`) | The badge is the status text colour on its soft ground (`success`, `warning`, `destructive`, `info` on their `-soft`), with a 6px dot before the word, in the same colour. Each word holds 4.5:1 on its ground in every theme | None: a status is a meaning with a word (R2 keeps the accent out of it; R10's 8px dots are the colours a person gave). The 6px dot is new |
-| H3 Strong control borders | `ThemeDef.controls: 'strong'` (the default is `divider`); the engine writes `data-controls="strong"` on the root | Fields (`FIELD_SURFACE`: input, textarea, select, combo box, date, labels, input group, prompt, formatted text) and the outline button take `input` (3:1) in place of `line`. The rule sits in `:where()`, so the invalid red, the focus ring and every state win over it as they do over the divider. A field then has no step left under the pointer: its border is already `input` | The light divider on fields and outline buttons (the owner, 2026-11-22) |
-| H4 Stated control border | `Surfaces.input` (`#rrggbb`) on a curated palette (absent by default) | The engine starts from that colour and moves it until it holds 3:1 on the page, the sidebar, the sheets **and the chosen row**. Without it the border is derived from the dividers and held on the page, the sidebar and the sheets only, as before: on a chosen row it can fall under 3:1 | None: it lets a palette reach a threshold the derived border misses |
+| H3 Strong control borders | `ThemeDef.controls: 'strong'` (the default is `divider`). The engine writes `data-controls="strong"` on the theme scope. | Outline buttons take `input` (3:1) in place of `line`. Outline fields already use `input` in every theme. | The light divider on outline buttons |
+| H4 Stated control border | `Surfaces.input` (`#rrggbb`) on a curated palette (absent by default) | The engine uses the stated colour as its starting value and ensures the usual 3:1 threshold, including on the chosen row. | The palette's default starting value |
 
 ## Added on 2026-11-24: bold tabs, a tall status strip, the system's font
 

@@ -5,7 +5,7 @@ import { ComboboxOptionRow, ComboboxPrimitive, createListCollection, type Combob
 import { Icon } from '../icons'
 import { Input } from '../primitives/input'
 import { useEntrance } from '../internal/motion'
-import { OverlayPortal } from '../internal/portal'
+import { PresentOverlayPortal } from '../internal/portal'
 import { FIELD_HOVER, FIELD_OFF, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET } from '../lib/field'
 import { FOCUS_FIELD } from '../lib/focus'
 import { useMergedRef } from '../lib/refs'
@@ -192,11 +192,12 @@ function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
           {options.map((option) => <option key={option.value} value={option.value} disabled={option.disabled}>{option.label}</option>)}
         </select>
       ) : null}
-      <OverlayPortal>
-        <ComboboxPrimitive.Positioner className="z-50">
+      <PresentOverlayPortal>
+        <ComboboxPrimitive.Positioner>
           <ComboboxPrimitive.Content
             ref={mergedContentRef}
             data-slot="searchable-select-content"
+            data-picker-surface=""
             className={cn(
               LIST_CARD,
               size === 'sm' ? 'min-w-[min(var(--available-width,100vw),max(var(--reference-width,0px),12rem))]' : 'w-(--reference-width)',
@@ -234,7 +235,7 @@ function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
             </p>
           </ComboboxPrimitive.Content>
         </ComboboxPrimitive.Positioner>
-      </OverlayPortal>
+      </PresentOverlayPortal>
     </ComboboxPrimitive.Root>
   )
 }

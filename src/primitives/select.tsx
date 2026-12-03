@@ -20,7 +20,7 @@ import { cn } from "../lib/utils"
 import { GROUP_LABEL, LIST_CARD, LIST_ROW } from "../lib/rows"
 import { FOCUS_FIELD } from "../lib/focus"
 import { FIELD_HOVER, FIELD_OFF_NOW, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET } from "../lib/field"
-import { OverlayPortal } from "../internal/portal"
+import { PresentOverlayPortal } from "../internal/portal"
 import { useEntrance } from "../internal/motion"
 import { useMergedRef } from "../lib/refs"
 
@@ -172,11 +172,12 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
           </SelectPrimitive.Indicator>
         </SelectPrimitive.Trigger>
       </SelectPrimitive.Control>
-      <OverlayPortal>
-        <SelectPrimitive.Positioner data-slot="select-positioner" className="z-50 outline-none">
+      <PresentOverlayPortal>
+        <SelectPrimitive.Positioner data-slot="select-positioner" className="outline-none">
           <SelectPrimitive.Content
             ref={mergedContentRef}
             data-slot="select-content"
+            data-picker-surface=""
             aria-label={aria["aria-label"]}
             className={cn(LIST_CARD, "min-w-[min(var(--available-width,100vw),max(var(--reference-width,0px),10rem))]")}
           >
@@ -197,7 +198,7 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
             )}
           </SelectPrimitive.Content>
         </SelectPrimitive.Positioner>
-      </OverlayPortal>
+      </PresentOverlayPortal>
     </SelectPrimitive.Root>
   )
 }

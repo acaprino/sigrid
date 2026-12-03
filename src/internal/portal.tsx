@@ -1,12 +1,114 @@
-// Mounts overlay content into the active portal container (`PortalContainerProvider`), or `document.body`.
+// Mounts overlays beyond clipping ancestors, keeping the anchor's theme and Zag's dismissal order.
 import * as React from 'react'
 import { Portal } from '@ark-ui/react/portal'
-import { usePortalContainer } from './portal-container'
+import { usePresenceContext } from '@ark-ui/react/presence'
+import { THEME_ATTRIBUTES, THEME_VARIABLES } from '../themes'
+import { useNoticePortalContainer, usePortalContainer } from './portal-container'
 
-export function OverlayPortal({ children, container: given }: { children: React.ReactNode; container?: HTMLElement | null | undefined }) {
+type PortalKind = 'overlay' | 'hint' | 'notice'
+type OverlayPortalProps = {
+  children: React.ReactNode
+  container?: HTMLElement | null | undefined
+  kind?: PortalKind
+}
+
+const INHERITED_ATTRIBUTES = new Set(['data-font', 'data-font-heading', 'data-density'])
+const WATCHED_ATTRIBUTES = ['style', 'class', 'dir', ...THEME_ATTRIBUTES]
+const LAYER_INDEX = '--sigrid-layer-index'
+
+function parentScope(element: Element): Element | null {
+  const root = element.getRootNode()
+  return element.parentElement ?? ('host' in root ? (root as ShadowRoot).host : null)
+}
+
+function ancestors(element: Element): Element[] {
+  const result: Element[] = []
+  for (let node: Element | null = element; node; node = parentScope(node)) result.push(node)
+  return result
+}
+
+function syncTheme(source: Element, host: HTMLElement, scope: Element[]) {
+  const style = source.ownerDocument.defaultView?.getComputedStyle(source)
+  const target = parentScope(host) ?? host.ownerDocument.documentElement
+  const targetStyle = target.ownerDocument.defaultView?.getComputedStyle(target)
+  if (!style || !targetStyle) return
+
+  const direction = style.direction
+  const variables = THEME_VARIABLES.map((name) => {
+    const value = style.getPropertyValue(name)
+    return [name, value === targetStyle.getPropertyValue(name) ? '' : value] as const
+  })
+  const theme = scope.findIndex((element) => element.hasAttribute('data-theme'))
+  const modifiers = theme === -1 ? scope : scope.slice(0, theme + 1)
+  for (const name of THEME_ATTRIBUTES) {
+    const chain = INHERITED_ATTRIBUTES.has(name) ? scope : modifiers
+    const value = chain.find((element) => element.hasAttribute(name))?.getAttribute(name) ?? null
+    if (value === host.getAttribute(name)) continue
+    if (value === null) host.removeAttribute(name)
+    else host.setAttribute(name, value)
+  }
+  for (const [name, value] of variables) {
+    if (value !== host.style.getPropertyValue(name)) host.style.setProperty(name, value)
+  }
+  if (host.dir !== direction) host.dir = direction
+}
+
+function connectPortal(source: Element, host: HTMLElement, kind: PortalKind): () => void {
+  const scope = ancestors(source)
+  const anchorLayer = scope.find((element): element is HTMLElement => element.matches('[data-sigrid-portal="overlay"]'))
+  const content = host.querySelector<HTMLElement>('[data-part="content"]')
+  const updateTheme = () => syncTheme(source, host, scope)
+  const updateOrder = () => {
+    // Zag assigns --layer-index to the dismissable content. Read it at the portal boundary so the
+    // positioner and the backdrop track the same layer even when a primitive does not mirror it.
+    const current = host.style.getPropertyValue(LAYER_INDEX)
+    const registered = content?.style.getPropertyValue('--layer-index')
+    const anchored = anchorLayer?.style.getPropertyValue(LAYER_INDEX)
+    const index = kind === 'hint' ? anchored || '-1'
+      : registered || current || (anchored ? String(Number(anchored) + 1) : '')
+    if (index !== current) host.style.setProperty(LAYER_INDEX, index)
+  }
+  updateTheme()
+  updateOrder()
+  const themeObserver = new MutationObserver(updateTheme)
+  const orderObserver = new MutationObserver(updateOrder)
+  for (const element of scope) themeObserver.observe(element, { attributeFilter: WATCHED_ATTRIBUTES })
+  if (content) orderObserver.observe(content, { attributeFilter: ['style'] })
+  if (anchorLayer) orderObserver.observe(anchorLayer, { attributeFilter: ['style'] })
+  const media = source.ownerDocument.defaultView?.matchMedia?.('(prefers-color-scheme: dark)')
+  media?.addEventListener('change', updateTheme)
+  return () => {
+    themeObserver.disconnect()
+    orderObserver.disconnect()
+    media?.removeEventListener('change', updateTheme)
+  }
+}
+
+export function OverlayPortal({ children, container: given, kind = 'overlay' }: OverlayPortalProps) {
   const fromContext = usePortalContainer()
-  const target = given ?? fromContext ?? null
+  const noticeContainer = useNoticePortalContainer()
+  const target = given ?? (kind === 'notice' ? noticeContainer : fromContext)
+  const source = React.useRef<HTMLTemplateElement>(null)
   // Ark's `Portal` re-reads `container.current` when the ref object changes.
-  const ref = React.useMemo(() => (target ? { current: target } : undefined), [target])
-  return <Portal container={ref}>{children}</Portal>
+  const containerRef = React.useMemo(() => (target ? { current: target } : undefined), [target])
+  const attach = React.useCallback((host: HTMLDivElement | null) => {
+    const anchor = source.current && parentScope(source.current)
+    if (host && anchor) return connectPortal(anchor, host, kind)
+  }, [kind])
+  return (
+    <>
+      <template ref={source} />
+      <Portal container={containerRef}>
+        <div ref={attach} data-sigrid-portal={kind} data-live-announcer={kind === 'notice' ? '' : undefined}>
+          {children}
+        </div>
+      </Portal>
+    </>
+  )
+}
+
+/** Mount only while Ark's presence is active so an unopened overlay never inherits a modal's aria-hidden. */
+export function PresentOverlayPortal(props: OverlayPortalProps) {
+  const { unmounted } = usePresenceContext()
+  return unmounted ? null : <OverlayPortal {...props} />
 }

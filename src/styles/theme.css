@@ -24,7 +24,7 @@
   --radius-xl: 6px;
 
   /* Park UI's elevation (its `shadows` tokens): a soft drop and a 1px ring, in place of a border. The values change
-     with the scheme, so each one is a variable the theme engine writes (`--elevation-*`, below for the first paint):
+     with the scheme. Each utility reads the corresponding `--elevation-*` token from the theme scope:
      Tailwind copies a shadow token into its utility at build time, and a literal value here could never follow the
      scheme. `xs`: the surface button, the fields with a fill, the chosen item of a segmented control, the cards of a
      board. `sm`: the tooltip. `md`: the cards of the page, menus and select lists. `lg`: popovers, windows, toasts,
@@ -88,9 +88,8 @@
   --color-destructive: #ad2a1e;
   --color-destructive-soft: #fef1ef;
   --color-border: #dedede;
-  /* Border of the controls (checkbox, fields, textarea, selects): at least 3:1 on paper, paper-2 and raised
-     (WCAG 1.4.11, test/contrast.test.ts). Decorative dividers stay `line`/`border`. */
-  --color-input: #898989;
+  /* The control border holds at least 3:1 across the theme's surfaces and on the selected row. */
+  --color-input: #838383;
   /* The focus ring is the accent as text (R8): a 2px outline with a 2px offset, at least 3:1 on every background and on
      the selection tint (src/lib/focus.ts, test/theme-engine.test.ts). */
   --color-ring: #1f1f1f;
@@ -143,28 +142,52 @@
   --color-sidebar-selected-accent-ink: #fbfbfb;
 }
 
-/* The elevation of the first paint, in light: the drop and the ring are the engine's `drop` color (the ink, in light)
-   in layers (a tight drop at the edge, a wider one under it, a faint one far around from `md` up; 6 to 14%, hairline 11 to 12%),
-   so the shadow takes the tint of the theme's grays.
-   `applyTheme` writes the same values (`elevationOf` in src/theme-engine.ts). */
+/* Sigrid's layered elevation recipes. Light uses contact, ambient and edge shadows. Dark uses a deeper drop and
+   inset highlights. Tailwind utilities read the resolved elevation token. Recompute the recipes where a theme is
+   applied, including inline themeVariables styles, so the drop and ink come from that scope. */
 @layer theme {
+  :where(:root, :host, [data-scheme], [style*="--elevation-xs"]) {
+    --elevation-light-xs: 0 1px 2px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 2px 5px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
+    --elevation-light-sm: 0 1px 2px color-mix(in srgb, var(--color-drop) 9%, transparent), 0 3px 8px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
+    --elevation-light-md: 0 1px 2px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 6px 14px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 16px 32px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 9%, transparent);
+    --elevation-light-lg: 0 2px 4px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 10px 20px color-mix(in srgb, var(--color-drop) 12%, transparent), 0 24px 48px color-mix(in srgb, var(--color-drop) 14%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 10%, transparent);
+    --elevation-light-float: 0 2px 4px color-mix(in srgb, var(--color-drop) 9%, transparent), 0 12px 24px color-mix(in srgb, var(--color-drop) 14%, transparent), 0 28px 56px color-mix(in srgb, var(--color-drop) 18%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 10%, transparent);
+
+    --elevation-dark-xs: 0 1px 2px color-mix(in srgb, var(--color-drop) 45%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 12%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent);
+    --elevation-dark-sm: 0 2px 6px color-mix(in srgb, var(--color-drop) 50%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 13%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent);
+    --elevation-dark-md: 0 2px 6px color-mix(in srgb, var(--color-drop) 40%, transparent), 0 8px 20px color-mix(in srgb, var(--color-drop) 55%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 16%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent);
+    --elevation-dark-lg: 0 4px 12px color-mix(in srgb, var(--color-drop) 45%, transparent), 0 16px 36px color-mix(in srgb, var(--color-drop) 65%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 14%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 9%, transparent);
+    --elevation-dark-float: 0 6px 16px color-mix(in srgb, var(--color-drop) 50%, transparent), 0 24px 48px color-mix(in srgb, var(--color-drop) 70%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 16%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent);
+
+    /* Quiet hairlines and inset outlines use the same local ink as the shadow. */
+    --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
+    --image-outline: color-mix(in srgb, var(--color-ink) 10%, transparent);
+  }
+
   :root,
   :host {
-    --elevation-xs: 0 1px 2px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 2px 5px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
-    --elevation-sm: 0 1px 2px color-mix(in srgb, var(--color-drop) 9%, transparent), 0 3px 8px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
-    --elevation-md: 0 1px 2px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 6px 14px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 16px 32px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 9%, transparent);
-    --elevation-lg: 0 2px 4px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 10px 20px color-mix(in srgb, var(--color-drop) 12%, transparent), 0 24px 48px color-mix(in srgb, var(--color-drop) 14%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 10%, transparent);
-    --elevation-float: 0 2px 4px color-mix(in srgb, var(--color-drop) 9%, transparent), 0 12px 24px color-mix(in srgb, var(--color-drop) 14%, transparent), 0 28px 56px color-mix(in srgb, var(--color-drop) 18%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 10%, transparent);
-    /* Hairline for chart grids and ultra-quiet dividers: blends with any ground in light and dark. */
-    --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
-    /* 1px inset outline on content photographs and avatars so light/dark edges never bleed into the surface. */
-    --image-outline: color-mix(in srgb, var(--color-ink) 10%, transparent);
+    --elevation-xs: var(--elevation-light-xs);
+    --elevation-sm: var(--elevation-light-sm);
+    --elevation-md: var(--elevation-light-md);
+    --elevation-lg: var(--elevation-light-lg);
+    --elevation-float: var(--elevation-light-float);
+  }
+
+  /* Before an explicit theme is applied, follow the system scheme. */
+  @media (prefers-color-scheme: dark) {
+    :root,
+    :host {
+      --elevation-xs: var(--elevation-dark-xs);
+      --elevation-sm: var(--elevation-dark-sm);
+      --elevation-md: var(--elevation-dark-md);
+      --elevation-lg: var(--elevation-dark-lg);
+      --elevation-float: var(--elevation-dark-float);
+    }
   }
 }
 
 /* The gray baseline in dark. It follows the system (`prefers-color-scheme`, which the browser engine takes from the OS setting): no
-   window permission and no JavaScript. It redefines all the colors of the light theme with the same names; the contrast
-   ratios are the same ones checked for light (test/contrast.test.ts, which proves the two palettes). Intended
+   window permission and no JavaScript. It redefines the colors of the light theme with the same names. Intended
    differences: the accent as text is lightened to read on dark, while the solid button (`primary`) is a deep tone
    of the accent with light text; the sheets (`raised`) are the lightest level; the sheets' shadow is deeper. */
 @layer theme {
@@ -183,13 +206,6 @@
       --color-accent-soft: #252525;
       --color-raised: #1d1d1d;
       --color-overlay: #242424;
-
-      /* In dark mode light comes from above: deep dark drop, top-edge highlight (`inset 0 1px 0`) and subtle perimeter hairline. */
-      --elevation-xs: 0 1px 2px color-mix(in srgb, var(--color-drop) 45%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 12%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent);
-      --elevation-sm: 0 2px 6px color-mix(in srgb, var(--color-drop) 50%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 13%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent);
-      --elevation-md: 0 2px 6px color-mix(in srgb, var(--color-drop) 40%, transparent), 0 8px 20px color-mix(in srgb, var(--color-drop) 55%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 16%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent);
-      --elevation-lg: 0 4px 12px color-mix(in srgb, var(--color-drop) 45%, transparent), 0 16px 36px color-mix(in srgb, var(--color-drop) 65%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 14%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 9%, transparent);
-      --elevation-float: 0 6px 16px color-mix(in srgb, var(--color-drop) 50%, transparent), 0 24px 48px color-mix(in srgb, var(--color-drop) 70%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 16%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent);
 
       --color-background: #151515;
       --color-foreground: #efefef;
@@ -255,10 +271,8 @@
   }
 }
 
-/* The theme and font an app chooses are not here: `applyTheme` and `applyFont` (src/themes.ts)
-   put on the root the variables computed by `themeTokens` (src/theme-engine.ts) and the attributes `data-theme`,
-   `data-scheme`, `data-font`. The two blocks above are the gray baseline (`BASE_THEME`) in light and in dark, for the first paint: they are generated
-   and checked by test/first-paint.test.ts (`UPDATE_THEME_CSS=1` rewrites them). */
+/* `applyTheme` and `applyFont` (src/themes.ts) put the chosen colour and shape variables and their data attributes on
+   the theme scope. The declarations above provide the gray baseline (`BASE_THEME`) at first paint. */
 
 /* Density (src/density.ts): `applyDensity` writes the measures of the chosen density on the root as `--density-*` and
    its id as `data-density`. Here they become the tokens the components use: the three control heights, the three side
@@ -406,11 +420,41 @@
   -webkit-user-select: text;
   user-select: text;
 }
+@layer theme {
+  :root,
+  :host {
+    --sigrid-z-frame-overlay: 40;
+    --sigrid-z-overlay: 50;
+    --sigrid-z-notice: 1000;
+  }
+}
+
 [data-slot="app-shell-overlays"] {
+  z-index: var(--sigrid-z-frame-overlay);
   transform: translateZ(0);
 }
-[data-slot="app-shell-overlays"] > * {
+[data-slot="app-shell"][data-desktop] > [data-slot="app-shell-below"] > [data-slot="app-shell-body"] {
+  isolation: isolate;
+}
+[data-slot="app-shell-overlays"] > [data-sigrid-portal] {
   pointer-events: auto;
+}
+
+/* Preserve the theme on the portal boundary without creating another containing block. Each
+   dismissable layer gets a backdrop, a panel and room for that panel's tooltip. */
+[data-sigrid-portal] {
+  display: contents;
+  font-family: var(--font-sans);
+  --sigrid-layer-base: calc(var(--sigrid-z-overlay) + 3 * var(--sigrid-layer-index, 0));
+}
+[data-sigrid-portal] > [data-part="backdrop"] {
+  z-index: var(--sigrid-layer-base);
+}
+[data-sigrid-portal] > [data-part="positioner"] {
+  z-index: calc(var(--sigrid-layer-base) + 1);
+}
+[data-sigrid-portal="hint"] > [data-part="positioner"] {
+  z-index: calc(var(--sigrid-layer-base) + 2);
 }
 
 /* Label colors (`@pharmacy`): eight background/ink pairs, one per scheme. A label's color comes from its
@@ -811,9 +855,35 @@ svg[data-glyph][stroke-width="2"] path {
    Never over twice l3 (12px `sharp`, 20px `soft`, 28px `round`; the owner, 2026-12-02): with a wide padding the sum
    outgrows the controls it holds (a 28px window around 4px buttons), and very round surfaces around square controls
    read as two systems. Under that the corners are concentric; at it every large surface has the one same corner. */
-[data-slot="card"] {
+:where(
+  [data-slot="card"],
+  [data-slot="graph-view-bar"],
+  [data-picker-surface],
+  [data-slot="command-palette"],
+  [data-slot="rich-text"],
+  [data-slot="file-drop"],
+  [data-scope="toast"][data-part="root"],
+  [data-slot="choice-card"],
+  [data-slot="message"][data-from="user"] [data-slot="message-body"],
+  [data-slot="chart-tooltip"],
+  [data-slot="heatmap-tooltip"],
+  [data-slot="graph-words"],
+  [data-slot="attachment-item"],
+  [data-slot="color-match-sample"],
+  [data-slot="prompt-input"],
+  [data-slot="popover-content"],
+  [data-slot="metric"],
+  [data-slot="note"],
+  [data-slot="swipe-deck-card"],
+  [data-slot="swipe-deck-next"],
+  [data-slot="swipe-deck-back"],
+  [data-slot="card-carousel-card"],
+  [data-slot="date-field-content"],
+  [data-slot="dialog-content"]
+) {
+  --surface-inner-radius: var(--radius-md, 4px);
   --surface-pad: 1rem;
-  border-radius: min(calc(var(--radius-md, 4px) + var(--surface-pad)), calc(var(--radius-lg, 6px) * 2));
+  border-radius: min(calc(var(--surface-inner-radius) + var(--surface-pad)), calc(var(--radius-lg, 6px) * 2));
 }
 [data-slot="card"][data-pad="xs"] { --surface-pad: 0.25rem; }
 [data-slot="card"][data-pad="sm"] { --surface-pad: 0.5rem; }
@@ -823,6 +893,27 @@ svg[data-glyph][stroke-width="2"] path {
 [data-slot="card"][data-pad="2xl"] { --surface-pad: 2rem; }
 [data-slot="card"][data-pad="3xl"] { --surface-pad: 3rem; }
 [data-slot="card"][data-pad="4xl"] { --surface-pad: 4rem; }
+[data-slot="graph-view-bar"] { --surface-pad: 2px; }
+:is([data-picker-surface], [data-slot="command-palette"], [data-slot="rich-text"]) { --surface-pad: 0.25rem; }
+:is([data-slot="file-drop"], [data-scope="toast"][data-part="root"], [data-slot="choice-card"], [data-slot="message"][data-from="user"] [data-slot="message-body"]) {
+  --surface-pad: 0.5rem;
+}
+:is([data-slot="chart-tooltip"], [data-slot="heatmap-tooltip"], [data-slot="graph-words"]) {
+  --surface-inner-radius: var(--radius-sm, 2px);
+  --surface-pad: 0.5rem;
+}
+[data-slot="attachment-item"] { --surface-pad: 0.625rem; }
+[data-slot="color-match-sample"] { --surface-pad: 0.75rem; }
+[data-slot="prompt-input"] { --surface-pad: var(--pad-xs, 8px); }
+@media (width >= 860px) {
+  [data-slot="dialog-content"] { --surface-pad: 1.5rem; }
+}
+@media (width < 860px) and (pointer: coarse) {
+  [data-slot="date-field-content"] {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+}
 /* A card nested inside another card, dialog or popover inherits l2 so `(l2 + pad) - pad = l2` stays concentric. */
 :is([data-slot="card"], [data-slot="dialog-content"], [data-slot="popover-content"]) [data-slot="card"] {
   border-radius: var(--radius-md, 4px);
@@ -837,21 +928,6 @@ svg[data-glyph][stroke-width="2"] path {
   --segment-track-radius: min(var(--radius-md, 4px), calc(var(--radius-lg, 6px) * 2));
   --segment-item-radius: max(0px, calc(var(--segment-track-radius) - var(--segment-inset)));
   border-radius: var(--segment-track-radius);
-}
-/* 2px inset around l2 items. */
-[data-slot="graph-view-bar"] {
-  border-radius: min(calc(var(--radius-md, 4px) + 2px), calc(var(--radius-lg, 6px) * 2));
-}
-/* 4px (`p-1`) padded lists, menus and rich-text bar. */
-:is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="select-content"], [data-slot="combobox-content"], [data-slot="chips-suggestions"], [data-slot="command-palette"], [data-slot="rich-text"]) {
-  border-radius: min(calc(var(--radius-md, 4px) + 0.25rem), calc(var(--radius-lg, 6px) * 2));
-}
-/* 8px (`py-2`, `p-2`, `p-1.5 + 2px border`) padded surfaces. */
-:is([data-slot="file-drop"], [data-scope="toast"][data-part="root"], [data-slot="choice-card"], [data-slot="message"][data-from="user"] [data-slot="message-body"]) {
-  border-radius: min(calc(var(--radius-md, 4px) + 0.5rem), calc(var(--radius-lg, 6px) * 2));
-}
-:is([data-slot="chart-tooltip"], [data-slot="heatmap-tooltip"], [data-slot="graph-words"]) {
-  border-radius: min(calc(var(--radius-sm, 2px) + 0.5rem), calc(var(--radius-lg, 6px) * 2));
 }
 /* Calendar heatmap (`Heatmap`): five intensity steps following the active theme's accent over any surface, overridden
    on the figure when a named Sigrid hue (`hueScale`) is chosen. */
@@ -877,40 +953,11 @@ svg[data-glyph][stroke-width="2"] path {
 [data-slot="heatmap-tooltip"][data-side="bottom"][data-align="start"] { transform: translate(0, 0); }
 [data-slot="heatmap-tooltip"][data-side="bottom"][data-align="end"] { transform: translate(-100%, 0); }
 :dir(rtl) [data-slot="heatmap-tooltip"][data-side="bottom"][data-align="end"] { transform: translate(100%, 0); }
-/* 10px (`py-2.5`) and 12px (`p-3`) padded surfaces. */
-[data-slot="attachment-item"] {
-  border-radius: min(calc(var(--radius-md, 4px) + 0.625rem), calc(var(--radius-lg, 6px) * 2));
-}
-[data-slot="color-match-sample"] {
-  border-radius: min(calc(var(--radius-md, 4px) + 0.75rem), calc(var(--radius-lg, 6px) * 2));
-}
-/* Density-coupled prompt box (`--pad-xs` around action buttons). */
-[data-slot="prompt-input"] {
-  border-radius: min(calc(var(--radius-md, 4px) + var(--pad-xs, 8px)), calc(var(--radius-lg, 6px) * 2));
-}
-/* 16px (`p-4`) padded surfaces and mobile dialogs. */
-:is([data-slot="popover-content"], [data-slot="metric"], [data-slot="note"], [data-slot="swipe-deck-card"], [data-slot="swipe-deck-next"], [data-slot="swipe-deck-back"], [data-slot="card-carousel-card"], [data-slot="date-field-content"]) {
-  border-radius: min(calc(var(--radius-md, 4px) + 1rem), calc(var(--radius-lg, 6px) * 2));
-}
 [data-slot="card-carousel"] {
   --carousel-dir: 1;
 }
 :dir(rtl) [data-slot="card-carousel"] {
   --carousel-dir: -1;
-}
-[data-slot="dialog-content"]:not([data-slot="command-palette"]) {
-  border-radius: min(calc(var(--radius-md, 4px) + 1rem), calc(var(--radius-lg, 6px) * 2));
-}
-@media (min-width: 860px) {
-  [data-slot="dialog-content"]:not([data-slot="command-palette"]) {
-    border-radius: min(calc(var(--radius-md, 4px) + 1.5rem), calc(var(--radius-lg, 6px) * 2));
-  }
-}
-@media (max-width: 859px) and (pointer: coarse) {
-  [data-slot="date-field-content"] {
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-  }
 }
 /* A list that scrolls fades out on the edge where it goes on, never where it ends (`data-scroll-shade`, or
    `data-scroll-shade="x"` for a row that scrolls sideways): a row cut by the edge reads as "there is more", not as a
@@ -2210,10 +2257,7 @@ svg[data-glyph][stroke-width="2"] path {
     [data-slot="dialog-content"],
     [data-slot="sheet-content"],
     [data-slot="popover-content"],
-    [data-slot="select-content"],
-    [data-slot="dropdown-menu-content"],
-    [data-slot="dropdown-menu-sub-content"],
-    [data-slot="combobox-content"],
+    [data-picker-surface],
     [data-slot="date-field-content"],
     [data-slot="tooltip-content"],
     [data-scope="toast"][data-part="root"],
@@ -2268,8 +2312,15 @@ svg[data-glyph][stroke-width="2"] path {
   :root[data-material="glass"] [data-slot="app-shell-work"] {
     background-color: var(--glass-sheet, var(--color-paper));
   }
-  :root[data-material="glass"][data-float="glass"] :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="select-content"], [data-slot="combobox-content"], [data-slot="popover-content"], [data-slot="date-field-content"], [data-slot="dialog-content"]) {
-    background-color: var(--glass-float, var(--color-raised));
+  /* Portals mirror the trigger's scope. An explicitly opaque nested theme clears the inherited material. */
+  :where([data-theme], [data-sigrid-portal][data-scheme]) {
+    --glass-overlay-background: initial;
+  }
+  :where([data-material="glass"][data-float="glass"]) {
+    --glass-overlay-background: var(--glass-float, var(--color-raised));
+  }
+  :is([data-picker-surface], [data-slot="popover-content"], [data-slot="date-field-content"], [data-slot="dialog-content"]) {
+    background-color: var(--glass-overlay-background, revert-layer);
   }
 }
 

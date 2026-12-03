@@ -1640,7 +1640,7 @@
         {
          "name": "input",
          "type": "string",
-         "doc": "The border of the controls (checkbox, radio, and fields under `controls: 'strong'`), stated by the palette. The engine moves it until it holds 3:1 on the page, the sidebar, the sheets and the chosen row. Absent, or not a `#rrggbb`: the engine derives one from the dividers and holds it on the page, the sidebar and the sheets only."
+         "doc": "The border of the controls (checkbox, radio, and outline fields), stated by the palette. The engine holds it at 3:1 on the page, the sidebar, overlays and the chosen row. Without a `#rrggbb` starting value, the engine derives the border from the palette."
         },
         {
          "name": "mute",
@@ -1729,7 +1729,7 @@
         {
          "name": "controls",
          "type": "\"strong\" | \"divider\"",
-         "doc": "The border of fields and of the outline button. Absent, `divider` or any other value: the light divider (`line`; the owner, 2026-11-22). `strong`: the control border (`input`, 3:1), an exception a theme asks for; the engine writes `data-controls=\"strong\"` on the root."
+         "doc": "The edge of outline actions. `divider` (default) uses `line`. `strong` uses the 3:1 control border and sets `data-controls=\"strong\"`. Outline fields always use the control border."
         },
         {
          "name": "tabs",
@@ -1993,7 +1993,7 @@
     },
     {
      "file": "src/themes.ts",
-     "about": "The theme and the font on an element: how a choice (a theme definition in a scheme, with its own colours, a tone or a\npalette; a font) becomes CSS variables and attributes. Parametric: the app passes its own theme definitions. The\nblocks of `styles/theme.css` carry `BASE_THEME` for the first paint, before the script sets the\nchoice (`test/first-paint.test.ts` keeps them equal to the computation); an app paints its own default over them.",
+     "about": "The theme and the font on an element: how a choice (a theme definition in a scheme, with its own colours, a tone or a\npalette; a font) becomes CSS variables and attributes. Parametric: the app passes its own theme definitions. The\nblocks of `styles/theme.css` carry `BASE_THEME` for the first paint before the app sets its chosen theme.",
      "types": [
       {
        "name": "ThemePick",

@@ -18,7 +18,7 @@ import { cn } from "../lib/utils"
 import { useMotionAllowed } from "../internal/motion"
 import { useMergedRef } from "../lib/refs"
 import { inFloatingOverlay, inToasts } from "../internal/overlay"
-import { OverlayPortal } from "../internal/portal"
+import { PresentOverlayPortal } from "../internal/portal"
 import { SharedTriggerIdContext } from "../internal/trigger-id"
 import { Tooltip } from "./tooltip"
 
@@ -245,8 +245,8 @@ function PopoverContent({
   const { open } = usePopoverContext()
   const motion = useMotionAllowed(animated)
   return (
-    <OverlayPortal>
-      <PopoverPrimitive.Positioner data-slot="popover-positioner" className="z-50 outline-none">
+    <PresentOverlayPortal>
+      <PopoverPrimitive.Positioner data-slot="popover-positioner" className="outline-none">
         <PopoverPrimitive.Content
           data-slot="popover-content"
           ref={ref}
@@ -261,7 +261,7 @@ function PopoverContent({
           inert={!open || props.inert}
         />
       </PopoverPrimitive.Positioner>
-    </OverlayPortal>
+    </PresentOverlayPortal>
   )
 }
 

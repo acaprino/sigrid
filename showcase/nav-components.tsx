@@ -397,7 +397,7 @@ export function SwipePagerSample({ animated }: { animated: boolean }) {
     <Section
       id="swipe-pager"
       title="SwipePager"
-      note="Full-height pages turned one at a time vertically by swipe, scroll wheel, keyboard (`ArrowUp`/`ArrowDown`/`PageUp`/`PageDown`/`Home`/`End`), or its fixed previous/next buttons (R14)."
+      note="Swipe, use the scroll wheel, or press the fixed Previous and Next buttons to move one full-height page at a time. The keyboard supports `ArrowUp`, `ArrowDown`, `PageUp`, `PageDown`, `Home` and `End`."
     >
       <Row label="vertical pages">
         <div data-sample="swipe-pager" className="flex h-96 w-96 max-w-full flex-col overflow-hidden rounded-lg bg-paper shadow-lg">

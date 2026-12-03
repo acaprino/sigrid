@@ -625,7 +625,7 @@ function Column({ items, max, inline, durationMs, onDismiss, motion }: { items: 
   // The column floats in the layer of the overlays, not inside the page: a modal window hides everything outside it
   // from assistive technology (Ark's `aria-hidden` on the page), but leaves a live region of that layer alone, so a
   // notice told while a dialog is open is still read. In flow (`inline`) it stays where it is written.
-  const placed = inline ? column : <OverlayPortal>{column}</OverlayPortal>
+  const placed = inline ? column : <OverlayPortal kind="notice">{column}</OverlayPortal>
   return <ColumnContext.Provider value={state}>{motion ? <motion.Notices>{placed}</motion.Notices> : placed}</ColumnContext.Provider>
 }
 
@@ -636,7 +636,7 @@ function Column({ items, max, inline, durationMs, onDismiss, motion }: { items: 
  */
 export function Toasts({ items, max = COLUMN_MAX, inline = false, durationMs, onDismiss, animated }: ToastsProps) {
   const motion = useMotion(animated)
-  // An app puts its notices beside its `AppShell`: they take the page's direction (or a `dir` given above) themselves.
+  // Notices can be rendered inside or beside AppShell and use the outer window's layer and direction.
   return (
     <DirectionProvider>
       <Column items={items} max={Math.max(1, Math.min(max, COLUMN_MAX))} inline={inline} durationMs={durationMs} onDismiss={onDismiss} motion={motion} />

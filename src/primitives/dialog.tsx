@@ -14,7 +14,7 @@ import { cn } from "../lib/utils"
 import { useWords } from "../words"
 import { Button, QUIET_ICON } from "./button"
 import { BACKDROP, TOASTS_ATTR, inFloatingOverlay, inTitleBar, inToasts, keepWindowOpen } from "../internal/overlay"
-import { OverlayPortal } from "../internal/portal"
+import { OverlayPortal, PresentOverlayPortal } from "../internal/portal"
 import { useMotionAllowed } from "../internal/motion"
 import { useMergedRef } from "../lib/refs"
 
@@ -23,13 +23,13 @@ type FocusConfig = {
   finalFocus?: (() => boolean | HTMLElement | null | void) | React.RefObject<HTMLElement | null> | false | undefined
 }
 
-const DialogFocusContext = React.createContext<(next: FocusConfig) => void>(() => {})
+const DialogOptions = React.createContext({ modal: true, setFocus: (_next: FocusConfig) => {} })
 
 type RootProps = Omit<React.ComponentProps<typeof DialogPrimitive.Root>, "onOpenChange"> & {
   onOpenChange?: ((open: boolean) => void) | undefined
 }
 
-function Dialog({ open: openProp, defaultOpen = false, onOpenChange, onInteractOutside, onRequestDismiss, ...props }: RootProps) {
+function Dialog({ open: openProp, defaultOpen = false, modal = true, onOpenChange, onInteractOutside, onRequestDismiss, ...props }: RootProps) {
   const [inner, setInner] = React.useState(defaultOpen)
   const open = openProp ?? inner
   const [focusConfig, setFocusConfig] = React.useState<FocusConfig>({})
@@ -40,6 +40,7 @@ function Dialog({ open: openProp, defaultOpen = false, onOpenChange, onInteractO
       prev.initialFocus === next.initialFocus && prev.finalFocus === next.finalFocus ? prev : next,
     )
   }, [])
+  const options = React.useMemo(() => ({ modal, setFocus: setFocusStable }), [modal, setFocusStable])
 
   // When a caller provides a custom `finalFocus` handler (such as `components/Dialog`'s `useCloseFocus`),
   // run it when the dialog transitions from open to closed.
@@ -72,10 +73,11 @@ function Dialog({ open: openProp, defaultOpen = false, onOpenChange, onInteractO
   )
 
   return (
-    <DialogFocusContext.Provider value={setFocusStable}>
+    <DialogOptions.Provider value={options}>
       <DialogPrimitive.Root
         {...props}
         open={open}
+        modal={modal}
         lazyMount
         unmountOnExit
         immediate
@@ -97,7 +99,7 @@ function Dialog({ open: openProp, defaultOpen = false, onOpenChange, onInteractO
           onOpenChange?.(details.open)
         }}
       />
-    </DialogFocusContext.Provider>
+    </DialogOptions.Provider>
   )
 }
 
@@ -118,14 +120,15 @@ function DialogOverlay({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Backdrop>) {
   const motion = useMotionAllowed()
-  return (
+  const { modal } = React.useContext(DialogOptions)
+  return modal ? (
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       data-surface-motion={motion ? "dialog" : undefined}
-      className={cn("fixed inset-0 z-50", BACKDROP, className)}
+      className={cn("pointer-events-auto fixed inset-0", BACKDROP, className)}
       {...props}
     />
-  )
+  ) : null
 }
 
 const TABBABLE =
@@ -166,7 +169,7 @@ function DialogContent({
   initialFocus?: FocusConfig["initialFocus"]
   finalFocus?: FocusConfig["finalFocus"]
 }) {
-  const setFocus = React.useContext(DialogFocusContext)
+  const { setFocus } = React.useContext(DialogOptions)
   React.useLayoutEffect(() => {
     setFocus({ initialFocus, finalFocus })
   }, [setFocus, initialFocus, finalFocus])
@@ -195,17 +198,16 @@ function DialogContent({
   }, [open, first])
   const popupRef = useMergedRef(panel, first, ref)
   return (
-    <DialogPortal>
+    <PresentOverlayPortal>
       <DialogOverlay data-surface-motion={motion ? surfaceMotion : undefined} />
       <DialogPrimitive.Positioner
         data-slot="dialog-positioner"
-        className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center"
+        className="pointer-events-none fixed inset-0 flex items-center justify-center"
       >
         <DialogPrimitive.Content
           ref={popupRef}
           data-slot="dialog-content"
           data-surface-motion={motion ? surfaceMotion : undefined}
-          aria-modal="true"
           className={cn(
             // Centred without a translation: a translated window would be the containing block of what is `fixed` inside it (the date card), and its scrolling would clip it.
             "pointer-events-auto relative grid h-fit max-h-[calc(100%-2rem)] w-full max-w-[calc(100%-2rem)] gap-6 overflow-y-auto overscroll-contain rounded-lg bg-overlay p-4 text-sm shadow-lg outline-none md:p-6",
@@ -230,7 +232,7 @@ function DialogContent({
           )}
         </DialogPrimitive.Content>
       </DialogPrimitive.Positioner>
-    </DialogPortal>
+    </PresentOverlayPortal>
   )
 }
 

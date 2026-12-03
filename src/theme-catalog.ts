@@ -105,9 +105,8 @@ export interface ThemeDef {
    */
   readonly keys?: 'plain' | 'boxed' | undefined
   /**
-   * The border of fields and of the outline button. Absent, `divider` or any other value: the light divider (`line`;
-   * the owner, 2026-11-22). `strong`: the control border (`input`, 3:1), an exception a theme asks for; the engine
-   * writes `data-controls="strong"` on the root.
+     * The edge of outline actions. `divider` (default) uses `line`. `strong` uses the 3:1 control border and sets
+     * `data-controls="strong"`. Outline fields always use the control border.
    */
   readonly controls?: 'divider' | 'strong' | undefined
   /**
@@ -195,9 +194,9 @@ export interface Surfaces {
   /** The filled button, "today", the bars. */
   readonly fill: string
   /**
-   * The border of the controls (checkbox, radio, and fields under `controls: 'strong'`), stated by the palette. The
-   * engine moves it until it holds 3:1 on the page, the sidebar, the sheets and the chosen row. Absent, or not a
-   * `#rrggbb`: the engine derives one from the dividers and holds it on the page, the sidebar and the sheets only.
+     * The border of the controls (checkbox, radio, and outline fields), stated by the palette. The
+     * engine holds it at 3:1 on the page, the sidebar, overlays and the chosen row. Without a `#rrggbb` starting value,
+     * the engine derives the border from the palette.
    */
   readonly input?: string | undefined
   /**

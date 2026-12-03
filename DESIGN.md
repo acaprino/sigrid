@@ -67,7 +67,7 @@ x-zsd:
       - Data colours as filled blocks.
     preserve:
       - "Park UI controls: 36px normal (40px large), 14px text; light sidebar default, dark column optional."
-      - "Checkbox/radio/switch borders >=3:1; fields and outline buttons use divider (3:1 if `controls` strong)."
+      - "Outline fields and check/radio/switch borders use 3:1 control border; outline buttons use divider (3:1 if `controls` strong)."
       - "Toasts: inverted column (max 10, newest bottom, errors persist until closed)."
       - "Motion: named registry movements, Fluent 2 tweens, calm/lively springs, gesture/live-data only, works when off."
       - "Colours: engine only (Park/Radix 12-step target), with opaque pressed tokens (`primary-active`, `destructive-hover/active`)."
@@ -145,9 +145,10 @@ x-zsd:
     stroke: 1.75
     cap: round
   layers:
-    tooltip: 50
+    frame-overlay: 40
     overlay: 50
-    toasts: 70
+    overlay-step: 3
+    toasts: 1000
   density:
     compact: "controls 32/28/24px, pads 10/8/6px, row 32px, row-pad 4px"
     large: "controls 40/36/32px, pads 14/12/10px, row 48px, row-pad 12px"
@@ -452,32 +453,32 @@ Read `docs/component-inventory.md` and `docs/tokens.css` before a UI change; `np
 
 ## Colors
 
-- `primary`: Solid fills with text. Dark ink if APCA >= 60; else light, floor 65 (ADR-0003).
-- `primary-hover`: `primary` under the pointer.
-- `primary-active`: Opaque pressed `primary` on touchdown.
-- `on-primary`: Text on `primary`, `primary-hover`, `primary-active`.
-- `accent-mark`: Borderless accent graphics (controls, bars, dots, chart), always 3:1, with opaque hover and pressed steps.
+- `primary`: Solid fills with text (dark ink if APCA >= 60, else light floor 65).
+- `primary-hover`: `primary` on hover.
+- `primary-active`: Opaque pressed `primary`.
+- `on-primary`: Text on `primary`, hover and pressed.
+- `accent-mark`: Borderless accent graphics (3:1, opaque hover/pressed).
 - `accent-text`: Today, unread, add actions and focus ring.
-- `accent-soft`: Accent tint behind accent text.
+- `accent-soft`: Tint behind accent text.
 - `selected`: Current selection, one tint per view.
 - `on-selected`: Text on `selected`.
 - `surface`: Page, inputs and outline buttons.
 - `on-surface`: Body text, checked boxes, tooltip and toast surface.
-- `surface-ground`: Sunken chrome: sidebar, sheet ground, lanes, segment track, code blocks.
+- `surface-ground`: Sunken chrome: sidebar, lanes, segment track, code blocks.
 - `surface-raised`: Raised surfaces: cards, metrics, attachments, segment thumb.
-- `surface-overlay`: Modal panels: dialogs, sheets, command palette, drawer inspector. Narrow `cover` sheets stay on `surface`.
+- `surface-overlay`: Modal panels: dialogs, sheets, command palette. Narrow `cover` sheets stay on `surface`.
 - `surface-popover`: Menus, select lists, popovers, date cards, dragged tiles.
-- `text-soft`: Secondary text and plain button label.
+- `text-soft`: Secondary text and ghost button label.
 - `text-muted`: Placeholders, descriptions, metadata and key hints (4.5:1).
-- `divider`: Lines and border of inputs, selects and outline buttons.
-- `control-border`: Checkbox, radio borders and switch track (3:1).
+- `divider`: Decorative lines and default outline button edge.
+- `control-border`: Outline fields, checkboxes, radios and switches (3:1).
 - `destructive`: Destructive text and invalid borders.
-- `destructive-hover`: Opaque hover step of `destructive`.
-- `destructive-active`: Opaque pressed step of `destructive`.
-- `on-destructive`: Text on `destructive`, `destructive-hover`, `destructive-active`.
+- `destructive-hover`: Opaque hover `destructive`.
+- `destructive-active`: Opaque pressed `destructive`.
+- `on-destructive`: Text on `destructive`, hover and pressed.
 - `destructive-soft`: Field error box and invalid chip.
-- `subtle-fill`: Quiet fills: secondary button, label pills, chips (`QUIET_CHIP`, 6% ink over `surface`).
-- `backdrop`: Veil behind modal overlays (`BACKDROP`, 40% drop colour).
+- `subtle-fill`: Quiet fills: secondary button, pills, chips (6% ink over `surface`).
+- `backdrop`: Dim surface behind modal overlays (`BACKDROP`, 40% drop).
 
 ### Data colours
 
@@ -506,7 +507,7 @@ Below `x-zsd.breakpoints.md` the sidebar is a drawer. Coarse pointers lift rows 
 
 ## Elevation & Depth
 
-Five monotonic levels: `surface-ground`, `surface`, `surface-raised`, `surface-overlay`, `surface-popover`. Light climbs to `L 1.000`, dark to `L 0.285` with `on-surface` highlights. Never place `surface-ground` or a `Card` inside a raised card (`__sigridSurfaces`, `surface-nesting`). Raised surfaces use shadows (`1px solid CanvasText` in `forced-colors`); inputs and outline buttons use borders.
+Five monotonic levels: `surface-ground`, `surface`, `surface-raised`, `surface-overlay`, `surface-popover`. Light climbs to `L 1.000`, dark to `L 0.285`. Never place `surface-ground` or `Card` inside a raised card (`surface-nesting`). Raised surfaces use shadows (`1px solid CanvasText` in `forced-colors`); inputs and outline buttons use borders.
 
 - `xs`: segment thumb, cards, preview tiles, metrics.
 - `sm`: tooltips, graph nodes.
@@ -585,7 +586,8 @@ Use `menu` for menus and select lists, and `menu-item-highlighted` for the item 
 
 ### Overlay and backdrop
 
-Use `overlay-card` (`L3`) for dialogs, sheets and command palette, `menu` (`L4`) for menus, selects and popovers, and `backdrop` behind modal overlays.
+Use `overlay-card` (`L3`) for dialogs, sheets, command palette, `menu` (`L4`) for menus, selects, popovers, and `backdrop` behind modals.
+The desktop overlay host sits below the title bar. Each layer takes three slots (dim surface, panel, tooltip) so newer overlays cover earlier ones; notices use the window notice layer.
 
 ### Tooltip
 
@@ -606,8 +608,8 @@ Use `calendar-day-selected` for the chosen day. Today is a short `accent-text` d
 ## Do's and Don'ts
 
 - Do keep one primary action (R3) and monotonic elevation (R4).
-- Do compose screens with Sigrid components only (`own-class`).
-- Do give navigation an icon (R6) and keep shared controls still (R14).
+- Do compose screens with Sigrid components (`own-class`).
+- Do give navigation icons (R6) and keep shared controls still (R14).
 - Do write plain key hints (R5).
 - Do not add colours by hand.
 
@@ -617,15 +619,15 @@ Use `calendar-day-selected` for the chosen day. Today is a short `accent-text` d
 
 ## Iconography
 
-Use Sigrid Icons (R6) with `x-zsd.icons` strokes (`size-md` in controls, `size-sm` in dense rows). Icon-only buttons carry a name and tooltip; rows without icons keep an empty slot.
+Use Sigrid Icons (R6) with `x-zsd.icons` strokes (`size-md` controls, `size-sm` dense rows). Name icon-only buttons; keep an empty slot when a row lacks an icon.
 
 ## Imagery
 
-Thumbnails crop square with empty alt text because the row names them.
+Crop thumbnails square with empty alt text because the row names them.
 
 ## Accessibility
 
-Every control shows the `x-zsd.accessibility` ring (toast text colour inside inverted toasts). Text holds 4.5:1 and borders/rings 3:1 across all themes. Hidden inputs show focus via their label.
+Every control shows the `x-zsd.accessibility` ring (toast text colour inside inverted toasts). Text holds 4.5:1 across themes. Focus rings and outline field, checkbox, radio and switch borders hold 3:1. Text or an icon identifies outline buttons; strong `controls` raises their border to 3:1. Hidden inputs show focus via their label.
 
 ### Review checks
 

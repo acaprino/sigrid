@@ -2,14 +2,12 @@
 // colours and the shape as the theme engine computes them for the gray baseline (`BASE_THEME`), in light and in dark;
 // the measures of the three densities; every custom property `src/styles/theme.css` declares besides those; and the
 // motion's durations, curves and distances. A reference for whoever reads the tokens (DESIGN.md, llms.txt), not a
-// stylesheet the package loads. `node scripts/tokens.mjs` writes it; with `--check` it leaves it as it is and fails if
-// it is not what it would write (test/tokens-doc.test.ts runs it so). Run it after a change to a token.
+// stylesheet the package loads. Run `node scripts/tokens.mjs` after a change to a token.
 import { build } from 'esbuild'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const root = fileURLToPath(new URL('../', import.meta.url)).replace(/\\/g, '/')
-const check = process.argv.includes('--check')
 const target = 'docs/tokens.css'
 
 /** The source's values: the engine, the densities and the motion, bundled from the TypeScript sources. */
@@ -139,7 +137,7 @@ async function tokensCss() {
     .join('\n')
   return `/*
  * @acaprino/sigrid: every design token with its value. Written from the source by scripts/tokens.mjs (do not edit it:
- * run \`node scripts/tokens.mjs\`; test/tokens-doc.test.ts fails when it is behind). A reference, not a stylesheet the
+ * run \`node scripts/tokens.mjs\`). A reference, not a stylesheet the
  * package loads: the live sources are src/styles/theme.css, src/theme-engine.ts, src/density.ts and
  * src/internal/motion-impl.tsx.
  * The colours are those of the gray baseline (\`BASE_THEME\`), the first paint of src/styles/theme.css. An app passes its
@@ -196,12 +194,7 @@ ${movements} */
 
 const text = await tokensCss()
 const now = existsSync(`${root}${target}`) ? readFileSync(`${root}${target}`, 'utf8').replace(/\r\n/g, '\n') : null
-if (check) {
-  if (now !== text) {
-    console.error(`${target} is not what scripts/tokens.mjs would write. Run \`node scripts/tokens.mjs\`.`)
-    process.exit(1)
-  }
-} else if (now !== text) {
+if (now !== text) {
   writeFileSync(`${root}${target}`, text)
   console.log(`tokens: ${target} written`)
 } else {

@@ -101,8 +101,7 @@ const buttonVariants = cva(
         // Park solid, in red: a destructive action is a filled red button with opaque hover and touchdown tokens.
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive-hover active:bg-destructive-active",
         // Park outline: a border, no fill; a quiet fill under the pointer and deeper wash on touchdown.
-        // Under a theme with strong control borders (`ThemeDef.controls`) it is the control border, as on a field
-        // (`STRONG_BORDER` in lib/field.ts, written out here because Tailwind reads the classes as they are written).
+        // A theme with strong control borders (`ThemeDef.controls`) uses the same border as an outline field.
         outline: "border border-line text-ink hover:bg-ink/4 active:bg-ink/9 [:where([data-controls=strong])_&]:border-input",
         // Park subtle, in the neutral gray: a quiet fill, no border and no shadow (R4: a control has a border or a
         // shadow, never both; Park's surface added both).
