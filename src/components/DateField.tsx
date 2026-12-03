@@ -23,7 +23,7 @@ import { useEntrance } from '../internal/motion'
 import { NARROW, useMedia } from '../internal/media'
 import { cn } from '../lib/utils'
 import { FOCUS_FIELD } from '../lib/focus'
-import { FIELD_HEIGHT, FIELD_HOVER, FIELD_OFF, FIELD_SURFACE, FIELD_TEXT } from '../lib/field'
+import { FIELD_HOVER, FIELD_OFF, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET } from '../lib/field'
 
 const DEFAULT_LOCALE = 'en-US'
 const longDates = new Map<string, Intl.DateTimeFormat>()
@@ -50,8 +50,8 @@ function parseDay(value: string | null | undefined): CalendarDate | null {
 /** «November 7, 2026»: the day as the button shows it, in the field's locale. */
 const dayText = (day: CalendarDate, locale: string = DEFAULT_LOCALE) => longDate(locale).format(new Date(day.year, day.month - 1, day.day))
 
-// The surface of `Input` (Park's md field: same border, ring, 40px height, 12px of side padding), on a button.
-const TRIGGER_CLASS = cn(FIELD_SURFACE, FIELD_HEIGHT, 'touch-area flex w-full min-w-0 items-center gap-2 px-(--pad-sm) py-1 text-start active:bg-ink/6', FIELD_TEXT, FIELD_HOVER, FIELD_OFF, FOCUS_FIELD)
+// Base layout and interaction of the calendar button (same height and touch-area rule as `Select`).
+const TRIGGER_BASE = cn('touch-area flex w-full min-w-0 items-center gap-2 px-(--pad-sm) py-1 text-start active:bg-ink/6', FIELD_TEXT, FIELD_OFF, FOCUS_FIELD, 'not-aria-invalid:data-[state=open]:border-ring')
 
 // The button is named by the field's `<label>`: Ark's own name for it («Open calendar») would replace that.
 const NO_TRIGGER_NAME = () => undefined as unknown as string
@@ -106,10 +106,12 @@ type FieldShellProps = DateTriggerProps & {
   max?: string | undefined
   disabled?: boolean | undefined
   locale?: string | undefined
+  size?: 'sm' | 'default' | undefined
+  variant?: 'outline' | 'quiet' | undefined
   children: React.ReactNode
 }
 
-function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange, picks, months = 1, closeOnSelect, onOpen, onPressSelected, animated, min, max, disabled, locale = DEFAULT_LOCALE, children, required, 'aria-describedby': describedBy, ...aria }: FieldShellProps) {
+function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange, picks, months = 1, closeOnSelect, onOpen, onPressSelected, animated, min, max, disabled, locale = DEFAULT_LOCALE, size = 'default', variant = 'outline', children, required, 'aria-describedby': describedBy, ...aria }: FieldShellProps) {
   const toolkit = useWords()
   const narrow = useMedia(NARROW)
   const numOfMonths = months === 2 && !narrow ? 2 : 1
@@ -171,8 +173,19 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
       unmountOnExit
       className="min-w-0"
     >
-      <DatePicker.Control ref={control}>
-        <DatePicker.Trigger data-slot="date-field" className={TRIGGER_CLASS} aria-describedby={description} {...aria}>
+      <DatePicker.Control ref={control} className={size === 'sm' ? 'inline-flex max-w-full min-w-0' : 'w-full min-w-0'}>
+        <DatePicker.Trigger
+          data-slot="date-field"
+          data-variant={variant === 'quiet' ? variant : undefined}
+          className={cn(
+            TRIGGER_BASE,
+            variant === 'quiet' ? PICKER_QUIET : FIELD_SURFACE,
+            variant !== 'quiet' && FIELD_HOVER,
+            size === 'sm' ? 'h-(--control-sm) w-auto' : 'h-(--control-md)',
+          )}
+          aria-describedby={description}
+          {...aria}
+        >
           <Icon name="date" className="size-4 text-ink-soft" />
           <span className={cn('truncate', text ? undefined : 'text-ink-soft')}>{text ?? placeholder}</span>
         </DatePicker.Trigger>
@@ -342,16 +355,20 @@ export type DateFieldProps = DateTriggerProps & {
   words?: { time?: string | undefined; timeOfDay?: string | undefined; done?: string | undefined } | undefined
   /** Quick choices in a row above the calendar: `dayPicks()` gives today, tomorrow and this weekend. */
   picks?: readonly DatePick[] | undefined
+  /** Compact inline button (`sm`, `--control-sm`) or default full-width field (`default`, `--control-md`). */
+  size?: 'sm' | 'default' | undefined
+  /** `outline` (the default): the field's border. `quiet`: borderless at rest with a quiet fill on hover, for inline rows and toolbars. */
+  variant?: 'outline' | 'quiet' | undefined
 }
 
 /** A local date (a due date, a birthday): a click or Enter on a day chooses it and closes. */
 // The card has no button that removes the date (the owner's decision of 2026-11-22: a calendar is there to give a
 // date). A form whose date may be empty offers that beside the field, and calls `onChange(null)` itself.
-export function DateField({ id, value, onChange, animated, placeholder, min, max, disabled, locale, picks, words: _words, ...trigger }: DateFieldProps) {
+export function DateField({ id, value, onChange, animated, placeholder, min, max, disabled, locale, picks, size, variant, words: _words, ...trigger }: DateFieldProps) {
   const toolkit = useWords()
   const selected = parseDay(value)
   return (
-    <FieldShell {...trigger} id={id} text={selected ? dayText(selected, locale) : null} placeholder={placeholder ?? toolkit.date.noDate} selected={selected} onSelect={(day) => onChange(day.toString())} picks={shellPicks(picks)} closeOnSelect animated={animated} min={min} max={max} disabled={disabled} locale={locale}>
+    <FieldShell {...trigger} id={id} text={selected ? dayText(selected, locale) : null} placeholder={placeholder ?? toolkit.date.noDate} selected={selected} onSelect={(day) => onChange(day.toString())} picks={shellPicks(picks)} closeOnSelect animated={animated} min={min} max={max} disabled={disabled} locale={locale} size={size} variant={variant}>
       {null}
     </FieldShell>
   )
@@ -385,7 +402,7 @@ function rangeText(first: CalendarDate, last: CalendarDate, locale: string = DEF
  * the days between take the selection tint. The two clicks may come in either order, and on the same day for a range
  * of one day. The caller hears of a range only when it has both ends.
  */
-export function DateRangeField({ id, value, onChange, animated, placeholder, min, max, disabled, locale, picks, months = 1, ...trigger }: DateRangeFieldProps) {
+export function DateRangeField({ id, value, onChange, animated, placeholder, min, max, disabled, locale, picks, months = 1, size, variant, ...trigger }: DateRangeFieldProps) {
   const toolkit = useWords()
   const start = parseDay(value?.start)
   const end = parseDay(value?.end)
@@ -408,6 +425,8 @@ export function DateRangeField({ id, value, onChange, animated, placeholder, min
       max={max}
       disabled={disabled}
       locale={locale}
+      size={size}
+      variant={variant}
     >
       {null}
     </FieldShell>
@@ -434,7 +453,7 @@ export type DateTimeFieldProps = DateFieldProps
  * checkbox starts on if the time is not the default one. A half-typed time (the empty field while writing) never enters
  * the value: the last valid one stays. «Done» or Esc closes.
  */
-export function DateTimeField({ id, value, onChange, animated, placeholder, min, max, disabled, locale, words, picks, ...trigger }: DateTimeFieldProps) {
+export function DateTimeField({ id, value, onChange, animated, placeholder, min, max, disabled, locale, words, picks, size, variant, ...trigger }: DateTimeFieldProps) {
   const toolkit = useWords()
   const current = splitDateTime(value)
   // `time` is always a valid time; `typed` is what is seen in the field while writing.
@@ -471,6 +490,8 @@ export function DateTimeField({ id, value, onChange, animated, placeholder, min,
       max={max}
       disabled={disabled}
       locale={locale}
+      size={size}
+      variant={variant}
     >
       <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-2.5">
         <Checkbox

@@ -5,7 +5,7 @@ import { ComboboxOptionRow, ComboboxPrimitive, createListCollection, type Combob
 import { Icon } from '../icons'
 import { Input } from '../primitives/input'
 import { useEntrance } from '../internal/motion'
-import { FIELD_HEIGHT, FIELD_HOVER, FIELD_OFF, FIELD_SURFACE, FIELD_TEXT } from '../lib/field'
+import { FIELD_HOVER, FIELD_OFF, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET } from '../lib/field'
 import { FOCUS_FIELD } from '../lib/focus'
 import { LIST_CARD } from '../lib/rows'
 import { cn } from '../lib/utils'
@@ -35,12 +35,17 @@ export type SearchableSelectProps<O extends ComboboxOption = ComboboxOption> = {
   /** The list enters with the select's movement. Absent: inherits `MotionProvider`. */
   animated?: boolean | undefined
   className?: string | undefined
+  /** Compact inline button (`sm`, `--control-sm`) or default full-width field (`default`, `--control-md`). */
+  size?: 'sm' | 'default' | undefined
+  /** `outline` (the default): the field's border. `quiet`: borderless at rest with a quiet fill on hover, for inline rows and toolbars. */
+  variant?: 'outline' | 'quiet' | undefined
 }
 
 const POSITIONING = { placement: 'bottom-start', sameWidth: true, gutter: 4, overflowPadding: 8, strategy: 'fixed' } as const
+const POSITIONING_SM = { placement: 'bottom-start', gutter: 4, overflowPadding: 8, strategy: 'fixed' } as const
 function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
   options, value, onValueChange, id, name, placeholder, searchLabel, emptyText, disabled = false, required = false,
-  invalid = false, animated, className, 'aria-label': label, 'aria-describedby': description, 'aria-invalid': ariaInvalid,
+  invalid = false, animated, className, size = 'default', variant = 'outline', 'aria-label': label, 'aria-describedby': description, 'aria-invalid': ariaInvalid,
 }: SearchableSelectProps<O>) {
   const words = useWords()
   const generated = React.useId()
@@ -117,7 +122,7 @@ function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
       inputBehavior="autohighlight"
       inputValue={query}
       open={expanded}
-      positioning={POSITIONING}
+      positioning={size === 'sm' ? POSITIONING_SM : POSITIONING}
       selectionBehavior="clear"
       value={selected}
       lazyMount
@@ -131,20 +136,27 @@ function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
         const selectedValue = next[0]
         if (selectedValue !== undefined && selectedValue !== value) onValueChange(selectedValue)
       }}
-      className="relative w-full min-w-0"
+      className={size === 'sm' ? 'relative inline-flex max-w-full min-w-0' : 'relative w-full min-w-0'}
     >
       <ComboboxPrimitive.Trigger
         ref={trigger}
         focusable
         data-slot="searchable-select-trigger"
+        data-variant={variant === 'quiet' ? variant : undefined}
         aria-label={label ?? buttonText}
         aria-labelledby={label ? undefined : externalLabel}
         aria-describedby={describedBy || undefined}
         aria-invalid={invalid || ariaInvalid === true || ariaInvalid === 'true' || rejected || undefined}
         className={cn(
           'flex w-full min-w-0 items-center justify-between gap-2 pe-(--pad-xs) ps-(--pad-sm) text-start touch-area active:bg-ink/6',
-          FIELD_SURFACE, FIELD_HEIGHT, FIELD_TEXT, FIELD_HOVER, FIELD_OFF, FOCUS_FIELD,
-          'not-aria-invalid:data-[state=open]:border-ring', className,
+          variant === 'quiet' ? PICKER_QUIET : FIELD_SURFACE,
+          FIELD_TEXT,
+          variant !== 'quiet' && FIELD_HOVER,
+          FIELD_OFF,
+          FOCUS_FIELD,
+          'not-aria-invalid:data-[state=open]:border-ring',
+          size === 'sm' ? 'h-(--control-sm) w-auto' : 'h-(--control-md)',
+          className,
         )}
       >
         <span id={valueId} className={cn('truncate', !chosen && 'text-ink-mute')}>{buttonText}</span>
@@ -178,7 +190,11 @@ function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
         <ComboboxPrimitive.Content
           ref={enter}
           data-slot="searchable-select-content"
-          className={cn(LIST_CARD, 'w-(--reference-width) overflow-hidden rounded-lg')}
+          className={cn(
+            LIST_CARD,
+            size === 'sm' ? 'min-w-[min(var(--available-width,100vw),max(var(--reference-width,0px),12rem))]' : 'w-(--reference-width)',
+            'overflow-hidden rounded-lg',
+          )}
           onKeyDown={(event) => {
             // The input handles choosing first. Even with nothing highlighted, Enter belongs to this popup.
             if (event.key === 'Enter' && !event.nativeEvent.isComposing) event.preventDefault()
