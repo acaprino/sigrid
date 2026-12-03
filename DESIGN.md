@@ -584,10 +584,10 @@ Use `key-hint` after an action label. Inside a filled button the hint takes the 
 
 Use `menu` for menus and select lists, and `menu-item-highlighted` for the item under the pointer or keyboard. Put destructive items last, after a separator.
 
-### Overlay
+### Overlay and backdrop
 
-Use `overlay-card` (`L3`) for dialogs, sheets and command palette, `menu` (`L4`) for menus, selects and popovers, and `backdrop` behind modal overlays.
-The desktop overlay host starts below the title bar. Each layer takes three slots: dim surface, panel, and tooltip. Newer overlays cover earlier ones; notices use the window notice layer.
+Use `overlay-card` (`L3`) for dialogs, sheets, command palette, `menu` (`L4`) for menus, selects, popovers, and `backdrop` behind modals.
+The desktop overlay host sits below the title bar. Each layer takes three slots (dim surface, panel, tooltip) so newer overlays cover earlier ones; notices use the window notice layer.
 
 ### Tooltip
 
