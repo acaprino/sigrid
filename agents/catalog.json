@@ -14242,6 +14242,11 @@
          "doc": "Event continues into the next week row: flattens the end corners."
         },
         {
+         "name": "markWhenNarrow",
+         "type": "boolean",
+         "doc": "Inside a `@container` under 72px wide the bar keeps only its dot (or the mark that it continues), centred: for a Timeline bar a day wide. The title is then not drawn, so give the bar its `aria-label`."
+        },
+        {
          "name": "onClick",
          "type": "((e: React.MouseEvent<HTMLButtonElement>) => void)"
         },
