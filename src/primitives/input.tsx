@@ -14,7 +14,7 @@ const INPUT_BASE = cn(
   FIELD_HEIGHT,
   'w-full min-w-0 px-(--pad-sm) py-1',
   FIELD_TEXT,
-  'file:-ms-1.5 file:me-3 file:inline-flex file:h-7 file:cursor-pointer file:items-center file:rounded-sm file:border-0 file:bg-ink/6 file:px-2.5 file:text-sm file:font-medium file:text-foreground hover:file:bg-ink/9 [&[type=file]]:py-[5px] [&[type=file]]:text-ink-mute',
+  'file:-ms-1.5 file:me-3 file:inline-flex file:h-7 file:cursor-pointer file:items-center file:rounded-sm file:border-0 file:bg-ink/6 file:px-2.5 file:text-sm file:font-medium file:text-foreground hover:file:bg-ink/9 [&[type=file]]:py-1.25 [&[type=file]]:text-ink-mute',
   FIELD_OFF,
   FOCUS_FIELD,
 )
