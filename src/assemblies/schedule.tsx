@@ -457,6 +457,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
         <TimelineView
           label={title}
           today={today}
+          nowMinutes={nowMinutes}
           dates={timelineRange}
           rows={rows ?? NO_ROWS}
           rowOf={rowOf}

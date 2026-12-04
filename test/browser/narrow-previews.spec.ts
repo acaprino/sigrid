@@ -37,6 +37,8 @@ test('all schedule views and the new event action are reachable on a narrow phon
   await expect(grid.getByRole('rowheader')).toHaveText(['Product', 'Design', 'Engineering', 'Unassigned'])
   const engineering = grid.getByRole('row').filter({ has: page.getByRole('rowheader', { name: 'Engineering' }) })
   await expect(engineering.getByRole('button', { name: /v2\.4 release window/ })).toBeVisible()
+  // A bar a day wide keeps only its dot, and its title stays its name.
+  await expect(engineering.getByRole('button', { name: 'Daily standup' })).toBeVisible()
   const todayHeader = grid.locator('[data-slot="schedule-timeline-day"][data-today]')
   await expect(todayHeader).toBeInViewport({ ratio: 0.9 })
   await engineering.getByRole('button', { name: /v2\.4 release window/ }).tap()

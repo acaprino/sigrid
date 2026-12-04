@@ -192,7 +192,7 @@ export function MonthView<T extends ScheduleEvent>({
             key={week.dates[0]}
             role="row"
             data-slot="schedule-month-week"
-            className="relative flex min-h-28 flex-1 flex-col border-b border-line last:border-b-0"
+            className="relative flex min-h-28 shrink-0 grow basis-auto flex-col border-b border-line last:border-b-0"
           >
             {/* Background day columns: borders, drop targets, click-to-add slots */}
             <div className="pointer-events-none absolute inset-0 grid grid-cols-7">
