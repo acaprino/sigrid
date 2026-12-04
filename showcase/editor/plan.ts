@@ -243,3 +243,17 @@ export const DETAILS_PROPS: Record<string, Val> = { gap: 'lg' }
 
 /** Whether a region with this visibility is there in a frame of this kind. */
 export const visible = (vis: Settings['sidebar'], narrow: boolean): boolean => vis === 'always' || (vis === 'narrow' && narrow) || (vis === 'wide' && !narrow)
+
+/**
+ * The bar at the foot of the frame. The places alone are a `BottomTabs`, the part made for them; with a tool beside
+ * them the bar is a toolbar, and the same tabs sit in it with the tools. The export and the run page both ask here, so
+ * they draw the same bar; the canvas keeps the toolbar, which is the place parts are dropped in.
+ */
+export function footBar(children: readonly Child[]): El {
+  const only = children.length === 1 ? children[0] : null
+  if (isEl(only) && only.tag === 'ToolbarTabs' && only.props['edge'] === 'top' && only.props['layout'] === 'stacked') {
+    const props = Object.fromEntries(Object.entries(only.props).filter(([prop]) => prop !== 'edge' && prop !== 'layout'))
+    return h('BottomTabs', props, only.children.map((tab) => (isEl(tab) && tab.tag === 'ToolbarTab' ? { ...tab, tag: 'BottomTab' } : tab)))
+  }
+  return h('Toolbar', { 'aria-label': 'Views at the foot' }, children)
+}

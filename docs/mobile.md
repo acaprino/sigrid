@@ -112,7 +112,8 @@ The page:
   `env(safe-area-inset-bottom)`). Without it the browser keeps those edges for itself and the insets are 0.
 - Put `AppShell` in the page as it is, or in a box that has a height: no `h-dvh`, `h-screen` or `100vh` around it. The
   frame is as tall as what is seen, and never taller than its box. A box taller than the window (a preview of a whole
-  window in a page) leaves the frame shorter than the box: give it `className="h-full"` there.
+  window in a page, as a showcase draws it) leaves the frame shorter than the box: there, and only there, it is given
+  `className="h-full"`. An app has no such box and writes no class (`AGENTS.md`, `own-class`).
 
 The frame:
 
@@ -133,10 +134,10 @@ Navigation:
 
 | The app has | Use | Built with |
 |---|---|---|
-| Two to five views of the same weight | Tabs at the foot, an icon over a word | `AppShell`'s `bottomBar`, `ToolbarTabs` with `edge="top"` and `layout="stacked"` |
+| Two to five views of the same weight | Tabs at the foot, an icon over a word | `BottomTabs` with a `BottomTab` each, in `AppShell`'s `bottomBar` (with a tool beside them, a `Toolbar` of `ToolbarTabs` with `edge="top"` and `layout="stacked"`) |
 | Six places or more, or places with counts | The drawer, opened from the first button of the bar | `Sidebar` with `open`; show the button where `useAppShell().sidebar === 'drawer'` |
 | Things kept open as tabs (notes, files), and two to five places | The open things in the row at the head, the places as tabs at the foot, no drawer | `AppShell frame="sheet" top="unified"` with no `sidebar` under 620px, `DocumentTabs`, `bottomBar` (`docs/patterns.md`, «The sheet with one top row, and document tabs») |
-| A place inside a place (a task of a list) | A page, with the way back in the bar by its name | Swap the content; `ToolbarButton keepWord` |
+| A place inside a place (a task of a list) | A page, with the way back in the bar by its name | Swap the content; `ToolbarButton keepWord` with the `back` icon, or `NavPages`, which draws its own |
 
 One place for the views on one screen: never tabs at the foot and a drawer that list the same places.
 
@@ -144,8 +145,9 @@ The bar at the head:
 
 - The app and the place first (`ToolbarBrand page`): on a narrow bar the name gives way and the place stays.
 - Then at most three actions, the solid one last. More than that goes in one menu.
-- An action whose icon nobody would guess keeps its word (`keepWord`) or goes in the menu. The way back always keeps
-  its word: «‹ Today», not an arrow alone.
+- An action whose icon nobody would guess keeps its word (`keepWord`) or goes in the menu. The way back in a bar of
+  the app's own is the `back` icon with the name of the place it returns to («‹ Today»), never the arrow alone;
+  `NavPages` draws its own way back, with the name in its trail and in the button's label.
 
 Actions:
 
@@ -322,9 +324,9 @@ The frame of a phone app with a few views: tabs at the foot, the solid action la
 bottom bar. The frame takes its height and its edges by itself, and tells the notices how tall the bar is.
 
 ```tsx
-import { Icon } from '@acaprino/sigrid/primitives'
-import { Toasts } from '@acaprino/sigrid/components'
-import { AppShell, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarSpacer, ToolbarTab, ToolbarTabs } from '@acaprino/sigrid/layout'
+import { Column, Icon } from '@acaprino/sigrid/primitives'
+import { ItemList, ItemRow, Toasts } from '@acaprino/sigrid/components'
+import { AppShell, BottomTab, BottomTabs, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarSpacer } from '@acaprino/sigrid/layout'
 
 function Tasks() {
   const [view, setView] = useState('today')
@@ -344,20 +346,20 @@ function Tasks() {
           </TitleBar>
         }
         bottomBar={
-          <Toolbar aria-label="Views of the tasks">
-            <ToolbarTabs aria-label="Views" value={view} onValueChange={setView} edge="top" layout="stacked">
-              <ToolbarTab value="today" icon={<Icon name="now" />}>Today</ToolbarTab>
-              <ToolbarTab value="board" icon={<Icon name="structure" />}>Board</ToolbarTab>
-              <ToolbarTab value="settings" icon={<Icon name="settings" />}>Settings</ToolbarTab>
-            </ToolbarTabs>
-          </Toolbar>
+          <BottomTabs aria-label="Views" value={view} onValueChange={setView}>
+            <BottomTab value="today" icon={<Icon name="now" />}>Today</BottomTab>
+            <BottomTab value="board" icon={<Icon name="structure" />}>Board</BottomTab>
+            <BottomTab value="settings" icon={<Icon name="settings" />}>Settings</BottomTab>
+          </BottomTabs>
         }
       >
-        <ItemList aria-label="Tasks" className="p-2">
-          {tasks.map((task) => (
-            <ItemRow key={task.id} title={task.title} description={task.list} meta={task.due} onClick={() => open(task)} />
-          ))}
-        </ItemList>
+        <Column pad="sm">
+          <ItemList aria-label="Tasks">
+            {tasks.map((task) => (
+              <ItemRow key={task.id} title={task.title} description={task.list} meta={task.due} onClick={() => open(task)} />
+            ))}
+          </ItemList>
+        </Column>
       </AppShell>
       <Toasts items={notices} durationMs={6000} onDismiss={dismiss} />
     </>
@@ -374,7 +376,7 @@ A tool that one view lacks keeps its place, so the plus at the end of the bar ne
 ```
 
 The detail as a page: the same frame with the content swapped, the way back in the bar and the actions at the foot.
-The way back is its word alone: Sigrid's names (`ICON_NAMES`) have no drawing for «back» yet.
+The way back is the `back` icon with the name of the place it returns to, which stays on a narrow bar (`keepWord`).
 
 ```tsx
 <AppShell
@@ -382,7 +384,7 @@ The way back is its word alone: Sigrid's names (`ICON_NAMES`) have no drawing fo
   titleBar={
     <TitleBar>
       <Toolbar aria-label="Task">
-        <ToolbarButton label="Back to Today" onClick={close}>
+        <ToolbarButton label="Back to Today" icon={<Icon name="back" />} keepWord onClick={close}>
           Today
         </ToolbarButton>
       </Toolbar>
@@ -396,7 +398,7 @@ The way back is its word alone: Sigrid's names (`ICON_NAMES`) have no drawing fo
   }
   bottomBar={tabs}
 >
-  <article className="flex flex-col gap-3 p-4">…</article>
+  <Column gap="md" pad="lg">…</Column>
 </AppShell>
 ```
 
@@ -417,11 +419,11 @@ The capture sheet, from the foot:
     <SheetHeader>
       <SheetTitle>New task</SheetTitle>
     </SheetHeader>
-    <form className="flex flex-col gap-4 px-4" onSubmit={add}>
+    <Column gap="lg" pad="lg">
       <FormField label="What is there to do?">
         <Input value={draft} onChange={(event) => setDraft(event.target.value)} enterKeyHint="done" />
       </FormField>
-    </form>
+    </Column>
     <SheetFooter>
       <Button onClick={add}>Add</Button>
     </SheetFooter>

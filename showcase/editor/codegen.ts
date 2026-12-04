@@ -9,7 +9,7 @@ import { TAURI_PERMISSIONS } from '../../tauri/permissions'
 import { openDocs } from './catalog'
 import { isEl, isExpr, isJson, isSlot, isWhen, h, lit, name, not, slug, type Child, type El, type Expr, type Val, type When } from './ir'
 import type { AppModel, Vis } from './model'
-import { DETAILS_PROPS, JOB_STEP, JOB_TICK_MS, NEW_DOC, SCREEN_NAME, planOf, screenBody, type Plan } from './plan'
+import { DETAILS_PROPS, JOB_STEP, JOB_TICK_MS, NEW_DOC, SCREEN_NAME, footBar, planOf, screenBody, type Plan } from './plan'
 
 export type ExportFile = { readonly path: string; readonly text: string }
 
@@ -202,7 +202,7 @@ function frameSource(plan: Plan): El {
     inspector: plan.uses.details ? raw('inspector[screen]') : undefined,
     actions: plan.screens.some((screen) => screen.actions) ? raw('actions[screen]') : undefined,
     footer: region(s.foot, h('Fragment', null, plan.shared.foot)),
-    bottomBar: region(s.bottom, h('Toolbar', { 'aria-label': 'Views at the foot' }, plan.shared.bottom)),
+    bottomBar: region(s.bottom, footBar(plan.shared.bottom)),
   }
   // `h` leaves out what is undefined; a region that depends on the width is kept as it is.
   const el = h('AppShell', null, raw('content[screen]'))

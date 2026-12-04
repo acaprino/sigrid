@@ -64,7 +64,7 @@ for (const wanted of names) {
     lines.push(`${item.name}  (${item.kind})`, `  import { ${item.name} } from '${item.from}'`, `  source: ${item.file}`)
     if (item.call) lines.push(`  call: ${item.name}${item.call}`)
     if (item.doc) lines.push(`  ${item.doc}`)
-    if (item.passesOn) lines.push(`  It also takes: ${item.passesOn}`)
+    if (item.passesOn) lines.push(`  It also takes the props of ${typeof item.passesOn === 'string' ? item.passesOn : 'the element or the part it draws'}.`)
     if (item.props?.length) lines.push('  props (a ? marks one that can be left out):', ...item.props.map((prop) => `  ${field(prop)}`))
     if (item.fields?.length) lines.push('  fields:', ...item.fields.map((prop) => `  ${field(prop)}`))
     if (item.kind === 'name') lines.push('  A constant or a type with no entry of its own here: read it in the source file above.')

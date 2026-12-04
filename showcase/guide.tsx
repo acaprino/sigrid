@@ -734,7 +734,7 @@ const PHONE_ADVICE = [
 
 /** Which navigation on a phone (docs/mobile.md). */
 const PHONE_NAVIGATION: readonly (readonly [string, string, string])[] = [
-  ['Two to five views of the same weight', 'Tabs at the foot, an icon over a word', 'bottomBar; ToolbarTabs with edge="top" and layout="stacked"'],
+  ['Two to five views of the same weight', 'Tabs at the foot, an icon over a word', 'BottomTabs with a BottomTab each, in bottomBar'],
   ['Six places or more, or places with counts', 'The drawer, opened from the first button of the bar', "Sidebar with open; the button where useAppShell().sidebar === 'drawer'"],
   ['A place inside a place (a task of a list)', 'A page, with the way back in the bar by its name', 'Swap the content; ToolbarButton keepWord'],
 ]

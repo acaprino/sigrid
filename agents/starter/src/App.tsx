@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { InteractionSound, MotionProvider, useMedia } from '@acaprino/sigrid'
 import { Button, Card, Cluster, Column, Count, Heading, Icon, Text } from '@acaprino/sigrid/primitives'
 import { Empty, ItemList, ItemRow, Toasts, type ToastItem } from '@acaprino/sigrid/components'
-import { AppShell, NavItem, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer, ToolbarTab, ToolbarTabs } from '@acaprino/sigrid/layout'
+import { AppShell, BottomTab, BottomTabs, NavItem, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer } from '@acaprino/sigrid/layout'
 import {
   CommandPalette, CommandsProvider, KeyHints, PALETTE_COMMAND, UNDO_COMMAND, useCommand, useInteractionUndo,
   useKeptMotion, useKeptSound, useMotionCommands, useSchemeCommands,
@@ -162,12 +162,10 @@ function Screens() {
         }
         bottomBar={
           narrow ? (
-            <Toolbar aria-label="Places at the foot">
-              <ToolbarTabs aria-label="Places" value={place} onValueChange={(to) => go(to as Place)} edge="top" layout="stacked">
-                <ToolbarTab value="home" icon={PLACES.home.icon}>{PLACES.home.label}</ToolbarTab>
-                <ToolbarTab value="settings" icon={PLACES.settings.icon}>{PLACES.settings.label}</ToolbarTab>
-              </ToolbarTabs>
-            </Toolbar>
+            <BottomTabs aria-label="Places" value={place} onValueChange={(to) => go(to as Place)}>
+              <BottomTab value="home" icon={PLACES.home.icon}>{PLACES.home.label}</BottomTab>
+              <BottomTab value="settings" icon={PLACES.settings.icon}>{PLACES.settings.label}</BottomTab>
+            </BottomTabs>
           ) : undefined
         }
       >
