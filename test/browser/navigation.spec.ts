@@ -43,8 +43,9 @@ test('the chosen scheme survives a section change and a reload', async ({ page }
   await expect(page.getByRole('button', { name: 'Switch to light mode' })).toBeVisible()
 })
 
-test('the typography demo loads the bundled face for titles and reading', async ({ page }) => {
-  await page.goto('/?view=foundations#typography')
+test('typography uses the bundled face and pairs the navigation label with the standard icon', async ({ page }) => {
+  await page.goto('/?view=guidelines#guidelines-form')
+  await page.getByRole('link', { name: 'See the icon and label pairing in Typography' }).click()
   const title = page.getByRole('heading', { name: 'Typography', level: 1 })
   const prose = page.getByText(/^Keep the project’s shared plans and decisions/)
   await expect(title).toHaveCSS('font-family', /^"Instrument Sans"/)
@@ -58,4 +59,16 @@ test('the typography demo loads the bundled face for titles and reading', async 
     document.fonts.load('italic 400 16px "Instrument Sans"', 'Release notes'),
   ]).then(groups => groups.map(group => group.map(face => face.status))))
   expect(faces).toEqual([['loaded'], ['loaded']])
+
+  const places = page.getByRole('navigation', { name: 'Icon and label pairing' })
+  const settings = places.getByRole('button', { name: 'Settings' })
+  await settings.click()
+  await expect(settings).toHaveAttribute('aria-current', 'page')
+  await expect(settings).toHaveCSS('font-weight', '500')
+  await expect(settings).toHaveCSS('font-size', '14px')
+
+  const icon = settings.locator('svg')
+  await expect(icon).toHaveCSS('width', '16px')
+  await expect(icon).toHaveCSS('stroke-width', '1.5px')
+  await expect(icon.locator('path').first()).toHaveCSS('vector-effect', 'non-scaling-stroke')
 })

@@ -78,6 +78,9 @@
   /* Shared type for the interface, headings, prose and code. */
   --font-sans: "Instrument Sans", "Inter", system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
   --leading-reading: 1.75;
 
   /* `md:` is the point where the sidebar stops being a drawer. */
@@ -801,14 +804,13 @@
    writes, so before the script sets the choice (and in tests) nothing changes; `test/themes.test.ts` checks that
    each one is used here or in @theme. */
 
-/* Icons: the theme's stroke and caps. Only those with the default stroke (2): an icon with a deliberately chosen stroke
-   (the check mark, the big "+") keeps it. Non-scaling strokes keep stroke weight uniform across 12px–24px slots. */
-svg[data-glyph][stroke-width="2"] {
+/* The interface outline pairs with the shared text roles. Standard glyphs keep the same stroke across icon sizes. */
+svg[data-glyph=""] {
   stroke-width: var(--icon-stroke, 1.5);
   stroke-linecap: var(--icon-cap, round);
   stroke-linejoin: var(--icon-join, round);
 }
-svg[data-glyph][stroke-width="2"] path {
+svg[data-glyph=""] path {
   vector-effect: non-scaling-stroke;
 }
 /* Directional icons mirror under RTL (`dir="ltr"` subtrees like Lightbox/SwipeDeck keep physical arrows; `Tabs` handles its own local strip direction; rotated chevrons stay unmirrored until call sites invert rotation). */

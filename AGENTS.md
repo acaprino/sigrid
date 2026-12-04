@@ -200,7 +200,9 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
   `MotionChoice` (a preset, each movement, each behaviour), kept with `useKeptMotion` and `applyKeptMotion`: it draws
   no motion switch of its own.
 - Every navigation row, section heading and menu entry has an icon from `Icon`, by one of Sigrid's names, and an
-  empty slot where there is none (R6). The logo of a service, a framework or a library is content, not an icon: it is
+  empty slot where there is none (R6). Check the icon and label together at their rendered size. Use the component's
+  text role and the shared stroke. Correct optical weight in Sigrid's set so the same icon works across apps.
+  The logo of a service, a framework or a library is content, not an icon: it is
   a `Logo` (or the `image` of a `TreeNode` or a `GraphNode`), with one of Sigrid's icons as its fallback, and never
   stands for an action or a kind of thing.
 - An app never looks for a part by its attributes (`document.querySelector('[data-slot=…]')`, `[role="treeitem"]`) and

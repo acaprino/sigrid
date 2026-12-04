@@ -42,7 +42,7 @@ x-zsd:
       - "R3: one solid primary button per screen, solid red only to delete; other actions outline or ghost."
       - "R4: borders on inputs and outline buttons; shadows on raised surfaces; monotonic elevation without sunken fills or nested cards."
       - "R5: tabular counts (pills on nav rows); plain 12px key hints (caps if boxed), hidden on phones."
-      - "R6: every nav row, section heading, menu item and settings group has a Sigrid icon or empty slot."
+      - "R6: every nav row, section heading, menu item and settings group has a Sigrid icon or empty slot. An icon beside a label must match its visual weight at the rendered size."
       - "R7: soft default 4/6/10px (sharp 2/4/6, round 6/10/14), concentric containers (capped); round only for avatars/dots/switches; 4px grid; heights 36/32/28px (compact 32/28/24; large 40/36/32); icons 16/14px at 1.5 stroke; weights 400/500/600."
       - "R8: 2px accent focus ring, 2px offset (on border for fields), >=3:1 on every control."
       - "R9: accent text >=4.5:1 on all page surfaces (step 12 when step 11 falls short)."
@@ -514,6 +514,8 @@ Instrument Sans is bundled in normal and italic for Latin and extended Latin. In
 
 Use weight 400 for body and reading, 500 for titles and control labels, and 600 for emphasis. Bold tabs can use 700. Use tabular numbers for counts.
 
+Treat an interface label and its icon as one element. Use the component's text role and the shared icon stroke. A `label-md` label beside a `size-md` icon is the reference pairing. Review it at the rendered size when changing an interface font or weight. See [Iconography](#iconography).
+
 ## Layout
 
 Spacing steps `xs` to `section`; controls `control-md` (dense `control-sm`, `control-xs`); inner `pad-md`, `pad-sm`, `pad-xs`, `hairline`; rows `row-height`, `row-pad`. `x-zsd.density` holds compact and large.
@@ -636,7 +638,9 @@ Use `calendar-day-selected` for the chosen day. Today is a short `accent-text` d
 
 ## Iconography
 
-Use Sigrid Icons (R6) with `x-zsd.icons` strokes (`size-md` controls, `size-sm` dense rows). Name icon-only buttons; keep an empty slot when a row lacks an icon.
+Use Sigrid Icons (R6) with `x-zsd.icons` (`size-md` controls, `size-sm` dense rows). Both sizes use the shared non-scaling stroke. Name icon-only buttons and keep an empty slot where a row lacks an icon.
+
+Match the apparent weight of the icon to the adjacent text. Review the pair at its rendered size in light and dark. Judge the shape and density of the drawing as well as the thickness of its lines. Correct an unbalanced glyph in the shared set so every app gets the correction. Reserve the heavier check for completion and selected-choice feedback.
 
 ## Imagery
 

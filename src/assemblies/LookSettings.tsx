@@ -1,6 +1,6 @@
 import { createContext, memo, useContext, useId } from 'react'
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
-import { Check as CheckGlyph } from '../internal/sigrid-icons'
+import { EmphasizedCheck } from '../internal/sigrid-icons'
 import { COLORS, COLOR_NAMES } from '../colors'
 import { densityOf, type DensityDef } from '../density'
 import { FOCUS_RING, FOCUS_RING_SWATCH } from '../lib/focus'
@@ -34,11 +34,10 @@ export interface ChoiceText {
 }
 
 /**
- * The mark on the chosen option: the choice is not shown by the border alone. The toolkit's check (the set's, as
- * `Icon name="check"` draws it) with a heavier stroke, which `Icon` does not take: it sits alone at the corner of a card.
+ * The check at the corner of a card identifies the chosen option alongside its border.
  */
 function Check({ className }: { className: string }) {
-  return <CheckGlyph aria-hidden="true" strokeWidth={2.5} className={className} />
+  return <EmphasizedCheck aria-hidden="true" className={className} />
 }
 
 /**
