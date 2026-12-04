@@ -24,7 +24,7 @@ from one after it (`test/layers.test.ts`), and in the source each is a folder: `
 `src/layout`, `src/assemblies`.
 
 All of it is made for coding agents: `AGENTS.md`, a catalogue written from the source (`agents/`), whole example apps,
-a check (`sigrid-check`) and a Claude Code plugin.
+two checks (`sigrid-check` on the sources, `sigrid-look` on the page as drawn) and a Claude Code plugin.
 
 It knows nothing of any app: no app's name, concepts or product components. The toolkit's source (`src/`) knows no
 window API of a desktop shell (its title bar is plain web, and a shell drives it from outside: see
@@ -1372,8 +1372,17 @@ comes with the package, at the version the app has installed, and most of it is 
   `sigrid-check.config.json`, whose `rules` are laid over the toolkit's. It reads files and builds nothing. One rule is
   the app's to turn on, `own-class`: it reports every class written by hand and every stylesheet of the app, for an
   app laid out with the layout parts alone (off by default).
+- `sigrid-look`: the same rules on the page as a browser draws it. With the app running,
+  `npx --no sigrid-look http://localhost:5173/` opens each page at 390px and 1440px, in light and in dark, and
+  measures what was computed: the sizes and weights of the text, the spaces, the corners, a value in a `style`
+  attribute, the contrast of the text on what is behind it, the room a finger has, a part that leaves the window, and
+  what the toolkit counts by itself while an app is made (two solid buttons in a region, a card inside a card). It
+  exits with 1 when it finds something. It needs Playwright in the app and starts neither the app nor a download; an
+  app keeps its pages and its exceptions (each with its reason) in a `sigrid-look.config.json`. The measures are one
+  function, `auditPage` from `@acaprino/sigrid/page-audit`, which a Playwright test of the app runs on a screen behind
+  an interaction. `AGENTS.md`, «The page as drawn», has the rules and what is still left to look at.
 - A Claude Code plugin with one skill, `sigrid`, which sends the agent to those files before it writes and to the
-  check after:
+  checks after:
 
   ```text
   /plugin marketplace add acaprino/sigrid
@@ -1390,7 +1399,8 @@ comes with the package, at the version the app has installed, and most of it is 
   ```
 
 Without the plugin, one line in the app's own `AGENTS.md` or `CLAUDE.md` does the same: «For any interface work read
-`node_modules/@acaprino/sigrid/AGENTS.md` first, and run `npx --no sigrid-check` after».
+`node_modules/@acaprino/sigrid/AGENTS.md` first, and run `npx --no sigrid-check` after, then `npx --no sigrid-look`
+on the pages you changed».
 
 ## Use a release
 
@@ -1398,7 +1408,7 @@ Every merge of `develop` into `main` publishes a [GitHub Release](https://github
 `v<version>`). The repository is public: no login is needed to download. Each release holds three files:
 
 - `acaprino-sigrid-<version>.tgz`: the package, with what `files` in `package.json` lists: `dist/`, `src/` (Tailwind's
-  `@source` and the `./theme.css`, `./fonts.css` and `./src/*` exports need it), `tauri/`, `bin/` (`sigrid-check`),
+  `@source` and the `./theme.css`, `./fonts.css` and `./src/*` exports need it), `tauri/`, `bin/` (`sigrid-check`, `sigrid-look`),
   `agents/`, `docs/`, `tools/zero-slop-design/`, `AGENTS.md`, `DESIGN.md`, `llms.txt`, `LICENSE`, `THIRD_PARTY.md`,
   `README.md` and `provenance.json`, with `package.json` itself.
 - `manifest.json`: `{ "version", "packages": [{ "name", "file", "sha256" }] }`, the SHA-256 of the package.

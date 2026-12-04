@@ -6,7 +6,7 @@ The paths are relative to the root of the package (in an app: node_modules/@acap
 
 ## For agents
 
-- [AGENTS.md](AGENTS.md): how to build a screen with the toolkit, the rules broken most often, the check to run
+- [AGENTS.md](AGENTS.md): how to build a screen with the toolkit, the rules broken most often, the two checks to run (`sigrid-check` on the sources, `sigrid-look` on the page as drawn)
 - [agents/catalog.json](agents/catalog.json): every component of every entry, with its props and their comments, written from the source
 - [agents/examples/tasks.tsx](agents/examples/tasks.tsx): a to-do app in the toolkit's frame
 - [agents/examples/mail.tsx](agents/examples/mail.tsx): a mail client in the toolkit's frame

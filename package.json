@@ -66,6 +66,10 @@
       "types": "./dist/tauri.d.ts",
       "import": "./dist/tauri.js"
     },
+    "./page-audit": {
+      "types": "./bin/page-audit.d.mts",
+      "import": "./bin/page-audit.mjs"
+    },
     "./graph.css": "./dist/graph.css",
     "./theme.css": "./src/styles/theme.css",
     "./fonts.css": "./src/styles/fonts.css",
@@ -91,7 +95,8 @@
   ],
   "bin": {
     "sigrid-check": "./bin/sigrid-check.mjs",
-    "sigrid-colors": "./bin/sigrid-colors.mjs"
+    "sigrid-colors": "./bin/sigrid-colors.mjs",
+    "sigrid-look": "./bin/sigrid-look.mjs"
   },
   "sideEffects": [
     "*.css"

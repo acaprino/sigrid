@@ -73,12 +73,12 @@ export function ColorMatch({ colors, color, spot, scheme, onColor, onSpot, text 
       <p id={spotId} className="text-sm font-medium">{text.spot}</p>
       <div role="radiogroup" aria-labelledby={spotId} onKeyDown={radioArrows} className="flex flex-wrap items-center gap-2">
         {SPOT_KINDS.map((kind) => <button key={kind} type="button" role="radio" aria-checked={spot === kind} tabIndex={spot === kind ? 0 : -1} onClick={() => onSpot(kind)}
-          className={cn('flex items-center gap-2 rounded-md border px-2 py-1 text-sm', FOCUS_RING, choiceBorder(spot === kind))}>
+          className={cn('flex items-center gap-2 rounded-md border px-2 py-1 text-sm touch-area', FOCUS_RING, choiceBorder(spot === kind))}>
           <span aria-hidden="true" style={{ backgroundColor: proposals[kind] }} className="size-4 rounded-full" />
           {text.kinds[kind]}
         </button>)}
         <button type="button" role="radio" aria-checked={spot === null} tabIndex={spot === null ? 0 : -1} onClick={() => onSpot(null)}
-          className={cn('rounded-md border px-2 py-1 text-sm', FOCUS_RING, choiceBorder(spot === null))}>
+          className={cn('rounded-md border px-2 py-1 text-sm touch-area', FOCUS_RING, choiceBorder(spot === null))}>
           {text.none}
         </button>
         <Own label={`${text.spot}: ${text.own}`} value={ownSpot ? (spot as string) : proposals.balanced} chosen={ownSpot} onPick={onSpot} />

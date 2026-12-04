@@ -399,6 +399,7 @@ const CHECKS: readonly (readonly [string, string])[] = [
   ['npm run design:lint', 'DESIGN.md is a valid, strict design file (format, tokens, contrast pairs, prose limits).'],
   ['npm run design:check', 'The code in src uses no colour value, palette class, arbitrary size, font or effect that DESIGN.md does not permit.'],
   ['npx --no sigrid-check', 'Checks an app against DESIGN.md plus command-with-onclick, surface-nesting (no sunken bg-paper-2 or nested Cards inside raised cards) and optional own-class.'],
+  ['npx --no sigrid-look <url>', 'Opens the running app at 390px and 1440px, in light and in dark, and measures the page as drawn: text sizes and weights, spaces, corners, inline styles, contrast, touch targets and parts that leave the window.'],
   ['npm test', 'design-rules checks scales, R4 border-or-shadow, forced-colors shadow parity, R5 keys, effects and contrast across every theme; dev guards watch primary actions (__sigridPrimaryActions) and surfaces (__sigridSurfaces).'],
 ]
 

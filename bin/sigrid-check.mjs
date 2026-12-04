@@ -5,7 +5,8 @@
 // `backdrop-blur`, an emoji, and in CSS a font family that is not the system's.
 // It does NOT find: a named class off the toolkit's scale (`rounded-2xl`, `text-3xl`, `font-bold`), a number or a
 // colour name in an inline style, an animation that loops, a border and a shadow on one element, and nothing of the
-// layout, the contrast as drawn or the states. Those are read in the code and looked at in a browser.
+// layout, the contrast as drawn or the states. Those are read in the code and looked at in a browser; `sigrid-look`
+// measures part of them on the page as drawn.
 //   sigrid-check              checks ./src
 //   sigrid-check app/ui       checks that folder
 //   sigrid-check --json       the findings as JSON, for a tool

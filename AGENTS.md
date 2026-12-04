@@ -79,8 +79,9 @@ copy a component of the toolkit into the app, and do not add another component l
    with `Column`, `Cluster`, `Split`, `Grid`, `Cell`, `Spacer`, `Section`, `ScrollArea`, `Page`, `Text` and `TextList`, and turns the
    rule `own-class` on (below). `Cell` is for the one part that sits differently from the others: it lines up by itself,
    takes the room they leave, or is two columns of a `Grid` (`docs/patterns.md`, «Inside a region»).
-4. Run the check (below) and fix what it finds. Then, if the project lets you run the app on this machine, look at
-   the screen in a browser, wide and at 390px; if it does not, say that you did not.
+4. Run the check (below) and fix what it finds. Then, if the project lets you run the app on this machine, run
+   `sigrid-look` on its pages (below, «The page as drawn») and look at the screen in a browser, wide and at 390px; if
+   it does not, say that you did not.
 
 ## Interaction philosophy (for developers and coding agents)
 
@@ -256,7 +257,8 @@ It does not find, so read your own code for them:
   (more than one solid button in a region is said in the browser's console while the app runs, not by this check);
 - anything of the layout, the contrast as drawn and the states: those are looked at in a browser.
 
-A clean check is needed; it is not enough.
+A clean check is needed; it is not enough. Part of that list is measured on the page as drawn by the second check,
+`sigrid-look` (below).
 
 A finding that is right as it is (text that looks like a colour, such as an invoice number after a `#`; the one
 colour that is the content) is marked on the line above, with its reason, and never by rewording what the user
@@ -268,6 +270,62 @@ One rule is the app's to turn on: with `{ "rules": { "own-class": "error" } }` i
 also reports every class written by hand (`className=`, `class=`, a `…ClassName` prop, `classList.add(`,
 `setAttribute('class'`) and every stylesheet of the app, for an app that has no interface code of its own. It is off
 by default, and every app turns it on: no app has interface code of its own (the first section). A stylesheet the app must keep says so with `/* design-check-ignore own-class: <reason> */`.
+
+### The page as drawn
+
+`sigrid-check` reads the sources. `sigrid-look` opens the pages of the running app in a browser and measures what was
+computed, so it finds what no reading of the sources shows. Run it when the project lets you run the app on this
+machine:
+
+```bash
+npx --no sigrid-look http://localhost:5173/            # that page at 390px and 1440px, in light and in dark
+npx --no sigrid-look URL URL --width 390 --scheme dark # several pages, the views named
+npx --no sigrid-look --wait '[data-slot="app-shell"]'  # waits for that part before it measures
+npx --no sigrid-look --json                            # for a tool
+```
+
+It needs Playwright in the app (`npm i -D playwright`, then `npx playwright install chromium`; `--browser chrome`, or
+`SIGRID_LOOK_BROWSER`, takes a browser of the machine by its channel or by the path of its program) and the app
+running: it starts neither, and says so with exit code 2. A view narrower than 600px is a phone's: a finger, and the
+sizes the toolkit gives a coarse pointer. Exit code 0 means nothing was found.
+
+| Rule | What it finds on the page |
+|---|---|
+| `type-size` | text that is not 12, 13, 14, 16, 18, 20 or 24px (`text-3xl`, a size in a stylesheet) |
+| `type-weight` | text that is not 400, 500 or 600 (`font-bold`) |
+| `spacing` | a padding or a gap off the 2px half step of the grid (7px, 15px); an even value off the scale is not found |
+| `radius` | a corner under the theme's smallest radius or over 6px more than its largest, that is not round |
+| `inline-style` | a colour, a size, a space, a radius or a shadow written by hand in a `style` (a `var(--…)` is not; a colour of the data up to 44px is a dot or a swatch) |
+| `contrast` | text under 4.5:1 on what is drawn behind it (3:1 from 24px; a label on a fill, 3:1 and APCA 65, as the engine holds it) |
+| `target-size` | in a phone's view, a control that answers a finger on less than 36px, counting the area the toolkit lays around it |
+| `overflow` | a part that leaves the window or the frame sideways, and a page that scrolls sideways |
+| `one-primary` | two solid buttons in a region (R3), where the page is not a production build |
+| `surface-order` | a sunken tray or a card inside a raised card (R4), where the page is not a production build |
+
+A finding names the page, the views it was seen in, the element with what it says and the part around it:
+`… error type-size "15px" at p «Fifteen» in div[data-slot="column"] (390px light; 390px dark): …`. Find the words in
+the code and mend the code there. Where the toolkit's own part falls short of its rule the finding is counted apart
+as `known` (the summary says how many, `--json` lists them): it is not the app's to mend.
+
+An app keeps its choices in a `sigrid-look.config.json` in the folder the command runs in: `pages` (the URLs, when
+none is named), `widths`, `schemes`, `wait`, `rules` (`"off"`, `"warning"` or `"error"` for each) and `ignore`, a list
+of `{ "selector", "rule", "reason" }` for what is not the app's to mend (a map or a chart of a third party; with no
+`rule`, every rule). An entry without its reason is refused. Pictures, canvases, frames, the terminal and the code
+view are passed over by themselves.
+
+It sees the page as it loads. A screen behind an interaction (an open dialog, a later step, a filled list) is
+measured by the same function from a Playwright test of the app, once the test has opened it:
+
+```ts
+import { auditPage } from '@acaprino/sigrid/page-audit'
+
+const { findings } = await page.evaluate(auditPage, { touch: true }) // `touch` in a phone's view
+expect(findings.filter((finding) => !finding.known)).toEqual([])
+```
+
+It does not see the states of a control (hover, focus, pressed), the accent where it does not belong, a navigation
+row without an icon, or the hierarchy of the screen: those are still looked at. A clean look is needed too; it is
+not enough either.
 
 ## Work on the toolkit itself
 
@@ -286,7 +344,9 @@ with focused Vitest cases for rare regressions and package contracts. Test what 
 states, what is announced). Review the appearance in the browser, including at 390px. After a change to a
 component's props or comments run
 `npm run agents`, which writes `agents/` again (a test fails if it is behind); where nothing may be compiled, take `agents/`
-from the artifact `agents` that a failed CI run keeps. A part goes in the folder and the entry of its level
+from the artifact `agents` that a failed CI run keeps. A part that leaves the scale on purpose (a text size, a
+radius, a padding, a mark as small as its datum) is named in `OWN_PARTS` of `bin/page-audit.mjs`, or `sigrid-look` reports
+it in every app that shows it; a shortfall that waits to be mended is a line of `KNOWN` there. A part goes in the folder and the entry of its level
 (`src/primitives`, `src/components`, `src/layout`, `src/assemblies`), imports from no level after it
 (`test/layers.test.ts`), and is added to the table of names the code export reads (`showcase/editor/entries.ts`). A
 component goes in the toolkit only

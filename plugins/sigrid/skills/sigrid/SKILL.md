@@ -78,9 +78,14 @@ finding that is right as it is gets the ignore comment `AGENTS.md` describes, wi
 
 The check reads files and builds nothing, and it sees only values written by hand. `AGENTS.md` lists what it does
 not see: go through that list by reading your code. Then, only if the project's own instructions allow running the
-app on this machine (some projects build and test only in CI), look at the screen in a browser, wide and at 390px.
+app on this machine (some projects build and test only in CI), start the app and run `npx --no sigrid-look <url>` on
+each page you made or changed (`AGENTS.md`, «The page as drawn»): it opens the page at 390px and 1440px, in light and
+in dark, and measures what was drawn (text sizes and weights, spaces, corners, inline styles, contrast, the room a
+finger has, a part that leaves the window). It needs Playwright in the project and starts nothing: if either is
+missing, say so and do not install a browser unasked. Fix what it finds in the code; a finding marked `known` is the
+toolkit's own. Then look at the screen in a browser yourself, wide and at 390px, for what no check sees.
 
 ## 5. Report
 
-Say which components you used, what the check found and what you could not verify (what you did not see in a
-browser). For a review, give what `docs/design-laws.md` asks for: the job and the tasks, what is missing, then its table.
+Say which components you used, what each check found and what you could not verify (a check you did not run, what
+you did not see in a browser). For a review, give what `docs/design-laws.md` asks for: the job and the tasks, what is missing, then its table.
