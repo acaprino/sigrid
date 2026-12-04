@@ -6,7 +6,7 @@
     {
       "name": "sigrid",
       "source": "./plugins/sigrid",
-      "description": "Build and review app screens with the @acaprino/sigrid UI system: its components, its frame and layouts, its Tauri window, its rules and its check"
+      "description": "Start, build, theme and review apps with the @acaprino/sigrid UI system: four skills (sigrid, sigrid-new-app, sigrid-theme, sigrid-review) that send the agent to the toolkit's own instructions, catalogue, starter and checks"
     }
   ]
 }

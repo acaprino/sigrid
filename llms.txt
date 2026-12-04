@@ -6,8 +6,11 @@ The paths are relative to the root of the package (in an app: node_modules/@acap
 
 ## For agents
 
-- [AGENTS.md](AGENTS.md): how to build a screen with the toolkit, the rules broken most often, the check to run
-- [agents/catalog.json](agents/catalog.json): every component of every entry, with its props and their comments, written from the source
+- [AGENTS.md](AGENTS.md): how to start an app, how to set its look (colours, type, density, motion, sounds), how to build a screen with the toolkit, the rules broken most often, the two checks to run (`sigrid-check` on the sources, `sigrid-look` on the page as drawn)
+- [agents/catalog.json](agents/catalog.json): every component of every entry with its props and their comments, every function and hook with how it is called, every icon name, written from the source; `sigrid-catalog NAME` looks one name up
+- [agents/starter/AGENTS.md](agents/starter/AGENTS.md): the project `sigrid-new FOLDER` writes: the look in one file, the frame, the commands, light and dark, motion, sound, Undo, and the two checks set up
+- [agents/starter/src/look.ts](agents/starter/src/look.ts): the look of an app as one constant: colour, spot, corners, density, fonts
+- [agents/starter/src/App.tsx](agents/starter/src/App.tsx): the wiring every app has, running
 - [agents/examples/tasks.tsx](agents/examples/tasks.tsx): a to-do app in the toolkit's frame
 - [agents/examples/mail.tsx](agents/examples/mail.tsx): a mail client in the toolkit's frame
 - [agents/examples/workspace.tsx](agents/examples/workspace.tsx): a workspace laid out as Xiox, in the sheet frame

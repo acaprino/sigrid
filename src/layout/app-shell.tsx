@@ -192,9 +192,10 @@ export type AppShellProps = {
   /** The foot: the state of the service, counts, the keys that work now. */
   footer?: React.ReactNode
   /**
-   * Under everything, across the whole window: the views of the app as tabs at the foot (a `Toolbar` of `ToolbarTabs`
-   * with `edge="top"`). Where the frame is the whole screen it keeps clear of the gesture bar, and its height (with the
-   * actions and the footer above it) is written to `--bottom-bar-room`.
+   * Under everything, across the whole window: the places of the app as tabs at the foot (`BottomTabs`, with a
+   * `BottomTab` each; a bar that also holds a tool is a `Toolbar`, and the tabs in it `ToolbarTabs` with `edge="top"`
+   * and `layout="stacked"`). Where the frame is the whole screen it keeps clear of the gesture bar, and its height
+   * (with the actions and the footer above it) is written to `--bottom-bar-room`.
    */
   bottomBar?: React.ReactNode
   /**

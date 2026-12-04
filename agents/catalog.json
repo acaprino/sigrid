@@ -1,6 +1,113 @@
 {
- "about": "The components of @acaprino/sigrid, written from its source by scripts/agents.mjs. Each entry is a level of the package (the main entry holds what does not draw; then `/primitives`, `/components`, `/layout`, `/assemblies`, and the assemblies with an entry of their own): a name is imported from the entry it is listed under. `about` is the comment at the head of a file, `doc` the comment on a component. `props` are the props the toolkit declares; `passesOn` says the component also takes the props of the element or the part it draws. `types` are the object types those props are made of (a column, a notice, an option), with their fields. `also` are the other names the file exports: helpers, constants, types. `fromLibraries` are parts of Ark UI or Base UI the entry hands on unchanged.",
+ "about": "The components and the functions of @acaprino/sigrid, written from its source by scripts/agents.mjs. Each entry is a level of the package (the main entry holds what does not draw; then `/primitives`, `/components`, `/layout`, `/assemblies`, and the assemblies with an entry of their own): a name is imported from the entry it is listed under. `about` is the comment at the head of a file, `doc` the comment on a component. `props` are the props the toolkit declares; `passesOn` says the component also takes the props of the element or the part it draws. `functions` are the functions and the hooks an app calls (what sets its colours, its type, its density, its motion and its sounds is among them), each with how it is called (`call`) and its comment. `types` are the object types those props and arguments are made of (a column, a notice, an option), with their fields. `also` are the other names the file exports: constants, types. `fromLibraries` are parts of Ark UI or Base UI the entry hands on unchanged. `icons` are the names `Icon` draws, all of them. A type that ends in … was cut for length: read it whole in the file named. `sigrid-catalog NAME` (bin/sigrid-catalog.mjs) looks a name up here.",
  "rules": "DESIGN.md",
+ "icons": [
+  "all",
+  "tag",
+  "labels",
+  "more",
+  "notifications",
+  "settings",
+  "account",
+  "appearance",
+  "colors",
+  "layout",
+  "font",
+  "animations",
+  "dateTime",
+  "ai",
+  "importExport",
+  "data",
+  "service",
+  "rename",
+  "changeIcon",
+  "move",
+  "moveUp",
+  "moveDown",
+  "moveLeft",
+  "moveRight",
+  "delete",
+  "newFolder",
+  "folder",
+  "folderOpen",
+  "file",
+  "profile",
+  "structure",
+  "signOut",
+  "now",
+  "focus",
+  "column",
+  "date",
+  "filter",
+  "clearFilter",
+  "threads",
+  "sidebarClose",
+  "sidebarOpen",
+  "print",
+  "download",
+  "upload",
+  "underline",
+  "listOrdered",
+  "quote",
+  "undo",
+  "redo",
+  "inbox",
+  "mail",
+  "check",
+  "minus",
+  "tasks",
+  "clock",
+  "waiting",
+  "history",
+  "send",
+  "archive",
+  "contacts",
+  "mic",
+  "search",
+  "plus",
+  "chevron",
+  "chevronDown",
+  "back",
+  "pin",
+  "attach",
+  "refresh",
+  "reply",
+  "replyAll",
+  "forward",
+  "close",
+  "windowMinimize",
+  "windowMaximize",
+  "windowRestore",
+  "moon",
+  "sun",
+  "link",
+  "bold",
+  "italic",
+  "bulletList",
+  "info",
+  "copy",
+  "pause",
+  "play",
+  "stop",
+  "video",
+  "alert",
+  "error",
+  "code",
+  "branch",
+  "package",
+  "layers",
+  "graph",
+  "gateway",
+  "device",
+  "key",
+  "globe",
+  "external",
+  "terminal",
+  "split",
+  "sliders",
+  "thumbUp",
+  "thumbDown"
+ ],
  "entries": [
   {
    "import": "@acaprino/sigrid",
@@ -8,6 +115,23 @@
     {
      "file": "src/color-theme.ts",
      "about": "A theme from two colours (owner, 2026-11-22: «due colori e poi un accento»): the theme colour sets the buttons, the\nselection, the links and the focus ring; the spot colour is the accent, the one loud colour, kept for the few things\nthat ask for attention now. The grays of the page are the third, quiet colour. The spot is not picked from the whole\nwheel: three colours that go with the theme colour are proposed, from quiet to loud, and the engine then moves each\none until its contrast thresholds hold.",
+     "functions": [
+      {
+       "name": "colorTheme",
+       "call": "(pick: ColorThemePick) => ThemeDef",
+       "doc": "The theme the engine builds a colour theme's tokens from: neutral grays in both schemes and in every tone (the theme has no chroma of its own, and no tone moves a surface; `hue` only turns the user's colours, as in every theme). The sidebar is the ground, a step below the page in both schemes (about 1.07:1 in light and 1.09:1 in dark with the tone as designed); the sheets are a step above the page: pure white in light, and only there, on a near-white page about as light as the catalog's, which does not glare; in dark the catalog's anthracite. The colour is in the buttons and the selection, the spot in what asks for attention; in dark it is lifted to stay brilliant. The lightness values are bound by what the engine derives from them (`startOf` and `tokensFor` in theme-engine.ts). In dark, muted text must hold 4.5:1 on both the raised surfaces and the selection tint. In light the soft background of the accent is the page minus 0.035, and the picked colour must hold 4.5:1 on it to stay the accent as text: a darker page turns more picks to the darker step. A light sidebar below 0.964 turns the label of some mid-tone fills in the default tone."
+      },
+      {
+       "name": "spotOf",
+       "call": "(pick: Pick<ColorThemePick, \"color\" | \"spot\">) => string | undefined",
+       "doc": "The spot colour a pick asks for, as `#rrggbb`, or nothing."
+      },
+      {
+       "name": "spotSuggestions",
+       "call": "(color: string) => Record<SpotKind, string>",
+       "doc": "The three spot colours that go with a theme colour (`#rrggbb`), as `#rrggbb`."
+      }
+     ],
      "types": [
       {
        "name": "ColorThemePick",
@@ -46,26 +170,61 @@
         }
        ]
       }
-     ],
-     "also": [
-      "colorTheme",
-      "spotOf",
-      "spotSuggestions"
      ]
     },
     {
      "file": "src/colors.ts",
      "about": "The eighteen free colors (for what the user colours: a folder, a group, a mark), in hue order (from red to pink). They are medium tints: the color is\nuser data, the same in both themes, so it holds up on both the light and the dark paper. An app that keeps the list\nelsewhere too (on its server) keeps the same hex values there. A color that is already saved never falls out of the list.",
+     "functions": [
+      {
+       "name": "colorHue",
+       "call": "(color: string | null | undefined) => number | null",
+       "doc": "Position `1..18` in the `COLORS` palette if `color` is one of the eighteen hex values, otherwise `null`."
+      },
+      {
+       "name": "markHueAttrs",
+       "call": "(color: string | null | undefined) => { \"data-mark-hue\"?: string; }",
+       "doc": "The attribute that links a palette color to the theme's adaptive `--color-mark-N` token (read as `--mark-dot`)."
+      }
+     ],
      "also": [
       "COLOR_NAMES",
-      "colorHue",
-      "COLORS",
-      "markHueAttrs"
+      "COLORS"
      ]
     },
     {
      "file": "src/density.ts",
      "about": "Density: how tall the controls are, how much side padding they have and how much room a list row takes. Like the\nthemes it is data: the toolkit ships three presets (`DENSITIES`) and an app may pass a definition of its own, or a\npreset with some measures changed (`densityWith`). `applyDensity` writes the measures on an element as CSS variables\n(`--density-*`) and the id as `data-density`; `styles/theme.css` turns them into the tokens the components use\n(`--control-md`, `--pad-md`, `--row-height`…), with `normal` as the value before any script runs and 44px as the\nfloor of every control and row with a coarse pointer.",
+     "functions": [
+      {
+       "name": "applyDensity",
+       "call": "(el: HTMLElement, density: Density) => void",
+       "doc": "Puts a density on an element: its measures as an inline style (`--density-*`) and its id as `data-density`. A value that is neither a preset nor a definition is `normal`; a definition is made safe first (`densityOf`)."
+      },
+      {
+       "name": "densityById",
+       "call": "(id: DensityId) => DensityDef"
+      },
+      {
+       "name": "densityOf",
+       "call": "(density: unknown) => DensityDef",
+       "doc": "The definition behind a choice, made safe: an unknown id is `normal`; in a definition every measure is a whole number inside `DENSITY_LIMITS`, and one that is missing or not a number is `normal`'s."
+      },
+      {
+       "name": "densityVariables",
+       "call": "(density: Density) => Record<string, string>",
+       "doc": "The CSS variables of a density, as an inline style (a preview, or the root)."
+      },
+      {
+       "name": "densityWith",
+       "call": "(base: Density, override: DensityOverride) => DensityDef",
+       "doc": "A base density (a preset or a definition) with some measures changed: an app's own density."
+      },
+      {
+       "name": "isDensityId",
+       "call": "(value: unknown) => value is DensityId"
+      }
+     ],
      "types": [
       {
        "name": "Density",
@@ -160,23 +319,34 @@
       }
      ],
      "also": [
-      "applyDensity",
       "DEFAULT_DENSITY",
       "DENSITIES",
       "DENSITY_LIMITS",
       "DENSITY_VARIABLES",
-      "densityById",
       "DensityId",
-      "densityOf",
-      "densityVariables",
-      "densityWith",
-      "isDensityId",
       "TOUCH_TARGET"
      ]
     },
     {
      "file": "src/harmony.ts",
      "about": "A theme from two colours, and the accents that go with a base colour (owner, 2026-11-22: «due colori: la base, che\ndi suo è il bianco ma si può cambiare, portata sulle tonalità chiarissime, e un accento scelto con i principi della\ncolorimetria, suggerito in automatico»).\n- The base is the page. Whatever colour is chosen, only its hue stays: it is brought to a very light tone (an OKLCH\n  lightness of 0.985 and a chroma of 0.018 at most), so the page is a white with a breath of that colour and the text\n  keeps its contrast. No base, or a gray one, is the neutral white. In dark the same hue is a very dark tone.\n- The accent is what the eye is led by (R2). It is not picked from the whole wheel: from the base's hue the classical\n  harmonies give the hues that go with it, all on one wheel, OKLCH's, where equal turns are equal steps for the eye:\n  the split complement (150° to either side), the complement (180°), the triad (120°), the neighbours (30°) and the\n  base's own hue. Each is drawn at the lightness and saturation of a button, inside what a screen can show.\n- They are ranked. A split complement comes first: it is clearly another colour without the vibration of the exact\n  opposite. A hue that would read as the red of an error is moved out of its room and ranked lower, and one beside\n  the green of success or the amber of a warning loses a little: an accent must never be taken for a status. A hue\n  between yellow and lime loses more: yellow is itself only when it is light, and at the lightness a button needs\n  under its label it turns to olive.\nA white or gray base has no hue to start from: the proposals are then eight hues spread round the wheel, the blue\nfirst. The theme engine then moves every colour until its contrast thresholds hold, as for any theme.",
+     "functions": [
+      {
+       "name": "accentSuggestions",
+       "call": "(base: string | null | undefined) => AccentSuggestion[]",
+       "doc": "The accents that go with a base colour, the best first. Eight at most, none two of which are the same hue to the eye. `recommended` marks the first."
+      },
+      {
+       "name": "duoTheme",
+       "call": "(pick: DuoPick) => OwnTheme",
+       "doc": "The two colours as the engine takes them (`applyTheme`'s `own`, on any theme): the page from the base, and the accent. The sidebar, the sheets, the lines and the ink follow from the page; in dark the base's hue is a very dark tone. Every contrast threshold is the engine's to hold."
+      },
+      {
+       "name": "pageTint",
+       "call": "(base: string | null | undefined) => string",
+       "doc": "The page a base colour gives, in light, as `#rrggbb`: its hue at a very light tone. A colour as saturated as a button leaves a breath of itself on the page; a pale one leaves less; white, a gray or no base is the neutral white."
+      }
+     ],
      "types": [
       {
        "name": "AccentSuggestion",
@@ -237,16 +407,39 @@
       }
      ],
      "also": [
-      "accentSuggestions",
-      "duoTheme",
       "HARMONIES",
-      "Harmony",
-      "pageTint"
+      "Harmony"
      ]
     },
     {
      "file": "src/hues.ts",
      "about": "Tints with a name, and the twelve-step scale of each (owner, 2026-11-24: a colour system like Radix Colors, in the\nthree tones). The names are those of the eighteen free colours (colors.ts): one vocabulary for what the user colours\nand for a theme. Two things are made from a name, and neither changes a colour of a theme that exists:\n- a theme: `namedTheme({ accent: 'blue' })` is a theme definition like any other, which the engine computes with\n  every one of its thresholds;\n- a scale: `hueScale('blue', 'vivid', 'light')` is the tint in twelve steps, by the roles of the 12-step palettes.\n  Steps 1 and 2 are backgrounds, 3 to 5 the backgrounds of a component (at rest, under the pointer, chosen), 6 to 8\n  borders (8 is the border of a control, and holds 3:1), 9 and 10 the fill and the fill under the pointer, 11 and 12\n  text (4.5:1 and 7:1). The three tones are the engine's (Calm, Balanced, Vivid), with its numbers; beside each\n  tint is its gray (`grayScale`), which the page, the lines and the ink are made of.\nThe steps are those the engine's roles sit on: in light the page is step 1 of the gray, the sidebar step 2, the\nlines step 6, the border of a control step 8, the muted ink step 11 and the ink step 12; the accent's soft\nbackground is step 3 of the tone, the selection step 4, the fill step 9, its hover step 10, the accent as text step\n11 and the ink of the selection step 12. In dark the sidebar sits below the page: the sidebar is step 1 and the\npage step 2. The engine does not read its roles from a scale: a scale is for a board, a chart or a picker, and no\npart of the toolkit offers its steps as classes (R2, R10).",
+     "functions": [
+      {
+       "name": "grayScale",
+       "call": "(hue: HueName | null, scheme: ThemeScheme) => HueScale",
+       "doc": "The gray of a tint in twelve steps: its hue at a chroma too low to read as a colour. `null` is the gray with no hue. Step 8 holds 3:1 on steps 1 and 2, step 11 holds 4.5:1 and step 12 7:1 on steps 1 to 5. Pure: same arguments, same result."
+      },
+      {
+       "name": "hueColor",
+       "call": "(hue: HueName) => string",
+       "doc": "The colour a tint is named after, `#rrggbb`: one of the eighteen of `COLORS`."
+      },
+      {
+       "name": "hueScale",
+       "call": "(hue: HueName, tone: TonePreset, scheme: ThemeScheme) => HueScale",
+       "doc": "A tint in twelve steps, in one of the three tones (the engine's: Calm 0.45, Balanced 1 and Vivid 1.7 times the tint's chroma, inside what a screen can show) and in a scheme. Steps 3 to 8 are another colour in each tone, for every tint; the fill and the text of a tint already at the edge of the screen (amber, lime and turquoise in light) are the same in Balanced and in Vivid. Step 8 holds 3:1 on its own steps 1 and 2 and on the gray's; step 9 holds 3:1 on the gray's steps 1 and 2 (the page and the sidebar) and its label 4.5:1 on steps 9 and 10; step 11 holds 4.5:1 on steps 1 to 3 and on the gray's 1 and 2; step 12 holds 7:1 on steps 1 to 5. A tint that is light by nature (amber, lime) gets a darker fill in light, since a fill must be seen on the page. Pure: same arguments, same result."
+      },
+      {
+       "name": "isHueName",
+       "call": "(value: unknown) => value is HueName"
+      },
+      {
+       "name": "namedTheme",
+       "call": "(pick: NamedThemePick) => ThemeDef",
+       "doc": "The theme definition of a theme written by names. The accent is the named colour itself, as the fill (as for a colour the user picks); the engine then holds every threshold, and the tone the user chose moves it like any theme."
+      }
+     ],
      "types": [
       {
        "name": "HueScale",
@@ -311,13 +504,8 @@
       }
      ],
      "also": [
-      "grayScale",
       "HUE_NAMES",
-      "hueColor",
-      "HueName",
-      "hueScale",
-      "isHueName",
-      "namedTheme"
+      "HueName"
      ]
     },
     {
@@ -331,15 +519,38 @@
     {
      "file": "src/internal/app-height.ts",
      "about": "The height of what the person sees, whatever hosts the page: a browser tab with its bars showing or gone, a Custom\nTab, an installed app, a web view, a window half-snapped, with the keyboard open or shut. `100vh` is the height with\nthe browser's bars gone, so a page that fits it still scrolls; `100dvh` follows the bars in most hosts but not in\nall, and never the keyboard. `visualViewport` is what the browser itself says it shows: its height, taken back to\nlayout pixels with its scale (a page pinched in would otherwise read shorter). Where there is no `visualViewport`,\nthe window's height.\n`useAppHeight` writes it in px as `--app-height` on the root (theme.css: `100dvh` until a script writes it, and where\nnone does), and again when the visible area changes (the bars sliding, the keyboard, a rotation, a window resized):\nmany events in one frame are one write. `AppShell` runs it by itself. Any number of parts may run it: they share one\nlistener, and the property goes when the last of them stops. On a server it does nothing.",
+     "functions": [
+      {
+       "name": "useAppHeight",
+       "call": "(on?: boolean) => void",
+       "doc": "Keeps `--app-height` on the root as the height of what the person sees, while `on` (the default) holds."
+      }
+     ],
      "also": [
       "APP_HEIGHT_VAR",
-      "APP_OFFSET_TOP_VAR",
-      "useAppHeight"
+      "APP_OFFSET_TOP_VAR"
      ]
     },
     {
      "file": "src/internal/desktop-guard.ts",
      "about": "What makes a page behave as the window of a program and not as a page in a browser. An app that runs in a window of\nits own (no address bar, no browser around it) calls `useDesktopGuard()` once; in a browser tab it does not.\n- The keys a browser engine keeps for itself do nothing: reload, print, find, history, the page's source, the\n  developer tools, back and forward (with Ctrl, or with Command on a Mac). They are refused in the capture phase and not stopped, so the app's own handler\n  for the same key (Ctrl+F for its search, Ctrl+S in its editor) still runs.\n- The engine's own menu on a right press is refused, except where it is useful: in a field (it offers editing) and\n  over selected text (Copy). An app's own context menu is not touched: it shows its own.\n- The back and forward buttons of a mouse do not navigate.\n- A picture or a link is not dragged out of the window, unless the app made it draggable.\n`ownKeysIn` names the places that run their own keys and menus (a terminal, a code editor): there nothing is refused.\nThe technique is the one Imago's windows use (its `guardDesktop`); this is the toolkit's own writing of it. The\nnative side of the same guard (navigation limited to the app's origin, new windows refused) is the app's host.",
+     "functions": [
+      {
+       "name": "guardDesktop",
+       "call": "(doc: Document, options?: DesktopGuardOptions) => () => void",
+       "doc": "Puts the guard on a document and returns the function that takes it away."
+      },
+      {
+       "name": "isBrowserKey",
+       "call": "({ key, ctrlKey, altKey, metaKey, shiftKey }: Keys, mac?: boolean) => boolean",
+       "doc": "True for a key combination a browser engine acts on by itself. On a Mac (`mac`) the same letters go with the Command key, and history is Command with a square bracket; Command with an arrow moves the caret there and is left alone."
+      },
+      {
+       "name": "useDesktopGuard",
+       "call": "(active?: boolean, options?: DesktopGuardOptions) => void",
+       "doc": "The guard for as long as the component is mounted and `active` is true (an app passes «am I in a window of my own»)."
+      }
+     ],
      "types": [
       {
        "name": "DesktopGuardOptions",
@@ -351,11 +562,6 @@
         }
        ]
       }
-     ],
-     "also": [
-      "guardDesktop",
-      "isBrowserKey",
-      "useDesktopGuard"
      ]
     },
     {
@@ -382,6 +588,32 @@
     {
      "file": "src/internal/drop.ts",
      "about": "What a drag brings in, already read: files, a link or text. Only one, in this order of precedence: a drag with\nfiles and text (an email from Outlook: the file and its subject) is made of files. Several addresses together are\ntext, one per line. Whether a file is an email is decided by whoever receives it.",
+     "functions": [
+      {
+       "name": "limitLabel",
+       "call": "(maxFileBytes: number) => string",
+       "doc": "«50 MB»: the limit in words, rounded to the MiB."
+      },
+      {
+       "name": "overLimitNotice",
+       "call": "(refused: readonly File[], maxFileBytes: number, words?: Words) => string | null",
+       "doc": "The message for whoever tried to add files over the limit: one by its name, several by their number."
+      },
+      {
+       "name": "payloadFromDataTransfer",
+       "call": "(dt: TransferLike) => DropPayload | null"
+      },
+      {
+       "name": "useDropTarget",
+       "call": "(onDrop: (payload: DropPayload) => void) => DropTarget",
+       "doc": "Makes an element a target for drags coming from outside the page. A drag that starts INSIDE the element (the text selected in an input, dragged to another point of the same input) is not a drop from outside: while it lasts the element leaves it to the browser, without `preventDefault` and without calling `onDrop`. An empty drop (nothing readable) does not call `onDrop`. The drop stops here: it does not reach a listener further up the page."
+      },
+      {
+       "name": "withinLimit",
+       "call": "(payload: DropPayload, maxFileBytes: number, words?: Words) => { payload: DropPayload | null; notice: string | null; }",
+       "doc": "Removes the files over the limit from the payload. `payload` is what is left to send (null if nothing is left), `notice` the message for whoever dragged (null if nothing was refused)."
+      }
+     ],
      "types": [
       {
        "name": "AttachPayload",
@@ -448,28 +680,39 @@
       }
      ],
      "also": [
-      "limitLabel",
-      "MAX_FILE_BYTES",
-      "overLimitNotice",
-      "payloadFromDataTransfer",
-      "useDropTarget",
-      "withinLimit"
+      "MAX_FILE_BYTES"
      ]
     },
     {
      "file": "src/internal/edge-scroll.ts",
      "about": "A row that scrolls sideways by itself while something is dragged near its left or right edge.",
-     "also": [
-      "useEdgeAutoScroll"
+     "functions": [
+      {
+       "name": "useEdgeAutoScroll",
+       "call": "(ref: RefObject<HTMLElement | null>) => void",
+       "doc": "While a drag passes within 48px of the left or right edge of the element, it scrolls horizontally: a row with many columns can be reached all the way to the end without letting go of the card."
+      }
      ]
     },
     {
      "file": "src/internal/focus-current.ts",
      "about": "Where the focus goes back to after a view changes or a dialog closes: the content of the frame, or the row a list,\na tree or a table holds as its own (the one Tab reaches: its roving stop); and where it goes when a form is refused:\nits first field in error. An app never looks for these by their attributes; it calls one of these with the region it\nmeans.",
-     "also": [
-      "focusContent",
-      "focusCurrent",
-      "focusInvalid"
+     "functions": [
+      {
+       "name": "focusContent",
+       "call": "() => boolean",
+       "doc": "Puts the focus on the content of the frame (`AppShell`'s main region), without scrolling it. Returns whether there was one."
+      },
+      {
+       "name": "focusCurrent",
+       "call": "(region?: Element | null) => boolean",
+       "doc": "Puts the focus on the row `region` holds as current (a `Tree`, a `DataTable`, a list of rows): the one Tab reaches, else the chosen one. Returns whether there was one. `region` is the element of the list, or one around it; absent, the frame's content, where the list of a view is."
+      },
+      {
+       "name": "focusInvalid",
+       "call": "(region?: Element | null) => boolean",
+       "doc": "Puts the focus on the first field in error under `region`: the first control a `FormField` with an `error` marks invalid (`aria-invalid`), in the order of the page. Call it once the errors are drawn (the frame after they are set), so that the person lands on what to fix and hears its error. Returns whether there was one. `region` is the form, or one element around it; absent, the dialog on top, or else the frame's content."
+      }
      ]
     },
     {
@@ -531,6 +774,23 @@
        ]
       }
      ],
+     "functions": [
+      {
+       "name": "eventToSoundCue",
+       "call": "(event: Pick<InteractionEvent, \"kind\" | \"tone\">) => InteractionSoundCue | null",
+       "doc": "Maps a semantic interaction event to its sound cue, or `null` when that phase stays silent (`start`)."
+      },
+      {
+       "name": "playInteractionSound",
+       "call": "(sound: InteractionSoundName, options?: PlayInteractionSoundOptions) => boolean",
+       "doc": "Plays one short interaction cue through the Web Audio API. Returns `true` when playback is requested, or `false` when silenced or audio is unavailable."
+      },
+      {
+       "name": "useInteractionSound",
+       "call": "({ enabled, volume, respectReducedMotion, kinds, sounds, createContext, samples, onPlaybackError, }?: InteractionSoundOptions) => void",
+       "doc": "Subscribes to the active `InteractionBridge` and plays subtle Web Audio feedback for user interactions. Opt-in (`enabled` defaults to `false`), respects `prefers-reduced-motion` and tab visibility, and rate-limits rapid bursts."
+      }
+     ],
      "types": [
       {
        "name": "PlayInteractionSoundOptions",
@@ -566,16 +826,13 @@
      ],
      "also": [
       "DEFAULT_SOUND_VOLUME",
-      "eventToSoundCue",
       "INTERACTION_SOUND_CUES",
       "InteractionSoundCue",
       "InteractionSoundMap",
       "InteractionSoundOptions",
       "InteractionSoundProps",
       "InteractionSoundSamples",
-      "playInteractionSound",
-      "SOUND_COOLDOWN_MS",
-      "useInteractionSound"
+      "SOUND_COOLDOWN_MS"
      ]
     },
     {
@@ -597,6 +854,33 @@
          "doc": "The subtree connected to this interaction bridge."
         }
        ]
+      }
+     ],
+     "functions": [
+      {
+       "name": "createInteractionBridge",
+       "call": "() => InteractionBridge",
+       "doc": "Creates a standalone `InteractionBridge` store."
+      },
+      {
+       "name": "useInteraction",
+       "call": "() => { emit: (input: InteractionEventInput) => InteractionEvent | null; cue: (target: SigridCueId, source?: InteractionSource) => InteractionEvent | null; trace: () => readonly InteractionEvent[]; bridge: InteractionBridge | null; }",
+       "doc": "Imperative helpers to emit events, trigger a distant cue or read the inspection trace from inside a component."
+      },
+      {
+       "name": "useInteractionBridge",
+       "call": "() => InteractionBridge | null",
+       "doc": "Returns the nearest `InteractionBridge`, or null when no `InteractionProvider` (or `CommandsProvider`) is mounted."
+      },
+      {
+       "name": "useInteractionCue",
+       "call": "(cue: SigridCueId | undefined, onCue: InteractionListener) => void",
+       "doc": "Registers a component as the target of a named `cue` and invokes `onCue` when that cue fires (coalesced within `CUE_COOLDOWN_MS`). Does nothing when `cue` is omitted or no bridge is mounted."
+      },
+      {
+       "name": "useInteractionEvents",
+       "call": "(listener: InteractionListener) => void",
+       "doc": "Subscribes to every semantic interaction event in the nearest `InteractionBridge`. Designed for a shell or app root to route commits with `undo` to notices, trigger optional sound, or forward native feedback once for the whole page."
       }
      ],
      "types": [
@@ -894,7 +1178,6 @@
       }
      ],
      "also": [
-      "createInteractionBridge",
       "CUE_COOLDOWN_MS",
       "INTERACTION_TRACE_LIMIT",
       "InteractionEventInput",
@@ -905,55 +1188,150 @@
       "InteractionTone",
       "SigridBuiltinCommandId",
       "SigridCommandId",
-      "SigridCueId",
-      "useInteraction",
-      "useInteractionBridge",
-      "useInteractionCue",
-      "useInteractionEvents"
+      "SigridCueId"
      ]
     },
     {
      "file": "src/internal/kinds.ts",
      "about": "Kind of an item of the stack.",
+     "functions": [
+      {
+       "name": "kindIcon",
+       "call": "(kind: ItemKind) => Glyph"
+      },
+      {
+       "name": "kindLabel",
+       "call": "(kind: ItemKind, words?: Words) => string",
+       "doc": "The name of a kind, in the words given (`useWords()` in a component); the toolkit's English without them."
+      }
+     ],
      "also": [
       "AttachmentKind",
-      "ItemKind",
-      "kindIcon",
-      "kindLabel"
+      "ItemKind"
      ]
     },
     {
      "file": "src/internal/lines.ts",
      "about": "The text of a capture input as lines: a non-empty line is a thing, spaces at the edges do not count.",
-     "also": [
-      "splitLines"
+     "functions": [
+      {
+       "name": "splitLines",
+       "call": "(draft: string) => string[]",
+       "doc": "The text of a capture input as lines: a non-empty line is a thing, spaces at the edges do not count."
+      }
      ]
     },
     {
      "file": "src/internal/markdown.tsx",
      "about": "A small Markdown of our own, for a title and the notes under it. No dependencies and no `innerHTML`: the text becomes\nReact elements, so a `<script>` written in a note stays text. Links are not opened from here (the app that uses the\npackage does it): they are shown underlined, with the address as a hint.\n\nInline (title and notes): **bold** or __bold__, *italic* or _italic_, ~~strikethrough~~, `code`, [text](url).\nIn blocks (notes only): lines starting with «- », «* » or «1. » (lists), «- [ ] » and «- [x] » (checkboxes, read-only),\n«# » (heading), «> » (quote), a fenced block of code («```lang» to «```», or «~~~»; unclosed it runs to the end, so a\ntext still arriving shows as code from its first line); an empty line separates paragraphs. A «\\*» stays an asterisk.\nThe parser is here; `MarkdownBlocks` (`src/components/markdown-blocks.tsx`) draws the blocks.",
-     "also": [
-      "hasMarkdown",
-      "markdownHeadings",
-      "parseBlocks",
-      "parseInline",
-      "plainText"
+     "functions": [
+      {
+       "name": "hasMarkdown",
+       "call": "(src: string) => boolean",
+       "doc": "True if the text has at least one mark the reader transforms: without one, it is shown as it is."
+      },
+      {
+       "name": "markdownHeadings",
+       "call": "(src: string) => { id: string; text: string; level: 1 | 2 | 3 | 4 | 5 | 6; }[]",
+       "doc": "The headings of a Markdown text, each with the anchor it takes in an article (`MarkdownBlocks variant=\"article\"`): what an `OnThisPage` is given, from the same source."
+      },
+      {
+       "name": "parseBlocks",
+       "call": "(src: string) => MarkdownBlock[]"
+      },
+      {
+       "name": "parseInline",
+       "call": "(src: string) => Inline[]",
+       "doc": "The inline text as a tree: missing closings leave the marks as text, never an error."
+      },
+      {
+       "name": "plainText",
+       "call": "(src: string) => string",
+       "doc": "The text without the inline marks: for accessible names, suggestions and wherever the plain title is needed. Like `InlineMarkdown` it does not touch the block marks: «1. Call» stays «1. Call»."
+      }
      ]
     },
     {
      "file": "src/internal/media.ts",
      "about": "Below this point the sidebar is a drawer or, with the tabs, a page: the same `md` as `theme.css` (860px).",
+     "functions": [
+      {
+       "name": "useMedia",
+       "call": "(query: string) => boolean",
+       "doc": "True if the media query holds now, and updates when it changes. Without `matchMedia` (tests in jsdom, server-side rendering) it is always false: the usual version is drawn, the one for a wide window and a mouse."
+      },
+      {
+       "name": "usePhone",
+       "call": "() => boolean",
+       "doc": "Phone: narrow screen and finger. This is where swipeable rows and capture from the «+» apply."
+      }
+     ],
      "also": [
       "COARSE",
       "NARROW",
-      "SHORT",
-      "useMedia",
-      "usePhone"
+      "SHORT"
      ]
     },
     {
      "file": "src/internal/motion-registry.ts",
      "about": "The registry of the toolkit's movements: the one place that says how long, how far, how big and how often. The times\n(`MOTION_TIMES`), the travel (`MOTION_TRAVEL`), the scales (`MOTION_SCALE`), the resistances, the stagger, the\nfollow-through, the busy times, the two springs and every named movement (`MOVEMENTS`) are written here and nowhere\nelse; the stylesheet's `:root` repeats only the first paint, `motionVariables` (motion.ts) writes the rest on the\nroot, and what moves by script reads them from here. The person's choices (`MotionSettings`: a preset, a movement\nturned off, a keyboard movement turned on, a speed for one movement, a behaviour switched) are resolved here too, so\nan app can offer them with `MotionChoice` and keep them with `applyKeptMotion` (assemblies/motion-commands.tsx). It\nhas no React and loads nothing.",
+     "functions": [
+      {
+       "name": "effectPlays",
+       "call": "(effect: MotionEffect, settings?: MotionSettings) => boolean",
+       "doc": "Whether a behaviour plays under these settings: the person's own choice, or else the preset's."
+      },
+      {
+       "name": "isMotionEffect",
+       "call": "(value: unknown) => value is MotionEffect",
+       "doc": "True for a value that names a behaviour."
+      },
+      {
+       "name": "isMotionPreset",
+       "call": "(value: unknown) => value is MotionPresetName",
+       "doc": "True for a value that names a preset."
+      },
+      {
+       "name": "isMovementName",
+       "call": "(value: unknown) => value is MovementName",
+       "doc": "True for a value that names a movement (one kept by the app between visits)."
+      },
+      {
+       "name": "movementMs",
+       "call": "(name: MovementName, settings?: MotionSettings) => number",
+       "doc": "How long a movement takes under these settings, in milliseconds at the toolkit's own pace: 0 when it does not play. A movement with a spring takes the time of its spring (the calm one when the preset has no bounce)."
+      },
+      {
+       "name": "movementPlays",
+       "call": "(name: MovementName, settings?: MotionSettings) => boolean",
+       "doc": "Whether a movement plays under these settings: it is not turned off, a keyboard one was turned on, and the preset keeps it."
+      },
+      {
+       "name": "movementsOf",
+       "call": "(group: MovementGroup) => MovementName[]",
+       "doc": "The movements of a group, in order."
+      },
+      {
+       "name": "readMotionSettings",
+       "call": "(value: unknown) => MotionSettings",
+       "doc": "Settings read from what an app kept (anything may be there): what is not valid is left out."
+      },
+      {
+       "name": "registryVariables",
+       "call": "(settings?: MotionSettings, pace?: number) => Record<string, string>",
+       "doc": "Everything the stylesheet reads of the registry, as custom properties for the root, for these settings at a pace: the times, the travel, the scales, the stagger and the follow-through, the swing of a refusal, the two springs and the time of every named movement (`--motion-t-<name>`, 0 for one that does not play). The curves are `motionVariables`'."
+      },
+      {
+       "name": "rubberBand",
+       "call": "(distance: number, threshold: number, limit?: number, resistance?: number) => number",
+       "doc": "How a drag past its end shows: up to `threshold` the thing follows the finger one to one; past it, only `resistance` of the extra distance, never farther than `limit` from the start. The sign is kept."
+      },
+      {
+       "name": "springEasing",
+       "call": "(spring?: { stiffness: number; damping: number; mass: number; }) => { ms: number; linear: string; ease: (progress: number) => number; }",
+       "doc": "A spring for CSS and scripts: its sampled easing and the time it takes to come within half a part in a hundred of its end, in milliseconds."
+      }
+     ],
      "types": [
       {
        "name": "MotionPreset",
@@ -1074,10 +1452,6 @@
      "also": [
       "DEFAULT_MOTION_PRESET",
       "DEFAULT_MOTION_SETTINGS",
-      "effectPlays",
-      "isMotionEffect",
-      "isMotionPreset",
-      "isMovementName",
       "MOTION_EFFECTS",
       "MOTION_PRESET_NAMES",
       "MOTION_PRESETS",
@@ -1096,15 +1470,8 @@
       "MOVEMENT_GROUPS",
       "MOVEMENT_NAMES",
       "MovementGroup",
-      "movementMs",
       "MovementName",
-      "movementPlays",
-      "MOVEMENTS",
-      "movementsOf",
-      "readMotionSettings",
-      "registryVariables",
-      "rubberBand",
-      "springEasing"
+      "MOVEMENTS"
      ]
     },
     {
@@ -1138,6 +1505,73 @@
          "required": true
         }
        ]
+      }
+     ],
+     "functions": [
+      {
+       "name": "applyMotionFeel",
+       "call": "(next: Partial<MotionFeel>, root?: HTMLElement | null) => MotionFeel",
+       "doc": "Chooses how the toolkit moves, for the whole page: the curve, the pace, or both (what is not given stays as it is). What moves by script reads it at each movement, and what moves by the stylesheet reads the variables written on the document root. It turns nothing on: `MotionProvider animated` (or a part's `animated`) does. An app calls it in its entry file with what the user chose, as it does `applyTheme`; `MotionProvider` calls it for its `ease` and `pace`."
+      },
+      {
+       "name": "applyMotionSettings",
+       "call": "(next: Partial<MotionSettings>, root?: HTMLElement | null) => MotionSettings",
+       "doc": "Chooses which movements play, for the whole page: a preset, the movements turned off, the movements of the keyboard turned on, the speed of single ones (what is not given stays as it is). Like `applyMotionFeel` it turns nothing on: `MotionProvider animated` does. An app calls it in its entry file with what the user kept (`applyKeptMotion` does)."
+      },
+      {
+       "name": "isMotionEase",
+       "call": "(value: unknown) => value is MotionEase",
+       "doc": "True for a value that names a curve (one kept by the app between visits)."
+      },
+      {
+       "name": "loadMotion",
+       "call": "() => Promise<Impl | null>",
+       "doc": "Loads the chunk with Motion (only once). It never rejects: if the chunk does not arrive it resolves `null` and forgets the attempt, so the next request tries again; meanwhile the components stay without animations, without remounting anything."
+      },
+      {
+       "name": "motionFeel",
+       "call": "() => MotionFeel",
+       "doc": "The feel in use."
+      },
+      {
+       "name": "motionSettings",
+       "call": "() => MotionSettings",
+       "doc": "The settings in use. The same object until they change."
+      },
+      {
+       "name": "motionVariables",
+       "call": "(of: MotionFeel, chosen?: MotionSettings) => Record<string, string>",
+       "doc": "The CSS variables the stylesheet's own movements read (theme.css), for a feel and for the settings in use: the curves of the feel, and the registry's times, travel, scales and springs at its pace."
+      },
+      {
+       "name": "moveMs",
+       "call": "(name: MovementName) => number",
+       "doc": "How long a named movement takes now, in milliseconds, at the pace in use: its time in the registry, 0 for one the settings turn off (a movement of the keyboard is off until the person turns it on)."
+      },
+      {
+       "name": "moves",
+       "call": "(name: MovementName) => boolean",
+       "doc": "True if the settings let a named movement play."
+      },
+      {
+       "name": "onMotionChange",
+       "call": "(listener: () => void) => () => void",
+       "doc": "Calls `listener` when the feel or the settings change; returns what stops it. For `useSyncExternalStore`."
+      },
+      {
+       "name": "preloadMotion",
+       "call": "() => Promise<boolean>",
+       "doc": "For the client: call it when the user turns animations on (or at startup, with the setting already on), so the chunk is already here at the first action and the first render does not remount anything. Resolves `true` when Motion is ready, `false` if the chunk did not arrive (it is retried on the next request). It never rejects."
+      },
+      {
+       "name": "useMotion",
+       "call": "(animated?: boolean) => Impl | null",
+       "doc": "The chunk with Motion when the local or inherited preference is enabled and reduced motion is off, otherwise `null`: with `null` the component renders exactly the usual DOM."
+      },
+      {
+       "name": "useMotionSettings",
+       "call": "() => MotionSettings",
+       "doc": "The settings in use, for a part that draws them (the settings page, the gallery): it draws again when they change."
       }
      ],
      "types": [
@@ -1361,35 +1795,32 @@
       }
      ],
      "also": [
-      "applyMotionFeel",
-      "applyMotionSettings",
       "DEFAULT_MOTION_FEEL",
-      "isMotionEase",
-      "loadMotion",
       "MOTION_EASE_NAMES",
       "MOTION_EASES",
       "MOTION_PACE",
       "MOTION_SPRING",
-      "MotionEase",
-      "motionFeel",
-      "motionSettings",
-      "motionVariables",
-      "moveMs",
-      "moves",
-      "onMotionChange",
-      "preloadMotion",
-      "useMotion",
-      "useMotionSettings"
+      "MotionEase"
      ]
     },
     {
      "file": "src/internal/overlay.ts",
      "about": "True for a press on the bar of a window (`TitleBar`). In a desktop frame the overlays open under the bar, so a\npress on it is outside them: but the user is moving or minimizing the window, not leaving the dialog.",
+     "functions": [
+      {
+       "name": "ignoreToasts",
+       "call": "<E extends Event>(next?: (event: E) => void) => (event: E) => void",
+       "doc": "For the `onInteractOutside` of a modal window: a click on a notice (or focus arriving there) does not close it. The notice sits outside the window but the window was not «left»: the user is just undoing the last action. The caller's handler, if there is one, speaks first and can decide."
+      },
+      {
+       "name": "restoreFocus",
+       "call": "<E extends Event>(next?: (event: E) => void, restoreFocusTo?: RefObject<HTMLElement | null> | undefined) => (event: E) => void",
+       "doc": "For the `onCloseAutoFocus` of a window opened from state (without a `Trigger` that can take focus back): first the caller's handler, which can decide (`preventDefault`); otherwise, focus goes to `restoreFocusTo`. Without either of the two, the window's own return of focus remains (`SheetContent`: the element that had it before opening)."
+      }
+     ],
      "also": [
       "BACKDROP",
       "BOTTOM_BAR_ROOM_VAR",
-      "ignoreToasts",
-      "restoreFocus",
       "SHEET_TOASTS_ROOM",
       "TOASTS_ATTR",
       "TOASTS_LAYER",
@@ -1417,8 +1848,12 @@
        ]
       }
      ],
-     "also": [
-      "usePortalContainer"
+     "functions": [
+      {
+       "name": "usePortalContainer",
+       "call": "() => HTMLElement | undefined",
+       "doc": "The element the overlays mount into; `undefined` is the page's body, the primitives' default."
+      }
      ]
     },
     {
@@ -1432,6 +1867,13 @@
     {
      "file": "src/internal/swipe-pages.ts",
      "about": "Moving between a few pages of one flow with a sideways swipe: the hook behind the pages of a `PillBar`. It draws\nnothing; the app gives it the element of the page and the area a finger swipes on.",
+     "functions": [
+      {
+       "name": "useSwipePages",
+       "call": "<Id extends string>({ ids, value, onValueChange, animated, disabled }: SwipePagesOptions<Id>) => SwipePages",
+       "doc": "A sideways swipe on the page moves to the page beside it, and the page follows the finger from the first sideways pixel (a page that jumps when the finger lifts feels stiff). Let go past a quarter of the width, or flicked, it is the next page, which glides in from that side; let go before, it comes back; a side with no page only gives a little. A page chosen another way (a press on the bar) glides in from its side too. Only `transform` and `opacity` move, written on the element and taken off at rest, so what is `fixed` or `sticky` inside the page is laid out as always. A finger that starts on a strip that scrolls sideways (`data-scroll-x`), on a row that swipes, in a field or on anything marked `data-swipe-own` keeps its gesture: the page does not move."
+      }
+     ],
      "types": [
       {
        "name": "SwipePages",
@@ -1485,32 +1927,54 @@
         }
        ]
       }
-     ],
-     "also": [
-      "useSwipePages"
      ]
     },
     {
      "file": "src/internal/tag-color.ts",
      "about": "The colors of a user's labels (tags): eight background/ink pairs per scheme in `theme.css` (`--tag-1-*` …\n`--tag-8-*`), picked from the label's name, so the same name has the same color everywhere and on every device,\nwithout an extra datum. The chips of the labels field (`ChipsInput.tsx`) use them, and so can an app's own label pills.",
+     "functions": [
+      {
+       "name": "tagColorAttrs",
+       "call": "(name: string) => { \"data-tag-hue\": string; }",
+       "doc": "The color attribute of a label: `theme.css` derives `--tag-bg` and `--tag-ink` from it (no inline style). The chips of `ChipsInput.tsx` use it, together with `TAG_COLOR`."
+      },
+      {
+       "name": "tagHue",
+       "call": "(name: string) => number",
+       "doc": "The color (1…8) of a label, from its name: case, spaces at the sides and the at sign do not count. 32-bit FNV-1a on the name in NFC: stable across devices and versions. Do not change it: every label would change color."
+      }
+     ],
      "also": [
       "TAG_COLOR",
       "TAG_HUES",
-      "TAG_PILL",
-      "tagColorAttrs",
-      "tagHue"
+      "TAG_PILL"
      ]
     },
     {
      "file": "src/lib/utils.ts",
      "about": "",
-     "also": [
-      "cn"
+     "functions": [
+      {
+       "name": "cn",
+       "call": "(...inputs: ClassValue[]) => string"
+      }
      ]
     },
     {
      "file": "src/palette.ts",
      "about": "Palettes from one base colour (owner, 2026-11-20: \"selezionando un colore di base deve in automatico creare una\npalette complementare + accento, e far scegliere solo tra 3 combinazioni\"). Material Color Utilities finds the hues\nthat go with the colour (its complement by temperature, its tertiary); the theme engine then builds the theme from\nthem, so every contrast threshold holds as for the catalogue's themes. Two mood colours set the theme, the accent\nmakes it the user's.",
+     "functions": [
+      {
+       "name": "palettePick",
+       "call": "(value: unknown) => PalettePick | null",
+       "doc": "A palette read from anywhere (a saved value): only a real colour and a real combination pass."
+      },
+      {
+       "name": "paletteTheme",
+       "call": "(pick: PalettePick) => ThemeDef",
+       "doc": "The theme the engine builds a palette's tokens from. In light it stands on the bright ladder (`ThemeDef.light`), as the baseline and the colour themes do, so every theme the toolkit builds shares its page, sidebar and sheets."
+      }
+     ],
      "types": [
       {
        "name": "PalettePick",
@@ -1531,14 +1995,27 @@
      ],
      "also": [
       "PALETTE_COMBOS",
-      "PaletteCombo",
-      "palettePick",
-      "paletteTheme"
+      "PaletteCombo"
      ]
     },
     {
      "file": "src/theme-catalog.ts",
      "about": "The shape of a theme definition, and the fonts. The toolkit ships no themes: each app passes its own definitions\nand the engine (theme-engine.ts) derives every colour from them, guaranteeing the contrast\nthresholds. Four things make a theme: the tint of the grays (`hue`) and how strong it is (`chroma`), the accent\n(saturation and hue) and the sidebar: `tenue` (light, the tone of the app's ground), `scura` (a near-black, almost\nneutral column in both schemes) or `piena` (in the theme's colour, with the selected item solid). Optional: a strong\n`fill`, a `second` colour for the selection, or a curated palette's own `surfaces`.",
+     "functions": [
+      {
+       "name": "isThemeRadii",
+       "call": "(value: unknown) => value is ThemeRadii"
+      },
+      {
+       "name": "isThemeShape",
+       "call": "(value: unknown) => value is ThemeShape"
+      },
+      {
+       "name": "themeDark",
+       "call": "(value: unknown) => ThemeDark | null",
+       "doc": "The dark parameters read from anywhere (a saved value): only what is valid and not the default stays; with nothing left, there are none."
+      }
+     ],
      "types": [
       {
        "name": "FontDef",
@@ -1825,20 +2302,121 @@
       "DISPLAY_FONT",
       "FontId",
       "FONTS",
-      "isThemeRadii",
-      "isThemeShape",
       "PaletteProfile",
       "SHAPE_RADII",
       "SidebarKind",
       "SYSTEM_FONT",
       "THEME_SHAPES",
-      "themeDark",
       "ThemeShape"
      ]
     },
     {
      "file": "src/theme-engine.ts",
      "about": "The theme engine: a theme definition (its shape is in theme-catalog.ts; the app brings its own themes), in light or in\ndark, gives the values of all the `--color-*` tokens and of the shape variables. The starting lightness values are those of the approved sketch\n(design/bozzetti/lista-attivita.html, `coloriDi`), the same for every theme: that is why every theme reads the same. The colors\nare computed in OKLCH, brought back to sRGB by reducing chroma, and the contrast is guaranteed in the computation, on the final\nhex values: a color below the threshold is darkened on light backgrounds and lightened on dark ones until\nit gets there. Fixed, never from the theme: the destructive red and the status colours.\nThe solid button (`primary`) is the accent as a fill: in light it coincides with the accent as text, in dark it is a\nsolid and deeper tone of the accent with light text, while the accent as text (`accent`) stays light.\nA theme with a strong accent (`fill` in its definition) has a fill of its own, vivid, in both schemes: its label is the\nlight or the dark one, whichever reads better on it, and the accent as text stays a separate, readable tone.",
+     "functions": [
+      {
+       "name": "activeOf",
+       "call": "(c: Oklch) => Oklch",
+       "doc": "A fill while pressed: one clear tactile step beyond `hoverOf`, so touchdown is immediate and opaque instead of fading through `opacity-90`. Near-black fills lighten further so the press still reads."
+      },
+      {
+       "name": "apca",
+       "call": "(text: string, bg: string) => number",
+       "doc": "How well a text reads on a background, as the eye judges it: APCA's lightness contrast (APCA-W3 0.1.9), as |Lc|, from 0 to about 106. It is here beside the WCAG ratio because the ratio alone misleads on a fill: it rates dark words on a saturated mid tone above white ones (black on a violet 5.5:1, white on an orange 4.6:1) where the eye says the opposite (|Lc| 40 against 76). The ratio stays the floor the norm asks for; this is the second reading."
+      },
+      {
+       "name": "contrast",
+       "call": "(a: string, b: string) => number",
+       "doc": "WCAG contrast ratio between two `#rrggbb`."
+      },
+      {
+       "name": "fillLabel",
+       "call": "(fill: Oklch, lightLabel?: Oklch) => Oklch",
+       "doc": "Universal label polarity for any filled surface: dark ink iff `start` already reads with dark ink (`DARK_POLARITY_LC`), otherwise `lightLabel`. Same rule in light and dark, for primaries, spots, scales and per-component colours."
+      },
+      {
+       "name": "fit",
+       "call": "(c: Oklch) => Oklch",
+       "doc": "Reduces chroma until the color exists in sRGB, with the same lightness and the same hue."
+      },
+      {
+       "name": "fromHex",
+       "call": "(hex: string) => Oklch"
+      },
+      {
+       "name": "hoverOf",
+       "call": "(c: Oklch) => Oklch",
+       "doc": "A fill under the pointer: a step darker. A fill that is nearly black has no room to darken (a step down from it cannot be seen): it lightens instead, by a step that can (the owner, 2026-11-23: the solid button must answer the pointer in every theme)."
+      },
+      {
+       "name": "isAccentColor",
+       "call": "(value: unknown) => value is string",
+       "doc": "A color the user may choose as accent: `#rrggbb`."
+      },
+      {
+       "name": "isSpotKind",
+       "call": "(value: unknown) => value is SpotKind"
+      },
+      {
+       "name": "labelReads",
+       "call": "(label: string, fill: string) => boolean",
+       "doc": "Whether a label reads on a filled surface: APCA |Lc| >= 65 and WCAG >= 3:1."
+      },
+      {
+       "name": "luminance",
+       "call": "(hex: string) => number",
+       "doc": "WCAG relative luminance of a `#rrggbb`."
+      },
+      {
+       "name": "over",
+       "call": "(fg: string, bg: string, alpha: number) => string",
+       "doc": "`fg` with opacity `alpha` over `bg`, like a class with `/50`."
+      },
+      {
+       "name": "ownTheme",
+       "call": "(value: unknown) => OwnTheme | null",
+       "doc": "The user's own theme read from anywhere (a saved value): only what is valid stays, and without an accent there is none."
+      },
+      {
+       "name": "presetTone",
+       "call": "(preset: TonePreset) => ThemeTone | null",
+       "doc": "The tone a preset saves; Vivid is the default, so it saves none."
+      },
+      {
+       "name": "solveFill",
+       "call": "(start: Oklch, opts?: { readonly lightLabel?: Oklch; readonly darkGrounds?: readonly string[]; readonly hover?: boolean; }) => { readonly c: Oklch; readonly on: string; readonly moved: boolean; }",
+       "doc": "Solves a filled surface with a label using the universal polarity rule (`fillLabel`) and `labelReads`. Moves away from the chosen label only as far as rest (and optionally hover) needs; never pushes a fill towards its own label. When `darkGrounds` are provided (dark scheme), lifts very dark fills just enough to clear 3:1 against those surfaces while preserving `labelReads`."
+      },
+      {
+       "name": "solveMark",
+       "call": "(start: Oklch, dir: -1 | 1, backgrounds: readonly string[], lightLabel?: Oklch) => { readonly c: Oklch; readonly on: string; readonly moved: boolean; }",
+       "doc": "Solves a borderless accent graphic (`accent-mark`, own-color marks) that must stand out at >= 3:1 against every background AND carry a readable checkmark or switch thumb (`on`, >= 3:1 on the mark) using `fillLabel`."
+      },
+      {
+       "name": "themeTokens",
+       "call": "(theme: ThemeDef, scheme: ThemeScheme, own?: OwnTheme | string | null, tone?: ThemeTone | null) => ThemeTokens",
+       "doc": "The colors and the shape of a theme in a scheme, as the theme is or with the user's own choices on top (`own`: an `OwnTheme`, or just an accent as `#rrggbb`; anything else is ignored) and in the tone they chose (`tone`: more or less saturated, lighter or darker). Pure: same arguments, same result."
+      },
+      {
+       "name": "themeTone",
+       "call": "(value: unknown) => ThemeTone | null",
+       "doc": "A tone read from anywhere (a saved value): only what is valid stays; with nothing chosen, there is none (the default tone)."
+      },
+      {
+       "name": "toHex",
+       "call": "(c: Oklch) => string"
+      },
+      {
+       "name": "tokensFor",
+       "call": "(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone | null, custom?: boolean) => ThemeTokens",
+       "doc": "The computation behind `themeTokens`, for any theme definition as it is, without the user's own colors merged in: any of the three sidebars, the light one (`tenue`), the dark column (`scura`) or the solid one (`piena`). `custom`: the definition already carries the user's own colors. Exported by the package, for an app that builds its theme definitions itself (a palette from one colour does, in `applyTheme`)."
+      },
+      {
+       "name": "tonePresetOf",
+       "call": "(tone: ThemeTone | null) => TonePreset",
+       "doc": "The preset closest to a saved tone, a finer choice saved by an older version included."
+      }
+     ],
      "types": [
       {
        "name": "Oklch",
@@ -1887,7 +2465,7 @@
         },
         {
          "name": "sidebar",
-         "type": "\"theme\" | \"light\" | \"dark\"",
+         "type": "\"light\" | \"dark\" | \"theme\"",
          "doc": "The sidebar. Default: the theme's."
         }
        ]
@@ -1938,7 +2516,7 @@
        "fields": [
         {
          "name": "intensity",
-         "type": "\"soft\" | \"theme\" | \"bright\" | \"faded\" | \"vivid\"",
+         "type": "\"vivid\" | \"soft\" | \"theme\" | \"bright\" | \"faded\"",
          "doc": "Absent: `DEFAULT_TONE_INTENSITY`. `theme` is a choice of its own: as the theme was designed."
         },
         {
@@ -1950,50 +2528,69 @@
       }
      ],
      "also": [
-      "activeOf",
-      "apca",
-      "contrast",
       "DARK_POLARITY_LC",
       "DEFAULT_TONE_INTENSITY",
       "DEFAULT_TONE_LIGHT",
-      "fillLabel",
-      "fit",
       "FIXED",
-      "fromHex",
-      "hoverOf",
-      "isAccentColor",
-      "isSpotKind",
       "LABEL_LC",
       "LABEL_WCAG",
-      "labelReads",
-      "luminance",
-      "over",
       "OWN_BACKGROUNDS",
       "OWN_SECONDS",
       "OWN_SIDEBARS",
       "OWN_TINTS",
-      "ownTheme",
-      "presetTone",
-      "solveFill",
-      "solveMark",
       "SPOT_KINDS",
       "SpotKind",
       "STATUS",
       "ThemeScheme",
-      "themeTokens",
-      "themeTone",
-      "toHex",
-      "tokensFor",
       "TONE_INTENSITIES",
       "TONE_LIGHTS",
       "TONE_PRESETS",
-      "TonePreset",
-      "tonePresetOf"
+      "TonePreset"
      ]
     },
     {
      "file": "src/themes.ts",
      "about": "The theme and the font on an element: how a choice (a theme definition in a scheme, with its own colours, a tone or a\npalette; a font) becomes CSS variables and attributes. Parametric: the app passes its own theme definitions. The\nblocks of `styles/theme.css` carry `BASE_THEME` for the first paint before the app sets its chosen theme.",
+     "functions": [
+      {
+       "name": "applyFont",
+       "call": "(el: HTMLElement, font: FontId) => void",
+       "doc": "Puts a font on an element through `--font-sans` and `data-font`. The default clears the element's override. The first paint uses Instrument Sans from the stylesheet."
+      },
+      {
+       "name": "applyHeadingFont",
+       "call": "(el: HTMLElement, font: FontId | null, weight?: HeadingWeight) => void",
+       "doc": "Puts a font on the titles of an element (`Heading`, the `font-heading` class): `--font-heading`, its weight in `--font-heading-weight` and `data-font-heading`. Passing `null` clears the overrides so titles use the inherited heading role, which defaults to the interface font at 500. An explicit font can use 400, 500 or 600."
+      },
+      {
+       "name": "applyTheme",
+       "call": "(el: HTMLElement, pick: ThemePick) => void",
+       "doc": "Puts a theme in a scheme on an element: the color and shape variables as an inline style, and the attributes (`data-theme`, `data-scheme` and the shape ones). On the document root it also updates the browser bar's color (`<meta name=\"theme-color\">`) with the paper."
+      },
+      {
+       "name": "copyTheme",
+       "call": "(from: HTMLElement, to: HTMLElement) => void",
+       "doc": "Copies the theme, font and density of one element onto another (separate windows copy those of the main one)."
+      },
+      {
+       "name": "fontById",
+       "call": "(id: FontId) => FontDef"
+      },
+      {
+       "name": "isFontId",
+       "call": "(value: unknown) => value is FontId"
+      },
+      {
+       "name": "themeVariables",
+       "call": "(pick: ThemePick) => Record<string, string>",
+       "doc": "The CSS variables of a theme in a scheme, as an inline style (the picker's thumbnails, or the root)."
+      },
+      {
+       "name": "toneHasEffect",
+       "call": "(pick: Omit<ThemePick, \"tone\">) => boolean",
+       "doc": "True if the tone changes a colour of this theme, in this scheme, by an amount an eye can see. A theme with no hue (the gray baseline) keeps every colour of the interface in every tone, and its data colours move by a few units of 255: the three tones look the same. An app that offers the tone as a choice asks this first, so it never shows three previews that are one and the same."
+      }
+     ],
      "types": [
       {
        "name": "ThemePick",
@@ -2028,21 +2625,13 @@
       }
      ],
      "also": [
-      "applyFont",
-      "applyHeadingFont",
-      "applyTheme",
       "BASE_THEME",
-      "copyTheme",
       "FONT_VARIABLE",
-      "fontById",
       "HEADING_FONT_VARIABLE",
       "HEADING_WEIGHT_VARIABLE",
       "HeadingWeight",
-      "isFontId",
       "THEME_ATTRIBUTES",
-      "THEME_VARIABLES",
-      "themeVariables",
-      "toneHasEffect"
+      "THEME_VARIABLES"
      ]
     },
     {
@@ -2064,6 +2653,18 @@
          "required": true
         }
        ]
+      }
+     ],
+     "functions": [
+      {
+       "name": "useWords",
+       "call": "() => Words",
+       "doc": "The words in use here."
+      },
+      {
+       "name": "withWords",
+       "call": "(base: Words, override: WordsOverride | undefined) => Words",
+       "doc": "`base` with the words of `override` in their place."
       }
      ],
      "types": [
@@ -2660,9 +3261,7 @@
      ],
      "also": [
       "CalendarSpan",
-      "DEFAULT_WORDS",
-      "useWords",
-      "withWords"
+      "DEFAULT_WORDS"
      ]
     }
    ]
@@ -2680,7 +3279,7 @@
        "props": [
         {
          "name": "name",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | (string & {}) | \"layout\" | \"focus\" | \"graph\" | \"bold\" | \"colors\" | \"date\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | (string & {}) | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" …",
          "required": true
         },
         {
@@ -2690,10 +3289,16 @@
        ]
       }
      ],
+     "functions": [
+      {
+       "name": "isIconName",
+       "call": "(value: unknown) => value is IconName",
+       "doc": "True for a value that names an icon (a name that comes from data, as a sidebar item's `icon`)."
+      }
+     ],
      "also": [
       "ICON_NAMES",
-      "IconName",
-      "isIconName"
+      "IconName"
      ]
     },
     {
@@ -2792,6 +3397,13 @@
        ]
       }
      ],
+     "functions": [
+      {
+       "name": "initials",
+       "call": "(name: string) => string",
+       "doc": "The first letter of the first and of the last word («Ada Lovelace» → «AL»); one word gives one letter."
+      }
+     ],
      "types": [
       {
        "name": "AvatarGroupItem",
@@ -2818,8 +3430,7 @@
      ],
      "also": [
       "AvatarGroupProps",
-      "AvatarProps",
-      "initials"
+      "AvatarProps"
      ]
     },
     {
@@ -2846,9 +3457,14 @@
        "passesOn": true
       }
      ],
+     "functions": [
+      {
+       "name": "badgeVariants",
+       "call": "(props?: (ConfigVariants<{ variant: { default: string; secondary: string; destructive: string; outline: string; ghost: string; link: string; }; }> & ClassProp) | undefined) => string"
+      }
+     ],
      "also": [
-      "BadgeTone",
-      "badgeVariants"
+      "BadgeTone"
      ]
     },
     {
@@ -2940,9 +3556,14 @@
        "passesOn": true
       }
      ],
+     "functions": [
+      {
+       "name": "buttonVariants",
+       "call": "(props?: (ConfigVariants<{ variant: { default: string; destructive: string; outline: string; secondary: string; ghost: string; link: string; }; size: { default: string; xs: string; sm: string; lg: string; icon: string; \"icon-xs\": string; \"icon-sm\": string; \"icon-lg\": string; inline: string; }; }> & ClassProp) | undefi…"
+      }
+     ],
      "also": [
       "ButtonProps",
-      "buttonVariants",
       "QUIET_CHIP"
      ]
     },
@@ -3206,7 +3827,7 @@
         },
         {
          "name": "tone",
-         "type": "\"neutral\" | \"accent\" | \"success\" | \"warning\" | \"danger\" | \"spot\"",
+         "type": "\"spot\" | \"neutral\" | \"accent\" | \"success\" | \"warning\" | \"danger\"",
          "doc": "The state it marks, where there is no `color`: `neutral` (the default), `accent`, `success`, `warning`, `danger`; `spot` is the theme's second colour, for what asks for attention now and is not a status."
         }
        ]
@@ -4033,7 +4654,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | (string & {}) | \"layout\" | \"focus\" | \"graph\" | \"bold\" | \"colors\" | \"date\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | (string & {}) | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" …",
          "doc": "One of Sigrid's icons, drawn in the box while the picture loads and when it fails. Without it the box is empty, at the same size."
         },
         {
@@ -5258,8 +5879,14 @@
        ]
       }
      ],
+     "functions": [
+      {
+       "name": "safeThumbnail",
+       "call": "(src: string | null | undefined) => string | null",
+       "doc": "The string if it is an acceptable thumbnail (`data:image/jpeg;base64,…` or `data:image/png;base64,…`), otherwise null."
+      }
+     ],
      "also": [
-      "safeThumbnail",
       "ThumbnailProps"
      ]
     },
@@ -5685,10 +6312,16 @@
        ]
       }
      ],
+     "functions": [
+      {
+       "name": "calendarWords",
+       "call": "(words: ToolkitWords) => Words",
+       "doc": "The names Ark's parts take, from the toolkit's words. A day is named by its full date («Saturday, November 7, 2026»), in the field's locale."
+      }
+     ],
      "also": [
       "CALENDAR_WORDS",
-      "CalendarProps",
-      "calendarWords"
+      "CalendarProps"
      ]
     },
     {
@@ -6134,7 +6767,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"graph\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
          "doc": "Its icon, by one of Sigrid's names; without one the row keeps the empty slot (R6)."
         },
         {
@@ -6171,7 +6804,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"graph\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
          "doc": "Its icon, by one of Sigrid's names; without one the row keeps the empty slot (R6)."
         },
         {
@@ -6226,7 +6859,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"graph\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…"
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…"
         },
         {
          "name": "disabled",
@@ -6594,6 +7227,23 @@
        "passesOn": true
       }
      ],
+     "functions": [
+      {
+       "name": "dayPicks",
+       "call": "(words?: Words[\"date\"], now?: Date) => DatePick[]",
+       "doc": "The usual quick choices of a date field: today, tomorrow and this weekend (its Saturday, or today once the weekend is on). `now` is the device's own date; the names are the toolkit's words unless an app passes its own."
+      },
+      {
+       "name": "pastRangePicks",
+       "call": "(words?: Words[\"date\"], now?: Date) => DateRangePick[]",
+       "doc": "Past-facing quick choices of a range field (analytics, logs, reports): today, last 7/30 days, this month, last month and this year."
+      },
+      {
+       "name": "rangePicks",
+       "call": "(words?: Words[\"date\"], now?: Date) => DateRangePick[]",
+       "doc": "The usual quick choices of a range field: this weekend (what is left of it, once it is on) and the next seven days, today included."
+      }
+     ],
      "types": [
       {
        "name": "DatePick",
@@ -6652,10 +7302,7 @@
      "also": [
       "DateFieldProps",
       "DateRangeFieldProps",
-      "DateTimeFieldProps",
-      "dayPicks",
-      "pastRangePicks",
-      "rangePicks"
+      "DateTimeFieldProps"
      ]
     },
     {
@@ -7606,6 +8253,13 @@
        ]
       }
      ],
+     "functions": [
+      {
+       "name": "frameRect",
+       "call": "(fit: \"fill\" | \"contain\", box: { width: number; height: number; }, picture: { width: number; height: number; }) => { x: number; y: number; width: number; height: number; }",
+       "doc": "Where a picture of `width` by `height` goes in a box, in CSS pixels."
+      }
+     ],
      "types": [
       {
        "name": "FramePoint",
@@ -7677,7 +8331,6 @@
      "also": [
       "FrameKeyEvent",
       "FramePointerEvent",
-      "frameRect",
       "FrameSource",
       "FrameSurfaceProps",
       "FrameWheelEvent"
@@ -8202,7 +8855,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"graph\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
          "required": true,
          "doc": "Icon name from Sigrid's icon set (`delete`, `archive`, `check`…)."
         },
@@ -8596,7 +9249,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"graph\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
          "doc": "The icon before the title: one of Sigrid's names. `key` by default."
         },
         {
@@ -9307,7 +9960,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"graph\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
          "doc": "An icon that tells what kind of request it is; none for most."
         }
        ]
@@ -9473,8 +10126,12 @@
        ]
       }
      ],
-     "also": [
-      "markdownHeadings"
+     "functions": [
+      {
+       "name": "markdownHeadings",
+       "call": "(src: string) => { id: string; text: string; level: 1 | 2 | 3 | 4 | 5 | 6; }[]",
+       "doc": "The headings of a Markdown text, each with the anchor it takes in an article (`MarkdownBlocks variant=\"article\"`): what an `OnThisPage` is given, from the same source."
+      }
      ]
     }
    ]
@@ -9558,7 +10215,7 @@
         {
          "name": "bottomBar",
          "type": "React.ReactNode",
-         "doc": "Under everything, across the whole window: the views of the app as tabs at the foot (a `Toolbar` of `ToolbarTabs` with `edge=\"top\"`). Where the frame is the whole screen it keeps clear of the gesture bar, and its height (with the actions and the footer above it) is written to `--bottom-bar-room`."
+         "doc": "Under everything, across the whole window: the places of the app as tabs at the foot (`BottomTabs`, with a `BottomTab` each; a bar that also holds a tool is a `Toolbar`, and the tabs in it `ToolbarTabs` with `edge=\"top\"` and `layout=\"stacked\"`). Where the frame is the whole screen it keeps clear of the gesture bar, and its height (with the actions and the footer above it) is written to `--bottom-bar-room`."
         },
         {
          "name": "desktop",
@@ -9743,6 +10400,18 @@
        ]
       }
      ],
+     "functions": [
+      {
+       "name": "appShellLayout",
+       "call": "(width: number, steps?: AppShellSteps) => AppShellLayout",
+       "doc": "The layout for a width of the frame, with the recommended steps or an app's own."
+      },
+      {
+       "name": "useAppShell",
+       "call": "() => AppShellLayout",
+       "doc": "The layout of the frame around: an app reads it to show the button that opens the sidebar only where the sidebar is a drawer. Outside an `AppShell` it is the wide layout."
+      }
+     ],
      "types": [
       {
        "name": "AppShellSteps",
@@ -9767,10 +10436,8 @@
      ],
      "also": [
       "APP_SHELL_STEPS",
-      "appShellLayout",
       "AppShellProps",
-      "InspectorProps",
-      "useAppShell"
+      "InspectorProps"
      ]
     },
     {
@@ -9951,7 +10618,7 @@
         },
         {
          "name": "tone",
-         "type": "\"neutral\" | \"accent\" | \"success\" | \"warning\" | \"danger\" | \"spot\"",
+         "type": "\"spot\" | \"neutral\" | \"accent\" | \"success\" | \"warning\" | \"danger\"",
          "doc": "A state of the document, as an 8px dot after its title: `accent` for changes not saved yet, `danger` for a save that failed. A dot is never the only sign (R2): the tab's name or what it shows says it in words."
         },
         {
@@ -10215,7 +10882,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"graph\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
          "doc": "Optional Sigrid icon before the label."
         },
         {
@@ -11470,8 +12137,14 @@
        ]
       }
      ],
+     "functions": [
+      {
+       "name": "brandInitial",
+       "call": "(name: string) => string",
+       "doc": "The first letter of a name, in capitals: what the mark shows. The same on every machine, whatever its language."
+      }
+     ],
      "also": [
-      "brandInitial",
       "ToolbarBrandProps",
       "ToolbarButtonProps",
       "ToolbarGroupProps",
@@ -11718,6 +12391,22 @@
        ]
       }
      ],
+     "functions": [
+      {
+       "name": "stateText",
+       "call": "(state: AttachmentState, maxFileBytes: number, words?: Words) => string | null",
+       "doc": "The state in calm words; null for a ready attachment (or a text-only one)."
+      },
+      {
+       "name": "summarize",
+       "call": "(input: AttachmentMarksInput) => AttachmentSummary"
+      },
+      {
+       "name": "typedUrl",
+       "call": "(value: string) => string | null",
+       "doc": "An address typed by hand: `example.com/x` becomes `https://example.com/x`; only http and https. Null if it is not one."
+      }
+     ],
      "types": [
       {
        "name": "AttachmentMarksInput",
@@ -11821,10 +12510,7 @@
      ],
      "also": [
       "AttachmentsSectionProps",
-      "AttachmentState",
-      "stateText",
-      "summarize",
-      "typedUrl"
+      "AttachmentState"
      ]
     },
     {
@@ -12162,7 +12848,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"graph\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
          "doc": "One of Sigrid's icons, drawn while the logo loads, or in its place."
         }
        ]
@@ -12499,11 +13185,21 @@
        ]
       }
      ],
+     "functions": [
+      {
+       "name": "carouselVisibleCards",
+       "call": "(active: number, total: number, layout: CardCarouselLayout, loop: boolean) => VisibleCard[]",
+       "doc": "Computes the distinct visible card indices and visual slots for a carousel layout without duplicating keys when `total` is small (1 or 2 cards)."
+      },
+      {
+       "name": "resolveCarouselIndex",
+       "call": "(next: number, total: number, loop: boolean) => number",
+       "doc": "Clamps or wraps an index against `total` items."
+      }
+     ],
      "also": [
       "CardCarouselLayout",
-      "CardCarouselProps",
-      "carouselVisibleCards",
-      "resolveCarouselIndex"
+      "CardCarouselProps"
      ]
     },
     {
@@ -12786,6 +13482,18 @@
        ]
       }
      ],
+     "functions": [
+      {
+       "name": "filterCommands",
+       "call": "(commands: readonly Command[], text: string) => Command[]",
+       "doc": "The commands that hold every word of the text, in their own order."
+      },
+      {
+       "name": "useCommandKey",
+       "call": "(onPress: () => void, key?: string) => void",
+       "doc": "Calls back on Ctrl+K (Cmd+K on a Mac), the key every app of the suite opens its palette with, wherever the focus is. `key` names another letter. The browser's own use of the key is taken over while the app is mounted."
+      }
+     ],
      "types": [
       {
        "name": "Command",
@@ -12853,9 +13561,7 @@
       }
      ],
      "also": [
-      "CommandPaletteProps",
-      "filterCommands",
-      "useCommandKey"
+      "CommandPaletteProps"
      ]
     },
     {
@@ -12903,6 +13609,33 @@
          "doc": "Its name for screen readers. Absent: the toolkit's words («Keys»)."
         }
        ]
+      }
+     ],
+     "functions": [
+      {
+       "name": "formatKeys",
+       "call": "(keys: string, mac?: boolean, names?: KeyNames) => string",
+       "doc": "A key as written («Ctrl+Shift+T») in the words of the system it runs on and of the app's language: «Ctrl Shift T», or «Cmd Shift T» on a Mac. `names` are the toolkit's words for the keys held (`useWords().keys`)."
+      },
+      {
+       "name": "useCommand",
+       "call": "(command: CommandDeclaration) => void",
+       "doc": "Declares a command for as long as the component is mounted. The declaration of the latest render is the one that runs and is listed, so `when` and `run` can follow the app's state."
+      },
+      {
+       "name": "useCommandPalette",
+       "call": "() => { open: boolean; setOpen: (open: boolean) => void; }",
+       "doc": "The palette's open state, for a button that opens it (in a title bar) or an app that opens it itself."
+      },
+      {
+       "name": "useCommands",
+       "call": "() => readonly (CommandDeclaration & { shortcut: string | undefined; })[]",
+       "doc": "The commands declared now, in their order, available or not, each key in the words of the system: for a palette or a list of keys."
+      },
+      {
+       "name": "useInteractionUndo",
+       "call": "(options?: InteractionUndoOptions) => InteractionUndoState",
+       "doc": "Connects `commit` events carrying `undo` on the interaction bridge to a LIFO undo history (up to `max`, default 10) and registers the `Z` shortcut outside text fields (`UNDO_COMMAND`, R12). Sigrid draws no notices itself: the shell or app supplies `onOffer` and `onConsumed` to connect its own `Toasts` or notice stack."
       }
      ],
      "types": [
@@ -13116,15 +13849,10 @@
      ],
      "also": [
       "CommandsProviderProps",
-      "formatKeys",
       "KeyHintsProps",
       "PALETTE_COMMAND",
       "UNDO_COMMAND",
-      "UNDO_STACK_MAX",
-      "useCommand",
-      "useCommandPalette",
-      "useCommands",
-      "useInteractionUndo"
+      "UNDO_STACK_MAX"
      ]
     },
     {
@@ -13272,6 +14000,13 @@
     {
      "file": "src/assemblies/kept-sound.ts",
      "about": "The sound preferences shared by the root listener and sound settings, kept under one storage key per app.",
+     "functions": [
+      {
+       "name": "useKeptSound",
+       "call": "(storageKey: string) => [KeptSound, (next: Partial<KeptSound>) => void]",
+       "doc": "Keeps the sound choice in local storage and synchronizes readers using the same key. Sound starts disabled."
+      }
+     ],
      "types": [
       {
        "name": "KeptSound",
@@ -13294,9 +14029,6 @@
         }
        ]
       }
-     ],
-     "also": [
-      "useKeptSound"
      ]
     },
     {
@@ -13747,6 +14479,13 @@
        ]
       }
      ],
+     "functions": [
+      {
+       "name": "radioArrows",
+       "call": "(e: KeyboardEvent<HTMLDivElement>) => void",
+       "doc": "The arrow keys move focus and choose, as in a radio group, and Home and End reach the first and the last option, as in `RadioGroup`; Tab enters the group on the chosen option. For a group whose options are not all of one kind (cards, a pill beside swatches), which the toolkit's `RadioGroup` cannot hold; a group of swatches alone is a `RadioGroup` (`Swatches`, the theme colour of `ColorMatch`)."
+      }
+     ],
      "types": [
       {
        "name": "BaseColorText",
@@ -13952,13 +14691,29 @@
      ],
      "also": [
       "MOTION_SPEED_STEPS",
-      "MotionSpeedStep",
-      "radioArrows"
+      "MotionSpeedStep"
      ]
     },
     {
      "file": "src/assemblies/motion-commands.tsx",
      "about": "How the interface moves, kept by the person (owner, 2026-12-02): the same in every app of the suite, as the scheme is.\nA person chooses whether the interface moves at all, a preset (premium, calm, quiet), the curve and the pace, and,\nin the choice's «Advanced» fold, each movement of the registry (`MOVEMENTS`) on its own. The app calls\n`applyKeptMotion` in its entry file, before React renders, so what was kept is on the root as soon as that script\nruns; `useKeptMotion` inside the app reads the same choice (and reaches the other pages and tabs that keep it under\nthe same key); `useMotionCommands` puts the presets in the palette, in a group of their own, each with its icon (R6).\nThe choice is the app's `animated`: `<MotionProvider animated={kept.enabled}>` (off by default, README, «Motion»).\nA value kept that is not valid is left out (`readMotionSettings`); where the browser gives no storage the choice\nholds in the page, until it is closed.",
+     "functions": [
+      {
+       "name": "applyKeptMotion",
+       "call": "(options: KeptMotionOptions) => KeptMotion",
+       "doc": "Puts the kept choice on the document's root (`applyMotionFeel`, `applyMotionSettings`) and says it: for the app's entry file, before React renders, so what was kept is on the root as soon as that script runs. Without a document (a server) it puts nothing and says what the app starts with. Pass its `enabled` to `MotionProvider`'s `animated`."
+      },
+      {
+       "name": "useKeptMotion",
+       "call": "(options: KeptMotionOptions) => [kept: KeptMotion, change: (next: Partial<KeptMotion>) => void]",
+       "doc": "The choice kept under the key, and a function that changes it: a change is kept, put on the page and sent to the other hooks of the document and to the other pages of the app that keep it under the same key. Hand `kept` and `change` to `MotionChoice`, and `kept.enabled` to `MotionProvider`'s `animated`."
+      },
+      {
+       "name": "useMotionCommands",
+       "call": "(options: KeptMotionOptions) => void",
+       "doc": "Declares the presets in the registry of commands (`CommandsProvider`), in a group of their own where the hook is called: no motion, and each preset (premium, calm, quiet), the one in use checked. A preset turns motion on if it was off and keeps what the person turned off on its own. Call it with the same options as `useKeptMotion`."
+      }
+     ],
      "types": [
       {
        "name": "KeptMotion",
@@ -14007,11 +14762,6 @@
         }
        ]
       }
-     ],
-     "also": [
-      "applyKeptMotion",
-      "useKeptMotion",
-      "useMotionCommands"
      ]
     },
     {
@@ -14467,6 +15217,128 @@
     {
      "file": "src/assemblies/schedule-model.ts",
      "about": "Pure date arithmetic and layout model for `Schedule`: single-day timed events, all-day events and multi-day\nspanning events across month, week, day, agenda and timeline views. Uses local ISO date strings (`YYYY-MM-DD` and\n`YYYY-MM-DDTHH:mm`) with UTC calendar math so DST transitions never shift a day or a multi-day span.",
+     "functions": [
+      {
+       "name": "addDays",
+       "call": "(isoDate: string, days: number) => string",
+       "doc": "Adds `days` (positive or negative) to an ISO date string."
+      },
+      {
+       "name": "addMonths",
+       "call": "(isoDate: string, months: number) => string",
+       "doc": "Adds `months` (positive or negative) to an ISO date, clamping day to the target month's length."
+      },
+      {
+       "name": "buildAgendaDays",
+       "call": "<T extends ScheduleEvent>(fromDate: string, days: number, events: readonly T[]) => ScheduleAgendaDay<T>[]",
+       "doc": "Builds chronological per-day buckets for Agenda view across `[fromDate, fromDate + days - 1]`. Multi-day events appear on each day they cover with `dayIndex` and `totalDays`."
+      },
+      {
+       "name": "dayOfWeek",
+       "call": "(isoDate: string) => number",
+       "doc": "Day of week (`0` Sunday .. `6` Saturday) for an ISO date."
+      },
+      {
+       "name": "diffDays",
+       "call": "(startIso: string, endIso: string) => number",
+       "doc": "Signed day difference `endIso - startIso` (`0` for the same day)."
+      },
+      {
+       "name": "formatISODate",
+       "call": "(year: number, month: number, day: number) => string",
+       "doc": "Formats numeric calendar parts into `YYYY-MM-DD`."
+      },
+      {
+       "name": "formatMinutes",
+       "call": "(minutes: number) => string",
+       "doc": "Formats minutes from midnight (`0..1440`) as `HH:mm`."
+      },
+      {
+       "name": "isMultiDayEvent",
+       "call": "(event: ScheduleEvent) => boolean",
+       "doc": "True when an event covers more than one calendar day."
+      },
+      {
+       "name": "isSpanEvent",
+       "call": "(event: ScheduleEvent) => boolean",
+       "doc": "True when an event is all-day or spans multiple days (rendered as a horizontal span bar)."
+      },
+      {
+       "name": "layoutDayTimedEvents",
+       "call": "<T extends ScheduleEvent>(date: string, events: readonly T[], startHour?: number, endHour?: number) => ScheduleTimedPlacement<T>[]",
+       "doc": "Packs single-day timed events on `date` into side-by-side non-overlapping columns within `[startHour, endHour]`."
+      },
+      {
+       "name": "layoutMonthWeek",
+       "call": "<T extends ScheduleEvent>(dates: readonly string[], events: readonly T[], maxRows?: number) => ScheduleMonthWeekLayout<T>",
+       "doc": "Computes spanning bars and per-day single-event buckets with overflow counts for one Month week row."
+      },
+      {
+       "name": "layoutTimelineRows",
+       "call": "<T extends ScheduleEvent>(dates: readonly string[], rows: readonly ScheduleRow[], events: readonly T[], rowOf?: ((event: T) => string | null | undefined) | undefined) => ScheduleTimelineRow<T>[]",
+       "doc": "Lays the events of Timeline view out on its rows across consecutive `dates`: every event is one bar on the row `rowOf` names (`event.row` when absent), packed into non-overlapping lanes. An event within one day covers that day; an all-day event covers its days whole. Events that name no row of `rows` go on one trailing row whose `row` is `null`, present only when there are such events (or when `rows` is empty)."
+      },
+      {
+       "name": "layoutWeekSpans",
+       "call": "<T extends ScheduleEvent>(dates: readonly string[], events: readonly T[]) => ScheduleSpanPlacement<T>[]",
+       "doc": "Packs spanning (all-day and multi-day) events into non-overlapping horizontal lanes for a row of consecutive dates (7 days in Month or Week view, 1 day in Day view)."
+      },
+      {
+       "name": "monthWeeks",
+       "call": "(isoDate: string, weekStart?: 0 | 1) => string[][]",
+       "doc": "The 5 or 6 seven-day weeks covering the calendar month of `isoDate`."
+      },
+      {
+       "name": "normalizeScheduleEvent",
+       "call": "<T extends ScheduleEvent>(event: T) => ScheduleNormalizedEvent<T> | null",
+       "doc": "Normalizes a `ScheduleEvent` into concrete local start/end dates and minute bounds. Returns `null` if `start` is not a valid ISO date or date-time."
+      },
+      {
+       "name": "parseScheduleDate",
+       "call": "(value: string | null | undefined) => ScheduleDateParts | null",
+       "doc": "Parses `YYYY-MM-DD` and validates that it is a real Gregorian calendar date."
+      },
+      {
+       "name": "parseScheduleDateTime",
+       "call": "(value: string | null | undefined) => { date: string; minutes: number | null; } | null",
+       "doc": "Parses `YYYY-MM-DD` or `YYYY-MM-DDTHH:mm` into a validated date and optional minute offset."
+      },
+      {
+       "name": "resizeEventEnd",
+       "call": "(event: ScheduleEvent, newEndMinutes: number, minMinutes?: number) => { start: string; end: string; }",
+       "doc": "Computes new `{ start, end }` ISO strings when resizing the end of a single-day timed event."
+      },
+      {
+       "name": "shiftDateByView",
+       "call": "(isoDate: string, view: ScheduleView, direction: -1 | 1, agendaDays?: number, timelineDays?: number | undefined) => string",
+       "doc": "Moves the active anchor date one step backward or forward for the active view. Timeline view steps by `timelineDays`, or by a month when it is absent."
+      },
+      {
+       "name": "shiftEventToDate",
+       "call": "(event: ScheduleEvent, targetDate: string, targetMinutes?: number | null) => { start: string; end: string; }",
+       "doc": "Computes new `{ start, end }` ISO strings when moving an event to `targetDate` (and optional `targetMinutes` for timed single-day events), preserving the event's original span or duration."
+      },
+      {
+       "name": "startOfWeek",
+       "call": "(isoDate: string, weekStart?: 0 | 1) => string",
+       "doc": "First ISO date of the week containing `isoDate`, starting on `weekStart` (`0` Sun or `1` Mon)."
+      },
+      {
+       "name": "timelineDates",
+       "call": "(isoDate: string, days?: number | undefined) => string[]",
+       "doc": "The consecutive ISO dates Timeline view shows: the whole calendar month of `isoDate`, or `days` dates from `isoDate` when a number is given."
+      },
+      {
+       "name": "todayISODate",
+       "call": "(now?: Date) => string",
+       "doc": "Local today as `YYYY-MM-DD`."
+      },
+      {
+       "name": "weekDays",
+       "call": "(isoDate: string, weekStart?: 0 | 1) => string[]",
+       "doc": "The seven consecutive ISO dates of the week containing `isoDate`."
+      }
+     ],
      "types": [
       {
        "name": "ScheduleAgendaDay",
@@ -14983,32 +15855,8 @@
       }
      ],
      "also": [
-      "addDays",
-      "addMonths",
-      "buildAgendaDays",
-      "dayOfWeek",
-      "diffDays",
-      "formatISODate",
-      "formatMinutes",
-      "isMultiDayEvent",
-      "isSpanEvent",
-      "layoutDayTimedEvents",
-      "layoutMonthWeek",
-      "layoutTimelineRows",
-      "layoutWeekSpans",
-      "monthWeeks",
-      "normalizeScheduleEvent",
-      "parseScheduleDate",
-      "parseScheduleDateTime",
-      "resizeEventEnd",
       "ScheduleEventTone",
-      "ScheduleView",
-      "shiftDateByView",
-      "shiftEventToDate",
-      "startOfWeek",
-      "timelineDates",
-      "todayISODate",
-      "weekDays"
+      "ScheduleView"
      ]
     },
     {
@@ -15195,6 +16043,18 @@
     {
      "file": "src/assemblies/scheme-commands.tsx",
      "about": "Light, dark and the system's look as three commands of the registry, the same in every app of the suite (owner,\n2026-11-23): the person chooses the scheme from the palette, and no app writes commands or theme code for it. The app\ncalls `useSchemeCommands` inside its `CommandsProvider` with its look (its theme, and the user's tone or own colours\nwhen it has them) and the key of the browser's storage the choice is kept under. The three commands sit in a group of\ntheir own («Look», `useWords().scheme`), each with its icon (R6) and a name that stands alone without the heading\n(«Light theme»: a screen reader says the row, not the group); the one in use is checked. Choosing one puts the theme\nin that scheme on the document's root at once (`applyTheme`) and keeps it. The pages and the tabs that keep the choice\nunder the same key follow it, and the system's choice, the default, follows `prefers-color-scheme` while the page is\nopen. A value kept that is not light, dark or the system's is the system's. The storage is the answer whenever it can\nbe read; only where the browser gives no storage at all does a choice hold in the page, until it is closed.\n`applyKeptScheme`, called in the app's entry before React renders, puts the kept choice on the root as soon as that\nscript runs. On a server nothing reads the browser's storage: the choice is the system's, drawn light. After Imago's\n`mountApp`, whose palette had the same commands.",
+     "functions": [
+      {
+       "name": "applyKeptScheme",
+       "call": "(options: SchemeCommandsOptions) => SchemeState",
+       "doc": "Puts the kept choice on the document's root (`applyTheme`) and says it: for the app's entry file, before React renders, so the scheme kept is on the root as soon as that script runs (what the page painted before it is the stylesheet's, in the system's scheme). Without `matchMedia` the system's choice is light; without a document (a server) it puts nothing and says the system's choice, drawn light."
+      },
+      {
+       "name": "useSchemeCommands",
+       "call": "(options: SchemeCommandsOptions) => SchemeState",
+       "doc": "Declares light, dark and the system's look in the registry (`CommandsProvider`), in a group of their own where the hook is called, each with its icon, the one in use checked, and keeps the app's look on the document's root in the scheme chosen. Give the theme, the tone and the own colours as the same objects at every render (a constant, or `useMemo`): a new one puts the theme again. It says the choice and the scheme drawn, for a part that draws in the scheme (a preview, or the frame of the window the app runs in: README, «Light, dark and the system's look»)."
+      }
+     ],
      "types": [
       {
        "name": "SchemeState",
@@ -15214,10 +16074,8 @@
       }
      ],
      "also": [
-      "applyKeptScheme",
       "SchemeChoice",
-      "SchemeCommandsOptions",
-      "useSchemeCommands"
+      "SchemeCommandsOptions"
      ]
     },
     {
@@ -15395,12 +16253,12 @@
         },
         {
          "name": "leftIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"graph\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
          "doc": "The icons of the two buttons. Default the two arrows."
         },
         {
          "name": "rightIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"graph\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…"
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…"
         },
         {
          "name": "layout",
@@ -15809,12 +16667,12 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | (string & {}) | \"layout\" | \"focus\" | \"graph\" | \"bold\" | \"colors\" | \"date\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | (string & {}) | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" …",
          "doc": "A meaning of Sigrid's icons (`folder`, `file`…); a name Sigrid does not draw is an empty slot. In a tree where some rows have one, a row without keeps an empty slot (R6)."
         },
         {
          "name": "openIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | (string & {}) | \"layout\" | \"focus\" | \"graph\" | \"bold\" | \"colors\" | \"date\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | (string & {}) | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" …",
          "doc": "The icon of a branch while it is open (`folderOpen` for a `folder`). Absent: `icon`, open or closed."
         },
         {
@@ -15857,6 +16715,13 @@
     {
      "file": "src/assemblies/use-dictation.ts",
      "about": "The browser's microphone and speech recognition, as what `Dictation` draws: `<Dictation {...useDictation()} />`.\nWhile it listens it reads the level of the voice a few times a second (Web Audio's analyser on the microphone's\nstream) and, where the browser turns speech into text (the Web Speech API: Chrome, Edge, Safari), it adds the words\nas they settle to `text` and holds the ones still changing in `interim`. Where it does not (Firefox, an embedded\npage on some systems), the level and the time still run and `supported.speech` is false: the app then sends\n`stream` to its own transcription and writes the words with `setText`. Nothing here draws, and nothing is recorded\nor sent by the hook itself: the stream ends when it stops, and when the component leaves.",
+     "functions": [
+      {
+       "name": "useDictation",
+       "call": "({ lang, transcribe, keep }?: UseDictationOptions) => DictationState",
+       "doc": "The browser's microphone and speech recognition, as the props of `Dictation`."
+      }
+     ],
      "types": [
       {
        "name": "DictationState",
@@ -15953,9 +16818,6 @@
         }
        ]
       }
-     ],
-     "also": [
-      "useDictation"
      ]
     },
     {
@@ -16068,6 +16930,93 @@
     {
      "file": "src/assemblies/workspace-model.ts",
      "about": "The tree of a workspace and what is done to it (`Workspace` draws it): panes in a split tree, each leaf a group of\ntabs. Plain data, so an app keeps it, saves it as JSON and restores it; every function here is pure and gives back a\nnew tree, or the very same one when there is nothing to change, so an app can tell by `===` whether to save.\n- A `split` puts its children side by side (`horizontal`: the first at the start of the line) or one under the other\n  (`vertical`), each as wide or as tall as its `weight` is of all of them. Weights are ratios, not pixels.\n- A `tabs` is a group: its tabs in order and the one chosen (`activeId`, null with no tabs). The ids of the groups and\n  of the tabs are the app's, and each is unique in the tree.\n- The tree is always normal (`normalizeWorkspace`): no group is empty unless it is the only one, no split has a single\n  child or a child that splits the same way (it is folded in), every weight is a positive number, every group names a\n  tab that is in it. Each function that changes the tree gives it back normal.\n- Where a tab goes is a `WorkspaceDrop`: into a group at a slot, or to an edge of a group, which divides that group\n  and puts the tab in a new one beside it. The same value is what a drop of the pointer and a key of the keyboard say.\n- Geometry is in fractions of the whole workspace (`layoutWorkspace`): the groups' boxes, the sashes between them and\n  the nearest group in a direction, so the drawing, the drop targets and the keyboard read one source.",
+     "functions": [
+      {
+       "name": "activateWorkspaceTab",
+       "call": "<T extends WorkspaceTab>(tree: WorkspaceNode<T>, tabId: string) => WorkspaceNode<T>",
+       "doc": "The tab chosen in its group."
+      },
+      {
+       "name": "addWorkspaceTab",
+       "call": "<T extends WorkspaceTab>(tree: WorkspaceNode<T>, groupId: string, tab: T, index?: number) => WorkspaceNode<T>",
+       "doc": "A tab added to a group at a slot (the end by default) and chosen. A tab whose id is already in the tree, or a group that is not, leaves the tree as it is."
+      },
+      {
+       "name": "closeWorkspaceTab",
+       "call": "<T extends WorkspaceTab>(tree: WorkspaceNode<T>, tabId: string) => WorkspaceNode<T>",
+       "doc": "A tab taken out. If it was the one shown, the one that takes its place is; a group left with no tab goes (the last one stays, empty)."
+      },
+      {
+       "name": "emptyWorkspace",
+       "call": "<T extends WorkspaceTab = WorkspaceTab>(id?: string) => WorkspaceTabs<T>",
+       "doc": "A tree of one group with no tabs: where a workspace starts."
+      },
+      {
+       "name": "findWorkspaceGroup",
+       "call": "<T extends WorkspaceTab>(tree: WorkspaceNode<T>, groupId: string) => WorkspaceTabs<T> | null",
+       "doc": "A group by its id, or null."
+      },
+      {
+       "name": "findWorkspaceTab",
+       "call": "<T extends WorkspaceTab>(tree: WorkspaceNode<T>, tabId: string) => { group: WorkspaceTabs<T>; tab: T; index: number; } | null",
+       "doc": "A tab by its id, with the group that holds it and its place there; null when no group has it."
+      },
+      {
+       "name": "layoutWorkspace",
+       "call": "<T extends WorkspaceTab>(tree: WorkspaceNode<T>) => WorkspaceLayout",
+       "doc": "The boxes of the groups and the sashes of a tree, in fractions of the workspace."
+      },
+      {
+       "name": "moveWorkspaceTab",
+       "call": "<T extends WorkspaceTab>(tree: WorkspaceNode<T>, tabId: string, drop: WorkspaceDrop) => WorkspaceNode<T>",
+       "doc": "A tab moved: into a group at a slot, or to an edge of a group. A move that changes nothing (the tab where it already is, or the only tab of a group to an edge of its own group) gives the same tree. A slot is the one the strip shows, so it counts the tab itself while it is in the group: in a group of three the slots are 0 to 3, and 3 is the end."
+      },
+      {
+       "name": "normalizeWorkspace",
+       "call": "<T extends WorkspaceTab>(tree: WorkspaceNode<T>) => WorkspaceNode<T>",
+       "doc": "The tree made normal, and the very same tree when it already is. Repairs what an app's saved data can lack: a tab that appears twice stays where it is first met; a group names a tab it has (the first when it names none, null with no tabs); an empty group goes, unless it is the only one; a weight that is not a positive number takes the mean of the others (all of them 1 when the weights do not match the children); a split of one child is the child, and a child that divides the same way is folded in, its weights scaled to the share it had."
+      },
+      {
+       "name": "resizeWorkspace",
+       "call": "<T extends WorkspaceTab>(tree: WorkspaceNode<T>, path: WorkspacePath, weights: readonly number[]) => WorkspaceNode<T>",
+       "doc": "The weights of the split at a path replaced. Anything that is not one positive number for each child leaves the tree as it is."
+      },
+      {
+       "name": "shiftWorkspaceWeights",
+       "call": "(weights: readonly number[], boundary: number, delta: number, extent: number, minimums?: readonly number[]) => number[]",
+       "doc": "The weights after the line between the children `boundary` and `boundary + 1` moves by `delta` px, in a split that is `extent` px long. The two children keep at least `minimums` px each (by child); where both cannot, the weights stay. The sum of the weights does not change, and the other children do not move."
+      },
+      {
+       "name": "splitWorkspaceGroup",
+       "call": "<T extends WorkspaceTab>(tree: WorkspaceNode<T>, groupId: string, edge: WorkspaceEdge, group: WorkspaceTabs<T>) => WorkspaceNode<T>",
+       "doc": "A new group, `group`, put beside the group `groupId` at an edge of it: the group is divided there (or, when its parent already divides that way, the new one is one more child, and takes half of the room the group had). A group that is empty or whose id is in the tree, or a group not found, leaves the tree as it is."
+      },
+      {
+       "name": "workspaceGroups",
+       "call": "<T extends WorkspaceTab>(tree: WorkspaceNode<T>) => WorkspaceTabs<T>[]",
+       "doc": "Every group, in the order they are drawn: from the start and the top."
+      },
+      {
+       "name": "workspaceMinimum",
+       "call": "<T extends WorkspaceTab>(node: WorkspaceNode<T>, direction: WorkspaceDirection, least: number) => number",
+       "doc": "The least a node takes along a direction, in px, when each group takes at least `least`: the sum along its own direction, the widest of its children across it."
+      },
+      {
+       "name": "workspaceNeighbor",
+       "call": "<T extends WorkspaceTab>(tree: WorkspaceNode<T>, groupId: string, edge: WorkspaceEdge) => string | null",
+       "doc": "The group nearest to a group in a direction, or null. Nearest is the one whose box touches the group's side on that side and shares the most of it, which is where an arrow key goes. `edge` follows the line of reading: `end` is the right in English."
+      },
+      {
+       "name": "workspaceNodeAt",
+       "call": "<T extends WorkspaceTab>(tree: WorkspaceNode<T>, path: WorkspacePath) => WorkspaceNode<T> | null",
+       "doc": "The node at a path: the root for `[]`, or null where the path leaves the tree."
+      },
+      {
+       "name": "workspaceZone",
+       "call": "(x: number, y: number) => \"center\" | WorkspaceEdge",
+       "doc": "The share of a group's body (as fractions of it, from its start and top) that a point is in: the middle of it joins the group, a side divides the group there."
+      }
+     ],
      "types": [
       {
        "name": "WorkspaceDrop",
@@ -16267,7 +17216,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"graph\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…"
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…"
         },
         {
          "name": "color",
@@ -16311,26 +17260,9 @@
       }
      ],
      "also": [
-      "activateWorkspaceTab",
-      "addWorkspaceTab",
-      "closeWorkspaceTab",
-      "emptyWorkspace",
-      "findWorkspaceGroup",
-      "findWorkspaceTab",
-      "layoutWorkspace",
-      "moveWorkspaceTab",
-      "normalizeWorkspace",
-      "resizeWorkspace",
-      "shiftWorkspaceWeights",
-      "splitWorkspaceGroup",
       "WorkspaceDirection",
       "WorkspaceEdge",
-      "workspaceGroups",
-      "workspaceMinimum",
-      "workspaceNeighbor",
-      "workspaceNodeAt",
-      "WorkspacePath",
-      "workspaceZone"
+      "WorkspacePath"
      ]
     },
     {
@@ -16591,6 +17523,13 @@
        ]
       }
      ],
+     "functions": [
+      {
+       "name": "nextSort",
+       "call": "(now: DataSort, column: string) => DataSort",
+       "doc": "What a press on a heading asks for: up, then down, then the rows as they were given."
+      }
+     ],
      "types": [
       {
        "name": "DataColumn",
@@ -16704,8 +17643,7 @@
       }
      ],
      "also": [
-      "DataTableProps",
-      "nextSort"
+      "DataTableProps"
      ]
     }
    ]
@@ -16941,8 +17879,14 @@
        ]
       }
      ],
+     "functions": [
+      {
+       "name": "moveItem",
+       "call": "<Item>(items: readonly Item[], from: number, to: number) => Item[]",
+       "doc": "`items` with the one at `from` moved to `to`."
+      }
+     ],
      "also": [
-      "moveItem",
       "ReorderListProps"
      ]
     }
@@ -17028,6 +17972,13 @@
        ]
       }
      ],
+     "functions": [
+      {
+       "name": "emailProblem",
+       "call": "(draft: EmailDraft) => \"noRecipient\" | \"badAddress\" | null",
+       "doc": "Why a draft cannot be sent: it has nobody to go to, or one of its addresses is not one. `null` when it can."
+      }
+     ],
      "types": [
       {
        "name": "EmailDraft",
@@ -17064,7 +18015,6 @@
      ],
      "also": [
       "EmailComposerProps",
-      "emailProblem",
       "EMPTY_EMAIL"
      ]
     },
@@ -17128,8 +18078,12 @@
     {
      "file": "src/internal/email.ts",
      "about": "What an address of mail looks like, for the parts that take one (a message being written, a form to sign in).\nOnly its shape: whether the address exists is the server's to say.",
-     "also": [
-      "isEmailAddress"
+     "functions": [
+      {
+       "name": "isEmailAddress",
+       "call": "(value: string) => boolean",
+       "doc": "True for a text shaped as an address (`name@domain.tld`)."
+      }
      ]
     }
    ]
@@ -17291,6 +18245,18 @@
        ]
       }
      ],
+     "functions": [
+      {
+       "name": "layoutGraph",
+       "call": "(graph: Graph, shown: readonly string[], direction: \"right\" | \"down\", compact?: boolean) => Map<string, { x: number; y: number; }>",
+       "doc": "The place of each thing in sight, by ranks: the top left corner of its box, in px. Each box has the thing's size (`width`, `height`, or the canvas's); the places the app may give (`x`, `y`) are not read here. Only `child` lines make the ranks."
+      },
+      {
+       "name": "visibleGraph",
+       "call": "(graph: Graph, collapsed: readonly string[]) => { order: string[]; level: Map<string, number>; hidden: Map<string, number>; }",
+       "doc": "What is in sight with some things closed, in the order of a tree read from its roots: a thing is in sight if it hangs from nothing, or if some way to it passes through no closed thing. `level` counts from 1; `hidden` is how many things a closed one keeps out of sight. Only `child` lines count: a `link` changes nothing here."
+      }
+     ],
      "types": [
       {
        "name": "Graph",
@@ -17439,7 +18405,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"graph\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
          "doc": "One of Sigrid's icons before the name."
         },
         {
@@ -17489,7 +18455,7 @@
         },
         {
          "name": "actionIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"layout\" | \"focus\" | \"graph\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
          "doc": "The icon of that button, one of Sigrid's. Default `play`."
         },
         {
@@ -17520,9 +18486,7 @@
      ],
      "also": [
       "GraphCanvasProps",
-      "GraphState",
-      "layoutGraph",
-      "visibleGraph"
+      "GraphState"
      ]
     },
     {
@@ -17654,6 +18618,33 @@
        ]
       }
      ],
+     "functions": [
+      {
+       "name": "archivedLineAt",
+       "call": "(y: number, geometry: OverviewGeometry, archived: number) => number",
+       "doc": "The archived line a pointer at `y`, in the archive part, stands for."
+      },
+      {
+       "name": "holdAt",
+       "call": "(y: number, geometry: OverviewGeometry, start: number) => number",
+       "doc": "Where a pointer at `y` holds a frame whose first line is `start`, in lines below that first line."
+      },
+      {
+       "name": "lineAt",
+       "call": "(y: number, geometry: OverviewGeometry, count: number, size: number, hold?: number) => number",
+       "doc": "The first line in sight that a pointer at `y` asks for; `hold` is how many lines below the frame's top the pointer holds it (the middle of the frame for a press outside it)."
+      },
+      {
+       "name": "overviewGeometry",
+       "call": "(height: number, archived: number, count: number, start: number, size: number) => OverviewGeometry",
+       "doc": "The geometry of a strip `height` pixels tall, with `archived` lines in the archive and `count` live ones, `size` of them in sight from `start`. Pure."
+      },
+      {
+       "name": "textExtent",
+       "call": "(text: string) => readonly [number, number] | null",
+       "doc": "The bar of a line of text: from its indent to its end; null for a line with nothing in it."
+      }
+     ],
      "types": [
       {
        "name": "OverviewGeometry",
@@ -17706,21 +18697,28 @@
       }
      ],
      "also": [
-      "archivedLineAt",
-      "holdAt",
-      "lineAt",
       "OVERVIEW_COLUMNS",
       "OVERVIEW_PITCH",
       "OverviewExtent",
-      "overviewGeometry",
       "OverviewStripProps",
-      "OverviewTone",
-      "textExtent"
+      "OverviewTone"
      ]
     },
     {
      "file": "src/assemblies/terminal-links.ts",
      "about": "Links in terminal text, as pure functions: where a web address is in a line, and where in the cells of a line the\nterminal wrapped over several rows (a path or an address cut by the right edge is still one link, its range running\nfrom row to row). The terminal part wires them to xterm's link provider; an app that opens more than web addresses\n(a local file, an issue number) gives the part its own `linkFinder` with the same shape and keeps the rest.",
+     "functions": [
+      {
+       "name": "findLinksInRows",
+       "call": "(rows: readonly (readonly TerminalCell[])[], firstY: number, find?: (line: string) => readonly TerminalLinkMatch[]) => TerminalCellLink[]",
+       "doc": "The links of a line that the terminal wrapped over rows (`rows[0]` is row `firstY`, 1-based), as cell ranges. A link is found in the text of all the rows joined, and each end is put back on the cell its character came from."
+      },
+      {
+       "name": "findWebLinks",
+       "call": "(line: string) => TerminalLinkMatch[]",
+       "doc": "The web addresses (`http://` and `https://`) of a line, in order. The default `linkFinder` of the terminal."
+      }
+     ],
      "types": [
       {
        "name": "TerminalCell",
@@ -17780,15 +18778,18 @@
         }
        ]
       }
-     ],
-     "also": [
-      "findLinksInRows",
-      "findWebLinks"
      ]
     },
     {
      "file": "src/assemblies/terminal-theme.ts",
      "about": "The colours and the font of a terminal, made from the toolkit's tokens. xterm cannot take `var()`: it paints its text\non a canvas or sets inline colours, so it needs concrete values. They are read from the element the terminal is in\n(`readColor`: the resolved token, whatever theme, scheme and tone the page wears) and put in xterm's `ITheme`: the\nground, the ink, the cursor and the selection from the tokens of the page; the sixteen ANSI colours from the twelve\nsteps of a tint (`hueScale`: the text step on the page, so every colour holds 4.5:1) and from the page's own grays\nfor black and white. «Black» is the colour of the ground and «white» the ink, as the page has them, so a program that\nwrites black on a coloured cell or white text stays readable in a light scheme as well as in a dark one.",
+     "functions": [
+      {
+       "name": "terminalLook",
+       "call": "(el: Element, options?: { tone?: TonePreset | undefined; transparent?: boolean | undefined; quietCursor?: boolean | undefined; fontFamily?: string | undefined; }) => TerminalLook",
+       "doc": "The look of a terminal drawn inside `el`: its theme and its font, read from the tokens as they are now. `transparent` leaves the ground clear, so what is behind the terminal (a glass window) shows through; `quietCursor` draws the cursor in the colour of the ground, for a terminal that takes no input; `fontFamily` is a list of font families that goes before the monospace stack of the page (`terminalFontStack`)."
+      }
+     ],
      "types": [
       {
        "name": "TerminalLook",
@@ -17819,9 +18820,6 @@
         }
        ]
       }
-     ],
-     "also": [
-      "terminalLook"
      ]
     },
     {
@@ -18093,6 +19091,23 @@
     {
      "file": "src/assemblies/code-languages.ts",
      "about": "The languages a code view knows, found by the name of the file and loaded the first time they are needed. A language\nof CodeMirror is a package of its own (a parser and its rules): each is behind a dynamic `import()`, so a view that\nshows plain text loads none, one that shows a Python file loads Python's, and the bundle splits at each. The names\nare the ones of Shinatama's file view: the extensions below, and the dot files that are JSON. Other languages are the\napp's: `CodeView` takes `extensions`, where its own language support goes (a name no entry here has is plain text).",
+     "functions": [
+      {
+       "name": "codeLanguageById",
+       "call": "(id: string) => CodeLanguage | null",
+       "doc": "The language of a language id, or null for a name that is not one."
+      },
+      {
+       "name": "codeLanguageOf",
+       "call": "(name: string) => CodeLanguage | null",
+       "doc": "The language a file name or a path asks for (`src/main.rs` is Rust); null for plain text."
+      },
+      {
+       "name": "loadCodeLanguage",
+       "call": "(id: CodeLanguageId) => Promise<Extension>",
+       "doc": "The CodeMirror support of a language, loaded on the first ask and kept: a second ask for the same language is the same promise. A language whose package fails to load is not kept, so the next ask tries again; the failure is the caller's to meet (`CodeView` shows plain text)."
+      }
+     ],
      "types": [
       {
        "name": "CodeLanguage",
@@ -18118,19 +19133,26 @@
       }
      ],
      "also": [
-      "codeLanguageById",
-      "CodeLanguageId",
-      "codeLanguageOf",
-      "loadCodeLanguage"
+      "CodeLanguageId"
      ]
     },
     {
      "file": "src/assemblies/code-theme.ts",
      "about": "The colours of a code view, made from the toolkit's tokens, as a CodeMirror theme. A CodeMirror theme is a set of\nstyle rules, and the highlighting of the syntax is another (`HighlightStyle`): both are built here from the colours\nthe tokens resolve to where the view is (`readColor`), and built again when the page's look changes (the view\nreconfigures its theme compartment with the new extension). The ink, the ground, the lines, the selection and the\naccent are the page's own; the syntax uses the status colours the page already has: info for keywords, success for\nstrings, warning for numbers, destructive for what is wrong; comments and punctuation are the muted ink.\nThe font and the size are the page's too (`--font-mono`, `--text-xs`), written as the variables, so a font or a\ndensity change moves the code with everything else; the room around the text is the page's (`--pad-sm`).",
+     "functions": [
+      {
+       "name": "codeColors",
+       "call": "(el: Element) => CodeColors",
+       "doc": "The colours of the tokens as they resolve where `el` is."
+      },
+      {
+       "name": "codeTheme",
+       "call": "(el: Element) => Extension",
+       "doc": "The whole theme of a code view drawn inside `el`, from the tokens as they are now."
+      }
+     ],
      "also": [
-      "codeColors",
-      "CodeColors",
-      "codeTheme"
+      "CodeColors"
      ]
     },
     {
@@ -18558,6 +19580,18 @@
        ]
       }
      ],
+     "functions": [
+      {
+       "name": "chartSeriesColors",
+       "call": "(series: readonly Pick<ChartSeries, \"hue\">[], scheme?: ThemeScheme, tone?: TonePreset) => string[]",
+       "doc": "Resolves each series to a concrete CSS colour from the active theme scheme and tone (`hueScale` step 9, or `--color-accent-mark` for the first unnamed series). Unnamed fallback hues avoid colliding with explicitly chosen hues."
+      },
+      {
+       "name": "selectEvenlySpacedItems",
+       "call": "<T>(items: readonly T[], count: number) => T[]",
+       "doc": "Picks `count` evenly spaced items from `items`, always including the first and last when `count >= 2`. Useful for capping x-axis ticks on dense time series without clipping the range ends."
+      }
+     ],
      "types": [
       {
        "name": "ChartSeries",
@@ -18626,13 +19660,11 @@
      "also": [
       "BarChartProps",
       "ChartLegendProps",
-      "chartSeriesColors",
       "ChartTooltipProps",
       "DEFAULT_CHART_HUES",
       "LineChartProps",
       "PieChartProps",
-      "RadialGaugeProps",
-      "selectEvenlySpacedItems"
+      "RadialGaugeProps"
      ]
     },
     {
@@ -18740,6 +19772,18 @@
          "type": "string"
         }
        ]
+      }
+     ],
+     "functions": [
+      {
+       "name": "heatmapColors",
+       "call": "(hue: HueName, scheme?: ThemeScheme, tone?: TonePreset) => readonly [string, string, string, string]",
+       "doc": "Resolves the four positive intensity colours (levels 1 to 4) for a named Sigrid hue in the active scheme and tone, using steps 5, 7, 8 and 11 of `hueScale` so lightness and contrast increase monotonically in both light and dark."
+      },
+      {
+       "name": "layoutHeatmap",
+       "call": "(data: readonly HeatmapDay[], options?: HeatmapLayoutOptions) => HeatmapGrid",
+       "doc": "Builds the week columns, month headers and resolved intensity levels (0..4) for a calendar heatmap. Pure UTC date arithmetic ensures identical output across time zones and daylight saving transitions."
       }
      ],
      "types": [
@@ -18928,10 +19972,8 @@
       }
      ],
      "also": [
-      "heatmapColors",
       "HeatmapLevel",
-      "HeatmapProps",
-      "layoutHeatmap"
+      "HeatmapProps"
      ]
     },
     {
@@ -19058,6 +20100,13 @@
        ]
       }
      ],
+     "functions": [
+      {
+       "name": "layoutTreemap",
+       "call": "(values: readonly number[], width: number, height: number) => Box[]",
+       "doc": "The tiles of a treemap: `values` (largest first, all above 0) laid out in a `width` by `height` box so that each area is the value's share and the tiles stay as close to squares as they can (the squarified layout)."
+      }
+     ],
      "types": [
       {
        "name": "FileMapFile",
@@ -19128,7 +20177,6 @@
      ],
      "also": [
       "FileMapProps",
-      "layoutTreemap",
       "TreemapProps"
      ]
     }
@@ -19252,6 +20300,13 @@
     {
      "file": "tauri/back.ts",
      "about": "Android hardware and gesture Back for Tauri mobile apps. Each event channel owns its stack of page handlers.",
+     "functions": [
+      {
+       "name": "useBackNavigation",
+       "call": "(handler?: BackNavigationHandler, options?: BackNavigationOptions) => void",
+       "doc": "Registers a handler for Android Back. Nested handlers on the same channel run last-registered first."
+      }
+     ],
      "types": [
       {
        "name": "BackNavigationOptions",
@@ -19290,13 +20345,19 @@
       }
      ],
      "also": [
-      "BackNavigationHandler",
-      "useBackNavigation"
+      "BackNavigationHandler"
      ]
     },
     {
      "file": "tauri/dialogs.ts",
      "about": "The windows of the operating system that a Tauri app asks for, from the page's side: a message, a simple question,\nthe choice of files or a folder to open and of where to save. They are the system's own (Windows' message box and\nfile dialogs, macOS's alert and panels, GTK's dialogs), drawn by Tauri's dialog plugin (`tauri-plugin-dialog`, which\nthe app's native side registers), and called through its commands (`plugin:dialog|message`, `|open`, `|save`), so\nthe entry adds no dependency.\nOnly where the system's window is the right one: what is only said, a question whose answer can be taken back, and\nfiles. A form, a list to choose from and the question before what cannot be undone stay Sigrid's `Dialog` and\n`ConfirmDialog` (the focus starts on Cancel, the button that destroys is red, the window waits while it is done),\nand so does every window of an app in a browser, where these calls are not made (`readHost().native`).",
+     "functions": [
+      {
+       "name": "createNativeDialogs",
+       "call": "({ api, onError }?: NativeDialogsOptions) => NativeDialogs",
+       "doc": "The system's message, question, open and save windows, through Tauri's dialog plugin."
+      }
+     ],
      "types": [
       {
        "name": "NativeAskOptions",
@@ -19450,13 +20511,24 @@
       }
      ],
      "also": [
-      "createNativeDialogs",
       "NativeDialogKind"
      ]
     },
     {
      "file": "tauri/host.ts",
      "about": "Where the page runs, and the mark of the bar that moves the window. Both are plain reading: nothing of Tauri is\ncalled or loaded, so they work in a browser and on a server too.\n- Tauri identifies the host with `isTauri` or its injected runtime object.\n- A window of its own is Tauri on a computer: its decorations are off, and the app draws the bar and its three\n  buttons (`TitleBar` with `WindowControls`). On a phone the system draws its own.\n- `DRAG_REGION` goes to `TitleBar`'s `dragProps`: Tauri moves the window from a press on an element that carries\n  it, and maximizes it with a double press. It counts only on the element under the pointer, which is why the bar\n  hands it to its toolbar, its title and its spacers.",
+     "functions": [
+      {
+       "name": "readHost",
+       "call": "(scope?: object | undefined) => TauriHost",
+       "doc": "Reads where the page runs. `scope` is the page's window (a test passes its own); on a server there is none and all three are false."
+      },
+      {
+       "name": "readPlatform",
+       "call": "(scope?: object | undefined) => HostPlatform",
+       "doc": "Reads the Tauri host platform: `'ios'`, `'android'`, `'macos'`, `'windows'` or `'linux'` inside Tauri, and `'web'` in a browser or on a server. Plain reading: nothing of Tauri is loaded or called."
+      }
+     ],
      "types": [
       {
        "name": "TauriHost",
@@ -19485,14 +20557,29 @@
      ],
      "also": [
       "DRAG_REGION",
-      "HostPlatform",
-      "readHost",
-      "readPlatform"
+      "HostPlatform"
      ]
     },
     {
      "file": "tauri/interaction.ts",
      "about": "Native interaction feedback and mobile haptics, opt-in: forwards semantic interaction events (`commit`, `reject`,\n`undo`, `detent`) from the page's interaction bridge to a command of the app's native side or directly to Tauri 2's\n`tauri-plugin-haptics` commands on mobile. Only serializable fields are sent (never functions or DOM rectangles). In\na browser it does nothing and loads nothing of Tauri; a refused or failed call goes to `onError` as `interaction` or\n`haptics`.",
+     "functions": [
+      {
+       "name": "mapHapticEvent",
+       "call": "(event: InteractionFeedbackEvent) => HapticCall | null",
+       "doc": "Maps one Sigrid interaction event to its default Tauri mobile haptic call, or `null` when silent."
+      },
+      {
+       "name": "useHaptics",
+       "call": "(options?: HapticsOptions) => (event: InteractionFeedbackEvent) => void",
+       "doc": "Returns a stable listener to pass to `useInteractionEvents`: maps Sigrid interaction events (`detent`, `commit`, `undo`, `reject`) to Tauri mobile haptics (`tauri-plugin-haptics`). Silent in browsers and on desktop by default."
+      },
+      {
+       "name": "useInteractionFeedback",
+       "call": "(options: InteractionFeedbackOptions) => (event: InteractionFeedbackEvent) => void",
+       "doc": "Returns a stable listener to pass to `useInteractionEvents`: each matching event is forwarded to the native command as a plain JSON-serializable object. In a browser nothing is sent and nothing of Tauri is loaded."
+      }
+     ],
      "types": [
       {
        "name": "HapticCall",
@@ -19608,15 +20695,19 @@
      ],
      "also": [
       "DEFAULT_FEEDBACK_KINDS",
-      "mapHapticEvent",
-      "TAURI_HAPTIC_MAP",
-      "useHaptics",
-      "useInteractionFeedback"
+      "TAURI_HAPTIC_MAP"
      ]
     },
     {
      "file": "tauri/native-host.ts",
      "about": "Marks the document root when running inside a Tauri desktop or mobile host (`data-tauri` and `data-platform`), so\nSigrid's stylesheet locks document overscroll (`overscroll-behavior: none`) and lets native host styles adapt without\nloading anything of `@tauri-apps/api`. Safe in a browser and on a server: outside Tauri it leaves the root untouched.",
+     "functions": [
+      {
+       "name": "useNativeHost",
+       "call": "(options?: NativeHostOptions) => NativeHostState",
+       "doc": "Stamps `data-native-host`, `data-tauri` and `data-platform` on `document.documentElement` while running in Tauri, locking root overscroll via `theme.css`. The last mounted marker determines the platform."
+      }
+     ],
      "types": [
       {
        "name": "NativeHostOptions",
@@ -19653,9 +20744,6 @@
         }
        ]
       }
-     ],
-     "also": [
-      "useNativeHost"
      ]
     },
     {
@@ -19668,6 +20756,13 @@
     {
      "file": "tauri/snap-layouts.ts",
      "about": "Snap Layouts on Windows 11, for a native side that offers them: opt-in, with the names the app's shell uses.\nWindows opens its layouts from the system's own maximize button. A window without a frame has none, so a shell\ncan lay the system's hit area over the page's maximize button; then the pointer never reaches the page's button,\nand the shell sends back its hover and press. This file does the page's half:\n- it sends the button's rectangle to the app's command (`command`), in physical pixels (the page's pixels times\n  `devicePixelRatio`, rounded) as `{ x, y, width, height }`, when it changes, again at each resize of the window\n  (maximized, the shell places its area again) and after a change of zoom; a send that fails is sent again at the\n  next change. When the button goes away a rectangle of zero size is sent, so the shell takes its area away;\n- it listens to the app's event (`event`), whose payload is `{ hover, pressed }`, and gives `maximizeState`.\n`useSnapLayouts` gives `maximizeRef` and `maximizeState`, the two props of `WindowControls` for it. The plain\nskeleton of a Tauri app has no such command: without one, an app does not use this.",
+     "functions": [
+      {
+       "name": "useSnapLayouts",
+       "call": "(options: SnapLayoutsOptions) => SnapLayoutsWiring",
+       "doc": "Snap Layouts over the page's maximize button, through the app's command and event."
+      }
+     ],
      "types": [
       {
        "name": "CaptionRect",
@@ -19743,14 +20838,18 @@
         }
        ]
       }
-     ],
-     "also": [
-      "useSnapLayouts"
      ]
     },
     {
      "file": "tauri/window-controls.ts",
      "about": "The three buttons of a window of its own, wired to the Tauri window: what `useWindowControls` gives is the props of\nthe toolkit's `WindowControls`, so an app writes `<WindowControls {...useWindowControls({ onError })} />`.\nWhether the window is maximized is read at once and again at each change of its size; when several answers are on\ntheir way (a window resized fast) only the last one asked is shown. A refused or failed call goes to `onError`, never\ninto an unhandled rejection. The listening stops on unmount, also when Tauri answers after it.",
+     "functions": [
+      {
+       "name": "useWindowControls",
+       "call": "(options?: WindowControlsOptions) => WindowControlsWiring",
+       "doc": "The window's three buttons and whether it is maximized, for `WindowControls`."
+      }
+     ],
      "types": [
       {
        "name": "WindowControlsOptions",
@@ -19798,14 +20897,18 @@
         }
        ]
       }
-     ],
-     "also": [
-      "useWindowControls"
      ]
     },
     {
      "file": "tauri/window-theme.ts",
      "about": "The theme of the window, opt-in: the scheme the page draws (`light` or `dark`) told to the window, so that what the\nsystem draws around and behind the page (the frame on a computer that keeps one, a backdrop) matches it. It goes\nthrough the window's `setTheme`, or, when the app names a command of its own, to that command with\n`{ theme: 'light' | 'dark' }` (`args` gives other arguments). It is sent when the scheme changes, not at each draw;\na send that fails goes to `onError` and the next change tries again.",
+     "functions": [
+      {
+       "name": "useWindowTheme",
+       "call": "(scheme: \"light\" | \"dark\", options?: WindowThemeOptions) => void",
+       "doc": "Tells the window (or mobile status-bar command) the scheme the page draws."
+      }
+     ],
      "types": [
       {
        "name": "WindowThemeOptions",
@@ -19842,14 +20945,38 @@
         }
        ]
       }
-     ],
-     "also": [
-      "useWindowTheme"
      ]
     },
     {
      "file": "tauri/zoom.ts",
      "about": "The zoom of the page, as a program has it: Ctrl with + or = (in), - (out) and 0 (back to 100%), or Ctrl and the\nwheel, from 50% to 200% in steps of 10% (WCAG 1.4.4 asks for 200%). Tauri leaves the engine's own zoom keys off\n(`zoomHotkeysEnabled`), so the page does it and gives the level to the webview (`setZoom`). On a Mac, Command takes\nthe place of Ctrl for the keys.\nThe level is kept in the webview's `localStorage`, which is the app's on that machine, and set again at the next\nstart. A level the webview refuses goes back to the last one it took, and is not kept.\nA key or a wheel whose default a part of the page already took (a canvas that zooms itself) is left to that part.\n`createZoom` is the controller without React (the settings of an app share it with the keys); `useZoom` puts it on\nthe document for as long as a component is mounted and gives the level to show.",
+     "functions": [
+      {
+       "name": "clampZoom",
+       "call": "(value: number) => number",
+       "doc": "A level from 0.5 to 2, to the nearest tenth: 1.75 is 1.8. What is not a number is 1."
+      },
+      {
+       "name": "createZoom",
+       "call": "(options?: ZoomOptions) => ZoomController",
+       "doc": "The zoom of the webview, with the level saved on this machine."
+      },
+      {
+       "name": "stepZoom",
+       "call": "(level: number, direction: 1 | -1 | 0) => number",
+       "doc": "The level one step of 10% from `level`: 1 in, -1 out, 0 back to 100%."
+      },
+      {
+       "name": "useZoom",
+       "call": "(options?: UseZoomOptions) => { zoom: number; setZoom: (level: number) => Promise<boolean>; }",
+       "doc": "The zoom of the webview with its keys and wheel, while the component is mounted: the level to show, and a way to set it."
+      },
+      {
+       "name": "zoomKey",
+       "call": "(event: ZoomKey) => 1 | -1 | 0 | null",
+       "doc": "The step a key asks for, or null: Ctrl (or Command, not both) with + or =, - or 0, also on the keypad, read by character or by the key's place, so it works on any layout."
+      }
+     ],
      "types": [
       {
        "name": "UseZoomOptions",
@@ -19983,13 +21110,6 @@
         }
        ]
       }
-     ],
-     "also": [
-      "clampZoom",
-      "createZoom",
-      "stepZoom",
-      "useZoom",
-      "zoomKey"
      ]
     }
    ]

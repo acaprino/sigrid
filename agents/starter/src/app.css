@@ -1,0 +1,14 @@
+/* design-check-ignore own-class: the one stylesheet of the app, which only brings in Tailwind and the toolkit's fonts and theme */
+@import "tailwindcss";
+@import "@acaprino/sigrid/fonts.css";
+@import "@acaprino/sigrid/theme.css";
+@source "../node_modules/@acaprino/sigrid/src";
+@source not "../node_modules/@acaprino/sigrid/src/internal/motion-impl.tsx";
+
+/* Nothing more: the frame (AppShell) is as tall as what is seen, in a browser what its bars and the keyboard leave,
+   and on a phone it keeps clear of the clock, the notch and the home indicator by itself (viewport-fit=cover in
+   index.html). No height and no padding here, or they would be counted twice. No class is written here either. */
+html,
+body {
+  margin: 0;
+}

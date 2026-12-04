@@ -10,7 +10,7 @@ import {
 } from '@acaprino/sigrid/primitives'
 import { DateField, FormField, Toasts, type ToastItem } from '@acaprino/sigrid/components'
 import {
-  AppShell, TitleBar, Toolbar, ToolbarBrand, ToolbarTab, ToolbarTabs, WindowControls,
+  AppShell, BottomTab, BottomTabs, TitleBar, Toolbar, ToolbarBrand, ToolbarTab, ToolbarTabs, WindowControls,
 } from '@acaprino/sigrid/layout'
 import { DRAG_REGION, readHost, useWindowControls } from '@acaprino/sigrid/tauri'
 
@@ -116,18 +116,10 @@ export function App() {
         actions={actions[screen]}
         bottomBar={
           narrow ? (
-            <Toolbar aria-label="Views at the foot">
-              <ToolbarTabs
-                aria-label="Views"
-                value={screen}
-                onValueChange={(next) => go(next as Screen)}
-                edge="top"
-                layout="stacked"
-              >
-                <ToolbarTab value="sort" icon={<Icon name="inbox" />}>Sort</ToolbarTab>
-                <ToolbarTab value="write" icon={<Icon name="rename" />}>Write</ToolbarTab>
-              </ToolbarTabs>
-            </Toolbar>
+            <BottomTabs aria-label="Views" value={screen} onValueChange={(next) => go(next as Screen)}>
+              <BottomTab value="sort" icon={<Icon name="inbox" />}>Sort</BottomTab>
+              <BottomTab value="write" icon={<Icon name="rename" />}>Write</BottomTab>
+            </BottomTabs>
           ) : undefined
         }
       >

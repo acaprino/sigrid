@@ -9,8 +9,8 @@ import {
 } from '@acaprino/sigrid/primitives'
 import { Empty, ItemList, ItemRow, SettingRow, Toasts, type ToastItem } from '@acaprino/sigrid/components'
 import {
-  AppShell, DrawerButton, Inspector, NavItem, Panel, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand,
-  ToolbarButton, ToolbarSpacer, ToolbarTab, ToolbarTabs, WindowControls,
+  AppShell, BottomTab, BottomTabs, DrawerButton, Inspector, NavItem, Panel, Sidebar, SidebarGroup, TitleBar,
+  Toolbar, ToolbarBrand, ToolbarButton, ToolbarSpacer, ToolbarTab, ToolbarTabs, WindowControls,
 } from '@acaprino/sigrid/layout'
 import { KeyHints } from '@acaprino/sigrid/assemblies'
 import { DRAG_REGION, readHost, useWindowControls } from '@acaprino/sigrid/tauri'
@@ -272,19 +272,11 @@ export function App() {
         }
         bottomBar={
           narrow ? (
-            <Toolbar aria-label="Views at the foot">
-              <ToolbarTabs
-                aria-label="Views"
-                value={screen}
-                onValueChange={(next) => go(next as Screen)}
-                edge="top"
-                layout="stacked"
-              >
-                <ToolbarTab value="cleanup" icon={<Icon name="delete" />}>Cleanup</ToolbarTab>
-                <ToolbarTab value="registry" icon={<Icon name="structure" />}>Registry</ToolbarTab>
-                <ToolbarTab value="settings" icon={<Icon name="settings" />}>Settings</ToolbarTab>
-              </ToolbarTabs>
-            </Toolbar>
+            <BottomTabs aria-label="Views" value={screen} onValueChange={(next) => go(next as Screen)}>
+              <BottomTab value="cleanup" icon={<Icon name="delete" />}>Cleanup</BottomTab>
+              <BottomTab value="registry" icon={<Icon name="structure" />}>Registry</BottomTab>
+              <BottomTab value="settings" icon={<Icon name="settings" />}>Settings</BottomTab>
+            </BottomTabs>
           ) : undefined
         }
       >

@@ -13,20 +13,28 @@ not decide.
 ## 1. Find the package
 
 It is `node_modules/@acaprino/sigrid/` from the folder that has it among its dependencies (in a monorepo, the
-package that depends on it; a `file:` dependency is a link to a checkout, which has the same files). If it is not
-installed, say so and stop: do not write from memory.
+package that depends on it; a `file:` dependency is a link to a checkout, which has the same files). If the project
+has it among its dependencies and it is not installed, run `npm install` if the project lets you, or say so and
+stop: do not write from memory. If there is no app at all yet, the `sigrid-new-app` skill starts one.
+
+Three more skills go deeper on one job each: `sigrid-new-app` (a new app or a mockup), `sigrid-theme` (the colours,
+the type, the density, the motion, the sounds) and `sigrid-review` (the checks and a design review).
 
 ## 2. Read, in this order
 
 1. `AGENTS.md` in that folder: how to build a screen, the rules broken most often, the check.
-2. `agents/catalog.json`: look up every component you are about to use, and its props. It is large: search it for
-   the component's name instead of reading it whole.
+2. The catalogue: look up every component and every function you are about to use with
+   `npx --no sigrid-catalog Button useCommand ToastItem` (the entry it is imported from, its props or how it is
+   called, its comment; `--icons` lists the names `Icon` draws). The whole is `agents/catalog.json`, which is large:
+   search it instead of reading it whole.
 3. For a new screen, `docs/patterns.md` and one of `agents/examples/*.tsx` (`tasks.tsx` and `mail.tsx` in the frame
    with lines, `workspace.tsx` in the sheet frame, `notes.tsx` in the sheet frame with one top row and document tabs,
    `triage.tsx` a screen that fits); for a phone, `docs/mobile.md`; to design or review a screen,
    `docs/design-laws.md`.
 4. `DESIGN.md` when a rule is in doubt (R1 to R14, tokens, each component's form).
-5. `README.md` for the setup, the themes, the density, the words, the icons and the entries of the package.
+5. For the colours, the type, the density, the motion and the sounds, `AGENTS.md`, «The look of an app», and the
+   wiring in `agents/starter/src`; `README.md` for the rest of the setup, the words, the icons and the entries of
+   the package.
 
 The project's own instructions (its `CLAUDE.md` or `AGENTS.md`) come first where they speak, but never for a look of
 its own: every app of the suite has Sigrid's look, and only its layout, accent and icon are its own (the first section
@@ -37,8 +45,8 @@ of `AGENTS.md`). The app's icon is its own mark; the icons of its interface are 
 
 - Start a screen from `AppShell` and its regions. Take every part from the toolkit, lay out with its layout
   components, and write no class or stylesheet of your own.
-- Never guess a prop: if the catalogue does not have it, it does not exist. The object types a prop takes (a
-  column, a notice, an option) are under `types` in the same file of the catalogue.
+- Never guess a prop or an argument: if the catalogue does not have it, it does not exist. The object types a prop
+  takes (a column, a notice, an option) are looked up by name in the same way.
 - If the toolkit has no component for the job, say so and stop: it is added to Sigrid, generic, and is not built in
   the app. Do not add another component library for it, and do not copy a toolkit component into the app.
 - Draw every icon of the interface with `Icon` and one of Sigrid's names (`ICON_NAMES`). If the name a function needs
@@ -78,9 +86,15 @@ finding that is right as it is gets the ignore comment `AGENTS.md` describes, wi
 
 The check reads files and builds nothing, and it sees only values written by hand. `AGENTS.md` lists what it does
 not see: go through that list by reading your code. Then, only if the project's own instructions allow running the
-app on this machine (some projects build and test only in CI), look at the screen in a browser, wide and at 390px.
+app on this machine (some projects build and test only in CI), run `npx --no sigrid-look <url>` on
+each page you made or changed (`AGENTS.md`, «The page as drawn»): it opens the page at 390px and 1440px, in light and
+in dark, and measures what was drawn (text sizes and weights, spaces, corners, inline styles, contrast, the room a
+finger has, a part that leaves the window). `--serve 'npm run dev'` (or `serve` in `sigrid-look.config.json`) starts
+the app for it and stops it. It uses a browser the machine has (Playwright's own, Chrome or Edge) and installs
+nothing: if it finds none, say so and do not install one unasked. Fix what it finds in the code; a finding marked `known` is the
+toolkit's own. Then look at the screen in a browser yourself, wide and at 390px, for what no check sees.
 
 ## 5. Report
 
-Say which components you used, what the check found and what you could not verify (what you did not see in a
-browser). For a review, give what `docs/design-laws.md` asks for: the job and the tasks, what is missing, then its table.
+Say which components you used, what each check found and what you could not verify (a check you did not run, what
+you did not see in a browser). For a review, give what `docs/design-laws.md` asks for: the job and the tasks, what is missing, then its table.

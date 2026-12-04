@@ -12,8 +12,8 @@ import {
   DateField, FormField, ItemList, ItemRow, SettingRow, Toasts, type ToastItem,
 } from '@acaprino/sigrid/components'
 import {
-  AppShell, Inspector, NavItem, Sidebar, SidebarGroup, SidebarRow, TitleBar, Toolbar, ToolbarBrand,
-  ToolbarButton, ToolbarSearch, ToolbarSpacer, ToolbarTab, ToolbarTabs, WindowControls,
+  AppShell, BottomTab, BottomTabs, Inspector, NavItem, Sidebar, SidebarGroup, SidebarRow, TitleBar, Toolbar,
+  ToolbarBrand, ToolbarButton, ToolbarSearch, ToolbarSpacer, WindowControls,
 } from '@acaprino/sigrid/layout'
 import { KeyHints } from '@acaprino/sigrid/assemblies'
 import { DRAG_REGION, readHost, useWindowControls } from '@acaprino/sigrid/tauri'
@@ -232,19 +232,11 @@ export function App() {
         }
         bottomBar={
           narrow ? (
-            <Toolbar aria-label="Views at the foot">
-              <ToolbarTabs
-                aria-label="Views"
-                value={screen}
-                onValueChange={(next) => go(next as Screen)}
-                edge="top"
-                layout="stacked"
-              >
-                <ToolbarTab value="today" icon={<Icon name="now" />}>Today</ToolbarTab>
-                <ToolbarTab value="board" icon={<Icon name="structure" />}>Board</ToolbarTab>
-                <ToolbarTab value="settings" icon={<Icon name="settings" />}>Settings</ToolbarTab>
-              </ToolbarTabs>
-            </Toolbar>
+            <BottomTabs aria-label="Views" value={screen} onValueChange={(next) => go(next as Screen)}>
+              <BottomTab value="today" icon={<Icon name="now" />}>Today</BottomTab>
+              <BottomTab value="board" icon={<Icon name="structure" />}>Board</BottomTab>
+              <BottomTab value="settings" icon={<Icon name="settings" />}>Settings</BottomTab>
+            </BottomTabs>
           ) : undefined
         }
       >

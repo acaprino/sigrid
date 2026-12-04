@@ -1,0 +1,185 @@
+// The app: the frame every screen stands in, the places a person moves between, and the wiring every app has (the
+// commands and their palette, light and dark, motion, sound, Undo in a notice). The first screen is a placeholder:
+// replace `Home` with the app's own screens, add a place for each, and keep the rest.
+import { useEffect, useState, type ReactNode } from 'react'
+import { InteractionSound, MotionProvider, useMedia } from '@acaprino/sigrid'
+import { Button, Card, Cluster, Column, Count, Heading, Icon, Text } from '@acaprino/sigrid/primitives'
+import { Empty, ItemList, ItemRow, Toasts, type ToastItem } from '@acaprino/sigrid/components'
+import { AppShell, BottomTab, BottomTabs, NavItem, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer } from '@acaprino/sigrid/layout'
+import {
+  CommandPalette, CommandsProvider, KeyHints, PALETTE_COMMAND, UNDO_COMMAND, useCommand, useInteractionUndo,
+  useKeptMotion, useKeptSound, useMotionCommands, useSchemeCommands,
+} from '@acaprino/sigrid/assemblies'
+import { APP, LOOK, MOTION, SOUND } from './look'
+import { Settings } from './Settings'
+
+// The app's commands and cues by name: a typo in an id fails the typecheck.
+declare module '@acaprino/sigrid' {
+  interface SigridCommands {
+    'step.done': true
+    'go.home': true
+    'go.settings': true
+  }
+  interface SigridCues {
+    'steps-left': true
+  }
+}
+
+type Place = 'home' | 'settings'
+const PLACES: Record<Place, { label: string; icon: ReactNode }> = {
+  home: { label: 'Start', icon: <Icon name="now" /> },
+  settings: { label: 'Settings', icon: <Icon name="settings" /> },
+}
+
+// Each place has an address (the part of the URL after #), so a link, the browser's Back and `sigrid-look` reach it.
+const placeAt = (hash: string): Place => (Object.hasOwn(PLACES, hash.slice(1)) ? (hash.slice(1) as Place) : 'home')
+
+/** The root: the person's motion and sound, and the registry of the commands, around the screens. */
+export function App() {
+  const [motion] = useKeptMotion(MOTION)
+  const [sound] = useKeptSound(SOUND)
+  return (
+    <MotionProvider animated={motion.enabled} ease={motion.ease} pace={motion.pace} settings={motion.settings}>
+      <CommandsProvider>
+        <InteractionSound {...sound} />
+        <Screens />
+        <CommandPalette />
+      </CommandsProvider>
+    </MotionProvider>
+  )
+}
+
+function Screens() {
+  const [place, setPlace] = useState<Place>(() => placeAt(window.location.hash))
+  useEffect(() => {
+    const follow = () => setPlace(placeAt(window.location.hash))
+    window.addEventListener('hashchange', follow)
+    return () => window.removeEventListener('hashchange', follow)
+  }, [])
+  const [menu, setMenu] = useState(false)
+  const [notices, setNotices] = useState<ToastItem[]>([])
+  const [done, setDone] = useState<readonly string[]>([])
+  // Under this width the frame is laid out as on a phone: the places are tabs at the foot.
+  const narrow = useMedia('(width < 620px)')
+  const go = (next: Place) => {
+    window.location.hash = next === 'home' ? '' : next
+    setPlace(next)
+    setMenu(false)
+  }
+  const dismiss = (id: string) => setNotices((list) => list.filter((notice) => notice.id !== id))
+  const left = STEPS.filter((step) => !done.includes(step.id))
+  const next = left[0]
+
+  // Light, dark and the system's look: three commands of the palette, the same in every app.
+  useSchemeCommands(LOOK)
+  // The motion presets in the palette: the same choice as in Settings, from the keyboard.
+  useMotionCommands(MOTION)
+  // An action is declared once: its name in the palette, its key, what it does, how it is taken back.
+  useCommand({
+    id: 'step.done',
+    label: 'Mark the step done',
+    group: 'Steps',
+    keys: 'D',
+    icon: <Icon name="check" />,
+    when: place === 'home' && next !== undefined,
+    cue: 'steps-left',
+    undo: next ? { label: `Done: ${next.title}`, run: () => setDone((list) => list.filter((id) => id !== next.id)) } : undefined,
+    run: () => {
+      if (next) setDone((list) => [...list, next.id])
+    },
+  })
+  useCommand({ id: 'go.home', label: 'Go to Start', group: 'Go to', keys: '1', icon: PLACES.home.icon, run: () => go('home') })
+  useCommand({ id: 'go.settings', label: 'Go to Settings', group: 'Go to', keys: '2', icon: PLACES.settings.icon, run: () => go('settings') })
+  // What can be taken back is done at once and offers Undo in a notice; Z takes the latest back.
+  useInteractionUndo({
+    group: 'Steps',
+    onOffer: (entry) => setNotices((list) => [...list, { id: entry.id, text: entry.label, undo: { hint: entry.hint, onClick: entry.undo } }]),
+    onConsumed: (entry) => dismiss(entry.id),
+  })
+
+  const screens: Record<Place, ReactNode> = {
+    home: next ? (
+      <Column gap="lg" pad="lg" width="page">
+        <Card>
+          <Text as="p" variant="note">Next</Text>
+          <Heading size="small">{next.title}</Heading>
+          <Text as="p" variant="muted">{next.how}</Text>
+          <Cluster>
+            <Button command="step.done">Done</Button>
+          </Cluster>
+        </Card>
+        <ItemList aria-label="Steps left">
+          {left.map((step) => (
+            <ItemRow key={step.id} title={step.title} description={step.how} current={step.id === next.id} />
+          ))}
+        </ItemList>
+      </Column>
+    ) : (
+      <Empty fill icon={<Icon name="check" />} title="Nothing left to do" description="Every step is done. Z takes the last one back." />
+    ),
+    settings: <Settings />,
+  }
+
+  return (
+    <>
+      <AppShell
+        contentLabel={PLACES[place].label}
+        titleBar={
+          <TitleBar>
+            <Toolbar aria-label={APP.name}>
+              <ToolbarBrand name={APP.name} page={PLACES[place].label} />
+              <ToolbarSpacer />
+            </Toolbar>
+          </TitleBar>
+        }
+        sidebar={
+          !narrow ? (
+            <Sidebar aria-label="Places" open={menu} onOpenChange={setMenu}>
+              <SidebarGroup>
+                <NavItem
+                  current={place === 'home'}
+                  icon={PLACES.home.icon}
+                  end={<Count value={left.length} label="steps left" reserve cue="steps-left" />}
+                  onClick={() => go('home')}
+                >
+                  {PLACES.home.label}
+                </NavItem>
+                <NavItem current={place === 'settings'} icon={PLACES.settings.icon} onClick={() => go('settings')}>
+                  {PLACES.settings.label}
+                </NavItem>
+              </SidebarGroup>
+            </Sidebar>
+          ) : undefined
+        }
+        footer={
+          !narrow ? (
+            <>
+              <Text>{left.length} steps left</Text>
+              <ToolbarSpacer />
+              <KeyHints ids={['step.done', UNDO_COMMAND, PALETTE_COMMAND]} />
+            </>
+          ) : undefined
+        }
+        bottomBar={
+          narrow ? (
+            <BottomTabs aria-label="Places" value={place} onValueChange={(to) => go(to as Place)}>
+              <BottomTab value="home" icon={PLACES.home.icon}>{PLACES.home.label}</BottomTab>
+              <BottomTab value="settings" icon={PLACES.settings.icon}>{PLACES.settings.label}</BottomTab>
+            </BottomTabs>
+          ) : undefined
+        }
+      >
+        {screens[place]}
+      </AppShell>
+      <Toasts items={notices} durationMs={5000} onDismiss={dismiss} />
+    </>
+  )
+}
+
+// The placeholder's content: what to do first in a new app. It goes when the first real screen comes.
+const STEPS = [
+  { id: 'read', title: 'Read the toolkit’s instructions', how: 'node_modules/@acaprino/sigrid/AGENTS.md, then the catalogue for every part before it is used.' },
+  { id: 'look', title: 'Choose the look', how: 'src/look.ts: the colour, the spot, the corners, the density, the fonts. Nothing else sets them.' },
+  { id: 'screen', title: 'Replace this screen', how: 'Start from docs/patterns.md and one of agents/examples, and add a place for each screen.' },
+  { id: 'check', title: 'Run the two checks', how: 'npm run check reads the sources; npm run look opens the pages and measures them.' },
+]

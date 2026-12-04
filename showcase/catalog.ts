@@ -22,6 +22,7 @@ export const REFERENCE = [
   { id: 'foundations', label: 'Foundations', icon: 'appearance', description: 'Themes, tokens, and motion shared by every level.' },
   { id: 'guidelines', label: 'Guidelines', icon: 'tasks', description: 'Design rules and the checklist for reviewing a screen.' },
   { id: 'philosophy', label: 'Design principles', icon: 'info', description: 'The decisions behind Sigrid’s calm, ADHD-first interface.' },
+  { id: 'agents', label: 'For agents', icon: 'ai', description: 'Use Sigrid with Claude Code, Codex, Cursor or a harness of your own: from an empty folder to a checked app.' },
 ] as const satisfies readonly Chapter[]
 
 export const VIEWS = [OVERVIEW, ...BUILDING_BLOCKS, ...REFERENCE] as const
@@ -232,6 +233,7 @@ export function destination(rawView: string | null, id = '', open = ''): Destina
   if (id.startsWith('examples-')) return { view: 'prototypes', id }
   if (id.startsWith('guidelines-')) return { view: 'guidelines', id }
   if (id.startsWith('philosophy-')) return { view: 'philosophy', id }
+  if (id.startsWith('agents-')) return { view: 'agents', id }
   const view = VIEWS.find((entry) => entry.id === rawView)?.id
   if (!id && rawView !== 'practices' && rawView !== 'examples') {
     const opened = open.split(',').map(demoForOpen).find((target) =>

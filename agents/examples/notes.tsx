@@ -7,8 +7,8 @@ import { useDesktopGuard, useMedia } from '@acaprino/sigrid'
 import { Column, Count, Heading, Icon, Input, Select, Text } from '@acaprino/sigrid/primitives'
 import { DateField, Empty, FormField, ItemList, ItemRow, MarkdownBlocks } from '@acaprino/sigrid/components'
 import {
-  AppShell, DocumentTab, DocumentTabs, Inspector, NavItem, Sidebar, SidebarGroup, Toolbar, ToolbarBrand,
-  ToolbarSearch, ToolbarTab, ToolbarTabs, WindowControls,
+  AppShell, BottomTab, BottomTabs, DocumentTab, DocumentTabs, Inspector, NavItem, Sidebar, SidebarGroup,
+  Toolbar, ToolbarBrand, ToolbarSearch, WindowControls,
 } from '@acaprino/sigrid/layout'
 import { DRAG_REGION, readHost, useWindowControls } from '@acaprino/sigrid/tauri'
 
@@ -211,20 +211,12 @@ export function App() {
       inspector={inspector[screen]}
       bottomBar={
         narrow ? (
-          <Toolbar aria-label="Views at the foot">
-            <ToolbarTabs
-              aria-label="Views"
-              value={screen}
-              onValueChange={(next) => go(next as Screen)}
-              edge="top"
-              layout="stacked"
-            >
-              <ToolbarTab value="all-notes" icon={<Icon name="all" />}>All notes</ToolbarTab>
-              <ToolbarTab value="travel" icon={<Icon name="globe" />}>Travel</ToolbarTab>
-              <ToolbarTab value="home" icon={<Icon name="folder" />}>Home</ToolbarTab>
-              <ToolbarTab value="archive" icon={<Icon name="archive" />}>Archive</ToolbarTab>
-            </ToolbarTabs>
-          </Toolbar>
+          <BottomTabs aria-label="Views" value={screen} onValueChange={(next) => go(next as Screen)}>
+            <BottomTab value="all-notes" icon={<Icon name="all" />}>All notes</BottomTab>
+            <BottomTab value="travel" icon={<Icon name="globe" />}>Travel</BottomTab>
+            <BottomTab value="home" icon={<Icon name="folder" />}>Home</BottomTab>
+            <BottomTab value="archive" icon={<Icon name="archive" />}>Archive</BottomTab>
+          </BottomTabs>
         ) : undefined
       }
     >

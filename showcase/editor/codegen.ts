@@ -9,7 +9,7 @@ import { TAURI_PERMISSIONS } from '../../tauri/permissions'
 import { openDocs } from './catalog'
 import { isEl, isExpr, isJson, isSlot, isWhen, h, lit, name, not, slug, type Child, type El, type Expr, type Val, type When } from './ir'
 import type { AppModel, Vis } from './model'
-import { DETAILS_PROPS, JOB_STEP, JOB_TICK_MS, NEW_DOC, SCREEN_NAME, planOf, screenBody, type Plan } from './plan'
+import { DETAILS_PROPS, JOB_STEP, JOB_TICK_MS, NEW_DOC, SCREEN_NAME, footBar, planOf, screenBody, type Plan } from './plan'
 
 export type ExportFile = { readonly path: string; readonly text: string }
 
@@ -202,7 +202,7 @@ function frameSource(plan: Plan): El {
     inspector: plan.uses.details ? raw('inspector[screen]') : undefined,
     actions: plan.screens.some((screen) => screen.actions) ? raw('actions[screen]') : undefined,
     footer: region(s.foot, h('Fragment', null, plan.shared.foot)),
-    bottomBar: region(s.bottom, h('Toolbar', { 'aria-label': 'Views at the foot' }, plan.shared.bottom)),
+    bottomBar: region(s.bottom, footBar(plan.shared.bottom)),
   }
   // `h` leaves out what is undefined; a region that depends on the width is kept as it is.
   const el = h('AppShell', null, raw('content[screen]'))
@@ -324,7 +324,8 @@ export function appSource(app: AppModel): string {
 /* ———— The project around it ———— */
 
 
-const CSS = `/* Tailwind, then the toolkit's fonts and theme; the toolkit's sources are read for the classes its parts use. */
+/** The one stylesheet of the project: the same file as `agents/starter/src/app.css` (test/editor-export.test.ts). */
+const CSS = `/* design-check-ignore own-class: the one stylesheet of the app, which only brings in Tailwind and the toolkit's fonts and theme */
 @import "tailwindcss";
 @import "@acaprino/sigrid/fonts.css";
 @import "@acaprino/sigrid/theme.css";
@@ -333,36 +334,60 @@ const CSS = `/* Tailwind, then the toolkit's fonts and theme; the toolkit's sour
 
 /* Nothing more: the frame (AppShell) is as tall as what is seen, in a browser what its bars and the keyboard leave,
    and on a phone it keeps clear of the clock, the notch and the home indicator by itself (viewport-fit=cover in
-   index.html). No height and no padding here, or they would be counted twice. */
+   index.html). No height and no padding here, or they would be counted twice. No class is written here either. */
 html,
 body {
   margin: 0;
 }
 `
 
+/**
+ * The entry file, in the shape every app has (`agents/starter/src/main.tsx`, AGENTS.md «The look of an app»): the look
+ * is one constant, put on the root in the scheme the person kept, and the palette holds the commands that choose
+ * light, dark or the system's look. The scheme chosen in the editor is the one its preview draws: the app follows the
+ * system until its person chooses.
+ */
 function mainSource(app: AppModel): string {
   const look = app.look
   const preset = DENSITIES.find((d) => d.id === look.density.id)
   const density = preset ? lit(preset.id) : literal(look.density)
-  const own = look.colors === 'own' ? `duoTheme({ base: ${lit(look.page)}, accent: ${lit(look.accent)} })` : 'null'
-  const parts = ['BASE_THEME', 'MotionProvider', 'applyDensity', 'applyFont', 'applyTheme', 'presetTone', ...(look.colors === 'own' ? ['duoTheme'] : [])].sort((a, b) => a.localeCompare(b))
+  const own = look.colors === 'own'
+  const parts = ['BASE_THEME', 'MotionProvider', 'applyDensity', 'applyFont', 'presetTone', ...(own ? ['duoTheme'] : [])].sort((a, b) => a.localeCompare(b))
   return `import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ${parts.join(', ')} } from '@acaprino/sigrid'
+import { CommandPalette, CommandsProvider, applyKeptScheme, useSchemeCommands, type SchemeCommandsOptions } from '@acaprino/sigrid/assemblies'
 import { App } from './App'
 import './app.css'
 
-// The look of the app: its colours, corners, font and density, put on the root before the first paint.
-// To follow the system, read the scheme from matchMedia('(prefers-color-scheme: dark)').
+// The look of the app: its colours, corners and tone, and the key the person's choice of light or dark is kept under.
+const LOOK: SchemeCommandsOptions = {
+  theme: { ...BASE_THEME, shape: ${lit(look.shape)} },
+${own ? `  // design-check-ignore-next-line color-value: the app's own colours, the values the theme engine starts from\n  own: duoTheme({ base: ${lit(look.page)}, accent: ${lit(look.accent)} }),\n` : ''}  tone: presetTone(${lit(look.tone)}),
+  storageKey: ${lit(`${slug(app.name, 'app')}.scheme`)},
+}
+
+// Put on the root before the first paint: the colours in the scheme kept (the system's until the person chooses one
+// from the palette), the density and the font.
 const root = document.documentElement
-applyTheme(root, { theme: { ...BASE_THEME, shape: ${lit(look.shape)} }, scheme: ${lit(look.scheme)}, own: ${own}, tone: presetTone(${lit(look.tone)}) })
+applyKeptScheme(LOOK)
 applyDensity(root, ${density})
 applyFont(root, ${lit(look.font)})
+
+/** Light, dark and the system's look: three commands of the palette, the same in every app. */
+function SchemeCommands() {
+  useSchemeCommands(LOOK)
+  return null
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <MotionProvider animated={${look.animated === true ? 'true' : 'false'}}>
-      <App />
+      <CommandsProvider>
+        <SchemeCommands />
+        <App />
+        <CommandPalette />
+      </CommandsProvider>
     </MotionProvider>
   </StrictMode>,
 )
@@ -387,7 +412,7 @@ const VITE = `import tailwind from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// Tauri expects a fixed port and reads the page from it while developing.
+// A fixed port: sigrid-look.config.json names the page by it, and Tauri reads the page from it while developing.
 export default defineConfig({
   plugins: [react(), tailwind()],
   clearScreen: false,
@@ -412,6 +437,59 @@ const TSCONFIG = `{
 }
 `
 
+/** What a coding agent reads first in the project: the same file as `agents/starter/AGENTS.md`. */
+const AGENTS = `# Instructions for coding agents
+
+The interface of this app is built with \`@acaprino/sigrid\` and with nothing else: no component, class or stylesheet
+of the app's own, and no other component library.
+
+Before writing or changing anything of the interface, read \`node_modules/@acaprino/sigrid/AGENTS.md\` and follow it.
+It is written from the toolkit's code at the version installed here, so it wins over what you remember of it. If
+\`node_modules\` is not there yet, run \`npm install\` first.
+
+## Where things are
+
+| | |
+|---|---|
+| \`src/look.ts\` | The look: the colour, the spot, the corners, the density, the fonts, and the keys the person's choices are kept under. Nothing else sets them |
+| \`src/main.tsx\` | The entry file: puts the look on the page before the first paint |
+| \`src/App.tsx\` | The frame, the places, the commands and the wiring every app has (palette, light and dark, motion, sound, Undo) |
+| \`src/Settings.tsx\` | The person's choice of sound and motion |
+| \`src/app.css\` | Tailwind and the toolkit's theme. Nothing is added to it |
+
+An app made with the Sigrid app editor has the same project around one \`src/App.tsx\`, and its look in \`src/main.tsx\`.
+
+## Commands
+
+\`\`\`bash
+npm run dev                          # the app at http://localhost:5173/
+npm run build                        # the types, then dist/
+npm run check                        # sigrid-check: the sources against the toolkit's rules
+npm run look                         # sigrid-look: starts the app, opens its pages at 390px and 1440px in light and in dark, and measures them
+npx --no sigrid-catalog Button       # a component or a function of the toolkit: its entry, its props, its comment
+npx --no sigrid-colors '#3f6dd7'     # what a colour gives as the app's colour, in light and in dark
+\`\`\`
+
+A change to the interface is done when \`npm run build\`, \`npm run check\` and \`npm run look\` all pass, and you have
+said what you could not verify.
+`
+
+const CHECK_CONFIG = `{
+  "rules": {
+    "own-class": "error"
+  }
+}
+`
+
+// The starter's own (agents/starter/sigrid-look.config.json) names a page for each of its places; an exported app
+// keeps its screens in state, so its first screen is the one page named until its places have addresses.
+const LOOK_CONFIG = `{
+  "serve": "npm run dev",
+  "pages": ["http://localhost:5173/"],
+  "wait": "[data-slot=\\"app-shell\\"]"
+}
+`
+
 function readme(app: AppModel, id: string): string {
   return `# ${app.name}
 
@@ -426,6 +504,13 @@ npm run dev
 \`\`\`
 
 \`npm run build\` checks the types and writes \`dist/\`.
+
+## With a coding agent
+
+\`AGENTS.md\` (and \`CLAUDE.md\`, which reads it) tells an agent that opens this folder how the app is made and
+where the toolkit's own instructions are. \`npm run check\` reads the sources against the toolkit's rules, and
+\`npm run look\` starts the app, opens its pages at the width of a phone and of a computer, in light and in dark, and
+measures what was drawn.
 
 ## As a native app, in Tauri
 
@@ -472,7 +557,7 @@ export function exportFiles(app: AppModel, toolkit: { version: string }): Export
     private: true,
     version: '0.1.0',
     type: 'module',
-    scripts: { dev: 'vite', build: 'tsc && vite build', preview: 'vite preview', tauri: 'tauri' },
+    scripts: { dev: 'vite', build: 'tsc && vite build', preview: 'vite preview', check: 'sigrid-check', look: 'sigrid-look', tauri: 'tauri' },
     dependencies: {
       '@acaprino/sigrid': `https://github.com/acaprino/sigrid/releases/download/v${toolkit.version}/acaprino-sigrid-${toolkit.version}.tgz`,
       '@tauri-apps/api': '^2.0.0',
@@ -490,6 +575,12 @@ export function exportFiles(app: AppModel, toolkit: { version: string }): Export
     { path: 'vite.config.ts', text: VITE },
     { path: 'tsconfig.json', text: TSCONFIG },
     { path: 'README.md', text: readme(app, 'src/App.tsx') },
+    // What makes the project ready for a coding agent: the instructions it reads first, and the two checks set up.
+    { path: 'AGENTS.md', text: AGENTS },
+    { path: 'CLAUDE.md', text: '@AGENTS.md\n' },
+    { path: 'sigrid-check.config.json', text: CHECK_CONFIG },
+    { path: 'sigrid-look.config.json', text: LOOK_CONFIG },
+    { path: '.gitignore', text: 'node_modules\ndist\n' },
     { path: 'app.json', text: `${JSON.stringify(app, null, 2)}\n` },
   ]
 }

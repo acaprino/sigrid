@@ -150,8 +150,8 @@ the `+` when none is left. A tab closes with its cross, a middle press or Delete
 A phone has no room for a sidebar beside the row, and a drawer for four places is one tap more than tabs at the foot.
 So the recommended form, for two to five places, has no drawer:
 
-- Pass the `sidebar` only where the frame is wide, and the places as a `ToolbarTabs` in `bottomBar` (`edge="top"`,
-  `layout="stacked"`: the icon over the word) where it is narrow. Never both: one place for the places on one screen.
+- Pass the `sidebar` only where the frame is wide, and the places as `BottomTabs` in `bottomBar` (a `BottomTab`
+  each: the icon over the word) where it is narrow. Never both: one place for the places on one screen.
 - Under 620px the open things then take the whole row, with no sidebar button; the sheet reaches the window's edge,
   joined to the tab shown, and the strip keeps its `+` and its arrow.
 - An app of six places or more keeps the drawer: it passes `sidebar` at every width and `onSidebarOpen`, and the row
@@ -202,8 +202,10 @@ An app with a few views of the same weight (Xiox: Cleanup, Registry, Developers,
   form that reads as a native window: app, views, room that moves the window, commands, the window's buttons.
 - Directly under the bar (`AppShell`'s `tabs`), when the bar is already full, or when the tabs are views of what the
   sidebar chose (All, Unread, Flagged) and not places of the app.
-- In a bar at the foot of the window (`AppShell`'s `bottomBar`, tabs with `edge="top"` and `layout="stacked"`: the icon
-  over the word), on a narrow window or a phone, where the thumb reaches the foot and not the head. Up to five.
+- In a bar at the foot of the window (`AppShell`'s `bottomBar`), on a narrow window or a phone, where the thumb
+  reaches the foot and not the head. Up to five, the icon over the word. The places alone are `BottomTabs` with a
+  `BottomTab` each, the part made for them. A bar at the foot that also holds a tool is a `Toolbar`, and the tabs in
+  it are `ToolbarTabs` with `edge="top"` and `layout="stacked"`: the same tabs, drawn alike.
 - Small, in the status bar (`footer`, tabs with `edge="top"` and `size="sm"`), for views that change what the content
   shows without being places of the app: the sheets of a document, the panes of a console.
 - One place for the views on one screen, and not together with a sidebar that lists the same places.

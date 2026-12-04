@@ -10,7 +10,7 @@ import { AppShell, AppShellContext, Inspector, Sidebar, SidebarRow, TitleBar, To
 import { openDocs, type Doc } from './catalog'
 import { isEl, isExpr, isJson, isSlot, isWhen, type Child, type Scope, type Val } from './ir'
 import type { AppModel, Settings } from './model'
-import { DETAILS_PROPS, JOB_STEP, JOB_TICK_MS, NEW_DOC, isUnified, overSidebar, planOf, screenBody, visible, type ScreenPlan } from './plan'
+import { DETAILS_PROPS, JOB_STEP, JOB_TICK_MS, NEW_DOC, footBar, isUnified, overSidebar, planOf, screenBody, visible, type ScreenPlan } from './plan'
 
 /** Under this width of the frame the sidebar is a drawer: the app is laid out as on a phone. */
 export const NARROW_PX = Sigrid.APP_SHELL_STEPS.rail
@@ -63,6 +63,8 @@ export type FrameProps = {
   nav: React.ReactNode | null
   foot: React.ReactNode | null
   bottom: React.ReactNode | null
+  /** The bar at the foot is given whole (the places alone, a `BottomTabs`: plan.ts `footBar`), and not as the parts of a toolbar. */
+  bottomWhole?: boolean | undefined
   content: React.ReactNode
   details: React.ReactNode | null
   actions: React.ReactNode | null
@@ -83,7 +85,7 @@ export type FrameProps = {
 
 const DOCKED: AppShellLayout = { sidebar: 'full', inspector: 'docked' }
 
-export function Frame({ name, settings, screen, host, narrow, bar, tabs, status, nav, foot, bottom, content, details, actions, menu, onMenu, detailsOpen, onDetails, collapsed, onCollapsed, animated, edit }: FrameProps) {
+export function Frame({ name, settings, screen, host, narrow, bar, tabs, status, nav, foot, bottom, bottomWhole, content, details, actions, menu, onMenu, detailsOpen, onDetails, collapsed, onCollapsed, animated, edit }: FrameProps) {
   // A window of its own on a computer: the app draws the window's bar. On a phone the system draws everything.
   const ownWindow = host === 'native' && !narrow
   const [maximized, setMaximized] = React.useState(false)
@@ -165,7 +167,7 @@ export function Frame({ name, settings, screen, host, narrow, bar, tabs, status,
       }
       actions={actions ?? undefined}
       footer={foot ?? undefined}
-      bottomBar={bottom ? <Toolbar aria-label="Views at the foot">{bottom}</Toolbar> : undefined}
+      bottomBar={bottom ? (bottomWhole ? bottom : <Toolbar aria-label="Views at the foot">{bottom}</Toolbar>) : undefined}
     >
       {content}
     </AppShell>
@@ -273,6 +275,9 @@ export function RunApp({ app, host, screen: asked, onScreen }: RunAppProps) {
   const region = (slot: 'tabs' | 'nav' | 'foot' | 'bottom', vis: Settings['sidebar']) => (visible(vis, narrow) ? <>{drawAll(plan.shared[slot], scope)}</> : null)
   // In the one top row a bar with no tools is no tools at its end (plan.ts).
   const bar = plan.shared.bar.length > 0 ? drawAll(plan.shared.bar, scope) : null
+  // The bar at the foot as the export writes it (codegen.ts): the places alone are a `BottomTabs`.
+  const foot = footBar(plan.shared.bottom)
+  const footWhole = foot.tag === 'BottomTabs'
   return (
     <div ref={root} className="h-full">
       <Frame
@@ -287,7 +292,8 @@ export function RunApp({ app, host, screen: asked, onScreen }: RunAppProps) {
         status={screen.status ? <>{drawAll(screen.status, scope)}</> : null}
         nav={region('nav', plan.settings.sidebar)}
         foot={region('foot', plan.settings.foot)}
-        bottom={region('bottom', plan.settings.bottom)}
+        bottom={footWhole ? (visible(plan.settings.bottom, narrow) ? draw(foot, scope) : null) : region('bottom', plan.settings.bottom)}
+        bottomWhole={footWhole}
         content={draw(screenBody(screen, screen.content), scope)}
         details={screen.details ? <Column {...DETAILS_PROPS}>{drawAll(screen.details, scope)}</Column> : null}
         actions={screen.actions ? <>{drawAll(screen.actions, scope)}</> : null}

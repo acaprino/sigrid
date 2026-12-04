@@ -66,6 +66,10 @@
       "types": "./dist/tauri.d.ts",
       "import": "./dist/tauri.js"
     },
+    "./page-audit": {
+      "types": "./bin/page-audit.d.mts",
+      "import": "./bin/page-audit.mjs"
+    },
     "./graph.css": "./dist/graph.css",
     "./theme.css": "./src/styles/theme.css",
     "./fonts.css": "./src/styles/fonts.css",
@@ -90,8 +94,11 @@
     "provenance.json"
   ],
   "bin": {
+    "sigrid-catalog": "./bin/sigrid-catalog.mjs",
     "sigrid-check": "./bin/sigrid-check.mjs",
-    "sigrid-colors": "./bin/sigrid-colors.mjs"
+    "sigrid-colors": "./bin/sigrid-colors.mjs",
+    "sigrid-look": "./bin/sigrid-look.mjs",
+    "sigrid-new": "./bin/sigrid-new.mjs"
   },
   "sideEffects": [
     "*.css"
@@ -174,6 +181,7 @@
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "motion": "14.6.0",
+    "playwright-core": "1.65.2",
     "recharts": "3.11.2",
     "tailwind-merge": "3.7.0"
   }

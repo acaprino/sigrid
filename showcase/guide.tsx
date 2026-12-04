@@ -400,6 +400,7 @@ const CHECKS: readonly (readonly [string, string])[] = [
   ['npm run design:lint', 'DESIGN.md is a valid, strict design file (format, tokens, contrast pairs, prose limits).'],
   ['npm run design:check', 'The code in src uses no colour value, palette class, arbitrary size, font or effect that DESIGN.md does not permit.'],
   ['npx --no sigrid-check', 'Checks an app against DESIGN.md plus command-with-onclick, surface-nesting (no sunken bg-paper-2 or nested Cards inside raised cards) and optional own-class.'],
+  ['npx --no sigrid-look <url>', 'Opens the running app at 390px and 1440px, in light and in dark, and measures the page as drawn: text sizes and weights, spaces, corners, inline styles, contrast, touch targets and parts that leave the window.'],
   ['npm test', 'design-rules checks scales, R4 border-or-shadow, forced-colors shadow parity, R5 keys, effects and contrast across every theme; dev guards watch primary actions (__sigridPrimaryActions) and surfaces (__sigridSurfaces).'],
 ]
 
@@ -734,7 +735,7 @@ const PHONE_ADVICE = [
 
 /** Which navigation on a phone (docs/mobile.md). */
 const PHONE_NAVIGATION: readonly (readonly [string, string, string])[] = [
-  ['Two to five views of the same weight', 'Tabs at the foot, an icon over a word', 'bottomBar; ToolbarTabs with edge="top" and layout="stacked"'],
+  ['Two to five views of the same weight', 'Tabs at the foot, an icon over a word', 'BottomTabs with a BottomTab each, in bottomBar'],
   ['Six places or more, or places with counts', 'The drawer, opened from the first button of the bar', "Sidebar with open; the button where useAppShell().sidebar === 'drawer'"],
   ['A place inside a place (a task of a list)', 'A page, with the way back in the bar by its name', 'Swap the content; ToolbarButton keepWord'],
 ]
