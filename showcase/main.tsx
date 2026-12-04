@@ -1468,10 +1468,11 @@ function Shells({ animated, scheme, onScheme }: { animated: boolean; scheme: The
       </AppShell>
     ),
   }
+  const pickerLayout = 'max-w-full flex-wrap pointer-coarse:gap-y-2'
   return (
     <Section id="patterns" icon="column" title="Layout patterns" note="Complete screens made only of the toolkit's parts, to start from: recommendations, not rules (docs/patterns.md). Each sits in the one frame (AppShell), which measures its own width: from 1000px the inspector is docked, under it a panel over the content; from 850px the sidebar is whole, from 620px a rail, under 620px a drawer opened from the bar. An app can pass its own steps. The last one, Documents, is the frame's second form with its one top row (frame=&quot;sheet&quot; top=&quot;unified&quot;). The frames here are desktop ones: what opens over them (the inspector's panel, the sidebar's drawer, a menu) stays under their title bar.">
       <div className="flex flex-wrap items-center gap-3">
-        <ToggleGroup aria-label="Pattern" value={pattern} onValueChange={(v) => v && setPattern(v as PatternId)} animated={animated}>
+        <ToggleGroup aria-label="Pattern" value={pattern} onValueChange={(v) => v && setPattern(v as PatternId)} animated={animated} className={pickerLayout}>
           {(Object.keys(PATTERNS) as PatternId[]).map((id) => (
             <ToggleGroupItem key={id} value={id}>
               {PATTERNS[id].name}
@@ -1486,6 +1487,7 @@ function Shells({ animated, scheme, onScheme }: { animated: boolean; scheme: The
             setWidth(v)
           }}
           animated={animated}
+          className={pickerLayout}
         >
           <ToggleGroupItem value="1040">1040</ToggleGroupItem>
           <ToggleGroupItem value="900">900</ToggleGroupItem>
@@ -1493,7 +1495,7 @@ function Shells({ animated, scheme, onScheme }: { animated: boolean; scheme: The
           <ToggleGroupItem value="480">480</ToggleGroupItem>
         </ToggleGroup>
         {/* The Documents pattern has no bar of its own (the one top row is the bar): the choice keeps its place, off. */}
-        <ToggleGroup aria-label="Style of the bar" value={barStyle} onValueChange={(v) => v && setBarStyle(v as typeof barStyle)} animated={animated}>
+        <ToggleGroup aria-label="Style of the bar" value={barStyle} onValueChange={(v) => v && setBarStyle(v as typeof barStyle)} animated={animated} className={pickerLayout}>
           <ToggleGroupItem value="regular" disabled={pattern === 'documents'}>Regular bar</ToggleGroupItem>
           <ToggleGroupItem value="compact" disabled={pattern === 'documents'}>Compact</ToggleGroupItem>
           <ToggleGroupItem value="classic" disabled={pattern === 'documents'}>Classic menus</ToggleGroupItem>
@@ -1507,6 +1509,7 @@ function Shells({ animated, scheme, onScheme }: { animated: boolean; scheme: The
             setPattern('board')
           }}
           animated={animated}
+          className={pickerLayout}
         >
           <ToggleGroupItem value="bar">Tabs in the bar</ToggleGroupItem>
           <ToggleGroupItem value="under">Under the bar</ToggleGroupItem>
@@ -3868,7 +3871,7 @@ function MotionChoices({ animated }: { animated: boolean }) {
   const [tab, setTab] = React.useState('one')
   const [view, setView] = React.useState('list')
   return (
-    <Section id="motion-choices" title="Choosing and pressing" note="A button goes down a little under the finger and comes back; the mark of a check is stamped, the thumb of a switch slides, the pill under a choice or a tab glides to the new one, and the panel of the tab chosen comes in from the side of its tab. The fill, the border and the text of every control ease to the state under the pointer.">
+    <Section id="motion-choices" title="Choosing and pressing" unframed note="A button goes down a little under the finger and comes back; the mark of a check is stamped, the thumb of a switch slides, the pill under a choice or a tab glides to the new one, and the panel of the tab chosen comes in from the side of its tab. The fill, the border and the text of every control ease to the state under the pointer.">
       <Row label="staged exit & swipe">
         <SwipeRowsDemo animated={animated} />
       </Row>

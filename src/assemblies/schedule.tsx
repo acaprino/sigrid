@@ -276,36 +276,40 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
     >
       <header
         data-slot="schedule-header"
-        className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-line bg-paper px-3 py-2 sm:px-4"
+        className={cn('flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-line bg-paper py-2', compact ? 'px-(--pad-xs)' : 'px-4')}
       >
-        <div className="flex min-w-0 items-center gap-1.5">
-          <Button size="sm" variant="outline" onClick={() => setDate(today)}>
-            {words.today}
-          </Button>
-          <div className="inline-flex items-center">
-            <Button
-              size="icon-sm"
-              variant="ghost"
-              aria-label={words.previous}
-              onClick={() => setDate(shiftDateByView(anchor, view, -1, agendaDays))}
-            >
-              <Icon name="back" className="size-4" />
+        <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
+          <div className="flex max-w-full flex-wrap items-center gap-1.5 pointer-coarse:gap-2">
+            <Button size="sm" variant="outline" className="h-auto min-h-(--control-sm) max-w-full whitespace-normal wrap-anywhere" onClick={() => setDate(today)}>
+              {words.today}
             </Button>
-            <Button
-              size="icon-sm"
-              variant="ghost"
-              aria-label={words.next}
-              onClick={() => setDate(shiftDateByView(anchor, view, 1, agendaDays))}
-            >
-              <Icon name="chevron" className="size-4" />
-            </Button>
+            <div className="inline-flex items-center">
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                aria-label={words.previous}
+                className="pointer-coarse:min-w-(--touch-target)"
+                onClick={() => setDate(shiftDateByView(anchor, view, -1, agendaDays))}
+              >
+                <Icon name="back" className="size-4 rtl:rotate-180" />
+              </Button>
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                aria-label={words.next}
+                className="pointer-coarse:min-w-(--touch-target)"
+                onClick={() => setDate(shiftDateByView(anchor, view, 1, agendaDays))}
+              >
+                <Icon name="chevron" className="size-4 rtl:rotate-180" />
+              </Button>
+            </div>
           </div>
-          <h2 data-slot="schedule-title" className="min-w-0 truncate ps-1 text-base font-semibold text-ink sm:text-lg">
+          <h2 data-slot="schedule-title" className={cn('min-w-0 wrap-anywhere font-semibold text-ink', compact ? 'text-base' : 'text-lg')}>
             {title}
           </h2>
         </div>
 
-        <div className={cn('flex items-center gap-2', compact && 'w-full justify-between')}>
+        <div className={cn('flex max-w-full min-w-0 flex-wrap items-center gap-2', compact && 'w-full justify-between')}>
           {activeViews.length > 1 ? (
             <ToggleGroup
               aria-label={words.views}
@@ -313,15 +317,27 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
               onValueChange={setView}
               animated={animated}
               fill={compact && !actions}
+              className="max-w-full flex-wrap pointer-coarse:gap-y-2"
             >
               {activeViews.map((v) => (
-                <ToggleGroupItem key={v} value={v}>
+                <ToggleGroupItem
+                  key={v}
+                  value={v}
+                  className={cn(
+                    'h-auto min-h-(--segment-size) max-w-full wrap-anywhere text-center',
+                    compact && 'px-(--pad-xs) pointer-coarse:min-h-[max(var(--segment-size),var(--touch-target))]',
+                  )}
+                >
                   {viewLabels[v]}
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
           ) : null}
-          {actions ? <div className="flex shrink-0 items-center gap-1.5">{actions}</div> : null}
+          {actions ? (
+            <div className="ms-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-2">
+              {actions}
+            </div>
+          ) : null}
         </div>
       </header>
 

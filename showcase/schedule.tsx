@@ -104,6 +104,7 @@ export function Schedules({ animated }: { animated: boolean }) {
       id="schedule"
       title="Schedule"
       icon="date"
+      unframed
       note={<>Import <Code>Schedule</Code>, <Code>ScheduleEventItem</Code>, <Code>ScheduleSpanBar</Code> and <Code>ScheduleTimeBlock</Code> from <Code>@acaprino/sigrid/assemblies</Code>. Switch between Month, Week, Day and Agenda views, drag events between days or hours via <Code>onEventMove</Code>, and resize timed blocks via <Code>onEventResize</Code> (pointer or ArrowUp/ArrowDown).</>}
     >
       <ScheduleExample animated={animated} />

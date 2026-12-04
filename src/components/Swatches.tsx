@@ -27,7 +27,8 @@ export function Swatches({ colors = COLORS, value, onChange, label }: SwatchesPr
     <RadioGroup
       aria-label={label ?? words.colors.group}
       orientation="horizontal"
-      className="flex flex-wrap items-center gap-3"
+      // The 2px focus ring sits 6px out. Leave room inside scrollable forms and previews.
+      className="flex flex-wrap items-center gap-3 p-2 pointer-coarse:gap-2"
       value={value}
       onValueChange={onChange}
     >

@@ -7,7 +7,7 @@ import { useLocalSoundSamples } from './local-sound-samples'
 import { CommandsProvider, useKeptSound } from '../src/assemblies'
 import { AppShell } from '../src/layout'
 import {
-  Badge, Button, Card, Cluster, Column, Heading, Icon, Progress, ProgressRing, ProgressSegments,
+  Badge, Button, Cluster, Column, Heading, Icon, Progress, ProgressRing, ProgressSegments,
   Split, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text,
 } from '../src/primitives'
 
@@ -164,9 +164,7 @@ function StudyPage() {
               <TabsContent key={id} value={id}>
                 <Column gap="lg">
                   <Text as="p" variant="soft">{note}</Text>
-                  <Card pad="lg" gap="lg">
-                    <TransferReadout study={id} percent={percent} />
-                  </Card>
+                  <TransferReadout study={id} percent={percent} />
                 </Column>
               </TabsContent>
             ))}

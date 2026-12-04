@@ -163,7 +163,16 @@ const coded = (text: string): React.ReactNode => text.split(/(`[^`\n]+`)/).map((
  * One section of a view. The index at the side is read from these (`data-showcase`, and `data-icon` for the row's icon),
  * so it cannot fall behind the page. A section with an `icon` shows it before the title (R6).
  */
-export function Section({ id, title, note, icon, example, children }: { id: string; title: string; note?: React.ReactNode; icon?: IconName; example?: React.ReactNode; children?: React.ReactNode }) {
+export function Section({ id, title, note, icon, example, unframed, children }: {
+  id: string
+  title: string
+  note?: React.ReactNode
+  icon?: IconName
+  example?: React.ReactNode
+  /** Places an example with its own surfaces directly on the page. */
+  unframed?: boolean
+  children?: React.ReactNode
+}) {
   const detail = React.useContext(SectionTools)
   const isDetail = detail?.id === id
   const noteBody = typeof note === 'string' ? coded(note) : note
@@ -191,11 +200,17 @@ export function Section({ id, title, note, icon, example, children }: { id: stri
         <div className={cn("grid min-w-0 items-start gap-4", detail.content && "@md/showcase:grid-cols-[minmax(0,1fr)_auto]")}>
           <div className="min-w-0">
             <Column gap="lg">
-              <Card data-showcase-example={id} pad={example ? 'xl' : 'lg'} gap="lg">
-                {example
-                  ? <section aria-label="Live preview" className="w-full max-w-prose"><Column gap="lg">{preview}</Column></section>
-                  : <ScrollArea aria-label="Live preview">{preview}</ScrollArea>}
-              </Card>
+              {unframed ? (
+                <section aria-label="Live preview" data-showcase-example={id} className={cn('min-w-0 p-2', example && 'max-w-prose')}>
+                  {preview}
+                </section>
+              ) : (
+                <Card data-showcase-example={id} pad={example ? 'xl' : 'lg'} gap="lg">
+                  {example
+                    ? <section aria-label="Live preview" className="w-full max-w-prose"><Column gap="lg">{preview}</Column></section>
+                    : <ScrollArea aria-label="Live preview">{preview}</ScrollArea>}
+                </Card>
+              )}
               {variants.length > 0 && <Disclosure label={example ? 'States and variants' : 'More examples'} defaultOpen={Boolean(new URLSearchParams(location.search).get('open'))}>
                 <Column gap="xl">{variants}</Column>
               </Disclosure>}
