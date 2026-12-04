@@ -1,11 +1,81 @@
-// Loads and reuses decoded interaction samples for each Web Audio context.
+// Loads interaction samples once per URL, decodes them once per Web Audio context, and starts playback only on a
+// running context.
 type Sample = {
   buffer?: AudioBuffer
   whenReady?: (buffer: AudioBuffer) => void
   onFailure?: (() => void) | undefined
 }
 
+/** A sound that could not start within this delay is dropped: it would no longer read as feedback for its action. */
+export const SOUND_LATE_MS = 300
+
+/** A sample that failed to load or decode is not requested again within this delay. */
+export const SAMPLE_RETRY_MS = 30_000
+
+const bytesByUrl = new Map<string, Promise<ArrayBuffer>>()
+const failedAt = new Map<string, number>()
 const samplesByContext = new WeakMap<AudioContext, Map<string, Sample>>()
+
+function failedRecently(url: string): boolean {
+  const at = failedAt.get(url)
+  if (at === undefined) return false
+  const elapsed = Date.now() - at
+  if (elapsed >= 0 && elapsed < SAMPLE_RETRY_MS) return true
+  failedAt.delete(url)
+  return false
+}
+
+function loadBytes(url: string): Promise<ArrayBuffer> {
+  let bytes = bytesByUrl.get(url)
+  if (!bytes) {
+    bytes = fetch(url).then((response) => {
+      if (!response.ok) throw new Error('Interaction sample unavailable')
+      return response.arrayBuffer()
+    })
+    bytesByUrl.set(url, bytes)
+    bytes.catch(() => {
+      bytesByUrl.delete(url)
+      failedAt.set(url, Date.now())
+    })
+  }
+  return bytes
+}
+
+/** Fetches samples ahead of their first playback. Needs no audio context, so it is safe before any user gesture. */
+export function preloadSoundSamples(urls: readonly string[]): void {
+  if (typeof fetch !== 'function') return
+  for (const url of urls) {
+    if (!url || failedRecently(url)) continue
+    try {
+      void loadBytes(url).catch(() => {})
+    } catch {
+      // A fetch that throws synchronously is reported when playback is requested.
+    }
+  }
+}
+
+/**
+ * Runs `play` now on a running context. Otherwise asks the context to resume and runs `play` once it does, unless
+ * that takes longer than `SOUND_LATE_MS`: sounds requested on a blocked context never pile up to start together.
+ * Returns `false` when the context is closed.
+ */
+export function whenContextRuns(context: AudioContext, play: () => void, onBlocked?: () => void): boolean {
+  if (context.state === 'closed') return false
+  if (context.state === 'running' || typeof context.resume !== 'function') {
+    play()
+    return true
+  }
+  const asked = Date.now()
+  try {
+    void Promise.resolve(context.resume()).then(() => {
+      const waited = Date.now() - asked
+      if (context.state === 'running' && waited >= 0 && waited < SOUND_LATE_MS) play()
+    }, () => onBlocked?.())
+    return true
+  } catch {
+    return false
+  }
+}
 
 export function playSoundSample(
   context: AudioContext,
@@ -15,27 +85,28 @@ export function playSoundSample(
   onError: (() => void) | undefined,
 ): boolean {
   function start(buffer: AudioBuffer) {
-    if (context.state === 'closed' || !canPlay()) return
-    try {
-      const source = context.createBufferSource()
-      const gain = context.createGain()
-      source.buffer = buffer
-      gain.gain.value = volume
-      source.connect(gain)
-      gain.connect(context.destination)
-      source.onended = () => {
-        source.disconnect()
-        gain.disconnect()
+    whenContextRuns(context, () => {
+      if (!canPlay()) return
+      try {
+        const source = context.createBufferSource()
+        const gain = context.createGain()
+        source.buffer = buffer
+        gain.gain.value = volume
+        source.connect(gain)
+        gain.connect(context.destination)
+        source.onended = () => {
+          source.disconnect()
+          gain.disconnect()
+        }
+        source.start()
+      } catch {
+        onError?.()
       }
-      source.start()
-    } catch {
-      onError?.()
-    }
+    }, onError)
   }
 
-  if (!url || typeof fetch !== 'function' || context.state === 'closed') return false
+  if (!url || typeof fetch !== 'function' || context.state === 'closed' || failedRecently(url)) return false
   try {
-    if (context.state === 'suspended') void Promise.resolve(context.resume()).catch(() => onError?.())
     let samples = samplesByContext.get(context)
     if (!samples) {
       samples = new Map()
@@ -53,18 +124,16 @@ export function playSoundSample(
     }
     const sample: Sample = { whenReady: start, onFailure: onError }
     samples.set(url, sample)
-    void fetch(url)
-      .then((response) => {
-        if (!response.ok) throw new Error('Interaction sample unavailable')
-        return response.arrayBuffer()
-      })
-      .then((bytes) => context.decodeAudioData(bytes))
+    void loadBytes(url)
+      // Decoding detaches its input, and the bytes are shared between contexts.
+      .then((bytes) => context.decodeAudioData(bytes.slice(0)))
       .then((buffer) => {
         const { whenReady } = sample
         samples.set(url, { buffer })
         whenReady?.(buffer)
       }, () => {
         samples.delete(url)
+        failedAt.set(url, Date.now())
         sample.onFailure?.()
       })
     return true

@@ -501,7 +501,7 @@
         {
          "name": "createContext",
          "type": "(() => AudioContext | null)",
-         "doc": "Custom AudioContext factory (for tests or shared audio routing). Absent: lazy browser AudioContext singleton."
+         "doc": "Custom AudioContext factory (for tests or shared audio routing). Absent: lazy browser AudioContext singleton. The caller owns the context it returns: Sigrid never closes it. Return the same instance on every call."
         },
         {
          "name": "samples",
@@ -549,7 +549,7 @@
         {
          "name": "createContext",
          "type": "(() => AudioContext | null)",
-         "doc": "Custom AudioContext factory (for tests or shared audio routing). Absent: lazy browser AudioContext singleton."
+         "doc": "Custom AudioContext factory (for tests or shared audio routing). Absent: lazy browser AudioContext singleton. The caller owns the context it returns: Sigrid never closes it. Return the same instance on every call."
         },
         {
          "name": "samples",
@@ -13035,6 +13035,11 @@
          "name": "samples",
          "type": "Readonly<Record<\"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\", string>>",
          "doc": "Recordings to use for the preview."
+        },
+        {
+         "name": "respectReducedMotion",
+         "type": "boolean",
+         "doc": "Silences the preview when the system asks for reduced motion. Default `true`."
         }
        ]
       },
@@ -14456,6 +14461,11 @@
          "name": "samples",
          "type": "Readonly<Record<\"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\", string>>",
          "doc": "Recorded sound set, shared with the app's `InteractionSound`."
+        },
+        {
+         "name": "respectReducedMotion",
+         "type": "boolean",
+         "doc": "Pauses previews when the system asks for reduced motion. Default `true`. Pass the app's `InteractionSound` value."
         }
        ]
       }
