@@ -174,7 +174,7 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
   itself gives to a part goes through that part's `color` prop (the owner's rule of 2026-12-02; `Button`,
   `Badge`, `Checkbox`, `Switch`, `RadioGroup`, `Slider`, `Progress`, `ProgressRing`, `ProgressSegments`, `LevelMeter`,
   `Sparkline` and `Steps` take it), never through a class or a style.
-- Radii 2, 4 and 6px through the tokens (a theme may choose the rounder `soft` 4/8/12 or `round` 6/10/14); a 4px spacing grid; text sizes 12, 13, 14, 16, 18, 20 and 24px; weights
+- Radii 2, 4 and 6px through the tokens (a theme may choose the rounder `soft` 4/6/10 or `round` 6/10/14); a 4px spacing grid; text sizes 12, 13, 14, 16, 18, 20 and 24px; weights
   400, 500 and 600; icons 16 or 14px (R7).
 - No gradient, no blur, no emoji in the interface, no decorative icon, no animation that loops. Glass is only a
   theme's `material: 'glass'` (the window's own material behind the page's ground), never drawn by a part.

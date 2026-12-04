@@ -15,14 +15,14 @@
   --color-raised: #ffffff;
   --color-overlay: #ffffff;
 
-  /* Three nested corner levels, defaulting to `soft` (`4/8/12px`; themes may choose `sharp` 2/4/6 or `round` 6/10/14:
+  /* Three nested corner levels, defaulting to `soft` (`4/6/10px`; themes may choose `sharp` 2/4/6 or `round` 6/10/14:
      `ThemeDef.shape`): `sm` is l1 (what sits inside a control: a checkbox, a menu item, a small box), `md` is l2
      (controls: buttons, fields, selects, labels), `lg` is l3 (what holds controls: unpadded containers, segment track).
      There is no fourth level: `xl` is l3 too. */
   --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 12px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 10px;
 
   /* Park UI's elevation (its `shadows` tokens): a soft drop and a 1px ring, in place of a border. The values change
      with the scheme. Each utility reads the corresponding `--elevation-*` token from the theme scope:

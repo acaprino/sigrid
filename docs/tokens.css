@@ -167,12 +167,12 @@
 /* ———— Shape: themeTokens(BASE_THEME, …).shape, written on the root by applyTheme; in dark only what differs ———— */
 :root {
   --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 12px;
-  --radius-button: 8px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 10px;
+  --radius-button: 6px;
   --radius-check: 9999px;
-  --radius-chip: 8px;
+  --radius-chip: 6px;
   --icon-stroke: 1.5;
   --icon-cap: round;
   --icon-join: round;
