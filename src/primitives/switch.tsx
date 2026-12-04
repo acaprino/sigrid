@@ -75,12 +75,12 @@ function Switch({ checked, defaultChecked, onCheckedChange, feedback, disabled, 
       <SwitchPrimitive.HiddenInput ref={input} role="switch" onClick={toggle.activated} {...aria} />
       <SwitchPrimitive.Control
         data-slot="switch-control"
-        className="relative inline-flex h-5 w-10 shrink-0 items-center rounded-full bg-input not-data-disabled:data-[state=unchecked]:hover:bg-ink-mute not-data-disabled:data-[state=unchecked]:active:bg-ink-soft not-data-disabled:data-[state=checked]:hover:bg-accent-mark-hover not-data-disabled:data-[state=checked]:active:bg-accent-mark-active outline-hidden after:absolute after:-inset-1 after:content-[''] pointer-coarse:after:-inset-3 data-[disabled]:cursor-not-allowed data-[focus-visible]:outline-solid data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-ring data-[invalid]:bg-destructive data-[state=checked]:bg-accent-mark"
+        className="relative inline-flex h-5 w-10 shrink-0 items-center rounded-full bg-ink/10 inset-ring inset-ring-input not-data-disabled:data-[state=unchecked]:hover:bg-ink/15 not-data-disabled:data-[state=unchecked]:hover:inset-ring-ink-mute not-data-disabled:data-[state=unchecked]:active:bg-ink/20 not-data-disabled:data-[state=checked]:hover:bg-accent-mark-hover not-data-disabled:data-[state=checked]:active:bg-accent-mark-active outline-hidden after:absolute after:-inset-1 after:content-[''] pointer-coarse:after:-inset-3 data-[disabled]:cursor-not-allowed data-[focus-visible]:outline-solid data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-ring data-[invalid]:bg-destructive-soft data-[invalid]:inset-ring-destructive data-[state=checked]:bg-accent-mark data-[state=checked]:inset-ring-transparent data-[invalid]:data-[state=checked]:bg-destructive"
       >
         <SwitchPrimitive.Thumb
           data-slot="switch-thumb"
           data-moving={moving || undefined}
-          className={cn("size-4 translate-x-0.5 rounded-full bg-paper shadow-xs data-[state=checked]:translate-x-5.5 data-[state=checked]:bg-accent-mark-foreground rtl:-translate-x-0.5 rtl:data-[state=checked]:-translate-x-5.5")}
+          className={cn("size-4 translate-x-0.5 rounded-full bg-raised shadow-xs data-[state=checked]:translate-x-5.5 data-[state=checked]:bg-accent-mark-foreground rtl:-translate-x-0.5 rtl:data-[state=checked]:-translate-x-5.5")}
         />
       </SwitchPrimitive.Control>
       {children != null ? (

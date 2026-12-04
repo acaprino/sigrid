@@ -33,17 +33,17 @@ x-zsd:
       - "Ark UI 5.39.3: behaviour, anatomy, keyboard."
       - "Park UI preset 102769c: sizes, variants, states, radius and shadow levels."
       - "Approved previews (2026-11-20) and owner rules R1 to R14."
-      - "Revisions: 2026-11-20 (R1/R2/R6, Vivid); 2026-11-30 (five depths, shadows, radii); 2026-12-02 (bright light, APCA 65, Five Tests, springs); 2026-12-03 (monotonic elevation, raised Card, PreviewCard, surface guard)."
+      - "Revisions: 2026-11-20 (R1/R2/R6, Vivid); 2026-11-30 (depths, shadows, radii); 2026-12-02 (bright, APCA 65, Five Tests, springs); 2026-12-03 (monotonic elevation, PreviewCard, soft default, calm shadows/grays/chroma, 1.5 stroke, roomier pads)."
   preferences:
     must-use:
       - "Identity: calm neutral surfaces, one accent for action/state, red only for danger."
-      - "R1: chosen list/nav row uses selection tint, stronger text and short accent bar; one tint per view."
+      - "R1: chosen list/nav row uses calm selection tint, medium stronger text and slim accent bar; one tint per view."
       - "R2: accent marks primary/add actions, selection, checked controls, main-view icons, progress and focus; the spot colour (derived or app's own) marks today and unread; everything else stays neutral."
       - "R3: one solid primary button per screen, solid red only to delete; other actions outline or ghost."
       - "R4: borders on inputs and outline buttons; shadows on raised surfaces; monotonic elevation without sunken fills or nested cards."
       - "R5: tabular counts (pills on nav rows); plain 12px key hints (caps if boxed), hidden on phones."
       - "R6: every nav row, section heading, menu item and settings group has a Sigrid icon or empty slot."
-      - "R7: radii 2/4/6px (`soft` 4/6/10, `round` 6/10/14), concentric on padded containers (max twice `l3`); round only for avatars, dots, switches; 4px grid; heights 36/32/28px (compact 32/28/24; large 40/36/32); icons 16/14px; weights 400/500/600 (700 if bold tabs)."
+      - "R7: soft default 4/6/10px (sharp 2/4/6, round 6/10/14), concentric containers (capped); round only for avatars/dots/switches; 4px grid; heights 36/32/28px (compact 32/28/24; large 40/36/32); icons 16/14px at 1.5 stroke; weights 400/500/600."
       - "R8: 2px accent focus ring, 2px offset (on border for fields), >=3:1 on every control."
       - "R9: accent text >=4.5:1 on all page surfaces (step 12 when step 11 falls short)."
       - "R10: user data colours appear as 8px dots."
@@ -108,16 +108,16 @@ x-zsd:
     color-control: "{colors.control-border}"
     color-divider: "{colors.divider}"
   elevation:
-    xs: "0 1px 2px #1417171A, 0 2px 5px #1417170F, 0 0 0 1px #14171714"
-    sm: "0 1px 2px #14171717, 0 3px 8px #14171714, 0 0 0 1px #14171714"
-    md: "0 1px 2px #14171714, 0 6px 14px #1417171A, 0 16px 32px #1417171A, 0 0 0 1px #14171717"
-    lg: "0 2px 4px #14171714, 0 10px 20px #1417171F, 0 24px 48px #14171724, 0 0 0 1px #1417171A"
-    float: "0 2px 4px #14171717, 0 12px 24px #14171724, 0 28px 56px #1417172E, 0 0 0 1px #1417171A"
-    xs-dark: "0 1px 2px #05060673, inset 0 1px 0 #E3E5E51F, inset 0 0 0 1px #E3E5E512"
-    sm-dark: "0 2px 6px #05060680, inset 0 1px 0 #E3E5E521, inset 0 0 0 1px #E3E5E514"
-    md-dark: "0 2px 6px #05060666, 0 8px 20px #0506068C, inset 0 1px 0 #E3E5E529, inset 0 0 0 1px #E3E5E51A"
-    lg-dark: "0 4px 12px #05060673, 0 16px 36px #050606A6, inset 0 1px 0 #E3E5E524, inset 0 0 0 1px #E3E5E517"
-    float-dark: "0 6px 16px #05060680, 0 24px 48px #050606B3, inset 0 1px 0 #E3E5E529, inset 0 0 0 1px #E3E5E51A"
+    xs: "0 1px 2px #1417170F, 0 2px 4px #1417170A, 0 0 0 1px #1417170F"
+    sm: "0 1px 2px #14171712, 0 3px 8px #1417170F, 0 0 0 1px #1417170F"
+    md: "0 2px 4px #1417170F, 0 8px 16px #14171717, 0 0 0 1px #14171712"
+    lg: "0 4px 10px #14171712, 0 12px 24px #1417171F, 0 0 0 1px #14171714"
+    float: "0 6px 12px #14171714, 0 16px 28px #14171724, 0 0 0 1px #14171714"
+    xs-dark: "0 1px 2px #0506065C, inset 0 1px 0 #E3E5E50F, inset 0 0 0 1px #E3E5E50A"
+    sm-dark: "0 2px 6px #0506066B, inset 0 1px 0 #E3E5E512, inset 0 0 0 1px #E3E5E50D"
+    md-dark: "0 2px 6px #05060657, 0 8px 18px #05060675, inset 0 1px 0 #E3E5E514, inset 0 0 0 1px #E3E5E50D"
+    lg-dark: "0 4px 10px #05060661, 0 14px 28px #0506068A, inset 0 1px 0 #E3E5E514, inset 0 0 0 1px #E3E5E50F"
+    float-dark: "0 6px 12px #0506066B, 0 16px 28px #05060694, inset 0 1px 0 #E3E5E514, inset 0 0 0 1px #E3E5E50F"
   motion:
     duration-press: 100ms
     duration-tooltip: 100ms
@@ -142,7 +142,7 @@ x-zsd:
     size-sm: 14px
     dot: 8px
     dot-sm: 6px
-    stroke: 1.75
+    stroke: 1.5
     cap: round
   layers:
     frame-overlay: 40
@@ -150,8 +150,8 @@ x-zsd:
     overlay-step: 3
     toasts: 1000
   density:
-    compact: "controls 32/28/24px, pads 10/8/6px, row 32px, row-pad 4px"
-    large: "controls 40/36/32px, pads 14/12/10px, row 48px, row-pad 12px"
+    compact: "controls 32/28/24px, pads 12/10/8px, row 32px, row-pad 8px"
+    large: "controls 40/36/32px, pads 18/14/12px, row 48px, row-pad 12px"
   accessibility:
     target-min: "{spacing.touch-target}"
     focus-width: 2px
@@ -238,7 +238,7 @@ typography:
     fontFamily: "IBM Plex Sans, Inter, system-ui, sans-serif"
     fontSize: 16px
     fontWeight: 600
-    lineHeight: 1.5
+    lineHeight: 1.25
   body-lg:
     fontFamily: "IBM Plex Sans, Inter, system-ui, sans-serif"
     fontSize: 16px
@@ -281,15 +281,15 @@ spacing:
   control-sm: 32px
   control-md: 36px
   touch-target: 44px
-  pad-xs: 8px
-  pad-sm: 10px
-  pad-md: 12px
+  pad-xs: 10px
+  pad-sm: 12px
+  pad-md: 16px
   row-height: 40px
-  row-pad: 8px
+  row-pad: 10px
 rounded:
-  l1: 2px
-  l2: 4px
-  l3: 6px
+  l1: 4px
+  l2: 6px
+  l3: 10px
   full: 9999px
 components:
   button-primary:
@@ -343,11 +343,11 @@ components:
     backgroundColor: "{colors.destructive-active}"
     textColor: "{colors.on-destructive}"
   input:
-    backgroundColor: "{colors.surface}"
+    backgroundColor: "{colors.surface-raised}"
     textColor: "{colors.on-surface}"
     typography: "{typography.body-md}"
     rounded: "{rounded.l2}"
-    padding: "{spacing.md}"
+    padding: "{spacing.pad-sm}"
     height: "{spacing.control-md}"
   input-error:
     backgroundColor: "{colors.destructive-soft}"
@@ -462,10 +462,10 @@ Read `docs/component-inventory.md` and `docs/tokens.css` before a UI change; `np
 - `accent-soft`: Tint behind accent text.
 - `selected`: Current selection, one tint per view.
 - `on-selected`: Text on `selected`.
-- `surface`: Page, inputs and outline buttons.
+- `surface`: Page and outline buttons.
 - `on-surface`: Body text, checked boxes, tooltip and toast surface.
 - `surface-ground`: Sunken chrome: sidebar, lanes, segment track, code blocks.
-- `surface-raised`: Raised surfaces: cards, metrics, attachments, segment thumb.
+- `surface-raised`: Raised surfaces: cards, inputs, metrics, attachments, segment thumb.
 - `surface-overlay`: Modal panels: dialogs, sheets, command palette. Narrow `cover` sheets stay on `surface`.
 - `surface-popover`: Menus, select lists, popovers, date cards, dragged tiles.
 - `text-soft`: Secondary text and ghost button label.
@@ -522,7 +522,7 @@ Five monotonic levels: `surface-ground`, `surface`, `surface-raised`, `surface-o
 - `l3`: Unpadded containers: flush segment track, attached sheet corners.
 - `full`: Avatars, dots, radios and switches only.
 
-Padded containers compute concentric corners (`R_outer = R_inner + padding`, max `2 * l3`) in `src/styles/theme.css`. Checkbox keeps `l1`; `--radius-check` defaults to `full`.
+Padded containers compute concentric corners (`R_outer = R_inner + padding`, capped above `l3`) in `src/styles/theme.css`. Checkbox keeps `l1`; `--radius-check` defaults to `full`.
 
 ## Components
 
@@ -562,7 +562,7 @@ Use `accent-label` only for today or unread state.
 
 ### Selection
 
-Use `selection-row` with stronger text and a short accent bar for the chosen row. Pointer hover takes a share of that tint.
+Use `selection-row` with medium stronger text and a slim accent bar for the chosen row. Pointer hover takes a share of that tint.
 
 ### Description
 

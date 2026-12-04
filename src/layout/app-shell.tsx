@@ -521,7 +521,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
           <div data-slot="app-shell-columns" className={cn("flex min-h-0 flex-1", inspectorFirst && "overflow-hidden")}>
             <InspectorAtContext.Provider value={inspectorFirst ? "sidebar" : "end"}>
               {inspectorFirst ? <React.Fragment key="inspector">{inspector}</React.Fragment> : null}
-              <main key="content" ref={content} id={id} tabIndex={-1} aria-label={contentLabel} data-slot="app-shell-content" className={cn("relative min-w-0 flex-1 overflow-y-auto overscroll-contain", FOCUS_RING_INSET)}>
+              <main key="content" ref={content} id={id} tabIndex={-1} aria-label={contentLabel} data-slot="app-shell-content" className="relative min-w-0 flex-1 overflow-y-auto overscroll-contain outline-hidden">
                 {children}
               </main>
               {inspectorFirst ? null : <React.Fragment key="inspector">{inspector}</React.Fragment>}

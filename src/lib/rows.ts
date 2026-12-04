@@ -51,10 +51,10 @@ export const LIST_ROW = `relative flex min-h-(--row-height) cursor-default items
  * draws the same bar in its own classes.)
  */
 export const ROW_CHOSEN =
-  "aria-[current=true]:bg-selected aria-[current=true]:text-selected-ink aria-[current=true]:before:absolute aria-[current=true]:before:top-1/2 aria-[current=true]:before:start-0 aria-[current=true]:before:h-4 aria-[current=true]:before:w-0.75 aria-[current=true]:before:-translate-y-1/2 aria-[current=true]:before:rounded-full aria-[current=true]:before:bg-accent-mark aria-[current=true]:before:content-['']"
+  "aria-[current=true]:bg-selected aria-[current=true]:text-selected-ink aria-[current=true]:before:absolute aria-[current=true]:before:top-1/2 aria-[current=true]:before:start-0 aria-[current=true]:before:h-3.5 aria-[current=true]:before:w-0.5 aria-[current=true]:before:-translate-y-1/2 aria-[current=true]:before:rounded-full aria-[current=true]:before:bg-accent-mark aria-[current=true]:before:content-['']"
 
 /**
- * The heading of a group of rows (in a menu, a select, the sidebar, a section of files): a 12px semibold overline in
- * the muted ink, in capitals with wide tracking. Small and quiet, so the rows under it stay what the eye lands on.
+ * The heading of a group of rows (in a menu, a select, the sidebar, a section of files): a 12px medium overline in
+ * the muted ink, in capitals with calm tracking. Small and quiet, so the rows under it stay what the eye lands on.
  */
-export const GROUP_LABEL = 'text-2xs font-semibold tracking-[0.07em] uppercase'
+export const GROUP_LABEL = 'text-2xs font-medium tracking-wider uppercase'

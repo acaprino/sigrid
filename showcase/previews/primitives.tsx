@@ -1,6 +1,7 @@
 // Compact visual examples for the primitives chapter of the showcase.
 import type { ReactNode } from 'react'
 import { usePhone } from '../../src'
+import { FormField } from '../../src/components'
 import {
   Avatar,
   AvatarGroup,
@@ -105,8 +106,12 @@ export const primitivePreviews = {
   ),
   input: (
     <Column gap="sm" width="prose">
-      <Input aria-label="Project name" defaultValue="Studio notes" readOnly />
-      <Textarea aria-label="Description" defaultValue="Ideas for the next release." readOnly maxRows={2} />
+      <FormField label="Project name">
+        <Input defaultValue="Studio notes" readOnly />
+      </FormField>
+      <FormField label="Description">
+        <Textarea defaultValue="Ideas for the next release." readOnly maxRows={2} />
+      </FormField>
     </Column>
   ),
   select: (

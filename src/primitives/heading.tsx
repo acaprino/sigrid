@@ -15,7 +15,7 @@ const SIZE = {
   page: "text-2xl font-heading text-ink",
   section: "text-xl font-heading text-ink",
   card: "text-lg font-heading text-ink",
-  small: "text-base font-heading text-ink",
+  small: "text-base leading-5 font-heading text-ink",
   label: "text-2xs font-medium text-ink-mute",
 } as const
 

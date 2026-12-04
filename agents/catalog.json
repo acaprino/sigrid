@@ -1714,7 +1714,7 @@
         {
          "name": "shape",
          "type": "ThemeShape",
-         "doc": "How round the corners are. Absent: `sharp` (2/4/6px). A value that is not a shape counts as absent."
+         "doc": "How round the corners are. Absent: `soft` (4/6/10px). A value that is not a shape counts as absent."
         },
         {
          "name": "radii",
@@ -3409,7 +3409,7 @@
         },
         {
          "name": "level",
-         "type": "3 | 6 | 4 | 1 | 2 | 5",
+         "type": "3 | 6 | 1 | 2 | 4 | 5",
          "doc": "The level of the heading in the screen's outline (1 to 6). Absent: 1 for a page, 2 for a section, 3 for the others."
         },
         {
@@ -3766,7 +3766,7 @@
         },
         {
          "name": "level",
-         "type": "3 | 4 | 2",
+         "type": "3 | 2 | 4",
          "doc": "The level of the heading: 2 (the default) for a part of a page, 3 or 4 for a part inside one."
         },
         {
@@ -7410,7 +7410,7 @@
         },
         {
          "name": "level",
-         "type": "3 | 4 | 2",
+         "type": "3 | 2 | 4",
          "doc": "The level of its heading: 2 (the default) for a group of the page, 3 for a group inside a part."
         },
         {

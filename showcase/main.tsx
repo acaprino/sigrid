@@ -4779,7 +4779,7 @@ function ShowcaseShell({
     const preview = (sound: React.ReactNode) => (
       <SectionTools.Provider value={{
         id: demo.id,
-        chapter: <See view={view}>{chapter.label}</See>,
+        chapter: <See back view={view}>{chapter.label}</See>,
         href: new URL(showcaseHref({ view, id }, lookSearch), location.href).href,
         content: (motion || sound) && <>{motion}{sound}</>,
       }}>

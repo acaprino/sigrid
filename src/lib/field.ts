@@ -3,8 +3,8 @@
 // these parts and add what is their own. The focus ring is in `focus.ts` (`FOCUS_FIELD` and its forms). Tailwind reads
 // the classes as they are written here, so a part with a variant is a constant of its own, in each form it is used.
 
-/** An outline field has l2 corners, no fill, and the 3:1 control border that identifies the input area. */
-export const FIELD_SURFACE = 'rounded-md border border-input bg-transparent'
+/** An outline field has l2 corners, a raised surface, and the 3:1 control border that identifies the input area. */
+export const FIELD_SURFACE = 'rounded-md border border-input bg-raised'
 
 /** The height of a one-line field: the density token on desktop, at least 44px for touch. */
 export const FIELD_HEIGHT = 'h-(--control-md) pointer-coarse:min-h-11'
@@ -64,4 +64,4 @@ export const FIELD_QUIET_RADIUS = 'rounded-full'
  *   of every field (`FOCUS_FIELD`), which follows its round ends.
  * - Under the pointer the light divider shows; invalid, the border is the destructive colour.
  */
-export const FIELD_QUIET = `${FIELD_QUIET_RADIUS} border-transparent bg-ink/6 inset-shadow-xs inset-shadow-drop/7 focus:bg-paper focus:inset-shadow-none not-aria-invalid:hover:border-line`
+export const FIELD_QUIET = `${FIELD_QUIET_RADIUS} border-transparent bg-ink/6 inset-shadow-xs inset-shadow-drop/7 focus:bg-raised focus:inset-shadow-none not-aria-invalid:hover:border-line`

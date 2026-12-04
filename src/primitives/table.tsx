@@ -186,12 +186,12 @@ function TableRow({ className, current, ...props }: TableRowProps) {
       data-slot="table-row"
       aria-current={current ? "true" : undefined}
       className={cn(
-        "border-b border-line aria-[current=true]:bg-selected aria-[current=true]:font-semibold aria-[current=true]:text-selected-ink",
+        "border-b border-line aria-[current=true]:bg-selected aria-[current=true]:font-medium aria-[current=true]:text-selected-ink",
         ROW_HOVER,
         // The row of the headings (a `TableRow` in the `TableHeader`) is not a row to choose: no tint under the pointer.
         "[thead>&]:hover:bg-transparent [thead>&]:active:bg-transparent [thead>&]:active:text-ink-soft",
         // The accent bar is drawn at the start of the row's first cell.
-        "aria-[current=true]:[&>td:first-child]:before:absolute aria-[current=true]:[&>td:first-child]:before:top-1/2 aria-[current=true]:[&>td:first-child]:before:start-0 aria-[current=true]:[&>td:first-child]:before:h-4 aria-[current=true]:[&>td:first-child]:before:w-0.75 aria-[current=true]:[&>td:first-child]:before:-translate-y-1/2 aria-[current=true]:[&>td:first-child]:before:rounded-full aria-[current=true]:[&>td:first-child]:before:bg-accent-mark aria-[current=true]:[&>td:first-child]:before:content-['']",
+        "aria-[current=true]:[&>td:first-child]:before:absolute aria-[current=true]:[&>td:first-child]:before:top-1/2 aria-[current=true]:[&>td:first-child]:before:start-0 aria-[current=true]:[&>td:first-child]:before:h-3.5 aria-[current=true]:[&>td:first-child]:before:w-0.5 aria-[current=true]:[&>td:first-child]:before:-translate-y-1/2 aria-[current=true]:[&>td:first-child]:before:rounded-full aria-[current=true]:[&>td:first-child]:before:bg-accent-mark aria-[current=true]:[&>td:first-child]:before:content-['']",
         FOCUS_RING_INSET,
         className,
       )}
