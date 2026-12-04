@@ -43,7 +43,7 @@ const GROUP_BASE = cn(
   FOCUS_FIELD_HAS_INPUT,
   "has-[input:disabled]:opacity-50 [&:has(input:disabled)_button]:opacity-100 [&:has(input[aria-invalid=true]):not([data-invalid]_*)]:border-destructive",
 )
-const GROUP_OUTLINE = cn(FIELD_SURFACE, "hover:[&:not(:has(input[aria-invalid=true]))]:border-input")
+const GROUP_OUTLINE = cn(FIELD_SURFACE, "hover:[&:not(:has(input[aria-invalid=true]))]:border-field")
 const GROUP_SOFT = "rounded-md border border-transparent bg-ink/6 hover:[&:not(:has(input[aria-invalid=true]))]:bg-ink/9 focus-within:bg-raised"
 const GROUP_QUIET = "rounded-md border border-transparent bg-transparent hover:[&:not(:has(input[aria-invalid=true]))]:bg-ink/6"
 

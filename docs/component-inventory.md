@@ -83,7 +83,7 @@ Behaviour: Ark UI carries Calendar/DateField/DateTimeField (DatePicker), ChipsIn
 | F33 | Theme engine | R9 / a11y | medium | Accent text is not checked on the selection tint (`selected`): a focus ring in the accent on a selected row is not guaranteed 3:1. | defect |
 | F34 | Overlay hooks | naming | low | DOM hooks of the notices named after one of the apps, in the shared toolkit. | fixed (Q1): `data-toasts`, `--toasts-room`, `--bottom-bar-room` |
 | F35 | Checkbox | R2 / Park parity | — | The checked box is the ink, not Park's solid accent. | approved (R2: accent not for checkboxes) |
-| F36 | Input, Textarea, Select, ChipsInput, DateField | Park parity | — | Control border `input` (3:1), darker than Park's step-7 border. | approved (decision: control borders keep 3:1) |
+| F36 | Input, Textarea, Select, ChipsInput, DateField | Park parity | — | Control border `input` (3:1), darker than Park's step-7 border. | superseded 2026-12-04: fields take the quieter `field` edge; checkbox, radio and switch keep 3:1 |
 | F37 | Input, Textarea, DateField, Select, ChipsInput, Combobox | Park parity | — | 14px text from 860px (Park md: 16px); 16px below 860px (iOS does not zoom). | approved (decision: Park native, md = 40px controls, 14px text) |
 | F38 | ToggleGroup | Park parity | — | The thumb is a raised sheet with the xs shadow and no border (Park's indicator has a border). | approved (R4: the segment thumb gets a shadow) |
 | F39 | Toasts | Park parity | — | An inverted surface (`bg-ink text-paper`: dark in light mode, light in dark mode), a column of at most 3, newest at the bottom (Park: light card, stacked). | approved (decision: toasts; Q8) |
@@ -166,7 +166,7 @@ attributes, keyboard); Park parity (recipe, sizes, variants, states, radius leve
 - **Park parity**: md: 40px, px 12, l2, outline; text 16px in Park (F37 approved); border colour (F36 approved); focus ring inside the border in Park, outside with 2px offset under R8 (approved by R8).
 - **Findings**: F01, F36, F37.
 - **Do**: pair with a visible label. **Don't**: a fill and a shadow on a field.
-- **Border**: outline fields use the control border (`input`, 3:1) at rest and muted ink under the pointer.
+- **Border**: outline fields use the field edge (`field`: two fifths of the control border over the divider) at rest and the control border (`input`, 3:1) under the pointer. With `controls: 'strong'`, and when the system asks for more contrast, the field edge is the control border. Checkbox, radio and the off switch keep `input` always.
   Quiet fields keep their own surface treatment.
 
 ### Textarea

@@ -237,8 +237,8 @@ export interface FontDef {
 }
 
 /**
- * The fonts to choose from, all with an open license (OFL) and inside the app (no network): IBM Plex Sans (the default)
- * and Inter are in `styles/fonts.css`; an app that offers another one loads its faces itself (from `@fontsource`, for
+ * The fonts to choose from, all with an open license (OFL) and inside the app (no network): Inter (the default)
+ * and IBM Plex Sans are in `styles/fonts.css`; an app that offers another one loads its faces itself (from `@fontsource`, for
  * instance). Inter stays in the stack
  * of each one: a glyph that a font does not have (outside the Latin alphabet) is drawn in Inter.
  */
@@ -276,4 +276,4 @@ export const DISPLAY_FONT = { id: 'fraunces', label: 'Fraunces', stack: '"Fraunc
 export type FontId = (typeof FONTS)[number]['id'] | (typeof SYSTEM_FONT)['id'] | (typeof DISPLAY_FONT)['id']
 
 /** The font before any choice (the default). */
-export const DEFAULT_FONT: FontId = 'plex'
+export const DEFAULT_FONT: FontId = 'inter'

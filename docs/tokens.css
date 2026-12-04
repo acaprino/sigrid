@@ -49,6 +49,7 @@
   --color-highlight: #ffe38a; /* behind a match inside a text, with the ink on it */
   --color-border: #dedede;
   --color-input: #848484; /* control borders, at least 3:1 */
+  --color-field: #bababa;
   --color-ring: #1f1f1f; /* the focus ring: the accent as text */
   --color-selected: #e8e8e8; /* the selection tint */
   --color-selected-ink: #161616;
@@ -126,6 +127,7 @@
     --color-highlight: #4f3f08;
     --color-border: #323232;
     --color-input: #797979;
+    --color-field: #4e4e4e;
     --color-ring: #dedede;
     --color-selected: #2f2f2f;
     --color-selected-ink: #f2f2f2;
@@ -222,18 +224,20 @@
   --text-base--line-height: 1.5;
   --text-lg: 1.125rem;
   --text-lg--line-height: calc(1.5 / 1.125);
+  --text-lg--letter-spacing: -0.011em;
   --text-xl: 1.25rem;
   --text-xl--line-height: calc(1.5 / 1.25);
+  --text-xl--letter-spacing: -0.016em;
   --text-2xl: 1.5rem;
   --text-2xl--line-height: calc(1.75 / 1.5);
-  --text-2xl--letter-spacing: -0.02em;
+  --text-2xl--letter-spacing: -0.021em;
   --text-3xl: 1.875rem;
   --text-3xl--line-height: calc(2.25 / 1.875);
   --text-3xl--letter-spacing: -0.022em;
   --text-4xl: 2.5rem;
   --text-4xl--line-height: calc(2.75 / 2.5);
   --text-4xl--letter-spacing: -0.028em;
-  --font-sans: "IBM Plex Sans", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   --breakpoint-md: 860px;
 }

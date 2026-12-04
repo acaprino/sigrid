@@ -7,7 +7,7 @@ import { FIELD_HOVER, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET, type 
 import { resolveFieldVariant, useFieldRow } from '../internal/field-group'
 
 // The form is Park's `textarea` recipe, md size: l2 corners, 12px of side padding and 7px above and below, so one line
-// is as tall as a field (40px). The border stays `border-input` (3:1), not Park's lighter one.
+// is as tall as a field (40px). The border is the field edge (`border-field`, `lib/field.ts`).
 // Built on Ark UI's `Field.Textarea` (`@ark-ui/react/field`), with `field-sizing-content` and `min-h-16`; `rows` and
 // `resize-*` are left to the caller.
 // The surface, the text, the hover and the invalid border are every field's (`lib/field.ts`). Off it fades like `Input`

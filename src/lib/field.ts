@@ -3,11 +3,14 @@
 // these parts and add what is their own. The focus ring is in `focus.ts` (`FOCUS_FIELD` and its forms). Tailwind reads
 // the classes as they are written here, so a part with a variant is a constant of its own, in each form it is used.
 
-/** Visual weight of a field or picker: `outline` (3:1 border), `soft` (light borderless fill), or `quiet` (borderless transparent). */
+/** Visual weight of a field or picker: `outline` (the field edge), `soft` (light borderless fill), or `quiet` (borderless transparent). */
 export type FieldVariant = 'outline' | 'soft' | 'quiet'
 
-/** An outline field has l2 corners, a raised surface, and the 3:1 control border that identifies the input area. */
-export const FIELD_SURFACE = 'rounded-md border border-input bg-raised'
+/**
+ * An outline field has l2 corners, a raised surface and the field edge (`border-field`): quieter than the 3:1 control
+ * border, which it becomes under the pointer's darker step, with `controls: 'strong'` and when the system asks for more contrast.
+ */
+export const FIELD_SURFACE = 'rounded-md border border-field bg-raised'
 
 /**
  * Light borderless fill (`variant="soft"`): uses the toolkit's quiet fill (`bg-ink/6`, 6% ink over any surface) with a
@@ -45,16 +48,16 @@ export const PICKER_QUIET_DATA = 'rounded-md border border-transparent bg-transp
 export const FIELD_TEXT = 'text-sm pointer-coarse:text-base placeholder:text-muted-foreground'
 
 /**
- * The border takes the stronger muted ink under the pointer and the destructive colour when invalid.
+ * The border takes the 3:1 control border under the pointer and the destructive colour when invalid.
  * For the element that carries `aria-invalid` itself.
  */
-export const FIELD_HOVER = 'not-aria-invalid:hover:border-ink-mute aria-invalid:border-destructive'
+export const FIELD_HOVER = 'not-aria-invalid:hover:border-input aria-invalid:border-destructive'
 
 /**
  * The same for a field made of several parts, which says it is invalid with `data-invalid` on its frame and off with
  * `data-disabled` (an off field does not answer the pointer).
  */
-export const FIELD_HOVER_DATA = 'not-data-invalid:not-data-disabled:hover:border-ink-mute data-invalid:border-destructive'
+export const FIELD_HOVER_DATA = 'not-data-invalid:not-data-disabled:hover:border-input data-invalid:border-destructive'
 
 /** Off: half opacity, and no pointer (no hover, no press). For a native control that is `disabled`. */
 export const FIELD_OFF = 'disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50'

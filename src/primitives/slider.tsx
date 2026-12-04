@@ -84,7 +84,7 @@ function Slider({ value, onValueChange, min, max, step = 1, disabled, className,
       {/* Ark names the thumb by its label part (`aria-labelledby`): the name is that part, kept out of sight. */}
       <SliderPrimitive.Label className="sr-only">{aria["aria-label"]}</SliderPrimitive.Label>
       <SliderPrimitive.Control data-slot="slider-control" className="relative inline-flex min-h-5 w-full items-center pointer-coarse:min-h-11">
-        <SliderPrimitive.Track data-slot="slider-track" className="h-1.5 flex-1 overflow-hidden rounded-full bg-input">
+        <SliderPrimitive.Track data-slot="slider-track" className="h-1.5 flex-1 overflow-hidden rounded-full bg-field">
           <SliderPrimitive.Range data-slot="slider-range" className="h-full rounded-[inherit] bg-accent-mark" />
         </SliderPrimitive.Track>
         <SliderPrimitive.Thumb

@@ -56,11 +56,13 @@
      title of two lines set as loose as the body reads as two titles. */
   --text-lg: 1.125rem;
   --text-lg--line-height: calc(1.5 / 1.125);
+  --text-lg--letter-spacing: -0.011em;
   --text-xl: 1.25rem;
   --text-xl--line-height: calc(1.5 / 1.25);
+  --text-xl--letter-spacing: -0.016em;
   --text-2xl: 1.5rem;
   --text-2xl--line-height: calc(1.75 / 1.5);
-  --text-2xl--letter-spacing: -0.02em;
+  --text-2xl--letter-spacing: -0.021em;
   /* The reading scale: the two steps above a page's title, for a page that is read whole (an article, a page of a
      wiki). The name of an article is `4xl` (40px/44px) where there is room and `3xl` (30px/36px) in a narrow place;
      `3xl` is also the first heading inside a large `Prose`. Each step is at least a fifth above the one before
@@ -75,7 +77,7 @@
 
   /* Two of the three font roles of DESIGN.md (the titles' is `font-heading`, below): the interface (`font-sans`) and inline code in notes (`font-mono`, the system's
      monospace faces: DESIGN.md `code-sm`). */
-  --font-sans: "IBM Plex Sans", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
 
   /* `md:` is the point where the sidebar stops being a drawer. */
@@ -100,6 +102,8 @@
   --color-border: #dedede;
   /* The control border holds at least 3:1 across the theme's surfaces and on the selected row. */
   --color-input: #838383;
+  /* The edge of a field one writes in: quieter (two fifths of the control border over the divider). */
+  --color-field: #bababa;
   /* The focus ring is the accent as text (R8): a 2px outline with a 2px offset, at least 3:1 on every background and on
      the selection tint (src/lib/focus.ts, test/theme-engine.test.ts). */
   --color-ring: #1f1f1f;
@@ -231,6 +235,7 @@
       --color-destructive-soft: #3d2420;
       --color-border: #323232;
       --color-input: #797979;
+      --color-field: #4e4e4e;
       --color-ring: #dedede;
       --color-destructive-foreground: #151515;
       --color-success: #8de0ae;
@@ -2222,6 +2227,14 @@ svg[data-glyph][stroke-width="2"] path {
 /* With Windows forced colors (high-contrast themes) Tailwind's focus ring is a shadow and disappears, and
    `outline-none` also removes the outline: here the outline comes back, in the system color. Outside the layers, so that it
    wins over the utilities (`outline-none` sits in `@layer utilities`). */
+/* A person who asks the system for more contrast gets the 3:1 control border on every field. `!important`, because a
+   theme writes `--color-field` on its element's own style, which a plain rule cannot reach. */
+@media (prefers-contrast: more) {
+  :root,
+  [style*="--color-field"] {
+    --color-field: var(--color-input) !important;
+  }
+}
 @media (forced-colors: active) {
   /* The OS replaces CSS fills with Canvas. Keep custom control shapes visible in its own palette. */
   :is([data-slot="switch-control"], [data-slot="slider-track"]) {

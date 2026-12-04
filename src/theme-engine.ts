@@ -176,6 +176,9 @@ export function over(fg: string, bg: string, alpha: number): string {
   return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('')
 }
 
+/** How much of the control border the edge of a field keeps; the rest is the divider. */
+export const FIELD_EDGE = 0.4
+
 /** A small margin above every threshold: rounded values and browsers must not fall below it. */
 export const MARGIN = 0.03
 /** Under this lightness a fill is nearly black: its hover lightens, a darker step would not be seen. */
@@ -876,6 +879,11 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   const line = hex(take('line', s.line, (-dir) as -1 | 1, (h) => backgrounds.every((bg) => contrast(h, bg) < 3 - MARGIN)))
   // An editable selected row also contains fields or checkboxes. Keep their edges distinguishable on its tint.
   const input = hex(take('input', s.input, dir, atLeast([...backgrounds, selected], 3)))
+  // The edge of a field one writes in: quieter than the control border, part of the way back to the dividers. A field
+  // is also told by its surface, its label and its text, so its edge is not the only sign of it; a checkbox, a radio
+  // and a switch have nothing else and keep `input`. A theme that asks for strong controls gets `input` here too, and
+  // so does a person who asks the system for more contrast (styles/theme.css).
+  const field = theme.controls === 'strong' ? input : over(input, line, FIELD_EDGE)
 
   // Two separated roles for the accent (owner, 2026-12-02):
   // 1. `primary` (fill WITH text: solid button, solid badge, active step): solved by the universal polarity rule
@@ -1009,7 +1017,7 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
     background: paper, foreground: ink, popover, 'popover-foreground': ink,
     primary, 'primary-foreground': onFill, 'accent-mark': accentMark, 'accent-mark-foreground': accentMarkForeground, 'accent-mark-hover': accentMarkHover, 'accent-mark-active': accentMarkActive, 'muted-foreground': inkMute,
     // The focus ring is the accent as text (R8): 2px, offset 2px, at least 3:1 on every background and on the selection.
-    ...fixed, destructive, 'destructive-hover': destructiveHover, 'destructive-active': destructiveActive, 'destructive-foreground': onDestructive, ...status, success: statusText('success'), warning: statusText('warning'), info: statusText('info'), highlight, border: line, input, ring: accent,
+    ...fixed, destructive, 'destructive-hover': destructiveHover, 'destructive-active': destructiveActive, 'destructive-foreground': onDestructive, ...status, success: statusText('success'), warning: statusText('warning'), info: statusText('info'), highlight, border: line, input, field, ring: accent,
     selected, 'selected-ink': selectedInk, ...spot, ...bar, ...marks,
   }
   const attributes: Record<string, string> = {
