@@ -59,6 +59,44 @@ describe('FieldGroup and FieldRow', () => {
     expect(notes.getAttribute('aria-describedby')).toBeTruthy()
   })
 
+  test('a fill row keeps the label as a margin and the control filling the rest, read from the start', () => {
+    render(
+      <FieldGroup variant="quiet" aria-label="Message header">
+        <FieldRow layout="fill" label="From">
+          <Select options={OPTIONS} value="inbox" onValueChange={() => {}} />
+        </FieldRow>
+        <FieldRow layout="fill" label="To" end={<button type="button">Cc</button>}>
+          <ChipsInput value={[]} onChange={() => {}} />
+        </FieldRow>
+        <FieldRow layout="fill" label="Subject">
+          <Input defaultValue="Quote" />
+        </FieldRow>
+        <FieldRow label="Inline">
+          <Input defaultValue="End" />
+        </FieldRow>
+      </FieldGroup>,
+    )
+    const subject = screen.getByRole('textbox', { name: 'Subject' })
+    const row = subject.closest<HTMLElement>('[data-slot="field-row"]')!
+    expect(row.getAttribute('data-layout')).toBe('fill')
+    const label = row.querySelector('[data-slot="field-row-label"]')!
+    expect(label.className).toContain('w-16')
+    expect(label.className).toContain('text-ink-mute')
+    expect(subject.getAttribute('data-variant')).toBe('quiet')
+    // Read from the start, with the field's own padding: the texts of the rows share one column.
+    expect(subject.className).not.toContain('text-end')
+    expect(subject.className).not.toContain('px-0')
+    expect(screen.getByRole('textbox', { name: 'Inline' }).className).toContain('text-end')
+    const from = screen.getByRole('combobox', { name: 'From' })
+    expect(from.className).toContain('justify-between')
+    expect(from.className).toContain('text-start')
+    // The accessory stays at the row's end, beside the control that fills the rest.
+    const cc = screen.getByRole('button', { name: 'Cc' })
+    const control = cc.closest('[data-slot="field-row-control"]')!
+    expect(control.firstElementChild!.className).toContain('flex-1')
+    expect(control.querySelector('[data-slot="chips-control"]')!.className).toContain('ps-[calc(var(--pad-sm)_-_0.25rem)]')
+  })
+
   test('supports soft and quiet variants across all fields and unifies 44px coarse-pointer height on pickers', () => {
     render(
       <div>

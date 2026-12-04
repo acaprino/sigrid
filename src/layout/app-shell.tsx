@@ -521,7 +521,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
           <div data-slot="app-shell-columns" className={cn("flex min-h-0 flex-1", inspectorFirst && "overflow-hidden")}>
             <InspectorAtContext.Provider value={inspectorFirst ? "sidebar" : "end"}>
               {inspectorFirst ? <React.Fragment key="inspector">{inspector}</React.Fragment> : null}
-              <main key="content" ref={content} id={id} tabIndex={-1} aria-label={contentLabel} data-slot="app-shell-content" className="relative min-w-0 flex-1 overflow-y-auto overscroll-contain outline-hidden">
+              <main key="content" ref={content} id={id} tabIndex={-1} aria-label={contentLabel} data-slot="app-shell-content" className="relative min-w-0 flex-1 overflow-y-auto overscroll-contain scroll-py-1 outline-hidden">
                 {children}
               </main>
               {inspectorFirst ? null : <React.Fragment key="inspector">{inspector}</React.Fragment>}
@@ -810,7 +810,7 @@ function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth =
   React.useLayoutEffect(() => giveBack, [giveBack])
   const heading = (
     <div data-slot="inspector-header" className="flex min-h-(--row-height) shrink-0 items-center gap-2 border-b border-line ps-4 pe-2">
-      <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{title}</h2>
+      <h2 className="min-w-0 flex-1 truncate text-sm font-heading text-ink">{title}</h2>
       {onOpenChange ? (
         <Button variant="ghost" size="icon-xs" data-slot="inspector-close" aria-label={words.common.close} onClick={() => onOpenChange(false)} className={QUIET_ICON}>
           <Icon name="close" />
@@ -820,7 +820,7 @@ function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth =
   )
   const body = (
     <>
-      <div data-slot="inspector-body" className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 text-sm">
+      <div data-slot="inspector-body" className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 scroll-py-1 text-sm">
         {children}
       </div>
       {footer ? (

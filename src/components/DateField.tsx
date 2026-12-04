@@ -61,14 +61,18 @@ const TRIGGER_BASE = cn('touch-area flex w-full min-w-0 items-center gap-2 px-(-
 const NO_TRIGGER_NAME = () => undefined as unknown as string
 const POSITIONING = { placement: 'bottom-start', gutter: 4, strategy: 'fixed' } as const
 
-// Zag focuses day cells without scrolling. Reveal a clipped keyboard target inside the card without moving the page.
+// Zag focuses day cells without scrolling. Keep the target and its outline inside the card without moving the page.
 function revealDateFocus({ currentTarget: card, target }: React.FocusEvent<HTMLDivElement>) {
   if (target === card || card.scrollHeight <= card.clientHeight) return
   const top = card.getBoundingClientRect().top + card.clientTop
   const bottom = top + card.clientHeight
   const focused = target.getBoundingClientRect()
-  if (focused.top < top) card.scrollTop += focused.top - top
-  else if (focused.bottom > bottom) card.scrollTop += focused.bottom - bottom
+  const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(target)
+  const outset = outlineStyle === 'none' ? 0 : Math.max(0, parseFloat(outlineWidth) + parseFloat(outlineOffset))
+  const above = focused.top - outset - top
+  const below = focused.bottom + outset - bottom
+  if (above < 0) card.scrollTop += above
+  else if (below > 0) card.scrollTop += below
 }
 
 const PHONE_SHEET_CARD = cn(PHONE_SHEET_SURFACE, 'max-md:pointer-coarse:[&>[data-slot=calendar]]:mx-auto')

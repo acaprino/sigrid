@@ -29,27 +29,52 @@ test('a calendar in a short desktop window keeps its scroll and Done action with
 test.describe('phone calendar in a sheet', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
-  test('the calendar receives taps and each Escape closes only its own layer', async ({ page }) => {
-    await page.goto('/?view=foundations#motion-surfaces')
-    const sheetTrigger = page.getByRole('button', { name: 'A sheet at the foot' })
-    await sheetTrigger.tap()
-    const sheet = page.getByRole('dialog', { name: 'A sheet' })
-    const dateTrigger = sheet.getByRole('button', { name: 'Due date' })
-    await dateTrigger.tap()
+  test('the mobile calendar keeps focus visible and dismisses each layer separately', async ({ page }) => {
+    await test.step('keyboard focus keeps the full day outline visible in a short phone window', async () => {
+      await page.setViewportSize({ width: 390, height: 400 })
+      await page.goto('/?view=components&open=datetime#date')
 
-    const calendar = page.getByRole('application', { name: 'Calendar' })
-    await expect(calendar).toBeInViewport({ ratio: 0.99 })
-    await page.keyboard.press('Escape')
-    await expect(calendar).toBeHidden()
-    await expect(sheet).toBeVisible()
-    await expect(dateTrigger).toBeFocused()
+      const calendar = page.getByRole('application', { name: 'Calendar' })
+      const day = calendar.getByRole('button', { name: 'Saturday, November 28, 2026' })
+      await expect(calendar.getByRole('button', { name: 'Saturday, November 21, 2026' })).toBeFocused()
+      await page.keyboard.press('ArrowDown')
+      await expect(day).toBeFocused()
+      const fits = await day.evaluate((node) => {
+        const card = node.closest('[data-slot="date-field-content"]')!
+        const cardTop = card.getBoundingClientRect().top + card.clientTop
+        const bounds = node.getBoundingClientRect()
+        const style = getComputedStyle(node)
+        const outset = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset)
+        return style.outlineStyle === 'solid' && outset > 0
+          && bounds.top - outset >= cardTop - 0.5
+          && bounds.bottom + outset <= cardTop + card.clientHeight + 0.5
+      })
+      expect(fits).toBe(true)
+    })
 
-    await dateTrigger.tap()
-    await calendar.locator('button[data-part="table-cell-trigger"][data-view="day"][data-focus]').tap()
-    await expect(calendar).toBeHidden()
-    await expect(dateTrigger).not.toContainText('No date')
-    await page.keyboard.press('Escape')
-    await expect(sheet).toBeHidden()
-    await expect(sheetTrigger).toBeFocused()
+    await test.step('a calendar in a sheet receives taps and each Escape closes one layer', async () => {
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.goto('/?view=foundations#motion-surfaces')
+      const sheetTrigger = page.getByRole('button', { name: 'A sheet at the foot' })
+      await sheetTrigger.tap()
+      const sheet = page.getByRole('dialog', { name: 'A sheet' })
+      const dateTrigger = sheet.getByRole('button', { name: 'Due date' })
+      await dateTrigger.tap()
+
+      const calendar = page.getByRole('application', { name: 'Calendar' })
+      await expect(calendar).toBeInViewport({ ratio: 0.99 })
+      await page.keyboard.press('Escape')
+      await expect(calendar).toBeHidden()
+      await expect(sheet).toBeVisible()
+      await expect(dateTrigger).toBeFocused()
+
+      await dateTrigger.tap()
+      await calendar.locator('button[data-part="table-cell-trigger"][data-view="day"][data-focus]').tap()
+      await expect(calendar).toBeHidden()
+      await expect(dateTrigger).not.toContainText('No date')
+      await page.keyboard.press('Escape')
+      await expect(sheet).toBeHidden()
+      await expect(sheetTrigger).toBeFocused()
+    })
   })
 })

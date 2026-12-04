@@ -4,6 +4,7 @@ import { colorTheme, type DensityId } from '../src/index'
 import { Button, Cluster, Column, Heading, Icon, Select, Text, ToggleGroup, ToggleGroupItem } from '../src/primitives'
 import { Disclosure } from '../src/components'
 import { PROTOTYPES, findPrototype, type PrototypeId } from './catalog'
+import { Almanac } from './almanac'
 import { Daylist } from './daylist'
 import { Host, type AppProps, type Device, type HostKind, type Look } from './hosts'
 import { LeafNotes } from './leaf-notes'
@@ -35,6 +36,7 @@ const PREVIEWS: Record<PrototypeId, {
   'examples-runbench': { app: Runbench, mode: 'native', prompt: 'Answer the paused run, then follow its plan and terminal output.' },
   'examples-disk-sweep': { app: DiskSweep, mode: 'native', prompt: 'Inspect a finding, review the cleanup, and see the space reclaimed in History.' },
   'examples-leaf-notes': { app: LeafNotes, mode: 'both', prompt: 'Edit a note or create one, then try archiving and restoring it.' },
+  'examples-almanac': { app: Almanac, mode: 'both', prompt: 'Open a page from the tree, follow its index and a footnote, then turn to the next page.' },
   'examples-field-studio': { app: SignupExample, mode: 'web', prompt: 'Set up a sample workspace and walk through onboarding.' },
   'examples-pocket-ledger': { app: WalletExample, mode: 'web', prompt: 'Check the next bill, simulate a payment, and open the receipt.' },
 }

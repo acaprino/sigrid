@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { useInteractionEvents, type InteractionEvent, type InteractionKind } from './interaction'
 import { isInteractionSoundName, recordedSoundName, SOUND_RECIPES, type InteractionSoundName } from './interaction-sound-bank'
-import { playSoundSample } from './interaction-sound-samples'
+import { playSoundSample, preloadSoundSamples, SOUND_LATE_MS, whenContextRuns } from './interaction-sound-samples'
 
 /** Semantic UI events that can be assigned a sound. Each also names its default sound. */
 export const INTERACTION_SOUND_CUES = ['commit', 'toggle', 'delete', 'reject', 'undo', 'detent', 'cue'] as const
@@ -17,7 +17,10 @@ export type InteractionSoundMap = Readonly<Partial<Record<InteractionSoundCue, I
 /** Default output gain (0..1): subtle tactile micro-sound rather than an alert chime. */
 export const DEFAULT_SOUND_VOLUME = 0.18
 
-/** Minimum gap in milliseconds between two sounds from a bridge listener, preventing bursts from buzzing. */
+/**
+ * Minimum gap in milliseconds between two sounds from a bridge listener, preventing bursts from buzzing. An outcome
+ * (commit, toggle, delete, reject, undo, cue) still sounds right after a `detent`, as when a held button completes.
+ */
 export const SOUND_COOLDOWN_MS = 28
 
 /** App-supplied audio URLs, one per interaction cue. */
@@ -29,7 +32,10 @@ export type PlayInteractionSoundOptions = {
   volume?: number | undefined
   /** Silence sound when the system asks for reduced motion. Default `true`. */
   respectReducedMotion?: boolean | undefined
-  /** Custom AudioContext factory (for tests or shared audio routing). Absent: lazy browser AudioContext singleton. */
+  /**
+   * Custom AudioContext factory (for tests or shared audio routing). Absent: lazy browser AudioContext singleton.
+   * The caller owns the context it returns: Sigrid never closes it. Return the same instance on every call.
+   */
   createContext?: (() => AudioContext | null) | undefined
   /** Replaces the procedural bank with the app's recorded sounds. */
   samples?: InteractionSoundSamples | undefined
@@ -87,9 +93,6 @@ function getDefaultContext(): AudioContext | null {
 
 function synthesize(ctx: AudioContext, sound: InteractionSoundName, volume: number): boolean {
   try {
-    if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
-      void Promise.resolve(ctx.resume()).catch(() => {})
-    }
     const now = typeof ctx.currentTime === 'number' ? ctx.currentTime : 0
     for (const step of SOUND_RECIPES[sound]) {
       const t0 = now + step.delaySec
@@ -158,7 +161,9 @@ function requestInteractionSound(
       options.onPlaybackError,
     )
   }
-  return synthesize(ctx, sound, volume)
+  return whenContextRuns(ctx, () => {
+    if (canPlay()) synthesize(ctx, sound, volume)
+  })
 }
 
 /**
@@ -179,23 +184,21 @@ export function useInteractionSound({
   optsRef.current = { enabled, volume, respectReducedMotion, kinds, sounds, createContext, samples, onPlaybackError }
   const customCtxRef = useRef<{ factory: () => AudioContext | null; ctx: AudioContext | null } | null>(null)
   const lastPlayedAt = useRef(-Infinity)
+  const lastCue = useRef<InteractionSoundCue | null>(null)
   const mounted = useRef(false)
 
   useEffect(() => {
     mounted.current = true
     return () => {
       mounted.current = false
-      const held = customCtxRef.current?.ctx
+      // The context belongs to the app that supplied the factory, so it is released here and never closed.
       customCtxRef.current = null
-      if (held && held.state !== 'closed' && typeof held.close === 'function') {
-        try {
-          void Promise.resolve(held.close()).catch(() => {})
-        } catch {
-          // Ignore AudioContext close failures on teardown.
-        }
-      }
     }
   }, [])
+
+  useEffect(() => {
+    if (enabled && samples) preloadSoundSamples(Object.values(samples))
+  }, [enabled, samples])
 
   useInteractionEvents((event) => {
     const current = optsRef.current
@@ -205,7 +208,8 @@ export function useInteractionSound({
     if (!cue) return
     const assigned = current.sounds?.[cue]
     if (assigned === null) return
-    if (event.ts >= lastPlayedAt.current && event.ts - lastPlayedAt.current < SOUND_COOLDOWN_MS) return
+    const inCooldown = event.ts >= lastPlayedAt.current && event.ts - lastPlayedAt.current < SOUND_COOLDOWN_MS
+    if (inCooldown && (cue === 'detent' || lastCue.current !== 'detent')) return
 
     let resolveContext: (() => AudioContext | null) | undefined
     if (current.createContext) {
@@ -222,6 +226,8 @@ export function useInteractionSound({
     }
 
     const sound = assigned ?? cue
+    const requestedAt = Date.now()
+    const sampleUrl = (set: InteractionSoundSamples | undefined) => set?.[recordedSoundName(sound)]
     const played = requestInteractionSound(sound, {
       volume: current.volume,
       respectReducedMotion: current.respectReducedMotion,
@@ -231,10 +237,15 @@ export function useInteractionSound({
     }, () => {
       const latest = optsRef.current
       const replacement = latest.sounds?.[cue]
+      const waited = Date.now() - requestedAt
       return mounted.current && latest.enabled && clampSoundVolume(latest.volume) > 0 &&
-        latest.samples === current.samples && replacement !== null && (replacement ?? cue) === sound
+        waited >= 0 && waited < SOUND_LATE_MS &&
+        sampleUrl(latest.samples) === sampleUrl(current.samples) && replacement !== null && (replacement ?? cue) === sound
     })
-    if (played) lastPlayedAt.current = event.ts
+    if (played) {
+      lastPlayedAt.current = event.ts
+      lastCue.current = cue
+    }
   })
 }
 

@@ -124,8 +124,10 @@ export type FieldRowProps = {
   /**
    * `inline` (default): label at start and quiet control aligned to the end, for pickers, switches, toggles and short values.
    * `stack`: compact muted label above a full-width quiet control, for `Textarea`, `ChipsInput` or long text fields.
+   * `fill`: the label at the start, muted and of one width down the group, and the control filling the rest of the row,
+   * read from the start: the lines of a message (From, To, Subject), read down one column of fields.
    */
-  layout?: "inline" | "stack" | undefined
+  layout?: "inline" | "stack" | "fill" | undefined
   /** Override the field variant for this row's control (defaults to the enclosing `FieldGroup`'s `fieldVariant`, `quiet`). */
   variant?: FieldVariant | undefined
   required?: boolean | undefined
@@ -241,6 +243,19 @@ function FieldRow({ label, icon, help, error, end, layout = "inline", variant, r
             </div>
             <div data-slot="field-row-control" className={cn("min-w-0", quietGroup ? "px-0" : "px-1")}>
               {control}
+            </div>
+          </div>
+        ) : layout === "fill" ? (
+          <div className={cn("flex min-h-(--row-height) min-w-0 items-start gap-x-3 py-1 pointer-coarse:min-h-11", quietGroup ? "px-0" : "px-(--pad-sm)")}>
+            {/* The names are a margin beside one column of fields: as wide as each other, as tall as a field's first line. */}
+            <label id={labelId} data-slot="field-row-label" htmlFor={controlId} className="flex min-h-(--control-md) w-16 shrink-0 items-center gap-2 text-start text-sm text-ink-mute select-none pointer-coarse:min-h-11">
+              {hasIcon ? <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center">{icon}</span> : null}
+              <span className="truncate">{label}</span>
+              {required ? <span aria-hidden="true" className="text-ink">*</span> : null}
+            </label>
+            <div data-slot="field-row-control" className="flex min-w-0 flex-1 items-start gap-1">
+              <div className="min-w-0 flex-1">{control}</div>
+              {hasEnd ? <span className="flex min-h-(--control-md) shrink-0 items-center pointer-coarse:min-h-11">{end}</span> : null}
             </div>
           </div>
         ) : (

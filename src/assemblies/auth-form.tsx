@@ -122,7 +122,7 @@ function AuthForm({ mode, onModeChange, onSubmit, busy = false, error, sentTo, a
       <div data-slot="auth-form" data-mode={mode} role="status" className={cn('flex w-full max-w-sm min-w-0 flex-col gap-4', className)}>
         <div className="flex flex-col gap-1">
           {/* The link was sent: the end of the path, its one moment (`peak`), only when it arrives after the form. */}
-          <h1 data-peak={sentTo !== first.sentTo ? '' : undefined} className="self-start text-xl font-semibold text-ink">{words.sentTitle}</h1>
+          <h1 data-peak={sentTo !== first.sentTo ? '' : undefined} className="self-start text-xl font-heading text-ink">{words.sentTitle}</h1>
           <p className="text-sm text-ink-soft wrap-anywhere">{words.sentText(sentTo)}</p>
         </div>
         {onModeChange ? (
@@ -148,10 +148,10 @@ function AuthForm({ mode, onModeChange, onSubmit, busy = false, error, sentTo, a
       }}
     >
       <div className="flex flex-col gap-1">
-        <h1 id={`${id}-title`} className="text-xl font-semibold text-ink">
+        <h1 id={`${id}-title`} className="text-xl font-heading text-ink">
           {heading}
         </h1>
-        {description ? <p className="text-sm text-ink-soft">{description}</p> : null}
+        {description ? <p className="text-sm text-ink-mute">{description}</p> : null}
       </div>
       {providers && providers.length > 0 ? (
         <>

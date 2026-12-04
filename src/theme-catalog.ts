@@ -237,13 +237,12 @@ export interface FontDef {
 }
 
 /**
- * The fonts to choose from, all with an open license (OFL) and inside the app (no network): IBM Plex Sans (the default)
- * and Inter are in `styles/fonts.css`; an app that offers another one loads its faces itself (from `@fontsource`, for
- * instance). Inter stays in the stack
- * of each one: a glyph that a font does not have (outside the Latin alphabet) is drawn in Inter.
+ * Instrument Sans (the default), IBM Plex Sans and Inter are bundled in `styles/fonts.css`. The other OFL faces
+ * can be loaded locally by the app. Inter and the system stack supply glyphs the chosen face lacks.
  */
 export const FONTS = [
   { id: 'inter', label: 'Inter', stack: '"Inter", system-ui, sans-serif' },
+  { id: 'instrument', label: 'Instrument Sans', stack: '"Instrument Sans", "Inter", system-ui, sans-serif' },
   { id: 'lexend', label: 'Lexend', stack: '"Lexend", "Inter", system-ui, sans-serif' },
   { id: 'plex', label: 'IBM Plex Sans', stack: '"IBM Plex Sans", "Inter", system-ui, sans-serif' },
   { id: 'source', label: 'Source Sans', stack: '"Source Sans 3", "Inter", system-ui, sans-serif' },
@@ -267,8 +266,8 @@ export const FONTS = [
 export const SYSTEM_FONT = { id: 'system', label: 'System', stack: '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif' } as const satisfies FontDef
 
 /**
- * Editorial display serif for titles (`applyHeadingFont(el, 'fraunces')`): not in `FONTS` (the interface font picker
- * keeps its 13 faces); an app that wants it loads Fraunces locally (e.g. `@fontsource/fraunces`) and passes `'fraunces'`.
+ * Editorial display serif for titles (`applyHeadingFont(el, 'fraunces')`). An app that wants it loads Fraunces locally
+ * (e.g. `@fontsource/fraunces`) and passes `'fraunces'`.
  */
 export const DISPLAY_FONT = { id: 'fraunces', label: 'Fraunces', stack: '"Fraunces", Georgia, serif' } as const satisfies FontDef
 
@@ -276,4 +275,4 @@ export const DISPLAY_FONT = { id: 'fraunces', label: 'Fraunces', stack: '"Fraunc
 export type FontId = (typeof FONTS)[number]['id'] | (typeof SYSTEM_FONT)['id'] | (typeof DISPLAY_FONT)['id']
 
 /** The font before any choice (the default). */
-export const DEFAULT_FONT: FontId = 'plex'
+export const DEFAULT_FONT: FontId = 'instrument'

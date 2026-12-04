@@ -89,13 +89,15 @@ export type SoundSettingsProps = {
   text?: SoundSettingsText | undefined
   /** Recorded sound set, shared with the app's `InteractionSound`. */
   samples?: InteractionSoundSamples | undefined
+  /** Pauses previews when the system asks for reduced motion. Default `true`. Pass the app's `InteractionSound` value. */
+  respectReducedMotion?: boolean | undefined
 }
 
 /** Opt-in switch, output volume, on-demand audio previews, and a sound or silence for each UI event. */
-export function SoundSettings({ value, onChange, text = DEFAULT_SOUND_SETTINGS_TEXT, samples }: SoundSettingsProps) {
+export function SoundSettings({ value, onChange, text = DEFAULT_SOUND_SETTINGS_TEXT, samples, respectReducedMotion = true }: SoundSettingsProps) {
   const [sample, setSample] = useState<InteractionSoundName>('commit')
   const [unavailable, setUnavailable] = useState(false)
-  const reduce = useMedia('(prefers-reduced-motion: reduce)')
+  const reduce = useMedia('(prefers-reduced-motion: reduce)') && respectReducedMotion
   const previewDisabled = reduce ? text.reducedMotion : value.volume === 0 ? text.muted : undefined
   const soundNames = samples ? INTERACTION_SOUND_CUES : INTERACTION_SOUNDS
   const library = soundNames.map((name) => ({
@@ -109,6 +111,7 @@ export function SoundSettings({ value, onChange, text = DEFAULT_SOUND_SETTINGS_T
     if (!playInteractionSound(sound, {
       samples,
       volume: value.volume,
+      respectReducedMotion,
       onPlaybackError: () => setUnavailable(true),
     })) setUnavailable(true)
   }
@@ -130,6 +133,7 @@ export function SoundSettings({ value, onChange, text = DEFAULT_SOUND_SETTINGS_T
         text={text.enabled}
         volume={value.volume}
         samples={samples}
+        respectReducedMotion={respectReducedMotion}
         previewSound={value.sounds.toggle === undefined ? 'toggle' : value.sounds.toggle}
       />
       <SettingRow
