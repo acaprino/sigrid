@@ -502,6 +502,41 @@ export interface Words {
     readonly removed: string
     readonly taken: (step: string) => string
   }
+  /** What `AudioPlayer` says by itself. */
+  readonly audio: {
+    /** The one button of the player, in its two states. */
+    readonly play: string
+    readonly pause: string
+    /** The name of the slider that is the wave, and how its value is read: where it is and how long it lasts («0:12 of 1:30»). */
+    readonly position: string
+    readonly timeOf: (now: string, total: string) => string
+    /** The name of the button that changes the speed, from the speed it shows («Speed 1.5×»). */
+    readonly speed: (rate: number) => string
+  }
+  /** What `Dictation` and `useDictation` say by themselves. */
+  readonly dictation: {
+    /** The name of the region, when the app gives none. */
+    readonly label: string
+    /** The one button, in its two states: its words are what is seen. */
+    readonly start: string
+    readonly stop: string
+    /** The state shown in the heading while it listens, and the name of the wave. */
+    readonly listening: string
+    readonly level: string
+    /** The name of the text caught so far. */
+    readonly text: string
+    /** Why it cannot listen: the person or the system refused the microphone, there is none, or it failed. */
+    readonly denied: string
+    readonly noMicrophone: string
+    readonly failed: string
+  }
+  /** What `Transcript` says by itself. */
+  readonly transcript: {
+    /** The name of the stamp of a passage, a button that goes there («Go to 0:42, Maya»). */
+    readonly jump: (time: string, speaker?: string) => string
+    /** The name of a speaker the app gave no name to, by the order they first speak. */
+    readonly speaker: (position: number) => string
+  }
   readonly deck: {
     /** What screen readers hear after a card is decided: how many are left. */
     readonly left: (count: number) => string
@@ -709,6 +744,9 @@ export interface Words {
     readonly week: string
     readonly day: string
     readonly agenda: string
+    readonly timeline: string
+    /** Name of the Timeline row that holds the events naming no row. */
+    readonly noRow: string
     /** Header label for the all-day and multi-day band in Week and Day views. */
     readonly allDay: string
     /** Overflow button label in a crowded Month cell («+2 more»). */
@@ -1068,6 +1106,28 @@ export const DEFAULT_WORDS: Words = {
     removed: 'Removed from the queue',
     taken: (step) => `A note was taken by the step ${step}`,
   },
+  audio: {
+    play: 'Play',
+    pause: 'Pause',
+    position: 'Position',
+    timeOf: (now, total) => `${now} of ${total}`,
+    speed: (rate) => `Speed ${rate}×`,
+  },
+  dictation: {
+    label: 'Dictation',
+    start: 'Dictate',
+    stop: 'Stop',
+    listening: 'Listening',
+    level: 'Microphone level',
+    text: 'Dictated text',
+    denied: 'The microphone is not allowed',
+    noMicrophone: 'No microphone was found',
+    failed: 'The microphone stopped',
+  },
+  transcript: {
+    jump: (time, speaker) => (speaker === undefined ? `Go to ${time}` : `Go to ${time}, ${speaker}`),
+    speaker: (position) => `Speaker ${position}`,
+  },
   deck: {
     left: (count) => (count === 0 ? 'No cards left' : count === 1 ? '1 card left' : `${count} cards left`),
     empty: 'Nothing left',
@@ -1190,6 +1250,8 @@ export const DEFAULT_WORDS: Words = {
     week: 'Week',
     day: 'Day',
     agenda: 'Agenda',
+    timeline: 'Timeline',
+    noRow: 'Unassigned',
     allDay: 'All day',
     more: (count) => `+${count} more`,
     dayOf: (position, total) => `Day ${position} of ${total}`,

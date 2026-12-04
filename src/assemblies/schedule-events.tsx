@@ -1,5 +1,6 @@
 // Composable event primitives and localized formatting helpers for `Schedule`: single-day rows (`ScheduleEventItem`),
-// continuous multi-day and all-day bars (`ScheduleSpanBar`), and hourly time blocks (`ScheduleTimeBlock`).
+// continuous multi-day and all-day bars (`ScheduleSpanBar`, also the bars of Timeline rows), and hourly time blocks
+// (`ScheduleTimeBlock`).
 // Follows Sigrid's calm ADHD-first rules: neutral surfaces, 8px data-colour dots (R10), selection tint (R1),
 // logical sides only, and no border+shadow combination (R4).
 import * as React from 'react'
@@ -10,6 +11,7 @@ import { Dot } from '../primitives/dot'
 import {
   addDays,
   parseScheduleDate,
+  timelineDates,
   weekDays,
   type ScheduleEvent,
   type ScheduleEventTone,
@@ -27,8 +29,10 @@ export type ScheduleSlot = {
   readonly startTime?: string | undefined
   /** Local end time (`HH:mm`), present for timed Week/Day slots. */
   readonly endTime?: string | undefined
-  /** True for Month day cells and Week/Day all-day strip slots. */
+  /** True for Month day cells, Week/Day all-day strip slots and Timeline cells. */
   readonly allDay: boolean
+  /** Id of the row of a Timeline cell: `null` on the row of events that name no row, absent in the other views. */
+  readonly row?: string | null | undefined
 }
 
 /** Context supplied to `Schedule.renderEvent` for each rendered event occurrence. */
@@ -147,6 +151,11 @@ export type ScheduleSpanBarProps = {
   continuesBefore?: boolean | undefined
   /** Event continues into the next week row: flattens the end corners. */
   continuesAfter?: boolean | undefined
+  /**
+   * Inside a `@container` under 72px wide the bar keeps only its dot (or the mark that it continues), centred: for
+   * a Timeline bar a day wide. The title is then not drawn, so give the bar its `aria-label`.
+   */
+  markWhenNarrow?: boolean | undefined
   onClick?: ((e: React.MouseEvent<HTMLButtonElement>) => void) | undefined
   draggable?: boolean | undefined
   onDragStart?: ((e: React.DragEvent<HTMLButtonElement>) => void) | undefined
@@ -165,6 +174,7 @@ export function ScheduleSpanBar({
   selected = false,
   continuesBefore = false,
   continuesAfter = false,
+  markWhenNarrow = false,
   onClick,
   draggable,
   onDragStart,
@@ -172,6 +182,7 @@ export function ScheduleSpanBar({
   'aria-label': ariaLabel,
   className,
 }: ScheduleSpanBarProps) {
+  const hideWhenNarrow = markWhenNarrow && '@max-[4.5rem]:hidden'
   return (
     <button
       type="button"
@@ -190,6 +201,7 @@ export function ScheduleSpanBar({
         'flex h-6 w-full min-w-0 touch-manipulation select-none items-center gap-1.5 rounded-md px-2 text-start text-xs pointer-coarse:min-h-7',
         continuesBefore && 'rounded-s-none ps-1.5',
         continuesAfter && 'rounded-e-none pe-1.5',
+        markWhenNarrow && '@max-[4.5rem]:justify-center @max-[4.5rem]:px-0',
         selected ? 'bg-selected text-selected-ink shadow-xs' : 'bg-raised text-ink shadow-xs hover:bg-paper-2 active:bg-selected',
         FOCUS_RING_INSET,
         className,
@@ -200,15 +212,15 @@ export function ScheduleSpanBar({
       ) : (
         <Dot color={color} tone={tone} />
       )}
-      <span className={cn('min-w-0 flex-1 truncate font-medium', done && 'line-through text-ink-mute')}>
+      <span className={cn('min-w-0 flex-1 truncate font-medium', done && 'line-through text-ink-mute', hideWhenNarrow)}>
         {title}
       </span>
       {detail ? (
-        <span className={cn('shrink-0 text-2xs tabular-nums', selected ? 'text-selected-ink' : 'text-ink-mute')}>
+        <span className={cn('shrink-0 text-2xs tabular-nums', selected ? 'text-selected-ink' : 'text-ink-mute', hideWhenNarrow)}>
           {detail}
         </span>
       ) : null}
-      {continuesAfter ? <Icon name="chevron" className="size-3.5 text-ink-mute" /> : null}
+      {continuesAfter ? <Icon name="chevron" className={cn('size-3.5 text-ink-mute', hideWhenNarrow)} /> : null}
     </button>
   )
 }
@@ -369,6 +381,24 @@ export function dateToLocalDate(isoDate: string): Date {
   return new Date(p.year, p.month - 1, p.day, 12, 0, 0)
 }
 
+/**
+ * The days of the weekend where `locale` is spoken (`0` Sunday .. `6` Saturday), as the browser knows them;
+ * Saturday and Sunday where it does not say.
+ */
+function weekendDays(locale: string | undefined): ReadonlySet<number> {
+  type WeekInfo = { weekend?: readonly number[] }
+  type LocaleWithWeek = Intl.Locale & { getWeekInfo?: () => WeekInfo; weekInfo?: WeekInfo }
+  try {
+    const resolved = new Intl.Locale(locale ?? new Intl.DateTimeFormat().resolvedOptions().locale) as LocaleWithWeek
+    const days = (resolved.getWeekInfo?.() ?? resolved.weekInfo)?.weekend
+    // The browser counts Monday 1 .. Sunday 7.
+    if (days && days.length > 0) return new Set(days.map((day) => day % 7))
+  } catch {
+    // A locale the browser does not know: the common weekend.
+  }
+  return new Set([0, 6])
+}
+
 export function makeScheduleFormatters(locale: string | undefined) {
   const monthYear = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' })
   const monthShort = new Intl.DateTimeFormat(locale, { month: 'short' })
@@ -377,6 +407,8 @@ export function makeScheduleFormatters(locale: string | undefined) {
   const fullDay = new Intl.DateTimeFormat(locale, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
   const weekdayShort = new Intl.DateTimeFormat(locale, { weekday: 'short' })
   const weekdayLong = new Intl.DateTimeFormat(locale, { weekday: 'long' })
+  const weekdayNarrow = new Intl.DateTimeFormat(locale, { weekday: 'narrow' })
+  const weekend = weekendDays(locale)
   const timeFmt = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' })
 
   const formatTime = (minutes: number) => {
@@ -389,10 +421,20 @@ export function makeScheduleFormatters(locale: string | undefined) {
   const formatTimeRange = (startMinutes: number, endMinutes: number) =>
     `${formatTime(startMinutes)} – ${formatTime(endMinutes)}`
 
-  const formatPeriodTitle = (anchor: string, view: ScheduleView, weekStart: 0 | 1, agendaDays: number): string => {
-    if (view === 'month') return monthYear.format(dateToLocalDate(anchor))
+  const formatPeriodTitle = (
+    anchor: string,
+    view: ScheduleView,
+    weekStart: 0 | 1,
+    agendaDays: number,
+    timelineDays?: number | undefined,
+  ): string => {
+    if (view === 'month' || (view === 'timeline' && timelineDays === undefined)) return monthYear.format(dateToLocalDate(anchor))
     if (view === 'day') return fullDay.format(dateToLocalDate(anchor))
-    const dates = view === 'week' ? weekDays(anchor, weekStart) : [anchor, addDays(anchor, Math.max(1, agendaDays) - 1)]
+    const dates = view === 'week'
+      ? weekDays(anchor, weekStart)
+      : view === 'timeline'
+        ? timelineDates(anchor, timelineDays)
+        : [anchor, addDays(anchor, Math.max(1, agendaDays) - 1)]
     const first = dateToLocalDate(dates[0]!)
     const last = dateToLocalDate(dates[dates.length - 1]!)
     const withRange = rangeFmt as Intl.DateTimeFormat & { formatRange?: (startDate: Date, endDate: Date) => string }
@@ -407,6 +449,8 @@ export function makeScheduleFormatters(locale: string | undefined) {
     fullDay,
     weekdayShort,
     weekdayLong,
+    weekdayNarrow,
+    weekend,
     formatTime,
     formatTimeRange,
     formatPeriodTitle,

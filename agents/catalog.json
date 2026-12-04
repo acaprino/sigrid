@@ -2268,6 +2268,24 @@
          "doc": "What `AgentSteering` says: an agent at work, steered with notes while it runs."
         },
         {
+         "name": "audio",
+         "type": "{ readonly play: string; readonly pause: string; readonly position: string; readonly timeOf: (now: string, total: string) => string; readonly speed: (rate: number) => string; }",
+         "required": true,
+         "doc": "What `AudioPlayer` says by itself."
+        },
+        {
+         "name": "dictation",
+         "type": "{ readonly label: string; readonly start: string; readonly stop: string; readonly listening: string; readonly level: string; readonly text: string; readonly denied: string; readonly noMicrophone: str…",
+         "required": true,
+         "doc": "What `Dictation` and `useDictation` say by themselves."
+        },
+        {
+         "name": "transcript",
+         "type": "{ readonly jump: (time: string, speaker?: string) => string; readonly speaker: (position: number) => string; }",
+         "required": true,
+         "doc": "What `Transcript` says by itself."
+        },
+        {
          "name": "deck",
          "type": "{ readonly left: (count: number) => string; readonly empty: string; }",
          "required": true
@@ -2536,6 +2554,21 @@
          "name": "steering",
          "type": "Partial<{ readonly plan: string; readonly queue: string; readonly field: string; readonly placeholder: string; readonly send: string; readonly now: string; readonly nowOf: (note: string) => string; r…",
          "doc": "What `AgentSteering` says: an agent at work, steered with notes while it runs."
+        },
+        {
+         "name": "audio",
+         "type": "Partial<{ readonly play: string; readonly pause: string; readonly position: string; readonly timeOf: (now: string, total: string) => string; readonly speed: (rate: number) => string; }>",
+         "doc": "What `AudioPlayer` says by itself."
+        },
+        {
+         "name": "dictation",
+         "type": "Partial<{ readonly label: string; readonly start: string; readonly stop: string; readonly listening: string; readonly level: string; readonly text: string; readonly denied: string; readonly noMicroph…",
+         "doc": "What `Dictation` and `useDictation` say by themselves."
+        },
+        {
+         "name": "transcript",
+         "type": "Partial<{ readonly jump: (time: string, speaker?: string) => string; readonly speaker: (position: number) => string; }>",
+         "doc": "What `Transcript` says by itself."
         },
         {
          "name": "deck",
@@ -5368,6 +5401,67 @@
      "also": [
       "TOOLTIP_DELAY_MS",
       "TooltipProps"
+     ]
+    },
+    {
+     "file": "src/primitives/waveform.tsx",
+     "about": "A sound drawn as a wave: thin round bars on one line, each as tall as the sound is loud there, and a dot where it is\nsilent, so a pause reads as a dotted line. Two uses. A recording (`peaks` of the whole of it): the bars are spread\nover the width, and with `progress` the part already played is in the accent and the rest is quiet, so it is the\ntrack of a player (`AudioPlayer` puts the slider around it). A sound being heard now (`live`: the levels the app\nreads, oldest first): the newest are drawn at the end and the room before them rests as dots; it moves only with its\ndata, never by itself and never in a loop, and only where the app turned motion on and the system allows it;\notherwise the line rests and the words beside it say what is going on (as `LevelMeter`, its small form). A live\nwave fades toward the past, so the eye rests where the sound arrives.\nThe bars are 2px wide and 4px apart, as many as fit the width; the wave is 20, 32 or 48px tall. The accent says\nwhat is on or done (R2); a wave only to look at is `tone=\"neutral\"`.",
+     "components": [
+      {
+       "name": "Waveform",
+       "doc": "A sound as a row of thin bars: a recording with the part played, or a sound heard now.",
+       "props": [
+        {
+         "name": "peaks",
+         "type": "readonly number[]",
+         "required": true,
+         "doc": "How loud the sound is, from 0 to 1, oldest first: the peaks of a whole recording, or with `live` the levels read so far."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "What it shows, for screen readers («Recording of the call», «Microphone»)."
+        },
+        {
+         "name": "progress",
+         "type": "number",
+         "doc": "The part already played, from 0 to 1: drawn in the accent, the rest quiet. Absent: the whole wave in its `tone`."
+        },
+        {
+         "name": "live",
+         "type": "boolean",
+         "doc": "The peaks are a sound heard now: the newest are drawn at the end, the room before them at rest."
+        },
+        {
+         "name": "tone",
+         "type": "\"neutral\" | \"accent\"",
+         "doc": "`accent` (the default): something is on. `neutral`: a wave only to look at."
+        },
+        {
+         "name": "size",
+         "type": "\"md\" | \"sm\" | \"lg\"",
+         "doc": "How tall: `sm` 20px (in a row of controls), `md` 32px (the default), `lg` 48px."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Motion for this wave only, over `MotionProvider`: a `live` wave follows its levels only with motion on."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "A colour of its own, in place of the accent: a tint of the toolkit's colour system by its name (`red`, `amber`, `blue`…, `HUE_NAMES`) or by its colour of the palette (`COLORS`), drawn in its Vivid scale, or any other `#rrggbb`, drawn as given. Absent, or not a colour: the accent."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "WaveformProps"
      ]
     }
    ],
@@ -11846,6 +11940,121 @@
      ]
     },
     {
+     "file": "src/assemblies/audio-player.tsx",
+     "about": "A player for one recording (a voice note, a call, an answer read aloud), as a card: when the app names it, a heading\nwith the title, a quieter line and the speed; then a round button that plays and pauses and, beside it, the sound as\na wave with where it is under its start and how long it lasts under its end. The wave is the track: the part played\nis in the accent, and it is a slider (`role=\"slider\"`, one tab stop): a press or a drag goes there, Left and Right\nmove by five seconds, PageUp and PageDown by thirty, Home and End go to the ends. The button plays and, while it\nplays, pauses in the same place (R14); it is `secondary`, never the solid action of the screen (R3). The speed is a\nquiet pill that goes round the `rates`.\nThe wave is drawn from `peaks` when the app has them (worked out once where the file is made); without them the\nplayer reads and decodes the file itself, and where it cannot (another origin, no Web Audio) the track is a resting\nline that still fills and still seeks. Nothing moves by itself: the wave fills as the sound plays.\nForm: one raised surface (R4: a shadow, no border); `plain` leaves the surface to what holds it. An app that shows\nthe words beside it (`Transcript`) takes the position from `onTimeChange` and sends the player to a passage through\nits `ref` (`seek`).",
+     "components": [
+      {
+       "name": "AudioPlayer",
+       "doc": "One recording: play and pause, the wave as its track, the time and the speed.",
+       "props": [
+        {
+         "name": "src",
+         "type": "string",
+         "required": true,
+         "doc": "The address of the recording."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "What is played, for screen readers («Call with Maya, 12 May»)."
+        },
+        {
+         "name": "title",
+         "type": "React.ReactNode",
+         "doc": "What is played, shown above the wave («Call about the renewal»). Absent: no heading, and the speed sits at the end of the row."
+        },
+        {
+         "name": "subtitle",
+         "type": "React.ReactNode",
+         "doc": "A quieter line beside the title: who, when («Maya and Atlas · 12 May»)."
+        },
+        {
+         "name": "plain",
+         "type": "boolean",
+         "doc": "No surface of its own, for a player inside a `Card`, a message or a sheet (R4: a raised surface holds no other)."
+        },
+        {
+         "name": "peaks",
+         "type": "readonly number[]",
+         "doc": "How loud the recording is along its length, from 0 to 1. Absent: the player works them out from the file, where it can."
+        },
+        {
+         "name": "duration",
+         "type": "number",
+         "doc": "How long it lasts, in seconds, when the app knows before the file says."
+        },
+        {
+         "name": "rates",
+         "type": "readonly number[]",
+         "doc": "The speeds the last button goes round. Default 1, 1.25, 1.5 and 2; one speed or none: no button."
+        },
+        {
+         "name": "onTimeChange",
+         "type": "((seconds: number) => void)",
+         "doc": "The position changed, in seconds: while it plays (a few times a second) and after a seek."
+        },
+        {
+         "name": "onPlayingChange",
+         "type": "((playing: boolean) => void)",
+         "doc": "It started or stopped playing."
+        },
+        {
+         "name": "onEnded",
+         "type": "(() => void)",
+         "doc": "It played to the end."
+        },
+        {
+         "name": "ref",
+         "type": "React.Ref<AudioPlayerHandle>",
+         "doc": "Play, pause and seek from outside."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "The buttons answer the press with a movement. Absent: as `MotionProvider` says."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "A colour of its own for the part played, in place of the accent: a tint of the toolkit's colour system by its name (`red`, `amber`, `blue`…, `HUE_NAMES`) or by its colour of the palette (`COLORS`), drawn in its Vivid scale, or any other `#rrggbb`, drawn as given. Absent, or not a colour: the accent."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "AudioPlayerHandle",
+       "doc": "What an app does to a player from outside, through its `ref`.",
+       "fields": [
+        {
+         "name": "play",
+         "type": "() => void",
+         "required": true
+        },
+        {
+         "name": "pause",
+         "type": "() => void",
+         "required": true
+        },
+        {
+         "name": "seek",
+         "type": "(seconds: number, play?: boolean) => void",
+         "required": true,
+         "doc": "Go to a second of the recording; with `play`, and start playing from there."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "AudioPlayerProps"
+     ]
+    },
+    {
      "file": "src/assemblies/auth-form.tsx",
      "about": "The form a person signs in or signs up with, the same in every app, in three forms: `signIn` (an address and a\npassword), `signUp` (the same, and a name when the app asks for one) and `link` (an address alone: the app sends a\nlink that opens the account, and the form then says to look in the inbox).\nIt asks for as little as it can: every field more costs people who would have signed up; what else the app needs\nis asked after, when they are in (a `Wizard`).\nAbove the fields, when the app offers them, the accounts kept elsewhere («Continue with Acme»), each with its logo;\nthen the word «or», then the fields. One solid button (R3): the form's own. The way to the other form, and to a\nforgotten password, are links under it.\nWhat is wrong is said under the field it is about, when the form is sent, and the focus goes to the first such\nfield; a failure the server reports (`error`) is a note above the fields. While the app works (`busy`) the button\nwaits in its place. The form knows no server: it gives the app what was written and the app answers.",
      "components": [
@@ -12964,6 +13173,103 @@
      ]
     },
     {
+     "file": "src/assemblies/dictation.tsx",
+     "about": "Speaking instead of typing, as a card of three parts with a hairline between them. The heading: a round microphone\nmark, the name, and while it listens the state as a label in the theme's second colour with the time beside it. The\nbody: the words as they are caught, in the size of reading, and under them the voice as a wave across the whole\nwidth. The foot: the app's own actions on the text at the start (insert it, copy it, clear it) and, at the end, the\none button that starts and, while it listens, stops in the same place (R14); its words say which. It is\n`outline`, and solid only where the app says it is the screen's one action (`primary`, R3).\nWhile it listens a soft halo behind the microphone mark grows with the voice and the wave draws the newest levels at\nits end, fading toward the past; both follow the data, only with motion on, and never loop. The words already\nsettled are in the ink; the ones still being heard (`interim`, which may change) are quieter after them, and only\nthe settled ones are announced. The text keeps its end in sight.\nIt draws what it is given and listens to nothing itself: `useDictation` gives it the browser's microphone and\nspeech recognition (`<Dictation {...useDictation()} />`), and an app with its own transcription (a model, a native\nrecorder) passes `listening`, `levels`, `text` and `interim` from there.\nForm: one raised surface (R4: a shadow, no border).",
+     "components": [
+      {
+       "name": "Dictation",
+       "doc": "The words as they are spoken, with the microphone, the voice as a wave and the time.",
+       "props": [
+        {
+         "name": "listening",
+         "type": "boolean",
+         "required": true,
+         "doc": "It is listening now."
+        },
+        {
+         "name": "onStart",
+         "type": "() => void",
+         "required": true,
+         "doc": "The microphone was pressed while at rest: start listening."
+        },
+        {
+         "name": "onStop",
+         "type": "() => void",
+         "required": true,
+         "doc": "The microphone was pressed while listening: stop."
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "required": true,
+         "doc": "The words caught so far, settled."
+        },
+        {
+         "name": "interim",
+         "type": "string",
+         "doc": "The words being heard now, which may still change: drawn quieter after the text, and not announced."
+        },
+        {
+         "name": "levels",
+         "type": "readonly number[]",
+         "doc": "The level of the voice from 0 to 1, oldest first, as the app reads it (a few a second): the wave and the halo."
+        },
+        {
+         "name": "elapsed",
+         "type": "number",
+         "doc": "How long it has listened, in seconds. Absent: no time is shown."
+        },
+        {
+         "name": "error",
+         "type": "string",
+         "doc": "Why it cannot listen («The microphone is not allowed»): a note under the row."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "The name in the heading, and of the region for screen readers. Absent: the toolkit's word («Dictation»)."
+        },
+        {
+         "name": "placeholder",
+         "type": "string",
+         "doc": "What the field shows while there are no words («Press the microphone and speak»)."
+        },
+        {
+         "name": "actions",
+         "type": "React.ReactNode",
+         "doc": "At the start of the foot: what to do with the text (`Button variant=\"ghost\" size=\"sm\"`, a `CopyButton`)."
+        },
+        {
+         "name": "primary",
+         "type": "boolean",
+         "doc": "The button is the screen's one solid action (R3). Absent: `outline`."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "The wave and the halo follow the voice, and the button answers the press. Absent: as `MotionProvider` says."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "A colour of its own for the wave and the halo, in place of the accent: a tint of the toolkit's colour system by its name (`red`, `amber`, `blue`…, `HUE_NAMES`) or by its colour of the palette (`COLORS`), drawn in its Vivid scale, or any other `#rrggbb`, drawn as given. Absent, or not a colour: the accent."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "DictationProps"
+     ]
+    },
+    {
      "file": "src/assemblies/kept-sound.ts",
      "about": "The sound preferences shared by the root listener and sound settings, kept under one storage key per app.",
      "types": [
@@ -13812,7 +14118,7 @@
     },
     {
      "file": "src/assemblies/schedule-events.tsx",
-     "about": "Composable event primitives and localized formatting helpers for `Schedule`: single-day rows (`ScheduleEventItem`),\ncontinuous multi-day and all-day bars (`ScheduleSpanBar`), and hourly time blocks (`ScheduleTimeBlock`).\nFollows Sigrid's calm ADHD-first rules: neutral surfaces, 8px data-colour dots (R10), selection tint (R1),\nlogical sides only, and no border+shadow combination (R4).",
+     "about": "Composable event primitives and localized formatting helpers for `Schedule`: single-day rows (`ScheduleEventItem`),\ncontinuous multi-day and all-day bars (`ScheduleSpanBar`, also the bars of Timeline rows), and hourly time blocks\n(`ScheduleTimeBlock`).\nFollows Sigrid's calm ADHD-first rules: neutral surfaces, 8px data-colour dots (R10), selection tint (R1),\nlogical sides only, and no border+shadow combination (R4).",
      "components": [
       {
        "name": "ScheduleEventItem",
@@ -13934,6 +14240,11 @@
          "name": "continuesAfter",
          "type": "boolean",
          "doc": "Event continues into the next week row: flattens the end corners."
+        },
+        {
+         "name": "markWhenNarrow",
+         "type": "boolean",
+         "doc": "Inside a `@container` under 72px wide the bar keeps only its dot (or the mark that it continues), centred: for a Timeline bar a day wide. The title is then not drawn, so give the bar its `aria-label`."
         },
         {
          "name": "onClick",
@@ -14136,7 +14447,12 @@
          "name": "allDay",
          "type": "boolean",
          "required": true,
-         "doc": "True for Month day cells and Week/Day all-day strip slots."
+         "doc": "True for Month day cells, Week/Day all-day strip slots and Timeline cells."
+        },
+        {
+         "name": "row",
+         "type": "string | null",
+         "doc": "Id of the row of a Timeline cell: `null` on the row of events that name no row, absent in the other views."
         }
        ]
       }
@@ -14150,7 +14466,7 @@
     },
     {
      "file": "src/assemblies/schedule-model.ts",
-     "about": "Pure date arithmetic and layout model for `Schedule`: single-day timed events, all-day events and multi-day\nspanning events across month, week, day and agenda views. Uses local ISO date strings (`YYYY-MM-DD` and\n`YYYY-MM-DDTHH:mm`) with UTC calendar math so DST transitions never shift a day or a multi-day span.",
+     "about": "Pure date arithmetic and layout model for `Schedule`: single-day timed events, all-day events and multi-day\nspanning events across month, week, day, agenda and timeline views. Uses local ISO date strings (`YYYY-MM-DD` and\n`YYYY-MM-DDTHH:mm`) with UTC calendar math so DST transitions never shift a day or a multi-day span.",
      "types": [
       {
        "name": "ScheduleAgendaDay",
@@ -14288,6 +14604,11 @@
          "name": "done",
          "type": "boolean",
          "doc": "Completed or cancelled state: muted and struck through."
+        },
+        {
+         "name": "row",
+         "type": "string",
+         "doc": "Id of the `ScheduleRow` the event is drawn on in Timeline view (`Schedule.rowOf` reads another field)."
         }
        ]
       },
@@ -14406,6 +14727,39 @@
          "name": "span",
          "type": "boolean",
          "required": true
+        }
+       ]
+      },
+      {
+       "name": "ScheduleRow",
+       "doc": "One row of Timeline view: a value of the axis the app chose (a calendar, a room, a person, a project).",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Stable unique key of the row, the value events name it by."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Visible name of the row."
+        },
+        {
+         "name": "meta",
+         "type": "string",
+         "doc": "Short secondary detail under the name."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "User or calendar colour (`COLORS` hex), rendered as an 8px dot before the name (R10)."
+        },
+        {
+         "name": "group",
+         "type": "string",
+         "doc": "Heading the row is listed under; consecutive rows with the same heading form one group."
         }
        ]
       },
@@ -14531,6 +14885,101 @@
          "doc": "True for short events (<= 35 min) that render on one compact line."
         }
        ]
+      },
+      {
+       "name": "ScheduleTimelinePlacement",
+       "parameters": [
+        "T extends ScheduleEvent = ScheduleEvent"
+       ],
+       "doc": "One bar of Timeline view, placed on the half-day columns of its row.",
+       "fields": [
+        {
+         "name": "event",
+         "type": "T",
+         "required": true
+        },
+        {
+         "name": "startDate",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "endDate",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "startMinutes",
+         "type": "number | null",
+         "required": true
+        },
+        {
+         "name": "allDay",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "multiDay",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "startHalf",
+         "type": "number",
+         "required": true,
+         "doc": "Zero-based half-day column the bar starts on (`0..dates.length * 2 - 1`): two columns for each date."
+        },
+        {
+         "name": "halves",
+         "type": "number",
+         "required": true,
+         "doc": "Number of half-day columns covered (`1..dates.length * 2 - startHalf`)."
+        },
+        {
+         "name": "lane",
+         "type": "number",
+         "required": true,
+         "doc": "Zero-based vertical lane index (non-overlapping within the row)."
+        },
+        {
+         "name": "continuesBefore",
+         "type": "boolean",
+         "required": true,
+         "doc": "True when the event started before the first date shown."
+        },
+        {
+         "name": "continuesAfter",
+         "type": "boolean",
+         "required": true,
+         "doc": "True when the event continues after the last date shown."
+        }
+       ]
+      },
+      {
+       "name": "ScheduleTimelineRow",
+       "parameters": [
+        "T extends ScheduleEvent = ScheduleEvent"
+       ],
+       "doc": "The bars of one row of Timeline view.",
+       "fields": [
+        {
+         "name": "row",
+         "type": "ScheduleRow | null",
+         "required": true,
+         "doc": "The row, or `null` for the trailing row of events that name no known row."
+        },
+        {
+         "name": "placements",
+         "type": "readonly ScheduleTimelinePlacement<T>[]",
+         "required": true
+        },
+        {
+         "name": "laneCount",
+         "type": "number",
+         "required": true,
+         "doc": "Number of lanes the bars of the row need (`0` for an empty row)."
+        }
+       ]
       }
      ],
      "also": [
@@ -14545,6 +14994,7 @@
       "isSpanEvent",
       "layoutDayTimedEvents",
       "layoutMonthWeek",
+      "layoutTimelineRows",
       "layoutWeekSpans",
       "monthWeeks",
       "normalizeScheduleEvent",
@@ -14556,17 +15006,18 @@
       "shiftDateByView",
       "shiftEventToDate",
       "startOfWeek",
+      "timelineDates",
       "todayISODate",
       "weekDays"
      ]
     },
     {
      "file": "src/assemblies/schedule.tsx",
-     "about": "A full-screen event calendar in the style of Google Calendar: month, week, day and agenda views with single-day\ntimed events, all-day events and multi-day spanning bars. Composable event primitives (`ScheduleEventItem`,\n`ScheduleSpanBar`, `ScheduleTimeBlock`) are exported alongside `Schedule` so apps can customize cells or build\ncompanion lists while keeping Sigrid's calm neutral surfaces, 8px data-colour dots (R10), spot markers for today and\nthe current time (R2), and single-action toolbar hygiene (R3).\n- Month view packs multi-day and all-day events into continuous horizontal lanes across each week row, lists\n  single-day timed events underneath per column, and opens a `Popover` for overflowing days (`+N more`).\n- Week and Day views pair a sticky all-day / multi-day spanning band with a scrollable hourly grid that resolves\n  overlapping timed events into side-by-side columns, draws a spot-coloured current-time indicator on today, and\n  supports desktop drag-to-move (`onEventMove`) and pointer/keyboard bottom-edge resize (`onEventResize`).\n- Narrow frames (< 640px) adapt without horizontal squeezing: Month pairs a compact dot grid with the chosen day's\n  event list; Week pairs an interactive 7-day strip with the chosen day's hourly timeline.",
+     "about": "A full-screen event calendar in the style of Google Calendar: month, week, day, agenda and timeline views with\nsingle-day timed events, all-day events and multi-day spanning bars. Composable event primitives (`ScheduleEventItem`,\n`ScheduleSpanBar`, `ScheduleTimeBlock`) are exported alongside `Schedule` so apps can customize cells or build\ncompanion lists while keeping Sigrid's calm neutral surfaces, 8px data-colour dots (R10), spot markers for today and\nthe current time (R2), and single-action toolbar hygiene (R3).\n- Month view packs multi-day and all-day events into continuous horizontal lanes across each week row, lists\n  single-day timed events underneath per column, and opens a `Popover` for overflowing days (`+N more`).\n- Week and Day views pair a sticky all-day / multi-day spanning band with a scrollable hourly grid that resolves\n  overlapping timed events into side-by-side columns, draws a spot-coloured current-time indicator on today, and\n  supports desktop drag-to-move (`onEventMove`) and pointer/keyboard bottom-edge resize (`onEventResize`).\n- Timeline view (offered when `rows` is given) lays the same events on one row for each value of an axis the app\n  chooses (a calendar, a room, a person) against one column for each date: the month of the anchor date, or\n  `timelineDays` dates from it. A bar is dragged to another date or row (`onEventMove`).\n- Narrow frames (< 640px) adapt without horizontal squeezing: Month pairs a compact dot grid with the chosen day's\n  event list; Week pairs an interactive 7-day strip with the chosen day's hourly timeline.",
      "components": [
       {
        "name": "Schedule",
-       "doc": "Full-screen Google Calendar-style schedule with Month, Week, Day and Agenda views.",
+       "doc": "Full-screen Google Calendar-style schedule with Month, Week, Day and Agenda views, and a Timeline of rows by date.",
        "props": [
         {
          "name": "aria-label",
@@ -14583,7 +15034,7 @@
         {
          "name": "view",
          "type": "ScheduleView",
-         "doc": "Controlled active view (`month`, `week`, `day`, `agenda`)."
+         "doc": "Controlled active view (`month`, `week`, `day`, `agenda`, `timeline`)."
         },
         {
          "name": "defaultView",
@@ -14598,7 +15049,27 @@
         {
          "name": "views",
          "type": "readonly ScheduleView[]",
-         "doc": "Views offered in the view switcher. Default `['month', 'week', 'day', 'agenda']`."
+         "doc": "Views offered in the view switcher. Default `['month', 'week', 'day', 'agenda']`, and `timeline` after them when `rows` is given."
+        },
+        {
+         "name": "rows",
+         "type": "readonly ScheduleRow[]",
+         "doc": "The rows of Timeline view, in order: the values of the axis the app chose (calendars, rooms, people, projects). Events that name none of them go on one trailing row («Unassigned»)."
+        },
+        {
+         "name": "rowOf",
+         "type": "((event: T) => string | null | undefined)",
+         "doc": "The row id of an event in Timeline view, to read the axis from a field of the app's own. Absent: `event.row`."
+        },
+        {
+         "name": "rowsLabel",
+         "type": "string",
+         "doc": "Heading over the row names in Timeline view («Rooms», «Calendars»)."
+        },
+        {
+         "name": "timelineDays",
+         "type": "number",
+         "doc": "Number of dates Timeline view shows, from the anchor date. Absent: the calendar month of the anchor date."
         },
         {
          "name": "date",
@@ -14643,12 +15114,12 @@
         {
          "name": "onSlotSelect",
          "type": "((slot: ScheduleSlot) => void)",
-         "doc": "Called when an empty day cell or hourly slot is clicked."
+         "doc": "Called when an empty day cell, hourly slot or Timeline cell (with its `row`) is clicked."
         },
         {
          "name": "onEventMove",
-         "type": "((event: T, next: { start: string; end: string; allDay: boolean; }) => void)",
-         "doc": "Called when an event is dragged onto a new day or time slot (wide non-touch screens)."
+         "type": "((event: T, next: { start: string; end: string; allDay: boolean; row?: string | null | undefined; }) => void)",
+         "doc": "Called when an event is dragged onto a new day or time slot (wide non-touch screens). In Timeline view `row` is the id of the row it was dropped on, `null` on the row of events that name none; it is absent in the other views."
         },
         {
          "name": "onEventResize",
@@ -15078,6 +15549,122 @@
      ]
     },
     {
+     "file": "src/assemblies/transcript.tsx",
+     "about": "A conversation that was spoken, to read and to move through, by turns: who speaks (their picture or initials, a dot\nin their colour and the name: the colour is never alone, R10) and, under the name, each passage of the turn with the\nmoment it starts as a small pill at the end of its line. With `time` (where a player is) the passage being spoken\nis the current one: it takes the selection's ground (`aria-current`) and the list keeps it in sight, scrolling only\nitself, unless the reader has the pointer or the focus inside. With `onSeek` the pill is a button that goes there;\nthe words stay text, to select and copy. A passage still being heard (`interim`: a live transcription) is quieter,\nas in `Dictation`. A passage answers the pointer with a quiet ground, so the eye keeps its line.\nIt scrolls by itself and has no surface of its own: the app gives it a height (a `Panel`'s body, a `flex-1`) and\nputs it on the page, in a `Card` or beside a player. Its region takes a tab stop when there is no button to carry\nthe keys inside.",
+     "components": [
+      {
+       "name": "Transcript",
+       "doc": "A spoken conversation by passages: the moment, the speaker and the words, with the one spoken now in sight.",
+       "props": [
+        {
+         "name": "segments",
+         "type": "readonly TranscriptSegment[]",
+         "required": true,
+         "doc": "The passages, in the order they were spoken."
+        },
+        {
+         "name": "speakers",
+         "type": "readonly TranscriptSpeaker[]",
+         "doc": "Who speaks. A speaker a passage names and this list lacks is «Speaker 1», «Speaker 2»… by the order they first speak."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "The name of the transcript for screen readers («Transcript of the call»)."
+        },
+        {
+         "name": "time",
+         "type": "number",
+         "doc": "Where the recording is, in seconds: the passage spoken then is the current one. Absent: none is."
+        },
+        {
+         "name": "onSeek",
+         "type": "((seconds: number, segment: TranscriptSegment) => void)",
+         "doc": "A stamp was pressed: go to that second. Absent: the stamps are text."
+        },
+        {
+         "name": "follow",
+         "type": "boolean",
+         "doc": "Keep the current passage in sight as `time` moves (the default), unless the reader is inside the list."
+        },
+        {
+         "name": "empty",
+         "type": "React.ReactNode",
+         "doc": "Shown in place of the list while there are no passages."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "TranscriptSegment",
+       "doc": "One passage: what one speaker said from a moment on.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "start",
+         "type": "number",
+         "required": true,
+         "doc": "When it starts, in seconds from the beginning."
+        },
+        {
+         "name": "speaker",
+         "type": "string",
+         "doc": "The `id` of who speaks. Absent: the passage has no speaker (a single voice, a dictation)."
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "interim",
+         "type": "boolean",
+         "doc": "Still being heard: its words may change. Drawn quieter."
+        }
+       ]
+      },
+      {
+       "name": "TranscriptSpeaker",
+       "doc": "Who speaks in a transcript.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "name",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "The colour of the dot before the name: one of the palette's (`COLORS`). Absent: one by the order they first speak, far from the others'."
+        },
+        {
+         "name": "avatar",
+         "type": "string",
+         "doc": "The address of their picture. Absent: their initials."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "TranscriptProps"
+     ]
+    },
+    {
      "file": "src/assemblies/tree.tsx",
      "about": "Park UI (MIT) tree-view 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/tree-view.ts)\nA tree of rows: things that hold other things (folders and files, sections and pages, any hierarchy), each a row with\nits name, one of Sigrid's icons, a short fact and a count at its end, and the rows it holds under it, one level in.\nBehaviour: Ark UI's TreeView. The rows are one Tab stop (the chosen row when it is in sight); Down and Up move, Right\nopens a branch and then goes into it, Left closes it and then goes out to the branch that holds the row, Home and End\nreach the first and the last row in sight, the first letters of a name reach it, `*` opens the branches beside the\nrow; Enter, Space or a press choose a row, and on a branch also open or close it (with `onOpen`, Enter asks the app and\ndoes not fold: Right and Left do). One row is chosen, never several. In a language written from the right, Right and\nLeft swap (Ark does it, in the direction it is given: `DirectionProvider`, which `AppShell` mounts). Enter, Space,\nRight and Left with Shift, Ctrl, Alt or Meta held are not the tree's.\nThe row that has the focus is the `treeitem` itself, with its level, whether it is open and whether it is chosen: on a\nbranch Ark's control is made the `treeitem`, and the rows it holds are its `group` (`aria-owns`). A closed branch's\nrows are not in the page.\nBranches whose children the app loads (`hasChildren` and `loadChildren`) load them when they are opened: the row says\n«Loading» meanwhile and takes no second opening (Enter and Right do nothing on it), and if the load fails it says so\nand stays closed, so opening it again tries again. The tree loads them itself, not through Ark, which would keep a\nbranch «loaded» for ever: children belong to the node object they were loaded for, and when the app gives another\nobject for that id (another project, the same folder read again), or none, they are dropped.\nThe filter (`query`, typed in the field of `search` or given by the app) keeps what `match` finds (by default: the name\nholds the text) with all it holds, and the branches that lead to a find, opened. What the person opens or closes\nmeanwhile is theirs: when the filter is cleared their own branches come back, with those changes.\nForm: Park's `tree-view` recipe on the toolkit's tokens: rows of the density's row height (44px with a finger), l2,\n14px, one level in 20px (Park's 22px, on the 4px grid). At the start the chevron of the sidebar's groups (14px in a\n16px slot, a quarter turn when open, turning only with `animated`), then the icon, the name, and at the end the fact\nin 12px tabular figures and a `Count` (R5). The row's look is that of every list of things (`lib/rows.ts`, as\n`ItemRow`): under the pointer a share of the selection tint; the chosen row has the whole tint, its ink and the short\naccent bar at its start (R1), and its name in semibold. Not taken from Park: the chevron in the accent (R2: it is\nchrome, in the muted ink), the semibold of the first level (semibold says «chosen»), the line that guides the eye\ndown a branch, the transitions.\nWhat a row draws is memoised: a move of the focus paints Ark's own parts again (its context is new at each move), not\nthe icons, names and facts of every row.\nA row may be `disabled`: it stays in sight and in the keys' way, says so (`aria-disabled`), is drawn quieter, and is\nneither chosen, opened, closed nor taken by `onOpen`.\n`onOpen` is the app's own «do the thing»: Enter, or a double press, on a row, besides the choice (a file opens in an\neditor, a folder is entered); it does not open or close a branch (Right and Left do, and a single press). `followFocus`\nmakes the choice follow the focus as the arrows move it, for a tree that is the list of a list and its details.\n`onKeyDown` is asked first about a key on a row, for the app's own keys (`j` and `k` that move the choice): when it calls\n`preventDefault()` the tree does nothing with the key. `typeahead={false}` leaves the letters to the app. When the app\nchanges `selected` (a key of its own), the tree scrolls to the row (with `virtual`) and, if the focus is in the tree, takes\nit there, so the keys that follow are on the row chosen.\n`virtual` draws only the rows in sight, for thousands of rows: the open branches are laid flat (each row says its\nlevel, its place among its siblings and the size of the group: the tree of a screen reader is the same), the room of\nthe rows not drawn is kept as padding, and a row the keys reach is scrolled to and takes the focus when it is drawn. The\nrow with the focus stays in the page when it is scrolled out of sight, while the focus is in the tree, so the keys do not\nfall to the page after a turn of the wheel.\nThe rows are all as tall as the first one, which is read where it is drawn. The box needs a height: `fill` takes the one of the region that holds it\n(a pane, a `Panel`'s body), so an app writes no class for it. This is its own small windowing, not TanStack Virtual (`VirtualList`, `./virtual`): this entry must stay free of libraries.\nIt is not the graph: `GraphCanvas` and its tree mode draw things joined by lines; this is a list of nested rows, and\nthe two share no code.",
      "components": [
@@ -15265,6 +15852,110 @@
      ],
      "also": [
       "TreeProps"
+     ]
+    },
+    {
+     "file": "src/assemblies/use-dictation.ts",
+     "about": "The browser's microphone and speech recognition, as what `Dictation` draws: `<Dictation {...useDictation()} />`.\nWhile it listens it reads the level of the voice a few times a second (Web Audio's analyser on the microphone's\nstream) and, where the browser turns speech into text (the Web Speech API: Chrome, Edge, Safari), it adds the words\nas they settle to `text` and holds the ones still changing in `interim`. Where it does not (Firefox, an embedded\npage on some systems), the level and the time still run and `supported.speech` is false: the app then sends\n`stream` to its own transcription and writes the words with `setText`. Nothing here draws, and nothing is recorded\nor sent by the hook itself: the stream ends when it stops, and when the component leaves.",
+     "types": [
+      {
+       "name": "DictationState",
+       "doc": "What `useDictation` gives: the props of `Dictation` by their names, and what an app needs beside them.",
+       "fields": [
+        {
+         "name": "listening",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "levels",
+         "type": "readonly number[]",
+         "required": true,
+         "doc": "The level of the voice from 0 to 1, oldest first."
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "required": true,
+         "doc": "The words settled so far, over every time it listened since the last `reset`."
+        },
+        {
+         "name": "interim",
+         "type": "string",
+         "required": true,
+         "doc": "The words being heard now, which may still change."
+        },
+        {
+         "name": "elapsed",
+         "type": "number",
+         "required": true,
+         "doc": "How long it has listened this time, in seconds."
+        },
+        {
+         "name": "error",
+         "type": "string",
+         "required": true,
+         "doc": "Why it cannot listen, in the toolkit's words (`WordsProvider`); undefined while all is well."
+        },
+        {
+         "name": "onStart",
+         "type": "() => void",
+         "required": true
+        },
+        {
+         "name": "onStop",
+         "type": "() => void",
+         "required": true
+        },
+        {
+         "name": "reset",
+         "type": "() => void",
+         "required": true,
+         "doc": "Empty the text (after the app took it)."
+        },
+        {
+         "name": "setText",
+         "type": "(text: string) => void",
+         "required": true,
+         "doc": "Write the text: an edit by the person, or the words of the app's own transcription."
+        },
+        {
+         "name": "supported",
+         "type": "{ microphone: boolean; speech: boolean; }",
+         "required": true,
+         "doc": "What this browser can do: read a microphone, and turn speech into text."
+        },
+        {
+         "name": "stream",
+         "type": "MediaStream | null",
+         "required": true,
+         "doc": "The microphone's stream while it listens, for an app's own transcription or recording."
+        }
+       ]
+      },
+      {
+       "name": "UseDictationOptions",
+       "fields": [
+        {
+         "name": "lang",
+         "type": "string",
+         "doc": "The language spoken, as a BCP 47 tag («it-IT»). Absent: the page's."
+        },
+        {
+         "name": "transcribe",
+         "type": "boolean",
+         "doc": "Use the browser's speech recognition where there is one (the default). `false`: only the microphone, for an app with its own transcription."
+        },
+        {
+         "name": "keep",
+         "type": "number",
+         "doc": "How many levels are kept, oldest first. Default 96, more than the bars of a wide wave."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "useDictation"
      ]
     },
     {

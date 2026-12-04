@@ -1253,6 +1253,10 @@ svg[data-glyph=""] path {
   [data-slot="level-meter"][data-live] > [data-slot="level-bar"] {
     transition: scale var(--motion-t-live) var(--motion-ease-move);
   }
+  /* The halo behind the microphone of a `Dictation`: it eases to the size of the newest level, following the voice. */
+  [data-slot="dictation-halo"][data-live] {
+    transition: scale var(--motion-t-live) var(--motion-ease-move);
+  }
   /* A row added to a moving list (`ItemList animated`) once it is shown comes in: it fades and comes down 4px. The
      hover background the list draws is not a row. */
   [data-slot="item-list"][data-entering] > :is(li[data-slot="item-row"], li:has(> [data-slot="item-row"])):where(:not([data-restoring])) {
@@ -2301,6 +2305,8 @@ svg[data-glyph=""] path {
     [data-slot="metric"][data-variant="raised"],
     [data-slot="permission-request"][data-state="asking"],
     [data-slot="board-card"],
+    [data-slot="audio-player"][data-surface="raised"],
+    [data-slot="dictation"],
     [data-slot="swipe-deck-card"],
     [data-slot="card-carousel-card"],
     [data-slot="chart-tooltip"],

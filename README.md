@@ -654,6 +654,25 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   (`onRemove`); one button pauses and resumes (`onPause`, `onResume`); a step that failed is retried from there
   (`onRetry`). The app holds the run as data (`steps`, `queue`, `status`, the time written out in `elapsed`) and
   moves a note the agent took from `queue` into that step's `notes`, with the same `id`.
+- `AudioPlayer`, `Transcript` and `Dictation` (`/assemblies`) are sound and speech. `AudioPlayer` plays one recording
+  (`src`, a `label`, and a `title` with its `subtitle` for a heading) on a card of its own, or with `plain` inside
+  another: its wave is the track and a slider, filled as it plays; it takes `peaks` or works them out from
+  the file, says where it is with `onTimeChange` and is sent to a second through its `ref` (`seek`). `Transcript`
+  shows the same conversation as `segments` (a `start` in seconds, a `speaker`, the `text`) with its `speakers`: with
+  `time` the passage spoken now is marked and kept in sight, and with `onSeek` each stamp goes there. `Dictation`
+  shows the words as they are spoken (`text` settled, `interim` still changing), with the microphone, the voice as a
+  wave (`levels`) and the time (`elapsed`); `useDictation()` gives it the browser's microphone and speech recognition,
+  and an app with its own transcription passes the same props. `Waveform` (`/primitives`) is the wave on its own.
+
+```tsx
+const player = useRef<AudioPlayerHandle>(null)
+const [time, setTime] = useState(0)
+
+<AudioPlayer ref={player} src={call.url} label="Call with Maya" title="Call with Maya" subtitle="12 May" onTimeChange={setTime} />
+<Transcript label="Transcript of the call" segments={call.segments} speakers={call.speakers} time={time} onSeek={(seconds) => player.current?.seek(seconds, true)} />
+
+<Dictation {...useDictation({ lang: 'it-IT' })} placeholder="Press the microphone and speak" />
+```
 
 ```tsx
 <Column fill gap="md">
@@ -836,7 +855,7 @@ list below goes by what a part is for, and names parts of every level):
   Markdown as data, drop payloads, media queries and overlay layers.
 - `/primitives`: `Button`, `Input`, `Textarea`, `Checkbox`, `Select`, `Switch`, `Slider`, `RadioGroup*`,
   `ToggleGroup*`, `Tabs*`, `Sheet*`, `DialogRoot`/`Dialog*` parts, `DropdownMenu*`, `Popover*`, `Tooltip`, `Kbd`,
-  `Badge`, `Count`, `Avatar`, `Logo`, `Progress*`, `Table*`, `Card`, `Heading`, `Dot`, `Separator`, `Thumbnail`, `Icon`, and
+  `Badge`, `Count`, `LevelMeter`, `Waveform`, `Avatar`, `Logo`, `Progress*`, `Table*`, `Card`, `Heading`, `Dot`, `Separator`, `Thumbnail`, `Icon`, and
   the layout parts (`Column`, `Cluster`, `Split`, `Grid`, `Cell`, `Spacer`, `Section`, `ScrollArea`, `Page`, `Text`).
 - `/components`: `FormField`, `InputGroup*`, `SearchField`, `Combobox`, `Calendar`, `DateField` and its kin,
   `DurationField`, `ChipsInput`, `Swatches`, `CopyButton`, `Disclosure`, `Note`, `Empty`, `Steps`, `ItemList`/`ItemRow`,
@@ -846,7 +865,7 @@ list below goes by what a part is for, and names parts of every level):
   `DrawerButton`, `NavList`/`NavItem`, `Panel`, `ContentSplit`, `SplitPane`.
 - `/assemblies`: `CommandPalette`, `CommandsProvider` and `KeyHints`, `useSchemeCommands`, `AuthForm`, `Wizard`,
   `Lightbox`, `Chat`, `Conversation`,
-  `PromptInput`, `AgentSteering`, `SwipeDeck`, `Tree`, `Workspace` and its tree operations, `AttachmentsSection`, `AttachmentViewer`, the look settings, `ThemeGallery`,
+  `PromptInput`, `AgentSteering`, `AudioPlayer`, `Transcript`, `Dictation` and `useDictation`, `SwipeDeck`, `Tree`, `Workspace` and its tree operations, `AttachmentsSection`, `AttachmentViewer`, the look settings, `ThemeGallery`,
   `ColorMatch`.
 
 What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Textarea`,

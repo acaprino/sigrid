@@ -58,13 +58,14 @@ const DETAIL_SUMMARIES: Record<string, string> = {
   'virtual-list': 'Scroll through a large collection of messages.',
   reorder: 'Move items into the order you want.',
   kanban: 'Move cards with their menu, or drag them on a wide screen.',
-  schedule: 'Browse Month, Week, Day and Agenda views with single-day and multi-day events.',
+  schedule: 'Browse Month, Week, Day, Agenda and Timeline views with single-day and multi-day events.',
   'rich-text': 'Write and format a message in the editor.',
   graph: 'Explore a graph and edit its connections.',
   layout: 'Arrange content in a page, a row or a grid.',
   terminal: 'Type a command in the live terminal.',
   code: 'Switch files and edit their source.',
   workspace: 'Work with documents and their contextual commands.',
+  voice: 'Play a recording, follow its transcript, and dictate.',
 }
 
 /** The active detail supplies its header actions and settings to its own section. */

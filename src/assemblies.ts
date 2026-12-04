@@ -10,6 +10,10 @@ export { BOARD_COLUMN_TYPE, BOARD_ITEM_TYPE, Board, BoardCard, type BoardCardPro
 export { CardCarousel, carouselVisibleCards, resolveCarouselIndex, type CardCarouselLayout, type CardCarouselProps } from './assemblies/card-carousel'
 export { ColorMatch, type ColorMatchProps } from './assemblies/ColorMatch'
 export { AUTH_PASSWORD_MIN, AuthForm, type AuthFormProps, type AuthMode, type AuthProvider, type AuthValues } from './assemblies/auth-form'
+export { AudioPlayer, type AudioPlayerHandle, type AudioPlayerProps } from './assemblies/audio-player'
+export { Dictation, type DictationProps } from './assemblies/dictation'
+export { useDictation, type DictationState, type UseDictationOptions } from './assemblies/use-dictation'
+export { Transcript, type TranscriptProps, type TranscriptSegment, type TranscriptSpeaker } from './assemblies/transcript'
 export { Chat, type ChatMessage, type ChatProps, type ChatTool } from './assemblies/chat'
 export { CommandPalette, filterCommands, useCommandKey, type Command, type CommandPaletteOpenness, type CommandPaletteProps } from './assemblies/command-palette'
 export { CommandsProvider, KeyHints, PALETTE_COMMAND, UNDO_COMMAND, UNDO_STACK_MAX, formatKeys, useCommand, useCommandPalette, useCommands, useInteractionUndo, type CommandDeclaration, type CommandsProviderProps, type InteractionUndoOptions, type InteractionUndoState, type KeyHint, type KeyHintsProps, type KeyNames, type UndoEntry } from './assemblies/commands'
@@ -32,6 +36,7 @@ export {
   isSpanEvent,
   layoutDayTimedEvents,
   layoutMonthWeek,
+  layoutTimelineRows,
   layoutWeekSpans,
   monthWeeks,
   normalizeScheduleEvent,
@@ -41,6 +46,7 @@ export {
   shiftDateByView,
   shiftEventToDate,
   startOfWeek,
+  timelineDates,
   todayISODate,
   weekDays,
   type ScheduleAgendaDay,
@@ -51,8 +57,11 @@ export {
   type ScheduleMonthDayBucket,
   type ScheduleMonthWeekLayout,
   type ScheduleNormalizedEvent,
+  type ScheduleRow,
   type ScheduleSpanPlacement,
   type ScheduleTimedPlacement,
+  type ScheduleTimelinePlacement,
+  type ScheduleTimelineRow,
   type ScheduleView,
 } from './assemblies/schedule-model'
 export {

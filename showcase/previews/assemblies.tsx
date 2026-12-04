@@ -8,8 +8,10 @@ import { ToolbarPager } from '../../src/layout'
 import {
   Badge, Button, Card, Cluster, Column, Heading, Icon, Input, Kbd, Separator, Split,
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Text, Thumbnail,
-  ToggleGroup, ToggleGroupItem,
+  ToggleGroup, ToggleGroupItem, Waveform,
 } from '../../src/primitives'
+
+const voiceWave = Array.from({ length: 60 }, (_, at) => (at % 20 > 15 ? 0 : Math.abs(Math.sin(at * 0.8)) * (0.4 + 0.6 * Math.abs(Math.sin(at * 0.17)))))
 
 const noAction = () => {}
 
@@ -72,6 +74,16 @@ export const assemblyPreviews = {
           { label: 'Write summary' },
         ]}
       />
+    </Column>
+  ),
+  voice: (
+    <Column gap="sm">
+      <Cluster gap="sm">
+        <Button variant="secondary" size="icon-sm" aria-label="Play"><Icon name="play" /></Button>
+        <Waveform peaks={voiceWave} label="Recording" progress={0.4} size="sm" />
+        <Text variant="caption">0:12 / 0:34</Text>
+      </Cluster>
+      <Text variant="note">Maya: I was charged twice for the renewal.</Text>
     </Column>
   ),
   'command-palette': (

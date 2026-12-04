@@ -42,6 +42,7 @@ import {
 import { ExamplesView } from './examples'
 import { DataTables, Graphs, LongLists, RichTexts, Reorders, Tables } from './data'
 import { Kanban } from './kanban'
+import { Voice } from './voice'
 import { Schedules } from './schedule'
 import { CodeViews, Terminals } from './terminal-code'
 import { LayoutParts } from './layout-parts'
@@ -4962,6 +4963,7 @@ function ShowcaseShell({
     'toolbar-pager': <ToolbarPagerSample />,
     chat: <ChatParts />,
     'agent-steering': <Steering animated={animated} />,
+    voice: <Voice animated={animated} />,
     treemap: <Treemaps />,
     heatmap: <Heatmaps />,
     'permission-request': <Permissions />,

@@ -550,6 +550,10 @@ Imago's `imago-shell` crate does these for Tauri on Windows.
   folder): `Treemap` or `FileMap` (`/chart`). A few parts are a `PieChart` or a `BarChart`.
 - An agent at work that takes instructions while it runs: `AgentSteering` (`/assemblies`), the plan with the notes
   that wait for its next step and the field they are written in. A task that takes none is `Steps` alone.
+- A recording to hear: `AudioPlayer` (`/assemblies`); with what was said beside it, a `Transcript` under it or in the
+  other pane of a `SplitPane`, the player's time given to the transcript and a stamp sending the player there. Words
+  spoken instead of typed: `Dictation`, with `useDictation` or the app's own transcription. A level alone, in a row,
+  stays a `LevelMeter`.
 - One thing with a size (a file, an export): `Progress` under its name, with the speed or the size beside the name; at
   the end the text says «Complete» and the size takes the speed's place. A failure keeps the range where it stopped
   (`status="error"`), and Retry is the one solid action.
