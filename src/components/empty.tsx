@@ -50,17 +50,17 @@ function Empty({ action, art, className, description, icon, title, titleClassNam
           {icon}
         </div>
       ) : null}
-      <div data-slot="empty-title" className={cn("text-base font-semibold text-ink", titleClassName)}>
+      <div data-slot="empty-title" className={cn("text-base font-heading text-ink", titleClassName)}>
         {title}
       </div>
       {description ? (
         // A sentence is a paragraph; markup (a `Note` with its actions) is a block, which a paragraph cannot hold.
         typeof description === "string" || typeof description === "number" ? (
-          <p data-slot="empty-description" className="max-w-sm text-sm text-ink-soft">
+          <p data-slot="empty-description" className="max-w-sm text-sm text-ink-mute">
             {description}
           </p>
         ) : (
-          <div data-slot="empty-description" className="max-w-sm text-sm text-ink-soft">
+          <div data-slot="empty-description" className="max-w-sm text-sm text-ink-mute">
             {description}
           </div>
         )

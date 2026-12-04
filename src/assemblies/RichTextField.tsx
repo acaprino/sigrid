@@ -79,7 +79,7 @@ const Bar = React.memo(function Bar({ editor }: { editor: Editor }) {
   }
   return (
     <div data-slot="rich-text-bar" className="flex shrink-0 border-b border-line px-1 py-1">
-      <Toolbar aria-label={words.toolbar} size="sm">
+      <Toolbar aria-label={words.toolbar} size="sm" wrap>
         {MARKS.map((mark, at) => (
           <React.Fragment key={mark.id}>
             {at === 3 || at === 5 ? <ToolbarSeparator /> : null}

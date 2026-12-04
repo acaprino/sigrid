@@ -10,6 +10,11 @@ body,
   height: 100%;
 }
 
+/* Canvas selection targets can sit flush against the edge of a clipped preview. */
+[data-puck-component]:focus-visible {
+  outline-offset: -2px;
+}
+
 /* The library's colours and font, from the toolkit's tokens. */
 :root {
   --puck-font-family: var(--font-sans);

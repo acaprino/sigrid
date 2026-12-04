@@ -15,7 +15,7 @@ import { useInteraction } from "../internal/interaction"
 import { ownsSwipe } from "../internal/gesture-target"
 import { moveMs, useMotionAllowed } from "../internal/motion"
 import { MOTION_RESIST, MOTION_TRAVEL, rubberBand } from "../internal/motion-registry"
-import { FOCUS_RING } from "../lib/focus"
+import { FOCUS_RING_INSET } from "../lib/focus"
 import { cn } from "../lib/utils"
 import { Count } from "../primitives/count"
 
@@ -256,12 +256,12 @@ function SheetPile({ "aria-label": label, items, value, onValueChange, children,
             onClick={(event) => pick(item.value, event.currentTarget)}
             className={cn(
               "relative flex items-center gap-3 px-4 text-start text-ink focus-visible:z-10 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-ink-soft",
-              FOCUS_RING,
+              FOCUS_RING_INSET,
             )}
           >
             {item.icon}
             <span className="min-w-0 flex-1">
-              <span data-slot="sheet-pile-title" className="block truncate font-heading text-lg font-semibold leading-tight">{item.title}</span>
+              <span data-slot="sheet-pile-title" className="block truncate font-heading text-lg leading-tight">{item.title}</span>
               {item.description ? <span className="block truncate text-xs text-ink-soft">{item.description}</span> : null}
             </span>
             {item.count ? (

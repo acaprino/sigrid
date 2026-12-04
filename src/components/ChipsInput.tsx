@@ -125,6 +125,7 @@ function Box({ value, onChange, typed, display, invalid, field, split, dot = tru
   const row = useFieldRow()
   const resolvedVariant = resolveFieldVariant(variant, row)
   const stackRow = row?.inRow === true && row.layout === 'stack'
+  const fillRow = row?.inRow === true && row.layout === 'fill'
   const surface = resolvedVariant === 'quiet' ? PICKER_QUIET_DATA : resolvedVariant === 'soft' ? FIELD_SOFT_DATA : cn(FIELD_SURFACE, FIELD_HOVER_DATA)
   const tags = useTagsInputContext()
   const words = useWords().labels
@@ -210,6 +211,9 @@ function Box({ value, onChange, typed, display, invalid, field, split, dot = tru
         // design-check-ignore-next-line dimension-value: Park's md tags-input padding (5px), so a row of 28px chips with the 1px border makes a 40px field; with the density it is half of what the control height leaves (30px: the chip and the two borders)
         'flex min-h-(--control-md) w-full flex-wrap items-center gap-1.5 px-1.5 py-[calc((var(--control-md)_-_30px)/2)] pointer-coarse:min-h-11 pointer-coarse:py-1.5',
         stackRow && (row?.quietGroup ? 'px-0' : 'px-2'),
+        // Beside its name the text typed starts where the text of the fields above and below it does: their side padding, less the 4px the text box has of its own.
+        // design-check-ignore-next-line dimension-value: the field padding (`--pad-sm`) less the inner text box's own 4px
+        fillRow && 'ps-[calc(var(--pad-sm)_-_0.25rem)]',
         FOCUS_WITHIN_FIELD,
       )}
     >

@@ -34,7 +34,7 @@ function Panel({ title, subtitle, actions, tools, footer, level = 2, className, 
   return (
     <section data-slot="panel" aria-labelledby={id} className={cn("flex h-full min-h-0 flex-col", className)}>
       <div data-slot="panel-header" className="flex min-h-(--row-height) shrink-0 flex-wrap items-center gap-x-2 gap-y-1 px-4 pt-2">
-        <Heading id={id} data-slot="panel-title" className="min-w-0 shrink wrap-anywhere text-sm font-semibold text-ink">
+        <Heading id={id} data-slot="panel-title" className="min-w-0 shrink wrap-anywhere text-sm font-heading text-ink">
           {title}
         </Heading>
         {subtitle ? (

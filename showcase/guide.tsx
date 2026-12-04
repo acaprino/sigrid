@@ -19,7 +19,7 @@ import { Code, Page, Section, See } from './parts'
 function Card({ icon, title, refs, children }: { icon: IconName; title: string; refs?: string; children: React.ReactNode }) {
   return (
     <SurfaceCard as="li" pad="lg" gap="sm">
-      <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
+      <h3 className="flex items-center gap-2 text-sm font-heading text-ink">
         <span aria-hidden="true" className="inline-flex text-ink-mute [&_svg]:size-4">
           <Icon name={icon} />
         </span>
@@ -111,7 +111,7 @@ const PRINCIPLES: readonly { icon: IconName; title: string; refs: string; text: 
   { icon: 'now', title: 'Show what matters first', refs: 'R2, R3', text: 'One solid primary action on each screen, and a solid red one only to delete. The other actions are outline or text buttons, so the eye has one place to land.' },
   { icon: 'layers', title: 'Climb elevation, never invert it', refs: 'R4, Surfaces', text: 'Five monotonic levels from sunken chrome (paper-2) through page (paper) to raised cards, overlays and popovers. Cards stay clean raised surfaces separated inside by space or a hairline — never grey sunken trays or boxes inside boxes.' },
   { icon: 'tasks', title: 'Keep state in sight', refs: 'R1, R5', text: 'The chosen row has a tint, stronger text and a short accent bar. What is on shows in the accent. Counts are tabular numbers, so they do not jump.' },
-  { icon: 'tag', title: 'Draw anchors, not decoration', refs: 'R6', text: "Every navigation item, section heading, menu entry and settings group has an icon from Sigrid's one set, the same in every app. Sparkles, bolts and info icons as decoration are out." },
+  { icon: 'tag', title: 'Draw anchors, not decoration', refs: 'R6', text: "Every navigation item, section heading, menu entry and settings group has an icon from Sigrid's one set, the same in every app. The icon and label read together when their visual weight is balanced. Sparkles, bolts and info icons as decoration are out." },
   { icon: 'animations', title: 'Move physically, only on a gesture', refs: 'Motion', text: 'Short Fluent 2 tweens for fades and states, a calm spring for direct gestures (sheets, edge-swipe back, sliding pills) and a lively spring for rare moments up to 400 ms. No loops except loading skeletons; everything works with motion off.' },
   { icon: 'settings', title: 'Offer few choices first', refs: 'R11, R13', text: 'Each settings section shows its essential choices and keeps the rest under an Advanced fold, closed by default. Calm, Balanced and Vivid move all the accents at once.' },
   { icon: 'check', title: 'Stay readable and reachable', refs: 'R8, R9, R12', text: 'Text keeps 4.5:1 and borders and rings 3:1 in every theme, with opaque pressed fill tokens on touchdown. The focus ring is 2px in the accent. With a finger every control is at least 44px. Z undoes the newest action.' },
@@ -165,7 +165,7 @@ export function PhilosophyView() {
           <div className="grid items-start gap-6 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
             <AccentDemo />
             <div>
-              <h3 className="text-sm font-semibold text-ink">Where the accent shows</h3>
+              <h3 className="text-sm font-heading text-ink">Where the accent shows</h3>
               <dl className="mt-3 flex flex-col">
                 {ACCENT_USES.map(([term, text]) => (
                   <div key={term} className="border-t border-line py-2 first:border-t-0">
@@ -197,7 +197,7 @@ export function PhilosophyView() {
         <ol role="list" className="@container flex flex-col">
           {LEVELS.map((level) => (
             <li key={level.name} className="grid gap-1 border-t border-line py-4 first:border-t-0 @2xl:grid-cols-[12rem_minmax(0,1fr)] @2xl:gap-4">
-              <h3 className="text-sm font-semibold text-ink">{level.name}</h3>
+              <h3 className="text-sm font-heading text-ink">{level.name}</h3>
               <div className="min-w-0">
                 <p className="max-w-5xl text-sm text-ink-soft">{level.text}</p>
                 {level.view && level.id ? (
@@ -214,7 +214,7 @@ export function PhilosophyView() {
         <ul role="list" className="@container flex flex-col">
           {LAYERS.map((layer) => (
             <li key={layer.name} className="grid gap-1 border-t border-line py-4 first:border-t-0 @2xl:grid-cols-[12rem_minmax(0,1fr)] @2xl:gap-4">
-              <h3 className="text-sm font-semibold text-ink">{layer.name}</h3>
+              <h3 className="text-sm font-heading text-ink">{layer.name}</h3>
               <div className="min-w-0">
                 <p className="max-w-5xl text-sm text-ink-soft">{layer.text}</p>
                 <See view="components" id={layer.id}>
@@ -237,7 +237,7 @@ function Rule({ id, title, example, bare = false, see, children }: { id: string;
     <li id={`guidelines-${id.toLowerCase()}`} className="grid gap-3 border-t border-line py-4 first:border-t-0 @3xl:grid-cols-[2.5rem_minmax(0,1fr)_17rem] @3xl:gap-4">
       <span className="text-sm font-semibold text-ink-mute tabular-nums">{id}</span>
       <div className="min-w-0">
-        <h3 className="text-sm font-semibold text-ink">{title}</h3>
+        <h3 className="text-sm font-heading text-ink">{title}</h3>
         <p className="mt-1 max-w-5xl text-sm text-ink-soft">{children}</p>
         {see}
       </div>
@@ -312,6 +312,7 @@ const SCREEN_CHECKS = [
     items: [
       'Give navigation items and headings a Sigrid icon.',
       'Use icons to identify destinations, actions or sections.',
+      'Check the icon and label together at their rendered size in light and dark.',
       'Keep decorative icons and emoji out of the interface.',
       'Reserve looping animation for loading skeletons.',
     ],
@@ -321,7 +322,7 @@ const SCREEN_CHECKS = [
 function ChecklistCard({ icon, title, items }: { icon: IconName; title: string; items: readonly string[] }) {
   return (
     <SurfaceCard pad="lg" gap="sm">
-      <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
+      <h3 className="flex items-center gap-2 text-sm font-heading text-ink">
         <span aria-hidden="true" className="inline-flex text-ink-mute [&_svg]:size-4">
           <Icon name={icon} />
         </span>
@@ -501,8 +502,8 @@ export function GuidelinesView() {
           >
             Counts are tabular numbers, pills on a navigation row (accent on the chosen one). Key hints are plain 12px text, hidden at phone widths. A theme can ask for boxed keys: 20px caps with a hairline.
           </Rule>
-          <Rule id="R6" title="Icons are anchors" see={<See view="components" id="nav-list">See NavList</See>}>
-            Every navigation item, section heading, menu entry and settings group has an icon from Sigrid's one set (Sigrid Icons), the same in every app. An empty slot keeps the alignment.
+          <Rule id="R6" title="Icons are anchors" see={<See view="foundations" id="typography">See the icon and label pairing in Typography</See>}>
+            Every navigation item, section heading, menu entry and settings group has an icon from Sigrid's one set (Sigrid Icons), the same in every app. An empty slot keeps the alignment. Use the shared stroke and match the icon's apparent weight to the label at its rendered size.
           </Rule>
           <Rule id="R7" title="One scale" see={<See view="components" id="tokens">See the tokens</See>}>
             Radii 2, 4 and 6px, or a theme's soft 4/6/10 or round 6/10/14. Round shapes only for avatars, dots and switches. A 4px spacing grid, heights 36, 32 and 28px at normal density, icons 16 or 14px, weights 400, 500 and 600, text sizes from the tokens.

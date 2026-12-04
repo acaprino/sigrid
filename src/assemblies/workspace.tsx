@@ -581,6 +581,7 @@ function Workspace<T extends WorkspaceTab = WorkspaceTab>({
                 className="relative flex h-(--ws-header) shrink-0 items-center gap-1 px-1 after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-line data-[focused]:after:bg-accent-mark"
                 data-focused={isFocused && groups.length > 1 ? "" : undefined}
               >
+                {/* The dock reaches the workspace's clipped edge. Keep its controls' focus rings inside them. */}
                 <Tabs
                   value={group.activeId ?? ""}
                   onValueChange={(value) => changed(activateWorkspaceTab(latest.current.normal, value))}
@@ -597,7 +598,7 @@ function Workspace<T extends WorkspaceTab = WorkspaceTab>({
                           value={tab.id}
                           data-tab-id={tab.id}
                           // design-check-ignore-next-line dimension-value: room for the icon-xs close button (`--control-xs`) plus its 4px edge inset and 4px gap
-                          className={cn("max-w-56", closable && "pe-[calc(var(--control-xs)_+_0.5rem)]")}
+                          className={cn("max-w-56", FOCUS_RING_INSET, closable && "pe-[calc(var(--control-xs)_+_0.5rem)]")}
                           onPointerDown={(event) => startDrag(event, tab, group)}
                           onMouseDown={(event) => {
                             if (event.button === 1 && closable) event.preventDefault()
@@ -638,7 +639,7 @@ function Workspace<T extends WorkspaceTab = WorkspaceTab>({
                 </Tabs>
                 {onAddTab ? (
                   <Tooltip label={words.newTab} animated={animated}>
-                    <Button variant="ghost" size="icon-sm" aria-label={words.newTab} onClick={() => onAddTab(group.id)}>
+                    <Button variant="ghost" size="icon-sm" aria-label={words.newTab} className={FOCUS_RING_INSET} onClick={() => onAddTab(group.id)}>
                       <Icon name="plus" />
                     </Button>
                   </Tooltip>
@@ -650,6 +651,7 @@ function Workspace<T extends WorkspaceTab = WorkspaceTab>({
                       size="icon-sm"
                       aria-label={maximized === group.id ? words.restore : words.maximize}
                       aria-pressed={maximized === group.id}
+                      className={FOCUS_RING_INSET}
                       onClick={() => onMaximizedChange(maximized === group.id ? null : group.id)}
                     >
                       <Icon name={maximized === group.id ? "windowRestore" : "windowMaximize"} />

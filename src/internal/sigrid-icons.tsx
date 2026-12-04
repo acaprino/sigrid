@@ -9,8 +9,8 @@
 // app takes none of them, it asks `Icon` for a meaning (`src/icons.tsx`).
 import { forwardRef, type ForwardRefExoticComponent, type RefAttributes, type SVGProps } from 'react'
 
-/** What a glyph takes: the attributes of an `<svg>`. A `strokeWidth` other than 2 is a stroke chosen on purpose, which the theme leaves alone. */
-export type GlyphProps = Omit<SVGProps<SVGSVGElement>, 'ref'>
+/** SVG attributes for a glyph. The icon set owns its stroke weight. */
+export type GlyphProps = Omit<SVGProps<SVGSVGElement>, 'ref' | 'strokeWidth'>
 /** A drawing of the set, as a component. */
 export type Glyph = ForwardRefExoticComponent<GlyphProps & RefAttributes<SVGSVGElement>>
 
@@ -22,10 +22,10 @@ export function isGlyph(type: unknown): boolean {
   return typeof type === 'object' && type !== null && DRAWINGS.has(type)
 }
 
-/** A glyph from its paths on the 24px grid. The stroke is 2 until the theme sets its own. */
-function glyph(name: string, paths: readonly string[]): Glyph {
-  const drawing = forwardRef<SVGSVGElement, GlyphProps>(({ strokeWidth = 2, ...props }, ref) => (
-    <svg xmlns="http://www.w3.org/2000/svg" width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" {...props} ref={ref} data-glyph="">
+/** A glyph from its paths on the 24px grid. Standard outlines read their stroke from the theme. */
+function glyph(name: string, paths: readonly string[], weight: 'standard' | 'emphasis' = 'standard'): Glyph {
+  const drawing = forwardRef<SVGSVGElement, GlyphProps>((props, ref) => (
+    <svg xmlns="http://www.w3.org/2000/svg" width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" {...props} ref={ref} strokeWidth={weight === 'emphasis' ? 2.5 : 2} data-glyph={weight === 'emphasis' ? 'emphasis' : ''}>
       {paths.map((d) => (
         <path key={d} d={d} />
       ))}
@@ -46,7 +46,9 @@ export const ArrowUpDown = glyph('ArrowUpDown', ['M7.5 17.5v-11M4 10l3.5-3.5L11 
 export const Bell = glyph('Bell', ['M15.019 17h-6.04m6.04 0h3.614c1.876 0 1.559-1.86.61-2.804C15.825 10.801 20.68 3 11.999 3s-3.825 7.8-7.243 11.196c-.913.908-1.302 2.804.61 2.804H8.98m6.039 0c0 1.925-.648 4-3.02 4s-3.02-2.075-3.02-4'])
 export const Calendar = glyph('Calendar', ['M16.5 5V3m-9 2V3M3.25 8h17.5M3 10.044c0-2.115 0-3.173.436-3.981a3.9 3.9 0 0 1 1.748-1.651C6.04 4 7.16 4 9.4 4h5.2c2.24 0 3.36 0 4.216.412.753.362 1.364.94 1.748 1.65.436.81.436 1.868.436 3.983v4.912c0 2.115 0 3.173-.436 3.981a3.9 3.9 0 0 1-1.748 1.651C17.96 21 16.84 21 14.6 21H9.4c-2.24 0-3.36 0-4.216-.412a3.9 3.9 0 0 1-1.748-1.65C3 18.128 3 17.07 3 14.955z'])
 export const ChatMessages = glyph('ChatMessages', ['M5 12a5 5 0 0 1 7 7m-7-7a5 5 0 0 0-2 4 5 5 0 0 0 .224 1.483c.272.88.076 1.86-.099 2.784a.468.468 0 0 0 .592.539c.848-.232 1.691-.43 2.557-.112A5 5 0 0 0 8 21a4.99 4.99 0 0 0 4-2m-7-7c0-4.685 2.875-9 8-9a8 8 0 0 1 7.532 10.7c-.476 1.326.037 3.102.337 4.568a.451.451 0 0 1-.584.526c-1.312-.41-2.852-.986-4.085-.466-1.334.562-2.736.672-4.2.672'])
-export const Check = glyph('Check', ['m6 13.626 1.606 1.722c.886.95 1.329 1.424 1.825 1.574.436.131.9.096 1.315-.1.473-.224.852-.761 1.612-1.836L18 7'])
+const CHECK_PATHS = ['m6 13.626 1.606 1.722c.886.95 1.329 1.424 1.825 1.574.436.131.9.096 1.315-.1.473-.224.852-.761 1.612-1.836L18 7']
+export const Check = glyph('Check', CHECK_PATHS)
+export const EmphasizedCheck = glyph('EmphasizedCheck', CHECK_PATHS, 'emphasis')
 export const ChevronDown = glyph('ChevronDown', ['m6 9 6 6 6-6'])
 export const ChevronLeft = glyph('ChevronLeft', ['m15 6-6 6 6 6'])
 export const ChevronRight = glyph('ChevronRight', ['m9 18 6-6-6-6'])

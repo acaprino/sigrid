@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react'
 import { COLORS } from '../../src/index'
 import {
-  ChipsInput, DateField, DateRangeField, DescriptionList, DurationField, Empty,
+  ArticleHeader, ChipsInput, DateField, DateRangeField, DescriptionList, DurationField, Empty,
   FormField, HubGrid, ItemList, ItemRow, MarkdownBlocks, Note, OnThisPage,
   OverflowList, PermissionRequest, SearchField, SettingRow, Steps, Swatches, Toasts,
 } from '../../src/components'
@@ -137,6 +137,7 @@ export const componentPreviews = {
       ]}
     />
   ),
+  article: <ArticleHeader kicker="Design" title="A page of reading" lead="Larger steps, a narrower measure, more air." />,
   'frame-surface': (
     <Card pad="sm" gap="sm">
       <Heading size="card" level={3} icon={<Icon name="device" />}>Remote view</Heading>

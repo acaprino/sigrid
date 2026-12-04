@@ -118,6 +118,23 @@ the `+` when none is left. A tab closes with its cross, a middle press or Delete
 - Inside `top="unified"` the tab shown is cut from the sheet below it, with its top corners rounded and two small
   curves into the sheet's top line; the other tabs are quiet text on the ground. Anywhere else the strip takes the
   tint of a selection, as `Tabs`; `appearance` chooses either by hand.
+- A strip can stand under what it opens instead: the open drafts at the foot of a mail window, whose chosen tab opens a
+  panel above the strip. Pass `appearance="attached"` and `edge="top"`: the chosen tab hangs from the panel as one piece
+  with it, with its bottom corners rounded, two small curves into the panel's bottom line and its bar inside its foot.
+  The app draws the panel, with its bottom edge on the strip's top edge. `surface="raised"` cuts the tab from a panel
+  that floats (`paper` is a sheet's). `flush` names the tab that drops straight into the panel's side, with no curve
+  there: `first` where the strip starts at the panel's start edge, `chosen` where the panel follows its tab (the app
+  then squares the panel's corner over the tab), `none` otherwise. Leave `2 × --radius-lg` between the panel's start
+  and a tab that is not flush with it, the room of the two curves.
+- The chosen tab pressed again (a click, Enter or Space) is heard with `onReselect`: where a tab opens and closes what
+  it shows, the app sets `value` to `null` and the panel goes away, with the tabs still in their places. Such a tab says
+  whether its panel is open (`aria-expanded`, passed to the `DocumentTab` with any other attribute of the tab), and the
+  strip takes `activation="manual"` so the arrows move without opening a panel at each step. `ids` names the tabs and
+  their panels, as in `Tabs`.
+- A state of a document is a dot after its title (`tone`: `accent` for changes not saved yet, `danger` for a save that
+  failed), and what the tab shows says it in words too (R2). A tab that cannot close for now (it is being saved) keeps
+  its cross, disabled (`closeDisabled`): nothing moves (R14). The `+` shows the key that does the same in its tip
+  (`addShortcut`).
 - The words of the strip («Open tabs», «New tab», «Close Trip», the arrows) are `useWords().documentTabs`; an app in
   another language passes its own with `WordsProvider`.
 - Written from the right, an app sets `<html dir="rtl">` (with its `lang`) and nothing else: `AppShell` gives the
@@ -372,6 +389,28 @@ are the toolbar's, not buttons in the text; a width wider than the column stays 
 measure is for reading. Under 1000px the inspector covers the text when opened from the bar; a page that wants its
 index always at hand puts it above the text in a `Disclosure` instead.
 
+**A page that is the whole screen: `ReadingLayout`.** Where reading is what the app is for (a wiki, a handbook, a
+blog, the help of a product), the content is a `ReadingLayout` (`@acaprino/sigrid/layout`) instead of a bare column:
+
+- `header`: an `ArticleHeader`: a kicker (the section of the wiki), the name on the reading scale (40px with room,
+  30px in a narrow place), a lead in larger soft text, and one quiet line of facts (who, when, how long).
+- the text: a `Prose size="lg"` (an 18px body, the headings at 30/24/20/18 with more room above them), or a
+  `MarkdownBlocks variant="article" size="lg"`. What stands apart in its flow is a part of its own between the
+  written elements: a `PullQuote` (one on a screen), a `Note` for a callout, a `TextColumns` for text that is
+  consulted (a glossary, terms, release notes: two columns where there is room, one on a phone), a `FootnoteRef`
+  where a note is marked.
+- `index`: the `OnThisPage`; `aside`: an `Infobox` (the facts of the thing the page is about) and the pages that
+  link here, as an `ItemList`.
+- `footer`: the `Footnotes` and a `PageTurn` (the page before and the page after).
+
+The frame reads its own width. From 840px the index and the side stand beside the text and stay in sight while it
+scrolls; under it there is one column: the index folds into a `Disclosure` above the text, closed, and the side comes
+after the text. So an app that uses it leaves the inspector of the `AppShell` free, or does without one. The sidebar
+holds the pages (a `Tree`); on a phone they are a view of their own, reached from the bar at the foot. When the page
+changes, move the focus to the name (`ArticleHeader titleRef`): the frame scrolls it into view and a screen reader
+says where it is. The reading scale is for these pages alone: a screen of an app keeps `Heading size="page"`.
+The showcase's Almanac prototype is a whole wiki made of these parts.
+
 **Wiki hub and visual galleries.** The first page of a wiki, template catalogue or component gallery shows the ways in,
 not the full content. Use a `Heading size="page"`, an optional `SearchField` (or the command palette alone), then a
 `Grid` of tiles:
@@ -468,6 +507,19 @@ const controls = useWindowControls({ enabled: ownWindow, onError: (what, error) 
 
 `readPlatform` reports `'ios' | 'android' | 'macos' | 'windows' | 'linux' | 'web'`. `useZoom` gives a desktop window Ctrl with + - 0 and the wheel; `useSnapLayouts` and `useWindowTheme` (supporting desktop window theme and optional mobile status-bar commands) are opt-in, with the names of the app's own native commands; `TAURI_PERMISSIONS` lists what the app's capability file grants.
 
+The system's own windows come from `createNativeDialogs` (it needs Tauri's dialog plugin on the native side and
+`TAURI_PERMISSIONS.dialogs`), and only where the system's window is the right one: a message (`message`), a question
+whose answer can be taken back (`ask`, its button named by its verb), and files (`open` for files or a folder, `save`
+for where to write). A form, a list to choose from and the question before what cannot be undone stay Sigrid's
+`Dialog` and `ConfirmDialog`, which keep the focus on Cancel and the destroying button red. In a browser
+(`readHost().native` is false) the app uses Sigrid's `Dialog` for the message and the question, and its own file input.
+
+```tsx
+const dialogs = createNativeDialogs({ onError })
+const [file] = await dialogs.open({ filters: [{ name: 'Text', extensions: ['txt', 'md'] }] })
+if (await dialogs.ask('The file changed on disk.', { confirmLabel: 'Reload the file', kind: 'warning' })) reload()
+```
+
 Android's default root Back exit uses Tauri 2.12 and `core:app:allow-exit`. Supply `onUnhandled` if your app owns the root behavior or uses an older native version. Pass a native `command` with `mobile: true` to synchronize a mobile status bar with `useWindowTheme`.
 
 The gallery shows the same app with and without these switches: view Examples, where a to-do list, a mail client and
@@ -525,7 +577,7 @@ boxes», `docs/design-laws.md`):
 |---|---|---|
 | Standalone forms on open ground (login, signup, checkout, key settings) | `outline` (default) | The 3:1 border makes every writing target unmistakable at first glance. |
 | Standalone stacked mobile forms that feel heavy with many 3:1 boxes | `soft` (or `<FieldDefaults variant="soft">`) | Soft `bg-ink/6` fill shows where to tap even when empty, without a cage of dark borders; lifts to `bg-raised` on focus. |
-| Dense metadata or mobile detail screens (task, event, contact properties) | `FieldGroup` + `FieldRow` | One container with 1px hairline dividers; controls default to `quiet` and duplicate icons (such as `DateField`'s) are omitted. Use `variant="raised"` on a page or narrow cover sheet, and `variant="quiet"` (flush rows, no card or shadow) inside a `Card`, `Sheet`, `Dialog` or inspector. |
+| Dense metadata or mobile detail screens (task, event, contact properties) | `FieldGroup` + `FieldRow` | One container with 1px hairline dividers; controls default to `quiet` and duplicate icons (such as `DateField`'s) are omitted. Use `variant="raised"` on a page or narrow cover sheet, and `variant="quiet"` (flush rows, no card or shadow) inside a `Card`, `Sheet`, `Dialog` or inspector. A row is `inline` (the control at the row's end: pickers, switches, short values), `stack` (the label above a full-width control) or `fill` (the label as a margin at the start, the control filling the rest and read from the start: the lines of a message, From, To, Subject, one column of fields). |
 | Controls already framed by a toolbar, header, table row or inline title | `quiet` (or `<FormField variant="quiet">`) | Borderless at rest so chrome stays calm; responds on hover and focus. Avoid standalone `quiet` on empty open ground where an empty field would disappear. |
 
 Wrap a whole form or section in `FieldDefaults` (from `@acaprino/sigrid/components`) to set `soft` or `quiet` once for

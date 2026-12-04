@@ -32,6 +32,13 @@ export const foundationPreviews = {
       <Input aria-label="Field border" placeholder="Field border" />
     </Card>
   ),
+  typography: (
+    <Column gap="sm">
+      <Heading size="section">Release notes</Heading>
+      <Text variant="soft">Shared plans and decisions in one place.</Text>
+      <Text variant="note" mono>notes.md</Text>
+    </Column>
+  ),
   'hue-scales': (
     <div className="w-full">
       <Column gap="sm">

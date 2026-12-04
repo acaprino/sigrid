@@ -34,6 +34,11 @@ through `Icon`), the same in every app, and the user does not choose another.
 - The shell in Xiox's style (the window and its title bar, the frame, the commands, the look) is Imago's, which is built
   with Sigrid: Shinatama, Daodan, Muro, Mukade and Xiox stand on it and bring only their screens. Sigrid knows no app.
   Ethel and Qamille use Sigrid without Imago and keep its look.
+- Where Sigrid or Imago has already decided something, that decision holds (the owner's rule of 2026-12-04). Other
+  design systems are a reference only where there is no decision, and then for one thing: shadcn/ui is the target for
+  cleanliness and polish (light edges, quiet secondary text, room around things). Touch as little as possible. Nothing
+  taken from the web replaces what was made for a native app: the corners, the heights and touch targets, the type
+  scale, the default font, and every movement, action and gesture stay Sigrid's.
 
 ## Read before you write
 
@@ -63,7 +68,9 @@ copy a component of the toolkit into the app, and do not add another component l
    ground). Lay a region out inside with `Panel`.
    In a Tauri app (desktop and mobile), take host detection, native markers, back navigation, haptics, the drag
    attribute and the window's buttons from `@acaprino/sigrid/tauri` (`readHost`, `readPlatform`, `useNativeHost`,
-   `useBackNavigation`, `useHaptics`, `DRAG_REGION`, `useWindowControls`); it is page side only, and the native
+   `useBackNavigation`, `useHaptics`, `DRAG_REGION`, `useWindowControls`), and the system's own windows for a message,
+   a simple question and files with `createNativeDialogs` (forms and irreversible questions stay `Dialog` and
+   `ConfirmDialog`); it is page side only, and the native
    skeleton is the tauri-app-builder plugin's.
 2. Take every control from the toolkit, each from the entry of its level: `@acaprino/sigrid/primitives`,
    `/components`, `/layout` (the frame) and `/assemblies`; the main entry, `@acaprino/sigrid`, holds what does not
@@ -202,7 +209,9 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
   speaker's colour is a dot beside the name, never a fill (R10). The waves move only with motion on: the words, the
   state and the time always say what is going on.
 - Every navigation row, section heading and menu entry has an icon from `Icon`, by one of Sigrid's names, and an
-  empty slot where there is none (R6). The logo of a service, a framework or a library is content, not an icon: it is
+  empty slot where there is none (R6). Check the icon and label together at their rendered size. Use the component's
+  text role and the shared stroke. Correct optical weight in Sigrid's set so the same icon works across apps.
+  The logo of a service, a framework or a library is content, not an icon: it is
   a `Logo` (or the `image` of a `TreeNode` or a `GraphNode`), with one of Sigrid's icons as its fallback, and never
   stands for an action or a kind of thing.
 - An app never looks for a part by its attributes (`document.querySelector('[data-slot=…]')`, `[role="treeitem"]`) and
@@ -231,6 +240,13 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
   or a `MarkdownBlocks variant="article"`, with an `OnThisPage` in the inspector (`docs/patterns.md`, «A page of
   reading»). Inside `Prose` the text is bare written elements, the one place they are written. The compact scale of
   rows, notes and messages is not for a page of reading.
+- A page that is the whole screen of reading (an article, a page of a wiki, of a handbook) is a `ReadingLayout`
+  (`@acaprino/sigrid/layout`): `header` an `ArticleHeader` (kicker, name, lead, one line of facts), the text a
+  `Prose size="lg"` or a `MarkdownBlocks variant="article" size="lg"`, `index` an `OnThisPage`, `aside` an `Infobox`
+  and the pages that link here, `footer` the `Footnotes` and a `PageTurn`. In the flow a sentence said again is a
+  `PullQuote`, a callout a `Note`, text that is consulted a `TextColumns`, a note's mark a `FootnoteRef`. Do not set
+  a title larger than `Heading size="page"` by hand: the reading scale (`text-3xl`, `text-4xl`) is `ArticleHeader`'s
+  and the large `Prose`'s alone. The showcase's Almanac is a whole wiki made so.
 - A height is the host's, never a guess: no `100vh`, `h-screen` or `h-dvh` around `AppShell` (it is as tall as what
   is seen, and keeps clear of the notch and the gesture bar by itself); a screen that must fit is `Page fit`, whose
   body gives way, never the document. Nothing is sized with the live `env(safe-area-inset-bottom)`: room at the foot

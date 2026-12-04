@@ -107,6 +107,9 @@ corrections by itself, so an app writes nothing for them and none is undone by h
 - **The side of an icon.** A `Button` with an icon before its words has 4px less padding on that side (after them,
   on the other). An icon is lighter than a word and has room of its own inside its box: with equal padding the words
   read as pushed off the middle.
+- **The weight of an icon.** An icon and its label read as one element when their visual weight is balanced. At the
+  rendered size, compare the density of the drawing with the strokes of the letters. Sigrid supplies the shared
+  stroke and owns corrections to the drawing. See [Iconography](../DESIGN.md#iconography).
 - **A title's lines.** The larger a title, the closer its lines (18px on 24, 20px on 24, 24px on 28): its weight
   carries it, and a title of two lines set as loose as the body reads as two titles. A title of several lines is
   balanced, so no word is left alone on the last one.

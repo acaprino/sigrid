@@ -215,7 +215,9 @@ function TableHead({ className, align = "start", sticky, scope = "col", ...props
       data-slot="table-head"
       scope={scope}
       className={cn(
-        "min-h-(--row-height) border-b border-line px-3 py-1.5 text-2xs font-medium whitespace-nowrap text-ink-mute",
+        // A cell of a table takes no `min-height`: its `height` is the floor, and the heading is one row tall, as the rows
+        // that stay in sight under it count on (`DataTable`'s groups stick one row down).
+        "h-(--row-height) border-b border-line px-3 py-1.5 text-2xs font-medium whitespace-nowrap text-ink-mute",
         align === "end" ? "text-end" : "text-start",
         // The line of a heading that stays in sight is its own: the table's collapsed border scrolls away with the rows.
         sticky && "sticky top-0 z-10 bg-[var(--ground,var(--color-paper))] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-line after:content-['']",

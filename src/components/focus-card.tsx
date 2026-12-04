@@ -75,7 +75,7 @@ function FocusCard({ "aria-label": ariaLabel, tone = "soft", eyebrow, badge, tit
           </div>
         ) : null}
         {title ? (
-          <h2 data-slot="focus-card-title" className="mt-2.5 mb-2 font-heading text-2xl font-semibold leading-tight text-ink">
+          <h2 data-slot="focus-card-title" className="mt-2.5 mb-2 font-heading text-2xl leading-tight text-ink">
             {onTitleClick ? (
               <button
                 type="button"
