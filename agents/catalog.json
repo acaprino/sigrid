@@ -14118,7 +14118,7 @@
     },
     {
      "file": "src/assemblies/schedule-events.tsx",
-     "about": "Composable event primitives and localized formatting helpers for `Schedule`: single-day rows (`ScheduleEventItem`),\ncontinuous multi-day and all-day bars (`ScheduleSpanBar`), and hourly time blocks (`ScheduleTimeBlock`).\nFollows Sigrid's calm ADHD-first rules: neutral surfaces, 8px data-colour dots (R10), selection tint (R1),\nlogical sides only, and no border+shadow combination (R4).",
+     "about": "Composable event primitives and localized formatting helpers for `Schedule`: single-day rows (`ScheduleEventItem`),\ncontinuous multi-day and all-day bars (`ScheduleSpanBar`, also the bars of Timeline rows), and hourly time blocks\n(`ScheduleTimeBlock`).\nFollows Sigrid's calm ADHD-first rules: neutral surfaces, 8px data-colour dots (R10), selection tint (R1),\nlogical sides only, and no border+shadow combination (R4).",
      "components": [
       {
        "name": "ScheduleEventItem",
@@ -14442,7 +14442,12 @@
          "name": "allDay",
          "type": "boolean",
          "required": true,
-         "doc": "True for Month day cells and Week/Day all-day strip slots."
+         "doc": "True for Month day cells, Week/Day all-day strip slots and Timeline cells."
+        },
+        {
+         "name": "row",
+         "type": "string | null",
+         "doc": "Id of the row of a Timeline cell: `null` on the row of events that name no row, absent in the other views."
         }
        ]
       }
@@ -14456,7 +14461,7 @@
     },
     {
      "file": "src/assemblies/schedule-model.ts",
-     "about": "Pure date arithmetic and layout model for `Schedule`: single-day timed events, all-day events and multi-day\nspanning events across month, week, day and agenda views. Uses local ISO date strings (`YYYY-MM-DD` and\n`YYYY-MM-DDTHH:mm`) with UTC calendar math so DST transitions never shift a day or a multi-day span.",
+     "about": "Pure date arithmetic and layout model for `Schedule`: single-day timed events, all-day events and multi-day\nspanning events across month, week, day, agenda and timeline views. Uses local ISO date strings (`YYYY-MM-DD` and\n`YYYY-MM-DDTHH:mm`) with UTC calendar math so DST transitions never shift a day or a multi-day span.",
      "types": [
       {
        "name": "ScheduleAgendaDay",
@@ -14594,6 +14599,11 @@
          "name": "done",
          "type": "boolean",
          "doc": "Completed or cancelled state: muted and struck through."
+        },
+        {
+         "name": "row",
+         "type": "string",
+         "doc": "Id of the `ScheduleRow` the event is drawn on in Timeline view (`Schedule.rowOf` reads another field)."
         }
        ]
       },
@@ -14712,6 +14722,39 @@
          "name": "span",
          "type": "boolean",
          "required": true
+        }
+       ]
+      },
+      {
+       "name": "ScheduleRow",
+       "doc": "One row of Timeline view: a value of the axis the app chose (a calendar, a room, a person, a project).",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Stable unique key of the row, the value events name it by."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Visible name of the row."
+        },
+        {
+         "name": "meta",
+         "type": "string",
+         "doc": "Short secondary detail under the name."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "User or calendar colour (`COLORS` hex), rendered as an 8px dot before the name (R10)."
+        },
+        {
+         "name": "group",
+         "type": "string",
+         "doc": "Heading the row is listed under; consecutive rows with the same heading form one group."
         }
        ]
       },
@@ -14837,6 +14880,101 @@
          "doc": "True for short events (<= 35 min) that render on one compact line."
         }
        ]
+      },
+      {
+       "name": "ScheduleTimelinePlacement",
+       "parameters": [
+        "T extends ScheduleEvent = ScheduleEvent"
+       ],
+       "doc": "One bar of Timeline view, placed on the half-day columns of its row.",
+       "fields": [
+        {
+         "name": "event",
+         "type": "T",
+         "required": true
+        },
+        {
+         "name": "startDate",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "endDate",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "startMinutes",
+         "type": "number | null",
+         "required": true
+        },
+        {
+         "name": "allDay",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "multiDay",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "startHalf",
+         "type": "number",
+         "required": true,
+         "doc": "Zero-based half-day column the bar starts on (`0..dates.length * 2 - 1`): two columns for each date."
+        },
+        {
+         "name": "halves",
+         "type": "number",
+         "required": true,
+         "doc": "Number of half-day columns covered (`1..dates.length * 2 - startHalf`)."
+        },
+        {
+         "name": "lane",
+         "type": "number",
+         "required": true,
+         "doc": "Zero-based vertical lane index (non-overlapping within the row)."
+        },
+        {
+         "name": "continuesBefore",
+         "type": "boolean",
+         "required": true,
+         "doc": "True when the event started before the first date shown."
+        },
+        {
+         "name": "continuesAfter",
+         "type": "boolean",
+         "required": true,
+         "doc": "True when the event continues after the last date shown."
+        }
+       ]
+      },
+      {
+       "name": "ScheduleTimelineRow",
+       "parameters": [
+        "T extends ScheduleEvent = ScheduleEvent"
+       ],
+       "doc": "The bars of one row of Timeline view.",
+       "fields": [
+        {
+         "name": "row",
+         "type": "ScheduleRow | null",
+         "required": true,
+         "doc": "The row, or `null` for the trailing row of events that name no known row."
+        },
+        {
+         "name": "placements",
+         "type": "readonly ScheduleTimelinePlacement<T>[]",
+         "required": true
+        },
+        {
+         "name": "laneCount",
+         "type": "number",
+         "required": true,
+         "doc": "Number of lanes the bars of the row need (`0` for an empty row)."
+        }
+       ]
       }
      ],
      "also": [
@@ -14851,6 +14989,7 @@
       "isSpanEvent",
       "layoutDayTimedEvents",
       "layoutMonthWeek",
+      "layoutTimelineRows",
       "layoutWeekSpans",
       "monthWeeks",
       "normalizeScheduleEvent",
@@ -14862,17 +15001,18 @@
       "shiftDateByView",
       "shiftEventToDate",
       "startOfWeek",
+      "timelineDates",
       "todayISODate",
       "weekDays"
      ]
     },
     {
      "file": "src/assemblies/schedule.tsx",
-     "about": "A full-screen event calendar in the style of Google Calendar: month, week, day and agenda views with single-day\ntimed events, all-day events and multi-day spanning bars. Composable event primitives (`ScheduleEventItem`,\n`ScheduleSpanBar`, `ScheduleTimeBlock`) are exported alongside `Schedule` so apps can customize cells or build\ncompanion lists while keeping Sigrid's calm neutral surfaces, 8px data-colour dots (R10), spot markers for today and\nthe current time (R2), and single-action toolbar hygiene (R3).\n- Month view packs multi-day and all-day events into continuous horizontal lanes across each week row, lists\n  single-day timed events underneath per column, and opens a `Popover` for overflowing days (`+N more`).\n- Week and Day views pair a sticky all-day / multi-day spanning band with a scrollable hourly grid that resolves\n  overlapping timed events into side-by-side columns, draws a spot-coloured current-time indicator on today, and\n  supports desktop drag-to-move (`onEventMove`) and pointer/keyboard bottom-edge resize (`onEventResize`).\n- Narrow frames (< 640px) adapt without horizontal squeezing: Month pairs a compact dot grid with the chosen day's\n  event list; Week pairs an interactive 7-day strip with the chosen day's hourly timeline.",
+     "about": "A full-screen event calendar in the style of Google Calendar: month, week, day, agenda and timeline views with\nsingle-day timed events, all-day events and multi-day spanning bars. Composable event primitives (`ScheduleEventItem`,\n`ScheduleSpanBar`, `ScheduleTimeBlock`) are exported alongside `Schedule` so apps can customize cells or build\ncompanion lists while keeping Sigrid's calm neutral surfaces, 8px data-colour dots (R10), spot markers for today and\nthe current time (R2), and single-action toolbar hygiene (R3).\n- Month view packs multi-day and all-day events into continuous horizontal lanes across each week row, lists\n  single-day timed events underneath per column, and opens a `Popover` for overflowing days (`+N more`).\n- Week and Day views pair a sticky all-day / multi-day spanning band with a scrollable hourly grid that resolves\n  overlapping timed events into side-by-side columns, draws a spot-coloured current-time indicator on today, and\n  supports desktop drag-to-move (`onEventMove`) and pointer/keyboard bottom-edge resize (`onEventResize`).\n- Timeline view (offered when `rows` is given) lays the same events on one row for each value of an axis the app\n  chooses (a calendar, a room, a person) against one column for each date: the month of the anchor date, or\n  `timelineDays` dates from it. A bar is dragged to another date or row (`onEventMove`).\n- Narrow frames (< 640px) adapt without horizontal squeezing: Month pairs a compact dot grid with the chosen day's\n  event list; Week pairs an interactive 7-day strip with the chosen day's hourly timeline.",
      "components": [
       {
        "name": "Schedule",
-       "doc": "Full-screen Google Calendar-style schedule with Month, Week, Day and Agenda views.",
+       "doc": "Full-screen Google Calendar-style schedule with Month, Week, Day and Agenda views, and a Timeline of rows by date.",
        "props": [
         {
          "name": "aria-label",
@@ -14889,7 +15029,7 @@
         {
          "name": "view",
          "type": "ScheduleView",
-         "doc": "Controlled active view (`month`, `week`, `day`, `agenda`)."
+         "doc": "Controlled active view (`month`, `week`, `day`, `agenda`, `timeline`)."
         },
         {
          "name": "defaultView",
@@ -14904,7 +15044,27 @@
         {
          "name": "views",
          "type": "readonly ScheduleView[]",
-         "doc": "Views offered in the view switcher. Default `['month', 'week', 'day', 'agenda']`."
+         "doc": "Views offered in the view switcher. Default `['month', 'week', 'day', 'agenda']`, and `timeline` after them when `rows` is given."
+        },
+        {
+         "name": "rows",
+         "type": "readonly ScheduleRow[]",
+         "doc": "The rows of Timeline view, in order: the values of the axis the app chose (calendars, rooms, people, projects). Events that name none of them go on one trailing row («Unassigned»)."
+        },
+        {
+         "name": "rowOf",
+         "type": "((event: T) => string | null | undefined)",
+         "doc": "The row id of an event in Timeline view, to read the axis from a field of the app's own. Absent: `event.row`."
+        },
+        {
+         "name": "rowsLabel",
+         "type": "string",
+         "doc": "Heading over the row names in Timeline view («Rooms», «Calendars»)."
+        },
+        {
+         "name": "timelineDays",
+         "type": "number",
+         "doc": "Number of dates Timeline view shows, from the anchor date. Absent: the calendar month of the anchor date."
         },
         {
          "name": "date",
@@ -14949,12 +15109,12 @@
         {
          "name": "onSlotSelect",
          "type": "((slot: ScheduleSlot) => void)",
-         "doc": "Called when an empty day cell or hourly slot is clicked."
+         "doc": "Called when an empty day cell, hourly slot or Timeline cell (with its `row`) is clicked."
         },
         {
          "name": "onEventMove",
-         "type": "((event: T, next: { start: string; end: string; allDay: boolean; }) => void)",
-         "doc": "Called when an event is dragged onto a new day or time slot (wide non-touch screens)."
+         "type": "((event: T, next: { start: string; end: string; allDay: boolean; row?: string | null | undefined; }) => void)",
+         "doc": "Called when an event is dragged onto a new day or time slot (wide non-touch screens). In Timeline view `row` is the id of the row it was dropped on, `null` on the row of events that name none; it is absent in the other views."
         },
         {
          "name": "onEventResize",
