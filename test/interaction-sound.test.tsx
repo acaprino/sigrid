@@ -234,6 +234,14 @@ describe('useKeptSound', () => {
     expect(renderHook(() => useKeptSound('sound.damaged')).result.current[0]).toEqual({ enabled: false, volume: 1, sounds: { toggle: null, detent: 'felt-tick' } })
     window.localStorage.setItem('sound.broken', '{')
     expect(renderHook(() => useKeptSound('sound.broken')).result.current[0].enabled).toBe(false)
+    // An app that starts with sound on: nothing kept, or a kept value without `enabled`, is on; a choice of off stays off.
+    const on = { defaultEnabled: true }
+    expect(renderHook(() => useKeptSound('sound.empty', on)).result.current[0]).toEqual({ enabled: true, volume: 0.18, sounds: {} })
+    window.localStorage.setItem('sound.off', JSON.stringify({ enabled: false }))
+    expect(renderHook(() => useKeptSound('sound.off', on)).result.current[0].enabled).toBe(false)
+    window.localStorage.setItem('sound.unchosen', JSON.stringify({ volume: 0.5 }))
+    expect(renderHook(() => useKeptSound('sound.unchosen', on)).result.current[0]).toEqual({ enabled: true, volume: 0.5, sounds: {} })
+    expect(renderHook(() => useKeptSound('sound.unchosen')).result.current[0].enabled).toBe(false)
   })
 
   test('saves a change and shares it with every reader of the key', () => {
