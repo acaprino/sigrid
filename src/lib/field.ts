@@ -3,8 +3,23 @@
 // these parts and add what is their own. The focus ring is in `focus.ts` (`FOCUS_FIELD` and its forms). Tailwind reads
 // the classes as they are written here, so a part with a variant is a constant of its own, in each form it is used.
 
-/** An outline field has l2 corners, no fill, and the 3:1 control border that identifies the input area. */
-export const FIELD_SURFACE = 'rounded-md border border-input bg-transparent'
+/** Visual weight of a field or picker: `outline` (3:1 border), `soft` (light borderless fill), or `quiet` (borderless transparent). */
+export type FieldVariant = 'outline' | 'soft' | 'quiet'
+
+/** An outline field has l2 corners, a raised surface, and the 3:1 control border that identifies the input area. */
+export const FIELD_SURFACE = 'rounded-md border border-input bg-raised'
+
+/**
+ * Light borderless fill (`variant="soft"`): uses the toolkit's quiet fill (`bg-ink/6`, 6% ink over any surface) with a
+ * transparent 1px border (preserves exact height and forced-colors edge), deepens gently on hover, lifts to `bg-raised`
+ * when focused or open, and shows the destructive border when invalid.
+ */
+export const FIELD_SOFT =
+  'rounded-md border border-transparent bg-ink/6 not-aria-invalid:hover:bg-ink/9 focus:bg-raised data-[state=open]:bg-raised aria-invalid:border-destructive'
+
+/** The same light borderless fill for multi-part fields (`ChipsInput`) using `data-invalid` and `data-disabled`. */
+export const FIELD_SOFT_DATA =
+  'rounded-md border border-transparent bg-ink/6 not-data-invalid:not-data-disabled:hover:bg-ink/9 focus-within:bg-raised data-invalid:border-destructive'
 
 /** The height of a one-line field: the density token on desktop, at least 44px for touch. */
 export const FIELD_HEIGHT = 'h-(--control-md) pointer-coarse:min-h-11'
@@ -13,11 +28,15 @@ export const FIELD_HEIGHT = 'h-(--control-md) pointer-coarse:min-h-11'
 export const FIELD_HEIGHT_SM = 'h-(--control-sm) pointer-coarse:min-h-11'
 
 /**
- * Surface and hover of a quiet inline picker (`variant="quiet"` on `Select`, `DateField`, `SearchableSelect`,
- * `Combobox`): transparent 1px border at rest (keeps the same height and forced-colors outline, unaffected by
- * `controls: 'strong'`), quiet neutral fill under the pointer, and destructive border when invalid.
+ * Surface and hover of a quiet inline field or picker (`variant="quiet"` on `Input`, `Textarea`, `Select`, `DateField`,
+ * `SearchableSelect`, `Combobox`, `InputGroup`, and controls inside `FieldRow`): transparent 1px border at rest (keeps
+ * the same height and forced-colors outline, unaffected by `controls: 'strong'`), quiet neutral fill under the pointer,
+ * and destructive border when invalid.
  */
 export const PICKER_QUIET = 'rounded-md border border-transparent bg-transparent not-aria-invalid:hover:bg-ink/6 aria-invalid:border-destructive'
+
+/** The same quiet surface for multi-part fields (`ChipsInput`) using `data-invalid` and `data-disabled`. */
+export const PICKER_QUIET_DATA = 'rounded-md border border-transparent bg-transparent not-data-invalid:not-data-disabled:hover:bg-ink/6 data-invalid:border-destructive'
 
 /**
  * The text: 14px on desktop, stepping up to 16px (`pointer-coarse:text-base`) on coarse pointers so iOS WKWebView
@@ -64,4 +83,4 @@ export const FIELD_QUIET_RADIUS = 'rounded-full'
  *   of every field (`FOCUS_FIELD`), which follows its round ends.
  * - Under the pointer the light divider shows; invalid, the border is the destructive colour.
  */
-export const FIELD_QUIET = `${FIELD_QUIET_RADIUS} border-transparent bg-ink/6 inset-shadow-xs inset-shadow-drop/7 focus:bg-paper focus:inset-shadow-none not-aria-invalid:hover:border-line`
+export const FIELD_QUIET = `${FIELD_QUIET_RADIUS} border-transparent bg-ink/6 inset-shadow-xs inset-shadow-drop/7 focus:bg-raised focus:inset-shadow-none not-aria-invalid:hover:border-line`

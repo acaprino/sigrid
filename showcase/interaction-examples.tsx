@@ -80,5 +80,5 @@ export function HoverCardExample({ animated }: { animated: boolean }) {
 }
 
 export function MenubarExample({ animated }: { animated: boolean }) {
-  return <Section id="menubar" title="Menubar" icon="layout" note="Open File, Edit or View. Use the horizontal arrows to move between menus." example={<DocumentMenus animated={animated} />} />
+  return <Section id="menubar" title="Menubar" icon="layout" unframed note="Open File, Edit or View. Use the horizontal arrows to move between menus." example={<DocumentMenus animated={animated} />} />
 }

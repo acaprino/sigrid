@@ -1714,7 +1714,7 @@
         {
          "name": "shape",
          "type": "ThemeShape",
-         "doc": "How round the corners are. Absent: `sharp` (2/4/6px). A value that is not a shape counts as absent."
+         "doc": "How round the corners are. Absent: `soft` (4/6/10px). A value that is not a shape counts as absent."
         },
         {
          "name": "radii",
@@ -2655,6 +2655,13 @@
      ]
     },
     {
+     "file": "src/lib/field.ts",
+     "about": "What every field of the toolkit shares, so a text box, a select, a combo box, a date, the labels field and the\nformatted text look and answer alike. `Input` is the original (Park's md field, outline variant); the others take\nthese parts and add what is their own. The focus ring is in `focus.ts` (`FOCUS_FIELD` and its forms). Tailwind reads\nthe classes as they are written here, so a part with a variant is a constant of its own, in each form it is used.",
+     "also": [
+      "FieldVariant"
+     ]
+    },
+    {
      "file": "src/primitives.ts",
      "about": "@acaprino/sigrid/primitives, the first level: one control or one surface each, with no idea of what it holds. A\nbutton, a field, a check, a menu, a sheet, a hint, an icon, and the parts a screen is laid out with (`Column`,\n`Cluster`, `Text`…). Ark UI and Base UI give the behaviour, Park UI's recipes the form. A primitive imports no\ncomponent, no part of the frame and no assembly (test/layers.test.ts).",
      "also": [
@@ -3409,7 +3416,7 @@
         },
         {
          "name": "level",
-         "type": "3 | 6 | 4 | 1 | 2 | 5",
+         "type": "3 | 6 | 1 | 2 | 4 | 5",
          "doc": "The level of the heading in the screen's outline (1 to 6). Absent: 1 for a page, 2 for a section, 3 for the others."
         },
         {
@@ -3487,7 +3494,7 @@
      "components": [
       {
        "name": "Input",
-       "doc": "A one-line field: Ark UI's `Field.Input` (outside a `Field.Root` it behaves like a native `<input>`: `value`/`onChange`, `ref`, `autoFocus`, `id` passed as they are). Same API as before: the props of `<input>`, and `mono` and `short`.",
+       "doc": "A one-line field: Ark UI's `Field.Input` (outside a `Field.Root` it behaves like a native `<input>`: `value`/`onChange`, `ref`, `autoFocus`, `id` passed as they are). Same API as before: the props of `<input>`, and `mono`, `short` and `variant`.",
        "props": [
         {
          "name": "mono",
@@ -3498,6 +3505,11 @@
          "name": "short",
          "type": "\"md\" | \"sm\" | \"xs\"",
          "doc": "A short field, no wider than what it holds, at the start of its place: `xs` 96px (a number of three or four figures), `sm` 160px (an amount, a date, a code), `md` 256px (a short name). Absent: as wide as its place."
+        },
+        {
+         "name": "variant",
+         "type": "FieldVariant",
+         "doc": "`outline` (default): 3:1 border. `soft`: light borderless fill (`bg-ink/6`). `quiet`: fully borderless (automatic inside `FieldRow`)."
         }
        ],
        "passesOn": true
@@ -3766,7 +3778,7 @@
         },
         {
          "name": "level",
-         "type": "3 | 4 | 2",
+         "type": "3 | 2 | 4",
          "doc": "The level of the heading: 2 (the default) for a part of a page, 3 or 4 for a part inside one."
         },
         {
@@ -4493,8 +4505,8 @@
         },
         {
          "name": "variant",
-         "type": "\"quiet\" | \"outline\"",
-         "doc": "`outline` (the default): the field's border. `quiet`: borderless at rest with a quiet fill on hover, for inline rows and toolbars."
+         "type": "FieldVariant",
+         "doc": "`outline` (default): 3:1 border. `soft`: light borderless fill (`bg-ink/6`). `quiet`: borderless transparent (automatic inside `FieldRow`)."
         }
        ]
       }
@@ -5116,7 +5128,7 @@
      "components": [
       {
        "name": "Textarea",
-       "doc": "A multi-line field that grows with its text: Ark UI's `Field.Textarea` (outside a `Field.Root` it behaves like a native `<textarea>`). Same API as before: the props of `<textarea>` (`ref` reaches the `<textarea>`), and `mono` and `maxRows`.",
+       "doc": "A multi-line field that grows with its text: Ark UI's `Field.Textarea` (outside a `Field.Root` it behaves like a native `<textarea>`). Same API as before: the props of `<textarea>` (`ref` reaches the `<textarea>`), `mono`, `maxRows` and `variant`.",
        "props": [
         {
          "name": "mono",
@@ -5127,6 +5139,11 @@
          "name": "maxRows",
          "type": "number",
          "doc": "The field grows with its text by itself; this is the most lines it shows before it stops growing and scrolls (a whole number, 1 or more). Absent: it grows as far as its text goes."
+        },
+        {
+         "name": "variant",
+         "type": "FieldVariant",
+         "doc": "`outline` (default): 3:1 border. `soft`: light borderless fill (`bg-ink/6`). `quiet`: fully borderless (automatic inside `FieldRow`)."
         }
        ],
        "passesOn": true
@@ -5538,6 +5555,11 @@
          "name": "animated",
          "type": "boolean",
          "doc": "The list of suggestions enters with a movement, as a select's does. Absent: as `MotionProvider` says."
+        },
+        {
+         "name": "variant",
+         "type": "FieldVariant",
+         "doc": "`outline` (default): 3:1 border. `soft`: light borderless fill (`bg-ink/6`). `quiet`: borderless transparent (automatic inside `FieldRow`)."
         }
        ]
       }
@@ -5648,8 +5670,8 @@
         },
         {
          "name": "variant",
-         "type": "\"quiet\" | \"outline\"",
-         "doc": "`outline` (the default): the field's border. `quiet`: borderless at rest with a quiet fill on hover."
+         "type": "FieldVariant",
+         "doc": "`outline` (default): 3:1 border. `soft`: light borderless fill (`bg-ink/6`). `quiet`: borderless transparent (automatic inside `FieldRow`)."
         }
        ]
       }
@@ -6099,8 +6121,13 @@
         },
         {
          "name": "variant",
-         "type": "\"quiet\" | \"outline\"",
-         "doc": "`outline` (the default): the field's border. `quiet`: borderless at rest with a quiet fill on hover, for inline rows and toolbars."
+         "type": "FieldVariant",
+         "doc": "`outline` (default): 3:1 border. `soft`: light borderless fill (`bg-ink/6`). `quiet`: borderless transparent (automatic inside `FieldRow`)."
+        },
+        {
+         "name": "hideIcon",
+         "type": "boolean",
+         "doc": "Hide the leading calendar icon inside the button (automatic when a surrounding `FieldRow` already shows an icon)."
         }
        ],
        "passesOn": true
@@ -6128,8 +6155,8 @@
         },
         {
          "name": "variant",
-         "type": "\"quiet\" | \"outline\"",
-         "doc": "`outline` (the default): the field's border. `quiet`: borderless at rest with a quiet fill on hover, for inline rows and toolbars."
+         "type": "FieldVariant",
+         "doc": "`outline` (default): 3:1 border. `soft`: light borderless fill (`bg-ink/6`). `quiet`: borderless transparent (automatic inside `FieldRow`)."
         },
         {
          "name": "size",
@@ -6155,6 +6182,11 @@
          "name": "locale",
          "type": "string",
          "doc": "The locale of the date on the button and of the month and weekday names (a BCP 47 tag). Default `en-US`."
+        },
+        {
+         "name": "hideIcon",
+         "type": "boolean",
+         "doc": "Hide the leading calendar icon inside the button (automatic when a surrounding `FieldRow` already shows an icon)."
         },
         {
          "name": "value",
@@ -6249,8 +6281,13 @@
         },
         {
          "name": "variant",
-         "type": "\"quiet\" | \"outline\"",
-         "doc": "`outline` (the default): the field's border. `quiet`: borderless at rest with a quiet fill on hover, for inline rows and toolbars."
+         "type": "FieldVariant",
+         "doc": "`outline` (default): 3:1 border. `soft`: light borderless fill (`bg-ink/6`). `quiet`: borderless transparent (automatic inside `FieldRow`)."
+        },
+        {
+         "name": "hideIcon",
+         "type": "boolean",
+         "doc": "Hide the leading calendar icon inside the button (automatic when a surrounding `FieldRow` already shows an icon)."
         }
        ],
        "passesOn": true
@@ -6587,6 +6624,143 @@
      ],
      "also": [
       "EmptyProps"
+     ]
+    },
+    {
+     "file": "src/components/field-group.tsx",
+     "about": "Grouped form rows (`FieldGroup` + `FieldRow`) and subtree field defaults (`FieldDefaults`).\n`FieldGroup` has two surface styles:\n- `raised` (default): one raised card (`bg-raised shadow-xs`, R4) divided by 1px hairlines (`divide-line`) — ideal on\n  a page or narrow mobile cover sheet (Apple Reminders / Things).\n- `quiet`: flush hairline-separated rows with no outer card or shadow (Linear / `SettingRow` style) — ideal inside an\n  inspector, side sheet, dialog, or `Card` where another raised box would add visual weight.\nEvery `FieldRow` wires `id`, `aria-describedby`, `aria-invalid`, `required`, and error recoil like `FormField`, and\ndefaults nested controls to `variant=\"quiet\"` while suppressing duplicate leading icons (such as `DateField`'s).\n`FieldDefaults` sets a default `FieldVariant` (`outline`, `soft`, or `quiet`) for any subtree of `FormField`s and\nstandalone fields/pickers without adding wrapper DOM or repeating props.",
+     "components": [
+      {
+       "name": "FieldDefaults",
+       "doc": "Sets a default field `variant` (`outline`, `soft`, or `quiet`) across a form or section without adding wrapper DOM.",
+       "props": [
+        {
+         "name": "variant",
+         "type": "FieldVariant",
+         "required": true,
+         "doc": "Default visual variant inherited by every field, picker and `FormField` inside this subtree unless overridden locally."
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode"
+        }
+       ]
+      },
+      {
+       "name": "FieldGroup",
+       "doc": "A container that groups related `FieldRow` controls with 1px hairlines, either as a raised card or flush quiet rows.",
+       "props": [
+        {
+         "name": "label",
+         "type": "React.ReactNode",
+         "doc": "Optional quiet overline heading above the group."
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode",
+         "doc": "Optional 16px leading icon beside the group heading (R6)."
+        },
+        {
+         "name": "end",
+         "type": "React.ReactNode",
+         "doc": "Optional trailing accessory aligned to the end of the group header."
+        },
+        {
+         "name": "variant",
+         "type": "\"quiet\" | \"raised\"",
+         "doc": "`raised` (default): one raised card (`bg-raised shadow-xs`) with inset hairline rows. `quiet`: flush hairline rows with no outer card or shadow, safe inside a `Card`, `Sheet`, `Dialog`, or inspector."
+        },
+        {
+         "name": "fieldVariant",
+         "type": "FieldVariant",
+         "doc": "Default variant for controls inside this group's rows (default `quiet`)."
+        },
+        {
+         "name": "aria-label",
+         "type": "string",
+         "doc": "Accessible group name when no visible `label` is rendered."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode"
+        }
+       ]
+      },
+      {
+       "name": "FieldRow",
+       "doc": "One hairline-separated row inside `FieldGroup`, automatically wiring accessibility and quiet control styling.",
+       "props": [
+        {
+         "name": "label",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "The visible label for the control in this row."
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode",
+         "doc": "Optional 16px leading `Icon` (R6). When set, controls such as `DateField` suppress their duplicate inner icon."
+        },
+        {
+         "name": "help",
+         "type": "React.ReactNode",
+         "doc": "Muted helper text rendered below the row when valid."
+        },
+        {
+         "name": "error",
+         "type": "React.ReactNode",
+         "doc": "Error message rendered in the soft destructive box below the row (`role=\"alert\"`)."
+        },
+        {
+         "name": "end",
+         "type": "React.ReactNode",
+         "doc": "Optional trailing accessory beside the control (for example a quiet clear button)."
+        },
+        {
+         "name": "layout",
+         "type": "\"inline\" | \"stack\"",
+         "doc": "`inline` (default): label at start and quiet control aligned to the end, for pickers, switches, toggles and short values. `stack`: compact muted label above a full-width quiet control, for `Textarea`, `ChipsInput` or long text fields."
+        },
+        {
+         "name": "variant",
+         "type": "FieldVariant",
+         "doc": "Override the field variant for this row's control (defaults to the enclosing `FieldGroup`'s `fieldVariant`, `quiet`)."
+        },
+        {
+         "name": "required",
+         "type": "boolean"
+        },
+        {
+         "name": "id",
+         "type": "string",
+         "doc": "Explicit id wired to the control when the caller needs to reference it."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Enables or disables error recoil motion over `MotionProvider`. Absent: inherits `MotionProvider`."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "children",
+         "type": "React.ReactElement<Wired, string | React.JSXElementConstructor<any>>",
+         "required": true,
+         "doc": "The single control wired to this row's label, description and invalid state."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "FieldDefaultsProps",
+      "FieldGroupProps",
+      "FieldRowProps"
      ]
     },
     {
@@ -7044,6 +7218,11 @@
          "doc": "Enables or disables error recoil motion over `MotionProvider`. Absent: inherits `MotionProvider`."
         },
         {
+         "name": "variant",
+         "type": "FieldVariant",
+         "doc": "Default visual variant passed down to the field's control (`outline`, `soft`, or `quiet`). Absent: inherits `FieldDefaults`."
+        },
+        {
          "name": "className",
          "type": "string"
         },
@@ -7339,6 +7518,11 @@
          "name": "end",
          "type": "React.ReactNode",
          "doc": "What stands after the text: the same parts."
+        },
+        {
+         "name": "variant",
+         "type": "FieldVariant",
+         "doc": "`outline` (default): 3:1 border. `soft`: light borderless fill (`bg-ink/6`). `quiet`: borderless transparent (automatic inside `FieldRow`)."
         }
        ],
        "passesOn": true
@@ -7410,7 +7594,7 @@
         },
         {
          "name": "level",
-         "type": "3 | 4 | 2",
+         "type": "3 | 2 | 4",
          "doc": "The level of its heading: 2 (the default) for a group of the page, 3 for a group inside a part."
         },
         {
@@ -8544,8 +8728,8 @@
         },
         {
          "name": "variant",
-         "type": "\"quiet\" | \"outline\"",
-         "doc": "`outline` (the default): the field's border. `quiet`: borderless at rest with a quiet fill on hover, for inline rows and toolbars."
+         "type": "FieldVariant",
+         "doc": "`outline` (default): 3:1 border. `soft`: light borderless fill (`bg-ink/6`). `quiet`: borderless transparent (automatic inside `FieldRow`)."
         }
        ]
       }

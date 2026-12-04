@@ -14,11 +14,12 @@ import { Check } from "../internal/sigrid-icons"
 import { Icon } from "../icons"
 import { cn } from "../lib/utils"
 import { useEntrance } from "../internal/motion"
+import { resolveFieldVariant, useFieldRow } from "../internal/field-group"
 import { PresentOverlayPortal } from "../internal/portal"
 import { useMergedRef } from "../lib/refs"
 import { useWords } from "../words"
 import { FOCUS_FIELD } from "../lib/focus"
-import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET } from "../lib/field"
+import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET, type FieldVariant } from "../lib/field"
 import { LIST_CARD, LIST_ROW } from "../lib/rows"
 
 export type ComboboxOption = {
@@ -63,8 +64,8 @@ export type ComboboxProps<O extends ComboboxOption = ComboboxOption> = {
   className?: string | undefined
   /** Compact (`sm`, `--control-sm`) or default (`--control-md`) field height. */
   size?: "sm" | "default" | undefined
-  /** `outline` (the default): the field's border. `quiet`: borderless at rest with a quiet fill on hover. */
-  variant?: "outline" | "quiet" | undefined
+  /** `outline` (default): 3:1 border. `soft`: light borderless fill (`bg-ink/6`). `quiet`: borderless transparent (automatic inside `FieldRow`). */
+  variant?: FieldVariant | undefined
 }
 
 const POSITIONING = { placement: "bottom-start", sameWidth: true, gutter: 4, overflowPadding: 8, strategy: "fixed" } as const
@@ -100,7 +101,7 @@ function KeepsEscape({ root, content }: { root: React.RefObject<HTMLDivElement |
 /** An option row shared by the inline box and the searchable select. */
 export function ComboboxOptionRow({ option, slot }: { option: ComboboxOption; slot: string }) {
   return (
-    <ComboboxPrimitive.Item item={option} data-slot={slot} className={cn(LIST_ROW, "justify-between")}>
+    <ComboboxPrimitive.Item item={option} data-slot={slot} className={cn(LIST_ROW, "justify-between max-md:pointer-coarse:text-base")}>
       <span className="flex min-w-0 flex-col">
         <ComboboxPrimitive.ItemText className="truncate">{option.label}</ComboboxPrimitive.ItemText>
         {option.detail ? <span className="truncate text-xs text-ink-mute">{option.detail}</span> : null}
@@ -130,9 +131,13 @@ function Combobox<O extends ComboboxOption = ComboboxOption>({
   animated,
   className,
   size = "default",
-  variant = "outline",
+  variant,
   ...aria
 }: ComboboxProps<O>) {
+  const row = useFieldRow()
+  const resolvedVariant = resolveFieldVariant(variant, row)
+  const inlineRow = row?.inRow === true && row.layout === "inline"
+  const surface = resolvedVariant === "quiet" ? PICKER_QUIET : resolvedVariant === "soft" ? FIELD_SOFT : FIELD_SURFACE
   const words = useWords()
   // The list comes from the side of its field, as a select's and a menu's do.
   const control = React.useRef<HTMLDivElement>(null)
@@ -199,18 +204,21 @@ function Combobox<O extends ComboboxOption = ComboboxOption>({
       <ComboboxPrimitive.Control ref={control} data-slot="combobox-control" className="relative">
         <ComboboxPrimitive.Input
           data-slot="combobox-input"
-          data-variant={variant === "quiet" ? variant : undefined}
+          data-variant={resolvedVariant !== "outline" ? resolvedVariant : undefined}
           aria-label={aria["aria-label"]}
           aria-describedby={aria["aria-describedby"]}
           // `Input`'s field (`lib/field.ts`), with room at its end for the chevron. Ark puts `aria-invalid` on the box.
           className={cn(
-            variant === "quiet" ? PICKER_QUIET : FIELD_SURFACE,
+            surface,
             size === "sm" ? FIELD_HEIGHT_SM : FIELD_HEIGHT,
-            size === "sm" ? "w-full min-w-0 truncate py-1 pe-(--control-sm) ps-(--pad-sm)" : "w-full min-w-0 truncate py-1 pe-(--control-md) ps-(--pad-sm)",
+            size === "sm"
+              ? "w-full min-w-0 truncate py-1 pe-(--control-sm) ps-(--pad-sm) pointer-coarse:pe-11"
+              : "w-full min-w-0 truncate py-1 pe-(--control-md) ps-(--pad-sm) pointer-coarse:pe-11",
+            inlineRow && "text-end",
             FIELD_TEXT,
             FIELD_OFF,
             FOCUS_FIELD,
-            variant !== "quiet" && FIELD_HOVER,
+            resolvedVariant === "outline" && FIELD_HOVER,
           )}
         />
         <ComboboxPrimitive.Trigger
@@ -220,7 +228,7 @@ function Combobox<O extends ComboboxOption = ComboboxOption>({
           tabIndex={-1}
           className={cn(
             "absolute inset-y-0 end-0 flex items-center justify-center rounded-e-md text-ink-mute hover:text-ink active:bg-ink/6 active:text-ink disabled:pointer-events-none disabled:opacity-50",
-            size === "sm" ? "w-(--control-sm)" : "w-(--control-md)",
+            size === "sm" ? "w-(--control-sm) pointer-coarse:w-11" : "w-(--control-md) pointer-coarse:w-11",
           )}
         >
           <Icon name="chevronDown" className="size-4" />

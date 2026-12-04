@@ -77,28 +77,28 @@ function NavList({ tone = "page", animated, className, children, ...props }: Nav
 // plain numbers).
 /** A `Count` inside is a pill: its form. Its colours are the tone's (`COUNT_PILL_ON_SIDEBAR` on the sidebar). */
 export const COUNT_PILL =
-  "[&_[data-slot=count]]:min-w-5 [&_[data-slot=count]]:rounded-full [&_[data-slot=count]]:px-1.5 [&_[data-slot=count]]:py-0.5 [&_[data-slot=count]]:text-center [&_[data-slot=count]]:font-semibold"
+  "[&_[data-slot=count]]:min-w-5 [&_[data-slot=count]]:rounded-full [&_[data-slot=count]]:px-1.5 [&_[data-slot=count]]:py-0.5 [&_[data-slot=count]]:text-center [&_[data-slot=count]]:font-medium"
 /** The colours of that pill on the sidebar's surface, where the row is not the chosen one. */
 export const COUNT_PILL_ON_SIDEBAR = "[&_[data-slot=count]]:bg-sidebar-ink/12 [&_[data-slot=count]]:text-sidebar-ink"
 
 const ROW = cn(
   "relative flex min-h-(--row-height) w-full items-center gap-2 rounded-md px-(--row-pad) text-start text-sm pointer-coarse:min-h-11",
-  "aria-[current=page]:before:absolute aria-[current=page]:before:top-1/2 aria-[current=page]:before:start-0 aria-[current=page]:before:h-4 aria-[current=page]:before:w-0.75 aria-[current=page]:before:-translate-y-1/2 aria-[current=page]:before:rounded-full aria-[current=page]:before:content-['']",
+  "aria-[current=page]:before:absolute aria-[current=page]:before:top-1/2 aria-[current=page]:before:start-0 aria-[current=page]:before:h-3.5 aria-[current=page]:before:w-0.5 aria-[current=page]:before:-translate-y-1/2 aria-[current=page]:before:rounded-full aria-[current=page]:before:content-['']",
   COUNT_PILL,
 )
 const TONES: Record<Tone, string> = {
-  page: "text-ink-soft hover:bg-selected/60 hover:text-ink active:bg-selected active:text-selected-ink aria-[current=page]:bg-selected aria-[current=page]:font-semibold aria-[current=page]:text-selected-ink aria-[current=page]:before:bg-accent-mark [&_[data-slot=count]]:bg-ink/9 [&_[data-slot=count]]:text-ink-soft aria-[current=page]:[&_[data-slot=count]]:bg-primary aria-[current=page]:[&_[data-slot=count]]:text-primary-foreground",
-  sidebar: `text-sidebar-ink hover:bg-sidebar-selected/70 hover:text-sidebar-selected-ink active:bg-sidebar-selected active:text-sidebar-selected-ink aria-[current=page]:bg-sidebar-selected aria-[current=page]:font-semibold aria-[current=page]:text-sidebar-selected-ink aria-[current=page]:before:bg-sidebar-selected-accent ${COUNT_PILL_ON_SIDEBAR} aria-[current=page]:[&_[data-slot=count]]:bg-sidebar-selected-accent aria-[current=page]:[&_[data-slot=count]]:text-sidebar-selected-accent-ink`,
+  page: "text-ink-soft hover:bg-selected/60 hover:text-ink active:bg-selected active:text-selected-ink aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-selected-ink aria-[current=page]:before:bg-accent-mark [&_[data-slot=count]]:bg-ink/9 [&_[data-slot=count]]:text-ink-soft aria-[current=page]:[&_[data-slot=count]]:bg-primary aria-[current=page]:[&_[data-slot=count]]:text-primary-foreground",
+  sidebar: `text-sidebar-ink hover:bg-sidebar-selected/70 hover:text-sidebar-selected-ink active:bg-sidebar-selected active:text-sidebar-selected-ink aria-[current=page]:bg-sidebar-selected aria-[current=page]:font-medium aria-[current=page]:text-sidebar-selected-ink aria-[current=page]:before:bg-sidebar-selected-accent ${COUNT_PILL_ON_SIDEBAR} aria-[current=page]:[&_[data-slot=count]]:bg-sidebar-selected-accent aria-[current=page]:[&_[data-slot=count]]:text-sidebar-selected-accent-ink`,
 }
 const TONES_FOLLOWED: Record<Tone, string> = {
-  page: "text-ink-soft hover:text-ink active:bg-selected active:text-selected-ink aria-[current=page]:bg-selected aria-[current=page]:font-semibold aria-[current=page]:text-selected-ink aria-[current=page]:before:bg-accent-mark [&_[data-slot=count]]:bg-ink/9 [&_[data-slot=count]]:text-ink-soft aria-[current=page]:[&_[data-slot=count]]:bg-primary aria-[current=page]:[&_[data-slot=count]]:text-primary-foreground",
-  sidebar: `text-sidebar-ink hover:text-sidebar-selected-ink active:bg-sidebar-selected active:text-sidebar-selected-ink aria-[current=page]:bg-sidebar-selected aria-[current=page]:font-semibold aria-[current=page]:text-sidebar-selected-ink aria-[current=page]:before:bg-sidebar-selected-accent ${COUNT_PILL_ON_SIDEBAR} aria-[current=page]:[&_[data-slot=count]]:bg-sidebar-selected-accent aria-[current=page]:[&_[data-slot=count]]:text-sidebar-selected-accent-ink`,
+  page: "text-ink-soft hover:text-ink active:bg-selected active:text-selected-ink aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-selected-ink aria-[current=page]:before:bg-accent-mark [&_[data-slot=count]]:bg-ink/9 [&_[data-slot=count]]:text-ink-soft aria-[current=page]:[&_[data-slot=count]]:bg-primary aria-[current=page]:[&_[data-slot=count]]:text-primary-foreground",
+  sidebar: `text-sidebar-ink hover:text-sidebar-selected-ink active:bg-sidebar-selected active:text-sidebar-selected-ink aria-[current=page]:bg-sidebar-selected aria-[current=page]:font-medium aria-[current=page]:text-sidebar-selected-ink aria-[current=page]:before:bg-sidebar-selected-accent ${COUNT_PILL_ON_SIDEBAR} aria-[current=page]:[&_[data-slot=count]]:bg-sidebar-selected-accent aria-[current=page]:[&_[data-slot=count]]:text-sidebar-selected-accent-ink`,
 }
 // With the mark that slides, the chosen row leaves its tint and its bar to it: the mark is a layer of the row, under
 // its icon and its words.
 const MARKED = "isolate aria-[current=page]:bg-transparent aria-[current=page]:before:content-none"
-// The mark: the row's tint and corners, and the short bar in the accent at its start, in the tone of the row.
-const MARK = "absolute inset-0 -z-10 rounded-[inherit] before:absolute before:top-1/2 before:start-0 before:h-4 before:w-0.75 before:-translate-y-1/2 before:rounded-full before:content-['']"
+// The mark: the row's tint and corners, and the slim bar in the accent at its start, in the tone of the row.
+const MARK = "absolute inset-0 -z-10 rounded-[inherit] before:absolute before:top-1/2 before:start-0 before:h-3.5 before:w-0.5 before:-translate-y-1/2 before:rounded-full before:content-['']"
 // The depth of a place: one icon slot (16px) and its gap (8px) further in at each step.
 // design-check-ignore-next-line dimension-value: the row's own padding and one or two icon slots with their gap (16px + 8px each)
 const LEVEL = { 0: "", 1: "ps-[calc(var(--row-pad)+1.5rem)]", 2: "ps-[calc(var(--row-pad)+3rem)]" } as const

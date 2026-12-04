@@ -1,7 +1,7 @@
 // The showcase's layout parts, shared by the guide pages (guide.tsx) and the component gallery (main.tsx): the page
 // header, the section and its rows, and how a page asks the frame to show another view.
 import * as React from 'react'
-import { ArrowRight } from '../src/internal/sigrid-icons'
+import { ArrowLeft, ArrowRight } from '../src/internal/sigrid-icons'
 import { Button, Card, Cluster, Column, Heading, Icon, ScrollArea, Text, Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, type IconName } from '../src/primitives'
 import { CopyButton, Disclosure } from '../src/components'
 import { cn } from '../src/lib/utils'
@@ -38,13 +38,14 @@ export function useShowcaseLinks() {
 }
 
 /** An in-page link to a section of another view: a real link, so it also opens in a new tab with the look as it is. */
-export function See({ view, id, children }: { view: ViewTarget; id?: string; children: React.ReactNode }) {
+export function See({ view, id, back = false, children }: { view: ViewTarget; id?: string; back?: boolean; children: React.ReactNode }) {
   const link = useShowcaseLinks()
   return (
     <Button variant="link" size="xs" asChild className="-ms-(--pad-xs) h-auto min-h-(--control-xs) max-w-full whitespace-normal text-start">
       <a {...link(view, id)}>
+        {back ? <ArrowLeft aria-hidden="true" className="rtl:rotate-180" /> : null}
         {children}
-        <ArrowRight aria-hidden="true" className="rtl:rotate-180" />
+        {back ? null : <ArrowRight aria-hidden="true" className="rtl:rotate-180" />}
       </a>
     </Button>
   )
@@ -146,7 +147,7 @@ export function Page({ title, lead, children }: { title: string; lead: React.Rea
     <div data-showcase-page={title.toLowerCase()}>
       <header className="py-8">
         <h1 id="showcase-title" tabIndex={-1} className="text-2xl font-semibold text-ink">{title}</h1>
-        <p className="mt-2 max-w-prose text-base text-ink-soft">{lead}</p>
+        <p className="mt-3 max-w-prose text-base text-ink-soft">{lead}</p>
       </header>
       {children}
     </div>
@@ -162,7 +163,16 @@ const coded = (text: string): React.ReactNode => text.split(/(`[^`\n]+`)/).map((
  * One section of a view. The index at the side is read from these (`data-showcase`, and `data-icon` for the row's icon),
  * so it cannot fall behind the page. A section with an `icon` shows it before the title (R6).
  */
-export function Section({ id, title, note, icon, example, children }: { id: string; title: string; note?: React.ReactNode; icon?: IconName; example?: React.ReactNode; children?: React.ReactNode }) {
+export function Section({ id, title, note, icon, example, unframed, children }: {
+  id: string
+  title: string
+  note?: React.ReactNode
+  icon?: IconName
+  example?: React.ReactNode
+  /** Places an example with its own surfaces directly on the page. */
+  unframed?: boolean
+  children?: React.ReactNode
+}) {
   const detail = React.useContext(SectionTools)
   const isDetail = detail?.id === id
   const noteBody = typeof note === 'string' ? coded(note) : note
@@ -176,12 +186,12 @@ export function Section({ id, title, note, icon, example, children }: { id: stri
   return (
     <section id={id} data-showcase={id} data-primary-free="" data-icon={icon} aria-labelledby={`${id}-title`}
       className={isDetail ? 'min-w-0 space-y-5 py-5' : 'scroll-mt-4 border-t border-line py-8'}>
-      <header>
+      <header className={isDetail ? 'space-y-4' : undefined}>
+        {isDetail && <Cluster justify="between">
+          <nav aria-label="Chapter">{detail.chapter}</nav>
+          <CopyButton size="sm" label="Copy link" value={detail.href} showLabel />
+        </Cluster>}
         <Column gap="sm">
-          {isDetail && <Cluster justify="between">
-            <nav aria-label="Chapter">{detail.chapter}</nav>
-            <CopyButton size="sm" label="Copy link" value={detail.href} showLabel />
-          </Cluster>}
           <Heading id={`${id}-title`} tabIndex={-1} size={isDetail ? 'page' : 'section'} icon={icon && <Icon name={icon} />}>{title}</Heading>
           {lead && <div className="max-w-prose"><Text as="div" variant="soft">{lead}</Text></div>}
         </Column>
@@ -190,15 +200,21 @@ export function Section({ id, title, note, icon, example, children }: { id: stri
         <div className={cn("grid min-w-0 items-start gap-4", detail.content && "@md/showcase:grid-cols-[minmax(0,1fr)_auto]")}>
           <div className="min-w-0">
             <Column gap="lg">
-              <Card data-showcase-example={id} pad={example ? 'xl' : 'lg'} gap="lg">
-                {example
-                  ? <Column as="section" aria-label="Live preview" width="prose" gap="lg">{preview}</Column>
-                  : <ScrollArea aria-label="Live preview">{preview}</ScrollArea>}
-              </Card>
+              {unframed ? (
+                <section aria-label="Live preview" data-showcase-example={id} className={cn('min-w-0 p-2', example && 'max-w-prose')}>
+                  {preview}
+                </section>
+              ) : (
+                <Card data-showcase-example={id} pad={example ? 'xl' : 'lg'} gap="lg">
+                  {example
+                    ? <section aria-label="Live preview" className="w-full max-w-prose"><Column gap="lg">{preview}</Column></section>
+                    : <ScrollArea aria-label="Live preview">{preview}</ScrollArea>}
+                </Card>
+              )}
               {variants.length > 0 && <Disclosure label={example ? 'States and variants' : 'More examples'} defaultOpen={Boolean(new URLSearchParams(location.search).get('open'))}>
                 <Column gap="xl">{variants}</Column>
               </Disclosure>}
-              {usage && <Disclosure label="Usage notes"><Column width="prose"><Text as="div" variant="soft">{usage}</Text></Column></Disclosure>}
+              {usage && <Disclosure label="Usage notes"><div className="max-w-prose"><Text as="div" variant="soft">{usage}</Text></div></Disclosure>}
             </Column>
           </div>
           {detail.content && <SettingsRail>{detail.content}</SettingsRail>}
@@ -210,8 +226,8 @@ export function Section({ id, title, note, icon, example, children }: { id: stri
 
 export function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col gap-3 border-t border-line pt-4">
-      <div className="min-w-0 text-sm font-medium text-ink">{label}</div>
+    <div className="flex min-w-0 flex-col gap-3 border-t border-line pt-4 first:border-t-0 first:pt-0">
+      <div className="min-w-0 text-sm font-medium text-ink first-letter:uppercase">{label}</div>
       <div className="flex min-w-0 flex-wrap items-start gap-x-6 gap-y-4 [&>*]:max-w-full">{children}</div>
     </div>
   )

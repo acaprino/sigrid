@@ -17,7 +17,7 @@ export { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMe
 export { Heading, type HeadingProps } from './primitives/heading'
 export { Collapsible, Field, PopoverPrimitive } from './primitives/headless'
 export { HoverFollow, type HoverFollowProps } from './primitives/hover-follow'
-export { Input } from './primitives/input'
+export { Input, type FieldVariant } from './primitives/input'
 export type InputProps = React.ComponentProps<typeof import('./primitives/input').Input>
 export { Logo, type LogoProps } from './primitives/logo'
 export { Kbd, Shortcut, type KbdProps, type KbdSize, type ShortcutProps } from './primitives/kbd'

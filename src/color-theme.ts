@@ -60,6 +60,8 @@ const glassOf = (scheme: 'light' | 'dark', ground: string, sheet: string, float:
 
 /** The most a ground's hue tints the grays, in each scheme: a breath, never a colour of its own. */
 const GROUND_TINT = { light: 0.004, dark: 0.02 } as const
+/** Fallback neutral slate hue when the theme colour itself has no hue. */
+const NEUTRAL_SLATE_HUE = 248
 
 /** The spot colour a pick asks for, as `#rrggbb`, or nothing. */
 export function spotOf(pick: Pick<ColorThemePick, 'color' | 'spot'>): string | undefined {
@@ -85,28 +87,34 @@ export function colorTheme(pick: ColorThemePick): ThemeDef {
   // Never exactly zero: zero chroma would be a theme whose accent is the ink itself.
   const chroma = Math.max(p.C, 0.001)
   const spot = spotOf(pick)
-  // The grays, tinted by the ground's hue where there is one.
+  // The grays: tinted by an explicit ground hue when given, otherwise a restrained breath of the theme colour's hue
+  // (or calm cool slate for neutral picks) so light and dark surfaces avoid sterile C=0 dead gray.
   const g = isAccentColor(pick.ground) ? fromHex(pick.ground) : null
-  const tinted = (scheme: 'light' | 'dark') => (L: number) => (g && g.C >= 0.002 ? toHex(fit({ L, C: Math.min(g.C, GROUND_TINT[scheme]), h: g.h })) : gray(L))
+  const neutralHue = p.C >= GRAY ? p.h : NEUTRAL_SLATE_HUE
+  const warmNeutral = neutralHue <= 110 || neutralHue >= 325
+  const tinted = (scheme: 'light' | 'dark') => (L: number, strength = 1) => {
+    if (g && g.C >= 0.002) return toHex(fit({ L, C: Math.min(g.C, GROUND_TINT[scheme]), h: g.h }))
+    const baseC = scheme === 'light' ? 0.004 : warmNeutral ? 0.0035 : 0.0055
+    return toHex(fit({ L, C: baseC * strength, h: neutralHue }))
+  }
   const lightGray = tinted('light')
   const darkGray = tinted('dark')
-  // The accent of each scheme: the colour as given in both schemes (the engine lifts very dark accents in dark only as
-  // far as 3:1 against dark surfaces needs, and keeps luminous accents true to themselves with dark ink), or its hue
-  // where each scheme reads it best (`accentAt: 'scheme'`).
+  // The accent of each scheme: the colour as given in light, calmed ~20% in dark so saturated daylight brands do not
+  // vibrate on dark surfaces (the engine still guarantees contrast and APCA 65), or its hue where each scheme reads best.
   const atScheme = pick.accentAt === 'scheme' && p.C >= 0.02
   const at = (scheme: 'light' | 'dark') => toHex(fit({ L: SCHEME_ACCENT[scheme].L, C: SCHEME_ACCENT[scheme].C, h: p.h }))
   const lightAccent = atScheme ? at('light') : pick.color
-  const darkAccent = atScheme ? at('dark') : toHex({ L: Math.max(p.L, 0.8), C: Math.min(p.C, 0.15), h: p.h })
-  const darkFill = atScheme ? darkAccent : pick.color
+  const darkAccent = atScheme ? at('dark') : toHex(fit({ L: Math.max(p.L, 0.8), C: Math.min(p.C * 0.82, 0.13), h: p.h }))
+  const darkFill = atScheme ? darkAccent : toHex(fit({ L: p.L, C: p.C * 0.8, h: p.h }))
   return {
     id: pick.id, label: pick.label, hue: 80, chroma: 0, accent: [chroma, p.h], sidebar: 'tenue', palette: 'crisp',
     // No spot asked for by name (`null`) is said to the engine, which would otherwise work one out.
     ...(spot ? { spot } : pick.spot === null ? { spot: 'none' } : {}),
     surfaces: {
-      light: { paper: lightGray(0.988), sidebar: lightGray(0.965), raised: gray(1), line: lightGray(0.9), ink: lightGray(0.2), accent: lightAccent, fill: lightAccent, glass: glassOf('light', lightGray(0.965), lightGray(0.988), gray(1)) },
+      light: { paper: lightGray(0.988, 0.85), sidebar: lightGray(0.965, 1.35), raised: gray(1), line: lightGray(0.9, 1.2), ink: lightGray(0.2, 1.4), accent: lightAccent, fill: lightAccent, glass: glassOf('light', lightGray(0.965, 1.35), lightGray(0.988, 0.85), gray(1)) },
       dark: {
-        paper: darkGray(0.235), sidebar: darkGray(0.195), raised: darkGray(0.285), line: darkGray(0.33), ink: darkGray(0.92), mute: darkGray(0.70),
-        accent: darkAccent, fill: darkFill, glass: glassOf('dark', darkGray(0.165), darkGray(0.235), darkGray(0.285)),
+        paper: darkGray(0.235, 1), sidebar: darkGray(0.195, 1.15), raised: darkGray(0.285, 0.9), line: darkGray(0.33, 1.1), ink: darkGray(0.92, 0.7), mute: darkGray(0.70, 0.7),
+        accent: darkAccent, fill: darkFill, glass: glassOf('dark', darkGray(0.165, 1.15), darkGray(0.235, 1), darkGray(0.285, 0.9)),
       },
     },
   }

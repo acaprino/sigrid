@@ -35,9 +35,9 @@ export interface DensityOverride {
  * height one 4px step, every side padding one 2px step, and a row two steps.
  */
 export const DENSITIES = [
-  { id: 'compact', label: 'Compact', control: { md: 32, sm: 28, xs: 24 }, pad: { md: 10, sm: 8, xs: 6 }, row: { height: 32, pad: 4 } },
-  { id: 'normal', label: 'Normal', control: { md: 36, sm: 32, xs: 28 }, pad: { md: 12, sm: 10, xs: 8 }, row: { height: 40, pad: 8 } },
-  { id: 'large', label: 'Large', control: { md: 40, sm: 36, xs: 32 }, pad: { md: 14, sm: 12, xs: 10 }, row: { height: 48, pad: 12 } },
+  { id: 'compact', label: 'Compact', control: { md: 32, sm: 28, xs: 24 }, pad: { md: 12, sm: 10, xs: 8 }, row: { height: 32, pad: 8 } },
+  { id: 'normal', label: 'Normal', control: { md: 36, sm: 32, xs: 28 }, pad: { md: 16, sm: 12, xs: 10 }, row: { height: 40, pad: 10 } },
+  { id: 'large', label: 'Large', control: { md: 40, sm: 36, xs: 32 }, pad: { md: 18, sm: 14, xs: 12 }, row: { height: 48, pad: 12 } },
 ] as const satisfies readonly DensityDef[]
 
 export type DensityId = (typeof DENSITIES)[number]['id']

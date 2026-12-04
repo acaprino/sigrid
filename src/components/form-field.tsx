@@ -9,6 +9,8 @@
 // The headless `Field` of Base UI stays exported for an app that lays a field out by hand.
 import * as React from "react"
 import { cn, isEmptyNode } from "../lib/utils"
+import type { FieldVariant } from "../lib/field"
+import { FieldRowContext, useFieldRow, type FieldContextValue } from "../internal/field-group"
 import { useInteractionBridge } from "../internal/interaction"
 import { useMotionAllowed } from "../internal/motion"
 
@@ -33,6 +35,8 @@ export type FormFieldProps = {
   id?: string | undefined
   /** Enables or disables error recoil motion over `MotionProvider`. Absent: inherits `MotionProvider`. */
   animated?: boolean | undefined
+  /** Default visual variant passed down to the field's control (`outline`, `soft`, or `quiet`). Absent: inherits `FieldDefaults`. */
+  variant?: FieldVariant | undefined
   className?: string | undefined
   /** The one control of the field. */
   children: React.ReactElement<Wired>
@@ -40,7 +44,12 @@ export type FormFieldProps = {
 
 const shown = (text: React.ReactNode) => !isEmptyNode(text)
 
-function FormField({ label, help, error, required, id, animated, className, children }: FormFieldProps) {
+function FormField({ label, help, error, required, id, animated, variant, className, children }: FormFieldProps) {
+  const parent = useFieldRow()
+  const fieldContext = React.useMemo<FieldContextValue | null>(
+    () => (variant !== undefined ? { ...parent, variant } : parent),
+    [parent, variant],
+  )
   const own = React.useId()
   const controlId = id ?? children.props.id ?? own
   const hasError = shown(error)
@@ -93,10 +102,11 @@ function FormField({ label, help, error, required, id, animated, className, chil
       data-invalid={hasError || undefined}
       data-error-recoil={recoiling ? "" : undefined}
       data-error-motion={recoiling && motionAllowed ? "" : undefined}
-      // The note announces the error. Keep the outline border and the quiet variant's transparent border.
+      // The note announces the error. Keep the outline border and the quiet/soft variants' transparent border.
       className={cn(
-        "flex flex-col gap-1.5 [&[data-invalid]_[aria-invalid=true]]:border-input",
+        "flex flex-col gap-1.5 pointer-coarse:gap-2 [&[data-invalid]_[aria-invalid=true]]:border-input",
         "[&[data-invalid]_[data-variant=quiet][aria-invalid=true]]:border-transparent [&[data-invalid]_[data-variant=quiet]_[aria-invalid=true]]:border-transparent",
+        "[&[data-invalid]_[data-variant=soft][aria-invalid=true]]:border-transparent [&[data-invalid]_[data-variant=soft]_[aria-invalid=true]]:border-transparent",
         className,
       )}
     >
@@ -104,12 +114,23 @@ function FormField({ label, help, error, required, id, animated, className, chil
         {label}
         {required ? <span aria-hidden="true">*</span> : null}
       </label>
-      {React.cloneElement(children, {
-        id: controlId,
-        ...(described ? { "aria-describedby": described } : {}),
-        ...(hasError ? { "aria-invalid": true } : {}),
-        ...(required ? { required: true } : {}),
-      })}
+      {variant !== undefined ? (
+        <FieldRowContext.Provider value={fieldContext}>
+          {React.cloneElement(children, {
+            id: controlId,
+            ...(described ? { "aria-describedby": described } : {}),
+            ...(hasError ? { "aria-invalid": true } : {}),
+            ...(required ? { required: true } : {}),
+          })}
+        </FieldRowContext.Provider>
+      ) : (
+        React.cloneElement(children, {
+          id: controlId,
+          ...(described ? { "aria-describedby": described } : {}),
+          ...(hasError ? { "aria-invalid": true } : {}),
+          ...(required ? { required: true } : {}),
+        })
+      )}
       {hasError ? (
         <p data-slot="field-error" id={noteId} role="alert" className="rounded-md bg-destructive-soft px-3 py-2 text-sm text-destructive">
           {error}

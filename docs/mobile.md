@@ -54,7 +54,7 @@ change that. It makes it stricter, because there is room for one thing.
 |---|---|---|---|
 | Narrow | `(width < 860px)` | `NARROW`, `useMedia(NARROW)`, the `md` breakpoint | The place of the notices, drawer fallback outside a frame |
 | Coarse | `(pointer: coarse)` | `COARSE`, `useMedia(COARSE)`, the `pointer-coarse:` variant | The 44px sizes and 16px fields (no iOS zoom), on a tablet too |
-| Phone | both | `usePhone()`, `max-md:pointer-coarse:` | The hidden key hints, the date card as a sheet |
+| Phone | both | `usePhone()`, `max-md:pointer-coarse:` | The hidden key hints, pickers as bottom sheets |
 | Short | `(height < 500px)` | `SHORT`, `useMedia(SHORT)`, the `short:` variant | A phone lying down, a window shrunk in height: the bottom bar is 44px, a view's word goes beside its icon |
 
 The frame is a fourth measure, and the one that lays the screen out: `AppShell` reads its own width, not the screen's
@@ -66,7 +66,7 @@ height is what the person sees (`--app-height`), measured by the frame itself: s
 | What | On a phone | Where |
 |---|---|---|
 | Controls and rows | At least 44px tall with a coarse pointer, at every density. A density that asks for more gets more | `--touch-target`, `TOUCH_TARGET`, `theme.css` |
-| Fields | 16px text with a coarse pointer (`pointer-coarse:text-base`), so iOS WKWebView/Safari never zooms on focus while desktop windows keep 14px | `FIELD_TEXT`, `Input`, `Textarea`, `Select`, `Combobox`, `ChipsInput`, `CommandPalette`, `RichTextField`, date fields |
+| Fields | 44px tall and 16px text with a coarse pointer (`FIELD_HEIGHT`, `pointer-coarse:text-base`), so heights stay uniform and iOS WKWebView/Safari never zooms on focus while desktop windows keep 14px | `FIELD_HEIGHT`, `FIELD_TEXT`, `Input`, `Textarea`, `Select`, `SearchableSelect`, `Combobox`, `ChipsInput`, `CommandPalette`, `RichTextField`, date fields |
 | Press | Instant touchdown response on every control and row using opaque pressed tokens (`accent-active`, `accent-mark-active`, `destructive-active`), `touch-action: manipulation` and `-webkit-touch-callout: none` | `theme.css`, `theme-engine.ts`, all primitives/components/layout/assemblies |
 | Edge swipe | `NavPages` leading-edge swipe and `SheetPile` swipe track the finger 1:1, fire a `detent` at threshold, and settle smoothly on the calm spring if cancelled | `NavPages`, `SheetPile`, `useSwipePages`, `ItemRow swipe` |
 | Active tab | Tapping the already-active tab calls `onReselect` and scrolls the active content view back to the top, smoothly when motion is on | `AppShell`, `BottomTabs`, `ToolbarTabs`, `PillBar` |
@@ -75,7 +75,7 @@ height is what the person sees (`--app-height`), measured by the frame itself: s
 | Inspector | Under 1000px a panel over the end of the content, three quarters of the frame wide, not modal: a press outside it does not close it (the list beside it is still chosen from), a swipe towards its edge and its button do, and Esc with the focus in it (not on a field that holds text; with the focus elsewhere Esc is the field's or the app's command, and the panel stays). It opens without taking the focus, and closed with the focus in it gives it back to where it was | `Inspector`, `APP_SHELL_STEPS.inspector` |
 | Toolbar | Under 448px of its own width a button keeps its icon and drops its word, and a search field is its magnifier; wider, the words also go while the tools do not fit. Under 256px the app's name goes. The buttons never go (with `wrap` they go on to a second row) | `Toolbar` |
 | Sheets | Real grabber handle (`touch-action: none`), 1:1 drag follow, calm spring settle on release without jumping, live backdrop progress fade, optional `snapPoints`, and `calc(var(--app-height) * 0.85)` cap | `Sheet`, `theme.css` |
-| Date card | A sheet at the foot of the screen, 85% of `--app-height` at most, with room for the home indicator | `DateField`, `DateRangeField`, `DateTimeField` |
+| Pickers | A full-width sheet at the foot of the screen, 85% of `--app-height` at most, with backdrop dismissal and room for the home indicator | `Select`, `SearchableSelect`, `DateField`, `DateRangeField`, `DateTimeField` |
 | Dialog | As wide as the screen less 16px at each side | `Dialog` |
 | Notices | In the middle of the foot below 860px, above what the frame keeps there (its actions, its footer and its bottom bar: the frame writes that room to `--bottom-bar-room`; an app with a bar of its own sets it) | `Toasts`, `--bottom-bar-room` |
 | Steps | A row too narrow for its names draws the steps as small dots of their state, the current one whole, and says «Step 2 of 4» with its name under the row | `Steps` |
@@ -167,7 +167,17 @@ Lists and rows:
 
 Forms:
 
-- One column, the label above the field (`FormField`), the error under it in words.
+- Every field and picker (`Input`, `Select`, `SearchableSelect`, `Combobox`, `DateField`, `ChipsInput`) rises to 44px
+  and 16px text on a coarse pointer; `Select`, `SearchableSelect` and `DateField` open as full-width bottom sheets with
+  backdrop dismissal and safe-area room.
+- For dense metadata or mobile detail sheets, group fields in `FieldGroup` + `FieldRow` instead of stacking 3:1
+  bordered boxes: `variant="raised"` (one card with hairline rows) on a page or narrow cover sheet, or `variant="quiet"`
+  (flush hairline rows, no card or shadow) inside a `Card`, `Sheet`, `Dialog` or inspector. Rows default their controls
+  to `quiet` and drop duplicate leading icons (such as `DateField`'s calendar glyph).
+- For standalone stacked forms: use `outline` (default) on login, signup and critical forms where explicit 3:1 boxes
+  help scanning, or wrap the section in `<FieldDefaults variant="soft">` for a lighter borderless fill without repeating
+  props. Reserve standalone `quiet` for controls already framed by a row, toolbar or heading.
+- One column, the label above standalone fields (`FormField`), the error under it in words.
 - Ask for the right keyboard: `type`, `inputMode`, `autoComplete`, `enterKeyHint`.
 - A few choices are a segment control or radios, in sight. A `Select` is for more than five.
 - The solid button is at the foot of the form or of the sheet, full width in a sheet.

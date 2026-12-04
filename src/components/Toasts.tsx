@@ -84,6 +84,7 @@ type Motion = ReturnType<typeof useMotion>
  * dark surface (R8 asks for 3:1 first; the paper on the ink is far above it).
  */
 const ON_TOAST_FOCUS = 'focus-visible:outline-paper'
+const TOAST_ACTION_LABEL = 'h-auto min-h-(--control-xs) max-w-full whitespace-normal wrap-anywhere'
 
 /** Horizontal travel (px) before a toast swipe commits dismissal. */
 const TOAST_SWIPE_THRESHOLD_PX = 72
@@ -290,61 +291,67 @@ function Notice({ id }: { id: string }) {
   const out = leaving !== false
   const body = (
     <>
-      <div className="flex items-center gap-3">
-        {item.kind === 'error' ? (
-          // The mark of an error: Sigrid's `error` icon, the circle with an X that marks a failure everywhere (a `Note`,
-          // a progress, a step), in the toast's own text colour (no red on the inverted surface), and the word for
-          // screen readers, read before the text.
-          <>
-            <span data-slot="toast-error" className="-ms-1 flex shrink-0">
-              <Icon name="error" />
-            </span>
-            <span className="sr-only">{words.common.error}:</span>
-          </>
-        ) : null}
-        <Toast.Title asChild>
-          <span className="min-w-0 flex-1">{item.text}</span>
-        </Toast.Title>
-        {item.undo ? (
-          <Button
-            variant="ghost"
-            size="xs"
-            className={cn('font-semibold text-paper hover:bg-paper/15 hover:text-paper active:bg-paper/25 active:text-paper', ON_TOAST_FOCUS)}
-            disabled={out}
-            // The key is announced to screen readers as the button's shortcut, not as part of its name.
-            aria-keyshortcuts={item.undo.hint}
-            onClick={out ? undefined : item.undo.onClick}
-          >
-            {item.undo.label ?? words.common.undo}
-            {item.undo.hint ? (
-              // A key hint (R5): plain 12px text in the toast's own colour, only with a fine pointer and never on a phone
-              // (narrow with a finger first, as `ON_PHONE_HIDDEN`), even one that also has a pen: there is no key to press.
-              // The two conditions are written as where it shows, so no rule has to win over another. The cap of `Kbd`
-              // under a theme with boxed keys, its hairline in the toast's text colour (the hint is inside a button).
-              <kbd aria-hidden="true" data-slot="toast-hint" className={cn("hidden font-sans text-2xs leading-none font-medium pointer-fine:inline md:any-pointer-fine:inline", KEY_CAP)}>
-                {item.undo.hint}
-              </kbd>
-            ) : null}
-          </Button>
-        ) : null}
-        {column.close ? (
-          <>
-            {total > 0 ? (
-              // For those who can see: how much is left. Screen readers do not hear it count down every second.
-              <span aria-hidden="true" data-slot="toast-timer" className="w-5 text-end text-xs text-paper tabular-nums">
-                {left}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="flex min-w-0 grow basis-32 items-center gap-3">
+          {item.kind === 'error' ? (
+            // The mark of an error: Sigrid's `error` icon, the circle with an X that marks a failure everywhere (a `Note`,
+            // a progress, a step), in the toast's own text colour (no red on the inverted surface), and the word for
+            // screen readers, read before the text.
+            <>
+              <span data-slot="toast-error" className="-ms-1 flex shrink-0">
+                <Icon name="error" />
               </span>
+              <span className="sr-only">{words.common.error}:</span>
+            </>
+          ) : null}
+          <Toast.Title asChild>
+            <span className="min-w-0 wrap-anywhere">{item.text}</span>
+          </Toast.Title>
+        </div>
+        {item.undo || column.close ? (
+          <div className="ms-auto flex max-w-full flex-wrap items-center justify-end gap-2">
+            {item.undo ? (
+              <Button
+                variant="ghost"
+                size="xs"
+                className={cn('font-semibold text-paper hover:bg-paper/15 hover:text-paper active:bg-paper/25 active:text-paper', ON_TOAST_FOCUS, TOAST_ACTION_LABEL)}
+                disabled={out}
+                // The key is announced to screen readers as the button's shortcut, not as part of its name.
+                aria-keyshortcuts={item.undo.hint}
+                onClick={out ? undefined : item.undo.onClick}
+              >
+                {item.undo.label ?? words.common.undo}
+                {item.undo.hint ? (
+                  // A key hint (R5): plain 12px text in the toast's own colour, only with a fine pointer and never on a phone
+                  // (narrow with a finger first, as `ON_PHONE_HIDDEN`), even one that also has a pen: there is no key to press.
+                  // The two conditions are written as where it shows, so no rule has to win over another. The cap of `Kbd`
+                  // under a theme with boxed keys, its hairline in the toast's text colour (the hint is inside a button).
+                  <kbd aria-hidden="true" data-slot="toast-hint" className={cn("hidden font-sans text-2xs leading-none font-medium pointer-fine:inline md:any-pointer-fine:inline", KEY_CAP)}>
+                    {item.undo.hint}
+                  </kbd>
+                ) : null}
+              </Button>
             ) : null}
-            <Button variant="ghost" size="xs" aria-label={words.common.closeNotice(item.text)} className={cn('text-paper hover:bg-paper/15 hover:text-paper active:bg-paper/25 active:text-paper', ON_TOAST_FOCUS)} disabled={out} onClick={out ? undefined : () => column.close?.(id)}>
-              <span aria-hidden="true">×</span>
-            </Button>
-          </>
+            {column.close ? (
+              <>
+                {total > 0 ? (
+                  // For those who can see: how much is left. Screen readers do not hear it count down every second.
+                  <span aria-hidden="true" data-slot="toast-timer" className="w-5 text-end text-xs text-paper tabular-nums">
+                    {left}
+                  </span>
+                ) : null}
+                <Button variant="ghost" size="xs" aria-label={words.common.closeNotice(item.text)} className={cn('text-paper hover:bg-paper/15 hover:text-paper active:bg-paper/25 active:text-paper', ON_TOAST_FOCUS)} disabled={out} onClick={out ? undefined : () => column.close?.(id)}>
+                  <span aria-hidden="true">×</span>
+                </Button>
+              </>
+            ) : null}
+          </div>
         ) : null}
       </div>
       {item.actions?.length ? (
         <div data-slot="toast-actions" className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pb-1">
           {item.actions.map((group) => (
-            <div key={group.label} role="group" aria-label={group.label} className="flex items-center gap-1">
+            <div key={group.label} role="group" aria-label={group.label} className="flex max-w-full flex-wrap items-center gap-1 pointer-coarse:gap-2">
               {group.items.map((action) => (
                 <Button
                   key={action.id}
@@ -364,7 +371,7 @@ function Notice({ id }: { id: string }) {
                           if (e.detail > 0) e.currentTarget.blur()
                         }
                   }
-                  className={cn('border border-paper/40 text-paper hover:bg-paper/15 hover:text-paper active:bg-paper/25 active:text-paper', ON_TOAST_FOCUS, action.pressed && 'bg-paper text-ink hover:bg-paper hover:text-ink active:bg-paper/90 active:text-ink')}
+                  className={cn('border border-paper/40 text-paper hover:bg-paper/15 hover:text-paper active:bg-paper/25 active:text-paper', ON_TOAST_FOCUS, TOAST_ACTION_LABEL, action.pressed && 'bg-paper text-ink hover:bg-paper hover:text-ink active:bg-paper/90 active:text-ink')}
                 >
                   {action.label}
                 </Button>
@@ -611,12 +618,11 @@ function Column({ items, max, inline, durationMs, onDismiss, motion }: { items: 
         if (e.relatedTarget === e.currentTarget || !e.currentTarget.contains(e.relatedTarget)) setFocus(false)
       }}
       style={{ ...NO_ARK_PLACEMENT, height: tall }}
-      // On the phone in the middle, above an app's bottom bar (`BOTTOM_BAR_ROOM_VAR`, 0px without one); from 860px up at
-      // the bottom right.
+      // The fixed column centers above the bottom bar on narrow screens and sits at the bottom right from md up.
       className={cn(
-        'pointer-events-auto w-[min(24rem,calc(100vw-2rem))] rounded-lg',
+        'pointer-events-auto max-w-96 rounded-lg',
         FOCUS_RING,
-        inline ? 'relative mx-auto my-4' : cn('fixed bottom-[calc(1rem+var(--bottom-bar-room,0px))] left-1/2 -translate-x-1/2 md:right-4 md:left-auto md:translate-x-0', TOASTS_LAYER),
+        inline ? 'relative mx-auto my-4 w-full' : cn('fixed bottom-[calc(1rem+var(--bottom-bar-room,0px))] left-1/2 w-[calc(100vw-2rem)] -translate-x-1/2 md:right-4 md:left-auto md:translate-x-0', TOASTS_LAYER),
       )}
     >
       {(toast) => <Notice id={toast.id ?? ''} />}

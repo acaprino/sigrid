@@ -397,7 +397,7 @@ interface Shift {
   readonly depth: number
 }
 const NO_SHIFT: Shift = { on: false, k: 1, d: 0, lift: 0, depth: 1 }
-const INTENSITY = { faded: [0.45, 0, 0.3], soft: [0.7, 0, 0.6], bright: [1.3, 0.03, 1.6], vivid: [1.7, 0.06, 2.2] } as const
+const INTENSITY = { faded: [0.45, 0, 0.3], soft: [0.7, 0, 0.6], bright: [1.3, 0.03, 1.15], vivid: [1.55, 0.05, 1.35] } as const
 function shiftOf(tone: ThemeTone | null): Shift {
   const light = tone?.light ?? DEFAULT_TONE_LIGHT
   const intensity = tone?.intensity ?? DEFAULT_TONE_INTENSITY
@@ -505,9 +505,10 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT) {
     const accent = { ...accent0, C: accent0.C * tone.k }
     const fill0 = fromHex(s.fill)
     // A saturated fill can already be at the edge of sRGB. Move its lightness as well,
-    // so two intensities still produce different shades after gamut and contrast correction.
+    // so two intensities still produce different shades after gamut and contrast correction; calm dark chroma slightly.
+    const darkScale = light ? 1 : 0.85
     const depth = (tone.k - 1) * (light ? -0.12 : 0.065)
-    const fill = tone.on ? fit({ L: fill0.L + tone.d + depth, C: fill0.C * tone.k, h: fill0.h }) : fill0
+    const fill = tone.on ? fit({ L: fill0.L + tone.d + depth, C: fill0.C * tone.k * darkScale, h: fill0.h }) : light ? fill0 : fit({ ...fill0, C: fill0.C * darkScale })
     const side = fromHex(s.sidebar)
     // The selected item takes the accent's hue, or the theme's second color; in light it sits clearly below the sidebar.
     const [selC, selH] = t.second ? [t.second[0] * tone.k, t.second[1]] : [accent.C, accent.h]
@@ -524,7 +525,7 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT) {
       accent, accentStrong: light ? ok(0.39, accent.C, accent.h) : ok(0.92, Math.min(accent.C * 0.4, 0.06), accent.h),
       fill, onFill: labelOn(fill, light ? ok(1, 0, 0) : ok(0.99, 0.008, fill.h)),
       accentSoft: ok(light ? paper.L - 0.035 : paper.L + 0.08, tint(0.04), accent.h),
-      selected: ok(light ? Math.min(paper.L - 0.06, side.L - 0.04) : paper.L + 0.1, light ? tint(0.05) : Math.max(selC * 0.38, tint(0.032)), selH),
+      selected: ok(light ? Math.min(paper.L - 0.048, side.L - 0.032) : paper.L + 0.075, light ? Math.min(tint(0.036), 0.055) : Math.min(Math.max(selC * 0.28, tint(0.024)), 0.055), selH),
       selectedInk: light ? ok(0.39, selC, selH) : ok(0.94, selC * 0.25, selH),
       // The solid sidebar is dark in light too, with its own inks; the lanes (`paper2`) stay the palette's. The dark
       // column, on request, is the same near-black, sober column as in every other theme.
@@ -558,17 +559,18 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT) {
       // Five depth levels in light: sunken ground (`paper2`/`sidebar`, L 0.934), base canvas (`paper`, L 0.967), and
       // glare-free raised/overlay/popover (`#fdfefe`, L 0.996), separated above L2 by layered shadows (2026-11-30).
       raised: sheet, overlay: sheet, popover: sheet,
-      // On the bright ladder the page and quiet cards are neutral; the sidebar has its own tint below.
-      paper: bright ? ok(0.988, 0, 0) : PAPER_LIGHT,
-      paper2: bright ? ok(0.965, 0, 0) : g(0.934, 1.3),
+      // On the bright ladder carry a subtle whisper of the theme's neutral tint (if any) rather than C=0 dead gray,
+      // and keep the sidebar calm rather than jumping to a bright pastel fill.
+      paper: bright ? (t.chroma > 0 ? ok(0.988, Math.min(t.chroma * 0.35, 0.004), t.hue) : ok(0.988, 0, 0)) : PAPER_LIGHT,
+      paper2: bright ? (t.chroma > 0 ? ok(0.965, Math.min(t.chroma * 0.65, 0.007), t.hue) : ok(0.965, 0, 0)) : g(0.934, 1.3),
       line: g(bright ? 0.9 : 0.875), input: g(0.63),
       ink: g(0.2, 1.5), inkSoft: g(0.36, 1.5), inkMute: g(0.5, 1.2),
       // The accent as text is step 11 of the palette; step 12 is the stronger text step, taken where 11 falls short.
       accent, accentStrong: mono ? ok(0.2, 0, 0) : ok(0.39, ac, ah), fill: plain ?? accent, onFill: plain ? labelOn(plain, ok(1, 0, 0)) : ok(1, 0, 0), accentSoft: ok(bright ? 0.953 : 0.92, mono ? 0 : tint(strong ? 0.045 : 0.032), ah),
-      selected: mono ? ok(bright ? 0.925 : 0.88, 0, 0) : ok(bright ? 0.925 : 0.895, tint(strong ? 0.062 : 0.046), sh), selectedInk: mono ? ok(0.2, 0, 0) : ok(0.39, sc, sh),
+      selected: mono ? ok(bright ? 0.932 : 0.89, 0, 0) : ok(bright ? 0.938 : 0.908, Math.min(tint(strong ? 0.044 : 0.034), 0.06), sh), selectedInk: mono ? ok(0.2, 0, 0) : ok(0.39, sc, sh),
       // The solid sidebar is dark enough for the user's colors to hold 3:1 on it and on the light page at once.
-      // The sidebar is one of the theme's grays, the most tinted of them: no tone moves it.
-      sidebar: column ? bar(0.205, 0.008) : full ? ok(0.215, Math.max(t.chroma * 2.4, 0.018), t.hue) : bright ? g(0.965, 1.7) : belowPage(g(0.932, 1.7)),
+      // The sidebar is one of the theme's grays, gently tinted: no tone moves it.
+      sidebar: column ? bar(0.205, 0.008) : full ? ok(0.215, Math.max(t.chroma * 2.4, 0.018), t.hue) : bright ? ok(0.965, Math.min(t.chroma * 0.75, 0.009), t.hue) : belowPage(g(0.932, 1.1)),
       barInk: column ? bar(0.87, 0.008) : ok(0.95, 0.008, t.hue), barMute: column ? bar(0.71, 0.012) : ok(0.77, 0.012, t.hue),
       barSelected: column ? bar(0.29, 0.012) : ok(0.35, 0.036, t.hue), barSelectedInk: ok(1, 0, 0),
       barAccent: mono ? ok(0.93, 0, 0) : ok(0.8, Math.min(ac * 1.2, 0.13), ah), barAccentInk: ok(0.22, mono ? 0 : 0.03, ah),
@@ -592,8 +594,9 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT) {
     while (luminance(toHex(c)) > most && c.L > 0) c = { ...c, L: c.L - 0.001 }
     return c
   }
-  // The deeper tone of the accent that fills the button in dark, moved by the chosen tone.
-  const darkFill = ok(0.52 + tone.d + tone.lift, Math.max(ac0 * 0.88, 0.08) * tone.k, ah)
+  // The deeper tone of the accent that fills the button in dark, calmed ~20% in chroma so it does not glow against dark surfaces.
+  const darkStrong = strong ? ok(strong.L, strong.C * 0.78, strong.h) : undefined
+  const darkFill = ok(0.52 + tone.d + tone.lift, Math.max(ac0 * 0.72, 0.065) * tone.k, ah)
   return {
     // In dark the backgrounds are a neutral anthracite unless the theme says otherwise, as light has its base white (the
     // owner's decision of 2026-11-19): the theme's character is its accent, and in light the tint of its sidebar. Since
@@ -604,12 +607,12 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT) {
     ink: f(0.92, 0.4), inkSoft: f(0.86, 0.45), inkMute: f(0.79, 0.5),
     // The accent as text is light, to be readable on the dark background; the button fill is a solid and deeper tone,
     // with light text on it. In "Ink" the button stays light with dark text.
-    accent: mono ? ok(0.9, 0, 0) : strong ? ok(0.8, Math.min(ac, tone.k > 1 ? 0.2 : 0.17), ah) : ok(0.78, Math.min(ac * 0.78, tone.k > 1 ? 0.16 : 0.125), ah),
+    accent: mono ? ok(0.9, 0, 0) : strong ? ok(0.8, Math.min(ac * 0.82, tone.k > 1 ? 0.16 : 0.14), ah) : ok(0.78, Math.min(ac * 0.72, tone.k > 1 ? 0.14 : 0.115), ah),
     accentStrong: mono ? ok(0.96, 0, 0) : ok(0.92, Math.min(ac * 0.4, 0.06), ah),
-    fill: mono ? ok(0.9, 0, 0) : (strong ?? darkFill),
-    onFill: mono ? ok(0.16, 0, 0) : strong ? labelOn(strong, ok(0.99, 0.008, ah)) : tone.on ? labelOn(darkFill, ok(0.99, 0.008, ah)) : ok(0.99, 0.008, ah),
-    accentSoft: ok(d.soft, mono ? 0 : tint(0.042), ah),
-    selected: mono ? ok(d.selected + 0.01, 0, 0) : ok(d.selected, Math.max(sc * 0.38, tint(0.032)), sh), selectedInk: mono ? ok(0.96, 0, 0) : ok(0.94, sc * 0.25, sh),
+    fill: mono ? ok(0.9, 0, 0) : (darkStrong ?? darkFill),
+    onFill: mono ? ok(0.16, 0, 0) : darkStrong ? labelOn(darkStrong, ok(0.99, 0.008, ah)) : tone.on ? labelOn(darkFill, ok(0.99, 0.008, ah)) : ok(0.99, 0.008, ah),
+    accentSoft: ok(d.soft, mono ? 0 : tint(0.036), ah),
+    selected: mono ? ok(d.selected + 0.01, 0, 0) : ok(d.selected, Math.min(Math.max(sc * 0.28, tint(0.024)), 0.055), sh), selectedInk: mono ? ok(0.96, 0, 0) : ok(0.94, sc * 0.22, sh),
     // The dark column stays a sober near-black, whatever the tint of the page.
     sidebar: full ? ok(d.solid, Math.max(tc * 1.1, bc), t.hue) : column ? ok(d.sidebar, 0, 0) : n(d.sidebar),
     barInk: f(0.9, 0.4), barMute: f(0.79, 0.45),
@@ -670,7 +673,7 @@ function shapeOf(theme: ThemeDef, scheme: ThemeScheme): Record<string, string> {
   return {
     '--radius-sm': `${sm}px`, '--radius-md': `${md}px`, '--radius-lg': `${lg}px`, '--radius-xl': `${xl}px`,
     '--radius-button': `${own?.button ?? md}px`, '--radius-check': '9999px', '--radius-chip': `${own?.chip ?? md}px`,
-    '--icon-stroke': '1.75', '--icon-cap': 'round', '--icon-join': 'round',
+    '--icon-stroke': '1.5', '--icon-cap': 'round', '--icon-join': 'round',
     '--border-width': '1px',
     ...Object.fromEntries(ELEVATIONS.map((level) => [`--elevation-${level}`, `var(--elevation-${scheme}-${level})`])),
   }
@@ -917,7 +920,8 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   const accentAt = fromHex(accent)
   const spotColor = isAccentColor(theme.spot) ? theme.spot : theme.spot === 'none' || accentAt.C < 0.02 ? null : spotFor(accentAt.h, isSpotKind(theme.spot) ? theme.spot : DEFAULT_SPOT)
   if (spotColor) {
-    const base = fit(fromHex(spotColor))
+    const rawSpot = fromHex(spotColor)
+    const base = fit(light ? rawSpot : { ...rawSpot, C: rawSpot.C * 0.8 })
     const spotTaken = solveFill(base, { lightLabel: ok(1, 0, 0), darkGrounds: light ? undefined : backgrounds })
     if (spotTaken.moved) corrected.add('spot')
     const soft = hex(ok(light ? s.paper.L - 0.035 : s.paper.L + 0.08, Math.min(base.C, 0.045), base.h))

@@ -51,10 +51,22 @@ export const LIST_ROW = `relative flex min-h-(--row-height) cursor-default items
  * draws the same bar in its own classes.)
  */
 export const ROW_CHOSEN =
-  "aria-[current=true]:bg-selected aria-[current=true]:text-selected-ink aria-[current=true]:before:absolute aria-[current=true]:before:top-1/2 aria-[current=true]:before:start-0 aria-[current=true]:before:h-4 aria-[current=true]:before:w-0.75 aria-[current=true]:before:-translate-y-1/2 aria-[current=true]:before:rounded-full aria-[current=true]:before:bg-accent-mark aria-[current=true]:before:content-['']"
+  "aria-[current=true]:bg-selected aria-[current=true]:text-selected-ink aria-[current=true]:before:absolute aria-[current=true]:before:top-1/2 aria-[current=true]:before:start-0 aria-[current=true]:before:h-3.5 aria-[current=true]:before:w-0.5 aria-[current=true]:before:-translate-y-1/2 aria-[current=true]:before:rounded-full aria-[current=true]:before:bg-accent-mark aria-[current=true]:before:content-['']"
 
 /**
- * The heading of a group of rows (in a menu, a select, the sidebar, a section of files): a 12px semibold overline in
- * the muted ink, in capitals with wide tracking. Small and quiet, so the rows under it stay what the eye lands on.
+ * The heading of a group of rows (in a menu, a select, the sidebar, a section of files): a 12px medium overline in
+ * the muted ink, in capitals with calm tracking. Small and quiet, so the rows under it stay what the eye lands on.
  */
-export const GROUP_LABEL = 'text-2xs font-semibold tracking-[0.07em] uppercase'
+export const GROUP_LABEL = 'text-2xs font-medium tracking-wider uppercase'
+
+/**
+ * On a phone (`max-md` with a coarse pointer), picker popups (`Select`, `SearchableSelect`, `DateField`) dock as a
+ * bottom sheet with the shared dim surface (`BACKDROP`, `bg-drop/40`). Tapping the dim surface hits the positioner
+ * outside the content and dismisses the sheet. Desktop (`pointer: fine` or `>= md`) keeps anchored positioning.
+ */
+export const PHONE_SHEET_POSITIONER =
+  "max-md:pointer-coarse:fixed! max-md:pointer-coarse:inset-x-0! max-md:pointer-coarse:top-auto! max-md:pointer-coarse:bottom-0! max-md:pointer-coarse:w-full! max-md:pointer-coarse:max-w-none! max-md:pointer-coarse:transform-none! max-md:pointer-coarse:before:fixed max-md:pointer-coarse:before:inset-0 max-md:pointer-coarse:before:-z-10 max-md:pointer-coarse:before:bg-drop/40 max-md:pointer-coarse:before:content-['']"
+
+// design-check-ignore-next-line dimension-value: 85% of host-measured --app-height, matching bottom Sheet height cap
+export const PHONE_SHEET_SURFACE =
+  'max-md:pointer-coarse:max-h-[calc(var(--app-height)*0.85)] max-md:pointer-coarse:w-full! max-md:pointer-coarse:max-w-none! max-md:pointer-coarse:min-w-0 max-md:pointer-coarse:rounded-t-lg max-md:pointer-coarse:rounded-b-none max-md:pointer-coarse:shadow-lg max-md:pointer-coarse:pb-(--safe-area-max-inset-bottom)'

@@ -144,15 +144,15 @@ const buttonVariants = cva(
  * smallest, which never goes under the 6px an icon alone has around it there).
  */
 const LEAD: Partial<Record<string, string>> = {
-  default: "ps-[calc(var(--pad-md)-0.25rem)]",
-  sm: "ps-[calc(var(--pad-sm)-0.25rem)]",
+  default: "ps-[calc(var(--pad-md)-0.1875rem)]",
+  sm: "ps-[calc(var(--pad-sm)-0.1875rem)]",
   xs: "ps-[calc(var(--pad-xs)-0.125rem)]",
   lg: "ps-3",
 }
 /** The same on the side of an icon that sits after the words. */
 const TRAIL: Partial<Record<string, string>> = {
-  default: "pe-[calc(var(--pad-md)-0.25rem)]",
-  sm: "pe-[calc(var(--pad-sm)-0.25rem)]",
+  default: "pe-[calc(var(--pad-md)-0.1875rem)]",
+  sm: "pe-[calc(var(--pad-sm)-0.1875rem)]",
   xs: "pe-[calc(var(--pad-xs)-0.125rem)]",
   lg: "pe-3",
 }

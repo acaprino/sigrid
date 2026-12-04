@@ -269,7 +269,7 @@ function TabsList({ className, children, scroll = false, overflow = "shade", ...
 const TRIGGER = cn(
   "relative inline-flex h-(--control-md) min-w-(--control-md) items-center gap-2 rounded-md px-4 text-sm font-medium text-ink-mute touch-area hover:text-ink active:bg-ink/6 active:text-ink",
   FOCUS_RING,
-  "focus-visible:z-10 data-[selected]:bg-selected data-[selected]:font-semibold data-[selected]:text-selected-ink",
+  "focus-visible:z-10 data-[selected]:bg-selected data-[selected]:text-selected-ink",
   "disabled:pointer-events-none disabled:opacity-50"
 )
 

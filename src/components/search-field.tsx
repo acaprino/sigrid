@@ -41,6 +41,7 @@ function SearchField({ value, onValueChange, clearLabel, variant = "outline", cl
         {...props}
         ref={setRef}
         type="search"
+        variant={variant === "quiet" ? "outline" : undefined}
         disabled={disabled}
         value={value}
         onChange={(event) => onValueChange(event.target.value)}

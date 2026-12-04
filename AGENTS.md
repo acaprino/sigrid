@@ -162,6 +162,13 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
   (with a `1px solid CanvasText` fallback border under `forced-colors`). Never both on one element, and never invert
   elevation by putting `bg-paper-2` or another `Card` inside a raised `Card` (R4). For visual preview tiles in a grid,
   use `PreviewCard` from `@acaprino/sigrid/components`.
+- Match field weight to context (`outline`, `soft`, `quiet`, plus `FieldGroup` and `FieldDefaults` from
+  `@acaprino/sigrid/components`): use `outline` (3:1 border) for standalone forms on open ground (login, signup,
+  settings forms); use `soft` (`bg-ink/6`, light borderless fill) for standalone stacked mobile forms that should stay
+  airy without dark rectangles; use `quiet` (borderless at rest) only when another frame already anchors the control —
+  toolbar pickers, inline editable titles, and dense metadata/mobile sheets inside `FieldGroup` (`variant="raised"` on a
+  page or narrow cover sheet; `variant="quiet"` flush hairline rows inside a `Card`, `Sheet`, `Dialog`, or inspector).
+  Wrap a form section in `FieldDefaults` (or set `variant` on `FormField`) instead of repeating `variant` on each field.
 - No colour written by hand, no Tailwind palette class (`bg-red-500`, `text-gray-600`): colours come from the theme
   engine through the tokens. A colour the user gave to a thing (a project, a label) is an 8px dot, never a fill (R10). A colour the app
   itself gives to a part goes through that part's `color` prop (the owner's rule of 2026-12-02; `Button`,

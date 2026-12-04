@@ -301,6 +301,7 @@ export function HubGridSample() {
     <Section
       id="hub-grid"
       title="HubGrid"
+      unframed
       note="A home of equal-weight destinations arranged in a self-sizing grid of 44px+ tiles (a wallet, a bank, a set of small tools). Icons take the accent on the soft accent ground (R2, R10); group under headings when there are more than twelve."
     >
       <Row label="services">
@@ -357,6 +358,7 @@ export function PillBarSample({ animated }: { animated: boolean }) {
     <Section
       id="pill-bar"
       title="PillBar"
+      unframed
       note="A floating pill bar at the foot of a narrow screen for two to four steps of one flow, with optional rolling counts and a round trailing action button. On very narrow widths icons hide automatically so labels never clip."
     >
       <Row label="in a phone frame">
@@ -439,6 +441,7 @@ export function SheetPileSample({ animated }: { animated: boolean }) {
     <Section
       id="sheet-pile"
       title="SheetPile"
+      unframed
       note="Two to four pages of one mobile flow: one sheet is open and the others wait stacked at the foot with their title, one-line summary and count. Tapping a stacked head (or swiping sideways when `swipe` is on) raises that sheet on the spring."
     >
       <Row label="stacked sheets">

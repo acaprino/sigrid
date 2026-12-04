@@ -21,11 +21,13 @@ import { Button } from '../primitives/button'
 import { Checkbox } from '../primitives/checkbox'
 import { Input } from '../primitives/input'
 import { useEntrance } from '../internal/motion'
+import { resolveFieldVariant, useFieldRow } from '../internal/field-group'
 import { PresentOverlayPortal } from '../internal/portal'
 import { NARROW, useMedia } from '../internal/media'
 import { cn } from '../lib/utils'
 import { FOCUS_FIELD } from '../lib/focus'
-import { FIELD_HOVER, FIELD_OFF, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET } from '../lib/field'
+import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET, type FieldVariant } from '../lib/field'
+import { PHONE_SHEET_POSITIONER, PHONE_SHEET_SURFACE } from '../lib/rows'
 
 const DEFAULT_LOCALE = 'en-US'
 const longDates = new Map<string, Intl.DateTimeFormat>()
@@ -53,7 +55,7 @@ function parseDay(value: string | null | undefined): CalendarDate | null {
 const dayText = (day: CalendarDate, locale: string = DEFAULT_LOCALE) => longDate(locale).format(new Date(day.year, day.month - 1, day.day))
 
 // Base layout and interaction of the calendar button (same height and touch-area rule as `Select`).
-const TRIGGER_BASE = cn('touch-area flex w-full min-w-0 items-center gap-2 px-(--pad-sm) py-1 text-start active:bg-ink/6', FIELD_TEXT, FIELD_OFF, FOCUS_FIELD, 'not-aria-invalid:data-[state=open]:border-ring')
+const TRIGGER_BASE = cn('touch-area flex w-full min-w-0 items-center gap-2 px-(--pad-sm) py-1 active:bg-ink/6', FIELD_TEXT, FIELD_OFF, FOCUS_FIELD, 'not-aria-invalid:data-[state=open]:border-ring')
 
 // The button is named by the field's `<label>`: Ark's own name for it («Open calendar») would replace that.
 const NO_TRIGGER_NAME = () => undefined as unknown as string
@@ -69,20 +71,7 @@ function revealDateFocus({ currentTarget: card, target }: React.FocusEvent<HTMLD
   else if (focused.bottom > bottom) card.scrollTop += focused.bottom - bottom
 }
 
-// On a phone (narrow and with a finger, as `usePhone`) the card is a sheet at the bottom of the window, not a card under
-// the field: there the calendar is taller than what is left under the field, and it would end below the window. The
-// positioner (Ark writes its place inline, hence the `!`) takes the bottom edge and dims the page behind it with the
-// one backdrop (`BACKDROP`); a tap on the dimmed page is a tap outside the card, so it closes. The card takes the
-// whole width, with the calendar in the middle, and leaves room for the home indicator with the most the device keeps
-// at the foot (`--safe-area-max-inset-bottom`, as the frame's foot does): the live inset changes while the page scrolls.
-const PHONE_SHEET = cn(
-  'max-md:pointer-coarse:fixed! max-md:pointer-coarse:inset-x-0! max-md:pointer-coarse:top-auto! max-md:pointer-coarse:bottom-0! max-md:pointer-coarse:transform-none!',
-  // `bg-drop/40` is `BACKDROP` (internal/overlay.ts), written out: a class built from a constant is not compiled.
-  "max-md:pointer-coarse:before:fixed max-md:pointer-coarse:before:inset-0 max-md:pointer-coarse:before:-z-10 max-md:pointer-coarse:before:bg-drop/40 max-md:pointer-coarse:before:content-['']",
-)
-// design-check-ignore-next-line dimension-value: 85% of host-measured --app-height, matching bottom Sheet height cap
-const PHONE_SHEET_CARD =
-  'max-md:pointer-coarse:max-h-[calc(var(--app-height)*0.85)] max-md:pointer-coarse:w-full max-md:pointer-coarse:max-w-none max-md:pointer-coarse:rounded-b-none max-md:pointer-coarse:pb-(--safe-area-max-inset-bottom) max-md:pointer-coarse:[&>[data-slot=calendar]]:mx-auto'
+const PHONE_SHEET_CARD = cn(PHONE_SHEET_SURFACE, 'max-md:pointer-coarse:[&>[data-slot=calendar]]:mx-auto')
 
 /** A quick choice above the calendar, as the card takes it: one day, or the two ends of a range. */
 type ShellPick = { label: string; days: readonly CalendarDate[] }
@@ -119,11 +108,17 @@ type FieldShellProps = DateTriggerProps & {
   disabled?: boolean | undefined
   locale?: string | undefined
   size?: 'sm' | 'default' | undefined
-  variant?: 'outline' | 'quiet' | undefined
+  variant?: FieldVariant | undefined
+  hideIcon?: boolean | undefined
   children: React.ReactNode
 }
 
-function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange, picks, months = 1, closeOnSelect, onOpen, onPressSelected, animated, min, max, disabled, locale = DEFAULT_LOCALE, size = 'default', variant = 'outline', children, required, 'aria-describedby': describedBy, ...aria }: FieldShellProps) {
+function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange, picks, months = 1, closeOnSelect, onOpen, onPressSelected, animated, min, max, disabled, locale = DEFAULT_LOCALE, size = 'default', variant, hideIcon, children, required, 'aria-describedby': describedBy, ...aria }: FieldShellProps) {
+  const row = useFieldRow()
+  const resolvedVariant = resolveFieldVariant(variant, row)
+  const inlineRow = row?.inRow === true && row.layout === 'inline'
+  const showIcon = !(hideIcon ?? row?.hasIcon === true)
+  const surface = resolvedVariant === 'quiet' ? PICKER_QUIET : resolvedVariant === 'soft' ? FIELD_SOFT : FIELD_SURFACE
   const toolkit = useWords()
   const narrow = useMedia(NARROW)
   const numOfMonths = months === 2 && !narrow ? 2 : 1
@@ -188,23 +183,25 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
       <DatePicker.Control ref={control} className={size === 'sm' ? 'inline-flex max-w-full min-w-0' : 'w-full min-w-0'}>
         <DatePicker.Trigger
           data-slot="date-field"
-          data-variant={variant === 'quiet' ? variant : undefined}
+          data-variant={resolvedVariant !== 'outline' ? resolvedVariant : undefined}
           className={cn(
             TRIGGER_BASE,
-            variant === 'quiet' ? PICKER_QUIET : FIELD_SURFACE,
-            variant !== 'quiet' && FIELD_HOVER,
-            size === 'sm' ? 'h-(--control-sm) w-auto' : 'h-(--control-md)',
+            inlineRow ? (row?.quietGroup ? 'justify-end pe-0 text-end' : 'justify-end pe-(--pad-xs) text-end') : 'text-start',
+            surface,
+            resolvedVariant === 'outline' && FIELD_HOVER,
+            size === 'sm' ? cn(FIELD_HEIGHT_SM, 'w-auto') : FIELD_HEIGHT,
           )}
           aria-describedby={description}
           {...aria}
         >
-          <Icon name="date" className="size-4 text-ink-soft" />
-          <span className={cn('truncate', text ? undefined : 'text-ink-soft')}>{text ?? placeholder}</span>
+          {showIcon ? <Icon name="date" className="size-4 shrink-0 text-ink-soft" /> : null}
+          <span className={cn('truncate', text ? undefined : 'text-ink-mute')}>{text ?? placeholder}</span>
+          {inlineRow && !showIcon ? <Icon name="chevronDown" aria-hidden="true" className="size-4 shrink-0 text-ink-mute" /> : null}
         </DatePicker.Trigger>
         {required ? <span id={requirement} hidden>{toolkit.common.required ?? DEFAULT_WORDS.common.required}</span> : null}
       </DatePicker.Control>
       <PresentOverlayPortal>
-        <DatePicker.Positioner data-slot="date-field-positioner" className={PHONE_SHEET}>
+        <DatePicker.Positioner data-slot="date-field-positioner" className={PHONE_SHEET_POSITIONER}>
           <DatePicker.Content
             ref={entered}
             data-slot="date-field-content"
@@ -372,18 +369,20 @@ export type DateFieldProps = DateTriggerProps & {
   picks?: readonly DatePick[] | undefined
   /** Compact inline button (`sm`, `--control-sm`) or default full-width field (`default`, `--control-md`). */
   size?: 'sm' | 'default' | undefined
-  /** `outline` (the default): the field's border. `quiet`: borderless at rest with a quiet fill on hover, for inline rows and toolbars. */
-  variant?: 'outline' | 'quiet' | undefined
+  /** `outline` (default): 3:1 border. `soft`: light borderless fill (`bg-ink/6`). `quiet`: borderless transparent (automatic inside `FieldRow`). */
+  variant?: FieldVariant | undefined
+  /** Hide the leading calendar icon inside the button (automatic when a surrounding `FieldRow` already shows an icon). */
+  hideIcon?: boolean | undefined
 }
 
 /** A local date (a due date, a birthday): a click or Enter on a day chooses it and closes. */
 // The card has no button that removes the date (the owner's decision of 2026-11-22: a calendar is there to give a
 // date). A form whose date may be empty offers that beside the field, and calls `onChange(null)` itself.
-export function DateField({ id, value, onChange, animated, placeholder, min, max, disabled, locale, picks, size, variant, words: _words, ...trigger }: DateFieldProps) {
+export function DateField({ id, value, onChange, animated, placeholder, min, max, disabled, locale, picks, size, variant, hideIcon, words: _words, ...trigger }: DateFieldProps) {
   const toolkit = useWords()
   const selected = parseDay(value)
   return (
-    <FieldShell {...trigger} id={id} text={selected ? dayText(selected, locale) : null} placeholder={placeholder ?? toolkit.date.noDate} selected={selected} onSelect={(day) => onChange(day.toString())} picks={shellPicks(picks)} closeOnSelect animated={animated} min={min} max={max} disabled={disabled} locale={locale} size={size} variant={variant}>
+    <FieldShell {...trigger} id={id} text={selected ? dayText(selected, locale) : null} placeholder={placeholder ?? toolkit.date.noDate} selected={selected} onSelect={(day) => onChange(day.toString())} picks={shellPicks(picks)} closeOnSelect animated={animated} min={min} max={max} disabled={disabled} locale={locale} size={size} variant={variant} hideIcon={hideIcon}>
       {null}
     </FieldShell>
   )
@@ -417,7 +416,7 @@ function rangeText(first: CalendarDate, last: CalendarDate, locale: string = DEF
  * the days between take the selection tint. The two clicks may come in either order, and on the same day for a range
  * of one day. The caller hears of a range only when it has both ends.
  */
-export function DateRangeField({ id, value, onChange, animated, placeholder, min, max, disabled, locale, picks, months = 1, size, variant, ...trigger }: DateRangeFieldProps) {
+export function DateRangeField({ id, value, onChange, animated, placeholder, min, max, disabled, locale, picks, months = 1, size, variant, hideIcon, ...trigger }: DateRangeFieldProps) {
   const toolkit = useWords()
   const start = parseDay(value?.start)
   const end = parseDay(value?.end)
@@ -442,6 +441,7 @@ export function DateRangeField({ id, value, onChange, animated, placeholder, min
       locale={locale}
       size={size}
       variant={variant}
+      hideIcon={hideIcon}
     >
       {null}
     </FieldShell>
@@ -468,7 +468,7 @@ export type DateTimeFieldProps = DateFieldProps
  * checkbox starts on if the time is not the default one. A half-typed time (the empty field while writing) never enters
  * the value: the last valid one stays. «Done» or Esc closes.
  */
-export function DateTimeField({ id, value, onChange, animated, placeholder, min, max, disabled, locale, words, picks, size, variant, ...trigger }: DateTimeFieldProps) {
+export function DateTimeField({ id, value, onChange, animated, placeholder, min, max, disabled, locale, words, picks, size, variant, hideIcon, ...trigger }: DateTimeFieldProps) {
   const toolkit = useWords()
   const current = splitDateTime(value)
   // `time` is always a valid time; `typed` is what is seen in the field while writing.
@@ -507,6 +507,7 @@ export function DateTimeField({ id, value, onChange, animated, placeholder, min,
       locale={locale}
       size={size}
       variant={variant}
+      hideIcon={hideIcon}
     >
       <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-2.5">
         <Checkbox
@@ -532,6 +533,7 @@ export function DateTimeField({ id, value, onChange, animated, placeholder, min,
         </label>
         <Input
           id={timeId}
+          variant="outline"
           type="time"
           step={60}
           value={typed}

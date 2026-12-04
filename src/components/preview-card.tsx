@@ -31,7 +31,7 @@ export type PreviewCardProps = Omit<LayoutAttributes, "title"> & {
 }
 
 const FOOTER_BASE = "flex min-h-(--control-md) w-full min-w-0 items-center justify-between gap-2 border-t border-line px-3 py-2 text-start text-sm leading-5 font-medium text-ink pointer-coarse:min-h-11"
-const FOOTER_INTERACTIVE = "hover:bg-ink/4 active:bg-ink/7 outline-hidden before:absolute before:inset-0 before:rounded-lg focus-visible:before:outline-2 focus-visible:before:-outline-offset-2 focus-visible:before:outline-ring focus-visible:before:outline-solid"
+const FOOTER_INTERACTIVE = "hover:bg-ink/4 active:bg-ink/7 outline-hidden before:absolute before:inset-0 before:rounded-[inherit] focus-visible:before:outline-2 focus-visible:before:-outline-offset-2 focus-visible:before:outline-ring focus-visible:before:outline-solid"
 
 /** A raised card pairing a centered visual preview with a hairline-separated title row. */
 function PreviewCard({ title, description, preview, href, onClick, linkId, previewId, as = "div", ...props }: PreviewCardProps) {

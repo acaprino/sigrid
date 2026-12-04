@@ -91,17 +91,21 @@ export function useCloseFocus(open: boolean, onCloseAutoFocus: DialogProps['onCl
 /** Modal window on a raised surface: a name to change, a profile, confirmations. */
 export function Dialog({ open, onOpenChange, title, description, children, footer, restoreFocusTo, onCloseAutoFocus, drawer = false, width, animated }: DialogProps) {
   const finalFocus = useCloseFocus(open, onCloseAutoFocus, restoreFocusTo)
+  // Keep the last open content during close animations when callers clear title/children/footer as `open` turns false.
+  const snapshot = useRef({ title, description, children, footer })
+  if (open) snapshot.current = { title, description, children, footer }
+  const shown = open ? { title, description, children, footer } : snapshot.current
   // The sheet gives focus back by itself to whoever had it before it opened.
   if (drawer) return (
     <Sheet open={open} onOpenChange={(next) => onOpenChange(next)}>
       <SheetContent side="right" cover animated={animated} className={cn('gap-5 overflow-hidden p-6 sm:max-w-xl', SHEET_TOASTS_ROOM)} onCloseAutoFocus={restoreFocus(onCloseAutoFocus, restoreFocusTo)}>
         <SheetHeader className="shrink-0 p-0 pe-6">
-          <SheetTitle>{title}</SheetTitle>
-          {description ? <SheetDescription>{description}</SheetDescription> : null}
+          <SheetTitle>{shown.title}</SheetTitle>
+          {shown.description ? <SheetDescription>{shown.description}</SheetDescription> : null}
         </SheetHeader>
         {/* The room of a focus ring drawn outside its control (2px, offset 2px): a scrolling box would cut it off at its edges. */}
-        <div className="relative -m-1 min-h-0 flex-1 overflow-y-auto overscroll-contain p-1">{children}</div>
-        {footer ? <SheetFooter className="shrink-0 flex-row flex-wrap justify-end p-0">{footer}</SheetFooter> : null}
+        <div className="relative -m-1 min-h-0 flex-1 overflow-y-auto overscroll-contain p-1">{shown.children}</div>
+        {shown.footer ? <SheetFooter className="shrink-0 flex-row flex-wrap justify-end p-0">{shown.footer}</SheetFooter> : null}
       </SheetContent>
     </Sheet>
   )
@@ -109,11 +113,11 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
     <DialogRoot open={open} onOpenChange={(next) => onOpenChange(next)}>
       <DialogContent animated={animated} width={width} finalFocus={finalFocus}>
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          {description ? <DialogDescription>{description}</DialogDescription> : null}
+          <DialogTitle>{shown.title}</DialogTitle>
+          {shown.description ? <DialogDescription>{shown.description}</DialogDescription> : null}
         </DialogHeader>
-        {children}
-        {footer ? <DialogFooter>{footer}</DialogFooter> : null}
+        {shown.children}
+        {shown.footer ? <DialogFooter>{shown.footer}</DialogFooter> : null}
       </DialogContent>
     </DialogRoot>
   )

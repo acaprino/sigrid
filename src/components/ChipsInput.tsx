@@ -23,10 +23,11 @@ import { Badge } from '../primitives/badge'
 import { Tooltip } from '../primitives/tooltip'
 import { cn } from '../lib/utils'
 import { useEntrance, useMotionAllowed } from '../internal/motion'
+import { resolveFieldVariant, useFieldRow } from '../internal/field-group'
 import { PresentOverlayPortal } from '../internal/portal'
 import { useStagger } from '../internal/stagger'
 import { FOCUS_RING, FOCUS_WITHIN_FIELD } from '../lib/focus'
-import { FIELD_HOVER_DATA, FIELD_SURFACE, FIELD_TEXT } from '../lib/field'
+import { FIELD_HOVER_DATA, FIELD_SOFT_DATA, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET_DATA, type FieldVariant } from '../lib/field'
 import { LIST_CARD, LIST_ROW } from '../lib/rows'
 import { TAG_PILL, tagColorAttrs } from '../internal/tag-color'
 import { useWords, type Words } from '../words'
@@ -73,6 +74,8 @@ export type ChipsInputProps = {
   dot?: boolean | undefined
   /** The list of suggestions enters with a movement, as a select's does. Absent: as `MotionProvider` says. */
   animated?: boolean | undefined
+  /** `outline` (default): 3:1 border. `soft`: light borderless fill (`bg-ink/6`). `quiet`: borderless transparent (automatic inside `FieldRow`). */
+  variant?: FieldVariant | undefined
 }
 
 const COMMA = [','] as const
@@ -118,7 +121,11 @@ function tagWords(words: Words, display?: (value: string) => string): NonNullabl
 type Typed = { set: (text: string) => void }
 type FieldState = Pick<ChipsInputProps, 'aria-label' | 'aria-describedby' | 'aria-invalid' | 'required'>
 
-function Box({ value, onChange, typed, display, invalid, field, split, dot = true, animated }: Pick<ChipsInputProps, 'value' | 'onChange' | 'display' | 'invalid' | 'dot' | 'animated'> & { field: FieldState; typed?: Typed | undefined; split: RegExp }) {
+function Box({ value, onChange, typed, display, invalid, field, split, dot = true, animated, variant }: Pick<ChipsInputProps, 'value' | 'onChange' | 'display' | 'invalid' | 'dot' | 'animated' | 'variant'> & { field: FieldState; typed?: Typed | undefined; split: RegExp }) {
+  const row = useFieldRow()
+  const resolvedVariant = resolveFieldVariant(variant, row)
+  const stackRow = row?.inRow === true && row.layout === 'stack'
+  const surface = resolvedVariant === 'quiet' ? PICKER_QUIET_DATA : resolvedVariant === 'soft' ? FIELD_SOFT_DATA : cn(FIELD_SURFACE, FIELD_HOVER_DATA)
   const tags = useTagsInputContext()
   const words = useWords().labels
   const removeName = words.remove
@@ -193,8 +200,19 @@ function Box({ value, onChange, typed, display, invalid, field, split, dot = tru
     />
   )
   return (
-    // design-check-ignore-next-line dimension-value: Park's md tags-input padding (5px), so a row of 28px chips with the 1px border makes a 40px field; with the density it is half of what the control height leaves (30px: the chip and the two borders)
-    <TagsInput.Control ref={setControl} data-slot="chips-control" data-entering={(allowed && shown) || undefined} className={cn(FIELD_SURFACE, 'flex min-h-(--control-md) w-full flex-wrap items-center gap-1.5 px-1.5 py-[calc((var(--control-md)_-_30px)/2)]', FIELD_HOVER_DATA, FOCUS_WITHIN_FIELD)}>
+    <TagsInput.Control
+      ref={setControl}
+      data-slot="chips-control"
+      data-variant={resolvedVariant !== 'outline' ? resolvedVariant : undefined}
+      data-entering={(allowed && shown) || undefined}
+      className={cn(
+        surface,
+        // design-check-ignore-next-line dimension-value: Park's md tags-input padding (5px), so a row of 28px chips with the 1px border makes a 40px field; with the density it is half of what the control height leaves (30px: the chip and the two borders)
+        'flex min-h-(--control-md) w-full flex-wrap items-center gap-1.5 px-1.5 py-[calc((var(--control-md)_-_30px)/2)] pointer-coarse:min-h-11 pointer-coarse:py-1.5',
+        stackRow && (row?.quietGroup ? 'px-0' : 'px-2'),
+        FOCUS_WITHIN_FIELD,
+      )}
+    >
       {value.map((tag, index) => {
         const name = display?.(tag) ?? tag
         const wrong = invalid?.(tag) === true
@@ -237,7 +255,7 @@ function Box({ value, onChange, typed, display, invalid, field, split, dot = tru
  * A list of labels as chips with an input: add with Enter or comma (also by pasting «a, b, c» or by leaving the
  * input), remove with the chip's button, and with Backspace on an empty input the last one is removed.
  */
-export function ChipsInput({ id: givenId, value, onChange, placeholder, suggestions, onQuery, suggestionsLabel, display, invalid, separators, dot, animated, ...field }: ChipsInputProps) {
+export function ChipsInput({ id: givenId, value, onChange, placeholder, suggestions, onQuery, suggestionsLabel, display, invalid, separators, dot, animated, variant, ...field }: ChipsInputProps) {
   const generatedId = useId()
   const id = givenId ?? generatedId
   const ids = useMemo(() => ({ input: id }), [id])
@@ -247,7 +265,7 @@ export function ChipsInput({ id: givenId, value, onChange, placeholder, suggesti
   const separatorsKey = separators?.join('\n')
   // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the content, not on the array's identity
   const split = useMemo(() => separatorPattern(separators), [separatorsKey])
-  if (suggestions !== undefined) return <SuggestingChips id={id} value={value} onChange={onChange} placeholder={placeholder} suggestions={suggestions} onQuery={onQuery} suggestionsLabel={suggestionsLabel} display={display} invalid={invalid} field={field} fieldInvalid={fieldInvalid} dot={dot} animated={animated} split={split} />
+  if (suggestions !== undefined) return <SuggestingChips id={id} value={value} onChange={onChange} placeholder={placeholder} suggestions={suggestions} onQuery={onQuery} suggestionsLabel={suggestionsLabel} display={display} invalid={invalid} field={field} fieldInvalid={fieldInvalid} dot={dot} animated={animated} variant={variant} split={split} />
   return (
     <TagsInput.Root
       ids={ids}
@@ -264,7 +282,7 @@ export function ChipsInput({ id: givenId, value, onChange, placeholder, suggesti
       {...(placeholder === undefined ? {} : { placeholder })}
       className="min-w-0"
     >
-      <Box value={value} onChange={onChange} display={display} invalid={invalid} field={field} dot={dot} split={split} animated={animated} />
+      <Box value={value} onChange={onChange} display={display} invalid={invalid} field={field} dot={dot} split={split} animated={animated} variant={variant} />
     </TagsInput.Root>
   )
 }
@@ -272,7 +290,7 @@ export function ChipsInput({ id: givenId, value, onChange, placeholder, suggesti
 const POSITIONING = { placement: 'bottom-start', sameWidth: true, gutter: 4, overflowPadding: 8, strategy: 'fixed' } as const
 
 /** The labels field with a list of suggestions under it: the two Ark machines share the text box and what is typed. */
-function SuggestingChips({ id, value, onChange, placeholder, suggestions, onQuery, suggestionsLabel, display, invalid, field, fieldInvalid, dot, split, animated }: Omit<ChipsInputProps, keyof FieldState | 'id' | 'placeholder' | 'suggestions' | 'separators'> & { id: string; placeholder: string | undefined; suggestions: readonly string[]; field: FieldState; fieldInvalid: boolean; split: RegExp }) {
+function SuggestingChips({ id, value, onChange, placeholder, suggestions, onQuery, suggestionsLabel, display, invalid, field, fieldInvalid, dot, split, animated, variant }: Omit<ChipsInputProps, keyof FieldState | 'id' | 'placeholder' | 'suggestions' | 'separators'> & { id: string; placeholder: string | undefined; suggestions: readonly string[]; field: FieldState; fieldInvalid: boolean; split: RegExp }) {
   // The list comes from the side of the field it is under, as a select's and a menu's do.
   const enter = useEntrance<HTMLDivElement>(animated, (motion, el) => motion.enterPopup(el, el.ownerDocument.getElementById(id)))
   const ids = useMemo(() => ({ input: id }), [id])
@@ -346,7 +364,7 @@ function SuggestingChips({ id, value, onChange, placeholder, suggestions, onQuer
         className="min-w-0"
       >
         <Combobox.Control>
-          <Box value={value} onChange={onChange} typed={typed} display={display} invalid={invalid} field={field} dot={dot} split={split} animated={animated} />
+          <Box value={value} onChange={onChange} typed={typed} display={display} invalid={invalid} field={field} dot={dot} split={split} animated={animated} variant={variant} />
         </Combobox.Control>
       </TagsInput.Root>
       {/* The list exists whenever Ark has it open, hidden while nothing matches: Ark attaches its Esc and its

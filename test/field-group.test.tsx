@@ -1,0 +1,183 @@
+// Grouped inset form rows (`FieldGroup` + `FieldRow`), light/borderless field variants (`soft` / `quiet`),
+// coarse-pointer 44px height parity across pickers, and phone bottom-sheet positioning.
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { describe, expect, test } from 'vitest'
+import { ChipsInput, Combobox, DateField, FieldDefaults, FieldGroup, FieldRow, FormField, InputGroup, SearchableSelect } from '../src/components'
+import { Card, Icon, Input, Select, Textarea } from '../src/primitives'
+import { surfaceConflicts } from '../src/internal/surfaces'
+
+const OPTIONS = [
+  { value: 'inbox', label: 'Inbox' },
+  { value: 'work', label: 'Work' },
+]
+
+describe('FieldGroup and FieldRow', () => {
+  test('wires labels, alerts, quiet defaults, explicit variant overrides, and icon deduplication', () => {
+    render(
+      <FieldGroup label="Schedule">
+        <FieldRow label="Title" required error="Title is required">
+          <Input defaultValue="" />
+        </FieldRow>
+        <FieldRow label="Place" icon={<Icon name="inbox" />}>
+          <Select options={OPTIONS} value="inbox" onValueChange={() => {}} />
+        </FieldRow>
+        <FieldRow label="Due date" icon={<Icon name="date" />}>
+          <DateField value="2026-12-08" onChange={() => {}} />
+        </FieldRow>
+        <FieldRow label="Explicit outline">
+          <Input variant="outline" defaultValue="Kept" />
+        </FieldRow>
+        <FieldRow label="Notes" layout="stack" help="Markdown is supported.">
+          <Textarea defaultValue="Hello" />
+        </FieldRow>
+      </FieldGroup>,
+    )
+
+    const group = screen.getByRole('group', { name: 'Schedule' })
+    expect(group.getAttribute('data-slot')).toBe('field-group')
+
+    const title = screen.getByRole('textbox', { name: 'Title' })
+    const alert = screen.getByRole('alert')
+    expect(alert.textContent).toBe('Title is required')
+    expect(title.getAttribute('aria-invalid')).toBe('true')
+    expect(title.getAttribute('aria-describedby')).toBe(alert.id)
+    expect(title.getAttribute('data-variant')).toBe('quiet')
+
+    const place = screen.getByRole('combobox', { name: 'Place' })
+    expect(place.getAttribute('data-variant')).toBe('quiet')
+
+    // DateField inside a row with an icon suppresses its duplicate leading calendar icon and shows a chevron instead.
+    const due = screen.getByRole('button', { name: 'Due date' })
+    expect(due.getAttribute('data-variant')).toBe('quiet')
+    expect(due.querySelectorAll('svg').length).toBe(1)
+
+    const explicit = screen.getByRole('textbox', { name: 'Explicit outline' })
+    expect(explicit.getAttribute('data-variant')).toBeNull()
+
+    const notes = screen.getByRole('textbox', { name: 'Notes' })
+    expect(notes.getAttribute('data-variant')).toBe('quiet')
+    expect(notes.getAttribute('aria-describedby')).toBeTruthy()
+  })
+
+  test('supports soft and quiet variants across all fields and unifies 44px coarse-pointer height on pickers', () => {
+    render(
+      <div>
+        <Input aria-label="Soft input" variant="soft" />
+        <Textarea aria-label="Soft notes" variant="soft" />
+        <Select aria-label="Soft select" variant="soft" options={OPTIONS} value="inbox" onValueChange={() => {}} />
+        <SearchableSelect aria-label="Soft search" variant="soft" options={OPTIONS} value="inbox" onValueChange={() => {}} />
+        <DateField aria-label="Soft date" variant="soft" value="2026-12-08" onChange={() => {}} />
+        <Combobox aria-label="Soft combo" variant="soft" options={OPTIONS} value="inbox" onValueChange={() => {}} />
+        <ChipsInput aria-label="Soft labels" variant="soft" value={['Design']} onChange={() => {}} />
+        <InputGroup aria-label="Soft group" variant="soft" />
+      </div>,
+    )
+
+    const softControls: HTMLElement[] = [
+      screen.getByRole('textbox', { name: 'Soft input' }),
+      screen.getByRole('textbox', { name: 'Soft notes' }),
+      screen.getByRole('combobox', { name: 'Soft select' }),
+      screen.getByRole('button', { name: 'Soft search' }),
+      screen.getByRole('button', { name: 'Soft date' }),
+      screen.getByRole('combobox', { name: 'Soft combo' }),
+    ]
+    for (const el of softControls) {
+      expect(el.getAttribute('data-variant')).toBe('soft')
+      expect(el.className).toContain('bg-ink/6')
+      expect(el.className).toContain('border-transparent')
+    }
+
+    // All single-line pickers share 44px touch height parity with Input and Combobox.
+    for (const picker of [
+      screen.getByRole('combobox', { name: 'Soft select' }),
+      screen.getByRole('button', { name: 'Soft search' }),
+      screen.getByRole('button', { name: 'Soft date' }),
+      screen.getByRole('combobox', { name: 'Soft combo' }),
+    ]) {
+      expect(picker.className).toContain('pointer-coarse:min-h-11')
+    }
+
+    const chipsBox = screen.getByRole('textbox', { name: 'Soft labels' }).parentElement!
+    expect(chipsBox.getAttribute('data-variant')).toBe('soft')
+    expect(chipsBox.className).toContain('pointer-coarse:min-h-11')
+
+    const groupWrapper = screen.getByRole('textbox', { name: 'Soft group' }).parentElement!
+    expect(groupWrapper.getAttribute('data-variant')).toBe('soft')
+    expect(groupWrapper.className).toContain('bg-ink/6')
+  })
+
+  test('Select and SearchableSelect mount phone bottom-sheet positioners and keep popup search input outlined inside FieldRow', async () => {
+    render(
+      <FieldGroup label="Pickers">
+        <FieldRow label="Project">
+          <SearchableSelect options={OPTIONS} value="inbox" onValueChange={() => {}} />
+        </FieldRow>
+        <FieldRow label="Repeat">
+          <Select options={OPTIONS} value="inbox" onValueChange={() => {}} />
+        </FieldRow>
+      </FieldGroup>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Project' }))
+    const searchInput = await screen.findByRole('combobox', { name: 'Search options' })
+    // Popup search box explicitly keeps outline styling even though SearchableSelect lives inside FieldRow.
+    expect(searchInput.getAttribute('data-variant')).toBeNull()
+    expect(searchInput.className).toContain('border-input')
+    const searchContent = screen.getByRole('listbox').closest('[data-slot="searchable-select-content"]')!
+    expect(searchContent.parentElement?.className).toContain('max-md:pointer-coarse:bottom-0!')
+    expect(searchContent.className).toContain('max-md:pointer-coarse:w-full!')
+
+    fireEvent.keyDown(searchInput, { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull())
+
+    fireEvent.click(screen.getByRole('combobox', { name: 'Repeat' }))
+    const selectListbox = await screen.findByRole('listbox')
+    expect(selectListbox.parentElement?.className).toContain('max-md:pointer-coarse:bottom-0!')
+    expect(selectListbox.className).toContain('max-md:pointer-coarse:w-full!')
+  })
+
+  test('FieldGroup variant="quiet" renders flush without a card inside Card, and FieldDefaults + FormField variant cascade with local overrides', () => {
+    render(
+      <div>
+        <Card>
+          <FieldGroup variant="quiet" label="Quiet metadata">
+            <FieldRow label="Place">
+              <Select options={OPTIONS} value="inbox" onValueChange={() => {}} />
+            </FieldRow>
+            <FieldRow label="Notes" layout="stack">
+              <Textarea defaultValue="Flush note" />
+            </FieldRow>
+          </FieldGroup>
+        </Card>
+        <FieldDefaults variant="quiet">
+          <FormField label="Inherited quiet">
+            <Input defaultValue="A" />
+          </FormField>
+          <FormField label="FormField soft" variant="soft">
+            <Select options={OPTIONS} value="inbox" onValueChange={() => {}} />
+          </FormField>
+          <FormField label="Explicit outline">
+            <Input variant="outline" defaultValue="B" />
+          </FormField>
+        </FieldDefaults>
+      </div>,
+    )
+
+    const quietGroup = screen.getByRole('group', { name: 'Quiet metadata' })
+    expect(quietGroup.getAttribute('data-variant')).toBe('quiet')
+    expect(quietGroup.className).toContain('bg-transparent')
+    expect(quietGroup.className).not.toContain('shadow-xs')
+    expect(surfaceConflicts()).toEqual([])
+
+    const quietSelect = screen.getByRole('combobox', { name: 'Place' })
+    expect(quietSelect.getAttribute('data-variant')).toBe('quiet')
+    expect(quietSelect.className).toContain('pe-0')
+
+    const flushNotes = screen.getByRole('textbox', { name: 'Notes' })
+    expect(flushNotes.className).toContain('px-0')
+
+    expect(screen.getByRole('textbox', { name: 'Inherited quiet' }).getAttribute('data-variant')).toBe('quiet')
+    expect(screen.getByRole('combobox', { name: 'FormField soft' }).getAttribute('data-variant')).toBe('soft')
+    expect(screen.getByRole('textbox', { name: 'Explicit outline' }).getAttribute('data-variant')).toBeNull()
+  })
+})
