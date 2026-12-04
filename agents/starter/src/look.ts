@@ -1,0 +1,38 @@
+// The look of the app and where the person's choices are kept: constants, read by the entry file (which puts them on
+// the page before the first paint) and by the app (which offers the choices). Change the values here, nowhere else.
+import { colorTheme, presetTone, type DensityId, type FontId, type HeadingWeight } from '@acaprino/sigrid'
+import type { SchemeCommandsOptions } from '@acaprino/sigrid/assemblies'
+
+/** The name of the app: its bar, its window, the keys its choices are kept under. */
+export const APP = { id: 'sigrid-app', name: 'Sigrid app' }
+
+/**
+ * The colours: one colour of the app's own, from which the engine works out every token in light and in dark, and the
+ * spot (`quiet`, `balanced`, `loud`, a colour, or `none`) for what asks for attention now. To see what a colour gives
+ * before choosing it, give it to `npx --no sigrid-colors`. `shape` is the corners: `sharp`, `soft` or `round`.
+ * The tone `balanced` keeps the colour as it is written; without it the default tone, vivid, draws it more saturated.
+ */
+export const LOOK: SchemeCommandsOptions = {
+  theme: {
+    // design-check-ignore-next-line color-value: the app's own colour, the one value the theme engine starts from
+    ...colorTheme({ id: APP.id, label: APP.name, color: '#3f6dd7', spot: 'balanced' }),
+    shape: 'soft',
+  },
+  tone: presetTone('balanced'),
+  storageKey: `${APP.id}.scheme`,
+}
+
+/** The measures of controls and rows: `compact`, `normal` or `large`. */
+export const DENSITY: DensityId = 'normal'
+
+/**
+ * The type: the font of the interface and, if the titles have another, theirs with its weight (400, 500 or 600).
+ * `plex` and `inter` come with the toolkit (`fonts.css`); any other id of `FONTS` is drawn only where the app brings
+ * its files, and falls back along its stack where it does not.
+ */
+export const FONT: FontId = 'plex'
+export const HEADING: { font: FontId; weight: HeadingWeight } | null = null
+
+/** Motion and sound are the person's choice, kept between visits under these keys. Both start off. */
+export const MOTION = { storageKey: `${APP.id}.motion`, defaultEnabled: false }
+export const SOUND = `${APP.id}.sound`

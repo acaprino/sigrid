@@ -64,7 +64,8 @@ On a phone, give the page `<meta name="viewport" content="width=device-width, in
 and put `AppShell` in it as it is: the frame is as tall as what is seen and keeps clear of the notch and the gesture
 bar by itself, so no `h-dvh`, `h-screen` or `100vh` goes around it (`docs/mobile.md`, «Heights and orientation»).
 
-To depend on a published version instead of a checkout, see [Use a release](#use-a-release) below.
+To depend on a published version instead of a checkout, see [Use a release](#use-a-release) below. To start a new
+app with all of this already in place, see `sigrid-new` in [For coding agents](#for-coding-agents).
 
 **From 5.x to 6.** What draws is no longer exported by the main entry: each name is imported from the entry of its
 level (`/primitives`, `/components`, `/layout`, `/assemblies`), and `@acaprino/sigrid` keeps what does not draw
@@ -1353,9 +1354,21 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
 The package is ready for a coding agent (Claude Code and others) that builds an app with it. What the agent needs
 comes with the package, at the version the app has installed, and most of it is written from the code:
 
-- `AGENTS.md`: how to build a screen with the toolkit, the rules an agent breaks most often, the check to run.
+- `AGENTS.md`: how to start an app, how to set its look (colours, type, density, motion, sounds), how to build a
+  screen with the toolkit, the rules an agent breaks most often, the two checks to run.
   `llms.txt` is the index of what to read.
-- `agents/catalog.json`: every component of every entry, with the props the toolkit declares and their comments.
+- `sigrid-new`: a new app from nothing, ready to run and to be checked. `npx --no sigrid-new ../my-app --name "My app"
+  --color '#00857a'` from a project that has the toolkit, or
+  `npx --yes --package <the URL of a release's .tgz> sigrid-new my-app` from nothing, writes `agents/starter`: the look
+  in one file (`src/look.ts`), the frame with two places, the commands and their palette, light and dark, motion and
+  sound as the person's choice, Undo in a notice, `npm run check` and `npm run look` set up, and an `AGENTS.md` with a
+  `CLAUDE.md` that send the agent that opens the folder to the toolkit's instructions. The app editor's export is the
+  same project around the app laid out there.
+- `sigrid-catalog`: one name looked up in the catalogue. `npx --no sigrid-catalog Button applyKeptScheme ToastItem`
+  prints the entry each is imported from, its props or how it is called, and its comment; a word that is no name
+  lists the names that hold it, and `--icons` the names `Icon` draws.
+- `agents/catalog.json`: every component of every entry, with the props the toolkit declares and their comments,
+  every function and hook an app calls with how it is called, and every name `Icon` draws.
   `agents/examples/`: five whole apps in the toolkit's frame, written by the code export of the showcase's app editor,
   which take where they run and their window from `@acaprino/sigrid/tauri`; they pass `sigrid-check`. `tasks.tsx` and
   `mail.tsx` are in the frame with lines, `workspace.tsx` in the sheet frame (laid out as Xiox), `notes.tsx` in the
@@ -1377,12 +1390,17 @@ comes with the package, at the version the app has installed, and most of it is 
   measures what was computed: the sizes and weights of the text, the spaces, the corners, a value in a `style`
   attribute, the contrast of the text on what is behind it, the room a finger has, a part that leaves the window, and
   what the toolkit counts by itself while an app is made (two solid buttons in a region, a card inside a card). It
-  exits with 1 when it finds something. It needs Playwright in the app and starts neither the app nor a download; an
-  app keeps its pages and its exceptions (each with its reason) in a `sigrid-look.config.json`. The measures are one
+  exits with 1 when it finds something. It asks for nothing in the app: the driver (`playwright-core`) comes with the
+  toolkit, and the browser is Playwright's own where it was ever installed, or else the Chrome or the Edge of the
+  machine (`--browser` names another); it downloads none. `--serve 'npm run dev'` starts the app where it is not
+  running and stops it at the end. An
+  app keeps its pages, the command that starts it and its exceptions (each with its reason) in a `sigrid-look.config.json`. The measures are one
   function, `auditPage` from `@acaprino/sigrid/page-audit`, which a Playwright test of the app runs on a screen behind
   an interaction. `AGENTS.md`, «The page as drawn», has the rules and what is still left to look at.
-- A Claude Code plugin with one skill, `sigrid`, which sends the agent to those files before it writes and to the
-  checks after:
+- A Claude Code plugin with four skills, each short and each sending the agent to those files at the version
+  installed: `sigrid` (build or change a screen), `sigrid-new-app` (start an app or a mockup from nothing),
+  `sigrid-theme` (colours, light and dark, type, density, motion, sounds) and `sigrid-review` (the two checks and a
+  design review):
 
   ```text
   /plugin marketplace add acaprino/sigrid
@@ -1400,7 +1418,9 @@ comes with the package, at the version the app has installed, and most of it is 
 
 Without the plugin, one line in the app's own `AGENTS.md` or `CLAUDE.md` does the same: «For any interface work read
 `node_modules/@acaprino/sigrid/AGENTS.md` first, and run `npx --no sigrid-check` after, then `npx --no sigrid-look`
-on the pages you changed».
+on the pages you changed». An app written by `sigrid-new` or exported from the app editor has that file already, so
+any agent that reads `AGENTS.md` (or `CLAUDE.md`) is sent there with nothing installed. The showcase has the same
+steps as a page, «For agents», with the commands to copy.
 
 ## Use a release
 
@@ -1408,7 +1428,7 @@ Every merge of `develop` into `main` publishes a [GitHub Release](https://github
 `v<version>`). The repository is public: no login is needed to download. Each release holds three files:
 
 - `acaprino-sigrid-<version>.tgz`: the package, with what `files` in `package.json` lists: `dist/`, `src/` (Tailwind's
-  `@source` and the `./theme.css`, `./fonts.css` and `./src/*` exports need it), `tauri/`, `bin/` (`sigrid-check`, `sigrid-look`),
+  `@source` and the `./theme.css`, `./fonts.css` and `./src/*` exports need it), `tauri/`, `bin/` (`sigrid-new`, `sigrid-catalog`, `sigrid-check`, `sigrid-look`, `sigrid-colors`),
   `agents/`, `docs/`, `tools/zero-slop-design/`, `AGENTS.md`, `DESIGN.md`, `llms.txt`, `LICENSE`, `THIRD_PARTY.md`,
   `README.md` and `provenance.json`, with `package.json` itself.
 - `manifest.json`: `{ "version", "packages": [{ "name", "file", "sha256" }] }`, the SHA-256 of the package.

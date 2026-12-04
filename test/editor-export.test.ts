@@ -6,8 +6,10 @@
 // The source is made of the toolkit's parts and nothing else (AGENTS.md, «One look for every app»): no class, no
 // inline style and no HTML element of its own, in the apps it exports and in the examples written from it for agents
 // (`agents/examples`, scripts/agents.mjs), which `sigrid-check` with `own-class` on passes.
-import { mkdirSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
 import ts from 'typescript'
 import { expect, test } from 'vitest'
 import { CATALOG, KINDS, type FieldSpec, type Kind, type Region } from '../showcase/editor/catalog'
@@ -119,6 +121,9 @@ test('the source of every app the editor starts from, and of every component, ty
     const made = exportFiles(app, { version: '0.0.0' })
     for (const file of made) if (/^src\/.*\.tsx?$/.test(file.path)) files[`${id}/${file.path}`] = file.text.replace("import './app.css'\n", '')
   }
+  // The starter (agents/starter, what `sigrid-new` writes) is an app too: its sources are held to the same.
+  const starter = join(root, 'agents', 'starter', 'src')
+  for (const name of readdirSync(starter)) if (/\.tsx?$/.test(name)) files[`starter/src/${name}`] = readFileSync(join(starter, name), 'utf8').replace("import './app.css'\n", '')
   // `EDITOR_EXPORT_OUT=dir npm test` writes the sources, to read them.
   const out = process.env['EDITOR_EXPORT_OUT']
   if (out) for (const [file, text] of Object.entries(files)) {
@@ -192,4 +197,29 @@ test('the zip of an export holds every file, stored, with its checksum', () => {
   const text = new TextDecoder().decode(bytes.subarray(30 + name.length, 30 + name.length + view.getUint32(18, true)))
   expect(text).toBe(files[0]!.text)
   expect(files.find((file) => file.path === 'package.json')!.text).toContain('/v1.2.3/acaprino-sigrid-1.2.3.tgz')
+})
+
+test('an exported project passes the check it comes with, and shares the starter\'s project files', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'sigrid-export-'))
+  try {
+    for (const starter of STARTERS) {
+      const files = exportFiles(starter.make(), { version: '0.0.0' })
+      for (const file of files) {
+        mkdirSync(dirname(join(dir, starter.id, file.path)), { recursive: true })
+        writeFileSync(join(dir, starter.id, file.path), file.text)
+      }
+      // As an app runs it, from its own folder: its `sigrid-check.config.json` forbids every class of its own.
+      const run = spawnSync(process.execPath, [`${root}bin/sigrid-check.mjs`, '--json'], { cwd: join(dir, starter.id), encoding: 'utf8' })
+      expect(run.status, `${starter.id}: ${run.stdout}${run.stderr}`).toBe(0)
+      expect(JSON.parse(run.stdout).coverage.checked.join(' ')).toContain('own-class')
+      const scripts = JSON.parse(files.find((file) => file.path === 'package.json')!.text).scripts
+      expect(scripts).toMatchObject({ check: 'sigrid-check', look: 'sigrid-look' })
+      // One stylesheet, one build and one check for every app, whichever way it was started.
+      for (const same of ['src/app.css', 'vite.config.ts', 'tsconfig.json', 'sigrid-check.config.json']) {
+        expect(files.find((file) => file.path === same)?.text, same).toBe(readFileSync(join(root, 'agents', 'starter', same), 'utf8').replace(/\r\n/g, '\n'))
+      }
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })

@@ -70,6 +70,10 @@ export function auditPage(options) {
   const OWN_PARTS = {
     'sheet-pile-title': { sizes: [17] },
     'sheet-pile-head': { radii: [22] },
+    // A sheet that rises from the foot of a phone has the corners of the phone's own sheets.
+    'sheet-content': { radii: [22] },
+    // The optical centre of a window over the page: a share of the height, not a step of the grid.
+    'dialog-positioner': { spaces: true },
     'focus-card-title': { sizes: [27] },
     'focus-card': { sizes: [22], radii: [24] },
     'steady-label': { weights: [700] },
@@ -89,6 +93,7 @@ export function auditPage(options) {
     ['[data-slot="toolbar-button-shortcut"]', 'contrast'],
     ['[data-slot="schedule-day-header"]', 'target-size'],
     ['[data-slot="graph-add"]', 'target-size'],
+    ['[data-slot="nav-pages-trail"]', 'target-size'],
   ]
   const partsAround = function* (el) {
     for (let part = el.closest('[data-slot]'); part; part = part.parentElement?.closest('[data-slot]') ?? null) yield part.getAttribute('data-slot')
@@ -106,7 +111,7 @@ export function auditPage(options) {
   const knownOf = (el, rule) => KNOWN.some(([selector, of]) => of === rule && el.closest(selector))
 
   // What is not the app's drawing: a picture, a canvas, another document, and the editors that bring their own sheet.
-  const FOREIGN = 'svg, canvas, iframe, video, img, .xterm, .cm-editor, .react-flow__panel'
+  const FOREIGN = 'svg, canvas, iframe, video, img, .xterm, .cm-editor, .react-flow__panel, [id^="recharts_measurement"]'
   const passes = ignore.filter((entry) => entry && typeof entry.selector === 'string')
   const ignored = (el, rule) => passes.some((entry) => (!entry.rule || entry.rule === rule) && el.closest(entry.selector))
   const drawn = (el) => {

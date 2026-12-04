@@ -40,6 +40,9 @@ const stop = (message) => {
   process.exit(2)
 }
 
+// A reader that stops early (`sigrid-check | head`) is not an error: the exit code still says what was found.
+process.stdout.on('error', () => {})
+
 const args = process.argv.slice(2)
 if (args.includes('--help') || args.includes('-h')) {
   console.log(USE)

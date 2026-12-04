@@ -121,6 +121,19 @@ function propsOf(symbol) {
   return { props: found.fields, passesOn: found.passesOn }
 }
 
+/**
+ * A function or a hook an app calls (`applyKeptScheme`, `colorTheme`, `useKeptSound`): how it is called. What sets the
+ * look of an app (its colours, its type, its density, its motion, its sounds) is functions, not components, so an
+ * agent that looks a name up finds them here with their comment, as it finds a component with its props.
+ */
+function callOf(symbol) {
+  const declaration = symbol.valueDeclaration ?? symbol.declarations?.[0]
+  if (!declaration || !/^[a-z]/.test(symbol.name)) return null
+  const signature = checker.getTypeOfSymbolAtLocation(symbol, declaration).getCallSignatures()[0]
+  if (!signature) return null
+  return short(checker.signatureToString(signature, declaration, ts.TypeFormatFlags.WriteArrowStyleSignature | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope).replace(/\s+/g, ' '), 320)
+}
+
 /** An object type an app writes values of (a column, a notice, an option): its fields. Not a union of words, not a function. */
 function typeOf(symbol) {
   const declaration = symbol.declarations?.[0]
@@ -151,7 +164,7 @@ function catalog() {
         continue
       }
       const path = from.fileName.slice(root.length)
-      if (!files.has(path)) files.set(path, { file: path, about: headComment(from), components: [], types: [], also: [] })
+      if (!files.has(path)) files.set(path, { file: path, about: headComment(from), components: [], functions: [], types: [], also: [] })
       const found = symbol.flags & ts.SymbolFlags.Value ? propsOf(symbol) : null
       const shape = found ? null : typeOf(symbol)
       const doc = say(symbol.getDocumentationComment(checker))
@@ -159,13 +172,19 @@ function catalog() {
       if (found) files.get(path).components.push({ name: exported.name, ...(doc ? { doc } : {}), ...(found.props.length > 0 ? { props: found.props } : {}), ...(found.passesOn ? { passesOn: true } : {}) })
       // The props of a component have a type of their own (`ButtonProps`): they are already under the component.
       else if (shape && !/Props$/.test(exported.name)) files.get(path).types.push({ name: exported.name, ...(shape.parameters ? { parameters: shape.parameters } : {}), ...(doc ? { doc } : {}), fields: shape.fields })
-      else files.get(path).also.push(exported.name)
+      else {
+        const call = symbol.flags & ts.SymbolFlags.Value ? callOf(symbol) : null
+        if (call) files.get(path).functions.push({ name: exported.name, call, ...(doc ? { doc } : {}) })
+        else files.get(path).also.push(exported.name)
+      }
     }
     const list = [...files.values()].sort((a, b) => a.file.localeCompare(b.file, 'en'))
     for (const item of list) {
       item.components.sort((a, b) => a.name.localeCompare(b.name, 'en'))
+      item.functions.sort((a, b) => a.name.localeCompare(b.name, 'en'))
       item.types.sort((a, b) => a.name.localeCompare(b.name, 'en'))
       item.also.sort((a, b) => a.localeCompare(b, 'en'))
+      if (item.functions.length === 0) delete item.functions
       if (item.types.length === 0) delete item.types
       if (item.also.length === 0) delete item.also
       if (item.components.length === 0) delete item.components
@@ -173,10 +192,19 @@ function catalog() {
     entries.push({ import: name, files: list, ...(libraries.length > 0 ? { fromLibraries: libraries.sort((a, b) => a.localeCompare(b, 'en')) } : {}) })
   }
   return {
-    about: 'The components of @acaprino/sigrid, written from its source by scripts/agents.mjs. Each entry is a level of the package (the main entry holds what does not draw; then `/primitives`, `/components`, `/layout`, `/assemblies`, and the assemblies with an entry of their own): a name is imported from the entry it is listed under. `about` is the comment at the head of a file, `doc` the comment on a component. `props` are the props the toolkit declares; `passesOn` says the component also takes the props of the element or the part it draws. `types` are the object types those props are made of (a column, a notice, an option), with their fields. `also` are the other names the file exports: helpers, constants, types. `fromLibraries` are parts of Ark UI or Base UI the entry hands on unchanged.',
+    about: 'The components and the functions of @acaprino/sigrid, written from its source by scripts/agents.mjs. Each entry is a level of the package (the main entry holds what does not draw; then `/primitives`, `/components`, `/layout`, `/assemblies`, and the assemblies with an entry of their own): a name is imported from the entry it is listed under. `about` is the comment at the head of a file, `doc` the comment on a component. `props` are the props the toolkit declares; `passesOn` says the component also takes the props of the element or the part it draws. `functions` are the functions and the hooks an app calls (what sets its colours, its type, its density, its motion and its sounds is among them), each with how it is called (`call`) and its comment. `types` are the object types those props and arguments are made of (a column, a notice, an option), with their fields. `also` are the other names the file exports: constants, types. `fromLibraries` are parts of Ark UI or Base UI the entry hands on unchanged. `icons` are the names `Icon` draws, all of them. A type that ends in … was cut for length: read it whole in the file named. `sigrid-catalog NAME` (bin/sigrid-catalog.mjs) looks a name up here.',
     rules: 'DESIGN.md',
+    icons: iconNames(),
     entries,
   }
+}
+
+/** The names `Icon` draws (`ICON_NAMES`, src/icons.tsx): a prop's type is cut for length, and this one is asked for whole. */
+function iconNames() {
+  const source = readFileSync(`${root}src/icons.tsx`, 'utf8')
+  const list = /export const ICON_NAMES = \[([\s\S]*?)\] as const/.exec(source)
+  if (!list) throw new Error('scripts/agents.mjs: ICON_NAMES is no longer a list written in src/icons.tsx')
+  return [...list[1].matchAll(/'([^']+)'/g)].map((match) => match[1])
 }
 
 /** The apps the editor starts with, as the source its export writes. */

@@ -61,12 +61,25 @@ test.describe('on a phone', () => {
   })
 })
 
-test('sigrid-look reports the views of a page and ends by what it found', async ({ baseURL }) => {
+test('sigrid-look reports the views of a page, ends by what it found, and starts and stops the app it is given', async ({ baseURL }) => {
   const browser = process.env['SIGRID_LOOK_BROWSER'] ?? process.env['SIGRID_TEST_BROWSER']
-  const run = spawnSync(process.execPath, [fileURLToPath(new URL('../../bin/sigrid-look.mjs', import.meta.url)), `${baseURL}/settings.html`, '--width', '390', '--json', ...(browser ? ['--browser', browser] : [])], { encoding: 'utf8' })
+  const look = fileURLToPath(new URL('../../bin/sigrid-look.mjs', import.meta.url))
+  const run = spawnSync(process.execPath, [look, `${baseURL}/settings.html`, '--width', '390', '--json', ...(browser ? ['--browser', browser] : [])], { encoding: 'utf8' })
   expect(run.status, run.stdout + run.stderr).toBe(0)
   const report = JSON.parse(run.stdout)
   expect(report.views).toMatchObject([{ width: 390, scheme: 'light', touch: true }, { width: 390, scheme: 'dark', touch: true }])
   expect(report).toMatchObject({ pages: 1, errors: 0, warnings: 0 })
   expect(report.coverage.checked).toHaveLength(10)
+
+  // With `--serve` it starts the app itself where the page does not answer yet, and stops what it started.
+  const port = 5391
+  const served = `http://127.0.0.1:${port}/`
+  const serve = `"${process.execPath}" -e "require('node:http').createServer((q, s) => s.setHeader('content-type', 'text/html').end('<!doctype html><title>t</title><p>Served</p>')).listen(${port}, '127.0.0.1')"`
+  const own = spawnSync(process.execPath, [look, served, '--serve', serve, '--width', '1440', '--scheme', 'light', '--json', ...(browser ? ['--browser', browser] : [])], { encoding: 'utf8' })
+  expect(own.status, own.stdout + own.stderr).toBe(0)
+  expect(JSON.parse(own.stdout).views).toMatchObject([{ page: served, width: 1440 }])
+  await expect(fetch(served)).rejects.toThrow()
+  // A command that ends before the page answers is said, with what it wrote.
+  const dead = spawnSync(process.execPath, [look, served, '--serve', `"${process.execPath}" -e "console.error('no such script'); process.exit(3)"`, ...(browser ? ['--browser', browser] : [])], { encoding: 'utf8' })
+  expect(dead).toMatchObject({ status: 2, stderr: expect.stringMatching(/ended \(code 3\)[^]*no such script/) })
 })

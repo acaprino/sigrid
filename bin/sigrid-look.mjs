@@ -10,24 +10,27 @@
 //   sigrid-look http://localhost:5173/                 that page, at 390px and 1440px, in light and in dark
 //   sigrid-look URL URL --width 390 --scheme dark      several pages, the views named
 //   sigrid-look --wait '[data-slot="app-shell"]'       waits for that part before it measures
+//   sigrid-look --serve 'npm run dev'                   starts the app with that command, and stops it at the end
 //   sigrid-look --json                                 the findings as JSON, for a tool
-// It needs Playwright in the app (`npm i -D playwright`, then `npx playwright install chromium`) and the app running;
-// it starts neither. `--browser chrome` (or SIGRID_LOOK_BROWSER) takes a browser of the machine by its channel, or by
-// the path of its program.
+// It needs the app running: it starts it itself only with `--serve` (or `serve` in the config), where the first page
+// does not answer yet, and stops what it started. The browser is Playwright's own where the project has it, or else the
+// Chrome or the Edge of the machine; `--browser` (or SIGRID_LOOK_BROWSER) names another by its channel or by the path
+// of its program. Only a machine with none of them is asked to install one (`npx playwright-core install chromium`).
 // An app keeps its own choices in `sigrid-look.config.json` at the folder the command runs in: `pages` (the URLs, when
-// none is named), `widths`, `schemes`, `wait`, `rules` ({ "contrast": "off" | "warning" | "error" }) and `ignore`, a
+// none is named), `serve`, `widths`, `schemes`, `wait`, `rules` ({ "contrast": "off" | "warning" | "error" }) and `ignore`, a
 // list of { "selector", "rule" (none: every rule), "reason" } for what is not the app's to mend (a map, a chart of a
 // third party). An entry without its reason is refused.
-// Exit code: 0 clean, 1 findings, 2 a wrong argument, no Playwright, no browser, or a page that does not answer.
+// Exit code: 0 clean, 1 findings, 2 a wrong argument, no browser, or a page that does not answer.
+import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { RULES, auditPage } from './page-audit.mjs'
 
-const USE = `sigrid-look [URL ...] [--width 390,1440] [--scheme light,dark] [--wait SELECTOR] [--browser CHANNEL|PATH] [--json]
-Looks at each page as drawn, against the rules of @acaprino/sigrid (DESIGN.md). The app must be running.
-With no URL it takes \`pages\` of ./sigrid-look.config.json.`
+const USE = `sigrid-look [URL ...] [--serve COMMAND] [--width 390,1440] [--scheme light,dark] [--wait SELECTOR] [--browser CHANNEL|PATH] [--json]
+Looks at each page as drawn, against the rules of @acaprino/sigrid (DESIGN.md). The app must be running, or
+--serve names the command that starts it. With no URL it takes \`pages\` of ./sigrid-look.config.json.`
 const SEVERITIES = ['off', 'warning', 'error']
 const stop = (message) => {
   console.error(`sigrid-look: ${message}`)
@@ -39,7 +42,7 @@ if (args.includes('--help') || args.includes('-h')) {
   console.log(USE)
   process.exit(0)
 }
-const VALUED = new Set(['--width', '--scheme', '--wait', '--browser'])
+const VALUED = new Set(['--width', '--scheme', '--wait', '--browser', '--serve'])
 const given = {}
 const urls = []
 let json = false
@@ -73,6 +76,8 @@ if (widths.length === 0 || widths.some((w) => !Number.isInteger(w) || w < 240 ||
 const schemes = given['--scheme'] ? given['--scheme'].split(',') : (own.schemes ?? ['light', 'dark'])
 if (schemes.length === 0 || schemes.some((s) => s !== 'light' && s !== 'dark')) stop('a scheme is light or dark, as in --scheme light,dark')
 const wait = given['--wait'] ?? own.wait
+const serve = given['--serve'] ?? own.serve
+if (serve !== undefined && (typeof serve !== 'string' || serve.trim() === '')) stop('`serve` is the command that starts the app, as in --serve "npm run dev"')
 const rules = { ...Object.fromEntries(Object.keys(RULES).map((rule) => [rule, 'error'])), ...(own.rules ?? {}) }
 for (const [rule, severity] of Object.entries(rules)) {
   if (!(rule in RULES)) stop(`no rule ${JSON.stringify(rule)}: the rules are ${Object.keys(RULES).join(', ')}`)
@@ -86,9 +91,9 @@ for (const entry of ignore) {
   if (typeof entry.reason !== 'string' || entry.reason.trim() === '') stop(`an entry of \`ignore\` says why: ${JSON.stringify(entry.selector)} has no reason`)
 }
 
-// Playwright is the app's own (the toolkit does not bring a browser to every app that depends on it); in the
-// toolkit's repository it is the toolkit's.
-async function playwright() {
+// The driver (playwright-core) comes with the toolkit and brings no browser. The app's own Playwright is taken first
+// where it has one, since its browser is then already on the machine.
+async function driver() {
   for (const from of [join(process.cwd(), 'package.json'), import.meta.url]) {
     for (const name of ['playwright', 'playwright-core']) {
       try {
@@ -100,15 +105,62 @@ async function playwright() {
       }
     }
   }
-  return stop('Playwright is not installed in this project: `npm i -D playwright`, then `npx playwright install chromium`')
+  return stop('the toolkit was installed without its dependencies (playwright-core is missing): install the app again')
 }
-const chromium = await playwright()
+const chromium = await driver()
 const wanted = given['--browser'] ?? process.env['SIGRID_LOOK_BROWSER']
+// The browser named; with none, Playwright's own if it was ever installed here, then the Chrome or the Edge of the
+// machine, so that the command asks for nothing where a person already browses.
+const choices = wanted ? [/[\\/]/.test(wanted) ? { executablePath: wanted } : { channel: wanted }] : [{}, { channel: 'chrome' }, { channel: 'msedge' }, { channel: 'chromium' }]
 let browser
-try {
-  browser = await chromium.launch(wanted ? (/[\\/]/.test(wanted) ? { executablePath: wanted } : { channel: wanted }) : {})
-} catch (error) {
-  stop(`no browser to look with: ${String(error.message).split('\n')[0]}\nInstall Playwright's (\`npx playwright install chromium\`) or name one of the machine: --browser chrome`)
+let refusal = ''
+for (const choice of choices) {
+  try {
+    browser = await chromium.launch(choice)
+    break
+  } catch (error) {
+    refusal ||= String(error.message).split('\n')[0]
+  }
+}
+if (!browser) stop(wanted ? `no browser ${JSON.stringify(wanted)}: ${refusal}` : 'no browser on this machine: neither Chrome nor Edge was found, and Playwright\'s own is not installed.\nInstall one with `npx playwright-core install chromium`, or name a browser by the path of its program: --browser /path/to/chrome')
+
+// The app, started here where `serve` names its command and the first page does not answer yet. What is started is
+// stopped when the command ends, however it ends; an app that was already running is left running.
+const answers = async (url) => {
+  try {
+    await fetch(url, { signal: AbortSignal.timeout(2_000) })
+    return true
+  } catch {
+    return false
+  }
+}
+let stopApp = () => {}
+if (serve && /^https?:/.test(pages[0]) && !(await answers(pages[0]))) {
+  const windows = process.platform === 'win32'
+  const app = spawn(serve, { shell: true, detached: !windows, stdio: ['ignore', 'pipe', 'pipe'] })
+  let said = ''
+  let ended = null
+  const hear = (chunk) => (said = (said + chunk).slice(-2_000))
+  app.stdout.on('data', hear)
+  app.stderr.on('data', hear)
+  app.on('exit', (code) => (ended = code ?? 1))
+  stopApp = () => {
+    if (ended !== null) return
+    // The command and what it started (a shell, npm, the server): the whole group, or the tree on Windows.
+    try {
+      if (windows) spawnSync('taskkill', ['/pid', String(app.pid), '/T', '/F'])
+      else process.kill(-app.pid, 'SIGTERM')
+    } catch {
+      // Already gone.
+    }
+  }
+  process.on('exit', stopApp)
+  const until = Date.now() + 90_000
+  while (!(await answers(pages[0]))) {
+    if (ended !== null) stop(`the command of \`serve\` ended (code ${ended}) before ${pages[0]} answered: ${JSON.stringify(serve)}\n${said.trim()}`)
+    if (Date.now() > until) stop(`${pages[0]} did not answer within 90 seconds of ${JSON.stringify(serve)} (serve)\n${said.trim()}`)
+    await new Promise((done) => setTimeout(done, 250))
+  }
 }
 
 const PHONE = 600
@@ -127,7 +179,7 @@ try {
           try {
             await page.goto(url, { waitUntil: 'load', timeout: 30_000 })
           } catch (error) {
-            stop(`${url} does not answer: ${String(error.message).split('\n')[0]}\nThe app must be running: this command starts nothing.`)
+            stop(`${url} does not answer: ${String(error.message).split('\n')[0]}\nThe app must be running: start it, or name the command that starts it with --serve (\`serve\` in sigrid-look.config.json).`)
           }
           // A dev server keeps a connection open: wait for quiet, but not for ever.
           await page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => {})
@@ -157,6 +209,7 @@ try {
   }
 } finally {
   await browser.close()
+  stopApp()
 }
 
 // Seen in a view as narrow as a phone, `target-size` was measured: the note of the wider views does not hold.

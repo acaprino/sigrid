@@ -371,8 +371,15 @@ outside `src/`: the toolkit itself knows no shell (`test/no-shell.test.ts`).
 
 ## Browser tests
 
-The showcase scenarios in `test/browser/` use [Playwright](https://github.com/microsoft/playwright) 1.57.0
+The showcase scenarios in `test/browser/` use [Playwright](https://github.com/microsoft/playwright) 1.65.2
 by Microsoft under Apache-2.0. It is an exact development dependency.
+
+## The page as drawn
+
+`sigrid-look` (`bin/sigrid-look.mjs`) drives a browser with
+[playwright-core](https://github.com/microsoft/playwright) 1.65.2 by Microsoft under Apache-2.0, the same driver
+without a browser of its own. It is an exact dependency, so the command runs in an app that installed nothing for
+it; it downloads no browser, and is loaded only when the command runs.
 
 ## SmoothUI
 

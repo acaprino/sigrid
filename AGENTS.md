@@ -39,7 +39,9 @@ through `Icon`), the same in every app, and the user does not choose another.
 
 | To know | Read |
 |---|---|
-| Which component there is, the entry it is imported from, its props and what each is for | `agents/catalog.json` (written from the source, one list for each entry of the package: file, what it is, components and their props, the object types those props are made of) |
+| Which component or function there is, the entry it is imported from, its props or its arguments and what each is for | `npx --no sigrid-catalog Name` looks one name up; the whole is `agents/catalog.json` (written from the source, one list for each entry of the package: file, what it is, components and their props, functions and hooks and how each is called, the object types they take, and `icons`, every name `Icon` draws) |
+| A new app, when there is none yet | `agents/starter`, the project `sigrid-new` writes («Start a new app», below) |
+| The look of an app: its colours, its type, its density, its motion, its sounds | «The look of an app», below |
 | A whole app in the frame, to start from | `agents/examples/tasks.tsx`, `agents/examples/mail.tsx`, `agents/examples/workspace.tsx` (the sheet frame), `agents/examples/notes.tsx` (the sheet frame with one top row and document tabs), `agents/examples/triage.tsx` (a screen that fits), `agents/examples/signup.tsx` (signing in or up, then a path of steps), `agents/examples/wallet.tsx` (one navigation on a computer and on a phone: a sidebar or a hub, and pages with the way back), `agents/examples/settings.tsx` (the person's choice of motion and sound, kept between visits) |
 | The rules (R1 to R14), the tokens and what each component looks like | `DESIGN.md` |
 | How to lay out a screen: the frame, its regions, five screens to start from | `docs/patterns.md` |
@@ -49,9 +51,68 @@ through `Icon`), the same in every app, and the user does not choose another.
 | Setup, themes, density, words, icons, the entries of the package | `README.md` |
 | How a component is made | `src/`, which comes with the package |
 
-Do not guess a prop or a component name: look it up in the catalogue. If the catalogue has no component for what you
+Do not guess a prop, an argument or a name: look it up (`npx --no sigrid-catalog Button applyKeptScheme ToastItem`
+prints the entry each is imported from, its props or how it is called, and its comment; a word that is no name lists
+the names that hold it, and `--icons` the names `Icon` draws). The catalogue is large: search it, do not read it
+whole. A type that ends in `…` was cut for length and is whole in the source file named beside it. If the catalogue has no component for what you
 need, say so and stop: the part is added to Sigrid, generic, and is not built in the app (the first section). Do not
 copy a component of the toolkit into the app, and do not add another component library for something the toolkit has.
+
+## Start a new app
+
+Where there is no app yet, do not write a project by hand. One command writes it, ready to run and to be checked:
+
+```bash
+# from a project that has the toolkit
+npx --no sigrid-new ../my-app --name "My app" --color '#00857a'
+# from nothing: the package of a release (README.md, «Use a release») brings the command
+npx --yes --package https://github.com/acaprino/sigrid/releases/download/v<version>/acaprino-sigrid-<version>.tgz sigrid-new my-app
+cd my-app && npm install && npm run dev
+```
+
+It writes `agents/starter` under the name and the colour given, and runs nothing: `src/look.ts` (the look, one
+file), `src/main.tsx` (puts the look on the page before the first paint), `src/App.tsx` (the frame, two places with
+an address each, the commands and their palette, light and dark, motion, sound, Undo in a notice), `src/Settings.tsx`
+(the person's choice of sound and motion), the two checks set up (`npm run check`, `npm run look`), and an `AGENTS.md`
+with a `CLAUDE.md` that send the next agent here. The first screen is a placeholder: replace it, keep the wiring.
+`--toolkit` names what the app installs the toolkit from (a folder as `file:…`, a tarball); without it, the release
+the command came from. An app made in the showcase's app editor (`builder.html`: screens laid out by hand, then
+«Export») is the same project around one `src/App.tsx`.
+
+An app that exists and lacks a part of that wiring takes it from the starter's files, which are the reference for
+it: `agents/starter/src/main.tsx` and `App.tsx`.
+
+## The look of an app
+
+What sets the look is functions of the main entry, called once in the entry file, and never a class, a style or a
+stylesheet. One constant holds it (`agents/starter/src/look.ts`):
+
+| | Set with | To know |
+|---|---|---|
+| Colours | `colorTheme({ id, label, color, spot })`, given as `theme` to `applyKeptScheme` (entry file) and to `useSchemeCommands` (inside `CommandsProvider`), both from `/assemblies` | One colour of the app's own: the engine works out every token from it, in light and in dark, and holds the contrast. `npx --no sigrid-colors '#00857a'` prints what a colour gives before it is chosen. The default tone, vivid, draws the colour more saturated than written: `tone: presetTone('balanced')` keeps it as given. The colour is the one hex an app writes, with `// design-check-ignore-next-line color-value: <reason>` on the line above |
+| The spot | `spot: 'quiet' \| 'balanced' \| 'loud' \| '#rrggbb' \| 'none'` in the same call | The second colour, for what asks for attention now (`Badge`, `Dot`, `Text` with `tone="spot"`) |
+| Light and dark | nothing more: the two calls above | The system's until the person chooses «Light theme», «Dark theme» or «System theme» in the palette; kept under `storageKey`. No app draws a switch for it |
+| Corners | `shape: 'sharp' \| 'soft' \| 'round'` on the theme | 2/4/6px, 4/6/10px or 6/10/14px. Never a radius of the app's own |
+| Density | `applyDensity(root, 'compact' \| 'normal' \| 'large')` | The heights of controls and rows, and their padding; a finger always gets 44px |
+| Type | `applyFont(root, id)` for the interface, `applyHeadingFont(root, id, weight)` for the titles | The sizes are 12, 13, 14, 16, 18, 20 and 24px and the weights 400, 500 and 600, through `Text` and `Heading`: no size or weight is written. The ids are `FONTS`; only `plex` and `inter` come with `fonts.css`, and any other is drawn where the app brings its files, or falls back along its stack |
+| Motion | `applyKeptMotion(KEPT)` in the entry file, `useKeptMotion(KEPT)` into `MotionProvider`, `MotionChoice` in the settings, `useMotionCommands(KEPT)` for the palette | Off until the app or the person turns it on; the person's choice, kept between visits. `MotionChoice` asks for its words (`text`) |
+| Sound | `useKeptSound(key)` into `<InteractionSound {...sound} />`, mounted once inside `CommandsProvider`, and `SoundSettings` in the settings | Off until the person turns it on. The sounds answer what a command or a control does (`commit`, `reject`, `undo`, `cue`, `detent`): an app plays none by hand |
+| Words | `WordsProvider words={…}` around the app | The toolkit's own words are English; the whole list is `DEFAULT_WORDS` (`src/words.tsx`). Another language also gives `MotionChoice text`, `SoundSettings text` and `locale` on the parts that show a date |
+
+An action a person can take back is wired in one way. Declare it with its `undo`, and route every such action to
+the notices once, at the root:
+
+```tsx
+useCommand({ id: 'item.archive', label: 'Archive', keys: 'E', run: () => archive(item), undo: { label: `Archived: ${item.title}`, run: () => restore(item) } })
+useInteractionUndo({
+  onOffer: (entry) => setNotices((list) => [...list, { id: entry.id, text: entry.label, undo: { hint: entry.hint, onClick: entry.undo } }]),
+  onConsumed: (entry) => setNotices((list) => list.filter((notice) => notice.id !== entry.id)),
+})
+// …and <Toasts items={notices} onDismiss={…} /> beside the frame
+```
+
+A `Button onAction` that throws refuses the action (the control says so, and nothing is offered to undo). The
+starter's `App.tsx` has the whole of it running.
 
 ## How to build a screen
 
@@ -79,7 +140,9 @@ copy a component of the toolkit into the app, and do not add another component l
    with `Column`, `Cluster`, `Split`, `Grid`, `Cell`, `Spacer`, `Section`, `ScrollArea`, `Page`, `Text` and `TextList`, and turns the
    rule `own-class` on (below). `Cell` is for the one part that sits differently from the others: it lines up by itself,
    takes the room they leave, or is two columns of a `Grid` (`docs/patterns.md`, «Inside a region»).
-4. Run the check (below) and fix what it finds. Then, if the project lets you run the app on this machine, run
+4. Give each place of the app an address (the starter keeps it after the `#` of the URL), so that a link, the
+   browser's Back and `sigrid-look` reach it.
+5. Run the check (below) and fix what it finds. Then, if the project lets you run the app on this machine, run
    `sigrid-look` on its pages (below, «The page as drawn») and look at the screen in a browser, wide and at 390px; if
    it does not, say that you did not.
 
@@ -271,6 +334,10 @@ also reports every class written by hand (`className=`, `class=`, a `…ClassNam
 `setAttribute('class'`) and every stylesheet of the app, for an app that has no interface code of its own. It is off
 by default, and every app turns it on: no app has interface code of its own (the first section). A stylesheet the app must keep says so with `/* design-check-ignore own-class: <reason> */`.
 
+Two findings every app meets once, and marks: the colour given to `colorTheme` (or to `duoTheme`) in the entry
+file, and the one stylesheet that brings in Tailwind and the toolkit's theme. The starter and the editor's export
+come with both marked. The check reads comments too: a colour written in a comment is found, so name it in words there.
+
 ### The page as drawn
 
 `sigrid-check` reads the sources. `sigrid-look` opens the pages of the running app in a browser and measures what was
@@ -281,13 +348,18 @@ machine:
 npx --no sigrid-look http://localhost:5173/            # that page at 390px and 1440px, in light and in dark
 npx --no sigrid-look URL URL --width 390 --scheme dark # several pages, the views named
 npx --no sigrid-look --wait '[data-slot="app-shell"]'  # waits for that part before it measures
+npx --no sigrid-look --serve 'npm run dev'             # starts the app with that command, and stops it at the end
 npx --no sigrid-look --json                            # for a tool
 ```
 
-It needs Playwright in the app (`npm i -D playwright`, then `npx playwright install chromium`; `--browser chrome`, or
-`SIGRID_LOOK_BROWSER`, takes a browser of the machine by its channel or by the path of its program) and the app
-running: it starts neither, and says so with exit code 2. A view narrower than 600px is a phone's: a finger, and the
-sizes the toolkit gives a coarse pointer. Exit code 0 means nothing was found.
+It asks for nothing to be installed in the app. The driver comes with the toolkit and the browser is one the machine
+has: Playwright's own where it was ever installed, or else Chrome or Edge; `--browser chrome`, or
+`SIGRID_LOOK_BROWSER`, names another by its channel or by the path of its program. Only on a machine with none of
+them does it stop (exit code 2) and name the one command that installs one; do not run that command unasked. It
+needs the app running: with `--serve` (or `serve` in the config) it starts the app itself where the first page does
+not answer yet, waits for it, and stops what it started; an app already running is used and left running. A view
+narrower than 600px is a phone's: a finger, and the sizes the toolkit gives a coarse pointer. Exit code 0 means
+nothing was found.
 
 | Rule | What it finds on the page |
 |---|---|
@@ -308,13 +380,14 @@ the code and mend the code there. Where the toolkit's own part falls short of it
 as `known` (the summary says how many, `--json` lists them): it is not the app's to mend.
 
 An app keeps its choices in a `sigrid-look.config.json` in the folder the command runs in: `pages` (the URLs, when
-none is named), `widths`, `schemes`, `wait`, `rules` (`"off"`, `"warning"` or `"error"` for each) and `ignore`, a list
+none is named: one for each place of the app), `serve` (the command that starts the app), `widths`, `schemes`, `wait`, `rules` (`"off"`, `"warning"` or `"error"` for each) and `ignore`, a list
 of `{ "selector", "rule", "reason" }` for what is not the app's to mend (a map or a chart of a third party; with no
 `rule`, every rule). An entry without its reason is refused. Pictures, canvases, frames, the terminal and the code
 view are passed over by themselves.
 
-It sees the page as it loads. A screen behind an interaction (an open dialog, a later step, a filled list) is
-measured by the same function from a Playwright test of the app, once the test has opened it:
+It sees the page as it loads, which is why each place has an address. A screen behind an interaction (an open
+dialog, a later step, a filled list) is measured by the same function from any Playwright script or test, once it
+has opened the screen:
 
 ```ts
 import { auditPage } from '@acaprino/sigrid/page-audit'
@@ -322,6 +395,10 @@ import { auditPage } from '@acaprino/sigrid/page-audit'
 const { findings } = await page.evaluate(auditPage, { touch: true }) // `touch` in a phone's view
 expect(findings.filter((finding) => !finding.known)).toEqual([])
 ```
+
+An app with no browser tests of its own takes `page` from `import { chromium } from 'playwright-core'` (the driver
+the toolkit already brought): `const browser = await chromium.launch({ channel: 'chrome' })`, a page of it, the
+clicks that open the screen, then the lines above.
 
 It does not see the states of a control (hover, focus, pressed), the accent where it does not belong, a navigation
 row without an icon, or the hierarchy of the screen: those are still looked at. A clean look is needed too; it is
@@ -342,8 +419,9 @@ In the repository of the toolkit: `npm run design:lint`, `npm run design:check`,
 Vitest and Playwright, including parameterized cases and browser projects. Cover user interactions in the showcase,
 with focused Vitest cases for rare regressions and package contracts. Test what a part does (keys, focus, values,
 states, what is announced). Review the appearance in the browser, including at 390px. After a change to a
-component's props or comments run
-`npm run agents`, which writes `agents/` again (a test fails if it is behind); where nothing may be compiled, take `agents/`
+component's props or comments, or to a function's arguments, run
+`npm run agents`, which writes `agents/catalog.json` and `agents/examples` again (a test fails if they are behind); `agents/starter` is written by hand, and the
+tests hold it to the types, to `sigrid-check` and to the project files of the editor's export; where nothing may be compiled, take `agents/`
 from the artifact `agents` that a failed CI run keeps. A part that leaves the scale on purpose (a text size, a
 radius, a padding, a mark as small as its datum) is named in `OWN_PARTS` of `bin/page-audit.mjs`, or `sigrid-look` reports
 it in every app that shows it; a shortfall that waits to be mended is a line of `KNOWN` there. A part goes in the folder and the entry of its level

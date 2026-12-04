@@ -23,6 +23,7 @@ import { FileMap, Treemap } from '../src/assemblies/Treemap'
 import { Heatmap, type HeatmapDay } from '../src/assemblies/Heatmap'
 import { AgentSteering, type SteeringNote, type SteeringStep, AuthForm, type AuthMode, CardCarousel, Lightbox, Wizard, AttachmentMarks, Chat, type ChatMessage, CommandPalette, CommandsProvider, Conversation, PromptInput, SwipeDeck, type SwipeDeckLayout, AttachmentViewer, AttachmentsSection, ThemeGallery, ColorMatch, useCommandKey, useCommandPalette, TonePresetChoice, Tree, type AttachmentView, type KeptMotion, type TreeNode } from '../src/assemblies'
 import { GuidelinesView, PhilosophyView, PracticesView } from './guide'
+import { AgentsView } from './agents-guide'
 import { PhoneLayouts } from './phone'
 import { NavPatterns } from './nav-patterns'
 import {
@@ -4938,6 +4939,7 @@ function ShowcaseShell({
       case 'overview': content = <Overview />; break
       case 'philosophy': content = <PhilosophyView />; break
       case 'guidelines': content = <GuidelinesView />; break
+      case 'agents': content = <AgentsView />; break
       case 'layouts':
         content = <PracticesView
           gallery={<Shells animated={animated} scheme={scheme} onScheme={setScheme} />}
@@ -4949,7 +4951,7 @@ function ShowcaseShell({
       default: content = <ChapterIndex view={view} />
     }
   }
-  const hasOutline = !demo && (view === 'philosophy' || view === 'guidelines' || view === 'layouts')
+  const hasOutline = !demo && (view === 'philosophy' || view === 'guidelines' || view === 'agents' || view === 'layouts')
   return (
     <Go.Provider value={go}>
       <LookSearch.Provider value={lookSearch}>

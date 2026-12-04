@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { expect, test } from 'vitest'
 import { root } from './helpers'
 
-test('no page, an unknown rule and an ignore without its reason are refused with exit code 2', () => {
+test('no page, an unknown rule, an ignore without its reason and a `serve` that is not a command are refused with exit code 2', () => {
   const app = mkdtempSync(join(tmpdir(), 'sigrid-look-'))
   try {
     const look = (...args: string[]) => spawnSync(process.execPath, [`${root}bin/sigrid-look.mjs`, ...args], { cwd: app, encoding: 'utf8' })
@@ -19,6 +19,8 @@ test('no page, an unknown rule and an ignore without its reason are refused with
     expect(look()).toMatchObject({ status: 2, stderr: expect.stringContaining('no rule "colour"') })
     config({ pages: ['http://127.0.0.1:9/'], ignore: [{ selector: '.map', rule: 'contrast' }] })
     expect(look()).toMatchObject({ status: 2, stderr: expect.stringContaining('has no reason') })
+    config({ pages: ['http://127.0.0.1:9/'], serve: ['npm', 'run', 'dev'] })
+    expect(look()).toMatchObject({ status: 2, stderr: expect.stringContaining('the command that starts the app') })
   } finally {
     rmSync(app, { recursive: true, force: true })
   }
