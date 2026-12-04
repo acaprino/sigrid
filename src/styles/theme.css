@@ -2227,6 +2227,18 @@ svg[data-glyph][stroke-width="2"] path {
 /* With Windows forced colors (high-contrast themes) Tailwind's focus ring is a shadow and disappears, and
    `outline-none` also removes the outline: here the outline comes back, in the system color. Outside the layers, so that it
    wins over the utilities (`outline-none` sits in `@layer utilities`). */
+/* A control answers the pointer with a short fade of its fill, its edge and its ink (100ms), where the app turned
+   motion on: the change of state is the same, it only does not snap. In the base layer and at no specificity, so a
+   part with a transition of its own (a press, a pill that slides) keeps it and this never competes with it. */
+@layer base {
+  @media (prefers-reduced-motion: no-preference) {
+    :where(:root[data-motion]) :where(button, a, input, textarea, [role="tab"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], [role="checkbox"], [role="radio"], [role="switch"], [role="treeitem"], [data-slot="input-group"]) {
+      transition-property: background-color, border-color, color, box-shadow;
+      transition-duration: var(--motion-faster);
+      transition-timing-function: var(--motion-ease-move);
+    }
+  }
+}
 /* A person who asks the system for more contrast gets the 3:1 control border on every field. `!important`, because a
    theme writes `--color-field` on its element's own style, which a plain rule cannot reach. */
 @media (prefers-contrast: more) {

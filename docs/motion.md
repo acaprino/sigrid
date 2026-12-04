@@ -17,6 +17,7 @@ with `useKeptMotion`. The operating system's reduced-motion preference takes pri
 | `AgentSteering` | A queued note is matched to the receiving step by its ID after the step receives it. When the source is out of sight, the destination gets a local cue. | `note-transfer` |
 | `AttachmentsSection` | The first visible additions from a batch selected together can arrive in sequence. | `row-enter`, stagger |
 | `AttachmentViewer` | Ready content replaces a displayed waiting state inside the same viewer. | `result-arrival` |
+| Buttons, links, fields, tabs, menu and list items, checkbox, radio, switch | Under the pointer and on a change of state, the fill, the edge and the ink fade in 100ms instead of snapping. A part with a transition of its own keeps it. | Direct value (`--motion-faster`) |
 | `Count` | A discrete numeric change moves in the direction of the change. The latest value is available immediately. | `live` |
 | `OnThisPage` | Optional reading progress reflects the position of the article's scroll container as the user scrolls. | Direct value |
 | `GraphCanvas` | A layout change moves the nodes to their new places. When a path changes, newly active edges light in sequence. | `graph` |
