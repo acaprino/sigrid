@@ -75,6 +75,7 @@ export {
   type ScheduleRenderContext,
   type ScheduleSlot,
   type ScheduleSpanBarProps,
+  type ScheduleStep,
   type ScheduleTimeBlockProps,
 } from './assemblies/schedule'
 export { SWIPE_DISTANCE_PX, SWIPE_FLICK, SwipeDeck, type SwipeDeckLayout, type SwipeDeckProps, type SwipeDirection } from './assemblies/swipe-deck'

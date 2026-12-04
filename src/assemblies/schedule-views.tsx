@@ -1,6 +1,9 @@
 // Month, Week/Day time-grid and Agenda view implementations for `Schedule`.
 // Each view is pure over `schedule-model` placements, preserves ARIA grid and keyboard semantics,
 // uses logical sides only, and adapts cleanly down to 390px viewports.
+// With `onEventDoneChange` the rows and bars these views draw carry the done checkbox of their event primitive: Month
+// chips and bars, the compact day list and the `+N more` list, Agenda rows and bars, and the all-day band of Week and
+// Day. The hourly blocks of Week and Day do not: a block can be a quarter hour tall and a share of a day column wide.
 import * as React from 'react'
 import { Icon } from '../icons'
 import { FOCUS_RING, FOCUS_RING_INSET } from '../lib/focus'
@@ -38,6 +41,14 @@ import {
 
 const HOUR_HEIGHT_PX = 56
 
+/** What ticking an event's checkbox calls, or nothing when the app does not mark events done. */
+function doneChangeOf<T extends ScheduleEvent>(
+  onEventDoneChange: ((event: T, done: boolean) => void) | undefined,
+  event: T,
+): ((done: boolean) => void) | undefined {
+  return onEventDoneChange ? (done) => onEventDoneChange(event, done) : undefined
+}
+
 function snapMinutes(rawMinutes: number, step: number, min: number, max: number): number {
   const snapped = Math.round(rawMinutes / step) * step
   return Math.max(min, Math.min(max, snapped))
@@ -60,6 +71,7 @@ export type MonthViewProps<T extends ScheduleEvent> = {
   onDayPress: (date: string) => void
   onSlotSelect?: ((slot: ScheduleSlot) => void) | undefined
   onDropOnDate: (eventId: string, date: string) => void
+  onEventDoneChange?: ((event: T, done: boolean) => void) | undefined
   renderEvent?: ((event: T, context: ScheduleRenderContext<T>) => React.ReactNode) | undefined
 }
 
@@ -78,6 +90,7 @@ export function MonthView<T extends ScheduleEvent>({
   onDayPress,
   onSlotSelect,
   onDropOnDate,
+  onEventDoneChange,
   renderEvent,
 }: MonthViewProps<T>) {
   const [dropDate, setDropDate] = React.useState<string | null>(null)
@@ -163,7 +176,7 @@ export function MonthView<T extends ScheduleEvent>({
           ) : (
             <div className="flex flex-col gap-1.5">
               {dayEvents.map((item) =>
-                renderNormalizedListItem(item, 'month', selectedEventId, fmt, words, onEventSelect, renderEvent),
+                renderNormalizedListItem(item, 'month', selectedEventId, fmt, words, onEventSelect, renderEvent, undefined, onEventDoneChange),
               )}
             </div>
           )}
@@ -307,6 +320,7 @@ export function MonthView<T extends ScheduleEvent>({
                     selected={selected}
                     continuesBefore={placement.continuesBefore}
                     continuesAfter={placement.continuesAfter}
+                    onDoneChange={doneChangeOf(onEventDoneChange, placement.event)}
                     draggable={canDrag}
                     onDragStart={(e) => startScheduleDrag(e, placement.event, canDrag)}
                     onDragEnd={() => setDropDate(null)}
@@ -352,6 +366,7 @@ export function MonthView<T extends ScheduleEvent>({
                         tone={item.event.tone}
                         done={item.event.done}
                         selected={selected}
+                        onDoneChange={doneChangeOf(onEventDoneChange, item.event)}
                         draggable={canDrag}
                         onDragStart={(e) => startScheduleDrag(e, item.event, canDrag)}
                         onDragEnd={() => setDropDate(null)}
@@ -400,6 +415,7 @@ export function MonthView<T extends ScheduleEvent>({
                         fmt={fmt}
                         words={words}
                         onEventSelect={onEventSelect}
+                        onEventDoneChange={onEventDoneChange}
                         renderEvent={renderEvent}
                       />
                     </div>
@@ -423,6 +439,7 @@ function renderNormalizedListItem<T extends ScheduleEvent>(
   onEventSelect?: (event: T) => void,
   renderEvent?: (event: T, context: ScheduleRenderContext<T>) => React.ReactNode,
   afterSelect?: () => void,
+  onEventDoneChange?: (event: T, done: boolean) => void,
 ) {
   const selected = item.event.id === selectedEventId
   const handleSelect = () => {
@@ -443,6 +460,7 @@ function renderNormalizedListItem<T extends ScheduleEvent>(
         tone={item.event.tone}
         done={item.event.done}
         selected={selected}
+        onDoneChange={doneChangeOf(onEventDoneChange, item.event)}
         onClick={handleSelect}
       />
     )
@@ -474,6 +492,7 @@ function renderNormalizedListItem<T extends ScheduleEvent>(
       done={item.event.done}
       selected={selected}
       size="comfortable"
+      onDoneChange={doneChangeOf(onEventDoneChange, item.event)}
       onClick={handleSelect}
     />
   )
@@ -501,6 +520,7 @@ function DayOverflowPopover<T extends ScheduleEvent>({
   fmt,
   words,
   onEventSelect,
+  onEventDoneChange,
   renderEvent,
 }: {
   date: string
@@ -510,6 +530,7 @@ function DayOverflowPopover<T extends ScheduleEvent>({
   fmt: ScheduleFormatters
   words: Words['schedule']
   onEventSelect?: ((event: T) => void) | undefined
+  onEventDoneChange?: ((event: T, done: boolean) => void) | undefined
   renderEvent?: ((event: T, context: ScheduleRenderContext<T>) => React.ReactNode) | undefined
 }) {
   const [open, setOpen] = React.useState(false)
@@ -534,7 +555,7 @@ function DayOverflowPopover<T extends ScheduleEvent>({
         </PopoverHeader>
         <div className="mt-2 flex max-h-64 flex-col gap-1 overflow-y-auto overscroll-contain">
           {allEvents.map((item) =>
-            renderNormalizedListItem(item, 'month', selectedEventId, fmt, words, onEventSelect, renderEvent, () => setOpen(false)),
+            renderNormalizedListItem(item, 'month', selectedEventId, fmt, words, onEventSelect, renderEvent, () => setOpen(false), onEventDoneChange),
           )}
         </div>
       </PopoverContent>
@@ -568,6 +589,8 @@ export type TimeGridViewProps<T extends ScheduleEvent> = {
   onDropTimed: (eventId: string, date: string, minutes: number) => void
   onDropAllDay: (eventId: string, date: string) => void
   onResizeCommit?: ((event: T, endMinutes: number) => void) | undefined
+  /** Ticks an event done from the bars of the all-day band; the hourly blocks draw no checkbox. */
+  onEventDoneChange?: ((event: T, done: boolean) => void) | undefined
   renderEvent?: ((event: T, context: ScheduleRenderContext<T>) => React.ReactNode) | undefined
 }
 
@@ -595,6 +618,7 @@ export function TimeGridView<T extends ScheduleEvent>({
   onDropTimed,
   onDropAllDay,
   onResizeCommit,
+  onEventDoneChange,
   renderEvent,
 }: TimeGridViewProps<T>) {
   const scrollRef = React.useRef<HTMLDivElement>(null)
@@ -805,6 +829,7 @@ export function TimeGridView<T extends ScheduleEvent>({
                     selected={selected}
                     continuesBefore={placement.continuesBefore}
                     continuesAfter={placement.continuesAfter}
+                    onDoneChange={doneChangeOf(onEventDoneChange, placement.event)}
                     draggable={canDrag}
                     onDragStart={(e) => startScheduleDrag(e, placement.event, canDrag)}
                     onDragEnd={() => setDropCell(null)}
@@ -1019,6 +1044,7 @@ export type AgendaViewProps<T extends ScheduleEvent> = {
   words: Words['schedule']
   onEventSelect?: ((event: T) => void) | undefined
   onDayPress: (date: string) => void
+  onEventDoneChange?: ((event: T, done: boolean) => void) | undefined
   renderEvent?: ((event: T, context: ScheduleRenderContext<T>) => React.ReactNode) | undefined
 }
 
@@ -1032,6 +1058,7 @@ export function AgendaView<T extends ScheduleEvent>({
   words,
   onEventSelect,
   onDayPress,
+  onEventDoneChange,
   renderEvent,
 }: AgendaViewProps<T>) {
   const days = React.useMemo(() => buildAgendaDays(anchor, agendaDays, events), [anchor, agendaDays, events])
@@ -1102,6 +1129,7 @@ export function AgendaView<T extends ScheduleEvent>({
                         selected={selected}
                         continuesBefore={item.multiDay && item.dayIndex > 1}
                         continuesAfter={item.multiDay && item.dayIndex < item.totalDays}
+                        onDoneChange={doneChangeOf(onEventDoneChange, item.event)}
                         onClick={() => onEventSelect?.(item.event)}
                       />
                     )
@@ -1135,6 +1163,7 @@ export function AgendaView<T extends ScheduleEvent>({
                       done={item.event.done}
                       selected={selected}
                       size="comfortable"
+                      onDoneChange={doneChangeOf(onEventDoneChange, item.event)}
                       onClick={() => onEventSelect?.(item.event)}
                     />
                   )
@@ -1158,6 +1187,97 @@ export function AgendaView<T extends ScheduleEvent>({
           )
         })}
       </div>
+    </div>
+  )
+}
+
+/* ———— Tray of events without a date ———— */
+
+export type UnscheduledTrayProps<T extends ScheduleEvent> = {
+  /** Visible name of the tray, which also names its group. */
+  label: string
+  /** The events without a date, in the order the app gave them. */
+  events: readonly T[]
+  selectedEventId: string | null | undefined
+  compact: boolean
+  /** True where events are dragged (a wide screen without touch, with `onEventMove`). */
+  canDrag: boolean
+  onEventSelect?: ((event: T) => void) | undefined
+  onEventDoneChange?: ((event: T, done: boolean) => void) | undefined
+  /** An event dragged from the view and dropped on the tray, by id. Absent: the tray takes no drop. */
+  onDropEvent?: ((eventId: string) => void) | undefined
+}
+
+/**
+ * The events that have no date yet, under the view in every view: a quiet sunken band with its name and the events
+ * as rows of their own. It keeps one place and one look whether it holds events or none; it grows with them up to a
+ * few rows and then scrolls. Its events are dragged onto a date or a slot of the view, and a dated event dropped on it
+ * loses its date; while one is over it, it takes the tint of the other drop targets.
+ */
+export function UnscheduledTray<T extends ScheduleEvent>({
+  label,
+  events,
+  selectedEventId,
+  compact,
+  canDrag,
+  onEventSelect,
+  onEventDoneChange,
+  onDropEvent,
+}: UnscheduledTrayProps<T>) {
+  const labelId = React.useId()
+  const [dropping, setDropping] = React.useState(false)
+  const accepts = canDrag && Boolean(onDropEvent)
+  const inset = compact ? 'px-(--pad-xs)' : 'px-4'
+
+  return (
+    <div
+      role="group"
+      aria-labelledby={labelId}
+      data-slot="schedule-unscheduled"
+      data-drop-target={dropping || undefined}
+      onDragOver={(e) => {
+        if (!accepts || !hasScheduleDragType(e)) return
+        e.preventDefault()
+        e.dataTransfer.dropEffect = 'move'
+        if (!dropping) setDropping(true)
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropping(false)
+      }}
+      onDrop={(e) => {
+        // An event of the tray itself dropped back on it is let through: `onDropEvent` leaves it as it is.
+        if (!accepts) return
+        const id = e.dataTransfer.getData(SCHEDULE_EVENT_TYPE)
+        setDropping(false)
+        if (!id) return
+        e.preventDefault()
+        onDropEvent?.(id)
+      }}
+      className={cn('flex max-h-40 shrink-0 flex-col border-t border-line', dropping ? 'bg-selected/60' : 'bg-paper-2')}
+    >
+      <div id={labelId} className={cn('truncate py-1.5 text-2xs font-medium uppercase tracking-wide text-ink-mute', inset)}>
+        {label}
+      </div>
+      <ul className={cn('flex min-h-0 flex-wrap gap-1 overflow-y-auto overscroll-contain pb-2', inset)}>
+        {events.map((event) => (
+          <li key={event.id} className="w-full min-w-0 sm:w-64">
+            <ScheduleEventItem
+              title={event.title}
+              color={event.color}
+              tone={event.tone}
+              meta={event.meta}
+              done={event.done}
+              selected={event.id === selectedEventId}
+              size="comfortable"
+              onDoneChange={doneChangeOf(onEventDoneChange, event)}
+              draggable={canDrag}
+              onDragStart={(e) => startScheduleDrag(e, event, canDrag)}
+              onDragEnd={() => setDropping(false)}
+              onClick={() => onEventSelect?.(event)}
+            />
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

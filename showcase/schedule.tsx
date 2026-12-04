@@ -1,7 +1,8 @@
 // Live Schedule showcase demonstrating Month, Week, Day, Agenda and Timeline views with single-day, all-day,
-// multi-day spanning events, rows by date, drag-to-move, bottom-edge resize and standalone event components.
+// multi-day spanning events, rows by date, drag-to-move, bottom-edge resize and standalone event components, a tray
+// of events without a date (dragged onto the calendar and back) and a checkbox that marks an event done.
 import { useState } from 'react'
-import { COLORS } from '../src'
+import { COLORS, useWords } from '../src'
 import {
   Schedule,
   ScheduleEventItem,
@@ -34,6 +35,12 @@ const INITIAL_EVENTS: readonly ScheduleEvent[] = [
   { id: 'retro', title: 'Sprint retrospective', start: '2026-12-04T16:00', end: '2026-12-04T17:00', color: COLORS[5], row: 'product' },
 ]
 
+// Events without a date yet: they wait in the tray under the view until one is dragged onto a day or an hour.
+const INITIAL_UNSCHEDULED: readonly ScheduleEvent[] = [
+  { id: 'budget', title: 'Draft the budget', start: '', color: COLORS[2], meta: 'Finance' },
+  { id: 'onboarding', title: 'Onboarding notes', start: '', color: COLORS[3] },
+]
+
 // A second axis: places to stay, grouped by house. A stay that ends in the morning and one that starts in the
 // afternoon of the same day share the day on one lane.
 const ROOMS: readonly ScheduleRow[] = [
@@ -55,10 +62,12 @@ const INITIAL_STAYS: readonly ScheduleEvent[] = [
 
 export function ScheduleExample({ animated }: { animated: boolean }) {
   const [events, setEvents] = useState<readonly ScheduleEvent[]>(INITIAL_EVENTS)
+  const [unscheduled, setUnscheduled] = useState<readonly ScheduleEvent[]>(INITIAL_UNSCHEDULED)
   const [selectedId, setSelectedId] = useState<string | null>('design')
   const [counter, setCounter] = useState(1)
+  const words = useWords().schedule
 
-  const selected = events.find((e) => e.id === selectedId) ?? null
+  const selected = events.find((e) => e.id === selectedId) ?? unscheduled.find((e) => e.id === selectedId) ?? null
 
   const addFromSlot = (slot: ScheduleSlot) => {
     const id = `new-${counter}`
@@ -78,12 +87,28 @@ export function ScheduleExample({ animated }: { animated: boolean }) {
   }
 
   // `row` comes only from Timeline view: the row the event was dropped on, `null` for the one of events without.
+  // An event from the tray leaves it and joins the calendar with the date it was dropped on.
   const moveEvent = (event: ScheduleEvent, next: { start: string; end: string; allDay: boolean; row?: string | null | undefined }) => {
-    setEvents((cur) =>
-      cur.map((item) => (item.id === event.id
-        ? { ...item, start: next.start, end: next.end, allDay: next.allDay, row: next.row === undefined ? item.row : next.row ?? undefined }
-        : item)),
-    )
+    const place = (item: ScheduleEvent): ScheduleEvent =>
+      ({ ...item, start: next.start, end: next.end, allDay: next.allDay, row: next.row === undefined ? item.row : next.row ?? undefined })
+    if (unscheduled.some((item) => item.id === event.id)) {
+      setUnscheduled((cur) => cur.filter((item) => item.id !== event.id))
+      setEvents((cur) => [...cur, place(event)])
+      return
+    }
+    setEvents((cur) => cur.map((item) => (item.id === event.id ? place(item) : item)))
+  }
+
+  // A dated event dropped on the tray loses its date and waits there again.
+  const unscheduleEvent = (event: ScheduleEvent) => {
+    setEvents((cur) => cur.filter((item) => item.id !== event.id))
+    setUnscheduled((cur) => [...cur, { ...event, start: '', end: undefined, allDay: undefined }])
+  }
+
+  const setDone = (event: ScheduleEvent, done: boolean) => {
+    const mark = (cur: readonly ScheduleEvent[]) => cur.map((item) => (item.id === event.id ? { ...item, done } : item))
+    setEvents(mark)
+    setUnscheduled(mark)
   }
 
   const resizeEvent = (event: ScheduleEvent, next: { start: string; end: string }) => {
@@ -110,6 +135,9 @@ export function ScheduleExample({ animated }: { animated: boolean }) {
           onSlotSelect={addFromSlot}
           onEventMove={moveEvent}
           onEventResize={resizeEvent}
+          unscheduled={unscheduled}
+          onEventUnschedule={unscheduleEvent}
+          onEventDoneChange={setDone}
           animated={animated}
           actions={
             <Button size="sm" onClick={() => addFromSlot({ date: ANCHOR, startTime: '15:00', endTime: '16:00', allDay: false })}>
@@ -123,7 +151,7 @@ export function ScheduleExample({ animated }: { animated: boolean }) {
         <Card pad="sm">
           <Cluster justify="between" gap="sm">
             <Text variant="strong">{selected.title}</Text>
-            <Text variant="note">{selected.start}{selected.end && selected.end !== selected.start ? ` → ${selected.end}` : ''}</Text>
+            <Text variant="note">{selected.start || words.unscheduled}{selected.end && selected.end !== selected.start ? ` → ${selected.end}` : ''}</Text>
           </Cluster>
         </Card>
       ) : null}
@@ -165,7 +193,7 @@ export function Schedules({ animated }: { animated: boolean }) {
       title="Schedule"
       icon="date"
       unframed
-      note={<>Import <Code>Schedule</Code>, <Code>ScheduleEventItem</Code>, <Code>ScheduleSpanBar</Code> and <Code>ScheduleTimeBlock</Code> from <Code>@acaprino/sigrid/assemblies</Code>. Switch between Month, Week, Day and Agenda views, drag events between days or hours via <Code>onEventMove</Code>, and resize timed blocks via <Code>onEventResize</Code> (pointer or ArrowUp/ArrowDown). With <Code>rows</Code> the Timeline view lays the same events on one row for each value of an axis the app chooses (a team, a calendar, a room) against one column for each date.</>}
+      note={<>Import <Code>Schedule</Code>, <Code>ScheduleEventItem</Code>, <Code>ScheduleSpanBar</Code> and <Code>ScheduleTimeBlock</Code> from <Code>@acaprino/sigrid/assemblies</Code>. Switch between Month, Week, Day and Agenda views, drag events between days or hours via <Code>onEventMove</Code>, and resize timed blocks via <Code>onEventResize</Code> (pointer or ArrowUp/ArrowDown). Events without a date wait in the tray of <Code>unscheduled</Code> under the view: drag one onto a day or an hour, or a dated one onto the tray (<Code>onEventUnschedule</Code>). With <Code>onEventDoneChange</Code> each event has a checkbox that marks it done; with <Code>onNavigate</Code> the arrows and Today ask the app for the period instead of moving the date. With <Code>rows</Code> the Timeline view lays the same events on one row for each value of an axis the app chooses (a team, a calendar, a room) against one column for each date.</>}
     >
       <ScheduleExample animated={animated} />
       <Row label="Timeline alone: rows in groups, fourteen dates">

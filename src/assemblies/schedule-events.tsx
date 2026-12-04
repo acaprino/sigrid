@@ -3,11 +3,16 @@
 // (`ScheduleTimeBlock`).
 // Follows Sigrid's calm ADHD-first rules: neutral surfaces, 8px data-colour dots (R10), selection tint (R1),
 // logical sides only, and no border+shadow combination (R4).
+// With `onDoneChange` a row or a bar also shows a `Checkbox` that marks the event done. The checkbox lies over the
+// start of the event, inside its surface, but it is not inside the event's button (a button holds no control): the
+// two are siblings in one frame, so ticking it neither selects the event nor starts a drag.
 import * as React from 'react'
 import { Icon } from '../icons'
 import { FOCUS_RING_INSET } from '../lib/focus'
 import { cn } from '../lib/utils'
+import { Checkbox } from '../primitives/checkbox'
 import { Dot } from '../primitives/dot'
+import { useWords } from '../words'
 import {
   addDays,
   parseScheduleDate,
@@ -49,6 +54,57 @@ export type ScheduleRenderContext<T extends ScheduleEvent = ScheduleEvent> = {
   readonly event: T
 }
 
+/**
+ * The checkbox that marks an event done, laid over the start of its row or bar. Its box is exactly the room the row
+ * keeps for it (`wide`: the 36px of a comfortable row, else 28px), the full height of the row, and the checkbox's
+ * enlarged target stays inside it: with a mouse the target is the box and 2px around it (22px, inside the shortest
+ * row's 24px), with a finger the larger target is cut to that room. A press on the edge of an event never ticks the
+ * event above, below or before it. Its clicks stop here: the cell or the row under the event never hears them.
+ */
+function ScheduleDoneCheck({
+  done,
+  label,
+  onDoneChange,
+  wide = false,
+  className,
+}: {
+  done: boolean
+  label: string | undefined
+  onDoneChange: (done: boolean) => void
+  wide?: boolean | undefined
+  className?: string | false | undefined
+}) {
+  return (
+    <span
+      data-slot="schedule-event-done"
+      onClick={(e) => e.stopPropagation()}
+      className={cn(
+        'absolute inset-y-0 start-0 z-10 flex select-none items-center justify-center pointer-coarse:overflow-hidden',
+        wide ? 'w-9' : 'w-7',
+        className,
+      )}
+    >
+      <Checkbox
+        checked={done}
+        aria-label={label}
+        className="after:-inset-0.5"
+        onCheckedChange={(next) => onDoneChange(next === true)}
+      />
+    </span>
+  )
+}
+
+/**
+ * The name of the done checkbox: the one given, else «Complete …» from a title that is plain text, else from the name
+ * the caller gave the event's button.
+ */
+function useDoneLabel(title: React.ReactNode, doneLabel: string | undefined, ariaLabel: string | undefined): string | undefined {
+  const words = useWords().schedule
+  if (doneLabel !== undefined) return doneLabel
+  if (typeof title === 'string') return words.complete(title)
+  return ariaLabel ? words.complete(ariaLabel) : undefined
+}
+
 export type ScheduleEventItemProps = {
   /** Event title. */
   title: React.ReactNode
@@ -68,6 +124,17 @@ export type ScheduleEventItemProps = {
   selected?: boolean | undefined
   /** Density of the row: `compact` inside Month cells, `comfortable` in Agenda and day panels. */
   size?: 'compact' | 'comfortable' | undefined
+  /**
+   * Called with the new state when the person ticks the checkbox drawn before the event (checked when `done`). The
+   * checkbox sits over the start of the row but outside its button, in a frame that holds both: ticking it does not
+   * call `onClick` and does not start a drag. Absent: no checkbox, and the row is its button alone.
+   */
+  onDoneChange?: ((done: boolean) => void) | undefined
+  /**
+   * Accessible name of the done checkbox. Absent: «Complete …» (`words.schedule.complete`) with `title` when it is
+   * text, else with `aria-label`; give it when neither is text.
+   */
+  doneLabel?: string | undefined
   onClick?: ((e: React.MouseEvent<HTMLButtonElement>) => void) | undefined
   draggable?: boolean | undefined
   onDragStart?: ((e: React.DragEvent<HTMLButtonElement>) => void) | undefined
@@ -87,6 +154,8 @@ export function ScheduleEventItem({
   done = false,
   selected = false,
   size = 'compact',
+  onDoneChange,
+  doneLabel,
   onClick,
   draggable,
   onDragStart,
@@ -95,7 +164,8 @@ export function ScheduleEventItem({
   className,
 }: ScheduleEventItemProps) {
   const isCompact = size === 'compact'
-  return (
+  const checkLabel = useDoneLabel(title, doneLabel, ariaLabel)
+  const button = (
     <button
       type="button"
       data-slot="schedule-event-item"
@@ -110,6 +180,7 @@ export function ScheduleEventItem({
       className={cn(
         'group flex w-full min-w-0 touch-manipulation select-none items-center gap-1.5 rounded-md text-start transition-none',
         isCompact ? 'h-6 px-1.5 text-xs pointer-coarse:min-h-8' : 'min-h-10 px-2.5 py-2 text-sm pointer-coarse:min-h-11',
+        onDoneChange && (isCompact ? 'ps-7' : 'ps-9'),
         selected ? 'bg-selected text-selected-ink' : 'text-ink hover:bg-ink/6 active:bg-ink/10',
         FOCUS_RING_INSET,
         className,
@@ -132,6 +203,13 @@ export function ScheduleEventItem({
       {trailing ? <span className="ms-auto flex shrink-0 items-center gap-1">{trailing}</span> : null}
     </button>
   )
+  if (!onDoneChange) return button
+  return (
+    <div data-slot="schedule-event-frame" className="relative flex w-full min-w-0">
+      <ScheduleDoneCheck done={done} label={checkLabel} onDoneChange={onDoneChange} wide={!isCompact} />
+      {button}
+    </div>
+  )
 }
 
 export type ScheduleSpanBarProps = {
@@ -139,6 +217,11 @@ export type ScheduleSpanBarProps = {
   title: React.ReactNode
   /** Optional short label beside the title (start time or «Day 2 of 4»). */
   detail?: string | undefined
+  /**
+   * Optional secondary detail after the title (room, location), quieter than it. It takes only the room the title
+   * leaves and is cut short first, so the title keeps its place; a bar under 72px wide with `markWhenNarrow` hides it.
+   */
+  meta?: React.ReactNode
   /** User/calendar colour (`COLORS` hex), shown as an 8px dot (R10). */
   color?: string | undefined
   /** Semantic dot tone when `color` is absent. */
@@ -156,6 +239,18 @@ export type ScheduleSpanBarProps = {
    * a Timeline bar a day wide. The title is then not drawn, so give the bar its `aria-label`.
    */
   markWhenNarrow?: boolean | undefined
+  /**
+   * Called with the new state when the person ticks the checkbox drawn at the start of the bar (checked when `done`).
+   * The checkbox lies over the bar but outside its button, in a frame that holds both: ticking it does not call
+   * `onClick` and does not start a drag. With `markWhenNarrow` a bar under 72px wide does not draw it: there is no
+   * room beside its dot. Absent: no checkbox, and the bar is its button alone.
+   */
+  onDoneChange?: ((done: boolean) => void) | undefined
+  /**
+   * Accessible name of the done checkbox. Absent: «Complete …» (`words.schedule.complete`) with `title` when it is
+   * text, else with `aria-label`; give it when neither is text.
+   */
+  doneLabel?: string | undefined
   onClick?: ((e: React.MouseEvent<HTMLButtonElement>) => void) | undefined
   draggable?: boolean | undefined
   onDragStart?: ((e: React.DragEvent<HTMLButtonElement>) => void) | undefined
@@ -168,6 +263,7 @@ export type ScheduleSpanBarProps = {
 export function ScheduleSpanBar({
   title,
   detail,
+  meta,
   color,
   tone = 'accent',
   done = false,
@@ -175,6 +271,8 @@ export function ScheduleSpanBar({
   continuesBefore = false,
   continuesAfter = false,
   markWhenNarrow = false,
+  onDoneChange,
+  doneLabel,
   onClick,
   draggable,
   onDragStart,
@@ -183,7 +281,8 @@ export function ScheduleSpanBar({
   className,
 }: ScheduleSpanBarProps) {
   const hideWhenNarrow = markWhenNarrow && '@max-[4.5rem]:hidden'
-  return (
+  const checkLabel = useDoneLabel(title, doneLabel, ariaLabel)
+  const button = (
     <button
       type="button"
       data-slot="schedule-span-bar"
@@ -201,6 +300,7 @@ export function ScheduleSpanBar({
         'flex h-6 w-full min-w-0 touch-manipulation select-none items-center gap-1.5 rounded-md px-2 text-start text-xs pointer-coarse:min-h-7',
         continuesBefore && 'rounded-s-none ps-1.5',
         continuesAfter && 'rounded-e-none pe-1.5',
+        onDoneChange && 'ps-7',
         markWhenNarrow && '@max-[4.5rem]:justify-center @max-[4.5rem]:px-0',
         selected ? 'bg-selected text-selected-ink shadow-xs' : 'bg-raised text-ink shadow-xs hover:bg-paper-2 active:bg-selected',
         FOCUS_RING_INSET,
@@ -212,9 +312,17 @@ export function ScheduleSpanBar({
       ) : (
         <Dot color={color} tone={tone} />
       )}
-      <span className={cn('min-w-0 flex-1 truncate font-medium', done && 'line-through text-ink-mute', hideWhenNarrow)}>
+      <span className={cn('min-w-0', !meta && 'flex-1', 'truncate font-medium', done && 'line-through text-ink-mute', hideWhenNarrow)}>
         {title}
       </span>
+      {meta ? (
+        <span
+          data-slot="schedule-span-bar-meta"
+          className={cn('min-w-0 flex-1 truncate', selected ? 'text-selected-ink' : 'text-ink-mute', hideWhenNarrow)}
+        >
+          {meta}
+        </span>
+      ) : null}
       {detail ? (
         <span className={cn('shrink-0 text-2xs tabular-nums', selected ? 'text-selected-ink' : 'text-ink-mute', hideWhenNarrow)}>
           {detail}
@@ -222,6 +330,13 @@ export function ScheduleSpanBar({
       ) : null}
       {continuesAfter ? <Icon name="chevron" className={cn('size-3.5 text-ink-mute', hideWhenNarrow)} /> : null}
     </button>
+  )
+  if (!onDoneChange) return button
+  return (
+    <div data-slot="schedule-event-frame" className="relative flex w-full min-w-0">
+      <ScheduleDoneCheck done={done} label={checkLabel} onDoneChange={onDoneChange} className={hideWhenNarrow} />
+      {button}
+    </div>
   )
 }
 

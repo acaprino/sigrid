@@ -759,6 +759,12 @@ export interface Words {
     readonly resize: (title: string) => string
     /** Accessible name for an empty slot button that creates an event. */
     readonly addAt: (when: string) => string
+    /** Name of the tray under the view that holds the events without a date yet. */
+    readonly unscheduled: string
+    /** Accessible name of the checkbox beside an event that marks it done, from the event's title. */
+    readonly complete: (title: string) => string
+    /** Accessible name of a Timeline bar that shows a detail after its title («Design critique, Figma room»). */
+    readonly titleWithMeta: (title: string, meta: string) => string
   }
 }
 
@@ -1258,6 +1264,9 @@ export const DEFAULT_WORDS: Words = {
     empty: 'No events scheduled',
     resize: (title) => `Change duration of ${title}`,
     addAt: (when) => `Add event for ${when}`,
+    unscheduled: 'No date',
+    complete: (title) => `Complete ${title}`,
+    titleWithMeta: (title, meta) => `${title}, ${meta}`,
   },
 }
 

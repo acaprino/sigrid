@@ -92,6 +92,8 @@ export function auditPage(options) {
   const KNOWN = [
     ['[data-slot="toolbar-button-shortcut"]', 'contrast'],
     ['[data-slot="schedule-day-header"]', 'target-size'],
+    // The checkbox of an event is as tall as the event's row (28 to 32px): under a finger's 44px.
+    ['[data-slot="schedule-event-done"]', 'target-size'],
     ['[data-slot="graph-add"]', 'target-size'],
     ['[data-slot="nav-pages-trail"]', 'target-size'],
   ]
