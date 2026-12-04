@@ -227,6 +227,12 @@
   --text-2xl: 1.5rem;
   --text-2xl--line-height: calc(1.75 / 1.5);
   --text-2xl--letter-spacing: -0.02em;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: calc(2.25 / 1.875);
+  --text-3xl--letter-spacing: -0.022em;
+  --text-4xl: 2.5rem;
+  --text-4xl--line-height: calc(2.75 / 2.5);
+  --text-4xl--letter-spacing: -0.028em;
   --font-sans: "IBM Plex Sans", "Inter", system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   --breakpoint-md: 860px;
@@ -456,14 +462,14 @@
   --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
   --image-outline: color-mix(in srgb, var(--color-ink) 10%, transparent);
 }
-:where( [data-slot="card"], [data-slot="preview-card"], [data-slot="field-group"], [data-slot="graph-view-bar"], [data-picker-surface], [data-slot="command-palette"], [data-slot="rich-text"], [data-slot="file-drop"], [data-scope="toast"][data-part="root"], [data-slot="choice-card"], [data-slot="message"][data-from="user"] [data-slot="message-body"], [data-slot="chart-tooltip"], [data-slot="heatmap-tooltip"], [data-slot="graph-words"], [data-slot="attachment-item"], [data-slot="color-match-sample"], [data-slot="prompt-input"], [data-slot="popover-content"], [data-slot="metric"], [data-slot="note"], [data-slot="swipe-deck-card"], [data-slot="swipe-deck-next"], [data-slot="swipe-deck-back"], [data-slot="card-carousel-card"], [data-slot="date-field-content"], [data-slot="dialog-content"] ) {
+:where( [data-slot="card"], [data-slot="preview-card"], [data-slot="field-group"][data-variant="raised"], [data-slot="graph-view-bar"], [data-picker-surface], [data-slot="command-palette"], [data-slot="rich-text"], [data-slot="file-drop"], [data-scope="toast"][data-part="root"], [data-slot="choice-card"], [data-slot="message"][data-from="user"] [data-slot="message-body"], [data-slot="chart-tooltip"], [data-slot="heatmap-tooltip"], [data-slot="graph-words"], [data-slot="attachment-item"], [data-slot="color-match-sample"], [data-slot="prompt-input"], [data-slot="popover-content"], [data-slot="metric"], [data-slot="note"], [data-slot="swipe-deck-card"], [data-slot="swipe-deck-next"], [data-slot="swipe-deck-back"], [data-slot="card-carousel-card"], [data-slot="date-field-content"], [data-slot="dialog-content"] ) {
   --surface-inner-radius: var(--radius-md, 6px);
   --surface-pad: 1rem;
 }
 [data-slot="preview-card"] {
   --surface-pad: 0.5rem;
 }
-[data-slot="field-group"] {
+[data-slot="field-group"][data-variant="raised"] {
   --surface-pad: 0.25rem;
 }
 [data-slot="card"][data-pad="xs"] {

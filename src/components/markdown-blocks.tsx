@@ -21,6 +21,8 @@ export type MarkdownBlocksProps = {
   text: string
   /** `note` (the default): the compact blocks of a message or a note. `article`: a page of reading on the scale of `Prose`, the headings real and anchored. */
   variant?: 'note' | 'article' | undefined
+  /** With `article`, the size of the `Prose` it is drawn on: `md` (the default) or `lg`, for a page read whole. */
+  size?: 'md' | 'lg' | undefined
   className?: string | undefined
 }
 
@@ -39,7 +41,7 @@ function Lines({ lines }: { lines: string[] }) {
 }
 
 /** The notes and the answers: paragraphs, lists, checkboxes (read-only), headings, quotes, rules and fenced code; `article` for a page of reading. */
-export function MarkdownBlocks({ text, variant = 'note', className }: MarkdownBlocksProps) {
+export function MarkdownBlocks({ text, variant = 'note', size = 'md', className }: MarkdownBlocksProps) {
   // A paragraph or a title that opens with a quotation mark hangs it by half its width (internal/hang.ts); the
   // article's own ground (`Prose`) does the same for its blocks.
   const root = useRef<HTMLDivElement | null>(null)
@@ -135,7 +137,7 @@ export function MarkdownBlocks({ text, variant = 'note', className }: MarkdownBl
   })
   if (article)
     return (
-      <Prose as="div" className={cn('break-words', className)}>
+      <Prose as="div" size={size} className={cn('break-words', className)}>
         {children}
       </Prose>
     )

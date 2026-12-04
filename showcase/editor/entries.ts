@@ -42,6 +42,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'TextList', 'Textarea', 'Thumbnail', 'ToggleGroup', 'ToggleGroupItem', 'Tooltip', 'TOOLTIP_DELAY_MS',
   ],
   '@acaprino/sigrid/components': [
+    'ArticleHeader', 'FootnoteRef', 'Footnotes', 'Infobox', 'PageTurn', 'PullQuote', 'TextColumns',
     'Calendar', 'CALENDAR_WORDS', 'calendarWords', 'ChipStrip', 'ChipsInput', 'Combobox', 'ConfirmDialog', 'ContextMenu', 'COPIED_MS',
     'CopyButton', 'DEFAULT_EXIT_HOLD_MS', 'DateField', 'DateRangeField', 'DateTimeField', 'dayPicks', 'DescriptionList', 'Dialog',
     'Disclosure', 'DurationField', 'Empty', 'FileDrop', 'FilterBar', 'FilterPopover', 'FocusCard', 'FormField', 'HoverCard', 'HubGrid', 'frameRect', 'FrameSurface', 'InlineMarkdown', 'InputGroup',
@@ -50,7 +51,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
   ],
   '@acaprino/sigrid/layout': [
     'APP_SHELL_STEPS', 'AppShell', 'AppShellContext', 'appShellLayout', 'BottomTab', 'BottomTabs', 'brandInitial', 'ContentSplit',
-    'DocumentTab', 'DocumentTabs', 'Drawer', 'DrawerButton', 'Inspector', 'Menubar', 'NAV_PAGES_SWIPE', 'NavItem', 'NavList', 'NavPages', 'Panel', 'PillBar', 'Rail', 'SheetPile', 'Sidebar', 'SidebarGroup', 'SidebarRow', 'SplitPane', 'TitleBar',
+    'DocumentTab', 'DocumentTabs', 'Drawer', 'DrawerButton', 'Inspector', 'Menubar', 'NAV_PAGES_SWIPE', 'NavItem', 'NavList', 'NavPages', 'Panel', 'ReadingLayout', 'PillBar', 'Rail', 'SheetPile', 'Sidebar', 'SidebarGroup', 'SidebarRow', 'SplitPane', 'TitleBar',
     'TitleBarDragContext', 'TitleBarSizeContext', 'Toolbar', 'ToolbarBrand', 'ToolbarButton', 'ToolbarGroup',
     'ToolbarPager', 'ToolbarSearch', 'ToolbarSeparator', 'ToolbarSpacer', 'ToolbarTab', 'ToolbarTabs', 'ToolbarTitle', 'useAppShell',
     'WindowControls',

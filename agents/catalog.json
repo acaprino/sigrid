@@ -2332,6 +2332,11 @@
          "required": true
         },
         {
+         "name": "article",
+         "type": "{ readonly notes: string; readonly back: (number: number) => string; readonly mark: (number: number) => string; readonly turn: string; readonly previous: string; readonly next: string; }",
+         "required": true
+        },
+        {
          "name": "checklist",
          "type": "{ readonly done: string; readonly todo: string; }",
          "required": true
@@ -2583,6 +2588,10 @@
         {
          "name": "onThisPage",
          "type": "Partial<{ readonly label: string; readonly progress: string; }>"
+        },
+        {
+         "name": "article",
+         "type": "Partial<{ readonly notes: string; readonly back: (number: number) => string; readonly mark: (number: number) => string; readonly turn: string; readonly previous: string; readonly next: string; }>"
         },
         {
          "name": "checklist",
@@ -4811,7 +4820,7 @@
     },
     {
      "file": "src/primitives/switch.tsx",
-     "about": "Park UI (MIT) switch 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/switch.ts)\nFrom Park's `switch` recipe comes the form (its md size, its solid variant): a round 40x20px track and a round thumb\nof 16px (Park's 20px thumb at scale 0.8), 2px from the edge, that sits at the start when off and at the end when on.\nOurs: the track at rest is the `input` token (3:1 on every background, WCAG 1.4.11; Park's is its subtle gray) and\nthe track when on is the ink, as the checkbox's fill: the accent is kept for the primary action (R2). The thumb is\nraised just above the track with the smallest surface shadow. The hit area grows\nwith a pseudo-element, as the checkbox's: 28px on every pointer, 44px on a coarse one.\nBehaviour: Ark UI's Switch (a hidden checkbox with `role=\"switch\"` inside a `<label>`; Space toggles). Without\n`animated` the thumb changes place at once; with it (or under a `MotionProvider`) it slides in 100 ms, never with\n`prefers-reduced-motion`.",
+     "about": "Park UI (MIT) switch 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/switch.ts)\nFrom Park's `switch` recipe comes the form (its md size, its solid variant): a round 40x20px track and a round thumb\nof 16px (Park's 20px thumb at scale 0.8), 2px from the edge, that sits at the start when off and at the end when on.\nOurs: the track is one flat fill in both states, with no line around it, so off and on are the same shape and the\nthumb keeps the same 2px of track on every side: at rest the `input` token (3:1 on every background, WCAG 1.4.11;\nPark's is its subtle gray), when on the accent mark. The thumb is a flat disc on it, with no shadow: on a full fill a\nshadow reads as a smudge. Only a switch that is invalid has a line, the red one. The hit area grows\nwith a pseudo-element, as the checkbox's: 28px on every pointer, 44px on a coarse one.\nBehaviour: Ark UI's Switch (a hidden checkbox with `role=\"switch\"` inside a `<label>`; Space toggles). Without\n`animated` the thumb changes place at once; with it (or under a `MotionProvider`) it slides in 100 ms, never with\n`prefers-reduced-motion`.",
      "components": [
       {
        "name": "Switch",
@@ -5365,6 +5374,198 @@
   {
    "import": "@acaprino/sigrid/components",
    "files": [
+    {
+     "file": "src/components/article.tsx",
+     "about": "The parts of a page that is read whole, around its text: an article, a page of a wiki, of help, of a handbook. The\ntext itself is a `Prose size=\"lg\"` (or a `MarkdownBlocks variant=\"article\" size=\"lg\"`); these are what stands at its\nhead, apart in its flow, and at its foot, each with one look in every app:\n- `ArticleHeader`: the head of the page. A small word over the name (the section of the wiki, the kind of page), the\n  name on the reading scale (40px with room, 30px in a narrow place), a lead in larger soft text that says what the\n  page is about, and one quiet line of facts (who wrote it, when it changed). The name is the page's `h1`.\n- `PullQuote`: a sentence of the text said again, larger, with a slim accent line at its start (R2: where to look),\n  and who said it. One on a screen at most: two compete.\n- `TextColumns`: text that is consulted, not read from end to end (a glossary, the terms of a setting, release\n  notes), in two columns of a short measure where its place is wide enough, and in one on a phone.\n- `Footnotes` and `FootnoteRef`: the notes of a page, numbered at its foot, and the mark of each in the text. The mark\n  leads to the note and the note back to the mark, as plain anchors.\n- `Infobox`: the facts of the thing the page is about (a `DescriptionList`), on a raised surface beside the text.\n- `PageTurn`: the page before and the page after, at the foot: two links, each with the name of where it leads.\nA callout in the flow is a `Note`; the index of the page is an `OnThisPage`; the frame that puts them side by side\nis `ReadingLayout` (`@acaprino/sigrid/layout`). None holds a control of its own beyond links: the actions on a page\n(edit, history, share) are the toolbar's.",
+     "components": [
+      {
+       "name": "ArticleHeader",
+       "doc": "The head of a page of reading: a kicker, the name on the reading scale, a lead and one line of facts.",
+       "props": [
+        {
+         "name": "kicker",
+         "type": "React.ReactNode",
+         "doc": "The small word over the name: the section the page belongs to, or its kind («Foundations», «Guide»)."
+        },
+        {
+         "name": "title",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "The name of the page: its `h1`."
+        },
+        {
+         "name": "lead",
+         "type": "React.ReactNode",
+         "doc": "One or two sentences that say what the page is about, in larger soft text under the name."
+        },
+        {
+         "name": "meta",
+         "type": "React.ReactNode",
+         "doc": "One quiet line of facts under the lead: who wrote it, when it changed, how long it takes. Text and an `Avatar`, never a control."
+        },
+        {
+         "name": "titleId",
+         "type": "string",
+         "doc": "The id of the name, so a region can be named by it (`aria-labelledby`)."
+        },
+        {
+         "name": "titleRef",
+         "type": "React.Ref<HTMLHeadingElement>",
+         "doc": "The name's element, to move the focus to it when the page changes (it takes the focus without a Tab stop)."
+        }
+       ]
+      },
+      {
+       "name": "FootnoteRef",
+       "doc": "The mark of a note in the text: a small number that leads to the note at the foot of the page.",
+       "props": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "The id of the note it leads to (`Footnotes`' `id`)."
+        },
+        {
+         "name": "number",
+         "type": "number",
+         "required": true,
+         "doc": "Its number, as the foot of the page counts the notes from 1."
+        }
+       ]
+      },
+      {
+       "name": "Footnotes",
+       "doc": "The notes of a page, numbered at its foot under a quiet line; each leads back to its mark in the text.",
+       "props": [
+        {
+         "name": "items",
+         "type": "readonly Footnote[]",
+         "required": true,
+         "doc": "The notes, in the order their marks come in the text. With none, nothing is drawn."
+        }
+       ]
+      },
+      {
+       "name": "Infobox",
+       "doc": "The facts of the thing a page is about, on a raised surface beside the text.",
+       "props": [
+        {
+         "name": "title",
+         "type": "string",
+         "required": true,
+         "doc": "What the facts are of: the name of the thing, or «Page info»."
+        },
+        {
+         "name": "items",
+         "type": "readonly (false | DescriptionItem | null | undefined)[]",
+         "required": true,
+         "doc": "The facts, a name and a value each."
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "doc": "What stands over the facts: a picture of the thing (a `Thumbnail`, an `<img>`), or a line about it."
+        }
+       ]
+      },
+      {
+       "name": "PageTurn",
+       "doc": "The page before and the page after, at the foot of a page of reading.",
+       "props": [
+        {
+         "name": "previous",
+         "type": "PageTurnTarget",
+         "doc": "The page before this one. Absent on the first: the next page keeps its side."
+        },
+        {
+         "name": "next",
+         "type": "PageTurnTarget",
+         "doc": "The page after this one."
+        }
+       ]
+      },
+      {
+       "name": "PullQuote",
+       "doc": "A sentence of the text said again, larger, with a slim accent line at its start.",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "The sentence, as plain text: the quotation marks are the writer's, if any."
+        },
+        {
+         "name": "cite",
+         "type": "React.ReactNode",
+         "doc": "Who said it, or where it is from."
+        }
+       ]
+      },
+      {
+       "name": "TextColumns",
+       "doc": "Text that is consulted, in two short columns where its place is wide enough, and in one on a phone.",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "The written elements: paragraphs, short lists, terms. A block is never split between two columns."
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "Footnote",
+       "doc": "One note at the foot of a page.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Its id, the one its `FootnoteRef` is given."
+        },
+        {
+         "name": "text",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "What the note says."
+        }
+       ]
+      },
+      {
+       "name": "PageTurnTarget",
+       "doc": "A page to turn to.",
+       "fields": [
+        {
+         "name": "title",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "The name of the page it leads to."
+        },
+        {
+         "name": "href",
+         "type": "string",
+         "doc": "Its address, for a link the browser follows."
+        },
+        {
+         "name": "onClick",
+         "type": "(() => void)",
+         "doc": "What happens on a press, for an app that changes the page itself."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ArticleHeaderProps",
+      "FootnoteRefProps",
+      "FootnotesProps",
+      "InfoboxProps",
+      "PageTurnProps",
+      "PullQuoteProps",
+      "TextColumnsProps"
+     ]
+    },
     {
      "file": "src/components/calendar.tsx",
      "about": "Park UI (MIT) date-picker 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/date-picker.ts)\n\nFrom Park's `date-picker` recipe (and its component, which draws each day as a plain icon button) comes the look: the\ntitle between two plain arrows, the weekday row in semibold muted text, the days as 36px plain buttons (Park's sm)\nwith l2 corners and a quiet fill under the pointer, the chosen day solid in the accent (Park's solid variant), today\nmarked by a short accent dash under the number, 16px of padding. The grid itself is not written here: it is the day,\nmonth and year views of Ark UI's DatePicker (`@ark-ui/react/date-picker`). It lives inside a `DatePicker.Root` (see\n`components/DateField.tsx`), which holds the value.\nArk gives the grid and its keyboard (arrows between days, PageUp and PageDown for the month, with Shift for the year,\nHome and End for the week, Enter chooses; one day only has `tabIndex` 0), the days outside the month, today, the\ntitle that opens the months and then the years, and the announcement of the month when it changes.\nOurs: the sizes (`--cell-size` is the density token `--control-sm`, 2.25rem at `normal`, 2.75rem with a finger; the days outside the month softer), the names in English (see `CALENDAR_WORDS`), a real `<button>` for each day (Space\nchooses too), the weekday headers left readable by screen readers, with the full name in `abbr`, and Home and End\nfor the start and the end of the week, as in the APG date grid (Ark's go to the start and the end of the month).",
@@ -7949,6 +8150,11 @@
          "doc": "`note` (the default): the compact blocks of a message or a note. `article`: a page of reading on the scale of `Prose`, the headings real and anchored."
         },
         {
+         "name": "size",
+         "type": "\"md\" | \"lg\"",
+         "doc": "With `article`, the size of the `Prose` it is drawn on: `md` (the default) or `lg`, for a page read whole."
+        },
+        {
          "name": "className",
          "type": "string"
         }
@@ -8481,7 +8687,7 @@
     },
     {
      "file": "src/components/prose.tsx",
-     "about": "The reading ground of a long text: an article, a wiki page, help, notes kept as pages. Inside it plain written\nelements (headings, paragraphs, lists, quotes, tables, figures, rules) take the reading scale of DESIGN.md\n(Typography): a 16px body with a reading line, the headings of `Heading`'s sizes in the flow with the room of their\nlevel, and every colour from the tokens. It is the one place an app writes bare elements: only the written kinds,\nnever a control (a control sits outside it, or the text is a `MarkdownBlocks variant=\"article\"`). It sets no width:\na column of reading is its place's (`Column width=\"prose\"`, or a pane). A paragraph or a title that opens with a\nquotation mark hangs it into the margin by half its width, so the edge of the text reads straight (internal/hang.ts).",
+     "about": "The reading ground of a long text: an article, a wiki page, help, notes kept as pages. Inside it plain written\nelements (headings, paragraphs, lists, quotes, tables, figures, rules) take the reading scale of DESIGN.md\n(Typography): a 16px body with a reading line, the headings of `Heading`'s sizes in the flow with the room of their\nlevel, and every colour from the tokens. It is the one place an app writes bare elements: only the written kinds,\nnever a control (a control sits outside it, or the text is a `MarkdownBlocks variant=\"article\"`). It sets no width:\na column of reading is its place's (`Column width=\"prose\"`, `ReadingLayout`, or a pane). A paragraph or a title that\nopens with a quotation mark hangs it into the margin by half its width, so the edge of the text reads straight\n(internal/hang.ts). Two sizes: `md` (the default) for a note, a message, a page of help inside an app; `lg` for a page\nread whole under an `ArticleHeader` (an article, a page of a wiki): an 18px body, the headings one step up (30, 24,\n20, 18) with more room above them, since a long text is found again by its headings. What stands apart in the flow\nis a part of its own, placed between the written elements: a `PullQuote`, a `TextColumns`, a `Note`, `Footnotes`.",
      "components": [
       {
        "name": "Prose",
@@ -8491,6 +8697,11 @@
          "name": "as",
          "type": "\"article\" | \"div\" | \"section\"",
          "doc": "The element: a neutral block (the default), an `article` (a whole page of reading) or a `section`."
+        },
+        {
+         "name": "size",
+         "type": "\"md\" | \"lg\"",
+         "doc": "The scale: `md` (the default) a 16px body for a note or a page inside an app; `lg` an 18px body with larger headings, for a page read whole."
         },
         {
          "name": "children",
@@ -10265,6 +10476,57 @@
      ],
      "also": [
       "RailProps"
+     ]
+    },
+    {
+     "file": "src/layout/reading-layout.tsx",
+     "about": "The frame of a page that is read whole: an article, a page of a wiki, of help, of a handbook. One column of text on\na reading measure (65 characters), centred in its place, and beside it, where there is room, a narrow column that\nstays in sight while the text scrolls: the index of the page (`OnThisPage`) and what else is about the page (an\n`Infobox`, the pages that link here). It is the content of an `AppShell`, or of the main pane of a `ContentSplit`:\nthe pages of the wiki are the sidebar's (a `Tree`, a `NavList`), the actions on the page the toolbar's.\nIn a narrow place (a pane, a small window, a phone) there is one column: the index folds into a `Disclosure` above\nthe text, closed, so the page still starts with its name, and the rest of the side comes after the text. The frame\nreads its own width, not the window's, and draws each part once, so the index watches the headings once.\nIt scrolls with its place (a `Page`, the content of the frame): it sets no height and holds no scroll of its own.",
+     "components": [
+      {
+       "name": "ReadingLayout",
+       "doc": "A page of reading: the text on a reading measure, with its index and its facts beside it where there is room.",
+       "props": [
+        {
+         "name": "header",
+         "type": "React.ReactNode",
+         "doc": "The head of the page (`ArticleHeader`), over the text and as wide as it."
+        },
+        {
+         "name": "index",
+         "type": "React.ReactNode",
+         "doc": "The index of the page (`OnThisPage`): at the head of the side column, or folded above the text in a narrow place."
+        },
+        {
+         "name": "aside",
+         "type": "React.ReactNode",
+         "doc": "What else is about the page (an `Infobox`, the pages that link here): under the index, or after the text in a narrow place."
+        },
+        {
+         "name": "asideLabel",
+         "type": "string",
+         "doc": "The name of the side column for screen readers («About this page»)."
+        },
+        {
+         "name": "footer",
+         "type": "React.ReactNode",
+         "doc": "The foot of the page, under the text and as wide as it: `Footnotes`, `PageTurn`."
+        },
+        {
+         "name": "onBesideChange",
+         "type": "((beside: boolean) => void)",
+         "doc": "The side column is beside the text or not: told when it changes, for an app that moves its own parts with it."
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "The text: a `Prose size=\"lg\"`, or a `MarkdownBlocks variant=\"article\" size=\"lg\"`."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ReadingLayoutProps"
      ]
     },
     {

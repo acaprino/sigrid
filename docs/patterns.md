@@ -372,6 +372,28 @@ are the toolbar's, not buttons in the text; a width wider than the column stays 
 measure is for reading. Under 1000px the inspector covers the text when opened from the bar; a page that wants its
 index always at hand puts it above the text in a `Disclosure` instead.
 
+**A page that is the whole screen: `ReadingLayout`.** Where reading is what the app is for (a wiki, a handbook, a
+blog, the help of a product), the content is a `ReadingLayout` (`@acaprino/sigrid/layout`) instead of a bare column:
+
+- `header`: an `ArticleHeader`: a kicker (the section of the wiki), the name on the reading scale (40px with room,
+  30px in a narrow place), a lead in larger soft text, and one quiet line of facts (who, when, how long).
+- the text: a `Prose size="lg"` (an 18px body, the headings at 30/24/20/18 with more room above them), or a
+  `MarkdownBlocks variant="article" size="lg"`. What stands apart in its flow is a part of its own between the
+  written elements: a `PullQuote` (one on a screen), a `Note` for a callout, a `TextColumns` for text that is
+  consulted (a glossary, terms, release notes: two columns where there is room, one on a phone), a `FootnoteRef`
+  where a note is marked.
+- `index`: the `OnThisPage`; `aside`: an `Infobox` (the facts of the thing the page is about) and the pages that
+  link here, as an `ItemList`.
+- `footer`: the `Footnotes` and a `PageTurn` (the page before and the page after).
+
+The frame reads its own width. From 840px the index and the side stand beside the text and stay in sight while it
+scrolls; under it there is one column: the index folds into a `Disclosure` above the text, closed, and the side comes
+after the text. So an app that uses it leaves the inspector of the `AppShell` free, or does without one. The sidebar
+holds the pages (a `Tree`); on a phone they are a view of their own, reached from the bar at the foot. When the page
+changes, move the focus to the name (`ArticleHeader titleRef`): the frame scrolls it into view and a screen reader
+says where it is. The reading scale is for these pages alone: a screen of an app keeps `Heading size="page"`.
+The showcase's Almanac prototype is a whole wiki made of these parts.
+
 **Wiki hub and visual galleries.** The first page of a wiki, template catalogue or component gallery shows the ways in,
 not the full content. Use a `Heading size="page"`, an optional `SearchField` (or the command palette alone), then a
 `Grid` of tiles:

@@ -1,6 +1,7 @@
 // @acaprino/sigrid/components, the second level: primitives put together for one need. A field with its label and
 // its error, a date, a search box, a note, a row that opens, a list of items, a message of a conversation, a notice.
 // A component may use primitives and other components, never a part of the frame or an assembly (test/layers.test.ts).
+export { ArticleHeader, FootnoteRef, Footnotes, Infobox, PageTurn, PullQuote, TextColumns, type ArticleHeaderProps, type Footnote, type FootnoteRefProps, type FootnotesProps, type InfoboxProps, type PageTurnProps, type PageTurnTarget, type PullQuoteProps, type TextColumnsProps } from './components/article'
 export { CALENDAR_WORDS, Calendar, calendarWords, type CalendarProps } from './components/calendar'
 export { ChipStrip, type ChipStripItem, type ChipStripProps } from './components/chip-strip'
 export { ChipsInput, type ChipsInputProps } from './components/ChipsInput'

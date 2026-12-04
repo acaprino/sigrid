@@ -625,6 +625,18 @@ export interface Words {
     /** The name of the optional reading progress bar. */
     readonly progress: string
   }
+  readonly article: {
+    /** The name of the notes at the foot of a page of reading (`Footnotes`). */
+    readonly notes: string
+    /** The name of the link from a note back to its place in the text («Back to the text, note 2»). */
+    readonly back: (number: number) => string
+    /** The name of a note's mark in the text, for screen readers («Note 2»). */
+    readonly mark: (number: number) => string
+    /** The name of the two links at the foot of a page (`PageTurn`), and the small word over each. */
+    readonly turn: string
+    readonly previous: string
+    readonly next: string
+  }
   readonly checklist: {
     /** Read before an item of a checklist, with its colon and space. */
     readonly done: string
@@ -1123,6 +1135,7 @@ export const DEFAULT_WORDS: Words = {
     empty: 'Nothing to show',
   },
   onThisPage: { label: 'On this page', progress: 'Reading progress' },
+  article: { notes: 'Notes', back: (number) => `Back to the text, note ${number}`, mark: (number) => `Note ${number}`, turn: 'More pages', previous: 'Previous', next: 'Next' },
   checklist: { done: 'Done: ', todo: 'To do: ' },
   filters: {
     label: 'Filters',

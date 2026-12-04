@@ -222,6 +222,13 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
   or a `MarkdownBlocks variant="article"`, with an `OnThisPage` in the inspector (`docs/patterns.md`, «A page of
   reading»). Inside `Prose` the text is bare written elements, the one place they are written. The compact scale of
   rows, notes and messages is not for a page of reading.
+- A page that is the whole screen of reading (an article, a page of a wiki, of a handbook) is a `ReadingLayout`
+  (`@acaprino/sigrid/layout`): `header` an `ArticleHeader` (kicker, name, lead, one line of facts), the text a
+  `Prose size="lg"` or a `MarkdownBlocks variant="article" size="lg"`, `index` an `OnThisPage`, `aside` an `Infobox`
+  and the pages that link here, `footer` the `Footnotes` and a `PageTurn`. In the flow a sentence said again is a
+  `PullQuote`, a callout a `Note`, text that is consulted a `TextColumns`, a note's mark a `FootnoteRef`. Do not set
+  a title larger than `Heading size="page"` by hand: the reading scale (`text-3xl`, `text-4xl`) is `ArticleHeader`'s
+  and the large `Prose`'s alone. The showcase's Almanac is a whole wiki made so.
 - A height is the host's, never a guess: no `100vh`, `h-screen` or `h-dvh` around `AppShell` (it is as tall as what
   is seen, and keeps clear of the notch and the gesture bar by itself); a screen that must fit is `Page fit`, whose
   body gives way, never the document. Nothing is sized with the live `env(safe-area-inset-bottom)`: room at the foot

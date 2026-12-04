@@ -48,6 +48,7 @@ import { LayoutParts } from './layout-parts'
 import { HoverCardExample, MenubarExample, SearchableSelectExample } from './interaction-examples'
 import { DialogClose, DialogContent, DialogRoot, DialogTitle, DialogTrigger } from '../src/primitives'
 import { SearchableSelect } from '../src/components'
+import { ArticleSample } from './reading'
 import { Workspaces } from './workspace'
 import { HoverFollow, PopoverAnchor, type DialogWidth, type SheetWidth } from '../src/primitives'
 import { APP_SHELL_STEPS, ContentSplit, SplitPane } from '../src/layout'
@@ -4878,6 +4879,7 @@ function ShowcaseShell({
     'pill-bar': <PillBarSample animated={animated} />,
     'sheet-pile': <SheetPileSample animated={animated} />,
     'on-this-page': <OnThisPageSample />,
+    article: <ArticleSample />,
     'command-palette': <CommandPaletteSample animated={animated} />,
     'toolbar-pager': <ToolbarPagerSample />,
     chat: <ChatParts />,

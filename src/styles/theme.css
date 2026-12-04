@@ -61,6 +61,17 @@
   --text-2xl: 1.5rem;
   --text-2xl--line-height: calc(1.75 / 1.5);
   --text-2xl--letter-spacing: -0.02em;
+  /* The reading scale: the two steps above a page's title, for a page that is read whole (an article, a page of a
+     wiki). The name of an article is `4xl` (40px/44px) where there is room and `3xl` (30px/36px) in a narrow place;
+     `3xl` is also the first heading inside a large `Prose`. Each step is at least a fifth above the one before
+     (24, 30, 40), so two can never be taken for each other; tighter the larger, as the titles above. An interface
+     never uses them: its titles stop at `2xl`. */
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: calc(2.25 / 1.875);
+  --text-3xl--letter-spacing: -0.022em;
+  --text-4xl: 2.5rem;
+  --text-4xl--line-height: calc(2.75 / 2.5);
+  --text-4xl--letter-spacing: -0.028em;
 
   /* Two of the three font roles of DESIGN.md (the titles' is `font-heading`, below): the interface (`font-sans`) and inline code in notes (`font-mono`, the system's
      monospace faces: DESIGN.md `code-sm`). */
