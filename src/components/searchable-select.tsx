@@ -5,11 +5,12 @@ import { ComboboxOptionRow, ComboboxPrimitive, createListCollection, type Combob
 import { Icon } from '../icons'
 import { Input } from '../primitives/input'
 import { useEntrance } from '../internal/motion'
+import { resolveFieldVariant, useFieldRow } from '../internal/field-group'
 import { PresentOverlayPortal } from '../internal/portal'
-import { FIELD_HOVER, FIELD_OFF, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET } from '../lib/field'
+import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET, type FieldVariant } from '../lib/field'
 import { FOCUS_FIELD } from '../lib/focus'
 import { useMergedRef } from '../lib/refs'
-import { LIST_CARD } from '../lib/rows'
+import { LIST_CARD, PHONE_SHEET_POSITIONER, PHONE_SHEET_SURFACE } from '../lib/rows'
 import { cn } from '../lib/utils'
 import { useWords } from '../words'
 
@@ -39,16 +40,20 @@ export type SearchableSelectProps<O extends ComboboxOption = ComboboxOption> = {
   className?: string | undefined
   /** Compact inline button (`sm`, `--control-sm`) or default full-width field (`default`, `--control-md`). */
   size?: 'sm' | 'default' | undefined
-  /** `outline` (the default): the field's border. `quiet`: borderless at rest with a quiet fill on hover, for inline rows and toolbars. */
-  variant?: 'outline' | 'quiet' | undefined
+  /** `outline` (default): 3:1 border. `soft`: light borderless fill (`bg-ink/6`). `quiet`: borderless transparent (automatic inside `FieldRow`). */
+  variant?: FieldVariant | undefined
 }
 
 const POSITIONING = { placement: 'bottom-start', sameWidth: true, gutter: 4, overflowPadding: 8, strategy: 'fixed' } as const
 const POSITIONING_SM = { placement: 'bottom-start', gutter: 4, overflowPadding: 8, strategy: 'fixed' } as const
 function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
   options, value, onValueChange, id, name, placeholder, searchLabel, emptyText, disabled = false, required = false,
-  invalid = false, animated, className, size = 'default', variant = 'outline', 'aria-label': label, 'aria-describedby': description, 'aria-invalid': ariaInvalid,
+  invalid = false, animated, className, size = 'default', variant, 'aria-label': label, 'aria-describedby': description, 'aria-invalid': ariaInvalid,
 }: SearchableSelectProps<O>) {
+  const row = useFieldRow()
+  const resolvedVariant = resolveFieldVariant(variant, row)
+  const inlineRow = row?.inRow === true && row.layout === 'inline'
+  const surface = resolvedVariant === 'quiet' ? PICKER_QUIET : resolvedVariant === 'soft' ? FIELD_SOFT : FIELD_SURFACE
   const words = useWords()
   const generated = React.useId()
   const triggerId = id ?? `${generated}-trigger`
@@ -148,20 +153,22 @@ function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
         ref={trigger}
         focusable
         data-slot="searchable-select-trigger"
-        data-variant={variant === 'quiet' ? variant : undefined}
+        data-variant={resolvedVariant !== 'outline' ? resolvedVariant : undefined}
         aria-label={label ?? buttonText}
         aria-labelledby={label ? undefined : externalLabel}
         aria-describedby={describedBy || undefined}
         aria-invalid={invalid || ariaInvalid === true || ariaInvalid === 'true' || rejected || undefined}
         className={cn(
-          'flex w-full min-w-0 items-center justify-between gap-2 pe-(--pad-xs) ps-(--pad-sm) text-start touch-area active:bg-ink/6',
-          variant === 'quiet' ? PICKER_QUIET : FIELD_SURFACE,
+          'flex w-full min-w-0 items-center gap-2 pe-(--pad-xs) ps-(--pad-sm) touch-area active:bg-ink/6',
+          inlineRow ? 'justify-end text-end' : 'justify-between text-start',
+          inlineRow && row?.quietGroup && 'pe-0',
+          surface,
           FIELD_TEXT,
-          variant !== 'quiet' && FIELD_HOVER,
+          resolvedVariant === 'outline' && FIELD_HOVER,
           FIELD_OFF,
           FOCUS_FIELD,
           'not-aria-invalid:data-[state=open]:border-ring',
-          size === 'sm' ? 'h-(--control-sm) w-auto' : 'h-(--control-md)',
+          size === 'sm' ? cn(FIELD_HEIGHT_SM, 'w-auto') : FIELD_HEIGHT,
           className,
         )}
       >
@@ -193,7 +200,7 @@ function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
         </select>
       ) : null}
       <PresentOverlayPortal>
-        <ComboboxPrimitive.Positioner>
+        <ComboboxPrimitive.Positioner data-slot="searchable-select-positioner" className={PHONE_SHEET_POSITIONER}>
           <ComboboxPrimitive.Content
             ref={mergedContentRef}
             data-slot="searchable-select-content"
@@ -202,6 +209,8 @@ function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
               LIST_CARD,
               size === 'sm' ? 'min-w-[min(var(--available-width,100vw),max(var(--reference-width,0px),12rem))]' : 'w-(--reference-width)',
               'overflow-hidden rounded-lg',
+              PHONE_SHEET_SURFACE,
+              'max-md:pointer-coarse:gap-1.5 max-md:pointer-coarse:p-2',
             )}
             onKeyDown={(event) => {
               // The input handles choosing first. Even with nothing highlighted, Enter belongs to this popup.
@@ -210,6 +219,7 @@ function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
           >
             <ComboboxPrimitive.Input asChild aria-label={search} aria-controls={listId} placeholder={search}>
               <Input
+                variant="outline"
                 data-slot="searchable-select-search"
                 className="shrink-0"
                 // The popup suppresses pointer focus on options. A tap inside text should place its caret.

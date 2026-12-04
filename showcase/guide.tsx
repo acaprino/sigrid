@@ -301,6 +301,7 @@ const SCREEN_CHECKS = [
     items: [
       'Use borders on fields and shadows on raised surfaces — never both, and always with forced-colors border parity.',
       'Keep elevation monotonic: never place bg-paper-2 or a nested Card inside a raised card; use PreviewCard for gallery tiles.',
+      'Use outline fields for standalone forms, soft (or FieldDefaults) for lighter mobile stacks, and FieldGroup (raised on pages, quiet flush inside Sheet/Dialog/Card) for dense metadata.',
       'Reserve accent bars for selected rows and compose screens with Sigrid components only (own-class).',
       'Take colours from the theme engine, show user colours as 8px dots, and draw no gradients or blur.',
     ],
@@ -341,7 +342,7 @@ function ChecklistCard({ icon, title, items }: { icon: IconName; title: string; 
 const PHONE_FACTS: readonly (readonly [string, React.ReactNode])[] = [
   ['A phone', <>Narrow and with a finger: <Code>{NARROW}</Code> and <Code>{COARSE}</Code>, together <Code>usePhone()</Code>. The frame is a measure of its own: AppShell reads its own width, not the screen's.</>],
   ['Controls and rows', `At least ${TOUCH_TARGET}px tall with a coarse pointer, at every density (the approved exception to R7). A density that asks for more gets more.`],
-  ['Fields', 'Every text field steps up to 16px on a coarse pointer, so iOS WKWebView and Safari never zoom on focus while desktop windows keep 14px.'],
+  ['Fields', 'Every input and picker rises to 44px and 16px text on a coarse pointer, so heights stay uniform and iOS never zooms on focus while desktop windows keep 14px.'],
   ['Press', 'Every control and row reacts on touchdown with opaque pressed colour tokens, no 300ms tap delay and no accidental iOS long-press callout.'],
   ['Edge swipe', 'NavPages and SheetPile follow the thumb 1:1, fire a detent at threshold, and settle smoothly on the calm spring if cancelled.'],
   ['Active tab', 'Tapping the already-active tab in BottomTabs, ToolbarTabs or PillBar calls onReselect and scrolls the current view back to top.'],
@@ -350,7 +351,7 @@ const PHONE_FACTS: readonly (readonly [string, React.ReactNode])[] = [
   ['Inspector', `Under ${APP_SHELL_STEPS.inspector}px a panel over the end of the content, three quarters of the frame wide, not modal.`],
   ['Toolbar', "Under 448px of its own width a button keeps its icon and drops its word, and a search field is its magnifier. Under 256px the app's name goes. The buttons never go."],
   ['Sheets', 'Real grabber handle, 1:1 drag follow, calm spring settle on release without jumping, live backdrop progress fade and optional snapPoints.'],
-  ['Date card', 'On a phone a sheet at the foot of the screen, capped to 85% of --app-height with room for the home indicator.'],
+  ['Pickers', 'Select, SearchableSelect and DateField open as full-width bottom sheets on phones, capped to 85% of --app-height with backdrop dismissal and safe-area room.'],
   ['Height & overscroll', <>The frame tracks <Code>visualViewport</Code> (<Code>--app-height</Code>, <Code>--app-offset-top</Code>, <Code>data-keyboard-open</Code>) and locks document overscroll in full-screen/desktop shells. Under 500px of height (<Code>{SHORT}</Code>) its bottom bar is 44px.</>],
   ['Places', <>A segment, a tab and a view are as wide chosen as not, so a two-state switch stays where it is in both states and nothing beside it moves. A tool that a view lacks keeps its place, empty (<Code>absent</Code>).</>],
   ['Notices', <>In the middle of the foot below 860px, above the bottom bar: the frame writes its bar&apos;s height to <Code>--bottom-bar-room</Code>; a bar of the app&apos;s own sets it.</>],

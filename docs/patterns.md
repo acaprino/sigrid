@@ -511,9 +511,27 @@ Imago's `imago-shell` crate does these for Tauri on Windows.
 - Do not make screen readers read every percent: say the end in a toast (`Toasts`), and the failure with a `Note`
   `tone="error"` beside the progress (announced as it appears, with «Retry» as its action): one look for a failure.
 
+## Choosing a field style: outline, soft, quiet, and FieldGroup
+
+Every field and picker (`Input`, `Textarea`, `Select`, `Combobox`, `SearchableSelect`, `DateField`, `ChipsInput`,
+`InputGroup`) shares three visual weights. Pick the lightest one whose target stays obvious («Lines and space, not
+boxes», `docs/design-laws.md`):
+
+| Situation | Use | Why |
+|---|---|---|
+| Standalone forms on open ground (login, signup, checkout, key settings) | `outline` (default) | The 3:1 border makes every writing target unmistakable at first glance. |
+| Standalone stacked mobile forms that feel heavy with many 3:1 boxes | `soft` (or `<FieldDefaults variant="soft">`) | Soft `bg-ink/6` fill shows where to tap even when empty, without a cage of dark borders; lifts to `bg-raised` on focus. |
+| Dense metadata or mobile detail screens (task, event, contact properties) | `FieldGroup` + `FieldRow` | One container with 1px hairline dividers; controls default to `quiet` and duplicate icons (such as `DateField`'s) are omitted. Use `variant="raised"` on a page or narrow cover sheet, and `variant="quiet"` (flush rows, no card or shadow) inside a `Card`, `Sheet`, `Dialog` or inspector. |
+| Controls already framed by a toolbar, header, table row or inline title | `quiet` (or `<FormField variant="quiet">`) | Borderless at rest so chrome stays calm; responds on hover and focus. Avoid standalone `quiet` on empty open ground where an empty field would disappear. |
+
+Wrap a whole form or section in `FieldDefaults` (from `@acaprino/sigrid/components`) to set `soft` or `quiet` once for
+every field inside; any individual control or `FormField` can still override with its own `variant`.
+
 ## What to avoid
 
 - Two toolbars on one screen, or actions both in the toolbar and in an action bar.
 - A modal inspector: the user loses the list they were choosing from.
 - A sidebar that mixes places and actions. Rows are places; actions are buttons.
 - Empty regions kept for symmetry. A frame with three regions is a good frame.
+- Stacking five or more `outline` bordered inputs and pickers tightly together on a phone or detail sheet: group them in
+  `FieldGroup` (`raised` or `quiet`) or switch the section to `FieldDefaults variant="soft"`.

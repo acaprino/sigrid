@@ -12,8 +12,9 @@ import { Button } from "../primitives/button"
 import { Tooltip } from "../primitives/tooltip"
 import { cn, isEmptyNode } from "../lib/utils"
 import { useMergedRef } from "../lib/refs"
-import { FIELD_HEIGHT, FIELD_SURFACE, FIELD_TEXT } from "../lib/field"
+import { FIELD_HEIGHT, FIELD_SURFACE, FIELD_TEXT, type FieldVariant } from "../lib/field"
 import { FOCUS_FIELD_HAS_INPUT } from "../lib/focus"
+import { resolveFieldVariant, useFieldRow } from "../internal/field-group"
 
 /** Inside a group, and whether its field is off: the buttons of a field that is off are off too. `null` outside one. */
 const InputGroupContext = React.createContext<{ disabled: boolean } | null>(null)
@@ -28,19 +29,23 @@ export type InputGroupProps = Omit<React.ComponentProps<"input">, "children"> & 
   start?: React.ReactNode
   /** What stands after the text: the same parts. */
   end?: React.ReactNode
+  /** `outline` (default): 3:1 border. `soft`: light borderless fill (`bg-ink/6`). `quiet`: borderless transparent (automatic inside `FieldRow`). */
+  variant?: FieldVariant | undefined
 }
 
 // The ring is the field's own (`FOCUS_FIELD`, on the border), shown when the keyboard focus is in the text: a button
 // of the group shows its own ring, so the two are never drawn together. Under the pointer the border goes one step
 // darker, as on `Input`. Off: the whole fades once (a button inside does not fade again). Invalid: the red border, unless a `FormField` around it says what is wrong in its own box.
 // The surface and the height are every field's (`lib/field.ts`); the states are read from the `<input>` inside.
-const GROUP_CLASS = cn(
-  FIELD_SURFACE,
+const GROUP_BASE = cn(
   FIELD_HEIGHT,
   "flex w-full min-w-0 items-center",
   FOCUS_FIELD_HAS_INPUT,
-  "has-[input:disabled]:opacity-50 [&:has(input:disabled)_button]:opacity-100 hover:[&:not(:has(input[aria-invalid=true]))]:border-input [&:has(input[aria-invalid=true]):not([data-invalid]_*)]:border-destructive",
+  "has-[input:disabled]:opacity-50 [&:has(input:disabled)_button]:opacity-100 [&:has(input[aria-invalid=true]):not([data-invalid]_*)]:border-destructive",
 )
+const GROUP_OUTLINE = cn(FIELD_SURFACE, "hover:[&:not(:has(input[aria-invalid=true]))]:border-input")
+const GROUP_SOFT = "rounded-md border border-transparent bg-ink/6 hover:[&:not(:has(input[aria-invalid=true]))]:bg-ink/9 focus-within:bg-raised"
+const GROUP_QUIET = "rounded-md border border-transparent bg-transparent hover:[&:not(:has(input[aria-invalid=true]))]:bg-ink/6"
 
 // The text of `Input` (14px, 16px on a phone so iOS does not zoom), with no border, corners or ring of its own: those
 // are the group's.
@@ -48,7 +53,11 @@ const INPUT_CLASS = cn("h-full w-full min-w-0 flex-1 bg-transparent outline-none
 
 const SLOT_CLASS = "flex h-full shrink-0 items-center gap-0.5 text-ink-mute"
 
-function InputGroup({ start, end, className, disabled, ref, ...props }: InputGroupProps) {
+function InputGroup({ start, end, variant, className, disabled, ref, ...props }: InputGroupProps) {
+  const row = useFieldRow()
+  const resolvedVariant = resolveFieldVariant(variant, row)
+  const inlineRow = row?.inRow === true && row.layout === "inline"
+  const surface = resolvedVariant === "quiet" ? GROUP_QUIET : resolvedVariant === "soft" ? GROUP_SOFT : GROUP_OUTLINE
   const own = React.useRef<HTMLInputElement | null>(null)
   const setRef = useMergedRef(own, ref)
   const group = React.useMemo(() => ({ disabled: disabled === true }), [disabled])
@@ -57,7 +66,8 @@ function InputGroup({ start, end, className, disabled, ref, ...props }: InputGro
     <InputGroupContext.Provider value={group}>
       <div
         data-slot="input-group"
-        className={cn(GROUP_CLASS, className)}
+        data-variant={resolvedVariant !== "outline" ? resolvedVariant : undefined}
+        className={cn(GROUP_BASE, surface, className)}
         // A press on the words or on the room around a part is a press on the field.
         onMouseDown={(event) => {
           if ((event.target as Element).closest("input, button, a")) return
@@ -75,7 +85,7 @@ function InputGroup({ start, end, className, disabled, ref, ...props }: InputGro
           {...props}
           ref={setRef}
           disabled={disabled}
-          className={cn(INPUT_CLASS, has(start) ? "ps-0" : "ps-(--pad-sm)", has(end) ? "pe-0" : "pe-(--pad-sm)")}
+          className={cn(INPUT_CLASS, inlineRow && "text-end", has(start) ? "ps-0" : "ps-(--pad-sm)", has(end) ? "pe-0" : "pe-(--pad-sm)")}
         />
         {has(end) ? (
           <div data-slot="input-group-end" className={cn(SLOT_CLASS, "pe-1")}>

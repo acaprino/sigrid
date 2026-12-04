@@ -17,7 +17,7 @@ import { parseDate } from '@internationalized/date'
 import { Archive, ArrowUpDown as ArrowDownUp, Bell, ChevronRight, CogFour as Settings, CornerUpLeft as Reply, Dots as Ellipsis, Inbox, PanelLeft, Plus, Search, Terminal, Trash as Trash2 } from '../src/internal/sigrid-icons'
 import { BACKDROP, BASE_THEME, DEFAULT_MOTION_FEEL, DEFAULT_MOTION_SETTINGS, type MotionSettings, MOTION_EASE_NAMES, isMotionEase, type MotionEase, MotionProvider, COLORS, COLOR_NAMES, cn, TAG_COLOR, TAG_HUES, TAG_PILL, DENSITIES, DEFAULT_SHAPE, THEME_SHAPES, isThemeShape, PALETTE_COMBOS, applyDensity, applyFont, DEFAULT_FONT, applyTheme, colorTheme, contrast, tokensFor, isAccentColor, isSpotKind, isDensityId, markHueAttrs, paletteTheme, presetTone, tonePresetOf, useMotion, useMedia, usePhone, WordsProvider, useWords, type DensityId, type SpotKind, type ThemeDef, type ThemeScheme, type ThemeShape, type ThemeTone, HUE_NAMES, TONE_PRESETS, grayScale, hueScale, type TonePreset } from '../src/index'
 import { Logo, Badge, Button, Avatar, Checkbox, Card as SampleCard, Cluster, Column, Dot, Heading, Separator, Text, Slider, Progress, ProgressRing, ProgressSegments, Loading, Skeleton, Count, Switch, Tabs, TabsContent, TabsList, TabsTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Icon, Input, Kbd, Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, RadioGroup, RadioGroupItem, Select, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Shortcut, Textarea, Thumbnail, ToggleGroup, ToggleGroupItem, Tooltip, isIconName, type IconName } from '../src/primitives'
-import { FrameSurface, type FrameSurfaceHandle, type FrameSize, ConfirmDialog, Message, PermissionRequest, Reasoning, Suggestions, ToolCall, CALENDAR_WORDS, Calendar, Combobox, SearchField, CopyButton, Disclosure, InputGroup, InputGroupButton, InputGroupText, ItemList, ItemRow, OverflowList, DescriptionList, SettingRow, Steps, type StepItem, FormField, ChipsInput, DateField, DateRangeField, dayPicks, rangePicks, DateTimeField, Dialog, DurationField, Empty, Note, MarkdownBlocks, InlineMarkdown, Swatches, Toasts, type DateRange, type ToastItem } from '../src/components'
+import { FrameSurface, type FrameSurfaceHandle, type FrameSize, ConfirmDialog, Message, PermissionRequest, Reasoning, Suggestions, ToolCall, CALENDAR_WORDS, Calendar, Combobox, SearchField, CopyButton, Disclosure, InputGroup, InputGroupButton, InputGroupText, ItemList, ItemRow, OverflowList, DescriptionList, SettingRow, Steps, type StepItem, FormField, FieldDefaults, FieldGroup, FieldRow, ChipsInput, DateField, DateRangeField, dayPicks, rangePicks, DateTimeField, Dialog, DurationField, Empty, Note, MarkdownBlocks, InlineMarkdown, Swatches, Toasts, type DateRange, type ToastItem } from '../src/components'
 import { AppShell, DocumentTab, DocumentTabs, ToolbarTab, ToolbarTabs, Inspector, DrawerButton, SidebarRow, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator, ToolbarSpacer, ToolbarTitle, WindowControls, Sidebar, SidebarGroup, NavItem, NavList, AppShellContext } from '../src/layout'
 import { FileMap, Treemap } from '../src/assemblies/Treemap'
 import { Heatmap, type HeatmapDay } from '../src/assemblies/Heatmap'
@@ -894,18 +894,156 @@ function ProgressSection() {
 }
 
 function FormFields() {
+  const [density, setDensity] = React.useState('normal')
+  const [place, setPlace] = React.useState('inbox')
+  const [due, setDue] = React.useState<string | null>('2026-12-08')
+  const [reminder, setReminder] = React.useState<string | null>(null)
+  const [repeat, setRepeat] = React.useState('none')
+  const [priority, setPriority] = React.useState('medium')
+  const [labels, setLabels] = React.useState<string[]>(['Design', 'Mobile'])
+  const [notes, setNotes] = React.useState('Check phone sheet spacing and 44px picker alignment.')
   return (
-    <Section id="form-field" title="FormField" note="A label, one control and a sentence under it: a helper, or the error that takes its place and is announced.">
-      <Row label="states">
-        <FormField label="Name" help="As it appears on your messages." className="w-64">
+    <Section id="form-field" title="FormField and FieldGroup" note="Standalone forms stack FormField controls (label, control, helper or announced error). Dense metadata and mobile sheets group quiet borderless controls inside a single raised FieldGroup with 1px row hairlines.">
+      <Row label="standalone states">
+        <FormField label="Name" help="As it appears on your messages." className="w-64 max-md:w-full">
           <Input defaultValue="Ada Lovelace" />
         </FormField>
-        <FormField label="Address" help="Your work address." error="Write an address with an @." required className="w-64">
+        <FormField label="Address" help="Your work address." error="Write an address with an @." required className="w-64 max-md:w-full">
           <Input defaultValue="ada.example.com" />
         </FormField>
-        <FormField label="Density" required help="Choose how closely the rows sit together." className="w-48">
-          <Select name="density" options={[{ value: 'compact', label: 'Compact' }, { value: 'normal', label: 'Normal' }]} value="normal" onValueChange={() => {}} />
+        <FormField label="Density" required help="Choose how closely the rows sit together." className="w-48 max-md:w-full">
+          <Select name="density" options={[{ value: 'compact', label: 'Compact' }, { value: 'normal', label: 'Normal' }]} value={density} onValueChange={setDensity} />
         </FormField>
+      </Row>
+      <Row label="field variants (outline / soft / quiet)">
+        <FormField label="Outline" help="Default 3:1 border for standalone forms." className="w-56 max-md:w-full">
+          <Input defaultValue="Ada Lovelace" />
+        </FormField>
+        <FieldDefaults variant="soft">
+          <FormField label="Soft" help="Inherited via FieldDefaults without repeating props." className="w-56 max-md:w-full">
+            <Input defaultValue="Ada Lovelace" />
+          </FormField>
+          <FormField label="Soft picker" help="Same inherited fill on Select & DateField." className="w-56 max-md:w-full">
+            <Select options={[{ value: 'compact', label: 'Compact' }, { value: 'normal', label: 'Normal' }]} value={density} onValueChange={setDensity} />
+          </FormField>
+        </FieldDefaults>
+        <FormField label="Quiet" variant="quiet" help="Set directly on FormField; borderless until hover or focus." className="w-56 max-md:w-full">
+          <Input defaultValue="Ada Lovelace" />
+        </FormField>
+      </Row>
+      <Row label="grouped rows (raised card vs quiet flush)">
+        <div className="grid w-full max-w-4xl grid-cols-1 gap-6 md:grid-cols-2">
+          <div data-sample="field-group" className="flex min-w-0 flex-col gap-4">
+            <FieldGroup label="Schedule (raised)">
+              <FieldRow label="Place" icon={<Icon name="inbox" />}>
+                <Select
+                  options={[
+                    { value: 'inbox', label: 'Inbox' },
+                    { value: 'work', label: 'Work' },
+                    { value: 'personal', label: 'Personal' },
+                  ]}
+                  value={place}
+                  onValueChange={setPlace}
+                />
+              </FieldRow>
+              <FieldRow
+                label="Due date"
+                icon={<Icon name="date" />}
+                end={due ? (
+                  <Button variant="ghost" size="icon-xs" aria-label="Clear due date" onClick={() => setDue(null)}>
+                    <Icon name="close" />
+                  </Button>
+                ) : undefined}
+              >
+                <DateField value={due} onChange={setDue} picks={dayPicks()} />
+              </FieldRow>
+              <FieldRow label="Reminder" icon={<Icon name="notifications" />}>
+                <DateTimeField value={reminder} onChange={setReminder} picks={dayPicks()} />
+              </FieldRow>
+              <FieldRow label="Repeat" icon={<Icon name="refresh" />}>
+                <Select
+                  options={[
+                    { value: 'none', label: 'None' },
+                    { value: 'daily', label: 'Daily' },
+                    { value: 'weekly', label: 'Weekly' },
+                  ]}
+                  value={repeat}
+                  onValueChange={setRepeat}
+                />
+              </FieldRow>
+              <FieldRow label="Priority" icon={<Icon name="focus" />}>
+                <ToggleGroup value={priority} onValueChange={(next) => { if (next) setPriority(next) }} aria-label="Priority">
+                  <ToggleGroupItem value="low">Low</ToggleGroupItem>
+                  <ToggleGroupItem value="medium">Med</ToggleGroupItem>
+                  <ToggleGroupItem value="high">High</ToggleGroupItem>
+                </ToggleGroup>
+              </FieldRow>
+            </FieldGroup>
+            <FieldGroup label="Details">
+              <FieldRow label="Labels" icon={<Icon name="tag" />} layout="stack">
+                <ChipsInput value={labels} onChange={setLabels} placeholder="Add a label" suggestions={['Design', 'Mobile', 'Accessibility', 'Release']} />
+              </FieldRow>
+              <FieldRow label="Notes" icon={<Icon name="file" />} layout="stack">
+                <Textarea value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Add details" />
+              </FieldRow>
+            </FieldGroup>
+          </div>
+          <div data-sample="field-group-quiet" className="flex min-w-0 flex-col gap-4">
+            <FieldGroup variant="quiet" label="Schedule (quiet flush)">
+              <FieldRow label="Place" icon={<Icon name="inbox" />}>
+                <Select
+                  options={[
+                    { value: 'inbox', label: 'Inbox' },
+                    { value: 'work', label: 'Work' },
+                    { value: 'personal', label: 'Personal' },
+                  ]}
+                  value={place}
+                  onValueChange={setPlace}
+                />
+              </FieldRow>
+              <FieldRow
+                label="Due date"
+                icon={<Icon name="date" />}
+                end={due ? (
+                  <Button variant="ghost" size="icon-xs" aria-label="Clear due date" onClick={() => setDue(null)}>
+                    <Icon name="close" />
+                  </Button>
+                ) : undefined}
+              >
+                <DateField value={due} onChange={setDue} picks={dayPicks()} />
+              </FieldRow>
+              <FieldRow label="Reminder" icon={<Icon name="notifications" />}>
+                <DateTimeField value={reminder} onChange={setReminder} picks={dayPicks()} />
+              </FieldRow>
+              <FieldRow label="Repeat" icon={<Icon name="refresh" />}>
+                <Select
+                  options={[
+                    { value: 'none', label: 'None' },
+                    { value: 'daily', label: 'Daily' },
+                    { value: 'weekly', label: 'Weekly' },
+                  ]}
+                  value={repeat}
+                  onValueChange={setRepeat}
+                />
+              </FieldRow>
+              <FieldRow label="Priority" icon={<Icon name="focus" />}>
+                <ToggleGroup value={priority} onValueChange={(next) => { if (next) setPriority(next) }} aria-label="Priority quiet">
+                  <ToggleGroupItem value="low">Low</ToggleGroupItem>
+                  <ToggleGroupItem value="medium">Med</ToggleGroupItem>
+                  <ToggleGroupItem value="high">High</ToggleGroupItem>
+                </ToggleGroup>
+              </FieldRow>
+            </FieldGroup>
+            <FieldGroup variant="quiet" label="Details (quiet flush)">
+              <FieldRow label="Labels" icon={<Icon name="tag" />} layout="stack">
+                <ChipsInput value={labels} onChange={setLabels} placeholder="Add a label" suggestions={['Design', 'Mobile', 'Accessibility', 'Release']} />
+              </FieldRow>
+              <FieldRow label="Notes" icon={<Icon name="file" />} layout="stack">
+                <Textarea value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Add details" />
+              </FieldRow>
+            </FieldGroup>
+          </div>
+        </div>
       </Row>
     </Section>
   )

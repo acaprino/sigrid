@@ -17,9 +17,10 @@ import { Select as SelectPrimitive, createListCollection } from "@ark-ui/react/s
 import { ChevronDown } from "../internal/sigrid-icons"
 import { Icon } from "../icons"
 import { cn } from "../lib/utils"
-import { GROUP_LABEL, LIST_CARD, LIST_ROW } from "../lib/rows"
+import { GROUP_LABEL, LIST_CARD, LIST_ROW, PHONE_SHEET_POSITIONER, PHONE_SHEET_SURFACE } from "../lib/rows"
 import { FOCUS_FIELD } from "../lib/focus"
-import { FIELD_HOVER, FIELD_OFF_NOW, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET } from "../lib/field"
+import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF_NOW, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET, type FieldVariant } from "../lib/field"
+import { resolveFieldVariant, useFieldRow } from "../internal/field-group"
 import { PresentOverlayPortal } from "../internal/portal"
 import { useEntrance } from "../internal/motion"
 import { useMergedRef } from "../lib/refs"
@@ -59,12 +60,12 @@ export type SelectProps<O extends SelectOption = SelectOption> = {
   required?: boolean | undefined
   /** The value is not accepted: `aria-invalid` and the control border in the destructive colour. */
   invalid?: boolean | undefined
-  /** `outline` (the default): the field's border. `quiet`: borderless at rest with a quiet fill on hover, for inline rows and toolbars. */
-  variant?: "outline" | "quiet" | undefined
+  /** `outline` (default): 3:1 border. `soft`: light borderless fill (`bg-ink/6`). `quiet`: borderless transparent (automatic inside `FieldRow`). */
+  variant?: FieldVariant | undefined
 }
 
 /** The row of every list (`LIST_ROW`), with room at its end for the check of the chosen one. */
-const ITEM_CLASS = cn(LIST_ROW, "pe-8")
+const ITEM_CLASS = cn(LIST_ROW, "pe-8 max-md:pointer-coarse:text-base")
 
 const POSITIONING = { placement: "bottom-start", gutter: 4, overflowPadding: 8 } as const
 
@@ -80,7 +81,11 @@ function OptionItem<O extends SelectOption>({ o, renderMark }: { o: O; renderMar
   )
 }
 
-function Select<O extends SelectOption = SelectOption>({ options, value, onValueChange, id, className, size = "default", variant = "outline", groups, placeholder, renderMark, disabled = false, name, required, invalid: invalidProp = false, animated, ...aria }: SelectProps<O>) {
+function Select<O extends SelectOption = SelectOption>({ options, value, onValueChange, id, className, size = "default", variant, groups, placeholder, renderMark, disabled = false, name, required, invalid: invalidProp = false, animated, ...aria }: SelectProps<O>) {
+  const row = useFieldRow()
+  const resolvedVariant = resolveFieldVariant(variant, row)
+  const inlineRow = row?.inRow === true && row.layout === "inline"
+  const surface = resolvedVariant === "quiet" ? PICKER_QUIET : resolvedVariant === "soft" ? FIELD_SOFT : FIELD_SURFACE
   const invalid = invalidProp || aria["aria-invalid"] === true || aria["aria-invalid"] === "true"
   const trigger = React.useRef<HTMLButtonElement>(null)
   const contentRef = React.useRef<HTMLDivElement>(null)
@@ -150,17 +155,19 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
           aria-describedby={aria["aria-describedby"]}
           aria-invalid={invalid || undefined}
           data-slot="select-trigger"
-          data-variant={variant === "quiet" ? variant : undefined}
+          data-variant={resolvedVariant !== "outline" ? resolvedVariant : undefined}
           // The field's surface, text, hover and invalid border (`lib/field.ts`); open, the border is the ink.
           className={cn(
-            "flex w-full items-center justify-between min-w-0 gap-2 pe-(--pad-xs) ps-(--pad-sm) text-start touch-area active:bg-ink/6",
-            variant === "quiet" ? PICKER_QUIET : FIELD_SURFACE,
+            "flex w-full items-center min-w-0 gap-2 pe-(--pad-xs) ps-(--pad-sm) touch-area active:bg-ink/6",
+            inlineRow ? "justify-end text-end" : "justify-between text-start",
+            inlineRow && row?.quietGroup && "pe-0",
+            surface,
             FIELD_TEXT,
-            variant !== "quiet" && FIELD_HOVER,
+            resolvedVariant === "outline" && FIELD_HOVER,
             "not-aria-invalid:data-[state=open]:border-ring",
             disabled && FIELD_OFF_NOW,
             FOCUS_FIELD,
-            size === "sm" ? "h-(--control-sm) w-auto" : "h-(--control-md)",
+            size === "sm" ? cn(FIELD_HEIGHT_SM, "w-auto") : FIELD_HEIGHT,
             className,
           )}
         >
@@ -173,13 +180,13 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
         </SelectPrimitive.Trigger>
       </SelectPrimitive.Control>
       <PresentOverlayPortal>
-        <SelectPrimitive.Positioner data-slot="select-positioner" className="outline-none">
+        <SelectPrimitive.Positioner data-slot="select-positioner" className={cn("outline-none", PHONE_SHEET_POSITIONER)}>
           <SelectPrimitive.Content
             ref={mergedContentRef}
             data-slot="select-content"
             data-picker-surface=""
             aria-label={aria["aria-label"]}
-            className={cn(LIST_CARD, "min-w-[min(var(--available-width,100vw),max(var(--reference-width,0px),10rem))]")}
+            className={cn(LIST_CARD, "min-w-[min(var(--available-width,100vw),max(var(--reference-width,0px),10rem))]", PHONE_SHEET_SURFACE, "max-md:pointer-coarse:p-2")}
           >
             {options.map((o) => (
               <OptionItem key={o.value} o={o} renderMark={renderMark} />

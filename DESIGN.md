@@ -33,7 +33,7 @@ x-zsd:
       - "Ark UI 5.39.3: behaviour, anatomy, keyboard."
       - "Park UI preset 102769c: sizes, variants, states, radius and shadow levels."
       - "Approved previews (2026-11-20) and owner rules R1 to R14."
-      - "Revisions: 2026-11-20 (R1/R2/R6, Vivid); 2026-11-30 (depths, shadows, radii); 2026-12-02 (bright, APCA 65, Five Tests, springs); 2026-12-03 (monotonic elevation, PreviewCard, soft default, calm shadows/grays/chroma, 1.5 stroke, roomier pads)."
+      - "Revisions: 2026-11-20 (R1/R2/R6, Vivid); 2026-11-30 (depths, shadows, radii); 2026-12-02 (bright, APCA 65, Five Tests, springs); 2026-12-03 (monotonic elevation, PreviewCard, soft default, calm tokens); 2026-12-04 (touch field parity, phone sheet pickers, FieldGroup)."
   preferences:
     must-use:
       - "Identity: calm neutral surfaces, one accent for action/state, red only for danger."
@@ -71,7 +71,7 @@ x-zsd:
       - "Toasts: inverted column (max 10, newest bottom, errors persist until closed)."
       - "Motion: named registry movements, Fluent 2 tweens, calm/lively springs, gesture/live-data only, works when off."
       - "Colours: engine only (Park/Radix 12-step target), with opaque pressed tokens (`primary-active`, `destructive-hover/active`)."
-      - "Coarse pointer: >=36px controls in 44px target, >=44px rows, body-lg fields, instant touchdown, no callout."
+      - "Coarse pointer: >=44px fields/pickers and rows, >=36px buttons in 44px target, body-lg fields, phone bottom-sheet pickers."
       - "R10 exception: colour picker uses 24px filled swatches."
       - "A part takes the colour the app gives it (`color`); absent, the theme's."
       - "Overlay dim backdrop: drop colour at 40%."
@@ -445,7 +445,7 @@ components:
 
 ## Overview
 
-Sigrid is the shared design system of the owner's apps. Ark UI supplies behaviour, Park UI recipes the form, the theme engine every colour. Apps pass their own themes; these values are examples. The owner rules R1 to R14 are in `x-zsd.preferences`.
+Shared design system of the owner's apps: Ark UI behaviour, Park UI form, theme-engine colours (example values below), rules R1 to R14 in `x-zsd.preferences`.
 
 ### Implementation
 
@@ -482,7 +482,7 @@ Read `docs/component-inventory.md` and `docs/tokens.css` before a UI change; `np
 
 ### Data colours
 
-Eighteen user colours and eight label pairs come from the engine. Show them as dots of `x-zsd.icons.dot` size. Each dot keeps 3:1.
+Engine provides eighteen user colours and eight label pairs, shown as `x-zsd.icons.dot` dots (3:1).
 
 ## Typography
 
@@ -503,13 +503,13 @@ Spacing steps `xs` to `section`; controls `control-md` (dense `control-sm`, `con
 
 ### Responsive behavior
 
-Below `x-zsd.breakpoints.md` the sidebar is a drawer. Coarse pointers lift rows to `touch-target`, keep `touch-target` control hit areas, and set fields to `body-lg`. Controls react on touchdown without callout; active-tab taps scroll to top; phone hides key hints.
+Below `x-zsd.breakpoints.md` the sidebar is a drawer and pickers open as bottom sheets. Coarse pointers lift rows, fields and pickers to `touch-target`, keep `touch-target` hit areas, and set fields to `body-lg`. Controls react on touchdown without callout; active-tab taps scroll to top; phone hides key hints.
 
 ## Elevation & Depth
 
 Five monotonic levels: `surface-ground`, `surface`, `surface-raised`, `surface-overlay`, `surface-popover`. Light climbs to `L 1.000`, dark to `L 0.285`. Never place `surface-ground` or `Card` inside a raised card (`surface-nesting`). Raised surfaces use shadows (`1px solid CanvasText` in `forced-colors`); inputs and outline buttons use borders.
 
-- `xs`: segment thumb, cards, preview tiles, metrics.
+- `xs`: segment thumb, cards, field groups, preview tiles, metrics.
 - `sm`: tooltips, graph nodes.
 - `md`: menus, select lists, chart tooltips.
 - `lg`: dialogs, sheets, popovers, toasts.
@@ -522,7 +522,7 @@ Five monotonic levels: `surface-ground`, `surface`, `surface-raised`, `surface-o
 - `l3`: Unpadded containers: flush segment track, attached sheet corners.
 - `full`: Avatars, dots, radios and switches only.
 
-Padded containers compute concentric corners (`R_outer = R_inner + padding`, capped above `l3`) in `src/styles/theme.css`. Checkbox keeps `l1`; `--radius-check` defaults to `full`.
+Padded containers compute concentric corners (capped above `l3`) in `src/styles/theme.css`; checkbox keeps `l1`, `--radius-check` defaults to `full`.
 
 ## Components
 
@@ -532,17 +532,17 @@ Padded containers compute concentric corners (`R_outer = R_inner + padding`, cap
 
 ### Button
 
-Use `button-primary` for the screen's one solid action (`button-primary-hover`, `button-primary-active`), `button-outline` or `button-secondary` for others, `button-ghost` for the weakest, `button-destructive` (`-hover`, `-active`) to delete. Disabled buttons dim to 50% and ignore pointers.
+Use `button-primary` for the one solid action (`button-primary-hover`, `button-primary-active`), `button-outline` or `button-secondary` for others, `button-ghost` for the weakest, `button-destructive` (`-hover`, `-active`) to delete. Disabled dim to 50% and ignore pointers.
 
 With `loading`, buttons keep size and focus, ignore clicks, show `loadingText` or dim to 70%. No spinner.
 
 ### Input
 
-Use `input` with a visible label; an error is the `input-error` box under it. Selects, date fields and the chips field share its border and height.
+Use `input` with a visible label; an error is the `input-error` box under it. Selects, comboboxes, date fields and chips share its border and height (`touch-target` on coarse pointers). Dense mobile forms group quiet borderless controls in `FieldGroup` (`surface-raised`, `xs` shadow, `separator` rows).
 
 ### Select
 
-With `invalid` the border is `destructive`. With `disabled` the select drops to half opacity.
+With `invalid` the border is `destructive`; `disabled` drops to half opacity. Pickers open as bottom sheets on phones.
 
 ### Checkbox
 
@@ -562,7 +562,7 @@ Use `accent-label` only for today or unread state.
 
 ### Selection
 
-Use `selection-row` with medium stronger text and a slim accent bar for the chosen row. Pointer hover takes a share of that tint.
+Use `selection-row` with medium text and a slim accent bar for the chosen row; hover takes a share of that tint.
 
 ### Description
 
@@ -587,7 +587,7 @@ Use `menu` for menus and select lists, and `menu-item-highlighted` for the item 
 ### Overlay and backdrop
 
 Use `overlay-card` (`L3`) for dialogs, sheets, command palette, `menu` (`L4`) for menus, selects, popovers, and `backdrop` behind modals.
-The desktop overlay host sits below the title bar. Each layer takes three slots (dim surface, panel, tooltip) so newer overlays cover earlier ones; notices use the window notice layer.
+Desktop overlays mount below the title bar; each layer reserves dim surface, panel and tooltip slots, while notices use their own layer.
 
 ### Tooltip
 
@@ -615,7 +615,7 @@ Use `calendar-day-selected` for the chosen day. Today is a short `accent-text` d
 
 ## Motion
 
-`MotionProvider` enables motion, `animated` overrides it, and `MotionChoice` tunes movements. Gestures track 1:1 on the calm spring; reversals keep state and focus; reduced motion is instant. See [Motion patterns](docs/motion.md).
+`MotionProvider` enables motion, `animated` overrides it, `MotionChoice` tunes it. Gestures track 1:1 on the calm spring; reversals keep state/focus; reduced motion is instant. See [Motion patterns](docs/motion.md).
 
 ## Iconography
 
@@ -627,7 +627,7 @@ Crop thumbnails square with empty alt text because the row names them.
 
 ## Accessibility
 
-Every control shows the `x-zsd.accessibility` ring (toast text colour inside inverted toasts). Text holds 4.5:1 across themes. Focus rings and outline field, checkbox, radio and switch borders hold 3:1. Text or an icon identifies outline buttons; strong `controls` raises their border to 3:1. Hidden inputs show focus via their label.
+Every control shows the `x-zsd.accessibility` ring (toast text colour in toasts). Text holds 4.5:1; focus rings and outline field, checkbox, radio and switch borders hold 3:1. Text or an icon identifies outline buttons; strong `controls` raises them to 3:1. Hidden inputs show focus via their label.
 
 ### Review checks
 

@@ -356,6 +356,7 @@ function SheetContent({
           data-slot="sheet-content"
           data-surface-motion={motion}
           data-side={side}
+          data-cover={cover ? "" : undefined}
           className={cn(
             // A sheet floats over the page: the overlay surface (DESIGN.md L3), told from the page and from popovers above it.
             // One that covers the whole of a narrow window is that window's page, on the page's ground, and an overlay from `sm` up.
