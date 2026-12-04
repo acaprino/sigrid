@@ -468,6 +468,19 @@ const controls = useWindowControls({ enabled: ownWindow, onError: (what, error) 
 
 `readPlatform` reports `'ios' | 'android' | 'macos' | 'windows' | 'linux' | 'web'`. `useZoom` gives a desktop window Ctrl with + - 0 and the wheel; `useSnapLayouts` and `useWindowTheme` (supporting desktop window theme and optional mobile status-bar commands) are opt-in, with the names of the app's own native commands; `TAURI_PERMISSIONS` lists what the app's capability file grants.
 
+The system's own windows come from `createNativeDialogs` (it needs Tauri's dialog plugin on the native side and
+`TAURI_PERMISSIONS.dialogs`), and only where the system's window is the right one: a message (`message`), a question
+whose answer can be taken back (`ask`, its button named by its verb), and files (`open` for files or a folder, `save`
+for where to write). A form, a list to choose from and the question before what cannot be undone stay Sigrid's
+`Dialog` and `ConfirmDialog`, which keep the focus on Cancel and the destroying button red. In a browser
+(`readHost().native` is false) the app uses Sigrid's `Dialog` for the message and the question, and its own file input.
+
+```tsx
+const dialogs = createNativeDialogs({ onError })
+const [file] = await dialogs.open({ filters: [{ name: 'Text', extensions: ['txt', 'md'] }] })
+if (await dialogs.ask('The file changed on disk.', { confirmLabel: 'Reload the file', kind: 'warning' })) reload()
+```
+
 Android's default root Back exit uses Tauri 2.12 and `core:app:allow-exit`. Supply `onUnhandled` if your app owns the root behavior or uses an older native version. Pass a native `command` with `mobile: true` to synchronize a mobile status bar with `useWindowTheme`.
 
 The gallery shows the same app with and without these switches: view Examples, where a to-do list, a mail client and

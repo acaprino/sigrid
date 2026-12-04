@@ -18296,6 +18296,166 @@
      ]
     },
     {
+     "file": "tauri/dialogs.ts",
+     "about": "The windows of the operating system that a Tauri app asks for, from the page's side: a message, a simple question,\nthe choice of files or a folder to open and of where to save. They are the system's own (Windows' message box and\nfile dialogs, macOS's alert and panels, GTK's dialogs), drawn by Tauri's dialog plugin (`tauri-plugin-dialog`, which\nthe app's native side registers), and called through its commands (`plugin:dialog|message`, `|open`, `|save`), so\nthe entry adds no dependency.\nOnly where the system's window is the right one: what is only said, a question whose answer can be taken back, and\nfiles. A form, a list to choose from and the question before what cannot be undone stay Sigrid's `Dialog` and\n`ConfirmDialog` (the focus starts on Cancel, the button that destroys is red, the window waits while it is done),\nand so does every window of an app in a browser, where these calls are not made (`readHost().native`).",
+     "types": [
+      {
+       "name": "NativeAskOptions",
+       "fields": [
+        {
+         "name": "title",
+         "type": "string"
+        },
+        {
+         "name": "kind",
+         "type": "NativeDialogKind"
+        },
+        {
+         "name": "confirmLabel",
+         "type": "string",
+         "required": true,
+         "doc": "The verb of what the answer yes does, on its button («Reload the file»): never «OK» or «Yes»."
+        },
+        {
+         "name": "cancelLabel",
+         "type": "string",
+         "doc": "The word of the button that does nothing. Absent: «Cancel»."
+        }
+       ]
+      },
+      {
+       "name": "NativeDialogs",
+       "doc": "The system's windows. Each waits for the person and never throws: a call that fails answers as if cancelled.",
+       "fields": [
+        {
+         "name": "message",
+         "type": "(text: string, options?: NativeMessageOptions) => Promise<void>",
+         "required": true,
+         "doc": "Says something, with one button, and waits until it is closed."
+        },
+        {
+         "name": "ask",
+         "type": "(text: string, options: NativeAskOptions) => Promise<boolean>",
+         "required": true,
+         "doc": "Asks a question that can be taken back: `true` when the person pressed `confirmLabel`."
+        },
+        {
+         "name": "open",
+         "type": "(options?: NativeOpenOptions) => Promise<string[]>",
+         "required": true,
+         "doc": "The paths of the files or the folders chosen; none when the person cancels."
+        },
+        {
+         "name": "save",
+         "type": "(options?: NativeSaveOptions) => Promise<string | null>",
+         "required": true,
+         "doc": "The path to save to; `null` when the person cancels."
+        }
+       ]
+      },
+      {
+       "name": "NativeDialogsOptions",
+       "fields": [
+        {
+         "name": "api",
+         "type": "Partial<TauriApi>",
+         "doc": "What is called in place of Tauri (a fake `invoke` in a test)."
+        },
+        {
+         "name": "onError",
+         "type": "TauriErrorHandler",
+         "doc": "A refused or failed call (the plugin missing, a permission not granted), as `'dialog'`. The call answers as cancelled."
+        }
+       ]
+      },
+      {
+       "name": "NativeFileFilter",
+       "doc": "A kind of file a picker shows: its name and its extensions without the dot (`{ name: 'Images', extensions: ['png', 'jpg'] }`).",
+       "fields": [
+        {
+         "name": "name",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "extensions",
+         "type": "string[]",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "NativeMessageOptions",
+       "fields": [
+        {
+         "name": "title",
+         "type": "string",
+         "doc": "The title of the window; absent, the app's name."
+        },
+        {
+         "name": "kind",
+         "type": "NativeDialogKind"
+        },
+        {
+         "name": "closeLabel",
+         "type": "string",
+         "doc": "The word of the one button; absent, the system's («OK»)."
+        }
+       ]
+      },
+      {
+       "name": "NativeOpenOptions",
+       "fields": [
+        {
+         "name": "title",
+         "type": "string"
+        },
+        {
+         "name": "filters",
+         "type": "NativeFileFilter[]"
+        },
+        {
+         "name": "defaultPath",
+         "type": "string",
+         "doc": "The folder, or the file, the picker opens on."
+        },
+        {
+         "name": "directory",
+         "type": "boolean",
+         "doc": "Choose folders, not files (not on a phone)."
+        },
+        {
+         "name": "multiple",
+         "type": "boolean",
+         "doc": "More than one."
+        }
+       ]
+      },
+      {
+       "name": "NativeSaveOptions",
+       "fields": [
+        {
+         "name": "title",
+         "type": "string"
+        },
+        {
+         "name": "filters",
+         "type": "NativeFileFilter[]"
+        },
+        {
+         "name": "defaultPath",
+         "type": "string",
+         "doc": "The folder it opens on, or the name it proposes for the file."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "createNativeDialogs",
+      "NativeDialogKind"
+     ]
+    },
+    {
      "file": "tauri/host.ts",
      "about": "Where the page runs, and the mark of the bar that moves the window. Both are plain reading: nothing of Tauri is\ncalled or loaded, so they work in a browser and on a server too.\n- Tauri identifies the host with `isTauri` or its injected runtime object.\n- A window of its own is Tauri on a computer: its decorations are off, and the app draws the bar and its three\n  buttons (`TitleBar` with `WindowControls`). On a phone the system draws its own.\n- `DRAG_REGION` goes to `TitleBar`'s `dragProps`: Tauri moves the window from a press on an element that carries\n  it, and maximizes it with a double press. It counts only on the element under the pointer, which is why the bar\n  hands it to its toolbar, its title and its spacers.",
      "types": [
