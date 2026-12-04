@@ -145,9 +145,9 @@ export function DemoSettingsSection({ title, summary, children }: { title: strin
 export function Page({ title, lead, children }: { title: string; lead: React.ReactNode; children: React.ReactNode }) {
   return (
     <div data-showcase-page={title.toLowerCase()}>
-      <header className="py-8">
-        <h1 id="showcase-title" tabIndex={-1} className="text-2xl font-semibold text-ink">{title}</h1>
-        <p className="mt-3 max-w-prose text-base text-ink-soft">{lead}</p>
+      <header className="pt-12 pb-10">
+        <h1 id="showcase-title" tabIndex={-1} className="text-3xl font-semibold text-balance text-ink">{title}</h1>
+        <p className="mt-3 max-w-prose text-lg text-ink-mute">{lead}</p>
       </header>
       {children}
     </div>
@@ -185,15 +185,18 @@ export function Section({ id, title, note, icon, example, unframed, children }: 
   const variants = example ? samples : samples.slice(1)
   return (
     <section id={id} data-showcase={id} data-primary-free="" data-icon={icon} aria-labelledby={`${id}-title`}
-      className={isDetail ? 'min-w-0 space-y-5 py-5' : 'scroll-mt-4 border-t border-line py-8'}>
+      className={isDetail ? 'min-w-0 space-y-8 py-5' : 'scroll-mt-4 border-t border-line py-12'}>
       <header className={isDetail ? 'space-y-4' : undefined}>
         {isDetail && <Cluster justify="between">
           <nav aria-label="Chapter">{detail.chapter}</nav>
           <CopyButton size="sm" label="Copy link" value={detail.href} showLabel />
         </Cluster>}
         <Column gap="sm">
-          <Heading id={`${id}-title`} tabIndex={-1} size={isDetail ? 'page' : 'section'} icon={icon && <Icon name={icon} />}>{title}</Heading>
-          {lead && <div className="max-w-prose"><Text as="div" variant="soft">{lead}</Text></div>}
+          {/* A chapter is a page that is read: its name takes the first step of the reading scale. */}
+          {isDetail
+            ? <h1 id={`${id}-title`} tabIndex={-1} className="text-3xl font-semibold text-balance text-ink">{title}</h1>
+            : <Heading id={`${id}-title`} tabIndex={-1} size="section" icon={icon && <Icon name={icon} />}>{title}</Heading>}
+          {lead && <div className={cn('max-w-prose', isDetail && 'text-base')}><Text as="div" variant="muted">{lead}</Text></div>}
         </Column>
       </header>
       {isDetail ? (
@@ -226,8 +229,8 @@ export function Section({ id, title, note, icon, example, unframed, children }: 
 
 export function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col gap-3 border-t border-line pt-4 first:border-t-0 first:pt-0">
-      <div className="min-w-0 text-sm font-medium text-ink first-letter:uppercase">{label}</div>
+    <div className="flex min-w-0 flex-col gap-3">
+      <div className="min-w-0 text-xs font-medium text-ink-mute first-letter:uppercase">{label}</div>
       <div className="flex min-w-0 flex-wrap items-start gap-x-6 gap-y-4 [&>*]:max-w-full">{children}</div>
     </div>
   )
@@ -237,7 +240,7 @@ export function Cell({ label, className, children }: { label: string; className?
   return (
     <div data-cell={label} className={cn("flex max-w-full min-w-0 flex-col items-start gap-2 [&>*]:max-w-full", className)}>
       {children}
-      <span className="text-xs leading-4 text-ink-soft">{label}</span>
+      <span className="text-2xs text-ink-mute">{label}</span>
     </div>
   )
 }
