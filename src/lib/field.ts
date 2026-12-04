@@ -6,8 +6,12 @@
 /** Visual weight of a field or picker: `outline` (3:1 border), `soft` (light borderless fill), or `quiet` (borderless transparent). */
 export type FieldVariant = 'outline' | 'soft' | 'quiet'
 
-/** An outline field has l2 corners, a raised surface, and the 3:1 control border that identifies the input area. */
-export const FIELD_SURFACE = 'rounded-md border border-input bg-raised'
+/**
+ * An outline field has l2 corners, a raised surface, and the 3:1 control border that identifies the input area. It
+ * states the ink that reads on that surface: a field in a region with an ink of its own (a sidebar darker than the
+ * page) would otherwise write that region's pale text on its own light ground.
+ */
+export const FIELD_SURFACE = 'rounded-md border border-input bg-raised text-ink'
 
 /**
  * Light borderless fill (`variant="soft"`): uses the toolkit's quiet fill (`bg-ink/6`, 6% ink over any surface) with a
