@@ -25,19 +25,16 @@ describe('voice and audio', () => {
     expect(onSeek).toHaveBeenCalledWith(65, segments[2])
   })
 
-  test('Dictation is one toggle, announces only the settled words, and shows the time while it listens', () => {
+  test('Dictation is one button in two states, announces only the settled words, and shows the time while it listens', () => {
     const onStart = vi.fn()
     const onStop = vi.fn()
     const { rerender } = render(<Dictation listening={false} onStart={onStart} onStop={onStop} text="" placeholder="Speak" />)
-    const idle = screen.getByRole('button', { name: 'Start dictation' })
-    expect(idle.getAttribute('aria-pressed')).toBe('false')
-    fireEvent.click(idle)
+    fireEvent.click(screen.getByRole('button', { name: 'Dictate' }))
     expect(onStart).toHaveBeenCalledTimes(1)
 
     rerender(<Dictation listening onStart={onStart} onStop={onStop} text="Send the invoice" interim="to Acme" levels={[0.2, 0.9]} elapsed={75} error="The microphone stopped" />)
-    const on = screen.getByRole('button', { name: 'Stop dictation' })
-    expect(on.getAttribute('aria-pressed')).toBe('true')
-    fireEvent.click(on)
+    expect(screen.queryByRole('button', { name: 'Dictate' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Stop' }))
     expect(onStop).toHaveBeenCalledTimes(1)
 
     const field = screen.getByRole('group', { name: 'Dictation' })

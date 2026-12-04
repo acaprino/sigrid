@@ -1,25 +1,26 @@
-// Speaking instead of typing: one field with the words as they are caught and, under them, a row with the microphone,
-// the voice as a wave, how long it has listened, and the app's own actions on the text (insert it, copy it, clear it).
-// The microphone starts and, while it listens, stops in the same place (R14): one toggle (`aria-pressed`), `outline`
-// at rest and filled quietly while on, never the solid action of the screen (R3). While it listens a soft halo behind
-// the microphone grows with the voice and the wave draws the newest levels at its end; both follow the data, only with
-// motion on, and never loop. The words already settled are in the ink; the ones still being heard (`interim`, which
-// may change) are quieter after them, and only the settled ones are announced. The text keeps its end in sight.
+// Speaking instead of typing, as a card of three parts with a hairline between them. The heading: a round microphone
+// mark, the name, and while it listens the state as a label in the theme's second colour with the time beside it. The
+// body: the words as they are caught, in the size of reading, and under them the voice as a wave across the whole
+// width. The foot: the app's own actions on the text at the start (insert it, copy it, clear it) and, at the end, the
+// one button that starts and, while it listens, stops in the same place (R14); its words say which. It is
+// `outline`, and solid only where the app says it is the screen's one action (`primary`, R3).
+// While it listens a soft halo behind the microphone mark grows with the voice and the wave draws the newest levels at
+// its end, fading toward the past; both follow the data, only with motion on, and never loop. The words already
+// settled are in the ink; the ones still being heard (`interim`, which may change) are quieter after them, and only
+// the settled ones are announced. The text keeps its end in sight.
 // It draws what it is given and listens to nothing itself: `useDictation` gives it the browser's microphone and
 // speech recognition (`<Dictation {...useDictation()} />`), and an app with its own transcription (a model, a native
 // recorder) passes `listening`, `levels`, `text` and `interim` from there.
-// Form: one field (`lib/field.ts`), as `PromptInput`: the border of a field around the text and its row.
+// Form: one raised surface (R4: a shadow, no border).
 import * as React from "react"
-import { cn, isEmptyNode } from "../lib/utils"
-import { FIELD_SURFACE } from "../lib/field"
+import { cn } from "../lib/utils"
 import { Icon } from "../icons"
 import { useWords } from "../words"
 import { ownColorAttrs } from "../internal/own-color"
 import { formatClock } from "../internal/clock-time"
 import { useMotionAllowed } from "../internal/motion"
 import { Button } from "../primitives/button"
-import { Dot } from "../primitives/dot"
-import { Tooltip } from "../primitives/tooltip"
+import { Badge } from "../primitives/badge"
 import { Waveform } from "../primitives/waveform"
 import { Note } from "../components/note"
 
@@ -40,12 +41,14 @@ export type DictationProps = {
   elapsed?: number | undefined
   /** Why it cannot listen («The microphone is not allowed»): a note under the row. */
   error?: string | undefined
-  /** The name of the region for screen readers. Absent: the toolkit's word («Dictation»). */
+  /** The name in the heading, and of the region for screen readers. Absent: the toolkit's word («Dictation»). */
   label?: string | undefined
   /** What the field shows while there are no words («Press the microphone and speak»). */
   placeholder?: string | undefined
-  /** At the end of the row: what to do with the text (`Button variant="ghost" size="sm"`, a `CopyButton`). */
+  /** At the start of the foot: what to do with the text (`Button variant="ghost" size="sm"`, a `CopyButton`). */
   actions?: React.ReactNode
+  /** The button is the screen's one solid action (R3). Absent: `outline`. */
+  primary?: boolean | undefined
   disabled?: boolean | undefined
   /** The wave and the halo follow the voice, and the button answers the press. Absent: as `MotionProvider` says. */
   animated?: boolean | undefined
@@ -56,7 +59,7 @@ export type DictationProps = {
   className?: string | undefined
 }
 
-/** The sizes the halo takes behind the microphone, from a silent voice to the loudest. */
+/** The sizes the halo takes behind the microphone mark, from a silent voice to the loudest. */
 const HALO = ["scale-100", "scale-110", "scale-120", "scale-130", "scale-140", "scale-150", "scale-160", "scale-170"] as const
 const NO_LEVELS: readonly number[] = []
 
@@ -68,7 +71,7 @@ function haloOf(levels: readonly number[]): number {
 }
 
 /** The words as they are spoken, with the microphone, the voice as a wave and the time. */
-function Dictation({ listening, onStart, onStop, text, interim = "", levels = NO_LEVELS, elapsed, error, label, placeholder, actions, disabled = false, animated, color, className }: DictationProps) {
+function Dictation({ listening, onStart, onStop, text, interim = "", levels = NO_LEVELS, elapsed, error, label, placeholder, actions, primary = false, disabled = false, animated, color, className }: DictationProps) {
   const words = useWords().dictation
   const moving = useMotionAllowed(animated)
   const box = React.useRef<HTMLDivElement>(null)
@@ -77,66 +80,79 @@ function Dictation({ listening, onStart, onStop, text, interim = "", levels = NO
     if (listening && box.current !== null) box.current.scrollTop = box.current.scrollHeight
   }, [listening, text, interim])
   const empty = text === "" && interim === ""
-  const name = listening ? words.stop : words.start
+  const title = label ?? words.label
   return (
     <div
       role="group"
-      aria-label={label ?? words.label}
+      aria-label={title}
       data-slot="dictation"
       data-listening={listening ? "" : undefined}
       data-disabled={disabled ? "" : undefined}
       {...ownColorAttrs(color)}
-      className={cn(FIELD_SURFACE, "flex min-w-0 flex-col data-disabled:opacity-50 data-disabled:[&_button]:opacity-100", className)}
+      className={cn("flex min-w-0 flex-col divide-y divide-line rounded-lg bg-raised shadow-xs data-disabled:opacity-50 data-disabled:[&_button]:opacity-100", className)}
     >
-      {/* Eight lines of 20px and the padding, then it scrolls; a key reaches it to read what is out of sight. */}
-      <div ref={box} data-slot="dictation-text" tabIndex={empty ? undefined : 0} role={empty ? undefined : "group"} aria-label={empty ? undefined : words.text} className="max-h-44 min-h-14 overflow-y-auto px-(--pad-sm) py-2 text-sm text-ink outline-hidden pointer-coarse:text-base focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-ring">
-        {empty && placeholder !== undefined ? <span className="text-muted-foreground">{placeholder}</span> : null}
-        <span data-slot="dictation-final" aria-live="polite" className="whitespace-pre-wrap">
-          {text}
-        </span>
-        {interim === "" ? null : (
-          <span data-slot="dictation-interim" aria-hidden="true" className="whitespace-pre-wrap text-ink-mute">
-            {text === "" ? "" : " "}
-            {interim}
-          </span>
-        )}
-      </div>
-      <div data-slot="dictation-row" className="flex min-w-0 items-center gap-2 px-(--pad-xs) pb-(--pad-xs)">
+      <div data-slot="dictation-head" className="flex min-w-0 items-center gap-3 px-4 py-3">
         <span className="relative inline-flex shrink-0">
-          {listening ? <span aria-hidden="true" data-slot="dictation-halo" data-live={moving ? "" : undefined} className={cn("absolute inset-0 rounded-md bg-accent-soft", HALO[moving ? haloOf(levels) : 0])} /> : null}
-          <Tooltip label={name} side="top" animated={animated}>
-            <Button
-              data-slot="dictation-button"
-              variant={listening ? "secondary" : "outline"}
-              size="icon-sm"
-              animated={animated}
-              aria-label={name}
-              aria-pressed={listening}
-              disabled={disabled}
-              className="relative"
-              onClick={listening ? onStop : onStart}
-            >
-              <Icon name={listening ? "stop" : "mic"} />
-            </Button>
-          </Tooltip>
+          {listening ? <span aria-hidden="true" data-slot="dictation-halo" data-live={moving ? "" : undefined} className={cn("absolute inset-0 rounded-full bg-accent-soft", HALO[moving ? haloOf(levels) : 0])} /> : null}
+          <span aria-hidden="true" data-slot="dictation-mark" className={cn("relative inline-flex size-(--control-sm) items-center justify-center rounded-full", listening ? "bg-accent-soft text-accent" : "bg-ink/6 text-ink-soft")}>
+            <Icon name="mic" />
+          </span>
         </span>
-        <div data-slot="dictation-wave" className="flex min-w-0 flex-1 items-center">
-          {listening ? <Waveform peaks={levels} label={words.level} live size="sm" animated={animated} /> : null}
-        </div>
+        <span data-slot="dictation-title" aria-hidden="true" className="min-w-0 flex-1 truncate text-sm font-medium text-ink">
+          {title}
+        </span>
         {listening ? (
-          <span data-slot="dictation-state" className="flex shrink-0 items-center gap-1.5 text-xs text-ink-soft tabular-nums">
-            <Dot tone="spot" />
-            {words.listening}
-            {elapsed === undefined ? null : <span>{formatClock(elapsed)}</span>}
+          <span data-slot="dictation-state" className="flex shrink-0 items-center gap-2">
+            <Badge variant="secondary" tone="spot">
+              {words.listening}
+            </Badge>
+            {elapsed === undefined ? null : <span className="min-w-8 text-end text-xs text-ink-soft tabular-nums">{formatClock(elapsed)}</span>}
           </span>
         ) : null}
-        {isEmptyNode(actions) ? null : (
-          <div data-slot="dictation-actions" className="flex shrink-0 items-center gap-1">
-            {actions}
-          </div>
-        )}
       </div>
-      {error === undefined || error === "" ? null : <Note tone="error" title={error} className="mx-(--pad-xs) mb-(--pad-xs)" />}
+      <div data-slot="dictation-body" className="flex min-w-0 flex-col gap-3 px-4 py-4">
+        {/* Eight lines and no more, then it scrolls; a key reaches it to read what is out of sight. */}
+        <div ref={box} data-slot="dictation-text" tabIndex={empty ? undefined : 0} role={empty ? undefined : "group"} aria-label={empty ? undefined : words.text} className="max-h-48 min-h-18 overflow-y-auto rounded-sm text-base text-ink outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+          {empty && placeholder !== undefined ? <span className="text-muted-foreground">{placeholder}</span> : null}
+          <span data-slot="dictation-final" aria-live="polite" className="whitespace-pre-wrap">
+            {text}
+          </span>
+          {interim === "" ? null : (
+            <span data-slot="dictation-interim" aria-hidden="true" className="whitespace-pre-wrap text-ink-mute">
+              {text === "" ? "" : " "}
+              {interim}
+            </span>
+          )}
+        </div>
+        {/* The wave keeps its room at rest, as a dotted line: nothing below it moves when it starts. */}
+        <Waveform peaks={listening ? levels : NO_LEVELS} label={words.level} live animated={animated} />
+        {error === undefined || error === "" ? null : <Note tone="error" title={error} />}
+      </div>
+      <div data-slot="dictation-foot" className="flex min-w-0 items-center gap-2 px-4 py-3">
+        <div data-slot="dictation-actions" className="flex min-w-0 flex-1 items-center gap-1">
+          {actions}
+        </div>
+        <Button
+          data-slot="dictation-button"
+          variant={listening ? "secondary" : primary ? "default" : "outline"}
+          size="sm"
+          animated={animated}
+          disabled={disabled}
+          className="shrink-0"
+          onClick={listening ? onStop : onStart}
+        >
+          <Icon name={listening ? "stop" : "mic"} />
+          {/* The two words keep the room of the wider, so the button does not change size (R14). */}
+          <span className="grid text-center">
+            <span className={cn("col-start-1 row-start-1", listening && "invisible")} aria-hidden={listening || undefined}>
+              {words.start}
+            </span>
+            <span className={cn("col-start-1 row-start-1", !listening && "invisible")} aria-hidden={!listening || undefined}>
+              {words.stop}
+            </span>
+          </span>
+        </Button>
+      </div>
     </div>
   )
 }

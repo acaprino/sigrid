@@ -641,7 +641,8 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   (`onRetry`). The app holds the run as data (`steps`, `queue`, `status`, the time written out in `elapsed`) and
   moves a note the agent took from `queue` into that step's `notes`, with the same `id`.
 - `AudioPlayer`, `Transcript` and `Dictation` (`/assemblies`) are sound and speech. `AudioPlayer` plays one recording
-  (`src`, a `label`): its wave is the track and a slider, filled as it plays; it takes `peaks` or works them out from
+  (`src`, a `label`, and a `title` with its `subtitle` for a heading) on a card of its own, or with `plain` inside
+  another: its wave is the track and a slider, filled as it plays; it takes `peaks` or works them out from
   the file, says where it is with `onTimeChange` and is sent to a second through its `ref` (`seek`). `Transcript`
   shows the same conversation as `segments` (a `start` in seconds, a `speaker`, the `text`) with its `speakers`: with
   `time` the passage spoken now is marked and kept in sight, and with `onSeek` each stamp goes there. `Dictation`
@@ -653,7 +654,7 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
 const player = useRef<AudioPlayerHandle>(null)
 const [time, setTime] = useState(0)
 
-<AudioPlayer ref={player} src={call.url} label="Call with Maya" onTimeChange={setTime} />
+<AudioPlayer ref={player} src={call.url} label="Call with Maya" title="Call with Maya" subtitle="12 May" onTimeChange={setTime} />
 <Transcript label="Transcript of the call" segments={call.segments} speakers={call.speakers} time={time} onSeek={(seconds) => player.current?.seek(seconds, true)} />
 
 <Dictation {...useDictation({ lang: 'it-IT' })} placeholder="Press the microphone and speak" />

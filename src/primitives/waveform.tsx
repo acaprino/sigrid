@@ -4,7 +4,8 @@
 // track of a player (`AudioPlayer` puts the slider around it). A sound being heard now (`live`: the levels the app
 // reads, oldest first): the newest are drawn at the end and the room before them rests as dots; it moves only with its
 // data, never by itself and never in a loop, and only where the app turned motion on and the system allows it;
-// otherwise the line rests and the words beside it say what is going on (as `LevelMeter`, its small form).
+// otherwise the line rests and the words beside it say what is going on (as `LevelMeter`, its small form). A live
+// wave fades toward the past, so the eye rests where the sound arrives.
 // The bars are 2px wide and 4px apart, as many as fit the width; the wave is 20, 32 or 48px tall. The accent says
 // what is on or done (R2); a wave only to look at is `tone="neutral"`.
 import * as React from "react"
@@ -90,9 +91,12 @@ function Waveform({ peaks, label, progress, live = false, tone = "accent", size 
   // Three inks: the accent (what was played, or a sound that is on), the quiet ink of a wave only to look at, and
   // the faint one of what is still to play and of silence.
   const played = progress === undefined ? undefined : Math.round(sure(progress) * count)
-  const lines = { accent: "", soft: "", mute: "" }
+  // A live wave fades toward the past in two steps (an opacity each, never a gradient): what was just said is the
+  // plainest, so the eye rests at the end, where the sound arrives.
+  const lines = { accent: "", older: "", oldest: "", soft: "", mute: "" }
   bars.forEach((level, at) => {
-    const ink = played !== undefined ? (at < played ? "accent" : "mute") : level < SILENT ? "mute" : tone === "accent" ? "accent" : "soft"
+    const voiced = tone === "accent" ? (!live ? "accent" : at < count * 0.45 ? "oldest" : at < count * 0.75 ? "older" : "accent") : "soft"
+    const ink = played !== undefined ? (at < played ? "accent" : "mute") : level < SILENT ? "mute" : voiced
     lines[ink] += bar(level, at, height)
   })
   return (
@@ -114,6 +118,8 @@ function Waveform({ peaks, label, progress, live = false, tone = "accent", size 
     >
       {lines.mute ? <path data-slot="waveform-rest" d={lines.mute} vectorEffect="non-scaling-stroke" className="text-ink-mute" /> : null}
       {lines.soft ? <path data-slot="waveform-bars" d={lines.soft} vectorEffect="non-scaling-stroke" className="text-ink-soft" /> : null}
+      {lines.oldest ? <path data-slot="waveform-bars" data-on="" d={lines.oldest} vectorEffect="non-scaling-stroke" strokeOpacity={0.35} className="text-accent-mark" /> : null}
+      {lines.older ? <path data-slot="waveform-bars" data-on="" d={lines.older} vectorEffect="non-scaling-stroke" strokeOpacity={0.65} className="text-accent-mark" /> : null}
       {lines.accent ? <path data-slot="waveform-bars" data-on="" d={lines.accent} vectorEffect="non-scaling-stroke" className="text-accent-mark" /> : null}
     </svg>
   )

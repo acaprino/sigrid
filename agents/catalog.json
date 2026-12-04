@@ -5390,7 +5390,7 @@
     },
     {
      "file": "src/primitives/waveform.tsx",
-     "about": "A sound drawn as a wave: thin round bars on one line, each as tall as the sound is loud there, and a dot where it is\nsilent, so a pause reads as a dotted line. Two uses. A recording (`peaks` of the whole of it): the bars are spread\nover the width, and with `progress` the part already played is in the accent and the rest is quiet, so it is the\ntrack of a player (`AudioPlayer` puts the slider around it). A sound being heard now (`live`: the levels the app\nreads, oldest first): the newest are drawn at the end and the room before them rests as dots; it moves only with its\ndata, never by itself and never in a loop, and only where the app turned motion on and the system allows it;\notherwise the line rests and the words beside it say what is going on (as `LevelMeter`, its small form).\nThe bars are 2px wide and 4px apart, as many as fit the width; the wave is 20, 32 or 48px tall. The accent says\nwhat is on or done (R2); a wave only to look at is `tone=\"neutral\"`.",
+     "about": "A sound drawn as a wave: thin round bars on one line, each as tall as the sound is loud there, and a dot where it is\nsilent, so a pause reads as a dotted line. Two uses. A recording (`peaks` of the whole of it): the bars are spread\nover the width, and with `progress` the part already played is in the accent and the rest is quiet, so it is the\ntrack of a player (`AudioPlayer` puts the slider around it). A sound being heard now (`live`: the levels the app\nreads, oldest first): the newest are drawn at the end and the room before them rests as dots; it moves only with its\ndata, never by itself and never in a loop, and only where the app turned motion on and the system allows it;\notherwise the line rests and the words beside it say what is going on (as `LevelMeter`, its small form). A live\nwave fades toward the past, so the eye rests where the sound arrives.\nThe bars are 2px wide and 4px apart, as many as fit the width; the wave is 20, 32 or 48px tall. The accent says\nwhat is on or done (R2); a wave only to look at is `tone=\"neutral\"`.",
      "components": [
       {
        "name": "Waveform",
@@ -11627,7 +11627,7 @@
     },
     {
      "file": "src/assemblies/audio-player.tsx",
-     "about": "A player for one recording (a voice note, a call, an answer read aloud): one row with the button that plays and\npauses, the sound as a wave, where it is and how long it lasts, and the speed. The wave is the track: the part\nplayed is in the accent, and it is a slider (`role=\"slider\"`, one tab stop): a press or a drag goes there, Left and\nRight move by five seconds, PageUp and PageDown by thirty, Home and End go to the ends. The button plays and, while\nit plays, pauses in the same place (R14); it is `secondary`, never the solid action of the screen (R3). The speed is\na quiet button that goes round the `rates`.\nThe wave is drawn from `peaks` when the app has them (worked out once where the file is made); without them the\nplayer reads and decodes the file itself, and where it cannot (another origin, no Web Audio) the track is a resting\nline that still fills and still seeks. Nothing moves by itself: the wave fills as the sound plays.\nAn app that shows the words beside it (`Transcript`) takes the position from `onTimeChange` and sends the player to\na passage through its `ref` (`seek`).",
+     "about": "A player for one recording (a voice note, a call, an answer read aloud), as a card: when the app names it, a heading\nwith the title, a quieter line and the speed; then a round button that plays and pauses and, beside it, the sound as\na wave with where it is under its start and how long it lasts under its end. The wave is the track: the part played\nis in the accent, and it is a slider (`role=\"slider\"`, one tab stop): a press or a drag goes there, Left and Right\nmove by five seconds, PageUp and PageDown by thirty, Home and End go to the ends. The button plays and, while it\nplays, pauses in the same place (R14); it is `secondary`, never the solid action of the screen (R3). The speed is a\nquiet pill that goes round the `rates`.\nThe wave is drawn from `peaks` when the app has them (worked out once where the file is made); without them the\nplayer reads and decodes the file itself, and where it cannot (another origin, no Web Audio) the track is a resting\nline that still fills and still seeks. Nothing moves by itself: the wave fills as the sound plays.\nForm: one raised surface (R4: a shadow, no border); `plain` leaves the surface to what holds it. An app that shows\nthe words beside it (`Transcript`) takes the position from `onTimeChange` and sends the player to a passage through\nits `ref` (`seek`).",
      "components": [
       {
        "name": "AudioPlayer",
@@ -11644,6 +11644,21 @@
          "type": "string",
          "required": true,
          "doc": "What is played, for screen readers («Call with Maya, 12 May»)."
+        },
+        {
+         "name": "title",
+         "type": "React.ReactNode",
+         "doc": "What is played, shown above the wave («Call about the renewal»). Absent: no heading, and the speed sits at the end of the row."
+        },
+        {
+         "name": "subtitle",
+         "type": "React.ReactNode",
+         "doc": "A quieter line beside the title: who, when («Maya and Atlas · 12 May»)."
+        },
+        {
+         "name": "plain",
+         "type": "boolean",
+         "doc": "No surface of its own, for a player inside a `Card`, a message or a sheet (R4: a raised surface holds no other)."
         },
         {
          "name": "peaks",
@@ -12845,7 +12860,7 @@
     },
     {
      "file": "src/assemblies/dictation.tsx",
-     "about": "Speaking instead of typing: one field with the words as they are caught and, under them, a row with the microphone,\nthe voice as a wave, how long it has listened, and the app's own actions on the text (insert it, copy it, clear it).\nThe microphone starts and, while it listens, stops in the same place (R14): one toggle (`aria-pressed`), `outline`\nat rest and filled quietly while on, never the solid action of the screen (R3). While it listens a soft halo behind\nthe microphone grows with the voice and the wave draws the newest levels at its end; both follow the data, only with\nmotion on, and never loop. The words already settled are in the ink; the ones still being heard (`interim`, which\nmay change) are quieter after them, and only the settled ones are announced. The text keeps its end in sight.\nIt draws what it is given and listens to nothing itself: `useDictation` gives it the browser's microphone and\nspeech recognition (`<Dictation {...useDictation()} />`), and an app with its own transcription (a model, a native\nrecorder) passes `listening`, `levels`, `text` and `interim` from there.\nForm: one field (`lib/field.ts`), as `PromptInput`: the border of a field around the text and its row.",
+     "about": "Speaking instead of typing, as a card of three parts with a hairline between them. The heading: a round microphone\nmark, the name, and while it listens the state as a label in the theme's second colour with the time beside it. The\nbody: the words as they are caught, in the size of reading, and under them the voice as a wave across the whole\nwidth. The foot: the app's own actions on the text at the start (insert it, copy it, clear it) and, at the end, the\none button that starts and, while it listens, stops in the same place (R14); its words say which. It is\n`outline`, and solid only where the app says it is the screen's one action (`primary`, R3).\nWhile it listens a soft halo behind the microphone mark grows with the voice and the wave draws the newest levels at\nits end, fading toward the past; both follow the data, only with motion on, and never loop. The words already\nsettled are in the ink; the ones still being heard (`interim`, which may change) are quieter after them, and only\nthe settled ones are announced. The text keeps its end in sight.\nIt draws what it is given and listens to nothing itself: `useDictation` gives it the browser's microphone and\nspeech recognition (`<Dictation {...useDictation()} />`), and an app with its own transcription (a model, a native\nrecorder) passes `listening`, `levels`, `text` and `interim` from there.\nForm: one raised surface (R4: a shadow, no border).",
      "components": [
       {
        "name": "Dictation",
@@ -12898,7 +12913,7 @@
         {
          "name": "label",
          "type": "string",
-         "doc": "The name of the region for screen readers. Absent: the toolkit's word («Dictation»)."
+         "doc": "The name in the heading, and of the region for screen readers. Absent: the toolkit's word («Dictation»)."
         },
         {
          "name": "placeholder",
@@ -12908,7 +12923,12 @@
         {
          "name": "actions",
          "type": "React.ReactNode",
-         "doc": "At the end of the row: what to do with the text (`Button variant=\"ghost\" size=\"sm\"`, a `CopyButton`)."
+         "doc": "At the start of the foot: what to do with the text (`Button variant=\"ghost\" size=\"sm\"`, a `CopyButton`)."
+        },
+        {
+         "name": "primary",
+         "type": "boolean",
+         "doc": "The button is the screen's one solid action (R3). Absent: `outline`."
         },
         {
          "name": "disabled",
@@ -15041,7 +15061,7 @@
     },
     {
      "file": "src/assemblies/transcript.tsx",
-     "about": "A conversation that was spoken, to read and to move through: one passage after the other, each with the moment it\nstarts, who speaks and what was said. The speaker is named where the voice changes (a dot in their colour and the\nname: the colour is never alone, R10), and the passages of one turn follow under it. With `time` (where a player\nis) the passage being spoken is the current one: it takes the selection's ground (`aria-current`) and the list\nkeeps it in sight, scrolling only itself, unless the reader has the pointer or the focus inside. With `onSeek` the\nstamp of a passage is a button that goes there; the words stay text, to select and copy. A passage still being\nheard (`interim`: a live transcription) is quieter, as in `Dictation`.\nIt scrolls by itself: the app gives it a height (a `Panel`'s body, a `flex-1`), and its region takes a tab stop\nwhen there is no button to carry the keys inside.",
+     "about": "A conversation that was spoken, to read and to move through, by turns: who speaks (their picture or initials, a dot\nin their colour and the name: the colour is never alone, R10) and, under the name, each passage of the turn with the\nmoment it starts as a small pill at the end of its line. With `time` (where a player is) the passage being spoken\nis the current one: it takes the selection's ground (`aria-current`) and the list keeps it in sight, scrolling only\nitself, unless the reader has the pointer or the focus inside. With `onSeek` the pill is a button that goes there;\nthe words stay text, to select and copy. A passage still being heard (`interim`: a live transcription) is quieter,\nas in `Dictation`. A passage answers the pointer with a quiet ground, so the eye keeps its line.\nIt scrolls by itself and has no surface of its own: the app gives it a height (a `Panel`'s body, a `flex-1`) and\nputs it on the page, in a `Card` or beside a player. Its region takes a tab stop when there is no button to carry\nthe keys inside.",
      "components": [
       {
        "name": "Transcript",
@@ -15142,6 +15162,11 @@
          "name": "color",
          "type": "string",
          "doc": "The colour of the dot before the name: one of the palette's (`COLORS`). Absent: one by the order they first speak, far from the others'."
+        },
+        {
+         "name": "avatar",
+         "type": "string",
+         "doc": "The address of their picture. Absent: their initials."
         }
        ]
       }

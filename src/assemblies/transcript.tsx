@@ -1,18 +1,20 @@
-// A conversation that was spoken, to read and to move through: one passage after the other, each with the moment it
-// starts, who speaks and what was said. The speaker is named where the voice changes (a dot in their colour and the
-// name: the colour is never alone, R10), and the passages of one turn follow under it. With `time` (where a player
-// is) the passage being spoken is the current one: it takes the selection's ground (`aria-current`) and the list
-// keeps it in sight, scrolling only itself, unless the reader has the pointer or the focus inside. With `onSeek` the
-// stamp of a passage is a button that goes there; the words stay text, to select and copy. A passage still being
-// heard (`interim`: a live transcription) is quieter, as in `Dictation`.
-// It scrolls by itself: the app gives it a height (a `Panel`'s body, a `flex-1`), and its region takes a tab stop
-// when there is no button to carry the keys inside.
+// A conversation that was spoken, to read and to move through, by turns: who speaks (their picture or initials, a dot
+// in their colour and the name: the colour is never alone, R10) and, under the name, each passage of the turn with the
+// moment it starts as a small pill at the end of its line. With `time` (where a player is) the passage being spoken
+// is the current one: it takes the selection's ground (`aria-current`) and the list keeps it in sight, scrolling only
+// itself, unless the reader has the pointer or the focus inside. With `onSeek` the pill is a button that goes there;
+// the words stay text, to select and copy. A passage still being heard (`interim`: a live transcription) is quieter,
+// as in `Dictation`. A passage answers the pointer with a quiet ground, so the eye keeps its line.
+// It scrolls by itself and has no surface of its own: the app gives it a height (a `Panel`'s body, a `flex-1`) and
+// puts it on the page, in a `Card` or beside a player. Its region takes a tab stop when there is no button to carry
+// the keys inside.
 import * as React from "react"
 import { cn } from "../lib/utils"
 import { FOCUS_RING, FOCUS_RING_INSET } from "../lib/focus"
 import { COLORS } from "../colors"
 import { useWords } from "../words"
 import { formatClock } from "../internal/clock-time"
+import { Avatar } from "../primitives/avatar"
 import { Dot } from "../primitives/dot"
 
 /** Who speaks in a transcript. */
@@ -21,6 +23,8 @@ export type TranscriptSpeaker = {
   name: string
   /** The colour of the dot before the name: one of the palette's (`COLORS`). Absent: one by the order they first speak, far from the others'. */
   color?: string | undefined
+  /** The address of their picture. Absent: their initials. */
+  avatar?: string | undefined
 }
 
 /** One passage: what one speaker said from a moment on. */
@@ -53,7 +57,10 @@ export type TranscriptProps = {
   className?: string | undefined
 }
 
-type Voice = { name: string; color: string }
+/** The moment of a passage: a small quiet pill at the end of its line. */
+const STAMP = "inline-flex h-5 min-w-10 shrink-0 items-center justify-center rounded-full bg-ink/6 px-1.5 text-2xs text-ink-soft tabular-nums"
+
+type Voice = { name: string; color: string; avatar: string | undefined }
 
 /** The colours speakers take when the app gives none: far apart on the wheel, so two voices never look alike. */
 const VOICE_COLORS = [10, 4, 7, 15, 2, 13, 9, 0].map((at) => COLORS[at]!)
@@ -84,7 +91,7 @@ function Transcript({ segments, speakers, label, time, onSeek, follow = true, em
       if (segment.speaker === undefined || all.has(segment.speaker)) continue
       const speaker = known.get(segment.speaker)
       const place = all.size
-      all.set(segment.speaker, { name: speaker?.name ?? words.speaker(++unnamed), color: speaker?.color ?? VOICE_COLORS[place % VOICE_COLORS.length]! })
+      all.set(segment.speaker, { name: speaker?.name ?? words.speaker(++unnamed), color: speaker?.color ?? VOICE_COLORS[place % VOICE_COLORS.length]!, avatar: speaker?.avatar })
     }
     return all
   }, [segments, speakers, words])
@@ -130,26 +137,13 @@ function Transcript({ segments, speakers, label, time, onSeek, follow = true, em
                 data-segment={segment.id}
                 data-interim={segment.interim ? "" : undefined}
                 aria-current={here ? "true" : undefined}
-                className={cn("grid grid-cols-[auto_minmax(0,1fr)] gap-x-(--pad-sm) rounded-md px-(--pad-sm) py-1 aria-current:bg-selected", turn && at > 0 && "mt-2")}
+                className={cn("grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 rounded-md px-2 py-1.5 hover:bg-ink/4 aria-current:bg-selected", turn && at > 0 && "mt-3")}
               >
-                {onSeek === undefined ? (
-                  <span data-slot="transcript-time" className="min-w-10 pt-0.5 text-2xs text-ink-mute tabular-nums">
-                    {stamp}
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    data-slot="transcript-time"
-                    aria-label={words.jump(stamp, voice?.name)}
-                    className={cn("flex min-w-10 cursor-pointer items-start self-stretch rounded-sm pt-0.5 text-start text-2xs text-ink-mute tabular-nums hover:text-ink active:text-ink pointer-coarse:min-h-11", FOCUS_RING)}
-                    onClick={() => onSeek(segment.start, segment)}
-                  >
-                    {stamp}
-                  </button>
-                )}
+                {/* The speaker's picture where the voice changes; the passages of the turn keep its column. */}
+                <span className="flex w-(--control-xs) justify-center">{turn && voice !== undefined ? <Avatar name={voice.name} src={voice.avatar} size="xs" decorative /> : null}</span>
                 <div className="min-w-0">
                   {turn && voice !== undefined ? (
-                    <div data-slot="transcript-speaker" className="flex items-center gap-1.5 text-xs font-medium text-ink">
+                    <div data-slot="transcript-speaker" className="flex items-center gap-1.5 pb-0.5 text-xs font-medium text-ink">
                       <Dot color={voice.color} />
                       <span className="truncate">{voice.name}</span>
                     </div>
@@ -158,6 +152,21 @@ function Transcript({ segments, speakers, label, time, onSeek, follow = true, em
                     {segment.text}
                   </p>
                 </div>
+                {onSeek === undefined ? (
+                  <span data-slot="transcript-time" className={STAMP}>
+                    {stamp}
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    data-slot="transcript-time"
+                    aria-label={words.jump(stamp, voice?.name)}
+                    className={cn(STAMP, "cursor-pointer hover:bg-ink/9 hover:text-ink active:bg-ink/14 active:text-ink touch-area", FOCUS_RING)}
+                    onClick={() => onSeek(segment.start, segment)}
+                  >
+                    {stamp}
+                  </button>
+                )}
               </li>
             )
           })}

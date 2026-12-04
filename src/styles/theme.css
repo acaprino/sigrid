@@ -2287,6 +2287,8 @@ svg[data-glyph][stroke-width="2"] path {
     [data-slot="metric"][data-variant="raised"],
     [data-slot="permission-request"][data-state="asking"],
     [data-slot="board-card"],
+    [data-slot="audio-player"][data-surface="raised"],
+    [data-slot="dictation"],
     [data-slot="swipe-deck-card"],
     [data-slot="card-carousel-card"],
     [data-slot="chart-tooltip"],

@@ -517,10 +517,10 @@ export interface Words {
   readonly dictation: {
     /** The name of the region, when the app gives none. */
     readonly label: string
-    /** The one button, in its two states. */
+    /** The one button, in its two states: its words are what is seen. */
     readonly start: string
     readonly stop: string
-    /** The state shown beside the wave while it listens, and the name of the wave. */
+    /** The state shown in the heading while it listens, and the name of the wave. */
     readonly listening: string
     readonly level: string
     /** The name of the text caught so far. */
@@ -1100,8 +1100,8 @@ export const DEFAULT_WORDS: Words = {
   },
   dictation: {
     label: 'Dictation',
-    start: 'Start dictation',
-    stop: 'Stop dictation',
+    start: 'Dictate',
+    stop: 'Stop',
     listening: 'Listening',
     level: 'Microphone level',
     text: 'Dictated text',
