@@ -102,8 +102,6 @@
   --color-border: #dedede;
   /* The control border holds at least 3:1 across the theme's surfaces and on the selected row. */
   --color-input: #838383;
-  /* The edge of a field one writes in: quieter (the divider with a little of the control border). */
-  --color-field: #d0d0d0;
   /* The focus ring is the accent as text (R8): a 2px outline with a 2px offset, at least 3:1 on every background and on
      the selection tint (src/lib/focus.ts, test/theme-engine.test.ts). */
   --color-ring: #1f1f1f;
@@ -235,7 +233,6 @@
       --color-destructive-soft: #3d2420;
       --color-border: #323232;
       --color-input: #797979;
-      --color-field: #3d3d3d;
       --color-ring: #dedede;
       --color-destructive-foreground: #151515;
       --color-success: #8de0ae;
@@ -2227,14 +2224,6 @@ svg[data-glyph][stroke-width="2"] path {
 /* With Windows forced colors (high-contrast themes) Tailwind's focus ring is a shadow and disappears, and
    `outline-none` also removes the outline: here the outline comes back, in the system color. Outside the layers, so that it
    wins over the utilities (`outline-none` sits in `@layer utilities`). */
-/* A person who asks the system for more contrast gets the 3:1 control border on every field. `!important`, because a
-   theme writes `--color-field` on its element's own style, which a plain rule cannot reach. */
-@media (prefers-contrast: more) {
-  :root,
-  [style*="--color-field"] {
-    --color-field: var(--color-input) !important;
-  }
-}
 @media (forced-colors: active) {
   /* The OS replaces CSS fills with Canvas. Keep custom control shapes visible in its own palette. */
   :is([data-slot="switch-control"], [data-slot="slider-track"]) {

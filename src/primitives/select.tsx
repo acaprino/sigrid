@@ -3,7 +3,8 @@
 // of side padding, a border and no fill, as the fields; 36px at `size="sm"`; R4: a border, never a shadow too; open, the
 // border is the ink), and its list (l2 corners, md elevation in place
 // of a border, 4px of padding, items 40px tall with l1 corners and a quiet fill on the highlighted one). The text is
-// 14px, not Park's 16px (the type scale of the app). The button's border is the field edge (`border-field`, `lib/field.ts`).
+// 14px, not Park's 16px (the type scale of the app). The button's border stays `border-input` (3:1, WCAG 1.4.11):
+// Park's outline border is lighter.
 // Behaviour: Ark UI's Select (`@ark-ui/react/select`: Root, Control, Trigger, Indicator, Positioner, Content,
 // ItemGroup, ItemGroupLabel, Item, ItemText, ItemIndicator) for keyboard (arrows, type-ahead, Enter, Esc), ARIA roles
 // and portaled positioning. The list uses the shared Motion entrance from the trigger.

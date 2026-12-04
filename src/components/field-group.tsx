@@ -223,7 +223,7 @@ function FieldRow({ label, icon, help, error, end, layout = "inline", variant, r
         data-error-recoil={recoiling ? "" : undefined}
         data-error-motion={recoiling && motionAllowed ? "" : undefined}
         className={cn(
-          "flex min-w-0 flex-col [&[data-invalid]_[aria-invalid=true]]:border-field",
+          "flex min-w-0 flex-col [&[data-invalid]_[aria-invalid=true]]:border-input",
           "[&[data-invalid]_[data-variant=quiet][aria-invalid=true]]:border-transparent [&[data-invalid]_[data-variant=quiet]_[aria-invalid=true]]:border-transparent",
           "[&[data-invalid]_[data-variant=soft][aria-invalid=true]]:border-transparent [&[data-invalid]_[data-variant=soft]_[aria-invalid=true]]:border-transparent",
           className,

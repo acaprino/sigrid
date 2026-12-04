@@ -7,8 +7,8 @@ import { FIELD_HEIGHT, FIELD_HOVER, FIELD_OFF, FIELD_SOFT, FIELD_SURFACE, FIELD_
 import { resolveFieldVariant, useFieldRow } from '../internal/field-group'
 
 // The form is Park's `input` recipe, md size and outline variant: 40px tall, l2 corners, 12px of side padding, no fill.
-// The border is the field edge (`border-field`, `lib/field.ts`): quiet at rest, the 3:1 control border under the
-// pointer, with `controls: 'strong'` and when the system asks for more contrast. The text is 14px at every width. The border is every field's (`lib/field.ts`), the
+// Park's border is its gray step 7, lighter than 3:1: here it stays `border-input` (>= 3:1 on every background,
+// contrast test). The text is 14px at every width. The border is every field's (`lib/field.ts`), the
 // toolkit's focus ring (`lib/focus.ts`, R8), no automatic motion, the same height with a finger, no forced default `type`. The parts every field shares are in `lib/field.ts`.
 const INPUT_BASE = cn(
   FIELD_HEIGHT,
