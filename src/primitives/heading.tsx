@@ -1,6 +1,6 @@
 // The title of a part of a screen, at the size DESIGN.md gives it (Typography): a page 24px, a section 20px, a card 18px,
 // a small title 16px (a dialog, a message in a card), all in the ink and in the titles' font (`font-heading`: the
-// interface font at 600 unless the app names another with `applyHeadingFont`); or the small label over a group (12px,
+// interface font at 500 unless the app sets an override with `applyHeadingFont`); or the small label over a group (12px,
 // medium, muted, always in the interface font: «Now», «In the stack»). The level of the element is the screen's outline, chosen apart from the size.
 // An icon before it (R6) sits in a muted 16px slot. It takes no class or style: an app that titles a part with it
 // writes none (the owner's rule of 2026-11-23). With `truncate` it is one line, cut where its place ends. A title of

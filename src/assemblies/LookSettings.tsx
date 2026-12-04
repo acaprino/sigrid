@@ -439,6 +439,7 @@ export function SoundChoice({
   volume,
   previewSound = 'toggle',
   samples,
+  respectReducedMotion,
 }: {
   enabled: boolean
   onEnabled: (enabled: boolean) => void
@@ -451,6 +452,8 @@ export function SoundChoice({
   previewSound?: InteractionSoundName | null | undefined
   /** Recordings to use for the preview. */
   samples?: InteractionSoundSamples | undefined
+  /** Silences the preview when the system asks for reduced motion. Default `true`. */
+  respectReducedMotion?: boolean | undefined
 }) {
   return (
     <SettingRow
@@ -464,7 +467,7 @@ export function SoundChoice({
           onCheckedChange={(next) => {
             onEnabled(next)
             if (next && preview && previewSound !== null) {
-              playInteractionSound(previewSound, { volume, samples })
+              playInteractionSound(previewSound, { volume, samples, respectReducedMotion })
             }
           }}
         />

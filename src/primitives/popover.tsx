@@ -277,7 +277,7 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function PopoverTitle({ className, ...props }: React.ComponentProps<typeof PopoverPrimitive.Title>) {
-  return <PopoverPrimitive.Title data-slot="popover-title" className={cn("text-base font-semibold", className)} {...props} />
+  return <PopoverPrimitive.Title data-slot="popover-title" className={cn("text-base font-heading", className)} {...props} />
 }
 
 function PopoverDescription({ className, ...props }: React.ComponentProps<"p">) {

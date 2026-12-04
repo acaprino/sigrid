@@ -24,6 +24,47 @@ test('a dialog contains keyboard focus and returns it to its opener on Escape', 
   await expect(opener).toBeFocused()
 })
 
+test('a long dialog scrolls its message under a fixed title and buttons, and moves by its title', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 })
+  await page.goto('/?view=components#overlays')
+  await page.getByRole('button', { name: 'More examples' }).click()
+  await page.getByRole('button', { name: 'Dialog with a long message' }).click()
+
+  const dialog = page.getByRole('dialog', { name: 'Replace the synced folder?' })
+  const replace = dialog.getByRole('button', { name: 'Replace' })
+  const close = dialog.getByRole('button', { name: 'Close' })
+  await expect(replace).toBeInViewport({ ratio: 1 })
+  await expect(close).toBeInViewport({ ratio: 1 })
+  const body = dialog.locator('[data-slot="dialog-body"]')
+  await body.evaluate((node) => node.scrollTo(0, node.scrollHeight))
+  await expect(dialog.getByText('Change 14:')).toBeInViewport()
+  await expect(replace).toBeInViewport({ ratio: 1 })
+  await expect(close).toBeInViewport({ ratio: 1 })
+
+  const title = dialog.getByRole('heading', { name: 'Replace the synced folder?' })
+  const before = (await dialog.boundingBox())!
+  const grip = (await title.boundingBox())!
+  await page.mouse.move(grip.x + 10, grip.y + 5)
+  await page.mouse.down()
+  await page.mouse.move(grip.x - 90, grip.y + 45, { steps: 4 })
+  await page.mouse.up()
+  const after = (await dialog.boundingBox())!
+  expect(Math.round(after.x - before.x)).toBe(-100)
+  expect(Math.round(after.y - before.y)).toBe(40)
+  // It is held inside the window: dragged far up, its top stops at the edge.
+  await page.mouse.move(grip.x - 90, grip.y + 45)
+  await page.mouse.down()
+  await page.mouse.move(grip.x - 90, grip.y - 2000, { steps: 4 })
+  await page.mouse.up()
+  expect(Math.round((await dialog.boundingBox())!.y)).toBe(0)
+  await expect(replace).toBeInViewport({ ratio: 1 })
+
+  await close.click()
+  await expect(dialog).toBeHidden()
+  await page.getByRole('button', { name: 'Dialog with a long message' }).click()
+  expect(Math.round((await dialog.boundingBox())!.x)).toBe(Math.round(before.x))
+})
+
 test('a non-modal dialog leaves actions on the page available', async ({ page }) => {
   await page.goto('/?view=components#overlays')
   await page.getByRole('button', { name: 'More examples' }).click()

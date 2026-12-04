@@ -150,7 +150,7 @@ export function MonthView<T extends ScheduleEvent>({
         </div>
         <div data-slot="schedule-month-agenda" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-ink">{fmt.fullDay.format(dateToLocalDate(anchor))}</h3>
+            <h3 className="text-sm font-heading text-ink">{fmt.fullDay.format(dateToLocalDate(anchor))}</h3>
             {onSlotSelect ? (
               <Button size="xs" variant="outline" onClick={() => onSlotSelect({ date: anchor, allDay: true })}>
                 <Icon name="plus" className="size-3.5" />

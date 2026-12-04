@@ -501,7 +501,7 @@
         {
          "name": "createContext",
          "type": "(() => AudioContext | null)",
-         "doc": "Custom AudioContext factory (for tests or shared audio routing). Absent: lazy browser AudioContext singleton."
+         "doc": "Custom AudioContext factory (for tests or shared audio routing). Absent: lazy browser AudioContext singleton. The caller owns the context it returns: Sigrid never closes it. Return the same instance on every call."
         },
         {
          "name": "samples",
@@ -549,7 +549,7 @@
         {
          "name": "createContext",
          "type": "(() => AudioContext | null)",
-         "doc": "Custom AudioContext factory (for tests or shared audio routing). Absent: lazy browser AudioContext singleton."
+         "doc": "Custom AudioContext factory (for tests or shared audio routing). Absent: lazy browser AudioContext singleton. The caller owns the context it returns: Sigrid never closes it. Return the same instance on every call."
         },
         {
          "name": "samples",
@@ -3079,6 +3079,11 @@
          "type": "boolean"
         },
         {
+         "name": "movable",
+         "type": "boolean",
+         "doc": "The person moves the window by its `DialogHeader` with the mouse or a pen, as a window of the system by its title bar. It stays whole inside the room of the dialog and opens at the centre again."
+        },
+        {
          "name": "animated",
          "type": "boolean",
          "doc": "Animate the window and backdrop together. Inherits the provider preference and respects reduced motion."
@@ -3109,6 +3114,7 @@
       },
       {
        "name": "DialogHeader",
+       "doc": "The title of the window, and with `DialogContent movable` the bar the person moves it by.",
        "passesOn": true
       },
       {
@@ -3412,7 +3418,7 @@
     },
     {
      "file": "src/primitives/heading.tsx",
-     "about": "The title of a part of a screen, at the size DESIGN.md gives it (Typography): a page 24px, a section 20px, a card 18px,\na small title 16px (a dialog, a message in a card), all in the ink and in the titles' font (`font-heading`: the\ninterface font at 600 unless the app names another with `applyHeadingFont`); or the small label over a group (12px,\nmedium, muted, always in the interface font: «Now», «In the stack»). The level of the element is the screen's outline, chosen apart from the size.\nAn icon before it (R6) sits in a muted 16px slot. It takes no class or style: an app that titles a part with it\nwrites none (the owner's rule of 2026-11-23). With `truncate` it is one line, cut where its place ends. A title of\nseveral lines is balanced (no word alone on the last one), and one that opens with a quotation mark hangs the mark\ninto the margin by half its width, so its edge reads straight (internal/hang.ts).",
+     "about": "The title of a part of a screen, at the size DESIGN.md gives it (Typography): a page 24px, a section 20px, a card 18px,\na small title 16px (a dialog, a message in a card), all in the ink and in the titles' font (`font-heading`: the\ninterface font at 500 unless the app sets an override with `applyHeadingFont`); or the small label over a group (12px,\nmedium, muted, always in the interface font: «Now», «In the stack»). The level of the element is the screen's outline, chosen apart from the size.\nAn icon before it (R6) sits in a muted 16px slot. It takes no class or style: an app that titles a part with it\nwrites none (the owner's rule of 2026-11-23). With `truncate` it is one line, cut where its place ends. A title of\nseveral lines is balanced (no word alone on the last one), and one that opens with a quotation mark hangs the mark\ninto the margin by half its width, so its edge reads straight (internal/hang.ts).",
      "components": [
       {
        "name": "Heading",
@@ -6615,7 +6621,7 @@
      "components": [
       {
        "name": "Dialog",
-       "doc": "Modal window on a raised surface: a name to change, a profile, confirmations.",
+       "doc": "Modal window on a raised surface: a name to change, a profile, confirmations. Built like a window of the system: the title stays at the top with the close button, and the person moves the window by it with the mouse; the buttons stay at the foot; only what is between them, the description and the content, scrolls when it is longer than the window.",
        "props": [
         {
          "name": "open",
@@ -13297,6 +13303,11 @@
          "name": "samples",
          "type": "Readonly<Record<\"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\", string>>",
          "doc": "Recordings to use for the preview."
+        },
+        {
+         "name": "respectReducedMotion",
+         "type": "boolean",
+         "doc": "Silences the preview when the system asks for reduced motion. Default `true`."
         }
        ]
       },
@@ -14718,6 +14729,11 @@
          "name": "samples",
          "type": "Readonly<Record<\"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\", string>>",
          "doc": "Recorded sound set, shared with the app's `InteractionSound`."
+        },
+        {
+         "name": "respectReducedMotion",
+         "type": "boolean",
+         "doc": "Pauses previews when the system asks for reduced motion. Default `true`. Pass the app's `InteractionSound` value."
         }
        ]
       }
@@ -18539,6 +18555,166 @@
      "also": [
       "BackNavigationHandler",
       "useBackNavigation"
+     ]
+    },
+    {
+     "file": "tauri/dialogs.ts",
+     "about": "The windows of the operating system that a Tauri app asks for, from the page's side: a message, a simple question,\nthe choice of files or a folder to open and of where to save. They are the system's own (Windows' message box and\nfile dialogs, macOS's alert and panels, GTK's dialogs), drawn by Tauri's dialog plugin (`tauri-plugin-dialog`, which\nthe app's native side registers), and called through its commands (`plugin:dialog|message`, `|open`, `|save`), so\nthe entry adds no dependency.\nOnly where the system's window is the right one: what is only said, a question whose answer can be taken back, and\nfiles. A form, a list to choose from and the question before what cannot be undone stay Sigrid's `Dialog` and\n`ConfirmDialog` (the focus starts on Cancel, the button that destroys is red, the window waits while it is done),\nand so does every window of an app in a browser, where these calls are not made (`readHost().native`).",
+     "types": [
+      {
+       "name": "NativeAskOptions",
+       "fields": [
+        {
+         "name": "title",
+         "type": "string"
+        },
+        {
+         "name": "kind",
+         "type": "NativeDialogKind"
+        },
+        {
+         "name": "confirmLabel",
+         "type": "string",
+         "required": true,
+         "doc": "The verb of what the answer yes does, on its button («Reload the file»): never «OK» or «Yes»."
+        },
+        {
+         "name": "cancelLabel",
+         "type": "string",
+         "doc": "The word of the button that does nothing. Absent: «Cancel»."
+        }
+       ]
+      },
+      {
+       "name": "NativeDialogs",
+       "doc": "The system's windows. Each waits for the person and never throws: a call that fails answers as if cancelled.",
+       "fields": [
+        {
+         "name": "message",
+         "type": "(text: string, options?: NativeMessageOptions) => Promise<void>",
+         "required": true,
+         "doc": "Says something, with one button, and waits until it is closed."
+        },
+        {
+         "name": "ask",
+         "type": "(text: string, options: NativeAskOptions) => Promise<boolean>",
+         "required": true,
+         "doc": "Asks a question that can be taken back: `true` when the person pressed `confirmLabel`."
+        },
+        {
+         "name": "open",
+         "type": "(options?: NativeOpenOptions) => Promise<string[]>",
+         "required": true,
+         "doc": "The paths of the files or the folders chosen; none when the person cancels."
+        },
+        {
+         "name": "save",
+         "type": "(options?: NativeSaveOptions) => Promise<string | null>",
+         "required": true,
+         "doc": "The path to save to; `null` when the person cancels."
+        }
+       ]
+      },
+      {
+       "name": "NativeDialogsOptions",
+       "fields": [
+        {
+         "name": "api",
+         "type": "Partial<TauriApi>",
+         "doc": "What is called in place of Tauri (a fake `invoke` in a test)."
+        },
+        {
+         "name": "onError",
+         "type": "TauriErrorHandler",
+         "doc": "A refused or failed call (the plugin missing, a permission not granted), as `'dialog'`. The call answers as cancelled."
+        }
+       ]
+      },
+      {
+       "name": "NativeFileFilter",
+       "doc": "A kind of file a picker shows: its name and its extensions without the dot (`{ name: 'Images', extensions: ['png', 'jpg'] }`).",
+       "fields": [
+        {
+         "name": "name",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "extensions",
+         "type": "string[]",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "NativeMessageOptions",
+       "fields": [
+        {
+         "name": "title",
+         "type": "string",
+         "doc": "The title of the window; absent, the app's name."
+        },
+        {
+         "name": "kind",
+         "type": "NativeDialogKind"
+        },
+        {
+         "name": "closeLabel",
+         "type": "string",
+         "doc": "The word of the one button; absent, the system's («OK»)."
+        }
+       ]
+      },
+      {
+       "name": "NativeOpenOptions",
+       "fields": [
+        {
+         "name": "title",
+         "type": "string"
+        },
+        {
+         "name": "filters",
+         "type": "NativeFileFilter[]"
+        },
+        {
+         "name": "defaultPath",
+         "type": "string",
+         "doc": "The folder, or the file, the picker opens on."
+        },
+        {
+         "name": "directory",
+         "type": "boolean",
+         "doc": "Choose folders, not files (not on a phone)."
+        },
+        {
+         "name": "multiple",
+         "type": "boolean",
+         "doc": "More than one."
+        }
+       ]
+      },
+      {
+       "name": "NativeSaveOptions",
+       "fields": [
+        {
+         "name": "title",
+         "type": "string"
+        },
+        {
+         "name": "filters",
+         "type": "NativeFileFilter[]"
+        },
+        {
+         "name": "defaultPath",
+         "type": "string",
+         "doc": "The folder it opens on, or the name it proposes for the file."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "createNativeDialogs",
+      "NativeDialogKind"
      ]
     },
     {

@@ -25,6 +25,92 @@ type FocusConfig = {
 
 const DialogOptions = React.createContext({ modal: true, setFocus: (_next: FocusConfig) => {} })
 
+/** What a press on a movable window's header starts: the move. `null` when the window does not move. */
+const DialogMove = React.createContext<((event: React.PointerEvent<HTMLElement>) => void) | null>(null)
+
+/** What a press on the header leaves to the control under it: the window does not move from a button or a field. */
+const NOT_A_HANDLE = 'button, a[href], input, select, textarea, [role="button"], [contenteditable=""], [contenteditable="true"]'
+
+type Offset = { x: number; y: number }
+
+/** `value` held between `min` and `max`; when the room is smaller than the window, its start edge wins. */
+function hold(value: number, min: number, max: number) {
+  return Math.max(min, Math.min(value, max))
+}
+
+/**
+ * A centred window that the person moves by its header, as a window of the system is moved by its title bar: with the
+ * mouse or a pen, never a finger (on a touch screen the header scrolls the page as everywhere else). The window stays
+ * whole inside the room of the dialog (the window less the title bar of the app), and goes back to the centre each time
+ * it opens. It is moved with `left` and `top`, never a translation: a translated window would be the containing block
+ * of what is `fixed` inside it (the date card).
+ */
+function useMovable(panel: React.RefObject<HTMLDivElement | null>, open: boolean, movable: boolean) {
+  const [offset, setOffset] = React.useState<Offset | null>(null)
+  const current = React.useRef<Offset | null>(null)
+  current.current = offset
+  React.useLayoutEffect(() => {
+    if (!open) setOffset(null)
+  }, [open])
+  // A window made smaller pulls a moved dialog back in.
+  React.useEffect(() => {
+    if (!movable || !open || offset === null) return
+    const view = panel.current?.ownerDocument.defaultView
+    if (!view) return
+    const keepInside = () => {
+      const el = panel.current
+      const room = el?.parentElement?.getBoundingClientRect()
+      const now = current.current
+      if (!el || !room || !now) return
+      const rect = el.getBoundingClientRect()
+      const dx = hold(0, room.left - rect.left, Math.max(room.left - rect.left, room.right - rect.right))
+      const dy = hold(0, room.top - rect.top, Math.max(room.top - rect.top, room.bottom - rect.bottom))
+      if (dx !== 0 || dy !== 0) setOffset({ x: now.x + dx, y: now.y + dy })
+    }
+    view.addEventListener("resize", keepInside)
+    return () => view.removeEventListener("resize", keepInside)
+  }, [movable, open, offset, panel])
+  const start = React.useCallback(
+    (event: React.PointerEvent<HTMLElement>) => {
+      const el = panel.current
+      const room = el?.parentElement?.getBoundingClientRect()
+      if (!el || !room || event.button !== 0 || event.pointerType === "touch") return
+      if (event.target instanceof Element && event.target.closest(NOT_A_HANDLE)) return
+      const handle = event.currentTarget
+      const rect = el.getBoundingClientRect()
+      const from = { x: event.clientX, y: event.clientY, offset: current.current ?? { x: 0, y: 0 } }
+      // How far the window may go each way before an edge of it leaves the room.
+      const left = room.left - rect.left
+      const right = Math.max(left, room.right - rect.right)
+      const up = room.top - rect.top
+      const down = Math.max(up, room.bottom - rect.bottom)
+      // No text is selected and no focus moves while the window is carried.
+      event.preventDefault()
+      handle.setPointerCapture?.(event.pointerId)
+      const move = (next: PointerEvent) => {
+        if (next.pointerId !== event.pointerId) return
+        setOffset({
+          x: from.offset.x + hold(next.clientX - from.x, left, right),
+          y: from.offset.y + hold(next.clientY - from.y, up, down),
+        })
+      }
+      const end = (next: PointerEvent) => {
+        if (next.pointerId !== event.pointerId) return
+        handle.removeEventListener("pointermove", move)
+        handle.removeEventListener("pointerup", end)
+        handle.removeEventListener("pointercancel", end)
+        handle.removeEventListener("lostpointercapture", end)
+      }
+      handle.addEventListener("pointermove", move)
+      handle.addEventListener("pointerup", end)
+      handle.addEventListener("pointercancel", end)
+      handle.addEventListener("lostpointercapture", end)
+    },
+    [panel],
+  )
+  return { offset, start: movable ? start : null }
+}
+
 type RootProps = Omit<React.ComponentProps<typeof DialogPrimitive.Root>, "onOpenChange"> & {
   onOpenChange?: ((open: boolean) => void) | undefined
 }
@@ -159,9 +245,16 @@ function DialogContent({
   width = "md",
   initialFocus,
   finalFocus,
+  movable = false,
+  style,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
+  /**
+   * The person moves the window by its `DialogHeader` with the mouse or a pen, as a window of the system by its title
+   * bar. It stays whole inside the room of the dialog and opens at the centre again.
+   */
+  movable?: boolean | undefined
   /** Animate the window and backdrop together. Inherits the provider preference and respects reduced motion. */
   animated?: boolean | undefined
   /** How wide the window grows on a wide screen: `md` by default (see `DialogWidth`). */
@@ -197,6 +290,7 @@ function DialogContent({
     else focused.current = null
   }, [open, first])
   const popupRef = useMergedRef(panel, first, ref)
+  const { offset, start } = useMovable(panel, open, movable)
   return (
     <PresentOverlayPortal>
       <DialogOverlay data-surface-motion={motion ? surfaceMotion : undefined} />
@@ -215,9 +309,11 @@ function DialogContent({
             className,
           )}
           {...props}
+          data-moved={offset ? "" : undefined}
+          style={offset ? { ...style, left: offset.x, top: offset.y } : style}
           inert={!open || props.inert}
         >
-          {children}
+          <DialogMove.Provider value={start}>{children}</DialogMove.Provider>
           {showCloseButton && (
             <DialogPrimitive.CloseTrigger asChild data-slot="dialog-close">
               <Button
@@ -236,11 +332,18 @@ function DialogContent({
   )
 }
 
-function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
+/** The title of the window, and with `DialogContent movable` the bar the person moves it by. */
+function DialogHeader({ className, onPointerDown, ...props }: React.ComponentProps<"div">) {
+  const move = React.useContext(DialogMove)
   return (
     <div
       data-slot="dialog-header"
+      data-movable={move ? "" : undefined}
       className={cn("flex flex-col gap-1.5 text-start", className)}
+      onPointerDown={(event) => {
+        onPointerDown?.(event)
+        if (!event.defaultPrevented) move?.(event)
+      }}
       {...props}
     />
   )
@@ -263,7 +366,7 @@ function DialogTitle({
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("text-base font-semibold", className)}
+      className={cn("text-base font-heading", className)}
       {...props}
     />
   )

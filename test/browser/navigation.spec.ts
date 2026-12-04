@@ -47,3 +47,20 @@ test('the chosen scheme survives a section change and a reload', async ({ page }
   await page.reload()
   await expect(page.getByRole('button', { name: 'Switch to light mode' })).toBeVisible()
 })
+
+test('the typography demo loads the bundled face for titles and reading', async ({ page }) => {
+  await page.goto('/?view=foundations#typography')
+  const title = page.getByRole('heading', { name: 'Typography', level: 1 })
+  const prose = page.getByText(/^Keep the project’s shared plans and decisions/)
+  await expect(title).toHaveCSS('font-family', /^"Instrument Sans"/)
+  await expect(title).toHaveCSS('font-weight', '500')
+  await expect(page.getByRole('heading', { name: 'Interface', level: 2 })).toHaveCSS('font-weight', '500')
+  await expect(prose).toHaveCSS('font-weight', '400')
+  await expect(prose).toHaveCSS('line-height', '28px')
+
+  const faces = await page.evaluate(async () => Promise.all([
+    document.fonts.load('500 24px "Instrument Sans"', 'Typography'),
+    document.fonts.load('italic 400 16px "Instrument Sans"', 'Release notes'),
+  ]).then(groups => groups.map(group => group.map(face => face.status))))
+  expect(faces).toEqual([['loaded'], ['loaded']])
+})

@@ -145,9 +145,9 @@ export function DemoSettingsSection({ title, summary, children }: { title: strin
 export function Page({ title, lead, children }: { title: string; lead: React.ReactNode; children: React.ReactNode }) {
   return (
     <div data-showcase-page={title.toLowerCase()}>
-      <header className="pt-12 pb-10">
-        <h1 id="showcase-title" tabIndex={-1} className="text-3xl font-semibold text-balance text-ink">{title}</h1>
-        <p className="mt-3 max-w-prose text-lg text-ink-mute">{lead}</p>
+      <header className="py-8">
+        <Heading id="showcase-title" tabIndex={-1} size="page">{title}</Heading>
+        <p className="mt-3 max-w-prose text-base text-ink-soft">{lead}</p>
       </header>
       {children}
     </div>
@@ -192,10 +192,7 @@ export function Section({ id, title, note, icon, example, unframed, children }: 
           <CopyButton size="sm" label="Copy link" value={detail.href} showLabel />
         </Cluster>}
         <Column gap="sm">
-          {/* A chapter is a page that is read: its name takes the first step of the reading scale. */}
-          {isDetail
-            ? <h1 id={`${id}-title`} tabIndex={-1} className="text-3xl font-semibold text-balance text-ink">{title}</h1>
-            : <Heading id={`${id}-title`} tabIndex={-1} size="section" icon={icon && <Icon name={icon} />}>{title}</Heading>}
+          <Heading id={`${id}-title`} tabIndex={-1} size={isDetail ? 'page' : 'section'} icon={icon && <Icon name={icon} />}>{title}</Heading>
           {lead && <div className={cn('max-w-prose', isDetail && 'text-base')}><Text as="div" variant="muted">{lead}</Text></div>}
         </Column>
       </header>

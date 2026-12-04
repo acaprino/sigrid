@@ -68,7 +68,9 @@ copy a component of the toolkit into the app, and do not add another component l
    ground). Lay a region out inside with `Panel`.
    In a Tauri app (desktop and mobile), take host detection, native markers, back navigation, haptics, the drag
    attribute and the window's buttons from `@acaprino/sigrid/tauri` (`readHost`, `readPlatform`, `useNativeHost`,
-   `useBackNavigation`, `useHaptics`, `DRAG_REGION`, `useWindowControls`); it is page side only, and the native
+   `useBackNavigation`, `useHaptics`, `DRAG_REGION`, `useWindowControls`), and the system's own windows for a message,
+   a simple question and files with `createNativeDialogs` (forms and irreversible questions stay `Dialog` and
+   `ConfirmDialog`); it is page side only, and the native
    skeleton is the tauri-app-builder plugin's.
 2. Take every control from the toolkit, each from the entry of its level: `@acaprino/sigrid/primitives`,
    `/components`, `/layout` (the frame) and `/assemblies`; the main entry, `@acaprino/sigrid`, holds what does not

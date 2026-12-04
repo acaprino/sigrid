@@ -810,7 +810,7 @@ function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth =
   React.useLayoutEffect(() => giveBack, [giveBack])
   const heading = (
     <div data-slot="inspector-header" className="flex min-h-(--row-height) shrink-0 items-center gap-2 border-b border-line ps-4 pe-2">
-      <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{title}</h2>
+      <h2 className="min-w-0 flex-1 truncate text-sm font-heading text-ink">{title}</h2>
       {onOpenChange ? (
         <Button variant="ghost" size="icon-xs" data-slot="inspector-close" aria-label={words.common.close} onClick={() => onOpenChange(false)} className={QUIET_ICON}>
           <Icon name="close" />

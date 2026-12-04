@@ -11,11 +11,25 @@
 // - `useZoom` and `createZoom`: Ctrl with + - 0 and the wheel, 50% to 200%, kept on the machine.
 // - Opt-in, with the names the app's native side uses: `useSnapLayouts` (Windows 11's layouts over the maximize button)
 //   and `useWindowTheme` (the scheme the page draws, told to the window or a mobile status-bar command).
+// - Opt-in, with Tauri's dialog plugin: `createNativeDialogs`, the system's own windows for a message, a question that
+//   can be taken back, and the files or the folder to open and where to save (forms and irreversible questions stay
+//   Sigrid's `Dialog` and `ConfirmDialog`).
 // - `TAURI_PERMISSIONS`: what to grant in the app's capability file.
 // A refused or failed call goes to the `onError` the app gives, never into an unhandled rejection. Each part takes an
 // `api` to call instead of Tauri's (a fake window in a test). The native skeleton of an app (its Rust side, its
 // config, its capabilities) is not the toolkit's: the tauri-app-builder plugin makes it.
 export { tauriApi, type TauriApi, type TauriBackPayload, type TauriCall, type TauriErrorHandler, type TauriWebview, type TauriWindow, type Unlisten } from './api'
+export {
+  createNativeDialogs,
+  type NativeAskOptions,
+  type NativeDialogKind,
+  type NativeDialogs,
+  type NativeDialogsOptions,
+  type NativeFileFilter,
+  type NativeMessageOptions,
+  type NativeOpenOptions,
+  type NativeSaveOptions,
+} from './dialogs'
 export { useBackNavigation, type BackNavigationHandler, type BackNavigationOptions } from './back'
 export { DRAG_REGION, readHost, readPlatform, type HostPlatform, type TauriHost } from './host'
 export {

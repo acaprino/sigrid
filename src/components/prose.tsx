@@ -18,7 +18,7 @@ import { useHangingQuotes } from '../internal/hang'
 const SIZE = {
   // 16px on a reading line; the sizes of `Heading` (24/20/18/16).
   md: [
-    'text-base leading-7 text-ink',
+    'text-base leading-reading text-ink',
     '[&_h1]:text-2xl [&_h1]:mt-10 [&_h1]:mb-4',
     '[&_h2]:text-xl [&_h2]:mt-10 [&_h2]:mb-3',
     '[&_h3]:text-lg [&_h3]:mt-8 [&_h3]:mb-2',
