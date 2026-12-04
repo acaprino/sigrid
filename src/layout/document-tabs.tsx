@@ -29,7 +29,6 @@ import type { HueName } from "../hues"
 import { Icon } from "../icons"
 import { UnifiedShellContext } from "../internal/frame"
 import { motionMs, useMotionAllowed } from "../internal/motion"
-import { steadyLabel } from "../internal/steady-label"
 import { FOCUS_RING_INSET } from "../lib/focus"
 import { cn } from "../lib/utils"
 import { Button } from "../primitives/button"
@@ -371,7 +370,9 @@ function DocumentTabs({
           <TabsList
             aria-label={label ?? words.tabs}
             overflow="buttons"
-            className={look === "attached" ? cn(top ? "mt-0 pt-px" : "mb-0 pb-px", "pe-(--radius-lg)", flush !== "first" && "ps-(--radius-lg)") : undefined}
+            // Between two tabs lies the room of a corner: the chosen tab's curve into the sheet's line never covers the
+            // cross of the tab beside it.
+            className={look === "attached" ? cn("gap-(--radius-lg)", top ? "mt-0 pt-px" : "mb-0 pb-px", "pe-(--radius-lg)", flush !== "first" && "ps-(--radius-lg)") : undefined}
           >
             {renderedTabs}
           </TabsList>
@@ -538,7 +539,19 @@ function DocumentTab({ value, icon, color, closable, onClose, closeLabel, closeD
       >
         {dot ? <Dot color={dot} /> : null}
         {icon}
-        <span className="min-w-0 truncate">{steadyLabel(children)}</span>
+        {/* A title too long for its tab is cut with an ellipsis, and the tab is as wide chosen (semibold) as not: the title
+            carries its text a second time, semibold, in a row of no height under it (as `steadyLabel`, which cannot be cut). */}
+        {typeof children === "string" || typeof children === "number" ? (
+          <span
+            data-slot="steady-label"
+            data-label={children}
+            className="grid min-w-0 after:invisible after:h-0 after:min-w-0 after:overflow-hidden after:font-semibold after:whitespace-nowrap after:content-[attr(data-label)]"
+          >
+            <span className="truncate">{children}</span>
+          </span>
+        ) : (
+          <span className="min-w-0 truncate">{children}</span>
+        )}
         {tone ? <Dot tone={tone} /> : null}
       </TabsTrigger>
       {canClose ? (

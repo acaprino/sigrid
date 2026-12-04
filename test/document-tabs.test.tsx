@@ -41,6 +41,8 @@ describe('DocumentTabs', () => {
     expect(root.getAttribute('data-edge')).toBe('top')
     expect(root.getAttribute('data-surface')).toBe('raised')
     expect(root.className).toContain('-mt-px')
+    // The room of a corner between two tabs: the chosen tab's curve never covers the cross beside it.
+    expect(screen.getByRole('tablist').className).toContain('gap-(--radius-lg)')
     const item = itemOf('Reply')
     expect(item.className).toContain('rounded-b-lg')
     expect(item.className).toContain('border-b')
@@ -107,6 +109,9 @@ describe('DocumentTabs', () => {
     const dot = screen.getByRole('tab', { name: 'Quote' }).querySelector('[data-slot="dot"]')!
     expect(dot.className).toContain('bg-accent-mark')
     expect(dot.previousElementSibling?.textContent).toBe('Quote')
+    // The title can be cut with an ellipsis, and keeps the width of its semibold self.
+    expect(dot.previousElementSibling?.getAttribute('data-label')).toBe('Quote')
+    expect(dot.previousElementSibling?.firstElementChild?.className).toContain('truncate')
     expect(screen.getByRole('tab', { name: 'Reply' }).querySelector('[data-slot="dot"]')).toBeNull()
 
     const cross = screen.getByRole('button', { name: 'Close Reply', hidden: true }) as HTMLButtonElement

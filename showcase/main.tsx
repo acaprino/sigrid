@@ -933,6 +933,21 @@ function FormFields() {
           <Input defaultValue="Ada Lovelace" />
         </FormField>
       </Row>
+      <Row label="rows that fill (the lines of a message)">
+        <div data-sample="field-rows-fill" className="w-full max-w-xl rounded-lg bg-raised px-4 shadow-xs">
+          <FieldGroup variant="quiet" aria-label="Message header">
+            <FieldRow layout="fill" label="From">
+              <Select options={[{ value: 'work', label: 'Work <ada@example.com>' }, { value: 'home', label: 'Home <ada@example.org>' }]} value="work" onValueChange={() => {}} />
+            </FieldRow>
+            <FieldRow layout="fill" label="To" end={<Button variant="ghost">Cc</Button>}>
+              <ChipsInput value={['maria@example.com']} onChange={() => {}} dot={false} />
+            </FieldRow>
+            <FieldRow layout="fill" label="Subject">
+              <Input defaultValue="Quote for the kitchen" />
+            </FieldRow>
+          </FieldGroup>
+        </div>
+      </Row>
       <Row label="grouped rows (raised card vs quiet flush)">
         <div className="grid w-full max-w-4xl grid-cols-1 gap-6 md:grid-cols-2">
           <div data-sample="field-group" className="flex min-w-0 flex-col gap-4">

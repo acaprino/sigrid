@@ -6929,8 +6929,8 @@
         },
         {
          "name": "layout",
-         "type": "\"inline\" | \"stack\"",
-         "doc": "`inline` (default): label at start and quiet control aligned to the end, for pickers, switches, toggles and short values. `stack`: compact muted label above a full-width quiet control, for `Textarea`, `ChipsInput` or long text fields."
+         "type": "\"fill\" | \"inline\" | \"stack\"",
+         "doc": "`inline` (default): label at start and quiet control aligned to the end, for pickers, switches, toggles and short values. `stack`: compact muted label above a full-width quiet control, for `Textarea`, `ChipsInput` or long text fields. `fill`: the label at the start, muted and of one width down the group, and the control filling the rest of the row, read from the start: the lines of a message (From, To, Subject), read down one column of fields."
         },
         {
          "name": "variant",
