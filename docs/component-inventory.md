@@ -275,8 +275,9 @@ attributes, keyboard); Park parity (recipe, sizes, variants, states, radius leve
 ### DialogRoot parts and the Dialog surface
 
 - **Purpose**: a modal window (short confirmations, small forms); `Dialog` with `drawer` opens it as a right sheet.
-- **Parts**: `DialogRoot`, `DialogTrigger`, `DialogPortal`, `DialogOverlay`, `DialogContent` (`showCloseButton`), `DialogHeader`, `DialogFooter`, `DialogTitle`, `DialogDescription`, `DialogClose`.
-- **States**: open (`data-state`), close button rest (`opacity-70`, F26)/hover/focus.
+- **Parts**: `DialogRoot`, `DialogTrigger`, `DialogPortal`, `DialogOverlay`, `DialogContent` (`showCloseButton`, `movable`), `DialogHeader` (the handle of a `movable` window), `DialogFooter`, `DialogTitle`, `DialogDescription`, `DialogClose`.
+- **Layout of `Dialog`**: built like a window of the system. The title and the close button stay at the top, the buttons at the foot; only the description and the content between them scroll (`data-slot="dialog-body"`) when they are longer than the window, with a hairline under the title and over the buttons while more is hidden on that side. The window moves by its title with the mouse or a pen (not a finger), stays whole inside the room of the dialog, and opens at the centre again; it is moved with `left`/`top`, never a translation, so that what is `fixed` inside it is not clipped.
+- **States**: open (`data-state`), moved (`data-moved`), close button rest (`opacity-70`, F26)/hover/focus.
 - **Tokens**: `raised`, `shadow-lg`, `BACKDROP` (`drop` at 40%, Q7), `radius-xl` (= l3), p 16/24, gap 24, title `text-lg` (F13), description `muted-foreground`.
 - **Accessibility**: focus trapped, initial focus immediate, `aria-modal`, Esc, focus restored (`restoreFocusTo`); a click on a toast does not close it.
 - **Ark parity**: Ark trigger/backdrop/positioner/content/title/description/closeTrigger — all but positioner (the content centres itself).

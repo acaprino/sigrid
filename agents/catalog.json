@@ -3070,6 +3070,11 @@
          "type": "boolean"
         },
         {
+         "name": "movable",
+         "type": "boolean",
+         "doc": "The person moves the window by its `DialogHeader` with the mouse or a pen, as a window of the system by its title bar. It stays whole inside the room of the dialog and opens at the centre again."
+        },
+        {
          "name": "animated",
          "type": "boolean",
          "doc": "Animate the window and backdrop together. Inherits the provider preference and respects reduced motion."
@@ -3100,6 +3105,7 @@
       },
       {
        "name": "DialogHeader",
+       "doc": "The title of the window, and with `DialogContent movable` the bar the person moves it by.",
        "passesOn": true
       },
       {
@@ -6414,7 +6420,7 @@
      "components": [
       {
        "name": "Dialog",
-       "doc": "Modal window on a raised surface: a name to change, a profile, confirmations.",
+       "doc": "Modal window on a raised surface: a name to change, a profile, confirmations. Built like a window of the system: the title stays at the top with the close button, and the person moves the window by it with the mouse; the buttons stay at the foot; only what is between them, the description and the content, scrolls when it is longer than the window.",
        "props": [
         {
          "name": "open",

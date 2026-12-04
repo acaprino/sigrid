@@ -4393,6 +4393,7 @@ function Dialogs() {
   const [dialog, setDialog] = React.useState(isOpenDemo('dialog'))
   const [drawer, setDrawer] = React.useState(isOpenDemo('drawer'))
   const [wide, setWide] = React.useState<DialogWidth | null>(null)
+  const [long, setLong] = React.useState(false)
   return (
     <Section id="overlays" title="Dialog" note="Open a focused form in a centered dialog or a drawer. Dimming overlays share the same backdrop token.">
       <Row label="backdrop">
@@ -4418,7 +4419,31 @@ function Dialogs() {
         <Button variant="outline" onClick={() => setWide('xl')}>
           Dialog xl
         </Button>
+        <Button variant="outline" onClick={() => setLong(true)}>
+          Dialog with a long message
+        </Button>
       </Row>
+      <Dialog
+        open={long}
+        onOpenChange={setLong}
+        title="Replace the synced folder?"
+        description="The folder on this computer and the one on the server have changed since they were last compared."
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setLong(false)}>
+              Keep both
+            </Button>
+            <Button onClick={() => setLong(false)}>Replace</Button>
+          </>
+        }
+      >
+        {Array.from({ length: 14 }, (_, i) => (
+          <p key={i} className="text-sm text-ink">
+            Change {i + 1}: a file was renamed on the server while it was edited here. Replacing keeps the server's name and
+            this computer's content, and the earlier version stays in the history of the folder for thirty days.
+          </p>
+        ))}
+      </Dialog>
       <Dialog
         open={dialog}
         onOpenChange={setDialog}

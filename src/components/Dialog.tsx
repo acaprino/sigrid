@@ -1,7 +1,7 @@
 // Modal dialog and right-side drawer sheet composed from `primitives/dialog` and `primitives/sheet` (Ark UI),
 // with controlled focus return (`onCloseAutoFocus`, `restoreFocusTo`) and the toolkit's motion preference.
 import type * as React from 'react'
-import { useCallback, useEffect, useRef, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import {
   Dialog as DialogRoot,
   DialogContent,
@@ -88,13 +88,45 @@ export function useCloseFocus(open: boolean, onCloseAutoFocus: DialogProps['onCl
   }, [])
 }
 
-/** Modal window on a raised surface: a name to change, a profile, confirmations. */
+/**
+ * Whether there is more of a scrolling box above and below what is seen: the hairlines of a window whose message is
+ * longer than it, under its title and over its buttons, show that the text goes on.
+ */
+function useScrollEdges(open: boolean) {
+  const [edges, setEdges] = useState({ above: false, below: false })
+  const [box, setBox] = useState<HTMLDivElement | null>(null)
+  useLayoutEffect(() => {
+    if (!open || !box) return
+    const read = () => {
+      const above = box.scrollTop > 0
+      const below = box.scrollTop + box.clientHeight < box.scrollHeight - 1
+      setEdges((was) => (was.above === above && was.below === below ? was : { above, below }))
+    }
+    read()
+    box.addEventListener('scroll', read, { passive: true })
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(read)
+    observer?.observe(box)
+    for (const child of Array.from(box.children)) observer?.observe(child)
+    return () => {
+      box.removeEventListener('scroll', read)
+      observer?.disconnect()
+    }
+  }, [open, box])
+  return { edges, ref: setBox }
+}
+
+/**
+ * Modal window on a raised surface: a name to change, a profile, confirmations. Built like a window of the system: the
+ * title stays at the top with the close button, and the person moves the window by it with the mouse; the buttons stay
+ * at the foot; only what is between them, the description and the content, scrolls when it is longer than the window.
+ */
 export function Dialog({ open, onOpenChange, title, description, children, footer, restoreFocusTo, onCloseAutoFocus, drawer = false, width, animated }: DialogProps) {
   const finalFocus = useCloseFocus(open, onCloseAutoFocus, restoreFocusTo)
   // Keep the last open content during close animations when callers clear title/children/footer as `open` turns false.
   const snapshot = useRef({ title, description, children, footer })
   if (open) snapshot.current = { title, description, children, footer }
   const shown = open ? { title, description, children, footer } : snapshot.current
+  const { edges, ref: scroll } = useScrollEdges(open && !drawer)
   // The sheet gives focus back by itself to whoever had it before it opened.
   if (drawer) return (
     <Sheet open={open} onOpenChange={(next) => onOpenChange(next)}>
@@ -109,15 +141,35 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
       </SheetContent>
     </Sheet>
   )
+  const hasBody = Boolean(shown.description) || (shown.children !== undefined && shown.children !== null && shown.children !== false)
   return (
     <DialogRoot open={open} onOpenChange={(next) => onOpenChange(next)}>
-      <DialogContent animated={animated} width={width} finalFocus={finalFocus}>
-        <DialogHeader>
+      <DialogContent animated={animated} width={width} finalFocus={finalFocus} movable className="flex flex-col gap-0 overflow-hidden p-0 md:p-0">
+        {/* The title bar: room at the end for the close button, which stays in its corner however long the message. */}
+        <DialogHeader className={cn('shrink-0 border-b px-4 pt-4 pe-12 md:px-6 md:pt-6 md:pe-14', edges.above ? 'border-line' : 'border-transparent', 'pb-3')}>
           <DialogTitle>{shown.title}</DialogTitle>
-          {shown.description ? <DialogDescription>{shown.description}</DialogDescription> : null}
         </DialogHeader>
-        {shown.children}
-        {shown.footer ? <DialogFooter>{shown.footer}</DialogFooter> : null}
+        {hasBody ? (
+          <div
+            ref={scroll}
+            data-slot="dialog-body"
+            className={cn(
+              // The room of a focus ring drawn outside its control (2px, offset 2px) at the foot of the scrolling box.
+              'flex min-h-0 flex-auto flex-col gap-6 overflow-y-auto overscroll-contain px-4 pb-1 md:px-6',
+              // 24px from the title to the content, 12px to the description that goes with it; fixed, so nothing moves as it scrolls.
+              shown.description ? 'pt-0' : 'pt-3',
+              shown.footer ? null : 'pb-4 md:pb-6',
+            )}
+          >
+            {shown.description ? <DialogDescription>{shown.description}</DialogDescription> : null}
+            {shown.children}
+          </div>
+        ) : null}
+        {shown.footer ? (
+          <DialogFooter className={cn('shrink-0 border-t px-4 pb-4 md:px-6 md:pb-6', edges.below ? 'border-line' : 'border-transparent', 'pt-5')}>
+            {shown.footer}
+          </DialogFooter>
+        ) : null}
       </DialogContent>
     </DialogRoot>
   )
