@@ -237,7 +237,7 @@
   --text-4xl: 2.5rem;
   --text-4xl--line-height: calc(2.75 / 2.5);
   --text-4xl--letter-spacing: -0.028em;
-  --font-sans: "Inter", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", "Inter", system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   --breakpoint-md: 860px;
 }

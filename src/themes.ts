@@ -133,7 +133,7 @@ export function applyTheme(el: HTMLElement, pick: ThemePick): void {
 }
 
 /**
- * Puts a font on an element: `--font-sans` (which `body` and the `font-sans` class use) and `data-font`. Inter,
+ * Puts a font on an element: `--font-sans` (which `body` and the `font-sans` class use) and `data-font`. IBM Plex Sans,
  * the default, removes both: the one from `@theme` applies.
  */
 export function applyFont(el: HTMLElement, font: FontId): void {
