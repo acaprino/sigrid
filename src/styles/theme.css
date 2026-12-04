@@ -2371,9 +2371,10 @@ svg[data-glyph=""] path {
    work area's own surface: where the palette states the work area's glass (`--glass-sheet`, which the engine writes for
    a glass theme only) the tab paints that glass too, as the work area does (above); elsewhere it is the paper its class
    already paints. Under the same gate as glass, and outside the layers, to win over that class as the work area's rule
-   does. Its corners into the sheet are not drawn under glass (the tab's own classes): two thin layers would show a seam. */
+   does. Its corners into the sheet are not drawn under glass (the tab's own classes): two thin layers would show a seam.
+   A tab cut from a panel that floats (`surface="raised"`) keeps that panel's surface, which is no part of the work area. */
 @media (forced-colors: none) and (prefers-reduced-transparency: no-preference) {
-  [data-slot="document-tabs"][data-appearance="attached"] [data-slot="document-tab"][data-selected] {
+  [data-slot="document-tabs"][data-appearance="attached"]:not([data-surface="raised"]) [data-slot="document-tab"][data-selected] {
     background-color: var(--glass-sheet, var(--color-paper));
   }
 }

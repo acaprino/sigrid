@@ -118,6 +118,23 @@ the `+` when none is left. A tab closes with its cross, a middle press or Delete
 - Inside `top="unified"` the tab shown is cut from the sheet below it, with its top corners rounded and two small
   curves into the sheet's top line; the other tabs are quiet text on the ground. Anywhere else the strip takes the
   tint of a selection, as `Tabs`; `appearance` chooses either by hand.
+- A strip can stand under what it opens instead: the open drafts at the foot of a mail window, whose chosen tab opens a
+  panel above the strip. Pass `appearance="attached"` and `edge="top"`: the chosen tab hangs from the panel as one piece
+  with it, with its bottom corners rounded, two small curves into the panel's bottom line and its bar inside its foot.
+  The app draws the panel, with its bottom edge on the strip's top edge. `surface="raised"` cuts the tab from a panel
+  that floats (`paper` is a sheet's). `flush` names the tab that drops straight into the panel's side, with no curve
+  there: `first` where the strip starts at the panel's start edge, `chosen` where the panel follows its tab (the app
+  then squares the panel's corner over the tab), `none` otherwise. Leave `2 × --radius-lg` between the panel's start
+  and a tab that is not flush with it, the room of the two curves.
+- The chosen tab pressed again (a click, Enter or Space) is heard with `onReselect`: where a tab opens and closes what
+  it shows, the app sets `value` to `null` and the panel goes away, with the tabs still in their places. Such a tab says
+  whether its panel is open (`aria-expanded`, passed to the `DocumentTab` with any other attribute of the tab), and the
+  strip takes `activation="manual"` so the arrows move without opening a panel at each step. `ids` names the tabs and
+  their panels, as in `Tabs`.
+- A state of a document is a dot after its title (`tone`: `accent` for changes not saved yet, `danger` for a save that
+  failed), and what the tab shows says it in words too (R2). A tab that cannot close for now (it is being saved) keeps
+  its cross, disabled (`closeDisabled`): nothing moves (R14). The `+` shows the key that does the same in its tip
+  (`addShortcut`).
 - The words of the strip («Open tabs», «New tab», «Close Trip», the arrows) are `useWords().documentTabs`; an app in
   another language passes its own with `WordsProvider`.
 - Written from the right, an app sets `<html dir="rtl">` (with its `lang`) and nothing else: `AppShell` gives the

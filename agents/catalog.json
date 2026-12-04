@@ -9814,7 +9814,7 @@
     },
     {
      "file": "src/layout/document-tabs.tsx",
-     "about": "The strip of open documents: a row of tabs the person opens, closes and moves between, with a `+` for a new one, as\nin a browser or an editor (`DocumentTabs`; `DocumentTab` is one of them). It stands on the toolkit's `Tabs` (Ark UI:\none Tab stop, the arrows, Home and End) and on the arrows of a row too long for its room (`TabsList\noverflow=\"buttons\"`): after the row come, in this order and never moving (R14), the arrow forward (there, disabled,\nwhen nothing overflows), a 1px divider and the `+`, all written in the tabs' own direction, so the order holds both ways.\nA tab closes with its × (out of the Tab order), a middle press or Delete. The app removes it (`onClose`) and chooses\nthe tab shown next; the focus goes to the tab beside it (the next one, or the one before for the last), or to the `+`\nwhen none is left. `value` may be `null`: no tab is chosen when there is none.\nTwo looks. `pill`: the chosen tab has the tint of a selection, as `Tabs` draws it. `attached` (in `AppShell\nframe=\"sheet\" top=\"unified\"`, which `auto` follows): the chosen tab is cut from the sheet below. It is the paper, with\nthe sheet's 1px line on its top and its sides, its top corners `--radius-lg`, its bottom corners curving out into the\nsheet's top line (two small drawn corners, no gradient), its title in ink and semibold, and a 2px bar of the accent\ninside its top (R1). The other tabs are quiet text on the window's ground, with the same room, so nothing moves when the\nchoice does. The strip lies 1px over the sheet's top line and the chosen tab covers it: the tab opens into the sheet.\nWhere the strip starts at the sheet's start edge (the frame says so, `flushStart`; and outside a frame) the first tab\nhas no corner there: its side drops straight into the sheet's side. Where something stands before the strip (the\nbutton that opens the sidebar as a drawer) it curves into the sheet's top line as the others do.\nUnder glass the chosen tab is the sheet's glass and its corners are not drawn (theme.css).\nA colour the person gave to a document is an 8px dot beside its title, never a fill (R10).",
+     "about": "The strip of open documents: a row of tabs the person opens, closes and moves between, with a `+` for a new one, as\nin a browser or an editor (`DocumentTabs`; `DocumentTab` is one of them). It stands on the toolkit's `Tabs` (Ark UI:\none Tab stop, the arrows, Home and End) and on the arrows of a row too long for its room (`TabsList\noverflow=\"buttons\"`): after the row come, in this order and never moving (R14), the arrow forward (there, disabled,\nwhen nothing overflows), a 1px divider and the `+`, all written in the tabs' own direction, so the order holds both ways.\nA tab closes with its × (out of the Tab order), a middle press or Delete. The app removes it (`onClose`) and chooses\nthe tab shown next; the focus goes to the tab beside it (the next one, or the one before for the last), or to the `+`\nwhen none is left. `value` may be `null`: no tab is chosen when there is none.\nTwo looks. `pill`: the chosen tab has the tint of a selection, as `Tabs` draws it. `attached` (in `AppShell\nframe=\"sheet\" top=\"unified\"`, which `auto` follows): the chosen tab is cut from the sheet below. It is the paper, with\nthe sheet's 1px line on its top and its sides, its top corners `--radius-lg`, its bottom corners curving out into the\nsheet's top line (two small drawn corners, no gradient), its title in ink and semibold, and a 2px bar of the accent\ninside its top (R1). The other tabs are quiet text on the window's ground, with the same room, so nothing moves when the\nchoice does. The strip lies 1px over the sheet's top line and the chosen tab covers it: the tab opens into the sheet.\nWhere the strip starts at the sheet's start edge (the frame says so, `flushStart`; and outside a frame) the first tab\nhas no corner there: its side drops straight into the sheet's side. Where something stands before the strip (the\nbutton that opens the sidebar as a drawer) it curves into the sheet's top line as the others do.\nUnder glass the chosen tab is the sheet's glass and its corners are not drawn (theme.css).\nA colour the person gave to a document is an 8px dot beside its title, never a fill (R10).\nA strip under what it opens (`edge=\"top\"`: the open drafts at the foot of a window, whose chosen tab hangs from the panel\nabove it) is the same form upside down: the chosen tab keeps its bottom corners, curves out into the panel's bottom line\nand has its bar inside its foot. `surface` names the surface it is cut from (`raised` for a panel that floats), and\n`flush` the tab that drops straight into the sheet's side (`chosen` when the panel follows its tab). There the chosen\ntab pressed again is heard (`onReselect`: the app closes the panel and no tab is chosen), and a state of the document\n(changes not saved, a save that failed) is a dot after its title (`tone`), which a word elsewhere says too (R2).",
      "components": [
       {
        "name": "DocumentTab",
@@ -9851,6 +9851,16 @@
          "doc": "The name of the ×. Absent: the words', from the title («Close Trip»)."
         },
         {
+         "name": "closeDisabled",
+         "type": "boolean",
+         "doc": "The × is there and cannot be pressed now (the document is being saved), nor Delete or a middle press: it keeps its place (R14)."
+        },
+        {
+         "name": "tone",
+         "type": "\"neutral\" | \"accent\" | \"success\" | \"warning\" | \"danger\" | \"spot\"",
+         "doc": "A state of the document, as an 8px dot after its title: `accent` for changes not saved yet, `danger` for a save that failed. A dot is never the only sign (R2): the tab's name or what it shows says it in words."
+        },
+        {
          "name": "disabled",
          "type": "boolean"
         },
@@ -9864,7 +9874,8 @@
          "required": true,
          "doc": "The title."
         }
-       ]
+       ],
+       "passesOn": true
       },
       {
        "name": "DocumentTabs",
@@ -9897,9 +9908,44 @@
          "doc": "The name of the `+`. Absent: the words' («New tab»)."
         },
         {
+         "name": "addShortcut",
+         "type": "string",
+         "doc": "The key that does what the `+` does, shown in its tip."
+        },
+        {
+         "name": "onReselect",
+         "type": "((value: string) => void)",
+         "doc": "The chosen tab is pressed again (a click, Enter or Space): for a strip whose tab opens and closes what it shows, the app then sets `value` to `null`. Absent: nothing happens."
+        },
+        {
+         "name": "activation",
+         "type": "\"manual\" | \"automatic\"",
+         "doc": "`automatic` (the default): the arrows choose as they move. `manual`: they only move, Enter or Space chooses."
+        },
+        {
+         "name": "ids",
+         "type": "{ trigger?: ((value: string) => string) | undefined; content?: ((value: string) => string) | undefined; }",
+         "doc": "The ids of the tabs and of their panels by value, for an app that draws the panels itself (as `Tabs`)."
+        },
+        {
          "name": "appearance",
          "type": "\"auto\" | \"attached\" | \"pill\"",
          "doc": "`auto` (the default): `attached` inside `AppShell frame=\"sheet\" top=\"unified\"`, `pill` elsewhere."
+        },
+        {
+         "name": "edge",
+         "type": "Edge",
+         "doc": "Attached, the edge of the strip its sheet lies on: `bottom` (the default) for a strip over its sheet, `top` for a strip under what it opens (at the foot of a window, the chosen tab hangs from the panel above it)."
+        },
+        {
+         "name": "surface",
+         "type": "Surface",
+         "doc": "Attached, the surface the chosen tab is cut from: `paper` (the default, a sheet) or `raised` (a panel that floats)."
+        },
+        {
+         "name": "flush",
+         "type": "Flush",
+         "doc": "Attached, the tab that stands at the sheet's start edge and drops straight into its side, with no corner there: `first` (the strip starts where its sheet does), `chosen` (the sheet follows its tab: a panel that opens from the tab shown) or `none`. Absent: what the frame says, `first` outside one."
         },
         {
          "name": "animated",
@@ -16651,7 +16697,7 @@
         },
         {
          "name": "labelShown",
-         "type": "\"always\" | \"chosen\"",
+         "type": "\"chosen\" | \"always\"",
          "doc": "When the words are drawn: `always` (the default), or `chosen`, only while one of the two things is chosen or has the keyboard focus, or while the line is the one of the path (`steps`) between its two things. Screen readers hear them in both cases."
         },
         {
