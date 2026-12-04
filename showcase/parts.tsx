@@ -65,6 +65,7 @@ const DETAIL_SUMMARIES: Record<string, string> = {
   terminal: 'Type a command in the live terminal.',
   code: 'Switch files and edit their source.',
   workspace: 'Work with documents and their contextual commands.',
+  voice: 'Play a recording, follow its transcript, and dictate.',
 }
 
 /** The active detail supplies its header actions and settings to its own section. */

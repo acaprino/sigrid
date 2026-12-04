@@ -601,6 +601,10 @@ Use `toast` for the result of an action. Undo and quick choices sit in the toast
 
 Pair `success`, `warning`, `info` or `destructive` with a word; a badge tone adds a `x-zsd.icons.dot-sm` dot. Progress ends `success` or `destructive`. `highlight` marks hits.
 
+### Sound and speech
+
+A recording's wave is its track: the part played is `accent`, the rest quiet. A transcript marks the passage spoken now as the selection; a speaker's colour is a dot. Dictated words are `ink` once settled and muted while they may change. Waves follow live data only, never a loop.
+
 ### Calendar
 
 Use `calendar-day-selected` for the chosen day. Today is a short `accent-text` dash under the number.

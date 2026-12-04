@@ -179,6 +179,8 @@ Forms:
   props. Reserve standalone `quiet` for controls already framed by a row, toolbar or heading.
 - One column, the label above standalone fields (`FormField`), the error under it in words.
 - Ask for the right keyboard: `type`, `inputMode`, `autoComplete`, `enterKeyHint`.
+- Where speaking is quicker than a phone's keyboard, offer a `Dictation`: its button and the track of an `AudioPlayer`
+  are 44px with a finger, and a `Transcript`'s stamps keep a 44px press area around their pill.
 - A few choices are a segment control or radios, in sight. A `Select` is for more than five.
 - The solid button is at the foot of the form or of the sheet, full width in a sheet.
 

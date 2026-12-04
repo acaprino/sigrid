@@ -173,13 +173,13 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
   engine through the tokens. A colour the user gave to a thing (a project, a label) is an 8px dot, never a fill (R10). A colour the app
   itself gives to a part goes through that part's `color` prop (the owner's rule of 2026-12-02; `Button`,
   `Badge`, `Checkbox`, `Switch`, `RadioGroup`, `Slider`, `Progress`, `ProgressRing`, `ProgressSegments`, `LevelMeter`,
-  `Sparkline` and `Steps` take it), never through a class or a style.
+  `Waveform`, `AudioPlayer`, `Dictation`, `Sparkline` and `Steps` take it), never through a class or a style.
 - Radii 2, 4 and 6px through the tokens (a theme may choose the rounder `soft` 4/6/10 or `round` 6/10/14); a 4px spacing grid; text sizes 12, 13, 14, 16, 18, 20 and 24px; weights
   400, 500 and 600; icons 16 or 14px (R7).
 - No gradient, no blur, no emoji in the interface, no decorative icon, no animation that loops. Glass is only a
   theme's `material: 'glass'` (the window's own material behind the page's ground), never drawn by a part.
-- Motion only after a gesture, or following live data the app shows (a `Count` with `rolling`, a `LevelMeter`, the
-  new rows of an animated `ItemList`), and only when the app turned it on (`animated`, or `MotionProvider`); never a
+- Motion only after a gesture, or following live data the app shows (a `Count` with `rolling`, a `LevelMeter`, a live
+  `Waveform`, the wave and the halo of a `Dictation`, the new rows of an animated `ItemList`), and only when the app turned it on (`animated`, or `MotionProvider`); never a
   loop; everything works with it off. How it moves is the app's choice, once for the whole page: the curve (`fluent` at first, or
   `ease-in-out`, `ease`, `ease-in`, `ease-out`) and the pace, with `applyMotionFeel` or `MotionProvider`'s `ease` and
   `pace`. No part writes a time, a distance, a scale or a curve of its own: every movement is named in the registry
@@ -192,6 +192,15 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
   What appears, leaves or changes colour stays on the short tweens. An app offers the person's choice with
   `MotionChoice` (a preset, each movement, each behaviour), kept with `useKeptMotion` and `applyKeptMotion`: it draws
   no motion switch of its own.
+- Sound and speech are the toolkit's parts, never a player or a recorder of the app's own (`/assemblies`): a recording
+  is an `AudioPlayer` (a card of its own, or `plain` inside a `Card` or a message), what was said is a `Transcript`
+  (the app gives it a height; the player's `onTimeChange` is its `time`, and its `onSeek` calls the player's `seek`),
+  and words spoken instead of typed are a `Dictation`. `Dictation` listens to nothing itself: spread `useDictation()`
+  into it for the browser's microphone and speech recognition, or pass `listening`, `levels`, `text` and `interim`
+  from the app's own transcription where the browser has none (`supported.speech` is false in many embedded
+  windows). Its button is `outline`, and solid (`primary`) only where dictating is the screen's one action (R3). A
+  speaker's colour is a dot beside the name, never a fill (R10). The waves move only with motion on: the words, the
+  state and the time always say what is going on.
 - Every navigation row, section heading and menu entry has an icon from `Icon`, by one of Sigrid's names, and an
   empty slot where there is none (R6). The logo of a service, a framework or a library is content, not an icon: it is
   a `Logo` (or the `image` of a `TreeNode` or a `GraphNode`), with one of Sigrid's icons as its fallback, and never
