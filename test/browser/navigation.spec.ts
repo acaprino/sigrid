@@ -12,6 +12,19 @@ test('desktop navigation supports the sidebar, browser Back and keyboard search'
   await page.keyboard.press('ControlOrMeta+k')
   const palette = page.getByRole('dialog')
   await expect(palette).toBeVisible()
+  await expect(palette.getByRole('combobox')).toBeFocused()
+  const field = palette.locator('label')
+  const panelBox = (await palette.boundingBox())!
+  const fieldBox = (await field.boundingBox())!
+  expect(fieldBox.x).toBeGreaterThan(panelBox.x)
+  expect(fieldBox.y).toBeGreaterThan(panelBox.y)
+  expect(fieldBox.x + fieldBox.width).toBeLessThan(panelBox.x + panelBox.width)
+  await page.setViewportSize({ width: 390, height: 360 })
+  await expect.poll(async () => {
+    const box = (await palette.boundingBox())!
+    return box.y + box.height
+  }).toBeLessThan(360)
+  await expect(palette.getByRole('combobox')).toBeFocused()
   await page.keyboard.type('GraphCanvas')
   await expect(palette.getByRole('option', { name: /GraphCanvas/ })).toBeVisible()
   await page.keyboard.press('Enter')

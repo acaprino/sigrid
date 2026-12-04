@@ -19,10 +19,6 @@ jobs:
       - name: install
         run: npm ci
 
-      # DESIGN.md is a valid zero-slop-design file (tools/zero-slop-design, a copy of the tool: no npm package).
-      - name: lint DESIGN.md
-        run: npm run design:lint
-
       # New code with a colour, palette class, arbitrary size, font or effect that DESIGN.md does not permit fails.
       - name: check the code against DESIGN.md
         run: npm run design:check

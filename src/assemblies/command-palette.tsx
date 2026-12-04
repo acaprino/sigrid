@@ -145,9 +145,15 @@ function CommandPalette({ open: openProp, onOpenChange: onOpenChangeProp, comman
     // Often put beside the app's `AppShell` (in its `CommandsProvider`): it takes the page's direction itself.
     <DirectionProvider>
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent showCloseButton={false} animated={animated} finalFocus={finalFocus} data-slot="command-palette" className="mt-20 self-start gap-0 overflow-hidden p-0 md:p-0">
+      <DialogContent
+        showCloseButton={false}
+        animated={animated}
+        finalFocus={finalFocus}
+        data-slot="command-palette"
+        className="mt-20 flex max-h-[calc(100%-6rem)] flex-col self-start gap-0 overflow-hidden p-1 md:p-1 short:mt-4 short:max-h-[calc(100%-2rem)]"
+      >
         <DialogTitle className="sr-only">{name}</DialogTitle>
-        <label className="flex min-h-12 items-center gap-2 rounded-t-[inherit] border-b border-line px-4 focus-within:outline-solid focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-ring">
+        <label className="flex min-h-12 shrink-0 items-center gap-2 rounded-md border-b border-line px-3 focus-within:outline-solid focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-ring">
           <Icon name="search" className="size-4 text-ink-mute" />
           <input
             ref={search}
@@ -199,7 +205,7 @@ function CommandPalette({ open: openProp, onOpenChange: onOpenChangeProp, comman
               ) : null}
             </div>
         ) : null}
-        <div ref={list} id={`${id}-list`} role="listbox" aria-label={name} data-slot="command-palette-list" hidden={found.length === 0} className="relative flex max-h-80 flex-col gap-0.5 overflow-y-auto overscroll-contain p-1">
+        <div ref={list} id={`${id}-list`} role="listbox" aria-label={name} data-slot="command-palette-list" hidden={found.length === 0} className="relative flex min-h-0 flex-col gap-0.5 overflow-y-auto overscroll-contain p-1">
             {found.map((command, i) => (
               <React.Fragment key={command.id}>
                 {command.group !== undefined && command.group !== found[i - 1]?.group ? (
@@ -220,7 +226,9 @@ function CommandPalette({ open: openProp, onOpenChange: onOpenChangeProp, comman
                   onClick={() => run(command)}
                   className={cn("flex min-h-(--row-height) shrink-0 cursor-default items-center gap-2 rounded-md px-3 text-sm text-ink-soft select-none pointer-coarse:min-h-11 [&_svg]:size-4 [&_svg]:shrink-0", !command.disabled && "active:bg-selected active:text-selected-ink", i === current && ROW_HIGHLIGHT, command.disabled && "opacity-50")}
                 >
-                  {command.icon}
+                  <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center">
+                    {command.icon}
+                  </span>
                   <span className="min-w-0 flex-1 truncate">{command.label}</span>
                   {command.shortcut ? <span data-slot="command-palette-shortcut" className={cn("text-2xs font-medium text-ink-mute pointer-coarse:max-md:hidden", KEY_CAP)}>{command.shortcut}</span> : null}
                   {command.checked === undefined ? null : <Check aria-hidden="true" data-slot="command-palette-check" className={cn("size-4 text-ink", !command.checked && "invisible")} />}
