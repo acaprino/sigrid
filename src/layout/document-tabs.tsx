@@ -24,6 +24,7 @@ import { Icon } from "../icons"
 import { UnifiedShellContext } from "../internal/frame"
 import { motionMs, useMotionAllowed } from "../internal/motion"
 import { steadyLabel } from "../internal/steady-label"
+import { FOCUS_RING_INSET } from "../lib/focus"
 import { cn } from "../lib/utils"
 import { Button } from "../primitives/button"
 import { Dot } from "../primitives/dot"
@@ -424,9 +425,10 @@ function DocumentTab({ value, icon, color, closable, onClose, closeLabel, disabl
           event.preventDefault()
           close(true)
         }}
-        // Attached, the chosen tab's surface is the item's: the tab itself takes no tint.
+        // An attached tab meets the strip's clipping edge, so its focus ring is inset.
+        // Its chosen surface is the item's: the tab itself takes no tint.
         // design-check-ignore-next-line dimension-value: room for the icon-xs close button (`--control-xs`) plus its 4px edge inset and 4px gap
-        className={cn("max-w-56", canClose && "pe-[calc(var(--control-xs)_+_0.5rem)] pointer-coarse:pe-12", attached && "data-[selected]:bg-transparent data-[selected]:text-ink")}
+        className={cn("max-w-56", canClose && "pe-[calc(var(--control-xs)_+_0.5rem)] pointer-coarse:pe-12", attached && "data-[selected]:bg-transparent data-[selected]:text-ink", attached && FOCUS_RING_INSET)}
       >
         {dot ? <Dot color={dot} /> : null}
         {icon}
@@ -439,7 +441,7 @@ function DocumentTab({ value, icon, color, closable, onClose, closeLabel, disabl
           tabIndex={-1}
           aria-label={closeLabel ?? words.close(textOf(children))}
           disabled={disabled}
-          className="absolute end-1 top-1/2 -translate-y-1/2"
+          className={cn("absolute end-1 top-1/2 -translate-y-1/2", attached && FOCUS_RING_INSET)}
           onClick={() => close(true)}
         >
           <Icon name="close" className="size-3.5" />

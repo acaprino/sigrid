@@ -205,10 +205,11 @@ export function Section({ id, title, note, icon, example, unframed, children }: 
                   {preview}
                 </section>
               ) : (
-                <Card data-showcase-example={id} pad={example ? 'xl' : 'lg'} gap="lg">
+                <Card data-showcase-example={id} pad={example ? 'xl' : 'sm'} gap="lg">
                   {example
                     ? <section aria-label="Live preview" className="w-full max-w-prose"><Column gap="lg">{preview}</Column></section>
-                    : <ScrollArea aria-label="Live preview">{preview}</ScrollArea>}
+                    // Keep half the card inset inside the scrollable region so focus indicators can paint there.
+                    : <ScrollArea aria-label="Live preview" pad="sm">{preview}</ScrollArea>}
                 </Card>
               )}
               {variants.length > 0 && <Disclosure label={example ? 'States and variants' : 'More examples'} defaultOpen={Boolean(new URLSearchParams(location.search).get('open'))}>

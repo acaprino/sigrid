@@ -1,9 +1,24 @@
-// The scrollable preview must leave room for the swatch's selection and keyboard focus rings.
+// Scrollable previews leave room for the focus indicators on their controls.
 import { expect, test } from 'playwright/test'
 
-test('the first and last swatches keep their full keyboard focus outline', async ({ page }) => {
-  await page.goto('/?theme=blue-clean&scheme=light&view=components#swatches')
+test('scrollable previews keep the swatches and chat composer focus indicators visible', async ({ page }) => {
   const preview = page.getByRole('region', { name: 'Live preview' })
+  await test.step('the composer keeps its full focus halo', async () => {
+    await page.goto('/?theme=blue-clean&view=assemblies#chat')
+    const message = preview.getByRole('textbox', { name: 'Message' })
+    await message.click()
+    await expect(message).toBeFocused()
+    await expect.poll(() => message.evaluate((textarea) => {
+      const composer = textarea.closest('form')!
+      const viewport = composer.closest('[aria-label="Live preview"]')!
+      const field = composer.getBoundingClientRect()
+      const clip = viewport.getBoundingClientRect()
+      const clearance = Math.min(field.left - clip.left, clip.right - field.right, field.top - clip.top, clip.bottom - field.bottom)
+      return getComputedStyle(composer).outlineStyle === 'solid' && clearance >= 4
+    })).toBe(true)
+  })
+
+  await page.goto('/?theme=blue-clean&scheme=light&view=components#swatches')
   const group = preview.getByRole('radiogroup', { name: 'Color' })
 
   await group.getByRole('radio', { checked: true }).press('End')

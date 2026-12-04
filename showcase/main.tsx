@@ -1138,7 +1138,7 @@ function Toolbars({ animated }: { animated: boolean }) {
   const [maximized, setMaximized] = React.useState(false)
   const [said, setSaid] = React.useState('Nothing pressed yet.')
   const bar = (name: string, field = false) => (
-    <Toolbar aria-label={name}>
+    <Toolbar aria-label={name} wrap={!field} className={field ? undefined : 'py-1'}>
       <ToolbarButton label="Show the sidebar" icon={<PanelLeft aria-hidden="true" />} pressed={panel} onClick={() => setPanel(!panel)} animated={animated} />
       <ToolbarTitle>Inbox</ToolbarTitle>
       <ToolbarSpacer />
@@ -1168,7 +1168,7 @@ function Toolbars({ animated }: { animated: boolean }) {
     </div>
   )
   return (
-    <Section id="toolbar" title="Toolbar, TitleBar and WindowControls" note="One row of actions and a single Tab stop: the arrows move among the items. A button that shows an icon alone has its name as a hint, with its key; a switch that is on has the selection tint; one item is the solid action (R3). The search takes no room until its magnifier is pressed, or rests as a quiet field with its key. Under 448px of bar a word beside an icon gives way and the field is its magnifier. In the frame of a window the empty parts of the bar move the window and the three buttons at the end call the app back; on a web page the same bar has neither.">
+    <Section id="toolbar" title="Toolbar, TitleBar and WindowControls" note="One Tab stop: the arrows move among the actions. The web example wraps when space is tight. A button that shows an icon alone has its name as a hint, with its key; a switch that is on has the selection tint; one item is the solid action (R3). The search takes no room until its magnifier is pressed, or rests as a quiet field with its key. Under 448px of bar a word beside an icon gives way and the field is its magnifier. In the frame of a window the empty parts of the bar move the window and the three buttons at the end call the app back; on a web page the same bar has neither.">
       <Row label="in a window">
         <div data-sample="title-bar" className="w-full max-w-3xl overflow-hidden rounded-lg bg-paper shadow-lg">
           <TitleBar windowControls={<WindowControls maximized={maximized} onMinimize={() => setSaid('Minimize')} onMaximizeToggle={() => setMaximized(!maximized)} onClose={() => setSaid('Close')} />}>
@@ -2702,7 +2702,7 @@ function ThemeHooks({ scheme, animated }: { scheme: ThemeScheme; animated: boole
       </Row>
       <Row label="boxed keys, in a bar">
         <div data-keys="boxed" data-controls="strong" data-sample="hook-keys-bar" className="w-full max-w-xl">
-          <Toolbar aria-label="Sample bar with keys">
+          <Toolbar aria-label="Sample bar with keys" wrap>
             <ToolbarButton label="Commands" variant="quiet" shortcut="Ctrl K">
               Commands
             </ToolbarButton>
@@ -3885,9 +3885,11 @@ function MotionSurfaces({ animated }: { animated: boolean }) {
               <SheetTitle>A sheet</SheetTitle>
               <SheetDescription>It comes from its edge and goes back to it.</SheetDescription>
             </SheetHeader>
-            <FormField label="Due date">
-              <DateField value={due} onChange={setDue} animated={animated} />
-            </FormField>
+            <Column pad="lg">
+              <FormField label="Due date">
+                <DateField value={due} onChange={setDue} animated={animated} />
+              </FormField>
+            </Column>
           </SheetContent>
         </Sheet>
       </Row>

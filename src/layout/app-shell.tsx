@@ -521,7 +521,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
           <div data-slot="app-shell-columns" className={cn("flex min-h-0 flex-1", inspectorFirst && "overflow-hidden")}>
             <InspectorAtContext.Provider value={inspectorFirst ? "sidebar" : "end"}>
               {inspectorFirst ? <React.Fragment key="inspector">{inspector}</React.Fragment> : null}
-              <main key="content" ref={content} id={id} tabIndex={-1} aria-label={contentLabel} data-slot="app-shell-content" className="relative min-w-0 flex-1 overflow-y-auto overscroll-contain outline-hidden">
+              <main key="content" ref={content} id={id} tabIndex={-1} aria-label={contentLabel} data-slot="app-shell-content" className="relative min-w-0 flex-1 overflow-y-auto overscroll-contain scroll-py-1 outline-hidden">
                 {children}
               </main>
               {inspectorFirst ? null : <React.Fragment key="inspector">{inspector}</React.Fragment>}
@@ -820,7 +820,7 @@ function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth =
   )
   const body = (
     <>
-      <div data-slot="inspector-body" className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 text-sm">
+      <div data-slot="inspector-body" className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 scroll-py-1 text-sm">
         {children}
       </div>
       {footer ? (

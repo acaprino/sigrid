@@ -1,13 +1,22 @@
 // The same shell routes from the desktop sidebar and the narrow navigation drawer.
 import { expect, test } from 'playwright/test'
 
-test('a desktop sidebar link updates the view and browser Back restores it', async ({ page }) => {
+test('desktop navigation supports the sidebar, browser Back and keyboard search', async ({ page }) => {
   await page.goto('/?view=overview')
   const navigation = page.getByRole('navigation', { name: 'Showcase navigation' })
   await navigation.getByRole('link', { name: 'Components' }).click()
   await expect(page.getByRole('heading', { name: 'Components', level: 1 })).toBeVisible()
   await page.goBack()
   await expect(page.getByRole('heading', { name: 'Build with Sigrid', level: 1 })).toBeVisible()
+
+  await page.keyboard.press('ControlOrMeta+k')
+  const palette = page.getByRole('dialog')
+  await expect(palette).toBeVisible()
+  await page.keyboard.type('GraphCanvas')
+  await expect(palette.getByRole('option', { name: /GraphCanvas/ })).toBeVisible()
+  await page.keyboard.press('Enter')
+  await expect(palette).toBeHidden()
+  await expect(page.getByRole('heading', { name: 'GraphCanvas', level: 1 })).toBeFocused()
 })
 
 test.describe('narrow shell', () => {
@@ -23,20 +32,6 @@ test.describe('narrow shell', () => {
     await expect(page.getByRole('heading', { name: 'Components', level: 1 })).toBeInViewport()
     await expect(opener).toBeVisible()
   })
-})
-
-test('a keyboard shortcut opens the command palette and a result navigates to its demo', async ({ page }) => {
-  await page.goto('/?view=overview')
-  await page.getByRole('button', { name: 'Search showcase' }).waitFor()
-  await page.keyboard.press('ControlOrMeta+k')
-
-  const palette = page.getByRole('dialog')
-  await expect(palette).toBeVisible()
-  await page.keyboard.type('GraphCanvas')
-  await expect(palette.getByRole('option', { name: /GraphCanvas/ })).toBeVisible()
-  await page.keyboard.press('Enter')
-  await expect(palette).toBeHidden()
-  await expect(page.getByRole('heading', { name: 'GraphCanvas', level: 1 })).toBeFocused()
 })
 
 test('the chosen scheme survives a section change and a reload', async ({ page }) => {

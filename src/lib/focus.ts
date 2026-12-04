@@ -8,10 +8,9 @@
 export const FOCUS_RING = 'outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 
 /**
- * A scroll region that fills its sheet: an offset outside it would be cut by the sheet, so the ring sits 2px inside
- * the edge (the one approved exception to the 2px outside offset).
+ * For controls or regions that meet a clipping edge: the ring sits inside so it stays visible, including in forced colors.
  */
-export const FOCUS_RING_INSET = 'outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
+export const FOCUS_RING_INSET = 'outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:[--sigrid-focus-offset:-2px]'
 
 /**
  * Keyboard focus on a colour swatch, whose selection is already a ring 2px away from it (`SWATCH_CHOSEN`,

@@ -78,7 +78,7 @@ export function AppBar({ device, host, label, overlays, children }: Pick<Setup, 
         </div>
       ) : undefined}
     >
-      <Toolbar aria-label={label}>{children}</Toolbar>
+      <Toolbar aria-label={label} className={isWindow ? '@max-xl/showcase:pe-2' : undefined}>{children}</Toolbar>
       {/* What the app opens (a sheet, a palette) is declared here, inside the frame: in a window it then opens under this bar. */}
       {overlays}
     </TitleBar>

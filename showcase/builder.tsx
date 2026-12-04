@@ -558,7 +558,7 @@ function Editor() {
           steps={{ sidebar: 0, rail: 0, inspector: 1000 }}
           titleBar={
             <TitleBar>
-              <Toolbar aria-label="App editor" wrap>
+              <Toolbar aria-label="App editor" wrap className="py-1">
                 <ToolbarButton label={sideOpen ? 'Hide the components' : 'Show the components'} icon={<PanelLeft aria-hidden="true" />} pressed={sideOpen} onClick={() => setSideOpen(!sideOpen)} />
                 <ToolbarBrand name="Sigrid" page={['App editor', app.name]} />
                 <ToolbarSpacer />
@@ -628,7 +628,7 @@ function Editor() {
                   </ToggleGroup>
                 </div>
                 {/* Both stay mounted: the list of components is what a drag starts from, whatever is in sight. */}
-                <div className={cn('editor-palette min-h-0 flex-1 overflow-y-auto px-2 pb-4', side !== 'add' && 'hidden')}>
+                <div className={cn('editor-palette min-h-0 flex-1 overflow-y-auto px-2 pt-1 pb-4', side !== 'add' && 'hidden')}>
                   <SearchField aria-label="Find a component" placeholder="Find a component" value={find} onValueChange={setFind} />
                   <p className="px-2 pt-2 pb-1 text-xs text-sidebar-mute">Drag a component into a region of the frame. A region takes only what belongs there.</p>
                   <Puck.Components />

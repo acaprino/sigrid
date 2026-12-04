@@ -2051,16 +2051,20 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
     const size = sizeOf(id)
     void flow.setCenter(at.x + size.width / 2, at.y + (nest?.frames.has(id) ? HEAD : size.height) / 2, { zoom: flow.getZoom(), duration: glide })
   }
+  const revealFocus = (id: string, element: Element) => {
+    if (Date.now() < fitUntil.current) return
+    const frame = box.current!.getBoundingClientRect()
+    const rect = element.getBoundingClientRect()
+    // The node's 2px outline and 2px offset are scaled by the canvas zoom.
+    const outset = 4 * flow.getZoom()
+    if (rect.left - outset < frame.left || rect.right + outset > frame.right || rect.top - outset < frame.top || rect.bottom + outset > frame.bottom) panTo(id)
+  }
   const focus = (id: string, bring = true) => {
     const el = box.current?.querySelector<HTMLElement>(`[data-node-id="${CSS.escape(id)}"]`)
     const at = places.get(id)
     if (!el || !at) return false
     el.focus({ preventScroll: true })
-    if (!bring || Date.now() < fitUntil.current) return true
-    // Brought into the view only if it is out of it: a view that moved at every step would lose the user.
-    const frame = box.current!.getBoundingClientRect()
-    const rect = el.getBoundingClientRect()
-    if (rect.left < frame.left || rect.right > frame.right || rect.top < frame.top || rect.bottom > frame.bottom) panTo(id)
+    if (bring) revealFocus(id, el)
     return true
   }
   /**
@@ -2853,9 +2857,12 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
       onPointerDownCapture={() => (touched.current = Date.now())}
       onKeyDownCapture={() => (touched.current = Date.now())}
       onFocus={(event) => {
-        setHeld(event.target instanceof Element ? (event.target.closest<HTMLElement>('[data-thing]')?.dataset.thing ?? null) : null)
+        const target = event.target
+        setHeld(target.closest<HTMLElement>('[data-thing]')?.dataset.thing ?? null)
+        const id = target.getAttribute('data-node-id')
+        if (id && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget) && target.matches(':focus-visible')) revealFocus(id, target)
         // The line that has the focus holds the lines' Tab stop from now on.
-        const line = picks && event.target instanceof Element ? event.target.closest('.react-flow__edge')?.getAttribute('data-id') : null
+        const line = picks ? target.closest('.react-flow__edge')?.getAttribute('data-id') : null
         if (line !== null && line !== undefined) setLineAt(line)
       }}
       onBlur={(event) => {

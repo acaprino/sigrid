@@ -246,7 +246,7 @@ function NavPages({ pages, onBack, children, actions, className }: NavPagesProps
           </h1>
         </header>
         {/* A new element for each page, so it comes in (theme.css, `data-reveal="fade"`) and its scroll starts at the top. */}
-        <div key={top.id} data-slot="nav-pages-page" data-reveal={from ? "fade" : undefined} data-from={from} className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pb-4">
+        <div key={top.id} data-slot="nav-pages-page" data-reveal={from ? "fade" : undefined} data-from={from} className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pt-1 pb-4 scroll-py-1">
           {children}
         </div>
       </div>

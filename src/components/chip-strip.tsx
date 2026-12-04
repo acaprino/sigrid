@@ -52,7 +52,7 @@ function ChipStrip({ "aria-label": label, items, onToggle, surface = "card", ani
       data-scroll-x=""
       data-scroll-shade="x"
       data-entering={(allowed && shown) || undefined}
-      className={cn("relative flex gap-1.5 overflow-x-auto overscroll-x-contain py-1", className)}
+      className={cn("relative flex gap-1.5 overflow-x-auto overscroll-x-contain p-1 scroll-px-1", className)}
     >
       {items.map((item) => (
         <button
