@@ -47,7 +47,7 @@ const ASKED_ATTRIBUTES = ['data-keys', 'data-controls', 'data-tabs', 'data-statu
 /** The font variable, written by `applyFont`. */
 export const FONT_VARIABLE = '--font-sans'
 
-/** The titles' font and its weight, written by `applyHeadingFont`; unset, the titles read the interface font at 600. */
+/** The titles' font and its weight, written by `applyHeadingFont`; unset, titles use the interface font at 500. */
 export const HEADING_FONT_VARIABLE = '--font-heading'
 export const HEADING_WEIGHT_VARIABLE = '--font-heading-weight'
 
@@ -133,8 +133,8 @@ export function applyTheme(el: HTMLElement, pick: ThemePick): void {
 }
 
 /**
- * Puts a font on an element: `--font-sans` (which `body` and the `font-sans` class use) and `data-font`. IBM Plex Sans,
- * the default, removes both: the one from `@theme` applies.
+ * Puts a font on an element through `--font-sans` and `data-font`. The default clears the element's override.
+ * The first paint uses Instrument Sans from the stylesheet.
  */
 export function applyFont(el: HTMLElement, font: FontId): void {
   if (font === DEFAULT_FONT) {
@@ -151,9 +151,8 @@ export type HeadingWeight = 400 | 500 | 600
 
 /**
  * Puts a font on the titles of an element (`Heading`, the `font-heading` class): `--font-heading`, its weight in
- * `--font-heading-weight` and `data-font-heading`. `null`, the default, removes the three: the titles are in the
- * interface font (`--font-sans`) at 600, so an app that names no heading font looks as before. A font that `fonts.css`
- * does not ship falls back along its stack, the serif's to Georgia.
+ * `--font-heading-weight` and `data-font-heading`. Passing `null` clears the overrides so titles use the inherited
+ * heading role, which defaults to the interface font at 500. An explicit font can use 400, 500 or 600.
  */
 export function applyHeadingFont(el: HTMLElement, font: FontId | null, weight: HeadingWeight = 600): void {
   if (font === null) {

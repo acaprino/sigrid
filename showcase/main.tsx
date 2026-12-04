@@ -43,17 +43,20 @@ import {
 import { ExamplesView } from './examples'
 import { DataTables, Graphs, LongLists, RichTexts, Reorders, Tables } from './data'
 import { Kanban } from './kanban'
+import { Voice } from './voice'
 import { Schedules } from './schedule'
 import { CodeViews, Terminals } from './terminal-code'
 import { LayoutParts } from './layout-parts'
 import { HoverCardExample, MenubarExample, SearchableSelectExample } from './interaction-examples'
 import { DialogClose, DialogContent, DialogRoot, DialogTitle, DialogTrigger } from '../src/primitives'
 import { SearchableSelect } from '../src/components'
+import { ArticleSample } from './reading'
 import { Workspaces } from './workspace'
 import { HoverFollow, PopoverAnchor, type DialogWidth, type SheetWidth } from '../src/primitives'
 import { APP_SHELL_STEPS, ContentSplit, SplitPane } from '../src/layout'
 import { VirtualList } from '../src/virtual'
 import { Cell, Code, Go, LookSearch, Page, Row, Section, SectionTools, See, showcaseHref } from './parts'
+import { Typography } from './typography'
 import { VIEWS, findDemo, type DemoId, type ViewTarget } from './catalog'
 import { DemoPager, ShowcaseCommands, ShowcaseIndex, useShowcaseNav } from './navigation'
 import { DemoSound } from './demo-sound'
@@ -247,10 +250,10 @@ function Tokens() {
         <span data-text="2xs" className="text-2xs">12px label</span>
         <span data-text="xs" className="text-xs">13px date</span>
         <span data-text="sm" className="text-sm">14px text</span>
-        <span data-text="base" className="text-base">16px title</span>
-        <span data-text="lg" className="text-lg font-semibold">18px card title</span>
-        <span data-text="xl" className="text-xl font-semibold">20px section title</span>
-        <span data-text="2xl" className="text-2xl font-semibold">24px page title</span>
+        <span data-text="base" className="text-base font-heading">16px title</span>
+        <span data-text="lg" className="text-lg font-heading">18px card title</span>
+        <span data-text="xl" className="text-xl font-heading">20px section title</span>
+        <span data-text="2xl" className="text-2xl font-heading">24px page title</span>
       </Row>
       <Row label="Ink levels">
         <span className="text-sm text-ink">ink</span>
@@ -932,6 +935,21 @@ function FormFields() {
           <Input defaultValue="Ada Lovelace" />
         </FormField>
       </Row>
+      <Row label="rows that fill (the lines of a message)">
+        <div data-sample="field-rows-fill" className="w-full max-w-xl rounded-lg bg-raised px-4 shadow-xs">
+          <FieldGroup variant="quiet" aria-label="Message header">
+            <FieldRow layout="fill" label="From">
+              <Select options={[{ value: 'work', label: 'Work <ada@example.com>' }, { value: 'home', label: 'Home <ada@example.org>' }]} value="work" onValueChange={() => {}} />
+            </FieldRow>
+            <FieldRow layout="fill" label="To" end={<Button variant="ghost">Cc</Button>}>
+              <ChipsInput value={['maria@example.com']} onChange={() => {}} dot={false} />
+            </FieldRow>
+            <FieldRow layout="fill" label="Subject">
+              <Input defaultValue="Quote for the kitchen" />
+            </FieldRow>
+          </FieldGroup>
+        </div>
+      </Row>
       <Row label="grouped rows (raised card vs quiet flush)">
         <div className="grid w-full max-w-4xl grid-cols-1 gap-6 md:grid-cols-2">
           <div data-sample="field-group" className="flex min-w-0 flex-col gap-4">
@@ -1137,7 +1155,7 @@ function Toolbars({ animated }: { animated: boolean }) {
   const [maximized, setMaximized] = React.useState(false)
   const [said, setSaid] = React.useState('Nothing pressed yet.')
   const bar = (name: string, field = false) => (
-    <Toolbar aria-label={name}>
+    <Toolbar aria-label={name} wrap={!field} className={field ? undefined : 'py-1'}>
       <ToolbarButton label="Show the sidebar" icon={<PanelLeft aria-hidden="true" />} pressed={panel} onClick={() => setPanel(!panel)} animated={animated} />
       <ToolbarTitle>Inbox</ToolbarTitle>
       <ToolbarSpacer />
@@ -1167,7 +1185,7 @@ function Toolbars({ animated }: { animated: boolean }) {
     </div>
   )
   return (
-    <Section id="toolbar" title="Toolbar, TitleBar and WindowControls" note="One row of actions and a single Tab stop: the arrows move among the items. A button that shows an icon alone has its name as a hint, with its key; a switch that is on has the selection tint; one item is the solid action (R3). The search takes no room until its magnifier is pressed, or rests as a quiet field with its key. Under 448px of bar a word beside an icon gives way and the field is its magnifier. In the frame of a window the empty parts of the bar move the window and the three buttons at the end call the app back; on a web page the same bar has neither.">
+    <Section id="toolbar" title="Toolbar, TitleBar and WindowControls" note="One Tab stop: the arrows move among the actions. The web example wraps when space is tight. A button that shows an icon alone has its name as a hint, with its key; a switch that is on has the selection tint; one item is the solid action (R3). The search takes no room until its magnifier is pressed, or rests as a quiet field with its key. Under 448px of bar a word beside an icon gives way and the field is its magnifier. In the frame of a window the empty parts of the bar move the window and the three buttons at the end call the app back; on a web page the same bar has neither.">
       <Row label="in a window">
         <div data-sample="title-bar" className="w-full max-w-3xl overflow-hidden rounded-lg bg-paper shadow-lg">
           <TitleBar windowControls={<WindowControls maximized={maximized} onMinimize={() => setSaid('Minimize')} onMaximizeToggle={() => setMaximized(!maximized)} onClose={() => setSaid('Close')} />}>
@@ -1695,10 +1713,11 @@ function DocumentTabsSample({ animated }: { animated: boolean }) {
   const plain = useOpenDocs(['Trip to Lisbon', 'Ideas', 'Kitchen quote'])
   const long = useOpenDocs(['Trip to Lisbon', 'Packing list', 'Hotels in Porto', 'Ideas', 'Kitchen quote', 'Plants to repot', 'Minutes', 'Price list'])
   const joined = useOpenDocs(['Trip to Lisbon', 'Ideas', 'Kitchen quote'])
+  const under = useOpenDocs(['Reply to Maria', 'Quote for the kitchen', 'New message'])
   const [kept, setKept] = React.useState('home')
   const [collapsed, setCollapsed] = React.useState(false)
   return (
-    <Section id="document-tabs" title="DocumentTabs" note="The strip of open documents: tabs the person opens, closes and moves between, as in a browser or an editor. A tab closes with its cross, a middle press or Delete, and the focus goes to the tab beside it; the plus opens a new one. After the tabs stand, always in this order and never moving (R14), the arrows of a row too long for its room, a hairline and the plus. Outside a frame the chosen tab has the tint of a selection, as Tabs; in the sheet frame's one top row (AppShell frame=&quot;sheet&quot; top=&quot;unified&quot;) it rises from the sheet as one piece with it. A whole app in that frame is in Examples, «Notes».">
+    <Section id="document-tabs" title="DocumentTabs" note="The strip of open documents: tabs the person opens, closes and moves between, as in a browser or an editor. A tab closes with its cross, a middle press or Delete, and the focus goes to the tab beside it; the plus opens a new one. After the tabs stand, always in this order and never moving (R14), the arrows of a row too long for its room, a hairline and the plus. Outside a frame the chosen tab has the tint of a selection, as Tabs; in the sheet frame's one top row (AppShell frame=&quot;sheet&quot; top=&quot;unified&quot;) it rises from the sheet as one piece with it. Under what it opens (edge=&quot;top&quot;: open drafts at the foot of a window) the chosen tab hangs from the panel above it, and pressed again it puts the panel away. A whole app in that frame is in Examples, «Notes».">
       <Row label="open, close, add">
         <DocumentTabs aria-label="Open notes" value={plain.value} onValueChange={plain.setValue} onAdd={plain.add} addLabel="New note" animated={animated}>
           {plain.docs.map((doc) => (
@@ -1772,6 +1791,39 @@ function DocumentTabsSample({ animated }: { animated: boolean }) {
         <See view="practices" id="patterns">
           The whole frame: Layout patterns, Documents
         </See>
+      </Row>
+      <Row label="under what it opens">
+        {/* The strip at the foot of a window, under the panel its chosen tab opens: the tab hangs from the panel as one
+            piece with it, and pressed again it closes the panel (no tab is then chosen). */}
+        <div data-sample="document-tabs-under" className="flex h-56 w-180 max-w-full flex-col justify-end rounded-lg bg-paper-2 px-3">
+          {under.value ? (
+            <div data-sample="document-tabs-panel" className={cn('min-w-0 flex-1 rounded-lg border border-line bg-raised p-4 shadow-md', under.value === under.docs[0]?.id && 'rounded-es-none')}>
+              <Text variant="muted">{under.docs.find((doc) => doc.id === under.value)?.title}: the panel and its tab are one surface. Press the tab again to put the panel away.</Text>
+            </div>
+          ) : null}
+          <div className="flex h-12 shrink-0 items-start">
+            <DocumentTabs
+              aria-label="Open drafts"
+              value={under.value}
+              onValueChange={under.setValue}
+              onReselect={() => under.setValue(null)}
+              activation="manual"
+              appearance="attached"
+              edge="top"
+              surface="raised"
+              onAdd={under.add}
+              addLabel="New draft"
+              addShortcut="N"
+              animated={animated}
+            >
+              {under.docs.map((doc, at) => (
+                <DocumentTab key={doc.id} value={doc.id} tone={at === 1 ? 'accent' : undefined} aria-expanded={under.value === doc.id} onClose={() => under.close(doc.id)}>
+                  {doc.title}
+                </DocumentTab>
+              ))}
+            </DocumentTabs>
+          </div>
+        </div>
       </Row>
     </Section>
   )
@@ -2699,7 +2751,7 @@ function ThemeHooks({ scheme, animated }: { scheme: ThemeScheme; animated: boole
       </Row>
       <Row label="boxed keys, in a bar">
         <div data-keys="boxed" data-controls="strong" data-sample="hook-keys-bar" className="w-full max-w-xl">
-          <Toolbar aria-label="Sample bar with keys">
+          <Toolbar aria-label="Sample bar with keys" wrap>
             <ToolbarButton label="Commands" variant="quiet" shortcut="Ctrl K">
               Commands
             </ToolbarButton>
@@ -3882,9 +3934,11 @@ function MotionSurfaces({ animated }: { animated: boolean }) {
               <SheetTitle>A sheet</SheetTitle>
               <SheetDescription>It comes from its edge and goes back to it.</SheetDescription>
             </SheetHeader>
-            <FormField label="Due date">
-              <DateField value={due} onChange={setDue} animated={animated} />
-            </FormField>
+            <Column pad="lg">
+              <FormField label="Due date">
+                <DateField value={due} onChange={setDue} animated={animated} />
+              </FormField>
+            </Column>
           </SheetContent>
         </Sheet>
       </Row>
@@ -4391,6 +4445,7 @@ function Dialogs() {
   const [dialog, setDialog] = React.useState(isOpenDemo('dialog'))
   const [drawer, setDrawer] = React.useState(isOpenDemo('drawer'))
   const [wide, setWide] = React.useState<DialogWidth | null>(null)
+  const [long, setLong] = React.useState(false)
   return (
     <Section id="overlays" title="Dialog" note="Open a focused form in a centered dialog or a drawer. Dimming overlays share the same backdrop token.">
       <Row label="backdrop">
@@ -4416,7 +4471,31 @@ function Dialogs() {
         <Button variant="outline" onClick={() => setWide('xl')}>
           Dialog xl
         </Button>
+        <Button variant="outline" onClick={() => setLong(true)}>
+          Dialog with a long message
+        </Button>
       </Row>
+      <Dialog
+        open={long}
+        onOpenChange={setLong}
+        title="Replace the synced folder?"
+        description="The folder on this computer and the one on the server have changed since they were last compared."
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setLong(false)}>
+              Keep both
+            </Button>
+            <Button onClick={() => setLong(false)}>Replace</Button>
+          </>
+        }
+      >
+        {Array.from({ length: 14 }, (_, i) => (
+          <p key={i} className="text-sm text-ink">
+            Change {i + 1}: a file was renamed on the server while it was edited here. Replacing keeps the server's name and
+            this computer's content, and the earlier version stays in the history of the folder for thirty days.
+          </p>
+        ))}
+      </Dialog>
       <Dialog
         open={dialog}
         onOpenChange={setDialog}
@@ -4793,6 +4872,7 @@ function ShowcaseShell({
   const parts: Record<string, React.ReactNode> = {
     palettes: <Strip theme={theme} scheme={scheme} tone={tone} onTone={setTone} />,
     tokens: <Tokens />,
+    typography: <Typography />,
     'hue-scales': <HueScales scheme={scheme} animated={animated} />,
     'theme-gallery': (
           <Section id="theme-gallery" title="Theme gallery" note="A theme from the gallery, or one made from two colours: the theme colour, and a spot colour matched to it for the few things that ask for attention. Picking a colour puts the theme on the whole page.">
@@ -4877,10 +4957,12 @@ function ShowcaseShell({
     'pill-bar': <PillBarSample animated={animated} />,
     'sheet-pile': <SheetPileSample animated={animated} />,
     'on-this-page': <OnThisPageSample />,
+    article: <ArticleSample />,
     'command-palette': <CommandPaletteSample animated={animated} />,
     'toolbar-pager': <ToolbarPagerSample />,
     chat: <ChatParts />,
     'agent-steering': <Steering animated={animated} />,
+    voice: <Voice animated={animated} />,
     treemap: <Treemaps />,
     heatmap: <Heatmaps />,
     'permission-request': <Permissions />,

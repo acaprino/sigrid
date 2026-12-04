@@ -1,8 +1,8 @@
 // Pure date arithmetic and layout model for `Schedule`: single-day timed events, all-day events and multi-day
-// spanning events across month, week, day and agenda views. Uses local ISO date strings (`YYYY-MM-DD` and
+// spanning events across month, week, day, agenda and timeline views. Uses local ISO date strings (`YYYY-MM-DD` and
 // `YYYY-MM-DDTHH:mm`) with UTC calendar math so DST transitions never shift a day or a multi-day span.
 
-export type ScheduleView = 'month' | 'week' | 'day' | 'agenda'
+export type ScheduleView = 'month' | 'week' | 'day' | 'agenda' | 'timeline'
 
 export type ScheduleEventTone = 'neutral' | 'accent' | 'spot' | 'success' | 'warning' | 'danger'
 
@@ -29,6 +29,22 @@ export type ScheduleEvent = {
   meta?: string | undefined
   /** Completed or cancelled state: muted and struck through. */
   done?: boolean | undefined
+  /** Id of the `ScheduleRow` the event is drawn on in Timeline view (`Schedule.rowOf` reads another field). */
+  row?: string | undefined
+}
+
+/** One row of Timeline view: a value of the axis the app chose (a calendar, a room, a person, a project). */
+export type ScheduleRow = {
+  /** Stable unique key of the row, the value events name it by. */
+  id: string
+  /** Visible name of the row. */
+  label: string
+  /** Short secondary detail under the name. */
+  meta?: string | undefined
+  /** User or calendar colour (`COLORS` hex), rendered as an 8px dot before the name (R10). */
+  color?: string | undefined
+  /** Heading the row is listed under; consecutive rows with the same heading form one group. */
+  group?: string | undefined
 }
 
 /** Parsed calendar date parts. */
@@ -108,6 +124,35 @@ export type ScheduleMonthWeekLayout<T extends ScheduleEvent = ScheduleEvent> = {
   /** Total visible spanning lanes in this week row (`0..maxRows`). */
   readonly spanLaneCount: number
   readonly days: readonly ScheduleMonthDayBucket<T>[]
+}
+
+/** One bar of Timeline view, placed on the half-day columns of its row. */
+export type ScheduleTimelinePlacement<T extends ScheduleEvent = ScheduleEvent> = {
+  readonly event: T
+  readonly startDate: string
+  readonly endDate: string
+  readonly startMinutes: number | null
+  readonly allDay: boolean
+  readonly multiDay: boolean
+  /** Zero-based half-day column the bar starts on (`0..dates.length * 2 - 1`): two columns for each date. */
+  readonly startHalf: number
+  /** Number of half-day columns covered (`1..dates.length * 2 - startHalf`). */
+  readonly halves: number
+  /** Zero-based vertical lane index (non-overlapping within the row). */
+  readonly lane: number
+  /** True when the event started before the first date shown. */
+  readonly continuesBefore: boolean
+  /** True when the event continues after the last date shown. */
+  readonly continuesAfter: boolean
+}
+
+/** The bars of one row of Timeline view. */
+export type ScheduleTimelineRow<T extends ScheduleEvent = ScheduleEvent> = {
+  /** The row, or `null` for the trailing row of events that name no known row. */
+  readonly row: ScheduleRow | null
+  readonly placements: readonly ScheduleTimelinePlacement<T>[]
+  /** Number of lanes the bars of the row need (`0` for an empty row). */
+  readonly laneCount: number
 }
 
 /** One entry in Agenda view for a specific date. */
@@ -259,11 +304,39 @@ export function monthWeeks(isoDate: string, weekStart: 0 | 1 = 1): string[][] {
   )
 }
 
-/** Moves the active anchor date one step backward or forward for the active view. */
-export function shiftDateByView(isoDate: string, view: ScheduleView, direction: -1 | 1, agendaDays = 14): string {
+/**
+ * The consecutive ISO dates Timeline view shows: the whole calendar month of `isoDate`, or `days` dates from
+ * `isoDate` when a number is given.
+ */
+export function timelineDates(isoDate: string, days?: number | undefined): string[] {
+  const parts = parseScheduleDate(isoDate)
+  if (!parts) return []
+  if (days !== undefined) {
+    return Array.from({ length: Math.max(1, Math.round(days)) }, (_, i) => addDays(isoDate, i))
+  }
+  const lastDay = new Date(Date.UTC(parts.year, parts.month, 0)).getUTCDate()
+  return Array.from({ length: lastDay }, (_, i) => formatISODate(parts.year, parts.month, i + 1))
+}
+
+/**
+ * Moves the active anchor date one step backward or forward for the active view. Timeline view steps by
+ * `timelineDays`, or by a month when it is absent.
+ */
+export function shiftDateByView(
+  isoDate: string,
+  view: ScheduleView,
+  direction: -1 | 1,
+  agendaDays = 14,
+  timelineDays?: number | undefined,
+): string {
   if (view === 'month') return addMonths(isoDate, direction)
   if (view === 'week') return addDays(isoDate, direction * 7)
   if (view === 'day') return addDays(isoDate, direction)
+  if (view === 'timeline') {
+    return timelineDays === undefined
+      ? addMonths(isoDate, direction)
+      : addDays(isoDate, direction * Math.max(1, Math.round(timelineDays)))
+  }
   return addDays(isoDate, direction * agendaDays)
 }
 
@@ -545,6 +618,103 @@ export function layoutDayTimedEvents<T extends ScheduleEvent>(
   }
 
   return placements
+}
+
+const HALF_DAY_MINUTES = DAY_MINUTES / 2
+
+function layoutTimelineLanes<T extends ScheduleEvent>(
+  dates: readonly string[],
+  normalized: readonly ScheduleNormalizedEvent<T>[],
+): { placements: ScheduleTimelinePlacement<T>[]; laneCount: number } {
+  const first = dates[0]!
+  const last = dates[dates.length - 1]!
+  const halfCount = dates.length * 2
+
+  const candidates = normalized
+    .filter((item) => item.startDate <= last && item.endDate >= first)
+    .map((item) => {
+      const continuesBefore = item.startDate < first
+      const continuesAfter = item.endDate > last
+      // An event that crosses midnight with times starts or ends at midday when its time falls in that half, so
+      // one that ends in the morning and one that starts in the afternoon share the day on one lane.
+      const timedSpan = item.multiDay && !item.allDay
+      const startHalf = continuesBefore
+        ? 0
+        : diffDays(first, item.startDate) * 2 + (timedSpan && (item.startMinutes ?? 0) >= HALF_DAY_MINUTES ? 1 : 0)
+      const endHalf = continuesAfter
+        ? halfCount
+        : diffDays(first, item.endDate) * 2 + (timedSpan && (item.endMinutes ?? DAY_MINUTES) <= HALF_DAY_MINUTES ? 1 : 2)
+      return { item, startHalf, endHalf: Math.max(endHalf, startHalf + 1), continuesBefore, continuesAfter }
+    })
+    .sort((a, b) =>
+      a.startHalf - b.startHalf ||
+      b.endHalf - a.endHalf ||
+      a.item.event.title.localeCompare(b.item.event.title),
+    )
+
+  // Each lane tracks the half-day column where its last bar ends: a bar may start exactly there.
+  const laneEnd: number[] = []
+  const placements: ScheduleTimelinePlacement<T>[] = []
+
+  for (const c of candidates) {
+    let lane = laneEnd.findIndex((end) => end <= c.startHalf)
+    if (lane === -1) {
+      lane = laneEnd.length
+      laneEnd.push(c.endHalf)
+    } else {
+      laneEnd[lane] = c.endHalf
+    }
+    placements.push({
+      event: c.item.event,
+      startDate: c.item.startDate,
+      endDate: c.item.endDate,
+      startMinutes: c.item.startMinutes,
+      allDay: c.item.allDay,
+      multiDay: c.item.multiDay,
+      startHalf: c.startHalf,
+      halves: c.endHalf - c.startHalf,
+      lane,
+      continuesBefore: c.continuesBefore,
+      continuesAfter: c.continuesAfter,
+    })
+  }
+
+  return { placements, laneCount: laneEnd.length }
+}
+
+/**
+ * Lays the events of Timeline view out on its rows across consecutive `dates`: every event is one bar on the row
+ * `rowOf` names (`event.row` when absent), packed into non-overlapping lanes. An event within one day covers that
+ * day; an all-day event covers its days whole. Events that name no row of `rows` go on one trailing row whose `row`
+ * is `null`, present only when there are such events (or when `rows` is empty).
+ */
+export function layoutTimelineRows<T extends ScheduleEvent>(
+  dates: readonly string[],
+  rows: readonly ScheduleRow[],
+  events: readonly T[],
+  rowOf?: ((event: T) => string | null | undefined) | undefined,
+): ScheduleTimelineRow<T>[] {
+  if (dates.length === 0) return []
+  const known = new Set(rows.map((row) => row.id))
+  const byRow = new Map<string | null, ScheduleNormalizedEvent<T>[]>()
+
+  for (const event of events) {
+    const item = normalizeScheduleEvent(event)
+    if (!item) continue
+    const named = rowOf ? rowOf(event) : event.row
+    const key = named != null && known.has(named) ? named : null
+    const list = byRow.get(key) ?? []
+    list.push(item)
+    byRow.set(key, list)
+  }
+
+  const layout: ScheduleTimelineRow<T>[] = rows.map((row) => ({
+    row,
+    ...layoutTimelineLanes(dates, byRow.get(row.id) ?? []),
+  }))
+  const rest = layoutTimelineLanes(dates, byRow.get(null) ?? [])
+  if (rest.placements.length > 0 || rows.length === 0) layout.push({ row: null, ...rest })
+  return layout
 }
 
 /**

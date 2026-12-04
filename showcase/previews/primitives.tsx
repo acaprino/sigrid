@@ -88,7 +88,7 @@ export const primitivePreviews = {
     </Column>
   ),
   switch: (
-    <Column gap="xs" align="start">
+    <Column gap="md" align="start">
       <Switch defaultChecked animated={false}>Reminders</Switch>
       <Switch animated={false}>Daily summary</Switch>
     </Column>

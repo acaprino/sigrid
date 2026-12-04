@@ -18,6 +18,7 @@ with `useKeptMotion`. The operating system's reduced-motion preference takes pri
 | `AttachmentsSection` | The first visible additions from a batch selected together can arrive in sequence. | `row-enter`, stagger |
 | `AttachmentViewer` | Ready content replaces a displayed waiting state inside the same viewer. | `result-arrival` |
 | `Count` | A discrete numeric change moves in the direction of the change. The latest value is available immediately. | `live` |
+| `Waveform`, `Dictation` | A live wave draws the newest levels at its end, and the halo behind the microphone takes the size of the newest level. Both rest with motion off; the words and the time say what is going on. | `live` |
 | `OnThisPage` | Optional reading progress reflects the position of the article's scroll container as the user scrolls. | Direct value |
 | `GraphCanvas` | A layout change moves the nodes to their new places. When a path changes, newly active edges light in sequence. | `graph` |
 

@@ -133,9 +133,7 @@ to `@acaprino/sigrid`. Point local dependencies and Tailwind source paths at you
    chosen view of a bar and the chosen item of a segment by weight 700 and the accent (a square line that grows from
    its middle; a track whose chosen item has an accent tint and border), `statusStrip: 'tall'` makes the status strip
    of `AppShell` 40px, and `applyFont(el, 'system')` sets the system's own font (Segoe UI on Windows, with its 700 and
-   the system's monospace); nothing is shipped for it and it is never the default. The titles have a font role of
-   their own (2026-11-27): `applyHeadingFont(el, 'serif', 400)` puts one of `FONTS` and its weight (400, 500 or 600)
-   on `Heading` and the `font-heading` class; unset, the titles read the interface font at 600, as before. A curated palette can also state
+   the system's monospace). A curated palette can also state
    its muted text (`surfaces.<scheme>.mute`, held at 4.5:1 by the engine), and a `ToolbarButton variant="quiet"` is
    an outline with the muted ink that keeps its hairline under strong control borders. One more on 2026-11-25:
    `material: 'glass'` lets the window's own material (Windows' acrylic behind a transparent window, which the host
@@ -150,6 +148,19 @@ to `@acaprino/sigrid`. Point local dependencies and Tailwind source paths at you
 The [component provenance register](docs/component-provenance.md) links each documented design influence or
 adaptation to its original source and Sigrid implementation. The [third-party notices](THIRD_PARTY.md) record
 versions and licences.
+
+## Font System
+
+Instrument Sans is the shared interface default. The stylesheet uses weight 400 for body text and weight 500 for
+titles. `Prose` uses the interface face at 16px with 28px line spacing, and code uses the platform monospace stack.
+`styles.css` includes the bundled faces. When compiling Tailwind, import `@acaprino/sigrid/fonts.css` alongside the
+theme stylesheet to load the faces locally. Instrument Sans includes normal and italic for Latin and extended Latin.
+Inter and the system stack supply missing glyphs.
+
+`applyFont(el, 'plex')` selects the bundled IBM Plex Sans. `applyFont(el, 'system')` uses the platform font.
+`applyFont(el, DEFAULT_FONT)` clears that scope's override. `applyHeadingFont(el, 'serif', 400)` sets the title face
+and weight for that scope. Load the chosen face locally if it is outside the bundled families. Passing `null` to
+`applyHeadingFont` restores the inherited heading role. See **Foundations → Typography** in the showcase.
 
 ## Density
 
@@ -366,7 +377,9 @@ coupling to notices or platform APIs:
   deletions, refusals, undo, step and gesture thresholds, and feedback cues. Select any of the built-in Web Audio sounds
   for an event with `sounds={{ toggle: 'felt-click', detent: null }}`. A missing entry uses the event's default, and
   `null` mutes that event. Switches and checkboxes emit toggle feedback on user activation. Sounds are rate-limited and
-  respect tab visibility and reduced motion.
+  respect tab visibility and reduced motion. To keep sound under reduced motion, pass `respectReducedMotion={false}` to
+  both `InteractionSound` and `SoundSettings`. A `createContext` factory returns a context the app owns: Sigrid never
+  closes it, so return the same instance on every call.
   In your Look settings, use `SoundSettings` and `useKeptSound(storageKey)` from `@acaprino/sigrid/assemblies` to let people
   audition sounds, set the volume and configure each event. Pass the kept value to both `<SoundSettings value={sound} onChange={setSound} text={text} />`
   and `<InteractionSound {...sound} />`. The [settings example](agents/examples/settings.tsx) runs at `/settings.html`
@@ -374,7 +387,8 @@ coupling to notices or platform APIs:
   panel. The panel keeps settings for that demo and lets you audition each assignment or try it on the live controls.
   To use recordings in an app, pass the same `samples` map to `InteractionSound` and `SoundSettings`. Its seven
   keys are `commit`, `toggle`, `delete`, `reject`, `undo`, `detent` and `cue`; the values are URLs to app-hosted
-  audio. This set supplies both previews and live playback. Previously saved Felt assignments resolve to the equivalent
+  audio. This set supplies both previews and live playback. An enabled `InteractionSound` fetches the set ahead of the
+  first sound, and a URL that fails is not requested again for 30 seconds. Previously saved Felt assignments resolve to the equivalent
   recordings. In a local checkout with the starter WAVs in `sounds/starter`, Vite serves them for the showcase's
   development and preview commands. The [sound provenance](docs/component-provenance.md#interaction-sounds) records the source files and processing.
 - **Typed command & cue registries (`SigridCommands`, `SigridCues`) and `command-with-onclick` lint**: optionally augment
@@ -642,6 +656,25 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   (`onRemove`); one button pauses and resumes (`onPause`, `onResume`); a step that failed is retried from there
   (`onRetry`). The app holds the run as data (`steps`, `queue`, `status`, the time written out in `elapsed`) and
   moves a note the agent took from `queue` into that step's `notes`, with the same `id`.
+- `AudioPlayer`, `Transcript` and `Dictation` (`/assemblies`) are sound and speech. `AudioPlayer` plays one recording
+  (`src`, a `label`, and a `title` with its `subtitle` for a heading) on a card of its own, or with `plain` inside
+  another: its wave is the track and a slider, filled as it plays; it takes `peaks` or works them out from
+  the file, says where it is with `onTimeChange` and is sent to a second through its `ref` (`seek`). `Transcript`
+  shows the same conversation as `segments` (a `start` in seconds, a `speaker`, the `text`) with its `speakers`: with
+  `time` the passage spoken now is marked and kept in sight, and with `onSeek` each stamp goes there. `Dictation`
+  shows the words as they are spoken (`text` settled, `interim` still changing), with the microphone, the voice as a
+  wave (`levels`) and the time (`elapsed`); `useDictation()` gives it the browser's microphone and speech recognition,
+  and an app with its own transcription passes the same props. `Waveform` (`/primitives`) is the wave on its own.
+
+```tsx
+const player = useRef<AudioPlayerHandle>(null)
+const [time, setTime] = useState(0)
+
+<AudioPlayer ref={player} src={call.url} label="Call with Maya" title="Call with Maya" subtitle="12 May" onTimeChange={setTime} />
+<Transcript label="Transcript of the call" segments={call.segments} speakers={call.speakers} time={time} onSeek={(seconds) => player.current?.seek(seconds, true)} />
+
+<Dictation {...useDictation({ lang: 'it-IT' })} placeholder="Press the microphone and speak" />
+```
 
 ```tsx
 <Column fill gap="md">
@@ -824,7 +857,7 @@ list below goes by what a part is for, and names parts of every level):
   Markdown as data, drop payloads, media queries and overlay layers.
 - `/primitives`: `Button`, `Input`, `Textarea`, `Checkbox`, `Select`, `Switch`, `Slider`, `RadioGroup*`,
   `ToggleGroup*`, `Tabs*`, `Sheet*`, `DialogRoot`/`Dialog*` parts, `DropdownMenu*`, `Popover*`, `Tooltip`, `Kbd`,
-  `Badge`, `Count`, `Avatar`, `Logo`, `Progress*`, `Table*`, `Card`, `Heading`, `Dot`, `Separator`, `Thumbnail`, `Icon`, and
+  `Badge`, `Count`, `LevelMeter`, `Waveform`, `Avatar`, `Logo`, `Progress*`, `Table*`, `Card`, `Heading`, `Dot`, `Separator`, `Thumbnail`, `Icon`, and
   the layout parts (`Column`, `Cluster`, `Split`, `Grid`, `Cell`, `Spacer`, `Section`, `ScrollArea`, `Page`, `Text`).
 - `/components`: `FormField`, `InputGroup*`, `SearchField`, `Combobox`, `Calendar`, `DateField` and its kin,
   `DurationField`, `ChipsInput`, `Swatches`, `CopyButton`, `Disclosure`, `Note`, `Empty`, `Steps`, `ItemList`/`ItemRow`,
@@ -834,7 +867,7 @@ list below goes by what a part is for, and names parts of every level):
   `DrawerButton`, `NavList`/`NavItem`, `Panel`, `ContentSplit`, `SplitPane`.
 - `/assemblies`: `CommandPalette`, `CommandsProvider` and `KeyHints`, `useSchemeCommands`, `AuthForm`, `Wizard`,
   `Lightbox`, `Chat`, `Conversation`,
-  `PromptInput`, `AgentSteering`, `SwipeDeck`, `Tree`, `Workspace` and its tree operations, `AttachmentsSection`, `AttachmentViewer`, the look settings, `ThemeGallery`,
+  `PromptInput`, `AgentSteering`, `AudioPlayer`, `Transcript`, `Dictation` and `useDictation`, `SwipeDeck`, `Tree`, `Workspace` and its tree operations, `AttachmentsSection`, `AttachmentViewer`, the look settings, `ThemeGallery`,
   `ColorMatch`.
 
 What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Textarea`,
@@ -1475,3 +1508,4 @@ to `chrome` or `msedge`.
 
 An app's product package bundles the toolkit from this `dist` (its build and tests can rebuild it when the sources are
 newer), and the app builds both before its own build.
+

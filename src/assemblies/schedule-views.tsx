@@ -150,7 +150,7 @@ export function MonthView<T extends ScheduleEvent>({
         </div>
         <div data-slot="schedule-month-agenda" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-ink">{fmt.fullDay.format(dateToLocalDate(anchor))}</h3>
+            <h3 className="text-sm font-heading text-ink">{fmt.fullDay.format(dateToLocalDate(anchor))}</h3>
             {onSlotSelect ? (
               <Button size="xs" variant="outline" onClick={() => onSlotSelect({ date: anchor, allDay: true })}>
                 <Icon name="plus" className="size-3.5" />
@@ -192,7 +192,7 @@ export function MonthView<T extends ScheduleEvent>({
             key={week.dates[0]}
             role="row"
             data-slot="schedule-month-week"
-            className="relative flex min-h-28 flex-1 flex-col border-b border-line last:border-b-0"
+            className="relative flex min-h-28 shrink-0 grow basis-auto flex-col border-b border-line last:border-b-0"
           >
             {/* Background day columns: borders, drop targets, click-to-add slots */}
             <div className="pointer-events-none absolute inset-0 grid grid-cols-7">

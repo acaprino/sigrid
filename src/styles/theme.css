@@ -56,16 +56,32 @@
      title of two lines set as loose as the body reads as two titles. */
   --text-lg: 1.125rem;
   --text-lg--line-height: calc(1.5 / 1.125);
+  --text-lg--letter-spacing: -0.011em;
   --text-xl: 1.25rem;
   --text-xl--line-height: calc(1.5 / 1.25);
+  --text-xl--letter-spacing: -0.016em;
   --text-2xl: 1.5rem;
   --text-2xl--line-height: calc(1.75 / 1.5);
-  --text-2xl--letter-spacing: -0.02em;
+  --text-2xl--letter-spacing: -0.021em;
+  /* The reading scale: the two steps above a page's title, for a page that is read whole (an article, a page of a
+     wiki). The name of an article is `4xl` (40px/44px) where there is room and `3xl` (30px/36px) in a narrow place;
+     `3xl` is also the first heading inside a large `Prose`. Each step is at least a fifth above the one before
+     (24, 30, 40), so two can never be taken for each other; tighter the larger, as the titles above. An interface
+     never uses them: its titles stop at `2xl`. */
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: calc(2.25 / 1.875);
+  --text-3xl--letter-spacing: -0.022em;
+  --text-4xl: 2.5rem;
+  --text-4xl--line-height: calc(2.75 / 2.5);
+  --text-4xl--letter-spacing: -0.028em;
 
-  /* Two of the three font roles of DESIGN.md (the titles' is `font-heading`, below): the interface (`font-sans`) and inline code in notes (`font-mono`, the system's
-     monospace faces: DESIGN.md `code-sm`). */
-  --font-sans: "IBM Plex Sans", "Inter", system-ui, sans-serif;
+  /* Shared type for the interface, headings, prose and code. */
+  --font-sans: "Instrument Sans", "Inter", system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --leading-reading: 1.75;
 
   /* `md:` is the point where the sidebar stops being a drawer. */
   --breakpoint-md: 860px;
@@ -698,6 +714,9 @@
     user-select: none;
     cursor: default;
   }
+  :where([data-font]) {
+    font-family: var(--font-sans);
+  }
   /* Content, not interface: fields, notes, titles of the user's things, comments. `data-selectable` marks a piece of
      content that is not a field. */
   input,
@@ -785,14 +804,13 @@
    writes, so before the script sets the choice (and in tests) nothing changes; `test/themes.test.ts` checks that
    each one is used here or in @theme. */
 
-/* Icons: the theme's stroke and caps. Only those with the default stroke (2): an icon with a deliberately chosen stroke
-   (the check mark, the big "+") keeps it. Non-scaling strokes keep stroke weight uniform across 12px–24px slots. */
-svg[data-glyph][stroke-width="2"] {
+/* The interface outline pairs with the shared text roles. Standard glyphs keep the same stroke across icon sizes. */
+svg[data-glyph=""] {
   stroke-width: var(--icon-stroke, 1.5);
   stroke-linecap: var(--icon-cap, round);
   stroke-linejoin: var(--icon-join, round);
 }
-svg[data-glyph][stroke-width="2"] path {
+svg[data-glyph=""] path {
   vector-effect: non-scaling-stroke;
 }
 /* Directional icons mirror under RTL (`dir="ltr"` subtrees like Lightbox/SwipeDeck keep physical arrows; `Tabs` handles its own local strip direction; rotated chevrons stay unmirrored until call sites invert rotation). */
@@ -1233,6 +1251,10 @@ svg[data-glyph][stroke-width="2"] path {
   }
   /* A live level (`LevelMeter`): each bar eases to its new height in the time of a press, following the data. */
   [data-slot="level-meter"][data-live] > [data-slot="level-bar"] {
+    transition: scale var(--motion-t-live) var(--motion-ease-move);
+  }
+  /* The halo behind the microphone of a `Dictation`: it eases to the size of the newest level, following the voice. */
+  [data-slot="dictation-halo"][data-live] {
     transition: scale var(--motion-t-live) var(--motion-ease-move);
   }
   /* A row added to a moving list (`ItemList animated`) once it is shown comes in: it fades and comes down 4px. The
@@ -2266,7 +2288,7 @@ svg[data-glyph][stroke-width="2"] path {
   }
   :focus-visible {
     outline: 2px solid Highlight;
-    outline-offset: 2px;
+    outline-offset: var(--sigrid-focus-offset, 2px);
   }
   /* Elevated surfaces rely on box-shadow rings that forced-colors strips: draw a 1px system border instead. */
   :is(
@@ -2283,6 +2305,8 @@ svg[data-glyph][stroke-width="2"] path {
     [data-slot="metric"][data-variant="raised"],
     [data-slot="permission-request"][data-state="asking"],
     [data-slot="board-card"],
+    [data-slot="audio-player"][data-surface="raised"],
+    [data-slot="dictation"],
     [data-slot="swipe-deck-card"],
     [data-slot="card-carousel-card"],
     [data-slot="chart-tooltip"],
@@ -2353,9 +2377,10 @@ svg[data-glyph][stroke-width="2"] path {
    work area's own surface: where the palette states the work area's glass (`--glass-sheet`, which the engine writes for
    a glass theme only) the tab paints that glass too, as the work area does (above); elsewhere it is the paper its class
    already paints. Under the same gate as glass, and outside the layers, to win over that class as the work area's rule
-   does. Its corners into the sheet are not drawn under glass (the tab's own classes): two thin layers would show a seam. */
+   does. Its corners into the sheet are not drawn under glass (the tab's own classes): two thin layers would show a seam.
+   A tab cut from a panel that floats (`surface="raised"`) keeps that panel's surface, which is no part of the work area. */
 @media (forced-colors: none) and (prefers-reduced-transparency: no-preference) {
-  [data-slot="document-tabs"][data-appearance="attached"] [data-slot="document-tab"][data-selected] {
+  [data-slot="document-tabs"][data-appearance="attached"]:not([data-surface="raised"]) [data-slot="document-tab"][data-selected] {
     background-color: var(--glass-sheet, var(--color-paper));
   }
 }
@@ -2421,12 +2446,10 @@ svg[data-glyph][stroke-width="2"] path {
   }
 }
 
-/* The titles' font role (DESIGN.md: three font roles), written by `applyHeadingFont` on an element. Unset, a title is
-   the interface font at 600, as before the role. Read where it is used, not declared in `@theme`, so a font put on an
-   element reaches the titles inside it. */
+/* Read overrides at each title so applyHeadingFont can set the role for a whole region. */
 @utility font-heading {
   font-family: var(--font-heading, var(--font-sans));
-  font-weight: var(--font-heading-weight, 600);
+  font-weight: var(--font-heading-weight, 500);
 }
 
 /* The system's font as the interface font (`SYSTEM_FONT`, written by `applyFont` as `data-font`): the monospace of

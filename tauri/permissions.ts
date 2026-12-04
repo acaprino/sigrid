@@ -28,4 +28,6 @@ export const TAURI_PERMISSIONS = {
   backNavigation: ['core:app:allow-register-listener', 'core:app:allow-remove-listener', 'core:app:allow-exit'],
   /** Default calls of `useHaptics`. Requires the native haptics plugin. */
   haptics: ['haptics:allow-selection-feedback', 'haptics:allow-impact-feedback', 'haptics:allow-notification-feedback'],
-} as const satisfies Record<string, readonly (`core:${string}` | `haptics:${string}`)[]>
+  /** `createNativeDialogs`: the message and the question, and the open and save pickers. Requires the native dialog plugin. */
+  dialogs: ['dialog:allow-message', 'dialog:allow-open', 'dialog:allow-save'],
+} as const satisfies Record<string, readonly (`core:${string}` | `haptics:${string}` | `dialog:${string}`)[]>

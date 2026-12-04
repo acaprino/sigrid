@@ -53,7 +53,7 @@ import { createSortedRowModel, rowSortingFeature, tableFeatures, useTable, type 
 import { defaultRangeExtractor, useVirtualizer, type Range } from '@tanstack/react-virtual'
 import { ArrowDown, ArrowUp } from '../internal/sigrid-icons'
 import { Icon } from '../icons'
-import { FOCUS_RING } from '../lib/focus'
+import { FOCUS_RING, FOCUS_RING_INSET } from '../lib/focus'
 import { useMergedRef } from '../lib/refs'
 import { cn } from '../lib/utils'
 import { useWords } from '../words'
@@ -573,7 +573,7 @@ function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSort
                     data-slot="table-sort"
                     aria-label={words.table.sortBy(columnName(column))}
                     onClick={() => setSort(nextSort(sorted, column.id))}
-                    className={cn('-mx-1 inline-flex items-center gap-1 rounded-md px-1 py-0.5 text-2xs font-medium pointer-coarse:min-h-11 hover:text-ink active:bg-ink/6 active:text-ink', direction !== 'none' && 'text-ink', column.align === 'end' && 'flex-row-reverse', FOCUS_RING)}
+                    className={cn('-mx-1 inline-flex items-center gap-1 rounded-md px-1 py-0.5 text-2xs font-medium pointer-coarse:min-h-11 hover:text-ink active:bg-ink/6 active:text-ink', direction !== 'none' && 'text-ink', column.align === 'end' && 'flex-row-reverse', FOCUS_RING_INSET)}
                   >
                     {column.header}
                     {/* The arrow keeps its room when the column is not the one sorted by, so the headings do not shift. */}

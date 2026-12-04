@@ -263,7 +263,7 @@ function Section({ title, level = 2, icon, end, gap = "sm", children, ...props }
         <span aria-hidden="true" data-slot="section-icon" className="inline-flex size-4 shrink-0 items-center justify-center text-ink-mute [&_svg]:size-4">
           {icon}
         </span>
-        <Heading id={id} className={cn("min-w-0 flex-1 truncate font-semibold text-ink", level === 2 ? "text-lg" : "text-base")}>
+        <Heading id={id} className={cn("min-w-0 flex-1 truncate font-heading text-ink", level === 2 ? "text-lg" : "text-base")}>
           {title}
         </Heading>
         {end}

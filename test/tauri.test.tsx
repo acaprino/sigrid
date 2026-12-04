@@ -5,6 +5,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import { WindowControls } from '../src/layout'
 import { Dialog } from '../src/components/Dialog'
 import {
+  createNativeDialogs,
   createZoom,
   useBackNavigation,
   useHaptics,
@@ -222,5 +223,30 @@ describe('mobile haptics (useHaptics)', () => {
     send?.({ kind: 'commit', tone: 'commit', source: 'program' })
     for (let i = 0; i < 10; i += 1) send?.({ kind: 'detent', tone: 'detent', source: 'pointer' })
     expect(invoke).toHaveBeenCalledExactlyOnceWith('plugin:haptics|selection_feedback')
+  })
+})
+
+describe('native dialogs (createNativeDialogs)', () => {
+  test('a question is yes only for its verb, a picker answers paths, and a refused call answers as cancelled', async () => {
+    const answers: unknown[] = ['Reload the file', 'Cancel', '/home/a.txt', ['/home/a.txt', 7], null]
+    const invoke = vi.fn(async () => answers.shift())
+    const onError = vi.fn()
+    const dialogs = createNativeDialogs({ api: { invoke }, onError })
+    expect(await dialogs.ask('The file changed on disk.', { confirmLabel: 'Reload the file', kind: 'warning' })).toBe(true)
+    expect(invoke).toHaveBeenLastCalledWith('plugin:dialog|message', {
+      message: 'The file changed on disk.',
+      title: undefined,
+      kind: 'warning',
+      buttons: { OkCancelCustom: ['Reload the file', 'Cancel'] },
+    })
+    expect(await dialogs.ask('The file changed on disk.', { confirmLabel: 'Reload the file' })).toBe(false)
+    expect(await dialogs.open({ filters: [{ name: 'Text', extensions: ['txt'] }] })).toEqual(['/home/a.txt'])
+    expect(invoke).toHaveBeenLastCalledWith('plugin:dialog|open', { options: { filters: [{ name: 'Text', extensions: ['txt'] }] } })
+    expect(await dialogs.open({ multiple: true })).toEqual(['/home/a.txt'])
+    expect(await dialogs.save()).toBeNull()
+    const refusal = new Error('dialog.message not allowed')
+    invoke.mockRejectedValueOnce(refusal)
+    expect(await dialogs.ask('Leave?', { confirmLabel: 'Leave' })).toBe(false)
+    expect(onError).toHaveBeenCalledExactlyOnceWith('dialog', refusal)
   })
 })

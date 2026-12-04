@@ -449,9 +449,14 @@ licence is the one in the package's own folder in `node_modules`.
 The woff2 files under `src/styles/fonts/` come with the package, unmodified (`src/styles/fonts.css` loads them). The
 copyright and the licence below are the ones written in the files' own name table.
 
+- **Instrument Sans** v4 (**SIL Open Font License 1.1**, Copyright 2022 The Instrument Sans Project Authors):
+  Latin and extended Latin variable WOFF2 files in normal and italic, from
+  [`@fontsource-variable/instrument-sans` 5.3.0](https://www.npmjs.com/package/@fontsource-variable/instrument-sans/v/5.3.0).
+  Sigrid exposes weights 400–600 and uses this face by default. The [full licence](src/styles/fonts/instrument-sans-OFL.txt)
+  ships with the files.
 - **IBM Plex Sans** 3.201 (**SIL Open Font License 1.1**, Copyright 2019 IBM Corp.): the
   Latin and extended Latin files of `@fontsource/ibm-plex-sans` 5.2, weights 400, 500 and 600
-  (`ibm-plex-sans-latin-*.woff2`, `ibm-plex-sans-latin-ext-*.woff2`). The default font of the interface.
+  (`ibm-plex-sans-latin-*.woff2`, `ibm-plex-sans-latin-ext-*.woff2`). Available through `applyFont(el, 'plex')`.
 - **Inter** 4.001 (**SIL Open Font License 1.1**, Copyright 2016 The Inter Project Authors, https://github.com/rsms/inter):
   `inter-0.woff2` to `inter-6.woff2`, at the same three weights. The fallback in every stack, for the glyphs outside
   Latin.

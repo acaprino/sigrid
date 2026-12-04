@@ -34,6 +34,11 @@ through `Icon`), the same in every app, and the user does not choose another.
 - The shell in Xiox's style (the window and its title bar, the frame, the commands, the look) is Imago's, which is built
   with Sigrid: Shinatama, Daodan, Muro, Mukade and Xiox stand on it and bring only their screens. Sigrid knows no app.
   Ethel and Qamille use Sigrid without Imago and keep its look.
+- Where Sigrid or Imago has already decided something, that decision holds (the owner's rule of 2026-12-04). Other
+  design systems are a reference only where there is no decision, and then for one thing: shadcn/ui is the target for
+  cleanliness and polish (light edges, quiet secondary text, room around things). Touch as little as possible. Nothing
+  taken from the web replaces what was made for a native app: the corners, the heights and touch targets, the type
+  scale, the default font, and every movement, action and gesture stay Sigrid's.
 
 ## Read before you write
 
@@ -124,7 +129,9 @@ starter's `App.tsx` has the whole of it running.
    ground). Lay a region out inside with `Panel`.
    In a Tauri app (desktop and mobile), take host detection, native markers, back navigation, haptics, the drag
    attribute and the window's buttons from `@acaprino/sigrid/tauri` (`readHost`, `readPlatform`, `useNativeHost`,
-   `useBackNavigation`, `useHaptics`, `DRAG_REGION`, `useWindowControls`); it is page side only, and the native
+   `useBackNavigation`, `useHaptics`, `DRAG_REGION`, `useWindowControls`), and the system's own windows for a message,
+   a simple question and files with `createNativeDialogs` (forms and irreversible questions stay `Dialog` and
+   `ConfirmDialog`); it is page side only, and the native
    skeleton is the tauri-app-builder plugin's.
 2. Take every control from the toolkit, each from the entry of its level: `@acaprino/sigrid/primitives`,
    `/components`, `/layout` (the frame) and `/assemblies`; the main entry, `@acaprino/sigrid`, holds what does not
@@ -237,13 +244,13 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
   engine through the tokens. A colour the user gave to a thing (a project, a label) is an 8px dot, never a fill (R10). A colour the app
   itself gives to a part goes through that part's `color` prop (the owner's rule of 2026-12-02; `Button`,
   `Badge`, `Checkbox`, `Switch`, `RadioGroup`, `Slider`, `Progress`, `ProgressRing`, `ProgressSegments`, `LevelMeter`,
-  `Sparkline` and `Steps` take it), never through a class or a style.
+  `Waveform`, `AudioPlayer`, `Dictation`, `Sparkline` and `Steps` take it), never through a class or a style.
 - Radii 2, 4 and 6px through the tokens (a theme may choose the rounder `soft` 4/6/10 or `round` 6/10/14); a 4px spacing grid; text sizes 12, 13, 14, 16, 18, 20 and 24px; weights
   400, 500 and 600; icons 16 or 14px (R7).
 - No gradient, no blur, no emoji in the interface, no decorative icon, no animation that loops. Glass is only a
   theme's `material: 'glass'` (the window's own material behind the page's ground), never drawn by a part.
-- Motion only after a gesture, or following live data the app shows (a `Count` with `rolling`, a `LevelMeter`, the
-  new rows of an animated `ItemList`), and only when the app turned it on (`animated`, or `MotionProvider`); never a
+- Motion only after a gesture, or following live data the app shows (a `Count` with `rolling`, a `LevelMeter`, a live
+  `Waveform`, the wave and the halo of a `Dictation`, the new rows of an animated `ItemList`), and only when the app turned it on (`animated`, or `MotionProvider`); never a
   loop; everything works with it off. How it moves is the app's choice, once for the whole page: the curve (`fluent` at first, or
   `ease-in-out`, `ease`, `ease-in`, `ease-out`) and the pace, with `applyMotionFeel` or `MotionProvider`'s `ease` and
   `pace`. No part writes a time, a distance, a scale or a curve of its own: every movement is named in the registry
@@ -256,8 +263,19 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
   What appears, leaves or changes colour stays on the short tweens. An app offers the person's choice with
   `MotionChoice` (a preset, each movement, each behaviour), kept with `useKeptMotion` and `applyKeptMotion`: it draws
   no motion switch of its own.
+- Sound and speech are the toolkit's parts, never a player or a recorder of the app's own (`/assemblies`): a recording
+  is an `AudioPlayer` (a card of its own, or `plain` inside a `Card` or a message), what was said is a `Transcript`
+  (the app gives it a height; the player's `onTimeChange` is its `time`, and its `onSeek` calls the player's `seek`),
+  and words spoken instead of typed are a `Dictation`. `Dictation` listens to nothing itself: spread `useDictation()`
+  into it for the browser's microphone and speech recognition, or pass `listening`, `levels`, `text` and `interim`
+  from the app's own transcription where the browser has none (`supported.speech` is false in many embedded
+  windows). Its button is `outline`, and solid (`primary`) only where dictating is the screen's one action (R3). A
+  speaker's colour is a dot beside the name, never a fill (R10). The waves move only with motion on: the words, the
+  state and the time always say what is going on.
 - Every navigation row, section heading and menu entry has an icon from `Icon`, by one of Sigrid's names, and an
-  empty slot where there is none (R6). The logo of a service, a framework or a library is content, not an icon: it is
+  empty slot where there is none (R6). Check the icon and label together at their rendered size. Use the component's
+  text role and the shared stroke. Correct optical weight in Sigrid's set so the same icon works across apps.
+  The logo of a service, a framework or a library is content, not an icon: it is
   a `Logo` (or the `image` of a `TreeNode` or a `GraphNode`), with one of Sigrid's icons as its fallback, and never
   stands for an action or a kind of thing.
 - An app never looks for a part by its attributes (`document.querySelector('[data-slot=…]')`, `[role="treeitem"]`) and
@@ -286,6 +304,13 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
   or a `MarkdownBlocks variant="article"`, with an `OnThisPage` in the inspector (`docs/patterns.md`, «A page of
   reading»). Inside `Prose` the text is bare written elements, the one place they are written. The compact scale of
   rows, notes and messages is not for a page of reading.
+- A page that is the whole screen of reading (an article, a page of a wiki, of a handbook) is a `ReadingLayout`
+  (`@acaprino/sigrid/layout`): `header` an `ArticleHeader` (kicker, name, lead, one line of facts), the text a
+  `Prose size="lg"` or a `MarkdownBlocks variant="article" size="lg"`, `index` an `OnThisPage`, `aside` an `Infobox`
+  and the pages that link here, `footer` the `Footnotes` and a `PageTurn`. In the flow a sentence said again is a
+  `PullQuote`, a callout a `Note`, text that is consulted a `TextColumns`, a note's mark a `FootnoteRef`. Do not set
+  a title larger than `Heading size="page"` by hand: the reading scale (`text-3xl`, `text-4xl`) is `ArticleHeader`'s
+  and the large `Prose`'s alone. The showcase's Almanac is a whole wiki made so.
 - A height is the host's, never a guess: no `100vh`, `h-screen` or `h-dvh` around `AppShell` (it is as tall as what
   is seen, and keeps clear of the notch and the gesture bar by itself); a screen that must fit is `Page fit`, whose
   body gives way, never the document. Nothing is sized with the live `env(safe-area-inset-bottom)`: room at the foot

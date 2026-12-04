@@ -1,0 +1,202 @@
+// Voice and audio: a recording played with its transcript beside it, a dictation with the browser's microphone and one
+// with a sample voice, and the wave on its own. The recording is made here, in the page: tones where the sample
+// speakers talk and silence between them, so the showcase carries no audio file.
+import * as React from 'react'
+import { AudioPlayer, type AudioPlayerHandle, Dictation, Transcript, type TranscriptSegment, type TranscriptSpeaker, useDictation } from '../src/assemblies'
+import { CopyButton } from '../src/components'
+import { Button, Card, Separator, Waveform } from '../src/primitives'
+import { Cell, Row, Section } from './parts'
+
+const SPEAKERS: readonly TranscriptSpeaker[] = [
+  { id: 'maya', name: 'Maya' },
+  { id: 'atlas', name: 'Atlas' },
+]
+
+const CALL: readonly TranscriptSegment[] = [
+  { id: 's1', start: 0, speaker: 'maya', text: 'Hi, I was charged twice for the renewal this month.' },
+  { id: 's2', start: 4, speaker: 'atlas', text: 'Let me look at the account. One moment.' },
+  { id: 's3', start: 7, speaker: 'atlas', text: 'I see it: the renewal ran before the switch to the yearly plan was applied.' },
+  { id: 's4', start: 12, speaker: 'maya', text: 'So one of the two is a mistake?' },
+  { id: 's5', start: 15, speaker: 'atlas', text: 'Yes. I have refunded the monthly charge; it reaches your card in three to five days.' },
+  { id: 's6', start: 21, speaker: 'maya', text: 'Thanks. I think April was charged twice too.' },
+  { id: 's7', start: 25, speaker: 'atlas', text: 'April shows one charge and one pending hold, which was released on the fourth.' },
+  { id: 's8', start: 31, speaker: 'maya', text: 'Good. That is all I needed.' },
+]
+const CALL_SECONDS = 34
+
+/** A WAV of the sample call: a tone per speaker while they talk, loud and soft as syllables are, silence between. */
+function sampleCall(): Blob {
+  const rate = 8000
+  const samples = new Int16Array(rate * CALL_SECONDS)
+  CALL.forEach((segment, at) => {
+    const until = (CALL[at + 1]?.start ?? CALL_SECONDS) - 0.6
+    const pitch = segment.speaker === 'maya' ? 220 : 150
+    for (let i = Math.floor(segment.start * rate); i < until * rate; i++) {
+      const t = i / rate
+      // Syllables: a slow swell, never the same twice in a passage.
+      const swell = Math.abs(Math.sin(t * 9.1 + at)) * (0.55 + 0.45 * Math.sin(t * 2.3 + at * 1.7))
+      samples[i] = Math.round(Math.sin(2 * Math.PI * pitch * t) * swell * 9000)
+    }
+  })
+  const header = new DataView(new ArrayBuffer(44))
+  const ascii = (at: number, text: string) => [...text].forEach((letter, i) => header.setUint8(at + i, letter.charCodeAt(0)))
+  ascii(0, 'RIFF')
+  header.setUint32(4, 36 + samples.byteLength, true)
+  ascii(8, 'WAVEfmt ')
+  header.setUint32(16, 16, true)
+  header.setUint16(20, 1, true)
+  header.setUint16(22, 1, true)
+  header.setUint32(24, rate, true)
+  header.setUint32(28, rate * 2, true)
+  header.setUint16(32, 2, true)
+  header.setUint16(34, 16, true)
+  ascii(36, 'data')
+  header.setUint32(40, samples.byteLength, true)
+  return new Blob([header, samples], { type: 'audio/wav' })
+}
+
+/** A recording and its transcript: the player says where it is, a stamp sends it there. */
+function Recording({ animated }: { animated: boolean }) {
+  const [src, setSrc] = React.useState<string | null>(null)
+  const [time, setTime] = React.useState(0)
+  const player = React.useRef<AudioPlayerHandle>(null)
+  React.useEffect(() => {
+    const url = URL.createObjectURL(sampleCall())
+    setSrc(url)
+    return () => URL.revokeObjectURL(url)
+  }, [])
+  return (
+    <div className="w-full">
+      <div className="max-w-xl">
+      {/* One card for the whole session: the player without a surface of its own, a hairline, the transcript. */}
+      <Card pad="lg" gap="md">
+        {src === null ? null : <AudioPlayer plain ref={player} src={src} label="Call about the renewal" title="Call about the renewal" subtitle="Maya and Atlas · 12 May" duration={CALL_SECONDS} onTimeChange={setTime} animated={animated} />}
+        <Separator />
+        <div className="flex h-72 min-h-0 flex-col">
+          <Transcript label="Transcript of the call" segments={CALL} speakers={SPEAKERS} time={time} onSeek={(seconds) => player.current?.seek(seconds, true)} />
+        </div>
+      </Card>
+      </div>
+    </div>
+  )
+}
+
+/** A player alone, without a heading: the card of a voice note. */
+function VoiceNote({ animated }: { animated: boolean }) {
+  const [src, setSrc] = React.useState<string | null>(null)
+  React.useEffect(() => {
+    const url = URL.createObjectURL(sampleCall())
+    setSrc(url)
+    return () => URL.revokeObjectURL(url)
+  }, [])
+  return src === null ? null : <AudioPlayer src={src} label="Voice note" duration={CALL_SECONDS} animated={animated} />
+}
+
+/** The browser's own microphone and speech recognition. */
+function LiveDictation({ animated }: { animated: boolean }) {
+  const dictation = useDictation()
+  return (
+    <div className="w-full">
+      <div className="max-w-xl">
+      <Dictation
+        {...dictation}
+        animated={animated}
+        placeholder={dictation.supported.speech ? 'Press the microphone and speak' : 'Press the microphone: this browser shows the voice, and an app adds its own transcription'}
+        actions={
+          <>
+            <CopyButton variant="ghost" size="icon-sm" value={dictation.text} disabled={dictation.text === ''} />
+            <Button variant="ghost" size="sm" disabled={dictation.text === ''} onClick={dictation.reset}>
+              Clear
+            </Button>
+          </>
+        }
+      />
+      </div>
+    </div>
+  )
+}
+
+const SAMPLE_WORDS = 'Remind me to send the invoice to Acme on Friday, and book the room for the review next week.'.split(' ')
+
+/** The same field driven by a sample voice: what an app with its own transcription passes. */
+function SampleDictation({ animated }: { animated: boolean }) {
+  const [listening, setListening] = React.useState(false)
+  const [levels, setLevels] = React.useState<number[]>([])
+  const [said, setSaid] = React.useState(0)
+  const [ticks, setTicks] = React.useState(0)
+  React.useEffect(() => {
+    if (!listening) return
+    const timer = setInterval(() => {
+      setTicks((n) => {
+        const next = n + 1
+        // A level a tenth of a second, a word every four; the voice rests between phrases.
+        const speaking = Math.floor(next / 4) < SAMPLE_WORDS.length
+        setLevels((all) => [...all.slice(-95), speaking ? Math.abs(Math.sin(next * 0.9)) * (0.4 + 0.6 * Math.abs(Math.sin(next * 0.23))) : 0])
+        if (next % 4 === 0) setSaid((words) => Math.min(SAMPLE_WORDS.length, words + 1))
+        return next
+      })
+    }, 100)
+    return () => clearInterval(timer)
+  }, [listening])
+  // The last two words are still being heard; the ones before them have settled.
+  const settled = listening ? Math.max(0, said - 2) : said
+  return (
+    <div className="w-full">
+      <div className="max-w-xl">
+      <Dictation
+        listening={listening}
+        onStart={() => {
+          setLevels([])
+          setSaid(0)
+          setTicks(0)
+          setListening(true)
+        }}
+        onStop={() => setListening(false)}
+        text={SAMPLE_WORDS.slice(0, settled).join(' ')}
+        interim={SAMPLE_WORDS.slice(settled, said).join(' ')}
+        levels={levels}
+        elapsed={Math.floor(ticks / 10)}
+        label="Voice memo"
+        placeholder="Press the microphone to hear the sample"
+        animated={animated}
+      />
+      </div>
+    </div>
+  )
+}
+
+const WAVE = Array.from({ length: 120 }, (_, at) => (at % 30 > 22 ? 0 : Math.abs(Math.sin(at * 0.7)) * (0.35 + 0.65 * Math.abs(Math.sin(at * 0.13)))))
+
+export function Voice({ animated }: { animated: boolean }) {
+  return (
+    <Section id="voice" title="AudioPlayer, Transcript, Dictation, Waveform" unframed note="Sound and speech. AudioPlayer plays one recording: its wave is the track, filled in the accent as it plays, and a slider for the pointer and the keys. Transcript is the same conversation to read: the moment, the speaker and the words, with the passage spoken now marked and kept in sight; a stamp sends the player there. Dictation shows the words as they are spoken, settled in the ink and still changing in a quieter one, with the microphone, the voice as a wave and the time; useDictation gives it the browser's microphone and speech recognition, and an app with its own transcription passes the same props. Nothing loops: the waves move only with the sound.">
+      <Row label="a recording and its transcript">
+        <Recording animated={animated} />
+      </Row>
+      <Row label="Dictation with useDictation: the browser's microphone">
+        <LiveDictation animated={animated} />
+      </Row>
+      <Row label="Dictation from the app's own data (a sample voice)">
+        <SampleDictation animated={animated} />
+      </Row>
+      <Row label="AudioPlayer on its own: a voice note">
+        <div className="w-full">
+          <div className="max-w-sm">
+            <VoiceNote animated={animated} />
+          </div>
+        </div>
+      </Row>
+      <Row label="Waveform">
+        <Cell label="a recording, a third played" className="w-64">
+          <Waveform peaks={WAVE} label="Recording, a third played" progress={0.33} />
+        </Cell>
+        <Cell label="neutral, only to look at" className="w-64">
+          <Waveform peaks={WAVE} label="Recording" tone="neutral" />
+        </Cell>
+        <Cell label="large, in a colour of its own" className="w-64">
+          <Waveform peaks={WAVE} label="Recording in violet" size="lg" color="violet" />
+        </Cell>
+      </Row>
+    </Section>
+  )
+}

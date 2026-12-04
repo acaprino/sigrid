@@ -223,8 +223,8 @@ export function CodeViews() {
     >
       <Row label="editable, by file">
         <div data-sample="code" className="flex w-full max-w-4xl flex-col gap-3">
-          <Cluster>
-            <ToggleGroup aria-label="File" value={file} onValueChange={setFile}>
+          <Cluster wrap>
+            <ToggleGroup aria-label="File" value={file} onValueChange={setFile} className="max-w-full flex-wrap">
               {FILES.map((f) => (
                 <ToggleGroupItem key={f.id} value={f.id}>
                   {f.id}

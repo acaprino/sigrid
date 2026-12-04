@@ -12,8 +12,8 @@ export type FieldContextValue = {
   inRow?: boolean | undefined
   /** True when the enclosing `FieldGroup` is `variant="quiet"` (flush hairline rows without an outer raised card). */
   quietGroup?: boolean | undefined
-  /** `inline` aligns pickers cleanly to the end of the row; `stack` keeps full-width start alignment below the label. */
-  layout?: 'inline' | 'stack' | undefined
+  /** `inline` aligns pickers cleanly to the end of the row; `stack` keeps full-width start alignment below the label; `fill` keeps it beside the label. */
+  layout?: 'inline' | 'stack' | 'fill' | undefined
   /** True when `FieldRow` already displays a leading icon, letting controls such as `DateField` suppress their inner icon. */
   hasIcon?: boolean | undefined
 }

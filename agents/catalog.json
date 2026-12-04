@@ -744,7 +744,7 @@
         {
          "name": "createContext",
          "type": "(() => AudioContext | null)",
-         "doc": "Custom AudioContext factory (for tests or shared audio routing). Absent: lazy browser AudioContext singleton."
+         "doc": "Custom AudioContext factory (for tests or shared audio routing). Absent: lazy browser AudioContext singleton. The caller owns the context it returns: Sigrid never closes it. Return the same instance on every call."
         },
         {
          "name": "samples",
@@ -809,7 +809,7 @@
         {
          "name": "createContext",
          "type": "(() => AudioContext | null)",
-         "doc": "Custom AudioContext factory (for tests or shared audio routing). Absent: lazy browser AudioContext singleton."
+         "doc": "Custom AudioContext factory (for tests or shared audio routing). Absent: lazy browser AudioContext singleton. The caller owns the context it returns: Sigrid never closes it. Return the same instance on every call."
         },
         {
          "name": "samples",
@@ -2555,12 +2555,12 @@
       {
        "name": "applyFont",
        "call": "(el: HTMLElement, font: FontId) => void",
-       "doc": "Puts a font on an element: `--font-sans` (which `body` and the `font-sans` class use) and `data-font`. IBM Plex Sans, the default, removes both: the one from `@theme` applies."
+       "doc": "Puts a font on an element through `--font-sans` and `data-font`. The default clears the element's override. The first paint uses Instrument Sans from the stylesheet."
       },
       {
        "name": "applyHeadingFont",
        "call": "(el: HTMLElement, font: FontId | null, weight?: HeadingWeight) => void",
-       "doc": "Puts a font on the titles of an element (`Heading`, the `font-heading` class): `--font-heading`, its weight in `--font-heading-weight` and `data-font-heading`. `null`, the default, removes the three: the titles are in the interface font (`--font-sans`) at 600, so an app that names no heading font looks as before. A font that `fonts.css` does not ship falls back along its stack, the serif's to Georgia."
+       "doc": "Puts a font on the titles of an element (`Heading`, the `font-heading` class): `--font-heading`, its weight in `--font-heading-weight` and `data-font-heading`. Passing `null` clears the overrides so titles use the inherited heading role, which defaults to the interface font at 500. An explicit font can use 400, 500 or 600."
       },
       {
        "name": "applyTheme",
@@ -2869,6 +2869,24 @@
          "doc": "What `AgentSteering` says: an agent at work, steered with notes while it runs."
         },
         {
+         "name": "audio",
+         "type": "{ readonly play: string; readonly pause: string; readonly position: string; readonly timeOf: (now: string, total: string) => string; readonly speed: (rate: number) => string; }",
+         "required": true,
+         "doc": "What `AudioPlayer` says by itself."
+        },
+        {
+         "name": "dictation",
+         "type": "{ readonly label: string; readonly start: string; readonly stop: string; readonly listening: string; readonly level: string; readonly text: string; readonly denied: string; readonly noMicrophone: str…",
+         "required": true,
+         "doc": "What `Dictation` and `useDictation` say by themselves."
+        },
+        {
+         "name": "transcript",
+         "type": "{ readonly jump: (time: string, speaker?: string) => string; readonly speaker: (position: number) => string; }",
+         "required": true,
+         "doc": "What `Transcript` says by itself."
+        },
+        {
          "name": "deck",
          "type": "{ readonly left: (count: number) => string; readonly empty: string; }",
          "required": true
@@ -2930,6 +2948,11 @@
         {
          "name": "onThisPage",
          "type": "{ readonly label: string; readonly progress: string; }",
+         "required": true
+        },
+        {
+         "name": "article",
+         "type": "{ readonly notes: string; readonly back: (number: number) => string; readonly mark: (number: number) => string; readonly turn: string; readonly previous: string; readonly next: string; }",
          "required": true
         },
         {
@@ -3134,6 +3157,21 @@
          "doc": "What `AgentSteering` says: an agent at work, steered with notes while it runs."
         },
         {
+         "name": "audio",
+         "type": "Partial<{ readonly play: string; readonly pause: string; readonly position: string; readonly timeOf: (now: string, total: string) => string; readonly speed: (rate: number) => string; }>",
+         "doc": "What `AudioPlayer` says by itself."
+        },
+        {
+         "name": "dictation",
+         "type": "Partial<{ readonly label: string; readonly start: string; readonly stop: string; readonly listening: string; readonly level: string; readonly text: string; readonly denied: string; readonly noMicroph…",
+         "doc": "What `Dictation` and `useDictation` say by themselves."
+        },
+        {
+         "name": "transcript",
+         "type": "Partial<{ readonly jump: (time: string, speaker?: string) => string; readonly speaker: (position: number) => string; }>",
+         "doc": "What `Transcript` says by itself."
+        },
+        {
          "name": "deck",
          "type": "Partial<{ readonly left: (count: number) => string; readonly empty: string; }>"
         },
@@ -3184,6 +3222,10 @@
         {
          "name": "onThisPage",
          "type": "Partial<{ readonly label: string; readonly progress: string; }>"
+        },
+        {
+         "name": "article",
+         "type": "Partial<{ readonly notes: string; readonly back: (number: number) => string; readonly mark: (number: number) => string; readonly turn: string; readonly previous: string; readonly next: string; }>"
         },
         {
          "name": "checklist",
@@ -3691,6 +3733,11 @@
          "type": "boolean"
         },
         {
+         "name": "movable",
+         "type": "boolean",
+         "doc": "The person moves the window by its `DialogHeader` with the mouse or a pen, as a window of the system by its title bar. It stays whole inside the room of the dialog and opens at the centre again."
+        },
+        {
          "name": "animated",
          "type": "boolean",
          "doc": "Animate the window and backdrop together. Inherits the provider preference and respects reduced motion."
@@ -3721,6 +3768,7 @@
       },
       {
        "name": "DialogHeader",
+       "doc": "The title of the window, and with `DialogContent movable` the bar the person moves it by.",
        "passesOn": true
       },
       {
@@ -4024,7 +4072,7 @@
     },
     {
      "file": "src/primitives/heading.tsx",
-     "about": "The title of a part of a screen, at the size DESIGN.md gives it (Typography): a page 24px, a section 20px, a card 18px,\na small title 16px (a dialog, a message in a card), all in the ink and in the titles' font (`font-heading`: the\ninterface font at 600 unless the app names another with `applyHeadingFont`); or the small label over a group (12px,\nmedium, muted, always in the interface font: «Now», «In the stack»). The level of the element is the screen's outline, chosen apart from the size.\nAn icon before it (R6) sits in a muted 16px slot. It takes no class or style: an app that titles a part with it\nwrites none (the owner's rule of 2026-11-23). With `truncate` it is one line, cut where its place ends. A title of\nseveral lines is balanced (no word alone on the last one), and one that opens with a quotation mark hangs the mark\ninto the margin by half its width, so its edge reads straight (internal/hang.ts).",
+     "about": "The title of a part of a screen, at the size DESIGN.md gives it (Typography): a page 24px, a section 20px, a card 18px,\na small title 16px (a dialog, a message in a card), all in the ink and in the titles' font (`font-heading`: the\ninterface font at 500 unless the app sets an override with `applyHeadingFont`); or the small label over a group (12px,\nmedium, muted, always in the interface font: «Now», «In the stack»). The level of the element is the screen's outline, chosen apart from the size.\nAn icon before it (R6) sits in a muted 16px slot. It takes no class or style: an app that titles a part with it\nwrites none (the owner's rule of 2026-11-23). With `truncate` it is one line, cut where its place ends. A title of\nseveral lines is balanced (no word alone on the last one), and one that opens with a quotation mark hangs the mark\ninto the margin by half its width, so its edge reads straight (internal/hang.ts).",
      "components": [
       {
        "name": "Heading",
@@ -5432,7 +5480,7 @@
     },
     {
      "file": "src/primitives/switch.tsx",
-     "about": "Park UI (MIT) switch 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/switch.ts)\nFrom Park's `switch` recipe comes the form (its md size, its solid variant): a round 40x20px track and a round thumb\nof 16px (Park's 20px thumb at scale 0.8), 2px from the edge, that sits at the start when off and at the end when on.\nOurs: the track at rest is the `input` token (3:1 on every background, WCAG 1.4.11; Park's is its subtle gray) and\nthe track when on is the ink, as the checkbox's fill: the accent is kept for the primary action (R2). The thumb is\nraised just above the track with the smallest surface shadow. The hit area grows\nwith a pseudo-element, as the checkbox's: 28px on every pointer, 44px on a coarse one.\nBehaviour: Ark UI's Switch (a hidden checkbox with `role=\"switch\"` inside a `<label>`; Space toggles). Without\n`animated` the thumb changes place at once; with it (or under a `MotionProvider`) it slides in 100 ms, never with\n`prefers-reduced-motion`.",
+     "about": "Park UI (MIT) switch 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/switch.ts)\nFrom Park's `switch` recipe comes the form (its md size, its solid variant): a round 40x20px track and a round thumb\nof 16px (Park's 20px thumb at scale 0.8), 2px from the edge, that sits at the start when off and at the end when on.\nOurs: the track is one flat fill in both states, with no line around it, so off and on are the same shape and the\nthumb keeps the same 2px of track on every side: at rest the `input` token (3:1 on every background, WCAG 1.4.11;\nPark's is its subtle gray), when on the accent mark. The thumb is a flat disc on it, with no shadow: on a full fill a\nshadow reads as a smudge. Only a switch that is invalid has a line, the red one. The hit area grows\nwith a pseudo-element, as the checkbox's: 28px on every pointer, 44px on a coarse one.\nBehaviour: Ark UI's Switch (a hidden checkbox with `role=\"switch\"` inside a `<label>`; Space toggles). Without\n`animated` the thumb changes place at once; with it (or under a `MotionProvider`) it slides in 100 ms, never with\n`prefers-reduced-motion`.",
      "components": [
       {
        "name": "Switch",
@@ -5981,6 +6029,67 @@
       "TOOLTIP_DELAY_MS",
       "TooltipProps"
      ]
+    },
+    {
+     "file": "src/primitives/waveform.tsx",
+     "about": "A sound drawn as a wave: thin round bars on one line, each as tall as the sound is loud there, and a dot where it is\nsilent, so a pause reads as a dotted line. Two uses. A recording (`peaks` of the whole of it): the bars are spread\nover the width, and with `progress` the part already played is in the accent and the rest is quiet, so it is the\ntrack of a player (`AudioPlayer` puts the slider around it). A sound being heard now (`live`: the levels the app\nreads, oldest first): the newest are drawn at the end and the room before them rests as dots; it moves only with its\ndata, never by itself and never in a loop, and only where the app turned motion on and the system allows it;\notherwise the line rests and the words beside it say what is going on (as `LevelMeter`, its small form). A live\nwave fades toward the past, so the eye rests where the sound arrives.\nThe bars are 2px wide and 4px apart, as many as fit the width; the wave is 20, 32 or 48px tall. The accent says\nwhat is on or done (R2); a wave only to look at is `tone=\"neutral\"`.",
+     "components": [
+      {
+       "name": "Waveform",
+       "doc": "A sound as a row of thin bars: a recording with the part played, or a sound heard now.",
+       "props": [
+        {
+         "name": "peaks",
+         "type": "readonly number[]",
+         "required": true,
+         "doc": "How loud the sound is, from 0 to 1, oldest first: the peaks of a whole recording, or with `live` the levels read so far."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "What it shows, for screen readers («Recording of the call», «Microphone»)."
+        },
+        {
+         "name": "progress",
+         "type": "number",
+         "doc": "The part already played, from 0 to 1: drawn in the accent, the rest quiet. Absent: the whole wave in its `tone`."
+        },
+        {
+         "name": "live",
+         "type": "boolean",
+         "doc": "The peaks are a sound heard now: the newest are drawn at the end, the room before them at rest."
+        },
+        {
+         "name": "tone",
+         "type": "\"neutral\" | \"accent\"",
+         "doc": "`accent` (the default): something is on. `neutral`: a wave only to look at."
+        },
+        {
+         "name": "size",
+         "type": "\"md\" | \"sm\" | \"lg\"",
+         "doc": "How tall: `sm` 20px (in a row of controls), `md` 32px (the default), `lg` 48px."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Motion for this wave only, over `MotionProvider`: a `live` wave follows its levels only with motion on."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "A colour of its own, in place of the accent: a tint of the toolkit's colour system by its name (`red`, `amber`, `blue`…, `HUE_NAMES`) or by its colour of the palette (`COLORS`), drawn in its Vivid scale, or any other `#rrggbb`, drawn as given. Absent, or not a colour: the accent."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "WaveformProps"
+     ]
     }
    ],
    "fromLibraries": [
@@ -5992,6 +6101,198 @@
   {
    "import": "@acaprino/sigrid/components",
    "files": [
+    {
+     "file": "src/components/article.tsx",
+     "about": "The parts of a page that is read whole, around its text: an article, a page of a wiki, of help, of a handbook. The\ntext itself is a `Prose size=\"lg\"` (or a `MarkdownBlocks variant=\"article\" size=\"lg\"`); these are what stands at its\nhead, apart in its flow, and at its foot, each with one look in every app:\n- `ArticleHeader`: the head of the page. A small word over the name (the section of the wiki, the kind of page), the\n  name on the reading scale (40px with room, 30px in a narrow place), a lead in larger soft text that says what the\n  page is about, and one quiet line of facts (who wrote it, when it changed). The name is the page's `h1`.\n- `PullQuote`: a sentence of the text said again, larger, with a slim accent line at its start (R2: where to look),\n  and who said it. One on a screen at most: two compete.\n- `TextColumns`: text that is consulted, not read from end to end (a glossary, the terms of a setting, release\n  notes), in two columns of a short measure where its place is wide enough, and in one on a phone.\n- `Footnotes` and `FootnoteRef`: the notes of a page, numbered at its foot, and the mark of each in the text. The mark\n  leads to the note and the note back to the mark, as plain anchors.\n- `Infobox`: the facts of the thing the page is about (a `DescriptionList`), on a raised surface beside the text.\n- `PageTurn`: the page before and the page after, at the foot: two links, each with the name of where it leads.\nA callout in the flow is a `Note`; the index of the page is an `OnThisPage`; the frame that puts them side by side\nis `ReadingLayout` (`@acaprino/sigrid/layout`). None holds a control of its own beyond links: the actions on a page\n(edit, history, share) are the toolbar's.",
+     "components": [
+      {
+       "name": "ArticleHeader",
+       "doc": "The head of a page of reading: a kicker, the name on the reading scale, a lead and one line of facts.",
+       "props": [
+        {
+         "name": "kicker",
+         "type": "React.ReactNode",
+         "doc": "The small word over the name: the section the page belongs to, or its kind («Foundations», «Guide»)."
+        },
+        {
+         "name": "title",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "The name of the page: its `h1`."
+        },
+        {
+         "name": "lead",
+         "type": "React.ReactNode",
+         "doc": "One or two sentences that say what the page is about, in larger soft text under the name."
+        },
+        {
+         "name": "meta",
+         "type": "React.ReactNode",
+         "doc": "One quiet line of facts under the lead: who wrote it, when it changed, how long it takes. Text and an `Avatar`, never a control."
+        },
+        {
+         "name": "titleId",
+         "type": "string",
+         "doc": "The id of the name, so a region can be named by it (`aria-labelledby`)."
+        },
+        {
+         "name": "titleRef",
+         "type": "React.Ref<HTMLHeadingElement>",
+         "doc": "The name's element, to move the focus to it when the page changes (it takes the focus without a Tab stop)."
+        }
+       ]
+      },
+      {
+       "name": "FootnoteRef",
+       "doc": "The mark of a note in the text: a small number that leads to the note at the foot of the page.",
+       "props": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "The id of the note it leads to (`Footnotes`' `id`)."
+        },
+        {
+         "name": "number",
+         "type": "number",
+         "required": true,
+         "doc": "Its number, as the foot of the page counts the notes from 1."
+        }
+       ]
+      },
+      {
+       "name": "Footnotes",
+       "doc": "The notes of a page, numbered at its foot under a quiet line; each leads back to its mark in the text.",
+       "props": [
+        {
+         "name": "items",
+         "type": "readonly Footnote[]",
+         "required": true,
+         "doc": "The notes, in the order their marks come in the text. With none, nothing is drawn."
+        }
+       ]
+      },
+      {
+       "name": "Infobox",
+       "doc": "The facts of the thing a page is about, on a raised surface beside the text.",
+       "props": [
+        {
+         "name": "title",
+         "type": "string",
+         "required": true,
+         "doc": "What the facts are of: the name of the thing, or «Page info»."
+        },
+        {
+         "name": "items",
+         "type": "readonly (false | DescriptionItem | null | undefined)[]",
+         "required": true,
+         "doc": "The facts, a name and a value each."
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "doc": "What stands over the facts: a picture of the thing (a `Thumbnail`, an `<img>`), or a line about it."
+        }
+       ]
+      },
+      {
+       "name": "PageTurn",
+       "doc": "The page before and the page after, at the foot of a page of reading.",
+       "props": [
+        {
+         "name": "previous",
+         "type": "PageTurnTarget",
+         "doc": "The page before this one. Absent on the first: the next page keeps its side."
+        },
+        {
+         "name": "next",
+         "type": "PageTurnTarget",
+         "doc": "The page after this one."
+        }
+       ]
+      },
+      {
+       "name": "PullQuote",
+       "doc": "A sentence of the text said again, larger, with a slim accent line at its start.",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "The sentence, as plain text: the quotation marks are the writer's, if any."
+        },
+        {
+         "name": "cite",
+         "type": "React.ReactNode",
+         "doc": "Who said it, or where it is from."
+        }
+       ]
+      },
+      {
+       "name": "TextColumns",
+       "doc": "Text that is consulted, in two short columns where its place is wide enough, and in one on a phone.",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "The written elements: paragraphs, short lists, terms. A block is never split between two columns."
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "Footnote",
+       "doc": "One note at the foot of a page.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Its id, the one its `FootnoteRef` is given."
+        },
+        {
+         "name": "text",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "What the note says."
+        }
+       ]
+      },
+      {
+       "name": "PageTurnTarget",
+       "doc": "A page to turn to.",
+       "fields": [
+        {
+         "name": "title",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "The name of the page it leads to."
+        },
+        {
+         "name": "href",
+         "type": "string",
+         "doc": "Its address, for a link the browser follows."
+        },
+        {
+         "name": "onClick",
+         "type": "(() => void)",
+         "doc": "What happens on a press, for an app that changes the page itself."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ArticleHeaderProps",
+      "FootnoteRefProps",
+      "FootnotesProps",
+      "InfoboxProps",
+      "PageTurnProps",
+      "PullQuoteProps",
+      "TextColumnsProps"
+     ]
+    },
     {
      "file": "src/components/calendar.tsx",
      "about": "Park UI (MIT) date-picker 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/date-picker.ts)\n\nFrom Park's `date-picker` recipe (and its component, which draws each day as a plain icon button) comes the look: the\ntitle between two plain arrows, the weekday row in semibold muted text, the days as 36px plain buttons (Park's sm)\nwith l2 corners and a quiet fill under the pointer, the chosen day solid in the accent (Park's solid variant), today\nmarked by a short accent dash under the number, 16px of padding. The grid itself is not written here: it is the day,\nmonth and year views of Ark UI's DatePicker (`@ark-ui/react/date-picker`). It lives inside a `DatePicker.Root` (see\n`components/DateField.tsx`), which holds the value.\nArk gives the grid and its keyboard (arrows between days, PageUp and PageDown for the month, with Shift for the year,\nHome and End for the week, Enter chooses; one day only has `tabIndex` 0), the days outside the month, today, the\ntitle that opens the months and then the years, and the announcement of the month when it changes.\nOurs: the sizes (`--cell-size` is the density token `--control-sm`, 2.25rem at `normal`, 2.75rem with a finger; the days outside the month softer), the names in English (see `CALENDAR_WORDS`), a real `<button>` for each day (Space\nchooses too), the weekday headers left readable by screen readers, with the full name in `abbr`, and Home and End\nfor the start and the end of the week, as in the APG date grid (Ark's go to the start and the end of the month).",
@@ -7061,7 +7362,7 @@
      "components": [
       {
        "name": "Dialog",
-       "doc": "Modal window on a raised surface: a name to change, a profile, confirmations.",
+       "doc": "Modal window on a raised surface: a name to change, a profile, confirmations. Built like a window of the system: the title stays at the top with the close button, and the person moves the window by it with the mouse; the buttons stay at the foot; only what is between them, the description and the content, scrolls when it is longer than the window.",
        "props": [
         {
          "name": "open",
@@ -7369,8 +7670,8 @@
         },
         {
          "name": "layout",
-         "type": "\"inline\" | \"stack\"",
-         "doc": "`inline` (default): label at start and quiet control aligned to the end, for pickers, switches, toggles and short values. `stack`: compact muted label above a full-width quiet control, for `Textarea`, `ChipsInput` or long text fields."
+         "type": "\"fill\" | \"inline\" | \"stack\"",
+         "doc": "`inline` (default): label at start and quiet control aligned to the end, for pickers, switches, toggles and short values. `stack`: compact muted label above a full-width quiet control, for `Textarea`, `ChipsInput` or long text fields. `fill`: the label at the start, muted and of one width down the group, and the control filling the rest of the row, read from the start: the lines of a message (From, To, Subject), read down one column of fields."
         },
         {
          "name": "variant",
@@ -8602,6 +8903,11 @@
          "doc": "`note` (the default): the compact blocks of a message or a note. `article`: a page of reading on the scale of `Prose`, the headings real and anchored."
         },
         {
+         "name": "size",
+         "type": "\"md\" | \"lg\"",
+         "doc": "With `article`, the size of the `Prose` it is drawn on: `md` (the default) or `lg`, for a page read whole."
+        },
+        {
          "name": "className",
          "type": "string"
         }
@@ -9134,7 +9440,7 @@
     },
     {
      "file": "src/components/prose.tsx",
-     "about": "The reading ground of a long text: an article, a wiki page, help, notes kept as pages. Inside it plain written\nelements (headings, paragraphs, lists, quotes, tables, figures, rules) take the reading scale of DESIGN.md\n(Typography): a 16px body with a reading line, the headings of `Heading`'s sizes in the flow with the room of their\nlevel, and every colour from the tokens. It is the one place an app writes bare elements: only the written kinds,\nnever a control (a control sits outside it, or the text is a `MarkdownBlocks variant=\"article\"`). It sets no width:\na column of reading is its place's (`Column width=\"prose\"`, or a pane). A paragraph or a title that opens with a\nquotation mark hangs it into the margin by half its width, so the edge of the text reads straight (internal/hang.ts).",
+     "about": "The reading ground of a long text: an article, a wiki page, help, notes kept as pages. Inside it plain written\nelements (headings, paragraphs, lists, quotes, tables, figures, rules) take the reading scale of DESIGN.md\n(Typography): a 16px body with a reading line, the headings of `Heading`'s sizes in the flow with the room of their\nlevel, and every colour from the tokens. It is the one place an app writes bare elements: only the written kinds,\nnever a control (a control sits outside it, or the text is a `MarkdownBlocks variant=\"article\"`). It sets no width:\na column of reading is its place's (`Column width=\"prose\"`, `ReadingLayout`, or a pane). A paragraph or a title that\nopens with a quotation mark hangs it into the margin by half its width, so the edge of the text reads straight\n(internal/hang.ts). Two sizes: `md` (the default) for a note, a message, a page of help inside an app; `lg` for a page\nread whole under an `ArticleHeader` (an article, a page of a wiki): an 18px body, the headings one step up (30, 24,\n20, 18) with more room above them, since a long text is found again by its headings. What stands apart in the flow\nis a part of its own, placed between the written elements: a `PullQuote`, a `TextColumns`, a `Note`, `Footnotes`.",
      "components": [
       {
        "name": "Prose",
@@ -9144,6 +9450,11 @@
          "name": "as",
          "type": "\"article\" | \"div\" | \"section\"",
          "doc": "The element: a neutral block (the default), an `article` (a whole page of reading) or a `section`."
+        },
+        {
+         "name": "size",
+         "type": "\"md\" | \"lg\"",
+         "doc": "The scale: `md` (the default) a 16px body for a note or a page inside an app; `lg` an 18px body with larger headings, for a page read whole."
         },
         {
          "name": "children",
@@ -10264,7 +10575,7 @@
     },
     {
      "file": "src/layout/document-tabs.tsx",
-     "about": "The strip of open documents: a row of tabs the person opens, closes and moves between, with a `+` for a new one, as\nin a browser or an editor (`DocumentTabs`; `DocumentTab` is one of them). It stands on the toolkit's `Tabs` (Ark UI:\none Tab stop, the arrows, Home and End) and on the arrows of a row too long for its room (`TabsList\noverflow=\"buttons\"`): after the row come, in this order and never moving (R14), the arrow forward (there, disabled,\nwhen nothing overflows), a 1px divider and the `+`, all written in the tabs' own direction, so the order holds both ways.\nA tab closes with its × (out of the Tab order), a middle press or Delete. The app removes it (`onClose`) and chooses\nthe tab shown next; the focus goes to the tab beside it (the next one, or the one before for the last), or to the `+`\nwhen none is left. `value` may be `null`: no tab is chosen when there is none.\nTwo looks. `pill`: the chosen tab has the tint of a selection, as `Tabs` draws it. `attached` (in `AppShell\nframe=\"sheet\" top=\"unified\"`, which `auto` follows): the chosen tab is cut from the sheet below. It is the paper, with\nthe sheet's 1px line on its top and its sides, its top corners `--radius-lg`, its bottom corners curving out into the\nsheet's top line (two small drawn corners, no gradient), its title in ink and semibold, and a 2px bar of the accent\ninside its top (R1). The other tabs are quiet text on the window's ground, with the same room, so nothing moves when the\nchoice does. The strip lies 1px over the sheet's top line and the chosen tab covers it: the tab opens into the sheet.\nWhere the strip starts at the sheet's start edge (the frame says so, `flushStart`; and outside a frame) the first tab\nhas no corner there: its side drops straight into the sheet's side. Where something stands before the strip (the\nbutton that opens the sidebar as a drawer) it curves into the sheet's top line as the others do.\nUnder glass the chosen tab is the sheet's glass and its corners are not drawn (theme.css).\nA colour the person gave to a document is an 8px dot beside its title, never a fill (R10).",
+     "about": "The strip of open documents: a row of tabs the person opens, closes and moves between, with a `+` for a new one, as\nin a browser or an editor (`DocumentTabs`; `DocumentTab` is one of them). It stands on the toolkit's `Tabs` (Ark UI:\none Tab stop, the arrows, Home and End) and on the arrows of a row too long for its room (`TabsList\noverflow=\"buttons\"`): after the row come, in this order and never moving (R14), the arrow forward (there, disabled,\nwhen nothing overflows), a 1px divider and the `+`, all written in the tabs' own direction, so the order holds both ways.\nA tab closes with its × (out of the Tab order), a middle press or Delete. The app removes it (`onClose`) and chooses\nthe tab shown next; the focus goes to the tab beside it (the next one, or the one before for the last), or to the `+`\nwhen none is left. `value` may be `null`: no tab is chosen when there is none.\nTwo looks. `pill`: the chosen tab has the tint of a selection, as `Tabs` draws it. `attached` (in `AppShell\nframe=\"sheet\" top=\"unified\"`, which `auto` follows): the chosen tab is cut from the sheet below. It is the paper, with\nthe sheet's 1px line on its top and its sides, its top corners `--radius-lg`, its bottom corners curving out into the\nsheet's top line (two small drawn corners, no gradient), its title in ink and semibold, and a 2px bar of the accent\ninside its top (R1). The other tabs are quiet text on the window's ground, with the same room, so nothing moves when the\nchoice does. The strip lies 1px over the sheet's top line and the chosen tab covers it: the tab opens into the sheet.\nWhere the strip starts at the sheet's start edge (the frame says so, `flushStart`; and outside a frame) the first tab\nhas no corner there: its side drops straight into the sheet's side. Where something stands before the strip (the\nbutton that opens the sidebar as a drawer) it curves into the sheet's top line as the others do.\nUnder glass the chosen tab is the sheet's glass and its corners are not drawn (theme.css).\nA colour the person gave to a document is an 8px dot beside its title, never a fill (R10).\nA strip under what it opens (`edge=\"top\"`: the open drafts at the foot of a window, whose chosen tab hangs from the panel\nabove it) is the same form upside down: the chosen tab keeps its bottom corners, curves out into the panel's bottom line\nand has its bar inside its foot. `surface` names the surface it is cut from (`raised` for a panel that floats), and\n`flush` the tab that drops straight into the sheet's side (`chosen` when the panel follows its tab). There the chosen\ntab pressed again is heard (`onReselect`: the app closes the panel and no tab is chosen), and a state of the document\n(changes not saved, a save that failed) is a dot after its title (`tone`), which a word elsewhere says too (R2).",
      "components": [
       {
        "name": "DocumentTab",
@@ -10301,6 +10612,16 @@
          "doc": "The name of the ×. Absent: the words', from the title («Close Trip»)."
         },
         {
+         "name": "closeDisabled",
+         "type": "boolean",
+         "doc": "The × is there and cannot be pressed now (the document is being saved), nor Delete or a middle press: it keeps its place (R14)."
+        },
+        {
+         "name": "tone",
+         "type": "\"spot\" | \"neutral\" | \"accent\" | \"success\" | \"warning\" | \"danger\"",
+         "doc": "A state of the document, as an 8px dot after its title: `accent` for changes not saved yet, `danger` for a save that failed. A dot is never the only sign (R2): the tab's name or what it shows says it in words."
+        },
+        {
          "name": "disabled",
          "type": "boolean"
         },
@@ -10314,7 +10635,8 @@
          "required": true,
          "doc": "The title."
         }
-       ]
+       ],
+       "passesOn": true
       },
       {
        "name": "DocumentTabs",
@@ -10347,9 +10669,44 @@
          "doc": "The name of the `+`. Absent: the words' («New tab»)."
         },
         {
+         "name": "addShortcut",
+         "type": "string",
+         "doc": "The key that does what the `+` does, shown in its tip."
+        },
+        {
+         "name": "onReselect",
+         "type": "((value: string) => void)",
+         "doc": "The chosen tab is pressed again (a click, Enter or Space): for a strip whose tab opens and closes what it shows, the app then sets `value` to `null`. Absent: nothing happens."
+        },
+        {
+         "name": "activation",
+         "type": "\"manual\" | \"automatic\"",
+         "doc": "`automatic` (the default): the arrows choose as they move. `manual`: they only move, Enter or Space chooses."
+        },
+        {
+         "name": "ids",
+         "type": "{ trigger?: ((value: string) => string) | undefined; content?: ((value: string) => string) | undefined; }",
+         "doc": "The ids of the tabs and of their panels by value, for an app that draws the panels itself (as `Tabs`)."
+        },
+        {
          "name": "appearance",
          "type": "\"auto\" | \"attached\" | \"pill\"",
          "doc": "`auto` (the default): `attached` inside `AppShell frame=\"sheet\" top=\"unified\"`, `pill` elsewhere."
+        },
+        {
+         "name": "edge",
+         "type": "Edge",
+         "doc": "Attached, the edge of the strip its sheet lies on: `bottom` (the default) for a strip over its sheet, `top` for a strip under what it opens (at the foot of a window, the chosen tab hangs from the panel above it)."
+        },
+        {
+         "name": "surface",
+         "type": "Surface",
+         "doc": "Attached, the surface the chosen tab is cut from: `paper` (the default, a sheet) or `raised` (a panel that floats)."
+        },
+        {
+         "name": "flush",
+         "type": "Flush",
+         "doc": "Attached, the tab that stands at the sheet's start edge and drops straight into its side, with no corner there: `first` (the strip starts where its sheet does), `chosen` (the sheet follows its tab: a panel that opens from the tab shown) or `none`. Absent: what the frame says, `first` outside one."
         },
         {
          "name": "animated",
@@ -10932,6 +11289,57 @@
      ],
      "also": [
       "RailProps"
+     ]
+    },
+    {
+     "file": "src/layout/reading-layout.tsx",
+     "about": "The frame of a page that is read whole: an article, a page of a wiki, of help, of a handbook. One column of text on\na reading measure (65 characters), centred in its place, and beside it, where there is room, a narrow column that\nstays in sight while the text scrolls: the index of the page (`OnThisPage`) and what else is about the page (an\n`Infobox`, the pages that link here). It is the content of an `AppShell`, or of the main pane of a `ContentSplit`:\nthe pages of the wiki are the sidebar's (a `Tree`, a `NavList`), the actions on the page the toolbar's.\nIn a narrow place (a pane, a small window, a phone) there is one column: the index folds into a `Disclosure` above\nthe text, closed, so the page still starts with its name, and the rest of the side comes after the text. The frame\nreads its own width, not the window's, and draws each part once, so the index watches the headings once.\nIt scrolls with its place (a `Page`, the content of the frame): it sets no height and holds no scroll of its own.",
+     "components": [
+      {
+       "name": "ReadingLayout",
+       "doc": "A page of reading: the text on a reading measure, with its index and its facts beside it where there is room.",
+       "props": [
+        {
+         "name": "header",
+         "type": "React.ReactNode",
+         "doc": "The head of the page (`ArticleHeader`), over the text and as wide as it."
+        },
+        {
+         "name": "index",
+         "type": "React.ReactNode",
+         "doc": "The index of the page (`OnThisPage`): at the head of the side column, or folded above the text in a narrow place."
+        },
+        {
+         "name": "aside",
+         "type": "React.ReactNode",
+         "doc": "What else is about the page (an `Infobox`, the pages that link here): under the index, or after the text in a narrow place."
+        },
+        {
+         "name": "asideLabel",
+         "type": "string",
+         "doc": "The name of the side column for screen readers («About this page»)."
+        },
+        {
+         "name": "footer",
+         "type": "React.ReactNode",
+         "doc": "The foot of the page, under the text and as wide as it: `Footnotes`, `PageTurn`."
+        },
+        {
+         "name": "onBesideChange",
+         "type": "((beside: boolean) => void)",
+         "doc": "The side column is beside the text or not: told when it changes, for an app that moves its own parts with it."
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "The text: a `Prose size=\"lg\"`, or a `MarkdownBlocks variant=\"article\" size=\"lg\"`."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ReadingLayoutProps"
      ]
     },
     {
@@ -12218,6 +12626,121 @@
      ]
     },
     {
+     "file": "src/assemblies/audio-player.tsx",
+     "about": "A player for one recording (a voice note, a call, an answer read aloud), as a card: when the app names it, a heading\nwith the title, a quieter line and the speed; then a round button that plays and pauses and, beside it, the sound as\na wave with where it is under its start and how long it lasts under its end. The wave is the track: the part played\nis in the accent, and it is a slider (`role=\"slider\"`, one tab stop): a press or a drag goes there, Left and Right\nmove by five seconds, PageUp and PageDown by thirty, Home and End go to the ends. The button plays and, while it\nplays, pauses in the same place (R14); it is `secondary`, never the solid action of the screen (R3). The speed is a\nquiet pill that goes round the `rates`.\nThe wave is drawn from `peaks` when the app has them (worked out once where the file is made); without them the\nplayer reads and decodes the file itself, and where it cannot (another origin, no Web Audio) the track is a resting\nline that still fills and still seeks. Nothing moves by itself: the wave fills as the sound plays.\nForm: one raised surface (R4: a shadow, no border); `plain` leaves the surface to what holds it. An app that shows\nthe words beside it (`Transcript`) takes the position from `onTimeChange` and sends the player to a passage through\nits `ref` (`seek`).",
+     "components": [
+      {
+       "name": "AudioPlayer",
+       "doc": "One recording: play and pause, the wave as its track, the time and the speed.",
+       "props": [
+        {
+         "name": "src",
+         "type": "string",
+         "required": true,
+         "doc": "The address of the recording."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "What is played, for screen readers («Call with Maya, 12 May»)."
+        },
+        {
+         "name": "title",
+         "type": "React.ReactNode",
+         "doc": "What is played, shown above the wave («Call about the renewal»). Absent: no heading, and the speed sits at the end of the row."
+        },
+        {
+         "name": "subtitle",
+         "type": "React.ReactNode",
+         "doc": "A quieter line beside the title: who, when («Maya and Atlas · 12 May»)."
+        },
+        {
+         "name": "plain",
+         "type": "boolean",
+         "doc": "No surface of its own, for a player inside a `Card`, a message or a sheet (R4: a raised surface holds no other)."
+        },
+        {
+         "name": "peaks",
+         "type": "readonly number[]",
+         "doc": "How loud the recording is along its length, from 0 to 1. Absent: the player works them out from the file, where it can."
+        },
+        {
+         "name": "duration",
+         "type": "number",
+         "doc": "How long it lasts, in seconds, when the app knows before the file says."
+        },
+        {
+         "name": "rates",
+         "type": "readonly number[]",
+         "doc": "The speeds the last button goes round. Default 1, 1.25, 1.5 and 2; one speed or none: no button."
+        },
+        {
+         "name": "onTimeChange",
+         "type": "((seconds: number) => void)",
+         "doc": "The position changed, in seconds: while it plays (a few times a second) and after a seek."
+        },
+        {
+         "name": "onPlayingChange",
+         "type": "((playing: boolean) => void)",
+         "doc": "It started or stopped playing."
+        },
+        {
+         "name": "onEnded",
+         "type": "(() => void)",
+         "doc": "It played to the end."
+        },
+        {
+         "name": "ref",
+         "type": "React.Ref<AudioPlayerHandle>",
+         "doc": "Play, pause and seek from outside."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "The buttons answer the press with a movement. Absent: as `MotionProvider` says."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "A colour of its own for the part played, in place of the accent: a tint of the toolkit's colour system by its name (`red`, `amber`, `blue`…, `HUE_NAMES`) or by its colour of the palette (`COLORS`), drawn in its Vivid scale, or any other `#rrggbb`, drawn as given. Absent, or not a colour: the accent."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "AudioPlayerHandle",
+       "doc": "What an app does to a player from outside, through its `ref`.",
+       "fields": [
+        {
+         "name": "play",
+         "type": "() => void",
+         "required": true
+        },
+        {
+         "name": "pause",
+         "type": "() => void",
+         "required": true
+        },
+        {
+         "name": "seek",
+         "type": "(seconds: number, play?: boolean) => void",
+         "required": true,
+         "doc": "Go to a second of the recording; with `play`, and start playing from there."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "AudioPlayerProps"
+     ]
+    },
+    {
      "file": "src/assemblies/auth-form.tsx",
      "about": "The form a person signs in or signs up with, the same in every app, in three forms: `signIn` (an address and a\npassword), `signUp` (the same, and a name when the app asks for one) and `link` (an address alone: the app sends a\nlink that opens the account, and the form then says to look in the inbox).\nIt asks for as little as it can: every field more costs people who would have signed up; what else the app needs\nis asked after, when they are in (a `Wizard`).\nAbove the fields, when the app offers them, the accounts kept elsewhere («Continue with Acme»), each with its logo;\nthen the word «or», then the fields. One solid button (R3): the form's own. The way to the other form, and to a\nforgotten password, are links under it.\nWhat is wrong is said under the field it is about, when the form is sent, and the focus goes to the first such\nfield; a failure the server reports (`error`) is a note above the fields. While the app works (`busy`) the button\nwaits in its place. The form knows no server: it gives the app what was written and the app answers.",
      "components": [
@@ -13378,6 +13901,103 @@
      ]
     },
     {
+     "file": "src/assemblies/dictation.tsx",
+     "about": "Speaking instead of typing, as a card of three parts with a hairline between them. The heading: a round microphone\nmark, the name, and while it listens the state as a label in the theme's second colour with the time beside it. The\nbody: the words as they are caught, in the size of reading, and under them the voice as a wave across the whole\nwidth. The foot: the app's own actions on the text at the start (insert it, copy it, clear it) and, at the end, the\none button that starts and, while it listens, stops in the same place (R14); its words say which. It is\n`outline`, and solid only where the app says it is the screen's one action (`primary`, R3).\nWhile it listens a soft halo behind the microphone mark grows with the voice and the wave draws the newest levels at\nits end, fading toward the past; both follow the data, only with motion on, and never loop. The words already\nsettled are in the ink; the ones still being heard (`interim`, which may change) are quieter after them, and only\nthe settled ones are announced. The text keeps its end in sight.\nIt draws what it is given and listens to nothing itself: `useDictation` gives it the browser's microphone and\nspeech recognition (`<Dictation {...useDictation()} />`), and an app with its own transcription (a model, a native\nrecorder) passes `listening`, `levels`, `text` and `interim` from there.\nForm: one raised surface (R4: a shadow, no border).",
+     "components": [
+      {
+       "name": "Dictation",
+       "doc": "The words as they are spoken, with the microphone, the voice as a wave and the time.",
+       "props": [
+        {
+         "name": "listening",
+         "type": "boolean",
+         "required": true,
+         "doc": "It is listening now."
+        },
+        {
+         "name": "onStart",
+         "type": "() => void",
+         "required": true,
+         "doc": "The microphone was pressed while at rest: start listening."
+        },
+        {
+         "name": "onStop",
+         "type": "() => void",
+         "required": true,
+         "doc": "The microphone was pressed while listening: stop."
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "required": true,
+         "doc": "The words caught so far, settled."
+        },
+        {
+         "name": "interim",
+         "type": "string",
+         "doc": "The words being heard now, which may still change: drawn quieter after the text, and not announced."
+        },
+        {
+         "name": "levels",
+         "type": "readonly number[]",
+         "doc": "The level of the voice from 0 to 1, oldest first, as the app reads it (a few a second): the wave and the halo."
+        },
+        {
+         "name": "elapsed",
+         "type": "number",
+         "doc": "How long it has listened, in seconds. Absent: no time is shown."
+        },
+        {
+         "name": "error",
+         "type": "string",
+         "doc": "Why it cannot listen («The microphone is not allowed»): a note under the row."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "The name in the heading, and of the region for screen readers. Absent: the toolkit's word («Dictation»)."
+        },
+        {
+         "name": "placeholder",
+         "type": "string",
+         "doc": "What the field shows while there are no words («Press the microphone and speak»)."
+        },
+        {
+         "name": "actions",
+         "type": "React.ReactNode",
+         "doc": "At the start of the foot: what to do with the text (`Button variant=\"ghost\" size=\"sm\"`, a `CopyButton`)."
+        },
+        {
+         "name": "primary",
+         "type": "boolean",
+         "doc": "The button is the screen's one solid action (R3). Absent: `outline`."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "The wave and the halo follow the voice, and the button answers the press. Absent: as `MotionProvider` says."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "A colour of its own for the wave and the halo, in place of the accent: a tint of the toolkit's colour system by its name (`red`, `amber`, `blue`…, `HUE_NAMES`) or by its colour of the palette (`COLORS`), drawn in its Vivid scale, or any other `#rrggbb`, drawn as given. Absent, or not a colour: the accent."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "DictationProps"
+     ]
+    },
+    {
      "file": "src/assemblies/kept-sound.ts",
      "about": "The sound preferences shared by the root listener and sound settings, kept under one storage key per app.",
      "functions": [
@@ -13767,6 +14387,11 @@
          "name": "samples",
          "type": "Readonly<Record<\"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\", string>>",
          "doc": "Recordings to use for the preview."
+        },
+        {
+         "name": "respectReducedMotion",
+         "type": "boolean",
+         "doc": "Silences the preview when the system asks for reduced motion. Default `true`."
         }
        ]
       },
@@ -14243,7 +14868,7 @@
     },
     {
      "file": "src/assemblies/schedule-events.tsx",
-     "about": "Composable event primitives and localized formatting helpers for `Schedule`: single-day rows (`ScheduleEventItem`),\ncontinuous multi-day and all-day bars (`ScheduleSpanBar`), and hourly time blocks (`ScheduleTimeBlock`).\nFollows Sigrid's calm ADHD-first rules: neutral surfaces, 8px data-colour dots (R10), selection tint (R1),\nlogical sides only, and no border+shadow combination (R4).",
+     "about": "Composable event primitives and localized formatting helpers for `Schedule`: single-day rows (`ScheduleEventItem`),\ncontinuous multi-day and all-day bars (`ScheduleSpanBar`, also the bars of Timeline rows), and hourly time blocks\n(`ScheduleTimeBlock`).\nFollows Sigrid's calm ADHD-first rules: neutral surfaces, 8px data-colour dots (R10), selection tint (R1),\nlogical sides only, and no border+shadow combination (R4).",
      "components": [
       {
        "name": "ScheduleEventItem",
@@ -14365,6 +14990,11 @@
          "name": "continuesAfter",
          "type": "boolean",
          "doc": "Event continues into the next week row: flattens the end corners."
+        },
+        {
+         "name": "markWhenNarrow",
+         "type": "boolean",
+         "doc": "Inside a `@container` under 72px wide the bar keeps only its dot (or the mark that it continues), centred: for a Timeline bar a day wide. The title is then not drawn, so give the bar its `aria-label`."
         },
         {
          "name": "onClick",
@@ -14567,7 +15197,12 @@
          "name": "allDay",
          "type": "boolean",
          "required": true,
-         "doc": "True for Month day cells and Week/Day all-day strip slots."
+         "doc": "True for Month day cells, Week/Day all-day strip slots and Timeline cells."
+        },
+        {
+         "name": "row",
+         "type": "string | null",
+         "doc": "Id of the row of a Timeline cell: `null` on the row of events that name no row, absent in the other views."
         }
        ]
       }
@@ -14581,7 +15216,7 @@
     },
     {
      "file": "src/assemblies/schedule-model.ts",
-     "about": "Pure date arithmetic and layout model for `Schedule`: single-day timed events, all-day events and multi-day\nspanning events across month, week, day and agenda views. Uses local ISO date strings (`YYYY-MM-DD` and\n`YYYY-MM-DDTHH:mm`) with UTC calendar math so DST transitions never shift a day or a multi-day span.",
+     "about": "Pure date arithmetic and layout model for `Schedule`: single-day timed events, all-day events and multi-day\nspanning events across month, week, day, agenda and timeline views. Uses local ISO date strings (`YYYY-MM-DD` and\n`YYYY-MM-DDTHH:mm`) with UTC calendar math so DST transitions never shift a day or a multi-day span.",
      "functions": [
       {
        "name": "addDays",
@@ -14639,6 +15274,11 @@
        "doc": "Computes spanning bars and per-day single-event buckets with overflow counts for one Month week row."
       },
       {
+       "name": "layoutTimelineRows",
+       "call": "<T extends ScheduleEvent>(dates: readonly string[], rows: readonly ScheduleRow[], events: readonly T[], rowOf?: ((event: T) => string | null | undefined) | undefined) => ScheduleTimelineRow<T>[]",
+       "doc": "Lays the events of Timeline view out on its rows across consecutive `dates`: every event is one bar on the row `rowOf` names (`event.row` when absent), packed into non-overlapping lanes. An event within one day covers that day; an all-day event covers its days whole. Events that name no row of `rows` go on one trailing row whose `row` is `null`, present only when there are such events (or when `rows` is empty)."
+      },
+      {
        "name": "layoutWeekSpans",
        "call": "<T extends ScheduleEvent>(dates: readonly string[], events: readonly T[]) => ScheduleSpanPlacement<T>[]",
        "doc": "Packs spanning (all-day and multi-day) events into non-overlapping horizontal lanes for a row of consecutive dates (7 days in Month or Week view, 1 day in Day view)."
@@ -14670,8 +15310,8 @@
       },
       {
        "name": "shiftDateByView",
-       "call": "(isoDate: string, view: ScheduleView, direction: -1 | 1, agendaDays?: number) => string",
-       "doc": "Moves the active anchor date one step backward or forward for the active view."
+       "call": "(isoDate: string, view: ScheduleView, direction: -1 | 1, agendaDays?: number, timelineDays?: number | undefined) => string",
+       "doc": "Moves the active anchor date one step backward or forward for the active view. Timeline view steps by `timelineDays`, or by a month when it is absent."
       },
       {
        "name": "shiftEventToDate",
@@ -14682,6 +15322,11 @@
        "name": "startOfWeek",
        "call": "(isoDate: string, weekStart?: 0 | 1) => string",
        "doc": "First ISO date of the week containing `isoDate`, starting on `weekStart` (`0` Sun or `1` Mon)."
+      },
+      {
+       "name": "timelineDates",
+       "call": "(isoDate: string, days?: number | undefined) => string[]",
+       "doc": "The consecutive ISO dates Timeline view shows: the whole calendar month of `isoDate`, or `days` dates from `isoDate` when a number is given."
       },
       {
        "name": "todayISODate",
@@ -14831,6 +15476,11 @@
          "name": "done",
          "type": "boolean",
          "doc": "Completed or cancelled state: muted and struck through."
+        },
+        {
+         "name": "row",
+         "type": "string",
+         "doc": "Id of the `ScheduleRow` the event is drawn on in Timeline view (`Schedule.rowOf` reads another field)."
         }
        ]
       },
@@ -14949,6 +15599,39 @@
          "name": "span",
          "type": "boolean",
          "required": true
+        }
+       ]
+      },
+      {
+       "name": "ScheduleRow",
+       "doc": "One row of Timeline view: a value of the axis the app chose (a calendar, a room, a person, a project).",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Stable unique key of the row, the value events name it by."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Visible name of the row."
+        },
+        {
+         "name": "meta",
+         "type": "string",
+         "doc": "Short secondary detail under the name."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "User or calendar colour (`COLORS` hex), rendered as an 8px dot before the name (R10)."
+        },
+        {
+         "name": "group",
+         "type": "string",
+         "doc": "Heading the row is listed under; consecutive rows with the same heading form one group."
         }
        ]
       },
@@ -15074,6 +15757,101 @@
          "doc": "True for short events (<= 35 min) that render on one compact line."
         }
        ]
+      },
+      {
+       "name": "ScheduleTimelinePlacement",
+       "parameters": [
+        "T extends ScheduleEvent = ScheduleEvent"
+       ],
+       "doc": "One bar of Timeline view, placed on the half-day columns of its row.",
+       "fields": [
+        {
+         "name": "event",
+         "type": "T",
+         "required": true
+        },
+        {
+         "name": "startDate",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "endDate",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "startMinutes",
+         "type": "number | null",
+         "required": true
+        },
+        {
+         "name": "allDay",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "multiDay",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "startHalf",
+         "type": "number",
+         "required": true,
+         "doc": "Zero-based half-day column the bar starts on (`0..dates.length * 2 - 1`): two columns for each date."
+        },
+        {
+         "name": "halves",
+         "type": "number",
+         "required": true,
+         "doc": "Number of half-day columns covered (`1..dates.length * 2 - startHalf`)."
+        },
+        {
+         "name": "lane",
+         "type": "number",
+         "required": true,
+         "doc": "Zero-based vertical lane index (non-overlapping within the row)."
+        },
+        {
+         "name": "continuesBefore",
+         "type": "boolean",
+         "required": true,
+         "doc": "True when the event started before the first date shown."
+        },
+        {
+         "name": "continuesAfter",
+         "type": "boolean",
+         "required": true,
+         "doc": "True when the event continues after the last date shown."
+        }
+       ]
+      },
+      {
+       "name": "ScheduleTimelineRow",
+       "parameters": [
+        "T extends ScheduleEvent = ScheduleEvent"
+       ],
+       "doc": "The bars of one row of Timeline view.",
+       "fields": [
+        {
+         "name": "row",
+         "type": "ScheduleRow | null",
+         "required": true,
+         "doc": "The row, or `null` for the trailing row of events that name no known row."
+        },
+        {
+         "name": "placements",
+         "type": "readonly ScheduleTimelinePlacement<T>[]",
+         "required": true
+        },
+        {
+         "name": "laneCount",
+         "type": "number",
+         "required": true,
+         "doc": "Number of lanes the bars of the row need (`0` for an empty row)."
+        }
+       ]
       }
      ],
      "also": [
@@ -15083,11 +15861,11 @@
     },
     {
      "file": "src/assemblies/schedule.tsx",
-     "about": "A full-screen event calendar in the style of Google Calendar: month, week, day and agenda views with single-day\ntimed events, all-day events and multi-day spanning bars. Composable event primitives (`ScheduleEventItem`,\n`ScheduleSpanBar`, `ScheduleTimeBlock`) are exported alongside `Schedule` so apps can customize cells or build\ncompanion lists while keeping Sigrid's calm neutral surfaces, 8px data-colour dots (R10), spot markers for today and\nthe current time (R2), and single-action toolbar hygiene (R3).\n- Month view packs multi-day and all-day events into continuous horizontal lanes across each week row, lists\n  single-day timed events underneath per column, and opens a `Popover` for overflowing days (`+N more`).\n- Week and Day views pair a sticky all-day / multi-day spanning band with a scrollable hourly grid that resolves\n  overlapping timed events into side-by-side columns, draws a spot-coloured current-time indicator on today, and\n  supports desktop drag-to-move (`onEventMove`) and pointer/keyboard bottom-edge resize (`onEventResize`).\n- Narrow frames (< 640px) adapt without horizontal squeezing: Month pairs a compact dot grid with the chosen day's\n  event list; Week pairs an interactive 7-day strip with the chosen day's hourly timeline.",
+     "about": "A full-screen event calendar in the style of Google Calendar: month, week, day, agenda and timeline views with\nsingle-day timed events, all-day events and multi-day spanning bars. Composable event primitives (`ScheduleEventItem`,\n`ScheduleSpanBar`, `ScheduleTimeBlock`) are exported alongside `Schedule` so apps can customize cells or build\ncompanion lists while keeping Sigrid's calm neutral surfaces, 8px data-colour dots (R10), spot markers for today and\nthe current time (R2), and single-action toolbar hygiene (R3).\n- Month view packs multi-day and all-day events into continuous horizontal lanes across each week row, lists\n  single-day timed events underneath per column, and opens a `Popover` for overflowing days (`+N more`).\n- Week and Day views pair a sticky all-day / multi-day spanning band with a scrollable hourly grid that resolves\n  overlapping timed events into side-by-side columns, draws a spot-coloured current-time indicator on today, and\n  supports desktop drag-to-move (`onEventMove`) and pointer/keyboard bottom-edge resize (`onEventResize`).\n- Timeline view (offered when `rows` is given) lays the same events on one row for each value of an axis the app\n  chooses (a calendar, a room, a person) against one column for each date: the month of the anchor date, or\n  `timelineDays` dates from it. A bar is dragged to another date or row (`onEventMove`).\n- Narrow frames (< 640px) adapt without horizontal squeezing: Month pairs a compact dot grid with the chosen day's\n  event list; Week pairs an interactive 7-day strip with the chosen day's hourly timeline.",
      "components": [
       {
        "name": "Schedule",
-       "doc": "Full-screen Google Calendar-style schedule with Month, Week, Day and Agenda views.",
+       "doc": "Full-screen Google Calendar-style schedule with Month, Week, Day and Agenda views, and a Timeline of rows by date.",
        "props": [
         {
          "name": "aria-label",
@@ -15104,7 +15882,7 @@
         {
          "name": "view",
          "type": "ScheduleView",
-         "doc": "Controlled active view (`month`, `week`, `day`, `agenda`)."
+         "doc": "Controlled active view (`month`, `week`, `day`, `agenda`, `timeline`)."
         },
         {
          "name": "defaultView",
@@ -15119,7 +15897,27 @@
         {
          "name": "views",
          "type": "readonly ScheduleView[]",
-         "doc": "Views offered in the view switcher. Default `['month', 'week', 'day', 'agenda']`."
+         "doc": "Views offered in the view switcher. Default `['month', 'week', 'day', 'agenda']`, and `timeline` after them when `rows` is given."
+        },
+        {
+         "name": "rows",
+         "type": "readonly ScheduleRow[]",
+         "doc": "The rows of Timeline view, in order: the values of the axis the app chose (calendars, rooms, people, projects). Events that name none of them go on one trailing row («Unassigned»)."
+        },
+        {
+         "name": "rowOf",
+         "type": "((event: T) => string | null | undefined)",
+         "doc": "The row id of an event in Timeline view, to read the axis from a field of the app's own. Absent: `event.row`."
+        },
+        {
+         "name": "rowsLabel",
+         "type": "string",
+         "doc": "Heading over the row names in Timeline view («Rooms», «Calendars»)."
+        },
+        {
+         "name": "timelineDays",
+         "type": "number",
+         "doc": "Number of dates Timeline view shows, from the anchor date. Absent: the calendar month of the anchor date."
         },
         {
          "name": "date",
@@ -15164,12 +15962,12 @@
         {
          "name": "onSlotSelect",
          "type": "((slot: ScheduleSlot) => void)",
-         "doc": "Called when an empty day cell or hourly slot is clicked."
+         "doc": "Called when an empty day cell, hourly slot or Timeline cell (with its `row`) is clicked."
         },
         {
          "name": "onEventMove",
-         "type": "((event: T, next: { start: string; end: string; allDay: boolean; }) => void)",
-         "doc": "Called when an event is dragged onto a new day or time slot (wide non-touch screens)."
+         "type": "((event: T, next: { start: string; end: string; allDay: boolean; row?: string | null | undefined; }) => void)",
+         "doc": "Called when an event is dragged onto a new day or time slot (wide non-touch screens). In Timeline view `row` is the id of the row it was dropped on, `null` on the row of events that name none; it is absent in the other views."
         },
         {
          "name": "onEventResize",
@@ -15306,6 +16104,11 @@
          "name": "samples",
          "type": "Readonly<Record<\"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\", string>>",
          "doc": "Recorded sound set, shared with the app's `InteractionSound`."
+        },
+        {
+         "name": "respectReducedMotion",
+         "type": "boolean",
+         "doc": "Pauses previews when the system asks for reduced motion. Default `true`. Pass the app's `InteractionSound` value."
         }
        ]
       }
@@ -15604,6 +16407,122 @@
      ]
     },
     {
+     "file": "src/assemblies/transcript.tsx",
+     "about": "A conversation that was spoken, to read and to move through, by turns: who speaks (their picture or initials, a dot\nin their colour and the name: the colour is never alone, R10) and, under the name, each passage of the turn with the\nmoment it starts as a small pill at the end of its line. With `time` (where a player is) the passage being spoken\nis the current one: it takes the selection's ground (`aria-current`) and the list keeps it in sight, scrolling only\nitself, unless the reader has the pointer or the focus inside. With `onSeek` the pill is a button that goes there;\nthe words stay text, to select and copy. A passage still being heard (`interim`: a live transcription) is quieter,\nas in `Dictation`. A passage answers the pointer with a quiet ground, so the eye keeps its line.\nIt scrolls by itself and has no surface of its own: the app gives it a height (a `Panel`'s body, a `flex-1`) and\nputs it on the page, in a `Card` or beside a player. Its region takes a tab stop when there is no button to carry\nthe keys inside.",
+     "components": [
+      {
+       "name": "Transcript",
+       "doc": "A spoken conversation by passages: the moment, the speaker and the words, with the one spoken now in sight.",
+       "props": [
+        {
+         "name": "segments",
+         "type": "readonly TranscriptSegment[]",
+         "required": true,
+         "doc": "The passages, in the order they were spoken."
+        },
+        {
+         "name": "speakers",
+         "type": "readonly TranscriptSpeaker[]",
+         "doc": "Who speaks. A speaker a passage names and this list lacks is «Speaker 1», «Speaker 2»… by the order they first speak."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "The name of the transcript for screen readers («Transcript of the call»)."
+        },
+        {
+         "name": "time",
+         "type": "number",
+         "doc": "Where the recording is, in seconds: the passage spoken then is the current one. Absent: none is."
+        },
+        {
+         "name": "onSeek",
+         "type": "((seconds: number, segment: TranscriptSegment) => void)",
+         "doc": "A stamp was pressed: go to that second. Absent: the stamps are text."
+        },
+        {
+         "name": "follow",
+         "type": "boolean",
+         "doc": "Keep the current passage in sight as `time` moves (the default), unless the reader is inside the list."
+        },
+        {
+         "name": "empty",
+         "type": "React.ReactNode",
+         "doc": "Shown in place of the list while there are no passages."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "TranscriptSegment",
+       "doc": "One passage: what one speaker said from a moment on.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "start",
+         "type": "number",
+         "required": true,
+         "doc": "When it starts, in seconds from the beginning."
+        },
+        {
+         "name": "speaker",
+         "type": "string",
+         "doc": "The `id` of who speaks. Absent: the passage has no speaker (a single voice, a dictation)."
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "interim",
+         "type": "boolean",
+         "doc": "Still being heard: its words may change. Drawn quieter."
+        }
+       ]
+      },
+      {
+       "name": "TranscriptSpeaker",
+       "doc": "Who speaks in a transcript.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "name",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "The colour of the dot before the name: one of the palette's (`COLORS`). Absent: one by the order they first speak, far from the others'."
+        },
+        {
+         "name": "avatar",
+         "type": "string",
+         "doc": "The address of their picture. Absent: their initials."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "TranscriptProps"
+     ]
+    },
+    {
      "file": "src/assemblies/tree.tsx",
      "about": "Park UI (MIT) tree-view 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/tree-view.ts)\nA tree of rows: things that hold other things (folders and files, sections and pages, any hierarchy), each a row with\nits name, one of Sigrid's icons, a short fact and a count at its end, and the rows it holds under it, one level in.\nBehaviour: Ark UI's TreeView. The rows are one Tab stop (the chosen row when it is in sight); Down and Up move, Right\nopens a branch and then goes into it, Left closes it and then goes out to the branch that holds the row, Home and End\nreach the first and the last row in sight, the first letters of a name reach it, `*` opens the branches beside the\nrow; Enter, Space or a press choose a row, and on a branch also open or close it (with `onOpen`, Enter asks the app and\ndoes not fold: Right and Left do). One row is chosen, never several. In a language written from the right, Right and\nLeft swap (Ark does it, in the direction it is given: `DirectionProvider`, which `AppShell` mounts). Enter, Space,\nRight and Left with Shift, Ctrl, Alt or Meta held are not the tree's.\nThe row that has the focus is the `treeitem` itself, with its level, whether it is open and whether it is chosen: on a\nbranch Ark's control is made the `treeitem`, and the rows it holds are its `group` (`aria-owns`). A closed branch's\nrows are not in the page.\nBranches whose children the app loads (`hasChildren` and `loadChildren`) load them when they are opened: the row says\n«Loading» meanwhile and takes no second opening (Enter and Right do nothing on it), and if the load fails it says so\nand stays closed, so opening it again tries again. The tree loads them itself, not through Ark, which would keep a\nbranch «loaded» for ever: children belong to the node object they were loaded for, and when the app gives another\nobject for that id (another project, the same folder read again), or none, they are dropped.\nThe filter (`query`, typed in the field of `search` or given by the app) keeps what `match` finds (by default: the name\nholds the text) with all it holds, and the branches that lead to a find, opened. What the person opens or closes\nmeanwhile is theirs: when the filter is cleared their own branches come back, with those changes.\nForm: Park's `tree-view` recipe on the toolkit's tokens: rows of the density's row height (44px with a finger), l2,\n14px, one level in 20px (Park's 22px, on the 4px grid). At the start the chevron of the sidebar's groups (14px in a\n16px slot, a quarter turn when open, turning only with `animated`), then the icon, the name, and at the end the fact\nin 12px tabular figures and a `Count` (R5). The row's look is that of every list of things (`lib/rows.ts`, as\n`ItemRow`): under the pointer a share of the selection tint; the chosen row has the whole tint, its ink and the short\naccent bar at its start (R1), and its name in semibold. Not taken from Park: the chevron in the accent (R2: it is\nchrome, in the muted ink), the semibold of the first level (semibold says «chosen»), the line that guides the eye\ndown a branch, the transitions.\nWhat a row draws is memoised: a move of the focus paints Ark's own parts again (its context is new at each move), not\nthe icons, names and facts of every row.\nA row may be `disabled`: it stays in sight and in the keys' way, says so (`aria-disabled`), is drawn quieter, and is\nneither chosen, opened, closed nor taken by `onOpen`.\n`onOpen` is the app's own «do the thing»: Enter, or a double press, on a row, besides the choice (a file opens in an\neditor, a folder is entered); it does not open or close a branch (Right and Left do, and a single press). `followFocus`\nmakes the choice follow the focus as the arrows move it, for a tree that is the list of a list and its details.\n`onKeyDown` is asked first about a key on a row, for the app's own keys (`j` and `k` that move the choice): when it calls\n`preventDefault()` the tree does nothing with the key. `typeahead={false}` leaves the letters to the app. When the app\nchanges `selected` (a key of its own), the tree scrolls to the row (with `virtual`) and, if the focus is in the tree, takes\nit there, so the keys that follow are on the row chosen.\n`virtual` draws only the rows in sight, for thousands of rows: the open branches are laid flat (each row says its\nlevel, its place among its siblings and the size of the group: the tree of a screen reader is the same), the room of\nthe rows not drawn is kept as padding, and a row the keys reach is scrolled to and takes the focus when it is drawn. The\nrow with the focus stays in the page when it is scrolled out of sight, while the focus is in the tree, so the keys do not\nfall to the page after a turn of the wheel.\nThe rows are all as tall as the first one, which is read where it is drawn. The box needs a height: `fill` takes the one of the region that holds it\n(a pane, a `Panel`'s body), so an app writes no class for it. This is its own small windowing, not TanStack Virtual (`VirtualList`, `./virtual`): this entry must stay free of libraries.\nIt is not the graph: `GraphCanvas` and its tree mode draw things joined by lines; this is a list of nested rows, and\nthe two share no code.",
      "components": [
@@ -15791,6 +16710,114 @@
      ],
      "also": [
       "TreeProps"
+     ]
+    },
+    {
+     "file": "src/assemblies/use-dictation.ts",
+     "about": "The browser's microphone and speech recognition, as what `Dictation` draws: `<Dictation {...useDictation()} />`.\nWhile it listens it reads the level of the voice a few times a second (Web Audio's analyser on the microphone's\nstream) and, where the browser turns speech into text (the Web Speech API: Chrome, Edge, Safari), it adds the words\nas they settle to `text` and holds the ones still changing in `interim`. Where it does not (Firefox, an embedded\npage on some systems), the level and the time still run and `supported.speech` is false: the app then sends\n`stream` to its own transcription and writes the words with `setText`. Nothing here draws, and nothing is recorded\nor sent by the hook itself: the stream ends when it stops, and when the component leaves.",
+     "functions": [
+      {
+       "name": "useDictation",
+       "call": "({ lang, transcribe, keep }?: UseDictationOptions) => DictationState",
+       "doc": "The browser's microphone and speech recognition, as the props of `Dictation`."
+      }
+     ],
+     "types": [
+      {
+       "name": "DictationState",
+       "doc": "What `useDictation` gives: the props of `Dictation` by their names, and what an app needs beside them.",
+       "fields": [
+        {
+         "name": "listening",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "levels",
+         "type": "readonly number[]",
+         "required": true,
+         "doc": "The level of the voice from 0 to 1, oldest first."
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "required": true,
+         "doc": "The words settled so far, over every time it listened since the last `reset`."
+        },
+        {
+         "name": "interim",
+         "type": "string",
+         "required": true,
+         "doc": "The words being heard now, which may still change."
+        },
+        {
+         "name": "elapsed",
+         "type": "number",
+         "required": true,
+         "doc": "How long it has listened this time, in seconds."
+        },
+        {
+         "name": "error",
+         "type": "string",
+         "required": true,
+         "doc": "Why it cannot listen, in the toolkit's words (`WordsProvider`); undefined while all is well."
+        },
+        {
+         "name": "onStart",
+         "type": "() => void",
+         "required": true
+        },
+        {
+         "name": "onStop",
+         "type": "() => void",
+         "required": true
+        },
+        {
+         "name": "reset",
+         "type": "() => void",
+         "required": true,
+         "doc": "Empty the text (after the app took it)."
+        },
+        {
+         "name": "setText",
+         "type": "(text: string) => void",
+         "required": true,
+         "doc": "Write the text: an edit by the person, or the words of the app's own transcription."
+        },
+        {
+         "name": "supported",
+         "type": "{ microphone: boolean; speech: boolean; }",
+         "required": true,
+         "doc": "What this browser can do: read a microphone, and turn speech into text."
+        },
+        {
+         "name": "stream",
+         "type": "MediaStream | null",
+         "required": true,
+         "doc": "The microphone's stream while it listens, for an app's own transcription or recording."
+        }
+       ]
+      },
+      {
+       "name": "UseDictationOptions",
+       "fields": [
+        {
+         "name": "lang",
+         "type": "string",
+         "doc": "The language spoken, as a BCP 47 tag («it-IT»). Absent: the page's."
+        },
+        {
+         "name": "transcribe",
+         "type": "boolean",
+         "doc": "Use the browser's speech recognition where there is one (the default). `false`: only the microphone, for an app with its own transcription."
+        },
+        {
+         "name": "keep",
+         "type": "number",
+         "doc": "How many levels are kept, oldest first. Default 96, more than the bars of a wide wave."
+        }
+       ]
+      }
      ]
     },
     {
@@ -17327,7 +18354,7 @@
         },
         {
          "name": "labelShown",
-         "type": "\"always\" | \"chosen\"",
+         "type": "\"chosen\" | \"always\"",
          "doc": "When the words are drawn: `always` (the default), or `chosen`, only while one of the two things is chosen or has the keyboard focus, or while the line is the one of the path (`steps`) between its two things. Screen readers hear them in both cases."
         },
         {
@@ -19319,6 +20346,172 @@
      ],
      "also": [
       "BackNavigationHandler"
+     ]
+    },
+    {
+     "file": "tauri/dialogs.ts",
+     "about": "The windows of the operating system that a Tauri app asks for, from the page's side: a message, a simple question,\nthe choice of files or a folder to open and of where to save. They are the system's own (Windows' message box and\nfile dialogs, macOS's alert and panels, GTK's dialogs), drawn by Tauri's dialog plugin (`tauri-plugin-dialog`, which\nthe app's native side registers), and called through its commands (`plugin:dialog|message`, `|open`, `|save`), so\nthe entry adds no dependency.\nOnly where the system's window is the right one: what is only said, a question whose answer can be taken back, and\nfiles. A form, a list to choose from and the question before what cannot be undone stay Sigrid's `Dialog` and\n`ConfirmDialog` (the focus starts on Cancel, the button that destroys is red, the window waits while it is done),\nand so does every window of an app in a browser, where these calls are not made (`readHost().native`).",
+     "functions": [
+      {
+       "name": "createNativeDialogs",
+       "call": "({ api, onError }?: NativeDialogsOptions) => NativeDialogs",
+       "doc": "The system's message, question, open and save windows, through Tauri's dialog plugin."
+      }
+     ],
+     "types": [
+      {
+       "name": "NativeAskOptions",
+       "fields": [
+        {
+         "name": "title",
+         "type": "string"
+        },
+        {
+         "name": "kind",
+         "type": "NativeDialogKind"
+        },
+        {
+         "name": "confirmLabel",
+         "type": "string",
+         "required": true,
+         "doc": "The verb of what the answer yes does, on its button («Reload the file»): never «OK» or «Yes»."
+        },
+        {
+         "name": "cancelLabel",
+         "type": "string",
+         "doc": "The word of the button that does nothing. Absent: «Cancel»."
+        }
+       ]
+      },
+      {
+       "name": "NativeDialogs",
+       "doc": "The system's windows. Each waits for the person and never throws: a call that fails answers as if cancelled.",
+       "fields": [
+        {
+         "name": "message",
+         "type": "(text: string, options?: NativeMessageOptions) => Promise<void>",
+         "required": true,
+         "doc": "Says something, with one button, and waits until it is closed."
+        },
+        {
+         "name": "ask",
+         "type": "(text: string, options: NativeAskOptions) => Promise<boolean>",
+         "required": true,
+         "doc": "Asks a question that can be taken back: `true` when the person pressed `confirmLabel`."
+        },
+        {
+         "name": "open",
+         "type": "(options?: NativeOpenOptions) => Promise<string[]>",
+         "required": true,
+         "doc": "The paths of the files or the folders chosen; none when the person cancels."
+        },
+        {
+         "name": "save",
+         "type": "(options?: NativeSaveOptions) => Promise<string | null>",
+         "required": true,
+         "doc": "The path to save to; `null` when the person cancels."
+        }
+       ]
+      },
+      {
+       "name": "NativeDialogsOptions",
+       "fields": [
+        {
+         "name": "api",
+         "type": "Partial<TauriApi>",
+         "doc": "What is called in place of Tauri (a fake `invoke` in a test)."
+        },
+        {
+         "name": "onError",
+         "type": "TauriErrorHandler",
+         "doc": "A refused or failed call (the plugin missing, a permission not granted), as `'dialog'`. The call answers as cancelled."
+        }
+       ]
+      },
+      {
+       "name": "NativeFileFilter",
+       "doc": "A kind of file a picker shows: its name and its extensions without the dot (`{ name: 'Images', extensions: ['png', 'jpg'] }`).",
+       "fields": [
+        {
+         "name": "name",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "extensions",
+         "type": "string[]",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "NativeMessageOptions",
+       "fields": [
+        {
+         "name": "title",
+         "type": "string",
+         "doc": "The title of the window; absent, the app's name."
+        },
+        {
+         "name": "kind",
+         "type": "NativeDialogKind"
+        },
+        {
+         "name": "closeLabel",
+         "type": "string",
+         "doc": "The word of the one button; absent, the system's («OK»)."
+        }
+       ]
+      },
+      {
+       "name": "NativeOpenOptions",
+       "fields": [
+        {
+         "name": "title",
+         "type": "string"
+        },
+        {
+         "name": "filters",
+         "type": "NativeFileFilter[]"
+        },
+        {
+         "name": "defaultPath",
+         "type": "string",
+         "doc": "The folder, or the file, the picker opens on."
+        },
+        {
+         "name": "directory",
+         "type": "boolean",
+         "doc": "Choose folders, not files (not on a phone)."
+        },
+        {
+         "name": "multiple",
+         "type": "boolean",
+         "doc": "More than one."
+        }
+       ]
+      },
+      {
+       "name": "NativeSaveOptions",
+       "fields": [
+        {
+         "name": "title",
+         "type": "string"
+        },
+        {
+         "name": "filters",
+         "type": "NativeFileFilter[]"
+        },
+        {
+         "name": "defaultPath",
+         "type": "string",
+         "doc": "The folder it opens on, or the name it proposes for the file."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "NativeDialogKind"
      ]
     },
     {

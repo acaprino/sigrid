@@ -36,6 +36,7 @@ export const PROTOTYPES = [
   { id: 'examples-runbench', name: 'Runbench', title: 'Runbench · Terminal workspace', icon: 'threads', keywords: 'agent session code' },
   { id: 'examples-disk-sweep', name: 'Disk Sweep', title: 'Disk Sweep · Cleanup', icon: 'layout', keywords: 'scan files reclaim space' },
   { id: 'examples-leaf-notes', name: 'Leaf Notes', title: 'Leaf Notes · Notebook', icon: 'file', keywords: 'edit document archive' },
+  { id: 'examples-almanac', name: 'Almanac', title: 'Almanac · Wiki', icon: 'globe', keywords: 'wiki article reading handbook docs knowledge base pages index footnotes' },
   { id: 'examples-field-studio', name: 'Field Studio', title: 'Field Studio · Signup', icon: 'account', keywords: 'account authentication onboarding wizard' },
   { id: 'examples-pocket-ledger', name: 'Pocket Ledger', title: 'Pocket Ledger · Bills and payments', icon: 'structure', keywords: 'wallet bills payments receipt hub' },
 ] as const satisfies readonly { id: string; name: string; title: string; icon: IconName; keywords: string }[]
@@ -108,6 +109,7 @@ const GROUPS = {
       { id: 'markdown', title: 'Markdown and labels', keywords: 'MarkdownBlocks InlineMarkdown Prose tag hues' },
       { id: 'hub-grid', title: 'HubGrid', keywords: 'hub home tiles grid services wallet navigation' },
       { id: 'on-this-page', title: 'OnThisPage', keywords: 'table of contents toc anchor heading reading navigation' },
+      { id: 'article', title: 'Article and wiki parts', keywords: 'ArticleHeader PullQuote TextColumns Footnotes FootnoteRef Infobox PageTurn ReadingLayout Prose wiki article page reading columns lead kicker byline' },
       { id: 'frame-surface', title: 'FrameSurface', keywords: 'preview host frame' },
     ] },
   ],
@@ -115,6 +117,7 @@ const GROUPS = {
     { label: 'Workflows and communication', icon: 'inbox', items: [
       { id: 'chat', title: 'Chat and AI', keywords: 'Chat Conversation Message PromptInput Suggestions Reasoning ToolCall' },
       { id: 'agent-steering', title: 'AgentSteering', keywords: 'agent run plan steps queue note interrupt pause steer' },
+      { id: 'voice', title: 'Voice and audio', keywords: 'AudioPlayer Dictation Transcript Waveform useDictation microphone speech recording player speaker timestamp' },
       { id: 'command-palette', title: 'CommandPalette', keywords: 'Ctrl K search jump commands keyboard navigation' },
       { id: 'wizard', title: 'Wizard', keywords: 'onboarding flow steps ChoiceCards' },
       { id: 'auth-form', title: 'AuthForm', keywords: 'login sign in sign up magic link' },
@@ -127,7 +130,7 @@ const GROUPS = {
       { id: 'virtual-list', title: 'VirtualList', keywords: 'long list virtualized' },
       { id: 'reorder', title: 'ReorderList', keywords: 'drag drop sortable' },
       { id: 'kanban', title: 'Kanban Board', keywords: 'Board BoardCard lanes columns cards drag reorder workflow' },
-      { id: 'schedule', title: 'Schedule', keywords: 'Schedule calendar google calendar events multi-day month week day agenda ScheduleEventItem ScheduleSpanBar ScheduleTimeBlock' },
+      { id: 'schedule', title: 'Schedule', keywords: 'Schedule calendar google calendar events multi-day month week day agenda timeline rows resources rooms planner ScheduleEventItem ScheduleSpanBar ScheduleTimeBlock' },
       { id: 'graph', title: 'GraphCanvas', keywords: 'nodes edges flow workflow state machine run path steps dagre GraphLegend' },
       { id: 'treemap', title: 'Treemap', keywords: 'chart share weight part whole tiles proportion languages FileMap' },
       { id: 'heatmap', title: 'Heatmap', keywords: 'chart calendar contribution graph activity matrix streak days weeks' },
@@ -168,6 +171,7 @@ const GROUPS = {
     { label: 'Color and tokens', icon: 'appearance', items: [
       { id: 'palettes', title: 'Palettes', keywords: 'theme colors strip tone' },
       { id: 'tokens', title: 'Tokens', keywords: 'surfaces inks borders radii shadows spacing typography' },
+      { id: 'typography', title: 'Typography', keywords: 'font system Instrument Sans titles body reading prose code' },
       { id: 'hue-scales', title: 'Tints and scales', keywords: 'hue scale gray radix' },
       { id: 'theme-gallery', title: 'Theme gallery', keywords: 'ThemeGallery ColorMatch match colours' },
       { id: 'theme-hooks', title: 'Theme hooks', keywords: 'boxed keys strong borders bold tabs tall strip glass' },
