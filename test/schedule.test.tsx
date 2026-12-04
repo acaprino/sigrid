@@ -1,7 +1,7 @@
 // Schedule for an app that pages its periods from a server and completes its events: the header's buttons tell the
 // app where to go, events without a date wait in a tray and are dragged on and off the calendar, an event is ticked
 // done from where it is drawn, and a Timeline bar says its detail.
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { createEvent, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 import { SCHEDULE_EVENT_TYPE, Schedule, type ScheduleEvent, type ScheduleRow } from '../src/assemblies'
 
@@ -101,8 +101,11 @@ describe('Schedule', () => {
     const toSlot = dataTransfer()
     fireEvent.dragStart(within(screen.getByRole('group', { name: 'No date' })).getByRole('button', { name: 'Draft budget' }), { dataTransfer: toSlot })
     const column = container.querySelector('[data-slot="schedule-day-column"][data-date="2026-12-04"]')!
+    // jsdom has no DragEvent: the drop is a plain event, given the pointer's height by hand (the top of the column).
+    const atTop = createEvent.drop(column, { dataTransfer: toSlot })
+    Object.defineProperty(atTop, 'clientY', { value: 0 })
     fireEvent.dragOver(column, { dataTransfer: toSlot })
-    fireEvent.drop(column, { dataTransfer: toSlot })
+    fireEvent(column, atTop)
     expect(onEventMove).toHaveBeenLastCalledWith(draft, { start: '2026-12-04T00:00', end: '2026-12-04T01:00', allDay: false })
 
     // A Timeline bar draws the event's detail after its title and says both in its name.
