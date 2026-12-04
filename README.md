@@ -132,9 +132,7 @@ to `@acaprino/sigrid`. Point local dependencies and Tailwind source paths at you
    chosen view of a bar and the chosen item of a segment by weight 700 and the accent (a square line that grows from
    its middle; a track whose chosen item has an accent tint and border), `statusStrip: 'tall'` makes the status strip
    of `AppShell` 40px, and `applyFont(el, 'system')` sets the system's own font (Segoe UI on Windows, with its 700 and
-   the system's monospace); nothing is shipped for it and it is never the default. The titles have a font role of
-   their own (2026-11-27): `applyHeadingFont(el, 'serif', 400)` puts one of `FONTS` and its weight (400, 500 or 600)
-   on `Heading` and the `font-heading` class; unset, the titles read the interface font at 600, as before. A curated palette can also state
+   the system's monospace). A curated palette can also state
    its muted text (`surfaces.<scheme>.mute`, held at 4.5:1 by the engine), and a `ToolbarButton variant="quiet"` is
    an outline with the muted ink that keeps its hairline under strong control borders. One more on 2026-11-25:
    `material: 'glass'` lets the window's own material (Windows' acrylic behind a transparent window, which the host
@@ -149,6 +147,19 @@ to `@acaprino/sigrid`. Point local dependencies and Tailwind source paths at you
 The [component provenance register](docs/component-provenance.md) links each documented design influence or
 adaptation to its original source and Sigrid implementation. The [third-party notices](THIRD_PARTY.md) record
 versions and licences.
+
+## Font System
+
+Instrument Sans is the shared interface default. The stylesheet uses weight 400 for body text and weight 500 for
+titles. `Prose` uses the interface face at 16px with 28px line spacing, and code uses the platform monospace stack.
+`styles.css` includes the bundled faces. When compiling Tailwind, import `@acaprino/sigrid/fonts.css` alongside the
+theme stylesheet to load the faces locally. Instrument Sans includes normal and italic for Latin and extended Latin.
+Inter and the system stack supply missing glyphs.
+
+`applyFont(el, 'plex')` selects the bundled IBM Plex Sans. `applyFont(el, 'system')` uses the platform font.
+`applyFont(el, DEFAULT_FONT)` clears that scope's override. `applyHeadingFont(el, 'serif', 400)` sets the title face
+and weight for that scope. Load the chosen face locally if it is outside the bundled families. Passing `null` to
+`applyHeadingFont` restores the inherited heading role. See **Foundations → Typography** in the showcase.
 
 ## Density
 
@@ -1444,3 +1455,4 @@ to `chrome` or `msedge`.
 
 An app's product package bundles the toolkit from this `dist` (its build and tests can rebuild it when the sources are
 newer), and the app builds both before its own build.
+

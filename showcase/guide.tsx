@@ -19,7 +19,7 @@ import { Code, Page, Section, See } from './parts'
 function Card({ icon, title, refs, children }: { icon: IconName; title: string; refs?: string; children: React.ReactNode }) {
   return (
     <SurfaceCard as="li" pad="lg" gap="sm">
-      <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
+      <h3 className="flex items-center gap-2 text-sm font-heading text-ink">
         <span aria-hidden="true" className="inline-flex text-ink-mute [&_svg]:size-4">
           <Icon name={icon} />
         </span>
@@ -165,7 +165,7 @@ export function PhilosophyView() {
           <div className="grid items-start gap-6 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
             <AccentDemo />
             <div>
-              <h3 className="text-sm font-semibold text-ink">Where the accent shows</h3>
+              <h3 className="text-sm font-heading text-ink">Where the accent shows</h3>
               <dl className="mt-3 flex flex-col">
                 {ACCENT_USES.map(([term, text]) => (
                   <div key={term} className="border-t border-line py-2 first:border-t-0">
@@ -197,7 +197,7 @@ export function PhilosophyView() {
         <ol role="list" className="@container flex flex-col">
           {LEVELS.map((level) => (
             <li key={level.name} className="grid gap-1 border-t border-line py-4 first:border-t-0 @2xl:grid-cols-[12rem_minmax(0,1fr)] @2xl:gap-4">
-              <h3 className="text-sm font-semibold text-ink">{level.name}</h3>
+              <h3 className="text-sm font-heading text-ink">{level.name}</h3>
               <div className="min-w-0">
                 <p className="max-w-5xl text-sm text-ink-soft">{level.text}</p>
                 {level.view && level.id ? (
@@ -214,7 +214,7 @@ export function PhilosophyView() {
         <ul role="list" className="@container flex flex-col">
           {LAYERS.map((layer) => (
             <li key={layer.name} className="grid gap-1 border-t border-line py-4 first:border-t-0 @2xl:grid-cols-[12rem_minmax(0,1fr)] @2xl:gap-4">
-              <h3 className="text-sm font-semibold text-ink">{layer.name}</h3>
+              <h3 className="text-sm font-heading text-ink">{layer.name}</h3>
               <div className="min-w-0">
                 <p className="max-w-5xl text-sm text-ink-soft">{layer.text}</p>
                 <See view="components" id={layer.id}>
@@ -237,7 +237,7 @@ function Rule({ id, title, example, bare = false, see, children }: { id: string;
     <li id={`guidelines-${id.toLowerCase()}`} className="grid gap-3 border-t border-line py-4 first:border-t-0 @3xl:grid-cols-[2.5rem_minmax(0,1fr)_17rem] @3xl:gap-4">
       <span className="text-sm font-semibold text-ink-mute tabular-nums">{id}</span>
       <div className="min-w-0">
-        <h3 className="text-sm font-semibold text-ink">{title}</h3>
+        <h3 className="text-sm font-heading text-ink">{title}</h3>
         <p className="mt-1 max-w-5xl text-sm text-ink-soft">{children}</p>
         {see}
       </div>
@@ -321,7 +321,7 @@ const SCREEN_CHECKS = [
 function ChecklistCard({ icon, title, items }: { icon: IconName; title: string; items: readonly string[] }) {
   return (
     <SurfaceCard pad="lg" gap="sm">
-      <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
+      <h3 className="flex items-center gap-2 text-sm font-heading text-ink">
         <span aria-hidden="true" className="inline-flex text-ink-mute [&_svg]:size-4">
           <Icon name={icon} />
         </span>

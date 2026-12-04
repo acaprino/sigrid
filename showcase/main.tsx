@@ -53,6 +53,7 @@ import { HoverFollow, PopoverAnchor, type DialogWidth, type SheetWidth } from '.
 import { APP_SHELL_STEPS, ContentSplit, SplitPane } from '../src/layout'
 import { VirtualList } from '../src/virtual'
 import { Cell, Code, Go, LookSearch, Page, Row, Section, SectionTools, See, showcaseHref } from './parts'
+import { Typography } from './typography'
 import { VIEWS, findDemo, type DemoId, type ViewTarget } from './catalog'
 import { DemoPager, ShowcaseCommands, ShowcaseIndex, useShowcaseNav } from './navigation'
 import { DemoSound } from './demo-sound'
@@ -246,10 +247,10 @@ function Tokens() {
         <span data-text="2xs" className="text-2xs">12px label</span>
         <span data-text="xs" className="text-xs">13px date</span>
         <span data-text="sm" className="text-sm">14px text</span>
-        <span data-text="base" className="text-base">16px title</span>
-        <span data-text="lg" className="text-lg font-semibold">18px card title</span>
-        <span data-text="xl" className="text-xl font-semibold">20px section title</span>
-        <span data-text="2xl" className="text-2xl font-semibold">24px page title</span>
+        <span data-text="base" className="text-base font-heading">16px title</span>
+        <span data-text="lg" className="text-lg font-heading">18px card title</span>
+        <span data-text="xl" className="text-xl font-heading">20px section title</span>
+        <span data-text="2xl" className="text-2xl font-heading">24px page title</span>
       </Row>
       <Row label="Ink levels">
         <span className="text-sm text-ink">ink</span>
@@ -4794,6 +4795,7 @@ function ShowcaseShell({
   const parts: Record<string, React.ReactNode> = {
     palettes: <Strip theme={theme} scheme={scheme} tone={tone} onTone={setTone} />,
     tokens: <Tokens />,
+    typography: <Typography />,
     'hue-scales': <HueScales scheme={scheme} animated={animated} />,
     'theme-gallery': (
           <Section id="theme-gallery" title="Theme gallery" note="A theme from the gallery, or one made from two colours: the theme colour, and a spot colour matched to it for the few things that ask for attention. Picking a colour puts the theme on the whole page.">

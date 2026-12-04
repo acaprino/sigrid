@@ -62,10 +62,10 @@
   --text-2xl--line-height: calc(1.75 / 1.5);
   --text-2xl--letter-spacing: -0.02em;
 
-  /* Two of the three font roles of DESIGN.md (the titles' is `font-heading`, below): the interface (`font-sans`) and inline code in notes (`font-mono`, the system's
-     monospace faces: DESIGN.md `code-sm`). */
-  --font-sans: "IBM Plex Sans", "Inter", system-ui, sans-serif;
+  /* Shared type for the interface, headings, prose and code. */
+  --font-sans: "Instrument Sans", "Inter", system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --leading-reading: 1.75;
 
   /* `md:` is the point where the sidebar stops being a drawer. */
   --breakpoint-md: 860px;
@@ -697,6 +697,9 @@
     -webkit-user-select: none;
     user-select: none;
     cursor: default;
+  }
+  :where([data-font]) {
+    font-family: var(--font-sans);
   }
   /* Content, not interface: fields, notes, titles of the user's things, comments. `data-selectable` marks a piece of
      content that is not a field. */
@@ -2421,12 +2424,10 @@ svg[data-glyph][stroke-width="2"] path {
   }
 }
 
-/* The titles' font role (DESIGN.md: three font roles), written by `applyHeadingFont` on an element. Unset, a title is
-   the interface font at 600, as before the role. Read where it is used, not declared in `@theme`, so a font put on an
-   element reaches the titles inside it. */
+/* Read overrides at each title so applyHeadingFont can set the role for a whole region. */
 @utility font-heading {
   font-family: var(--font-heading, var(--font-sans));
-  font-weight: var(--font-heading-weight, 600);
+  font-weight: var(--font-heading-weight, 500);
 }
 
 /* The system's font as the interface font (`SYSTEM_FONT`, written by `applyFont` as `data-font`): the monospace of

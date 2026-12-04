@@ -167,6 +167,7 @@ const GROUPS = {
     { label: 'Color and tokens', icon: 'appearance', items: [
       { id: 'palettes', title: 'Palettes', keywords: 'theme colors strip tone' },
       { id: 'tokens', title: 'Tokens', keywords: 'surfaces inks borders radii shadows spacing typography' },
+      { id: 'typography', title: 'Typography', keywords: 'font system Instrument Sans titles body reading prose code' },
       { id: 'hue-scales', title: 'Tints and scales', keywords: 'hue scale gray radix' },
       { id: 'theme-gallery', title: 'Theme gallery', keywords: 'ThemeGallery ColorMatch match colours' },
       { id: 'theme-hooks', title: 'Theme hooks', keywords: 'boxed keys strong borders bold tabs tall strip glass' },

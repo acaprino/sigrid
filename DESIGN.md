@@ -75,7 +75,7 @@ x-zsd:
       - "R10 exception: colour picker uses 24px filled swatches."
       - "A part takes the colour the app gives it (`color`); absent, the theme's."
       - "Overlay dim backdrop: drop colour at 40%."
-      - "Three font roles: interface, titles (`applyHeadingFont`), inline code."
+      - "The Font System sets Instrument Sans as the shared default for interface, titles and reading, with platform monospace for code."
   implementation:
     token-source: src/styles/theme.css
     component-sources:
@@ -223,44 +223,57 @@ colors:
   backdrop: "#14171766"
 typography:
   title-lg:
+    fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"
     fontSize: 24px
-    fontWeight: 600
+    fontWeight: 500
     lineHeight: 1.17
   title-md:
+    fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"
     fontSize: 20px
-    fontWeight: 600
+    fontWeight: 500
     lineHeight: 1.2
   title-sm:
+    fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"
     fontSize: 18px
-    fontWeight: 600
+    fontWeight: 500
     lineHeight: 1.33
   headline-md:
-    fontFamily: "IBM Plex Sans, Inter, system-ui, sans-serif"
+    fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"
     fontSize: 16px
-    fontWeight: 600
+    fontWeight: 500
     lineHeight: 1.25
   body-lg:
-    fontFamily: "IBM Plex Sans, Inter, system-ui, sans-serif"
+    fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"
     fontSize: 16px
     fontWeight: 400
     lineHeight: 1.5
   body-md:
+    fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 1.43
+  body-md-plex:
     fontFamily: "IBM Plex Sans, Inter, system-ui, sans-serif"
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.43
   body-sm:
-    fontFamily: "IBM Plex Sans, Inter, system-ui, sans-serif"
+    fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"
     fontSize: 13px
     fontWeight: 400
     lineHeight: 1.38
+  reading:
+    fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"
+    fontSize: 16px
+    fontWeight: 400
+    lineHeight: 1.75
   label-md:
-    fontFamily: "IBM Plex Sans, Inter, system-ui, sans-serif"
+    fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"
     fontSize: 14px
     fontWeight: 500
     lineHeight: 1.43
   label-sm:
-    fontFamily: "IBM Plex Sans, Inter, system-ui, sans-serif"
+    fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"
     fontSize: 12px
     fontWeight: 500
     lineHeight: 1.5
@@ -488,14 +501,18 @@ Engine provides eighteen user colours and eight label pairs, shown as `x-zsd.ico
 
 - `title-lg`, `title-md`, `title-sm`: Page, section and card titles.
 - `headline-md`: Dialog, sheet and empty-state titles.
-- `body-lg`: Prose and coarse-pointer text fields (`pointer-coarse:text-base`) so iOS never zooms.
+- `body-lg`: Coarse-pointer text fields (`pointer-coarse:text-base`) so iOS never zooms.
 - `body-md`: Body text, menu items and desktop fields.
+- `body-md-plex`: The same interface role in the bundled IBM Plex Sans, selected explicitly through `applyFont`.
 - `body-sm`: Dates and counts beside a title.
+- `reading`: Long text in `Prose` or article Markdown, in a `Column width="prose"`.
 - `label-md`: Button and segment labels.
 - `label-sm`: Badges, key hints, tooltips and section labels.
 - `code-sm`: Inline code (`font-mono`).
 
-Weights 400, 500 and 600 (700 only with bold tabs). Tabular numbers for counts.
+Instrument Sans is bundled in normal and italic for Latin and extended Latin. Inter and the platform sans-serif supply missing glyphs. `applyFont` sets the interface face for a scope. `applyHeadingFont` overrides its heading role. Page titles balance across lines. Compact rows can truncate with the full name available.
+
+Use weight 400 for body and reading, 500 for titles and control labels, and 600 for emphasis. Bold tabs can use 700. Use tabular numbers for counts.
 
 ## Layout
 

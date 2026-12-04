@@ -261,7 +261,7 @@ function SheetPile({ "aria-label": label, items, value, onValueChange, children,
           >
             {item.icon}
             <span className="min-w-0 flex-1">
-              <span data-slot="sheet-pile-title" className="block truncate font-heading text-lg font-semibold leading-tight">{item.title}</span>
+              <span data-slot="sheet-pile-title" className="block truncate font-heading text-lg leading-tight">{item.title}</span>
               {item.description ? <span className="block truncate text-xs text-ink-soft">{item.description}</span> : null}
             </span>
             {item.count ? (

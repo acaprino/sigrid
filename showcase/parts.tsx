@@ -146,7 +146,7 @@ export function Page({ title, lead, children }: { title: string; lead: React.Rea
   return (
     <div data-showcase-page={title.toLowerCase()}>
       <header className="py-8">
-        <h1 id="showcase-title" tabIndex={-1} className="text-2xl font-semibold text-ink">{title}</h1>
+        <Heading id="showcase-title" tabIndex={-1} size="page">{title}</Heading>
         <p className="mt-3 max-w-prose text-base text-ink-soft">{lead}</p>
       </header>
       {children}

@@ -11,7 +11,7 @@ import { useHangingQuotes } from '../internal/hang'
 
 const PROSE = [
   // The body: 16px, a reading line, the ink; the first and last block keep the edge.
-  'text-base leading-7 text-ink',
+  'text-base leading-reading text-ink',
   '[&>:first-child]:mt-0 [&>:last-child]:mb-0',
   // The headings: the sizes of `Heading` (24/20/18/16), in the titles' face, with more room above than below;
   // h5 and h6 are the small label of a group. An anchor lands just clear of the edge.

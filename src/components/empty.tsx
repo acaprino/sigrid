@@ -50,7 +50,7 @@ function Empty({ action, art, className, description, icon, title, titleClassNam
           {icon}
         </div>
       ) : null}
-      <div data-slot="empty-title" className={cn("text-base font-semibold text-ink", titleClassName)}>
+      <div data-slot="empty-title" className={cn("text-base font-heading text-ink", titleClassName)}>
         {title}
       </div>
       {description ? (
