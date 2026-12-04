@@ -744,6 +744,9 @@ export interface Words {
     readonly week: string
     readonly day: string
     readonly agenda: string
+    readonly timeline: string
+    /** Name of the Timeline row that holds the events naming no row. */
+    readonly noRow: string
     /** Header label for the all-day and multi-day band in Week and Day views. */
     readonly allDay: string
     /** Overflow button label in a crowded Month cell («+2 more»). */
@@ -1247,6 +1250,8 @@ export const DEFAULT_WORDS: Words = {
     week: 'Week',
     day: 'Day',
     agenda: 'Agenda',
+    timeline: 'Timeline',
+    noRow: 'Unassigned',
     allDay: 'All day',
     more: (count) => `+${count} more`,
     dayOf: (position, total) => `Day ${position} of ${total}`,

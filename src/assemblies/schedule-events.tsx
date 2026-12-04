@@ -1,5 +1,6 @@
 // Composable event primitives and localized formatting helpers for `Schedule`: single-day rows (`ScheduleEventItem`),
-// continuous multi-day and all-day bars (`ScheduleSpanBar`), and hourly time blocks (`ScheduleTimeBlock`).
+// continuous multi-day and all-day bars (`ScheduleSpanBar`, also the bars of Timeline rows), and hourly time blocks
+// (`ScheduleTimeBlock`).
 // Follows Sigrid's calm ADHD-first rules: neutral surfaces, 8px data-colour dots (R10), selection tint (R1),
 // logical sides only, and no border+shadow combination (R4).
 import * as React from 'react'
@@ -10,6 +11,7 @@ import { Dot } from '../primitives/dot'
 import {
   addDays,
   parseScheduleDate,
+  timelineDates,
   weekDays,
   type ScheduleEvent,
   type ScheduleEventTone,
@@ -27,8 +29,10 @@ export type ScheduleSlot = {
   readonly startTime?: string | undefined
   /** Local end time (`HH:mm`), present for timed Week/Day slots. */
   readonly endTime?: string | undefined
-  /** True for Month day cells and Week/Day all-day strip slots. */
+  /** True for Month day cells, Week/Day all-day strip slots and Timeline cells. */
   readonly allDay: boolean
+  /** Id of the row of a Timeline cell: `null` on the row of events that name no row, absent in the other views. */
+  readonly row?: string | null | undefined
 }
 
 /** Context supplied to `Schedule.renderEvent` for each rendered event occurrence. */
@@ -389,10 +393,20 @@ export function makeScheduleFormatters(locale: string | undefined) {
   const formatTimeRange = (startMinutes: number, endMinutes: number) =>
     `${formatTime(startMinutes)} – ${formatTime(endMinutes)}`
 
-  const formatPeriodTitle = (anchor: string, view: ScheduleView, weekStart: 0 | 1, agendaDays: number): string => {
-    if (view === 'month') return monthYear.format(dateToLocalDate(anchor))
+  const formatPeriodTitle = (
+    anchor: string,
+    view: ScheduleView,
+    weekStart: 0 | 1,
+    agendaDays: number,
+    timelineDays?: number | undefined,
+  ): string => {
+    if (view === 'month' || (view === 'timeline' && timelineDays === undefined)) return monthYear.format(dateToLocalDate(anchor))
     if (view === 'day') return fullDay.format(dateToLocalDate(anchor))
-    const dates = view === 'week' ? weekDays(anchor, weekStart) : [anchor, addDays(anchor, Math.max(1, agendaDays) - 1)]
+    const dates = view === 'week'
+      ? weekDays(anchor, weekStart)
+      : view === 'timeline'
+        ? timelineDates(anchor, timelineDays)
+        : [anchor, addDays(anchor, Math.max(1, agendaDays) - 1)]
     const first = dateToLocalDate(dates[0]!)
     const last = dateToLocalDate(dates[dates.length - 1]!)
     const withRange = rangeFmt as Intl.DateTimeFormat & { formatRange?: (startDate: Date, endDate: Date) => string }

@@ -72,9 +72,9 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'applyKeptMotion', 'MOTION_SPEED_STEPS', 'MotionChoice', 'useKeptMotion', 'useKeptSound', 'useMotionCommands',
     'SCHEDULE_EVENT_TYPE', 'Schedule', 'ScheduleEventItem', 'ScheduleSpanBar', 'ScheduleTimeBlock',
     'addDays', 'addMonths', 'buildAgendaDays', 'dayOfWeek', 'diffDays', 'formatISODate', 'formatMinutes',
-    'isMultiDayEvent', 'isSpanEvent', 'layoutDayTimedEvents', 'layoutMonthWeek', 'layoutWeekSpans', 'monthWeeks',
+    'isMultiDayEvent', 'isSpanEvent', 'layoutDayTimedEvents', 'layoutMonthWeek', 'layoutTimelineRows', 'layoutWeekSpans', 'monthWeeks',
     'normalizeScheduleEvent', 'parseScheduleDate', 'parseScheduleDateTime', 'resizeEventEnd', 'shiftDateByView',
-    'shiftEventToDate', 'startOfWeek', 'todayISODate', 'weekDays',
+    'shiftEventToDate', 'startOfWeek', 'timelineDates', 'todayISODate', 'weekDays',
   ],
 }
 
@@ -87,6 +87,7 @@ const TYPE_WITH: Readonly<Record<string, string>> = {
   ScheduleEvent: 'Schedule',
   ScheduleEventItemProps: 'ScheduleEventItem',
   ScheduleProps: 'Schedule',
+  ScheduleRow: 'Schedule',
   ScheduleSlot: 'Schedule',
   ScheduleSpanBarProps: 'ScheduleSpanBar',
   ScheduleTimeBlockProps: 'ScheduleTimeBlock',

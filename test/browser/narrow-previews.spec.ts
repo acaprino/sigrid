@@ -27,6 +27,20 @@ test('all schedule views and the new event action are reachable on a narrow phon
   await expect(agenda).toHaveAttribute('aria-pressed', 'true')
   await header.getByRole('button', { name: 'New event' }).tap()
   await expect(schedule.getByRole('button', { name: /New event 1/ })).toBeVisible()
+
+  // Timeline: a row for each team, the row of events that name none, and today in sight after the row names.
+  const timeline = header.getByRole('button', { name: 'Timeline' })
+  await timeline.tap()
+  await expect(timeline).toHaveAttribute('aria-pressed', 'true')
+  await expect.poll(() => clippedButtons(header)).toEqual([])
+  const grid = schedule.getByRole('grid', { name: 'December 2026' })
+  await expect(grid.getByRole('rowheader')).toHaveText(['Product', 'Design', 'Engineering', 'Unassigned'])
+  const engineering = grid.getByRole('row').filter({ has: page.getByRole('rowheader', { name: 'Engineering' }) })
+  await expect(engineering.getByRole('button', { name: /v2\.4 release window/ })).toBeVisible()
+  const todayHeader = grid.locator('[data-slot="schedule-timeline-day"][data-today]')
+  await expect(todayHeader).toBeInViewport({ ratio: 0.9 })
+  await engineering.getByRole('button', { name: /v2\.4 release window/ }).tap()
+  await expect(engineering.getByRole('button', { name: /v2\.4 release window/ })).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('inline toasts keep their actions inside the preview on a narrow phone', async ({ page }) => {

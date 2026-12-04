@@ -36,6 +36,7 @@ export {
   isSpanEvent,
   layoutDayTimedEvents,
   layoutMonthWeek,
+  layoutTimelineRows,
   layoutWeekSpans,
   monthWeeks,
   normalizeScheduleEvent,
@@ -45,6 +46,7 @@ export {
   shiftDateByView,
   shiftEventToDate,
   startOfWeek,
+  timelineDates,
   todayISODate,
   weekDays,
   type ScheduleAgendaDay,
@@ -55,8 +57,11 @@ export {
   type ScheduleMonthDayBucket,
   type ScheduleMonthWeekLayout,
   type ScheduleNormalizedEvent,
+  type ScheduleRow,
   type ScheduleSpanPlacement,
   type ScheduleTimedPlacement,
+  type ScheduleTimelinePlacement,
+  type ScheduleTimelineRow,
   type ScheduleView,
 } from './assemblies/schedule-model'
 export {
