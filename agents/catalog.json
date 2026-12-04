@@ -13902,7 +13902,7 @@
     },
     {
      "file": "src/assemblies/dictation.tsx",
-     "about": "Speaking instead of typing, as a card of three parts with a hairline between them. The heading: a round microphone\nmark, the name, and while it listens the state as a label in the theme's second colour with the time beside it. The\nbody: the words as they are caught, in the size of reading, and under them the voice as a wave across the whole\nwidth. The foot: the app's own actions on the text at the start (insert it, copy it, clear it) and, at the end, the\none button that starts and, while it listens, stops in the same place (R14); its words say which. It is\n`outline`, and solid only where the app says it is the screen's one action (`primary`, R3).\nWhile it listens a soft halo behind the microphone mark grows with the voice and the wave draws the newest levels at\nits end, fading toward the past; both follow the data, only with motion on, and never loop. The words already\nsettled are in the ink; the ones still being heard (`interim`, which may change) are quieter after them, and only\nthe settled ones are announced. The text keeps its end in sight.\nIt draws what it is given and listens to nothing itself: `useDictation` gives it the browser's microphone and\nspeech recognition (`<Dictation {...useDictation()} />`), and an app with its own transcription (a model, a native\nrecorder) passes `listening`, `levels`, `text` and `interim` from there.\nForm: one raised surface (R4: a shadow, no border).",
+     "about": "Speaking instead of typing, as a card of three parts with a hairline between them. The heading: a round microphone\nmark, the name, and while it listens the state as a label in the theme's second colour with the time beside it. The\nbody: the words as they are caught, in the size of reading, and under them the voice as a wave across the whole\nwidth. The foot: the app's own actions on the text at the start (insert it, copy it, clear it) and, at the end, the\none button that starts and, while it listens, stops in the same place (R14); its words say which. It is\n`outline`, and solid only where the app says it is the screen's one action (`primary`, R3).\nWhile it listens a soft halo behind the microphone mark grows with the voice and the wave draws the newest levels at\nits end, fading toward the past; both follow the data, only with motion on, and never loop. The words already\nsettled are in the ink; the ones still being heard (`interim`, which may change) are quieter after them, and only\nthe settled ones are announced. The text keeps its end in sight.\nAfter the stop an app whose transcription is not instant (a model on a server, a native recorder) may still be at\nwork on the words for a moment: with `busy` («Transcribing…») the heading says so where «Listening» stood and the\nbutton keeps its stop form in the same place, busy and not pressable, so a second recording cannot start over the\nfirst (R14: nothing moves between the three states). The wave and the halo are at rest, and the card is not dimmed.\nWith `autoFocus` the button takes the focus when the card appears, for a card that takes the place of the control\nthat started it.\nIt draws what it is given and listens to nothing itself: `useDictation` gives it the browser's microphone and\nspeech recognition (`<Dictation {...useDictation()} />`), and an app with its own transcription (a model, a native\nrecorder) passes `listening`, `levels`, `text` and `interim` from there.\nForm: one raised surface (R4: a shadow, no border).",
      "components": [
       {
        "name": "Dictation",
@@ -13915,6 +13915,11 @@
          "doc": "It is listening now."
         },
         {
+         "name": "busy",
+         "type": "string",
+         "doc": "What the app is still doing after the stop («Transcribing…», «Saving…»), shown in the heading where «Listening» stands. While it is given the one button keeps its stop form in the same place, cannot be pressed and says it is busy (`aria-busy`), and the card is not dimmed. It is read only while `listening` is false (listening wins)."
+        },
+        {
          "name": "onStart",
          "type": "() => void",
          "required": true,
@@ -13925,6 +13930,11 @@
          "type": "() => void",
          "required": true,
          "doc": "The microphone was pressed while listening: stop."
+        },
+        {
+         "name": "autoFocus",
+         "type": "boolean",
+         "doc": "Moves the focus to its button when the card appears, for a card that takes the place of the control that started it (that control is gone, and the focus would fall to the page). Only when it appears, never on a later render."
         },
         {
          "name": "text",
@@ -13999,12 +14009,12 @@
     },
     {
      "file": "src/assemblies/kept-sound.ts",
-     "about": "The sound preferences shared by the root listener and sound settings, kept under one storage key per app.",
+     "about": "The sound preferences shared by the root listener and sound settings, kept under one storage key per app. Until the\nperson has chosen, sound is what the app starts with: off, unless the app passes `defaultEnabled`.",
      "functions": [
       {
        "name": "useKeptSound",
-       "call": "(storageKey: string) => [KeptSound, (next: Partial<KeptSound>) => void]",
-       "doc": "Keeps the sound choice in local storage and synchronizes readers using the same key. Sound starts disabled."
+       "call": "(storageKey: string, options?: KeptSoundOptions) => [KeptSound, (next: Partial<KeptSound>) => void]",
+       "doc": "Keeps the sound choice in local storage and synchronizes readers using the same key. Until the person has chosen (nothing kept, a value that cannot be read, or one without `enabled`), sound is off, or on when the app passes `defaultEnabled: true`; a choice the person made is kept either way. Pass the same option wherever the key is read (the root's `InteractionSound`, the settings' `SoundSettings`): before a choice each reader shows its own start."
       }
      ],
      "types": [
@@ -14026,6 +14036,17 @@
          "name": "sounds",
          "type": "Readonly<Partial<Record<\"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\", \"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\" | \"felt-rise\" | \"felt-click\" | \"fe…",
          "required": true
+        }
+       ]
+      },
+      {
+       "name": "KeptSoundOptions",
+       "doc": "What the sound is until the person has chosen.",
+       "fields": [
+        {
+         "name": "defaultEnabled",
+         "type": "boolean",
+         "doc": "Whether sound plays before the person has chosen. Default `false`: sound is off until it is turned on."
         }
        ]
       }
@@ -14868,7 +14889,7 @@
     },
     {
      "file": "src/assemblies/schedule-events.tsx",
-     "about": "Composable event primitives and localized formatting helpers for `Schedule`: single-day rows (`ScheduleEventItem`),\ncontinuous multi-day and all-day bars (`ScheduleSpanBar`, also the bars of Timeline rows), and hourly time blocks\n(`ScheduleTimeBlock`).\nFollows Sigrid's calm ADHD-first rules: neutral surfaces, 8px data-colour dots (R10), selection tint (R1),\nlogical sides only, and no border+shadow combination (R4).",
+     "about": "Composable event primitives and localized formatting helpers for `Schedule`: single-day rows (`ScheduleEventItem`),\ncontinuous multi-day and all-day bars (`ScheduleSpanBar`, also the bars of Timeline rows), and hourly time blocks\n(`ScheduleTimeBlock`).\nFollows Sigrid's calm ADHD-first rules: neutral surfaces, 8px data-colour dots (R10), selection tint (R1),\nlogical sides only, and no border+shadow combination (R4).\nWith `onDoneChange` a row or a bar also shows a `Checkbox` that marks the event done. The checkbox lies over the\nstart of the event, inside its surface, but it is not inside the event's button (a button holds no control): the\ntwo are siblings in one frame, so ticking it neither selects the event nor starts a drag.",
      "components": [
       {
        "name": "ScheduleEventItem",
@@ -14921,6 +14942,16 @@
          "doc": "Density of the row: `compact` inside Month cells, `comfortable` in Agenda and day panels."
         },
         {
+         "name": "onDoneChange",
+         "type": "((done: boolean) => void)",
+         "doc": "Called with the new state when the person ticks the checkbox drawn before the event (checked when `done`). The checkbox sits over the start of the row but outside its button, in a frame that holds both: ticking it does not call `onClick` and does not start a drag. Absent: no checkbox, and the row is its button alone."
+        },
+        {
+         "name": "doneLabel",
+         "type": "string",
+         "doc": "Accessible name of the done checkbox. Absent: «Complete …» (`words.schedule.complete`) with `title` when it is text, else with `aria-label`; give it when neither is text."
+        },
+        {
          "name": "onClick",
          "type": "((e: React.MouseEvent<HTMLButtonElement>) => void)"
         },
@@ -14962,6 +14993,11 @@
          "doc": "Optional short label beside the title (start time or «Day 2 of 4»)."
         },
         {
+         "name": "meta",
+         "type": "React.ReactNode",
+         "doc": "Optional secondary detail after the title (room, location), quieter than it. It takes only the room the title leaves and is cut short first, so the title keeps its place; a bar under 72px wide with `markWhenNarrow` hides it."
+        },
+        {
          "name": "color",
          "type": "string",
          "doc": "User/calendar colour (`COLORS` hex), shown as an 8px dot (R10)."
@@ -14995,6 +15031,16 @@
          "name": "markWhenNarrow",
          "type": "boolean",
          "doc": "Inside a `@container` under 72px wide the bar keeps only its dot (or the mark that it continues), centred: for a Timeline bar a day wide. The title is then not drawn, so give the bar its `aria-label`."
+        },
+        {
+         "name": "onDoneChange",
+         "type": "((done: boolean) => void)",
+         "doc": "Called with the new state when the person ticks the checkbox drawn at the start of the bar (checked when `done`). The checkbox lies over the bar but outside its button, in a frame that holds both: ticking it does not call `onClick` and does not start a drag. With `markWhenNarrow` a bar under 72px wide does not draw it: there is no room beside its dot. Absent: no checkbox, and the bar is its button alone."
+        },
+        {
+         "name": "doneLabel",
+         "type": "string",
+         "doc": "Accessible name of the done checkbox. Absent: «Complete …» (`words.schedule.complete`) with `title` when it is text, else with `aria-label`; give it when neither is text."
         },
         {
          "name": "onClick",
@@ -15861,7 +15907,7 @@
     },
     {
      "file": "src/assemblies/schedule.tsx",
-     "about": "A full-screen event calendar in the style of Google Calendar: month, week, day, agenda and timeline views with\nsingle-day timed events, all-day events and multi-day spanning bars. Composable event primitives (`ScheduleEventItem`,\n`ScheduleSpanBar`, `ScheduleTimeBlock`) are exported alongside `Schedule` so apps can customize cells or build\ncompanion lists while keeping Sigrid's calm neutral surfaces, 8px data-colour dots (R10), spot markers for today and\nthe current time (R2), and single-action toolbar hygiene (R3).\n- Month view packs multi-day and all-day events into continuous horizontal lanes across each week row, lists\n  single-day timed events underneath per column, and opens a `Popover` for overflowing days (`+N more`).\n- Week and Day views pair a sticky all-day / multi-day spanning band with a scrollable hourly grid that resolves\n  overlapping timed events into side-by-side columns, draws a spot-coloured current-time indicator on today, and\n  supports desktop drag-to-move (`onEventMove`) and pointer/keyboard bottom-edge resize (`onEventResize`).\n- Timeline view (offered when `rows` is given) lays the same events on one row for each value of an axis the app\n  chooses (a calendar, a room, a person) against one column for each date: the month of the anchor date, or\n  `timelineDays` dates from it. A bar is dragged to another date or row (`onEventMove`).\n- Narrow frames (< 640px) adapt without horizontal squeezing: Month pairs a compact dot grid with the chosen day's\n  event list; Week pairs an interactive 7-day strip with the chosen day's hourly timeline.",
+     "about": "A full-screen event calendar in the style of Google Calendar: month, week, day, agenda and timeline views with\nsingle-day timed events, all-day events and multi-day spanning bars. Composable event primitives (`ScheduleEventItem`,\n`ScheduleSpanBar`, `ScheduleTimeBlock`) are exported alongside `Schedule` so apps can customize cells or build\ncompanion lists while keeping Sigrid's calm neutral surfaces, 8px data-colour dots (R10), spot markers for today and\nthe current time (R2), and single-action toolbar hygiene (R3).\n- Month view packs multi-day and all-day events into continuous horizontal lanes across each week row, lists\n  single-day timed events underneath per column, and opens a `Popover` for overflowing days (`+N more`).\n- Week and Day views pair a sticky all-day / multi-day spanning band with a scrollable hourly grid that resolves\n  overlapping timed events into side-by-side columns, draws a spot-coloured current-time indicator on today, and\n  supports desktop drag-to-move (`onEventMove`) and pointer/keyboard bottom-edge resize (`onEventResize`).\n- Timeline view (offered when `rows` is given) lays the same events on one row for each value of an axis the app\n  chooses (a calendar, a room, a person) against one column for each date: the month of the anchor date, or\n  `timelineDays` dates from it. A bar is dragged to another date or row (`onEventMove`).\n- Narrow frames (< 640px) adapt without horizontal squeezing: Month pairs a compact dot grid with the chosen day's\n  event list; Week pairs an interactive 7-day strip with the chosen day's hourly timeline.\n- With `onNavigate` the Today button and the two arrows tell the app which way to go and leave the date to it: for\n  an app whose periods and events come from a server, page by page, and which answers with the date it loaded.\n- With `unscheduled` a tray under the view, in every view, holds the events that have no date yet. They are dragged\n  onto a date or an hourly slot (`onEventMove`), and with `onEventUnschedule` a dated event dropped on the tray\n  loses its date.\n- With `onEventDoneChange` the events have a checkbox that marks them done, beside their button and never inside\n  it: in Month, Agenda, Timeline, the compact day list, the all-day band of Week and Day, and the tray. The hourly\n  blocks of Week and Day have none.\n- Timeline bars show the event's `meta` after its title, as Month's lists and Agenda do, and say it in their name.",
      "components": [
       {
        "name": "Schedule",
@@ -15935,6 +15981,11 @@
          "doc": "Called when navigating to another date or period."
         },
         {
+         "name": "onNavigate",
+         "type": "((step: ScheduleStep) => void)",
+         "doc": "Navigation as an intent: when given, the Today button and the two arrows call it with their step and do not change the date themselves (neither the inner date nor `onDateChange`); the app answers with another `date`, for example once it has loaded that period from its server. A press on a day, the compact strip and everything else still change the date as without it. Absent: the buttons move the date by the period of the view."
+        },
+        {
          "name": "today",
          "type": "string",
          "doc": "Override for today's date (`YYYY-MM-DD`), useful for fixed snapshots and tests."
@@ -15968,6 +16019,26 @@
          "name": "onEventMove",
          "type": "((event: T, next: { start: string; end: string; allDay: boolean; row?: string | null | undefined; }) => void)",
          "doc": "Called when an event is dragged onto a new day or time slot (wide non-touch screens). In Timeline view `row` is the id of the row it was dropped on, `null` on the row of events that name none; it is absent in the other views."
+        },
+        {
+         "name": "unscheduled",
+         "type": "readonly T[]",
+         "doc": "Events that have no date yet, shown in a tray under the view in every view, in the order given; their `start` and `end` are not read (the type still asks for a `start`: `''` will do). Each is drawn as an event row and selected with `onEventSelect`. With `onEventMove`, on a wide screen without touch, one is dragged onto a date of Month or Timeline view or of the all-day band (`{ start: date, end: date, allDay: true }`, with `row` in Timeline), or onto an hourly slot of Week or Day (`start` at the slot, `end` 60 minutes later and at midnight at the latest, `allDay: false`). Given, even empty, the tray is drawn; absent, there is none."
+        },
+        {
+         "name": "unscheduledLabel",
+         "type": "string",
+         "doc": "Name of the tray of `unscheduled` events. Absent: «No date» (`words.schedule.unscheduled`)."
+        },
+        {
+         "name": "onEventUnschedule",
+         "type": "((event: T) => void)",
+         "doc": "Called when a dated event is dragged onto the tray of `unscheduled` events, to take its date away. When given, the tray is a drop target (where events are dragged: with `onEventMove`, on a wide screen without touch); an event of the tray dropped back on it does nothing."
+        },
+        {
+         "name": "onEventDoneChange",
+         "type": "((event: T, done: boolean) => void)",
+         "doc": "Called when the person ticks the checkbox of an event, with the event and its new state (checked when `event.done`). When given, the events the toolkit draws have that checkbox before their title, beside their button and never inside it, named «Complete …» (`words.schedule.complete`); ticking it calls only this, it neither selects the event nor starts a drag. It is drawn on Month chips and bars, in the compact day list and the `+N more` list, on Agenda rows and bars, on Timeline bars (not on a bar too narrow for its title, which keeps only its dot), on the bars of the all-day band of Week and Day, and in the tray of `unscheduled` events. The hourly blocks of Week and Day do not draw it: a block can be a quarter hour tall and a share of a day column wide, with no room beside its title. Events drawn by `renderEvent` draw what the app gives. Absent: no checkbox anywhere."
         },
         {
          "name": "onEventResize",
@@ -16037,7 +16108,8 @@
       }
      ],
      "also": [
-      "ScheduleProps"
+      "ScheduleProps",
+      "ScheduleStep"
      ]
     },
     {
