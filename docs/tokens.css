@@ -49,7 +49,7 @@
   --color-highlight: #ffe38a; /* behind a match inside a text, with the ink on it */
   --color-border: #dedede;
   --color-input: #848484; /* control borders, at least 3:1 */
-  --color-field: #bababa;
+  --color-field: #d1d1d1;
   --color-ring: #1f1f1f; /* the focus ring: the accent as text */
   --color-selected: #e8e8e8; /* the selection tint */
   --color-selected-ink: #161616;
@@ -127,7 +127,7 @@
     --color-highlight: #4f3f08;
     --color-border: #323232;
     --color-input: #797979;
-    --color-field: #4e4e4e;
+    --color-field: #3d3d3d;
     --color-ring: #dedede;
     --color-selected: #2f2f2f;
     --color-selected-ink: #f2f2f2;
@@ -167,12 +167,12 @@
 /* ———— Shape: themeTokens(BASE_THEME, …).shape, written on the root by applyTheme; in dark only what differs ———— */
 :root {
   --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 10px;
-  --radius-xl: 10px;
-  --radius-button: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 12px;
+  --radius-button: 8px;
   --radius-check: 9999px;
-  --radius-chip: 6px;
+  --radius-chip: 8px;
   --icon-stroke: 1.5;
   --icon-cap: round;
   --icon-join: round;

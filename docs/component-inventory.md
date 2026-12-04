@@ -166,7 +166,7 @@ attributes, keyboard); Park parity (recipe, sizes, variants, states, radius leve
 - **Park parity**: md: 40px, px 12, l2, outline; text 16px in Park (F37 approved); border colour (F36 approved); focus ring inside the border in Park, outside with 2px offset under R8 (approved by R8).
 - **Findings**: F01, F36, F37.
 - **Do**: pair with a visible label. **Don't**: a fill and a shadow on a field.
-- **Border**: outline fields use the field edge (`field`: two fifths of the control border over the divider) at rest and the control border (`input`, 3:1) under the pointer. With `controls: 'strong'`, and when the system asks for more contrast, the field edge is the control border. Checkbox, radio and the off switch keep `input` always.
+- **Border**: outline fields use the field edge (`field`: the divider with a little of the control border) at rest and the control border (`input`, 3:1) under the pointer. With `controls: 'strong'`, and when the system asks for more contrast, the field edge is the control border. Checkbox, radio and the off switch keep `input` always.
   Quiet fields keep their own surface treatment.
 
 ### Textarea

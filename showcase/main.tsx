@@ -917,7 +917,7 @@ function FormFields() {
         </FormField>
       </Row>
       <Row label="field variants (outline / soft / quiet)">
-        <FormField label="Outline" help="Default 3:1 border for standalone forms." className="w-56 max-md:w-full">
+        <FormField label="Outline" help="Default light edge for standalone forms." className="w-56 max-md:w-full">
           <Input defaultValue="Ada Lovelace" />
         </FormField>
         <FieldDefaults variant="soft">

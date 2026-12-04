@@ -177,7 +177,7 @@ export function over(fg: string, bg: string, alpha: number): string {
 }
 
 /** How much of the control border the edge of a field keeps; the rest is the divider. */
-export const FIELD_EDGE = 0.4
+export const FIELD_EDGE = 0.15
 
 /** A small margin above every threshold: rounded values and browsers must not fall below it. */
 export const MARGIN = 0.03

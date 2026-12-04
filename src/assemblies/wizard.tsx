@@ -150,7 +150,7 @@ function Wizard({ label, steps, current, onCurrentChange, onFinish, finishLabel,
                   <h2 ref={title} tabIndex={-1} data-slot="wizard-title" className="min-w-0 text-xl font-semibold text-ink outline-hidden">
                     {step.title ?? step.label}
                   </h2>
-                  {step.description ? <p className="text-sm text-ink-soft">{step.description}</p> : null}
+                  {step.description ? <p className="text-sm text-ink-mute">{step.description}</p> : null}
                 </div>
                 {children(step, at)}
               </div>

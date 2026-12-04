@@ -151,7 +151,7 @@ function AuthForm({ mode, onModeChange, onSubmit, busy = false, error, sentTo, a
         <h1 id={`${id}-title`} className="text-xl font-semibold text-ink">
           {heading}
         </h1>
-        {description ? <p className="text-sm text-ink-soft">{description}</p> : null}
+        {description ? <p className="text-sm text-ink-mute">{description}</p> : null}
       </div>
       {providers && providers.length > 0 ? (
         <>

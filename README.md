@@ -122,7 +122,7 @@ to `@acaprino/sigrid`. Point local dependencies and Tailwind source paths at you
    `hueScale('blue', 'vivid', 'light')` gives the steps and the label that reads on the fill, `grayScale` the gray of
    a tint. A scale is for a board, a chart or a picker: the engine does not read its roles from it, and its steps are
    not classes. The corners are `ThemeDef.shape`:
-   `sharp` (2/4/6px) is the default, `soft` (4/6/10px, the corners before 2026-11-24) and `round` (6/10/14px) are
+   `sharp` (2/4/6px) is the default, `soft` (4/8/12px since 2026-12-04, 4/6/10 before) and `round` (6/10/14px) are
    the choices; an app keeps the rounder look with `shape: 'soft'` on its theme, and `ThemeDef.radii` sets numbers
    of its own. Four more looks are off unless a theme asks for them by name (2026-11-24): `keys: 'boxed'` draws key
    hints as 20px caps with a hairline in place of plain text (R5), `controls: 'strong'` gives outline buttons and outline
@@ -1290,7 +1290,7 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
 
 - `DESIGN.md`: the design file (zero-slop-design format): the tokens of the default theme in light and dark, the
   owner's rules R1 to R14, from 2026-11-20 on (the accent only where to look and what to press, one solid button,
-  border or shadow, plain key hints and tabular counts, icons from the one set, radii 2/4/6 (a theme may be `soft` 4/6/10 or `round` 6/10/14: `ThemeDef.shape`), text sizes 12 to 16px for the controls and 18, 20 and 24px for an app's titles, heights 36/32/28 at normal density, 2px accent focus ring, data colours as dots, the Vivid tone by default, undo in time order, an Advanced fold in each settings section, shared controls that never move…), the approved
+  border or shadow, plain key hints and tabular counts, icons from the one set, radii 2/4/6 (a theme may be `soft` 4/8/12 or `round` 6/10/14: `ThemeDef.shape`), text sizes 12 to 16px for the controls and 18, 20 and 24px for an app's titles, heights 36/32/28 at normal density, 2px accent focus ring, data colours as dots, the Vivid tone by default, undo in time order, an Advanced fold in each settings section, shared controls that never move…), the approved
   references (Ark UI for behaviour, Park UI for form) and the open questions. Read it before a UI change.
 - `docs/patterns.md`: how to put the parts together into a whole screen (the frame and its regions, the title bar,
   which form of navigation, five screens to start from, narrow windows). Recommendations, not rules: the showcase

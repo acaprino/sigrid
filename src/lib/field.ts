@@ -48,16 +48,16 @@ export const PICKER_QUIET_DATA = 'rounded-md border border-transparent bg-transp
 export const FIELD_TEXT = 'text-sm pointer-coarse:text-base placeholder:text-muted-foreground'
 
 /**
- * The border takes the 3:1 control border under the pointer and the destructive colour when invalid.
+ * The border darkens under the pointer (the control border at 60%) and the destructive colour when invalid.
  * For the element that carries `aria-invalid` itself.
  */
-export const FIELD_HOVER = 'not-aria-invalid:hover:border-input aria-invalid:border-destructive'
+export const FIELD_HOVER = 'not-aria-invalid:hover:border-input/60 aria-invalid:border-destructive'
 
 /**
  * The same for a field made of several parts, which says it is invalid with `data-invalid` on its frame and off with
  * `data-disabled` (an off field does not answer the pointer).
  */
-export const FIELD_HOVER_DATA = 'not-data-invalid:not-data-disabled:hover:border-input data-invalid:border-destructive'
+export const FIELD_HOVER_DATA = 'not-data-invalid:not-data-disabled:hover:border-input/60 data-invalid:border-destructive'
 
 /** Off: half opacity, and no pointer (no hover, no press). For a native control that is `disabled`. */
 export const FIELD_OFF = 'disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50'
