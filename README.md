@@ -364,7 +364,9 @@ coupling to notices or platform APIs:
   deletions, refusals, undo, step and gesture thresholds, and feedback cues. Select any of the built-in Web Audio sounds
   for an event with `sounds={{ toggle: 'felt-click', detent: null }}`. A missing entry uses the event's default, and
   `null` mutes that event. Switches and checkboxes emit toggle feedback on user activation. Sounds are rate-limited and
-  respect tab visibility and reduced motion.
+  respect tab visibility and reduced motion. To keep sound under reduced motion, pass `respectReducedMotion={false}` to
+  both `InteractionSound` and `SoundSettings`. A `createContext` factory returns a context the app owns: Sigrid never
+  closes it, so return the same instance on every call.
   In your Look settings, use `SoundSettings` and `useKeptSound(storageKey)` from `@acaprino/sigrid/assemblies` to let people
   audition sounds, set the volume and configure each event. Pass the kept value to both `<SoundSettings value={sound} onChange={setSound} text={text} />`
   and `<InteractionSound {...sound} />`. The [settings example](agents/examples/settings.tsx) runs at `/settings.html`
@@ -372,7 +374,8 @@ coupling to notices or platform APIs:
   panel. The panel keeps settings for that demo and lets you audition each assignment or try it on the live controls.
   To use recordings in an app, pass the same `samples` map to `InteractionSound` and `SoundSettings`. Its seven
   keys are `commit`, `toggle`, `delete`, `reject`, `undo`, `detent` and `cue`; the values are URLs to app-hosted
-  audio. This set supplies both previews and live playback. Previously saved Felt assignments resolve to the equivalent
+  audio. This set supplies both previews and live playback. An enabled `InteractionSound` fetches the set ahead of the
+  first sound, and a URL that fails is not requested again for 30 seconds. Previously saved Felt assignments resolve to the equivalent
   recordings. In a local checkout with the starter WAVs in `sounds/starter`, Vite serves them for the showcase's
   development and preview commands. The [sound provenance](docs/component-provenance.md#interaction-sounds) records the source files and processing.
 - **Typed command & cue registries (`SigridCommands`, `SigridCues`) and `command-with-onclick` lint**: optionally augment
