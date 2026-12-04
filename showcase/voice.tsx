@@ -124,6 +124,12 @@ function SampleDictation({ animated }: { animated: boolean }) {
   const [levels, setLevels] = React.useState<number[]>([])
   const [said, setSaid] = React.useState(0)
   const [ticks, setTicks] = React.useState(0)
+  // After the stop the sample app «saves» the words for a moment, as one with a transcription on a server would.
+  const [saving, setSaving] = React.useState(false)
+  const saved = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+  React.useEffect(() => () => {
+    if (saved.current !== null) clearTimeout(saved.current)
+  }, [])
   React.useEffect(() => {
     if (!listening) return
     const timer = setInterval(() => {
@@ -151,7 +157,12 @@ function SampleDictation({ animated }: { animated: boolean }) {
           setTicks(0)
           setListening(true)
         }}
-        onStop={() => setListening(false)}
+        busy={saving ? 'Saving…' : undefined}
+        onStop={() => {
+          setListening(false)
+          setSaving(true)
+          saved.current = setTimeout(() => setSaving(false), 1500)
+        }}
         text={SAMPLE_WORDS.slice(0, settled).join(' ')}
         interim={SAMPLE_WORDS.slice(settled, said).join(' ')}
         levels={levels}

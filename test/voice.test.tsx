@@ -25,10 +25,10 @@ describe('voice and audio', () => {
     expect(onSeek).toHaveBeenCalledWith(65, segments[2])
   })
 
-  test('Dictation is one button in two states, announces only the settled words, and shows the time while it listens', () => {
+  test('Dictation is one button in two states, busy after the stop, announces only the settled words, shows the time while it listens, and can take the focus', () => {
     const onStart = vi.fn()
     const onStop = vi.fn()
-    const { rerender } = render(<Dictation listening={false} onStart={onStart} onStop={onStop} text="" placeholder="Speak" />)
+    const { rerender, unmount } = render(<Dictation listening={false} onStart={onStart} onStop={onStop} text="" placeholder="Speak" />)
     fireEvent.click(screen.getByRole('button', { name: 'Dictate' }))
     expect(onStart).toHaveBeenCalledTimes(1)
 
@@ -42,6 +42,27 @@ describe('voice and audio', () => {
     expect(field.querySelector('[data-slot="dictation-interim"]')?.getAttribute('aria-hidden')).toBe('true')
     expect(within(field).getByText('1:15')).toBeTruthy()
     expect(within(field).getByRole('alert').textContent).toContain('The microphone stopped')
+
+    // After the stop, while the app still works on the words: the same stop button, busy, and a press does nothing.
+    rerender(<Dictation listening={false} busy="Saving" onStart={onStart} onStop={onStop} text="Send the invoice" />)
+    const waiting = screen.getByRole('button', { name: 'Stop' })
+    expect(waiting.getAttribute('aria-busy')).toBe('true')
+    expect(waiting.getAttribute('aria-disabled')).toBe('true')
+    expect(within(field).getByText('Saving')).toBeTruthy()
+    expect(field.hasAttribute('data-busy')).toBe(true)
+    expect(field.hasAttribute('data-disabled')).toBe(false)
+    fireEvent.click(waiting)
+    expect(onStart).toHaveBeenCalledTimes(1)
+    expect(onStop).toHaveBeenCalledTimes(1)
+    // Listening wins over busy.
+    rerender(<Dictation listening busy="Saving" onStart={onStart} onStop={onStop} text="" />)
+    expect(within(field).getByText('Listening')).toBeTruthy()
+    expect(within(field).queryByText('Saving')).toBeNull()
+
+    // A card that takes the place of the control that started it takes the focus when it appears.
+    unmount()
+    render(<Dictation autoFocus listening={false} onStart={onStart} onStop={onStop} text="" />)
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Dictate' }))
   })
 
   test('AudioPlayer: the track is a slider the keys move, the speed goes round, and peaks are the loudest of each share', () => {

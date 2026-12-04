@@ -8,6 +8,12 @@
 // its end, fading toward the past; both follow the data, only with motion on, and never loop. The words already
 // settled are in the ink; the ones still being heard (`interim`, which may change) are quieter after them, and only
 // the settled ones are announced. The text keeps its end in sight.
+// After the stop an app whose transcription is not instant (a model on a server, a native recorder) may still be at
+// work on the words for a moment: with `busy` («Transcribing…») the heading says so where «Listening» stood and the
+// button keeps its stop form in the same place, busy and not pressable, so a second recording cannot start over the
+// first (R14: nothing moves between the three states). The wave and the halo are at rest, and the card is not dimmed.
+// With `autoFocus` the button takes the focus when the card appears, for a card that takes the place of the control
+// that started it.
 // It draws what it is given and listens to nothing itself: `useDictation` gives it the browser's microphone and
 // speech recognition (`<Dictation {...useDictation()} />`), and an app with its own transcription (a model, a native
 // recorder) passes `listening`, `levels`, `text` and `interim` from there.
@@ -27,10 +33,21 @@ import { Note } from "../components/note"
 export type DictationProps = {
   /** It is listening now. */
   listening: boolean
+  /**
+   * What the app is still doing after the stop («Transcribing…», «Saving…»), shown in the heading where «Listening»
+   * stands. While it is given the one button keeps its stop form in the same place, cannot be pressed and says it is
+   * busy (`aria-busy`), and the card is not dimmed. It is read only while `listening` is false (listening wins).
+   */
+  busy?: string | undefined
   /** The microphone was pressed while at rest: start listening. */
   onStart: () => void
   /** The microphone was pressed while listening: stop. */
   onStop: () => void
+  /**
+   * Moves the focus to its button when the card appears, for a card that takes the place of the control that started
+   * it (that control is gone, and the focus would fall to the page). Only when it appears, never on a later render.
+   */
+  autoFocus?: boolean | undefined
   /** The words caught so far, settled. */
   text: string
   /** The words being heard now, which may still change: drawn quieter after the text, and not announced. */
@@ -71,22 +88,32 @@ function haloOf(levels: readonly number[]): number {
 }
 
 /** The words as they are spoken, with the microphone, the voice as a wave and the time. */
-function Dictation({ listening, onStart, onStop, text, interim = "", levels = NO_LEVELS, elapsed, error, label, placeholder, actions, primary = false, disabled = false, animated, color, className }: DictationProps) {
+function Dictation({ listening, busy, autoFocus = false, onStart, onStop, text, interim = "", levels = NO_LEVELS, elapsed, error, label, placeholder, actions, primary = false, disabled = false, animated, color, className }: DictationProps) {
   const words = useWords().dictation
   const moving = useMotionAllowed(animated)
   const box = React.useRef<HTMLDivElement>(null)
+  const button = React.useRef<HTMLButtonElement>(null)
+  // The focus comes to the button once, when the card appears.
+  React.useEffect(() => {
+    if (autoFocus) button.current?.focus()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   // The end of the text stays in sight as words arrive.
   React.useEffect(() => {
     if (listening && box.current !== null) box.current.scrollTop = box.current.scrollHeight
   }, [listening, text, interim])
   const empty = text === "" && interim === ""
   const title = label ?? words.label
+  // After the stop, while the app still works on the words: the button keeps its stop form, busy.
+  const working = !listening && busy !== undefined && busy !== ""
+  const stopForm = listening || working
   return (
     <div
       role="group"
       aria-label={title}
       data-slot="dictation"
       data-listening={listening ? "" : undefined}
+      data-busy={working ? "" : undefined}
       data-disabled={disabled ? "" : undefined}
       {...ownColorAttrs(color)}
       className={cn("flex min-w-0 flex-col divide-y divide-line rounded-lg bg-raised shadow-xs data-disabled:opacity-50 data-disabled:[&_button]:opacity-100", className)}
@@ -101,10 +128,10 @@ function Dictation({ listening, onStart, onStop, text, interim = "", levels = NO
         <span data-slot="dictation-title" aria-hidden="true" className="min-w-0 flex-1 truncate text-sm font-medium text-ink">
           {title}
         </span>
-        {listening ? (
+        {stopForm ? (
           <span data-slot="dictation-state" className="flex shrink-0 items-center gap-2">
             <Badge variant="secondary" tone="spot">
-              {words.listening}
+              {listening ? words.listening : busy}
             </Badge>
             {elapsed === undefined ? null : <span className="min-w-8 text-end text-xs text-ink-soft tabular-nums">{formatClock(elapsed)}</span>}
           </span>
@@ -132,22 +159,25 @@ function Dictation({ listening, onStart, onStop, text, interim = "", levels = NO
         <div data-slot="dictation-actions" className="flex min-w-0 flex-1 items-center gap-1">
           {actions}
         </div>
+        {/* Busy, it is the Button's own wait: `aria-busy`, a press does nothing, and it keeps the focus it had. */}
         <Button
+          ref={button}
           data-slot="dictation-button"
-          variant={listening ? "secondary" : primary ? "default" : "outline"}
+          variant={stopForm ? "secondary" : primary ? "default" : "outline"}
           size="sm"
           animated={animated}
           disabled={disabled}
+          loading={working}
           className="shrink-0"
           onClick={listening ? onStop : onStart}
         >
-          <Icon name={listening ? "stop" : "mic"} />
+          <Icon name={stopForm ? "stop" : "mic"} />
           {/* The two words keep the room of the wider, so the button does not change size (R14). */}
           <span className="grid text-center">
-            <span className={cn("col-start-1 row-start-1", listening && "invisible")} aria-hidden={listening || undefined}>
+            <span className={cn("col-start-1 row-start-1", stopForm && "invisible")} aria-hidden={stopForm || undefined}>
               {words.start}
             </span>
-            <span className={cn("col-start-1 row-start-1", !listening && "invisible")} aria-hidden={!listening || undefined}>
+            <span className={cn("col-start-1 row-start-1", !stopForm && "invisible")} aria-hidden={!stopForm || undefined}>
               {words.stop}
             </span>
           </span>
