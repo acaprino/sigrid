@@ -41,6 +41,9 @@ its own: every app of the suite has Sigrid's look, and only its layout, accent a
 of `AGENTS.md`). The app's icon is its own mark; the icons of its interface are Sigrid's one set (SigridIcons, through
 `Icon`), the same in every app.
 
+Find the meaning first with `npx --no sigrid-catalog --search-icons "prova di pagamento"` in the app folder.
+Search in English or Italian. Results give either the JSX for `Icon` or the path to an SVG that Sigrid can register.
+
 ## 3. Write
 
 - Start a screen from `AppShell` and its regions. Take every part from the toolkit, lay out with its layout

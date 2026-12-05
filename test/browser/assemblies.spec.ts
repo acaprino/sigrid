@@ -90,7 +90,7 @@ test('a keyboard drag can be cancelled and retried without losing focus', async 
   await today.press('Space')
   await expect(today).toHaveAttribute('aria-pressed', 'true')
   await page.keyboard.press('ArrowDown')
-  await expect(page.getByText('Today at 2 of 3', { exact: true })).toBeAttached()
+  await expect(page.getByText('Today at 2 of 6', { exact: true })).toBeAttached()
   await page.keyboard.press('Space')
   await expect(widgets.getByRole('heading').first()).toHaveText('In progress')
   await page.getByRole('button', { name: 'Done', exact: true }).click()

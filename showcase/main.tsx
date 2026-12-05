@@ -67,6 +67,8 @@ import { CatalogGroups, ChapterIndex, Overview } from './overview'
 import { LookPanel } from './look-panel'
 import { DEMO_MOVEMENTS, DemoMotionSettings, MotionNavigation, MotionSettingsSection } from './motion-gallery'
 
+const IconNavigator = React.lazy(() => import('./icon-navigator'))
+
 /* ———— The address ———— */
 
 // A page that cannot carry an address of its own (the showcase published inside another page) names its starting
@@ -5181,6 +5183,11 @@ function ShowcaseShell({
       case 'philosophy': content = <PhilosophyView />; break
       case 'guidelines': content = <GuidelinesView />; break
       case 'agents': content = <AgentsView />; break
+      case 'icons': content = (
+        <Page title="SigridIcons" lead="Search by name or meaning in English or Italian. Copy JSX for registered icons or the path to a standalone SVG.">
+          <React.Suspense fallback={<Text role="status">Loading icons…</Text>}><IconNavigator /></React.Suspense>
+        </Page>
+      ); break
       case 'layouts':
         content = <PracticesView
           gallery={<Shells animated={animated} scheme={scheme} onScheme={setScheme} />}

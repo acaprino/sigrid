@@ -140,7 +140,15 @@
   "swap",
   "bug",
   "help",
-  "meal"
+  "meal",
+  "bed",
+  "receipt",
+  "wallet",
+  "coins",
+  "piggyBank",
+  "calculator",
+  "crown",
+  "lightbulb"
  ],
  "entries": [
   {

@@ -1326,9 +1326,10 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   total) => …`), so each language orders it as it needs. A component's own prop (`placeholder`, `clearLabel`) still
   wins; the helpers outside a component (`kindLabel`, `stateText`, `overLimitNotice`, `withinLimit`) take the words
   as their last argument, and `useWords()` gives them to an app's own component.
-- Icons: SigridIcons is the shared icon set for all Sigrid apps. It includes 1,311 outline glyphs and 29 Sigrid
-  originals, including `rotate-left`, `rotate-right`, `weight`, `workout`, `supplement`, `tip`, `trophy` and
-  `cutlery`. The [SVG collection](src/internal/SigridIcons) ships with the package for reference and asset tools.
+- SigridIcons is the shared icon set for all Sigrid apps. The [SVG collection](src/internal/SigridIcons) ships with
+  the package and includes 1,311 outline glyphs and 36 Sigrid originals. Search by meaning with
+  `npx --no sigrid-catalog --search-icons "prova di pagamento"`, or preview and copy results in the showcase's
+  SigridIcons page (`?view=icons`). Both searches accept English and Italian.
   For example, the full outline library is available at `@acaprino/sigrid/SigridIcons/outline/home.svg` and an
   original at `@acaprino/sigrid/SigridIcons/weight.svg`. See [icon credits](THIRD_PARTY.md#icons).
   In app interfaces, give `Icon` a registered meaning such as `<Icon name="archive" />`. `ICON_NAMES` covers the views

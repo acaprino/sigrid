@@ -35,15 +35,39 @@ test('desktop navigation supports the sidebar, browser Back and keyboard search'
 test.describe('narrow shell', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
-  test('a touch selection navigates and dismisses the drawer', async ({ page }) => {
+  test('the drawer opens the SigridIcons navigator, which finds and copies icons by meaning', async ({ context, page }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.goto('/?view=overview')
     const opener = page.getByRole('button', { name: 'Open navigation' })
     await opener.tap()
     const navigation = page.getByRole('navigation', { name: 'Showcase navigation' })
-    await navigation.getByRole('link', { name: 'Components' }).tap()
+    await navigation.getByRole('link', { name: 'SigridIcons' }).tap()
     await expect(navigation).toBeHidden()
-    await expect(page.getByRole('heading', { name: 'Components', level: 1 })).toBeInViewport()
+    await expect(page.getByRole('heading', { name: 'SigridIcons', level: 1 })).toBeInViewport()
     await expect(opener).toBeVisible()
+
+    const search = page.getByRole('searchbox', { name: 'Search icons' })
+    const results = page.getByRole('list', { name: 'Icon results' })
+    const first = results.getByRole('listitem').first()
+    await expect(results.getByRole('listitem')).toHaveCount(24)
+    await page.getByRole('button', { name: 'Next results' }).tap()
+    await expect(page.getByRole('button', { name: 'Previous results' })).toBeEnabled()
+    await expect(page.getByText(/^25–48 of/)).toBeVisible()
+
+    await search.fill('prova di pagamento')
+    await expect(first).toContainText('receipt')
+    await expect(first.locator('[data-icon="receipt"] svg')).toBeVisible()
+    await page.getByRole('button', { name: 'Copy receipt JSX' }).tap()
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('<Icon name="receipt" />')
+
+    await search.fill('sofà')
+    await page.getByRole('button', { name: 'Icon', exact: true }).tap()
+    await expect(page.getByText('No icons found')).toBeVisible()
+    await page.getByRole('button', { name: 'SVG assets' }).tap()
+    await expect(first).toContainText('sofa')
+    await page.getByRole('button', { name: 'Copy sofa Outline SVG path' }).tap()
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('@acaprino/sigrid/SigridIcons/outline/sofa.svg')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   })
 })
 

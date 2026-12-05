@@ -73,6 +73,7 @@ npm run look      # sigrid-look: starts the app, opens each page at 390px and 14
 const LOOKUP = `npx --no sigrid-catalog Button            # a component: its entry, its props, its comment
 npx --no sigrid-catalog applyKeptScheme   # a function or a hook: how it is called
 npx --no sigrid-catalog --icons           # every name Icon draws
+npx --no sigrid-catalog --search-icons "prova di pagamento"  # search icons by meaning
 npx --no sigrid-colors '#00857a'          # what a colour gives as the app's colour`
 
 const READS: readonly (readonly [string, React.ReactNode])[] = [
@@ -129,6 +130,7 @@ export function AgentsView() {
       </Section>
       <Section id="agents-lookup" icon="search" title="Look up, never guess" note="The catalogue is written from the source at every build. An agent asks it for a name before it writes one: a prop that is not there does not exist.">
         <div className="max-w-3xl"><Snippet label="In the app's folder" text={LOOKUP} /></div>
+        <Text as="p" variant="soft">Search by meaning in English or Italian. Use the <See view="icons">SigridIcons navigator</See> to preview the same results.</Text>
       </Section>
       <Section id="agents-look" icon="appearance" title="The look is set by functions" note="An app writes no class, no style and no stylesheet. Its colours, type, spacing, motion and sounds come from one constant in `src/look.ts`, given to functions of the toolkit in the entry file.">
         <Terms items={LOOK} />

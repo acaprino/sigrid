@@ -26,10 +26,10 @@ through `Icon`), the same in every app, and the user does not choose another.
   and wires them to its data.
 - An app adapts to Sigrid, never the other way round. Sigrid changes only when a component or a primitive that a
   function needs is really missing: then it is added to Sigrid, generic, and every app takes it from there.
-- The same holds for an icon: look for its meaning in `ICON_NAMES` and use `Icon`. If a meaning is missing, add it
-  to SigridIcons in the toolkit. Look for an existing drawing in `src/internal/SigridIcons/` (Sigrid originals)
-  and `src/internal/SigridIcons/outline/` (the complete outline library) before drawing one. Keep the SVG and
-  the paths used by `Icon` in sync.
+- The same holds for an icon. Run `npx --no sigrid-catalog --search-icons "mettere da parte i soldi"` with the
+  intended meaning in English or Italian. Use a result marked `<Icon name="…" />` directly in the app. When the
+  search finds a suitable `SVG asset`, look for a registered meaning and register it in the toolkit if needed.
+  Search first before drawing a new icon. Keep the SVG and the paths used by `Icon` in sync.
 - Before asking for a new part, look in the catalogue for the one Sigrid already has for the need. A request is
   weighed by the function that is missing, never by how the app looked before: a former look is no reason to change
   Sigrid.
@@ -47,6 +47,7 @@ through `Icon`), the same in every app, and the user does not choose another.
 | To know | Read |
 |---|---|
 | Which component or function there is, the entry it is imported from, its props or its arguments and what each is for | `npx --no sigrid-catalog Name` looks one name up; the whole is `agents/catalog.json` (written from the source, one list for each entry of the package: file, what it is, components and their props, functions and hooks and how each is called, the object types they take, and `icons`, every name `Icon` draws) |
+| Which icon matches a meaning | `npx --no sigrid-catalog --search-icons "scontrino"` searches registered icons and standalone SVGs. Add `--json` for results with `kind` equal to `icon` or `svg`. The showcase's SigridIcons page has previews and copy buttons. |
 | A new app, when there is none yet | `agents/starter`, the project `sigrid-new` writes («Start a new app», below) |
 | The look of an app: its colours, its type, its density, its motion, its sounds | «The look of an app», below |
 | A whole app in the frame, to start from | `agents/examples/tasks.tsx`, `agents/examples/mail.tsx`, `agents/examples/workspace.tsx` (the sheet frame), `agents/examples/notes.tsx` (the sheet frame with one top row and document tabs), `agents/examples/triage.tsx` (a screen that fits), `agents/examples/signup.tsx` (signing in or up, then a path of steps), `agents/examples/wallet.tsx` (one navigation on a computer and on a phone: a sidebar or a hub, and pages with the way back), `agents/examples/settings.tsx` (the person's choice of motion and sound, kept between visits) |

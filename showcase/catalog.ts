@@ -20,6 +20,7 @@ export const BUILDING_BLOCKS = [
 
 export const REFERENCE = [
   { id: 'foundations', label: 'Foundations', icon: 'appearance', description: 'Themes, tokens, and motion shared by every level.' },
+  { id: 'icons', label: 'SigridIcons', icon: 'changeIcon', description: 'Browse icons and search by drawing or meaning in English and Italian.' },
   { id: 'guidelines', label: 'Guidelines', icon: 'tasks', description: 'Design rules and the checklist for reviewing a screen.' },
   { id: 'philosophy', label: 'Design principles', icon: 'info', description: 'The decisions behind Sigrid’s calm, ADHD-first interface.' },
   { id: 'agents', label: 'For agents', icon: 'ai', description: 'Use Sigrid with Claude Code, Codex, Cursor or a harness of your own: from an empty folder to a checked app.' },

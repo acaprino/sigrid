@@ -18,8 +18,15 @@ The register covers the source and Git history available from [`f09a717`](https:
 
 ### SigridIcons provenance
 
-The [SVG collection](../src/internal/SigridIcons/) also includes 29 Sigrid originals. Eight were drawn for the collection:
-`rotate-left`, `rotate-right`, `weight`, `workout`, `supplement`, `tip`, `trophy` and `cutlery`.
+The [SVG collection](../src/internal/SigridIcons/) also includes 36 Sigrid originals. The original drawings include
+`rotate-left`, `rotate-right`, `weight`, `workout`, `supplement`, `tip`, `trophy`, `cutlery` and seven additions
+drawn in Sigrid on 2026-12-05.
+
+| Sigrid drawings | Usage |
+|---|---|
+| [`bed`](../src/internal/SigridIcons/bed.svg), [`receipt`](../src/internal/SigridIcons/receipt.svg), [`wallet`](../src/internal/SigridIcons/wallet.svg), [`coins`](../src/internal/SigridIcons/coins.svg) | Original paths rendered by `Bed`, `Receipt`, `Wallet` and `Coins`. |
+| [`piggy-bank`](../src/internal/SigridIcons/piggy-bank.svg), [`calculator`](../src/internal/SigridIcons/calculator.svg), [`crown`](../src/internal/SigridIcons/crown.svg) | Original paths rendered by `PiggyBank`, `Calculator` and `Crown`. |
+| [`tip`](../src/internal/SigridIcons/tip.svg) | The existing `Tip` glyph also renders the public meaning `lightbulb`. |
 
 The [React glyph module](../src/internal/SigridIcons/index.tsx) uses these 115 upstream glyphs. The
 [public icon map](../src/icons.tsx) lists the meanings currently available through `Icon`.
