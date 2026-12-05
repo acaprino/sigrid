@@ -25,6 +25,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'withinLimit', 'withWords', 'WordsProvider',
     'applyMotionSettings', 'DEFAULT_MOTION_PRESET', 'DEFAULT_MOTION_SETTINGS', 'effectPlays', 'isMotionEffect', 'isMotionPreset', 'MOTION_EFFECTS', 'isMovementName', 'motionSettings', 'MOTION_PRESET_NAMES', 'MOTION_PRESETS', 'MOTION_RESIST', 'MOTION_SCALE', 'MOTION_SPEED', 'MOTION_SPRINGS', 'MOTION_TIMES', 'MOTION_TIMING', 'MOTION_TRAVEL', 'moveMs', 'moves', 'MOVEMENT_GROUPS', 'MOVEMENT_NAMES', 'movementMs', 'movementPlays', 'MOVEMENTS', 'movementsOf', 'onMotionChange', 'readMotionSettings', 'registryVariables', 'rubberBand', 'useMotionSettings',
   ],
+  '@acaprino/sigrid/reorder': ['ReorderList', 'moveItem', 'WidgetGrid'],
   '@acaprino/sigrid/primitives': [
     'Avatar', 'AvatarGroup', 'Badge', 'badgeVariants', 'Button', 'buttonVariants', 'Card', 'Cell', 'Checkbox', 'Cluster', 'Collapsible',
     'Column', 'Count', 'DialogClose', 'DialogContent', 'DialogDescription', 'DialogFooter', 'DialogHeader',
@@ -80,6 +81,9 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
 
 /** The types the code export names, which no module holds when it runs, and the part each comes with. */
 const TYPE_WITH: Readonly<Record<string, string>> = {
+  WidgetSize: 'WidgetGrid',
+  WidgetGridItem: 'WidgetGrid',
+  WidgetGridProps: 'WidgetGrid',
   BoardCardProps: 'BoardCard',
   BoardColumn: 'Board',
   BoardItemState: 'Board',

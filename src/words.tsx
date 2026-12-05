@@ -397,6 +397,14 @@ export interface Words {
     /** The name of a count at the head of the canvas, a button that goes to the next thing in that state: the state's word and how many («Failed, 2: go to the next»). */
     readonly nextIn: (state: string, count: number) => string
   }
+  readonly widgetGrid: {
+    readonly arrange: string
+    readonly done: string
+    readonly size: (title: string) => string
+    readonly small: string
+    readonly medium: string
+    readonly large: string
+  }
   readonly reorder: {
     /** The name of the handle that moves an item («Move Inbox»). */
     readonly handle: (item: string) => string
@@ -1039,6 +1047,7 @@ export const DEFAULT_WORDS: Words = {
     state: { running: 'Running', waiting: 'Needs you', failed: 'Failed', done: 'Done' },
     nextIn: (state, count) => `${state}, ${count}: go to the next`,
   },
+  widgetGrid: { arrange: 'Arrange', done: 'Done', size: (title) => `Size of ${title}`, small: 'Small', medium: 'Medium', large: 'Large' },
   reorder: {
     handle: (item) => `Move ${item}`,
     role: 'handle to move',

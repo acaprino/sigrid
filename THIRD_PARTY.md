@@ -20,6 +20,10 @@ app's own package, with its own `THIRD_PARTY.md`) are not listed here.
   toast recipe and carries both headers. The current motion implementation is Sigrid's. The Unlumen UI adaptations
   were removed in the 2026-11-20 rewrite.
 
+## Kokonut UI design reference
+
+Sigrid’s `WidgetGrid` draws on the arrangement and size-dependent content of Kokonut UI’s [Widget Grid (CD-05)](https://kokonutui.com/docs/cards/bento-grid). Sigrid implements the cards and interactions with its own controls and dnd-kit. See the [component provenance register](docs/component-provenance.md#component-inspiration-recorded-in-design-decisions).
+
 ## Ark UI
 
 - Project: Ark UI, https://ark-ui.com (repository https://github.com/chakra-ui/ark), on the Zag.js state machines

@@ -128,6 +128,7 @@ const GROUPS = {
       { id: 'data-table', title: 'DataTable', keywords: 'grid sort columns rows virtual table explorer resize width hide pin sticky' },
       { id: 'tree', title: 'Tree', keywords: 'TreeNode files hierarchy folder' },
       { id: 'virtual-list', title: 'VirtualList', keywords: 'long list virtualized' },
+      { id: 'widget-grid', title: 'Widget Grid', keywords: 'bento dashboard resize arrange cards widgets' },
       { id: 'reorder', title: 'ReorderList', keywords: 'drag drop sortable' },
       { id: 'kanban', title: 'Kanban Board', keywords: 'Board BoardCard lanes columns cards drag reorder workflow' },
       { id: 'schedule', title: 'Schedule', keywords: 'Schedule calendar google calendar events multi-day month week day agenda timeline rows resources rooms planner ScheduleEventItem ScheduleSpanBar ScheduleTimeBlock' },

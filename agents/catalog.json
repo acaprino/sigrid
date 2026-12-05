@@ -2841,6 +2841,11 @@
          "required": true
         },
         {
+         "name": "widgetGrid",
+         "type": "{ readonly arrange: string; readonly done: string; readonly size: (title: string) => string; readonly small: string; readonly medium: string; readonly large: string; }",
+         "required": true
+        },
+        {
          "name": "reorder",
          "type": "{ readonly handle: (item: string) => string; readonly role: string; readonly instructions: string; readonly taken: (item: string, position: number, total: number) => string; readonly moved: (item: st…",
          "required": true
@@ -3134,6 +3139,10 @@
         {
          "name": "graph",
          "type": "Partial<{ readonly view: string; readonly zoomIn: string; readonly zoomOut: string; readonly fit: string; readonly find: string; readonly map: string; readonly open: (item: string) => string; readonl…"
+        },
+        {
+         "name": "widgetGrid",
+         "type": "Partial<{ readonly arrange: string; readonly done: string; readonly size: (title: string) => string; readonly small: string; readonly medium: string; readonly large: string; }>"
         },
         {
          "name": "reorder",
@@ -18057,6 +18066,76 @@
      ],
      "also": [
       "ReorderListProps"
+     ]
+    },
+    {
+     "file": "src/assemblies/widget-grid.tsx",
+     "about": "A dashboard of cards that the person can arrange with a pointer, touch or keyboard.\nOrder and preferred size belong to the app. A narrow pane stacks the cards in reading order.",
+     "components": [
+      {
+       "name": "WidgetGrid",
+       "doc": "A responsive bento grid. Arrange reveals handles and size choices while keeping the card bodies interactive.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "items",
+         "type": "readonly Item[]",
+         "required": true,
+         "doc": "Cards in reading order. Keep these in app state to retain the person's arrangement."
+        },
+        {
+         "name": "onLayoutChange",
+         "type": "((items: Item[]) => void)",
+         "doc": "Receives the complete new order and sizes. Omit for a fixed dashboard."
+        },
+        {
+         "name": "renderItem",
+         "type": "(item: Item, size: WidgetSize) => React.ReactNode",
+         "required": true,
+         "doc": "Card body at the chosen detail level, inside the shared raised surface."
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "WidgetGridItem",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Stable unique key, also used to save the layout."
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "icon",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…"
+        },
+        {
+         "name": "size",
+         "type": "\"large\" | \"small\" | \"medium\"",
+         "required": true,
+         "doc": "Preferred width and level of detail. A narrow container always uses one column."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "WidgetGridProps",
+      "WidgetSize"
      ]
     }
    ]

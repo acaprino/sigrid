@@ -42,6 +42,7 @@ import {
 } from './nav-components'
 import { ExamplesView } from './examples'
 import { DataTables, Graphs, LongLists, RichTexts, Reorders, Tables } from './data'
+import { WidgetGridExample } from './widget-grid'
 import { Kanban } from './kanban'
 import { Voice } from './voice'
 import { Schedules } from './schedule'
@@ -4977,6 +4978,7 @@ function ShowcaseShell({
     'attachment-viewer': <ViewerDemo animated={animated} />,
     'virtual-list': <LongLists />,
     reorder: <Reorders animated={animated} />,
+    'widget-grid': <Section id="widget-grid" title="Widget Grid" icon="structure" unframed note={<>Import <Code>WidgetGrid</Code> from <Code>@acaprino/sigrid/reorder</Code>. Choose Arrange to move cards or change their size.</>}><WidgetGridExample animated={animated} /></Section>,
     kanban: <Kanban animated={animated} />,
     schedule: <Schedules animated={animated} />,
     'rich-text': <RichTexts />,

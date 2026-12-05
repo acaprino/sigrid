@@ -930,6 +930,10 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   - `./reorder`: `ReorderList` and `moveItem`, on dnd-kit: a list put in order by the handle of each row, with the
     pointer, a finger or the keyboard (Space, arrows, Space; Escape puts it back), announced in the app's words.
     While a row is taken Escape is the list's, so a dialog or a sheet around it stays open.
+    `WidgetGrid` uses the same gestures for dashboard cards. Pass ordered `items` with a stable `id`, a `title`
+    and a `size` of `small`, `medium` or `large`. Draw the body with `renderItem(item, size)`.
+    Supply `onLayoutChange` to enable Arrange and keep the new order and sizes in the app.
+    In a narrow pane the cards stack in reading order.
   - `./rich-text`: `RichTextField`, on TipTap: bold, italic, underline, two kinds of list, a quote, undo and redo,
     with the toolkit's `Toolbar` above the text. The value is HTML; it sits in a `FormField` as any control. A value
     that comes from outside (another draft) takes the place of the text and is not a step of the undo; a value of

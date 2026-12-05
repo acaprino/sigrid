@@ -1,4 +1,5 @@
 // Compact visual examples for the assemblies in the showcase catalog.
+import { WidgetGridExample } from '../widget-grid'
 import type { ReactNode } from 'react'
 import { AttachmentMarks, AuthForm, Board, BoardCard, CardCarousel, ScheduleEventItem, ScheduleSpanBar, SwipeDeck, SwipePager, Tree } from '../../src/assemblies'
 import { Heatmap } from '../../src/assemblies/Heatmap'
@@ -178,6 +179,7 @@ export const assemblyPreviews = {
       </ItemList>
     </Column>
   ),
+  'widget-grid': <WidgetGridExample preview />,
   reorder: (
     <ItemList aria-label="Task order" animated={false}>
       <ItemRow plain leading={<Icon name="all" />} title="Collect notes" meta="1" />
