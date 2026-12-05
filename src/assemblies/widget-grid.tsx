@@ -77,7 +77,7 @@ export function WidgetGrid<Item extends WidgetGridItem>({ items, renderItem, onL
   const [arranging, setArranging] = React.useState(false)
   const root = React.useRef<HTMLDivElement>(null)
   return (
-    <div ref={root} data-slot="widget-grid" className="@container flex min-w-0 flex-col items-stretch gap-3">
+    <div ref={root} data-slot="widget-grid" className="@container flex w-full min-w-0 flex-col items-stretch gap-3">
       {onLayoutChange && <div>
         <Button variant="outline" aria-pressed={arranging} onClick={() => setArranging(!arranging)}>
           {arranging ? words.done : words.arrange}

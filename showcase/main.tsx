@@ -16,18 +16,19 @@ import { DatePicker } from '@ark-ui/react/date-picker'
 import { parseDate } from '@internationalized/date'
 import { Archive, ArrowUpDown as ArrowDownUp, Bell, ChevronRight, CogFour as Settings, CornerUpLeft as Reply, Dots as Ellipsis, Inbox, PanelLeft, Plus, Search, Terminal, Trash as Trash2 } from '../src/internal/SigridIcons'
 import { BACKDROP, BASE_THEME, DEFAULT_MOTION_FEEL, DEFAULT_MOTION_SETTINGS, type MotionSettings, MOTION_EASE_NAMES, isMotionEase, type MotionEase, MotionProvider, COLORS, COLOR_NAMES, cn, TAG_COLOR, TAG_HUES, TAG_PILL, DENSITIES, DEFAULT_SHAPE, THEME_SHAPES, isThemeShape, PALETTE_COMBOS, applyDensity, applyFont, DEFAULT_FONT, applyTheme, colorTheme, contrast, tokensFor, isAccentColor, isSpotKind, isDensityId, markHueAttrs, paletteTheme, presetTone, tonePresetOf, useMotion, useMedia, usePhone, WordsProvider, useWords, type DensityId, type SpotKind, type ThemeDef, type ThemeScheme, type ThemeShape, type ThemeTone, HUE_NAMES, TONE_PRESETS, grayScale, hueScale, type TonePreset } from '../src/index'
-import { Logo, Badge, Button, Avatar, Checkbox, Card as SampleCard, Cluster, Column, Dot, Heading, Separator, Text, Slider, Progress, ProgressRing, ProgressSegments, Loading, Skeleton, Count, Switch, Tabs, TabsContent, TabsList, TabsTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Icon, Input, Kbd, Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, RadioGroup, RadioGroupItem, Select, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Shortcut, Textarea, Thumbnail, ToggleGroup, ToggleGroupItem, Tooltip, isIconName, type IconName } from '../src/primitives'
-import { FrameSurface, type FrameSurfaceHandle, type FrameSize, ConfirmDialog, Message, PermissionRequest, Reasoning, Suggestions, ToolCall, CALENDAR_WORDS, Calendar, Combobox, SearchField, CopyButton, Disclosure, InputGroup, InputGroupButton, InputGroupText, ItemList, ItemRow, OverflowList, DescriptionList, SettingRow, Steps, type StepItem, FormField, FieldDefaults, FieldGroup, FieldRow, ChipsInput, DateField, DateRangeField, dayPicks, rangePicks, DateTimeField, Dialog, DurationField, Empty, Note, MarkdownBlocks, InlineMarkdown, Swatches, Toasts, type DateRange, type ToastItem } from '../src/components'
+import { Logo, Badge, Button, Avatar, Checkbox, Card as SampleCard, Cluster, Column, Dot, Heading, Separator, Text, Slider, Progress, ProgressRing, ProgressSegments, Loading, Skeleton, Count, Switch, Tabs, TabsContent, TabsList, TabsTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuHeader, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Icon, Input, Kbd, Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, RadioGroup, RadioGroupItem, Select, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Shortcut, Textarea, Thumbnail, ToggleGroup, ToggleGroupItem, Tooltip, isIconName, type IconName } from '../src/primitives'
+import { FrameSurface, type FrameSurfaceHandle, type FrameSize, ConfirmDialog, Message, PermissionRequest, Reasoning, Suggestions, ToolCall, CALENDAR_WORDS, Calendar, Combobox, SearchField, CopyButton, Disclosure, InputGroup, InputGroupButton, InputGroupPills, InputGroupText, ItemList, ItemRow, OverflowList, DescriptionList, SettingRow, Steps, type StepItem, FormField, FieldDefaults, FieldGroup, FieldRow, ChipsInput, DateField, DateRangeField, dayPicks, rangePicks, DateTimeField, Dialog, DurationField, Empty, Note, MarkdownBlocks, InlineMarkdown, Swatches, Toasts, type DateRange, type ToastItem } from '../src/components'
 import { AppShell, BottomTab, BottomTabs, DocumentTab, DocumentTabs, ToolbarTab, ToolbarTabs, Inspector, DrawerButton, SidebarRow, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator, ToolbarSpacer, ToolbarTitle, WindowControls, Sidebar, SidebarGroup, NavItem, NavList, AppShellContext } from '../src/layout'
 import { FileMap, Treemap } from '../src/assemblies/Treemap'
 import { Heatmap, type HeatmapDay } from '../src/assemblies/Heatmap'
-import { BarChart, LineChart, PieChart, RadialGauge } from '../src/chart'
+import { BarChart, ComboChart, LineChart, PieChart, RadialGauge } from '../src/chart'
 import { AgentSteering, type SteeringNote, type SteeringStep, AuthForm, type AuthMode, CardCarousel, Lightbox, Wizard, AttachmentMarks, Chat, type ChatMessage, CommandPalette, CommandsProvider, Conversation, PromptInput, type PromptInputMark, SwipeDeck, type SwipeDeckLayout, AttachmentViewer, AttachmentsSection, ThemeGallery, ColorMatch, useCommandKey, useCommandPalette, TonePresetChoice, Tree, type AttachmentView, type KeptMotion, type TreeNode } from '../src/assemblies'
 import { GuidelinesView, PhilosophyView, PracticesView } from './guide'
 import { AgentsView } from './agents-guide'
 import { PhoneLayouts } from './phone'
 import { NavPatterns } from './nav-patterns'
 import {
+  AccountMenu,
   BottomTabsSample,
   CommandPaletteSample,
   DrawerSample,
@@ -47,6 +48,7 @@ import { AvatarExample, SaveExample } from './editing-examples'
 import { WidgetGridExample } from './widget-grid'
 import { Kanban } from './kanban'
 import { Voice } from './voice'
+import { LinesComposers } from './lines-composer'
 import { Schedules } from './schedule'
 import { CodeViews, Terminals } from './terminal-code'
 import { LayoutParts } from './layout-parts'
@@ -66,6 +68,8 @@ import { DemoSound } from './demo-sound'
 import { CatalogGroups, ChapterIndex, Overview } from './overview'
 import { LookPanel } from './look-panel'
 import { DEMO_MOVEMENTS, DemoMotionSettings, MotionNavigation, MotionSettingsSection } from './motion-gallery'
+
+const IconNavigator = React.lazy(() => import('./icon-navigator'))
 
 /* ———— The address ———— */
 
@@ -1083,7 +1087,7 @@ function SidebarSample({ animated }: { animated: boolean }) {
     </NavItem>
   )
   return (
-    <Section id="sidebar" title="Sidebar" note="The navigation as groups of rows on the sidebar surface. The button at the foot (or, with toggle head, at the end of the header's row: the second sample) shrinks it to a rail of icons, each with its name as a hint; a group with an arrow opens and closes; the search box hides the rows that do not hold the text. Below 860px it is a drawer: «Menu» opens it and choosing a row closes it.">
+    <Section id="sidebar" title="Sidebar" note="The navigation as groups of rows on the sidebar surface. The button at the foot (or, with toggle head, at the end of the header's row: the second sample) shrinks it to a rail of icons, each with its name as a hint; a group with an arrow opens and closes; the search box hides the rows that do not hold the text. The account at the foot (SidebarAccount) is one row as wide as the foot up to the bell, and opens its menu, headed by who is signed in (DropdownMenuHeader); on the rail it is the avatar alone. Below 860px it is a drawer: «Menu» opens it and choosing a row closes it.">
       <Row label="in an app">
         <div data-sample="sidebar" className="flex h-112 w-full max-w-3xl overflow-hidden rounded-lg border border-line bg-paper">
           <Sidebar
@@ -1095,12 +1099,7 @@ function SidebarSample({ animated }: { animated: boolean }) {
             search
             animated={animated}
             header={<p className="px-(--row-pad) py-1 text-sm font-semibold text-sidebar-ink">Sample app</p>}
-            footer={
-              <div className="flex items-center gap-2 px-(--row-pad) py-1 text-sm text-sidebar-ink">
-                <Avatar name="Ada Lovelace" size="xs" decorative />
-                Ada Lovelace
-              </div>
-            }
+            footer={<AccountMenu name="Ada Lovelace" handle="ada" email="ada.lovelace@analytical-engine.example" animated={animated} />}
           >
             <SidebarGroup label="Favorites" icon={<Icon name="tag" />}>
               {row('all', 'all', 'All', 3)}
@@ -2070,10 +2069,15 @@ function Pickers() {
   const [query, setQuery] = React.useState('invoice')
   const [site, setSite] = React.useState('example.com')
   const [shown, setShown] = React.useState(false)
+  const [searchIn, setSearchIn] = React.useState<'name' | 'content'>('name')
+  const [scope, setScope] = React.useState('all')
+  const [filtered, setFiltered] = React.useState(false)
+  const [closed, setClosed] = React.useState(false)
+  const [flagged, setFlagged] = React.useState(true)
   const [person, setPerson] = React.useState<string | null>('ada')
   const [labels, setLabels] = React.useState(['Home'])
   return (
-    <Section id="pickers" title="Pickers and search" note="Search, choose from suggestions, copy a value, or reveal optional fields. InputGroup puts supporting text and actions inside a field.">
+    <Section id="pickers" title="Pickers and search" note="Search, choose from suggestions, copy a value, or reveal optional fields. InputGroup puts supporting text, actions and a choice among pills inside a field, before or after the text.">
       <Row label="search">
         <SearchField aria-label="Sample search" placeholder="Search" value={query} onValueChange={setQuery} className="w-64" />
         <SearchField aria-label="Sample empty search" placeholder="Search" value="" onValueChange={() => {}} className="w-64" />
@@ -2096,6 +2100,28 @@ function Pickers() {
         </FormField>
         <FormField label="Coupon" className="w-64">
           <InputGroup disabled defaultValue="SPRING" end={<InputGroupButton label="Apply" />} />
+        </FormField>
+      </Row>
+      <Row label="field with pills and icon buttons">
+        <FormField label="Find a file" className="w-80">
+          <InputGroup
+            placeholder="Name or text"
+            start={<InputGroupButton label="Filters" icon={<Icon name="filter" />} pressed={filtered} onClick={() => setFiltered(!filtered)} />}
+            end={<InputGroupPills aria-label="Search in" value={searchIn} onValueChange={setSearchIn} options={[{ value: 'name', label: 'Name' }, { value: 'content', label: 'Content' }]} />}
+          />
+        </FormField>
+        <FormField label="Find a task" help="Both sides are lists of parts." className="w-96">
+          <InputGroup
+            placeholder="Search"
+            start={[{ label: 'Owner', pills: [{ value: 'all', label: 'All' }, { value: 'mine', label: 'Mine' }], value: scope, onValueChange: setScope }]}
+            end={[
+              { label: 'Pinned only', icon: <Icon name="pin" />, pressed: flagged, onPress: () => setFlagged(!flagged) },
+              { label: 'Closed', pressed: closed, onPress: () => setClosed(!closed) },
+            ]}
+          />
+        </FormField>
+        <FormField label="Archive" className="w-80">
+          <InputGroup disabled defaultValue="2025" end={[{ label: 'Search in', pills: [{ value: 'name', label: 'Name' }, { value: 'content', label: 'Content' }], value: 'name', onValueChange: () => {} }]} />
         </FormField>
       </Row>
       <Row label="copy">
@@ -2451,6 +2477,26 @@ function Menus({ animated }: { animated: boolean }) {
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
+      </Row>
+      <Row label="the menu of someone: its header">
+        <DropdownMenu modal={false}>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline"><Avatar name="Giulia Conti" size="xs" decorative />Giulia Conti</Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" animated={animated}>
+            <DropdownMenuHeader
+              data-sample="menu-header"
+              leading={<Avatar name="Giulia Conti" size="sm" decorative />}
+              title="Giulia Conti"
+              lines={['@giulia', 'giulia.conti@a-rather-long-company-name.example']}
+            />
+            <DropdownMenuSeparator />
+            <DropdownMenuItem><Icon name="profile" />Profile</DropdownMenuItem>
+            <DropdownMenuItem><Icon name="settings" />Settings</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem><Icon name="signOut" />Sign out</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </Row>
     </Section>
   )
@@ -2911,12 +2957,17 @@ function DescriptionRows({ animated }: { animated: boolean }) {
 
 function SidebarControls({ animated }: { animated: boolean }) {
   return (
-    <Section id="sidebar-controls" title="SidebarRow and DrawerButton" note="Use SidebarRow for content and actions in the sidebar’s header or footer. DrawerButton opens the same navigation on narrower screens.">
+    <Section id="sidebar-controls" title="SidebarRow, SidebarAccount and DrawerButton" note="Use SidebarRow for content and actions in the sidebar’s header or footer, and SidebarAccount for the account: one button across the row, which opens its menu, with its own actions beside it. DrawerButton opens the same navigation on narrower screens.">
       <Row label="sidebar controls">
         <div className="w-64">
           <Column gap="xs">
-            <SidebarRow leading={<Avatar name="Giulia Conti" size="xs" decorative />}>Giulia Conti</SidebarRow>
-            <SidebarRow end={<Button variant="ghost" size="xs" aria-label="Close every thread"><Icon name="close" /></Button>}>Threads</SidebarRow>
+            {/* The rows of a sidebar's head and foot on the sidebar's own surface, whose inks they take. */}
+            <div className="rounded-lg bg-sidebar-paper p-2">
+              <Column gap="xs">
+                <SidebarRow end={<Button variant="ghost" size="xs" aria-label="Close every thread"><Icon name="close" /></Button>}>Threads</SidebarRow>
+                <AccountMenu name="Giulia Conti" handle="giulia" email="giulia.conti@example.com" animated={animated} />
+              </Column>
+            </div>
             <Toolbar aria-label="Bar of a narrow frame">
               <AppShellContext.Provider value={{ sidebar: 'drawer', inspector: 'drawer' }}>
                 <DrawerButton onOpen={() => {}} animated={animated} />
@@ -3536,6 +3587,15 @@ const REVENUE = [
   { month: 'Mag', recorded: 13870, planned: 13200 },
   { month: 'Giu', recorded: 16000, planned: 14600 },
 ]
+const BOOKINGS = [
+  { month: 'Gen', revenue: 8200, costs: 5100, occupancy: 41 },
+  { month: 'Feb', revenue: 10840, costs: 5600, occupancy: 52 },
+  { month: 'Mar', revenue: 10150, costs: 5900, occupancy: 49 },
+  { month: 'Apr', revenue: 13420, costs: 6400, occupancy: 66 },
+  { month: 'Mag', revenue: 13870, costs: 6800, occupancy: 71 },
+  { month: 'Giu', revenue: 16000, costs: 7300, occupancy: 84 },
+]
+const PERCENT = (value: number) => `${value}%`
 const CHANNELS = [
   { name: 'Vendite dirette', value: 8400 },
   { name: 'Abbonamenti', value: 5200 },
@@ -3556,6 +3616,16 @@ function StatisticalCharts() {
               <LineChart aria-label="Ricavi mensili" data={REVENUE} xKey="month" height={264} formatAxis={EURO} formatValue={EURO_PRECISE}
                 series={[{ key: 'recorded', label: 'Ricavi effettivi' }, { key: 'planned', label: 'Previsione', dashed: true }]}
                 referenceLines={[{ value: 16000, label: 'Obiettivo del semestre' }]} />
+            </Column>
+          </div>
+          <div className="min-w-0 p-4 min-[920px]:col-span-2">
+            <Column gap="md">
+              <Heading size="section">Ricavi, costi e occupazione</Heading>
+              <ComboChart aria-label="Ricavi, costi e occupazione" data={BOOKINGS} xKey="month" height={264} formatAxis={EURO} formatEndAxis={PERCENT}
+                formatValue={(value, key) => key === 'occupancy' ? PERCENT(value) : EURO_PRECISE(value)}
+                series={[{ key: 'revenue', label: 'Ricavi' }, { key: 'costs', label: 'Costi' }, { key: 'occupancy', label: 'Occupazione', as: 'line', axis: 'end' }]}
+                referenceBands={[{ from: 'Mag', to: 'Giu', label: 'Alta stagione', along: 'category' }]}
+                referenceLines={[{ value: 60, label: 'Soglia di occupazione', axis: 'end' }]} />
             </Column>
           </div>
           <div className="min-w-0 p-4">
@@ -4724,13 +4794,14 @@ function Sheets({ animated }: { animated: boolean }) {
 function ViewerDemo({ animated }: { animated: boolean }) {
   const [viewerKind, setViewerKind] = React.useState<'ready' | 'loading' | 'waiting' | 'error' | null>(() => isOpenDemo('viewer') ? 'ready' : isOpenDemo('viewer-loading') ? 'loading' : isOpenDemo('viewer-error') ? 'error' : null)
   const [zoom, setZoom] = React.useState(1)
+  const [rotation, setRotation] = React.useState(0)
   React.useEffect(() => {
     if (viewerKind !== 'waiting') return
     const timer = window.setTimeout(() => setViewerKind('ready'), 800)
     return () => window.clearTimeout(timer)
   }, [viewerKind])
   return (
-    <Section id="attachment-viewer" title="AttachmentViewer" note="Preview an attachment with page navigation, zoom, and loading and error states.">
+    <Section id="attachment-viewer" title="AttachmentViewer" note="Preview an attachment with page navigation, zoom, rotation, and loading and error states.">
       <Row label="open">
         <Button variant="outline" onClick={() => setViewerKind('ready')}>Preview</Button>
         <Button variant="outline" onClick={() => setViewerKind('waiting')}>Load preview</Button>
@@ -4744,6 +4815,8 @@ function ViewerDemo({ animated }: { animated: boolean }) {
         pages={PICTURES.slice(0, 2).map((picture) => ({ width: 800, height: 500, src: picture.src }))}
         zoom={zoom}
         onZoomChange={setZoom}
+        rotation={rotation}
+        onRotationChange={setRotation}
         onOpenOriginal={() => {}}
         animated={animated}
       />
@@ -5072,6 +5145,7 @@ function ShowcaseShell({
     'toolbar-pager': <ToolbarPagerSample />,
     chat: <ChatParts />,
     'agent-steering': <Steering animated={animated} />,
+    'lines-composer': <LinesComposers animated={animated} />,
     voice: <Voice animated={animated} />,
     'statistical-charts': <StatisticalCharts />,
     treemap: <Treemaps />,
@@ -5132,6 +5206,11 @@ function ShowcaseShell({
       case 'philosophy': content = <PhilosophyView />; break
       case 'guidelines': content = <GuidelinesView />; break
       case 'agents': content = <AgentsView />; break
+      case 'icons': content = (
+        <Page title="SigridIcons" lead="Search by name or meaning in English or Italian. Copy JSX for registered icons or the path to a standalone SVG.">
+          <React.Suspense fallback={<Text role="status">Loading icons…</Text>}><IconNavigator /></React.Suspense>
+        </Page>
+      ); break
       case 'layouts':
         content = <PracticesView
           gallery={<Shells animated={animated} scheme={scheme} onScheme={setScheme} />}

@@ -1,7 +1,7 @@
 // The same shell routes from the desktop sidebar and the narrow navigation drawer.
 import { expect, test } from 'playwright/test'
 
-test('desktop navigation supports the sidebar, browser Back and keyboard search', async ({ page }) => {
+test('desktop navigation supports the sidebar, browser Back, keyboard search and the account of a sidebar', async ({ page }) => {
   await page.goto('/?view=overview')
   const navigation = page.getByRole('navigation', { name: 'Showcase navigation' })
   await navigation.getByRole('link', { name: 'Components' }).click()
@@ -30,20 +30,83 @@ test('desktop navigation supports the sidebar, browser Back and keyboard search'
   await page.keyboard.press('Enter')
   await expect(palette).toBeHidden()
   await expect(page.getByRole('heading', { name: 'GraphCanvas', level: 1 })).toBeFocused()
+
+  // The account at the foot of a sidebar is one button as wide as the foot up to the bell, a button of its own beside it
+  // that does not open the menu; the name names the account, the second line describes it.
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/?view=layouts#sidebar')
+  const sample = page.locator('[data-sample="sidebar"]')
+  const footer = sample.locator('[data-slot="sidebar-footer"]')
+  const account = footer.getByRole('button', { name: 'Ada Lovelace' })
+  // The sample's navigation also has a «Notifications» row: the bell is the footer's.
+  const notifications = footer.getByRole('button', { name: 'Notifications' })
+  const foot = (await footer.boundingBox())!
+  const row = (await account.boundingBox())!
+  const bell = (await notifications.boundingBox())!
+  expect(row.x).toBeCloseTo(foot.x, 0)
+  expect(row.x + row.width).toBeLessThanOrEqual(bell.x)
+  expect(bell.x + bell.width).toBeCloseTo(foot.x + foot.width, 0)
+  await expect(account.getByRole('button', { name: 'Notifications' })).toHaveCount(0)
+  await expect(page.locator(`[id="${await account.getAttribute('aria-describedby')}"]`)).toHaveText('ada.lovelace@analytical-engine.example')
+  const menu = page.getByRole('menu', { name: 'Ada Lovelace' })
+  await notifications.click()
+  await expect(menu).toBeHidden()
+
+  // The menu is named by its header's title and described by its lines (Ark alone would name it by its button); the
+  // header is not an item.
+  await account.click()
+  await expect(menu).toBeVisible()
+  const title = menu.locator('[data-slot="dropdown-menu-header-title"]')
+  await expect(menu).toHaveAttribute('aria-labelledby', (await title.getAttribute('id'))!)
+  const lines = (await menu.getAttribute('aria-describedby'))!.split(' ')
+  expect(await Promise.all(lines.map((id) => page.locator(`[id="${id}"]`).textContent()))).toEqual(['@ada', 'ada.lovelace@analytical-engine.example'])
+  await expect(menu.getByRole('menuitem')).toHaveText(['Profile', 'Settings', 'Sign out'])
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
+
+  // On the rail the account is its avatar, still named by the name; its second line and its bell are not there.
+  await sample.getByRole('button', { name: 'Collapse the sidebar' }).click()
+  await expect(account.locator('[data-slot="avatar"]')).toHaveCount(1)
+  await expect(sample.getByText('ada.lovelace@analytical-engine.example')).toHaveCount(0)
+  await expect(notifications).toHaveCount(0)
 })
 
 test.describe('narrow shell', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
-  test('a touch selection navigates and dismisses the drawer', async ({ page }) => {
+  test('the drawer opens the SigridIcons navigator, which finds and copies icons by meaning', async ({ context, page }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.goto('/?view=overview')
     const opener = page.getByRole('button', { name: 'Open navigation' })
     await opener.tap()
     const navigation = page.getByRole('navigation', { name: 'Showcase navigation' })
-    await navigation.getByRole('link', { name: 'Components' }).tap()
+    await navigation.getByRole('link', { name: 'SigridIcons' }).tap()
     await expect(navigation).toBeHidden()
-    await expect(page.getByRole('heading', { name: 'Components', level: 1 })).toBeInViewport()
+    await expect(page.getByRole('heading', { name: 'SigridIcons', level: 1 })).toBeInViewport()
     await expect(opener).toBeVisible()
+
+    const search = page.getByRole('searchbox', { name: 'Search icons' })
+    const results = page.getByRole('list', { name: 'Icon results' })
+    const first = results.getByRole('listitem').first()
+    await expect(results.getByRole('listitem')).toHaveCount(24)
+    await page.getByRole('button', { name: 'Next results' }).tap()
+    await expect(page.getByRole('button', { name: 'Previous results' })).toBeEnabled()
+    await expect(page.getByText(/^25–48 of/)).toBeVisible()
+
+    await search.fill('prova di pagamento')
+    await expect(first).toContainText('receipt')
+    await expect(first.locator('[data-icon="receipt"] svg')).toBeVisible()
+    await page.getByRole('button', { name: 'Copy receipt JSX' }).tap()
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('<Icon name="receipt" />')
+
+    await search.fill('sofà')
+    await page.getByRole('button', { name: 'Icon', exact: true }).tap()
+    await expect(page.getByText('No icons found')).toBeVisible()
+    await page.getByRole('button', { name: 'SVG assets' }).tap()
+    await expect(first).toContainText('sofa')
+    await page.getByRole('button', { name: 'Copy sofa Outline SVG path' }).tap()
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('@acaprino/sigrid/SigridIcons/outline/sofa.svg')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   })
 })
 

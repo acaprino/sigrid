@@ -14,7 +14,8 @@
 // under the words. A text box cannot colour part of its text, so the box is made transparent over a mirror of it: the
 // same text in the same font, padding, line height and wrapping, which draws each piece on the soft ground of its
 // colour with the ink that reads on it, and scrolls with the box. The caret, the selection and every key stay the
-// box's own; the mirror is hidden from screen readers and from the pointer. Without marks there is no mirror.
+// box's own; the mirror is hidden from screen readers and from the pointer. Without marks there is no mirror. The
+// mirror is `LinesComposer`'s too (`internal/text-mirror.tsx`).
 // Form: one field (`lib/field.ts`): the border of a field around the text and its row, and the focus ring on that
 // border while the text has the focus. The send button is the solid action: on a chat screen it is the one primary
 // (R3); the stop button is `outline`.
@@ -26,23 +27,17 @@ import { useMergedRef } from "../lib/refs"
 import { Icon } from "../icons"
 import { useWords } from "../words"
 import { COARSE, useMedia } from "../internal/media"
-import { ownColorAttrs } from "../internal/own-color"
+import { MIRRORED_BOX, MirroredText, useMirrorScroll, type TextMark } from "../internal/text-mirror"
 import { Button } from "../primitives/button"
 import { Tooltip } from "../primitives/tooltip"
 
+export type { TextMark }
+
 /**
- * A piece of the text the app recognized, coloured under its words (`marks` of `PromptInput`): from `start` to `end`,
- * `end` not included, counted as JavaScript counts a string (UTF-16 units, as `slice` and the caret count them).
+ * A piece of the text the app recognized, coloured under its words (`marks` of `PromptInput`): the same as a
+ * `LinesComposer`'s (`TextMark`): `start` and `end` (not included) in UTF-16 units, and a `color`.
  */
-export type PromptInputMark = {
-  start: number
-  end: number
-  /**
-   * A tint by its name (`blue`, `amber`…, `HUE_NAMES`), a colour of the palette (`COLORS`) or any other `#rrggbb`:
-   * drawn as its soft ground with the ink that reads on it. Absent, or not a colour: the accent's soft ground and ink.
-   */
-  color?: string | undefined
-}
+export type PromptInputMark = TextMark
 
 export type PromptInputProps = {
   /** The text, when the app keeps it. After a message is sent the field asks for an empty one (`onValueChange("")`). */
@@ -71,7 +66,7 @@ export type PromptInputProps = {
    * Give a list, even an empty one, for as long as the field may have marks: the text box then stays the same element
    * (with the focus and the caret) when the first piece is recognized. Absent: the plain field, with no mirror.
    */
-  marks?: readonly PromptInputMark[] | undefined
+  marks?: readonly TextMark[] | undefined
   /** The name of the button that sends, when it does something more exact than send («Queue for the next step»). Absent: the toolkit's word. */
   sendLabel?: string | undefined
   /** An answer is being written: the button stops it instead of sending, and Enter keeps the text. */
@@ -101,35 +96,14 @@ export type PromptInputProps = {
   className?: string | undefined
 }
 
-/** A stretch of the text as the mirror draws it: plain, or inside the mark it belongs to. */
-type Run = { text: string; mark?: PromptInputMark }
-
-/** The text cut at its marks, in order. A mark that does not fit the text as it is now is left out. */
-function runsOf(text: string, marks: readonly PromptInputMark[]): Run[] {
-  const runs: Run[] = []
-  let at = 0
-  // The marks out of the text are left out before the sort: one whose place is not a number (an app's parse that
-  // failed) would leave the order undone, and a good mark could then be skipped behind a later one.
-  const fitting = marks.filter(({ start, end }) => Number.isInteger(start) && Number.isInteger(end) && start >= 0 && end > start && end <= text.length)
-  // In the order of the text; of two that start at the same place, the one given first. A mark that starts inside
-  // the one before it is skipped, so no word is drawn twice.
-  for (const mark of fitting.sort((a, b) => a.start - b.start)) {
-    const { start, end } = mark
-    if (start < at) continue
-    if (start > at) runs.push({ text: text.slice(at, start) })
-    runs.push({ text: text.slice(start, end), mark })
-    at = end
-  }
-  if (at < text.length) runs.push({ text: text.slice(at) })
-  return runs
-}
+/** The box's text and its padding, the same on the mirror under it. */
+const TEXT = cn("px-(--pad-sm) py-2", FIELD_TEXT)
 
 /** The field a message is written in, with the button that sends it or stops the answer. */
 function PromptInput({ value, defaultValue = "", onValueChange, onSubmit, onSubmitNow, enter = "send", marks, sendLabel, busy = false, onStop, disabled = false, readOnly = false, label, describedBy, placeholder, maxLength, attachments, tools, autoFocus, ref, animated, className }: PromptInputProps) {
   const words = useWords().chat
   const coarse = useMedia(COARSE)
   const field = React.useRef<HTMLTextAreaElement>(null)
-  const mirror = React.useRef<HTMLDivElement>(null)
   const merged = useMergedRef(field, ref)
   const [own, setOwn] = React.useState(defaultValue)
   const text = value ?? own
@@ -147,11 +121,7 @@ function PromptInput({ value, defaultValue = "", onValueChange, onSubmit, onSubm
     // the text, where the next message is written, and a phone's keyboard stays open.
     field.current?.focus()
   }
-  // The mirror shows the part of the text the box shows: after the text changes (the box may have scrolled to the
-  // caret) as after each scroll.
-  React.useLayoutEffect(() => {
-    if (mirror.current && field.current) mirror.current.scrollTop = field.current.scrollTop
-  }, [text, marks])
+  const { mirror, onScroll } = useMirrorScroll(field, text, marks)
   const stopping = busy && !disabled
   const name = stopping ? words.stop : (sendLabel ?? words.send)
   const box = (
@@ -168,17 +138,14 @@ function PromptInput({ value, defaultValue = "", onValueChange, onSubmit, onSubm
       readOnly={readOnly}
       autoFocus={autoFocus}
       // Eight lines of 20px and the padding, then it scrolls. Over a mirror the box's own text is transparent and only
-      // its caret is drawn, in the ink of the text; it has no scrollbar, which would narrow its lines and not the
-      // mirror's (the text still scrolls with the wheel, a finger and the keys).
+      // its caret is drawn (`MIRRORED_BOX`).
       className={cn(
-        "field-sizing-content max-h-44 w-full resize-none bg-transparent px-(--pad-sm) py-2 outline-hidden disabled:cursor-not-allowed",
-        marks === undefined ? "text-ink" : "relative text-transparent caret-ink [scrollbar-width:none]",
-        FIELD_TEXT,
+        "field-sizing-content max-h-44 w-full resize-none bg-transparent outline-hidden disabled:cursor-not-allowed",
+        marks === undefined ? "text-ink" : MIRRORED_BOX,
+        TEXT,
       )}
       onChange={(event) => set(event.target.value)}
-      onScroll={(event) => {
-        if (mirror.current) mirror.current.scrollTop = event.currentTarget.scrollTop
-      }}
+      onScroll={onScroll}
       onKeyDown={(event) => {
         // A composition in progress owns Enter (it confirms a candidate); Safari says so only with the key code 229.
         if (event.key !== "Enter" || event.nativeEvent.isComposing || event.keyCode === 229) return
@@ -229,33 +196,9 @@ function PromptInput({ value, defaultValue = "", onValueChange, onSubmit, onSubm
       {marks === undefined ? (
         box
       ) : (
-        // The box sizes the place; the mirror lies under it, as large, and the box (positioned after it) is drawn over.
-        <div data-slot="prompt-input-body" className="relative flex min-w-0 flex-col">
-          <div
-            ref={mirror}
-            data-slot="prompt-input-mirror"
-            aria-hidden="true"
-            // The browser's own styles set a text box's alignment, indent, case, word spacing and shadow to the plain
-            // ones, so a centred or uppercase place around it does not reach the box's text: the mirror does the same,
-            // or its words would sit apart from the box's. Under forced colours the system draws the box's own text in
-            // its colour: the mirror gives way to it.
-            className={cn("pointer-events-none absolute inset-0 overflow-hidden px-(--pad-sm) py-2 text-start indent-0 normal-case [word-spacing:normal] text-shadow-none whitespace-pre-wrap wrap-break-word text-ink select-none forced-colors:hidden", FIELD_TEXT)}
-          >
-            {runsOf(text, marks).map((run, index) =>
-              run.mark === undefined ? (
-                <React.Fragment key={index}>{run.text}</React.Fragment>
-              ) : (
-                // No padding, no border, no other weight: the words stay exactly over the box's own.
-                <span key={index} data-slot="prompt-input-mark" {...ownColorAttrs(run.mark.color)} className="rounded-sm bg-accent-soft box-decoration-clone text-accent">
-                  {run.text}
-                </span>
-              ),
-            )}
-            {/* A last line break opens an empty line in the box: the mirror has it too, or it would be a line short. */}
-            {text.endsWith("\n") ? "\u200b" : null}
-          </div>
+        <MirroredText slot="prompt-input" text={text} marks={marks} textClassName={TEXT} mirror={mirror}>
           {box}
-        </div>
+        </MirroredText>
       )}
       <div data-slot="prompt-input-row" className="flex items-center gap-1 px-(--pad-xs) pb-(--pad-xs)">
         <div data-slot="prompt-input-tools" className="flex min-w-0 flex-1 items-center gap-1">

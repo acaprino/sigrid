@@ -27,6 +27,7 @@ npm run build                        # the types, then dist/
 npm run check                        # sigrid-check: the sources against the toolkit's rules
 npm run look                         # sigrid-look: starts the app, opens its pages at 390px and 1440px in light and in dark, and measures them
 npx --no sigrid-catalog Button       # a component or a function of the toolkit: its entry, its props, its comment
+npx --no sigrid-catalog --search-icons "scontrino"  # find an icon by meaning in English or Italian
 npx --no sigrid-colors '#3f6dd7'     # what a colour gives as the app's colour, in light and in dark
 ```
 

@@ -552,6 +552,9 @@ Imago's `imago-shell` crate does these for Tauri on Windows.
   folder): `Treemap` or `FileMap` (`/chart`). A few parts are a `PieChart` or a `BarChart`.
 - An agent at work that takes instructions while it runs: `AgentSteering` (`/assemblies`), the plan with the notes
   that wait for its next step and the field they are written in. A task that takes none is `Steps` alone.
+- Many things written at once, one a line, and then kept together (an app's main capture box): `LinesComposer`
+  (`/assemblies`), a large field with its commands in a row under it. A message to a person or an assistant, sent
+  and gone, stays a `PromptInput`.
 - A recording to hear: `AudioPlayer` (`/assemblies`); with what was said beside it, a `Transcript` under it or in the
   other pane of a `SplitPane`, the player's time given to the transcript and a stamp sending the player there. Words
   spoken instead of typed: `Dictation`, with `useDictation` or the app's own transcription. A level alone, in a row,
@@ -568,6 +571,31 @@ Imago's `imago-shell` crate does these for Tauri on Windows.
 - Where it is not known how far it is, `value={null}`: a track and the word «In progress». Nothing loops.
 - Do not make screen readers read every percent: say the end in a toast (`Toasts`), and the failure with a `Note`
   `tone="error"` beside the progress (announced as it appears, with «Retry» as its action): one look for a failure.
+
+## Actions and choices inside a field
+
+`InputGroup` is one field with parts before (`start`) or after (`end`) its text. Choose the part by what it does:
+
+| Need | Part |
+|---|---|
+| Words that are always there (`https://`, a unit) or an icon that says what the field holds | `InputGroupText` |
+| An action on what is written, or a switch (copy, show, a filter that is on or off) | `InputGroupButton`: an icon everyone reads the same way, otherwise its word |
+| One choice among two to four words that changes what the field does (search in «Name» or «Content») | `InputGroupPills` |
+
+When the parts come from the app's state, give a side a list of data instead of elements: an entry with `label` (and
+`icon`, `pressed`, `onPress`) is a button, an entry with `label`, `pills`, `value` and `onValueChange` is a track of
+pills.
+
+```tsx
+<InputGroup
+  placeholder="Search"
+  start={[{ label: 'Owner', pills: [{ value: 'all', label: 'All' }, { value: 'mine', label: 'Mine' }], value: owner, onValueChange: setOwner }]}
+  end={[{ label: 'Pinned only', icon: <Icon name="pin" />, pressed: flagged, onPress: () => setFlagged(!flagged) }]}
+/>
+```
+
+The parts keep their width and the text takes what is left: keep them few and short, and give the field the room.
+Never the solid action of the screen (R3): that is a `Button` beside the field.
 
 ## Choosing a field style: outline, soft, quiet, and FieldGroup
 

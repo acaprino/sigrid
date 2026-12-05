@@ -20,6 +20,7 @@ export const BUILDING_BLOCKS = [
 
 export const REFERENCE = [
   { id: 'foundations', label: 'Foundations', icon: 'appearance', description: 'Themes, tokens, and motion shared by every level.' },
+  { id: 'icons', label: 'SigridIcons', icon: 'changeIcon', description: 'Browse icons and search by drawing or meaning in English and Italian.' },
   { id: 'guidelines', label: 'Guidelines', icon: 'tasks', description: 'Design rules and the checklist for reviewing a screen.' },
   { id: 'philosophy', label: 'Design principles', icon: 'info', description: 'The decisions behind Sigrid’s calm, ADHD-first interface.' },
   { id: 'agents', label: 'For agents', icon: 'ai', description: 'Use Sigrid with Claude Code, Codex, Cursor or a harness of your own: from an empty folder to a checked app.' },
@@ -67,7 +68,7 @@ const GROUPS = {
       { id: 'slider', title: 'Slider', keywords: 'range continuous value' },
     ] },
     { label: 'Surfaces and feedback', icon: 'layers', items: [
-      { id: 'menu', title: 'DropdownMenu', keywords: 'menu actions' },
+      { id: 'menu', title: 'DropdownMenu', keywords: 'menu actions DropdownMenuHeader account' },
       { id: 'popover', title: 'Popover and Tooltip', keywords: 'hint floating overlay' },
       { id: 'sheet', title: 'Sheet', keywords: 'SheetContent side panel overlay drawer' },
       { id: 'badge', title: 'Badge', keywords: 'pill status label tag' },
@@ -86,7 +87,7 @@ const GROUPS = {
   components: [
     { label: 'Forms and picking', icon: 'rename', items: [
       { id: 'form-field', title: 'FormField and FieldGroup', keywords: 'label error validation help FieldGroup FieldRow quiet mobile inset form' },
-      { id: 'pickers', title: 'Pickers and search', keywords: 'SearchField InputGroup CopyButton Disclosure Combobox' },
+      { id: 'pickers', title: 'Pickers and search', keywords: 'SearchField InputGroup InputGroupPills pills CopyButton Disclosure Combobox' },
       { id: 'searchable-select', title: 'SearchableSelect', keywords: 'filter options dropdown value form' },
       { id: 'swatches', title: 'Swatches', keywords: 'color colour picker palette' },
       { id: 'date', title: 'Calendar and dates', keywords: 'Calendar DateField DateTimeField DateRangeField' },
@@ -119,6 +120,7 @@ const GROUPS = {
     { label: 'Workflows and communication', icon: 'inbox', items: [
       { id: 'chat', title: 'Chat and AI', keywords: 'Chat Conversation Message PromptInput Suggestions Reasoning ToolCall' },
       { id: 'agent-steering', title: 'AgentSteering', keywords: 'agent run plan steps queue note interrupt pause steer' },
+      { id: 'lines-composer', title: 'LinesComposer', keywords: 'capture box lines dump inbox write many items Ctrl Enter commands marks' },
       { id: 'voice', title: 'Voice and audio', keywords: 'AudioPlayer Dictation Transcript Waveform useDictation microphone speech recording player speaker timestamp' },
       { id: 'command-palette', title: 'CommandPalette', keywords: 'Ctrl K search jump commands keyboard navigation' },
       { id: 'wizard', title: 'Wizard', keywords: 'onboarding flow steps ChoiceCards' },
@@ -135,13 +137,13 @@ const GROUPS = {
       { id: 'kanban', title: 'Kanban Board', keywords: 'Board BoardCard lanes columns cards drag reorder workflow' },
       { id: 'schedule', title: 'Schedule', keywords: 'Schedule calendar google calendar events multi-day month week day agenda timeline rows resources rooms planner ScheduleEventItem ScheduleSpanBar ScheduleTimeBlock' },
       { id: 'graph', title: 'GraphCanvas', keywords: 'nodes edges flow workflow state machine run path steps dagre GraphLegend' },
-      { id: 'statistical-charts', title: 'Statistical charts', keywords: 'line area bar pie donut radial gauge time series target reference chart' },
+      { id: 'statistical-charts', title: 'Statistical charts', keywords: 'line area bar combo composed second axis band pie donut radial gauge time series target reference chart' },
       { id: 'treemap', title: 'Treemap', keywords: 'chart share weight part whole tiles proportion languages FileMap' },
       { id: 'heatmap', title: 'Heatmap', keywords: 'chart calendar contribution graph activity matrix streak days weeks' },
     ] },
     { label: 'Files and editing', icon: 'file', items: [
       { id: 'attachments', title: 'Attachments', keywords: 'AttachmentsSection AttachmentMarks Thumbnail files' },
-      { id: 'attachment-viewer', title: 'AttachmentViewer', keywords: 'preview pdf overlay loading error' },
+      { id: 'attachment-viewer', title: 'AttachmentViewer', keywords: 'preview pdf overlay loading error zoom rotate' },
       { id: 'lightbox', title: 'Lightbox', keywords: 'image gallery zoom' },
       { id: 'card-carousel', title: 'CardCarousel', keywords: 'carousel cards fan stack invites photo swipe browse' },
       { id: 'rich-text', title: 'RichTextField', keywords: 'editor tiptap EmailComposer' },
@@ -155,8 +157,8 @@ const GROUPS = {
       { id: 'toolbar', title: 'Toolbar and TitleBar', keywords: 'ToolbarButton ToolbarBrand WindowControls' },
       { id: 'menubar', title: 'Menubar', keywords: 'desktop file edit view commands keyboard' },
       { id: 'composition-panes', title: 'ContentSplit and SplitPane', keywords: 'list detail master panes width' },
-      { id: 'sidebar', title: 'Sidebar', keywords: 'SidebarGroup SidebarRow rail drawer' },
-      { id: 'sidebar-controls', title: 'SidebarRow and DrawerButton', keywords: 'sidebar header footer navigation trigger' },
+      { id: 'sidebar', title: 'Sidebar', keywords: 'SidebarGroup SidebarRow SidebarAccount account rail drawer' },
+      { id: 'sidebar-controls', title: 'SidebarRow, SidebarAccount and DrawerButton', keywords: 'sidebar header footer navigation trigger' },
       { id: 'rail', title: 'Rail', keywords: 'icon rail vertical navigation compact sidebar' },
       { id: 'drawer', title: 'Drawer', keywords: 'slide over menu DrawerButton navigation sheet' },
     ] },

@@ -114,7 +114,41 @@
   "supplement",
   "tip",
   "trophy",
-  "cutlery"
+  "cutlery",
+  "home",
+  "journal",
+  "stats",
+  "trend",
+  "cart",
+  "share",
+  "camera",
+  "image",
+  "crop",
+  "favorite",
+  "love",
+  "target",
+  "addDate",
+  "addUser",
+  "lock",
+  "location",
+  "payment",
+  "security",
+  "show",
+  "hide",
+  "offline",
+  "skip",
+  "swap",
+  "bug",
+  "help",
+  "meal",
+  "bed",
+  "receipt",
+  "wallet",
+  "coins",
+  "piggyBank",
+  "calculator",
+  "crown",
+  "lightbulb"
  ],
  "entries": [
   {
@@ -2835,7 +2869,7 @@
         },
         {
          "name": "viewer",
-         "type": "{ readonly zoom: string; readonly zoomOut: string; readonly zoomIn: string; readonly pages: string; readonly page: (page: number, total: number) => string; readonly openOriginal: string; }",
+         "type": "{ readonly zoom: string; readonly zoomOut: string; readonly zoomIn: string; readonly rotate: string; readonly rotateLeft: string; readonly rotateRight: string; readonly pages: string; readonly page: …",
          "required": true
         },
         {
@@ -2904,6 +2938,12 @@
          "type": "{ readonly plan: string; readonly queue: string; readonly field: string; readonly placeholder: string; readonly send: string; readonly now: string; readonly nowOf: (note: string) => string; readonly …",
          "required": true,
          "doc": "What `AgentSteering` says: an agent at work, steered with notes while it runs."
+        },
+        {
+         "name": "lines",
+         "type": "{ readonly field: string; readonly placeholder: string; }",
+         "required": true,
+         "doc": "What `LinesComposer` says by itself, when the app gives neither: the name of its field and what it shows while empty."
         },
         {
          "name": "audio",
@@ -3153,7 +3193,7 @@
         },
         {
          "name": "viewer",
-         "type": "Partial<{ readonly zoom: string; readonly zoomOut: string; readonly zoomIn: string; readonly pages: string; readonly page: (page: number, total: number) => string; readonly openOriginal: string; }>"
+         "type": "Partial<{ readonly zoom: string; readonly zoomOut: string; readonly zoomIn: string; readonly rotate: string; readonly rotateLeft: string; readonly rotateRight: string; readonly pages: string; readonl…"
         },
         {
          "name": "table",
@@ -3208,6 +3248,11 @@
          "name": "steering",
          "type": "Partial<{ readonly plan: string; readonly queue: string; readonly field: string; readonly placeholder: string; readonly send: string; readonly now: string; readonly nowOf: (note: string) => string; r…",
          "doc": "What `AgentSteering` says: an agent at work, steered with notes while it runs."
+        },
+        {
+         "name": "lines",
+         "type": "Partial<{ readonly field: string; readonly placeholder: string; }>",
+         "doc": "What `LinesComposer` says by itself, when the app gives neither: the name of its field and what it shows while empty."
         },
         {
          "name": "audio",
@@ -3332,7 +3377,7 @@
        "props": [
         {
          "name": "name",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | (string & {}) | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | (string & {}) | \"graph\" | \"layout\" | \"security\" | \"fo…",
          "required": true
         },
         {
@@ -3892,7 +3937,7 @@
     },
     {
      "file": "src/primitives/dropdown-menu.tsx",
-     "about": "Park UI (MIT) menu 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/menu.ts)\nFrom Park's `menu` recipe comes the form (md): the card with l3 corners and the md elevation in place of a border,\n4px of padding and 2px between items; items 40px tall with l2 corners and a quiet fill on the highlighted one.\nBehaviour: Ark UI's Menu (`@ark-ui/react/menu`: Root, Trigger, Positioner, Content, Item, CheckboxItem,\nRadioItemGroup, RadioItem, ItemGroup, Separator, TriggerItem). The parts stay as before (`DropdownMenuTrigger`,\n`DropdownMenuItem`…) with the same props (`asChild`, `onSelect`, `variant`, `inset`, `align`, `sideOffset`).\nWith `animated` true (off by default, never with prefers-reduced-motion) the card enters with a short fade.\nEnter, Space and down arrow on the button open the menu with focus on the first item, arrows do not wrap by default,\nEsc closes and returns focus to the button, type-ahead comes from Ark UI, and the button carries `data-state=\"open\"|\"closed\"`.",
+     "about": "Park UI (MIT) menu 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/menu.ts)\nFrom Park's `menu` recipe comes the form (md): the card with l3 corners and the md elevation in place of a border,\n4px of padding and 2px between items; items 40px tall with l2 corners and a quiet fill on the highlighted one.\nBehaviour: Ark UI's Menu (`@ark-ui/react/menu`: Root, Trigger, Positioner, Content, Item, CheckboxItem,\nRadioItemGroup, RadioItem, ItemGroup, Separator, TriggerItem). The parts stay as before (`DropdownMenuTrigger`,\n`DropdownMenuItem`…) with the same props (`asChild`, `onSelect`, `variant`, `inset`, `align`, `sideOffset`).\nWith `animated` true (off by default, never with prefers-reduced-motion) the card enters with a short fade.\nEnter, Space and down arrow on the button open the menu with focus on the first item, arrows do not wrap by default,\nEsc closes and returns focus to the button, type-ahead comes from Ark UI, and the button carries `data-state=\"open\"|\"closed\"`.\nA menu that belongs to someone or something (the account's menu) opens with `DropdownMenuHeader`: who it is, in the\nbody's size and normal case, not an item, and the name the menu is read by.",
      "components": [
       {
        "name": "DropdownMenu",
@@ -3975,6 +4020,29 @@
       },
       {
        "name": "DropdownMenuGroup",
+       "passesOn": true
+      },
+      {
+       "name": "DropdownMenuHeader",
+       "doc": "The head of a menu that belongs to someone or something (the account's menu): at the top of `DropdownMenuContent`, a leading slot, the title and its lines, in normal case, at the items' 8px from the sides with 8px above and below; follow it with a `DropdownMenuSeparator`. It is not an item: the arrows, Tab and type-ahead pass it by, and a press on it does nothing. The menu is named by its title and described by its lines (`aria-labelledby`, `aria-describedby` on the card), unless the app gave the content an `aria-label` of its own. Unlike `DropdownMenuLabel`, the small capitals over a group of items, it is the menu's heading. The words stop at 256px and are cut there, so a long address does not widen the menu.",
+       "props": [
+        {
+         "name": "leading",
+         "type": "React.ReactNode",
+         "doc": "Before the words: the avatar of the person (`Avatar size=\"sm\" decorative`), the mark of the place."
+        },
+        {
+         "name": "title",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "Who or what the menu belongs to (the name): the body's size, medium weight; the menu's name for screen readers."
+        },
+        {
+         "name": "lines",
+         "type": "readonly React.ReactNode[]",
+         "doc": "A few lines under it in the muted ink (the handle, the address), each on one line cut with an ellipsis."
+        }
+       ],
        "passesOn": true
       },
       {
@@ -4707,7 +4775,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | (string & {}) | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | (string & {}) | \"graph\" | \"layout\" | \"security\" | \"fo…",
          "doc": "One of Sigrid's icons, drawn in the box while the picture loads and when it fails. Without it the box is empty, at the same size."
         },
         {
@@ -6820,7 +6888,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
          "doc": "Its icon, by one of Sigrid's names; without one the row keeps the empty slot (R6)."
         },
         {
@@ -6857,7 +6925,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
          "doc": "Its icon, by one of Sigrid's names; without one the row keeps the empty slot (R6)."
         },
         {
@@ -6912,7 +6980,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…"
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …"
         },
         {
          "name": "disabled",
@@ -8511,20 +8579,25 @@
     },
     {
      "file": "src/components/input-group.tsx",
-     "about": "A one-line field with fixed parts inside it, before or after the text: words that are always there («https://»,\n«.com», a unit), an icon, or a small button that acts on what is written (copy it, show it, empty it). The whole is\none field: one border, one height and one focus ring, around the parts and the text together (R4: no border inside\na border). It takes the props of `Input` and has its look, so a `FormField` wires it as it wires an `Input`:\nthe `id`, the note and the invalid state go to the `<input>`. A press on a part that is not a button puts the\ncaret in the field, as a press on the field would.\nA button beside a field, with a border of its own («Subscribe» after an e-mail), is not this: it is an `Input` and\na `Button` in a `Cluster`.",
+     "about": "A one-line field with fixed parts inside it, before or after the text: words that are always there («https://»,\n«.com», a unit), an icon, or a small button that acts on what is written (copy it, show it, empty it). The whole is\none field: one border, one height and one focus ring, around the parts and the text together (R4: no border inside\na border). It takes the props of `Input` and has its look, so a `FormField` wires it as it wires an `Input`:\nthe `id`, the note and the invalid state go to the `<input>`. A press on a part that is not a button puts the\ncaret in the field, as a press on the field would.\nA choice among a few words inside the field (search in «Name» or in «Content») is `InputGroupPills`: the toolkit's\n`ToggleGroup` at the size of the group's buttons, with round ends. The parts of a side can also be given as a list\nof data (`InputGroupPart`), for a field whose buttons come from the app's state: the group draws a button for each\nentry with a `label`, and a track of pills for each entry with `pills`.\nA button beside a field, with a border of its own («Subscribe» after an e-mail), is not this: it is an `Input` and\na `Button` in a `Cluster`.",
      "components": [
       {
        "name": "InputGroup",
        "props": [
         {
          "name": "start",
-         "type": "React.ReactNode",
-         "doc": "What stands before the text: an `InputGroupText`, an `InputGroupButton`, or a few of them."
+         "type": "React.ReactNode | readonly InputGroupPart[]",
+         "doc": "What stands before the text: an `InputGroupText`, an `InputGroupButton`, an `InputGroupPills`, a few of them, or a list of `InputGroupPart`."
         },
         {
          "name": "end",
-         "type": "React.ReactNode",
+         "type": "React.ReactNode | readonly InputGroupPart[]",
          "doc": "What stands after the text: the same parts."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "The pill of a list's `pills` slides to the new choice and the hints of its icon buttons fade in (off by default, never with prefers-reduced-motion)."
         },
         {
          "name": "variant",
@@ -8563,6 +8636,40 @@
        "passesOn": true
       },
       {
+       "name": "InputGroupPills",
+       "doc": "A choice among a few words inside the field: the `ToggleGroup` with round ends, as tall as the group's buttons. One tab stop, the arrows move, the chosen one stays pressed. It is off when its field is. Words only: an action with an icon is an `InputGroupButton` beside it.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true,
+         "doc": "Name of the choice for screen readers («Search in»)."
+        },
+        {
+         "name": "options",
+         "type": "readonly InputGroupPillOption<Value>[]",
+         "required": true,
+         "doc": "The choices in order: two to four short words."
+        },
+        {
+         "name": "value",
+         "type": "Value",
+         "required": true,
+         "doc": "The chosen value."
+        },
+        {
+         "name": "onValueChange",
+         "type": "(value: Value) => void",
+         "required": true
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "The pill slides to the new choice (off by default, never with prefers-reduced-motion)."
+        }
+       ]
+      },
+      {
        "name": "InputGroupText",
        "doc": "Words or an icon that are part of the field and are not pressed. Muted, in the field's own text size.",
        "props": [
@@ -8579,8 +8686,72 @@
        ]
       }
      ],
+     "types": [
+      {
+       "name": "InputGroupPart",
+       "doc": "A part of a field given as data. With `pills`: a single-choice track (`InputGroupPills`), named by `label`. Without: a button (`InputGroupButton`) that shows its `icon`, or its `label` when it has none. The value of a part's pills is a plain string: for a value with a type of its own, pass an `InputGroupPills`.",
+       "fields": [
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Name of the choice for screen readers («Search in»)."
+        },
+        {
+         "name": "pills",
+         "type": "readonly InputGroupPillOption<string>[]"
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "doc": "The chosen value."
+        },
+        {
+         "name": "onValueChange",
+         "type": "(value: string) => void"
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "pressed",
+         "type": "boolean",
+         "doc": "A switch: on or off. Absent: a plain action."
+        },
+        {
+         "name": "onPress",
+         "type": "(() => void)"
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "InputGroupPillOption",
+       "parameters": [
+        "Value extends string = string"
+       ],
+       "doc": "One choice of an `InputGroupPills`.",
+       "fields": [
+        {
+         "name": "value",
+         "type": "Value",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "A short word («Name»)."
+        }
+       ]
+      }
+     ],
      "also": [
       "InputGroupButtonProps",
+      "InputGroupPillsProps",
       "InputGroupProps",
       "InputGroupTextProps"
      ]
@@ -8908,7 +9079,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
          "required": true,
          "doc": "Icon name from Sigrid's icon set (`delete`, `archive`, `check`…)."
         },
@@ -9302,7 +9473,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
          "doc": "The icon before the title: one of Sigrid's names. `key` by default."
         },
         {
@@ -10042,7 +10213,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
          "doc": "An icon that tells what kind of request it is; none for most."
         }
        ]
@@ -10964,7 +11135,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
          "doc": "Optional Sigrid icon before the label."
         },
         {
@@ -11350,7 +11521,7 @@
         {
          "name": "footer",
          "type": "React.ReactNode",
-         "doc": "Optional compact control or avatar at the foot of the rail."
+         "doc": "Optional compact control or avatar at the foot of the rail: a `SidebarAccount` is its avatar here, with the name as its hint."
         },
         {
          "name": "animated",
@@ -11521,12 +11692,59 @@
      ]
     },
     {
+     "file": "src/layout/sidebar-account.tsx",
+     "about": "The account of the person signed in, at the foot (or the head) of the sidebar: one button across the row, with the\navatar, the name and, if given, a second line under it in the muted ink (an address), as wide as the row up to the\nactions that stay beside it (`end`: a bell, a button of their own). In form and inks it is a row of the navigation\n(`NAV_ROW_ON_SIDEBAR`): the row's height and padding, the tint under the pointer and when pressed, the focus ring inside;\nwhile the menu or the popover it opens is open, it keeps the tint under the pointer. Every prop it does not know goes\nto the button, with its `ref`, so it is the child of a `DropdownMenuTrigger asChild` (or a `PopoverTrigger asChild`)\nas a `Button` is, and the menu is anchored to the button (the row up to `end`). It is not a `SidebarRow`, which is not\na button. The avatar takes the sidebar's inks, as the row does: on a dark or solid sidebar the page's ink is not read.\n`end` takes buttons and popovers, not a `DropdownMenu`: beside the button, it is still drawn in the account's\n`DropdownMenu` tree, and Ark would make that menu a submenu of the account's.\nOn the rail of a `Sidebar`, and in the foot of a `Rail`, it is the avatar alone, centred, with the name as its hint and\nstill its name for screen readers; the second line and `end` are not shown there.",
+     "components": [
+      {
+       "name": "SidebarAccount",
+       "doc": "The account in the sidebar's foot or head: one button across the row (avatar, name, a second line), then `end`.",
+       "props": [
+        {
+         "name": "name",
+         "type": "string",
+         "required": true,
+         "doc": "The person's name: the words of the row, the initials of the avatar, its hint and its name on the rail."
+        },
+        {
+         "name": "src",
+         "type": "string",
+         "doc": "The avatar's picture. Without one, or while it loads: the initials."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "The avatar's identity fill, `#rrggbb` (`Avatar color`), for an app that tells its accounts apart by colour."
+        },
+        {
+         "name": "description",
+         "type": "React.ReactNode",
+         "doc": "A second line under the name, in the muted ink, cut with an ellipsis: the address, the workspace. Not on the rail."
+        },
+        {
+         "name": "end",
+         "type": "React.ReactNode",
+         "doc": "At the end of the row, beside the button and outside it: actions of their own, small quiet buttons with their name (a bell that opens the notifications, a popover). Not a `DropdownMenu`: beside the button, `end` is still drawn in the account's `DropdownMenu` tree, and Ark would make that menu a submenu of the account's. Not on the rail."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "The hint on the rail fades in (off by default, never with prefers-reduced-motion)."
+        }
+       ],
+       "passesOn": true
+      }
+     ],
+     "also": [
+      "SidebarAccountProps"
+     ]
+    },
+    {
      "file": "src/layout/sidebar-row.tsx",
-     "about": "A line of the sidebar that is not a place: what sits in its `header` or its `footer`, as the account (an avatar and a\nname) or a switch of what the rows show (a check box and its words). It lines up with the rows of the navigation\n(their padding, at every density) and keeps their height, 44px with a finger; its words take the sidebar's ink and\nare cut with an ellipsis; the actions on the whole sidebar (a new folder, close all) sit at its end. It is not a\nbutton: what can be pressed in it is the controls it holds.",
+     "about": "A line of the sidebar that is not a place: what sits in its `header` or its `footer`, as the account (an avatar and a\nname) or a switch of what the rows show (a check box and its words). It lines up with the rows of the navigation\n(their padding, at every density) and keeps their height, 44px with a finger; its words take the sidebar's ink and\nare cut with an ellipsis; the actions on the whole sidebar (a new folder, close all) sit at its end. It is not a\nbutton: what can be pressed in it is the controls it holds. The account as one button across the row, which opens its\nmenu, is a `SidebarAccount` (sidebar-account.tsx). On the rail the sidebar's foot keeps only a `SidebarAccount`, as its\navatar: a `SidebarRow` there draws nothing, as before.",
      "components": [
       {
        "name": "SidebarRow",
-       "doc": "A row of the sidebar's head or foot: the account, a switch of the view, the name of the list with its actions.",
+       "doc": "A row of the sidebar's head or foot: a switch of the view, the name of the list with its actions.",
        "props": [
         {
          "name": "leading",
@@ -11552,7 +11770,7 @@
     },
     {
      "file": "src/layout/sidebar.tsx",
-     "about": "The sidebar of an app: its navigation as groups of rows (`NavItem`), on the theme's sidebar surface and inks\n(`sidebar-*`). It puts together pieces the toolkit already has, so an app does not assemble them by hand:\n- shrunk to a rail (`collapsed`) each row shows its icon alone, with its name as a hint beside it and still as its\n  name for screen readers; the button at the foot shrinks and widens it (`onCollapsedChange`), or, with\n  `toggle=\"head\"`, the button at the end of the header's row (the name of the list, its count and the button on one\n  row; on the rail the button alone, at the top), or, with `toggle=\"head-start\"`, the button first, at a start offset\n  that is the same on the rail and in the column, then a hairline and the header (the rail keeps the button alone);\n  inside an `AppShell frame=\"sheet\"` that draws the one top row (`UnifiedShellContext`) the sidebar has no button\n  and no head of its own: the frame's button shrinks it and the sidebar follows the frame's `collapsed`;\n- groups (`SidebarGroup`): a heading with its icon (R6) and, if `collapsible`, an arrow that turns as the group opens;\n  the rows a user reaches most are simply the first group («Favorites»);\n- a search box at the top (`search`) hides, as the user types, the rows whose name does not hold the text, and the\n  groups left with no row; with nothing left it says so;\n- below 860px (the `md` of theme.css, where the sidebar stops being a column) it is a drawer from the left, a `Sheet`\n  the app opens from its own button (`open`, `onOpenChange`); choosing a row closes it.\nInside an `AppShell` the steps are the frame's (`app-shell.tsx`): a rail the width forces has no button to widen it.\nWhat sits above the groups (the app's name, a menu that changes workspace) and below them (the account) is the app's:\n`header` and `footer`. No rail or bar marks the current row: the selection tint does (R1).\nWith `animated` that tint is one mark for the whole sidebar, which slides to the row chosen next, across the groups\n(`NavItem`, nav-list.tsx). It is drawn anew, without a slide, when the sidebar shrinks to its rail or widens, and a\nrow in a closed group or hidden by the search has none.",
+     "about": "The sidebar of an app: its navigation as groups of rows (`NavItem`), on the theme's sidebar surface and inks\n(`sidebar-*`). It puts together pieces the toolkit already has, so an app does not assemble them by hand:\n- shrunk to a rail (`collapsed`) each row shows its icon alone, with its name as a hint beside it and still as its\n  name for screen readers; the button at the foot shrinks and widens it (`onCollapsedChange`), or, with\n  `toggle=\"head\"`, the button at the end of the header's row (the name of the list, its count and the button on one\n  row; on the rail the button alone, at the top), or, with `toggle=\"head-start\"`, the button first, at a start offset\n  that is the same on the rail and in the column, then a hairline and the header (the rail keeps the button alone);\n  inside an `AppShell frame=\"sheet\"` that draws the one top row (`UnifiedShellContext`) the sidebar has no button\n  and no head of its own: the frame's button shrinks it and the sidebar follows the frame's `collapsed`;\n- groups (`SidebarGroup`): a heading with its icon (R6) and, if `collapsible`, an arrow that turns as the group opens;\n  the rows a user reaches most are simply the first group («Favorites»);\n- a search box at the top (`search`) hides, as the user types, the rows whose name does not hold the text, and the\n  groups left with no row; with nothing left it says so;\n- below 860px (the `md` of theme.css, where the sidebar stops being a column) it is a drawer from the left, a `Sheet`\n  the app opens from its own button (`open`, `onOpenChange`); choosing a row closes it.\nInside an `AppShell` the steps are the frame's (`app-shell.tsx`): a rail the width forces has no button to widen it.\nWhat sits above the groups (the app's name, a menu that changes workspace) and below them (the account) is the app's:\n`header` and `footer`. On the rail the header is gone and the foot keeps only what has a form for the rail: a\n`SidebarAccount` is its avatar there, a `SidebarRow` draws nothing (`SidebarEdgeContext`). No rail or bar marks the\ncurrent row: the selection tint does (R1).\nWith `animated` that tint is one mark for the whole sidebar, which slides to the row chosen next, across the groups\n(`NavItem`, nav-list.tsx). It is drawn anew, without a slide, when the sidebar shrinks to its rail or widens, and a\nrow in a closed group or hidden by the search has none.",
      "components": [
       {
        "name": "Sidebar",
@@ -11630,7 +11848,7 @@
         {
          "name": "footer",
          "type": "React.ReactNode",
-         "doc": "Below the groups: the account, a link to the settings. On the rail it is not shown."
+         "doc": "Below the groups: the account (a `SidebarAccount`), a link to the settings (`SidebarRow`). On the rail it keeps only a `SidebarAccount` given as itself (or as the child of a menu's or a popover's trigger), as its avatar; the rest of the foot is not shown there, as before."
         },
         {
          "name": "search",
@@ -12597,7 +12815,7 @@
     },
     {
      "file": "src/assemblies/AttachmentViewer.tsx",
-     "about": "The attachment viewer: a document or a picture opened over the page, in a sheet from the right, with its name, its\npages one under the other (each keeps its place before its image arrives, and asks for it with `onNeedPage`), the\nzoom in steps (`VIEWER_ZOOMS`) and «Open the original»; it says when it is loading and when the file cannot be shown.\nThe pages and what the buttons do are the app's.",
+     "about": "The attachment viewer: a document or a picture opened over the page, in a sheet from the right, with its name, its\npages one under the other (each keeps its place before its image arrives, and asks for it with `onNeedPage`), the\nzoom in steps (`VIEWER_ZOOMS`), the rotation in quarter turns (a scan that came in sideways) and «Open the original»;\nit says when it is loading and when the file cannot be shown.\nThe pages and what the buttons do are the app's.",
      "components": [
       {
        "name": "AttachmentViewer",
@@ -12637,6 +12855,16 @@
         {
          "name": "onZoomChange",
          "type": "((zoom: number) => void)"
+        },
+        {
+         "name": "rotation",
+         "type": "number",
+         "doc": "Quarter turns clockwise of every page: 0 upright, 1 on its right side, 2 upside down, 3 on its left side."
+        },
+        {
+         "name": "onRotationChange",
+         "type": "((rotation: number) => void)",
+         "doc": "The two rotate buttons were pressed: the new count of quarter turns (0 to 3). Absent: no buttons."
         },
         {
          "name": "onNeedPage",
@@ -12930,7 +13158,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
          "doc": "One of Sigrid's icons, drawn while the logo loads, or in its place."
         }
        ]
@@ -14221,6 +14449,130 @@
      ]
     },
     {
+     "file": "src/assemblies/lines-composer.tsx",
+     "about": "A large field where many things are written, one a line, and then kept together with one command: an app's main\ncapture box («put everything here, one thing a line»). It is not a chat field (`PromptInput`): what is written is\nnot a message sent and gone, but lines the person looks over before they decide what is done with them.\nThe text is at the reading size of the body (16px on a 24px line, `body-lg`), with room around it (the large pads);\nthe field is a few lines tall even when empty (`minRows`), grows with its text up to `maxRows`, or about half of\nwhat the person sees (`--scroll-bounded`), and then scrolls.\nEnter makes a new line, with Shift or not, and with a finger too. Ctrl+Enter (Cmd+Enter on a Mac) runs the primary\ncommand and Ctrl+Shift+Enter (Cmd+Shift+Enter) the secondary one, when there is one: without it those keys run\nnothing, never the primary in its stead (a person who asked for the second thing does not get the first). A\ncomposition in progress keeps Enter for itself, and a key held down runs a command once. A key presses the\ncommand's own button, so the keys and a press do one thing: one run at a time while an app's command is under way\n(the button waits in its place), and a command that throws or is refused is said on its button.\nUnder the text, a row that never moves (R14): the secondary command at the start, a quiet button, then the app's\ntools, and at the end the primary command, the one solid button (R3). Each says its name and its keys (the keys are\nhidden on a phone, which has none: there the buttons are what runs a command, 44px under a finger). While the text\nis empty, or only shown (`readOnly`), the commands are off and stay where they are.\nThe field never empties itself: the app holds the text (`value`) and empties it when its command has done what it\ndoes, or keeps it (a command that failed). After a press the focus goes back to the text, where the next lines are\nwritten, and a phone's keyboard stays open.\nMarks (`marks`): the pieces of the text the app recognized while it is written (a date, a place, a name), coloured\nunder the words by a mirror of the text, the same as `PromptInput`'s (`internal/text-mirror.tsx`).\nForm: one field (`lib/field.ts`): the border of a field around the text and its row, and the focus ring on that\nborder while the text has the focus.",
+     "components": [
+      {
+       "name": "LinesComposer",
+       "doc": "The field where many things are written as lines, with the commands that keep them under it.",
+       "props": [
+        {
+         "name": "value",
+         "type": "string",
+         "required": true,
+         "doc": "The text. The app holds it, and empties it (`onValueChange` is never called to empty it)."
+        },
+        {
+         "name": "onValueChange",
+         "type": "(value: string) => void",
+         "required": true
+        },
+        {
+         "name": "primary",
+         "type": "LinesComposerCommand",
+         "required": true,
+         "doc": "The command of Ctrl+Enter (Cmd+Enter on a Mac): the solid button at the end of the row."
+        },
+        {
+         "name": "secondary",
+         "type": "LinesComposerCommand",
+         "doc": "The command of Ctrl+Shift+Enter (Cmd+Shift+Enter): a quiet button at the start of the row. Absent: those keys run nothing."
+        },
+        {
+         "name": "tools",
+         "type": "React.ReactNode",
+         "doc": "In the row, after the secondary command: the app's own tools (`Button variant=\"ghost\" size=\"icon\"`, a `Select`)."
+        },
+        {
+         "name": "marks",
+         "type": "readonly TextMark[]",
+         "doc": "The pieces of the text the app recognized, coloured under the words as they are written. A mark that does not fit the text as it is now (out of it, as one left from an older text, empty, or over the one before it) is skipped. Give a list, even an empty one, for as long as the field may have marks: the text box then stays the same element (with the focus and the caret) when the first piece is recognized. Absent: no mirror."
+        },
+        {
+         "name": "minRows",
+         "type": "number",
+         "doc": "The lines the field is tall at least, empty or not (a whole number, 1 or more). Absent: 3."
+        },
+        {
+         "name": "maxRows",
+         "type": "number",
+         "doc": "The most lines it grows to before it scrolls (a whole number, at least `minRows`). Absent: about half of what the person sees."
+        },
+        {
+         "name": "placeholder",
+         "type": "string",
+         "doc": "What the field shows while empty. Absent: the toolkit's words («One thing a line»)."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "The name of the field for screen readers. Absent: the toolkit's words («Lines»)."
+        },
+        {
+         "name": "describedBy",
+         "type": "string",
+         "doc": "The `id` of what describes the field (a line of help, the keys that run the commands): read after its name."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        },
+        {
+         "name": "readOnly",
+         "type": "boolean",
+         "doc": "The text can be read, selected and copied, but not changed, and no command runs: the buttons are off, in their place."
+        },
+        {
+         "name": "autoFocus",
+         "type": "boolean"
+        },
+        {
+         "name": "ref",
+         "type": "React.Ref<HTMLTextAreaElement>",
+         "doc": "Reaches the `<textarea>`."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "The buttons answer the press with a movement. Absent: as `MotionProvider` says."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "LinesComposerCommand",
+       "doc": "What is done with the lines written: one command of a `LinesComposer`, on its button and its keys.",
+       "fields": [
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Its name, on its button, in the app's words: what it does («Keep as is», «Sort»)."
+        },
+        {
+         "name": "run",
+         "type": "(text: string) => unknown",
+         "required": true,
+         "doc": "Runs with the text, without the blanks around it; never with an empty one, nor while the field is off or only shown. It may return a promise: the button waits in its place until it settles, and a rejection, as a throw, is said on the button. The field does not empty itself: the app empties `value` when the command has done its work."
+        },
+        {
+         "name": "icon",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
+         "doc": "An icon before the name, by one of Sigrid's names, when it tells what the command does."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "LinesComposerProps"
+     ]
+    },
+    {
      "file": "src/assemblies/LookSettings.tsx",
      "about": "The look settings of an app (owner, 2026-11-20): one base colour makes the palette, three combinations share it out,\nthree tones set how lively it is. Every choice is a card with a preview of what it does; the app passes its own words.\nThe icons are not a choice: Sigrid has one set, the same in every app (2026-11-23). The ready-made themes are the finer choice, for the app's «Advanced» fold.\nThe density (compact, normal, large, or an app's own) is a choice of the same family: each card draws three rows to scale.",
      "components": [
@@ -14869,7 +15221,7 @@
     },
     {
      "file": "src/assemblies/prompt-input.tsx",
-     "about": "The field a message of a conversation is written in: a text box that grows with what is typed, up to eight lines,\nthen scrolls; under it a row with the app's own tools at the start (attach a file, choose a model) and, at the end,\nthe one button that sends. While an answer is being written (`busy`) that same button, in the same place, stops it:\nthe control never moves (R14). Enter sends and Shift+Enter makes a new line; with a finger Enter makes a new line,\nas a phone's keyboard does, and the button sends. An empty message is not sent, nor a text that is only shown\n(`readOnly`).\nA field with a second way to send (`onSubmitNow`: a note that is applied at once instead of waiting its turn) sends\nthat way with Ctrl+Enter, Cmd+Enter on a Mac; the app shows the same action as a quiet button among its `tools`.\nA field where text is written as lines (`enter=\"newline\"`, a capture box that takes one thing a line): Enter makes a\nnew line everywhere, with Shift or not, and only Ctrl+Enter (Cmd+Enter) sends; with `onSubmitNow`,\nCtrl+Shift+Enter (Cmd+Shift+Enter) sends the second way. In both forms a key held down sends once, and a\ncomposition in progress keeps Enter for itself.\nMarks (`marks`): the pieces of the text the app recognized while it is written (a date, a place, a name), coloured\nunder the words. A text box cannot colour part of its text, so the box is made transparent over a mirror of it: the\nsame text in the same font, padding, line height and wrapping, which draws each piece on the soft ground of its\ncolour with the ink that reads on it, and scrolls with the box. The caret, the selection and every key stay the\nbox's own; the mirror is hidden from screen readers and from the pointer. Without marks there is no mirror.\nForm: one field (`lib/field.ts`): the border of a field around the text and its row, and the focus ring on that\nborder while the text has the focus. The send button is the solid action: on a chat screen it is the one primary\n(R3); the stop button is `outline`.",
+     "about": "The field a message of a conversation is written in: a text box that grows with what is typed, up to eight lines,\nthen scrolls; under it a row with the app's own tools at the start (attach a file, choose a model) and, at the end,\nthe one button that sends. While an answer is being written (`busy`) that same button, in the same place, stops it:\nthe control never moves (R14). Enter sends and Shift+Enter makes a new line; with a finger Enter makes a new line,\nas a phone's keyboard does, and the button sends. An empty message is not sent, nor a text that is only shown\n(`readOnly`).\nA field with a second way to send (`onSubmitNow`: a note that is applied at once instead of waiting its turn) sends\nthat way with Ctrl+Enter, Cmd+Enter on a Mac; the app shows the same action as a quiet button among its `tools`.\nA field where text is written as lines (`enter=\"newline\"`, a capture box that takes one thing a line): Enter makes a\nnew line everywhere, with Shift or not, and only Ctrl+Enter (Cmd+Enter) sends; with `onSubmitNow`,\nCtrl+Shift+Enter (Cmd+Shift+Enter) sends the second way. In both forms a key held down sends once, and a\ncomposition in progress keeps Enter for itself.\nMarks (`marks`): the pieces of the text the app recognized while it is written (a date, a place, a name), coloured\nunder the words. A text box cannot colour part of its text, so the box is made transparent over a mirror of it: the\nsame text in the same font, padding, line height and wrapping, which draws each piece on the soft ground of its\ncolour with the ink that reads on it, and scrolls with the box. The caret, the selection and every key stay the\nbox's own; the mirror is hidden from screen readers and from the pointer. Without marks there is no mirror. The\nmirror is `LinesComposer`'s too (`internal/text-mirror.tsx`).\nForm: one field (`lib/field.ts`): the border of a field around the text and its row, and the focus ring on that\nborder while the text has the focus. The send button is the solid action: on a chat screen it is the one primary\n(R3); the stop button is `outline`.",
      "components": [
       {
        "name": "PromptInput",
@@ -14907,7 +15259,7 @@
         },
         {
          "name": "marks",
-         "type": "readonly PromptInputMark[]",
+         "type": "readonly TextMark[]",
          "doc": "The pieces of the text the app recognized, coloured under the words as they are written. A mark that does not fit the text as it is now (out of it, as one left from an older text, empty, or over the one before it) is skipped. Give a list, even an empty one, for as long as the field may have marks: the text box then stays the same element (with the focus and the caret) when the first piece is recognized. Absent: the plain field, with no mirror."
         },
         {
@@ -14988,7 +15340,7 @@
      "types": [
       {
        "name": "PromptInputMark",
-       "doc": "A piece of the text the app recognized, coloured under its words (`marks` of `PromptInput`): from `start` to `end`, `end` not included, counted as JavaScript counts a string (UTF-16 units, as `slice` and the caret count them).",
+       "doc": "A piece of the text the app recognized, coloured under its words (`marks` of `PromptInput`): the same as a `LinesComposer`'s (`TextMark`): `start` and `end` (not included) in UTF-16 units, and a `color`.",
        "fields": [
         {
          "name": "start",
@@ -16450,12 +16802,12 @@
         },
         {
          "name": "leftIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
          "doc": "The icons of the two buttons. Default the two arrows."
         },
         {
          "name": "rightIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…"
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …"
         },
         {
          "name": "layout",
@@ -16864,12 +17216,12 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | (string & {}) | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | (string & {}) | \"graph\" | \"layout\" | \"security\" | \"fo…",
          "doc": "A meaning of Sigrid's icons (`folder`, `file`…); a name Sigrid does not draw is an empty slot. In a tree where some rows have one, a row without keeps an empty slot (R6)."
         },
         {
          "name": "openIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | (string & {}) | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | (string & {}) | \"graph\" | \"layout\" | \"security\" | \"fo…",
          "doc": "The icon of a branch while it is open (`folderOpen` for a `folder`). Absent: `icon`, open or closed."
         },
         {
@@ -17413,7 +17765,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…"
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …"
         },
         {
          "name": "color",
@@ -17588,6 +17940,33 @@
      ],
      "also": [
       "WorkspaceProps"
+     ]
+    },
+    {
+     "file": "src/internal/text-mirror.tsx",
+     "about": "The pieces of a text box's text that an app recognized (a date, a place, a name), coloured under the words while\nthey are written: the `marks` of `PromptInput` and of `LinesComposer`, drawn here once for both. A text box cannot\ncolour part of its text, so the box is made transparent over a mirror of it: the same text in the same font,\npadding, line height and wrapping, which draws each piece on the soft ground of its colour with the ink that reads\non it, and scrolls with the box. The caret, the selection and every key stay the box's own; the mirror is hidden\nfrom screen readers and from the pointer. The part that uses it names its slots (`<slot>-body`, `<slot>-mirror`,\n`<slot>-mark`) and gives the classes of its text and its padding: the same constant it puts on its box, or the words\nof the two would sit apart.",
+     "types": [
+      {
+       "name": "TextMark",
+       "doc": "A piece of the text the app recognized, coloured under its words: from `start` to `end`, `end` not included, counted as JavaScript counts a string (UTF-16 units, as `slice` and the caret count them).",
+       "fields": [
+        {
+         "name": "start",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "end",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "A tint by its name (`blue`, `amber`…, `HUE_NAMES`), a colour of the palette (`COLORS`) or any other `#rrggbb`: drawn as its soft ground with the ink that reads on it. Absent, or not a colour: the accent's soft ground and ink."
+        }
+       ]
+      }
      ]
     }
    ]
@@ -18229,7 +18608,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…"
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …"
         },
         {
          "name": "size",
@@ -18868,7 +19247,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
          "doc": "One of Sigrid's icons before the name."
         },
         {
@@ -18918,7 +19297,7 @@
         },
         {
          "name": "actionIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
          "doc": "The icon of that button, one of Sigrid's. Default `play`."
         },
         {
@@ -19799,6 +20178,11 @@
          "doc": "Labeled thresholds on the numeric axis. The axis extends to include them."
         },
         {
+         "name": "referenceBands",
+         "type": "readonly ChartReferenceBand[]",
+         "doc": "Shaded spans behind the series: a range of values, or a stretch of the category axis."
+        },
+        {
          "name": "tone",
          "type": "\"balanced\" | \"calm\" | \"vivid\"",
          "doc": "Tone preset for `hueScale` series colours. Default `vivid` (R11)."
@@ -19892,6 +20276,95 @@
        ]
       },
       {
+       "name": "ComboChart",
+       "doc": "Bars and lines in the same plot, for two measures over the same categories (revenue as bars, occupancy as a line). A series with `axis: 'end'` is read on a second value axis on the right of the plot, so a measure in another unit keeps its own scale (and its own zero line, when the two zeros are not at the same height). `formatValue` receives the series key, to format each unit in the tooltip.",
+       "props": [
+        {
+         "name": "data",
+         "type": "readonly Row[]",
+         "required": true,
+         "doc": "Flat array of data rows, one per x-axis point."
+        },
+        {
+         "name": "tone",
+         "type": "\"balanced\" | \"calm\" | \"vivid\"",
+         "doc": "Tone preset for `hueScale` series colours. Default `vivid` (R11)."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "height",
+         "type": "number",
+         "doc": "Height in pixels, including the legend. Default 240. The chart may grow if the legend wraps."
+        },
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true,
+         "doc": "Accessible name of the chart («Monthly revenue»)."
+        },
+        {
+         "name": "xKey",
+         "type": "keyof Row & string",
+         "required": true,
+         "doc": "Row property drawn along the category/time axis."
+        },
+        {
+         "name": "xTickCount",
+         "type": "number",
+         "doc": "Cap the number of x-axis tick labels with `selectEvenlySpacedItems` (positive integer)."
+        },
+        {
+         "name": "formatX",
+         "type": "((value: unknown) => string)",
+         "doc": "Format x-axis ticks and tooltip heading."
+        },
+        {
+         "name": "formatValue",
+         "type": "((value: number, seriesKey: string) => string)",
+         "doc": "Format tooltip values. Also used for the numeric axis when `formatAxis` is absent, with an empty series key."
+        },
+        {
+         "name": "formatAxis",
+         "type": "((value: number) => string)",
+         "doc": "Format numeric axis ticks independently of the tooltip."
+        },
+        {
+         "name": "referenceLines",
+         "type": "readonly ChartReferenceLine[]",
+         "doc": "Labeled thresholds on the numeric axis. The axis extends to include them."
+        },
+        {
+         "name": "referenceBands",
+         "type": "readonly ChartReferenceBand[]",
+         "doc": "Shaded spans behind the series: a range of values, or a stretch of the category axis."
+        },
+        {
+         "name": "showLegend",
+         "type": "boolean",
+         "doc": "Show the legend below the chart. Default true when more than one series."
+        },
+        {
+         "name": "series",
+         "type": "readonly ChartComboSeries[]",
+         "required": true,
+         "doc": "Series plotted from each row, each as bars, a line or an area."
+        },
+        {
+         "name": "stacked",
+         "type": "boolean",
+         "doc": "Stack the bars read on the same axis on top of one another. Default false."
+        },
+        {
+         "name": "formatEndAxis",
+         "type": "((value: number) => string)",
+         "doc": "Format the ticks of the second value axis. Absent: `formatValue` with the key of its first series."
+        }
+       ]
+      },
+      {
        "name": "LineChart",
        "doc": "A responsive line (or flat-filled area) chart with theme-driven colours, subtle horizontal grid and raised tooltip.",
        "props": [
@@ -19943,6 +20416,11 @@
          "name": "referenceLines",
          "type": "readonly ChartReferenceLine[]",
          "doc": "Labeled thresholds on the numeric axis. The axis extends to include them."
+        },
+        {
+         "name": "referenceBands",
+         "type": "readonly ChartReferenceBand[]",
+         "doc": "Shaded spans behind the series: a range of values, or a stretch of the category axis."
         },
         {
          "name": "tone",
@@ -20092,6 +20570,38 @@
      ],
      "types": [
       {
+       "name": "ChartReferenceBand",
+       "doc": "A shaded span behind the series: a range of values (a target zone) or a stretch of the category axis (a season).",
+       "fields": [
+        {
+         "name": "from",
+         "type": "string | number",
+         "required": true,
+         "doc": "Where the band starts and ends: two numbers on the value axis, or two values of `xKey` with `along: 'category'`."
+        },
+        {
+         "name": "to",
+         "type": "string | number",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Written inside the band, at its start."
+        },
+        {
+         "name": "along",
+         "type": "\"value\" | \"category\"",
+         "doc": "The axis the band is measured on. Default `value`; the value axis extends to include the band."
+        },
+        {
+         "name": "axis",
+         "type": "\"end\"",
+         "doc": "In a `ComboChart` with a second value axis: read a value band on that axis. Without one it is read on the first."
+        }
+       ]
+      },
+      {
        "name": "ChartReferenceLine",
        "doc": "A labeled goal or threshold on a line, area or bar chart's numeric axis.",
        "fields": [
@@ -20104,6 +20614,11 @@
          "name": "label",
          "type": "string",
          "required": true
+        },
+        {
+         "name": "axis",
+         "type": "\"end\"",
+         "doc": "In a `ComboChart` with a second value axis: read the value on that axis. Without one it is read on the first."
         }
        ]
       },
@@ -20178,8 +20693,10 @@
      ],
      "also": [
       "BarChartProps",
+      "ChartComboSeries",
       "ChartLegendProps",
       "ChartTooltipProps",
+      "ComboChartProps",
       "DEFAULT_CHART_HUES",
       "LineChartProps",
       "PieChartProps",

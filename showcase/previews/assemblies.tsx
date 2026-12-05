@@ -1,7 +1,7 @@
 // Compact visual examples for the assemblies in the showcase catalog.
 import { WidgetGridExample } from '../widget-grid'
 import type { ReactNode } from 'react'
-import { AttachmentMarks, AuthForm, Board, BoardCard, CardCarousel, ScheduleEventItem, ScheduleSpanBar, SwipeDeck, SwipePager, Tree } from '../../src/assemblies'
+import { AttachmentMarks, AuthForm, Board, BoardCard, CardCarousel, LinesComposer, ScheduleEventItem, ScheduleSpanBar, SwipeDeck, SwipePager, Tree } from '../../src/assemblies'
 import { Heatmap } from '../../src/assemblies/Heatmap'
 import { Treemap } from '../../src/assemblies/Treemap'
 import { LineChart } from '../../src/chart'
@@ -77,6 +77,18 @@ export const assemblyPreviews = {
         ]}
       />
     </Column>
+  ),
+  'lines-composer': (
+    <LinesComposer
+      value={'Call @maya tomorrow\nBook the room\nPay the bill'}
+      onValueChange={noAction}
+      marks={[{ start: 5, end: 10, color: 'teal' }, { start: 11, end: 19 }]}
+      minRows={2}
+      maxRows={3}
+      primary={{ label: 'Keep as is', run: noAction }}
+      secondary={{ label: 'Sort', run: noAction }}
+      label="Lines"
+    />
   ),
   voice: (
     <Column gap="sm">

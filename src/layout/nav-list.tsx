@@ -94,6 +94,11 @@ const TONES_FOLLOWED: Record<Tone, string> = {
   page: "text-ink-soft hover:text-ink active:bg-selected active:text-selected-ink aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-selected-ink aria-[current=page]:before:bg-accent-mark [&_[data-slot=count]]:bg-ink/9 [&_[data-slot=count]]:text-ink-soft aria-[current=page]:[&_[data-slot=count]]:bg-primary aria-[current=page]:[&_[data-slot=count]]:text-primary-foreground",
   sidebar: `text-sidebar-ink hover:text-sidebar-selected-ink active:bg-sidebar-selected active:text-sidebar-selected-ink aria-[current=page]:bg-sidebar-selected aria-[current=page]:font-medium aria-[current=page]:text-sidebar-selected-ink aria-[current=page]:before:bg-sidebar-selected-accent ${COUNT_PILL_ON_SIDEBAR} aria-[current=page]:[&_[data-slot=count]]:bg-sidebar-selected-accent aria-[current=page]:[&_[data-slot=count]]:text-sidebar-selected-accent-ink`,
 }
+/**
+ * A row of the navigation on the sidebar, in form and inks: its height, its padding, its corners, the tint under the
+ * pointer and when pressed. The account's row (`SidebarAccount`) is drawn with it, so it is a row like the others.
+ */
+export const NAV_ROW_ON_SIDEBAR = cn(ROW, TONES.sidebar)
 // With the mark that slides, the chosen row leaves its tint and its bar to it: the mark is a layer of the row, under
 // its icon and its words.
 const MARKED = "isolate aria-[current=page]:bg-transparent aria-[current=page]:before:content-none"

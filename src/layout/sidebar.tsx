@@ -15,7 +15,9 @@
 //   the app opens from its own button (`open`, `onOpenChange`); choosing a row closes it.
 // Inside an `AppShell` the steps are the frame's (`app-shell.tsx`): a rail the width forces has no button to widen it.
 // What sits above the groups (the app's name, a menu that changes workspace) and below them (the account) is the app's:
-// `header` and `footer`. No rail or bar marks the current row: the selection tint does (R1).
+// `header` and `footer`. On the rail the header is gone and the foot keeps only what has a form for the rail: a
+// `SidebarAccount` is its avatar there, a `SidebarRow` draws nothing (`SidebarEdgeContext`). No rail or bar marks the
+// current row: the selection tint does (R1).
 // With `animated` that tint is one mark for the whole sidebar, which slides to the row chosen next, across the groups
 // (`NavItem`, nav-list.tsx). It is drawn anew, without a slide, when the sidebar shrinks to its rail or widens, and a
 // row in a closed group or hidden by the search has none.
@@ -32,6 +34,7 @@ import { SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellResizeContext, UnifiedShellC
 import { ResizeHandle, useResizableWidth } from "../internal/resize-handle"
 import { AppShellContext } from "./app-shell"
 import { COUNT_PILL, COUNT_PILL_ON_SIDEBAR, NavContext, ToneContext } from "./nav-list"
+import { SidebarEdgeContext } from "./sidebar-row"
 import { SearchField } from "../components/search-field"
 import { HoverFollow } from "../primitives/hover-follow"
 import { Sheet, SheetContent, SheetTitle } from "../primitives/sheet"
@@ -80,7 +83,11 @@ export type SidebarProps = {
   storageKey?: string | undefined
   /** Above the groups: the app's name, a menu that changes workspace. On the rail it is not shown. */
   header?: React.ReactNode
-  /** Below the groups: the account, a link to the settings. On the rail it is not shown. */
+  /**
+   * Below the groups: the account (a `SidebarAccount`), a link to the settings (`SidebarRow`). On the rail it keeps only
+   * a `SidebarAccount` given as itself (or as the child of a menu's or a popover's trigger), as its avatar; the rest of
+   * the foot is not shown there, as before.
+   */
   footer?: React.ReactNode
   /** A search box at the top that filters the rows as the user types. */
   search?: boolean | undefined
@@ -304,7 +311,16 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
       >
         {children}
       </SidebarNav>
-      {footer && !rail ? <div data-slot="sidebar-footer" className="shrink-0">{footer}</div> : null}
+      {footer ? (
+        // On the rail the foot keeps the account alone, as its avatar: every other part of it is hidden, and the foot
+        // with it when there is no account. A `SidebarRow` there draws nothing by itself (`SidebarEdgeContext`).
+        <div
+          data-slot="sidebar-footer"
+          className={cn("shrink-0", rail && "hidden flex-col has-[>[data-slot=sidebar-account]]:flex [&>:not([data-slot=sidebar-account])]:hidden")}
+        >
+          <SidebarEdgeContext.Provider value={rail}>{footer}</SidebarEdgeContext.Provider>
+        </div>
+      ) : null}
       {place === "foot" ? toggle : null}
     </div>
   )

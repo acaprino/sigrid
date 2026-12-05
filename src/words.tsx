@@ -316,6 +316,10 @@ export interface Words {
     readonly zoom: string
     readonly zoomOut: string
     readonly zoomIn: string
+    /** The name of the group of the two rotate buttons, and each of them. */
+    readonly rotate: string
+    readonly rotateLeft: string
+    readonly rotateRight: string
     readonly pages: string
     readonly page: (page: number, total: number) => string
     readonly openOriginal: string
@@ -542,6 +546,11 @@ export interface Words {
     readonly applied: string
     readonly removed: string
     readonly taken: (step: string) => string
+  }
+  /** What `LinesComposer` says by itself, when the app gives neither: the name of its field and what it shows while empty. */
+  readonly lines: {
+    readonly field: string
+    readonly placeholder: string
   }
   /** What `AudioPlayer` says by itself. */
   readonly audio: {
@@ -1029,6 +1038,9 @@ export const DEFAULT_WORDS: Words = {
     zoom: 'Zoom',
     zoomOut: 'Zoom out',
     zoomIn: 'Zoom in',
+    rotate: 'Rotate',
+    rotateLeft: 'Rotate left',
+    rotateRight: 'Rotate right',
     pages: 'Pages of the document',
     page: (page, total) => `Page ${page} of ${total}`,
     openOriginal: 'Open the original',
@@ -1178,6 +1190,10 @@ export const DEFAULT_WORDS: Words = {
     applied: 'Applied to the step under way',
     removed: 'Removed from the queue',
     taken: (step) => `A note was taken by the step ${step}`,
+  },
+  lines: {
+    field: 'Lines',
+    placeholder: 'One thing a line',
   },
   audio: {
     play: 'Play',

@@ -9,13 +9,14 @@ import { cn } from "../lib/utils"
 import { useMotion } from "../internal/motion"
 import { HoverFollow } from "../primitives/hover-follow"
 import { NavContext, ToneContext } from "./nav-list"
+import { SidebarEdgeContext } from "./sidebar-row"
 
 export type RailProps = {
   /** Name of the navigation for screen readers («Main»). */
   "aria-label": string
   /** Optional compact control or mark at the top of the rail. */
   header?: React.ReactNode
-  /** Optional compact control or avatar at the foot of the rail. */
+  /** Optional compact control or avatar at the foot of the rail: a `SidebarAccount` is its avatar here, with the name as its hint. */
   footer?: React.ReactNode
   /** The tint of the chosen row slides to the row chosen next and one hover background glides between rows (off by default, never with prefers-reduced-motion). */
   animated?: boolean | undefined
@@ -56,7 +57,7 @@ function Rail({ "aria-label": label, header, footer, animated, className, childr
       </nav>
       {footer ? (
         <div data-slot="rail-footer" className="flex shrink-0 flex-col items-center">
-          {footer}
+          <SidebarEdgeContext.Provider value={true}>{footer}</SidebarEdgeContext.Provider>
         </div>
       ) : null}
     </aside>

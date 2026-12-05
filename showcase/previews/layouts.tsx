@@ -2,11 +2,11 @@
 import type { ReactNode } from 'react'
 import {
   AppShellContext, BottomTab, BottomTabs, DocumentTab, DocumentTabs, DrawerButton,
-  NavItem, NavList, NavPages, PillBar, Rail, SheetPile, Sidebar, SidebarGroup, SidebarRow,
+  NavItem, NavList, NavPages, PillBar, Rail, SheetPile, Sidebar, SidebarAccount, SidebarGroup, SidebarRow,
   SplitPane, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarPager, ToolbarSpacer,
   ToolbarTab, ToolbarTabs, WindowControls,
 } from '../../src/layout'
-import { Avatar, Card, Cluster, Column, Count, Heading, Icon, Text } from '../../src/primitives'
+import { Card, Cluster, Column, Count, Heading, Icon, Text } from '../../src/primitives'
 import { DocumentMenus } from '../interaction-examples'
 
 const noop = () => {}
@@ -61,7 +61,8 @@ export const layoutPreviews = {
   ),
   'sidebar-controls': (
     <div className="w-full overflow-hidden rounded-lg bg-sidebar-paper">
-      <SidebarRow leading={<Avatar name="Ada Moretti" size="xs" decorative />} end={<Icon name="chevronDown" />}>Ada Moretti</SidebarRow>
+      <SidebarRow leading={<Icon name="mail" />}>Inbox</SidebarRow>
+      <SidebarAccount name="Ada Moretti" description="ada.moretti@example.com" />
       <Toolbar aria-label="Files navigation">
         <DrawerButton always onOpen={noop} />
         <ToolbarBrand name="Files" />

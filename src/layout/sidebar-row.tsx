@@ -2,8 +2,16 @@
 // name) or a switch of what the rows show (a check box and its words). It lines up with the rows of the navigation
 // (their padding, at every density) and keeps their height, 44px with a finger; its words take the sidebar's ink and
 // are cut with an ellipsis; the actions on the whole sidebar (a new folder, close all) sit at its end. It is not a
-// button: what can be pressed in it is the controls it holds.
-import type * as React from "react"
+// button: what can be pressed in it is the controls it holds. The account as one button across the row, which opens its
+// menu, is a `SidebarAccount` (sidebar-account.tsx). On the rail the sidebar's foot keeps only a `SidebarAccount`, as its
+// avatar: a `SidebarRow` there draws nothing, as before.
+import * as React from "react"
+
+/**
+ * Said by a `Sidebar` to what is in its foot, and by a `Rail` to its own: the sidebar is shrunk to its rail, as wide as
+ * an icon. A `SidebarRow` then draws nothing, and a `SidebarAccount` is its avatar alone.
+ */
+export const SidebarEdgeContext = React.createContext<boolean>(false)
 
 export type SidebarRowProps = {
   /** Before the words: an avatar, a check box, an icon. */
@@ -14,8 +22,10 @@ export type SidebarRowProps = {
   children?: React.ReactNode
 }
 
-/** A row of the sidebar's head or foot: the account, a switch of the view, the name of the list with its actions. */
+/** A row of the sidebar's head or foot: a switch of the view, the name of the list with its actions. */
 function SidebarRow({ leading, end, children }: SidebarRowProps) {
+  const rail = React.useContext(SidebarEdgeContext)
+  if (rail) return null
   return (
     <div data-slot="sidebar-row" className="flex min-h-(--control-xs) min-w-0 items-center gap-2 px-(--row-pad) py-1 text-sm text-sidebar-ink pointer-coarse:min-h-11">
       {leading ? <span className="flex shrink-0 items-center">{leading}</span> : null}

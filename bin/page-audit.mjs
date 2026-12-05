@@ -68,7 +68,8 @@ export function auditPage(options) {
   //   faint                  what is inside is dimmed while it is out of the question (a node of a graph that waits)
   //   small                  a mark as large as its datum (a cell of a heatmap, an hour of a schedule)
   //   mirrored               a text box whose own text is transparent over a mirror that draws it (a `PromptInput`
-  //                          with marks): only its caret is drawn, so its text has no contrast to measure
+  //                          or a `LinesComposer` with marks): only its caret is drawn, so its text has no
+  //                          contrast to measure
   const OWN_PARTS = {
     'sheet-pile-title': { sizes: [17] },
     'sheet-pile-head': { radii: [22] },
@@ -88,6 +89,7 @@ export function auditPage(options) {
     'schedule-span-bar': { small: true },
     'schedule-time-block-trigger': { small: true },
     'prompt-input-body': { mirrored: true },
+    'lines-composer-body': { mirrored: true },
   }
   // Where the toolkit itself falls short of its own rule, by a selector around the thing and the rule. An app
   // cannot mend these, so they are found and marked `known`, apart from the app's findings, until the part is mended
