@@ -94,6 +94,7 @@ export function apca(text: string, bg: string): number {
 export const LABEL_LC = 65
 /** Minimum WCAG ratio paired with `LABEL_LC` for labels on filled surfaces (WCAG 1.4.11 / large UI floor). */
 export const LABEL_WCAG = 3
+const PRIMARY_TEXT_WCAG = 4.5
 /**
  * Universal polarity rule (owner, 2026-12-02): a filled surface takes dark ink if and only if the colour as given
  * already holds at least `DARK_POLARITY_LC` (|Lc| 60) with dark ink. Every other colour takes light ink.
@@ -101,9 +102,9 @@ export const LABEL_WCAG = 3
  * both schemes, while saturated mid-tones (emerald, violet, azure spot, rose) never wash out into chalky pastels.
  */
 export const DARK_POLARITY_LC = 60
-/** Whether a label reads on a filled surface: APCA |Lc| >= 65 and WCAG >= 3:1. */
-export function labelReads(label: string, fill: string): boolean {
-  return apca(label, fill) >= LABEL_LC && contrast(label, fill) >= LABEL_WCAG + MARGIN
+/** Whether a label meets the APCA floor and the minimum WCAG ratio for its role. */
+export function labelReads(label: string, fill: string, minimum = LABEL_WCAG): boolean {
+  return apca(label, fill) >= LABEL_LC && contrast(label, fill) >= minimum + MARGIN
 }
 /**
  * Universal label polarity for any filled surface: dark ink iff `start` already reads with dark ink (`DARK_POLARITY_LC`),
@@ -121,11 +122,11 @@ export function fillLabel(fill: Oklch, lightLabel: Oklch = ok(1, 0, 0)): Oklch {
  */
 export function solveFill(
   start: Oklch,
-  opts: { readonly lightLabel?: Oklch; readonly darkGrounds?: readonly string[]; readonly hover?: boolean } = {},
+  opts: { readonly lightLabel?: Oklch; readonly darkGrounds?: readonly string[]; readonly hover?: boolean; readonly minimum?: number } = {},
 ): { readonly c: Oklch; readonly on: string; readonly moved: boolean } {
   const lightLabel = opts.lightLabel ?? ok(1, 0, 0)
   const on = toHex(fillLabel(start, lightLabel))
-  const reads = (h: string, c: Oklch) => labelReads(on, h) && (!opts.hover || labelReads(on, toHex(hoverOf(c))))
+  const reads = (h: string, c: Oklch) => labelReads(on, h, opts.minimum) && (!opts.hover || labelReads(on, toHex(hoverOf(c)), opts.minimum))
   const first = settle(start, awayFrom(on), reads)
   let c = first.c
   let moved = first.moved
@@ -880,7 +881,7 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   // Two separated roles for the accent (owner, 2026-12-02):
   // 1. `primary` (fill WITH text: solid button, solid badge, active step): solved by the universal polarity rule
   //    (`solveFill`: dark ink iff the colour already holds APCA >= 60 with dark ink, else light ink; |Lc| >= 65 and
-  //    3:1 on rest and hover). In light a luminous brand colour (yellow, lime, mint, sky) stays true to itself with
+  //    4.5:1 on every state). In light a luminous brand colour (yellow, lime, mint, sky) stays true to itself with
   //    dark ink and gets a subtle inset hairline (`--primary-edge`) when under 3:1 against light surfaces. In dark,
   //    very dark brands lift just enough to clear 3:1 against dark surfaces.
   // 2. `accent-mark` (graphic WITHOUT text: checkbox, switch, progress, slider, active bars, dots, chart series 0):
@@ -888,12 +889,12 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   //    for checkmarks and switch thumbs.
   const graphicOnBackgrounds = atLeast(backgrounds, 3)
   const fillLightLabel = light ? ok(1, 0, 0) : ok(0.99, 0.008, s.fill.h)
-  const solved = solveFill(s.fill, { lightLabel: fillLightLabel, darkGrounds: light ? undefined : backgrounds, hover: true })
+  const solved = solveFill(s.fill, { lightLabel: fillLightLabel, darkGrounds: light ? undefined : backgrounds, hover: true, minimum: PRIMARY_TEXT_WCAG })
   if (solved.moved) corrected.add('primary')
   const fill = solved.c
   const onFill = solved.on
   const primary = hex(fill)
-  const fillStates = fillStatesOf(fill, onFill)
+  const fillStates = fillStatesOf(fill, onFill, (h) => labelReads(onFill, h, PRIMARY_TEXT_WCAG))
   const accentHover = hex(fillStates.hover)
   const accentActive = hex(fillStates.active)
   const markSolved = solveMark(s.fill, dir, backgrounds, light ? ok(1, 0, 0) : ok(0.99, 0.008, s.fill.h))

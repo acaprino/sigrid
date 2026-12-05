@@ -46,6 +46,7 @@ const ASKED_ATTRIBUTES = ['data-keys', 'data-controls', 'data-tabs', 'data-statu
 
 /** The font variable, written by `applyFont`. */
 export const FONT_VARIABLE = '--font-sans'
+const FONT_ICON_STROKE_VARIABLE = '--font-icon-stroke'
 
 /** The titles' font and its weight, written by `applyHeadingFont`; unset, titles use the interface font at 500. */
 export const HEADING_FONT_VARIABLE = '--font-heading'
@@ -58,7 +59,7 @@ export const HEADING_WEIGHT_VARIABLE = '--font-heading-weight'
  */
 export const THEME_VARIABLES: readonly string[] = (() => {
   const t = themeTokens(BASE_THEME, 'light')
-  return [...Object.keys(t.colors).map((k) => `--color-${k}`), ...Object.keys(t.shape), ...GLASS_VARIABLES, FONT_VARIABLE, HEADING_FONT_VARIABLE, HEADING_WEIGHT_VARIABLE, ...DENSITY_VARIABLES]
+  return [...Object.keys(t.colors).map((k) => `--color-${k}`), ...Object.keys(t.shape), ...GLASS_VARIABLES, FONT_VARIABLE, FONT_ICON_STROKE_VARIABLE, HEADING_FONT_VARIABLE, HEADING_WEIGHT_VARIABLE, ...DENSITY_VARIABLES]
 })()
 
 export function isFontId(value: unknown): value is FontId {
@@ -132,11 +133,18 @@ export function applyTheme(el: HTMLElement, pick: ThemePick): void {
   }
 }
 
-/**
- * Puts a font on an element through `--font-sans` and `data-font`. The default clears the element's override.
- * The first paint uses Instrument Sans from the stylesheet.
- */
-export function applyFont(el: HTMLElement, font: FontId): void {
+export interface FontOptions {
+  /** Shared standard icon stroke in CSS pixels. Omit it to inherit the stroke (1.5px by default). */
+  readonly iconStroke?: number
+}
+
+/** Puts the interface font and optional icon stroke on an element. The default face clears the font override. */
+export function applyFont(el: HTMLElement, font: FontId, { iconStroke }: FontOptions = {}): void {
+  if (typeof iconStroke === 'number' && Number.isFinite(iconStroke) && iconStroke > 0) {
+    el.style.setProperty(FONT_ICON_STROKE_VARIABLE, String(iconStroke))
+  } else {
+    el.style.removeProperty(FONT_ICON_STROKE_VARIABLE)
+  }
   if (font === DEFAULT_FONT) {
     el.style.removeProperty(FONT_VARIABLE)
     el.removeAttribute('data-font')

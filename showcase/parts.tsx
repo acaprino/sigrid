@@ -142,13 +142,13 @@ export function DemoSettingsSection({ title, summary, children }: { title: strin
   )
 }
 
-/** The head of a view: its name, and what it is for in one sentence. */
-export function Page({ title, lead, children }: { title: string; lead: React.ReactNode; children: React.ReactNode }) {
+/** The head of a view: its name and an optional sentence explaining its purpose. */
+export function Page({ title, lead, children }: { title: string; lead?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div data-showcase-page={title.toLowerCase()}>
       <header className="py-8">
         <Heading id="showcase-title" tabIndex={-1} size="page">{title}</Heading>
-        <p className="mt-3 max-w-prose text-base text-ink-soft">{lead}</p>
+        {lead != null && <p className="mt-3 max-w-prose text-base text-ink-soft">{lead}</p>}
       </header>
       {children}
     </div>

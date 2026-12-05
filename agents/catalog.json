@@ -2401,8 +2401,8 @@
       },
       {
        "name": "labelReads",
-       "call": "(label: string, fill: string) => boolean",
-       "doc": "Whether a label reads on a filled surface: APCA |Lc| >= 65 and WCAG >= 3:1."
+       "call": "(label: string, fill: string, minimum?: number) => boolean",
+       "doc": "Whether a label meets the APCA floor and the minimum WCAG ratio for its role."
       },
       {
        "name": "luminance",
@@ -2426,7 +2426,7 @@
       },
       {
        "name": "solveFill",
-       "call": "(start: Oklch, opts?: { readonly lightLabel?: Oklch; readonly darkGrounds?: readonly string[]; readonly hover?: boolean; }) => { readonly c: Oklch; readonly on: string; readonly moved: boolean; }",
+       "call": "(start: Oklch, opts?: { readonly lightLabel?: Oklch; readonly darkGrounds?: readonly string[]; readonly hover?: boolean; readonly minimum?: number; }) => { readonly c: Oklch; readonly on: string; readonly moved: boolean; }",
        "doc": "Solves a filled surface with a label using the universal polarity rule (`fillLabel`) and `labelReads`. Moves away from the chosen label only as far as rest (and optionally hover) needs; never pushes a fill towards its own label. When `darkGrounds` are provided (dark scheme), lifts very dark fills just enough to clear 3:1 against those surfaces while preserving `labelReads`."
       },
       {
@@ -2596,8 +2596,8 @@
      "functions": [
       {
        "name": "applyFont",
-       "call": "(el: HTMLElement, font: FontId) => void",
-       "doc": "Puts a font on an element through `--font-sans` and `data-font`. The default clears the element's override. The first paint uses Instrument Sans from the stylesheet."
+       "call": "(el: HTMLElement, font: FontId, { iconStroke }?: FontOptions) => void",
+       "doc": "Puts the interface font and optional icon stroke on an element. The default face clears the font override."
       },
       {
        "name": "applyHeadingFont",
@@ -2634,6 +2634,16 @@
       }
      ],
      "types": [
+      {
+       "name": "FontOptions",
+       "fields": [
+        {
+         "name": "iconStroke",
+         "type": "number",
+         "doc": "Shared standard icon stroke in CSS pixels. Omit it to inherit the stroke (1.5px by default)."
+        }
+       ]
+      },
       {
        "name": "ThemePick",
        "doc": "A theme in one of the two schemes: what is seen.",
@@ -6104,6 +6114,11 @@
          "doc": "The hint text: the button's accessible name, in English."
         },
         {
+         "name": "feedback",
+         "type": "string",
+         "doc": "Immediate feedback announced separately by the control. An empty `label` leaves only this feedback."
+        },
+        {
          "name": "shortcut",
          "type": "string",
          "doc": "The key that does the same («Ctrl K»): plain text after the name, never a boxed key (R5)."
@@ -7000,7 +7015,7 @@
     },
     {
      "file": "src/components/copy-button.tsx",
-     "about": "A button that puts a text on the clipboard and says that it did. After the press the copy icon is a check and the\nword is «Copied» for two seconds, then both go back: the answer is where the eye already is, so no notice is needed\n(a toast is for an action that can be taken back). Nothing moves: the icon keeps its box and the word the room of\nthe wider of its two texts. Screen readers hear «Copied» (a polite status), or that the system refused.\nAlone it is a quiet icon button with a hint; with `showLabel` it shows its word; in an `InputGroup` it takes the\nsize of the group's buttons and is off with the field.",
+     "about": "A button that puts a text on the clipboard and says that it did. After the press the copy icon is a check and the\nword is «Copied» for two seconds, then both go back: the answer is where the eye already is, so no notice is needed\n(a toast is for an action that can be taken back). Nothing moves: the icon keeps its box and the word the room of\nthe wider of its two texts. A refusal shows an alert icon and an anchored message. Both results are announced.\nAlone it is a quiet icon button with a hint; with `showLabel` it shows its word; in an `InputGroup` it takes the\nsize of the group's buttons and is off with the field.",
      "components": [
       {
        "name": "CopyButton",

@@ -1,7 +1,8 @@
 import * as React from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
-import { BASE_THEME, applyTheme } from '../src/themes'
+import { DEFAULT_FONT } from '../src/theme-catalog'
+import { BASE_THEME, applyFont, applyTheme } from '../src/themes'
 import { DialogContent, DialogRoot, DialogTitle, DialogTrigger } from '../src/primitives'
 
 function DeepNest({ depth, children }: { depth: number; children: React.ReactNode }): React.ReactElement {
@@ -11,7 +12,9 @@ function DeepNest({ depth, children }: { depth: number; children: React.ReactNod
 function ScopedDeepDialog() {
   const scope = React.useRef<HTMLElement>(null)
   React.useLayoutEffect(() => {
-    if (scope.current) applyTheme(scope.current, { theme: BASE_THEME, scheme: 'dark' })
+    if (!scope.current) return
+    applyFont(scope.current, DEFAULT_FONT, { iconStroke: 1.75 })
+    applyTheme(scope.current, { theme: BASE_THEME, scheme: 'dark' })
   }, [])
   return (
     <section ref={scope} aria-label="Scoped theme" dir="rtl">
@@ -41,4 +44,5 @@ test('deeply nested portaled overlays sync scoped inline theme and direction wit
   expect(portal!.getAttribute('data-scheme')).toBe('dark')
   expect(portal!.dir).toBe('rtl')
   expect(portal!.style.getPropertyValue('--color-paper')).toBe(paper)
+  expect(portal!.style.getPropertyValue('--font-icon-stroke')).toBe('1.75')
 })

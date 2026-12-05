@@ -163,6 +163,8 @@ theme stylesheet to load the faces locally. Instrument Sans includes normal and 
 Inter and the system stack supply missing glyphs.
 
 `applyFont(el, 'plex')` selects the bundled IBM Plex Sans. `applyFont(el, 'system')` uses the platform font.
+`applyFont(el, 'plex', { iconStroke: 1.75 })` pairs the face with a 1.75px stroke on standard interface icons.
+The stroke applies within that scope and survives theme changes. Omit `iconStroke` to inherit it (1.5px by default).
 `applyFont(el, DEFAULT_FONT)` clears that scope's override. `applyHeadingFont(el, 'serif', 400)` sets the title face
 and weight for that scope. Load the chosen face locally if it is outside the bundled families. Passing `null` to
 `applyHeadingFont` restores the inherited heading role. See **Foundations → Typography** in the showcase.

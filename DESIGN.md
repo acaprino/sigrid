@@ -467,7 +467,7 @@ Read `docs/component-inventory.md` and `docs/tokens.css` before a UI change; `np
 
 ## Colors
 
-- `primary`: Solid fills with text (dark ink if APCA >= 60, else light floor 65).
+- `primary`: Solid fills with text. The label holds APCA |Lc| 65 and WCAG 4.5:1 at rest, on hover and when pressed.
 - `primary-hover`: `primary` on hover.
 - `primary-active`: Opaque pressed `primary`.
 - `on-primary`: Text on `primary`, hover and pressed.
@@ -516,6 +516,7 @@ Instrument Sans is bundled in normal and italic for Latin and extended Latin. In
 Use weight 400 for body and reading, 500 for titles and control labels, and 600 for emphasis. Bold tabs can use 700. Use tabular numbers for counts.
 
 Treat an interface label and its icon as one element. Use the component's text role and the shared icon stroke. A `label-md` label beside a `size-md` icon is the reference pairing. Review it at the rendered size when changing an interface font or weight. See [Iconography](#iconography).
+Set an optional `iconStroke` through `applyFont` to match a different interface face. The shared stroke defaults to 1.5px and keeps its width as the icon changes size.
 
 ## Layout
 
@@ -611,7 +612,7 @@ Desktop overlays mount below the title bar; each layer reserves dim surface, pan
 
 ### Tooltip
 
-Use `tooltip` to repeat the name of an icon-only button. It never holds new information.
+Use `tooltip` to repeat the name of an icon-only button. A control can also show brief feedback in the same anchored surface when it announces the feedback separately.
 
 ### Toast
 
