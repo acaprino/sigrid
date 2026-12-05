@@ -1086,7 +1086,7 @@ export function AvatarPicker({
                     <span
                       aria-hidden="true"
                       className={cn(
-                        "absolute inset-0 rounded-full border transition-colors duration-(--motion-t-colour)",
+                        "absolute inset-0 rounded-full border motion-safe:transition-colors motion-safe:duration-(--motion-t-colour)",
                         isSelected
                           ? "border-line border-dashed bg-paper-2"
                           : "border-transparent"
