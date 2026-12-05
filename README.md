@@ -642,7 +642,13 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   makes a new line and the button sends). Its one button sends; while `busy` it stops the answer (`onStop`), in the
   same place. On a chat screen it is the one solid button (R3). With `onSubmitNow`, Ctrl+Enter (Cmd+Enter on a Mac)
   sends the second way (a note applied at once instead of waiting its turn); `sendLabel` names the button when it
-  does something more exact than send.
+  does something more exact than send. For text written as lines (a capture box, one thing a line), `enter="newline"`:
+  Enter makes a new line everywhere, Ctrl+Enter (Cmd+Enter) sends, and Ctrl+Shift+Enter is the second way. A key held
+  down sends once. `marks` (`PromptInputMark`: `start`, `end`, `color`) colours the pieces the app recognized under
+  the words as they are written, each on the soft ground of its colour (a tint's name, a colour of `COLORS`, any
+  `#rrggbb`, or the accent's when none); a mark that no longer fits the text is skipped. Give a list, even an empty
+  one, while the field may have marks. `readOnly` shows a text that is not changed nor sent, and `describedBy` is the
+  field's `aria-describedby`.
 - `Suggestions` are quiet chips: `onSelect` usually puts the text in the field, for the user to send or change.
 - `Reasoning` is open while it is written (`busy`) and closes when it is done, unless the reader chose; `ToolCall`
   says a tool's name and its state (`pending`, `running`, `success`, `error`) and opens on `input` and `output`.
