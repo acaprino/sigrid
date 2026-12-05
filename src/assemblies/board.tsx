@@ -627,8 +627,8 @@ function BoardCard({ title, titleLabel, onClick, done = false, control, leading,
   const titleStyle = cn("min-w-0 text-start font-medium wrap-break-word text-ink", done && "text-ink-mute line-through")
   return (
     <div data-slot="board-card" className="relative flex items-start gap-2 p-3 text-sm text-ink-soft">
-      {control ? <span className={cn("flex h-5 shrink-0 items-center", ABOVE)}>{control}</span> : null}
-      {leading ? <span className="flex h-5 shrink-0 items-center text-ink-mute [&_svg:not([class*='size-'])]:size-4">{leading}</span> : null}
+      {control ? <span className={cn("flex h-lh shrink-0 items-center", ABOVE)}>{control}</span> : null}
+      {leading ? <span className="flex h-lh shrink-0 items-center text-ink-mute [&_svg:not([class*='size-'])]:size-4">{leading}</span> : null}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         {onClick ? (
           <button

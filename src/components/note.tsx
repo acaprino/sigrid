@@ -79,7 +79,7 @@ function Note({ tone = "info", announce = true, title, children, items, actions,
       role={look.announced && announce ? "alert" : undefined}
       className={cn("flex w-full items-start gap-3 rounded-lg p-4 text-sm text-ink wrap-anywhere", look.surface, className)}
     >
-      <span data-slot="note-icon" className={cn("flex h-5 shrink-0 items-center", look.mark)}>
+      <span data-slot="note-icon" className={cn("flex h-lh shrink-0 items-center", look.mark)}>
         <Icon name={look.icon} />
       </span>
       <div data-slot="note-content" className="flex min-w-0 flex-1 flex-col gap-1">
