@@ -50,7 +50,7 @@ through `Icon`), the same in every app, and the user does not choose another.
 | Which icon matches a meaning | `npx --no sigrid-catalog --search-icons "scontrino"` searches registered icons and standalone SVGs. Add `--json` for results with `kind` equal to `icon` or `svg`. The showcase's SigridIcons page has previews and copy buttons. |
 | A new app, when there is none yet | `agents/starter`, the project `sigrid-new` writes («Start a new app», below) |
 | The look of an app: its colours, its type, its density, its motion, its sounds | «The look of an app», below |
-| A whole app in the frame, to start from | `agents/examples/tasks.tsx`, `agents/examples/mail.tsx`, `agents/examples/workspace.tsx` (the sheet frame), `agents/examples/notes.tsx` (the sheet frame with one top row and document tabs), `agents/examples/triage.tsx` (a screen that fits), `agents/examples/signup.tsx` (signing in or up, then a path of steps), `agents/examples/wallet.tsx` (one navigation on a computer and on a phone: a sidebar or a hub, and pages with the way back), `agents/examples/settings.tsx` (the person's choice of motion and sound, kept between visits) |
+| A whole app in the frame, to start from | `agents/examples/tasks.tsx`, `agents/examples/mail.tsx`, `agents/examples/workspace.tsx` (the sheet frame), `agents/examples/notes.tsx` (the sheet frame with one top row and document tabs), `agents/examples/triage.tsx` (a screen that fits), `agents/examples/signup.tsx` (signing in or up, then a path of steps), `agents/examples/wallet.tsx` (one navigation on a computer and on a phone: a sidebar or a hub, and pages with the way back), `agents/examples/plate.tsx` (a first screen with one protagonist: a large figure, its supporting facts, then a plain list), `agents/examples/settings.tsx` (the person's choice of motion and sound, kept between visits) |
 | The rules (R1 to R14), the tokens and what each component looks like | `DESIGN.md` |
 | How to lay out a screen: the frame, its regions, five screens to start from | `docs/patterns.md` |
 | Defaults for loading, feedback, gestures, titles, verification codes and image previews | [Familiar interaction defaults](docs/patterns.md#familiar-interaction-defaults) |
@@ -235,6 +235,11 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
 
 - One solid primary button on a screen, and a solid red one only to delete. Every other action is `outline` or
   `ghost` (R3).
+- One protagonist on a screen: the figure or the title the screen is about, at the display size, first in the
+  content, with everything else at the size of a row. A screen of parts that are each correct and all the same size
+  (a title, three cards, two buttons) has nowhere for the eye to stop, and on a phone it is the first thing a person
+  feels. Use `ProgressRing size="lg"` for a figure with a target, `Metric size="lg"` for a figure alone, and put the
+  rest in a plain `ItemList` (`docs/mobile.md`, «The protagonist»; `agents/examples/plate.tsx`).
 - The accent is for the primary action, add actions, the current selection, what is on (checkbox, radio, switch,
   slider), the icons of the main views, progress, today, unread and focus. Everything else stays neutral (R2).
 - A theme has a second colour, the spot, for what asks for attention now and is neither the action nor a status (what

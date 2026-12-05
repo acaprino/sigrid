@@ -37,7 +37,12 @@ change that. It makes it stricter, because there is room for one thing.
    others. An eye that is easily pulled away learns where a control is once; a control that jumps when it is pressed
    distracts and frustrates. The height a screen is laid out to is the host's, measured, never a guess (below,
    «Heights and orientation»).
-8. **Direct, physical, native (the five tests).** A Tauri mobile or desktop app must pass five everyday tests by
+8. **One thing is the largest.** A screen has one protagonist: the figure or the title it is about (what is left of a
+   budget, a balance, the task in hand). It is drawn at the display size, 40px, at the head of the screen, with nothing
+   beside it; everything else stays at the sizes of a row. Parts that are each correct and all the same size leave the
+   eye nowhere to stop, and a phone shows so few of them at once that this is felt at the first glance. The solid
+   button says what to *do* (R3); the protagonist says what to *look at*. One of each.
+9. **Direct, physical, native (the five tests).** A Tauri mobile or desktop app must pass five everyday tests by
    default: (1) **Swipe back**: dragging from the leading edge in `NavPages` (or sideways in `SheetPile`) follows the
    thumb 1:1 and settles on a calm spring if you change your mind. (2) **Active tab**: tapping the already-active tab
    scrolls the current view smoothly back to the top. (3) **Sheet**: pulling a sheet down halfway and letting go settles
@@ -97,6 +102,7 @@ Measured on a phone 390px wide, at normal density (the showcase, in the browser'
 | A row of two lines | 50px (14px title, 13px line under it) |
 | A button, a field, a segment | 44px; the text of a field is 16px |
 | Status strip (`footer`) | 44px |
+| The protagonist (`ProgressRing size="lg"`, `Metric size="lg"`) | A 40px figure; the ring is 160px across |
 
 The least width the layouts are made for is 320px (`DESIGN.md`, `x-zsd.layout.viewport-min`).
 
@@ -148,6 +154,25 @@ The bar at the head:
 - An action whose icon nobody would guess keeps its word (`keepWord`) or goes in the menu. The way back in a bar of
   the app's own is the `back` icon with the name of the place it returns to («‹ Today»), never the arrow alone;
   `NavPages` draws its own way back, with the name in its trail and in the button's label.
+
+The protagonist:
+
+- Name it before laying the screen out: the one thing the person opens this screen to see. A count of what is left, a
+  balance, a total, the name of the thing in hand. If two things compete, the screen is two screens, or one of them is
+  a supporting fact.
+- Draw it with the part made for it. A figure with a target is a `ProgressRing size="lg"`: the figure inside the ring
+  at 40px, what it is under it (`caption`). A figure alone is a `Metric size="lg"`, on the page itself
+  (`variant="plain"`) or in its quiet card. A title is the `Heading size="page"` of the page, or a `FocusCard`.
+- One on a screen, first in the content, with room around it (`Column gap="xl"`). Not in a row with other figures,
+  and not in a `Card` among cards.
+- Its supporting facts come right under it, smaller and quieter: a name in `Text variant="note"`, a value in
+  `Text variant="strong"`, a `Progress size="sm"`. They are read after it, not with it.
+- The rest of the screen is a plain list (`ItemList`): rows of one size, no card around each. The one row that asks
+  for attention now takes the dot (`unread`), not a larger size.
+- A screen that is only a list (an inbox, a search) has no figure to enlarge: its protagonist is the first row, and
+  the name of the place in the bar. Do not invent a figure for it.
+- `agents/examples/plate.tsx` is a screen built this way (the showcase, App prototypes, «Plate», as a phone), and
+  `agents/examples/wallet.tsx` opens with its balance.
 
 Actions:
 
@@ -455,6 +480,8 @@ return <TaskRow task={task} swipe={phone ? { end: archive } : undefined} />
 - Go from page to page and from state to state: the bar at the foot, the tools of the head and every switch stay
   where they were.
 - Every screen has one solid action, and it can be reached with the thumb or is last in the bar.
+- Look at each screen for a second and look away: say what it was about. If the answer is a list of parts of the
+  same size, the screen has no protagonist. Make one thing the largest, or take parts away.
 - Every action has a way that needs no hover, no key and no swipe.
 - Pass the five native tests on device: (1) drag halfway back from the leading edge and release — follows the thumb 1:1
   and settles smoothly; (2) scroll a list and tap the active tab — scrolls back to the top; (3) pull a bottom sheet

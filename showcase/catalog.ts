@@ -39,6 +39,7 @@ export const PROTOTYPES = [
   { id: 'examples-leaf-notes', name: 'Leaf Notes', title: 'Leaf Notes · Notebook', icon: 'file', keywords: 'edit document archive' },
   { id: 'examples-almanac', name: 'Almanac', title: 'Almanac · Wiki', icon: 'globe', keywords: 'wiki article reading handbook docs knowledge base pages index footnotes' },
   { id: 'examples-field-studio', name: 'Field Studio', title: 'Field Studio · Signup', icon: 'account', keywords: 'account authentication onboarding wizard' },
+  { id: 'examples-plate', name: 'Plate', title: 'Plate · A day of meals', icon: 'meal', keywords: 'phone home protagonist hero ring figure meals diary stats' },
   { id: 'examples-pocket-ledger', name: 'Pocket Ledger', title: 'Pocket Ledger · Bills and payments', icon: 'structure', keywords: 'wallet bills payments receipt hub' },
 ] as const satisfies readonly { id: string; name: string; title: string; icon: IconName; keywords: string }[]
 

@@ -585,6 +585,11 @@ A failure has the same mark wherever it is shown: Sigrid's `error` icon, the cir
 with `kind: 'error'`, in a `ProgressRing` and before the «Failed» of a `Progress` or `ProgressSegments` with
 `status="error"`, and in the dot of a step of `Steps` that failed.
 
+A screen has one protagonist: the figure or the title it is about, at the display size (40px), with everything else at
+the size of a row. A figure with a target is a `ProgressRing size="lg"` (160px, the figure inside it, what it is under
+it with `caption`); a figure alone is a `Metric size="lg"`, in its card or on the page itself (`variant="plain"`). One
+on a screen, first in its content: `docs/mobile.md`, «The protagonist», and `agents/examples/plate.tsx`.
+
 Each tone is said three ways, never by colour alone: its icon from Sigrid's set (`info`, `check`, `alert`, `error`), its
 colour from the theme engine's status tokens (the soft fill of `success`, `warning` or `destructive`; information has
 none and is never the accent, so it is the quiet fill, the ink at 6%), and a word that screen readers read before the

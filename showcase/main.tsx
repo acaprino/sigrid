@@ -887,6 +887,11 @@ function ProgressSection() {
         <Cell label="Indeterminate">
           <ProgressRing aria-label="Ring, not known" value={null} />
         </Cell>
+        <Cell label="Large: the one figure a screen is about, with what it is under it">
+          <ProgressRing aria-label="Energy eaten today" size="lg" value={747} max={2200} valueText="1,453 kcal left of 2,200" caption="kcal left">
+            1,453
+          </ProgressRing>
+        </Cell>
       </Row>
       <Row label="Segments">
         <div className="flex w-full max-w-md flex-col gap-4">

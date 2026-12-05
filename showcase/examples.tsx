@@ -12,14 +12,20 @@ import { Go, useShowcaseLinks } from './parts'
 import { Mailroom } from './mailroom'
 import { Runbench } from './runbench'
 import { DiskSweep } from './disk-sweep'
+import { App as Plate } from './written/plate'
 import { App as Signup } from './written/signup'
 import { App as Wallet } from './written/wallet'
 
 const signupTheme = colorTheme({ id: 'field-studio', label: 'Field Studio', color: '#315b9a' })
+const plateTheme = colorTheme({ id: 'plate', label: 'Plate', color: '#3f6dd7' })
 const walletTheme = colorTheme({ id: 'pocket-ledger', label: 'Pocket Ledger', color: '#0d756b' })
 
 function SignupExample(props: AppProps) {
   return <Host {...props} app="field-studio" theme={signupTheme} address="field-studio.example/signup"><Signup /></Host>
+}
+
+function PlateExample(props: AppProps) {
+  return <Host {...props} app="plate" theme={plateTheme} address="plate.example"><Plate /></Host>
 }
 
 function WalletExample(props: AppProps) {
@@ -38,6 +44,7 @@ const PREVIEWS: Record<PrototypeId, {
   'examples-leaf-notes': { app: LeafNotes, mode: 'both', prompt: 'Edit a note or create one, then try archiving and restoring it.' },
   'examples-almanac': { app: Almanac, mode: 'both', prompt: 'Open a page from the tree, follow its index and a footnote, then turn to the next page.' },
   'examples-field-studio': { app: SignupExample, mode: 'web', prompt: 'Set up a sample workspace and walk through onboarding.' },
+  'examples-plate': { app: PlateExample, mode: 'web', prompt: 'Log the next meal and watch the one large figure move; the rest of the screen stays quiet.' },
   'examples-pocket-ledger': { app: WalletExample, mode: 'web', prompt: 'Check the next bill, simulate a payment, and open the receipt.' },
 }
 

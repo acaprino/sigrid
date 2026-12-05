@@ -18,6 +18,7 @@ The paths are relative to the root of the package (in an app: node_modules/@acap
 - [agents/examples/triage.tsx](agents/examples/triage.tsx): a screen that fits, whose page never scrolls
 - [agents/examples/signup.tsx](agents/examples/signup.tsx): signing in or up, then a first setup one step at a time
 - [agents/examples/wallet.tsx](agents/examples/wallet.tsx): one navigation on a computer and on a phone: a sidebar or a hub, and pages with the way back
+- [agents/examples/plate.tsx](agents/examples/plate.tsx): a first screen with one protagonist: a large figure, its supporting facts, then a plain list
 - [agents/examples/settings.tsx](agents/examples/settings.tsx): the page where a person chooses how the app moves and sounds, kept between visits
 
 ## Rules and guides
