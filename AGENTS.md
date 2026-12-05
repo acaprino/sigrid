@@ -53,6 +53,7 @@ through `Icon`), the same in every app, and the user does not choose another.
 | A whole app in the frame, to start from | `agents/examples/tasks.tsx`, `agents/examples/mail.tsx`, `agents/examples/workspace.tsx` (the sheet frame), `agents/examples/notes.tsx` (the sheet frame with one top row and document tabs), `agents/examples/triage.tsx` (a screen that fits), `agents/examples/signup.tsx` (signing in or up, then a path of steps), `agents/examples/wallet.tsx` (one navigation on a computer and on a phone: a sidebar or a hub, and pages with the way back), `agents/examples/settings.tsx` (the person's choice of motion and sound, kept between visits) |
 | The rules (R1 to R14), the tokens and what each component looks like | `DESIGN.md` |
 | How to lay out a screen: the frame, its regions, five screens to start from | `docs/patterns.md` |
+| Defaults for loading, feedback, gestures, titles, verification codes and image previews | [Familiar interaction defaults](docs/patterns.md#familiar-interaction-defaults) |
 | How a person moves around the app, and which part of navigation to choose on a computer and on a phone | `docs/patterns.md`, «Choosing how to move around» and «Seven ways to move around» |
 | How to design and review a screen: twenty laws of use, and what is Sigrid's own | `docs/design-laws.md` |
 | What changes on a phone, and what does not | `docs/mobile.md` |

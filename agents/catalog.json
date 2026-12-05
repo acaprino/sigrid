@@ -1214,7 +1214,7 @@
          "name": "run",
          "type": "() => unknown",
          "required": true,
-         "doc": "Reverses the committed action (sync or async)."
+         "doc": "Reverses the committed action (sync or async). Return or resolve `false`, throw or reject to leave it undoable."
         }
        ]
       }
@@ -3628,7 +3628,7 @@
         {
          "name": "onAction",
          "type": "((event: React.MouseEvent<HTMLButtonElement>) => unknown)",
-         "doc": "Action handler wired to the interaction bridge (sync or async): blocks duplicate clicks while awaiting a promise, enters the busy state automatically, emits `start`/`commit`/`reject`, and shows subtle feedback on completion or error."
+         "doc": "Action handler wired to the interaction bridge (sync or async): blocks duplicate clicks while awaiting a promise, enters the busy state automatically, emits `start`/`commit`/`reject`, and shows subtle feedback on completion or error. Returning or resolving to `false` refuses the action, as does throwing or rejecting. Return the write's promise."
         },
         {
          "name": "cue",
@@ -5976,13 +5976,18 @@
       },
       {
        "name": "Thumbnail",
-       "doc": "A square thumbnail (`object-fit: cover`) or, until there is one, a neutral box of the same size. Still.",
+       "doc": "A still, square thumbnail with a blurred preview or a neutral placeholder in the same space.",
        "props": [
         {
          "name": "src",
          "type": "string | null",
          "required": true,
-         "doc": "The data URL; null, absent or not acceptable: the neutral box with the mark of the kind."
+         "doc": "The final JPEG or PNG data URL. If it is unavailable, the preview or neutral placeholder stays visible."
+        },
+        {
+         "name": "previewSrc",
+         "type": "string | null",
+         "doc": "A small JPEG or PNG data URL shown blurred until the final image is ready."
         },
         {
          "name": "kind",
@@ -7071,7 +7076,7 @@
         {
          "name": "onAction",
          "type": "((event: React.MouseEvent<HTMLButtonElement>) => unknown)",
-         "doc": "Action handler wired to the interaction bridge (sync or async): blocks duplicate clicks while awaiting a promise, enters the busy state automatically, emits `start`/`commit`/`reject`, and shows subtle feedback on completion or error."
+         "doc": "Action handler wired to the interaction bridge (sync or async): blocks duplicate clicks while awaiting a promise, enters the busy state automatically, emits `start`/`commit`/`reject`, and shows subtle feedback on completion or error. Returning or resolving to `false` refuses the action, as does throwing or rejecting. Return the write's promise."
         },
         {
          "name": "confirmText",
@@ -12689,6 +12694,11 @@
          "required": true
         },
         {
+         "name": "thumbnailPreviews",
+         "type": "Readonly<Record<string, string | null | undefined>>",
+         "doc": "Small JPEG or PNG data URLs by attachment ID, shown blurred while the full thumbnail is unavailable."
+        },
+        {
          "name": "onNeedThumbnail",
          "type": "((id: string) => void)",
          "required": true
@@ -12808,7 +12818,7 @@
         {
          "name": "thumbnail",
          "type": "boolean",
-         "doc": "An image with its thumbnail ready: the row shows a 64px thumbnail in place of the type mark, taken from `the section's `thumbnails[id]``. Absent or false: the row as before."
+         "doc": "Shows a 64px thumbnail using the section's sources for this ID. Absent or false uses the small type mark."
         },
         {
          "name": "open",
@@ -13960,7 +13970,7 @@
       {
        "name": "useInteractionUndo",
        "call": "(options?: InteractionUndoOptions) => InteractionUndoState",
-       "doc": "Connects `commit` events carrying `undo` on the interaction bridge to a LIFO undo history (up to `max`, default 10) and registers the `Z` shortcut outside text fields (`UNDO_COMMAND`, R12). Sigrid draws no notices itself: the shell or app supplies `onOffer` and `onConsumed` to connect its own `Toasts` or notice stack."
+       "doc": "Connects `commit` events carrying `undo` on the interaction bridge to a LIFO undo history (up to `max`, default 10) and registers the `Z` shortcut outside text fields (`UNDO_COMMAND`, R12). Sigrid draws no notices itself: the shell or app supplies `onOffer`, `onConsumed` and `onFailed` to connect its own `Toasts` or notice stack. Undo is consumed on success; a refusal leaves the entry available for another attempt."
       }
      ],
      "types": [
@@ -14028,7 +14038,7 @@
          "name": "run",
          "type": "() => unknown",
          "required": true,
-         "doc": "What it does (sync or async); the one of the latest render runs."
+         "doc": "What it does (sync or async); the one of the latest render runs. Return or resolve `false`, throw or reject to refuse."
         }
        ]
       },
@@ -14044,6 +14054,11 @@
          "name": "onConsumed",
          "type": "((entry: UndoEntry) => void)",
          "doc": "Called when an entry is undone (via `Z` or `entry.undo()`) or evicted past `max`: dismiss its notice."
+        },
+        {
+         "name": "onFailed",
+         "type": "((entry: UndoEntry, error: unknown) => void)",
+         "doc": "Called after a failed undo. The same entry is still available, so show the failure and keep its retry action."
         },
         {
          "name": "max",
@@ -14167,7 +14182,7 @@
          "name": "undo",
          "type": "() => void",
          "required": true,
-         "doc": "Reverses the action once; subsequent calls are no-ops."
+         "doc": "Reverses the action. Duplicate attempts while it runs or after success are no-ops. Retry after failure."
         }
        ]
       }

@@ -49,7 +49,7 @@ function Heading({ size = "section", level, icon, truncate = false, children, ..
       data-size={size}
       // Only a title that starts at its own edge and is shown whole: an icon is the edge of one, a cut one is clipped.
       data-hang={!icon && !truncate && typeof children === "string" ? hangOf(children) : undefined}
-      className={cn("min-w-0", SIZE[size], icon ? "flex items-center gap-2" : truncate ? "truncate" : "text-balance")}
+      className={cn("min-w-0", SIZE[size], icon && "flex items-center gap-2", !truncate && "text-balance", truncate && !icon && "truncate")}
     >
       {icon ? (
         <span aria-hidden="true" data-slot="heading-icon" className="inline-flex size-4 shrink-0 items-center justify-center text-ink-mute [&_svg]:size-4">

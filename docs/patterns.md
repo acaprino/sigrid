@@ -533,6 +533,25 @@ kept between runs, a minimum width (500px is Imago's), navigation limited to the
 web view is lost. The native skeleton of an app (`src-tauri`) is made by the tauri-app-builder plugin of Claude Code;
 Imago's `imago-shell` crate does these for Tauri on Windows.
 
+## Familiar interaction defaults
+
+Use the pattern that fits the task on both touch and desktop. Review the waiting and failure states alongside the happy path. Sigrid provides the parts and their behaviour. The app supplies its data and the rules for saving, restoring and authenticating it.
+
+| Pattern | Use in Sigrid |
+|---|---|
+| Loading placeholders | Use `Loading` with still `Skeleton` shapes that reserve the space of the incoming content. Keep what is already visible during a background refresh. Use progress indicators for the progress of a task. |
+| Optimistic updates | Update promptly when the app can safely reconcile a reversible write. Keep the pending state distinct from a saved result. On refusal restore the last confirmed state, preserve newer edits and show a useful recovery action. Use `Button onAction` or a command to report the real outcome and prevent duplicate submissions. |
+| Stable digits | Use `Count`, `Metric` and end-aligned numeric table cells for values that change or are compared. Reserve width where the digit count itself can change. |
+| Consistent corners | Use the theme's shape presets and concentric inner and outer radii from R7. Shared controls and surfaces carry the corner geometry. |
+| Swipe to dismiss | Use `Sheet` for a dismissible bottom panel. Keep its explicit close action and focus restoration for keyboard and assistive technology. |
+| Continuity between views | Use `SheetPile` when its sheet-to-page pattern fits. Use `NavPages` for hub-to-detail navigation. The same destination and focus behaviour work with motion disabled, with reduced motion and without View Transitions support. |
+| Verification code autofill | Use one labelled `Input` with `type="text"` and `autoComplete="one-time-code"`. For digit-only codes add `inputMode="numeric"`. Support both paste and manual entry. The browser or device supplies autofill where supported. |
+| Undo | Attach `undo` to a command or `Button onAction` when the action can be restored. Route it through `useInteractionUndo` and `Toasts` so it can be undone from touch or with the keyboard. Use `ConfirmDialog` when the action has significant irreversible effects. |
+| Balanced titles | Use `Heading` for short multi-line titles and let it balance the lines, including beside an icon. Keep body copy in its normal reading flow. |
+| Image previews | Give `Thumbnail` a small `previewSrc` when one is available. It displays the blurred preview or a neutral icon until `src` is ready. Both sources use the same validated JPEG or PNG data URL format and occupy the same space. |
+
+Adapted from [@jaimintf's ten UI rules](https://x.com/jaimintf/status/2123786458721116225).
+
 ## Progress of a task
 
 - A task of a few named stages (a signup, a tutorial, an import): `Steps`, in a column on a phone and in a row where

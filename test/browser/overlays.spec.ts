@@ -1,7 +1,7 @@
 // Focus and dismissal in real browser layers.
 import { expect, test } from 'playwright/test'
 
-test('a dialog contains keyboard focus and returns it to its opener on Escape', async ({ page }) => {
+test('dialogs take keyboard focus and return it to their openers on Escape', async ({ page }) => {
   await page.goto('/?view=components#overlays')
   await page.getByRole('button', { name: 'More examples' }).click()
   const opener = page.getByRole('button', { name: 'Dialog', exact: true })
@@ -22,6 +22,26 @@ test('a dialog contains keyboard focus and returns it to its opener on Escape', 
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
   await expect(opener).toBeFocused()
+
+  for (const { animated, reducedMotion } of [
+    { animated: true, reducedMotion: 'no-preference' },
+    { animated: false, reducedMotion: 'no-preference' },
+    { animated: true, reducedMotion: 'reduce' },
+  ] as const) {
+    await test.step(`Lightbox with animated=${animated} and prefers-reduced-motion=${reducedMotion}`, async () => {
+      await page.emulateMedia({ reducedMotion })
+      await page.goto(`/?view=assemblies&animated=${animated ? '1' : '0'}#lightbox`)
+      const thumbnail = page.getByRole('button', { name: 'Open: A hill under a morning sun' })
+      await thumbnail.press('Enter')
+
+      const lightbox = page.getByRole('dialog', { name: 'Photos of the site' })
+      await expect(lightbox.getByRole('heading', { name: 'Photos of the site' })).toBeFocused()
+      await expect(page.getByRole('tooltip', { name: 'Next picture' })).toBeHidden()
+      await page.keyboard.press('Escape')
+      await expect(lightbox).toBeHidden()
+      await expect(thumbnail).toBeFocused()
+    })
+  }
 })
 
 test('a long dialog scrolls its message under a fixed title and buttons, and moves by its title', async ({ page }) => {

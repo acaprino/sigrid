@@ -61,7 +61,7 @@ x-zsd:
       - Key hints drawn as boxes, unless `keys` is boxed.
       - Sparkles, bolts or info icons as decoration.
       - Gradients.
-      - Blur, or glass without `material`.
+      - Blur on interface surfaces or glass without `material`.
       - Emoji in the interface (R6).
       - Looping animation, except loading skeletons.
       - Colour values outside the theme engine.
@@ -461,6 +461,8 @@ components:
 
 Shared design system of the owner's apps: Ark UI behaviour, Park UI form, theme-engine colours (example values below), rules R1 to R14 in `x-zsd.preferences`.
 
+Follow the [familiar interaction defaults](docs/patterns.md#familiar-interaction-defaults) when building and reviewing screens. They apply across Sigrid apps and use its shared components, tokens and motion preferences.
+
 ### Implementation
 
 Read `docs/component-inventory.md` and `docs/tokens.css` before a UI change; `npm run showcase` shows every state.
@@ -650,7 +652,7 @@ Match the apparent weight of the icon to the adjacent text. Review the pair at i
 
 ## Imagery
 
-Crop thumbnails square with empty alt text because the row names them.
+Crop thumbnails square with empty alt text because the row names them. A `Thumbnail` can show a blurred image preview in the same frame while its full image loads. This blur applies to image content only.
 
 ## Accessibility
 

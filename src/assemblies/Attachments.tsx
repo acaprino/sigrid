@@ -63,10 +63,7 @@ export type AttachmentView<A = unknown> = {
   progress?: number | null | undefined
   /** Action sent to `onAction` when the user presses «Try again» on a `failed` upload. */
   retry?: A | null | undefined
-  /**
-   * An image with its thumbnail ready: the row shows a 64px thumbnail in place
-   * of the type mark, taken from `the section's `thumbnails[id]``. Absent or false: the row as before.
-   */
+  /** Shows a 64px thumbnail using the section's sources for this ID. Absent or false uses the small type mark. */
   thumbnail?: boolean | undefined
   open: A | null
   remove: A
@@ -144,6 +141,8 @@ export type AttachmentsSectionProps<A> = {
   onAttach: (payload: AttachPayload, confirm: (ids: readonly string[]) => void) => void
   maxFileBytes: number
   thumbnails: Record<string, string | null | undefined> | undefined
+  /** Small JPEG or PNG data URLs by attachment ID, shown blurred while the full thumbnail is unavailable. */
+  thumbnailPreviews?: Readonly<Record<string, string | null | undefined>> | undefined
   onNeedThumbnail: ((id: string) => void) | undefined
   /**
    * What the section says when text is dropped on it (text is not an attachment): the app says where text goes
@@ -155,7 +154,7 @@ export type AttachmentsSectionProps<A> = {
 }
 
 /** «Attachments»: the list and the zone to add (drop, «Add a file», a typed link). */
-export function AttachmentsSection<A>({ attachments, onAction, onAttach, maxFileBytes, thumbnails, onNeedThumbnail, textNotice: ownTextNotice, animated }: AttachmentsSectionProps<A>) {
+export function AttachmentsSection<A>({ attachments, onAction, onAttach, maxFileBytes, thumbnails, thumbnailPreviews, onNeedThumbnail, textNotice: ownTextNotice, animated }: AttachmentsSectionProps<A>) {
   const words = useWords()
   const said = words.attachments
   const textNotice = ownTextNotice ?? said.textNotice
@@ -241,7 +240,7 @@ export function AttachmentsSection<A>({ attachments, onAction, onAttach, maxFile
         {said.heading}
       </h3>
       {staged.entries.length > 0 ? (
-        <ul ref={listRef} aria-label={said.heading} className="flex flex-col gap-2">
+        <ul ref={listRef} aria-label={said.heading} className="@container flex min-w-0 flex-col gap-2">
           {staged.entries.map((entry) => {
             const a = entry.item
             const index = entry.exiting ? -1 : attachments.indexOf(a)
@@ -257,12 +256,12 @@ export function AttachmentsSection<A>({ attachments, onAction, onAttach, maxFile
                 {a.thumbnail ? (
                   <>
                     <NeedThumbnail id={a.id} when={!entry.exiting && (thumb === undefined || thumb === null)} onNeed={onNeedThumbnail} />
-                    <Thumbnail src={thumb} kind={a.kind} size="sheet" label={kindLabel(a.kind, words)} onOpen={canOpen && open !== null ? () => onAction(open) : undefined} />
+                    <Thumbnail src={thumb} previewSrc={thumbnailPreviews?.[a.id]} kind={a.kind} size="sheet" label={kindLabel(a.kind, words)} onOpen={canOpen && open !== null ? () => onAction(open) : undefined} />
                   </>
                 ) : (
                   <Glyph role="img" aria-label={kindLabel(a.kind, words)} className="size-4 shrink-0 text-ink-mute" />
                 )}
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0">
                   <p className="truncate font-medium text-ink" title={a.title}>
                     {a.title}
                   </p>
@@ -284,47 +283,49 @@ export function AttachmentsSection<A>({ attachments, onAction, onAttach, maxFile
                   ) : a.state === 'failed' ? (
                     <p className="mt-0.5 flex items-center gap-1 text-xs text-destructive">
                       <Icon name="error" className="size-3.5 shrink-0" />
-                      <span>{state ?? said.failed}</span>
+                      <span className="wrap-anywhere">{state ?? said.failed}</span>
                     </p>
                   ) : state ? (
-                    <p className="text-xs text-ink-mute">{state}</p>
+                    <p className="text-xs wrap-anywhere text-ink-mute">{state}</p>
                   ) : null}
                 </div>
-                {a.state === 'failed' && a.retry != null ? (
-                  <Button
-                    variant="outline"
-                    size="xs"
-                    aria-label={said.retryNamed(a.title)}
-                    onClick={() => {
-                      retrying.current = { id: a.id, index }
-                      onAction(a.retry!)
-                    }}
-                  >
-                    <Icon name="refresh" className="size-3.5" />
-                    {said.retry}
-                  </Button>
-                ) : null}
-                {canOpen && open !== null ? (
-                  <Button variant="ghost" size="xs" aria-label={said.openNamed(a.title)} onClick={() => onAction(open)}>
-                    {said.open}
-                  </Button>
-                ) : null}
-                <Tooltip label={said.removeNamed(a.title)}>
-                  <Button
-                    variant="ghost"
-                    size="xs"
-                    aria-label={said.removeNamed(a.title)}
-                    onClick={() => {
-                      removing.current = { id: a.id, index }
-                      onAction(a.remove)
-                    }}
-                  >
-                    {said.remove}
-                  </Button>
-                </Tooltip>
+                <div className="col-span-2 flex min-w-0 flex-wrap justify-end gap-3 @sm:col-span-1">
+                  {a.state === 'failed' && a.retry != null ? (
+                    <Button
+                      variant="outline"
+                      size="xs"
+                      aria-label={said.retryNamed(a.title)}
+                      onClick={() => {
+                        retrying.current = { id: a.id, index }
+                        onAction(a.retry!)
+                      }}
+                    >
+                      <Icon name="refresh" className="size-3.5" />
+                      {said.retry}
+                    </Button>
+                  ) : null}
+                  {canOpen && open !== null ? (
+                    <Button variant="ghost" size="xs" aria-label={said.openNamed(a.title)} onClick={() => onAction(open)}>
+                      {said.open}
+                    </Button>
+                  ) : null}
+                  <Tooltip label={said.removeNamed(a.title)}>
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      aria-label={said.removeNamed(a.title)}
+                      onClick={() => {
+                        removing.current = { id: a.id, index }
+                        onAction(a.remove)
+                      }}
+                    >
+                      {said.remove}
+                    </Button>
+                  </Tooltip>
+                </div>
               </>
             )
-            const tileClass = "flex items-center gap-3 rounded-lg bg-raised px-3 py-2.5 text-sm shadow-xs"
+            const tileClass = "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-lg bg-raised px-3 py-2.5 text-sm shadow-xs @sm:grid-cols-[auto_minmax(0,1fr)_auto]"
             if (entry.exiting) {
               return (
                 <StagedExitBox key={`__exit__${entry.key}`} as="li" gapPx={8} onDone={() => staged.finish(entry.key)}>

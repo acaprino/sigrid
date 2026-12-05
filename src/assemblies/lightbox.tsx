@@ -45,6 +45,7 @@ function Lightbox({ open, onOpenChange, title, images, index, onIndexChange, ori
   const words = useWords().lightbox
   const at = Math.min(Math.max(index, 0), Math.max(images.length - 1, 0))
   const image = images[at]
+  const heading = React.useRef<HTMLHeadingElement>(null)
   const media = useMediaFlight(open, image, origin, animated)
   const finalFocus = useCloseFocus(media.open, undefined, media.opener)
   const move = (by: number) => {
@@ -65,6 +66,7 @@ function Lightbox({ open, onOpenChange, title, images, index, onIndexChange, ori
     <DialogRoot open={media.open} onOpenChange={(next) => onOpenChange(next)}>
       <DialogContent
         animated={animated}
+        initialFocus={heading}
         finalFocus={finalFocus}
         ref={media.surface}
         data-lightbox=""
@@ -78,7 +80,7 @@ function Lightbox({ open, onOpenChange, title, images, index, onIndexChange, ori
           event.preventDefault()
         }}
       >
-        <DialogTitle className="pe-8">{title}</DialogTitle>
+        <DialogTitle ref={heading} tabIndex={-1} className="pe-8">{title}</DialogTitle>
         {media.image ? (
           <figure data-slot="lightbox-figure" className="flex min-h-0 flex-1 flex-col gap-2">
             {/* The picture whole, on the quiet ground of what is looked at (as the pages of a file). */}

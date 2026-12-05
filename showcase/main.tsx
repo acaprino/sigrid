@@ -710,29 +710,31 @@ const RUNS = [
 ]
 
 function SkeletonSection() {
-  // The list loads for a while each time it is asked again: long enough for the shapes, or too short for them.
-  const [loaded, setLoaded] = React.useState(true)
+  const [state, setState] = React.useState<'ready' | 'initial' | 'refreshing'>('ready')
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
-  const load = (ms: number) => {
+  const load = (ms: number, firstLoad = false) => {
     if (timer.current !== null) clearTimeout(timer.current)
-    setLoaded(false)
-    timer.current = setTimeout(() => setLoaded(true), ms)
+    setState(current => firstLoad || current === 'initial' ? 'initial' : 'refreshing')
+    timer.current = setTimeout(() => {
+      timer.current = null
+      setState('ready')
+    }, ms)
   }
   React.useEffect(() => () => { if (timer.current !== null) clearTimeout(timer.current) }, [])
   return (
-    <Section id="skeleton" title="Skeleton and Loading" note="Compare how a list appears after a short or long wait." example={
+    <Section id="skeleton" title="Skeleton and Loading" note="The first load reserves space for the rows. Refresh keeps the current list visible." example={
         <div data-sample="skeleton-list" className="flex w-full max-w-md flex-col gap-3">
           <Heading size="card" level={2}>Recent runs</Heading>
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" onClick={() => load(2000)}>
-              Load for 2 s
+            <Button variant="outline" size="sm" onClick={() => load(2000, true)}>
+              First load (<bdi>2 s</bdi>)
             </Button>
             <Button variant="ghost" size="sm" onClick={() => load(150)}>
-              Load for 150 ms
+              Refresh (<bdi>150 ms</bdi>)
             </Button>
           </div>
-          {loaded ? (
-            <ul className="flex flex-col gap-3">
+          {state !== 'initial' ? (
+            <ul aria-busy={state === 'refreshing'} className="flex flex-col gap-3">
               {RUNS.map((run) => (
                 <li key={run.id} className="flex items-center gap-3">
                   <Avatar name={run.who} />
@@ -758,7 +760,6 @@ function SkeletonSection() {
               ))}
             </Loading>
           )}
-          <p className="text-xs text-ink-mute">Fast loads skip the placeholder. Slower loads keep the space for each row.</p>
         </div>
       }>
       <Row label="the shapes">
@@ -4442,9 +4443,14 @@ function OtherFields() {
   )
 }
 
+// Small and full versions of the same cover, encoded in Thumbnail's accepted format.
+const COVER_PREVIEW = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAIAgMAAAC5YVYYAAAADFBMVEXP4/P22Yp/rotahW93RPQoAAAAIElEQVR42mNgYGBgEGBicGDgYGBiamJS0GTcz8D4nwEAExEC7Ga7mv4AAAAASUVORK5CYII='
+const COVER_THUMBNAIL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgAgMAAAAOFJJnAAAADFBMVEXP4/P22Yp/rotahW93RPQoAAAAdklEQVR42pXOsQ3CQBBE0Xcrn3QhAQVYRC7DJZiAfg7KcRWURAEIEywEBA6Y6Gu0mv38nQsBxZwwOCRgD54eCZv7z1r73px6bukvRCA6LQQTY2hZhRGTa76I27FYUy2yqqIZSLHzosxirOoyYN0yUT8OZduVfwOb2RSWdiDqewAAAABJRU5ErkJggg=='
+
 function Files() {
   const [list, setList] = React.useState(ATTACHMENTS)
   const nextId = React.useRef(0)
+  const coverReady = list.some(({ id, state }) => id === 'upload-cover' && state === 'ready')
   const attach = (files: readonly File[], confirm: (ids: readonly string[]) => void) => {
     const added = files.map((file): AttachmentView<string> => {
       const id = `selected-${nextId.current++}`
@@ -4454,13 +4460,13 @@ function Files() {
     setList((current) => [...current, ...added])
   }
   return (
-    <Section id="attachments" title="AttachmentsSection, AttachmentMarks and Thumbnail" note="Choose or drop several files together to see the new rows arrive. The example uses their names and sizes locally.">
+    <Section id="attachments" title="AttachmentsSection, AttachmentMarks and Thumbnail" note="Choose or drop several files to add them to the list. Simulate an upload error to see a blurred preview, then retry to show the full thumbnail.">
       <Row label="section">
         <div className="w-full max-w-md">
           <Button variant="outline" size="sm" onClick={() => setList((current) => [
             ...current.filter((item) => item.id !== 'upload-notes' && item.id !== 'upload-cover'),
             { id: 'upload-notes', kind: 'file', title: 'Meeting notes.pdf', detail: null, href: null, open: null, remove: 'remove-upload-notes', state: 'ready' },
-            { id: 'upload-cover', kind: 'file', title: 'Cover photo.jpg', detail: null, href: null, open: null, remove: 'remove-upload-cover', state: 'failed', retry: 'retry-cover' },
+            { id: 'upload-cover', kind: 'file', title: 'Cover photo.jpg', detail: null, href: null, open: null, remove: 'remove-upload-cover', state: 'failed', retry: 'retry-cover', thumbnail: true },
           ])}>Simulate upload error</Button>
           <AttachmentsSection<string>
             attachments={list}
@@ -4470,7 +4476,8 @@ function Files() {
             }}
             onAttach={(payload, confirm) => { if (payload.kind === 'files') attach(payload.files, confirm) }}
             maxFileBytes={50 * 1024 * 1024}
-            thumbnails={{ a1: null }}
+            thumbnails={coverReady ? { 'upload-cover': COVER_THUMBNAIL } : undefined}
+            thumbnailPreviews={{ 'upload-cover': COVER_PREVIEW }}
             onNeedThumbnail={undefined}
           />
         </div>
