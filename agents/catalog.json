@@ -148,7 +148,20 @@
   "piggyBank",
   "calculator",
   "crown",
-  "lightbulb"
+  "lightbulb",
+  "save",
+  "door",
+  "bank",
+  "phone",
+  "delivery",
+  "feed",
+  "percent",
+  "signIn",
+  "zoomIn",
+  "zoomOut",
+  "trendUp",
+  "trendDown",
+  "verifiedUser"
  ],
  "entries": [
   {
