@@ -201,7 +201,8 @@ export type AppShellProps = {
    * Under everything, across the whole window: the places of the app as tabs at the foot (`BottomTabs`, with a
    * `BottomTab` each; a bar that also holds a tool is a `Toolbar`, and the tabs in it `ToolbarTabs` with `edge="top"`
    * and `layout="stacked"`). Where the frame is the whole screen it keeps clear of the gesture bar, and its height
-   * (with the actions and the footer above it) is written to `--bottom-bar-room`.
+   * (with the actions and the footer above it) is written to `--bottom-bar-room`. A bar that draws nothing takes no
+   * room: a component that reads `useAppShell()` and returns null on a wide frame, where the places are in the sidebar.
    */
   bottomBar?: React.ReactNode
   /**
@@ -254,6 +255,13 @@ export type AppShellProps = {
   topActions?: React.ReactNode
   /** The app's own steps, all or some, in place of the recommended ones (`APP_SHELL_STEPS`); 0 switches a step off. */
   steps?: Partial<AppShellSteps> | undefined
+  /**
+   * What the content lies on. `paper` (the default) is the page: lists, text, forms. `quiet` is the sunken ground under
+   * a feed of cards (a `Card` for each thing, one under the other): the raised cards stand out from it by their fill,
+   * not only by their shadow, which is what tells them apart on a phone in daylight. On the quiet ground stand cards and
+   * the headings between them; a control with a sunken track of its own goes in a card or in a bar.
+   */
+  ground?: "paper" | "quiet" | undefined
   /** The name of the content for screen readers, and where the skip link goes. */
   contentLabel: string
   className?: string | undefined
@@ -295,7 +303,7 @@ const TOP_START_OWN = cn(
 /** Outside the one top row: the sidebar keeps its own button and head, and a strip of tabs its own look. */
 const NOT_UNIFIED: UnifiedShellState = { unifiedTop: false, collapsed: false, attachedTabs: false }
 
-function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "end", actions, footer, bottomBar, desktop = false, frame = "line", top = "bar", sidebarHead, sidebarCollapsed, onSidebarCollapsedChange, onSidebarOpen, sidebarResizable, sidebarWidth, defaultSidebarWidth, minSidebarWidth, maxSidebarWidth, onSidebarWidthChange, sidebarStorageKey, dragProps, windowControls, topActions, steps, contentLabel, className, children }: AppShellProps) {
+function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "end", actions, footer, bottomBar, desktop = false, frame = "line", top = "bar", sidebarHead, sidebarCollapsed, onSidebarCollapsedChange, onSidebarOpen, sidebarResizable, sidebarWidth, defaultSidebarWidth, minSidebarWidth, maxSidebarWidth, onSidebarWidthChange, sidebarStorageKey, dragProps, windowControls, topActions, steps, ground = "paper", contentLabel, className, children }: AppShellProps) {
   const words = useWords()
   const root = React.useRef<HTMLDivElement>(null)
   const content = React.useRef<HTMLElement>(null)
@@ -528,7 +536,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
           <div data-slot="app-shell-columns" className={cn("flex min-h-0 flex-1", inspectorFirst && "overflow-hidden")}>
             <InspectorAtContext.Provider value={inspectorFirst ? "sidebar" : "end"}>
               {inspectorFirst ? <React.Fragment key="inspector">{inspector}</React.Fragment> : null}
-              <main key="content" ref={content} id={id} tabIndex={-1} aria-label={contentLabel} data-slot="app-shell-content" className="relative min-w-0 flex-1 overflow-y-auto overscroll-contain scroll-py-1 outline-hidden">
+              <main key="content" ref={content} id={id} tabIndex={-1} aria-label={contentLabel} data-slot="app-shell-content" data-ground={ground === "quiet" ? "quiet" : undefined} className={cn("relative min-w-0 flex-1 overflow-y-auto overscroll-contain scroll-py-1 outline-hidden", ground === "quiet" && "bg-paper-2")}>
                 {children}
               </main>
               {inspectorFirst ? null : <React.Fragment key="inspector">{inspector}</React.Fragment>}
@@ -547,7 +555,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
         </div>
       </div>
       {bottomBar ? (
-        <div ref={bar} data-slot="app-shell-bottom" className="flex min-h-12 shrink-0 items-stretch border-t border-line px-2 select-none short:min-h-11 data-screen:pb-(--safe-area-max-inset-bottom)">
+        <div ref={bar} data-slot="app-shell-bottom" className="flex min-h-12 shrink-0 items-stretch border-t border-line px-2 select-none empty:hidden short:min-h-11 data-screen:pb-(--safe-area-max-inset-bottom)">
           <ShellBottomBarContext.Provider value>{bottomBar}</ShellBottomBarContext.Provider>
         </div>
       ) : null}
