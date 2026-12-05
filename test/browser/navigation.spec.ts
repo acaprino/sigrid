@@ -36,9 +36,11 @@ test('desktop navigation supports the sidebar, browser Back, keyboard search and
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/?view=layouts#sidebar')
   const sample = page.locator('[data-sample="sidebar"]')
-  const account = sample.getByRole('button', { name: 'Ada Lovelace' })
-  const notifications = sample.getByRole('button', { name: 'Notifications' })
-  const foot = (await sample.locator('[data-slot="sidebar-footer"]').boundingBox())!
+  const footer = sample.locator('[data-slot="sidebar-footer"]')
+  const account = footer.getByRole('button', { name: 'Ada Lovelace' })
+  // The sample's navigation also has a «Notifications» row: the bell is the footer's.
+  const notifications = footer.getByRole('button', { name: 'Notifications' })
+  const foot = (await footer.boundingBox())!
   const row = (await account.boundingBox())!
   const bell = (await notifications.boundingBox())!
   expect(row.x).toBeCloseTo(foot.x, 0)
