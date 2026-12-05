@@ -1287,7 +1287,7 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
 - Words: a component's content is the app's. The few words a component says by itself (the name of a close
   button, «Page 2 of 5», the announcement of a label added) are English placeholders in `DEFAULT_WORDS`. An app
   replaces them, all or some, once for the whole tree and in any language: `<WordsProvider words={{ common: {
-  close: 'Chiudi' }, date: { noDate: 'Nessuna data' } }}>`. A word that takes a value is a function (`page: (page,
+  close: 'Chiudi' }, date: { noDate: 'Nessuna data' } }}>`. The same provider takes the app's `locale` (`locale="it-IT"`): every part that shows a date (`DateField`, `DateRangeField`, `DateTimeField`, `Schedule`, `Heatmap`) formats it so, unless it is given a `locale` of its own. A word that takes a value is a function (`page: (page,
   total) => …`), so each language orders it as it needs. A component's own prop (`placeholder`, `clearLabel`) still
   wins; the helpers outside a component (`kindLabel`, `stateText`, `overLimitNotice`, `withinLimit`) take the words
   as their last argument, and `useWords()` gives them to an app's own component.

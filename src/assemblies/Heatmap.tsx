@@ -18,7 +18,7 @@ import { useChartScheme } from '../internal/chart-scheme'
 import { FOCUS_RING } from '../lib/focus'
 import { cn } from '../lib/utils'
 import type { ThemeScheme, TonePreset } from '../theme-engine'
-import { useWords } from '../words'
+import { useLocale, useWords } from '../words'
 
 /** Intensity step of a `Heatmap` cell, from `0` (no activity) to `4` (peak). */
 export type HeatmapLevel = 0 | 1 | 2 | 3 | 4
@@ -105,7 +105,7 @@ export type HeatmapProps = HeatmapLayoutOptions & {
   hue?: HueName | undefined
   /** Tone preset when `hue` is set. Default `vivid` (R11). */
   tone?: TonePreset | undefined
-  /** BCP 47 locale for month, weekday and date formatting. Absent: browser locale. */
+  /** BCP 47 locale for month, weekday and date formatting. Absent: the app's (`WordsProvider locale`), else the browser's. */
   locale?: string | undefined
   /** Format a day's numeric value for the tooltip, detail line and accessible label. Absent: the number (or «No activity» for 0). */
   formatValue?: ((value: number, date: string) => string) | undefined
@@ -374,7 +374,7 @@ export function Heatmap({
   max,
   hue,
   tone = 'vivid',
-  locale,
+  locale: ownLocale,
   formatValue,
   formatDate,
   selected,
@@ -385,6 +385,7 @@ export function Heatmap({
   showMonths = true,
   className,
 }: HeatmapProps) {
+  const locale = useLocale(ownLocale)
   const words = useWords().chart
   const figureRef = React.useRef<HTMLElement>(null)
   const cellNodesRef = React.useRef(new Map<string, HTMLElement>())

@@ -2,7 +2,7 @@
 // colours of a chart are concrete values of `hueScale`, which no stylesheet can follow by itself.
 import * as React from 'react'
 import type { ThemeScheme } from '../theme-engine'
-import { watchLook } from './look'
+import { readColor, watchLook } from './look'
 
 function readScheme(doc: Document, el: Element | null): ThemeScheme {
   const local = el?.closest('[data-scheme]')?.getAttribute('data-scheme')
@@ -30,4 +30,22 @@ export function useChartScheme(ref: React.RefObject<HTMLElement | null>): ThemeS
     }
   }, [ref])
   return scheme
+}
+
+/**
+ * The accent a chart draws its first series in (`--color-accent-mark`), as `#rrggbb`, read where the chart is and read
+ * again when the look changes: the other series are chosen away from it. Null until the chart is in the page.
+ */
+export function useChartAccent(ref: React.RefObject<HTMLElement | null>): string | null {
+  const [accent, setAccent] = React.useState<string | null>(null)
+  React.useEffect(() => {
+    if (typeof document === 'undefined') return
+    const sync = () => {
+      const el = ref.current
+      setAccent(el ? readColor(el, '--color-accent-mark', '#000000').slice(0, 7) : null)
+    }
+    sync()
+    return watchLook(document, sync)
+  }, [ref])
+  return accent
 }

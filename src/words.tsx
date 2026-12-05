@@ -1291,15 +1291,30 @@ export function withWords(base: Words, override: WordsOverride | undefined): Wor
 }
 
 const WordsContext = createContext<Words>(DEFAULT_WORDS)
+const LocaleContext = createContext<string | undefined>(undefined)
 
 /**
  * The words every component below says: the app passes its own (a constant for each language: the same object at
  * every render), all or some. A provider inside another replaces only what it names.
  */
-export function WordsProvider({ words, children }: { words: WordsOverride | undefined; children: ReactNode }) {
+export function WordsProvider({ words, locale, children }: { words: WordsOverride | undefined; /** The language of the app's dates and numbers, a BCP 47 tag («it-IT»): every part that shows a date reads it, unless it is given a `locale` of its own. Absent: the one of the provider above, else each part's own default. */ locale?: string | undefined; children: ReactNode }) {
   const above = useContext(WordsContext)
+  const aboveLocale = useContext(LocaleContext)
   const value = useMemo(() => withWords(above, words), [above, words])
-  return <WordsContext.Provider value={value}>{children}</WordsContext.Provider>
+  return (
+    <LocaleContext.Provider value={locale ?? aboveLocale}>
+      <WordsContext.Provider value={value}>{children}</WordsContext.Provider>
+    </LocaleContext.Provider>
+  )
+}
+
+/**
+ * The locale a part formats its dates in: its own (`own`, the part's `locale` prop) when it has one, else the app's
+ * (`WordsProvider locale`), else undefined, and the part falls back to its default.
+ */
+export function useLocale(own?: string | undefined): string | undefined {
+  const app = useContext(LocaleContext)
+  return own ?? app
 }
 
 /** The words in use here. */

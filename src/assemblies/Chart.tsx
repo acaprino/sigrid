@@ -24,8 +24,8 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { hueScale, type HueName } from '../hues'
-import { useChartScheme } from '../internal/chart-scheme'
+import { hueColor, hueScale, type HueName } from '../hues'
+import { useChartAccent, useChartScheme } from '../internal/chart-scheme'
 import { cn } from '../lib/utils'
 import type { ThemeScheme, TonePreset } from '../theme-engine'
 import { useWords } from '../words'
@@ -59,12 +59,46 @@ export function selectEvenlySpacedItems<T>(items: readonly T[], count: number): 
   return out
 }
 
+/** The hue angle of a `#rrggbb` colour in degrees, or null for a gray (too little colour to have one). */
+function hueAngle(hex: string): number | null {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex)
+  if (!m) return null
+  const [r, g, b] = [m[1]!, m[2]!, m[3]!].map((part) => parseInt(part, 16) / 255) as [number, number, number]
+  const max = Math.max(r, g, b)
+  const delta = max - Math.min(r, g, b)
+  if (delta < 0.08) return null
+  const raw = max === r ? ((g - b) / delta) % 6 : max === g ? (b - r) / delta + 2 : (r - g) / delta + 4
+  return (raw * 60 + 360) % 360
+}
+
+/** How far apart two hue angles are, in degrees (0 to 180). */
+const hueGap = (a: number, b: number) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b))
+
+/** Under this gap a default hue reads as the accent's own colour, and two series would look the same. */
+const ACCENT_HUE_GAP = 40
+
+/**
+ * The default hues that would be mistaken for `accent` (a `#rrggbb` colour): the ones `chartSeriesColors` leaves out
+ * when the first series is drawn in the accent. None for a gray accent or a colour that is not hex.
+ */
+export function chartHuesNearAccent(accent: string | null | undefined): HueName[] {
+  const at = accent ? hueAngle(accent) : null
+  if (at === null) return []
+  return DEFAULT_CHART_HUES.filter((hue) => {
+    const angle = hueAngle(hueColor(hue))
+    return angle !== null && hueGap(angle, at) < ACCENT_HUE_GAP
+  })
+}
+
 /**
  * Resolves each series to a concrete CSS colour from the active theme scheme and tone (`hueScale` step 9, or
- * `--color-accent-mark` for the first unnamed series). Unnamed fallback hues avoid colliding with explicitly chosen hues.
+ * `--color-accent-mark` for the first unnamed series). Unnamed fallback hues avoid colliding with explicitly chosen
+ * hues and, when the first series takes the accent and `accent` says what it is, with the hues near the accent: in a
+ * blue theme the second series is not blue too.
  */
-export function chartSeriesColors(series: readonly Pick<ChartSeries, 'hue'>[], scheme: ThemeScheme = 'light', tone: TonePreset = 'vivid'): string[] {
+export function chartSeriesColors(series: readonly Pick<ChartSeries, 'hue'>[], scheme: ThemeScheme = 'light', tone: TonePreset = 'vivid', accent?: string | null): string[] {
   const taken = new Set<HueName>(series.flatMap((item) => (item.hue ? [item.hue] : [])))
+  if (series.length > 0 && !series[0]!.hue) for (const hue of chartHuesNearAccent(accent)) taken.add(hue)
   const pool = DEFAULT_CHART_HUES.filter((h) => !taken.has(h))
   const available = pool.length > 0 ? pool : DEFAULT_CHART_HUES
   let auto = 0
@@ -217,8 +251,10 @@ type CartesianBaseProps<Row extends Record<string, unknown>> = {
   xTickCount?: number | undefined
   /** Format x-axis ticks and tooltip heading. */
   formatX?: ((value: unknown) => string) | undefined
-  /** Format y-axis ticks and tooltip values. */
+  /** Format tooltip values, and the value axis ticks when `formatAxis` is absent. */
   formatValue?: ((value: number, seriesKey: string) => string) | undefined
+  /** Format the value axis ticks alone, shorter than the tooltip's values («16k» on the axis, «16.240 €» in the tooltip). Absent: `formatValue`. */
+  formatAxis?: ((value: number) => string) | undefined
   /** Tone preset for `hueScale` series colours. Default `vivid` (R11). */
   tone?: TonePreset | undefined
   /** Show the legend below the chart. Default true when more than one series. */
@@ -244,6 +280,7 @@ export function LineChart<Row extends Record<string, unknown>>({
   xTickCount,
   formatX,
   formatValue,
+  formatAxis,
   tone = 'vivid',
   area = false,
   stacked = false,
@@ -253,8 +290,9 @@ export function LineChart<Row extends Record<string, unknown>>({
 }: LineChartProps<Row>) {
   const figureRef = React.useRef<HTMLElement>(null)
   const scheme = useChartScheme(figureRef)
-  const colors = chartSeriesColors(series, scheme, tone)
+  const colors = chartSeriesColors(series, scheme, tone, useChartAccent(figureRef))
   const legendOn = showLegend ?? series.length > 1
+  const axisFormat = formatAxis ? (v: unknown) => formatAxis(Number(v)) : formatValue ? (v: unknown) => formatValue(Number(v), '') : undefined
   const ticks = xTickCount !== undefined && xTickCount > 0 && data.length > xTickCount ? selectEvenlySpacedItems(data, xTickCount).map((row) => row[xKey] as string | number) : undefined
   const rows = data as Row[]
 
@@ -265,9 +303,9 @@ export function LineChart<Row extends Record<string, unknown>>({
           <AreaChart data={rows} margin={{ top: 8, right: 12, bottom: 4, left: 0 }}>
             <CartesianGrid vertical={false} stroke="var(--line-subtle)" />
             <XAxis dataKey={xKey as string} ticks={ticks} tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={formatX ? (v) => formatX(v) : undefined} />
-            <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} width={52} tickFormatter={formatValue ? (v) => formatValue(Number(v), '') : undefined} />
+            <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={axisFormat} />
             <Tooltip isAnimationActive={false} content={<ChartTooltip formatLabel={formatX} formatValue={formatValue} />} />
-            {legendOn ? <Legend align="left" content={<ChartLegend align="left" />} /> : null}
+            {legendOn ? <Legend align="left" itemSorter={null} content={<ChartLegend align="left" />} /> : null}
             {series.map((s, i) => {
               const color = colors[i]!
               return (
@@ -292,9 +330,9 @@ export function LineChart<Row extends Record<string, unknown>>({
           <RechartsLineChart data={rows} margin={{ top: 8, right: 12, bottom: 4, left: 0 }}>
             <CartesianGrid vertical={false} stroke="var(--line-subtle)" />
             <XAxis dataKey={xKey as string} ticks={ticks} tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={formatX ? (v) => formatX(v) : undefined} />
-            <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} width={52} tickFormatter={formatValue ? (v) => formatValue(Number(v), '') : undefined} />
+            <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={axisFormat} />
             <Tooltip isAnimationActive={false} content={<ChartTooltip formatLabel={formatX} formatValue={formatValue} />} />
-            {legendOn ? <Legend align="left" content={<ChartLegend align="left" />} /> : null}
+            {legendOn ? <Legend align="left" itemSorter={null} content={<ChartLegend align="left" />} /> : null}
             {series.map((s, i) => {
               const color = colors[i]!
               return (
@@ -334,6 +372,7 @@ export function BarChart<Row extends Record<string, unknown>>({
   xTickCount,
   formatX,
   formatValue,
+  formatAxis,
   tone = 'vivid',
   stacked = false,
   horizontal = false,
@@ -343,8 +382,9 @@ export function BarChart<Row extends Record<string, unknown>>({
 }: BarChartProps<Row>) {
   const figureRef = React.useRef<HTMLElement>(null)
   const scheme = useChartScheme(figureRef)
-  const colors = chartSeriesColors(series, scheme, tone)
+  const colors = chartSeriesColors(series, scheme, tone, useChartAccent(figureRef))
   const legendOn = showLegend ?? series.length > 1
+  const axisFormat = formatAxis ? (v: unknown) => formatAxis(Number(v)) : formatValue ? (v: unknown) => formatValue(Number(v), '') : undefined
   const ticks = !horizontal && xTickCount !== undefined && xTickCount > 0 && data.length > xTickCount ? selectEvenlySpacedItems(data, xTickCount).map((row) => row[xKey] as string | number) : undefined
   const rows = data as Row[]
 
@@ -355,17 +395,17 @@ export function BarChart<Row extends Record<string, unknown>>({
           <CartesianGrid vertical={horizontal} horizontal={!horizontal} stroke="var(--line-subtle)" />
           {horizontal ? (
             <>
-              <XAxis type="number" tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={formatValue ? (v) => formatValue(Number(v), '') : undefined} />
-              <YAxis type="category" dataKey={xKey as string} tick={AXIS_TICK} tickLine={false} axisLine={false} width={96} tickFormatter={formatX ? (v) => formatX(v) : undefined} />
+              <XAxis type="number" tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={axisFormat} />
+              <YAxis type="category" dataKey={xKey as string} tick={AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={formatX ? (v) => formatX(v) : undefined} />
             </>
           ) : (
             <>
               <XAxis dataKey={xKey as string} ticks={ticks} tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={formatX ? (v) => formatX(v) : undefined} />
-              <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} width={52} tickFormatter={formatValue ? (v) => formatValue(Number(v), '') : undefined} />
+              <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={axisFormat} />
             </>
           )}
           <Tooltip isAnimationActive={false} content={<ChartTooltip formatLabel={formatX} formatValue={formatValue} />} cursor={{ fill: 'var(--line-subtle)' }} />
-          {legendOn ? <Legend align="left" content={<ChartLegend align="left" />} /> : null}
+          {legendOn ? <Legend align="left" itemSorter={null} content={<ChartLegend align="left" />} /> : null}
           {series.map((s, i) => (
             <Bar
               key={s.key}
@@ -396,6 +436,10 @@ export type PieChartProps = {
   data: readonly PieSlice[]
   /** Render as a ring with an open centre. Default true. */
   donut?: boolean | undefined
+  /** Primary figure drawn in the open centre of a `donut` (a total). */
+  centerValue?: string | number | undefined
+  /** Supporting label under `centerValue`. */
+  centerLabel?: string | undefined
   formatValue?: ((value: number, name: string) => string) | undefined
   tone?: TonePreset | undefined
   showLegend?: boolean | undefined
@@ -404,16 +448,18 @@ export type PieChartProps = {
 }
 
 /** A pie or donut chart with `hueScale` slice colours, raised tooltip and R10 dot legend. */
-export function PieChart({ 'aria-label': ariaLabel, data, donut = true, formatValue, tone = 'vivid', showLegend = true, height = 240, className }: PieChartProps) {
+export function PieChart({ 'aria-label': ariaLabel, data, donut = true, centerValue, centerLabel, formatValue, tone = 'vivid', showLegend = true, height = 240, className }: PieChartProps) {
   const figureRef = React.useRef<HTMLElement>(null)
   const scheme = useChartScheme(figureRef)
-  const colors = chartSeriesColors(data, scheme, tone)
+  const colors = chartSeriesColors(data, scheme, tone, useChartAccent(figureRef))
   const slices = data as PieSlice[]
 
   return (
     <ChartFrame figureRef={figureRef} label={ariaLabel} seriesCount={1} pointCount={data.length} height={height} empty={data.length === 0} className={className}>
-      <ResponsiveContainer width="100%" height={height} initialDimension={{ width: 320, height }}>
-        <RechartsPieChart>
+      <div className="flex size-full flex-col">
+        <div className="relative min-h-0 flex-1">
+          <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height: showLegend ? Math.max(120, height - 32) : height }}>
+            <RechartsPieChart>
           <Pie
             data={slices}
             dataKey="value"
@@ -429,9 +475,17 @@ export function PieChart({ 'aria-label': ariaLabel, data, donut = true, formatVa
             ))}
           </Pie>
           <Tooltip isAnimationActive={false} content={<ChartTooltip nameFromPayload formatValue={formatValue} />} />
-          {showLegend ? <Legend align="center" content={<ChartLegend align="center" />} /> : null}
-        </RechartsPieChart>
-      </ResponsiveContainer>
+            </RechartsPieChart>
+          </ResponsiveContainer>
+          {donut && (centerValue !== undefined || centerLabel !== undefined) ? (
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+              {centerValue !== undefined ? <span className="text-xl font-semibold text-ink tabular-nums">{centerValue}</span> : null}
+              {centerLabel !== undefined ? <span className="text-2xs text-ink-mute">{centerLabel}</span> : null}
+            </div>
+          ) : null}
+        </div>
+        {showLegend ? <ChartLegend align="center" payload={slices.map((slice, index) => ({ value: slice.name, color: colors[index]! }))} /> : null}
+      </div>
     </ChartFrame>
   )
 }
@@ -474,7 +528,7 @@ export function RadialGauge({
 }: RadialGaugeProps) {
   const figureRef = React.useRef<HTMLElement>(null)
   const scheme = useChartScheme(figureRef)
-  const colors = chartSeriesColors(data, scheme, tone)
+  const colors = chartSeriesColors(data, scheme, tone, useChartAccent(figureRef))
   const top = Number.isFinite(max) && max > 0 ? max : 100
   const items = data.map((item, index) => ({ ...item, fill: colors[index]! }))
 

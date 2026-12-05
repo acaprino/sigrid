@@ -28,7 +28,7 @@ import { COARSE, NARROW, useMedia } from '../internal/media'
 import { cn } from '../lib/utils'
 import { Button } from '../primitives/button'
 import { ToggleGroup, ToggleGroupItem } from '../primitives/toggle-group'
-import { useWords } from '../words'
+import { useLocale, useWords } from '../words'
 import {
   monthWeeks,
   normalizeScheduleEvent,
@@ -156,7 +156,7 @@ export type ScheduleProps<T extends ScheduleEvent = ScheduleEvent> = {
   actions?: React.ReactNode
   /** First day of the week: `1` Monday (default) or `0` Sunday. */
   weekStart?: 0 | 1 | undefined
-  /** BCP 47 locale for month, weekday and time labels. Absent: browser locale. */
+  /** BCP 47 locale for month, weekday and time labels. Absent: the app's (`WordsProvider locale`), else the browser's. */
   locale?: string | undefined
   /** First visible hour in Week and Day views (`0..23`). Default `0`. */
   startHour?: number | undefined
@@ -223,7 +223,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
   renderEvent,
   actions,
   weekStart = 1,
-  locale,
+  locale: ownLocale,
   startHour = 0,
   endHour = 24,
   scrollToHour = 8,
@@ -233,6 +233,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
   animated,
   className,
 }: ScheduleProps<T>) {
+  const locale = useLocale(ownLocale)
   const words = useWords().schedule
   const narrowWindow = useMedia(NARROW)
   const coarse = useMedia(COARSE)
