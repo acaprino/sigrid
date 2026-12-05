@@ -8511,20 +8511,25 @@
     },
     {
      "file": "src/components/input-group.tsx",
-     "about": "A one-line field with fixed parts inside it, before or after the text: words that are always there («https://»,\n«.com», a unit), an icon, or a small button that acts on what is written (copy it, show it, empty it). The whole is\none field: one border, one height and one focus ring, around the parts and the text together (R4: no border inside\na border). It takes the props of `Input` and has its look, so a `FormField` wires it as it wires an `Input`:\nthe `id`, the note and the invalid state go to the `<input>`. A press on a part that is not a button puts the\ncaret in the field, as a press on the field would.\nA button beside a field, with a border of its own («Subscribe» after an e-mail), is not this: it is an `Input` and\na `Button` in a `Cluster`.",
+     "about": "A one-line field with fixed parts inside it, before or after the text: words that are always there («https://»,\n«.com», a unit), an icon, or a small button that acts on what is written (copy it, show it, empty it). The whole is\none field: one border, one height and one focus ring, around the parts and the text together (R4: no border inside\na border). It takes the props of `Input` and has its look, so a `FormField` wires it as it wires an `Input`:\nthe `id`, the note and the invalid state go to the `<input>`. A press on a part that is not a button puts the\ncaret in the field, as a press on the field would.\nA choice among a few words inside the field (search in «Name» or in «Content») is `InputGroupPills`: the toolkit's\n`ToggleGroup` at the size of the group's buttons, with round ends. The parts of a side can also be given as a list\nof data (`InputGroupPart`), for a field whose buttons come from the app's state: the group draws a button for each\nentry with a `label`, and a track of pills for each entry with `pills`.\nA button beside a field, with a border of its own («Subscribe» after an e-mail), is not this: it is an `Input` and\na `Button` in a `Cluster`.",
      "components": [
       {
        "name": "InputGroup",
        "props": [
         {
          "name": "start",
-         "type": "React.ReactNode",
-         "doc": "What stands before the text: an `InputGroupText`, an `InputGroupButton`, or a few of them."
+         "type": "React.ReactNode | readonly InputGroupPart[]",
+         "doc": "What stands before the text: an `InputGroupText`, an `InputGroupButton`, an `InputGroupPills`, a few of them, or a list of `InputGroupPart`."
         },
         {
          "name": "end",
-         "type": "React.ReactNode",
+         "type": "React.ReactNode | readonly InputGroupPart[]",
          "doc": "What stands after the text: the same parts."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "The pill of a list's `pills` slides to the new choice and the hints of its icon buttons fade in (off by default, never with prefers-reduced-motion)."
         },
         {
          "name": "variant",
@@ -8563,6 +8568,40 @@
        "passesOn": true
       },
       {
+       "name": "InputGroupPills",
+       "doc": "A choice among a few words inside the field: the `ToggleGroup` with round ends, as tall as the group's buttons. One tab stop, the arrows move, the chosen one stays pressed. It is off when its field is. Words only: an action with an icon is an `InputGroupButton` beside it.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true,
+         "doc": "Name of the choice for screen readers («Search in»)."
+        },
+        {
+         "name": "options",
+         "type": "readonly InputGroupPillOption<Value>[]",
+         "required": true,
+         "doc": "The choices in order: two to four short words."
+        },
+        {
+         "name": "value",
+         "type": "Value",
+         "required": true,
+         "doc": "The chosen value."
+        },
+        {
+         "name": "onValueChange",
+         "type": "(value: Value) => void",
+         "required": true
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "The pill slides to the new choice (off by default, never with prefers-reduced-motion)."
+        }
+       ]
+      },
+      {
        "name": "InputGroupText",
        "doc": "Words or an icon that are part of the field and are not pressed. Muted, in the field's own text size.",
        "props": [
@@ -8579,8 +8618,72 @@
        ]
       }
      ],
+     "types": [
+      {
+       "name": "InputGroupPart",
+       "doc": "A part of a field given as data. With `pills`: a single-choice track (`InputGroupPills`), named by `label`. Without: a button (`InputGroupButton`) that shows its `icon`, or its `label` when it has none. The value of a part's pills is a plain string: for a value with a type of its own, pass an `InputGroupPills`.",
+       "fields": [
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Name of the choice for screen readers («Search in»)."
+        },
+        {
+         "name": "pills",
+         "type": "readonly InputGroupPillOption<string>[]"
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "doc": "The chosen value."
+        },
+        {
+         "name": "onValueChange",
+         "type": "(value: string) => void"
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "pressed",
+         "type": "boolean",
+         "doc": "A switch: on or off. Absent: a plain action."
+        },
+        {
+         "name": "onPress",
+         "type": "(() => void)"
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "InputGroupPillOption",
+       "parameters": [
+        "Value extends string = string"
+       ],
+       "doc": "One choice of an `InputGroupPills`.",
+       "fields": [
+        {
+         "name": "value",
+         "type": "Value",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "A short word («Name»)."
+        }
+       ]
+      }
+     ],
      "also": [
       "InputGroupButtonProps",
+      "InputGroupPillsProps",
       "InputGroupProps",
       "InputGroupTextProps"
      ]
