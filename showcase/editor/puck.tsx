@@ -393,6 +393,8 @@ export function CanvasDocument({ children, document: doc }: { children: React.Re
     // canvas as they change, and the editor has another theme (the gray baseline) than the app.
     applyLook(doc.body, look)
     if (env.touch) applyDensity(doc.body, touchDensity(look.density))
+    // The text of a finger, which theme.css gives by itself with a coarse pointer.
+    doc.body.toggleAttribute('data-touch-text', env.touch)
   }, [doc, look, env.touch])
   React.useLayoutEffect(() => {
     if (!doc) return

@@ -309,7 +309,8 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
 - Sides are logical: `ps-`, `pe-`, `ms-`, `me-`, `start-`, `end-`, `text-start`, `border-s`, never `pl-`, `mr-`,
   `left-`, `text-left`, so a language written from the right mirrors by itself. A physical side only where the side
   is the meaning.
-- With a finger every control and row is at least 44px and every text field steps up to 16px so iOS never zooms: the
+- With a finger every control and row is at least 44px, the text of a row, a button and a paragraph steps up to 16px
+  (the line under a title to 14px) and every text field is 16px so iOS never zooms: the
   toolkit's components do it by themselves; a part added to the toolkit does it with `pointer-coarse:min-h-11` and
   `FIELD_TEXT` (`pointer-coarse:text-base`). Solid fills press with opaque tokens (`active:bg-accent-active`,
   `active:bg-destructive-active`, `active:bg-accent-mark-active`), never `active:opacity-*` or `/80` alpha fades.

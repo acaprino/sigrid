@@ -29,8 +29,11 @@ change that. It makes it stricter, because there is room for one thing.
    hint will explain it.
 5. **Undo, do not ask.** A finger slips. An action that can be taken back is done at once, and the notice that says so
    carries Undo (R12). Only what cannot be undone asks first.
-6. **Nothing shrinks.** The text sizes are the ones of the wide window, a field steps up to 16px on a coarse pointer so
-   iOS WKWebView and Safari never zoom on focus, and every control and row is at least 44px at every density.
+6. **What is read grows, nothing shrinks.** With a finger the text of a row, a button, a menu and a paragraph steps up
+   from 14px to 16px, and the line under a title from 13px to 14px: a phone is held further than a mouse is worked,
+   and a row at 14px reads as a desktop page made small. Labels, counts, the words of the tabs and the titles keep
+   their size. A field is 16px too, so iOS WKWebView and Safari never zoom on focus, and every control and row is at
+   least 44px at every density.
 7. **Controls stay where they are.** A control that is on every page, or in every state of a page, never changes place:
    the bar at the foot and its plus, the tools of the bar at the head, a two-state switch (it stays where it is in both
    states), the checkbox and the menu of a row. A tool that one view lacks leaves its place empty; it does not shift the
@@ -58,7 +61,7 @@ change that. It makes it stricter, because there is room for one thing.
 | Name | Media query | In code | Decides |
 |---|---|---|---|
 | Narrow | `(width < 860px)` | `NARROW`, `useMedia(NARROW)`, the `md` breakpoint | The place of the notices, drawer fallback outside a frame |
-| Coarse | `(pointer: coarse)` | `COARSE`, `useMedia(COARSE)`, the `pointer-coarse:` variant | The 44px sizes and 16px fields (no iOS zoom), on a tablet too |
+| Coarse | `(pointer: coarse)` | `COARSE`, `useMedia(COARSE)`, the `pointer-coarse:` variant | The 44px sizes, the 16px text and fields (no iOS zoom), on a tablet too |
 | Phone | both | `usePhone()`, `max-md:pointer-coarse:` | The hidden key hints, pickers as bottom sheets |
 | Short | `(height < 500px)` | `SHORT`, `useMedia(SHORT)`, the `short:` variant | A phone lying down, a window shrunk in height: the bottom bar is 44px, a view's word goes beside its icon |
 
@@ -71,6 +74,7 @@ height is what the person sees (`--app-height`), measured by the frame itself: s
 | What | On a phone | Where |
 |---|---|---|
 | Controls and rows | At least 44px tall with a coarse pointer, at every density. A density that asks for more gets more | `--touch-target`, `TOUCH_TARGET`, `theme.css` |
+| Text | With a coarse pointer the two sizes that are read step up: `text-sm` from 14px to 16px/24px (rows, buttons, menus, paragraphs) and `text-xs` from 13px to 14px/20px (the line under a title). `text-2xs` (labels, counts, the words of the tabs) and the titles stay. The tokens change, so every part follows and an app writes nothing | `theme.css`, «The text of a finger» |
 | Fields | 44px tall and 16px text with a coarse pointer (`FIELD_HEIGHT`, `pointer-coarse:text-base`), so heights stay uniform and iOS WKWebView/Safari never zooms on focus while desktop windows keep 14px | `FIELD_HEIGHT`, `FIELD_TEXT`, `Input`, `Textarea`, `Select`, `SearchableSelect`, `Combobox`, `ChipsInput`, `CommandPalette`, `RichTextField`, date fields |
 | Press | Instant touchdown response on every control and row using opaque pressed tokens (`accent-active`, `accent-mark-active`, `destructive-active`), `touch-action: manipulation` and `-webkit-touch-callout: none` | `theme.css`, `theme-engine.ts`, all primitives/components/layout/assemblies |
 | Edge swipe | `NavPages` leading-edge swipe and `SheetPile` swipe track the finger 1:1, fire a `detent` at threshold, and settle smoothly on the calm spring if cancelled | `NavPages`, `SheetPile`, `useSwipePages`, `ItemRow swipe` |
@@ -99,7 +103,7 @@ Measured on a phone 390px wide, at normal density (the showcase, in the browser'
 | Title bar | 60px (a 44px control and 8px above and below) |
 | Bottom bar | 49px (48px and its line); the label of a tab is 12px, under a 16px icon |
 | A row of one line | 44px |
-| A row of two lines | 50px (14px title, 13px line under it) |
+| A row of two lines | 56px (16px title, 14px line under it) |
 | A button, a field, a segment | 44px; the text of a field is 16px |
 | Status strip (`footer`) | 44px |
 | The protagonist (`ProgressRing size="lg"`, `Metric size="lg"`) | A 40px figure; the ring is 160px across |

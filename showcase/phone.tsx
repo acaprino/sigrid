@@ -14,7 +14,8 @@
 // - what follows the screen and the pointer (`(pointer: coarse)`, `(width < 860px)`): the 44px sizes, the 16px fields,
 //   the hidden key hints, the date card as a sheet. A media query cannot be set on one element, so the frame is drawn
 //   with the touch density (`touchDensity`: the same floor theme.css applies with a finger), and the rest shows when
-//   the showcase is opened on a phone, or in the browser's device mode.
+//   the showcase is opened on a phone, or in the browser's device mode. The text of a finger (16px rows) is drawn the
+//   same way: the frame carries `data-touch-text`, which takes the step theme.css takes with a coarse pointer.
 // The overlays of the frame (the capture sheet, the drawer) mount into a layer of the frame, so they open inside it.
 import * as React from 'react'
 import { ChevronLeft, ChevronRight, Plus } from '../src/internal/SigridIcons'
@@ -483,7 +484,7 @@ export function PhoneLayouts({ animated, density }: { animated: boolean; density
         <span className="font-semibold text-ink">{LAYOUTS[layout].name}.</span> {LAYOUTS[layout].advice}
       </p>
       <div className="max-w-full overflow-x-auto p-1 pb-6">
-        <div ref={frame} data-sample="phone" data-layout={layout} data-density={touch.id} style={{ width: `${across}px`, height: `${high}px`, ...densityVariables(touch) }} className="relative flex max-w-full flex-col overflow-hidden rounded-lg shadow-lg">
+        <div ref={frame} data-sample="phone" data-layout={layout} data-density={touch.id} data-touch-text="" style={{ width: `${across}px`, height: `${high}px`, ...densityVariables(touch) }} className="relative flex max-w-full flex-col overflow-hidden rounded-lg shadow-lg">
           {/* The app, over the keyboard when it is open; the text size is a zoom of the app alone. */}
           <div className="relative min-h-0 flex-1">
             <div data-sample="phone-app" style={{ zoom: Number(zoom) / 100 }} className="absolute inset-0">

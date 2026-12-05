@@ -1437,7 +1437,7 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   which form of navigation, five screens to start from, narrow windows). Recommendations, not rules: the showcase
   shows each one live under «Layout patterns», in the Layouts chapter.
 - `docs/mobile.md`: the system on a phone. The idea (the same app in one column, one job on each screen, act at the
-  foot, undo and do not ask), what the toolkit does by itself (44px with a finger, 16px fields, the drawer, the date
+  foot, undo and do not ask), what the toolkit does by itself (44px with a finger, 16px text and fields, the drawer, the date
   card as a sheet…) with the measures at 390px, what an app adds (which navigation, the bar, actions, forms, sheets),
   seven layouts and their code. The showcase shows it under «On a phone» in each guide view, and as one small app in a
   frame as wide as a phone under «Phone layouts», in the Layouts chapter.

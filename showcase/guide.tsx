@@ -124,7 +124,7 @@ const PHONE_PRINCIPLES: readonly { icon: IconName; title: string; refs: string; 
   { icon: 'moveDown', title: 'Read at the head, act at the foot', refs: 'bottomBar, actions', text: 'The bar at the head says where the user is and the way back. The thumb reaches the foot: the views are tabs there, and so are the actions, the solid one last.' },
   { icon: 'tasks', title: 'State in sight, without a pointer', refs: 'R1, R5, R6', text: 'A finger has no hover, so nothing may live only under the pointer. The chosen row, the unread dot and the counts are always drawn. An icon nobody would guess keeps its word, since no hint will explain it.' },
   { icon: 'undo', title: 'Undo, do not ask', refs: 'R12', text: 'A finger slips. An action that can be taken back is done at once, and the notice that says so carries Undo. Only what cannot be undone asks first.' },
-  { icon: 'check', title: 'Nothing shrinks, nothing zooms', refs: 'R7', text: `The text sizes are the ones of the wide window, every field steps up to 16px on a coarse pointer so iOS never zooms, and every control and row is at least ${TOUCH_TARGET}px at every density.` },
+  { icon: 'check', title: 'What is read grows, nothing zooms', refs: 'R7', text: `With a finger the text of a row, a button and a paragraph steps up from 14px to 16px and the line under a title from 13px to 14px; labels, counts and titles keep their size. Every field is 16px too, so iOS never zooms, and every control and row is at least ${TOUCH_TARGET}px at every density.` },
   { icon: 'layout', title: 'Controls stay where they are', refs: 'absent, Page fit', text: 'From one page to the next, and between two states of one, the controls every page has never move: the bar at the foot, the tools of the bar, a two-state switch, which stays where it is in both states. A tool that a view lacks leaves its place empty. A control that jumps pulls the eye away.' },
   { icon: 'animations', title: 'Direct and native (the five tests)', refs: 'NavPages, Sheet, Tauri', text: 'Edge-swipe back and sheets track the thumb 1:1 and settle on a spring without jumping, tapping the active tab scrolls to top, every control reacts on touchdown with no callout or tap delay, and Tauri mobile wires haptics and hardware back.' },
 ]
@@ -343,6 +343,7 @@ function ChecklistCard({ icon, title, items }: { icon: IconName; title: string; 
 const PHONE_FACTS: readonly (readonly [string, React.ReactNode])[] = [
   ['A phone', <>Narrow and with a finger: <Code>{NARROW}</Code> and <Code>{COARSE}</Code>, together <Code>usePhone()</Code>. The frame is a measure of its own: AppShell reads its own width, not the screen's.</>],
   ['Controls and rows', `At least ${TOUCH_TARGET}px tall with a coarse pointer, at every density (the approved exception to R7). A density that asks for more gets more.`],
+  ['Text', 'With a coarse pointer the two sizes that are read step up: rows, buttons, menus and paragraphs from 14px to 16px, the line under a title from 13px to 14px. Labels, counts, the words of the tabs and the titles stay.'],
   ['Fields', 'Every input and picker rises to 44px and 16px text on a coarse pointer, so heights stay uniform and iOS never zooms on focus while desktop windows keep 14px.'],
   ['Press', 'Every control and row reacts on touchdown with opaque pressed colour tokens, no 300ms tap delay and no accidental iOS long-press callout.'],
   ['Edge swipe', 'NavPages and SheetPile follow the thumb 1:1, fire a detent at threshold, and settle smoothly on the calm spring if cancelled.'],
@@ -384,7 +385,7 @@ function TouchDemo() {
             <Cluster gap="md">{controls}</Cluster>
           </SurfaceCard>
         </div>
-        <div data-sample="pointer-coarse" data-density={TOUCH.id} style={densityVariables(TOUCH)}>
+        <div data-sample="pointer-coarse" data-density={TOUCH.id} data-touch-text="" style={densityVariables(TOUCH)}>
           <SurfaceCard pad="md" gap="sm">
             <Text variant="kicker">With a finger: {TOUCH_TARGET}px, whatever the size asked</Text>
             <Cluster gap="md">{controls}</Cluster>
