@@ -72,7 +72,7 @@ x-zsd:
       - "Toasts: inverted column (max 10, newest bottom, errors persist until closed)."
       - "Motion: named registry movements, Fluent 2 tweens, calm/lively springs, gesture/live-data only, works when off."
       - "Colours: engine only (Park/Radix 12-step target), with opaque pressed tokens (`primary-active`, `destructive-hover/active`)."
-      - "Coarse pointer: >=44px fields/pickers and rows, >=36px buttons in 44px target, body-lg fields, phone bottom-sheet pickers."
+      - "Coarse pointer: >=44px fields/pickers and rows, >=36px buttons in 44px target, body-lg text and fields, phone bottom-sheet pickers."
       - "R10 exception: colour picker uses 24px filled swatches."
       - "A part takes the colour the app gives it (`color`); absent, the theme's."
       - "Overlay dim backdrop: drop colour at 40%."
@@ -504,8 +504,8 @@ Engine provides eighteen user colours and eight label pairs, shown as `x-zsd.ico
 
 - `title-lg`, `title-md`, `title-sm`: Page, section and card titles.
 - `headline-md`: Dialog, sheet and empty-state titles.
-- `body-lg`: Coarse-pointer text fields (`pointer-coarse:text-base`) so iOS never zooms.
-- `body-md`: Body text, menu items and desktop fields.
+- `body-lg`: Coarse-pointer body text and fields (`pointer-coarse:text-base`), so iOS never zooms.
+- `body-md`: Body text, menu items and fields with a fine pointer.
 - `body-md-plex`: The same interface role in the bundled IBM Plex Sans, selected explicitly through `applyFont`.
 - `body-sm`: Dates and counts beside a title.
 - `reading`: Long text in `Prose` or article Markdown, in a `Column width="prose"`.
@@ -526,7 +526,7 @@ Spacing steps `xs` to `section`; controls `control-md` (dense `control-sm`, `con
 
 ### Responsive behavior
 
-Below `x-zsd.breakpoints.md` the sidebar is a drawer and pickers open as bottom sheets. Coarse pointers lift rows, fields and pickers to `touch-target`, keep `touch-target` hit areas, and set fields to `body-lg`. Controls react on touchdown without callout; active-tab taps scroll to top; phone hides key hints.
+Below `x-zsd.breakpoints.md` the sidebar is a drawer and pickers open as bottom sheets. Coarse pointers lift rows, fields and pickers to `touch-target`, keep `touch-target` hit areas, and set body text and fields to `body-lg`. Controls react on touchdown without callout; active-tab taps scroll to top; phone hides key hints.
 
 ## Elevation & Depth
 

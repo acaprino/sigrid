@@ -6,7 +6,7 @@
 import * as React from 'react'
 import { PortalContainerProvider } from '../src/index'
 import { Avatar, Button, Card, Column, Count, DropdownMenu, DropdownMenuContent, DropdownMenuHeader, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, Heading, Icon, Switch, Text, Tooltip, type IconName } from '../src/primitives'
-import { HubGrid, ItemList, ItemRow, OnThisPage, SettingRow } from '../src/components'
+import { DayStrip, HubGrid, ItemList, ItemRow, OnThisPage, SettingRow } from '../src/components'
 import {
   AppShell,
   BottomTab,
@@ -15,6 +15,7 @@ import {
   DrawerButton,
   NavItem,
   NavPages,
+  PageHead,
   PillBar,
   Rail,
   SheetPile,
@@ -261,6 +262,74 @@ export function ToolbarTabsSample() {
               </ToolbarTabs>
             </Toolbar>
           </div>
+        </div>
+      </Row>
+    </Section>
+  )
+}
+
+const SAMPLE_WEEK = [
+  { value: 'mon', label: 'Mon', note: '6 km', name: 'Monday, 6 kilometres' },
+  { value: 'tue', label: 'Tue', note: '11 km', name: 'Tuesday, 11 kilometres' },
+  { value: 'wed', label: 'Wed', note: '4 km', name: 'Wednesday, 4 kilometres', today: true },
+  { value: 'thu', label: 'Thu', note: '9 km', name: 'Thursday, 9 kilometres' },
+  { value: 'fri', label: 'Fri', note: 'rest', name: 'Friday, rest', disabled: true },
+  { value: 'sat', label: 'Sat', note: '14 km', name: 'Saturday, 14 kilometres' },
+  { value: 'sun', label: 'Sun', note: '7 km', name: 'Sunday, 7 kilometres' },
+]
+
+export function PageHeadSample() {
+  const [day, setDay] = React.useState('wed')
+  const [place, setPlace] = React.useState('inbox')
+  const items = NAV_PLACES.slice(0, 4)
+  const chosen = SAMPLE_WEEK.find((item) => item.value === day) ?? SAMPLE_WEEK[0]!
+  return (
+    <Section
+      id="page-head"
+      title="PageHead and DayStrip"
+      note="The head of a screen on a phone: its name, large, a quiet line under it, an action at the end of the title's line, and under them what belongs to the whole screen. It stands where the `TitleBar` does when the frame is narrow (`AppShell titleBar`, chosen with `useAppShell()`). `DayStrip` is a week in one row, one day chosen: a radio group, the arrows move the choice."
+    >
+      <Row label="in a phone frame">
+        <div data-sample="page-head" className="flex h-112 w-96 max-w-full flex-col overflow-hidden rounded-lg shadow-lg">
+          <AppShell
+            className="h-full"
+            contentLabel="Week of walks"
+            titleBar={
+              <PageHead level={2} title="Week of walks" description="2 – 8 November" end={<Button size="icon" aria-label="Add a walk"><Icon name="plus" /></Button>}>
+                <DayStrip aria-label="Day" items={SAMPLE_WEEK} value={day} onValueChange={setDay} />
+              </PageHead>
+            }
+            bottomBar={
+              <BottomTabs aria-label="Places" value={place} onValueChange={setPlace}>
+                {items.map((p) => (
+                  <BottomTab key={p.id} value={p.id} icon={<Icon name={p.icon} />}>
+                    {p.label}
+                  </BottomTab>
+                ))}
+              </BottomTabs>
+            }
+          >
+            <Column pad="lg" gap="md">
+              <ItemList aria-label={`Walks of ${chosen.name.split(',')[0]}`}>
+                <ItemRow title="Ridge path" description="Open ground, wind in the afternoon" meta={chosen.note} />
+                <ItemRow title="Back by the lake" description="Flat, in the shade after four" meta="3 km" />
+              </ItemList>
+            </Column>
+          </AppShell>
+        </div>
+      </Row>
+      <Row label="a title alone, and one with the way back">
+        <div className="flex w-96 max-w-full flex-col gap-3">
+          <div className="overflow-hidden rounded-lg shadow-sm"><PageHead level={2} title="Today" /></div>
+          <div className="overflow-hidden rounded-lg shadow-sm">
+            <PageHead level={2} title="Ridge path" description="11 km · 640 m of climb" start={<Button variant="ghost" size="icon" aria-label="Back to the week"><Icon name="back" /></Button>} />
+          </div>
+        </div>
+      </Row>
+      <Row label="the days alone: names only, and with a figure under each">
+        <div className="flex w-96 max-w-full flex-col gap-3">
+          <DayStrip aria-label="Day, names only" items={SAMPLE_WEEK.map(({ value, label, today }) => ({ value, label, today }))} value={day} onValueChange={setDay} />
+          <DayStrip aria-label="Day, with a figure" items={SAMPLE_WEEK} value={day} onValueChange={setDay} />
         </div>
       </Row>
     </Section>

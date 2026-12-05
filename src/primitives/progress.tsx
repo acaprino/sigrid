@@ -19,6 +19,8 @@
 // name or by its colour of the palette is drawn in its Vivid scale, any other `#rrggbb` as given.
 // It stays that colour when it is full: it says what is measured, not how the task went.
 // A failure is still red, and every state still says its word.
+// A large ring (`size="lg"`) is the one figure a screen is about (docs/mobile.md, «One thing is the largest»): what it
+// holds is at the display size, in the ink, with what it is under it. The smaller rings stand beside a name.
 // For screen readers: `role="progressbar"` named by the app, with `aria-valuenow` and, always, `aria-valuetext` («45%»,
 // «Complete»). The visible text repeats it and is hidden from them. A page that updates a value often should
 // announce the end and the failure only, in a live region of its own, not every percent.
@@ -135,26 +137,46 @@ function Progress({ size = "md", showValue, inline = false, color, className, ..
   )
 }
 
-export type ProgressRingProps = ProgressProps & {
+export type ProgressRingProps = Omit<ProgressProps, "size"> & {
+  /**
+   * `sm` (40px) and `md` (64px) stand beside a name. `lg` (160px) is the one figure a screen is about (docs/mobile.md,
+   * «One thing is the largest»): what it holds is drawn at the display size, in the ink. One on a screen.
+   */
+  size?: "sm" | "md" | "lg" | undefined
   /** What the ring holds, in place of the percent («16» for a countdown: pass the time left as the value and it empties). */
   children?: React.ReactNode
+  /** What the figure inside is («kcal left», «of 12 done»), under it, inside the ring. `lg` only: a smaller ring has no room for it. */
+  caption?: string | undefined
 }
 
+// The ring's box, the width of its line (in the 36 units of its drawing: about 4.5px at every size but the large one,
+// whose line is thinner for its size so the figure inside is what is read) and the text it holds.
+const RING = {
+  sm: { box: "size-10", stroke: 2.5, text: "text-2xs font-medium" },
+  md: { box: "size-16", stroke: 2.5, text: "text-sm font-medium" },
+  lg: { box: "size-40", stroke: 1.5, text: "text-4xl font-semibold" },
+} as const
+
 /** A ring that fills from the top, clockwise. With the value falling (the time left) it empties: a countdown. */
-function ProgressRing({ size = "md", showValue, children, color, className, ...props }: ProgressRingProps) {
+function ProgressRing({ size = "md", showValue, children, caption, color, className, ...props }: ProgressRingProps) {
   const p = useProgress(props)
   const c = ownColor(color, p.mood)
+  const ring = RING[size]
+  const large = size === "lg"
   const inside =
-    children ?? (p.mood === "complete" ? <CheckIcon aria-hidden="true" className="size-4" /> : p.mood === "error" ? <Icon name="error" /> : showValue && p.mood === "active" ? p.text : null)
+    children ?? (p.mood === "complete" ? <CheckIcon aria-hidden="true" className={large ? "size-10" : "size-4"} /> : p.mood === "error" ? <Icon name="error" className={large ? "size-10" : undefined} /> : (showValue || large) && p.mood === "active" ? p.text : null)
+  // What a large ring holds is the figure of the screen: it is in the ink, and the mood is the ring's (and the check's, the X's).
+  const ink = large && (children != null || p.mood === "active") ? "text-ink" : c.own ? TEXT.active : TEXT[p.mood]
   return (
-    <div data-slot="progress-ring" data-state={p.mood} {...c.attrs} className={cn("inline-flex flex-col items-center gap-1.5", className)}>
-      <div {...p.aria} aria-label={props["aria-label"]} className={cn("relative flex items-center justify-center", size === "sm" ? "size-10" : "size-16")}>
+    <div data-slot="progress-ring" data-size={size} data-state={p.mood} {...c.attrs} className={cn("inline-flex flex-col items-center gap-1.5", className)}>
+      <div {...p.aria} aria-label={props["aria-label"]} className={cn("relative flex items-center justify-center", ring.box)}>
         <svg viewBox="0 0 36 36" aria-hidden="true" className="size-full -rotate-90">
-          <circle data-slot="progress-ring-track" cx="18" cy="18" r="16" fill="none" strokeWidth="2.5" className="stroke-ink/10" />
-          <circle data-slot="progress-ring-range" cx="18" cy="18" r="16" fill="none" strokeWidth="2.5" pathLength={100} strokeDasharray={`${p.fraction * 100} 100`} strokeLinecap={p.fraction > 0 ? "round" : "butt"} className={c.own ? OWN_STROKE : STROKE[p.mood]} />
+          <circle data-slot="progress-ring-track" cx="18" cy="18" r="16" fill="none" strokeWidth={ring.stroke} className="stroke-ink/10" />
+          <circle data-slot="progress-ring-range" cx="18" cy="18" r="16" fill="none" strokeWidth={ring.stroke} pathLength={100} strokeDasharray={`${p.fraction * 100} 100`} strokeLinecap={p.fraction > 0 ? "round" : "butt"} className={c.own ? OWN_STROKE : STROKE[p.mood]} />
         </svg>
-        <span aria-hidden="true" className={cn("absolute font-medium tabular-nums", c.own ? TEXT.active : TEXT[p.mood], size === "sm" ? "text-2xs" : "text-sm")}>
+        <span aria-hidden="true" className={cn("absolute flex max-w-full flex-col items-center tabular-nums", ring.text, ink, large && "px-4 text-center")}>
           {inside}
+          {large && caption ? <span data-slot="progress-ring-caption" className="text-xs leading-4 font-normal tracking-normal text-ink-mute">{caption}</span> : null}
         </span>
       </div>
       {p.mood !== "active" ? <Text mood={p.mood} own={c.own}>{p.text}</Text> : null}

@@ -50,7 +50,7 @@ through `Icon`), the same in every app, and the user does not choose another.
 | Which icon matches a meaning | `npx --no sigrid-catalog --search-icons "scontrino"` searches registered icons and standalone SVGs. Add `--json` for results with `kind` equal to `icon` or `svg`. The showcase's SigridIcons page has previews and copy buttons. |
 | A new app, when there is none yet | `agents/starter`, the project `sigrid-new` writes («Start a new app», below) |
 | The look of an app: its colours, its type, its density, its motion, its sounds | «The look of an app», below |
-| A whole app in the frame, to start from | `agents/examples/tasks.tsx`, `agents/examples/mail.tsx`, `agents/examples/workspace.tsx` (the sheet frame), `agents/examples/notes.tsx` (the sheet frame with one top row and document tabs), `agents/examples/triage.tsx` (a screen that fits), `agents/examples/signup.tsx` (signing in or up, then a path of steps), `agents/examples/wallet.tsx` (one navigation on a computer and on a phone: a sidebar or a hub, and pages with the way back), `agents/examples/settings.tsx` (the person's choice of motion and sound, kept between visits) |
+| A whole app in the frame, to start from | `agents/examples/tasks.tsx`, `agents/examples/mail.tsx`, `agents/examples/workspace.tsx` (the sheet frame), `agents/examples/notes.tsx` (the sheet frame with one top row and document tabs), `agents/examples/triage.tsx` (a screen that fits), `agents/examples/signup.tsx` (signing in or up, then a path of steps), `agents/examples/wallet.tsx` (one navigation on a computer and on a phone: a sidebar or a hub, and pages with the way back), `agents/examples/plate.tsx` (a first screen with one protagonist: a large figure, its supporting facts, then a plain list; and a feed of cards with pictures on the quiet ground, each opening its page), `agents/examples/trails.tsx` (walks: a feed of cards with the picture over each and chips in the head of a phone screen, a week as a strip of days, a list with small pictures), `agents/examples/records.tsx` (records: a cover as wide as the screen with the player under it, a library with the cover before each name), `agents/examples/settings.tsx` (the person's choice of motion and sound, kept between visits) |
 | The rules (R1 to R14), the tokens and what each component looks like | `DESIGN.md` |
 | How to lay out a screen: the frame, its regions, five screens to start from | `docs/patterns.md` |
 | Defaults for loading, feedback, gestures, titles, verification codes and image previews | [Familiar interaction defaults](docs/patterns.md#familiar-interaction-defaults) |
@@ -212,7 +212,8 @@ timers or animations by hand:
   making all but one `outline` or `ghost`; never silence it with `data-primary-free`, which is for a gallery of buttons.
 - **Monotonic surface elevation, watched while you build (R4)**: elevation climbs in one direction only — sunken chrome
   (`paper-2`: sidebar, Kanban lanes, segment track, code blocks) → base page (`paper`) → raised cards (`raised`: `Card`,
-  `PreviewCard`, `Metric`) → `overlay` → `popover`. `Card` is always a single raised surface (`bg-raised shadow-xs`);
+  `PreviewCard`, `Metric`) → `overlay` → `popover`. A feed of cards may lie on the sunken ground instead of the page
+  (`AppShell ground="quiet"`): the ladder still climbs. `Card` is always a single raised surface (`bg-raised shadow-xs`);
   never place a sunken `bg-paper-2` tray, a quiet `Metric`, or another `Card` inside a raised card — separate internal
   sections with space (`Column`) or a hairline (`Separator`), and compose gallery/preview tiles with `PreviewCard` from
   `@acaprino/sigrid/components`. In dev, `window.__sigridSurfaces.conflicts()` detects inverted or nested surfaces and
@@ -235,6 +236,21 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
 
 - One solid primary button on a screen, and a solid red one only to delete. Every other action is `outline` or
   `ghost` (R3).
+- One protagonist on a screen: the figure or the title the screen is about, at the display size, first in the
+  content, with everything else at the size of a row. A screen of parts that are each correct and all the same size
+  (a title, three cards, two buttons) has nowhere for the eye to stop, and on a phone it is the first thing a person
+  feels. Use `ProgressRing size="lg"` for a figure with a target, `Metric size="lg"` for a figure alone, and put the
+  rest in a plain `ItemList` (`docs/mobile.md`, «The protagonist»; `agents/examples/plate.tsx`).
+- A feed of cards (a meal, a trip, an article each) is made of the card's own parts, never of a `Cluster` and a
+  `Heading` inside a bare `Card`: `media` is its picture (a `Picture`, to the card's edges, `mediaSide` `top` or
+  `start`), `title`, `description` and `end` its head, `onClick` or `href` the press of the whole card, and what it
+  holds a `DescriptionList values="end"`. The feed lies on `AppShell ground="quiet"`; a view of rows or figures keeps
+  the page (`docs/mobile.md`, «A feed of cards»; the plan of `agents/examples/plate.tsx`).
+- On a narrow frame (`useAppShell().sidebar === 'drawer'`) a screen begins with its own name: give `AppShell
+  titleBar` a `PageHead` (`title`, `description`, `end` for one or two actions, and under them what belongs to the
+  whole screen) in place of the `TitleBar` with `ToolbarBrand`, which stays on a wide frame. The days of a week to
+  choose from are a `DayStrip` (`items` with `label`, `note`, `today`), in that head on a phone (`docs/mobile.md`,
+  «The head of a screen»; `agents/examples/plate.tsx`).
 - The accent is for the primary action, add actions, the current selection, what is on (checkbox, radio, switch,
   slider), the icons of the main views, progress, today, unread and focus. Everything else stays neutral (R2).
 - A theme has a second colour, the spot, for what asks for attention now and is neither the action nor a status (what
@@ -304,7 +320,8 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
 - Sides are logical: `ps-`, `pe-`, `ms-`, `me-`, `start-`, `end-`, `text-start`, `border-s`, never `pl-`, `mr-`,
   `left-`, `text-left`, so a language written from the right mirrors by itself. A physical side only where the side
   is the meaning.
-- With a finger every control and row is at least 44px and every text field steps up to 16px so iOS never zooms: the
+- With a finger every control and row is at least 44px, the text of a row, a button and a paragraph steps up to 16px
+  (the line under a title to 14px) and every text field is 16px so iOS never zooms: the
   toolkit's components do it by themselves; a part added to the toolkit does it with `pointer-coarse:min-h-11` and
   `FIELD_TEXT` (`pointer-coarse:text-base`). Solid fills press with opaque tokens (`active:bg-accent-active`,
   `active:bg-destructive-active`, `active:bg-accent-mark-active`), never `active:opacity-*` or `/80` alpha fades.

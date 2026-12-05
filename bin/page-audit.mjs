@@ -80,6 +80,9 @@ export function auditPage(options) {
     'focus-card-title': { sizes: [27] },
     'focus-card': { sizes: [22], radii: [24] },
     'steady-label': { weights: [700] },
+    // The one figure a screen is about, at the display size (`ProgressRing size="lg"`, `Metric size="lg"`).
+    'progress-ring': { sizes: [40] },
+    metric: { sizes: [40] },
     button: { spaces: true },
     'agent-steering-now': { spaces: true },
     'treemap-tile': { styles: true, small: true },

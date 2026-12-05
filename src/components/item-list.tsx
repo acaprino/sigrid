@@ -548,8 +548,7 @@ const FACT_CONTROL = cn(
   FOCUS_RING,
 )
 
-// With a finger a row is read at the reading size (16px), and the lines under and beside its title one step under it (14px).
-const ROW_SHAPE = "relative flex min-h-(--row-height) w-full cursor-default items-center gap-3 rounded-md px-3 py-1.5 text-start text-sm text-ink-soft pointer-coarse:min-h-11 pointer-coarse:text-base"
+const ROW_SHAPE = "relative flex min-h-(--row-height) w-full cursor-default items-center gap-3 rounded-md px-3 py-1.5 text-start text-sm text-ink-soft pointer-coarse:min-h-11"
 const ROW_STATES = cn(ROW_CHOSEN, "disabled:pointer-events-none disabled:opacity-50", FOCUS_RING_INSET)
 // The one look of a row of things, shared with `Tree` (`lib/rows.ts`).
 const ROW = cn(ROW_SHAPE, ROW_HOVER, ROW_STATES)
@@ -560,7 +559,7 @@ const ROW_FOLLOWED = cn(ROW_SHAPE, ROW_HOVER_FOLLOWED, ROW_STATES)
 // `ROW_CHOSEN` (the tint, its ink, the accent bar at its start), said here by `data-current`: what is current is the
 // button inside, which says it with `aria-current`. The button takes the rest of the width with its own focus ring; the
 // 12px between the control and the words are the button's, so a press there opens the row.
-const ROW_BOX_SHAPE = "relative flex min-h-(--row-height) w-full cursor-default items-stretch rounded-md text-sm text-ink-soft pointer-coarse:min-h-11 pointer-coarse:text-base"
+const ROW_BOX_SHAPE = "relative flex min-h-(--row-height) w-full cursor-default items-stretch rounded-md text-sm text-ink-soft pointer-coarse:min-h-11"
 const ROW_BOX_CHOSEN =
   "data-current:bg-selected data-current:text-selected-ink data-current:before:absolute data-current:before:top-1/2 data-current:before:start-0 data-current:before:h-4 data-current:before:w-0.75 data-current:before:-translate-y-1/2 data-current:before:rounded-full data-current:before:bg-accent-mark data-current:before:content-['']"
 const ROW_BOX = cn(ROW_BOX_SHAPE, ROW_HOVER, ROW_BOX_CHOSEN)
@@ -810,7 +809,7 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
           {title}
         </span>
         {description ? (
-          <span data-slot="item-row-description" title={typeof description === "string" ? description : undefined} className={cn("truncate text-xs pointer-coarse:text-sm", quiet)}>
+          <span data-slot="item-row-description" title={typeof description === "string" ? description : undefined} className={cn("truncate text-xs", quiet)}>
             {description}
           </span>
         ) : null}
@@ -836,7 +835,7 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
         ) : null}
       </span>
       {meta ? (
-        <span data-slot="item-row-meta" className={cn("shrink-0 text-2xs tabular-nums pointer-coarse:text-sm", quiet)}>
+        <span data-slot="item-row-meta" className={cn("shrink-0 text-2xs tabular-nums", quiet)}>
           {meta}
         </span>
       ) : null}

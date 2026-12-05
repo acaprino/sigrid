@@ -384,7 +384,9 @@ function ToolbarTab({ value, icon, disabled, className, children }: ToolbarTabPr
     // the hairline of what lies beyond that edge (the sheet under the bar, the page above a bar at the foot).
     tabs?.edge === "top" ? TAB_BOLD_CLEAR_TOP : TAB_BOLD_CLEAR_BOTTOM,
     // Stacked, under 500px of height (a phone lying down) the word goes beside the icon: the bar stays 44px.
-    tabs?.layout === "stacked" ? "min-w-0 flex-1 flex-col justify-center gap-0.5 px-2 py-1.5 text-2xs short:flex-row short:gap-1.5 short:py-0" : cn("shrink-0 gap-2 px-3", tabs?.size === "sm" ? "text-2xs" : "text-sm"),
+    // The icon of a place at the foot is 20px, a step above the 16px of a tool: it is what the thumb aims at, and at
+    // 16px over a 12px word a bar of places reads as a row of small tools. Lying down it is a tool's size again.
+    tabs?.layout === "stacked" ? "min-w-0 flex-1 flex-col justify-center gap-0.5 px-2 py-1.5 text-2xs [&_svg]:size-5 short:flex-row short:gap-1.5 short:py-0 short:[&_svg]:size-4" : cn("shrink-0 gap-2 px-3", tabs?.size === "sm" ? "text-2xs" : "text-sm"),
   )
   const onSelect = () => {
     if (current) {

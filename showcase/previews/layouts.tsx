@@ -2,11 +2,12 @@
 import type { ReactNode } from 'react'
 import {
   AppShellContext, BottomTab, BottomTabs, DocumentTab, DocumentTabs, DrawerButton,
-  NavItem, NavList, NavPages, PillBar, Rail, SheetPile, Sidebar, SidebarAccount, SidebarGroup, SidebarRow,
+  NavItem, NavList, NavPages, PageHead, PillBar, Rail, SheetPile, Sidebar, SidebarAccount, SidebarGroup, SidebarRow,
   SplitPane, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarPager, ToolbarSpacer,
   ToolbarTab, ToolbarTabs, WindowControls,
 } from '../../src/layout'
 import { Card, Cluster, Column, Count, Heading, Icon, Text } from '../../src/primitives'
+import { DayStrip } from '../../src/components'
 import { DocumentMenus } from '../interaction-examples'
 
 const noop = () => {}
@@ -112,6 +113,13 @@ export const layoutPreviews = {
       <BottomTabs aria-label="Mailboxes" value="inbox" onValueChange={noop} scrollTopOnReselect={false}>
         {destinations.map(({ value, label, icon }) => <BottomTab key={value} value={value} icon={icon}>{label}</BottomTab>)}
       </BottomTabs>
+    </div>
+  ),
+  'page-head': (
+    <div className="w-full overflow-hidden rounded-lg">
+      <PageHead level={2} title="Week of walks" description="2 – 8 November">
+        <DayStrip aria-label="Day" value="tue" onValueChange={noop} items={[{ value: 'mon', label: 'Mon' }, { value: 'tue', label: 'Tue', today: true }, { value: 'wed', label: 'Wed' }, { value: 'thu', label: 'Thu' }, { value: 'fri', label: 'Fri' }]} />
+      </PageHead>
     </div>
   ),
   'document-tabs': (

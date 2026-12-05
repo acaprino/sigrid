@@ -30,6 +30,7 @@ import { NavPatterns } from './nav-patterns'
 import {
   AccountMenu,
   BottomTabsSample,
+  PageHeadSample,
   CommandPaletteSample,
   DrawerSample,
   HubGridSample,
@@ -54,6 +55,7 @@ import { CodeViews, Terminals } from './terminal-code'
 import { LayoutParts } from './layout-parts'
 import { HoverCardExample, MenubarExample, SearchableSelectExample } from './interaction-examples'
 import { DialogClose, DialogContent, DialogRoot, DialogTitle, DialogTrigger } from '../src/primitives'
+import { Grid, Picture } from '../src/primitives'
 import { SearchableSelect } from '../src/components'
 import { ArticleSample } from './reading'
 import { Workspaces } from './workspace'
@@ -886,6 +888,11 @@ function ProgressSection() {
         </Cell>
         <Cell label="Indeterminate">
           <ProgressRing aria-label="Ring, not known" value={null} />
+        </Cell>
+        <Cell label="Large: the one figure a screen is about, with what it is under it">
+          <ProgressRing aria-label="Energy eaten today" size="lg" value={747} max={2200} valueText="1,453 kcal left of 2,200" caption="kcal left">
+            1,453
+          </ProgressRing>
         </Cell>
       </Row>
       <Row label="Segments">
@@ -2891,6 +2898,25 @@ function Composition({ animated }: { animated: boolean }) {
           </Heading>
         </Column>
       </Row>
+      <Row label="a card of a feed: its picture, its head, the whole card pressed">
+        <Grid min="md" stretch={false}>
+          <SampleCard as="article" media={<Picture src={SAMPLE_PICTURE} alt="" ratio="wide" />} title="Lake at dawn" description="Two hours on foot from the hut, mostly flat" end={<Badge variant="secondary">6 km</Badge>} onClick={() => {}}>
+            <DescriptionList values="end" aria-label="The walk" items={[{ name: 'Climb', value: '180 m' }, { name: 'Time', value: '2 h 10' }]} />
+          </SampleCard>
+          <SampleCard as="article" media={<Picture src={SAMPLE_PICTURE} alt="" />} mediaSide="start" title="Ridge path" description="Open ground, wind in the afternoon" end={<Badge variant="secondary">11 km</Badge>} onClick={() => {}}>
+            <DescriptionList values="end" aria-label="The walk" items={[{ name: 'Climb', value: '640 m' }, { name: 'Time', value: '4 h 30' }]} />
+          </SampleCard>
+        </Grid>
+        <Column gap="sm">
+          <Cluster gap="sm" align="end">
+            <Picture src={SAMPLE_PICTURE} alt="" size="sm" />
+            <Picture src={SAMPLE_PICTURE} alt="" size="md" />
+            <Picture src={SAMPLE_PICTURE} alt="" size="lg" />
+            <Picture src={null} alt="No picture yet" size="lg" />
+          </Cluster>
+          <Text variant="caption">Picture: 40, 56 and 80px for a row, and its place with no file</Text>
+        </Column>
+      </Row>
       <Row label="dot and separator">
         <Column gap="sm">
           <Cluster gap="xs">
@@ -3955,6 +3981,8 @@ function AuthForms({ animated }: { animated: boolean }) {
 
 /** A picture drawn here, so the showcase needs no file: a ground, a sun and a hill, in the colours given. */
 const drawn = (ground: string, sun: string, hill: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><rect width="800" height="500" fill="${ground}"/><circle cx="600" cy="150" r="60" fill="${sun}"/><path d="M0 400 Q200 250 400 380 T800 340 V500 H0Z" fill="${hill}"/></svg>`)}`
+// design-check-ignore-next-line color-value: the colours of a sample picture, which are content
+const SAMPLE_PICTURE = drawn('#cfe3f3', '#f6d98a', '#5a856f')
 // design-check-ignore-next-line color-value: the colours of three sample pictures, which are content
 const PICTURES = [
   // design-check-ignore-next-line color-value: a sample picture
@@ -5143,6 +5171,7 @@ function ShowcaseShell({
     menubar: <MenubarExample animated={animated} />,
     'toolbar-tabs': <ToolbarTabsSample />,
     'bottom-tabs': <BottomTabsSample />,
+    'page-head': <PageHeadSample />,
     'nav-pages': <NavPagesSample animated={animated} />,
     'pill-bar': <PillBarSample animated={animated} />,
     'sheet-pile': <SheetPileSample animated={animated} />,

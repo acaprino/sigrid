@@ -155,6 +155,7 @@ export function Host({ app, device, host, animated, theme, look, address, densit
       data-device={device}
       data-host={host}
       data-density={measures.id}
+      data-touch-text={phone ? '' : undefined}
       style={{ ...densityVariables(measures) }}
       className={cn('relative flex w-full flex-col overflow-hidden rounded-lg bg-paper text-ink shadow-lg', phone ? 'h-190 max-w-97.5' : wide ? 'h-190 max-w-300' : 'h-160 max-w-260')}
     >

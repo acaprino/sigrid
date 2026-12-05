@@ -13,7 +13,8 @@
 // narrow window it is. Three steps, Imago's:
 // - 1000px or more: the inspector is docked at the end and pushes the content (or, with `inspectorAt="sidebar"`, beside
 //   the sidebar, before the content); under it, it covers the end of the content as a panel with no backdrop (the page
-//   beside it keeps working);
+//   beside it keeps working); under 620px, with the sidebar a drawer, it is a page that covers the frame, with the way
+//   back at the start of its head, and the buttons at the foot of the frame share its width (a phone);
 // - 850px or more: the sidebar is whole, or a rail if the user shrank it; from 620px to 850px it is the rail, whatever
 //   the user chose; under 620px it is out of the layout and opens as a drawer from a button of the title bar.
 // The steps are a recommendation, not a rule: an app with a narrower sidebar or a wider inspector passes its own
@@ -139,6 +140,11 @@ function entriesOf(region: HTMLElement): HTMLElement[] {
 }
 
 /** The widths, in px of the frame, at which the layout changes: the recommended ones, which an app can replace. */
+// The actions at the foot of a frame as narrow as a phone: the buttons share its width, so each is as wide as a thumb
+// and the solid one, last, is under it (docs/mobile.md, «Read at the head, act at the foot»). What is not a button
+// (a count, a word) keeps its width.
+const FOOT_OF_A_PHONE = "py-3 [&>[data-slot=button]]:min-w-0 [&>[data-slot=button]]:flex-1"
+
 export const APP_SHELL_STEPS = { inspector: 1000, sidebar: 850, rail: 620 } as const
 
 export type AppShellSteps = { readonly inspector: number; readonly sidebar: number; readonly rail: number }
@@ -195,7 +201,8 @@ export type AppShellProps = {
    * Under everything, across the whole window: the places of the app as tabs at the foot (`BottomTabs`, with a
    * `BottomTab` each; a bar that also holds a tool is a `Toolbar`, and the tabs in it `ToolbarTabs` with `edge="top"`
    * and `layout="stacked"`). Where the frame is the whole screen it keeps clear of the gesture bar, and its height
-   * (with the actions and the footer above it) is written to `--bottom-bar-room`.
+   * (with the actions and the footer above it) is written to `--bottom-bar-room`. A bar that draws nothing takes no
+   * room: a component that reads `useAppShell()` and returns null on a wide frame, where the places are in the sidebar.
    */
   bottomBar?: React.ReactNode
   /**
@@ -248,6 +255,13 @@ export type AppShellProps = {
   topActions?: React.ReactNode
   /** The app's own steps, all or some, in place of the recommended ones (`APP_SHELL_STEPS`); 0 switches a step off. */
   steps?: Partial<AppShellSteps> | undefined
+  /**
+   * What the content lies on. `paper` (the default) is the page: lists, text, forms. `quiet` is the sunken ground under
+   * a feed of cards (a `Card` for each thing, one under the other): the raised cards stand out from it by their fill,
+   * not only by their shadow, which is what tells them apart on a phone in daylight. On the quiet ground stand cards and
+   * the headings between them; a control with a sunken track of its own goes in a card or in a bar.
+   */
+  ground?: "paper" | "quiet" | undefined
   /** The name of the content for screen readers, and where the skip link goes. */
   contentLabel: string
   className?: string | undefined
@@ -289,7 +303,7 @@ const TOP_START_OWN = cn(
 /** Outside the one top row: the sidebar keeps its own button and head, and a strip of tabs its own look. */
 const NOT_UNIFIED: UnifiedShellState = { unifiedTop: false, collapsed: false, attachedTabs: false }
 
-function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "end", actions, footer, bottomBar, desktop = false, frame = "line", top = "bar", sidebarHead, sidebarCollapsed, onSidebarCollapsedChange, onSidebarOpen, sidebarResizable, sidebarWidth, defaultSidebarWidth, minSidebarWidth, maxSidebarWidth, onSidebarWidthChange, sidebarStorageKey, dragProps, windowControls, topActions, steps, contentLabel, className, children }: AppShellProps) {
+function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "end", actions, footer, bottomBar, desktop = false, frame = "line", top = "bar", sidebarHead, sidebarCollapsed, onSidebarCollapsedChange, onSidebarOpen, sidebarResizable, sidebarWidth, defaultSidebarWidth, minSidebarWidth, maxSidebarWidth, onSidebarWidthChange, sidebarStorageKey, dragProps, windowControls, topActions, steps, ground = "paper", contentLabel, className, children }: AppShellProps) {
   const words = useWords()
   const root = React.useRef<HTMLDivElement>(null)
   const content = React.useRef<HTMLElement>(null)
@@ -522,14 +536,14 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
           <div data-slot="app-shell-columns" className={cn("flex min-h-0 flex-1", inspectorFirst && "overflow-hidden")}>
             <InspectorAtContext.Provider value={inspectorFirst ? "sidebar" : "end"}>
               {inspectorFirst ? <React.Fragment key="inspector">{inspector}</React.Fragment> : null}
-              <main key="content" ref={content} id={id} tabIndex={-1} aria-label={contentLabel} data-slot="app-shell-content" className="relative min-w-0 flex-1 overflow-y-auto overscroll-contain scroll-py-1 outline-hidden">
+              <main key="content" ref={content} id={id} tabIndex={-1} aria-label={contentLabel} data-slot="app-shell-content" data-ground={ground === "quiet" ? "quiet" : undefined} className={cn("relative min-w-0 flex-1 overflow-y-auto overscroll-contain scroll-py-1 outline-hidden", ground === "quiet" && "bg-paper-2")}>
                 {children}
               </main>
               {inspectorFirst ? null : <React.Fragment key="inspector">{inspector}</React.Fragment>}
             </InspectorAtContext.Provider>
           </div>
           {actions ? (
-            <div ref={actionsBox} data-slot="app-shell-actions" className="flex shrink-0 items-center justify-end gap-2 border-t border-line px-4 py-2">
+            <div ref={actionsBox} data-slot="app-shell-actions" className={cn("flex shrink-0 items-center justify-end gap-2 border-t border-line px-4 py-2", layout.sidebar === "drawer" && FOOT_OF_A_PHONE)}>
               {actions}
             </div>
           ) : null}
@@ -541,7 +555,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
         </div>
       </div>
       {bottomBar ? (
-        <div ref={bar} data-slot="app-shell-bottom" className="flex min-h-12 shrink-0 items-stretch border-t border-line px-2 select-none short:min-h-11 data-screen:pb-(--safe-area-max-inset-bottom)">
+        <div ref={bar} data-slot="app-shell-bottom" className="flex min-h-12 shrink-0 items-stretch border-t border-line px-2 select-none empty:hidden short:min-h-11 data-screen:pb-(--safe-area-max-inset-bottom)">
           <ShellBottomBarContext.Provider value>{bottomBar}</ShellBottomBarContext.Provider>
         </div>
       ) : null}
@@ -682,7 +696,8 @@ export type InspectorProps = {
  * The details or the form of what is selected, at the end of the frame, or beside the sidebar where the frame asks for
  * it (`inspectorAt`). It is not modal: the rest of the window keeps
  * working beside it. Docked it is a column with a line at its inner edge (R4); in a frame under 1000px it is a raised
- * panel over the end of the content. Closed, the content takes its room.
+ * panel over the end of the content, and in one under 620px (a phone) a page that covers the frame, with the way back
+ * at the start of its head and the buttons of its `footer` sharing the width. Closed, the content takes its room.
  * A press outside it does not close it, and opening it does not move the focus (a selection opened it, not a request:
  * the person goes in with Tab, F6 or a press). Closed with the focus in it, it gives the focus back to what last had
  * it outside, or to the content when that is gone or hidden; closed with the focus elsewhere, it moves nothing. It
@@ -694,7 +709,10 @@ function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth =
   // Docked, it slides in from the edge it stands at and out to it when the app opens or closes it; never on load.
   const reveal = useRevealAfterMount(open)
   const at = React.useContext(InspectorAtContext)
-  const { inspector } = useAppShell()
+  const { inspector, sidebar } = useAppShell()
+  // In a frame as narrow as a phone (the sidebar a drawer) the inspector is a page: it covers the frame, with the way
+  // back at the start of its head. A panel three quarters of 390px leaves a strip of the list nobody can use.
+  const page = inspector === "drawer" && sidebar === "drawer"
   const shellResize = React.useContext(ShellResizeContext)
   const panelId = React.useId()
   const root = React.useRef<HTMLElement | null>(null)
@@ -809,7 +827,17 @@ function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth =
   })
   // Taken out of the page.
   React.useLayoutEffect(() => giveBack, [giveBack])
-  const heading = (
+  const heading = page ? (
+    // A page: the way back first, where a phone's own pages have it, then the name of what is shown.
+    <div data-slot="inspector-header" data-page="" className="flex min-h-(--row-height) shrink-0 items-center gap-1 border-b border-line ps-1 pe-4">
+      {onOpenChange ? (
+        <Button variant="ghost" size="icon" data-slot="inspector-close" aria-label={words.common.close} onClick={() => onOpenChange(false)} className={QUIET_ICON}>
+          <Icon name="back" className="rtl:-scale-x-100" />
+        </Button>
+      ) : null}
+      <h2 className={cn("min-w-0 flex-1 truncate text-base font-heading text-ink", !onOpenChange && "ps-3")}>{title}</h2>
+    </div>
+  ) : (
     <div data-slot="inspector-header" className="flex min-h-(--row-height) shrink-0 items-center gap-2 border-b border-line ps-4 pe-2">
       <h2 className="min-w-0 flex-1 truncate text-sm font-heading text-ink">{title}</h2>
       {onOpenChange ? (
@@ -825,7 +853,7 @@ function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth =
         {children}
       </div>
       {footer ? (
-        <div data-slot="inspector-footer" className="flex shrink-0 items-center justify-end gap-2 border-t border-line px-4 py-2">
+        <div data-slot="inspector-footer" className={cn("flex shrink-0 items-center justify-end gap-2 border-t border-line px-4 py-2", page && FOOT_OF_A_PHONE)}>
           {footer}
         </div>
       ) : null}
@@ -844,6 +872,7 @@ function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth =
         {/* Not the sheet's ways: the focus stays where it is on opening, and on closing the inspector gives it back itself (above). */}
         <SheetContent
           side="right"
+          cover={page}
           showCloseButton={false}
           animated={animated}
           initialFocus={false}

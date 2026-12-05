@@ -31,6 +31,8 @@ function Run() {
     if (!app) return
     applyLook(document.documentElement, app.look)
     if (touch) applyDensity(document.documentElement, touchDensity(app.look.density))
+    // The text of a finger, which theme.css gives by itself with a coarse pointer.
+    document.documentElement.toggleAttribute('data-touch-text', touch)
   }, [app])
   if (!app) {
     return (
