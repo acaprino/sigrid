@@ -39,7 +39,7 @@ export const PROTOTYPES = [
   { id: 'examples-leaf-notes', name: 'Leaf Notes', title: 'Leaf Notes · Notebook', icon: 'file', keywords: 'edit document archive' },
   { id: 'examples-almanac', name: 'Almanac', title: 'Almanac · Wiki', icon: 'globe', keywords: 'wiki article reading handbook docs knowledge base pages index footnotes' },
   { id: 'examples-field-studio', name: 'Field Studio', title: 'Field Studio · Signup', icon: 'account', keywords: 'account authentication onboarding wizard' },
-  { id: 'examples-plate', name: 'Plate', title: 'Plate · A day of meals', icon: 'meal', keywords: 'phone home protagonist hero ring figure meals diary stats plan feed cards picture photo media quiet ground' },
+  { id: 'examples-plate', name: 'Plate', title: 'Plate · A day of meals', icon: 'meal', keywords: 'phone home protagonist hero ring figure meals diary stats plan week days strip head large title feed cards picture photo media quiet ground' },
   { id: 'examples-pocket-ledger', name: 'Pocket Ledger', title: 'Pocket Ledger · Bills and payments', icon: 'structure', keywords: 'wallet bills payments receipt hub' },
 ] as const satisfies readonly { id: string; name: string; title: string; icon: IconName; keywords: string }[]
 
@@ -167,6 +167,7 @@ const GROUPS = {
       { id: 'nav-list', title: 'NavList', keywords: 'NavItem Count navigation pill' },
       { id: 'toolbar-tabs', title: 'ToolbarTabs', keywords: 'ToolbarTab views tabs bar footer navigation' },
       { id: 'bottom-tabs', title: 'BottomTabs', keywords: 'BottomTab bottomBar mobile foot tabs navigation' },
+      { id: 'page-head', title: 'PageHead and DayStrip', keywords: 'phone screen head large title mobile week days strip calendar radio titleBar' },
       { id: 'document-tabs', title: 'DocumentTabs', keywords: 'DocumentTab unified top sheet' },
       { id: 'nav-pages', title: 'NavPages', keywords: 'stack back trail drill down mobile navigation' },
       { id: 'pill-bar', title: 'PillBar', keywords: 'floating pill foot mobile flow steps navigation' },

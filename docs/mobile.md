@@ -87,6 +87,8 @@ height is what the person sees (`--app-height`), measured by the frame itself: s
 | Actions at the foot | Under 620px the buttons of `AppShell`'s `actions` and of an `Inspector`'s `footer` share the width of the frame, the solid one last | `AppShell`, `Inspector` |
 | A card of a feed | Its picture runs to its edges (`media`, over the rest or at the start for the whole height), its head is drawn by the card (`title` 16px semibold, `description` 12px, `end`), its text keeps the sizes of a pointer (14px, 13px), and with `onClick` or `href` the whole card is one press named by its title | `Card`, `Picture` |
 | The ground of a feed | `ground="quiet"` puts the content on the sunken ground, where raised cards stand out by their fill | `AppShell` |
+| The head of a screen | Where the frame is narrow the screen begins with its own name: an `h1` of 24px, semibold at least, a quiet line under it, one or two actions at the end of the title's line, and under them what belongs to the whole screen. No mark of the app, no breadcrumb and no hairline; it is the frame's title bar for F6 | `PageHead` |
+| The days of a week | Seven pills share the width in equal parts (45px each at 390px, 36px at 320px) and are 44px tall at least: the short name of the day (13px semibold) and a figure of that day under it (12px, five characters at most). The chosen day is filled in the primary colour, today carries a dot. Its text keeps these sizes with a finger | `DayStrip` |
 | Views at the foot | The icon of a tab is 20px over its 12px word (16px beside it on a short window) | `BottomTabs`, `ToolbarTab` |
 | Sheets | Real grabber handle (`touch-action: none`), 1:1 drag follow, calm spring settle on release without jumping, live backdrop progress fade, optional `snapPoints`, and `calc(var(--app-height) * 0.85)` cap | `Sheet`, `theme.css` |
 | Pickers | A full-width sheet at the foot of the screen, 85% of `--app-height` at most, with backdrop dismissal and room for the home indicator | `Select`, `SearchableSelect`, `DateField`, `DateRangeField`, `DateTimeField` |
@@ -202,7 +204,8 @@ A feed of cards:
 - The picture is a photograph, or a drawing with as much in it. A flat placeholder in every card makes the feed look
   unfinished however the rest is set.
 - What the thing holds is a `DescriptionList values="end"`: the names in the ink at the start, the amounts quieter at
-  the far edge, in figures that line up. Three or four lines; the rest is on the page the card opens.
+  the far edge, in figures that line up. A second figure of each line (`note`: the energy of an ingredient after its
+  weight) is a last column, smaller and quieter still. Three or four lines; the rest is on the page the card opens.
 - The whole card is pressed (`onClick` or `href`) and opens what it shows, as a page (`Inspector`, `NavPages`). The
   title is the button, so the card is one stop; a card that is pressed holds nothing else to press.
 - The feed lies on the quiet ground (`AppShell ground="quiet"`), so each card stands out by its fill and not only by
@@ -212,6 +215,29 @@ A feed of cards:
 - 16px between the cards and at the sides (`Column gap="lg" pad="lg"`). One column on a phone; `Grid` gives more on a
   wide window.
 - The plan of `agents/examples/plate.tsx` is a feed built this way, and a press on a meal opens its page.
+
+The head of a screen:
+
+- On a phone a screen begins with its own name, large: `PageHead` in `AppShell titleBar`. The bar of a window
+  (`TitleBar` with `ToolbarBrand`) says where one is inside an app among other windows; a phone shows one app, and
+  the mark of the app on every screen and a breadcrumb take the place of the one thing a person looks for first.
+- The app chooses between the two by the frame, not by the window: `useAppShell().sidebar === 'drawer'` is the
+  narrow frame, where the views are tabs at the foot. Keep the `TitleBar` on a wide frame.
+- `title` is the name of the place («Today», «Weekly plan»), not of the app. `description` is one quiet line: the
+  date, the dates of the week, a count. Both are short; the title is cut at one line.
+- `end` holds one or two actions on the screen, in the title's line: the app's solid action, a ghost icon button
+  that closes or opens a menu. `start` is the way back, on a screen one arrived at from another.
+- Under the title goes what belongs to the whole screen, as wide as the screen: a `DayStrip`, a `ToggleGroup fill`
+  between two views of the same thing, a row of two buttons with the solid one last. Two rows at most: the head does
+  not scroll away, and what is in it is taken from the content.
+- The head has the page's fill and no line under it. Over a list on the page it is the page's own beginning; over a
+  feed on the quiet ground (`ground="quiet"`) its fill tells it from the feed.
+- A week is a `DayStrip`: the seven days in one row, the chosen one filled, today with a dot, and under each name
+  a figure of that day when there is one worth comparing across the week (the energy planned, the distance, how
+  many). The content under it is the chosen day, which opens with its name as a heading (`Heading size="card"`) and
+  a quiet line. More than seven days, or a month, is a `Calendar`.
+- `agents/examples/plate.tsx` has both heads: the title bar in a window, and on a phone a head for each view, the
+  plan's with its two actions and the days of the week.
 
 Actions:
 
@@ -378,6 +404,10 @@ on the quiet fill, the cards raised with the smallest shadow (R4). A press on a 
 to the card's edge, the name, a quiet line, what it holds. A press on a card opens it as a page. The bars at the head
 and at the foot keep the page's fill, so the feed is told from them.
 
+**A week.** The head of the screen (`PageHead`) holds the name of the week, its dates, its one or two actions and
+the days in a row (`DayStrip`); under it the chosen day: its name, a quiet line of its totals, and its things as a
+feed of cards or a list. A press on another day changes what is under the head and nothing in it.
+
 **Settings page.** One column. Each choice is a row at least 48px tall with its name at the start and its control at
 the end; it takes effect at once, with no Save button, unless it can fail. The rest sits under Advanced (R13).
 
@@ -529,6 +559,8 @@ return <TaskRow task={task} swipe={phone ? { end: archive } : undefined} />
   same size, the screen has no protagonist. Make one thing the largest, or take parts away.
 - On a feed of cards: every card has its picture or none has, the titles are the largest text in their cards, and the
   feed is on the quiet ground. Squint: the cards are told from the ground and from each other.
+- Under 620px each screen begins with its name (`PageHead`), not with the app's mark and a breadcrumb, and the name
+  is the largest text in the head.
 - Every action has a way that needs no hover, no key and no swipe.
 - Pass the five native tests on device: (1) drag halfway back from the leading edge and release — follows the thumb 1:1
   and settles smoothly; (2) scroll a list and tap the active tab — scrolls back to the top; (3) pull a bottom sheet

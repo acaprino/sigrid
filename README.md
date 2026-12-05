@@ -595,6 +595,11 @@ the picture to the card's edges (`mediaSide="top"` or `"start"`), `title`, `desc
 `onClick` or `href` makes the whole card one press. The feed lies on the quiet ground (`AppShell ground="quiet"`), so
 the cards stand out by their fill: `docs/mobile.md`, «A feed of cards», and the plan of `agents/examples/plate.tsx`.
 
+On a phone a screen begins with its own name, large: `PageHead` stands in `AppShell titleBar` where the frame is
+narrow (`useAppShell().sidebar === 'drawer'`), with a quiet line under the title, an action at the end of its line
+and, under them, what belongs to the whole screen. `DayStrip` is a week in one row of pills, one day chosen, each
+with its short name and a figure of that day: `docs/mobile.md`, «The head of a screen».
+
 Each tone is said three ways, never by colour alone: its icon from Sigrid's set (`info`, `check`, `alert`, `error`), its
 colour from the theme engine's status tokens (the soft fill of `success`, `warning` or `destructive`; information has
 none and is never the accent, so it is the quiet fill, the ink at 6%), and a word that screen readers read before the
@@ -948,9 +953,9 @@ list below goes by what a part is for, and names parts of every level):
   the layout parts (`Column`, `Cluster`, `Split`, `Grid`, `Cell`, `Spacer`, `Section`, `ScrollArea`, `Page`, `Text`).
 - `/components`: `FormField`, `InputGroup*`, `SearchField`, `Combobox`, `Calendar`, `DateField` and its kin,
   `DurationField`, `ChipsInput`, `Swatches`, `CopyButton`, `Disclosure`, `Note`, `Empty`, `Steps`, `ItemList`/`ItemRow`,
-  `DescriptionList`, `SettingRow`, `OverflowList`, `FileDrop`, `Dialog`, `ConfirmDialog`, `ContextMenu`, `Toasts`, `InlineMarkdown`/`MarkdownBlocks`
+  `DescriptionList`, `DayStrip`, `SettingRow`, `OverflowList`, `FileDrop`, `Dialog`, `ConfirmDialog`, `ContextMenu`, `Toasts`, `InlineMarkdown`/`MarkdownBlocks`
   (with fenced code), and of a conversation `Message`, `Suggestions`, `Reasoning`, `ToolCall`.
-- `/layout`: `AppShell`, `Inspector`, `TitleBar`, `WindowControls`, `Toolbar*`, `Sidebar*`, `SidebarRow`, `SidebarAccount`,
+- `/layout`: `AppShell`, `Inspector`, `TitleBar`, `PageHead`, `WindowControls`, `Toolbar*`, `Sidebar*`, `SidebarRow`, `SidebarAccount`,
   `DrawerButton`, `NavList`/`NavItem`, `Panel`, `ContentSplit`, `SplitPane`.
 - `/assemblies`: `CommandPalette`, `CommandsProvider` and `KeyHints`, `useSchemeCommands`, `AuthForm`, `Wizard`,
   `Lightbox`, `Chat`, `Conversation`,

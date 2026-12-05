@@ -348,8 +348,10 @@
     --text-xs--line-height: calc(1.25 / 0.875);
   }
   /* A card with a head (the card of a feed) does not take the step: what is in it is glanced at among other cards,
-     and the page the card opens is where it is read. Its text keeps the sizes of a pointer, whatever is around it. */
-  [data-slot="card"][data-head] {
+     and the page the card opens is where it is read. Its text keeps the sizes of a pointer, whatever is around it.
+     So does a strip of days: seven names and seven figures share the width of a phone. */
+  [data-slot="card"][data-head],
+  [data-slot="day-strip"] {
     --text-sm: 0.875rem;
     --text-sm--line-height: calc(1.25 / 0.875);
     --text-xs: 0.8125rem;
@@ -399,6 +401,11 @@
 }
 [data-slot="title-bar"][data-size="compact"] {
   min-height: calc(var(--control-xs) + 0.25rem);
+}
+/* The head of a screen on a phone (src/layout/page-head.tsx) stands where the bar does and is the frame's bar for the
+   keyboard, with the page's own margin at its sides: its title starts where the content under it does. */
+[data-slot="title-bar"][data-head="page"] {
+  padding-inline: 1rem;
 }
 /* Under a theme with bold tabs (`data-tabs="bold"`) the bar is 2px taller (46px at compact density): the line of the
    chosen view stops 3px short of the bar's edge (toolbar.tsx), and the views keep their room above it. A compact bar

@@ -30,6 +30,7 @@ import { NavPatterns } from './nav-patterns'
 import {
   AccountMenu,
   BottomTabsSample,
+  PageHeadSample,
   CommandPaletteSample,
   DrawerSample,
   HubGridSample,
@@ -5170,6 +5171,7 @@ function ShowcaseShell({
     menubar: <MenubarExample animated={animated} />,
     'toolbar-tabs': <ToolbarTabsSample />,
     'bottom-tabs': <BottomTabsSample />,
+    'page-head': <PageHeadSample />,
     'nav-pages': <NavPagesSample animated={animated} />,
     'pill-bar': <PillBarSample animated={animated} />,
     'sheet-pile': <SheetPileSample animated={animated} />,

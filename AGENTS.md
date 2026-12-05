@@ -246,6 +246,11 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
   `start`), `title`, `description` and `end` its head, `onClick` or `href` the press of the whole card, and what it
   holds a `DescriptionList values="end"`. The feed lies on `AppShell ground="quiet"`; a view of rows or figures keeps
   the page (`docs/mobile.md`, «A feed of cards»; the plan of `agents/examples/plate.tsx`).
+- On a narrow frame (`useAppShell().sidebar === 'drawer'`) a screen begins with its own name: give `AppShell
+  titleBar` a `PageHead` (`title`, `description`, `end` for one or two actions, and under them what belongs to the
+  whole screen) in place of the `TitleBar` with `ToolbarBrand`, which stays on a wide frame. The days of a week to
+  choose from are a `DayStrip` (`items` with `label`, `note`, `today`), in that head on a phone (`docs/mobile.md`,
+  «The head of a screen»; `agents/examples/plate.tsx`).
 - The accent is for the primary action, add actions, the current selection, what is on (checkbox, radio, switch,
   slider), the icons of the main views, progress, today, unread and focus. Everything else stays neutral (R2).
 - A theme has a second colour, the spot, for what asks for attention now and is neither the action nor a status (what
