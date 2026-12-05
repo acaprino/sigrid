@@ -11,27 +11,43 @@ export function SaveExample() {
     try { return localStorage.getItem(key) ?? 'Workshop agenda' } catch { return 'Workshop agenda' }
   })
   const [state, setState] = useState<SaveStatusProps['state']>('saved')
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  useEffect(() => () => { if (timer.current !== null) clearTimeout(timer.current) }, [])
+  const currentDraft = useRef(draft)
+  const cancel = useRef<(() => void) | null>(null)
+  useEffect(() => () => cancel.current?.(), [])
   function save(fail = false) {
-    if (timer.current !== null) clearTimeout(timer.current)
+    if (cancel.current !== null) return Promise.reject(new Error('Save already in progress'))
+    const submitted = currentDraft.current
     setState('saving')
-    timer.current = setTimeout(() => {
-      timer.current = null
-      if (fail) { setState('failed'); return }
-      try { localStorage.setItem(key, draft); setState('saved') } catch { setState('failed') }
-    }, 350)
+    return new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        cancel.current = null
+        try {
+          if (fail) throw new Error('Simulated save failure')
+          localStorage.setItem(key, submitted)
+          setState(currentDraft.current === submitted ? 'saved' : 'unsaved')
+          resolve()
+        } catch (error) {
+          setState('failed')
+          reject(error)
+        }
+      }, 350)
+      cancel.current = () => {
+        clearTimeout(timer)
+        cancel.current = null
+        reject(new Error('Save canceled'))
+      }
+    })
   }
   return <Section id="save-status" title="Save status" note="Save a title on this device or simulate a failed write and retry it.">
     <Column gap="sm">
       <FormField label="Document title"><Input value={draft} onChange={(event) => {
-        if (timer.current !== null) clearTimeout(timer.current)
-        setDraft(event.target.value)
-        setState('unsaved')
+        currentDraft.current = event.currentTarget.value
+        setDraft(currentDraft.current)
+        if (cancel.current === null) setState('unsaved')
       }} /></FormField>
       <SaveStatus state={state} onRetry={() => save()} />
-      <Cluster><Button variant="outline" disabled={state === 'saving'} onClick={() => save()}>Save</Button>
-        <Button variant="ghost" disabled={state === 'saving'} onClick={() => save(true)}>Simulate save error</Button></Cluster>
+      <Cluster><Button variant="outline" loading={state === 'saving'} onAction={() => save()}>Save</Button>
+        <Button variant="ghost" disabled={state === 'saving'} onAction={() => save(true)}>Simulate save error</Button></Cluster>
     </Column>
   </Section>
 }

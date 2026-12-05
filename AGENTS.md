@@ -116,12 +116,17 @@ useCommand({ id: 'item.archive', label: 'Archive', keys: 'E', run: () => archive
 useInteractionUndo({
   onOffer: (entry) => setNotices((list) => [...list, { id: entry.id, text: entry.label, undo: { hint: entry.hint, onClick: entry.undo } }]),
   onConsumed: (entry) => setNotices((list) => list.filter((notice) => notice.id !== entry.id)),
+  onFailed: ({ id, label, hint, undo }) => setNotices((list) => [
+    ...list.filter((notice) => notice.id !== id),
+    { id, kind: 'error', text: `Could not undo “${label}”.`, undo: { label: 'Retry undo', hint, onClick: undo } },
+  ]),
 })
 // …and <Toasts items={notices} onDismiss={…} /> beside the frame
 ```
 
-A `Button onAction` that throws refuses the action (the control says so, and nothing is offered to undo). The
-starter's `App.tsx` has the whole of it running.
+Return the write's promise from `Button onAction` or the command's `run`. Throw, reject or return `false` when the
+write fails. On success Sigrid can show its confirmation and offer Undo. A failed undo stays available for another
+attempt. The starter's [`App.tsx`](agents/starter/src/App.tsx) wires up the notice and its retry action.
 
 ## How to build a screen
 
@@ -178,10 +183,9 @@ timers or animations by hand:
   `commit`, `reject`, `undo`, `cue`, `detent`) with the true `source` (`keyboard`, `palette`, `pointer`, `program`) and
   an auto-derived `tone`, and blocks duplicate triggers while an async action is busy. `FormField` error changes,
   `Slider` step/boundary moves and `SwipeDeck` threshold crossings emit `reject`/`detent`/`commit` automatically.
-- **Undo without toast boilerplate (R12)**: reversible actions attach `undo: { label, run }` to `useCommand` (or `Button onAction`) instead of
-  showing confirmation dialogs or building custom `Z` listeners. Sigrid renders no notices on its own: the app or shell
-  calls `useInteractionUndo` once to route commits with `undo` into `Toasts` (or its own notice stack), keep up to ten
-  entries in reverse time order, guard against double undo, and bind `Z` outside text fields and `ownKeysIn`.
+- **Undo (R12)**. Attach `undo: { label, run }` to `useCommand` or `Button onAction` for reversible actions. At the app
+  or shell root, connect `useInteractionUndo` to `Toasts` with `onOffer`, `onConsumed` and `onFailed`. The hook keeps
+  up to ten entries, leaves refused reversals available and binds `Z` outside text fields and `ownKeysIn`.
 - **Distant cues over prop drilling (`<Count cue>` and `useInteractionCue`)**: link an action to a distant counter or
   section by naming a `cue` on `useCommand` or `Button onAction` (or calling `useInteraction().cue(name)`), and pass
   `cue="archive"` directly to `<Count>` (or subscribe with `useInteractionCue(name, …)`). Repeated cues within
@@ -257,7 +261,8 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
   `Waveform`, `AudioPlayer`, `Dictation`, `Sparkline` and `Steps` take it), never through a class or a style.
 - Radii 2, 4 and 6px through the tokens (a theme may choose the rounder `soft` 4/6/10 or `round` 6/10/14); a 4px spacing grid; text sizes 12, 13, 14, 16, 18, 20 and 24px; weights
   400, 500 and 600; icons 16 or 14px (R7).
-- No gradient, no blur, no emoji in the interface, no decorative icon, no animation that loops. Glass is only a
+- Keep interface surfaces clear. Blur belongs inside `Thumbnail` image previews. No gradient, emoji in the interface,
+  decorative icon or looping animation. Glass is only a
   theme's `material: 'glass'` (the window's own material behind the page's ground), never drawn by a part.
 - Motion only after a gesture, or following live data the app shows (a `Count` with `rolling`, a `LevelMeter`, a live
   `Waveform`, the wave and the halo of a `Dictation`, the new rows of an animated `ItemList`), and only when the app turned it on (`animated`, or `MotionProvider`); never a

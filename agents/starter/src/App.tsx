@@ -95,6 +95,10 @@ function Screens() {
     group: 'Steps',
     onOffer: (entry) => setNotices((list) => [...list, { id: entry.id, text: entry.label, undo: { hint: entry.hint, onClick: entry.undo } }]),
     onConsumed: (entry) => dismiss(entry.id),
+    onFailed: ({ id, label, hint, undo }) => setNotices((list) => [
+      ...list.filter((notice) => notice.id !== id),
+      { id, kind: 'error', text: `Could not undo “${label}”.`, undo: { label: 'Retry undo', hint, onClick: undo } },
+    ]),
   })
 
   const screens: Record<Place, ReactNode> = {

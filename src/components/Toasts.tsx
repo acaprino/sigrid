@@ -15,7 +15,8 @@
 //   more pushes the oldest out from the top (Ark's `max` would keep the new one waiting instead) and the others move
 //   up one place. Ark's own layouts are not used (`overlap` off): its places follow its own list, which still holds a
 //   notice while it leaves, so the others would wait for it to be gone before closing the gap.
-// - the region is `role="status"` with `aria-relevant="additions"` and a name in English; a notice is not a `status`
+// - the region is `role="status"` and announces added notices and text updates such as a failure on an existing Undo;
+//   a notice is not a `status`
 //   with `tabIndex=0` of its own: no extra Tab stop per notice;
 // - the time is Ark's, but it starts over: while the pointer is on the column or focus is inside it no notice counts
 //   down (`duration` Infinity), and when it is left each one is rearmed from the start;
@@ -596,7 +597,7 @@ function Column({ items, max, inline, durationMs, onDismiss, motion }: { items: 
       toaster={store}
       role="status"
       aria-label={words.common.notices}
-      aria-relevant="additions"
+      aria-relevant="additions text"
       data-paused={paused || undefined}
       {...{ [TOASTS_ATTR]: '' }}
       onPointerEnter={(e) => {

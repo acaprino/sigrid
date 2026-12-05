@@ -32,7 +32,7 @@ of the suite look like the suite is somewhere else, and no law may be used to ta
   key is a 20px cap with a hairline, still beside its action and still read by its letter. No app draws one by hand.
 - **A fact by its form.** A level, a state or a kind is told by the form of its mark and by a word, never by a colour
   alone. A colour the person gave to a thing is an 8px dot (R10).
-- **Still.** No blur, no gradient, no glow, nothing that loops; glass is the window's own, a theme's `material`. Motion answers a gesture, is short, and can be off.
+- **Still.** Interface surfaces stay clear, with the window's own glass available through a theme's `material`. `Thumbnail` can blur a small image preview inside its frame. Avoid gradients, glows and loops. Motion answers a gesture, is short, and can be off.
 - **Direct and physical.** In a native desktop or mobile window, gestures follow the finger 1:1 (`NavPages` edge swipe, `Sheet`, `SheetPile`, `ItemRow swipe`) and settle on a calm spring when released, controls answer on touchdown with opaque pressed colour tokens and zero tap delay, active-tab re-taps scroll to top, and touch fields stay at 16px so iOS never zooms.
 
 A change that makes a screen clearer and keeps these is right. A change that makes it look like another product's
