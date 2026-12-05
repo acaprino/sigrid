@@ -7,9 +7,9 @@
 //   under the pointer a row takes a share of that tint. The row of the headings takes none: it is not a row to choose.
 // - A column of numbers (`align="end"`) never wraps: a size is read on one line.
 // - A cell that takes the room the other columns leave (`grow`) cuts a one-line text in it instead of widening the table.
-// What a table does (sorting, filtering, choosing columns, drawing only the rows in sight) is not here: `DataTable`
-// (the `./table` entry of the package) does the first and the last on TanStack Table, and an app with a table of its
-// own drives it with the library it likes and draws it with these parts.
+// What a table does (sorting, filtering, setting its columns, drawing only the rows in sight) is not here: `DataTable`
+// (the `./table` entry of the package) sorts on TanStack Table, lets a person resize, hide and pin columns, and draws
+// only the rows in sight; an app with a table of its own drives it with the library it likes and draws it with these parts.
 import * as React from "react"
 import { cn } from "../lib/utils"
 import { FOCUS_RING_INSET } from "../lib/focus"

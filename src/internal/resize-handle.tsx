@@ -1,4 +1,5 @@
-// Shared resize handle and width state for docked panels (`Sidebar` and `Inspector`), matching `SplitPane`'s window
+// Shared resize handle and width state for docked panels (`Sidebar` and `Inspector`) and for the columns of a
+// `DataTable` (the handle alone, with the table's own state), matching `SplitPane`'s window
 // splitter behaviour: pointer drag with capture, keyboard arrows (16px; Shift 64px; Home/End; RTL-aware), double-click
 // reset to default, controlled or `localStorage`-persisted width, and a zero-layout-width overlay hit strip.
 import * as React from "react"
@@ -57,6 +58,8 @@ export type ResizableWidthState = {
   readonly startDrag: () => number
   readonly moveDrag: (next: number) => void
   readonly endDrag: (origin: number) => void
+  /** The drag was taken away (`pointercancel`): the width goes back to the one it began from, and nothing is kept. */
+  readonly cancelDrag: () => void
   readonly stepTo: (next: number) => void
   readonly reset: () => void
 }
@@ -124,6 +127,11 @@ export function useResizableWidth({ width, defaultWidth, fallbackWidth, minWidth
     if (final !== null && final !== origin) commit(final)
   }
 
+  const cancelDrag = () => {
+    dragRef.current = null
+    setDrag(null)
+  }
+
   const stepTo = (next: number) => {
     const clamped = Math.round(clamp(next))
     if (clamped !== current) commit(clamped)
@@ -136,7 +144,7 @@ export function useResizableWidth({ width, defaultWidth, fallbackWidth, minWidth
     commit(null)
   }
 
-  return { current, min, max, auto, measured, dragging: drag !== null, clamp, startDrag, moveDrag, endDrag, stepTo, reset }
+  return { current, min, max, auto, measured, dragging: drag !== null, clamp, startDrag, moveDrag, endDrag, cancelDrag, stepTo, reset }
 }
 
 export type ResizeHandleProps = {
@@ -149,10 +157,12 @@ export type ResizeHandleProps = {
   /** `data-slot` attribute (`sidebar-resize` or `inspector-resize`). */
   slot: string
   state: ResizableWidthState
+  /** Classes over the handle's own: its place, where it is not the edge of a panel (the end of a table's heading, inside it). */
+  className?: string | undefined
 }
 
 /** Window splitter overlay strip along a panel's inner edge: invisible at rest, hairline on hover, accent while active. */
-export function ResizeHandle({ edge, label, controls, slot, state }: ResizeHandleProps) {
+export function ResizeHandle({ edge, label, controls, slot, state, className }: ResizeHandleProps) {
   const words = useWords()
   const handle = React.useRef<HTMLDivElement>(null)
   const press = React.useRef<{ x: number; size: number; id: number } | null>(null)
@@ -183,7 +193,8 @@ export function ResizeHandle({ edge, label, controls, slot, state }: ResizeHandl
     if (!from || from.id !== event.pointerId) return
     press.current = null
     event.currentTarget.releasePointerCapture?.(event.pointerId)
-    state.endDrag(from.size)
+    if (event.type === "pointercancel") state.cancelDrag()
+    else state.endDrag(from.size)
   }
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -223,6 +234,7 @@ export function ResizeHandle({ edge, label, controls, slot, state }: ResizeHandl
         "group absolute inset-y-0 z-20 w-2 cursor-col-resize touch-none select-none pointer-coarse:w-4",
         edge === "end" ? "end-0 translate-x-1/2 rtl:-translate-x-1/2" : "start-0 -translate-x-1/2 rtl:translate-x-1/2",
         FOCUS_RING_INSET,
+        className,
       )}
     >
       <span

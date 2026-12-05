@@ -46,19 +46,30 @@
 // - A row may have no check (`isSelected` gives `null`: a sub-heading that cannot be chosen) or a check that cannot be
 //   pressed now (`isDisabled`, `selectAllDisabled`: a blocked row, a job that holds the list). `fill` makes the box as tall
 //   as the place that holds it, so that the table is the content of a panel and its headings stay in sight.
-// An app that needs more of a table (filters, pinned columns, groups) drives TanStack Table itself and draws it with
-// `Table`, `TableRow` and `TableCell`: this component is the common case, not a wall around the library.
+// - The columns a person sets (`data-table-columns.tsx`). `resizable` puts a handle at the end of each heading: it is
+//   dragged, moved with the arrows (16px, 64px with Shift; Home and End for the least and the most) and pressed twice
+//   to fit the column to what it holds (a column that grows goes back to taking the rest). The first width set makes
+//   the table one laid out by its columns: each keeps its px, a cell cuts what does not fit on one line, and a table
+//   wider than its box scrolls sideways. `columnWidths` holds them when the app keeps them (to store them); an empty
+//   record is the table laid out by its content again. `hiddenColumns` takes columns out of sight (the rows are still
+//   sorted by one of them, if they were), and `DataTableColumnsMenu` is the menu of checks an app puts in its own bar.
+//   `pinFirst` keeps the first column, and the checks before it, in sight while the table scrolls sideways.
+// An app that needs more of a table (filters, columns the person moves, cells that are edited) drives TanStack Table
+// itself and draws it with `Table`, `TableRow` and `TableCell`: this component is the common case, not a wall around
+// the library.
 import * as React from 'react'
 import { createSortedRowModel, rowSortingFeature, tableFeatures, useTable, type RowData, type SortingState } from '@tanstack/react-table'
 import { defaultRangeExtractor, useVirtualizer, type Range } from '@tanstack/react-virtual'
 import { ArrowDown, ArrowUp } from '../internal/sigrid-icons'
 import { Icon } from '../icons'
+import { ResizeHandle, type ResizableWidthState } from '../internal/resize-handle'
 import { FOCUS_RING, FOCUS_RING_INSET } from '../lib/focus'
 import { useMergedRef } from '../lib/refs'
 import { cn } from '../lib/utils'
 import { useWords } from '../words'
 import { Checkbox } from '../primitives/checkbox'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type TableCellAlign } from '../primitives/table'
+import { clampWidth, columnLayout, columnName, releaseColumn, resizeColumn, sameWidths, widestOf, type ColumnWidths } from './data-table-columns'
 
 export type DataColumn<Row> = {
   id: string
@@ -80,6 +91,14 @@ export type DataColumn<Row> = {
   grow?: boolean | undefined
   /** Classes for the heading and the cells of the column: its width (`w-24`), no wrapping. */
   className?: string | undefined
+  /** The least the column is wide, in px: a table too narrow for it scrolls sideways. Absent: what it holds, and 64 once it has a width (`resizable`, `columnWidths`). */
+  minWidth?: number | undefined
+  /** The most the column is wide once it has a width, in px. Absent: 640, and for a column that grows the width of the table's box when that is more. */
+  maxWidth?: number | undefined
+  /** `false`: the column has no handle in a table that is `resizable`. */
+  resizable?: boolean | undefined
+  /** `false`: the column cannot be taken out of sight in `DataTableColumnsMenu`. For the column of the names. */
+  hideable?: boolean | undefined
 }
 
 /** The column the rows are sorted by, and the direction. Null: as they were given. */
@@ -143,6 +162,16 @@ export type DataTableProps<Row> = {
   groupCell?: ((row: Row) => React.ReactNode) | undefined
   /** A column of checks, to choose rows. */
   selection?: DataSelection<Row> | undefined
+  /** Each heading has a handle at its end that sets the width of its column: dragged, moved with the arrows, pressed twice to fit. */
+  resizable?: boolean | undefined
+  /** The widths of the columns in px, when the app keeps them; otherwise the table keeps its own, starting from `defaultColumnWidths`. An empty record: the table laid out by its content. */
+  columnWidths?: ColumnWidths | undefined
+  defaultColumnWidths?: ColumnWidths | undefined
+  onColumnWidthsChange?: ((widths: ColumnWidths) => void) | undefined
+  /** The ids of the columns out of sight. The app holds them (`DataTableColumnsMenu` changes them). */
+  hiddenColumns?: readonly string[] | undefined
+  /** The first column, and the checks before it, stay in sight while the table scrolls sideways; what a group says stays at the start of its row. */
+  pinFirst?: boolean | undefined
   /** A key on a row (the row itself has the focus), before the table takes it: the app's own keys. `event.preventDefault()` keeps the table from taking the key too. */
   onRowKeyDown?: ((row: Row, event: React.KeyboardEvent<HTMLTableRowElement>) => void) | undefined
   /** The box that scrolls, for an app that reads its scrolling. */
@@ -173,14 +202,6 @@ export function nextSort(now: DataSort, column: string): DataSort {
   return now.descending ? null : { column, descending: true }
 }
 
-/** The words inside a part of a heading, for the name of its sort button. */
-function textOf(node: React.ReactNode): string {
-  if (typeof node === 'string' || typeof node === 'number') return String(node)
-  if (Array.isArray(node)) return node.map(textOf).join('')
-  if (React.isValidElement(node)) return textOf((node.props as { children?: React.ReactNode }).children)
-  return ''
-}
-
 const ROW = '[data-slot="table-row"]'
 
 /** One level in is 20px: the 16px of the caret's slot and its 4px gap, after the cell's own padding (as the tree's). */
@@ -188,13 +209,52 @@ const ROW = '[data-slot="table-row"]'
 const INDENT = 'ps-[calc(0.75rem_+_(var(--depth)_-_1)_*_1.25rem)]'
 
 /**
+ * The share of its row's focus ring that a cell which covers the row draws itself (R8): the ring is the row's outline,
+ * 2px inside its edge, and a cell with a colour of its own (a group's, the column that stays) is drawn over it. The
+ * cell draws the same 2px at its bottom, 1px at its top (the other is the line of the row above, which the cell does not
+ * cover and the outline is drawn on), and 2px at the row's start or end where it is the first or the last cell
+ * (`RING_START`, `RING_END`). Where the colours are forced a shadow is not drawn: the cell has an outline there.
+ */
+const RING =
+  '[tr:focus-visible>&]:shadow-[inset_0_1px_var(--color-ring),inset_0_-2px_var(--color-ring),inset_var(--ring-start,0)_0_var(--color-ring),inset_var(--ring-end,0)_0_var(--color-ring)] forced-colors:[tr:focus-visible>&]:outline-solid forced-colors:[tr:focus-visible>&]:outline-2 forced-colors:[tr:focus-visible>&]:-outline-offset-2'
+const RING_START = '[--ring-start:2px] rtl:[--ring-start:-2px]'
+const RING_END = '[--ring-end:-2px] rtl:[--ring-end:2px]'
+
+/**
  * A group's cells stay in sight under the headings (which are one row tall) while the rows scroll under them; their line
- * is their own, like the headings'. They cover the rows in the colour of the surface the table is on (`--ground`, the page's
+ * is their own, like the headings' (and the last px of the ring while the row has the keyboard's focus). They cover the rows in the colour of the surface the table is on (`--ground`, the page's
  * by default) and take the tints of the row, which a solid colour would hide: the pointer's one is the surface with a
  * share of the selection tint (what the tint, which lets the surface show, looks like on it), the chosen row's is whole.
+ * The pointer's tint is the row's own only where a pointer hovers, as the row's (`ROW_HOVER`): a tap leaves none.
  */
 const STICKY =
-  "sticky top-(--row-height) z-9 bg-[var(--ground,var(--color-paper))] [tr:hover>&]:bg-[color-mix(in_oklab,var(--color-selected)_60%,var(--ground,var(--color-paper)))] [tr[aria-current=true]>&]:bg-selected after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-line after:content-['']"
+  "sticky top-(--row-height) z-9 bg-[var(--ground,var(--color-paper))] [@media(hover:hover)]:[tr:hover>&]:bg-[color-mix(in_oklab,var(--color-selected)_60%,var(--ground,var(--color-paper)))] [tr[aria-current=true]>&]:bg-selected after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-line after:content-[''] [tr:focus-visible>&]:after:bg-ring"
+
+/**
+ * A cell of the column that stays in sight while the table scrolls sideways: it covers the cells that go under it in
+ * the colour of the surface, with the tints of its row (as a group's cells do), above them and under the headings.
+ */
+const PINNED =
+  'sticky z-1 bg-[var(--ground,var(--color-paper))] [@media(hover:hover)]:[tr:hover>&]:bg-[color-mix(in_oklab,var(--color-selected)_60%,var(--ground,var(--color-paper)))] [tr:active>&]:bg-selected [tr[aria-current=true]>&]:bg-selected'
+
+/**
+ * The line at the end of the column that stays, only while the table is scrolled sideways (`data-aside`): at rest the
+ * table has no line between its columns. A line and no shadow (R4). A cell draws it after itself; a heading, whose own
+ * line under it is drawn there, before.
+ */
+const EDGE_CELL = "[[data-aside]_&]:after:absolute [[data-aside]_&]:after:inset-y-0 [[data-aside]_&]:after:end-0 [[data-aside]_&]:after:w-px [[data-aside]_&]:after:bg-line [[data-aside]_&]:after:content-['']"
+const EDGE_HEAD = "[[data-aside]_&]:before:absolute [[data-aside]_&]:before:inset-y-0 [[data-aside]_&]:before:end-0 [[data-aside]_&]:before:w-px [[data-aside]_&]:before:bg-line [[data-aside]_&]:before:content-['']"
+
+/**
+ * The box keeps a padding as wide as the part that stays (`--pinned`), so what the keyboard reaches in a column that
+ * scrolls is brought in sight clear of it, not under it. The controls of the part that stays reach back over that
+ * padding, or each of them would scroll the box back to its start when it had the focus.
+ */
+const PINNED_FOCUS = '**:scroll-ms-[calc(var(--pinned)*-1)]'
+/** The column of the checks is as wide as a check (18px) and the cell's padding, when its width has to be known: 42px. */
+const CHECKS = 'w-10.5 min-w-10.5'
+
+const NO_WIDTHS: ColumnWidths = {}
 
 /** The ground of the sticky headings, by the surface the table is on. */
 const GROUND = { paper: undefined, raised: '[--ground:var(--color-raised)]', quiet: '[--ground:var(--color-paper-2)]' } as const
@@ -250,8 +310,9 @@ function siblings(levels: readonly number[]): { pos: number[]; size: number[] } 
   return { pos, size }
 }
 
-function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSortChange, manualSort, current, onRowPress, virtual = false, rowLevel, rowOpen, onRowOpenChange, isGroupRow, groupCell, selection, onRowKeyDown, containerRef, fill = false, surface = 'paper', empty, className, ...props }: DataTableProps<Row>) {
+function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSortChange, manualSort, current, onRowPress, virtual = false, rowLevel, rowOpen, onRowOpenChange, isGroupRow, groupCell, selection, resizable = false, columnWidths, defaultColumnWidths, onColumnWidthsChange, hiddenColumns, pinFirst = false, onRowKeyDown, containerRef, fill = false, surface = 'paper', empty, className, ...props }: DataTableProps<Row>) {
   const words = useWords()
+  const uid = React.useId()
   const [own, setOwn] = React.useState<DataSort>(defaultSort)
   const sorted = sort === undefined ? own : sort
   const setSort = (next: DataSort) => {
@@ -285,6 +346,163 @@ function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSort
 
   const box = React.useRef<HTMLDivElement>(null)
   const boxRef = useMergedRef<HTMLDivElement>(box, containerRef)
+
+  // The columns in sight, and their widths once one is set (`data-table-columns.tsx`).
+  const shown = React.useMemo(() => (hiddenColumns && hiddenColumns.length > 0 ? columns.filter((column) => !hiddenColumns.includes(column.id)) : columns), [columns, hiddenColumns])
+  const [ownWidths, setOwnWidths] = React.useState<ColumnWidths>(defaultColumnWidths ?? NO_WIDTHS)
+  const widths = columnWidths ?? ownWidths
+  const setWidths = (next: ColumnWidths) => {
+    if (sameWidths(next, widths)) return
+    if (columnWidths === undefined) setOwnWidths(next)
+    onColumnWidthsChange?.(next)
+  }
+  const layout = React.useMemo(() => (Object.keys(widths).length > 0 ? columnLayout(shown, widths) : null), [shown, widths])
+  /** The least width of the table laid out by its columns: the columns', and the checks'. Under it the box scrolls sideways. */
+  const tableWidth = (total: number) => `max(100%, ${total}px${selection ? ' + var(--spacing) * 10.5' : ''})`
+  const heads = () => Array.from(box.current?.querySelectorAll<HTMLElement>('th[data-column]') ?? [])
+  const headOf = (id: string) => heads().find((el) => el.dataset['column'] === id)
+  /** The width each column in sight is drawn with now, in whole px: the next one up, so that a column kept at it still holds what it held. */
+  const drawnNow = (): ColumnWidths => Object.fromEntries(heads().map((el) => [el.dataset['column'] ?? '', Math.ceil(el.getBoundingClientRect().width)]))
+  // What a handle says of a column that has no width of its own (`aria-valuenow`): the one it was drawn with; and the
+  // width of the box, which a column that grows may take. Read when a heading or the box changes size, not at each render.
+  const [seen, setSeen] = React.useState<ColumnWidths>(NO_WIDTHS)
+  const [room, setRoom] = React.useState(0)
+  const checks = selection !== undefined
+  // The headings watched change with the ids of the columns in sight, not with each new array of columns an app passes.
+  const shownIds = JSON.stringify(shown.map((column) => column.id))
+  React.useLayoutEffect(() => {
+    const el = box.current
+    if (!el || (!resizable && !pinFirst)) return
+    const ths = Array.from(el.querySelectorAll<HTMLElement>('thead tr > th'))
+    const read = () => {
+      if (resizable) {
+        const now = drawnNow()
+        setSeen((was) => (sameWidths(now, was) ? was : now))
+        setRoom(el.clientWidth)
+      }
+      // How wide the part that stays is: what the keyboard reaches past it is scrolled clear of it (WCAG 2.4.11, `PINNED_FOCUS`).
+      if (pinFirst) {
+        el.style.setProperty('--pinned', `${Math.ceil(ths.slice(0, checks ? 2 : 1).reduce((sum, th) => sum + th.getBoundingClientRect().width, 0))}px`)
+        el.style.scrollPaddingInlineStart = 'var(--pinned)'
+      }
+    }
+    read()
+    const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(read)
+    watch?.observe(el)
+    for (const th of ths) watch?.observe(th)
+    return () => {
+      watch?.disconnect()
+      el.style.removeProperty('--pinned')
+      el.style.scrollPaddingInlineStart = ''
+    }
+  }, [resizable, pinFirst, checks, shownIds, layout?.filler])
+  const [dragging, setDragging] = React.useState<string | null>(null)
+  // A drag: the width it began from, and the one it is at once the handle has moved (null: pressed and not moved); the
+  // widths and the styles of the page before it, to put back if it is taken away.
+  const from = React.useRef(0)
+  const live = React.useRef<number | null>(null)
+  const before = React.useRef<{ widths: ColumnWidths; page: { col: string; table: string } | null } | null>(null)
+  /** A column is fitted to what it holds; one that grows goes back to taking what the others leave. */
+  const fit = (column: DataColumn<Row>) => {
+    if (column.grow) {
+      setWidths(releaseColumn(widths, column.id))
+      return
+    }
+    const table = box.current?.querySelector('table')
+    const head = headOf(column.id)
+    if (!table || !head) return
+    const before = drawnNow()
+    const col = Array.from(table.querySelectorAll('col')).find((el) => el.dataset['column'] === column.id)
+    // The browser says how wide the content is: for the time of one reading the table is laid out by its content, with
+    // this column free, and nothing is painted in between.
+    // shortcut: only the rows in the page are read, so with `virtual` a longer cell far away is not counted; measure the text of every row if that is asked.
+    const kept = { layout: table.style.tableLayout, width: table.style.width, col: col?.style.width ?? '' }
+    table.style.tableLayout = 'auto'
+    table.style.width = 'max-content'
+    if (col) col.style.width = 'auto'
+    const wide = Math.ceil(head.getBoundingClientRect().width)
+    table.style.tableLayout = kept.layout
+    table.style.width = kept.width
+    if (col) col.style.width = kept.col
+    setWidths(resizeColumn(shown, widths, before, column.id, wide))
+  }
+  /** What the handle of a column needs: the width it has, and what a drag, a key and a double press do to it. */
+  const sizer = (column: DataColumn<Row>, at: number): ResizableWidthState => {
+    const min = clampWidth(column, 0)
+    const current = layout?.widths[at] ?? seen[column.id] ?? min
+    // A column that grows is never held narrower than the box, or than it is drawn: its first touch keeps its width.
+    const wide = Math.max(room, current)
+    const max = widestOf(column, wide)
+    const clamp = (value: number) => clampWidth(column, value, wide)
+    const now = () => headOf(column.id)?.getBoundingClientRect().width ?? current
+    const give = (width: number) => setWidths(resizeColumn(shown, widths, drawnNow(), column.id, width))
+    return {
+      current,
+      min,
+      max,
+      auto: false,
+      measured: null,
+      dragging: dragging === column.id,
+      clamp,
+      // A press alone sets nothing: a handle pressed and let go leaves the table as it was.
+      startDrag: () => {
+        from.current = clamp(now())
+        live.current = null
+        before.current = { widths, page: null }
+        setDragging(column.id)
+        return from.current
+      },
+      // The moves of a drag set the column in the page and not in the state: a table of many rows is not drawn again at each.
+      moveDrag: (next) => {
+        const width = clamp(next)
+        if (live.current === null && width === from.current) return
+        live.current = width
+        const table = box.current?.querySelector('table')
+        const col = Array.from(table?.querySelectorAll('col') ?? []).find((el) => el.dataset['column'] === column.id)
+        // The first move of a column with no width of its own: every column takes the one it is drawn with, so that the next moves have columns to set.
+        if (!table || !col || widths[column.id] === undefined) {
+          give(width)
+          return
+        }
+        if (before.current && !before.current.page) before.current = { ...before.current, page: { col: col.style.width, table: table.style.width } }
+        col.style.width = `${width}px`
+        table.style.width = tableWidth(columnLayout(shown, { ...widths, [column.id]: width }).total)
+      },
+      endDrag: () => {
+        const final = live.current
+        live.current = null
+        before.current = null
+        setDragging(null)
+        if (final !== null) give(final)
+      },
+      cancelDrag: () => {
+        const was = before.current
+        live.current = null
+        before.current = null
+        setDragging(null)
+        if (!was) return
+        // The page is put back where the drag set it by hand, and the widths to what they were before it.
+        const table = box.current?.querySelector('table')
+        const col = Array.from(table?.querySelectorAll('col') ?? []).find((el) => el.dataset['column'] === column.id)
+        if (col && was.page) col.style.width = was.page.col
+        if (table && was.page) table.style.width = was.page.table
+        setWidths(was.widths)
+      },
+      // The handle counts from the width it was told; a column that takes the rest is as wide as it is drawn now.
+      stepTo: (next) => give(clamp(next === min || next === max ? next : now() + (next - current))),
+      reset: () => fit(column),
+    }
+  }
+  // Whether the table is scrolled sideways: the column that stays draws its line only then.
+  const [aside, setAside] = React.useState(false)
+  React.useEffect(() => {
+    const el = box.current
+    if (!pinFirst || !el) return
+    const read = () => setAside(el.scrollLeft !== 0)
+    read()
+    el.addEventListener('scroll', read, { passive: true })
+    return () => el.removeEventListener('scroll', read)
+  }, [pinFirst])
   // The rows are one Tab stop when something can be done with one.
   const navigable = onRowPress !== undefined || onRowKeyDown !== undefined || selection !== undefined || tree
   const groups = isGroupRow !== undefined
@@ -451,9 +669,9 @@ function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSort
     onRowPress?.(row)
   }
 
-  const columnName = (column: DataColumn<Row>) => (typeof column.header === 'string' ? column.header : (column.label ?? (textOf(column.header).trim() || column.id)))
   const check = (state: boolean | 'mixed' | null | undefined) => (state === 'mixed' ? ('indeterminate' as const) : state === true)
-  const span = columns.length + (selection ? 1 : 0)
+  const filler = layout?.filler === true
+  const span = shown.length + (selection ? 1 : 0) + (filler ? 1 : 0)
   const spacer = (key: string, height: number) =>
     height > 0 ? (
       <tr key={key} aria-hidden="true" data-slot="table-spacer" style={{ height }}>
@@ -472,7 +690,7 @@ function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSort
     const caret = <Caret open={open} onToggle={() => toggle(row, !open)} label={open ? words.table.fold : words.table.unfold} />
     const mark = selection ? (
       // A press on the check, or near it, leaves the focus on the row, which is the Tab stop (the check is not).
-      <TableCell key="select" onClickCapture={(event) => rowOf(event.currentTarget)?.focus()} className={cn('w-0', group && STICKY)}>
+      <TableCell key="select" onClickCapture={(event) => rowOf(event.currentTarget)?.focus()} className={cn(pinFirst ? cn(CHECKS, PINNED_FOCUS, 'start-0', !group && PINNED) : 'w-0', group && STICKY, group && pinFirst && 'z-10', (group || pinFirst) && cn(RING, RING_START))}>
         {state === null ? null : (
           <Checkbox tabIndex={-1} checked={check(state)} onCheckedChange={(next) => selection.onSelectedChange(row, next === true)} disabled={selection.isDisabled?.(row) === true} aria-label={selection.label?.(row) ?? words.table.selectRow} />
         )}
@@ -501,19 +719,27 @@ function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSort
       >
         {mark}
         {group ? (
-          <TableCell colSpan={columns.length} grow className={STICKY}>
-            <div className="flex min-w-0 items-center gap-1">
+          <TableCell colSpan={shown.length + (filler ? 1 : 0)} grow className={cn(STICKY, RING, RING_END, !selection && RING_START)}>
+            {/* With a column that stays, what the group says stays too: at the start of the row, after the checks. */}
+            <div className={cn('flex min-w-0 items-center gap-1', pinFirst && 'sticky w-fit max-w-full', pinFirst && (selection ? 'start-13.5' : 'start-3'))}>
               {caret}
-              {groupCell ? groupCell(row) : columns[0]?.cell(row)}
+              {groupCell ? groupCell(row) : shown[0]?.cell(row)}
             </div>
           </TableCell>
         ) : (
-          columns.map((column, at) => (
-            <TableCell key={column.id} align={column.align} grow={column.grow} style={tree && at === 0 ? ({ '--depth': level } as React.CSSProperties) : undefined} className={cn(tree && at === 0 && INDENT, column.className)}>
+          shown.map((column, at) => (
+            <TableCell
+              key={column.id}
+              align={column.align}
+              // A table laid out by its columns gives each its width: a cell cuts what does not fit on one line.
+              grow={layout ? false : column.grow}
+              style={tree && at === 0 ? ({ '--depth': level } as React.CSSProperties) : undefined}
+              className={cn(layout && 'truncate', tree && at === 0 && INDENT, column.className, pinFirst && at === 0 && cn(PINNED, PINNED_FOCUS, EDGE_CELL, RING, selection ? 'start-10.5' : cn('start-0', RING_START), shown.length === 1 && !filler && RING_END))}
+            >
               {tree && at === 0 ? (
                 <div className="flex min-w-0 items-center gap-1">
                   {caret}
-                  {column.cell(row)}
+                  {layout ? <span className="min-w-0 truncate">{column.cell(row)}</span> : column.cell(row)}
                 </div>
               ) : (
                 column.cell(row)
@@ -521,6 +747,7 @@ function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSort
             </TableCell>
           ))
         )}
+        {filler && !group ? <td aria-hidden="true" data-slot="table-filler" /> : null}
       </TableRow>
     )
   }
@@ -546,16 +773,28 @@ function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSort
       containerClassName={cn(groups ? 'scroll-pt-[calc(var(--row-height)*2)]' : 'scroll-pt-(--row-height)', GROUND[surface], fill && 'h-full min-h-0', className)}
       role={tree ? 'treegrid' : undefined}
       aria-rowcount={virtual ? model.length + 1 : undefined}
+      data-aside={pinFirst && aside ? '' : undefined}
+      className={layout ? 'table-fixed' : undefined}
+      style={layout ? { width: tableWidth(layout.total) } : undefined}
       onFocus={() => setInside(true)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setInside(false)
       }}
       {...props}
     >
+      {layout ? (
+        <colgroup>
+          {selection ? <col className="w-10.5" /> : null}
+          {shown.map((column, at) => (
+            <col key={column.id} data-column={column.id} style={{ width: layout.widths[at] ?? undefined }} />
+          ))}
+          {filler ? <col /> : null}
+        </colgroup>
+      ) : null}
       <TableHeader>
         <tr aria-rowindex={virtual ? 1 : undefined}>
           {selection ? (
-            <TableHead key="select" sticky className="w-0">
+            <TableHead key="select" sticky className={pinFirst ? cn(CHECKS, PINNED_FOCUS, 'start-0 z-11') : 'w-0'}>
               {selection.onSelectAll ? (
                 <Checkbox checked={check(selection.selectAll ?? false)} onCheckedChange={(next) => selection.onSelectAll?.(next === true)} disabled={selection.selectAllDisabled} aria-label={words.table.selectAll} />
               ) : (
@@ -563,19 +802,39 @@ function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSort
               )}
             </TableHead>
           ) : null}
-          {columns.map((column) => {
+          {shown.map((column, at) => {
             const direction = sorted?.column === column.id ? (sorted.descending ? 'descending' : 'ascending') : 'none'
+            const handle = resizable && column.resizable !== false
             return (
-              <TableHead key={column.id} align={column.align} sticky aria-sort={column.sortValue ? direction : undefined} aria-label={typeof column.header === 'string' ? undefined : column.label} className={column.className}>
+              <TableHead
+                key={column.id}
+                id={handle ? `${uid}-${at}` : undefined}
+                data-column={column.id}
+                align={column.align}
+                sticky
+                aria-sort={column.sortValue ? direction : undefined}
+                // The name of the column, and not its controls: a heading with a handle in it would be read as both.
+                aria-label={handle ? columnName(column) : typeof column.header === 'string' ? undefined : column.label}
+                // A table laid out by its content still keeps a column that says its least width at it (the name, on a phone).
+                style={!layout && column.minWidth !== undefined ? { minWidth: column.minWidth } : undefined}
+                className={cn(layout && 'overflow-hidden text-ellipsis', column.className, pinFirst && at === 0 && cn('z-11', PINNED_FOCUS, EDGE_HEAD, selection ? 'start-10.5' : 'start-0'))}
+              >
                 {column.sortValue ? (
                   <button
                     type="button"
                     data-slot="table-sort"
                     aria-label={words.table.sortBy(columnName(column))}
                     onClick={() => setSort(nextSort(sorted, column.id))}
-                    className={cn('-mx-1 inline-flex items-center gap-1 rounded-md px-1 py-0.5 text-2xs font-medium pointer-coarse:min-h-11 hover:text-ink active:bg-ink/6 active:text-ink', direction !== 'none' && 'text-ink', column.align === 'end' && 'flex-row-reverse', FOCUS_RING_INSET)}
+                    className={cn(
+                      '-mx-1 inline-flex items-center gap-1 rounded-md px-1 py-0.5 text-2xs font-medium pointer-coarse:min-h-11 hover:text-ink active:bg-ink/6 active:text-ink',
+                      direction !== 'none' && 'text-ink',
+                      column.align === 'end' && 'flex-row-reverse',
+                      // Cut at the width of the heading, with the 4px the button stands out of it at each side.
+                      layout && 'box-content max-w-full',
+                      FOCUS_RING_INSET,
+                    )}
                   >
-                    {column.header}
+                    {layout ? <span className="min-w-0 truncate">{column.header}</span> : column.header}
                     {/* The arrow keeps its room when the column is not the one sorted by, so the headings do not shift. */}
                     <span aria-hidden="true" className={cn('inline-flex [&_svg]:size-3.5', direction === 'none' && 'invisible')}>
                       {direction === 'descending' ? <ArrowDown /> : <ArrowUp />}
@@ -584,9 +843,12 @@ function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSort
                 ) : (
                   column.header
                 )}
+                {/* The handle is at the end of the heading and inside it: the next heading would cover the half that stood out. */}
+                {handle ? <ResizeHandle edge="end" slot="table-resize" label={words.table.resizeColumn(columnName(column))} controls={`${uid}-${at}`} state={sizer(column, at)} className="translate-x-0 rtl:translate-x-0" /> : null}
               </TableHead>
             )
           })}
+          {filler ? <TableHead sticky aria-hidden="true" data-slot="table-filler" className="p-0" /> : null}
         </tr>
       </TableHeader>
       <TableBody>
