@@ -20,6 +20,43 @@ app's own package, with its own `THIRD_PARTY.md`) are not listed here.
   toast recipe and carries both headers. The current motion implementation is Sigrid's. The Unlumen UI adaptations
   were removed in the 2026-11-20 rewrite.
 
+## Kokonut UI design reference
+
+Sigrid’s `WidgetGrid` draws on the arrangement and size-dependent content of Kokonut UI’s [Widget Grid (CD-05)](https://kokonutui.com/docs/cards/bento-grid). Sigrid implements the cards and interactions with its own controls and dnd-kit. See the [component provenance register](docs/component-provenance.md#component-inspiration-recorded-in-design-decisions).
+
+The [Avatar Picker 2.0.0 registry source](https://kokonutui.com/r/avatar-picker.json) by Dorian Baffier supplies the seeded SVG portraits, morphing and coin gestures in Sigrid’s avatar picker. Sigrid adapts the controls, motion preferences and text. The upstream licence follows.
+
+```text
+MIT License
+
+Copyright (c) 2025 kokonutUI
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## Apache ECharts design reference
+
+Sigrid's statistical charts draw on [Apache ECharts](https://echarts.apache.org/en/index.html) for the
+[axis pointer](https://echarts.apache.org/handbook/en/concepts/axis/) and
+[labeled reference lines](https://echarts.apache.org/examples/en/editor.html?c=line-markline).
+Sigrid implements these interactions and marks with Recharts and its own theme tokens.
+
 ## Ark UI
 
 - Project: Ark UI, https://ark-ui.com (repository https://github.com/chakra-ui/ark), on the Zag.js state machines
@@ -250,13 +287,13 @@ NOTE: Usage of the fonts and icons referenced in Fluent UI React is subject to t
 
 ## Icons
 
-Sigrid has one icon set, the same in every app (the owner, 2026-11-23): Sigrid Icons, its own
-(`src/internal/sigrid-icons.tsx`; `src/icons.tsx` names each meaning's drawing). No package of icons is a dependency.
-The set is made of two kinds of drawing (the owner, 2026-11-24):
+SigridIcons includes the complete outline collection from MynaUI Icons by Praveen Juge
+([`@mynaui/icons` 0.4.12](https://www.npmjs.com/package/@mynaui/icons/v/0.4.12),
+[upstream repository](https://github.com/praveenjuge/mynaui-icons)). The
+[1,311 original SVGs and MIT licence](src/internal/SigridIcons/outline/) are bundled in the package.
+The [React glyph module](src/internal/SigridIcons/index.tsx) uses selected paths with Sigrid's theme stroke.
 
-- Drawings of MynaUI Icons (`@mynaui/icons` 0.4.12, https://github.com/praveenjuge/mynaui-icons): the paths of the
-  icons the toolkit uses are copied into that file as they are, each under MynaUI's own name. MynaUI draws them with a
-  stroke of 1.5; Sigrid strokes them with the theme's. **MIT**, not installed:
+**MIT**
 
 ```
 MIT License
@@ -282,10 +319,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-- Drawings of Sigrid's own, for the meanings MynaUI has no drawing for (`FolderMove`, `FilterX`, `TextQuote`,
-  `History`, `CornerUpRight`, `Hourglass`, `ReplyAll`, `Tags`, `CalendarClock`, `Bot`, `Shapes`, `FolderOpen`, `UserPen`, `Tree`, `Graph`, `Router`,
-  `Devices`, `Split`, `Sliders`, `WindowRestore`). Five of them start from a path of MynaUI (`FolderMove` and `FolderOpen` from its folder, `FilterX` from
-  its funnel, `History` from its undo, `ReplyAll` from its corner arrow); the rest are drawn from nothing.
+Five SigridIcons variants adapt MynaUI shapes. `FolderMove` and `FolderOpen` use the folder, `FilterX`
+uses the funnel, `History` uses the undo arrow, and `ReplyAll` uses the corner arrow.
 
 Lucide (`lucide-react`, ISC), the set until 2026-11-24, left with its dependency.
 

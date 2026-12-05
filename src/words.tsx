@@ -397,6 +397,43 @@ export interface Words {
     /** The name of a count at the head of the canvas, a button that goes to the next thing in that state: the state's word and how many («Failed, 2: go to the next»). */
     readonly nextIn: (state: string, count: number) => string
   }
+  readonly saveStatus: {
+    readonly saving: string
+    readonly unsaved: string
+    readonly saved: string
+    readonly failed: string
+    readonly retry: string
+  }
+  readonly reviewText: {
+    readonly review: string
+    readonly working: string
+    readonly failed: string
+    readonly accept: string
+    readonly dismiss: string
+    readonly retry: string
+    readonly original: string
+    readonly suggestion: string
+  }
+  readonly avatarPicker: {
+    readonly title: string
+    readonly hint: string
+    readonly confirm: string
+    readonly name: string
+    readonly anonymous: string
+    readonly options: string
+    readonly shuffle: string
+    readonly number: (value: string) => string
+    readonly selected: (description: string) => string
+    readonly option: (position: number, description: string) => string
+  }
+  readonly widgetGrid: {
+    readonly arrange: string
+    readonly done: string
+    readonly size: (title: string) => string
+    readonly small: string
+    readonly medium: string
+    readonly large: string
+  }
   readonly reorder: {
     /** The name of the handle that moves an item («Move Inbox»). */
     readonly handle: (item: string) => string
@@ -1039,6 +1076,30 @@ export const DEFAULT_WORDS: Words = {
     state: { running: 'Running', waiting: 'Needs you', failed: 'Failed', done: 'Done' },
     nextIn: (state, count) => `${state}, ${count}: go to the next`,
   },
+  saveStatus: {
+    saving: 'Saving…',
+    unsaved: 'Unsaved changes',
+    saved: 'Saved',
+    failed: 'Could not save',
+    retry: 'Retry',
+  },
+  reviewText: {
+    review: 'Review selection',
+    working: 'Preparing suggestion…',
+    failed: 'Could not prepare a suggestion',
+    accept: 'Accept',
+    dismiss: 'Discard',
+    retry: 'Try again',
+    original: 'Original',
+    suggestion: 'Suggestion',
+  },
+  avatarPicker: {
+    title: 'Pick your avatar', hint: 'Made from your name. Spin it or pick one.', confirm: 'Continue',
+    name: 'Display name', anonymous: 'Anonymous', options: 'Avatar options', shuffle: 'Shuffle avatar',
+    number: (value) => 'No. ' + value, selected: (description) => 'Selected avatar: ' + description,
+    option: (position, description) => 'Option ' + position + ': ' + description,
+  },
+  widgetGrid: { arrange: 'Arrange', done: 'Done', size: (title) => `Size of ${title}`, small: 'Small', medium: 'Medium', large: 'Large' },
   reorder: {
     handle: (item) => `Move ${item}`,
     role: 'handle to move',
@@ -1291,18 +1352,36 @@ export function withWords(base: Words, override: WordsOverride | undefined): Wor
 }
 
 const WordsContext = createContext<Words>(DEFAULT_WORDS)
+const LocaleContext = createContext<string | undefined>(undefined)
 
 /**
  * The words every component below says: the app passes its own (a constant for each language: the same object at
- * every render), all or some. A provider inside another replaces only what it names.
+ * every render), all or some. Pass `locale` for date and chart number formatting. A nested provider inherits both
+ * the locale and the words it leaves out.
  */
-export function WordsProvider({ words, children }: { words: WordsOverride | undefined; children: ReactNode }) {
+export function WordsProvider({ words, locale, children }: {
+  words?: WordsOverride | undefined
+  /** BCP 47 tag for dates and numbers, such as `it-IT`. */
+  locale?: string | undefined
+  children: ReactNode
+}) {
   const above = useContext(WordsContext)
+  const inheritedLocale = useContext(LocaleContext)
   const value = useMemo(() => withWords(above, words), [above, words])
-  return <WordsContext.Provider value={value}>{children}</WordsContext.Provider>
+  return (
+    <LocaleContext.Provider value={locale ?? inheritedLocale}>
+      <WordsContext.Provider value={value}>{children}</WordsContext.Provider>
+    </LocaleContext.Provider>
+  )
 }
 
 /** The words in use here. */
 export function useWords(): Words {
   return useContext(WordsContext)
+}
+
+/** The locale in use here, with a component's own locale taking precedence. */
+export function useLocale(locale?: string): string | undefined {
+  const inherited = useContext(LocaleContext)
+  return locale ?? inherited
 }

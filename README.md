@@ -145,6 +145,11 @@ to `@acaprino/sigrid`. Point local dependencies and Tailwind source paths at you
    the sidebar a small step under it and white sheets. The baseline (`BASE_THEME`) is on the bright ladder, so an app's
    first paint and its own colour theme share their surfaces.
 
+## Credits
+
+Sigrid's chart reference lines and pointer guide draw on [Apache ECharts](https://echarts.apache.org/en/index.html).
+Sigrid renders the charts with [Recharts](https://recharts.org/).
+
 The [component provenance register](docs/component-provenance.md) links each documented design influence or
 adaptation to its original source and Sigrid implementation. The [third-party notices](THIRD_PARTY.md) record
 versions and licences.
@@ -637,7 +642,13 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   makes a new line and the button sends). Its one button sends; while `busy` it stops the answer (`onStop`), in the
   same place. On a chat screen it is the one solid button (R3). With `onSubmitNow`, Ctrl+Enter (Cmd+Enter on a Mac)
   sends the second way (a note applied at once instead of waiting its turn); `sendLabel` names the button when it
-  does something more exact than send.
+  does something more exact than send. For text written as lines (a capture box, one thing a line), `enter="newline"`:
+  Enter makes a new line everywhere, Ctrl+Enter (Cmd+Enter) sends, and Ctrl+Shift+Enter is the second way. A key held
+  down sends once. `marks` (`PromptInputMark`: `start`, `end`, `color`) colours the pieces the app recognized under
+  the words as they are written, each on the soft ground of its colour (a tint's name, a colour of `COLORS`, any
+  `#rrggbb`, or the accent's when none); a mark that no longer fits the text is skipped. Give a list, even an empty
+  one, while the field may have marks. `readOnly` shows a text that is not changed nor sent, and `describedBy` is the
+  field's `aria-describedby`.
 - `Suggestions` are quiet chips: `onSelect` usually puts the text in the field, for the user to send or change.
 - `Reasoning` is open while it is written (`busy`) and closes when it is done, unless the reader chose; `ToolCall`
   says a tool's name and its state (`pending`, `running`, `success`, `error`) and opens on `input` and `output`.
@@ -647,6 +658,12 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   wants to reach a host outside, a command someone proposes): the `title` says who asks and what, `items` exactly
   what would happen, `scopes` how long the answer may hold, and `onAllow(scope)` / `onDeny(scope)` take the answer.
   One card for one request; with a `decision` it is one line, with «Change» when `onChange` is given.
+- `LineChart`, `BarChart`, `PieChart` and `RadialGauge` (`/chart`) take an accessible chart name and use Sigrid's
+  palette. When the first series has no `hue`, it follows the accent. Other automatic hues avoid it. Legends follow the supplied
+  order. `LineChart` and `BarChart` measure the labels on the Y axis. Use `formatAxis` for numeric ticks and
+  `formatValue` for the tooltip, or pass `formatValue` alone to format both. Add `referenceLines={[{ value: 16000,
+  label: 'Target' }]}` to mark a threshold and `dashed: true` on a line series to distinguish it by its stroke as well
+  as its colour. Donuts and radial gauges take `centerValue` and `centerLabel`.
 - `Treemap` and `FileMap` (`/chart`) draw a whole and the weight of its parts as a map of tiles: `Treemap` from
   `items` (a `label`, a `value`, and when needed a `kind` that gives the tint and a `group` that frames the parts of
   one folder together), `FileMap` from `files` (a `path`, a `size`, a `kind` such as the language). The tints are
@@ -930,6 +947,17 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   - `./reorder`: `ReorderList` and `moveItem`, on dnd-kit: a list put in order by the handle of each row, with the
     pointer, a finger or the keyboard (Space, arrows, Space; Escape puts it back), announced in the app's words.
     While a row is taken Escape is the list's, so a dialog or a sheet around it stays open.
+    `WidgetGrid` uses the same gestures for dashboard cards. Pass ordered `items` with a stable `id`, a `title`
+    and a `size` of `small`, `medium` or `large`. Draw the body with `renderItem(item, size)`.
+    Supply `onLayoutChange` to enable Arrange and keep the new order and sizes in the app.
+    In a narrow pane the cards stack in reading order.
+  - `./avatar-picker` exports `AvatarPicker`, `avatarSeed` and `GeneratedAvatar`. The picker generates five local
+    portraits from a display name. Save the seed from `onComplete` and pass it to `GeneratedAvatar` to show the chosen face.
+    The [Kokonut UI reference and licence](THIRD_PARTY.md#kokonut-ui-design-reference) credit its artwork and gestures.
+  - `SaveStatus` from `./components` displays `unsaved`, `saving`, `saved` or `failed` beside a document.
+    `onRetry` lets the person retry a failed write. The app owns persistence.
+  - `RichTextField suggestReplacement` previews a plain-text correction to a selection within a paragraph.
+    Accept applies it as one undoable edit. Editing the document or closing the review cancels a pending proposal.
   - `./rich-text`: `RichTextField`, on TipTap: bold, italic, underline, two kinds of list, a quote, undo and redo,
     with the toolkit's `Toolbar` above the text. The value is HTML; it sits in a `FormField` as any control. A value
     that comes from outside (another draft) takes the place of the text and is not a step of the undo; a value of
@@ -1287,15 +1315,18 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
 - Words: a component's content is the app's. The few words a component says by itself (the name of a close
   button, «Page 2 of 5», the announcement of a label added) are English placeholders in `DEFAULT_WORDS`. An app
   replaces them, all or some, once for the whole tree and in any language: `<WordsProvider words={{ common: {
-  close: 'Chiudi' }, date: { noDate: 'Nessuna data' } }}>`. A word that takes a value is a function (`page: (page,
+  close: 'Chiudi' }, date: { noDate: 'Nessuna data' } }}>`. Set `locale="it-IT"` on the same provider for date
+  fields, `Schedule`, `Heatmap` and default statistical chart number formatting. A component's `locale` or formatter
+  takes precedence. A word that takes a value is a function (`page: (page,
   total) => …`), so each language orders it as it needs. A component's own prop (`placeholder`, `clearLabel`) still
   wins; the helpers outside a component (`kindLabel`, `stateText`, `overLimitNotice`, `withinLimit`) take the words
   as their last argument, and `useWords()` gives them to an app's own component.
-- Icons: Sigrid has one icon set of its own, Sigrid Icons, the same in every app (the owner, 2026-11-23; since
-  2026-11-24 the set is MynaUI's drawings with seventeen of Sigrid's own beside them, in place of Lucide, and no package
-  of icons is a dependency); the user does not
-  choose another, and an app draws no icon of its own in its interface. `Icon` draws a meaning (`settings`, `delete`),
-  never the name of a drawing: `<Icon name="archive" />`. Sigrid's names (`ICON_NAMES`) are what the apps need: the views
+- Icons: SigridIcons is the shared icon set for all Sigrid apps. It includes 1,311 outline glyphs and 29 Sigrid
+  originals, including `rotate-left`, `rotate-right`, `weight`, `workout`, `supplement`, `tip`, `trophy` and
+  `cutlery`. The [SVG collection](src/internal/SigridIcons) ships with the package for reference and asset tools.
+  For example, the full outline library is available at `@acaprino/sigrid/SigridIcons/outline/home.svg` and an
+  original at `@acaprino/sigrid/SigridIcons/weight.svg`. See [icon credits](THIRD_PARTY.md#icons).
+  In app interfaces, give `Icon` a registered meaning such as `<Icon name="archive" />`. `ICON_NAMES` covers the views
   and settings, the menu entries, the actions of a mail, calendar or editing screen (`mail`, `reply`, `archive`,
   `bold`, `undo`, `attach`, `windowMinimize`…), the rows of a tree of files (`folder`, `folderOpen`, `file`), the parts
   of a project and of a system (`code`, `branch`, `package`, `layers`, `graph`, `gateway`, `device`, `key`, `globe`,

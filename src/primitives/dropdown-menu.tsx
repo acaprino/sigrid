@@ -9,7 +9,7 @@
 // Esc closes and returns focus to the button, type-ahead comes from Ark UI, and the button carries `data-state="open"|"closed"`.
 import * as React from "react"
 import { Menu } from "@ark-ui/react/menu"
-import { Check as CheckIcon, ChevronRight as ChevronRightIcon, Circle as CircleIcon } from "../internal/sigrid-icons"
+import { Check as CheckIcon, ChevronRight as ChevronRightIcon, Circle as CircleIcon } from "../internal/SigridIcons"
 import { cn } from "../lib/utils"
 import { KEY_CAP } from "./kbd"
 import { GROUP_LABEL, LIST_CARD, LIST_ROW, ROW_POPUP_OPEN } from "../lib/rows"

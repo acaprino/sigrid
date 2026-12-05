@@ -8,16 +8,21 @@ The register covers the source and Git history available from [`f09a717`](https:
 
 | Original | Sigrid code | Material retained |
 |---|---|---|
+| **Kokonut UI**, [Avatar Picker 2.0.0 (IN-02)](https://kokonutui.com/docs/inputs/avatar-picker) by Dorian Baffier, [source](https://kokonutui.com/r/avatar-picker.json) | [`AvatarPicker` and `GeneratedAvatar`](../src/components/avatar-picker.tsx) | Adapted seeded facial geometry, morphs, five variant slots and coin interaction. Sigrid supplies controls, tokens, accessible text and motion preferences. [MIT notice](../THIRD_PARTY.md#kokonut-ui-design-reference). |
 | **SmoothUI 4.0.0**, `base-nova/empty` ([registry source](https://smoothui.dev/r/base-nova/empty.json), [primitive catalogue](https://smoothui.dev/docs/primitives)) | [`Empty`](../src/components/empty.tsx#L1) | Adapted empty-state structure and the slots `empty`, `empty-icon`, `empty-title`, `empty-description` and `empty-action`. The words, tokens and full-region layout are Sigrid's. |
 | **SmoothUI 4.0.0**, `base-nova/toast` ([registry source](https://smoothui.dev/r/base-nova/toast.json), [Toast docs](https://smoothui.dev/docs/primitives/toast)) | [`Toasts`](../src/components/Toasts.tsx#L1) | Adapted notice face with an inverted surface, a row for text, action and close button, and a second row for quick choices. Park supplies the form, Ark the toast machinery and Sigrid the queue layout and movement. |
-| **MynaUI Icons**, [`@mynaui/icons` 0.4.12](https://www.npmjs.com/package/@mynaui/icons/v/0.4.12) ([upstream repository](https://github.com/praveenjuge/mynaui-icons)) | [Glyph definitions](../src/internal/sigrid-icons.tsx#L39) · [public `Icon` name map](../src/icons.tsx) | Original SVG paths under their upstream glyph names. The wrapper, the stroke token and the semantic public names are Sigrid's. See the [complete list](#mynaui-glyphs). |
+| **MynaUI Icons**, [`@mynaui/icons` 0.4.12](https://www.npmjs.com/package/@mynaui/icons/v/0.4.12) ([upstream repository](https://github.com/praveenjuge/mynaui-icons)) | [SigridIcons outline SVGs](../src/internal/SigridIcons/outline/) · [React glyphs](../src/internal/SigridIcons/index.tsx) | All 1,311 upstream outline SVGs and the MIT licence are copied verbatim. Selected paths are rendered by SigridIcons with the theme stroke. |
 | **Instrument Sans v4**, [Instrument Sans](https://github.com/Instrument/instrument-sans) via [Fontsource Variable 5.3.0](https://www.npmjs.com/package/@fontsource-variable/instrument-sans/v/5.3.0) | [Font faces](../src/styles/fonts.css) · [`DEFAULT_FONT`](../src/theme-catalog.ts) | Bundled unmodified Latin and extended Latin WOFF2 files in normal and italic. Sigrid exposes weights 400–600 and sets the default for interface, titles and reading. |
 | **IBM Plex Sans 3.201**, [IBM Plex](https://github.com/IBM/plex) via [Fontsource IBM Plex Sans](https://www.npmjs.com/package/@fontsource/ibm-plex-sans) 5.2 | [Font faces](../src/styles/fonts.css) · [bundled WOFF2 files](../src/styles/fonts) | The Latin and extended Latin assets at weights 400, 500 and 600. |
 | **Inter 4.001**, [upstream Inter repository](https://github.com/rsms/inter) | [Font faces](../src/styles/fonts.css) · [bundled WOFF2 files](../src/styles/fonts) | Seven WOFF2 files, `inter-0.woff2` to `inter-6.woff2`, used as fallback. The [font notices](../THIRD_PARTY.md#fonts) record the embedded font versions and licences. |
 
-### MynaUI glyphs
+### SigridIcons provenance
 
-The [source block](../src/internal/sigrid-icons.tsx#L39) contains these 90 upstream glyphs, in order. The [public icon map](../src/icons.tsx) shows every Sigrid name that points to them.
+The [SVG collection](../src/internal/SigridIcons/) also includes 29 Sigrid originals. Eight were drawn for the collection:
+`rotate-left`, `rotate-right`, `weight`, `workout`, `supplement`, `tip`, `trophy` and `cutlery`.
+
+The [React glyph module](../src/internal/SigridIcons/index.tsx) uses these 90 upstream glyphs. The
+[public icon map](../src/icons.tsx) lists the meanings currently available through `Icon`.
 
 | First glyph | Original glyphs |
 |---|---|
@@ -28,10 +33,10 @@ The [source block](../src/internal/sigrid-icons.tsx#L39) contains these 90 upstr
 
 | Original MynaUI shape | Sigrid variant | Adaptation |
 |---|---|---|
-| [`Folder`](../src/internal/sigrid-icons.tsx#L72) | [`FolderMove`](../src/internal/sigrid-icons.tsx#L133), [`FolderOpen`](../src/internal/sigrid-icons.tsx#L155) | Added movement arrow or redrew the folder as open. |
-| [`Filter`](../src/internal/sigrid-icons.tsx#L71) | [`FilterX`](../src/internal/sigrid-icons.tsx#L135) | Adapted the funnel and added the clear mark. |
-| [`Undo`](../src/internal/sigrid-icons.tsx#L122) | [`History`](../src/internal/sigrid-icons.tsx#L139) | Retained the undo outline and added clock hands. |
-| [`CornerUpLeft`](../src/internal/sigrid-icons.tsx#L61) | [`ReplyAll`](../src/internal/sigrid-icons.tsx#L145) | Adapted the turn and used two arrowheads. |
+| [`Folder`](../src/internal/SigridIcons/index.tsx) | [`FolderMove`](../src/internal/SigridIcons/index.tsx), [`FolderOpen`](../src/internal/SigridIcons/index.tsx) | Added movement arrow or redrew the folder as open. |
+| [`Filter`](../src/internal/SigridIcons/index.tsx) | [`FilterX`](../src/internal/SigridIcons/index.tsx) | Adapted the funnel and added the clear mark. |
+| [`Undo`](../src/internal/SigridIcons/index.tsx) | [`History`](../src/internal/SigridIcons/index.tsx) | Retained the undo outline and added clock hands. |
+| [`CornerUpLeft`](../src/internal/SigridIcons/index.tsx) | [`ReplyAll`](../src/internal/SigridIcons/index.tsx) | Adapted the turn and used two arrowheads. |
 
 ## Control recipes and headless implementation
 
@@ -149,6 +154,11 @@ was below 150 Hz. [Asset terms and package scope](../THIRD_PARTY.md#local-intera
 
 | Original item | Sigrid component | What transferred and evidence |
 |---|---|---|
+| **[Apache ECharts](https://echarts.apache.org/en/index.html)**, [axis pointer](https://echarts.apache.org/handbook/en/concepts/axis/) and [Mark Line example](https://echarts.apache.org/examples/en/editor.html?c=line-markline), seen 2026-12-05 | [`LineChart` and `BarChart`](../src/assemblies/Chart.tsx) | Inspiration for the inspection guide and labeled reference lines. Sigrid implements both with Recharts and its own tokens. |
+| **IBM Carbon**, [Axes and labels](https://www.carbondesignsystem.com/building-blocks/data-visualization/axes-and-labels), seen 2026-12-05 | [`BarChart`](../src/assemblies/Chart.tsx) | Inspiration for a clear zero baseline on comparison charts. |
+| **shadcn/ui**, [Chart](https://ui.shadcn.com/docs/components/base/chart), seen 2026-12-05 | [`ChartTooltip`](../src/assemblies/Chart.tsx) | Inspiration for the visual hierarchy of a category heading, series markers and aligned values. Sigrid uses its own typography and overlay tokens. |
+| **Kokonut UI**, [Save Status](https://kokonutui.com/docs/feedback/save-status), [AI Inline Edit](https://kokonutui.com/docs/ai/ai-inline-edit) and [File Upload](https://kokonutui.com/docs/inputs/file-upload), reviewed 2026-12-05 | [SaveStatus](../src/components/save-status.tsx), [selection review](../src/assemblies/selection-review.tsx), [attachments demo](../showcase/main.tsx) | Interaction references for a persistent save result, a suggested edit with accept or discard, and a recoverable per-file error. Local implementations. |
+| **Kokonut UI**, [Widget Grid CD-05](https://kokonutui.com/docs/cards/bento-grid), seen 2026-12-05 | [`WidgetGrid`](../src/assemblies/widget-grid.tsx) | Inspiration for arranging cards on a six-column grid and adapting content to the selected size. Sigrid implements the interaction with its shared sorting controls and surfaces. |
 | **affectUI** [Agent Graph](https://www.affectui.com/components/agent-graph) and [Agent State Machine](https://www.affectui.com/components/agent-state-machine) | [`GraphCanvas`](../src/assemblies/GraphCanvas.tsx) | Ideas for run states, actions on nodes and controls to jump to waiting or failed nodes. The [design record](component-inventory.md#L462) identifies the ideas and records that Sigrid wrote its own implementation. [Introduction commit](https://github.com/acaprino/sigrid/commit/373f232afd870d26722636218f72a0a72c12e2df). |
 | **affectUI** [Skeleton and Loading](https://www.affectui.com/components/skeleton) | [`Skeleton` and `Loading`](../src/primitives/skeleton.tsx) | Fixed-size placeholders that reserve layout, plus delayed loading announcements. Sigrid draws static shapes. The [design record](component-inventory.md#L521) credits the idea and records a local implementation. [Introduction commit](https://github.com/acaprino/sigrid/commit/776251a35b56dae4adff24d752269963ab81a447). |
 | **affectUI** [Voice Session](https://www.affectui.com/components/voice-session), [Writing Assistant](https://www.affectui.com/components/writing-assistant), [Chat Composer](https://www.affectui.com/components/chat-composer) and [Message Actions](https://www.affectui.com/components/message-actions), as published on 2026-12-04 | [`Waveform`](../src/primitives/waveform.tsx) · [`AudioPlayer`](../src/assemblies/audio-player.tsx) · [`Dictation`](../src/assemblies/dictation.tsx) and [`useDictation`](../src/assemblies/use-dictation.ts) · [`Transcript`](../src/assemblies/transcript.tsx) | Inspiration for the arrangement, taken from the public pages: a card with a heading, a body and a foot; a voice as thin bars with a dotted line for silence; a transcript as rows of speaker, picture and words; the words appearing as they are spoken; and the state as a label in the heading. Sigrid wrote its own code with its own tokens and parts; the source of those components was not read. The [design record](component-inventory.md) holds the rows. |

@@ -44,3 +44,5 @@ export { InlineMarkdown, markdownHeadings } from './internal/markdown'
 export { MarkdownBlocks, type MarkdownBlocksProps } from './components/markdown-blocks'
 export { OnThisPage, type OnThisPageItem, type OnThisPageProps } from './components/on-this-page'
 export { Prose, type ProseProps } from './components/prose'
+
+export { SaveStatus, type SaveStatusProps } from './components/save-status'

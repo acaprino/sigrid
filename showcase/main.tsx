@@ -14,14 +14,15 @@ import * as React from 'react'
 import { createRoot } from 'react-dom/client'
 import { DatePicker } from '@ark-ui/react/date-picker'
 import { parseDate } from '@internationalized/date'
-import { Archive, ArrowUpDown as ArrowDownUp, Bell, ChevronRight, CogFour as Settings, CornerUpLeft as Reply, Dots as Ellipsis, Inbox, PanelLeft, Plus, Search, Terminal, Trash as Trash2 } from '../src/internal/sigrid-icons'
+import { Archive, ArrowUpDown as ArrowDownUp, Bell, ChevronRight, CogFour as Settings, CornerUpLeft as Reply, Dots as Ellipsis, Inbox, PanelLeft, Plus, Search, Terminal, Trash as Trash2 } from '../src/internal/SigridIcons'
 import { BACKDROP, BASE_THEME, DEFAULT_MOTION_FEEL, DEFAULT_MOTION_SETTINGS, type MotionSettings, MOTION_EASE_NAMES, isMotionEase, type MotionEase, MotionProvider, COLORS, COLOR_NAMES, cn, TAG_COLOR, TAG_HUES, TAG_PILL, DENSITIES, DEFAULT_SHAPE, THEME_SHAPES, isThemeShape, PALETTE_COMBOS, applyDensity, applyFont, DEFAULT_FONT, applyTheme, colorTheme, contrast, tokensFor, isAccentColor, isSpotKind, isDensityId, markHueAttrs, paletteTheme, presetTone, tonePresetOf, useMotion, useMedia, usePhone, WordsProvider, useWords, type DensityId, type SpotKind, type ThemeDef, type ThemeScheme, type ThemeShape, type ThemeTone, HUE_NAMES, TONE_PRESETS, grayScale, hueScale, type TonePreset } from '../src/index'
 import { Logo, Badge, Button, Avatar, Checkbox, Card as SampleCard, Cluster, Column, Dot, Heading, Separator, Text, Slider, Progress, ProgressRing, ProgressSegments, Loading, Skeleton, Count, Switch, Tabs, TabsContent, TabsList, TabsTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Icon, Input, Kbd, Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, RadioGroup, RadioGroupItem, Select, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Shortcut, Textarea, Thumbnail, ToggleGroup, ToggleGroupItem, Tooltip, isIconName, type IconName } from '../src/primitives'
 import { FrameSurface, type FrameSurfaceHandle, type FrameSize, ConfirmDialog, Message, PermissionRequest, Reasoning, Suggestions, ToolCall, CALENDAR_WORDS, Calendar, Combobox, SearchField, CopyButton, Disclosure, InputGroup, InputGroupButton, InputGroupText, ItemList, ItemRow, OverflowList, DescriptionList, SettingRow, Steps, type StepItem, FormField, FieldDefaults, FieldGroup, FieldRow, ChipsInput, DateField, DateRangeField, dayPicks, rangePicks, DateTimeField, Dialog, DurationField, Empty, Note, MarkdownBlocks, InlineMarkdown, Swatches, Toasts, type DateRange, type ToastItem } from '../src/components'
 import { AppShell, BottomTab, BottomTabs, DocumentTab, DocumentTabs, ToolbarTab, ToolbarTabs, Inspector, DrawerButton, SidebarRow, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator, ToolbarSpacer, ToolbarTitle, WindowControls, Sidebar, SidebarGroup, NavItem, NavList, AppShellContext } from '../src/layout'
 import { FileMap, Treemap } from '../src/assemblies/Treemap'
 import { Heatmap, type HeatmapDay } from '../src/assemblies/Heatmap'
-import { AgentSteering, type SteeringNote, type SteeringStep, AuthForm, type AuthMode, CardCarousel, Lightbox, Wizard, AttachmentMarks, Chat, type ChatMessage, CommandPalette, CommandsProvider, Conversation, PromptInput, SwipeDeck, type SwipeDeckLayout, AttachmentViewer, AttachmentsSection, ThemeGallery, ColorMatch, useCommandKey, useCommandPalette, TonePresetChoice, Tree, type AttachmentView, type KeptMotion, type TreeNode } from '../src/assemblies'
+import { BarChart, LineChart, PieChart, RadialGauge } from '../src/chart'
+import { AgentSteering, type SteeringNote, type SteeringStep, AuthForm, type AuthMode, CardCarousel, Lightbox, Wizard, AttachmentMarks, Chat, type ChatMessage, CommandPalette, CommandsProvider, Conversation, PromptInput, type PromptInputMark, SwipeDeck, type SwipeDeckLayout, AttachmentViewer, AttachmentsSection, ThemeGallery, ColorMatch, useCommandKey, useCommandPalette, TonePresetChoice, Tree, type AttachmentView, type KeptMotion, type TreeNode } from '../src/assemblies'
 import { GuidelinesView, PhilosophyView, PracticesView } from './guide'
 import { AgentsView } from './agents-guide'
 import { PhoneLayouts } from './phone'
@@ -42,6 +43,8 @@ import {
 } from './nav-components'
 import { ExamplesView } from './examples'
 import { DataTables, Graphs, LongLists, RichTexts, Reorders, Tables } from './data'
+import { AvatarExample, SaveExample } from './editing-examples'
+import { WidgetGridExample } from './widget-grid'
 import { Kanban } from './kanban'
 import { Voice } from './voice'
 import { Schedules } from './schedule'
@@ -3187,6 +3190,47 @@ function WholeChat() {
   )
 }
 
+/** What the sample capture box recognizes while it is written: a day (the accent), a time and a person. The app's own reading does this. */
+const CAPTURE_PIECES: { pattern: RegExp; color?: string }[] = [
+  { pattern: /\b(?:today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/gi },
+  { pattern: /\b\d{1,2}(?::\d{2})?\s?(?:am|pm)\b/gi, color: 'amber' },
+  { pattern: /@\w+/g, color: 'teal' },
+]
+
+function captureMarks(text: string): PromptInputMark[] {
+  return CAPTURE_PIECES.flatMap(({ pattern, color }) =>
+    [...text.matchAll(pattern)].map((found) => {
+      const start = found.index ?? 0
+      return { start, end: start + found[0].length, color }
+    }),
+  )
+}
+
+/** `PromptInput` written as lines, one thing a line: Enter makes a new line, Ctrl+Enter adds them, and what is recognized is coloured under the words. */
+function CapturePrompt() {
+  const [draft, setDraft] = React.useState('Call @maya tomorrow at 10am\nBook the room for Friday')
+  const [added, setAdded] = React.useState<string[]>([])
+  const keys = React.useId()
+  return (
+    <div className="flex w-full max-w-2xl flex-col gap-2">
+      <PromptInput
+        value={draft}
+        onValueChange={setDraft}
+        onSubmit={(text) => setAdded(text.split('\n').filter((line) => line.trim() !== ''))}
+        enter="newline"
+        marks={captureMarks(draft)}
+        label="Capture"
+        describedBy={keys}
+        sendLabel="Add"
+        placeholder="One thing a line"
+      />
+      <Text id={keys} variant="caption">
+        Enter starts a new line; Ctrl+Enter (Cmd+Enter on a Mac) adds the lines.{added.length > 0 ? ` Added: ${added.join('; ')}.` : ''}
+      </Text>
+    </div>
+  )
+}
+
 function ChatParts() {
   const [turns, setTurns] = React.useState<Turn[]>([
     { id: 1, from: 'user', text: 'What is late this week?' },
@@ -3210,7 +3254,7 @@ function ChatParts() {
     setBusy(false)
   }
   return (
-    <Section id="chat" title="Chat, Conversation, Message, PromptInput, Suggestions, Reasoning, ToolCall" note="A chat with an assistant: Chat is the whole of it, drawn from the messages the app holds; under it are its parts, for an app that needs another arrangement. The thread follows the latest message while the reader is at its end, and shows a button back to it when the reader goes up. What the user wrote is a quiet block at the end of the row; an answer is plain text on the page, with Markdown, and under it quiet actions that never change place. The field grows with the text up to eight lines; Enter sends and Shift+Enter makes a new line; its one button sends and, while an answer is written, stops it in the same place (R14). Suggestions are quiet chips that fill the field. A reasoning and a tool's call stay behind a row each. Nothing loops: no typing dots, no shimmer, no spinner.">
+    <Section id="chat" title="Chat, Conversation, Message, PromptInput, Suggestions, Reasoning, ToolCall" note="A chat with an assistant: Chat is the whole of it, drawn from the messages the app holds; under it are its parts, for an app that needs another arrangement. The thread follows the latest message while the reader is at its end, and shows a button back to it when the reader goes up. What the user wrote is a quiet block at the end of the row; an answer is plain text on the page, with Markdown, and under it quiet actions that never change place. The field grows with the text up to eight lines; Enter sends and Shift+Enter makes a new line; its one button sends and, while an answer is written, stops it in the same place (R14). A field written as lines makes a new line with Enter and sends with Ctrl+Enter, and colours the pieces the app recognized under the words as they are written. Suggestions are quiet chips that fill the field. A reasoning and a tool's call stay behind a row each. Nothing loops: no typing dots, no shimmer, no spinner.">
       <Row label="a conversation">
         <div className="flex h-96 w-full max-w-2xl flex-col gap-3">
           <Conversation label="Chat with the assistant" busy={busy}>
@@ -3253,6 +3297,9 @@ function ChatParts() {
             }
           />
         </div>
+      </Row>
+      <Row label="PromptInput written as lines, with marks">
+        <CapturePrompt />
       </Row>
       <Row label="Chat: the whole of it, from data">
         <div className="flex h-96 w-full max-w-2xl flex-col">
@@ -3477,6 +3524,61 @@ function Permissions() {
           <PermissionRequest title="cargo wants to reach 3 hosts" decision={{ allowed: false, text: 'Denied always for the project' }} onAllow={() => {}} onDeny={() => {}} />
         </div>
       </Row>
+    </Section>
+  )
+}
+
+const REVENUE = [
+  { month: 'Gen', recorded: 8200, planned: 9800 },
+  { month: 'Feb', recorded: 10840, planned: 11000 },
+  { month: 'Mar', recorded: 10150, planned: 11800 },
+  { month: 'Apr', recorded: 13420, planned: 12500 },
+  { month: 'Mag', recorded: 13870, planned: 13200 },
+  { month: 'Giu', recorded: 16000, planned: 14600 },
+]
+const CHANNELS = [
+  { name: 'Vendite dirette', value: 8400 },
+  { name: 'Abbonamenti', value: 5200 },
+  { name: 'Partner', value: 2400 },
+]
+const COMPLETION = [{ name: 'Vendite', value: 80 }, { name: 'Assistenza', value: 58 }]
+const EURO = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format
+const EURO_PRECISE = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format
+
+function StatisticalCharts() {
+  return (
+    <Section id="statistical-charts" title="Statistical charts" note="Compare series, mark a target and show how the total breaks down.">
+      <WordsProvider locale="it-IT">
+        <div className="grid w-full min-w-0 gap-4 min-[920px]:grid-cols-2">
+          <div className="min-w-0 p-4 min-[920px]:col-span-2">
+            <Column gap="md">
+              <Heading size="section">Ricavi mensili</Heading>
+              <LineChart aria-label="Ricavi mensili" data={REVENUE} xKey="month" height={264} formatAxis={EURO} formatValue={EURO_PRECISE}
+                series={[{ key: 'recorded', label: 'Ricavi effettivi' }, { key: 'planned', label: 'Previsione', dashed: true }]}
+                referenceLines={[{ value: 16000, label: 'Obiettivo del semestre' }]} />
+            </Column>
+          </div>
+          <div className="min-w-0 p-4">
+            <Column gap="md">
+              <Heading size="section">Ricavi per canale</Heading>
+              <BarChart aria-label="Ricavi per canale" data={CHANNELS} xKey="name" horizontal formatAxis={EURO} formatValue={EURO_PRECISE}
+                series={[{ key: 'value', label: 'Ricavi' }]} height={212} />
+            </Column>
+          </div>
+          <div className="min-w-0 p-4">
+            <Column gap="md">
+              <Heading size="section">Ripartizione di giugno</Heading>
+              <PieChart aria-label="Ripartizione di giugno" data={CHANNELS} centerValue={EURO(16000)} centerLabel="Ricavi totali" formatValue={EURO_PRECISE} height={212} />
+            </Column>
+          </div>
+          <div className="min-w-0 p-4">
+            <Column gap="md">
+              <Heading size="section">Avanzamento</Heading>
+              <RadialGauge aria-label="Avanzamento" data={COMPLETION} centerValue="80%" centerLabel="Vendite" formatValue={(value) => `${value}%`} height={212} />
+            </Column>
+          </div>
+        </div>
+      </WordsProvider>
     </Section>
   )
 }
@@ -4285,9 +4387,15 @@ function Files() {
     <Section id="attachments" title="AttachmentsSection, AttachmentMarks and Thumbnail" note="Choose or drop several files together to see the new rows arrive. The example uses their names and sizes locally.">
       <Row label="section">
         <div className="w-full max-w-md">
+          <Button variant="outline" size="sm" onClick={() => setList((current) => [
+            ...current.filter((item) => item.id !== 'upload-notes' && item.id !== 'upload-cover'),
+            { id: 'upload-notes', kind: 'file', title: 'Meeting notes.pdf', detail: null, href: null, open: null, remove: 'remove-upload-notes', state: 'ready' },
+            { id: 'upload-cover', kind: 'file', title: 'Cover photo.jpg', detail: null, href: null, open: null, remove: 'remove-upload-cover', state: 'failed', retry: 'retry-cover' },
+          ])}>Simulate upload error</Button>
           <AttachmentsSection<string>
             attachments={list}
             onAction={(a) => {
+              if (a === 'retry-cover') setList((current) => current.map((item) => item.id === 'upload-cover' ? { ...item, state: 'ready', retry: null } : item))
               if (a.startsWith('remove-')) setList((l) => l.filter((x) => `remove-${x.id}` !== a))
             }}
             onAttach={(payload, confirm) => { if (payload.kind === 'files') attach(payload.files, confirm) }}
@@ -4911,6 +5019,8 @@ function ShowcaseShell({
     checkbox: <Checkboxes animated={animated} />,
     radio: <Radios />,
     swatches: <SwatchPickers />,
+    'avatar-picker': <AvatarExample />,
+    'save-status': <SaveExample />,
     avatar: <Avatars />,
     logo: <Logos />,
     slider: <Sliders />,
@@ -4963,6 +5073,7 @@ function ShowcaseShell({
     chat: <ChatParts />,
     'agent-steering': <Steering animated={animated} />,
     voice: <Voice animated={animated} />,
+    'statistical-charts': <StatisticalCharts />,
     treemap: <Treemaps />,
     heatmap: <Heatmaps />,
     'permission-request': <Permissions />,
@@ -4977,6 +5088,7 @@ function ShowcaseShell({
     'attachment-viewer': <ViewerDemo animated={animated} />,
     'virtual-list': <LongLists />,
     reorder: <Reorders animated={animated} />,
+    'widget-grid': <Section id="widget-grid" title="Widget Grid" icon="structure" unframed note={<>Import <Code>WidgetGrid</Code> from <Code>@acaprino/sigrid/reorder</Code>. Choose Arrange to move cards or change their size.</>}><WidgetGridExample animated={animated} /></Section>,
     kanban: <Kanban animated={animated} />,
     schedule: <Schedules animated={animated} />,
     'rich-text': <RichTexts />,
@@ -5152,6 +5264,8 @@ function ShowcaseShell({
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <App />
+    <WordsProvider locale="en-US">
+      <App />
+    </WordsProvider>
   </React.StrictMode>,
 )

@@ -1,8 +1,5 @@
-// Sigrid's icons (R6 of the toolkit's rules): icons are visual anchors for the eye, and Sigrid has one set of its own
-// (the owner, 2026-11-23: «Sigrid deve avere un suo unico icon set»), the same in every app: Sigrid Icons, MynaUI's
-// drawings and Sigrid's own beside them (the owner, 2026-11-24; `src/internal/sigrid-icons.tsx`), in place of Lucide. A
-// component asks for an icon by what it means (`settings`, `delete`), never by the name of a drawing, so a meaning
-// keeps its drawing in every app. An icon a function needs that is not among the names is added here, to Sigrid's names, never by an app.
+// SigridIcons is the shared icon set for all Sigrid apps (R6). A component asks Icon for a meaning
+// such as settings or delete. A new meaning is added to the shared set.
 // That binds every app: an app imports no icon. The toolkit's own parts take `Icon` too wherever a name has the
 // meaning; a part draws a glyph of the set directly only where `Icon` cannot give the same thing: a glyph no name means
 // (the sort arrows of a table, the grip of a row moved by hand, the dot of a radio item, the fit of the graph, the kinds
@@ -37,6 +34,7 @@ import {
   Copy,
   CornerUpLeft,
   CornerUpRight,
+  Cutlery,
   DangerTriangle,
   Database,
   Devices,
@@ -87,6 +85,8 @@ import {
   Redo,
   Refresh,
   ReplyAll,
+  RotateLeft,
+  RotateRight,
   Router,
   Search,
   Send,
@@ -96,13 +96,16 @@ import {
   Square,
   Stop,
   Sun,
+  Supplement,
   Swatches,
   Tags,
   Target,
   Terminal,
   TextQuote,
+  Tip,
   Trash,
   Tree,
+  Trophy,
   TypeBold,
   TypeItalic,
   TypeText,
@@ -113,12 +116,14 @@ import {
   UserPen,
   Users,
   Video,
+  Weight,
   WindowRestore,
+  Workout,
   X,
   XCircle,
   Zap,
   type Glyph,
-} from './internal/sigrid-icons'
+} from './internal/SigridIcons'
 import { cn } from './lib/utils'
 
 /**
@@ -245,6 +250,14 @@ export const ICON_NAMES = [
   'sliders',
   'thumbUp',
   'thumbDown',
+  'rotate-left',
+  'rotate-right',
+  'weight',
+  'workout',
+  'supplement',
+  'tip',
+  'trophy',
+  'cutlery',
 ] as const
 export type IconName = (typeof ICON_NAMES)[number]
 
@@ -360,6 +373,14 @@ const GLYPHS: Readonly<Record<IconName, Glyph>> = {
   sliders: Sliders,
   thumbUp: Like,
   thumbDown: Dislike,
+  'rotate-left': RotateLeft,
+  'rotate-right': RotateRight,
+  weight: Weight,
+  workout: Workout,
+  supplement: Supplement,
+  tip: Tip,
+  trophy: Trophy,
+  cutlery: Cutlery,
 }
 
 /**

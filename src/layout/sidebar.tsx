@@ -135,6 +135,9 @@ export function SidebarNav({ "aria-label": label, rail, query, animated, navSlot
       ref={setNav}
       aria-label={label}
       data-slot={navSlot}
+      // A row cut by the edge while the list scrolls fades out there (the toolkit's scroll shade): "there is more",
+      // not a row drawn in half.
+      data-scroll-shade=""
       className="relative flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain"
       onClick={(e) => {
         if (!onItemSelect || e.defaultPrevented || !(e.target instanceof Element)) return

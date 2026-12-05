@@ -18,6 +18,7 @@
 import * as React from 'react'
 import { EditorContent, useEditor, useEditorState, type Editor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
+import { SelectionReview } from './selection-review'
 import { Icon, type IconName } from '../icons'
 import { FOCUS_WITHIN_FIELD } from '../lib/focus'
 import { FIELD_HOVER_DATA, FIELD_SURFACE } from '../lib/field'
@@ -29,6 +30,8 @@ export type RichTextFieldProps = {
   /** The text, as HTML. */
   value: string
   onChange: (html: string) => void
+  /** Propose a plain-text replacement for a selection within one paragraph. The person reviews it before applying it. */
+  suggestReplacement?: ((selected: string, signal: AbortSignal) => string | Promise<string>) | undefined
   id?: string | undefined
   /** The name of the field for screen readers, where no label names it. */
   'aria-label'?: string | undefined
@@ -100,16 +103,24 @@ const EXTENSIONS = [StarterKit.configure({ heading: false, code: false, codeBloc
 /** How many of its own values the field remembers, to know them when the app hands them back late. */
 const REMEMBERED = 64
 
-function RichTextField({ value, onChange, id, required = false, disabled = false, className, ...aria }: RichTextFieldProps) {
+function RichTextField({ value, onChange, suggestReplacement, id, required = false, disabled = false, className, ...aria }: RichTextFieldProps) {
   const latest = React.useRef(onChange)
   React.useLayoutEffect(() => { latest.current = onChange }, [onChange])
   // The values the field gave and the app has not handed back yet, the newest last: when one of them comes back as
   // `value` there is nothing to read or to compare.
   const sent = React.useRef<string[]>([])
+  const [fieldLabel, setFieldLabel] = React.useState<{ control: string; label: string } | null>(null)
+  const attributes: Record<string, string> = { role: 'textbox', 'aria-multiline': 'true', class: TEXT }
+  if (id) attributes.id = id
+  for (const key of ['aria-label', 'aria-describedby', 'aria-invalid'] as const) {
+    if (aria[key] !== undefined) attributes[key] = String(aria[key])
+  }
+  if (required) attributes['aria-required'] = 'true'
+  if (disabled) attributes['aria-disabled'] = 'true'
+  if (!aria['aria-label'] && fieldLabel && fieldLabel.control === id) attributes['aria-labelledby'] = fieldLabel.label
   const editor = useEditor({
     extensions: EXTENSIONS,
-    // The form of the text from the first paint; the effect below adds what names and describes it.
-    editorProps: { attributes: { role: 'textbox', 'aria-multiline': 'true', class: TEXT } },
+    editorProps: { attributes },
     content: value,
     immediatelyRender: false,
     editable: !disabled,
@@ -125,24 +136,18 @@ function RichTextField({ value, onChange, id, required = false, disabled = false
   // What a label, a helper and an error say about a field goes on the text itself, which is what takes the focus.
   React.useEffect(() => {
     if (!editor) return
-    const attributes: Record<string, string> = { role: 'textbox', 'aria-multiline': 'true', class: TEXT }
-    if (id) attributes['id'] = id
-    for (const key of ['aria-label', 'aria-describedby', 'aria-invalid'] as const) if (aria[key] !== undefined) attributes[key] = String(aria[key])
-    if (required) attributes['aria-required'] = 'true'
-    if (disabled) attributes['aria-disabled'] = 'true'
     // The label that points at the field (`FormField`'s): its words are the name, and a press on it is a press here.
     const label = id && aria['aria-label'] === undefined ? document.querySelector<HTMLLabelElement>(`label[for="${CSS.escape(id)}"]`) : null
-    if (label) {
+    if (label && id) {
       if (!label.id) label.id = `${id}-label`
-      attributes['aria-labelledby'] = label.id
+      setFieldLabel({ control: id, label: label.id })
     }
-    editor.setOptions({ editorProps: { attributes } })
     editor.setEditable(!disabled, false)
     if (!label) return
     const focus = () => editor.commands.focus()
     label.addEventListener('click', focus)
     return () => label.removeEventListener('click', focus)
-  }, [editor, id, required, disabled, aria['aria-label'], aria['aria-describedby'], aria['aria-invalid']])
+  }, [editor, id, disabled, aria['aria-label']])
   // A value from outside takes the place of the text; the field's own value is already there.
   React.useEffect(() => {
     if (!editor) return
@@ -160,6 +165,7 @@ function RichTextField({ value, onChange, id, required = false, disabled = false
     <div data-slot="rich-text" data-disabled={disabled ? '' : undefined} data-invalid={aria['aria-invalid'] === true || aria['aria-invalid'] === 'true' ? '' : undefined} className={cn('flex flex-col', FIELD_SURFACE, FIELD_HOVER_DATA, 'data-disabled:opacity-50', FOCUS_WITHIN_FIELD, className)}>
       {disabled || !editor ? null : <Bar editor={editor} />}
       <EditorContent editor={editor} data-slot="rich-text-content" className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain" />
+      {editor && !disabled && suggestReplacement && <SelectionReview editor={editor} suggest={suggestReplacement} />}
     </div>
   )
 }

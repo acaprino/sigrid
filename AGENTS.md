@@ -18,7 +18,7 @@ window, on a computer and on a phone.
 Every app of the suite that uses Sigrid looks and behaves the same: the same surfaces, shadows, spacing, type, icons
 and motion, and the same component for the same need (a file tree is the same component in every app). What differs
 from one app to the next is the layout, which follows what the app does, its accent and its icon. An app's icon is its
-own mark (the picture of the app, its window and its brand); the icons of its interface are Sigrid's one set (Sigrid Icons,
+own mark (the picture of the app, its window and its brand); the icons of its interface are Sigrid's one set (SigridIcons,
 through `Icon`), the same in every app, and the user does not choose another.
 
 - An app uses only Sigrid's components. It never makes a component of its own that draws: no stylesheet, no class,
@@ -26,8 +26,10 @@ through `Icon`), the same in every app, and the user does not choose another.
   and wires them to its data.
 - An app adapts to Sigrid, never the other way round. Sigrid changes only when a component or a primitive that a
   function needs is really missing: then it is added to Sigrid, generic, and every app takes it from there.
-- The same holds for an icon: an icon a function needs that Sigrid's names lack is added to Sigrid's names
-  (`ICON_NAMES`), never drawn or imported by the app.
+- The same holds for an icon: look for its meaning in `ICON_NAMES` and use `Icon`. If a meaning is missing, add it
+  to SigridIcons in the toolkit. Look for an existing drawing in `src/internal/SigridIcons/` (Sigrid originals)
+  and `src/internal/SigridIcons/outline/` (the complete outline library) before drawing one. Keep the SVG and
+  the paths used by `Icon` in sync.
 - Before asking for a new part, look in the catalogue for the one Sigrid already has for the need. A request is
   weighed by the function that is missing, never by how the app looked before: a former look is no reason to change
   Sigrid.
@@ -102,7 +104,7 @@ stylesheet. One constant holds it (`agents/starter/src/look.ts`):
 | Type | `applyFont(root, id)` for the interface, `applyHeadingFont(root, id, weight)` for the titles | The sizes are 12, 13, 14, 16, 18, 20 and 24px and the weights 400, 500 and 600, through `Text` and `Heading`: no size or weight is written. The ids are `FONTS`; only `plex` and `inter` come with `fonts.css`, and any other is drawn where the app brings its files, or falls back along its stack |
 | Motion | `applyKeptMotion(KEPT)` in the entry file, `useKeptMotion(KEPT)` into `MotionProvider`, `MotionChoice` in the settings, `useMotionCommands(KEPT)` for the palette | Off until the app or the person turns it on; the person's choice, kept between visits. `MotionChoice` asks for its words (`text`) |
 | Sound | `useKeptSound(key)` into `<InteractionSound {...sound} />`, mounted once inside `CommandsProvider`, and `SoundSettings` in the settings | Off until the person turns it on. The sounds answer what a command or a control does (`commit`, `reject`, `undo`, `cue`, `detent`): an app plays none by hand |
-| Words | `WordsProvider words={…}` around the app | The toolkit's own words are English; the whole list is `DEFAULT_WORDS` (`src/words.tsx`). Another language also gives `MotionChoice text`, `SoundSettings text` and `locale` on the parts that show a date |
+| Words and locale | `WordsProvider words={…} locale="it-IT"` around the app | `DEFAULT_WORDS` lists the English interface text. Date fields, `Schedule`, `Heatmap` and default statistical chart numbers inherit the provider's locale. Pass the component's `locale` or formatter for an override, and supply `MotionChoice text` and `SoundSettings text` for those settings. |
 
 An action a person can take back is wired in one way. Declare it with its `undo`, and route every such action to
 the notices once, at the root:
@@ -140,6 +142,9 @@ starter's `App.tsx` has the whole of it running.
    terminal, the code view and statistical charts are assemblies with entries of their own (`/table`, `/virtual`, `/reorder`, `/rich-text`,
    `/graph`, `/terminal`, `/code`, `/chart`; the graph also needs `@import "@acaprino/sigrid/graph.css"`; the terminal brings
    xterm's stylesheet itself, so an app imports none; a terminal keeps its keys, and the ones the app keeps are `appKeys`).
+   For statistical charts, give the plot an `aria-label`. Use `formatAxis` for compact numeric ticks, `formatValue`
+   for full tooltip values, `referenceLines` for a named target and a dashed line for a series such as a forecast.
+   A donut (`PieChart`) or `RadialGauge` can show its total or main measure with `centerValue` and `centerLabel`.
 3. Write no class of your own. The tokens are what the toolkit's parts are made of, and what a part added to the
    toolkit uses: `bg-paper`, `bg-raised`, `text-ink`, `text-ink-soft`, `text-ink-mute`,
    `border-line`, `bg-selected`, `bg-accent`, `text-accent`, the radii `rounded-sm|md|lg`, the shadows

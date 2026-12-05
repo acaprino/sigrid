@@ -23,7 +23,7 @@
 // «Complete»). The visible text repeats it and is hidden from them. A page that updates a value often should
 // announce the end and the failure only, in a live region of its own, not every percent.
 import * as React from "react"
-import { Check as CheckIcon } from "../internal/sigrid-icons"
+import { Check as CheckIcon } from "../internal/SigridIcons"
 import { Icon } from "../icons"
 import { hasOwnColor, ownColorAttrs, type OwnColorAttrs } from "../internal/own-color"
 import { cn } from "../lib/utils"

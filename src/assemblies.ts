@@ -19,7 +19,7 @@ export { CommandPalette, filterCommands, useCommandKey, type Command, type Comma
 export { CommandsProvider, KeyHints, PALETTE_COMMAND, UNDO_COMMAND, UNDO_STACK_MAX, formatKeys, useCommand, useCommandPalette, useCommands, useInteractionUndo, type CommandDeclaration, type CommandsProviderProps, type InteractionUndoOptions, type InteractionUndoState, type KeyHint, type KeyHintsProps, type KeyNames, type UndoEntry } from './assemblies/commands'
 export { CONVERSATION_NEAR_PX, Conversation, type ConversationProps } from './assemblies/conversation'
 export { BaseColorChoice, ChoiceCard, ChoiceCards, ChoiceGroup, ChoicePreview, DensityChoice, MOTION_SPEED_STEPS, MotionChoice, PaletteComboChoice, PaletteStrip, SoundChoice, ThemeCatalogChoice, TonePresetChoice, TonePreview, radioArrows, type BaseColorText, type ChoiceText, type DensityText, type MotionChoiceText, type MotionSpeedStep, type PaletteComboText, type SoundChoiceText, type ThemeCatalogText, type TonePresetText } from './assemblies/LookSettings'
-export { PromptInput, type PromptInputProps } from './assemblies/prompt-input'
+export { PromptInput, type PromptInputMark, type PromptInputProps } from './assemblies/prompt-input'
 export { applyKeptMotion, useKeptMotion, useMotionCommands, type KeptMotion, type KeptMotionOptions } from './assemblies/motion-commands'
 export { useKeptSound, type KeptSound, type KeptSoundOptions } from './assemblies/kept-sound'
 export { DEFAULT_SOUND_SETTINGS_TEXT, SoundSettings, type SoundSettingsProps, type SoundSettingsText } from './assemblies/sound-settings'

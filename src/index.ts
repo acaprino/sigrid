@@ -20,7 +20,7 @@ export { CUE_COOLDOWN_MS, INTERACTION_TRACE_LIMIT, InteractionProvider, createIn
 export { DEFAULT_SOUND_VOLUME, INTERACTION_SOUND_CUES, InteractionSound, SOUND_COOLDOWN_MS, eventToSoundCue, playInteractionSound, useInteractionSound, type InteractionSoundCue, type InteractionSoundMap, type InteractionSoundOptions, type InteractionSoundProps, type InteractionSoundSamples, type PlayInteractionSoundOptions } from './internal/interaction-sound'
 export { INTERACTION_SOUNDS, type InteractionSoundName } from './internal/interaction-sound-bank'
 export { kindIcon, kindLabel, type AttachmentKind, type ItemKind } from './internal/kinds'
-export type { Glyph, GlyphProps } from './internal/sigrid-icons'
+export type { Glyph, GlyphProps } from './internal/SigridIcons'
 export { splitLines } from './internal/lines'
 export { hasMarkdown, markdownHeadings, parseBlocks, parseInline, plainText } from './internal/markdown'
 export { COARSE, NARROW, SHORT, useMedia, usePhone } from './internal/media'
@@ -36,7 +36,7 @@ export { DARK_DEPTHS, DARK_TINTS, DEFAULT_DARK_DEPTH, DEFAULT_DARK_TINT, DEFAULT
 export { DARK_POLARITY_LC, FIXED, LABEL_LC, LABEL_WCAG, STATUS, activeOf, apca, contrast, fillLabel, fit, fromHex, hoverOf, labelReads, luminance, over, solveFill, solveMark, themeTokens, toHex, tokensFor, type Oklch, type ThemeScheme, type ThemeTokens } from './theme-engine'
 export { DEFAULT_TONE_INTENSITY, DEFAULT_TONE_LIGHT, OWN_BACKGROUNDS, OWN_SECONDS, OWN_SIDEBARS, OWN_TINTS, TONE_INTENSITIES, TONE_LIGHTS, TONE_PRESETS, isAccentColor, ownTheme, presetTone, themeTone, tonePresetOf, type OwnTheme, type ThemeTone, type TonePreset } from './theme-engine'
 export { BASE_THEME, FONT_VARIABLE, HEADING_FONT_VARIABLE, HEADING_WEIGHT_VARIABLE, THEME_ATTRIBUTES, THEME_VARIABLES, applyFont, applyHeadingFont, applyTheme, copyTheme, fontById, isFontId, themeVariables, toneHasEffect, type HeadingWeight, type ThemePick } from './themes'
-export { DEFAULT_WORDS, WordsProvider, useWords, withWords, type CalendarSpan, type Words, type WordsOverride } from './words'
+export { DEFAULT_WORDS, WordsProvider, useLocale, useWords, withWords, type CalendarSpan, type Words, type WordsOverride } from './words'
 
 /**
  * Augment this interface in an app to restrict command ids (`useCommand`, `<Button command />`, `<KeyHints />`)

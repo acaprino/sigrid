@@ -19,7 +19,7 @@ Document-centric apps (such as a notes or multi-document workspace) need a secon
 
 At the same time, Sigrid must remain **composable** across both layouts (in consumer apps, the visual editor `showcase/editor/`, exported JSX, and showcase examples) while preserving:
 - `AGENTS.md` ("One look for every app", zero custom app CSS / `own-class`),
-- `DESIGN.md` (R1–R14, especially ADHD-first accent guidance R1/R2, border-or-shadow R4, Sigrid Icons / no emoji R6, radii scale R7, fixed shared controls R14),
+- `DESIGN.md` (R1–R14, especially ADHD-first accent guidance R1/R2, border-or-shadow R4, SigridIcons / no emoji R6, radii scale R7, fixed shared controls R14),
 - `docs/mobile.md` (thumb-first bottom navigation for 2–5 top-level views, no drawer on phone for this pattern, `44px` coarse touch targets, safe areas),
 - `test/layers.test.ts` (strict layer ordering `primitives -> components -> layout -> assemblies`),
 - `AppShell desktop` invariants (window dragging via `app-region: drag`, OS insets `--titlebar-start`/`--titlebar-end`, overlays confined below the top bar, `F6`/`Shift+F6` region cycling).
@@ -164,7 +164,7 @@ topActions?: React.ReactNode
    - **Interactive runtime & codegen for `DocTabs`:**
      - In `RunApp` (`render.tsx`) and exported `App.tsx` (`codegen.ts`), `DocTabs` is genuinely interactive with independent React state (`const [docs, setDocs] = useState([...])` and `const [activeDoc, setActiveDoc] = useState(...)`), decoupled from `screen` navigation (sidebar/bottomBar): clicking `+` appends a new tab and activates it; clicking `×` removes the tab and updates `activeDoc` cleanly. Implemented in `plan.ts`/`codegen.ts` as a frame-level built-in state pattern (analogous to `notices`/`Toasts` and `job`), keeping `ir.ts` simple and readable.
    - Add two starters to `STARTERS`:
-     - **`notes`** (`kind: 'app'`): unified sheet shell (`frame: 'sheet'`, `top: 'unified'`, `sidebar: 'wide'`, `bottom: 'narrow'`), 4 navigation places (`All notes`, `Travel`, `Home`, `Archive` with Sigrid Icons, no emoji), interactive document tabs (`Trip`, `Ideas`, addable/closable), note content + inspector.
+     - **`notes`** (`kind: 'app'`): unified sheet shell (`frame: 'sheet'`, `top: 'unified'`, `sidebar: 'wide'`, `bottom: 'narrow'`), 4 navigation places (`All notes`, `Travel`, `Home`, `Archive` with SigridIcons, no emoji), interactive document tabs (`Trip`, `Ideas`, addable/closable), note content + inspector.
      - **`unified-sheet`** (`kind: 'layout'`): minimal starter with unified sheet + sidebar + interactive document tabs + mobile `bottomBar`.
 2. **`showcase/builder.tsx`:**
    - Show `<Choice label="Top row" options={[['bar', 'Title bar'], ['unified', 'Unified sheet']]} />` when `s.frame === 'sheet'`; hide `Bar size` when `s.frame === 'sheet' && s.top === 'unified'`.

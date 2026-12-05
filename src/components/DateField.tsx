@@ -16,7 +16,7 @@ import { DatePicker, useDatePickerContext } from '@ark-ui/react/date-picker'
 import { CalendarDate, getDayOfWeek, getLocalTimeZone, parseDate } from '@internationalized/date'
 import { Icon } from '../icons'
 import { Calendar, calendarWords } from './calendar'
-import { DEFAULT_WORDS, useWords, type Words } from '../words'
+import { DEFAULT_WORDS, useLocale, useWords, type Words } from '../words'
 import { Button } from '../primitives/button'
 import { Checkbox } from '../primitives/checkbox'
 import { Input } from '../primitives/input'
@@ -365,7 +365,7 @@ export type DateFieldProps = DateTriggerProps & {
   max?: string | undefined
   /** The field cannot be opened: half opacity, out of the Tab order. */
   disabled?: boolean | undefined
-  /** The locale of the date on the button and of the month and weekday names (a BCP 47 tag). Default `en-US`. */
+  /** The locale of the date on the button and of the month and weekday names (a BCP 47 tag). Absent: the app's (`WordsProvider locale`), else `en-US`. */
   locale?: string | undefined
   /** The words of the reminder's foot, for this field only: otherwise the toolkit's words (`WordsProvider`). */
   words?: { time?: string | undefined; timeOfDay?: string | undefined; done?: string | undefined } | undefined
@@ -382,8 +382,9 @@ export type DateFieldProps = DateTriggerProps & {
 /** A local date (a due date, a birthday): a click or Enter on a day chooses it and closes. */
 // The card has no button that removes the date (the owner's decision of 2026-11-22: a calendar is there to give a
 // date). A form whose date may be empty offers that beside the field, and calls `onChange(null)` itself.
-export function DateField({ id, value, onChange, animated, placeholder, min, max, disabled, locale, picks, size, variant, hideIcon, words: _words, ...trigger }: DateFieldProps) {
+export function DateField({ id, value, onChange, animated, placeholder, min, max, disabled, locale: ownLocale, picks, size, variant, hideIcon, words: _words, ...trigger }: DateFieldProps) {
   const toolkit = useWords()
+  const locale = useLocale(ownLocale)
   const selected = parseDay(value)
   return (
     <FieldShell {...trigger} id={id} text={selected ? dayText(selected, locale) : null} placeholder={placeholder ?? toolkit.date.noDate} selected={selected} onSelect={(day) => onChange(day.toString())} picks={shellPicks(picks)} closeOnSelect animated={animated} min={min} max={max} disabled={disabled} locale={locale} size={size} variant={variant} hideIcon={hideIcon}>
@@ -420,8 +421,9 @@ function rangeText(first: CalendarDate, last: CalendarDate, locale: string = DEF
  * the days between take the selection tint. The two clicks may come in either order, and on the same day for a range
  * of one day. The caller hears of a range only when it has both ends.
  */
-export function DateRangeField({ id, value, onChange, animated, placeholder, min, max, disabled, locale, picks, months = 1, size, variant, hideIcon, ...trigger }: DateRangeFieldProps) {
+export function DateRangeField({ id, value, onChange, animated, placeholder, min, max, disabled, locale: ownLocale, picks, months = 1, size, variant, hideIcon, ...trigger }: DateRangeFieldProps) {
   const toolkit = useWords()
+  const locale = useLocale(ownLocale)
   const start = parseDay(value?.start)
   const end = parseDay(value?.end)
   const range = start && end && start.compare(end) <= 0 ? ([start, end] as const) : null
@@ -472,8 +474,9 @@ export type DateTimeFieldProps = DateFieldProps
  * checkbox starts on if the time is not the default one. A half-typed time (the empty field while writing) never enters
  * the value: the last valid one stays. «Done» or Esc closes.
  */
-export function DateTimeField({ id, value, onChange, animated, placeholder, min, max, disabled, locale, words, picks, size, variant, hideIcon, ...trigger }: DateTimeFieldProps) {
+export function DateTimeField({ id, value, onChange, animated, placeholder, min, max, disabled, locale: ownLocale, words, picks, size, variant, hideIcon, ...trigger }: DateTimeFieldProps) {
   const toolkit = useWords()
+  const locale = useLocale(ownLocale)
   const current = splitDateTime(value)
   // `time` is always a valid time; `typed` is what is seen in the field while writing.
   const [time, setTime] = React.useState(current?.time ?? DEFAULT_TIME)

@@ -30,6 +30,12 @@ function selectAll(box: HTMLElement) {
 
 test('a value from outside is not a step of the undo: Ctrl+Z does not bring the draft before it back', async () => {
   const changed = vi.fn()
+  let signal: AbortSignal | undefined
+  let finish: ((text: string) => void) | undefined
+  const suggest = (_text: string, request: AbortSignal) => {
+    signal = request
+    return new Promise<string>((resolve) => { finish = resolve })
+  }
   function Draft() {
     const [value, setValue] = React.useState('<p>Draft A</p>')
     return (
@@ -39,6 +45,7 @@ test('a value from outside is not a step of the undo: Ctrl+Z does not bring the 
         </button>
         <RichTextField
           aria-label="Notes"
+          suggestReplacement={suggest}
           value={value}
           onChange={(html) => {
             changed(html)
@@ -50,8 +57,17 @@ test('a value from outside is not a step of the undo: Ctrl+Z does not bring the 
   }
   render(<Draft />)
   const box = await screen.findByRole('textbox', { name: 'Notes' })
+  selectAll(box)
+  const review = screen.getByRole('button', { name: 'Review selection' }) as HTMLButtonElement
+  await waitFor(() => expect(review.disabled).toBe(false))
+  fireEvent.click(review)
+  await screen.findByText('Preparing suggestion…')
   fireEvent.click(screen.getByRole('button', { name: 'Open B' }))
   await waitFor(() => expect(box.textContent).toBe('Draft B'))
+  expect(signal?.aborted).toBe(true)
+  await act(async () => { finish?.('Late edit to A') })
+  expect(screen.queryByRole('button', { name: 'Accept' })).toBeNull()
+  expect(box.getAttribute('aria-label')).toBe('Notes')
   // Nothing to take back: the button is off, and the key does nothing.
   expect(screen.getByRole('button', { name: 'Undo' }).getAttribute('aria-disabled')).toBe('true')
   fireEvent.keyDown(box, { key: 'z', code: 'KeyZ', ctrlKey: true })

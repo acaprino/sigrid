@@ -1,4 +1,4 @@
-import { FileText, Link, Mail, TextAlignLeft, type Glyph } from './sigrid-icons'
+import { FileText, Link, Mail, TextAlignLeft, type Glyph } from './SigridIcons'
 import { DEFAULT_WORDS, type Words } from '../words'
 
 /** Kind of an item of the stack. */

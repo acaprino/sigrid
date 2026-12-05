@@ -38,7 +38,7 @@
 // «Edit», «View») make the menu bar of such a program out of the same parts.
 // Icons are the app's (an `Icon`, or any 16px drawing); the magnifier is functional chrome, as in `SearchField`.
 import * as React from "react"
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "../internal/sigrid-icons"
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "../internal/SigridIcons"
 import { Icon } from "../icons"
 import { cn, isEmptyNode } from "../lib/utils"
 import { KEY_CAP } from "../primitives/kbd"

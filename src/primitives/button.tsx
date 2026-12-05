@@ -41,7 +41,7 @@ import { useMergedRef } from "../lib/refs"
 import { SwapLabel } from "../internal/swap-label"
 import { trackPrimary } from "../internal/primary-actions"
 import { Icon } from "../icons"
-import { isGlyph } from "../internal/sigrid-icons"
+import { isGlyph } from "../internal/SigridIcons"
 
 const isPromiseLike = (value: unknown): value is PromiseLike<unknown> =>
   typeof value === "object" && value !== null && "then" in value && typeof (value as { then?: unknown }).then === "function"

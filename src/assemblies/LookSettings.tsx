@@ -1,6 +1,6 @@
 import { createContext, memo, useContext, useId } from 'react'
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
-import { EmphasizedCheck } from '../internal/sigrid-icons'
+import { EmphasizedCheck } from '../internal/SigridIcons'
 import { COLORS, COLOR_NAMES } from '../colors'
 import { densityOf, type DensityDef } from '../density'
 import { FOCUS_RING, FOCUS_RING_SWATCH } from '../lib/focus'
