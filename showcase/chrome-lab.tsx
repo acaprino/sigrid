@@ -5,7 +5,8 @@ import './run.css'
 import * as React from 'react'
 import { createRoot } from 'react-dom/client'
 import { applyDensity, applyFont, colorTheme, densityWith, type ThemeDef } from '../src/index'
-import { Badge, Dot, Icon, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type BadgeTone } from '../src/primitives'
+import { Dot, Icon } from '../src/primitives'
+import { DataTable, type DataColumn } from '../src/table'
 import { AppShell, Inspector, StatusBar, StatusCell, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer, WindowControls } from '../src/layout'
 import { DescriptionList } from '../src/components'
 import { CommandMenubar, CommandToolbarItems, CommandsProvider, KeyHints, useCommand, useSchemeCommands, type CommandMenu, type CommandToolbarNode } from '../src/assemblies'
@@ -22,7 +23,18 @@ const THEME: ThemeDef = { ...colorTheme({ id: 'ledger', label: 'Ledger', color: 
 const DENSE = densityWith('compact', { id: 'dense', label: 'Dense', control: { md: 28, sm: 24, xs: 24 }, pad: { md: 10, sm: 8, xs: 6 }, row: { height: 24, pad: 2 } })
 
 type Service = { name: string; region: string; state: 'Running' | 'Degraded' | 'Stopped'; latency: number; restarts: number; seen: string }
-const TONE: Record<Service['state'], BadgeTone> = { Running: 'success', Degraded: 'warning', Stopped: 'danger' }
+const TONE = { Running: 'success', Degraded: 'warning', Stopped: 'danger' } as const
+// Columns with a width each, so the table is laid out by its columns: text at the start, figures at the end in
+// tabular digits, the unit in the heading and not in every cell.
+const COLUMNS: readonly DataColumn<Service>[] = [
+  { id: 'name', header: 'Service', cell: (row) => row.name, sortValue: (row) => row.name, grow: true, minWidth: 160 },
+  { id: 'region', header: 'Region', cell: (row) => row.region, sortValue: (row) => row.region },
+  { id: 'state', header: 'State', cell: (row) => <span className="inline-flex items-center gap-2"><Dot tone={TONE[row.state]} />{row.state}</span>, sortValue: (row) => row.state },
+  { id: 'latency', header: 'Latency (ms)', align: 'end', cell: (row) => (row.latency ? row.latency : '—'), sortValue: (row) => row.latency },
+  { id: 'restarts', header: 'Restarts', align: 'end', cell: (row) => row.restarts, sortValue: (row) => row.restarts },
+  { id: 'seen', header: 'Last seen (UTC)', align: 'end', cell: (row) => row.seen, sortValue: (row) => row.seen },
+]
+const WIDTHS = { region: 140, state: 130, latency: 120, restarts: 100, seen: 140 }
 const SERVICES: readonly Service[] = [
   { name: 'gateway', region: 'eu-west-1', state: 'Running', latency: 12, restarts: 0, seen: '09:41:07' },
   { name: 'scheduler', region: 'eu-west-1', state: 'Running', latency: 31, restarts: 1, seen: '09:41:06' },
@@ -149,30 +161,7 @@ function Lab() {
         </>
       )}
     >
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Service</TableHead>
-            <TableHead>Region</TableHead>
-            <TableHead>State</TableHead>
-            <TableHead align="end">Latency</TableHead>
-            <TableHead align="end">Restarts</TableHead>
-            <TableHead align="end">Last seen</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {shown.map((item) => (
-            <TableRow key={item.name} current={item.name === chosen} onClick={() => setChosen(item.name)}>
-              <TableCell grow>{item.name}</TableCell>
-              <TableCell className="whitespace-nowrap">{item.region}</TableCell>
-              <TableCell><Badge tone={TONE[item.state]}>{item.state}</Badge></TableCell>
-              <TableCell align="end" className="font-mono tabular-nums">{item.latency ? `${item.latency} ms` : '—'}</TableCell>
-              <TableCell align="end" className="font-mono tabular-nums">{item.restarts}</TableCell>
-              <TableCell align="end" className="font-mono tabular-nums">{item.seen}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      <DataTable aria-label="Services" columns={COLUMNS} rows={shown} rowId={(row) => row.name} current={chosen} onRowPress={(row) => setChosen(row.name)} resizable defaultColumnWidths={WIDTHS} fill />
     </AppShell>
   )
 }
