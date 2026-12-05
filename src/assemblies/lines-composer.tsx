@@ -5,7 +5,8 @@
 // the field is a few lines tall even when empty (`minRows`), grows with its text up to `maxRows`, or about half of
 // what the person sees (`--scroll-bounded`), and then scrolls.
 // Enter makes a new line, with Shift or not, and with a finger too. Ctrl+Enter (Cmd+Enter on a Mac) runs the primary
-// command and Ctrl+Shift+Enter (Cmd+Shift+Enter) the secondary one, when there is one (without it, the primary). A
+// command and Ctrl+Shift+Enter (Cmd+Shift+Enter) the secondary one, when there is one: without it those keys run
+// nothing, never the primary in its stead (a person who asked for the second thing does not get the first). A
 // composition in progress keeps Enter for itself, and a key held down runs a command once. A key presses the
 // command's own button, so the keys and a press do one thing: one run at a time while an app's command is under way
 // (the button waits in its place), and a command that throws or is refused is said on its button.
@@ -52,7 +53,7 @@ export type LinesComposerProps = {
   onValueChange: (value: string) => void
   /** The command of Ctrl+Enter (Cmd+Enter on a Mac): the solid button at the end of the row. */
   primary: LinesComposerCommand
-  /** The command of Ctrl+Shift+Enter (Cmd+Shift+Enter): a quiet button at the start of the row. Absent: those keys run the primary. */
+  /** The command of Ctrl+Shift+Enter (Cmd+Shift+Enter): a quiet button at the start of the row. Absent: those keys run nothing. */
   secondary?: LinesComposerCommand | undefined
   /** In the row, after the secondary command: the app's own tools (`Button variant="ghost" size="icon"`, a `Select`). */
   tools?: React.ReactNode
@@ -156,7 +157,7 @@ function LinesComposer({ value, onValueChange, primary, secondary, tools, marks,
         event.preventDefault()
         // A key held down repeats its press: the command runs once.
         if (event.repeat || !ready) return
-        const target = event.shiftKey && secondary !== undefined ? second : first
+        const target = event.shiftKey ? second : first
         target.current?.click()
       }}
     />

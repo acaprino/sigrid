@@ -143,5 +143,10 @@ describe('LinesComposer', () => {
     expect([primary.disabled, secondary.disabled]).toEqual([true, true])
     fireEvent.keyDown(field, { key: 'Enter', ctrlKey: true })
     expect(keep).toHaveBeenCalledTimes(2)
+
+    // Without a secondary command its keys run nothing: not the primary in its stead.
+    rerender(<LinesComposer {...own} secondary={undefined} value="Pay rent" marks={[]} />)
+    expect(fireEvent.keyDown(field, { key: 'Enter', ctrlKey: true, shiftKey: true })).toBe(false)
+    expect(keep).toHaveBeenCalledTimes(2)
   })
 })
