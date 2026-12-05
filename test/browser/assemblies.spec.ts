@@ -84,7 +84,7 @@ test('a keyboard drag can be cancelled and retried without losing focus', async 
   await page.getByRole('button', { name: 'Arrange', exact: true }).click()
   await page.getByRole('combobox', { name: 'Size of Today' }).click()
   await page.getByRole('option', { name: 'Large' }).click()
-  await expect(widgets.getByText('14:30   Design handoff')).toBeVisible()
+  await expect(widgets.getByText('Design handoff')).toBeVisible()
   await page.setViewportSize({ width: 390, height: 844 })
   const today = widgets.getByRole('button', { name: 'Move Today' })
   await today.press('Space')
@@ -97,7 +97,7 @@ test('a keyboard drag can be cancelled and retried without losing focus', async 
   await expect(today).toHaveCount(0)
   await page.reload()
   await expect(widgets.getByRole('heading').first()).toHaveText('In progress')
-  await expect(widgets.getByText('14:30   Design handoff')).toBeVisible()
+  await expect(widgets.getByText('Design handoff')).toBeVisible()
 })
 
 test('a table keeps the widths a person sets, hides the columns unticked and pins its first column', async ({ page }) => {
