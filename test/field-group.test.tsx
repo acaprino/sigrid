@@ -1,7 +1,7 @@
 // Grouped inset form rows (`FieldGroup` + `FieldRow`), light/borderless field variants (`soft` / `quiet`),
 // coarse-pointer 44px height parity across pickers, and phone bottom-sheet positioning.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import { ChipsInput, Combobox, DateField, FieldDefaults, FieldGroup, FieldRow, FormField, InputGroup, SearchableSelect } from '../src/components'
 import { Card, Icon, Input, Select, Textarea } from '../src/primitives'
 import { surfaceConflicts } from '../src/internal/surfaces'
@@ -219,3 +219,34 @@ describe('FieldGroup and FieldRow', () => {
     expect(screen.getByRole('textbox', { name: 'Explicit outline' }).getAttribute('data-variant')).toBeNull()
   })
 })
+
+test('InputGroup draws each side from a list of parts: icon buttons, switches and a single choice among pills', () => {
+  const choose = vi.fn()
+  const press = vi.fn()
+  const { rerender } = render(
+    <InputGroup
+      aria-label="Find a file"
+      start={[{ label: 'Filters', icon: <Icon name="filter" />, pressed: true, onPress: press }]}
+      end={[{ label: 'Search in', pills: [{ value: 'name', label: 'Name' }, { value: 'content', label: 'Content' }], value: 'name', onValueChange: choose }]}
+    />,
+  )
+
+  const filters = screen.getByRole('button', { name: 'Filters' })
+  expect(filters.getAttribute('aria-pressed')).toBe('true')
+  fireEvent.click(filters)
+  expect(press).toHaveBeenCalledTimes(1)
+
+  const pills = screen.getByRole('group', { name: 'Search in' })
+  expect(pills.closest('[data-slot=input-group-end]')).not.toBeNull()
+  expect(screen.getByRole('button', { name: 'Name' }).getAttribute('aria-pressed')).toBe('true')
+  fireEvent.click(screen.getByRole('button', { name: 'Content' }))
+  expect(choose).toHaveBeenCalledWith('content')
+  // The chosen pill stays pressed when it is pressed again.
+  fireEvent.click(screen.getByRole('button', { name: 'Name' }))
+  expect(choose).toHaveBeenCalledTimes(1)
+
+  rerender(<InputGroup aria-label="Find a file" disabled start={[]} end={[{ label: 'Search in', pills: [{ value: 'name', label: 'Name' }], value: 'name', onValueChange: choose }]} />)
+  expect(screen.getByRole('button', { name: 'Name' })).toHaveProperty('disabled', true)
+  expect(document.querySelector('[data-slot=input-group-start]')).toBeNull()
+})
+

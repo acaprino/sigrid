@@ -4,11 +4,16 @@
 // a border). It takes the props of `Input` and has its look, so a `FormField` wires it as it wires an `Input`:
 // the `id`, the note and the invalid state go to the `<input>`. A press on a part that is not a button puts the
 // caret in the field, as a press on the field would.
+// A choice among a few words inside the field (search in «Name» or in «Content») is `InputGroupPills`: the toolkit's
+// `ToggleGroup` at the size of the group's buttons, with round ends. The parts of a side can also be given as a list
+// of data (`InputGroupPart`), for a field whose buttons come from the app's state: the group draws a button for each
+// entry with a `label`, and a track of pills for each entry with `pills`.
 // A button beside a field, with a border of its own («Subscribe» after an e-mail), is not this: it is an `Input` and
 // a `Button` in a `Cluster`.
 import * as React from "react"
 import { Field } from "@ark-ui/react/field"
 import { Button } from "../primitives/button"
+import { ToggleGroup, ToggleGroupItem } from "../primitives/toggle-group"
 import { Tooltip } from "../primitives/tooltip"
 import { cn, isEmptyNode } from "../lib/utils"
 import { useMergedRef } from "../lib/refs"
@@ -25,10 +30,12 @@ export function useInputGroup(): { disabled: boolean } | null {
 }
 
 export type InputGroupProps = Omit<React.ComponentProps<"input">, "children"> & {
-  /** What stands before the text: an `InputGroupText`, an `InputGroupButton`, or a few of them. */
-  start?: React.ReactNode
+  /** What stands before the text: an `InputGroupText`, an `InputGroupButton`, an `InputGroupPills`, a few of them, or a list of `InputGroupPart`. */
+  start?: React.ReactNode | readonly InputGroupPart[]
   /** What stands after the text: the same parts. */
-  end?: React.ReactNode
+  end?: React.ReactNode | readonly InputGroupPart[]
+  /** The pill of a list's `pills` slides to the new choice and the hints of its icon buttons fade in (off by default, never with prefers-reduced-motion). */
+  animated?: boolean | undefined
   /** `outline` (default): 3:1 border. `soft`: light borderless fill (`bg-ink/6`). `quiet`: borderless transparent (automatic inside `FieldRow`). */
   variant?: FieldVariant | undefined
 }
@@ -53,7 +60,58 @@ const INPUT_CLASS = cn("h-full w-full min-w-0 flex-1 bg-transparent outline-none
 
 const SLOT_CLASS = "flex h-full shrink-0 items-center gap-0.5 text-ink-mute"
 
-function InputGroup({ start, end, variant, className, disabled, ref, ...props }: InputGroupProps) {
+/** One choice of an `InputGroupPills`. */
+export type InputGroupPillOption<Value extends string = string> = {
+  value: Value
+  /** A short word («Name»). With an `icon` it is the accessible name, and the icon is shown alone. */
+  label: string
+  /** The drawing, 16px (an `Icon`): only one everyone reads the same way. */
+  icon?: React.ReactNode
+}
+
+/**
+ * A part of a field given as data. With `pills`: a single-choice track (`InputGroupPills`), named by `label`.
+ * Without: a button (`InputGroupButton`) that shows its `icon`, or its `label` when it has none.
+ */
+export type InputGroupPart =
+  | {
+      /** Name of the choice for screen readers («Search in»). */
+      label: string
+      pills: readonly InputGroupPillOption[]
+      /** The chosen value. */
+      value: string
+      onValueChange: (value: string) => void
+    }
+  | {
+      /** The name of the action: the word shown, or the accessible name and the hint of the `icon`. */
+      label: string
+      icon?: React.ReactNode
+      /** A switch: on or off. Absent: a plain action. */
+      pressed?: boolean | undefined
+      onPress?: (() => void) | undefined
+      disabled?: boolean | undefined
+      pills?: undefined
+    }
+
+// A list of parts is told from React nodes by its entries: a part is a plain object with a `label`, which is not
+// something React can draw, so no node a caller could pass is mistaken for one.
+function isParts(side: React.ReactNode | readonly InputGroupPart[]): side is readonly InputGroupPart[] {
+  return Array.isArray(side) && side.length > 0 && side.every((part) => typeof part === "object" && part !== null && !React.isValidElement(part) && "label" in part)
+}
+
+function drawSide(side: React.ReactNode | readonly InputGroupPart[], animated: boolean | undefined): React.ReactNode {
+  if (Array.isArray(side) && side.length === 0) return null
+  if (!isParts(side)) return side
+  return side.map((part) =>
+    part.pills ? (
+      <InputGroupPills key={part.label} aria-label={part.label} options={part.pills} value={part.value} onValueChange={part.onValueChange} animated={animated} />
+    ) : (
+      <InputGroupButton key={part.label} label={part.label} icon={part.icon} pressed={part.pressed} disabled={part.disabled} animated={animated} onClick={part.onPress} />
+    ),
+  )
+}
+
+function InputGroup({ start: startSide, end: endSide, animated, variant, className, disabled, ref, ...props }: InputGroupProps) {
   const row = useFieldRow()
   const resolvedVariant = resolveFieldVariant(variant, row)
   const inlineRow = row?.inRow === true && row.layout === "inline"
@@ -62,6 +120,8 @@ function InputGroup({ start, end, variant, className, disabled, ref, ...props }:
   const setRef = useMergedRef(own, ref)
   const group = React.useMemo(() => ({ disabled: disabled === true }), [disabled])
   const has = (part: React.ReactNode) => !isEmptyNode(part)
+  const start = drawSide(startSide, animated)
+  const end = drawSide(endSide, animated)
   return (
     <InputGroupContext.Provider value={group}>
       <div
@@ -148,4 +208,34 @@ function InputGroupButton({ label, icon, pressed, animated, disabled, className,
   )
 }
 
-export { InputGroup, InputGroupButton, InputGroupText }
+export type InputGroupPillsProps<Value extends string> = {
+  /** Name of the choice for screen readers («Search in»). */
+  "aria-label": string
+  /** The choices in order: two to four short words, or icons everyone reads the same way. */
+  options: readonly InputGroupPillOption<Value>[]
+  /** The chosen value. */
+  value: Value
+  onValueChange: (value: Value) => void
+  /** The pill slides to the new choice (off by default, never with prefers-reduced-motion). */
+  animated?: boolean | undefined
+}
+
+/**
+ * A choice among a few words inside the field: the `ToggleGroup` with round ends, as tall as the group's buttons. One
+ * tab stop, the arrows move, the chosen one stays pressed. It is off when its field is.
+ */
+function InputGroupPills<Value extends string>({ options, value, onValueChange, animated, ...props }: InputGroupPillsProps<Value>) {
+  const off = useInputGroup()?.disabled === true
+  return (
+    <ToggleGroup value={value} onValueChange={onValueChange} animated={animated} className="rounded-full" {...props}>
+      {options.map((option) => (
+        <ToggleGroupItem key={option.value} value={option.value} disabled={off} aria-label={isEmptyNode(option.icon) ? undefined : option.label}
+          className="h-(--control-xs) min-w-(--control-xs) rounded-full px-(--pad-xs) [&_svg]:size-4" highlightClassName="rounded-full">
+          {isEmptyNode(option.icon) ? option.label : option.icon}
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
+  )
+}
+
+export { InputGroup, InputGroupButton, InputGroupPills, InputGroupText }

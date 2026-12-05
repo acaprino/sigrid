@@ -17,7 +17,7 @@ import { parseDate } from '@internationalized/date'
 import { Archive, ArrowUpDown as ArrowDownUp, Bell, ChevronRight, CogFour as Settings, CornerUpLeft as Reply, Dots as Ellipsis, Inbox, PanelLeft, Plus, Search, Terminal, Trash as Trash2 } from '../src/internal/SigridIcons'
 import { BACKDROP, BASE_THEME, DEFAULT_MOTION_FEEL, DEFAULT_MOTION_SETTINGS, type MotionSettings, MOTION_EASE_NAMES, isMotionEase, type MotionEase, MotionProvider, COLORS, COLOR_NAMES, cn, TAG_COLOR, TAG_HUES, TAG_PILL, DENSITIES, DEFAULT_SHAPE, THEME_SHAPES, isThemeShape, PALETTE_COMBOS, applyDensity, applyFont, DEFAULT_FONT, applyTheme, colorTheme, contrast, tokensFor, isAccentColor, isSpotKind, isDensityId, markHueAttrs, paletteTheme, presetTone, tonePresetOf, useMotion, useMedia, usePhone, WordsProvider, useWords, type DensityId, type SpotKind, type ThemeDef, type ThemeScheme, type ThemeShape, type ThemeTone, HUE_NAMES, TONE_PRESETS, grayScale, hueScale, type TonePreset } from '../src/index'
 import { Logo, Badge, Button, Avatar, Checkbox, Card as SampleCard, Cluster, Column, Dot, Heading, Separator, Text, Slider, Progress, ProgressRing, ProgressSegments, Loading, Skeleton, Count, Switch, Tabs, TabsContent, TabsList, TabsTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Icon, Input, Kbd, Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, RadioGroup, RadioGroupItem, Select, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Shortcut, Textarea, Thumbnail, ToggleGroup, ToggleGroupItem, Tooltip, isIconName, type IconName } from '../src/primitives'
-import { FrameSurface, type FrameSurfaceHandle, type FrameSize, ConfirmDialog, Message, PermissionRequest, Reasoning, Suggestions, ToolCall, CALENDAR_WORDS, Calendar, Combobox, SearchField, CopyButton, Disclosure, InputGroup, InputGroupButton, InputGroupText, ItemList, ItemRow, OverflowList, DescriptionList, SettingRow, Steps, type StepItem, FormField, FieldDefaults, FieldGroup, FieldRow, ChipsInput, DateField, DateRangeField, dayPicks, rangePicks, DateTimeField, Dialog, DurationField, Empty, Note, MarkdownBlocks, InlineMarkdown, Swatches, Toasts, type DateRange, type ToastItem } from '../src/components'
+import { FrameSurface, type FrameSurfaceHandle, type FrameSize, ConfirmDialog, Message, PermissionRequest, Reasoning, Suggestions, ToolCall, CALENDAR_WORDS, Calendar, Combobox, SearchField, CopyButton, Disclosure, InputGroup, InputGroupButton, InputGroupPills, InputGroupText, ItemList, ItemRow, OverflowList, DescriptionList, SettingRow, Steps, type StepItem, FormField, FieldDefaults, FieldGroup, FieldRow, ChipsInput, DateField, DateRangeField, dayPicks, rangePicks, DateTimeField, Dialog, DurationField, Empty, Note, MarkdownBlocks, InlineMarkdown, Swatches, Toasts, type DateRange, type ToastItem } from '../src/components'
 import { AppShell, BottomTab, BottomTabs, DocumentTab, DocumentTabs, ToolbarTab, ToolbarTabs, Inspector, DrawerButton, SidebarRow, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator, ToolbarSpacer, ToolbarTitle, WindowControls, Sidebar, SidebarGroup, NavItem, NavList, AppShellContext } from '../src/layout'
 import { FileMap, Treemap } from '../src/assemblies/Treemap'
 import { Heatmap, type HeatmapDay } from '../src/assemblies/Heatmap'
@@ -2070,10 +2070,14 @@ function Pickers() {
   const [query, setQuery] = React.useState('invoice')
   const [site, setSite] = React.useState('example.com')
   const [shown, setShown] = React.useState(false)
+  const [searchIn, setSearchIn] = React.useState<'name' | 'content'>('name')
+  const [scope, setScope] = React.useState('all')
+  const [filtered, setFiltered] = React.useState(false)
+  const [closed, setClosed] = React.useState(false)
   const [person, setPerson] = React.useState<string | null>('ada')
   const [labels, setLabels] = React.useState(['Home'])
   return (
-    <Section id="pickers" title="Pickers and search" note="Search, choose from suggestions, copy a value, or reveal optional fields. InputGroup puts supporting text and actions inside a field.">
+    <Section id="pickers" title="Pickers and search" note="Search, choose from suggestions, copy a value, or reveal optional fields. InputGroup puts supporting text, actions and a choice among pills inside a field, before or after the text.">
       <Row label="search">
         <SearchField aria-label="Sample search" placeholder="Search" value={query} onValueChange={setQuery} className="w-64" />
         <SearchField aria-label="Sample empty search" placeholder="Search" value="" onValueChange={() => {}} className="w-64" />
@@ -2096,6 +2100,28 @@ function Pickers() {
         </FormField>
         <FormField label="Coupon" className="w-64">
           <InputGroup disabled defaultValue="SPRING" end={<InputGroupButton label="Apply" />} />
+        </FormField>
+      </Row>
+      <Row label="field with pills and icon buttons">
+        <FormField label="Find a file" className="w-80">
+          <InputGroup
+            placeholder="Name or text"
+            start={<InputGroupButton label="Filters" icon={<Icon name="filter" />} pressed={filtered} onClick={() => setFiltered(!filtered)} />}
+            end={<InputGroupPills aria-label="Search in" value={searchIn} onValueChange={setSearchIn} options={[{ value: 'name', label: 'Name' }, { value: 'content', label: 'Content' }]} />}
+          />
+        </FormField>
+        <FormField label="Find a task" help="Both sides are lists of parts." className="w-96">
+          <InputGroup
+            placeholder="Search"
+            start={[{ label: 'Owner', pills: [{ value: 'all', label: 'All' }, { value: 'mine', label: 'Mine' }], value: scope, onValueChange: setScope }]}
+            end={[
+              { label: 'Filters', icon: <Icon name="filter" />, pressed: filtered, onPress: () => setFiltered(!filtered) },
+              { label: 'Closed', pressed: closed, onPress: () => setClosed(!closed) },
+            ]}
+          />
+        </FormField>
+        <FormField label="Archive" className="w-80">
+          <InputGroup disabled defaultValue="2025" end={[{ label: 'Search in', pills: [{ value: 'name', label: 'Name' }, { value: 'content', label: 'Content' }], value: 'name', onValueChange: () => {} }]} />
         </FormField>
       </Row>
       <Row label="copy">

@@ -49,7 +49,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'Calendar', 'CALENDAR_WORDS', 'calendarWords', 'ChipStrip', 'ChipsInput', 'Combobox', 'ConfirmDialog', 'ContextMenu', 'COPIED_MS',
     'CopyButton', 'DEFAULT_EXIT_HOLD_MS', 'DateField', 'DateRangeField', 'DateTimeField', 'dayPicks', 'DescriptionList', 'Dialog',
     'Disclosure', 'DurationField', 'Empty', 'FileDrop', 'FilterBar', 'FilterPopover', 'FocusCard', 'FormField', 'HoverCard', 'HubGrid', 'frameRect', 'FrameSurface', 'InlineMarkdown', 'InputGroup',
-    'InputGroupButton', 'InputGroupText', 'ItemGroup', 'ItemList', 'ItemRow', 'MarkdownBlocks', 'markdownHeadings', 'Message', 'Metric', 'Note', 'OnThisPage', 'OverflowList',
+    'InputGroupButton', 'InputGroupPills', 'InputGroupText', 'ItemGroup', 'ItemList', 'ItemRow', 'MarkdownBlocks', 'markdownHeadings', 'Message', 'Metric', 'Note', 'OnThisPage', 'OverflowList',
     'pastRangePicks', 'PermissionRequest', 'PreviewCard', 'Prose', 'rangePicks', 'Reasoning', 'SWIPE_ROW_THRESHOLD_PX', 'SearchField', 'SearchableSelect', 'SettingRow', 'Sparkline', 'Steps', 'Suggestions', 'Swatches', 'SwipeRow', 'Toasts', 'ToolCall',
   ],
   '@acaprino/sigrid/layout': [
@@ -86,6 +86,9 @@ const TYPE_WITH: Readonly<Record<string, string>> = {
   AvatarValue: 'AvatarPicker',
   AvatarPickerProps: 'AvatarPicker',
   SaveStatusProps: 'SaveStatus',
+  InputGroupPart: 'InputGroup',
+  InputGroupPillOption: 'InputGroupPills',
+  InputGroupPillsProps: 'InputGroupPills',
   WidgetSize: 'WidgetGrid',
   WidgetGridItem: 'WidgetGrid',
   WidgetGridProps: 'WidgetGrid',

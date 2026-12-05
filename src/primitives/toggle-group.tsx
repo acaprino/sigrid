@@ -103,6 +103,8 @@ export type ToggleGroupItemProps = {
   children?: React.ReactNode
   className?: string | undefined
   disabled?: boolean | undefined
+  /** The name of an item that shows an icon alone. */
+  "aria-label"?: string | undefined
   /** With animations on: the classes of the sliding pill (background, corners), in place of the pressed item's own background. */
   highlightClassName?: string | undefined
 }
