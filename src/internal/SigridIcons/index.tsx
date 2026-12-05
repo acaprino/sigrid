@@ -220,3 +220,4 @@ export const SearchMinus = glyph('SearchMinus', ['M9.5 11.5h4m5.5 0a7.5 7.5 0 1 
 export const TrendingUp = glyph('TrendingUp', ['m20 7-5.846 5.938c-1.964 1.983-4.106-2.148-6.153-.001L4 17m9-10h7v7'])
 export const TrendingDown = glyph('TrendingDown', ['m20 17-5.846-5.938c-1.964-1.983-4.106 2.148-6.153.001L4 7m9 10h7v-7'])
 export const UserCheck = glyph('UserCheck', ['M15 7.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0m4.5 13c-.475-9.333-14.525-9.333-15 0', 'm10.258 18.992 1.034 1.181c.095.109.266.1.35-.016l2.1-2.907'])
+export const ChartGantt = glyph('ChartGantt', ['M5 14h11m-7-4h11M7 18h11M6 6h11'])

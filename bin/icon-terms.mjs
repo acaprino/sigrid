@@ -255,6 +255,7 @@ export const ICON_TERMS = {
   'thumb down': 'dislike|non mi piace|pollice verso',
   'thumb up': 'like|mi piace|pollice in su',
   ticket: 'biglietto|buono|tagliando',
+  timeline: 'gantt|barre continue|prenotazioni come barre|cronologia a barre|planning|pianificazione',
   tip: 'bulb|idea|consiglio|suggerimento|lampadina',
   toggle: 'interruttore|commuta',
   top: 'superiore|alto',

@@ -32,6 +32,7 @@ import {
   Camera,
   Cart,
   ChartBar,
+  ChartGantt,
   ChartLine,
   ChatMessages,
   Check,
@@ -359,6 +360,7 @@ export const ICON_NAMES = [
   'trendUp',
   'trendDown',
   'verifiedUser',
+  'timeline',
 ] as const
 export type IconName = (typeof ICON_NAMES)[number]
 
@@ -529,6 +531,7 @@ const GLYPHS: Readonly<Record<IconName, Glyph>> = {
   trendUp: TrendingUp,
   trendDown: TrendingDown,
   verifiedUser: UserCheck,
+  timeline: ChartGantt,
 }
 
 /**
