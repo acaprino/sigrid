@@ -125,7 +125,7 @@ const GROUPS = {
       { id: 'swipe-pager', title: 'SwipePager', keywords: 'vertical swipe pages clips feed navigation' },
     ] },
     { label: 'Data and browsing', icon: 'structure', items: [
-      { id: 'data-table', title: 'DataTable', keywords: 'grid sort columns rows virtual table explorer' },
+      { id: 'data-table', title: 'DataTable', keywords: 'grid sort columns rows virtual table explorer resize width hide pin sticky' },
       { id: 'tree', title: 'Tree', keywords: 'TreeNode files hierarchy folder' },
       { id: 'virtual-list', title: 'VirtualList', keywords: 'long list virtualized' },
       { id: 'reorder', title: 'ReorderList', keywords: 'drag drop sortable' },

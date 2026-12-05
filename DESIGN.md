@@ -33,6 +33,7 @@ x-zsd:
       - "Ark UI 5.39.3: behaviour, anatomy, keyboard."
       - "Park UI preset 102769c: sizes, variants, states, radius and shadow levels."
       - "Approved previews (2026-11-20) and owner rules R1 to R14."
+      - "MUI Core 9.6 and MUI X 9.19 (2026-12-04): comparative reference, no code or recipe taken (docs/mui-reference.md)."
       - "Revisions: 2026-11-20 (R1/R2/R6, Vivid); 2026-11-30 (depths, shadows, radii); 2026-12-02 (bright, APCA 65, Five Tests, springs); 2026-12-03 (monotonic elevation, PreviewCard, soft default, calm tokens); 2026-12-04 (touch field parity, phone sheet pickers, FieldGroup)."
   preferences:
     must-use:

@@ -893,6 +893,15 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
     row's. With `virtual` only the rows in sight are in the page (and the row that has the focus, while the focus is in
     the table), and Home and End still reach the ends of the data; the box keeps a row it scrolls to clear of the
     headings that stay in sight. A table in a raised card says `surface="raised"`, so those headings cover the rows in the card's colour.
+    The columns a person sets: `resizable` puts a handle at the end of each heading, which is dragged, moved with the
+    arrows (16px, 64px with Shift, Home and End for the least and the most) and pressed twice to fit the column to what
+    it holds; the first width makes the table one laid out by its columns, where a cell cuts what does not fit on one
+    line and a table wider than its box scrolls sideways. `columnWidths` and `onColumnWidthsChange` hold the widths
+    when the app keeps them, and an empty record is the table laid out by its content again; a column says `minWidth`,
+    `maxWidth` and `resizable: false`. `hiddenColumns` takes columns out of sight and `DataTableColumnsMenu` is the
+    menu of checks for them, which the app puts in its own bar (`hideable: false` keeps a column in). `pinFirst` keeps
+    the first column, and the checks before it, in sight while the table scrolls sideways; what the keyboard reaches in
+    the other columns is brought in sight beside them, not under them.
     A tree with a choice, for a list of things to clean up or a folder with what is in it: `rowLevel` (1 is the
     first) indents the first cell and gives `aria-level`; `rowOpen` and `onRowOpenChange` fold a row that holds
     others (a caret, `aria-expanded`, Right opens and goes in, Left closes and goes out to the row that holds it, swapped
@@ -1341,6 +1350,8 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   frame as wide as a phone under «Phone layouts», in the Layouts chapter.
 - `docs/component-inventory.md` and `docs/tokens.css`: every component against Ark, Park and the other components,
   with each deviation approved (and why) or fixed; the tokens with the file each one comes from.
+- `docs/mui-reference.md`: Sigrid against MUI Core and MUI X (tokens, rendering, components, Data Grid, pickers,
+  charts, tree), with the gaps ranked and what is left out on purpose. A reference for the owner, nothing adopted.
 - `showcase/`: the design system shown with its own frame (`AppShell`). The overview leads through Primitives,
   Components, Assemblies, Layouts and App prototypes. Foundations, Guidelines and Design principles are in the
   reference. The Layouts chapter includes live screen and phone layouts, navigation patterns and shell controls.

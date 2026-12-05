@@ -79,3 +79,118 @@ test('a keyboard drag can be cancelled and retried without losing focus', async 
   await expect(firstHandle).toHaveAccessibleName('Move Today')
   await expect(inbox).toBeFocused()
 })
+
+test('a table keeps the widths a person sets, hides the columns unticked and pins its first column', async ({ page }) => {
+  await page.goto('/?view=assemblies#data-table')
+  await page.getByRole('button', { name: 'More examples' }).click()
+
+  const table = page.getByRole('table', { name: 'Files with columns you set' })
+  const box = table.locator('xpath=..')
+  // The pointer presses where the handle is: the table has to be in the window.
+  await box.scrollIntoViewIfNeeded()
+  const width = async (name: string) => Math.round((await table.getByRole('columnheader', { name }).boundingBox())!.width)
+  const kindBefore = await width('Kind')
+  const ownerBefore = await width('Owner')
+  const nameBefore = await width('Name')
+
+  // A drag sets the column; the one that grows gives the room, and the others do not move.
+  const handle = table.getByRole('separator', { name: 'Resize Kind' })
+  const grip = (await handle.boundingBox())!
+  await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(grip.x + grip.width / 2 + 60, grip.y + grip.height / 2, { steps: 4 })
+  await page.mouse.up()
+  // (A column is kept at the next whole px above the width it was drawn with, so a px or two may go with it.)
+  const near = (value: number, wanted: number) => expect(Math.abs(value - wanted)).toBeLessThanOrEqual(1)
+  near(await width('Kind'), kindBefore + 60)
+  near(await width('Owner'), ownerBefore)
+  const given = nameBefore - (await width('Name'))
+  expect(given).toBeGreaterThanOrEqual(59)
+  expect(given).toBeLessThanOrEqual(64)
+
+  // The arrows move it by 16px, and a double press fits it to what it holds.
+  await handle.press('ArrowLeft')
+  near(await width('Kind'), kindBefore + 44)
+  await handle.dblclick()
+  near(await width('Kind'), kindBefore)
+
+  // The menu stays open while its checks are pressed; the name cannot be unticked.
+  await page.getByRole('button', { name: 'Columns' }).click()
+  await expect(page.getByRole('menuitemcheckbox', { name: 'Name' })).toBeDisabled()
+  await page.getByRole('menuitemcheckbox', { name: 'Owner' }).click()
+  await expect(page.getByRole('menu')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(table.getByRole('columnheader', { name: 'Owner' })).toHaveCount(0)
+  await expect(table.getByRole('cell', { name: 'Marco Rossi' })).toHaveCount(0)
+
+  // Wider than its box the table scrolls sideways, and the first column stays where it was.
+  const size = table.getByRole('separator', { name: 'Resize Size' })
+  for (let step = 0; step < 8; step++) await size.press('Shift+ArrowRight')
+  const nameAt = (await table.getByRole('columnheader', { name: 'Name' }).boundingBox())!.x
+  await box.evaluate((el) => {
+    el.scrollLeft = 120
+  })
+  await expect(table).toHaveAttribute('data-aside', '')
+  expect((await table.getByRole('columnheader', { name: 'Name' }).boundingBox())!.x).toBe(nameAt)
+  expect((await table.getByRole('cell', { name: 'Quarterly report 1' }).boundingBox())!.x).toBe(nameAt)
+
+  // No widths: the table is laid out by its content again.
+  await page.getByRole('button', { name: 'Reset widths' }).click()
+  await expect(table).not.toHaveClass(/table-fixed/)
+})
+
+test('a column that grows keeps its width on a wide screen, and what the keyboard reaches is never under the first column', async ({ page }) => {
+  await page.setViewportSize({ width: 1900, height: 900 })
+  await page.goto('/?view=assemblies#data-table')
+  await page.getByRole('button', { name: 'More examples' }).click()
+  const table = page.getByRole('table', { name: 'Files with columns you set' })
+  const box = table.locator('xpath=..')
+  await box.scrollIntoViewIfNeeded()
+  const width = async (name: string) => Math.round((await table.getByRole('columnheader', { name }).boundingBox())!.width)
+
+  // The page's column is narrower than a screen of an app: the box is widened to 1500px, so the name is drawn wider than 640px.
+  await box.evaluate((el) => {
+    for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) node.style.maxWidth = 'none'
+    el.style.width = el.style.minWidth = '1500px'
+  })
+  const name = table.getByRole('separator', { name: 'Resize Name' })
+  await expect.poll(async () => Number(await name.getAttribute('aria-valuenow'))).toBeGreaterThan(640)
+  const drawn = await width('Name')
+  await name.press('ArrowRight')
+  expect(Math.abs((await width('Name')) - (drawn + 16))).toBeLessThanOrEqual(1)
+  await page.getByRole('button', { name: 'Reset widths' }).click()
+  await box.evaluate((el) => {
+    el.style.width = el.style.minWidth = ''
+  })
+
+  // Wider than its box the table scrolls sideways; going back with Shift+Tab each control comes out from under the first column.
+  for (const column of ['Owner', 'Size', 'Changed']) {
+    const handle = table.getByRole('separator', { name: `Resize ${column}` })
+    for (let step = 0; step < 5; step++) await handle.press('Shift+ArrowRight')
+  }
+  await box.evaluate((el) => {
+    el.scrollLeft = el.scrollWidth
+  })
+  await table.getByRole('separator', { name: 'Resize Changed' }).focus()
+  for (let step = 0; step < 9; step++) {
+    await page.keyboard.press('Shift+Tab')
+    const seen = await page.evaluate(() => {
+      const focused = document.activeElement!
+      const at = focused.getBoundingClientRect()
+      const top = document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2)
+      return { name: focused.getAttribute('aria-label'), seen: top === focused || focused.contains(top) }
+    })
+    expect(seen, `${seen.name} is in sight`).toMatchObject({ seen: true })
+  }
+
+  // A control of the first column takes the focus where the table is: the box does not scroll back to its start.
+  const scrolled = await box.evaluate((el) => {
+    el.scrollLeft = 200
+    return el.scrollLeft
+  })
+  expect(scrolled).toBeGreaterThan(0)
+  await table.getByRole('separator', { name: 'Resize Name' }).focus()
+  await page.keyboard.press('Shift+Tab')
+  await expect(table.getByRole('button', { name: 'Sort by Name' })).toBeFocused()
+  expect(await box.evaluate((el) => el.scrollLeft)).toBe(scrolled)
+})

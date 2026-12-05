@@ -334,6 +334,10 @@ export interface Words {
     /** The caret of a row that holds others, closed and open. */
     readonly unfold: string
     readonly fold: string
+    /** The name of the handle at the end of a heading that sets the width of its column («Resize Size»). */
+    readonly resizeColumn: (column: string) => string
+    /** The heading of the menu that says which columns are in sight (`DataTableColumnsMenu`). */
+    readonly columns: string
   }
   readonly graph: {
     /** The names of the buttons that move the view, and of their row. */
@@ -1001,6 +1005,8 @@ export const DEFAULT_WORDS: Words = {
     select: 'Select',
     unfold: 'Open',
     fold: 'Close',
+    resizeColumn: (column) => `Resize ${column}`,
+    columns: 'Columns',
   },
   graph: {
     view: 'View',

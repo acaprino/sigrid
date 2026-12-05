@@ -708,6 +708,8 @@
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);
     -webkit-font-smoothing: antialiased;
+    /* The same grayscale smoothing in Firefox on macOS, which does not read the WebKit property. */
+    -moz-osx-font-smoothing: grayscale;
     /* Native feel: the interface is not a document. Its text is not selected by dragging and the pointer stays an arrow;
        what the user writes or reads as content stays selectable (below). */
     -webkit-user-select: none;
@@ -716,6 +718,12 @@
   }
   :where([data-font]) {
     font-family: var(--font-sans);
+  }
+  /* A bare `<b>` or `<strong>` is semibold, the heaviest of the three weights (R7), not the browser's `bolder`, which
+     asks 700: the bundled fonts stop at 600 and draw that anyway, but the system's font would draw a fourth weight. */
+  b,
+  strong {
+    font-weight: var(--font-weight-semibold);
   }
   /* Content, not interface: fields, notes, titles of the user's things, comments. `data-selectable` marks a piece of
      content that is not a field. */

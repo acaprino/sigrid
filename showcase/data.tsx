@@ -5,7 +5,7 @@
 import * as React from 'react'
 import { Avatar, Badge, Button, Column, Icon, Input, Split, Switch, Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, ToggleGroup, ToggleGroupItem } from '../src/primitives'
 import { FormField, ItemRow, Message } from '../src/components'
-import { DataTable, type DataColumn, type DataSelection, type DataSort } from '../src/table'
+import { DataTable, DataTableColumnsMenu, type ColumnWidths, type DataColumn, type DataSelection, type DataSort } from '../src/table'
 import { VirtualConversation, VirtualList } from '../src/virtual'
 import { ReorderList } from '../src/reorder'
 import { EMPTY_EMAIL, EmailComposer, RichTextField, type EmailDraft } from '../src/rich-text'
@@ -119,6 +119,37 @@ function CleanupTable() {
   )
 }
 
+const OWNERS = ['Marco Rossi', 'Giulia Bianchi', 'Luca Ferrari', 'Sara Romano']
+
+/** The columns of a table whose columns the person sets: the name takes what the others leave and cannot be hidden. */
+const SET_COLUMNS: readonly DataColumn<FileRow>[] = [
+  { id: 'name', header: 'Name', cell: (file) => <span className="font-medium text-ink">{file.name}</span>, sortValue: (file) => file.name, grow: true, minWidth: 160, hideable: false },
+  { id: 'kind', header: 'Kind', cell: (file) => file.kind, sortValue: (file) => file.kind },
+  { id: 'owner', header: 'Owner', cell: (file) => OWNERS[Number(file.id.slice(1)) % OWNERS.length], sortValue: (file) => OWNERS[Number(file.id.slice(1)) % OWNERS.length], className: 'whitespace-nowrap' },
+  { id: 'size', header: 'Size', cell: (file) => size(file.size), sortValue: (file) => file.size, align: 'end' },
+  { id: 'changed', header: 'Changed', cell: (file) => day.format(file.changed), sortValue: (file) => file.changed, align: 'end' },
+]
+
+function ColumnsTable() {
+  const [hidden, setHidden] = React.useState<string[]>([])
+  const [widths, setWidths] = React.useState<ColumnWidths>({})
+  return (
+    <Column gap="sm">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <Button variant="ghost" size="sm" disabled={Object.keys(widths).length === 0} onClick={() => setWidths({})}>
+          Reset widths
+        </Button>
+        <DataTableColumnsMenu columns={SET_COLUMNS} hidden={hidden} onHiddenChange={setHidden}>
+          <Button variant="outline" size="sm">
+            Columns
+          </Button>
+        </DataTableColumnsMenu>
+      </div>
+      <DataTable aria-label="Files with columns you set" columns={SET_COLUMNS} rows={FEW} rowId={(file) => file.id} resizable columnWidths={widths} onColumnWidthsChange={setWidths} hiddenColumns={hidden} pinFirst className="rounded-md border border-line" />
+    </Column>
+  )
+}
+
 export function Tables() {
   return (
     <Section
@@ -182,7 +213,7 @@ export function DataTables() {
       title="DataTable"
       note={
         <>
-          <Code>DataTable</Code> composes the table primitives with sorting, selection and optional virtualization. Press a sortable heading to cycle through ascending, descending and unsorted. Enable <Code>virtual</Code> to render only the rows near the viewport. Import it from <Code>@acaprino/sigrid/table</Code>.
+          <Code>DataTable</Code> composes the table primitives with sorting, selection and optional virtualization. Press a sortable heading to cycle through ascending, descending and unsorted. Enable <Code>virtual</Code> to render only the rows near the viewport. With <Code>resizable</Code> each heading has a handle: drag it, use the arrow keys, or press it twice to fit the column. <Code>DataTableColumnsMenu</Code> chooses the columns in sight, and <Code>pinFirst</Code> keeps the first one while the table scrolls sideways. Import it from <Code>@acaprino/sigrid/table</Code>.
         </>
       }
     >
@@ -199,6 +230,11 @@ export function DataTables() {
       <Row label="a tree with a choice and groups">
         <div data-sample="data-table-tree" className="w-full max-w-3xl">
           <CleanupTable />
+        </div>
+      </Row>
+      <Row label="columns you resize, hide and pin">
+        <div data-sample="data-table-columns" className="w-full max-w-3xl">
+          <ColumnsTable />
         </div>
       </Row>
       <Row label="a heading that is a part">
