@@ -148,7 +148,21 @@
   "piggyBank",
   "calculator",
   "crown",
-  "lightbulb"
+  "lightbulb",
+  "save",
+  "door",
+  "bank",
+  "phone",
+  "delivery",
+  "feed",
+  "percent",
+  "signIn",
+  "zoomIn",
+  "zoomOut",
+  "trendUp",
+  "trendDown",
+  "verifiedUser",
+  "timeline"
  ],
  "entries": [
   {
@@ -1214,7 +1228,7 @@
          "name": "run",
          "type": "() => unknown",
          "required": true,
-         "doc": "Reverses the committed action (sync or async)."
+         "doc": "Reverses the committed action (sync or async). Return or resolve `false`, throw or reject to leave it undoable."
         }
        ]
       }
@@ -2401,8 +2415,8 @@
       },
       {
        "name": "labelReads",
-       "call": "(label: string, fill: string) => boolean",
-       "doc": "Whether a label reads on a filled surface: APCA |Lc| >= 65 and WCAG >= 3:1."
+       "call": "(label: string, fill: string, minimum?: number) => boolean",
+       "doc": "Whether a label meets the APCA floor and the minimum WCAG ratio for its role."
       },
       {
        "name": "luminance",
@@ -2426,7 +2440,7 @@
       },
       {
        "name": "solveFill",
-       "call": "(start: Oklch, opts?: { readonly lightLabel?: Oklch; readonly darkGrounds?: readonly string[]; readonly hover?: boolean; }) => { readonly c: Oklch; readonly on: string; readonly moved: boolean; }",
+       "call": "(start: Oklch, opts?: { readonly lightLabel?: Oklch; readonly darkGrounds?: readonly string[]; readonly hover?: boolean; readonly minimum?: number; }) => { readonly c: Oklch; readonly on: string; readonly moved: boolean; }",
        "doc": "Solves a filled surface with a label using the universal polarity rule (`fillLabel`) and `labelReads`. Moves away from the chosen label only as far as rest (and optionally hover) needs; never pushes a fill towards its own label. When `darkGrounds` are provided (dark scheme), lifts very dark fills just enough to clear 3:1 against those surfaces while preserving `labelReads`."
       },
       {
@@ -2596,8 +2610,8 @@
      "functions": [
       {
        "name": "applyFont",
-       "call": "(el: HTMLElement, font: FontId) => void",
-       "doc": "Puts a font on an element through `--font-sans` and `data-font`. The default clears the element's override. The first paint uses Instrument Sans from the stylesheet."
+       "call": "(el: HTMLElement, font: FontId, { iconStroke }?: FontOptions) => void",
+       "doc": "Puts the interface font and optional icon stroke on an element. The default face clears the font override."
       },
       {
        "name": "applyHeadingFont",
@@ -2634,6 +2648,16 @@
       }
      ],
      "types": [
+      {
+       "name": "FontOptions",
+       "fields": [
+        {
+         "name": "iconStroke",
+         "type": "number",
+         "doc": "Shared standard icon stroke in CSS pixels. Omit it to inherit the stroke (1.5px by default)."
+        }
+       ]
+      },
       {
        "name": "ThemePick",
        "doc": "A theme in one of the two schemes: what is seen.",
@@ -3618,7 +3642,7 @@
         {
          "name": "onAction",
          "type": "((event: React.MouseEvent<HTMLButtonElement>) => unknown)",
-         "doc": "Action handler wired to the interaction bridge (sync or async): blocks duplicate clicks while awaiting a promise, enters the busy state automatically, emits `start`/`commit`/`reject`, and shows subtle feedback on completion or error."
+         "doc": "Action handler wired to the interaction bridge (sync or async): blocks duplicate clicks while awaiting a promise, enters the busy state automatically, emits `start`/`commit`/`reject`, and shows subtle feedback on completion or error. Returning or resolving to `false` refuses the action, as does throwing or rejecting. Return the write's promise."
         },
         {
          "name": "cue",
@@ -5966,13 +5990,18 @@
       },
       {
        "name": "Thumbnail",
-       "doc": "A square thumbnail (`object-fit: cover`) or, until there is one, a neutral box of the same size. Still.",
+       "doc": "A still, square thumbnail with a blurred preview or a neutral placeholder in the same space.",
        "props": [
         {
          "name": "src",
          "type": "string | null",
          "required": true,
-         "doc": "The data URL; null, absent or not acceptable: the neutral box with the mark of the kind."
+         "doc": "The final JPEG or PNG data URL. If it is unavailable, the preview or neutral placeholder stays visible."
+        },
+        {
+         "name": "previewSrc",
+         "type": "string | null",
+         "doc": "A small JPEG or PNG data URL shown blurred until the final image is ready."
         },
         {
          "name": "kind",
@@ -6102,6 +6131,11 @@
          "type": "string",
          "required": true,
          "doc": "The hint text: the button's accessible name, in English."
+        },
+        {
+         "name": "feedback",
+         "type": "string",
+         "doc": "Immediate feedback announced separately by the control. An empty `label` leaves only this feedback."
         },
         {
          "name": "shortcut",
@@ -7000,7 +7034,7 @@
     },
     {
      "file": "src/components/copy-button.tsx",
-     "about": "A button that puts a text on the clipboard and says that it did. After the press the copy icon is a check and the\nword is «Copied» for two seconds, then both go back: the answer is where the eye already is, so no notice is needed\n(a toast is for an action that can be taken back). Nothing moves: the icon keeps its box and the word the room of\nthe wider of its two texts. Screen readers hear «Copied» (a polite status), or that the system refused.\nAlone it is a quiet icon button with a hint; with `showLabel` it shows its word; in an `InputGroup` it takes the\nsize of the group's buttons and is off with the field.",
+     "about": "A button that puts a text on the clipboard and says that it did. After the press the copy icon is a check and the\nword is «Copied» for two seconds, then both go back: the answer is where the eye already is, so no notice is needed\n(a toast is for an action that can be taken back). Nothing moves: the icon keeps its box and the word the room of\nthe wider of its two texts. A refusal shows an alert icon and an anchored message. Both results are announced.\nAlone it is a quiet icon button with a hint; with `showLabel` it shows its word; in an `InputGroup` it takes the\nsize of the group's buttons and is off with the field.",
      "components": [
       {
        "name": "CopyButton",
@@ -7056,7 +7090,7 @@
         {
          "name": "onAction",
          "type": "((event: React.MouseEvent<HTMLButtonElement>) => unknown)",
-         "doc": "Action handler wired to the interaction bridge (sync or async): blocks duplicate clicks while awaiting a promise, enters the busy state automatically, emits `start`/`commit`/`reject`, and shows subtle feedback on completion or error."
+         "doc": "Action handler wired to the interaction bridge (sync or async): blocks duplicate clicks while awaiting a promise, enters the busy state automatically, emits `start`/`commit`/`reject`, and shows subtle feedback on completion or error. Returning or resolving to `false` refuses the action, as does throwing or rejecting. Return the write's promise."
         },
         {
          "name": "confirmText",
@@ -10258,7 +10292,7 @@
     },
     {
      "file": "src/components/Toasts.tsx",
-     "about": "SmoothUI (MIT) toast 4.0.0 — adapted for @acaprino/sigrid (https://smoothui.dev/r/base-nova/toast.json)\nPark UI (MIT) toast 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/toast.ts)\n\nFrom SmoothUI the surface of a notice is left: the dark card (the ink, with the paper as its text, as in the approved\npreview), with the text, the action and the close button on one row, the quick choices on a second one. Park's\ntoast recipe is a light surface card: of it we take the form (l3 corners, the lg elevation, 16px of side padding, the\naction in semibold) and the keys as outline keys, not its colors. Everything it does rests on Ark UI's Toast (`@ark-ui/react/toast`): a\ntoaster store, the `Toaster` region and one toast machine per notice (its time, its leaving). What Ark gives and what\nstays ours:\n- Ark: the region (Alt+T moves focus to it, Ark's own key; in an `AppShell` F6 reaches it in the round of the frame), the life of a notice (its timer, the \"dismissing\" phase that keeps it in\n  the DOM while it leaves, `removeDelay`), the root and title parts, and the region as a branch of Ark's dismissable\n  layers (a click on a notice is not \"outside\" an Ark popover).\n- Ours: the list is the caller's (`items`); an effect carries it into the store (adds the new ones, closes the removed\n  ones). The column: at most `COLUMN_MAX` notices one above the other, all readable, the newest at the bottom; one\n  more pushes the oldest out from the top (Ark's `max` would keep the new one waiting instead) and the others move\n  up one place. Ark's own layouts are not used (`overlap` off): its places follow its own list, which still holds a\n  notice while it leaves, so the others would wait for it to be gone before closing the gap.\n- the region is `role=\"status\"` with `aria-relevant=\"additions\"` and a name in English; a notice is not a `status`\n  with `tabIndex=0` of its own: no extra Tab stop per notice;\n- the time is Ark's, but it starts over: while the pointer is on the column or focus is inside it no notice counts\n  down (`duration` Infinity), and when it is left each one is rearmed from the start;\n- Esc does not close a notice on its own: only `durationMs` (which calls `onDismiss`), a notice past `COLUMN_MAX` or the caller.\n- the column floats in the layer of the overlays (`OverlayPortal`), not inside the page: a modal window hides the page\n  from assistive technology and leaves a live region of that layer alone, so a notice told while it is open is read.\nMotion: with `animated` the notices move with the list transition (`NOTICES` in `motion-impl`); without it, or with\nprefers-reduced-motion, the same places are plain styles and nothing moves.",
+     "about": "SmoothUI (MIT) toast 4.0.0 — adapted for @acaprino/sigrid (https://smoothui.dev/r/base-nova/toast.json)\nPark UI (MIT) toast 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/toast.ts)\n\nFrom SmoothUI the surface of a notice is left: the dark card (the ink, with the paper as its text, as in the approved\npreview), with the text, the action and the close button on one row, the quick choices on a second one. Park's\ntoast recipe is a light surface card: of it we take the form (l3 corners, the lg elevation, 16px of side padding, the\naction in semibold) and the keys as outline keys, not its colors. Everything it does rests on Ark UI's Toast (`@ark-ui/react/toast`): a\ntoaster store, the `Toaster` region and one toast machine per notice (its time, its leaving). What Ark gives and what\nstays ours:\n- Ark: the region (Alt+T moves focus to it, Ark's own key; in an `AppShell` F6 reaches it in the round of the frame), the life of a notice (its timer, the \"dismissing\" phase that keeps it in\n  the DOM while it leaves, `removeDelay`), the root and title parts, and the region as a branch of Ark's dismissable\n  layers (a click on a notice is not \"outside\" an Ark popover).\n- Ours: the list is the caller's (`items`); an effect carries it into the store (adds the new ones, closes the removed\n  ones). The column: at most `COLUMN_MAX` notices one above the other, all readable, the newest at the bottom; one\n  more pushes the oldest out from the top (Ark's `max` would keep the new one waiting instead) and the others move\n  up one place. Ark's own layouts are not used (`overlap` off): its places follow its own list, which still holds a\n  notice while it leaves, so the others would wait for it to be gone before closing the gap.\n- the region is `role=\"status\"` and announces added notices and text updates such as a failure on an existing Undo;\n  a notice is not a `status`\n  with `tabIndex=0` of its own: no extra Tab stop per notice;\n- the time is Ark's, but it starts over: while the pointer is on the column or focus is inside it no notice counts\n  down (`duration` Infinity), and when it is left each one is rearmed from the start;\n- Esc does not close a notice on its own: only `durationMs` (which calls `onDismiss`), a notice past `COLUMN_MAX` or the caller.\n- the column floats in the layer of the overlays (`OverlayPortal`), not inside the page: a modal window hides the page\n  from assistive technology and leaves a live region of that layer alone, so a notice told while it is open is read.\nMotion: with `animated` the notices move with the list transition (`NOTICES` in `motion-impl`); without it, or with\nprefers-reduced-motion, the same places are plain styles and nothing moves.",
      "components": [
       {
        "name": "Toasts",
@@ -12674,6 +12708,11 @@
          "required": true
         },
         {
+         "name": "thumbnailPreviews",
+         "type": "Readonly<Record<string, string | null | undefined>>",
+         "doc": "Small JPEG or PNG data URLs by attachment ID, shown blurred while the full thumbnail is unavailable."
+        },
+        {
          "name": "onNeedThumbnail",
          "type": "((id: string) => void)",
          "required": true
@@ -12793,7 +12832,7 @@
         {
          "name": "thumbnail",
          "type": "boolean",
-         "doc": "An image with its thumbnail ready: the row shows a 64px thumbnail in place of the type mark, taken from `the section's `thumbnails[id]``. Absent or false: the row as before."
+         "doc": "Shows a 64px thumbnail using the section's sources for this ID. Absent or false uses the small type mark."
         },
         {
          "name": "open",
@@ -13945,7 +13984,7 @@
       {
        "name": "useInteractionUndo",
        "call": "(options?: InteractionUndoOptions) => InteractionUndoState",
-       "doc": "Connects `commit` events carrying `undo` on the interaction bridge to a LIFO undo history (up to `max`, default 10) and registers the `Z` shortcut outside text fields (`UNDO_COMMAND`, R12). Sigrid draws no notices itself: the shell or app supplies `onOffer` and `onConsumed` to connect its own `Toasts` or notice stack."
+       "doc": "Connects `commit` events carrying `undo` on the interaction bridge to a LIFO undo history (up to `max`, default 10) and registers the `Z` shortcut outside text fields (`UNDO_COMMAND`, R12). Sigrid draws no notices itself: the shell or app supplies `onOffer`, `onConsumed` and `onFailed` to connect its own `Toasts` or notice stack. Undo is consumed on success; a refusal leaves the entry available for another attempt."
       }
      ],
      "types": [
@@ -14013,7 +14052,7 @@
          "name": "run",
          "type": "() => unknown",
          "required": true,
-         "doc": "What it does (sync or async); the one of the latest render runs."
+         "doc": "What it does (sync or async); the one of the latest render runs. Return or resolve `false`, throw or reject to refuse."
         }
        ]
       },
@@ -14029,6 +14068,11 @@
          "name": "onConsumed",
          "type": "((entry: UndoEntry) => void)",
          "doc": "Called when an entry is undone (via `Z` or `entry.undo()`) or evicted past `max`: dismiss its notice."
+        },
+        {
+         "name": "onFailed",
+         "type": "((entry: UndoEntry, error: unknown) => void)",
+         "doc": "Called after a failed undo. The same entry is still available, so show the failure and keep its retry action."
         },
         {
          "name": "max",
@@ -14152,7 +14196,7 @@
          "name": "undo",
          "type": "() => void",
          "required": true,
-         "doc": "Reverses the action once; subsequent calls are no-ops."
+         "doc": "Reverses the action. Duplicate attempts while it runs or after success are no-ops. Retry after failure."
         }
        ]
       }

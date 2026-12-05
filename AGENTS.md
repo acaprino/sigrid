@@ -53,6 +53,7 @@ through `Icon`), the same in every app, and the user does not choose another.
 | A whole app in the frame, to start from | `agents/examples/tasks.tsx`, `agents/examples/mail.tsx`, `agents/examples/workspace.tsx` (the sheet frame), `agents/examples/notes.tsx` (the sheet frame with one top row and document tabs), `agents/examples/triage.tsx` (a screen that fits), `agents/examples/signup.tsx` (signing in or up, then a path of steps), `agents/examples/wallet.tsx` (one navigation on a computer and on a phone: a sidebar or a hub, and pages with the way back), `agents/examples/settings.tsx` (the person's choice of motion and sound, kept between visits) |
 | The rules (R1 to R14), the tokens and what each component looks like | `DESIGN.md` |
 | How to lay out a screen: the frame, its regions, five screens to start from | `docs/patterns.md` |
+| Defaults for loading, feedback, gestures, titles, verification codes and image previews | [Familiar interaction defaults](docs/patterns.md#familiar-interaction-defaults) |
 | How a person moves around the app, and which part of navigation to choose on a computer and on a phone | `docs/patterns.md`, «Choosing how to move around» and «Seven ways to move around» |
 | How to design and review a screen: twenty laws of use, and what is Sigrid's own | `docs/design-laws.md` |
 | What changes on a phone, and what does not | `docs/mobile.md` |
@@ -102,7 +103,7 @@ stylesheet. One constant holds it (`agents/starter/src/look.ts`):
 | Light and dark | nothing more: the two calls above | The system's until the person chooses «Light theme», «Dark theme» or «System theme» in the palette; kept under `storageKey`. No app draws a switch for it |
 | Corners | `shape: 'sharp' \| 'soft' \| 'round'` on the theme | 2/4/6px, 4/6/10px or 6/10/14px. Never a radius of the app's own |
 | Density | `applyDensity(root, 'compact' \| 'normal' \| 'large')` | The heights of controls and rows, and their padding; a finger always gets 44px |
-| Type | `applyFont(root, id)` for the interface, `applyHeadingFont(root, id, weight)` for the titles | The sizes are 12, 13, 14, 16, 18, 20 and 24px and the weights 400, 500 and 600, through `Text` and `Heading`: no size or weight is written. The ids are `FONTS`; only `plex` and `inter` come with `fonts.css`, and any other is drawn where the app brings its files, or falls back along its stack |
+| Type | `applyFont(root, id, { iconStroke })` for the interface, `applyHeadingFont(root, id, weight)` for the titles | The optional icon stroke defaults to 1.5px and can be set with the face to match its weight. The sizes are 12, 13, 14, 16, 18, 20 and 24px and the weights 400, 500 and 600, through `Text` and `Heading`: no size or weight is written. The ids are `FONTS`; only `plex` and `inter` come with `fonts.css`, and any other is drawn where the app brings its files, or falls back along its stack |
 | Motion | `applyKeptMotion(KEPT)` in the entry file, `useKeptMotion(KEPT)` into `MotionProvider`, `MotionChoice` in the settings, `useMotionCommands(KEPT)` for the palette | Off until the app or the person turns it on; the person's choice, kept between visits. `MotionChoice` asks for its words (`text`) |
 | Sound | `useKeptSound(key)` into `<InteractionSound {...sound} />`, mounted once inside `CommandsProvider`, and `SoundSettings` in the settings | Off until the person turns it on. The sounds answer what a command or a control does (`commit`, `reject`, `undo`, `cue`, `detent`): an app plays none by hand |
 | Words and locale | `WordsProvider words={…} locale="it-IT"` around the app | `DEFAULT_WORDS` lists the English interface text. Date fields, `Schedule`, `Heatmap` and default statistical chart numbers inherit the provider's locale. Pass the component's `locale` or formatter for an override, and supply `MotionChoice text` and `SoundSettings text` for those settings. |
@@ -115,12 +116,19 @@ useCommand({ id: 'item.archive', label: 'Archive', keys: 'E', run: () => archive
 useInteractionUndo({
   onOffer: (entry) => setNotices((list) => [...list, { id: entry.id, text: entry.label, undo: { hint: entry.hint, onClick: entry.undo } }]),
   onConsumed: (entry) => setNotices((list) => list.filter((notice) => notice.id !== entry.id)),
+  onFailed: ({ id, label, undo }) => setNotices((list) => {
+    const failure: ToastItem = { id, kind: 'error', text: `Could not undo “${label}”.`, undo: { label: 'Retry undo', onClick: undo } }
+    return list.some((notice) => notice.id === id)
+      ? list.map((notice) => notice.id === id ? failure : notice)
+      : [...list, failure]
+  }),
 })
 // …and <Toasts items={notices} onDismiss={…} /> beside the frame
 ```
 
-A `Button onAction` that throws refuses the action (the control says so, and nothing is offered to undo). The
-starter's `App.tsx` has the whole of it running.
+Return the write's promise from `Button onAction` or the command's `run`. Throw, reject or return `false` when the
+write fails. On success Sigrid can show its confirmation and offer Undo. A failed undo stays available for another
+attempt. The starter's [`App.tsx`](agents/starter/src/App.tsx) wires up the notice and its retry action.
 
 ## How to build a screen
 
@@ -177,10 +185,9 @@ timers or animations by hand:
   `commit`, `reject`, `undo`, `cue`, `detent`) with the true `source` (`keyboard`, `palette`, `pointer`, `program`) and
   an auto-derived `tone`, and blocks duplicate triggers while an async action is busy. `FormField` error changes,
   `Slider` step/boundary moves and `SwipeDeck` threshold crossings emit `reject`/`detent`/`commit` automatically.
-- **Undo without toast boilerplate (R12)**: reversible actions attach `undo: { label, run }` to `useCommand` (or `Button onAction`) instead of
-  showing confirmation dialogs or building custom `Z` listeners. Sigrid renders no notices on its own: the app or shell
-  calls `useInteractionUndo` once to route commits with `undo` into `Toasts` (or its own notice stack), keep up to ten
-  entries in reverse time order, guard against double undo, and bind `Z` outside text fields and `ownKeysIn`.
+- **Undo (R12)**. Attach `undo: { label, run }` to `useCommand` or `Button onAction` for reversible actions. At the app
+  or shell root, connect `useInteractionUndo` to `Toasts` with `onOffer`, `onConsumed` and `onFailed`. The hook keeps
+  up to ten entries, leaves refused reversals available and binds `Z` outside text fields and `ownKeysIn`.
 - **Distant cues over prop drilling (`<Count cue>` and `useInteractionCue`)**: link an action to a distant counter or
   section by naming a `cue` on `useCommand` or `Button onAction` (or calling `useInteraction().cue(name)`), and pass
   `cue="archive"` directly to `<Count>` (or subscribe with `useInteractionCue(name, …)`). Repeated cues within
@@ -256,7 +263,8 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
   `Waveform`, `AudioPlayer`, `Dictation`, `Sparkline` and `Steps` take it), never through a class or a style.
 - Radii 2, 4 and 6px through the tokens (a theme may choose the rounder `soft` 4/6/10 or `round` 6/10/14); a 4px spacing grid; text sizes 12, 13, 14, 16, 18, 20 and 24px; weights
   400, 500 and 600; icons 16 or 14px (R7).
-- No gradient, no blur, no emoji in the interface, no decorative icon, no animation that loops. Glass is only a
+- Keep interface surfaces clear. Blur belongs inside `Thumbnail` image previews. No gradient, emoji in the interface,
+  decorative icon or looping animation. Glass is only a
   theme's `material: 'glass'` (the window's own material behind the page's ground), never drawn by a part.
 - Motion only after a gesture, or following live data the app shows (a `Count` with `rolling`, a `LevelMeter`, a live
   `Waveform`, the wave and the halo of a `Dictation`, the new rows of an animated `ItemList`), and only when the app turned it on (`animated`, or `MotionProvider`); never a

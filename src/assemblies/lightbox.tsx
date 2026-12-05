@@ -45,6 +45,7 @@ function Lightbox({ open, onOpenChange, title, images, index, onIndexChange, ori
   const words = useWords().lightbox
   const at = Math.min(Math.max(index, 0), Math.max(images.length - 1, 0))
   const image = images[at]
+  const heading = React.useRef<HTMLHeadingElement>(null)
   const media = useMediaFlight(open, image, origin, animated)
   const finalFocus = useCloseFocus(media.open, undefined, media.opener)
   const move = (by: number) => {
@@ -65,6 +66,7 @@ function Lightbox({ open, onOpenChange, title, images, index, onIndexChange, ori
     <DialogRoot open={media.open} onOpenChange={(next) => onOpenChange(next)}>
       <DialogContent
         animated={animated}
+        initialFocus={heading}
         finalFocus={finalFocus}
         ref={media.surface}
         data-lightbox=""
@@ -78,7 +80,7 @@ function Lightbox({ open, onOpenChange, title, images, index, onIndexChange, ori
           event.preventDefault()
         }}
       >
-        <DialogTitle className="pe-8">{title}</DialogTitle>
+        <DialogTitle ref={heading} tabIndex={-1} className="pe-8">{title}</DialogTitle>
         {media.image ? (
           <figure data-slot="lightbox-figure" className="flex min-h-0 flex-1 flex-col gap-2">
             {/* The picture whole, on the quiet ground of what is looked at (as the pages of a file). */}
@@ -196,12 +198,14 @@ function useMediaFlight(open: boolean, image: LightboxImage | undefined, origin:
 /** Move an inaccessible copy across the dialog boundary while the real image keeps its layout and accessible name. */
 function flyPicture(picture: HTMLImageElement, panel: HTMLDivElement, thumbnail: HTMLImageElement, imageId: string, opening: boolean, interrupted?: FlightFrame): Flight | null {
   const doc = picture.ownerDocument
-  const portal = panel.parentElement
-  const container = portal?.parentElement
+  const positioner = panel.parentElement
+  const portal = positioner?.parentElement
+  // The dialog's presence owns the portal. The returning image must outlive that portal in its overlay container.
+  const container = opening ? portal : portal?.parentNode
   const small = visibleBox(thumbnail, true)
   const full = picture.getBoundingClientRect()
   const view = doc.defaultView
-  if (!view || !portal || !container || !small || !picture.naturalWidth || !thumbnail.naturalWidth ||
+  if (!view || !positioner || !container || !small || !picture.naturalWidth || !thumbnail.naturalWidth ||
       thumbnail.ownerDocument !== doc || full.width <= 0 || full.height <= 0 || typeof picture.animate !== 'function') return null
 
   const proxy = doc.createElement('img')
@@ -210,7 +214,7 @@ function flyPicture(picture: HTMLImageElement, panel: HTMLDivElement, thumbnail:
   const near = { transform: transform(thumb.box), clipPath: thumb.clip }
   const far = { transform: 'none', clipPath: 'inset(0%)' }
   const start = interrupted ? { transform: transform(interrupted.box), clipPath: interrupted.clip || far.clipPath } : opening ? near : far
-  const oldOpacity = picture.style.opacity
+  const originals = (opening ? [picture] : [picture, thumbnail]).map((element) => ({ element, opacity: element.style.opacity }))
   proxy.alt = ''
   proxy.setAttribute('aria-hidden', 'true')
   proxy.draggable = false
@@ -218,17 +222,17 @@ function flyPicture(picture: HTMLImageElement, panel: HTMLDivElement, thumbnail:
   Object.assign(proxy.style, {
     position: 'fixed', pointerEvents: 'none', transformOrigin: 'top left', objectFit: 'contain',
     top: `${full.top}px`, left: `${full.left}px`, width: `${full.width}px`, height: `${full.height}px`,
-    maxWidth: 'none', zIndex: view.getComputedStyle(portal).zIndex,
+    maxWidth: 'none', zIndex: view.getComputedStyle(positioner).zIndex,
   })
   container.append(proxy)
-  if (opening) picture.style.opacity = '0'
+  for (const { element } of originals) element.style.opacity = '0'
   let animation: Animation
   let active = true
   const clear = () => {
     if (!active) return
     active = false
     proxy.remove()
-    if (opening) picture.style.opacity = oldOpacity
+    for (const { element, opacity } of originals) element.style.opacity = opacity
   }
   try {
     animation = proxy.animate([start, opening ? far : near], {

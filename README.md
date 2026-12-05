@@ -139,7 +139,7 @@ to `@acaprino/sigrid`. Point local dependencies and Tailwind source paths at you
    `material: 'glass'` lets the window's own material (Windows' acrylic behind a transparent window, which the host
    gives) show through the ground of the page and of the frame, as thin as the engine measures its text allows; the
    work area and what opens over the page stay opaque unless the palette states its glass (`surfaces.<scheme>.glass`: the
-   `ground`, `sheet` and `float` as `#rrggbbaa`, each kept as stated or raised in opacity where its text needs it), the toolkit draws no blur, and with forced colours or less
+   `ground`, `sheet` and `float` as `#rrggbbaa`, each kept as stated or raised in opacity where its text needs it), the toolkit adds no backdrop filter, and with forced colours or less
    transparency asked every surface is opaque again (`docs/component-inventory.md`). In light a theme stands on the catalogue's ladder (a gray page with the sidebar a clear step below it) unless it
    asks for the bright one (`ThemeDef.light: 'bright'`): the ground of a colour theme (`colorTheme`), a near-white page,
    the sidebar a small step under it and white sheets. The baseline (`BASE_THEME`) is on the bright ladder, so an app's
@@ -163,6 +163,8 @@ theme stylesheet to load the faces locally. Instrument Sans includes normal and 
 Inter and the system stack supply missing glyphs.
 
 `applyFont(el, 'plex')` selects the bundled IBM Plex Sans. `applyFont(el, 'system')` uses the platform font.
+`applyFont(el, 'plex', { iconStroke: 1.75 })` pairs the face with a 1.75px stroke on standard interface icons.
+The stroke applies within that scope and survives theme changes. Omit `iconStroke` to inherit it (1.5px by default).
 `applyFont(el, DEFAULT_FONT)` clears that scope's override. `applyHeadingFont(el, 'serif', 400)` sets the title face
 and weight for that scope. Load the chosen face locally if it is outside the bundled families. Passing `null` to
 `applyHeadingFont` restores the inherited heading role. See **Foundations → Typography** in the showcase.
@@ -370,12 +372,13 @@ coupling to notices or platform APIs:
   briefly when an error appears, `Checkbox` draws its stroke along its path when motion is enabled, and `Slider` and `SwipeDeck`
   emit `detent` events across steps and swipe thresholds.
 - **Commands emit lifecycle events**: `useCommand` accepts sync or async `run`, optional `cue`, `undo` and `tone`. Running
-  a command from keyboard, palette, pointer or code emits `start` then `commit` (or `reject` on throw/rejection), prevents
-  duplicate triggers while an async run is in flight, and pulses controls bound to that command on keyboard/palette runs.
-- **Decoupled R12 Undo (`useInteractionUndo`)**: Sigrid never draws toasts by itself. Call `useInteractionUndo({ onOffer, onConsumed })`
-  once at the app or shell root to collect commits carrying `undo`, keep up to ten entries in reverse time order
-  (`UNDO_STACK_MAX`), wire them into `Toasts` (or a shell's notice stack), and bind `Z` outside text fields and `ownKeysIn`
-  (`UNDO_COMMAND`).
+  a command from keyboard, palette, pointer or code emits `start` then `commit` on success. A throw, rejection or
+  `false` result emits `reject`, for both `run` and `Button onAction`. Return the write's promise to keep duplicate
+  submissions blocked while it runs and show confirmation only when it succeeds.
+- **Decoupled R12 Undo (`useInteractionUndo`)**. Call `useInteractionUndo({ onOffer, onConsumed, onFailed })` once at
+  the app or shell root. Wire `onOffer` to `Toasts` or the shell's notice stack and `onConsumed` to remove the notice.
+  Use `onFailed` to show the error and keep the same retry action. The hook keeps up to ten entries, runs one reversal
+  at a time and binds `Z` outside text fields and `ownKeysIn`. The [starter](agents/starter/src/App.tsx) has the wiring.
 - **Cross-component cues (`useInteractionCue`, `useInteraction`)**: connect an action to a distant counter or section by
   name (`cue: 'archive'`). Signals to the same target coalesce within `CUE_COOLDOWN_MS` (160 ms) so bulk updates stay calm.
 - **Opt-in sound**. Mount `InteractionSound` once inside `CommandsProvider`. It listens for committed actions, toggles,

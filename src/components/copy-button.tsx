@@ -1,7 +1,7 @@
 // A button that puts a text on the clipboard and says that it did. After the press the copy icon is a check and the
 // word is «Copied» for two seconds, then both go back: the answer is where the eye already is, so no notice is needed
 // (a toast is for an action that can be taken back). Nothing moves: the icon keeps its box and the word the room of
-// the wider of its two texts. Screen readers hear «Copied» (a polite status), or that the system refused.
+// the wider of its two texts. A refusal shows an alert icon and an anchored message. Both results are announced.
 // Alone it is a quiet icon button with a hint; with `showLabel` it shows its word; in an `InputGroup` it takes the
 // size of the group's buttons and is off with the field.
 import * as React from "react"
@@ -51,6 +51,8 @@ function CopyButton({ value, label, showLabel = false, onCopied, onCopyError, va
   React.useEffect(() => () => clearTimeout(timer.current), [])
   const name = label ?? words.copy.copy
   const copied = state === "copied"
+  const failed = state === "failed"
+  const icon = copied ? "check" : failed ? "alert" : "copy"
 
   const copy = async () => {
     clearTimeout(timer.current)
@@ -77,8 +79,8 @@ function CopyButton({ value, label, showLabel = false, onCopied, onCopyError, va
       {...props}
       onClick={copy}
     >
-      <span key={copied ? "check" : "copy"} data-slot="copy-button-icon" data-copied={copied ? "" : undefined} className="inline-flex items-center justify-center">
-        <Icon name={copied ? "check" : "copy"} />
+      <span key={icon} data-slot="copy-button-icon" data-copied={copied ? "" : undefined} className="inline-flex items-center justify-center">
+        <Icon name={icon} />
       </span>
       {/* The two words in one cell, each from the start (beside the icon): the width never changes. */}
       {showLabel ? <SwapLabel slot="copy-button-label" first={name} second={words.copy.copied} showSecond={copied} align="start" /> : null}
@@ -86,16 +88,12 @@ function CopyButton({ value, label, showLabel = false, onCopied, onCopyError, va
   )
   return (
     <>
-      {showLabel ? (
-        button
-      ) : (
-        <Tooltip label={copied ? words.copy.copied : name} animated={animated}>
-          {button}
-        </Tooltip>
-      )}
+      <Tooltip label={showLabel ? "" : copied ? words.copy.copied : name} feedback={failed ? words.copy.failed : undefined} animated={animated}>
+        {button}
+      </Tooltip>
       {/* Beside the button, not in it: a status inside a named button is not read everywhere. */}
       <span role="status" data-slot="copy-button-status" className="sr-only">
-        {copied ? words.copy.copied : state === "failed" ? words.copy.failed : ""}
+        {copied ? words.copy.copied : failed ? words.copy.failed : ""}
       </span>
     </>
   )

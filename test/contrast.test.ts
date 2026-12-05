@@ -4,7 +4,8 @@
 // a slate ground. An app does not prove this again: it is the engine's.
 import { expect, test } from 'vitest'
 import { colorTheme } from '../src/color-theme'
-import { contrast, over, tokensFor } from '../src/theme-engine'
+import { paletteTheme } from '../src/palette'
+import { contrast, over, presetTone, tokensFor } from '../src/theme-engine'
 
 /** A colour of the wheel at hue h, as #rrggbb (saturated, mid lightness). */
 function wheel(h: number): string {
@@ -17,6 +18,7 @@ function wheel(h: number): string {
 }
 
 const COLORS = ['#6ed0ff', '#f2b966', '#68ddb8', '#ffa3c8', '#d0b2ff', ...Array.from({ length: 12 }, (_, i) => wheel(i * 30))]
+const PRIMARY_FILLS = ['primary', 'accent-hover', 'accent-active'] as const
 
 /** Every pair that must hold, with its ratio and what it needs. */
 function pairs(c: Record<string, string>): [string, number, number][] {
@@ -37,7 +39,7 @@ function pairs(c: Record<string, string>): [string, number, number][] {
   text('the text of a chosen row', at('selected-ink'), at('selected'))
   text('the second line of a chosen row', over(at('selected-ink'), at('selected'), 0.8), at('selected'))
   for (const ink of ['ink-soft', 'ink-mute']) text(`${ink} on a chosen row`, at(ink), at('selected'))
-  for (const fill of ['primary', 'accent-hover']) text(`the label on ${fill}`, at('primary-foreground'), at(fill))
+  for (const fill of PRIMARY_FILLS) text(`the label on ${fill}`, at('primary-foreground'), at(fill))
   for (const tone of ['success', 'warning', 'destructive', 'info']) {
     text(`the badge ${tone}`, at(tone), at(`${tone}-soft`))
     text(`ink on ${tone}-soft`, at('ink'), at(`${tone}-soft`))
@@ -61,6 +63,15 @@ test('a theme from one colour holds 4.5:1 for every text and 3:1 for every part,
         }
       }
     }
+  }
+  const blueClean = paletteTheme({ seed: '#297abc', combo: 'clean' })
+  const darkVivid = tokensFor(blueClean, 'dark', presetTone('vivid')).colors
+  const label = darkVivid['primary-foreground']
+  for (const fill of PRIMARY_FILLS) {
+    const color = darkVivid[fill]
+    if (!label || !color) throw Error(`Blue Clean dark vivid is missing the label or ${fill}`)
+    const ratio = contrast(label, color)
+    if (ratio < 4.5) failed.push(`Blue Clean dark vivid: the label on ${fill} ${ratio.toFixed(2)}`)
   }
   expect(failed).toEqual([])
 })

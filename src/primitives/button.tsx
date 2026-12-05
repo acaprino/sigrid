@@ -199,6 +199,7 @@ export type ButtonProps = React.ComponentProps<"button"> &
     /**
      * Action handler wired to the interaction bridge (sync or async): blocks duplicate clicks while awaiting a promise,
      * enters the busy state automatically, emits `start`/`commit`/`reject`, and shows subtle feedback on completion or error.
+     * Returning or resolving to `false` refuses the action, as does throwing or rejecting. Return the write's promise.
      */
     onAction?: ((event: React.MouseEvent<HTMLButtonElement>) => unknown) | undefined
     /** Named target cue signaled on the interaction bridge when `onAction` commits (e.g. a `<Count cue="..." />`). */
@@ -314,6 +315,13 @@ function Button({
     }, CONFIRM_MS)
   }, [])
 
+  const clearConfirmation = React.useCallback(() => {
+    if (confirmTimer.current === null) return
+    clearTimeout(confirmTimer.current)
+    confirmTimer.current = null
+    setConfirmed(false)
+  }, [])
+
   const subscribeCommands = React.useCallback(
     (notify: () => void) => (bridge && command ? bridge.subscribeCommands(notify) : NOOP),
     [bridge, command],
@@ -339,7 +347,9 @@ function Button({
     if (!bridge || !command) return
     return bridge.subscribe((event) => {
       if (event.commandId !== command) return
-      if (event.kind === "commit") {
+      if (event.kind === "start") {
+        clearConfirmation()
+      } else if (event.kind === "commit") {
         // Keep the synthetic keyboard/palette press pulse visible instead of overwriting it on synchronous commits.
         if (event.source !== "keyboard" && event.source !== "palette") triggerFeedback("commit", PULSE_MS)
         if (hasConfirmRef.current) triggerConfirm()
@@ -347,7 +357,7 @@ function Button({
         triggerFeedback("reject", REJECT_MS)
       }
     })
-  }, [bridge, command, triggerFeedback, triggerConfirm])
+  }, [bridge, command, clearConfirmation, triggerFeedback, triggerConfirm])
 
   // One ref for the caller and for the gestures; without `animated` the state is never set and nothing re-renders.
   const gestures = React.useCallback(
@@ -408,6 +418,7 @@ function Button({
     }
     if (!onAction) return
     if (inFlightRef.current) return
+    clearConfirmation()
     const resolvedTone: InteractionTone =
       tone ?? (variant === "destructive" ? "delete" : pressed !== undefined ? "toggle" : "commit")
     const base = {
@@ -417,40 +428,51 @@ function Button({
       ...(cue ? { cue } : {}),
       ...(origin ? { origin } : {}),
     }
+    const reject = (error?: unknown) => {
+      bridge?.emit({ ...base, kind: "reject", tone: "reject", error })
+      if (mountedRef.current) triggerFeedback("reject", REJECT_MS)
+    }
+    const complete = (value: unknown) => {
+      if (value === false) {
+        reject()
+        return
+      }
+      bridge?.emit({ ...base, kind: "commit", ...(undo ? { undo } : {}) })
+      if (mountedRef.current) {
+        triggerFeedback("commit", PULSE_MS)
+        if (hasConfirmRef.current) triggerConfirm()
+      }
+    }
     bridge?.emit({ ...base, kind: "start" })
     let result: unknown
+    let pending: Promise<unknown> | undefined
     try {
       result = onAction(event)
+      if (isPromiseLike(result)) pending = Promise.resolve(result)
     } catch (error) {
-      bridge?.emit({ ...base, kind: "reject", tone: "reject", error })
-      triggerFeedback("reject", REJECT_MS)
+      reject(error)
       return
     }
-    if (isPromiseLike(result)) {
+    if (pending) {
       inFlightRef.current = true
       setActionBusy(true)
-      Promise.resolve(result).then(
-        () => {
-          inFlightRef.current = false
-          if (mountedRef.current) setActionBusy(false)
-          bridge?.emit({ ...base, kind: "commit", ...(undo ? { undo } : {}) })
-          if (mountedRef.current) {
-            triggerFeedback("commit", PULSE_MS)
-            if (hasConfirmRef.current) triggerConfirm()
-          }
+      const release = () => {
+        inFlightRef.current = false
+        if (mountedRef.current) setActionBusy(false)
+      }
+      pending.then(
+        (value) => {
+          release()
+          complete(value)
         },
         (error: unknown) => {
-          inFlightRef.current = false
-          if (mountedRef.current) setActionBusy(false)
-          bridge?.emit({ ...base, kind: "reject", tone: "reject", error })
-          if (mountedRef.current) triggerFeedback("reject", REJECT_MS)
+          release()
+          reject(error)
         },
       )
       return
     }
-    bridge?.emit({ ...base, kind: "commit", ...(undo ? { undo } : {}) })
-    triggerFeedback("commit", PULSE_MS)
-    if (hasConfirmRef.current) triggerConfirm()
+    complete(result)
   }
 
   const startHold = (target: HTMLButtonElement, input: { pointerId: number } | { key: string }) => {

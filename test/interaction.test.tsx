@@ -1,8 +1,9 @@
 // Overlapping commands, listener failures, asynchronous undo and keyboard holds.
 import { act, fireEvent, render, screen } from '@testing-library/react'
+import { useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { useInteractionBridge, useInteractionEvents, type InteractionEvent } from '../src'
-import { CommandsProvider, useCommand, useInteractionUndo } from '../src/assemblies'
+import { CommandsProvider, useCommand, useInteractionUndo, type UndoEntry } from '../src/assemblies'
 import { Button } from '../src/primitives'
 
 function deferred<T = void>() {
@@ -24,7 +25,7 @@ afterEach(() => {
 describe('InteractionBridge and CommandsProvider', () => {
   test('async commands track busy state, block duplicate triggers while in flight, and emit commit or reject', async () => {
     const events: InteractionEvent[] = []
-    let pending = deferred()
+    let pending = deferred<void | boolean>()
     let calls = 0
     const bridgeBox: { current: ReturnType<typeof useInteractionBridge> } = { current: null }
 
@@ -71,7 +72,7 @@ describe('InteractionBridge and CommandsProvider', () => {
 
     // Rejection clears busy state and emits reject without an unhandled rejection.
     const boom = new Error('network down')
-    pending = deferred()
+    pending = deferred<void | boolean>()
     fireEvent.keyDown(screen.getByText('Idle'), { key: 'r' })
     expect(bridgeBox.current?.isCommandBusy('doc.sync')).toBe(true)
     await act(async () => {
@@ -81,12 +82,19 @@ describe('InteractionBridge and CommandsProvider', () => {
     expect(bridgeBox.current?.isCommandBusy('doc.sync')).toBe(false)
     const last = events[events.length - 1]
     expect(last).toMatchObject({ kind: 'reject', tone: 'reject', commandId: 'doc.sync', error: boom })
+
+    pending = deferred<void | boolean>()
+    fireEvent.keyDown(screen.getByText('Idle'), { key: 'r' })
+    await act(async () => pending.resolve(false))
+    expect(bridgeBox.current?.isCommandBusy('doc.sync')).toBe(false)
+    expect(events.slice(-2).map((event) => event.kind)).toEqual(['start', 'reject'])
   })
 
-  test('sync throws and broken listeners emit reject or warn without breaking the interaction bus', () => {
+  test('sync throws, refused actions and broken listeners do not report success', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const seen: InteractionEvent[] = []
     const failure = new Error('cannot archive')
+    let saveResult: boolean | Promise<boolean> = false
 
     function Faulty() {
       useInteractionEvents(() => {
@@ -101,7 +109,12 @@ describe('InteractionBridge and CommandsProvider', () => {
           throw failure
         },
       })
-      return <p>Ready</p>
+      return (
+        <>
+          <p>Ready</p>
+          <Button onAction={() => saveResult} confirmText="Saved" undo={{ run: () => {} }}>Save</Button>
+        </>
+      )
     }
 
     render(
@@ -114,28 +127,61 @@ describe('InteractionBridge and CommandsProvider', () => {
     expect(warn).toHaveBeenCalled()
     expect(seen.map((event) => event.kind)).toEqual(['start', 'reject'])
     expect(seen[1]?.error).toBe(failure)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(seen.slice(-2).map((event) => event.kind)).toEqual(['start', 'reject'])
+
+    saveResult = true
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(screen.getByRole('button', { name: 'Saved' })).toBeTruthy()
+
+    const pending = deferred<boolean>()
+    saveResult = pending.promise
+    fireEvent.click(screen.getByRole('button', { name: 'Saved' }))
+    await act(async () => pending.resolve(false))
+    expect(seen.slice(-2).map((event) => event.kind)).toEqual(['start', 'reject'])
+    expect(screen.getByRole('button', { name: 'Save' })).toBeTruthy()
   })
 })
 
 describe('useInteractionUndo (R12)', () => {
-  test('async undo emits undo on resolve and reject on failure', async () => {
+  test('async undo keeps a failed action available until it is retried successfully', async () => {
     const events: InteractionEvent[] = []
-    let nextResult = deferred()
+    const consumed = vi.fn()
+    let calls = 0
+    let nextResult = deferred<void | boolean>()
+    let badThenable: { readonly then: never } | undefined
 
     function AsyncUndo() {
       useInteractionEvents((event) => events.push(event))
-      const { undoLast } = useInteractionUndo()
+      const [offer, setOffer] = useState<UndoEntry>()
+      const [failed, setFailed] = useState(false)
+      const { undoLast, clear } = useInteractionUndo({
+        onOffer: setOffer,
+        onConsumed: (entry) => {
+          consumed(entry.id)
+          setOffer(undefined)
+          setFailed(false)
+        },
+        onFailed: () => setFailed(true),
+      })
       useCommand({
         id: 'doc.delete',
         label: 'Delete',
         keys: 'x',
-        undo: { label: 'Deleted', run: () => nextResult.promise },
+        undo: { label: 'Deleted', run: () => {
+          calls += 1
+          return badThenable ?? nextResult.promise
+        } },
         run: () => {},
       })
       return (
-        <button type="button" onClick={() => undoLast()}>
-          Undo last
-        </button>
+        <>
+          <button type="button" onClick={() => undoLast()}>Undo last</button>
+          <button type="button" onClick={clear}>Clear undo</button>
+          {failed && <p role="alert">Could not undo</p>}
+          {offer && <button type="button" onClick={offer.undo}>{failed ? 'Try undo again' : 'Undo'}</button>}
+        </>
       )
     }
 
@@ -147,21 +193,50 @@ describe('useInteractionUndo (R12)', () => {
 
     fireEvent.keyDown(document.body, { key: 'x' })
     fireEvent.click(screen.getByRole('button', { name: 'Undo last' }))
-    await act(async () => {
-      nextResult.resolve()
-      await nextResult.promise
-    })
-    expect(events[events.length - 1]).toMatchObject({ kind: 'undo', source: 'program', commandId: 'doc.delete' })
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(calls).toBe(1)
+    expect(consumed).not.toHaveBeenCalled()
 
     const err = new Error('restore failed')
-    nextResult = deferred()
+    await act(async () => nextResult.reject(err))
+    expect(events[events.length - 1]).toMatchObject({ kind: 'reject', tone: 'reject', commandId: 'doc.delete', error: err })
+    expect(screen.getByRole('alert').textContent).toBe('Could not undo')
+    expect(consumed).not.toHaveBeenCalled()
+
+    nextResult = deferred<void | boolean>()
+    fireEvent.click(screen.getByRole('button', { name: 'Try undo again' }))
+    await act(async () => nextResult.resolve(false))
+    expect(events.at(-1)).toMatchObject({ kind: 'reject', source: 'pointer' })
+    expect(screen.getByRole('button', { name: 'Try undo again' })).toBeTruthy()
+
+    nextResult = deferred<void | boolean>()
+    fireEvent.keyDown(document.body, { key: 'z' })
+    expect(calls).toBe(3)
+    await act(async () => nextResult.resolve())
+    expect(events.at(-1)).toMatchObject({ kind: 'undo', source: 'keyboard', commandId: 'doc.delete' })
+    expect(consumed).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('button', { name: 'Try undo again' })).toBeNull()
+
+    nextResult = deferred<void | boolean>()
     fireEvent.keyDown(document.body, { key: 'x' })
     fireEvent.click(screen.getByRole('button', { name: 'Undo last' }))
-    await act(async () => {
-      nextResult.reject(err)
-      await Promise.resolve()
-    })
-    expect(events[events.length - 1]).toMatchObject({ kind: 'reject', tone: 'reject', commandId: 'doc.delete', error: err })
+    fireEvent.click(screen.getByRole('button', { name: 'Clear undo' }))
+    await act(async () => nextResult.reject(err))
+    expect(consumed).toHaveBeenCalledTimes(2)
+    expect(screen.queryByRole('alert')).toBeNull()
+
+    badThenable = { get then(): never { throw err } }
+    fireEvent.keyDown(document.body, { key: 'x' })
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(screen.getByRole('alert').textContent).toBe('Could not undo')
+    expect(events.at(-1)).toMatchObject({ kind: 'reject', error: err })
+
+    badThenable = undefined
+    nextResult = deferred<void | boolean>()
+    fireEvent.click(screen.getByRole('button', { name: 'Try undo again' }))
+    await act(async () => nextResult.resolve())
+    expect(events.at(-1)).toMatchObject({ kind: 'undo' })
+    expect(consumed).toHaveBeenCalledTimes(3)
   })
 })
 

@@ -1,4 +1,4 @@
-// Schedule controls, inline notices and chart details must fit their narrow previews.
+// Schedule controls, attachments, inline notices and chart details must fit their narrow previews.
 import { expect, test, type Locator } from 'playwright/test'
 
 test.use({ viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true })
@@ -45,7 +45,38 @@ test('all schedule views and the new event action are reachable on a narrow phon
   await expect(engineering.getByRole('button', { name: /v2\.4 release window/ })).toHaveAttribute('aria-pressed', 'true')
 })
 
-test('toast actions and chart details stay readable on a narrow phone', async ({ page }) => {
+test('attachments, toast actions and chart details stay readable on a narrow phone', async ({ page }) => {
+  await page.goto('/?theme=blue-clean&view=assemblies#attachments')
+  await page.getByRole('button', { name: 'Simulate upload error' }).tap()
+  const attachments = page.getByRole('list', { name: 'Attachments', exact: true })
+  const cover = attachments.getByRole('listitem').filter({ hasText: 'Cover photo.jpg' })
+  const title = cover.getByText('Cover photo.jpg', { exact: true })
+  const error = cover.getByText('Upload failed', { exact: true })
+  const retry = cover.getByRole('button', { name: 'Try again: Cover photo.jpg' })
+  const remove = cover.getByRole('button', { name: 'Remove: Cover photo.jpg' })
+  const thumbnail = cover.locator('[data-slot="thumbnail"]')
+  const blurred = thumbnail.locator('[data-slot="thumbnail-preview"]')
+  await expect(thumbnail).toHaveAttribute('data-thumbnail', 'preview')
+  await expect(blurred).toBeVisible()
+  await expect(thumbnail.locator('svg')).toHaveCount(0)
+  await expect(title).toBeVisible()
+  await expect(error).toBeVisible()
+  expect(await title.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true)
+  const waiting = (await thumbnail.boundingBox())!
+  expect(waiting).toMatchObject({ width: 64, height: 64 })
+  expect((await retry.boundingBox())!.y).toBeGreaterThanOrEqual(waiting.y + waiting.height)
+  await expect.poll(() => clippedButtons(cover)).toEqual([])
+
+  await retry.press('Enter')
+  await expect(remove).toBeFocused()
+  await expect(thumbnail).toHaveAttribute('data-thumbnail', 'image')
+  await expect(thumbnail.locator('[data-slot="thumbnail-image"]')).toBeVisible()
+  await expect(blurred).toHaveCount(0)
+  expect(await thumbnail.boundingBox()).toMatchObject({ width: waiting.width, height: waiting.height })
+  await remove.press('Enter')
+  await expect(cover).toHaveCount(0)
+  await expect(attachments.getByRole('button', { name: 'Remove: Meeting notes.pdf' })).toBeFocused()
+
   await page.goto('/?theme=blue-clean&view=components#toasts')
   const preview = page.getByRole('region', { name: 'Live preview' })
   const undo = preview.getByRole('button', { name: 'Undo' }).first()
@@ -90,6 +121,7 @@ test('toast actions and chart details stay readable on a narrow phone', async ({
 
 test('all layout pattern choices fit in the chapter on a narrow phone', async ({ page }) => {
   await page.goto('/?theme=blue-clean&view=layouts')
+  await expect(page.getByRole('heading', { name: 'Layout patterns', exact: true })).toHaveCSS('text-wrap-style', 'balance')
   const pattern = page.locator('#patterns').getByRole('group', { name: 'Pattern', exact: true })
   const documents = pattern.getByRole('button', { name: 'Documents' })
   await expect(documents).toBeVisible()

@@ -61,7 +61,7 @@ x-zsd:
       - Key hints drawn as boxes, unless `keys` is boxed.
       - Sparkles, bolts or info icons as decoration.
       - Gradients.
-      - Blur, or glass without `material`.
+      - Blur on interface surfaces or glass without `material`.
       - Emoji in the interface (R6).
       - Looping animation, except loading skeletons.
       - Colour values outside the theme engine.
@@ -461,13 +461,15 @@ components:
 
 Shared design system of the owner's apps: Ark UI behaviour, Park UI form, theme-engine colours (example values below), rules R1 to R14 in `x-zsd.preferences`.
 
+Follow the [familiar interaction defaults](docs/patterns.md#familiar-interaction-defaults) when building and reviewing screens. They apply across Sigrid apps and use its shared components, tokens and motion preferences.
+
 ### Implementation
 
 Read `docs/component-inventory.md` and `docs/tokens.css` before a UI change; `npm run showcase` shows every state.
 
 ## Colors
 
-- `primary`: Solid fills with text (dark ink if APCA >= 60, else light floor 65).
+- `primary`: Solid fills with text. The label holds APCA |Lc| 65 and WCAG 4.5:1 at rest, on hover and when pressed.
 - `primary-hover`: `primary` on hover.
 - `primary-active`: Opaque pressed `primary`.
 - `on-primary`: Text on `primary`, hover and pressed.
@@ -516,6 +518,7 @@ Instrument Sans is bundled in normal and italic for Latin and extended Latin. In
 Use weight 400 for body and reading, 500 for titles and control labels, and 600 for emphasis. Bold tabs can use 700. Use tabular numbers for counts.
 
 Treat an interface label and its icon as one element. Use the component's text role and the shared icon stroke. A `label-md` label beside a `size-md` icon is the reference pairing. Review it at the rendered size when changing an interface font or weight. See [Iconography](#iconography).
+Set an optional `iconStroke` through `applyFont` to match a different interface face. The shared stroke defaults to 1.5px and keeps its width as the icon changes size.
 
 ## Layout
 
@@ -611,7 +614,7 @@ Desktop overlays mount below the title bar; each layer reserves dim surface, pan
 
 ### Tooltip
 
-Use `tooltip` to repeat the name of an icon-only button. It never holds new information.
+Use `tooltip` to repeat the name of an icon-only button. A control can also show brief feedback in the same anchored surface when it announces the feedback separately.
 
 ### Toast
 
@@ -649,7 +652,7 @@ Match the apparent weight of the icon to the adjacent text. Review the pair at i
 
 ## Imagery
 
-Crop thumbnails square with empty alt text because the row names them.
+Crop thumbnails square with empty alt text because the row names them. A `Thumbnail` can show a blurred image preview in the same frame while its full image loads. This blur applies to image content only.
 
 ## Accessibility
 

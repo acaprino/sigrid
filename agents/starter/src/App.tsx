@@ -95,6 +95,12 @@ function Screens() {
     group: 'Steps',
     onOffer: (entry) => setNotices((list) => [...list, { id: entry.id, text: entry.label, undo: { hint: entry.hint, onClick: entry.undo } }]),
     onConsumed: (entry) => dismiss(entry.id),
+    onFailed: ({ id, label, undo }) => setNotices((list) => {
+      const failure: ToastItem = { id, kind: 'error', text: `Could not undo “${label}”.`, undo: { label: 'Retry undo', onClick: undo } }
+      return list.some((notice) => notice.id === id)
+        ? list.map((notice) => notice.id === id ? failure : notice)
+        : [...list, failure]
+    }),
   })
 
   const screens: Record<Place, ReactNode> = {

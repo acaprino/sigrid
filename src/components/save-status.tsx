@@ -1,4 +1,5 @@
 // A persistent save indicator beside a document, including a retry action when writing fails.
+import { useRef, useState, type MouseEvent } from 'react'
 import { Button } from '../primitives/button'
 import { useWords } from '../words'
 
@@ -12,12 +13,26 @@ export type SaveStatusProps = {
 
 export function SaveStatus({ state, label, onRetry }: SaveStatusProps) {
   const words = useWords().saveStatus
+  const [retrying, setRetrying] = useState(false)
+  const status = useRef<HTMLSpanElement>(null)
+
+  async function retry(event: MouseEvent<HTMLButtonElement>) {
+    const button = event.currentTarget
+    setRetrying(true)
+    try {
+      await onRetry?.()
+      if (button.ownerDocument.activeElement === button) status.current?.focus({ preventScroll: true })
+    } finally {
+      setRetrying(false)
+    }
+  }
+
   return (
     <div data-slot="save-status" className="flex min-h-(--control-sm) flex-wrap items-center gap-2 text-sm text-ink-mute">
-      <span role="status" aria-atomic="true" className={state === 'failed' ? 'text-destructive' : undefined}>
+      <span ref={status} role="status" aria-atomic="true" tabIndex={-1} className={state === 'failed' ? 'text-destructive' : undefined}>
         {label ?? words[state]}
       </span>
-      {state === 'failed' && onRetry && <Button variant="outline" size="sm" onAction={onRetry}>{words.retry}</Button>}
+      {onRetry && (state === 'failed' || retrying) && <Button variant="outline" size="sm" onAction={retry}>{words.retry}</Button>}
     </div>
   )
 }

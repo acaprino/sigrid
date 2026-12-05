@@ -53,7 +53,7 @@ export type CommandDeclaration = {
   undo?: InteractionUndo | undefined
   /** Semantic tone of the interaction. Absent: «toggle» when `checked` is set, otherwise «commit». */
   tone?: InteractionTone | undefined
-  /** What it does (sync or async); the one of the latest render runs. */
+  /** What it does (sync or async); the one of the latest render runs. Return or resolve `false`, throw or reject to refuse. */
   run: () => unknown
 }
 
@@ -290,33 +290,40 @@ function CommandsRoot({ ownKeysIn, palette = true, keysIn, children }: CommandsP
         ...(cue ? { cue } : {}),
         ...(origin ? { origin } : {}),
       }
+      const reject = (error?: unknown) => bridge?.emit({ ...base, kind: "reject", tone: "reject", error })
+      const complete = (result: unknown) => {
+        if (result === false) reject()
+        else bridge?.emit({ ...base, kind: "commit", ...(undo ? { undo } : {}) })
+      }
       bridge?.emit({ ...base, kind: "start" })
       const previous = dispatchSource.current
       dispatchSource.current = source
       let result: unknown
+      let pending: Promise<unknown> | undefined
       try {
         result = command.run()
+        if (isPromiseLike(result)) pending = Promise.resolve(result)
       } catch (error) {
-        bridge?.emit({ ...base, kind: "reject", tone: "reject", error })
+        reject(error)
         return true
       } finally {
         dispatchSource.current = previous
       }
-      if (isPromiseLike(result)) {
+      if (pending) {
         bridge?.setCommandBusy(id, true)
-        Promise.resolve(result).then(
-          () => {
+        pending.then(
+          (value) => {
             bridge?.setCommandBusy(id, false)
-            bridge?.emit({ ...base, kind: "commit", ...(undo ? { undo } : {}) })
+            complete(value)
           },
           (error: unknown) => {
             bridge?.setCommandBusy(id, false)
-            bridge?.emit({ ...base, kind: "reject", tone: "reject", error })
+            reject(error)
           },
         )
         return true
       }
-      bridge?.emit({ ...base, kind: "commit", ...(undo ? { undo } : {}) })
+      complete(result)
       return true
     },
     [bridge],
@@ -437,7 +444,7 @@ export type UndoEntry = {
   readonly hint?: string | undefined
   /** Command id that produced this entry, when triggered through commands. */
   readonly commandId?: string | undefined
-  /** Reverses the action once; subsequent calls are no-ops. */
+  /** Reverses the action. Duplicate attempts while it runs or after success are no-ops. Retry after failure. */
   readonly undo: () => void
 }
 
@@ -446,6 +453,8 @@ export type InteractionUndoOptions = {
   onOffer?: ((entry: UndoEntry) => void) | undefined
   /** Called when an entry is undone (via `Z` or `entry.undo()`) or evicted past `max`: dismiss its notice. */
   onConsumed?: ((entry: UndoEntry) => void) | undefined
+  /** Called after a failed undo. The same entry is still available, so show the failure and keep its retry action. */
+  onFailed?: ((entry: UndoEntry, error: unknown) => void) | undefined
   /** Maximum undo entries kept in reverse time order (R12 default: 10). */
   max?: number | undefined
   /** Shortcut key registered as a command (R12 default: «Z»). Pass `false` to disable the shortcut. */
@@ -467,7 +476,7 @@ export type InteractionUndoState = {
 
 type PendingUndo = {
   readonly entry: UndoEntry
-  readonly run: (source: InteractionSource) => void
+  readonly run: (source: InteractionSource) => boolean
   done: boolean
 }
 
@@ -476,7 +485,8 @@ let undoSeq = 0
 /**
  * Connects `commit` events carrying `undo` on the interaction bridge to a LIFO undo history (up to `max`, default 10)
  * and registers the `Z` shortcut outside text fields (`UNDO_COMMAND`, R12). Sigrid draws no notices itself: the shell
- * or app supplies `onOffer` and `onConsumed` to connect its own `Toasts` or notice stack.
+ * or app supplies `onOffer`, `onConsumed` and `onFailed` to connect its own `Toasts` or notice stack.
+ * Undo is consumed on success; a refusal leaves the entry available for another attempt.
  */
 function useInteractionUndo(options: InteractionUndoOptions = {}): InteractionUndoState {
   const { max = UNDO_STACK_MAX, keys = "Z", group, enabled = true } = options
@@ -495,6 +505,7 @@ function useInteractionUndo(options: InteractionUndoOptions = {}): InteractionUn
     }
   }, [])
   const pending = React.useRef<PendingUndo[]>([])
+  const undoInFlight = React.useRef(false)
   const [count, setCount] = React.useState(0)
 
   const syncCount = React.useCallback(() => {
@@ -530,35 +541,47 @@ function useInteractionUndo(options: InteractionUndoOptions = {}): InteractionUn
         undo: () => item.run("pointer"),
       },
       run: (source) => {
-        if (item.done) return
-        item.done = true
-        remove(item)
-        latest.current.onConsumed?.(item.entry)
+        if (!mounted.current || item.done || undoInFlight.current) return false
+        undoInFlight.current = true
         const base = {
           source,
           tone: "commit" as const,
           ...(event.commandId ? { commandId: event.commandId } : {}),
           label,
         }
+        const reject = (error?: unknown) => {
+          undoInFlight.current = false
+          if (!mounted.current || item.done) return
+          bridge?.emit({ ...base, kind: "reject", tone: "reject", error })
+          latest.current.onFailed?.(item.entry, error)
+        }
+        const complete = (value: unknown) => {
+          if (value === false) {
+            reject()
+            return
+          }
+          undoInFlight.current = false
+          if (!mounted.current || item.done) return
+          item.done = true
+          remove(item)
+          latest.current.onConsumed?.(item.entry)
+          bridge?.emit({ ...base, kind: "undo" })
+        }
         let result: unknown
+        let resultPromise: Promise<unknown> | undefined
         try {
           result = undoSpec.run()
+          if (isPromiseLike(result)) resultPromise = Promise.resolve(result)
         } catch (error) {
-          bridge?.emit({ ...base, kind: "reject", tone: "reject", error })
-          return
+          reject(error)
+          return true
         }
-        if (isPromiseLike(result)) {
-          Promise.resolve(result).then(
-            () => {
-              bridge?.emit({ ...base, kind: "undo" })
-            },
-            (error: unknown) => {
-              bridge?.emit({ ...base, kind: "reject", tone: "reject", error })
-            },
-          )
-          return
+        if (resultPromise) {
+          resultPromise.then(complete, reject)
+        } else {
+          complete(result)
         }
-        bridge?.emit({ ...base, kind: "undo" })
+        return true
       },
     }
     const limit = Math.max(1, max)
@@ -576,9 +599,7 @@ function useInteractionUndo(options: InteractionUndoOptions = {}): InteractionUn
 
   const undoLast = React.useCallback((): boolean => {
     const top = pending.current[pending.current.length - 1]
-    if (!top) return false
-    top.run("program")
-    return true
+    return top?.run("program") ?? false
   }, [])
 
   const clear = React.useCallback(() => {

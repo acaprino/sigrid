@@ -1,4 +1,5 @@
 // The same shell routes from the desktop sidebar and the narrow navigation drawer.
+import { readFile } from 'node:fs/promises'
 import { expect, test } from 'playwright/test'
 
 test('desktop navigation supports the sidebar, browser Back, keyboard search and the account of a sidebar', async ({ page }) => {
@@ -86,26 +87,54 @@ test.describe('narrow shell', () => {
     await expect(opener).toBeVisible()
 
     const search = page.getByRole('searchbox', { name: 'Search icons' })
-    const results = page.getByRole('list', { name: 'Icon results' })
+    const results = page.getByRole('region', { name: 'Icon results' })
     const first = results.getByRole('listitem').first()
     await expect(results.getByRole('listitem')).toHaveCount(24)
-    await page.getByRole('button', { name: 'Next results' }).tap()
+    const firstBox = (await first.boundingBox())!
+    const secondBox = (await results.getByRole('listitem').nth(1).boundingBox())!
+    expect(secondBox.y).toBe(firstBox.y)
+    const next = page.getByRole('button', { name: 'Next results' })
+    const nextStart = (await next.boundingBox())!
+    await next.tap()
     await expect(page.getByRole('button', { name: 'Previous results' })).toBeEnabled()
     await expect(page.getByText(/^25–48 of/)).toBeVisible()
+    const nextEnd = (await next.boundingBox())!
+    expect(nextEnd.x).toBeCloseTo(nextStart.x)
+    expect(nextEnd.y).toBeCloseTo(nextStart.y)
+
+    await search.fill('home')
+    const reactResults = results.getByRole('list', { name: 'React icons' })
+    const svgResults = results.getByRole('list', { name: 'SVG files' })
+    await expect(reactResults.getByRole('button', { name: 'Copy home name', exact: true })).toBeVisible()
+    await expect(svgResults.getByRole('button', { name: 'Copy home SVG', exact: true })).toBeVisible()
 
     await search.fill('prova di pagamento')
-    await expect(first).toContainText('receipt')
-    await expect(first.locator('[data-icon="receipt"] svg')).toBeVisible()
-    await page.getByRole('button', { name: 'Copy receipt JSX' }).tap()
-    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('<Icon name="receipt" />')
+    await expect(first).toHaveText('receipt')
+    const receipt = first.locator('[data-icon="receipt"] svg')
+    await expect(receipt).toHaveCSS('width', '96px')
+    await expect(receipt).toHaveCSS('stroke-width', '2px')
+    await page.getByRole('button', { name: 'Copy receipt name' }).tap()
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('receipt')
 
     await search.fill('sofà')
-    await page.getByRole('button', { name: 'Icon', exact: true }).tap()
+    await page.getByRole('button', { name: 'React icons' }).tap()
     await expect(page.getByText('No icons found')).toBeVisible()
-    await page.getByRole('button', { name: 'SVG assets' }).tap()
-    await expect(first).toContainText('sofa')
-    await page.getByRole('button', { name: 'Copy sofa Outline SVG path' }).tap()
-    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('@acaprino/sigrid/SigridIcons/outline/sofa.svg')
+    await page.getByRole('button', { name: 'SVG files' }).tap()
+    await expect(first).toHaveText('sofa')
+    const sofa = first.locator('[data-icon-preview] > span')
+    await expect(sofa).toHaveCSS('width', '96px')
+    await page.getByRole('button', { name: 'Copy sofa SVG' }).tap()
+    const sofaSvg = await readFile(new URL('../../src/internal/SigridIcons/outline/sofa.svg', import.meta.url), 'utf8')
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(sofaSvg.replaceAll('\r\n', '\n'))
+    await page.evaluate(() => {
+      Object.defineProperty(navigator.clipboard, 'writeText', {
+        value: async () => { throw new DOMException('Clipboard denied', 'NotAllowedError') },
+      })
+    })
+    const copySofa = page.getByRole('button', { name: 'Copy sofa SVG' })
+    await copySofa.tap()
+    await expect(page.locator('[data-slot="tooltip-content"]').filter({ hasText: 'Could not copy' })).toBeVisible()
+    await expect(copySofa.locator('[data-icon="alert"]')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   })
 })
@@ -147,4 +176,14 @@ test('typography uses the bundled face and pairs the navigation label with the s
   await expect(icon).toHaveCSS('width', '16px')
   await expect(icon).toHaveCSS('stroke-width', '1.5px')
   await expect(icon.locator('path').first()).toHaveCSS('vector-effect', 'non-scaling-stroke')
+
+  await page.getByRole('button', { name: 'IBM Plex Sans', exact: true }).click()
+  await page.getByRole('button', { name: '2 px', exact: true }).click()
+  await expect(settings).toHaveCSS('font-family', /^"IBM Plex Sans"/)
+  await expect(icon).toHaveCSS('stroke-width', '2px')
+  await expect(title).toHaveCSS('font-family', /^"Instrument Sans"/)
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click()
+  await expect(icon).toHaveCSS('stroke-width', '2px')
+  await page.getByRole('button', { name: '1.5 px', exact: true }).click()
+  await expect(icon).toHaveCSS('stroke-width', '1.5px')
 })

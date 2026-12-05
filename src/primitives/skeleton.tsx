@@ -58,21 +58,20 @@ export type LoadingProps = {
 /** The shapes of one area that is loading: a status that says so once, and shows them only if the wait lasts. */
 function Loading({ label, immediate = false, children, className }: LoadingProps) {
   const words = useWords().loading
-  const [shown, setShown] = React.useState(immediate)
+  const [announced, setAnnounced] = React.useState(false)
+  const shown = immediate || announced
   React.useEffect(() => {
-    if (immediate) {
-      setShown(true)
-      return
-    }
-    const timer = setTimeout(() => setShown(true), MOTION_TIMING.busy.showAfter)
+    if (announced) return
+    const timer = setTimeout(() => setAnnounced(true), immediate ? 0 : MOTION_TIMING.busy.showAfter)
     return () => clearTimeout(timer)
-  }, [immediate])
+  }, [announced, immediate])
   return (
-    // Not drawn yet, it keeps its room, so the page has its shape from the start.
-    <div role="status" aria-busy="true" data-slot="loading" data-shown={shown || undefined} className={cn(!shown && "invisible", className)}>
-      {shown ? <span className="sr-only">{label ?? words.label}</span> : null}
-      {children}
-    </div>
+    <>
+      <span role="status" className="sr-only">{announced ? label ?? words.label : null}</span>
+      <div aria-busy="true" aria-hidden="true" data-slot="loading" data-shown={shown || undefined} className={cn(!shown && "invisible", className)}>
+        {children}
+      </div>
+    </>
   )
 }
 

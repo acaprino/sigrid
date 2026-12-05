@@ -67,7 +67,7 @@ The frame has two forms with the same regions and the same steps; `frame` choose
   its top and, where a sidebar lies beside it, at its start, with the large corner there. The ground is the sidebar's
   surface, so a light sidebar and the ground are one; a theme whose sidebar has colours of its own (a dark or solid
   column) keeps its column, and the ground is the lanes' surface. Where the sidebar is a drawer, or there is none, the
-  sheet has no corner. The toolkit draws no blur: under a theme with `material: 'glass'` the ground lets the window's
+  sheet has no corner. Under a theme with `material: 'glass'` the ground lets the window's
   own material through, and the sheet stays opaque unless the palette states its glass (`Surfaces.glass`,
   `docs/component-inventory.md`).
 
@@ -532,6 +532,25 @@ What the page cannot do is the host's: a transparent window with no white flash,
 kept between runs, a minimum width (500px is Imago's), navigation limited to the app's origin, and recovery when the
 web view is lost. The native skeleton of an app (`src-tauri`) is made by the tauri-app-builder plugin of Claude Code;
 Imago's `imago-shell` crate does these for Tauri on Windows.
+
+## Familiar interaction defaults
+
+Use the pattern that fits the task on both touch and desktop. Review the waiting and failure states alongside the happy path. Sigrid provides the parts and their behaviour. The app supplies its data and the rules for saving, restoring and authenticating it.
+
+| Pattern | Use in Sigrid |
+|---|---|
+| Loading placeholders | Use `Loading` with still `Skeleton` shapes that reserve the initial content's space. `Loading` announces a long wait independently of the visual placeholders. Keep existing data visible during a background refresh. Use a progress indicator for the progress of a task. |
+| Optimistic updates | Update promptly when the app can safely reconcile a reversible write. Return the write's promise from `Button onAction` or the command's `run`. On refusal restore the last confirmed data without overwriting newer edits, signal failure by returning `false` or throwing, and offer recovery through a status such as `SaveStatus`. Confirmation and Undo follow the successful write. |
+| Stable digits | Use `Count`, `Metric` and end-aligned numeric table cells for values that change or are compared. Reserve width where the digit count itself can change. |
+| Consistent corners | Use the theme's shape presets and concentric inner and outer radii from R7. Shared controls and surfaces carry the corner geometry. |
+| Swipe to dismiss | Use `Sheet` for a dismissible bottom panel. Keep its explicit close action and focus restoration for keyboard and assistive technology. |
+| Continuity between views | Use `SheetPile` for a sheet that grows into a page and `Lightbox` with an `origin` for a photo that grows from its thumbnail. Use `NavPages` for the whole-screen hub-to-detail transition. Destinations and focus behaviour work with motion disabled, reduced motion and without View Transitions support. See [Motion patterns](motion.md). |
+| Verification code autofill | Use one labelled `Input` with `type="text"` and `autoComplete="one-time-code"`. For digit-only codes add `inputMode="numeric"`. Support both paste and manual entry. The browser or device supplies autofill where supported. |
+| Undo | Attach `undo` to a command or `Button onAction` when an action can be restored. With `useInteractionUndo`, show the action in `Toasts` on `onOffer`, dismiss it on `onConsumed` and show a retry using the same `entry.undo` on `onFailed`. Use `ConfirmDialog` for significant irreversible effects. See the [starter](../agents/starter/src/App.tsx). |
+| Balanced titles | Use `Heading` for short multi-line titles and let it balance the lines, including beside an icon. Keep body copy in its normal reading flow. |
+| Image previews | Give `Thumbnail` a small `previewSrc` for the same image, or pass `thumbnailPreviews` by attachment ID to `AttachmentsSection`. A decoded preview or neutral icon holds the space until the final image is ready. Both sources use validated JPEG or PNG data URLs, and the frame keeps the same size and outline. |
+
+Adapted from [@jaimintf's ten UI rules](https://x.com/jaimintf/status/2123786458721116225).
 
 ## Progress of a task
 

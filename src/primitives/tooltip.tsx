@@ -26,6 +26,8 @@ const ESCAPE_SCOPE = ':is([role="dialog"], [role="alertdialog"], [role="menu"], 
 export type TooltipProps = {
   /** The hint text: the button's accessible name, in English. */
   label: string
+  /** Immediate feedback announced separately by the control. An empty `label` leaves only this feedback. */
+  feedback?: string | undefined
   /** The key that does the same («Ctrl K»): plain text after the name, never a boxed key (R5). */
   shortcut?: string | undefined
   /** The button (a single element): it receives the hint's handlers via Ark's `asChild`, without an extra node. */
@@ -52,7 +54,7 @@ export type TooltipProps = {
  * The hint of an icon-only button: it repeats its name on pointer hover and on focus.
  * The button stays the same as before (same `aria-label`, same Tab), without `title`.
  */
-function Tooltip({ label, shortcut, children, side = "bottom", sideOffset = 6, delay = TOOLTIP_DELAY_MS, animated, triggerId: given, className }: TooltipProps) {
+function Tooltip({ label, feedback, shortcut, children, side = "bottom", sideOffset = 6, delay = TOOLTIP_DELAY_MS, animated, triggerId: given, className }: TooltipProps) {
   const shared = React.useContext(SharedTriggerIdContext)
   const triggerId = given ?? shared
   const enter = useEntrance<HTMLDivElement>(animated, (motion, el) => {
@@ -65,6 +67,7 @@ function Tooltip({ label, shortcut, children, side = "bottom", sideOffset = 6, d
   const trigger = React.useRef<HTMLButtonElement>(null)
   const tooltip = useTooltip({
     ...(triggerId !== undefined ? { ids: { trigger: triggerId } } : {}),
+    disabled: !label && feedback === undefined,
     openDelay: delay,
     closeDelay: MOTION_TIMING.tooltip.close,
     interactive: true,
@@ -74,6 +77,13 @@ function Tooltip({ label, shortcut, children, side = "bottom", sideOffset = 6, d
   })
   const { open, setOpen } = tooltip
   const { "aria-describedby": _hintDescription, ...triggerProps } = tooltip.getTriggerProps()
+  const previousFeedback = React.useRef<string | undefined>(undefined)
+
+  React.useLayoutEffect(() => {
+    if (feedback === previousFeedback.current) return
+    previousFeedback.current = feedback
+    setOpen(feedback !== undefined)
+  }, [feedback, setOpen])
 
   React.useLayoutEffect(() => {
     const button = trigger.current
@@ -109,8 +119,8 @@ function Tooltip({ label, shortcut, children, side = "bottom", sideOffset = 6, d
               className,
             )}
           >
-            {label}
-            {shortcut ? (
+            {feedback ?? label}
+            {shortcut && feedback === undefined ? (
               <span data-slot="tooltip-shortcut" className={cn("ms-2 font-medium opacity-80", KEY_CAP, KEY_CAP_IN_TEXT)}>
                 {shortcut}
               </span>

@@ -47,7 +47,7 @@ export type InteractionUndo = {
   label?: string | undefined
   /** Key hint shown beside the Undo button (e.g. «Z»). */
   hint?: string | undefined
-  /** Reverses the committed action (sync or async). */
+  /** Reverses the committed action (sync or async). Return or resolve `false`, throw or reject to leave it undoable. */
   run: () => unknown
 }
 

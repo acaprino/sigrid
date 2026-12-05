@@ -68,7 +68,7 @@ function ToggleGroup<Value extends string>({ value, onValueChange, className, ch
         const chosen = details.value.find((v) => v !== value)
         if (chosen !== undefined) onValueChange(chosen as Value)
       }}
-      className={cn("inline-flex items-center rounded-lg bg-paper-2 inset-ring inset-ring-line", TRACK_BOLD, fill ? "w-full" : "w-fit", className)}
+      className={cn("isolate inline-flex items-center rounded-lg bg-paper-2 inset-ring inset-ring-line", TRACK_BOLD, fill ? "w-full" : "w-fit", className)}
       {...props}
     >
       <GroupContext.Provider value={group}>{children}</GroupContext.Provider>
@@ -92,9 +92,10 @@ const PILL_BOLD = "[[data-tabs=bold]_&]:-inset-px [[data-tabs=bold]_&]:border [[
 
 const ITEM = cn(
   // Park's segment item, md: 40px, 14px medium text; the chosen one is a raised sheet with the xs elevation.
-  "inline-flex h-(--segment-size) min-w-(--segment-size) items-center justify-center gap-2 rounded-lg px-(--pad-md) text-sm font-medium text-ink-mute touch-area hover:text-ink active:bg-ink/6 active:text-ink data-[state=on]:hover:bg-raised data-[state=on]:active:bg-raised pointer-coarse:min-w-[max(var(--segment-size),var(--touch-target))]",
+  "relative inline-flex h-(--segment-size) min-w-(--segment-size) items-center justify-center gap-2 rounded-lg px-(--pad-md) text-sm font-medium text-ink-mute touch-area hover:text-ink active:bg-ink/6 active:text-ink data-[state=on]:hover:bg-raised data-[state=on]:active:bg-raised pointer-coarse:min-w-[max(var(--segment-size),var(--touch-target))]",
   FOCUS_RING,
   "data-[state=on]:bg-raised data-[state=on]:text-ink data-[state=on]:shadow-xs",
+  "data-[state=on]:before:pointer-events-none data-[state=on]:before:absolute data-[state=on]:before:inset-x-2 data-[state=on]:before:bottom-0 data-[state=on]:before:h-0.5 data-[state=on]:before:rounded-full data-[state=on]:before:bg-accent forced-colors:before:hidden",
   "disabled:pointer-events-none disabled:opacity-50"
 )
 
@@ -113,10 +114,10 @@ function ToggleGroupItem({ className, children, highlightClassName, ...props }: 
   // In a group that fills its place, the items share it: equal halves, with the side padding of a narrow item.
   if (group?.fill) className = cn("flex-1 px-2", className)
   if (motion && group) {
-    // The pill is a layer under the text of the pressed item; the item itself stays without a background.
+    // The group owns the stacking context so the moving pill stays under every label it crosses.
     return (
-      <ToggleGroupPrimitive.Item data-slot="toggle-group-item" className={cn(ITEM, ITEM_BOLD, className, "relative isolate data-[state=on]:bg-transparent data-[state=on]:shadow-none data-[state=on]:hover:bg-transparent")} {...props}>
-        {group.value === props.value ? <motion.Highlight id={group.id} className={cn("absolute inset-0 -z-10 rounded-[inherit] bg-raised shadow-xs", PILL_BOLD, highlightClassName)} /> : null}
+      <ToggleGroupPrimitive.Item data-slot="toggle-group-item" className={cn(ITEM, ITEM_BOLD, className, "data-[state=on]:bg-transparent data-[state=on]:shadow-none data-[state=on]:hover:bg-transparent")} {...props}>
+        {group.value === props.value ? <motion.Highlight id={group.id} className={cn("pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-raised shadow-xs", PILL_BOLD, highlightClassName)} /> : null}
         {steadyLabel(children)}
       </ToggleGroupPrimitive.Item>
     )
