@@ -7,6 +7,8 @@
 // With `animated` true (off by default, never with prefers-reduced-motion) the card enters with a short fade.
 // Enter, Space and down arrow on the button open the menu with focus on the first item, arrows do not wrap by default,
 // Esc closes and returns focus to the button, type-ahead comes from Ark UI, and the button carries `data-state="open"|"closed"`.
+// A menu that belongs to someone or something (the account's menu) opens with `DropdownMenuHeader`: who it is, in the
+// body's size and normal case, not an item, and the name the menu is read by.
 import * as React from "react"
 import { Menu } from "@ark-ui/react/menu"
 import { Check as CheckIcon, ChevronRight as ChevronRightIcon, Circle as CircleIcon } from "../internal/SigridIcons"
@@ -44,6 +46,11 @@ type MenuContextValue = {
 }
 
 const MenuStateContext = React.createContext<MenuContextValue | null>(null)
+
+/** The ids a `DropdownMenuHeader` gives the card it heads: its title (the menu's name) and its lines (its description). */
+type MenuHeaderIds = { title: string; lines: string | undefined }
+/** Given by `DropdownMenuContent` to a header inside it; `DropdownMenuSubContent` takes it away, a submenu is named by its row. */
+const MenuHeaderContext = React.createContext<((ids: MenuHeaderIds | null) => void) | null>(null)
 
 function placementOf(side: Side, align: Align): `${Side}` | `${Side}-start` | `${Side}-end` {
   return align === "center" ? side : `${side}-${align}`
@@ -255,6 +262,7 @@ function DropdownMenuContent({
   finalFocus,
   animated,
   ref,
+  children,
   ...props
 }: DropdownMenuContentProps) {
   const ctx = React.useContext(MenuStateContext)
@@ -266,6 +274,10 @@ function DropdownMenuContent({
 
   const localRef = React.useRef<HTMLDivElement | null>(null)
   const enter = useEnter(animated)
+  // A `DropdownMenuHeader` names the menu by its title and describes it by its lines, unless the app named it itself.
+  const [header, setHeader] = React.useState<MenuHeaderIds | null>(null)
+  const named = props["aria-label"] !== undefined || props["aria-labelledby"] !== undefined
+  const headed = header && !named ? { "aria-labelledby": header.title, ...(header.lines && props["aria-describedby"] === undefined ? { "aria-describedby": header.lines } : {}) } : {}
   const refs = useMergedRef<HTMLDivElement>(localRef, setContentEl, enter, ref)
 
   // Triggerless menus (such as `ContextMenu`) carry `aria-label` without a rendered trigger element; remove Ark's
@@ -287,6 +299,7 @@ function DropdownMenuContent({
           ref={refs}
           className={cn(CARD, className)}
           {...props}
+          {...headed}
           onFocus={(event) => {
             if (rejectClosingFocus(event)) return
             props.onFocus?.(event)
@@ -298,7 +311,9 @@ function DropdownMenuContent({
               ctx?.close?.()
             }
           }}
-        />
+        >
+          <MenuHeaderContext.Provider value={setHeader}>{children}</MenuHeaderContext.Provider>
+        </Menu.Content>
       </Menu.Positioner>
     </PresentOverlayPortal>
   )
@@ -444,6 +459,54 @@ function DropdownMenuLabel({ className, inset, ...props }: React.ComponentProps<
   )
 }
 
+type DropdownMenuHeaderProps = Omit<React.ComponentProps<"div">, "title" | "children"> & {
+  /** Before the words: the avatar of the person (`Avatar size="sm" decorative`), the mark of the place. */
+  leading?: React.ReactNode
+  /** Who or what the menu belongs to (the name): the body's size, medium weight; the menu's name for screen readers. */
+  title: React.ReactNode
+  /** A few lines under it in the muted ink (the handle, the address), each on one line cut with an ellipsis. */
+  lines?: readonly React.ReactNode[] | undefined
+}
+
+/**
+ * The head of a menu that belongs to someone or something (the account's menu): at the top of `DropdownMenuContent`,
+ * a leading slot, the title and its lines, in normal case, at the items' 8px from the sides with 8px above and below;
+ * follow it with a `DropdownMenuSeparator`. It is not an item: the arrows, Tab and type-ahead pass it by, and a press
+ * on it does nothing. The menu is named by its title and described by its lines (`aria-labelledby`,
+ * `aria-describedby` on the card), unless the app gave the content an `aria-label` of its own. Unlike
+ * `DropdownMenuLabel`, the small capitals over a group of items, it is the menu's heading. The words stop at 256px and
+ * are cut there, so a long address does not widen the menu.
+ */
+function DropdownMenuHeader({ leading, title, lines, className, ...props }: DropdownMenuHeaderProps) {
+  const register = React.useContext(MenuHeaderContext)
+  const id = React.useId()
+  const titleId = `${id}-title`
+  const shown = (lines ?? []).filter((line) => line !== null && line !== undefined && line !== false && line !== "")
+  const lineIds = shown.map((_, index) => `${id}-line-${index}`)
+  // Each line its own id, so the description is read as separate words («@giulia giulia@example.com»).
+  const describedBy = lineIds.length > 0 ? lineIds.join(" ") : undefined
+  React.useLayoutEffect(() => {
+    if (!register) return
+    register({ title: titleId, lines: describedBy })
+    return () => register(null)
+  }, [register, titleId, describedBy])
+  return (
+    <div data-slot="dropdown-menu-header" className={cn("flex min-w-0 cursor-default items-center gap-3 px-2 py-2", className)} {...props}>
+      {leading !== undefined && leading !== null && leading !== false ? <span className="flex shrink-0 items-center">{leading}</span> : null}
+      <div className="flex max-w-64 min-w-0 flex-1 flex-col">
+        <span id={titleId} data-slot="dropdown-menu-header-title" className="truncate text-sm font-medium">
+          {title}
+        </span>
+        {shown.map((line, index) => (
+          <span key={lineIds[index]} id={lineIds[index]} data-slot="dropdown-menu-header-line" className="truncate text-xs text-ink-mute">
+            {line}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function DropdownMenuSeparator({ className, ...props }: React.ComponentProps<typeof Menu.Separator>) {
   return <Menu.Separator data-slot="dropdown-menu-separator" className={cn("-mx-1 my-0.5 h-px bg-border", className)} {...props} />
 }
@@ -528,6 +591,7 @@ function DropdownMenuSubTrigger({
 function DropdownMenuSubContent({
   className,
   sideOffset = 2,
+  children,
   ...props
 }: React.ComponentProps<"div"> & { sideOffset?: number | undefined }) {
   const ctx = React.useContext(MenuStateContext)
@@ -547,7 +611,11 @@ function DropdownMenuSubContent({
             if (rejectClosingFocus(event)) return
             props.onFocus?.(event)
           }}
-        />
+        >
+          {/* The submenu is in the menu's tree: without this, a header in it would name the menu it opened from, and
+              clear that menu's own name when it closes. Here it is drawn and names nothing. */}
+          <MenuHeaderContext.Provider value={null}>{children}</MenuHeaderContext.Provider>
+        </Menu.Content>
       </Menu.Positioner>
     </PresentOverlayPortal>
   )
@@ -559,6 +627,7 @@ export {
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuGroup,
+  DropdownMenuHeader,
   DropdownMenuLabel,
   DropdownMenuItem,
   DropdownMenuCheckboxItem,

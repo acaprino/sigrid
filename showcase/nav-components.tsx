@@ -5,7 +5,7 @@
 // around») can be tried directly as an independent component.
 import * as React from 'react'
 import { PortalContainerProvider } from '../src/index'
-import { Avatar, Button, Card, Column, Count, Heading, Icon, Switch, Text, type IconName } from '../src/primitives'
+import { Avatar, Button, Card, Column, Count, DropdownMenu, DropdownMenuContent, DropdownMenuHeader, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, Heading, Icon, Switch, Text, Tooltip, type IconName } from '../src/primitives'
 import { HubGrid, ItemList, ItemRow, OnThisPage, SettingRow } from '../src/components'
 import {
   AppShell,
@@ -18,6 +18,7 @@ import {
   PillBar,
   Rail,
   SheetPile,
+  SidebarAccount,
   SidebarGroup,
   TitleBar,
   Toolbar,
@@ -67,6 +68,39 @@ const SWIPE_CLIPS = [
   { id: 'c', title: 'Take 4px off the side of an icon', by: 'Buttons', text: 'An icon is lighter than a word, so with equal padding the words read as pushed aside.' },
 ] as const
 
+/**
+ * The account at the foot of a sidebar: one row across the foot that opens its menu, headed by who is signed in, with the
+ * bell beside it and outside it. On the rail it is the avatar alone, the name its hint.
+ */
+export function AccountMenu({ name, handle, email, animated }: { name: string; handle: string; email: string; animated: boolean }) {
+  return (
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild>
+        <SidebarAccount
+          name={name}
+          description={email}
+          animated={animated}
+          end={
+            <Tooltip label="Notifications" animated={animated}>
+              <Button variant="ghost" size="icon-sm" aria-label="Notifications">
+                <Icon name="notifications" />
+              </Button>
+            </Tooltip>
+          }
+        />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="top" align="start" animated={animated}>
+        <DropdownMenuHeader leading={<Avatar name={name} size="sm" decorative />} title={name} lines={[`@${handle}`, email]} />
+        <DropdownMenuSeparator />
+        <DropdownMenuItem><Icon name="profile" />Profile</DropdownMenuItem>
+        <DropdownMenuItem><Icon name="settings" />Settings</DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem><Icon name="signOut" />Sign out</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
 export function RailSample({ animated }: { animated: boolean }) {
   const [place, setPlace] = React.useState('inbox')
   const current = NAV_PLACES.find((p) => p.id === place) ?? NAV_PLACES[0]!
@@ -86,7 +120,7 @@ export function RailSample({ animated }: { animated: boolean }) {
                 I
               </span>
             }
-            footer={<Avatar name="Ada Lovelace" size="xs" decorative />}
+            footer={<AccountMenu name="Ada Lovelace" handle="ada" email="ada.lovelace@example.com" animated={animated} />}
           >
             {NAV_PLACES.map((p) => (
               <NavItem key={p.id} current={place === p.id} icon={<Icon name={p.icon} />} onClick={() => setPlace(p.id)}>
@@ -145,12 +179,7 @@ export function DrawerSample({ animated }: { animated: boolean }) {
               search
               animated={animated}
               header={<p className="px-(--row-pad) py-1 text-sm font-semibold text-sidebar-ink">Mail</p>}
-              footer={
-                <div className="flex items-center gap-2 px-(--row-pad) py-1 text-sm text-sidebar-ink">
-                  <Avatar name="Ada Lovelace" size="xs" decorative />
-                  Ada Lovelace
-                </div>
-              }
+              footer={<AccountMenu name="Ada Lovelace" handle="ada" email="ada.lovelace@example.com" animated={animated} />}
             >
               <SidebarGroup label="Places" icon={<Icon name="inbox" />}>
                 {NAV_PLACES.slice(0, 4).map((p) => (

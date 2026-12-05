@@ -30,7 +30,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'Avatar', 'AvatarGroup', 'Badge', 'badgeVariants', 'Button', 'buttonVariants', 'Card', 'Cell', 'Checkbox', 'Cluster', 'Collapsible',
     'Column', 'Count', 'DialogClose', 'DialogContent', 'DialogDescription', 'DialogFooter', 'DialogHeader',
     'DialogOverlay', 'DialogPortal', 'DialogRoot', 'DialogTitle', 'DialogTrigger', 'Dot', 'DropdownMenu',
-    'DropdownMenuCheckboxItem', 'DropdownMenuContent', 'DropdownMenuGroup', 'DropdownMenuItem', 'DropdownMenuLabel',
+    'DropdownMenuCheckboxItem', 'DropdownMenuContent', 'DropdownMenuGroup', 'DropdownMenuHeader', 'DropdownMenuItem', 'DropdownMenuLabel',
     'DropdownMenuPortal', 'DropdownMenuRadioGroup', 'DropdownMenuRadioItem', 'DropdownMenuSeparator',
     'DropdownMenuShortcut', 'DropdownMenuSub', 'DropdownMenuSubContent', 'DropdownMenuSubTrigger',
     'DropdownMenuTrigger', 'Field', 'Grid', 'Heading', 'HoverFollow', 'Icon', 'ICON_NAMES', 'initials', 'Input', 'isIconName', 'Kbd', 'LevelMeter', 'Loading', 'Logo',
@@ -54,7 +54,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
   ],
   '@acaprino/sigrid/layout': [
     'APP_SHELL_STEPS', 'AppShell', 'AppShellContext', 'appShellLayout', 'BottomTab', 'BottomTabs', 'brandInitial', 'ContentSplit',
-    'DocumentTab', 'DocumentTabs', 'Drawer', 'DrawerButton', 'Inspector', 'Menubar', 'NAV_PAGES_SWIPE', 'NavItem', 'NavList', 'NavPages', 'Panel', 'ReadingLayout', 'PillBar', 'Rail', 'SheetPile', 'Sidebar', 'SidebarGroup', 'SidebarRow', 'SplitPane', 'TitleBar',
+    'DocumentTab', 'DocumentTabs', 'Drawer', 'DrawerButton', 'Inspector', 'Menubar', 'NAV_PAGES_SWIPE', 'NavItem', 'NavList', 'NavPages', 'Panel', 'ReadingLayout', 'PillBar', 'Rail', 'SheetPile', 'Sidebar', 'SidebarAccount', 'SidebarGroup', 'SidebarRow', 'SplitPane', 'TitleBar',
     'TitleBarDragContext', 'TitleBarSizeContext', 'Toolbar', 'ToolbarBrand', 'ToolbarButton', 'ToolbarGroup',
     'ToolbarPager', 'ToolbarSearch', 'ToolbarSeparator', 'ToolbarSpacer', 'ToolbarTab', 'ToolbarTabs', 'ToolbarTitle', 'useAppShell',
     'WindowControls',

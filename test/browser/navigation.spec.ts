@@ -1,7 +1,7 @@
 // The same shell routes from the desktop sidebar and the narrow navigation drawer.
 import { expect, test } from 'playwright/test'
 
-test('desktop navigation supports the sidebar, browser Back and keyboard search', async ({ page }) => {
+test('desktop navigation supports the sidebar, browser Back, keyboard search and the account of a sidebar', async ({ page }) => {
   await page.goto('/?view=overview')
   const navigation = page.getByRole('navigation', { name: 'Showcase navigation' })
   await navigation.getByRole('link', { name: 'Components' }).click()
@@ -30,6 +30,43 @@ test('desktop navigation supports the sidebar, browser Back and keyboard search'
   await page.keyboard.press('Enter')
   await expect(palette).toBeHidden()
   await expect(page.getByRole('heading', { name: 'GraphCanvas', level: 1 })).toBeFocused()
+
+  // The account at the foot of a sidebar is one button as wide as the foot up to the bell, a button of its own beside it
+  // that does not open the menu; the name names the account, the second line describes it.
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/?view=layouts#sidebar')
+  const sample = page.locator('[data-sample="sidebar"]')
+  const account = sample.getByRole('button', { name: 'Ada Lovelace' })
+  const notifications = sample.getByRole('button', { name: 'Notifications' })
+  const foot = (await sample.locator('[data-slot="sidebar-footer"]').boundingBox())!
+  const row = (await account.boundingBox())!
+  const bell = (await notifications.boundingBox())!
+  expect(row.x).toBeCloseTo(foot.x, 0)
+  expect(row.x + row.width).toBeLessThanOrEqual(bell.x)
+  expect(bell.x + bell.width).toBeCloseTo(foot.x + foot.width, 0)
+  await expect(account.getByRole('button', { name: 'Notifications' })).toHaveCount(0)
+  await expect(page.locator(`[id="${await account.getAttribute('aria-describedby')}"]`)).toHaveText('ada.lovelace@analytical-engine.example')
+  const menu = page.getByRole('menu', { name: 'Ada Lovelace' })
+  await notifications.click()
+  await expect(menu).toBeHidden()
+
+  // The menu is named by its header's title and described by its lines (Ark alone would name it by its button); the
+  // header is not an item.
+  await account.click()
+  await expect(menu).toBeVisible()
+  const title = menu.locator('[data-slot="dropdown-menu-header-title"]')
+  await expect(menu).toHaveAttribute('aria-labelledby', (await title.getAttribute('id'))!)
+  const lines = (await menu.getAttribute('aria-describedby'))!.split(' ')
+  expect(await Promise.all(lines.map((id) => page.locator(`[id="${id}"]`).textContent()))).toEqual(['@ada', 'ada.lovelace@analytical-engine.example'])
+  await expect(menu.getByRole('menuitem')).toHaveText(['Profile', 'Settings', 'Sign out'])
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
+
+  // On the rail the account is its avatar, still named by the name; its second line and its bell are not there.
+  await sample.getByRole('button', { name: 'Collapse the sidebar' }).click()
+  await expect(account.locator('[data-slot="avatar"]')).toHaveCount(1)
+  await expect(sample.getByText('ada.lovelace@analytical-engine.example')).toHaveCount(0)
+  await expect(notifications).toHaveCount(0)
 })
 
 test.describe('narrow shell', () => {

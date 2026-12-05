@@ -16,7 +16,7 @@ import { DatePicker } from '@ark-ui/react/date-picker'
 import { parseDate } from '@internationalized/date'
 import { Archive, ArrowUpDown as ArrowDownUp, Bell, ChevronRight, CogFour as Settings, CornerUpLeft as Reply, Dots as Ellipsis, Inbox, PanelLeft, Plus, Search, Terminal, Trash as Trash2 } from '../src/internal/SigridIcons'
 import { BACKDROP, BASE_THEME, DEFAULT_MOTION_FEEL, DEFAULT_MOTION_SETTINGS, type MotionSettings, MOTION_EASE_NAMES, isMotionEase, type MotionEase, MotionProvider, COLORS, COLOR_NAMES, cn, TAG_COLOR, TAG_HUES, TAG_PILL, DENSITIES, DEFAULT_SHAPE, THEME_SHAPES, isThemeShape, PALETTE_COMBOS, applyDensity, applyFont, DEFAULT_FONT, applyTheme, colorTheme, contrast, tokensFor, isAccentColor, isSpotKind, isDensityId, markHueAttrs, paletteTheme, presetTone, tonePresetOf, useMotion, useMedia, usePhone, WordsProvider, useWords, type DensityId, type SpotKind, type ThemeDef, type ThemeScheme, type ThemeShape, type ThemeTone, HUE_NAMES, TONE_PRESETS, grayScale, hueScale, type TonePreset } from '../src/index'
-import { Logo, Badge, Button, Avatar, Checkbox, Card as SampleCard, Cluster, Column, Dot, Heading, Separator, Text, Slider, Progress, ProgressRing, ProgressSegments, Loading, Skeleton, Count, Switch, Tabs, TabsContent, TabsList, TabsTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Icon, Input, Kbd, Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, RadioGroup, RadioGroupItem, Select, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Shortcut, Textarea, Thumbnail, ToggleGroup, ToggleGroupItem, Tooltip, isIconName, type IconName } from '../src/primitives'
+import { Logo, Badge, Button, Avatar, Checkbox, Card as SampleCard, Cluster, Column, Dot, Heading, Separator, Text, Slider, Progress, ProgressRing, ProgressSegments, Loading, Skeleton, Count, Switch, Tabs, TabsContent, TabsList, TabsTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuHeader, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Icon, Input, Kbd, Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, RadioGroup, RadioGroupItem, Select, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Shortcut, Textarea, Thumbnail, ToggleGroup, ToggleGroupItem, Tooltip, isIconName, type IconName } from '../src/primitives'
 import { FrameSurface, type FrameSurfaceHandle, type FrameSize, ConfirmDialog, Message, PermissionRequest, Reasoning, Suggestions, ToolCall, CALENDAR_WORDS, Calendar, Combobox, SearchField, CopyButton, Disclosure, InputGroup, InputGroupButton, InputGroupPills, InputGroupText, ItemList, ItemRow, OverflowList, DescriptionList, SettingRow, Steps, type StepItem, FormField, FieldDefaults, FieldGroup, FieldRow, ChipsInput, DateField, DateRangeField, dayPicks, rangePicks, DateTimeField, Dialog, DurationField, Empty, Note, MarkdownBlocks, InlineMarkdown, Swatches, Toasts, type DateRange, type ToastItem } from '../src/components'
 import { AppShell, BottomTab, BottomTabs, DocumentTab, DocumentTabs, ToolbarTab, ToolbarTabs, Inspector, DrawerButton, SidebarRow, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator, ToolbarSpacer, ToolbarTitle, WindowControls, Sidebar, SidebarGroup, NavItem, NavList, AppShellContext } from '../src/layout'
 import { FileMap, Treemap } from '../src/assemblies/Treemap'
@@ -28,6 +28,7 @@ import { AgentsView } from './agents-guide'
 import { PhoneLayouts } from './phone'
 import { NavPatterns } from './nav-patterns'
 import {
+  AccountMenu,
   BottomTabsSample,
   CommandPaletteSample,
   DrawerSample,
@@ -1085,7 +1086,7 @@ function SidebarSample({ animated }: { animated: boolean }) {
     </NavItem>
   )
   return (
-    <Section id="sidebar" title="Sidebar" note="The navigation as groups of rows on the sidebar surface. The button at the foot (or, with toggle head, at the end of the header's row: the second sample) shrinks it to a rail of icons, each with its name as a hint; a group with an arrow opens and closes; the search box hides the rows that do not hold the text. Below 860px it is a drawer: «Menu» opens it and choosing a row closes it.">
+    <Section id="sidebar" title="Sidebar" note="The navigation as groups of rows on the sidebar surface. The button at the foot (or, with toggle head, at the end of the header's row: the second sample) shrinks it to a rail of icons, each with its name as a hint; a group with an arrow opens and closes; the search box hides the rows that do not hold the text. The account at the foot (SidebarAccount) is one row as wide as the foot up to the bell, and opens its menu, headed by who is signed in (DropdownMenuHeader); on the rail it is the avatar alone. Below 860px it is a drawer: «Menu» opens it and choosing a row closes it.">
       <Row label="in an app">
         <div data-sample="sidebar" className="flex h-112 w-full max-w-3xl overflow-hidden rounded-lg border border-line bg-paper">
           <Sidebar
@@ -1097,12 +1098,7 @@ function SidebarSample({ animated }: { animated: boolean }) {
             search
             animated={animated}
             header={<p className="px-(--row-pad) py-1 text-sm font-semibold text-sidebar-ink">Sample app</p>}
-            footer={
-              <div className="flex items-center gap-2 px-(--row-pad) py-1 text-sm text-sidebar-ink">
-                <Avatar name="Ada Lovelace" size="xs" decorative />
-                Ada Lovelace
-              </div>
-            }
+            footer={<AccountMenu name="Ada Lovelace" handle="ada" email="ada.lovelace@analytical-engine.example" animated={animated} />}
           >
             <SidebarGroup label="Favorites" icon={<Icon name="tag" />}>
               {row('all', 'all', 'All', 3)}
@@ -2481,6 +2477,26 @@ function Menus({ animated }: { animated: boolean }) {
           </DropdownMenu>
         </div>
       </Row>
+      <Row label="the menu of someone: its header">
+        <DropdownMenu modal={false}>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline"><Avatar name="Giulia Conti" size="xs" decorative />Giulia Conti</Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" animated={animated}>
+            <DropdownMenuHeader
+              data-sample="menu-header"
+              leading={<Avatar name="Giulia Conti" size="sm" decorative />}
+              title="Giulia Conti"
+              lines={['@giulia', 'giulia.conti@a-rather-long-company-name.example']}
+            />
+            <DropdownMenuSeparator />
+            <DropdownMenuItem><Icon name="profile" />Profile</DropdownMenuItem>
+            <DropdownMenuItem><Icon name="settings" />Settings</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem><Icon name="signOut" />Sign out</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </Row>
     </Section>
   )
 }
@@ -2940,12 +2956,17 @@ function DescriptionRows({ animated }: { animated: boolean }) {
 
 function SidebarControls({ animated }: { animated: boolean }) {
   return (
-    <Section id="sidebar-controls" title="SidebarRow and DrawerButton" note="Use SidebarRow for content and actions in the sidebar’s header or footer. DrawerButton opens the same navigation on narrower screens.">
+    <Section id="sidebar-controls" title="SidebarRow, SidebarAccount and DrawerButton" note="Use SidebarRow for content and actions in the sidebar’s header or footer, and SidebarAccount for the account: one button across the row, which opens its menu, with its own actions beside it. DrawerButton opens the same navigation on narrower screens.">
       <Row label="sidebar controls">
         <div className="w-64">
           <Column gap="xs">
-            <SidebarRow leading={<Avatar name="Giulia Conti" size="xs" decorative />}>Giulia Conti</SidebarRow>
-            <SidebarRow end={<Button variant="ghost" size="xs" aria-label="Close every thread"><Icon name="close" /></Button>}>Threads</SidebarRow>
+            {/* The rows of a sidebar's head and foot on the sidebar's own surface, whose inks they take. */}
+            <div className="rounded-lg bg-sidebar-paper p-2">
+              <Column gap="xs">
+                <SidebarRow end={<Button variant="ghost" size="xs" aria-label="Close every thread"><Icon name="close" /></Button>}>Threads</SidebarRow>
+                <AccountMenu name="Giulia Conti" handle="giulia" email="giulia.conti@example.com" animated={animated} />
+              </Column>
+            </div>
             <Toolbar aria-label="Bar of a narrow frame">
               <AppShellContext.Provider value={{ sidebar: 'drawer', inspector: 'drawer' }}>
                 <DrawerButton onOpen={() => {}} animated={animated} />

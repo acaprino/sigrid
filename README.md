@@ -855,6 +855,44 @@ the key to what has the focus and to the app's commands.
 </AppShell>
 ```
 
+The account at the foot of the sidebar (or at its head) is a `SidebarAccount` (`@acaprino/sigrid/layout`): one button
+across the row, with the avatar, the name and a second line in the muted ink (`description`, an address), as wide as
+the row up to `end`, the actions that stay buttons of their own beside it (a bell). It is a row of the navigation in
+height, padding and inks, and every prop it does not know, with its `ref`, goes to the button, so it is the child of a
+`DropdownMenuTrigger asChild` as a `Button` is, and the menu is anchored to it. `end` holds buttons and popovers, not
+a `DropdownMenu`: beside the button, it is still drawn in the account's `DropdownMenu` tree, and Ark would make that
+menu a submenu of the account's. On the rail it is the avatar alone, with the name as its hint; the rest of the foot is
+not shown there. `SidebarRow` stays the line that is not a button (a switch of the view, the name of
+the list with its actions). The menu it opens starts with a `DropdownMenuHeader`: who it is (`leading`, `title`,
+`lines`), in the body's size and normal case, not an item and never focused, and the name of the menu for screen
+readers (its title labels the menu, its lines describe it). `DropdownMenuLabel` stays the small capitals over a group
+of items.
+
+```tsx
+<Sidebar
+  aria-label="Main"
+  footer={
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <SidebarAccount
+          name="Giulia Conti"
+          description="giulia@example.com"
+          end={<Button variant="ghost" size="icon-sm" aria-label="Notifications"><Icon name="notifications" /></Button>}
+        />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="top" align="start">
+        <DropdownMenuHeader leading={<Avatar name="Giulia Conti" size="sm" decorative />} title="Giulia Conti" lines={['@giulia', 'giulia@example.com']} />
+        <DropdownMenuSeparator />
+        <DropdownMenuItem><Icon name="settings" />Settings</DropdownMenuItem>
+        <DropdownMenuItem><Icon name="signOut" />Sign out</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  }
+>
+  …the groups…
+</Sidebar>
+```
+
 ## What it exports
 
 `ThemeGallery` displays an app's themes as keyboard-selectable tiles. Each tile previews its theme in the active scheme and tone. Pass `selected={null}` and a `custom` choice to mark a user-defined palette. The app supplies the labels and handles preference storage.
@@ -889,7 +927,7 @@ list below goes by what a part is for, and names parts of every level):
   `DurationField`, `ChipsInput`, `Swatches`, `CopyButton`, `Disclosure`, `Note`, `Empty`, `Steps`, `ItemList`/`ItemRow`,
   `DescriptionList`, `SettingRow`, `OverflowList`, `FileDrop`, `Dialog`, `ConfirmDialog`, `ContextMenu`, `Toasts`, `InlineMarkdown`/`MarkdownBlocks`
   (with fenced code), and of a conversation `Message`, `Suggestions`, `Reasoning`, `ToolCall`.
-- `/layout`: `AppShell`, `Inspector`, `TitleBar`, `WindowControls`, `Toolbar*`, `Sidebar*`, `SidebarRow`,
+- `/layout`: `AppShell`, `Inspector`, `TitleBar`, `WindowControls`, `Toolbar*`, `Sidebar*`, `SidebarRow`, `SidebarAccount`,
   `DrawerButton`, `NavList`/`NavItem`, `Panel`, `ContentSplit`, `SplitPane`.
 - `/assemblies`: `CommandPalette`, `CommandsProvider` and `KeyHints`, `useSchemeCommands`, `AuthForm`, `Wizard`,
   `Lightbox`, `Chat`, `Conversation`,
@@ -898,7 +936,7 @@ list below goes by what a part is for, and names parts of every level):
 
 What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Textarea`,
   `Checkbox`, `Select`, `Sheet*`, `DialogRoot`/`Dialog*`, `DropdownMenu*`, `Popover*`, `RadioGroup*`, `ToggleGroup*`,
-  `Tooltip`, `Kbd`, `Empty`, `Badge`, `Logo` (below), `Calendar`, `DateRangeField`, `Switch`, `Tabs*`, `FormField`, `Count`, `Steps`, `Progress`/`ProgressRing`/`ProgressSegments`, `NavList`/`NavItem`, the layout parts (`Column` (with `fill`: as tall as its region, so a part of it that fills takes what the others leave), `Cluster`, `Split`, `Grid`, `Spacer`, `Section`, `ScrollArea`, `Page` (with `fit`: one screen exactly), `Text`: every space a step of the scale, no class or style taken, so an app writes none), the parts a screen is composed of beside them (`Card`, a group on a surface of its own, raised or on the quiet fill; `Heading`, the title of a page, a section, a card or a group; `Dot`, a colour or a state as an 8px dot; `Separator`, a hairline between groups; `DescriptionList`, the facts of one thing as names and values; `SettingRow`, a choice of a settings page; `SidebarRow`, a row of the sidebar's head or foot; `DrawerButton`, the button that opens the sidebar where it is a drawer), `Sidebar`/`SidebarGroup`, `Toolbar*`, `TitleBar`, `WindowControls`, `AppShell`, `Inspector`, `CommandPalette` with its registry (`CommandsProvider`, `useCommand`, `useCommands`), `ItemList`/`ItemRow` (with `control`, one control beside the row's button: a task one ticks and opens; and `facts`, the short facts under its title), `ContentSplit` (two panes in the content: a column with the list, the thing chosen beside it, one at a time where the two do not fit), `SplitPane` (the same two panes with a divider the person moves: pointer, arrows, Home and End, a double press to put it back; the size is kept by the app or under a `storageKey`), `Tree` (nested rows, below), `Note` (a message that stays in the page, in four tones, below), `OverflowList` (one line of details: what does not fit is cut from the end and counted, «+2»), `Table`/`TableRow`/`TableCell` and the other parts of a table, `Slider`, `SearchField`, `Disclosure` (one row that opens in place what few people need), `CopyButton` (it copies a text and says so in place: a check and «Copied» for two seconds), `InputGroup` with `InputGroupText` and `InputGroupButton` (a field with words, an icon or a small button inside its border), `Combobox`, `Avatar`, `FrameSurface` (a box that shows the pictures an app pushes to it, JPEG bytes or bitmaps, whole or letterboxed, and tells the app its size once it holds still and the pointer, wheel, keys and paste on it, with the point in the picture)), the surfaces (`Dialog`, with `width` `md`, `lg` or `xl` for a centred window that needs more room than a name or a confirmation, `Toasts`), `PortalContainerProvider`
+  `Tooltip`, `Kbd`, `Empty`, `Badge`, `Logo` (below), `Calendar`, `DateRangeField`, `Switch`, `Tabs*`, `FormField`, `Count`, `Steps`, `Progress`/`ProgressRing`/`ProgressSegments`, `NavList`/`NavItem`, the layout parts (`Column` (with `fill`: as tall as its region, so a part of it that fills takes what the others leave), `Cluster`, `Split`, `Grid`, `Spacer`, `Section`, `ScrollArea`, `Page` (with `fit`: one screen exactly), `Text`: every space a step of the scale, no class or style taken, so an app writes none), the parts a screen is composed of beside them (`Card`, a group on a surface of its own, raised or on the quiet fill; `Heading`, the title of a page, a section, a card or a group; `Dot`, a colour or a state as an 8px dot; `Separator`, a hairline between groups; `DescriptionList`, the facts of one thing as names and values; `SettingRow`, a choice of a settings page; `SidebarRow`, a row of the sidebar's head or foot; `SidebarAccount`, the account there, one button across the row that opens its menu; `DrawerButton`, the button that opens the sidebar where it is a drawer), `Sidebar`/`SidebarGroup`, `Toolbar*`, `TitleBar`, `WindowControls`, `AppShell`, `Inspector`, `CommandPalette` with its registry (`CommandsProvider`, `useCommand`, `useCommands`), `ItemList`/`ItemRow` (with `control`, one control beside the row's button: a task one ticks and opens; and `facts`, the short facts under its title), `ContentSplit` (two panes in the content: a column with the list, the thing chosen beside it, one at a time where the two do not fit), `SplitPane` (the same two panes with a divider the person moves: pointer, arrows, Home and End, a double press to put it back; the size is kept by the app or under a `storageKey`), `Tree` (nested rows, below), `Note` (a message that stays in the page, in four tones, below), `OverflowList` (one line of details: what does not fit is cut from the end and counted, «+2»), `Table`/`TableRow`/`TableCell` and the other parts of a table, `Slider`, `SearchField`, `Disclosure` (one row that opens in place what few people need), `CopyButton` (it copies a text and says so in place: a check and «Copied» for two seconds), `InputGroup` with `InputGroupText` and `InputGroupButton` (a field with words, an icon or a small button inside its border), `Combobox`, `Avatar`, `FrameSurface` (a box that shows the pictures an app pushes to it, JPEG bytes or bitmaps, whole or letterboxed, and tells the app its size once it holds still and the pointer, wheel, keys and paste on it, with the point in the picture)), the surfaces (`Dialog`, with `width` `md`, `lg` or `xl` for a centred window that needs more room than a name or a confirmation, `Toasts`), `PortalContainerProvider`
   (where overlays mount for part of an app drawn in another document), `DirectionProvider` (the direction of writing
   of the Ark-based parts outside an `AppShell`, which follows the page's `<html dir>` by itself), the generic fields and helpers (`DateField`, `DurationField`, `ChipsInput`, `Swatches`, `AttachmentsSection`,
   `AttachmentViewer`, `Thumbnail`, Markdown, drop payloads, media queries, overlay layers), the parts of a conversation
