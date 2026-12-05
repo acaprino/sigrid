@@ -316,6 +316,10 @@ export interface Words {
     readonly zoom: string
     readonly zoomOut: string
     readonly zoomIn: string
+    /** The name of the group of the two rotate buttons, and each of them. */
+    readonly rotate: string
+    readonly rotateLeft: string
+    readonly rotateRight: string
     readonly pages: string
     readonly page: (page: number, total: number) => string
     readonly openOriginal: string
@@ -1029,6 +1033,9 @@ export const DEFAULT_WORDS: Words = {
     zoom: 'Zoom',
     zoomOut: 'Zoom out',
     zoomIn: 'Zoom in',
+    rotate: 'Rotate',
+    rotateLeft: 'Rotate left',
+    rotateRight: 'Rotate right',
     pages: 'Pages of the document',
     page: (page, total) => `Page ${page} of ${total}`,
     openOriginal: 'Open the original',

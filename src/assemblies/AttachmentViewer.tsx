@@ -1,6 +1,7 @@
 // The attachment viewer: a document or a picture opened over the page, in a sheet from the right, with its name, its
 // pages one under the other (each keeps its place before its image arrives, and asks for it with `onNeedPage`), the
-// zoom in steps (`VIEWER_ZOOMS`) and «Open the original»; it says when it is loading and when the file cannot be shown.
+// zoom in steps (`VIEWER_ZOOMS`), the rotation in quarter turns (a scan that came in sideways) and «Open the original»;
+// it says when it is loading and when the file cannot be shown.
 // The pages and what the buttons do are the app's.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '../primitives/button'
@@ -37,6 +38,10 @@ export type AttachmentViewerProps = {
   /** Zoom: 1 is the width of the column. Chosen by whoever uses the package (also to draw sharp). */
   zoom?: number | undefined
   onZoomChange?: ((zoom: number) => void) | undefined
+  /** Quarter turns clockwise of every page: 0 upright, 1 on its right side, 2 upside down, 3 on its left side. */
+  rotation?: number | undefined
+  /** The two rotate buttons were pressed: the new count of quarter turns (0 to 3). Absent: no buttons. */
+  onRotationChange?: ((rotation: number) => void) | undefined
   /** A page has entered (or is about to enter) the view: whoever uses the package draws it and provides `src`. */
   onNeedPage?: ((index: number) => void) | undefined
   /** «Open the original»: downloads the file or opens it in the program. Absent: no button. */
@@ -57,6 +62,9 @@ function nearestStep(zoom: number): number {
   return VIEWER_ZOOMS.reduce((best, step) => (Math.abs(step - zoom) < Math.abs(best - zoom) ? step : best), 1 as number)
 }
 
+/** Any count of quarter turns as one of 0, 1, 2, 3. */
+const quarterTurns = (rotation: number) => (((Math.round(rotation) % 4) + 4) % 4)
+
 /**
  * The preview of an attachment (the app's details sheet opens it with the `preview` prop, the package always exports
  * sixteen components): pages one below the other in a sheet on the right (full width on the phone, a sheet inside the
@@ -64,12 +72,13 @@ function nearestStep(zoom: number): number {
  * package opens and draws the document, provides the pages with their measures, provides the image when `onNeedPage`
  * asks for it and chooses the zoom. A page asks for its image only when it is close to entering the view.
  */
-export function AttachmentViewer({ open, onOpenChange, title, status, pages = [], zoom = 1, onZoomChange, onNeedPage, onOpenOriginal, originalLabel: ownOriginalLabel, animated }: AttachmentViewerProps) {
+export function AttachmentViewer({ open, onOpenChange, title, status, pages = [], zoom = 1, onZoomChange, rotation = 0, onRotationChange, onNeedPage, onOpenOriginal, originalLabel: ownOriginalLabel, animated }: AttachmentViewerProps) {
   const words = useWords().viewer
   const originalLabel = ownOriginalLabel ?? words.openOriginal
   const [current, setCurrent] = useState(0)
   const step = nearestStep(zoom)
   const at = VIEWER_ZOOMS.indexOf(step as (typeof VIEWER_ZOOMS)[number])
+  const turns = quarterTurns(rotation)
   const ready = status.kind === 'ready'
   const total = ready ? pages.length : 0
   const position = ready && total > 0 ? words.page(Math.min(current + 1, total), total) : ' '
@@ -92,6 +101,16 @@ export function AttachmentViewer({ open, onOpenChange, title, status, pages = []
           </span>
           <Button variant="ghost" size="icon-sm" aria-label={words.zoomIn} disabled={at >= VIEWER_ZOOMS.length - 1} onClick={() => onZoomChange(VIEWER_ZOOMS[Math.min(VIEWER_ZOOMS.length - 1, at + 1)] ?? 1)}>
             <Icon name="plus" />
+          </Button>
+        </div>
+      ) : null}
+      {ready && onRotationChange ? (
+        <div className="flex shrink-0 items-center" role="group" aria-label={words.rotate}>
+          <Button variant="ghost" size="icon-sm" aria-label={words.rotateLeft} title={words.rotateLeft} onClick={() => onRotationChange(quarterTurns(turns - 1))}>
+            <Icon name="rotate-left" />
+          </Button>
+          <Button variant="ghost" size="icon-sm" aria-label={words.rotateRight} title={words.rotateRight} onClick={() => onRotationChange(quarterTurns(turns + 1))}>
+            <Icon name="rotate-right" />
           </Button>
         </div>
       ) : null}
@@ -132,7 +151,7 @@ export function AttachmentViewer({ open, onOpenChange, title, status, pages = []
       </div>
     )
   } else {
-    body = <PageColumn pages={pages} zoom={step} onNeedPage={onNeedPage} onCurrent={setCurrent} />
+    body = <PageColumn pages={pages} zoom={step} turns={turns} onNeedPage={onNeedPage} onCurrent={setCurrent} />
   }
 
   const content = (
@@ -194,12 +213,14 @@ function ViewerBody({ open, title, kind, animated, children }: {
 type PageColumnProps = {
   pages: ViewerPage[]
   zoom: number
+  /** Quarter turns clockwise, 0 to 3. */
+  turns: number
   onNeedPage: ((index: number) => void) | undefined
   onCurrent: (index: number) => void
 }
 
 /** The pages one below the other. With zoom above 1 the column widens and also scrolls sideways. */
-function PageColumn({ pages, zoom, onNeedPage, onCurrent }: PageColumnProps) {
+function PageColumn({ pages, zoom, turns, onNeedPage, onCurrent }: PageColumnProps) {
   const words = useWords().viewer
   const root = useRef<HTMLDivElement>(null)
   const latest = useRef({ onNeedPage, onCurrent })
@@ -211,7 +232,7 @@ function PageColumn({ pages, zoom, onNeedPage, onCurrent }: PageColumnProps) {
   useLayoutEffect(() => {
     const stage = root.current
     if (stage) stage.scrollTop = place.current * stage.scrollHeight
-  }, [zoom])
+  }, [zoom, turns])
 
   useEffect(() => {
     const stage = root.current
@@ -248,7 +269,7 @@ function PageColumn({ pages, zoom, onNeedPage, onCurrent }: PageColumnProps) {
       need.disconnect()
       seen.disconnect()
     }
-  }, [pages.length, zoom])
+  }, [pages.length, zoom, turns])
 
   return (
     <div
@@ -262,7 +283,13 @@ function PageColumn({ pages, zoom, onNeedPage, onCurrent }: PageColumnProps) {
       }}
     >
       <div className={cn('flex flex-col gap-3', zoom < 1 && 'mx-auto')} style={{ width: `${zoom * 100}%` }}>
-        {pages.map((page, index) => (
+        {pages.map((page, index) => {
+          const width = Math.max(page.width, 1)
+          const height = Math.max(page.height, 1)
+          // On its side the page takes the place of its turned measures, and the image, laid out with the measures it
+          // was drawn with, turns about the middle of that place.
+          const sideways = turns % 2 === 1
+          return (
           <div
             key={index}
             data-page={index}
@@ -270,15 +297,22 @@ function PageColumn({ pages, zoom, onNeedPage, onCurrent }: PageColumnProps) {
             aria-label={words.page(index + 1, pages.length)}
             // A page is a raised sheet: the sm shadow (with its 1px edge), no extra ring (R4).
             className="relative w-full overflow-hidden rounded-sm bg-raised shadow-sm"
-            style={{ aspectRatio: `${Math.max(page.width, 1)} / ${Math.max(page.height, 1)}` }}
+            style={{ aspectRatio: sideways ? `${height} / ${width}` : `${width} / ${height}` }}
           >
             {page.src ? (
-              <img src={page.src} alt="" draggable={false} className="absolute inset-0 size-full select-none outline-1 -outline-offset-1 outline-(--image-outline)" />
+              <img src={page.src} alt="" draggable={false} className="absolute max-w-none select-none outline-1 -outline-offset-1 outline-(--image-outline)"
+                style={{
+                  top: '50%', left: '50%',
+                  width: sideways ? `${(width / height) * 100}%` : '100%',
+                  height: sideways ? `${(height / width) * 100}%` : '100%',
+                  transform: `translate(-50%, -50%) rotate(${turns * 90}deg)`,
+                }} />
             ) : (
               <span className="absolute inset-0 grid place-items-center text-xs text-ink-mute">{index + 1}</span>
             )}
           </div>
-        ))}
+          )
+        })}
       </div>
     </div>
   )

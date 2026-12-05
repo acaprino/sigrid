@@ -21,7 +21,7 @@ import { FrameSurface, type FrameSurfaceHandle, type FrameSize, ConfirmDialog, M
 import { AppShell, BottomTab, BottomTabs, DocumentTab, DocumentTabs, ToolbarTab, ToolbarTabs, Inspector, DrawerButton, SidebarRow, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator, ToolbarSpacer, ToolbarTitle, WindowControls, Sidebar, SidebarGroup, NavItem, NavList, AppShellContext } from '../src/layout'
 import { FileMap, Treemap } from '../src/assemblies/Treemap'
 import { Heatmap, type HeatmapDay } from '../src/assemblies/Heatmap'
-import { BarChart, LineChart, PieChart, RadialGauge } from '../src/chart'
+import { BarChart, ComboChart, LineChart, PieChart, RadialGauge } from '../src/chart'
 import { AgentSteering, type SteeringNote, type SteeringStep, AuthForm, type AuthMode, CardCarousel, Lightbox, Wizard, AttachmentMarks, Chat, type ChatMessage, CommandPalette, CommandsProvider, Conversation, PromptInput, type PromptInputMark, SwipeDeck, type SwipeDeckLayout, AttachmentViewer, AttachmentsSection, ThemeGallery, ColorMatch, useCommandKey, useCommandPalette, TonePresetChoice, Tree, type AttachmentView, type KeptMotion, type TreeNode } from '../src/assemblies'
 import { GuidelinesView, PhilosophyView, PracticesView } from './guide'
 import { AgentsView } from './agents-guide'
@@ -3536,6 +3536,15 @@ const REVENUE = [
   { month: 'Mag', recorded: 13870, planned: 13200 },
   { month: 'Giu', recorded: 16000, planned: 14600 },
 ]
+const BOOKINGS = [
+  { month: 'Gen', revenue: 8200, costs: 5100, occupancy: 41 },
+  { month: 'Feb', revenue: 10840, costs: 5600, occupancy: 52 },
+  { month: 'Mar', revenue: 10150, costs: 5900, occupancy: 49 },
+  { month: 'Apr', revenue: 13420, costs: 6400, occupancy: 66 },
+  { month: 'Mag', revenue: 13870, costs: 6800, occupancy: 71 },
+  { month: 'Giu', revenue: 16000, costs: 7300, occupancy: 84 },
+]
+const PERCENT = (value: number) => `${value}%`
 const CHANNELS = [
   { name: 'Vendite dirette', value: 8400 },
   { name: 'Abbonamenti', value: 5200 },
@@ -3556,6 +3565,16 @@ function StatisticalCharts() {
               <LineChart aria-label="Ricavi mensili" data={REVENUE} xKey="month" height={264} formatAxis={EURO} formatValue={EURO_PRECISE}
                 series={[{ key: 'recorded', label: 'Ricavi effettivi' }, { key: 'planned', label: 'Previsione', dashed: true }]}
                 referenceLines={[{ value: 16000, label: 'Obiettivo del semestre' }]} />
+            </Column>
+          </div>
+          <div className="min-w-0 p-4 min-[920px]:col-span-2">
+            <Column gap="md">
+              <Heading size="section">Ricavi, costi e occupazione</Heading>
+              <ComboChart aria-label="Ricavi, costi e occupazione" data={BOOKINGS} xKey="month" height={264} formatAxis={EURO} formatEndAxis={PERCENT}
+                formatValue={(value, key) => key === 'occupancy' ? PERCENT(value) : EURO_PRECISE(value)}
+                series={[{ key: 'revenue', label: 'Ricavi' }, { key: 'costs', label: 'Costi' }, { key: 'occupancy', label: 'Occupazione', as: 'line', axis: 'end' }]}
+                referenceBands={[{ from: 'Mag', to: 'Giu', label: 'Alta stagione', along: 'category' }]}
+                referenceLines={[{ value: 60, label: 'Soglia di occupazione', axis: 'end' }]} />
             </Column>
           </div>
           <div className="min-w-0 p-4">
@@ -4724,13 +4743,14 @@ function Sheets({ animated }: { animated: boolean }) {
 function ViewerDemo({ animated }: { animated: boolean }) {
   const [viewerKind, setViewerKind] = React.useState<'ready' | 'loading' | 'waiting' | 'error' | null>(() => isOpenDemo('viewer') ? 'ready' : isOpenDemo('viewer-loading') ? 'loading' : isOpenDemo('viewer-error') ? 'error' : null)
   const [zoom, setZoom] = React.useState(1)
+  const [rotation, setRotation] = React.useState(0)
   React.useEffect(() => {
     if (viewerKind !== 'waiting') return
     const timer = window.setTimeout(() => setViewerKind('ready'), 800)
     return () => window.clearTimeout(timer)
   }, [viewerKind])
   return (
-    <Section id="attachment-viewer" title="AttachmentViewer" note="Preview an attachment with page navigation, zoom, and loading and error states.">
+    <Section id="attachment-viewer" title="AttachmentViewer" note="Preview an attachment with page navigation, zoom, rotation, and loading and error states.">
       <Row label="open">
         <Button variant="outline" onClick={() => setViewerKind('ready')}>Preview</Button>
         <Button variant="outline" onClick={() => setViewerKind('waiting')}>Load preview</Button>
@@ -4744,6 +4764,8 @@ function ViewerDemo({ animated }: { animated: boolean }) {
         pages={PICTURES.slice(0, 2).map((picture) => ({ width: 800, height: 500, src: picture.src }))}
         zoom={zoom}
         onZoomChange={setZoom}
+        rotation={rotation}
+        onRotationChange={setRotation}
         onOpenOriginal={() => {}}
         animated={animated}
       />

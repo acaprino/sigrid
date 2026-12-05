@@ -11,6 +11,7 @@ import {
   BarChart as RechartsBarChart,
   CartesianGrid,
   Cell,
+  ComposedChart,
   Line,
   LineChart as RechartsLineChart,
   Pie,
@@ -18,6 +19,7 @@ import {
   PolarAngleAxis,
   RadialBar,
   RadialBarChart,
+  ReferenceArea,
   ReferenceLine,
   ResponsiveContainer,
   Sector,
@@ -281,12 +283,52 @@ const TOOLTIP_WRAPPER = { maxWidth: '100%', pointerEvents: 'auto' } as const
 export type ChartReferenceLine = {
   value: number
   label: string
+  /** In a `ComboChart` with a second value axis: read the value on that axis. */
+  axis?: 'end' | undefined
 }
 
-function referenceLines(lines: readonly ChartReferenceLine[] | undefined, horizontal = false) {
-  return lines?.filter((line) => Number.isFinite(line.value)).map(({ value, label }, index) => (
+/** A shaded span behind the series: a range of values (a target zone) or a stretch of the category axis (a season). */
+export type ChartReferenceBand = {
+  /** Where the band starts and ends: two numbers on the value axis, or two values of `xKey` with `along: 'category'`. */
+  from: number | string
+  to: number | string
+  /** Written inside the band, at its start. */
+  label?: string | undefined
+  /** The axis the band is measured on. Default `value`; the value axis extends to include the band. */
+  along?: 'value' | 'category' | undefined
+  /** In a `ComboChart` with a second value axis: read a value band on that axis. */
+  axis?: 'end' | undefined
+}
+
+const END_AXIS = 'end'
+
+function referenceBands(bands: readonly ChartReferenceBand[] | undefined, horizontal = false, endAxis = false) {
+  return bands?.map(({ from, to, label, along = 'value', axis }, index) => {
+    const onValues = along === 'value'
+    if (onValues && !(Number.isFinite(Number(from)) && Number.isFinite(Number(to)))) return null
+    const [start, end] = onValues ? [Number(from), Number(to)] : [from, to]
+    // The category axis is X, unless the bars are horizontal.
+    const span = onValues === horizontal ? { x1: start, x2: end } : { y1: start, y2: end }
+    return (
+      <ReferenceArea
+        key={`${from}-${to}-${index}`}
+        {...span}
+        {...(endAxis && axis === 'end' ? { yAxisId: END_AXIS } : {})}
+        fill="var(--color-ink-mute)"
+        fillOpacity={0.08}
+        stroke="none"
+        ifOverflow={onValues ? 'extendDomain' : 'hidden'}
+        {...(label ? { label: { value: label, position: 'insideTopLeft' as const, ...AXIS_TICK } } : {})}
+      />
+    )
+  })
+}
+
+function referenceLines(lines: readonly ChartReferenceLine[] | undefined, horizontal = false, endAxis = false) {
+  return lines?.filter((line) => Number.isFinite(line.value)).map(({ value, label, axis }, index) => (
     <ReferenceLine
       key={`${value}-${index}`}
+      {...(endAxis && axis === 'end' ? { yAxisId: END_AXIS } : {})}
       x={horizontal ? value : undefined}
       y={horizontal ? undefined : value}
       stroke="var(--color-ink-mute)"
@@ -325,6 +367,8 @@ type CartesianBaseProps<Row extends Record<string, unknown>> = {
   formatAxis?: ((value: number) => string) | undefined
   /** Labeled thresholds on the numeric axis. The axis extends to include them. */
   referenceLines?: readonly ChartReferenceLine[] | undefined
+  /** Shaded spans behind the series: a range of values, or a stretch of the category axis. */
+  referenceBands?: readonly ChartReferenceBand[] | undefined
   /** Tone preset for `hueScale` series colours. Default `vivid` (R11). */
   tone?: TonePreset | undefined
   /** Show the legend below the chart. Default true when more than one series. */
@@ -352,6 +396,7 @@ export function LineChart<Row extends Record<string, unknown>>({
   formatAxis,
   formatValue,
   referenceLines: targets,
+  referenceBands: bands,
   tone = 'vivid',
   area = false,
   stacked = false,
@@ -374,6 +419,7 @@ export function LineChart<Row extends Record<string, unknown>>({
           <CartesianGrid vertical={false} stroke="var(--line-subtle)" />
           <XAxis dataKey={xKey as string} ticks={ticks} tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={formatX} />
           <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={tickFormatter} />
+          {referenceBands(bands)}
           <ReferenceLine y={0} stroke="var(--color-line)" />
           {referenceLines(targets)}
           <Tooltip isAnimationActive={false} wrapperStyle={TOOLTIP_WRAPPER} cursor={{ stroke: 'var(--color-ink-mute)', strokeDasharray: '2 4' }} content={<ChartTooltip series={series} formatLabel={formatX} formatValue={formatValue} />} />
@@ -414,6 +460,7 @@ export function BarChart<Row extends Record<string, unknown>>({
   formatAxis,
   formatValue,
   referenceLines: targets,
+  referenceBands: bands,
   tone = 'vivid',
   stacked = false,
   horizontal = false,
@@ -445,6 +492,7 @@ export function BarChart<Row extends Record<string, unknown>>({
               <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={tickFormatter} />
             </>
           )}
+          {referenceBands(bands, horizontal)}
           <ReferenceLine x={horizontal ? 0 : undefined} y={horizontal ? undefined : 0} stroke="var(--color-line)" />
           {referenceLines(targets, horizontal)}
           <Tooltip isAnimationActive={false} wrapperStyle={TOOLTIP_WRAPPER} content={<ChartTooltip series={series.map(({ key, label }) => ({ key, label }))} formatLabel={formatX} formatValue={formatValue} />} cursor={{ fill: 'var(--line-subtle)' }} />
@@ -461,6 +509,97 @@ export function BarChart<Row extends Record<string, unknown>>({
             />
           ))}
         </RechartsBarChart>
+      </ResponsiveContainer>
+    </ChartFrame>
+  )
+}
+
+/** One series of a `ComboChart`: a `ChartSeries` with how it is drawn and the value axis it is read on. */
+export type ChartComboSeries = ChartSeries & {
+  /** Bars, a line, or a line with a flat translucent fill under it. Default `bar`. */
+  as?: 'bar' | 'line' | 'area' | undefined
+  /** `end`: read on a second value axis at the end side, for a measure in another unit (nights beside euros). */
+  axis?: 'end' | undefined
+}
+
+export type ComboChartProps<Row extends Record<string, unknown>> = Omit<CartesianBaseProps<Row>, 'series'> & {
+  /** Series plotted from each row, each as bars, a line or an area. */
+  series: readonly ChartComboSeries[]
+  /** Stack the bars read on the same axis on top of one another. Default false. */
+  stacked?: boolean | undefined
+  /** Format the ticks of the second value axis. Absent: `formatValue` with the key of its first series. */
+  formatEndAxis?: ((value: number) => string) | undefined
+}
+
+/**
+ * Bars and lines in the same plot, for two measures over the same categories (revenue as bars, occupancy as a line).
+ * A series with `axis: 'end'` is read on a second value axis at the end side, so a measure in another unit keeps its
+ * own scale. `formatValue` receives the series key, to format each unit in the tooltip.
+ */
+export function ComboChart<Row extends Record<string, unknown>>({
+  'aria-label': ariaLabel,
+  data,
+  xKey,
+  series,
+  xTickCount,
+  formatX,
+  formatAxis,
+  formatEndAxis,
+  formatValue,
+  referenceLines: targets,
+  referenceBands: bands,
+  tone = 'vivid',
+  stacked = false,
+  showLegend,
+  height = 240,
+  className,
+}: ComboChartProps<Row>) {
+  const figureRef = React.useRef<HTMLElement>(null)
+  const { scheme, accent } = useChartLook(figureRef)
+  const numberFormat = useChartNumberFormat()
+  const colors = chartSeriesColors(series, scheme, tone, accent)
+  const tickFormatter = useNumericTick(formatAxis, formatValue)
+  // The second axis is drawn only when the two axes each have a series: alone, a series is read on the first.
+  const firstEnd = series.find((s) => s.axis === 'end')
+  const twoAxes = firstEnd !== undefined && series.some((s) => s.axis !== 'end')
+  const endTickFormatter = formatEndAxis ?? (formatValue && firstEnd ? (value: number) => formatValue(Number(value), firstEnd.key) : numberFormat)
+  const legendOn = showLegend ?? series.length > 1
+  const ticks = xTickCount !== undefined && xTickCount > 0 && data.length > xTickCount ? selectEvenlySpacedItems(data, xTickCount).map((row) => row[xKey] as string | number) : undefined
+  const hasBars = series.some((s) => (s.as ?? 'bar') === 'bar')
+  const drawn = series.map((s, index) => ({ s, color: colors[index]!, kind: s.as ?? 'bar', axisId: twoAxes && s.axis === 'end' ? { yAxisId: END_AXIS } : {} }))
+  // Areas lie under the bars and the lines over them, whatever the order of `series` (which the legend keeps).
+  const layers = [...drawn.filter((d) => d.kind === 'area'), ...drawn.filter((d) => d.kind === 'bar'), ...drawn.filter((d) => d.kind === 'line')]
+
+  return (
+    <ChartFrame figureRef={figureRef} label={ariaLabel} seriesCount={series.length} pointCount={data.length} height={height} empty={data.length === 0 || series.length === 0} className={className}
+      legend={legendOn && <ChartLegend payload={series.map(({ label, dashed, as }, index) => ({ value: label, color: colors[index], dashed: dashed && as !== undefined && as !== 'bar' }))} />}>
+      <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 640, height }}>
+        <ComposedChart title={ariaLabel} aria-label={ariaLabel} data={data as Row[]} margin={CHART_MARGIN} stackOffset={stacked ? 'sign' : undefined}>
+          <CartesianGrid vertical={false} stroke="var(--line-subtle)" />
+          <XAxis dataKey={xKey as string} ticks={ticks} tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={formatX} {...(hasBars ? { scale: 'band' as const } : {})} />
+          <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={tickFormatter} />
+          {twoAxes ? <YAxis yAxisId={END_AXIS} orientation="right" tick={AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={endTickFormatter} /> : null}
+          {referenceBands(bands, false, twoAxes)}
+          <ReferenceLine y={0} stroke="var(--color-line)" />
+          {referenceLines(targets, false, twoAxes)}
+          <Tooltip isAnimationActive={false} wrapperStyle={TOOLTIP_WRAPPER} cursor={hasBars ? { fill: 'var(--line-subtle)' } : { stroke: 'var(--color-ink-mute)', strokeDasharray: '2 4' }}
+            content={<ChartTooltip series={series.map(({ key, label, dashed, as }) => ({ key, label, dashed: dashed && as !== undefined && as !== 'bar' }))} formatLabel={formatX} formatValue={formatValue} />} />
+          {layers.map(({ s, color, kind, axisId }) => {
+            if (kind === 'bar') {
+              return <Bar key={s.key} {...axisId} dataKey={s.key} name={s.label} stackId={stacked ? `stack-${s.axis === 'end' && twoAxes ? 'end' : 'start'}` : undefined} fill={color} radius={stacked ? 0 : 4} maxBarSize={32} isAnimationActive={false} />
+            }
+            const style = {
+              type: 'monotone', dataKey: s.key, name: s.label, stroke: color, strokeWidth: 2,
+              strokeDasharray: s.dashed ? '6 4' : undefined,
+              dot: kind === 'line' && data.length === 1 ? { r: 3, fill: color } : false,
+              activeDot: { r: 4, fill: 'var(--color-raised)', stroke: color, strokeWidth: 2 },
+              isAnimationActive: false,
+            } as const
+            return kind === 'area'
+              ? <Area key={s.key} {...axisId} {...style} fill={color} fillOpacity={0.12} />
+              : <Line key={s.key} {...axisId} {...style} />
+          })}
+        </ComposedChart>
       </ResponsiveContainer>
     </ChartFrame>
   )

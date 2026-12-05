@@ -144,6 +144,9 @@ starter's `App.tsx` has the whole of it running.
    xterm's stylesheet itself, so an app imports none; a terminal keeps its keys, and the ones the app keeps are `appKeys`).
    For statistical charts, give the plot an `aria-label`. Use `formatAxis` for compact numeric ticks, `formatValue`
    for full tooltip values, `referenceLines` for a named target and a dashed line for a series such as a forecast.
+   `referenceBands` shades a range of values or a stretch of the category axis. Two measures over the same categories
+   (bars and a line, or two units) are a `ComboChart`: `as` on a series chooses bars, a line or an area, and
+   `axis: 'end'` reads it on a second value axis.
    A donut (`PieChart`) or `RadialGauge` can show its total or main measure with `centerValue` and `centerLabel`.
 3. Write no class of your own. The tokens are what the toolkit's parts are made of, and what a part added to the
    toolkit uses: `bg-paper`, `bg-raised`, `text-ink`, `text-ink-soft`, `text-ink-mute`,
