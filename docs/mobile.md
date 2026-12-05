@@ -81,8 +81,10 @@ height is what the person sees (`--app-height`), measured by the frame itself: s
 | Active tab | Tapping the already-active tab calls `onReselect` and scrolls the active content view back to the top, smoothly when motion is on | `AppShell`, `BottomTabs`, `ToolbarTabs`, `PillBar` |
 | Key hints | Hidden: `Kbd`, the shortcuts of a menu and of the command palette (R5); the key beside a toast's «Undo» too, on a phone that also has a pen | `max-md:pointer-coarse:hidden`; the toast's `pointer-fine:inline md:any-pointer-fine:inline` |
 | Sidebar | A drawer when the frame is under 620px (outside a frame, when the screen is under 860px). A swipe towards its edge closes it | `Sidebar`, `APP_SHELL_STEPS.rail` |
-| Inspector | Under 1000px a panel over the end of the content, three quarters of the frame wide, not modal: a press outside it does not close it (the list beside it is still chosen from), a swipe towards its edge and its button do, and Esc with the focus in it (not on a field that holds text; with the focus elsewhere Esc is the field's or the app's command, and the panel stays). It opens without taking the focus, and closed with the focus in it gives it back to where it was | `Inspector`, `APP_SHELL_STEPS.inspector` |
+| Inspector | Under 620px, where the sidebar is a drawer, a page: it covers the frame, with the way back at the start of its head and its `footer` buttons sharing the width. From 620px to 1000px a panel over the end of the content, three quarters of the frame wide, not modal: a press outside it does not close it (the list beside it is still chosen from), a swipe towards its edge and its button do, and Esc with the focus in it (not on a field that holds text; with the focus elsewhere Esc is the field's or the app's command, and the panel stays). It opens without taking the focus, and closed with the focus in it gives it back to where it was | `Inspector`, `APP_SHELL_STEPS.inspector` |
 | Toolbar | Under 448px of its own width a button keeps its icon and drops its word, and a search field is its magnifier; wider, the words also go while the tools do not fit. Under 256px the app's name goes. The buttons never go (with `wrap` they go on to a second row) | `Toolbar` |
+| Actions at the foot | Under 620px the buttons of `AppShell`'s `actions` and of an `Inspector`'s `footer` share the width of the frame, the solid one last | `AppShell`, `Inspector` |
+| Views at the foot | The icon of a tab is 20px over its 12px word (16px beside it on a short window) | `BottomTabs`, `ToolbarTab` |
 | Sheets | Real grabber handle (`touch-action: none`), 1:1 drag follow, calm spring settle on release without jumping, live backdrop progress fade, optional `snapPoints`, and `calc(var(--app-height) * 0.85)` cap | `Sheet`, `theme.css` |
 | Pickers | A full-width sheet at the foot of the screen, 85% of `--app-height` at most, with backdrop dismissal and room for the home indicator | `Select`, `SearchableSelect`, `DateField`, `DateRangeField`, `DateTimeField` |
 | Dialog | As wide as the screen less 16px at each side | `Dialog` |
@@ -101,7 +103,7 @@ Measured on a phone 390px wide, at normal density (the showcase, in the browser'
 | Part | Height |
 |---|---|
 | Title bar | 60px (a 44px control and 8px above and below) |
-| Bottom bar | 49px (48px and its line); the label of a tab is 12px, under a 16px icon |
+| Bottom bar | 53px (52px and its line); the label of a tab is 12px, under a 20px icon |
 | A row of one line | 44px |
 | A row of two lines | 56px (16px title, 14px line under it) |
 | A button, a field, a segment | 44px; the text of a field is 16px |
@@ -181,7 +183,8 @@ The protagonist:
 Actions:
 
 - One solid action on the screen (R3). On a list it is the add button, last in the bar. On a page about one thing it
-  is at the foot (`AppShell`'s `actions`), last, with the quieter ones before it.
+  is at the foot (`AppShell`'s `actions`, an `Inspector`'s `footer`), last, with the quieter ones before it. In a
+  frame under 620px the buttons at the foot share its width, so each is as wide as a thumb: keep them to two or three.
 - A destructive action is never where the thumb rests: in the menu, last, after a separator.
 - What can be undone is done at once with Undo in the notice. Z has no key on a phone, so the button in the notice is
   the way back: do not rely on the key alone.
@@ -328,8 +331,9 @@ The seven ways to move around an app on a phone, when each fits and the parts th
 
 **Detail as a page.** What a wide window shows in the inspector is a page of its own on a phone: the title, the
 facts, the text, the few controls. The bar says the way back by its name. The actions are at the foot, the solid one
-last. The `Inspector` still works on a phone, as a panel three quarters of the frame wide: it suits a few facts, not a
-text to read or a form.
+last. An app that keeps its details in the `Inspector` gets this page by itself: under 620px the inspector covers the
+frame, with the way back at the start of its head. The actions on what it shows go in its `footer`, since it covers
+the frame's own.
 
 **Capture sheet.** Adding is a sheet from the foot: one field, a few quick choices, one solid button. A swipe down
 closes it, and the list behind it has not moved. Enter on the keyboard does what the solid button does.
