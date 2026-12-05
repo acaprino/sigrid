@@ -104,7 +104,7 @@ stylesheet. One constant holds it (`agents/starter/src/look.ts`):
 | Type | `applyFont(root, id)` for the interface, `applyHeadingFont(root, id, weight)` for the titles | The sizes are 12, 13, 14, 16, 18, 20 and 24px and the weights 400, 500 and 600, through `Text` and `Heading`: no size or weight is written. The ids are `FONTS`; only `plex` and `inter` come with `fonts.css`, and any other is drawn where the app brings its files, or falls back along its stack |
 | Motion | `applyKeptMotion(KEPT)` in the entry file, `useKeptMotion(KEPT)` into `MotionProvider`, `MotionChoice` in the settings, `useMotionCommands(KEPT)` for the palette | Off until the app or the person turns it on; the person's choice, kept between visits. `MotionChoice` asks for its words (`text`) |
 | Sound | `useKeptSound(key)` into `<InteractionSound {...sound} />`, mounted once inside `CommandsProvider`, and `SoundSettings` in the settings | Off until the person turns it on. The sounds answer what a command or a control does (`commit`, `reject`, `undo`, `cue`, `detent`): an app plays none by hand |
-| Words | `WordsProvider words={…} locale="it-IT"` around the app | The toolkit's own words are English; the whole list is `DEFAULT_WORDS` (`src/words.tsx`). Another language also gives `MotionChoice text`, `SoundSettings text` and the provider's `locale`, which every part that shows a date reads |
+| Words and locale | `WordsProvider words={…} locale="it-IT"` around the app | `DEFAULT_WORDS` lists the English interface text. Date fields, `Schedule`, `Heatmap` and default statistical chart numbers inherit the provider's locale. Pass the component's `locale` or formatter for an override, and supply `MotionChoice text` and `SoundSettings text` for those settings. |
 
 An action a person can take back is wired in one way. Declare it with its `undo`, and route every such action to
 the notices once, at the root:
@@ -142,6 +142,9 @@ starter's `App.tsx` has the whole of it running.
    terminal, the code view and statistical charts are assemblies with entries of their own (`/table`, `/virtual`, `/reorder`, `/rich-text`,
    `/graph`, `/terminal`, `/code`, `/chart`; the graph also needs `@import "@acaprino/sigrid/graph.css"`; the terminal brings
    xterm's stylesheet itself, so an app imports none; a terminal keeps its keys, and the ones the app keeps are `appKeys`).
+   For statistical charts, give the plot an `aria-label`. Use `formatAxis` for compact numeric ticks, `formatValue`
+   for full tooltip values, `referenceLines` for a named target and a dashed line for a series such as a forecast.
+   A donut (`PieChart`) or `RadialGauge` can show its total or main measure with `centerValue` and `centerLabel`.
 3. Write no class of your own. The tokens are what the toolkit's parts are made of, and what a part added to the
    toolkit uses: `bg-paper`, `bg-raised`, `text-ink`, `text-ink-soft`, `text-ink-mute`,
    `border-line`, `bg-selected`, `bg-accent`, `text-accent`, the radii `rounded-sm|md|lg`, the shadows

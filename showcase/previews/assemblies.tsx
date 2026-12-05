@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { AttachmentMarks, AuthForm, Board, BoardCard, CardCarousel, ScheduleEventItem, ScheduleSpanBar, SwipeDeck, SwipePager, Tree } from '../../src/assemblies'
 import { Heatmap } from '../../src/assemblies/Heatmap'
 import { Treemap } from '../../src/assemblies/Treemap'
+import { LineChart } from '../../src/chart'
 import { ItemList, ItemRow, Message, SearchField, Steps } from '../../src/components'
 import { ToolbarPager } from '../../src/layout'
 import {
@@ -217,6 +218,11 @@ export const assemblyPreviews = {
       </Cluster>
       <Cluster justify="center"><Badge variant="secondary" tone="success">Run complete</Badge></Cluster>
     </Column>
+  ),
+  'statistical-charts': (
+    <LineChart aria-label="Monthly revenue" xKey="month" height={116} showLegend={false}
+      data={[{ month: 'Apr', recorded: 8, planned: 9 }, { month: 'May', recorded: 10, planned: 11 }, { month: 'Jun', recorded: 14, planned: 12 }]}
+      series={[{ key: 'recorded', label: 'Recorded' }, { key: 'planned', label: 'Planned', dashed: true }]} />
   ),
   treemap: <Treemap aria-label="Storage by type" items={storage} height={96} showLegend={false} />,
   heatmap: (

@@ -14,6 +14,7 @@ export {
   selectEvenlySpacedItems,
   type BarChartProps,
   type ChartLegendProps,
+  type ChartReferenceLine,
   type ChartSeries,
   type ChartTooltipProps,
   type LineChartProps,

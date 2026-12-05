@@ -133,6 +133,7 @@ const GROUPS = {
       { id: 'kanban', title: 'Kanban Board', keywords: 'Board BoardCard lanes columns cards drag reorder workflow' },
       { id: 'schedule', title: 'Schedule', keywords: 'Schedule calendar google calendar events multi-day month week day agenda timeline rows resources rooms planner ScheduleEventItem ScheduleSpanBar ScheduleTimeBlock' },
       { id: 'graph', title: 'GraphCanvas', keywords: 'nodes edges flow workflow state machine run path steps dagre GraphLegend' },
+      { id: 'statistical-charts', title: 'Statistical charts', keywords: 'line area bar pie donut radial gauge time series target reference chart' },
       { id: 'treemap', title: 'Treemap', keywords: 'chart share weight part whole tiles proportion languages FileMap' },
       { id: 'heatmap', title: 'Heatmap', keywords: 'chart calendar contribution graph activity matrix streak days weeks' },
     ] },

@@ -1304,29 +1304,32 @@ const LocaleContext = createContext<string | undefined>(undefined)
 
 /**
  * The words every component below says: the app passes its own (a constant for each language: the same object at
- * every render), all or some. A provider inside another replaces only what it names.
+ * every render), all or some. Pass `locale` for date and chart number formatting. A nested provider inherits both
+ * the locale and the words it leaves out.
  */
-export function WordsProvider({ words, locale, children }: { words: WordsOverride | undefined; /** The language of the app's dates and numbers, a BCP 47 tag («it-IT»): every part that shows a date reads it, unless it is given a `locale` of its own. Absent: the one of the provider above, else each part's own default. */ locale?: string | undefined; children: ReactNode }) {
+export function WordsProvider({ words, locale, children }: {
+  words?: WordsOverride | undefined
+  /** BCP 47 tag for dates and numbers, such as `it-IT`. */
+  locale?: string | undefined
+  children: ReactNode
+}) {
   const above = useContext(WordsContext)
-  const aboveLocale = useContext(LocaleContext)
+  const inheritedLocale = useContext(LocaleContext)
   const value = useMemo(() => withWords(above, words), [above, words])
   return (
-    <LocaleContext.Provider value={locale ?? aboveLocale}>
+    <LocaleContext.Provider value={locale ?? inheritedLocale}>
       <WordsContext.Provider value={value}>{children}</WordsContext.Provider>
     </LocaleContext.Provider>
   )
 }
 
-/**
- * The locale a part formats its dates in: its own (`own`, the part's `locale` prop) when it has one, else the app's
- * (`WordsProvider locale`), else undefined, and the part falls back to its default.
- */
-export function useLocale(own?: string | undefined): string | undefined {
-  const app = useContext(LocaleContext)
-  return own ?? app
-}
-
 /** The words in use here. */
 export function useWords(): Words {
   return useContext(WordsContext)
+}
+
+/** The locale in use here, with a component's own locale taking precedence. */
+export function useLocale(locale?: string): string | undefined {
+  const inherited = useContext(LocaleContext)
+  return locale ?? inherited
 }

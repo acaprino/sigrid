@@ -4,6 +4,7 @@
 import { createEvent, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 import { SCHEDULE_EVENT_TYPE, Schedule, type ScheduleEvent, type ScheduleRow } from '../src/assemblies'
+import { WordsProvider } from '../src/words'
 
 /** jsdom has no `DataTransfer`: what the drag handlers of Schedule read and write, one store for a whole drag. */
 function dataTransfer() {
@@ -120,5 +121,10 @@ describe('Schedule', () => {
     fireEvent.dragOver(cell, { dataTransfer: toRow })
     fireEvent.drop(cell, { dataTransfer: toRow })
     expect(onEventMove).toHaveBeenLastCalledWith(draft, { start: '2026-12-20', end: '2026-12-20', allDay: true, row: 'team' })
+
+    rerender(<WordsProvider locale="it-IT"><Schedule {...props} locale={undefined} view="month" /></WordsProvider>)
+    expect(screen.getByRole('heading', { name: /dicembre 2026/i })).toBeTruthy()
+    rerender(<WordsProvider locale="it-IT"><Schedule {...props} view="month" /></WordsProvider>)
+    expect(screen.getByRole('heading', { name: 'December 2026' })).toBeTruthy()
   })
 })

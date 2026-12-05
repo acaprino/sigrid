@@ -145,6 +145,11 @@ to `@acaprino/sigrid`. Point local dependencies and Tailwind source paths at you
    the sidebar a small step under it and white sheets. The baseline (`BASE_THEME`) is on the bright ladder, so an app's
    first paint and its own colour theme share their surfaces.
 
+## Credits
+
+Sigrid's chart reference lines and pointer guide draw on [Apache ECharts](https://echarts.apache.org/en/index.html).
+Sigrid renders the charts with [Recharts](https://recharts.org/).
+
 The [component provenance register](docs/component-provenance.md) links each documented design influence or
 adaptation to its original source and Sigrid implementation. The [third-party notices](THIRD_PARTY.md) record
 versions and licences.
@@ -647,6 +652,12 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   wants to reach a host outside, a command someone proposes): the `title` says who asks and what, `items` exactly
   what would happen, `scopes` how long the answer may hold, and `onAllow(scope)` / `onDeny(scope)` take the answer.
   One card for one request; with a `decision` it is one line, with «Change» when `onChange` is given.
+- `LineChart`, `BarChart`, `PieChart` and `RadialGauge` (`/chart`) take an accessible chart name and use Sigrid's
+  palette. When the first series has no `hue`, it follows the accent. Other automatic hues avoid it. Legends follow the supplied
+  order. `LineChart` and `BarChart` measure the labels on the Y axis. Use `formatAxis` for numeric ticks and
+  `formatValue` for the tooltip, or pass `formatValue` alone to format both. Add `referenceLines={[{ value: 16000,
+  label: 'Target' }]}` to mark a threshold and `dashed: true` on a line series to distinguish it by its stroke as well
+  as its colour. Donuts and radial gauges take `centerValue` and `centerLabel`.
 - `Treemap` and `FileMap` (`/chart`) draw a whole and the weight of its parts as a map of tiles: `Treemap` from
   `items` (a `label`, a `value`, and when needed a `kind` that gives the tint and a `group` that frames the parts of
   one folder together), `FileMap` from `files` (a `path`, a `size`, a `kind` such as the language). The tints are
@@ -1291,7 +1302,9 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
 - Words: a component's content is the app's. The few words a component says by itself (the name of a close
   button, «Page 2 of 5», the announcement of a label added) are English placeholders in `DEFAULT_WORDS`. An app
   replaces them, all or some, once for the whole tree and in any language: `<WordsProvider words={{ common: {
-  close: 'Chiudi' }, date: { noDate: 'Nessuna data' } }}>`. The same provider takes the app's `locale` (`locale="it-IT"`): every part that shows a date (`DateField`, `DateRangeField`, `DateTimeField`, `Schedule`, `Heatmap`) formats it so, unless it is given a `locale` of its own. A word that takes a value is a function (`page: (page,
+  close: 'Chiudi' }, date: { noDate: 'Nessuna data' } }}>`. Set `locale="it-IT"` on the same provider for date
+  fields, `Schedule`, `Heatmap` and default statistical chart number formatting. A component's `locale` or formatter
+  takes precedence. A word that takes a value is a function (`page: (page,
   total) => …`), so each language orders it as it needs. A component's own prop (`placeholder`, `clearLabel`) still
   wins; the helpers outside a component (`kindLabel`, `stateText`, `overLimitNotice`, `withinLimit`) take the words
   as their last argument, and `useWords()` gives them to an app's own component.

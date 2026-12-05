@@ -24,6 +24,13 @@ app's own package, with its own `THIRD_PARTY.md`) are not listed here.
 
 Sigrid’s `WidgetGrid` draws on the arrangement and size-dependent content of Kokonut UI’s [Widget Grid (CD-05)](https://kokonutui.com/docs/cards/bento-grid). Sigrid implements the cards and interactions with its own controls and dnd-kit. See the [component provenance register](docs/component-provenance.md#component-inspiration-recorded-in-design-decisions).
 
+## Apache ECharts design reference
+
+Sigrid's statistical charts draw on [Apache ECharts](https://echarts.apache.org/en/index.html) for the
+[axis pointer](https://echarts.apache.org/handbook/en/concepts/axis/) and
+[labeled reference lines](https://echarts.apache.org/examples/en/editor.html?c=line-markline).
+Sigrid implements these interactions and marks with Recharts and its own theme tokens.
+
 ## Ark UI
 
 - Project: Ark UI, https://ark-ui.com (repository https://github.com/chakra-ui/ark), on the Zag.js state machines

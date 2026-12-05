@@ -14,39 +14,35 @@ function readScheme(doc: Document, el: Element | null): ThemeScheme {
 
 /** Tracks the nearest `[data-scheme]` ancestor or document scheme so `hueScale` series colours update on theme switch. */
 export function useChartScheme(ref: React.RefObject<HTMLElement | null>): ThemeScheme {
+  return useChartLook(ref, false).scheme
+}
+
+/** Read the local scheme and the concrete accent mark used in the statistical charts' palettes. */
+export function useChartLook(ref: React.RefObject<HTMLElement | null>, readAccent = true): { scheme: ThemeScheme; accent?: string } {
   const [scheme, setScheme] = React.useState<ThemeScheme>(() => (typeof document === 'undefined' ? 'light' : readScheme(document, null)))
+  const [accent, setAccent] = React.useState<string>()
   React.useEffect(() => {
-    if (typeof document === 'undefined') return
-    const sync = () => setScheme(readScheme(document, ref.current))
+    const element = ref.current
+    if (!element) return
+    const doc = element.ownerDocument
+    const sync = () => {
+      setScheme(readScheme(doc, element))
+      if (readAccent) {
+        const mark = doc.defaultView?.getComputedStyle(element).getPropertyValue('--color-accent-mark')
+        setAccent(mark ? toHexColor(mark)?.slice(0, 7) : undefined)
+      }
+    }
     sync()
-    const stopRoot = watchLook(document, sync)
-    const ancestor = ref.current?.closest('[data-scheme]')
-    if (!ancestor || ancestor === document.documentElement || typeof MutationObserver !== 'function') return stopRoot
+    const stopRoot = watchLook(doc, sync)
     const localObserver = new MutationObserver(sync)
-    localObserver.observe(ancestor, { attributes: true, attributeFilter: ['data-scheme'] })
+    const attributes = readAccent ? ['data-scheme', 'data-theme', 'class', 'style'] : ['data-scheme']
+    for (let ancestor: Element | null = element; ancestor && ancestor !== doc.documentElement; ancestor = ancestor.parentElement) {
+      localObserver.observe(ancestor, { attributes: true, attributeFilter: attributes })
+    }
     return () => {
       stopRoot()
       localObserver.disconnect()
     }
-  }, [ref])
-  return scheme
-}
-
-/**
- * The accent a chart draws its first series in (`--color-accent-mark`), as `#rrggbb`, read where the chart is and read
- * again when the look changes: the other series are chosen away from it. Null until the chart is in the page.
- */
-export function useChartAccent(ref: React.RefObject<HTMLElement | null>): string | null {
-  const [accent, setAccent] = React.useState<string | null>(null)
-  React.useEffect(() => {
-    if (typeof document === 'undefined') return
-    const sync = () => {
-      const el = ref.current
-      const written = el?.ownerDocument.defaultView?.getComputedStyle(el).getPropertyValue('--color-accent-mark')
-      setAccent(written ? (toHexColor(written)?.slice(0, 7) ?? null) : null)
-    }
-    sync()
-    return watchLook(document, sync)
-  }, [ref])
-  return accent
+  }, [ref, readAccent])
+  return accent === undefined ? { scheme } : { scheme, accent }
 }

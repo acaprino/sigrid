@@ -2648,16 +2648,16 @@
      "components": [
       {
        "name": "WordsProvider",
-       "doc": "The words every component below says: the app passes its own (a constant for each language: the same object at every render), all or some. A provider inside another replaces only what it names.",
+       "doc": "The words every component below says: the app passes its own (a constant for each language: the same object at every render), all or some. Pass `locale` for date and chart number formatting. A nested provider inherits both the locale and the words it leaves out.",
        "props": [
         {
          "name": "words",
-         "type": "WordsOverride",
-         "required": true
+         "type": "WordsOverride"
         },
         {
          "name": "locale",
-         "type": "string"
+         "type": "string",
+         "doc": "BCP 47 tag for dates and numbers, such as `it-IT`."
         },
         {
          "name": "children",
@@ -2670,8 +2670,8 @@
      "functions": [
       {
        "name": "useLocale",
-       "call": "(own?: string | undefined) => string | undefined",
-       "doc": "The locale a part formats its dates in: its own (`own`, the part's `locale` prop) when it has one, else the app's (`WordsProvider locale`), else undefined, and the part falls back to its default."
+       "call": "(locale?: string) => string | undefined",
+       "doc": "The locale in use here, with a component's own locale taking precedence."
       },
       {
        "name": "useWords",
@@ -19579,12 +19579,17 @@
         {
          "name": "formatValue",
          "type": "((value: number, seriesKey: string) => string)",
-         "doc": "Format tooltip values, and the value axis ticks when `formatAxis` is absent."
+         "doc": "Format tooltip values. Also used for the numeric axis when `formatAxis` is absent, with an empty series key."
         },
         {
          "name": "formatAxis",
          "type": "((value: number) => string)",
-         "doc": "Format the value axis ticks alone, shorter than the tooltip's values («16k» on the axis, «16.240 €» in the tooltip). Absent: `formatValue`."
+         "doc": "Format numeric axis ticks independently of the tooltip."
+        },
+        {
+         "name": "referenceLines",
+         "type": "readonly ChartReferenceLine[]",
+         "doc": "Labeled thresholds on the numeric axis. The axis extends to include them."
         },
         {
          "name": "tone",
@@ -19599,7 +19604,7 @@
         {
          "name": "height",
          "type": "number",
-         "doc": "Height in pixels. Default 240."
+         "doc": "Height in pixels, including the legend. Default 240. The chart may grow if the legend wraps."
         },
         {
          "name": "className",
@@ -19665,6 +19670,11 @@
          "doc": "Read the item name from `entry.payload.name` (used by `PieChart` and `RadialGauge`, where `dataKey` is `'value'`)."
         },
         {
+         "name": "series",
+         "type": "readonly ChartSeries[]",
+         "doc": "Series in display order, with their optional line styles."
+        },
+        {
          "name": "formatLabel",
          "type": "((label: unknown) => string)"
         },
@@ -19715,12 +19725,17 @@
         {
          "name": "formatValue",
          "type": "((value: number, seriesKey: string) => string)",
-         "doc": "Format tooltip values, and the value axis ticks when `formatAxis` is absent."
+         "doc": "Format tooltip values. Also used for the numeric axis when `formatAxis` is absent, with an empty series key."
         },
         {
          "name": "formatAxis",
          "type": "((value: number) => string)",
-         "doc": "Format the value axis ticks alone, shorter than the tooltip's values («16k» on the axis, «16.240 €» in the tooltip). Absent: `formatValue`."
+         "doc": "Format numeric axis ticks independently of the tooltip."
+        },
+        {
+         "name": "referenceLines",
+         "type": "readonly ChartReferenceLine[]",
+         "doc": "Labeled thresholds on the numeric axis. The axis extends to include them."
         },
         {
          "name": "tone",
@@ -19735,7 +19750,7 @@
         {
          "name": "height",
          "type": "number",
-         "doc": "Height in pixels. Default 240."
+         "doc": "Height in pixels, including the legend. Default 240. The chart may grow if the legend wraps."
         },
         {
          "name": "className",
@@ -19775,12 +19790,12 @@
         {
          "name": "centerValue",
          "type": "string | number",
-         "doc": "Primary figure drawn in the open centre of a `donut` (a total)."
+         "doc": "Primary figure drawn in the centre of a donut."
         },
         {
          "name": "centerLabel",
          "type": "string",
-         "doc": "Supporting label under `centerValue`."
+         "doc": "Supporting label drawn in the centre of a donut."
         },
         {
          "name": "formatValue",
@@ -19870,6 +19885,22 @@
      ],
      "types": [
       {
+       "name": "ChartReferenceLine",
+       "doc": "A labeled goal or threshold on a line, area or bar chart's numeric axis.",
+       "fields": [
+        {
+         "name": "value",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        }
+       ]
+      },
+      {
        "name": "ChartSeries",
        "doc": "One plotted data series of a `LineChart` or `BarChart`.",
        "fields": [
@@ -19889,6 +19920,11 @@
          "name": "hue",
          "type": "\"red\" | \"coral\" | \"orange\" | \"brown\" | \"amber\" | \"lime\" | \"green\" | \"emerald\" | \"teal\" | \"turquoise\" | \"blue\" | \"slate\" | \"indigo\" | \"violet\" | \"orchid\" | \"magenta\" | \"pink\" | \"burgundy\"",
          "doc": "Optional named hue from Sigrid's 18-hue scale (`hueScale`). Absent: series 0 uses `--color-accent-mark`, further series pick unused hues from `DEFAULT_CHART_HUES`."
+        },
+        {
+         "name": "dashed",
+         "type": "boolean",
+         "doc": "Draw a dashed line in line and area charts, for example to distinguish planned values."
         }
        ]
       },

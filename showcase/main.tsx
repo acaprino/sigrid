@@ -21,6 +21,7 @@ import { FrameSurface, type FrameSurfaceHandle, type FrameSize, ConfirmDialog, M
 import { AppShell, BottomTab, BottomTabs, DocumentTab, DocumentTabs, ToolbarTab, ToolbarTabs, Inspector, DrawerButton, SidebarRow, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator, ToolbarSpacer, ToolbarTitle, WindowControls, Sidebar, SidebarGroup, NavItem, NavList, AppShellContext } from '../src/layout'
 import { FileMap, Treemap } from '../src/assemblies/Treemap'
 import { Heatmap, type HeatmapDay } from '../src/assemblies/Heatmap'
+import { BarChart, LineChart, PieChart, RadialGauge } from '../src/chart'
 import { AgentSteering, type SteeringNote, type SteeringStep, AuthForm, type AuthMode, CardCarousel, Lightbox, Wizard, AttachmentMarks, Chat, type ChatMessage, CommandPalette, CommandsProvider, Conversation, PromptInput, SwipeDeck, type SwipeDeckLayout, AttachmentViewer, AttachmentsSection, ThemeGallery, ColorMatch, useCommandKey, useCommandPalette, TonePresetChoice, Tree, type AttachmentView, type KeptMotion, type TreeNode } from '../src/assemblies'
 import { GuidelinesView, PhilosophyView, PracticesView } from './guide'
 import { AgentsView } from './agents-guide'
@@ -3482,6 +3483,61 @@ function Permissions() {
   )
 }
 
+const REVENUE = [
+  { month: 'Gen', recorded: 8200, planned: 9800 },
+  { month: 'Feb', recorded: 10840, planned: 11000 },
+  { month: 'Mar', recorded: 10150, planned: 11800 },
+  { month: 'Apr', recorded: 13420, planned: 12500 },
+  { month: 'Mag', recorded: 13870, planned: 13200 },
+  { month: 'Giu', recorded: 16000, planned: 14600 },
+]
+const CHANNELS = [
+  { name: 'Vendite dirette', value: 8400 },
+  { name: 'Abbonamenti', value: 5200 },
+  { name: 'Partner', value: 2400 },
+]
+const COMPLETION = [{ name: 'Vendite', value: 80 }, { name: 'Assistenza', value: 58 }]
+const EURO = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format
+const EURO_PRECISE = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format
+
+function StatisticalCharts() {
+  return (
+    <Section id="statistical-charts" title="Statistical charts" note="Compare series, mark a target and show how the total breaks down.">
+      <WordsProvider locale="it-IT">
+        <div className="grid w-full min-w-0 gap-4 min-[920px]:grid-cols-2">
+          <div className="min-w-0 p-4 min-[920px]:col-span-2">
+            <Column gap="md">
+              <Heading size="section">Ricavi mensili</Heading>
+              <LineChart aria-label="Ricavi mensili" data={REVENUE} xKey="month" height={264} formatAxis={EURO} formatValue={EURO_PRECISE}
+                series={[{ key: 'recorded', label: 'Ricavi effettivi' }, { key: 'planned', label: 'Previsione', dashed: true }]}
+                referenceLines={[{ value: 16000, label: 'Obiettivo del semestre' }]} />
+            </Column>
+          </div>
+          <div className="min-w-0 p-4">
+            <Column gap="md">
+              <Heading size="section">Ricavi per canale</Heading>
+              <BarChart aria-label="Ricavi per canale" data={CHANNELS} xKey="name" horizontal formatAxis={EURO} formatValue={EURO_PRECISE}
+                series={[{ key: 'value', label: 'Ricavi' }]} height={212} />
+            </Column>
+          </div>
+          <div className="min-w-0 p-4">
+            <Column gap="md">
+              <Heading size="section">Ripartizione di giugno</Heading>
+              <PieChart aria-label="Ripartizione di giugno" data={CHANNELS} centerValue={EURO(16000)} centerLabel="Ricavi totali" formatValue={EURO_PRECISE} height={212} />
+            </Column>
+          </div>
+          <div className="min-w-0 p-4">
+            <Column gap="md">
+              <Heading size="section">Avanzamento</Heading>
+              <RadialGauge aria-label="Avanzamento" data={COMPLETION} centerValue="80%" centerLabel="Vendite" formatValue={(value) => `${value}%`} height={212} />
+            </Column>
+          </div>
+        </div>
+      </WordsProvider>
+    </Section>
+  )
+}
+
 const LANGUAGES = [
   { id: 'ts', label: 'TypeScript', value: 412 },
   { id: 'py', label: 'Python', value: 268 },
@@ -4964,6 +5020,7 @@ function ShowcaseShell({
     chat: <ChatParts />,
     'agent-steering': <Steering animated={animated} />,
     voice: <Voice animated={animated} />,
+    'statistical-charts': <StatisticalCharts />,
     treemap: <Treemaps />,
     heatmap: <Heatmaps />,
     'permission-request': <Permissions />,
@@ -5154,6 +5211,8 @@ function ShowcaseShell({
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <App />
+    <WordsProvider locale="en-US">
+      <App />
+    </WordsProvider>
   </React.StrictMode>,
 )
