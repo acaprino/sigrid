@@ -13,11 +13,15 @@ import { Mailroom } from './mailroom'
 import { Runbench } from './runbench'
 import { DiskSweep } from './disk-sweep'
 import { App as Plate } from './written/plate'
+import { App as Records } from './written/records'
 import { App as Signup } from './written/signup'
+import { App as Trails } from './written/trails'
 import { App as Wallet } from './written/wallet'
 
 const signupTheme = colorTheme({ id: 'field-studio', label: 'Field Studio', color: '#315b9a' })
 const plateTheme = colorTheme({ id: 'plate', label: 'Plate', color: '#3f6dd7' })
+const trailsTheme = colorTheme({ id: 'ridge', label: 'Ridge', color: '#2f6f5e' })
+const recordsTheme = colorTheme({ id: 'needle', label: 'Needle', color: '#c2452d' })
 const walletTheme = colorTheme({ id: 'pocket-ledger', label: 'Pocket Ledger', color: '#0d756b' })
 
 function SignupExample(props: AppProps) {
@@ -26,6 +30,14 @@ function SignupExample(props: AppProps) {
 
 function PlateExample(props: AppProps) {
   return <Host {...props} app="plate" theme={plateTheme} address="plate.example"><Plate /></Host>
+}
+
+function TrailsExample(props: AppProps) {
+  return <Host {...props} app="ridge" theme={trailsTheme} address="ridge.example"><Trails /></Host>
+}
+
+function RecordsExample(props: AppProps) {
+  return <Host {...props} app="needle" theme={recordsTheme} address="needle.example"><Records /></Host>
 }
 
 function WalletExample(props: AppProps) {
@@ -45,6 +57,8 @@ const PREVIEWS: Record<PrototypeId, {
   'examples-almanac': { app: Almanac, mode: 'both', prompt: 'Open a page from the tree, follow its index and a footnote, then turn to the next page.' },
   'examples-field-studio': { app: SignupExample, mode: 'web', prompt: 'Set up a sample workspace and walk through onboarding.' },
   'examples-plate': { app: PlateExample, mode: 'web', prompt: 'Log the next meal and watch the one large figure move; the rest of the screen stays quiet.' },
+  'examples-ridge': { app: TrailsExample, mode: 'web', prompt: 'Narrow the walks with a chip, open one, and put it in the week.' },
+  'examples-needle': { app: RecordsExample, mode: 'web', prompt: 'Play the record, pick another from the library, and put it on.' },
   'examples-pocket-ledger': { app: WalletExample, mode: 'web', prompt: 'Check the next bill, simulate a payment, and open the receipt.' },
 }
 

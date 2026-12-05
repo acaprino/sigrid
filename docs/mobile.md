@@ -214,7 +214,9 @@ A feed of cards:
   page's ground: an app sets `ground` by the view.
 - 16px between the cards and at the sides (`Column gap="lg" pad="lg"`). One column on a phone; `Grid` gives more on a
   wide window.
-- The plan of `agents/examples/plate.tsx` is a feed built this way, and a press on a meal opens its page.
+- The plan of `agents/examples/plate.tsx` is a feed built this way, with the picture beside what a meal holds, and
+  a press on a meal opens its page. `agents/examples/trails.tsx` is a feed with the picture over each card and one
+  quiet line of facts under its head.
 
 The head of a screen:
 
@@ -236,6 +238,8 @@ The head of a screen:
   a figure of that day when there is one worth comparing across the week (the energy planned, the distance, how
   many). The content under it is the chosen day, which opens with its name as a heading (`Heading size="card"`) and
   a quiet line. More than seven days, or a month, is a `Calendar`.
+- `agents/examples/trails.tsx` (chips in the head) and `agents/examples/records.tsx` (a `ToggleGroup fill` in the
+  head, and a cover as wide as the screen as the protagonist) are two more apps built this way.
 - `agents/examples/plate.tsx` has both heads: the title bar in a window, and on a phone a head for each view, the
   plan's with its two actions and the days of the week.
 
