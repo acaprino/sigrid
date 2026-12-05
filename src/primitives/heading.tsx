@@ -16,7 +16,7 @@ const SIZE = {
   section: "text-xl font-heading text-ink",
   card: "text-lg font-heading text-ink",
   small: "text-base leading-5 font-heading text-ink",
-  label: "text-2xs font-medium text-ink-mute",
+  label: "text-2xs font-medium text-ink-mute pointer-coarse:text-sm",
 } as const
 
 /** The level each size takes when none is given. */

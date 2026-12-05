@@ -933,6 +933,12 @@ svg[data-glyph=""] path {
 [data-slot="attachment-item"] { --surface-pad: 0.625rem; }
 [data-slot="color-match-sample"] { --surface-pad: 0.75rem; }
 [data-slot="prompt-input"] { --surface-pad: var(--pad-xs, 10px); }
+/* A card and a metric keep the theme's large corner (l3) whatever their padding. Their padding is 16px, so the
+   concentric corner would be the cap (16px `soft`, 20px `round`): right around a dialog, too round for a tile a
+   hundred pixels wide that holds a number and a word (the owner, 2026-12-05). */
+:where([data-slot="card"], [data-slot="metric"]) {
+  border-radius: var(--radius-lg, 10px);
+}
 @media (width >= 860px) {
   [data-slot="dialog-content"] { --surface-pad: 1.5rem; }
 }

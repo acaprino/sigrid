@@ -57,6 +57,13 @@ export type ItemListProps = {
    * what left before the rows below rise. Default `280`; pass `0` to collapse right after fade. Ignored when motion is off.
    */
   exitHoldMs?: number | undefined
+  /**
+   * The words of the rows start on the line of what is around the list (a heading, a field, a paragraph), and the
+   * fill of a row under the pointer or chosen reaches 12px past them at each side: for a list set straight in a page
+   * or a column, as on a phone. Absent: the rows are as wide as the list and their words 12px inside it, as in a
+   * sidebar or a card, whose edge the fill must not cross.
+   */
+  flush?: boolean | undefined
   className?: string | undefined
   children?: React.ReactNode
 }
@@ -275,7 +282,7 @@ class ItemListRows extends React.Component<ItemListRowsProps, never, Map<string,
   }
 }
 
-function ItemList({ animated, exitHoldMs = DEFAULT_EXIT_HOLD_MS, className, children, ...props }: ItemListProps) {
+function ItemList({ animated, exitHoldMs = DEFAULT_EXIT_HOLD_MS, flush = false, className, children, ...props }: ItemListProps) {
   // The same answer `HoverFollow` gets: the rows give up their own hover fill only while it draws the shared one.
   const followed = useMotion(animated) !== null
   const allowed = useMotionAllowed(animated)
@@ -388,7 +395,7 @@ function ItemList({ animated, exitHoldMs = DEFAULT_EXIT_HOLD_MS, className, chil
   })
 
   return (
-    <ul ref={setList} role="list" data-slot="item-list" data-entering={(allowed && shown) || undefined} {...props} className={cn("flex flex-col gap-0.5", className)}>
+    <ul ref={setList} role="list" data-slot="item-list" data-entering={(allowed && shown) || undefined} {...props} data-flush={flush || undefined} className={cn("flex flex-col gap-0.5", flush && "-mx-3", className)}>
       <ExitDirectionContext.Provider value={exitDirection}>
         <FollowedContext.Provider value={followed}>
           <ItemListRows list={list} entries={keyed === null ? null : nextEntries} exitHoldMs={exitHoldMs} finishExit={finishExit}>
@@ -541,7 +548,8 @@ const FACT_CONTROL = cn(
   FOCUS_RING,
 )
 
-const ROW_SHAPE = "relative flex min-h-(--row-height) w-full cursor-default items-center gap-3 rounded-md px-3 py-1.5 text-start text-sm text-ink-soft pointer-coarse:min-h-11"
+// With a finger a row is read at the reading size (16px), and the lines under and beside its title one step under it (14px).
+const ROW_SHAPE = "relative flex min-h-(--row-height) w-full cursor-default items-center gap-3 rounded-md px-3 py-1.5 text-start text-sm text-ink-soft pointer-coarse:min-h-11 pointer-coarse:text-base"
 const ROW_STATES = cn(ROW_CHOSEN, "disabled:pointer-events-none disabled:opacity-50", FOCUS_RING_INSET)
 // The one look of a row of things, shared with `Tree` (`lib/rows.ts`).
 const ROW = cn(ROW_SHAPE, ROW_HOVER, ROW_STATES)
@@ -552,7 +560,7 @@ const ROW_FOLLOWED = cn(ROW_SHAPE, ROW_HOVER_FOLLOWED, ROW_STATES)
 // `ROW_CHOSEN` (the tint, its ink, the accent bar at its start), said here by `data-current`: what is current is the
 // button inside, which says it with `aria-current`. The button takes the rest of the width with its own focus ring; the
 // 12px between the control and the words are the button's, so a press there opens the row.
-const ROW_BOX_SHAPE = "relative flex min-h-(--row-height) w-full cursor-default items-stretch rounded-md text-sm text-ink-soft pointer-coarse:min-h-11"
+const ROW_BOX_SHAPE = "relative flex min-h-(--row-height) w-full cursor-default items-stretch rounded-md text-sm text-ink-soft pointer-coarse:min-h-11 pointer-coarse:text-base"
 const ROW_BOX_CHOSEN =
   "data-current:bg-selected data-current:text-selected-ink data-current:before:absolute data-current:before:top-1/2 data-current:before:start-0 data-current:before:h-4 data-current:before:w-0.75 data-current:before:-translate-y-1/2 data-current:before:rounded-full data-current:before:bg-accent-mark data-current:before:content-['']"
 const ROW_BOX = cn(ROW_BOX_SHAPE, ROW_HOVER, ROW_BOX_CHOSEN)
@@ -802,7 +810,7 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
           {title}
         </span>
         {description ? (
-          <span data-slot="item-row-description" title={typeof description === "string" ? description : undefined} className={cn("truncate text-xs", quiet)}>
+          <span data-slot="item-row-description" title={typeof description === "string" ? description : undefined} className={cn("truncate text-xs pointer-coarse:text-sm", quiet)}>
             {description}
           </span>
         ) : null}
@@ -828,7 +836,7 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
         ) : null}
       </span>
       {meta ? (
-        <span data-slot="item-row-meta" className={cn("shrink-0 text-2xs tabular-nums", quiet)}>
+        <span data-slot="item-row-meta" className={cn("shrink-0 text-2xs tabular-nums pointer-coarse:text-sm", quiet)}>
           {meta}
         </span>
       ) : null}

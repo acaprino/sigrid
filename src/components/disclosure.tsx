@@ -36,7 +36,7 @@ export type DisclosureProps = {
 }
 
 /** The row of everything that opens in place: quiet, the arrow's slot at the start, 44px with a finger. */
-const DISCLOSURE_ROW = "flex min-h-(--control-sm) min-w-0 items-center gap-2 text-start text-sm font-medium text-ink-soft pointer-coarse:min-h-11"
+const DISCLOSURE_ROW = "flex min-h-(--control-sm) min-w-0 items-center gap-2 text-start text-sm font-medium text-ink-soft pointer-coarse:min-h-11 pointer-coarse:text-base"
 /** The 16px slot of the arrow; a row that does not open keeps it, empty, so the rows line up. */
 const DISCLOSURE_SLOT = "inline-flex size-4 shrink-0 items-center justify-center"
 
@@ -82,7 +82,7 @@ function Disclosure({ label, summary, defaultOpen = false, open, onOpenChange, d
           {label}
         </span>
         {isEmptyNode(summary) ? null : (
-          <span data-slot="disclosure-summary" className="ms-2 min-w-0 truncate text-2xs font-normal text-ink-mute tabular-nums">
+          <span data-slot="disclosure-summary" className="ms-2 min-w-0 truncate text-2xs font-normal text-ink-mute tabular-nums pointer-coarse:text-sm">
             {summary}
           </span>
         )}

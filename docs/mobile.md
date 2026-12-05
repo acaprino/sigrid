@@ -29,8 +29,10 @@ change that. It makes it stricter, because there is room for one thing.
    hint will explain it.
 5. **Undo, do not ask.** A finger slips. An action that can be taken back is done at once, and the notice that says so
    carries Undo (R12). Only what cannot be undone asks first.
-6. **Nothing shrinks.** The text sizes are the ones of the wide window, a field steps up to 16px on a coarse pointer so
-   iOS WKWebView and Safari never zoom on focus, and every control and row is at least 44px at every density.
+6. **Nothing shrinks.** The text is never smaller than on the wide window. What a finger reads and presses steps up
+   on a coarse pointer: a row and a field are 16px (a field so that iOS WKWebView and Safari never zoom on focus), the
+   line under a row's title and the label over a group are 14px, and every control and row is at least 44px at every
+   density.
 7. **Controls stay where they are.** A control that is on every page, or in every state of a page, never changes place:
    the bar at the foot and its plus, the tools of the bar at the head, a two-state switch (it stays where it is in both
    states), the checkbox and the menu of a row. A tool that one view lacks leaves its place empty; it does not shift the
@@ -67,6 +69,7 @@ height is what the person sees (`--app-height`), measured by the frame itself: s
 |---|---|---|
 | Controls and rows | At least 44px tall with a coarse pointer, at every density. A density that asks for more gets more | `--touch-target`, `TOUCH_TARGET`, `theme.css` |
 | Fields | 44px tall and 16px text with a coarse pointer (`FIELD_HEIGHT`, `pointer-coarse:text-base`), so heights stay uniform and iOS WKWebView/Safari never zooms on focus while desktop windows keep 14px | `FIELD_HEIGHT`, `FIELD_TEXT`, `Input`, `Textarea`, `Select`, `SearchableSelect`, `Combobox`, `ChipsInput`, `CommandPalette`, `RichTextField`, date fields |
+| Rows | 16px text with a coarse pointer, 14px for the line under the title, the fact at the end and the label over a group; a window with a mouse keeps 14px, 13px and 12px | `ItemRow`, `SettingRow`, `Disclosure`, `Heading size="label"` |
 | Press | Instant touchdown response on every control and row using opaque pressed tokens (`accent-active`, `accent-mark-active`, `destructive-active`), `touch-action: manipulation` and `-webkit-touch-callout: none` | `theme.css`, `theme-engine.ts`, all primitives/components/layout/assemblies |
 | Edge swipe | `NavPages` leading-edge swipe and `SheetPile` swipe track the finger 1:1, fire a `detent` at threshold, and settle smoothly on the calm spring if cancelled | `NavPages`, `SheetPile`, `useSwipePages`, `ItemRow swipe` |
 | Active tab | Tapping the already-active tab calls `onReselect` and scrolls the active content view back to the top, smoothly when motion is on | `AppShell`, `BottomTabs`, `ToolbarTabs`, `PillBar` |
@@ -93,8 +96,8 @@ Measured on a phone 390px wide, at normal density (the showcase, in the browser'
 |---|---|
 | Title bar | 60px (a 44px control and 8px above and below) |
 | Bottom bar | 49px (48px and its line); the label of a tab is 12px, under a 16px icon |
-| A row of one line | 44px |
-| A row of two lines | 50px (14px title, 13px line under it) |
+| A row of one line | 44px (16px text) |
+| A row of two lines | 56px (16px title, 14px line under it) |
 | A button, a field, a segment | 44px; the text of a field is 16px |
 | Status strip (`footer`) | 44px |
 
@@ -143,6 +146,10 @@ One place for the views on one screen: never tabs at the foot and a drawer that 
 
 The bar at the head:
 
+- A view reached from the tabs at the foot needs no bar: its name is the page's title, large, at the head of the
+  content (`Heading size="page"`), with one tool beside it at most. The tabs already say where the user is, and a bar
+  that repeats the app's name there reads as a window's title bar on a phone. Keep the bar for a page inside a place,
+  where it carries the way back.
 - The app and the place first (`ToolbarBrand page`): on a narrow bar the name gives way and the place stays.
 - Then at most three actions, the solid one last. More than that goes in one menu.
 - An action whose icon nobody would guess keeps its word (`keepWord`) or goes in the menu. The way back in a bar of
@@ -159,6 +166,11 @@ Actions:
 
 Lists and rows:
 
+- One margin for the whole page. A list that stands in the page itself, not in a card or a sidebar, takes `flush`
+  (`ItemList flush`): its words start on the line of the title and the text around it, and the fill of a pressed or
+  chosen row reaches 12px past that line at each side.
+- A list is rows on the page, not a card with rows in it, and never small cards one inside another. Keep a card for
+  the one thing on the screen that stands apart (a balance, a plan).
 - A row is two lines at most: a title cut with an ellipsis, a line under it, one fact at the end.
 - The details under a title are one line. What does not fit is cut from the end, whole, and counted («+2»); it never
   wraps onto a second line and never pushes out the first detail (`OverflowList`). The row's page shows them all.
