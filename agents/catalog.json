@@ -114,7 +114,33 @@
   "supplement",
   "tip",
   "trophy",
-  "cutlery"
+  "cutlery",
+  "home",
+  "journal",
+  "stats",
+  "trend",
+  "cart",
+  "share",
+  "camera",
+  "image",
+  "crop",
+  "favorite",
+  "love",
+  "target",
+  "addDate",
+  "addUser",
+  "lock",
+  "location",
+  "payment",
+  "security",
+  "show",
+  "hide",
+  "offline",
+  "skip",
+  "swap",
+  "bug",
+  "help",
+  "meal"
  ],
  "entries": [
   {
@@ -3332,7 +3358,7 @@
        "props": [
         {
          "name": "name",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | (string & {}) | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | (string & {}) | \"graph\" | \"layout\" | \"security\" | \"fo…",
          "required": true
         },
         {
@@ -4707,7 +4733,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | (string & {}) | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | (string & {}) | \"graph\" | \"layout\" | \"security\" | \"fo…",
          "doc": "One of Sigrid's icons, drawn in the box while the picture loads and when it fails. Without it the box is empty, at the same size."
         },
         {
@@ -6820,7 +6846,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
          "doc": "Its icon, by one of Sigrid's names; without one the row keeps the empty slot (R6)."
         },
         {
@@ -6857,7 +6883,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
          "doc": "Its icon, by one of Sigrid's names; without one the row keeps the empty slot (R6)."
         },
         {
@@ -6912,7 +6938,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…"
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …"
         },
         {
          "name": "disabled",
@@ -8908,7 +8934,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
          "required": true,
          "doc": "Icon name from Sigrid's icon set (`delete`, `archive`, `check`…)."
         },
@@ -9302,7 +9328,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
          "doc": "The icon before the title: one of Sigrid's names. `key` by default."
         },
         {
@@ -10042,7 +10068,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
          "doc": "An icon that tells what kind of request it is; none for most."
         }
        ]
@@ -10964,7 +10990,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
          "doc": "Optional Sigrid icon before the label."
         },
         {
@@ -12930,7 +12956,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
          "doc": "One of Sigrid's icons, drawn while the logo loads, or in its place."
         }
        ]
@@ -16450,12 +16476,12 @@
         },
         {
          "name": "leftIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
          "doc": "The icons of the two buttons. Default the two arrows."
         },
         {
          "name": "rightIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…"
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …"
         },
         {
          "name": "layout",
@@ -16864,12 +16890,12 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | (string & {}) | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | (string & {}) | \"graph\" | \"layout\" | \"security\" | \"fo…",
          "doc": "A meaning of Sigrid's icons (`folder`, `file`…); a name Sigrid does not draw is an empty slot. In a tree where some rows have one, a row without keeps an empty slot (R6)."
         },
         {
          "name": "openIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | (string & {}) | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | (string & {}) | \"graph\" | \"layout\" | \"security\" | \"fo…",
          "doc": "The icon of a branch while it is open (`folderOpen` for a `folder`). Absent: `icon`, open or closed."
         },
         {
@@ -17413,7 +17439,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…"
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …"
         },
         {
          "name": "color",
@@ -18229,7 +18255,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…"
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …"
         },
         {
          "name": "size",
@@ -18868,7 +18894,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
          "doc": "One of Sigrid's icons before the name."
         },
         {
@@ -18918,7 +18944,7 @@
         },
         {
          "name": "actionIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"key\" | \"graph\" | \"layout\" | \"focus\" | \"bold\" | \"colors\" | \"date\" | \"copy\" | \"labe…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
          "doc": "The icon of that button, one of Sigrid's. Default `play`."
         },
         {

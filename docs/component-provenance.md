@@ -21,7 +21,7 @@ The register covers the source and Git history available from [`f09a717`](https:
 The [SVG collection](../src/internal/SigridIcons/) also includes 29 Sigrid originals. Eight were drawn for the collection:
 `rotate-left`, `rotate-right`, `weight`, `workout`, `supplement`, `tip`, `trophy` and `cutlery`.
 
-The [React glyph module](../src/internal/SigridIcons/index.tsx) uses these 90 upstream glyphs. The
+The [React glyph module](../src/internal/SigridIcons/index.tsx) uses these 115 upstream glyphs. The
 [public icon map](../src/icons.tsx) lists the meanings currently available through `Icon`.
 
 | First glyph | Original glyphs |
@@ -30,6 +30,7 @@ The [React glyph module](../src/internal/SigridIcons/index.tsx) uses these 90 up
 | `Database` | `Database`, `Dislike`, `Dots`, `Download`, `ExternalLink`, `File`, `FileText`, `Film`, `Filter`, `Folder`, `FolderPlus`, `GitBranch`, `Globe`, `GripVertical`, `Inbox`, `InfoCircle`, `Key`, `Label`, `LayersThree`, `Layout`, `Like`, `Link` |
 | `List` | `List`, `ListCheck`, `ListNumber`, `Logout`, `Mail`, `Maximize`, `Microphone`, `Minus`, `Moon`, `Package`, `Paint`, `PanelLeft`, `PanelLeftClose`, `PanelLeftOpen`, `PanelRight`, `Paperclip`, `Pause`, `Pencil`, `Pin`, `Play`, `Plus`, `Printer` |
 | `Redo` | `Redo`, `Refresh`, `Search`, `Send`, `Square`, `Stop`, `Sun`, `Swatches`, `Terminal`, `TextAlignLeft`, `Trash`, `TypeBold`, `TypeItalic`, `TypeText`, `TypeUnderline`, `Undo`, `Upload`, `User`, `Users`, `Video`, `X`, `XCircle`, `Zap` |
+| `ArrowLeftRight` (added 2026-12-05) | `ArrowLeftRight`, `BookOpen`, `Bowl`, `Bug`, `CalendarPlus`, `Camera`, `Cart`, `ChartBar`, `ChartLine`, `CloudOff`, `CreditCard`, `Crop`, `Eye`, `EyeOff`, `Heart`, `Home`, `Image`, `Lock`, `MapPin`, `Question`, `Share`, `Shield`, `SkipForward`, `Star`, `UserPlus` |
 
 | Original MynaUI shape | Sigrid variant | Adaptation |
 |---|---|---|
