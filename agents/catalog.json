@@ -14869,7 +14869,7 @@
     },
     {
      "file": "src/assemblies/prompt-input.tsx",
-     "about": "The field a message of a conversation is written in: a text box that grows with what is typed, up to eight lines,\nthen scrolls; under it a row with the app's own tools at the start (attach a file, choose a model) and, at the end,\nthe one button that sends. While an answer is being written (`busy`) that same button, in the same place, stops it:\nthe control never moves (R14). Enter sends and Shift+Enter makes a new line; with a finger Enter makes a new line,\nas a phone's keyboard does, and the button sends. An empty message is not sent.\nA field with a second way to send (`onSubmitNow`: a note that is applied at once instead of waiting its turn) sends\nthat way with Ctrl+Enter, Cmd+Enter on a Mac; the app shows the same action as a quiet button among its `tools`.\nForm: one field (`lib/field.ts`): the border of a field around the text and its row, and the focus ring on that\nborder while the text has the focus. The send button is the solid action: on a chat screen it is the one primary\n(R3); the stop button is `outline`.",
+     "about": "The field a message of a conversation is written in: a text box that grows with what is typed, up to eight lines,\nthen scrolls; under it a row with the app's own tools at the start (attach a file, choose a model) and, at the end,\nthe one button that sends. While an answer is being written (`busy`) that same button, in the same place, stops it:\nthe control never moves (R14). Enter sends and Shift+Enter makes a new line; with a finger Enter makes a new line,\nas a phone's keyboard does, and the button sends. An empty message is not sent, nor a text that is only shown\n(`readOnly`).\nA field with a second way to send (`onSubmitNow`: a note that is applied at once instead of waiting its turn) sends\nthat way with Ctrl+Enter, Cmd+Enter on a Mac; the app shows the same action as a quiet button among its `tools`.\nA field where text is written as lines (`enter=\"newline\"`, a capture box that takes one thing a line): Enter makes a\nnew line everywhere, with Shift or not, and only Ctrl+Enter (Cmd+Enter) sends; with `onSubmitNow`,\nCtrl+Shift+Enter (Cmd+Shift+Enter) sends the second way. In both forms a key held down sends once, and a\ncomposition in progress keeps Enter for itself.\nMarks (`marks`): the pieces of the text the app recognized while it is written (a date, a place, a name), coloured\nunder the words. A text box cannot colour part of its text, so the box is made transparent over a mirror of it: the\nsame text in the same font, padding, line height and wrapping, which draws each piece on the soft ground of its\ncolour with the ink that reads on it, and scrolls with the box. The caret, the selection and every key stay the\nbox's own; the mirror is hidden from screen readers and from the pointer. Without marks there is no mirror.\nForm: one field (`lib/field.ts`): the border of a field around the text and its row, and the focus ring on that\nborder while the text has the focus. The send button is the solid action: on a chat screen it is the one primary\n(R3); the stop button is `outline`.",
      "components": [
       {
        "name": "PromptInput",
@@ -14893,12 +14893,22 @@
          "name": "onSubmit",
          "type": "(text: string) => void",
          "required": true,
-         "doc": "A message was sent: its text, without the blanks around it. Never called with an empty one, nor while `busy`."
+         "doc": "A message was sent: its text, without the blanks around it. Never called with an empty one, nor while `busy` or `readOnly`."
         },
         {
          "name": "onSubmitNow",
          "type": "((text: string) => void)",
-         "doc": "The second way to send, with Ctrl+Enter (Cmd+Enter on a Mac): the same text, for an app where a message either waits its turn (`onSubmit`) or is applied at once. Never called with an empty one, nor while `busy`. Absent: the keys send as Enter does."
+         "doc": "The second way to send, with Ctrl+Enter (Cmd+Enter on a Mac), or Ctrl+Shift+Enter (Cmd+Shift+Enter) when `enter=\"newline\"`: the same text, for an app where a message either waits its turn (`onSubmit`) or is applied at once. Never called with an empty one, nor while `busy` or `readOnly`. Absent: those keys do what Enter does, and with `enter=\"newline\"` they send with `onSubmit`."
+        },
+        {
+         "name": "enter",
+         "type": "\"send\" | \"newline\"",
+         "doc": "What Enter does. `send` (at first): Enter sends and Shift+Enter makes a new line. `newline`, for a field where text is written as lines: Enter makes a new line, with Shift or not and with a finger too, and Ctrl+Enter (Cmd+Enter on a Mac) sends."
+        },
+        {
+         "name": "marks",
+         "type": "readonly PromptInputMark[]",
+         "doc": "The pieces of the text the app recognized, coloured under the words as they are written. A mark that does not fit the text as it is now (out of it, as one left from an older text, empty, or over the one before it) is skipped. Give a list, even an empty one, for as long as the field may have marks: the text box then stays the same element (with the focus and the caret) when the first piece is recognized. Absent: the plain field, with no mirror."
         },
         {
          "name": "sendLabel",
@@ -14920,9 +14930,19 @@
          "type": "boolean"
         },
         {
+         "name": "readOnly",
+         "type": "boolean",
+         "doc": "The text can be read, selected and copied, but not changed, and it is not sent: the button that sends is off."
+        },
+        {
          "name": "label",
          "type": "string",
          "doc": "The name of the field for screen readers. Absent: the toolkit's word («Message»)."
+        },
+        {
+         "name": "describedBy",
+         "type": "string",
+         "doc": "The `id` of what describes the field (a line of help, the keys that send): read after its name."
         },
         {
          "name": "placeholder",
@@ -14961,6 +14981,29 @@
         {
          "name": "className",
          "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "PromptInputMark",
+       "doc": "A piece of the text the app recognized, coloured under its words (`marks` of `PromptInput`): from `start` to `end`, `end` not included, counted as JavaScript counts a string (UTF-16 units, as `slice` and the caret count them).",
+       "fields": [
+        {
+         "name": "start",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "end",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "A tint by its name (`blue`, `amber`…, `HUE_NAMES`), a colour of the palette (`COLORS`) or any other `#rrggbb`: drawn as its soft ground with the ink that reads on it. Absent, or not a colour: the accent's soft ground and ink."
         }
        ]
       }
