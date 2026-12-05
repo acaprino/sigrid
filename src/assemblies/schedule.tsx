@@ -13,6 +13,15 @@
 //   `timelineDays` dates from it. A bar is dragged to another date or row (`onEventMove`).
 // - Narrow frames (< 640px) adapt without horizontal squeezing: Month pairs a compact dot grid with the chosen day's
 //   event list; Week pairs an interactive 7-day strip with the chosen day's hourly timeline.
+// - With `onNavigate` the Today button and the two arrows tell the app which way to go and leave the date to it: for
+//   an app whose periods and events come from a server, page by page, and which answers with the date it loaded.
+// - With `unscheduled` a tray under the view, in every view, holds the events that have no date yet. They are dragged
+//   onto a date or an hourly slot (`onEventMove`), and with `onEventUnschedule` a dated event dropped on the tray
+//   loses its date.
+// - With `onEventDoneChange` the events have a checkbox that marks them done, beside their button and never inside
+//   it: in Month, Agenda, Timeline, the compact day list, the all-day band of Week and Day, and the tray. The hourly
+//   blocks of Week and Day have none.
+// - Timeline bars show the event's `meta` after its title, as Month's lists and Agenda do, and say it in their name.
 import * as React from 'react'
 import { Icon } from '../icons'
 import { COARSE, NARROW, useMedia } from '../internal/media'
@@ -23,6 +32,7 @@ import { useWords } from '../words'
 import {
   monthWeeks,
   normalizeScheduleEvent,
+  placeAtTime,
   resizeEventEnd,
   shiftDateByView,
   shiftEventToDate,
@@ -46,7 +56,10 @@ import {
   type ScheduleTimeBlockProps,
 } from './schedule-events'
 import { TimelineView } from './schedule-timeline'
-import { AgendaView, MonthView, TimeGridView } from './schedule-views'
+import { AgendaView, MonthView, TimeGridView, UnscheduledTray } from './schedule-views'
+
+/** A step of the Today button and the two arrows of the header, for `Schedule.onNavigate`. */
+export type ScheduleStep = 'previous' | 'today' | 'next'
 
 const DEFAULT_VIEWS: readonly ScheduleView[] = ['month', 'week', 'day', 'agenda']
 const DEFAULT_VIEWS_WITH_ROWS: readonly ScheduleView[] = [...DEFAULT_VIEWS, 'timeline']
@@ -83,6 +96,13 @@ export type ScheduleProps<T extends ScheduleEvent = ScheduleEvent> = {
   defaultDate?: string | undefined
   /** Called when navigating to another date or period. */
   onDateChange?: ((date: string) => void) | undefined
+  /**
+   * Navigation as an intent: when given, the Today button and the two arrows call it with their step and do not
+   * change the date themselves (neither the inner date nor `onDateChange`); the app answers with another `date`, for
+   * example once it has loaded that period from its server. A press on a day, the compact strip and everything else
+   * still change the date as without it. Absent: the buttons move the date by the period of the view.
+   */
+  onNavigate?: ((step: ScheduleStep) => void) | undefined
   /** Override for today's date (`YYYY-MM-DD`), useful for fixed snapshots and tests. */
   today?: string | undefined
   /** Override for the current time in minutes from midnight (`0..1439`). Absent: live local clock. */
@@ -100,6 +120,34 @@ export type ScheduleProps<T extends ScheduleEvent = ScheduleEvent> = {
    * the id of the row it was dropped on, `null` on the row of events that name none; it is absent in the other views.
    */
   onEventMove?: ((event: T, next: { start: string; end: string; allDay: boolean; row?: string | null | undefined }) => void) | undefined
+  /**
+   * Events that have no date yet, shown in a tray under the view in every view, in the order given; their `start` and
+   * `end` are not read (the type still asks for a `start`: `''` will do). Each is drawn as an event row and selected
+   * with `onEventSelect`. With `onEventMove`, on a wide screen without touch, one is dragged onto a date of Month or
+   * Timeline view or of the all-day band (`{ start: date, end: date, allDay: true }`, with `row` in Timeline), or onto
+   * an hourly slot of Week or Day (`start` at the slot, `end` 60 minutes later and at midnight at the latest,
+   * `allDay: false`). Given, even empty, the tray is drawn; absent, there is none.
+   */
+  unscheduled?: readonly T[] | undefined
+  /** Name of the tray of `unscheduled` events. Absent: «No date» (`words.schedule.unscheduled`). */
+  unscheduledLabel?: string | undefined
+  /**
+   * Called when a dated event is dragged onto the tray of `unscheduled` events, to take its date away. When given, the
+   * tray is a drop target (where events are dragged: with `onEventMove`, on a wide screen without touch); an event of
+   * the tray dropped back on it does nothing.
+   */
+  onEventUnschedule?: ((event: T) => void) | undefined
+  /**
+   * Called when the person ticks the checkbox of an event, with the event and its new state (checked when
+   * `event.done`). When given, the events the toolkit draws have that checkbox before their title, beside their button
+   * and never inside it, named «Complete …» (`words.schedule.complete`); ticking it calls only this, it neither
+   * selects the event nor starts a drag. It is drawn on Month chips and bars, in the compact day list and the
+   * `+N more` list, on Agenda rows and bars, on Timeline bars (not on a bar too narrow for its title, which keeps only
+   * its dot), on the bars of the all-day band of Week and Day, and in the tray of `unscheduled` events. The hourly
+   * blocks of Week and Day do not draw it: a block can be a quarter hour tall and a share of a day column wide, with
+   * no room beside its title. Events drawn by `renderEvent` draw what the app gives. Absent: no checkbox anywhere.
+   */
+  onEventDoneChange?: ((event: T, done: boolean) => void) | undefined
   /** Called when a timed event's bottom edge is dragged or resized with ArrowUp/ArrowDown. */
   onEventResize?: ((event: T, next: { start: string; end: string }) => void) | undefined
   /** Optional custom event renderer receiving the default Sigrid event component and layout context. */
@@ -159,6 +207,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
   date: dateProp,
   defaultDate,
   onDateChange,
+  onNavigate,
   today: todayProp,
   nowMinutes: nowProp,
   selectedEventId,
@@ -167,6 +216,10 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
   onSlotSelect,
   onEventMove,
   onEventResize,
+  unscheduled,
+  unscheduledLabel,
+  onEventUnschedule,
+  onEventDoneChange,
   renderEvent,
   actions,
   weekStart = 1,
@@ -221,6 +274,15 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
     onDateChange?.(next)
   }, [dateProp, onDateChange])
 
+  // The header's buttons: a step told to the app when it pages its own periods, else a new date here.
+  const navigate = (step: ScheduleStep) => {
+    if (onNavigate) {
+      onNavigate(step)
+      return
+    }
+    setDate(step === 'today' ? today : shiftDateByView(anchor, view, step === 'next' ? 1 : -1, agendaDays, timelineDays))
+  }
+
   const fmt = React.useMemo(() => makeScheduleFormatters(locale), [locale])
   const title = React.useMemo(
     () => fmt.formatPeriodTitle(anchor, view, weekStart, agendaDays, timelineDays),
@@ -228,6 +290,8 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
   )
 
   const eventById = React.useMemo(() => new Map(events.map((e) => [e.id, e])), [events])
+  // The events without a date, looked up first by every drop: they have no start to shift.
+  const unscheduledById = React.useMemo(() => new Map((unscheduled ?? []).map((e) => [e.id, e])), [unscheduled])
   const canDrag = Boolean(onEventMove) && !compact && !coarse
   const canResize = Boolean(onEventResize) && !compact && !coarse
 
@@ -252,24 +316,39 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
 
   const handleDropOnRow = React.useCallback((eventId: string, targetDate: string, row: string | null) => {
     if (!onEventMove) return
+    const undated = unscheduledById.get(eventId)
+    if (undated) {
+      onEventMove(undated, { start: targetDate, end: targetDate, allDay: true, row })
+      return
+    }
     const event = eventById.get(eventId)
     if (!event) return
     const norm = normalizeScheduleEvent(event)
     const next = shiftEventToDate(event, targetDate)
     onEventMove(event, { ...next, allDay: norm?.allDay ?? true, row })
-  }, [onEventMove, eventById])
+  }, [onEventMove, eventById, unscheduledById])
 
   const handleDropOnDate = React.useCallback((eventId: string, targetDate: string) => {
     if (!onEventMove) return
+    const undated = unscheduledById.get(eventId)
+    if (undated) {
+      onEventMove(undated, { start: targetDate, end: targetDate, allDay: true })
+      return
+    }
     const event = eventById.get(eventId)
     if (!event) return
     const norm = normalizeScheduleEvent(event)
     const next = shiftEventToDate(event, targetDate)
     onEventMove(event, { ...next, allDay: norm?.allDay ?? true })
-  }, [onEventMove, eventById])
+  }, [onEventMove, eventById, unscheduledById])
 
   const handleDropTimed = React.useCallback((eventId: string, targetDate: string, minutes: number) => {
     if (!onEventMove) return
+    const undated = unscheduledById.get(eventId)
+    if (undated) {
+      onEventMove(undated, { ...placeAtTime(targetDate, minutes), allDay: false })
+      return
+    }
     const event = eventById.get(eventId)
     if (!event) return
     const norm = normalizeScheduleEvent(event)
@@ -280,10 +359,15 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
     }
     const next = shiftEventToDate(event, targetDate, minutes)
     onEventMove(event, { ...next, allDay: false })
-  }, [onEventMove, eventById])
+  }, [onEventMove, eventById, unscheduledById])
 
   const handleDropAllDay = React.useCallback((eventId: string, targetDate: string) => {
     if (!onEventMove) return
+    const undated = unscheduledById.get(eventId)
+    if (undated) {
+      onEventMove(undated, { start: targetDate, end: targetDate, allDay: true })
+      return
+    }
     const event = eventById.get(eventId)
     if (!event) return
     const norm = normalizeScheduleEvent(event)
@@ -293,7 +377,14 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
       return
     }
     onEventMove(event, { start: targetDate, end: targetDate, allDay: true })
-  }, [onEventMove, eventById])
+  }, [onEventMove, eventById, unscheduledById])
+
+  // A dated event dropped on the tray loses its date; one of the tray's own dropped back on it changes nothing.
+  const handleDropUnschedule = React.useCallback((eventId: string) => {
+    if (!onEventUnschedule || unscheduledById.has(eventId)) return
+    const event = eventById.get(eventId)
+    if (event) onEventUnschedule(event)
+  }, [onEventUnschedule, eventById, unscheduledById])
 
   const handleResizeCommit = React.useCallback((event: T, newEndMinutes: number) => {
     if (!onEventResize) return
@@ -328,7 +419,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
       >
         <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
           <div className="flex max-w-full flex-wrap items-center gap-1.5 pointer-coarse:gap-2">
-            <Button size="sm" variant="outline" className="h-auto min-h-(--control-sm) max-w-full whitespace-normal wrap-anywhere" onClick={() => setDate(today)}>
+            <Button size="sm" variant="outline" className="h-auto min-h-(--control-sm) max-w-full whitespace-normal wrap-anywhere" onClick={() => navigate('today')}>
               {words.today}
             </Button>
             <div className="inline-flex items-center">
@@ -337,7 +428,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
                 variant="ghost"
                 aria-label={words.previous}
                 className="pointer-coarse:min-w-(--touch-target)"
-                onClick={() => setDate(shiftDateByView(anchor, view, -1, agendaDays, timelineDays))}
+                onClick={() => navigate('previous')}
               >
                 <Icon name="back" className="size-4 rtl:rotate-180" />
               </Button>
@@ -346,7 +437,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
                 variant="ghost"
                 aria-label={words.next}
                 className="pointer-coarse:min-w-(--touch-target)"
-                onClick={() => setDate(shiftDateByView(anchor, view, 1, agendaDays, timelineDays))}
+                onClick={() => navigate('next')}
               >
                 <Icon name="chevron" className="size-4 rtl:rotate-180" />
               </Button>
@@ -405,6 +496,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
           onDayPress={handleDayPress}
           onSlotSelect={onSlotSelect}
           onDropOnDate={handleDropOnDate}
+          onEventDoneChange={onEventDoneChange}
           renderEvent={renderEvent}
         />
       ) : null}
@@ -434,6 +526,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
           onDropTimed={handleDropTimed}
           onDropAllDay={handleDropAllDay}
           onResizeCommit={onEventResize ? handleResizeCommit : undefined}
+          onEventDoneChange={onEventDoneChange}
           renderEvent={renderEvent}
         />
       ) : null}
@@ -449,6 +542,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
           words={words}
           onEventSelect={onEventSelect}
           onDayPress={handleDayPress}
+          onEventDoneChange={onEventDoneChange}
           renderEvent={renderEvent}
         />
       ) : null}
@@ -473,7 +567,21 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
           onDayPress={onDaySelect || activeViews.includes('day') ? handleTimelineDayPress : undefined}
           onSlotSelect={onSlotSelect}
           onDropOnRow={handleDropOnRow}
+          onEventDoneChange={onEventDoneChange}
           renderEvent={renderEvent}
+        />
+      ) : null}
+
+      {unscheduled ? (
+        <UnscheduledTray
+          label={unscheduledLabel ?? words.unscheduled}
+          events={unscheduled}
+          selectedEventId={selectedEventId}
+          compact={compact}
+          canDrag={canDrag}
+          onEventSelect={onEventSelect}
+          onEventDoneChange={onEventDoneChange}
+          onDropEvent={onEventUnschedule ? handleDropUnschedule : undefined}
         />
       ) : null}
     </section>

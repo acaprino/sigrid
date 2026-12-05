@@ -7,6 +7,8 @@
 // - Bars sit on half-day columns: an event that ends in the morning and one that starts in the afternoon of the same
 //   day share one lane, and events that overlap on a row stack in lanes that make the row taller. A bar too narrow
 //   for its title keeps only its dot, and says its title in a hint.
+// - A bar shows the event's `meta` after its title, quieter, in the room the title leaves; its name says both.
+// - With `onEventDoneChange` a bar has the done checkbox at its start, but not a bar too narrow for its title.
 // - Rows that share a `group` are listed under its heading. Events that name no row go on one trailing row.
 // - A click on an empty cell reports its date and row (`onSlotSelect`); on a wide screen without touch a bar is
 //   dragged to another date or row (`onEventMove`).
@@ -74,6 +76,7 @@ export type TimelineViewProps<T extends ScheduleEvent> = {
   onDayPress?: ((date: string) => void) | undefined
   onSlotSelect?: ((slot: ScheduleSlot) => void) | undefined
   onDropOnRow: (eventId: string, date: string, row: string | null) => void
+  onEventDoneChange?: ((event: T, done: boolean) => void) | undefined
   renderEvent?: ((event: T, context: ScheduleRenderContext<T>) => React.ReactNode) | undefined
 }
 
@@ -113,6 +116,7 @@ export function TimelineView<T extends ScheduleEvent>({
   onDayPress,
   onSlotSelect,
   onDropOnRow,
+  onEventDoneChange,
   renderEvent,
 }: TimelineViewProps<T>) {
   const scrollRef = React.useRef<HTMLDivElement>(null)
@@ -361,10 +365,13 @@ export function TimelineView<T extends ScheduleEvent>({
                         >
                           {item.placements.map((placement) => {
                             const selected = placement.event.id === selectedEventId
+                            const { title, meta } = placement.event
+                            const name = meta ? words.titleWithMeta(title, meta) : title
                             const defaultNode = (
                               <ScheduleSpanBar
-                                title={placement.event.title}
-                                aria-label={placement.event.title}
+                                title={title}
+                                meta={meta}
+                                aria-label={name}
                                 markWhenNarrow
                                 color={placement.event.color}
                                 tone={placement.event.tone}
@@ -372,6 +379,7 @@ export function TimelineView<T extends ScheduleEvent>({
                                 selected={selected}
                                 continuesBefore={placement.continuesBefore}
                                 continuesAfter={placement.continuesAfter}
+                                onDoneChange={onEventDoneChange ? (done) => onEventDoneChange(placement.event, done) : undefined}
                                 draggable={canDrag}
                                 onDragStart={(e) => startScheduleDrag(e, placement.event, canDrag)}
                                 onDragEnd={() => setDropCell(null)}
@@ -404,7 +412,7 @@ export function TimelineView<T extends ScheduleEvent>({
                             )
                             // A bar a day wide or less may keep only its dot: its title is then a hint.
                             return placement.halves <= 2 ? (
-                              <Tooltip key={placement.event.id} label={placement.event.title} side="top">
+                              <Tooltip key={placement.event.id} label={name} side="top">
                                 {bar}
                               </Tooltip>
                             ) : bar

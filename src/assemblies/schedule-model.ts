@@ -802,6 +802,18 @@ export function shiftEventToDate(
 }
 
 /**
+ * The `{ start, end }` of an event that had no date, put on `targetDate` at `targetMinutes` (an hourly slot): as long
+ * as a timed event without an end (60 minutes), and ending at midnight at the latest.
+ */
+export function placeAtTime(targetDate: string, targetMinutes: number): { start: string; end: string } {
+  const startMin = Math.max(0, Math.min(DAY_MINUTES - 1, Math.round(targetMinutes)))
+  return {
+    start: `${targetDate}T${formatMinutes(startMin)}`,
+    end: `${targetDate}T${formatMinutes(Math.min(DAY_MINUTES, startMin + DEFAULT_TIMED_DURATION))}`,
+  }
+}
+
+/**
  * Computes new `{ start, end }` ISO strings when resizing the end of a single-day timed event.
  */
 export function resizeEventEnd(

@@ -21,7 +21,7 @@ export { CONVERSATION_NEAR_PX, Conversation, type ConversationProps } from './as
 export { BaseColorChoice, ChoiceCard, ChoiceCards, ChoiceGroup, ChoicePreview, DensityChoice, MOTION_SPEED_STEPS, MotionChoice, PaletteComboChoice, PaletteStrip, SoundChoice, ThemeCatalogChoice, TonePresetChoice, TonePreview, radioArrows, type BaseColorText, type ChoiceText, type DensityText, type MotionChoiceText, type MotionSpeedStep, type PaletteComboText, type SoundChoiceText, type ThemeCatalogText, type TonePresetText } from './assemblies/LookSettings'
 export { PromptInput, type PromptInputProps } from './assemblies/prompt-input'
 export { applyKeptMotion, useKeptMotion, useMotionCommands, type KeptMotion, type KeptMotionOptions } from './assemblies/motion-commands'
-export { useKeptSound, type KeptSound } from './assemblies/kept-sound'
+export { useKeptSound, type KeptSound, type KeptSoundOptions } from './assemblies/kept-sound'
 export { DEFAULT_SOUND_SETTINGS_TEXT, SoundSettings, type SoundSettingsProps, type SoundSettingsText } from './assemblies/sound-settings'
 export { applyKeptScheme, useSchemeCommands, type SchemeChoice, type SchemeCommandsOptions, type SchemeState } from './assemblies/scheme-commands'
 export {
@@ -75,6 +75,7 @@ export {
   type ScheduleRenderContext,
   type ScheduleSlot,
   type ScheduleSpanBarProps,
+  type ScheduleStep,
   type ScheduleTimeBlockProps,
 } from './assemblies/schedule'
 export { SWIPE_DISTANCE_PX, SWIPE_FLICK, SwipeDeck, type SwipeDeckLayout, type SwipeDeckProps, type SwipeDirection } from './assemblies/swipe-deck'

@@ -382,7 +382,8 @@ coupling to notices or platform APIs:
   closes it, so return the same instance on every call.
   In your Look settings, use `SoundSettings` and `useKeptSound(storageKey)` from `@acaprino/sigrid/assemblies` to let people
   audition sounds, set the volume and configure each event. Pass the kept value to both `<SoundSettings value={sound} onChange={setSound} text={text} />`
-  and `<InteractionSound {...sound} />`. The [settings example](agents/examples/settings.tsx) runs at `/settings.html`
+  and `<InteractionSound {...sound} />`. Sound is off until the person turns it on; an app that wants it on from the start
+  passes `useKeptSound(storageKey, { defaultEnabled: true })`, and a choice the person made is kept either way. The [settings example](agents/examples/settings.tsx) runs at `/settings.html`
   when the showcase is running (`npm run showcase`). Each component demo in the catalog also has a **Sound settings**
   panel. The panel keeps settings for that demo and lets you audition each assignment or try it on the live controls.
   To use recordings in an app, pass the same `samples` map to `InteractionSound` and `SoundSettings`. Its seven
@@ -664,7 +665,10 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   `time` the passage spoken now is marked and kept in sight, and with `onSeek` each stamp goes there. `Dictation`
   shows the words as they are spoken (`text` settled, `interim` still changing), with the microphone, the voice as a
   wave (`levels`) and the time (`elapsed`); `useDictation()` gives it the browser's microphone and speech recognition,
-  and an app with its own transcription passes the same props. `Waveform` (`/primitives`) is the wave on its own.
+  and an app with its own transcription passes the same props. Such an app passes `busy` («Transcribing…») while it
+  still works on the words after the stop: the heading says so and the button keeps its place, busy and not pressable.
+  With `autoFocus` the button takes the focus when the card appears, for a card that replaces the control that started
+  it. `Waveform` (`/primitives`) is the wave on its own.
 
 ```tsx
 const player = useRef<AudioPlayerHandle>(null)
