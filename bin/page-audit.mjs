@@ -67,6 +67,8 @@ export function auditPage(options) {
   //   styles                 the part, or what it holds directly, is sized or coloured from the data it shows
   //   faint                  what is inside is dimmed while it is out of the question (a node of a graph that waits)
   //   small                  a mark as large as its datum (a cell of a heatmap, an hour of a schedule)
+  //   mirrored               a text box whose own text is transparent over a mirror that draws it (a `PromptInput`
+  //                          with marks): only its caret is drawn, so its text has no contrast to measure
   const OWN_PARTS = {
     'sheet-pile-title': { sizes: [17] },
     'sheet-pile-head': { radii: [22] },
@@ -85,6 +87,7 @@ export function auditPage(options) {
     'heatmap-cell': { small: true },
     'schedule-span-bar': { small: true },
     'schedule-time-block-trigger': { small: true },
+    'prompt-input-body': { mirrored: true },
   }
   // Where the toolkit itself falls short of its own rule, by a selector around the thing and the rule. An app
   // cannot mend these, so they are found and marked `known`, apart from the app's findings, until the part is mended
@@ -262,7 +265,7 @@ export function auditPage(options) {
       if (on('type-weight') && ![400, 500, 600, headingWeight, ...stepsOf(el, 'weights')].includes(weight)) {
         report('type-weight', el, String(weight), 'A weight off the scale: 400 for text, 500 for what is chosen or named, 600 for a title.')
       }
-      if (on('contrast') && !el.closest(OFF) && !within(el, 'faint')) {
+      if (on('contrast') && !el.closest(OFF) && !within(el, 'faint') && !within(el, 'mirrored')) {
         const ground = groundOf(el, box)
         if (ground) {
           let alpha = 1

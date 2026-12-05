@@ -22,7 +22,7 @@ import { AppShell, BottomTab, BottomTabs, DocumentTab, DocumentTabs, ToolbarTab,
 import { FileMap, Treemap } from '../src/assemblies/Treemap'
 import { Heatmap, type HeatmapDay } from '../src/assemblies/Heatmap'
 import { BarChart, LineChart, PieChart, RadialGauge } from '../src/chart'
-import { AgentSteering, type SteeringNote, type SteeringStep, AuthForm, type AuthMode, CardCarousel, Lightbox, Wizard, AttachmentMarks, Chat, type ChatMessage, CommandPalette, CommandsProvider, Conversation, PromptInput, SwipeDeck, type SwipeDeckLayout, AttachmentViewer, AttachmentsSection, ThemeGallery, ColorMatch, useCommandKey, useCommandPalette, TonePresetChoice, Tree, type AttachmentView, type KeptMotion, type TreeNode } from '../src/assemblies'
+import { AgentSteering, type SteeringNote, type SteeringStep, AuthForm, type AuthMode, CardCarousel, Lightbox, Wizard, AttachmentMarks, Chat, type ChatMessage, CommandPalette, CommandsProvider, Conversation, PromptInput, type PromptInputMark, SwipeDeck, type SwipeDeckLayout, AttachmentViewer, AttachmentsSection, ThemeGallery, ColorMatch, useCommandKey, useCommandPalette, TonePresetChoice, Tree, type AttachmentView, type KeptMotion, type TreeNode } from '../src/assemblies'
 import { GuidelinesView, PhilosophyView, PracticesView } from './guide'
 import { AgentsView } from './agents-guide'
 import { PhoneLayouts } from './phone'
@@ -3217,6 +3217,47 @@ function WholeChat() {
   )
 }
 
+/** What the sample capture box recognizes while it is written: a day (the accent), a time and a person. The app's own reading does this. */
+const CAPTURE_PIECES: { pattern: RegExp; color?: string }[] = [
+  { pattern: /\b(?:today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/gi },
+  { pattern: /\b\d{1,2}(?::\d{2})?\s?(?:am|pm)\b/gi, color: 'amber' },
+  { pattern: /@\w+/g, color: 'teal' },
+]
+
+function captureMarks(text: string): PromptInputMark[] {
+  return CAPTURE_PIECES.flatMap(({ pattern, color }) =>
+    [...text.matchAll(pattern)].map((found) => {
+      const start = found.index ?? 0
+      return { start, end: start + found[0].length, color }
+    }),
+  )
+}
+
+/** `PromptInput` written as lines, one thing a line: Enter makes a new line, Ctrl+Enter adds them, and what is recognized is coloured under the words. */
+function CapturePrompt() {
+  const [draft, setDraft] = React.useState('Call @maya tomorrow at 10am\nBook the room for Friday')
+  const [added, setAdded] = React.useState<string[]>([])
+  const keys = React.useId()
+  return (
+    <div className="flex w-full max-w-2xl flex-col gap-2">
+      <PromptInput
+        value={draft}
+        onValueChange={setDraft}
+        onSubmit={(text) => setAdded(text.split('\n').filter((line) => line.trim() !== ''))}
+        enter="newline"
+        marks={captureMarks(draft)}
+        label="Capture"
+        describedBy={keys}
+        sendLabel="Add"
+        placeholder="One thing a line"
+      />
+      <Text id={keys} variant="caption">
+        Enter starts a new line; Ctrl+Enter (Cmd+Enter on a Mac) adds the lines.{added.length > 0 ? ` Added: ${added.join('; ')}.` : ''}
+      </Text>
+    </div>
+  )
+}
+
 function ChatParts() {
   const [turns, setTurns] = React.useState<Turn[]>([
     { id: 1, from: 'user', text: 'What is late this week?' },
@@ -3240,7 +3281,7 @@ function ChatParts() {
     setBusy(false)
   }
   return (
-    <Section id="chat" title="Chat, Conversation, Message, PromptInput, Suggestions, Reasoning, ToolCall" note="A chat with an assistant: Chat is the whole of it, drawn from the messages the app holds; under it are its parts, for an app that needs another arrangement. The thread follows the latest message while the reader is at its end, and shows a button back to it when the reader goes up. What the user wrote is a quiet block at the end of the row; an answer is plain text on the page, with Markdown, and under it quiet actions that never change place. The field grows with the text up to eight lines; Enter sends and Shift+Enter makes a new line; its one button sends and, while an answer is written, stops it in the same place (R14). Suggestions are quiet chips that fill the field. A reasoning and a tool's call stay behind a row each. Nothing loops: no typing dots, no shimmer, no spinner.">
+    <Section id="chat" title="Chat, Conversation, Message, PromptInput, Suggestions, Reasoning, ToolCall" note="A chat with an assistant: Chat is the whole of it, drawn from the messages the app holds; under it are its parts, for an app that needs another arrangement. The thread follows the latest message while the reader is at its end, and shows a button back to it when the reader goes up. What the user wrote is a quiet block at the end of the row; an answer is plain text on the page, with Markdown, and under it quiet actions that never change place. The field grows with the text up to eight lines; Enter sends and Shift+Enter makes a new line; its one button sends and, while an answer is written, stops it in the same place (R14). A field written as lines makes a new line with Enter and sends with Ctrl+Enter, and colours the pieces the app recognized under the words as they are written. Suggestions are quiet chips that fill the field. A reasoning and a tool's call stay behind a row each. Nothing loops: no typing dots, no shimmer, no spinner.">
       <Row label="a conversation">
         <div className="flex h-96 w-full max-w-2xl flex-col gap-3">
           <Conversation label="Chat with the assistant" busy={busy}>
@@ -3283,6 +3324,9 @@ function ChatParts() {
             }
           />
         </div>
+      </Row>
+      <Row label="PromptInput written as lines, with marks">
+        <CapturePrompt />
       </Row>
       <Row label="Chat: the whole of it, from data">
         <div className="flex h-96 w-full max-w-2xl flex-col">
