@@ -2835,7 +2835,7 @@
         },
         {
          "name": "viewer",
-         "type": "{ readonly zoom: string; readonly zoomOut: string; readonly zoomIn: string; readonly pages: string; readonly page: (page: number, total: number) => string; readonly openOriginal: string; }",
+         "type": "{ readonly zoom: string; readonly zoomOut: string; readonly zoomIn: string; readonly rotate: string; readonly rotateLeft: string; readonly rotateRight: string; readonly pages: string; readonly page: …",
          "required": true
         },
         {
@@ -3153,7 +3153,7 @@
         },
         {
          "name": "viewer",
-         "type": "Partial<{ readonly zoom: string; readonly zoomOut: string; readonly zoomIn: string; readonly pages: string; readonly page: (page: number, total: number) => string; readonly openOriginal: string; }>"
+         "type": "Partial<{ readonly zoom: string; readonly zoomOut: string; readonly zoomIn: string; readonly rotate: string; readonly rotateLeft: string; readonly rotateRight: string; readonly pages: string; readonl…"
         },
         {
          "name": "table",
@@ -12597,7 +12597,7 @@
     },
     {
      "file": "src/assemblies/AttachmentViewer.tsx",
-     "about": "The attachment viewer: a document or a picture opened over the page, in a sheet from the right, with its name, its\npages one under the other (each keeps its place before its image arrives, and asks for it with `onNeedPage`), the\nzoom in steps (`VIEWER_ZOOMS`) and «Open the original»; it says when it is loading and when the file cannot be shown.\nThe pages and what the buttons do are the app's.",
+     "about": "The attachment viewer: a document or a picture opened over the page, in a sheet from the right, with its name, its\npages one under the other (each keeps its place before its image arrives, and asks for it with `onNeedPage`), the\nzoom in steps (`VIEWER_ZOOMS`), the rotation in quarter turns (a scan that came in sideways) and «Open the original»;\nit says when it is loading and when the file cannot be shown.\nThe pages and what the buttons do are the app's.",
      "components": [
       {
        "name": "AttachmentViewer",
@@ -12637,6 +12637,16 @@
         {
          "name": "onZoomChange",
          "type": "((zoom: number) => void)"
+        },
+        {
+         "name": "rotation",
+         "type": "number",
+         "doc": "Quarter turns clockwise of every page: 0 upright, 1 on its right side, 2 upside down, 3 on its left side."
+        },
+        {
+         "name": "onRotationChange",
+         "type": "((rotation: number) => void)",
+         "doc": "The two rotate buttons were pressed: the new count of quarter turns (0 to 3). Absent: no buttons."
         },
         {
          "name": "onNeedPage",
@@ -19799,6 +19809,11 @@
          "doc": "Labeled thresholds on the numeric axis. The axis extends to include them."
         },
         {
+         "name": "referenceBands",
+         "type": "readonly ChartReferenceBand[]",
+         "doc": "Shaded spans behind the series: a range of values, or a stretch of the category axis."
+        },
+        {
          "name": "tone",
          "type": "\"balanced\" | \"calm\" | \"vivid\"",
          "doc": "Tone preset for `hueScale` series colours. Default `vivid` (R11)."
@@ -19892,6 +19907,95 @@
        ]
       },
       {
+       "name": "ComboChart",
+       "doc": "Bars and lines in the same plot, for two measures over the same categories (revenue as bars, occupancy as a line). A series with `axis: 'end'` is read on a second value axis at the end side, so a measure in another unit keeps its own scale. `formatValue` receives the series key, to format each unit in the tooltip.",
+       "props": [
+        {
+         "name": "data",
+         "type": "readonly Row[]",
+         "required": true,
+         "doc": "Flat array of data rows, one per x-axis point."
+        },
+        {
+         "name": "tone",
+         "type": "\"balanced\" | \"calm\" | \"vivid\"",
+         "doc": "Tone preset for `hueScale` series colours. Default `vivid` (R11)."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "height",
+         "type": "number",
+         "doc": "Height in pixels, including the legend. Default 240. The chart may grow if the legend wraps."
+        },
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true,
+         "doc": "Accessible name of the chart («Monthly revenue»)."
+        },
+        {
+         "name": "xKey",
+         "type": "keyof Row & string",
+         "required": true,
+         "doc": "Row property drawn along the category/time axis."
+        },
+        {
+         "name": "xTickCount",
+         "type": "number",
+         "doc": "Cap the number of x-axis tick labels with `selectEvenlySpacedItems` (positive integer)."
+        },
+        {
+         "name": "formatX",
+         "type": "((value: unknown) => string)",
+         "doc": "Format x-axis ticks and tooltip heading."
+        },
+        {
+         "name": "formatValue",
+         "type": "((value: number, seriesKey: string) => string)",
+         "doc": "Format tooltip values. Also used for the numeric axis when `formatAxis` is absent, with an empty series key."
+        },
+        {
+         "name": "formatAxis",
+         "type": "((value: number) => string)",
+         "doc": "Format numeric axis ticks independently of the tooltip."
+        },
+        {
+         "name": "referenceLines",
+         "type": "readonly ChartReferenceLine[]",
+         "doc": "Labeled thresholds on the numeric axis. The axis extends to include them."
+        },
+        {
+         "name": "referenceBands",
+         "type": "readonly ChartReferenceBand[]",
+         "doc": "Shaded spans behind the series: a range of values, or a stretch of the category axis."
+        },
+        {
+         "name": "showLegend",
+         "type": "boolean",
+         "doc": "Show the legend below the chart. Default true when more than one series."
+        },
+        {
+         "name": "series",
+         "type": "readonly ChartComboSeries[]",
+         "required": true,
+         "doc": "Series plotted from each row, each as bars, a line or an area."
+        },
+        {
+         "name": "stacked",
+         "type": "boolean",
+         "doc": "Stack the bars read on the same axis on top of one another. Default false."
+        },
+        {
+         "name": "formatEndAxis",
+         "type": "((value: number) => string)",
+         "doc": "Format the ticks of the second value axis. Absent: `formatValue` with the key of its first series."
+        }
+       ]
+      },
+      {
        "name": "LineChart",
        "doc": "A responsive line (or flat-filled area) chart with theme-driven colours, subtle horizontal grid and raised tooltip.",
        "props": [
@@ -19943,6 +20047,11 @@
          "name": "referenceLines",
          "type": "readonly ChartReferenceLine[]",
          "doc": "Labeled thresholds on the numeric axis. The axis extends to include them."
+        },
+        {
+         "name": "referenceBands",
+         "type": "readonly ChartReferenceBand[]",
+         "doc": "Shaded spans behind the series: a range of values, or a stretch of the category axis."
         },
         {
          "name": "tone",
@@ -20092,6 +20201,38 @@
      ],
      "types": [
       {
+       "name": "ChartReferenceBand",
+       "doc": "A shaded span behind the series: a range of values (a target zone) or a stretch of the category axis (a season).",
+       "fields": [
+        {
+         "name": "from",
+         "type": "string | number",
+         "required": true,
+         "doc": "Where the band starts and ends: two numbers on the value axis, or two values of `xKey` with `along: 'category'`."
+        },
+        {
+         "name": "to",
+         "type": "string | number",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Written inside the band, at its start."
+        },
+        {
+         "name": "along",
+         "type": "\"value\" | \"category\"",
+         "doc": "The axis the band is measured on. Default `value`; the value axis extends to include the band."
+        },
+        {
+         "name": "axis",
+         "type": "\"end\"",
+         "doc": "In a `ComboChart` with a second value axis: read a value band on that axis."
+        }
+       ]
+      },
+      {
        "name": "ChartReferenceLine",
        "doc": "A labeled goal or threshold on a line, area or bar chart's numeric axis.",
        "fields": [
@@ -20104,6 +20245,11 @@
          "name": "label",
          "type": "string",
          "required": true
+        },
+        {
+         "name": "axis",
+         "type": "\"end\"",
+         "doc": "In a `ComboChart` with a second value axis: read the value on that axis."
         }
        ]
       },
@@ -20178,8 +20324,10 @@
      ],
      "also": [
       "BarChartProps",
+      "ChartComboSeries",
       "ChartLegendProps",
       "ChartTooltipProps",
+      "ComboChartProps",
       "DEFAULT_CHART_HUES",
       "LineChartProps",
       "PieChartProps",
