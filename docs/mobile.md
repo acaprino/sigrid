@@ -32,7 +32,8 @@ change that. It makes it stricter, because there is room for one thing.
 6. **What is read grows, nothing shrinks.** With a finger the text of a row, a button, a menu and a paragraph steps up
    from 14px to 16px, and the line under a title from 13px to 14px: a phone is held further than a mouse is worked,
    and a row at 14px reads as a desktop page made small. Labels, counts, the words of the tabs and the titles keep
-   their size. A field is 16px too, so iOS WKWebView and Safari never zoom on focus, and every control and row is at
+   their size. So does the text inside a card of a feed: a card is glanced at among others, and at 16px it holds
+   half as much and looks swollen. A field is 16px too, so iOS WKWebView and Safari never zoom on focus, and every control and row is at
    least 44px at every density.
 7. **Controls stay where they are.** A control that is on every page, or in every state of a page, never changes place:
    the bar at the foot and its plus, the tools of the bar at the head, a two-state switch (it stays where it is in both
@@ -84,7 +85,7 @@ height is what the person sees (`--app-height`), measured by the frame itself: s
 | Inspector | Under 620px, where the sidebar is a drawer, a page: it covers the frame, with the way back at the start of its head and its `footer` buttons sharing the width. From 620px to 1000px a panel over the end of the content, three quarters of the frame wide, not modal: a press outside it does not close it (the list beside it is still chosen from), a swipe towards its edge and its button do, and Esc with the focus in it (not on a field that holds text; with the focus elsewhere Esc is the field's or the app's command, and the panel stays). It opens without taking the focus, and closed with the focus in it gives it back to where it was | `Inspector`, `APP_SHELL_STEPS.inspector` |
 | Toolbar | Under 448px of its own width a button keeps its icon and drops its word, and a search field is its magnifier; wider, the words also go while the tools do not fit. Under 256px the app's name goes. The buttons never go (with `wrap` they go on to a second row) | `Toolbar` |
 | Actions at the foot | Under 620px the buttons of `AppShell`'s `actions` and of an `Inspector`'s `footer` share the width of the frame, the solid one last | `AppShell`, `Inspector` |
-| A card of a feed | Its picture runs to its edges (`media`, over the rest or at the start for the whole height), its head is drawn by the card (`title` 18px semibold, `description` 14px, `end`), and with `onClick` or `href` the whole card is one press named by its title | `Card`, `Picture` |
+| A card of a feed | Its picture runs to its edges (`media`, over the rest or at the start for the whole height), its head is drawn by the card (`title` 16px semibold, `description` 12px, `end`), its text keeps the sizes of a pointer (14px, 13px), and with `onClick` or `href` the whole card is one press named by its title | `Card`, `Picture` |
 | The ground of a feed | `ground="quiet"` puts the content on the sunken ground, where raised cards stand out by their fill | `AppShell` |
 | Views at the foot | The icon of a tab is 20px over its 12px word (16px beside it on a short window) | `BottomTabs`, `ToolbarTab` |
 | Sheets | Real grabber handle (`touch-action: none`), 1:1 drag follow, calm spring settle on release without jumping, live backdrop progress fade, optional `snapPoints`, and `calc(var(--app-height) * 0.85)` cap | `Sheet`, `theme.css` |
@@ -190,10 +191,16 @@ A feed of cards:
   it: over the rest (`mediaSide="top"`, with `ratio="wide"` when the card holds much under it) or beside it for the
   whole height (`mediaSide="start"`, when the card lists what the thing holds). A feed of cards with no picture is a
   list drawn with more boxes: use rows.
-- Its head is the card's own: `title`, `description`, `end`. The title is the largest text in the card (18px,
-  semibold at least), the description the quiet line under it (14px), `end` what is read with the title at the end
-  of its line (a `Badge variant="secondary"`, an amount). Do not build the head from a `Cluster` and a `Heading`: the
-  cards of a feed then differ from each other, and the title is one size with its text.
+- Its head is the card's own: `title`, `description`, `end`. The title is the largest text in the card (16px,
+  semibold at least), the description the quiet line under it (12px, two lines at most), `end` what is read with the
+  title at the end of its line (a `Badge variant="secondary"`, an amount). Do not build the head from a `Cluster` and
+  a `Heading`: the cards of a feed then differ from each other, and the title is one size with its text.
+- The text of the card is small on purpose: 14px for what it holds and 13px for the amounts, with a finger too (a
+  card with a head does not take the step of the text that is read). A phone then shows two cards whole, and the
+  picture, not the text, is what fills the card. Do not enlarge it; what must be read at 16px is on the page the card
+  opens.
+- The picture is a photograph, or a drawing with as much in it. A flat placeholder in every card makes the feed look
+  unfinished however the rest is set.
 - What the thing holds is a `DescriptionList values="end"`: the names in the ink at the start, the amounts quieter at
   the far edge, in figures that line up. Three or four lines; the rest is on the page the card opens.
 - The whole card is pressed (`onClick` or `href`) and opens what it shows, as a page (`Inspector`, `NavPages`). The

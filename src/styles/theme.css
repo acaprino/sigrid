@@ -347,6 +347,14 @@
     --text-xs: 0.875rem;
     --text-xs--line-height: calc(1.25 / 0.875);
   }
+  /* A card with a head (the card of a feed) does not take the step: what is in it is glanced at among other cards,
+     and the page the card opens is where it is read. Its text keeps the sizes of a pointer, whatever is around it. */
+  [data-slot="card"][data-head] {
+    --text-sm: 0.875rem;
+    --text-sm--line-height: calc(1.25 / 0.875);
+    --text-xs: 0.8125rem;
+    --text-xs--line-height: calc(1.125 / 0.8125);
+  }
 }
 
 /* What a finger presses (`touch-area` on a button, a select, a segment, a tab): with a coarse pointer the control keeps

@@ -14,6 +14,7 @@ test('a card with nothing but its content is the pile it was', () => {
   expect(card.textContent).toBe('Kitchen renovation')
   expect(card.querySelector('[data-slot="card-head"], [data-slot="card-media"], [data-slot="card-body"]')).toBeNull()
   expect(card.className).toContain('p-4')
+  expect(card.hasAttribute('data-head')).toBe(false)
 })
 
 test('the head of a card is its title, the line under it and what stands at its end', () => {
@@ -22,6 +23,8 @@ test('the head of a card is its title, the line under it and what stands at its 
   expect(screen.getByText('Pancakes and yogurt').getAttribute('data-slot')).toBe('card-description')
   expect(screen.getByText('499 kcal').getAttribute('data-slot')).toBe('card-end')
   expect(screen.queryByRole('button')).toBeNull()
+  // A card with a head is marked, so its text keeps the sizes of a pointer under a finger (theme.css).
+  expect(document.querySelector('[data-slot="card"]')!.hasAttribute('data-head')).toBe(true)
 })
 
 test('a pressed card is one button, its title, and a card with an address is one link', () => {

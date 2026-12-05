@@ -16,9 +16,11 @@ const VIEWS = [
 type ViewId = typeof VIEWS[number]['id']
 
 const TARGET = 2200
-// The picture of a dish, drawn here so the example needs no file: an app gives the address of its photo.
+// The picture of a dish, drawn here so the example needs no file: an app gives the address of its photograph, and a
+// feed is as good as its photographs. A plate seen from above, with what is on it in three colours.
+const SPOTS = [[168, 150, 46, 0], [236, 168, 40, 1], [196, 226, 44, 0], [150, 214, 30, 2], [228, 236, 26, 2], [206, 140, 24, 1], [252, 206, 22, 0], [176, 184, 26, 1], [214, 196, 30, 2]] as const
 // design-check-ignore-next-line color-value: the colours of a sample picture, which are content
-const drawn = (plate: string, first: string, second: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#d9d4cc"/><circle cx="200" cy="150" r="128" fill="#fff"/><circle cx="200" cy="150" r="100" fill="${plate}"/><circle cx="165" cy="130" r="42" fill="${first}"/><circle cx="235" cy="175" r="36" fill="${second}"/></svg>`)}`
+const drawn = (...food: readonly [string, string, string]) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#e4dfd6"/><circle cx="204" cy="208" r="172" fill="#d6d0c5"/><circle cx="200" cy="200" r="170" fill="#fbfaf7"/><circle cx="200" cy="200" r="128" fill="none" stroke="#efebe3" stroke-width="3"/>${SPOTS.map(([x, y, r, at]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${food[at]}"/>`).join('')}</svg>`)}`
 // design-check-ignore-next-line color-value: the colours of four sample pictures, which are content
 const PICTURES = { breakfast: drawn('#f4e3c1', '#c98a4b', '#f7f3ea'), lunch: drawn('#e9d8a6', '#4f8a3c', '#c8553d'), snack: drawn('#f2efe6', '#b8413a', '#b98a5a'), dinner: drawn('#f1ede2', '#f0a58f', '#6aa35b') }
 const MEALS = [

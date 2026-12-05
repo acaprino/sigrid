@@ -12,7 +12,8 @@
 //   beside it for the whole height (`"start"`). The card's corner cuts it; it has no corner or line of its own.
 // - `title`, `description`, `end`: its head. The title is the largest text of the card, the description the quiet line
 //   under it, `end` what stands at the end of the title's line (a `Badge`, an amount, a time). The rest of the card is
-//   smaller than the title and never competes with it.
+//   smaller than the title and never competes with it: a card with a head keeps the text sizes of a pointer under a
+//   finger too, since it is glanced at among others and read on the page it opens.
 // - `onClick` or `href`: the whole card is pressed, and opens what it shows. The title is the button or the link, so the
 //   card has one name and one stop for the keyboard; what else is in the card is then read, not pressed.
 import * as React from "react"
@@ -27,9 +28,10 @@ const PAD: Record<Space, string> = { xs: "p-1", sm: "p-2", md: "p-3", lg: "p-4",
 // The press of the whole card: the title's button covers it, the ring is drawn on the card's own edge.
 const PRESS = "text-start outline-hidden before:absolute before:inset-0 before:rounded-[inherit] hover:before:bg-ink/4 active:before:bg-ink/7 focus-visible:before:outline-2 focus-visible:before:-outline-offset-2 focus-visible:before:outline-ring focus-visible:before:outline-solid"
 
-// The title of a card is told from the lines under it by its weight as much as by its size: the theme's heading weight,
-// and never less than semibold, since on a phone the text of the card is one step from it (16px under 18px).
-const TITLE = "min-w-0 flex-1 text-lg leading-6 font-heading [font-weight:max(var(--font-heading-weight,500),600)] text-ink"
+// The head of a card is small and tight, so a card holds much and a screen holds two or three of them: the title 16px,
+// told from the lines under it by its weight (the theme's heading weight, and never less than semibold), the
+// description 12px on two lines at most. With a finger the card's text keeps these sizes (theme.css, `data-head`).
+const TITLE = "min-w-0 flex-1 text-base leading-5 font-heading [font-weight:max(var(--font-heading-weight,500),600)] text-ink"
 
 export type CardProps = Omit<LayoutAttributes, "title" | "onClick"> & {
   /** The space inside its edges (default `lg`, 16px). */
@@ -71,7 +73,7 @@ function Card({ pad = "lg", gap = "md", as = "div", media, mediaSide = "top", ti
   const pressed = title != null && (href !== undefined || onClick !== undefined)
   const head =
     title != null || description != null || end != null ? (
-      <div data-slot="card-head" className="flex min-w-0 flex-col gap-1">
+      <div data-slot="card-head" className="flex min-w-0 flex-col gap-0.5">
         <div className="flex min-w-0 items-center gap-2">
           {title != null ? (
             <Title data-slot="card-title" className={TITLE}>
@@ -86,13 +88,13 @@ function Card({ pad = "lg", gap = "md", as = "div", media, mediaSide = "top", ti
           ) : null}
           {end != null ? <div data-slot="card-end" className="ms-auto flex shrink-0 items-center gap-2 text-xs text-ink-mute">{end}</div> : null}
         </div>
-        {description != null ? <p data-slot="card-description" className="m-0 text-xs text-ink-mute">{description}</p> : null}
+        {description != null ? <p data-slot="card-description" className="m-0 line-clamp-2 text-2xs leading-4 text-ink-mute">{description}</p> : null}
       </div>
     ) : null
   const surface = cn("min-w-0 rounded-lg bg-raised shadow-xs", pressed && "relative")
   if (media == null) {
     return (
-      <Tag ref={ref as React.Ref<never>} {...rest} data-slot="card" data-variant="raised" data-pad={pad} data-pressed={pressed ? "" : undefined} className={cn(surface, "flex flex-col", PAD[pad], GAP[gap])}>
+      <Tag ref={ref as React.Ref<never>} {...rest} data-slot="card" data-variant="raised" data-pad={pad} data-head={head ? "" : undefined} data-pressed={pressed ? "" : undefined} className={cn(surface, "flex flex-col", PAD[pad], GAP[gap])}>
         {head}
         {children}
       </Tag>
@@ -106,6 +108,7 @@ function Card({ pad = "lg", gap = "md", as = "div", media, mediaSide = "top", ti
       data-variant="raised"
       data-pad={pad}
       data-media={mediaSide}
+      data-head={head ? "" : undefined}
       data-pressed={pressed ? "" : undefined}
       className={cn(surface, "flex overflow-hidden", mediaSide === "top" ? "flex-col" : "flex-row")}
     >
