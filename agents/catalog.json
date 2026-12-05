@@ -2648,6 +2648,10 @@
          "required": true
         },
         {
+         "name": "locale",
+         "type": "string"
+        },
+        {
          "name": "children",
          "type": "ReactNode",
          "required": true
@@ -2656,6 +2660,11 @@
       }
      ],
      "functions": [
+      {
+       "name": "useLocale",
+       "call": "(own?: string | undefined) => string | undefined",
+       "doc": "The locale a part formats its dates in: its own (`own`, the part's `locale` prop) when it has one, else the app's (`WordsProvider locale`), else undefined, and the part falls back to its default."
+      },
       {
        "name": "useWords",
        "call": "() => Words",
@@ -7036,7 +7045,7 @@
         {
          "name": "locale",
          "type": "string",
-         "doc": "The locale of the date on the button and of the month and weekday names (a BCP 47 tag). Default `en-US`."
+         "doc": "The locale of the date on the button and of the month and weekday names (a BCP 47 tag). Absent: the app's (`WordsProvider locale`), else `en-US`."
         },
         {
          "name": "words",
@@ -7115,7 +7124,7 @@
         {
          "name": "locale",
          "type": "string",
-         "doc": "The locale of the date on the button and of the month and weekday names (a BCP 47 tag). Default `en-US`."
+         "doc": "The locale of the date on the button and of the month and weekday names (a BCP 47 tag). Absent: the app's (`WordsProvider locale`), else `en-US`."
         },
         {
          "name": "hideIcon",
@@ -7196,7 +7205,7 @@
         {
          "name": "locale",
          "type": "string",
-         "doc": "The locale of the date on the button and of the month and weekday names (a BCP 47 tag). Default `en-US`."
+         "doc": "The locale of the date on the button and of the month and weekday names (a BCP 47 tag). Absent: the app's (`WordsProvider locale`), else `en-US`."
         },
         {
          "name": "words",
@@ -16063,7 +16072,7 @@
         {
          "name": "locale",
          "type": "string",
-         "doc": "BCP 47 locale for month, weekday and time labels. Absent: browser locale."
+         "doc": "BCP 47 locale for month, weekday and time labels. Absent: the app's (`WordsProvider locale`), else the browser's."
         },
         {
          "name": "startHour",
@@ -19483,7 +19492,12 @@
         {
          "name": "formatValue",
          "type": "((value: number, seriesKey: string) => string)",
-         "doc": "Format y-axis ticks and tooltip values."
+         "doc": "Format tooltip values, and the value axis ticks when `formatAxis` is absent."
+        },
+        {
+         "name": "formatAxis",
+         "type": "((value: number) => string)",
+         "doc": "Format the value axis ticks alone, shorter than the tooltip's values («16k» on the axis, «16.240 €» in the tooltip). Absent: `formatValue`."
         },
         {
          "name": "tone",
@@ -19614,7 +19628,12 @@
         {
          "name": "formatValue",
          "type": "((value: number, seriesKey: string) => string)",
-         "doc": "Format y-axis ticks and tooltip values."
+         "doc": "Format tooltip values, and the value axis ticks when `formatAxis` is absent."
+        },
+        {
+         "name": "formatAxis",
+         "type": "((value: number) => string)",
+         "doc": "Format the value axis ticks alone, shorter than the tooltip's values («16k» on the axis, «16.240 €» in the tooltip). Absent: `formatValue`."
         },
         {
          "name": "tone",
@@ -19665,6 +19684,16 @@
          "name": "donut",
          "type": "boolean",
          "doc": "Render as a ring with an open centre. Default true."
+        },
+        {
+         "name": "centerValue",
+         "type": "string | number",
+         "doc": "Primary figure drawn in the open centre of a `donut` (a total)."
+        },
+        {
+         "name": "centerLabel",
+         "type": "string",
+         "doc": "Supporting label under `centerValue`."
         },
         {
          "name": "formatValue",
@@ -19743,8 +19772,8 @@
      "functions": [
       {
        "name": "chartSeriesColors",
-       "call": "(series: readonly Pick<ChartSeries, \"hue\">[], scheme?: ThemeScheme, tone?: TonePreset) => string[]",
-       "doc": "Resolves each series to a concrete CSS colour from the active theme scheme and tone (`hueScale` step 9, or `--color-accent-mark` for the first unnamed series). Unnamed fallback hues avoid colliding with explicitly chosen hues."
+       "call": "(series: readonly Pick<ChartSeries, \"hue\">[], scheme?: ThemeScheme, tone?: TonePreset, accent?: string | null) => string[]",
+       "doc": "Resolves each series to a concrete CSS colour from the active theme scheme and tone (`hueScale` step 9, or `--color-accent-mark` for the first unnamed series). Unnamed fallback hues avoid colliding with explicitly chosen hues and, when the first series takes the accent and `accent` says what it is, with the hues near the accent: in a blue theme the second series is not blue too."
       },
       {
        "name": "selectEvenlySpacedItems",
@@ -19885,7 +19914,7 @@
         {
          "name": "locale",
          "type": "string",
-         "doc": "BCP 47 locale for month, weekday and date formatting. Absent: browser locale."
+         "doc": "BCP 47 locale for month, weekday and date formatting. Absent: the app's (`WordsProvider locale`), else the browser's."
         },
         {
          "name": "formatValue",

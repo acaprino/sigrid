@@ -2,7 +2,7 @@
 // colours of a chart are concrete values of `hueScale`, which no stylesheet can follow by itself.
 import * as React from 'react'
 import type { ThemeScheme } from '../theme-engine'
-import { readColor, watchLook } from './look'
+import { toHexColor, watchLook } from './look'
 
 function readScheme(doc: Document, el: Element | null): ThemeScheme {
   const local = el?.closest('[data-scheme]')?.getAttribute('data-scheme')
@@ -42,7 +42,8 @@ export function useChartAccent(ref: React.RefObject<HTMLElement | null>): string
     if (typeof document === 'undefined') return
     const sync = () => {
       const el = ref.current
-      setAccent(el ? readColor(el, '--color-accent-mark', '#000000').slice(0, 7) : null)
+      const written = el?.ownerDocument.defaultView?.getComputedStyle(el).getPropertyValue('--color-accent-mark')
+      setAccent(written ? (toHexColor(written)?.slice(0, 7) ?? null) : null)
     }
     sync()
     return watchLook(document, sync)
