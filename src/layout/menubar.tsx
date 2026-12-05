@@ -81,6 +81,18 @@ function MenuPopup({ focusFirst, ...props }: React.ComponentProps<typeof Dropdow
   )
 }
 
+/**
+ * The popup of a flush bar, and of a submenu opened from it: a sheet of the bar's own paper, square, with rows that
+ * reach its edges, raised by its shadow alone (R4). It reads as the bar let down, not as a card laid over the page.
+ */
+export const MENUBAR_FLUSH_POPUP = 'gap-0 rounded-none! bg-paper p-0 py-1 text-ink [&_[data-slot=dropdown-menu-separator]]:mx-0 [&_[data-slot=dropdown-menu-separator]]:my-1 [&_[role^=menuitem]]:rounded-none'
+
+const MenubarVariantContext = React.createContext<'buttons' | 'flush'>('buttons')
+/** The variant of the menu bar whose menu this is: for the rows of a menu that open a popup of their own. */
+export function useMenubarVariant(): 'buttons' | 'flush' {
+  return React.useContext(MenubarVariantContext)
+}
+
 const FLUSH_TRIGGER = 'inline-flex shrink-0 cursor-default items-center gap-1.5 self-stretch px-2.5 text-sm text-ink-soft outline-hidden select-none hover:bg-ink/6 hover:text-ink focus-visible:bg-ink/6 focus-visible:text-ink data-[disabled]:opacity-50 data-[state=open]:bg-selected data-[state=open]:text-selected-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11 [&_svg]:size-4'
 
 /** F10, or Alt alone, moves the focus into the bar and back; Escape with no menu open gives it back too. */
@@ -231,7 +243,7 @@ export function Menubar({ 'aria-label': label, menus, animated, variant = 'butto
             {menu.icon === undefined ? null : <Icon name={menu.icon} />}
             {menu.label}
           </DropdownMenuTrigger>
-          <MenuPopup animated={animated} {...(flush ? { sideOffset: 0, className: 'rounded-t-none' } : {})} focusFirst={openId === menu.id && open?.highlightFirst === true} onKeyDownCapture={(event) => {
+          <MenuPopup animated={animated} {...(flush ? { sideOffset: 0, className: MENUBAR_FLUSH_POPUP } : {})} focusFirst={openId === menu.id && open?.highlightFirst === true} onKeyDownCapture={(event) => {
             if (event.key === 'Tab' && !event.defaultPrevented) {
               event.stopPropagation()
               const trigger = triggers.current.get(menu.id)
@@ -244,7 +256,7 @@ export function Menubar({ 'aria-label': label, menus, animated, variant = 'butto
               closeMenu(menu.id)
             } else if (event.currentTarget.contains(event.target as Node)) moveBetweenMenus(event, menu.id, true)
           }}>
-            {menu.items}
+            <MenubarVariantContext.Provider value={variant}>{menu.items}</MenubarVariantContext.Provider>
           </MenuPopup>
         </DropdownMenu>
       ))}

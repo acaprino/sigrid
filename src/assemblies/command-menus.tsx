@@ -10,7 +10,7 @@
 //   `label` is a shorter word for the bar; the full name is the hint.
 // - A node whose command is not declared now draws nothing: the menus of a view that has no such command.
 import * as React from "react"
-import { Menubar, type MenubarMenu, type MenubarProps } from "../layout/menubar"
+import { MENUBAR_FLUSH_POPUP, Menubar, useMenubarVariant, type MenubarMenu, type MenubarProps } from "../layout/menubar"
 import { ToolbarButton, ToolbarSeparator, type ToolbarButtonProps } from "../layout/toolbar"
 import { DropdownMenuCheckboxItem, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from "../primitives/dropdown-menu"
 import type { IconName } from "../icons"
@@ -39,6 +39,7 @@ export type CommandMenu = {
 export type CommandMenubarProps = Omit<MenubarProps, "menus"> & { menus: readonly CommandMenu[] }
 
 function MenuRow({ node, byId }: { node: CommandMenuNode; byId: ReadonlyMap<Id, Listed> }) {
+  const flush = useMenubarVariant() === "flush"
   if (node.kind === "separator") return <DropdownMenuSeparator />
   if (node.kind === "choice") {
     const choices = node.ids.map((id) => byId.get(id)).filter((command): command is Listed => command !== undefined)
@@ -49,7 +50,7 @@ function MenuRow({ node, byId }: { node: CommandMenuNode; byId: ReadonlyMap<Id, 
         <DropdownMenuSubTrigger inset disabled={choices.every((command) => command.when === false)}>
           {node.label}
         </DropdownMenuSubTrigger>
-        <DropdownMenuSubContent>
+        <DropdownMenuSubContent {...(flush ? { sideOffset: 0, className: MENUBAR_FLUSH_POPUP } : {})}>
           <DropdownMenuRadioGroup value={current?.id ?? ""} onValueChange={(id) => choices.find((command) => command.id === id)?.run()}>
             {choices.map((command) => (
               <DropdownMenuRadioItem key={command.id} value={command.id} disabled={command.when === false}>
