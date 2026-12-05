@@ -7551,6 +7551,82 @@
      ]
     },
     {
+     "file": "src/components/day-strip.tsx",
+     "about": "The days of a week in one row, to choose one: each a pill with its short name and, under it, a figure of that day\n(what is planned, what was done, how many). The chosen day is filled in the primary colour, as a pressed chip is;\ntoday carries a dot. The days share the width in equal parts and the strip never scrolls: seven are 45px each on a\nphone of 390px and 36px on one of 320px, where a figure of five characters still fits; each is 44px tall at least.\nMore than seven belong to a `Calendar`.\nIt is one choice among several: a radio group with one tab stop, the arrows move the choice, Home and End go to the\nends. Its text keeps the sizes of a pointer under a finger (theme.css), as a card of a feed does: seven names and\nseven figures are glanced at, and at 16px they would not fit.",
+     "components": [
+      {
+       "name": "DayStrip",
+       "doc": "A week in one row of pills, one of them chosen.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true,
+         "doc": "What is chosen, for screen readers («Day»)."
+        },
+        {
+         "name": "items",
+         "type": "readonly DayStripItem[]",
+         "required": true,
+         "doc": "The days, in order. Seven at most share the width of a phone, with a figure of five characters at most."
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "required": true,
+         "doc": "The chosen day."
+        },
+        {
+         "name": "onValueChange",
+         "type": "(value: string) => void",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "DayStripItem",
+       "doc": "A day of the strip.",
+       "fields": [
+        {
+         "name": "value",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "Its short name: «Mon», or the number of the day."
+        },
+        {
+         "name": "note",
+         "type": "React.ReactNode",
+         "doc": "Under the name: a figure of that day (2,273), or nothing."
+        },
+        {
+         "name": "name",
+         "type": "string",
+         "doc": "Its whole name for screen readers («Monday, 2,273 kcal»), when the short one is not enough."
+        },
+        {
+         "name": "today",
+         "type": "boolean",
+         "doc": "It is today: a dot in its corner."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "DayStripProps"
+     ]
+    },
+    {
      "file": "src/components/description-list.tsx",
      "about": "The facts of one thing as names and values, in two columns: the names in the muted ink at the start, the values in\nthe ink beside them, one fact a line (the details of an item in an inspector: its name, its level, its path). It is a\n`<dl>`, so a screen reader reads each name with its value. A value that is code, a path or an id is set in the\nmonospace face and broken anywhere, so a long one wraps in a narrow inspector instead of widening it. Any other value\nwith no place to break (an email, a long name) breaks where it must rather than run past the edge.\nWith `values=\"end\"` it is the other list of two columns: what is counted at the start, in the ink, and how much of it\nat the far edge, quieter and in tabular figures (the ingredients of a dish, the lines of a receipt).",
      "components": [
@@ -7598,6 +7674,11 @@
          "name": "code",
          "type": "boolean",
          "doc": "The value is code, a path or an id: the monospace face, broken anywhere."
+        },
+        {
+         "name": "note",
+         "type": "React.ReactNode",
+         "doc": "With `values=\"end\"`: a second, quieter figure after the value, in a column of its own (the energy of an ingredient after its weight, the tax after a price). Given to one fact, every fact keeps the column."
         }
        ]
       }
@@ -11459,6 +11540,52 @@
      "also": [
       "NAV_PAGES_SWIPE",
       "NavPagesProps"
+     ]
+    },
+    {
+     "file": "src/layout/page-head.tsx",
+     "about": "The head of a screen on a phone: its title, large, at the start; the line under it; what acts on the screen at the\nend of the title's line; and under them what belongs to the whole screen (its actions, a strip of days, a switch).\nIt stands where a `TitleBar` does (`AppShell titleBar`) when the frame is narrow: a phone needs no window to move, no\nmark of the app on every screen and no breadcrumb, and the name of the place is the first thing a person reads. It\nhas no line under it: on the page it is the page's own beginning, over a feed on the quiet ground it is told from\nit by its fill. It is the frame's title bar for F6 and for the skip link, and its title is the page's `h1`.\nOn a wide frame keep the `TitleBar`: an app chooses between the two with `useAppShell()`.",
+     "components": [
+      {
+       "name": "PageHead",
+       "doc": "The head of a screen on a phone: a large title and what belongs to the whole screen under it.",
+       "props": [
+        {
+         "name": "title",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "The name of the screen: its `h1`, 24px."
+        },
+        {
+         "name": "level",
+         "type": "1 | 2",
+         "doc": "The level of the title's heading: 1, or 2 for a frame drawn inside a page that has its own first heading."
+        },
+        {
+         "name": "description",
+         "type": "React.ReactNode",
+         "doc": "The quiet line under the title: the dates, a count, where this is."
+        },
+        {
+         "name": "start",
+         "type": "React.ReactNode",
+         "doc": "Before the title: the way back (a ghost icon `Button` named by where it returns)."
+        },
+        {
+         "name": "end",
+         "type": "React.ReactNode",
+         "doc": "At the end of the title's line: one or two actions on the screen (close, add, the menu)."
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "doc": "Under the title, as wide as the screen: its actions, a `DayStrip`, a `ToggleGroup fill`."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "PageHeadProps"
      ]
     },
     {

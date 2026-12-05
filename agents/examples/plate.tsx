@@ -1,12 +1,13 @@
 // Plate: a day of meals with one protagonist: what is left to eat today, large, and everything else quieter under it.
 // A whole app in the toolkit's frame, written by hand (showcase/written/plate.tsx) and run in the showcase. It is `src/App.tsx`
 // of a project; where it runs and its window come from `@acaprino/sigrid/tauri`.
-// The plan is a feed of cards on the quiet ground, one for each meal: its picture, its name, what is in it. A press on
-// a card opens the meal, which on a phone is a page.
-import { useState } from 'react'
+// The plan is a week: a strip of its days, and under it a feed of cards on the quiet ground, one for each meal of the
+// chosen day: its picture, its name, what is in it. A press on a card opens the meal, which on a phone is a page.
+// On a phone each screen begins with its own name, large (`PageHead`); in a window the app keeps its title bar.
+import { useState, type ReactNode } from 'react'
 import { Badge, Button, Card, Cluster, Column, Grid, Heading, Icon, Picture, Progress, ProgressRing, Section, Text, type IconName } from '@acaprino/sigrid/primitives'
-import { DescriptionList, ItemList, ItemRow, Metric, Toasts, type ToastItem } from '@acaprino/sigrid/components'
-import { AppShell, BottomTab, BottomTabs, Inspector, NavItem, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarSpacer, useAppShell } from '@acaprino/sigrid/layout'
+import { DayStrip, DescriptionList, ItemList, ItemRow, Metric, Toasts, type ToastItem } from '@acaprino/sigrid/components'
+import { AppShell, BottomTab, BottomTabs, Inspector, NavItem, PageHead, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarSpacer, useAppShell } from '@acaprino/sigrid/layout'
 
 const APP_NAME = 'Plate'
 const VIEWS = [
@@ -25,14 +26,30 @@ const SPOTS = [[168, 150, 46, 0], [236, 168, 40, 1], [196, 226, 44, 0], [150, 21
 const drawn = (...food: readonly [string, string, string]) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#e4dfd6"/><circle cx="204" cy="208" r="172" fill="#d6d0c5"/><circle cx="200" cy="200" r="170" fill="#fbfaf7"/><circle cx="200" cy="200" r="128" fill="none" stroke="#efebe3" stroke-width="3"/>${SPOTS.map(([x, y, r, at]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${food[at]}"/>`).join('')}</svg>`)}`
 // design-check-ignore-next-line color-value: the colours of four sample pictures, which are content
 const PICTURES = { breakfast: drawn('#f4e3c1', '#c98a4b', '#f7f3ea'), lunch: drawn('#e9d8a6', '#4f8a3c', '#c8553d'), snack: drawn('#f2efe6', '#b8413a', '#b98a5a'), dinner: drawn('#f1ede2', '#f0a58f', '#6aa35b') }
+// What is in a meal: the food, how much of it, its energy.
 const MEALS = [
-  { id: 'breakfast', name: 'Breakfast', dish: 'Wholegrain pancakes, yogurt and banana', kcal: 499, protein: 28, carbs: 62, fat: 14, parts: [['Wholegrain pancakes', '2'], ['Greek yogurt', '150 g'], ['Banana', '100 g'], ['Almonds', '15 g']] },
-  { id: 'lunch', name: 'Lunch', dish: 'Pasta with chicken and rocket', kcal: 730, protein: 46, carbs: 88, fat: 19, parts: [['Wholegrain pasta', '200 g'], ['Chicken breast', '150 g'], ['Peppers', '100 g'], ['Rocket', '40 g']] },
-  { id: 'snack', name: 'Snack', dish: 'Apple and almonds', kcal: 210, protein: 6, carbs: 22, fat: 11, parts: [['Apple', '1'], ['Almonds', '20 g']] },
-  { id: 'dinner', name: 'Dinner', dish: 'Salmon, potatoes and green beans', kcal: 640, protein: 42, carbs: 48, fat: 27, parts: [['Salmon', '160 g'], ['Potatoes', '250 g'], ['Green beans', '150 g']] },
+  { id: 'breakfast', name: 'Breakfast', dish: 'Wholegrain pancakes with Greek yogurt, banana and almonds', kcal: 499, protein: 28, carbs: 62, fat: 14, parts: [['Wholegrain pancakes', '2', 219], ['Greek yogurt', '150 g', 88], ['Banana', '100 g', 99], ['Almonds', '15 g', 93]] },
+  { id: 'lunch', name: 'Lunch', dish: 'Wholegrain pasta with chicken breast and rocket', kcal: 730, protein: 46, carbs: 88, fat: 19, parts: [['Wholegrain pasta', '200 g', 319], ['Chicken breast', '150 g', 235], ['Peppers', '100 g', 31], ['Rocket', '40 g', 13], ['Parmesan', '10 g', 43], ['Olive oil', '10 g', 89]] },
+  { id: 'snack', name: 'Snack', dish: 'An apple and a handful of almonds', kcal: 210, protein: 6, carbs: 22, fat: 11, parts: [['Apple', '1', 95], ['Almonds', '20 g', 115]] },
+  { id: 'dinner', name: 'Dinner', dish: 'Baked salmon with potatoes and green beans', kcal: 640, protein: 42, carbs: 48, fat: 27, parts: [['Salmon', '160 g', 333], ['Potatoes', '250 g', 193], ['Green beans', '150 g', 47], ['Olive oil', '8 g', 67]] },
 ] as const
 type Meal = typeof MEALS[number]
-const parts = (meal: Meal) => meal.parts.map(([name, value]) => ({ name, value }))
+const parts = (meal: Meal) => meal.parts.map(([name, value, kcal]) => ({ name, value, note: kcal }))
+
+// The week of the plan: each day and the meals planned for it.
+const WEEK = [
+  { id: 'mon', label: 'Mon', name: 'Monday', meals: ['breakfast', 'lunch', 'snack', 'dinner'] },
+  { id: 'tue', label: 'Tue', name: 'Tuesday', meals: ['breakfast', 'lunch', 'dinner'] },
+  { id: 'wed', label: 'Wed', name: 'Wednesday', meals: ['breakfast', 'snack', 'lunch', 'dinner'] },
+  { id: 'thu', label: 'Thu', name: 'Thursday', meals: ['lunch', 'snack', 'dinner'] },
+  { id: 'fri', label: 'Fri', name: 'Friday', meals: ['breakfast', 'lunch', 'dinner'] },
+  { id: 'sat', label: 'Sat', name: 'Saturday', meals: ['breakfast', 'lunch', 'snack', 'dinner'] },
+  { id: 'sun', label: 'Sun', name: 'Sunday', meals: ['breakfast', 'dinner'] },
+] as const
+type DayId = typeof WEEK[number]['id']
+const TODAY: DayId = 'mon'
+const mealsOf = (day: typeof WEEK[number]) => MEALS.filter((meal) => (day.meals as readonly string[]).includes(meal.id))
+const energyOf = (day: typeof WEEK[number]) => mealsOf(day).reduce((total, meal) => total + meal.kcal, 0)
 
 // What is measured beside the energy, each with the colour the app gives it (`Progress color`).
 const MACROS = [
@@ -50,6 +67,7 @@ export function App() {
   // The meal a card opened, and whether its page is shown: the page keeps its meal while it closes.
   const [opened, setOpened] = useState<Meal>(MEALS[0])
   const [detail, setDetail] = useState(false)
+  const [day, setDay] = useState<DayId>(TODAY)
 
   const logged = MEALS.filter((meal) => eaten.includes(meal.id))
   const sum = (key: 'kcal' | 'protein' | 'carbs' | 'fat') => logged.reduce((total, meal) => total + meal[key], 0)
@@ -99,14 +117,36 @@ export function App() {
     </Column>
   )
 
+  const chosen = WEEK.find((item) => item.id === day) ?? WEEK[0]
+  // The days of the week, to choose one: under each name the energy planned for it.
+  const days = (
+    <DayStrip
+      aria-label="Day of the plan"
+      value={day}
+      onValueChange={(id) => setDay(id as DayId)}
+      items={WEEK.map((item) => ({ value: item.id, label: item.label, note: number.format(energyOf(item)), name: `${item.name}, ${number.format(energyOf(item))} kcal`, today: item.id === TODAY }))}
+    />
+  )
   const plan = (
     <Column gap="lg" pad="lg" width="page">
+      {/* In a window the week's name and its days open the page; on a phone they are in the screen's head. */}
+      <ByWidth
+        wide={
+          <Column gap="md">
+            <Column gap="xs">
+              <Heading size="page">Weekly plan</Heading>
+              <Text variant="muted">2 – 8 November</Text>
+            </Column>
+            {days}
+          </Column>
+        }
+      />
       <Column gap="xs">
-        <Heading size="page">Monday</Heading>
-        <Text variant="muted">{MEALS.length} meals · {number.format(MEALS.reduce((total, meal) => total + meal.kcal, 0))} kcal</Text>
+        <Heading size="card" level={2}>{chosen.name}</Heading>
+        <Text variant="note">{mealsOf(chosen).length} meals · {number.format(energyOf(chosen))} kcal in all</Text>
       </Column>
       {/* A card for each meal: its picture to the card's edge, its name the largest text, what is in it under it. */}
-      {MEALS.map((meal) => (
+      {mealsOf(chosen).map((meal) => (
         <Card
           key={meal.id}
           as="article"
@@ -142,6 +182,9 @@ export function App() {
     </Column>
   )
 
+  // The app's one solid action, in the head of each screen of a phone.
+  const logNext = <Button disabled={!next} onClick={() => next && log(next)}><Icon name="plus" /> Log meal</Button>
+  const shop = () => setNotices((list) => [...list, { id: `shop-${Date.now()}`, text: 'Shopping list made for the week' }])
   const viewLabel = VIEWS.find((item) => item.id === view)?.label ?? APP_NAME
   return (
     <>
@@ -171,18 +214,59 @@ export function App() {
           </Inspector>
         }
         titleBar={
-          <TitleBar>
-            <Toolbar aria-label={APP_NAME}>
-              <ToolbarBrand name={APP_NAME} page={viewLabel} />
-              <ToolbarSpacer />
-              <ToolbarButton label="Log the next meal" variant="default" icon={<Icon name="plus" />} disabled={!next} onClick={() => next && log(next)}>
-                Log meal
-              </ToolbarButton>
-            </Toolbar>
-          </TitleBar>
+          <ByWidth
+            wide={
+              <TitleBar>
+                <Toolbar aria-label={APP_NAME}>
+                  <ToolbarBrand name={APP_NAME} page={viewLabel} />
+                  <ToolbarSpacer />
+                  <ToolbarButton label="Log the next meal" variant="default" icon={<Icon name="plus" />} disabled={!next} onClick={() => next && log(next)}>
+                    Log meal
+                  </ToolbarButton>
+                </Toolbar>
+              </TitleBar>
+            }
+            // On a phone the screen begins with its name. The plan's head holds what belongs to the whole week: its
+            // two actions and its days.
+            narrow={
+              view === 'plan' ? (
+                <PageHead title="Weekly plan" description="2 – 8 November">
+                  <Cluster justify="end">
+                    <Button variant="outline" onClick={shop}><Icon name="cart" /> Shopping</Button>
+                    {logNext}
+                  </Cluster>
+                  {days}
+                </PageHead>
+              ) : (
+                <PageHead title={viewLabel} description="Monday 2 November" end={logNext} />
+              )
+            }
+          />
         }
-        sidebar={<Views at="side" view={view} onView={setView} />}
-        bottomBar={<Views at="foot" view={view} onView={setView} />}
+        sidebar={
+          <ByWidth
+            wide={
+              <Sidebar aria-label="Views">
+                <SidebarGroup>
+                  {VIEWS.map((item) => (
+                    <NavItem key={item.id} current={view === item.id} onClick={() => setView(item.id)} icon={<Icon name={item.icon} />}>
+                      {item.label}
+                    </NavItem>
+                  ))}
+                </SidebarGroup>
+              </Sidebar>
+            }
+          />
+        }
+        bottomBar={
+          <ByWidth
+            narrow={
+              <BottomTabs aria-label="Views" value={view} onValueChange={(id) => setView(id as ViewId)}>
+                {VIEWS.map((item) => <BottomTab key={item.id} value={item.id} icon={<Icon name={item.icon} />}>{item.label}</BottomTab>)}
+              </BottomTabs>
+            }
+          />
+        }
       >
         {view === 'today' ? today : view === 'plan' ? plan : view === 'diary' ? diary : stats}
       </AppShell>
@@ -191,27 +275,8 @@ export function App() {
   )
 }
 
-// The views of the app, where the frame has room for them: in the sidebar on a wide frame, as tabs at the foot on a
-// narrow one. The frame tells which (`useAppShell`), so the app follows its own width and not the window's.
-function Views({ at, view, onView }: { at: 'side' | 'foot'; view: ViewId; onView: (view: ViewId) => void }) {
-  const narrow = useAppShell().sidebar === 'drawer'
-  if (narrow !== (at === 'foot')) return null
-  if (at === 'foot') {
-    return (
-      <BottomTabs aria-label="Views" value={view} onValueChange={(id) => onView(id as ViewId)}>
-        {VIEWS.map((item) => <BottomTab key={item.id} value={item.id} icon={<Icon name={item.icon} />}>{item.label}</BottomTab>)}
-      </BottomTabs>
-    )
-  }
-  return (
-    <Sidebar aria-label="Views">
-      <SidebarGroup>
-        {VIEWS.map((item) => (
-          <NavItem key={item.id} current={view === item.id} onClick={() => onView(item.id)} icon={<Icon name={item.icon} />}>
-            {item.label}
-          </NavItem>
-        ))}
-      </SidebarGroup>
-    </Sidebar>
-  )
+// One thing in a window, another on a phone: the views in the sidebar or as tabs at the foot, the title bar or the
+// screen's own head. The frame tells which (`useAppShell`), so the app follows its own width and not the window's.
+function ByWidth({ wide = null, narrow = null }: { wide?: ReactNode; narrow?: ReactNode }) {
+  return useAppShell().sidebar === 'drawer' ? narrow : wide
 }
