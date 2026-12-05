@@ -666,7 +666,7 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   as its colour. `referenceBands={[{ from: 'Jun', to: 'Aug', label: 'High season', along: 'category' }]}` shades a
   stretch of the category axis, and without `along` a range of values (`from: 60, to: 80`). `ComboChart` draws bars
   and lines in the same plot: each series says how it is drawn (`as: 'bar' | 'line' | 'area'`, bars by default), and
-  a series with `axis: 'end'` is read on a second value axis at the end side, with `formatEndAxis` for its ticks;
+  a series with `axis: 'end'` is read on a second value axis on the right, with `formatEndAxis` for its ticks;
   a reference line or band takes `axis: 'end'` to be read there too. Donuts and radial gauges take `centerValue` and
   `centerLabel`.
 - `Treemap` and `FileMap` (`/chart`) draw a whole and the weight of its parts as a map of tiles: `Treemap` from

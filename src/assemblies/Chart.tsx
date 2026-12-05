@@ -283,7 +283,7 @@ const TOOLTIP_WRAPPER = { maxWidth: '100%', pointerEvents: 'auto' } as const
 export type ChartReferenceLine = {
   value: number
   label: string
-  /** In a `ComboChart` with a second value axis: read the value on that axis. */
+  /** In a `ComboChart` with a second value axis: read the value on that axis. Without one it is read on the first. */
   axis?: 'end' | undefined
 }
 
@@ -296,7 +296,7 @@ export type ChartReferenceBand = {
   label?: string | undefined
   /** The axis the band is measured on. Default `value`; the value axis extends to include the band. */
   along?: 'value' | 'category' | undefined
-  /** In a `ComboChart` with a second value axis: read a value band on that axis. */
+  /** In a `ComboChart` with a second value axis: read a value band on that axis. Without one it is read on the first. */
   axis?: 'end' | undefined
 }
 
@@ -305,7 +305,9 @@ const END_AXIS = 'end'
 function referenceBands(bands: readonly ChartReferenceBand[] | undefined, horizontal = false, endAxis = false) {
   return bands?.map(({ from, to, label, along = 'value', axis }, index) => {
     const onValues = along === 'value'
-    if (onValues && !(Number.isFinite(Number(from)) && Number.isFinite(Number(to)))) return null
+    // An empty bound is no bound: `Number('')` is 0, and the band would start from zero.
+    const numeric = (bound: number | string) => (typeof bound === 'number' || bound.trim() !== '') && Number.isFinite(Number(bound))
+    if (onValues && !(numeric(from) && numeric(to))) return null
     const [start, end] = onValues ? [Number(from), Number(to)] : [from, to]
     // The category axis is X, unless the bars are horizontal.
     const span = onValues === horizontal ? { x1: start, x2: end } : { y1: start, y2: end }
@@ -518,7 +520,7 @@ export function BarChart<Row extends Record<string, unknown>>({
 export type ChartComboSeries = ChartSeries & {
   /** Bars, a line, or a line with a flat translucent fill under it. Default `bar`. */
   as?: 'bar' | 'line' | 'area' | undefined
-  /** `end`: read on a second value axis at the end side, for a measure in another unit (nights beside euros). */
+  /** `end`: read on a second value axis, on the right of the plot, for a measure in another unit (nights beside euros). */
   axis?: 'end' | undefined
 }
 
@@ -533,8 +535,8 @@ export type ComboChartProps<Row extends Record<string, unknown>> = Omit<Cartesia
 
 /**
  * Bars and lines in the same plot, for two measures over the same categories (revenue as bars, occupancy as a line).
- * A series with `axis: 'end'` is read on a second value axis at the end side, so a measure in another unit keeps its
- * own scale. `formatValue` receives the series key, to format each unit in the tooltip.
+ * A series with `axis: 'end'` is read on a second value axis on the right of the plot, so a measure in another unit
+ * keeps its own scale (and its own zero line, when the two zeros are not at the same height). `formatValue` receives the series key, to format each unit in the tooltip.
  */
 export function ComboChart<Row extends Record<string, unknown>>({
   'aria-label': ariaLabel,
@@ -581,6 +583,7 @@ export function ComboChart<Row extends Record<string, unknown>>({
           {twoAxes ? <YAxis yAxisId={END_AXIS} orientation="right" tick={AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={endTickFormatter} /> : null}
           {referenceBands(bands, false, twoAxes)}
           <ReferenceLine y={0} stroke="var(--color-line)" />
+          {twoAxes ? <ReferenceLine yAxisId={END_AXIS} y={0} stroke="var(--color-line)" /> : null}
           {referenceLines(targets, false, twoAxes)}
           <Tooltip isAnimationActive={false} wrapperStyle={TOOLTIP_WRAPPER} cursor={hasBars ? { fill: 'var(--line-subtle)' } : { stroke: 'var(--color-ink-mute)', strokeDasharray: '2 4' }}
             content={<ChartTooltip series={series.map(({ key, label, dashed, as }) => ({ key, label, dashed: dashed && as !== undefined && as !== 'bar' }))} formatLabel={formatX} formatValue={formatValue} />} />
@@ -591,7 +594,7 @@ export function ComboChart<Row extends Record<string, unknown>>({
             const style = {
               type: 'monotone', dataKey: s.key, name: s.label, stroke: color, strokeWidth: 2,
               strokeDasharray: s.dashed ? '6 4' : undefined,
-              dot: kind === 'line' && data.length === 1 ? { r: 3, fill: color } : false,
+              dot: data.length === 1 ? { r: 3, fill: color } : false,
               activeDot: { r: 4, fill: 'var(--color-raised)', stroke: color, strokeWidth: 2 },
               isAnimationActive: false,
             } as const

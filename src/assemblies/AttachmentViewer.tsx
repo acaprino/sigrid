@@ -62,8 +62,8 @@ function nearestStep(zoom: number): number {
   return VIEWER_ZOOMS.reduce((best, step) => (Math.abs(step - zoom) < Math.abs(best - zoom) ? step : best), 1 as number)
 }
 
-/** Any count of quarter turns as one of 0, 1, 2, 3. */
-const quarterTurns = (rotation: number) => (((Math.round(rotation) % 4) + 4) % 4)
+/** Any count of quarter turns as one of 0, 1, 2, 3; what is not a number is upright. */
+const quarterTurns = (rotation: number) => (Number.isFinite(rotation) ? ((Math.round(rotation) % 4) + 4) % 4 : 0)
 
 /**
  * The preview of an attachment (the app's details sheet opens it with the `preview` prop, the package always exports
