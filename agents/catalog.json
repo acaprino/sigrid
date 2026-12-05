@@ -2940,6 +2940,12 @@
          "doc": "What `AgentSteering` says: an agent at work, steered with notes while it runs."
         },
         {
+         "name": "lines",
+         "type": "{ readonly field: string; readonly placeholder: string; }",
+         "required": true,
+         "doc": "What `LinesComposer` says by itself, when the app gives neither: the name of its field and what it shows while empty."
+        },
+        {
          "name": "audio",
          "type": "{ readonly play: string; readonly pause: string; readonly position: string; readonly timeOf: (now: string, total: string) => string; readonly speed: (rate: number) => string; }",
          "required": true,
@@ -3242,6 +3248,11 @@
          "name": "steering",
          "type": "Partial<{ readonly plan: string; readonly queue: string; readonly field: string; readonly placeholder: string; readonly send: string; readonly now: string; readonly nowOf: (note: string) => string; r…",
          "doc": "What `AgentSteering` says: an agent at work, steered with notes while it runs."
+        },
+        {
+         "name": "lines",
+         "type": "Partial<{ readonly field: string; readonly placeholder: string; }>",
+         "doc": "What `LinesComposer` says by itself, when the app gives neither: the name of its field and what it shows while empty."
         },
         {
          "name": "audio",
@@ -14438,6 +14449,130 @@
      ]
     },
     {
+     "file": "src/assemblies/lines-composer.tsx",
+     "about": "A large field where many things are written, one a line, and then kept together with one command: an app's main\ncapture box («put everything here, one thing a line»). It is not a chat field (`PromptInput`): what is written is\nnot a message sent and gone, but lines the person looks over before they decide what is done with them.\nThe text is at the reading size of the body (16px on a 24px line, `body-lg`), with room around it (the large pads);\nthe field is a few lines tall even when empty (`minRows`), grows with its text up to `maxRows`, or about half of\nwhat the person sees (`--scroll-bounded`), and then scrolls.\nEnter makes a new line, with Shift or not, and with a finger too. Ctrl+Enter (Cmd+Enter on a Mac) runs the primary\ncommand and Ctrl+Shift+Enter (Cmd+Shift+Enter) the secondary one, when there is one: without it those keys run\nnothing, never the primary in its stead (a person who asked for the second thing does not get the first). A\ncomposition in progress keeps Enter for itself, and a key held down runs a command once. A key presses the\ncommand's own button, so the keys and a press do one thing: one run at a time while an app's command is under way\n(the button waits in its place), and a command that throws or is refused is said on its button.\nUnder the text, a row that never moves (R14): the secondary command at the start, a quiet button, then the app's\ntools, and at the end the primary command, the one solid button (R3). Each says its name and its keys (the keys are\nhidden on a phone, which has none: there the buttons are what runs a command, 44px under a finger). While the text\nis empty, or only shown (`readOnly`), the commands are off and stay where they are.\nThe field never empties itself: the app holds the text (`value`) and empties it when its command has done what it\ndoes, or keeps it (a command that failed). After a press the focus goes back to the text, where the next lines are\nwritten, and a phone's keyboard stays open.\nMarks (`marks`): the pieces of the text the app recognized while it is written (a date, a place, a name), coloured\nunder the words by a mirror of the text, the same as `PromptInput`'s (`internal/text-mirror.tsx`).\nForm: one field (`lib/field.ts`): the border of a field around the text and its row, and the focus ring on that\nborder while the text has the focus.",
+     "components": [
+      {
+       "name": "LinesComposer",
+       "doc": "The field where many things are written as lines, with the commands that keep them under it.",
+       "props": [
+        {
+         "name": "value",
+         "type": "string",
+         "required": true,
+         "doc": "The text. The app holds it, and empties it (`onValueChange` is never called to empty it)."
+        },
+        {
+         "name": "onValueChange",
+         "type": "(value: string) => void",
+         "required": true
+        },
+        {
+         "name": "primary",
+         "type": "LinesComposerCommand",
+         "required": true,
+         "doc": "The command of Ctrl+Enter (Cmd+Enter on a Mac): the solid button at the end of the row."
+        },
+        {
+         "name": "secondary",
+         "type": "LinesComposerCommand",
+         "doc": "The command of Ctrl+Shift+Enter (Cmd+Shift+Enter): a quiet button at the start of the row. Absent: those keys run nothing."
+        },
+        {
+         "name": "tools",
+         "type": "React.ReactNode",
+         "doc": "In the row, after the secondary command: the app's own tools (`Button variant=\"ghost\" size=\"icon\"`, a `Select`)."
+        },
+        {
+         "name": "marks",
+         "type": "readonly TextMark[]",
+         "doc": "The pieces of the text the app recognized, coloured under the words as they are written. A mark that does not fit the text as it is now (out of it, as one left from an older text, empty, or over the one before it) is skipped. Give a list, even an empty one, for as long as the field may have marks: the text box then stays the same element (with the focus and the caret) when the first piece is recognized. Absent: no mirror."
+        },
+        {
+         "name": "minRows",
+         "type": "number",
+         "doc": "The lines the field is tall at least, empty or not (a whole number, 1 or more). Absent: 3."
+        },
+        {
+         "name": "maxRows",
+         "type": "number",
+         "doc": "The most lines it grows to before it scrolls (a whole number, at least `minRows`). Absent: about half of what the person sees."
+        },
+        {
+         "name": "placeholder",
+         "type": "string",
+         "doc": "What the field shows while empty. Absent: the toolkit's words («One thing a line»)."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "The name of the field for screen readers. Absent: the toolkit's words («Lines»)."
+        },
+        {
+         "name": "describedBy",
+         "type": "string",
+         "doc": "The `id` of what describes the field (a line of help, the keys that run the commands): read after its name."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        },
+        {
+         "name": "readOnly",
+         "type": "boolean",
+         "doc": "The text can be read, selected and copied, but not changed, and no command runs: the buttons are off, in their place."
+        },
+        {
+         "name": "autoFocus",
+         "type": "boolean"
+        },
+        {
+         "name": "ref",
+         "type": "React.Ref<HTMLTextAreaElement>",
+         "doc": "Reaches the `<textarea>`."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "The buttons answer the press with a movement. Absent: as `MotionProvider` says."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "LinesComposerCommand",
+       "doc": "What is done with the lines written: one command of a `LinesComposer`, on its button and its keys.",
+       "fields": [
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Its name, on its button, in the app's words: what it does («Keep as is», «Sort»)."
+        },
+        {
+         "name": "run",
+         "type": "(text: string) => unknown",
+         "required": true,
+         "doc": "Runs with the text, without the blanks around it; never with an empty one, nor while the field is off or only shown. It may return a promise: the button waits in its place until it settles, and a rejection, as a throw, is said on the button. The field does not empty itself: the app empties `value` when the command has done its work."
+        },
+        {
+         "name": "icon",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
+         "doc": "An icon before the name, by one of Sigrid's names, when it tells what the command does."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "LinesComposerProps"
+     ]
+    },
+    {
      "file": "src/assemblies/LookSettings.tsx",
      "about": "The look settings of an app (owner, 2026-11-20): one base colour makes the palette, three combinations share it out,\nthree tones set how lively it is. Every choice is a card with a preview of what it does; the app passes its own words.\nThe icons are not a choice: Sigrid has one set, the same in every app (2026-11-23). The ready-made themes are the finer choice, for the app's «Advanced» fold.\nThe density (compact, normal, large, or an app's own) is a choice of the same family: each card draws three rows to scale.",
      "components": [
@@ -15086,7 +15221,7 @@
     },
     {
      "file": "src/assemblies/prompt-input.tsx",
-     "about": "The field a message of a conversation is written in: a text box that grows with what is typed, up to eight lines,\nthen scrolls; under it a row with the app's own tools at the start (attach a file, choose a model) and, at the end,\nthe one button that sends. While an answer is being written (`busy`) that same button, in the same place, stops it:\nthe control never moves (R14). Enter sends and Shift+Enter makes a new line; with a finger Enter makes a new line,\nas a phone's keyboard does, and the button sends. An empty message is not sent, nor a text that is only shown\n(`readOnly`).\nA field with a second way to send (`onSubmitNow`: a note that is applied at once instead of waiting its turn) sends\nthat way with Ctrl+Enter, Cmd+Enter on a Mac; the app shows the same action as a quiet button among its `tools`.\nA field where text is written as lines (`enter=\"newline\"`, a capture box that takes one thing a line): Enter makes a\nnew line everywhere, with Shift or not, and only Ctrl+Enter (Cmd+Enter) sends; with `onSubmitNow`,\nCtrl+Shift+Enter (Cmd+Shift+Enter) sends the second way. In both forms a key held down sends once, and a\ncomposition in progress keeps Enter for itself.\nMarks (`marks`): the pieces of the text the app recognized while it is written (a date, a place, a name), coloured\nunder the words. A text box cannot colour part of its text, so the box is made transparent over a mirror of it: the\nsame text in the same font, padding, line height and wrapping, which draws each piece on the soft ground of its\ncolour with the ink that reads on it, and scrolls with the box. The caret, the selection and every key stay the\nbox's own; the mirror is hidden from screen readers and from the pointer. Without marks there is no mirror.\nForm: one field (`lib/field.ts`): the border of a field around the text and its row, and the focus ring on that\nborder while the text has the focus. The send button is the solid action: on a chat screen it is the one primary\n(R3); the stop button is `outline`.",
+     "about": "The field a message of a conversation is written in: a text box that grows with what is typed, up to eight lines,\nthen scrolls; under it a row with the app's own tools at the start (attach a file, choose a model) and, at the end,\nthe one button that sends. While an answer is being written (`busy`) that same button, in the same place, stops it:\nthe control never moves (R14). Enter sends and Shift+Enter makes a new line; with a finger Enter makes a new line,\nas a phone's keyboard does, and the button sends. An empty message is not sent, nor a text that is only shown\n(`readOnly`).\nA field with a second way to send (`onSubmitNow`: a note that is applied at once instead of waiting its turn) sends\nthat way with Ctrl+Enter, Cmd+Enter on a Mac; the app shows the same action as a quiet button among its `tools`.\nA field where text is written as lines (`enter=\"newline\"`, a capture box that takes one thing a line): Enter makes a\nnew line everywhere, with Shift or not, and only Ctrl+Enter (Cmd+Enter) sends; with `onSubmitNow`,\nCtrl+Shift+Enter (Cmd+Shift+Enter) sends the second way. In both forms a key held down sends once, and a\ncomposition in progress keeps Enter for itself.\nMarks (`marks`): the pieces of the text the app recognized while it is written (a date, a place, a name), coloured\nunder the words. A text box cannot colour part of its text, so the box is made transparent over a mirror of it: the\nsame text in the same font, padding, line height and wrapping, which draws each piece on the soft ground of its\ncolour with the ink that reads on it, and scrolls with the box. The caret, the selection and every key stay the\nbox's own; the mirror is hidden from screen readers and from the pointer. Without marks there is no mirror. The\nmirror is `LinesComposer`'s too (`internal/text-mirror.tsx`).\nForm: one field (`lib/field.ts`): the border of a field around the text and its row, and the focus ring on that\nborder while the text has the focus. The send button is the solid action: on a chat screen it is the one primary\n(R3); the stop button is `outline`.",
      "components": [
       {
        "name": "PromptInput",
@@ -15124,7 +15259,7 @@
         },
         {
          "name": "marks",
-         "type": "readonly PromptInputMark[]",
+         "type": "readonly TextMark[]",
          "doc": "The pieces of the text the app recognized, coloured under the words as they are written. A mark that does not fit the text as it is now (out of it, as one left from an older text, empty, or over the one before it) is skipped. Give a list, even an empty one, for as long as the field may have marks: the text box then stays the same element (with the focus and the caret) when the first piece is recognized. Absent: the plain field, with no mirror."
         },
         {
@@ -15205,7 +15340,7 @@
      "types": [
       {
        "name": "PromptInputMark",
-       "doc": "A piece of the text the app recognized, coloured under its words (`marks` of `PromptInput`): from `start` to `end`, `end` not included, counted as JavaScript counts a string (UTF-16 units, as `slice` and the caret count them).",
+       "doc": "A piece of the text the app recognized, coloured under its words (`marks` of `PromptInput`): the same as a `LinesComposer`'s (`TextMark`): `start` and `end` (not included) in UTF-16 units, and a `color`.",
        "fields": [
         {
          "name": "start",
@@ -17805,6 +17940,33 @@
      ],
      "also": [
       "WorkspaceProps"
+     ]
+    },
+    {
+     "file": "src/internal/text-mirror.tsx",
+     "about": "The pieces of a text box's text that an app recognized (a date, a place, a name), coloured under the words while\nthey are written: the `marks` of `PromptInput` and of `LinesComposer`, drawn here once for both. A text box cannot\ncolour part of its text, so the box is made transparent over a mirror of it: the same text in the same font,\npadding, line height and wrapping, which draws each piece on the soft ground of its colour with the ink that reads\non it, and scrolls with the box. The caret, the selection and every key stay the box's own; the mirror is hidden\nfrom screen readers and from the pointer. The part that uses it names its slots (`<slot>-body`, `<slot>-mirror`,\n`<slot>-mark`) and gives the classes of its text and its padding: the same constant it puts on its box, or the words\nof the two would sit apart.",
+     "types": [
+      {
+       "name": "TextMark",
+       "doc": "A piece of the text the app recognized, coloured under its words: from `start` to `end`, `end` not included, counted as JavaScript counts a string (UTF-16 units, as `slice` and the caret count them).",
+       "fields": [
+        {
+         "name": "start",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "end",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "A tint by its name (`blue`, `amber`…, `HUE_NAMES`), a colour of the palette (`COLORS`) or any other `#rrggbb`: drawn as its soft ground with the ink that reads on it. Absent, or not a colour: the accent's soft ground and ink."
+        }
+       ]
+      }
      ]
     }
    ]
