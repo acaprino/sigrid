@@ -9,6 +9,7 @@ export { DocumentTab, DocumentTabs, type DocumentTabProps, type DocumentTabsProp
 export { Drawer, type DrawerProps } from './layout/drawer'
 export { DrawerButton, type DrawerButtonProps } from './layout/drawer-button'
 export { Menubar, type MenubarMenu, type MenubarProps } from './layout/menubar'
+export { StatusBar, StatusCell, type StatusBarProps, type StatusCellProps } from './layout/status-bar'
 export { NAV_PAGES_SWIPE, NavPages, type NavPage, type NavPagesProps } from './layout/nav-pages'
 export { Panel, type PanelProps } from './layout/panel'
 export { ReadingLayout, type ReadingLayoutProps } from './layout/reading-layout'
