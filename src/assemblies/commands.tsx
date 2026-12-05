@@ -299,17 +299,19 @@ function CommandsRoot({ ownKeysIn, palette = true, keysIn, children }: CommandsP
       const previous = dispatchSource.current
       dispatchSource.current = source
       let result: unknown
+      let pending: Promise<unknown> | undefined
       try {
         result = command.run()
+        if (isPromiseLike(result)) pending = Promise.resolve(result)
       } catch (error) {
         reject(error)
         return true
       } finally {
         dispatchSource.current = previous
       }
-      if (isPromiseLike(result)) {
+      if (pending) {
         bridge?.setCommandBusy(id, true)
-        Promise.resolve(result).then(
+        pending.then(
           (value) => {
             bridge?.setCommandBusy(id, false)
             complete(value)
@@ -566,14 +568,16 @@ function useInteractionUndo(options: InteractionUndoOptions = {}): InteractionUn
           bridge?.emit({ ...base, kind: "undo" })
         }
         let result: unknown
+        let resultPromise: Promise<unknown> | undefined
         try {
           result = undoSpec.run()
+          if (isPromiseLike(result)) resultPromise = Promise.resolve(result)
         } catch (error) {
           reject(error)
           return true
         }
-        if (isPromiseLike(result)) {
-          Promise.resolve(result).then(complete, reject)
+        if (resultPromise) {
+          resultPromise.then(complete, reject)
         } else {
           complete(result)
         }

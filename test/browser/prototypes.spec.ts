@@ -1,18 +1,64 @@
 // Product-like flows that cross Sigrid's commands, forms, feedback and navigation.
 import { expect, test } from 'playwright/test'
 
-test('undo restores the completed task to the same list', async ({ page }) => {
-  await page.goto('/?view=prototypes&device=desktop#examples-daylist')
-  const app = page.getByRole('group', { name: 'Daylist live preview' })
-  const task = 'Send the kitchen measurements'
-  const row = app.getByRole('list', { name: 'Other due tasks' }).getByRole('button', { name: new RegExp(task) })
-  await expect(row).toBeVisible()
-  await app.getByRole('checkbox', { name: `Complete “${task}”` }).press('Space')
-  await expect(row).toBeHidden()
-  const notice = app.getByRole('status', { name: 'Notices' })
-  await expect(notice).toContainText(task)
-  await notice.getByRole('button', { name: 'Undo' }).click()
-  await expect(row).toBeVisible()
+test('action feedback supports Undo and an honest save retry', async ({ page }) => {
+  await test.step('undo restores the completed task to the same list', async () => {
+    await page.goto('/?view=prototypes&device=desktop#examples-daylist')
+    const app = page.getByRole('group', { name: 'Daylist live preview' })
+    const task = 'Send the kitchen measurements'
+    const row = app.getByRole('list', { name: 'Other due tasks' }).getByRole('button', { name: new RegExp(task) })
+    await expect(row).toBeVisible()
+    await app.getByRole('checkbox', { name: `Complete “${task}”` }).press('Space')
+    await expect(row).toBeHidden()
+    const notice = app.getByRole('status', { name: 'Notices' })
+    await expect(notice).toContainText(task)
+    await notice.getByRole('button', { name: 'Undo' }).click()
+    await expect(row).toBeVisible()
+  })
+
+  await test.step('a failed save can be retried without losing newer edits', async () => {
+    await page.goto('/?view=components#save-status')
+    const example = page.locator('#save-status')
+    const title = example.getByRole('textbox', { name: 'Document title' })
+    const status = example.locator('[data-slot="save-status"]').getByRole('status')
+    await title.fill('Quarterly plan')
+    await example.getByRole('button', { name: 'Simulate save error' }).click()
+    await expect(status).toHaveText('Could not save')
+    await expect(title).toHaveValue('Quarterly plan')
+
+    await page.clock.install()
+    await page.evaluate(() => {
+      const setItem = Storage.prototype.setItem
+      Storage.prototype.setItem = function (key, value) {
+        if (key === 'sigrid.showcase.save-example') {
+          Storage.prototype.setItem = setItem
+          throw new Error('Temporary storage failure')
+        }
+        setItem.call(this, key, value)
+      }
+    })
+    const retry = example.getByRole('button', { name: 'Retry' })
+    await retry.press('Enter')
+    await expect(status).toHaveText('Saving…')
+    await expect(retry).toBeFocused()
+    await page.clock.runFor(450)
+    await expect(status).toHaveText('Could not save')
+    await expect(retry).toBeFocused()
+
+    await retry.press('Enter')
+    await expect(status).toHaveText('Saving…')
+    await title.fill('Updated quarterly plan')
+    await page.clock.runFor(450)
+    await expect(status).toHaveText('Unsaved changes')
+    await expect(title).toHaveValue('Updated quarterly plan')
+    await expect(title).toBeFocused()
+
+    await example.getByRole('button', { name: 'Save', exact: true }).click()
+    await page.clock.runFor(450)
+    await expect(status).toHaveText('Saved')
+    await page.reload()
+    await expect(title).toHaveValue('Updated quarterly plan')
+  })
 })
 
 test('onboarding preserves an answer when stepping back and creates the workspace', async ({ page }) => {

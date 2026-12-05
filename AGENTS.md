@@ -116,10 +116,12 @@ useCommand({ id: 'item.archive', label: 'Archive', keys: 'E', run: () => archive
 useInteractionUndo({
   onOffer: (entry) => setNotices((list) => [...list, { id: entry.id, text: entry.label, undo: { hint: entry.hint, onClick: entry.undo } }]),
   onConsumed: (entry) => setNotices((list) => list.filter((notice) => notice.id !== entry.id)),
-  onFailed: ({ id, label, hint, undo }) => setNotices((list) => [
-    ...list.filter((notice) => notice.id !== id),
-    { id, kind: 'error', text: `Could not undo “${label}”.`, undo: { label: 'Retry undo', hint, onClick: undo } },
-  ]),
+  onFailed: ({ id, label, undo }) => setNotices((list) => {
+    const failure: ToastItem = { id, kind: 'error', text: `Could not undo “${label}”.`, undo: { label: 'Retry undo', onClick: undo } }
+    return list.some((notice) => notice.id === id)
+      ? list.map((notice) => notice.id === id ? failure : notice)
+      : [...list, failure]
+  }),
 })
 // …and <Toasts items={notices} onDismiss={…} /> beside the frame
 ```

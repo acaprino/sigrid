@@ -150,6 +150,7 @@ describe('useInteractionUndo (R12)', () => {
     const consumed = vi.fn()
     let calls = 0
     let nextResult = deferred<void | boolean>()
+    let badThenable: { readonly then: never } | undefined
 
     function AsyncUndo() {
       useInteractionEvents((event) => events.push(event))
@@ -170,7 +171,7 @@ describe('useInteractionUndo (R12)', () => {
         keys: 'x',
         undo: { label: 'Deleted', run: () => {
           calls += 1
-          return nextResult.promise
+          return badThenable ?? nextResult.promise
         } },
         run: () => {},
       })
@@ -223,6 +224,19 @@ describe('useInteractionUndo (R12)', () => {
     await act(async () => nextResult.reject(err))
     expect(consumed).toHaveBeenCalledTimes(2)
     expect(screen.queryByRole('alert')).toBeNull()
+
+    badThenable = { get then(): never { throw err } }
+    fireEvent.keyDown(document.body, { key: 'x' })
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(screen.getByRole('alert').textContent).toBe('Could not undo')
+    expect(events.at(-1)).toMatchObject({ kind: 'reject', error: err })
+
+    badThenable = undefined
+    nextResult = deferred<void | boolean>()
+    fireEvent.click(screen.getByRole('button', { name: 'Try undo again' }))
+    await act(async () => nextResult.resolve())
+    expect(events.at(-1)).toMatchObject({ kind: 'undo' })
+    expect(consumed).toHaveBeenCalledTimes(3)
   })
 })
 

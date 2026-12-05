@@ -445,20 +445,22 @@ function Button({
     }
     bridge?.emit({ ...base, kind: "start" })
     let result: unknown
+    let pending: Promise<unknown> | undefined
     try {
       result = onAction(event)
+      if (isPromiseLike(result)) pending = Promise.resolve(result)
     } catch (error) {
       reject(error)
       return
     }
-    if (isPromiseLike(result)) {
+    if (pending) {
       inFlightRef.current = true
       setActionBusy(true)
       const release = () => {
         inFlightRef.current = false
         if (mountedRef.current) setActionBusy(false)
       }
-      Promise.resolve(result).then(
+      pending.then(
         (value) => {
           release()
           complete(value)
