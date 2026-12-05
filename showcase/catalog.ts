@@ -86,7 +86,7 @@ const GROUPS = {
   components: [
     { label: 'Forms and picking', icon: 'rename', items: [
       { id: 'form-field', title: 'FormField and FieldGroup', keywords: 'label error validation help FieldGroup FieldRow quiet mobile inset form' },
-      { id: 'pickers', title: 'Pickers and search', keywords: 'SearchField InputGroup CopyButton Disclosure Combobox' },
+      { id: 'pickers', title: 'Pickers and search', keywords: 'SearchField InputGroup InputGroupPills pills CopyButton Disclosure Combobox' },
       { id: 'searchable-select', title: 'SearchableSelect', keywords: 'filter options dropdown value form' },
       { id: 'swatches', title: 'Swatches', keywords: 'color colour picker palette' },
       { id: 'date', title: 'Calendar and dates', keywords: 'Calendar DateField DateTimeField DateRangeField' },

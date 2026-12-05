@@ -569,6 +569,31 @@ Imago's `imago-shell` crate does these for Tauri on Windows.
 - Do not make screen readers read every percent: say the end in a toast (`Toasts`), and the failure with a `Note`
   `tone="error"` beside the progress (announced as it appears, with «Retry» as its action): one look for a failure.
 
+## Actions and choices inside a field
+
+`InputGroup` is one field with parts before (`start`) or after (`end`) its text. Choose the part by what it does:
+
+| Need | Part |
+|---|---|
+| Words that are always there (`https://`, a unit) or an icon that says what the field holds | `InputGroupText` |
+| An action on what is written, or a switch (copy, show, a filter that is on or off) | `InputGroupButton`: an icon everyone reads the same way, otherwise its word |
+| One choice among two to four words that changes what the field does (search in «Name» or «Content») | `InputGroupPills` |
+
+When the parts come from the app's state, give a side a list of data instead of elements: an entry with `label` (and
+`icon`, `pressed`, `onPress`) is a button, an entry with `label`, `pills`, `value` and `onValueChange` is a track of
+pills.
+
+```tsx
+<InputGroup
+  placeholder="Search"
+  start={[{ label: 'Owner', pills: [{ value: 'all', label: 'All' }, { value: 'mine', label: 'Mine' }], value: owner, onValueChange: setOwner }]}
+  end={[{ label: 'Pinned only', icon: <Icon name="pin" />, pressed: flagged, onPress: () => setFlagged(!flagged) }]}
+/>
+```
+
+The parts keep their width and the text takes what is left: keep them few and short, and give the field the room.
+Never the solid action of the screen (R3): that is a `Button` beside the field.
+
 ## Choosing a field style: outline, soft, quiet, and FieldGroup
 
 Every field and picker (`Input`, `Textarea`, `Select`, `Combobox`, `SearchableSelect`, `DateField`, `ChipsInput`,

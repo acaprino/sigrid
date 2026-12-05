@@ -63,15 +63,14 @@ const SLOT_CLASS = "flex h-full shrink-0 items-center gap-0.5 text-ink-mute"
 /** One choice of an `InputGroupPills`. */
 export type InputGroupPillOption<Value extends string = string> = {
   value: Value
-  /** A short word («Name»). With an `icon` it is the accessible name, and the icon is shown alone. */
+  /** A short word («Name»). */
   label: string
-  /** The drawing, 16px (an `Icon`): only one everyone reads the same way. */
-  icon?: React.ReactNode
 }
 
 /**
  * A part of a field given as data. With `pills`: a single-choice track (`InputGroupPills`), named by `label`.
  * Without: a button (`InputGroupButton`) that shows its `icon`, or its `label` when it has none.
+ * The value of a part's pills is a plain string: for a value with a type of its own, pass an `InputGroupPills`.
  */
 export type InputGroupPart =
   | {
@@ -102,11 +101,12 @@ function isParts(side: React.ReactNode | readonly InputGroupPart[]): side is rea
 function drawSide(side: React.ReactNode | readonly InputGroupPart[], animated: boolean | undefined): React.ReactNode {
   if (Array.isArray(side) && side.length === 0) return null
   if (!isParts(side)) return side
-  return side.map((part) =>
+  // The place is in the key as well: two parts of a side may have the same name.
+  return side.map((part, at) =>
     part.pills ? (
-      <InputGroupPills key={part.label} aria-label={part.label} options={part.pills} value={part.value} onValueChange={part.onValueChange} animated={animated} />
+      <InputGroupPills key={`${at}:${part.label}`} aria-label={part.label} options={part.pills} value={part.value} onValueChange={part.onValueChange} animated={animated} />
     ) : (
-      <InputGroupButton key={part.label} label={part.label} icon={part.icon} pressed={part.pressed} disabled={part.disabled} animated={animated} onClick={part.onPress} />
+      <InputGroupButton key={`${at}:${part.label}`} label={part.label} icon={part.icon} pressed={part.pressed} disabled={part.disabled} animated={animated} onClick={part.onPress} />
     ),
   )
 }
@@ -211,7 +211,7 @@ function InputGroupButton({ label, icon, pressed, animated, disabled, className,
 export type InputGroupPillsProps<Value extends string> = {
   /** Name of the choice for screen readers («Search in»). */
   "aria-label": string
-  /** The choices in order: two to four short words, or icons everyone reads the same way. */
+  /** The choices in order: two to four short words. */
   options: readonly InputGroupPillOption<Value>[]
   /** The chosen value. */
   value: Value
@@ -222,16 +222,18 @@ export type InputGroupPillsProps<Value extends string> = {
 
 /**
  * A choice among a few words inside the field: the `ToggleGroup` with round ends, as tall as the group's buttons. One
- * tab stop, the arrows move, the chosen one stays pressed. It is off when its field is.
+ * tab stop, the arrows move, the chosen one stays pressed. It is off when its field is. Words only: an action with
+ * an icon is an `InputGroupButton` beside it.
  */
 function InputGroupPills<Value extends string>({ options, value, onValueChange, animated, ...props }: InputGroupPillsProps<Value>) {
   const off = useInputGroup()?.disabled === true
   return (
     <ToggleGroup value={value} onValueChange={onValueChange} animated={animated} className="rounded-full" {...props}>
       {options.map((option) => (
-        <ToggleGroupItem key={option.value} value={option.value} disabled={off} aria-label={isEmptyNode(option.icon) ? undefined : option.label}
-          className="h-(--control-xs) min-w-(--control-xs) rounded-full px-(--pad-xs) [&_svg]:size-4" highlightClassName="rounded-full">
-          {isEmptyNode(option.icon) ? option.label : option.icon}
+        // Round under a theme with bold tabs too, where an item would take the corners of that theme's segments.
+        <ToggleGroupItem key={option.value} value={option.value} disabled={off}
+          className="h-(--control-xs) min-w-(--control-xs) rounded-full px-(--pad-xs) [[data-tabs=bold]_&]:rounded-full" highlightClassName="rounded-full">
+          {option.label}
         </ToggleGroupItem>
       ))}
     </ToggleGroup>

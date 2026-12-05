@@ -2074,6 +2074,7 @@ function Pickers() {
   const [scope, setScope] = React.useState('all')
   const [filtered, setFiltered] = React.useState(false)
   const [closed, setClosed] = React.useState(false)
+  const [flagged, setFlagged] = React.useState(true)
   const [person, setPerson] = React.useState<string | null>('ada')
   const [labels, setLabels] = React.useState(['Home'])
   return (
@@ -2115,7 +2116,7 @@ function Pickers() {
             placeholder="Search"
             start={[{ label: 'Owner', pills: [{ value: 'all', label: 'All' }, { value: 'mine', label: 'Mine' }], value: scope, onValueChange: setScope }]}
             end={[
-              { label: 'Filters', icon: <Icon name="filter" />, pressed: filtered, onPress: () => setFiltered(!filtered) },
+              { label: 'Pinned only', icon: <Icon name="pin" />, pressed: flagged, onPress: () => setFlagged(!flagged) },
               { label: 'Closed', pressed: closed, onPress: () => setClosed(!closed) },
             ]}
           />
