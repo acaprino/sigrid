@@ -504,7 +504,7 @@ export function GuidelinesView() {
             Counts are tabular numbers, pills on a navigation row (accent on the chosen one). Key hints are plain 12px text, hidden at phone widths. A theme can ask for boxed keys: 20px caps with a hairline.
           </Rule>
           <Rule id="R6" title="Icons are anchors" see={<See view="foundations" id="typography">See the icon and label pairing in Typography</See>}>
-            Every navigation item, section heading, menu entry and settings group has an icon from Sigrid's one set (Sigrid Icons), the same in every app. An empty slot keeps the alignment. Use the shared stroke and match the icon's apparent weight to the label at its rendered size.
+            Every navigation item, section heading, menu entry and settings group has an icon from Sigrid's one set (SigridIcons), the same in every app. An empty slot keeps the alignment. Use the shared stroke and match the icon's apparent weight to the label at its rendered size.
           </Rule>
           <Rule id="R7" title="One scale" see={<See view="components" id="tokens">See the tokens</See>}>
             Radii 2, 4 and 6px, or a theme's soft 4/6/10 or round 6/10/14. Round shapes only for avatars, dots and switches. A 4px spacing grid, heights 36, 32 and 28px at normal density, icons 16 or 14px, weights 400, 500 and 600, text sizes from the tokens.

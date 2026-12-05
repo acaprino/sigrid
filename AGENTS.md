@@ -18,7 +18,7 @@ window, on a computer and on a phone.
 Every app of the suite that uses Sigrid looks and behaves the same: the same surfaces, shadows, spacing, type, icons
 and motion, and the same component for the same need (a file tree is the same component in every app). What differs
 from one app to the next is the layout, which follows what the app does, its accent and its icon. An app's icon is its
-own mark (the picture of the app, its window and its brand); the icons of its interface are Sigrid's one set (Sigrid Icons,
+own mark (the picture of the app, its window and its brand); the icons of its interface are Sigrid's one set (SigridIcons,
 through `Icon`), the same in every app, and the user does not choose another.
 
 - An app uses only Sigrid's components. It never makes a component of its own that draws: no stylesheet, no class,
@@ -26,8 +26,10 @@ through `Icon`), the same in every app, and the user does not choose another.
   and wires them to its data.
 - An app adapts to Sigrid, never the other way round. Sigrid changes only when a component or a primitive that a
   function needs is really missing: then it is added to Sigrid, generic, and every app takes it from there.
-- The same holds for an icon: an icon a function needs that Sigrid's names lack is added to Sigrid's names
-  (`ICON_NAMES`), never drawn or imported by the app.
+- The same holds for an icon: look for its meaning in `ICON_NAMES` and use `Icon`. If a meaning is missing, add it
+  to SigridIcons in the toolkit. Look for an existing drawing in `src/internal/SigridIcons/` (Sigrid originals)
+  and `src/internal/SigridIcons/outline/` (the complete outline library) before drawing one. Keep the SVG and
+  the paths used by `Icon` in sync.
 - Before asking for a new part, look in the catalogue for the one Sigrid already has for the need. A request is
   weighed by the function that is missing, never by how the app looked before: a former look is no reason to change
   Sigrid.

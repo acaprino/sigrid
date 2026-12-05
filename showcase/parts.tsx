@@ -1,7 +1,7 @@
 // The showcase's layout parts, shared by the guide pages (guide.tsx) and the component gallery (main.tsx): the page
 // header, the section and its rows, and how a page asks the frame to show another view.
 import * as React from 'react'
-import { ArrowLeft, ArrowRight } from '../src/internal/sigrid-icons'
+import { ArrowLeft, ArrowRight } from '../src/internal/SigridIcons'
 import { Button, Card, Cluster, Column, Heading, Icon, ScrollArea, Text, Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, type IconName } from '../src/primitives'
 import { CopyButton, Disclosure } from '../src/components'
 import { cn } from '../src/lib/utils'

@@ -11,7 +11,7 @@ import * as React from "react"
 
 import { cn } from "../lib/utils"
 import { FOCUS_RING_INSET } from "../lib/focus"
-import { ArrowDown, ArrowUp } from "../internal/sigrid-icons"
+import { ArrowDown, ArrowUp } from "../internal/SigridIcons"
 import { useWords } from "../words"
 import { useMotionAllowed } from "../internal/motion"
 import { Button } from "../primitives/button"

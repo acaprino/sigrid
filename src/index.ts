@@ -20,7 +20,7 @@ export { CUE_COOLDOWN_MS, INTERACTION_TRACE_LIMIT, InteractionProvider, createIn
 export { DEFAULT_SOUND_VOLUME, INTERACTION_SOUND_CUES, InteractionSound, SOUND_COOLDOWN_MS, eventToSoundCue, playInteractionSound, useInteractionSound, type InteractionSoundCue, type InteractionSoundMap, type InteractionSoundOptions, type InteractionSoundProps, type InteractionSoundSamples, type PlayInteractionSoundOptions } from './internal/interaction-sound'
 export { INTERACTION_SOUNDS, type InteractionSoundName } from './internal/interaction-sound-bank'
 export { kindIcon, kindLabel, type AttachmentKind, type ItemKind } from './internal/kinds'
-export type { Glyph, GlyphProps } from './internal/sigrid-icons'
+export type { Glyph, GlyphProps } from './internal/SigridIcons'
 export { splitLines } from './internal/lines'
 export { hasMarkdown, markdownHeadings, parseBlocks, parseInline, plainText } from './internal/markdown'
 export { COARSE, NARROW, SHORT, useMedia, usePhone } from './internal/media'

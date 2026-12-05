@@ -254,13 +254,13 @@ NOTE: Usage of the fonts and icons referenced in Fluent UI React is subject to t
 
 ## Icons
 
-Sigrid has one icon set, the same in every app (the owner, 2026-11-23): Sigrid Icons, its own
-(`src/internal/sigrid-icons.tsx`; `src/icons.tsx` names each meaning's drawing). No package of icons is a dependency.
-The set is made of two kinds of drawing (the owner, 2026-11-24):
+SigridIcons includes the complete outline collection from MynaUI Icons by Praveen Juge
+([`@mynaui/icons` 0.4.12](https://www.npmjs.com/package/@mynaui/icons/v/0.4.12),
+[upstream repository](https://github.com/praveenjuge/mynaui-icons)). The
+[1,311 original SVGs and MIT licence](src/internal/SigridIcons/outline/) are bundled in the package.
+The [React glyph module](src/internal/SigridIcons/index.tsx) uses selected paths with Sigrid's theme stroke.
 
-- Drawings of MynaUI Icons (`@mynaui/icons` 0.4.12, https://github.com/praveenjuge/mynaui-icons): the paths of the
-  icons the toolkit uses are copied into that file as they are, each under MynaUI's own name. MynaUI draws them with a
-  stroke of 1.5; Sigrid strokes them with the theme's. **MIT**, not installed:
+**MIT**
 
 ```
 MIT License
@@ -286,10 +286,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-- Drawings of Sigrid's own, for the meanings MynaUI has no drawing for (`FolderMove`, `FilterX`, `TextQuote`,
-  `History`, `CornerUpRight`, `Hourglass`, `ReplyAll`, `Tags`, `CalendarClock`, `Bot`, `Shapes`, `FolderOpen`, `UserPen`, `Tree`, `Graph`, `Router`,
-  `Devices`, `Split`, `Sliders`, `WindowRestore`). Five of them start from a path of MynaUI (`FolderMove` and `FolderOpen` from its folder, `FilterX` from
-  its funnel, `History` from its undo, `ReplyAll` from its corner arrow); the rest are drawn from nothing.
+Five SigridIcons variants adapt MynaUI shapes. `FolderMove` and `FolderOpen` use the folder, `FilterX`
+uses the funnel, `History` uses the undo arrow, and `ReplyAll` uses the corner arrow.
 
 Lucide (`lucide-react`, ISC), the set until 2026-11-24, left with its dependency.
 

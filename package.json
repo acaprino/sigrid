@@ -74,6 +74,7 @@
     "./theme.css": "./src/styles/theme.css",
     "./fonts.css": "./src/styles/fonts.css",
     "./styles.css": "./dist/styles.css",
+    "./SigridIcons/*": "./src/internal/SigridIcons/*",
     "./src/*": "./src/*",
     "./package.json": "./package.json"
   },

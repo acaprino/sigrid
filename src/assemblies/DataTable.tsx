@@ -60,7 +60,7 @@
 import * as React from 'react'
 import { createSortedRowModel, rowSortingFeature, tableFeatures, useTable, type RowData, type SortingState } from '@tanstack/react-table'
 import { defaultRangeExtractor, useVirtualizer, type Range } from '@tanstack/react-virtual'
-import { ArrowDown, ArrowUp } from '../internal/sigrid-icons'
+import { ArrowDown, ArrowUp } from '../internal/SigridIcons'
 import { Icon } from '../icons'
 import { ResizeHandle, type ResizableWidthState } from '../internal/resize-handle'
 import { FOCUS_RING, FOCUS_RING_INSET } from '../lib/focus'

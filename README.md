@@ -1295,11 +1295,12 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   total) => …`), so each language orders it as it needs. A component's own prop (`placeholder`, `clearLabel`) still
   wins; the helpers outside a component (`kindLabel`, `stateText`, `overLimitNotice`, `withinLimit`) take the words
   as their last argument, and `useWords()` gives them to an app's own component.
-- Icons: Sigrid has one icon set of its own, Sigrid Icons, the same in every app (the owner, 2026-11-23; since
-  2026-11-24 the set is MynaUI's drawings with seventeen of Sigrid's own beside them, in place of Lucide, and no package
-  of icons is a dependency); the user does not
-  choose another, and an app draws no icon of its own in its interface. `Icon` draws a meaning (`settings`, `delete`),
-  never the name of a drawing: `<Icon name="archive" />`. Sigrid's names (`ICON_NAMES`) are what the apps need: the views
+- Icons: SigridIcons is the shared icon set for all Sigrid apps. It includes 1,311 outline glyphs and 29 Sigrid
+  originals, including `rotate-left`, `rotate-right`, `weight`, `workout`, `supplement`, `tip`, `trophy` and
+  `cutlery`. The [SVG collection](src/internal/SigridIcons) ships with the package for reference and asset tools.
+  For example, the full outline library is available at `@acaprino/sigrid/SigridIcons/outline/home.svg` and an
+  original at `@acaprino/sigrid/SigridIcons/weight.svg`. See [icon credits](THIRD_PARTY.md#icons).
+  In app interfaces, give `Icon` a registered meaning such as `<Icon name="archive" />`. `ICON_NAMES` covers the views
   and settings, the menu entries, the actions of a mail, calendar or editing screen (`mail`, `reply`, `archive`,
   `bold`, `undo`, `attach`, `windowMinimize`…), the rows of a tree of files (`folder`, `folderOpen`, `file`), the parts
   of a project and of a system (`code`, `branch`, `package`, `layers`, `graph`, `gateway`, `device`, `key`, `globe`,

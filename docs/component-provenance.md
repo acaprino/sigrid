@@ -10,14 +10,18 @@ The register covers the source and Git history available from [`f09a717`](https:
 |---|---|---|
 | **SmoothUI 4.0.0**, `base-nova/empty` ([registry source](https://smoothui.dev/r/base-nova/empty.json), [primitive catalogue](https://smoothui.dev/docs/primitives)) | [`Empty`](../src/components/empty.tsx#L1) | Adapted empty-state structure and the slots `empty`, `empty-icon`, `empty-title`, `empty-description` and `empty-action`. The words, tokens and full-region layout are Sigrid's. |
 | **SmoothUI 4.0.0**, `base-nova/toast` ([registry source](https://smoothui.dev/r/base-nova/toast.json), [Toast docs](https://smoothui.dev/docs/primitives/toast)) | [`Toasts`](../src/components/Toasts.tsx#L1) | Adapted notice face with an inverted surface, a row for text, action and close button, and a second row for quick choices. Park supplies the form, Ark the toast machinery and Sigrid the queue layout and movement. |
-| **MynaUI Icons**, [`@mynaui/icons` 0.4.12](https://www.npmjs.com/package/@mynaui/icons/v/0.4.12) ([upstream repository](https://github.com/praveenjuge/mynaui-icons)) | [Glyph definitions](../src/internal/sigrid-icons.tsx#L39) · [public `Icon` name map](../src/icons.tsx) | Original SVG paths under their upstream glyph names. The wrapper, the stroke token and the semantic public names are Sigrid's. See the [complete list](#mynaui-glyphs). |
+| **MynaUI Icons**, [`@mynaui/icons` 0.4.12](https://www.npmjs.com/package/@mynaui/icons/v/0.4.12) ([upstream repository](https://github.com/praveenjuge/mynaui-icons)) | [SigridIcons outline SVGs](../src/internal/SigridIcons/outline/) · [React glyphs](../src/internal/SigridIcons/index.tsx) | All 1,311 upstream outline SVGs and the MIT licence are copied verbatim. Selected paths are rendered by SigridIcons with the theme stroke. |
 | **Instrument Sans v4**, [Instrument Sans](https://github.com/Instrument/instrument-sans) via [Fontsource Variable 5.3.0](https://www.npmjs.com/package/@fontsource-variable/instrument-sans/v/5.3.0) | [Font faces](../src/styles/fonts.css) · [`DEFAULT_FONT`](../src/theme-catalog.ts) | Bundled unmodified Latin and extended Latin WOFF2 files in normal and italic. Sigrid exposes weights 400–600 and sets the default for interface, titles and reading. |
 | **IBM Plex Sans 3.201**, [IBM Plex](https://github.com/IBM/plex) via [Fontsource IBM Plex Sans](https://www.npmjs.com/package/@fontsource/ibm-plex-sans) 5.2 | [Font faces](../src/styles/fonts.css) · [bundled WOFF2 files](../src/styles/fonts) | The Latin and extended Latin assets at weights 400, 500 and 600. |
 | **Inter 4.001**, [upstream Inter repository](https://github.com/rsms/inter) | [Font faces](../src/styles/fonts.css) · [bundled WOFF2 files](../src/styles/fonts) | Seven WOFF2 files, `inter-0.woff2` to `inter-6.woff2`, used as fallback. The [font notices](../THIRD_PARTY.md#fonts) record the embedded font versions and licences. |
 
-### MynaUI glyphs
+### SigridIcons provenance
 
-The [source block](../src/internal/sigrid-icons.tsx#L39) contains these 90 upstream glyphs, in order. The [public icon map](../src/icons.tsx) shows every Sigrid name that points to them.
+The [SVG collection](../src/internal/SigridIcons/) also includes 29 Sigrid originals. Eight were drawn for the collection:
+`rotate-left`, `rotate-right`, `weight`, `workout`, `supplement`, `tip`, `trophy` and `cutlery`.
+
+The [React glyph module](../src/internal/SigridIcons/index.tsx) uses these 90 upstream glyphs. The
+[public icon map](../src/icons.tsx) lists the meanings currently available through `Icon`.
 
 | First glyph | Original glyphs |
 |---|---|
@@ -28,10 +32,10 @@ The [source block](../src/internal/sigrid-icons.tsx#L39) contains these 90 upstr
 
 | Original MynaUI shape | Sigrid variant | Adaptation |
 |---|---|---|
-| [`Folder`](../src/internal/sigrid-icons.tsx#L72) | [`FolderMove`](../src/internal/sigrid-icons.tsx#L133), [`FolderOpen`](../src/internal/sigrid-icons.tsx#L155) | Added movement arrow or redrew the folder as open. |
-| [`Filter`](../src/internal/sigrid-icons.tsx#L71) | [`FilterX`](../src/internal/sigrid-icons.tsx#L135) | Adapted the funnel and added the clear mark. |
-| [`Undo`](../src/internal/sigrid-icons.tsx#L122) | [`History`](../src/internal/sigrid-icons.tsx#L139) | Retained the undo outline and added clock hands. |
-| [`CornerUpLeft`](../src/internal/sigrid-icons.tsx#L61) | [`ReplyAll`](../src/internal/sigrid-icons.tsx#L145) | Adapted the turn and used two arrowheads. |
+| [`Folder`](../src/internal/SigridIcons/index.tsx) | [`FolderMove`](../src/internal/SigridIcons/index.tsx), [`FolderOpen`](../src/internal/SigridIcons/index.tsx) | Added movement arrow or redrew the folder as open. |
+| [`Filter`](../src/internal/SigridIcons/index.tsx) | [`FilterX`](../src/internal/SigridIcons/index.tsx) | Adapted the funnel and added the clear mark. |
+| [`Undo`](../src/internal/SigridIcons/index.tsx) | [`History`](../src/internal/SigridIcons/index.tsx) | Retained the undo outline and added clock hands. |
+| [`CornerUpLeft`](../src/internal/SigridIcons/index.tsx) | [`ReplyAll`](../src/internal/SigridIcons/index.tsx) | Adapted the turn and used two arrowheads. |
 
 ## Control recipes and headless implementation
 

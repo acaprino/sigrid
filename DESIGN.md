@@ -93,7 +93,7 @@ x-zsd:
       - src/styles/fonts.css
     image-assets: []
     icon-assets:
-      - src/internal/sigrid-icons.tsx
+      - src/internal/SigridIcons/index.tsx
     checks: design-check.config.json
   unresolved:
     - "The 12-step Park and Radix palettes are the target; the engine computes roles in OKLCH, with no step names."
@@ -643,7 +643,7 @@ Use `calendar-day-selected` for the chosen day. Today is a short `accent-text` d
 
 ## Iconography
 
-Use Sigrid Icons (R6) with `x-zsd.icons` (`size-md` controls, `size-sm` dense rows). Both sizes use the shared non-scaling stroke. Name icon-only buttons and keep an empty slot where a row lacks an icon.
+Use SigridIcons (R6) with `x-zsd.icons` (`size-md` controls, `size-sm` dense rows). Both sizes use the shared non-scaling stroke. Name icon-only buttons and keep an empty slot where a row lacks an icon.
 
 Match the apparent weight of the icon to the adjacent text. Review the pair at its rendered size in light and dark. Judge the shape and density of the drawing as well as the thickness of its lines. Correct an unbalanced glyph in the shared set so every app gets the correction. Reserve the heavier check for completion and selected-choice feedback.
 
