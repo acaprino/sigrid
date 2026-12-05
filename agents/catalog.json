@@ -19908,7 +19908,7 @@
       },
       {
        "name": "ComboChart",
-       "doc": "Bars and lines in the same plot, for two measures over the same categories (revenue as bars, occupancy as a line). A series with `axis: 'end'` is read on a second value axis at the end side, so a measure in another unit keeps its own scale. `formatValue` receives the series key, to format each unit in the tooltip.",
+       "doc": "Bars and lines in the same plot, for two measures over the same categories (revenue as bars, occupancy as a line). A series with `axis: 'end'` is read on a second value axis on the right of the plot, so a measure in another unit keeps its own scale (and its own zero line, when the two zeros are not at the same height). `formatValue` receives the series key, to format each unit in the tooltip.",
        "props": [
         {
          "name": "data",
@@ -20228,7 +20228,7 @@
         {
          "name": "axis",
          "type": "\"end\"",
-         "doc": "In a `ComboChart` with a second value axis: read a value band on that axis."
+         "doc": "In a `ComboChart` with a second value axis: read a value band on that axis. Without one it is read on the first."
         }
        ]
       },
@@ -20249,7 +20249,7 @@
         {
          "name": "axis",
          "type": "\"end\"",
-         "doc": "In a `ComboChart` with a second value axis: read the value on that axis."
+         "doc": "In a `ComboChart` with a second value axis: read the value on that axis. Without one it is read on the first."
         }
        ]
       },
