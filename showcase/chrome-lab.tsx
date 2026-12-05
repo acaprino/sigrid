@@ -161,7 +161,7 @@ function Lab() {
         </>
       )}
     >
-      <DataTable aria-label="Services" columns={COLUMNS} rows={shown} rowId={(row) => row.name} current={chosen} onRowPress={(row) => setChosen(row.name)} resizable defaultColumnWidths={WIDTHS} fill />
+      <DataTable aria-label="Services" columns={COLUMNS} rows={shown} rowId={(row) => row.name} current={chosen} onRowPress={(row) => setChosen(row.name)} resizable columnLines={classic} defaultColumnWidths={WIDTHS} fill />
     </AppShell>
   )
 }
