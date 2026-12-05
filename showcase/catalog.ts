@@ -94,6 +94,8 @@ const GROUPS = {
     ] },
     { label: 'Feedback and decisions', icon: 'tasks', items: [
       { id: 'steps', title: 'Steps', keywords: 'stepper progress pipeline' },
+      { id: 'save-status', title: 'Save status', keywords: 'saved document retry autosave error' },
+      { id: 'avatar-picker', title: 'Avatar picker', keywords: 'portrait generated face profile name coin shuffle' },
       { id: 'toasts', title: 'Toasts', keywords: 'notices undo snackbar' },
       { id: 'empty', title: 'Empty', keywords: 'empty state zero state' },
       { id: 'note', title: 'Note', keywords: 'callout alert banner inline' },

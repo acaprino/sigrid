@@ -945,6 +945,13 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
     and a `size` of `small`, `medium` or `large`. Draw the body with `renderItem(item, size)`.
     Supply `onLayoutChange` to enable Arrange and keep the new order and sizes in the app.
     In a narrow pane the cards stack in reading order.
+  - `./avatar-picker` exports `AvatarPicker`, `avatarSeed` and `GeneratedAvatar`. The picker generates five local
+    portraits from a display name. Save the seed from `onComplete` and pass it to `GeneratedAvatar` to show the chosen face.
+    The [Kokonut UI reference and licence](THIRD_PARTY.md#kokonut-ui-design-reference) credit its artwork and gestures.
+  - `SaveStatus` from `./components` displays `unsaved`, `saving`, `saved` or `failed` beside a document.
+    `onRetry` lets the person retry a failed write. The app owns persistence.
+  - `RichTextField suggestReplacement` previews a plain-text correction to a selection within a paragraph.
+    Accept applies it as one undoable edit. Editing the document or closing the review cancels a pending proposal.
   - `./rich-text`: `RichTextField`, on TipTap: bold, italic, underline, two kinds of list, a quote, undo and redo,
     with the toolkit's `Toolbar` above the text. The value is HTML; it sits in a `FormField` as any control. A value
     that comes from outside (another draft) takes the place of the text and is not a step of the undo; a value of

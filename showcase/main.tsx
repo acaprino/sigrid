@@ -43,6 +43,7 @@ import {
 } from './nav-components'
 import { ExamplesView } from './examples'
 import { DataTables, Graphs, LongLists, RichTexts, Reorders, Tables } from './data'
+import { AvatarExample, SaveExample } from './editing-examples'
 import { WidgetGridExample } from './widget-grid'
 import { Kanban } from './kanban'
 import { Voice } from './voice'
@@ -4342,9 +4343,15 @@ function Files() {
     <Section id="attachments" title="AttachmentsSection, AttachmentMarks and Thumbnail" note="Choose or drop several files together to see the new rows arrive. The example uses their names and sizes locally.">
       <Row label="section">
         <div className="w-full max-w-md">
+          <Button variant="outline" size="sm" onClick={() => setList((current) => [
+            ...current.filter((item) => item.id !== 'upload-notes' && item.id !== 'upload-cover'),
+            { id: 'upload-notes', kind: 'file', title: 'Meeting notes.pdf', detail: null, href: null, open: null, remove: 'remove-upload-notes', state: 'ready' },
+            { id: 'upload-cover', kind: 'file', title: 'Cover photo.jpg', detail: null, href: null, open: null, remove: 'remove-upload-cover', state: 'failed', retry: 'retry-cover' },
+          ])}>Simulate upload error</Button>
           <AttachmentsSection<string>
             attachments={list}
             onAction={(a) => {
+              if (a === 'retry-cover') setList((current) => current.map((item) => item.id === 'upload-cover' ? { ...item, state: 'ready', retry: null } : item))
               if (a.startsWith('remove-')) setList((l) => l.filter((x) => `remove-${x.id}` !== a))
             }}
             onAttach={(payload, confirm) => { if (payload.kind === 'files') attach(payload.files, confirm) }}
@@ -4968,6 +4975,8 @@ function ShowcaseShell({
     checkbox: <Checkboxes animated={animated} />,
     radio: <Radios />,
     swatches: <SwatchPickers />,
+    'avatar-picker': <AvatarExample />,
+    'save-status': <SaveExample />,
     avatar: <Avatars />,
     logo: <Logos />,
     slider: <Sliders />,

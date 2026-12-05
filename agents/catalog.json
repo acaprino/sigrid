@@ -1398,17 +1398,17 @@
         },
         {
          "name": "off",
-         "type": "readonly (\"dialog\" | \"progress\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"detent\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"media-expand\" | \"toast\" |…",
+         "type": "readonly (\"dialog\" | \"progress\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"detent\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"avatar-spin\" | \"media-exp…",
          "required": true
         },
         {
          "name": "on",
-         "type": "readonly (\"dialog\" | \"progress\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"detent\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"media-expand\" | \"toast\" |…",
+         "type": "readonly (\"dialog\" | \"progress\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"detent\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"avatar-spin\" | \"media-exp…",
          "required": true
         },
         {
          "name": "speed",
-         "type": "Readonly<Partial<Record<\"dialog\" | \"progress\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"detent\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"media-expan…",
+         "type": "Readonly<Partial<Record<\"dialog\" | \"progress\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"detent\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"avatar-spin…",
          "required": true
         },
         {
@@ -2849,6 +2849,21 @@
          "required": true
         },
         {
+         "name": "saveStatus",
+         "type": "{ readonly saving: string; readonly unsaved: string; readonly saved: string; readonly failed: string; readonly retry: string; }",
+         "required": true
+        },
+        {
+         "name": "reviewText",
+         "type": "{ readonly review: string; readonly working: string; readonly failed: string; readonly accept: string; readonly dismiss: string; readonly retry: string; readonly original: string; readonly suggestion…",
+         "required": true
+        },
+        {
+         "name": "avatarPicker",
+         "type": "{ readonly title: string; readonly hint: string; readonly confirm: string; readonly name: string; readonly anonymous: string; readonly options: string; readonly shuffle: string; readonly number: (val…",
+         "required": true
+        },
+        {
          "name": "widgetGrid",
          "type": "{ readonly arrange: string; readonly done: string; readonly size: (title: string) => string; readonly small: string; readonly medium: string; readonly large: string; }",
          "required": true
@@ -3147,6 +3162,18 @@
         {
          "name": "graph",
          "type": "Partial<{ readonly view: string; readonly zoomIn: string; readonly zoomOut: string; readonly fit: string; readonly find: string; readonly map: string; readonly open: (item: string) => string; readonl…"
+        },
+        {
+         "name": "saveStatus",
+         "type": "Partial<{ readonly saving: string; readonly unsaved: string; readonly saved: string; readonly failed: string; readonly retry: string; }>"
+        },
+        {
+         "name": "reviewText",
+         "type": "Partial<{ readonly review: string; readonly working: string; readonly failed: string; readonly accept: string; readonly dismiss: string; readonly retry: string; readonly original: string; readonly su…"
+        },
+        {
+         "name": "avatarPicker",
+         "type": "Partial<{ readonly title: string; readonly hint: string; readonly confirm: string; readonly name: string; readonly anonymous: string; readonly options: string; readonly shuffle: string; readonly numb…"
         },
         {
          "name": "widgetGrid",
@@ -9595,6 +9622,35 @@
      ]
     },
     {
+     "file": "src/components/save-status.tsx",
+     "about": "A persistent save indicator beside a document, including a retry action when writing fails.",
+     "components": [
+      {
+       "name": "SaveStatus",
+       "props": [
+        {
+         "name": "state",
+         "type": "\"unsaved\" | \"saving\" | \"saved\" | \"failed\"",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Overrides the state label, for example to include the last saved time."
+        },
+        {
+         "name": "onRetry",
+         "type": "(() => void | Promise<void>)",
+         "doc": "Write the current draft again after a failure. The app supplies the actual write state."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "SaveStatusProps"
+     ]
+    },
+    {
      "file": "src/components/search-field.tsx",
      "about": "A search box: the toolkit's `Input` as a `type=\"search\"` field, with the magnifier at the start (functional chrome,\n16px, muted) and, while there is text, a button at the end that empties the field and gives it the focus back. The\nbrowser's own clear button is hidden, so there is one, with a name and the toolkit's focus ring. The field has no\nlabel of its own: the caller names it (`aria-label`, or a `FormField` around it).\n`variant=\"quiet\"` is the same field for a bar (a header, a toolbar), where the search is always there and must not\nweigh as much as the fields of the page: a well with round ends, a quiet fill in place of the border (`FIELD_QUIET`,\nlib/field.ts), the light divider only under the pointer; in focus it is the page's ground with the focus ring of\nevery field. Its height, its text and its parts are the same; what tells it from the bar is the fill, and what says\nit is a search is the magnifier and its words. The button that empties it is round as well.",
      "components": [
@@ -14339,7 +14395,7 @@
         },
         {
          "name": "movements",
-         "type": "readonly (\"dialog\" | \"progress\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"detent\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"media-expand\" | \"toast\" |…",
+         "type": "readonly (\"dialog\" | \"progress\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"detent\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"avatar-spin\" | \"media-exp…",
          "doc": "Show only these individual movements beside the main switch. Omit for the full registry."
         }
        ]
@@ -18149,6 +18205,109 @@
    ]
   },
   {
+   "import": "@acaprino/sigrid/avatar-picker",
+   "files": [
+    {
+     "file": "src/components/avatar-picker.tsx",
+     "about": "A name generates a family of illustrated faces. Adapted from Kokonut UI Avatar Picker 2.0.0 (MIT), credited in THIRD_PARTY.md.\nbiome-ignore-all lint/suspicious/noBitwiseOperators: the seed hash and PRNG are bitwise by design.",
+     "components": [
+      {
+       "name": "AvatarPicker",
+       "doc": "Onboarding avatar picker. Faces are generated from the display name, morph live as it is typed, and can be spun like a coin: drag or flick it sideways, tap it, or press shuffle. Five slots keep options to compare; picking one flies it into the preview and sends the previous face back to its slot.",
+       "props": [
+        {
+         "name": "value",
+         "type": "AvatarValue",
+         "doc": "Controlled value."
+        },
+        {
+         "name": "defaultValue",
+         "type": "Partial<AvatarValue>",
+         "doc": "Initial value when uncontrolled."
+        },
+        {
+         "name": "onChange",
+         "type": "((value: AvatarValue & { seed: string; description: string; }) => void)",
+         "doc": "Called when the name changes or a face lands."
+        },
+        {
+         "name": "onComplete",
+         "type": "((value: AvatarValue & { seed: string; }) => void)",
+         "doc": "Called by the submit button."
+        },
+        {
+         "name": "name",
+         "type": "string",
+         "doc": "Form field name; a hidden input carries the avatar seed."
+        },
+        {
+         "name": "title",
+         "type": "string"
+        },
+        {
+         "name": "description",
+         "type": "string"
+        },
+        {
+         "name": "submitLabel",
+         "type": "string"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "GeneratedAvatar",
+       "doc": "A portrait made from the same seed emitted by the picker. It fills its container.",
+       "props": [
+        {
+         "name": "seed",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "functions": [
+      {
+       "name": "avatarSeed",
+       "call": "(displayName: string, variant: number) => string",
+       "doc": "The seed string for a name and variant; feed it to `createFace`."
+      }
+     ],
+     "types": [
+      {
+       "name": "AvatarValue",
+       "fields": [
+        {
+         "name": "displayName",
+         "type": "string",
+         "required": true,
+         "doc": "The name the faces are generated from."
+        },
+        {
+         "name": "variant",
+         "type": "number",
+         "required": true,
+         "doc": "Which face for that name. Any integer works; each one is a new face."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "AvatarPickerProps"
+     ]
+    }
+   ]
+  },
+  {
    "import": "@acaprino/sigrid/rich-text",
    "files": [
     {
@@ -18291,6 +18450,11 @@
          "name": "onChange",
          "type": "(html: string) => void",
          "required": true
+        },
+        {
+         "name": "suggestReplacement",
+         "type": "((selected: string, signal: AbortSignal) => string | Promise<string>)",
+         "doc": "Propose a plain-text replacement for a selection within one paragraph. The person reviews it before applying it."
         },
         {
          "name": "id",

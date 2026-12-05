@@ -1,8 +1,9 @@
 // Small, static examples of the Components chapter for its catalogue grid.
+import { GeneratedAvatar, avatarSeed } from '../../src/avatar-picker'
 import type { ReactNode } from 'react'
 import { COLORS } from '../../src/index'
 import {
-  ArticleHeader, ChipsInput, DateField, DateRangeField, DescriptionList, DurationField, Empty,
+  SaveStatus, ArticleHeader, ChipsInput, DateField, DateRangeField, DescriptionList, DurationField, Empty,
   FormField, HubGrid, ItemList, ItemRow, MarkdownBlocks, Note, OnThisPage,
   OverflowList, PermissionRequest, SearchField, SettingRow, Steps, Swatches, Toasts,
 } from '../../src/components'
@@ -14,6 +15,8 @@ const noop = () => {}
 const swatchColors = COLORS.slice(0, 5)
 
 export const componentPreviews = {
+  'avatar-picker': <div className="size-16"><GeneratedAvatar seed={avatarSeed('Robin Vale', 0)} label="Robin Vale" /></div>,
+  'save-status': <SaveStatus state="saved" />,
   'form-field': (
     <FormField label="Work email" help="We’ll send the invitation here.">
       <Input type="email" defaultValue="alex@example.com" />

@@ -133,6 +133,7 @@ export const MOVEMENTS = {
   tooltip: { label: 'Hints', group: 'surfaces', time: 'faster', frequency: 'often', tells: 'the name of the control' },
   dialog: { label: 'Windows', group: 'surfaces', time: 'fast', frequency: 'rare', tells: 'answer this now' },
   drawer: { label: 'Drawers and sheets', group: 'surfaces', time: 'large', frequency: 'rare', tells: 'a layer that came from its edge' },
+  'avatar-spin': { label: 'Avatar picker', group: 'moments', time: 'large', spring: 'calm', frequency: 'rare', tells: 'a different portrait was chosen' },
   'media-expand': { label: 'Image expansion', group: 'surfaces', time: 'large', frequency: 'rare', tells: 'the thumbnail and the open image are the same' },
   palette: { label: 'Command palette', group: 'surfaces', time: 'fast', frequency: 'keyboard', tells: 'the palette is open' },
   toast: { label: 'Notices', group: 'surfaces', time: 'normal', frequency: 'rare', tells: 'done, and it can be undone' },

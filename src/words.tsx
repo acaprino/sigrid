@@ -397,6 +397,35 @@ export interface Words {
     /** The name of a count at the head of the canvas, a button that goes to the next thing in that state: the state's word and how many («Failed, 2: go to the next»). */
     readonly nextIn: (state: string, count: number) => string
   }
+  readonly saveStatus: {
+    readonly saving: string
+    readonly unsaved: string
+    readonly saved: string
+    readonly failed: string
+    readonly retry: string
+  }
+  readonly reviewText: {
+    readonly review: string
+    readonly working: string
+    readonly failed: string
+    readonly accept: string
+    readonly dismiss: string
+    readonly retry: string
+    readonly original: string
+    readonly suggestion: string
+  }
+  readonly avatarPicker: {
+    readonly title: string
+    readonly hint: string
+    readonly confirm: string
+    readonly name: string
+    readonly anonymous: string
+    readonly options: string
+    readonly shuffle: string
+    readonly number: (value: string) => string
+    readonly selected: (description: string) => string
+    readonly option: (position: number, description: string) => string
+  }
   readonly widgetGrid: {
     readonly arrange: string
     readonly done: string
@@ -1046,6 +1075,29 @@ export const DEFAULT_WORDS: Words = {
     moreSteps: (count) => `+${count}`,
     state: { running: 'Running', waiting: 'Needs you', failed: 'Failed', done: 'Done' },
     nextIn: (state, count) => `${state}, ${count}: go to the next`,
+  },
+  saveStatus: {
+    saving: 'Saving…',
+    unsaved: 'Unsaved changes',
+    saved: 'Saved',
+    failed: 'Could not save',
+    retry: 'Retry',
+  },
+  reviewText: {
+    review: 'Review selection',
+    working: 'Preparing suggestion…',
+    failed: 'Could not prepare a suggestion',
+    accept: 'Accept',
+    dismiss: 'Discard',
+    retry: 'Try again',
+    original: 'Original',
+    suggestion: 'Suggestion',
+  },
+  avatarPicker: {
+    title: 'Pick your avatar', hint: 'Made from your name. Spin it or pick one.', confirm: 'Continue',
+    name: 'Display name', anonymous: 'Anonymous', options: 'Avatar options', shuffle: 'Shuffle avatar',
+    number: (value) => 'No. ' + value, selected: (description) => 'Selected avatar: ' + description,
+    option: (position, description) => 'Option ' + position + ': ' + description,
   },
   widgetGrid: { arrange: 'Arrange', done: 'Done', size: (title) => `Size of ${title}`, small: 'Small', medium: 'Medium', large: 'Large' },
   reorder: {

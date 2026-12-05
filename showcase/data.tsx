@@ -385,8 +385,11 @@ export function RichTexts() {
     >
       <Row label="in a field">
         <div data-sample="rich-text" className="w-full max-w-xl">
-          <FormField label="Notes" help="Select some words and press a button, or Ctrl B, Ctrl I, Ctrl U.">
-            <RichTextField value={notes} onChange={setNotes} />
+          <FormField label="Notes" help="Select a phrase and choose Review selection to preview a sentence-case correction.">
+            <RichTextField value={notes} onChange={setNotes} suggestReplacement={(text) => {
+              const trimmed = text.trim().replace(/\s+/g, ' ')
+              return trimmed.charAt(0).toUpperCase() + trimmed.slice(1).toLowerCase()
+            }} />
           </FormField>
         </div>
       </Row>
