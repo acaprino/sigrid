@@ -1,8 +1,9 @@
 // The field a message is written in: the pieces the app recognized, coloured under the words by a mirror of the
-// text, and the keys of a field written as lines (Enter a new line, Ctrl+Enter sends), with a text only shown.
+// text, and the keys of a field written as lines (Enter a new line, Ctrl+Enter sends), with a text only shown. And the
+// field where many things are written as lines and kept with a command (`LinesComposer`), on the same mirror.
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
-import { PromptInput } from '../src/assemblies'
+import { LinesComposer, PromptInput } from '../src/assemblies'
 
 describe('PromptInput', () => {
   test('colours its marks in a mirror, skips those that do not fit; with enter="newline" Enter makes a new line and Ctrl+Enter sends; a read-only text is not sent', () => {
@@ -85,5 +86,62 @@ describe('PromptInput', () => {
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Send' }).disabled).toBe(true)
     expect(onSubmit).toHaveBeenCalledTimes(1)
     expect(onSubmitNow).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('LinesComposer', () => {
+  test('Enter makes a new line, Ctrl+Enter runs the primary command and Ctrl+Shift+Enter the secondary, once; the row stays and is off while empty or read-only; marks are drawn; the field never empties itself', () => {
+    const keep = vi.fn()
+    const sort = vi.fn()
+    const onValueChange = vi.fn()
+    const own = { onValueChange, primary: { label: 'Keep as is', run: keep }, secondary: { label: 'Sort', run: sort } }
+    const { container, rerender } = render(<LinesComposer {...own} value="" marks={[]} />)
+    const field = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Lines' })
+    // The keys are the button's own (`aria-keyshortcuts`), not words of its name.
+    const primary = screen.getByRole<HTMLButtonElement>('button', { name: 'Keep as is' })
+    const secondary = screen.getByRole<HTMLButtonElement>('button', { name: 'Sort' })
+    expect(primary.getAttribute('aria-keyshortcuts')).toBe('Control+Enter Meta+Enter')
+
+    // Empty: both commands are there and off, and the keys run nothing.
+    expect([primary.disabled, secondary.disabled]).toEqual([true, true])
+    fireEvent.keyDown(field, { key: 'Enter', ctrlKey: true })
+    expect(keep).not.toHaveBeenCalled()
+
+    const text = 'Call Ada\nPay rent\n'
+    rerender(<LinesComposer {...own} value={text} marks={[{ start: 5, end: 8, color: 'blue' }, { start: 30, end: 34 }]} />)
+    // The same box and the same buttons, in the same order, now on.
+    expect(screen.getByRole('textbox', { name: 'Lines' })).toBe(field)
+    expect(screen.getAllByRole('button')).toEqual([secondary, primary])
+    expect([primary.disabled, secondary.disabled]).toEqual([false, false])
+    const mirror = container.querySelector('[data-slot="lines-composer-mirror"]')
+    expect([...(mirror?.querySelectorAll('[data-slot="lines-composer-mark"]') ?? [])].map((mark) => [mark.textContent, mark.getAttribute('data-hue')])).toEqual([['Ada', 'blue']])
+    expect(mirror?.textContent).toBe(`${text}\u200b`)
+
+    // Enter, with Shift or not, is left to the text box, and a composition keeps it, with Ctrl too.
+    expect(fireEvent.keyDown(field, { key: 'Enter' })).toBe(true)
+    expect(fireEvent.keyDown(field, { key: 'Enter', shiftKey: true })).toBe(true)
+    expect(fireEvent.keyDown(field, { key: 'Enter', ctrlKey: true, keyCode: 229 })).toBe(true)
+    // The repeats of a key held down are taken and run nothing.
+    expect(fireEvent.keyDown(field, { key: 'Enter', ctrlKey: true, repeat: true })).toBe(false)
+    expect(keep).not.toHaveBeenCalled()
+
+    fireEvent.keyDown(field, { key: 'Enter', ctrlKey: true })
+    expect(keep).toHaveBeenCalledWith('Call Ada\nPay rent')
+    fireEvent.keyDown(field, { key: 'Enter', metaKey: true, shiftKey: true })
+    expect(sort).toHaveBeenCalledWith('Call Ada\nPay rent')
+    fireEvent.click(primary)
+    expect(keep).toHaveBeenCalledTimes(2)
+    expect(sort).toHaveBeenCalledTimes(1)
+    // The text is the app's: the field does not empty it.
+    expect(onValueChange).not.toHaveBeenCalled()
+    expect(field.value).toBe(text)
+
+    // Read-only: the text is shown, the commands are off in their place, and the keys run nothing.
+    rerender(<LinesComposer {...own} readOnly value="Pay rent" marks={[]} />)
+    expect(field.readOnly).toBe(true)
+    expect(screen.getAllByRole('button')).toEqual([secondary, primary])
+    expect([primary.disabled, secondary.disabled]).toEqual([true, true])
+    fireEvent.keyDown(field, { key: 'Enter', ctrlKey: true })
+    expect(keep).toHaveBeenCalledTimes(2)
   })
 })

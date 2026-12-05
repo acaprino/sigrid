@@ -120,6 +120,7 @@ const GROUPS = {
     { label: 'Workflows and communication', icon: 'inbox', items: [
       { id: 'chat', title: 'Chat and AI', keywords: 'Chat Conversation Message PromptInput Suggestions Reasoning ToolCall' },
       { id: 'agent-steering', title: 'AgentSteering', keywords: 'agent run plan steps queue note interrupt pause steer' },
+      { id: 'lines-composer', title: 'LinesComposer', keywords: 'capture box lines dump inbox write many items Ctrl Enter commands marks' },
       { id: 'voice', title: 'Voice and audio', keywords: 'AudioPlayer Dictation Transcript Waveform useDictation microphone speech recording player speaker timestamp' },
       { id: 'command-palette', title: 'CommandPalette', keywords: 'Ctrl K search jump commands keyboard navigation' },
       { id: 'wizard', title: 'Wizard', keywords: 'onboarding flow steps ChoiceCards' },

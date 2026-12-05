@@ -1,5 +1,5 @@
 // @acaprino/sigrid/assemblies, the third level: components that do a whole function together, with a state of their
-// own. The command palette and its commands, a whole chat with an assistant, a conversation and its field, a deck decided one card at a time, a tree
+// own. The command palette and its commands, a whole chat with an assistant, a conversation and its field, a capture box written as lines, a deck decided one card at a time, a tree
 // of rows, the attachments and their viewer, the look settings. An assembly may use every level before it. Those that
 // rest on a library an app may not need are entries of their own: `/table`, `/virtual`, `/reorder`, `/rich-text`,
 // `/graph`.
@@ -19,7 +19,8 @@ export { CommandPalette, filterCommands, useCommandKey, type Command, type Comma
 export { CommandsProvider, KeyHints, PALETTE_COMMAND, UNDO_COMMAND, UNDO_STACK_MAX, formatKeys, useCommand, useCommandPalette, useCommands, useInteractionUndo, type CommandDeclaration, type CommandsProviderProps, type InteractionUndoOptions, type InteractionUndoState, type KeyHint, type KeyHintsProps, type KeyNames, type UndoEntry } from './assemblies/commands'
 export { CONVERSATION_NEAR_PX, Conversation, type ConversationProps } from './assemblies/conversation'
 export { BaseColorChoice, ChoiceCard, ChoiceCards, ChoiceGroup, ChoicePreview, DensityChoice, MOTION_SPEED_STEPS, MotionChoice, PaletteComboChoice, PaletteStrip, SoundChoice, ThemeCatalogChoice, TonePresetChoice, TonePreview, radioArrows, type BaseColorText, type ChoiceText, type DensityText, type MotionChoiceText, type MotionSpeedStep, type PaletteComboText, type SoundChoiceText, type ThemeCatalogText, type TonePresetText } from './assemblies/LookSettings'
-export { PromptInput, type PromptInputMark, type PromptInputProps } from './assemblies/prompt-input'
+export { PromptInput, type PromptInputMark, type PromptInputProps, type TextMark } from './assemblies/prompt-input'
+export { LinesComposer, type LinesComposerCommand, type LinesComposerProps } from './assemblies/lines-composer'
 export { applyKeptMotion, useKeptMotion, useMotionCommands, type KeptMotion, type KeptMotionOptions } from './assemblies/motion-commands'
 export { useKeptSound, type KeptSound, type KeptSoundOptions } from './assemblies/kept-sound'
 export { DEFAULT_SOUND_SETTINGS_TEXT, SoundSettings, type SoundSettingsProps, type SoundSettingsText } from './assemblies/sound-settings'

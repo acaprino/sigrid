@@ -679,6 +679,16 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   (`onRemove`); one button pauses and resumes (`onPause`, `onResume`); a step that failed is retried from there
   (`onRetry`). The app holds the run as data (`steps`, `queue`, `status`, the time written out in `elapsed`) and
   moves a note the agent took from `queue` into that step's `notes`, with the same `id`.
+- `LinesComposer` (`/assemblies`) is an app's main capture box, where many things are written, one a line, and then
+  kept together: not a chat field. Its text is the body's large size (16px), with room around it; it is `minRows`
+  tall even when empty (3 at first) and grows to `maxRows`, or about half of what the person sees, then scrolls.
+  Enter makes a new line, with a finger too; Ctrl+Enter (Cmd+Enter on a Mac) runs the `primary` command and
+  Ctrl+Shift+Enter the `secondary` one (each a `label`, a `run` given the text, and an optional `icon`); a key held
+  down runs once. The commands are buttons with their names and keys in a row under the text that never moves: the
+  secondary (a ghost button) at the start, then the app's `tools`, the primary (the one solid button) at the end;
+  off while the text is empty or `readOnly`, in their place. A `run` that returns a promise keeps its button waiting,
+  and one that throws or rejects is said on it. The field never empties itself: the app holds `value` and empties it
+  when its command has done its work, or keeps it when the command failed. `marks` are `PromptInput`'s (`TextMark`).
 - `AudioPlayer`, `Transcript` and `Dictation` (`/assemblies`) are sound and speech. `AudioPlayer` plays one recording
   (`src`, a `label`, and a `title` with its `subtitle` for a heading) on a card of its own, or with `plain` inside
   another: its wave is the track and a slider, filled as it plays; it takes `peaks` or works them out from
@@ -931,7 +941,7 @@ list below goes by what a part is for, and names parts of every level):
   `DrawerButton`, `NavList`/`NavItem`, `Panel`, `ContentSplit`, `SplitPane`.
 - `/assemblies`: `CommandPalette`, `CommandsProvider` and `KeyHints`, `useSchemeCommands`, `AuthForm`, `Wizard`,
   `Lightbox`, `Chat`, `Conversation`,
-  `PromptInput`, `AgentSteering`, `AudioPlayer`, `Transcript`, `Dictation` and `useDictation`, `SwipeDeck`, `Tree`, `Workspace` and its tree operations, `AttachmentsSection`, `AttachmentViewer`, the look settings, `ThemeGallery`,
+  `PromptInput`, `LinesComposer`, `AgentSteering`, `AudioPlayer`, `Transcript`, `Dictation` and `useDictation`, `SwipeDeck`, `Tree`, `Workspace` and its tree operations, `AttachmentsSection`, `AttachmentViewer`, the look settings, `ThemeGallery`,
   `ColorMatch`.
 
 What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Textarea`,

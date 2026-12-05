@@ -552,6 +552,9 @@ Imago's `imago-shell` crate does these for Tauri on Windows.
   folder): `Treemap` or `FileMap` (`/chart`). A few parts are a `PieChart` or a `BarChart`.
 - An agent at work that takes instructions while it runs: `AgentSteering` (`/assemblies`), the plan with the notes
   that wait for its next step and the field they are written in. A task that takes none is `Steps` alone.
+- Many things written at once, one a line, and then kept together (an app's main capture box): `LinesComposer`
+  (`/assemblies`), a large field with its commands in a row under it. A message to a person or an assistant, sent
+  and gone, stays a `PromptInput`.
 - A recording to hear: `AudioPlayer` (`/assemblies`); with what was said beside it, a `Transcript` under it or in the
   other pane of a `SplitPane`, the player's time given to the transcript and a stamp sending the player there. Words
   spoken instead of typed: `Dictation`, with `useDictation` or the app's own transcription. A level alone, in a row,

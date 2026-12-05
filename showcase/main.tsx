@@ -48,6 +48,7 @@ import { AvatarExample, SaveExample } from './editing-examples'
 import { WidgetGridExample } from './widget-grid'
 import { Kanban } from './kanban'
 import { Voice } from './voice'
+import { LinesComposers } from './lines-composer'
 import { Schedules } from './schedule'
 import { CodeViews, Terminals } from './terminal-code'
 import { LayoutParts } from './layout-parts'
@@ -5144,6 +5145,7 @@ function ShowcaseShell({
     'toolbar-pager': <ToolbarPagerSample />,
     chat: <ChatParts />,
     'agent-steering': <Steering animated={animated} />,
+    'lines-composer': <LinesComposers animated={animated} />,
     voice: <Voice animated={animated} />,
     'statistical-charts': <StatisticalCharts />,
     treemap: <Treemaps />,
