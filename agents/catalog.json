@@ -13382,11 +13382,11 @@
     },
     {
      "file": "src/assemblies/audio-player.tsx",
-     "about": "A player for one recording (a voice note, a call, an answer read aloud), as a card: when the app names it, a heading\nwith the title, a quieter line and the speed; then a round button that plays and pauses and, beside it, the sound as\na wave with where it is under its start and how long it lasts under its end. The wave is the track: the part played\nis in the accent, and it is a slider (`role=\"slider\"`, one tab stop): a press or a drag goes there, Left and Right\nmove by five seconds, PageUp and PageDown by thirty, Home and End go to the ends. The button plays and, while it\nplays, pauses in the same place (R14); it is `secondary`, never the solid action of the screen (R3). The speed is a\nquiet pill that goes round the `rates`.\nThe wave is drawn from `peaks` when the app has them (worked out once where the file is made); without them the\nplayer reads and decodes the file itself, and where it cannot (another origin, no Web Audio) the track is a resting\nline that still fills and still seeks. Nothing moves by itself: the wave fills as the sound plays.\nForm: one raised surface (R4: a shadow, no border); `plain` leaves the surface to what holds it. An app that shows\nthe words beside it (`Transcript`) takes the position from `onTimeChange` and sends the player to a passage through\nits `ref` (`seek`).",
+     "about": "A player for one recording (a voice note, a call, an answer read aloud), as a card: when the app names it, a heading\nwith the title, a quieter line and the speed; then a round button that plays and pauses and, beside it, the sound as\na wave with where it is under its start and how long it lasts under its end. The wave is the track: the part played\nis in the accent, and it is a slider (`role=\"slider\"`, one tab stop): a press or a drag goes there, Left and Right\nmove by five seconds, PageUp and PageDown by thirty, Home and End go to the ends. The button plays and, while it\nplays, pauses in the same place (R14); it is `secondary`, never the solid action of the screen (R3). The speed is a\nquiet pill that goes round the `rates`.\nThe record variant presents the same timeline as a disc with an optional cover and a rotary seek gesture.\nThe wave is drawn from `peaks` when the app has them (worked out once where the file is made); without them the\nplayer reads and decodes the file itself, and where it cannot (another origin, no Web Audio) the track is a resting\nline that still fills and still seeks. Nothing moves by itself: the wave fills as the sound plays.\nForm: one raised surface (R4: a shadow, no border); `plain` leaves the surface to what holds it. An app that shows\nthe words beside it (`Transcript`) takes the position from `onTimeChange` and sends the player to a passage through\nits `ref` (`seek`).",
      "components": [
       {
        "name": "AudioPlayer",
-       "doc": "One recording: play and pause, the wave as its track, the time and the speed.",
+       "doc": "One recording: play and pause, a waveform or a record to seek, the time and the speed.",
        "props": [
         {
          "name": "src",
@@ -13403,12 +13403,22 @@
         {
          "name": "title",
          "type": "React.ReactNode",
-         "doc": "What is played, shown above the wave («Call about the renewal»). Absent: no heading, and the speed sits at the end of the row."
+         "doc": "What is played, shown above the track («Call about the renewal»). Absent: no heading."
         },
         {
          "name": "subtitle",
          "type": "React.ReactNode",
-         "doc": "A quieter line beside the title: who, when («Maya and Atlas · 12 May»)."
+         "doc": "Quieter details by the title: who, when («Maya and Atlas · 12 May»)."
+        },
+        {
+         "name": "variant",
+         "type": "\"waveform\" | \"record\"",
+         "doc": "Draw the timeline as a waveform (the default) or as a disc that can be turned to seek."
+        },
+        {
+         "name": "artwork",
+         "type": "string",
+         "doc": "Album artwork at the centre of the disc in the record variant. The title and label name the recording."
         },
         {
          "name": "plain",
@@ -13418,7 +13428,7 @@
         {
          "name": "peaks",
          "type": "readonly number[]",
-         "doc": "How loud the recording is along its length, from 0 to 1. Absent: the player works them out from the file, where it can."
+         "doc": "How loud the recording is along its length, from 0 to 1. For the waveform variant, the player calculates these when omitted."
         },
         {
          "name": "duration",

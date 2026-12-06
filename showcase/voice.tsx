@@ -1,6 +1,5 @@
-// Voice and audio: a recording played with its transcript beside it, a dictation with the browser's microphone and one
-// with a sample voice, and the wave on its own. The recording is made here, in the page: tones where the sample
-// speakers talk and silence between them, so the showcase carries no audio file.
+// Voice and audio: a record player, a recording with its transcript, dictation and the wave on its own.
+// The samples are made in the page, so the showcase carries no audio files.
 import * as React from 'react'
 import { AudioPlayer, type AudioPlayerHandle, Dictation, Transcript, type TranscriptSegment, type TranscriptSpeaker, useDictation } from '../src/assemblies'
 import { CopyButton } from '../src/components'
@@ -23,10 +22,11 @@ const CALL: readonly TranscriptSegment[] = [
   { id: 's8', start: 31, speaker: 'maya', text: 'Good. That is all I needed.' },
 ]
 const CALL_SECONDS = 34
+const SAMPLE_RATE = 8000
 
 /** A WAV of the sample call: a tone per speaker while they talk, loud and soft as syllables are, silence between. */
 function sampleCall(): Blob {
-  const rate = 8000
+  const rate = SAMPLE_RATE
   const samples = new Int16Array(rate * CALL_SECONDS)
   CALL.forEach((segment, at) => {
     const until = (CALL[at + 1]?.start ?? CALL_SECONDS) - 0.6
@@ -38,6 +38,10 @@ function sampleCall(): Blob {
       samples[i] = Math.round(Math.sin(2 * Math.PI * pitch * t) * swell * 9000)
     }
   })
+  return sampleWav(samples)
+}
+
+function sampleWav(samples: Int16Array<ArrayBuffer>): Blob {
   const header = new DataView(new ArrayBuffer(44))
   const ascii = (at: number, text: string) => [...text].forEach((letter, i) => header.setUint8(at + i, letter.charCodeAt(0)))
   ascii(0, 'RIFF')
@@ -46,8 +50,8 @@ function sampleCall(): Blob {
   header.setUint32(16, 16, true)
   header.setUint16(20, 1, true)
   header.setUint16(22, 1, true)
-  header.setUint32(24, rate, true)
-  header.setUint32(28, rate * 2, true)
+  header.setUint32(24, SAMPLE_RATE, true)
+  header.setUint32(28, SAMPLE_RATE * 2, true)
   header.setUint16(32, 2, true)
   header.setUint16(34, 16, true)
   ascii(36, 'data')
@@ -55,16 +59,46 @@ function sampleCall(): Blob {
   return new Blob([header, samples], { type: 'audio/wav' })
 }
 
-/** A recording and its transcript: the player says where it is, a stamp sends it there. */
-function Recording({ animated }: { animated: boolean }) {
+const RECORD_SECONDS = 16
+
+/** A short melody with a soft attack and a plucked tail. */
+function sampleRecord(): Blob {
+  const notes = [60, 67, 69, 64, 62, 65, 69, 65, 59, 67, 71, 62, 60, 67, 64, 60]
+  const samples = new Int16Array(SAMPLE_RATE * RECORD_SECONDS)
+  notes.forEach((note, second) => {
+    const pitch = 440 * 2 ** ((note - 69) / 12)
+    for (let i = 0; i < SAMPLE_RATE; i++) {
+      const time = i / SAMPLE_RATE
+      const phase = 2 * Math.PI * pitch * time
+      const envelope = Math.min(1, time * 120) * (1 - time) ** 3
+      samples[second * SAMPLE_RATE + i] = Math.round((Math.sin(phase) + 0.2 * Math.sin(2 * phase)) * envelope * 5400)
+    }
+  })
+  return sampleWav(samples)
+}
+
+function useSample(make: () => Blob): string | null {
   const [src, setSrc] = React.useState<string | null>(null)
-  const [time, setTime] = React.useState(0)
-  const player = React.useRef<AudioPlayerHandle>(null)
   React.useEffect(() => {
-    const url = URL.createObjectURL(sampleCall())
+    const url = URL.createObjectURL(make())
     setSrc(url)
     return () => URL.revokeObjectURL(url)
-  }, [])
+  }, [make])
+  return src
+}
+
+function RecordDemo({ animated }: { animated: boolean }) {
+  const src = useSample(sampleRecord)
+  return src === null ? null : (
+    <AudioPlayer variant="record" src={src} label="Window Seat" title="Window Seat" subtitle="Sigrid Sessions" duration={RECORD_SECONDS} animated={animated} />
+  )
+}
+
+/** A recording and its transcript: the player says where it is, a stamp sends it there. */
+function Recording({ animated }: { animated: boolean }) {
+  const src = useSample(sampleCall)
+  const [time, setTime] = React.useState(0)
+  const player = React.useRef<AudioPlayerHandle>(null)
   return (
     <div className="w-full">
       <div className="max-w-xl">
@@ -83,12 +117,7 @@ function Recording({ animated }: { animated: boolean }) {
 
 /** A player alone, without a heading: the card of a voice note. */
 function VoiceNote({ animated }: { animated: boolean }) {
-  const [src, setSrc] = React.useState<string | null>(null)
-  React.useEffect(() => {
-    const url = URL.createObjectURL(sampleCall())
-    setSrc(url)
-    return () => URL.revokeObjectURL(url)
-  }, [])
+  const src = useSample(sampleCall)
   return src === null ? null : <AudioPlayer src={src} label="Voice note" duration={CALL_SECONDS} animated={animated} />
 }
 
@@ -180,7 +209,14 @@ const WAVE = Array.from({ length: 120 }, (_, at) => (at % 30 > 22 ? 0 : Math.abs
 
 export function Voice({ animated }: { animated: boolean }) {
   return (
-    <Section id="voice" title="AudioPlayer, Transcript, Dictation, Waveform" unframed note="Sound and speech. AudioPlayer plays one recording: its wave is the track, filled in the accent as it plays, and a slider for the pointer and the keys. Transcript is the same conversation to read: the moment, the speaker and the words, with the passage spoken now marked and kept in sight; a stamp sends the player there. Dictation shows the words as they are spoken, settled in the ink and still changing in a quieter one, with the microphone, the voice as a wave and the time; useDictation gives it the browser's microphone and speech recognition, and an app with its own transcription passes the same props. Nothing loops: the waves move only with the sound.">
+    <Section id="voice" title="AudioPlayer, Transcript, Dictation, Waveform" unframed note="Use a waveform for a recording or a record face for music. Both are sliders you can seek with the pointer or the keyboard. Transcript follows the recording and lets you jump to a passage. Dictation displays speech as it arrives from the browser or from the app.">
+      <Row label="Record player">
+        <div className="w-full">
+          <div className="max-w-xs">
+            <RecordDemo animated={animated} />
+          </div>
+        </div>
+      </Row>
       <Row label="a recording and its transcript">
         <Recording animated={animated} />
       </Row>

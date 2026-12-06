@@ -710,7 +710,9 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
 - `AudioPlayer`, `Transcript` and `Dictation` (`/assemblies`) are sound and speech. `AudioPlayer` plays one recording
   (`src`, a `label`, and a `title` with its `subtitle` for a heading) on a card of its own, or with `plain` inside
   another: its wave is the track and a slider, filled as it plays; it takes `peaks` or works them out from
-  the file, says where it is with `onTimeChange` and is sent to a second through its `ref` (`seek`). `Transcript`
+  the file, says where it is with `onTimeChange` and is sent to a second through its `ref` (`seek`).
+  Use `variant="record"` for a circular timeline. Tap or turn the disc to seek, or use the same keyboard controls.
+  Pass `artwork` to show a cover at its centre. `Transcript`
   shows the same conversation as `segments` (a `start` in seconds, a `speaker`, the `text`) with its `speakers`: with
   `time` the passage spoken now is marked and kept in sight, and with `onSeek` each stamp goes there. `Dictation`
   shows the words as they are spoken (`text` settled, `interim` still changing), with the microphone, the voice as a
@@ -726,6 +728,8 @@ const [time, setTime] = useState(0)
 
 <AudioPlayer ref={player} src={call.url} label="Call with Maya" title="Call with Maya" subtitle="12 May" onTimeChange={setTime} />
 <Transcript label="Transcript of the call" segments={call.segments} speakers={call.speakers} time={time} onSeek={(seconds) => player.current?.seek(seconds, true)} />
+
+<AudioPlayer variant="record" src={track.url} label={track.title} title={track.title} subtitle={track.artist} artwork={track.coverUrl} />
 
 <Dictation {...useDictation({ lang: 'it-IT' })} placeholder="Press the microphone and speak" />
 ```
