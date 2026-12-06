@@ -11462,6 +11462,13 @@
        ]
       }
      ],
+     "functions": [
+      {
+       "name": "useMenubarVariant",
+       "call": "() => \"buttons\" | \"flush\"",
+       "doc": "The variant of the menu bar whose menu this is: for the rows of a menu that open a popup of their own."
+      }
+     ],
      "types": [
       {
        "name": "MenubarMenu",
@@ -11498,6 +11505,7 @@
       }
      ],
      "also": [
+      "MENUBAR_FLUSH_POPUP",
       "MenubarProps"
      ]
     },
