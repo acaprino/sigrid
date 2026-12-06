@@ -106,15 +106,22 @@ to `@acaprino/sigrid`. Point local dependencies and Tailwind source paths at you
    is `neutral` (the default) or `theme`, the hue of the theme's grays at a low chroma (0.016, or 0.008 for a warm
    hue; a theme whose grays have no chroma stays neutral). Every contrast threshold holds on all six; `themeDark`
    reads a saved value. A curated palette (`surfaces`, and so `colorTheme`) keeps its own backgrounds. A theme can also be made
-   from two colours (`src/color-theme.ts`): `colorTheme` takes the theme colour and a spot colour, the one loud colour
-   for the few things that ask for attention (tokens `spot`, `spot-foreground`, `spot-soft`, `spot-ink`);
+   from one colour (`src/color-theme.ts`): `colorTheme` takes the theme colour, an optional colour-wheel `harmony`
+   (`COLOR_HARMONIES`: `monochromatic`, `complementary`, `analogous`, `tetradic`), an optional custom `spot` colour
+   (`#rrggbb` or `null`, tokens `spot`, `spot-foreground`, `spot-soft`, `spot-ink`), an optional `sidebar` style
+   (`tenue`, `piena`, `scura`) and an optional `ground` tint (`null`/`'neutral'` for pure grays or `#rrggbb`);
    `colorTheme`'s `accentAt: 'scheme'` takes only the hue of the colour given and puts it where each scheme reads it
-   best (one colour per app, a suite that reads alike), and `ground` tints the grays with a hue;
-   every theme with a hue has one: with none named the engine works it out from the accent, its split complement
-   (`ThemeDef.spot`: `quiet`, `balanced`, `loud`, a colour, or `none`; `spotFor`), and `Badge`, `Dot` and `Text` draw it with
-   `tone="spot"`;
-   `spotSuggestions` proposes three spot colours that go with a theme colour, from quiet to loud, and the `ColorMatch`
-   component lets a user pick both (the showcase has it in its theme gallery). A theme can also be made from a base
+   best (one colour per app, a suite that reads alike). Primary interactive controls (`primary`, `accent-mark`, `accent`,
+   `ring`) stay anchored on the brand hue `H`, `selected*` derives from `secondary.soft` (`H` in mono/comp, `H + 30°` in
+   analogous, `H + 90°` in tetradic), `spot*` derives from the harmony spot (`H + 180°` in comp/tetradic, `H − 30°` in
+   analogous, `H` in mono) and `--color-harmony-1..4` expose 3:1 contrast-solved role marks consumed by `LookPanel`,
+   `ColorMatch` and categorical charts (`Chart` adds dashes, marker shapes and bar/slice textures in mono and comp for
+   WCAG 1.4.1, while `Heatmap` stays a single-hue intensity scale). `TONE_PRESETS` (`calm`, `balanced`, `vivid`) scale
+   vividness/lightness across accents and spot without changing hues, and `ThemePick` accepts `harmony`, `sidebar` and
+   `ground` overrides uniformly across presets, palettes and saved preferences. `harmonyColors` returns the 1–4
+   representative wheel colours, `spotFor` computes a harmony's derived spot (`Badge`, `Dot` and `Text` draw it with
+   `tone="spot"`), and `ColorMatch` lets a user configure theme colour, harmony, spot, sidebar, surface tint and tone. A
+   theme can also be made from a base
    and an accent (`src/harmony.ts`): `pageTint` brings any base colour to a very light tone, the page (no base is the
    white); `accentSuggestions(base)` proposes the accents that go with it by the classical harmonies, all on the
    OKLCH wheel (split complement, complement, triad, neighbours, the same hue), ranked, with the first marked as
@@ -425,7 +432,7 @@ and `useSchemeCommands` inside its `CommandsProvider`, which declares the three 
 
 ```tsx
 // main.tsx, before createRoot(…).render(…)
-const LOOK = { theme: colorTheme({ id: 'tasks', label: 'Tasks', color: '#006398', spot: 'balanced' }), storageKey: 'tasks.scheme' }
+const LOOK = { theme: colorTheme({ id: 'tasks', label: 'Tasks', color: '#006398' }), storageKey: 'tasks.scheme' }
 applyKeptScheme(LOOK)
 
 // in the app's component, inside <CommandsProvider>

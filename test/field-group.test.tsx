@@ -3,7 +3,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 import { ChipsInput, Combobox, DateField, Dialog, FieldDefaults, FieldGroup, FieldRow, FormField, InputGroup, SearchableSelect } from '../src/components'
-import { Card, Heading, Icon, Input, Select, SheetBody, Textarea } from '../src/primitives'
+import { Card, Checkbox, Heading, Icon, Input, Select, SheetBody, Textarea } from '../src/primitives'
 import { GROUP_LABEL } from '../src/lib/rows'
 import { surfaceConflicts } from '../src/internal/surfaces'
 
@@ -313,5 +313,22 @@ describe('the parts of a side sheet', () => {
     render(<Heading size="label">Subtasks</Heading>)
     const label = screen.getByRole('heading', { name: 'Subtasks' })
     for (const token of GROUP_LABEL.split(' ')) expect(label.className.split(' ')).toContain(token)
+  })
+
+  test('Dialog body and labeled Checkbox stay containing blocks for hidden inputs', async () => {
+    render(
+      <Dialog open onOpenChange={() => {}} title="Start cleaning?">
+        <Checkbox label="I have read the warnings" />
+      </Dialog>,
+    )
+    const checkbox = await screen.findByRole('checkbox', { name: 'I have read the warnings' })
+    const checkboxRoot = checkbox.closest('[data-slot="checkbox-label"]')
+    const dialogBody = checkbox.closest('[data-slot="dialog-body"]')
+    expect(checkboxRoot).not.toBeNull()
+    expect(dialogBody).not.toBeNull()
+    // Both must be containing blocks (`relative`) so Ark UI's 1px `position: absolute` hidden input does not scroll
+    // an outer `overflow-hidden` dialog container when focused.
+    expect(checkboxRoot?.classList.contains('relative')).toBe(true)
+    expect(dialogBody?.classList.contains('relative')).toBe(true)
   })
 })

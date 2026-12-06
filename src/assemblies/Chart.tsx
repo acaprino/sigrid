@@ -33,6 +33,7 @@ import {
 import { hueColor, hueScale, type HueName } from '../hues'
 import { useChartLook } from '../internal/chart-scheme'
 import { cn } from '../lib/utils'
+import type { ColorHarmony } from '../theme-catalog'
 import type { ThemeScheme, TonePreset } from '../theme-engine'
 import { useLocale, useWords } from '../words'
 
@@ -98,21 +99,79 @@ export function chartHuesNearAccent(accent: string | null | undefined): HueName[
   })
 }
 
+/** Distinct non-colour marker shapes for categorical series (WCAG 1.4.1 Use of Color). */
+export type ChartMarkerShape = 'circle' | 'square' | 'diamond' | 'triangle'
+/** Distinct non-colour fill patterns for bars and slices when harmony restricts hues (monochromatic / complementary). */
+export type ChartFillPattern = 'solid' | 'diagonal' | 'dots' | 'cross'
+
+export type ChartSeriesStyle = {
+  readonly dash?: string | undefined
+  readonly shape: ChartMarkerShape
+  readonly pattern: ChartFillPattern
+}
+
+const SERIES_SHAPES: readonly ChartMarkerShape[] = ['circle', 'square', 'diamond', 'triangle']
+const SERIES_DASHES: readonly (string | undefined)[] = [undefined, '6 4', '2 3', '8 3 2 3']
+const SERIES_PATTERNS: readonly ChartFillPattern[] = ['solid', 'diagonal', 'dots', 'cross']
+const HARMONY_SLOTS: Readonly<Record<ColorHarmony, readonly string[]>> = {
+  monochromatic: ['var(--color-harmony-1)', 'var(--color-harmony-2)'],
+  complementary: ['var(--color-harmony-1)', 'var(--color-harmony-2)'],
+  analogous: ['var(--color-harmony-1)', 'var(--color-harmony-2)', 'var(--color-harmony-3)'],
+  tetradic: ['var(--color-harmony-1)', 'var(--color-harmony-2)', 'var(--color-harmony-3)', 'var(--color-harmony-4)'],
+}
+
 /**
- * Resolves each series to a concrete CSS colour from the active theme scheme and tone (`hueScale` step 9, or
- * `--color-accent-mark` for the first unnamed series). Unnamed fallback hues avoid colliding with explicitly chosen
- * hues and, when the first series takes the accent and `accent` says what it is, with the hues near the accent: in a
- * blue theme the second series is not blue too.
+ * Resolves non-colour differentiation (line dash, legend/tooltip marker shape, bar/slice texture) for series `index`
+ * out of `total` under `harmony`. In `monochromatic` and `complementary` (when `total > 1`), series automatically gain
+ * distinct dashes, shapes and fill textures so colour is never the sole differentiator (WCAG 1.4.1).
  */
-export function chartSeriesColors(series: readonly Pick<ChartSeries, 'hue'>[], scheme: ThemeScheme = 'light', tone: TonePreset = 'vivid', accent?: string | null): string[] {
+export function chartSeriesStyle(
+  series: Pick<ChartSeries, 'dashed'>,
+  index: number,
+  total: number,
+  harmony?: ColorHarmony,
+): ChartSeriesStyle {
+  const reinforce = total > 1 && (harmony === 'monochromatic' || harmony === 'complementary')
+  const dash = series.dashed === true ? '6 4' : series.dashed === false ? undefined : reinforce ? SERIES_DASHES[index % SERIES_DASHES.length] : undefined
+  const shape = reinforce ? SERIES_SHAPES[index % SERIES_SHAPES.length]! : 'circle'
+  const pattern = reinforce ? SERIES_PATTERNS[index % SERIES_PATTERNS.length]! : 'solid'
+  return { ...(dash ? { dash } : {}), shape, pattern }
+}
+
+/**
+ * Resolves each series to a concrete CSS colour from the active theme's resolved harmony roles (`--color-harmony-1..4`)
+ * before drawing unused `DEFAULT_CHART_HUES` fallbacks in the active scheme and tone. Unnamed fallback hues avoid
+ * colliding with explicitly chosen hues and with the resolved harmony slot hues already in use.
+ */
+export function chartSeriesColors(
+  series: readonly Pick<ChartSeries, 'hue'>[],
+  scheme: ThemeScheme = 'light',
+  tone: TonePreset = 'vivid',
+  accent?: string | null,
+  harmony?: ColorHarmony,
+  harmonyPalette?: readonly (string | undefined)[],
+): string[] {
   const taken = new Set<HueName>(series.flatMap((item) => (item.hue ? [item.hue] : [])))
-  if (series.length > 0 && !series[0]!.hue) for (const hue of chartHuesNearAccent(accent)) taken.add(hue)
+  const roleTokens = harmony ? HARMONY_SLOTS[harmony] : ['var(--color-accent-mark)']
+  const unnamedCount = series.filter((item) => !item.hue).length
+  const usedRoleCount = Math.min(unnamedCount, roleTokens.length)
+  if (usedRoleCount > 0) {
+    const usedHexes = harmonyPalette && harmonyPalette.length > 0 ? harmonyPalette.slice(0, usedRoleCount) : [accent]
+    for (const hex of usedHexes) {
+      for (const hue of chartHuesNearAccent(hex)) taken.add(hue)
+    }
+  }
   const pool = DEFAULT_CHART_HUES.filter((h) => !taken.has(h))
   const available = pool.length > 0 ? pool : DEFAULT_CHART_HUES
+  let slotIndex = 0
   let auto = 0
-  return series.map((item, index) => {
+  return series.map((item) => {
     if (item.hue) return hueScale(item.hue, tone, scheme).mark
-    if (index === 0) return 'var(--color-accent-mark)'
+    if (slotIndex < roleTokens.length) {
+      const token = roleTokens[slotIndex]!
+      slotIndex += 1
+      return token
+    }
     const fallback = available[auto % available.length]!
     auto += 1
     return hueScale(fallback, tone, scheme).mark
@@ -138,18 +197,18 @@ export type ChartTooltipProps = {
   label?: string | number | undefined
   /** Read the item name from `entry.payload.name` (used by `PieChart` and `RadialGauge`, where `dataKey` is `'value'`). */
   nameFromPayload?: boolean | undefined
-  /** Series in display order, with their optional line styles. */
-  series?: readonly ChartSeries[] | undefined
+  /** Series in display order, with their optional line styles and marker shapes. */
+  series?: readonly (ChartSeries & { shape?: ChartMarkerShape | undefined; dash?: string | undefined; color?: string | undefined })[] | undefined
   formatLabel?: ((label: unknown) => string) | undefined
   formatValue?: ((value: number, seriesKey: string) => string) | undefined
 }
 
-/** Raised tooltip card (`shadow-md`, R4) with 8px series dots (R10) and tabular figures (R5). */
+/** Raised tooltip card (`shadow-md`, R4) with 8px series markers (R10) and tabular figures (R5). */
 export function ChartTooltip({ active, payload, label, nameFromPayload = false, series, formatLabel, formatValue }: ChartTooltipProps) {
   const numberFormat = useChartNumberFormat()
   const plot = usePlotArea()
   if (!active || !payload || payload.length === 0) return null
-  const declared = series && new Map(series.map(({ key, dashed }, index) => [key, { index, dashed }]))
+  const declared = series && new Map(series.map(({ key, dashed, dash, shape, color }, index) => [key, { index, dashed: Boolean(dashed || dash), shape, color }]))
   const order = (entry: TooltipEntry) => declared?.get(String(entry.dataKey))?.index ?? payload.length + (series?.length ?? 0)
   const entries = declared ? [...payload].sort((a, b) => order(a) - order(b)) : payload
   const heading = !nameFromPayload && label !== undefined && label !== null && label !== '' ? (formatLabel ? formatLabel(label) : String(label)) : null
@@ -166,10 +225,11 @@ export function ChartTooltip({ active, payload, label, nameFromPayload = false, 
           const present = entry.value !== null && entry.value !== undefined && entry.value !== ''
           const numeric = present && !Array.isArray(entry.value) ? Number(entry.value) : NaN
           const formatted = !present ? '—' : Number.isFinite(numeric) ? formatValue?.(numeric, key) ?? numberFormat?.(numeric) ?? String(entry.value) : String(entry.value)
+          const meta = declared?.get(key)
           return (
             <div key={`${key}-${index}`} className="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-baseline gap-4">
               <span className="flex min-w-0 items-center gap-2 text-ink-soft">
-                <SeriesMarker color={entry.color} dashed={declared?.get(key)?.dashed} />
+                <SeriesMarker color={meta?.color ?? entry.color} dashed={meta?.dashed} shape={meta?.shape} />
                 <span className="wrap-break-word">{displayName}</span>
               </span>
               <span className="text-end font-medium text-ink">{formatted}</span>
@@ -185,12 +245,45 @@ type LegendEntry = {
   value?: string | undefined
   color?: string | undefined
   dashed?: boolean | undefined
+  shape?: ChartMarkerShape | undefined
 }
 
-function SeriesMarker({ color, dashed }: { color?: string | undefined; dashed?: boolean | undefined }) {
+function SeriesMarker({ color, dashed, shape = 'circle' }: { color?: string | undefined; dashed?: boolean | undefined; shape?: ChartMarkerShape | undefined }) {
+  const strokeOnly = Boolean(dashed)
+  const paint = strokeOnly
+    ? { fill: 'none', stroke: color, strokeWidth: 1.6, strokeDasharray: '2.2 1.2' }
+    : { fill: color, stroke: 'var(--color-ink)', strokeOpacity: 0.14, strokeWidth: 0.75 }
   return (
-    <span aria-hidden="true" style={{ '--chart-mark': color } as React.CSSProperties}
-      className={cn('size-2 shrink-0 rounded-full', dashed ? 'border border-dashed border-(--chart-mark)' : 'bg-(--chart-mark) ring-1 ring-ink/10 ring-inset')} />
+    <svg aria-hidden="true" data-marker-shape={shape} data-marker-dashed={strokeOnly ? '' : undefined} viewBox="0 0 10 10" className="size-2.5 shrink-0">
+      {shape === 'square' ? <rect x="1.5" y="1.5" width="7" height="7" rx="1.2" {...paint} /> : null}
+      {shape === 'diamond' ? <polygon points="5,1 9,5 5,9 1,5" {...paint} /> : null}
+      {shape === 'triangle' ? <polygon points="5,1.2 9,8.5 1,8.5" {...paint} /> : null}
+      {shape === 'circle' ? <circle cx="5" cy="5" r="3.5" {...paint} /> : null}
+    </svg>
+  )
+}
+
+/** Scoped SVG texture patterns for bar/pie fills when monochromatic or complementary restricts distinct hues. */
+function ChartPatternDefs({ prefix, entries }: { prefix: string; entries: readonly { color: string; pattern: ChartFillPattern }[] }) {
+  const patterned = entries.map((entry, index) => ({ ...entry, index })).filter((entry) => entry.pattern !== 'solid')
+  if (patterned.length === 0) return null
+  return (
+    <defs>
+      {patterned.map(({ color, pattern, index }) => (
+        <pattern key={index} id={`${prefix}-pat-${index}`} width="6" height="6" patternUnits="userSpaceOnUse">
+          <rect width="6" height="6" fill={color} />
+          {pattern === 'diagonal' ? (
+            <path d="M-1,1 l2,-2 M0,6 l6,-6 M5,7 l2,-2" stroke="var(--color-paper)" strokeOpacity="0.45" strokeWidth="1.4" />
+          ) : null}
+          {pattern === 'dots' ? (
+            <circle cx="3" cy="3" r="1.15" fill="var(--color-paper)" fillOpacity="0.5" />
+          ) : null}
+          {pattern === 'cross' ? (
+            <path d="M0,3 L6,3 M3,0 L3,6" stroke="var(--color-paper)" strokeOpacity="0.42" strokeWidth="1.1" />
+          ) : null}
+        </pattern>
+      ))}
+    </defs>
   )
 }
 
@@ -218,7 +311,7 @@ export function ChartLegend({ payload, layout = 'horizontal', align = 'left', re
     >
       {items.map((entry, index) => (
         <li key={`${entry.value ?? ''}-${index}`} className="flex min-w-0 items-center gap-2">
-          <SeriesMarker color={entry.color} dashed={entry.dashed} />
+          <SeriesMarker color={entry.color} dashed={entry.dashed} shape={entry.shape} />
           <span className="wrap-break-word">{entry.value}</span>
         </li>
       ))}
@@ -346,8 +439,13 @@ function useNumericTick(formatAxis?: (value: number) => string, formatValue?: Ch
   return formatAxis ?? (formatValue ? (value: number) => formatValue(Number(value), '') : numberFormat)
 }
 
-function legendItems(series: readonly ChartSeries[], colors: readonly string[], lines = false): LegendEntry[] {
-  return series.map(({ label, dashed }, index) => ({ value: label, color: colors[index], dashed: lines && dashed }))
+function legendItems(series: readonly ChartSeries[], colors: readonly string[], styles: readonly ChartSeriesStyle[], lines = false): LegendEntry[] {
+  return series.map(({ label }, index) => ({
+    value: label,
+    color: colors[index],
+    dashed: lines && Boolean(styles[index]?.dash),
+    shape: styles[index]?.shape,
+  }))
 }
 
 type CartesianBaseProps<Row extends Record<string, unknown>> = {
@@ -407,15 +505,16 @@ export function LineChart<Row extends Record<string, unknown>>({
   className,
 }: LineChartProps<Row>) {
   const figureRef = React.useRef<HTMLElement>(null)
-  const { scheme, accent } = useChartLook(figureRef)
-  const colors = chartSeriesColors(series, scheme, tone, accent)
+  const { scheme, harmony, accent, harmonyPalette } = useChartLook(figureRef)
+  const colors = chartSeriesColors(series, scheme, tone, accent, harmony, harmonyPalette)
+  const styles = series.map((s, index) => chartSeriesStyle(s, index, series.length, harmony))
   const tickFormatter = useNumericTick(formatAxis, formatValue)
   const legendOn = showLegend ?? series.length > 1
   const ticks = xTickCount !== undefined && xTickCount > 0 && data.length > xTickCount ? selectEvenlySpacedItems(data, xTickCount).map((row) => row[xKey] as string | number) : undefined
   const Plot = area ? AreaChart : RechartsLineChart
 
   return (
-    <ChartFrame figureRef={figureRef} label={ariaLabel} seriesCount={series.length} pointCount={data.length} height={height} empty={data.length === 0 || series.length === 0} className={className} legend={legendOn && <ChartLegend payload={legendItems(series, colors, true)} />}>
+    <ChartFrame figureRef={figureRef} label={ariaLabel} seriesCount={series.length} pointCount={data.length} height={height} empty={data.length === 0 || series.length === 0} className={className} legend={legendOn && <ChartLegend payload={legendItems(series, colors, styles, true)} />}>
       <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 640, height }}>
         <Plot title={ariaLabel} aria-label={ariaLabel} data={data as Row[]} margin={CHART_MARGIN}>
           <CartesianGrid vertical={false} stroke="var(--line-subtle)" />
@@ -424,12 +523,13 @@ export function LineChart<Row extends Record<string, unknown>>({
           {referenceBands(bands)}
           <ReferenceLine y={0} stroke="var(--color-line)" />
           {referenceLines(targets)}
-          <Tooltip isAnimationActive={false} wrapperStyle={TOOLTIP_WRAPPER} cursor={{ stroke: 'var(--color-ink-mute)', strokeDasharray: '2 4' }} content={<ChartTooltip series={series} formatLabel={formatX} formatValue={formatValue} />} />
+          <Tooltip isAnimationActive={false} wrapperStyle={TOOLTIP_WRAPPER} cursor={{ stroke: 'var(--color-ink-mute)', strokeDasharray: '2 4' }} content={<ChartTooltip series={series.map((s, index) => ({ ...s, dash: styles[index]?.dash, shape: styles[index]?.shape, color: colors[index] }))} formatLabel={formatX} formatValue={formatValue} />} />
           {series.map((s, index) => {
             const color = colors[index]!
+            const strokeDasharray = styles[index]?.dash
             const style = {
               type: 'monotone', dataKey: s.key, name: s.label, stroke: color, strokeWidth: 2,
-              strokeDasharray: s.dashed ? '6 4' : undefined,
+              strokeDasharray,
               dot: !area && data.length === 1 ? { r: 3, fill: color } : false,
               activeDot: { r: 4, fill: 'var(--color-raised)', stroke: color, strokeWidth: 2 },
               isAnimationActive: false,
@@ -471,17 +571,20 @@ export function BarChart<Row extends Record<string, unknown>>({
   className,
 }: BarChartProps<Row>) {
   const figureRef = React.useRef<HTMLElement>(null)
-  const { scheme, accent } = useChartLook(figureRef)
-  const colors = chartSeriesColors(series, scheme, tone, accent)
+  const patternPrefix = React.useId().replace(/:/g, '')
+  const { scheme, harmony, accent, harmonyPalette } = useChartLook(figureRef)
+  const colors = chartSeriesColors(series, scheme, tone, accent, harmony, harmonyPalette)
+  const styles = series.map((s, index) => chartSeriesStyle(s, index, series.length, harmony))
   const tickFormatter = useNumericTick(formatAxis, formatValue)
   const legendOn = showLegend ?? series.length > 1
   const ticks = !horizontal && xTickCount !== undefined && xTickCount > 0 && data.length > xTickCount ? selectEvenlySpacedItems(data, xTickCount).map((row) => row[xKey] as string | number) : undefined
   const rows = data as Row[]
 
   return (
-    <ChartFrame figureRef={figureRef} label={ariaLabel} seriesCount={series.length} pointCount={data.length} height={height} empty={data.length === 0 || series.length === 0} className={className} legend={legendOn && <ChartLegend payload={legendItems(series, colors)} />}>
+    <ChartFrame figureRef={figureRef} label={ariaLabel} seriesCount={series.length} pointCount={data.length} height={height} empty={data.length === 0 || series.length === 0} className={className} legend={legendOn && <ChartLegend payload={legendItems(series, colors, styles)} />}>
       <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 640, height }}>
         <RechartsBarChart title={ariaLabel} aria-label={ariaLabel} data={rows} layout={horizontal ? 'vertical' : 'horizontal'} margin={CHART_MARGIN} stackOffset={stacked ? 'sign' : undefined}>
+          <ChartPatternDefs prefix={patternPrefix} entries={styles.map((st, index) => ({ color: colors[index]!, pattern: st.pattern }))} />
           <CartesianGrid vertical={horizontal} horizontal={!horizontal} stroke="var(--line-subtle)" />
           {horizontal ? (
             <>
@@ -497,14 +600,14 @@ export function BarChart<Row extends Record<string, unknown>>({
           {referenceBands(bands, horizontal)}
           <ReferenceLine x={horizontal ? 0 : undefined} y={horizontal ? undefined : 0} stroke="var(--color-line)" />
           {referenceLines(targets, horizontal)}
-          <Tooltip isAnimationActive={false} wrapperStyle={TOOLTIP_WRAPPER} content={<ChartTooltip series={series.map(({ key, label }) => ({ key, label }))} formatLabel={formatX} formatValue={formatValue} />} cursor={{ fill: 'var(--line-subtle)' }} />
+          <Tooltip isAnimationActive={false} wrapperStyle={TOOLTIP_WRAPPER} content={<ChartTooltip series={series.map(({ key, label }, index) => ({ key, label, shape: styles[index]?.shape, color: colors[index] }))} formatLabel={formatX} formatValue={formatValue} />} cursor={{ fill: 'var(--line-subtle)' }} />
           {series.map((s, i) => (
             <Bar
               key={s.key}
               dataKey={s.key}
               name={s.label}
               stackId={stacked ? 'stack' : undefined}
-              fill={colors[i]!}
+              fill={styles[i]?.pattern && styles[i]!.pattern !== 'solid' ? `url(#${patternPrefix}-pat-${i})` : colors[i]!}
               radius={stacked ? 0 : 4}
               maxBarSize={32}
               isAnimationActive={false}
@@ -557,9 +660,11 @@ export function ComboChart<Row extends Record<string, unknown>>({
   className,
 }: ComboChartProps<Row>) {
   const figureRef = React.useRef<HTMLElement>(null)
-  const { scheme, accent } = useChartLook(figureRef)
+  const patternPrefix = React.useId().replace(/:/g, '')
+  const { scheme, harmony, accent, harmonyPalette } = useChartLook(figureRef)
   const numberFormat = useChartNumberFormat()
-  const colors = chartSeriesColors(series, scheme, tone, accent)
+  const colors = chartSeriesColors(series, scheme, tone, accent, harmony, harmonyPalette)
+  const styles = series.map((s, index) => chartSeriesStyle(s, index, series.length, harmony))
   const tickFormatter = useNumericTick(formatAxis, formatValue)
   // The second axis is drawn only when the two axes each have a series: alone, a series is read on the first.
   const firstEnd = series.find((s) => s.axis === 'end')
@@ -568,15 +673,16 @@ export function ComboChart<Row extends Record<string, unknown>>({
   const legendOn = showLegend ?? series.length > 1
   const ticks = xTickCount !== undefined && xTickCount > 0 && data.length > xTickCount ? selectEvenlySpacedItems(data, xTickCount).map((row) => row[xKey] as string | number) : undefined
   const hasBars = series.some((s) => (s.as ?? 'bar') === 'bar')
-  const drawn = series.map((s, index) => ({ s, color: colors[index]!, kind: s.as ?? 'bar', axisId: twoAxes && s.axis === 'end' ? { yAxisId: END_AXIS } : {} }))
+  const drawn = series.map((s, index) => ({ s, index, color: colors[index]!, seriesStyle: styles[index]!, kind: s.as ?? 'bar', axisId: twoAxes && s.axis === 'end' ? { yAxisId: END_AXIS } : {} }))
   // Areas lie under the bars and the lines over them, whatever the order of `series` (which the legend keeps).
   const layers = [...drawn.filter((d) => d.kind === 'area'), ...drawn.filter((d) => d.kind === 'bar'), ...drawn.filter((d) => d.kind === 'line')]
 
   return (
     <ChartFrame figureRef={figureRef} label={ariaLabel} seriesCount={series.length} pointCount={data.length} height={height} empty={data.length === 0 || series.length === 0} className={className}
-      legend={legendOn && <ChartLegend payload={series.map(({ label, dashed, as }, index) => ({ value: label, color: colors[index], dashed: dashed && as !== undefined && as !== 'bar' }))} />}>
+      legend={legendOn && <ChartLegend payload={series.map(({ label, as }, index) => ({ value: label, color: colors[index], dashed: Boolean(styles[index]?.dash) && as !== undefined && as !== 'bar', shape: styles[index]?.shape }))} />}>
       <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 640, height }}>
         <ComposedChart title={ariaLabel} aria-label={ariaLabel} data={data as Row[]} margin={CHART_MARGIN} stackOffset={stacked ? 'sign' : undefined}>
+          <ChartPatternDefs prefix={patternPrefix} entries={styles.map((st, index) => ({ color: colors[index]!, pattern: (series[index]?.as ?? 'bar') === 'bar' ? st.pattern : 'solid' }))} />
           <CartesianGrid vertical={false} stroke="var(--line-subtle)" />
           <XAxis dataKey={xKey as string} ticks={ticks} tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={formatX} {...(hasBars ? { scale: 'band' as const } : {})} />
           <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={tickFormatter} />
@@ -586,14 +692,15 @@ export function ComboChart<Row extends Record<string, unknown>>({
           {twoAxes ? <ReferenceLine yAxisId={END_AXIS} y={0} stroke="var(--color-line)" /> : null}
           {referenceLines(targets, false, twoAxes)}
           <Tooltip isAnimationActive={false} wrapperStyle={TOOLTIP_WRAPPER} cursor={hasBars ? { fill: 'var(--line-subtle)' } : { stroke: 'var(--color-ink-mute)', strokeDasharray: '2 4' }}
-            content={<ChartTooltip series={series.map(({ key, label, dashed, as }) => ({ key, label, dashed: dashed && as !== undefined && as !== 'bar' }))} formatLabel={formatX} formatValue={formatValue} />} />
-          {layers.map(({ s, color, kind, axisId }) => {
+            content={<ChartTooltip series={series.map(({ key, label, as }, index) => ({ key, label, dash: as !== undefined && as !== 'bar' ? styles[index]?.dash : undefined, shape: styles[index]?.shape, color: colors[index] }))} formatLabel={formatX} formatValue={formatValue} />} />
+          {layers.map(({ s, index, color, seriesStyle, kind, axisId }) => {
             if (kind === 'bar') {
-              return <Bar key={s.key} {...axisId} dataKey={s.key} name={s.label} stackId={stacked ? `stack-${s.axis === 'end' && twoAxes ? 'end' : 'start'}` : undefined} fill={color} radius={stacked ? 0 : 4} maxBarSize={32} isAnimationActive={false} />
+              const barFill = seriesStyle.pattern !== 'solid' ? `url(#${patternPrefix}-pat-${index})` : color
+              return <Bar key={s.key} {...axisId} dataKey={s.key} name={s.label} stackId={stacked ? `stack-${s.axis === 'end' && twoAxes ? 'end' : 'start'}` : undefined} fill={barFill} radius={stacked ? 0 : 4} maxBarSize={32} isAnimationActive={false} />
             }
             const style = {
               type: 'monotone', dataKey: s.key, name: s.label, stroke: color, strokeWidth: 2,
-              strokeDasharray: s.dashed ? '6 4' : undefined,
+              strokeDasharray: seriesStyle.dash,
               dot: data.length === 1 ? { r: 3, fill: color } : false,
               activeDot: { r: 4, fill: 'var(--color-raised)', stroke: color, strokeWidth: 2 },
               isAnimationActive: false,
@@ -650,16 +757,24 @@ function inspectionSector(props: PieSectorShapeProps | RadialBarSectorProps) {
 /** A pie or donut chart with `hueScale` slice colours, raised tooltip and R10 dot legend. */
 export function PieChart({ 'aria-label': ariaLabel, data, donut = true, centerValue, centerLabel, formatValue, tone = 'vivid', showLegend = true, height = 240, className }: PieChartProps) {
   const figureRef = React.useRef<HTMLElement>(null)
-  const { scheme, accent } = useChartLook(figureRef)
-  const colors = chartSeriesColors(data, scheme, tone, accent)
-  const slices = data.map((item, index) => ({ ...item, fill: colors[index]! }))
+  const patternPrefix = React.useId().replace(/:/g, '')
+  const { scheme, harmony, accent, harmonyPalette } = useChartLook(figureRef)
+  const colors = chartSeriesColors(data, scheme, tone, accent, harmony, harmonyPalette)
+  const styles = data.map((_, index) => chartSeriesStyle({}, index, data.length, harmony))
+  const slices = data.map((item, index) => ({
+    ...item,
+    color: colors[index]!,
+    fill: styles[index]?.pattern && styles[index]!.pattern !== 'solid' ? `url(#${patternPrefix}-pat-${index})` : colors[index]!,
+    shape: styles[index]?.shape,
+  }))
 
   return (
     <ChartFrame figureRef={figureRef} label={ariaLabel} seriesCount={1} pointCount={data.length} height={height} empty={data.length === 0} className={className}
-      legend={showLegend && <ChartLegend align="center" payload={slices.map(({ name, fill }) => ({ value: name, color: fill }))} />}
+      legend={showLegend && <ChartLegend align="center" payload={slices.map(({ name, color, shape }) => ({ value: name, color, shape }))} />}
       center={donut && <ChartCenter value={centerValue} label={centerLabel} />}>
       <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height }}>
         <RechartsPieChart title={ariaLabel} aria-label={ariaLabel}>
+          <ChartPatternDefs prefix={patternPrefix} entries={styles.map((st, index) => ({ color: colors[index]!, pattern: st.pattern }))} />
           <Pie
             data={slices}
             dataKey="value"
@@ -676,7 +791,7 @@ export function PieChart({ 'aria-label': ariaLabel, data, donut = true, centerVa
               <Cell key={`${slice.name}-${index}`} fill={slice.fill} />
             ))}
           </Pie>
-          <Tooltip isAnimationActive={false} wrapperStyle={TOOLTIP_WRAPPER} content={<ChartTooltip nameFromPayload formatValue={formatValue} />} />
+          <Tooltip isAnimationActive={false} wrapperStyle={TOOLTIP_WRAPPER} content={<ChartTooltip nameFromPayload series={slices.map(({ name, color, shape }) => ({ key: name, label: name, color, shape }))} formatValue={formatValue} />} />
         </RechartsPieChart>
       </ResponsiveContainer>
     </ChartFrame>
@@ -720,20 +835,21 @@ export function RadialGauge({
   className,
 }: RadialGaugeProps) {
   const figureRef = React.useRef<HTMLElement>(null)
-  const { scheme, accent } = useChartLook(figureRef)
-  const colors = chartSeriesColors(data, scheme, tone, accent)
+  const { scheme, harmony, accent, harmonyPalette } = useChartLook(figureRef)
+  const colors = chartSeriesColors(data, scheme, tone, accent, harmony, harmonyPalette)
+  const styles = data.map((_, index) => chartSeriesStyle({}, index, data.length, harmony))
   const top = Number.isFinite(max) && max > 0 ? max : 100
-  const items = data.map((item, index) => ({ ...item, fill: colors[index]! }))
+  const items = data.map((item, index) => ({ ...item, fill: colors[index]!, shape: styles[index]?.shape }))
 
   return (
     <ChartFrame figureRef={figureRef} label={ariaLabel} seriesCount={data.length} pointCount={data.length} height={height} empty={data.length === 0} className={className}
-      legend={showLegend && <ChartLegend align="center" payload={items.map(({ name, fill }) => ({ value: name, color: fill }))} />}
+      legend={showLegend && <ChartLegend align="center" payload={items.map(({ name, fill, shape }) => ({ value: name, color: fill, shape }))} />}
       center={<ChartCenter value={centerValue} label={centerLabel} />}>
       <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 280, height }}>
         <RadialBarChart title={ariaLabel} aria-label={ariaLabel} data={items} innerRadius="48%" outerRadius="88%" startAngle={90} endAngle={-270}>
           <PolarAngleAxis type="number" domain={[0, top]} tick={false} />
           <RadialBar dataKey="value" cornerRadius={6} background={{ fill: 'var(--line-subtle)' }} shape={inspectionSector} isAnimationActive={false} />
-          <Tooltip isAnimationActive={false} wrapperStyle={TOOLTIP_WRAPPER} content={<ChartTooltip nameFromPayload formatValue={formatValue} />} />
+          <Tooltip isAnimationActive={false} wrapperStyle={TOOLTIP_WRAPPER} content={<ChartTooltip nameFromPayload series={items.map(({ name, fill, shape }) => ({ key: name, label: name, color: fill, shape }))} formatValue={formatValue} />} />
         </RadialBarChart>
       </ResponsiveContainer>
     </ChartFrame>

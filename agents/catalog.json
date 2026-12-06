@@ -172,22 +172,16 @@
    "files": [
     {
      "file": "src/color-theme.ts",
-     "about": "A theme from two colours (owner, 2026-11-22: «due colori e poi un accento»): the theme colour sets the buttons, the\nselection, the links and the focus ring; the spot colour is the accent, the one loud colour, kept for the few things\nthat ask for attention now. The grays of the page are the third, quiet colour. The spot is not picked from the whole\nwheel: three colours that go with the theme colour are proposed, from quiet to loud, and the engine then moves each\none until its contrast thresholds hold.",
+     "about": "A theme from one colour, an optional wheel harmony (`monochromatic`, `complementary`, `analogous`, `tetradic`) and\nan optional user-chosen spot colour: the theme colour sets the buttons, links and focus ring; the active harmony\nderives the remaining semantic CSS tokens (selection, spot, marks and `--color-harmony-1..4`) on the OKLCH wheel,\nand all chromatic roles — including the spot — scale together across the three vividness presets (`calm`, `balanced`,\n`vivid`) while holding WCAG/APCA contrast.",
      "functions": [
       {
        "name": "colorTheme",
-       "call": "(pick: ColorThemePick) => ThemeDef",
-       "doc": "The theme the engine builds a colour theme's tokens from: neutral grays in both schemes and in every tone (the theme has no chroma of its own, and no tone moves a surface; `hue` only turns the user's colours, as in every theme). The sidebar is the ground, a step below the page in both schemes (about 1.07:1 in light and 1.09:1 in dark with the tone as designed); the sheets are a step above the page: pure white in light, and only there, on a near-white page about as light as the catalog's, which does not glare; in dark the catalog's anthracite. The colour is in the buttons and the selection, the spot in what asks for attention; in dark it is lifted to stay brilliant. The lightness values are bound by what the engine derives from them (`startOf` and `tokensFor` in theme-engine.ts). In dark, muted text must hold 4.5:1 on both the raised surfaces and the selection tint. In light the soft background of the accent is the page minus 0.035, and the picked colour must hold 4.5:1 on it to stay the accent as text: a darker page turns more picks to the darker step. A light sidebar below 0.964 turns the label of some mid-tone fills in the default tone."
+       "call": "(pick: ColorThemePick) => ThemeDef"
       },
       {
        "name": "spotOf",
-       "call": "(pick: Pick<ColorThemePick, \"color\" | \"spot\">) => string | undefined",
-       "doc": "The spot colour a pick asks for, as `#rrggbb`, or nothing."
-      },
-      {
-       "name": "spotSuggestions",
-       "call": "(color: string) => Record<SpotKind, string>",
-       "doc": "The three spot colours that go with a theme colour (`#rrggbb`), as `#rrggbb`."
+       "call": "(pick: Pick<ColorThemePick, \"color\" | \"harmony\" | \"spot\">) => string | undefined",
+       "doc": "The spot colour a pick resolves to, as `#rrggbb`, or `undefined` when none (monochromatic or `spot: null`)."
       }
      ],
      "types": [
@@ -212,9 +206,14 @@
          "doc": "The theme colour, `#rrggbb`."
         },
         {
+         "name": "harmony",
+         "type": "ColorHarmony",
+         "doc": "Colour-wheel harmony mode (`monochromatic`, `complementary`, `analogous`, `tetradic`). Controls how CSS tokens (`--color-spot*`, `--color-selected*`, `--color-accent-mark*`, `--color-accent-soft`, `--color-harmony-1..4`) are substituted from `color`. Absent: `complementary` (or `monochromatic` when `spot` is `null`)."
+        },
+        {
          "name": "spot",
          "type": "string | null",
-         "doc": "The spot colour: one of the three proposals, or a colour of the user's own (`#rrggbb`). Absent: the engine works one out from the theme colour (the split complement). `null`: no spot."
+         "doc": "The spot colour: a custom `#rrggbb` chosen by the app or person, `null` for no separate spot, or omitted to derive it automatically from the active `harmony`."
         },
         {
          "name": "accentAt",
@@ -223,8 +222,13 @@
         },
         {
          "name": "ground",
-         "type": "string",
-         "doc": "The colour of the grounds (`#rrggbb`): only its hue counts, as a breath of tint in the grays of the page, the sidebar, the sheets and the lines, more in dark than in light. Absent: neutral grays."
+         "type": "string | null",
+         "doc": "The colour of the grounds (`#rrggbb`), `'neutral'` / `null` for pure neutral grays, or omitted for a restrained breath of the theme colour's hue (more in dark than in light)."
+        },
+        {
+         "name": "sidebar",
+         "type": "SidebarKind",
+         "doc": "Sidebar surface style: `'tenue'` (subtle ground step, default), `'piena'` (dark brand-tinted bar in both schemes) or `'scura'` (sober near-black column in both schemes)."
         }
        ]
       }
@@ -417,7 +421,7 @@
         },
         {
          "name": "harmony",
-         "type": "\"split\" | \"complement\" | \"triad\" | \"analogous\" | \"mono\" | \"spread\"",
+         "type": "\"analogous\" | \"split\" | \"complement\" | \"triad\" | \"mono\" | \"spread\"",
          "required": true
         },
         {
@@ -1667,7 +1671,7 @@
         },
         {
          "name": "NoticeCard",
-         "type": "({ y, enter, still, leaving, beyond, ...props }: Omit<HTMLMotionProps<\"div\">, \"initial\" | \"animate\" | \"exit\" | \"transition\"> & { y: number; enter: boolean; still?: boolean; leaving: NoticeLeaving; be…",
+         "type": "({ y, stack, covered, enter, still, leaving, beyond, ...props }: Omit<HTMLMotionProps<\"div\">, \"initial\" | \"animate\" | \"exit\" | \"transition\"> & { y: number; stack: boolean; covered: boolean; enter: bo…",
          "required": true,
          "doc": "A notice of the column: the same `<div>` as without animations, moved by Motion to its place (`y`). `enter` false for a notice that was already there at mount: it does not come in animated (INV-002). `still` while such a notice is being put in its place for the first time (its height and the others' are measured after it mounts): it is simply put there, it does not glide. `beyond` is the place above the last one, where a pushed-out notice goes."
         },
@@ -2061,6 +2065,14 @@
      "about": "The shape of a theme definition, and the fonts. The toolkit ships no themes: each app passes its own definitions\nand the engine (theme-engine.ts) derives every colour from them, guaranteeing the contrast\nthresholds. Four things make a theme: the tint of the grays (`hue`) and how strong it is (`chroma`), the accent\n(saturation and hue) and the sidebar: `tenue` (light, the tone of the app's ground), `scura` (a near-black, almost\nneutral column in both schemes) or `piena` (in the theme's colour, with the selected item solid). Optional: a strong\n`fill`, a `second` colour for the selection, or a curated palette's own `surfaces`.",
      "functions": [
       {
+       "name": "isColorHarmony",
+       "call": "(value: unknown) => value is ColorHarmony"
+      },
+      {
+       "name": "isSidebarKind",
+       "call": "(value: unknown) => value is SidebarKind"
+      },
+      {
        "name": "isThemeRadii",
        "call": "(value: unknown) => value is ThemeRadii"
       },
@@ -2302,9 +2314,14 @@
          "doc": "A second color (OKLCH chroma and hue) for the selected item, when it is not the accent's: the page and the selection are one calm color, the filled button another that stands out (\"teal to focus, orange to act\")."
         },
         {
+         "name": "harmony",
+         "type": "ColorHarmony",
+         "doc": "Colour-wheel harmony mode (`monochromatic`, `complementary`, `analogous`, `tetradic`). Assigns wheel hues to the semantic roles (`secondary`/`selected`, `spot` and `--color-harmony-1..4`) while keeping `primary`, `accent` and `accent-mark` anchored on the brand hue, and writes `data-harmony` on the root. Absent: `complementary` (or `monochromatic` when `spot` is `'none'` or the theme has no hue)."
+        },
+        {
          "name": "spot",
          "type": "string",
-         "doc": "The spot color (`#rrggbb`): a second, louder color for the few things that ask for attention now (what is due, what is running), never for structure. A colour of the theme's own, or one of the three the engine works out from the accent by its place on the colour wheel: `quiet` (a neighbour), `balanced` (the split complement), `loud` (the complement). Absent: `balanced`, so every theme with a hue has a spot. `none`: the spot tokens are the theme's own fill and accent (as for a theme with no hue)."
+         "doc": "The spot color (`#rrggbb` or `'none'`): a second, louder color for the few things that ask for attention now (what is due, what is running), never for structure. Absent: derived automatically from the active `harmony` (none in `monochromatic`, opposite hue in `complementary`/`tetradic`, adjacent hue in `analogous`, always kept clear of error red). `'none'`: the spot tokens mirror the theme's own fill and accent."
         },
         {
          "name": "surfaces",
@@ -2349,10 +2366,13 @@
       }
      ],
      "also": [
+      "COLOR_HARMONIES",
+      "ColorHarmony",
       "DARK_DEPTHS",
       "DARK_TINTS",
       "DarkDepth",
       "DarkTint",
+      "DEFAULT_COLOR_HARMONY",
       "DEFAULT_DARK_DEPTH",
       "DEFAULT_DARK_TINT",
       "DEFAULT_FONT",
@@ -2362,6 +2382,7 @@
       "FONTS",
       "PaletteProfile",
       "SHAPE_RADII",
+      "SIDEBAR_KINDS",
       "SidebarKind",
       "SYSTEM_FONT",
       "THEME_SHAPES",
@@ -2402,6 +2423,11 @@
        "call": "(hex: string) => Oklch"
       },
       {
+       "name": "harmonyColors",
+       "call": "(color: string, harmony?: ColorHarmony) => readonly string[]",
+       "doc": "The 1, 2, 3 or 4 representative wheel colours of a base `#rrggbb` under a colour harmony."
+      },
+      {
        "name": "hoverOf",
        "call": "(c: Oklch) => Oklch",
        "doc": "A fill under the pointer: a step darker. A fill that is nearly black has no room to darken (a step down from it cannot be seen): it lightens instead, by a step that can (the owner, 2026-11-23: the solid button must answer the pointer in every theme)."
@@ -2410,10 +2436,6 @@
        "name": "isAccentColor",
        "call": "(value: unknown) => value is string",
        "doc": "A color the user may choose as accent: `#rrggbb`."
-      },
-      {
-       "name": "isSpotKind",
-       "call": "(value: unknown) => value is SpotKind"
       },
       {
        "name": "labelReads",
@@ -2449,6 +2471,11 @@
        "name": "solveMark",
        "call": "(start: Oklch, dir: -1 | 1, backgrounds: readonly string[], lightLabel?: Oklch) => { readonly c: Oklch; readonly on: string; readonly moved: boolean; }",
        "doc": "Solves a borderless accent graphic (`accent-mark`, own-color marks) that must stand out at >= 3:1 against every background AND carry a readable checkmark or switch thumb (`on`, >= 3:1 on the mark) using `fillLabel`."
+      },
+      {
+       "name": "spotFor",
+       "call": "(hue: number, harmony?: ColorHarmony) => string | null",
+       "doc": "The automatic spot colour for an accent hue under a harmony (`null` in `monochromatic`)."
       },
       {
        "name": "themeTokens",
@@ -2596,8 +2623,6 @@
       "OWN_SECONDS",
       "OWN_SIDEBARS",
       "OWN_TINTS",
-      "SPOT_KINDS",
-      "SpotKind",
       "STATUS",
       "ThemeScheme",
       "TONE_INTENSITIES",
@@ -2688,6 +2713,21 @@
          "name": "palette",
          "type": "PalettePick | null",
          "doc": "The user's palette from one base colour: when present it replaces the theme and its own colours."
+        },
+        {
+         "name": "harmony",
+         "type": "ColorHarmony | null",
+         "doc": "Optional colour-wheel harmony override (`monochromatic`, `complementary`, `analogous`, `tetradic`)."
+        },
+        {
+         "name": "sidebar",
+         "type": "SidebarKind | null",
+         "doc": "Optional sidebar surface style override (`tenue`, `piena`, `scura`)."
+        },
+        {
+         "name": "ground",
+         "type": "string | null",
+         "doc": "Optional surface tint override (`'neutral'` for pure grays or `#rrggbb` for a ground hue tint)."
         }
        ]
       }
@@ -2750,7 +2790,7 @@
        "fields": [
         {
          "name": "common",
-         "type": "{ readonly close: string; readonly cancel: string; readonly undo: string; readonly notices: string; readonly closeNotice: (text: string) => string; readonly error: string; readonly required?: string;…",
+         "type": "{ readonly close: string; readonly cancel: string; readonly undo: string; readonly notices: string; readonly olderNotices?: string; readonly closeNotice: (text: string) => string; readonly error: str…",
          "required": true
         },
         {
@@ -3106,7 +3146,7 @@
        "fields": [
         {
          "name": "common",
-         "type": "Partial<{ readonly close: string; readonly cancel: string; readonly undo: string; readonly notices: string; readonly closeNotice: (text: string) => string; readonly error: string; readonly required?:…"
+         "type": "Partial<{ readonly close: string; readonly cancel: string; readonly undo: string; readonly notices: string; readonly olderNotices?: string; readonly closeNotice: (text: string) => string; readonly er…"
         },
         {
          "name": "colors",
@@ -3844,6 +3884,113 @@
        ],
        "passesOn": true
       }
+     ]
+    },
+    {
+     "file": "src/primitives/color-picker.tsx",
+     "about": "Park UI / Ark UI ColorPicker primitive for @acaprino/sigrid: 2D saturation-brightness area, full-spectrum hue\nslider, editable hex field, native EyeDropper trigger (when supported), optional live wheel harmony preview and\npreset swatches. Works both as a compact field-styled popover trigger and inline inside panels/settings.",
+     "components": [
+      {
+       "name": "ColorPicker",
+       "props": [
+        {
+         "name": "value",
+         "type": "string",
+         "required": true,
+         "doc": "Current colour as `#rrggbb`."
+        },
+        {
+         "name": "onValueChange",
+         "type": "(hex: string) => void",
+         "required": true,
+         "doc": "Called with lowercase `#rrggbb` when the person picks or edits a colour."
+        },
+        {
+         "name": "swatches",
+         "type": "readonly string[]",
+         "doc": "Preset swatch colours (`#rrggbb`). Pass `[]` to omit swatches; omit to show Sigrid's 18 `COLORS`."
+        },
+        {
+         "name": "harmony",
+         "type": "ColorHarmony",
+         "doc": "Optional colour-wheel harmony preview strip shown inside the picker panel."
+        },
+        {
+         "name": "inline",
+         "type": "boolean",
+         "doc": "Render the picker panel inline instead of inside a popover."
+        },
+        {
+         "name": "closeOnSelect",
+         "type": "boolean",
+         "doc": "Close the popover automatically when a swatch is clicked. Default `false`."
+        },
+        {
+         "name": "eyeDropper",
+         "type": "boolean",
+         "doc": "Show the native EyeDropper button where the browser supports it. Default `true`."
+        },
+        {
+         "name": "size",
+         "type": "\"sm\" | \"default\"",
+         "doc": "Compact (`sm`) or standard (`default`) trigger height."
+        },
+        {
+         "name": "variant",
+         "type": "FieldVariant",
+         "doc": "Visual weight of the trigger (`outline`, `soft`, `quiet`)."
+        },
+        {
+         "name": "triggerLabel",
+         "type": "string",
+         "doc": "Optional label drawn beside the swatch in the trigger in place of the hex code."
+        },
+        {
+         "name": "aria-label",
+         "type": "string",
+         "doc": "Accessible name of the picker."
+        },
+        {
+         "name": "aria-labelledby",
+         "type": "string"
+        },
+        {
+         "name": "aria-describedby",
+         "type": "string"
+        },
+        {
+         "name": "aria-invalid",
+         "type": "boolean | \"true\" | \"false\""
+        },
+        {
+         "name": "id",
+         "type": "string"
+        },
+        {
+         "name": "name",
+         "type": "string"
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        },
+        {
+         "name": "invalid",
+         "type": "boolean"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ColorPickerProps"
      ]
     },
     {
@@ -5401,7 +5548,7 @@
         {
          "name": "renderMark",
          "type": "((option: O) => React.ReactNode)",
-         "doc": "The mark drawn before an option's label in the list (`aria-hidden`), or null for none. Absent: no mark."
+         "doc": "The mark drawn before an option's label in the button and list (`aria-hidden`), or null for none. Absent: no mark."
         },
         {
          "name": "disabled",
@@ -10650,7 +10797,7 @@
      "components": [
       {
        "name": "Toasts",
-       "doc": "The notices: a column at the bottom right (in the middle on the phone), read by screen readers without interrupting. At most `max` (ten by default), one above the other, the newest at the bottom; one more pushes the oldest out from the top. With `durationMs` and `onDismiss` each notice shows the seconds left and a «×» to close it at once.",
+       "doc": "The notices: a column at the bottom right (in the middle on the phone), read by screen readers without interrupting. At most `max` (ten by default). The optional stack variants keep the newest in front until hover or disclosure. With `durationMs` and `onDismiss` each timed notice shows the seconds left and a «×» to close it at once.",
        "props": [
         {
          "name": "items",
@@ -10662,6 +10809,11 @@
          "name": "max",
          "type": "number",
          "doc": "How many the column holds, up to `COLUMN_MAX` (ten, R12 of the toolkit's rules, 2026-11-20)."
+        },
+        {
+         "name": "variant",
+         "type": "\"column\" | \"stack-up\" | \"stack-down\" | \"stack-flat\"",
+         "doc": "`column` shows the notices in a list. `stack-up` peeks above, `stack-down` peeks below, and `stack-flat` uses full-width edges. Hover or press the count to show the list."
         },
         {
          "name": "inline",
@@ -14207,11 +14359,11 @@
     },
     {
      "file": "src/assemblies/ColorMatch.tsx",
-     "about": "Two colours for a theme of the person's own: the theme colour, picked among the app's swatches or with the system's\ncolour field, and the spot colour that goes with it, chosen among three proposals matched to the theme colour (from\nquiet to loud), none, or a colour of the person's own. Both are radio groups (the swatches are the toolkit's\n`RadioGroup`; the spot's choices are buttons with `radioArrows`, as the look settings' cards). Under them a sample of\na window drawn in the theme the two colours make (`colorTheme`, with the colours as chosen): a chosen row with its\ncount, something due, something running and a button, so the person sees what each colour will be used for.",
+     "about": "Theme colour, wheel harmony (`monochromatic`, `complementary`, `analogous`, `tetradic`), optional custom spot colour\n(auto from the harmony, none, or any colour the person picks), optional sidebar surface and ground tint, and\noptional vividness tone (`calm`, `balanced`, `vivid`). Every preview dot and the live sample window read the same\nresolved tokens from `themeVariables`.",
      "components": [
       {
        "name": "ColorMatch",
-       "doc": "Two colours for a theme: the theme colour, and the spot colour that goes with it. The spot is not picked from the whole wheel: three colours matched to the theme colour are proposed, from quiet to loud (`spotSuggestions`), besides none and one of the user's own. The sample below is drawn with the theme the two colours give (`colorTheme`).",
+       "doc": "Configure a theme colour, one of the four colour-wheel harmonies, an optional user-chosen spot colour (or auto / none), optional sidebar and ground surface tint, and the three vividness tones (`calm`, `balanced`, `vivid`). Every preview dot and the live sample below render directly from the resolved `themeVariables`.",
        "props": [
         {
          "name": "colors",
@@ -14226,10 +14378,30 @@
          "doc": "The theme colour, `#rrggbb`."
         },
         {
+         "name": "harmony",
+         "type": "ColorHarmony",
+         "doc": "Active wheel harmony (`monochromatic`, `complementary`, `analogous`, `tetradic`)."
+        },
+        {
          "name": "spot",
          "type": "string | null",
          "required": true,
-         "doc": "The spot colour: one of the three proposals, a colour of the user's own, or none."
+         "doc": "Spot colour: a custom `#rrggbb`, `null` for none, or `undefined` for the active harmony's automatic spot."
+        },
+        {
+         "name": "sidebar",
+         "type": "SidebarKind",
+         "doc": "Optional sidebar surface style (`tenue`, `piena`, `scura`). Default: `tenue`."
+        },
+        {
+         "name": "ground",
+         "type": "string | null",
+         "doc": "Optional ground surface tint: `'neutral'` / `null` for pure grays, `#rrggbb` for a ground hue, or `undefined` for auto."
+        },
+        {
+         "name": "tone",
+         "type": "ThemeTone | null",
+         "doc": "Active vividness/brightness tone (`calm`, `balanced`, `vivid`). Absent: balanced (as chosen)."
         },
         {
          "name": "scheme",
@@ -14242,13 +14414,29 @@
          "required": true
         },
         {
+         "name": "onHarmony",
+         "type": "((harmony: ColorHarmony) => void)"
+        },
+        {
          "name": "onSpot",
-         "type": "(spot: SpotKind | string | null) => void",
+         "type": "(spot: string | null | undefined) => void",
          "required": true
         },
         {
+         "name": "onSidebar",
+         "type": "((sidebar: SidebarKind) => void)"
+        },
+        {
+         "name": "onGround",
+         "type": "((ground: string | null | undefined) => void)"
+        },
+        {
+         "name": "onTone",
+         "type": "((tone: ThemeTone | null) => void)"
+        },
+        {
          "name": "text",
-         "type": "{ color: string; spot: string; own: string; none: string; kinds: Record<SpotKind, string>; sample: { action: string; chosen: string; row: string; due: string; running: string; }; }",
+         "type": "{ color: string; harmony?: string | undefined; harmonies?: Readonly<Record<ColorHarmony, string>> | undefined; spot: string; auto: string; own: string; none: string; sidebar?: string | undefined; sid…",
          "required": true
         }
        ]
@@ -15842,7 +16030,7 @@
         },
         {
          "name": "presets",
-         "type": "Readonly<Record<\"balanced\" | \"calm\" | \"vivid\", ChoiceText>>",
+         "type": "Readonly<Record<\"calm\" | \"balanced\" | \"vivid\", ChoiceText>>",
          "required": true
         },
         {
@@ -20471,7 +20659,7 @@
         },
         {
          "name": "tone",
-         "type": "\"balanced\" | \"calm\" | \"vivid\"",
+         "type": "\"calm\" | \"balanced\" | \"vivid\"",
          "doc": "The tone of the colours of ANSI; Vivid, the toolkit's own, by default."
         },
         {
@@ -20903,7 +21091,7 @@
         },
         {
          "name": "tone",
-         "type": "\"balanced\" | \"calm\" | \"vivid\"",
+         "type": "\"calm\" | \"balanced\" | \"vivid\"",
          "doc": "Tone preset for `hueScale` series colours. Default `vivid` (R11)."
         },
         {
@@ -20960,7 +21148,7 @@
       },
       {
        "name": "ChartTooltip",
-       "doc": "Raised tooltip card (`shadow-md`, R4) with 8px series dots (R10) and tabular figures (R5).",
+       "doc": "Raised tooltip card (`shadow-md`, R4) with 8px series markers (R10) and tabular figures (R5).",
        "props": [
         {
          "name": "active",
@@ -20981,8 +21169,8 @@
         },
         {
          "name": "series",
-         "type": "readonly ChartSeries[]",
-         "doc": "Series in display order, with their optional line styles."
+         "type": "readonly (ChartSeries & { shape?: ChartMarkerShape | undefined; dash?: string | undefined; color?: string | undefined; })[]",
+         "doc": "Series in display order, with their optional line styles and marker shapes."
         },
         {
          "name": "formatLabel",
@@ -21006,7 +21194,7 @@
         },
         {
          "name": "tone",
-         "type": "\"balanced\" | \"calm\" | \"vivid\"",
+         "type": "\"calm\" | \"balanced\" | \"vivid\"",
          "doc": "Tone preset for `hueScale` series colours. Default `vivid` (R11)."
         },
         {
@@ -21143,7 +21331,7 @@
         },
         {
          "name": "tone",
-         "type": "\"balanced\" | \"calm\" | \"vivid\"",
+         "type": "\"calm\" | \"balanced\" | \"vivid\"",
          "doc": "Tone preset for `hueScale` series colours. Default `vivid` (R11)."
         },
         {
@@ -21207,7 +21395,7 @@
         },
         {
          "name": "tone",
-         "type": "\"balanced\" | \"calm\" | \"vivid\""
+         "type": "\"calm\" | \"balanced\" | \"vivid\""
         },
         {
          "name": "showLegend",
@@ -21258,7 +21446,7 @@
         },
         {
          "name": "tone",
-         "type": "\"balanced\" | \"calm\" | \"vivid\""
+         "type": "\"calm\" | \"balanced\" | \"vivid\""
         },
         {
          "name": "showLegend",
@@ -21278,8 +21466,13 @@
      "functions": [
       {
        "name": "chartSeriesColors",
-       "call": "(series: readonly Pick<ChartSeries, \"hue\">[], scheme?: ThemeScheme, tone?: TonePreset, accent?: string | null) => string[]",
-       "doc": "Resolves each series to a concrete CSS colour from the active theme scheme and tone (`hueScale` step 9, or `--color-accent-mark` for the first unnamed series). Unnamed fallback hues avoid colliding with explicitly chosen hues and, when the first series takes the accent and `accent` says what it is, with the hues near the accent: in a blue theme the second series is not blue too."
+       "call": "(series: readonly Pick<ChartSeries, \"hue\">[], scheme?: ThemeScheme, tone?: TonePreset, accent?: string | null, harmony?: ColorHarmony, harmonyPalette?: readonly (string | undefined)[]) => string[]",
+       "doc": "Resolves each series to a concrete CSS colour from the active theme's resolved harmony roles (`--color-harmony-1..4`) before drawing unused `DEFAULT_CHART_HUES` fallbacks in the active scheme and tone. Unnamed fallback hues avoid colliding with explicitly chosen hues and with the resolved harmony slot hues already in use."
+      },
+      {
+       "name": "chartSeriesStyle",
+       "call": "(series: Pick<ChartSeries, \"dashed\">, index: number, total: number, harmony?: ColorHarmony) => ChartSeriesStyle",
+       "doc": "Resolves non-colour differentiation (line dash, legend/tooltip marker shape, bar/slice texture) for series `index` out of `total` under `harmony`. In `monochromatic` and `complementary` (when `total > 1`), series automatically gain distinct dashes, shapes and fill textures so colour is never the sole differentiator (WCAG 1.4.1)."
       },
       {
        "name": "selectEvenlySpacedItems",
@@ -21370,6 +21563,25 @@
        ]
       },
       {
+       "name": "ChartSeriesStyle",
+       "fields": [
+        {
+         "name": "dash",
+         "type": "string"
+        },
+        {
+         "name": "shape",
+         "type": "ChartMarkerShape",
+         "required": true
+        },
+        {
+         "name": "pattern",
+         "type": "ChartFillPattern",
+         "required": true
+        }
+       ]
+      },
+      {
        "name": "PieSlice",
        "doc": "One slice of a `PieChart`.",
        "fields": [
@@ -21413,7 +21625,9 @@
      "also": [
       "BarChartProps",
       "ChartComboSeries",
+      "ChartFillPattern",
       "ChartLegendProps",
+      "ChartMarkerShape",
       "ChartTooltipProps",
       "ComboChartProps",
       "DEFAULT_CHART_HUES",
@@ -21474,7 +21688,7 @@
         },
         {
          "name": "tone",
-         "type": "\"balanced\" | \"calm\" | \"vivid\"",
+         "type": "\"calm\" | \"balanced\" | \"vivid\"",
          "doc": "Tone preset when `hue` is set. Default `vivid` (R11)."
         },
         {
@@ -21741,7 +21955,7 @@
        "props": [
         {
          "name": "tone",
-         "type": "\"balanced\" | \"calm\" | \"vivid\"",
+         "type": "\"calm\" | \"balanced\" | \"vivid\"",
          "doc": "The tone the tints are drawn in. `vivid` by default, as the other charts."
         },
         {
@@ -21835,7 +22049,7 @@
         },
         {
          "name": "tone",
-         "type": "\"balanced\" | \"calm\" | \"vivid\"",
+         "type": "\"calm\" | \"balanced\" | \"vivid\"",
          "doc": "The tone the tints are drawn in. `vivid` by default, as the other charts."
         },
         {

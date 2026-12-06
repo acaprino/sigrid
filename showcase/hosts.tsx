@@ -17,13 +17,21 @@
 // also names the app it holds (`data-app`), so the keys of one example run only while the focus is in it
 // (`CommandsProvider keysIn`): the example's shortcuts stay inside its preview.
 import * as React from 'react'
-import { PortalContainerProvider, applyTheme, cn, densityOf, densityVariables, type DensityDef, type DensityId, type ThemeDef, type ThemeScheme, type ThemeShape } from '../src/index'
+import { PortalContainerProvider, applyTheme, cn, densityOf, densityVariables, type ColorHarmony, type DensityDef, type DensityId, type SidebarKind, type ThemeDef, type ThemeRadii, type ThemeScheme, type ThemeShape, type ThemeTone } from '../src/index'
 import { Toasts, type ToastItem } from '../src/components'
 import { TitleBar, Toolbar, WindowControls } from '../src/layout'
 import { touchDensity } from './phone'
 
-/** What the page chose in Look, which an app's own theme follows: light or dark, and how round the corners are. */
-export type Look = { scheme: ThemeScheme; shape: ThemeShape }
+/** What the page chose in Look, which an app's own theme follows: scheme, shape, custom radii, harmony, tone, sidebar and ground. */
+export type Look = {
+  scheme: ThemeScheme
+  shape: ThemeShape
+  radii?: ThemeRadii | null
+  harmony?: ColorHarmony
+  tone?: ThemeTone | null
+  sidebar?: SidebarKind | null
+  ground?: string | null
+}
 /** What every example app is given. */
 export type AppProps = Setup & { density: DensityId; look: Look }
 
@@ -145,8 +153,17 @@ export function Host({ app, device, host, animated, theme, look, address, densit
     }
   }, [])
   React.useLayoutEffect(() => {
-    if (frame.current) applyTheme(frame.current, { theme: { ...theme, shape: look.shape }, scheme: look.scheme, tone: { intensity: 'theme', light: 'theme' } })
-  }, [theme, look.scheme, look.shape])
+    if (frame.current) {
+      applyTheme(frame.current, {
+        theme: { ...theme, shape: look.shape, ...(look.radii ? { radii: look.radii } : {}) },
+        scheme: look.scheme,
+        tone: look.tone === undefined ? { intensity: 'theme', light: 'theme' } : look.tone,
+        harmony: look.harmony,
+        sidebar: look.sidebar ?? null,
+        ground: look.ground ?? null,
+      })
+    }
+  }, [theme, look.scheme, look.shape, look.radii, look.tone, look.harmony, look.sidebar, look.ground])
   return (
     <div
       ref={frame}

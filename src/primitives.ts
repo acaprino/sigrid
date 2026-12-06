@@ -9,6 +9,7 @@ export { Button, QUIET_CHIP, buttonVariants, type ButtonProps } from './primitiv
 export { Card, type CardProps } from './primitives/card'
 export { Checkbox } from './primitives/checkbox'
 export type CheckboxProps = React.ComponentProps<typeof import('./primitives/checkbox').Checkbox>
+export { ColorPicker, type ColorPickerProps } from './primitives/color-picker'
 export { Count, type CountProps } from './primitives/count'
 export { LevelMeter, type LevelMeterProps } from './primitives/level-meter'
 export { Waveform, type WaveformProps } from './primitives/waveform'

@@ -69,6 +69,7 @@ const GROUPS = {
       { id: 'select', title: 'Select', keywords: 'dropdown picker options' },
       { id: 'radio', title: 'RadioGroup', keywords: 'radio choice selection' },
       { id: 'slider', title: 'Slider', keywords: 'range continuous value' },
+      { id: 'color-picker', title: 'ColorPicker', keywords: 'color colour picker palette hex eyedropper swatches harmony' },
     ] },
     { label: 'Surfaces and feedback', icon: 'layers', items: [
       { id: 'menu', title: 'DropdownMenu', keywords: 'menu actions DropdownMenuHeader account' },

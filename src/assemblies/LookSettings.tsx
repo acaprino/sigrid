@@ -67,9 +67,16 @@ export function radioArrows(e: KeyboardEvent<HTMLDivElement>): void {
   if (step !== 0 || next.getAttribute('aria-checked') !== 'true') next.click()
 }
 
-/** The same theme, scheme, own colours, tone and palette draw the same thing. */
+/** The same theme, scheme, own colours, tone, palette, harmony, sidebar and ground draw the same thing. */
 function samePick(a: ThemePick, b: ThemePick): boolean {
-  return a.theme === b.theme && a.scheme === b.scheme && JSON.stringify([a.own ?? null, a.tone ?? null, a.palette ?? null]) === JSON.stringify([b.own ?? null, b.tone ?? null, b.palette ?? null])
+  return (
+    a.theme === b.theme &&
+    a.scheme === b.scheme &&
+    a.harmony === b.harmony &&
+    a.sidebar === b.sidebar &&
+    a.ground === b.ground &&
+    JSON.stringify([a.own ?? null, a.tone ?? null, a.palette ?? null]) === JSON.stringify([b.own ?? null, b.tone ?? null, b.palette ?? null])
+  )
 }
 
 /**
@@ -83,8 +90,8 @@ export const PaletteStrip = memo(
         <span className="flex-1 bg-paper" />
         <span className="flex-1 bg-sidebar-paper" />
         <span className="flex-1 bg-selected" />
-        <span className="flex-1 bg-accent" />
         <span className="flex-1 bg-primary" />
+        <span className="flex-1 bg-spot" />
       </span>
     )
   },

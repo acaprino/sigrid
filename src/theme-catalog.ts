@@ -6,6 +6,10 @@
 // `fill`, a `second` colour for the selection, or a curated palette's own `surfaces`.
 
 export type SidebarKind = 'tenue' | 'piena' | 'scura'
+export const SIDEBAR_KINDS = ['tenue', 'piena', 'scura'] as const satisfies readonly SidebarKind[]
+export function isSidebarKind(value: unknown): value is SidebarKind {
+  return (SIDEBAR_KINDS as readonly unknown[]).includes(value)
+}
 
 /**
  * How round the corners of a theme are. The three nested levels (what sits inside a control, a control, what holds
@@ -36,6 +40,21 @@ export function isThemeRadii(value: unknown): value is ThemeRadii {
 
 export function isThemeShape(value: unknown): value is ThemeShape {
   return (THEME_SHAPES as readonly unknown[]).includes(value)
+}
+
+/**
+ * The four classical colour-wheel harmonies supported by the theme engine.
+ * Primary interactive controls (`primary`, `accent-mark`, `accent`, `ring`) always keep the brand hue `H`:
+ * - `monochromatic`: 1 hue (`primary`, `secondary`/`selected`, `spot` and `harmony-1..4` all share `H`);
+ * - `complementary`: 2 hues (`primary` and `secondary`/`selected` stay on `H`; `spot` takes `H + 180°`, kept clear of error red);
+ * - `analogous`: 3 hues (`primary` on `H`, `secondary`/`selected` on `H + 30°`, `spot` on `H − 30°`, kept clear of error red);
+ * - `tetradic`: 4 hues (`primary` on `H`, `secondary`/`selected` on `H + 90°`, `spot` on `H + 180°`, `harmony-4` on `H + 270°`, kept clear of error red).
+ */
+export type ColorHarmony = 'monochromatic' | 'complementary' | 'analogous' | 'tetradic'
+export const COLOR_HARMONIES = ['monochromatic', 'complementary', 'analogous', 'tetradic'] as const satisfies readonly ColorHarmony[]
+export const DEFAULT_COLOR_HARMONY: ColorHarmony = 'complementary'
+export function isColorHarmony(value: unknown): value is ColorHarmony {
+  return (COLOR_HARMONIES as readonly unknown[]).includes(value)
 }
 
 /**
@@ -159,11 +178,17 @@ export interface ThemeDef {
    */
   readonly second?: readonly [number, number]
   /**
-   * The spot color (`#rrggbb`): a second, louder color for the few things that ask for attention now (what is due, what
-   * is running), never for structure. A colour of the theme's own, or one of the three the engine works out from the
-   * accent by its place on the colour wheel: `quiet` (a neighbour), `balanced` (the split complement), `loud` (the
-   * complement). Absent: `balanced`, so every theme with a hue has a spot. `none`: the spot tokens are the theme's own
-   * fill and accent (as for a theme with no hue).
+   * Colour-wheel harmony mode (`monochromatic`, `complementary`, `analogous`, `tetradic`). Assigns wheel hues to the
+   * semantic roles (`secondary`/`selected`, `spot` and `--color-harmony-1..4`) while keeping `primary`, `accent` and
+   * `accent-mark` anchored on the brand hue, and writes `data-harmony` on the root. Absent: `complementary` (or
+   * `monochromatic` when `spot` is `'none'` or the theme has no hue).
+   */
+  readonly harmony?: ColorHarmony | undefined
+  /**
+   * The spot color (`#rrggbb` or `'none'`): a second, louder color for the few things that ask for attention now (what
+   * is due, what is running), never for structure. Absent: derived automatically from the active `harmony` (none in
+   * `monochromatic`, opposite hue in `complementary`/`tetradic`, adjacent hue in `analogous`, always kept clear of
+   * error red). `'none'`: the spot tokens mirror the theme's own fill and accent.
    */
   readonly spot?: string | undefined
   /**

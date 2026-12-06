@@ -1,25 +1,16 @@
-// A theme from two colours (owner, 2026-11-22: «due colori e poi un accento»): the theme colour sets the buttons, the
-// selection, the links and the focus ring; the spot colour is the accent, the one loud colour, kept for the few things
-// that ask for attention now. The grays of the page are the third, quiet colour. The spot is not picked from the whole
-// wheel: three colours that go with the theme colour are proposed, from quiet to loud, and the engine then moves each
-// one until its contrast thresholds hold.
-import type { ThemeDef } from './theme-catalog'
-import { SPOT_KINDS, fit, fromHex, isAccentColor, isSpotKind, spotFor, toHex, type SpotKind } from './theme-engine'
+// A theme from one colour, an optional wheel harmony (`monochromatic`, `complementary`, `analogous`, `tetradic`) and
+// an optional user-chosen spot colour: the theme colour sets the buttons, links and focus ring; the active harmony
+// derives the remaining semantic CSS tokens (selection, spot, marks and `--color-harmony-1..4`) on the OKLCH wheel,
+// and all chromatic roles — including the spot — scale together across the three vividness presets (`calm`, `balanced`,
+// `vivid`) while holding WCAG/APCA contrast.
+import { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, isColorHarmony, isSidebarKind, type ColorHarmony, type SidebarKind, type Surfaces, type ThemeDef } from './theme-catalog'
+import { fit, fromHex, harmonyColors, isAccentColor, spotFor, toHex } from './theme-engine'
 
-// The three kinds and their colorimetry are the engine's (`spotFor`), which also gives a spot to a theme that names none.
-export { SPOT_KINDS, isSpotKind, type SpotKind }
+export { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, harmonyColors, isColorHarmony, spotFor, type ColorHarmony }
 
-/** Below this the theme colour is a gray and has no hue to start from: the proposals start from a blue-green. */
+/** Below this the theme colour is a gray and has no hue to start from. */
 const GRAY = 0.02
 const GRAY_HUE = 190
-
-/** The three spot colours that go with a theme colour (`#rrggbb`), as `#rrggbb`. */
-export function spotSuggestions(color: string): Record<SpotKind, string> {
-  const base = isAccentColor(color) ? fromHex(color) : { L: 0.5, C: 0, h: GRAY_HUE }
-  const hue = base.C < GRAY ? GRAY_HUE : base.h
-  const one = (kind: SpotKind) => spotFor(hue, kind)
-  return { quiet: one('quiet'), balanced: one('balanced'), loud: one('loud') }
-}
 
 /** What a colour theme is made from. */
 export interface ColorThemePick {
@@ -28,10 +19,16 @@ export interface ColorThemePick {
   /** The theme colour, `#rrggbb`. */
   readonly color: string
   /**
-   * The spot colour: one of the three proposals, or a colour of the user's own (`#rrggbb`). Absent: the engine works
-   * one out from the theme colour (the split complement). `null`: no spot.
+   * Colour-wheel harmony mode (`monochromatic`, `complementary`, `analogous`, `tetradic`). Controls how CSS tokens
+   * (`--color-spot*`, `--color-selected*`, `--color-accent-mark*`, `--color-accent-soft`, `--color-harmony-1..4`) are
+   * substituted from `color`. Absent: `complementary` (or `monochromatic` when `spot` is `null`).
    */
-  readonly spot?: SpotKind | string | null
+  readonly harmony?: ColorHarmony | undefined
+  /**
+   * The spot colour: a custom `#rrggbb` chosen by the app or person, `null` for no separate spot, or omitted to derive
+   * it automatically from the active `harmony`.
+   */
+  readonly spot?: string | null | undefined
   /**
    * How the colour becomes the accent. `given` (the default): as it is, in light, and lifted in dark; the engine then
    * only moves it as far as its contrast needs. `scheme`: only its hue and its saturation count, and the accent of each
@@ -41,10 +38,15 @@ export interface ColorThemePick {
    */
   readonly accentAt?: 'given' | 'scheme' | undefined
   /**
-   * The colour of the grounds (`#rrggbb`): only its hue counts, as a breath of tint in the grays of the page, the
-   * sidebar, the sheets and the lines, more in dark than in light. Absent: neutral grays.
+   * The colour of the grounds (`#rrggbb`), `'neutral'` / `null` for pure neutral grays, or omitted for a restrained
+   * breath of the theme colour's hue (more in dark than in light).
    */
-  readonly ground?: string | undefined
+  readonly ground?: string | null | undefined
+  /**
+   * Sidebar surface style: `'tenue'` (subtle ground step, default), `'piena'` (dark brand-tinted bar in both schemes)
+   * or `'scura'` (sober near-black column in both schemes).
+   */
+  readonly sidebar?: SidebarKind | undefined
 }
 
 const gray = (L: number) => toHex({ L, C: 0, h: 0 })
@@ -63,10 +65,13 @@ const GROUND_TINT = { light: 0.004, dark: 0.02 } as const
 /** Fallback neutral slate hue when the theme colour itself has no hue. */
 const NEUTRAL_SLATE_HUE = 248
 
-/** The spot colour a pick asks for, as `#rrggbb`, or nothing. */
-export function spotOf(pick: Pick<ColorThemePick, 'color' | 'spot'>): string | undefined {
-  if (isSpotKind(pick.spot)) return spotSuggestions(pick.color)[pick.spot]
-  return isAccentColor(pick.spot) ? pick.spot.toLowerCase() : undefined
+/** The spot colour a pick resolves to, as `#rrggbb`, or `undefined` when none (monochromatic or `spot: null`). */
+export function spotOf(pick: Pick<ColorThemePick, 'color' | 'harmony' | 'spot'>): string | undefined {
+  if (pick.spot === null) return undefined
+  if (isAccentColor(pick.spot)) return pick.spot.toLowerCase()
+  const base = isAccentColor(pick.color) ? fromHex(pick.color) : { L: 0.5, C: 0, h: GRAY_HUE }
+  const hue = base.C < GRAY ? GRAY_HUE : base.h
+  return spotFor(hue, isColorHarmony(pick.harmony) ? pick.harmony : DEFAULT_COLOR_HARMONY) ?? undefined
 }
 
 /**
@@ -82,40 +87,78 @@ export function spotOf(pick: Pick<ColorThemePick, 'color' | 'spot'>): string | u
  * minus 0.035, and the picked colour must hold 4.5:1 on it to stay the accent as text: a darker page turns more picks
  * to the darker step. A light sidebar below 0.964 turns the label of some mid-tone fills in the default tone.
  */
-export function colorTheme(pick: ColorThemePick): ThemeDef {
-  const p = fromHex(pick.color)
-  // Never exactly zero: zero chroma would be a theme whose accent is the ink itself.
-  const chroma = Math.max(p.C, 0.001)
-  const spot = spotOf(pick)
-  // The grays: tinted by an explicit ground hue when given, otherwise a restrained breath of the theme colour's hue
-  // (or calm cool slate for neutral picks) so light and dark surfaces avoid sterile C=0 dead gray.
-  const g = isAccentColor(pick.ground) ? fromHex(pick.ground) : null
-  const neutralHue = p.C >= GRAY ? p.h : NEUTRAL_SLATE_HUE
+/**
+ * Builds the neutral surface ladder (page, sidebar, raised, line, ink, dark muted ink and glass) for a scheme from a
+ * theme hue and optional ground override (`null`/`'neutral'` for pure grays, `#rrggbb` for an explicit ground tint,
+ * `undefined` for a restrained breath of `accentHue`). Shared by `colorTheme` and `ThemePick.ground` so presets and
+ * custom themes converge on the same surface calculation.
+ */
+export function groundSurfacesFor(
+  accentHue: number,
+  hasAccentHue: boolean,
+  ground: string | null | undefined,
+  accents: { readonly light: { readonly accent: string; readonly fill: string }; readonly dark: { readonly accent: string; readonly fill: string } },
+): { readonly light: Surfaces; readonly dark: Surfaces } {
+  const pureNeutral = ground === null || ground === 'neutral'
+  const g = !pureNeutral && isAccentColor(ground) ? fromHex(ground) : null
+  const neutralHue = hasAccentHue ? accentHue : NEUTRAL_SLATE_HUE
   const warmNeutral = neutralHue <= 110 || neutralHue >= 325
   const tinted = (scheme: 'light' | 'dark') => (L: number, strength = 1) => {
+    if (pureNeutral) return gray(L)
     if (g && g.C >= 0.002) return toHex(fit({ L, C: Math.min(g.C, GROUND_TINT[scheme]), h: g.h }))
     const baseC = scheme === 'light' ? 0.004 : warmNeutral ? 0.0035 : 0.0055
     return toHex(fit({ L, C: baseC * strength, h: neutralHue }))
   }
   const lightGray = tinted('light')
   const darkGray = tinted('dark')
+  return {
+    light: {
+      paper: lightGray(0.988, 0.85),
+      sidebar: lightGray(0.965, 1.35),
+      raised: gray(1),
+      line: lightGray(0.9, 1.2),
+      ink: lightGray(0.2, 1.4),
+      accent: accents.light.accent,
+      fill: accents.light.fill,
+      glass: glassOf('light', lightGray(0.965, 1.35), lightGray(0.988, 0.85), gray(1)),
+    },
+    dark: {
+      paper: darkGray(0.235, 1),
+      sidebar: darkGray(0.195, 1.15),
+      raised: darkGray(0.285, 0.9),
+      line: darkGray(0.33, 1.1),
+      ink: darkGray(0.92, 0.7),
+      mute: darkGray(0.7, 0.7),
+      accent: accents.dark.accent,
+      fill: accents.dark.fill,
+      glass: glassOf('dark', darkGray(0.165, 1.15), darkGray(0.235, 1), darkGray(0.285, 0.9)),
+    },
+  }
+}
+
+export function colorTheme(pick: ColorThemePick): ThemeDef {
+  const safeColor = isAccentColor(pick.color) ? pick.color.toLowerCase() : toHex({ L: 0.5, C: 0, h: GRAY_HUE })
+  const p = fromHex(safeColor)
+  // Never exactly zero: zero chroma would be a theme whose accent is the ink itself.
+  const chroma = Math.max(p.C, 0.001)
+  const harmony: ColorHarmony = isColorHarmony(pick.harmony) ? pick.harmony : pick.spot === null ? 'monochromatic' : DEFAULT_COLOR_HARMONY
+  const customSpot = isAccentColor(pick.spot) ? pick.spot.toLowerCase() : undefined
+  const sidebar: SidebarKind = isSidebarKind(pick.sidebar) ? pick.sidebar : 'tenue'
   // The accent of each scheme: the colour as given in light, calmed ~20% in dark so saturated daylight brands do not
   // vibrate on dark surfaces (the engine still guarantees contrast and APCA 65), or its hue where each scheme reads best.
   const atScheme = pick.accentAt === 'scheme' && p.C >= 0.02
   const at = (scheme: 'light' | 'dark') => toHex(fit({ L: SCHEME_ACCENT[scheme].L, C: SCHEME_ACCENT[scheme].C, h: p.h }))
-  const lightAccent = atScheme ? at('light') : pick.color
+  const lightAccent = atScheme ? at('light') : safeColor
   const darkAccent = atScheme ? at('dark') : toHex(fit({ L: Math.max(p.L, 0.8), C: Math.min(p.C * 0.82, 0.13), h: p.h }))
   const darkFill = atScheme ? darkAccent : toHex(fit({ L: p.L, C: p.C * 0.8, h: p.h }))
+  const surfaces = groundSurfacesFor(p.h, p.C >= GRAY, pick.ground, {
+    light: { accent: lightAccent, fill: lightAccent },
+    dark: { accent: darkAccent, fill: darkFill },
+  })
   return {
-    id: pick.id, label: pick.label, hue: 80, chroma: 0, accent: [chroma, p.h], sidebar: 'tenue', palette: 'crisp',
-    // No spot asked for by name (`null`) is said to the engine, which would otherwise work one out.
-    ...(spot ? { spot } : pick.spot === null ? { spot: 'none' } : {}),
-    surfaces: {
-      light: { paper: lightGray(0.988, 0.85), sidebar: lightGray(0.965, 1.35), raised: gray(1), line: lightGray(0.9, 1.2), ink: lightGray(0.2, 1.4), accent: lightAccent, fill: lightAccent, glass: glassOf('light', lightGray(0.965, 1.35), lightGray(0.988, 0.85), gray(1)) },
-      dark: {
-        paper: darkGray(0.235, 1), sidebar: darkGray(0.195, 1.15), raised: darkGray(0.285, 0.9), line: darkGray(0.33, 1.1), ink: darkGray(0.92, 0.7), mute: darkGray(0.70, 0.7),
-        accent: darkAccent, fill: darkFill, glass: glassOf('dark', darkGray(0.165, 1.15), darkGray(0.235, 1), darkGray(0.285, 0.9)),
-      },
-    },
+    id: pick.id, label: pick.label, hue: p.C >= GRAY ? p.h : NEUTRAL_SLATE_HUE, chroma: 0, accent: [chroma, p.h], sidebar, palette: 'crisp', harmony,
+    // Keep auto spot unset on ThemeDef so switching `harmony` at runtime updates the derived spot dynamically.
+    ...(customSpot ? { spot: customSpot } : pick.spot === null ? { spot: 'none' } : {}),
+    surfaces,
   }
 }

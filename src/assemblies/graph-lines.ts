@@ -27,15 +27,15 @@ export const LINE_STYLES = {
 /** The colour of each tone, from the theme (each keeps 3:1 on the canvas), and its width: the accent, the path's, is thicker. */
 export const LINE_TONES = {
   default: { stroke: 'var(--color-ink-mute)', width: 1 },
-  accent: { stroke: 'var(--color-accent)', width: 2 },
+  accent: { stroke: 'var(--color-accent-mark)', width: 2 },
   warning: { stroke: 'var(--color-warning)', width: 1 },
   destructive: { stroke: 'var(--color-destructive)', width: 1 },
 } as const satisfies Record<LineTone, Pick<LineLook, 'stroke' | 'width'>>
 
 /** A line of the chosen thing: the soft ink on a line of the default tone (a tone of its own stays), a little thicker. */
 export const LINE_NEAR = { stroke: 'var(--color-ink-soft)', width: 1.5 } as const
-/** The chosen line (`selectedEdge`): the accent on a line of the default tone (a tone of its own stays), and thicker than any other line, so it is told by its weight and not by its colour alone. */
-export const LINE_CHOSEN = { stroke: 'var(--color-accent)', width: 3 } as const
+/** The chosen line (`selectedEdge`): `primary.mark` on a line of the default tone (a tone of its own stays), and thicker than any other line, so it is told by its weight and not by its colour alone. */
+export const LINE_CHOSEN = { stroke: 'var(--color-accent-mark)', width: 3 } as const
 /** The path's line (`steps`): as thick as the accent, also when it keeps a tone of its own. */
 export const LINE_PATH = { width: 2 } as const
 

@@ -10,7 +10,7 @@ import { Host, appKeys, type AppProps } from './hosts'
 const APP = 'leaf-notes'
 const APP_NAME = 'Leaf Notes'
 // design-check-ignore-next-line color-value: Leaf Notes' accent is an input to the theme engine.
-const THEME = colorTheme({ id: APP, label: APP_NAME, color: '#2e7d4f', spot: 'balanced' })
+export const THEME = colorTheme({ id: APP, label: APP_NAME, color: '#2e7d4f' })
 
 const FOLDERS = [
   { id: 'travel', label: 'Travel', icon: 'globe' },

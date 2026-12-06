@@ -22,6 +22,8 @@ export interface Words {
     readonly undo: string
     /** The name of the region that holds the notices. */
     readonly notices: string
+    /** The name of the button that shows or hides older notices in a stack. */
+    readonly olderNotices?: string
     /** The name of the button that closes a notice, from the notice's text. */
     readonly closeNotice: (text: string) => string
     /** What screen readers hear before the text of an error: a notice that is an error, and a `Note` with `tone="error"` («Error: Could not reach the server»). */
@@ -841,6 +843,7 @@ export const DEFAULT_WORDS: Words = {
     cancel: 'Cancel',
     undo: 'Undo',
     notices: 'Notices',
+    olderNotices: 'Older notices',
     closeNotice: (text) => `Close the notice: ${text}`,
     error: 'Error',
     required: 'Required',

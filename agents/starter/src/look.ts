@@ -7,15 +7,16 @@ import type { SchemeCommandsOptions } from '@acaprino/sigrid/assemblies'
 export const APP = { id: 'sigrid-app', name: 'Sigrid app' }
 
 /**
- * The colours: one colour of the app's own, from which the engine works out every token in light and in dark, and the
- * spot (`quiet`, `balanced`, `loud`, a colour, or `none`) for what asks for attention now. To see what a colour gives
- * before choosing it, give it to `npx --no sigrid-colors`. `shape` is the corners: `sharp`, `soft` or `round`.
- * The tone `balanced` keeps the colour as it is written; without it the default tone, vivid, draws it more saturated.
+ * The colours: one colour of the app's own, from which the engine works out every token in light and in dark, an
+ * optional colour-wheel `harmony` (`monochromatic`, `complementary`, `analogous`, `tetradic`), and an optional custom
+ * `spot` (`#rrggbb` or `null`) for what asks for attention now. To see what a colour gives before choosing it, give it
+ * to `npx --no sigrid-colors`. `shape` is the corners: `sharp`, `soft` or `round`.
+ * The tone (`calm`, `balanced`, `vivid`) adjusts vividness/lightness across accents and spot without changing hues.
  */
 export const LOOK: SchemeCommandsOptions = {
   theme: {
     // design-check-ignore-next-line color-value: the app's own colour, the one value the theme engine starts from
-    ...colorTheme({ id: APP.id, label: APP.name, color: '#3f6dd7', spot: 'balanced' }),
+    ...colorTheme({ id: APP.id, label: APP.name, color: '#3f6dd7', harmony: 'complementary' }),
     shape: 'soft',
   },
   tone: presetTone('balanced'),

@@ -8,7 +8,7 @@ import { CommandPalette, CommandsProvider, useCommand, useCommandPalette } from 
 import { AppBar, Host, appKeys, type AppProps } from './hosts'
 
 // design-check-ignore-next-line color-value: the existing Disk Sweep app accent passed to the theme engine.
-const THEME = colorTheme({ id: 'disk-sweep', label: 'Disk Sweep', color: '#8a5a12', spot: 'balanced' })
+export const THEME = colorTheme({ id: 'disk-sweep', label: 'Disk Sweep', color: '#8a5a12' })
 
 const CATEGORIES = {
   all: { name: 'All findings', icon: 'all' },

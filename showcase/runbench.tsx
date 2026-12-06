@@ -10,7 +10,7 @@ import { Terminal, type TerminalHandle } from '../src/terminal'
 import { AppBar, Host, appKeys, type AppProps } from './hosts'
 
 // design-check-ignore-next-line color-value: Runbench's suite accent is passed to the theme engine.
-const THEME = colorTheme({ id: 'runbench', label: 'Runbench', color: '#b8326a', spot: 'balanced' })
+export const THEME = colorTheme({ id: 'runbench', label: 'Runbench', color: '#b8326a' })
 const PROJECTS = ['billing-service', 'checkout-web'] as const
 type Project = (typeof PROJECTS)[number]
 type RunStatus = 'running' | 'paused' | 'done'

@@ -14,7 +14,7 @@ import { CommandPalette, CommandsProvider, useSchemeCommands, type SchemeState }
 import { flush } from './helpers'
 
 // `flush()`: the dialog opens and closes in a frame of its own, as in a browser.
-const THEME = colorTheme({ id: 'tasks', label: 'Tasks', color: '#006398', spot: 'balanced' })
+const THEME = colorTheme({ id: 'tasks', label: 'Tasks', color: '#006398' })
 const DARK = '(prefers-color-scheme: dark)'
 const root = document.documentElement
 /** The key of the running test: the same within a test, another in each test. */
