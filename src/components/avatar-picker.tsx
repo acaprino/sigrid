@@ -13,7 +13,7 @@
  */
 
 import { ArrowRight, Refresh } from "../internal/SigridIcons";
-import { useWords } from "../words";
+import { useWords, type AvatarLook, type Words } from "../words";
 import { MOTION_SPRING, moveMs, onMotionChange, useMotionAllowed } from "../internal/motion";
 import { Button } from "../primitives/button";
 import { Input } from "../primitives/input";
@@ -54,7 +54,7 @@ import { cn } from "../lib/utils";
 
 type RGB = readonly [number, number, number];
 
-const BACKGROUNDS: readonly { name: string; rgb: RGB }[] = [
+const BACKGROUNDS: readonly { name: AvatarLook["background"]; rgb: RGB }[] = [
   { name: "gray", rgb: [228, 228, 231] },
   { name: "sand", rgb: [233, 226, 214] },
   { name: "sage", rgb: [217, 225, 213] },
@@ -118,8 +118,8 @@ interface Face {
   skin: RGB;
   hair: RGB;
   shirt: RGB;
-  /** Plain-language summary, used for screen-reader labels. */
-  description: string;
+  /** What the face looks like, in words for screen readers (`describeFace`, in the app's language). */
+  look: AvatarLook;
 }
 
 function hashString(input: string) {
@@ -147,24 +147,35 @@ function pick<T>(list: readonly T[], r: number): T {
   return list[Math.min(list.length - 1, Math.floor(r * list.length))] as T;
 }
 
-function describe(shape: Face["shape"], bgName: string) {
-  let hair = "short hair";
+/** What a face looks like, read from its features: the words come later, in the app's language (`describeFace`). */
+function lookOf(shape: Face["shape"], background: AvatarLook["background"]): AvatarLook {
+  let hair: AvatarLook["hair"] = "short";
   if (shape.hairLength > 0.62) {
-    hair = "long hair";
+    hair = "long";
   } else if (shape.hairVolume < 0.22) {
-    hair = "cropped hair";
+    hair = "cropped";
   }
-  let mouth = "a slight smile";
+  let mouth: AvatarLook["mouth"] = "slight";
   if (shape.mouthOpen > 0.5) {
-    mouth = "an open smile";
+    mouth = "open";
   } else if (shape.mouthCurve > 3.2) {
-    mouth = "a wide smile";
+    mouth = "wide";
   } else if (shape.mouthCurve < 1) {
-    mouth = "a calm expression";
+    mouth = "calm";
   }
-  const face = shape.headSquare > 0.55 ? "Square face" : "Round face";
-  const glasses = shape.glasses > 0.5 ? ", glasses" : "";
-  return `${face}, ${hair}${glasses}, ${mouth}, on ${bgName}`;
+  return { face: shape.headSquare > 0.55 ? "square" : "round", hair, mouth, glasses: shape.glasses > 0.5, background };
+}
+
+/** The description screen readers hear of a face («Round face, short hair, a slight smile, on sage»), in the toolkit's words. */
+function describeFace(face: Face, words: Words["avatarPicker"]): string {
+  const { look } = face;
+  return words.describe({
+    face: words.faces[look.face],
+    hair: words.hair[look.hair],
+    mouth: words.mouths[look.mouth],
+    glasses: look.glasses,
+    background: words.backgrounds[look.background],
+  });
 }
 
 /** Deterministic face for a seed. Same seed, same face, server and client. */
@@ -204,7 +215,7 @@ function createFace(seed: string): Face {
     skin: pick(SKINS, r()),
     hair: pick(HAIRS, r()),
     shirt: pick(SHIRTS, r()),
-    description: describe(shape, bg.name),
+    look: lookOf(shape, bg.name),
   };
 }
 
@@ -229,7 +240,7 @@ function lerpFace(a: Face, b: Face, t: number): Face {
     skin: lerpRgb(a.skin, b.skin, ct),
     hair: lerpRgb(a.hair, b.hair, ct),
     shirt: lerpRgb(a.shirt, b.shirt, ct),
-    description: b.description,
+    look: b.look,
   };
 }
 
@@ -899,9 +910,10 @@ export function AvatarPicker({
   const emit = (next: AvatarValue, announce: boolean) => {
     const seed = avatarSeed(next.displayName, next.variant);
     const face = createFace(seed);
-    onChange?.({ ...next, seed, description: face.description });
+    const said = describeFace(face, words);
+    onChange?.({ ...next, seed, description: said });
     if (announce) {
-      setAnnouncement(words.selected(face.description));
+      setAnnouncement(words.selected(said));
     }
   };
 
@@ -1038,7 +1050,7 @@ export function AvatarPicker({
                 angle={spinner.angle}
                     coinRef={coinRef}
                 key={selected}
-                label={words.selected(createFace(seed).description)}
+                label={words.selected(describeFace(createFace(seed), words))}
                 layoutId={`face-${selected}`}
                 look={look}
                 seed={seed}
@@ -1068,7 +1080,7 @@ export function AvatarPicker({
                 const slotSeed = avatarSeed(displayName, slotVariant);
                 return (
                   <button
-                    aria-label={words.option(i + 1, createFace(slotSeed).description)}
+                    aria-label={words.option(i + 1, describeFace(createFace(slotSeed), words))}
                     aria-pressed={isSelected}
                     className="group/slot relative size-10 touch-manipulation rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11"
                     // biome-ignore lint/suspicious/noArrayIndexKey: slots are fixed positions.

@@ -12,7 +12,7 @@ import { Switch } from '../primitives/switch'
 import { Disclosure } from '../components/disclosure'
 import { SettingRow } from '../components/setting-row'
 import { MOTION_EASES, MOTION_PACE, useMotion, useMotionAllowed, type MotionEase } from '../internal/motion'
-import { MOTION_EFFECTS, MOTION_PRESETS, MOTION_PRESET_NAMES, MOTION_TIMES, MOVEMENTS, MOVEMENT_GROUPS, effectPlays, movementMs, movementPlays, movementsOf, type MotionEffect, type MotionPresetName, type MovementGroup, type MovementName, type MovementSpec } from '../internal/motion-registry'
+import { MOTION_EFFECTS, MOTION_PRESETS, MOTION_PRESET_NAMES, MOTION_TIMES, MOVEMENTS, MOVEMENT_GROUPS, effectPlays, movementMs, movementPlays, movementsOf, type MotionEffect, type MotionPresetName, type MovementName, type MovementSpec } from '../internal/motion-registry'
 import type { KeptMotion } from './motion-commands'
 import { playInteractionSound, type InteractionSoundSamples } from '../internal/interaction-sound'
 import type { InteractionSoundName } from '../internal/interaction-sound-bank'
@@ -20,7 +20,7 @@ import { PALETTE_COMBOS, type PaletteCombo, type PalettePick } from '../palette'
 import type { ThemeDef } from '../theme-catalog'
 import { TONE_PRESETS, presetTone, tonePresetOf, type ThemeScheme, type ThemeTone, type TonePreset } from '../theme-engine'
 import { themeVariables, type ThemePick, toneHasEffect } from '../themes'
-import { useWords } from '../words'
+import { useWords, type Words } from '../words'
 
 // The look settings of an app (owner, 2026-11-20): one base colour makes the palette, three combinations share it out,
 // three tones set how lively it is. Every choice is a card with a preview of what it does; the app passes its own words.
@@ -482,39 +482,11 @@ export function SoundChoice({
   )
 }
 
-export interface MotionChoiceText {
-  /** The name of the whole choice and what it is for. */
-  readonly label: string
-  readonly hint: string
-  /** Moves the shared preset, behaviors, curve and pace into a fold with this label. */
-  readonly sharedLabel?: string | undefined
-  /** The switch that turns the interface's movement on and off: its name and what it does. */
-  readonly enabled: ChoiceText
-  /** Each preset's name and note. */
-  readonly presets: Readonly<Record<MotionPresetName, ChoiceText>>
-  /** The behaviours a person switches over what the preset says: the name of the group, and each one's name and note. */
-  readonly effects: { readonly label: string; readonly items: Readonly<Record<MotionEffect, ChoiceText>> }
-  /** The curve of every movement: the label of the field and the name of each curve. */
-  readonly ease: { readonly label: string; readonly options: Readonly<Record<MotionEase, string>> }
-  /** The pace: the label of the slider and how a value is said («×1.25»). */
-  readonly pace: { readonly label: string; readonly value: (pace: number) => string }
-  /** The fold with each movement on its own. */
-  readonly advanced: {
-    readonly label: string
-    /** The name of each group of movements. */
-    readonly groups: Readonly<Record<MovementGroup, string>>
-    /** What a movement of the keyboard says under its name: it is used many times a day, so it is still until it is turned on. */
-    readonly keyboard: string
-    /** Said under the list while the quiet preset keeps only what answers a press. */
-    readonly quiet: string
-    /** The speed of one movement: how its field is named for a movement («Speed of Drawers»), and the word of each speed. */
-    readonly speed: { readonly label: (movement: string) => string; readonly options: Readonly<Record<MotionSpeedStep, string>> }
-    /** The name of a movement, by name. A movement without words here shows the registry's label. */
-    readonly movements?: Readonly<Partial<Record<MovementName, string>>> | undefined
-    /** Formats a movement's current time in milliseconds. Receives zero when the movement is disabled. */
-    readonly duration?: ((milliseconds: number) => string) | undefined
-  }
-}
+/**
+ * The words of `MotionChoice`, in the app's language: the toolkit's words (`Words['motionChoice']`), which a language
+ * pack of `WordsProvider` gives for every app.
+ */
+export type MotionChoiceText = Words['motionChoice']
 
 /** The speeds a movement is offered at, as multiples of its own time: half the time, its own, one and a half, twice. */
 export const MOTION_SPEED_STEPS = ['0.5', '1', '1.5', '2'] as const
@@ -540,16 +512,20 @@ function MotionPreview({ preset }: { preset: MotionPresetName }) {
  * to scale), the behaviours switched one by one (the bounce, the stagger, the follow-through, the wide refusal), the
  * curve and the pace and, in a fold of its own, each movement of the registry (`MOVEMENTS`) turned on or off and
  * at its own speed. Choosing a preset puts the behaviours back to what it says. `value` is what the person chose (`KeptMotion`, from `useKeptMotion`) and `onChange` receives the part that
- * changed; the app keeps it and puts it on the page. The words are the app's.
+ * changed; the app keeps it and puts it on the page. The words are the toolkit's (`WordsProvider`, `motionChoice`), or
+ * the app's own for this one place (`text`).
  */
-export function MotionChoice({ value, onChange, text, movements }: {
+export function MotionChoice({ value, onChange, text: ownText, movements }: {
   value: KeptMotion
   onChange: (next: Partial<KeptMotion>) => void
-  text: MotionChoiceText
+  /** The words of this choice, for this one place. Absent: the toolkit's words (`WordsProvider`, `motionChoice`). */
+  text?: MotionChoiceText | undefined
   /** Show only these individual movements beside the main switch. Omit for the full registry. */
   movements?: readonly MovementName[] | undefined
 }) {
   const id = useId()
+  const toolkit = useWords().motionChoice
+  const text = ownText ?? toolkit
   const allowed = useMotionAllowed(value.enabled)
   const { settings } = value
   const quiet = MOTION_PRESETS[settings.preset].onlyEssential
@@ -580,7 +556,7 @@ export function MotionChoice({ value, onChange, text, movements }: {
           <div className="flex min-w-0 flex-col">
             {names.map((name) => {
               const spec: MovementSpec = MOVEMENTS[name]
-              const label = text.advanced.movements?.[name] ?? spec.label
+              const label = text.advanced.movements?.[name] ?? toolkit.advanced.movements?.[name] ?? spec.label
               const keyboard = spec.frequency === 'keyboard' ? text.advanced.keyboard : undefined
               const ms = allowed ? Math.round(movementMs(name, settings) * value.pace) : 0
               const description = [text.advanced.duration?.(ms), keyboard].filter(Boolean).join(' · ')

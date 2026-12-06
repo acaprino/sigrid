@@ -13,14 +13,15 @@ export function isSidebarKind(value: unknown): value is SidebarKind {
 
 /**
  * How round the corners of a theme are. The three nested levels (what sits inside a control, a control, what holds
- * controls) move together, so a preset is a choice of character, not three free numbers: `sharp` 2/4/6px (Park UI as
- * it ships), `soft` 4/6/10px (the default), `round` 6/10/14px. A theme chooses its own with `ThemeDef.shape`.
+ * controls) move together, so a preset is a choice of character, not three free numbers: `square` 0/0/0px (no
+ * corner anywhere: a terminal, a trading desk), `sharp` 2/4/6px (Park UI as it ships), `soft` 4/6/10px (the default),
+ * `round` 6/10/14px. A theme chooses its own with `ThemeDef.shape`.
  */
-export type ThemeShape = 'sharp' | 'soft' | 'round'
-export const THEME_SHAPES = ['sharp', 'soft', 'round'] as const satisfies readonly ThemeShape[]
+export type ThemeShape = 'square' | 'sharp' | 'soft' | 'round'
+export const THEME_SHAPES = ['square', 'sharp', 'soft', 'round'] as const satisfies readonly ThemeShape[]
 export const DEFAULT_SHAPE: ThemeShape = 'soft'
 /** The corner radii of each shape, in px: l1, l2, l3. */
-export const SHAPE_RADII: Readonly<Record<ThemeShape, readonly [number, number, number]>> = { sharp: [2, 4, 6], soft: [4, 6, 10], round: [6, 10, 14] }
+export const SHAPE_RADII: Readonly<Record<ThemeShape, readonly [number, number, number]>> = { square: [0, 0, 0], sharp: [2, 4, 6], soft: [4, 6, 10], round: [6, 10, 14] }
 /** The corner radii of a theme in px (`ThemeDef.radii`). */
 export interface ThemeRadii {
   readonly sm: number

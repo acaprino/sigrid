@@ -10,82 +10,38 @@ import { Button } from '../primitives/button'
 import { Cluster, Column, Text } from '../primitives/layout'
 import { Select } from '../primitives/select'
 import { Slider } from '../primitives/slider'
-import { SoundChoice, type SoundChoiceText } from './LookSettings'
+import type { SigridLanguage } from '../languages'
+import { DEFAULT_WORDS, useWords, type Words } from '../words'
+import { ITALIAN_WORDS } from '../words-it'
+import { SoundChoice } from './LookSettings'
 import type { KeptSound } from './kept-sound'
 
-/** Labels for the sound preferences, built-in library and event assignments, in the app's language. */
-export type SoundSettingsText = {
-  enabled: SoundChoiceText
-  volume: string
-  library: string
-  play: string
-  muted: string
-  reducedMotion: string
-  unavailable: string
-  assignments: string
-  /** Accessible name of the button that auditions an event's current assignment. */
-  playEvent?: ((event: string) => string) | undefined
-  defaultSound: (name: string) => string
-  silent: string
-  events: Readonly<Record<InteractionSoundCue, string>>
-  sounds: Readonly<Record<InteractionSoundName, string>>
-  /** Names for recordings. When absent, the event labels name the recordings. */
-  sampleSounds?: Readonly<Record<InteractionSoundCue, string>> | undefined
-}
+/**
+ * Labels for the sound preferences, built-in library and event assignments, in the app's language: the toolkit's words
+ * (`Words['soundSettings']`), which a language pack of `WordsProvider` gives for every app.
+ */
+export type SoundSettingsText = Words['soundSettings']
 
-/** English labels for the sound settings and the built-in library. */
-export const DEFAULT_SOUND_SETTINGS_TEXT: SoundSettingsText = {
-  enabled: { label: 'Interaction sounds', hint: 'Play a short sound for supported actions and state changes.' },
-  volume: 'Sound volume',
-  library: 'Sound library',
-  play: 'Listen',
-  muted: 'Raise the volume to listen.',
-  reducedMotion: 'Sounds are paused while reduced motion is enabled.',
-  unavailable: 'Audio playback is unavailable.',
-  assignments: 'Sounds by event',
-  playEvent: (event) => `Listen to ${event.toLowerCase()}`,
-  defaultSound: (name) => `Default · ${name}`,
-  silent: 'Silent',
-  events: {
-    commit: 'Action completed',
-    toggle: 'Switch or checkbox changed',
-    delete: 'Item deleted',
-    reject: 'Action rejected',
-    undo: 'Action undone',
-    detent: 'Step or gesture threshold',
-    cue: 'Feedback signal',
-  },
-  sampleSounds: {
-    commit: 'Confirm',
-    toggle: 'Switch',
-    delete: 'Delete',
-    reject: 'Error',
-    undo: 'Undo',
-    detent: 'Step',
-    cue: 'Signal',
-  },
-  sounds: {
-    commit: 'Classic · Double tap',
-    toggle: 'Classic · Snap',
-    delete: 'Classic · Drop',
-    reject: 'Classic · Double thud',
-    undo: 'Classic · Return',
-    detent: 'Classic · Tick',
-    cue: 'Classic · Ping',
-    'felt-rise': 'Felt · Rise',
-    'felt-click': 'Felt · Click',
-    'felt-drop': 'Felt · Drop',
-    'felt-thud': 'Felt · Double thud',
-    'felt-return': 'Felt · Return',
-    'felt-tick': 'Felt · Tick',
-    'felt-ping': 'Felt · Ping',
-  },
+/** The English labels for the sound settings and the built-in library: the toolkit's placeholders (`DEFAULT_WORDS.soundSettings`). */
+export const DEFAULT_SOUND_SETTINGS_TEXT: SoundSettingsText = DEFAULT_WORDS.soundSettings
+
+/** The Italian labels for the sound settings and the built-in library (`ITALIAN_WORDS.soundSettings`). */
+export const ITALIAN_SOUND_SETTINGS_TEXT: SoundSettingsText = ITALIAN_WORDS.soundSettings
+
+/**
+ * The labels of the sound settings in each language the toolkit speaks (`SigridLanguage`), for an app that passes
+ * `text` itself. An app that sets its language with `WordsProvider` needs none of these: `SoundSettings` reads its words there.
+ */
+export const SOUND_SETTINGS_TEXT_BY_LANGUAGE: Readonly<Record<SigridLanguage, SoundSettingsText>> = {
+  en: DEFAULT_SOUND_SETTINGS_TEXT,
+  it: ITALIAN_SOUND_SETTINGS_TEXT,
 }
 
 /** The app keeps the value with `useKeptSound` and passes it to `InteractionSound` for automatic playback. */
 export type SoundSettingsProps = {
   value: KeptSound
   onChange: (next: Partial<KeptSound>) => void
+  /** The words of these settings, for this one place. Absent: the toolkit's words (`WordsProvider`, `soundSettings`). */
   text?: SoundSettingsText | undefined
   /** Recorded sound set, shared with the app's `InteractionSound`. */
   samples?: InteractionSoundSamples | undefined
@@ -94,7 +50,9 @@ export type SoundSettingsProps = {
 }
 
 /** Opt-in switch, output volume, on-demand audio previews, and a sound or silence for each UI event. */
-export function SoundSettings({ value, onChange, text = DEFAULT_SOUND_SETTINGS_TEXT, samples, respectReducedMotion = true }: SoundSettingsProps) {
+export function SoundSettings({ value, onChange, text: ownText, samples, respectReducedMotion = true }: SoundSettingsProps) {
+  const words = useWords().soundSettings
+  const text = ownText ?? words
   const [sample, setSample] = useState<InteractionSoundName>('commit')
   const [unavailable, setUnavailable] = useState(false)
   const reduce = useMedia('(prefers-reduced-motion: reduce)') && respectReducedMotion

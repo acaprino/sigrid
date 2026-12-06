@@ -1,7 +1,7 @@
 // The Look inspector panel of the showcase: sequential appearance flow (1. Scheme -> 2. Harmony -> 3. Palette &
 // custom ColorPicker -> 4. Surfaces: sidebar & ground tint -> 5. Vividness tone), scale & shape (with custom
-// concentric corners), motion, and rarely used overrides tucked under a closed Advanced fold (R13). Every preview
-// swatch reads the same resolved `themeVariables` as the live page.
+// concentric corners), motion, language, and rarely used overrides tucked under a closed Advanced fold (R13). Every
+// preview swatch reads the same resolved `themeVariables` as the live page; motion and parts follow `WordsProvider`.
 import * as React from 'react'
 import {
   BASE_THEME,
@@ -30,11 +30,17 @@ import {
   type ThemeScheme,
   type ThemeShape,
   type ThemeTone,
+  type SigridLanguage,
 } from '../src/index'
 import { Button, ColorPicker, Icon, Select, Separator, Slider, Switch, ToggleGroup, ToggleGroupItem, type SelectGroup, type SelectOption } from '../src/primitives'
 import { Disclosure, FormField } from '../src/components'
 import { MotionChoice, radioArrows, type KeptMotion } from '../src/assemblies'
-import { MOTION_TEXT } from './motion-text'
+
+/** Each language the toolkit speaks, named in itself, so a person finds their own whatever the page speaks now. */
+const LANGUAGE_NAMES: Record<SigridLanguage, string> = {
+  en: 'English',
+  it: 'Italiano',
+}
 
 const TONE_LABELS: Record<(typeof TONE_PRESETS)[number], string> = {
   calm: 'Calm',
@@ -188,6 +194,8 @@ export type LookPanelProps = {
   onSystemFont: (next: boolean) => void
   glass: boolean
   onGlass: (next: boolean) => void
+  language: SigridLanguage
+  onLanguage: (language: SigridLanguage) => void
   canReset: boolean
   onReset: () => void
 }
@@ -238,6 +246,8 @@ export function LookPanel({
   onSystemFont,
   glass,
   onGlass,
+  language,
+  onLanguage,
   canReset,
   onReset,
 }: LookPanelProps) {
@@ -534,7 +544,7 @@ export function LookPanel({
               }
             }}
             animated={animated}
-            className="self-start"
+            className="self-stretch *:min-w-0 *:flex-1 *:px-2"
           >
             {THEME_SHAPES.map((name) => (
               <ToggleGroupItem key={name} value={name}>
@@ -604,8 +614,23 @@ export function LookPanel({
             if (next.ease !== undefined) onEase(next.ease)
             if (next.pace !== undefined) onPace(next.pace)
           }}
-          text={MOTION_TEXT}
         />
+      </LookSection>
+
+      <LookSection title="Language">
+        <ToggleGroup
+          aria-label="Language"
+          value={language}
+          onValueChange={onLanguage}
+          animated={animated}
+          className="self-start"
+        >
+          {Object.entries(LANGUAGE_NAMES).map(([id, name]) => (
+            <ToggleGroupItem key={id} value={id}>
+              {name}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
       </LookSection>
 
       <Separator />

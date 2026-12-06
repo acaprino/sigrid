@@ -37,3 +37,9 @@ export const HEADING: { font: FontId; weight: HeadingWeight } | null = null
 /** Motion and sound are the person's choice, kept between visits under these keys. Both start off. */
 export const MOTION = { storageKey: `${APP.id}.motion`, defaultEnabled: false }
 export const SOUND = `${APP.id}.sound`
+
+/**
+ * The language the toolkit's parts speak (`en` or `it`, `WORDS_BY_LANGUAGE`), the person's choice, kept under this key:
+ * English until they choose. The app's own words are its own, written in its language.
+ */
+export const LANGUAGE = `${APP.id}.language`

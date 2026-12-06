@@ -327,12 +327,12 @@ Lucide (`lucide-react`, ISC), the set until 2026-11-24, left with its dependency
 The other packs (Fluent Color, which was an npm dependency, and Phosphor Duotone, Solar Duotone, Fluent Emoji Flat and
 Twemoji, whose drawings were in the package) left on 2026-11-23, with their dependency and their drawings.
 
-## TanStack Table, TanStack Virtual, dnd-kit, TipTap, React Flow, xterm and CodeMirror
+## TanStack Table, TanStack Virtual, dnd-kit, TipTap, React Flow, xterm, Dockview and CodeMirror
 
 More libraries carry behaviour, each under one part and each in its own entry of the package, so an app loads a
 library only if it uses the part (the owner's decision of 2026-11-23: a table, a long list, a list put in order and
 formatted text are what the apps of the suite need next, and none is worth writing again; and of 2026-11-25, for
-Shinatama's migration: a terminal and a code view). They are npm dependencies
+Shinatama's migration: a terminal and a code view; and for Jupiter's: a dock of panels). They are npm dependencies
 pinned to the exact version, installed and unmodified, never copied into `src/`. As with Ark UI, the form is the
 toolkit's: its tokens, its `Table` parts, its `Toolbar` and its icons.
 
@@ -358,6 +358,12 @@ toolkit's: its tokens, its `Table` parts, its `Toolbar` and its icons.
   fit of its rows and columns to its box. No other addon is used (a search and the links are the toolkit's own). xterm's
   own stylesheet (`css/xterm.css`) is carried inside `./terminal` as text and put in the page by the part, so an app
   imports no CSS for it; the colours xterm cannot take as `var()` are read from the tokens.
+- **Dockview**: `dockview-react` 8.11.1 (**MIT**, Copyright (c) 2021 mathuo), with `dockview` and `dockview-core` that
+  it depends on. The docking of `Dock`: the grid of groups, the tabs, the drags and their drop targets, the floating
+  groups, the windows of their own, the groups of tabs, the layout saved and put back, the announcements. Only the free
+  packages are used (no `dockview-enterprise`). Dockview's own stylesheet (`dist/styles/dockview.css`) is carried inside
+  `./dock` as text and put in the page by the part, with the toolkit's theme of it (`dock.css`, its variables from the
+  tokens), so an app imports no CSS for it.
 - **CodeMirror 6**: `@codemirror/view` 6.43.15, `@codemirror/state` 6.7.6, `@codemirror/language` 6.13.1,
   `@codemirror/commands` 6.11.1, `@codemirror/search` 6.7.2, and the languages `@codemirror/lang-css` 6.3.1,
   `@codemirror/lang-html` 6.4.12, `@codemirror/lang-javascript` 6.2.5, `@codemirror/lang-json` 6.0.2,
@@ -386,6 +392,7 @@ reached with `import()` in `code-languages.ts` and pinned in `package.json`.
 | `src/assemblies/GraphCanvas.tsx` | `@dagrejs/dagre`, `@xyflow/react` | `./graph` |
 | `src/assemblies/Terminal.tsx` | `@xterm/addon-fit`, `@xterm/xterm` | `./terminal` |
 | `src/assemblies/terminal-theme.ts` | `@xterm/xterm` | `./terminal` |
+| `src/assemblies/Dock.tsx` | `dockview-react` | `./dock` |
 | `src/assemblies/CodeView.tsx` | `@codemirror/commands`, `@codemirror/language`, `@codemirror/search`, `@codemirror/state`, `@codemirror/view` | `./code` |
 | `src/assemblies/code-theme.ts` | `@codemirror/language`, `@codemirror/state`, `@codemirror/view`, `@lezer/highlight` | `./code` |
 | `src/assemblies/code-languages.ts` | `@codemirror/state` | `./code` |
@@ -546,3 +553,21 @@ covers production use and limits making outputs available as standalone samples 
 prepared WAVs are local working assets under the ignored `sounds/` directory. The Vite development and preview servers
 serve the starter set on loopback. The npm package and static showcase build ship the procedural bank and the player code.
 The [source and adaptation record](docs/component-provenance.md#local-starter-recordings) identifies each sound.
+
+## Showcase photographs
+
+The example app Farther ([`showcase/written/farther.tsx`](showcase/written/farther.tsx)) shows five photographs from
+Wikimedia Commons, served by the showcase from `showcase/public/photos/`. They are the 960px thumbnails of the
+originals, saved again as JPEG at quality 78; `cover.jpg` is cut from it to its right-hand 580 × 540 pixels (the open
+sea and the boats, where the words of the first screen lie), saved at quality 82. They are not part of the npm package:
+the copy of the example in `agents/examples` names them, and an app that starts from it brings its own pictures. The
+app shows each credit where the photograph is shown: the first screen, the card of the trip, the page of a place, and
+one line under each list of places for the small pictures before their names. The licences are linked above.
+
+| File | Original | Author | Licence |
+|---|---|---|---|
+| `cover.jpg` | [Top-down aerial of Kira Panagia Monastery Marina, Alonnisos, Greece (51696028628).jpg](https://commons.wikimedia.org/wiki/File:Top-down_aerial_of_Kira_Panagia_Monastery_Marina,_Alonnisos,_Greece_(51696028628).jpg) | dronepicr | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
+| `lofoten.jpg` | [Reine---Lofoten-Islands.JPG](https://commons.wikimedia.org/wiki/File:Reine---Lofoten-Islands.JPG) | Peleg | Public domain |
+| `faroe.jpg` | [View from Eggjarnar towards Westcoast of Suduroy and Beinisvord.JPG](https://commons.wikimedia.org/wiki/File:View_from_Eggjarnar_towards_Westcoast_of_Suduroy_and_Beinisvord.JPG) | Eileen Sandá | Public domain |
+| `azores.jpg` | [Azoren Flores Poco da Alagoinha.jpg](https://commons.wikimedia.org/wiki/File:Azoren_Flores_Poco_da_Alagoinha.jpg) | Dreizung | Public domain |
+| `hebrides.jpg` | [Luskentyre Beach (49236625661).jpg](https://commons.wikimedia.org/wiki/File:Luskentyre_Beach_(49236625661).jpg) | A_Peach | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |

@@ -122,7 +122,7 @@ export type MovementSpec = {
 
 /**
  * Every movement the toolkit makes, by name. The words are English placeholders, as every word a part says itself
- * (`WordsProvider` changes them). Order is the order of the settings.
+ * (`WordsProvider` changes them: `motionChoice.advanced.movements`). Order is the order of the settings.
  */
 export const MOVEMENTS = {
   press: { label: 'Press', group: 'press', time: 'faster', frequency: 'often', essential: true, tells: 'the press was felt' },

@@ -74,7 +74,7 @@ function SwipePager<T>({ "aria-label": label, items, getKey, renderPage, index: 
   }, [index, scrollTo])
 
   return (
-    <section data-slot="swipe-pager" aria-roledescription="carousel" aria-label={label} className={cn("relative h-full min-h-0", className)}>
+    <section data-slot="swipe-pager" aria-roledescription={words.pager.roleDescription} aria-label={label} className={cn("relative h-full min-h-0", className)}>
       <div
         ref={pages}
         data-slot="swipe-pager-pages"
@@ -102,7 +102,7 @@ function SwipePager<T>({ "aria-label": label, items, getKey, renderPage, index: 
         }}
       >
         {items.map((item, i) => (
-          <div key={getKey(item)} role="group" aria-roledescription="slide" aria-label={words.pager.page(i + 1, items.length)} data-slot="swipe-pager-page" data-current={i === index ? "" : undefined} className="h-full snap-start snap-always overflow-hidden">
+          <div key={getKey(item)} role="group" aria-roledescription={words.pager.pageRoleDescription} aria-label={words.pager.page(i + 1, items.length)} data-slot="swipe-pager-page" data-current={i === index ? "" : undefined} className="h-full snap-start snap-always overflow-hidden">
             {renderPage(item, { index: i, current: i === index })}
           </div>
         ))}

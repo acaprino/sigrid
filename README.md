@@ -31,6 +31,7 @@
 - **Focused screens.** The ADHD-first design uses neutral surfaces, a clear primary action, and controls that stay in familiar places.
 - **Responsive app frames.** Compose a workspace with `AppShell`, navigation, panels, and mobile layouts. Add window controls and native dialogs through the Tauri 2 adapter.
 - **A consistent look.** Generate light and dark themes from one accent. Share typography, density, and icons across screens, with opt-in motion and sound.
+- **English and Italian.** Every word a component says by itself comes in both. An app chooses its language with `WordsProvider` and translates nothing of the toolkit; a new language is added to Sigrid, for every app.
 - **Shared interactions.** Define an action once for buttons, keyboard shortcuts, the command palette, and Undo. Compose primitives and components into forms, tables, conversations, and other assemblies.
 
 ## Quick start

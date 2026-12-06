@@ -594,6 +594,8 @@ export type TimeGridViewProps<T extends ScheduleEvent> = {
   /** Ticks an event done from the bars of the all-day band; the hourly blocks draw no checkbox. */
   onEventDoneChange?: ((event: T, done: boolean) => void) | undefined
   renderEvent?: ((event: T, context: ScheduleRenderContext<T>) => React.ReactNode) | undefined
+  /** The row of the days' heads over the hours. Absent in Day view when the app's own head says the day. */
+  dayHeader?: boolean | undefined
 }
 
 export function TimeGridView<T extends ScheduleEvent>({
@@ -622,6 +624,7 @@ export function TimeGridView<T extends ScheduleEvent>({
   onResizeCommit,
   onEventDoneChange,
   renderEvent,
+  dayHeader = true,
 }: TimeGridViewProps<T>) {
   const scrollRef = React.useRef<HTMLDivElement>(null)
   const resizeCleanupRef = React.useRef<(() => void) | null>(null)
@@ -741,7 +744,7 @@ export function TimeGridView<T extends ScheduleEvent>({
 
       {/* Sticky day-header row. It and the all-day band reserve the scrollbar gutter of the hours under them (a classic
           scrollbar takes width), so their columns stay on the hours' columns. */}
-      <div className="flex shrink-0 overflow-hidden border-b border-line bg-paper-2 [scrollbar-gutter:stable]">
+      {dayHeader ? <div className="flex shrink-0 overflow-hidden border-b border-line bg-paper-2 [scrollbar-gutter:stable]">
         <div className={cn('shrink-0 border-e border-line', compact ? 'w-12' : 'w-16')} />
         <div style={colStyle} className="grid min-w-0 flex-1">
           {dates.map((date) => {
@@ -775,7 +778,7 @@ export function TimeGridView<T extends ScheduleEvent>({
             )
           })}
         </div>
-      </div>
+      </div> : null}
 
       {/* Sticky all-day & multi-day spanning banner */}
       <div data-slot="schedule-all-day" className="flex shrink-0 overflow-hidden border-b border-line bg-paper [scrollbar-gutter:stable]">

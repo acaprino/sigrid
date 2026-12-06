@@ -75,6 +75,10 @@ export function auditPage(options) {
     'sheet-pile-head': { radii: [22] },
     // A sheet that rises from the foot of a phone has the corners of the phone's own sheets.
     'sheet-content': { radii: [22] },
+    // The panel at the foot of a first screen has the same corners, and the sentence over its picture is at the
+    // size of an article's name.
+    'cover-layout-panel': { radii: [22] },
+    'cover-layout-title': { sizes: [30] },
     // The optical centre of a window over the page: a share of the height, not a step of the grid.
     'dialog-positioner': { spaces: true },
     'focus-card-title': { sizes: [27] },

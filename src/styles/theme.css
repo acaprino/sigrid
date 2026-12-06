@@ -15,7 +15,7 @@
   --color-raised: #ffffff;
   --color-overlay: #ffffff;
 
-  /* Three nested corner levels, defaulting to `soft` (`4/6/10px`; themes may choose `sharp` 2/4/6 or `round` 6/10/14:
+  /* Three nested corner levels, defaulting to `soft` (`4/6/10px`; themes may choose `square` 0/0/0, `sharp` 2/4/6 or `round` 6/10/14:
      `ThemeDef.shape`): `sm` is l1 (what sits inside a control: a checkbox, a menu item, a small box), `md` is l2
      (controls: buttons, fields, selects, labels), `lg` is l3 (what holds controls: unpadded containers, segment track).
      There is no fourth level: `xl` is l3 too. */
@@ -161,6 +161,11 @@
   --color-destructive-active: #8f0300;
   --color-sidebar-selected-accent: #1f1f1f;
   --color-sidebar-selected-accent-ink: #fbfbfb;
+
+  /* The words over a picture (`CoverLayout`): one fixed colour each, light over a dark picture and dark over a light
+     one. The picture is the same in light and in dark, so they do not follow the scheme. */
+  --color-picture-ink-light: #ffffff;
+  --color-picture-ink-dark: #161616;
 }
 
 /* Sigrid's layered elevation recipes. Light uses contact, ambient and edge shadows. Dark uses a deeper drop and
@@ -982,7 +987,7 @@ svg[data-glyph=""] path {
 /* Nested concentric border radius (R_outer = R_inner + padding, DESIGN.md R7 / Shapes):
    Every padded surface computes its outer corner from `--radius-md` (or `--radius-sm`) plus its padding so arcs share
    one centre of curvature across all ThemeShape presets (`sharp`, `soft`, `round`) and custom radii.
-   Capped at `l3 + 6px` (12px `sharp`, 16px `soft`, 20px `round`) so large padded containers stay cohesive with the
+   Capped at `l3 + 6px` (12px `sharp`, 16px `soft`, 20px `round`; `l3` alone, so no corner, under `square`) so large padded containers stay cohesive with the
    controls inside them. */
 :where(
   [data-slot="card"],
@@ -1014,7 +1019,7 @@ svg[data-glyph=""] path {
 ) {
   --surface-inner-radius: var(--radius-md, 6px);
   --surface-pad: 1rem;
-  border-radius: min(calc(var(--surface-inner-radius) + var(--surface-pad)), calc(var(--radius-lg, 10px) + 6px));
+  border-radius: min(calc(var(--surface-inner-radius) + var(--surface-pad)), calc(var(--radius-lg, 10px) + var(--radius-nest, 6px)));
 }
 [data-slot="preview-card"] { --surface-pad: 0.5rem; }
 [data-slot="field-group"][data-variant="raised"] { --surface-pad: 0.25rem; }
@@ -1081,7 +1086,7 @@ svg[data-glyph=""] path {
   --segment-item-radius: max(0px, calc(var(--segment-track-radius) - var(--segment-inset)));
 }
 [data-tabs="bold"] [data-slot="toggle-group"] {
-  --segment-track-radius: min(var(--radius-md, 6px), calc(var(--radius-lg, 10px) + 6px));
+  --segment-track-radius: min(var(--radius-md, 6px), calc(var(--radius-lg, 10px) + var(--radius-nest, 6px)));
   border-radius: var(--segment-track-radius);
 }
 /* Calendar heatmap (`Heatmap`): five intensity steps following the active theme's accent over any surface, overridden
@@ -2258,6 +2263,26 @@ svg[data-glyph=""] path {
   border-radius: 1.375rem 1.375rem 0 0;
   max-height: calc(var(--app-height) * 0.85);
   padding-bottom: var(--safe-area-max-inset-bottom, 0px);
+}
+
+/* CoverLayout: the panel at the foot has the corners of a sheet that rises from the foot of a phone. Over the picture
+   a ghost button takes the colour of the words, and under the pointer a veil of that colour. */
+[data-slot="cover-layout-panel"] {
+  border-radius: 1.375rem 1.375rem 0 0;
+}
+@container cover (width >= 36rem) {
+  [data-slot="cover-layout-panel"] {
+    border-radius: 1.375rem;
+  }
+}
+[data-slot="cover-layout-head"] [data-slot="button"][data-variant="ghost"] {
+  color: inherit;
+}
+[data-slot="cover-layout-head"] [data-slot="button"][data-variant="ghost"]:hover {
+  background-color: color-mix(in srgb, currentColor 14%, transparent);
+}
+[data-slot="cover-layout-head"] [data-slot="button"][data-variant="ghost"]:active {
+  background-color: color-mix(in srgb, currentColor 22%, transparent);
 }
 
 /* ChipStrip: single-line horizontally scrolling picker strip; bleeds to FocusCard edges. */
