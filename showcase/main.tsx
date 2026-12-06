@@ -4610,17 +4610,49 @@ function Content() {
 
 const LIVE_TEXTS = ['Moved to Today', 'Task completed', 'Added to the stack', 'Label removed']
 
+const TOAST_STACK_VARIANTS = [
+  { value: 'stack-up', label: 'Up' },
+  { value: 'stack-down', label: 'Down' },
+  { value: 'stack-flat', label: 'Flat' },
+] as const
+
+const STACK_NOTICES: ToastItem[] = [
+  { id: 'stack-archive', text: 'Project archived', undo: { label: 'Undo archive', onClick: () => {} } },
+  { id: 'stack-report', text: 'Report downloaded' },
+  { id: 'stack-current', text: 'Changes saved' },
+]
+
+function NoticeStackPreview({ animated }: { animated: boolean }) {
+  const [variant, setVariant] = React.useState<(typeof TOAST_STACK_VARIANTS)[number]['value']>('stack-up')
+  return (
+    <Row label="Collapsible stack">
+      <div className="w-[26rem]">
+        <ToggleGroup aria-label="Stack layout" value={variant} onValueChange={(value) => {
+          const option = TOAST_STACK_VARIANTS.find((item) => item.value === value)
+          if (option) setVariant(option.value)
+        }} animated={animated}>
+          {TOAST_STACK_VARIANTS.map((option) => (
+            <ToggleGroupItem key={option.value} value={option.value}>{option.label}</ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+        <Toasts items={STACK_NOTICES} variant={variant} inline animated={animated} />
+      </div>
+    </Row>
+  )
+}
+
 function Notices({ animated }: { animated: boolean }) {
   const [live, setLive] = React.useState<{ id: string; text: string; kind?: 'error' }[]>([])
   const count = React.useRef(0)
   const remove = React.useCallback((id: string) => setLive((now) => now.filter((item) => item.id !== id)), [])
   return (
-    <Section id="toasts" title="Toasts" note="The column, inline: an undo with its key, quick choices with one pressed, a plain undo; then with the seconds left and the close button. Live: each press adds a notice (it rises into the column), a fourth pushes the oldest out from the top, and a notice leaves with Undo, with its close button or after six seconds. An error has a mark, never counts down and is pushed out last: it stays until it is closed.">
+    <Section id="toasts" title="Toasts" note="The column shows all notices. Choose Up, Down or Flat to preview older notices overlapped behind the newest. Hover over the stack or press its count to see all notices. In the live example, a fourth notice pushes the oldest out. Ordinary notices leave with Undo, with the close button or after six seconds. Errors stay until closed and are pushed out last.">
       <Row label="column">
         <div className="w-[26rem]">
           <Toasts items={TOASTS} inline animated={animated} />
         </div>
       </Row>
+      <NoticeStackPreview animated={animated} />
       <Row label="timed">
         <div className="w-[26rem]">
           <Toasts items={[{ id: 'tt', text: 'Moved to Archive', undo: { hint: 'Z', onClick: () => {} } }]} inline durationMs={3_600_000} onDismiss={() => {}} />

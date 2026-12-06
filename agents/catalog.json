@@ -1667,7 +1667,7 @@
         },
         {
          "name": "NoticeCard",
-         "type": "({ y, enter, still, leaving, beyond, ...props }: Omit<HTMLMotionProps<\"div\">, \"initial\" | \"animate\" | \"exit\" | \"transition\"> & { y: number; enter: boolean; still?: boolean; leaving: NoticeLeaving; be…",
+         "type": "({ y, stack, covered, enter, still, leaving, beyond, ...props }: Omit<HTMLMotionProps<\"div\">, \"initial\" | \"animate\" | \"exit\" | \"transition\"> & { y: number; stack: boolean; covered: boolean; enter: bo…",
          "required": true,
          "doc": "A notice of the column: the same `<div>` as without animations, moved by Motion to its place (`y`). `enter` false for a notice that was already there at mount: it does not come in animated (INV-002). `still` while such a notice is being put in its place for the first time (its height and the others' are measured after it mounts): it is simply put there, it does not glide. `beyond` is the place above the last one, where a pushed-out notice goes."
         },
@@ -2820,7 +2820,7 @@
        "fields": [
         {
          "name": "common",
-         "type": "{ readonly close: string; readonly cancel: string; readonly undo: string; readonly notices: string; readonly closeNotice: (text: string) => string; readonly error: string; readonly required?: string;…",
+         "type": "{ readonly close: string; readonly cancel: string; readonly undo: string; readonly notices: string; readonly olderNotices?: string; readonly closeNotice: (text: string) => string; readonly error: str…",
          "required": true
         },
         {
@@ -3188,7 +3188,7 @@
        "fields": [
         {
          "name": "common",
-         "type": "Partial<{ readonly close: string; readonly cancel: string; readonly undo: string; readonly notices: string; readonly closeNotice: (text: string) => string; readonly error: string; readonly required?:…"
+         "type": "Partial<{ readonly close: string; readonly cancel: string; readonly undo: string; readonly notices: string; readonly olderNotices?: string; readonly closeNotice: (text: string) => string; readonly er…"
         },
         {
          "name": "colors",
@@ -10757,7 +10757,7 @@
      "components": [
       {
        "name": "Toasts",
-       "doc": "The notices: a column at the bottom right (in the middle on the phone), read by screen readers without interrupting. At most `max` (ten by default), one above the other, the newest at the bottom; one more pushes the oldest out from the top. With `durationMs` and `onDismiss` each notice shows the seconds left and a «×» to close it at once.",
+       "doc": "The notices: a column at the bottom right (in the middle on the phone), read by screen readers without interrupting. At most `max` (ten by default). The optional stack variants keep the newest in front until hover or disclosure. With `durationMs` and `onDismiss` each timed notice shows the seconds left and a «×» to close it at once.",
        "props": [
         {
          "name": "items",
@@ -10769,6 +10769,11 @@
          "name": "max",
          "type": "number",
          "doc": "How many the column holds, up to `COLUMN_MAX` (ten, R12 of the toolkit's rules, 2026-11-20)."
+        },
+        {
+         "name": "variant",
+         "type": "\"column\" | \"stack-up\" | \"stack-down\" | \"stack-flat\"",
+         "doc": "`column` shows the notices in a list. `stack-up` peeks above, `stack-down` peeks below, and `stack-flat` uses full-width edges. Hover or press the count to show the list."
         },
         {
          "name": "inline",

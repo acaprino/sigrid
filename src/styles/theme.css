@@ -2333,6 +2333,39 @@ svg[data-glyph=""] path {
     animation-play-state: paused;
   }
 }
+/* In a collapsed notice stack, the exposed edges follow the front card's height. */
+[data-toasts][data-toast-layers]::before,
+[data-toasts][data-toast-layers="2"]::after {
+  --toast-layer-offset: var(--toast-stack-step);
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset-block: calc(var(--toast-stack-peek) - var(--toast-layer-offset)) var(--toast-layer-offset);
+  inset-inline: var(--toast-layer-offset);
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklab, var(--color-ink) 88%, var(--color-paper));
+  box-shadow: var(--shadow-sm);
+  pointer-events: none;
+}
+[data-toasts][data-toast-layers="2"]::after {
+  --toast-layer-offset: var(--toast-stack-peek);
+  z-index: 0;
+  background: color-mix(in oklab, var(--color-ink) 76%, var(--color-paper));
+}
+[data-toast-stack="stack-down"][data-toast-layers]::before,
+[data-toast-stack="stack-down"][data-toast-layers="2"]::after {
+  inset-block: var(--toast-layer-offset) calc(var(--toast-stack-peek) - var(--toast-layer-offset));
+}
+[data-toast-stack="stack-flat"][data-toast-layers]::before,
+[data-toast-stack="stack-flat"][data-toast-layers="2"]::after {
+  inset-inline: 0;
+}
+@media (forced-colors: active) {
+  [data-toasts][data-toast-layers]::before,
+  [data-toasts][data-toast-layers="2"]::after {
+    border: 1px solid CanvasText;
+  }
+}
 /* Keep scrolling rows clear behind the floating PillBar without gradients (DESIGN.md must-avoid). */
 [data-slot="pill-bar"]::before {
   content: "";
