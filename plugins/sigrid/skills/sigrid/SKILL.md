@@ -33,7 +33,7 @@ the type, the density, the motion, the sounds) and `sigrid-review` (the checks a
    `docs/design-laws.md`.
 4. `DESIGN.md` when a rule is in doubt (R1 to R14, tokens, each component's form).
 5. For the colours, the type, the density, the motion and the sounds, `AGENTS.md`, «The look of an app», and the
-   wiring in `agents/starter/src`; `README.md` for the rest of the setup, the words, the icons and the entries of
+   wiring in `agents/starter/src`; `docs/reference.md` for the rest of the setup, the words, the icons and the entries of
    the package.
 
 The project's own instructions (its `CLAUDE.md` or `AGENTS.md`) come first where they speak, but never for a look of

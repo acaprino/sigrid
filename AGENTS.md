@@ -57,7 +57,7 @@ through `Icon`), the same in every app, and the user does not choose another.
 | How a person moves around the app, and which part of navigation to choose on a computer and on a phone | `docs/patterns.md`, «Choosing how to move around» and «Seven ways to move around» |
 | How to design and review a screen: twenty laws of use, and what is Sigrid's own | `docs/design-laws.md` |
 | What changes on a phone, and what does not | `docs/mobile.md` |
-| Setup, themes, density, words, icons, the entries of the package | `README.md` |
+| Setup, themes, density, words, icons, the entries of the package | [Technical reference](docs/reference.md) |
 | How a component is made | `src/`, which comes with the package |
 
 Do not guess a prop, an argument or a name: look it up (`npx --no sigrid-catalog Button applyKeptScheme ToastItem`
@@ -74,7 +74,7 @@ Where there is no app yet, do not write a project by hand. One command writes it
 ```bash
 # from a project that has the toolkit
 npx --no sigrid-new ../my-app --name "My app" --color '#00857a'
-# from nothing: the package of a release (README.md, «Use a release») brings the command
+# from nothing: the package of a release (docs/reference.md, «Use a release») brings the command
 npx --yes --package https://github.com/acaprino/sigrid/releases/download/v<version>/acaprino-sigrid-<version>.tgz sigrid-new my-app
 cd my-app && npm install && npm run dev
 ```
@@ -333,7 +333,7 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
 - The words a toolkit component says by itself are English placeholders. An app in another language passes its own
   with `WordsProvider`.
 - Light, dark and the system's look are chosen from the palette, the same in every app: `useSchemeCommands` inside
-  `CommandsProvider`, and `applyKeptScheme` in the entry file (`README.md`). No app draws a switch for the scheme.
+  `CommandsProvider`, and `applyKeptScheme` in the entry file (`docs/reference.md`). No app draws a switch for the scheme.
 - An action that can be taken back is done at once and offers Undo in a notice (`Toasts`); do not ask to confirm it.
   One that cannot is asked first with a `ConfirmDialog`, never with a window of the app's own.
 - A control that is on every page, or in every state, never changes place: a two-state switch stays where it is in
