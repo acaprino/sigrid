@@ -20,6 +20,8 @@ type Id = CommandDeclaration["id"]
 
 // A row with a check wraps its words in Ark's item text: the words take the row's width, so the key sits at its end.
 const CHECK_ROW = "*:data-[part=item-text]:flex *:data-[part=item-text]:min-w-0 *:data-[part=item-text]:flex-1 *:data-[part=item-text]:items-center"
+// The icon of a row sits where the check of a row that is on or off sits, so every name of a menu starts on one line.
+const ICON_SLOT = "pointer-events-none absolute start-2 flex size-4 items-center justify-center"
 type Listed = ReturnType<typeof useCommands>[number]
 
 export type CommandMenuNode =
@@ -74,8 +76,8 @@ function MenuRow({ node, byId }: { node: CommandMenuNode; byId: ReadonlyMap<Id, 
     )
   }
   return (
-    <DropdownMenuItem inset={!command.icon} disabled={command.when === false} onSelect={() => command.run()}>
-      {command.icon}
+    <DropdownMenuItem inset disabled={command.when === false} onSelect={() => command.run()}>
+      {command.icon ? <span className={ICON_SLOT}>{command.icon}</span> : null}
       {command.label}
       {key}
     </DropdownMenuItem>
