@@ -14880,7 +14880,7 @@
          "name": "space",
          "type": "string",
          "required": true,
-         "doc": "The keys written out by their name (`formatKeys`, the shortcuts in a `Workspace` tab's menu): as on the key, short where the key is short («Esc», «Del»). A letter is written as it is, an arrow as its sign."
+         "doc": "The keys written out by their name (`formatKeys`, the shortcuts of a menu): as on the key, short where the key is short («Esc», «Del»). A letter is written as it is, an arrow as its sign."
         },
         {
          "name": "enter",
