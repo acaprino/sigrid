@@ -14,6 +14,7 @@ import { useMotionAllowed } from "../internal/motion"
 import { useInteraction } from "../internal/interaction"
 import { BACKDROP, inFloatingOverlay, inTitleBar, inToasts, keepWindowOpen, leaveEscape } from "../internal/overlay"
 import { useMergedRef } from "../lib/refs"
+import { useScrollEdges } from "../internal/scroll-edges"
 import { PresentOverlayPortal } from "../internal/portal"
 
 type SheetSide = "top" | "right" | "bottom" | "left"
@@ -410,6 +411,37 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="sheet-header" className={cn("flex flex-col gap-1.5 p-4", className)} {...props} />
 }
 
+type SheetBodyProps = React.ComponentProps<"div"> & { className?: string | undefined }
+
+/**
+ * The part of a side sheet that scrolls, between a `SheetHeader` and a `SheetFooter` that stay still: an item's details,
+ * a form longer than the window. It takes the room they leave. Where the content goes on above or below what is seen,
+ * a hairline marks that edge, as the centred `Dialog` does under its title and over its buttons: the content is seen to
+ * pass under the head and the foot, and is never cut off in the open. It scrolls up and down only (what reaches past
+ * its sides, the room of a button standing on the line, is not a sideways scroll) and leaves the room of a focus ring
+ * drawn outside its control (2px, offset 2px) at its edges. Its `ref` is the scrolling element: to bring a section
+ * into view, scroll it, not the sheet.
+ */
+function SheetBody({ className, ref, ...props }: SheetBodyProps) {
+  const { edges, ref: measure } = useScrollEdges(true)
+  const merged = useMergedRef(measure, ref)
+  return (
+    <div
+      ref={merged}
+      data-slot="sheet-scroll"
+      data-more-above={edges.above ? "" : undefined}
+      data-more-below={edges.below ? "" : undefined}
+      className={cn(
+        "relative -m-1 min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain border-y p-1",
+        edges.above ? "border-t-line" : "border-t-transparent",
+        edges.below ? "border-b-line" : "border-b-transparent",
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
 function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="sheet-footer" className={cn("mt-auto flex flex-col gap-2 p-4", className)} {...props} />
 }
@@ -422,4 +454,4 @@ function SheetDescription({ className, ...props }: React.ComponentProps<typeof S
   return <SheetPrimitive.Description data-slot="sheet-description" className={cn("text-sm text-muted-foreground", className)} {...props} />
 }
 
-export { Sheet, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetFooter, SheetTitle, SheetDescription }
+export { Sheet, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetBody, SheetFooter, SheetTitle, SheetDescription }

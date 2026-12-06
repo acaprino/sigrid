@@ -67,6 +67,7 @@ import {
   Film,
   Filter,
   FilterX,
+  Flag,
   Folder,
   FolderMove,
   FolderOpen,
@@ -198,6 +199,7 @@ import { cn } from './lib/utils'
  * (protection, privacy), `show` and `hide` (what is hidden, as a password), `offline` (no connection, not synced),
  * `skip` (go past a step), `swap` (put one thing in place of another), `bug` (a fault to report), `help` (a question,
  * the help) and `meal` (a meal, a dish).
+ * And `flag`: how much a thing matters, its priority (a mark set on it; the drawing of `SigridIcons/outline/flag.svg`).
  */
 export const ICON_NAMES = [
   'all',
@@ -361,6 +363,7 @@ export const ICON_NAMES = [
   'trendDown',
   'verifiedUser',
   'timeline',
+  'flag',
 ] as const
 export type IconName = (typeof ICON_NAMES)[number]
 
@@ -532,6 +535,7 @@ const GLYPHS: Readonly<Record<IconName, Glyph>> = {
   trendDown: TrendingDown,
   verifiedUser: UserCheck,
   timeline: ChartGantt,
+  flag: Flag,
 }
 
 /**

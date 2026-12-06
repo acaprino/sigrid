@@ -542,7 +542,7 @@ Five monotonic levels: `surface-ground`, `surface`, `surface-raised`, `surface-o
 
 - `l1`: Inner control parts: checkbox, chip, select item, bold segment item.
 - `l2`: Controls and inner items: buttons, fields, selects, badges, menu items, tooltips, nested cards.
-- `l3`: Unpadded containers: flush segment track, attached sheet corners.
+- `l3`: Unpadded containers, the segment track (its items take the same curve less the track's 2px inset), attached sheet corners.
 - `full`: Avatars, dots, radios and switches only.
 
 Padded containers compute concentric corners (capped above `l3`) in `src/styles/theme.css`; checkbox keeps `l1`, `--radius-check` defaults to `full`.
@@ -573,7 +573,7 @@ Use `checkbox-checked` for the checked and indeterminate boxes, the radio dot an
 
 ### Segment
 
-Use `segment-thumb` for the chosen item of a single-choice group. The thumb slides only with `animated`. If `tabs` is bold the chosen item and the chosen view take weight 700 and the accent.
+Use `segment-thumb` for the chosen item of a single-choice group. The track holds its items 2px inside its hairline, so the thumb lies in the track and never reaches over its edge, and the thumb is the one mark of the choice: no line under it. In an inline row of a form the items take a field's side padding, so the group stays on the row's line. The thumb slides only with `animated`. If `tabs` is bold the chosen item and the chosen view take weight 700 and the accent.
 
 ### Label
 

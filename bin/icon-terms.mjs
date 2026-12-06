@@ -97,7 +97,7 @@ export const ICON_TERMS = {
   film: 'pellicola|cinema|video',
   filter: 'filtro|filtra|filtrare',
   fire: 'fuoco|fiamma',
-  flag: 'bandiera',
+  flag: 'bandiera|priority|priorità|importance|importanza|segnala|contrassegna',
   flower: 'fiore|fiori',
   focus: 'mira|obiettivo|concentrazione',
   folder: 'cartella|cartelle|directory',

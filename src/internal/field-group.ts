@@ -16,6 +16,11 @@ export type FieldContextValue = {
   layout?: 'inline' | 'stack' | 'fill' | undefined
   /** True when `FieldRow` already displays a leading icon, letting controls such as `DateField` suppress their inner icon. */
   hasIcon?: boolean | undefined
+  /**
+   * True when an inline `FieldRow` has an `end` accessory: it takes the place of the control's trailing chevron, so
+   * that every row of a group ends on one column of marks (a picker drops its chevron).
+   */
+  hasEnd?: boolean | undefined
 }
 
 export const FieldRowContext = React.createContext<FieldContextValue | null>(null)

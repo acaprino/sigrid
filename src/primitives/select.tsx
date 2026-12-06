@@ -174,9 +174,12 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
           <span data-slot="select-value" className="truncate">
             {label}
           </span>
-          <SelectPrimitive.Indicator className="shrink-0 text-ink-mute" aria-hidden>
-            <ChevronDown className="size-4" />
-          </SelectPrimitive.Indicator>
+          {/* In a row whose `end` holds an accessory, that accessory stands where the chevron would. */}
+          {inlineRow && row?.hasEnd ? null : (
+            <SelectPrimitive.Indicator className="shrink-0 text-ink-mute" aria-hidden>
+              <ChevronDown className="size-4" />
+            </SelectPrimitive.Indicator>
+          )}
         </SelectPrimitive.Trigger>
       </SelectPrimitive.Control>
       <PresentOverlayPortal>

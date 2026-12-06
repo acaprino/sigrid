@@ -1062,15 +1062,18 @@ svg[data-glyph=""] path {
 :is([data-slot="card"], [data-slot="dialog-content"], [data-slot="popover-content"]) [data-slot="card"] {
   border-radius: var(--radius-md, 6px);
 }
+/* A segment track holds its items half a spacing step inside its edge, so the chosen item lies in the track and never
+   reaches over its hairline (owner, 2026-12-06). The track stays as tall as a control: the items give up the inset.
+   The inner curve is inset from the track's outer curve (concentric corners). Its outline is an inset ring, so it
+   takes up no layout space. The track's own corners stay its class (`rounded-lg`), which a caller may round off. */
 [data-slot="toggle-group"] {
-  --segment-size: var(--control-md);
-}
-/* The inner curve is inset from the track's outer curve. Its outline is an inset ring, so it takes up no layout space. */
-[data-tabs="bold"] [data-slot="toggle-group"] {
   --segment-inset: calc(var(--spacing, 0.25rem) / 2);
   --segment-size: calc(var(--control-md) - 2 * var(--segment-inset));
-  --segment-track-radius: min(var(--radius-md, 6px), calc(var(--radius-lg, 10px) + 6px));
+  --segment-track-radius: var(--radius-lg, 10px);
   --segment-item-radius: max(0px, calc(var(--segment-track-radius) - var(--segment-inset)));
+}
+[data-tabs="bold"] [data-slot="toggle-group"] {
+  --segment-track-radius: min(var(--radius-md, 6px), calc(var(--radius-lg, 10px) + 6px));
   border-radius: var(--segment-track-radius);
 }
 /* Calendar heatmap (`Heatmap`): five intensity steps following the active theme's accent over any surface, overridden

@@ -9,6 +9,8 @@
 // a quarter turn when open. With motion on it turns (`Turn`) when the reader pressed the row, and only then: a row
 // the app opens or closes by itself (a reasoning that ends) changes at once, since nothing moves without a gesture.
 // The panel glides open and shut the same way (`internal/reveal.ts`, theme.css).
+// As a row of a quiet `FieldGroup` (the less-used fields of a form, under the ones always seen) it is as tall as the
+// group's other rows, and the fields it opens are a run of the group's rows (`FieldGroup` nested).
 import * as React from "react"
 import { Collapsible } from "@ark-ui/react/collapsible"
 import { Icon } from "../icons"
@@ -16,6 +18,7 @@ import { cn, isEmptyNode } from "../lib/utils"
 import { FOCUS_RING } from "../lib/focus"
 import { useMotion } from "../internal/motion"
 import { useReveal } from "../internal/reveal"
+import { useFieldRow } from "../internal/field-group"
 
 export type DisclosureProps = {
   /** What the row holds, in the words people would look for («Add a coupon», «Advanced»). */
@@ -42,6 +45,8 @@ const DISCLOSURE_SLOT = "inline-flex size-4 shrink-0 items-center justify-center
 
 function Disclosure({ label, summary, defaultOpen = false, open, onOpenChange, disabled, animated, className, children }: DisclosureProps) {
   const motion = useMotion(animated)
+  // A row of a quiet field group: the height of the group's rows, with the room above and below that theirs have.
+  const inGroup = useFieldRow()?.quietGroup === true
   const [own, setOwn] = React.useState(defaultOpen)
   const isOpen = open ?? own
   // Whether the last change was the reader's press: a change that was not is drawn at once (a new arrow, with no
@@ -53,7 +58,7 @@ function Disclosure({ label, summary, defaultOpen = false, open, onOpenChange, d
       data-slot="disclosure"
       open={isOpen}
       disabled={disabled}
-      className={cn("flex min-w-0 flex-col", className)}
+      className={cn("flex min-w-0 flex-col", inGroup && "min-h-(--row-height) justify-center py-1 pointer-coarse:py-0", className)}
     >
       <Collapsible.Trigger
         data-slot="disclosure-row"

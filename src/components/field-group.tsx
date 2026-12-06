@@ -72,6 +72,11 @@ function FieldGroup({ label, icon, end, variant = "raised", fieldVariant = "quie
   const hasLabel = !isEmptyNode(label)
   const hasIcon = !isEmptyNode(icon)
   const hasEnd = !isEmptyNode(end)
+  // A quiet group inside another quiet group (the fields under a `Disclosure` that is a row of the outer group) is a
+  // run of its rows: a hairline above it, under the row that opens it, and none below, where the outer group's own
+  // hairline closes both.
+  const outer = useFieldRow()
+  const nested = quiet && outer?.quietGroup === true
   const groupContext = React.useMemo<FieldContextValue>(() => ({ variant: fieldVariant, quietGroup: quiet }), [fieldVariant, quiet])
 
   return (
@@ -99,7 +104,7 @@ function FieldGroup({ label, icon, end, variant = "raised", fieldVariant = "quie
           data-variant={variant}
           className={cn(
             "flex min-w-0 flex-col divide-y divide-line",
-            quiet ? "border-b border-line bg-transparent" : "rounded-lg bg-raised shadow-xs",
+            quiet ? cn(nested ? "border-t" : "border-b", "border-line bg-transparent") : "rounded-lg bg-raised shadow-xs",
             className,
           )}
         >
@@ -119,7 +124,11 @@ export type FieldRowProps = {
   help?: React.ReactNode
   /** Error message rendered in the soft destructive box below the row (`role="alert"`). */
   error?: React.ReactNode
-  /** Optional trailing accessory beside the control (for example a quiet clear button). */
+  /**
+   * Optional trailing accessory beside the control (for example a quiet clear button). In the `inline` layout it takes
+   * the place of the control's trailing chevron, so the marks at the end of a group's rows stay in one column: give an
+   * icon button `edge="end"`, so that its glyph stands where the other rows' chevrons stand.
+   */
   end?: React.ReactNode
   /**
    * `inline` (default): label at start and quiet control aligned to the end, for pickers, switches, toggles and short values.
@@ -196,8 +205,8 @@ function FieldRow({ label, icon, help, error, end, layout = "inline", variant, r
   }, [hasError, error, bridge, label])
 
   const rowContext = React.useMemo<FieldContextValue>(
-    () => ({ variant: resolvedVariant, inRow: true, quietGroup, layout, hasIcon }),
-    [resolvedVariant, quietGroup, layout, hasIcon],
+    () => ({ variant: resolvedVariant, inRow: true, quietGroup, layout, hasIcon, hasEnd: layout === "inline" && hasEnd }),
+    [resolvedVariant, quietGroup, layout, hasIcon, hasEnd],
   )
   const control = React.cloneElement(children, {
     id: controlId,
@@ -265,9 +274,10 @@ function FieldRow({ label, icon, help, error, end, layout = "inline", variant, r
               <span>{label}</span>
               {required ? <span aria-hidden="true" className="text-ink">*</span> : null}
             </label>
-            <div data-slot="field-row-control" className="flex min-w-0 flex-1 items-center justify-end gap-1">
+            {/* No gap before `end`: the button's own room is the gap, and its glyph stands in the chevrons' column. */}
+            <div data-slot="field-row-control" className="flex min-w-0 flex-1 items-center justify-end">
               {control}
-              {hasEnd ? <span className="flex shrink-0 items-center">{end}</span> : null}
+              {hasEnd ? <span data-slot="field-row-end" className="flex shrink-0 items-center">{end}</span> : null}
             </div>
           </div>
         )}

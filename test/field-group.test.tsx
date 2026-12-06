@@ -24,6 +24,9 @@ describe('FieldGroup and FieldRow', () => {
         <FieldRow label="Due date" icon={<Icon name="date" />}>
           <DateField value="2026-12-08" onChange={() => {}} />
         </FieldRow>
+        <FieldRow label="Start date" icon={<Icon name="date" />} end={<button type="button">Clear</button>}>
+          <DateField value="2026-12-01" onChange={() => {}} />
+        </FieldRow>
         <FieldRow label="Explicit outline">
           <Input variant="outline" defaultValue="Kept" />
         </FieldRow>
@@ -50,6 +53,8 @@ describe('FieldGroup and FieldRow', () => {
     const due = screen.getByRole('button', { name: 'Due date' })
     expect(due.getAttribute('data-variant')).toBe('quiet')
     expect(due.querySelectorAll('svg').length).toBe(1)
+    // A row whose `end` holds an accessory: the accessory stands where the chevron would, so the picker draws none.
+    expect(screen.getByRole('button', { name: 'Start date' }).querySelectorAll('svg').length).toBe(0)
 
     const explicit = screen.getByRole('textbox', { name: 'Explicit outline' })
     expect(explicit.getAttribute('data-variant')).toBeNull()
