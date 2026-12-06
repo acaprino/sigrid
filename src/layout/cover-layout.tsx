@@ -24,6 +24,11 @@ export type CoverLayoutProps = {
   picture: string | null | undefined
   /** What the picture shows, for who cannot see it. Empty (`""`) when it only sets a mood. */
   alt: string
+  /**
+   * Where the picture keeps its centre when it is cropped to the screen, in percent of its width and height
+   * (`{ x: 72, y: 50 }`: the boats at the right of a wide photograph, on a phone held upright). Default the centre.
+   */
+  focus?: { x: number; y: number } | undefined
   /** The colour of the words over the picture: `light` over a dark picture (the default), `dark` over a light one. */
   ink?: "light" | "dark" | undefined
   /** The name of the app, at the centre of the head. */
@@ -42,17 +47,18 @@ export type CoverLayoutProps = {
 }
 
 /** The first screen of an app: a picture as its ground, one sentence over it, and the one thing asked first at the foot. */
-function CoverLayout({ picture, alt, ink = "light", name, start, end, title, description, children, className }: CoverLayoutProps) {
+function CoverLayout({ picture, alt, focus, ink = "light", name, start, end, title, description, children, className }: CoverLayoutProps) {
   const safe = safePicture(picture)
   // The picture is the ground of the whole layout (a background image, through a variable of its own), so the words over
   // it are measured against it and not against a fill, and it runs under the panel's corners.
-  const style = safe ? ({ "--cover-picture": `url(${JSON.stringify(safe)})` } as React.CSSProperties) : undefined
+  const at = focus ? `${clamp(focus.x)}% ${clamp(focus.y)}%` : undefined
+  const style = safe ? ({ "--cover-picture": `url(${JSON.stringify(safe)})`, ...(at ? { "--cover-focus": at } : {}) } as React.CSSProperties) : undefined
   return (
     <div
       data-slot="cover-layout"
       data-ink={ink}
       style={style}
-      className={cn("@container/cover relative flex min-h-full w-full min-w-0 flex-col bg-paper-2 bg-cover bg-center", safe && "bg-(image:--cover-picture)", className)}
+      className={cn("@container/cover relative flex min-h-full w-full min-w-0 flex-col bg-paper-2 bg-cover", at ? "bg-(position:--cover-focus)" : "bg-center", safe && "bg-(image:--cover-picture)", className)}
     >
       {safe && alt ? <span role="img" aria-label={alt} className="absolute inset-0" /> : null}
       <div
@@ -80,5 +86,7 @@ function CoverLayout({ picture, alt, ink = "light", name, start, end, title, des
     </div>
   )
 }
+
+const clamp = (value: number) => (Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 50)
 
 export { CoverLayout }

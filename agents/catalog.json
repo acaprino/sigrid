@@ -11240,6 +11240,11 @@
          "doc": "What the picture shows, for who cannot see it. Empty (`\"\"`) when it only sets a mood."
         },
         {
+         "name": "focus",
+         "type": "{ x: number; y: number; }",
+         "doc": "Where the picture keeps its centre when it is cropped to the screen, in percent of its width and height (`{ x: 72, y: 50 }`: the boats at the right of a wide photograph, on a phone held upright). Default the centre."
+        },
+        {
          "name": "ink",
          "type": "\"light\" | \"dark\"",
          "doc": "The colour of the words over the picture: `light` over a dark picture (the default), `dark` over a light one."

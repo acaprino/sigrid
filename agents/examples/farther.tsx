@@ -22,21 +22,17 @@ const VIEWS = [
 type ViewId = typeof VIEWS[number]['id']
 type Stage = 'welcome' | 'account' | 'style' | 'alerts' | 'app' | 'plus'
 
-// The pictures, drawn here so the example needs no file: an app gives the address of its photographs.
-// design-check-ignore-next-line color-value: the colours of the sample pictures, which are content
-const SEA = ['#0f5f78', '#1f8fa6', '#43bccb', '#e9d6ad', '#f6ead0'] as const
-// The first screen: the sea seen from above, the surf and a beach where the panel begins, a boat on the water.
-const COVER = `data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 640" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${SEA[0]}"/><stop offset=".4" stop-color="${SEA[1]}"/><stop offset=".62" stop-color="${SEA[2]}"/></linearGradient></defs><rect width="390" height="640" fill="url(#s)"/><path d="M0 392Q70 372 150 388T300 380T390 384V640H0Z" fill="${SEA[4]}" opacity=".75"/><path d="M0 408Q80 392 160 404T320 398T390 402V640H0Z" fill="${SEA[3]}"/><g fill="none" stroke="${SEA[4]}" stroke-linecap="round" opacity=".55"><path d="M20 360Q90 344 170 358T380 352" stroke-width="3"/><path d="M60 330Q140 318 220 330" stroke-width="2"/></g><path d="M300 300Q284 230 290 150" fill="none" stroke="${SEA[4]}" stroke-width="12" stroke-linecap="round" opacity=".35"/><path d="M290 70Q312 100 312 140V250Q312 262 300 262H280Q268 262 268 250V140Q268 100 290 70Z" fill="${SEA[4]}"/><rect x="278" y="150" width="24" height="64" rx="5" fill="${SEA[0]}"/><rect x="282" y="226" width="16" height="22" rx="3" fill="${SEA[2]}"/></svg>`,
-)}`
-// A place: a sky, the sea or a lake, the land in two colours.
-type Scene = { sky: string; water: string; land: readonly [string, string] }
-const drawn = ({ sky, water, land }: Scene) => `data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" fill="${sky}"/><path d="M0 170 80 96 150 140 240 60 330 132 400 100V300H0Z" fill="${land[0]}"/><path d="M0 200 120 168 260 196 400 172V300H0Z" fill="${land[1]}"/><rect y="226" width="400" height="74" fill="${water}"/></svg>`,
-)}`
+// The photographs: openly licensed, from Wikimedia Commons, served beside the page (an app gives their addresses).
+// Each says who took it and under which licence, and the app shows it where the photograph is shown.
+type Photo = { src: string; alt: string; credit: string }
+const COVER: Photo = { src: 'photos/cover.jpg', alt: 'A bay seen from above: deep blue sea, turquoise shallows, a sailing ship and a small boat at a jetty, a pale beach', credit: 'Photo: dronepicr, CC BY 2.0, via Wikimedia Commons' }
+const PHOTOS: Readonly<Record<string, Photo>> = {
+  lofoten: { src: 'photos/lofoten.jpg', alt: 'Reine: red and white wooden houses on a calm fjord under steep grey peaks', credit: 'Photo: Peleg, public domain, via Wikimedia Commons' },
+  faroe: { src: 'photos/faroe.jpg', alt: 'Green clifftop above sheer sea cliffs on Suðuroy, with a sheep grazing', credit: 'Photo: Eileen Sandá, public domain, via Wikimedia Commons' },
+  azores: { src: 'photos/azores.jpg', alt: 'Thin waterfalls on steep green slopes above the still lake of Poço da Alagoinha', credit: 'Photo: Dreizung, public domain, via Wikimedia Commons' },
+  hebrides: { src: 'photos/hebrides.jpg', alt: 'Turquoise shallow water over white sand at Luskentyre, behind a farm gate', credit: 'Photo: A_Peach, CC BY 2.0, via Wikimedia Commons' },
+}
 
-// design-check-ignore-next-line color-value: the colours of the sample pictures, which are content
-const SCENES: Readonly<Record<string, Scene>> = { lofoten: { sky: '#c9dbe8', water: '#2f6f8f', land: ['#7d8e9e', '#3f5d4b'] }, faroe: { sky: '#d8dfe4', water: '#3c6e7e', land: ['#8a9a7b', '#55704a'] }, azores: { sky: '#cfe4ec', water: '#2b7d93', land: ['#7fae7a', '#3f7a46'] }, hebrides: { sky: '#e3e6ea', water: '#3f9aa6', land: ['#a7a58f', '#6f7d5c'] } }
 const PLACES = [
   { id: 'lofoten', name: 'Lofoten Islands', country: 'Norway', line: 'Fishing villages under steep peaks, light until midnight in June', nights: 7, from: 640 },
   { id: 'faroe', name: 'Faroe Islands', country: 'Denmark', line: 'Eighteen islands, more sheep than people, roads that end at the sea', nights: 5, from: 720 },
@@ -44,7 +40,7 @@ const PLACES = [
   { id: 'hebrides', name: 'Outer Hebrides', country: 'Scotland', line: 'White beaches and green water, and nobody on them', nights: 4, from: 480 },
 ] as const
 type Place = typeof PLACES[number]
-const picture = (place: Place) => drawn(SCENES[place.id] ?? SCENES.lofoten!)
+const photo = (place: Place): Photo => PHOTOS[place.id] ?? PHOTOS.lofoten!
 
 const STYLES = [
   { id: 'slow', name: 'Slowly', note: 'One place, many days' },
@@ -101,8 +97,9 @@ export function App() {
     return (
       <AppShell contentLabel={APP_NAME}>
         <CoverLayout
-          picture={COVER}
-          alt="A boat over clear water off a beach, seen from above"
+          picture={COVER.src}
+          alt={COVER.alt}
+          focus={{ x: 72, y: 50 }}
           name={APP_NAME}
           start={<Button variant="ghost" size="sm" aria-label="Language: English">EN</Button>}
           end={<Button variant="ghost" size="sm" onAction={() => setStage('app')}>Skip</Button>}
@@ -119,6 +116,7 @@ export function App() {
               <Button variant="link" size="sm" onAction={() => { setMode('signIn'); setStage('account') }}>Log in</Button>
             </Text>
             <Text variant="note">By going on you agree to our Terms and Privacy.</Text>
+            <Text variant="note">{COVER.credit}</Text>
           </Column>
         </CoverLayout>
       </AppShell>
@@ -232,18 +230,19 @@ export function App() {
       <ByWidth wide={<Column gap="xs"><Heading size="page">Hello, {name}</Heading><Text variant="muted">Where next?</Text></Column>} />
       <Card
         as="article"
-        media={<Picture src={picture(next)} alt="" ratio="wide" />}
+        media={<Picture src={photo(next).src} alt="" ratio="wide" />}
         title={next.name}
         description={next.line}
         end={<Badge variant="secondary">{next.nights} nights</Badge>}
         onClick={() => open(next)}
       >
         <Text variant="note">{next.country} · from €{next.from}</Text>
+        <Text variant="caption">{photo(next).credit}</Text>
       </Card>
       <Section title="Places like it" icon={<Icon name="location" />}>
         <ItemList aria-label="Places like it">
           {PLACES.filter((place) => place !== next).map((place) => (
-            <ItemRow key={place.id} leading={<Picture src={picture(place)} alt="" size="md" />} title={place.name} description={`${place.country} · ${place.nights} nights`} meta={`€${place.from}`} onClick={() => open(place)} />
+            <ItemRow key={place.id} leading={<Picture src={photo(place).src} alt="" size="md" />} title={place.name} description={`${place.country} · ${place.nights} nights`} meta={`€${place.from}`} onClick={() => open(place)} />
           ))}
         </ItemList>
       </Section>
@@ -257,7 +256,7 @@ export function App() {
       <ByWidth wide={<Heading size="page">Saved</Heading>} />
       <ItemList aria-label="Saved places">
         {keptPlaces.map((place) => (
-          <ItemRow key={place.id} leading={<Picture src={picture(place)} alt="" size="md" />} title={place.name} description={`${place.country} · ${place.nights} nights`} meta={`€${place.from}`} onClick={() => open(place)} />
+          <ItemRow key={place.id} leading={<Picture src={photo(place).src} alt="" size="md" />} title={place.name} description={`${place.country} · ${place.nights} nights`} meta={`€${place.from}`} onClick={() => open(place)} />
         ))}
       </ItemList>
     </Column>
@@ -306,7 +305,10 @@ export function App() {
             }
           >
             <Column gap="lg">
-              <Picture src={picture(opened)} alt="" ratio="wide" />
+              <Column gap="xs">
+                <Picture src={photo(opened).src} alt={photo(opened).alt} ratio="wide" />
+                <Text variant="caption">{photo(opened).credit}</Text>
+              </Column>
               <Column gap="xs">
                 <Text variant="strong">{opened.line}</Text>
                 <Text variant="note">{opened.country}</Text>

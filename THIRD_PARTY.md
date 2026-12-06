@@ -546,3 +546,18 @@ covers production use and limits making outputs available as standalone samples 
 prepared WAVs are local working assets under the ignored `sounds/` directory. The Vite development and preview servers
 serve the starter set on loopback. The npm package and static showcase build ship the procedural bank and the player code.
 The [source and adaptation record](docs/component-provenance.md#local-starter-recordings) identifies each sound.
+
+## Showcase photographs
+
+The example app Farther ([`showcase/written/farther.tsx`](showcase/written/farther.tsx)) shows five photographs from
+Wikimedia Commons, served by the showcase from `showcase/public/photos/`. They are the 960px thumbnails of the
+originals, saved again as JPEG at quality 78, and are not part of the npm package. The app shows each credit where the
+photograph is shown: the first screen, the card of the trip and the page of a place.
+
+| File | Original | Author | Licence |
+|---|---|---|---|
+| `cover.jpg` | [Top-down aerial of Kira Panagia Monastery Marina, Alonnisos, Greece (51696028628).jpg](https://commons.wikimedia.org/wiki/File:Top-down_aerial_of_Kira_Panagia_Monastery_Marina,_Alonnisos,_Greece_(51696028628).jpg) | dronepicr | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
+| `lofoten.jpg` | [Reine---Lofoten-Islands.JPG](https://commons.wikimedia.org/wiki/File:Reine---Lofoten-Islands.JPG) | Peleg | Public domain |
+| `faroe.jpg` | [View from Eggjarnar towards Westcoast of Suduroy and Beinisvord.JPG](https://commons.wikimedia.org/wiki/File:View_from_Eggjarnar_towards_Westcoast_of_Suduroy_and_Beinisvord.JPG) | Eileen Sandá | Public domain |
+| `azores.jpg` | [Azoren Flores Poco da Alagoinha.jpg](https://commons.wikimedia.org/wiki/File:Azoren_Flores_Poco_da_Alagoinha.jpg) | Dreizung | Public domain |
+| `hebrides.jpg` | [Luskentyre Beach (49236625661).jpg](https://commons.wikimedia.org/wiki/File:Luskentyre_Beach_(49236625661).jpg) | A_Peach | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |

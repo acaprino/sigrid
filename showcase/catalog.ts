@@ -44,6 +44,7 @@ export const PROTOTYPES = [
   { id: 'examples-needle', name: 'Needle', title: 'Needle · A collection of records', icon: 'play', keywords: 'phone music records albums covers player now playing library list picture thumbnail page head' },
   { id: 'examples-farther', name: 'Farther', title: 'Farther · The screens every app needs', icon: 'location', keywords: 'phone welcome sign up signup cover picture continue with onboarding question permission alerts notifications home empty state profile settings paywall plan subscription' },
   { id: 'examples-hours', name: 'Hours', title: 'Hours · A day in the calendar', icon: 'date', keywords: 'phone calendar day agenda week strip schedule events now line new event sheet' },
+  { id: 'examples-stride', name: 'Stride', title: 'Stride · A morning run', icon: 'stats', keywords: 'phone running run fitness detail map route splits pace distance week target ring records' },
   { id: 'examples-pocket-ledger', name: 'Pocket Ledger', title: 'Pocket Ledger · Bills and payments', icon: 'structure', keywords: 'wallet bills payments receipt hub' },
 ] as const satisfies readonly { id: string; name: string; title: string; icon: IconName; keywords: string }[]
 

@@ -17,6 +17,7 @@ import { App as Hours } from './written/hours'
 import { App as Plate } from './written/plate'
 import { App as Records } from './written/records'
 import { App as Signup } from './written/signup'
+import { App as Stride } from './written/stride'
 import { App as Trails } from './written/trails'
 import { App as Wallet } from './written/wallet'
 
@@ -25,7 +26,8 @@ const plateTheme = colorTheme({ id: 'plate', label: 'Plate', color: '#3f6dd7' })
 const trailsTheme = colorTheme({ id: 'ridge', label: 'Ridge', color: '#2f6f5e' })
 const recordsTheme = colorTheme({ id: 'needle', label: 'Needle', color: '#c2452d' })
 const fartherTheme = colorTheme({ id: 'farther', label: 'Farther', color: '#16708a' })
-const hoursTheme = colorTheme({ id: 'hours', label: 'Hours', color: '#e0582b' })
+const hoursTheme = colorTheme({ id: 'hours', label: 'Hours', color: '#3d5bd9' })
+const strideTheme = colorTheme({ id: 'stride', label: 'Stride', color: '#e0582b' })
 const walletTheme = colorTheme({ id: 'pocket-ledger', label: 'Pocket Ledger', color: '#0d756b' })
 
 function SignupExample(props: AppProps) {
@@ -52,6 +54,10 @@ function HoursExample(props: AppProps) {
   return <Host {...props} app="hours" theme={hoursTheme} address="hours.example"><Hours /></Host>
 }
 
+function StrideExample(props: AppProps) {
+  return <Host {...props} app="stride" theme={strideTheme} address="stride.example"><Stride /></Host>
+}
+
 function WalletExample(props: AppProps) {
   return <Host {...props} app="pocket-ledger" theme={walletTheme} address="pocket-ledger.example"><Wallet /></Host>
 }
@@ -73,6 +79,7 @@ const PREVIEWS: Record<PrototypeId, {
   'examples-needle': { app: RecordsExample, mode: 'web', prompt: 'Play the record, pick another from the library, and put it on.' },
   'examples-farther': { app: FartherExample, mode: 'web', prompt: 'Start on the first screen and go on with email or Apple: one question, the alerts, then the home. Save a place, and see the empty Saved list fill.' },
   'examples-hours': { app: HoursExample, mode: 'web', prompt: 'Choose another day in the week strip: the hours below change and the strip stays. Add an event with the plus, then open it.' },
+  'examples-stride': { app: StrideExample, mode: 'web', prompt: 'Open the Morning run: its route, its three figures and the splits, the fastest kilometre named in words. Save it, then take it back from the notice.' },
   'examples-pocket-ledger': { app: WalletExample, mode: 'web', prompt: 'Review a bill and record the sample payment. Find the same payee, amount and reference at the top of the receipt.' },
 }
 

@@ -248,6 +248,11 @@ The head of a screen:
   search and the one solid action (a new event) at its end, the week as a `DayStrip` with how many events each day
   holds, and under it `Schedule view="day" header={false}`, which then draws neither its own toolbar nor the head of
   the day's column, since the strip already says the day and moves it. `agents/examples/hours.tsx`.
+- A page about one thing done (a run, a trip) begins with its own head too: the way back at its start, its name, the
+  quiet line of when, and one action on it (share) at its end. Then the thing's picture in a `Card`, its few figures
+  side by side (`Metric variant="plain"`, two or three), and its parts as rows: the splits of a run are a `Progress`
+  each, the fastest in the accent and the others in one quiet colour, with «fastest» said in words. The one solid
+  action is at the foot (`AppShell actions`). `agents/examples/stride.tsx`.
 
 The first screen:
 
@@ -258,7 +263,8 @@ The first screen:
   the address and the password are the next screen (`AuthForm`), and what the app needs to know of the person is
   asked after, one question a screen.
 - The words over the picture are of one fixed colour (`ink`, light or dark), never the scheme's: choose a picture
-  that is calm where the words lie. No veil and no gradient is laid over it.
+  that is calm where the words lie, and say where it keeps its centre when a phone crops it (`focus`). No veil and
+  no gradient is laid over it. A photograph under a licence that asks for it shows its credit in the small print.
 - A permission (alerts, the place) is asked on a screen of its own, with its reason, before the system's question,
   and «Not now» is as easy to press as the answer. A list that is empty at first says what goes there and how
   (`Empty` with one action). `agents/examples/farther.tsx` is the whole path: the first screen, the address, one
