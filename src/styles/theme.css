@@ -382,11 +382,11 @@
    with it, so the glyph never leaves its box and the words beside it keep their gap. */
 @layer theme {
   @media (pointer: coarse) {
-    :is(svg[data-glyph=""], [data-slot="heading-icon"], [data-slot="nav-item-icon"], [data-slot="item-group-icon"], [data-slot="sidebar-group-icon"], [data-slot="disclosure-chevron"], [data-slot="tree-chevron"]) {
+    :is(svg[data-glyph=""], svg[data-glyph="fill"], [data-slot="heading-icon"], [data-slot="nav-item-icon"], [data-slot="item-group-icon"], [data-slot="sidebar-group-icon"], [data-slot="disclosure-chevron"], [data-slot="tree-chevron"]) {
       --spacing: calc(0.25rem * var(--glyph-step, 1.25));
     }
   }
-  [data-touch-text] :is(svg[data-glyph=""], [data-slot="heading-icon"], [data-slot="nav-item-icon"], [data-slot="item-group-icon"], [data-slot="sidebar-group-icon"], [data-slot="disclosure-chevron"], [data-slot="tree-chevron"]) {
+  [data-touch-text] :is(svg[data-glyph=""], svg[data-glyph="fill"], [data-slot="heading-icon"], [data-slot="nav-item-icon"], [data-slot="item-group-icon"], [data-slot="sidebar-group-icon"], [data-slot="disclosure-chevron"], [data-slot="tree-chevron"]) {
     --spacing: calc(0.25rem * var(--glyph-step, 1.25));
   }
   /* The size of a glyph of 16px here, for what must line up with one (`Button edge`). */

@@ -793,7 +793,7 @@
     },
     {
      "file": "src/internal/glyph.tsx",
-     "about": "Shared 24px outline SVG glyph factory for Sigrid icon packs (`SigridIcons`, optional packs such as Lucide).\nEvery glyph draws on a 24x24 viewBox with `currentColor` stroke, reads its stroke weight from `--font-icon-stroke`\nor `--icon-stroke` via `data-glyph=\"\"`, and registers itself so `Button` applies optical padding (`isGlyph`).",
+     "about": "Shared SVG glyph factory for Sigrid icon packs (`SigridIcons`, `Lucide`, `Tabler`, `Hugeicons`, `Phosphor`, `Remix`).\nOutline stroke glyphs draw on a 24x24 viewBox with `currentColor` stroke and read `--font-icon-stroke` / `--icon-stroke`\nvia `data-glyph=\"\"`. Filled-contour glyphs (Phosphor, Remix) render with `fill=\"currentColor\"` and `data-glyph=\"fill\"`\nso touch scaling applies without distorting contour shapes. Every glyph registers itself for `Button` optical padding (`isGlyph`).",
      "also": [
       "Glyph",
       "GlyphProps"
@@ -3607,6 +3607,56 @@
   {
    "import": "@acaprino/sigrid/primitives",
    "files": [
+    {
+     "file": "src/icon-categories.ts",
+     "about": "Theme areas (categories) for Sigrid's semantic icon meanings, shared across every official icon pack,\n`sigrid-catalog`, and the showcase icon navigator. Every `IconName` belongs to exactly one area.",
+     "functions": [
+      {
+       "name": "iconsInCategory",
+       "call": "(category: IconCategory) => IconName[]",
+       "doc": "Every semantic `IconName` belonging to the given theme area."
+      },
+      {
+       "name": "isIconCategory",
+       "call": "(value: unknown) => value is IconCategory",
+       "doc": "True for a value that names an icon theme area (`ICON_CATEGORIES`)."
+      }
+     ],
+     "types": [
+      {
+       "name": "IconCategoryMeta",
+       "doc": "Display labels and bilingual search aliases for each icon theme area.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "\"files\" | \"time\" | \"security\" | \"media\" | \"navigation\" | \"actions\" | \"communication\" | \"finance\" | \"charts\" | \"development\" | \"lifestyle\"",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "labelIt",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "terms",
+         "type": "readonly string[]",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ICON_CATEGORIES",
+      "ICON_CATEGORY_META",
+      "ICON_CATEGORY_OF",
+      "IconCategory"
+     ]
+    },
     {
      "file": "src/icons.tsx",
      "about": "Semantic icon layer (R6). A component asks `Icon` for a meaning such as `settings` or `delete`, and `IconProvider`\nchooses which official 24px outline icon pack draws it (`SIGRID_ICONS` by default, or an optional pack such as\n`LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`). A new meaning is added to `ICON_NAMES` and mapped in every\nofficial pack.\nThe toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware chrome glyphs\n(`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch with the active pack.",
@@ -20854,7 +20904,7 @@
      "functions": [
       {
        "name": "dockTabMenu",
-       "call": "({ panel, group, api }: GetTabContextMenuItemsParams, words: Words[\"dock\"], options?: { popout?: boolean | undefined; }) => ReactContextMenuItemConfig[]",
+       "call": "({ panel, group, api }: GetTabContextMenuItemsParams, words: Words[\"dock\"], options?: { floating?: boolean | undefined; popout?: boolean | undefined; }) => ReactContextMenuItemConfig[]",
        "doc": "The menu of a tab, in the app's words: close it, close the others, close all (the tabs that can be closed); fill the dock with its group or put it back; float it or put its group back in the layout; open it in a window of its own (with `popout`). For an app that adds its own entries to it (`getTabContextMenuItems`)."
       },
       {
