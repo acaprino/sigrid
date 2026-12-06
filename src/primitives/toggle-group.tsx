@@ -31,7 +31,10 @@ export type ToggleGroupProps<Value extends string> = {
   onValueChange: (value: Value) => void
   /** Name of the group for screen readers. */
   "aria-label": string
-  /** The id of the group: a `FieldRow` gives its own, to point its label and its help at the group. */
+  /**
+   * The id a `FieldRow` gives its control. Ark makes it the id of its parts (the group's own is `toggle-group:<id>`), so
+   * the row's label does not name the group: `aria-label` does. Its help or error reach it by `aria-describedby`.
+   */
   id?: string | undefined
   /** The ids of the texts that describe the group (a `FieldRow`'s help or error). */
   "aria-describedby"?: string | undefined

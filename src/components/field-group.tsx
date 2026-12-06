@@ -126,8 +126,9 @@ export type FieldRowProps = {
   error?: React.ReactNode
   /**
    * Optional trailing accessory beside the control (for example a quiet clear button). In the `inline` layout it takes
-   * the place of the control's trailing chevron, so the marks at the end of a group's rows stay in one column: give an
-   * icon button `edge="end"`, so that its glyph stands where the other rows' chevrons stand.
+   * the place of the control's trailing chevron, so the marks at the end of a group's rows stay in one column. In a
+   * `quiet` group give an icon button `edge="end"`, so that its glyph stands where the other rows' chevrons stand; in a
+   * raised group, where the pickers keep their end padding, leave it without `edge`: its glyph is then within 2px of them.
    */
   end?: React.ReactNode
   /**
@@ -274,8 +275,10 @@ function FieldRow({ label, icon, help, error, end, layout = "inline", variant, r
               <span>{label}</span>
               {required ? <span aria-hidden="true" className="text-ink">*</span> : null}
             </label>
-            {/* No gap before `end`: the button's own room is the gap, and its glyph stands in the chevrons' column. */}
-            <div data-slot="field-row-control" className="flex min-w-0 flex-1 items-center justify-end">
+            {/* No gap before `end`: the button's own room is the gap, and its glyph stands in the chevrons' column. A
+                segment group cannot shrink: it is measured as wide as it is, so a line without room for it and the label
+                takes it under the label, at the end, instead of letting it run over the label. */}
+            <div data-slot="field-row-control" className="flex min-w-0 flex-1 items-center justify-end has-[>[data-slot=toggle-group]]:basis-auto">
               {control}
               {hasEnd ? <span data-slot="field-row-end" className="flex shrink-0 items-center">{end}</span> : null}
             </div>

@@ -3,7 +3,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 import { ChipsInput, Combobox, DateField, FieldDefaults, FieldGroup, FieldRow, FormField, InputGroup, SearchableSelect } from '../src/components'
-import { Card, Icon, Input, Select, Textarea } from '../src/primitives'
+import { Card, Icon, Input, Select, SheetBody, Textarea } from '../src/primitives'
 import { surfaceConflicts } from '../src/internal/surfaces'
 
 const OPTIONS = [
@@ -252,3 +252,19 @@ test('InputGroup draws each side from a list of parts: icon buttons, switches an
   expect(document.querySelector('[data-slot=input-group-start]')).toBeNull()
 })
 
+
+describe('SheetBody', () => {
+  test('its ref and its props are the scrolling element, inside a frame that draws the edges', () => {
+    const ref = { current: null as HTMLDivElement | null }
+    render(
+      <SheetBody ref={ref} aria-label="Details">
+        <p>Content</p>
+      </SheetBody>,
+    )
+    const scroller = screen.getByLabelText('Details')
+    expect(ref.current).toBe(scroller)
+    expect(scroller.getAttribute('data-slot')).toBe('sheet-scroll')
+    expect(scroller.parentElement?.getAttribute('data-slot')).toBe('sheet-scroll-frame')
+    expect(scroller.hasAttribute('data-more-above')).toBe(false)
+  })
+})
