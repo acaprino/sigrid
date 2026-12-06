@@ -5523,7 +5523,7 @@
       },
       {
        "name": "SheetBody",
-       "doc": "The part of a side sheet that scrolls, between a `SheetHeader` and a `SheetFooter` that stay still: an item's details, a form longer than the window. It takes the room they leave. Where the content goes on above or below what is seen, a hairline marks that edge, as the centred `Dialog` does under its title and over its buttons: the content is seen to pass under the head and the foot, and is never cut off in the open. It scrolls up and down only (what reaches past its sides, the room of a button standing on the line, is not a sideways scroll) and leaves the room of a focus ring drawn outside its control (2px, offset 2px) at its edges. Its `ref` is the scrolling element: to bring a section into view, scroll it, not the sheet.",
+       "doc": "The part of a side sheet that scrolls, between a `SheetHeader` and a `SheetFooter` that stay still: an item's details, a form longer than the window. It takes the room they leave. Where the content goes on above or below what is seen, a hairline marks that edge, as the centred `Dialog` does under its title and over its buttons: the content is seen to pass under the head and the foot, and is never cut off in the open. The hairlines are as wide as the content, so they line up with the rows' own. It scrolls up and down only, and it keeps 16px of room on each side, past the content, inside the sheet's own padding (put it in a sheet padded at least that much, as `Dialog`'s drawer is): what stands on a row's line there (a button with `edge`, its press fill, its focus ring drawn outside it, 2px at an offset of 2px, its 44px touch area) is drawn whole and is not a sideways scroll. Above and below it keeps the room of that ring. Its `ref` and its props are the scrolling element's: to bring a section into view, scroll it, not the sheet.",
        "passesOn": true
       },
       {
@@ -6174,7 +6174,7 @@
         {
          "name": "id",
          "type": "string",
-         "doc": "The id of the group: a `FieldRow` gives its own, to point its label and its help at the group."
+         "doc": "The id a `FieldRow` gives its control. Ark makes it the id of its parts (the group's own is `toggle-group:<id>`), so the row's label does not name the group: `aria-label` does. Its help or error reach it by `aria-describedby`."
         },
         {
          "name": "aria-describedby",
@@ -8138,7 +8138,7 @@
         {
          "name": "end",
          "type": "React.ReactNode",
-         "doc": "Optional trailing accessory beside the control (for example a quiet clear button). In the `inline` layout it takes the place of the control's trailing chevron, so the marks at the end of a group's rows stay in one column: give an icon button `edge=\"end\"`, so that its glyph stands where the other rows' chevrons stand."
+         "doc": "Optional trailing accessory beside the control (for example a quiet clear button). In the `inline` layout it takes the place of the control's trailing chevron, so the marks at the end of a group's rows stay in one column. In a `quiet` group give an icon button `edge=\"end\"`, so that its glyph stands where the other rows' chevrons stand; in a raised group, where the pickers keep their end padding, leave it without `edge`: its glyph is then within 2px of them."
         },
         {
          "name": "layout",
