@@ -1,7 +1,7 @@
 // Modal dialog and right-side drawer sheet composed from `primitives/dialog` and `primitives/sheet` (Ark UI),
 // with controlled focus return (`onCloseAutoFocus`, `restoreFocusTo`) and the toolkit's motion preference.
 import type * as React from 'react'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useRef, type RefObject } from 'react'
 import {
   Dialog as DialogRoot,
   DialogContent,
@@ -14,7 +14,8 @@ import {
 import { restoreFocus, SHEET_TOASTS_ROOM } from '../internal/overlay'
 import { cn } from '../lib/utils'
 import { usePortalContainer } from '../internal/portal-container'
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '../primitives/sheet'
+import { useScrollEdges } from '../internal/scroll-edges'
+import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '../primitives/sheet'
 
 export type DialogProps = {
   open: boolean
@@ -89,33 +90,6 @@ export function useCloseFocus(open: boolean, onCloseAutoFocus: DialogProps['onCl
 }
 
 /**
- * Whether there is more of a scrolling box above and below what is seen: the hairlines of a window whose message is
- * longer than it, under its title and over its buttons, show that the text goes on.
- */
-function useScrollEdges(open: boolean) {
-  const [edges, setEdges] = useState({ above: false, below: false })
-  const [box, setBox] = useState<HTMLDivElement | null>(null)
-  useLayoutEffect(() => {
-    if (!open || !box) return
-    const read = () => {
-      const above = box.scrollTop > 0
-      const below = box.scrollTop + box.clientHeight < box.scrollHeight - 1
-      setEdges((was) => (was.above === above && was.below === below ? was : { above, below }))
-    }
-    read()
-    box.addEventListener('scroll', read, { passive: true })
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(read)
-    observer?.observe(box)
-    for (const child of Array.from(box.children)) observer?.observe(child)
-    return () => {
-      box.removeEventListener('scroll', read)
-      observer?.disconnect()
-    }
-  }, [open, box])
-  return { edges, ref: setBox }
-}
-
-/**
  * Modal window on a raised surface: a name to change, a profile, confirmations. Built like a window of the system: the
  * title stays at the top with the close button, and the person moves the window by it with the mouse; the buttons stay
  * at the foot; only what is between them, the description and the content, scrolls when it is longer than the window.
@@ -135,8 +109,7 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
           <SheetTitle>{shown.title}</SheetTitle>
           {shown.description ? <SheetDescription>{shown.description}</SheetDescription> : null}
         </SheetHeader>
-        {/* The room of a focus ring drawn outside its control (2px, offset 2px): a scrolling box would cut it off at its edges. */}
-        <div className="relative -m-1 min-h-0 flex-1 overflow-y-auto overscroll-contain p-1">{shown.children}</div>
+        <SheetBody>{shown.children}</SheetBody>
         {shown.footer ? <SheetFooter className="shrink-0 flex-row flex-wrap justify-end p-0">{shown.footer}</SheetFooter> : null}
       </SheetContent>
     </Sheet>

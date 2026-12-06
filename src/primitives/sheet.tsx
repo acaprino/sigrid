@@ -14,6 +14,7 @@ import { useMotionAllowed } from "../internal/motion"
 import { useInteraction } from "../internal/interaction"
 import { BACKDROP, inFloatingOverlay, inTitleBar, inToasts, keepWindowOpen, leaveEscape } from "../internal/overlay"
 import { useMergedRef } from "../lib/refs"
+import { useScrollEdges } from "../internal/scroll-edges"
 import { PresentOverlayPortal } from "../internal/portal"
 
 type SheetSide = "top" | "right" | "bottom" | "left"
@@ -410,6 +411,46 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="sheet-header" className={cn("flex flex-col gap-1.5 p-4", className)} {...props} />
 }
 
+type SheetBodyProps = React.ComponentProps<"div"> & { className?: string | undefined }
+
+/**
+ * The part of a side sheet that scrolls, between a `SheetHeader` and a `SheetFooter` that stay still: an item's details,
+ * a form longer than the window. It takes the room they leave. Where the content goes on above or below what is seen,
+ * a hairline marks that edge, as the centred `Dialog` does under its title and over its buttons: the content is seen to
+ * pass under the head and the foot, and is never cut off in the open. The hairlines are as wide as the content, so they
+ * line up with the rows' own. It scrolls up and down only, and it keeps 16px of room on each side, past the content,
+ * inside the sheet's own padding (put it in a sheet padded at least that much, as `Dialog`'s drawer is): what stands on
+ * a row's line there (a button with `edge`, its press fill, its focus ring drawn outside it, 2px at an offset of 2px,
+ * its 44px touch area) is drawn whole and is not a sideways scroll. Above and below it keeps the room of that ring.
+ * Its `ref` and its props are the scrolling element's: to bring a section into view, scroll it, not the sheet.
+ */
+function SheetBody({ className, ref, ...props }: SheetBodyProps) {
+  const { edges, ref: measure } = useScrollEdges(true)
+  const merged = useMergedRef(measure, ref)
+  return (
+    <div
+      data-slot="sheet-scroll-frame"
+      className={cn(
+        // The frame does not scroll: its hairlines stay on its edges, over the content that passes under them.
+        "relative -mx-4 -my-1 flex min-h-0 flex-1 flex-col",
+        "before:pointer-events-none before:absolute before:inset-x-4 before:top-0 before:z-10 before:h-px before:bg-line before:transition-opacity",
+        "after:pointer-events-none after:absolute after:inset-x-4 after:bottom-0 after:z-10 after:h-px after:bg-line after:transition-opacity",
+        edges.above ? "before:opacity-100" : "before:opacity-0",
+        edges.below ? "after:opacity-100" : "after:opacity-0",
+      )}
+    >
+      <div
+        ref={merged}
+        data-slot="sheet-scroll"
+        data-more-above={edges.above ? "" : undefined}
+        data-more-below={edges.below ? "" : undefined}
+        className={cn("min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4 py-1", className)}
+        {...props}
+      />
+    </div>
+  )
+}
+
 function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="sheet-footer" className={cn("mt-auto flex flex-col gap-2 p-4", className)} {...props} />
 }
@@ -422,4 +463,4 @@ function SheetDescription({ className, ...props }: React.ComponentProps<typeof S
   return <SheetPrimitive.Description data-slot="sheet-description" className={cn("text-sm text-muted-foreground", className)} {...props} />
 }
 
-export { Sheet, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetFooter, SheetTitle, SheetDescription }
+export { Sheet, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetBody, SheetFooter, SheetTitle, SheetDescription }

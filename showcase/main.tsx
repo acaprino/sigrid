@@ -983,11 +983,11 @@ function FormFields() {
               <FieldRow
                 label="Due date"
                 icon={<Icon name="date" />}
-                end={due ? (
-                  <Button variant="ghost" size="icon-xs" aria-label="Clear due date" onClick={() => setDue(null)}>
+                end={
+                  <Button variant="ghost" size="icon-xs" aria-label="Clear due date" disabled={!due} onClick={() => setDue(null)}>
                     <Icon name="close" />
                   </Button>
-                ) : undefined}
+                }
               >
                 <DateField value={due} onChange={setDue} picks={dayPicks()} />
               </FieldRow>
@@ -1005,7 +1005,7 @@ function FormFields() {
                   onValueChange={setRepeat}
                 />
               </FieldRow>
-              <FieldRow label="Priority" icon={<Icon name="focus" />}>
+              <FieldRow label="Priority" icon={<Icon name="flag" />}>
                 <ToggleGroup value={priority} onValueChange={(next) => { if (next) setPriority(next) }} aria-label="Priority">
                   <ToggleGroupItem value="low">Low</ToggleGroupItem>
                   <ToggleGroupItem value="medium">Med</ToggleGroupItem>
@@ -1038,11 +1038,11 @@ function FormFields() {
               <FieldRow
                 label="Due date"
                 icon={<Icon name="date" />}
-                end={due ? (
-                  <Button variant="ghost" size="icon-xs" aria-label="Clear due date" onClick={() => setDue(null)}>
+                end={
+                  <Button variant="ghost" size="icon-xs" edge="end" aria-label="Clear due date" disabled={!due} onClick={() => setDue(null)}>
                     <Icon name="close" />
                   </Button>
-                ) : undefined}
+                }
               >
                 <DateField value={due} onChange={setDue} picks={dayPicks()} />
               </FieldRow>
@@ -1060,13 +1060,21 @@ function FormFields() {
                   onValueChange={setRepeat}
                 />
               </FieldRow>
-              <FieldRow label="Priority" icon={<Icon name="focus" />}>
+              <FieldRow label="Priority" icon={<Icon name="flag" />}>
                 <ToggleGroup value={priority} onValueChange={(next) => { if (next) setPriority(next) }} aria-label="Priority quiet">
                   <ToggleGroupItem value="low">Low</ToggleGroupItem>
                   <ToggleGroupItem value="medium">Med</ToggleGroupItem>
                   <ToggleGroupItem value="high">High</ToggleGroupItem>
                 </ToggleGroup>
               </FieldRow>
+              {/* The less-used fields: a row of the group that opens a run of the group's rows. */}
+              <Disclosure label="More details" summary="location">
+                <FieldGroup variant="quiet">
+                  <FieldRow label="Location" icon={<Icon name="location" />}>
+                    <Input placeholder="No location" />
+                  </FieldRow>
+                </FieldGroup>
+              </Disclosure>
             </FieldGroup>
             <FieldGroup variant="quiet" label="Details (quiet flush)">
               <FieldRow label="Labels" icon={<Icon name="tag" />} layout="stack">

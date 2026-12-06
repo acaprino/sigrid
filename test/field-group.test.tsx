@@ -3,7 +3,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 import { ChipsInput, Combobox, DateField, FieldDefaults, FieldGroup, FieldRow, FormField, InputGroup, SearchableSelect } from '../src/components'
-import { Card, Icon, Input, Select, Textarea } from '../src/primitives'
+import { Card, Icon, Input, Select, SheetBody, Textarea } from '../src/primitives'
 import { surfaceConflicts } from '../src/internal/surfaces'
 
 const OPTIONS = [
@@ -23,6 +23,9 @@ describe('FieldGroup and FieldRow', () => {
         </FieldRow>
         <FieldRow label="Due date" icon={<Icon name="date" />}>
           <DateField value="2026-12-08" onChange={() => {}} />
+        </FieldRow>
+        <FieldRow label="Start date" icon={<Icon name="date" />} end={<button type="button">Clear</button>}>
+          <DateField value="2026-12-01" onChange={() => {}} />
         </FieldRow>
         <FieldRow label="Explicit outline">
           <Input variant="outline" defaultValue="Kept" />
@@ -50,6 +53,8 @@ describe('FieldGroup and FieldRow', () => {
     const due = screen.getByRole('button', { name: 'Due date' })
     expect(due.getAttribute('data-variant')).toBe('quiet')
     expect(due.querySelectorAll('svg').length).toBe(1)
+    // A row whose `end` holds an accessory: the accessory stands where the chevron would, so the picker draws none.
+    expect(screen.getByRole('button', { name: 'Start date' }).querySelectorAll('svg').length).toBe(0)
 
     const explicit = screen.getByRole('textbox', { name: 'Explicit outline' })
     expect(explicit.getAttribute('data-variant')).toBeNull()
@@ -247,3 +252,19 @@ test('InputGroup draws each side from a list of parts: icon buttons, switches an
   expect(document.querySelector('[data-slot=input-group-start]')).toBeNull()
 })
 
+
+describe('SheetBody', () => {
+  test('its ref and its props are the scrolling element, inside a frame that draws the edges', () => {
+    const ref = { current: null as HTMLDivElement | null }
+    render(
+      <SheetBody ref={ref} aria-label="Details">
+        <p>Content</p>
+      </SheetBody>,
+    )
+    const scroller = screen.getByLabelText('Details')
+    expect(ref.current).toBe(scroller)
+    expect(scroller.getAttribute('data-slot')).toBe('sheet-scroll')
+    expect(scroller.parentElement?.getAttribute('data-slot')).toBe('sheet-scroll-frame')
+    expect(scroller.hasAttribute('data-more-above')).toBe(false)
+  })
+})
