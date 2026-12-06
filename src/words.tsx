@@ -120,40 +120,35 @@ export interface Words {
     /** The hint of the divider between two panes (`SplitPane`): how it moves and how it goes back. */
     readonly hint: string
   }
-  /** What a `Workspace` says by itself. */
-  readonly workspace: {
-    /** The name of a pane (a group of tabs), from its place in the workspace: «Pane 2». */
-    readonly pane: (place: number) => string
-    /** The name of the strip of a pane's tabs. */
-    readonly tabs: string
-    /** The name of a tab's close button, and of the action in the menu: «Close Build». */
-    readonly close: (title: string) => string
-    /** The name of the button that adds a tab to a pane. */
-    readonly newTab: string
-    /** Said in a pane that has no tab, when the app gives nothing to show there. */
+  /** What a `Dock` says by itself (its buttons, the menu of a tab, and what it announces to a screen reader). */
+  readonly dock: {
+    /** The name of the region of the dock, when the app gives none. */
+    readonly label: string
+    /** Said in a dock with nothing open, when the app gives nothing to show there. */
     readonly empty: string
-    /** The name of the divider between two panes. */
-    readonly resize: string
-    /** The button of a pane that fills the workspace, and the one that puts it back. */
+    /** The close button of a tab and the entry of its menu: «Close Build»; without a title, «Close». */
+    readonly close: (title?: string) => string
+    /** The entries of a tab's menu that close more than the tab. */
+    readonly closeOthers: string
+    readonly closeAll: string
+    /** The button and the entry that fill the dock with a group, and the ones that put it back. */
     readonly maximize: string
     readonly restore: string
-    /** The entries of a tab's menu. «Split» divides the pane the tab is in and puts the tab in the new one; where it is the pane's only tab it goes to the pane beside it. */
-    readonly moveEarlier: string
-    readonly moveLater: string
-    readonly splitStart: string
-    readonly splitEnd: string
-    readonly splitTop: string
-    readonly splitBottom: string
-    /** Written on the box that shows where a dragged tab will go. */
-    readonly dropHere: string
-    readonly dropStart: string
-    readonly dropEnd: string
-    readonly dropTop: string
-    readonly dropBottom: string
-    /** Said after a tab is moved or split with a key (a polite status). */
-    readonly moved: (title: string, place: number) => string
-    /** Said after a tab is put in another place of its pane with a key. */
-    readonly reordered: (title: string, place: number, total: number) => string
+    /** The button and the entry that lift a group (or a tab) out of the grid into a floating window, and the one that puts a floating group back in the grid. */
+    readonly float: string
+    readonly dock: string
+    /** The button and the entry that open a group (or a tab) in a window of its own. */
+    readonly popout: string
+    /** The button that closes a group with all its tabs. */
+    readonly closeGroup: string
+    /** Said after a change of the layout (a polite status). */
+    readonly opened: (title: string) => string
+    readonly closed: (title: string) => string
+    readonly maximized: (title: string) => string
+    readonly restored: (title: string) => string
+    readonly floated: (title: string) => string
+    readonly docked: (title: string) => string
+    readonly poppedOut: (title: string) => string
   }
   readonly search: {
     readonly clear: string
@@ -233,7 +228,7 @@ export interface Words {
     readonly option: string
     readonly shift: string
     /**
-     * The keys written out by their name (`formatKeys`, the shortcuts in a `Workspace` tab's menu): as on the key, short
+     * The keys written out by their name (`formatKeys`, the shortcuts of a menu): as on the key, short
      * where the key is short («Esc», «Del»). A letter is written as it is, an arrow as its sign.
      */
     readonly space: string
@@ -1011,28 +1006,25 @@ export const DEFAULT_WORDS: Words = {
   splitPane: {
     hint: 'Drag or use the arrow keys to resize · double press to reset',
   },
-  workspace: {
-    pane: (place) => `Pane ${place}`,
-    tabs: 'Tabs',
-    close: (title) => `Close ${title}`,
-    newTab: 'New tab',
-    empty: 'Nothing is open in this pane',
-    resize: 'Resize the panes',
-    maximize: 'Fill the workspace with this pane',
-    restore: 'Put the panes back',
-    moveEarlier: 'Move earlier',
-    moveLater: 'Move later',
-    splitStart: 'Split to the start',
-    splitEnd: 'Split to the end',
-    splitTop: 'Split above',
-    splitBottom: 'Split below',
-    dropHere: 'Move to this pane',
-    dropStart: 'New pane at the start',
-    dropEnd: 'New pane at the end',
-    dropTop: 'New pane above',
-    dropBottom: 'New pane below',
-    moved: (title, place) => `${title} is in pane ${place}`,
-    reordered: (title, place, total) => `${title}: ${place} of ${total}`,
+  dock: {
+    label: 'Panels',
+    empty: 'Nothing is open',
+    close: (title) => (title ? `Close ${title}` : 'Close'),
+    closeOthers: 'Close the others',
+    closeAll: 'Close all',
+    maximize: 'Fill the dock with this group',
+    restore: 'Put the groups back',
+    float: 'Float',
+    dock: 'Put back in the layout',
+    popout: 'Open in a new window',
+    closeGroup: 'Close the group',
+    opened: (title) => `${title} opened`,
+    closed: (title) => `${title} closed`,
+    maximized: (title) => `${title} fills the dock`,
+    restored: (title) => `${title} is back in the layout`,
+    floated: (title) => `${title} floats`,
+    docked: (title) => `${title} is in the layout`,
+    poppedOut: (title) => `${title} is in a new window`,
   },
   search: {
     clear: 'Clear the search',

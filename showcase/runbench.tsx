@@ -4,7 +4,8 @@ import { WordsProvider, colorTheme, focusInvalid } from '../src/index'
 import { Badge, Button, Cell, Cluster, Column, Heading, Icon, Input, Select, Text, ToggleGroup, ToggleGroupItem } from '../src/primitives'
 import { Dialog, FormField, MarkdownBlocks, Note } from '../src/components'
 import { AppShell, ContentSplit, DrawerButton, NavItem, Sidebar, SidebarGroup, ToolbarBrand, ToolbarSpacer, useAppShell } from '../src/layout'
-import { AgentSteering, CommandsProvider, Tree, Workspace, useCommand, type SteeringNote, type SteeringStep, type TreeNode, type WorkspaceNode, type WorkspaceTab } from '../src/assemblies'
+import { AgentSteering, CommandsProvider, Tree, useCommand, type SteeringNote, type SteeringStep, type TreeNode } from '../src/assemblies'
+import { Dock, type DockviewApi, type IDockviewPanelProps } from '../src/dock'
 import { CodeView } from '../src/code'
 import { Terminal, type TerminalHandle } from '../src/terminal'
 import { AppBar, Host, appKeys, type AppProps } from './hosts'
@@ -86,19 +87,34 @@ const SOURCES: Record<Project, Readonly<Record<string, string>>> = {
   },
 }
 
-const WORK_TABS: readonly WorkspaceTab[] = [
-  { id: 'plan', title: 'Plan', icon: 'tasks', closable: false },
-  { id: 'terminal', title: 'Terminal', icon: 'terminal', closable: false },
-  { id: 'files', title: 'Files', icon: 'folder', closable: false },
+type WorkPanel = 'plan' | 'terminal' | 'files'
+const WORK_PANELS: readonly { id: WorkPanel; title: string; icon: 'tasks' | 'terminal' | 'folder' }[] = [
+  { id: 'plan', title: 'Plan', icon: 'tasks' },
+  { id: 'terminal', title: 'Terminal', icon: 'terminal' },
+  { id: 'files', title: 'Files', icon: 'folder' },
 ]
-const DESKTOP_WORKSPACE: WorkspaceNode = {
-  kind: 'split', direction: 'horizontal', weights: [55, 45],
-  children: [
-    { kind: 'tabs', id: 'plan-pane', activeId: 'plan', tabs: WORK_TABS.slice(0, 1) },
-    { kind: 'tabs', id: 'source-pane', activeId: 'terminal', tabs: WORK_TABS.slice(1) },
-  ],
+const addWork = (api: DockviewApi, item: (typeof WORK_PANELS)[number], position?: Parameters<DockviewApi['addPanel']>[0]['position']) =>
+  api.addPanel({ id: item.id, title: item.title, component: 'work', params: { icon: item.icon, closable: false }, position })
+// On a desktop the plan sits beside the terminal and the files; in a drawer, the three are tabs of one group.
+function layDesktop(api: DockviewApi) {
+  addWork(api, WORK_PANELS[0]!)
+  addWork(api, WORK_PANELS[1]!, { referencePanel: 'plan', direction: 'right' })
+  addWork(api, WORK_PANELS[2]!, { referencePanel: 'terminal', direction: 'within' })
+  api.getPanel('terminal')?.api.setActive()
+  api.getPanel('plan')?.api.setActive()
 }
-const COMPACT_WORKSPACE: WorkspaceNode = { kind: 'tabs', id: 'workspace-pane', activeId: 'plan', tabs: WORK_TABS }
+function layCompact(api: DockviewApi) {
+  for (const item of WORK_PANELS) addWork(api, item)
+  api.getPanel('plan')?.api.setActive()
+}
+
+/** What a panel of the session draws: the session's, read where Dockview puts the panel. */
+const SessionPanels = React.createContext<(id: WorkPanel) => React.ReactNode>(() => null)
+function WorkPanelBody({ api }: IDockviewPanelProps) {
+  const draw = React.useContext(SessionPanels)
+  return draw(api.id as WorkPanel)
+}
+const WORK_COMPONENTS = { work: WorkPanelBody }
 
 function ProjectFiles({ project }: { project: Project }) {
   const sources = SOURCES[project]
@@ -239,11 +255,13 @@ function RunPlan({ session, animated, update, nextId }: { session: Session; anim
   )
 }
 
-function SessionWorkspace({ session, animated, update, nextId }: React.ComponentProps<typeof RunPlan>) {
+function SessionDock({ session, animated, update, nextId }: React.ComponentProps<typeof RunPlan>) {
   const compact = useAppShell().sidebar === 'drawer'
-  const [desktopTree, setDesktopTree] = React.useState(DESKTOP_WORKSPACE)
-  const [compactTree, setCompactTree] = React.useState(COMPACT_WORKSPACE)
-  const [maximized, setMaximized] = React.useState<string | null>(null)
+  const draw = (id: WorkPanel): React.ReactNode => {
+    if (id === 'plan') return <RunPlan session={session} animated={animated} update={update} nextId={nextId} />
+    if (id === 'terminal') return <SessionTerminal key={session.id} session={session} />
+    return <ProjectFiles key={session.project} project={session.project} />
+  }
   return (
     <Column fill>
       <Column pad="md" gap="xs">
@@ -254,19 +272,18 @@ function SessionWorkspace({ session, animated, update, nextId }: React.Component
         <Text as="p" variant="note" mono>{session.project}</Text>
       </Column>
       <Cell grow>
-        <Workspace
-          tree={compact ? compactTree : desktopTree}
-          onChange={compact ? setCompactTree : setDesktopTree}
-          label="Session workspace"
-          animated={animated}
-          maximizedId={compact ? null : maximized}
-          onMaximizedChange={compact ? undefined : setMaximized}
-          renderTab={(tab) => {
-            if (tab.id === 'plan') return <RunPlan session={session} animated={animated} update={update} nextId={nextId} />
-            if (tab.id === 'terminal') return <SessionTerminal key={session.id} session={session} />
-            return <ProjectFiles key={session.project} project={session.project} />
-          }}
-        />
+        <SessionPanels.Provider value={draw}>
+          <Dock
+            // A drawer and a desktop each lay the panels out their own way: the dock is made again when one becomes the other.
+            key={compact ? 'compact' : 'desktop'}
+            label="Session panels"
+            animated={animated}
+            components={WORK_COMPONENTS}
+            defaultLayout={compact ? layCompact : layDesktop}
+            groupActions={compact ? false : ['maximize']}
+            disableFloatingGroups={compact}
+          />
+        </SessionPanels.Provider>
       </Cell>
     </Column>
   )
@@ -380,7 +397,7 @@ function RunbenchApp({ animated, density, look }: Pick<AppProps, 'animated' | 'd
         }
         footer={<Text>Local simulation</Text>}
       >
-        <SessionWorkspace session={session} animated={animated} update={update} nextId={nextId} />
+        <SessionDock session={session} animated={animated} update={update} nextId={nextId} />
         <NewSession key={dialogSession} open={adding} onOpenChange={setAdding} defaultProject={session.project} onStart={start} animated={animated} />
       </AppShell>
     </Host>

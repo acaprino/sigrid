@@ -59,7 +59,7 @@ import { DialogClose, DialogContent, DialogRoot, DialogTitle, DialogTrigger } fr
 import { Grid, Picture } from '../src/primitives'
 import { SearchableSelect } from '../src/components'
 import { ArticleSample } from './reading'
-import { Workspaces } from './workspace'
+import { Docks } from './dock'
 import { HoverFollow, PopoverAnchor, type DialogWidth, type SheetWidth } from '../src/primitives'
 import { APP_SHELL_STEPS, ContentSplit, SplitPane } from '../src/layout'
 import { VirtualList } from '../src/virtual'
@@ -5026,7 +5026,7 @@ function ShowcaseShell({
   const [scheme, setScheme] = React.useState<ThemeScheme>(initialScheme)
   const [density, setDensity] = React.useState<DensityId>(initialDensity)
   const { view, id, revision, go: visit } = useShowcaseNav(params)
-  // `?shape=sharp|soft|round`: how round the corners are (a parameter of the theme).
+  // `?shape=square|sharp|soft|round`: how round the corners are (a parameter of the theme).
   const [shape, setShape] = React.useState<ThemeShape>(isThemeShape(params.get('shape')) ? (params.get('shape') as ThemeShape) : DEFAULT_SHAPE)
   // `?keys=boxed` and `?controls=strong`: the two looks a theme asks for by name, off unless asked (`ThemeDef.keys`, `ThemeDef.controls`).
   const [boxedKeys, setBoxedKeys] = React.useState(params.get('keys') === 'boxed')
@@ -5256,7 +5256,7 @@ function ShowcaseShell({
     schedule: <Schedules animated={animated} />,
     'rich-text': <RichTexts />,
     graph: <Graphs />,
-    workspace: <Workspaces animated={animated} />,
+    dock: <Docks animated={animated} />,
     terminal: <Terminals />,
     code: <CodeViews />,
     'motion-navigation': <MotionNavigation animated={animated} />,

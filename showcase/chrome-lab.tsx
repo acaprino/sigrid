@@ -1,6 +1,6 @@
 // A trial page for a classic desktop program: a menu bar and a labelled toolbar drawn from the registry of commands, a
-// status bar in cells, and a workspace of panels the person arranges (a tree, tables, a chart, a feed, figures), each
-// opened and closed from the View menu, with a detail beside them. `?look=classic` (the default) is the dense chrome; `?look=plain` is the same
+// status bar in cells, and a dock of panels the person arranges (a tree, tables, a chart, a feed, figures), each
+// opened and closed from the View menu, with a detail beside them; the layout is kept between visits. `?look=classic` (the default) is the dense chrome; `?look=plain` is the same
 // app with the toolkit's usual bar, to compare. `?scheme=light|dark`, `?env=prod` for the cell that must not be missed.
 import './run.css'
 import * as React from 'react'
@@ -11,7 +11,9 @@ import { DataTable, type DataColumn } from '../src/table'
 import { AppShell, Inspector, StatusBar, StatusCell, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer, WindowControls } from '../src/layout'
 import { ConfirmButton, DescriptionList, Disclosure, Empty, ItemList, ItemRow, Metric, Steps, type StepItem } from '../src/components'
 import { LineChart } from '../src/chart'
-import { CommandMenubar, CommandToolbarItems, CommandsProvider, KeyHints, Tree, Workspace, addWorkspaceTab, closeWorkspaceTab, findWorkspaceTab, useCommand, useSchemeCommands, workspaceGroups, type CommandMenu, type CommandToolbarNode, type TreeNode, type WorkspaceNode, type WorkspaceTab } from '../src/assemblies'
+import { CommandMenubar, CommandToolbarItems, CommandsProvider, KeyHints, Tree, useCommand, useSchemeCommands, type CommandMenu, type CommandToolbarNode, type TreeNode } from '../src/assemblies'
+import { Dock, DockTab, type DockviewApi, type IDockviewPanelHeaderProps, type IDockviewPanelProps } from '../src/dock'
+import type { IconName } from '../src/icons'
 
 const params = new URLSearchParams(location.search)
 const classic = params.get('look') !== 'plain'
@@ -90,45 +92,62 @@ const FEED = [
 ] as const
 
 type PanelId = 'regions' | 'services' | 'incidents' | 'jobs' | 'latency' | 'feed' | 'figures'
-const PANELS: Record<PanelId, WorkspaceTab & { home: string; short: string; keys?: string }> = {
-  regions: { id: 'regions', title: 'Regions', short: 'Regions', icon: 'structure', home: 'nav', keys: 'Ctrl+1' },
-  services: { id: 'services', title: 'Services', short: 'Services', icon: 'service', home: 'main', keys: 'Ctrl+2' },
-  incidents: { id: 'incidents', title: 'Incidents', short: 'Incidents', icon: 'alert', home: 'main', keys: 'Ctrl+3' },
-  jobs: { id: 'jobs', title: 'Jobs', short: 'Jobs', icon: 'tasks', home: 'main' },
-  latency: { id: 'latency', title: 'Latency', short: 'Latency', icon: 'stats', home: 'chart' },
-  feed: { id: 'feed', title: 'Live feed', short: 'Feed', icon: 'feed', home: 'side' },
-  figures: { id: 'figures', title: 'Figures', short: 'Figures', icon: 'calculator', home: 'figures' },
+// `near`: the panels whose group a panel joins when it is opened again, the first one open.
+const PANELS: Record<PanelId, { title: string; short: string; icon: IconName; near: readonly PanelId[]; keys?: string }> = {
+  regions: { title: 'Regions', short: 'Regions', icon: 'structure', near: [], keys: 'Ctrl+1' },
+  services: { title: 'Services', short: 'Services', icon: 'service', near: ['incidents', 'jobs'], keys: 'Ctrl+2' },
+  incidents: { title: 'Incidents', short: 'Incidents', icon: 'alert', near: ['services', 'jobs'], keys: 'Ctrl+3' },
+  jobs: { title: 'Jobs', short: 'Jobs', icon: 'tasks', near: ['services', 'incidents'] },
+  latency: { title: 'Latency', short: 'Latency', icon: 'stats', near: [] },
+  feed: { title: 'Live feed', short: 'Feed', icon: 'feed', near: ['figures'] },
+  figures: { title: 'Figures', short: 'Figures', icon: 'calculator', near: ['feed'] },
 }
 const PANEL_IDS = Object.keys(PANELS) as PanelId[]
-const tab = (id: PanelId): WorkspaceTab => ({ id, title: PANELS[id].title, icon: PANELS[id].icon })
+const isPanelId = (id: string): id is PanelId => Object.prototype.hasOwnProperty.call(PANELS, id)
+const LAYOUT_KEY = 'chrome-lab.layout'
+
+/** Opens a panel where it lives: in the group of a panel near it, or at the side of the layout. */
+function openPanel(api: DockviewApi, id: PanelId, position?: Parameters<DockviewApi['addPanel']>[0]['position']) {
+  const near = PANELS[id].near.find((other) => api.getPanel(other))
+  api.addPanel({ id, title: PANELS[id].title, component: 'panel', params: { icon: PANELS[id].icon }, position: position ?? (near ? { referencePanel: near, direction: 'within' } : undefined) })
+}
 
 // The layout a new person gets, and the one Reset layout gives back.
-const START: WorkspaceNode = {
-  kind: 'split',
-  direction: 'horizontal',
-  weights: [0.17, 0.57, 0.26],
-  children: [
-    { kind: 'tabs', id: 'nav', tabs: [tab('regions')], activeId: 'regions' },
-    {
-      kind: 'split',
-      direction: 'vertical',
-      weights: [0.56, 0.44],
-      children: [
-        { kind: 'tabs', id: 'main', tabs: [tab('services'), tab('incidents'), tab('jobs')], activeId: 'services' },
-        { kind: 'tabs', id: 'chart', tabs: [tab('latency')], activeId: 'latency' },
-      ],
-    },
-    {
-      kind: 'split',
-      direction: 'vertical',
-      weights: [0.56, 0.44],
-      children: [
-        { kind: 'tabs', id: 'side', tabs: [tab('feed')], activeId: 'feed' },
-        { kind: 'tabs', id: 'figures', tabs: [tab('figures')], activeId: 'figures' },
-      ],
-    },
-  ],
+function lay(api: DockviewApi) {
+  openPanel(api, 'regions')
+  openPanel(api, 'services', { referencePanel: 'regions', direction: 'right' })
+  openPanel(api, 'incidents')
+  openPanel(api, 'jobs')
+  openPanel(api, 'feed', { referencePanel: 'services', direction: 'right' })
+  openPanel(api, 'latency', { referencePanel: 'services', direction: 'below' })
+  openPanel(api, 'figures', { referencePanel: 'feed', direction: 'below' })
+  api.getPanel('regions')?.group.api.setSize({ width: 220 })
+  api.getPanel('feed')?.group.api.setSize({ width: 320 })
+  api.getPanel('services')?.api.setActive()
 }
+
+function savedLayout(): unknown {
+  try {
+    return JSON.parse(localStorage.getItem(LAYOUT_KEY) ?? 'null') ?? undefined
+  } catch {
+    return undefined
+  }
+}
+
+/** What the panels draw and count: the app's state, read by each panel and tab where Dockview puts it. */
+const LabPanels = React.createContext<{ draw: (id: PanelId) => React.ReactNode; counts: Partial<Record<PanelId, number>> }>({ draw: () => null, counts: {} })
+
+function LabPanel({ api }: IDockviewPanelProps) {
+  const { draw } = React.useContext(LabPanels)
+  return isPanelId(api.id) ? draw(api.id) : null
+}
+
+function LabTab(props: IDockviewPanelHeaderProps) {
+  const { counts } = React.useContext(LabPanels)
+  return <DockTab {...props} count={isPanelId(props.api.id) ? counts[props.api.id] : undefined} />
+}
+
+const COMPONENTS = { panel: LabPanel }
 
 const MENUS: readonly CommandMenu[] = [
   { id: 'file', label: 'File', items: [{ kind: 'command', id: 'file.export' }, { kind: 'separator' }, { kind: 'command', id: 'file.signOut' }] },
@@ -161,13 +180,14 @@ const TOOLS: readonly CommandToolbarNode[] = [
 /** One command for each panel: on while the panel is in the layout, and a press opens it where it lives or closes it. */
 function PanelCommand({ id, open, onToggle }: { id: PanelId; open: boolean; onToggle: (id: PanelId) => void }) {
   const panel = PANELS[id]
-  useCommand({ id: `view.panel.${id}`, label: panel.title, group: 'Panels', keys: panel.keys, icon: <Icon name={panel.icon ?? 'layout'} />, checked: open, run: () => onToggle(id) })
+  useCommand({ id: `view.panel.${id}`, label: panel.title, group: 'Panels', keys: panel.keys, icon: <Icon name={panel.icon} />, checked: open, run: () => onToggle(id) })
   return null
 }
 
 function Lab() {
-  const [tree, setTree] = React.useState<WorkspaceNode>(START)
-  const [maximized, setMaximized] = React.useState<string | null>(null)
+  const [dock, setDock] = React.useState<DockviewApi | null>(null)
+  const [open, setOpen] = React.useState<ReadonlySet<string>>(new Set())
+  const [kept] = React.useState(savedLayout)
   const [failing, setFailing] = React.useState(false)
   const [muted, setMuted] = React.useState(false)
   const [connected, setConnected] = React.useState(params.get('link') !== 'down')
@@ -182,25 +202,28 @@ function Lab() {
   const shown = failing ? SERVICES.filter((service) => service.state !== 'Running') : SERVICES
   const service = SERVICES.find((item) => item.name === chosen)
   const counts: Partial<Record<PanelId, number>> = { services: shown.length, incidents: INCIDENTS.length }
-  // The numbers are the app's, not the layout's: they are put on the tabs as the tree is drawn.
-  const counted = React.useMemo(() => {
-    const withCounts = (node: WorkspaceNode): WorkspaceNode => (node.kind === 'split' ? { ...node, children: node.children.map(withCounts) } : { ...node, tabs: node.tabs.map((item) => ({ ...item, count: counts[item.id as PanelId] })) })
-    return withCounts(tree)
-  }, [tree, shown.length])
 
-  const togglePanel = (id: PanelId) =>
-    setTree((now) => {
-      if (findWorkspaceTab(now, id)) return closeWorkspaceTab(now, id)
-      const groups = workspaceGroups(now)
-      const home = groups.find((group) => group.id === PANELS[id].home) ?? groups[0]!
-      return addWorkspaceTab(now, home.id, tab(id))
-    })
+  // Which panels are open, for the checks of the View menu: read from the dock at every panel added or closed.
+  React.useEffect(() => {
+    if (!dock) return
+    const read = () => setOpen(new Set(dock.panels.map((item) => item.id)))
+    read()
+    const subscriptions = [dock.onDidAddPanel(read), dock.onDidRemovePanel(read), dock.onDidLayoutFromJSON(read)]
+    return () => subscriptions.forEach((subscription) => subscription.dispose())
+  }, [dock])
+
+  const togglePanel = (id: PanelId) => {
+    if (!dock) return
+    const there = dock.getPanel(id)
+    if (there) there.api.close()
+    else openPanel(dock, id)
+  }
 
   useCommand({ id: 'file.export', label: 'Export as CSV', group: 'File', keys: 'Ctrl+E', icon: <Icon name="download" />, run: () => {} })
   useCommand({ id: 'file.signOut', label: 'Sign out', group: 'File', icon: <Icon name="signOut" />, run: () => {} })
   useCommand({ id: 'view.failing', label: 'Only failing services', group: 'View', keys: 'Ctrl+Shift+F', icon: <Icon name="filter" />, checked: failing, run: () => setFailing((on) => !on) })
   // The way back from any layout: it is in the menu, outside the panels, so it is there when every panel is closed.
-  useCommand({ id: 'view.resetLayout', label: 'Reset layout', group: 'View', icon: <Icon name="layout" />, run: () => { setTree(START); setMaximized(null) } })
+  useCommand({ id: 'view.resetLayout', label: 'Reset layout', group: 'View', icon: <Icon name="layout" />, run: () => { if (dock) { dock.clear(); lay(dock) } } })
   useCommand({ id: 'tools.mute', label: 'Mute alerts', group: 'Tools', keys: 'Ctrl+M', icon: <Icon name="notifications" />, checked: muted, run: () => setMuted((on) => !on) })
   useCommand({ id: 'tools.refresh', label: 'Refresh now', group: 'Tools', keys: 'F5', icon: <Icon name="refresh" />, run: () => {} })
   // Can be done only while the link is down: dimmed in the menu, in the bar and in the palette alike.
@@ -208,8 +231,8 @@ function Lab() {
   useCommand({ id: 'service.disconnect', label: 'Disconnect', group: 'Service', icon: <Icon name="offline" />, when: connected, run: () => setConnected(false) })
   useCommand({ id: 'help.about', label: 'About', group: 'Help', icon: <Icon name="help" />, run: () => {} })
 
-  const panel = (id: string): React.ReactNode => {
-    switch (id as PanelId) {
+  const panel = (id: PanelId): React.ReactNode => {
+    switch (id) {
       case 'regions':
         return <Tree aria-label="Regions and services" nodes={REGIONS} defaultExpanded={['eu-west-1', 'eu-south-1']} selected={chosen} onSelect={(picked, node) => { if (!node.children) setChosen(picked) }} fill />
       case 'services':
@@ -265,7 +288,7 @@ function Lab() {
   return (
     <AppShell
       desktop
-      contentLabel="Workspace"
+      contentLabel="Panels"
       className="h-full"
       titleBar={titleBar}
       tabs={classic ? (
@@ -338,9 +361,19 @@ function Lab() {
       )}
     >
       {PANEL_IDS.map((id) => (
-        <PanelCommand key={id} id={id} open={findWorkspaceTab(tree, id) !== null} onToggle={togglePanel} />
+        <PanelCommand key={id} id={id} open={open.has(id)} onToggle={togglePanel} />
       ))}
-      <Workspace tree={counted} onChange={setTree} label="Panels" maximizedId={maximized} onMaximizedChange={setMaximized} renderTab={(item) => panel(item.id)} />
+      <LabPanels.Provider value={{ draw: panel, counts }}>
+        <Dock
+          label="Panels"
+          components={COMPONENTS}
+          defaultTabComponent={LabTab}
+          layout={kept}
+          defaultLayout={lay}
+          onLayoutChange={(layout) => localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout))}
+          onReady={setDock}
+        />
+      </LabPanels.Provider>
     </AppShell>
   )
 }
