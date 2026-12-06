@@ -266,5 +266,7 @@ describe('SheetBody', () => {
     expect(scroller.getAttribute('data-slot')).toBe('sheet-scroll')
     expect(scroller.parentElement?.getAttribute('data-slot')).toBe('sheet-scroll-frame')
     expect(scroller.hasAttribute('data-more-above')).toBe(false)
+    // A containing block, so what is only for screen readers (absolute, 1px) stays inside what scrolls.
+    expect(scroller.classList.contains('relative')).toBe(true)
   })
 })

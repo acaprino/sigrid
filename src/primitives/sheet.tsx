@@ -444,7 +444,7 @@ function SheetBody({ className, ref, ...props }: SheetBodyProps) {
         data-slot="sheet-scroll"
         data-more-above={edges.above ? "" : undefined}
         data-more-below={edges.below ? "" : undefined}
-        className={cn("min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4 py-1", className)}
+        className={cn("relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4 py-1", className)}
         {...props}
       />
     </div>
