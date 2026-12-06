@@ -57,6 +57,13 @@ export type ItemListProps = {
    * what left before the rows below rise. Default `280`; pass `0` to collapse right after fade. Ignored when motion is off.
    */
   exitHoldMs?: number | undefined
+  /**
+   * The words of the rows start on the line of what is around the list (a heading, a field, a paragraph), and the
+   * fill of a row under the pointer or chosen reaches 12px past them at each side: for a list set straight in a page
+   * or a column, as on a phone. Absent: the rows are as wide as the list and their words 12px inside it, as in a
+   * sidebar or a card, whose edge the fill must not cross.
+   */
+  flush?: boolean | undefined
   className?: string | undefined
   children?: React.ReactNode
 }
@@ -275,7 +282,7 @@ class ItemListRows extends React.Component<ItemListRowsProps, never, Map<string,
   }
 }
 
-function ItemList({ animated, exitHoldMs = DEFAULT_EXIT_HOLD_MS, className, children, ...props }: ItemListProps) {
+function ItemList({ animated, exitHoldMs = DEFAULT_EXIT_HOLD_MS, flush = false, className, children, ...props }: ItemListProps) {
   // The same answer `HoverFollow` gets: the rows give up their own hover fill only while it draws the shared one.
   const followed = useMotion(animated) !== null
   const allowed = useMotionAllowed(animated)
@@ -388,7 +395,7 @@ function ItemList({ animated, exitHoldMs = DEFAULT_EXIT_HOLD_MS, className, chil
   })
 
   return (
-    <ul ref={setList} role="list" data-slot="item-list" data-entering={(allowed && shown) || undefined} {...props} className={cn("flex flex-col gap-0.5", className)}>
+    <ul ref={setList} role="list" data-slot="item-list" data-entering={(allowed && shown) || undefined} {...props} data-flush={flush || undefined} className={cn("flex flex-col gap-0.5", flush && "-mx-3", className)}>
       <ExitDirectionContext.Provider value={exitDirection}>
         <FollowedContext.Provider value={followed}>
           <ItemListRows list={list} entries={keyed === null ? null : nextEntries} exitHoldMs={exitHoldMs} finishExit={finishExit}>

@@ -27,6 +27,7 @@ export { Popover, PopoverAnchor, PopoverContent, PopoverDescription, PopoverHead
 export { Progress, ProgressRing, ProgressSegments, type ProgressProps, type ProgressRingProps } from './primitives/progress'
 export { RadioGroup, RadioGroupItem, type RadioGroupItemProps, type RadioGroupProps } from './primitives/radio-group'
 export { Select, type SelectGroup, type SelectOption, type SelectProps } from './primitives/select'
+export { Picture, safePicture, type PictureProps } from './primitives/picture'
 export { Separator, type SeparatorProps } from './primitives/separator'
 export { Loading, Skeleton, type LoadingProps, type SkeletonProps } from './primitives/skeleton'
 export { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from './primitives/sheet'

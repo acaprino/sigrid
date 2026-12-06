@@ -29,15 +29,24 @@ change that. It makes it stricter, because there is room for one thing.
    hint will explain it.
 5. **Undo, do not ask.** A finger slips. An action that can be taken back is done at once, and the notice that says so
    carries Undo (R12). Only what cannot be undone asks first.
-6. **Nothing shrinks.** The text sizes are the ones of the wide window, a field steps up to 16px on a coarse pointer so
-   iOS WKWebView and Safari never zoom on focus, and every control and row is at least 44px at every density.
+6. **What is read grows, nothing shrinks.** With a finger the text of a row, a button, a menu and a paragraph steps up
+   from 14px to 16px, and the line under a title from 13px to 14px: a phone is held further than a mouse is worked,
+   and a row at 14px reads as a desktop page made small. Labels, counts, the words of the tabs and the titles keep
+   their size. So does the text inside a card of a feed: a card is glanced at among others, and at 16px it holds
+   half as much and looks swollen. A field is 16px too, so iOS WKWebView and Safari never zoom on focus, and every control and row is at
+   least 44px at every density.
 7. **Controls stay where they are.** A control that is on every page, or in every state of a page, never changes place:
    the bar at the foot and its plus, the tools of the bar at the head, a two-state switch (it stays where it is in both
    states), the checkbox and the menu of a row. A tool that one view lacks leaves its place empty; it does not shift the
    others. An eye that is easily pulled away learns where a control is once; a control that jumps when it is pressed
    distracts and frustrates. The height a screen is laid out to is the host's, measured, never a guess (below,
    «Heights and orientation»).
-8. **Direct, physical, native (the five tests).** A Tauri mobile or desktop app must pass five everyday tests by
+8. **One thing is the largest.** A screen has one protagonist: the figure or the title it is about (what is left of a
+   budget, a balance, the task in hand). It is drawn at the display size, 40px, at the head of the screen, with nothing
+   beside it; everything else stays at the sizes of a row. Parts that are each correct and all the same size leave the
+   eye nowhere to stop, and a phone shows so few of them at once that this is felt at the first glance. The solid
+   button says what to *do* (R3); the protagonist says what to *look at*. One of each.
+9. **Direct, physical, native (the five tests).** A Tauri mobile or desktop app must pass five everyday tests by
    default: (1) **Swipe back**: dragging from the leading edge in `NavPages` (or sideways in `SheetPile`) follows the
    thumb 1:1 and settles on a calm spring if you change your mind. (2) **Active tab**: tapping the already-active tab
    scrolls the current view smoothly back to the top. (3) **Sheet**: pulling a sheet down halfway and letting go settles
@@ -53,7 +62,7 @@ change that. It makes it stricter, because there is room for one thing.
 | Name | Media query | In code | Decides |
 |---|---|---|---|
 | Narrow | `(width < 860px)` | `NARROW`, `useMedia(NARROW)`, the `md` breakpoint | The place of the notices, drawer fallback outside a frame |
-| Coarse | `(pointer: coarse)` | `COARSE`, `useMedia(COARSE)`, the `pointer-coarse:` variant | The 44px sizes and 16px fields (no iOS zoom), on a tablet too |
+| Coarse | `(pointer: coarse)` | `COARSE`, `useMedia(COARSE)`, the `pointer-coarse:` variant | The 44px sizes, the 16px text and fields (no iOS zoom), on a tablet too |
 | Phone | both | `usePhone()`, `max-md:pointer-coarse:` | The hidden key hints, pickers as bottom sheets |
 | Short | `(height < 500px)` | `SHORT`, `useMedia(SHORT)`, the `short:` variant | A phone lying down, a window shrunk in height: the bottom bar is 44px, a view's word goes beside its icon |
 
@@ -66,14 +75,21 @@ height is what the person sees (`--app-height`), measured by the frame itself: s
 | What | On a phone | Where |
 |---|---|---|
 | Controls and rows | At least 44px tall with a coarse pointer, at every density. A density that asks for more gets more | `--touch-target`, `TOUCH_TARGET`, `theme.css` |
+| Text | With a coarse pointer the two sizes that are read step up: `text-sm` from 14px to 16px/24px (rows, buttons, menus, paragraphs) and `text-xs` from 13px to 14px/20px (the line under a title). `text-2xs` (labels, counts, the words of the tabs) and the titles stay. The tokens change, so every part follows and an app writes nothing | `theme.css`, «The text of a finger» |
 | Fields | 44px tall and 16px text with a coarse pointer (`FIELD_HEIGHT`, `pointer-coarse:text-base`), so heights stay uniform and iOS WKWebView/Safari never zooms on focus while desktop windows keep 14px | `FIELD_HEIGHT`, `FIELD_TEXT`, `Input`, `Textarea`, `Select`, `SearchableSelect`, `Combobox`, `ChipsInput`, `CommandPalette`, `RichTextField`, date fields |
 | Press | Instant touchdown response on every control and row using opaque pressed tokens (`accent-active`, `accent-mark-active`, `destructive-active`), `touch-action: manipulation` and `-webkit-touch-callout: none` | `theme.css`, `theme-engine.ts`, all primitives/components/layout/assemblies |
 | Edge swipe | `NavPages` leading-edge swipe and `SheetPile` swipe track the finger 1:1, fire a `detent` at threshold, and settle smoothly on the calm spring if cancelled | `NavPages`, `SheetPile`, `useSwipePages`, `ItemRow swipe` |
 | Active tab | Tapping the already-active tab calls `onReselect` and scrolls the active content view back to the top, smoothly when motion is on | `AppShell`, `BottomTabs`, `ToolbarTabs`, `PillBar` |
 | Key hints | Hidden: `Kbd`, the shortcuts of a menu and of the command palette (R5); the key beside a toast's «Undo» too, on a phone that also has a pen | `max-md:pointer-coarse:hidden`; the toast's `pointer-fine:inline md:any-pointer-fine:inline` |
 | Sidebar | A drawer when the frame is under 620px (outside a frame, when the screen is under 860px). A swipe towards its edge closes it | `Sidebar`, `APP_SHELL_STEPS.rail` |
-| Inspector | Under 1000px a panel over the end of the content, three quarters of the frame wide, not modal: a press outside it does not close it (the list beside it is still chosen from), a swipe towards its edge and its button do, and Esc with the focus in it (not on a field that holds text; with the focus elsewhere Esc is the field's or the app's command, and the panel stays). It opens without taking the focus, and closed with the focus in it gives it back to where it was | `Inspector`, `APP_SHELL_STEPS.inspector` |
+| Inspector | Under 620px, where the sidebar is a drawer, a page: it covers the frame, with the way back at the start of its head and its `footer` buttons sharing the width. From 620px to 1000px a panel over the end of the content, three quarters of the frame wide, not modal: a press outside it does not close it (the list beside it is still chosen from), a swipe towards its edge and its button do, and Esc with the focus in it (not on a field that holds text; with the focus elsewhere Esc is the field's or the app's command, and the panel stays). It opens without taking the focus, and closed with the focus in it gives it back to where it was | `Inspector`, `APP_SHELL_STEPS.inspector` |
 | Toolbar | Under 448px of its own width a button keeps its icon and drops its word, and a search field is its magnifier; wider, the words also go while the tools do not fit. Under 256px the app's name goes. The buttons never go (with `wrap` they go on to a second row) | `Toolbar` |
+| Actions at the foot | Under 620px the buttons of `AppShell`'s `actions` and of an `Inspector`'s `footer` share the width of the frame, the solid one last | `AppShell`, `Inspector` |
+| A card of a feed | Its picture runs to its edges (`media`, over the rest or at the start for the whole height), its head is drawn by the card (`title` 16px semibold, `description` 12px, `end`), its text keeps the sizes of a pointer (14px, 13px), and with `onClick` or `href` the whole card is one press named by its title | `Card`, `Picture` |
+| The ground of a feed | `ground="quiet"` puts the content on the sunken ground, where raised cards stand out by their fill | `AppShell` |
+| The head of a screen | Where the frame is narrow the screen begins with its own name: an `h1` of 24px, semibold at least, a quiet line under it, one or two actions at the end of the title's line, and under them what belongs to the whole screen. No mark of the app, no breadcrumb and no hairline; it is the frame's title bar for F6 | `PageHead` |
+| The days of a week | Seven pills share the width in equal parts (45px each at 390px, 36px at 320px) and are 44px tall at least: the short name of the day (13px semibold) and a figure of that day under it (12px, five characters at most). The chosen day is filled in the primary colour, today carries a dot. Its text keeps these sizes with a finger | `DayStrip` |
+| Views at the foot | The icon of a tab is 20px over its 12px word (16px beside it on a short window) | `BottomTabs`, `ToolbarTab` |
 | Sheets | Real grabber handle (`touch-action: none`), 1:1 drag follow, calm spring settle on release without jumping, live backdrop progress fade, optional `snapPoints`, and `calc(var(--app-height) * 0.85)` cap | `Sheet`, `theme.css` |
 | Pickers | A full-width sheet at the foot of the screen, 85% of `--app-height` at most, with backdrop dismissal and room for the home indicator | `Select`, `SearchableSelect`, `DateField`, `DateRangeField`, `DateTimeField` |
 | Dialog | As wide as the screen less 16px at each side | `Dialog` |
@@ -92,11 +108,12 @@ Measured on a phone 390px wide, at normal density (the showcase, in the browser'
 | Part | Height |
 |---|---|
 | Title bar | 60px (a 44px control and 8px above and below) |
-| Bottom bar | 49px (48px and its line); the label of a tab is 12px, under a 16px icon |
+| Bottom bar | 53px (52px and its line); the label of a tab is 12px, under a 20px icon |
 | A row of one line | 44px |
-| A row of two lines | 50px (14px title, 13px line under it) |
+| A row of two lines | 56px (16px title, 14px line under it) |
 | A button, a field, a segment | 44px; the text of a field is 16px |
 | Status strip (`footer`) | 44px |
+| The protagonist (`ProgressRing size="lg"`, `Metric size="lg"`) | A 40px figure; the ring is 160px across |
 
 The least width the layouts are made for is 320px (`DESIGN.md`, `x-zsd.layout.viewport-min`).
 
@@ -149,16 +166,97 @@ The bar at the head:
   the app's own is the `back` icon with the name of the place it returns to («‹ Today»), never the arrow alone;
   `NavPages` draws its own way back, with the name in its trail and in the button's label.
 
+The protagonist:
+
+- Name it before laying the screen out: the one thing the person opens this screen to see. A count of what is left, a
+  balance, a total, the name of the thing in hand. If two things compete, the screen is two screens, or one of them is
+  a supporting fact.
+- Draw it with the part made for it. A figure with a target is a `ProgressRing size="lg"`: the figure inside the ring
+  at 40px, what it is under it (`caption`). A figure alone is a `Metric size="lg"`, on the page itself
+  (`variant="plain"`) or in its quiet card. A title is the `Heading size="page"` of the page, or a `FocusCard`.
+- One on a screen, first in the content, with room around it (`Column gap="xl"`). Not in a row with other figures,
+  and not in a `Card` among cards.
+- Its supporting facts come right under it, smaller and quieter: a name in `Text variant="note"`, a value in
+  `Text variant="strong"`, a `Progress size="sm"`. They are read after it, not with it.
+- The rest of the screen is a plain list (`ItemList`): rows of one size, no card around each. The one row that asks
+  for attention now takes the dot (`unread`), not a larger size.
+- A screen that is only a list (an inbox, a search) has no figure to enlarge: its protagonist is the first row, and
+  the name of the place in the bar. Do not invent a figure for it.
+- `agents/examples/plate.tsx` is a screen built this way (the showcase, App prototypes, «Plate», as a phone), and
+  `agents/examples/wallet.tsx` opens with its balance.
+
+A feed of cards:
+
+- A card is for a thing of the app that a person tells from the others at a glance: a meal, a trip, an article, a
+  place. A screen of them, one under the other, is a feed. A setting, a task or a message is a row, not a card.
+- Give each card its picture (`Card media={<Picture … />}`). It runs to the card's edges and the card's corner cuts
+  it: over the rest (`mediaSide="top"`, with `ratio="wide"` when the card holds much under it) or beside it for the
+  whole height (`mediaSide="start"`, when the card lists what the thing holds). A feed of cards with no picture is a
+  list drawn with more boxes: use rows.
+- Its head is the card's own: `title`, `description`, `end`. The title is the largest text in the card (16px,
+  semibold at least), the description the quiet line under it (12px, two lines at most), `end` what is read with the
+  title at the end of its line (a `Badge variant="secondary"`, an amount). Do not build the head from a `Cluster` and
+  a `Heading`: the cards of a feed then differ from each other, and the title is one size with its text.
+- The text of the card is small on purpose: 14px for what it holds and 13px for the amounts, with a finger too (a
+  card with a head does not take the step of the text that is read). A phone then shows two cards whole, and the
+  picture, not the text, is what fills the card. Do not enlarge it; what must be read at 16px is on the page the card
+  opens.
+- The picture is a photograph, or a drawing with as much in it. A flat placeholder in every card makes the feed look
+  unfinished however the rest is set.
+- What the thing holds is a `DescriptionList values="end"`: the names in the ink at the start, the amounts quieter at
+  the far edge, in figures that line up. A second figure of each line (`note`: the energy of an ingredient after its
+  weight) is a last column, smaller and quieter still. Three or four lines; the rest is on the page the card opens.
+- The whole card is pressed (`onClick` or `href`) and opens what it shows, as a page (`Inspector`, `NavPages`). The
+  title is the button, so the card is one stop; a card that is pressed holds nothing else to press.
+- The feed lies on the quiet ground (`AppShell ground="quiet"`), so each card stands out by its fill and not only by
+  its shadow. On that ground stand the cards and the headings between them; a control with a sunken track of its own
+  (a `ToggleGroup`, a `SearchField`) goes in a bar or in a card. A view that is a list or a page of figures keeps the
+  page's ground: an app sets `ground` by the view.
+- 16px between the cards and at the sides (`Column gap="lg" pad="lg"`). One column on a phone; `Grid` gives more on a
+  wide window.
+- The plan of `agents/examples/plate.tsx` is a feed built this way, with the picture beside what a meal holds, and
+  a press on a meal opens its page. `agents/examples/trails.tsx` is a feed with the picture over each card and one
+  quiet line of facts under its head.
+
+The head of a screen:
+
+- On a phone a screen begins with its own name, large: `PageHead` in `AppShell titleBar`. The bar of a window
+  (`TitleBar` with `ToolbarBrand`) says where one is inside an app among other windows; a phone shows one app, and
+  the mark of the app on every screen and a breadcrumb take the place of the one thing a person looks for first.
+- The app chooses between the two by the frame, not by the window: `useAppShell().sidebar === 'drawer'` is the
+  narrow frame, where the views are tabs at the foot. Keep the `TitleBar` on a wide frame.
+- `title` is the name of the place («Today», «Weekly plan»), not of the app. `description` is one quiet line: the
+  date, the dates of the week, a count. Both are short; the title is cut at one line.
+- `end` holds one or two actions on the screen, in the title's line: the app's solid action, a ghost icon button
+  that closes or opens a menu. `start` is the way back, on a screen one arrived at from another.
+- Under the title goes what belongs to the whole screen, as wide as the screen: a `DayStrip`, a `ToggleGroup fill`
+  between two views of the same thing, a row of two buttons with the solid one last. Two rows at most: the head does
+  not scroll away, and what is in it is taken from the content.
+- The head has the page's fill and no line under it. Over a list on the page it is the page's own beginning; over a
+  feed on the quiet ground (`ground="quiet"`) its fill tells it from the feed.
+- A week is a `DayStrip`: the seven days in one row, the chosen one filled, today with a dot, and under each name
+  a figure of that day when there is one worth comparing across the week (the energy planned, the distance, how
+  many). The content under it is the chosen day, which opens with its name as a heading (`Heading size="card"`) and
+  a quiet line. More than seven days, or a month, is a `Calendar`.
+- `agents/examples/trails.tsx` (chips in the head) and `agents/examples/records.tsx` (a `ToggleGroup fill` in the
+  head, and a cover as wide as the screen as the protagonist) are two more apps built this way.
+- `agents/examples/plate.tsx` has both heads: the title bar in a window, and on a phone a head for each view, the
+  plan's with its two actions and the days of the week.
+
 Actions:
 
 - One solid action on the screen (R3). On a list it is the add button, last in the bar. On a page about one thing it
-  is at the foot (`AppShell`'s `actions`), last, with the quieter ones before it.
+  is at the foot (`AppShell`'s `actions`, an `Inspector`'s `footer`), last, with the quieter ones before it. In a
+  frame under 620px the buttons at the foot share its width, so each is as wide as a thumb: keep them to two or three.
 - A destructive action is never where the thumb rests: in the menu, last, after a separator.
 - What can be undone is done at once with Undo in the notice. Z has no key on a phone, so the button in the notice is
   the way back: do not rely on the key alone.
 
 Lists and rows:
 
+- One margin for the whole page. A list that stands in the page itself, not in a card or a sidebar, takes `flush`
+  (`ItemList flush`): its words start on the line of the title and the text around it, and the fill of a pressed or
+  chosen row reaches 12px past that line at each side.
 - A row is two lines at most: a title cut with an ellipsis, a line under it, one fact at the end.
 - The details under a title are one line. What does not fit is cut from the end, whole, and counted («+2»); it never
   wraps onto a second line and never pushes out the first detail (`OverflowList`). The row's page shows them all.
@@ -299,14 +397,23 @@ The seven ways to move around an app on a phone, when each fits and the parts th
 
 **Detail as a page.** What a wide window shows in the inspector is a page of its own on a phone: the title, the
 facts, the text, the few controls. The bar says the way back by its name. The actions are at the foot, the solid one
-last. The `Inspector` still works on a phone, as a panel three quarters of the frame wide: it suits a few facts, not a
-text to read or a form.
+last. An app that keeps its details in the `Inspector` gets this page by itself: under 620px the inspector covers the
+frame, with the way back at the start of its head. The actions on what it shows go in its `footer`, since it covers
+the frame's own.
 
 **Capture sheet.** Adding is a sheet from the foot: one field, a few quick choices, one solid button. A swipe down
 closes it, and the list behind it has not moved. Enter on the keyboard does what the solid button does.
 
 **Board, one lane.** One lane at a time, chosen from a `ToggleGroup` that shows how many each one holds. The lane is
 on the quiet fill, the cards raised with the smallest shadow (R4). A press on a card opens it as a page.
+
+**Feed of cards.** The things of the app, one card each on the quiet ground (`AppShell ground="quiet"`): the picture
+to the card's edge, the name, a quiet line, what it holds. A press on a card opens it as a page. The bars at the head
+and at the foot keep the page's fill, so the feed is told from them.
+
+**A week.** The head of the screen (`PageHead`) holds the name of the week, its dates, its one or two actions and
+the days in a row (`DayStrip`); under it the chosen day: its name, a quiet line of its totals, and its things as a
+feed of cards or a list. A press on another day changes what is under the head and nothing in it.
 
 **Settings page.** One column. Each choice is a row at least 48px tall with its name at the start and its control at
 the end; it takes effect at once, with no Save button, unless it can fail. The rest sits under Advanced (R13).
@@ -455,6 +562,12 @@ return <TaskRow task={task} swipe={phone ? { end: archive } : undefined} />
 - Go from page to page and from state to state: the bar at the foot, the tools of the head and every switch stay
   where they were.
 - Every screen has one solid action, and it can be reached with the thumb or is last in the bar.
+- Look at each screen for a second and look away: say what it was about. If the answer is a list of parts of the
+  same size, the screen has no protagonist. Make one thing the largest, or take parts away.
+- On a feed of cards: every card has its picture or none has, the titles are the largest text in their cards, and the
+  feed is on the quiet ground. Squint: the cards are told from the ground and from each other.
+- Under 620px each screen begins with its name (`PageHead`), not with the app's mark and a breadcrumb, and the name
+  is the largest text in the head.
 - Every action has a way that needs no hover, no key and no swipe.
 - Pass the five native tests on device: (1) drag halfway back from the leading edge and release — follows the thumb 1:1
   and settles smoothly; (2) scroll a list and tap the active tab — scrolls back to the top; (3) pull a bottom sheet

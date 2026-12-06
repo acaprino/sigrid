@@ -3691,7 +3691,7 @@
     },
     {
      "file": "src/primitives/card.tsx",
-     "about": "A surface that holds a group of content that stands apart from the page: the one thing to do now, the item being\nsorted, a card of a board, a summary beside a message. One clean raised surface (R4): `bg-raised` with the smallest\nlayered shadow and no border, never a sunken grey fill. The large corner, as every surface that holds controls.\nNot every group is a card («Lines and space, not boxes», docs/design-laws.md): a group is told first by the space\naround it (`Column`, `Section`), then by a line (`Separator`); a card is for the few groups that are a thing of\ntheir own, and never nested inside another card or filled with sunken grey trays.\nIts inside is a pile (`Column`'s steps): what is in it is laid out with no class of the app's own, and a class or a\nstyle passed in spite of the types never reaches the page.",
+     "about": "A surface that holds a group of content that stands apart from the page: the one thing to do now, the item being\nsorted, a card of a board, a summary beside a message. One clean raised surface (R4): `bg-raised` with the smallest\nlayered shadow and no border, never a sunken grey fill. The large corner, as every surface that holds controls.\nNot every group is a card («Lines and space, not boxes», docs/design-laws.md): a group is told first by the space\naround it (`Column`, `Section`), then by a line (`Separator`); a card is for the few groups that are a thing of\ntheir own, and never nested inside another card or filled with sunken grey trays.\nIts inside is a pile (`Column`'s steps): what is in it is laid out with no class of the app's own, and a class or a\nstyle passed in spite of the types never reaches the page.\nA card that is a thing of the app (a meal, a trip, an article: the cards of a feed on a phone) has three parts more,\neach drawn by the card so that every card of the feed reads the same way:\n- `media`: its picture (a `Picture`), running to the card's edges with no margin, over the rest (`mediaSide=\"top\"`) or\n  beside it for the whole height (`\"start\"`). The card's corner cuts it; it has no corner or line of its own.\n- `title`, `description`, `end`: its head. The title is the largest text of the card, the description the quiet line\n  under it, `end` what stands at the end of the title's line (a `Badge`, an amount, a time). The rest of the card is\n  smaller than the title and never competes with it: a card with a head keeps the text sizes of a pointer under a\n  finger too, since it is glanced at among others and read on the page it opens.\n- `onClick` or `href`: the whole card is pressed, and opens what it shows. The title is the button or the link, so the\n  card has one name and one stop for the keyboard; what else is in the card is then read, not pressed.",
      "components": [
       {
        "name": "Card",
@@ -3711,6 +3711,46 @@
          "name": "as",
          "type": "\"article\" | \"div\" | \"li\" | \"section\"",
          "doc": "The element it is: a `div` (the default), a section (name it with `aria-label`), an article, a list item."
+        },
+        {
+         "name": "media",
+         "type": "React.ReactNode",
+         "doc": "Its picture (a `Picture`): it runs to the card's edges, and the card's corner cuts it."
+        },
+        {
+         "name": "mediaSide",
+         "type": "\"start\" | \"top\"",
+         "doc": "Where the picture is: over the rest (`top`, the default) or beside it at the start, for the whole height (`start`)."
+        },
+        {
+         "name": "title",
+         "type": "React.ReactNode",
+         "doc": "Its title: the largest text of the card, and the name of the card when it is pressed."
+        },
+        {
+         "name": "level",
+         "type": "3 | 2 | 4",
+         "doc": "The level of the title's heading (default 3)."
+        },
+        {
+         "name": "description",
+         "type": "React.ReactNode",
+         "doc": "The quiet line under the title: what the thing is, in a line or two."
+        },
+        {
+         "name": "end",
+         "type": "React.ReactNode",
+         "doc": "At the end of the title's line: a `Badge`, an amount, a time."
+        },
+        {
+         "name": "href",
+         "type": "string",
+         "doc": "The whole card is a link to this address. It needs a `title`, which is the link."
+        },
+        {
+         "name": "onClick",
+         "type": "React.MouseEventHandler<HTMLElement>",
+         "doc": "The whole card is pressed. It needs a `title`, which is the button; with `href`, the link's own click."
         },
         {
          "name": "children",
@@ -4819,6 +4859,50 @@
      ]
     },
     {
+     "file": "src/primitives/picture.tsx",
+     "about": "A picture of the thing a card, a row or a page is about: the dish of a meal, the cover of an album, the place of a\nbooking. It is content, not decoration: on a phone it is often what tells one card from the next before a word is\nread. It keeps its place from the first render (the ratio, or the square of its size), so nothing moves when the\nfile arrives; until then, and when there is no picture or it fails, the place holds the quiet ground with the mark of\na picture. The picture covers its place, cropped around its centre.\n- By itself it is as wide as its place and as tall as its `ratio`, with the small corner and a hairline around it.\n- With `size` it is a square of that side, for the start of a row (`ItemRow leading`).\n- As the `media` of a `Card` it has no corner or line of its own: it runs to the card's edges and the card's corner\n  cuts it.\n`Thumbnail` is the other part with a picture in it: the preview of a file, from a data URL the app made. `Avatar` is a\nperson.",
+     "components": [
+      {
+       "name": "Picture",
+       "doc": "A picture that keeps its place: it covers it when it arrives, and the quiet ground holds it until then.",
+       "props": [
+        {
+         "name": "src",
+         "type": "string | null",
+         "required": true,
+         "doc": "The file: an address (https, a path), a `blob:` or a `data:image/…`. Absent or broken: the quiet ground and a mark."
+        },
+        {
+         "name": "alt",
+         "type": "string",
+         "required": true,
+         "doc": "What the picture shows, for who cannot see it. Empty (`\"\"`) when the title beside it already says it."
+        },
+        {
+         "name": "ratio",
+         "type": "\"square\" | \"tall\" | \"photo\" | \"wide\"",
+         "doc": "Its shape when it is as wide as its place: `photo` 4:3 (the default), `wide` 16:9, `square`, `tall` 3:4."
+        },
+        {
+         "name": "size",
+         "type": "\"md\" | \"sm\" | \"lg\"",
+         "doc": "A square of 40, 56 or 80px, for the start of a row. Without it the picture is as wide as its place."
+        }
+       ]
+      }
+     ],
+     "functions": [
+      {
+       "name": "safePicture",
+       "call": "(src: string | null | undefined) => string | null",
+       "doc": "The string if it may be the source of a picture (http, https, a path, `blob:`, `data:image/…`), otherwise null."
+      }
+     ],
+     "also": [
+      "PictureProps"
+     ]
+    },
+    {
      "file": "src/primitives/popover.tsx",
      "about": "Park UI (MIT) popover 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/popover.ts)\nFrom Park's `popover` recipe comes the form: l3 corners, the lg elevation in place of a border, 16px of padding, 320px\nwide (Park's `xs`), the title 16px medium.\nBehaviour: Ark UI's Popover (`@ark-ui/react/popover`: Root, Trigger, Anchor, Positioner, Content). The parts stay as\nbefore (`Popover`, `PopoverTrigger` with `asChild`, `PopoverContent` with `align`/`side`/`sideOffset`, `PopoverAnchor`,\n`PopoverHeader`/`Title`/`Description`). With `animated` true (off by default, never with prefers-reduced-motion) the\ncard fades and moves towards or away from its anchor. Non-modal: Esc or a click outside close it and focus returns\nto the button, which carries `data-state=\"open\"|\"closed\"`.\nA card that belongs to something that is not its button (the filters under a search field, the suggestions of a\ntext box) needs no `PopoverTrigger`: the app opens it (`open`, `onOpenChange`) and says what it hangs from, with\n`PopoverAnchor` around that thing or, when it is drawn elsewhere, with `anchor` on the `Popover`. The anchor is part\nof the popover: a press on it, or the focus going to it, is not «outside» and does not close the card. To leave the\nfocus where the user is typing, `PopoverContent initialFocus={false}`; Esc still closes the card, and the focus\nstays in the field. `width` is the card's width on the toolkit's scale; a long card scrolls in a `ScrollArea bounded`.",
      "components": [
@@ -4938,7 +5022,7 @@
     },
     {
      "file": "src/primitives/progress.tsx",
-     "about": "How far a task is: a bar (`Progress`), a ring (`ProgressRing`) or blocks (`ProgressSegments`), one API for the three.\nWritten by hand: Ark's Progress names the bar with its own value («45%») and gives no `aria-valuetext`, and there is no\nkeyboard to inherit. The bar is a slim continuous rail; discrete steps use separate short rails.\nThe colours: the track is the ink at 10%, the range is the accent as progress (R2); done is the\nsuccess colour and a failure the destructive one, each with a word (DESIGN.md \"Status\": a colour is never alone).\nA failure also has the one look it has everywhere: Sigrid's `error` icon (the circle with an X), inside the ring and\nbefore the word of the bar and of the blocks.\nThe range uses the registered progress transition when motion is enabled. Its fill uses the same accent mark\nas a checkbox or switch (DESIGN.md Colors).\nNot knowing how far it is (`value={null}`) is a track with no range and the word «In progress», not a loop.\nIn a line of words (the frame's status row, docs/patterns.md «Progress of a task») the bar is `inline`: a fixed width\nthat does not give way, so the words beside it stay put while the value moves. Its text (the value, «Complete»,\n«In progress») stands beside the bar, in the same line, and never under it: a status row has one line.\nA colour of its own (`color`). The owner's rule of 2026-12-02: a part takes the colour the app gives it; the accent\nis what it has when the app gives none. It is the rule, not an exception to R2 or R10: R2 says what the accent marks\nwhere the theme chooses, R10 how a colour the person gave to a thing is shown; this is the app's own choice for a\npart. So where the bar measures one thing among others that each have a colour (a nutrient, a category, a budget),\nthe range is that colour. The colours are the toolkit's colour system (`internal/own-color.ts`): a tint by its\nname or by its colour of the palette is drawn in its Vivid scale, any other `#rrggbb` as given.\nIt stays that colour when it is full: it says what is measured, not how the task went.\nA failure is still red, and every state still says its word.\nFor screen readers: `role=\"progressbar\"` named by the app, with `aria-valuenow` and, always, `aria-valuetext` («45%»,\n«Complete»). The visible text repeats it and is hidden from them. A page that updates a value often should\nannounce the end and the failure only, in a live region of its own, not every percent.",
+     "about": "How far a task is: a bar (`Progress`), a ring (`ProgressRing`) or blocks (`ProgressSegments`), one API for the three.\nWritten by hand: Ark's Progress names the bar with its own value («45%») and gives no `aria-valuetext`, and there is no\nkeyboard to inherit. The bar is a slim continuous rail; discrete steps use separate short rails.\nThe colours: the track is the ink at 10%, the range is the accent as progress (R2); done is the\nsuccess colour and a failure the destructive one, each with a word (DESIGN.md \"Status\": a colour is never alone).\nA failure also has the one look it has everywhere: Sigrid's `error` icon (the circle with an X), inside the ring and\nbefore the word of the bar and of the blocks.\nThe range uses the registered progress transition when motion is enabled. Its fill uses the same accent mark\nas a checkbox or switch (DESIGN.md Colors).\nNot knowing how far it is (`value={null}`) is a track with no range and the word «In progress», not a loop.\nIn a line of words (the frame's status row, docs/patterns.md «Progress of a task») the bar is `inline`: a fixed width\nthat does not give way, so the words beside it stay put while the value moves. Its text (the value, «Complete»,\n«In progress») stands beside the bar, in the same line, and never under it: a status row has one line.\nA colour of its own (`color`). The owner's rule of 2026-12-02: a part takes the colour the app gives it; the accent\nis what it has when the app gives none. It is the rule, not an exception to R2 or R10: R2 says what the accent marks\nwhere the theme chooses, R10 how a colour the person gave to a thing is shown; this is the app's own choice for a\npart. So where the bar measures one thing among others that each have a colour (a nutrient, a category, a budget),\nthe range is that colour. The colours are the toolkit's colour system (`internal/own-color.ts`): a tint by its\nname or by its colour of the palette is drawn in its Vivid scale, any other `#rrggbb` as given.\nIt stays that colour when it is full: it says what is measured, not how the task went.\nA failure is still red, and every state still says its word.\nA large ring (`size=\"lg\"`) is the one figure a screen is about (docs/mobile.md, «One thing is the largest»): what it\nholds is at the display size, in the ink, with what it is under it. The smaller rings stand beside a name.\nFor screen readers: `role=\"progressbar\"` named by the app, with `aria-valuenow` and, always, `aria-valuetext` («45%»,\n«Complete»). The visible text repeats it and is hidden from them. A page that updates a value often should\nannounce the end and the failure only, in a live region of its own, not every percent.",
      "components": [
       {
        "name": "Progress",
@@ -5006,10 +5090,19 @@
        "doc": "A ring that fills from the top, clockwise. With the value falling (the time left) it empties: a countdown.",
        "props": [
         {
+         "name": "color",
+         "type": "string",
+         "doc": "The colour of what is measured, in place of the accent: a tint of the toolkit's colour system by its name (`red`, `amber`, `blue`…, `HUE_NAMES`) or by its colour of the palette (`COLORS`), drawn in its Vivid scale, or any other `#rrggbb`, drawn as given. For bars that stand side by side and each measure a thing with a colour of its own (proteins, carbohydrates, fats). A failure stays red. Absent, or not a colour: the accent."
+        },
+        {
          "name": "value",
          "type": "number | null",
          "required": true,
          "doc": "How much is done, from 0 to `max`. `null`: it is not known how far it is."
+        },
+        {
+         "name": "className",
+         "type": "string"
         },
         {
          "name": "max",
@@ -5023,9 +5116,19 @@
          "doc": "What is progressing («Upload», «Import»), for screen readers."
         },
         {
+         "name": "inline",
+         "type": "boolean",
+         "doc": "In a line of words (the frame's status row): 192px, and it never gives way, so the words around it keep their place. Absent: as wide as its place."
+        },
+        {
          "name": "valueText",
          "type": "string",
          "doc": "What the value says, in place of the toolkit's words («16 seconds left»): read by screen readers and shown by `showValue`."
+        },
+        {
+         "name": "status",
+         "type": "\"error\"",
+         "doc": "`error`: the task failed. The range stays where it stopped, in red, and the text says so, after Sigrid's `error` icon (the one look of a failure)."
         },
         {
          "name": "countdown",
@@ -5039,31 +5142,18 @@
         },
         {
          "name": "size",
-         "type": "\"md\" | \"sm\""
-        },
-        {
-         "name": "inline",
-         "type": "boolean",
-         "doc": "In a line of words (the frame's status row): 192px, and it never gives way, so the words around it keep their place. Absent: as wide as its place."
-        },
-        {
-         "name": "status",
-         "type": "\"error\"",
-         "doc": "`error`: the task failed. The range stays where it stopped, in red, and the text says so, after Sigrid's `error` icon (the one look of a failure)."
-        },
-        {
-         "name": "color",
-         "type": "string",
-         "doc": "The colour of what is measured, in place of the accent: a tint of the toolkit's colour system by its name (`red`, `amber`, `blue`…, `HUE_NAMES`) or by its colour of the palette (`COLORS`), drawn in its Vivid scale, or any other `#rrggbb`, drawn as given. For bars that stand side by side and each measure a thing with a colour of its own (proteins, carbohydrates, fats). A failure stays red. Absent, or not a colour: the accent."
-        },
-        {
-         "name": "className",
-         "type": "string"
+         "type": "\"md\" | \"sm\" | \"lg\"",
+         "doc": "`sm` (40px) and `md` (64px) stand beside a name. `lg` (160px) is the one figure a screen is about (docs/mobile.md, «One thing is the largest»): what it holds is drawn at the display size, in the ink. One on a screen."
         },
         {
          "name": "children",
          "type": "React.ReactNode",
          "doc": "What the ring holds, in place of the percent («16» for a countdown: pass the time left as the value and it empties)."
+        },
+        {
+         "name": "caption",
+         "type": "string",
+         "doc": "What the figure inside is («kcal left», «of 12 done»), under it, inside the ring. `lg` only: a smaller ring has no room for it."
         }
        ]
       },
@@ -7461,8 +7551,84 @@
      ]
     },
     {
+     "file": "src/components/day-strip.tsx",
+     "about": "The days of a week in one row, to choose one: each a pill with its short name and, under it, a figure of that day\n(what is planned, what was done, how many). The chosen day is filled in the primary colour, as a pressed chip is;\ntoday carries a dot. The days share the width in equal parts and the strip never scrolls: seven are 45px each on a\nphone of 390px and 36px on one of 320px, where a figure of five characters still fits; each is 44px tall at least.\nMore than seven belong to a `Calendar`.\nIt is one choice among several: a radio group with one tab stop, the arrows move the choice, Home and End go to the\nends. Its text keeps the sizes of a pointer under a finger (theme.css), as a card of a feed does: seven names and\nseven figures are glanced at, and at 16px they would not fit.",
+     "components": [
+      {
+       "name": "DayStrip",
+       "doc": "A week in one row of pills, one of them chosen.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true,
+         "doc": "What is chosen, for screen readers («Day»)."
+        },
+        {
+         "name": "items",
+         "type": "readonly DayStripItem[]",
+         "required": true,
+         "doc": "The days, in order. Seven at most share the width of a phone, with a figure of five characters at most."
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "required": true,
+         "doc": "The chosen day."
+        },
+        {
+         "name": "onValueChange",
+         "type": "(value: string) => void",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "DayStripItem",
+       "doc": "A day of the strip.",
+       "fields": [
+        {
+         "name": "value",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "Its short name: «Mon», or the number of the day."
+        },
+        {
+         "name": "note",
+         "type": "React.ReactNode",
+         "doc": "Under the name: a figure of that day (2,273), or nothing."
+        },
+        {
+         "name": "name",
+         "type": "string",
+         "doc": "Its whole name for screen readers («Monday, 2,273 kcal»), when the short one is not enough."
+        },
+        {
+         "name": "today",
+         "type": "boolean",
+         "doc": "It is today: a dot in its corner."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "DayStripProps"
+     ]
+    },
+    {
      "file": "src/components/description-list.tsx",
-     "about": "The facts of one thing as names and values, in two columns: the names in the muted ink at the start, the values in\nthe ink beside them, one fact a line (the details of an item in an inspector: its name, its level, its path). It is a\n`<dl>`, so a screen reader reads each name with its value. A value that is code, a path or an id is set in the\nmonospace face and broken anywhere, so a long one wraps in a narrow inspector instead of widening it. Any other value\nwith no place to break (an email, a long name) breaks where it must rather than run past the edge.",
+     "about": "The facts of one thing as names and values, in two columns: the names in the muted ink at the start, the values in\nthe ink beside them, one fact a line (the details of an item in an inspector: its name, its level, its path). It is a\n`<dl>`, so a screen reader reads each name with its value. A value that is code, a path or an id is set in the\nmonospace face and broken anywhere, so a long one wraps in a narrow inspector instead of widening it. Any other value\nwith no place to break (an email, a long name) breaks where it must rather than run past the edge.\nWith `values=\"end\"` it is the other list of two columns: what is counted at the start, in the ink, and how much of it\nat the far edge, quieter and in tabular figures (the ingredients of a dish, the lines of a receipt).",
      "components": [
       {
        "name": "DescriptionList",
@@ -7473,6 +7639,11 @@
          "type": "readonly (false | DescriptionItem | null | undefined)[]",
          "required": true,
          "doc": "The facts, in the order they are read. A fact may be left out with `null` or `false`."
+        },
+        {
+         "name": "values",
+         "type": "\"start\" | \"end\"",
+         "doc": "Where the values stand: beside their names (`start`, the default: the details of a thing), or at the far edge, each under the other with its figures in columns (`end`: amounts, quantities, the lines of a receipt or a recipe)."
         },
         {
          "name": "aria-label",
@@ -7503,6 +7674,11 @@
          "name": "code",
          "type": "boolean",
          "doc": "The value is code, a path or an id: the monospace face, broken anywhere."
+        },
+        {
+         "name": "note",
+         "type": "React.ReactNode",
+         "doc": "With `values=\"end\"`: a second, quieter figure after the value, in a column of its own (the energy of an ingredient after its weight, the tax after a price). Given to one fact, every fact keeps the column."
         }
        ]
       }
@@ -8876,6 +9052,11 @@
          "doc": "How long (ms, scaled by motion pace) a removed row holds its empty space after fading out so the eye registers what left before the rows below rise. Default `280`; pass `0` to collapse right after fade. Ignored when motion is off."
         },
         {
+         "name": "flush",
+         "type": "boolean",
+         "doc": "The words of the rows start on the line of what is around the list (a heading, a field, a paragraph), and the fill of a row under the pointer or chosen reaches 12px past them at each side: for a list set straight in a page or a column, as on a phone. Absent: the rows are as wide as the list and their words 12px inside it, as in a sidebar or a card, whose edge the fill must not cross."
+        },
+        {
          "name": "className",
          "type": "string"
         },
@@ -9270,7 +9451,7 @@
          "name": "value",
          "type": "string | number",
          "required": true,
-         "doc": "The figure itself, rendered in tabular figures (`2xl` semibold). Zero is always displayed."
+         "doc": "The figure itself, rendered in tabular figures (`2xl` semibold; `4xl` with `size=\"lg\"`). Zero is always displayed."
         },
         {
          "name": "delta",
@@ -9309,8 +9490,13 @@
         },
         {
          "name": "variant",
-         "type": "\"quiet\" | \"raised\"",
-         "doc": "Card surface: `raised` (`shadow-xs`, default) or `quiet` (`bg-paper-2`, no shadow). Never a border (R4)."
+         "type": "\"quiet\" | \"plain\" | \"raised\"",
+         "doc": "Card surface: `raised` (`shadow-xs`, default) or `quiet` (`bg-paper-2`, no shadow). Never a border (R4). `plain`: no surface and no padding, on the page itself, for the figure a screen opens with."
+        },
+        {
+         "name": "size",
+         "type": "\"md\" | \"lg\"",
+         "doc": "`lg`: the one figure a screen is about (a balance, what is left of a budget), at the display size (40px). One on a screen, at its head: the other figures of the screen stay `md`, so this is where the eye lands (docs/mobile.md, «One thing is the largest»)."
         },
         {
          "name": "className",
@@ -10454,7 +10640,7 @@
     },
     {
      "file": "src/layout/app-shell.tsx",
-     "about": "The frame of an app: one layout with seven regions, after Imago's `im-shell`, so every app of the suite is laid out\nalike and an app fills in only the regions it needs.\n\n  ┌ title bar: app · views · toolbar · window buttons ───────┐\n  ├ tabs: the views, when they are not in the bar ───────────┤\n  ├ status: the last result · a summary ────────────────────┤\n  │ sidebar │ content                    │ inspector         │\n  │         ├ actions: the primary one at the end ───────────┤\n  ├─────────┴ footer: service · counts · keys ───────────────┤\n  └ bottom bar: the views, when they are at the foot ────────┘\n\nThe frame measures its own width, not the screen's, so a window half-snapped on a wide screen is laid out as the\nnarrow window it is. Three steps, Imago's:\n- 1000px or more: the inspector is docked at the end and pushes the content (or, with `inspectorAt=\"sidebar\"`, beside\n  the sidebar, before the content); under it, it covers the end of the content as a panel with no backdrop (the page\n  beside it keeps working);\n- 850px or more: the sidebar is whole, or a rail if the user shrank it; from 620px to 850px it is the rail, whatever\n  the user chose; under 620px it is out of the layout and opens as a drawer from a button of the title bar.\nThe steps are a recommendation, not a rule: an app with a narrower sidebar or a wider inspector passes its own\n(`steps`), and a step set to 0 never happens (`steps={{ rail: 0, sidebar: 0 }}` keeps the sidebar whole at any width).\nWith `desktop` the frame is the window of a program and not a page (what Imago's windows do):\n- its chrome is not selectable and keeps the arrow cursor, as in any program; the content, the body of the\n  inspector, every field and whatever carries `data-selectable` stay selectable (theme.css);\n- what opens over the window (dialogs, sheets, menus, the command palette) opens under the title bar and not over\n  it, so the window can still be moved, minimized and closed while a dialog is open: the overlays of the frame mount\n  into a layer that starts under the bar.\nThe keys and menus of the browser engine are a separate switch, `useDesktopGuard`, since a page in a tab keeps them.\nTwo forms, chosen with `frame`, with the same regions and steps:\n- `line` (the default): one surface, the page, with a line between the regions;\n- `sheet` (Xiox's frame, Imago's Smooth look; its glass is a theme's `material`): the title bar and the sidebar sit on the window's\n  ground with no line and no fill of their own, and the work area (status, content, inspector, actions, footer) is\n  one sheet of the page's surface with a line at its top and, where a sidebar lies beside it, at its start, with the\n  large corner there. The ground is the sidebar's surface, so a light sidebar and the ground are one; a theme with a\n  sidebar of its own colours (`data-sidebar=\"own\"`, a dark or solid column) keeps its column on the lanes' surface.\n  Where the sidebar is a drawer (under 620px) the sheet reaches the window's edge and has no corner.\nThe top of the sheet frame has two forms, chosen with `top`:\n- `bar` (the default): the title bar across the window, the tabs under it, as in the line frame;\n- `unified`: one row, flush above the sheet. At its start, over the sidebar and as wide, the button that shrinks and\n  widens the sidebar (always at the same place, column or rail; disabled where the width forces the rail), a hairline\n  and the app (`sidebarHead`, not on the rail); under 620px, where the sidebar is a drawer, a button that opens it.\n  Then the tabs (a `DocumentTabs`, which rise from the sheet's top line as one piece with it, so the sheet has no\n  corner under them), room that moves the window, the app's tools and the window's buttons. The row is the title bar\n  of the window: as tall, moving the window from its empty parts, clear of the system's own buttons, above the layer\n  of the overlays and first in the F6 round. The frame owns the sidebar's button and its form there\n  (`UnifiedShellContext`): the `Sidebar` keeps no button or head of its own and follows `sidebarCollapsed`.\n  The line frame has no such row: there `unified` is `bar`.\nThe `Sidebar` and the `Inspector` read the step from the frame (`useAppShell`), so the app passes them as they are.\nF6 moves the focus to the next region (title bar, sidebar, content, inspector, the notices) and Shift+F6 to the one\nbefore, round again, skipping a region that is absent, closed or has nothing to focus: always, with nothing for the\napp to write (after Imago's `regions`). The frame answers F6 before anything else does (the notices' own F6 among\nthem), so the round is one. In a region the focus goes to the place the user is in (`aria-current`), else to the first\nthing that takes it; the content takes it itself when it holds nothing that does.\nThe inspector leaves the rest of the window working, in both forms: a press outside it does not close it (a row, a\nnode of a canvas, the search field are still the person's), opening it does not move the focus, and closing it gives\nthe focus back only when the focus was in it: to what last had it outside, or to the content when that is gone.\nIts button closes it, and so does Escape with the focus in it, in both forms (not on a field that holds text or on\nan open list or menu, whose key it is); as a drawer a swipe towards its edge does too. Escape with the focus\nelsewhere is not the inspector's: it goes to what has the focus and to the app's commands.\nWithout a way to measure (a server, a test) the frame is the wide one.\nIts height is the host's, never a guess (docs/mobile.md, «Heights and orientation»):\n- it is as tall as what the person sees (`--app-height`, which it keeps up to date itself with `useAppHeight`: the\n  browser's bars, the keyboard, a rotation), and never taller than the box it is put in, so a frame in a box of the\n  app's keeps to the box (in a box taller than the window, `className=\"h-full\"` makes it fill the box); the app adds\n  no `h-dvh`;\n- where it is the whole screen (as tall as what is seen: `data-screen`), it keeps clear of the device's edges (the\n  notch, the status bar, the gesture bar: `env(safe-area-inset-*)`, the foot with its maximum, which does not change\n  while the page scrolls), and it writes how much it keeps at its foot (the actions, the footer, the bottom bar) to\n  `--bottom-bar-room` on the root, so the notices sit above it;\n- under 500px of height (`short:`, a phone lying down) the bottom bar is 44px and its views put the word beside the\n  icon, so the bar does not eat the screen.",
+     "about": "The frame of an app: one layout with seven regions, after Imago's `im-shell`, so every app of the suite is laid out\nalike and an app fills in only the regions it needs.\n\n  ┌ title bar: app · views · toolbar · window buttons ───────┐\n  ├ tabs: the views, when they are not in the bar ───────────┤\n  ├ status: the last result · a summary ────────────────────┤\n  │ sidebar │ content                    │ inspector         │\n  │         ├ actions: the primary one at the end ───────────┤\n  ├─────────┴ footer: service · counts · keys ───────────────┤\n  └ bottom bar: the views, when they are at the foot ────────┘\n\nThe frame measures its own width, not the screen's, so a window half-snapped on a wide screen is laid out as the\nnarrow window it is. Three steps, Imago's:\n- 1000px or more: the inspector is docked at the end and pushes the content (or, with `inspectorAt=\"sidebar\"`, beside\n  the sidebar, before the content); under it, it covers the end of the content as a panel with no backdrop (the page\n  beside it keeps working); under 620px, with the sidebar a drawer, it is a page that covers the frame, with the way\n  back at the start of its head, and the buttons at the foot of the frame share its width (a phone);\n- 850px or more: the sidebar is whole, or a rail if the user shrank it; from 620px to 850px it is the rail, whatever\n  the user chose; under 620px it is out of the layout and opens as a drawer from a button of the title bar.\nThe steps are a recommendation, not a rule: an app with a narrower sidebar or a wider inspector passes its own\n(`steps`), and a step set to 0 never happens (`steps={{ rail: 0, sidebar: 0 }}` keeps the sidebar whole at any width).\nWith `desktop` the frame is the window of a program and not a page (what Imago's windows do):\n- its chrome is not selectable and keeps the arrow cursor, as in any program; the content, the body of the\n  inspector, every field and whatever carries `data-selectable` stay selectable (theme.css);\n- what opens over the window (dialogs, sheets, menus, the command palette) opens under the title bar and not over\n  it, so the window can still be moved, minimized and closed while a dialog is open: the overlays of the frame mount\n  into a layer that starts under the bar.\nThe keys and menus of the browser engine are a separate switch, `useDesktopGuard`, since a page in a tab keeps them.\nTwo forms, chosen with `frame`, with the same regions and steps:\n- `line` (the default): one surface, the page, with a line between the regions;\n- `sheet` (Xiox's frame, Imago's Smooth look; its glass is a theme's `material`): the title bar and the sidebar sit on the window's\n  ground with no line and no fill of their own, and the work area (status, content, inspector, actions, footer) is\n  one sheet of the page's surface with a line at its top and, where a sidebar lies beside it, at its start, with the\n  large corner there. The ground is the sidebar's surface, so a light sidebar and the ground are one; a theme with a\n  sidebar of its own colours (`data-sidebar=\"own\"`, a dark or solid column) keeps its column on the lanes' surface.\n  Where the sidebar is a drawer (under 620px) the sheet reaches the window's edge and has no corner.\nThe top of the sheet frame has two forms, chosen with `top`:\n- `bar` (the default): the title bar across the window, the tabs under it, as in the line frame;\n- `unified`: one row, flush above the sheet. At its start, over the sidebar and as wide, the button that shrinks and\n  widens the sidebar (always at the same place, column or rail; disabled where the width forces the rail), a hairline\n  and the app (`sidebarHead`, not on the rail); under 620px, where the sidebar is a drawer, a button that opens it.\n  Then the tabs (a `DocumentTabs`, which rise from the sheet's top line as one piece with it, so the sheet has no\n  corner under them), room that moves the window, the app's tools and the window's buttons. The row is the title bar\n  of the window: as tall, moving the window from its empty parts, clear of the system's own buttons, above the layer\n  of the overlays and first in the F6 round. The frame owns the sidebar's button and its form there\n  (`UnifiedShellContext`): the `Sidebar` keeps no button or head of its own and follows `sidebarCollapsed`.\n  The line frame has no such row: there `unified` is `bar`.\nThe `Sidebar` and the `Inspector` read the step from the frame (`useAppShell`), so the app passes them as they are.\nF6 moves the focus to the next region (title bar, sidebar, content, inspector, the notices) and Shift+F6 to the one\nbefore, round again, skipping a region that is absent, closed or has nothing to focus: always, with nothing for the\napp to write (after Imago's `regions`). The frame answers F6 before anything else does (the notices' own F6 among\nthem), so the round is one. In a region the focus goes to the place the user is in (`aria-current`), else to the first\nthing that takes it; the content takes it itself when it holds nothing that does.\nThe inspector leaves the rest of the window working, in both forms: a press outside it does not close it (a row, a\nnode of a canvas, the search field are still the person's), opening it does not move the focus, and closing it gives\nthe focus back only when the focus was in it: to what last had it outside, or to the content when that is gone.\nIts button closes it, and so does Escape with the focus in it, in both forms (not on a field that holds text or on\nan open list or menu, whose key it is); as a drawer a swipe towards its edge does too. Escape with the focus\nelsewhere is not the inspector's: it goes to what has the focus and to the app's commands.\nWithout a way to measure (a server, a test) the frame is the wide one.\nIts height is the host's, never a guess (docs/mobile.md, «Heights and orientation»):\n- it is as tall as what the person sees (`--app-height`, which it keeps up to date itself with `useAppHeight`: the\n  browser's bars, the keyboard, a rotation), and never taller than the box it is put in, so a frame in a box of the\n  app's keeps to the box (in a box taller than the window, `className=\"h-full\"` makes it fill the box); the app adds\n  no `h-dvh`;\n- where it is the whole screen (as tall as what is seen: `data-screen`), it keeps clear of the device's edges (the\n  notch, the status bar, the gesture bar: `env(safe-area-inset-*)`, the foot with its maximum, which does not change\n  while the page scrolls), and it writes how much it keeps at its foot (the actions, the footer, the bottom bar) to\n  `--bottom-bar-room` on the root, so the notices sit above it;\n- under 500px of height (`short:`, a phone lying down) the bottom bar is 44px and its views put the word beside the\n  icon, so the bar does not eat the screen.",
      "components": [
       {
        "name": "AppShell",
@@ -10502,7 +10688,7 @@
         {
          "name": "bottomBar",
          "type": "React.ReactNode",
-         "doc": "Under everything, across the whole window: the places of the app as tabs at the foot (`BottomTabs`, with a `BottomTab` each; a bar that also holds a tool is a `Toolbar`, and the tabs in it `ToolbarTabs` with `edge=\"top\"` and `layout=\"stacked\"`). Where the frame is the whole screen it keeps clear of the gesture bar, and its height (with the actions and the footer above it) is written to `--bottom-bar-room`."
+         "doc": "Under everything, across the whole window: the places of the app as tabs at the foot (`BottomTabs`, with a `BottomTab` each; a bar that also holds a tool is a `Toolbar`, and the tabs in it `ToolbarTabs` with `edge=\"top\"` and `layout=\"stacked\"`). Where the frame is the whole screen it keeps clear of the gesture bar, and its height (with the actions and the footer above it) is written to `--bottom-bar-room`. A bar that draws nothing takes no room: a component that reads `useAppShell()` and returns null on a wide frame, where the places are in the sidebar."
         },
         {
          "name": "desktop",
@@ -10595,6 +10781,11 @@
          "doc": "The app's own steps, all or some, in place of the recommended ones (`APP_SHELL_STEPS`); 0 switches a step off."
         },
         {
+         "name": "ground",
+         "type": "\"quiet\" | \"paper\"",
+         "doc": "What the content lies on. `paper` (the default) is the page: lists, text, forms. `quiet` is the sunken ground under a feed of cards (a `Card` for each thing, one under the other): the raised cards stand out from it by their fill, not only by their shadow, which is what tells them apart on a phone in daylight. On the quiet ground stand cards and the headings between them; a control with a sunken track of its own goes in a card or in a bar."
+        },
+        {
          "name": "contentLabel",
          "type": "string",
          "required": true,
@@ -10613,7 +10804,7 @@
       },
       {
        "name": "Inspector",
-       "doc": "The details or the form of what is selected, at the end of the frame, or beside the sidebar where the frame asks for it (`inspectorAt`). It is not modal: the rest of the window keeps working beside it. Docked it is a column with a line at its inner edge (R4); in a frame under 1000px it is a raised panel over the end of the content. Closed, the content takes its room. A press outside it does not close it, and opening it does not move the focus (a selection opened it, not a request: the person goes in with Tab, F6 or a press). Closed with the focus in it, it gives the focus back to what last had it outside, or to the content when that is gone or hidden; closed with the focus elsewhere, it moves nothing. It does the same when it is taken out of the page while open. When what had the focus in it is removed, the focus stays in it, on the inspector itself (it takes the focus, with the ring of a region: F6 lands there too when it holds no control).",
+       "doc": "The details or the form of what is selected, at the end of the frame, or beside the sidebar where the frame asks for it (`inspectorAt`). It is not modal: the rest of the window keeps working beside it. Docked it is a column with a line at its inner edge (R4); in a frame under 1000px it is a raised panel over the end of the content, and in one under 620px (a phone) a page that covers the frame, with the way back at the start of its head and the buttons of its `footer` sharing the width. Closed, the content takes its room. A press outside it does not close it, and opening it does not move the focus (a selection opened it, not a request: the person goes in with Tab, F6 or a press). Closed with the focus in it, it gives the focus back to what last had it outside, or to the content when that is gone or hidden; closed with the focus elsewhere, it moves nothing. It does the same when it is taken out of the page while open. When what had the focus in it is removed, the focus stays in it, on the inspector itself (it takes the focus, with the ring of a region: F6 lands there too when it holds no control).",
        "props": [
         {
          "name": "title",
@@ -11354,6 +11545,52 @@
      "also": [
       "NAV_PAGES_SWIPE",
       "NavPagesProps"
+     ]
+    },
+    {
+     "file": "src/layout/page-head.tsx",
+     "about": "The head of a screen on a phone: its title, large, at the start; the line under it; what acts on the screen at the\nend of the title's line; and under them what belongs to the whole screen (its actions, a strip of days, a switch).\nIt stands where a `TitleBar` does (`AppShell titleBar`) when the frame is narrow: a phone needs no window to move, no\nmark of the app on every screen and no breadcrumb, and the name of the place is the first thing a person reads. It\nhas no line under it: on the page it is the page's own beginning, over a feed on the quiet ground it is told from\nit by its fill. It is the frame's title bar for F6 and for the skip link, and its title is the page's `h1`.\nOn a wide frame keep the `TitleBar`: an app chooses between the two with `useAppShell()`.",
+     "components": [
+      {
+       "name": "PageHead",
+       "doc": "The head of a screen on a phone: a large title and what belongs to the whole screen under it.",
+       "props": [
+        {
+         "name": "title",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "The name of the screen: its `h1`, 24px."
+        },
+        {
+         "name": "level",
+         "type": "1 | 2",
+         "doc": "The level of the title's heading: 1, or 2 for a frame drawn inside a page that has its own first heading."
+        },
+        {
+         "name": "description",
+         "type": "React.ReactNode",
+         "doc": "The quiet line under the title: the dates, a count, where this is."
+        },
+        {
+         "name": "start",
+         "type": "React.ReactNode",
+         "doc": "Before the title: the way back (a ghost icon `Button` named by where it returns)."
+        },
+        {
+         "name": "end",
+         "type": "React.ReactNode",
+         "doc": "At the end of the title's line: one or two actions on the screen (close, add, the menu)."
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "doc": "Under the title, as wide as the screen: its actions, a `DayStrip`, a `ToggleGroup fill`."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "PageHeadProps"
      ]
     },
     {

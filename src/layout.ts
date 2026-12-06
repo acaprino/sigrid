@@ -19,6 +19,7 @@ export { NavItem, NavList, type NavItemProps, type NavListProps } from './layout
 export { Sidebar, SidebarGroup, type SidebarGroupProps, type SidebarProps } from './layout/sidebar'
 export { SidebarAccount, type SidebarAccountProps } from './layout/sidebar-account'
 export { SidebarRow, type SidebarRowProps } from './layout/sidebar-row'
+export { PageHead, type PageHeadProps } from './layout/page-head'
 export { TitleBar, TitleBarDragContext, TitleBarSizeContext, WindowControls, type TitleBarDragProps, type TitleBarProps, type WindowControlsProps } from './layout/title-bar'
 export { SplitPane, type SplitPaneProps } from './layout/split-pane'
 export { Toolbar, ToolbarBrand, brandInitial, ToolbarButton, ToolbarGroup, ToolbarPager, ToolbarSearch, ToolbarSeparator, ToolbarSpacer, ToolbarTab, ToolbarTabs, ToolbarTitle, type ToolbarBrandProps, type ToolbarButtonProps, type ToolbarGroupProps, type ToolbarPagerProps, type ToolbarProps, type ToolbarSearchProps, type ToolbarTabProps, type ToolbarTabsProps } from './layout/toolbar'

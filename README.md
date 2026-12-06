@@ -585,6 +585,21 @@ A failure has the same mark wherever it is shown: Sigrid's `error` icon, the cir
 with `kind: 'error'`, in a `ProgressRing` and before the «Failed» of a `Progress` or `ProgressSegments` with
 `status="error"`, and in the dot of a step of `Steps` that failed.
 
+A screen has one protagonist: the figure or the title it is about, at the display size (40px), with everything else at
+the size of a row. A figure with a target is a `ProgressRing size="lg"` (160px, the figure inside it, what it is under
+it with `caption`); a figure alone is a `Metric size="lg"`, in its card or on the page itself (`variant="plain"`). One
+on a screen, first in its content: `docs/mobile.md`, «The protagonist», and `agents/examples/plate.tsx`.
+
+A feed of cards (a meal, a trip, an article each) is made of the card's own parts: `Card media={<Picture … />}` runs
+the picture to the card's edges (`mediaSide="top"` or `"start"`), `title`, `description` and `end` are its head, and
+`onClick` or `href` makes the whole card one press. The feed lies on the quiet ground (`AppShell ground="quiet"`), so
+the cards stand out by their fill: `docs/mobile.md`, «A feed of cards», and the plan of `agents/examples/plate.tsx`.
+
+On a phone a screen begins with its own name, large: `PageHead` stands in `AppShell titleBar` where the frame is
+narrow (`useAppShell().sidebar === 'drawer'`), with a quiet line under the title, an action at the end of its line
+and, under them, what belongs to the whole screen. `DayStrip` is a week in one row of pills, one day chosen, each
+with its short name and a figure of that day: `docs/mobile.md`, «The head of a screen».
+
 Each tone is said three ways, never by colour alone: its icon from Sigrid's set (`info`, `check`, `alert`, `error`), its
 colour from the theme engine's status tokens (the soft fill of `success`, `warning` or `destructive`; information has
 none and is never the accent, so it is the quiet fill, the ink at 6%), and a word that screen readers read before the
@@ -934,13 +949,13 @@ list below goes by what a part is for, and names parts of every level):
   Markdown as data, drop payloads, media queries and overlay layers.
 - `/primitives`: `Button`, `Input`, `Textarea`, `Checkbox`, `Select`, `Switch`, `Slider`, `RadioGroup*`,
   `ToggleGroup*`, `Tabs*`, `Sheet*`, `DialogRoot`/`Dialog*` parts, `DropdownMenu*`, `Popover*`, `Tooltip`, `Kbd`,
-  `Badge`, `Count`, `LevelMeter`, `Waveform`, `Avatar`, `Logo`, `Progress*`, `Table*`, `Card`, `Heading`, `Dot`, `Separator`, `Thumbnail`, `Icon`, and
+  `Badge`, `Count`, `LevelMeter`, `Waveform`, `Avatar`, `Logo`, `Progress*`, `Table*`, `Card`, `Picture`, `Heading`, `Dot`, `Separator`, `Thumbnail`, `Icon`, and
   the layout parts (`Column`, `Cluster`, `Split`, `Grid`, `Cell`, `Spacer`, `Section`, `ScrollArea`, `Page`, `Text`).
 - `/components`: `FormField`, `InputGroup*`, `SearchField`, `Combobox`, `Calendar`, `DateField` and its kin,
   `DurationField`, `ChipsInput`, `Swatches`, `CopyButton`, `Disclosure`, `Note`, `Empty`, `Steps`, `ItemList`/`ItemRow`,
-  `DescriptionList`, `SettingRow`, `OverflowList`, `FileDrop`, `Dialog`, `ConfirmDialog`, `ContextMenu`, `Toasts`, `InlineMarkdown`/`MarkdownBlocks`
+  `DescriptionList`, `DayStrip`, `SettingRow`, `OverflowList`, `FileDrop`, `Dialog`, `ConfirmDialog`, `ContextMenu`, `Toasts`, `InlineMarkdown`/`MarkdownBlocks`
   (with fenced code), and of a conversation `Message`, `Suggestions`, `Reasoning`, `ToolCall`.
-- `/layout`: `AppShell`, `Inspector`, `TitleBar`, `WindowControls`, `Toolbar*`, `Sidebar*`, `SidebarRow`, `SidebarAccount`,
+- `/layout`: `AppShell`, `Inspector`, `TitleBar`, `PageHead`, `WindowControls`, `Toolbar*`, `Sidebar*`, `SidebarRow`, `SidebarAccount`,
   `DrawerButton`, `NavList`/`NavItem`, `Panel`, `ContentSplit`, `SplitPane`.
 - `/assemblies`: `CommandPalette`, `CommandsProvider` and `KeyHints`, `useSchemeCommands`, `AuthForm`, `Wizard`,
   `Lightbox`, `Chat`, `Conversation`,
@@ -1432,7 +1447,7 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   which form of navigation, five screens to start from, narrow windows). Recommendations, not rules: the showcase
   shows each one live under «Layout patterns», in the Layouts chapter.
 - `docs/mobile.md`: the system on a phone. The idea (the same app in one column, one job on each screen, act at the
-  foot, undo and do not ask), what the toolkit does by itself (44px with a finger, 16px fields, the drawer, the date
+  foot, undo and do not ask), what the toolkit does by itself (44px with a finger, 16px text and fields, the drawer, the date
   card as a sheet…) with the measures at 390px, what an app adds (which navigation, the bar, actions, forms, sheets),
   seven layouts and their code. The showcase shows it under «On a phone» in each guide view, and as one small app in a
   frame as wide as a phone under «Phone layouts», in the Layouts chapter.

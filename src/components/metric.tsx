@@ -27,7 +27,7 @@ export type MetricDelta = {
 export type MetricProps = {
   /** What the figure measures («Active users», «Latency p95»). */
   label: string
-  /** The figure itself, rendered in tabular figures (`2xl` semibold). Zero is always displayed. */
+  /** The figure itself, rendered in tabular figures (`2xl` semibold; `4xl` with `size="lg"`). Zero is always displayed. */
   value: number | string
   /** Optional period-over-period change, always paired with a direction icon and accessible direction text. */
   delta?: MetricDelta | undefined
@@ -43,15 +43,29 @@ export type MetricProps = {
   action?: React.ReactNode
   /** Footer row separated by a hairline (typically a link or secondary action). */
   footer?: React.ReactNode
-  /** Card surface: `raised` (`shadow-xs`, default) or `quiet` (`bg-paper-2`, no shadow). Never a border (R4). */
-  variant?: "raised" | "quiet" | undefined
+  /**
+   * Card surface: `raised` (`shadow-xs`, default) or `quiet` (`bg-paper-2`, no shadow). Never a border (R4). `plain`: no
+   * surface and no padding, on the page itself, for the figure a screen opens with.
+   */
+  variant?: "raised" | "quiet" | "plain" | undefined
+  /**
+   * `lg`: the one figure a screen is about (a balance, what is left of a budget), at the display size (40px). One on a
+   * screen, at its head: the other figures of the screen stay `md`, so this is where the eye lands
+   * (docs/mobile.md, «One thing is the largest»).
+   */
+  size?: "md" | "lg" | undefined
   className?: string | undefined
 }
 
 const SURFACE = {
   raised: "bg-raised shadow-xs",
   quiet: "bg-paper-2",
+  plain: "",
 } as const
+
+// The figure and the name over it. Large, the name steps up with the figure, so the two still read as one.
+const FIGURE = { md: "text-2xl", lg: "text-4xl" } as const
+const LABEL = { md: "text-sm", lg: "text-base" } as const
 
 const DELTA_ICON: Record<MetricDeltaDirection, IconName> = {
   up: "moveUp",
@@ -85,6 +99,7 @@ export function Metric({
   action,
   footer,
   variant = "raised",
+  size = "md",
   className,
 }: MetricProps) {
   const words = useWords()
@@ -106,16 +121,17 @@ export function Metric({
       aria-label={label}
       data-slot="metric"
       data-variant={variant}
-      className={cn("flex min-w-0 flex-col gap-3 rounded-lg p-4", SURFACE[variant], className)}
+      data-size={size}
+      className={cn("flex min-w-0 flex-col gap-3", variant !== "plain" && "rounded-lg p-4", SURFACE[variant], className)}
     >
       <div className="flex items-start justify-between gap-2">
-        <p className="truncate text-sm font-medium text-ink-soft">{label}</p>
+        <p className={cn("truncate font-medium text-ink-soft", LABEL[size])}>{label}</p>
         {action ? <div className="shrink-0">{action}</div> : null}
       </div>
 
       <div className="flex items-end justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-2">
-          <Count value={display} rolling={rolling} animated={animated} className="text-2xl font-semibold text-ink" />
+          <Count value={display} rolling={rolling} animated={animated} className={cn("font-semibold text-ink", FIGURE[size])} />
           {delta || caption ? (
             <div className="flex flex-wrap items-center gap-1.5 text-xs">
               {delta && deltaTone ? (

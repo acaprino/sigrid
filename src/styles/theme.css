@@ -38,8 +38,9 @@
 
   /* Park UI's type scale (its text styles): text 14px/20px (`sm`), titles 16px/24px (`base`, Park's `md`), labels and
      keys 12px/18px (`2xs`, Park's `xs`). `xs` is the 13px step of the approved preview, for dates and counts beside a
-     14px title. The sizes are the same with a finger: a touch layout does not shrink (and a field at 16px keeps iOS
-     from zooming the page on focus: the fields use `text-base` below 860px). */
+     14px title. With a finger the two sizes that are read step up (the owner, 2026-12-05; «The text of a finger», below):
+     a phone is held further than a mouse is worked, and a row at 14px reads as a desktop page made small. A field at
+     16px also keeps iOS from zooming the page on focus. */
   --text-2xs: 0.75rem;
   --text-2xs--line-height: 1.5;
   --text-xs: 0.8125rem;
@@ -66,8 +67,9 @@
   /* The reading scale: the two steps above a page's title, for a page that is read whole (an article, a page of a
      wiki). The name of an article is `4xl` (40px/44px) where there is room and `3xl` (30px/36px) in a narrow place;
      `3xl` is also the first heading inside a large `Prose`. Each step is at least a fifth above the one before
-     (24, 30, 40), so two can never be taken for each other; tighter the larger, as the titles above. An interface
-     never uses them: its titles stop at `2xl`. */
+     (24, 30, 40), so two can never be taken for each other; tighter the larger, as the titles above. An interface's
+     titles stop at `2xl`; it uses `4xl` for one thing only, the figure a screen is about (`ProgressRing size="lg"`,
+     `Metric size="lg"`: docs/mobile.md, «One thing is the largest»). */
   --text-3xl: 1.875rem;
   --text-3xl--line-height: calc(2.25 / 1.875);
   --text-3xl--letter-spacing: -0.022em;
@@ -323,6 +325,40 @@
   }
 }
 
+/* The text of a finger (the owner, 2026-12-05). With a coarse pointer the two sizes a person reads step up, each to the
+   next size of the scale with that size's line: `sm`, the text of a row, a button, a menu and a paragraph, from 14px to
+   16px/24px; `xs`, the line under a title, from 13px to 14px/20px. So a row reads 16 over 14, as a phone's own lists
+   do, and the text of a page is the size of the text of its fields. Labels, counts and the words of the tabs (`2xs`,
+   12px) stay, and so do the titles: what is read grows, what is glanced at does not. It is the tokens that change, so
+   every part follows and none has a class for it; a part that must keep 14px with a finger does not exist yet.
+   An element with `data-touch-text` (a preview drawn as a phone under a mouse) takes the same step. */
+@layer theme {
+  @media (pointer: coarse) {
+    :root {
+      --text-sm: 1rem;
+      --text-sm--line-height: 1.5;
+      --text-xs: 0.875rem;
+      --text-xs--line-height: calc(1.25 / 0.875);
+    }
+  }
+  [data-touch-text] {
+    --text-sm: 1rem;
+    --text-sm--line-height: 1.5;
+    --text-xs: 0.875rem;
+    --text-xs--line-height: calc(1.25 / 0.875);
+  }
+  /* A card with a head (the card of a feed) does not take the step: what is in it is glanced at among other cards,
+     and the page the card opens is where it is read. Its text keeps the sizes of a pointer, whatever is around it.
+     So does a strip of days: seven names and seven figures share the width of a phone. */
+  [data-slot="card"][data-head],
+  [data-slot="day-strip"] {
+    --text-sm: 0.875rem;
+    --text-sm--line-height: calc(1.25 / 0.875);
+    --text-xs: 0.8125rem;
+    --text-xs--line-height: calc(1.125 / 0.8125);
+  }
+}
+
 /* What a finger presses (`touch-area` on a button, a select, a segment, a tab): with a coarse pointer the control keeps
    its height and an area of `--touch-target` is laid around its middle, where it is smaller than that; a control
    already that large gets nothing. In the base layer, so a control that is placed (`absolute`, `sticky`) stays so.
@@ -365,6 +401,11 @@
 }
 [data-slot="title-bar"][data-size="compact"] {
   min-height: calc(var(--control-xs) + 0.25rem);
+}
+/* The head of a screen on a phone (src/layout/page-head.tsx) stands where the bar does and is the frame's bar for the
+   keyboard, with the page's own margin at its sides: its title starts where the content under it does. */
+[data-slot="title-bar"][data-head="page"] {
+  padding-inline: 1rem;
 }
 /* Under a theme with bold tabs (`data-tabs="bold"`) the bar is 2px taller (46px at compact density): the line of the
    chosen view stops 3px short of the bar's edge (toolbar.tsx), and the views keep their room above it. A compact bar
@@ -933,6 +974,12 @@ svg[data-glyph=""] path {
 [data-slot="attachment-item"] { --surface-pad: 0.625rem; }
 [data-slot="color-match-sample"] { --surface-pad: 0.75rem; }
 [data-slot="prompt-input"] { --surface-pad: var(--pad-xs, 10px); }
+/* A card and a metric keep the theme's large corner (l3) whatever their padding. Their padding is 16px, so the
+   concentric corner would be the cap (16px `soft`, 20px `round`): right around a dialog, too round for a tile a
+   hundred pixels wide that holds a number and a word. */
+:where([data-slot="card"], [data-slot="metric"]) {
+  border-radius: var(--radius-lg, 10px);
+}
 @media (width >= 860px) {
   [data-slot="dialog-content"] { --surface-pad: 1.5rem; }
 }

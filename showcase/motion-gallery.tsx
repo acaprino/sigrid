@@ -65,6 +65,7 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
   'nav-list': ['tab-pill', 'live', 'cue'],
   'toolbar-tabs': ['tab-pill', 'press'],
   'bottom-tabs': ['press', 'colour'],
+  'page-head': ['press', 'colour'],
   'document-tabs': ['tab-pill', 'tab-panel', 'row-close'],
   'nav-pages': ['nav-page', 'swipe-page'],
   'pill-bar': ['tab-pill', 'press', 'live'],

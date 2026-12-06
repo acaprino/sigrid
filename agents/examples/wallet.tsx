@@ -115,7 +115,7 @@ function WalletPages({ path, setPath }: { path: readonly NavPage[]; setPath: (pa
   }
 
   const balanceCard = (
-    <Metric label="Available balance" value={showBalance ? money(balance) : 'Hidden'} caption="Demo wallet" variant="quiet" />
+    <Metric size="lg" label="Available balance" value={showBalance ? money(balance) : 'Hidden'} caption="Demo wallet" variant="quiet" />
   )
 
   const bill = BILLS.find((candidate) => billPage(candidate).id === current.id)

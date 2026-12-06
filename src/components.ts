@@ -4,6 +4,7 @@
 export { ArticleHeader, FootnoteRef, Footnotes, Infobox, PageTurn, PullQuote, TextColumns, type ArticleHeaderProps, type Footnote, type FootnoteRefProps, type FootnotesProps, type InfoboxProps, type PageTurnProps, type PageTurnTarget, type PullQuoteProps, type TextColumnsProps } from './components/article'
 export { CALENDAR_WORDS, Calendar, calendarWords, type CalendarProps } from './components/calendar'
 export { ChipStrip, type ChipStripItem, type ChipStripProps } from './components/chip-strip'
+export { DayStrip, type DayStripItem, type DayStripProps } from './components/day-strip'
 export { ChipsInput, type ChipsInputProps } from './components/ChipsInput'
 export { Combobox, type ComboboxOption, type ComboboxProps } from './components/combobox'
 export { ConfirmDialog, type ConfirmDialogProps } from './components/confirm-dialog'
