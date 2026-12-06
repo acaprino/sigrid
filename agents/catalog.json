@@ -6976,6 +6976,11 @@
          "doc": "Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in the Tab order and under the pointer (`aria-disabled`, not `disabled`), so the reason is read and shown as its hint; a press does nothing. Without `disabled` it is ignored."
         },
         {
+         "name": "edge",
+         "type": "\"start\" | \"end\" | \"both\"",
+         "doc": "The side on which what the button holds (its icon, its words) stands on the line of what is around it: the button moves out by its own padding there, so a quiet button at the edge of a page or of a card starts where the title and the text do, and its fill under the pointer reaches past that line. For a `ghost` or `link` button with nothing drawn at rest; a button with a fill or a border keeps its box on the line, so leave it off there."
+        },
+        {
          "name": "onConfirm",
          "type": "() => void",
          "required": true,
