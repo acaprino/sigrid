@@ -319,8 +319,11 @@ export type DockTabProps = IDockviewPanelHeaderProps & {
   closable?: boolean | undefined
 }
 
-/** The tab of a panel: its title (live), an icon or a colour, a count, and the close button (a middle press closes too). */
-export function DockTab({ api, params, count, countLabel, icon, color, closable: closableProp }: DockTabProps) {
+/**
+ * The tab of a panel: its title (live), an icon or a colour, a count, and the close button (a middle press closes too).
+ * A tab whose panel comes on screen is brought into sight in its strip (a layout put back, a panel opened by a command).
+ */
+export function DockTab({ api, params, tabLocation, count, countLabel, icon, color, closable: closableProp }: DockTabProps) {
   const words = useWords().dock
   const title = useDockTitle(api)
   const own = (params ?? {}) as DockTabParams
@@ -328,8 +331,19 @@ export function DockTab({ api, params, count, countLabel, icon, color, closable:
   const shownColor = color ?? own.color
   const canClose = (closableProp ?? own.closable) !== false
   const middle = React.useRef(false)
+  const root = React.useRef<HTMLDivElement>(null)
+  React.useEffect(() => {
+    if (tabLocation !== 'header') return
+    const reveal = () => {
+      if (api.isVisible) root.current?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+    }
+    reveal()
+    const subscription = api.onDidVisibilityChange(reveal)
+    return () => subscription.dispose()
+  }, [api, tabLocation])
   return (
     <div
+      ref={root}
       data-slot="dock-tab"
       className="flex h-full max-w-64 min-w-0 items-center gap-1.5 ps-2.5 pe-1"
       onPointerDown={(event) => {
