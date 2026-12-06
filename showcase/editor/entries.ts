@@ -54,7 +54,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
   ],
   '@acaprino/sigrid/layout': [
     'APP_SHELL_STEPS', 'AppShell', 'AppShellContext', 'appShellLayout', 'BottomTab', 'BottomTabs', 'brandInitial', 'ContentSplit',
-    'DocumentTab', 'DocumentTabs', 'Drawer', 'DrawerButton', 'Inspector', 'Menubar', 'NAV_PAGES_SWIPE', 'NavItem', 'NavList', 'NavPages', 'Panel', 'ReadingLayout', 'PillBar', 'Rail', 'SheetPile', 'Sidebar', 'SidebarAccount', 'SidebarGroup', 'SidebarRow', 'SplitPane', 'TitleBar',
+    'DocumentTab', 'DocumentTabs', 'Drawer', 'DrawerButton', 'Inspector', 'Menubar', 'NAV_PAGES_SWIPE', 'NavItem', 'NavList', 'NavPages', 'Panel', 'CoverLayout', 'ReadingLayout', 'PillBar', 'Rail', 'SheetPile', 'Sidebar', 'SidebarAccount', 'SidebarGroup', 'SidebarRow', 'SplitPane', 'TitleBar',
     'TitleBarDragContext', 'TitleBarSizeContext', 'Toolbar', 'ToolbarBrand', 'ToolbarButton', 'ToolbarGroup',
     'ToolbarPager', 'ToolbarSearch', 'ToolbarSeparator', 'ToolbarSpacer', 'ToolbarTab', 'ToolbarTabs', 'ToolbarTitle', 'useAppShell',
     'WindowControls',

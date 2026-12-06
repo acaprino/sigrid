@@ -11220,6 +11220,73 @@
      ]
     },
     {
+     "file": "src/layout/cover-layout.tsx",
+     "about": "The first screen of an app on a phone, before a person is in: a picture as wide and as tall as the screen, the name\nof the app at its head, one sentence over the picture that says what the app is for, and at the foot a raised panel\nwith the one thing asked first (the ways to go on, «Continue with…», and the way in for who already has an account).\nIt asks for one thing: no fields here. What comes after (an address, a password, a name) is asked on the next\nscreen, an `AuthForm`, and what the app needs to know of the person after that, in a `Wizard`.\n- The picture is the screen's ground and runs under the panel's corners. Until it arrives, and where it does not,\n  the quiet ground holds its place. It is content: `alt` says what it shows, or is empty when it only sets a mood.\n- The words over the picture are of one fixed colour, light (the default) or dark, never the scheme's ink, since the\n  picture is the same in light and in dark: the app chooses a picture calm where the words lie, and the colour of\n  the words that reads on it (`ink`). No veil and no gradient is laid over the picture. A ghost `Button` in the\n  head (the language, «Skip») takes the same colour.\n- The panel holds one solid button (R3): the way most people go on. The others are `outline`, and under them the\n  small print (`Text variant=\"note\"`) and the way in for who has an account (a `link` button).\nIt goes in the content of an `AppShell` with neither title bar nor bottom bar, and is at least as tall as the\ncontent; on a short screen, or with large text, the content scrolls and the panel stays whole under the picture.\nWhere it is wide (from 576px of its own width: a window, a tablet) the panel is a card of its own at the foot,\nunder the title, as wide as a form and no wider.",
+     "components": [
+      {
+       "name": "CoverLayout",
+       "doc": "The first screen of an app: a picture as its ground, one sentence over it, and the one thing asked first at the foot.",
+       "props": [
+        {
+         "name": "picture",
+         "type": "string | null",
+         "required": true,
+         "doc": "The picture the screen stands on: an address, a `blob:` or a `data:image/…`. Absent or refused: the quiet ground."
+        },
+        {
+         "name": "alt",
+         "type": "string",
+         "required": true,
+         "doc": "What the picture shows, for who cannot see it. Empty (`\"\"`) when it only sets a mood."
+        },
+        {
+         "name": "ink",
+         "type": "\"light\" | \"dark\"",
+         "doc": "The colour of the words over the picture: `light` over a dark picture (the default), `dark` over a light one."
+        },
+        {
+         "name": "name",
+         "type": "React.ReactNode",
+         "doc": "The name of the app, at the centre of the head."
+        },
+        {
+         "name": "start",
+         "type": "React.ReactNode",
+         "doc": "At the start of the head: the language, the way back. A ghost `Button` takes the colour of the words."
+        },
+        {
+         "name": "end",
+         "type": "React.ReactNode",
+         "doc": "At the end of the head: «Skip», help. A ghost `Button` takes the colour of the words."
+        },
+        {
+         "name": "title",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "The one sentence over the picture: what the app is for. The page's `h1`."
+        },
+        {
+         "name": "description",
+         "type": "React.ReactNode",
+         "doc": "A line under the title, at the size of a paragraph."
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "doc": "The panel at the foot: the ways to go on, the way in for who has an account, the small print."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "CoverLayoutProps"
+     ]
+    },
+    {
      "file": "src/layout/document-tabs.tsx",
      "about": "The strip of open documents: a row of tabs the person opens, closes and moves between, with a `+` for a new one, as\nin a browser or an editor (`DocumentTabs`; `DocumentTab` is one of them). It stands on the toolkit's `Tabs` (Ark UI:\none Tab stop, the arrows, Home and End) and on the arrows of a row too long for its room (`TabsList\noverflow=\"buttons\"`): after the row come, in this order and never moving (R14), the arrow forward (there, disabled,\nwhen nothing overflows), a 1px divider and the `+`, all written in the tabs' own direction, so the order holds both ways.\nA tab closes with its × (out of the Tab order), a middle press or Delete. The app removes it (`onClose`) and chooses\nthe tab shown next; the focus goes to the tab beside it (the next one, or the one before for the last), or to the `+`\nwhen none is left. `value` may be `null`: no tab is chosen when there is none.\nTwo looks. `pill`: the chosen tab has the tint of a selection, as `Tabs` draws it. `attached` (in `AppShell\nframe=\"sheet\" top=\"unified\"`, which `auto` follows): the chosen tab is cut from the sheet below. It is the paper, with\nthe sheet's 1px line on its top and its sides, its top corners `--radius-lg`, its bottom corners curving out into the\nsheet's top line (two small drawn corners, no gradient), its title in ink and semibold, and a 2px bar of the accent\ninside its top (R1). The other tabs are quiet text on the window's ground, with the same room, so nothing moves when the\nchoice does. The strip lies 1px over the sheet's top line and the chosen tab covers it: the tab opens into the sheet.\nWhere the strip starts at the sheet's start edge (the frame says so, `flushStart`; and outside a frame) the first tab\nhas no corner there: its side drops straight into the sheet's side. Where something stands before the strip (the\nbutton that opens the sidebar as a drawer) it curves into the sheet's top line as the others do.\nUnder glass the chosen tab is the sheet's glass and its corners are not drawn (theme.css).\nA colour the person gave to a document is an 8px dot beside its title, never a fill (R10).\nA strip under what it opens (`edge=\"top\"`: the open drafts at the foot of a window, whose chosen tab hangs from the panel\nabove it) is the same form upside down: the chosen tab keeps its bottom corners, curves out into the panel's bottom line\nand has its bar inside its foot. `surface` names the surface it is cut from (`raised` for a panel that floats), and\n`flush` the tab that drops straight into the sheet's side (`chosen` when the panel follows its tab). There the chosen\ntab pressed again is heard (`onReselect`: the app closes the panel and no tab is chosen), and a state of the document\n(changes not saved, a save that failed) is a dot after its title (`tone`), which a word elsewhere says too (R2).",
      "components": [
@@ -17240,6 +17307,11 @@
          "name": "actions",
          "type": "React.ReactNode",
          "doc": "Optional trailing toolbar actions (for example, the screen's single solid `+ New event` button, R3)."
+        },
+        {
+         "name": "header",
+         "type": "boolean",
+         "doc": "`false`: no toolbar of its own (Today, the arrows, the title of the period, the views), and in Day view no head of the day's column. For a screen whose own head already says the date and moves it: a `PageHead` with a `DayStrip` over the hours of one day, on a phone. The app then shows one view and drives `date`. Default `true`."
         },
         {
          "name": "weekStart",

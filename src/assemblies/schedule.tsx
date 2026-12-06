@@ -154,6 +154,12 @@ export type ScheduleProps<T extends ScheduleEvent = ScheduleEvent> = {
   renderEvent?: ((event: T, context: ScheduleRenderContext<T>) => React.ReactNode) | undefined
   /** Optional trailing toolbar actions (for example, the screen's single solid `+ New event` button, R3). */
   actions?: React.ReactNode
+  /**
+   * `false`: no toolbar of its own (Today, the arrows, the title of the period, the views), and in Day view no head
+   * of the day's column. For a screen whose own head already says the date and moves it: a `PageHead` with a
+   * `DayStrip` over the hours of one day, on a phone. The app then shows one view and drives `date`. Default `true`.
+   */
+  header?: boolean | undefined
   /** First day of the week: `1` Monday (default) or `0` Sunday. */
   weekStart?: 0 | 1 | undefined
   /** BCP 47 locale for month, weekday and time labels. Absent: the app's (`WordsProvider locale`), else the browser's. */
@@ -222,6 +228,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
   onEventDoneChange,
   renderEvent,
   actions,
+  header = true,
   weekStart = 1,
   locale: ownLocale,
   startHour = 0,
@@ -414,7 +421,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
       data-compact={compact || undefined}
       className={cn('flex h-full min-h-0 w-full flex-col overflow-hidden bg-paper text-ink', className)}
     >
-      <header
+      {header ? <header
         data-slot="schedule-header"
         className={cn('flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-line bg-paper py-2', compact ? 'px-(--pad-xs)' : 'px-4')}
       >
@@ -479,7 +486,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
             </div>
           ) : null}
         </div>
-      </header>
+      </header> : null}
 
       {view === 'month' ? (
         <MonthView
@@ -528,6 +535,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
           onDropAllDay={handleDropAllDay}
           onResizeCommit={onEventResize ? handleResizeCommit : undefined}
           onEventDoneChange={onEventDoneChange}
+          dayHeader={header || view !== 'day'}
           renderEvent={renderEvent}
         />
       ) : null}

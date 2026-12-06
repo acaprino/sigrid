@@ -157,6 +157,11 @@
   --color-destructive-active: #8f0300;
   --color-sidebar-selected-accent: #1f1f1f;
   --color-sidebar-selected-accent-ink: #fbfbfb;
+
+  /* The words over a picture (`CoverLayout`): one fixed colour each, light over a dark picture and dark over a light
+     one. The picture is the same in light and in dark, so they do not follow the scheme. */
+  --color-picture-ink-light: #ffffff;
+  --color-picture-ink-dark: #161616;
 }
 
 /* Sigrid's layered elevation recipes. Light uses contact, ambient and edge shadows. Dark uses a deeper drop and
@@ -2250,6 +2255,26 @@ svg[data-glyph=""] path {
   border-radius: 1.375rem 1.375rem 0 0;
   max-height: calc(var(--app-height) * 0.85);
   padding-bottom: var(--safe-area-max-inset-bottom, 0px);
+}
+
+/* CoverLayout: the panel at the foot has the corners of a sheet that rises from the foot of a phone. Over the picture
+   a ghost button takes the colour of the words, and under the pointer a veil of that colour. */
+[data-slot="cover-layout-panel"] {
+  border-radius: 1.375rem 1.375rem 0 0;
+}
+@container cover (width >= 36rem) {
+  [data-slot="cover-layout-panel"] {
+    border-radius: 1.375rem;
+  }
+}
+[data-slot="cover-layout-head"] [data-slot="button"][data-variant="ghost"] {
+  color: inherit;
+}
+[data-slot="cover-layout-head"] [data-slot="button"][data-variant="ghost"]:hover {
+  background-color: color-mix(in srgb, currentColor 14%, transparent);
+}
+[data-slot="cover-layout-head"] [data-slot="button"][data-variant="ghost"]:active {
+  background-color: color-mix(in srgb, currentColor 22%, transparent);
 }
 
 /* ChipStrip: single-line horizontally scrolling picker strip; bleeds to FocusCard edges. */

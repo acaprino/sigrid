@@ -12,6 +12,8 @@ import { Go, useShowcaseLinks } from './parts'
 import { Mailroom } from './mailroom'
 import { Runbench } from './runbench'
 import { DiskSweep } from './disk-sweep'
+import { App as Farther } from './written/farther'
+import { App as Hours } from './written/hours'
 import { App as Plate } from './written/plate'
 import { App as Records } from './written/records'
 import { App as Signup } from './written/signup'
@@ -22,6 +24,8 @@ const signupTheme = colorTheme({ id: 'field-studio', label: 'Field Studio', colo
 const plateTheme = colorTheme({ id: 'plate', label: 'Plate', color: '#3f6dd7' })
 const trailsTheme = colorTheme({ id: 'ridge', label: 'Ridge', color: '#2f6f5e' })
 const recordsTheme = colorTheme({ id: 'needle', label: 'Needle', color: '#c2452d' })
+const fartherTheme = colorTheme({ id: 'farther', label: 'Farther', color: '#16708a' })
+const hoursTheme = colorTheme({ id: 'hours', label: 'Hours', color: '#e0582b' })
 const walletTheme = colorTheme({ id: 'pocket-ledger', label: 'Pocket Ledger', color: '#0d756b' })
 
 function SignupExample(props: AppProps) {
@@ -38,6 +42,14 @@ function TrailsExample(props: AppProps) {
 
 function RecordsExample(props: AppProps) {
   return <Host {...props} app="needle" theme={recordsTheme} address="needle.example"><Records /></Host>
+}
+
+function FartherExample(props: AppProps) {
+  return <Host {...props} app="farther" theme={fartherTheme} address="farther.example"><Farther /></Host>
+}
+
+function HoursExample(props: AppProps) {
+  return <Host {...props} app="hours" theme={hoursTheme} address="hours.example"><Hours /></Host>
 }
 
 function WalletExample(props: AppProps) {
@@ -59,6 +71,8 @@ const PREVIEWS: Record<PrototypeId, {
   'examples-plate': { app: PlateExample, mode: 'web', prompt: 'Log the next meal and watch the one large figure move; the rest of the screen stays quiet.' },
   'examples-ridge': { app: TrailsExample, mode: 'web', prompt: 'Open Week and choose a different day. The week stays in view as the walk below changes.' },
   'examples-needle': { app: RecordsExample, mode: 'web', prompt: 'Play the record, pick another from the library, and put it on.' },
+  'examples-farther': { app: FartherExample, mode: 'web', prompt: 'Start on the first screen and go on with email or Apple: one question, the alerts, then the home. Save a place, and see the empty Saved list fill.' },
+  'examples-hours': { app: HoursExample, mode: 'web', prompt: 'Choose another day in the week strip: the hours below change and the strip stays. Add an event with the plus, then open it.' },
   'examples-pocket-ledger': { app: WalletExample, mode: 'web', prompt: 'Review a bill and record the sample payment. Find the same payee, amount and reference at the top of the receipt.' },
 }
 
