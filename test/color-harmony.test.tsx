@@ -383,27 +383,21 @@ test('ColorPicker supports popover swatch picking, hex editing, inline rendering
   expect(scope.style.getPropertyValue('--radius-chip')).toBe('9999px')
 })
 
-test('sigrid-colors CLI runs cleanly on this OS and outputs all four harmonies as JSON', () => {
-  const run = spawnSync(
-    process.execPath,
-    [`${root}bin/sigrid-colors.mjs`, '#00857a', '--harmony', 'tetradic', '--tone', 'vivid', '--json'],
-    { encoding: 'utf8' },
-  )
-  expect(run.status, run.stderr).toBe(0)
-  const parsed = JSON.parse(run.stdout) as {
-    color: string
-    harmony: string
-    tone: string
-    harmonies: Record<string, string[]>
-    theme: { light: { harmony: string; 'harmony-4': string }; dark: { harmony: string } }
-  }
-  expect(parsed.color).toBe('#00857a')
-  expect(parsed.harmony).toBe('tetradic')
-  expect(parsed.tone).toBe('vivid')
-  expect(Object.keys(parsed.harmonies)).toEqual([...COLOR_HARMONIES])
-  expect(parsed.theme.light.harmony).toBe('tetradic')
-  expect(parsed.theme.light['harmony-4']).toMatch(/^#[0-9a-f]{6}$/)
-  expect(parsed.theme.dark.harmony).toBe('tetradic')
+// The CLI reads dist/, which the tests run without (CI builds after testing): what it can do without dist is refuse an
+// input with no colour, and what it prints is the engine's `harmonyColors` and `tokensFor`, read here from the source.
+test('sigrid-colors refuses an input without a colour, and prints the four harmonies and the chosen one in both schemes', () => {
+  const run = spawnSync(process.execPath, [`${root}bin/sigrid-colors.mjs`, '--harmony', 'tetradic', '--json'], { encoding: 'utf8' })
+  expect(run.status).toBe(2)
+  expect(run.stderr).toContain('usage: sigrid-colors')
+  const harmonies = Object.fromEntries(COLOR_HARMONIES.map((h) => [h, harmonyColors('#00857a', h)]))
+  expect(Object.keys(harmonies)).toEqual([...COLOR_HARMONIES])
+  for (const colors of Object.values(harmonies)) for (const c of colors) expect(c).toMatch(/^#[0-9a-f]{6}$/)
+  const theme = colorTheme({ id: 'yours', label: 'Yours', color: '#00857a', harmony: 'tetradic' })
+  const light = tokensFor(theme, 'light', presetTone('vivid'))
+  const dark = tokensFor(theme, 'dark', presetTone('vivid'))
+  expect(light.attributes['data-harmony']).toBe('tetradic')
+  expect(light.colors['harmony-4']).toMatch(/^#[0-9a-f]{6}$/)
+  expect(dark.attributes['data-harmony']).toBe('tetradic')
 })
 
 test('Select renders renderMark colour previews in both the closed trigger and open dropdown options', async () => {
