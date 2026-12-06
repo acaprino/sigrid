@@ -359,6 +359,62 @@
   }
 }
 
+/* The glyph of a finger. The text beside a glyph steps up with a coarse pointer (above), so the glyph steps with
+   it: a quarter larger, 16px to 20px, where its drawing (18 of the grid's 24) is as tall as the capitals of the 16px
+   text beside it. At 16px beside 16px text the drawing is 12px and reads as a speck. The size of a glyph is a
+   utility of the spacing scale (`size-4`, `size-3.5`), so the step is that scale's unit on the glyph itself: every
+   part follows and none has a class for it. A glyph in a mark of a fixed size (the tick of a checkbox, the dot of a
+   step) and a glyph already sized for a finger (the views at the foot) keep theirs: `--glyph-step: 1` on the part.
+   A box that only holds a glyph and has its size (the icon of a heading, of a place, of a group, a chevron) steps
+   with it, so the glyph never leaves its box and the words beside it keep their gap. */
+@layer theme {
+  @media (pointer: coarse) {
+    :is(svg[data-glyph=""], [data-slot="heading-icon"], [data-slot="nav-item-icon"], [data-slot="item-group-icon"], [data-slot="sidebar-group-icon"], [data-slot="disclosure-chevron"], [data-slot="tree-chevron"]) {
+      --spacing: calc(0.25rem * var(--glyph-step, 1.25));
+    }
+  }
+  [data-touch-text] :is(svg[data-glyph=""], [data-slot="heading-icon"], [data-slot="nav-item-icon"], [data-slot="item-group-icon"], [data-slot="sidebar-group-icon"], [data-slot="disclosure-chevron"], [data-slot="tree-chevron"]) {
+    --spacing: calc(0.25rem * var(--glyph-step, 1.25));
+  }
+  /* The size of a glyph of 16px here, for what must line up with one (`Button edge`). */
+  :root {
+    --glyph-size: 1rem;
+  }
+  @media (pointer: coarse) {
+    :root {
+      --glyph-size: 1.25rem;
+    }
+  }
+  [data-touch-text] {
+    --glyph-size: 1.25rem;
+  }
+  /* These keep their glyph: the views at the foot are 20px already (toolbar.tsx), the mark of a step sits in a dot
+     of 24px, and the buttons of a window are the system's size. */
+  [data-slot="toolbar-tab"][data-layout="stacked"],
+  [data-slot="step-dot"],
+  [data-slot="window-controls"] {
+    --glyph-step: 1;
+  }
+}
+
+/* A button on the line of what is around it (`Button edge`, src/primitives/button.tsx). A quiet button has room around
+   what it holds, so at the edge of a page its icon stands that much inside the margin and reads as out of line with
+   the title over it and the rows under it. With `edge` the button moves out by that room: its padding on that side
+   (3px less where an icon comes first or last, 2px at the smallest size: the optical padding of button.tsx), or, for
+   a button of an icon alone, half of what its box has more than the glyph. Outside the layers, as the theme's shape. */
+[data-slot="button"][data-edge] { --edge-room: var(--pad-md); --edge-icon: 0.1875rem; }
+[data-slot="button"][data-edge][data-size="sm"] { --edge-room: var(--pad-sm); }
+[data-slot="button"][data-edge][data-size="xs"] { --edge-room: var(--pad-xs); --edge-icon: 0.125rem; }
+[data-slot="button"][data-edge][data-size="lg"] { --edge-room: 1rem; --edge-icon: 0.25rem; }
+[data-slot="button"][data-edge][data-size="inline"] { --edge-room: 0px; --edge-icon: 0px; }
+[data-slot="button"][data-edge]:is([data-size="icon"], [data-size="icon-lg"]) { --edge-room: calc((var(--control-md) - var(--glyph-size, 1rem)) / 2); --edge-icon: 0px; }
+[data-slot="button"][data-edge][data-size="icon-sm"] { --edge-room: calc((var(--control-sm) - var(--glyph-size, 1rem)) / 2); --edge-icon: 0px; }
+[data-slot="button"][data-edge][data-size="icon-xs"] { --edge-room: calc((var(--control-xs) - var(--glyph-size, 1rem)) / 2); --edge-icon: 0px; }
+[data-slot="button"][data-edge~="start"] { margin-inline-start: calc(var(--edge-room) * -1); }
+[data-slot="button"][data-edge~="end"] { margin-inline-end: calc(var(--edge-room) * -1); }
+[data-slot="button"][data-edge~="start"]:is([data-icon-side="start"], [data-icon-side="both"]) { margin-inline-start: calc((var(--edge-room) - var(--edge-icon)) * -1); }
+[data-slot="button"][data-edge~="end"]:is([data-icon-side="end"], [data-icon-side="both"]) { margin-inline-end: calc((var(--edge-room) - var(--edge-icon)) * -1); }
+
 /* What a finger presses (`touch-area` on a button, a select, a segment, a tab): with a coarse pointer the control keeps
    its height and an area of `--touch-target` is laid around its middle, where it is smaller than that; a control
    already that large gets nothing. In the base layer, so a control that is placed (`absolute`, `sticky`) stays so.

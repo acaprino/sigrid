@@ -409,6 +409,7 @@ function ToolbarTab({ value, icon, disabled, className, children }: ToolbarTabPr
   return (
     <button
       data-slot="toolbar-tab"
+      data-layout={tabs?.layout === "stacked" ? "stacked" : undefined}
       data-toolbar-nav=""
       data-disabled={disabled ? "" : undefined}
       tabIndex={-1}
