@@ -30,6 +30,7 @@ const ENTRIES = [
   ['@acaprino/sigrid/rich-text', 'src/rich-text.ts'],
   ['@acaprino/sigrid/graph', 'src/graph.ts'],
   ['@acaprino/sigrid/terminal', 'src/terminal.ts'],
+  ['@acaprino/sigrid/dock', 'src/dock.ts'],
   ['@acaprino/sigrid/code', 'src/code.ts'],
   ['@acaprino/sigrid/chart', 'src/chart.ts'],
   // Its source is outside `src/`: the toolkit knows no shell (test/no-shell.test.ts).

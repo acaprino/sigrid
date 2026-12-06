@@ -33,7 +33,7 @@ the type, the density, the motion, the sounds) and `sigrid-review` (the checks a
    `docs/design-laws.md`.
 4. `DESIGN.md` when a rule is in doubt (R1 to R14, tokens, each component's form).
 5. For the colours, the type, the density, the motion and the sounds, `AGENTS.md`, «The look of an app», and the
-   wiring in `agents/starter/src`; `README.md` for the rest of the setup, the words, the icons and the entries of
+   wiring in `agents/starter/src`; `docs/reference.md` for the rest of the setup, the words, the icons and the entries of
    the package.
 
 The project's own instructions (its `CLAUDE.md` or `AGENTS.md`) come first where they speak, but never for a look of
@@ -70,8 +70,10 @@ transition. See `docs/patterns.md`, “Keep a reference across views”, and the
   `onClick` beside `command` or `onAction` on a `<Button>` (`sigrid-check` flags `command-with-onclick`). Optionally
   augment `SigridCommands` / `SigridCues` via `declare module '@acaprino/sigrid'` for compile-time typed ids. In browser
   tests, inspect `window.__sigridInteractions.events()` and `.orphans()`.
-- The words a component says by itself are English placeholders: an app in another language passes its own with
-  `WordsProvider`.
+- The words a component says by itself come in English and Italian: the app chooses its language at its root with
+  `<WordsProvider words={WORDS_BY_LANGUAGE[language]} locale={LOCALE_BY_LANGUAGE[language]}>`, sets
+  `document.documentElement.lang`, and translates nothing of the toolkit. A language Sigrid lacks is added to Sigrid,
+  whole, for every app.
 - To design a screen or a flow, or to review one, walk the eight steps of `docs/design-laws.md` in order, at 390px
   first and then at the width most people use. It is Sigrid's adaptation of Charles Liu's `charles-design-laws`: the
   same twenty laws, with what the toolkit already does for each and the three places where Sigrid chooses otherwise.

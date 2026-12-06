@@ -1,0 +1,144 @@
+/* The look of a `Dock` (the `./dock` entry): Dockview's variables and a few of its rules, taken from the toolkit's
+   tokens, so the dock follows the theme, the scheme, the shape and the density as everything else does. The part puts
+   this sheet in the page after Dockview's own (both as text, `?inline`): an app imports no CSS. Everything is under
+   `.sigrid-dock`, the class of the dock's theme, which Dockview sets on the root of the dock: the grid, the floating
+   groups and the menus are inside it. */
+
+.sigrid-dock {
+  color-scheme: inherit;
+  font-family: var(--font-sans);
+
+  /* The ground behind the groups (what shows through a gap), a group, the strip of its tabs. */
+  --dv-background-color: var(--color-paper-2);
+  --dv-group-view-background-color: var(--color-paper);
+  --dv-tabs-and-actions-container-background-color: var(--color-paper-2);
+  --dv-tabs-and-actions-container-height: var(--control-md);
+  --dv-tabs-and-actions-container-font-size: var(--text-sm);
+  --dv-tab-font-size: var(--text-sm);
+  --dv-tab-margin: 0;
+
+  /* A tab shown is on the paper of its group, as one surface with it; a tab behind is on the strip. */
+  --dv-activegroup-visiblepanel-tab-background-color: var(--color-paper);
+  --dv-activegroup-visiblepanel-tab-color: var(--color-ink);
+  --dv-activegroup-hiddenpanel-tab-background-color: transparent;
+  --dv-activegroup-hiddenpanel-tab-color: var(--color-ink-soft);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--color-paper);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--color-ink-soft);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: transparent;
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--color-ink-mute);
+  --dv-tab-divider-color: var(--color-line);
+
+  /* The lines between groups: hairlines, the accent while a divider is held. */
+  --dv-separator-border: var(--color-line);
+  --dv-sash-color: transparent;
+  --dv-active-sash-color: var(--color-accent-mark);
+  --dv-active-sash-transition-duration: 0.1s;
+  --dv-active-sash-transition-delay: 0.3s;
+
+  /* Where a dragged tab or group will go. */
+  --dv-drag-over-background-color: color-mix(in srgb, var(--color-accent-mark) 14%, transparent);
+  --dv-drag-over-border-color: var(--color-accent-mark);
+  --dv-drag-over-border: 1px solid var(--color-accent-mark);
+  --dv-edge-dock-indicator-color: var(--color-accent-mark);
+
+  /* Buttons of the strip, scrollbars. */
+  --dv-icon-hover-background-color: var(--color-selected);
+  --dv-scrollbar-background-color: color-mix(in srgb, var(--color-ink-mute) 45%, transparent);
+  --dv-tabs-container-scrollbar-color: color-mix(in srgb, var(--color-ink-mute) 45%, transparent);
+
+  /* A floating group is raised above the grid: its shadow is its edge (no border of its own). */
+  --dv-floating-box-shadow: var(--elevation-float);
+  --dv-floating-border: 0;
+  --dv-floating-group-border: 0;
+  --dv-floating-titlebar-background-color: var(--color-paper-2);
+  --dv-floating-titlebar-border-bottom: 1px solid var(--color-line);
+  --dv-floating-group-dragging-opacity: 0.85;
+
+  /* The menu of a tab, as the toolkit's menus. */
+  --dv-context-menu-background-color: var(--color-popover);
+  --dv-context-menu-color: var(--color-ink);
+
+  /* Corners from the theme's shape: square under `square`. */
+  --dv-border-radius: var(--radius-lg);
+  --dv-tab-border-radius: 0;
+  --dv-sash-border-radius: 0;
+  --dv-dropdown-border-radius: var(--radius-md);
+
+  /* Groups of tabs (a coloured chip and line). */
+  --dv-tab-group-chip-border-radius: var(--radius-sm);
+  --dv-tab-group-chip-font-size: var(--text-2xs);
+  --dv-tab-group-line-height: 2px;
+  --dv-tab-group-line-opacity: 0.8;
+
+  --dv-overlay-z-index: 40;
+}
+
+/* A tab: the toolkit's height and padding; the room of the part inside it (`DockTab`) is its own. */
+.sigrid-dock .dv-tab {
+  display: flex;
+  align-items: stretch;
+  padding: 0;
+}
+
+/* The shown tab of the group being worked in carries the accent along its top edge; the other groups' shown tabs do
+   not, so the eye finds the group the keys go to. */
+.sigrid-dock .dv-groupview.dv-active-group > .dv-tabs-and-actions-container .dv-tabs-container > .dv-tab.dv-active-tab {
+  box-shadow: inset 0 2px 0 var(--color-accent-mark);
+}
+.sigrid-dock .dv-tab.dv-inactive-tab:hover {
+  color: var(--color-ink);
+}
+
+/* The keyboard's ring, as on the toolkit's controls (inside the tab, the strip clips the outside). */
+.sigrid-dock .dv-tab:focus-visible::after,
+.sigrid-dock .dv-tab:has(:focus-visible)::after {
+  outline: 2px solid var(--color-ring) !important;
+  outline-offset: -2px;
+}
+
+/* The strip of a group: a hairline under it, the shown tab cutting through it to its paper. */
+.sigrid-dock .dv-tabs-and-actions-container {
+  box-shadow: inset 0 -1px 0 var(--color-line);
+}
+.sigrid-dock .dv-tabs-container > .dv-tab.dv-active-tab {
+  z-index: 1;
+}
+
+/* A floating group: the corners of a raised surface, its content clipped to them. */
+.sigrid-dock .dv-resize-container {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+/* The tab menu, as `DropdownMenu`'s popup. */
+.sigrid-dock .dv-context-menu {
+  min-width: 11rem;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-popover);
+  color: var(--color-ink);
+  box-shadow: var(--elevation-float);
+}
+.sigrid-dock .dv-context-menu-item {
+  height: var(--control-sm);
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+.sigrid-dock .dv-context-menu-item:hover {
+  background: var(--color-selected);
+  color: var(--color-selected-ink);
+}
+.sigrid-dock .dv-context-menu-separator {
+  margin: 4px -4px;
+  background: var(--color-line);
+}
+
+/* No movement where the person asked for none. */
+@media (prefers-reduced-motion: reduce) {
+  .sigrid-dock {
+    --dv-active-sash-transition-duration: 0s;
+    --dv-active-sash-transition-delay: 0s;
+  }
+}

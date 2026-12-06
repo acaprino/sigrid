@@ -57,7 +57,7 @@ through `Icon`), the same in every app, and the user does not choose another.
 | How a person moves around the app, and which part of navigation to choose on a computer and on a phone | `docs/patterns.md`, «Choosing how to move around» and «Seven ways to move around» |
 | How to design and review a screen: twenty laws of use, and what is Sigrid's own | `docs/design-laws.md` |
 | What changes on a phone, and what does not | `docs/mobile.md` |
-| Setup, themes, density, words, icons, the entries of the package | `README.md` |
+| Setup, themes, density, words, icons, the entries of the package | [Technical reference](docs/reference.md) |
 | How a component is made | `src/`, which comes with the package |
 
 Do not guess a prop, an argument or a name: look it up (`npx --no sigrid-catalog Button applyKeptScheme ToastItem`
@@ -74,7 +74,7 @@ Where there is no app yet, do not write a project by hand. One command writes it
 ```bash
 # from a project that has the toolkit
 npx --no sigrid-new ../my-app --name "My app" --color '#00857a'
-# from nothing: the package of a release (README.md, «Use a release») brings the command
+# from nothing: the package of a release (docs/reference.md, «Use a release») brings the command
 npx --yes --package https://github.com/acaprino/sigrid/releases/download/v<version>/acaprino-sigrid-<version>.tgz sigrid-new my-app
 cd my-app && npm install && npm run dev
 ```
@@ -104,9 +104,9 @@ stylesheet. One constant holds it (`agents/starter/src/look.ts`):
 | Corners | `shape: 'sharp' \| 'soft' \| 'round'` on the theme | 2/4/6px, 4/6/10px or 6/10/14px. Never a radius of the app's own |
 | Density | `applyDensity(root, 'compact' \| 'normal' \| 'large')` | The heights of controls and rows, and their padding; a finger always gets 44px |
 | Type | `applyFont(root, id, { iconStroke })` for the interface, `applyHeadingFont(root, id, weight)` for the titles | The optional icon stroke defaults to 1.5px and can be set with the face to match its weight. The sizes are 12, 13, 14, 16, 18, 20 and 24px and the weights 400, 500 and 600, through `Text` and `Heading`: no size or weight is written. The ids are `FONTS`; only `plex` and `inter` come with `fonts.css`, and any other is drawn where the app brings its files, or falls back along its stack |
-| Motion | `applyKeptMotion(KEPT)` in the entry file, `useKeptMotion(KEPT)` into `MotionProvider`, `MotionChoice` in the settings, `useMotionCommands(KEPT)` for the palette | Off until the app or the person turns it on; the person's choice, kept between visits. `MotionChoice` asks for its words (`text`) |
+| Motion | `applyKeptMotion(KEPT)` in the entry file, `useKeptMotion(KEPT)` into `MotionProvider`, `MotionChoice` in the settings, `useMotionCommands(KEPT)` for the palette | Off until the app or the person turns it on; the person's choice, kept between visits. `MotionChoice` takes its words from `WordsProvider` (or `text`) |
 | Sound | `useKeptSound(key)` into `<InteractionSound {...sound} />`, mounted once inside `CommandsProvider`, and `SoundSettings` in the settings | Off until the person turns it on. The sounds answer what a command or a control does (`commit`, `reject`, `undo`, `cue`, `detent`): an app plays none by hand |
-| Words and locale | `WordsProvider words={…} locale="it-IT"` around the app | `DEFAULT_WORDS` lists the English interface text. Date fields, `Schedule`, `Heatmap` and default statistical chart numbers inherit the provider's locale. Pass the component's `locale` or formatter for an override, and supply `MotionChoice text` and `SoundSettings text` for those settings. |
+| Words and locale | `WordsProvider words={WORDS_BY_LANGUAGE[language]} locale={LOCALE_BY_LANGUAGE[language]}` around the app, and `document.documentElement.lang = language` | The toolkit speaks English (`DEFAULT_WORDS`) and Italian (`ITALIAN_WORDS`) by itself: an app chooses the language and translates nothing of the toolkit. Date fields, `Schedule`, `Heatmap` and default statistical chart numbers inherit the provider's locale, and its week start. `MotionChoice` and `SoundSettings` take their words from the provider too; the other choices of the look take `text`, ready by language in `LOOK_TEXT_BY_LANGUAGE` (`/assemblies`). Pass the component's `locale` or formatter for an override. |
 
 An action a person can take back is wired in one way. Declare it with its `undo`, and route every such action to
 the notices once, at the root:
@@ -330,10 +330,14 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
   toolkit's components do it by themselves; a part added to the toolkit does it with `pointer-coarse:min-h-11` and
   `FIELD_TEXT` (`pointer-coarse:text-base`). Solid fills press with opaque tokens (`active:bg-accent-active`,
   `active:bg-destructive-active`, `active:bg-accent-mark-active`), never `active:opacity-*` or `/80` alpha fades.
-- The words a toolkit component says by itself are English placeholders. An app in another language passes its own
-  with `WordsProvider`.
+- The words a toolkit component says by itself come in every language Sigrid speaks, English and Italian
+  (`WORDS_BY_LANGUAGE`, with the locale of each in `LOCALE_BY_LANGUAGE`). An app chooses its language at its root,
+  passes both to `WordsProvider`, sets `document.documentElement.lang` to it, and translates nothing of the toolkit.
+  A language the suite needs and Sigrid does not speak yet is added to Sigrid, whole (every key of `Words` and every
+  text pack of `/assemblies`), for every app: no app translates the toolkit on its own (the owner's decision of
+  2026-12-06).
 - Light, dark and the system's look are chosen from the palette, the same in every app: `useSchemeCommands` inside
-  `CommandsProvider`, and `applyKeptScheme` in the entry file (`README.md`). No app draws a switch for the scheme.
+  `CommandsProvider`, and `applyKeptScheme` in the entry file (`docs/reference.md`). No app draws a switch for the scheme.
 - An action that can be taken back is done at once and offers Undo in a notice (`Toasts`); do not ask to confirm it.
   One that cannot is asked first with a `ConfirmDialog`, never with a window of the app's own.
 - A control that is on every page, or in every state, never changes place: a two-state switch stays where it is in

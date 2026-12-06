@@ -25,7 +25,7 @@ const WHERE: readonly (readonly [string, string, string])[] = [
   ['Two to five places of the same weight', 'ToolbarTabs in the title bar, right after the app', 'Tabs at the foot (bottomBar)'],
   ['Six places or more, places with counts, places the person makes', 'Sidebar (a rail by itself when the width is short)', 'The drawer (Sidebar with open, DrawerButton)'],
   ['Many small parts, each opened, used and left', 'A Sidebar of the parts, or a HubGrid as the first page', 'HubGrid as the home'],
-  ['Things opened, closed and kept side by side', 'DocumentTabs in the one top row; Workspace when panes are split', 'One thing at a time, and a list to choose it from'],
+  ['Things opened, closed and kept side by side', 'DocumentTabs in the one top row; Dock when groups are split', 'One thing at a time, and a list to choose it from'],
   ['A place inside a place', 'Beside the list: Inspector, ContentSplit, SplitPane', 'Over it: a page with the way back (NavPages)'],
 ]
 type PatternId = (typeof PATTERNS)[number]['id']

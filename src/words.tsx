@@ -1,16 +1,44 @@
 // The words of the toolkit. A component's content is the app's: what a field holds, what a button says, the title
 // of a dialog all come from the caller. What is left here are the few words a component has to say by itself: the
-// name of a close button, the announcement of a label added, «Page 2 of 5». They are placeholders, in English: an app
-// replaces them, all or some, once for the whole tree with `WordsProvider`, in the user's language, and again when
-// the language changes. A word that takes a value is a function, so each language orders and inflects it as it needs.
-// Where a component also takes the word as a prop (`placeholder`, `clearLabel`, `textNotice`), the prop wins.
+// name of a close button, the announcement of a label added, «Page 2 of 5». Here they are in English; the toolkit
+// speaks Italian too (`ITALIAN_WORDS` in `words-it.ts`, both by language in `languages.ts`). An app chooses its
+// language once, at its root: it passes that pack and its locale to `WordsProvider` (again when the language changes),
+// sets `document.documentElement.lang` to it, and translates nothing of the toolkit. A language the suite needs and the
+// toolkit does not speak yet is added here, whole, for every app (the owner's decision of 2026-12-06). A word that
+// takes a value is a function, so each language orders and inflects it as it needs.
+// Where a component also takes the word as a prop (`placeholder`, `clearLabel`, `textNotice`, the `text` of
+// `SoundSettings` and `MotionChoice`), the prop wins. The names of keys, the roles screen readers announce, the
+// description of a generated face and the words of the sound and motion settings are words too, so one language pack
+// covers what the toolkit says by itself.
 // The helpers that return a sentence outside a component (`kindLabel`, `stateText`, `overLimitNotice`, `withinLimit`)
 // take the words as their last argument: `useWords()` gives them to an app's own component.
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
 import { COLOR_NAMES } from './colors'
+import type { InteractionSoundCue } from './internal/interaction-sound'
+import type { InteractionSoundName } from './internal/interaction-sound-bank'
+import type { MotionEase } from './internal/motion'
+import { MOVEMENTS, MOVEMENT_NAMES, type MotionEffect, type MotionPresetName, type MovementGroup, type MovementName } from './internal/motion-registry'
 
 /** The span the calendar's arrows move by, in its three views. */
 export type CalendarSpan = 'month' | 'year' | 'decade'
+
+/**
+ * What a face of `AvatarPicker` looks like, as the picker reads it from its features: the shape of the face, the hair,
+ * the mouth, the glasses and the colour behind it. The words for each are `avatarPicker`'s.
+ */
+export interface AvatarLook {
+  readonly face: 'round' | 'square'
+  readonly hair: 'short' | 'long' | 'cropped'
+  readonly mouth: 'slight' | 'open' | 'wide' | 'calm'
+  readonly glasses: boolean
+  readonly background: 'gray' | 'sand' | 'sage' | 'slate' | 'clay' | 'mist'
+}
+
+/** A choice's name and, below it, what it is for (the cards and the switches of `MotionChoice`). */
+export interface ChoiceWords {
+  readonly name: string
+  readonly note: string
+}
 
 export interface Words {
   readonly common: {
@@ -61,6 +89,8 @@ export interface Words {
     readonly calendar: string
     readonly previous: (span: CalendarSpan) => string
     readonly next: (span: CalendarSpan) => string
+    /** The name of the calendar's title, a button that opens the months or the years: what it shows, then what a press does («December 2026, choose the month»). */
+    readonly chooseView: (title: string, view: 'month' | 'year') => string
   }
   readonly duration: {
     readonly hours: string
@@ -90,40 +120,35 @@ export interface Words {
     /** The hint of the divider between two panes (`SplitPane`): how it moves and how it goes back. */
     readonly hint: string
   }
-  /** What a `Workspace` says by itself. */
-  readonly workspace: {
-    /** The name of a pane (a group of tabs), from its place in the workspace: «Pane 2». */
-    readonly pane: (place: number) => string
-    /** The name of the strip of a pane's tabs. */
-    readonly tabs: string
-    /** The name of a tab's close button, and of the action in the menu: «Close Build». */
-    readonly close: (title: string) => string
-    /** The name of the button that adds a tab to a pane. */
-    readonly newTab: string
-    /** Said in a pane that has no tab, when the app gives nothing to show there. */
+  /** What a `Dock` says by itself (its buttons, the menu of a tab, and what it announces to a screen reader). */
+  readonly dock: {
+    /** The name of the region of the dock, when the app gives none. */
+    readonly label: string
+    /** Said in a dock with nothing open, when the app gives nothing to show there. */
     readonly empty: string
-    /** The name of the divider between two panes. */
-    readonly resize: string
-    /** The button of a pane that fills the workspace, and the one that puts it back. */
+    /** The close button of a tab and the entry of its menu: «Close Build»; without a title, «Close». */
+    readonly close: (title?: string) => string
+    /** The entries of a tab's menu that close more than the tab. */
+    readonly closeOthers: string
+    readonly closeAll: string
+    /** The button and the entry that fill the dock with a group, and the ones that put it back. */
     readonly maximize: string
     readonly restore: string
-    /** The entries of a tab's menu. «Split» divides the pane the tab is in and puts the tab in the new one; where it is the pane's only tab it goes to the pane beside it. */
-    readonly moveEarlier: string
-    readonly moveLater: string
-    readonly splitStart: string
-    readonly splitEnd: string
-    readonly splitTop: string
-    readonly splitBottom: string
-    /** Written on the box that shows where a dragged tab will go. */
-    readonly dropHere: string
-    readonly dropStart: string
-    readonly dropEnd: string
-    readonly dropTop: string
-    readonly dropBottom: string
-    /** Said after a tab is moved or split with a key (a polite status). */
-    readonly moved: (title: string, place: number) => string
-    /** Said after a tab is put in another place of its pane with a key. */
-    readonly reordered: (title: string, place: number, total: number) => string
+    /** The button and the entry that lift a group (or a tab) out of the grid into a floating window, and the one that puts a floating group back in the grid. */
+    readonly float: string
+    readonly dock: string
+    /** The button and the entry that open a group (or a tab) in a window of its own. */
+    readonly popout: string
+    /** The button that closes a group with all its tabs. */
+    readonly closeGroup: string
+    /** Said after a change of the layout (a polite status). */
+    readonly opened: (title: string) => string
+    readonly closed: (title: string) => string
+    readonly maximized: (title: string) => string
+    readonly restored: (title: string) => string
+    readonly floated: (title: string) => string
+    readonly docked: (title: string) => string
+    readonly poppedOut: (title: string) => string
   }
   readonly search: {
     readonly clear: string
@@ -202,6 +227,20 @@ export interface Words {
     readonly alt: string
     readonly option: string
     readonly shift: string
+    /**
+     * The keys written out by their name (`formatKeys`, the shortcuts of a menu): as on the key, short
+     * where the key is short («Esc», «Del»). A letter is written as it is, an arrow as its sign.
+     */
+    readonly space: string
+    readonly enter: string
+    readonly escape: string
+    readonly delete: string
+    readonly backspace: string
+    readonly tab: string
+    readonly home: string
+    readonly end: string
+    readonly pageUp: string
+    readonly pageDown: string
   }
   /** What a step of `Steps` is, read after its name. */
   readonly steps: {
@@ -429,6 +468,13 @@ export interface Words {
     readonly number: (value: string) => string
     readonly selected: (description: string) => string
     readonly option: (position: number, description: string) => string
+    /** The words a face is described with for screen readers (`AvatarLook`): its shape, its hair, its mouth, and the colour behind it. */
+    readonly faces: Readonly<Record<AvatarLook['face'], string>>
+    readonly hair: Readonly<Record<AvatarLook['hair'], string>>
+    readonly mouths: Readonly<Record<AvatarLook['mouth'], string>>
+    readonly backgrounds: Readonly<Record<AvatarLook['background'], string>>
+    /** The whole description, from those words and whether it wears glasses («Round face, short hair, glasses, a slight smile, on sage»). */
+    readonly describe: (parts: { readonly face: string; readonly hair: string; readonly mouth: string; readonly glasses: boolean; readonly background: string }) => string
   }
   readonly widgetGrid: {
     readonly arrange: string
@@ -705,6 +751,9 @@ export interface Words {
     readonly next: string
     /** The name of a page, from its place among the others («Page 2 of 6»). */
     readonly page: (position: number, total: number) => string
+    /** What screen readers call the pager and each of its pages (`aria-roledescription`): «carousel», «slide». */
+    readonly roleDescription: string
+    readonly pageRoleDescription: string
   }
   /** A horizontal card carousel (`CardCarousel`). */
   readonly carousel: {
@@ -717,6 +766,9 @@ export interface Words {
     readonly count: (position: number, total: number) => string
     /** Shown when the carousel has no cards. */
     readonly empty: string
+    /** What screen readers call the carousel and each of its cards (`aria-roledescription`): «carousel», «slide». */
+    readonly roleDescription: string
+    readonly cardRoleDescription: string
   }
   readonly onThisPage: {
     /** The name of the index of a reading page's sections (`OnThisPage`). */
@@ -830,6 +882,68 @@ export interface Words {
     /** Accessible name of a Timeline bar that shows a detail after its title («Design critique, Figma room»). */
     readonly titleWithMeta: (title: string, meta: string) => string
   }
+  /** What `SoundSettings` says: the preferences, the built-in library and the sound of each event. Its `text` prop, where given, wins. */
+  readonly soundSettings: {
+    /** The switch that turns the sounds on: its name and what it does. */
+    readonly enabled: { readonly label: string; readonly hint: string }
+    /** The names of the volume slider and of the library's list, and the button that plays the sound chosen there. */
+    readonly volume: string
+    readonly library: string
+    readonly play: string
+    /** Why a sound cannot be played now: the volume is at nothing, or the system asks for reduced motion. */
+    readonly muted: string
+    readonly reducedMotion: string
+    /** Said when the browser cannot play a sound at all. */
+    readonly unavailable: string
+    /** The fold that lists the events, each with its sound. */
+    readonly assignments: string
+    /** Accessible name of the button that auditions an event's current assignment. */
+    readonly playEvent?: ((event: string) => string) | undefined
+    /** The first option of an event's list: the sound it has unless the person chooses another («Default · Snap»). */
+    readonly defaultSound: (name: string) => string
+    /** The option that gives an event no sound. */
+    readonly silent: string
+    /** The name of each event that sounds. */
+    readonly events: Readonly<Record<InteractionSoundCue, string>>
+    /** The name of each sound of the built-in library. */
+    readonly sounds: Readonly<Record<InteractionSoundName, string>>
+    /** Names for recordings. When absent, the event labels name the recordings. */
+    readonly sampleSounds?: Readonly<Record<InteractionSoundCue, string>> | undefined
+  }
+  /** What `MotionChoice` says: how the interface moves, the presets, the behaviours and each movement. Its `text` prop, where given, wins. */
+  readonly motionChoice: {
+    /** The name of the whole choice and what it is for. */
+    readonly label: string
+    readonly hint: string
+    /** Moves the shared preset, behaviors, curve and pace into a fold with this label. */
+    readonly sharedLabel?: string | undefined
+    /** The switch that turns the interface's movement on and off: its name and what it does. */
+    readonly enabled: ChoiceWords
+    /** Each preset's name and note. */
+    readonly presets: Readonly<Record<MotionPresetName, ChoiceWords>>
+    /** The behaviours a person switches over what the preset says: the name of the group, and each one's name and note. */
+    readonly effects: { readonly label: string; readonly items: Readonly<Record<MotionEffect, ChoiceWords>> }
+    /** The curve of every movement: the label of the field and the name of each curve. */
+    readonly ease: { readonly label: string; readonly options: Readonly<Record<MotionEase, string>> }
+    /** The pace: the label of the slider and how a value is said («×1.25»). */
+    readonly pace: { readonly label: string; readonly value: (pace: number) => string }
+    /** The fold with each movement on its own. */
+    readonly advanced: {
+      readonly label: string
+      /** The name of each group of movements. */
+      readonly groups: Readonly<Record<MovementGroup, string>>
+      /** What a movement of the keyboard says under its name: it is used many times a day, so it is still until it is turned on. */
+      readonly keyboard: string
+      /** Said under the list while the quiet preset keeps only what answers a press. */
+      readonly quiet: string
+      /** The speed of one movement: how its field is named for a movement («Speed of Drawers»), and the word of each speed (`MOTION_SPEED_STEPS`). */
+      readonly speed: { readonly label: (movement: string) => string; readonly options: Readonly<Record<'0.5' | '1' | '1.5' | '2', string>> }
+      /** The name of a movement, by name (`MOVEMENTS`). A movement without words here shows the toolkit's words, then the registry's label. */
+      readonly movements?: Readonly<Partial<Record<MovementName, string>>> | undefined
+      /** Formats a movement's current time in milliseconds. Receives zero when the movement is disabled. */
+      readonly duration?: ((milliseconds: number) => string) | undefined
+    }
+  }
 }
 
 const plural = (count: number, one: string, many: string) => (count === 1 ? `1 ${one}` : `${count} ${many}`)
@@ -870,6 +984,7 @@ export const DEFAULT_WORDS: Words = {
     calendar: 'Calendar',
     previous: (span) => `Previous ${span}`,
     next: (span) => `Next ${span}`,
+    chooseView: (title, view) => `${title}, choose the ${view}`,
   },
   duration: {
     hours: 'hours',
@@ -891,28 +1006,25 @@ export const DEFAULT_WORDS: Words = {
   splitPane: {
     hint: 'Drag or use the arrow keys to resize · double press to reset',
   },
-  workspace: {
-    pane: (place) => `Pane ${place}`,
-    tabs: 'Tabs',
-    close: (title) => `Close ${title}`,
-    newTab: 'New tab',
-    empty: 'Nothing is open in this pane',
-    resize: 'Resize the panes',
-    maximize: 'Fill the workspace with this pane',
-    restore: 'Put the panes back',
-    moveEarlier: 'Move earlier',
-    moveLater: 'Move later',
-    splitStart: 'Split to the start',
-    splitEnd: 'Split to the end',
-    splitTop: 'Split above',
-    splitBottom: 'Split below',
-    dropHere: 'Move to this pane',
-    dropStart: 'New pane at the start',
-    dropEnd: 'New pane at the end',
-    dropTop: 'New pane above',
-    dropBottom: 'New pane below',
-    moved: (title, place) => `${title} is in pane ${place}`,
-    reordered: (title, place, total) => `${title}: ${place} of ${total}`,
+  dock: {
+    label: 'Panels',
+    empty: 'Nothing is open',
+    close: (title) => (title ? `Close ${title}` : 'Close'),
+    closeOthers: 'Close the others',
+    closeAll: 'Close all',
+    maximize: 'Fill the dock with this group',
+    restore: 'Put the groups back',
+    float: 'Float',
+    dock: 'Put back in the layout',
+    popout: 'Open in a new window',
+    closeGroup: 'Close the group',
+    opened: (title) => `${title} opened`,
+    closed: (title) => `${title} closed`,
+    maximized: (title) => `${title} fills the dock`,
+    restored: (title) => `${title} is back in the layout`,
+    floated: (title) => `${title} floats`,
+    docked: (title) => `${title} is in the layout`,
+    poppedOut: (title) => `${title} is in a new window`,
   },
   search: {
     clear: 'Clear the search',
@@ -964,6 +1076,16 @@ export const DEFAULT_WORDS: Words = {
     alt: 'Alt',
     option: 'Option',
     shift: 'Shift',
+    space: 'Space',
+    enter: 'Enter',
+    escape: 'Esc',
+    delete: 'Del',
+    backspace: 'Backspace',
+    tab: 'Tab',
+    home: 'Home',
+    end: 'End',
+    pageUp: 'Page Up',
+    pageDown: 'Page Down',
   },
   steps: {
     done: 'done',
@@ -1124,6 +1246,11 @@ export const DEFAULT_WORDS: Words = {
     name: 'Display name', anonymous: 'Anonymous', options: 'Avatar options', shuffle: 'Shuffle avatar',
     number: (value) => 'No. ' + value, selected: (description) => 'Selected avatar: ' + description,
     option: (position, description) => 'Option ' + position + ': ' + description,
+    faces: { round: 'Round face', square: 'Square face' },
+    hair: { short: 'short hair', long: 'long hair', cropped: 'cropped hair' },
+    mouths: { slight: 'a slight smile', open: 'an open smile', wide: 'a wide smile', calm: 'a calm expression' },
+    backgrounds: { gray: 'gray', sand: 'sand', sage: 'sage', slate: 'slate', clay: 'clay', mist: 'mist' },
+    describe: ({ face, hair, mouth, glasses, background }) => `${face}, ${hair}${glasses ? ', glasses' : ''}, ${mouth}, on ${background}`,
   },
   widgetGrid: { arrange: 'Arrange', done: 'Done', size: (title) => `Size of ${title}`, small: 'Small', medium: 'Medium', large: 'Large' },
   reorder: {
@@ -1303,13 +1430,21 @@ export const DEFAULT_WORDS: Words = {
   navPages: { back: (to) => `Back to ${to}`, trail: 'You are in' },
   board: { columns: 'Columns', empty: 'Nothing here yet', move: 'Move card', moveCard: (card) => `Move ${card}`, moveUp: 'Move up', moveDown: 'Move down' },
   nav: { open: (name) => `Open ${name}`, close: (name) => `Close ${name}` },
-  pager: { previous: 'Previous page', next: 'Next page', page: (position, total) => `Page ${position} of ${total}` },
+  pager: {
+    previous: 'Previous page',
+    next: 'Next page',
+    page: (position, total) => `Page ${position} of ${total}`,
+    roleDescription: 'carousel',
+    pageRoleDescription: 'slide',
+  },
   carousel: {
     previous: 'Previous card',
     next: 'Next card',
     card: (position, total, label) => `${position} of ${total}: ${label}`,
     count: (position, total) => `${position} of ${total}`,
     empty: 'Nothing to show',
+    roleDescription: 'carousel',
+    cardRoleDescription: 'slide',
   },
   onThisPage: { label: 'On this page', progress: 'Reading progress' },
   article: { notes: 'Notes', back: (number) => `Back to the text, note ${number}`, mark: (number) => `Note ${number}`, turn: 'More pages', previous: 'Previous', next: 'Next' },
@@ -1378,6 +1513,87 @@ export const DEFAULT_WORDS: Words = {
     unscheduled: 'No date',
     complete: (title) => `Complete ${title}`,
     titleWithMeta: (title, meta) => `${title}, ${meta}`,
+  },
+  soundSettings: {
+    enabled: { label: 'Interaction sounds', hint: 'Play a short sound for supported actions and state changes.' },
+    volume: 'Sound volume',
+    library: 'Sound library',
+    play: 'Listen',
+    muted: 'Raise the volume to listen.',
+    reducedMotion: 'Sounds are paused while reduced motion is enabled.',
+    unavailable: 'Audio playback is unavailable.',
+    assignments: 'Sounds by event',
+    playEvent: (event) => `Listen to ${event.toLowerCase()}`,
+    defaultSound: (name) => `Default · ${name}`,
+    silent: 'Silent',
+    events: {
+      commit: 'Action completed',
+      toggle: 'Switch or checkbox changed',
+      delete: 'Item deleted',
+      reject: 'Action rejected',
+      undo: 'Action undone',
+      detent: 'Step or gesture threshold',
+      cue: 'Feedback signal',
+    },
+    sampleSounds: {
+      commit: 'Confirm',
+      toggle: 'Switch',
+      delete: 'Delete',
+      reject: 'Error',
+      undo: 'Undo',
+      detent: 'Step',
+      cue: 'Signal',
+    },
+    sounds: {
+      commit: 'Classic · Double tap',
+      toggle: 'Classic · Snap',
+      delete: 'Classic · Drop',
+      reject: 'Classic · Double thud',
+      undo: 'Classic · Return',
+      detent: 'Classic · Tick',
+      cue: 'Classic · Ping',
+      'felt-rise': 'Felt · Rise',
+      'felt-click': 'Felt · Click',
+      'felt-drop': 'Felt · Drop',
+      'felt-thud': 'Felt · Double thud',
+      'felt-return': 'Felt · Return',
+      'felt-tick': 'Felt · Tick',
+      'felt-ping': 'Felt · Ping',
+    },
+  },
+  motionChoice: {
+    label: 'Motion',
+    hint: 'How the interface responds to gestures and visible changes. Your system’s reduced-motion preference takes priority.',
+    enabled: { name: 'Animations', note: 'Show transitions when you act or when visible data changes.' },
+    presets: {
+      premium: { name: 'Premium', note: 'Longer moments, a small bounce, rows one after the other' },
+      calm: { name: 'Calm', note: 'Short and flat, nothing over 200 ms' },
+      quiet: { name: 'Quiet', note: 'Only what answers a press' },
+    },
+    effects: {
+      label: 'Behaviours',
+      items: {
+        bounce: { name: 'Bounce', note: 'A thing turned on or finished lands a hair past its place and settles.' },
+        stagger: { name: 'One after the other', note: 'Rows and chips added together arrive 40 ms apart.' },
+        follow: { name: 'Follow-through', note: 'What is inside a drawer, a page or a fold settles a moment after it.' },
+        swing: { name: 'Wide refusal', note: 'A refused action swings 8px instead of 3.' },
+      },
+    },
+    ease: {
+      label: 'Curve',
+      options: { fluent: 'Fluent (one per kind)', ease: 'ease', 'ease-in': 'ease-in', 'ease-out': 'ease-out', 'ease-in-out': 'ease-in-out' },
+    },
+    pace: { label: 'Pace', value: (pace) => `×${pace} of the toolkit’s times` },
+    advanced: {
+      label: 'Each movement',
+      groups: { press: 'Press and colour', surfaces: 'Menus, windows and drawers', navigation: 'Tabs, pages and sidebars', lists: 'Lists and cards', feedback: 'Feedback', moments: 'Rare moments' },
+      keyboard: 'Used from the keyboard many times a day: still until you turn it on.',
+      quiet: 'The quiet preset keeps only what answers a press.',
+      speed: { label: (movement) => `Speed of ${movement}`, options: { '0.5': 'Faster', '1': 'Its own', '1.5': 'Slower', '2': 'Slowest' } },
+      // The English names are the registry's labels, written once there (`MOVEMENTS`); a language pack names them all.
+      movements: Object.fromEntries(MOVEMENT_NAMES.map((name) => [name, MOVEMENTS[name].label])) as Record<MovementName, string>,
+      duration: (ms) => (ms ? `${ms} ms` : 'Still'),
+    },
   },
 }
 

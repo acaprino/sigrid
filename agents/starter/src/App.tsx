@@ -1,8 +1,8 @@
 // The app: the frame every screen stands in, the places a person moves between, and the wiring every app has (the
-// commands and their palette, light and dark, motion, sound, Undo in a notice). The first screen is a placeholder:
-// replace `Home` with the app's own screens, add a place for each, and keep the rest.
+// commands and their palette, light and dark, motion, sound, the language of the toolkit's words, Undo in a notice).
+// The first screen is a placeholder: replace `Home` with the app's own screens, add a place for each, and keep the rest.
 import { useEffect, useState, type ReactNode } from 'react'
-import { InteractionSound, MotionProvider, useMedia } from '@acaprino/sigrid'
+import { InteractionSound, LOCALE_BY_LANGUAGE, MotionProvider, WORDS_BY_LANGUAGE, WordsProvider, useMedia, type SigridLanguage } from '@acaprino/sigrid'
 import { Button, Card, Cluster, Column, Count, Heading, Icon, Text } from '@acaprino/sigrid/primitives'
 import { Empty, ItemList, ItemRow, Toasts, type ToastItem } from '@acaprino/sigrid/components'
 import { AppShell, BottomTab, BottomTabs, NavItem, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer } from '@acaprino/sigrid/layout'
@@ -11,7 +11,7 @@ import {
   useKeptMotion, useKeptSound, useMotionCommands, useSchemeCommands,
 } from '@acaprino/sigrid/assemblies'
 import { APP, LOOK, MOTION, SOUND } from './look'
-import { Settings } from './Settings'
+import { Settings, useKeptLanguage } from './Settings'
 
 // The app's commands and cues by name: a typo in an id fails the typecheck.
 declare module '@acaprino/sigrid' {
@@ -34,22 +34,28 @@ const PLACES: Record<Place, { label: string; icon: ReactNode }> = {
 // Each place has an address (the part of the URL after #), so a link, the browser's Back and `sigrid-look` reach it.
 const placeAt = (hash: string): Place => (Object.hasOwn(PLACES, hash.slice(1)) ? (hash.slice(1) as Place) : 'home')
 
-/** The root: the person's motion and sound, and the registry of the commands, around the screens. */
+/**
+ * The root: the language the toolkit's parts speak (its words and its locale), the person's motion and sound, and the
+ * registry of the commands, around the screens.
+ */
 export function App() {
   const [motion] = useKeptMotion(MOTION)
   const [sound] = useKeptSound(SOUND)
+  const [language, setLanguage] = useKeptLanguage()
   return (
-    <MotionProvider animated={motion.enabled} ease={motion.ease} pace={motion.pace} settings={motion.settings}>
-      <CommandsProvider>
-        <InteractionSound {...sound} />
-        <Screens />
-        <CommandPalette />
-      </CommandsProvider>
-    </MotionProvider>
+    <WordsProvider words={WORDS_BY_LANGUAGE[language]} locale={LOCALE_BY_LANGUAGE[language]}>
+      <MotionProvider animated={motion.enabled} ease={motion.ease} pace={motion.pace} settings={motion.settings}>
+        <CommandsProvider>
+          <InteractionSound {...sound} />
+          <Screens language={language} onLanguage={setLanguage} />
+          <CommandPalette />
+        </CommandsProvider>
+      </MotionProvider>
+    </WordsProvider>
   )
 }
 
-function Screens() {
+function Screens({ language, onLanguage }: { language: SigridLanguage; onLanguage: (next: SigridLanguage) => void }) {
   const [place, setPlace] = useState<Place>(() => placeAt(window.location.hash))
   useEffect(() => {
     const follow = () => setPlace(placeAt(window.location.hash))
@@ -123,7 +129,7 @@ function Screens() {
     ) : (
       <Empty fill icon={<Icon name="check" />} title="Nothing left to do" description="Every step is done. Z takes the last one back." />
     ),
-    settings: <Settings />,
+    settings: <Settings language={language} onLanguage={onLanguage} />,
   }
 
   return (

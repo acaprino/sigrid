@@ -6,10 +6,10 @@
 // `stream` to its own transcription and writes the words with `setText`. Nothing here draws, and nothing is recorded
 // or sent by the hook itself: the stream ends when it stops, and when the component leaves.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useWords } from '../words'
+import { useLocale, useWords } from '../words'
 
 export type UseDictationOptions = {
-  /** The language spoken, as a BCP 47 tag («it-IT»). Absent: the page's. */
+  /** The language spoken, as a BCP 47 tag («it-IT»). Absent: the locale of the `WordsProvider` above, else the page's (`<html lang>`). */
   lang?: string | undefined
   /** Use the browser's speech recognition where there is one (the default). `false`: only the microphone, for an app with its own transcription. */
   transcribe?: boolean | undefined
@@ -89,6 +89,8 @@ function join(before: string, after: string): string {
 /** The browser's microphone and speech recognition, as the props of `Dictation`. */
 export function useDictation({ lang, transcribe = true, keep = 96 }: UseDictationOptions = {}): DictationState {
   const words = useWords().dictation
+  // The language heard: the app's own, then the one the words are in, then the page's.
+  const spoken = useLocale(lang)
   const [listening, setListening] = useState(false)
   const [levels, setLevels] = useState<readonly number[]>([])
   const [text, setOwnText] = useState('')
@@ -180,7 +182,7 @@ export function useDictation({ lang, transcribe = true, keep = 96 }: UseDictatio
     if (Speech === undefined) return
     const speech = new Speech()
     current.speech = speech
-    speech.lang = lang ?? (typeof document === 'undefined' ? '' : document.documentElement.lang)
+    speech.lang = spoken ?? (typeof document === 'undefined' ? '' : document.documentElement.lang)
     speech.continuous = true
     speech.interimResults = true
     speech.onresult = (event) => {
@@ -215,7 +217,7 @@ export function useDictation({ lang, transcribe = true, keep = 96 }: UseDictatio
     } catch {
       // Already started.
     }
-  }, [end, keep, lang, transcribe, words])
+  }, [end, keep, spoken, transcribe, words])
 
   const reset = useCallback(() => {
     setOwnText('')
