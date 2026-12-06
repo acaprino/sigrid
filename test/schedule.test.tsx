@@ -109,6 +109,12 @@ describe('Schedule', () => {
     fireEvent(column, atTop)
     expect(onEventMove).toHaveBeenLastCalledWith(draft, { start: '2026-12-04T00:00', end: '2026-12-04T01:00', allDay: false })
 
+    // The week starts where the locale starts it (Sunday in the United States), unless the app names its first day.
+    const firstDay = () => container.querySelector('[data-slot="schedule-day-column"]')?.getAttribute('data-date')
+    expect(firstDay()).toBe('2026-11-29')
+    rerender(<Schedule {...props} view="week" weekStart={1} />)
+    expect(firstDay()).toBe('2026-11-30')
+
     // A Timeline bar draws the event's detail after its title and says both in its name.
     rerender(<Schedule {...props} events={[offsite]} view="timeline" />)
     const bar = screen.getByRole('button', { name: 'Offsite, Harbour house' })

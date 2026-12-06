@@ -70,8 +70,10 @@ transition. See `docs/patterns.md`, “Keep a reference across views”, and the
   `onClick` beside `command` or `onAction` on a `<Button>` (`sigrid-check` flags `command-with-onclick`). Optionally
   augment `SigridCommands` / `SigridCues` via `declare module '@acaprino/sigrid'` for compile-time typed ids. In browser
   tests, inspect `window.__sigridInteractions.events()` and `.orphans()`.
-- The words a component says by itself are English placeholders: an app in another language passes its own with
-  `WordsProvider`.
+- The words a component says by itself come in English and Italian: the app chooses its language at its root with
+  `<WordsProvider words={WORDS_BY_LANGUAGE[language]} locale={LOCALE_BY_LANGUAGE[language]}>`, sets
+  `document.documentElement.lang`, and translates nothing of the toolkit. A language Sigrid lacks is added to Sigrid,
+  whole, for every app.
 - To design a screen or a flow, or to review one, walk the eight steps of `docs/design-laws.md` in order, at 390px
   first and then at the width most people use. It is Sigrid's adaptation of Charles Liu's `charles-design-laws`: the
   same twenty laws, with what the toolkit already does for each and the three places where Sigrid chooses otherwise.

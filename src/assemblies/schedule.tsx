@@ -25,6 +25,7 @@
 import * as React from 'react'
 import { Icon } from '../icons'
 import { COARSE, NARROW, useMedia } from '../internal/media'
+import { weekStartOf, type WeekDay } from '../internal/week-start'
 import { cn } from '../lib/utils'
 import { Button } from '../primitives/button'
 import { ToggleGroup, ToggleGroupItem } from '../primitives/toggle-group'
@@ -160,8 +161,8 @@ export type ScheduleProps<T extends ScheduleEvent = ScheduleEvent> = {
    * `DayStrip` over the hours of one day, on a phone. The app then shows one view and drives `date`. Default `true`.
    */
   header?: boolean | undefined
-  /** First day of the week: `1` Monday (default) or `0` Sunday. */
-  weekStart?: 0 | 1 | undefined
+  /** First day of the week, `0` Sunday … `6` Saturday. Absent: the locale's (Monday in Italy, Sunday in the United States), Monday when no locale is given or the browser cannot say. */
+  weekStart?: WeekDay | undefined
   /** BCP 47 locale for month, weekday and time labels. Absent: the app's (`WordsProvider locale`), else the browser's. */
   locale?: string | undefined
   /** First visible hour in Week and Day views (`0..23`). Default `0`. */
@@ -229,7 +230,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
   renderEvent,
   actions,
   header = true,
-  weekStart = 1,
+  weekStart: ownWeekStart,
   locale: ownLocale,
   startHour = 0,
   endHour = 24,
@@ -241,6 +242,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
   className,
 }: ScheduleProps<T>) {
   const locale = useLocale(ownLocale)
+  const weekStart = ownWeekStart ?? weekStartOf(locale)
   const words = useWords().schedule
   const narrowWindow = useMedia(NARROW)
   const coarse = useMedia(COARSE)

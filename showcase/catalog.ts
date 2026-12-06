@@ -154,7 +154,7 @@ const GROUPS = {
       { id: 'lightbox', title: 'Lightbox', keywords: 'image gallery zoom' },
       { id: 'card-carousel', title: 'CardCarousel', keywords: 'carousel cards fan stack invites photo swipe browse' },
       { id: 'rich-text', title: 'RichTextField', keywords: 'editor tiptap EmailComposer' },
-      { id: 'workspace', title: 'Workspace and ContextMenu', keywords: 'split panes tabs tiling' },
+      { id: 'dock', title: 'Dock and ContextMenu', keywords: 'dockview split panes tabs tiling floating layout' },
       { id: 'terminal', title: 'Terminal and OverviewStrip', keywords: 'xterm shell console' },
       { id: 'code', title: 'CodeView', keywords: 'codemirror syntax editor' },
     ] },

@@ -247,7 +247,7 @@ export function CardCarousel<T>({
       data-dragging={dragging ? "" : undefined}
       data-motion-mode={motionAllowed ? "on" : "off"}
       role="region"
-      aria-roledescription="carousel"
+      aria-roledescription={words.roleDescription}
       aria-label={ariaLabel}
       className={cn("flex min-w-0 flex-col gap-3", className)}
     >
@@ -295,7 +295,7 @@ export function CardCarousel<T>({
                 data-slot="card-carousel-card"
                 data-position="active"
                 role="group"
-                aria-roledescription="slide"
+                aria-roledescription={words.cardRoleDescription}
                 aria-label={words.card(active + 1, total, getLabel(item))}
                 aria-keyshortcuts="ArrowLeft ArrowRight Home End"
                 tabIndex={0}

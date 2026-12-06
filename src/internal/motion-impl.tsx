@@ -177,11 +177,17 @@ export type NoticeLeaving = false | 'closed' | 'pushed'
  * being put in its place for the first time (its height and the others' are measured after it mounts): it is simply
  * put there, it does not glide. `beyond` is the place above the last one, where a pushed-out notice goes.
  */
-export function NoticeCard({ y, enter, still = false, leaving, beyond, ...props }: Omit<HTMLMotionProps<'div'>, 'initial' | 'animate' | 'exit' | 'transition'> & { y: number; enter: boolean; still?: boolean; leaving: NoticeLeaving; beyond: number }) {
-  const to = leaving === 'closed' ? { opacity: 0, y: y + NOTICES.close.y } : leaving === 'pushed' ? { opacity: 0, y: beyond + NOTICES.pushed.y } : { opacity: 1, y }
+export function NoticeCard({ y, stack, covered, enter, still = false, leaving, beyond, ...props }: Omit<HTMLMotionProps<'div'>, 'initial' | 'animate' | 'exit' | 'transition'> & { y: number; stack: boolean; covered: boolean; enter: boolean; still?: boolean; leaving: NoticeLeaving; beyond: number }) {
+  const to = leaving === 'closed' ? { opacity: 0, y: y + NOTICES.close.y } : leaving === 'pushed' ? { opacity: 0, y: beyond + NOTICES.pushed.y } : { opacity: covered ? 0 : 1, y }
   // Entering until its entrance has ended; from then on it only moves with the column, or leaves.
   const [arrived, setArrived] = useState(!enter)
-  const transition = still ? AT_ONCE : leaving ? tr('leave') : arrived ? tr('list') : tr('enter')
+  const stackMs = stack ? moveMs('toast') : 0
+  const [a, b, c, d] = motionCurve(covered ? 'leave' : 'enter')
+  const disclosure = {
+    y: { duration: s(stackMs), ease: calmEase },
+    opacity: { duration: s(Math.min(stackMs, motionMs(MOTION_TIMES.faster))), ease: [a, b, c, d] as [number, number, number, number] },
+  }
+  const transition = still ? AT_ONCE : leaving ? tr('leave') : !arrived ? tr('enter') : stack ? disclosure : tr('list')
   return <m.div {...props} initial={enter ? NOTICES.enter : false} animate={to} transition={transition} onAnimationComplete={() => setArrived(true)} />
 }
 

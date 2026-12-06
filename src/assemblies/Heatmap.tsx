@@ -15,6 +15,7 @@
 import * as React from 'react'
 import { hueScale, type HueName } from '../hues'
 import { useChartScheme } from '../internal/chart-scheme'
+import { isWeekDay, weekStartOf, type WeekDay } from '../internal/week-start'
 import { FOCUS_RING } from '../lib/focus'
 import { cn } from '../lib/utils'
 import type { ThemeScheme, TonePreset } from '../theme-engine'
@@ -90,8 +91,12 @@ export type HeatmapLayoutOptions = {
   from?: string | undefined
   /** Last calendar day (`YYYY-MM-DD`) of a custom range. */
   to?: string | undefined
-  /** First day of each week column: `0` for Sunday (default), `1` for Monday. */
-  weekStart?: 0 | 1 | undefined
+  /**
+   * First day of each week column, `0` Sunday … `6` Saturday. Absent in `layoutHeatmap`: Sunday. Absent in `Heatmap`: the
+   * locale's (Monday in Italy, Sunday in the United States), Sunday when no locale is given, Monday where the browser
+   * cannot say.
+   */
+  weekStart?: WeekDay | undefined
   /** Upper value corresponding to level 4 for automatic bucketing. Absent: highest positive value in range. */
   max?: number | undefined
 }
@@ -237,7 +242,7 @@ export function layoutHeatmap(data: readonly HeatmapDay[], options: HeatmapLayou
   if (!range) return EMPTY_GRID
 
   const { startUtc, endUtc } = range
-  const weekStart = options.weekStart === 1 ? 1 : 0
+  const weekStart: WeekDay = isWeekDay(options.weekStart) ? options.weekStart : 0
   const byDate = aggregateDays(data)
   const totalDays = Math.round((endUtc - startUtc) / DAY_MS) + 1
   const explicitMax = options.max !== undefined && Number.isFinite(options.max) && options.max > 0 ? options.max : null
@@ -370,7 +375,7 @@ export function Heatmap({
   year,
   from,
   to,
-  weekStart = 0,
+  weekStart: ownWeekStart,
   max,
   hue,
   tone = 'vivid',
@@ -386,6 +391,8 @@ export function Heatmap({
   className,
 }: HeatmapProps) {
   const locale = useLocale(ownLocale)
+  // GitHub's grid starts on Sunday: so it does where the app names no locale.
+  const weekStart = ownWeekStart ?? weekStartOf(locale, 0)
   const words = useWords().chart
   const figureRef = React.useRef<HTMLElement>(null)
   const cellNodesRef = React.useRef(new Map<string, HTMLElement>())
@@ -424,8 +431,8 @@ export function Heatmap({
       return {
         short: weekdayShort.format(utc),
         long: weekdayLong.format(utc),
-        // Label Monday, Wednesday and Friday in both Sunday-start (rows 1, 3, 5) and Monday-start (rows 0, 2, 4) grids.
-        visible: weekStart === 0 ? index === 1 || index === 3 || index === 5 : index === 0 || index === 2 || index === 4,
+        // Label Monday, Wednesday and Friday, whichever day the week starts on (rows 1, 3, 5 from a Sunday; 0, 2, 4 from a Monday).
+        visible: [1, 3, 5].includes((weekStart + index) % 7),
       }
     })
     return { monthShort, dayLong, weekdays }

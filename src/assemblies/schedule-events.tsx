@@ -13,6 +13,7 @@ import { cn } from '../lib/utils'
 import { Checkbox } from '../primitives/checkbox'
 import { Dot } from '../primitives/dot'
 import { useWords } from '../words'
+import type { WeekDay } from '../internal/week-start'
 import {
   addDays,
   parseScheduleDate,
@@ -539,7 +540,7 @@ export function makeScheduleFormatters(locale: string | undefined) {
   const formatPeriodTitle = (
     anchor: string,
     view: ScheduleView,
-    weekStart: 0 | 1,
+    weekStart: WeekDay,
     agendaDays: number,
     timelineDays?: number | undefined,
   ): string => {

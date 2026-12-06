@@ -316,7 +316,7 @@ export const assemblyPreviews = {
       <Text variant="soft">Review the first draft on Friday.</Text>
     </Card>
   ),
-  workspace: (
+  dock: (
     <Card pad="sm" gap="sm">
       <ToggleGroup aria-label="Open documents" value="brief" onValueChange={noAction} animated={false}>
         <ToggleGroupItem value="brief">Brief</ToggleGroupItem>
