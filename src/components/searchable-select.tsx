@@ -173,7 +173,8 @@ function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
         )}
       >
         <span id={valueId} className={cn('truncate', !chosen && 'text-ink-mute')}>{buttonText}</span>
-        <Icon name="chevronDown" aria-hidden="true" className="size-4 shrink-0 text-ink-mute" />
+        {/* In a row whose `end` holds an accessory, that accessory stands where the chevron would. */}
+        {inlineRow && row?.hasEnd ? null : <Icon name="chevronDown" aria-hidden="true" className="size-4 shrink-0 text-ink-mute" />}
       </ComboboxPrimitive.Trigger>
       {popupLabel === popupLabelId ? <span id={popupLabelId} className="sr-only">{label ?? search}</span> : null}
       {required ? <span id={requiredId} className="sr-only" role={rejected ? 'alert' : undefined}>{words.searchableSelect.required}</span> : null}

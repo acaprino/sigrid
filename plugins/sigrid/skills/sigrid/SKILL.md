@@ -33,7 +33,7 @@ the type, the density, the motion, the sounds) and `sigrid-review` (the checks a
    `docs/design-laws.md`.
 4. `DESIGN.md` when a rule is in doubt (R1 to R14, tokens, each component's form).
 5. For the colours, the type, the density, the motion and the sounds, `AGENTS.md`, «The look of an app», and the
-   wiring in `agents/starter/src`; `README.md` for the rest of the setup, the words, the icons and the entries of
+   wiring in `agents/starter/src`; `docs/reference.md` for the rest of the setup, the words, the icons and the entries of
    the package.
 
 The project's own instructions (its `CLAUDE.md` or `AGENTS.md`) come first where they speak, but never for a look of
@@ -45,6 +45,9 @@ Find the meaning first with `npx --no sigrid-catalog --search-icons "prova di pa
 Search in English or Italian. Results give either the JSX for `Icon` or the path to an SVG that Sigrid can register.
 
 ## 3. Write
+
+For views or states of the same task, identify the content that people use as a reference. Carry it across the
+transition. See `docs/patterns.md`, “Keep a reference across views”, and the example in `agents/examples/wallet.tsx`.
 
 - Start a screen from `AppShell` and its regions. Take every part from the toolkit, lay out with its layout
   components, and write no class or stylesheet of your own.

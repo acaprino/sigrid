@@ -1,7 +1,7 @@
 // Compact visual examples for the assemblies in the showcase catalog.
 import { WidgetGridExample } from '../widget-grid'
 import type { ReactNode } from 'react'
-import { AttachmentMarks, AuthForm, Board, BoardCard, CardCarousel, LinesComposer, ScheduleEventItem, ScheduleSpanBar, SwipeDeck, SwipePager, Tree } from '../../src/assemblies'
+import { AttachmentMarks, AuthForm, Board, BoardCard, CardCarousel, ContactForm, LinesComposer, ScheduleEventItem, ScheduleSpanBar, SwipeDeck, SwipePager, Tree } from '../../src/assemblies'
 import { Heatmap } from '../../src/assemblies/Heatmap'
 import { Treemap } from '../../src/assemblies/Treemap'
 import { LineChart } from '../../src/chart'
@@ -126,6 +126,7 @@ export const assemblyPreviews = {
     </Column>
   ),
   'auth-form': <AuthForm mode="link" animated={false} onSubmit={noAction} title="Sign in by email" />,
+  'contact-form': <ContactForm animated={false} onSubmit={noAction} />,
   'swipe-deck': (
     <SwipeDeck
       label="Requests to review"

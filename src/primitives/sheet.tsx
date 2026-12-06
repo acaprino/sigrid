@@ -14,6 +14,7 @@ import { useMotionAllowed } from "../internal/motion"
 import { useInteraction } from "../internal/interaction"
 import { BACKDROP, inFloatingOverlay, inTitleBar, inToasts, keepWindowOpen, leaveEscape } from "../internal/overlay"
 import { useMergedRef } from "../lib/refs"
+import { useScrollEdges } from "../internal/scroll-edges"
 import { PresentOverlayPortal } from "../internal/portal"
 
 type SheetSide = "top" | "right" | "bottom" | "left"
@@ -57,6 +58,13 @@ type SheetContextValue = {
 }
 
 const SheetContext = React.createContext<SheetContextValue>({ setSide: () => {}, setInitialFocus: () => {}, modal: true, open: false })
+
+/**
+ * How a `SheetBar` takes the sheet's close button from the corner: calling it leaves the corner one out until the
+ * function it gives back is called. Null where the sheet shows no close button (`showCloseButton={false}`) or outside
+ * a `SheetContent`.
+ */
+const SheetCloseSlot = React.createContext<(() => () => void) | null>(null)
 
 /** Why a sheet asks to close: the Esc key, a press outside it, or anything else (a close button, the code). */
 export type SheetCloseReason = "escape" | "outside" | "other"
@@ -278,6 +286,12 @@ function SheetContent({
   const { setSide, setInitialFocus, modal, open, surface } = React.useContext(SheetContext)
   const { open: showing } = useDrawerContext()
   const words = useWords()
+  // A `SheetBar` in the sheet draws the close button at the end of its line: the corner then leaves it out.
+  const [closeInBar, setCloseInBar] = React.useState(false)
+  const takeClose = React.useCallback(() => {
+    setCloseInBar(true)
+    return () => setCloseInBar(false)
+  }, [])
   React.useLayoutEffect(() => setSide(side), [setSide, side])
   React.useLayoutEffect(() => setInitialFocus(initialFocus), [setInitialFocus, initialFocus])
   const motion = useMotionAllowed(animated) ? "drawer" : undefined
@@ -385,10 +399,12 @@ function SheetContent({
               />
             </SheetPrimitive.Grabber>
           ) : null}
-          {side === "bottom" ? (
-            <div data-slot="sheet-body" className="flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain">{children}</div>
-          ) : children}
-          {showCloseButton && (
+          <SheetCloseSlot.Provider value={showCloseButton ? takeClose : null}>
+            {side === "bottom" ? (
+              <div data-slot="sheet-body" className="flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain">{children}</div>
+            ) : children}
+          </SheetCloseSlot.Provider>
+          {showCloseButton && !closeInBar && (
             <SheetPrimitive.CloseTrigger asChild data-slot="sheet-close">
               <Button
                 variant="ghost"
@@ -410,6 +426,93 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="sheet-header" className={cn("flex flex-col gap-1.5 p-4", className)} {...props} />
 }
 
+/** The height of a line of a `SheetBar`: a small field's (`--control-sm`, 44px with a finger, as `Select size="sm"`). */
+const BAR_LINE = "flex min-h-(--control-sm) items-center pointer-coarse:min-h-11"
+
+type SheetBarProps = React.ComponentProps<"div"> & {
+  /** The sheet's own few tools, at the end of the first line before the close button: they never wrap under the rest. */
+  end?: React.ReactNode | undefined
+}
+
+/**
+ * The first line of a sheet's header, in a `SheetHeader`, with the sheet's close button at its end. What the sheet is
+ * about stands at the start (its title, a state to choose, a few facts) and wraps among itself; `end` and the close
+ * button stay on the first line, whatever wraps under it. Every part is centred on one line as tall as a small field
+ * (`--control-sm`, 44px with a finger), so a title, a quiet `Select size="sm"`, a button and the cross share one middle.
+ * With a bar the close button is the bar's and the corner one is left out: that one stands 12px from the sheet's
+ * edges, higher than the header's line and past its end in a sheet padded as `Dialog`'s drawer is (24px). The cross
+ * stands on the content's end line (`Button edge="end"`), in the column of the rows' chevrons; a quiet select first in
+ * the bar takes `edge="start"` to stand on the start line. The cross does not take the focus when the sheet opens
+ * (`data-no-autofocus`): as when it stood in the corner after the content, the first control of the sheet does. With
+ * `showCloseButton={false}` on the `SheetContent` the bar draws no close button.
+ */
+function SheetBar({ className, children, end, ...props }: SheetBarProps) {
+  const take = React.useContext(SheetCloseSlot)
+  const words = useWords()
+  React.useLayoutEffect(() => take?.(), [take])
+  return (
+    <div data-slot="sheet-bar" className={cn("flex min-w-0 items-start gap-2", className)} {...props}>
+      <div data-slot="sheet-bar-start" className={cn(BAR_LINE, "min-w-0 flex-1 flex-wrap gap-x-2 gap-y-1")}>
+        {children}
+      </div>
+      {end || take ? (
+        <div data-slot="sheet-bar-end" className={cn(BAR_LINE, "shrink-0 gap-2")}>
+          {end}
+          {take ? (
+            // No `data-slot` on the trigger: it would replace the button's own (`button`), which `edge` needs.
+            <SheetPrimitive.CloseTrigger asChild>
+              <Button variant="ghost" size="icon-sm" edge="end" data-no-autofocus="" className={QUIET_ICON}>
+                <Icon name="close" />
+                <span className="sr-only">{words.common.close}</span>
+              </Button>
+            </SheetPrimitive.CloseTrigger>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+type SheetBodyProps = React.ComponentProps<"div"> & { className?: string | undefined }
+
+/**
+ * The part of a side sheet that scrolls, between a `SheetHeader` and a `SheetFooter` that stay still: an item's details,
+ * a form longer than the window. It takes the room they leave. Where the content goes on above or below what is seen,
+ * a hairline marks that edge, as the centred `Dialog` does under its title and over its buttons: the content is seen to
+ * pass under the head and the foot, and is never cut off in the open. The hairlines are as wide as the content, so they
+ * line up with the rows' own. It scrolls up and down only, and it keeps 16px of room on each side, past the content,
+ * inside the sheet's own padding (put it in a sheet padded at least that much, as `Dialog`'s drawer is): what stands on
+ * a row's line there (a button with `edge`, its press fill, its focus ring drawn outside it, 2px at an offset of 2px,
+ * its 44px touch area) is drawn whole and is not a sideways scroll. Above and below it keeps the room of that ring.
+ * Its `ref` and its props are the scrolling element's: to bring a section into view, scroll it, not the sheet.
+ */
+function SheetBody({ className, ref, ...props }: SheetBodyProps) {
+  const { edges, ref: measure } = useScrollEdges(true)
+  const merged = useMergedRef(measure, ref)
+  return (
+    <div
+      data-slot="sheet-scroll-frame"
+      className={cn(
+        // The frame does not scroll: its hairlines stay on its edges, over the content that passes under them.
+        "relative -mx-4 -my-1 flex min-h-0 flex-1 flex-col",
+        "before:pointer-events-none before:absolute before:inset-x-4 before:top-0 before:z-10 before:h-px before:bg-line before:transition-opacity",
+        "after:pointer-events-none after:absolute after:inset-x-4 after:bottom-0 after:z-10 after:h-px after:bg-line after:transition-opacity",
+        edges.above ? "before:opacity-100" : "before:opacity-0",
+        edges.below ? "after:opacity-100" : "after:opacity-0",
+      )}
+    >
+      <div
+        ref={merged}
+        data-slot="sheet-scroll"
+        data-more-above={edges.above ? "" : undefined}
+        data-more-below={edges.below ? "" : undefined}
+        className={cn("relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4 py-1", className)}
+        {...props}
+      />
+    </div>
+  )
+}
+
 function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="sheet-footer" className={cn("mt-auto flex flex-col gap-2 p-4", className)} {...props} />
 }
@@ -422,4 +525,4 @@ function SheetDescription({ className, ...props }: React.ComponentProps<typeof S
   return <SheetPrimitive.Description data-slot="sheet-description" className={cn("text-sm text-muted-foreground", className)} {...props} />
 }
 
-export { Sheet, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetFooter, SheetTitle, SheetDescription }
+export { Sheet, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetBar, SheetBody, SheetFooter, SheetTitle, SheetDescription }

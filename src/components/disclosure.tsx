@@ -9,6 +9,8 @@
 // a quarter turn when open. With motion on it turns (`Turn`) when the reader pressed the row, and only then: a row
 // the app opens or closes by itself (a reasoning that ends) changes at once, since nothing moves without a gesture.
 // The panel glides open and shut the same way (`internal/reveal.ts`, theme.css).
+// As a row of a quiet `FieldGroup` (the less-used fields of a form, under the ones always seen) it is as tall as the
+// group's other rows, and the fields it opens are a run of the group's rows (`FieldGroup` nested).
 import * as React from "react"
 import { Collapsible } from "@ark-ui/react/collapsible"
 import { Icon } from "../icons"
@@ -16,6 +18,7 @@ import { cn, isEmptyNode } from "../lib/utils"
 import { FOCUS_RING } from "../lib/focus"
 import { useMotion } from "../internal/motion"
 import { useReveal } from "../internal/reveal"
+import { useFieldRow } from "../internal/field-group"
 
 export type DisclosureProps = {
   /** What the row holds, in the words people would look for («Add a coupon», «Advanced»). */
@@ -37,11 +40,16 @@ export type DisclosureProps = {
 
 /** The row of everything that opens in place: quiet, the arrow's slot at the start, 44px with a finger. */
 const DISCLOSURE_ROW = "flex min-h-(--control-sm) min-w-0 items-center gap-2 text-start text-sm font-medium text-ink-soft pointer-coarse:min-h-11"
+/** In a quiet field group: a field's height (at least the row's, less the 4px above and below), then the same 4px under it. */
+const IN_GROUP_ROW = "mb-1 min-h-[max(var(--control-md),calc(var(--row-height)-0.5rem))] pointer-coarse:min-h-[max(2.75rem,calc(var(--row-height)-0.5rem))]"
 /** The 16px slot of the arrow; a row that does not open keeps it, empty, so the rows line up. */
 const DISCLOSURE_SLOT = "inline-flex size-4 shrink-0 items-center justify-center"
 
 function Disclosure({ label, summary, defaultOpen = false, open, onOpenChange, disabled, animated, className, children }: DisclosureProps) {
   const motion = useMotion(animated)
+  // A row of a quiet field group: as tall as the group's rows (a field, 4px above and below it), the press area at the
+  // same place open or closed; open, the fields it holds follow at once, their first hairline under the row.
+  const inGroup = useFieldRow()?.quietGroup === true
   const [own, setOwn] = React.useState(defaultOpen)
   const isOpen = open ?? own
   // Whether the last change was the reader's press: a change that was not is drawn at once (a new arrow, with no
@@ -53,7 +61,7 @@ function Disclosure({ label, summary, defaultOpen = false, open, onOpenChange, d
       data-slot="disclosure"
       open={isOpen}
       disabled={disabled}
-      className={cn("flex min-w-0 flex-col", className)}
+      className={cn("flex min-w-0 flex-col", inGroup && "pt-1", className)}
     >
       <Collapsible.Trigger
         data-slot="disclosure-row"
@@ -67,7 +75,7 @@ function Disclosure({ label, summary, defaultOpen = false, open, onOpenChange, d
           setOwn(next)
           onOpenChange?.(next)
         }}
-        className={cn(DISCLOSURE_ROW, "-mx-(--pad-xs) max-w-full self-start rounded-md px-(--pad-xs) hover:bg-ink/6 hover:text-ink active:bg-ink/9 disabled:pointer-events-none disabled:opacity-50", FOCUS_RING)}
+        className={cn(DISCLOSURE_ROW, inGroup && IN_GROUP_ROW, "-mx-(--pad-xs) max-w-full self-start rounded-md px-(--pad-xs) hover:bg-ink/6 hover:text-ink active:bg-ink/9 disabled:pointer-events-none disabled:opacity-50", FOCUS_RING)}
       >
         <span aria-hidden="true" data-slot="disclosure-chevron" className={DISCLOSURE_SLOT}>
           {motion ? (
@@ -92,7 +100,7 @@ function Disclosure({ label, summary, defaultOpen = false, open, onOpenChange, d
         data-state={isOpen ? "open" : "closed"}
         hidden={!isOpen}
         {...reveal.attrs}
-        className="pt-2 data-[state=closed]:hidden"
+        className={cn(inGroup ? "pt-0" : "pt-2", "data-[state=closed]:hidden")}
       >
         {children}
       </Collapsible.Content>

@@ -128,6 +128,7 @@ const GROUPS = {
       { id: 'command-palette', title: 'CommandPalette', keywords: 'Ctrl K search jump commands keyboard navigation' },
       { id: 'wizard', title: 'Wizard', keywords: 'onboarding flow steps ChoiceCards' },
       { id: 'auth-form', title: 'AuthForm', keywords: 'login sign in sign up magic link' },
+      { id: 'contact-form', title: 'ContactForm', keywords: 'contact support feedback email message modulo contatti assistenza' },
       { id: 'swipe-deck', title: 'SwipeDeck', keywords: 'triage cards swipe stack' },
       { id: 'swipe-pager', title: 'SwipePager', keywords: 'vertical swipe pages clips feed navigation' },
     ] },

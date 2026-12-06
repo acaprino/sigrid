@@ -62,6 +62,13 @@ export type SelectProps<O extends SelectOption = SelectOption> = {
   invalid?: boolean | undefined
   /** `outline` (default): 3:1 border. `soft`: light borderless fill (`bg-ink/6`). `quiet`: borderless transparent (automatic inside `FieldRow`). */
   variant?: FieldVariant | undefined
+  /**
+   * The side on which a `quiet` select stands on the line of what is around it, as `Button`'s `edge`: the button moves
+   * out by its padding and its transparent border there, so a quiet select that opens a page's or a sheet's header
+   * starts where the title and the rows under it do (its chevron, at the end, ends where they end), and its fill under
+   * the pointer reaches past that line. A select with a border or a fill keeps its box on the line: ignored there.
+   */
+  edge?: "start" | "end" | "both" | undefined
 }
 
 /** The row of every list (`LIST_ROW`), with room at its end for the check of the chosen one. */
@@ -81,11 +88,13 @@ function OptionItem<O extends SelectOption>({ o, renderMark }: { o: O; renderMar
   )
 }
 
-function Select<O extends SelectOption = SelectOption>({ options, value, onValueChange, id, className, size = "default", variant, groups, placeholder, renderMark, disabled = false, name, required, invalid: invalidProp = false, animated, ...aria }: SelectProps<O>) {
+function Select<O extends SelectOption = SelectOption>({ options, value, onValueChange, id, className, size = "default", variant, edge, groups, placeholder, renderMark, disabled = false, name, required, invalid: invalidProp = false, animated, ...aria }: SelectProps<O>) {
   const row = useFieldRow()
   const resolvedVariant = resolveFieldVariant(variant, row)
   const inlineRow = row?.inRow === true && row.layout === "inline"
   const surface = resolvedVariant === "quiet" ? PICKER_QUIET : resolvedVariant === "soft" ? FIELD_SOFT : FIELD_SURFACE
+  // `edge` is for a select with nothing drawn at rest: one with a border or a fill keeps its box on the line.
+  const edgeOn = resolvedVariant === "quiet" ? edge : undefined
   const invalid = invalidProp || aria["aria-invalid"] === true || aria["aria-invalid"] === "true"
   const trigger = React.useRef<HTMLButtonElement>(null)
   const contentRef = React.useRef<HTMLDivElement>(null)
@@ -156,11 +165,15 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
           aria-invalid={invalid || undefined}
           data-slot="select-trigger"
           data-variant={resolvedVariant !== "outline" ? resolvedVariant : undefined}
+          data-edge={edgeOn === "both" ? "start end" : edgeOn}
           // The field's surface, text, hover and invalid border (`lib/field.ts`); open, the border is the ink.
           className={cn(
             "flex w-full items-center min-w-0 gap-2 pe-(--pad-xs) ps-(--pad-sm) touch-area active:bg-ink/6",
             inlineRow ? "justify-end text-end" : "justify-between text-start",
             inlineRow && row?.quietGroup && "pe-0",
+            // `edge`: out by the padding and the transparent border on that side, so the words (or the chevron) stand on the line.
+            (edgeOn === "start" || edgeOn === "both") && "-ms-[calc(var(--pad-sm)_+_1px)]",
+            (edgeOn === "end" || edgeOn === "both") && (inlineRow && row?.quietGroup ? "-me-px" : "-me-[calc(var(--pad-xs)_+_1px)]"),
             surface,
             FIELD_TEXT,
             resolvedVariant === "outline" && FIELD_HOVER,
@@ -174,9 +187,12 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
           <span data-slot="select-value" className="truncate">
             {label}
           </span>
-          <SelectPrimitive.Indicator className="shrink-0 text-ink-mute" aria-hidden>
-            <ChevronDown className="size-4" />
-          </SelectPrimitive.Indicator>
+          {/* In a row whose `end` holds an accessory, that accessory stands where the chevron would. */}
+          {inlineRow && row?.hasEnd ? null : (
+            <SelectPrimitive.Indicator className="shrink-0 text-ink-mute" aria-hidden>
+              <ChevronDown className="size-4" />
+            </SelectPrimitive.Indicator>
+          )}
         </SelectPrimitive.Trigger>
       </SelectPrimitive.Control>
       <PresentOverlayPortal>

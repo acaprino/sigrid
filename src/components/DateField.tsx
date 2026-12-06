@@ -200,7 +200,8 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
         >
           {showIcon ? <Icon name="date" className="size-4 shrink-0 text-ink-soft" /> : null}
           <span className={cn('truncate', text ? undefined : 'text-ink-mute')}>{text ?? placeholder}</span>
-          {inlineRow && !showIcon ? <Icon name="chevronDown" aria-hidden="true" className="size-4 shrink-0 text-ink-mute" /> : null}
+          {/* In a row whose `end` holds an accessory (the way back to no date), that accessory stands where the chevron would. */}
+          {inlineRow && !showIcon && !row?.hasEnd ? <Icon name="chevronDown" aria-hidden="true" className="size-4 shrink-0 text-ink-mute" /> : null}
         </DatePicker.Trigger>
         {required ? <span id={requirement} hidden>{toolkit.common.required ?? DEFAULT_WORDS.common.required}</span> : null}
       </DatePicker.Control>

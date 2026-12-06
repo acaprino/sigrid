@@ -224,6 +224,13 @@ export type ButtonProps = React.ComponentProps<"button"> &
      * a press does nothing. Without `disabled` it is ignored.
      */
     disabledReason?: string | undefined
+    /**
+     * The side on which what the button holds (its icon, its words) stands on the line of what is around it: the
+     * button moves out by its own padding there, so a quiet button at the edge of a page or of a card starts where the
+     * title and the text do, and its fill under the pointer reaches past that line. For a `ghost` or `link` button
+     * with nothing drawn at rest; a button with a fill or a border keeps its box on the line, so leave it off there.
+     */
+    edge?: "start" | "end" | "both" | undefined
   }
 
 function Button({
@@ -244,6 +251,7 @@ function Button({
   confirmText,
   hold,
   disabledReason,
+  edge,
   color,
   type = "button",
   ref: outer,
@@ -400,6 +408,7 @@ function Button({
     "data-size": size,
     "data-command": command,
     "data-icon-side": edges.lead && edges.trail ? "both" : edges.lead ? "start" : edges.trail ? "end" : undefined,
+    "data-edge": edge === "both" ? "start end" : edge,
     "data-hold": holdMs > 0 ? "" : undefined,
     "data-holding": holding ? "" : undefined,
     "data-interaction": feedback ?? undefined,

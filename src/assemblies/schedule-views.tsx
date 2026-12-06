@@ -192,14 +192,16 @@ export function MonthView<T extends ScheduleEvent>({
       aria-label={monthLabel}
       className="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      <div role="row" className="grid shrink-0 grid-cols-7 border-b border-line bg-paper-2">
+      {/* The header reserves the scrollbar gutter of the weeks under it (a classic scrollbar takes width), so its
+          columns stay on theirs. */}
+      <div role="row" className="grid shrink-0 grid-cols-7 overflow-hidden border-b border-line bg-paper-2 [scrollbar-gutter:stable]">
         {headerDays.map((date) => (
           <div key={date} role="columnheader" className="border-e border-line px-2 py-2 text-start text-xs font-medium text-ink-mute last:border-e-0">
             {fmt.weekdayShort.format(dateToLocalDate(date))}
           </div>
         ))}
       </div>
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
         {layouts.map((week) => (
           <div
             key={week.dates[0]}
@@ -737,8 +739,9 @@ export function TimeGridView<T extends ScheduleEvent>({
         </div>
       ) : null}
 
-      {/* Sticky day-header row */}
-      <div className="flex shrink-0 border-b border-line bg-paper-2">
+      {/* Sticky day-header row. It and the all-day band reserve the scrollbar gutter of the hours under them (a classic
+          scrollbar takes width), so their columns stay on the hours' columns. */}
+      <div className="flex shrink-0 overflow-hidden border-b border-line bg-paper-2 [scrollbar-gutter:stable]">
         <div className={cn('shrink-0 border-e border-line', compact ? 'w-12' : 'w-16')} />
         <div style={colStyle} className="grid min-w-0 flex-1">
           {dates.map((date) => {
@@ -775,8 +778,9 @@ export function TimeGridView<T extends ScheduleEvent>({
       </div>
 
       {/* Sticky all-day & multi-day spanning banner */}
-      <div data-slot="schedule-all-day" className="flex shrink-0 border-b border-line bg-paper">
-        <div className={cn('flex shrink-0 items-center justify-end border-e border-line pe-2 py-1.5 text-2xs text-ink-mute', compact ? 'w-12' : 'w-16')}>
+      <div data-slot="schedule-all-day" className="flex shrink-0 overflow-hidden border-b border-line bg-paper [scrollbar-gutter:stable]">
+        {/* A label longer than the gutter wraps, its lines on the end edge like the hours under it. */}
+        <div className={cn('flex shrink-0 items-center justify-end border-e border-line pe-2 py-1.5 text-end text-2xs leading-tight text-ink-mute', compact ? 'w-12' : 'w-16')}>
           {words.allDay}
         </div>
         <div className="relative min-h-8 min-w-0 flex-1 py-1">
@@ -867,7 +871,7 @@ export function TimeGridView<T extends ScheduleEvent>({
       </div>
 
       {/* Scrollable hourly timeline */}
-      <div ref={scrollRef} data-slot="schedule-time-scroll" className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-paper">
+      <div ref={scrollRef} data-slot="schedule-time-scroll" className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-paper [scrollbar-gutter:stable]">
         <div className="flex" style={{ height: `${gridHeightPx}px` }}>
           <div aria-hidden="true" className={cn('relative shrink-0 select-none border-e border-line bg-paper', compact ? 'w-12' : 'w-16')}>
             {hours.map((hour, index) => (

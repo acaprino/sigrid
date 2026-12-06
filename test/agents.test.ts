@@ -13,7 +13,7 @@ test('the published agent catalogue matches the source and finds icons by meanin
     'una cosa per mettere da parte i soldi': 'piggyBank', 'fare i conti': 'calculator', regina: 'crown',
     lampadina: 'lightbulb', 'freccia a sinistra': 'moveLeft', 'a place to sleep': 'bed',
     'icona per archiviare un documento': 'archive',
-    salva: 'save', fornitore: 'delivery', 'in calo': 'trendDown', 'zoom avanti': 'zoomIn', 'ospite verificato': 'verifiedUser', 'barre continue': 'timeline',
+    salva: 'save', fornitore: 'delivery', 'in calo': 'trendDown', 'zoom avanti': 'zoomIn', 'ospite verificato': 'verifiedUser', 'barre continue': 'timeline', priorità: 'flag', commento: 'comment',
   }
   for (const [query, name] of Object.entries(meanings)) {
     const result = search(query)

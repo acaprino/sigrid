@@ -33,6 +33,9 @@ with its reason. Never turn a rule off to pass.
 
 ## 4. What no command sees
 
+Follow one item through a change of state or layout. Check whether the reference that identifies it is still easy
+to find, including when a detail pane becomes a page on a phone.
+
 Read the code and look at the screen, at 390px first and then wide, for the rest: the accent where it does not
 belong, a navigation row without an icon, the states of a control, the hierarchy of the screen. For a full design
 review walk the eight steps of `docs/design-laws.md` and end with its table (severity, law, where, before,

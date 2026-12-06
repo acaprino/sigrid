@@ -614,6 +614,20 @@ export interface Words {
     readonly next: string
     readonly finish: string
   }
+  readonly contact: {
+    readonly title: string
+    readonly name: string
+    readonly email: string
+    readonly message: string
+    readonly missingName: string
+    readonly invalidEmail: string
+    readonly missingMessage: string
+    readonly send: string
+    readonly sending: string
+    readonly failed: string
+    readonly sent: string
+    readonly another: string
+  }
   readonly auth: {
     /** The titles of the form and the words of its one button, for each of its three forms. */
     readonly signIn: string
@@ -1232,6 +1246,20 @@ export const DEFAULT_WORDS: Words = {
     back: 'Back',
     next: 'Continue',
     finish: 'Finish',
+  },
+  contact: {
+    title: 'Contact us',
+    name: 'Name',
+    email: 'Email',
+    message: 'Message',
+    missingName: 'Write your name.',
+    invalidEmail: 'Write an address like name@example.com.',
+    missingMessage: 'Write a message.',
+    send: 'Send message',
+    sending: 'Sending…',
+    failed: 'Could not send your message. Try again.',
+    sent: 'Message sent',
+    another: 'Write another message',
   },
   auth: {
     signIn: 'Sign in',
