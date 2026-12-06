@@ -185,7 +185,7 @@ export function LookPanel({
             value={shape}
             onValueChange={(v) => isThemeShape(v) && onShape(v)}
             animated={animated}
-            className="self-start"
+            className="self-stretch *:min-w-0 *:flex-1 *:px-2"
           >
             {THEME_SHAPES.map((name) => (
               <ToggleGroupItem key={name} value={name}>

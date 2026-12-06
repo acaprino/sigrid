@@ -15,7 +15,7 @@
   --color-raised: #ffffff;
   --color-overlay: #ffffff;
 
-  /* Three nested corner levels, defaulting to `soft` (`4/6/10px`; themes may choose `sharp` 2/4/6 or `round` 6/10/14:
+  /* Three nested corner levels, defaulting to `soft` (`4/6/10px`; themes may choose `square` 0/0/0, `sharp` 2/4/6 or `round` 6/10/14:
      `ThemeDef.shape`): `sm` is l1 (what sits inside a control: a checkbox, a menu item, a small box), `md` is l2
      (controls: buttons, fields, selects, labels), `lg` is l3 (what holds controls: unpadded containers, segment track).
      There is no fourth level: `xl` is l3 too. */
