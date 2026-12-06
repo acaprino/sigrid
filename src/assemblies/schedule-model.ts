@@ -1,6 +1,7 @@
 // Pure date arithmetic and layout model for `Schedule`: single-day timed events, all-day events and multi-day
 // spanning events across month, week, day, agenda and timeline views. Uses local ISO date strings (`YYYY-MM-DD` and
 // `YYYY-MM-DDTHH:mm`) with UTC calendar math so DST transitions never shift a day or a multi-day span.
+import type { WeekDay } from '../internal/week-start'
 
 export type ScheduleView = 'month' | 'week' | 'day' | 'agenda' | 'timeline'
 
@@ -277,20 +278,20 @@ export function dayOfWeek(isoDate: string): number {
   return new Date(ms).getUTCDay()
 }
 
-/** First ISO date of the week containing `isoDate`, starting on `weekStart` (`0` Sun or `1` Mon). */
-export function startOfWeek(isoDate: string, weekStart: 0 | 1 = 1): string {
+/** First ISO date of the week containing `isoDate`, starting on `weekStart` (`0` Sunday, `1` Monday … `6` Saturday). */
+export function startOfWeek(isoDate: string, weekStart: WeekDay = 1): string {
   const offset = (dayOfWeek(isoDate) - weekStart + 7) % 7
   return addDays(isoDate, -offset)
 }
 
 /** The seven consecutive ISO dates of the week containing `isoDate`. */
-export function weekDays(isoDate: string, weekStart: 0 | 1 = 1): string[] {
+export function weekDays(isoDate: string, weekStart: WeekDay = 1): string[] {
   const first = startOfWeek(isoDate, weekStart)
   return Array.from({ length: 7 }, (_, i) => addDays(first, i))
 }
 
 /** The 5 or 6 seven-day weeks covering the calendar month of `isoDate`. */
-export function monthWeeks(isoDate: string, weekStart: 0 | 1 = 1): string[][] {
+export function monthWeeks(isoDate: string, weekStart: WeekDay = 1): string[][] {
   const parts = parseScheduleDate(isoDate)
   if (!parts) return []
   const firstOfMonth = formatISODate(parts.year, parts.month, 1)

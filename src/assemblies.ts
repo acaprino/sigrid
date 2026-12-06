@@ -21,11 +21,12 @@ export { CommandMenubar, CommandToolbarItems, type CommandMenu, type CommandMenu
 export { CommandsProvider, KeyHints, PALETTE_COMMAND, UNDO_COMMAND, UNDO_STACK_MAX, formatKeys, useCommand, useCommandPalette, useCommands, useInteractionUndo, type CommandDeclaration, type CommandsProviderProps, type InteractionUndoOptions, type InteractionUndoState, type KeyHint, type KeyHintsProps, type KeyNames, type UndoEntry } from './assemblies/commands'
 export { CONVERSATION_NEAR_PX, Conversation, type ConversationProps } from './assemblies/conversation'
 export { BaseColorChoice, ChoiceCard, ChoiceCards, ChoiceGroup, ChoicePreview, DensityChoice, MOTION_SPEED_STEPS, MotionChoice, PaletteComboChoice, PaletteStrip, SoundChoice, ThemeCatalogChoice, TonePresetChoice, TonePreview, radioArrows, type BaseColorText, type ChoiceText, type DensityText, type MotionChoiceText, type MotionSpeedStep, type PaletteComboText, type SoundChoiceText, type ThemeCatalogText, type TonePresetText } from './assemblies/LookSettings'
+export { DEFAULT_MOTION_CHOICE_TEXT, ITALIAN_MOTION_CHOICE_TEXT, LOOK_TEXT_BY_LANGUAGE, MOTION_CHOICE_TEXT_BY_LANGUAGE, type LookText } from './assemblies/look-text'
 export { PromptInput, type PromptInputMark, type PromptInputProps, type TextMark } from './assemblies/prompt-input'
 export { LinesComposer, type LinesComposerCommand, type LinesComposerProps } from './assemblies/lines-composer'
 export { applyKeptMotion, useKeptMotion, useMotionCommands, type KeptMotion, type KeptMotionOptions } from './assemblies/motion-commands'
 export { useKeptSound, type KeptSound, type KeptSoundOptions } from './assemblies/kept-sound'
-export { DEFAULT_SOUND_SETTINGS_TEXT, SoundSettings, type SoundSettingsProps, type SoundSettingsText } from './assemblies/sound-settings'
+export { DEFAULT_SOUND_SETTINGS_TEXT, ITALIAN_SOUND_SETTINGS_TEXT, SOUND_SETTINGS_TEXT_BY_LANGUAGE, SoundSettings, type SoundSettingsProps, type SoundSettingsText } from './assemblies/sound-settings'
 export { applyKeptScheme, useSchemeCommands, type SchemeChoice, type SchemeCommandsOptions, type SchemeState } from './assemblies/scheme-commands'
 export {
   addDays,

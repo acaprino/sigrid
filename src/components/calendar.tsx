@@ -16,7 +16,7 @@ import * as React from 'react'
 import { DatePicker, useDatePickerContext, type DatePickerRootProps } from '@ark-ui/react/date-picker'
 import { Icon } from "../icons"
 import { cn } from '../lib/utils'
-import { DEFAULT_WORDS, type Words as ToolkitWords } from '../words'
+import { DEFAULT_WORDS, useWords, type Words as ToolkitWords } from '../words'
 import { FOCUS_RING } from '../lib/focus'
 
 type Words = NonNullable<DatePickerRootProps['translations']>
@@ -62,8 +62,9 @@ const CELL_CLASS = cn(
 function Header({ view }: { view: View }) {
   const picker = useDatePickerContext()
   const range = picker.visibleRangeText.formatted
+  const words = useWords().date
   // Its name says what it shows and what pressing it does (the visible text is part of the name).
-  const next = view === 'day' ? `${range}, choose the month` : view === 'month' ? `${range}, choose the year` : range
+  const next = view === 'year' ? range : words.chooseView(range, view === 'day' ? 'month' : 'year')
   return (
     <DatePicker.ViewControl className="flex w-full items-center justify-between gap-1">
       <DatePicker.PrevTrigger className={NAV_CLASS}>

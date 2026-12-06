@@ -1,6 +1,7 @@
 // The toolkit's showcase, built with its own AppShell. The overview leads from individual primitives to whole app
 // prototypes, with foundations and design guidance in the reference. The live demos below are indexed in catalog.ts.
-// Look settings are also in the address: `?theme=amber-bold&scheme=dark&shape=sharp&density=compact`.
+// Look settings are also in the address: `?theme=amber-bold&scheme=dark&shape=sharp&density=compact`, and the language
+// the toolkit's parts speak, `&lang=it` (English or Italian).
 // The themes are the toolkit's own baseline (`base`) and palettes it builds from one colour (`<colour>-<combination>`,
 // such as `blue-clean`): an app's themes live in the app. Motion is on initially. `?animated=0` switches it off. Hover,
 // pressed and focus are forced with `data-force` (see showcase.css), so they can be seen at once. What only opens on a
@@ -15,9 +16,9 @@ import { createRoot } from 'react-dom/client'
 import { DatePicker } from '@ark-ui/react/date-picker'
 import { parseDate } from '@internationalized/date'
 import { Archive, ArrowUpDown as ArrowDownUp, Bell, ChevronRight, CogFour as Settings, CornerUpLeft as Reply, Dots as Ellipsis, Inbox, PanelLeft, Plus, Search, Terminal, Trash as Trash2 } from '../src/internal/SigridIcons'
-import { BACKDROP, BASE_THEME, DEFAULT_MOTION_FEEL, DEFAULT_MOTION_SETTINGS, type MotionSettings, MOTION_EASE_NAMES, isMotionEase, type MotionEase, MotionProvider, COLORS, COLOR_NAMES, cn, TAG_COLOR, TAG_HUES, TAG_PILL, DENSITIES, DEFAULT_SHAPE, THEME_SHAPES, isThemeShape, PALETTE_COMBOS, applyDensity, applyFont, DEFAULT_FONT, applyTheme, colorTheme, contrast, tokensFor, isAccentColor, isSpotKind, isDensityId, markHueAttrs, paletteTheme, presetTone, tonePresetOf, useMotion, useMedia, usePhone, WordsProvider, useWords, type DensityId, type SpotKind, type ThemeDef, type ThemeScheme, type ThemeShape, type ThemeTone, HUE_NAMES, TONE_PRESETS, grayScale, hueScale, type TonePreset } from '../src/index'
+import { BACKDROP, BASE_THEME, DEFAULT_MOTION_FEEL, DEFAULT_MOTION_SETTINGS, type MotionSettings, MOTION_EASE_NAMES, isMotionEase, type MotionEase, MotionProvider, COLORS, COLOR_NAMES, cn, TAG_COLOR, TAG_HUES, TAG_PILL, DENSITIES, DEFAULT_SHAPE, THEME_SHAPES, isThemeShape, PALETTE_COMBOS, applyDensity, applyFont, DEFAULT_FONT, applyTheme, colorTheme, contrast, tokensFor, isAccentColor, isSpotKind, isDensityId, markHueAttrs, paletteTheme, presetTone, tonePresetOf, useMotion, useMedia, usePhone, WordsProvider, useLocale, useWords, type DensityId, type SpotKind, type ThemeDef, type ThemeScheme, type ThemeShape, type ThemeTone, HUE_NAMES, TONE_PRESETS, grayScale, hueScale, type TonePreset, LOCALE_BY_LANGUAGE, WORDS_BY_LANGUAGE, type SigridLanguage } from '../src/index'
 import { Logo, Badge, Button, Avatar, Checkbox, Card as SampleCard, Cluster, Column, Dot, Heading, Separator, Text, Slider, Progress, ProgressRing, ProgressSegments, Loading, Skeleton, Count, Switch, Tabs, TabsContent, TabsList, TabsTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuHeader, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Icon, Input, Kbd, Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, RadioGroup, RadioGroupItem, Select, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Shortcut, Textarea, Thumbnail, ToggleGroup, ToggleGroupItem, Tooltip, isIconName, type IconName } from '../src/primitives'
-import { FrameSurface, type FrameSurfaceHandle, type FrameSize, ConfirmDialog, Message, PermissionRequest, Reasoning, Suggestions, ToolCall, CALENDAR_WORDS, Calendar, Combobox, SearchField, CopyButton, Disclosure, InputGroup, InputGroupButton, InputGroupPills, InputGroupText, ItemList, ItemRow, OverflowList, DescriptionList, SettingRow, Steps, type StepItem, FormField, FieldDefaults, FieldGroup, FieldRow, ChipsInput, DateField, DateRangeField, dayPicks, rangePicks, DateTimeField, Dialog, DurationField, Empty, Note, MarkdownBlocks, InlineMarkdown, Swatches, Toasts, type DateRange, type ToastItem } from '../src/components'
+import { FrameSurface, type FrameSurfaceHandle, type FrameSize, ConfirmDialog, Message, PermissionRequest, Reasoning, Suggestions, ToolCall, Calendar, calendarWords, Combobox, SearchField, CopyButton, Disclosure, InputGroup, InputGroupButton, InputGroupPills, InputGroupText, ItemList, ItemRow, OverflowList, DescriptionList, SettingRow, Steps, type StepItem, FormField, FieldDefaults, FieldGroup, FieldRow, ChipsInput, DateField, DateRangeField, dayPicks, rangePicks, DateTimeField, Dialog, DurationField, Empty, Note, MarkdownBlocks, InlineMarkdown, Swatches, Toasts, type DateRange, type ToastItem } from '../src/components'
 import { AppShell, BottomTab, BottomTabs, DocumentTab, DocumentTabs, ToolbarTab, ToolbarTabs, Inspector, DrawerButton, SidebarRow, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator, ToolbarSpacer, ToolbarTitle, WindowControls, Sidebar, SidebarGroup, NavItem, NavList, AppShellContext } from '../src/layout'
 import { FileMap, Treemap } from '../src/assemblies/Treemap'
 import { Heatmap, type HeatmapDay } from '../src/assemblies/Heatmap'
@@ -122,6 +123,10 @@ const initialSpot: Spot = givenSpot === 'none' ? null : isSpotKind(givenSpot) ? 
 const AS_CHOSEN: ThemeTone = { intensity: 'theme', light: 'theme' }
 const initialTheme: ThemeId = params.get('theme') === YOURS ? YOURS : isThemeId(params.get('theme')) ? (params.get('theme') as ThemeId) : DEFAULT_SHOWCASE_THEME
 const initialScheme: ThemeScheme = params.get('scheme') === 'dark' ? 'dark' : 'light'
+/** `?lang=en|it`: the language the toolkit's parts speak (`WORDS_BY_LANGUAGE`); anything else is English. */
+const givenLanguage = params.get('lang')
+const isLanguage = (value: string | null): value is SigridLanguage => value !== null && Object.keys(WORDS_BY_LANGUAGE).includes(value)
+const initialLanguage: SigridLanguage = isLanguage(givenLanguage) ? givenLanguage : 'en'
 /** `?density=compact|normal|large`: one of the toolkit's presets; anything else is `normal`. */
 const givenDensity = params.get('density')
 const initialDensity: DensityId = isDensityId(givenDensity) ? givenDensity : 'normal'
@@ -4419,10 +4424,13 @@ function Dates({ animated }: { animated: boolean }) {
   // The quick choices are counted from the device's own day, once.
   const [days] = React.useState(() => dayPicks())
   const [ranges] = React.useState(() => rangePicks())
+  // The inline calendar speaks the showcase's language, as the fields do: its arrows and its title in the same words.
+  const words = useWords()
+  const locale = useLocale() ?? 'en-US'
   return (
     <Section id="date" title="Calendar, DateField, DateTimeField and DateRangeField" note="The calendar inline (today and a chosen day), the fields closed. Quick choices set a day, or a range, with one press. A range takes two presses: the days between the two ends have the selection tint. `?open=date`, `?open=datetime` and `?open=range` open their cards.">
       <Row label="calendar">
-        <DatePicker.Root inline locale="en-US" startOfWeek={1} fixedWeeks defaultValue={[parseDate('2026-11-24')]} defaultFocusedValue={parseDate('2026-11-24')} translations={CALENDAR_WORDS} className="w-fit rounded-lg bg-raised shadow-lg">
+        <DatePicker.Root inline locale={locale} startOfWeek={1} fixedWeeks defaultValue={[parseDate('2026-11-24')]} defaultFocusedValue={parseDate('2026-11-24')} translations={calendarWords(words)} className="w-fit rounded-lg bg-raised shadow-lg">
           <Calendar />
         </DatePicker.Root>
       </Row>
@@ -4962,7 +4970,7 @@ function Strip({ theme, scheme, tone, onTone }: { theme: ThemeId; scheme: ThemeS
 
 /* ———— The page ———— */
 
-function App() {
+function App({ language, onLanguage }: { language: SigridLanguage; onLanguage: (language: SigridLanguage) => void }) {
   const [animated, setAnimated] = React.useState(params.get('animated') !== '0')
   const [ease, setEase] = React.useState<MotionEase>(DEFAULT_MOTION_FEEL.ease)
   const [pace, setPace] = React.useState(DEFAULT_MOTION_FEEL.pace)
@@ -4979,6 +4987,8 @@ function App() {
           onPace={setPace}
           motionSettings={motionSettings}
           onMotionSettings={setMotionSettings}
+          language={language}
+          onLanguage={onLanguage}
         />
       </CommandsProvider>
     </MotionProvider>
@@ -4994,6 +5004,8 @@ function ShowcaseShell({
   onPace: setPace,
   motionSettings,
   onMotionSettings: setMotionSettings,
+  language,
+  onLanguage,
 }: {
   animated: boolean
   onAnimated: React.Dispatch<React.SetStateAction<boolean>>
@@ -5003,6 +5015,8 @@ function ShowcaseShell({
   onPace: React.Dispatch<React.SetStateAction<number>>
   motionSettings: MotionSettings
   onMotionSettings: React.Dispatch<React.SetStateAction<MotionSettings>>
+  language: SigridLanguage
+  onLanguage: (language: SigridLanguage) => void
 }) {
   const palette = useCommandPalette()
   const [theme, setTheme] = React.useState<ThemeId>(initialTheme)
@@ -5101,6 +5115,7 @@ function ShowcaseShell({
     font: systemFont ? 'system' : null,
     color: yours ? color.slice(1) : null,
     spot: yours ? (spot === null ? 'none' : spot.replace('#', '')) : null,
+    lang: language === 'en' ? null : language,
   }
   for (const [name, value] of Object.entries(lookParams)) {
     if (value === null) search.delete(name)
@@ -5396,6 +5411,8 @@ function ShowcaseShell({
                 onSystemFont={setSystemFont}
                 glass={glass}
                 onGlass={setGlass}
+                language={language}
+                onLanguage={onLanguage}
                 canReset={canResetLook}
                 onReset={resetLook}
               />
@@ -5415,10 +5432,25 @@ function ShowcaseShell({
   )
 }
 
+/**
+ * The root: the language the toolkit's parts speak, chosen in the Look panel and kept in the address as the scheme is
+ * (`?lang=it`). Its words and its locale go to `WordsProvider`, and the page's `lang` follows, as in an app. The
+ * showcase's own pages, its titles and notes, stay in English.
+ */
+function Root() {
+  const [language, setLanguage] = React.useState<SigridLanguage>(initialLanguage)
+  React.useLayoutEffect(() => {
+    document.documentElement.lang = language
+  }, [language])
+  return (
+    <WordsProvider words={WORDS_BY_LANGUAGE[language]} locale={LOCALE_BY_LANGUAGE[language]}>
+      <App language={language} onLanguage={setLanguage} />
+    </WordsProvider>
+  )
+}
+
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <WordsProvider locale="en-US">
-      <App />
-    </WordsProvider>
+    <Root />
   </React.StrictMode>,
 )

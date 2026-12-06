@@ -279,18 +279,22 @@ function Workspace<T extends WorkspaceTab = WorkspaceTab>({
     const at = group.tabs.findIndex((t) => t.id === tab.id)
     const can = (edge: WorkspaceEdge) => group.tabs.length > 1 || workspaceNeighbor(latest.current.normal, group.id, edge) !== null
     const left = rtl()
+    // The keys as the menu writes them, in the app's language («Alt+Shift+←»): the arrows are signs, the keys held are words.
+    const keys = all.keys
+    const shift = (arrow: string) => `${keys.shift}+${arrow}`
+    const split = (arrow: string) => `${keys.alt}+${keys.shift}+${arrow}`
     const entries: ContextMenuEntry[] = [
       ...own,
       ...(own.length > 0 ? (["separator"] as const) : []),
-      { label: words.moveEarlier, shortcut: "Shift+←", disabled: at <= 0, onSelect: () => reorder(tab, group, -1) },
-      { label: words.moveLater, shortcut: "Shift+→", disabled: at >= group.tabs.length - 1, onSelect: () => reorder(tab, group, 1) },
+      { label: words.moveEarlier, shortcut: shift("←"), disabled: at <= 0, onSelect: () => reorder(tab, group, -1) },
+      { label: words.moveLater, shortcut: shift("→"), disabled: at >= group.tabs.length - 1, onSelect: () => reorder(tab, group, 1) },
       "separator",
-      { label: words.splitStart, icon: "split", shortcut: "Alt+Shift+←", disabled: !can(left ? "end" : "start"), onSelect: () => divide(tab, group, left ? "end" : "start") },
-      { label: words.splitEnd, icon: "split", shortcut: "Alt+Shift+→", disabled: !can(left ? "start" : "end"), onSelect: () => divide(tab, group, left ? "start" : "end") },
-      { label: words.splitTop, icon: "split", shortcut: "Alt+Shift+↑", disabled: !can("top"), onSelect: () => divide(tab, group, "top") },
-      { label: words.splitBottom, icon: "split", shortcut: "Alt+Shift+↓", disabled: !can("bottom"), onSelect: () => divide(tab, group, "bottom") },
+      { label: words.splitStart, icon: "split", shortcut: split("←"), disabled: !can(left ? "end" : "start"), onSelect: () => divide(tab, group, left ? "end" : "start") },
+      { label: words.splitEnd, icon: "split", shortcut: split("→"), disabled: !can(left ? "start" : "end"), onSelect: () => divide(tab, group, left ? "start" : "end") },
+      { label: words.splitTop, icon: "split", shortcut: split("↑"), disabled: !can("top"), onSelect: () => divide(tab, group, "top") },
+      { label: words.splitBottom, icon: "split", shortcut: split("↓"), disabled: !can("bottom"), onSelect: () => divide(tab, group, "bottom") },
     ]
-    if (tab.closable !== false) entries.push("separator", { label: words.close(tab.title), icon: "close", shortcut: "Del", onSelect: () => closeTab(tab, group) })
+    if (tab.closable !== false) entries.push("separator", { label: words.close(tab.title), icon: "close", shortcut: keys.delete, onSelect: () => closeTab(tab, group) })
     return entries
   }
 

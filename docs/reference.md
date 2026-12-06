@@ -788,7 +788,7 @@ Parts for common flows across apps.
 - `ContactForm` (`/assemblies`) collects a name, reply address and message. It focuses the first invalid field and
   calls the app's `onSubmit` with the trimmed values. The callback can return a promise. Returning `false` or
   rejecting keeps the draft available for retry. On success, the form focuses the confirmation and offers a fresh
-  form. Localize the labels and feedback through `WordsProvider` with the `contact` group.
+  form. Its labels and feedback are the `contact` group of the words, in the language of `WordsProvider`.
 - `Lightbox` (`/assemblies`) shows `images` one at a time, large and whole, with the caption, «2 of 5» and the two
   buttons to the one before and the one after; the arrows do the same.
 
@@ -1398,13 +1398,24 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   when one of them changes); nothing runs while nothing happens. With the processor four times slower the scroll
   stays under 7 ms a frame.
 - Words: a component's content is the app's. The few words a component says by itself (the name of a close
-  button, «Page 2 of 5», the announcement of a label added) are English placeholders in `DEFAULT_WORDS`. An app
-  replaces them, all or some, once for the whole tree and in any language: `<WordsProvider words={{ common: {
-  close: 'Chiudi' }, date: { noDate: 'Nessuna data' } }}>`. Set `locale="it-IT"` on the same provider for date
-  fields, `Schedule`, `Heatmap` and default statistical chart number formatting. A component's `locale` or formatter
-  takes precedence. A word that takes a value is a function (`page: (page,
-  total) => …`), so each language orders it as it needs. A component's own prop (`placeholder`, `clearLabel`) still
-  wins; the helpers outside a component (`kindLabel`, `stateText`, `overLimitNotice`, `withinLimit`) take the words
+  button, «Page 2 of 5», the announcement of a label added) come in every language Sigrid speaks: English
+  (`DEFAULT_WORDS`) and Italian (`ITALIAN_WORDS`), by language in `WORDS_BY_LANGUAGE`, with the locale of each in
+  `LOCALE_BY_LANGUAGE`. An app chooses its language once, at its root: `<WordsProvider
+  words={WORDS_BY_LANGUAGE[language]} locale={LOCALE_BY_LANGUAGE[language]}>`, and `document.documentElement.lang =
+  language`, so screen readers and the browser read the page in it. It translates nothing of the toolkit: an app that
+  kept a whole pack of its own (an object typed `Words`, which no longer compiles once `Words` gains a group) deletes
+  it and takes `WORDS_BY_LANGUAGE`, or passes the few words it says otherwise as a partial pack. The locale
+  writes the dates and numbers of date fields, `Schedule`, `Heatmap` and default statistical chart numbers, and
+  gives them the first day of the week (a part's `weekStart`, a `WeekDay` of the main entry, names another); a
+  component's `locale` or formatter takes precedence. `MotionChoice` and
+  `SoundSettings` read their words from the provider too; the other choices of the look take theirs as `text`, ready
+  by language in `/assemblies` (`LOOK_TEXT_BY_LANGUAGE`; `SOUND_SETTINGS_TEXT_BY_LANGUAGE` and
+  `MOTION_CHOICE_TEXT_BY_LANGUAGE` for an app that passes those two itself). A language the suite needs and Sigrid
+  does not speak yet is added to Sigrid, whole (every key of `Words` and every text pack), for every app: no app
+  translates the toolkit on its own (the owner's decision of 2026-12-06). A word that takes a value is a function
+  (`page: (page, total) => …`), so each language orders and inflects it as it needs. A component's own prop
+  (`placeholder`, `clearLabel`, the `text` of `MotionChoice` and `SoundSettings`) still wins; the helpers outside a
+  component (`kindLabel`, `stateText`, `overLimitNotice`, `withinLimit`) take the words
   as their last argument, and `useWords()` gives them to an app's own component.
 - SigridIcons is the shared icon set for all Sigrid apps. The [SVG collection](../src/internal/SigridIcons) ships with
   the package and includes 1,311 outline glyphs and 36 Sigrid originals. Search by meaning with

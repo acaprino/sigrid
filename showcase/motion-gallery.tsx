@@ -3,12 +3,11 @@
 // each part moves is seen on the part's own page: the movements are the toolkit's, not a gallery of their own.
 import * as React from 'react'
 import { Button, Cluster, Count, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Tabs, TabsContent, TabsList, TabsTrigger } from '../src/primitives'
-import { MotionChoice, type KeptMotion } from '../src/assemblies'
-import type { MovementName } from '../src/index'
+import { MotionChoice, type KeptMotion, type MotionChoiceText } from '../src/assemblies'
+import { useWords, type MovementName } from '../src/index'
 import { NavPages, type NavPage } from '../src/layout'
 import type { DemoId } from './catalog'
 import { DemoSettingsSection, Row, Section, See } from './parts'
-import { MOTION_TEXT } from './motion-text'
 
 export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = {
   button: ['press', 'colour', 'pulse', 'reject', 'busy', 'hold'],
@@ -73,17 +72,18 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
   'toolbar-pager': ['press', 'live'],
 }
 
-const COMPONENT_MOTION_TEXT: typeof MOTION_TEXT = {
-  ...MOTION_TEXT,
-  label: 'Motion for this example',
-  hint: 'Try the example with these settings. Your choices apply across the showcase.',
-  sharedLabel: 'Presets, curve and pace',
-}
-
 export function DemoMotionSettings({ demo, kept, onChange }: { demo: DemoId; kept: KeptMotion; onChange: (next: Partial<KeptMotion>) => void }) {
+  // The toolkit's words, in the language chosen in the Look panel, with the heading of an example's own settings.
+  const words = useWords().motionChoice
+  const text = React.useMemo<MotionChoiceText>(() => ({
+    ...words,
+    label: 'Motion for this example',
+    hint: 'Try the example with these settings. Your choices apply across the showcase.',
+    sharedLabel: 'Presets, curve and pace',
+  }), [words])
   return (
     <DemoSettingsSection title="Motion">
-      <MotionChoice value={kept} onChange={onChange} text={COMPONENT_MOTION_TEXT} movements={DEMO_MOVEMENTS[demo] ?? []} />
+      <MotionChoice value={kept} onChange={onChange} text={text} movements={DEMO_MOVEMENTS[demo] ?? []} />
     </DemoSettingsSection>
   )
 }
@@ -206,7 +206,7 @@ export function MotionSettingsSection({ kept, onChange }: { kept: KeptMotion; on
         </Cluster>
       </Row>
       <div className="w-full min-w-0 max-w-xl">
-        <MotionChoice value={kept} onChange={onChange} text={MOTION_TEXT} />
+        <MotionChoice value={kept} onChange={onChange} />
       </div>
       <Row label="Try the components">
         <See view="foundations" id="motion-surfaces">Opening and closing</See>

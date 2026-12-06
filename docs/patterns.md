@@ -142,8 +142,8 @@ the `+` when none is left. A tab closes with its cross, a middle press or Delete
   failed), and what the tab shows says it in words too (R2). A tab that cannot close for now (it is being saved) keeps
   its cross, disabled (`closeDisabled`): nothing moves (R14). The `+` shows the key that does the same in its tip
   (`addShortcut`).
-- The words of the strip («Open tabs», «New tab», «Close Trip», the arrows) are `useWords().documentTabs`; an app in
-  another language passes its own with `WordsProvider`.
+- The words of the strip («Open tabs», «New tab», «Close Trip», the arrows) are `useWords().documentTabs`, in the
+  language the app chose with `WordsProvider` (English or Italian).
 - Written from the right, an app sets `<html dir="rtl">` (with its `lang`) and nothing else: `AppShell` gives the
   page's direction to every Ark-based part it holds (the strip, the tabs, menus, selects and what opens over the
   frame), and follows it while the app is open. The strip then mirrors with the row: from the sheet's start edge its

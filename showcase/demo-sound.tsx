@@ -1,13 +1,14 @@
 // Each catalog demo has its own sound preferences and live interaction bridge.
 import { useState, type ReactNode } from 'react'
-import { createInteractionBridge, eventToSoundCue, InteractionProvider, InteractionSound, useInteraction, useInteractionEvents, type InteractionSoundCue } from '../src'
-import { CommandsProvider, DEFAULT_SOUND_SETTINGS_TEXT, SoundSettings, useKeptSound } from '../src/assemblies'
+import { createInteractionBridge, eventToSoundCue, InteractionProvider, InteractionSound, useInteraction, useInteractionEvents, useWords, type InteractionSoundCue } from '../src'
+import { CommandsProvider, SoundSettings, useKeptSound } from '../src/assemblies'
 import { DemoSettingsSection } from './parts'
 import { Column, Text } from '../src/primitives'
 import { useLocalSoundSamples } from './local-sound-samples'
 
 function LastDemoEvent() {
   const { trace } = useInteraction()
+  const events = useWords().soundSettings.events
   const [last, setLast] = useState<InteractionSoundCue | null>(() => [...trace()].reverse().map(eventToSoundCue).find(Boolean) ?? null)
   useInteractionEvents((event) => {
     const cue = eventToSoundCue(event)
@@ -16,7 +17,7 @@ function LastDemoEvent() {
   return (
     <Text as="p" variant="caption">
       {last
-        ? `Last demo event: ${DEFAULT_SOUND_SETTINGS_TEXT.events[last]}`
+        ? `Last demo event: ${events[last]}`
         : 'No sound event received from this demo yet.'}
     </Text>
   )

@@ -168,16 +168,38 @@ function pressed(want: Combination, event: KeyboardEvent, mac: boolean): boolean
   return sign || event.shiftKey === want.shift
 }
 
-/** The words for the keys that are held: `Ctrl`, and `Cmd` on a Mac, `Alt` and `Option`, `Shift`. */
+/** The words for the keys: those held (`Ctrl`, and `Cmd` on a Mac, `Alt` and `Option`, `Shift`) and those written by their name (`Esc`, `Enter`). */
 export type KeyNames = Words["keys"]
+
+type HeldKey = "ctrl" | "cmd" | "alt" | "option" | "shift"
+type NamedKey = Exclude<keyof KeyNames, HeldKey>
+/** The keys written out by their name in the app's language, by the name the browser gives them (lower case). */
+const NAMED_KEYS: ReadonlyMap<string, NamedKey> = new Map<string, NamedKey>([
+  [" ", "space"],
+  ["enter", "enter"],
+  ["escape", "escape"],
+  ["esc", "escape"],
+  ["delete", "delete"],
+  ["del", "delete"],
+  ["backspace", "backspace"],
+  ["tab", "tab"],
+  ["home", "home"],
+  ["end", "end"],
+  ["pageup", "pageUp"],
+  ["pagedown", "pageDown"],
+])
 
 /**
  * A key as written («Ctrl+Shift+T») in the words of the system it runs on and of the app's language: «Ctrl Shift T», or
- * «Cmd Shift T» on a Mac. `names` are the toolkit's words for the keys held (`useWords().keys`).
+ * «Cmd Shift T» on a Mac. `names` are the toolkit's words for the keys (`useWords().keys`): the keys held, and the keys
+ * with a name («Space», «Enter», «Esc», «Del», «Page Up» in English). Any other key is written as
+ * the app wrote it, a letter in capitals. Words that name only the keys held (an app's own, written before the toolkit
+ * named the others) still do: a key with a name they lack is said as `DEFAULT_WORDS` says it.
  */
-export function formatKeys(keys: string, mac: boolean = onMac(), names: KeyNames = DEFAULT_WORDS.keys): string {
+export function formatKeys(keys: string, mac: boolean = onMac(), names: Pick<KeyNames, HeldKey> & Partial<KeyNames> = DEFAULT_WORDS.keys): string {
   const want = combination(keys)
-  const key = want.key === " " ? "Space" : want.key.length === 1 ? want.key.toUpperCase() : (keys.trim().split("+").pop() ?? want.key).trim()
+  const named = NAMED_KEYS.get(want.key)
+  const key = named !== undefined ? (names[named] ?? DEFAULT_WORDS.keys[named]) : want.key.length === 1 ? want.key.toUpperCase() : (keys.trim().split("+").pop() ?? want.key).trim()
   return [want.ctrl ? (mac ? names.cmd : names.ctrl) : null, want.alt ? (mac ? names.option : names.alt) : null, want.shift ? names.shift : null, key].filter(Boolean).join(" ")
 }
 

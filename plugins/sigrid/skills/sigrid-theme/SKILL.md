@@ -26,7 +26,8 @@ prints how each is called and the entry it is imported from. Do not guess an arg
   `MotionChoice` in the settings. No animation of your own, and none that loops.
 - **Sound.** `useKeptSound` into `InteractionSound`, mounted once, and `SoundSettings` in the settings. Sounds
   answer what a command or a control does; play none by hand.
-- **Words.** `WordsProvider` for another language.
+- **Words.** The toolkit speaks English and Italian: `WordsProvider` with `WORDS_BY_LANGUAGE[language]` and
+  `LOCALE_BY_LANGUAGE[language]`, and the page's `lang`. A language Sigrid lacks is added to Sigrid, not to the app.
 
 After a change, run `npx --no sigrid-look` on the pages (the `sigrid-review` skill): it measures the contrast of
 the text in light and in dark, which is where a colour chosen by eye fails.
