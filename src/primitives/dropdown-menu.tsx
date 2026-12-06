@@ -11,7 +11,7 @@
 // body's size and normal case, not an item, and the name the menu is read by.
 import * as React from "react"
 import { Menu } from "@ark-ui/react/menu"
-import { Check as CheckIcon, ChevronRight as ChevronRightIcon, Circle as CircleIcon } from "../internal/SigridIcons"
+import { Check as CheckIcon, ChevronRight as ChevronRightIcon, Circle as CircleIcon } from "../internal/chrome-glyphs"
 import { cn } from "../lib/utils"
 import { KEY_CAP } from "./kbd"
 import { GROUP_LABEL, LIST_CARD, LIST_ROW, ROW_POPUP_OPEN } from "../lib/rows"

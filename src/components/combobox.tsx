@@ -10,7 +10,7 @@
 // list (people from a server); the list mounts in `OverlayPortal` so `@container` or scrolling sheets never clip or bury it. No animation.
 import * as React from "react"
 import { Combobox as ComboboxPrimitive, createListCollection, useComboboxContext } from "@ark-ui/react/combobox"
-import { Check } from "../internal/SigridIcons"
+import { Check } from "../internal/chrome-glyphs"
 import { Icon } from "../icons"
 import { cn } from "../lib/utils"
 import { useEntrance } from "../internal/motion"

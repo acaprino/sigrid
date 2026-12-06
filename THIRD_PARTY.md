@@ -322,10 +322,55 @@ SOFTWARE.
 Five SigridIcons variants adapt MynaUI shapes. `FolderMove` and `FolderOpen` use the folder, `FilterX`
 uses the funnel, `History` uses the undo arrow, and `ReplyAll` uses the corner arrow.
 
-Lucide (`lucide-react`, ISC), the set until 2026-11-24, left with its dependency.
+The optional Lucide icon pack (`@acaprino/sigrid/icons-lucide`, [`src/internal/LucideIcons/index.tsx`](src/internal/LucideIcons/index.tsx))
+extracts 163 24px outline SVG geometries verbatim from **Lucide Icons**
+([`lucide-static` 1.88.0](https://www.npmjs.com/package/lucide-static/v/1.88.0),
+[upstream repository](https://github.com/lucide-icons/lucide)) with zero runtime dependency. It is rendered with
+Sigrid's shared theme stroke when an app mounts `<IconProvider pack={LUCIDE_ICONS}>`.
 
-The other packs (Fluent Color, which was an npm dependency, and Phosphor Duotone, Solar Duotone, Fluent Emoji Flat and
-Twemoji, whose drawings were in the package) left on 2026-11-23, with their dependency and their drawings.
+**ISC** (with Feather-derived icons under **MIT**, Copyright (c) 2013-present Cole Bemis)
+
+```text
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+MIT License (for Feather-derived icons in Lucide)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+```
+
+The earlier multi-pack sets (`lucide-react` as a runtime dependency, Fluent Color, Phosphor Duotone, Solar Duotone,
+Fluent Emoji Flat and Twemoji) left on 2026-11-23 and 2026-11-24.
 
 ## TanStack Table, TanStack Virtual, dnd-kit, TipTap, React Flow, xterm, Dockview and CodeMirror
 

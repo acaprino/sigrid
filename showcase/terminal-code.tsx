@@ -224,13 +224,15 @@ export function CodeViews() {
       <Row label="editable, by file">
         <div data-sample="code" className="flex w-full max-w-4xl flex-col gap-3">
           <Cluster wrap>
-            <ToggleGroup aria-label="File" value={file} onValueChange={setFile} className="max-w-full flex-wrap">
-              {FILES.map((f) => (
-                <ToggleGroupItem key={f.id} value={f.id}>
-                  {f.id}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
+            <div className="max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <ToggleGroup aria-label="File" value={file} onValueChange={setFile}>
+                {FILES.map((f) => (
+                  <ToggleGroupItem key={f.id} value={f.id}>
+                    {f.id}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+            </div>
             <ToggleGroup aria-label="Line numbers" value={lines ? 'on' : 'off'} onValueChange={(value) => setLines(value === 'on')}>
               <ToggleGroupItem value="on">Line numbers</ToggleGroupItem>
               <ToggleGroupItem value="off">None</ToggleGroupItem>

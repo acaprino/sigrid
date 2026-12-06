@@ -1433,7 +1433,13 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   (`placeholder`, `clearLabel`, the `text` of `MotionChoice` and `SoundSettings`) still wins; the helpers outside a
   component (`kindLabel`, `stateText`, `overLimitNotice`, `withinLimit`) take the words
   as their last argument, and `useWords()` gives them to an app's own component.
-- SigridIcons is the shared icon set for all Sigrid apps. The [SVG collection](../src/internal/SigridIcons) ships with
+- `SIGRID_ICONS` (SigridIcons) is the default icon pack for all Sigrid apps. An app may switch its whole interface
+  to another official 24px outline pack at its root with `<IconProvider pack={LUCIDE_ICONS}>` (`IconProvider`,
+  `SIGRID_ICONS` and `useIconPack` from `@acaprino/sigrid`; `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`, an
+  optional entry that adds zero bytes to apps staying on `SIGRID_ICONS`). Both `<Icon name="…" />` and every built-in
+  control's chrome (chevrons, checks, sort arrows, drag grips, item kinds) follow the active pack and share the theme's
+  non-scaling stroke and coarse-pointer sizing. Packs are chosen once by the app at its root, not by the user.
+  The [SigridIcons SVG collection](../src/internal/SigridIcons) ships with
   the package and includes 1,311 outline glyphs and 36 Sigrid originals. Search by meaning with
   `npx --no sigrid-catalog --search-icons "prova di pagamento"`, or preview and copy results in the showcase's
   SigridIcons page (`?view=icons`). Both searches accept English and Italian.

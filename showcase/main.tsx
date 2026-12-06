@@ -2378,7 +2378,7 @@ function ColorPickers({ animated }: { animated: boolean }) {
       title="ColorPicker"
       note="Pick any colour with a 2D saturation-brightness area, hue slider, hex input, native EyeDropper and preset swatches. Works as a popover field or inline inside settings panels."
     >
-      <Row label="popover field">
+      <Row label="popover field" align="end">
         <Cell label="default">
           <div className="w-48">
             <ColorPicker aria-label="Brand colour" value={color} harmony={harmony} onValueChange={setColor} animated={animated} />

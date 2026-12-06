@@ -87,7 +87,7 @@ function PickerPanel({
         <ColorPickerPrimitive.AreaThumb
           data-slot="color-picker-area-thumb"
           className={cn(
-            "size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-paper ring-1 ring-ink",
+            "size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-paper ring-1 ring-ink touch-area",
             FOCUS_RING,
           )}
         />
@@ -101,7 +101,7 @@ function PickerPanel({
         <ColorPickerPrimitive.ChannelSliderTrack className="h-2.5 w-full rounded-full border border-line" />
         <ColorPickerPrimitive.ChannelSliderThumb
           className={cn(
-            "top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-paper ring-1 ring-ink",
+            "top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-paper ring-1 ring-ink touch-area",
             FOCUS_RING,
           )}
         />

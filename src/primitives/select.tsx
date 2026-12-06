@@ -14,7 +14,7 @@
 // A value that is not among the options leaves the button empty (like `<option hidden>`) and cannot be chosen.
 import * as React from "react"
 import { Select as SelectPrimitive, createListCollection } from "@ark-ui/react/select"
-import { ChevronDown } from "../internal/SigridIcons"
+import { ChevronDown } from "../internal/chrome-glyphs"
 import { Icon } from "../icons"
 import { cn } from "../lib/utils"
 import { GROUP_LABEL, LIST_CARD, LIST_ROW, PHONE_SHEET_POSITIONER, PHONE_SHEET_SURFACE } from "../lib/rows"

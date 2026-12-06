@@ -38,7 +38,7 @@
 // «Edit», «View») make the menu bar of such a program out of the same parts.
 // Icons are the app's (an `Icon`, or any 16px drawing); the magnifier is functional chrome, as in `SearchField`.
 import * as React from "react"
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "../internal/SigridIcons"
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "../internal/chrome-glyphs"
 import { Icon } from "../icons"
 import { cn, isEmptyNode } from "../lib/utils"
 import { KEY_CAP } from "../primitives/kbd"
@@ -346,7 +346,7 @@ function ToolbarTabs({ value, onValueChange, onReselect, scrollTopOnReselect = t
     [value, onValueChange, onReselect, scrollTopOnReselect, edge, size, layout],
   )
   return (
-    <div role="group" data-slot="toolbar-tabs" data-edge={edge} {...props} className={cn("flex items-stretch self-stretch", layout === "stacked" ? "min-w-0 flex-1" : "shrink-0", className)}>
+    <div role="group" data-slot="toolbar-tabs" data-edge={edge} {...props} className={cn("flex items-stretch self-stretch", layout === "stacked" ? "min-w-0 flex-1" : "min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", className)}>
       <TabsContext.Provider value={context}>{children}</TabsContext.Provider>
     </div>
   )
@@ -474,7 +474,7 @@ function ToolbarBrand({ name, mark, page, className }: ToolbarBrandProps) {
   const letter = brandInitial(name)
   const path = page === undefined ? [] : typeof page === "string" ? [page] : page
   return (
-    <span data-slot="toolbar-brand" {...drag} className={cn("flex min-w-0 items-center gap-2 px-1", className)}>
+    <span data-slot="toolbar-brand" {...drag} className={cn("flex min-w-0 items-center gap-2 px-1", path.length === 0 && "shrink-0", className)}>
       {mark !== false && (mark || letter) ? (
         <span data-slot="toolbar-brand-mark" aria-hidden="true" {...drag} className={cn("flex shrink-0 items-center justify-center bg-primary font-semibold text-primary-foreground", small ? "size-5 rounded-sm text-2xs [&_svg]:size-3.5" : "size-6 rounded-md text-xs [&_svg]:size-4")}>
           {mark ?? letter}

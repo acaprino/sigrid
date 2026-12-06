@@ -87,17 +87,17 @@ export function DemoPager({ demo }: { demo: NonNullable<ReturnType<typeof findDe
   return (
     <nav aria-label="More in this chapter" className="flex flex-wrap justify-between gap-3 border-t border-line py-6">
       {before ? (
-        <Button variant="outline" asChild>
+        <Button variant="outline" asChild className="max-w-full min-w-0">
           <a {...link(before.view, before.id)} rel="prev">
             <Icon name="moveLeft" className="rtl:rotate-180" />
-            {before.title}
+            <span className="truncate">{before.title}</span>
           </a>
         </Button>
       ) : <span />}
       {after ? (
-        <Button variant="outline" asChild>
+        <Button variant="outline" asChild className="max-w-full min-w-0">
           <a {...link(after.view, after.id)} rel="next">
-            {after.title}
+            <span className="truncate">{after.title}</span>
             <Icon name="moveRight" className="rtl:rotate-180" />
           </a>
         </Button>

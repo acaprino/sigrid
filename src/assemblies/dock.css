@@ -142,3 +142,17 @@
     --dv-active-sash-transition-delay: 0s;
   }
 }
+
+/* Elevated surfaces and strip indicators rely on box-shadow, which forced-colors strips: draw system borders instead (R4). */
+@media (forced-colors: active) {
+  .sigrid-dock .dv-resize-container,
+  .sigrid-dock .dv-context-menu {
+    border: 1px solid CanvasText;
+  }
+  .sigrid-dock .dv-tabs-and-actions-container {
+    border-bottom: 1px solid CanvasText;
+  }
+  .sigrid-dock .dv-groupview.dv-active-group > .dv-tabs-and-actions-container .dv-tabs-container > .dv-tab.dv-active-tab {
+    border-top: 2px solid Highlight;
+  }
+}

@@ -242,7 +242,7 @@ function Box({ value, onChange, typed, display, invalid, field, split, dot = tru
               // A value that is not valid: the destructive border and text on its soft fill, said in words too (below).
               className={cn(
                 TAG_PILL,
-                'h-7 gap-1.5 overflow-visible rounded-sm pe-1 text-xs data-highlighted:outline-solid data-highlighted:outline-2 data-highlighted:outline-offset-2 data-highlighted:outline-ring',
+                'h-7 gap-1.5 overflow-visible rounded-sm pe-1 text-xs pointer-coarse:min-h-9 data-highlighted:outline-solid data-highlighted:outline-2 data-highlighted:outline-offset-2 data-highlighted:outline-ring',
                 wrong ? 'border-destructive bg-destructive-soft text-destructive' : 'bg-ink/6 text-ink',
               )}
             >

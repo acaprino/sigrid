@@ -1,15 +1,9 @@
-// SigridIcons is the shared icon set for all Sigrid apps (R6). A component asks Icon for a meaning
-// such as settings or delete. A new meaning is added to the shared set.
-// That binds every app: an app imports no icon. The toolkit's own parts take `Icon` too wherever a name has the
-// meaning; a part draws a glyph of the set directly only where `Icon` cannot give the same thing: a glyph no name means
-// (the sort arrows of a table, the grip of a row moved by hand, the dot of a radio item, the fit of the graph, the kinds
-// of an item, which `kindIcon` hands out as glyphs), or a glyph that holds what `Icon`'s wrapping `<span>`
-// would take from it (its own place, `ml-auto` or `absolute`: the submenu's chevron, the search field's magnifier; the
-// bar's drag attribute; a `data-slot`; its place in a box that is not a flex box, where the wrapper moves it by a pixel:
-// the chevron of a select, the check of a ring, a menu or a list), or a stroke `Icon` does not take (the heavier check
-// on a card of the look settings).
-// The other packs (Phosphor Duotone, Solar Duotone, Fluent Color, Fluent Emoji Flat, Twemoji), the user's choice of a
-// pack and an app's own icons left on 2026-11-23; Lucide left on 2026-11-24.
+// Semantic icon layer (R6). A component asks `Icon` for a meaning such as `settings` or `delete`, and `IconProvider`
+// chooses which official 24px outline icon pack draws it (`SIGRID_ICONS` by default, or an optional pack such as
+// `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`). A new meaning is added to `ICON_NAMES` and mapped in every
+// official pack.
+// The toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware chrome glyphs
+// (`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch with the active pack.
 import {
   Archive,
   ArrowDown,
@@ -172,6 +166,8 @@ import {
   Zap,
   type Glyph,
 } from './internal/SigridIcons'
+import { SIGRID_CHROME } from './internal/chrome-glyphs'
+import { useActiveIconPack, type IconPack } from './internal/icon-pack'
 import { cn } from './lib/utils'
 
 /**
@@ -543,13 +539,27 @@ const GLYPHS: Readonly<Record<IconName, Glyph>> = {
   comment: Message,
 }
 
+/** The built-in default icon pack (`SigridIcons`), used whenever no other pack is passed to `IconProvider`. */
+export const SIGRID_ICONS: IconPack = {
+  id: 'sigrid',
+  label: 'SigridIcons',
+  icons: GLYPHS,
+  chrome: SIGRID_CHROME,
+}
+
+/** The active icon pack (`SIGRID_ICONS` by default, or the pack given to the enclosing `IconProvider`). */
+export function useIconPack(): IconPack {
+  return useActiveIconPack() ?? SIGRID_ICONS
+}
+
 /**
- * An icon by its meaning, drawn from Sigrid's set. Decorative: the label next to it names the thing, so it is hidden
- * from screen readers. A name Sigrid does not draw (from data) is an empty slot of the same size, so the row keeps its
- * alignment (R6).
+ * An icon by its meaning, drawn from the active icon pack (`SIGRID_ICONS` by default, or the pack passed to
+ * `IconProvider`). Decorative: the label next to it names the thing, so it is hidden from screen readers. A name
+ * the catalogue does not define (from data) is an empty slot of the same size, so the row keeps its alignment (R6).
  */
 export function Icon({ name, className }: { name: IconName | (string & {}); className?: string | undefined }) {
-  const Glyph = isIconName(name) ? GLYPHS[name] : undefined
+  const pack = useIconPack()
+  const Glyph = isIconName(name) ? (pack.icons[name] ?? GLYPHS[name]) : undefined
   return (
     <span aria-hidden="true" data-icon={name} className="inline-flex shrink-0">
       {Glyph ? <Glyph className={cn('size-4', className)} /> : <span data-icon-empty="" className={cn('size-4', className)} />}

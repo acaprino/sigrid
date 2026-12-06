@@ -18,8 +18,9 @@ window, on a computer and on a phone.
 Every app of the suite that uses Sigrid looks and behaves the same: the same surfaces, shadows, spacing, type, icons
 and motion, and the same component for the same need (a file tree is the same component in every app). What differs
 from one app to the next is the layout, which follows what the app does, its accent and its icon. An app's icon is its
-own mark (the picture of the app, its window and its brand); the icons of its interface are Sigrid's one set (SigridIcons,
-through `Icon`), the same in every app, and the user does not choose another.
+own mark (the picture of the app, its window and its brand); the icons of its interface are drawn through `Icon`
+from Sigrid's default set (`SIGRID_ICONS`) or another official 24px outline pack chosen once at the app root with
+`IconProvider` (such as `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`). The user does not choose a pack.
 
 - An app uses only Sigrid's components. It never makes a component of its own that draws: no stylesheet, no class,
   no primitive, no copy or restyling of a part of Sigrid. Its own code composes Sigrid's components into its screens
@@ -104,6 +105,7 @@ stylesheet. One constant holds it (`agents/starter/src/look.ts`):
 | Corners | `shape: 'sharp' \| 'soft' \| 'round'` on the theme | 2/4/6px, 4/6/10px or 6/10/14px. Never a radius of the app's own |
 | Density | `applyDensity(root, 'compact' \| 'normal' \| 'large')` | The heights of controls and rows, and their padding; a finger always gets 44px |
 | Type | `applyFont(root, id, { iconStroke })` for the interface, `applyHeadingFont(root, id, weight)` for the titles | The optional icon stroke defaults to 1.5px and can be set with the face to match its weight. The sizes are 12, 13, 14, 16, 18, 20 and 24px and the weights 400, 500 and 600, through `Text` and `Heading`: no size or weight is written. The ids are `FONTS`; only `plex` and `inter` come with `fonts.css`, and any other is drawn where the app brings its files, or falls back along its stack |
+| Icons | `IconProvider pack={…}` from `@acaprino/sigrid` around the app root (optional: defaults to `SIGRID_ICONS`) | Apps ask `<Icon name="…" />` for a semantic meaning, never importing raw SVGs. To use Lucide (shadcn/ui's default outline set) instead of `SIGRID_ICONS`, pass `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`: both `<Icon>` and every built-in control's chrome (chevrons, checks, grips, sort arrows) switch together with zero bundle cost for apps that stay on `SIGRID_ICONS`. App-root choice only; never draw a user picker for icon packs |
 | Motion | `applyKeptMotion(KEPT)` in the entry file, `useKeptMotion(KEPT)` into `MotionProvider`, `MotionChoice` in the settings, `useMotionCommands(KEPT)` for the palette | Off until the app or the person turns it on; the person's choice, kept between visits. `MotionChoice` takes its words from `WordsProvider` (or `text`) |
 | Sound | `useKeptSound(key)` into `<InteractionSound {...sound} />`, mounted once inside `CommandsProvider`, and `SoundSettings` in the settings | Off until the person turns it on. The sounds answer what a command or a control does (`commit`, `reject`, `undo`, `cue`, `detent`): an app plays none by hand |
 | Words and locale | `WordsProvider words={WORDS_BY_LANGUAGE[language]} locale={LOCALE_BY_LANGUAGE[language]}` around the app, and `document.documentElement.lang = language` | The toolkit speaks English (`DEFAULT_WORDS`) and Italian (`ITALIAN_WORDS`) by itself: an app chooses the language and translates nothing of the toolkit. Date fields, `Schedule`, `Heatmap` and default statistical chart numbers inherit the provider's locale, and its week start. `MotionChoice` and `SoundSettings` take their words from the provider too; the other choices of the look take `text`, ready by language in `LOOK_TEXT_BY_LANGUAGE` (`/assemblies`). Pass the component's `locale` or formatter for an override. |

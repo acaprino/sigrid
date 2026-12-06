@@ -82,8 +82,9 @@ describe('the layers of the source', () => {
     expect(wrong).toEqual([])
   })
 
-  test('the main entry and the entries of the levels reach none of the heavy libraries by a static import', () => {
+  test('the main entry and the entries of the levels reach none of the heavy libraries or optional icon packs by a static import', () => {
     const HEAVY = /^(@tanstack\/|@dnd-kit\/|@tiptap\/|@xyflow\/|@dagrejs\/|@xterm\/|dockview($|-|\/)|@codemirror\/|@lezer\/|recharts($|\/)|motion($|\/))/
+    const OPTIONAL_PACKS = /(?:^|\/)src\/(?:icons-lucide\.ts|internal\/LucideIcons\/)/
     const seen = new Set<string>()
     const found: string[] = []
     const queue = ['index', ...LEVELS].map((entry) => join(src, `${entry}.ts`))
@@ -94,8 +95,10 @@ describe('the layers of the source', () => {
       for (const { specifier, typeOnly } of importsOf(file)) {
         if (typeOnly) continue
         const imported = target(file, specifier)
-        if (imported) queue.push(imported)
-        else if (HEAVY.test(specifier)) found.push(`${rel(file)} → ${specifier}`)
+        if (imported) {
+          if (OPTIONAL_PACKS.test(rel(imported))) found.push(`${rel(file)} → ${rel(imported)}`)
+          queue.push(imported)
+        } else if (HEAVY.test(specifier)) found.push(`${rel(file)} → ${specifier}`)
       }
     }
     // The walk did go through the toolkit, not just the entries.

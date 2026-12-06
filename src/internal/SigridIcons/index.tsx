@@ -1,34 +1,9 @@
-// SigridIcons supplies the glyphs Sigrid uses in its interface (R6). Standalone SVGs live alongside this module.
-// A rendered glyph reads its stroke from the theme, and its colour from the text around it. Toolkit parts take
-// shared glyphs here. Apps select their meanings through Icon (src/icons.tsx).
-import { forwardRef, type ForwardRefExoticComponent, type RefAttributes, type SVGProps } from 'react'
+// SigridIcons supplies the default glyphs Sigrid uses in its interface (R6). Standalone SVGs live alongside this module.
+// A rendered glyph reads its stroke from the theme, and its colour from the text around it. Apps select meanings through
+// `Icon` (`src/icons.tsx`) and can switch the whole interface to another official pack with `IconProvider`.
+import { glyph, isGlyph, type Glyph, type GlyphProps } from '../glyph'
 
-/** SVG attributes for a glyph. The icon set owns its stroke weight. */
-export type GlyphProps = Omit<SVGProps<SVGSVGElement>, 'ref' | 'strokeWidth'>
-/** A drawing of the set, as a component. */
-export type Glyph = ForwardRefExoticComponent<GlyphProps & RefAttributes<SVGSVGElement>>
-
-/** Every drawing of the set, so that a part can tell a glyph among its children (a button, to space it: `isGlyph`). */
-const DRAWINGS = new WeakSet<object>()
-
-/** True for the component of a drawing of the set (the `type` of its element), and for nothing else. */
-export function isGlyph(type: unknown): boolean {
-  return typeof type === 'object' && type !== null && DRAWINGS.has(type)
-}
-
-/** A glyph from its paths on the 24px grid. Standard outlines read their stroke from the theme. */
-function glyph(name: string, paths: readonly string[], weight: 'standard' | 'emphasis' = 'standard'): Glyph {
-  const drawing = forwardRef<SVGSVGElement, GlyphProps>((props, ref) => (
-    <svg xmlns="http://www.w3.org/2000/svg" width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" {...props} ref={ref} strokeWidth={weight === 'emphasis' ? 2.5 : 2} data-glyph={weight === 'emphasis' ? 'emphasis' : ''}>
-      {paths.map((d) => (
-        <path key={d} d={d} />
-      ))}
-    </svg>
-  ))
-  drawing.displayName = name
-  DRAWINGS.add(drawing)
-  return drawing
-}
+export { isGlyph, type Glyph, type GlyphProps }
 
 // Drawings shared with the SigridIcons outline collection.
 export const Archive = glyph('Archive', ['M10.5 11.5h3M20 8v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8m17 0V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v3z'])

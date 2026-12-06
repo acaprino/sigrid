@@ -12,7 +12,7 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import { ArrowRight, Refresh } from "../internal/SigridIcons";
+import { ArrowRight, Refresh } from "../internal/chrome-glyphs";
 import { useWords, type AvatarLook, type Words } from "../words";
 import { MOTION_SPRING, moveMs, onMotionChange, useMotionAllowed } from "../internal/motion";
 import { Button } from "../primitives/button";

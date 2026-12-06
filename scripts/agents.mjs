@@ -33,6 +33,7 @@ const ENTRIES = [
   ['@acaprino/sigrid/dock', 'src/dock.ts'],
   ['@acaprino/sigrid/code', 'src/code.ts'],
   ['@acaprino/sigrid/chart', 'src/chart.ts'],
+  ['@acaprino/sigrid/icons-lucide', 'src/icons-lucide.ts'],
   // Its source is outside `src/`: the toolkit knows no shell (test/no-shell.test.ts).
   ['@acaprino/sigrid/tauri', 'tauri/index.ts'],
 ]

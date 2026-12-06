@@ -71,6 +71,7 @@ export function auditPage(options) {
   //                          or a `LinesComposer` with marks): only its caret is drawn, so its text has no
   //                          contrast to measure
   const OWN_PARTS = {
+    'article-title': { sizes: [30, 40] },
     'sheet-pile-title': { sizes: [17] },
     'sheet-pile-head': { radii: [22] },
     // A sheet that rises from the foot of a phone has the corners of the phone's own sheets.
@@ -91,6 +92,10 @@ export function auditPage(options) {
     'agent-steering-now': { spaces: true },
     'treemap-tile': { styles: true, small: true },
     'virtual-list': { styles: true },
+    'tree-window': { styles: true },
+    'conversation-content': { styles: true },
+    'color-picker-area': { styles: true },
+    'color-picker-hue': { styles: true },
     'graph-node': { faint: true },
     'heatmap-cell': { small: true },
     'schedule-span-bar': { small: true },
@@ -374,7 +379,9 @@ export function auditPage(options) {
       const y = box.top + box.height / 2
       // The thumb of a slider is moved from anywhere on its control, and the field inside a control (the one that
       // holds chips) is reached from anywhere on it.
-      const widget = el.matches('[role="slider"], input, textarea') ? el.closest('[data-part="control"], [data-slot$="-control"]') : null
+      const widget = el.matches('[role="slider"], input, textarea, [data-slot="color-picker-area-thumb"]')
+        ? el.closest('[data-part="control"], [data-slot$="-control"], [data-slot="color-picker-area"], [data-slot="color-picker-hue"]')
+        : null
       const mine = (hit) => {
         if (!hit) return false
         if (el.contains(hit) || widget?.contains(hit)) return true
