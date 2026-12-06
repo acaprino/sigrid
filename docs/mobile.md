@@ -258,7 +258,9 @@ Lists and rows:
 
 - A quiet button at the edge of the page stands on the page's margin too: `Button edge="start"` (or `"end"`) moves it
   out by the room it has around its icon or its words, so the bell beside a title and the heart under a picture are
-  on the line of the text, not 12px inside it.
+  on the line of the text, not 12px inside it. A quiet `Select` takes the same `edge`, and a side sheet's header puts
+  its first line in a `SheetBar`: the sheet's close button stands at the end of that line, on its middle and on the
+  content's end line, not in the corner 12px from the edges.
 - One margin for the whole page. A list that stands in the page itself, not in a card or a sidebar, takes `flush`
   (`ItemList flush`): its words start on the line of the title and the text around it, and the fill of a pressed or
   chosen row reaches 12px past that line at each side.

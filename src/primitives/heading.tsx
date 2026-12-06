@@ -1,7 +1,7 @@
 // The title of a part of a screen, at the size DESIGN.md gives it (Typography): a page 24px, a section 20px, a card 18px,
 // a small title 16px (a dialog, a message in a card), all in the ink and in the titles' font (`font-heading`: the
 // interface font at 500 unless the app sets an override with `applyHeadingFont`); or the small label over a group (12px,
-// medium, muted, always in the interface font: «Now», «In the stack»). The level of the element is the screen's outline, chosen apart from the size.
+// medium, muted, in capitals with calm tracking as `GROUP_LABEL` (the label over a group of a menu, of the sidebar, of a `FieldGroup`), always in the interface font: «Now», «In the stack»). The level of the element is the screen's outline, chosen apart from the size.
 // An icon before it (R6) sits in a muted 16px slot. It takes no class or style: an app that titles a part with it
 // writes none (the owner's rule of 2026-11-23). With `truncate` it is one line, cut where its place ends. A title of
 // several lines is balanced (no word alone on the last one), and one that opens with a quotation mark hangs the mark
@@ -10,20 +10,21 @@ import type * as React from "react"
 import { cn } from "../lib/utils"
 import type { LayoutAttributes } from "./layout"
 import { hangOf } from "../internal/hang"
+import { GROUP_LABEL } from "../lib/rows"
 
 const SIZE = {
   page: "text-2xl font-heading text-ink",
   section: "text-xl font-heading text-ink",
   card: "text-lg font-heading text-ink",
   small: "text-base leading-5 font-heading text-ink",
-  label: "text-2xs font-medium text-ink-mute",
+  label: `${GROUP_LABEL} text-ink-mute`,
 } as const
 
 /** The level each size takes when none is given. */
 const LEVEL = { page: 1, section: 2, card: 3, small: 3, label: 3 } as const
 
 export type HeadingProps = Omit<LayoutAttributes, "title"> & {
-  /** `page` 24px, `section` 20px (the default), `card` 18px, `small` 16px; `label` the small muted label over a group. */
+  /** `page` 24px, `section` 20px (the default), `card` 18px, `small` 16px; `label` the small muted label over a group, in capitals (`GROUP_LABEL`). */
   size?: keyof typeof SIZE | undefined
   /** The level of the heading in the screen's outline (1 to 6). Absent: 1 for a page, 2 for a section, 3 for the others. */
   level?: 1 | 2 | 3 | 4 | 5 | 6 | undefined

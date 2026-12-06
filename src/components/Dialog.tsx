@@ -15,7 +15,7 @@ import { restoreFocus, SHEET_TOASTS_ROOM } from '../internal/overlay'
 import { cn } from '../lib/utils'
 import { usePortalContainer } from '../internal/portal-container'
 import { useScrollEdges } from '../internal/scroll-edges'
-import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '../primitives/sheet'
+import { Sheet, SheetBar, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '../primitives/sheet'
 
 export type DialogProps = {
   open: boolean
@@ -105,8 +105,12 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
   if (drawer) return (
     <Sheet open={open} onOpenChange={(next) => onOpenChange(next)}>
       <SheetContent side="right" cover animated={animated} className={cn('gap-5 overflow-hidden p-6 sm:max-w-xl', SHEET_TOASTS_ROOM)} onCloseAutoFocus={restoreFocus(onCloseAutoFocus, restoreFocusTo)}>
-        <SheetHeader className="shrink-0 p-0 pe-6">
-          <SheetTitle>{shown.title}</SheetTitle>
+        {/* The title's line holds the sheet's close button at its end (`SheetBar`): both centred on one line, the cross on
+            the content's end line. */}
+        <SheetHeader className="shrink-0 p-0">
+          <SheetBar>
+            <SheetTitle>{shown.title}</SheetTitle>
+          </SheetBar>
           {shown.description ? <SheetDescription>{shown.description}</SheetDescription> : null}
         </SheetHeader>
         <SheetBody>{shown.children}</SheetBody>
