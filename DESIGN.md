@@ -561,7 +561,7 @@ With `loading`, buttons keep size and focus, ignore clicks, show `loadingText` o
 
 ### Input
 
-Use `input` with a visible label; an error is the `input-error` box under it. Selects, comboboxes, date fields and chips share its border and height (`touch-target` on coarse pointers). Dense mobile forms group quiet borderless controls in `FieldGroup` (`surface-raised`, `xs` shadow, `separator` rows).
+Use `input` with a visible label; an error is the `input-error` box under it. Selects, comboboxes, date fields and chips share its border and height (`touch-target` on coarse pointers). Dense mobile forms group quiet borderless controls in `FieldGroup` (`surface-raised`, `xs` shadow, `separator` rows). In a row with its name beside it every value ends at the row's end: a field's text, a picker's choice, and a list of labels with its chips and its text box.
 
 ### Select
 

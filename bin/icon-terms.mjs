@@ -60,6 +60,7 @@ export const ICON_TERMS = {
   coins: 'coin|moneta|monete|spiccioli|denaro|soldi|contanti|cash|change|finanza',
   colors: 'colours|palette|colori|colore|tavolozza',
   column: 'colonna|colonne',
+  comment: 'commento|commenti|commenta|remark|annotation|annotazione|speech bubble|fumetto',
   compass: 'bussola',
   contacts: 'people|address book|contatti|rubrica|persone',
   controller: 'gamepad|joystick',

@@ -124,6 +124,7 @@ type FieldState = Pick<ChipsInputProps, 'aria-label' | 'aria-describedby' | 'ari
 function Box({ value, onChange, typed, display, invalid, field, split, dot = true, animated, variant }: Pick<ChipsInputProps, 'value' | 'onChange' | 'display' | 'invalid' | 'dot' | 'animated' | 'variant'> & { field: FieldState; typed?: Typed | undefined; split: RegExp }) {
   const row = useFieldRow()
   const resolvedVariant = resolveFieldVariant(variant, row)
+  const inlineRow = row?.inRow === true && row.layout === 'inline'
   const stackRow = row?.inRow === true && row.layout === 'stack'
   const fillRow = row?.inRow === true && row.layout === 'fill'
   const surface = resolvedVariant === 'quiet' ? PICKER_QUIET_DATA : resolvedVariant === 'soft' ? FIELD_SOFT_DATA : cn(FIELD_SURFACE, FIELD_HOVER_DATA)
@@ -197,7 +198,10 @@ function Box({ value, onChange, typed, display, invalid, field, split, dot = tru
       onKeyDown={onKeyDown}
       onInput={onInput}
       onBlur={onBlur}
-      className={cn('min-w-12 flex-1 bg-transparent px-1 py-0.5 outline-none', FIELD_TEXT)}
+      // Beside its name (an inline row) the box is as wide as what it holds, its text or its placeholder, and is read from
+      // the end, packed with the chips at the row's end as a field's value is; under or beside a name read from the start
+      // (stack, fill) it takes the rest of the line.
+      className={cn('min-w-12 bg-transparent px-1 py-0.5 outline-none', inlineRow ? 'field-sizing-content flex-initial text-end' : 'flex-1', FIELD_TEXT)}
     />
   )
   return (
@@ -214,6 +218,11 @@ function Box({ value, onChange, typed, display, invalid, field, split, dot = tru
         // Beside its name the text typed starts where the text of the fields above and below it does: their side padding, less the 4px the text box has of its own.
         // design-check-ignore-next-line dimension-value: the field padding (`--pad-sm`) less the inner text box's own 4px
         fillRow && 'ps-[calc(var(--pad-sm)_-_0.25rem)]',
+        // Beside its name the chips and the box sit at the row's end, and the text ends where an Input's text does in the
+        // rows above and below it: the field padding, less the 4px the text box has of its own.
+        inlineRow && 'justify-end',
+        // design-check-ignore-next-line dimension-value: the field padding (`--pad-sm`) less the inner text box's own 4px
+        inlineRow && 'pe-[calc(var(--pad-sm)_-_0.25rem)]',
         FOCUS_WITHIN_FIELD,
       )}
     >
@@ -257,7 +266,9 @@ function Box({ value, onChange, typed, display, invalid, field, split, dot = tru
 
 /**
  * A list of labels as chips with an input: add with Enter or comma (also by pasting «a, b, c» or by leaving the
- * input), remove with the chip's button, and with Backspace on an empty input the last one is removed.
+ * input), remove with the chip's button, and with Backspace on an empty input the last one is removed. In an inline
+ * `FieldRow` the chips and the input sit at the row's end, as a picker's value does; in a `stack` or `fill` row they
+ * are read from the start.
  */
 export function ChipsInput({ id: givenId, value, onChange, placeholder, suggestions, onQuery, suggestionsLabel, display, invalid, separators, dot, animated, variant, ...field }: ChipsInputProps) {
   const generatedId = useId()

@@ -2,8 +2,9 @@
 // coarse-pointer 44px height parity across pickers, and phone bottom-sheet positioning.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
-import { ChipsInput, Combobox, DateField, FieldDefaults, FieldGroup, FieldRow, FormField, InputGroup, SearchableSelect } from '../src/components'
-import { Card, Icon, Input, Select, SheetBody, Textarea } from '../src/primitives'
+import { ChipsInput, Combobox, DateField, Dialog, FieldDefaults, FieldGroup, FieldRow, FormField, InputGroup, SearchableSelect } from '../src/components'
+import { Card, Heading, Icon, Input, Select, SheetBody, Textarea } from '../src/primitives'
+import { GROUP_LABEL } from '../src/lib/rows'
 import { surfaceConflicts } from '../src/internal/surfaces'
 
 const OPTIONS = [
@@ -79,6 +80,9 @@ describe('FieldGroup and FieldRow', () => {
         <FieldRow label="Inline">
           <Input defaultValue="End" />
         </FieldRow>
+        <FieldRow label="Tags">
+          <ChipsInput value={[]} onChange={() => {}} placeholder="No labels" />
+        </FieldRow>
       </FieldGroup>,
     )
     const subject = screen.getByRole('textbox', { name: 'Subject' })
@@ -100,6 +104,18 @@ describe('FieldGroup and FieldRow', () => {
     const control = cc.closest('[data-slot="field-row-control"]')!
     expect(control.firstElementChild!.className).toContain('flex-1')
     expect(control.querySelector('[data-slot="chips-control"]')!.className).toContain('ps-[calc(var(--pad-sm)_-_0.25rem)]')
+    const to = control.querySelector<HTMLInputElement>('[data-slot="chips-control"] input')!
+    expect(to.className).toContain('flex-1')
+    expect(to.className).not.toContain('text-end')
+    // Labels beside their name sit at the row's end as a field's value does: the chips, and a box as wide as its text,
+    // whose text ends where an Input's does (the field padding).
+    const tags = screen.getByRole('textbox', { name: 'Tags' })
+    expect(tags.className).toContain('text-end')
+    expect(tags.className).toContain('field-sizing-content')
+    expect(tags.className).not.toContain('flex-1')
+    const tagsControl = tags.closest('[data-slot="chips-control"]')!
+    expect(tagsControl.className).toContain('justify-end')
+    expect(tagsControl.className).toContain('pe-[calc(var(--pad-sm)_-_0.25rem)]')
   })
 
   test('supports soft and quiet variants across all fields and unifies 44px coarse-pointer height on pickers', () => {
@@ -253,8 +269,8 @@ test('InputGroup draws each side from a list of parts: icon buttons, switches an
 })
 
 
-describe('SheetBody', () => {
-  test('its ref and its props are the scrolling element, inside a frame that draws the edges', () => {
+describe('the parts of a side sheet', () => {
+  test('SheetBody is the scrolling element; SheetBar holds the one close button on its line; a quiet Select with edge stands on the line', async () => {
     const ref = { current: null as HTMLDivElement | null }
     render(
       <SheetBody ref={ref} aria-label="Details">
@@ -266,5 +282,36 @@ describe('SheetBody', () => {
     expect(scroller.getAttribute('data-slot')).toBe('sheet-scroll')
     expect(scroller.parentElement?.getAttribute('data-slot')).toBe('sheet-scroll-frame')
     expect(scroller.hasAttribute('data-more-above')).toBe(false)
+    // A containing block, so what is only for screen readers (absolute, 1px) stays inside what scrolls.
+    expect(scroller.classList.contains('relative')).toBe(true)
+
+    // A quiet select with `edge` moves out by its padding and its border on that side; one with a border keeps its box.
+    render(
+      <>
+        <Select aria-label="Status" variant="quiet" edge="start" options={OPTIONS} value="inbox" onValueChange={() => {}} />
+        <Select aria-label="Outlined" edge="start" options={OPTIONS} value="inbox" onValueChange={() => {}} />
+      </>,
+    )
+    const status = screen.getByRole('combobox', { name: 'Status' })
+    expect(status.getAttribute('data-edge')).toBe('start')
+    expect(status.className).toContain('-ms-[calc(var(--pad-sm)_+_1px)]')
+    expect(screen.getByRole('combobox', { name: 'Outlined' }).hasAttribute('data-edge')).toBe(false)
+
+    // The drawer's title line holds the sheet's one close button at its end, in place of the corner's: a toolkit button
+    // (its `data-slot`, which the `edge` rules need) on the end line, that does not take the first focus.
+    render(<Dialog drawer open onOpenChange={() => {}} title="Task details"><p>Body</p></Dialog>)
+    const close = await screen.findByRole('button', { name: 'Close' })
+    expect(screen.getAllByRole('button', { name: 'Close' })).toHaveLength(1)
+    expect(close.closest('[data-slot="sheet-bar"]')?.textContent).toContain('Task details')
+    expect(close.getAttribute('data-slot')).toBe('button')
+    expect(close.getAttribute('data-edge')).toBe('end')
+    expect(close.hasAttribute('data-no-autofocus')).toBe(true)
+    expect(close.className).not.toContain('absolute')
+
+    // The label over a group of the sheet («When», «Subtasks») is written as every group label is (a FieldGroup's, a
+    // menu's, the attachments'): one look for one role.
+    render(<Heading size="label">Subtasks</Heading>)
+    const label = screen.getByRole('heading', { name: 'Subtasks' })
+    for (const token of GROUP_LABEL.split(' ')) expect(label.className.split(' ')).toContain(token)
   })
 })

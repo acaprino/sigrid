@@ -96,6 +96,7 @@ import {
   Logout,
   Mail,
   MapPin,
+  Message,
   Microphone,
   Minus,
   Moon,
@@ -200,6 +201,8 @@ import { cn } from './lib/utils'
  * `skip` (go past a step), `swap` (put one thing in place of another), `bug` (a fault to report), `help` (a question,
  * the help) and `meal` (a meal, a dish).
  * And `flag`: how much a thing matters, its priority (a mark set on it; the drawing of `SigridIcons/outline/flag.svg`).
+ * And `comment`: a remark written on a thing, and the place where its remarks are read and written (one speech bubble,
+ * the drawing of `SigridIcons/outline/message.svg`); `threads` is a conversation, messages that answer each other.
  */
 export const ICON_NAMES = [
   'all',
@@ -364,6 +367,7 @@ export const ICON_NAMES = [
   'verifiedUser',
   'timeline',
   'flag',
+  'comment',
 ] as const
 export type IconName = (typeof ICON_NAMES)[number]
 
@@ -536,6 +540,7 @@ const GLYPHS: Readonly<Record<IconName, Glyph>> = {
   verifiedUser: UserCheck,
   timeline: ChartGantt,
   flag: Flag,
+  comment: Message,
 }
 
 /**

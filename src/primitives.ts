@@ -30,7 +30,7 @@ export { Select, type SelectGroup, type SelectOption, type SelectProps } from '.
 export { Picture, safePicture, type PictureProps } from './primitives/picture'
 export { Separator, type SeparatorProps } from './primitives/separator'
 export { Loading, Skeleton, type LoadingProps, type SkeletonProps } from './primitives/skeleton'
-export { Sheet, SheetBody, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from './primitives/sheet'
+export { Sheet, SheetBar, SheetBody, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from './primitives/sheet'
 export type { SheetCloseReason } from './primitives/sheet'
 export type { SheetWidth } from './primitives/sheet'
 export { Slider, type SliderProps } from './primitives/slider'
