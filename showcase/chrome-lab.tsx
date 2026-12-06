@@ -6,10 +6,10 @@ import './run.css'
 import * as React from 'react'
 import { createRoot } from 'react-dom/client'
 import { applyDensity, applyFont, colorTheme, densityWith, type ThemeDef } from '../src/index'
-import { Badge, Button, Dot, Heading, Icon, ProgressSegments, Text } from '../src/primitives'
+import { Badge, Dot, Heading, Icon, Text } from '../src/primitives'
 import { DataTable, type DataColumn } from '../src/table'
 import { AppShell, Inspector, StatusBar, StatusCell, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer, WindowControls } from '../src/layout'
-import { ConfirmButton, DescriptionList, Disclosure, Empty, ItemList, ItemRow, Metric } from '../src/components'
+import { ConfirmButton, DescriptionList, Disclosure, Empty, ItemList, ItemRow, Metric, Steps, type StepItem } from '../src/components'
 import { LineChart } from '../src/chart'
 import { CommandMenubar, CommandToolbarItems, CommandsProvider, KeyHints, Tree, Workspace, addWorkspaceTab, closeWorkspaceTab, findWorkspaceTab, useCommand, useSchemeCommands, workspaceGroups, type CommandMenu, type CommandToolbarNode, type TreeNode, type WorkspaceNode, type WorkspaceTab } from '../src/assemblies'
 
@@ -47,6 +47,16 @@ const COLUMNS: readonly DataColumn<Service>[] = [
   { id: 'restarts', header: 'Restarts', align: 'end', cell: (row) => row.restarts, sortValue: (row) => row.restarts },
 ]
 const WIDTHS = { region: 110, state: 120, checks: 96, latency: 120, restarts: 96 }
+
+// The checks a service passes in order, as steps: those passed are done, the next one is the one awaited, the rest are
+// owed. A stopped service failed at the first.
+const CHECKS = ['Process up', 'Port open', 'Health endpoint', 'Latency under the line', 'Queue drained']
+const checkSteps = (service: Service): StepItem[] =>
+  CHECKS.map((label, index) => ({
+    label,
+    status: index < service.checks ? 'done' : index > service.checks ? 'todo' : service.state === 'Stopped' ? 'error' : 'running',
+    ...(index === service.checks && service.state === 'Degraded' ? { meta: `${service.latency} ms`, description: 'Waiting for 150 ms or less' } : {}),
+  }))
 
 type Incident = { id: string; service: string; severity: 'High' | 'Low'; what: string; opened: string }
 const INCIDENTS: readonly Incident[] = [
@@ -289,7 +299,7 @@ function Lab() {
               </div>
               <div className="flex flex-col gap-2">
                 <Heading size="label">Checks · {service.checks} of 5</Heading>
-                <ProgressSegments aria-label={`${service.checks} of 5 checks passed`} max={5} value={service.checks} />
+                <Steps aria-label={`Checks of ${service.name}`} steps={checkSteps(service)} current={-1} />
               </div>
               {restarted === service.name ? <Text variant="note">Restart asked at 09:41:12.</Text> : null}
               <Disclosure label="Details" defaultOpen>
