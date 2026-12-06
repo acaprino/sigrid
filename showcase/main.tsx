@@ -22,7 +22,7 @@ import { AppShell, BottomTab, BottomTabs, DocumentTab, DocumentTabs, ToolbarTab,
 import { FileMap, Treemap } from '../src/assemblies/Treemap'
 import { Heatmap, type HeatmapDay } from '../src/assemblies/Heatmap'
 import { BarChart, ComboChart, LineChart, PieChart, RadialGauge } from '../src/chart'
-import { AgentSteering, type SteeringNote, type SteeringStep, AuthForm, type AuthMode, CardCarousel, Lightbox, Wizard, AttachmentMarks, Chat, type ChatMessage, CommandPalette, CommandsProvider, Conversation, PromptInput, type PromptInputMark, SwipeDeck, type SwipeDeckLayout, AttachmentViewer, AttachmentsSection, ThemeGallery, ColorMatch, useCommandKey, useCommandPalette, TonePresetChoice, Tree, type AttachmentView, type KeptMotion, type TreeNode } from '../src/assemblies'
+import { AgentSteering, type SteeringNote, type SteeringStep, AuthForm, type AuthMode, CardCarousel, ContactForm, Lightbox, Wizard, AttachmentMarks, Chat, type ChatMessage, CommandPalette, CommandsProvider, Conversation, PromptInput, type PromptInputMark, SwipeDeck, type SwipeDeckLayout, AttachmentViewer, AttachmentsSection, ThemeGallery, ColorMatch, useCommandKey, useCommandPalette, TonePresetChoice, Tree, type AttachmentView, type KeptMotion, type TreeNode } from '../src/assemblies'
 import { GuidelinesView, PhilosophyView, PracticesView } from './guide'
 import { AgentsView } from './agents-guide'
 import { PhoneLayouts } from './phone'
@@ -80,7 +80,7 @@ const IconNavigator = React.lazy(() => import('./icon-navigator'))
 // These examples emit interaction events through a control, a command, validation or a gesture.
 const SOUND_DEMOS = new Set<DemoId>([
   'button', 'checkbox', 'switch', 'slider', 'progress', 'sheet',
-  'form-field', 'pickers', 'auth-form', 'rich-text', 'item-rows', 'description-rows',
+  'form-field', 'pickers', 'auth-form', 'contact-form', 'rich-text', 'item-rows', 'description-rows',
   'composition', 'sidebar-controls', 'data-table', 'reorder', 'graph',
   'nav-pages', 'sheet-pile', 'swipe-deck', 'card-carousel', 'command-palette',
 ])
@@ -3979,6 +3979,35 @@ function AuthForms({ animated }: { animated: boolean }) {
   )
 }
 
+function ContactForms({ animated }: { animated: boolean }) {
+  const refused = React.useRef(false)
+  return (
+    <Section
+      id="contact-form"
+      title="ContactForm"
+      icon="mail"
+      note="Try retry@example.com to see how the form keeps your draft when sending fails."
+      unframed
+      example={
+        <WordsProvider words={{ contact: { sent: 'Sample message accepted' } }}>
+          <ContactForm
+            title="Contact support"
+            description="Send a sample message to try the form."
+            animated={animated}
+            onSubmit={async ({ email }) => {
+              await new Promise<void>((resolve) => setTimeout(resolve, 600))
+              if (email === 'retry@example.com' && !refused.current) {
+                refused.current = true
+                return false
+              }
+            }}
+          />
+        </WordsProvider>
+      }
+    />
+  )
+}
+
 /** A picture drawn here, so the showcase needs no file: a ground, a sun and a hill, in the colours given. */
 const drawn = (ground: string, sun: string, hill: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><rect width="800" height="500" fill="${ground}"/><circle cx="600" cy="150" r="60" fill="${sun}"/><path d="M0 400 Q200 250 400 380 T800 340 V500 H0Z" fill="${hill}"/></svg>`)}`
 // design-check-ignore-next-line color-value: the colours of a sample picture, which are content
@@ -5189,6 +5218,7 @@ function ShowcaseShell({
     'permission-request': <Permissions />,
     wizard: <Wizards animated={animated} />,
     'auth-form': <AuthForms animated={animated} />,
+    'contact-form': <ContactForms animated={animated} />,
     lightbox: <Lightboxes animated={animated} />,
     'swipe-deck': <Deck animated={animated} />,
     'card-carousel': <CardCarousels animated={animated} />,

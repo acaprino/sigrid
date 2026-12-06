@@ -763,7 +763,7 @@ that can go; otherwise the reason is said in words and the focus goes to «To» 
 
 ## The flows a person goes through
 
-Four parts for the moments every app has, so they look and behave the same in each.
+Parts for common flows across apps.
 
 - `ConfirmDialog` (`/components`) is the question before an action that cannot be taken back: what will happen as
   its `title`, what is lost as its `description`, «Cancel» (which has the focus) and the one button that does it,
@@ -777,6 +777,10 @@ Four parts for the moments every app has, so they look and behave the same in ea
   name too) and `link` (an address alone; with `sentTo` it says where to look). `providers` are the accounts kept
   elsewhere, above the fields. What is wrong is said under its field; a refusal of the server is `error`. It gives
   the app what was written (`onSubmit(values, mode)`) and knows no server.
+- `ContactForm` (`/assemblies`) collects a name, reply address and message. It focuses the first invalid field and
+  calls the app's `onSubmit` with the trimmed values. The callback can return a promise. Returning `false` or
+  rejecting keeps the draft available for retry. On success, the form focuses the confirmation and offers a fresh
+  form. Localize the labels and feedback through `WordsProvider` with the `contact` group.
 - `Lightbox` (`/assemblies`) shows `images` one at a time, large and whole, with the caption, «2 of 5» and the two
   buttons to the one before and the one after; the arrows do the same.
 
@@ -790,6 +794,8 @@ Four parts for the moments every app has, so they look and behave the same in ea
 
 <AuthForm mode={mode} onModeChange={setMode} onSubmit={signIn} busy={busy} error={refusal}
   providers={[{ id: 'acme', name: 'Acme', logo: '/logos/acme.svg' }]} onProvider={goOnWith} />
+
+<ContactForm title="Contact support" onSubmit={sendSupportMessage} />
 ```
 
 A choice among a few options with a line each (a plan, a density) is `ChoiceCards` with a `ChoiceCard` each, whose
@@ -957,7 +963,7 @@ list below goes by what a part is for, and names parts of every level):
   (with fenced code), and of a conversation `Message`, `Suggestions`, `Reasoning`, `ToolCall`.
 - `/layout`: `AppShell`, `Inspector`, `TitleBar`, `PageHead`, `WindowControls`, `Toolbar*`, `Sidebar*`, `SidebarRow`, `SidebarAccount`,
   `DrawerButton`, `NavList`/`NavItem`, `Panel`, `ContentSplit`, `SplitPane`.
-- `/assemblies`: `CommandPalette`, `CommandsProvider` and `KeyHints`, `useSchemeCommands`, `AuthForm`, `Wizard`,
+- `/assemblies`: `CommandPalette`, `CommandsProvider` and `KeyHints`, `useSchemeCommands`, `AuthForm`, `ContactForm`, `Wizard`,
   `Lightbox`, `Chat`, `Conversation`,
   `PromptInput`, `LinesComposer`, `AgentSteering`, `AudioPlayer`, `Transcript`, `Dictation` and `useDictation`, `SwipeDeck`, `Tree`, `Workspace` and its tree operations, `AttachmentsSection`, `AttachmentViewer`, the look settings, `ThemeGallery`,
   `ColorMatch`.

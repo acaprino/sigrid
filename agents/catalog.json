@@ -3003,6 +3003,11 @@
          "required": true
         },
         {
+         "name": "contact",
+         "type": "{ readonly title: string; readonly name: string; readonly email: string; readonly message: string; readonly missingName: string; readonly invalidEmail: string; readonly missingMessage: string; readon…",
+         "required": true
+        },
+        {
          "name": "auth",
          "type": "{ readonly signIn: string; readonly signUp: string; readonly link: string; readonly sendLink: string; readonly name: string; readonly email: string; readonly password: string; readonly show: string; …",
          "required": true
@@ -3304,6 +3309,10 @@
         {
          "name": "wizard",
          "type": "Partial<{ readonly back: string; readonly next: string; readonly finish: string; }>"
+        },
+        {
+         "name": "contact",
+         "type": "Partial<{ readonly title: string; readonly name: string; readonly email: string; readonly message: string; readonly missingName: string; readonly invalidEmail: string; readonly missingMessage: string…"
         },
         {
          "name": "auth",
@@ -14736,6 +14745,74 @@
       "PALETTE_COMMAND",
       "UNDO_COMMAND",
       "UNDO_STACK_MAX"
+     ]
+    },
+    {
+     "file": "src/assemblies/contact-form.tsx",
+     "about": "A contact form with name, reply address and message. The app supplies the send action.",
+     "components": [
+      {
+       "name": "ContactForm",
+       "doc": "A contact form that checks the fields before sending and gives feedback in place.",
+       "props": [
+        {
+         "name": "onSubmit",
+         "type": "(values: ContactValues) => void | boolean | Promise<void | boolean>",
+         "required": true,
+         "doc": "Sends a valid message. Return false, throw or reject to let the person retry with their draft intact."
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "doc": "The form's heading. Defaults to the title in `Words.contact`."
+        },
+        {
+         "name": "description",
+         "type": "string",
+         "doc": "A short line of context under the heading."
+        },
+        {
+         "name": "headingLevel",
+         "type": "3 | 6 | 1 | 2 | 4 | 5",
+         "doc": "The level of the form and confirmation headings in the page outline. Defaults to 2."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Lets the fields and buttons respond with motion. Defaults to the motion preference."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "ContactValues",
+       "doc": "The trimmed values of a contact message.",
+       "fields": [
+        {
+         "name": "name",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "email",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "message",
+         "type": "string",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ContactFormProps"
      ]
     },
     {
