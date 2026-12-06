@@ -163,7 +163,8 @@
   "trendDown",
   "verifiedUser",
   "timeline",
-  "flag"
+  "flag",
+  "comment"
  ],
  "entries": [
   {
@@ -4272,7 +4273,7 @@
     },
     {
      "file": "src/primitives/heading.tsx",
-     "about": "The title of a part of a screen, at the size DESIGN.md gives it (Typography): a page 24px, a section 20px, a card 18px,\na small title 16px (a dialog, a message in a card), all in the ink and in the titles' font (`font-heading`: the\ninterface font at 500 unless the app sets an override with `applyHeadingFont`); or the small label over a group (12px,\nmedium, muted, always in the interface font: «Now», «In the stack»). The level of the element is the screen's outline, chosen apart from the size.\nAn icon before it (R6) sits in a muted 16px slot. It takes no class or style: an app that titles a part with it\nwrites none (the owner's rule of 2026-11-23). With `truncate` it is one line, cut where its place ends. A title of\nseveral lines is balanced (no word alone on the last one), and one that opens with a quotation mark hangs the mark\ninto the margin by half its width, so its edge reads straight (internal/hang.ts).",
+     "about": "The title of a part of a screen, at the size DESIGN.md gives it (Typography): a page 24px, a section 20px, a card 18px,\na small title 16px (a dialog, a message in a card), all in the ink and in the titles' font (`font-heading`: the\ninterface font at 500 unless the app sets an override with `applyHeadingFont`); or the small label over a group (12px,\nmedium, muted, in capitals with calm tracking as `GROUP_LABEL` (the label over a group of a menu, of the sidebar, of a `FieldGroup`), always in the interface font: «Now», «In the stack»). The level of the element is the screen's outline, chosen apart from the size.\nAn icon before it (R6) sits in a muted 16px slot. It takes no class or style: an app that titles a part with it\nwrites none (the owner's rule of 2026-11-23). With `truncate` it is one line, cut where its place ends. A title of\nseveral lines is balanced (no word alone on the last one), and one that opens with a quotation mark hangs the mark\ninto the margin by half its width, so its edge reads straight (internal/hang.ts).",
      "components": [
       {
        "name": "Heading",
@@ -4281,7 +4282,7 @@
         {
          "name": "size",
          "type": "\"label\" | \"section\" | \"small\" | \"page\" | \"card\"",
-         "doc": "`page` 24px, `section` 20px (the default), `card` 18px, `small` 16px; `label` the small muted label over a group."
+         "doc": "`page` 24px, `section` 20px (the default), `card` 18px, `small` 16px; `label` the small muted label over a group, in capitals (`GROUP_LABEL`)."
         },
         {
          "name": "level",
@@ -5426,6 +5427,11 @@
          "name": "variant",
          "type": "FieldVariant",
          "doc": "`outline` (default): 3:1 border. `soft`: light borderless fill (`bg-ink/6`). `quiet`: borderless transparent (automatic inside `FieldRow`)."
+        },
+        {
+         "name": "edge",
+         "type": "\"start\" | \"end\" | \"both\"",
+         "doc": "The side on which a `quiet` select stands on the line of what is around it, as `Button`'s `edge`: the button moves out by its padding and its transparent border there, so a quiet select that opens a page's or a sheet's header starts where the title and the rows under it do (its chevron, at the end, ends where they end), and its fill under the pointer reaches past that line. A select with a border or a fill keeps its box on the line: ignored there."
         }
        ]
       }
@@ -5526,6 +5532,18 @@
          "name": "closesOnEscape",
          "type": "(() => boolean)",
          "doc": "Asked at each Esc: false leaves the sheet open and the key to what has the focus and to the app's commands (the `Inspector` beside the page answers it so, when the focus is not in it). Absent: Esc always closes the sheet."
+        }
+       ],
+       "passesOn": true
+      },
+      {
+       "name": "SheetBar",
+       "doc": "The first line of a sheet's header, in a `SheetHeader`, with the sheet's close button at its end. What the sheet is about stands at the start (its title, a state to choose, a few facts) and wraps among itself; `end` and the close button stay on the first line, whatever wraps under it. Every part is centred on one line as tall as a small field (`--control-sm`, 44px with a finger), so a title, a quiet `Select size=\"sm\"`, a button and the cross share one middle. With a bar the close button is the bar's and the corner one is left out: that one stands 12px from the sheet's edges, higher than the header's line and past its end in a sheet padded as `Dialog`'s drawer is (24px). The cross stands on the content's end line (`Button edge=\"end\"`), in the column of the rows' chevrons; a quiet select first in the bar takes `edge=\"start\"` to stand on the start line. The cross does not take the focus when the sheet opens (`data-no-autofocus`): as when it stood in the corner after the content, the first control of the sheet does. With `showCloseButton={false}` on the `SheetContent` the bar draws no close button.",
+       "props": [
+        {
+         "name": "end",
+         "type": "React.ReactNode",
+         "doc": "The sheet's own few tools, at the end of the first line before the close button: they never wrap under the rest."
         }
        ],
        "passesOn": true
@@ -6690,7 +6708,7 @@
      "components": [
       {
        "name": "ChipsInput",
-       "doc": "A list of labels as chips with an input: add with Enter or comma (also by pasting «a, b, c» or by leaving the input), remove with the chip's button, and with Backspace on an empty input the last one is removed.",
+       "doc": "A list of labels as chips with an input: add with Enter or comma (also by pasting «a, b, c» or by leaving the input), remove with the chip's button, and with Backspace on an empty input the last one is removed. In an inline `FieldRow` the chips and the input sit at the row's end, as a picker's value does; in a `stack` or `fill` row they are read from the start.",
        "props": [
         {
          "name": "id",
