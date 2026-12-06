@@ -11,7 +11,7 @@
  * light or the dark one, whichever reads better on it, and the accent as text stays a separate, readable tone.
  */
 import { COLORS } from './colors'
-import { DEFAULT_DARK_DEPTH, DEFAULT_DARK_TINT, DEFAULT_SHAPE, SHAPE_RADII, isThemeRadii, isThemeShape, themeDark, type DarkDepth, type GlassLevels, type SidebarKind, type Surfaces, type ThemeDef } from './theme-catalog'
+import { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, DEFAULT_DARK_DEPTH, DEFAULT_DARK_TINT, DEFAULT_SHAPE, SHAPE_RADII, isColorHarmony, isThemeRadii, isThemeShape, themeDark, type ColorHarmony, type DarkDepth, type GlassLevels, type SidebarKind, type Surfaces, type ThemeDef } from './theme-catalog'
 
 export interface Oklch {
   readonly L: number
@@ -478,7 +478,7 @@ const DARK_LADDER: Readonly<Record<DarkDepth, { readonly page: number; readonly 
  * are anthracite, neutral, unless the theme sets its dark parameters (`ThemeDef.dark`): another depth, or its own hue at
  * a low chroma, so as not to turn muddy on warm tones nor tire those who have ADHD.
  */
-function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT) {
+function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT, harmony: ColorHarmony = DEFAULT_COLOR_HARMONY) {
   const [ac0, ah] = t.accent
   // The chosen tone multiplies the chroma of the accents and moves the lightness of the fills.
   const ac = ac0 * tone.k
@@ -490,8 +490,18 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT) {
   // A strong accent: the fill has its own lightness and chroma, and its label is the light or the dark one, whichever
   // reads better on it (a vivid orange or green takes dark text, a blue or a magenta takes white).
   const strong = t.fill ? ok(t.fill[0] + tone.d, t.fill[1] * tone.k, ah) : undefined
-  // The color of the selected item: the accent's, or the theme's second color.
-  const [sc, sh] = t.second ? [t.second[0] * tone.k, t.second[1]] : [ac, ah]
+  // Secondary role (selection surface) follows the active harmony (`H` in mono/comp, `H+30°` in analogous, `H+90°` in
+  // tetradic), falling back to an explicit `second` colour when paired with a 1- or 2-hue harmony. `accentSoft` stays
+  // paired with `accent` on the primary brand hue `H`.
+  const multiHarmony = harmony === 'analogous' || harmony === 'tetradic'
+  const baseHues = !mono ? harmonyHues(ah, harmony) : null
+  const [sc, sh] =
+    multiHarmony && baseHues
+      ? [Math.max(ac, 0.1 * Math.max(tone.k, 0.45)), baseHues.secondary]
+      : t.second
+        ? [t.second[0] * tone.k, t.second[1]]
+        : [ac, ah]
+  const softH = ah
   // The tints of the selection follow the tone, without ever vanishing.
   const tint = (c: number) => Math.max(c * tone.k, Math.min(c, 0.016))
   const labelOn = (fill: Oklch, lightLabel: Oklch): Oklch => fillLabel(fill, lightLabel)
@@ -511,29 +521,43 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT) {
     const depth = (tone.k - 1) * (light ? -0.12 : 0.065)
     const fill = tone.on ? fit({ L: fill0.L + tone.d + depth, C: fill0.C * tone.k * darkScale, h: fill0.h }) : light ? fill0 : fit({ ...fill0, C: fill0.C * darkScale })
     const side = fromHex(s.sidebar)
-    // The selected item takes the accent's hue, or the theme's second color; in light it sits clearly below the sidebar.
-    const [selC, selH] = t.second ? [t.second[0] * tone.k, t.second[1]] : [accent.C, accent.h]
+    const surfaceHues = accent0.C >= GRAY_CHROMA ? harmonyHues(accent.h, harmony) : null
+    // Selection derives from `secondary.soft` (`H` in mono/comp, `H+30°` in analogous, `H+90°` in tetradic).
+    const [selC, selH] =
+      multiHarmony && surfaceHues
+        ? [Math.max(accent.C, 0.1 * Math.max(tone.k, 0.45)), surfaceHues.secondary]
+        : t.second
+          ? [t.second[0] * tone.k, t.second[1]]
+          : [accent.C, accent.h]
+    const surfSoftH = accent.h
     const raised = fromHex(s.raised)
     // Curated palettes can state overlay/popover directly; absent, light shares `raised` (shadow separates layers) and
     // dark steps slightly lighter up to the 0.285 contrast ceiling (never pushing a palette already at or above it).
     const cap = Math.max(raised.L, 0.285)
     const overlay = isAccentColor(s.overlay) ? fromHex(s.overlay) : light ? raised : fit({ ...raised, L: Math.min(raised.L + 0.024, cap) })
     const popover = isAccentColor(s.popover) ? fromHex(s.popover) : light ? raised : fit({ ...raised, L: Math.min(raised.L + 0.046, cap) })
+    // Solid (`piena`) sidebar carries a restrained brand tint in BOTH light and dark schemes; dark column (`scura`)
+    // stays a sober near-black below the page in both schemes; subtle (`tenue`) uses the palette's own `sidebar`.
+    const barHue = accent.C >= GRAY_CHROMA ? accent.h : paper.h
+    const solidSidebar = light
+      ? ok(0.215, accent.C >= GRAY_CHROMA ? Math.min(Math.max(paper.C * 2.4, accent.C * 0.2, 0.022), 0.042) : 0.012, barHue)
+      : ok(Math.min(side.L - 0.025, 0.165), accent.C >= GRAY_CHROMA ? Math.min(Math.max(paper.C * 2.0, accent.C * 0.18, 0.018), 0.036) : 0.008, barHue)
+    const darkColumn = light
+      ? ok(0.205, paper.C > 0 ? 0.006 : 0, paper.h)
+      : ok(Math.min(side.L - 0.02, 0.16), 0, 0)
     return {
       // The control border: the palette's own when it states one (`Surfaces.input`), or derived from its dividers.
       raised, overlay, popover, paper, paper2: side, line: fromHex(s.line), input: isAccentColor(s.input) ? fromHex(s.input.toLowerCase()) : { ...fromHex(s.line), L: light ? 0.63 : 0.525 },
       ink: { ...ink, L: light ? Math.min(ink.L, 0.28) : ink.L }, inkSoft: { ...ink, L: light ? 0.38 : Math.min(ink.L - 0.08, 0.8) }, inkMute: isAccentColor(s.mute) ? fromHex(s.mute.toLowerCase()) : { ...ink, L: light ? 0.5 : 0.67 },
       accent, accentStrong: light ? ok(0.39, accent.C, accent.h) : ok(0.92, Math.min(accent.C * 0.4, 0.06), accent.h),
       fill, onFill: labelOn(fill, light ? ok(1, 0, 0) : ok(0.99, 0.008, fill.h)),
-      accentSoft: ok(light ? paper.L - 0.035 : paper.L + 0.08, tint(0.04), accent.h),
+      accentSoft: ok(light ? paper.L - 0.035 : paper.L + 0.08, tint(0.04), surfSoftH),
       selected: ok(light ? Math.min(paper.L - 0.048, side.L - 0.032) : paper.L + 0.075, light ? Math.min(tint(0.036), 0.055) : Math.min(Math.max(selC * 0.28, tint(0.024)), 0.055), selH),
       selectedInk: light ? ok(0.39, selC, selH) : ok(0.94, selC * 0.25, selH),
-      // The solid sidebar is dark in light too, with its own inks; the lanes (`paper2`) stay the palette's. The dark
-      // column, on request, is the same near-black, sober column as in every other theme.
-      sidebar: column ? ok(0.205, 0.008, paper.h) : full && light ? ok(0.215, Math.max(paper.C * 2.4, 0.018), paper.h) : side,
-      barInk: column ? ok(0.87, 0.008, paper.h) : light ? ok(0.95, 0.008, paper.h) : { ...ink, L: 0.9 },
-      barMute: column ? ok(0.71, 0.012, paper.h) : light ? ok(0.77, 0.012, paper.h) : { ...ink, L: 0.68 },
-      barSelected: column ? ok(0.29, 0.012, paper.h) : fill, barSelectedInk: column ? ok(1, 0, 0) : ink,
+      sidebar: column ? darkColumn : full ? solidSidebar : side,
+      barInk: column ? ok(0.87, 0.006, paper.h) : light ? ok(0.95, 0.008, barHue) : { ...ink, L: 0.9 },
+      barMute: column ? ok(0.71, 0.01, paper.h) : light ? ok(0.77, 0.012, barHue) : { ...ink, L: 0.68 },
+      barSelected: column ? ok(light ? 0.29 : 0.255, 0.012, paper.h) : fill, barSelectedInk: column ? ok(1, 0, 0) : ink,
       barAccent: ok(0.8, Math.min(accent.C * 1.2, 0.13), accent.h), barAccentInk: ok(0.22, 0.03, accent.h),
     }
   }
@@ -567,13 +591,13 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT) {
       line: g(bright ? 0.9 : 0.875), input: g(0.63),
       ink: g(0.2, 1.5), inkSoft: g(0.36, 1.5), inkMute: g(0.5, 1.2),
       // The accent as text is step 11 of the palette; step 12 is the stronger text step, taken where 11 falls short.
-      accent, accentStrong: mono ? ok(0.2, 0, 0) : ok(0.39, ac, ah), fill: plain ?? accent, onFill: plain ? labelOn(plain, ok(1, 0, 0)) : ok(1, 0, 0), accentSoft: ok(bright ? 0.953 : 0.92, mono ? 0 : tint(strong ? 0.045 : 0.032), ah),
+      accent, accentStrong: mono ? ok(0.2, 0, 0) : ok(0.39, ac, ah), fill: plain ?? accent, onFill: plain ? labelOn(plain, ok(1, 0, 0)) : ok(1, 0, 0), accentSoft: ok(bright ? 0.953 : 0.92, mono ? 0 : tint(strong ? 0.045 : 0.032), softH),
       selected: mono ? ok(bright ? 0.932 : 0.89, 0, 0) : ok(bright ? 0.938 : 0.908, Math.min(tint(strong ? 0.044 : 0.034), 0.06), sh), selectedInk: mono ? ok(0.2, 0, 0) : ok(0.39, sc, sh),
       // The solid sidebar is dark enough for the user's colors to hold 3:1 on it and on the light page at once.
       // The sidebar is one of the theme's grays, gently tinted: no tone moves it.
-      sidebar: column ? bar(0.205, 0.008) : full ? ok(0.215, Math.max(t.chroma * 2.4, 0.018), t.hue) : bright ? ok(0.965, Math.min(t.chroma * 0.75, 0.009), t.hue) : belowPage(g(0.932, 1.1)),
-      barInk: column ? bar(0.87, 0.008) : ok(0.95, 0.008, t.hue), barMute: column ? bar(0.71, 0.012) : ok(0.77, 0.012, t.hue),
-      barSelected: column ? bar(0.29, 0.012) : ok(0.35, 0.036, t.hue), barSelectedInk: ok(1, 0, 0),
+      sidebar: column ? bar(0.205, 0.008) : full ? ok(0.215, Math.max(t.chroma * 2.4, 0.018), mono ? t.hue : ah) : bright ? ok(0.965, Math.min(t.chroma * 0.75, 0.009), t.hue) : belowPage(g(0.932, 1.1)),
+      barInk: column ? bar(0.87, 0.008) : ok(0.95, 0.008, mono ? t.hue : ah), barMute: column ? bar(0.71, 0.012) : ok(0.77, 0.012, mono ? t.hue : ah),
+      barSelected: column ? bar(0.29, 0.012) : ok(0.35, 0.036, mono ? t.hue : ah), barSelectedInk: ok(1, 0, 0),
       barAccent: mono ? ok(0.93, 0, 0) : ok(0.8, Math.min(ac * 1.2, 0.13), ah), barAccentInk: ok(0.22, mono ? 0 : 0.03, ah),
     }
   }
@@ -612,26 +636,19 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT) {
     accentStrong: mono ? ok(0.96, 0, 0) : ok(0.92, Math.min(ac * 0.4, 0.06), ah),
     fill: mono ? ok(0.9, 0, 0) : (darkStrong ?? darkFill),
     onFill: mono ? ok(0.16, 0, 0) : darkStrong ? labelOn(darkStrong, ok(0.99, 0.008, ah)) : tone.on ? labelOn(darkFill, ok(0.99, 0.008, ah)) : ok(0.99, 0.008, ah),
-    accentSoft: ok(d.soft, mono ? 0 : tint(0.036), ah),
+    accentSoft: ok(d.soft, mono ? 0 : tint(0.036), softH),
     selected: mono ? ok(d.selected + 0.01, 0, 0) : ok(d.selected, Math.min(Math.max(sc * 0.28, tint(0.024)), 0.055), sh), selectedInk: mono ? ok(0.96, 0, 0) : ok(0.94, sc * 0.22, sh),
-    // The dark column stays a sober near-black, whatever the tint of the page.
-    sidebar: full ? ok(d.solid, Math.max(tc * 1.1, bc), t.hue) : column ? ok(d.sidebar, 0, 0) : n(d.sidebar),
+    // The dark column stays a sober near-black, whatever the tint of the page; solid (`piena`) keeps the brand hue.
+    sidebar: full ? ok(d.solid, Math.max(tc * 1.1, bc, mono ? 0 : 0.018), mono ? t.hue : ah) : column ? ok(d.sidebar, 0, 0) : n(d.sidebar),
     barInk: f(0.9, 0.4), barMute: f(0.79, 0.45),
     barSelected: column ? f(d.row, 1) : ok(d.row, Math.max(ac * 0.45, 0.036), ah), barSelectedInk: column ? f(0.97, 0.3) : ok(0.95, ac * 0.25, ah),
     barAccent: mono ? ok(0.93, 0, 0) : ok(0.8, Math.min(ac * 1.2, 0.13), ah), barAccentInk: ok(0.22, mono ? 0 : 0.03, ah),
   }
 }
 
-/** The three spot colours a theme can take by itself, from the nearest to its accent to the farthest. */
-export const SPOT_KINDS = ['quiet', 'balanced', 'loud'] as const
-export type SpotKind = (typeof SPOT_KINDS)[number]
-export function isSpotKind(value: unknown): value is SpotKind {
-  return (SPOT_KINDS as readonly unknown[]).includes(value)
-}
-/** The spot a theme takes when it names none (the owner, 2026-12-02): the split complement of its accent. */
-export const DEFAULT_SPOT: SpotKind = 'balanced'
+export { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, isColorHarmony, type ColorHarmony }
 
-/** The hue of the fixed red (errors, deleting): a spot colour keeps away from it, so that attention never reads as an error. */
+/** The hue of the fixed red (errors, deleting): derived spot and mark hues keep away from it so attention never reads as an error. */
 const RED_HUE = 27
 const RED_ROOM = 24
 const turnHue = (h: number) => ((h % 360) + 360) % 360
@@ -642,19 +659,55 @@ function awayFromRed(h: number): number {
   const side = turnHue(h - RED_HUE) < 180 ? 1 : -1
   return turnHue(RED_HUE + side * RED_ROOM)
 }
-/** How each spot sits against the accent: how far around the wheel (OKLCH's, where equal turns are equal steps for the eye), how saturated, how light. */
-const SPOTS: Record<SpotKind, { readonly turn: number; readonly C: number; readonly L: number }> = {
-  // A neighbour on the wheel: it reads as a second voice of the same colour.
-  quiet: { turn: 55, C: 0.11, L: 0.6 },
-  // A split complement: clearly another colour, without the vibration of the exact opposite.
-  balanced: { turn: -150, C: 0.16, L: 0.68 },
-  // The complement: the strongest pair there is.
-  loud: { turn: 180, C: 0.2, L: 0.66 },
+
+interface HarmonyHues {
+  readonly primary: number
+  readonly secondary: number
+  readonly spot: number | null
+  readonly quaternary: number | null
 }
-/** The spot colour that goes with an accent of this hue, as `#rrggbb`: the engine then holds its contrast, as for any colour. */
-export function spotFor(hue: number, kind: SpotKind = DEFAULT_SPOT): string {
-  const s = SPOTS[kind]
-  return toHex(fit({ L: s.L, C: s.C, h: awayFromRed(turnHue(hue + s.turn)) }))
+
+/**
+ * The OKLCH hues assigned to each semantic role for a base hue under one of the four colour-wheel harmonies.
+ * Primary controls (`primary`, `accent`, `accent-mark`, `ring`) always keep `primary` (`H`).
+ */
+function harmonyHues(hue: number, harmony: ColorHarmony): HarmonyHues {
+  const h = turnHue(hue)
+  switch (harmony) {
+    case 'monochromatic':
+      return { primary: h, secondary: h, spot: null, quaternary: null }
+    case 'complementary': {
+      const opposite = awayFromRed(turnHue(h + 180))
+      return { primary: h, secondary: h, spot: opposite, quaternary: null }
+    }
+    case 'analogous':
+      return { primary: h, secondary: turnHue(h + 30), spot: awayFromRed(turnHue(h - 30)), quaternary: null }
+    case 'tetradic':
+      return { primary: h, secondary: turnHue(h + 90), spot: awayFromRed(turnHue(h + 180)), quaternary: awayFromRed(turnHue(h + 270)) }
+  }
+}
+
+/** The automatic spot colour for an accent hue under a harmony (`null` in `monochromatic`). */
+export function spotFor(hue: number, harmony: ColorHarmony = DEFAULT_COLOR_HARMONY): string | null {
+  const target = harmonyHues(hue, harmony).spot
+  return target === null ? null : toHex(fit({ L: 0.66, C: 0.17, h: target }))
+}
+
+/** Below this chroma a colour is a gray and has no hue to turn on the wheel. */
+const GRAY_CHROMA = 0.02
+const FALLBACK_WHEEL_HUE = 190
+
+/** The 1, 2, 3 or 4 representative wheel colours of a base `#rrggbb` under a colour harmony. */
+export function harmonyColors(color: string, harmony: ColorHarmony = DEFAULT_COLOR_HARMONY): readonly string[] {
+  const valid = isAccentColor(color)
+  const base = valid ? fromHex(color) : ok(0.55, 0, FALLBACK_WHEEL_HUE)
+  const first = valid ? color.toLowerCase() : toHex(base)
+  if (harmony === 'monochromatic' || base.C < GRAY_CHROMA) return [first]
+  const hues = harmonyHues(base.h, harmony)
+  const chip = (h: number) => toHex(fit({ L: 0.64, C: Math.max(base.C, 0.15), h }))
+  if (harmony === 'complementary') return [first, spotFor(base.h, 'complementary')!]
+  if (harmony === 'analogous') return [first, chip(hues.secondary), spotFor(base.h, 'analogous')!]
+  return [first, chip(hues.secondary), spotFor(base.h, 'tetradic')!, chip(hues.quaternary!)]
 }
 
 /** The engine selects a scheme's recipes in theme.css. The CSS resolves their colours in the painted scope. */
@@ -839,7 +892,13 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   const chosen = themeTone(tone)
   // The depth of the selection follows the tone in any case: with the user's own colour, the rest of the tone is the theme's.
   const shift = custom ? { ...shiftOf({ intensity: chosen?.intensity ?? 'theme', light: chosen?.light ?? 'theme' }), depth: shiftOf(chosen).depth } : shiftOf(chosen)
-  const s = startOf(theme, scheme, shift)
+  const hasHue = theme.accent[0] >= GRAY_CHROMA || (theme.surfaces ? fromHex(theme.surfaces[scheme].accent).C >= GRAY_CHROMA : false)
+  const harmony: ColorHarmony = isColorHarmony(theme.harmony)
+    ? theme.harmony
+    : theme.spot === 'none' || !hasHue
+      ? 'monochromatic'
+      : DEFAULT_COLOR_HARMONY
+  const s = startOf(theme, scheme, shift, harmony)
   // The surfaces are the theme's in every tone. A stronger tone sets the selected item further from the surface under
   // it; a calmer one fades its colour and leaves it where it is in light, so it never rises to the sidebar's level.
   if (theme.accent[0] > 0) {
@@ -900,6 +959,10 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   const fillStates = fillStatesOf(fill, onFill, (h) => labelReads(onFill, h, PRIMARY_TEXT_WCAG))
   const accentHover = hex(fillStates.hover)
   const accentActive = hex(fillStates.active)
+  const accentBaseHue = theme.surfaces ? fromHex(theme.surfaces[scheme].accent).h : theme.accent[1]
+  const activeHues = hasHue ? harmonyHues(accentBaseHue, harmony) : null
+  // `accent-mark` always derives from `primary.mark` (same brand hue `H`, adapted to >= 3:1 non-text contrast across
+  // every actual surface so CTA, Checkbox, Switch, Radio, Slider and Progress share the brand identity).
   const markSolved = solveMark(s.fill, dir, backgrounds, light ? ok(1, 0, 0) : ok(0.99, 0.008, s.fill.h))
   if (markSolved.moved) corrected.add('accent-mark')
   const accentMark = hex(markSolved.c)
@@ -916,23 +979,42 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   if (accentStep.step === 12) corrected.add('accent')
   const accent = hex(take('accent', accentStep.c, dir, accentOk))
 
-  // The spot color: a second attention fill with a readable label (`solveFill`, the same universal polarity rule as
-  // `primary` so it never washes out into a chalky pastel), its soft background, and the spot as text (4.5:1 on every
-  // background and on its soft background). Only a theme with no hue (the gray baseline), or one that asks for `none`,
-  // has the four tokens equal to its own fill and accent.
+  // The spot role: a user-chosen `#rrggbb` or the active harmony's derived spot (`null` in `monochromatic` or
+  // `none`), scaled in vividness/lightness by the active tone (`calm` / `balanced` / `vivid`) while holding WCAG/APCA
+  // contrast on every actual surface. `spotMark` is the >= 3:1 non-text mark for categorical indicators and charts.
   let spot: Record<string, string> = { spot: primary, 'spot-foreground': onFill, 'spot-soft': accentSoft, 'spot-ink': accent }
-  const accentAt = fromHex(accent)
-  const spotColor = isAccentColor(theme.spot) ? theme.spot : theme.spot === 'none' || accentAt.C < 0.02 ? null : spotFor(accentAt.h, isSpotKind(theme.spot) ? theme.spot : DEFAULT_SPOT)
+  let spotMark = accentMark
+  const spotColor = isAccentColor(theme.spot) ? theme.spot : theme.spot === 'none' || !hasHue ? null : spotFor(accentBaseHue, harmony)
   if (spotColor) {
     const rawSpot = fromHex(spotColor)
-    const base = fit(light ? rawSpot : { ...rawSpot, C: rawSpot.C * 0.8 })
+    const darkScale = light ? 1 : 0.82
+    const spotDepth = (shift.k - 1) * (light ? -0.06 : 0.04)
+    const base = shift.on
+      ? fit({ L: Math.min(0.92, Math.max(0.22, rawSpot.L + shift.d + spotDepth)), C: rawSpot.C * shift.k * darkScale, h: rawSpot.h })
+      : fit({ ...rawSpot, C: rawSpot.C * darkScale })
     const spotTaken = solveFill(base, { lightLabel: ok(1, 0, 0), darkGrounds: light ? undefined : backgrounds })
     if (spotTaken.moved) corrected.add('spot')
-    const soft = hex(ok(light ? s.paper.L - 0.035 : s.paper.L + 0.08, Math.min(base.C, 0.045), base.h))
+    spotMark = hex(solveMark(spotTaken.c, dir, backgrounds).c)
+    const soft = hex(ok(light ? s.paper.L - 0.035 : s.paper.L + 0.08, Math.min(base.C, 0.045 * Math.max(shift.k, 0.5)), base.h))
     const inkStart = light ? ok(0.47, base.C, base.h) : ok(0.8, Math.min(base.C, 0.15), base.h)
     const spotInk = hex(take('spotInk', inkStart, dir, atLeast([...backgrounds, soft], 4.5)))
     spot = { spot: hex(spotTaken.c), 'spot-foreground': spotTaken.on, 'spot-soft': soft, 'spot-ink': spotInk }
   }
+
+  // Resolved harmony role marks (`--color-harmony-1..4`): every slot is >= 3:1 non-text contrast on all actual
+  // surfaces so LookPanel, ColorMatch and categorical charts consume the exact same contrast-solved role palette.
+  const roleMark = (hue: number) =>
+    hex(solveMark(fit({ L: light ? 0.54 : 0.72, C: Math.max(s.fill.C, 0.12 * Math.max(shift.k, 0.45)), h: hue }), dir, backgrounds).c)
+  const secondaryMark = activeHues && (harmony === 'analogous' || harmony === 'tetradic') ? roleMark(activeHues.secondary) : accentMark
+  const quaternaryMark = activeHues && harmony === 'tetradic' && activeHues.quaternary !== null ? roleMark(activeHues.quaternary) : accentMark
+  const harmonySlots: Record<string, string> =
+    harmony === 'monochromatic'
+      ? { 'harmony-1': accentMark, 'harmony-2': accent, 'harmony-3': accentMark, 'harmony-4': accent }
+      : harmony === 'complementary'
+        ? { 'harmony-1': accentMark, 'harmony-2': spotMark, 'harmony-3': accent, 'harmony-4': spot['spot-ink']! }
+        : harmony === 'analogous'
+          ? { 'harmony-1': accentMark, 'harmony-2': secondaryMark, 'harmony-3': spotMark, 'harmony-4': accent }
+          : { 'harmony-1': accentMark, 'harmony-2': secondaryMark, 'harmony-3': spotMark, 'harmony-4': quaternaryMark }
 
   // The sidebar: with its own colors (solid) or the content's (light).
   let bar: Record<string, string>
@@ -976,13 +1058,11 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
 
   const white = '#ffffff'
   const fixed = light ? FIXED.light : FIXED.dark
-  // The red is the same in every theme; on the surfaces of a curated palette (mid tones, tinted) and on a dark scheme
-  // with parameters of its own it moves just enough to hold on them, on its soft background and on a highlighted menu item.
+  // Fixed status red: keeps its hue on every theme and adapts lightness whenever any actual surface needs it for 4.5:1.
   const redHolds = (h: string) =>
     contrast(h, fixed['destructive-soft']) >= 4.5 + MARGIN &&
     backgrounds.every((bg) => contrast(h, bg) >= 4.5 + MARGIN && contrast(h, over(fixed['destructive-soft'], bg, 0.8)) >= 4.5 + MARGIN && contrast(h, over(h, bg, 0.1)) >= 4.5 + MARGIN)
-  const ownGround = !!theme.surfaces || (!light && themeDark(theme.dark) !== null)
-  const destructive = ownGround && !redHolds(fixed.destructive) ? hex(settle(fromHex(fixed.destructive), dir, redHolds).c) : fixed.destructive
+  const destructive = !redHolds(fixed.destructive) ? hex(settle(fromHex(fixed.destructive), dir, redHolds).c) : fixed.destructive
   const onDestructive = [white, '#17161a', paper].sort((a, b) => contrast(b, destructive) - contrast(a, destructive))[0]!
   const destHolds = (h: string) => contrast(onDestructive, h) >= 4.5 + MARGIN && labelReads(onDestructive, h)
   const destStates = fillStatesOf(fromHex(destructive), onDestructive, destHolds)
@@ -1014,11 +1094,12 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
     primary, 'primary-foreground': onFill, 'accent-mark': accentMark, 'accent-mark-foreground': accentMarkForeground, 'accent-mark-hover': accentMarkHover, 'accent-mark-active': accentMarkActive, 'muted-foreground': inkMute,
     // The focus ring is the accent as text (R8): 2px, offset 2px, at least 3:1 on every background and on the selection.
     ...fixed, destructive, 'destructive-hover': destructiveHover, 'destructive-active': destructiveActive, 'destructive-foreground': onDestructive, ...status, success: statusText('success'), warning: statusText('warning'), info: statusText('info'), highlight, border: line, input, ring: accent,
-    selected, 'selected-ink': selectedInk, ...spot, ...bar, ...marks,
+    selected, 'selected-ink': selectedInk, ...spot, ...harmonySlots, ...bar, ...marks,
   }
   const attributes: Record<string, string> = {
     // The solid sidebar has its own colors: the CSS redefines the ink there.
     'data-sidebar': full ? 'own' : 'shared',
+    'data-harmony': harmony,
   }
   // The two looks a theme asks for by name. Off unless asked: a theme without them writes no attribute.
   if (theme.keys === 'boxed') attributes['data-keys'] = 'boxed'

@@ -1,6 +1,6 @@
 // Compact visual examples for the primitives chapter of the showcase.
 import type { ReactNode } from 'react'
-import { usePhone } from '../../src'
+import { COLORS, usePhone } from '../../src'
 import { FormField } from '../../src/components'
 import {
   Avatar,
@@ -11,6 +11,7 @@ import {
   Cell,
   Checkbox,
   Cluster,
+  ColorPicker,
   Column,
   Dot,
   DropdownMenuShortcut,
@@ -143,6 +144,12 @@ export const primitivePreviews = {
         <Text mono>40%</Text>
       </Split>
       <Slider aria-label="Playback volume" min={0} max={100} value={40} onValueChange={keepSample} />
+    </Column>
+  ),
+  'color-picker': (
+    <Column gap="sm">
+      <Text variant="note">Brand colour</Text>
+      <ColorPicker aria-label="Brand colour" size="sm" value={COLORS[9]} harmony="complementary" onValueChange={keepSample} animated={false} />
     </Column>
   ),
   menu: (

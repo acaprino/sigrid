@@ -130,7 +130,7 @@ function paintLines(context: CanvasRenderingContext2D, top: number, pitch: numbe
 }
 
 /** The tokens the strip is drawn in, by what they are for. */
-const INK = { trace: 'ink-mute', accent: 'accent', info: 'info', success: 'success', warning: 'warning', destructive: 'destructive' } as const
+const INK = { trace: 'ink-mute', accent: 'accent-mark', info: 'info', success: 'success', warning: 'warning', destructive: 'destructive' } as const
 const BASELINE = themeTokens(BASE_THEME, 'light').colors
 
 const heightOf = (el: Element) => el.getBoundingClientRect().height || (el as HTMLElement).clientHeight || 0
@@ -299,7 +299,7 @@ function OverviewStrip({ 'aria-label': ariaLabel, count, extent, viewport, colum
     >
       <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 size-full" />
       {shape.archiveHeight > 0 ? <div data-slot="overview-archive" aria-hidden="true" className="absolute inset-x-0 top-0 border-b border-line" style={{ height: shape.archiveHeight }} /> : null}
-      {height > 0 ? <div data-slot="overview-frame" aria-hidden="true" className="absolute inset-x-0 rounded-sm border border-accent bg-accent/10" style={{ top: shape.frameTop, height: shape.frameHeight }} /> : null}
+      {height > 0 ? <div data-slot="overview-frame" aria-hidden="true" className="absolute inset-x-0 rounded-sm border border-accent-mark bg-accent-mark/10" style={{ top: shape.frameTop, height: shape.frameHeight }} /> : null}
     </div>
   )
 }

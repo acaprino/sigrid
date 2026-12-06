@@ -69,7 +69,7 @@ x-zsd:
     preserve:
       - "Park UI controls: 36px normal (40px large), 14px text; light sidebar default, dark column optional."
       - "Outline fields and check/radio/switch borders use 3:1 control border; outline buttons use divider (3:1 if `controls` strong)."
-      - "Toasts: inverted column (max 10, newest bottom, errors persist until closed)."
+      - "Toasts: inverted column by default, optional collapsible stack (max 10, newest bottom, errors persist until closed)."
       - "Motion: named registry movements, Fluent 2 tweens, calm/lively springs, gesture/live-data only, works when off."
       - "Colours: engine only (Park/Radix 12-step target), with opaque pressed tokens (`primary-active`, `destructive-hover/active`)."
       - "Coarse pointer: >=44px fields/pickers and rows, >=36px buttons in 44px target, body-lg text and fields, phone bottom-sheet pickers."
@@ -618,7 +618,7 @@ Use `tooltip` to repeat the name of an icon-only button. A control can also show
 
 ### Toast
 
-Use `toast` for the result of an action. Undo and quick choices sit in the toast; Esc does not close it.
+Use `toast` for the result of an action. Undo and quick choices sit in the toast. Choose `stack-up`, `stack-down` or `stack-flat` to show the newest notice with the edges of older ones. Hover or press the count to open the stack. Escape folds it back.
 
 ### Status
 

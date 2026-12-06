@@ -16,8 +16,8 @@ import { createRoot } from 'react-dom/client'
 import { DatePicker } from '@ark-ui/react/date-picker'
 import { parseDate } from '@internationalized/date'
 import { Archive, ArrowUpDown as ArrowDownUp, Bell, ChevronRight, CogFour as Settings, CornerUpLeft as Reply, Dots as Ellipsis, Inbox, PanelLeft, Plus, Search, Terminal, Trash as Trash2 } from '../src/internal/SigridIcons'
-import { BACKDROP, BASE_THEME, DEFAULT_MOTION_FEEL, DEFAULT_MOTION_SETTINGS, type MotionSettings, MOTION_EASE_NAMES, isMotionEase, type MotionEase, MotionProvider, COLORS, COLOR_NAMES, cn, TAG_COLOR, TAG_HUES, TAG_PILL, DENSITIES, DEFAULT_SHAPE, THEME_SHAPES, isThemeShape, PALETTE_COMBOS, applyDensity, applyFont, DEFAULT_FONT, applyTheme, colorTheme, contrast, tokensFor, isAccentColor, isSpotKind, isDensityId, markHueAttrs, paletteTheme, presetTone, tonePresetOf, useMotion, useMedia, usePhone, WordsProvider, useLocale, useWords, type DensityId, type SpotKind, type ThemeDef, type ThemeScheme, type ThemeShape, type ThemeTone, HUE_NAMES, TONE_PRESETS, grayScale, hueScale, type TonePreset, LOCALE_BY_LANGUAGE, WORDS_BY_LANGUAGE, type SigridLanguage } from '../src/index'
-import { Logo, Badge, Button, Avatar, Checkbox, Card as SampleCard, Cluster, Column, Dot, Heading, Separator, Text, Slider, Progress, ProgressRing, ProgressSegments, Loading, Skeleton, Count, Switch, Tabs, TabsContent, TabsList, TabsTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuHeader, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Icon, Input, Kbd, Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, RadioGroup, RadioGroupItem, Select, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Shortcut, Textarea, Thumbnail, ToggleGroup, ToggleGroupItem, Tooltip, isIconName, type IconName } from '../src/primitives'
+import { BACKDROP, BASE_THEME, COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, DEFAULT_MOTION_FEEL, DEFAULT_MOTION_SETTINGS, type ColorHarmony, type MotionSettings, MOTION_EASE_NAMES, isColorHarmony, isMotionEase, isSidebarKind, isThemeRadii, type MotionEase, MotionProvider, COLORS, COLOR_NAMES, cn, TAG_COLOR, TAG_HUES, TAG_PILL, DENSITIES, DEFAULT_SHAPE, THEME_SHAPES, isThemeShape, PALETTE_COMBOS, applyDensity, applyFont, DEFAULT_FONT, applyTheme, colorTheme, contrast, tokensFor, isAccentColor, isDensityId, markHueAttrs, paletteTheme, presetTone, tonePresetOf, useMotion, useMedia, usePhone, WordsProvider, useLocale, useWords, type DensityId, type SidebarKind, type ThemeDef, type ThemeRadii, type ThemeScheme, type ThemeShape, type ThemeTone, HUE_NAMES, TONE_PRESETS, grayScale, hueScale, type TonePreset, LOCALE_BY_LANGUAGE, WORDS_BY_LANGUAGE, type SigridLanguage } from '../src/index'
+import { Logo, Badge, Button, Avatar, Checkbox, ColorPicker, Card as SampleCard, Cluster, Column, Dot, Heading, Separator, Text, Slider, Progress, ProgressRing, ProgressSegments, Loading, Skeleton, Count, Switch, Tabs, TabsContent, TabsList, TabsTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuHeader, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Icon, Input, Kbd, Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, RadioGroup, RadioGroupItem, Select, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Shortcut, Textarea, Thumbnail, ToggleGroup, ToggleGroupItem, Tooltip, isIconName, type IconName } from '../src/primitives'
 import { FrameSurface, type FrameSurfaceHandle, type FrameSize, ConfirmDialog, Message, PermissionRequest, Reasoning, Suggestions, ToolCall, Calendar, calendarWords, Combobox, SearchField, CopyButton, Disclosure, InputGroup, InputGroupButton, InputGroupPills, InputGroupText, ItemList, ItemRow, OverflowList, DescriptionList, SettingRow, Steps, type StepItem, FormField, FieldDefaults, FieldGroup, FieldRow, ChipsInput, DateField, DateRangeField, dayPicks, rangePicks, DateTimeField, Dialog, DurationField, Empty, Note, MarkdownBlocks, InlineMarkdown, Swatches, Toasts, type DateRange, type ToastItem } from '../src/components'
 import { AppShell, BottomTab, BottomTabs, DocumentTab, DocumentTabs, ToolbarTab, ToolbarTabs, Inspector, DrawerButton, SidebarRow, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator, ToolbarSpacer, ToolbarTitle, WindowControls, Sidebar, SidebarGroup, NavItem, NavList, AppShellContext } from '../src/layout'
 import { FileMap, Treemap } from '../src/assemblies/Treemap'
@@ -107,18 +107,24 @@ const DEFAULT_SHOWCASE_THEME = 'blue-clean'
 const isThemeId = (value: unknown): value is ThemeId => THEMES.some((t) => t.id === value)
 const themeById = (id: ThemeId): ThemeDef => THEMES.find((t) => t.id === id) ?? BASE_THEME
 /**
- * The theme made in the showcase from two colours ("Match colours"): `?theme=yours&color=00857a&spot=balanced`, where
- * the spot is one of the three proposals, a colour, or `none`.
+ * The theme made in the showcase from one colour ("Match colours"): `?theme=yours&color=00857a&harmony=complementary&spot=ff8a00`,
+ * where `harmony` is one of the four colour-wheel harmonies and `spot` is omitted (auto), a `#rrggbb` colour, or `none`.
  */
 const YOURS = 'yours'
-type Spot = SpotKind | string | null
+type Spot = string | null | undefined
 const hexParam = (name: string) => {
   const value = `#${params.get(name) ?? ''}`
   return isAccentColor(value) ? value.toLowerCase() : null
 }
 const givenSpot = params.get('spot')
+const givenHarmony = params.get('harmony')
+const givenSidebar = params.get('sidebar')
+const givenGround = params.get('ground')
 const initialColor = hexParam('color') ?? SEEDS[0]!
-const initialSpot: Spot = givenSpot === 'none' ? null : isSpotKind(givenSpot) ? givenSpot : (hexParam('spot') ?? 'balanced')
+const initialHarmony: ColorHarmony = isColorHarmony(givenHarmony) ? givenHarmony : DEFAULT_COLOR_HARMONY
+const initialSpot: Spot = givenSpot === 'none' ? null : (hexParam('spot') ?? undefined)
+const initialSidebar: SidebarKind | null = isSidebarKind(givenSidebar) ? givenSidebar : null
+const initialGround: string | null = givenGround === 'neutral' ? 'neutral' : hexParam('ground')
 /** The colours are the ones chosen: the engine's tone does not move them. */
 const AS_CHOSEN: ThemeTone = { intensity: 'theme', light: 'theme' }
 const initialTheme: ThemeId = params.get('theme') === YOURS ? YOURS : isThemeId(params.get('theme')) ? (params.get('theme') as ThemeId) : DEFAULT_SHOWCASE_THEME
@@ -130,6 +136,29 @@ const initialLanguage: SigridLanguage = isLanguage(givenLanguage) ? givenLanguag
 /** `?density=compact|normal|large`: one of the toolkit's presets; anything else is `normal`. */
 const givenDensity = params.get('density')
 const initialDensity: DensityId = isDensityId(givenDensity) ? givenDensity : 'normal'
+function parseRadiiParam(raw: string | null): ThemeRadii | null {
+  if (!raw) return null
+  const parts = raw.split(',').map((n) => (n === '' ? undefined : Number(n)))
+  const candidate = {
+    sm: parts[0],
+    md: parts[1],
+    lg: parts[2],
+    xl: parts[2],
+    ...(parts[3] !== undefined ? { button: parts[3] } : {}),
+    ...(parts[4] !== undefined ? { chip: parts[4] } : {}),
+  }
+  return isThemeRadii(candidate) ? candidate : null
+}
+function formatRadiiParam(radii: ThemeRadii | null): string | null {
+  if (!radii) return null
+  const out = [radii.sm, radii.md, radii.lg]
+  if (radii.button !== undefined || radii.chip !== undefined) {
+    out.push(radii.button ?? radii.md)
+    if (radii.chip !== undefined) out.push(radii.chip)
+  }
+  return out.join(',')
+}
+const initialRadii: ThemeRadii | null = parseRadiiParam(params.get('radii'))
 
 /** The palettes of the strip: three accents far apart, each in light and dark. */
 const STRIP: ThemeId[] = [BASE_THEME.id, 'blue-clean', 'amber-bold']
@@ -252,13 +281,35 @@ function Tokens() {
         {swatch('input', 'bg-input')}
         {swatch('ring', 'bg-ring')}
       </Row>
-      <Row label="Accent and red">
-        {swatch('accent', 'bg-accent')}
+      <Row label="Primary and marks">
         {swatch('primary', 'bg-primary')}
+        {swatch('accent-mark', 'bg-accent-mark')}
+        {swatch('accent', 'bg-accent')}
         {swatch('accent-hover', 'bg-accent-hover')}
+        {swatch('accent-active', 'bg-accent-active')}
+        {swatch('ring', 'bg-ring')}
+      </Row>
+      <Row label="Secondary and spot">
+        {swatch('selected', 'bg-selected')}
         {swatch('selected-ink', 'bg-selected-ink')}
+        {swatch('sidebar-selected', 'bg-sidebar-selected')}
+        {swatch('spot', 'bg-spot')}
+        {swatch('spot-soft', 'bg-spot-soft')}
+        {swatch('spot-ink', 'bg-spot-ink')}
+      </Row>
+      <Row label="Harmony roles">
+        {(['harmony-1', 'harmony-2', 'harmony-3', 'harmony-4'] as const).map((slot) => (
+          <Cell key={slot} label={slot}>
+            <span data-token={slot} style={{ backgroundColor: `var(--color-${slot})` }} className="block size-10 rounded-md shadow-xs" />
+          </Cell>
+        ))}
+      </Row>
+      <Row label="Status">
         {swatch('destructive', 'bg-destructive')}
         {swatch('destructive-soft', 'bg-destructive-soft')}
+        {swatch('success', 'bg-success')}
+        {swatch('warning', 'bg-warning')}
+        {swatch('info', 'bg-info')}
       </Row>
       <Row label="Text sizes">
         <span data-text="2xs" className="text-2xs">12px label</span>
@@ -2312,6 +2363,57 @@ function SwatchPickers() {
     <Section id="swatches" title="Swatches" note="Choose a color from a set of named swatches.">
       <Row label="palette">
         <Swatches value={color} onChange={setColor} />
+      </Row>
+      <See view="primitives" id="color-picker">See ColorPicker for full spectrum and hex picking</See>
+    </Section>
+  )
+}
+
+function ColorPickers({ animated }: { animated: boolean }) {
+  const [color, setColor] = React.useState<string>(COLORS[9])
+  const [harmony, setHarmony] = React.useState<ColorHarmony>('complementary')
+  return (
+    <Section
+      id="color-picker"
+      title="ColorPicker"
+      note="Pick any colour with a 2D saturation-brightness area, hue slider, hex input, native EyeDropper and preset swatches. Works as a popover field or inline inside settings panels."
+    >
+      <Row label="popover field">
+        <Cell label="default">
+          <div className="w-48">
+            <ColorPicker aria-label="Brand colour" value={color} harmony={harmony} onValueChange={setColor} animated={animated} />
+          </div>
+        </Cell>
+        <Cell label="compact sm">
+          <ColorPicker aria-label="Compact colour" size="sm" value={color} harmony={harmony} onValueChange={setColor} animated={animated} />
+        </Cell>
+        <Cell label="soft">
+          <div className="w-44">
+            <ColorPicker aria-label="Soft colour" variant="soft" value={color} onValueChange={setColor} animated={animated} />
+          </div>
+        </Cell>
+        <Cell label="disabled">
+          <div className="w-44">
+            <ColorPicker aria-label="Disabled colour" value={color} onValueChange={setColor} disabled />
+          </div>
+        </Cell>
+      </Row>
+      <Row label="inline with harmony preview">
+        <div className="flex w-full max-w-xs flex-col gap-3">
+          <ToggleGroup
+            aria-label="ColorPicker harmony"
+            value={harmony}
+            onValueChange={(v) => isColorHarmony(v) && setHarmony(v)}
+            animated={animated}
+          >
+            {COLOR_HARMONIES.map((mode) => (
+              <ToggleGroupItem key={mode} value={mode}>
+                {mode.slice(0, 4)}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+          <ColorPicker aria-label="Inline palette colour" inline value={color} harmony={harmony} onValueChange={setColor} />
+        </div>
       </Row>
     </Section>
   )
@@ -4610,17 +4712,49 @@ function Content() {
 
 const LIVE_TEXTS = ['Moved to Today', 'Task completed', 'Added to the stack', 'Label removed']
 
+const TOAST_STACK_VARIANTS = [
+  { value: 'stack-up', label: 'Up' },
+  { value: 'stack-down', label: 'Down' },
+  { value: 'stack-flat', label: 'Flat' },
+] as const
+
+const STACK_NOTICES: ToastItem[] = [
+  { id: 'stack-archive', text: 'Project archived', undo: { label: 'Undo archive', onClick: () => {} } },
+  { id: 'stack-report', text: 'Report downloaded' },
+  { id: 'stack-current', text: 'Changes saved' },
+]
+
+function NoticeStackPreview({ animated }: { animated: boolean }) {
+  const [variant, setVariant] = React.useState<(typeof TOAST_STACK_VARIANTS)[number]['value']>('stack-up')
+  return (
+    <Row label="Collapsible stack">
+      <div className="w-[26rem]">
+        <ToggleGroup aria-label="Stack layout" value={variant} onValueChange={(value) => {
+          const option = TOAST_STACK_VARIANTS.find((item) => item.value === value)
+          if (option) setVariant(option.value)
+        }} animated={animated}>
+          {TOAST_STACK_VARIANTS.map((option) => (
+            <ToggleGroupItem key={option.value} value={option.value}>{option.label}</ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+        <Toasts items={STACK_NOTICES} variant={variant} inline animated={animated} />
+      </div>
+    </Row>
+  )
+}
+
 function Notices({ animated }: { animated: boolean }) {
   const [live, setLive] = React.useState<{ id: string; text: string; kind?: 'error' }[]>([])
   const count = React.useRef(0)
   const remove = React.useCallback((id: string) => setLive((now) => now.filter((item) => item.id !== id)), [])
   return (
-    <Section id="toasts" title="Toasts" note="The column, inline: an undo with its key, quick choices with one pressed, a plain undo; then with the seconds left and the close button. Live: each press adds a notice (it rises into the column), a fourth pushes the oldest out from the top, and a notice leaves with Undo, with its close button or after six seconds. An error has a mark, never counts down and is pushed out last: it stays until it is closed.">
+    <Section id="toasts" title="Toasts" note="The column shows all notices. Choose Up, Down or Flat to preview older notices overlapped behind the newest. Hover over the stack or press its count to see all notices. In the live example, a fourth notice pushes the oldest out. Ordinary notices leave with Undo, with the close button or after six seconds. Errors stay until closed and are pushed out last.">
       <Row label="column">
         <div className="w-[26rem]">
           <Toasts items={TOASTS} inline animated={animated} />
         </div>
       </Row>
+      <NoticeStackPreview animated={animated} />
       <Row label="timed">
         <div className="w-[26rem]">
           <Toasts items={[{ id: 'tt', text: 'Moved to Archive', undo: { hint: 'Z', onClick: () => {} } }]} inline durationMs={3_600_000} onDismiss={() => {}} />
@@ -5021,13 +5155,17 @@ function ShowcaseShell({
   const palette = useCommandPalette()
   const [theme, setTheme] = React.useState<ThemeId>(initialTheme)
   const [color, setColor] = React.useState(initialColor)
+  const [harmony, setHarmony] = React.useState<ColorHarmony>(initialHarmony)
   const [spot, setSpot] = React.useState<Spot>(initialSpot)
+  const [sidebar, setSidebar] = React.useState<SidebarKind | null>(initialSidebar)
+  const [ground, setGround] = React.useState<string | null>(initialGround)
   const yours = theme === YOURS
   const [scheme, setScheme] = React.useState<ThemeScheme>(initialScheme)
   const [density, setDensity] = React.useState<DensityId>(initialDensity)
   const { view, id, revision, go: visit } = useShowcaseNav(params)
-  // `?shape=square|sharp|soft|round`: how round the corners are (a parameter of the theme).
+  // `?shape=square|sharp|soft|round`: how round the corners are (a parameter of the theme), plus optional `?radii=sm,md,lg[,button,chip]`.
   const [shape, setShape] = React.useState<ThemeShape>(isThemeShape(params.get('shape')) ? (params.get('shape') as ThemeShape) : DEFAULT_SHAPE)
+  const [radii, setRadii] = React.useState<ThemeRadii | null>(initialRadii)
   // `?keys=boxed` and `?controls=strong`: the two looks a theme asks for by name, off unless asked (`ThemeDef.keys`, `ThemeDef.controls`).
   const [boxedKeys, setBoxedKeys] = React.useState(params.get('keys') === 'boxed')
   const [strongControls, setStrongControls] = React.useState(params.get('controls') === 'strong')
@@ -5064,8 +5202,12 @@ function ShowcaseShell({
     theme !== DEFAULT_SHOWCASE_THEME ||
     scheme !== 'light' ||
     tonePresetOf(tone) !== 'vivid' ||
+    harmony !== DEFAULT_COLOR_HARMONY ||
+    sidebar !== null ||
+    ground !== null ||
     density !== 'normal' ||
     shape !== DEFAULT_SHAPE ||
+    radii !== null ||
     !animated ||
     ease !== DEFAULT_MOTION_FEEL.ease ||
     pace !== DEFAULT_MOTION_FEEL.pace ||
@@ -5080,8 +5222,13 @@ function ShowcaseShell({
     setTheme(DEFAULT_SHOWCASE_THEME)
     setScheme('light')
     setTone(presetTone('vivid'))
+    setHarmony(DEFAULT_COLOR_HARMONY)
+    setSpot(undefined)
+    setSidebar(null)
+    setGround(null)
     setDensity('normal')
     setShape(DEFAULT_SHAPE)
+    setRadii(null)
     setAnimated(true)
     setEase(DEFAULT_MOTION_FEEL.ease)
     setPace(DEFAULT_MOTION_FEEL.pace)
@@ -5093,10 +5240,19 @@ function ShowcaseShell({
     setSystemFont(false)
     setGlass(false)
   }, [setAnimated, setEase, setPace, setMotionSettings])
+  const yoursTheme = React.useMemo(
+    () => colorTheme({ id: YOURS, label: 'Your colours', color, harmony, spot, sidebar: sidebar ?? undefined, ground: ground ?? undefined }),
+    [color, harmony, spot, sidebar, ground],
+  )
   React.useLayoutEffect(() => {
-    const asked = { shape, keys: boxedKeys ? 'boxed' : 'plain', controls: strongControls ? 'strong' : 'divider', tabs: boldTabs ? 'bold' : 'plain', statusStrip: tallStrip ? 'tall' : 'slim', material: glass ? 'glass' : 'solid' } as const
-    applyTheme(document.documentElement, yours ? { theme: { ...colorTheme({ id: YOURS, label: 'Your colours', color, spot }), ...asked }, scheme, tone: AS_CHOSEN } : { theme: { ...themeById(theme), ...asked }, scheme, tone })
-  }, [theme, scheme, tone, yours, color, spot, shape, boxedKeys, strongControls, boldTabs, tallStrip, glass])
+    const asked = { shape, ...(radii ? { radii } : {}), keys: boxedKeys ? 'boxed' : 'plain', controls: strongControls ? 'strong' : 'divider', tabs: boldTabs ? 'bold' : 'plain', statusStrip: tallStrip ? 'tall' : 'slim', material: glass ? 'glass' : 'solid' } as const
+    applyTheme(
+      document.documentElement,
+      yours
+        ? { theme: { ...yoursTheme, ...asked }, scheme, tone, sidebar, ground }
+        : { theme: { ...themeById(theme), ...asked }, scheme, tone, harmony, sidebar, ground },
+    )
+  }, [theme, scheme, tone, yours, yoursTheme, harmony, sidebar, ground, shape, radii, boxedKeys, strongControls, boldTabs, tallStrip, glass])
   React.useLayoutEffect(() => {
     applyFont(document.documentElement, systemFont ? 'system' : DEFAULT_FONT)
   }, [systemFont])
@@ -5106,7 +5262,7 @@ function ShowcaseShell({
   // Keep the selected appearance on both ordinary navigation and browser Back/Forward.
   const search = new URLSearchParams(location.search || params)
   const lookParams = {
-    theme, scheme, tone: tonePresetOf(tone), shape, density, animated: animated ? '1' : '0',
+    theme, scheme, tone: tonePresetOf(tone), harmony: harmony !== DEFAULT_COLOR_HARMONY ? harmony : null, sidebar, ground: ground === 'neutral' ? 'neutral' : ground ? ground.replace('#', '') : null, shape, radii: formatRadiiParam(radii), density, animated: animated ? '1' : '0',
     keys: boxedKeys ? 'boxed' : null,
     controls: strongControls ? 'strong' : null,
     tabs: boldTabs ? 'bold' : null,
@@ -5114,7 +5270,7 @@ function ShowcaseShell({
     material: glass ? 'glass' : null,
     font: systemFont ? 'system' : null,
     color: yours ? color.slice(1) : null,
-    spot: yours ? (spot === null ? 'none' : spot.replace('#', '')) : null,
+    spot: yours ? (spot === null ? 'none' : spot ? spot.replace('#', '') : null) : null,
     lang: language === 'en' ? null : language,
   }
   for (const [name, value] of Object.entries(lookParams)) {
@@ -5149,13 +5305,23 @@ function ShowcaseShell({
               <ColorMatch
                 colors={SEEDS.map((seed) => ({ color: seed, label: COLOR_NAMES[seed] }))}
                 color={color}
+                harmony={harmony}
                 spot={spot}
+                sidebar={sidebar ?? 'tenue'}
+                ground={ground ?? undefined}
+                tone={tone}
                 scheme={scheme}
                 onColor={(next) => { setColor(next); setTheme(YOURS) }}
+                onHarmony={(next) => { setHarmony(next); setTheme(YOURS) }}
                 onSpot={(next) => { setSpot(next); setTheme(YOURS) }}
+                onSidebar={(next) => { setSidebar(next); setTheme(YOURS) }}
+                onGround={(next) => { setGround(next ?? null); setTheme(YOURS) }}
+                onTone={(next) => { setTone(next) }}
                 text={{
-                  color: 'Theme colour', spot: 'Spot colour', own: 'Your own colour', none: 'None',
-                  kinds: { quiet: 'Quiet', balanced: 'Balanced', loud: 'Loud' },
+                  color: 'Theme colour', harmony: 'Harmony', spot: 'Spot colour', auto: 'Auto', own: 'Your own colour', none: 'None', sidebar: 'Sidebar', ground: 'Surface tint', neutral: 'Neutral', tone: 'Tone',
+                  harmonies: { monochromatic: 'Monochromatic', complementary: 'Complementary', analogous: 'Analogous', tetradic: 'Tetradic' },
+                  sidebars: { tenue: 'Subtle', piena: 'Solid', scura: 'Dark' },
+                  tones: { calm: 'Calm', balanced: 'Balanced', vivid: 'Vivid' },
                   sample: { action: 'Save', chosen: 'Today', row: 'Upcoming', due: 'Due now', running: 'Running' },
                 }}
               />
@@ -5178,6 +5344,7 @@ function ShowcaseShell({
     select: <Selects />,
     checkbox: <Checkboxes animated={animated} />,
     radio: <Radios />,
+    'color-picker': <ColorPickers animated={animated} />,
     swatches: <SwatchPickers />,
     'avatar-picker': <AvatarExample />,
     'save-status': <SaveExample />,
@@ -5307,7 +5474,7 @@ function ShowcaseShell({
           parts={<CatalogGroups view="layouts" />}
         />
         break
-      case 'prototypes': content = <ExamplesView id={id} animated={animated} density={density} look={{ scheme, shape }} />; break
+      case 'prototypes': content = <ExamplesView id={id} animated={animated} density={density} look={{ scheme, shape, radii, harmony, tone, sidebar, ground }} onHarmony={setHarmony} onTone={setTone} />; break
       default: content = <ChapterIndex view={view} />
     }
   }
@@ -5381,16 +5548,34 @@ function ShowcaseShell({
               <LookPanel
                 themes={THEMES}
                 yoursId={YOURS}
+                yoursTheme={yoursTheme}
                 theme={theme}
-                onTheme={(v) => (v === YOURS || isThemeId(v)) && setTheme(v)}
+                onTheme={(v) => {
+                  if (v === YOURS || isThemeId(v)) {
+                    setTheme(v)
+                    if (v !== YOURS) setSidebar(null)
+                  }
+                }}
+                color={color}
+                onColor={setColor}
+                spot={spot}
+                onSpot={setSpot}
                 scheme={scheme}
                 onScheme={setScheme}
                 tone={tone}
                 onTone={setTone}
+                harmony={harmony}
+                onHarmony={setHarmony}
+                sidebar={sidebar}
+                onSidebar={setSidebar}
+                ground={ground}
+                onGround={setGround}
                 density={density}
                 onDensity={setDensity}
                 shape={shape}
                 onShape={setShape}
+                radii={radii}
+                onRadii={setRadii}
                 animated={animated}
                 onAnimated={setAnimated}
                 ease={ease}

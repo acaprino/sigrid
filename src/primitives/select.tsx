@@ -50,7 +50,7 @@ export type SelectProps<O extends SelectOption = SelectOption> = {
   groups?: SelectGroup<O>[] | undefined
   /** The button text when the value is not among the options (default: empty, as before). */
   placeholder?: string | undefined
-  /** The mark drawn before an option's label in the list (`aria-hidden`), or null for none. Absent: no mark. */
+  /** The mark drawn before an option's label in the button and list (`aria-hidden`), or null for none. Absent: no mark. */
   renderMark?: ((option: O) => React.ReactNode) | undefined
   /** The value cannot be changed: half opacity, no pointer, not reachable with Tab. */
   disabled?: boolean | undefined
@@ -107,7 +107,8 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
     [all],
   )
   const chosen = React.useMemo(() => (all.some((o) => o.value === value) ? [value] : []), [all, value])
-  const label = all.find((o) => o.value === value)?.label ?? placeholder ?? ""
+  const selectedOption = all.find((o) => o.value === value)
+  const label = selectedOption?.label ?? placeholder ?? ""
   const ids = React.useMemo(() => (id ? { trigger: id } : undefined), [id])
   const nativeForm = name !== undefined || required === true
 
@@ -184,8 +185,11 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
             className,
           )}
         >
-          <span data-slot="select-value" className="truncate">
-            {label}
+          <span className="flex min-w-0 items-center gap-2">
+            {renderMark && selectedOption ? renderMark(selectedOption) : null}
+            <span data-slot="select-value" className="truncate">
+              {label}
+            </span>
           </span>
           {/* In a row whose `end` holds an accessory, that accessory stands where the chevron would. */}
           {inlineRow && row?.hasEnd ? null : (

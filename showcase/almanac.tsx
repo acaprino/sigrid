@@ -11,7 +11,7 @@ import { Host, type AppProps } from './hosts'
 const APP = 'almanac'
 const APP_NAME = 'Almanac'
 // design-check-ignore-next-line color-value: Almanac's accent is an input to the theme engine.
-const THEME = colorTheme({ id: APP, label: APP_NAME, color: '#8a4b2a', spot: 'balanced' })
+export const THEME = colorTheme({ id: APP, label: APP_NAME, color: '#8a4b2a' })
 
 type Section = { id: string; name: string; icon: IconName; about: string }
 type WikiPage = {

@@ -15,7 +15,7 @@ const APP_NAME = 'Mailroom'
 
 /** Mailroom's own theme: its indigo, and the dark column for the sidebar in both schemes. */
 // design-check-ignore-next-line color-value: Mailroom's app accent enters through the theme engine.
-const THEME: ThemeDef = { ...colorTheme({ id: APP_SLUG, label: APP_NAME, color: '#4f46e5', spot: 'balanced' }), sidebar: 'scura' }
+export const THEME: ThemeDef = { ...colorTheme({ id: APP_SLUG, label: APP_NAME, color: '#4f46e5' }), sidebar: 'scura' }
 
 const ACCOUNTS = [
   // design-check-ignore-next-line color-value: the mailbox owner's colour for the Work account, shown as a Dot.

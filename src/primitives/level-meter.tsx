@@ -49,7 +49,7 @@ function LevelMeter({ levels, label, animated, color, className }: LevelMeterPro
     >
       {levels.map((level, at) => (
         // The bars are a row of the same thing: their place is what tells them apart.
-        <span key={at} aria-hidden="true" data-slot="level-bar" className={cn("h-full w-0.75 origin-center rounded-full bg-accent", STEPS[live ? stepOf(level) : REST])} />
+        <span key={at} aria-hidden="true" data-slot="level-bar" className={cn("h-full w-0.75 origin-center rounded-full bg-accent-mark", STEPS[live ? stepOf(level) : REST])} />
       ))}
     </span>
   )

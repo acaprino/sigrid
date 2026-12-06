@@ -25,10 +25,10 @@
 //   from assistive technology and leaves a live region of that layer alone, so a notice told while it is open is read.
 // Motion: with `animated` the notices move with the list transition (`NOTICES` in `motion-impl`); without it, or with
 // prefers-reduced-motion, the same places are plain styles and nothing moves.
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type RefCallback } from 'react'
 import { Toast, Toaster, createToaster, useToastContext } from '@ark-ui/react/toast'
 import { Button } from '../primitives/button'
-import { TOASTS_ATTR, TOASTS_LAYER, TOASTS_ROOM_VAR } from '../internal/overlay'
+import { isBackEscape, TOASTS_ATTR, TOASTS_LAYER, TOASTS_ROOM_VAR } from '../internal/overlay'
 import { OverlayPortal } from '../internal/portal'
 import { useMotion } from '../internal/motion'
 import { rubberBand } from '../internal/motion-registry'
@@ -64,6 +64,8 @@ export type ToastsProps = {
   items: ToastItem[]
   /** How many the column holds, up to `COLUMN_MAX` (ten, R12 of the toolkit's rules, 2026-11-20). */
   max?: number | undefined
+  /** `column` shows the notices in a list. `stack-up` peeks above, `stack-down` peeks below, and `stack-flat` uses full-width edges. Hover or press the count to show the list. */
+  variant?: 'column' | 'stack-up' | 'stack-down' | 'stack-flat' | undefined
   /** In the page flow instead of fixed at the bottom: for documentation and previews. */
   inline?: boolean
   /**
@@ -79,12 +81,14 @@ export type ToastsProps = {
 }
 
 type Motion = ReturnType<typeof useMotion>
+type Variant = NonNullable<ToastsProps['variant']>
 
 /**
  * The focus ring inside a notice: the toast's own text colour, since the accent of the ring would not reach 3:1 on the
  * dark surface (R8 asks for 3:1 first; the paper on the ink is far above it).
  */
 const ON_TOAST_FOCUS = 'focus-visible:outline-paper'
+const TOAST_GHOST = 'text-paper hover:bg-paper/15 hover:text-paper active:bg-paper/25 active:text-paper'
 const TOAST_ACTION_LABEL = 'h-auto min-h-(--control-xs) max-w-full whitespace-normal wrap-anywhere'
 
 /** Horizontal travel (px) before a toast swipe commits dismissal. */
@@ -95,9 +99,11 @@ const TOAST_SWIPE_SLOP_PX = 8
 const COLUMN_MAX = 10
 /** The space between two notices of the column, in px. */
 const GAP = 8
+/** The two visible edges represent the older notices while the stack is collapsed. */
+const STACK_LAYERS = 2
 
 /** The place of a notice in the column: 0 is the newest, at the bottom; `y` is how far up it sits, in px (negative). */
-type Spot = { index: number; y: number }
+type Spot = { index: number; y: number; covered: boolean }
 
 type ColumnState = {
   items: Map<string, ToastItem>
@@ -109,6 +115,7 @@ type ColumnState = {
   armed: boolean
   durationMs: number | undefined
   motion: Motion
+  disclosure: { older: number; expanded: boolean; toggle: () => void; ref: RefCallback<HTMLButtonElement> } | undefined
   /** True once the notices that were there at mount are in: from then on a new one enters animated. */
   settled: { current: boolean }
   /** The notices already shown: one of them drawn again (the column redrawn when Motion arrives) does not enter again. */
@@ -148,7 +155,7 @@ function Notice({ id }: { id: string }) {
   if (current) kept.current = current
   const item = kept.current
   const spot = column.spots.get(id)
-  const last = useRef<Spot>(spot ?? { index: 0, y: 0 })
+  const last = useRef<Spot>(spot ?? { index: 0, y: 0, covered: false })
   if (spot) last.current = spot
   const [enter] = useState(() => column.settled.current && !column.shown.current.has(id))
   // Until the column knows the height of its notices, one that does not enter is put in its place, it does not glide
@@ -165,6 +172,7 @@ function Notice({ id }: { id: string }) {
   const gone = !spot || !toast.visible
   if (gone && column.pushed.has(id)) why.current = 'pushed'
   const leaving = gone ? why.current : false
+  const { index, y, covered } = last.current
 
   const { armed, durationMs, paused, motion, measured } = column
   // How much is left, in whole seconds: it is shown next to the close button. While the column is held (pointer or focus)
@@ -187,7 +195,7 @@ function Notice({ id }: { id: string }) {
   const [swipeX, setSwipeX] = useState(0)
   const [swiping, setSwiping] = useState(false)
   const drag = useRef<{ id: number; startX: number; startY: number; locked: boolean; aborted: boolean; x: number } | null>(null)
-  const canSwipe = Boolean(column.close) && leaving === false
+  const canSwipe = Boolean(column.close) && leaving === false && !covered
   const swipeHandlers = canSwipe
     ? {
         onPointerDown: (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -249,6 +257,14 @@ function Notice({ id }: { id: string }) {
   // Its height, for the places of the ones above it.
   const card = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
+    const active = drag.current
+    if (canSwipe || !active) return
+    drag.current = null
+    if (card.current?.hasPointerCapture?.(active.id)) card.current.releasePointerCapture(active.id)
+    setSwiping(false)
+    setSwipeX(0)
+  }, [canSwipe])
+  useLayoutEffect(() => {
     if (card.current) measured(id, card.current.offsetHeight)
   })
   useLayoutEffect(() => {
@@ -262,7 +278,11 @@ function Notice({ id }: { id: string }) {
   }, [id, measured])
 
   if (!item) return null
-  const { index, y } = last.current
+  const out = leaving !== false
+  const disclosure = out || index !== 0 ? undefined : column.disclosure
+  const releasePointerFocus = (event: ReactMouseEvent<HTMLButtonElement>) => {
+    if (column.disclosure && event.detail > 0) event.currentTarget.blur()
+  }
   const ark = toast.getRootProps() as Record<string, unknown>
   const root = {
     // Ark's root, without `role="status"`, `aria-atomic`, `tabIndex=0` and its Esc handler: the notice is a piece of the
@@ -272,13 +292,15 @@ function Notice({ id }: { id: string }) {
     'data-part': 'root',
     'data-state': toast.visible ? 'open' : 'closed',
     'data-index': index,
+    'data-toast-id': id,
     // A notice that is leaving stays in the DOM for the animation: it must not be clickable (a double click on «Undo»
     // would run the inverse twice). `inert` removes pointer, keyboard and screen reader.
     inert: leaving !== false,
-    // `pointer-events-auto`: a notice stays clickable when a modal window turns the pointer off on the body.
     'data-swiping': swiping ? '' : undefined,
     className: cn(
-      'pointer-events-auto absolute inset-x-0 bottom-0 flex flex-col gap-2 rounded-lg bg-ink py-2 pe-2 ps-4 text-sm text-paper shadow-lg',
+      'absolute inset-x-0 bottom-0 flex flex-col gap-2 rounded-lg bg-ink py-2 pe-2 ps-4 text-sm text-paper shadow-lg',
+      // An exposed notice stays clickable when a modal turns the pointer off on the body.
+      covered ? 'pointer-events-none' : 'pointer-events-auto',
       total > 0 && 'overflow-hidden',
       canSwipe && 'touch-pan-y',
     ),
@@ -289,7 +311,6 @@ function Notice({ id }: { id: string }) {
       ? { translate: `${swipeX}px 0`, opacity: Math.max(0.45, 1 - Math.abs(swipeX) / 220) }
       : {}
   const style: CSSProperties = { zIndex: COLUMN_MAX - index, ...swipeStyle }
-  const out = leaving !== false
   const body = (
     <>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -309,17 +330,38 @@ function Notice({ id }: { id: string }) {
             <span className="min-w-0 wrap-anywhere">{item.text}</span>
           </Toast.Title>
         </div>
-        {item.undo || column.close ? (
-          <div className="ms-auto flex max-w-full flex-wrap items-center justify-end gap-2">
+        {item.undo || column.close || disclosure ? (
+          <div inert={covered} aria-hidden={covered || undefined} className="ms-auto flex max-w-full flex-wrap items-center justify-end gap-2">
+            {disclosure ? (
+              <Button
+                ref={disclosure.ref}
+                variant="ghost"
+                size="xs"
+                data-toast-stack-toggle=""
+                aria-label={`${words.common.olderNotices ?? words.common.notices} (${disclosure.older})`}
+                aria-expanded={disclosure.expanded}
+                className={cn(TOAST_GHOST, ON_TOAST_FOCUS)}
+                onClick={(event) => {
+                  disclosure.toggle()
+                  if (disclosure.expanded) releasePointerFocus(event)
+                }}
+              >
+                <Icon name="layers" />
+                <span aria-hidden="true">+{disclosure.older}</span>
+              </Button>
+            ) : null}
             {item.undo ? (
               <Button
                 variant="ghost"
                 size="xs"
-                className={cn('font-semibold text-paper hover:bg-paper/15 hover:text-paper active:bg-paper/25 active:text-paper', ON_TOAST_FOCUS, TOAST_ACTION_LABEL)}
+                className={cn('font-semibold', TOAST_GHOST, ON_TOAST_FOCUS, TOAST_ACTION_LABEL)}
                 disabled={out}
                 // The key is announced to screen readers as the button's shortcut, not as part of its name.
                 aria-keyshortcuts={item.undo.hint}
-                onClick={out ? undefined : item.undo.onClick}
+                onClick={out ? undefined : (event) => {
+                  releasePointerFocus(event)
+                  item.undo?.onClick()
+                }}
               >
                 {item.undo.label ?? words.common.undo}
                 {item.undo.hint ? (
@@ -341,7 +383,17 @@ function Notice({ id }: { id: string }) {
                     {left}
                   </span>
                 ) : null}
-                <Button variant="ghost" size="xs" aria-label={words.common.closeNotice(item.text)} className={cn('text-paper hover:bg-paper/15 hover:text-paper active:bg-paper/25 active:text-paper', ON_TOAST_FOCUS)} disabled={out} onClick={out ? undefined : () => column.close?.(id)}>
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  aria-label={words.common.closeNotice(item.text)}
+                  className={cn(TOAST_GHOST, ON_TOAST_FOCUS)}
+                  disabled={out}
+                  onClick={out ? undefined : (event) => {
+                    releasePointerFocus(event)
+                    column.close?.(id)
+                  }}
+                >
                   <span aria-hidden="true">×</span>
                 </Button>
               </>
@@ -350,7 +402,7 @@ function Notice({ id }: { id: string }) {
         ) : null}
       </div>
       {item.actions?.length ? (
-        <div data-slot="toast-actions" className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pb-1">
+        <div inert={covered} aria-hidden={covered || undefined} data-slot="toast-actions" className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pb-1">
           {item.actions.map((group) => (
             <div key={group.label} role="group" aria-label={group.label} className="flex max-w-full flex-wrap items-center gap-1 pointer-coarse:gap-2">
               {group.items.map((action) => (
@@ -372,7 +424,7 @@ function Notice({ id }: { id: string }) {
                           if (e.detail > 0) e.currentTarget.blur()
                         }
                   }
-                  className={cn('border border-paper/40 text-paper hover:bg-paper/15 hover:text-paper active:bg-paper/25 active:text-paper', ON_TOAST_FOCUS, TOAST_ACTION_LABEL, action.pressed && 'bg-paper text-ink hover:bg-paper hover:text-ink active:bg-paper/90 active:text-ink')}
+                  className={cn('border border-paper/40', TOAST_GHOST, ON_TOAST_FOCUS, TOAST_ACTION_LABEL, action.pressed && 'bg-paper text-ink hover:bg-paper hover:text-ink active:bg-paper/90 active:text-ink')}
                 >
                   {action.label}
                 </Button>
@@ -397,20 +449,20 @@ function Notice({ id }: { id: string }) {
     // The place above this one: where a pushed-out notice goes.
     const beyond = y - ((card.current?.offsetHeight ?? 0) + GAP)
     return (
-      <motion.NoticeCard {...root} ref={card} style={style} y={y} enter={enter} still={!enter && !placed} leaving={leaving} beyond={beyond}>
+      <motion.NoticeCard {...root} ref={card} style={style} y={y} stack={column.disclosure !== undefined} covered={covered} enter={enter} still={!enter && !placed} leaving={leaving} beyond={beyond}>
         {body}
       </motion.NoticeCard>
     )
   }
   // Without animations a notice that leaves is gone at once, and the others are simply in their places.
   return (
-    <div {...root} ref={card} hidden={out} style={y === 0 ? style : { ...style, transform: `translateY(${y}px)` }}>
+    <div {...root} ref={card} hidden={out} style={{ ...style, transform: y === 0 ? undefined : `translateY(${y}px)`, opacity: covered ? 0 : style.opacity }}>
       {body}
     </div>
   )
 }
 
-function Column({ items, max, inline, durationMs, onDismiss, motion }: { items: ToastItem[]; max: number; inline: boolean; durationMs: number | undefined; onDismiss: ((id: string) => void) | undefined; motion: Motion }) {
+function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: { items: ToastItem[]; max: number; variant: Variant; inline: boolean; durationMs: number | undefined; onDismiss: ((id: string) => void) | undefined; motion: Motion }) {
   const words = useWords()
   // Ark's toaster store, one per column. `pause` and `resume` are the region's (pointer or focus inside): Ark would resume
   // each notice with the time it had left, here the time starts over and is driven by `paused` below.
@@ -466,7 +518,26 @@ function Column({ items, max, inline, durationMs, onDismiss, motion }: { items: 
   // would hold the column until the next tap elsewhere).
   const region = useRef<HTMLDivElement>(null)
   const [hover, setHover] = useState(false)
-  const [focus, setFocus] = useState(false)
+  const [focusedNotice, setFocusedNotice] = useState<string | null>(null)
+  const [openOverride, setOpenOverride] = useState<boolean | undefined>()
+  const disclosureButton = useRef<HTMLButtonElement>(null)
+  const restoreDisclosureFocus = useRef(false)
+  const registerDisclosure = useCallback<RefCallback<HTMLButtonElement>>((button) => {
+    if (!button) return
+    disclosureButton.current = button
+    if (restoreDisclosureFocus.current && button.ownerDocument.activeElement === button.ownerDocument.body) {
+      button.focus({ preventScroll: true })
+    }
+    restoreDisclosureFocus.current = false
+    return () => {
+      restoreDisclosureFocus.current = button.ownerDocument.activeElement === button
+      disclosureButton.current = null
+    }
+  }, [])
+  const releaseFocus = useCallback(() => {
+    setFocusedNotice(null)
+    setOpenOverride((open) => open === true ? undefined : open)
+  }, [])
   const [hidden, setHidden] = useState(false)
   useEffect(() => {
     if (typeof document === 'undefined') return
@@ -475,7 +546,57 @@ function Column({ items, max, inline, durationMs, onDismiss, motion }: { items: 
     document.addEventListener('visibilitychange', onVisibility)
     return () => document.removeEventListener('visibilitychange', onVisibility)
   }, [])
-  const paused = hover || focus || hidden
+  const frontId = shown[shown.length - 1]?.id
+  const stacked = variant !== 'column'
+  const hasOlder = stacked && shown.length > 1
+  const focusedNoticeIsShown = shown.some((t) => t.id === focusedNotice)
+  const focusInOlder = focusedNoticeIsShown && focusedNotice !== frontId
+  const expanded = hasOlder && (focusInOlder || (openOverride ?? hover))
+  const paused = hover || focusedNotice !== null || hidden || expanded
+  useEffect(() => {
+    if (!hasOlder) setOpenOverride(undefined)
+  }, [hasOlder])
+  useLayoutEffect(() => {
+    const el = region.current
+    if (!el) return
+    // Let the new front card receive disclosure focus. A single remaining card leaves focus on the region.
+    if (!hasOlder && restoreDisclosureFocus.current) {
+      restoreDisclosureFocus.current = false
+      if (frontId !== undefined && el.ownerDocument.activeElement === el.ownerDocument.body) el.focus({ preventScroll: true })
+    }
+    if (!stacked || focusedNotice === null || restoreDisclosureFocus.current) return
+    const active = el.ownerDocument.activeElement
+    if (!focusedNoticeIsShown && frontId !== undefined && (active === el.ownerDocument.body || el.contains(active))) {
+      // Dismissing a focused card leaves the next disclosure, or the remaining region, within keyboard reach.
+      if (hasOlder && !disclosureButton.current) restoreDisclosureFocus.current = true
+      else (disclosureButton.current ?? el).focus()
+    }
+    if (!restoreDisclosureFocus.current && (el === el.ownerDocument.activeElement || !el.contains(el.ownerDocument.activeElement))) releaseFocus()
+  }, [stacked, frontId, hasOlder, focusedNotice, focusedNoticeIsShown, releaseFocus])
+  useEffect(() => {
+    const view = region.current?.ownerDocument.defaultView
+    if (!expanded || !view) return
+    const onEscape = (event: KeyboardEvent) => {
+      const el = region.current
+      if (!el || event.key !== 'Escape' || event.defaultPrevented || event.isComposing || isBackEscape(event)) return
+      event.preventDefault()
+      if (el.contains(el.ownerDocument.activeElement)) {
+        disclosureButton.current?.focus({ preventScroll: true })
+      }
+      setOpenOverride(false)
+    }
+    // While focus is elsewhere, a dialog or focused control gets Escape before a hovered stack.
+    const onFocusedEscape = (event: KeyboardEvent) => {
+      const el = region.current
+      if (el?.contains(el.ownerDocument.activeElement)) onEscape(event)
+    }
+    view.addEventListener('keydown', onFocusedEscape, true)
+    view.addEventListener('keydown', onEscape)
+    return () => {
+      view.removeEventListener('keydown', onFocusedEscape, true)
+      view.removeEventListener('keydown', onEscape)
+    }
+  }, [expanded])
 
   // The heights of the notices, read by each one: the places of the ones above and the room of the column need them.
   const [heights, setHeights] = useState<ReadonlyMap<string, number>>(() => new Map())
@@ -491,19 +612,26 @@ function Column({ items, max, inline, durationMs, onDismiss, motion }: { items: 
     // `blur`: the column would stay held, and the others would never count down.
     if (height === null) queueMicrotask(() => {
       const el = region.current
-      if (el && (el === el.ownerDocument.activeElement || !el.contains(el.ownerDocument.activeElement))) setFocus(false)
+      if (el && !restoreDisclosureFocus.current && (el === el.ownerDocument.activeElement || !el.contains(el.ownerDocument.activeElement))) releaseFocus()
     })
-  }, [])
+  }, [releaseFocus])
 
-  // The places: the newest at the bottom, the others above it, each as far up as the ones below it are tall.
+  // Keep the front notice still while expanding toward the space above it. A downward stack reserves its peeking edges below.
+  const layers = hasOlder ? Math.min(shown.length - 1, STACK_LAYERS) : 0
+  const peek = layers * GAP
+  const foot = variant === 'stack-down' ? peek : 0
+  const collapsed = hasOlder && !expanded
   const spots = new Map<string, Spot>()
   let height = 0
   ;[...shown].reverse().forEach((t, index) => {
-    spots.set(t.id, { index, y: index === 0 ? 0 : -height })
+    const covered = collapsed && index > 0
+    spots.set(t.id, { index, y: -(covered ? 0 : height) - foot, covered })
     height += (heights.get(t.id) ?? 0) + GAP
   })
   // As tall as its notices and the gaps between them: the pointer crossing a gap is still on the column.
-  const tall = shown.length === 0 ? 0 : height - GAP
+  const fullHeight = shown.length === 0 ? 0 : height - GAP + foot
+  const compactHeight = hasOlder && frontId !== undefined ? (heights.get(frontId) ?? 0) + peek : fullHeight
+  const tall = collapsed ? compactHeight : fullHeight
 
   const armed = durationMs !== undefined && durationMs > 0 && onDismiss !== undefined
   const leaveMs = motion ? motion.paced(motion.DURATION_MS.toast) : 0
@@ -577,9 +705,8 @@ function Column({ items, max, inline, durationMs, onDismiss, motion }: { items: 
     return () => timers.forEach(clearTimeout)
   }, [])
 
-  // The column tells the sheets how much space it takes at the bottom, so they do not cover its foot (variable on the
-  // root).
-  const room = tall > 0 ? Math.ceil(tall) + 16 : 0
+  // Sheets reserve the stack's resting footprint. Opening it floats over the sheet without shifting its controls.
+  const room = compactHeight > 0 ? Math.ceil(compactHeight) + 16 : 0
   useLayoutEffect(() => {
     if (inline) return
     document.documentElement.style.setProperty(TOASTS_ROOM_VAR, `${room}px`)
@@ -590,7 +717,14 @@ function Column({ items, max, inline, durationMs, onDismiss, motion }: { items: 
   }, [inline])
 
   const byId = useMemo(() => new Map(items.map((t) => [t.id, t])), [items])
-  const state: ColumnState = { items: byId, spots, pushed, paused, armed, durationMs, motion, settled, shown: shownOnce, close: onDismiss ? (id) => dismiss.current?.(id) : undefined, measured, sized: shown.every((t) => (heights.get(t.id) ?? 0) > 0) }
+  const state: ColumnState = {
+    items: byId, spots, pushed, paused, armed, durationMs, motion, settled, shown: shownOnce,
+    disclosure: hasOlder ? { older: shown.length - 1, expanded, toggle: () => setOpenOverride(!expanded), ref: registerDisclosure } : undefined,
+    close: onDismiss ? (id) => dismiss.current?.(id) : undefined,
+    measured,
+    sized: shown.every((t) => (heights.get(t.id) ?? 0) > 0),
+  }
+  const inlineFrame = inline && stacked
   const column = (
     <Toaster
       ref={region}
@@ -599,15 +733,22 @@ function Column({ items, max, inline, durationMs, onDismiss, motion }: { items: 
       aria-label={words.common.notices}
       aria-relevant="additions text"
       data-paused={paused || undefined}
+      data-toast-stack={stacked ? variant : undefined}
+      data-toast-layers={collapsed ? layers : undefined}
       {...{ [TOASTS_ATTR]: '' }}
       onPointerEnter={(e) => {
-        if (e.pointerType !== 'touch') setHover(true)
+        if (e.pointerType === 'touch' || (stacked && e.buttons !== 0)) return
+        setHover(true)
+        setOpenOverride((open) => open === false ? undefined : open)
       }}
-      onPointerLeave={() => setHover(false)}
+      onPointerLeave={() => {
+        setHover(false)
+        setOpenOverride((open) => open === false ? undefined : open)
+      }}
       onFocus={(e) => {
         // Focus on a control of a notice holds the time. Focus on the region itself does not: a click on the text of a
         // notice lands there (the region can take focus, for Alt+T and F6), and the column would stay held after the pointer left.
-        if (e.target !== e.currentTarget) setFocus(true)
+        if (e.target !== e.currentTarget) setFocusedNotice(e.target.closest('[data-toast-id]')?.getAttribute('data-toast-id') ?? null)
         // Ark remembers what had focus before the region, to give focus back to it when the region is left. It takes
         // for it whatever focus came from, a button of another notice included, and then pulls focus back into the
         // column from wherever the user went. Its handler runs after this one, on the same event: without a
@@ -616,14 +757,17 @@ function Column({ items, max, inline, durationMs, onDismiss, motion }: { items: 
       }}
       onBlur={(e) => {
         // Focus moving from one control to another of the column does not restart the time.
-        if (e.relatedTarget === e.currentTarget || !e.currentTarget.contains(e.relatedTarget)) setFocus(false)
+        if (!e.currentTarget.contains(e.relatedTarget)) releaseFocus()
+        else if (e.relatedTarget === e.currentTarget) setFocusedNotice(null)
       }}
-      style={{ ...NO_ARK_PLACEMENT, height: tall }}
+      style={{ ...NO_ARK_PLACEMENT, height: tall, '--toast-stack-step': `${GAP}px`, '--toast-stack-peek': `${peek}px` } as CSSProperties}
       // The fixed column centers above the bottom bar on narrow screens and sits at the bottom right from md up.
       className={cn(
         'pointer-events-auto max-w-96 rounded-lg',
         FOCUS_RING,
-        inline ? 'relative mx-auto my-4 w-full' : cn('fixed bottom-[calc(1rem+var(--bottom-bar-room,0px))] left-1/2 w-[calc(100vw-2rem)] -translate-x-1/2 md:right-4 md:left-auto md:translate-x-0', TOASTS_LAYER),
+        inlineFrame && 'absolute inset-x-0 bottom-0 mx-auto w-full',
+        inline && !inlineFrame && 'relative mx-auto my-4 w-full',
+        !inline && (stacked ? 'relative w-full' : cn('fixed bottom-[calc(1rem+var(--bottom-bar-room,0px))] left-1/2 w-[calc(100vw-2rem)] -translate-x-1/2 md:right-4 md:left-auto md:translate-x-0', TOASTS_LAYER)),
       )}
     >
       {(toast) => <Notice id={toast.id ?? ''} />}
@@ -632,21 +776,38 @@ function Column({ items, max, inline, durationMs, onDismiss, motion }: { items: 
   // The column floats in the layer of the overlays, not inside the page: a modal window hides everything outside it
   // from assistive technology (Ark's `aria-hidden` on the page), but leaves a live region of that layer alone, so a
   // notice told while a dialog is open is still read. In flow (`inline`) it stays where it is written.
-  const placed = inline ? column : <OverlayPortal kind="notice">{column}</OverlayPortal>
+  const inPage = inlineFrame ? (
+    // Previews reserve the expanded height so hovering never moves the front notice away from the pointer.
+    <div className="relative my-4 w-full" style={{ height: Math.max(tall, fullHeight) }}>{column}</div>
+  ) : column
+  const floating = stacked ? (
+    // Reverse flow anchors the newest card at the foot and lets a tall stack scroll toward the older cards.
+    <div className={cn(
+      'pointer-events-none fixed bottom-[var(--bottom-bar-room,0px)] left-1/2 flex max-h-[calc(100dvh-var(--bottom-bar-room,0px))] w-dvw max-w-[26rem] -translate-x-1/2 flex-col-reverse overflow-y-auto md:right-0 md:left-auto md:translate-x-0',
+      !collapsed && 'overscroll-contain',
+      TOASTS_LAYER,
+    )}>
+      {/* Clip the covered cards inside the scroller so its height follows the front card while collapsed. */}
+      <div className={cn('shrink-0 px-4 pt-[calc(1rem+var(--safe-area-inset-top,0px))] pb-4', collapsed && 'overflow-clip')}>
+        {column}
+      </div>
+    </div>
+  ) : column
+  const placed = inline ? inPage : <OverlayPortal kind="notice">{floating}</OverlayPortal>
   return <ColumnContext.Provider value={state}>{motion ? <motion.Notices>{placed}</motion.Notices> : placed}</ColumnContext.Provider>
 }
 
 /**
  * The notices: a column at the bottom right (in the middle on the phone), read by screen readers without interrupting.
- * At most `max` (ten by default), one above the other, the newest at the bottom; one more pushes the oldest out from the top. With
- * `durationMs` and `onDismiss` each notice shows the seconds left and a «×» to close it at once.
+ * At most `max` (ten by default). The optional stack variants keep the newest in front until hover or disclosure.
+ * With `durationMs` and `onDismiss` each timed notice shows the seconds left and a «×» to close it at once.
  */
-export function Toasts({ items, max = COLUMN_MAX, inline = false, durationMs, onDismiss, animated }: ToastsProps) {
+export function Toasts({ items, max = COLUMN_MAX, variant = 'column', inline = false, durationMs, onDismiss, animated }: ToastsProps) {
   const motion = useMotion(animated)
   // Notices can be rendered inside or beside AppShell and use the outer window's layer and direction.
   return (
     <DirectionProvider>
-      <Column items={items} max={Math.max(1, Math.min(max, COLUMN_MAX))} inline={inline} durationMs={durationMs} onDismiss={onDismiss} motion={motion} />
+      <Column items={items} max={Math.max(1, Math.min(max, COLUMN_MAX))} variant={variant} inline={inline} durationMs={durationMs} onDismiss={onDismiss} motion={motion} />
     </DirectionProvider>
   )
 }

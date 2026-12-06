@@ -131,8 +131,10 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
             ref={scroll}
             data-slot="dialog-body"
             className={cn(
-              // The room of a focus ring drawn outside its control (2px, offset 2px) at the foot of the scrolling box.
-              'flex min-h-0 flex-auto flex-col gap-6 overflow-y-auto overscroll-contain px-4 pb-1 md:px-6',
+              // `relative` keeps the scroller a containing block so visually-hidden `position: absolute` inputs inside
+              // it (Ark UI Checkbox/Switch/Radio) do not scroll the outer `overflow-hidden` dialog content on focus.
+              // `pb-1` leaves room for a focus ring drawn outside its control (2px, offset 2px) at the foot of the scrolling box.
+              'relative flex min-h-0 flex-auto flex-col gap-6 overflow-y-auto overscroll-contain px-4 pb-1 md:px-6',
               // 24px from the title to the content, 12px to the description that goes with it; fixed, so nothing moves as it scrolls.
               shown.description ? 'pt-0' : 'pt-3',
               shown.footer ? null : 'pb-4 md:pb-6',

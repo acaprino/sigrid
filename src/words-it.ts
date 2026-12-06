@@ -103,6 +103,7 @@ export const ITALIAN_WORDS: Words = {
     cancel: 'Annulla',
     undo: 'Annulla',
     notices: 'Notifiche',
+    olderNotices: 'Notifiche precedenti',
     closeNotice: (text) => `Chiudi la notifica: ${text}`,
     error: 'Errore',
     required: 'Obbligatorio',

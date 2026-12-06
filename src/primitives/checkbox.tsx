@@ -112,7 +112,7 @@ function Checkbox({
       {...ownColorAttrs(color)}
       className={
         hasLabel
-          ? "flex min-h-(--control-xs) min-w-0 items-center gap-2 text-sm pointer-coarse:min-h-11"
+          ? "relative flex min-h-(--control-xs) min-w-0 items-center gap-2 text-sm pointer-coarse:min-h-11"
           : "relative inline-flex items-center align-middle"
       }
       {...(checked !== undefined ? { checked } : {})}

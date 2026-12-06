@@ -1082,7 +1082,7 @@ export function AvatarPicker({
                   <button
                     aria-label={words.option(i + 1, describeFace(createFace(slotSeed), words))}
                     aria-pressed={isSelected}
-                    className="group/slot relative size-10 touch-manipulation rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent pointer-coarse:size-11"
+                    className="group/slot relative size-10 touch-manipulation rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11"
                     // biome-ignore lint/suspicious/noArrayIndexKey: slots are fixed positions.
                     key={i}
                     onClick={() => choose(i)}
@@ -1111,7 +1111,7 @@ export function AvatarPicker({
                       />
                     ) : (
                       <motion.span
-                        className="absolute inset-0 overflow-hidden rounded-full ring-1 ring-line ring-inset group-hover/slot:ring-accent"
+                        className="absolute inset-0 overflow-hidden rounded-full ring-1 ring-line ring-inset group-hover/slot:ring-accent-mark"
                         layoutId={`face-${i}`}
                         transition={{ duration, ease: "easeOut" }}
                       >

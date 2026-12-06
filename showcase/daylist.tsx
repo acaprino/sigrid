@@ -11,7 +11,7 @@ import { AppBar, Host, appKeys, type AppProps } from './hosts'
 const APP = 'daylist'
 const APP_NAME = 'Daylist'
 // design-check-ignore-next-line color-value: Daylist's accent is an input to the theme engine.
-const THEME = colorTheme({ id: APP, label: APP_NAME, color: '#00857a', spot: 'balanced' })
+export const THEME = colorTheme({ id: APP, label: APP_NAME, color: '#00857a' })
 
 const TODAY = dayPicks()[0]!.value
 const day = (iso: string) => new Date(`${iso}T12:00:00`)

@@ -1,6 +1,8 @@
-// The scheme a chart is drawn in (light or dark), read where the chart is and read again when the look changes: the
-// colours of a chart are concrete values of `hueScale`, which no stylesheet can follow by itself.
+// The scheme, harmony and resolved role palette a chart is drawn in, read where the chart is and updated whenever the
+// look changes: categorical series start from the active theme's resolved `--color-harmony-1..4` roles and only draw
+// concrete `hueScale` fallbacks beyond the harmony's distinct slots.
 import * as React from 'react'
+import { DEFAULT_COLOR_HARMONY, isColorHarmony, type ColorHarmony } from '../theme-catalog'
 import type { ThemeScheme } from '../theme-engine'
 import { toHexColor, watchLook } from './look'
 
@@ -12,30 +14,56 @@ function readScheme(doc: Document, el: Element | null): ThemeScheme {
   return typeof doc.defaultView?.matchMedia === 'function' && doc.defaultView.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
+function readHarmony(doc: Document, el: Element | null): ColorHarmony {
+  const local = el?.closest('[data-harmony]')?.getAttribute('data-harmony')
+  if (isColorHarmony(local)) return local
+  const attr = doc.documentElement.getAttribute('data-harmony')
+  return isColorHarmony(attr) ? attr : DEFAULT_COLOR_HARMONY
+}
+
 /** Tracks the nearest `[data-scheme]` ancestor or document scheme so `hueScale` series colours update on theme switch. */
 export function useChartScheme(ref: React.RefObject<HTMLElement | null>): ThemeScheme {
   return useChartLook(ref, false).scheme
 }
 
-/** Read the local scheme and the concrete accent mark used in the statistical charts' palettes. */
-export function useChartLook(ref: React.RefObject<HTMLElement | null>, readAccent = true): { scheme: ThemeScheme; accent?: string } {
+const HARMONY_VARS = ['--color-harmony-1', '--color-harmony-2', '--color-harmony-3', '--color-harmony-4'] as const
+
+/** Read the local scheme, active wheel harmony and resolved `--color-harmony-1..4` / `--color-accent-mark` hexes. */
+export function useChartLook(
+  ref: React.RefObject<HTMLElement | null>,
+  readAccent = true,
+): { scheme: ThemeScheme; harmony: ColorHarmony; accent?: string; harmonyPalette?: readonly (string | undefined)[] } {
   const [scheme, setScheme] = React.useState<ThemeScheme>(() => (typeof document === 'undefined' ? 'light' : readScheme(document, null)))
+  const [harmony, setHarmony] = React.useState<ColorHarmony>(() => (typeof document === 'undefined' ? DEFAULT_COLOR_HARMONY : readHarmony(document, null)))
   const [accent, setAccent] = React.useState<string>()
+  const [harmonyPalette, setHarmonyPalette] = React.useState<readonly (string | undefined)[]>()
   React.useEffect(() => {
     const element = ref.current
     if (!element) return
     const doc = element.ownerDocument
     const sync = () => {
       setScheme(readScheme(doc, element))
+      setHarmony(readHarmony(doc, element))
       if (readAccent) {
-        const mark = doc.defaultView?.getComputedStyle(element).getPropertyValue('--color-accent-mark')
+        const computed = doc.defaultView?.getComputedStyle(element)
+        const mark = computed?.getPropertyValue('--color-accent-mark')
         setAccent(mark ? toHexColor(mark)?.slice(0, 7) : undefined)
+        const slots = HARMONY_VARS.map((name) => {
+          const raw = computed?.getPropertyValue(name)
+          return raw ? toHexColor(raw)?.slice(0, 7) : undefined
+        })
+        const nextPalette = slots.some(Boolean) ? slots : undefined
+        setHarmonyPalette((prev) => {
+          if (prev === nextPalette) return prev
+          if (prev && nextPalette && prev.length === nextPalette.length && prev.every((v, i) => v === nextPalette[i])) return prev
+          return nextPalette
+        })
       }
     }
     sync()
     const stopRoot = watchLook(doc, sync)
     const localObserver = new MutationObserver(sync)
-    const attributes = readAccent ? ['data-scheme', 'data-theme', 'class', 'style'] : ['data-scheme']
+    const attributes = readAccent ? ['data-scheme', 'data-harmony', 'data-theme', 'class', 'style'] : ['data-scheme', 'data-harmony']
     for (let ancestor: Element | null = element; ancestor && ancestor !== doc.documentElement; ancestor = ancestor.parentElement) {
       localObserver.observe(ancestor, { attributes: true, attributeFilter: attributes })
     }
@@ -44,5 +72,5 @@ export function useChartLook(ref: React.RefObject<HTMLElement | null>, readAccen
       localObserver.disconnect()
     }
   }, [ref, readAccent])
-  return accent === undefined ? { scheme } : { scheme, accent }
+  return { scheme, harmony, ...(accent !== undefined ? { accent } : {}), ...(harmonyPalette !== undefined ? { harmonyPalette } : {}) }
 }

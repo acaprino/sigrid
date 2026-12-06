@@ -1,0 +1,437 @@
+import { spawnSync } from 'node:child_process'
+import * as React from 'react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, expect, test, vi } from 'vitest'
+import {
+  COLOR_HARMONIES,
+  TONE_PRESETS,
+  applyTheme,
+  colorTheme,
+  copyTheme,
+  fromHex,
+  harmonyColors,
+  paletteTheme,
+  presetTone,
+  spotOf,
+  themeVariables,
+  tokensFor,
+  type ColorHarmony,
+  type SidebarKind,
+  type ThemeTone,
+} from '../src'
+import { ColorMatch } from '../src/assemblies'
+import { chartSeriesColors, chartSeriesStyle, heatmapColors } from '../src/chart'
+import { ColorPicker, Select, type SelectOption } from '../src/primitives'
+import { root } from './helpers'
+
+const huesApart = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180)
+
+afterEach(() => {
+  for (const attr of ['data-theme', 'data-scheme', 'data-sidebar', 'data-harmony', 'style']) {
+    document.documentElement.removeAttribute(attr)
+  }
+})
+
+test('harmonyColors returns 1, 2, 3 and 4 colours for monochromatic, complementary, analogous and tetradic', () => {
+  expect(harmonyColors('#00857a', 'monochromatic')).toHaveLength(1)
+  expect(harmonyColors('#00857a', 'complementary')).toHaveLength(2)
+  expect(harmonyColors('#00857a', 'analogous')).toHaveLength(3)
+  expect(harmonyColors('#00857a', 'tetradic')).toHaveLength(4)
+  expect(spotOf({ color: '#00857a', harmony: 'monochromatic' })).toBeUndefined()
+  expect(spotOf({ color: '#00857a', harmony: 'complementary' })).toMatch(/^#[0-9a-f]{6}$/)
+  expect(spotOf({ color: '#00857a', spot: '#ff8a00' })).toBe('#ff8a00')
+  expect(spotOf({ color: '#00857a', spot: null })).toBeUndefined()
+})
+
+test('each harmony assigns 4-layer roles cleanly while keeping primary and accent-mark on brand hue H', () => {
+  const base = colorTheme({ id: 'app', label: 'App', color: '#00857a' })
+  const mono = tokensFor({ ...base, harmony: 'monochromatic' }, 'light', presetTone('balanced'))
+  const comp = tokensFor({ ...base, harmony: 'complementary' }, 'light', presetTone('balanced'))
+  const analog = tokensFor({ ...base, harmony: 'analogous' }, 'light', presetTone('balanced'))
+  const tetrad = tokensFor({ ...base, harmony: 'tetradic' }, 'light', presetTone('balanced'))
+
+  // Primary controls (CTA + accent-mark) ALWAYS stay on brand hue H across all four harmonies
+  const brandHue = fromHex(mono.colors['primary']!).h
+  for (const tokens of [mono, comp, analog, tetrad]) {
+    expect(huesApart(fromHex(tokens.colors['primary']!).h, brandHue)).toBeLessThan(4)
+    expect(huesApart(fromHex(tokens.colors['accent-mark']!).h, brandHue)).toBeLessThan(4)
+    expect(tokens.colors['harmony-1']).toBe(tokens.colors['accent-mark'])
+  }
+
+  // Monochromatic: spot and selection mirror brand hue H
+  expect(mono.attributes['data-harmony']).toBe('monochromatic')
+  expect(mono.colors['spot']).toBe(mono.colors['primary'])
+  expect(mono.colors['spot-ink']).toBe(mono.colors['accent'])
+  expect(huesApart(fromHex(mono.colors['selected-ink']!).h, brandHue)).toBeLessThan(6)
+
+  // Complementary: primary and secondary (selected) stay on H; H + 180° is reserved for spot and harmony-2
+  expect(comp.attributes['data-harmony']).toBe('complementary')
+  expect(huesApart(fromHex(comp.colors['selected-ink']!).h, brandHue)).toBeLessThan(6)
+  expect(comp.colors['accent-mark']).toBe(mono.colors['accent-mark'])
+  expect(comp.colors['spot']).not.toBe(comp.colors['primary'])
+  expect(huesApart(fromHex(comp.colors['spot']!).h, 27)).toBeGreaterThanOrEqual(23)
+  expect(huesApart(fromHex(comp.colors['harmony-2']!).h, brandHue)).toBeGreaterThan(90)
+
+  // Analogous: primary on H, secondary (selected / harmony-2) on H + 30°, spot / harmony-3 on H - 30°
+  expect(analog.attributes['data-harmony']).toBe('analogous')
+  expect(huesApart(fromHex(analog.colors['primary']!).h, fromHex(analog.colors['selected-ink']!).h)).toBeGreaterThan(15)
+  expect(huesApart(fromHex(analog.colors['primary']!).h, fromHex(analog.colors['spot']!).h)).toBeGreaterThan(15)
+  expect(huesApart(fromHex(analog.colors['selected-ink']!).h, fromHex(analog.colors['spot']!).h)).toBeGreaterThan(35)
+
+  // Tetradic: 4 distinct hues across harmony-1 (primary), harmony-2 (secondary/selected), harmony-3 (spot), harmony-4 (+270°)
+  expect(tetrad.attributes['data-harmony']).toBe('tetradic')
+  const tetradHues = [
+    fromHex(tetrad.colors['harmony-1']!).h,
+    fromHex(tetrad.colors['harmony-2']!).h,
+    fromHex(tetrad.colors['harmony-3']!).h,
+    fromHex(tetrad.colors['harmony-4']!).h,
+  ]
+  for (let i = 0; i < tetradHues.length; i++) {
+    for (let j = i + 1; j < tetradHues.length; j++) {
+      expect(huesApart(tetradHues[i]!, tetradHues[j]!)).toBeGreaterThan(45)
+    }
+  }
+
+  // Runtime applyTheme + copyTheme propagate data-harmony, data-sidebar, sidebar/ground overrides and --color-harmony-1..4
+  const source = document.createElement('div')
+  const target = document.createElement('div')
+  applyTheme(source, { theme: base, scheme: 'dark', harmony: 'tetradic', sidebar: 'piena', ground: 'neutral', tone: presetTone('vivid') })
+  expect(source.getAttribute('data-harmony')).toBe('tetradic')
+  expect(source.getAttribute('data-sidebar')).toBe('own')
+  expect(source.style.getPropertyValue('--color-harmony-4')).toBe(
+    themeVariables({ theme: base, scheme: 'dark', harmony: 'tetradic', sidebar: 'piena', ground: 'neutral', tone: presetTone('vivid') })['--color-harmony-4'],
+  )
+  copyTheme(source, target)
+  expect(target.getAttribute('data-harmony')).toBe('tetradic')
+  expect(target.getAttribute('data-sidebar')).toBe('own')
+  expect(target.style.getPropertyValue('--color-harmony-4')).toBe(source.style.getPropertyValue('--color-harmony-4'))
+})
+
+test('surfaces themes compute distinct dark sidebars for tenue, piena and scura, and converge with ThemePick overrides', () => {
+  const base = colorTheme({ id: 'app', label: 'App', color: '#00857a' })
+  const tenueDark = tokensFor({ ...base, sidebar: 'tenue' }, 'dark', presetTone('balanced'))
+  const pienaDark = tokensFor({ ...base, sidebar: 'piena' }, 'dark', presetTone('balanced'))
+  const scuraDark = tokensFor({ ...base, sidebar: 'scura' }, 'dark', presetTone('balanced'))
+
+  expect(tenueDark.attributes['data-sidebar']).toBe('shared')
+  expect(pienaDark.attributes['data-sidebar']).toBe('own')
+  expect(scuraDark.attributes['data-sidebar']).toBe('own')
+  // Solid (`piena`) in dark must NOT fall back to `tenue` and must keep brand tint distinct from neutral `scura`
+  expect(pienaDark.colors['sidebar-paper']).not.toBe(tenueDark.colors['sidebar-paper'])
+  expect(pienaDark.colors['sidebar-paper']).not.toBe(scuraDark.colors['sidebar-paper'])
+  expect(fromHex(pienaDark.colors['sidebar-paper']!).C).toBeGreaterThan(fromHex(scuraDark.colors['sidebar-paper']!).C)
+
+  // Presets and custom themes converge through ThemePick sidebar and ground overrides
+  const preset = paletteTheme({ seed: '#297abc', combo: 'clean' })
+  const presetScura = themeVariables({ theme: preset, scheme: 'light', sidebar: 'scura', ground: 'neutral' })
+  const presetTenue = themeVariables({ theme: preset, scheme: 'light', sidebar: 'tenue' })
+  expect(presetScura['--color-sidebar-paper']).not.toBe(presetTenue['--color-sidebar-paper'])
+  expect(fromHex(presetScura['--color-paper']!).C).toBeLessThan(0.001)
+})
+
+test('charts consume resolved harmony slots and add WCAG 1.4.1 dashes, shapes and fill patterns in mono and comp', () => {
+  const fourSeries = [{}, {}, {}, {}]
+  expect(chartSeriesColors(fourSeries, 'light', 'vivid', '#00857a', 'monochromatic').slice(0, 2)).toEqual([
+    'var(--color-harmony-1)',
+    'var(--color-harmony-2)',
+  ])
+  expect(chartSeriesColors(fourSeries, 'light', 'vivid', '#00857a', 'complementary').slice(0, 2)).toEqual([
+    'var(--color-harmony-1)',
+    'var(--color-harmony-2)',
+  ])
+  expect(chartSeriesColors(fourSeries, 'light', 'vivid', '#00857a', 'analogous').slice(0, 3)).toEqual([
+    'var(--color-harmony-1)',
+    'var(--color-harmony-2)',
+    'var(--color-harmony-3)',
+  ])
+  expect(chartSeriesColors(fourSeries, 'light', 'vivid', '#00857a', 'tetradic')).toEqual([
+    'var(--color-harmony-1)',
+    'var(--color-harmony-2)',
+    'var(--color-harmony-3)',
+    'var(--color-harmony-4)',
+  ])
+
+  // Mono and complementary distinguish multiple series via dash, shape and bar/slice pattern (WCAG 1.4.1)
+  const compStyles = fourSeries.map((s, i) => chartSeriesStyle(s, i, fourSeries.length, 'complementary'))
+  expect(compStyles.map((s) => s.shape)).toEqual(['circle', 'square', 'diamond', 'triangle'])
+  expect(compStyles.map((s) => s.pattern)).toEqual(['solid', 'diagonal', 'dots', 'cross'])
+  expect(compStyles[0]!.dash).toBeUndefined()
+  expect(compStyles[1]!.dash).toBe('6 4')
+  expect(compStyles[2]!.dash).toBe('2 3')
+  // Explicit `dashed: false` stays solid even in monochromatic
+  expect(chartSeriesStyle({ dashed: false }, 1, 2, 'monochromatic').dash).toBeUndefined()
+  // Tetradic keeps solid lines and circles unless a series explicitly asks for `dashed: true`
+  expect(chartSeriesStyle({}, 1, 4, 'tetradic')).toEqual({ shape: 'circle', pattern: 'solid' })
+
+  // Heatmap remains a monotonic single-hue intensity scale
+  const heat = heatmapColors('teal', 'light', 'vivid')
+  expect(heat).toHaveLength(4)
+  const heatL = heat.map((hex) => fromHex(hex).L)
+  expect(heatL[0]!).toBeGreaterThan(heatL[1]!)
+  expect(heatL[1]!).toBeGreaterThan(heatL[2]!)
+  expect(heatL[2]!).toBeGreaterThan(heatL[3]!)
+})
+
+test('vividness tones (calm, balanced, vivid) scale spot chroma without changing its hue', () => {
+  const theme = colorTheme({ id: 'app', label: 'App', color: '#00857a', spot: '#297abc' })
+  const byPreset = Object.fromEntries(
+    TONE_PRESETS.map((preset) => [preset, tokensFor(theme, 'light', presetTone(preset)).colors['spot']!]),
+  ) as Record<(typeof TONE_PRESETS)[number], string>
+
+  const calm = fromHex(byPreset.calm)
+  const balanced = fromHex(byPreset.balanced)
+  const vivid = fromHex(byPreset.vivid)
+
+  // Same hue across all three brightness/vividness levels
+  expect(huesApart(calm.h, balanced.h)).toBeLessThan(6)
+  expect(huesApart(balanced.h, vivid.h)).toBeLessThan(6)
+  // Calm is visibly less saturated than balanced, and vivid is more intense than calm
+  expect(calm.C).toBeLessThan(balanced.C)
+  expect(vivid.C).toBeGreaterThan(calm.C)
+  expect(byPreset.calm).not.toBe(byPreset.balanced)
+  expect(byPreset.balanced).not.toBe(byPreset.vivid)
+})
+
+test('ColorMatch lets a user switch harmony, spot, sidebar, surface tint and vividness tone with accessible radiogroups', async () => {
+  const onColor = vi.fn()
+  const onHarmony = vi.fn()
+  const onSpot = vi.fn()
+  const onSidebar = vi.fn()
+  const onGround = vi.fn()
+  const onTone = vi.fn()
+
+  function Harness() {
+    const [harmony, setHarmony] = React.useState<ColorHarmony>('complementary')
+    const [spot, setSpot] = React.useState<string | null | undefined>(undefined)
+    const [sidebar, setSidebar] = React.useState<SidebarKind>('tenue')
+    const [ground, setGround] = React.useState<string | null | undefined>(undefined)
+    const [tone, setTone] = React.useState<ThemeTone | null>(presetTone('balanced'))
+    return (
+      <ColorMatch
+        colors={[
+          { color: '#00857a', label: 'Teal' },
+          { color: '#3f6dd7', label: 'Blue' },
+        ]}
+        color="#00857a"
+        harmony={harmony}
+        spot={spot}
+        sidebar={sidebar}
+        ground={ground}
+        tone={tone}
+        scheme="light"
+        onColor={onColor}
+        onHarmony={(next) => { setHarmony(next); onHarmony(next) }}
+        onSpot={(next) => { setSpot(next); onSpot(next) }}
+        onSidebar={(next) => { setSidebar(next); onSidebar(next) }}
+        onGround={(next) => { setGround(next); onGround(next) }}
+        onTone={(next) => { setTone(next); onTone(next) }}
+        text={{
+          color: 'Theme colour',
+          harmony: 'Harmony',
+          spot: 'Spot colour',
+          auto: 'Auto',
+          own: 'Your own colour',
+          none: 'None',
+          sidebar: 'Sidebar',
+          sidebars: { tenue: 'Subtle', piena: 'Solid', scura: 'Dark' },
+          ground: 'Surface tint',
+          neutral: 'Neutral',
+          tone: 'Tone',
+          harmonies: { monochromatic: 'Monochromatic', complementary: 'Complementary', analogous: 'Analogous', tetradic: 'Tetradic' },
+          tones: { calm: 'Calm', balanced: 'Balanced', vivid: 'Vivid' },
+          sample: { action: 'Save', chosen: 'Today', row: 'Upcoming', due: 'Due now', running: 'Running' },
+        }}
+      />
+    )
+  }
+
+  render(<Harness />)
+
+  // Harmony group has all 4 harmonies and switches cleanly
+  const harmonyGroup = screen.getByRole('radiogroup', { name: 'Harmony' })
+  for (const label of ['Monochromatic', 'Complementary', 'Analogous', 'Tetradic']) {
+    expect(within(harmonyGroup).getByRole('radio', { name: label })).toBeTruthy()
+  }
+  const tetradic = within(harmonyGroup).getByRole('radio', { name: 'Tetradic' })
+  fireEvent.click(tetradic)
+  expect(onHarmony).toHaveBeenCalledWith('tetradic')
+  expect(tetradic.getAttribute('aria-checked')).toBe('true')
+
+  // Spot group exposes Auto, None, and Sigrid's ColorPicker (no quiet/balanced/loud)
+  const spotGroup = screen.getByRole('radiogroup', { name: 'Spot colour' })
+  expect(within(spotGroup).queryByRole('radio', { name: 'Quiet' })).toBeNull()
+  expect(within(spotGroup).queryByRole('radio', { name: 'Loud' })).toBeNull()
+  fireEvent.click(within(spotGroup).getByRole('radio', { name: 'None' }))
+  expect(onSpot).toHaveBeenCalledWith(null)
+  fireEvent.click(screen.getByRole('button', { name: 'Spot colour: Your own colour' }))
+  const orangeSwatch = await screen.findByRole('button', { name: 'Orange' })
+  fireEvent.click(orangeSwatch)
+  await waitFor(() => expect(onSpot).toHaveBeenCalledWith('#e8772e'))
+  // ColorPicker sits outside the radiogroup and the Auto radio stays Tab-reachable while a custom spot is active
+  expect(within(spotGroup).queryByRole('button', { name: 'Spot colour: Your own colour' })).toBeNull()
+  expect(within(spotGroup).getByRole('radio', { name: 'Auto' }).getAttribute('tabindex')).toBe('0')
+  fireEvent.click(within(spotGroup).getByRole('radio', { name: 'Auto' }))
+  expect(onSpot).toHaveBeenCalledWith(undefined)
+
+  // Sidebar and Surface tint groups work with accessible radiogroups
+  const sidebarGroup = screen.getByRole('radiogroup', { name: 'Sidebar' })
+  fireEvent.click(within(sidebarGroup).getByRole('radio', { name: 'Solid' }))
+  expect(onSidebar).toHaveBeenCalledWith('piena')
+  const groundGroup = screen.getByRole('radiogroup', { name: 'Surface tint' })
+  fireEvent.click(within(groundGroup).getByRole('radio', { name: 'Neutral' }))
+  expect(onGround).toHaveBeenCalledWith('neutral')
+
+  // Tone group exposes Calm, Balanced, Vivid
+  const toneGroup = screen.getByRole('radiogroup', { name: 'Tone' })
+  const vivid = within(toneGroup).getByRole('radio', { name: 'Vivid' })
+  fireEvent.click(vivid)
+  expect(onTone).toHaveBeenCalledWith(null)
+  expect(vivid.getAttribute('aria-checked')).toBe('true')
+})
+
+test('ColorPicker supports popover swatch picking, hex editing, inline rendering, and custom ThemeRadii tokens', async () => {
+  const onChange = vi.fn()
+  function PopoverHarness() {
+    const [val, setVal] = React.useState('#00857a')
+    return (
+      <ColorPicker
+        aria-label="Accent colour"
+        value={val}
+        harmony="tetradic"
+        onValueChange={(next) => {
+          setVal(next)
+          onChange(next)
+        }}
+      />
+    )
+  }
+
+  render(<PopoverHarness />)
+  const trigger = screen.getByRole('button', { name: 'Accent colour' })
+  expect(trigger.textContent?.toLowerCase()).toContain('#00857a')
+
+  fireEvent.click(trigger)
+  const blueSwatch = await screen.findByRole('button', { name: 'Blue' })
+  fireEvent.click(blueSwatch)
+  await waitFor(() => expect(onChange).toHaveBeenCalledWith('#297abc'))
+  await waitFor(() => expect(trigger.textContent?.toLowerCase()).toContain('#297abc'))
+
+  // Inline mode mounts hex input and swatches directly, filters invalid swatches, and forwards aria-labelledby/describedby
+  render(
+    <>
+      <span id="inline-label">Inline brand</span>
+      <span id="inline-desc">Hex picker</span>
+      <ColorPicker
+        aria-labelledby="inline-label"
+        aria-describedby="inline-desc"
+        inline
+        value="#297abc"
+        swatches={['#297abc', 'not-a-hex', '']}
+        harmony="analogous"
+        onValueChange={onChange}
+      />
+    </>,
+  )
+  const hexInputs = screen.getAllByLabelText('Hex colour')
+  expect(hexInputs.length).toBeGreaterThanOrEqual(1)
+  const inlineContent = document.querySelector('[data-slot="color-picker-inline"]')
+  expect(inlineContent?.getAttribute('aria-labelledby')).toBe('inline-label')
+  expect(inlineContent?.getAttribute('aria-describedby')).toBe('inline-desc')
+  expect(inlineContent?.querySelectorAll('[data-slot="color-picker-swatches"] button').length).toBe(1)
+
+  // Invalid colorTheme input falls back to valid hex tokens without NaN
+  const fallbackTokens = tokensFor(colorTheme({ id: 'bad', label: 'Bad', color: 'not-a-color' }), 'light')
+  expect(fallbackTokens.colors['primary']).toMatch(/^#[0-9a-f]{6}$/)
+
+  // ThemePick.ground preserves curated surfaces overlay/popover/input and keeps piena sidebar on brand hue
+  const curated = colorTheme({ id: 'cur', label: 'Cur', color: '#00857a' })
+  const curatedWithOverlay = {
+    ...curated,
+    surfaces: {
+      light: { ...curated.surfaces!.light, input: '#6a6a6a' },
+      dark: { ...curated.surfaces!.dark, overlay: '#2d2d30' },
+    },
+  }
+  const overridden = themeVariables({ theme: curatedWithOverlay, scheme: 'dark', ground: 'neutral' })
+  expect(overridden['--color-overlay']).toBe('#2d2d30')
+
+  const presetPiena = {
+    id: 'preset-piena',
+    label: 'Preset',
+    hue: 220,
+    chroma: 0.01,
+    accent: [0.16, 175] as const,
+    sidebar: 'piena' as const,
+    palette: 'crisp' as const,
+  }
+  const withWarmGround = themeVariables({ theme: presetPiena, scheme: 'light', ground: '#e8772e' })
+  expect(huesApart(fromHex(withWarmGround['--color-sidebar-paper']!).h, 175)).toBeLessThan(10)
+
+  // Custom radii (including pill buttons and chips) write exact CSS radius tokens
+  const scope = document.createElement('div')
+  applyTheme(scope, {
+    theme: {
+      ...colorTheme({ id: 'custom-radii', label: 'Custom radii', color: '#00857a' }),
+      radii: { sm: 2, md: 12, lg: 20, xl: 20, button: 9999, chip: 9999 },
+    },
+    scheme: 'light',
+  })
+  expect(scope.style.getPropertyValue('--radius-sm')).toBe('2px')
+  expect(scope.style.getPropertyValue('--radius-md')).toBe('12px')
+  expect(scope.style.getPropertyValue('--radius-lg')).toBe('20px')
+  expect(scope.style.getPropertyValue('--radius-button')).toBe('9999px')
+  expect(scope.style.getPropertyValue('--radius-chip')).toBe('9999px')
+})
+
+// The CLI reads dist/, which the tests run without (CI builds after testing): what it can do without dist is refuse an
+// input with no colour, and what it prints is the engine's `harmonyColors` and `tokensFor`, read here from the source.
+test('sigrid-colors refuses an input without a colour, and prints the four harmonies and the chosen one in both schemes', () => {
+  const run = spawnSync(process.execPath, [`${root}bin/sigrid-colors.mjs`, '--harmony', 'tetradic', '--json'], { encoding: 'utf8' })
+  expect(run.status).toBe(2)
+  expect(run.stderr).toContain('usage: sigrid-colors')
+  const harmonies = Object.fromEntries(COLOR_HARMONIES.map((h) => [h, harmonyColors('#00857a', h)]))
+  expect(Object.keys(harmonies)).toEqual([...COLOR_HARMONIES])
+  for (const colors of Object.values(harmonies)) for (const c of colors) expect(c).toMatch(/^#[0-9a-f]{6}$/)
+  const theme = colorTheme({ id: 'yours', label: 'Yours', color: '#00857a', harmony: 'tetradic' })
+  const light = tokensFor(theme, 'light', presetTone('vivid'))
+  const dark = tokensFor(theme, 'dark', presetTone('vivid'))
+  expect(light.attributes['data-harmony']).toBe('tetradic')
+  expect(light.colors['harmony-4']).toMatch(/^#[0-9a-f]{6}$/)
+  expect(dark.attributes['data-harmony']).toBe('tetradic')
+})
+
+test('Select renders renderMark colour previews in both the closed trigger and open dropdown options', async () => {
+  type SwatchOption = SelectOption & { swatches: readonly string[] }
+  const options: SwatchOption[] = [
+    { value: 'blue', label: 'Blue', swatches: ['#f0f5f4', '#297abc'] },
+    { value: 'teal', label: 'Teal', swatches: ['#f0f5f4', '#00857a'] },
+  ]
+  function Harness() {
+    const [value, setValue] = React.useState('blue')
+    return (
+      <Select<SwatchOption>
+        aria-label="Theme"
+        options={options}
+        value={value}
+        onValueChange={setValue}
+        renderMark={(opt) => (
+          <span role="img" aria-label={`${opt.label} preview`}>
+            {opt.swatches.join(',')}
+          </span>
+        )}
+      />
+    )
+  }
+
+  render(<Harness />)
+  const trigger = screen.getByRole('combobox', { name: 'Theme' })
+  expect(within(trigger).getByRole('img', { name: 'Blue preview' })).toBeTruthy()
+
+  fireEvent.click(trigger)
+  const tealOption = await screen.findByRole('option', { name: /Teal/ })
+  expect(within(tealOption).getByRole('img', { name: 'Teal preview' })).toBeTruthy()
+
+  fireEvent.pointerDown(tealOption)
+  fireEvent.click(tealOption)
+  expect(await within(trigger).findByRole('img', { name: 'Teal preview' })).toBeTruthy()
+})

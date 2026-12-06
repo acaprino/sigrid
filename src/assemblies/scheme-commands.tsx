@@ -94,7 +94,16 @@ const notYet = () => false
 
 const drawn = (choice: SchemeChoice, systemDark: boolean): ThemeScheme => (choice === "system" ? (systemDark ? "dark" : "light") : choice)
 
-const pickOf = (look: SchemeCommandsOptions, scheme: ThemeScheme): ThemePick => ({ theme: look.theme, own: look.own ?? null, tone: look.tone ?? null, palette: look.palette ?? null, scheme })
+const pickOf = (look: SchemeCommandsOptions, scheme: ThemeScheme): ThemePick => ({
+  theme: look.theme,
+  own: look.own ?? null,
+  tone: look.tone ?? null,
+  palette: look.palette ?? null,
+  harmony: look.harmony ?? null,
+  sidebar: look.sidebar ?? null,
+  ground: look.ground ?? null,
+  scheme,
+})
 
 /**
  * Puts the kept choice on the document's root (`applyTheme`) and says it: for the app's entry file, before React
@@ -119,7 +128,7 @@ export function applyKeptScheme(options: SchemeCommandsOptions): SchemeState {
  * scheme (a preview, or the frame of the window the app runs in: README, «Light, dark and the system's look»).
  */
 export function useSchemeCommands(options: SchemeCommandsOptions): SchemeState {
-  const { storageKey, theme, own, tone, palette } = options
+  const { storageKey, theme, own, tone, palette, harmony, sidebar, ground } = options
   const words = useWords().scheme
   const subscribe = React.useCallback((reader: () => void) => listen(storageKey, reader), [storageKey])
   const read = () => keptChoice(storageKey)
@@ -129,8 +138,8 @@ export function useSchemeCommands(options: SchemeCommandsOptions): SchemeState {
   // there until the browser's own render, which reads the storage.
   const browser = React.useSyncExternalStore(nothingToHear, inBrowser, notYet)
   React.useLayoutEffect(() => {
-    if (browser) applyTheme(document.documentElement, pickOf({ storageKey, theme, own, tone, palette }, scheme))
-  }, [browser, storageKey, theme, own, tone, palette, scheme])
+    if (browser) applyTheme(document.documentElement, pickOf({ storageKey, theme, own, tone, palette, harmony, sidebar, ground }, scheme))
+  }, [browser, storageKey, theme, own, tone, palette, harmony, sidebar, ground, scheme])
   const command = (id: SchemeChoice) => ({ id: `sigrid.scheme.${id}` as const, label: words[id], group: words.group, keywords: words.keywords, icon: ICONS[id], checked: choice === id, run: () => keep(storageKey, id) })
   useCommand(command("light"))
   useCommand(command("dark"))

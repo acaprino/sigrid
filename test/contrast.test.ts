@@ -1,11 +1,13 @@
 // @vitest-environment node
 // What colorTheme makes from one colour holds every contrast it promises, in both schemes: text 4.5:1 on what it lies
-// on, every part of a control 3:1. The colours of the suite's apps and a turn of the wheel, on the default grays and on
-// a slate ground. An app does not prove this again: it is the engine's.
+// on, every part of a control 3:1 (WCAG 1.4.3 & 1.4.11). Covers all 4 harmonies, 3 vividness tones, 3 sidebar styles
+// (`tenue`, `piena`, `scura`) and default / neutral / tinted grounds.
 import { expect, test } from 'vitest'
-import { colorTheme } from '../src/color-theme'
+import { COLOR_HARMONIES, colorTheme } from '../src/color-theme'
+import { COLORS as USER_MARKS } from '../src/colors'
 import { paletteTheme } from '../src/palette'
-import { contrast, over, presetTone, tokensFor } from '../src/theme-engine'
+import { SIDEBAR_KINDS, type SidebarKind } from '../src/theme-catalog'
+import { TONE_PRESETS, contrast, over, presetTone, tokensFor } from '../src/theme-engine'
 
 /** A colour of the wheel at hue h, as #rrggbb (saturated, mid lightness). */
 function wheel(h: number): string {
@@ -19,9 +21,10 @@ function wheel(h: number): string {
 
 const COLORS = ['#6ed0ff', '#f2b966', '#68ddb8', '#ffa3c8', '#d0b2ff', ...Array.from({ length: 12 }, (_, i) => wheel(i * 30))]
 const PRIMARY_FILLS = ['primary', 'accent-hover', 'accent-active'] as const
+const HARMONY_SLOTS = ['harmony-1', 'harmony-2', 'harmony-3', 'harmony-4'] as const
 
 /** Every pair that must hold, with its ratio and what it needs. */
-function pairs(c: Record<string, string>): [string, number, number][] {
+function pairs(c: Record<string, string>, sidebar: SidebarKind = 'tenue'): [string, number, number][] {
   const at = (name: string): string => {
     const value = c[name]
     if (!value) throw Error(`the theme has no ${name}`)
@@ -30,12 +33,30 @@ function pairs(c: Record<string, string>): [string, number, number][] {
   const out: [string, number, number][] = []
   const text = (name: string, on: string, under: string) => out.push([name, contrast(on, under), 4.5])
   const part = (name: string, on: string, under: string) => out.push([name, contrast(on, under), 3])
-  for (const ground of ['paper', 'paper-2', 'raised', 'sidebar-paper']) {
+  const ownSidebar = sidebar === 'piena' || sidebar === 'scura'
+  const grounds = ownSidebar ? ['paper', 'paper-2', 'raised', 'overlay', 'popover'] : ['paper', 'paper-2', 'raised', 'overlay', 'popover', 'sidebar-paper']
+  for (const ground of grounds) {
     const bg = at(ground)
-    for (const ink of ['ink', 'ink-soft', 'ink-mute', 'accent', 'success', 'warning', 'destructive', 'info']) text(`${ink} on ${ground}`, at(ink), bg)
+    for (const ink of ['ink', 'ink-soft', 'ink-mute', 'accent', 'spot-ink', 'success', 'warning', 'destructive', 'info']) text(`${ink} on ${ground}`, at(ink), bg)
     text(`ink-mute on a hovered row of ${ground}`, at('ink-mute'), over(at('selected'), bg, 0.6))
-    for (const line of ['input', 'ring', 'primary']) part(`${line} on ${ground}`, at(line), bg)
+    for (const line of ['input', 'ring', 'accent-mark', ...HARMONY_SLOTS]) part(`${line} on ${ground}`, at(line), bg)
   }
+  if (ownSidebar) {
+    const bar = at('sidebar-paper')
+    out.push(['sidebar-ink on sidebar-paper', contrast(at('sidebar-ink'), bar), 7])
+    text('sidebar-mute on sidebar-paper', at('sidebar-mute'), bar)
+    text('sidebar-accent on sidebar-paper', at('sidebar-accent'), bar)
+    text('sidebar-selected-ink on sidebar-selected', at('sidebar-selected-ink'), at('sidebar-selected'))
+    part('sidebar-selected-accent on sidebar-selected', at('sidebar-selected-accent'), at('sidebar-selected'))
+    text('sidebar-selected-accent-ink on sidebar-selected-accent', at('sidebar-selected-accent-ink'), at('sidebar-selected-accent'))
+    if (sidebar === 'piena') {
+      for (let i = 1; i <= USER_MARKS.length; i++) {
+        part(`mark-${i} on piena sidebar-paper`, at(`mark-${i}`), bar)
+      }
+    }
+  }
+  text('spot-ink on spot-soft', at('spot-ink'), at('spot-soft'))
+  part('label on spot', at('spot-foreground'), at('spot'))
   text('the text of a chosen row', at('selected-ink'), at('selected'))
   text('the second line of a chosen row', over(at('selected-ink'), at('selected'), 0.8), at('selected'))
   for (const ink of ['ink-soft', 'ink-mute']) text(`${ink} on a chosen row`, at(ink), at('selected'))
@@ -54,7 +75,7 @@ function pairs(c: Record<string, string>): [string, number, number][] {
 test('a theme from one colour holds 4.5:1 for every text and 3:1 for every part, in both schemes', () => {
   const failed: string[] = []
   for (const color of COLORS) {
-    for (const ground of [undefined, '#1a202c']) {
+    for (const ground of [undefined, 'neutral', '#1a202c'] as const) {
       const theme = colorTheme({ id: 't', label: 'T', color, accentAt: 'scheme', ground })
       for (const scheme of ['dark', 'light'] as const) {
         const colors = tokensFor(theme, scheme, { intensity: 'theme', light: 'theme' }).colors as Record<string, string>
@@ -72,6 +93,28 @@ test('a theme from one colour holds 4.5:1 for every text and 3:1 for every part,
     if (!label || !color) throw Error(`Blue Clean dark vivid is missing the label or ${fill}`)
     const ratio = contrast(label, color)
     if (ratio < 4.5) failed.push(`Blue Clean dark vivid: the label on ${fill} ${ratio.toFixed(2)}`)
+  }
+  expect(failed).toEqual([])
+})
+
+test('all four harmonies, three vividness tones, and three sidebar styles hold WCAG 1.4.3 and 1.4.11 contrast in light and dark', () => {
+  const failed: string[] = []
+  const sample = ['#00857a', '#3f6dd7', '#c2452d', '#8a5a12', '#2e7d4f', '#b8326a']
+  for (const color of sample) {
+    for (const harmony of COLOR_HARMONIES) {
+      for (const sidebar of SIDEBAR_KINDS) {
+        const theme = colorTheme({ id: 'h', label: 'H', color, harmony, sidebar })
+        for (const preset of TONE_PRESETS) {
+          const tone = presetTone(preset)
+          for (const scheme of ['light', 'dark'] as const) {
+            const colors = tokensFor(theme, scheme, tone).colors as Record<string, string>
+            for (const [name, ratio, needs] of pairs(colors, sidebar)) {
+              if (!(ratio >= needs)) failed.push(`${color} ${harmony} ${sidebar} ${preset} ${scheme}: ${name} ${ratio.toFixed(2)}`)
+            }
+          }
+        }
+      }
+    }
   }
   expect(failed).toEqual([])
 })

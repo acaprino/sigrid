@@ -4,9 +4,10 @@
  * blocks of `styles/theme.css` carry `BASE_THEME` for the first paint before the app sets its chosen theme.
  */
 import { DENSITY_VARIABLES } from './density'
-import { DEFAULT_FONT, DISPLAY_FONT, FONTS, SYSTEM_FONT } from './theme-catalog'
-import type { FontDef, FontId, ThemeDef } from './theme-catalog'
-import { GLASS_VARIABLES, themeTokens, tokensFor } from './theme-engine'
+import { groundSurfacesFor } from './color-theme'
+import { DEFAULT_FONT, DISPLAY_FONT, FONTS, SYSTEM_FONT, isColorHarmony, isSidebarKind } from './theme-catalog'
+import type { ColorHarmony, FontDef, FontId, SidebarKind, Surfaces, ThemeDef } from './theme-catalog'
+import { GLASS_VARIABLES, fromHex, isAccentColor, themeTokens, tokensFor } from './theme-engine'
 import type { OwnTheme, ThemeScheme, ThemeTokens, ThemeTone } from './theme-engine'
 import { paletteTheme } from './palette'
 import type { PalettePick } from './palette'
@@ -23,12 +24,59 @@ export interface ThemePick {
   readonly tone?: ThemeTone | null
   /** The user's palette from one base colour: when present it replaces the theme and its own colours. */
   readonly palette?: PalettePick | null
+  /** Optional colour-wheel harmony override (`monochromatic`, `complementary`, `analogous`, `tetradic`). */
+  readonly harmony?: ColorHarmony | null
+  /** Optional sidebar surface style override (`tenue`, `piena`, `scura`). */
+  readonly sidebar?: SidebarKind | null
+  /** Optional surface tint override (`'neutral'` for pure grays or `#rrggbb` for a ground hue tint). */
+  readonly ground?: string | null
 }
 
-/** The tokens of a pick: the palette from one colour when there is one, otherwise the theme with its own colours. */
+function withLookInputs(def: ThemeDef, pick: Pick<ThemePick, 'harmony' | 'sidebar' | 'ground'>): ThemeDef {
+  let next = def
+  if (isColorHarmony(pick.harmony)) next = { ...next, harmony: pick.harmony }
+  if (isSidebarKind(pick.sidebar)) next = { ...next, sidebar: pick.sidebar }
+  if (pick.ground === 'neutral' || isAccentColor(pick.ground)) {
+    if (next.surfaces) {
+      const a = fromHex(next.surfaces.light.accent)
+      const built = groundSurfacesFor(a.h, a.C >= 0.02, pick.ground, {
+        light: { accent: next.surfaces.light.accent, fill: next.surfaces.light.fill },
+        dark: { accent: next.surfaces.dark.accent, fill: next.surfaces.dark.fill },
+      })
+      const keep = (src: Surfaces, dst: Surfaces): Surfaces => ({
+        ...dst,
+        ...(src.overlay !== undefined ? { overlay: src.overlay } : {}),
+        ...(src.popover !== undefined ? { popover: src.popover } : {}),
+        ...(src.input !== undefined ? { input: src.input } : {}),
+      })
+      next = { ...next, surfaces: { light: keep(next.surfaces.light, built.light), dark: keep(next.surfaces.dark, built.dark) } }
+    } else if (pick.ground === 'neutral') {
+      next = { ...next, chroma: 0, dark: { ...next.dark, tint: 'neutral' } }
+    } else {
+      const g = fromHex(pick.ground)
+      next = { ...next, hue: g.h, chroma: Math.min(g.C, 0.012), dark: { ...next.dark, tint: 'theme' } }
+    }
+  }
+  return next
+}
+
+/** Converges presets, palettes, saved overrides and look inputs (`harmony`, `sidebar`, `ground`) into `tokensFor`. */
 function tokensOf(pick: ThemePick): ThemeTokens {
-  // A palette replaces the theme's colours, not how the app draws its keys and its control borders, nor its material.
-  return pick.palette ? tokensFor({ ...paletteTheme(pick.palette), keys: pick.theme.keys, controls: pick.theme.controls, tabs: pick.theme.tabs, statusStrip: pick.theme.statusStrip, material: pick.theme.material }, pick.scheme, pick.tone) : themeTokens(pick.theme, pick.scheme, pick.own, pick.tone)
+  // A palette replaces the theme's colours, not how the app draws its keys, borders, corners or material.
+  if (pick.palette) {
+    const base: ThemeDef = {
+      ...paletteTheme(pick.palette),
+      shape: pick.theme.shape,
+      radii: pick.theme.radii,
+      keys: pick.theme.keys,
+      controls: pick.theme.controls,
+      tabs: pick.theme.tabs,
+      statusStrip: pick.theme.statusStrip,
+      material: pick.theme.material,
+    }
+    return tokensFor(withLookInputs(base, pick), pick.scheme, pick.tone)
+  }
+  return themeTokens(withLookInputs(pick.theme, pick), pick.scheme, pick.own, pick.tone)
 }
 
 /**
@@ -39,7 +87,7 @@ function tokensOf(pick: ThemePick): ThemeTokens {
 export const BASE_THEME: ThemeDef = { id: 'base', label: 'Base', hue: 0, chroma: 0, accent: [0, 0], sidebar: 'tenue', palette: 'mono', light: 'bright' }
 
 /** The root attributes that carry the theme, the font and the density: another document that shows part of the app copies them (`copyTheme`). */
-export const THEME_ATTRIBUTES = ['data-theme', 'data-scheme', 'data-sidebar', 'data-keys', 'data-controls', 'data-tabs', 'data-status-strip', 'data-material', 'data-float', 'data-font', 'data-font-heading', 'data-density'] as const
+export const THEME_ATTRIBUTES = ['data-theme', 'data-scheme', 'data-sidebar', 'data-harmony', 'data-keys', 'data-controls', 'data-tabs', 'data-status-strip', 'data-material', 'data-float', 'data-font', 'data-font-heading', 'data-density'] as const
 
 /** The attributes only a theme that asks for them writes (`ThemeDef.keys`, `controls`, `tabs`, `statusStrip`, `material`, and `data-float` with a stated `Surfaces.glass.float`): the next theme takes them away. */
 const ASKED_ATTRIBUTES = ['data-keys', 'data-controls', 'data-tabs', 'data-status-strip', 'data-material', 'data-float'] as const
@@ -122,7 +170,8 @@ function holdTransitions(el: HTMLElement): void {
 export function applyTheme(el: HTMLElement, pick: ThemePick): void {
   const t = tokensOf(pick)
   holdTransitions(el)
-  for (const [k, v] of Object.entries(themeVariables(pick))) el.style.setProperty(k, v)
+  for (const [k, v] of Object.entries(t.colors)) el.style.setProperty(`--color-${k}`, v)
+  for (const [k, v] of Object.entries(t.shape)) el.style.setProperty(k, v)
   el.setAttribute('data-theme', t.theme)
   el.setAttribute('data-scheme', t.scheme)
   for (const [k, v] of Object.entries(t.attributes)) el.setAttribute(k, v)
