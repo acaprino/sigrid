@@ -55,6 +55,12 @@ describe('isDockLayout', () => {
     expect(isDockLayout(withPopout, { components: COMPONENTS })).toBe(false)
     expect(isDockLayout(withPopout, { components: COMPONENTS, popout: true })).toBe(true)
   })
+
+  test('refuses a floating group where the dock has none', () => {
+    const withFloating = { ...layout(), floatingGroups: [{}] } as unknown as SerializedDockview
+    expect(isDockLayout(withFloating, { components: COMPONENTS })).toBe(true)
+    expect(isDockLayout(withFloating, { components: COMPONENTS, floating: false })).toBe(false)
+  })
 })
 
 describe('Dock', () => {
@@ -115,6 +121,23 @@ describe('Dock', () => {
     act(() => api!.getPanel('shell')!.api.close())
     unmount()
     expect(onLayoutChange).toHaveBeenCalledTimes(2)
+    expect(Object.keys((onLayoutChange.mock.lastCall![0] as SerializedDockview).panels).sort()).toEqual(['build', 'notes'])
+  })
+
+  test('still tells the layout after StrictMode pretends to take the dock away', async () => {
+    vi.useFakeTimers()
+    const onLayoutChange = vi.fn()
+    let api: DockviewApi | null = null
+    render(
+      <React.StrictMode>
+        <Dock components={COMPONENTS} defaultLayout={lay} onLayoutChange={onLayoutChange} layoutDelay={300} onReady={(ready) => (api = ready)} />
+      </React.StrictMode>,
+    )
+    await act(async () => {
+      api!.getPanel('log')!.api.close()
+      await vi.advanceTimersByTimeAsync(300)
+    })
+    expect(onLayoutChange).toHaveBeenCalledTimes(1)
     expect(Object.keys((onLayoutChange.mock.lastCall![0] as SerializedDockview).panels).sort()).toEqual(['build', 'notes'])
   })
 

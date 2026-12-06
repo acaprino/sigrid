@@ -20127,7 +20127,7 @@
       },
       {
        "name": "DockTab",
-       "doc": "The tab of a panel: its title (live), an icon or a colour, a count, and the close button (a middle press closes too).",
+       "doc": "The tab of a panel: its title (live), an icon or a colour, a count, and the close button (a middle press closes too). A tab whose panel comes on screen is brought into sight in its strip (a layout put back, a panel opened by a command).",
        "props": [
         {
          "name": "count",
@@ -20164,12 +20164,12 @@
       },
       {
        "name": "isDockLayout",
-       "call": "(value: unknown, options: { components: Readonly<Record<string, unknown>>; tabComponents?: Readonly<Record<string, unknown>> | undefined; popout?: boolean | undefined; }) => value is SerializedDockview",
-       "doc": "Whether a value is a layout the dock can put back: Dockview's serialized layout, with at least one panel, every panel drawn by a component the dock knows (`components`, and `tabComponents` for a tab of its own), and no window of its own unless the dock has them (`popout`). A saved layout from an older app, or from other data, is not one."
+       "call": "(value: unknown, options: DockLayoutOptions) => value is SerializedDockview",
+       "doc": "Whether a value is a layout the dock can put back: Dockview's serialized layout, with at least one panel, every panel drawn by a component the dock knows (`components`, and `tabComponents` for a tab of its own), no floating group where the dock has none (`floating: false`) and no window of its own unless the dock has them (`popout`). A saved layout from an older app, or from other data, is not one."
       },
       {
        "name": "restoreDockLayout",
-       "call": "(api: DockviewApi, value: unknown, options: { components: Readonly<Record<string, unknown>>; tabComponents?: Readonly<Record<string, unknown>> | undefined; popout?: boolean | undefined; }) => boolean",
+       "call": "(api: DockviewApi, value: unknown, options: DockLayoutOptions) => boolean",
        "doc": "Puts a layout back in a dock (`isDockLayout` first): `true` when it is in place with at least one panel. A layout that fails is cleared away, so the dock is empty and ready for a default layout."
       },
       {
@@ -20184,6 +20184,31 @@
       }
      ],
      "types": [
+      {
+       "name": "DockLayoutOptions",
+       "doc": "What a dock can put back: the components it draws with, and whether it has floating groups and windows of their own.",
+       "fields": [
+        {
+         "name": "components",
+         "type": "Readonly<Record<string, unknown>>",
+         "required": true
+        },
+        {
+         "name": "tabComponents",
+         "type": "Readonly<Record<string, unknown>>"
+        },
+        {
+         "name": "floating",
+         "type": "boolean",
+         "doc": "`false` where the dock has no floating groups (`disableFloatingGroups`)."
+        },
+        {
+         "name": "popout",
+         "type": "boolean",
+         "doc": "Whether the dock has windows of their own (a `popout` page)."
+        }
+       ]
+      },
       {
        "name": "DockTabParams",
        "doc": "What a panel's `params` may carry for its tab (`DockTab`): kept with the layout, as the rest of `params`.",

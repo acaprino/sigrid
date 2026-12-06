@@ -11,6 +11,7 @@ export {
   dockTabMenu,
   isDockLayout,
   restoreDockLayout,
+  type DockLayoutOptions,
   useDockPanelVisible,
   useDockTitle,
   type DockGroupAction,

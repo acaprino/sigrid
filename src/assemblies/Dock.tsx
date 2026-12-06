@@ -122,14 +122,25 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
+/** What a dock can put back: the components it draws with, and whether it has floating groups and windows of their own. */
+export type DockLayoutOptions = {
+  components: Readonly<Record<string, unknown>>
+  tabComponents?: Readonly<Record<string, unknown>> | undefined
+  /** `false` where the dock has no floating groups (`disableFloatingGroups`). */
+  floating?: boolean | undefined
+  /** Whether the dock has windows of their own (a `popout` page). */
+  popout?: boolean | undefined
+}
+
 /**
  * Whether a value is a layout the dock can put back: Dockview's serialized layout, with at least one panel, every
- * panel drawn by a component the dock knows (`components`, and `tabComponents` for a tab of its own), and no window of
- * its own unless the dock has them (`popout`). A saved layout from an older app, or from other data, is not one.
+ * panel drawn by a component the dock knows (`components`, and `tabComponents` for a tab of its own), no floating
+ * group where the dock has none (`floating: false`) and no window of its own unless the dock has them (`popout`). A
+ * saved layout from an older app, or from other data, is not one.
  */
 export function isDockLayout(
   value: unknown,
-  options: { components: Readonly<Record<string, unknown>>; tabComponents?: Readonly<Record<string, unknown>> | undefined; popout?: boolean | undefined },
+  options: DockLayoutOptions,
 ): value is SerializedDockview {
   if (!isRecord(value) || !isRecord(value.grid) || !isRecord(value.grid.root) || !isRecord(value.panels)) return false
   const panels = Object.values(value.panels)
@@ -141,6 +152,7 @@ export function isDockLayout(
     if (tab !== undefined && tab !== DEFAULT_TAB && (typeof tab !== 'string' || !options.tabComponents || !own(options.tabComponents, tab))) return false
   }
   if (!options.popout && Array.isArray(value.popoutGroups) && value.popoutGroups.length > 0) return false
+  if (options.floating === false && Array.isArray(value.floatingGroups) && value.floatingGroups.length > 0) return false
   return true
 }
 
@@ -148,11 +160,7 @@ export function isDockLayout(
  * Puts a layout back in a dock (`isDockLayout` first): `true` when it is in place with at least one panel. A layout
  * that fails is cleared away, so the dock is empty and ready for a default layout.
  */
-export function restoreDockLayout(
-  api: DockviewApi,
-  value: unknown,
-  options: { components: Readonly<Record<string, unknown>>; tabComponents?: Readonly<Record<string, unknown>> | undefined; popout?: boolean | undefined },
-): boolean {
+export function restoreDockLayout(api: DockviewApi, value: unknown, options: DockLayoutOptions): boolean {
   if (!isDockLayout(value, options)) return false
   try {
     api.fromJSON(value)
@@ -326,16 +334,23 @@ export type DockTabProps = IDockviewPanelHeaderProps & {
 export function DockTab({ api, params, tabLocation, count, countLabel, icon, color, closable: closableProp }: DockTabProps) {
   const words = useWords().dock
   const title = useDockTitle(api)
-  const own = (params ?? {}) as DockTabParams
-  const shownIcon = icon ?? own.icon
-  const shownColor = color ?? own.color
-  const canClose = (closableProp ?? own.closable) !== false
+  const tabParams = (params ?? {}) as DockTabParams
+  const shownIcon = icon ?? tabParams.icon
+  const shownColor = color ?? tabParams.color
+  const canClose = (closableProp ?? tabParams.closable) !== false
   const middle = React.useRef(false)
   const root = React.useRef<HTMLDivElement>(null)
   React.useEffect(() => {
     if (tabLocation !== 'header') return
+    // Only the strip scrolls: never the page around the dock.
     const reveal = () => {
-      if (api.isVisible) root.current?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+      const tab = root.current?.closest<HTMLElement>('.dv-tab')
+      const strip = tab?.closest<HTMLElement>('.dv-tabs-container')
+      if (!api.isVisible || !tab || !strip) return
+      const start = tab.offsetLeft - strip.offsetLeft
+      const end = start + tab.offsetWidth
+      if (start < strip.scrollLeft) strip.scrollLeft = start
+      else if (end > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = end - strip.clientWidth
     }
     reveal()
     const subscription = api.onDidVisibilityChange(reveal)
@@ -431,35 +446,39 @@ export function Dock({
   }, [])
 
   // What the callbacks read when they run: the latest props, never the ones of the first render.
-  const latest = React.useRef({ onReady, layout, defaultLayout, onLayoutChange, layoutDelay, components, tabComponents, popout, words })
-  latest.current = { onReady, layout, defaultLayout, onLayoutChange, layoutDelay, components, tabComponents, popout, words }
+  const floating = rest.disableFloatingGroups !== true
+  const latest = React.useRef({ onReady, layout, defaultLayout, onLayoutChange, layoutDelay, components, tabComponents, floating, popout, words })
+  latest.current = { onReady, layout, defaultLayout, onLayoutChange, layoutDelay, components, tabComponents, floating, popout, words }
 
-  // The layout told once it settles; a change not yet told is told when the dock goes away.
-  const watch = React.useRef<{ api: DockviewApi; dispose: () => void; flush: () => void } | null>(null)
-  React.useEffect(
-    () => () => {
-      watch.current?.flush()
-      watch.current?.dispose()
-      watch.current = null
-    },
-    [],
-  )
+  // The api, once the dock is made. Dockview keeps its instance when React only pretends to take the dock away
+  // (StrictMode, a hidden Activity) and calls `onReady` once: what listens to it lives in an effect on the api, which
+  // is set up again after such a pretend.
+  const [api, setApi] = React.useState<DockviewApi | null>(null)
+  // What was last told (or put in place): the app is told a layout only where it differs.
+  const told = React.useRef<string | null>(null)
 
   const ready = React.useCallback((event: { api: DockviewApi }) => {
-    const { api } = event
+    const { api: made } = event
     const now = latest.current
-    watch.current?.dispose()
-    const restored = now.layout !== undefined && restoreDockLayout(api, now.layout, { components: now.components, tabComponents: now.tabComponents, popout: now.popout !== undefined })
-    if (!restored) now.defaultLayout?.(api)
-    // What was last told (or put in place): a dock that goes away tells its layout only where it differs.
-    let told = JSON.stringify(api.toJSON())
+    const restored =
+      now.layout !== undefined &&
+      restoreDockLayout(made, now.layout, { components: now.components, tabComponents: now.tabComponents, floating: now.floating, popout: now.popout !== undefined })
+    if (!restored) now.defaultLayout?.(made)
+    told.current = JSON.stringify(made.toJSON())
+    setApi(made)
+    now.onReady?.(made)
+  }, [])
+
+  // The layout told once it stays still; a change not yet told is told when the dock goes away.
+  React.useEffect(() => {
+    if (!api) return
     let timer: ReturnType<typeof setTimeout> | undefined
     const tell = () => {
       timer = undefined
       const layout = api.toJSON()
       const text = JSON.stringify(layout)
-      if (text === told) return
-      told = text
+      if (text === told.current) return
+      told.current = text
       latest.current.onLayoutChange?.(layout)
     }
     // Dockview tells a change of the layout in a microtask after it; the app is told once it stays still.
@@ -468,27 +487,17 @@ export function Dock({
       if (timer !== undefined) clearTimeout(timer)
       timer = setTimeout(tell, latest.current.layoutDelay)
     })
-    watch.current = {
-      api,
-      dispose: () => {
-        if (timer !== undefined) clearTimeout(timer)
-        timer = undefined
-        subscription.dispose()
-      },
-      // When the dock goes away: a change still waiting, or one Dockview has not told yet, is told now.
-      flush: () => {
-        if (timer !== undefined) clearTimeout(timer)
-        if (!latest.current.onLayoutChange) return
-        try {
-          tell()
-        } catch {
-          // The dock is already taken apart: the last change is lost, as a change made while closing.
-          timer = undefined
-        }
-      },
+    return () => {
+      subscription.dispose()
+      if (timer !== undefined) clearTimeout(timer)
+      if (!latest.current.onLayoutChange) return
+      try {
+        tell()
+      } catch {
+        // The dock is already taken apart: the last change is lost, as a change made while closing.
+      }
     }
-    now.onReady?.(api)
-  }, [])
+  }, [api])
 
   const theme = React.useMemo<DockviewTheme>(
     () => ({
