@@ -58,7 +58,7 @@ import { DialogClose, DialogContent, DialogRoot, DialogTitle, DialogTrigger } fr
 import { Grid, Picture } from '../src/primitives'
 import { SearchableSelect } from '../src/components'
 import { ArticleSample } from './reading'
-import { Workspaces } from './workspace'
+import { Docks } from './dock'
 import { HoverFollow, PopoverAnchor, type DialogWidth, type SheetWidth } from '../src/primitives'
 import { APP_SHELL_STEPS, ContentSplit, SplitPane } from '../src/layout'
 import { VirtualList } from '../src/virtual'
@@ -5203,7 +5203,7 @@ function ShowcaseShell({
     schedule: <Schedules animated={animated} />,
     'rich-text': <RichTexts />,
     graph: <Graphs />,
-    workspace: <Workspaces animated={animated} />,
+    dock: <Docks animated={animated} />,
     terminal: <Terminals />,
     code: <CodeViews />,
     'motion-navigation': <MotionNavigation animated={animated} />,

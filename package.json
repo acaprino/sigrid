@@ -58,6 +58,10 @@
       "types": "./dist/terminal.d.ts",
       "import": "./dist/terminal.js"
     },
+    "./dock": {
+      "types": "./dist/dock.d.ts",
+      "import": "./dist/dock.js"
+    },
     "./code": {
       "types": "./dist/code.d.ts",
       "import": "./dist/code.js"
@@ -185,6 +189,7 @@
     "@xyflow/react": "13.0.2",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
+    "dockview-react": "8.11.1",
     "motion": "14.6.0",
     "playwright-core": "1.65.2",
     "recharts": "3.11.2",

@@ -10,7 +10,7 @@ Sigrid is the UI system shared by a suite of React apps, ADHD first, in four lev
 3. **Assemblies** (`@acaprino/sigrid/assemblies`). Components that do a whole function together, with a state of
    their own: the command palette, a conversation and its field, a deck decided one card at a time, a tree, the
    attachments and their viewer, the look settings. Those that rest on a library an app may not need have entries of
-   their own (`/table`, `/virtual`, `/reorder`, `/rich-text`, `/graph`, `/terminal`, `/code`, `/chart`), so an app loads only what it uses.
+   their own (`/table`, `/virtual`, `/reorder`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/chart`), so an app loads only what it uses.
 4. **Applications, as examples** (`agents/examples`, and the showcase). Whole apps made of the three levels above and
    nothing else: a to-do app, a mail client, a workspace, a screen that fits. They are there to start from and to
    read; no app is part of the package's code.
@@ -502,58 +502,63 @@ const byPath = (node: TreeNode, query: string) => node.id.includes(query.trim())
 <Tree aria-label="Files" nodes={FILES} query={query} onQueryChange={setQuery} match={byPath} />
 ```
 
-## A workspace of panes and tabs
+## A dock of panels
 
-`Workspace` is a tiling area: panes in a split tree, each pane a group of tabs, the person making the layout (a terminal
-beside the code, the code over a log). It is controlled. The app keeps the tree, plain data it can save as JSON and
-restore, and is told of every change with `onChange(tree)`; what is in a tab is the app's, drawn by `renderTab(tab, state)`.
-
-```ts
-type WorkspaceTab = { id: string; title: string; icon?: IconName; closable?: boolean }   // closable: yes unless false
-type WorkspaceTabs = { kind: 'tabs'; id: string; tabs: WorkspaceTab[]; activeId: string | null }
-type WorkspaceSplit = { kind: 'split'; direction: 'horizontal' | 'vertical'; weights: number[]; children: WorkspaceNode[] }
-type WorkspaceNode = WorkspaceTabs | WorkspaceSplit   // `horizontal`: children side by side; `vertical`: one under the other
-```
+`Dock` (`@acaprino/sigrid/dock`) is a dock of panels the person lays out: groups of tabs they split, move, float, fill the
+dock with and close. The docking is [Dockview](https://dockview.dev)'s, whole and as it is; the look and the words are the
+toolkit's. It has its own entry, so an app without a dock does not load Dockview, and it puts Dockview's stylesheet and its
+own look of it in the page: the app imports no CSS. Dockview's types an app writes its panels with (`DockviewApi`,
+`IDockviewPanelProps`, `IDockviewPanelHeaderProps`, `SerializedDockview`, ...) come from the same entry.
 
 ```tsx
-const [tree, setTree] = useState<WorkspaceNode>(restored ?? emptyWorkspace())
+import { Dock, DockTab, useDockPanelVisible, type DockviewApi, type IDockviewPanelProps } from '@acaprino/sigrid/dock'
 
-<Workspace tree={tree} onChange={setTree} label="Terminals"
-  renderTab={(tab, { visible }) => <Terminal id={tab.id} fit={visible} />}
-  onAddTab={(groupId) => setTree((t) => addWorkspaceTab(t, groupId, { id: nextId(), title: 'Shell', icon: 'terminal' }))} />
+function Shell({ api }: IDockviewPanelProps) {
+  const visible = useDockPanelVisible(api)        // a terminal fits itself when it comes on screen
+  return <Terminal id={api.id} fit={visible} />
+}
+const COMPONENTS = { shell: Shell }                // kept outside the render: Dockview reads it by name
+
+function lay(api: DockviewApi) {
+  api.addPanel({ id: 'build', title: 'Build', component: 'shell', params: { icon: 'terminal' } })
+  api.addPanel({ id: 'log', title: 'Log', component: 'shell', params: { icon: 'code', closable: false },
+    position: { referencePanel: 'build', direction: 'below' } })
+}
+
+<Dock label="Terminals" components={COMPONENTS} defaultLayout={lay}
+  layout={saved} onLayoutChange={(layout) => save(layout)} onReady={(api) => (dock.current = api)} />
 ```
 
-- Nothing in a tab is lost by moving things: the content of every tab is drawn once, in one flat list keyed by the tab,
-  and placed over the box of its pane. A tab dragged to another pane, a pane divided or closed around it keeps its
-  content mounted (a terminal keeps running, a page keeps its state). Tabs that are not shown stay mounted, hidden;
-  `keepMounted="active"` draws only the shown tab of each pane. The panes are laid out by percent from the weights, with no
-  measuring (only a drag of a divider measures); the content is as tall as its pane under a bar of one control's height.
-- A divider is a window splitter like `SplitPane`'s: one Tab stop, `role="separator"` with the share of its first
-  neighbour in `aria-valuenow`; the pointer moves it (the pane follows, the app is told once, when the pointer is let go),
-  the arrows 16px (Shift, 64px), Home and End take it to the least each neighbour keeps (`minSize`, 160 by 120px), a double
-  press shares the two alike. The arrows follow the panes in a language written from the right.
-- A tab is chosen with a press or the arrows (the strip is `Tabs`: one Tab stop, Home and End, and a strip longer than its
-  pane scrolls and brings the chosen tab into sight). It closes with its ×, Delete or a middle press; with `onCloseTab` the
-  app is asked instead (to confirm, and then closes with `closeWorkspaceTab`). It is put in order or in another pane by hand:
-  a drag shows where it will go (a mark in a strip for that place, the middle of a pane to join it, a side of a pane to divide
-  it there, with a box that says which; Escape drops it), and the same is done without a pointer: Shift+←/→ puts it earlier or
-  later, Alt+Shift+arrow divides its pane that way (the only tab of a pane joins the pane there), and the tab's menu, the
-  right button or the Menu key, lists these with Close (`tabMenu` adds the app's own entries first); a polite status says where
-  the tab went. A finger scrolls the strip and does not drag: the menu is its way.
-- The pane the person works in is the focused one (`focusedId`, `onFocusedChange`, or kept by the area), and `renderTab` is told
-  (`state.focused`, and `state.visible` for a terminal that fits itself when it comes on screen). With `onMaximizedChange` each bar
-  has a button that fills the area with its pane (`maximizedId`); the others stay mounted. A pane with no tab shows `empty`.
-  The area has no way to fold itself for a phone: the app shows one pane at a time with `maximizedId`.
-- The tree is always normal (`normalizeWorkspace`, which also repairs saved data): no group is empty unless it is the only one, no
-  split has one child or a child that divides the same way, weights are positive, each group names a tab it has. The operations
-  are pure functions that give a new tree, or the very same one when nothing changes, so an app can drive the tree with its own
-  model: `addWorkspaceTab`, `activateWorkspaceTab`, `closeWorkspaceTab`, `moveWorkspaceTab(tree, tabId, drop)` (`drop` is
-  `{ groupId, index? }` for a slot of a strip or `{ groupId, edge: 'start' | 'end' | 'top' | 'bottom', newId }` to divide
-  a pane), `splitWorkspaceGroup(tree, groupId, edge, group)` (a new group beside a pane: «split with a new terminal»),
-  `resizeWorkspace(tree, path, weights)` and `shiftWorkspaceWeights` (a line moved by px, with minimums), and for reading
-  `workspaceGroups`, `findWorkspaceGroup`, `findWorkspaceTab`, `workspaceNodeAt`, `layoutWorkspace` (the boxes and the dividers
-  in fractions), `workspaceNeighbor` (the pane beside a pane, for a key that moves the focus to it), `workspaceMinimum` and
-  `workspaceZone`. `start` and `end` follow the line of reading; `top` and `bottom` do not.
+- Panels are Dockview's: `components` names what draws each panel, `api.addPanel` opens one (`position` beside, below or
+  `within` another panel or group, `floating` for a floating group), `api.getPanel(id)?.api.close()` closes it. A panel's
+  content is drawn once and keeps its state when its tab is moved, its group is floated or filled, or a group is split around
+  it. `useDockPanelVisible(api)` says whether it is on screen (a hidden tab, a group behind a filled one), for work that should
+  pause there; `useDockTitle(api)` reads its title live.
+- The tab is `DockTab`: the title, an icon (`params.icon`) or a person's colour as a dot (`params.color`), the close button
+  (none with `params.closable: false`) and a middle press that closes. A count after the title is the app's: a tab of its own
+  around `DockTab` gives it (`count`, `countLabel`), as `tabComponents` for some panels or `defaultTabComponent` for all.
+- A group's bar has buttons (`groupActions`, `['float', 'maximize', 'popout']` when absent, `'close'` to add the group's
+  close): float the group out of the grid, put a floating group back in the layout, fill the dock with the group (where
+  there is more than one) and put it back, open it in a window of its own. A tab's menu (right button, Menu key) closes it,
+  the others or all, fills, floats and opens it in a window; `getTabContextMenuItems` replaces the menu, and `dockTabMenu`
+  gives the toolkit's to an app that adds its own entries to it.
+- The layout is the app's to keep. `layout` is put back when the dock is made, after a check (`isDockLayout`: Dockview's
+  serialized layout, at least one panel, every panel drawn by a known component, no window of its own unless the dock has
+  them); a layout that does not pass, or that fails, gives way to `defaultLayout`. `onLayoutChange(layout)` is told once the
+  layout stays still for `layoutDelay` ms (400), and when the dock goes away with a change not yet told. `restoreDockLayout`
+  does the same check and putting back for an app's own «Reset layout» or «Load layout».
+- Dragging works by pointer events (`dndStrategy="pointer"`): a desktop webview (Tauri on Windows) does not intercept them.
+  `dndStrategy="html5"` takes drops from outside the dock. Floating groups stay in the window
+  (`floatingGroupBounds="boundedWithinViewport"`); `disableFloatingGroups` turns them off. A window of its own needs a blank
+  page of the app to open in: its address is `popout`, and without it the dock offers no such window.
+- The look is a theme of Dockview whose variables are the toolkit's tokens: the ground, the lines, the accent of the group the
+  keys go to, the menus as `DropdownMenu`'s, the corners of the theme's shape (square under `square`), the strip as tall as a
+  control of the density. The tabs slide as one is dragged where motion is on (`animated`, `MotionProvider`). `gap` puts room
+  between the groups. What it says (the buttons, the menu, the announcements a screen reader hears after a change) is
+  `useWords().dock`.
+- Everything else Dockview has passes through: `onDidDrop`, `onWillDrop`, `singleTabMode`, `locked`, `disableDnd`,
+  `hideBorders`, `defaultHeaderPosition`, groups of tabs (in the toolkit's eighteen colours), and the whole `DockviewApi` from
+  `onReady`.
 
 `ContextMenu` is a menu on any element, opened with the right button, the Menu key or Shift+F10 (a text field keeps the
 system's own menu). It wraps what it is for without a box of its own; the entries are data (an action with its `icon`,
@@ -959,7 +964,7 @@ list below goes by what a part is for, and names parts of every level):
   `DrawerButton`, `NavList`/`NavItem`, `Panel`, `ContentSplit`, `SplitPane`.
 - `/assemblies`: `CommandPalette`, `CommandsProvider` and `KeyHints`, `useSchemeCommands`, `AuthForm`, `Wizard`,
   `Lightbox`, `Chat`, `Conversation`,
-  `PromptInput`, `LinesComposer`, `AgentSteering`, `AudioPlayer`, `Transcript`, `Dictation` and `useDictation`, `SwipeDeck`, `Tree`, `Workspace` and its tree operations, `AttachmentsSection`, `AttachmentViewer`, the look settings, `ThemeGallery`,
+  `PromptInput`, `LinesComposer`, `AgentSteering`, `AudioPlayer`, `Transcript`, `Dictation` and `useDictation`, `SwipeDeck`, `Tree`, `AttachmentsSection`, `AttachmentViewer`, the look settings, `ThemeGallery`,
   `ColorMatch`.
 
 What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Textarea`,
@@ -1229,6 +1234,10 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
     - The entry needs React 19: React Flow's compiled code takes `react/compiler-runtime` from the app, as every
       entry of `dist` takes `react` (each is an ES module with no `require`).
 
+  - `./dock`: `Dock`, on Dockview, with `DockTab`, `DockGroupActions`, `dockTabMenu`, `isDockLayout`,
+    `restoreDockLayout`, `useDockPanelVisible`, `useDockTitle` and the types of Dockview an app writes its panels with
+    (see «A dock of panels»). Dockview's stylesheet and the toolkit's look of it are carried by the part: no CSS to import.
+
   - `./terminal`: `Terminal`, on xterm.js (and its fit addon), and `OverviewStrip`, the lines of a terminal in miniature.
     xterm's own stylesheet is carried by the part and put in the page once, so the app imports no CSS. The colours are
     read from the tokens as they resolve where the terminal is (xterm cannot take `var()`): the ground (`paper`), the
@@ -1361,6 +1370,8 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
       ...(part.holds ? { open: open.includes(part.id), hiddenCount: open.includes(part.id) ? undefined : part.holds } : {}),
       group: part.parent && open.includes(part.parent) ? part.parent : undefined }))}
     edges={calls.map((call) => ({ id: call.id, from: call.from, to: call.to, points: layout.edges[call.id], path: flow.has(call.id) }))} />
+  // The dock of panels (no CSS to import: the dock brings Dockview's)
+  import { Dock, DockTab, type DockviewApi, type IDockviewPanelProps } from '@acaprino/sigrid/dock'
   // The terminal and the code view (no CSS to import: the terminal brings xterm's)
   import { Terminal, OverviewStrip, textExtent, type TerminalHandle, type TerminalBufferView } from '@acaprino/sigrid/terminal'
   import { CodeView } from '@acaprino/sigrid/code'
@@ -1402,7 +1413,7 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   and settings, the menu entries, the actions of a mail, calendar or editing screen (`mail`, `reply`, `archive`,
   `bold`, `undo`, `attach`, `windowMinimize`…), the rows of a tree of files (`folder`, `folderOpen`, `file`), the parts
   of a project and of a system (`code`, `branch`, `package`, `layers`, `graph`, `gateway`, `device`, `key`, `globe`,
-  with `external` for what leaves the app), the parts of a workspace (`terminal` for a shell, `split` for a pane divided
+  with `external` for what leaves the app), the parts of a dock (`terminal` for a shell, `split` for a group divided
   in two and the action that divides one, `sliders` for the settings of one thing, as `settings` is the app's) and the four tones of a message (`info`, `check`, `alert`, and `error`,
   the circle with an X of every failure). `globe` says what a thing is (the web, a site, a browser); `external` says
   what a press does (it opens a page outside the app), so it goes on a button, a row or a menu entry, not on a thing
