@@ -26,6 +26,17 @@ export type MenubarProps = {
   menus: readonly MenubarMenu[]
   /** Animate each popup with the shared popup entrance. */
   animated?: boolean | undefined
+  /**
+   * `buttons` (the default): each menu is a small ghost button. `flush`: the menus of a classic desktop program, each
+   * as tall as the bar it sits in, side by side with no gap and no corner, and its popup hangs from the bar's edge.
+   */
+  variant?: "buttons" | "flush" | undefined
+  /**
+   * The keys a desktop program gives its menus: F10, or Alt pressed and let go alone, takes the focus to the bar, and
+   * the same key (or Escape with no menu open) gives it back to where it was. Off by default: a page in a browser tab
+   * leaves Alt and F10 to the browser.
+   */
+  windowKeys?: boolean | undefined
   className?: string | undefined
 }
 
@@ -70,14 +81,93 @@ function MenuPopup({ focusFirst, ...props }: React.ComponentProps<typeof Dropdow
   )
 }
 
+/**
+ * The popup of a flush bar, and of a submenu opened from it: a sheet of the bar's own paper, square, with rows that
+ * reach its edges, raised by its shadow alone (R4). It reads as the bar let down, not as a card laid over the page.
+ */
+export const MENUBAR_FLUSH_POPUP = 'gap-0 rounded-none! bg-paper p-0 py-1 text-ink [&_[data-slot=dropdown-menu-separator]]:mx-0 [&_[data-slot=dropdown-menu-separator]]:my-1 [&_[role^=menuitem]]:rounded-none'
+
+const MenubarVariantContext = React.createContext<'buttons' | 'flush'>('buttons')
+/** The variant of the menu bar whose menu this is: for the rows of a menu that open a popup of their own. */
+export function useMenubarVariant(): 'buttons' | 'flush' {
+  return React.useContext(MenubarVariantContext)
+}
+
+const FLUSH_TRIGGER = 'inline-flex shrink-0 cursor-default items-center gap-1.5 self-stretch px-2.5 text-sm text-ink-soft outline-hidden select-none hover:bg-ink/6 hover:text-ink focus-visible:bg-ink/6 focus-visible:text-ink data-[disabled]:opacity-50 data-[state=open]:bg-selected data-[state=open]:text-selected-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11 [&_svg]:size-4'
+
+/** F10, or Alt alone, moves the focus into the bar and back; Escape with no menu open gives it back too. */
+function useWindowKeys(on: boolean, bar: React.RefObject<HTMLDivElement | null>, firstTrigger: () => HTMLElement | undefined, menuOpen: boolean) {
+  const open = React.useRef(menuOpen)
+  open.current = menuOpen
+  const first = React.useRef(firstTrigger)
+  first.current = firstTrigger
+  React.useEffect(() => {
+    const root = bar.current
+    const view = root?.ownerDocument.defaultView
+    if (!on || !root || !view) return
+    const doc = root.ownerDocument
+    // Alt counts as pressed alone until another key or a press of the pointer.
+    let altAlone = false
+    let back: HTMLElement | null = null
+    const inBar = () => root.contains(doc.activeElement)
+    const toggle = () => {
+      if (inBar()) {
+        const target = back
+        back = null
+        if (target?.isConnected) target.focus()
+        else if (doc.activeElement instanceof HTMLElement) doc.activeElement.blur()
+        return
+      }
+      const trigger = first.current()
+      if (!trigger) return
+      back = doc.activeElement instanceof HTMLElement && doc.activeElement !== doc.body ? doc.activeElement : null
+      trigger.focus()
+    }
+    const down = (event: KeyboardEvent) => {
+      if (event.key === 'Alt') {
+        altAlone = !event.repeat || altAlone
+        return
+      }
+      altAlone = false
+      const plain = !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey
+      if (event.key === 'F10' && plain) {
+        event.preventDefault()
+        toggle()
+      } else if (event.key === 'Escape' && inBar() && !open.current) toggle()
+    }
+    const up = (event: KeyboardEvent) => {
+      if (event.key !== 'Alt' || !altAlone) return
+      altAlone = false
+      event.preventDefault()
+      toggle()
+    }
+    const reset = () => {
+      altAlone = false
+    }
+    view.addEventListener('keydown', down)
+    view.addEventListener('keyup', up)
+    view.addEventListener('pointerdown', reset)
+    view.addEventListener('blur', reset)
+    return () => {
+      view.removeEventListener('keydown', down)
+      view.removeEventListener('keyup', up)
+      view.removeEventListener('pointerdown', reset)
+      view.removeEventListener('blur', reset)
+    }
+  }, [on, bar])
+}
+
 /** Persistent desktop menus with one Tab stop. Arrows move across the bar or switch the open menu. */
-export function Menubar({ 'aria-label': label, menus, animated, className }: MenubarProps) {
+export function Menubar({ 'aria-label': label, menus, animated, variant = 'buttons', windowKeys = false, className }: MenubarProps) {
   const bar = React.useRef<HTMLDivElement>(null)
   const triggers = React.useRef(new Map<string, HTMLButtonElement>())
   const [focused, setFocused] = React.useState<string>()
   const [open, setOpen] = React.useState<OpenMenu | null>(null)
   const openId = menus.some((menu) => menu.id === open?.id && !menu.disabled) ? open?.id : undefined
   const tabStop = openId ?? (menus.some((menu) => menu.id === focused) ? focused : menus[0]?.id)
+
+  const flush = variant === 'flush'
+  useWindowKeys(windowKeys, bar, () => (tabStop === undefined ? undefined : triggers.current.get(tabStop)), openId !== undefined)
 
   function closeMenu(id: string) {
     setOpen((current) => current?.id === id ? null : current)
@@ -122,7 +212,7 @@ export function Menubar({ 'aria-label': label, menus, animated, className }: Men
   }
 
   return (
-    <div ref={bar} role="menubar" aria-label={label} data-slot="menubar" className={cn('flex min-w-0 flex-wrap items-center gap-1', className)}>
+    <div ref={bar} role="menubar" aria-label={label} data-slot="menubar" data-variant={variant} className={cn('flex min-w-0', flush ? 'items-stretch self-stretch' : 'flex-wrap items-center gap-1', className)}>
       {menus.map((menu) => (
         <DropdownMenu key={menu.id} open={openId === menu.id} loopFocus onOpenChange={(next) => {
           if (next && !menu.disabled) {
@@ -148,12 +238,12 @@ export function Menubar({ 'aria-label': label, menus, animated, className }: Men
                 setOpen({ id: menu.id })
               }
             }}
-            className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'cursor-default data-[state=open]:bg-selected data-[state=open]:text-selected-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11')}
+            className={flush ? FLUSH_TRIGGER : cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'cursor-default data-[state=open]:bg-selected data-[state=open]:text-selected-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11')}
           >
             {menu.icon === undefined ? null : <Icon name={menu.icon} />}
             {menu.label}
           </DropdownMenuTrigger>
-          <MenuPopup animated={animated} focusFirst={openId === menu.id && open?.highlightFirst === true} onKeyDownCapture={(event) => {
+          <MenuPopup animated={animated} {...(flush ? { sideOffset: 0, className: MENUBAR_FLUSH_POPUP } : {})} focusFirst={openId === menu.id && open?.highlightFirst === true} onKeyDownCapture={(event) => {
             if (event.key === 'Tab' && !event.defaultPrevented) {
               event.stopPropagation()
               const trigger = triggers.current.get(menu.id)
@@ -166,7 +256,7 @@ export function Menubar({ 'aria-label': label, menus, animated, className }: Men
               closeMenu(menu.id)
             } else if (event.currentTarget.contains(event.target as Node)) moveBetweenMenus(event, menu.id, true)
           }}>
-            {menu.items}
+            <MenubarVariantContext.Provider value={variant}>{menu.items}</MenubarVariantContext.Provider>
           </MenuPopup>
         </DropdownMenu>
       ))}

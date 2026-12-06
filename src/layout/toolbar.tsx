@@ -221,6 +221,11 @@ export type ToolbarButtonProps = Omit<React.ComponentProps<"button">, "aria-labe
   pressed?: boolean | undefined
   /** With an icon and a word: the word stays on a narrow bar too (by default it gives way under 448px). */
   keepWord?: boolean | undefined
+  /**
+   * `stacked`: the icon over its word, at the label's size, as the labelled toolbar of a classic desktop program. The
+   * key is in the hint, not beside the word. `inline` (the default): the icon beside the word.
+   */
+  layout?: "inline" | "stacked" | undefined
   /** The hint fades in (off by default, never with prefers-reduced-motion). */
   animated?: boolean | undefined
   /**
@@ -244,17 +249,21 @@ const NARROW_GONE = "@max-md/toolbar:hidden group-data-[tight]/toolbar:hidden"
 // control borders would replace it (one attribute heavier than that rule, which sits in `:where()`).
 const QUIET = "text-ink-mute hover:text-ink [[data-controls=strong]_&]:border-line"
 
-function ToolbarButton({ label, icon, shortcut, variant = "ghost", pressed, keepWord = false, animated, absent = false, disabled, onClick, className, children, type = "button", ref, ...props }: ToolbarButtonProps) {
+// The icon over the word: as tall as two lines need, at least 56px wide so short and long words keep one rhythm.
+const STACKED = "h-auto min-w-14 flex-col gap-0.5 px-2 py-1 text-2xs font-normal [&_svg]:size-[1.125rem]"
+
+function ToolbarButton({ label, icon, shortcut, variant = "ghost", pressed, keepWord = false, layout = "inline", animated, absent = false, disabled, onClick, className, children, type = "button", ref, ...props }: ToolbarButtonProps) {
   const small = React.useContext(ToolbarSizeContext) === "sm"
   const iconOnly = isEmptyNode(children)
+  const stacked = layout === "stacked" && !iconOnly
   // Beside a word the key is plain text in the button's own colour, a step quieter (R5).
-  const key = shortcut && !iconOnly ? <span data-slot="toolbar-button-shortcut" className={cn("text-2xs font-medium opacity-70", KEY_CAP)}>{shortcut}</span> : null
-  const look = cn(buttonVariants({ variant: variant === "quiet" ? "outline" : variant, size: iconOnly ? (small ? "icon-xs" : "icon-sm") : small ? "xs" : "sm" }), variant === "quiet" && QUIET, ITEM, className)
+  const key = shortcut && !iconOnly && !stacked ? <span data-slot="toolbar-button-shortcut" className={cn("text-2xs font-medium opacity-70", KEY_CAP)}>{shortcut}</span> : null
+  const look = cn(buttonVariants({ variant: variant === "quiet" ? "outline" : variant, size: iconOnly ? (small ? "icon-xs" : "icon-sm") : small ? "xs" : "sm" }), variant === "quiet" && QUIET, ITEM, stacked && STACKED, className)
   const body = (
     <>
       {icon}
       {iconOnly ? null : icon && !keepWord ? (
-        <span data-slot="toolbar-button-word" className={cn("flex min-w-0 flex-1 items-center gap-2", NARROW_GONE)}>
+        <span data-slot="toolbar-button-word" className={cn("flex min-w-0 items-center gap-2", stacked ? "justify-center" : "flex-1", NARROW_GONE)}>
           {children}
           {key}
         </span>
@@ -294,7 +303,7 @@ function ToolbarButton({ label, icon, shortcut, variant = "ghost", pressed, keep
       {body}
     </button>
   )
-  if (!iconOnly) return button
+  if (!iconOnly && !(stacked && shortcut)) return button
   return (
     <Tooltip label={label} shortcut={shortcut} animated={animated}>
       {button}
@@ -400,6 +409,7 @@ function ToolbarTab({ value, icon, disabled, className, children }: ToolbarTabPr
   return (
     <button
       data-slot="toolbar-tab"
+      data-layout={tabs?.layout === "stacked" ? "stacked" : undefined}
       data-toolbar-nav=""
       data-disabled={disabled ? "" : undefined}
       tabIndex={-1}

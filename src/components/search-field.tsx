@@ -46,7 +46,7 @@ function SearchField({ value, onValueChange, clearLabel, variant = "outline", cl
         value={value}
         onChange={(event) => onValueChange(event.target.value)}
         // design-check-ignore-next-line dimension-value: the icon's 16px and its 8px gap after the field's own side padding
-        className={cn("pe-(--control-md) ps-[calc(var(--pad-sm)_+_1.5rem)] [&::-webkit-search-cancel-button]:appearance-none", variant === "quiet" && FIELD_QUIET)}
+        className={cn("pe-(--control-md) ps-[calc(var(--pad-sm)_+_1.5rem)] pointer-coarse:ps-[calc(var(--pad-sm)_+_1.75rem)] [&::-webkit-search-cancel-button]:appearance-none", variant === "quiet" && FIELD_QUIET)}
       />
       {value !== "" && !disabled ? (
         <Button

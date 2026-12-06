@@ -139,6 +139,7 @@ export function App() {
   const chosen = DAYS.find((item) => item.id === day) ?? DAYS[0]
   const walkOfDay = walkOf(day)
   const total = `${planned.length} walks · ${planned.reduce((sum, walk) => sum + walk.km, 0)} km`
+  // The week is the reference. Changing the selected day replaces the details below the strip on either screen size.
   const weekView = (
     <Column gap="lg" pad="lg" width="page">
       <ByWidth

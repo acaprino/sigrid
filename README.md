@@ -710,7 +710,9 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
 - `AudioPlayer`, `Transcript` and `Dictation` (`/assemblies`) are sound and speech. `AudioPlayer` plays one recording
   (`src`, a `label`, and a `title` with its `subtitle` for a heading) on a card of its own, or with `plain` inside
   another: its wave is the track and a slider, filled as it plays; it takes `peaks` or works them out from
-  the file, says where it is with `onTimeChange` and is sent to a second through its `ref` (`seek`). `Transcript`
+  the file, says where it is with `onTimeChange` and is sent to a second through its `ref` (`seek`).
+  Use `variant="record"` for a circular timeline. Tap or turn the disc to seek, or use the same keyboard controls.
+  Pass `artwork` to show a cover at its centre. `Transcript`
   shows the same conversation as `segments` (a `start` in seconds, a `speaker`, the `text`) with its `speakers`: with
   `time` the passage spoken now is marked and kept in sight, and with `onSeek` each stamp goes there. `Dictation`
   shows the words as they are spoken (`text` settled, `interim` still changing), with the microphone, the voice as a
@@ -726,6 +728,8 @@ const [time, setTime] = useState(0)
 
 <AudioPlayer ref={player} src={call.url} label="Call with Maya" title="Call with Maya" subtitle="12 May" onTimeChange={setTime} />
 <Transcript label="Transcript of the call" segments={call.segments} speakers={call.speakers} time={time} onSeek={(seconds) => player.current?.seek(seconds, true)} />
+
+<AudioPlayer variant="record" src={track.url} label={track.title} title={track.title} subtitle={track.artist} artwork={track.coverUrl} />
 
 <Dictation {...useDictation({ lang: 'it-IT' })} placeholder="Press the microphone and speak" />
 ```
@@ -763,7 +767,7 @@ that can go; otherwise the reason is said in words and the focus goes to «To» 
 
 ## The flows a person goes through
 
-Four parts for the moments every app has, so they look and behave the same in each.
+Parts for common flows across apps.
 
 - `ConfirmDialog` (`/components`) is the question before an action that cannot be taken back: what will happen as
   its `title`, what is lost as its `description`, «Cancel» (which has the focus) and the one button that does it,
@@ -777,6 +781,10 @@ Four parts for the moments every app has, so they look and behave the same in ea
   name too) and `link` (an address alone; with `sentTo` it says where to look). `providers` are the accounts kept
   elsewhere, above the fields. What is wrong is said under its field; a refusal of the server is `error`. It gives
   the app what was written (`onSubmit(values, mode)`) and knows no server.
+- `ContactForm` (`/assemblies`) collects a name, reply address and message. It focuses the first invalid field and
+  calls the app's `onSubmit` with the trimmed values. The callback can return a promise. Returning `false` or
+  rejecting keeps the draft available for retry. On success, the form focuses the confirmation and offers a fresh
+  form. Localize the labels and feedback through `WordsProvider` with the `contact` group.
 - `Lightbox` (`/assemblies`) shows `images` one at a time, large and whole, with the caption, «2 of 5» and the two
   buttons to the one before and the one after; the arrows do the same.
 
@@ -790,6 +798,8 @@ Four parts for the moments every app has, so they look and behave the same in ea
 
 <AuthForm mode={mode} onModeChange={setMode} onSubmit={signIn} busy={busy} error={refusal}
   providers={[{ id: 'acme', name: 'Acme', logo: '/logos/acme.svg' }]} onProvider={goOnWith} />
+
+<ContactForm title="Contact support" onSubmit={sendSupportMessage} />
 ```
 
 A choice among a few options with a line each (a plan, a density) is `ChoiceCards` with a `ChoiceCard` each, whose
@@ -957,7 +967,7 @@ list below goes by what a part is for, and names parts of every level):
   (with fenced code), and of a conversation `Message`, `Suggestions`, `Reasoning`, `ToolCall`.
 - `/layout`: `AppShell`, `Inspector`, `TitleBar`, `PageHead`, `WindowControls`, `Toolbar*`, `Sidebar*`, `SidebarRow`, `SidebarAccount`,
   `DrawerButton`, `NavList`/`NavItem`, `Panel`, `ContentSplit`, `SplitPane`.
-- `/assemblies`: `CommandPalette`, `CommandsProvider` and `KeyHints`, `useSchemeCommands`, `AuthForm`, `Wizard`,
+- `/assemblies`: `CommandPalette`, `CommandsProvider` and `KeyHints`, `useSchemeCommands`, `AuthForm`, `ContactForm`, `Wizard`,
   `Lightbox`, `Chat`, `Conversation`,
   `PromptInput`, `LinesComposer`, `AgentSteering`, `AudioPlayer`, `Transcript`, `Dictation` and `useDictation`, `SwipeDeck`, `Tree`, `Workspace` and its tree operations, `AttachmentsSection`, `AttachmentViewer`, the look settings, `ThemeGallery`,
   `ColorMatch`.
@@ -1438,6 +1448,10 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   as not.
 
 ## Design rules, showcase and checks
+
+When a view or state changes, keep the content people use to orient themselves recognizable. Pocket Ledger keeps
+the payee, amount and reference together from bill review to receipt. Ridge keeps the week in view while the person
+explores different days. See [layout patterns](docs/patterns.md#keep-a-reference-across-views).
 
 - `DESIGN.md`: the design file (zero-slop-design format): the tokens of the default theme in light and dark, the
   owner's rules R1 to R14, from 2026-11-20 on (the accent only where to look and what to press, one solid button,

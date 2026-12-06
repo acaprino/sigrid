@@ -46,6 +46,9 @@ Search in English or Italian. Results give either the JSX for `Icon` or the path
 
 ## 3. Write
 
+For views or states of the same task, identify the content that people use as a reference. Carry it across the
+transition. See `docs/patterns.md`, “Keep a reference across views”, and the example in `agents/examples/wallet.tsx`.
+
 - Start a screen from `AppShell` and its regions. Take every part from the toolkit, lay out with its layout
   components, and write no class or stylesheet of your own.
 - Never guess a prop or an argument: if the catalogue does not have it, it does not exist. The object types a prop

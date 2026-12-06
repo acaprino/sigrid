@@ -383,7 +383,7 @@ function SidebarGroup({ label, icon, collapsible = false, defaultOpen = true, ac
   const arrow = <Icon name="chevron" className="size-3.5" />
   const heading = (
     <>
-      <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center">
+      <span aria-hidden="true" data-slot="sidebar-group-icon" className="inline-flex size-4 shrink-0 items-center justify-center">
         {icon}
       </span>
       <span className="min-w-0 flex-1 truncate">{label}</span>

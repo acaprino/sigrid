@@ -80,6 +80,7 @@ export default defineConfig({
         builder: fileURLToPath(new URL('./builder.html', import.meta.url)),
         run: fileURLToPath(new URL('./run.html', import.meta.url)),
         settings: fileURLToPath(new URL('./settings.html', import.meta.url)),
+        chromeLab: fileURLToPath(new URL('./chrome-lab.html', import.meta.url)),
         progressStudy: fileURLToPath(new URL('./progress-study.html', import.meta.url)),
       },
     },

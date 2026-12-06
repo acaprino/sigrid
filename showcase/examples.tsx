@@ -57,9 +57,9 @@ const PREVIEWS: Record<PrototypeId, {
   'examples-almanac': { app: Almanac, mode: 'both', prompt: 'Open a page from the tree, follow its index and a footnote, then turn to the next page.' },
   'examples-field-studio': { app: SignupExample, mode: 'web', prompt: 'Set up a sample workspace and walk through onboarding.' },
   'examples-plate': { app: PlateExample, mode: 'web', prompt: 'Log the next meal and watch the one large figure move; the rest of the screen stays quiet.' },
-  'examples-ridge': { app: TrailsExample, mode: 'web', prompt: 'Narrow the walks with a chip, open one, and put it in the week.' },
+  'examples-ridge': { app: TrailsExample, mode: 'web', prompt: 'Open Week and choose a different day. The week stays in view as the walk below changes.' },
   'examples-needle': { app: RecordsExample, mode: 'web', prompt: 'Play the record, pick another from the library, and put it on.' },
-  'examples-pocket-ledger': { app: WalletExample, mode: 'web', prompt: 'Check the next bill, simulate a payment, and open the receipt.' },
+  'examples-pocket-ledger': { app: WalletExample, mode: 'web', prompt: 'Review a bill and record the sample payment. Find the same payee, amount and reference at the top of the receipt.' },
 }
 
 const PROTOTYPE_OPTIONS = PROTOTYPES.map(({ id, name, icon }) => ({ value: id, label: name, icon }))

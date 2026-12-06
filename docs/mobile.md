@@ -19,7 +19,8 @@ change that. It makes it stricter, because there is room for one thing.
 
 1. **The same app, in one column.** Do not design a second app. The regions of the frame give way in a fixed order
    until one column is left: the inspector becomes a page, the sidebar a drawer, the words beside icons go. What the
-   user learned on the wide window still holds.
+   user learned on the wide window still holds. When a detail pane becomes a page, use the selected item's name
+   as its heading. In Ridge, choosing a day keeps the week strip in the screen head while the walk below changes.
 2. **One screen, one job.** One list, or one thing to read, with one solid action (R3). Whatever else can be done waits
    in a menu. An eye that is easily pulled away has one place to land.
 3. **Read at the head, act at the foot.** The bar at the head says where the user is and the way back. The thumb
@@ -76,6 +77,7 @@ height is what the person sees (`--app-height`), measured by the frame itself: s
 |---|---|---|
 | Controls and rows | At least 44px tall with a coarse pointer, at every density. A density that asks for more gets more | `--touch-target`, `TOUCH_TARGET`, `theme.css` |
 | Text | With a coarse pointer the two sizes that are read step up: `text-sm` from 14px to 16px/24px (rows, buttons, menus, paragraphs) and `text-xs` from 13px to 14px/20px (the line under a title). `text-2xs` (labels, counts, the words of the tabs) and the titles stay. The tokens change, so every part follows and an app writes nothing | `theme.css`, «The text of a finger» |
+| Icons | With a coarse pointer a glyph steps up with the text beside it, a quarter larger: 16px to 20px, 14px to 17.5px. The box that only holds it (the icon of a heading, of a place, of a group, a chevron) steps too. The views at the foot (20px already), the mark of a step and the buttons of a window keep theirs (`--glyph-step: 1`) | `theme.css` («The glyph of a finger») |
 | Fields | 44px tall and 16px text with a coarse pointer (`FIELD_HEIGHT`, `pointer-coarse:text-base`), so heights stay uniform and iOS WKWebView/Safari never zooms on focus while desktop windows keep 14px | `FIELD_HEIGHT`, `FIELD_TEXT`, `Input`, `Textarea`, `Select`, `SearchableSelect`, `Combobox`, `ChipsInput`, `CommandPalette`, `RichTextField`, date fields |
 | Press | Instant touchdown response on every control and row using opaque pressed tokens (`accent-active`, `accent-mark-active`, `destructive-active`), `touch-action: manipulation` and `-webkit-touch-callout: none` | `theme.css`, `theme-engine.ts`, all primitives/components/layout/assemblies |
 | Edge swipe | `NavPages` leading-edge swipe and `SheetPile` swipe track the finger 1:1, fire a `detent` at threshold, and settle smoothly on the calm spring if cancelled | `NavPages`, `SheetPile`, `useSwipePages`, `ItemRow swipe` |
@@ -254,6 +256,9 @@ Actions:
 
 Lists and rows:
 
+- A quiet button at the edge of the page stands on the page's margin too: `Button edge="start"` (or `"end"`) moves it
+  out by the room it has around its icon or its words, so the bell beside a title and the heart under a picture are
+  on the line of the text, not 12px inside it.
 - One margin for the whole page. A list that stands in the page itself, not in a card or a sidebar, takes `flush`
   (`ItemList flush`): its words start on the line of the title and the text around it, and the fill of a pressed or
   chosen row reaches 12px past that line at each side.

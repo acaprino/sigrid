@@ -449,6 +449,9 @@ It is written from the toolkit's code at the version installed here, so it wins 
 
 ## Where things are
 
+When a view changes, keep the content people use as a reference recognizable. Follow one item across the change
+and check that its name, relative order or scale still helps you find or compare it.
+
 | | |
 |---|---|
 | \`src/look.ts\` | The look: the colour, the spot, the corners, the density, the fonts, and the keys the person's choices are kept under. Nothing else sets them |

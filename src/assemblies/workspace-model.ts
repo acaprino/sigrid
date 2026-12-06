@@ -22,6 +22,8 @@ export type WorkspaceTab = {
   /** A colour the person gave to what the tab holds (a thread, a project), one of the palette's (`COLORS`): a `Dot` before the title, so the tabs of one thing are told apart in the panes they share. */
   color?: string | undefined
   closable?: boolean | undefined
+  /** How many things the tab holds or waits on (open, unread), after its title: the one place the number is always in sight, whatever the pane shows. Zero shows nothing. */
+  count?: number | undefined
 }
 
 /** A group of tabs: a pane. `activeId` is the tab shown, `null` when the group has none. */

@@ -108,6 +108,7 @@ function AccentDemo() {
 }
 
 const PRINCIPLES: readonly { icon: IconName; title: string; refs: string; text: string }[] = [
+  { icon: 'pin', title: 'Keep a reference as context changes', refs: 'Layout patterns', text: 'Keep the content people follow recognizable across a change. A week can stay in view as its daily plan changes. A payment can keep its payee and amount together from review to receipt.' },
   { icon: 'now', title: 'Show what matters first', refs: 'R2, R3', text: 'One solid primary action on each screen, and a solid red one only to delete. The other actions are outline or text buttons, so the eye has one place to land.' },
   { icon: 'layers', title: 'Climb elevation, never invert it', refs: 'R4, Surfaces', text: 'Five monotonic levels from sunken chrome (paper-2) through page (paper) to raised cards, overlays and popovers. Cards stay clean raised surfaces separated inside by space or a hairline — never grey sunken trays or boxes inside boxes.' },
   { icon: 'tasks', title: 'Keep state in sight', refs: 'R1, R5', text: 'The chosen row has a tint, stronger text and a short accent bar. What is on shows in the accent. Counts are tabular numbers, so they do not jump.' },
@@ -292,6 +293,7 @@ const SCREEN_CHECKS = [
       'Keep one solid primary action on each screen.',
       'Offer Undo for reversible actions.',
       'Keep shared controls in the same position across screens and states.',
+      'Follow one item across a view change. Can you still identify it and see what changed?',
       'Write key hints as plain text unless the theme asks for boxed keys.',
     ],
   },
@@ -417,6 +419,7 @@ export function GuidelinesView() {
             ))}
           </div>
         </div>
+        <See view="prototypes" id="examples-pocket-ledger">Follow one payment from review to receipt</See>
       </Section>
       <Section id="guidelines-accent" icon="now" title="Selection, accent and primary actions">
         <Rules>

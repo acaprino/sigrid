@@ -7,6 +7,7 @@ export { ChipStrip, type ChipStripItem, type ChipStripProps } from './components
 export { DayStrip, type DayStripItem, type DayStripProps } from './components/day-strip'
 export { ChipsInput, type ChipsInputProps } from './components/ChipsInput'
 export { Combobox, type ComboboxOption, type ComboboxProps } from './components/combobox'
+export { ConfirmButton, type ConfirmButtonProps } from './components/confirm-button'
 export { ConfirmDialog, type ConfirmDialogProps } from './components/confirm-dialog'
 export { ContextMenu, type ContextMenuAction, type ContextMenuEntry, type ContextMenuHeading, type ContextMenuProps, type ContextMenuSubmenu } from './components/context-menu'
 export { COPIED_MS, CopyButton, type CopyButtonProps } from './components/copy-button'

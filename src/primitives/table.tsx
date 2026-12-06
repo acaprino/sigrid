@@ -25,7 +25,11 @@ export type TableProps = React.ComponentProps<"table"> & {
   containerClassName?: string | undefined
   /** The box around the table, for what has to read its scrolling. */
   containerRef?: React.Ref<HTMLDivElement> | undefined
+  /** A hairline between the columns, as in a grid of figures a person compares across: every cell but the last of its row. */
+  columnLines?: boolean | undefined
 }
+
+const COLUMN_LINES = "[&_:is(td,th):not(:last-child)]:border-e [&_:is(td,th):not(:last-child)]:border-e-line"
 
 /**
  * Whether the box scrolls sideways, followed as its size or its content changes. A box that scrolls is a region with a
@@ -47,7 +51,7 @@ function useScrollsSideways(box: React.RefObject<HTMLDivElement | null>) {
   return scrolls
 }
 
-function Table({ className, containerClassName, containerRef, ...props }: TableProps) {
+function Table({ className, containerClassName, containerRef, columnLines = false, ...props }: TableProps) {
   const words = useWords().table
   const box = React.useRef<HTMLDivElement | null>(null)
   const ref = useMergedRef(box, containerRef)
@@ -59,7 +63,7 @@ function Table({ className, containerClassName, containerRef, ...props }: TableP
       {...(scrolls ? { role: "region", tabIndex: 0, "aria-label": props["aria-label"] ?? words.region } : {})}
       className={cn("relative w-full overflow-auto overscroll-contain", scrolls && FOCUS_RING_INSET, containerClassName)}
     >
-      <table data-slot="table" className={cn("w-full border-collapse text-sm text-ink-soft", className)} {...props} />
+      <table data-slot="table" data-column-lines={columnLines ? "" : undefined} className={cn("w-full border-collapse text-sm text-ink-soft", columnLines && COLUMN_LINES, className)} {...props} />
     </div>
   )
 }

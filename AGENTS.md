@@ -132,6 +132,11 @@ attempt. The starter's [`App.tsx`](agents/starter/src/App.tsx) wires up the noti
 
 ## How to build a screen
 
+When a task spans views or states, identify what the person follows and what changes around it. Use the same
+source for the reference in each view. Before finishing, follow one item through the transition and check that
+you can still identify it. See [Keep a reference across views](docs/patterns.md#keep-a-reference-across-views)
+and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
+
 1. Start from `AppShell` and fill only the regions the screen needs (`docs/patterns.md` says what goes where). Choose
    the navigation before the screens (`docs/patterns.md`, «Choosing how to move around»): one part holds the places of
    the app, the same places on a computer and on a phone. The

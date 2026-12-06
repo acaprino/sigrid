@@ -5,6 +5,7 @@
 // move by five seconds, PageUp and PageDown by thirty, Home and End go to the ends. The button plays and, while it
 // plays, pauses in the same place (R14); it is `secondary`, never the solid action of the screen (R3). The speed is a
 // quiet pill that goes round the `rates`.
+// The record variant presents the same timeline as a disc with an optional cover and a rotary seek gesture.
 // The wave is drawn from `peaks` when the app has them (worked out once where the file is made); without them the
 // player reads and decodes the file itself, and where it cannot (another origin, no Web Audio) the track is a resting
 // line that still fills and still seeks. Nothing moves by itself: the wave fills as the sound plays.
@@ -17,11 +18,12 @@ import { FOCUS_RING } from "../lib/focus"
 import { Icon } from "../icons"
 import { useWords } from "../words"
 import { ownColorAttrs } from "../internal/own-color"
-import { formatClock, wholeSeconds } from "../internal/clock-time"
+import { formatClock } from "../internal/clock-time"
 import { loadPeaks } from "../internal/audio-peaks"
 import { Button } from "../primitives/button"
 import { Tooltip } from "../primitives/tooltip"
 import { Waveform } from "../primitives/waveform"
+import { AudioPlayerRecord } from "./audio-player-record"
 
 /** What an app does to a player from outside, through its `ref`. */
 export type AudioPlayerHandle = {
@@ -36,13 +38,17 @@ export type AudioPlayerProps = {
   src: string
   /** What is played, for screen readers («Call with Maya, 12 May»). */
   label: string
-  /** What is played, shown above the wave («Call about the renewal»). Absent: no heading, and the speed sits at the end of the row. */
+  /** What is played, shown above the track («Call about the renewal»). Absent: no heading. */
   title?: React.ReactNode
-  /** A quieter line beside the title: who, when («Maya and Atlas · 12 May»). */
+  /** Quieter details by the title: who, when («Maya and Atlas · 12 May»). */
   subtitle?: React.ReactNode
+  /** Draw the timeline as a waveform (the default) or as a disc that can be turned to seek. */
+  variant?: "waveform" | "record" | undefined
+  /** Album artwork at the centre of the disc in the record variant. The title and label name the recording. */
+  artwork?: string | undefined
   /** No surface of its own, for a player inside a `Card`, a message or a sheet (R4: a raised surface holds no other). */
   plain?: boolean | undefined
-  /** How loud the recording is along its length, from 0 to 1. Absent: the player works them out from the file, where it can. */
+  /** How loud the recording is along its length, from 0 to 1. For the waveform variant, the player calculates these when omitted. */
   peaks?: readonly number[] | undefined
   /** How long it lasts, in seconds, when the app knows before the file says. */
   duration?: number | undefined
@@ -81,8 +87,8 @@ function start(el: HTMLAudioElement) {
   }
 }
 
-/** One recording: play and pause, the wave as its track, the time and the speed. */
-function AudioPlayer({ src, label, title, subtitle, plain = false, peaks, duration, rates = RATES, onTimeChange, onPlayingChange, onEnded, ref, animated, color, className }: AudioPlayerProps) {
+/** One recording: play and pause, a waveform or a record to seek, the time and the speed. */
+function AudioPlayer({ src, label, title, subtitle, variant = "waveform", artwork, plain = false, peaks, duration, rates = RATES, onTimeChange, onPlayingChange, onEnded, ref, animated, color, className }: AudioPlayerProps) {
   const words = useWords().audio
   const audio = React.useRef<HTMLAudioElement>(null)
   const [time, setTime] = React.useState(0)
@@ -97,7 +103,7 @@ function AudioPlayer({ src, label, title, subtitle, plain = false, peaks, durati
 
   // The file's own length once it says it; until then the app's, when it gave one.
   const total = length ?? (duration !== undefined && Number.isFinite(duration) && duration > 0 ? duration : undefined)
-  const seekable = total !== undefined
+  const seekable = total !== undefined && total > 0
 
   // Another recording starts from its beginning, stopped.
   React.useEffect(() => {
@@ -107,15 +113,15 @@ function AudioPlayer({ src, label, title, subtitle, plain = false, peaks, durati
   }, [src])
 
   // Without the app's peaks the file is read once for its wave.
-  const given = peaks !== undefined
+  const readWave = variant === "waveform" && peaks === undefined
   React.useEffect(() => {
-    if (given) return
+    if (!readWave) return
     const stop = new AbortController()
     void loadPeaks(src, stop.signal).then((found) => {
       if (!stop.signal.aborted && found !== null) setRead({ src, peaks: found })
     })
     return () => stop.abort()
-  }, [src, given])
+  }, [src, readWave])
 
   const at = React.useCallback((seconds: number) => {
     setTime(seconds)
@@ -185,10 +191,34 @@ function AudioPlayer({ src, label, title, subtitle, plain = false, peaks, durati
     seek(next)
   }
 
-  const wave = given ? peaks : read !== null && read.src === src ? read.peaks : NO_PEAKS
+  const wave = peaks ?? (read?.src === src ? read.peaks : NO_PEAKS)
   const next = rates.length > 1 ? rates[(rates.indexOf(rate) + 1) % rates.length]! : undefined
   const name = playing ? words.pause : words.play
   const headed = !isEmptyNode(title)
+  const record = variant === "record"
+  const position = seekable ? Math.min(total, Math.max(0, time)) : 0
+  const progress = seekable ? position / total : 0
+  const elapsed = formatClock(time)
+  const lengthText = formatClock(total)
+  const slider = {
+    role: "slider",
+    tabIndex: 0,
+    "data-slot": "audio-player-track",
+    "aria-label": words.position,
+    "aria-valuemin": 0,
+    "aria-valuemax": total ?? 0,
+    "aria-valuenow": position,
+    "aria-valuetext": words.timeOf(elapsed, lengthText),
+    "aria-disabled": seekable ? undefined : true,
+    onKeyDown: keys,
+  }
+  const playButton = (
+    <Tooltip label={name} side="top" animated={animated}>
+      <Button data-slot="audio-player-button" variant="secondary" size="icon" animated={animated} aria-label={name} className="shrink-0 rounded-full" onClick={toggle}>
+        <Icon name={playing ? "pause" : "play"} />
+      </Button>
+    </Tooltip>
+  )
   const speed =
     next === undefined ? null : (
       <Tooltip label={words.speed(rate)} side="top" animated={animated}>
@@ -202,6 +232,7 @@ function AudioPlayer({ src, label, title, subtitle, plain = false, peaks, durati
       role="group"
       aria-label={label}
       data-slot="audio-player"
+      data-variant={record ? "record" : undefined}
       data-surface={plain ? "plain" : "raised"}
       data-playing={playing ? "" : undefined}
       {...ownColorAttrs(color)}
@@ -226,59 +257,58 @@ function AudioPlayer({ src, label, title, subtitle, plain = false, peaks, durati
         }}
         onEnded={() => told.current.onEnded?.()}
       />
-      {headed ? (
-        <div data-slot="audio-player-head" className="flex min-w-0 items-center gap-2">
-          <div className="flex min-w-0 flex-1 items-baseline gap-2">
-            <span data-slot="audio-player-title" className="truncate text-sm font-medium text-ink">
-              {title}
-            </span>
-            {isEmptyNode(subtitle) ? null : (
-              <span data-slot="audio-player-subtitle" className="truncate text-xs text-ink-soft">
-                {subtitle}
+      {headed || (record && speed !== null) ? (
+        <div data-slot="audio-player-head" className="flex min-w-0 items-center justify-end gap-2">
+          {headed ? (
+            <div className={cn("flex min-w-0 flex-1", record ? "flex-col gap-1" : "items-baseline gap-2")}>
+              <span data-slot="audio-player-title" className={cn("truncate font-medium text-ink", record ? "text-base" : "text-sm")}>
+                {title}
               </span>
-            )}
-          </div>
+              {isEmptyNode(subtitle) ? null : (
+                <span data-slot="audio-player-subtitle" className="truncate text-xs text-ink-soft">
+                  {subtitle}
+                </span>
+              )}
+            </div>
+          ) : null}
           {speed}
         </div>
       ) : null}
-      <div data-slot="audio-player-row" className="flex min-w-0 items-center gap-3">
-        <Tooltip label={name} side="top" animated={animated}>
-          <Button data-slot="audio-player-button" variant="secondary" size="icon" animated={animated} aria-label={name} className="shrink-0 rounded-full" onClick={toggle}>
-            <Icon name={playing ? "pause" : "play"} />
-          </Button>
-        </Tooltip>
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <div
-            role="slider"
-            tabIndex={0}
-            data-slot="audio-player-track"
-            aria-label={words.position}
-            aria-valuemin={0}
-            aria-valuemax={wholeSeconds(total)}
-            aria-valuenow={wholeSeconds(time)}
-            aria-valuetext={words.timeOf(formatClock(time), formatClock(total))}
-            aria-disabled={seekable ? undefined : true}
-            className={cn("flex min-w-0 touch-pan-y items-center rounded-sm pointer-coarse:min-h-11", seekable && "cursor-pointer", FOCUS_RING)}
-            onKeyDown={keys}
-            onPointerDown={(event) => {
-              if (!seekable || event.button !== 0) return
-              event.currentTarget.setPointerCapture(event.pointerId)
-              seek(secondAt(event.currentTarget, event.clientX))
-            }}
-            onPointerMove={(event) => {
-              if (seekable && event.currentTarget.hasPointerCapture(event.pointerId)) seek(secondAt(event.currentTarget, event.clientX))
-            }}
-          >
-            <Waveform peaks={wave} label={label} progress={seekable ? time / total : 0} />
+      {record ? (
+        <>
+          <AudioPlayerRecord source={src} artwork={artwork} progress={progress} slider={slider} onSeek={seekable ? (fraction) => seek(fraction * total) : undefined} />
+          <div data-slot="audio-player-row" className="grid min-w-0 grid-cols-[1fr_auto_1fr] items-center gap-3 text-2xs tabular-nums">
+            <span aria-hidden="true" className="text-ink-soft">{elapsed}</span>
+            {playButton}
+            <span aria-hidden="true" className="justify-self-end text-ink-mute">{lengthText}</span>
           </div>
-          {/* Where it is under the start of the wave, how long it lasts under its end. */}
-          <div data-slot="audio-player-time" aria-hidden="true" className="flex justify-between text-2xs text-ink-mute tabular-nums">
-            <span className="text-ink-soft">{formatClock(time)}</span>
-            <span>{formatClock(total)}</span>
+        </>
+      ) : (
+        <div data-slot="audio-player-row" className="flex min-w-0 items-center gap-3">
+          {playButton}
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <div
+              {...slider}
+              className={cn("flex min-w-0 touch-pan-y items-center rounded-sm pointer-coarse:min-h-11", seekable && "cursor-pointer", FOCUS_RING)}
+              onPointerDown={(event) => {
+                if (!seekable || event.button !== 0) return
+                event.currentTarget.setPointerCapture(event.pointerId)
+                seek(secondAt(event.currentTarget, event.clientX))
+              }}
+              onPointerMove={(event) => {
+                if (seekable && event.currentTarget.hasPointerCapture(event.pointerId)) seek(secondAt(event.currentTarget, event.clientX))
+              }}
+            >
+              <Waveform peaks={wave} label={label} progress={progress} />
+            </div>
+            <div data-slot="audio-player-time" aria-hidden="true" className="flex justify-between text-2xs text-ink-mute tabular-nums">
+              <span className="text-ink-soft">{elapsed}</span>
+              <span>{lengthText}</span>
+            </div>
           </div>
+          {headed ? null : speed}
         </div>
-        {headed ? null : speed}
-      </div>
+      )}
     </div>
   )
 }
