@@ -178,6 +178,8 @@ export type DataTableProps<Row> = {
   containerRef?: React.Ref<HTMLDivElement> | undefined
   /** The surface the table is on, for the headings that stay in sight, which must cover the rows under them in its colour: the page (default), a raised card or the quiet fill. */
   surface?: 'paper' | 'raised' | 'quiet' | undefined
+  /** A hairline between the columns (`Table`'s `columnLines`). */
+  columnLines?: boolean | undefined
   /** In place of the rows when there are none. Absent: the toolkit's words («Nothing to show»). */
   empty?: React.ReactNode
   /** Classes of the box that scrolls: its height. */
@@ -310,7 +312,7 @@ function siblings(levels: readonly number[]): { pos: number[]; size: number[] } 
   return { pos, size }
 }
 
-function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSortChange, manualSort, current, onRowPress, virtual = false, rowLevel, rowOpen, onRowOpenChange, isGroupRow, groupCell, selection, resizable = false, columnWidths, defaultColumnWidths, onColumnWidthsChange, hiddenColumns, pinFirst = false, onRowKeyDown, containerRef, fill = false, surface = 'paper', empty, className, ...props }: DataTableProps<Row>) {
+function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSortChange, manualSort, current, onRowPress, virtual = false, rowLevel, rowOpen, onRowOpenChange, isGroupRow, groupCell, selection, resizable = false, columnWidths, defaultColumnWidths, onColumnWidthsChange, hiddenColumns, pinFirst = false, onRowKeyDown, containerRef, fill = false, surface = 'paper', columnLines = false, empty, className, ...props }: DataTableProps<Row>) {
   const words = useWords()
   const uid = React.useId()
   const [own, setOwn] = React.useState<DataSort>(defaultSort)
@@ -769,6 +771,7 @@ function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSort
   return (
     <Table
       containerRef={boxRef}
+      columnLines={columnLines}
       // The box keeps a row it scrolls to (focus, a key) clear of the headings that stay in sight, and of a group's.
       containerClassName={cn(groups ? 'scroll-pt-[calc(var(--row-height)*2)]' : 'scroll-pt-(--row-height)', GROUND[surface], fill && 'h-full min-h-0', className)}
       role={tree ? 'treegrid' : undefined}

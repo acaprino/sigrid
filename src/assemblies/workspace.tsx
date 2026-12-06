@@ -23,6 +23,7 @@ import * as React from "react"
 import { Icon } from "../icons"
 import { Button } from "../primitives/button"
 import { Tabs, TabsList, TabsTrigger } from "../primitives/tabs"
+import { Count } from "../primitives/count"
 import { Dot } from "../primitives/dot"
 import { Tooltip } from "../primitives/tooltip"
 import { ContextMenu, type ContextMenuEntry } from "../components/context-menu"
@@ -627,6 +628,7 @@ function Workspace<T extends WorkspaceTab = WorkspaceTab>({
                           {tab.color ? <Dot color={tab.color} /> : null}
                           {tab.icon ? <Icon name={tab.icon} /> : null}
                           <span className="min-w-0 truncate">{steadyLabel(tab.title)}</span>
+                          {tab.count === undefined ? null : <Count value={tab.count} rolling={false} />}
                         </TabsTrigger>
                       )
                       return (

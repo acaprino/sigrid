@@ -5817,6 +5817,11 @@
          "name": "containerRef",
          "type": "React.Ref<HTMLDivElement>",
          "doc": "The box around the table, for what has to read its scrolling."
+        },
+        {
+         "name": "columnLines",
+         "type": "boolean",
+         "doc": "A hairline between the columns, as in a grid of figures a person compares across: every cell but the last of its row."
         }
        ],
        "passesOn": true
@@ -6888,6 +6893,111 @@
      ],
      "also": [
       "ComboboxProps"
+     ]
+    },
+    {
+     "file": "src/components/confirm-button.tsx",
+     "about": "A button for what cannot be taken back, confirmed in place: the first press arms it (its word becomes the question,\nin the solid red), a second press does it. It suits a dense panel where a dialog for every row would be too much; a\nloss that needs words to be understood is a `ConfirmDialog`.\n- Armed, it waits `timeout` ms (3000) and then goes back; Escape, or the focus leaving it, takes it back at once.\n- A second press that comes with the first (a double click) is not a confirmation: nothing is done in the 400ms\n  after it is armed.\n- The change of its word is said to screen readers (a polite status), so the question is heard, not only seen.",
+     "components": [
+      {
+       "name": "ConfirmButton",
+       "props": [
+        {
+         "name": "tone",
+         "type": "InteractionTone",
+         "doc": "Semantic tone emitted by `onAction`. Absent: `delete` for destructive buttons, `toggle` when `aria-pressed` is set, else `commit`."
+        },
+        {
+         "name": "cue",
+         "type": "string",
+         "doc": "Named target cue signaled on the interaction bridge when `onAction` commits (e.g. a `<Count cue=\"...\" />`)."
+        },
+        {
+         "name": "undo",
+         "type": "InteractionUndo",
+         "doc": "Reversible undo handler emitted when `onAction` commits so a shell can offer Undo and bind Z (R12)."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "The button goes down a little while pressed (off by default, never with prefers-reduced-motion)."
+        },
+        {
+         "name": "hold",
+         "type": "number | boolean",
+         "doc": "Hold-to-confirm gesture for destructive or high-stakes actions: press and hold with pointer or Space/Enter for the duration (`true` = 900 ms, or milliseconds clamped to 250–5000 ms). Releasing early cancels without acting."
+        },
+        {
+         "name": "loading",
+         "type": "boolean",
+         "doc": "Waiting for the result of its action: the button keeps its size, is `aria-busy=\"true\"` and `aria-disabled=\"true\"`, keeps focus and ignores clicks. No spinner and no looping animation."
+        },
+        {
+         "name": "variant",
+         "type": "\"link\" | \"default\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | null"
+        },
+        {
+         "name": "size",
+         "type": "\"sm\" | \"xs\" | \"default\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | \"inline\" | null"
+        },
+        {
+         "name": "hoverScale",
+         "type": "number",
+         "doc": "Scale under the pointer, with `animated`. Default 1: still."
+        },
+        {
+         "name": "tapScale",
+         "type": "number",
+         "doc": "Override the default press scale (0.96 with at most 2px of travel per edge)."
+        },
+        {
+         "name": "loadingText",
+         "type": "React.ReactNode",
+         "doc": "The label while `loading` (\"Saving…\"), written by the caller. The button reserves the room of the wider of the two texts, so it does not change size when the wait starts or ends. Absent: the label stays."
+        },
+        {
+         "name": "command",
+         "type": "string",
+         "doc": "Binds the button to a command declared with `useCommand`: clicking runs it through the interaction bridge, `disabled`, `aria-pressed` and busy state follow the command automatically, and keyboard/palette runs pulse the button."
+        },
+        {
+         "name": "onAction",
+         "type": "((event: React.MouseEvent<HTMLButtonElement>) => unknown)",
+         "doc": "Action handler wired to the interaction bridge (sync or async): blocks duplicate clicks while awaiting a promise, enters the busy state automatically, emits `start`/`commit`/`reject`, and shows subtle feedback on completion or error. Returning or resolving to `false` refuses the action, as does throwing or rejecting. Return the write's promise."
+        },
+        {
+         "name": "confirmText",
+         "type": "React.ReactNode",
+         "doc": "Brief confirmation label (\"Saved\") swapped into the button's fixed-width cell after `onAction` or `command` commits. Reserves width via `SwapLabel` so neighbouring controls never shift."
+        },
+        {
+         "name": "disabledReason",
+         "type": "string",
+         "doc": "Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in the Tab order and under the pointer (`aria-disabled`, not `disabled`), so the reason is read and shown as its hint; a press does nothing. Without `disabled` it is ignored."
+        },
+        {
+         "name": "onConfirm",
+         "type": "() => void",
+         "required": true,
+         "doc": "The action, once confirmed."
+        },
+        {
+         "name": "confirmLabel",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "What the button says while it is armed («Restart?»)."
+        },
+        {
+         "name": "timeout",
+         "type": "number",
+         "doc": "How long it stays armed, in ms. Default 3000."
+        }
+       ],
+       "passesOn": true
+      }
+     ],
+     "also": [
+      "ConfirmButtonProps"
      ]
     },
     {
@@ -11346,6 +11456,16 @@
          "doc": "Animate each popup with the shared popup entrance."
         },
         {
+         "name": "variant",
+         "type": "\"buttons\" | \"flush\"",
+         "doc": "`buttons` (the default): each menu is a small ghost button. `flush`: the menus of a classic desktop program, each as tall as the bar it sits in, side by side with no gap and no corner, and its popup hangs from the bar's edge."
+        },
+        {
+         "name": "windowKeys",
+         "type": "boolean",
+         "doc": "The keys a desktop program gives its menus: F10, or Alt pressed and let go alone, takes the focus to the bar, and the same key (or Escape with no menu open) gives it back to where it was. Off by default: a page in a browser tab leaves Alt and F10 to the browser."
+        },
+        {
          "name": "className",
          "type": "string"
         }
@@ -12281,6 +12401,41 @@
      ]
     },
     {
+     "file": "src/layout/status-bar.tsx",
+     "about": "The status bar of a desktop program: facts about the session in cells, each divided from the next by a hairline, in\nthe foot of the window (`AppShell`'s `footer`). A cell is plain text; one that is a control takes a button as its\nchild. It fills the footer from edge to edge and takes its height.\n- `tone=\"danger\"` is the one cell that must not be missed (the live environment): the solid red, as the delete\n  button, so at most one in a bar. `success` and `warning` are the status colours as text, never the only signal.\n- `mono` sets figures a person compares (a version, a time) in the monospace with tabular digits.\n- `end` sends the cell, and those after it, to the end of the bar.",
+     "components": [
+      {
+       "name": "StatusBar",
+       "passesOn": true
+      },
+      {
+       "name": "StatusCell",
+       "props": [
+        {
+         "name": "tone",
+         "type": "\"neutral\" | \"success\" | \"warning\" | \"danger\"",
+         "doc": "`danger`: the solid red (one in a bar). `success`, `warning`: the status colour as text. Absent: the muted ink of the bar."
+        },
+        {
+         "name": "mono",
+         "type": "boolean",
+         "doc": "Monospace with tabular digits, for a version or a time."
+        },
+        {
+         "name": "end",
+         "type": "boolean",
+         "doc": "This cell and those after it sit at the end of the bar."
+        }
+       ],
+       "passesOn": true
+      }
+     ],
+     "also": [
+      "StatusBarProps",
+      "StatusCellProps"
+     ]
+    },
+    {
      "file": "src/layout/title-bar.tsx",
      "about": "The bar at the top of a window: the place of its name and of its toolbar, on the same row as the buttons that\nminimize, maximize and close it. It is plain web: on a page in a browser it is the app's top bar and nothing else.\nWhat makes it the frame of a window is given from outside, so the toolkit knows no window API:\n- the empty parts of the bar move the window. The standard way is the `app-region` property, set in theme.css on the\n  bar and taken off every control inside it; a host that marks its drag regions with an attribute of its own gets it\n  through `dragProps`, which the bar, the toolbar inside it, its title and its spacers all carry (such a mark often\n  counts only on the element under the pointer);\n- the room the system keeps for its own buttons over the page (the window-controls overlay of an installed web app)\n  is left free: theme.css reads it into `--titlebar-start` and `--titlebar-end`, and an app can set the two itself;\n- where the system draws no buttons, `WindowControls` draws them and calls the app back; the app talks to its host.\n  On Windows 11 a host can lay the system's own hit area over the maximize button, so the Snap Layouts open from it:\n  the pointer then never reaches the page's button. `maximizeRef` gives the host the button to measure, and\n  `maximizeState` shows on it the hover and the press the system reports (Imago's window does this).\nThe bar is as tall as a dense control and 8px above and below it (`--titlebar-height`), on the page's own surface\nwith a line under it (R4: a line, no shadow). With `size=\"compact\"` it is the thin caption of a classic desktop\nprogram: the smallest control and 2px above and below it (32px at normal density), and the toolbar inside it takes\nthe small size by itself. Nothing else changes: it is a measure, chosen with a parameter.",
      "components": [
@@ -12448,6 +12603,11 @@
          "name": "keepWord",
          "type": "boolean",
          "doc": "With an icon and a word: the word stays on a narrow bar too (by default it gives way under 448px)."
+        },
+        {
+         "name": "layout",
+         "type": "\"inline\" | \"stacked\"",
+         "doc": "`stacked`: the icon over its word, at the label's size, as the labelled toolbar of a classic desktop program. The key is in the hint, not beside the word. `inline` (the default): the icon beside the word."
         },
         {
          "name": "animated",
@@ -14038,6 +14198,138 @@
      ],
      "also": [
       "ColorMatchProps"
+     ]
+    },
+    {
+     "file": "src/assemblies/command-menus.tsx",
+     "about": "The menus and the toolbar of a desktop program, drawn from the registry of commands (`commands.tsx`). An app\ndeclares each command once (`useCommand`: its name, its key, whether it can be done now, whether it is the one in\nuse) and lays its menus and its toolbar out as plain data, by the ids of the commands. A menu row, a tool of the bar\nand the palette then show one state: a command that cannot be done is dimmed in all three, one that is on has its\ncheck in the menu and is pressed in the bar, and the key written beside the row is the key that runs it.\n- A menu node is a command, a command that is on or off (`checkbox`), a line, or a submenu of commands of which one\n  is in use (`choice`: the look, a size, a language). A row has its icon or an empty place for it (R6), and its key\n  as plain text at its end (R5).\n- A toolbar node is a command, a command that is on or off (`toggle`, pressed while it is `checked`) or a line.\n  `label` is a shorter word for the bar; the full name is the hint.\n- A node whose command is not declared now draws nothing: the menus of a view that has no such command.",
+     "components": [
+      {
+       "name": "CommandMenubar",
+       "doc": "The menu bar of a program, each row a declared command: its name, its key, its check and whether it can be done.",
+       "props": [
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true,
+         "doc": "Accessible name of the bar, such as Application menu."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Animate each popup with the shared popup entrance."
+        },
+        {
+         "name": "variant",
+         "type": "\"buttons\" | \"flush\"",
+         "doc": "`buttons` (the default): each menu is a small ghost button. `flush`: the menus of a classic desktop program, each as tall as the bar it sits in, side by side with no gap and no corner, and its popup hangs from the bar's edge."
+        },
+        {
+         "name": "windowKeys",
+         "type": "boolean",
+         "doc": "The keys a desktop program gives its menus: F10, or Alt pressed and let go alone, takes the focus to the bar, and the same key (or Escape with no menu open) gives it back to where it was. Off by default: a page in a browser tab leaves Alt and F10 to the browser."
+        },
+        {
+         "name": "menus",
+         "type": "readonly CommandMenu[]",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "CommandToolbarItems",
+       "doc": "The tools of a `Toolbar`, each a declared command: put it inside a `Toolbar`, beside whatever else the bar holds.",
+       "props": [
+        {
+         "name": "items",
+         "type": "readonly CommandToolbarNode[]",
+         "required": true
+        },
+        {
+         "name": "layout",
+         "type": "\"inline\" | \"stacked\"",
+         "doc": "How each tool is drawn: the icon beside its word, or over it."
+        },
+        {
+         "name": "iconOnly",
+         "type": "boolean",
+         "doc": "The tools show their icon alone; the name is the hint."
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "CommandMenu",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "The word in the bar: File, View, Tools."
+        },
+        {
+         "name": "icon",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …"
+        },
+        {
+         "name": "items",
+         "type": "readonly CommandMenuNode[]",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "CommandMenuNode",
+       "fields": [
+        {
+         "name": "kind",
+         "type": "\"command\""
+        },
+        {
+         "name": "id",
+         "type": "string"
+        },
+        {
+         "name": "label",
+         "type": "string"
+        },
+        {
+         "name": "ids",
+         "type": "readonly string[]"
+        }
+       ]
+      },
+      {
+       "name": "CommandToolbarNode",
+       "fields": [
+        {
+         "name": "kind",
+         "type": "\"toggle\" | \"command\""
+        },
+        {
+         "name": "id",
+         "type": "string"
+        },
+        {
+         "name": "label",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "CommandMenubarProps",
+      "CommandToolbarItemsProps"
      ]
     },
     {
@@ -18066,6 +18358,11 @@
         {
          "name": "closable",
          "type": "boolean"
+        },
+        {
+         "name": "count",
+         "type": "number",
+         "doc": "How many things the tab holds or waits on (open, unread), after its title: the one place the number is always in sight, whatever the pane shows. Zero shows nothing."
         }
        ]
       },
@@ -18444,6 +18741,11 @@
          "name": "surface",
          "type": "\"quiet\" | \"paper\" | \"raised\"",
          "doc": "The surface the table is on, for the headings that stay in sight, which must cover the rows under them in its colour: the page (default), a raised card or the quiet fill."
+        },
+        {
+         "name": "columnLines",
+         "type": "boolean",
+         "doc": "A hairline between the columns (`Table`'s `columnLines`)."
         },
         {
          "name": "empty",
