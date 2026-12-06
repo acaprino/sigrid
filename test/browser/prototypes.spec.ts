@@ -87,6 +87,13 @@ test.describe('phone prototype', () => {
     const app = page.getByRole('group', { name: 'Pocket Ledger live preview' })
     await app.getByRole('button', { name: 'Pay', exact: true }).tap()
     await app.getByRole('button', { name: 'Review payment' }).tap()
+    const review = app.getByRole('region', { name: 'Payment details' })
+    const fields = ['Payee', 'Amount', 'Reference']
+    const values = ['Northstar Energy', '€64.00', 'NE-4821']
+    for (const [index, field] of fields.entries()) {
+      await expect(review.getByRole('term').nth(index)).toHaveText(field)
+      await expect(review.getByRole('definition').nth(index)).toHaveText(values[index]!)
+    }
     const pay = app.getByRole('button', { name: 'Pay bill' })
     await pay.tap()
     const confirm = page.getByRole('dialog', { name: /^Pay .+ to Northstar Energy\?$/ })
@@ -98,7 +105,10 @@ test.describe('phone prototype', () => {
     await pay.tap()
     await confirm.getByRole('button', { name: /^Pay / }).tap()
     const receipt = app.getByRole('region', { name: 'Receipt details' })
-    await expect(receipt).toContainText('NE-4821')
+    for (const [index, field] of fields.entries()) {
+      await expect(receipt.getByRole('term').nth(index)).toHaveText(field)
+      await expect(receipt.getByRole('definition').nth(index)).toHaveText(values[index]!)
+    }
     await app.getByRole('button', { name: 'Back to Pay' }).tap()
     await expect(app.getByRole('article', { name: 'Next bill' })).toContainText('City Water')
   })

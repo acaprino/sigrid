@@ -64,6 +64,7 @@ const PROMPT_NEW = `Create a new app with the Sigrid UI system in the folder my-
 
 const PROMPT_SCREEN = `Read node_modules/@acaprino/sigrid/AGENTS.md and follow it.
 Add this screen: <what it shows and what a person does on it>.
+When the context changes, identify what the person follows and keep that reference recognizable in both states.
 Look every component up with npx --no sigrid-catalog before using it, write no class of your own,
 and run npm run check and npm run look before you report.`
 
@@ -80,7 +81,7 @@ const READS: readonly (readonly [string, React.ReactNode])[] = [
   ['AGENTS.md', 'How to start an app, how to set its look, how to build a screen, the rules broken most often, the two checks. Written for the version installed.'],
   ['agents/catalog.json', 'Every component with its props, every function and hook with how it is called, every icon name: written from the source, so it cannot fall behind it.'],
   ['agents/starter', 'A whole project, wired: the look in one file, the frame, the commands, light and dark, motion, sound, Undo. It is what sigrid-new writes.'],
-  ['agents/examples', 'Eight whole apps to start a screen from: tasks, mail, a workspace, notes, triage, signing up, a wallet, settings.'],
+  ['agents/examples', 'Whole apps to start from. In wallet.tsx, follow a payment from review to receipt. In trails.tsx, select different days while the week stays in view.'],
   ['DESIGN.md, docs/', 'The rules R1 to R14 and the tokens; how to lay out a screen, what changes on a phone, how to review a design.'],
   ['llms.txt', 'The index of all of it, for a tool that reads one.'],
 ]

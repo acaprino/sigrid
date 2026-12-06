@@ -41,6 +41,15 @@ const money = (cents: number) => currency.format(cents / 100)
 const billPage = (bill: Bill): NavPage => ({ id: `bill:${bill.id}`, title: 'Review payment' })
 const receiptPage = (entry: Entry): NavPage => ({ id: `receipt:${entry.id}`, title: entry.cents < 0 ? 'Payment receipt' : 'Top-up receipt' })
 
+// Keep the identifying facts first, in the same order, from review to receipt.
+function transactionFacts(name: string, cents: number, reference: string, topUp = false) {
+  return [
+    { name: topUp ? 'Transaction' : 'Payee', value: name },
+    { name: 'Amount', value: <Text variant="strong">{money(Math.abs(cents))}</Text> },
+    { name: 'Reference', value: reference, code: true },
+  ]
+}
+
 export function App() {
   const [path, setPath] = useState<readonly NavPage[]>([])
 
@@ -222,12 +231,10 @@ function WalletPages({ path, setPath }: { path: readonly NavPage[]; setPath: (pa
       <>
         <Card as="section" aria-label="Payment details">
           <DescriptionList items={[
-            { name: 'Payee', value: bill.payee },
+            ...transactionFacts(bill.payee, bill.cents, bill.reference),
             { name: 'Bill', value: bill.title },
             { name: 'Due', value: bill.due },
-            { name: 'Reference', value: bill.reference, code: true },
             { name: 'From', value: 'Demo wallet' },
-            { name: 'Total', value: <Text variant="strong">{money(bill.cents)}</Text> },
           ]} />
         </Card>
         <Cluster>
@@ -251,15 +258,13 @@ function WalletPages({ path, setPath }: { path: readonly NavPage[]; setPath: (pa
   } else if (receipt) {
     content = (
       <>
-        <Note tone="success" title={receipt.cents < 0 ? 'Payment recorded' : 'Top-up recorded'} />
         <Card as="section" aria-label="Receipt details">
           <DescriptionList items={[
-            { name: 'Transaction', value: receipt.title },
-            { name: 'Amount', value: money(Math.abs(receipt.cents)) },
+            ...transactionFacts(receipt.title, receipt.cents, receipt.reference, receipt.cents > 0),
             { name: 'Date', value: receipt.description },
-            { name: 'Reference', value: receipt.reference, code: true },
           ]} />
         </Card>
+        <Note tone="success" title={receipt.cents < 0 ? 'Payment recorded' : 'Top-up recorded'} />
         {branch[0]?.id !== ACTIVITY.id ? (
           <Cluster>
             <Button onAction={() => setPath([ACTIVITY])}>View activity</Button>

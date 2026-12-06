@@ -10,6 +10,7 @@ export { BOARD_COLUMN_TYPE, BOARD_ITEM_TYPE, Board, BoardCard, type BoardCardPro
 export { CardCarousel, carouselVisibleCards, resolveCarouselIndex, type CardCarouselLayout, type CardCarouselProps } from './assemblies/card-carousel'
 export { ColorMatch, type ColorMatchProps } from './assemblies/ColorMatch'
 export { AUTH_PASSWORD_MIN, AuthForm, type AuthFormProps, type AuthMode, type AuthProvider, type AuthValues } from './assemblies/auth-form'
+export { ContactForm, type ContactFormProps, type ContactValues } from './assemblies/contact-form'
 export { AudioPlayer, type AudioPlayerHandle, type AudioPlayerProps } from './assemblies/audio-player'
 export { Dictation, type DictationProps } from './assemblies/dictation'
 export { useDictation, type DictationState, type UseDictationOptions } from './assemblies/use-dictation'

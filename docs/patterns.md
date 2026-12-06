@@ -57,6 +57,13 @@ again is distracted, and frustrated. The owner's rule of 2026-11-23, above all o
 - On a phone the bar at the head and the views at the foot are there on every page, in the same order; a page does
   not hide them, and a sheet opens over them, not in their place.
 
+## Keep a reference across views
+
+Choose the content people will follow through a change. If they compare the same items in two layouts, derive
+both from the same ordered collection. If the task calls for a different order, carry the selected item's name
+into the new view. When a record changes state, keep its identifying fields together in the same reading order.
+Pocket Ledger does this from bill review through receipt. See the [example app](../agents/examples/wallet.tsx).
+
 ## Two forms of the frame: lines, or a sheet
 
 The frame has two forms with the same regions and the same steps; `frame` chooses one.

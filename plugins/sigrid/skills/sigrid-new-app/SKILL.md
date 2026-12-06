@@ -27,6 +27,9 @@ new app» says what each file of the starter is for.
 
 ## 3. Make it the app that was asked
 
+When laying out related screens, choose the reference people will follow between them. The payee and amount in
+`agents/examples/wallet.tsx` carry a person from bill review to receipt.
+
 - The look (colour, spot, corners, density, fonts) is `src/look.ts` and nothing else: the `sigrid-theme` skill.
 - The first screen is a placeholder. Replace it with the app's screens, one place with its own address for each,
   and keep the wiring around it (the commands and their palette, light and dark, motion, sound, Undo): the `sigrid`

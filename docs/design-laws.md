@@ -17,6 +17,11 @@ of the suite look like the suite is somewhere else, and no law may be used to ta
   person is and what to press, nothing else (R2).
 - **The chosen row.** A tint, stronger text and a short bar at its start (R1). Never a filled block of the accent,
   never an outline.
+- **Keep a stable reference as the context changes.** Identify what the person uses to read or compare the changing
+  content. Keep that reference recognizable across the change. It may be the relative order of items across views,
+  or a common scale across periods. A reference can move on screen and still serve its purpose if its relationship
+  to the content stays clear. In Pocket Ledger the payee, amount and reference identify the same payment before and
+  after confirmation. In Ridge the week stays visible while the selected day's walk changes.
 - **Lines and space, not boxes — and monotonic elevation (R4).** A group is told first by the space around it, then by
   a hairline (`Separator`). Elevation climbs strictly in one direction: sunken chrome (`paper-2`: sidebar, Kanban lanes,
   segment track, code blocks) → page (`paper`) → raised cards (`raised`: `Card`, `PreviewCard`, `Metric`) → modal
@@ -54,6 +59,7 @@ people use. A later step never rescues an earlier one: a polished screen nobody 
 7. **Polish last.**
 8. **Verify.** Five seconds on the screen, then away: its job and its one action can be named. Each task done as a
    new person: what was typed, chosen and remembered is counted. A task left halfway opens where it stopped.
+   When the context changes, can the person use the same reference to see what changed?
 
 ## The laws, and where they live in the toolkit
 
