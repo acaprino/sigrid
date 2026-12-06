@@ -248,11 +248,13 @@ The head of a screen:
   search and the one solid action (a new event) at its end, the week as a `DayStrip` with how many events each day
   holds, and under it `Schedule view="day" header={false}`, which then draws neither its own toolbar nor the head of
   the day's column, since the strip already says the day and moves it. `agents/examples/hours.tsx`.
-- A page about one thing done (a run, a trip) begins with its own head too: the way back at its start, its name, the
-  quiet line of when, and one action on it (share) at its end. Then the thing's picture in a `Card`, its few figures
-  side by side (`Metric variant="plain"`, two or three), and its parts as rows: the splits of a run are a `Progress`
-  each, the fastest in the accent and the others in one quiet colour, with «fastest» said in words. The one solid
-  action is at the foot (`AppShell actions`). `agents/examples/stride.tsx`.
+- A page about one thing done (a run, a trip), opened from a list, is a page of a `NavPages` stack: its head holds
+  the way back at its start, its name, and one action on it (share) at its end, and a swipe from the edge goes back.
+  Then the quiet line of when, the thing's picture in a `Card`, its few figures side by side (`Metric variant="plain"`,
+  two or three), and its parts as rows: the splits of a run are a `Progress` each, on a line of its own under its name
+  and its time so every bar starts and ends at the same place, the fastest in the accent and the others in one quiet
+  colour, with «fastest» said in words. A last part of a kilometre says so in its name. The one solid action is at
+  the foot (`AppShell actions`), over the tabs, which stay. `agents/examples/stride.tsx`.
 
 The first screen:
 

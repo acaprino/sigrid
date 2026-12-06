@@ -551,8 +551,11 @@ The [source and adaptation record](docs/component-provenance.md#local-starter-re
 
 The example app Farther ([`showcase/written/farther.tsx`](showcase/written/farther.tsx)) shows five photographs from
 Wikimedia Commons, served by the showcase from `showcase/public/photos/`. They are the 960px thumbnails of the
-originals, saved again as JPEG at quality 78, and are not part of the npm package. The app shows each credit where the
-photograph is shown: the first screen, the card of the trip and the page of a place.
+originals, saved again as JPEG at quality 78; `cover.jpg` is cut from it to its right-hand 580 × 540 pixels (the open
+sea and the boats, where the words of the first screen lie), saved at quality 82. They are not part of the npm package:
+the copy of the example in `agents/examples` names them, and an app that starts from it brings its own pictures. The
+app shows each credit where the photograph is shown: the first screen, the card of the trip, the page of a place, and
+one line under each list of places for the small pictures before their names. The licences are linked above.
 
 | File | Original | Author | Licence |
 |---|---|---|---|

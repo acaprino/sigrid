@@ -11,7 +11,7 @@ import { COLORS } from '@acaprino/sigrid'
 import { Button, Column, Icon, Input, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Text, ToggleGroup, ToggleGroupItem } from '@acaprino/sigrid/primitives'
 import { DayStrip, DescriptionList, FormField, SearchField, Toasts, type ToastItem } from '@acaprino/sigrid/components'
 import { AppShell, Inspector, PageHead, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer, useAppShell } from '@acaprino/sigrid/layout'
-import { Schedule, type ScheduleEvent } from '@acaprino/sigrid/assemblies'
+import { CommandsProvider, Schedule, useInteractionUndo, type ScheduleEvent } from '@acaprino/sigrid/assemblies'
 
 const APP_NAME = 'Hours'
 const TODAY = '2026-11-03'
@@ -56,7 +56,16 @@ const clock = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(
 const minutesOf = (stamp: string) => Number(stamp.slice(11, 13)) * 60 + Number(stamp.slice(14, 16))
 const when = (event: ScheduleEvent) => `${event.start.slice(11)} – ${event.end?.slice(11) ?? ''}`
 
+// The commands of the app, and with them Undo: Z, or the notice's button, takes back what was just done (R12).
 export function App() {
+  return (
+    <CommandsProvider palette={false}>
+      <Hours />
+    </CommandsProvider>
+  )
+}
+
+function Hours() {
   const [events, setEvents] = useState<readonly ScheduleEvent[]>(EVENTS)
   const [date, setDate] = useState(TODAY)
   const [opened, setOpened] = useState<ScheduleEvent>(EVENTS[1]!)
@@ -67,6 +76,17 @@ export function App() {
   const [searching, setSearching] = useState(false)
   const [query, setQuery] = useState('')
   const [notices, setNotices] = useState<ToastItem[]>([])
+  // The number of the next event added: its id is known before it is added, so its Undo can name it.
+  const [added, setAdded] = useState(0)
+  const dismiss = (id: string) => setNotices((list) => list.filter((item) => item.id !== id))
+  useInteractionUndo({
+    onOffer: (entry) => setNotices((list) => [...list, { id: entry.id, text: entry.label, undo: { hint: entry.hint, onClick: entry.undo } }]),
+    onConsumed: (entry) => dismiss(entry.id),
+    onFailed: ({ id, label, undo }) => setNotices((list) => {
+      const failure: ToastItem = { id, kind: 'error', text: `Could not undo “${label}”.`, undo: { label: 'Retry undo', onClick: undo } }
+      return list.some((notice) => notice.id === id) ? list.map((notice) => notice.id === id ? failure : notice) : [...list, failure]
+    }),
+  })
 
   const day = WEEK.find((item) => item.date === date) ?? WEEK[1]
   const ofDay = (on: string) => events.filter((event) => event.start.startsWith(on))
@@ -81,12 +101,12 @@ export function App() {
     return at
   })()
 
+  const draft: ScheduleEvent = { id: `new-${added}`, title: title.trim() || 'New event', start: `${date}T${clock(free)}`, end: `${date}T${clock(free + Number(length))}`, color: BLUE }
   function add() {
-    const event: ScheduleEvent = { id: `new-${Date.now()}`, title: title.trim() || 'New event', start: `${date}T${clock(free)}`, end: `${date}T${clock(free + Number(length))}`, color: BLUE }
-    setEvents((list) => [...list, event])
+    setEvents((list) => [...list, draft])
+    setAdded((count) => count + 1)
     setAdding(false)
     setTitle('')
-    setNotices((list) => [...list, { id: event.id, text: `${event.title} at ${clock(free)}`, undo: { onClick: () => setEvents((now) => now.filter((item) => item.id !== event.id)) } }])
   }
 
   const found = query.trim() ? events.filter((event) => event.title.toLowerCase().includes(query.trim().toLowerCase())) : []
@@ -124,12 +144,14 @@ export function App() {
             open={detail}
             onOpenChange={setDetail}
             footer={
-              <Button variant="outline" onAction={() => {
-                const gone = opened
-                setEvents((list) => list.filter((event) => event.id !== gone.id))
-                setDetail(false)
-                setNotices((list) => [...list, { id: `gone-${gone.id}-${Date.now()}`, text: `${gone.title} removed`, undo: { onClick: () => setEvents((now) => [...now, gone]) } }])
-              }}>
+              <Button
+                variant="outline"
+                onAction={() => {
+                  setEvents((list) => list.filter((event) => event.id !== opened.id))
+                  setDetail(false)
+                }}
+                undo={{ label: `${opened.title} removed`, run: () => setEvents((now) => [...now, opened]) }}
+              >
                 <Icon name="delete" /> Remove
               </Button>
             }
@@ -211,11 +233,11 @@ export function App() {
           </Column>
           <SheetFooter>
             <Button variant="ghost" onAction={() => setAdding(false)}>Cancel</Button>
-            <Button onAction={add}>Add event</Button>
+            <Button onAction={add} undo={{ label: `${draft.title} at ${clock(free)}`, run: () => setEvents((now) => now.filter((item) => item.id !== draft.id)) }}>Add event</Button>
           </SheetFooter>
         </SheetContent>
       </Sheet>
-      <Toasts items={notices} onDismiss={(id) => setNotices((list) => list.filter((item) => item.id !== id))} />
+      <Toasts items={notices} onDismiss={dismiss} />
     </>
   )
 }

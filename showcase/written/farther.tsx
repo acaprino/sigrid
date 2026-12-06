@@ -9,7 +9,7 @@ import { useState, type ReactNode } from 'react'
 import { Badge, Button, Card, Cluster, Column, Heading, Icon, Page, Picture, Section, Switch, Text, type IconName } from '@acaprino/sigrid/primitives'
 import { DescriptionList, Empty, Steps, ItemList, ItemRow, SettingRow, Toasts, type ToastItem } from '@acaprino/sigrid/components'
 import { AppShell, BottomTab, BottomTabs, CoverLayout, Inspector, NavItem, PageHead, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer, useAppShell } from '@acaprino/sigrid/layout'
-import { AuthForm, ChoiceCard, ChoiceCards, ChoiceGroup, type AuthMode } from '@acaprino/sigrid/assemblies'
+import { AuthForm, ChoiceCard, ChoiceCards, ChoiceGroup, CommandsProvider, useInteractionUndo, type AuthMode } from '@acaprino/sigrid/assemblies'
 
 const APP_NAME = 'Farther'
 const VIEWS = [
@@ -20,15 +20,19 @@ const VIEWS = [
 type ViewId = typeof VIEWS[number]['id']
 type Stage = 'welcome' | 'account' | 'style' | 'alerts' | 'app' | 'plus'
 
-// The photographs: openly licensed, from Wikimedia Commons, served beside the page (an app gives their addresses).
-// Each says who took it and under which licence, and the app shows it where the photograph is shown.
-type Photo = { src: string; alt: string; credit: string }
-const COVER: Photo = { src: 'photos/cover.jpg', alt: 'A bay seen from above: deep blue sea, turquoise shallows, a sailing ship and a small boat at a jetty, a pale beach', credit: 'Photo: dronepicr, CC BY 2.0, via Wikimedia Commons' }
+// The photographs: openly licensed, from Wikimedia Commons. The showcase serves them beside the page; they do not come
+// with the toolkit, so an app that starts from this example gives the addresses of its own pictures. Each says who took
+// it and under which licence, and the app shows that where the photograph is shown: under it, or for the small
+// pictures of a list in one line under the list.
+type Photo = { src: string; alt: string; author: string; licence: string }
+const credit = (photo: Photo) => `Photo: ${photo.author}, ${photo.licence}, via Wikimedia Commons`
+const credits = (photos: readonly Photo[]) => `Photos: ${photos.map((photo) => `${photo.author} (${photo.licence})`).join(', ')}, via Wikimedia Commons`
+const COVER: Photo = { src: 'photos/cover.jpg', alt: 'The open sea seen from above, deep blue, and a sailing ship moored by a rocky point with a small boat at its jetty', author: 'dronepicr', licence: 'CC BY 2.0' }
 const PHOTOS: Readonly<Record<string, Photo>> = {
-  lofoten: { src: 'photos/lofoten.jpg', alt: 'Reine: red and white wooden houses on a calm fjord under steep grey peaks', credit: 'Photo: Peleg, public domain, via Wikimedia Commons' },
-  faroe: { src: 'photos/faroe.jpg', alt: 'Green clifftop above sheer sea cliffs on Suðuroy, with a sheep grazing', credit: 'Photo: Eileen Sandá, public domain, via Wikimedia Commons' },
-  azores: { src: 'photos/azores.jpg', alt: 'Thin waterfalls on steep green slopes above the still lake of Poço da Alagoinha', credit: 'Photo: Dreizung, public domain, via Wikimedia Commons' },
-  hebrides: { src: 'photos/hebrides.jpg', alt: 'Turquoise shallow water over white sand at Luskentyre, behind a farm gate', credit: 'Photo: A_Peach, CC BY 2.0, via Wikimedia Commons' },
+  lofoten: { src: 'photos/lofoten.jpg', alt: 'Reine: red and white wooden houses on a calm fjord under steep grey peaks', author: 'Peleg', licence: 'public domain' },
+  faroe: { src: 'photos/faroe.jpg', alt: 'Green clifftop above sheer sea cliffs on Suðuroy, with a sheep grazing', author: 'Eileen Sandá', licence: 'public domain' },
+  azores: { src: 'photos/azores.jpg', alt: 'Thin waterfalls on steep green slopes above the still lake of Poço da Alagoinha', author: 'Dreizung', licence: 'public domain' },
+  hebrides: { src: 'photos/hebrides.jpg', alt: 'Turquoise shallow water over white sand at Luskentyre, behind a farm gate', author: 'A_Peach', licence: 'CC BY 2.0' },
 }
 
 const PLACES = [
@@ -54,7 +58,16 @@ const PLANS = [
 ] as const
 type PlanId = typeof PLANS[number]['id']
 
+// The commands of the app, and with them Undo: Z, or the notice's button, takes back what was just done (R12).
 export function App() {
+  return (
+    <CommandsProvider palette={false}>
+      <Farther />
+    </CommandsProvider>
+  )
+}
+
+function Farther() {
   const [stage, setStage] = useState<Stage>('welcome')
   const [mode, setMode] = useState<AuthMode>('signUp')
   const [name, setName] = useState('Sam')
@@ -71,14 +84,21 @@ export function App() {
 
   const open = (place: Place) => { setOpened(place); setDetail(true) }
   const kept = saved.includes(opened.id)
+  const forget = (place: Place) => setSaved((ids) => ids.filter((id) => id !== place.id))
   function keep(place: Place) {
-    if (saved.includes(place.id)) {
-      setSaved((ids) => ids.filter((id) => id !== place.id))
-      return
-    }
-    setSaved((ids) => [...ids, place.id])
-    setNotices((list) => [...list, { id: `${place.id}-${Date.now()}`, text: `${place.name} is saved`, undo: { onClick: () => setSaved((ids) => ids.filter((id) => id !== place.id)) } }])
+    if (saved.includes(place.id)) forget(place)
+    else setSaved((ids) => [...ids, place.id])
   }
+  // Saving is done at once and offers Undo in a notice; the notice leaves once Undo is used.
+  const dismiss = (id: string) => setNotices((list) => list.filter((item) => item.id !== id))
+  useInteractionUndo({
+    onOffer: (entry) => setNotices((list) => [...list, { id: entry.id, text: entry.label, undo: { hint: entry.hint, onClick: entry.undo } }]),
+    onConsumed: (entry) => dismiss(entry.id),
+    onFailed: ({ id, label, undo }) => setNotices((list) => {
+      const failure: ToastItem = { id, kind: 'error', text: `Could not undo “${label}”.`, undo: { label: 'Retry undo', onClick: undo } }
+      return list.some((notice) => notice.id === id) ? list.map((notice) => notice.id === id ? failure : notice) : [...list, failure]
+    }),
+  })
   function signOut() {
     setStage('welcome')
     setView('explore')
@@ -97,7 +117,7 @@ export function App() {
         <CoverLayout
           picture={COVER.src}
           alt={COVER.alt}
-          focus={{ x: 72, y: 50 }}
+          focus={{ x: 50, y: 0 }}
           name={APP_NAME}
           start={<Button variant="ghost" size="sm" aria-label="Language: English">EN</Button>}
           end={<Button variant="ghost" size="sm" onAction={() => setStage('app')}>Skip</Button>}
@@ -114,7 +134,7 @@ export function App() {
               <Button variant="link" size="sm" onAction={() => { setMode('signIn'); setStage('account') }}>Log in</Button>
             </Text>
             <Text variant="note">By going on you agree to our Terms and Privacy.</Text>
-            <Text variant="note">{COVER.credit}</Text>
+            <Text variant="note">{credit(COVER)}</Text>
           </Column>
         </CoverLayout>
       </AppShell>
@@ -235,14 +255,17 @@ export function App() {
         onClick={() => open(next)}
       >
         <Text variant="note">{next.country} · from €{next.from}</Text>
-        <Text variant="caption">{photo(next).credit}</Text>
+        <Text variant="caption">{credit(photo(next))}</Text>
       </Card>
       <Section title="Places like it" icon={<Icon name="location" />}>
-        <ItemList aria-label="Places like it">
-          {PLACES.filter((place) => place !== next).map((place) => (
-            <ItemRow key={place.id} leading={<Picture src={photo(place).src} alt="" size="md" />} title={place.name} description={`${place.country} · ${place.nights} nights`} meta={`€${place.from}`} onClick={() => open(place)} />
-          ))}
-        </ItemList>
+        <Column gap="sm">
+          <ItemList aria-label="Places like it">
+            {PLACES.filter((place) => place !== next).map((place) => (
+              <ItemRow key={place.id} leading={<Picture src={photo(place).src} alt="" size="md" />} title={place.name} description={`${place.country} · ${place.nights} nights`} meta={`€${place.from}`} onClick={() => open(place)} />
+            ))}
+          </ItemList>
+          <Text variant="caption">{credits(PLACES.filter((place) => place !== next).map(photo))}</Text>
+        </Column>
       </Section>
     </Column>
   )
@@ -252,11 +275,14 @@ export function App() {
   const savedView = keptPlaces.length > 0 ? (
     <Column gap="lg" pad="lg" width="page">
       <ByWidth wide={<Heading size="page">Saved</Heading>} />
-      <ItemList aria-label="Saved places">
-        {keptPlaces.map((place) => (
-          <ItemRow key={place.id} leading={<Picture src={photo(place).src} alt="" size="md" />} title={place.name} description={`${place.country} · ${place.nights} nights`} meta={`€${place.from}`} onClick={() => open(place)} />
-        ))}
-      </ItemList>
+      <Column gap="sm">
+        <ItemList aria-label="Saved places">
+          {keptPlaces.map((place) => (
+            <ItemRow key={place.id} leading={<Picture src={photo(place).src} alt="" size="md" />} title={place.name} description={`${place.country} · ${place.nights} nights`} meta={`€${place.from}`} onClick={() => open(place)} />
+          ))}
+        </ItemList>
+        <Text variant="caption">{credits(keptPlaces.map(photo))}</Text>
+      </Column>
     </Column>
   ) : (
     <Empty
@@ -297,7 +323,7 @@ export function App() {
             onOpenChange={setDetail}
             footer={
               <>
-                <Button variant="outline" onAction={() => keep(opened)}><Icon name="favorite" /> {kept ? 'Saved' : 'Save'}</Button>
+                <Button variant="outline" onAction={() => keep(opened)} undo={kept ? undefined : { label: `${opened.name} is saved`, run: () => forget(opened) }}><Icon name="favorite" /> {kept ? 'Saved' : 'Save'}</Button>
                 <Button onAction={() => setNotices((list) => [...list, { id: `fare-${Date.now()}`, text: `We will look for fares to ${opened.name}` }])}>Find fares</Button>
               </>
             }
@@ -305,7 +331,7 @@ export function App() {
             <Column gap="lg">
               <Column gap="xs">
                 <Picture src={photo(opened).src} alt={photo(opened).alt} ratio="wide" />
-                <Text variant="caption">{photo(opened).credit}</Text>
+                <Text variant="caption">{credit(photo(opened))}</Text>
               </Column>
               <Column gap="xs">
                 <Text variant="strong">{opened.line}</Text>
@@ -348,7 +374,7 @@ export function App() {
       >
         {view === 'explore' ? explore : view === 'saved' ? savedView : profile}
       </AppShell>
-      <Toasts items={notices} onDismiss={(id) => setNotices((list) => list.filter((item) => item.id !== id))} />
+      <Toasts items={notices} onDismiss={dismiss} />
     </>
   )
 }
