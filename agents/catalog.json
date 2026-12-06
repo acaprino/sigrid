@@ -2009,6 +2009,22 @@
      ]
     },
     {
+     "file": "src/internal/week-start.ts",
+     "about": "The first day of the week where a language is spoken, for the parts that lay days out in weeks (the date fields'\ncalendar, `Heatmap`, `Schedule`): Monday in Italy, Sunday in the United States, Saturday in some countries. The browser\nknows it (`Intl.Locale`'s week info); where it does not, or the locale is not one it knows, the week starts on Monday,\nas ISO 8601 has it. With no locale at all the part keeps its own default: the app has not said where it is.",
+     "also": [
+      "WeekDay"
+     ]
+    },
+    {
+     "file": "src/languages.ts",
+     "about": "The languages the toolkit speaks by itself: English and Italian, each a whole set of the words its parts say\n(`Words`) and the locale its dates and numbers are written in. An app in one of them chooses it and passes both to\n`WordsProvider` (`<WordsProvider words={WORDS_BY_LANGUAGE[language]} locale={LOCALE_BY_LANGUAGE[language]}>`), sets\nthe page's `lang` to it, and translates nothing of the toolkit. A new language is added here, complete, for every\napp. The words of the look settings that an app passes as a prop are in `/assemblies`, by the same languages\n(`SOUND_SETTINGS_TEXT_BY_LANGUAGE`, `MOTION_CHOICE_TEXT_BY_LANGUAGE`, `LOOK_TEXT_BY_LANGUAGE`).",
+     "also": [
+      "LOCALE_BY_LANGUAGE",
+      "SigridLanguage",
+      "WORDS_BY_LANGUAGE"
+     ]
+    },
+    {
      "file": "src/lib/utils.ts",
      "about": "",
      "functions": [
@@ -2703,8 +2719,15 @@
      ]
     },
     {
+     "file": "src/words-it.ts",
+     "about": "The toolkit's words in Italian: every word a component says by itself (`Words`), as an Italian interface says it.\nAn app in Italian passes it once, with its locale: `<WordsProvider words={ITALIAN_WORDS} locale=\"it-IT\">`, and no\napp translates the toolkit again. Each function agrees with its number and its gender («1 etichetta», «2 etichette»;\n«Mese precedente», «Anno precedente»). The names of the keys are the ones printed on an Italian keyboard (Maiusc,\nInvio, Canc); the words a developer's interface keeps in English in Italy too (Ctrl, Tab, Password, Email, Input)\nstay as they are.",
+     "also": [
+      "ITALIAN_WORDS"
+     ]
+    },
+    {
      "file": "src/words.tsx",
-     "about": "The words of the toolkit. A component's content is the app's: what a field holds, what a button says, the title\nof a dialog all come from the caller. What is left here are the few words a component has to say by itself: the\nname of a close button, the announcement of a label added, «Page 2 of 5». They are placeholders, in English: an app\nreplaces them, all or some, once for the whole tree with `WordsProvider`, in the user's language, and again when\nthe language changes. A word that takes a value is a function, so each language orders and inflects it as it needs.\nWhere a component also takes the word as a prop (`placeholder`, `clearLabel`, `textNotice`), the prop wins.\nThe helpers that return a sentence outside a component (`kindLabel`, `stateText`, `overLimitNotice`, `withinLimit`)\ntake the words as their last argument: `useWords()` gives them to an app's own component.",
+     "about": "The words of the toolkit. A component's content is the app's: what a field holds, what a button says, the title\nof a dialog all come from the caller. What is left here are the few words a component has to say by itself: the\nname of a close button, the announcement of a label added, «Page 2 of 5». Here they are in English; the toolkit\nspeaks Italian too (`ITALIAN_WORDS` in `words-it.ts`, both by language in `languages.ts`). An app chooses its\nlanguage once, at its root: it passes that pack and its locale to `WordsProvider` (again when the language changes),\nsets `document.documentElement.lang` to it, and translates nothing of the toolkit. A language the suite needs and the\ntoolkit does not speak yet is added here, whole, for every app (the owner's decision of 2026-12-06). A word that\ntakes a value is a function, so each language orders and inflects it as it needs.\nWhere a component also takes the word as a prop (`placeholder`, `clearLabel`, `textNotice`, the `text` of\n`SoundSettings` and `MotionChoice`), the prop wins. The names of keys, the roles screen readers announce, the\ndescription of a generated face and the words of the sound and motion settings are words too, so one language pack\ncovers what the toolkit says by itself.\nThe helpers that return a sentence outside a component (`kindLabel`, `stateText`, `overLimitNotice`, `withinLimit`)\ntake the words as their last argument: `useWords()` gives them to an app's own component.",
      "components": [
       {
        "name": "WordsProvider",
@@ -2745,6 +2768,53 @@
       }
      ],
      "types": [
+      {
+       "name": "AvatarLook",
+       "doc": "What a face of `AvatarPicker` looks like, as the picker reads it from its features: the shape of the face, the hair, the mouth, the glasses and the colour behind it. The words for each are `avatarPicker`'s.",
+       "fields": [
+        {
+         "name": "face",
+         "type": "\"square\" | \"round\"",
+         "required": true
+        },
+        {
+         "name": "hair",
+         "type": "\"short\" | \"long\" | \"cropped\"",
+         "required": true
+        },
+        {
+         "name": "mouth",
+         "type": "\"calm\" | \"slight\" | \"open\" | \"wide\"",
+         "required": true
+        },
+        {
+         "name": "glasses",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "background",
+         "type": "\"slate\" | \"gray\" | \"sand\" | \"sage\" | \"clay\" | \"mist\"",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "ChoiceWords",
+       "doc": "A choice's name and, below it, what it is for (the cards and the switches of `MotionChoice`).",
+       "fields": [
+        {
+         "name": "name",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "note",
+         "type": "string",
+         "required": true
+        }
+       ]
+      },
       {
        "name": "Words",
        "fields": [
@@ -2835,7 +2905,7 @@
         },
         {
          "name": "keys",
-         "type": "{ readonly ctrl: string; readonly cmd: string; readonly alt: string; readonly option: string; readonly shift: string; }",
+         "type": "{ readonly ctrl: string; readonly cmd: string; readonly alt: string; readonly option: string; readonly shift: string; readonly space: string; readonly enter: string; readonly escape: string; readonly…",
          "required": true,
          "doc": "The names of the keys that are held, where a key of a command is written out (`formatKeys`): Cmd and Option on a Mac."
         },
@@ -3043,7 +3113,7 @@
         },
         {
          "name": "pager",
-         "type": "{ readonly previous: string; readonly next: string; readonly page: (position: number, total: number) => string; }",
+         "type": "{ readonly previous: string; readonly next: string; readonly page: (position: number, total: number) => string; readonly roleDescription: string; readonly pageRoleDescription: string; }",
          "required": true,
          "doc": "Pages turned one at a time (`SwipePager`)."
         },
@@ -3097,6 +3167,18 @@
          "type": "{ readonly today: string; readonly previous: string; readonly next: string; readonly views: string; readonly month: string; readonly week: string; readonly day: string; readonly agenda: string; reado…",
          "required": true,
          "doc": "What a full-screen `Schedule` says by itself."
+        },
+        {
+         "name": "soundSettings",
+         "type": "{ readonly enabled: { readonly label: string; readonly hint: string; }; readonly volume: string; readonly library: string; readonly play: string; readonly muted: string; readonly reducedMotion: strin…",
+         "required": true,
+         "doc": "What `SoundSettings` says: the preferences, the built-in library and the sound of each event. Its `text` prop, where given, wins."
+        },
+        {
+         "name": "motionChoice",
+         "type": "{ readonly label: string; readonly hint: string; readonly sharedLabel?: string | undefined; readonly enabled: ChoiceWords; readonly presets: Readonly<Record<MotionPresetName, ChoiceWords>>; readonly …",
+         "required": true,
+         "doc": "What `MotionChoice` says: how the interface moves, the presets, the behaviours and each movement. Its `text` prop, where given, wins."
         }
        ]
       },
@@ -3175,7 +3257,7 @@
         },
         {
          "name": "keys",
-         "type": "Partial<{ readonly ctrl: string; readonly cmd: string; readonly alt: string; readonly option: string; readonly shift: string; }>",
+         "type": "Partial<{ readonly ctrl: string; readonly cmd: string; readonly alt: string; readonly option: string; readonly shift: string; readonly space: string; readonly enter: string; readonly escape: string; …",
          "doc": "The names of the keys that are held, where a key of a command is written out (`formatKeys`): Cmd and Option on a Mac."
         },
         {
@@ -3344,7 +3426,7 @@
         },
         {
          "name": "pager",
-         "type": "Partial<{ readonly previous: string; readonly next: string; readonly page: (position: number, total: number) => string; }>",
+         "type": "Partial<{ readonly previous: string; readonly next: string; readonly page: (position: number, total: number) => string; readonly roleDescription: string; readonly pageRoleDescription: string; }>",
          "doc": "Pages turned one at a time (`SwipePager`)."
         },
         {
@@ -3388,6 +3470,16 @@
          "name": "schedule",
          "type": "Partial<{ readonly today: string; readonly previous: string; readonly next: string; readonly views: string; readonly month: string; readonly week: string; readonly day: string; readonly agenda: strin…",
          "doc": "What a full-screen `Schedule` says by itself."
+        },
+        {
+         "name": "soundSettings",
+         "type": "Partial<{ readonly enabled: { readonly label: string; readonly hint: string; }; readonly volume: string; readonly library: string; readonly play: string; readonly muted: string; readonly reducedMotio…",
+         "doc": "What `SoundSettings` says: the preferences, the built-in library and the sound of each event. Its `text` prop, where given, wins."
+        },
+        {
+         "name": "motionChoice",
+         "type": "Partial<{ readonly label: string; readonly hint: string; readonly sharedLabel?: string | undefined; readonly enabled: ChoiceWords; readonly presets: Readonly<Record<MotionPresetName, ChoiceWords>>; r…",
+         "doc": "What `MotionChoice` says: how the interface moves, the presets, the behaviours and each movement. Its `text` prop, where given, wins."
         }
        ]
       }
@@ -4896,7 +4988,7 @@
         },
         {
          "name": "ratio",
-         "type": "\"square\" | \"tall\" | \"photo\" | \"wide\"",
+         "type": "\"square\" | \"tall\" | \"wide\" | \"photo\"",
          "doc": "Its shape when it is as wide as its place: `photo` 4:3 (the default), `wide` 16:9, `square`, `tall` 3:4."
         },
         {
@@ -7452,6 +7544,11 @@
          "doc": "The locale of the date on the button and of the month and weekday names (a BCP 47 tag). Absent: the app's (`WordsProvider locale`), else `en-US`."
         },
         {
+         "name": "weekStart",
+         "type": "WeekDay",
+         "doc": "The first day of the calendar's weeks, `0` Sunday … `6` Saturday. Absent: the locale's (Monday in Italy, Sunday in the United States), Monday when no locale is given or the browser cannot say."
+        },
+        {
          "name": "words",
          "type": "{ time?: string | undefined; timeOfDay?: string | undefined; done?: string | undefined; }",
          "doc": "The words of the reminder's foot, for this field only: otherwise the toolkit's words (`WordsProvider`)."
@@ -7529,6 +7626,11 @@
          "name": "locale",
          "type": "string",
          "doc": "The locale of the date on the button and of the month and weekday names (a BCP 47 tag). Absent: the app's (`WordsProvider locale`), else `en-US`."
+        },
+        {
+         "name": "weekStart",
+         "type": "WeekDay",
+         "doc": "The first day of the calendar's weeks, `0` Sunday … `6` Saturday. Absent: the locale's (Monday in Italy, Sunday in the United States), Monday when no locale is given or the browser cannot say."
         },
         {
          "name": "hideIcon",
@@ -7610,6 +7712,11 @@
          "name": "locale",
          "type": "string",
          "doc": "The locale of the date on the button and of the month and weekday names (a BCP 47 tag). Absent: the app's (`WordsProvider locale`), else `en-US`."
+        },
+        {
+         "name": "weekStart",
+         "type": "WeekDay",
+         "doc": "The first day of the calendar's weeks, `0` Sunday … `6` Saturday. Absent: the locale's (Monday in Italy, Sunday in the United States), Monday when no locale is given or the browser cannot say."
         },
         {
          "name": "words",
@@ -14560,8 +14667,8 @@
      "functions": [
       {
        "name": "formatKeys",
-       "call": "(keys: string, mac?: boolean, names?: KeyNames) => string",
-       "doc": "A key as written («Ctrl+Shift+T») in the words of the system it runs on and of the app's language: «Ctrl Shift T», or «Cmd Shift T» on a Mac. `names` are the toolkit's words for the keys held (`useWords().keys`)."
+       "call": "(keys: string, mac?: boolean, names?: Pick<KeyNames, HeldKey> & Partial<KeyNames>) => string",
+       "doc": "A key as written («Ctrl+Shift+T») in the words of the system it runs on and of the app's language: «Ctrl Shift T», or «Cmd Shift T» on a Mac. `names` are the toolkit's words for the keys (`useWords().keys`): the keys held, and the keys with a name («Space», «Enter», «Esc», «Del», «Page Up» in English). Any other key is written as the app wrote it, a letter in capitals. Words that name only the keys held (an app's own, written before the toolkit named the others) still do: a key with a name they lack is said as `DEFAULT_WORDS` says it."
       },
       {
        "name": "useCommand",
@@ -14734,7 +14841,7 @@
       },
       {
        "name": "KeyNames",
-       "doc": "The words for the keys that are held: `Ctrl`, and `Cmd` on a Mac, `Alt` and `Option`, `Shift`.",
+       "doc": "The words for the keys: those held (`Ctrl`, and `Cmd` on a Mac, `Alt` and `Option`, `Shift`) and those written by their name (`Esc`, `Enter`).",
        "fields": [
         {
          "name": "ctrl",
@@ -14758,6 +14865,57 @@
         },
         {
          "name": "shift",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "space",
+         "type": "string",
+         "required": true,
+         "doc": "The keys written out by their name (`formatKeys`, the shortcuts in a `Workspace` tab's menu): as on the key, short where the key is short («Esc», «Del»). A letter is written as it is, an arrow as its sign."
+        },
+        {
+         "name": "enter",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "escape",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "delete",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "backspace",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "tab",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "home",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "end",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "pageUp",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "pageDown",
          "type": "string",
          "required": true
         }
@@ -15282,6 +15440,56 @@
      ]
     },
     {
+     "file": "src/assemblies/look-text.ts",
+     "about": "The words of the look settings in each language the toolkit speaks (`SigridLanguage`): the choices an app puts in\nits settings take their words as a prop (`text`), and here they are ready in English and in Italian, so no app\ntranslates them. `MotionChoice` and `SoundSettings` also read theirs from `WordsProvider`; the others (the base\ncolour, the combination, the tone, the themes, the density and the switch of the sounds) only from `text`. The notes\nof the themes are the app's (its themes are its own): an app adds them to `themeCatalog.notes`.",
+     "types": [
+      {
+       "name": "LookText",
+       "doc": "The words of the other choices of the look, one for each choice (`BaseColorChoice`, `PaletteComboChoice`…).",
+       "fields": [
+        {
+         "name": "baseColor",
+         "type": "BaseColorText",
+         "required": true
+        },
+        {
+         "name": "paletteCombo",
+         "type": "PaletteComboText",
+         "required": true
+        },
+        {
+         "name": "tonePreset",
+         "type": "TonePresetText",
+         "required": true
+        },
+        {
+         "name": "themeCatalog",
+         "type": "ThemeCatalogText",
+         "required": true,
+         "doc": "The notes of the themes are the app's: none here."
+        },
+        {
+         "name": "density",
+         "type": "DensityText",
+         "required": true,
+         "doc": "The toolkit's three densities (`DENSITIES`) by id: an app's own density adds its words, or shows its label."
+        },
+        {
+         "name": "sound",
+         "type": "SoundChoiceText",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      "DEFAULT_MOTION_CHOICE_TEXT",
+      "ITALIAN_MOTION_CHOICE_TEXT",
+      "LOOK_TEXT_BY_LANGUAGE",
+      "MOTION_CHOICE_TEXT_BY_LANGUAGE"
+     ]
+    },
+    {
      "file": "src/assemblies/LookSettings.tsx",
      "about": "The look settings of an app (owner, 2026-11-20): one base colour makes the palette, three combinations share it out,\nthree tones set how lively it is. Every choice is a card with a preview of what it does; the app passes its own words.\nThe icons are not a choice: Sigrid has one set, the same in every app (2026-11-23). The ready-made themes are the finer choice, for the app's «Advanced» fold.\nThe density (compact, normal, large, or an app's own) is a choice of the same family: each card draws three rows to scale.",
      "components": [
@@ -15437,7 +15645,7 @@
       },
       {
        "name": "MotionChoice",
-       "doc": "How the interface moves, among what the app offers: whether it moves at all, a preset (each card draws its three times to scale), the behaviours switched one by one (the bounce, the stagger, the follow-through, the wide refusal), the curve and the pace and, in a fold of its own, each movement of the registry (`MOVEMENTS`) turned on or off and at its own speed. Choosing a preset puts the behaviours back to what it says. `value` is what the person chose (`KeptMotion`, from `useKeptMotion`) and `onChange` receives the part that changed; the app keeps it and puts it on the page. The words are the app's.",
+       "doc": "How the interface moves, among what the app offers: whether it moves at all, a preset (each card draws its three times to scale), the behaviours switched one by one (the bounce, the stagger, the follow-through, the wide refusal), the curve and the pace and, in a fold of its own, each movement of the registry (`MOVEMENTS`) turned on or off and at its own speed. Choosing a preset puts the behaviours back to what it says. `value` is what the person chose (`KeptMotion`, from `useKeptMotion`) and `onChange` receives the part that changed; the app keeps it and puts it on the page. The words are the toolkit's (`WordsProvider`, `motionChoice`), or the app's own for this one place (`text`).",
        "props": [
         {
          "name": "value",
@@ -15451,8 +15659,8 @@
         },
         {
          "name": "text",
-         "type": "MotionChoiceText",
-         "required": true
+         "type": "{ readonly label: string; readonly hint: string; readonly sharedLabel?: string | undefined; readonly enabled: ChoiceWords; readonly presets: Readonly<Record<MotionPresetName, ChoiceWords>>; readonly …",
+         "doc": "The words of this choice, for this one place. Absent: the toolkit's words (`WordsProvider`, `motionChoice`)."
         },
         {
          "name": "movements",
@@ -15716,6 +15924,7 @@
       },
       {
        "name": "MotionChoiceText",
+       "doc": "The words of `MotionChoice`, in the app's language: the toolkit's words (`Words['motionChoice']`), which a language pack of `WordsProvider` gives for every app.",
        "fields": [
         {
          "name": "label",
@@ -15735,19 +15944,19 @@
         },
         {
          "name": "enabled",
-         "type": "ChoiceText",
+         "type": "ChoiceWords",
          "required": true,
          "doc": "The switch that turns the interface's movement on and off: its name and what it does."
         },
         {
          "name": "presets",
-         "type": "Readonly<Record<MotionPresetName, ChoiceText>>",
+         "type": "Readonly<Record<MotionPresetName, ChoiceWords>>",
          "required": true,
          "doc": "Each preset's name and note."
         },
         {
          "name": "effects",
-         "type": "{ readonly label: string; readonly items: Readonly<Record<MotionEffect, ChoiceText>>; }",
+         "type": "{ readonly label: string; readonly items: Readonly<Record<MotionEffect, ChoiceWords>>; }",
          "required": true,
          "doc": "The behaviours a person switches over what the preset says: the name of the group, and each one's name and note."
         },
@@ -16517,7 +16726,7 @@
       },
       {
        "name": "monthWeeks",
-       "call": "(isoDate: string, weekStart?: 0 | 1) => string[][]",
+       "call": "(isoDate: string, weekStart?: WeekDay) => string[][]",
        "doc": "The 5 or 6 seven-day weeks covering the calendar month of `isoDate`."
       },
       {
@@ -16552,8 +16761,8 @@
       },
       {
        "name": "startOfWeek",
-       "call": "(isoDate: string, weekStart?: 0 | 1) => string",
-       "doc": "First ISO date of the week containing `isoDate`, starting on `weekStart` (`0` Sun or `1` Mon)."
+       "call": "(isoDate: string, weekStart?: WeekDay) => string",
+       "doc": "First ISO date of the week containing `isoDate`, starting on `weekStart` (`0` Sunday, `1` Monday … `6` Saturday)."
       },
       {
        "name": "timelineDates",
@@ -16567,7 +16776,7 @@
       },
       {
        "name": "weekDays",
-       "call": "(isoDate: string, weekStart?: 0 | 1) => string[]",
+       "call": "(isoDate: string, weekStart?: WeekDay) => string[]",
        "doc": "The seven consecutive ISO dates of the week containing `isoDate`."
       }
      ],
@@ -17243,8 +17452,8 @@
         },
         {
          "name": "weekStart",
-         "type": "0 | 1",
-         "doc": "First day of the week: `1` Monday (default) or `0` Sunday."
+         "type": "WeekDay",
+         "doc": "First day of the week, `0` Sunday … `6` Saturday. Absent: the locale's (Monday in Italy, Sunday in the United States), Monday when no locale is given or the browser cannot say."
         },
         {
          "name": "locale",
@@ -17356,7 +17565,8 @@
         },
         {
          "name": "text",
-         "type": "SoundSettingsText"
+         "type": "{ readonly enabled: { readonly label: string; readonly hint: string; }; readonly volume: string; readonly library: string; readonly play: string; readonly muted: string; readonly reducedMotion: strin…",
+         "doc": "The words of these settings, for this one place. Absent: the toolkit's words (`WordsProvider`, `soundSettings`)."
         },
         {
          "name": "samples",
@@ -17374,17 +17584,19 @@
      "types": [
       {
        "name": "SoundSettingsText",
-       "doc": "Labels for the sound preferences, built-in library and event assignments, in the app's language.",
+       "doc": "Labels for the sound preferences, built-in library and event assignments, in the app's language: the toolkit's words (`Words['soundSettings']`), which a language pack of `WordsProvider` gives for every app.",
        "fields": [
         {
          "name": "enabled",
-         "type": "SoundChoiceText",
-         "required": true
+         "type": "{ readonly label: string; readonly hint: string; }",
+         "required": true,
+         "doc": "The switch that turns the sounds on: its name and what it does."
         },
         {
          "name": "volume",
          "type": "string",
-         "required": true
+         "required": true,
+         "doc": "The names of the volume slider and of the library's list, and the button that plays the sound chosen there."
         },
         {
          "name": "library",
@@ -17399,7 +17611,8 @@
         {
          "name": "muted",
          "type": "string",
-         "required": true
+         "required": true,
+         "doc": "Why a sound cannot be played now: the volume is at nothing, or the system asks for reduced motion."
         },
         {
          "name": "reducedMotion",
@@ -17409,12 +17622,14 @@
         {
          "name": "unavailable",
          "type": "string",
-         "required": true
+         "required": true,
+         "doc": "Said when the browser cannot play a sound at all."
         },
         {
          "name": "assignments",
          "type": "string",
-         "required": true
+         "required": true,
+         "doc": "The fold that lists the events, each with its sound."
         },
         {
          "name": "playEvent",
@@ -17424,22 +17639,26 @@
         {
          "name": "defaultSound",
          "type": "(name: string) => string",
-         "required": true
+         "required": true,
+         "doc": "The first option of an event's list: the sound it has unless the person chooses another («Default · Snap»)."
         },
         {
          "name": "silent",
          "type": "string",
-         "required": true
+         "required": true,
+         "doc": "The option that gives an event no sound."
         },
         {
          "name": "events",
          "type": "Readonly<Record<\"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\", string>>",
-         "required": true
+         "required": true,
+         "doc": "The name of each event that sounds."
         },
         {
          "name": "sounds",
          "type": "Readonly<Record<\"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\" | \"felt-rise\" | \"felt-click\" | \"felt-drop\" | \"felt-thud\" | \"felt-return\" | \"felt-tick\" | \"felt-ping\", string>>",
-         "required": true
+         "required": true,
+         "doc": "The name of each sound of the built-in library."
         },
         {
          "name": "sampleSounds",
@@ -17451,6 +17670,8 @@
      ],
      "also": [
       "DEFAULT_SOUND_SETTINGS_TEXT",
+      "ITALIAN_SOUND_SETTINGS_TEXT",
+      "SOUND_SETTINGS_TEXT_BY_LANGUAGE",
       "SoundSettingsProps"
      ]
     },
@@ -18062,7 +18283,7 @@
         {
          "name": "lang",
          "type": "string",
-         "doc": "The language spoken, as a BCP 47 tag («it-IT»). Absent: the page's."
+         "doc": "The language spoken, as a BCP 47 tag («it-IT»). Absent: the locale of the `WordsProvider` above, else the page's (`<html lang>`)."
         },
         {
          "name": "transcribe",
@@ -21447,8 +21668,8 @@
         },
         {
          "name": "weekStart",
-         "type": "0 | 1",
-         "doc": "First day of each week column: `0` for Sunday (default), `1` for Monday."
+         "type": "WeekDay",
+         "doc": "First day of each week column, `0` Sunday … `6` Saturday. Absent in `layoutHeatmap`: Sunday. Absent in `Heatmap`: the locale's (Monday in Italy, Sunday in the United States), Sunday when no locale is given, Monday where the browser cannot say."
         },
         {
          "name": "max",
@@ -21679,8 +21900,8 @@
         },
         {
          "name": "weekStart",
-         "type": "0 | 1",
-         "doc": "First day of each week column: `0` for Sunday (default), `1` for Monday."
+         "type": "WeekDay",
+         "doc": "First day of each week column, `0` Sunday … `6` Saturday. Absent in `layoutHeatmap`: Sunday. Absent in `Heatmap`: the locale's (Monday in Italy, Sunday in the United States), Sunday when no locale is given, Monday where the browser cannot say."
         },
         {
          "name": "max",
