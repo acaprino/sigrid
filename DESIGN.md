@@ -637,6 +637,8 @@ Use `calendar-day-selected` for the chosen day. Today is a short `accent-text` d
 - Do keep one primary action (R3) and monotonic elevation (R4).
 - Do compose screens with Sigrid components (`own-class`).
 - Do give navigation icons (R6) and keep shared controls still (R14).
+- Keep a recognizable reference when the context changes. Preserve the order people use to find an item, the labels
+  they use to identify it, or the scale they use to compare values. Choose the reference that serves the task.
 - Do write plain key hints (R5).
 - Do not add colours by hand.
 

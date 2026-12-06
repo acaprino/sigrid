@@ -1449,6 +1449,10 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
 
 ## Design rules, showcase and checks
 
+When a view or state changes, keep the content people use to orient themselves recognizable. Pocket Ledger keeps
+the payee, amount and reference together from bill review to receipt. Ridge keeps the week in view while the person
+explores different days. See [layout patterns](docs/patterns.md#keep-a-reference-across-views).
+
 - `DESIGN.md`: the design file (zero-slop-design format): the tokens of the default theme in light and dark, the
   owner's rules R1 to R14, from 2026-11-20 on (the accent only where to look and what to press, one solid button,
   border or shadow, plain key hints and tabular counts, icons from the one set, radii 2/4/6 (a theme may be `soft` 4/6/10 or `round` 6/10/14: `ThemeDef.shape`), text sizes 12 to 16px for the controls and 18, 20 and 24px for an app's titles, heights 36/32/28 at normal density, 2px accent focus ring, data colours as dots, the Vivid tone by default, undo in time order, an Advanced fold in each settings section, shared controls that never move…), the approved

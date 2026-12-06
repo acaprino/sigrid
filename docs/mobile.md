@@ -19,7 +19,8 @@ change that. It makes it stricter, because there is room for one thing.
 
 1. **The same app, in one column.** Do not design a second app. The regions of the frame give way in a fixed order
    until one column is left: the inspector becomes a page, the sidebar a drawer, the words beside icons go. What the
-   user learned on the wide window still holds.
+   user learned on the wide window still holds. When a detail pane becomes a page, use the selected item's name
+   as its heading. In Ridge, choosing a day keeps the week strip in the screen head while the walk below changes.
 2. **One screen, one job.** One list, or one thing to read, with one solid action (R3). Whatever else can be done waits
    in a menu. An eye that is easily pulled away has one place to land.
 3. **Read at the head, act at the foot.** The bar at the head says where the user is and the way back. The thumb
