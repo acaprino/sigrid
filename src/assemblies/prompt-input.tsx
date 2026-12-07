@@ -16,12 +16,13 @@
 // colour with the ink that reads on it, and scrolls with the box. The caret, the selection and every key stay the
 // box's own; the mirror is hidden from screen readers and from the pointer. Without marks there is no mirror. The
 // mirror is `LinesComposer`'s too (`internal/text-mirror.tsx`).
-// Form: one field (`lib/field.ts`): the border of a field around the text and its row, and the focus ring on that
-// border while the text has the focus. The send button is the solid action: on a chat screen it is the one primary
+// Form: one field (`lib/field.ts`): the border of a field around the text and its row (or, with `variant="soft"` or
+// `FieldDefaults`, a light fill with no border), and the focus ring on that border while the text has the focus. The send button is the solid action: on a chat screen it is the one primary
 // (R3); the stop button is `outline`.
 import * as React from "react"
 import { cn, isEmptyNode } from "../lib/utils"
-import { FIELD_HOVER_DATA, FIELD_SURFACE, FIELD_TEXT } from "../lib/field"
+import { FIELD_HOVER_DATA, FIELD_SOFT_DATA, FIELD_SURFACE, FIELD_TEXT, type FieldVariant } from "../lib/field"
+import { resolveFieldVariant, useFieldRow } from "../internal/field-group"
 import { FOCUS_FIELD_HAS_TEXTAREA } from "../lib/focus"
 import { useMergedRef } from "../lib/refs"
 import { Icon } from "../icons"
@@ -93,6 +94,12 @@ export type PromptInputProps = {
   ref?: React.Ref<HTMLTextAreaElement> | undefined
   /** The button answers the press and its hint enters with a movement. Absent: as `MotionProvider` says. */
   animated?: boolean | undefined
+  /**
+   * The weight of the field: `outline` (its border, the default) or `soft` (a light fill with no border, which lifts to
+   * the raised surface while the text has the focus). Absent: what `FieldDefaults` says around it, as every other field.
+   * A prompt is never `quiet`: with nothing around it the place to write would not be seen, so `quiet` is drawn `soft`.
+   */
+  variant?: FieldVariant | undefined
   className?: string | undefined
 }
 
@@ -100,7 +107,8 @@ export type PromptInputProps = {
 const TEXT = cn("px-3 pt-2.5 pb-2", FIELD_TEXT)
 
 /** The field a message is written in, with the button that sends it or stops the answer. */
-function PromptInput({ value, defaultValue = "", onValueChange, onSubmit, onSubmitNow, enter = "send", marks, sendLabel, busy = false, onStop, disabled = false, readOnly = false, label, describedBy, placeholder, maxLength, attachments, tools, autoFocus, ref, animated, className }: PromptInputProps) {
+function PromptInput({ value, defaultValue = "", onValueChange, onSubmit, onSubmitNow, enter = "send", marks, sendLabel, busy = false, onStop, disabled = false, readOnly = false, label, describedBy, placeholder, maxLength, attachments, tools, autoFocus, ref, animated, variant, className }: PromptInputProps) {
+  const soft = resolveFieldVariant(variant, useFieldRow()) !== "outline"
   const words = useWords().chat
   const coarse = useMedia(COARSE)
   const field = React.useRef<HTMLTextAreaElement>(null)
@@ -176,8 +184,7 @@ function PromptInput({ value, defaultValue = "", onValueChange, onSubmit, onSubm
       data-slot="prompt-input"
       data-disabled={disabled ? "" : undefined}
       className={cn(
-        FIELD_SURFACE,
-        FIELD_HOVER_DATA,
+        soft ? cn(FIELD_SOFT_DATA, "text-ink") : cn(FIELD_SURFACE, FIELD_HOVER_DATA),
         FOCUS_FIELD_HAS_TEXTAREA,
         // Off, the field fades as one thing: a button inside does not fade again (as in `InputGroup`).
         "flex min-w-0 flex-col rounded-lg data-disabled:opacity-50 data-disabled:[&_button]:opacity-100",

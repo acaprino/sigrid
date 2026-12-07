@@ -10,6 +10,8 @@
 // - The language comes from `fileName` (`src/main.rs`) or is said by `language`; `extensions` carries what the toolkit
 //   does not know (another language, a key) into the editor. Prose (Markdown, text with no language) wraps; code
 //   scrolls; `wrap` says otherwise.
+// - The box is as tall as its place says (`className`), or with `fill` as tall as the region that holds it, as
+//   `GraphCanvas fill` is: an app writes no class for it.
 // - Tab moves the focus on, as on every page, so the keyboard is never trapped in the text; `tabIndents` makes Tab indent.
 // - Read-only is a view the person can still select and search in (Ctrl F), and says so to screen readers.
 import * as React from 'react'
@@ -63,6 +65,12 @@ export type CodeViewProps = {
   'aria-label'?: string | undefined
   /** Takes the keyboard when it is drawn. */
   autoFocus?: boolean | undefined
+  /**
+   * As tall as the region that holds it, which gives it its height (a pane, the body of a `Page fit`, a `Column fill`):
+   * it takes what the parts beside it leave, and the text scrolls inside it. Absent: the height is the box's own
+   * (`className`), or the whole text's.
+   */
+  fill?: boolean | undefined
   className?: string | undefined
 }
 
@@ -72,7 +80,10 @@ const FROM_APP = Annotation.define<boolean>()
 /** The focus ring, inside the edge: the view fills its place, and a ring outside it would be cut. */
 const FOCUS = 'outline-hidden focus-within:outline-solid focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-ring'
 
-function CodeView({ ref, value, onChange, fileName, language, docId, readOnly = false, lineNumbers: numbers = true, wrap, tabIndents = false, tabSize = 4, extensions, phrases, 'aria-label': ariaLabel, autoFocus = false, className }: CodeViewProps) {
+/** The box with `fill`: the whole height of a region that is a block (`h-full`), what the other parts leave of a pile (`flex-1`). */
+const FILL = 'h-full w-full flex-1'
+
+function CodeView({ ref, value, onChange, fileName, language, docId, readOnly = false, lineNumbers: numbers = true, wrap, tabIndents = false, tabSize = 4, extensions, phrases, 'aria-label': ariaLabel, autoFocus = false, fill = false, className }: CodeViewProps) {
   const words = useWords().code
   const label = ariaLabel ?? words.label
   const host = React.useRef<HTMLDivElement>(null)
@@ -228,7 +239,7 @@ function CodeView({ ref, value, onChange, fileName, language, docId, readOnly = 
     return () => { live = false }
   }, [spec?.id, key, parts])
 
-  return <div ref={host} data-slot="code-view" data-readonly={readOnly ? '' : undefined} className={cn('relative min-h-0 min-w-0 overflow-hidden', FOCUS, className)} />
+  return <div ref={host} data-slot="code-view" data-readonly={readOnly ? '' : undefined} data-fill={fill || undefined} className={cn('relative min-h-0 min-w-0 overflow-hidden', fill && FILL, FOCUS, className)} />
 }
 
 export { CodeView }
