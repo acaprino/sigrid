@@ -104,7 +104,18 @@ test('each harmony assigns 4-layer roles cleanly while keeping primary and accen
   copyTheme(source, target)
   expect(target.getAttribute('data-harmony')).toBe('tetradic')
   expect(target.getAttribute('data-sidebar')).toBe('own')
+  expect(target.getAttribute('data-material')).toBe('glass')
+  expect(target.getAttribute('data-float')).toBe('glass')
+  expect(target.style.getPropertyValue('--glass-ground')).not.toBe('')
   expect(target.style.getPropertyValue('--color-harmony-4')).toBe(source.style.getPropertyValue('--color-harmony-4'))
+
+  // Explicit material: 'solid' removes glass attributes and variables cleanly; 'clear' writes data-material="clear"
+  applyTheme(source, { theme: { ...base, material: 'solid' }, scheme: 'dark' })
+  expect(source.getAttribute('data-material')).toBeNull()
+  expect(source.getAttribute('data-float')).toBeNull()
+  expect(source.style.getPropertyValue('--glass-ground')).toBe('')
+  applyTheme(source, { theme: { ...base, material: 'clear' }, scheme: 'dark' })
+  expect(source.getAttribute('data-material')).toBe('clear')
 })
 
 test('explicit harmony overrides legacy theme.second in monochromatic and complementary modes', () => {

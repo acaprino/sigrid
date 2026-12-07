@@ -147,8 +147,8 @@ to `@acaprino/sigrid`. Point local dependencies and Tailwind source paths at you
    of `AppShell` 40px, and `applyFont(el, 'system')` sets the system's own font (Segoe UI on Windows, with its 700 and
    the system's monospace). A curated palette can also state
    its muted text (`surfaces.<scheme>.mute`, held at 4.5:1 by the engine), and a `ToolbarButton variant="quiet"` is
-   an outline with the muted ink that keeps its hairline under strong control borders. One more on 2026-11-25:
-   `material: 'glass'` lets the window's own material (Windows' acrylic behind a transparent window, which the host
+   an outline with the muted ink that keeps its hairline under strong control borders. By default `material` is `'glass'`
+   (pass `material: 'solid'` for fully opaque surfaces): it lets the window's own material (Windows' acrylic behind a transparent window, which the host
    gives) show through the ground of the page and of the frame, as thin as the engine measures its text allows; the
    work area and what opens over the page stay opaque unless the palette states its glass (`surfaces.<scheme>.glass`: the
    `ground`, `sheet` and `float` as `#rrggbbaa`, each kept as stated or raised in opacity where its text needs it), the toolkit adds no backdrop filter, and with forced colours or less

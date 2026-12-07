@@ -309,9 +309,9 @@ export interface ThemeTokens {
   /** The shape variables, with their full name (`--radius-md`). */
   readonly shape: Readonly<Record<string, string>>
   /**
-   * The root attributes that state the choices that are not numbers: `data-sidebar` always; `data-keys="boxed"`,
-   * `data-controls="strong"`, `data-tabs="bold"`, `data-status-strip="tall"` and `data-material="glass"` only when
-   * the theme asks for them (`ThemeDef.keys`, `controls`, `tabs`, `statusStrip`, `material`).
+   * The root attributes that state the choices that are not numbers: `data-sidebar` always; `data-material="glass"` by
+   * default (unless `material: 'solid'` or `'clear'`); `data-keys="boxed"`, `data-controls="strong"`, `data-tabs="bold"`
+   * and `data-status-strip="tall"` only when the theme asks for them (`ThemeDef.keys`, `controls`, `tabs`, `statusStrip`, `material`).
    */
   readonly attributes: Readonly<Record<string, string>>
   /** The roles that the computation had to move to reach the contrast. */
@@ -1115,8 +1115,9 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   shape['--primary-edge'] = !graphicOnBackgrounds(primary)
     ? `inset 0 0 0 1px color-mix(in srgb, var(--color-ink) ${light ? 14 : 22}%, transparent)`
     : '0 0 0 0 transparent'
-  if (theme.material === 'clear') attributes['data-material'] = 'clear'
-  if (theme.material === 'glass') {
+  const material = theme.material ?? 'glass'
+  if (material === 'clear') attributes['data-material'] = 'clear'
+  if (material === 'glass') {
     attributes['data-material'] = 'glass'
     const levels = glassLevels(colors, backgrounds, theme.surfaces?.[scheme].glass)
     shape[GLASS_GROUND] = levels.ground

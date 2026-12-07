@@ -669,7 +669,7 @@ function LayoutLookTab({
   const currentRadii = effectiveRadii(shape, radii)
   const pillButtons = currentRadii.button === 9999
   const pillChips = currentRadii.chip === 9999
-  const tweaksCount = [boxedKeys, strongControls, boldTabs, tallStrip, systemFont, glass].filter(Boolean).length
+  const tweaksCount = [boxedKeys, strongControls, boldTabs, tallStrip, systemFont, !glass].filter(Boolean).length
 
   const sidebarVars = React.useMemo(() => {
     const varsFor = (kind: SidebarKind): React.CSSProperties =>

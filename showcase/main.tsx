@@ -2899,7 +2899,7 @@ function BoldTabsSample({ animated }: { animated: boolean }) {
 /** The looks a theme asks for by name (2026-11-24), each drawn under its own attribute so it shows whatever Look says. */
 function ThemeHooks({ scheme, animated }: { scheme: ThemeScheme; animated: boolean }) {
   return (
-    <Section id="theme-hooks" title="Looks a theme asks for" note="Four looks that are off unless a theme asks for them by name: boxed keys (keys), a status tone on a badge, strong control borders (controls) and a control border the palette states (surfaces.input). «Look» turns the first and the third on for the whole page. Also bold tabs (tabs), a tall status strip (statusStrip) and the system's font, each with its switch in «Look»; the strip is seen in the frames of «Layout patterns». «Glass» (material) lets what is behind the window show through the ground of this page's frame: in a browser tab that is the browser's canvas, in a transparent window the system's material.">
+    <Section id="theme-hooks" title="Looks a theme asks for" note="Four looks that are off unless a theme asks for them by name: boxed keys (keys), a status tone on a badge, strong control borders (controls) and a control border the palette states (surfaces.input). «Look» turns the first and the third on for the whole page. Also bold tabs (tabs), a tall status strip (statusStrip) and the system's font, each with its switch in «Look»; the strip is seen in the frames of «Layout patterns». «Glass» (material) is on by default and lets what is behind the window show through the ground of this page's frame (switch it off in «Look» or with material: 'solid' for fully opaque surfaces).">
       <Row label="bold tabs">
         <BoldTabsSample animated={animated} />
       </Row>
@@ -5173,8 +5173,8 @@ function ShowcaseShell({
   const [boldTabs, setBoldTabs] = React.useState(params.get('tabs') === 'bold')
   const [tallStrip, setTallStrip] = React.useState(params.get('strip') === 'tall')
   const [systemFont, setSystemFont] = React.useState(params.get('font') === 'system')
-  // `?material=glass`: the ground lets the window's own material through (`ThemeDef.material`). In a browser tab that is the browser's canvas.
-  const [glass, setGlass] = React.useState(params.get('material') === 'glass')
+  // `material: 'glass'` is the toolkit default (`?material=solid` switches every surface back to opaque).
+  const [glass, setGlass] = React.useState(params.get('material') !== 'solid')
   const [tone, setTone] = React.useState(() => {
     const initial = params.get('tone')
     return presetTone(initial === 'calm' || initial === 'balanced' ? initial : 'vivid')
@@ -5217,7 +5217,7 @@ function ShowcaseShell({
     boldTabs ||
     tallStrip ||
     systemFont ||
-    glass
+    !glass
   const resetLook = React.useCallback(() => {
     setTheme(DEFAULT_SHOWCASE_THEME)
     setScheme('light')
@@ -5238,7 +5238,7 @@ function ShowcaseShell({
     setBoldTabs(false)
     setTallStrip(false)
     setSystemFont(false)
-    setGlass(false)
+    setGlass(true)
   }, [setAnimated, setEase, setPace, setMotionSettings])
   const yoursTheme = React.useMemo(
     () => colorTheme({ id: YOURS, label: 'Your colours', color, harmony, spot, sidebar: sidebar ?? undefined, ground: ground ?? undefined }),
@@ -5267,7 +5267,7 @@ function ShowcaseShell({
     controls: strongControls ? 'strong' : null,
     tabs: boldTabs ? 'bold' : null,
     strip: tallStrip ? 'tall' : null,
-    material: glass ? 'glass' : null,
+    material: !glass ? 'solid' : null,
     font: systemFont ? 'system' : null,
     color: yours ? color.slice(1) : null,
     spot: yours ? (spot === null ? 'none' : spot ? spot.replace('#', '') : null) : null,
