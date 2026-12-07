@@ -149,13 +149,13 @@ test('typography uses the bundled face and pairs the navigation label with the s
   const title = page.getByRole('heading', { name: 'Typography', level: 1 })
   const prose = page.getByText(/^Keep the project’s shared plans and decisions/)
   await expect(title).toHaveCSS('font-family', /^"Instrument Sans"/)
-  await expect(title).toHaveCSS('font-weight', '500')
-  await expect(page.getByRole('heading', { name: 'Interface', level: 2 })).toHaveCSS('font-weight', '500')
+  await expect(title).toHaveCSS('font-weight', '600')
+  await expect(page.getByRole('heading', { name: 'Interface', level: 2 })).toHaveCSS('font-weight', '600')
   await expect(prose).toHaveCSS('font-weight', '400')
   await expect(prose).toHaveCSS('line-height', '28px')
 
   const faces = await page.evaluate(async () => Promise.all([
-    document.fonts.load('500 24px "Instrument Sans"', 'Typography'),
+    document.fonts.load('600 24px "Instrument Sans"', 'Typography'),
     document.fonts.load('italic 400 16px "Instrument Sans"', 'Release notes'),
   ]).then(groups => groups.map(group => group.map(face => face.status))))
   expect(faces).toEqual([['loaded'], ['loaded']])
