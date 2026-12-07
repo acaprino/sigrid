@@ -575,7 +575,7 @@ export function Shells({ animated, scheme, onScheme }: { animated: boolean; sche
   const pickerLayout = 'max-w-full flex-wrap pointer-coarse:gap-y-2'
   return (
     <Section id="patterns" icon="column" title="Layout patterns" note="Complete screens made only of the toolkit's parts, to start from: recommendations, not rules (docs/patterns.md). Each sits in the one frame (AppShell), which measures its own width: from 1000px the inspector is docked, under it a panel over the content; from 850px the sidebar is whole, from 620px a rail, under 620px a drawer opened from the bar. An app can pass its own steps. The last one, Documents, is the frame's second form with its one top row (frame=&quot;sheet&quot; top=&quot;unified&quot;). The frames here are desktop ones: what opens over them (the inspector's panel, the sidebar's drawer, a menu) stays under their title bar.">
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
         <Column gap="xs">
           <Text variant="note">Pattern</Text>
           <ToggleGroup aria-label="Pattern" value={pattern} onValueChange={(v) => v && setPattern(v as PatternId)} animated={animated} className={pickerLayout}>

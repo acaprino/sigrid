@@ -5,7 +5,10 @@
 import { expect, test } from 'vitest'
 import { COLOR_HARMONIES, colorTheme } from '../src/color-theme'
 import { COLORS as USER_MARKS } from '../src/colors'
+import { HUE_NAMES, hueFill } from '../src/hues'
+import { ownColorAttrs } from '../src/internal/own-color'
 import { paletteTheme } from '../src/palette'
+import { inkOn } from '../src/primitives/avatar'
 import { SIDEBAR_KINDS, type SidebarKind } from '../src/theme-catalog'
 import { TONE_PRESETS, contrast, over, presetTone, tokensFor } from '../src/theme-engine'
 
@@ -39,7 +42,7 @@ function pairs(c: Record<string, string>, sidebar: SidebarKind = 'tenue'): [stri
     const bg = at(ground)
     for (const ink of ['ink', 'ink-soft', 'ink-mute', 'accent', 'spot-ink', 'success', 'warning', 'destructive', 'info']) text(`${ink} on ${ground}`, at(ink), bg)
     text(`ink-mute on a hovered row of ${ground}`, at('ink-mute'), over(at('selected'), bg, 0.6))
-    for (const line of ['ring', 'accent-mark', ...HARMONY_SLOTS]) part(`${line} on ${ground}`, at(line), bg)
+    for (const line of ['ring', 'accent-mark', 'spot-mark', ...HARMONY_SLOTS]) part(`${line} on ${ground}`, at(line), bg)
   }
   for (const ground of ['paper', 'raised']) {
     out.push([`input hairline on ${ground}`, contrast(at('input'), at(ground)), 1.65])
@@ -59,9 +62,10 @@ function pairs(c: Record<string, string>, sidebar: SidebarKind = 'tenue'): [stri
     }
   }
   text('spot-ink on spot-soft', at('spot-ink'), at('spot-soft'))
-  part('label on spot', at('spot-foreground'), at('spot'))
+  text('label on spot', at('spot-foreground'), at('spot'))
   text('the text of a chosen row', at('selected-ink'), at('selected'))
   text('the second line of a chosen row', over(at('selected-ink'), at('selected'), 0.8), at('selected'))
+  text('accent text on a chosen row', at('accent'), at('selected'))
   for (const ink of ['ink-soft', 'ink-mute']) text(`${ink} on a chosen row`, at(ink), at('selected'))
   for (const fill of PRIMARY_FILLS) text(`the label on ${fill}`, at('primary-foreground'), at(fill))
   for (const tone of ['success', 'warning', 'destructive', 'info']) {
@@ -97,6 +101,21 @@ test('a theme from one colour holds 4.5:1 for every text and 3:1 for every part,
     const ratio = contrast(label, color)
     if (ratio < 4.5) failed.push(`Blue Clean dark vivid: the label on ${fill} ${ratio.toFixed(2)}`)
   }
+  for (const hue of HUE_NAMES) {
+    for (const preset of TONE_PRESETS) {
+      for (const scheme of ['light', 'dark'] as const) {
+        const made = hueFill(hue, preset, scheme)
+        for (const [stateName, bg] of [['fill', made.fill], ['hover', made.hover], ['active', made.active]] as const) {
+          const ratio = contrast(made.on, bg)
+          if (ratio < 4.5) failed.push(`hueFill ${hue} ${preset} ${scheme} ${stateName}: ${ratio.toFixed(2)}`)
+        }
+      }
+    }
+  }
+  const givenStyle = ownColorAttrs('#22c55e').style as Record<string, string>
+  expect(contrast(givenStyle['--own-given-on-l']!, givenStyle['--own-given-fill-l']!)).toBeGreaterThanOrEqual(4.5)
+  expect(contrast(givenStyle['--own-given-on-d']!, givenStyle['--own-given-fill-d']!)).toBeGreaterThanOrEqual(4.5)
+  expect(inkOn('#7b68ee')).toBe('#ffffff')
   expect(failed).toEqual([])
 })
 

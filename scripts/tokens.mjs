@@ -69,6 +69,7 @@ const COLOR_NOTES = {
   highlight: 'behind a match inside a text, with the ink on it',
   selected: 'the selection tint',
   spot: 'the theme\'s second colour as a fill; without one, the fill',
+  'spot-mark': 'the spot colour as a borderless graphic (dots, today dash, now-line; >= 3:1)',
 }
 
 /**

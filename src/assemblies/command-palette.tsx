@@ -37,6 +37,8 @@ export type Command = {
   disabled?: boolean | undefined
   /** For a command that chooses one of several: true for the one in use (a check at the end of its row, `aria-checked`), false for the others. Absent: not a choice. */
   checked?: boolean | undefined
+  /** Destructive command (red ink, matching destructive menu items). Derived automatically when `useCommand` sets `tone: 'delete'`. */
+  destructive?: boolean | undefined
   onSelect: () => void
 }
 
@@ -92,6 +94,7 @@ function CommandPalette({ open: openProp, onOpenChange: onOpenChangeProp, comman
             keywords: command.keywords,
             disabled: command.when === false,
             checked: command.checked,
+            destructive: command.tone === "delete",
             onSelect: () => {
               if (registry) registry.run(command.id, "palette")
               else command.run()
@@ -220,11 +223,18 @@ function CommandPalette({ open: openProp, onOpenChange: onOpenChangeProp, comman
                   aria-disabled={command.disabled || undefined}
                   aria-describedby={command.checked === undefined ? undefined : `${id}-${command.checked ? "checked" : "unchecked"}`}
                   data-slot="command-palette-item"
+                  data-destructive={command.destructive ? "" : undefined}
                   onPointerMove={() => {
                     if (!command.disabled && i !== current) setActive(i)
                   }}
                   onClick={() => run(command)}
-                  className={cn("flex min-h-(--row-height) shrink-0 cursor-default items-center gap-2 rounded-md px-3 text-sm text-ink-soft select-none pointer-coarse:min-h-11 [&_svg]:size-4 [&_svg]:shrink-0", !command.disabled && "active:bg-selected active:text-selected-ink", i === current && ROW_HIGHLIGHT, command.disabled && "opacity-50")}
+                  className={cn(
+                    "flex min-h-(--row-height) shrink-0 cursor-default items-center gap-2 rounded-md px-3 text-sm select-none pointer-coarse:min-h-11 [&_svg]:size-4 [&_svg]:shrink-0",
+                    command.destructive ? "text-destructive" : "text-ink-soft",
+                    !command.disabled && (command.destructive ? "active:bg-destructive-soft active:text-destructive" : "active:bg-selected active:text-selected-ink"),
+                    i === current && (command.destructive ? "bg-destructive-soft text-destructive" : ROW_HIGHLIGHT),
+                    command.disabled && "opacity-50",
+                  )}
                 >
                   <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center">
                     {command.icon}

@@ -3,8 +3,11 @@
 // concrete `hueScale` fallbacks beyond the harmony's distinct slots.
 import * as React from 'react'
 import { DEFAULT_COLOR_HARMONY, isColorHarmony, type ColorHarmony } from '../theme-catalog'
-import type { ThemeScheme } from '../theme-engine'
+import { TONE_PRESETS, type ThemeScheme, type TonePreset } from '../theme-engine'
 import { toHexColor, watchLook } from './look'
+
+const isTonePreset = (value: string | null | undefined): value is TonePreset =>
+  (TONE_PRESETS as readonly unknown[]).includes(value)
 
 function readScheme(doc: Document, el: Element | null): ThemeScheme {
   const local = el?.closest('[data-scheme]')?.getAttribute('data-scheme')
@@ -21,6 +24,13 @@ function readHarmony(doc: Document, el: Element | null): ColorHarmony {
   return isColorHarmony(attr) ? attr : DEFAULT_COLOR_HARMONY
 }
 
+function readTone(doc: Document, el: Element | null): TonePreset {
+  const local = el?.closest('[data-tone]')?.getAttribute('data-tone')
+  if (isTonePreset(local)) return local
+  const attr = doc.documentElement.getAttribute('data-tone')
+  return isTonePreset(attr) ? attr : 'balanced'
+}
+
 /** Tracks the nearest `[data-scheme]` ancestor or document scheme so `hueScale` series colours update on theme switch. */
 export function useChartScheme(ref: React.RefObject<HTMLElement | null>): ThemeScheme {
   return useChartLook(ref, false).scheme
@@ -28,13 +38,14 @@ export function useChartScheme(ref: React.RefObject<HTMLElement | null>): ThemeS
 
 const HARMONY_VARS = ['--color-harmony-1', '--color-harmony-2', '--color-harmony-3', '--color-harmony-4'] as const
 
-/** Read the local scheme, active wheel harmony and resolved `--color-harmony-1..4` / `--color-accent-mark` hexes. */
+/** Read the local scheme, active wheel harmony, tone (`data-tone`) and resolved `--color-harmony-1..4` / `--color-accent-mark` hexes. */
 export function useChartLook(
   ref: React.RefObject<HTMLElement | null>,
   readAccent = true,
-): { scheme: ThemeScheme; harmony: ColorHarmony; accent?: string; harmonyPalette?: readonly (string | undefined)[] } {
+): { scheme: ThemeScheme; harmony: ColorHarmony; tone: TonePreset; accent?: string; harmonyPalette?: readonly (string | undefined)[] } {
   const [scheme, setScheme] = React.useState<ThemeScheme>(() => (typeof document === 'undefined' ? 'light' : readScheme(document, null)))
   const [harmony, setHarmony] = React.useState<ColorHarmony>(() => (typeof document === 'undefined' ? DEFAULT_COLOR_HARMONY : readHarmony(document, null)))
+  const [tone, setTone] = React.useState<TonePreset>(() => (typeof document === 'undefined' ? 'balanced' : readTone(document, null)))
   const [accent, setAccent] = React.useState<string>()
   const [harmonyPalette, setHarmonyPalette] = React.useState<readonly (string | undefined)[]>()
   React.useEffect(() => {
@@ -44,6 +55,7 @@ export function useChartLook(
     const sync = () => {
       setScheme(readScheme(doc, element))
       setHarmony(readHarmony(doc, element))
+      setTone(readTone(doc, element))
       if (readAccent) {
         const computed = doc.defaultView?.getComputedStyle(element)
         const mark = computed?.getPropertyValue('--color-accent-mark')
@@ -63,7 +75,7 @@ export function useChartLook(
     sync()
     const stopRoot = watchLook(doc, sync)
     const localObserver = new MutationObserver(sync)
-    const attributes = readAccent ? ['data-scheme', 'data-harmony', 'data-theme', 'class', 'style'] : ['data-scheme', 'data-harmony']
+    const attributes = readAccent ? ['data-scheme', 'data-harmony', 'data-tone', 'data-theme', 'class', 'style'] : ['data-scheme', 'data-harmony', 'data-tone']
     for (let ancestor: Element | null = element; ancestor && ancestor !== doc.documentElement; ancestor = ancestor.parentElement) {
       localObserver.observe(ancestor, { attributes: true, attributeFilter: attributes })
     }
@@ -72,5 +84,5 @@ export function useChartLook(
       localObserver.disconnect()
     }
   }, [ref, readAccent])
-  return { scheme, harmony, ...(accent !== undefined ? { accent } : {}), ...(harmonyPalette !== undefined ? { harmonyPalette } : {}) }
+  return { scheme, harmony, tone, ...(accent !== undefined ? { accent } : {}), ...(harmonyPalette !== undefined ? { harmonyPalette } : {}) }
 }

@@ -1,13 +1,13 @@
-// Chapter navigation, contextual sub-navigation, sidebar search, and global command palette for the Sigrid showcase.
+// Calm, spatially stable (R14) showcase navigation, sibling switcher, and single unified Ctrl+K / `/` command palette.
 import * as React from 'react'
-import { Button, Count, Icon } from '../src/primitives'
+import { Button, Count, Icon, Select } from '../src/primitives'
 import { NavItem, Sidebar, SidebarGroup } from '../src/layout'
-import { useCommand, type CommandDeclaration } from '../src/assemblies'
+import { useCommand, useCommandPalette, type CommandDeclaration } from '../src/assemblies'
 import {
   ADHD_FLOWS,
+  ADHD_PRACTICE,
   BUILDING_BLOCKS,
   DEMOS,
-  DEMO_GROUPS,
   GUIDE_CHAPTERS,
   OVERVIEW,
   PROTOTYPES,
@@ -18,10 +18,10 @@ import {
   adjacentDemos,
   demoCount,
   destination,
-  findAdhdFlow,
   findDemo,
   findPrototype,
   findTutorialLesson,
+  type DemoEntry,
   type Destination,
   type ViewId,
   type ViewTarget,
@@ -92,7 +92,7 @@ export function useShowcaseNav(initialParams: URLSearchParams) {
       const target = id ? document.getElementById(id) : null
       const heading = document.getElementById(id ? `${id}-title` : 'showcase-title')
       if (revision > 0 && !new URLSearchParams(location.search).has('open')) heading?.focus({ preventScroll: true })
-      if (findDemo(id) || findPrototype(id) || findTutorialLesson(id)) {
+      if (findDemo(id) || findPrototype(id) || findTutorialLesson(id) || id.startsWith('adhd-')) {
         document.getElementById('showcase-content')?.closest('main')?.scrollTo(0, 0)
       } else if (target) {
         target.scrollIntoView({ block: 'start' })
@@ -104,6 +104,37 @@ export function useShowcaseNav(initialParams: URLSearchParams) {
   }, [route])
 
   return { ...route, go }
+}
+
+/** Compact in-page sibling switcher for component detail pages so the sidebar never jumps with 20+ injected items. */
+export function DemoSiblingSelect({
+  demo,
+  animated,
+  onSelect,
+}: {
+  demo: DemoEntry
+  animated: boolean
+  onSelect: (id: string) => void
+}) {
+  const options = React.useMemo(
+    () =>
+      DEMOS.filter((item) => item.view === demo.view).map((item) => ({
+        value: item.id,
+        label: item.title,
+      })),
+    [demo.view],
+  )
+  if (options.length <= 1) return null
+  return (
+    <Select
+      size="sm"
+      aria-label={`Jump within ${VIEWS.find((v) => v.id === demo.view)?.label ?? 'chapter'}`}
+      value={demo.id}
+      options={options}
+      animated={animated}
+      onValueChange={(value) => { if (value && value !== demo.id) onSelect(value) }}
+    />
+  )
 }
 
 export function DemoPager({ demo }: { demo: NonNullable<ReturnType<typeof findDemo>> }) {
@@ -133,9 +164,8 @@ export function DemoPager({ demo }: { demo: NonNullable<ReturnType<typeof findDe
 }
 
 /**
- * Global showcase navigation with four distinct groups, built-in sidebar filtering, collapsible rail mode,
- * and a contextual chapter index so jumping between sibling components never requires backing out.
- * Only one item is ever marked `current` at a time (no double active highlight).
+ * Spatially stable (R14) showcase navigation: three fixed groups (`Start`, `Catalog`, `Reference`) that never shift
+ * length or inject 20+ sub-items while browsing. Global search lives in one place: `Search · Ctrl K` (or `/`).
  */
 export function ShowcaseIndex({
   route,
@@ -154,17 +184,8 @@ export function ShowcaseIndex({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
-  const { view, id } = route
+  const { view } = route
   const link = useShowcaseLinks()
-
-  // Determine whether the active route has a contextual sub-item highlighted in the chapter group.
-  const activeDemo = findDemo(id)
-  const activeProto = view === 'prototypes' ? findPrototype(id) : undefined
-  const activeLesson = view === 'tutorial' ? findTutorialLesson(id) : undefined
-  const activeFlow = view === 'adhd-flows' ? findAdhdFlow(id) : undefined
-  const hasActiveChild = Boolean(
-    (activeDemo && activeDemo.view === view) || activeProto || activeLesson || activeFlow,
-  )
 
   const nav = (entry: (typeof VIEWS)[number], showCount = false) => {
     const count = showCount ? demoCount(entry.id) : 0
@@ -172,7 +193,7 @@ export function ShowcaseIndex({
       <NavItem
         key={entry.id}
         {...link(entry.id)}
-        current={view === entry.id && !hasActiveChild}
+        current={view === entry.id}
         icon={<Icon name={entry.icon} />}
         end={showCount && count > 0 ? <Count value={count} label="items" reserve /> : undefined}
       >
@@ -181,14 +202,9 @@ export function ShowcaseIndex({
     )
   }
 
-  // Contextual sub-navigation for the active chapter (Primitives, Components, Assemblies, Foundations, Tutorial, Prototypes).
-  const chapterGroups = DEMO_GROUPS[view]
-  const activeChapter = VIEWS.find((entry) => entry.id === view)
-
   return (
     <Sidebar
       aria-label="Showcase navigation"
-      search
       collapsed={collapsed}
       onCollapsedChange={onCollapsedChange}
       open={open}
@@ -203,12 +219,12 @@ export function ShowcaseIndex({
         </Button>
       }
     >
-      <SidebarGroup>
+      <SidebarGroup label="Start" icon={<Icon name="home" />}>
         {nav(OVERVIEW)}
         <NavItem
           key={TUTORIAL.id}
           {...link(TUTORIAL.id)}
-          current={view === TUTORIAL.id && !hasActiveChild}
+          current={view === TUTORIAL.id}
           icon={<Icon name={TUTORIAL.icon} />}
           end={
             <Count
@@ -220,80 +236,15 @@ export function ShowcaseIndex({
         >
           {TUTORIAL.label}
         </NavItem>
-      </SidebarGroup>
-
-      <SidebarGroup label="System" icon={<Icon name="appearance" />}>
-        {SYSTEM_CHAPTERS.map((entry) => nav(entry))}
+        {nav(ADHD_PRACTICE, true)}
       </SidebarGroup>
 
       <SidebarGroup label="Catalog" icon={<Icon name="all" />}>
+        {SYSTEM_CHAPTERS.map((entry) => nav(entry))}
         {BUILDING_BLOCKS.map((entry) => nav(entry, true))}
       </SidebarGroup>
 
-      {view === 'tutorial' ? (
-        <SidebarGroup key="ctx-tutorial" label="Tutorial lessons" icon={<Icon name="folderOpen" />} collapsible>
-          {TUTORIAL_CHAPTERS.map((lesson) => (
-            <NavItem
-              key={lesson.id}
-              {...link('tutorial', lesson.id)}
-              current={activeLesson?.id === lesson.id}
-              icon={<Icon name={lesson.icon} />}
-            >
-              {lesson.shortLabel}
-            </NavItem>
-          ))}
-        </SidebarGroup>
-      ) : null}
-
-      {view === 'adhd-flows' ? (
-        <SidebarGroup key="ctx-adhd-flows" label="ADHD mockups" icon={<Icon name="focus" />} collapsible>
-          {ADHD_FLOWS.map((flow) => (
-            <NavItem
-              key={flow.id}
-              {...link('adhd-flows', flow.id)}
-              current={activeFlow?.id === flow.id}
-              icon={<Icon name={flow.icon} />}
-            >
-              {flow.shortLabel}
-            </NavItem>
-          ))}
-        </SidebarGroup>
-      ) : null}
-
-      {view === 'prototypes' ? (
-        <SidebarGroup key="ctx-prototypes" label="Prototypes" icon={<Icon name="folderOpen" />} collapsible>
-          {PROTOTYPES.map((proto) => (
-            <NavItem
-              key={proto.id}
-              {...link('prototypes', proto.id)}
-              current={activeProto?.id === proto.id}
-              icon={<Icon name={proto.icon} />}
-            >
-              {proto.name}
-            </NavItem>
-          ))}
-        </SidebarGroup>
-      ) : null}
-
-      {chapterGroups && activeChapter ? (
-        <SidebarGroup key={`ctx-${view}`} label={`In ${activeChapter.label}`} icon={<Icon name="folderOpen" />} collapsible>
-          {chapterGroups.flatMap((group) =>
-            group.items.map((item) => (
-              <NavItem
-                key={item.id}
-                {...link(view, item.id)}
-                title={item.title}
-                current={activeDemo?.id === item.id}
-                icon={<Icon name={group.icon} />}
-              >
-                {item.title}
-              </NavItem>
-            )),
-          )}
-        </SidebarGroup>
-      ) : null}
-
-      <SidebarGroup label="Guide" icon={<Icon name="journal" />} collapsible defaultOpen={view === 'philosophy' || view === 'guidelines' || view === 'agents'}>
+      <SidebarGroup label="Reference" icon={<Icon name="journal" />}>
         {GUIDE_CHAPTERS.map((entry) => nav(entry))}
       </SidebarGroup>
     </Sidebar>
@@ -305,7 +256,7 @@ function CommandBinding(props: CommandDeclaration) {
   return null
 }
 
-/** Search reaches any chapter, tutorial lesson, live demo, prototype, or Look command via Ctrl+K. */
+/** One global search (`Ctrl+K` or `/`) reaches every chapter, tutorial lesson, ADHD flow, demo, prototype, and Look action. */
 export function ShowcaseCommands({
   route,
   scheme,
@@ -333,7 +284,17 @@ export function ShowcaseCommands({
 }) {
   const { view, id } = route
   const { before, after } = adjacentDemos(findDemo(id))
+  const palette = useCommandPalette()
 
+  useCommand({
+    id: 'showcase.search.slash',
+    label: 'Search showcase',
+    group: 'Navigate',
+    keys: '/',
+    icon: <Icon name="search" />,
+    when: !palette.open,
+    run: () => palette.setOpen(true),
+  })
   useCommand({
     id: 'showcase.component.prev',
     label: before ? `Previous demo (${before.title})` : 'Previous demo',

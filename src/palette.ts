@@ -5,7 +5,7 @@
 // makes it the user's.
 import { Hct, SchemeTonalSpot, TemperatureCache, argbFromHex, hexFromArgb } from '@material/material-color-utilities'
 import type { ThemeDef } from './theme-catalog'
-import { fromHex, isAccentColor } from './theme-engine'
+import { awayFromRed, fromHex, isAccentColor } from './theme-engine'
 
 /**
  * The three combinations, in the order Settings shows them: `clean` a light page with the bar and the accents in the
@@ -50,12 +50,12 @@ export function paletteTheme(pick: PalettePick): ThemeDef {
     const complement = new TemperatureCache(source).complement
     const accent = midTone(complement.hue, Math.max(complement.chroma, 40))
     const accentChroma = Math.max(accent.C, 0.12)
-    return { ...base, chroma: 0.02, accent: [accentChroma, accent.h], fill: [0.6, Math.min(accentChroma, 0.22)], second: [chroma, seed.h], sidebar: 'piena', palette: 'crisp', light: 'bright' }
+    return { ...base, chroma: 0.02, accent: [accentChroma, awayFromRed(accent.h)], fill: [0.6, Math.min(accentChroma, 0.22)], second: [chroma, seed.h], sidebar: 'piena', palette: 'crisp', light: 'bright' }
   }
   if (pick.combo === 'soft') {
     const tertiary = new SchemeTonalSpot(source, false, 0).tertiaryPalette
     const accent = midTone(tertiary.hue, Math.max(tertiary.chroma, 40))
-    return { ...base, chroma: 0.02, accent: [Math.max(accent.C, 0.1), accent.h], second: [chroma, seed.h], sidebar: 'tenue', palette: 'soft', light: 'bright' }
+    return { ...base, chroma: 0.02, accent: [Math.max(accent.C, 0.1), awayFromRed(accent.h)], second: [chroma, seed.h], sidebar: 'tenue', palette: 'soft', light: 'bright' }
   }
   return { ...base, chroma: 0.014, accent: [chroma, seed.h], sidebar: 'tenue', palette: 'crisp', light: 'bright' }
 }

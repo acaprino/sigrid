@@ -431,8 +431,8 @@ export function TimelineView<T extends ScheduleEvent>({
                 style={{ '--sch-now': `calc(${labelRem}rem + (100% - ${labelRem}rem) * ${nowAt.toFixed(5)})` } as React.CSSProperties}
                 className="pointer-events-none absolute inset-y-0 start-(--sch-now) flex w-2 -translate-x-1/2 flex-col items-center rtl:translate-x-1/2"
               >
-                <span className="size-2 shrink-0 rounded-full bg-spot" />
-                <span className="w-0.5 flex-1 bg-spot" />
+                <span className="size-2 shrink-0 rounded-full bg-spot-mark" />
+                <span className="w-0.5 flex-1 bg-spot-mark" />
               </div>
             ) : null}
           </div>

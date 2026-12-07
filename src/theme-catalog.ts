@@ -2,7 +2,7 @@
 // and the engine (theme-engine.ts) derives every colour from them, guaranteeing the contrast
 // thresholds. Four things make a theme: the tint of the grays (`hue`) and how strong it is (`chroma`), the accent
 // (saturation and hue) and the sidebar: `tenue` (light, the tone of the app's ground), `scura` (a near-black, almost
-// neutral column in both schemes) or `piena` (in the theme's colour, with the selected item solid). Optional: a strong
+// neutral column in both schemes) or `piena` (in the theme's colour, with a calm tinted selected row). Optional: a strong
 // `fill`, a `second` colour for the selection, or a curated palette's own `surfaces`.
 
 export type SidebarKind = 'tenue' | 'piena' | 'scura'
@@ -45,15 +45,16 @@ export function isThemeShape(value: unknown): value is ThemeShape {
 
 /**
  * The four classical colour-wheel harmonies supported by the theme engine.
- * Primary interactive controls (`primary`, `accent-mark`, `accent`, `ring`) always keep the brand hue `H`:
- * - `monochromatic`: 1 hue (`primary`, `secondary`/`selected`, `spot` and `harmony-1..4` all share `H`);
- * - `complementary`: 2 hues (`primary` and `secondary`/`selected` stay on `H`; `spot` takes `H + 180°`, kept clear of error red);
- * - `analogous`: 3 hues (`primary` on `H`, `secondary`/`selected` on `H + 30°`, `spot` on `H − 30°`, kept clear of error red);
- * - `tetradic`: 4 hues (`primary` on `H`, `secondary`/`selected` on `H + 90°`, `spot` on `H + 180°`, `harmony-4` on `H + 270°`, kept clear of error red).
+ * Primary interactive controls (`primary`, `accent-mark`, `accent`, `ring`) and row selection (`selected`, `selected-ink`)
+ * always keep the brand hue `H` so one view never splits selection and accent onto clashing hues:
+ * - `monochromatic` (default): 1 hue (`primary`, `selected`, `spot` and `harmony-1..4` all share `H`);
+ * - `complementary`: 2 hues (`primary` and `selected` stay on `H`; `spot` and `harmony-2` take `H + 180°`, kept clear of error red);
+ * - `analogous`: 3 hues (`primary` and `selected` on `H`, `harmony-2` on `H + 30°`, `spot` / `harmony-3` on `H − 30°`, kept clear of error red);
+ * - `tetradic`: 4 hues (`primary` and `selected` on `H`, `harmony-2` on `H + 90°`, `spot` / `harmony-3` on `H + 180°`, `harmony-4` on `H + 270°`, kept clear of error red).
  */
 export type ColorHarmony = 'monochromatic' | 'complementary' | 'analogous' | 'tetradic'
 export const COLOR_HARMONIES = ['monochromatic', 'complementary', 'analogous', 'tetradic'] as const satisfies readonly ColorHarmony[]
-export const DEFAULT_COLOR_HARMONY: ColorHarmony = 'complementary'
+export const DEFAULT_COLOR_HARMONY: ColorHarmony = 'monochromatic'
 export function isColorHarmony(value: unknown): value is ColorHarmony {
   return (COLOR_HARMONIES as readonly unknown[]).includes(value)
 }
@@ -180,9 +181,8 @@ export interface ThemeDef {
   readonly second?: readonly [number, number]
   /**
    * Colour-wheel harmony mode (`monochromatic`, `complementary`, `analogous`, `tetradic`). Assigns wheel hues to the
-   * semantic roles (`secondary`/`selected`, `spot` and `--color-harmony-1..4`) while keeping `primary`, `accent` and
-   * `accent-mark` anchored on the brand hue, and writes `data-harmony` on the root. Absent: `complementary` (or
-   * `monochromatic` when `spot` is `'none'` or the theme has no hue).
+   * semantic roles (`spot` and `--color-harmony-1..4`) while keeping `primary`, `accent`, `accent-mark` and `selected*`
+   * anchored on the brand hue, and writes `data-harmony` on the root. Absent: `monochromatic`.
    */
   readonly harmony?: ColorHarmony | undefined
   /**

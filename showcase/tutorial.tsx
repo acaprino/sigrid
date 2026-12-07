@@ -1593,7 +1593,7 @@ export default function TutorialView({
       }
     >
       <Column gap="xl">
-        <Card pad="md" gap="sm">
+        <div className="border-b border-line pb-5">
           <Steps
             aria-label="Tutorial lessons"
             orientation="horizontal"
@@ -1604,7 +1604,7 @@ export default function TutorialView({
               if (target) onSelectLesson(target.id)
             }}
           />
-        </Card>
+        </div>
 
         <section id={activeLesson.id} aria-labelledby={`${activeLesson.id}-title`} className="space-y-6">
           <Column gap="xs">

@@ -43,7 +43,7 @@ import {
   type TonePreset,
 } from '../src/index'
 import { Button, ColorPicker, Icon, Select, Slider, Switch, Tabs, TabsContent, TabsList, TabsTrigger, ToggleGroup, ToggleGroupItem, type SelectGroup, type SelectOption } from '../src/primitives'
-import { CopyButton, Disclosure } from '../src/components'
+import { Disclosure } from '../src/components'
 import { EaseCurveChoice, SoundSettings, radioArrows, type KeptSound } from '../src/assemblies'
 
 /** Each language the toolkit speaks, named in itself, so a person finds their own whatever the page speaks now. */
@@ -282,9 +282,6 @@ export type LookPanelProps = {
   onGlass: (next: boolean) => void
   language: SigridLanguage
   onLanguage: (language: SigridLanguage) => void
-  configSnippet: string
-  canReset: boolean
-  onReset: () => void
 }
 
 type ColourTabProps = Pick<
@@ -557,7 +554,7 @@ function ColourLookTab({
                     aria-checked={selected}
                     tabIndex={selected ? 0 : -1}
                     onClick={() => onTone(presetTone(preset))}
-                    className={`${CARD_BASE} gap-1.5 p-2 ${selected ? CARD_SELECTED : CARD_IDLE}`}
+                    className={`${CARD_BASE} gap-1.5 px-1.5 py-2 ${selected ? CARD_SELECTED : CARD_IDLE}`}
                   >
                     <span
                       aria-hidden="true"
@@ -571,11 +568,9 @@ function ColourLookTab({
                       </span>
                       <span className="h-3 w-4 rounded-sm bg-primary" />
                     </span>
-                    <span className="flex w-full items-center justify-between gap-1">
-                      <span className="truncate text-xs font-medium text-ink">{TONE_META[preset].label}</span>
-                      <span className="inline-flex size-3.5 shrink-0 items-center justify-center">
-                        {selected ? <Icon name="check" className="size-3.5 text-accent" /> : null}
-                      </span>
+                    <span className="flex w-full items-center justify-between gap-0.5">
+                      <span className="truncate text-2xs font-medium text-ink">{TONE_META[preset].label}</span>
+                      {selected ? <Icon name="check" className="size-3 shrink-0 text-accent" /> : null}
                     </span>
                   </button>
                 )
@@ -776,10 +771,10 @@ function LayoutLookTab({
                 aria-checked={selected}
                 tabIndex={selected ? 0 : -1}
                 onClick={() => isDensityId(d.id) && onDensity(d.id)}
-                className={`${CARD_BASE} items-center gap-1.5 p-2 text-center ${selected ? CARD_SELECTED : CARD_IDLE}`}
+                className={`${CARD_BASE} items-center gap-1.5 px-1.5 py-2 text-center ${selected ? CARD_SELECTED : CARD_IDLE}`}
               >
                 <DensityGlyph density={d.id} />
-                <span className="truncate text-xs font-medium text-ink">{d.label}</span>
+                <span className="truncate text-2xs font-medium text-ink">{d.label}</span>
               </button>
             )
           })}
@@ -1026,20 +1021,7 @@ function FeelLookTab({
       </div>
 
       <div className="flex flex-col gap-3 border-t border-(--line-subtle) pt-4">
-        <Switch
-          checked={sound.enabled}
-          onCheckedChange={(enabled) => onSound({ ...sound, enabled })}
-          animated={animated}
-        >
-          Interaction sounds
-        </Switch>
-        <Disclosure
-          label="Sound library & volume"
-          summary={sound.enabled ? `${Math.round(sound.volume * 100)}%` : 'Off'}
-          animated={animated}
-        >
-          <SoundSettings value={sound} onChange={onSound} samples={soundSamples} />
-        </Disclosure>
+        <SoundSettings value={sound} onChange={onSound} samples={soundSamples} />
       </div>
 
       <div className="border-t border-(--line-subtle) pt-4">
@@ -1077,8 +1059,6 @@ export function LookPanel(props: LookPanelProps) {
     sidebar,
     ground,
     animated,
-    canReset,
-    onReset,
   } = props
   const [tab, setTab] = React.useState<LookTab>('colour')
   const ownSpot = isAccentColor(spot)
@@ -1097,48 +1077,36 @@ export function LookPanel(props: LookPanelProps) {
   const displayedSpotColor = theme === yoursId ? (ownSpot ? spot : (autoSpot ?? color)) : (activeVars['--color-spot'] ?? autoSpot ?? color)
 
   return (
-    <div className="flex flex-col gap-4">
-      <Tabs<LookTab> value={tab} onValueChange={setTab} animated={animated} className="gap-4">
-        <TabsList
-          aria-label="Look sections"
-          className="w-full border-b border-(--line-subtle) pb-3 *:min-w-0 *:flex-1 *:justify-center *:px-2"
-        >
-          <TabsTrigger value="colour">Colour</TabsTrigger>
-          <TabsTrigger value="layout">Layout</TabsTrigger>
-          <TabsTrigger value="feel">Feel</TabsTrigger>
-        </TabsList>
+    <Tabs<LookTab> value={tab} onValueChange={setTab} animated={animated} className="gap-4">
+      <TabsList
+        aria-label="Look sections"
+        className="w-full border-b border-(--line-subtle) pb-3 *:min-w-0 *:flex-1 *:justify-center *:px-2"
+      >
+        <TabsTrigger value="colour">Colour</TabsTrigger>
+        <TabsTrigger value="layout">Layout</TabsTrigger>
+        <TabsTrigger value="feel">Feel</TabsTrigger>
+      </TabsList>
 
-        <TabsContent value="colour" className="flex flex-col gap-4">
-          {tab === 'colour' ? (
-            <ColourLookTab
-              {...props}
-              activeDef={activeDef}
-              displayedBaseColor={displayedBaseColor}
-              displayedSpotColor={displayedSpotColor}
-            />
-          ) : null}
-        </TabsContent>
-
-        <TabsContent value="layout" className="flex flex-col gap-5">
-          {tab === 'layout' ? (
-            <LayoutLookTab {...props} activeDef={activeDef} displayedBaseColor={displayedBaseColor} />
-          ) : null}
-        </TabsContent>
-
-        <TabsContent value="feel" className="flex flex-col gap-5">
-          {tab === 'feel' ? <FeelLookTab {...props} /> : null}
-        </TabsContent>
-      </Tabs>
-
-      <div className="flex flex-wrap items-center gap-2 border-t border-(--line-subtle) pt-3">
-        <CopyButton size="sm" label="Copy config" value={props.configSnippet} showLabel />
-        {canReset ? (
-          <Button variant="ghost" size="sm" onClick={onReset} className="ms-auto">
-            <Icon name="refresh" />
-            Reset
-          </Button>
+      <TabsContent value="colour" className="flex flex-col gap-4">
+        {tab === 'colour' ? (
+          <ColourLookTab
+            {...props}
+            activeDef={activeDef}
+            displayedBaseColor={displayedBaseColor}
+            displayedSpotColor={displayedSpotColor}
+          />
         ) : null}
-      </div>
-    </div>
+      </TabsContent>
+
+      <TabsContent value="layout" className="flex flex-col gap-5">
+        {tab === 'layout' ? (
+          <LayoutLookTab {...props} activeDef={activeDef} displayedBaseColor={displayedBaseColor} />
+        ) : null}
+      </TabsContent>
+
+      <TabsContent value="feel" className="flex flex-col gap-5">
+        {tab === 'feel' ? <FeelLookTab {...props} /> : null}
+      </TabsContent>
+    </Tabs>
   )
 }

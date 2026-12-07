@@ -90,12 +90,24 @@ export const TUTORIAL_CHAPTERS: readonly {
 
 export const findTutorialLesson = (id: string) => TUTORIAL_CHAPTERS.find((lesson) => lesson.id === id)
 
+export const ADHD_PRACTICE = {
+  id: 'adhd-flows',
+  label: 'ADHD in practice',
+  icon: 'focus',
+  description: 'Five interactive app mockups showing context recovery, capture-first, sensory profiles, concrete time, and shame-free focus.',
+} as const satisfies Chapter
+
+export const START_CHAPTERS = [OVERVIEW, TUTORIAL, ADHD_PRACTICE] as const satisfies readonly Chapter[]
+
 export const SYSTEM_CHAPTERS = [
   { id: 'foundations', label: 'Foundations', icon: 'colors', description: 'Color harmonies, semantic tokens, typography scale, and motion presets.' },
   { id: 'icons', label: 'Icons', icon: 'changeIcon', description: 'Browse all 9 official icon packs and search 163 icons in English or Italian.' },
   { id: 'layouts', label: 'Layouts', icon: 'layout', description: 'AppShell frames, responsive navigation recipes, and phone patterns.' },
-  { id: 'adhd-flows', label: 'ADHD in practice', icon: 'focus', description: 'Five interactive app mockups showing context recovery, capture-first, sensory profiles, concrete time, and shame-free focus.' },
 ] as const satisfies readonly Chapter[]
+
+export const EXPLORE_CHAPTERS = [
+  ...SYSTEM_CHAPTERS,
+] as const
 
 export type AdhdFlowId =
   | 'adhd-continuity'
@@ -171,7 +183,7 @@ export const GUIDE_CHAPTERS = [
 
 export const REFERENCE = [...SYSTEM_CHAPTERS, ...GUIDE_CHAPTERS] as const
 
-export const VIEWS = [OVERVIEW, TUTORIAL, ...SYSTEM_CHAPTERS, ...BUILDING_BLOCKS, ...GUIDE_CHAPTERS] as const
+export const VIEWS = [OVERVIEW, TUTORIAL, ADHD_PRACTICE, ...SYSTEM_CHAPTERS, ...BUILDING_BLOCKS, ...GUIDE_CHAPTERS] as const
 export type ViewId = (typeof VIEWS)[number]['id']
 // Existing guide links and bookmarks used these names before the chapters were reorganized.
 export type ViewTarget = ViewId | 'practices' | 'examples'
@@ -314,47 +326,47 @@ const GROUPS = {
   ],
   layouts: [
     { label: 'Frame and regions', icon: 'layout', items: [
-      { id: 'toolbar', title: 'Toolbar and TitleBar', description: 'App brand, breadcrumbs, adaptive icon buttons, and window controls', importSnippet: "import { TitleBar, Toolbar, ToolbarBrand, ToolbarButton } from '@acaprino/sigrid/layout'", keywords: 'ToolbarButton ToolbarBrand WindowControls' },
-      { id: 'menubar', title: 'Menubar', description: 'Classic desktop File/Edit/View menu strip with arrow navigation', importSnippet: "import { Menubar } from '@acaprino/sigrid/layout'", keywords: 'desktop file edit view commands keyboard' },
-      { id: 'composition-panes', title: 'ContentSplit and SplitPane', description: 'Master-detail and resizable side-by-side workspace panes', importSnippet: "import { ContentSplit, SplitPane } from '@acaprino/sigrid/layout'", keywords: 'list detail master panes width' },
-      { id: 'sidebar', title: 'Sidebar', description: 'Resizable navigation column that becomes a rail or drawer', importSnippet: "import { Sidebar, SidebarGroup, NavItem } from '@acaprino/sigrid/layout'", keywords: 'SidebarGroup SidebarRow SidebarAccount account rail drawer' },
-      { id: 'sidebar-controls', title: 'SidebarRow, SidebarAccount and DrawerButton', description: 'Sidebar headers, account footers, and mobile drawer triggers', importSnippet: "import { SidebarRow, SidebarAccount, DrawerButton } from '@acaprino/sigrid/layout'", keywords: 'sidebar header footer navigation trigger' },
-      { id: 'rail', title: 'Rail', description: 'Compact vertical icon navigation strip with tooltips', importSnippet: "import { Rail } from '@acaprino/sigrid/layout'", keywords: 'icon rail vertical navigation compact sidebar' },
-      { id: 'drawer', title: 'Drawer', description: 'Standalone slide-over navigation sheet for narrow windows', importSnippet: "import { Drawer } from '@acaprino/sigrid/layout'", keywords: 'slide over menu DrawerButton navigation sheet' },
+      { id: 'toolbar', title: 'Toolbar and TitleBar', description: 'Brand, breadcrumbs, actions, and window buttons', importSnippet: "import { TitleBar, Toolbar, ToolbarBrand, ToolbarButton } from '@acaprino/sigrid/layout'", keywords: 'ToolbarButton ToolbarBrand WindowControls' },
+      { id: 'menubar', title: 'Menubar', description: 'Desktop File/Edit/View strip with arrow keys', importSnippet: "import { Menubar } from '@acaprino/sigrid/layout'", keywords: 'desktop file edit view commands keyboard' },
+      { id: 'composition-panes', title: 'ContentSplit and SplitPane', description: 'Master-detail and resizable side-by-side panes', importSnippet: "import { ContentSplit, SplitPane } from '@acaprino/sigrid/layout'", keywords: 'list detail master panes width' },
+      { id: 'sidebar', title: 'Sidebar', description: 'Adaptive column that shrinks to a rail or drawer', importSnippet: "import { Sidebar, SidebarGroup, NavItem } from '@acaprino/sigrid/layout'", keywords: 'SidebarGroup SidebarRow SidebarAccount account rail drawer' },
+      { id: 'sidebar-controls', title: 'SidebarRow, SidebarAccount and DrawerButton', description: 'Sidebar headers, account footers, and triggers', importSnippet: "import { SidebarRow, SidebarAccount, DrawerButton } from '@acaprino/sigrid/layout'", keywords: 'sidebar header footer navigation trigger' },
+      { id: 'rail', title: 'Rail', description: 'Compact vertical icon strip with tooltips', importSnippet: "import { Rail } from '@acaprino/sigrid/layout'", keywords: 'icon rail vertical navigation compact sidebar' },
+      { id: 'drawer', title: 'Drawer', description: 'Slide-over navigation sheet for narrow windows', importSnippet: "import { Drawer } from '@acaprino/sigrid/layout'", keywords: 'slide over menu DrawerButton navigation sheet' },
     ] },
     { label: 'Navigation controls', icon: 'structure', items: [
-      { id: 'nav-list', title: 'NavList', description: 'Vertical navigation rows with selection bar and tabular counts', importSnippet: "import { NavList, NavItem } from '@acaprino/sigrid/layout'", keywords: 'NavItem Count navigation pill' },
-      { id: 'toolbar-tabs', title: 'ToolbarTabs', description: 'Horizontal view tabs for title bars, sub-bars, and status bars', importSnippet: "import { ToolbarTabs, ToolbarTab } from '@acaprino/sigrid/layout'", keywords: 'ToolbarTab views tabs bar footer navigation' },
-      { id: 'bottom-tabs', title: 'BottomTabs', description: 'Thumb-reach mobile tab bar with active-tab scroll-to-top', importSnippet: "import { BottomTabs, BottomTab } from '@acaprino/sigrid/layout'", keywords: 'BottomTab bottomBar mobile foot tabs navigation' },
-      { id: 'page-head', title: 'PageHead and DayStrip', description: 'Large mobile screen titles paired with a 7-day selector strip', importSnippet: "import { PageHead } from '@acaprino/sigrid/layout'", keywords: 'phone screen head large title mobile week days strip calendar radio titleBar' },
-      { id: 'document-tabs', title: 'DocumentTabs', description: 'Attached browser-like document tabs for unified sheet frames', importSnippet: "import { DocumentTabs, DocumentTab } from '@acaprino/sigrid/layout'", keywords: 'DocumentTab unified top sheet' },
-      { id: 'nav-pages', title: 'NavPages', description: 'Drill-down page stack with named back button and edge-swipe', importSnippet: "import { NavPages } from '@acaprino/sigrid/layout'", keywords: 'stack back trail drill down mobile navigation' },
-      { id: 'pill-bar', title: 'PillBar', description: 'Floating bottom pill bar for 2–4 mobile flow steps', importSnippet: "import { PillBar } from '@acaprino/sigrid/layout'", keywords: 'floating pill foot mobile flow steps navigation' },
-      { id: 'sheet-pile', title: 'SheetPile', description: 'Stacked mobile workflow sheets docked at the screen foot', importSnippet: "import { SheetPile } from '@acaprino/sigrid/layout'", keywords: 'stacked sheets foot mobile flow swipe navigation' },
-      { id: 'toolbar-pager', title: 'ToolbarPager', description: 'Compact previous/next stepper with item counter', importSnippet: "import { ToolbarPager } from '@acaprino/sigrid/layout'", keywords: 'previous next item pager counter navigation' },
+      { id: 'nav-list', title: 'NavList', description: 'Vertical nav rows with selection and counts', importSnippet: "import { NavList, NavItem } from '@acaprino/sigrid/layout'", keywords: 'NavItem Count navigation pill' },
+      { id: 'toolbar-tabs', title: 'ToolbarTabs', description: 'Horizontal view tabs for bars and footers', importSnippet: "import { ToolbarTabs, ToolbarTab } from '@acaprino/sigrid/layout'", keywords: 'ToolbarTab views tabs bar footer navigation' },
+      { id: 'bottom-tabs', title: 'BottomTabs', description: 'Thumb-reach mobile tab bar with scroll-to-top', importSnippet: "import { BottomTabs, BottomTab } from '@acaprino/sigrid/layout'", keywords: 'BottomTab bottomBar mobile foot tabs navigation' },
+      { id: 'page-head', title: 'PageHead and DayStrip', description: 'Mobile screen titles with a 7-day strip', importSnippet: "import { PageHead } from '@acaprino/sigrid/layout'", keywords: 'phone screen head large title mobile week days strip calendar radio titleBar' },
+      { id: 'document-tabs', title: 'DocumentTabs', description: 'Attached browser-like tabs for sheet frames', importSnippet: "import { DocumentTabs, DocumentTab } from '@acaprino/sigrid/layout'", keywords: 'DocumentTab unified top sheet' },
+      { id: 'nav-pages', title: 'NavPages', description: 'Drill-down stack with back button and swipe', importSnippet: "import { NavPages } from '@acaprino/sigrid/layout'", keywords: 'stack back trail drill down mobile navigation' },
+      { id: 'pill-bar', title: 'PillBar', description: 'Floating bottom pill bar for mobile steps', importSnippet: "import { PillBar } from '@acaprino/sigrid/layout'", keywords: 'floating pill foot mobile flow steps navigation' },
+      { id: 'sheet-pile', title: 'SheetPile', description: 'Stacked workflow sheets at the screen foot', importSnippet: "import { SheetPile } from '@acaprino/sigrid/layout'", keywords: 'stacked sheets foot mobile flow swipe navigation' },
+      { id: 'toolbar-pager', title: 'ToolbarPager', description: 'Compact previous/next stepper with counter', importSnippet: "import { ToolbarPager } from '@acaprino/sigrid/layout'", keywords: 'previous next item pager counter navigation' },
     ] },
   ],
   foundations: [
     { label: 'Color & tokens', icon: 'colors', items: [
-      { id: 'colors-generator', title: 'Colors generator', description: 'Generate a 12-step OKLCH scale, live Light/Dark theme, shareable URL, and code from any hex colour', importSnippet: "import { colorTheme, applyTheme, tokensFor } from '@acaprino/sigrid'", keywords: 'color colors generator palette scale hex oklch contrast copy url export theme preset' },
-      { id: 'theme-gallery', title: 'Theme gallery', description: 'Build a theme from one seed colour or compare built-in palettes', importSnippet: "import { colorTheme, applyTheme } from '@acaprino/sigrid'", keywords: 'ThemeGallery ColorMatch match colours' },
-      { id: 'palettes', title: 'Palettes', description: 'Compare themes side by side in light, dark, and all 3 tones', importSnippet: "import { paletteTheme, presetTone } from '@acaprino/sigrid'", keywords: 'theme colors strip tone' },
-      { id: 'tokens', title: 'Tokens', description: 'All semantic surfaces, inks, accents, harmony roles, radii, and shadows', importSnippet: "import { tokensFor, themeVariables } from '@acaprino/sigrid'", keywords: 'surfaces inks borders radii shadows spacing typography' },
-      { id: 'hue-scales', title: 'Tints and scales', description: 'All 18 OKLCH hues across 12 perceptual steps and neutral grays', importSnippet: "import { hueScale, grayScale } from '@acaprino/sigrid'", keywords: 'hue scale gray radix' },
-      { id: 'theme-hooks', title: 'Theme hooks', description: 'Opt-in theme modifiers: boxed keys, strong borders, bold tabs, glass', importSnippet: "import { applyTheme } from '@acaprino/sigrid'", keywords: 'boxed keys strong borders bold tabs tall strip glass' },
+      { id: 'colors-generator', title: 'Colors generator', description: 'Build a 12-step OKLCH palette from any hex', importSnippet: "import { colorTheme, applyTheme, tokensFor } from '@acaprino/sigrid'", keywords: 'color colors generator palette scale hex oklch contrast copy url export theme preset' },
+      { id: 'theme-gallery', title: 'Theme gallery', description: 'Start from one seed or browse preset palettes', importSnippet: "import { colorTheme, applyTheme } from '@acaprino/sigrid'", keywords: 'ThemeGallery ColorMatch match colours' },
+      { id: 'palettes', title: 'Palettes', description: 'Compare light, dark, and all 3 tones side by side', importSnippet: "import { paletteTheme, presetTone } from '@acaprino/sigrid'", keywords: 'theme colors strip tone' },
+      { id: 'tokens', title: 'Tokens', description: 'Semantic surfaces, inks, accents, radii, shadows', importSnippet: "import { tokensFor, themeVariables } from '@acaprino/sigrid'", keywords: 'surfaces inks borders radii shadows spacing typography' },
+      { id: 'hue-scales', title: 'Tints and scales', description: '18 OKLCH hues across 12 perceptual steps', importSnippet: "import { hueScale, grayScale } from '@acaprino/sigrid'", keywords: 'hue scale gray radix' },
+      { id: 'theme-hooks', title: 'Theme hooks', description: 'Boxed keys, strong borders, bold tabs, glass', importSnippet: "import { applyTheme } from '@acaprino/sigrid'", keywords: 'boxed keys strong borders bold tabs tall strip glass' },
     ] },
     { label: 'Typography', icon: 'font', items: [
-      { id: 'typography', title: 'Typography', description: '7-step UI type scale, font families, icon stroke pairing, and reading prose', importSnippet: "import { applyFont, applyHeadingFont } from '@acaprino/sigrid'", keywords: 'font system Instrument Sans titles body reading prose code' },
+      { id: 'typography', title: 'Typography', description: '7-step UI scale, fonts, icon strokes, and prose', importSnippet: "import { applyFont, applyHeadingFont } from '@acaprino/sigrid'", keywords: 'font system Instrument Sans titles body reading prose code' },
     ] },
     { label: 'Motion', icon: 'animations', items: [
-      { id: 'motion-settings', title: 'Motion settings', description: 'User-facing MotionChoice presets, curves, pace, and per-movement controls', importSnippet: "import { MotionChoice, useKeptMotion } from '@acaprino/sigrid/assemblies'", keywords: 'MotionChoice preset premium calm quiet bounce stagger speed useKeptMotion' },
-      { id: 'motion-feel', title: 'Curve and pace', description: 'Compare easing curves (Fluent, Ease out, Ease in-out) and global speed', importSnippet: "import { MotionProvider, applyMotionFeel } from '@acaprino/sigrid'", keywords: 'MotionProvider easing fluent pace' },
-      { id: 'motion-navigation', title: 'Moving around', description: 'Directional transitions for tabs, page stacks, drawers, and sidebars', importSnippet: "import { MotionProvider } from '@acaprino/sigrid'", keywords: 'tabs pages drawer sidebar inspector direction' },
-      { id: 'motion-open', title: 'Opening in place', description: 'Height reveals for disclosures, popovers, and inline panels', importSnippet: "import { Disclosure } from '@acaprino/sigrid/components'", keywords: 'disclosure popover accordion' },
-      { id: 'motion-surfaces', title: 'Surfaces in and out', description: 'Enter/exit motion for dialogs, sheets, drawers, and toasts', importSnippet: "import { Sheet, DialogRoot } from '@acaprino/sigrid/primitives'", keywords: 'dialog sheet drawer toast' },
-      { id: 'motion-choices', title: 'Choosing and pressing', description: 'Tactile press scale, sliding selection pills, and completion pops', importSnippet: "import { ToggleGroup, Switch, Checkbox } from '@acaprino/sigrid/primitives'", keywords: 'tabs nav highlight switch checkbox' },
-      { id: 'hover', title: 'Hover background', description: 'Shared pointer-following highlight across dense list rows', importSnippet: "import { HoverFollow } from '@acaprino/sigrid/primitives'", keywords: 'HoverFollow pointer glide' },
-      { id: 'motion-pieces', title: 'List, row and card motion', description: 'Rolling counts, animated list exits/restores, and swipe resistance', importSnippet: "import { Count } from '@acaprino/sigrid/primitives'", keywords: 'Count rolling ItemList SwipeDeck' },
+      { id: 'motion-settings', title: 'Motion settings', description: 'Presets, curves, pace, and per-movement controls', importSnippet: "import { MotionChoice, useKeptMotion } from '@acaprino/sigrid/assemblies'", keywords: 'MotionChoice preset premium calm quiet bounce stagger speed useKeptMotion' },
+      { id: 'motion-feel', title: 'Curve and pace', description: 'Compare easing curves and global speed scaling', importSnippet: "import { MotionProvider, applyMotionFeel } from '@acaprino/sigrid'", keywords: 'MotionProvider easing fluent pace' },
+      { id: 'motion-navigation', title: 'Moving around', description: 'Directional transitions for tabs and drawers', importSnippet: "import { MotionProvider } from '@acaprino/sigrid'", keywords: 'tabs pages drawer sidebar inspector direction' },
+      { id: 'motion-open', title: 'Opening in place', description: 'Height reveals for disclosures and panels', importSnippet: "import { Disclosure } from '@acaprino/sigrid/components'", keywords: 'disclosure popover accordion' },
+      { id: 'motion-surfaces', title: 'Surfaces in and out', description: 'Enter/exit motion for dialogs, sheets, toasts', importSnippet: "import { Sheet, DialogRoot } from '@acaprino/sigrid/primitives'", keywords: 'dialog sheet drawer toast' },
+      { id: 'motion-choices', title: 'Choosing and pressing', description: 'Press scale, sliding pills, and check pops', importSnippet: "import { ToggleGroup, Switch, Checkbox } from '@acaprino/sigrid/primitives'", keywords: 'tabs nav highlight switch checkbox' },
+      { id: 'hover', title: 'Hover background', description: 'Pointer-following highlight on dense lists', importSnippet: "import { HoverFollow } from '@acaprino/sigrid/primitives'", keywords: 'HoverFollow pointer glide' },
+      { id: 'motion-pieces', title: 'List, row and card motion', description: 'Rolling counts, list exits, and swipe resistance', importSnippet: "import { Count } from '@acaprino/sigrid/primitives'", keywords: 'Count rolling ItemList SwipeDeck' },
     ] },
   ],
 } as const satisfies Partial<Record<ViewId, readonly DemoGroup[]>>

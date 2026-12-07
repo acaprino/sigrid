@@ -768,7 +768,7 @@ export function EaseCurveChoice({
                     playPreview(defaultValue)
                   }}
                   className={cn(
-                    'touch-area cursor-pointer rounded-sm text-2xs text-ink-mute underline decoration-line underline-offset-2 transition-colors hover:text-ink',
+                    'touch-area cursor-pointer rounded-sm text-2xs text-ink-mute underline decoration-line underline-offset-2 hover:text-ink [[data-motion]_&]:transition-colors [[data-motion]_&]:duration-(--motion-t-colour)',
                     FOCUS_RING,
                   )}
                 >
@@ -790,7 +790,7 @@ export function EaseCurveChoice({
           aria-disabled={!allowed || undefined}
           onClick={() => playPreview(value)}
           className={cn(
-            'group flex w-full min-w-0 flex-col gap-2.5 p-3 text-start transition-colors',
+            'group flex w-full min-w-0 flex-col gap-2.5 p-3 text-start [[data-motion]_&]:transition-colors [[data-motion]_&]:duration-(--motion-t-colour)',
             allowed ? 'cursor-pointer hover:bg-ink/2 active:bg-ink/4' : 'cursor-default',
             FOCUS_RING,
           )}
@@ -805,7 +805,7 @@ export function EaseCurveChoice({
             <span
               aria-hidden="true"
               className={cn(
-                'inline-flex size-6 shrink-0 items-center justify-center rounded-md bg-paper-2 text-ink-soft transition-colors',
+                'inline-flex size-6 shrink-0 items-center justify-center rounded-md bg-ink/6 text-ink-soft [[data-motion]_&]:transition-colors [[data-motion]_&]:duration-(--motion-t-colour)',
                 allowed ? 'group-hover:bg-selected group-hover:text-ink' : 'opacity-45',
               )}
             >
@@ -933,7 +933,7 @@ export function EaseCurveChoice({
                 ))}
                 <span
                   ref={puckRef}
-                  className="pointer-events-none absolute start-full top-1 z-10 -ms-2 size-4 rounded-full border-2 border-raised bg-accent-mark shadow-xs"
+                  className="pointer-events-none absolute start-full top-1 z-10 -ms-2 size-4 rounded-full border-2 border-raised bg-accent-mark"
                 />
               </span>
             </span>
@@ -972,9 +972,9 @@ export function EaseCurveChoice({
                   playPreview(ease)
                 }}
                 className={cn(
-                  'group flex min-h-11 min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-md border px-1 py-1.5 text-center transition-colors',
+                  'group flex min-h-11 min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-md border px-1 py-1.5 text-center [[data-motion]_&]:transition-colors [[data-motion]_&]:duration-(--motion-t-colour)',
                   selected
-                    ? 'border-accent-mark bg-raised shadow-xs'
+                    ? 'border-accent-mark bg-selected'
                     : 'border-transparent hover:bg-raised/80 active:bg-ink/4',
                   FOCUS_RING,
                 )}
@@ -997,7 +997,7 @@ export function EaseCurveChoice({
                     stroke="currentColor"
                     strokeWidth="1.75"
                     strokeLinecap="round"
-                    className={selected ? 'text-accent-mark' : 'text-ink-soft transition-colors group-hover:text-ink'}
+                    className={selected ? 'text-accent-mark' : 'text-ink-soft group-hover:text-ink [[data-motion]_&]:transition-colors [[data-motion]_&]:duration-(--motion-t-colour)'}
                   />
                 </svg>
                 <span
@@ -1160,10 +1160,14 @@ export function MotionChoice({ value, onChange, text: ownText, movements }: {
         description={text.enabled.note}
         control={<Switch checked={value.enabled} aria-label={text.enabled.name} onCheckedChange={(enabled) => onChange({ enabled })} />}
       />
-      {movements && movementGroups.length > 0 ? individual : null}
-      {text.sharedLabel ? <Disclosure label={text.sharedLabel}>{sharedControls}</Disclosure> : sharedControls}
-      {movements === undefined ? (
-        <Disclosure label={text.advanced.label}>{individual}</Disclosure>
+      {value.enabled ? (
+        <>
+          {movements && movementGroups.length > 0 ? individual : null}
+          {text.sharedLabel ? <Disclosure label={text.sharedLabel}>{sharedControls}</Disclosure> : sharedControls}
+          {movements === undefined ? (
+            <Disclosure label={text.advanced.label}>{individual}</Disclosure>
+          ) : null}
+        </>
       ) : null}
     </ChoiceGroup>
   )

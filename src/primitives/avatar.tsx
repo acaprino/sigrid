@@ -9,7 +9,7 @@
 import * as React from "react"
 import { Avatar as AvatarPrimitive } from "@ark-ui/react/avatar"
 import { cn } from "../lib/utils"
-import { contrast, toHex } from "../theme-engine"
+import { fillLabel, fromHex, toHex } from "../theme-engine"
 import { useWords } from "../words"
 
 const SIZES = {
@@ -40,12 +40,11 @@ export type AvatarProps = {
 const IS_HEX = /^#[0-9a-fA-F]{6}$/
 
 /**
- * The ink for a fill: white or black, whichever has the better contrast on it. Of the two, one always reaches 4.5:1 (the worst
- * fill, a mid-tone, still gets 4.58): the initials are small text, and the dark mark ink of the theme is not dark enough for that.
+ * The ink for a fill, using Sigrid's universal ADR-0003 polarity rule (`fillLabel`): dark ink iff the fill already
+ * holds APCA >= 60 with dark ink, otherwise white, so mid-tone saturated fills never receive illegible black initials.
  */
-const BLACK = toHex({ L: 0, C: 0, h: 0 })
 export function inkOn(fill: string): string {
-  return contrast(fill, "#ffffff") >= contrast(fill, BLACK) ? "#ffffff" : BLACK
+  return toHex(fillLabel(fromHex(fill)))
 }
 
 /** The first letter of the first and of the last word («Ada Lovelace» → «AL»); one word gives one letter. */

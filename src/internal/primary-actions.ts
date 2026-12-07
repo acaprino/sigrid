@@ -6,8 +6,10 @@
 // buttons. Never in production, and never inside what is marked `data-primary-free` (a gallery of buttons, a
 // showcase), which is no screen. `window.__sigridPrimaryActions.conflicts()` gives the same to a test or an agent.
 
+/** Menu regions stay flat and neutral: zero solid primary buttons are permitted inside them (R3). */
+export const MENU_REGIONS = '[data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="menubar"]'
 /** What bounds the count: the nearest of these around a solid button is its region; with none, the page. */
-export const PRIMARY_REGIONS = '[data-primary-region], [data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="popover-content"], [data-scope="toast"][data-part="root"], [data-slot="app-shell"]'
+export const PRIMARY_REGIONS = `[data-primary-region], [data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="popover-content"], [data-slot="command-palette"], [data-slot="filter-popover-content"], ${MENU_REGIONS}, [data-scope="toast"][data-part="root"], [data-slot="app-shell"]`
 /** What is no screen: a gallery that shows many solid buttons on purpose. Nothing inside it is counted. */
 export const PRIMARY_FREE = '[data-primary-free]'
 
@@ -33,7 +35,7 @@ const production = () => {
 
 const nameOf = (el: HTMLElement) => (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().replace(/\s+/g, ' ') || '(no name)'
 
-/** The regions that hold more than one solid button now: what R3 asks an app never to show. */
+/** The regions that break R3 now: more than one solid button in a screen/overlay, or any solid button inside a menu. */
 export function primaryConflicts(): readonly PrimaryConflict[] {
   const byRegion = new Map<Element, HTMLElement[]>()
   for (const el of solid) {
@@ -45,7 +47,9 @@ export function primaryConflicts(): readonly PrimaryConflict[] {
     const region = bound ?? el.ownerDocument.body
     byRegion.set(region, [...(byRegion.get(region) ?? []), el])
   }
-  return [...byRegion].filter(([, buttons]) => buttons.length > 1).map(([region, buttons]) => ({ region, buttons: buttons.map(nameOf) }))
+  return [...byRegion]
+    .filter(([region, buttons]) => (region.matches(MENU_REGIONS) ? buttons.length > 0 : buttons.length > 1))
+    .map(([region, buttons]) => ({ region, buttons: buttons.map(nameOf) }))
 }
 
 function check() {
@@ -54,7 +58,11 @@ function check() {
   for (const { region, buttons } of primaryConflicts()) {
     if (told.get(region) === buttons.length) continue
     told.set(region, buttons.length)
-    console.warn(`Sigrid (R3): ${buttons.length} solid buttons in one ${region.getAttribute('data-slot') ?? region.getAttribute('data-part') ?? 'page'}: ${buttons.map((b) => `«${b}»`).join(', ')}. Keep one solid action in sight; make the others outline or ghost.`, region)
+    const slot = region.getAttribute('data-slot') ?? region.getAttribute('data-part') ?? 'page'
+    const message = region.matches(MENU_REGIONS)
+      ? `Sigrid (R3): solid button inside ${slot}: ${buttons.map((b) => `«${b}»`).join(', ')}. Keep menus flat and neutral; use menu items or outline/ghost buttons.`
+      : `Sigrid (R3): ${buttons.length} solid buttons in one ${slot}: ${buttons.map((b) => `«${b}»`).join(', ')}. Keep one solid action in sight; make the others outline or ghost.`
+    console.warn(message, region)
   }
 }
 

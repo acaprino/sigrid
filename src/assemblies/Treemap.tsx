@@ -20,7 +20,7 @@
 // moves nothing, and nothing moves at the first paint.
 import * as React from 'react'
 import { HUE_NAMES, hueScale, type HueName } from '../hues'
-import { useChartScheme } from '../internal/chart-scheme'
+import { useChartLook } from '../internal/chart-scheme'
 import { MOTION_TIMES } from '../internal/motion-registry'
 import { cn } from '../lib/utils'
 import { FOCUS_RING_INSET } from '../lib/focus'
@@ -57,7 +57,7 @@ export type TreemapProps = {
   selected?: string | null | undefined
   /** With it each tile is a button; the tile of the others («Other») is not. */
   onSelect?: ((id: string) => void) | undefined
-  /** The tone the tints are drawn in. `vivid` by default, as the other charts. */
+  /** The tone the tints are drawn in. Absent: follows the active theme's `data-tone` (`balanced` by default). */
   tone?: TonePreset | undefined
   /** The list under the map: every part with its value and its share, or every kind when the parts have one. On by default. */
   showLegend?: boolean | undefined
@@ -132,10 +132,11 @@ const FRAME_PAD = 3
 type Part = { id: string; label: string; detail: string; value: number; key: string | null; group: string; other: boolean }
 
 /** A whole and the weight of its parts, as a map of tiles in Sigrid's tints, with a legend of every part or kind. */
-export function Treemap({ 'aria-label': ariaLabel, items, formatValue, maxItems = 12, selected, onSelect, tone = 'vivid', showLegend = true, height = 240, className }: TreemapProps) {
+export function Treemap({ 'aria-label': ariaLabel, items, formatValue, maxItems = 12, selected, onSelect, tone, showLegend = true, height = 240, className }: TreemapProps) {
   const words = useWords().chart
   const figureRef = React.useRef<HTMLElement>(null)
-  const scheme = useChartScheme(figureRef)
+  const { scheme, tone: activeTone } = useChartLook(figureRef, false)
+  const resolvedTone = tone ?? activeTone
   const mapRef = React.useRef<HTMLUListElement>(null)
   const [width, setWidth] = React.useState(320)
   const [looked, setLooked] = React.useState<string | null>(null)
@@ -209,13 +210,13 @@ export function Treemap({ 'aria-label': ariaLabel, items, formatValue, maxItems 
     return share < 1 ? '<1' : share < 10 ? String(Math.round(share * 10) / 10) : String(Math.round(share))
   }
   const read = (part: Part) => words.share(part.detail, shown(part.value), percent(part.value))
-  const scale = (key: string | null) => (key === null ? null : hueScale(tints.get(key)!, tone, scheme).steps)
+  const scale = (key: string | null) => (key === null ? null : hueScale(tints.get(key)!, resolvedTone, scheme).steps)
   const said = parts.find((part) => part.id === looked) ?? parts.find((part) => part.id === selected)
 
   return (
     <figure ref={figureRef} role="figure" aria-label={ariaLabel} data-slot="treemap" className={cn('m-0 w-full min-w-0', className)}>
       {parts.length === 0 ? (
-        <div style={{ height }} className="flex w-full items-center justify-center rounded-lg bg-paper-2 text-sm text-ink-mute">
+        <div data-slot="treemap-empty" style={{ height }} className="flex w-full items-center justify-center rounded-lg bg-ink/4 text-sm text-ink-mute">
           {words.empty}
         </div>
       ) : (

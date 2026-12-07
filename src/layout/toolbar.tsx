@@ -49,6 +49,7 @@ import { SearchField } from "../components/search-field"
 import { Tooltip } from "../primitives/tooltip"
 import { TitleBarDragContext, TitleBarSizeContext } from "./title-bar"
 import { ShellScrollContext } from "../internal/frame"
+import { trackPrimary } from "../internal/primary-actions"
 import { useWords } from "../words"
 
 /** The size of the toolbar around: its buttons, its search and its brand read it. */
@@ -254,6 +255,19 @@ const STACKED = "h-auto min-w-14 flex-col gap-0.5 px-2 py-1 text-2xs font-normal
 
 function ToolbarButton({ label, icon, shortcut, variant = "ghost", pressed, keepWord = false, layout = "inline", animated, absent = false, disabled, onClick, className, children, type = "button", ref, ...props }: ToolbarButtonProps) {
   const small = React.useContext(ToolbarSizeContext) === "sm"
+  const element = React.useRef<HTMLButtonElement | null>(null)
+  const attachRef = React.useCallback(
+    (node: HTMLButtonElement | null) => {
+      element.current = node
+      if (typeof ref === "function") ref(node)
+      else if (ref) ref.current = node
+    },
+    [ref],
+  )
+  React.useEffect(() => {
+    if (variant !== "default" || absent || !element.current) return
+    return trackPrimary(element.current)
+  }, [variant, absent])
   const iconOnly = isEmptyNode(children)
   const stacked = layout === "stacked" && !iconOnly
   // Beside a word the key is plain text in the button's own colour, a step quieter (R5).
@@ -297,7 +311,7 @@ function ToolbarButton({ label, icon, shortcut, variant = "ghost", pressed, keep
       type={type}
       onClick={disabled ? (event) => event.preventDefault() : onClick}
       {...props}
-      ref={ref}
+      ref={attachRef}
       className={look}
     >
       {body}

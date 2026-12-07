@@ -54,6 +54,7 @@
   --color-selected-ink: #161616;
   --color-spot: #1f1f1f; /* the theme's second colour as a fill; without one, the fill */
   --color-spot-foreground: #ffffff;
+  --color-spot-mark: #1f1f1f; /* the spot colour as a borderless graphic (dots, today dash, now-line; >= 3:1) */
   --color-spot-soft: #efefef;
   --color-spot-ink: #1f1f1f;
   --color-harmony-1: #1f1f1f;
@@ -71,15 +72,15 @@
   --color-mark-1: #605553;
   --color-mark-2: #605553;
   --color-mark-3: #5f5651;
-  --color-mark-4: #5d5751;
+  --color-mark-4: #5c5754;
   --color-mark-5: #5d574f;
   --color-mark-6: #575950;
-  --color-mark-7: #545a53;
-  --color-mark-8: #515b55;
-  --color-mark-9: #535a5a;
-  --color-mark-10: #4f5b5c;
-  --color-mark-11: #525960;
-  --color-mark-12: #56585b;
+  --color-mark-7: #565955;
+  --color-mark-8: #525a56;
+  --color-mark-9: #555959;
+  --color-mark-10: #515a5b;
+  --color-mark-11: #53595f;
+  --color-mark-12: #57585a;
   --color-mark-13: #555861;
   --color-mark-14: #575760;
   --color-mark-15: #5b565e;
@@ -135,6 +136,7 @@
     --color-selected-ink: #f2f2f2;
     --color-spot: #dedede;
     --color-spot-foreground: #070707;
+    --color-spot-mark: #dedede;
     --color-spot-soft: #1b1b1b;
     --color-spot-ink: #dedede;
     --color-harmony-1: #dedede;
@@ -152,15 +154,15 @@
     --color-mark-1: #a19593;
     --color-mark-2: #a19592;
     --color-mark-3: #a09690;
-    --color-mark-4: #9e9791;
+    --color-mark-4: #9c9793;
     --color-mark-5: #9e978e;
     --color-mark-6: #979a90;
-    --color-mark-7: #949a93;
-    --color-mark-8: #919b95;
-    --color-mark-9: #939a9a;
-    --color-mark-10: #8e9b9d;
-    --color-mark-11: #9199a1;
-    --color-mark-12: #96989c;
+    --color-mark-7: #959a95;
+    --color-mark-8: #929b96;
+    --color-mark-9: #959999;
+    --color-mark-10: #919a9c;
+    --color-mark-11: #9299a0;
+    --color-mark-12: #97989a;
     --color-mark-13: #9598a2;
     --color-mark-14: #9797a1;
     --color-mark-15: #9b969f;

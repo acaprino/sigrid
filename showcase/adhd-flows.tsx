@@ -30,6 +30,7 @@ import {
   Cluster,
   Column,
   Count,
+  Dot,
   Grid,
   Heading,
   Icon,
@@ -62,11 +63,12 @@ import {
 } from '../src/components'
 import { NavItem, NavList } from '../src/layout'
 import { CommandsProvider, useInteractionUndo } from '../src/assemblies'
-import { ADHD_FLOWS, type AdhdFlowId } from './catalog'
-import { Page, Section, See, useShowcaseLinks } from './parts'
+import { ADHD_FLOWS, findAdhdFlow, type AdhdFlowId } from './catalog'
+import { Go, Page, Section, See } from './parts'
 
 export type AdhdFlowsViewProps = {
   activeId: string
+  onSelectFlow?: (flow: AdhdFlowId) => void
   color: string
   harmony: ColorHarmony
   scheme: ThemeScheme
@@ -94,13 +96,15 @@ function MockupWindow({
       data-primary-region=""
       className="@container overflow-hidden rounded-lg border border-line bg-paper"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-paper-2 px-4 py-2.5">
-        <Cluster gap="xs" wrap={false}>
-          <Icon name={icon} className="shrink-0 text-accent" />
-          <Text variant="strong">{title}</Text>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-paper-2 px-4 py-2.5">
+        <Cluster gap="sm" align="center" wrap>
+          <Cluster gap="xs" wrap={false}>
+            <Icon name={icon} className="shrink-0 text-accent" />
+            <Text variant="strong">{title}</Text>
+          </Cluster>
           {status}
         </Cluster>
-        {headerEnd ? <Cluster gap="xs" wrap>{headerEnd}</Cluster> : null}
+        {headerEnd ? <Cluster gap="xs" align="center" wrap>{headerEnd}</Cluster> : null}
       </div>
       <div className="p-4">{children}</div>
     </div>
@@ -143,16 +147,36 @@ const REVIEW_LENGTHS = ['15 min', '30 min', '45 min'] as const
 
 function ContinuityNotesMockup({ animated }: { animated: boolean }) {
   const [notes, setNotes] = React.useState<readonly NoteItem[]>(INITIAL_NOTES)
-  const [screen, setScreen] = React.useState<'notes' | 'away'>('notes')
+  const [tab, setTab] = React.useState<'notes' | 'calendar'>('notes')
   const [editingId, setEditingId] = React.useState<string | null>('n1')
   const [lastTouchedId, setLastTouchedId] = React.useState<string>('n1')
   const [justReturned, setJustReturned] = React.useState(false)
+  const [saveState, setSaveState] = React.useState<'saved' | 'saving'>('saved')
   const [draft, setDraft] = React.useState<{ noteId: string; title: string; text: string } | null>({
     noteId: 'n1',
     title: 'Q4 vendor brief',
     text: 'Confirm revised delivery window with Studio Nord and check travel allowance.',
   })
   const [notices, setNotices] = React.useState<ToastItem[]>([])
+  const editorRef = React.useRef<HTMLTextAreaElement>(null)
+  const saveTimerRef = React.useRef<number | null>(null)
+  const focusPendingRef = React.useRef(false)
+
+  React.useEffect(() => {
+    return () => {
+      if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current)
+    }
+  }, [])
+
+  React.useEffect(() => {
+    if (!focusPendingRef.current || !editingId || tab !== 'notes') return
+    focusPendingRef.current = false
+    const el = editorRef.current
+    if (!el) return
+    el.focus()
+    const end = el.value.length
+    el.setSelectionRange(end, end)
+  }, [editingId, tab])
 
   const activeNote = notes.find((n) => n.id === editingId) ?? null
 
@@ -160,6 +184,9 @@ function ContinuityNotesMockup({ animated }: { animated: boolean }) {
     if (!activeNote) return
     setDraft({ noteId: activeNote.id, title: activeNote.title, text })
     setLastTouchedId(activeNote.id)
+    setSaveState('saving')
+    if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current)
+    saveTimerRef.current = window.setTimeout(() => setSaveState('saved'), 320)
   }
 
   const saveDraft = () => {
@@ -186,6 +213,7 @@ function ContinuityNotesMockup({ animated }: { animated: boolean }) {
           label: 'Restore draft',
           onClick: () => {
             setDraft(kept)
+            focusPendingRef.current = true
             setEditingId(kept.noteId)
             setNotices([])
           },
@@ -194,44 +222,73 @@ function ContinuityNotesMockup({ animated }: { animated: boolean }) {
     ])
   }
 
-  const toggleInterruption = () => {
-    if (screen === 'notes') {
+  const switchTab = (next: 'notes' | 'calendar') => {
+    if (next === tab) return
+    if (next === 'calendar') {
       // Leaving mid-edit never blocks with a "Discard changes?" modal: the draft stays kept automatically.
       setEditingId(null)
-      setScreen('away')
+      setTab('calendar')
       setJustReturned(false)
     } else {
-      setScreen('notes')
+      setTab('notes')
       setJustReturned(true)
     }
+  }
+
+  const resumeDraft = () => {
+    if (!draft) return
+    focusPendingRef.current = true
+    setEditingId(draft.noteId)
+    setLastTouchedId(draft.noteId)
+    setJustReturned(false)
   }
 
   return (
     <MockupWindow
       icon="file"
-      title="Fieldwork · Notes"
-      status={draft ? <SaveStatus state="saved" label="Draft kept locally" /> : undefined}
+      title="Fieldwork"
+      status={
+        draft ? (
+          <SaveStatus
+            state={saveState}
+            label={saveState === 'saving' ? 'Keeping draft…' : 'Draft kept locally'}
+          />
+        ) : undefined
+      }
       headerEnd={
-        <Button size="xs" variant="outline" onClick={toggleInterruption}>
-          <Icon name={screen === 'notes' ? 'swap' : 'back'} />
-          {screen === 'notes' ? 'Simulate interruption' : 'Return to notes'}
-        </Button>
+        /* R14: Workspace tab switcher stays fixed across states — switching tabs is the realistic interruption. */
+        <ToggleGroup
+          aria-label="Fieldwork views"
+          value={tab}
+          onValueChange={(v) => { if (v === 'notes' || v === 'calendar') switchTab(v) }}
+          animated={animated}
+        >
+          <ToggleGroupItem value="notes">
+            Notes
+            {draft && tab === 'calendar' ? <Dot tone="spot" /> : null}
+          </ToggleGroupItem>
+          <ToggleGroupItem value="calendar">Calendar (interruption)</ToggleGroupItem>
+        </ToggleGroup>
       }
     >
-      {screen === 'away' ? (
+      {tab === 'calendar' ? (
         <Column gap="md">
           <Note
             tone="info"
-            title="You switched to another tab mid-sentence"
+            title="You jumped to Calendar mid-sentence"
             actions={
-              <Button size="sm" onClick={toggleInterruption}>
-                <Icon name="back" />
-                Return to Notes
+              <Button size="sm" onClick={() => switchTab('notes')}>
+                <Icon name="back" className="rtl:rotate-180" />
+                Return to notes
               </Button>
             }
           >
-            Notice no “Discard unsaved changes?” dialog blocked you. When you come back, your draft and last touched row are waiting right where you left them.
+            No “Discard unsaved changes?” dialog interrupted you. Notice the calm spot dot on Notes above — return to pick up right where your cursor stopped.
           </Note>
+          <ItemList aria-label="Sample calendar detour">
+            <ItemRow plain title="16:00 · Design critique with Leo" meta="Today" />
+            <ItemRow plain title="09:30 · Finance check-in" meta="Tomorrow" />
+          </ItemList>
         </Column>
       ) : (
         <Column gap="md">
@@ -241,7 +298,7 @@ function ContinuityNotesMockup({ animated }: { animated: boolean }) {
               title={`Unfinished draft kept: ${draft.title}`}
               actions={
                 <>
-                  <Button size="sm" onClick={() => { setEditingId(draft.noteId); setJustReturned(false) }}>
+                  <Button size="sm" onClick={resumeDraft}>
                     Resume draft
                   </Button>
                   <Button size="sm" variant="ghost" onClick={discardDraft}>
@@ -250,11 +307,11 @@ function ContinuityNotesMockup({ animated }: { animated: boolean }) {
                 </>
               }
             >
-              “{draft.text.slice(0, 78)}{draft.text.length > 78 ? '…' : ''}”
+              “{draft.text.slice(0, 84)}{draft.text.length > 84 ? '…' : ''}”
             </Note>
           ) : null}
 
-          <div className="grid gap-4 @2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+          <div className="grid gap-4 @2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
             <Column gap="xs">
               <Split>
                 <Text variant="strong">Recent notes</Text>
@@ -278,6 +335,7 @@ function ContinuityNotesMockup({ animated }: { animated: boolean }) {
                         ) : undefined
                       }
                       onClick={() => {
+                        focusPendingRef.current = true
                         setEditingId(item.id)
                         setLastTouchedId(item.id)
                         setJustReturned(false)
@@ -288,48 +346,53 @@ function ContinuityNotesMockup({ animated }: { animated: boolean }) {
               </ItemList>
             </Column>
 
-            <Column gap="sm">
-              {activeNote ? (
-                <>
-                  <Split>
-                    <Heading level={3} size="small">{activeNote.title}</Heading>
-                    <Button size="xs" variant="ghost" onClick={() => setEditingId(null)}>
-                      Close panel
-                    </Button>
-                  </Split>
-                  <FormField
-                    label="Notes"
-                    help="Closing the panel or switching away keeps this draft automatically."
-                  >
-                    <Textarea
-                      value={draft?.noteId === activeNote.id ? draft.text : activeNote.body}
-                      onChange={(e) => updateDraft(e.target.value)}
-                      rows={3}
-                    />
-                  </FormField>
-                  <Cluster gap="xs" wrap>
-                    <Button
-                      size="sm"
-                      disabled={!draft || draft.noteId !== activeNote.id}
-                      onClick={saveDraft}
-                    >
-                      Save note
-                    </Button>
-                    {draft?.noteId === activeNote.id ? (
-                      <Button size="sm" variant="outline" onClick={discardDraft}>
-                        Discard draft
+            <div className="min-w-0 border-t border-line pt-4 @2xl:border-s @2xl:border-t-0 @2xl:ps-4 @2xl:pt-0">
+              <Column gap="sm">
+                {activeNote ? (
+                  <>
+                    <Split>
+                      <Heading level={3} size="small">{activeNote.title}</Heading>
+                      <Button size="xs" variant="ghost" onClick={() => setEditingId(null)}>
+                        Close panel
                       </Button>
-                    ) : null}
-                  </Cluster>
-                </>
-              ) : (
-                <Empty
-                  icon={<Icon name="file" />}
-                  title="Select any note to edit"
-                  description="Try editing a sentence, then click Simulate interruption above — your draft stays intact."
-                />
-              )}
-            </Column>
+                    </Split>
+                    <FormField
+                      label="Notes"
+                      help="Switch to Calendar or close this panel mid-sentence — your text stays kept."
+                    >
+                      <Textarea
+                        ref={editorRef}
+                        value={draft?.noteId === activeNote.id ? draft.text : activeNote.body}
+                        onChange={(e) => updateDraft(e.target.value)}
+                        rows={3}
+                      />
+                    </FormField>
+                    {/* Tip 5: Discard stays at the opposite end from Save so hurried clicks never hit it. */}
+                    <Split>
+                      {draft?.noteId === activeNote.id ? (
+                        <Button size="sm" variant="ghost" onClick={discardDraft}>
+                          Discard draft
+                        </Button>
+                      ) : <span />}
+                      <Button
+                        size="sm"
+                        disabled={!draft || draft.noteId !== activeNote.id}
+                        disabledReason="Edit the note above to enable saving"
+                        onClick={saveDraft}
+                      >
+                        Save note
+                      </Button>
+                    </Split>
+                  </>
+                ) : (
+                  <Empty
+                    icon={<Icon name="file" />}
+                    title="Select a note or resume your draft"
+                    description="Clicking Resume draft places focus directly back at the end of your sentence."
+                  />
+                )}
+              </Column>
+            </div>
           </div>
 
           {notices.length > 0 ? (
@@ -352,9 +415,10 @@ function MultiStepTrailMockup({ animated }: { animated: boolean }) {
   const [length, setLength] = React.useState<string>(REVIEW_LENGTHS[1])
   const [booked, setBooked] = React.useState(false)
 
+  // Only show confirmed descriptions on steps already visited so upcoming steps never look pre-committed.
   const stepItems: readonly StepItem[] = [
-    { label: 'Topic', description: topic },
-    { label: 'Length', description: length },
+    { label: 'Topic', ...(step > 0 || booked ? { description: topic } : {}) },
+    { label: 'Length', ...(step > 1 || booked ? { description: length } : {}) },
     { label: 'Confirm' },
   ]
 
@@ -362,21 +426,28 @@ function MultiStepTrailMockup({ animated }: { animated: boolean }) {
     <MockupWindow
       icon="date"
       title="Schedule team review"
-      status={<Badge variant="secondary">Memory outside the head</Badge>}
+      status={<Badge variant="secondary">Step {Math.min(step + 1, 3)} of 3</Badge>}
     >
       <Column gap="md">
-        <Steps aria-label="Review booking steps" steps={stepItems} current={booked ? 3 : step} onStepSelect={(idx) => { setBooked(false); setStep(idx) }} />
+        <Steps
+          aria-label="Review booking steps"
+          steps={stepItems}
+          current={booked ? 3 : step}
+          onStepSelect={(idx) => { setBooked(false); setStep(idx) }}
+        />
 
-        {/* Persistent decision trail keeps earlier answers visible without holding them in working memory. */}
+        {/* Persistent editable decision trail keeps earlier answers outside working memory. */}
         {!booked && step > 0 ? (
           <Cluster gap="xs" wrap align="center">
             <Text variant="note">Chosen so far:</Text>
             <Button size="xs" variant="secondary" onClick={() => setStep(0)}>
-              Topic: {topic}
+              <Icon name="rename" />
+              {topic}
             </Button>
             {step > 1 ? (
               <Button size="xs" variant="secondary" onClick={() => setStep(1)}>
-                Length: {length}
+                <Icon name="rename" />
+                {length}
               </Button>
             ) : null}
           </Cluster>
@@ -388,48 +459,69 @@ function MultiStepTrailMockup({ animated }: { animated: boolean }) {
           <Empty
             icon={<Icon name="check" />}
             title={`${topic} booked (${length})`}
-            description="Calendar invite queued for tomorrow at 10:00 with the summary already attached."
+            description="Invite sent for tomorrow at 10:00 with the decision summary attached."
             action={
-              <Button variant="outline" size="sm" onClick={() => { setBooked(false); setStep(0) }}>
-                Schedule another
-              </Button>
+              <Cluster gap="xs" wrap>
+                <Button variant="outline" size="sm" onClick={() => { setBooked(false); setStep(1) }}>
+                  Change length
+                </Button>
+                <Button variant="ghost" size="sm" onClick={() => { setBooked(false); setStep(0) }}>
+                  Schedule another
+                </Button>
+              </Cluster>
             }
           />
         ) : step === 0 ? (
           <Column gap="sm">
-            <Text variant="strong">1. Which topic needs a decision?</Text>
+            <Text variant="strong">Which topic needs a decision?</Text>
             <ToggleGroup aria-label="Review topic" value={topic} onValueChange={(v) => v && setTopic(v)} animated={animated} className="flex-wrap">
               {REVIEW_TOPICS.map((item) => (
                 <ToggleGroupItem key={item} value={item}>{item}</ToggleGroupItem>
               ))}
             </ToggleGroup>
-            <Cluster gap="xs">
-              <Button size="sm" onClick={() => setStep(1)}>Continue</Button>
-            </Cluster>
+            <Split>
+              <span />
+              <Button size="sm" onClick={() => setStep(1)}>
+                Continue
+                <Icon name="moveRight" className="rtl:rotate-180" />
+              </Button>
+            </Split>
           </Column>
         ) : step === 1 ? (
           <Column gap="sm">
-            <Text variant="strong">2. How long do you want to hold?</Text>
+            <Text variant="strong">How long do you want to hold?</Text>
             <ToggleGroup aria-label="Meeting length" value={length} onValueChange={(v) => v && setLength(v)} animated={animated}>
               {REVIEW_LENGTHS.map((item) => (
                 <ToggleGroupItem key={item} value={item}>{item}</ToggleGroupItem>
               ))}
             </ToggleGroup>
-            <Cluster gap="xs">
-              <Button size="sm" variant="outline" onClick={() => setStep(0)}>Back</Button>
-              <Button size="sm" onClick={() => setStep(2)}>Review</Button>
-            </Cluster>
+            <Split>
+              <Button size="sm" variant="outline" onClick={() => setStep(0)}>
+                <Icon name="moveLeft" className="rtl:rotate-180" />
+                Back
+              </Button>
+              <Button size="sm" onClick={() => setStep(2)}>
+                Review
+                <Icon name="moveRight" className="rtl:rotate-180" />
+              </Button>
+            </Split>
           </Column>
         ) : (
           <Column gap="sm">
-            <Text variant="strong">3. Ready to send invite</Text>
+            <Text variant="strong">Ready to send invite</Text>
             <Text variant="soft">
-              Topic <strong>{topic}</strong> · <strong>{length}</strong> · Tomorrow 10:00. Click any chip above to change a choice without restarting.
+              <strong>{topic}</strong> · <strong>{length}</strong> · Tomorrow 10:00. Click any chip above to edit a choice without restarting.
             </Text>
-            <Cluster gap="xs">
-              <Button size="sm" variant="outline" onClick={() => setStep(1)}>Back</Button>
-              <Button size="sm" onClick={() => setBooked(true)}>Send invite</Button>
-            </Cluster>
+            <Split>
+              <Button size="sm" variant="outline" onClick={() => setStep(1)}>
+                <Icon name="moveLeft" className="rtl:rotate-180" />
+                Back
+              </Button>
+              <Button size="sm" onClick={() => setBooked(true)}>
+                <Icon name="send" className="rtl:rotate-180" />
+                Send invite
+              </Button>
+            </Split>
           </Column>
         )}
       </Column>
@@ -456,12 +548,14 @@ const INITIAL_LATER: readonly CaptureTask[] = [
   { id: 'l6', title: 'Check domain renewal settings', area: 'Ops' },
 ]
 
+const QUICK_AREAS = ['Finance', 'Home', 'Studio', 'Travel'] as const
 const NOW_CAP = 5
 
 function CaptureFirstMockup({ animated }: { animated: boolean }) {
   const [mode, setMode] = React.useState<'adhd' | 'gated'>('adhd')
   const [nowTasks, setNowTasks] = React.useState<readonly CaptureTask[]>(INITIAL_NOW)
   const [laterTasks, setLaterTasks] = React.useState<readonly CaptureTask[]>(INITIAL_LATER)
+  const [refiningId, setRefiningId] = React.useState<string | null>(null)
   const [doneCount, setDoneCount] = React.useState(0)
   const [quickTitle, setQuickTitle] = React.useState('')
   const [optionalArea, setOptionalArea] = React.useState('')
@@ -492,10 +586,12 @@ function CaptureFirstMockup({ animated }: { animated: boolean }) {
     }
     setQuickTitle('')
     setOptionalArea('')
+    quickInputRef.current?.focus()
   }
 
   const completeNow = (task: CaptureTask) => {
     setNowTasks((prev) => prev.filter((t) => t.id !== task.id))
+    if (refiningId === task.id) setRefiningId(null)
     setDoneCount((c) => c + 1)
     setNotices([
       {
@@ -513,10 +609,21 @@ function CaptureFirstMockup({ animated }: { animated: boolean }) {
     ])
   }
 
+  const assignArea = (taskId: string, area: string | undefined) => {
+    setNowTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, area } : t)))
+  }
+
+  const deferToLater = (task: CaptureTask) => {
+    setNowTasks((prev) => prev.filter((t) => t.id !== task.id))
+    setLaterTasks((prev) => [{ id: task.id, title: task.title, ...(task.area ? { area: task.area } : {}) }, ...prev])
+    setRefiningId(null)
+    setNotices([{ id: `defer-${task.id}`, text: `Moved “${task.title}” to Later` }])
+  }
+
   const pullNextBatch = () => {
     const slots = Math.max(1, Math.min(3, NOW_CAP - nowTasks.length))
     const pulled = laterTasks.slice(0, slots)
-    setNowTasks((prev) => [...prev, ...pulled])
+    setNowTasks((prev) => [...prev, ...pulled.map((t) => ({ ...t, when: 'Today' }))])
     setLaterTasks((prev) => prev.slice(slots))
   }
 
@@ -538,10 +645,17 @@ function CaptureFirstMockup({ animated }: { animated: boolean }) {
     setGatedDate('')
   }
 
+  const totalCount = nowTasks.length + laterTasks.length
+
   return (
     <MockupWindow
       icon="inbox"
       title="Daily Triage"
+      status={
+        <Badge variant="secondary">
+          {mode === 'adhd' ? '1 field · max 5 visible' : `4 fields required · ${totalCount} flat`}
+        </Badge>
+      }
       headerEnd={
         <ToggleGroup
           aria-label="Capture flow comparison"
@@ -571,13 +685,13 @@ function CaptureFirstMockup({ animated }: { animated: boolean }) {
                     placeholder="Write one task and press Enter…"
                   />
                 </div>
-                <Button type="submit" disabled={!quickTitle.trim()}>
+                <Button type="submit" disabled={!quickTitle.trim()} disabledReason="Type a task title first">
                   <Icon name="plus" />
-                  Add
+                  Add task
                 </Button>
               </div>
-              <Text variant="note">Press Enter to save immediately. Refine details later.</Text>
-              <Disclosure label="Add details now (optional)" animated={animated}>
+              <Text variant="note">Press Enter to save immediately. Click any saved row below to refine area or defer later.</Text>
+              <Disclosure label="Add area while capturing (optional)" animated={animated}>
                 <FormField label="Area (optional)" help="Leave empty to keep capturing fast.">
                   <Input
                     value={optionalArea}
@@ -597,29 +711,65 @@ function CaptureFirstMockup({ animated }: { animated: boolean }) {
                 <Text variant="strong">Now</Text>
                 <Badge variant="secondary">{nowTasks.length} of {NOW_CAP} cap</Badge>
               </Cluster>
-              <Text variant="note">{doneCount} done today</Text>
+              <Cluster gap="xs" align="center">
+                {doneCount > 0 ? (
+                  <>
+                    <Text variant="note">Done today</Text>
+                    <Count value={doneCount} label="done today" reserve />
+                  </>
+                ) : (
+                  <Text variant="note"><span className="tabular-nums">0</span> done today</Text>
+                )}
+              </Cluster>
             </Split>
 
             {nowTasks.length > 0 ? (
               <ItemList aria-label="Now tasks" animated={animated}>
-                {nowTasks.map((task) => (
-                  <ItemRow
-                    key={task.id}
-                    title={task.title}
-                    facts={[
-                      ...(task.when ? [{ text: task.when, tone: 'accent' as const }] : []),
-                      ...(task.area ? [{ text: task.area }] : []),
-                    ]}
-                    control={
-                      <Checkbox
-                        aria-label={`Complete ${task.title}`}
-                        checked={false}
-                        onCheckedChange={() => completeNow(task)}
-                        animated={animated}
-                      />
-                    }
-                  />
-                ))}
+                {nowTasks.map((task) => {
+                  const isRefining = refiningId === task.id
+                  return (
+                    <ItemRow
+                      key={task.id}
+                      title={task.title}
+                      current={isRefining}
+                      facts={[
+                        ...(task.when ? [{ text: task.when, tone: 'accent' as const }] : []),
+                        ...(task.area ? [{ text: task.area }] : [{ text: 'Click row to tag later' }]),
+                      ]}
+                      control={
+                        <Checkbox
+                          aria-label={`Complete ${task.title}`}
+                          checked={false}
+                          onCheckedChange={() => completeNow(task)}
+                          animated={animated}
+                        />
+                      }
+                      onClick={() => setRefiningId((prev) => (prev === task.id ? null : task.id))}
+                      below={
+                        isRefining ? (
+                          <div className="ps-9 pt-1 pb-2">
+                            <Cluster gap="xs" wrap align="center">
+                              <Text variant="note">Tag area:</Text>
+                              {QUICK_AREAS.map((area) => (
+                                <Button
+                                  key={area}
+                                  size="xs"
+                                  variant={task.area === area ? 'secondary' : 'outline'}
+                                  onClick={() => assignArea(task.id, task.area === area ? undefined : area)}
+                                >
+                                  {area}
+                                </Button>
+                              ))}
+                              <Button size="xs" variant="ghost" onClick={() => deferToLater(task)}>
+                                Move to Later
+                              </Button>
+                            </Cluster>
+                          </div>
+                        ) : undefined
+                      }
+                    />
+                  )
+                })}
               </ItemList>
             ) : (
               <Empty
@@ -683,7 +833,7 @@ function CaptureFirstMockup({ animated }: { animated: boolean }) {
       ) : (
         <Column gap="md">
           <Note tone="warning" announce={false} title="Why gated forms stall task initiation">
-            Requiring 4 fields before saving turns a 2-second thought into a form chore, and dumping all 9 tasks flat creates instant decision fatigue.
+            Requiring 4 fields before saving turns a 2-second thought into a form chore, and dumping all {totalCount} tasks flat creates instant decision fatigue.
           </Note>
           <form onSubmit={handleGatedAdd}>
             <Column gap="sm">
@@ -735,7 +885,7 @@ function CaptureFirstMockup({ animated }: { animated: boolean }) {
           </form>
           <Separator decorative />
           <Column gap="xs">
-            <Text variant="strong">All tasks dumped flat ({nowTasks.length + laterTasks.length} visible at once)</Text>
+            <Text variant="strong">All tasks dumped flat ({totalCount} visible at once)</Text>
             <ItemList aria-label="Unchunked flat task list">
               {[...nowTasks, ...laterTasks].map((task) => (
                 <ItemRow key={task.id} plain title={task.title} meta={task.area ?? 'Uncategorized'} />
@@ -764,7 +914,7 @@ const PROFILE_CONFIG: Record<
     sounds: InteractionSoundMap
     completeSound: 'felt-rise' | 'commit'
     saveSound: 'felt-tick' | 'detent'
-    summary: { color: string; motion: string; audio: string; haptics: string }
+    channels: readonly { label: string; value: string; active: boolean }[]
   }
 > = {
   quiet: {
@@ -777,7 +927,12 @@ const PROFILE_CONFIG: Record<
     sounds: { commit: null, toggle: null, undo: null, cue: null },
     completeSound: 'felt-rise',
     saveSound: 'felt-tick',
-    summary: { color: 'Calm tone', motion: 'Motion off', audio: 'Muted', haptics: 'Off' },
+    channels: [
+      { label: 'Colour', value: 'Calm', active: false },
+      { label: 'Motion', value: 'Off', active: false },
+      { label: 'Audio', value: 'Muted', active: false },
+      { label: 'Haptics', value: 'Off', active: false },
+    ],
   },
   balanced: {
     label: 'Balanced',
@@ -789,7 +944,12 @@ const PROFILE_CONFIG: Record<
     sounds: { commit: 'felt-tick', toggle: 'felt-click', undo: 'felt-return', cue: 'felt-ping' },
     completeSound: 'felt-rise',
     saveSound: 'felt-tick',
-    summary: { color: 'Balanced tone', motion: 'Calm spring', audio: 'Soft felt', haptics: 'Light' },
+    channels: [
+      { label: 'Colour', value: 'Balanced', active: true },
+      { label: 'Motion', value: 'Calm spring', active: true },
+      { label: 'Audio', value: 'Soft felt', active: true },
+      { label: 'Haptics', value: 'Light', active: true },
+    ],
   },
   tactile: {
     label: 'Tactile',
@@ -801,7 +961,12 @@ const PROFILE_CONFIG: Record<
     sounds: { commit: 'commit', toggle: 'toggle', undo: 'undo', cue: 'cue' },
     completeSound: 'commit',
     saveSound: 'detent',
-    summary: { color: 'Vivid tone', motion: 'Lively completion', audio: 'Crisp precision', haptics: 'Crisp' },
+    channels: [
+      { label: 'Colour', value: 'Vivid', active: true },
+      { label: 'Motion', value: 'Lively close', active: true },
+      { label: 'Audio', value: 'Crisp tones', active: true },
+      { label: 'Haptics', value: 'Crisp', active: true },
+    ],
   },
 }
 
@@ -828,7 +993,7 @@ function SensoryChecklistInner({
   const [doneCount, setDoneCount] = React.useState(1)
   const [noteText, setNoteText] = React.useState('Call supplier after 14:00')
   const [saveState, setSaveState] = React.useState<'saved' | 'unsaved'>('saved')
-  const [lastFeedback, setLastFeedback] = React.useState<string>('Pick a profile, then check a task or save a note.')
+  const [lastFeedback, setLastFeedback] = React.useState<string>('Switch Quiet / Balanced / Tactile above, then tap a task row or save the note.')
   const [notices, setNotices] = React.useState<ToastItem[]>([])
 
   useInteractionUndo({
@@ -837,7 +1002,10 @@ function SensoryChecklistInner({
         ...prev.slice(-2),
         { id: entry.id, text: entry.label, undo: { hint: entry.hint, onClick: entry.undo } },
       ]),
-    onConsumed: (entry) => setNotices((prev) => prev.filter((n) => n.id !== entry.id)),
+    onConsumed: (entry) => {
+      setNotices((prev) => prev.filter((n) => n.id !== entry.id))
+      setLastFeedback(`Undone “${entry.label}” → restored cleanly${cfg.soundEnabled ? ' with reverse tone' : ' (silent)'}`)
+    },
   })
 
   const completeOne = (task: (typeof SENSORY_TASKS)[number]) => {
@@ -917,7 +1085,7 @@ function SensoryChecklistInner({
           onValueChange={(v) => {
             if (v === 'quiet' || v === 'balanced' || v === 'tactile') {
               onProfileChange(v)
-              setLastFeedback(`Switched all channels to ${PROFILE_CONFIG[v].label}`)
+              setLastFeedback(`Switched all 4 sensory channels to ${PROFILE_CONFIG[v].label}`)
             }
           }}
           animated={cfg.motionEnabled}
@@ -929,11 +1097,14 @@ function SensoryChecklistInner({
       }
     >
       <Column gap="md">
+        {/* Live 4-channel readout makes the unified profile shift unmistakable across Quiet / Balanced / Tactile. */}
         <Cluster gap="xs" wrap align="center">
-          <Badge variant="secondary">{cfg.summary.color}</Badge>
-          <Badge variant="secondary">{cfg.summary.motion}</Badge>
-          <Badge variant="secondary">{cfg.summary.audio}</Badge>
-          <Badge variant="secondary">Touch haptics: {cfg.summary.haptics}</Badge>
+          {cfg.channels.map((ch) => (
+            <Badge key={ch.label} variant={ch.active ? 'outline' : 'secondary'}>
+              <Dot tone={ch.active ? 'accent' : 'neutral'} />
+              {ch.label}: {ch.value}
+            </Badge>
+          ))}
         </Cluster>
 
         <div className="grid gap-4 @2xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
@@ -962,6 +1133,7 @@ function SensoryChecklistInner({
                     key={task.id}
                     title={task.title}
                     meta={task.meta}
+                    onClick={() => completeOne(task)}
                     control={
                       <Checkbox
                         aria-label={`Complete ${task.title}`}
@@ -977,7 +1149,7 @@ function SensoryChecklistInner({
               <Empty
                 icon={<Icon name="check" />}
                 title={`All ${SENSORY_TASKS.length} tasks closed`}
-                description="Notice the calm finish: clear outcome, no confetti loop, and press Z to undo."
+                description="Calm completion: clear outcome, zero confetti loops, and press Z to undo."
                 action={
                   <Button variant="outline" size="sm" onClick={resetChecklist}>
                     Reset demo
@@ -986,46 +1158,50 @@ function SensoryChecklistInner({
               />
             )}
 
-            <Cluster gap="xs" wrap>
-              <Button size="sm" disabled={remaining.length === 0} onClick={completeBurst}>
-                Complete remaining ({remaining.length}) · burst test
-              </Button>
-              {remaining.length < 4 ? (
-                <Button size="sm" variant="outline" onClick={resetChecklist}>
-                  Reset
+            {remaining.length > 0 ? (
+              <Cluster gap="xs" wrap>
+                <Button size="sm" onClick={completeBurst}>
+                  Complete remaining ({remaining.length}) · burst test
                 </Button>
-              ) : null}
-            </Cluster>
+                {remaining.length < 4 ? (
+                  <Button size="sm" variant="outline" onClick={resetChecklist}>
+                    Reset
+                  </Button>
+                ) : null}
+              </Cluster>
+            ) : null}
           </Column>
 
-          <Column gap="sm">
-            <Heading level={3} size="small">Compare: ordinary save vs. completion</Heading>
-            <FormField label="Scratch note" help="Saving uses a softer micro-tap so finishing a task feels distinct.">
-              <Input
-                value={noteText}
-                onChange={(e) => {
-                  setNoteText(e.target.value)
-                  setSaveState('unsaved')
-                }}
-              />
-            </FormField>
-            <Cluster gap="sm" align="center" wrap>
-              <Button size="sm" variant="outline" onClick={saveRoutineNote}>
-                <Icon name="save" />
-                Save note
-              </Button>
-              <SaveStatus state={saveState} />
-            </Cluster>
+          <div className="min-w-0 border-t border-line pt-4 @2xl:border-s @2xl:border-t-0 @2xl:ps-4 @2xl:pt-0">
+            <Column gap="sm">
+              <Heading level={3} size="small">Compare: ordinary save vs. completion</Heading>
+              <FormField label="Scratch note" help="Saving uses a softer micro-tap so finishing a task feels distinct.">
+                <Input
+                  value={noteText}
+                  onChange={(e) => {
+                    setNoteText(e.target.value)
+                    setSaveState('unsaved')
+                  }}
+                />
+              </FormField>
+              <Cluster gap="sm" align="center" wrap>
+                <Button size="sm" variant="outline" onClick={saveRoutineNote}>
+                  <Icon name="save" />
+                  Save note
+                </Button>
+                <SaveStatus state={saveState} />
+              </Cluster>
 
-            <Separator decorative />
+              <Separator decorative />
 
-            <Note tone="info" title="What just fired">
-              {lastFeedback}
-            </Note>
-            <Text variant="note">
-              Press <Kbd>Z</Kbd> anywhere inside this mockup to undo the newest completion.
-            </Text>
-          </Column>
+              <Note tone="info" title="What just fired">
+                {lastFeedback}
+              </Note>
+              <Text variant="note">
+                Press <Kbd>Z</Kbd> anywhere inside this mockup to undo the newest completion.
+              </Text>
+            </Column>
+          </div>
         </div>
 
         {notices.length > 0 ? (
@@ -1106,6 +1282,15 @@ const SCHEDULE_ITEMS = [
   { id: 't4', title: 'Prep sprint retrospective', concrete: 'Next Monday · 14:00', raw: '2026-12-14 14:00', effort: '~15 min', soon: false },
 ] as const
 
+const BASE_CLOCK_MINUTES = 15 * 60 + 33
+
+function formatClockAnchor(minutesFromNow: number): string {
+  const total = BASE_CLOCK_MINUTES + minutesFromNow
+  const hours = Math.floor(total / 60) % 24
+  const mins = total % 60
+  return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`
+}
+
 function ConcreteScheduleMockup({ animated }: { animated: boolean }) {
   const [format, setFormat] = React.useState<'concrete' | 'raw'>('concrete')
   const [minutesLeft, setMinutesLeft] = React.useState(12)
@@ -1125,10 +1310,13 @@ function ConcreteScheduleMockup({ animated }: { animated: boolean }) {
     return () => window.clearInterval(timer)
   }, [running, minutesLeft])
 
+  const endAnchor = formatClockAnchor(minutesLeft)
+
   return (
     <MockupWindow
       icon="clock"
       title="Upcoming & Focus Block"
+      status={running ? <Badge tone="spot">Demo speed</Badge> : undefined}
       headerEnd={
         <ToggleGroup
           aria-label="Time display style"
@@ -1176,10 +1364,12 @@ function ConcreteScheduleMockup({ animated }: { animated: boolean }) {
           <div className="min-w-0 flex-1">
             <Column gap="xs">
               <Text variant="strong">
-                {minutesLeft === 0 ? '15 min block complete' : `${minutesLeft} min left · ends at 15:45`}
+                <span className="tabular-nums">
+                  {minutesLeft === 0 ? '15 min block complete' : `${minutesLeft} min left · ends at ${endAnchor}`}
+                </span>
               </Text>
               <Text variant="note">
-                Calm shrinking ring with a fixed end anchor — never ticking seconds that trigger anxiety.
+                Calm shrinking ring anchored to a real clock time — no ticking seconds to fuel urgency.
               </Text>
               <Cluster gap="xs" wrap>
                 <Button
@@ -1216,10 +1406,12 @@ function ConcreteScheduleMockup({ animated }: { animated: boolean }) {
   )
 }
 
+type ExportKind = 'fast' | 'medium' | 'long'
+
 type ExportJobState =
   | { phase: 'idle' }
-  | { phase: 'running'; kind: 'fast' | 'medium' | 'long'; step: number; progress: number; secondsLeft: number; background: boolean }
-  | { phase: 'done'; summary: string }
+  | { phase: 'running'; kind: ExportKind; step: number; progress: number; secondsLeft: number; background: boolean }
+  | { phase: 'done'; kind: ExportKind; summary: string }
 
 function NonTrappingWaitMockup({ animated }: { animated: boolean }) {
   const [job, setJob] = React.useState<ExportJobState>({ phase: 'idle' })
@@ -1235,7 +1427,7 @@ function NonTrappingWaitMockup({ animated }: { animated: boolean }) {
 
   React.useEffect(() => clearTimers, [clearTimers])
 
-  const startJob = (kind: 'fast' | 'medium' | 'long') => {
+  const startJob = (kind: ExportKind) => {
     clearTimers()
     backgroundRef.current = false
     setNotices([])
@@ -1244,7 +1436,7 @@ function NonTrappingWaitMockup({ animated }: { animated: boolean }) {
       // Under 300 ms: skip intermediate loading chrome completely so nothing flickers.
       setJob({ phase: 'idle' })
       const t = window.setTimeout(() => {
-        setJob({ phase: 'done', summary: 'Finished in 180 ms — no loading spinner flashed (under 300 ms threshold).' })
+        setJob({ phase: 'done', kind: 'fast', summary: 'Finished in 180 ms — no loading state flashed (under 300 ms threshold).' })
       }, 180)
       timersRef.current.push(t)
       return
@@ -1253,7 +1445,7 @@ function NonTrappingWaitMockup({ animated }: { animated: boolean }) {
     if (kind === 'medium') {
       setJob({ phase: 'running', kind: 'medium', step: 1, progress: 45, secondsLeft: 1, background: false })
       const t = window.setTimeout(() => {
-        setJob({ phase: 'done', summary: 'Finished in 1.2 s — calm inline status without locking the editor.' })
+        setJob({ phase: 'done', kind: 'medium', summary: 'Finished in 1.2 s — calm inline status without locking the editor.' })
       }, 1200)
       timersRef.current.push(t)
       return
@@ -1271,12 +1463,13 @@ function NonTrappingWaitMockup({ animated }: { animated: boolean }) {
         if (backgroundRef.current) {
           setNotices([{ id: `exp-${Date.now()}`, text: 'Quarterly report PDF ready · saved to Exports' }])
         }
-        setJob({ phase: 'done', summary: 'Quarterly report PDF ready — completed cleanly without blocking your notes.' })
+        setJob({ phase: 'done', kind: 'long', summary: 'Quarterly report PDF ready — completed cleanly without blocking your notes.' })
       }, 4800),
     )
   }
 
   const stepLabels = ['Gathering entries', 'Compiling PDF', 'Checking totals']
+  const activeKind = job.phase === 'idle' ? null : job.kind
 
   return (
     <MockupWindow
@@ -1284,7 +1477,17 @@ function NonTrappingWaitMockup({ animated }: { animated: boolean }) {
       title="Quarterly Report Export"
       status={
         job.phase === 'running' && job.background ? (
-          <Badge tone="spot">Background · {job.progress}%</Badge>
+          <Button
+            size="xs"
+            variant="secondary"
+            onClick={() => {
+              backgroundRef.current = false
+              setJob((prev) => (prev.phase === 'running' ? { ...prev, background: false } : prev))
+            }}
+          >
+            <Dot tone="spot" />
+            <span className="tabular-nums">Background · {job.progress}%</span>
+          </Button>
         ) : undefined
       }
     >
@@ -1292,10 +1495,10 @@ function NonTrappingWaitMockup({ animated }: { animated: boolean }) {
         <Column gap="xs">
           <Text variant="strong">Test the three wait thresholds</Text>
           <Cluster gap="xs" wrap>
-            <Button size="sm" variant="outline" onClick={() => startJob('fast')}>
+            <Button size="sm" variant={activeKind === 'fast' ? 'secondary' : 'outline'} onClick={() => startJob('fast')}>
               Fast (180 ms)
             </Button>
-            <Button size="sm" variant="outline" onClick={() => startJob('medium')}>
+            <Button size="sm" variant={activeKind === 'medium' ? 'secondary' : 'outline'} onClick={() => startJob('medium')}>
               Medium (1.2 s)
             </Button>
             <Button size="sm" onClick={() => startJob('long')}>
@@ -1339,7 +1542,7 @@ function NonTrappingWaitMockup({ animated }: { animated: boolean }) {
 
         <FormField
           label="Keep writing while it runs"
-          help="Even during a 5-second export, the workspace stays interactive."
+          help="Even during a 5-second export, the workspace stays interactive. Click Background in the header to inspect progress again."
         >
           <Textarea
             value={scratchNotes}
@@ -1371,39 +1574,56 @@ const INITIAL_BACKLOG: readonly BacklogItem[] = [
   { id: 'b3', title: 'Reply to Alex on workshop date', age: '2 days ago' },
 ]
 
+const INITIAL_TODAY_ITEMS: readonly { id: string; title: string; source?: string }[] = [
+  { id: 'td1', title: 'Finalize Q4 design review slides' },
+  { id: 'td2', title: 'Send signed NDA to partner studio' },
+]
+
+const INITIAL_INBOX_PINGS: readonly { id: string; title: string; time: string }[] = [
+  { id: 'in1', title: 'Marta shared invoice #412 receipt', time: '14:10' },
+  { id: 'in2', title: 'Leo left 2 notes on onboarding flow', time: '14:42' },
+]
+
 function ShameFreeFocusMockup({ animated }: { animated: boolean }) {
   const [focusShield, setFocusShield] = React.useState(false)
-  const [nav, setNav] = React.useState<'today' | 'inbox' | 'waiting'>('today')
-  const [unreadInbox, setUnreadInbox] = React.useState(4)
-  const [heldPings, setHeldPings] = React.useState(0)
+  const [nav, setNav] = React.useState<'waiting' | 'today' | 'inbox'>('waiting')
+  const [inboxItems, setInboxItems] = React.useState(INITIAL_INBOX_PINGS)
+  const [heldPings, setHeldPings] = React.useState<readonly { id: string; title: string; time: string }[]>([])
   const [backlog, setBacklog] = React.useState<readonly BacklogItem[]>(INITIAL_BACKLOG)
-  const [todayCount, setTodayCount] = React.useState(2)
+  const [todayItems, setTodayItems] = React.useState(INITIAL_TODAY_ITEMS)
   const [email, setEmail] = React.useState('')
   const [emailError, setEmailError] = React.useState<string | undefined>(undefined)
   const [sentTo, setSentTo] = React.useState<string | null>(null)
   const [notices, setNotices] = React.useState<ToastItem[]>([])
+  const pingSeqRef = React.useRef(1)
 
   const toggleShield = (next: boolean) => {
     setFocusShield(next)
-    if (!next && heldPings > 0) {
-      const released = heldPings
-      setUnreadInbox((c) => c + released)
-      setHeldPings(0)
+    if (!next && heldPings.length > 0) {
+      const released = [...heldPings]
+      setInboxItems((prev) => [...released, ...prev])
+      setHeldPings([])
       setNotices([
         {
           id: `digest-${Date.now()}`,
-          text: `${released} background ${released === 1 ? 'update' : 'updates'} arrived while you focused`,
+          text: `${released.length} background ${released.length === 1 ? 'update' : 'updates'} arrived while you focused`,
         },
       ])
     }
   }
 
   const simulatePing = () => {
+    const seq = pingSeqRef.current++
+    const incoming = {
+      id: `ping-${Date.now()}-${seq}`,
+      title: seq % 2 === 1 ? 'Sara commented on Q4 brief' : 'Billing bot posted monthly export',
+      time: 'Just now',
+    }
     if (focusShield) {
-      setHeldPings((c) => c + 1)
+      setHeldPings((prev) => [incoming, ...prev])
     } else {
-      setUnreadInbox((c) => c + 1)
-      setNotices([{ id: `ping-${Date.now()}`, text: 'New message in Inbox · Sara commented on Q4 brief' }])
+      setInboxItems((prev) => [incoming, ...prev])
+      setNotices([{ id: incoming.id, text: `New in Inbox · ${incoming.title}` }])
     }
   }
 
@@ -1411,7 +1631,10 @@ function ShameFreeFocusMockup({ animated }: { animated: boolean }) {
     if (backlog.length === 0) return
     const snapshot = [...backlog]
     setBacklog([])
-    if (target === 'today') setTodayCount((c) => c + snapshot.length)
+    const addedToday = snapshot.map((item) => ({ id: `moved-${item.id}`, title: item.title, source: 'Moved from Earlier' }))
+    if (target === 'today') {
+      setTodayItems((prev) => [...addedToday, ...prev])
+    }
     const label =
       target === 'today'
         ? `Moved ${snapshot.length} items to Today`
@@ -1426,7 +1649,10 @@ function ShameFreeFocusMockup({ animated }: { animated: boolean }) {
           label: 'Undo',
           onClick: () => {
             setBacklog(snapshot)
-            if (target === 'today') setTodayCount((c) => Math.max(0, c - snapshot.length))
+            if (target === 'today') {
+              const movedIds = new Set(addedToday.map((i) => i.id))
+              setTodayItems((prev) => prev.filter((i) => !movedIds.has(i.id)))
+            }
             setNotices([])
           },
         },
@@ -1451,9 +1677,10 @@ function ShameFreeFocusMockup({ animated }: { animated: boolean }) {
   const sendRecap = (e: React.FormEvent) => {
     e.preventDefault()
     if (!validateEmail(email)) return
-    setSentTo(email.trim())
+    const recipient = email.trim()
+    setSentTo(recipient)
     setEmail('')
-    setNotices([{ id: `sent-${Date.now()}`, text: `Recap link sent to ${email.trim()}` }])
+    setNotices([{ id: `sent-${Date.now()}`, text: `Recap link sent to ${recipient}` }])
   }
 
   return (
@@ -1476,8 +1703,8 @@ function ShameFreeFocusMockup({ animated }: { animated: boolean }) {
       <Column gap="md">
         {focusShield ? (
           <Note tone="info" title="Focus shield active — sidebar and live notifications paused">
-            {heldPings > 0
-              ? `${heldPings} incoming ${heldPings === 1 ? 'ping is' : 'pings are'} held silently and will appear as one digest when you turn Focus shield off.`
+            {heldPings.length > 0
+              ? `${heldPings.length} incoming ${heldPings.length === 1 ? 'ping is' : 'pings are'} held silently and will appear as one digest in Inbox when you turn Focus shield off.`
               : 'Try clicking Simulate ping above: updates queue quietly without stealing focus or popping notices.'}
           </Note>
         ) : null}
@@ -1486,14 +1713,14 @@ function ShameFreeFocusMockup({ animated }: { animated: boolean }) {
           {!focusShield ? (
             <div className="rounded-lg bg-sidebar-paper p-2 text-sidebar-ink">
               <NavList aria-label="Workspace folders" tone="sidebar" animated={animated}>
-                <NavItem current={nav === 'today'} onClick={() => setNav('today')} icon={<Icon name="now" />} end={<Count value={todayCount} reserve />}>
-                  Today
-                </NavItem>
-                <NavItem current={nav === 'inbox'} onClick={() => setNav('inbox')} icon={<Icon name="inbox" />} end={<Count value={unreadInbox} reserve />}>
-                  Inbox
-                </NavItem>
                 <NavItem current={nav === 'waiting'} onClick={() => setNav('waiting')} icon={<Icon name="waiting" />} end={<Count value={backlog.length} reserve />}>
                   Earlier
+                </NavItem>
+                <NavItem current={nav === 'today'} onClick={() => setNav('today')} icon={<Icon name="now" />} end={<Count value={todayItems.length} reserve />}>
+                  Today
+                </NavItem>
+                <NavItem current={nav === 'inbox'} onClick={() => setNav('inbox')} icon={<Icon name="inbox" />} end={<Count value={inboxItems.length} reserve />}>
+                  Inbox
                 </NavItem>
               </NavList>
             </div>
@@ -1501,106 +1728,151 @@ function ShameFreeFocusMockup({ animated }: { animated: boolean }) {
 
           <div className="min-w-0">
             <Column gap="md">
-              {/* Shame-free backlog: spot/neutral tones instead of destructive red walls. */}
-            <Column gap="sm">
-              <Split>
-                <Cluster gap="xs" align="center">
-                  <Heading level={3} size="small">From earlier</Heading>
-                  {backlog.length > 0 ? <Badge tone="spot">{backlog.length} waiting</Badge> : <Badge tone="success">Clear</Badge>}
-                </Cluster>
-                {backlog.length === 0 ? (
-                  <Button size="xs" variant="ghost" onClick={() => setBacklog(INITIAL_BACKLOG)}>
-                    Restore demo items
-                  </Button>
-                ) : null}
-              </Split>
-
-              {backlog.length > 0 ? (
-                <>
-                  <ItemList aria-label="Earlier items" animated={animated}>
-                    {backlog.map((item) => (
+              {nav === 'today' && !focusShield ? (
+                <Column gap="sm">
+                  <Split>
+                    <Cluster gap="xs" align="center">
+                      <Heading level={3} size="small">Today</Heading>
+                      <Badge variant="secondary">{todayItems.length} planned</Badge>
+                    </Cluster>
+                    <Button size="xs" variant="ghost" onClick={() => setNav('waiting')}>
+                      Back to Earlier
+                    </Button>
+                  </Split>
+                  <ItemList aria-label="Today items" animated={animated}>
+                    {todayItems.map((item) => (
                       <ItemRow
                         key={item.id}
                         plain
                         title={item.title}
-                        end={<Badge tone="spot">{item.age}</Badge>}
+                        end={item.source ? <Badge tone="spot">{item.source}</Badge> : undefined}
                       />
                     ))}
                   </ItemList>
-                  <Cluster gap="xs" wrap align="center">
-                    <Button size="sm" onClick={() => recoverBacklog('today')}>
-                      Move all to today
+                </Column>
+              ) : nav === 'inbox' && !focusShield ? (
+                <Column gap="sm">
+                  <Split>
+                    <Cluster gap="xs" align="center">
+                      <Heading level={3} size="small">Inbox</Heading>
+                      <Badge variant="secondary">{inboxItems.length} updates</Badge>
+                    </Cluster>
+                    <Button size="xs" variant="ghost" onClick={() => setNav('waiting')}>
+                      Back to Earlier
                     </Button>
-                    <Button size="sm" variant="outline" onClick={() => recoverBacklog('next-week')}>
-                      Next week
-                    </Button>
-                    <Button size="sm" variant="ghost" onClick={() => recoverBacklog('let-go')}>
-                      Let go
+                  </Split>
+                  <ItemList aria-label="Inbox updates" animated={animated}>
+                    {inboxItems.map((item) => (
+                      <ItemRow key={item.id} plain title={item.title} meta={item.time} />
+                    ))}
+                  </ItemList>
+                </Column>
+              ) : (
+                /* Shame-free backlog: spot/neutral tones instead of destructive red walls. */
+                <Column gap="sm">
+                  <Split>
+                    <Cluster gap="xs" align="center">
+                      <Heading level={3} size="small">From earlier</Heading>
+                      {backlog.length > 0 ? <Badge tone="spot">{backlog.length} waiting</Badge> : <Badge tone="success">Clear</Badge>}
+                    </Cluster>
+                    {backlog.length === 0 ? (
+                      <Button size="xs" variant="ghost" onClick={() => setBacklog(INITIAL_BACKLOG)}>
+                        Restore demo items
+                      </Button>
+                    ) : null}
+                  </Split>
+
+                  {backlog.length > 0 ? (
+                    <>
+                      <ItemList aria-label="Earlier items" animated={animated}>
+                        {backlog.map((item) => (
+                          <ItemRow
+                            key={item.id}
+                            plain
+                            title={item.title}
+                            end={<Badge tone="spot">{item.age}</Badge>}
+                          />
+                        ))}
+                      </ItemList>
+                      <Cluster gap="xs" wrap align="center">
+                        <Button size="sm" onClick={() => recoverBacklog('today')}>
+                          Move all to today
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={() => recoverBacklog('next-week')}>
+                          Next week
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => recoverBacklog('let-go')}>
+                          Let go
+                        </Button>
+                      </Cluster>
+                    </>
+                  ) : (
+                    <Text variant="soft">
+                      Fresh slate — nothing red, no lost streak, and moved items stay visible in Today.
+                    </Text>
+                  )}
+                </Column>
+              )}
+
+              <Separator decorative />
+
+              {/* Post-gesture validation: never flashes red while the user is still typing. */}
+              <form onSubmit={sendRecap}>
+                <Column gap="sm">
+                  <Split>
+                    <Heading level={3} size="small">Post-gesture validation</Heading>
+                    <Badge variant="secondary">
+                      {emailError ? 'Calm fix shown' : email ? 'Typing — validation paused' : 'Validates on blur or send'}
+                    </Badge>
+                  </Split>
+                  <FormField
+                    label="Share recap link"
+                    help={sentTo ? `Last sent to ${sentTo}. Try typing “marta@” — no red appears until blur.` : 'Try typing “marta@” — no error appears mid-keystroke; it clears as soon as you type.'}
+                    error={emailError}
+                    animated={animated}
+                  >
+                    <Input
+                      type="text"
+                      value={email}
+                      aria-invalid={Boolean(emailError)}
+                      placeholder="marta@studio.it"
+                      onChange={(e) => {
+                        setEmail(e.target.value)
+                        if (emailError) setEmailError(undefined)
+                      }}
+                      onBlur={() => {
+                        if (email.trim()) validateEmail(email)
+                      }}
+                    />
+                  </FormField>
+                  <Cluster gap="xs">
+                    <Button type="submit" size="sm" variant="outline">
+                      <Icon name="send" className="rtl:rotate-180" />
+                      Send link
                     </Button>
                   </Cluster>
-                </>
-              ) : (
-                <Text variant="soft">Fresh slate — nothing red, no lost streak, and Undo stays available.</Text>
-              )}
-            </Column>
+                </Column>
+              </form>
 
-            <Separator decorative />
+              <Separator decorative />
 
-            {/* Post-gesture validation: never flashes red while the user is still typing. */}
-            <form onSubmit={sendRecap}>
-              <Column gap="sm">
-                <Split>
-                  <Heading level={3} size="small">Post-gesture validation</Heading>
-                  <Badge variant="secondary">
-                    {emailError ? 'Calm fix shown' : email ? 'Typing — validation paused' : 'Validates on blur or send'}
-                  </Badge>
-                </Split>
-                <FormField
-                  label="Share recap link"
-                  help={sentTo ? `Last sent to ${sentTo}. Try typing “marta@” — no red appears until blur.` : 'Try typing “marta@” — no error appears mid-keystroke; it clears as soon as you type.'}
-                  error={emailError}
-                  animated={animated}
+              <Cluster justify="between" gap="sm" wrap align="center">
+                <Text variant="note">Red is kept exclusively for irreversible data loss (with hold-to-confirm):</Text>
+                <Button
+                  size="xs"
+                  variant="destructive"
+                  hold
+                  disabled={backlog.length === 0}
+                  disabledReason="No earlier items left to erase"
+                  onAction={() => {
+                    setBacklog([])
+                    setNotices([{ id: `erase-${Date.now()}`, text: 'Permanent demo clear confirmed by hold' }])
+                  }}
                 >
-                  <Input
-                    type="text"
-                    value={email}
-                    aria-invalid={Boolean(emailError)}
-                    placeholder="marta@studio.it"
-                    onChange={(e) => {
-                      setEmail(e.target.value)
-                      if (emailError) setEmailError(undefined)
-                    }}
-                    onBlur={() => {
-                      if (email.trim()) validateEmail(email)
-                    }}
-                  />
-                </FormField>
-                <Cluster gap="xs">
-                  <Button type="submit" size="sm" variant="outline">
-                    <Icon name="send" />
-                    Send link
-                  </Button>
-                </Cluster>
-              </Column>
-            </form>
-
-            <Separator decorative />
-
-            <Cluster justify="between" gap="sm" wrap align="center">
-              <Text variant="note">Red is kept exclusively for irreversible data loss (with hold-to-confirm):</Text>
-              <Button
-                size="xs"
-                variant="destructive"
-                hold
-                onAction={() => {
-                  setBacklog([])
-                  setNotices([{ id: `erase-${Date.now()}`, text: 'Permanent demo clear confirmed by hold' }])
-                }}
-              >
-                <Icon name="delete" />
-                Hold to erase permanently
-              </Button>
-            </Cluster>
+                  <Icon name="delete" />
+                  Hold to erase permanently
+                </Button>
+              </Cluster>
             </Column>
           </div>
         </div>
@@ -1622,145 +1894,211 @@ function ShameFreeFocusMockup({ animated }: { animated: boolean }) {
 
 export default function AdhdFlowsView({
   activeId,
+  onSelectFlow,
   color,
   harmony,
   scheme,
   animated,
   soundSamples,
 }: AdhdFlowsViewProps) {
-  const link = useShowcaseLinks()
+  const go = React.useContext(Go)
+  const [selectedId, setSelectedId] = React.useState<AdhdFlowId>(() => findAdhdFlow(activeId)?.id ?? ADHD_FLOWS[0]!.id)
+  const [showAll, setShowAll] = React.useState(false)
+
+  React.useEffect(() => {
+    const matched = findAdhdFlow(activeId)
+    if (matched) setSelectedId(matched.id)
+  }, [activeId])
+
+  const activeIndex = ADHD_FLOWS.findIndex((flow) => flow.id === selectedId)
+  const prevFlow = activeIndex > 0 ? ADHD_FLOWS[activeIndex - 1] : undefined
+  const nextFlow = activeIndex < ADHD_FLOWS.length - 1 ? ADHD_FLOWS[activeIndex + 1] : undefined
+
+  const pickFlow = (id: AdhdFlowId) => {
+    setSelectedId(id)
+    setShowAll(false)
+    onSelectFlow?.(id)
+  }
+
+  const visible = (id: AdhdFlowId) => showAll || selectedId === id
 
   return (
     <Page
       title="ADHD in practice"
-      lead="Five realistic in-page app mockups showing how Sigrid’s flows, motion, colour and sound work together around working memory, task initiation, sensory load, time blindness and shame-free focus."
-    >
-      <div className="pb-6">
-        <Cluster gap="xs" wrap aria-label="Jump to an ADHD mockup">
-          {ADHD_FLOWS.map((flow, index) => {
-            const isCurrent = activeId === flow.id
-            return (
-              <Button
-                key={flow.id}
-                size="sm"
-                variant={isCurrent ? 'secondary' : 'outline'}
-                asChild
-              >
-                <a {...link('adhd-flows', flow.id)}>
-                  <Icon name={flow.icon} />
-                  {index + 1}. {flow.shortLabel}
-                </a>
-              </Button>
-            )
-          })}
+      lead="One interactive mockup at a time: working memory, capture-first, sensory load, concrete time, and shame-free focus."
+      actions={
+        <Cluster gap="xs" align="center">
+          <Badge variant="secondary">
+            {showAll ? `All ${ADHD_FLOWS.length}` : `${activeIndex + 1} of ${ADHD_FLOWS.length}`}
+          </Badge>
+          <Button size="sm" variant="ghost" onClick={() => setShowAll((prev) => !prev)}>
+            {showAll ? 'Focus one' : 'Show all 5'}
+          </Button>
         </Cluster>
+      }
+    >
+      <div className="border-b border-line pb-5">
+        <ToggleGroup
+          aria-label="Choose an ADHD mockup"
+          value={selectedId}
+          onValueChange={(value) => {
+            const matched = findAdhdFlow(value)
+            if (matched) pickFlow(matched.id)
+          }}
+          animated={animated}
+          className="flex-wrap"
+        >
+          {ADHD_FLOWS.map((flow, index) => (
+            <ToggleGroupItem key={flow.id} value={flow.id}>
+              <Icon name={flow.icon} />
+              {index + 1}. {flow.shortLabel}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
       </div>
 
-      <Section
-        id={'adhd-continuity' satisfies AdhdFlowId}
-        icon="history"
-        title="1. Zero-loss continuity & instant resume"
-        note="Working memory drops on any interruption. Edit the note below, click Simulate interruption, then return — no modal blocks you, your draft stays kept, and your last item is anchored."
-      >
-        <Column gap="lg">
-          <div className="grid gap-4 @4xl/showcase:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-            <ContinuityNotesMockup animated={animated} />
-            <MultiStepTrailMockup animated={animated} />
-          </div>
-          <TakeawayStrip
-            items={[
-              { icon: 'save', label: 'Autosaved drafts first', text: 'Replace “Discard unsaved changes?” modals with quiet local drafts and 1-click resume in place.' },
-              { icon: 'pin', label: 'Return anchor', text: 'When returning to a list after a pause or view switch, mark the last touched item instead of resetting to row 1.' },
-              { icon: 'tasks', label: 'Visible decision trail', text: 'Multi-step flows keep earlier answers visible and editable above the current question.' },
-            ]}
-          />
-          <See view="components" id="save-status">See SaveStatus &amp; Steps</See>
-        </Column>
-      </Section>
+      {visible('adhd-continuity') ? (
+        <Section
+          id={'adhd-continuity' satisfies AdhdFlowId}
+          icon="history"
+          title="1. Zero-loss continuity & instant resume"
+          note="Working memory drops on any interruption. Edit the note below, jump to Calendar, then return — no modal blocks you, your draft stays kept, and Resume places your cursor back at the end."
+        >
+          <Column gap="lg">
+            <div className="grid gap-4 @4xl/showcase:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+              <ContinuityNotesMockup animated={animated} />
+              <MultiStepTrailMockup animated={animated} />
+            </div>
+            <TakeawayStrip
+              items={[
+                { icon: 'save', label: 'Autosaved drafts first', text: 'Replace “Discard unsaved changes?” modals with quiet local drafts and 1-click cursor resume.' },
+                { icon: 'pin', label: 'Return anchor', text: 'Mark the last touched item when returning after a pause instead of dropping people at row 1.' },
+                { icon: 'tasks', label: 'Visible decision trail', text: 'Keep earlier multi-step choices visible and editable above the current question.' },
+              ]}
+            />
+            <See view="components" id="save-status">See SaveStatus &amp; Steps</See>
+          </Column>
+        </Section>
+      ) : null}
 
-      <Section
-        id={'adhd-capture' satisfies AdhdFlowId}
-        icon="plus"
-        title="2. Zero-friction start & capture-first"
-        note="Type one task and press Enter to save immediately, check off the 3 items in Now to reach the Empty next-action state, then toggle Compare: gated form to feel the difference."
-      >
-        <Column gap="lg">
-          <CaptureFirstMockup animated={animated} />
-          <TakeawayStrip
-            items={[
-              { icon: 'plus', label: 'One field to start', text: 'Creation flows save with just a title; metadata stays optional behind a closed Disclosure or editable later.' },
-              { icon: 'layers', label: 'Visible cap of 5', text: 'Keep the immediate working set to 3–5 actionable rows and fold the backlog into Later so the screen stays calm.' },
-              { icon: 'moveRight', label: 'No dead ends', text: 'Clearing a list or finishing a step always offers one concrete next action runnable in seconds.' },
-            ]}
-          />
-          <See view="assemblies" id="lines-composer">See LinesComposer &amp; Empty</See>
-        </Column>
-      </Section>
+      {visible('adhd-capture') ? (
+        <Section
+          id={'adhd-capture' satisfies AdhdFlowId}
+          icon="plus"
+          title="2. Zero-friction start & capture-first"
+          note="Type one task and press Enter to save immediately, click any saved row to tag its area later, check off Now to reach the Empty next-action state, or toggle Compare: gated form."
+        >
+          <Column gap="lg">
+            <CaptureFirstMockup animated={animated} />
+            <TakeawayStrip
+              items={[
+                { icon: 'plus', label: 'One field to start', text: 'Save with just a title; tag area or defer later right on the saved row without blocking capture.' },
+                { icon: 'layers', label: 'Visible cap of 5', text: 'Keep the working set to 3–5 actionable rows and tuck the rest into Later out of sight.' },
+                { icon: 'moveRight', label: 'No dead ends', text: 'Clearing a list or finishing a step always offers one concrete next action runnable now.' },
+              ]}
+            />
+            <See view="assemblies" id="lines-composer">See LinesComposer &amp; Empty</See>
+          </Column>
+        </Section>
+      ) : null}
 
-      <Section
-        id={'adhd-sensory' satisfies AdhdFlowId}
-        icon="sliders"
-        title="3. Unified sensory profile & clean completion"
-        note="Switch between Quiet, Balanced, and Tactile to shift colour tone, motion, and audio together. Compare Save note against checking a task, then try the burst test to see coalescing."
-      >
-        <Column gap="lg">
-          <SensoryProfileMockup
-            color={color}
-            harmony={harmony}
-            scheme={scheme}
-            soundSamples={soundSamples}
-          />
-          <TakeawayStrip
-            items={[
-              { icon: 'sliders', label: 'One sensory dial', text: 'A single Quiet / Balanced / Tactile profile shifts colour chroma, motion, audio, and touch haptics together.' },
-              { icon: 'check', label: 'Clean completion closure', text: 'Finishing a task feels warmer than a routine save and pulses the destination counter within 200 ms — zero confetti loops.' },
-              { icon: 'undo', label: 'Anti-burst budget', text: 'Completing several items at once collapses into 1 calm sound, 1 counter pulse, and 1 grouped Undo toast.' },
-            ]}
-          />
-          <See view="tutorial" id="tutorial-interaction">Open Interaction &amp; Sound tutorial</See>
-        </Column>
-      </Section>
+      {visible('adhd-sensory') ? (
+        <Section
+          id={'adhd-sensory' satisfies AdhdFlowId}
+          icon="sliders"
+          title="3. Unified sensory profile & clean completion"
+          note="Switch Quiet, Balanced, and Tactile to shift colour tone, motion, and audio together. Compare Save note against completing a task, then try the burst test and press Z to undo."
+        >
+          <Column gap="lg">
+            <SensoryProfileMockup
+              color={color}
+              harmony={harmony}
+              scheme={scheme}
+              soundSamples={soundSamples}
+            />
+            <TakeawayStrip
+              items={[
+                { icon: 'sliders', label: 'One sensory dial', text: 'One Quiet / Balanced / Tactile profile coordinates colour chroma, motion, audio, and touch haptics.' },
+                { icon: 'check', label: 'Clean completion closure', text: 'Finishing a task feels warmer than a routine save and pulses the destination count within 200 ms.' },
+                { icon: 'undo', label: 'Anti-burst budget', text: 'Completing several items at once collapses into 1 calm sound, 1 counter pulse, and 1 Undo toast.' },
+              ]}
+            />
+            <See view="tutorial" id="tutorial-interaction">Open Interaction &amp; Sound tutorial</See>
+          </Column>
+        </Section>
+      ) : null}
 
-      <Section
-        id={'adhd-time' satisfies AdhdFlowId}
-        icon="clock"
-        title="4. Concrete time & non-trapping waits"
-        note="Flip Human anchors vs. Raw dates on the left, step the calm focus ring, then trigger Fast (180 ms), Medium (1.2 s), and Long (5 s) exports on the right while typing in the notes box."
-      >
-        <Column gap="lg">
-          <div className="grid gap-4 @4xl/showcase:grid-cols-2">
-            <ConcreteScheduleMockup animated={animated} />
-            <NonTrappingWaitMockup animated={animated} />
-          </div>
-          <TakeawayStrip
-            items={[
-              { icon: 'clock', label: 'Human anchors first', text: 'Lead with relative time and concrete effort (“In 35 min · ~25 min”) before raw calendar stamps.' },
-              { icon: 'waiting', label: 'Three wait thresholds', text: 'Skip loading chrome under 300 ms, stay calm around 1 s, and offer Continue in background past 2 s.' },
-              { icon: 'focus', label: 'Calm time passage', text: 'ProgressRing empties smoothly toward a fixed end time without blinking second-by-second urgency.' },
-            ]}
-          />
-          <See view="primitives" id="progress">See Progress &amp; ProgressRing</See>
-        </Column>
-      </Section>
+      {visible('adhd-time') ? (
+        <Section
+          id={'adhd-time' satisfies AdhdFlowId}
+          icon="clock"
+          title="4. Concrete time & non-trapping waits"
+          note="Flip Human anchors vs. Raw dates, step the calm focus ring to watch the end-time anchor shift, then test Fast (180 ms), Medium (1.2 s), and Long (5 s) exports while typing."
+        >
+          <Column gap="lg">
+            <div className="grid gap-4 @4xl/showcase:grid-cols-2">
+              <ConcreteScheduleMockup animated={animated} />
+              <NonTrappingWaitMockup animated={animated} />
+            </div>
+            <TakeawayStrip
+              items={[
+                { icon: 'clock', label: 'Human anchors first', text: 'Lead with relative time and effort (“In 35 min · ~25 min”) before raw calendar stamps.' },
+                { icon: 'waiting', label: 'Three wait thresholds', text: 'Skip chrome under 300 ms, stay calm near 1 s, and offer Continue in background past 2 s.' },
+                { icon: 'focus', label: 'Calm time passage', text: 'ProgressRing shrinks toward a real end time without blinking second-by-second urgency.' },
+              ]}
+            />
+            <See view="primitives" id="progress">See Progress &amp; ProgressRing</See>
+          </Column>
+        </Section>
+      ) : null}
 
-      <Section
-        id={'adhd-calm-focus' satisfies AdhdFlowId}
-        icon="focus"
-        title="5. Shame-free flows & focus shield"
-        note="Toggle Focus shield ON, click Simulate ping a couple of times, then turn it OFF to see the held digest. Try Move all to today on earlier items, and type an incomplete address to test post-gesture validation."
-      >
-        <Column gap="lg">
-          <ShameFreeFocusMockup animated={animated} />
-          <TakeawayStrip
-            items={[
-              { icon: 'now', label: 'Overdue is not danger', text: 'Earlier items use calm spot tones and one-click fresh starts (“Move to today”, “Let go”); red stays for true data loss.' },
-              { icon: 'rename', label: 'Validate after the gesture', text: 'Never flash red mid-keystroke: check on blur or submit, explain the fix in one neutral line, and clear as soon as typing resumes.' },
-              { icon: 'focus', label: 'Focus shield', text: 'One fixed toggle (R14) hides live counts and holds background pings silently until the user finishes.' },
-            ]}
-          />
-          <See view="philosophy" id="philosophy-principles">Back to Design principles</See>
-        </Column>
-      </Section>
+      {visible('adhd-calm-focus') ? (
+        <Section
+          id={'adhd-calm-focus' satisfies AdhdFlowId}
+          icon="focus"
+          title="5. Shame-free flows & focus shield"
+          note="Toggle Focus shield ON, click Simulate ping twice, then turn it OFF to see the held digest land in Inbox. Move earlier items to Today and follow them in the Today folder."
+        >
+          <Column gap="lg">
+            <ShameFreeFocusMockup animated={animated} />
+            <TakeawayStrip
+              items={[
+                { icon: 'now', label: 'Overdue is not danger', text: 'Earlier items use calm spot tones and one-click fresh starts; red stays for irreversible data loss.' },
+                { icon: 'rename', label: 'Validate after the gesture', text: 'Check on blur or submit, explain the fix in one neutral line, and clear as soon as typing resumes.' },
+                { icon: 'focus', label: 'Focus shield', text: 'One fixed toggle (R14) hides live counts and buffers pings silently into Inbox until you finish.' },
+              ]}
+            />
+            <See view="philosophy" id="philosophy-principles">Back to Design principles</See>
+          </Column>
+        </Section>
+      ) : null}
+
+      {!showAll ? (
+        <nav aria-label="ADHD mockups navigation" className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
+          {prevFlow ? (
+            <Button variant="outline" onClick={() => pickFlow(prevFlow.id)}>
+              <Icon name="moveLeft" className="rtl:rotate-180" />
+              {prevFlow.shortLabel}
+            </Button>
+          ) : (
+            <Button variant="ghost" onClick={() => go('overview')}>
+              <Icon name="moveLeft" className="rtl:rotate-180" />
+              Back to Overview
+            </Button>
+          )}
+          {nextFlow ? (
+            <Button variant="outline" onClick={() => pickFlow(nextFlow.id)}>
+              Next: {nextFlow.shortLabel}
+              <Icon name="moveRight" className="rtl:rotate-180" />
+            </Button>
+          ) : (
+            <Button variant="outline" onClick={() => go('prototypes')}>
+              Explore App prototypes
+              <Icon name="moveRight" className="rtl:rotate-180" />
+            </Button>
+          )}
+        </nav>
+      ) : null}
     </Page>
   )
 }

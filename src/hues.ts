@@ -16,7 +16,7 @@
 // part of the toolkit offers its steps as classes (R2, R10).
 import { COLORS } from './colors'
 import type { SidebarKind, ThemeDef } from './theme-catalog'
-import { MARGIN, contrast, fillStatesOf, fit, fromHex, hoverOf, solveFill, toHex, toneChroma, type Oklch, type ThemeScheme, type TonePreset } from './theme-engine'
+import { MARGIN, PRIMARY_TEXT_WCAG, contrast, fillStatesOf, fit, fromHex, hoverOf, labelReads, solveFill, toHex, toneChroma, type Oklch, type ThemeScheme, type TonePreset } from './theme-engine'
 
 /** The eighteen tints, in the order of `COLORS` (from red to pink): each is the name of the colour at its place. */
 export const HUE_NAMES = ['red', 'coral', 'orange', 'brown', 'amber', 'lime', 'green', 'emerald', 'teal', 'turquoise', 'blue', 'slate', 'indigo', 'violet', 'orchid', 'magenta', 'pink', 'burgundy'] as const
@@ -124,7 +124,7 @@ const holds = (grounds: readonly string[], min: number) => (hex: string) => grou
  * very dark fills lift only as far as 3:1 against the grounds needs. A fill is never pushed towards its own label.
  */
 function solid(start: Oklch, grounds: readonly string[], scheme: ThemeScheme): { c: Oklch; on: string } {
-  const made = solveFill(start, { darkGrounds: scheme === 'dark' ? grounds : undefined, hover: true })
+  const made = solveFill(start, { darkGrounds: scheme === 'dark' ? grounds : undefined, hover: true, minimum: PRIMARY_TEXT_WCAG })
   return { c: made.c, on: made.on }
 }
 
@@ -186,7 +186,7 @@ export function hueFill(hue: HueName, tone: TonePreset, scheme: ThemeScheme = 'l
       ? { L: Math.min(Math.max(tint.L + 0.04, 0.54), 0.8), C: Math.min(tint.C * Math.min(toneChroma(tone), 1.15), 0.16), h: tint.h }
       : { L: Math.min(Math.max(tint.L, 0.5), 0.8), C: tint.C * toneChroma(tone), h: tint.h }
   const made = solid(start, s === 'dark' ? [DARK_CEILING] : [], s)
-  const states = fillStatesOf(made.c, made.on)
+  const states = fillStatesOf(made.c, made.on, (h) => labelReads(made.on, h, PRIMARY_TEXT_WCAG))
   return { fill: toHex(made.c), hover: toHex(states.hover), active: toHex(states.active), on: made.on }
 }
 

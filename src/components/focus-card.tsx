@@ -2,8 +2,9 @@
 // optional corner badge (such as a running timer), a large heading (optionally clickable to open details), a body
 // slot, and a centered row of round actions overhanging its lower edge (the center primary action larger and solid,
 // the side actions raised circles with their label underneath).
-import type * as React from "react"
+import * as React from "react"
 
+import { trackPrimary } from "../internal/primary-actions"
 import { FOCUS_RING } from "../lib/focus"
 import { cn } from "../lib/utils"
 
@@ -18,7 +19,7 @@ export type FocusCardAction = {
   icon: React.ReactNode
   /** Center primary action: larger solid primary circle. At most one per card (R3). */
   primary?: boolean | undefined
-  /** Pressed toggle state (such as an active focus timer): fills the side circle in primary. */
+  /** Pressed toggle state (such as an active focus timer): fills the side circle in the calm selection tint (R1/R3). */
   pressed?: boolean | undefined
   /** Disabled state: dimmed and non-interactive. */
   disabled?: boolean | undefined
@@ -101,34 +102,46 @@ function FocusCard({ "aria-label": ariaLabel, tone = "soft", eyebrow, badge, tit
       {hasActions ? (
         <div data-slot="focus-card-actions" className="relative flex items-start justify-center gap-5">
           {actions!.map((action) => (
-            <div key={action.id} className="flex flex-col items-center gap-1.5 text-2xs text-ink-mute">
-              <button
-                type={action.type ?? "button"}
-                form={action.form}
-                disabled={action.disabled}
-                aria-label={action.ariaLabel ?? action.label}
-                aria-pressed={action.pressed}
-                onClick={action.onClick}
-                data-slot="focus-card-action"
-                data-primary={action.primary ? "" : undefined}
-                data-pressed={action.pressed ? "" : undefined}
-                className={cn(
-                  "grid place-items-center rounded-full disabled:pointer-events-none disabled:opacity-45",
-                  FOCUS_RING,
-                  action.primary
-                    ? "bg-primary text-primary-foreground shadow-lg hover:bg-accent-hover active:bg-accent-active"
-                    : action.pressed
-                      ? "bg-primary text-primary-foreground shadow-md hover:bg-accent-hover active:bg-accent-active"
-                      : "bg-raised text-ink shadow-md hover:bg-paper-2 active:bg-selected active:text-selected-ink",
-                )}
-              >
-                {action.icon}
-              </button>
-              <span>{action.label}</span>
-            </div>
+            <FocusCardActionButton key={action.id} action={action} />
           ))}
         </div>
       ) : null}
+    </div>
+  )
+}
+
+function FocusCardActionButton({ action }: { action: FocusCardAction }) {
+  const ref = React.useRef<HTMLButtonElement>(null)
+  React.useEffect(() => {
+    if (!action.primary || !ref.current) return
+    return trackPrimary(ref.current)
+  }, [action.primary])
+  return (
+    <div className="flex flex-col items-center gap-1.5 text-2xs text-ink-mute">
+      <button
+        ref={ref}
+        type={action.type ?? "button"}
+        form={action.form}
+        disabled={action.disabled}
+        aria-label={action.ariaLabel ?? action.label}
+        aria-pressed={action.pressed}
+        onClick={action.onClick}
+        data-slot="focus-card-action"
+        data-primary={action.primary ? "" : undefined}
+        data-pressed={action.pressed ? "" : undefined}
+        className={cn(
+          "grid place-items-center rounded-full disabled:pointer-events-none disabled:opacity-45",
+          FOCUS_RING,
+          action.primary
+            ? "bg-primary text-primary-foreground shadow-lg hover:bg-accent-hover active:bg-accent-active"
+            : action.pressed
+              ? "bg-selected text-selected-ink shadow-md hover:bg-selected active:bg-selected"
+              : "bg-raised text-ink shadow-md hover:bg-paper-2 active:bg-selected active:text-selected-ink",
+        )}
+      >
+        {action.icon}
+      </button>
+      <span>{action.label}</span>
     </div>
   )
 }

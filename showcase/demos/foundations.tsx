@@ -53,11 +53,11 @@ export function Tokens() {
       </>)}
       {swatchRow('Primary and marks', <>
         {swatch('primary', 'bg-primary')}
+        {swatch('primary-foreground', 'bg-primary-foreground')}
         {swatch('accent-mark', 'bg-accent-mark')}
         {swatch('accent', 'bg-accent')}
         {swatch('accent-hover', 'bg-accent-hover')}
         {swatch('accent-active', 'bg-accent-active')}
-        {swatch('ring', 'bg-ring')}
       </>)}
       {swatchRow('Secondary and spot', <>
         {swatch('selected', 'bg-selected')}
@@ -650,7 +650,7 @@ function ThemePanel({ theme, scheme, tone }: { theme: ThemeId; scheme: ThemeSche
         </Button>
       </div>
       <Input placeholder="Search by name" />
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <Checkbox aria-label="Done" defaultChecked />
         <Checkbox aria-label="Not done" />
         <Badge variant="secondary">Label</Badge>
@@ -658,12 +658,14 @@ function ThemePanel({ theme, scheme, tone }: { theme: ThemeId; scheme: ThemeSche
         <Badge tone="spot">Due</Badge>
         <span className="text-sm text-accent">Today</span>
         <span className="text-sm text-ink-mute">2 days</span>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <ToggleGroup aria-label="View" value="list" onValueChange={() => {}}>
+          <ToggleGroupItem value="list">List</ToggleGroupItem>
+          <ToggleGroupItem value="board">Board</ToggleGroupItem>
+        </ToggleGroup>
         <Kbd>Ctrl K</Kbd>
       </div>
-      <ToggleGroup aria-label="View" value="list" onValueChange={() => {}} className="self-start">
-        <ToggleGroupItem value="list">List</ToggleGroupItem>
-        <ToggleGroupItem value="board">Board</ToggleGroupItem>
-      </ToggleGroup>
     </div>
   )
 }

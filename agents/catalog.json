@@ -790,7 +790,7 @@
         {
          "name": "harmony",
          "type": "ColorHarmony",
-         "doc": "Colour-wheel harmony mode (`monochromatic`, `complementary`, `analogous`, `tetradic`). Controls how CSS tokens (`--color-spot*`, `--color-selected*`, `--color-accent-mark*`, `--color-accent-soft`, `--color-harmony-1..4`) are substituted from `color`. Absent: `complementary` (or `monochromatic` when `spot` is `null`)."
+         "doc": "Colour-wheel harmony mode (`monochromatic`, `complementary`, `analogous`, `tetradic`). Controls how CSS tokens (`--color-spot*`, `--color-harmony-1..4`) are derived from `color` while keeping primary controls and selection on the brand hue. Absent: `monochromatic`."
         },
         {
          "name": "spot",
@@ -805,7 +805,7 @@
         {
          "name": "ground",
          "type": "string | null",
-         "doc": "The colour of the grounds (`#rrggbb`), `'neutral'` / `null` for pure neutral grays, or omitted for a restrained breath of the theme colour's hue (more in dark than in light)."
+         "doc": "The colour of the grounds (`#rrggbb`), or `'neutral'` / `null` / omitted for pure neutral grays (ADHD-first calm default). Pass a `#rrggbb` to apply a restrained ground tint."
         },
         {
          "name": "sidebar",
@@ -2743,7 +2743,7 @@
     },
     {
      "file": "src/theme-catalog.ts",
-     "about": "The shape of a theme definition, and the fonts. The toolkit ships no themes: each app passes its own definitions\nand the engine (theme-engine.ts) derives every colour from them, guaranteeing the contrast\nthresholds. Four things make a theme: the tint of the grays (`hue`) and how strong it is (`chroma`), the accent\n(saturation and hue) and the sidebar: `tenue` (light, the tone of the app's ground), `scura` (a near-black, almost\nneutral column in both schemes) or `piena` (in the theme's colour, with the selected item solid). Optional: a strong\n`fill`, a `second` colour for the selection, or a curated palette's own `surfaces`.",
+     "about": "The shape of a theme definition, and the fonts. The toolkit ships no themes: each app passes its own definitions\nand the engine (theme-engine.ts) derives every colour from them, guaranteeing the contrast\nthresholds. Four things make a theme: the tint of the grays (`hue`) and how strong it is (`chroma`), the accent\n(saturation and hue) and the sidebar: `tenue` (light, the tone of the app's ground), `scura` (a near-black, almost\nneutral column in both schemes) or `piena` (in the theme's colour, with a calm tinted selected row). Optional: a strong\n`fill`, a `second` colour for the selection, or a curated palette's own `surfaces`.",
      "functions": [
       {
        "name": "isColorHarmony",
@@ -2997,7 +2997,7 @@
         {
          "name": "harmony",
          "type": "ColorHarmony",
-         "doc": "Colour-wheel harmony mode (`monochromatic`, `complementary`, `analogous`, `tetradic`). Assigns wheel hues to the semantic roles (`secondary`/`selected`, `spot` and `--color-harmony-1..4`) while keeping `primary`, `accent` and `accent-mark` anchored on the brand hue, and writes `data-harmony` on the root. Absent: `complementary` (or `monochromatic` when `spot` is `'none'` or the theme has no hue)."
+         "doc": "Colour-wheel harmony mode (`monochromatic`, `complementary`, `analogous`, `tetradic`). Assigns wheel hues to the semantic roles (`spot` and `--color-harmony-1..4`) while keeping `primary`, `accent`, `accent-mark` and `selected*` anchored on the brand hue, and writes `data-harmony` on the root. Absent: `monochromatic`."
         },
         {
          "name": "spot",
@@ -3141,7 +3141,7 @@
       {
        "name": "presetTone",
        "call": "(preset: TonePreset) => ThemeTone | null",
-       "doc": "The tone a preset saves; Vivid is the default, so it saves none."
+       "doc": "The tone a preset saves; Balanced is the default, so it saves none."
       },
       {
        "name": "solveFill",
@@ -6643,7 +6643,7 @@
     },
     {
      "file": "src/primitives/slider.tsx",
-     "about": "Park UI (MIT) slider 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/slider.ts)\nFrom Park's `slider` recipe comes the form (its md size, its outline variant): a round 6px track, the part up to the\nvalue filled, and a round 20px thumb with a 2px border, centred on the track. Ours: the track is the `input` token\n(3:1 on every background, WCAG 1.4.11; Park's is its hairline border colour), the filled part and the thumb's\nborder are the ink (the accent is kept for the primary action, R2), the thumb is the paper with no shadow (R4: a\nbordered control has no shadow). The thumb's area is 44px with a coarse pointer.\nBehaviour: Ark UI's Slider, one thumb (`role=\"slider\"`): Left and Right move by `step`, PageUp and PageDown by ten\nsteps, Home and End go to the ends; Up and Down grow and shrink it, as the ARIA pattern has it. Written from the right\n(the direction Ark is given, `DirectionProvider`) the slider fills from the right and Left grows it. No animation: the\nthumb follows the pointer.",
+     "about": "Park UI (MIT) slider 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/slider.ts)\nFrom Park's `slider` recipe comes the form (its md size, its outline variant): a round 6px track, the part up to the\nvalue filled, and a round 20px thumb with a 2px border, centred on the track. Ours: the track is the `input` token\n(`1.65:1` resting hairline by default; `3:1` when `controls: 'strong'`), the filled part and the thumb's\nborder are the ink (the accent is kept for the primary action, R2), the thumb is the paper with no shadow (R4: a\nbordered control has no shadow). The thumb's area is 44px with a coarse pointer.\nBehaviour: Ark UI's Slider, one thumb (`role=\"slider\"`): Left and Right move by `step`, PageUp and PageDown by ten\nsteps, Home and End go to the ends; Up and Down grow and shrink it, as the ARIA pattern has it. Written from the right\n(the direction Ark is given, `DirectionProvider`) the slider fills from the right and Left grows it. No animation: the\nthumb follows the pointer.",
      "components": [
       {
        "name": "Slider",
@@ -6707,7 +6707,7 @@
     },
     {
      "file": "src/primitives/switch.tsx",
-     "about": "Park UI (MIT) switch 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/switch.ts)\nFrom Park's `switch` recipe comes the form (its md size, its solid variant): a round 40x20px track and a round thumb\nof 16px (Park's 20px thumb at scale 0.8), 2px from the edge, that sits at the start when off and at the end when on.\nOurs: the track is one flat fill in both states, with no line around it, so off and on are the same shape and the\nthumb keeps the same 2px of track on every side: at rest the `input` token (3:1 on every background, WCAG 1.4.11;\nPark's is its subtle gray), when on the accent mark. The thumb is a flat disc on it, with no shadow: on a full fill a\nshadow reads as a smudge. Only a switch that is invalid has a line, the red one. The hit area grows\nwith a pseudo-element, as the checkbox's: 28px on every pointer, 44px on a coarse one.\nBehaviour: Ark UI's Switch (a hidden checkbox with `role=\"switch\"` inside a `<label>`; Space toggles). Without\n`animated` the thumb changes place at once; with it (or under a `MotionProvider`) it slides in 100 ms, never with\n`prefers-reduced-motion`.",
+     "about": "Park UI (MIT) switch 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/switch.ts)\nFrom Park's `switch` recipe comes the form (its md size, its solid variant): a round 40x20px track and a round thumb\nof 16px (Park's 20px thumb at scale 0.8), 2px from the edge, that sits at the start when off and at the end when on.\nOurs: the track is one flat fill in both states, with no line around it, so off and on are the same shape and the\nthumb keeps the same 2px of track on every side: at rest the `input` token (`1.65:1` resting hairline by default;\n`3:1` when `controls: 'strong'`), when on the accent mark. The thumb is a flat disc on it, with no shadow: on a full fill a\nshadow reads as a smudge. Only a switch that is invalid has a line, the red one. The hit area grows\nwith a pseudo-element, as the checkbox's: 28px on every pointer, 44px on a coarse one.\nBehaviour: Ark UI's Switch (a hidden checkbox with `role=\"switch\"` inside a `<label>`; Space toggles). Without\n`animated` the thumb changes place at once; with it (or under a `MotionProvider`) it slides in 100 ms, never with\n`prefers-reduced-motion`.",
      "components": [
       {
        "name": "Switch",
@@ -9562,7 +9562,7 @@
         {
          "name": "pressed",
          "type": "boolean",
-         "doc": "Pressed toggle state (such as an active focus timer): fills the side circle in primary."
+         "doc": "Pressed toggle state (such as an active focus timer): fills the side circle in the calm selection tint (R1/R3)."
         },
         {
          "name": "disabled",
@@ -15573,6 +15573,11 @@
          "name": "checked",
          "type": "boolean",
          "doc": "For a command that chooses one of several: true for the one in use (a check at the end of its row, `aria-checked`), false for the others. Absent: not a choice."
+        },
+        {
+         "name": "destructive",
+         "type": "boolean",
+         "doc": "Destructive command (red ink, matching destructive menu items). Derived automatically when `useCommand` sets `tone: 'delete'`."
         },
         {
          "name": "onSelect",
@@ -21914,7 +21919,7 @@
         {
          "name": "tone",
          "type": "\"calm\" | \"balanced\" | \"vivid\"",
-         "doc": "Tone preset for `hueScale` series colours. Default `vivid` (R11)."
+         "doc": "Tone preset for `hueScale` series colours. Absent: follows the active theme's `data-tone` (`balanced` by default)."
         },
         {
          "name": "showLegend",
@@ -22017,7 +22022,7 @@
         {
          "name": "tone",
          "type": "\"calm\" | \"balanced\" | \"vivid\"",
-         "doc": "Tone preset for `hueScale` series colours. Default `vivid` (R11)."
+         "doc": "Tone preset for `hueScale` series colours. Absent: follows the active theme's `data-tone` (`balanced` by default)."
         },
         {
          "name": "className",
@@ -22154,7 +22159,7 @@
         {
          "name": "tone",
          "type": "\"calm\" | \"balanced\" | \"vivid\"",
-         "doc": "Tone preset for `hueScale` series colours. Default `vivid` (R11)."
+         "doc": "Tone preset for `hueScale` series colours. Absent: follows the active theme's `data-tone` (`balanced` by default)."
         },
         {
          "name": "showLegend",
@@ -22511,7 +22516,7 @@
         {
          "name": "tone",
          "type": "\"calm\" | \"balanced\" | \"vivid\"",
-         "doc": "Tone preset when `hue` is set. Default `vivid` (R11)."
+         "doc": "Tone preset when `hue` is set. Absent: follows the active theme's `data-tone` (`balanced` by default)."
         },
         {
          "name": "locale",
@@ -22778,7 +22783,7 @@
         {
          "name": "tone",
          "type": "\"calm\" | \"balanced\" | \"vivid\"",
-         "doc": "The tone the tints are drawn in. `vivid` by default, as the other charts."
+         "doc": "The tone the tints are drawn in. Absent: follows the active theme's `data-tone` (`balanced` by default)."
         },
         {
          "name": "className",
@@ -22872,7 +22877,7 @@
         {
          "name": "tone",
          "type": "\"calm\" | \"balanced\" | \"vivid\"",
-         "doc": "The tone the tints are drawn in. `vivid` by default, as the other charts."
+         "doc": "The tone the tints are drawn in. Absent: follows the active theme's `data-tone` (`balanced` by default)."
         },
         {
          "name": "showLegend",

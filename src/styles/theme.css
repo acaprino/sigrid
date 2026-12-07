@@ -153,6 +153,7 @@
   --color-drop: #101010;
   --color-spot: #1f1f1f;
   --color-spot-foreground: #ffffff;
+  --color-spot-mark: #1f1f1f;
   --color-spot-soft: #efefef;
   --color-spot-ink: #1f1f1f;
   --color-harmony-1: #1f1f1f;
@@ -315,6 +316,7 @@
       --color-drop: #060606;
       --color-spot: #dedede;
       --color-spot-foreground: #070707;
+      --color-spot-mark: #dedede;
       --color-spot-soft: #1b1b1b;
       --color-spot-ink: #dedede;
       --color-harmony-1: #dedede;
@@ -754,22 +756,63 @@
     --color-accent-soft: var(--own-light, var(--own-soft-l)) var(--own-dark, var(--own-soft-d));
     --primary-edge: var(--own-light, var(--own-edge-l)) var(--own-dark, var(--own-edge-d));
   }
-  /* A given colour keeps its fill. It carries separate borderless marks for both schemes. */
+  [data-tone="calm"] [data-own-color="hue"],
+  [data-tone="calm"][data-own-color="hue"] {
+    --color-primary: var(--own-light, var(--own-calm-fill-l)) var(--own-dark, var(--own-calm-fill-d));
+    --color-accent-hover: var(--own-light, var(--own-calm-hover-l)) var(--own-dark, var(--own-calm-hover-d));
+    --color-accent-active: var(--own-light, var(--own-calm-active-l)) var(--own-dark, var(--own-calm-active-d));
+    --color-primary-foreground: var(--own-light, var(--own-calm-on-l)) var(--own-dark, var(--own-calm-on-d));
+    --color-accent-mark: var(--own-light, var(--own-calm-mark-l)) var(--own-dark, var(--own-calm-mark-d));
+    --color-accent-mark-hover: var(--own-light, var(--own-calm-mark-hover-l)) var(--own-dark, var(--own-calm-mark-hover-d));
+    --color-accent-mark-active: var(--own-light, var(--own-calm-mark-active-l)) var(--own-dark, var(--own-calm-mark-active-d));
+    --color-accent-mark-foreground: var(--own-light, var(--own-calm-mark-on-l)) var(--own-dark, var(--own-calm-mark-on-d));
+    --color-accent: var(--own-light, var(--own-calm-text-l)) var(--own-dark, var(--own-calm-text-d));
+    --color-accent-soft: var(--own-light, var(--own-calm-soft-l)) var(--own-dark, var(--own-calm-soft-d));
+    --primary-edge: var(--own-light, var(--own-calm-edge-l)) var(--own-dark, var(--own-calm-edge-d));
+  }
+  [data-tone="vivid"] [data-own-color="hue"],
+  [data-tone="vivid"][data-own-color="hue"] {
+    --color-primary: var(--own-light, var(--own-vivid-fill-l)) var(--own-dark, var(--own-vivid-fill-d));
+    --color-accent-hover: var(--own-light, var(--own-vivid-hover-l)) var(--own-dark, var(--own-vivid-hover-d));
+    --color-accent-active: var(--own-light, var(--own-vivid-active-l)) var(--own-dark, var(--own-vivid-active-d));
+    --color-primary-foreground: var(--own-light, var(--own-vivid-on-l)) var(--own-dark, var(--own-vivid-on-d));
+    --color-accent-mark: var(--own-light, var(--own-vivid-mark-l)) var(--own-dark, var(--own-vivid-mark-d));
+    --color-accent-mark-hover: var(--own-light, var(--own-vivid-mark-hover-l)) var(--own-dark, var(--own-vivid-mark-hover-d));
+    --color-accent-mark-active: var(--own-light, var(--own-vivid-mark-active-l)) var(--own-dark, var(--own-vivid-mark-active-d));
+    --color-accent-mark-foreground: var(--own-light, var(--own-vivid-mark-on-l)) var(--own-dark, var(--own-vivid-mark-on-d));
+    --color-accent: var(--own-light, var(--own-vivid-text-l)) var(--own-dark, var(--own-vivid-text-d));
+    --color-accent-soft: var(--own-light, var(--own-vivid-soft-l)) var(--own-dark, var(--own-vivid-soft-d));
+    --primary-edge: var(--own-light, var(--own-vivid-edge-l)) var(--own-dark, var(--own-vivid-edge-d));
+  }
+  /* A given colour solves readable fills (WCAG >= 4.5:1, APCA >= 65) and 3:1 borderless marks in both schemes, softening under Calm. */
   [data-own-color="given"] {
     --own-fallback-on: #ffffff;
     --own-fallback-hover: color-mix(in oklab, var(--mark-dot) 88%, var(--color-ink));
     --own-fallback-active: color-mix(in oklab, var(--mark-dot) 78%, var(--color-ink));
-    --color-primary: var(--mark-dot);
-    --color-accent-hover: var(--own-given-hover, var(--own-fallback-hover));
-    --color-accent-active: var(--own-given-active, var(--own-fallback-active));
+    --color-primary: var(--own-light, var(--own-given-fill-l, var(--mark-dot))) var(--own-dark, var(--own-given-fill-d, var(--mark-dot)));
+    --color-accent-hover: var(--own-light, var(--own-given-hover-l, var(--own-fallback-hover))) var(--own-dark, var(--own-given-hover-d, var(--own-fallback-hover)));
+    --color-accent-active: var(--own-light, var(--own-given-active-l, var(--own-fallback-active))) var(--own-dark, var(--own-given-active-d, var(--own-fallback-active)));
     --color-accent-mark: var(--own-light, var(--own-given-mark-l, var(--mark-dot))) var(--own-dark, var(--own-given-mark-d, var(--mark-dot)));
-    --color-accent-mark-hover: var(--own-light, var(--own-given-mark-hover-l, var(--own-given-hover, var(--own-fallback-hover)))) var(--own-dark, var(--own-given-mark-hover-d, var(--own-given-hover, var(--own-fallback-hover))));
-    --color-accent-mark-active: var(--own-light, var(--own-given-mark-active-l, var(--own-given-active, var(--own-fallback-active)))) var(--own-dark, var(--own-given-mark-active-d, var(--own-given-active, var(--own-fallback-active))));
+    --color-accent-mark-hover: var(--own-light, var(--own-given-mark-hover-l, var(--own-fallback-hover))) var(--own-dark, var(--own-given-mark-hover-d, var(--own-fallback-hover)));
+    --color-accent-mark-active: var(--own-light, var(--own-given-mark-active-l, var(--own-fallback-active))) var(--own-dark, var(--own-given-mark-active-d, var(--own-fallback-active)));
     --color-accent-soft: color-mix(in oklab, var(--mark-dot) 14%, transparent);
-    --color-accent: color-mix(in oklab, var(--mark-dot) 70%, var(--color-ink));
-    --color-primary-foreground: var(--own-given-on, var(--own-fallback-on));
-    --color-accent-mark-foreground: var(--own-light, var(--own-given-mark-on-l, var(--own-given-on, var(--own-fallback-on)))) var(--own-dark, var(--own-given-mark-on-d, var(--own-given-on, var(--own-fallback-on))));
+    --color-accent: var(--own-light, var(--own-given-text-l, color-mix(in oklab, var(--mark-dot) 70%, var(--color-ink)))) var(--own-dark, var(--own-given-text-d, color-mix(in oklab, var(--mark-dot) 70%, var(--color-ink))));
+    --color-primary-foreground: var(--own-light, var(--own-given-on-l, var(--own-fallback-on))) var(--own-dark, var(--own-given-on-d, var(--own-fallback-on)));
+    --color-accent-mark-foreground: var(--own-light, var(--own-given-mark-on-l, var(--own-fallback-on))) var(--own-dark, var(--own-given-mark-on-d, var(--own-fallback-on)));
     --primary-edge: var(--own-light, var(--own-edge-l, 0 0 0 0 transparent)) var(--own-dark, var(--own-edge-d, 0 0 0 0 transparent));
+  }
+  [data-tone="calm"] [data-own-color="given"],
+  [data-tone="calm"][data-own-color="given"] {
+    --color-primary: var(--own-light, var(--own-given-calm-fill-l, var(--mark-dot))) var(--own-dark, var(--own-given-calm-fill-d, var(--mark-dot)));
+    --color-accent-hover: var(--own-light, var(--own-given-calm-hover-l, var(--own-fallback-hover))) var(--own-dark, var(--own-given-calm-hover-d, var(--own-fallback-hover)));
+    --color-accent-active: var(--own-light, var(--own-given-calm-active-l, var(--own-fallback-active))) var(--own-dark, var(--own-given-calm-active-d, var(--own-fallback-active)));
+    --color-accent-mark: var(--own-light, var(--own-given-calm-mark-l, var(--mark-dot))) var(--own-dark, var(--own-given-calm-mark-d, var(--mark-dot)));
+    --color-accent-mark-hover: var(--own-light, var(--own-given-calm-mark-hover-l, var(--own-fallback-hover))) var(--own-dark, var(--own-given-calm-mark-hover-d, var(--own-fallback-hover)));
+    --color-accent-mark-active: var(--own-light, var(--own-given-calm-mark-active-l, var(--own-fallback-active))) var(--own-dark, var(--own-given-calm-mark-active-d, var(--own-fallback-active)));
+    --color-accent: var(--own-light, var(--own-given-calm-text-l, color-mix(in oklab, var(--mark-dot) 70%, var(--color-ink)))) var(--own-dark, var(--own-given-calm-text-d, color-mix(in oklab, var(--mark-dot) 70%, var(--color-ink))));
+    --color-primary-foreground: var(--own-light, var(--own-given-calm-on-l, var(--own-fallback-on))) var(--own-dark, var(--own-given-calm-on-d, var(--own-fallback-on)));
+    --color-accent-mark-foreground: var(--own-light, var(--own-given-calm-mark-on-l, var(--own-fallback-on))) var(--own-dark, var(--own-given-calm-mark-on-d, var(--own-fallback-on)));
+    --primary-edge: var(--own-light, var(--own-calm-edge-l, 0 0 0 0 transparent)) var(--own-dark, var(--own-calm-edge-d, 0 0 0 0 transparent));
   }
   @supports (color: oklch(from red l c h)) {
     [data-own-color="given"] {
@@ -2292,10 +2335,6 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   height: 1.875rem;
   stroke-width: 2.2;
 }
-[data-slot="focus-card-action"][data-pressed] {
-  background-color: var(--color-selected-ink);
-  color: var(--color-raised);
-}
 
 /* Optical centre: what stands alone in the middle of a region (a window over the page, the empty state that is a whole
    view) sits a little above the middle, about 45% from the top. Set at exactly half it reads as sagging: the eye takes
@@ -2396,7 +2435,6 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 /* In dark mode active pills, badges and chips keep the calmer primary fill instead of inverting to light selected-ink. */
 [data-scheme="dark"] [data-slot="sheet-pile-count"],
 [data-scheme="dark"] [data-slot="chip-strip-item"][aria-pressed="true"],
-[data-scheme="dark"] [data-slot="focus-card-action"][data-pressed],
 [data-scheme="dark"] [data-slot="pill-bar-item"][aria-current="page"]:not(:active, :has([data-slot="highlight"])),
 [data-scheme="dark"] [data-slot="pill-bar-item"][aria-current="page"]:not(:active) [data-slot="highlight"] {
   background-color: var(--color-primary);
@@ -2409,7 +2447,6 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 @media (prefers-color-scheme: dark) {
   :root:not([data-scheme]) [data-slot="sheet-pile-count"],
   :root:not([data-scheme]) [data-slot="chip-strip-item"][aria-pressed="true"],
-  :root:not([data-scheme]) [data-slot="focus-card-action"][data-pressed],
   :root:not([data-scheme]) [data-slot="pill-bar-item"][aria-current="page"]:not(:active, :has([data-slot="highlight"])),
   :root:not([data-scheme]) [data-slot="pill-bar-item"][aria-current="page"]:not(:active) [data-slot="highlight"] {
     background-color: var(--color-primary);
@@ -2445,16 +2482,16 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   [data-scroll-shade="x"]:dir(rtl) {
     mask-image: linear-gradient(to left, transparent, black var(--shade-left), black calc(100% - var(--shade-right)), transparent);
   }
-  /* Functional Undo countdown indicator on timed toasts: linear progress tied to durationMs, pauses while hovered/focused. */
-  [data-slot="toast-progress"] {
+  /* Functional Undo countdown indicator on timed toasts: animates only when motion is on, pauses while hovered/focused. */
+  :where(:root[data-motion]) [data-slot="toast-progress"] {
     transform-origin: left center;
     animation: toast-countdown var(--toast-duration, 6000ms) linear forwards;
   }
-  :dir(rtl) [data-slot="toast-progress"] {
+  :where(:root[data-motion]):dir(rtl) [data-slot="toast-progress"] {
     transform-origin: right center;
   }
-  [data-slot="toast-progress"][data-paused],
-  [data-paused] [data-slot="toast-progress"] {
+  :where(:root[data-motion]) [data-slot="toast-progress"][data-paused],
+  :where(:root[data-motion]) [data-paused] [data-slot="toast-progress"] {
     animation-play-state: paused;
   }
 }

@@ -65,7 +65,7 @@ export const foundationPreviews = {
         <Text variant="strong">Blue</Text>
         <div className="flex h-12 overflow-hidden rounded-md">
           {/* The scale itself is the content. The theme engine supplies all twelve steps. */}
-          {scale.steps.map((color, index) => <span key={index} className="flex-1" style={{ backgroundColor: color }} />)}
+          {scale.steps.map((color, index) => <span key={index} className="flex-1 bg-(--sw)" style={{ '--sw': color } as CSSProperties} />)}
         </div>
         <Cluster justify="between"><Text variant="note">Background</Text><Text variant="note">Ink</Text></Cluster>
       </Column>

@@ -58,8 +58,10 @@ export function Buttons({ animated }: { animated: boolean }) {
           <Separator decorative />
           <Column gap="sm">
             <Text variant="kicker">Async save with busy lock & confirmation</Text>
-            <FormField label={`Workspace name (${workspace})`}><Input value={draft} onChange={(event) => setDraft(event.target.value)} /></FormField>
-            <Cluster justify="end"><SaveDemo onSave={() => setWorkspace(draft.trim())} disabled={!draft.trim()} /></Cluster>
+            <div className="flex w-full max-w-md flex-col gap-3">
+              <FormField label={`Workspace name (${workspace})`}><Input value={draft} onChange={(event) => setDraft(event.target.value)} /></FormField>
+              <Cluster justify="end"><SaveDemo onSave={() => setWorkspace(draft.trim())} disabled={!draft.trim()} /></Cluster>
+            </div>
           </Column>
         </Column>
       }>
@@ -99,7 +101,7 @@ export function Buttons({ animated }: { animated: boolean }) {
           <SaveDemo />
         </Cell>
       </Row>
-      <Row label="sizes">
+      <Row label="sizes" align="end">
         {SIZES.map((size) => (
           <Cell key={size} label={size}>
             <Button size={size} variant="outline" data-sample={`button-size-${size}`}>

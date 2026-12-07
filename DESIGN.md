@@ -41,7 +41,7 @@ x-zsd:
     must-use:
       - "R1: chosen row uses calm selection tint, medium text, slim accent-mark bar; one tint per view."
       - "R2: accent marks primary/add actions, selection, checked controls, main icons, progress, focus; spot marks today/unread; rest neutral."
-      - "R3: one solid primary button per screen, solid red only to delete; others outline or ghost."
+      - "R3: one solid primary button per screen or overlay; none inside menus; red only to delete."
       - "R4: borders on inputs and outline buttons; shadows on raised surfaces; monotonic elevation, no nested cards."
       - "R5: tabular counts (pills on nav rows); plain 12px key hints (caps if boxed), hidden on phones."
       - "R6: nav rows, headings, menu items, settings groups carry a Sigrid icon or empty slot, weight-matched."
@@ -49,7 +49,7 @@ x-zsd:
       - "R8: 2px accent focus ring, 2px offset, >=3:1 on every control."
       - "R9: accent text >=4.5:1 on all page surfaces (step 12 when step 11 falls short)."
       - "R10: user data colours appear as 8px dots."
-      - "R11: default tone Vivid; Calm/Balanced/Vivid move accents, selection and marks, never surfaces."
+      - "R11: default tone Balanced; Calm/Balanced/Vivid shift accents, marks and charts via data-tone, never surfaces."
       - "R12: toasts stack up to ten; Z outside text fields undoes in reverse order."
       - "R13: settings show essential choices; extras sit in a closed Advanced fold."
       - "R14: shared controls keep their place across views, especially on phones."
@@ -68,7 +68,7 @@ x-zsd:
       - Data colours as filled blocks.
     preserve:
       - "Controls: 36px normal (32 compact, 40 large), 14px text; light sidebar and glass material default."
-      - "Outline fields and check/radio borders use control-border (1.65:1 hairline; 3:1 when controls strong); outline buttons use divider."
+      - "Fields, checkboxes, radios, switches and sliders use control-border (1.65:1 hairline; 3:1 when controls strong)."
       - "Motion: registry movements (90-340ms), custom cubic-beziers, calm/lively springs, gesture/live-data only."
       - "Colours: engine only (BASE_THEME baseline), opaque pressed tokens."
       - "Coarse pointer: >=44px rows and hit areas, >=36px controls, body-lg text/fields, phone bottom sheets."
@@ -496,7 +496,7 @@ Read `agents/catalog.json` and `docs/tokens.css` before a UI change; `npm run sh
 - `primary`, `primary-hover`, `primary-active`, `on-primary`: Solid button fill and label (APCA |Lc| 65, WCAG 4.5:1).
 - `accent-mark`, `accent-mark-hover`, `accent-mark-active`, `on-accent-mark`: Borderless accent graphics (`Checkbox`, `Switch`, `RadioGroup`, progress, charts; 3:1).
 - `accent-text`, `accent-soft`: Add actions, links, focus ring (4.5:1) and soft accent tint.
-- `spot`, `on-spot`, `spot-soft`, `spot-text`: Second attention colour for today, unread and due cues.
+- `spot`, `on-spot`, `spot-mark`, `spot-soft`, `spot-text`: Attention colour for today, unread and due (4.5:1 fill; 3:1 mark).
 - `selected`, `on-selected`: Active row tint and ink; one tint per view.
 - `surface`, `on-surface`, `surface-ground`, `surface-raised`, `surface-overlay`, `surface-popover`: Monotonic surfaces and body ink.
 - `text-soft`, `text-muted`: Secondary text, metadata and key hints (4.5:1).
@@ -595,7 +595,7 @@ Use `description` under a title.
 
 ### Control
 
-Use `control-boundary` for outline fields, checkboxes and radios; `separator` for outline buttons unless `controls` is `strong`.
+Use `control-boundary` for fields, checkboxes, radios, switches and sliders; `separator` for outline buttons unless `controls` is `strong`.
 
 ### Separator
 
@@ -607,7 +607,7 @@ Use `key-hint` after labels; inherit colour inside filled buttons.
 
 ### Menu
 
-Use `menu` and `menu-item-highlighted`; put destructive items last.
+Use `menu` and `menu-item-highlighted`; menus hold no solid buttons; put destructive items last after a separator.
 
 ### Overlay and backdrop
 

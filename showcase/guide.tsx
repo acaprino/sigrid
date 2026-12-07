@@ -10,6 +10,7 @@
 import * as React from 'react'
 import { COLORS, DEFAULT_SHAPE, DENSITIES, COARSE, NARROW, SHORT, SHAPE_RADII, THEME_SHAPES, TOUCH_TARGET, cn, densityVariables, densityWith } from '../src/index'
 import { Button, Card as SurfaceCard, Checkbox, Cluster, Column, Count, Dot, Icon, Input, Kbd, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem, type IconName } from '../src/primitives'
+import { Disclosure } from '../src/components'
 import { APP_SHELL_STEPS, NavItem, NavList, Toolbar, ToolbarButton } from '../src/layout'
 import { Code, Page, Section, See } from './parts'
 
@@ -146,89 +147,132 @@ const LAYERS: readonly { name: string; text: string; id: string; see: string }[]
   { name: 'Colours', text: 'The theme engine computes every colour in OKLCH — including contrast-verified hover and opaque pressed fill tokens — from the chosen theme and scheme and writes it on the root.', id: 'theme-gallery', see: 'Theme gallery' },
 ]
 
-export function PhilosophyView() {
+type PhilosophyTab = 'core' | 'touch' | 'architecture'
+
+function philosophyTabForHash(hash: string): PhilosophyTab {
+  if (hash === 'philosophy-phone') return 'touch'
+  if (hash === 'philosophy-levels' || hash === 'philosophy-layers') return 'architecture'
+  return 'core'
+}
+
+export function PhilosophyView({ activeHash = '' }: { activeHash?: string }) {
+  const [tab, setTab] = React.useState<PhilosophyTab>(() => philosophyTabForHash(activeHash))
+
+  React.useEffect(() => {
+    if (activeHash) setTab(philosophyTabForHash(activeHash))
+  }, [activeHash])
+
   return (
-    <Page title="Design principles" lead="Sigrid is ADHD-first. Calm surfaces, one clear action and controls that stay in place help people keep their attention on the task.">
-      <Section id="philosophy-principles" icon="check" title="Principles for designing a screen">
-        <div className="@container">
-          <ul role="list" className={CARDS}>
-            {PRINCIPLES.map((p) => (
-              <Card key={p.title} icon={p.icon} title={p.title} refs={p.refs}>
-                {p.text}
-              </Card>
-            ))}
-          </ul>
-        </div>
-        <Cluster gap="md" wrap>
-          <See view="adhd-flows">Try the 5 ADHD flows in practice</See>
-          <See view="guidelines" id="guidelines-dos">Read the design rules</See>
-        </Cluster>
-      </Section>
-      <Section id="philosophy-idea" icon="colors" title="Calm surfaces, one accent" note="Neutral surfaces carry the content. The accent means one of two things: act here, or this is on. Everything else stays neutral, so the accent keeps its pull (R2). The gray baseline has no hue, so there the accent is the ink: pick a coloured theme in Look to see the screen below follow it.">
-        <div className="@container">
-          <div className="grid items-start gap-6 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
-            <AccentDemo />
-            <div>
-              <h3 className="text-sm font-heading text-ink">Where the accent shows</h3>
-              <dl className="mt-3 flex flex-col">
-                {ACCENT_USES.map(([term, text]) => (
-                  <div key={term} className="border-t border-line py-2 first:border-t-0">
-                    <dt className="text-sm font-medium text-ink">{term}</dt>
-                    <dd className="text-sm text-ink-soft">{text}</dd>
+    <Page title="Design principles" lead="Sigrid is ADHD-first: calm neutral surfaces, one guiding accent, and controls that stay put.">
+      <Tabs<PhilosophyTab> value={tab} onValueChange={setTab} className="gap-6">
+        <TabsList
+          aria-label="Design principles sections"
+          className="w-full flex-nowrap overflow-x-auto border-b border-line pb-2 [scrollbar-width:none]"
+        >
+          <TabsTrigger value="core" className="shrink-0 whitespace-nowrap">Core principles</TabsTrigger>
+          <TabsTrigger value="touch" className="shrink-0 whitespace-nowrap">Touch &amp; mobile</TabsTrigger>
+          <TabsTrigger value="architecture" className="shrink-0 whitespace-nowrap">Architecture</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="core" className="space-y-4">
+          {tab === 'core' ? (
+            <>
+              <Section id="philosophy-idea" icon="colors" title="Calm surfaces, one accent" note="Neutral surfaces carry the content. The accent means one of two things: act here, or this is on. Everything else stays neutral, so the accent keeps its pull (R2).">
+                <div className="@container">
+                  <div className="grid items-start gap-6 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
+                    <AccentDemo />
+                    <div>
+                      <h3 className="text-sm font-heading text-ink">Where the accent shows</h3>
+                      <dl className="mt-3 flex flex-col">
+                        {ACCENT_USES.map(([term, text]) => (
+                          <div key={term} className="border-t border-line py-2 first:border-t-0">
+                            <dt className="text-sm font-medium text-ink">{term}</dt>
+                            <dd className="text-sm text-ink-soft">{text}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                      <p className="mt-3 text-sm text-ink-soft">Red is kept for danger: a solid red button deletes, red text says what is wrong.</p>
+                    </div>
                   </div>
-                ))}
-              </dl>
-              <p className="mt-3 text-sm text-ink-soft">Red is kept for danger: a solid red button deletes, red text says what is wrong.</p>
-            </div>
-          </div>
-        </div>
-      </Section>
-      <Section id="philosophy-phone" icon="column" title="Designing for touch" note="Give each screen one job and place common actions within reach of the thumb.">
-        <div className="@container">
-          <ul role="list" className={CARDS}>
-            {PHONE_PRINCIPLES.map((p) => (
-              <Card key={p.title} icon={p.icon} title={p.title} refs={p.refs}>
-                {p.text}
-              </Card>
-            ))}
-          </ul>
-        </div>
-        <See view="practices" id="practices-phone">
-          See the phone layouts
-        </See>
-      </Section>
-      <Section id="philosophy-levels" icon="structure" title="The four toolkit levels" note="The package starts with a single control and builds up to a whole app. AGENTS.md, the catalogue and the prototypes show how the levels fit together.">
-        <ol role="list" className="@container flex flex-col">
-          {LEVELS.map((level) => (
-            <li key={level.name} className="grid gap-1 border-t border-line py-4 first:border-t-0 @2xl:grid-cols-[12rem_minmax(0,1fr)] @2xl:gap-4">
-              <h3 className="text-sm font-heading text-ink">{level.name}</h3>
-              <div className="min-w-0">
-                <p className="max-w-5xl text-sm text-ink-soft">{level.text}</p>
-                {level.view && level.id ? (
-                  <See view={level.view} id={level.id}>
-                    See {level.see}
-                  </See>
-                ) : null}
+                </div>
+              </Section>
+              <Section id="philosophy-principles" icon="check" title="Principles for designing a screen">
+                <div className="@container">
+                  <ul role="list" className={CARDS}>
+                    {PRINCIPLES.map((p) => (
+                      <Card key={p.title} icon={p.icon} title={p.title} refs={p.refs}>
+                        {p.text}
+                      </Card>
+                    ))}
+                  </ul>
+                </div>
+                <Cluster gap="md" wrap>
+                  <See view="adhd-flows">Try the 5 ADHD flows in practice</See>
+                  <See view="guidelines" id="guidelines-dos">Read the design rules</See>
+                </Cluster>
+              </Section>
+            </>
+          ) : null}
+        </TabsContent>
+
+        <TabsContent value="touch" className="space-y-4">
+          {tab === 'touch' ? (
+            <Section id="philosophy-phone" icon="column" title="Designing for touch" note="Give each screen one job and place common actions within reach of the thumb.">
+              <div className="@container">
+                <ul role="list" className={CARDS}>
+                  {PHONE_PRINCIPLES.map((p) => (
+                    <Card key={p.title} icon={p.icon} title={p.title} refs={p.refs}>
+                      {p.text}
+                    </Card>
+                  ))}
+                </ul>
               </div>
-            </li>
-          ))}
-        </ol>
-      </Section>
-      <Section id="philosophy-layers" icon="structure" title="Sources of behaviour and style">
-        <ul role="list" className="@container flex flex-col">
-          {LAYERS.map((layer) => (
-            <li key={layer.name} className="grid gap-1 border-t border-line py-4 first:border-t-0 @2xl:grid-cols-[12rem_minmax(0,1fr)] @2xl:gap-4">
-              <h3 className="text-sm font-heading text-ink">{layer.name}</h3>
-              <div className="min-w-0">
-                <p className="max-w-5xl text-sm text-ink-soft">{layer.text}</p>
-                <See view="components" id={layer.id}>
-                  See {layer.see}
-                </See>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Section>
+              <See view="practices" id="practices-phone">
+                See the phone layouts
+              </See>
+            </Section>
+          ) : null}
+        </TabsContent>
+
+        <TabsContent value="architecture" className="space-y-4">
+          {tab === 'architecture' ? (
+            <>
+              <Section id="philosophy-levels" icon="structure" title="The four toolkit levels" note="The package starts with a single control and builds up to a whole app. AGENTS.md, the catalogue and the prototypes show how the levels fit together.">
+                <ol role="list" className="@container flex flex-col">
+                  {LEVELS.map((level) => (
+                    <li key={level.name} className="grid gap-1 border-t border-line py-4 first:border-t-0 @2xl:grid-cols-[12rem_minmax(0,1fr)] @2xl:gap-4">
+                      <h3 className="text-sm font-heading text-ink">{level.name}</h3>
+                      <div className="min-w-0">
+                        <p className="max-w-5xl text-sm text-ink-soft">{level.text}</p>
+                        {level.view && level.id ? (
+                          <See view={level.view} id={level.id}>
+                            See {level.see}
+                          </See>
+                        ) : null}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </Section>
+              <Section id="philosophy-layers" icon="structure" title="Sources of behaviour and style">
+                <ul role="list" className="@container flex flex-col">
+                  {LAYERS.map((layer) => (
+                    <li key={layer.name} className="grid gap-1 border-t border-line py-4 first:border-t-0 @2xl:grid-cols-[12rem_minmax(0,1fr)] @2xl:gap-4">
+                      <h3 className="text-sm font-heading text-ink">{layer.name}</h3>
+                      <div className="min-w-0">
+                        <p className="max-w-5xl text-sm text-ink-soft">{layer.text}</p>
+                        <See view="components" id={layer.id}>
+                          See {layer.see}
+                        </See>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            </>
+          ) : null}
+        </TabsContent>
+      </Tabs>
     </Page>
   )
 }
@@ -411,19 +455,36 @@ const CHECKS: readonly (readonly [string, string])[] = [
   ['npm test', 'design-rules checks scales, R4 border-or-shadow, forced-colors shadow parity, R5 keys, effects and contrast across every theme; dev guards watch primary actions (__sigridPrimaryActions) and surfaces (__sigridSurfaces).'],
 ]
 
-export function GuidelinesView() {
+type GuidelinesTab = 'rules' | 'checklist' | 'specs'
+
+function guidelinesTabForHash(hash: string): GuidelinesTab {
+  if (hash === 'guidelines-dos' || hash === 'guidelines-checks') return 'checklist'
+  if (hash === 'guidelines-numbers' || hash === 'guidelines-phone') return 'specs'
+  return 'rules'
+}
+
+export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
+  const [tab, setTab] = React.useState<GuidelinesTab>(() => guidelinesTabForHash(activeHash))
+
+  React.useEffect(() => {
+    if (activeHash) setTab(guidelinesTabForHash(activeHash))
+  }, [activeHash])
+
   return (
-    <Page title="Guidelines" lead={<>The design rules in <Code>DESIGN.md</Code>, R1 to R14. Use the checklist to review a screen and the examples to see each rule in use.</>}>
-      <Section id="guidelines-dos" icon="pin" title="Screen review checklist">
-        <div className="@container">
-          <div className="grid gap-4 @3xl:grid-cols-3">
-            {SCREEN_CHECKS.map(({ icon, title, items }) => (
-              <ChecklistCard key={title} icon={icon} title={title} items={items} />
-            ))}
-          </div>
-        </div>
-        <See view="prototypes" id="examples-pocket-ledger">Follow one payment from review to receipt</See>
-      </Section>
+    <Page title="Guidelines" lead={<>The design rules in <Code>DESIGN.md</Code>, R1 to R14, grouped into rules, screen checklists, and exact specifications.</>}>
+      <Tabs<GuidelinesTab> value={tab} onValueChange={setTab} className="gap-6">
+        <TabsList
+          aria-label="Guidelines sections"
+          className="w-full flex-nowrap overflow-x-auto border-b border-line pb-2 [scrollbar-width:none]"
+        >
+          <TabsTrigger value="rules" className="shrink-0 whitespace-nowrap">Rules R1–R14</TabsTrigger>
+          <TabsTrigger value="checklist" className="shrink-0 whitespace-nowrap">Checklist &amp; CI</TabsTrigger>
+          <TabsTrigger value="specs" className="shrink-0 whitespace-nowrap">Specs &amp; touch</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="rules" className="space-y-4">
+          {tab === 'rules' ? (
+            <>
       <Section id="guidelines-accent" icon="now" title="Selection, accent and primary actions">
         <Rules>
           <Rule
@@ -564,6 +625,42 @@ export function GuidelinesView() {
           </Rule>
         </Rules>
       </Section>
+            </>
+          ) : null}
+        </TabsContent>
+
+        <TabsContent value="checklist" className="space-y-4">
+          {tab === 'checklist' ? (
+            <>
+              <Section id="guidelines-dos" icon="pin" title="Screen review checklist">
+                <div className="@container">
+                  <div className="grid gap-4 @3xl:grid-cols-3">
+                    {SCREEN_CHECKS.map(({ icon, title, items }) => (
+                      <ChecklistCard key={title} icon={icon} title={title} items={items} />
+                    ))}
+                  </div>
+                </div>
+                <See view="prototypes" id="examples-pocket-ledger">Follow one payment from review to receipt</See>
+              </Section>
+              <Section id="guidelines-checks" icon="service" title="Automated design checks" note={<>These commands run in CI on every push alongside the typecheck. Document exceptions on the preceding line with <Code>{'design-check-ignore-next-line <rule>: <cause>'}</Code>.</>}>
+                <dl className="@container flex max-w-3xl flex-col">
+                  {CHECKS.map(([command, text]) => (
+                    <div key={command} className="grid gap-1 border-t border-line py-3 first:border-t-0 @2xl:grid-cols-[13rem_minmax(0,1fr)] @2xl:gap-4">
+                      <dt>
+                        <Code>{command}</Code>
+                      </dt>
+                      <dd className="text-sm text-ink-soft">{text}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </Section>
+            </>
+          ) : null}
+        </TabsContent>
+
+        <TabsContent value="specs" className="space-y-4">
+          {tab === 'specs' ? (
+            <>
       <Section id="guidelines-numbers" icon="data" title="Design specifications" note="Sizes, density and breakpoints come from the toolkit.">
         <div className="overflow-x-auto">
           <table className="w-full max-w-3xl text-sm">
@@ -614,32 +711,26 @@ export function GuidelinesView() {
       </Section>
       <Section id="guidelines-phone" icon="column" title="Touch and small-screen defaults" note="Sigrid adjusts controls for touch and adapts the app shell to its width.">
         <TouchDemo />
-        <div className="@container">
-          <dl className="grid gap-x-8 @xl:grid-cols-2">
-            {PHONE_FACTS.map(([term, text]) => (
-              <div key={term} className="border-t border-line py-2">
-                <dt className="text-sm font-medium text-ink">{term}</dt>
-                <dd className="text-sm text-ink-soft">{text}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        <Disclosure label={`All ${PHONE_FACTS.length} automatic phone adaptations`}>
+          <div className="@container">
+            <dl className="grid gap-x-8 @xl:grid-cols-2">
+              {PHONE_FACTS.map(([term, text]) => (
+                <div key={term} className="border-t border-line py-2">
+                  <dt className="text-sm font-medium text-ink">{term}</dt>
+                  <dd className="text-sm text-ink-soft">{text}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </Disclosure>
         <See view="practices" id="practices-phone-advice">
           Choose a phone layout
         </See>
       </Section>
-      <Section id="guidelines-checks" icon="service" title="Automated design checks" note={<>These commands run in CI on every push alongside the typecheck. Document exceptions on the preceding line with <Code>{'design-check-ignore-next-line <rule>: <cause>'}</Code>.</>}>
-        <dl className="@container flex max-w-3xl flex-col">
-          {CHECKS.map(([command, text]) => (
-            <div key={command} className="grid gap-1 border-t border-line py-3 first:border-t-0 @2xl:grid-cols-[13rem_minmax(0,1fr)] @2xl:gap-4">
-              <dt>
-                <Code>{command}</Code>
-              </dt>
-              <dd className="text-sm text-ink-soft">{text}</dd>
-            </div>
-          ))}
-        </dl>
-      </Section>
+            </>
+          ) : null}
+        </TabsContent>
+      </Tabs>
     </Page>
   )
 }

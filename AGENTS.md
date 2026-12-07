@@ -102,8 +102,8 @@ stylesheet. One constant holds it (`agents/starter/src/look.ts`):
 
 | | Set with | To know |
 |---|---|---|
-| Colours | `colorTheme({ id, label, color, harmony, spot, sidebar, ground })` (or `paletteTheme({ seed, combo })`), given as `theme` to `applyKeptScheme` (entry file) and to `useSchemeCommands` (inside `CommandsProvider`), both from `/assemblies` | One colour of the app's own: the engine works out every token from it, in light and in dark, and holds the contrast (4.5:1 text, 3:1 non-text indicators, APCA \|Lc\| ≥ 65 on fills). Preview any candidate hex in both schemes with `npx --no sigrid-colors '#00857a'` or the showcase's **Colors generator** (`#colors-generator`, linked bidirectionally with **Theme gallery** `#theme-gallery`) before choosing it. `tone` (`calm`, `balanced`, `vivid`) scales vividness/lightness across accents and spot without changing hues (`tone: presetTone('balanced')` keeps it as given). `sidebar` chooses `'tenue'` (subtle), `'piena'` (solid dark tinted) or `'scura'` (sober near-black); `ground` accepts `'neutral'`/`null` or a `#rrggbb` surface tint. Never hand-pick shade arrays or override `--color-*` CSS variables. The seed is the one hex an app writes, with `// design-check-ignore-next-line color-value: <reason>` on the line above |
-| Harmony & spot | `harmony: 'monochromatic' \| 'complementary' \| 'analogous' \| 'tetradic'` and optional `spot: '#rrggbb' \| null` in the same call (or `harmony`, `sidebar`, `ground` on `applyTheme`) | Primary controls (`primary`, `accent-mark`, `accent`, `ring`) stay on the brand hue `H`. The harmony assigns hues to secondary (`selected*`: `H` in mono/comp, `H+30°` in analogous, `H+90°` in tetradic), `spot*` (`H+180°` in comp/tetradic, `H-30°` in analogous, `H` in mono) and `--color-harmony-1..4` (3:1 marks consumed by previews and categorical charts; mono/comp charts also add shapes/dashes/patterns for WCAG 1.4.1), and writes `data-harmony`. Omitting `spot` derives it from the harmony (`null` turns it off; `#rrggbb` sets a custom spot) |
+| Colours | `colorTheme({ id, label, color, harmony, spot, sidebar, ground })` (or `paletteTheme({ seed, combo })`), given as `theme` to `applyKeptScheme` (entry file) and to `useSchemeCommands` (inside `CommandsProvider`), both from `/assemblies` | One colour of the app's own: the engine works out every token from it, in light and in dark, and holds the contrast (4.5:1 text, 3:1 non-text indicators, APCA \|Lc\| ≥ 65 on fills). Preview any candidate hex in both schemes with `npx --no sigrid-colors '#00857a'` or the showcase's **Colors generator** (`#colors-generator`, linked bidirectionally with **Theme gallery** `#theme-gallery`) before choosing it. `tone` (`calm`, `balanced` default, `vivid`) scales vividness/lightness across accents, spot, marks, charts, terminal and `color` props via `data-tone` without changing hues. `sidebar` chooses `'tenue'` (subtle), `'piena'` (dark brand-tinted bar with a calm tinted active row) or `'scura'` (sober near-black); `ground` defaults to pure neutral grays (`'neutral'`/`null`/omitted) or accepts a `#rrggbb` surface tint. Never hand-pick shade arrays or override `--color-*` CSS variables. The seed is the one hex an app writes, with `// design-check-ignore-next-line color-value: <reason>` on the line above |
+| Harmony & spot | `harmony: 'monochromatic' \| 'complementary' \| 'analogous' \| 'tetradic'` and optional `spot: '#rrggbb' \| null` in the same call (or `harmony`, `sidebar`, `ground` on `applyTheme`) | Defaults to `'monochromatic'` (ADHD-first calm). Primary controls (`primary`, `accent-mark`, `accent`, `ring`) and row selection (`selected*`) stay on the brand hue `H` across all four harmonies. The harmony assigns hues to `spot*` (`H+180°` in comp/tetradic, `H-30°` in analogous, `H` in mono, kept clear of error red) and `--color-harmony-1..4` (3:1 marks kept clear of error red, consumed by previews and categorical charts; mono/comp charts also add shapes/dashes/patterns for WCAG 1.4.1), and writes `data-harmony`. Omitting `spot` derives it from the harmony (`null` turns it off; `#rrggbb` sets a custom spot) |
 | Light and dark | nothing more: the two calls above | The system's until the person chooses «Light theme», «Dark theme» or «System theme» in the palette; kept under `storageKey`. No app draws a switch for it |
 | Corners | `shape: 'square' \| 'sharp' \| 'soft' \| 'round'` on the theme | 0/0/0px, 2/4/6px, 4/6/10px (default) or 6/10/14px. Never a radius of the app's own |
 | Density | `applyDensity(root, 'compact' \| 'normal' \| 'large')` | The heights of controls and rows, and their padding; a finger always gets 44px |
@@ -214,9 +214,9 @@ timers or animations by hand:
   autocomplete and fail typecheck on typos (falling back to `string` when not augmented). `sigrid-check` also enables
   `command-with-onclick` by default to catch `<Button>` elements that pair `command` or `onAction` with a parallel
   `onClick` handler.
-- **One solid action in sight, watched while you build (R3)**: every solid `Button` (`variant="default"`) is counted in
-  its region (the screen's `AppShell`, a `Dialog`, a `Sheet`, a `Popover`, a notice; `data-primary-region` marks one of the
-  app's own). A region that shows two says so once in the console, with the names of the buttons, and
+- **One solid action in sight, watched while you build (R3)**: every solid `Button`, `ToolbarButton` (`variant="default"`) and `FocusCard` primary action is counted in
+  its region (the screen's `AppShell`, a `Dialog`, a `Sheet`, a `Popover`, `CommandPalette`, `FilterPopover`, a notice; `data-primary-region` marks one of the
+  app's own). Menus (`DropdownMenu`, `Menubar`) stay flat and neutral with zero solid buttons allowed (`tone: 'delete'` marks destructive commands in red). A region that breaks R3 says so once in the console, with the names of the buttons, and
   `window.__sigridPrimaryActions.conflicts()` gives the same to a test. Nothing is counted in production. Fix it by
   making all but one `outline` or `ghost`; never silence it with `data-primary-free`, which is for a gallery of buttons.
 - **Monotonic surface elevation, watched while you build (R4)**: elevation climbs in one direction only — sunken chrome
@@ -271,15 +271,14 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
   choose from are a `DayStrip` (`items` with `label`, `note`, `today`), in that head on a phone (`docs/mobile.md`,
   «The head of a screen»; `agents/examples/plate.tsx`).
 - The accent is for the primary action, add actions, the current selection, what is on (checkbox, radio, switch,
-  slider), the icons of the main views, progress, today, unread and focus. Everything else stays neutral (R2).
-- A theme has a second colour, the spot, for what asks for attention now and is neither the action nor a status (what
-  is due, what is running, what is new): `Badge tone="spot"`, `Dot tone="spot"`, `Text tone="spot"`. The engine works
-  it out from the active colour-wheel `harmony` (`complementary`/`tetradic`: `H + 180°`, `analogous`: `H − 30°`,
-  `monochromatic`: `H`, always kept clear of error red; or a custom `#rrggbb` / `'none'`) and holds its contrast. Never
-  for structure, never for a second primary action. Primary controls (`primary`, `accent-mark`, `accent`, `ring`) stay
-  on the brand hue `H`, while `selected*` derives from `secondary.soft` (`H` in mono/comp, `H + 30°` in analogous,
-  `H + 90°` in tetradic). The toolkit draws the spot by itself where a thing asks for attention: the dot of a row not
-  read yet, a fact that says «today» (`ItemFact tone="accent"`), the mark of today in a `Calendar`. To see the colours
+  slider), the icons of the main views, progress and focus. Everything else stays neutral (R2).
+- A theme has a second colour, the spot, for what asks for attention now and is neither the action nor a status (today,
+  unread, what is due, what is running, what is new): `Badge tone="spot"`, `Dot tone="spot"`, `Text tone="spot"`. The engine works
+  it out from the active colour-wheel `harmony` (`monochromatic` default: `H`; `complementary`/`tetradic`: `H + 180°`; `analogous`: `H − 30°`,
+  always kept clear of error red; or a custom `#rrggbb` / `'none'`) and holds its contrast (`4.5:1` / APCA 65 on fills, `3:1` on `--color-spot-mark`). Never
+  for structure, never for a second primary action. Primary controls (`primary`, `accent-mark`, `accent`, `ring`) and row selection (`selected*`) stay
+  on the brand hue `H` across all four harmonies. The toolkit draws the spot mark by itself where a thing asks for attention: the dot of a row not
+  read yet, a fact that says «today» (`ItemFact tone="accent"`), the mark of today in `Calendar`, `DayStrip` and `Schedule`. To see the colours
   that go with a colour before choosing: `npx --no sigrid-colors '#00857a'` (all four harmonies and every token as the
   engine draws it in light and in dark), or `--base '#e8f0ff'` for the accents that go with a page colour.
 - A field or an outline button has a border; a raised surface (card, preview tile, menu, sheet, toast) has a shadow

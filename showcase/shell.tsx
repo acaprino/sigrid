@@ -26,7 +26,7 @@ import {
   type ThemeTone,
 } from '../src/index'
 import { Button, Column, ICON_NAMES, Icon, Text } from '../src/primitives'
-import { Empty } from '../src/components'
+import { CopyButton, Empty } from '../src/components'
 import {
   APP_SHELL_STEPS,
   AppShell,
@@ -43,6 +43,7 @@ import { CommandPalette, useCommandPalette, useKeptSound, type KeptMotion } from
 import {
   DEFAULT_SHOWCASE_THEME,
   INITIAL_LOOK,
+  PRESET_META,
   THEMES,
   YOURS,
   buildLookSearch,
@@ -65,9 +66,9 @@ import {
   type TutorialLessonId,
   type ViewTarget,
 } from './catalog'
-import { DemoPager, ShowcaseCommands, ShowcaseIndex, useShowcaseNav } from './navigation'
+import { DemoPager, DemoSiblingSelect, ShowcaseCommands, ShowcaseIndex, useShowcaseNav } from './navigation'
 import { Go, LookSearch, Page, Section, SectionTools, See, Code, showcaseHref } from './parts'
-import { CatalogGroups, ChapterIndex, Overview } from './overview'
+import { CatalogGroups, ChapterIndex, Overview, type RecentVisit } from './overview'
 import { LookPanel } from './look-panel'
 import { DemoSound } from './demo-sound'
 import { useLocalSoundSamples } from './local-sound-samples'
@@ -191,6 +192,7 @@ const TutorialView = React.lazy(() => import('./tutorial'))
 const AdhdFlowsView = React.lazy(() => import('./adhd-flows'))
 
 const TUTORIAL_STORAGE_KEY = 'sigrid.showcase.tutorial.v1'
+const RECENT_STORAGE_KEY = 'sigrid.showcase.recent.v1'
 
 const SOUND_DEMOS = new Set<DemoId>([
   'button', 'checkbox', 'switch', 'slider', 'progress', 'sheet',
@@ -205,6 +207,27 @@ function readCompletedLessons(): TutorialLessonId[] {
     if (!raw) return []
     const parsed = JSON.parse(raw)
     return Array.isArray(parsed) ? parsed.filter((item): item is TutorialLessonId => typeof item === 'string') : []
+  } catch {
+    return []
+  }
+}
+
+function readRecentVisits(): RecentVisit[] {
+  try {
+    const raw = localStorage.getItem(RECENT_STORAGE_KEY)
+    if (!raw) return []
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter(
+      (item): item is RecentVisit =>
+        Boolean(item) &&
+        typeof item === 'object' &&
+        typeof (item as RecentVisit).view === 'string' &&
+        typeof (item as RecentVisit).id === 'string' &&
+        typeof (item as RecentVisit).label === 'string' &&
+        typeof (item as RecentVisit).icon === 'string' &&
+        VIEWS.some((v) => v.id === (item as RecentVisit).view),
+    ).slice(0, 4)
   } catch {
     return []
   }
@@ -295,9 +318,19 @@ export function ShowcaseShell({
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false)
   const [look, setLook] = React.useState(false)
   const [completedLessons, setCompletedLessons] = React.useState<TutorialLessonId[]>(readCompletedLessons)
+  const [recentVisits, setRecentVisits] = React.useState<RecentVisit[]>(readRecentVisits)
 
   const { view, id, revision, go: visit } = useShowcaseNav(initialParams)
   const yours = theme === YOURS
+
+  const clearRecentVisits = React.useCallback(() => {
+    setRecentVisits([])
+    try {
+      localStorage.removeItem(RECENT_STORAGE_KEY)
+    } catch {
+      // Storage may be unavailable in private browsing modes.
+    }
+  }, [])
 
   const markLessonDone = React.useCallback((lesson: TutorialLessonId) => {
     setCompletedLessons((prev) => {
@@ -415,6 +448,30 @@ export function ShowcaseShell({
   const activeLesson = view === 'tutorial' ? findTutorialLesson(id) : undefined
   const activeFlow = view === 'adhd-flows' ? findAdhdFlow(id) : undefined
   const activePrototype = view === 'prototypes' ? findPrototype(id) : undefined
+
+  // Track recent destinations for instant ADHD continuity ("Where you left off") on Overview.
+  React.useEffect(() => {
+    if (view === 'overview') return
+    const next: RecentVisit = demo
+      ? { view: demo.view, id: demo.id, label: demo.title, icon: demo.icon }
+      : activeLesson
+        ? { view: 'tutorial', id: activeLesson.id, label: activeLesson.shortLabel, icon: activeLesson.icon }
+        : activeFlow
+          ? { view: 'adhd-flows', id: activeFlow.id, label: activeFlow.shortLabel, icon: activeFlow.icon }
+          : activePrototype
+            ? { view: 'prototypes', id: activePrototype.id, label: activePrototype.name, icon: activePrototype.icon }
+            : { view, id: '', label: chapter.label, icon: chapter.icon }
+    setRecentVisits((prev) => {
+      if (prev[0]?.view === next.view && prev[0]?.id === next.id) return prev
+      const merged = [next, ...prev.filter((item) => !(item.view === next.view && item.id === next.id))].slice(0, 4)
+      try {
+        localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(merged))
+      } catch {
+        // Storage may be unavailable in private browsing modes.
+      }
+      return merged
+    })
+  }, [view, demo, activeLesson, activeFlow, activePrototype, chapter.label, chapter.icon])
   const breadcrumb = demo
     ? `${chapter.label} · ${demo.title}`
     : activeLesson
@@ -431,9 +488,13 @@ export function ShowcaseShell({
     () => (yours ? color : (themeVariables({ theme: themeById(theme), scheme })['--color-primary'] ?? color)),
     [yours, color, theme, scheme],
   )
+  const activeSeedColor = React.useMemo(
+    () => (yours ? color : (PRESET_META.get(theme)?.seed ?? activeColor)),
+    [yours, color, theme, activeColor],
+  )
   const configSnippet = React.useMemo(
-    () => lookConfigSnippet({ theme, color: activeColor, harmony, spot, sidebar, ground, tone, shape, density }),
-    [theme, activeColor, harmony, spot, sidebar, ground, tone, shape, density],
+    () => lookConfigSnippet({ theme, color: activeSeedColor, harmony, spot, sidebar, ground, tone, shape, density }),
+    [theme, activeSeedColor, harmony, spot, sidebar, ground, tone, shape, density],
   )
 
   // Only the active demo mounts so heavy assemblies stay off the initial render path.
@@ -591,6 +652,7 @@ export function ShowcaseShell({
       <SectionTools.Provider value={{
         id: demo.id,
         chapter: <See back view={view}>{chapter.label}</See>,
+        switcher: <DemoSiblingSelect demo={demo} animated={animated} onSelect={(nextId) => go(demo.view, nextId)} />,
         href: shareUrl,
         importSnippet: demo.importSnippet,
         content: (motion || demoSound) && <>{motion}{demoSound}</>,
@@ -612,12 +674,11 @@ export function ShowcaseShell({
         content = (
           <Overview
             completedLessons={completedLessons}
-            scheme={scheme}
-            onScheme={setScheme}
-            color={activeColor}
+            recentVisits={recentVisits}
+            onClearRecent={clearRecentVisits}
+            color={activeSeedColor}
             harmony={harmony}
             onPickSeed={(hex) => { setColor(hex); setTheme(YOURS) }}
-            onHarmony={(next) => { setHarmony(next) }}
             onOpenLook={() => setLook(true)}
             animated={animated}
           />
@@ -631,7 +692,7 @@ export function ShowcaseShell({
               completed={completedLessons}
               onComplete={markLessonDone}
               onSelectLesson={(lesson) => go('tutorial', lesson)}
-              color={activeColor}
+              color={activeSeedColor}
               harmony={harmony}
               tone={tone}
               scheme={scheme}
@@ -661,6 +722,7 @@ export function ShowcaseShell({
           <React.Suspense fallback={<Column pad="xl"><Text role="status">Loading ADHD flows…</Text></Column>}>
             <AdhdFlowsView
               activeId={id}
+              onSelectFlow={(flow) => go('adhd-flows', flow)}
               color={activeColor}
               harmony={harmony}
               scheme={scheme}
@@ -671,13 +733,13 @@ export function ShowcaseShell({
         )
         break
       case 'philosophy':
-        content = <PhilosophyView />
+        content = <PhilosophyView activeHash={id} />
         break
       case 'guidelines':
-        content = <GuidelinesView />
+        content = <GuidelinesView activeHash={id} />
         break
       case 'agents':
-        content = <AgentsView />
+        content = <AgentsView activeHash={id} />
         break
       case 'icons':
         content = (
@@ -705,13 +767,12 @@ export function ShowcaseShell({
             animated={animated}
             density={density}
             look={{ scheme, shape, radii, harmony, tone, sidebar, ground }}
-            onHarmony={setHarmony}
-            onTone={setTone}
+            onOpenLook={() => setLook(true)}
           />
         )
         break
       default:
-        content = <ChapterIndex view={view} />
+        content = <ChapterIndex view={view} animated={animated} />
     }
   }
 
@@ -783,7 +844,23 @@ export function ShowcaseShell({
             />
           }
           inspector={
-            <Inspector title="Look" open={look} onOpenChange={setLook} animated={animated}>
+            <Inspector
+              title="Look"
+              open={look}
+              onOpenChange={setLook}
+              animated={animated}
+              footer={
+                <div className="flex w-full items-center justify-between gap-2">
+                  <CopyButton size="sm" label="Copy config" value={configSnippet} showLabel />
+                  {canResetLook ? (
+                    <Button variant="ghost" size="sm" onClick={resetLook}>
+                      <Icon name="refresh" />
+                      Reset
+                    </Button>
+                  ) : null}
+                </div>
+              }
+            >
               <LookPanel
                 themes={THEMES}
                 yoursId={YOURS}
@@ -840,9 +917,6 @@ export function ShowcaseShell({
                 onGlass={setGlass}
                 language={language}
                 onLanguage={onLanguage}
-                configSnippet={configSnippet}
-                canReset={canResetLook}
-                onReset={resetLook}
               />
             </Inspector>
           }

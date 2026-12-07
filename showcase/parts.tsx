@@ -4,7 +4,7 @@ import * as React from 'react'
 import { usePhone } from '../src/index'
 import {
   Button, Card, Cluster, Column, Heading, Icon, ScrollArea, Sheet, SheetContent,
-  SheetHeader, SheetTitle, SheetTrigger, Text, type IconName,
+  SheetHeader, SheetTitle, Text, type IconName,
 } from '../src/primitives'
 import { CopyButton, Disclosure } from '../src/components'
 import { cn } from '../src/lib/utils'
@@ -74,12 +74,13 @@ const DETAIL_SUMMARIES: Record<string, string> = {
   voice: 'Play a recording, follow its synced transcript, and dictate.',
 }
 
-/** The active detail supplies its header actions, import snippet, and drawer triggers to its own section. */
+/** The active detail supplies its header actions, sibling switcher, import snippet, and drawer triggers. */
 export const SectionTools = React.createContext<{
   id: string
   content: React.ReactNode
   href: string
   chapter: React.ReactNode
+  switcher?: React.ReactNode
   importSnippet?: string | undefined
 } | null>(null)
 
@@ -204,24 +205,28 @@ export function Section({
   const hasOpenParam = Boolean(new URLSearchParams(location.search).get('open'))
 
   return (
-    <section
-      id={id}
-      data-showcase={id}
-      data-primary-free=""
-      data-icon={icon}
-      aria-labelledby={`${id}-title`}
-      className={isDetail ? 'min-w-0 space-y-6 py-6' : 'scroll-mt-4 border-t border-line py-10 first:border-t-0 first:pt-2'}
-    >
-      <header className={isDetail ? 'space-y-4' : undefined}>
-        {isDetail ? (
-          <Cluster justify="between" gap="sm" wrap>
-            <nav aria-label="Chapter">{detail.chapter}</nav>
-            <Cluster gap="xs" wrap>
-              {detail.content}
-              <CopyButton size="sm" label="Copy link" value={detail.href} showLabel />
-            </Cluster>
+    <>
+      {isDetail ? (
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-6">
+          <Cluster gap="sm" align="center" wrap>
+            <nav aria-label="Chapter" className="shrink-0">{detail.chapter}</nav>
+            {detail.switcher}
           </Cluster>
-        ) : null}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {detail.content}
+            <CopyButton size="sm" label="Copy link" value={detail.href} showLabel />
+          </div>
+        </div>
+      ) : null}
+      <section
+        id={id}
+        data-showcase={id}
+        data-primary-free=""
+        data-icon={icon}
+        aria-labelledby={`${id}-title`}
+        className={isDetail ? 'min-w-0 space-y-6 pt-4 pb-6' : 'scroll-mt-4 border-t border-line py-10 first:border-t-0 first:pt-2'}
+      >
+        <header className={isDetail ? 'space-y-4' : undefined}>
         <Column gap="xs">
           <Heading id={`${id}-title`} tabIndex={-1} size={isDetail ? 'page' : 'section'} icon={icon && !isDetail ? <Icon name={icon} /> : undefined}>
             {title}
@@ -234,7 +239,7 @@ export function Section({
         </Column>
         {isDetail && detail.importSnippet ? (
           <div className="flex items-center justify-between gap-3 rounded-lg bg-paper-2 px-3 py-2">
-            <code className="min-w-0 flex-1 overflow-x-auto font-mono text-xs text-ink whitespace-nowrap">
+            <code className="min-w-0 flex-1 overflow-x-auto font-mono text-xs text-ink whitespace-nowrap [scrollbar-width:none]">
               {detail.importSnippet}
             </code>
             <CopyButton size="xs" label="Copy import" value={detail.importSnippet} />
@@ -291,7 +296,8 @@ export function Section({
           <Column gap="xl">{example}{children}</Column>
         </div>
       )}
-    </section>
+      </section>
+    </>
   )
 }
 
