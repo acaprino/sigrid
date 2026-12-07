@@ -17,6 +17,7 @@ import {
   isMotionPreset,
   isSidebarKind,
   isThemeShape,
+  presetEase,
   presetTone,
   spotOf,
   themeVariables,
@@ -874,13 +875,15 @@ function SystemLookTab({
   const animationsId = React.useId()
   const words = useWords()
   const advancedCount = [boxedKeys, strongControls, boldTabs, tallStrip, systemFont, glass].filter(Boolean).length
+  const activePresetName = words.motionChoice.presets[motionSettings.preset]?.name ?? MOTION_PRESETS[motionSettings.preset].label
   const motionPresetSummary = words.motionChoice.presets[motionSettings.preset]?.note ?? MOTION_PRESETS[motionSettings.preset].label
+  const expectedEase = presetEase(motionSettings.preset)
   const motionCustomCount =
     Object.keys(motionSettings.effects ?? {}).length +
     motionSettings.off.length +
     motionSettings.on.length +
     Object.keys(motionSettings.speed).length +
-    (ease !== 'fluent' ? 1 : 0) +
+    (ease !== expectedEase ? 1 : 0) +
     (pace !== 1 ? 1 : 0)
 
   return (
@@ -896,11 +899,16 @@ function SystemLookTab({
         {animated ? (
           <>
             <div className="flex flex-col gap-1.5">
+              <span className="text-xs font-medium text-ink-soft">Motion style</span>
               <ToggleGroup
-                aria-label="Motion preset"
+                aria-label="Motion style"
                 value={motionSettings.preset}
                 onValueChange={(v) => {
-                  if (isMotionPreset(v)) onMotionSettings({ ...motionSettings, preset: v as MotionPresetName, effects: {} })
+                  if (isMotionPreset(v)) {
+                    const nextPreset = v as MotionPresetName
+                    onMotionSettings({ ...motionSettings, preset: nextPreset, effects: {} })
+                    onEase(presetEase(nextPreset))
+                  }
                 }}
                 animated={animated}
                 className="flex w-full *:min-w-0 *:flex-1"
@@ -919,6 +927,8 @@ function SystemLookTab({
               value={ease}
               pace={pace}
               animated={animated}
+              defaultValue={expectedEase}
+              defaultSource={activePresetName}
               onValueChange={onEase}
             />
           </>

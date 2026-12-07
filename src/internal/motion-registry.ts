@@ -195,9 +195,9 @@ export type MotionPreset = { label: string; hint: string; times: Record<MotionTi
 
 /** The presets, in the order they are offered. */
 export const MOTION_PRESETS: Record<MotionPresetName, MotionPreset> = {
-  premium: { label: 'Premium', hint: 'Longer moments, a small bounce, rows that arrive one after the other.', times: { ...MOTION_TIMES }, bounce: true, stagger: true, follow: true, swing: MOTION_TIMING.reject.lively, onlyEssential: false },
-  calm: { label: 'Calm', hint: 'Short and flat: nothing over 200 ms and no bounce.', times: { ...MOTION_TIMES, large: MOTION_TIMES.normal, peak: MOTION_TIMES.normal }, bounce: false, stagger: false, follow: false, swing: MOTION_TIMING.reject.calm, onlyEssential: false },
-  quiet: { label: 'Quiet', hint: 'Only what answers a press: the press, the colours and the waiting.', times: { ...MOTION_TIMES, large: MOTION_TIMES.normal, peak: MOTION_TIMES.normal }, bounce: false, stagger: false, follow: false, swing: MOTION_TIMING.reject.calm, onlyEssential: true },
+  premium: { label: 'Rich', hint: 'Full transitions up to 340 ms, subtle bounce and staggered lists.', times: { ...MOTION_TIMES }, bounce: true, stagger: true, follow: true, swing: MOTION_TIMING.reject.lively, onlyEssential: false },
+  calm: { label: 'Calm', hint: 'Short and flat: max 190 ms, no bounce or stagger.', times: { ...MOTION_TIMES, large: MOTION_TIMES.normal, peak: MOTION_TIMES.normal }, bounce: false, stagger: false, follow: false, swing: MOTION_TIMING.reject.calm, onlyEssential: false },
+  quiet: { label: 'Minimal', hint: 'Only essential press, state and waiting feedback.', times: { ...MOTION_TIMES, large: MOTION_TIMES.normal, peak: MOTION_TIMES.normal }, bounce: false, stagger: false, follow: false, swing: MOTION_TIMING.reject.calm, onlyEssential: true },
 }
 
 /** The names of the presets, in the order they are offered. */

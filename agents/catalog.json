@@ -2144,6 +2144,11 @@
        "doc": "For the client: call it when the user turns animations on (or at startup, with the setting already on), so the chunk is already here at the first action and the first render does not remount anything. Resolves `true` when Motion is ready, `false` if the chunk did not arrive (it is retried on the next request). It never rejects."
       },
       {
+       "name": "presetEase",
+       "call": "(preset: MotionPresetName) => MotionEase",
+       "doc": "The default easing curve for a motion preset."
+      },
+      {
        "name": "useMotion",
        "call": "(animated?: boolean) => Impl | null",
        "doc": "The chunk with Motion when the local or inherited preference is enabled and reduced motion is off, otherwise `null`: with `null` the component renders exactly the usual DOM."
@@ -2379,6 +2384,7 @@
       "MOTION_EASE_NAMES",
       "MOTION_EASES",
       "MOTION_PACE",
+      "MOTION_PRESET_EASES",
       "MOTION_SPRING",
       "MotionEase"
      ]
@@ -16518,6 +16524,16 @@
          "doc": "Accessible label for the interactive replay stage. Defaults to the active curve name and control points."
         },
         {
+         "name": "defaultValue",
+         "type": "MotionEase",
+         "doc": "Default curve linked to the active motion preset; shows preset origin or Custom + Reset when overridden."
+        },
+        {
+         "name": "defaultSource",
+         "type": "string",
+         "doc": "Display name of the preset supplying `defaultValue` (e.g. `Rich`, `Calm`, `Minimal`)."
+        },
+        {
          "name": "className",
          "type": "string"
         }
@@ -16842,9 +16858,9 @@
         },
         {
          "name": "ease",
-         "type": "{ readonly label: string; readonly options: Readonly<Record<MotionEase, string>>; readonly replay?: ((curve: string, coords: string) => string) | undefined; }",
+         "type": "{ readonly label: string; readonly options: Readonly<Record<MotionEase, string>>; readonly replay?: ((curve: string, coords: string) => string) | undefined; readonly fromPreset?: ((presetName: string…",
          "required": true,
-         "doc": "The curve of every movement: the label of the field, the name of each curve, and the replay stage label."
+         "doc": "The curve of every movement: the label of the field, the name of each curve, and optional preset-link labels."
         },
         {
          "name": "pace",

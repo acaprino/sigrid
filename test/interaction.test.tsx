@@ -276,40 +276,59 @@ describe('EaseCurveChoice', () => {
 
     function Harness({ animated }: { animated: boolean }) {
       const [ease, setEase] = useState<MotionEase>('fluent')
-      return <EaseCurveChoice label="Curve" value={ease} pace={1} animated={animated} onValueChange={setEase} />
+      return (
+        <EaseCurveChoice
+          label="Easing curve"
+          value={ease}
+          pace={1}
+          animated={animated}
+          defaultValue="fluent"
+          defaultSource="Rich"
+          onValueChange={setEase}
+        />
+      )
     }
 
     const { container, rerender, unmount } = render(<Harness animated />)
     const radios = screen.getAllByRole('radio')
     expect(radios).toHaveLength(MOTION_EASE_NAMES.length)
     expect(radios[0]!.getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByText('From Rich')).toBeTruthy()
     expect(container.querySelector('[data-slot="ease-curve-stage"]')?.getAttribute('aria-label')).toContain('Replay ')
     expect(container.querySelectorAll('svg path[d*=" C "]').length).toBeGreaterThanOrEqual(MOTION_EASE_NAMES.length + 1)
 
     // No unprompted animation on initial mount.
     expect(raf).not.toHaveBeenCalled()
 
-    // ArrowRight selects ease-in-out and starts a single preview animation.
+    // ArrowRight selects ease-in-out, flips origin to Custom + Reset, and starts a single preview animation.
     radios[0]!.focus()
     fireEvent.keyDown(radios[0]!.closest('[role="radiogroup"]')!, { key: 'ArrowRight' })
     expect(radios[1]!.getAttribute('aria-checked')).toBe('true')
     expect(screen.getByText('0.42, 0, 0.58, 1')).toBeTruthy()
+    expect(screen.getByText('Custom')).toBeTruthy()
     expect(raf).toHaveBeenCalledTimes(1)
+
+    // Clicking Reset restores the preset default curve and previews it.
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
+    expect(radios[0]!.getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByText('From Rich')).toBeTruthy()
+    expect(caf).toHaveBeenCalledTimes(1)
+    expect(raf).toHaveBeenCalledTimes(2)
 
     // Selecting another curve mid-flight cancels the in-flight frame and starts a clean one.
     fireEvent.click(screen.getByRole('radio', { name: 'ease-in' }))
-    expect(caf).toHaveBeenCalledTimes(1)
-    expect(raf).toHaveBeenCalledTimes(2)
+    expect(caf).toHaveBeenCalledTimes(2)
+    expect(raf).toHaveBeenCalledTimes(3)
     expect(screen.getByText('0.42, 0, 1, 1')).toBeTruthy()
 
     // Completing the preview advances mid-flight then settles without looping.
     const t0 = 1000
     act(() => queued.at(-1)!(t0))
-    expect(raf).toHaveBeenCalledTimes(3)
+    expect(raf).toHaveBeenCalledTimes(4)
     act(() => queued.at(-1)!(t0 + 340))
-    expect(raf).toHaveBeenCalledTimes(4)
+    expect(raf).toHaveBeenCalledTimes(5)
     act(() => queued.at(-1)!(t0 + 2000))
-    expect(raf).toHaveBeenCalledTimes(4)
+    expect(raf).toHaveBeenCalledTimes(5)
 
     // With animated=false, clicking curves or the stage updates state without scheduling animation frames.
     rerender(<Harness animated={false} />)

@@ -12,7 +12,7 @@ import { Slider } from '../primitives/slider'
 import { Switch } from '../primitives/switch'
 import { Disclosure } from '../components/disclosure'
 import { SettingRow } from '../components/setting-row'
-import { FLUENT_BY_KIND, MOTION_EASES, MOTION_EASE_NAMES, MOTION_PACE, useMotion, useMotionAllowed, type MotionEase } from '../internal/motion'
+import { FLUENT_BY_KIND, MOTION_EASES, MOTION_EASE_NAMES, MOTION_PACE, presetEase, useMotion, useMotionAllowed, type MotionEase } from '../internal/motion'
 import { MOTION_EFFECTS, MOTION_PRESETS, MOTION_PRESET_NAMES, MOTION_TIMES, MOVEMENTS, MOVEMENT_GROUPS, effectPlays, movementMs, movementPlays, movementsOf, type MotionEffect, type MotionPresetName, type MovementName, type MovementSpec } from '../internal/motion-registry'
 import type { KeptMotion } from './motion-commands'
 import { playInteractionSound, type InteractionSoundSamples } from '../internal/interaction-sound'
@@ -575,6 +575,10 @@ export interface EaseCurveChoiceProps {
   options?: Readonly<Record<MotionEase, string>> | undefined
   /** Accessible label for the interactive replay stage. Defaults to the active curve name and control points. */
   replayLabel?: string | undefined
+  /** Default curve linked to the active motion preset; shows preset origin or Custom + Reset when overridden. */
+  defaultValue?: MotionEase | undefined
+  /** Display name of the preset supplying `defaultValue` (e.g. `Rich`, `Calm`, `Minimal`). */
+  defaultSource?: string | undefined
   className?: string | undefined
 }
 
@@ -593,6 +597,8 @@ export function EaseCurveChoice({
   labelledBy,
   options: ownOptions,
   replayLabel,
+  defaultValue,
+  defaultSource,
   className,
 }: EaseCurveChoiceProps) {
   const autoLabelId = useId()
@@ -609,6 +615,8 @@ export function EaseCurveChoice({
   const guideVRef = useRef<SVGLineElement>(null)
   const guideHRef = useRef<SVGLineElement>(null)
   const rafRef = useRef(0)
+  const prevValueRef = useRef<MotionEase>(value)
+  const selfChangedRef = useRef(false)
 
   const settleVisuals = useCallback(() => {
     if (dotRef.current) {
@@ -712,6 +720,17 @@ export function EaseCurveChoice({
     [allowed, previewMs, settleVisuals, stopPreview],
   )
 
+  // When an external control (such as a motion preset button) changes the curve, preview the new curve once.
+  useEffect(() => {
+    if (prevValueRef.current === value) return
+    prevValueRef.current = value
+    if (selfChangedRef.current) {
+      selfChangedRef.current = false
+      return
+    }
+    playPreview(value)
+  }, [playPreview, value])
+
   const activeCurve = curvePointsOf(value)
   const [x1, y1, x2, y2] = activeCurve
   const p1x = STAGE_PLOT_MIN + x1 * STAGE_PLOT_SPAN
@@ -721,13 +740,46 @@ export function EaseCurveChoice({
   const coords = formatCurvePoints(activeCurve)
   const activeName = options[value]
   const sampleYs = CURVE_SAMPLE_TS.map((t) => cubicBezierY(activeCurve, t))
+  const isCustom = defaultValue !== undefined && value !== defaultValue
+  const sourceCaption = defaultSource
+    ? (words.fromPreset ? words.fromPreset(defaultSource) : `From ${defaultSource}`)
+    : undefined
 
   return (
     <div data-slot="ease-curve-choice" className={cn('flex min-w-0 flex-col gap-2', className)}>
-      {label ? (
-        <span id={autoLabelId} className="text-xs font-medium text-ink-soft">
-          {label}
-        </span>
+      {label || defaultValue !== undefined ? (
+        <div className="flex min-w-0 items-center justify-between gap-2">
+          {label ? (
+            <span id={autoLabelId} className="truncate text-xs font-medium text-ink-soft">
+              {label}
+            </span>
+          ) : (
+            <span />
+          )}
+          {defaultValue !== undefined ? (
+            isCustom ? (
+              <span className="flex shrink-0 items-center gap-1.5">
+                <span className="text-2xs font-medium text-accent">{words.custom ?? 'Custom'}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    selfChangedRef.current = true
+                    onValueChange(defaultValue)
+                    playPreview(defaultValue)
+                  }}
+                  className={cn(
+                    'touch-area cursor-pointer rounded-sm text-2xs text-ink-mute underline decoration-line underline-offset-2 transition-colors hover:text-ink',
+                    FOCUS_RING,
+                  )}
+                >
+                  {words.reset ?? 'Reset'}
+                </button>
+              </span>
+            ) : sourceCaption ? (
+              <span className="shrink-0 text-2xs text-ink-mute">{sourceCaption}</span>
+            ) : null
+          ) : null}
+        </div>
       ) : null}
 
       <button
@@ -936,7 +988,10 @@ export function EaseCurveChoice({
               aria-label={options[ease]}
               tabIndex={selected ? 0 : -1}
               onClick={() => {
-                if (ease !== value) onValueChange(ease)
+                if (ease !== value) {
+                  selfChangedRef.current = true
+                  onValueChange(ease)
+                }
                 playPreview(ease)
               }}
               className={cn(
@@ -1034,7 +1089,7 @@ export function MotionChoice({ value, onChange, text: ownText, movements }: {
   const allowed = useMotionAllowed(value.enabled)
   const { settings } = value
   const quiet = MOTION_PRESETS[settings.preset].onlyEssential
-  const setPreset = (preset: MotionPresetName) => onChange({ enabled: true, settings: { ...settings, preset, effects: {} } })
+  const setPreset = (preset: MotionPresetName) => onChange({ enabled: true, settings: { ...settings, preset, effects: {} }, ease: presetEase(preset) })
   const setEffect = (effect: MotionEffect, on: boolean) => onChange({ settings: { ...settings, effects: { ...settings.effects, [effect]: on } } })
   const setSpeed = (name: MovementName, step: string) => {
     const speed = { ...settings.speed }
@@ -1123,6 +1178,8 @@ export function MotionChoice({ value, onChange, text: ownText, movements }: {
         pace={value.pace}
         animated={value.enabled}
         options={text.ease.options}
+        defaultValue={presetEase(settings.preset)}
+        defaultSource={text.presets[settings.preset].name}
         onValueChange={(ease) => onChange({ ease })}
       />
       <SettingRow

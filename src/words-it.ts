@@ -219,9 +219,9 @@ export const ITALIAN_WORDS: Words = {
   motion: {
     group: 'Movimento',
     off: 'Nessun movimento',
-    premium: 'Movimento premium',
+    premium: 'Movimento ricco',
     calm: 'Movimento calmo',
-    quiet: 'Movimento discreto',
+    quiet: 'Movimento minimo',
     keywords: 'movimento animazione animazioni transizioni riduci',
   },
   keys: {
@@ -734,9 +734,9 @@ export const ITALIAN_WORDS: Words = {
     hint: "Come l'interfaccia risponde ai gesti e ai cambiamenti visibili. La preferenza di sistema per ridurre il movimento ha la precedenza.",
     enabled: { name: 'Animazioni', note: 'Mostra le transizioni quando agisci o quando cambiano i dati visibili.' },
     presets: {
-      premium: { name: 'Premium', note: "Momenti più lunghi, un piccolo rimbalzo, righe una dopo l'altra" },
-      calm: { name: 'Calmo', note: 'Breve e lineare, mai oltre 200 ms' },
-      quiet: { name: 'Discreto', note: 'Solo ciò che risponde a una pressione' },
+      premium: { name: 'Ricco', note: 'Transizioni complete fino a 340 ms, piccolo rimbalzo ed elenchi in sequenza' },
+      calm: { name: 'Calmo', note: 'Breve e piatto, max 190 ms, senza rimbalzi' },
+      quiet: { name: 'Minimo', note: 'Solo i riscontri essenziali a clic, stato e attesa' },
     },
     effects: {
       label: 'Comportamenti',
@@ -748,17 +748,20 @@ export const ITALIAN_WORDS: Words = {
       },
     },
     ease: {
-      label: 'Curva',
+      label: 'Curva di easing',
       // The CSS curves keep their own names: they are what a designer reads in any language.
       options: { fluent: 'Fluida (una per tipo)', ease: 'ease', 'ease-in': 'ease-in', 'ease-out': 'ease-out', 'ease-in-out': 'ease-in-out' },
       replay: (curve, coords) => `Riproduci ${curve} (${coords})`,
+      fromPreset: (presetName) => `Da ${presetName}`,
+      custom: 'Personalizzata',
+      reset: 'Ripristina',
     },
     pace: { label: 'Ritmo', value: (pace) => `×${decimal(pace)} rispetto ai tempi predefiniti` },
     advanced: {
       label: 'Movimenti singoli',
       groups: { press: 'Pressione e colore', surfaces: 'Menu, finestre e cassetti', navigation: 'Schede, pagine e barre laterali', lists: 'Elenchi e carte', feedback: 'Riscontri', moments: 'Momenti rari' },
       keyboard: 'Si usa dalla tastiera molte volte al giorno: resta fermo finché non lo attivi.',
-      quiet: 'Lo stile Discreto mantiene solo ciò che risponde a una pressione.',
+      quiet: 'Lo stile Minimo mantiene solo i riscontri essenziali a clic, stato e attesa.',
       speed: { label: (movement) => `Velocità: ${movement}`, options: { '0.5': 'Più veloce', '1': 'Normale', '1.5': 'Più lenta', '2': 'La più lenta' } },
       movements: MOVEMENTS_IT,
       duration: (ms) => (ms ? `${ms} ms` : 'Fermo'),

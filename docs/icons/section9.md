@@ -65,10 +65,10 @@ Sigrid's clinical industrial HUD original icon pack. Inspired by *Ghost in the S
 ## 5. Gold-Standard Reference Glyphs (From Source)
 
 ```ts
-// Truncated flat roof ridge + chamfered base corners + clean doorway
+// Truncated flat roof ridge connected to chamfered walls + clean doorway
 const Home = svgGlyph('Section9Home', [
-  ['path', 'M3.5 10.5L10.5 3.5H13.5L20.5 10.5'],
-  ['path', 'M5.5 11V17.5L8 20H10V14H14V20H16L18.5 17.5V11'],
+  ['path', 'M3.5 11L10.5 4H13.5L20.5 11'],
+  ['path', 'M6 9V18L7.5 19.5H10V14H14V19.5H16.5L18 18V9'],
 ], { stroke: 1.5, sharp: true })
 
 // Open HUD frame + detached 2x2 top-right bracket
@@ -89,8 +89,8 @@ const Folder = svgGlyph('Section9Folder', [
   ['path', 'M3 6.5L4.5 5H9.5L11.5 7H19.5L21 8.5V17.5L19 19.5H4.5L3 18Z'],
 ], { stroke: 1.5, sharp: true })
 const FolderOpen = svgGlyph('Section9FolderOpen', [
-  ['path', 'M3 18V6.5L4.5 5H9.5L11.5 7H19.5L21 8.5'],
-  ['path', 'M3 18L6 11.5H20L18.5 18L17 19.5H4.5Z'],
+  ['path', 'M3 18V6.5L4.5 5H9.5L11.5 7H19.5L21 8.5V11'],
+  ['path', 'M4.5 19.5H18L20.5 11.5H6.5L3 18Z'],
 ], { stroke: 1.5, sharp: true })
 
 // Flat-nose chevron & flat-heel checkmark (signature Section 9 miter discipline)

@@ -934,11 +934,14 @@ export interface Words {
     readonly presets: Readonly<Record<MotionPresetName, ChoiceWords>>
     /** The behaviours a person switches over what the preset says: the name of the group, and each one's name and note. */
     readonly effects: { readonly label: string; readonly items: Readonly<Record<MotionEffect, ChoiceWords>> }
-    /** The curve of every movement: the label of the field, the name of each curve, and the replay stage label. */
+    /** The curve of every movement: the label of the field, the name of each curve, and optional preset-link labels. */
     readonly ease: {
       readonly label: string
       readonly options: Readonly<Record<MotionEase, string>>
       readonly replay?: ((curve: string, coords: string) => string) | undefined
+      readonly fromPreset?: ((presetName: string) => string) | undefined
+      readonly custom?: string | undefined
+      readonly reset?: string | undefined
     }
     /** The pace: the label of the slider and how a value is said («×1.25»). */
     readonly pace: { readonly label: string; readonly value: (pace: number) => string }
@@ -1086,9 +1089,9 @@ export const DEFAULT_WORDS: Words = {
   motion: {
     group: 'Motion',
     off: 'No motion',
-    premium: 'Premium motion',
+    premium: 'Rich motion',
     calm: 'Calm motion',
-    quiet: 'Quiet motion',
+    quiet: 'Minimal motion',
     keywords: 'motion animation animations movement transitions reduce',
   },
   keys: {
@@ -1594,9 +1597,9 @@ export const DEFAULT_WORDS: Words = {
     hint: 'How the interface responds to gestures and visible changes. Your system’s reduced-motion preference takes priority.',
     enabled: { name: 'Animations', note: 'Show transitions when you act or when visible data changes.' },
     presets: {
-      premium: { name: 'Premium', note: 'Longer moments, a small bounce, rows one after the other' },
-      calm: { name: 'Calm', note: 'Short and flat, nothing over 200 ms' },
-      quiet: { name: 'Quiet', note: 'Only what answers a press' },
+      premium: { name: 'Rich', note: 'Full transitions up to 340 ms, subtle bounce and staggered lists' },
+      calm: { name: 'Calm', note: 'Short and flat, max 190 ms, no bounce' },
+      quiet: { name: 'Minimal', note: 'Only essential press, state and waiting feedback' },
     },
     effects: {
       label: 'Behaviours',
@@ -1608,16 +1611,19 @@ export const DEFAULT_WORDS: Words = {
       },
     },
     ease: {
-      label: 'Curve',
+      label: 'Easing curve',
       options: { fluent: 'Fluent (one per kind)', ease: 'ease', 'ease-in': 'ease-in', 'ease-out': 'ease-out', 'ease-in-out': 'ease-in-out' },
       replay: (curve, coords) => `Replay ${curve} (${coords})`,
+      fromPreset: (presetName) => `From ${presetName}`,
+      custom: 'Custom',
+      reset: 'Reset',
     },
     pace: { label: 'Pace', value: (pace) => `×${pace} of the toolkit’s times` },
     advanced: {
       label: 'Each movement',
       groups: { press: 'Press and colour', surfaces: 'Menus, windows and drawers', navigation: 'Tabs, pages and sidebars', lists: 'Lists and cards', feedback: 'Feedback', moments: 'Rare moments' },
       keyboard: 'Used from the keyboard many times a day: still until you turn it on.',
-      quiet: 'The quiet preset keeps only what answers a press.',
+      quiet: 'Minimal keeps only essential press, state and waiting feedback.',
       speed: { label: (movement) => `Speed of ${movement}`, options: { '0.5': 'Faster', '1': 'Its own', '1.5': 'Slower', '2': 'Slowest' } },
       // The English names are the registry's labels, written once there (`MOVEMENTS`); a language pack names them all.
       movements: Object.fromEntries(MOVEMENT_NAMES.map((name) => [name, MOVEMENTS[name].label])) as Record<MovementName, string>,

@@ -63,11 +63,11 @@ Every new icon in `Oni` must draw from this shared geometric lexicon:
 ## 5. Gold-Standard Reference Glyphs (From Source)
 
 ```ts
-// Open asymmetric wall + single solid door anchor
+// Closed walls meeting roof + single solid door anchor
 const Home = svgGlyph('OniHome', [
   ['path', 'M3 11L12 3.5L21 11'],
-  ['path', 'M6 9.5V19.5H18V12.5'],
-  ['path', { d: 'M10.5 14.5H13.5V19.5H10.5Z', fill: 'currentColor' }],
+  ['path', 'M6 9.5V19.5H18V9.5'],
+  ['path', { d: 'M10.2 14H13.8V19.5H10.2Z', fill: 'currentColor' }],
 ], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
 
 // Split tactical ring + cardinal ticks + signature 45° diamond core
@@ -80,11 +80,11 @@ const Settings = svgGlyph('OniSettings', [
 // Shared-skeleton state pair: Folder & FolderOpen keep identical solid chamfered tab
 const Folder = svgGlyph('OniFolder', [
   ['path', { d: 'M3 4.5H9.6L11.6 7H3Z', fill: 'currentColor' }],
-  ['path', 'M3 7V19.5H19.5L21 18V8H11.5'],
+  ['path', 'M3 7V19.5H19L21 17.5V7H11.6'],
 ], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
 const FolderOpen = svgGlyph('OniFolderOpen', [
   ['path', { d: 'M3 4.5H9.6L11.6 7H3Z', fill: 'currentColor' }],
-  ['path', 'M3 7V19.5H18L21 11.5H7L3 19.5M11.5 8H18'],
+  ['path', 'M3 7V19.5H18L21 11.5H6.5L3 19.5M11.6 7H19V11.5'],
 ], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
 
 // Open diagonal L-bracket frame + solid faceted prompt wedge
