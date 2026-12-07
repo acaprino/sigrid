@@ -1,5 +1,5 @@
 // Sigrid original icon pack with cyber-editorial industrial minimalism (1.4px miter strokes with one solid geometric focal core).
-// Original Sigrid artwork (239 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).
+// Original Sigrid artwork (255 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).
 // Imported only through `@acaprino/sigrid/icons-dreamdiver` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.
 import { svgGlyph, type Glyph } from '../glyph'
 import type { ChromeGlyphName, IconPack } from '../icon-pack'
@@ -250,6 +250,23 @@ const Waves = svgGlyph('DreamdiverWaves', [["path","M3 6.5L6 4.5L9 6.5L12 4.5L15
 const Wine = svgGlyph('DreamdiverWine', [["path","M7.2 3.8H16.8V9.2L14 13.2H10L7.2 9.2ZM12 13.2V19.8M8 19.8H16"],["path",{d:"M7.2 8.8H16.8L14 13.2H10Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
 const Wrench = svgGlyph('DreamdiverWrench', [["path","M11.2 10.4L10 7.8L11.4 4.8L16.8 3.6L14 6.4L17.6 10L20.4 7.2L19.2 12.6L16.2 14L13.6 12.8"],["path",{d:"M11.2 10.4L3.8 17.8L6.2 20.2L13.6 12.8Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
 
+const Bread = svgGlyph('DreamdiverBread', [["path","M5 19.5V11L3 9V7L6 4H18L21 7V9L19 11V19.5Z"],["path",{d:"M7 12L9.5 8H12L9.5 12ZM12 12L14.5 8H17L14.5 12Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Grains = svgGlyph('DreamdiverGrains', [["path","M12 21V17.5M9.8 17.5L6 13.7V11.2H8.8L7.2 9.6V7H9.4L12 9.6L14.6 7H16.8V9.6L15.2 11.2H18V13.7L14.2 17.5ZM8.8 11.2L11.3 13.7H12.7L15.2 11.2"],["path",{d:"M12 2.8L14.2 5L12 7.2L9.8 5Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Cheese = svgGlyph('DreamdiverCheese', [["path","M3.3 12.8L14.7 4.7H16.8L20.7 8.6V19.4H3.3ZM3.3 12.8H20.7"],["path",{d:"M8.8 14.3L10.6 16.1L8.8 17.9L7 16.1Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Egg = svgGlyph('DreamdiverEgg', [["path","M10.4 3.5H13.6L17.5 7.4L19.4 12.6V16.6L15.7 20.3H8.3L4.6 16.6V12.6L6.5 7.4Z"],["path",{d:"M12 14L14.2 16.2L12 18.4L9.8 16.2Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Energy = svgGlyph('DreamdiverEnergy', [["path","M14.5 3.3L5.5 13H11L9.5 20.7L18.5 11H13.2Z"],["path",{d:"M9.2 11L14.5 3.3L13.2 11Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Dna = svgGlyph('DreamdiverDna', [["path","M6.3 3.2V6.2L17.7 17.6V20.8M17.7 3.2V6.2L6.3 17.6V20.8M6.3 6.2H17.7M6.3 17.6H17.7"],["path",{d:"M12 9.8L14.2 12L12 14.2L9.8 12Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Science = svgGlyph('DreamdiverScience', [["path","M8 3.5H16M9.5 3.5V10L4 17.5V20H20V17.5L14.5 10V3.5"],["path",{d:"M7.8 14.8H16.2L18.7 18.5H5.3Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Run = svgGlyph('DreamdiverRun', [["path","M3.5 11.5L7 8H10.7L16.1 12H20M12.3 9.2L9.7 14L15.5 16.5V20.8M9.7 14L6.5 18H3"],["path",{d:"M15.7 3L18.3 5.6L15.7 8.2L13.1 5.6Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Male = svgGlyph('DreamdiverMale', [["path","M7 10H11L14 13V17L11 20H7L4 17V13ZM12.5 11.5L19.6 4.4"],["path",{d:"M13.8 3.6H20.4V10.2L18.4 8.2V5.6H15.8Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Female = svgGlyph('DreamdiverFemale', [["path","M10 3.5H14L17 6.5V10.5L14 13.5H10L7 10.5V6.5ZM12 13.5V20.5"],["path",{d:"M8.9 16.4H15.1V18.4H8.9Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Nonbinary = svgGlyph('DreamdiverNonbinary', [["path","M10 10.5H14L17 13.5V17.5L14 20.5H10L7 17.5V13.5ZM12 10.5V3.5"],["path",{d:"M8.4 4L15.6 8.2L14.7 9.7L7.5 5.5ZM7.5 8.2L14.7 4L15.6 5.5L8.4 9.7Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Keyboard = svgGlyph('DreamdiverKeyboard', [["path","M3 6H18.5L21 8.5V18H3Z"],["path",{d:"M6.2 9H8.3V11.2H6.2ZM11 9H13.1V11.2H11ZM15.7 9H17.8V11.2H15.7ZM7.5 13.8H16.5V15.7H7.5Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Barcode = svgGlyph('DreamdiverBarcode', [["path","M3 8.5V5H6.5M17.5 5H21V8.5M21 15.5V19H17.5M6.5 19H3V15.5M7.4 8.6V15.4M14.3 8.6V15.4M17.7 8.6V15.4"],["path",{d:"M9.8 8.2H12V15.8H9.8Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Sort = svgGlyph('DreamdiverSort', [["path","M3.5 6H12.5M3.5 10H10.5M3.5 14H8.5M16.5 5.5V16"],["path",{d:"M12.6 14.5H20.4L17.2 18.8H15.8Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Temperature = svgGlyph('DreamdiverTemperature', [["path","M10 12.8V5.2L12 3.2L14 5.2V12.8L16 14.8V18.5L14 20.5H10L8 18.5V14.8Z"],["path",{d:"M12 14.6L14.2 16.8L12 19L9.8 16.8Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Ban = svgGlyph('DreamdiverBan', [["path","M8.2 3.8H15.8L20.2 8.2V15.8L15.8 20.2H8.2L3.8 15.8V8.2Z"],["path",{d:"M5.2 6.8L6.8 5.2L18.8 17.2L17.2 18.8Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+
 const ICONS: Readonly<Record<IconName, Glyph>> = {
   all: All,
   tag: Tag,
@@ -490,6 +507,22 @@ const ICONS: Readonly<Record<IconName, Glyph>> = {
   paintbrush: Paintbrush,
   shirt: Shirt,
   scissors: Scissors,
+  bread: Bread,
+  grains: Grains,
+  cheese: Cheese,
+  egg: Egg,
+  energy: Energy,
+  dna: Dna,
+  science: Science,
+  run: Run,
+  male: Male,
+  female: Female,
+  nonbinary: Nonbinary,
+  keyboard: Keyboard,
+  barcode: Barcode,
+  sort: Sort,
+  temperature: Temperature,
+  ban: Ban,
 }
 
 const CHROME: Readonly<Record<ChromeGlyphName, Glyph>> = {

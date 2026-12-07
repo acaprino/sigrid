@@ -1,5 +1,5 @@
 // Sigrid original solid carved icon pack (filled silhouettes with crisp evenodd negative-space cutouts for high-contrast ADHD legibility).
-// Original Sigrid artwork (239 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).
+// Original Sigrid artwork (255 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).
 // Imported only through `@acaprino/sigrid/icons-xiox` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.
 import { fillGlyph, type Glyph } from '../glyph'
 import type { ChromeGlyphName, IconPack } from '../icon-pack'
@@ -250,6 +250,23 @@ const Paintbrush = fillGlyph('XioxPaintbrush', [["path","M18.4 4.3A0.9 0.9 0 0 1
 const Shirt = fillGlyph('XioxShirt', [["path","M9 4.4Q12 7.8 15 4.4L20.8 7.6L19 11.8L17 10.8V19.8H7V10.8L5 11.8L3.2 7.6Z"]], '0 0 24 24')
 const Scissors = fillGlyph('XioxScissors', [["path",{d:"M9.8 7.4A3.2 3.2 0 1 0 3.4 7.4A3.2 3.2 0 1 0 9.8 7.4ZM8 7.4A1.4 1.4 0 1 0 5.2 7.4A1.4 1.4 0 1 0 8 7.4Z",fillRule:"evenodd"}],["path",{d:"M9.8 16.6A3.2 3.2 0 1 0 3.4 16.6A3.2 3.2 0 1 0 9.8 16.6ZM8 16.6A1.4 1.4 0 1 0 5.2 16.6A1.4 1.4 0 1 0 8 16.6Z",fillRule:"evenodd"}],["path",{d:"M9 7.6L12.4 10.2L19.6 5.2L20.6 7.4L14.8 12L20.6 16.6L19.6 18.8L12.4 13.8L9 16.4L7.8 14.4L10.4 12L7.8 9.6ZM13.6 12A1 1 0 1 0 11.6 12A1 1 0 1 0 13.6 12Z",fillRule:"evenodd"}]], '0 0 24 24')
 
+const Bread = fillGlyph('XioxBread', [["path",{d:"M7 20Q5.2 20 5.2 18.2V11.6Q3.4 10.6 3.4 8.5C3.4 5.7 6.8 4 12 4S20.6 5.7 20.6 8.5Q20.6 10.6 18.8 11.6V18.2Q18.8 20 17 20ZM7.7 11.3L9.3 12.9L13.3 8.9L11.7 7.3ZM11.9 13.6L13.5 15.2L17.5 11.2L15.9 9.6Z",fillRule:"evenodd"}]], '0 0 24 24')
+const Grains = fillGlyph('XioxGrains', [["path",{d:"M11 20.8V18.6Q6.3 18 5.5 12.2Q6.2 12 7.2 12.3Q5.9 10.2 6.6 7.4Q8 7.5 9.2 8.1Q8.9 5.5 12 3.2Q15.1 5.5 14.8 8.1Q16 7.5 17.4 7.4Q18.1 10.2 16.8 12.3Q17.8 12 18.5 12.2Q17.7 18 13 18.6V20.8ZM8.4 9L12 11.6L15.6 9V11.2L12 13.8L8.4 11.2ZM8.6 13.1L12 15.5L15.4 13.1V15.2L12 17.6L8.6 15.2Z",fillRule:"evenodd"}]], '0 0 24 24')
+const Cheese = fillGlyph('XioxCheese', [["path",{d:"M3.6 10.5L14.4 4.3Q15.6 3.6 16.8 4.3L20.4 6.8V10.5ZM3.6 12.3H20.4V17.9Q20.4 19.6 18.7 19.6H5.3Q3.6 19.6 3.6 17.9ZM8.8 14A1.5 1.5 0 1 0 8.8 17A1.5 1.5 0 0 0 8.8 14ZM15.3 15.1A1.2 1.2 0 1 0 15.3 17.5A1.2 1.2 0 0 0 15.3 15.1Z",fillRule:"evenodd"}]], '0 0 24 24')
+const Egg = fillGlyph('XioxEgg', [["path",{d:"M19.5 14.3C19.5 18.6 16.4 20.8 12 20.8S4.5 18.6 4.5 14.3C4.5 10.3 8.2 3.2 12 3.2S19.5 10.3 19.5 14.3ZM8.3 13.7Q8.5 10.3 11 7.7L9.5 6.6Q6.6 9.7 6.5 13.5Z",fillRule:"evenodd"}]], '0 0 24 24')
+const Energy = fillGlyph('XioxEnergy', [["path","M13.3 3.2H15.4L14.1 9.7H19.8V11.4L10.7 20.8H8.6L9.9 14.3H4.2V12.6Z"]], '0 0 24 24')
+const Dna = fillGlyph('XioxDna', [["path",{d:"M5.5 4.8H7.8V6.3C7.8 9 10 9.9 12.6 11C15.5 12.2 18.5 13.5 18.5 17.7V19.2H16.2V17.7C16.2 15 14 14.1 11.4 13C8.5 11.8 5.5 10.5 5.5 6.3ZM16.2 4.8H18.5V6.3C18.5 10.5 15.5 11.8 12.6 13C10 14.1 7.8 15 7.8 17.7V19.2H5.5V17.7C5.5 13.5 8.5 12.2 11.4 11C14 9.9 16.2 9 16.2 6.3ZM7.5 7H16.5V9H7.5ZM7.5 15H16.5V17H7.5Z",transform:"rotate(-18 12 12)"}]], '0 0 24 24')
+const Science = fillGlyph('XioxScience', [["path",{d:"M7.8 3.4H16.2V5.7H14.8V9.5L20.2 17.5Q21 20.6 17.8 20.6H6.2Q3 20.6 3.8 17.5L9.2 9.5V5.7H7.8ZM11.3 5.7V10.2L8.8 14H15.2L12.7 10.2V5.7Z",fillRule:"evenodd"}]], '0 0 24 24')
+const Run = fillGlyph('XioxRun', [["path","M15.6 3.2A2.35 2.35 0 1 0 15.6 7.9A2.35 2.35 0 0 0 15.6 3.2ZM3.2 10.8L7.3 7.3H11.4L17.2 11.2L20.2 10.7L20.6 13L16.8 13.7L13 11.4L11.5 13.6L16.5 15.6L17.8 20.1L15.4 20.8L14.4 17.4L10.3 15.8L7.7 19.1L3.5 20.5L3 18.2L6.3 17.1L10.1 10.1L8.1 9.7L4.6 12.5Z"]], '0 0 24 24')
+const Male = fillGlyph('XioxMale', [["path",{d:"M9.3 9A5.9 5.9 0 1 0 9.3 20.8A5.9 5.9 0 0 0 9.3 9ZM9.3 11.3A3.6 3.6 0 1 1 9.3 18.5A3.6 3.6 0 0 1 9.3 11.3Z",fillRule:"evenodd"}],["path","M12.1 10.3L16.3 6.1H13.5V3.8H20.2V10.5H17.9V7.7L13.7 11.9Z"]], '0 0 24 24')
+const Female = fillGlyph('XioxFemale', [["path",{d:"M12 3A5.9 5.9 0 0 1 13.2 14.7V16.5H16V18.8H13.2V21H10.8V18.8H8V16.5H10.8V14.7A5.9 5.9 0 0 1 12 3ZM12 5.3A3.6 3.6 0 1 0 12 12.5A3.6 3.6 0 0 0 12 5.3Z",fillRule:"evenodd"}]], '0 0 24 24')
+const Nonbinary = fillGlyph('XioxNonbinary', [["path",{d:"M12 9.2A5.9 5.9 0 1 0 12 21A5.9 5.9 0 0 0 12 9.2ZM12 11.5A3.6 3.6 0 1 1 12 18.7A3.6 3.6 0 0 1 12 11.5Z",fillRule:"evenodd"}],["path","M10.9 3H13.1V4.7L15.5 3.3L16.6 5.1L14.1 6.5L16.6 7.9L15.5 9.7L13.1 8.3V10.1H10.9V8.3L8.5 9.7L7.4 7.9L9.9 6.5L7.4 5.1L8.5 3.3L10.9 4.7Z"]], '0 0 24 24')
+const Keyboard = fillGlyph('XioxKeyboard', [["path",{d:"M5.2 5.9H18.8Q20.8 5.9 20.8 7.9V16.1Q20.8 18.1 18.8 18.1H5.2Q3.2 18.1 3.2 16.1V7.9Q3.2 5.9 5.2 5.9ZM6.1 8.4V10.7H8.4V8.4ZM10.9 8.4V10.7H13.1V8.4ZM15.6 8.4V10.7H17.9V8.4ZM7.7 13.4V15.7H16.3V13.4Z",fillRule:"evenodd"}]], '0 0 24 24')
+const Barcode = fillGlyph('XioxBarcode', [["path","M3.1 5H6.8V6.9H5V9.3H3.1ZM17.2 5H20.9V9.3H19V6.9H17.2ZM3.1 14.7H5V17.1H6.8V19H3.1ZM19 14.7H20.9V19H17.2V17.1H19ZM7 8.2H9V15.8H7ZM10.8 8.2H13.5V15.8H10.8ZM15.3 8.2H17.2V15.8H15.3Z"]], '0 0 24 24')
+const Sort = fillGlyph('XioxSort', [["path","M3.2 5.3H12.8V7.6H3.2ZM3.2 9.5H10.5V11.8H3.2ZM3.2 13.7H8.3V16H3.2ZM15.3 5.3H17.7V15.2L19.3 13.6L21 15.3L17.2 19.1H15.8L12 15.3L13.7 13.6L15.3 15.2Z"]], '0 0 24 24')
+const Temperature = fillGlyph('XioxTemperature', [["path",{d:"M8.8 12.8V6.2A3.2 3.2 0 0 1 15.2 6.2V12.8A4.6 4.6 0 1 1 8.8 12.8ZM11.1 6.5V11.5H12.9V6.5A.9.9 0 0 0 11.1 6.5Z",fillRule:"evenodd"}]], '0 0 24 24')
+const Ban = fillGlyph('XioxBan', [["path",{d:"M12 3.4A8.6 8.6 0 1 0 12 20.6A8.6 8.6 0 1 0 12 3.4ZM7.1 8.8L15.2 16.9A5.9 5.9 0 0 1 7.1 8.8ZM8.8 7.1A5.9 5.9 0 0 1 16.9 15.2Z",fillRule:"evenodd"}]], '0 0 24 24')
+
 const ICONS: Readonly<Record<IconName, Glyph>> = {
   all: All,
   tag: Tag,
@@ -490,6 +507,22 @@ const ICONS: Readonly<Record<IconName, Glyph>> = {
   paintbrush: Paintbrush,
   shirt: Shirt,
   scissors: Scissors,
+  bread: Bread,
+  grains: Grains,
+  cheese: Cheese,
+  egg: Egg,
+  energy: Energy,
+  dna: Dna,
+  science: Science,
+  run: Run,
+  male: Male,
+  female: Female,
+  nonbinary: Nonbinary,
+  keyboard: Keyboard,
+  barcode: Barcode,
+  sort: Sort,
+  temperature: Temperature,
+  ban: Ban,
 }
 
 const CHROME: Readonly<Record<ChromeGlyphName, Glyph>> = {

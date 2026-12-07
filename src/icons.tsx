@@ -1,7 +1,7 @@
 // Semantic icon layer (R6). A component asks `Icon` for a meaning such as `settings` or `delete`, and `IconProvider`
 // chooses which official 24px icon pack draws it (`NEOTOKYO_ICONS` by default, or an optional pack such as
 // `DREAMDIVER_ICONS` from `@acaprino/sigrid/icons-dreamdiver` or `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`). A new meaning
-// is added to `ICON_NAMES` and mapped in every official pack.
+// is added to `ICON_NAMES` and drawn in Sigrid's original packs. The built-in drawing covers missing upstream meanings.
 // The toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware chrome glyphs
 // (`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch with the active pack.
 import { NEOTOKYO_ICONS } from './internal/NeoTokyoIcons'
@@ -291,6 +291,22 @@ export const ICON_NAMES = [
   'paintbrush',
   'shirt',
   'scissors',
+  'bread',
+  'grains',
+  'cheese',
+  'egg',
+  'energy',
+  'dna',
+  'science',
+  'run',
+  'male',
+  'female',
+  'nonbinary',
+  'keyboard',
+  'barcode',
+  'sort',
+  'temperature',
+  'ban',
 ] as const
 export type IconName = (typeof ICON_NAMES)[number]
 

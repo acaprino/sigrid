@@ -30,7 +30,8 @@ This directory contains the canonical **technical specification sheet** for each
 Every pack satisfies the same structural, rendering, accessibility, and ADHD-readability invariants defined in [`src/internal/glyph.tsx`](../../src/internal/glyph.tsx), [`src/internal/icon-pack.tsx`](../../src/internal/icon-pack.tsx), and [`src/styles/theme.css`](../../src/styles/theme.css):
 
 ### 1. Coverage Contract
-- **239 semantic meanings** (`ICON_NAMES` in [`src/icons.tsx`](../../src/icons.tsx)), partitioned into **11 theme areas** (`ICON_CATEGORIES` in [`src/icon-categories.ts`](../../src/icon-categories.ts)): `navigation`, `actions`, `files`, `communication`, `time`, `finance`, `charts`, `development`, `media`, `security`, `lifestyle`.
+- **255 semantic meanings** (`ICON_NAMES` in [`src/icons.tsx`](../../src/icons.tsx)), partitioned into **11 theme areas** (`ICON_CATEGORIES` in [`src/icon-categories.ts`](../../src/icon-categories.ts)): `navigation`, `actions`, `files`, `communication`, `time`, `finance`, `charts`, `development`, `media`, `security`, `lifestyle`.
+- Upstream packs use their own drawings where their datasets supply a meaning. Other meanings use the built-in Neo-Tokyo drawing.
 - **18 internal chrome glyphs** (`CHROME_GLYPH_NAMES` in [`src/internal/icon-pack.tsx`](../../src/internal/icon-pack.tsx)): `arrowDown`, `arrowRight`, `arrowUp`, `check`, `chevronDown`, `chevronLeft`, `chevronRight`, `chevronUp`, `circle`, `emphasizedCheck`, `fileText`, `gripVertical`, `link`, `mail`, `maximize`, `refresh`, `search`, `textAlignLeft`.
 - Every glyph component is created via `svgGlyph()` or `fillGlyph()` so it registers with `isGlyph()` — `Button` uses `isGlyph()` to apply optical leading/trailing padding automatically.
 
@@ -92,14 +93,12 @@ These empirical rules come from full Chromium `getBBox()` + pixel-density audits
 4. **Copy shared-skeleton coordinates verbatim across state siblings:** Never redraw a sibling by eye. Lock exact base coordinates across `search`/`zoomIn`/`zoomOut` (same lens shape, center, radius, handle), `date`/`addDate`/`dateTime` (same frame, header, rings), `account`/`addUser`/`contacts`/`profile`/`verifiedUser` (all 4 secondary people icons share identical shifted primary head/shoulder coordinates), `show`/`hide` (identical outer eye contour), and 4-way directional sets (`chevron*`, `move*`) optically centered within `±0.3` units of `(12, 12)`.
 5. **Audit at `40px`, `16px`, and `14px` in both themes with Sigrid's real CSS:** Always inspect new glyphs with Sigrid's `theme.css` active (`vector-effect: non-scaling-stroke`, `stroke-width: 1.5`, `data-glyph-sharp`) — `14px` dense rows and dark surfaces expose stroke bloat, collapsed gaps, and hollow micro-dot fade-out that look invisible at `40px`.
 
-## Adding a New Semantic Icon Across All 9 Packs
+## Adding a New Semantic Icon
 
 Whenever a genuine missing function requires a new `IconName`:
 
 1. Search first (`npx --no sigrid-catalog --search-icons "<meaning>"`) to verify no existing meaning covers it.
-2. Add the name to `ICON_NAMES` in [`src/icons.tsx`](../../src/icons.tsx) and assign it to one of the 11 areas in [`src/icon-categories.ts`](../../src/icon-categories.ts) plus EN/IT search terms in [`bin/icon-search.mjs`](../../bin/icon-search.mjs).
-3. Author or extract the glyph for **all 9 packs**, following each pack's technical specification sheet in this folder:
-   - **Original packs** (`neotokyo` default, `dreamdiver`, `section9`, `xiox`): draw from scratch strictly obeying that pack's grid, angle/curve system, fill budget, and reference patterns.
-   - **Shadcn upstream packs** (`lucide`, `tabler`, `phosphor`, `hugeicons`, `remix`): extract verbatim geometry from the pinned upstream version documented in [component-provenance.md](../component-provenance.md) and [`THIRD_PARTY.md`](../../THIRD_PARTY.md).
-4. Visually inspect the new glyph across all 9 packs at `14px`, `16px`, `20px`, and `24px` in light and dark mode on the showcase (`npm run showcase` → `?view=icons`).
+2. Add the name to `ICON_NAMES` in [`src/icons.tsx`](../../src/icons.tsx) and assign it to one of the 11 areas in [`src/icon-categories.ts`](../../src/icon-categories.ts) plus EN/IT search terms in [`bin/icon-terms.mjs`](../../bin/icon-terms.mjs).
+3. Draw the glyph in the **four original packs** (`neotokyo` default, `dreamdiver`, `section9`, `xiox`). Follow each pack's grid, angle and curve rules, and fill budget.
+4. Visually inspect the new glyph in the four original packs at `14px`, `16px`, `20px`, and `24px` in light and dark mode on the showcase (`npm run showcase` → `?view=icons`). Verify that upstream packs resolve the name to the Neo-Tokyo drawing.
 5. Run verification: `npm run agents`, `npm run typecheck`, `npm run typecheck:test`, `npm run showcase:typecheck`, `npm run build`, `npm run test:unit`.

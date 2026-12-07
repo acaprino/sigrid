@@ -25,12 +25,13 @@ The register covers the source and Git history available from [`f09a717`](https:
 Sigrid ships nine official icon packs (zero runtime dependencies): `NEOTOKYO_ICONS` is the built-in default exported
 from `@acaprino/sigrid` (and re-exported from `@acaprino/sigrid/icons-neotokyo`), and eight optional subpath entries
 supply additional packs for `IconProvider` with zero bundle cost for apps staying on `NEOTOKYO_ICONS`. Each pack maps
-all 239 semantic `IconName` meanings and all 18 `ChromeGlyphName` drawings. Technical specification sheets and
-authoring guidelines for every pack live in [docs/icons/README.md](icons/README.md).
+all 255 semantic `IconName` meanings and all 18 `ChromeGlyphName` drawings. The five upstream datasets supply native
+drawings for 239 meanings. Other meanings use the built-in Neo-Tokyo drawings. Technical specification sheets and
+authoring guidelines live in [docs/icons/README.md](icons/README.md).
 
 #### Sigrid original packs
 
-Four packs are original Sigrid artwork created specifically for the toolkit (244 original 24px vector drawings each,
+Four packs are original Sigrid artwork created specifically for the toolkit (260 original 24px vector drawings each,
 with no third-party assets or licences):
 
 - `@acaprino/sigrid` / [`@acaprino/sigrid/icons-neotokyo`](../src/icons-neotokyo.ts) (`NEOTOKYO_ICONS`, Neo-Tokyo, built-in default) — architectural chamfered outline drawings with rounded stroke terminals.

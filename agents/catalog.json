@@ -240,7 +240,23 @@
   "wrench",
   "paintbrush",
   "shirt",
-  "scissors"
+  "scissors",
+  "bread",
+  "grains",
+  "cheese",
+  "egg",
+  "energy",
+  "dna",
+  "science",
+  "run",
+  "male",
+  "female",
+  "nonbinary",
+  "keyboard",
+  "barcode",
+  "sort",
+  "temperature",
+  "ban"
  ],
  "iconPacks": [
   {
@@ -547,7 +563,23 @@
   "wrench": "actions",
   "paintbrush": "actions",
   "shirt": "lifestyle",
-  "scissors": "actions"
+  "scissors": "actions",
+  "bread": "lifestyle",
+  "grains": "lifestyle",
+  "cheese": "lifestyle",
+  "egg": "lifestyle",
+  "energy": "lifestyle",
+  "dna": "lifestyle",
+  "science": "development",
+  "run": "lifestyle",
+  "male": "communication",
+  "female": "communication",
+  "nonbinary": "communication",
+  "keyboard": "development",
+  "barcode": "finance",
+  "sort": "actions",
+  "temperature": "development",
+  "ban": "security"
  },
  "iconCategoryMeta": {
   "navigation": {
@@ -1154,7 +1186,7 @@
     },
     {
      "file": "src/icons.tsx",
-     "about": "Semantic icon layer (R6). A component asks `Icon` for a meaning such as `settings` or `delete`, and `IconProvider`\nchooses which official 24px icon pack draws it (`NEOTOKYO_ICONS` by default, or an optional pack such as\n`DREAMDIVER_ICONS` from `@acaprino/sigrid/icons-dreamdiver` or `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`). A new meaning\nis added to `ICON_NAMES` and mapped in every official pack.\nThe toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware chrome glyphs\n(`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch with the active pack.",
+     "about": "Semantic icon layer (R6). A component asks `Icon` for a meaning such as `settings` or `delete`, and `IconProvider`\nchooses which official 24px icon pack draws it (`NEOTOKYO_ICONS` by default, or an optional pack such as\n`DREAMDIVER_ICONS` from `@acaprino/sigrid/icons-dreamdiver` or `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`). A new meaning\nis added to `ICON_NAMES` and drawn in Sigrid's original packs. The built-in drawing covers missing upstream meanings.\nThe toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware chrome glyphs\n(`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch with the active pack.",
      "functions": [
       {
        "name": "useIconPack",
@@ -1418,7 +1450,7 @@
         },
         {
          "name": "icons",
-         "type": "Readonly<Record<\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"fileTex…",
+         "type": "Readonly<Record<\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | …",
          "required": true,
          "doc": "Semantic drawings keyed by every `IconName`."
         },
@@ -2533,7 +2565,7 @@
     },
     {
      "file": "src/internal/NeoTokyoIcons/index.tsx",
-     "about": "Sigrid built-in default original ultra-clean editorial icon pack (slender 1.3px strokes, restrained curves and subtle 45-degree chamfers).\nOriginal Sigrid artwork (239 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies or third-party assets).\nExported from `@acaprino/sigrid` as the built-in default (and re-exported from `@acaprino/sigrid/icons-neotokyo`).",
+     "about": "Sigrid built-in default original ultra-clean editorial icon pack (slender 1.3px strokes, restrained curves and subtle 45-degree chamfers).\nOriginal Sigrid artwork (255 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies or third-party assets).\nExported from `@acaprino/sigrid` as the built-in default (and re-exported from `@acaprino/sigrid/icons-neotokyo`).",
      "also": [
       "NEOTOKYO_ICONS"
      ]
@@ -4251,7 +4283,7 @@
     },
     {
      "file": "src/icons.tsx",
-     "about": "Semantic icon layer (R6). A component asks `Icon` for a meaning such as `settings` or `delete`, and `IconProvider`\nchooses which official 24px icon pack draws it (`NEOTOKYO_ICONS` by default, or an optional pack such as\n`DREAMDIVER_ICONS` from `@acaprino/sigrid/icons-dreamdiver` or `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`). A new meaning\nis added to `ICON_NAMES` and mapped in every official pack.\nThe toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware chrome glyphs\n(`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch with the active pack.",
+     "about": "Semantic icon layer (R6). A component asks `Icon` for a meaning such as `settings` or `delete`, and `IconProvider`\nchooses which official 24px icon pack draws it (`NEOTOKYO_ICONS` by default, or an optional pack such as\n`DREAMDIVER_ICONS` from `@acaprino/sigrid/icons-dreamdiver` or `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`). A new meaning\nis added to `ICON_NAMES` and drawn in Sigrid's original packs. The built-in drawing covers missing upstream meanings.\nThe toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware chrome glyphs\n(`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch with the active pack.",
      "components": [
       {
        "name": "Icon",
@@ -4259,7 +4291,7 @@
        "props": [
         {
          "name": "name",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"fileText\" | \"mail\" | \"r…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
          "required": true
         },
         {
@@ -5809,7 +5841,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"fileText\" | \"mail\" | \"r…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
          "doc": "One of Sigrid's icons, drawn in the box while the picture loads and when it fails. Without it the box is empty, at the same size."
         },
         {
@@ -8129,7 +8161,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"fileText\" | \"mail\" | \"r…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
          "doc": "Its icon, by one of Sigrid's names; without one the row keeps the empty slot (R6)."
         },
         {
@@ -8166,7 +8198,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"fileText\" | \"mail\" | \"r…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
          "doc": "Its icon, by one of Sigrid's names; without one the row keeps the empty slot (R6)."
         },
         {
@@ -8221,7 +8253,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"fileText\" | \"mail\" | \"r…"
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…"
         },
         {
          "name": "disabled",
@@ -10431,7 +10463,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"fileText\" | \"mail\" | \"r…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
          "required": true,
          "doc": "Icon name from Sigrid's icon set (`delete`, `archive`, `check`…)."
         },
@@ -10830,7 +10862,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"fileText\" | \"mail\" | \"r…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
          "doc": "The icon before the title: one of Sigrid's names. `key` by default."
         },
         {
@@ -11570,7 +11602,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"fileText\" | \"mail\" | \"r…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
          "doc": "An icon that tells what kind of request it is; none for most."
         }
        ]
@@ -12591,7 +12623,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"fileText\" | \"mail\" | \"r…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
          "doc": "Optional Sigrid icon before the label."
         },
         {
@@ -14716,7 +14748,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"fileText\" | \"mail\" | \"r…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
          "doc": "One of Sigrid's icons, drawn while the logo loads, or in its place."
         }
        ]
@@ -15427,7 +15459,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"fileText\" | \"mail\" | \"r…"
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…"
         },
         {
          "name": "items",
@@ -16417,7 +16449,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"fileText\" | \"mail\" | \"r…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
          "doc": "An icon before the name, by one of Sigrid's names, when it tells what the command does."
         }
        ]
@@ -18793,12 +18825,12 @@
         },
         {
          "name": "leftIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"fileText\" | \"mail\" | \"r…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
          "doc": "The icons of the two buttons. Default the two arrows."
         },
         {
          "name": "rightIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"fileText\" | \"mail\" | \"r…"
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…"
         },
         {
          "name": "layout",
@@ -19207,12 +19239,12 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"fileText\" | \"mail\" | \"r…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
          "doc": "A meaning of Sigrid's icons (`folder`, `file`…); a name Sigrid does not draw is an empty slot. In a tree where some rows have one, a row without keeps an empty slot (R6)."
         },
         {
          "name": "openIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"fileText\" | \"mail\" | \"r…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
          "doc": "The icon of a branch while it is open (`folderOpen` for a `folder`). Absent: `icon`, open or closed."
         },
         {
@@ -20138,7 +20170,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"fileText\" | \"mail\" | \"r…"
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…"
         },
         {
          "name": "size",
@@ -20777,7 +20809,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"fileText\" | \"mail\" | \"r…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
          "doc": "One of Sigrid's icons before the name."
         },
         {
@@ -20827,7 +20859,7 @@
         },
         {
          "name": "actionIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"fileText\" | \"mail\" | \"r…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
          "doc": "The icon of that button, one of Sigrid's. Default `play`."
         },
         {
@@ -21551,7 +21583,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"fileText\" | \"mail\" | \"r…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
          "doc": "In place of the panel's `params` (`DockTabParams`)."
         },
         {
@@ -21625,7 +21657,7 @@
        "fields": [
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"fileText\" | \"mail\" | \"r…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
          "doc": "An icon before the title."
         },
         {
@@ -23053,7 +23085,7 @@
    "files": [
     {
      "file": "src/internal/DreamdiverIcons/index.tsx",
-     "about": "Sigrid original icon pack with cyber-editorial industrial minimalism (1.4px miter strokes with one solid geometric focal core).\nOriginal Sigrid artwork (239 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-dreamdiver` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.",
+     "about": "Sigrid original icon pack with cyber-editorial industrial minimalism (1.4px miter strokes with one solid geometric focal core).\nOriginal Sigrid artwork (255 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-dreamdiver` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.",
      "also": [
       "DREAMDIVER_ICONS"
      ]
@@ -23065,7 +23097,7 @@
    "files": [
     {
      "file": "src/internal/NeoTokyoIcons/index.tsx",
-     "about": "Sigrid built-in default original ultra-clean editorial icon pack (slender 1.3px strokes, restrained curves and subtle 45-degree chamfers).\nOriginal Sigrid artwork (239 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies or third-party assets).\nExported from `@acaprino/sigrid` as the built-in default (and re-exported from `@acaprino/sigrid/icons-neotokyo`).",
+     "about": "Sigrid built-in default original ultra-clean editorial icon pack (slender 1.3px strokes, restrained curves and subtle 45-degree chamfers).\nOriginal Sigrid artwork (255 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies or third-party assets).\nExported from `@acaprino/sigrid` as the built-in default (and re-exported from `@acaprino/sigrid/icons-neotokyo`).",
      "also": [
       "NEOTOKYO_ICONS"
      ]
@@ -23077,7 +23109,7 @@
    "files": [
     {
      "file": "src/internal/Section9Icons/index.tsx",
-     "about": "Sigrid original Ghost in the Shell / industrial HUD icon pack (uniform 1.5px miter strokes, 45-degree chamfers and functional breathing gaps).\nOriginal Sigrid artwork (239 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-section9` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.",
+     "about": "Sigrid original Ghost in the Shell / industrial HUD icon pack (uniform 1.5px miter strokes, 45-degree chamfers and functional breathing gaps).\nOriginal Sigrid artwork (255 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-section9` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.",
      "also": [
       "SECTION9_ICONS"
      ]
@@ -23089,7 +23121,7 @@
    "files": [
     {
      "file": "src/internal/XioxIcons/index.tsx",
-     "about": "Sigrid original solid carved icon pack (filled silhouettes with crisp evenodd negative-space cutouts for high-contrast ADHD legibility).\nOriginal Sigrid artwork (239 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-xiox` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.",
+     "about": "Sigrid original solid carved icon pack (filled silhouettes with crisp evenodd negative-space cutouts for high-contrast ADHD legibility).\nOriginal Sigrid artwork (255 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-xiox` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.",
      "also": [
       "XIOX_ICONS"
      ]

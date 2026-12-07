@@ -1,5 +1,5 @@
 // Sigrid built-in default original ultra-clean editorial icon pack (slender 1.3px strokes, restrained curves and subtle 45-degree chamfers).
-// Original Sigrid artwork (239 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies or third-party assets).
+// Original Sigrid artwork (255 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies or third-party assets).
 // Exported from `@acaprino/sigrid` as the built-in default (and re-exported from `@acaprino/sigrid/icons-neotokyo`).
 import { svgGlyph, type Glyph } from '../glyph'
 import type { ChromeGlyphName, IconPack } from '../icon-pack'
@@ -250,6 +250,23 @@ const Paintbrush = svgGlyph('NeoTokyoPaintbrush', [["path","M10.8 11.2L17.8 4.8Q
 const Shirt = svgGlyph('NeoTokyoShirt', [["path","M15 5.2L19.4 7Q20.4 7.4 20 8.6L18.8 11.4Q18.4 12.2 17.4 11.8L16.4 11.4V17.8Q16.4 19.4 14.8 19.4H9.2Q7.6 19.4 7.6 17.8V11.4L6.6 11.8Q5.6 12.2 5.2 11.4L4 8.6Q3.6 7.4 4.6 7L9 5.2Q12 8.4 15 5.2Z"]], { stroke: 1.3 })
 const Scissors = svgGlyph('NeoTokyoScissors', [["circle",{cx:7,cy:7.4,r:2.6}],["circle",{cx:7,cy:16.6,r:2.6}],["path","M9.1 9L19.6 16.8M9.1 15L19.6 7.2"]], { stroke: 1.3 })
 
+const Bread = svgGlyph('NeoTokyoBread', [["path","M7.2 19.8H16.8Q18.6 19.8 18.6 18V11.6Q20.5 10.6 20.5 8.6C20.5 5.9 16.8 4.2 12 4.2S3.5 5.9 3.5 8.6Q3.5 10.6 5.4 11.6V18Q5.4 19.8 7.2 19.8Z"],["path","M8.6 10.6L10.8 8.4M12.6 11.8L15 9.4"]], { stroke: 1.3 })
+const Grains = svgGlyph('NeoTokyoGrains', [["path","M12 20.8V17.4M12 17.4C8.2 17.4 6.5 15.2 6.2 12.2Q7.7 12.2 9.1 12.9C7.4 11.6 6.6 9.5 7.1 7.1Q8.6 7.3 9.9 8.4Q9.6 5.1 12 3.2Q14.4 5.1 14.1 8.4Q15.4 7.3 16.9 7.1C17.4 9.5 16.6 11.6 14.9 12.9Q16.3 12.2 17.8 12.2C17.5 15.2 15.8 17.4 12 17.4Z"],["path","M9.9 8.4L12 10.6L14.1 8.4M9.1 12.9L12 14.9L14.9 12.9"]], { stroke: 1.3 })
+const Cheese = svgGlyph('NeoTokyoCheese', [["path","M4 13L15.5 4.5Q19 5.5 20.5 8.5V18Q20.5 19.5 19 19.5H5.5Q4 19.5 4 18ZM4 13H20.5"],["circle",{cx:11,cy:16.2,r:0.6,fill:"currentColor"}],["path","M15.2 8.4L16.3 9.2"]], { stroke: 1.3 })
+const Egg = svgGlyph('NeoTokyoEgg', [["path","M19.2 14.3C19.2 18.1 16.3 20.6 12 20.6S4.8 18.1 4.8 14.3C4.8 10.7 8.3 3.4 12 3.4S19.2 10.7 19.2 14.3Z"]], { stroke: 1.3 })
+const Energy = svgGlyph('NeoTokyoEnergy', [["path","M13.9 3.8L5.4 12.9Q5 13.4 5.7 13.4H11L9.8 20Q9.7 20.7 10.2 20.2L18.6 11.1Q19 10.6 18.3 10.6H13L14.2 4Q14.3 3.3 13.9 3.8Z"]], { stroke: 1.3 })
+const Dna = svgGlyph('NeoTokyoDna', [["path","M6.6 3.5C6.6 8.5 8.5 10 12 12S17.4 15.5 17.4 20.5M17.4 3.5C17.4 8.5 15.5 10 12 12S6.6 15.5 6.6 20.5M7.2 7H16.8M7.2 17H16.8"]], { stroke: 1.3 })
+const Science = svgGlyph('NeoTokyoScience', [["path","M8.4 3.8H15.6M9.6 3.8V10L4.7 17.3Q3.2 20.2 6.6 20.2H17.4Q20.8 20.2 19.3 17.3L14.4 10V3.8M6.6 14.6H17.4"]], { stroke: 1.3 })
+const Run = svgGlyph('NeoTokyoRun', [["circle",{cx:15.5,cy:5.7,r:2.1}],["path","M4.6 11.6L8.7 8.6L12.8 9.5L16.5 12.3L19.6 11.8M12.8 9.5L10.6 14L15.2 16.4L16.6 20.3M10.6 14L7.8 18.5L4 19.7"]], { stroke: 1.3 })
+const Male = svgGlyph('NeoTokyoMale', [["circle",{cx:9,cy:15,r:5}],["path","M12.6 11.4L19.6 4.4M14.4 4.4H19.6V9.6"]], { stroke: 1.3 })
+const Female = svgGlyph('NeoTokyoFemale', [["circle",{cx:12,cy:8.6,r:5}],["path","M12 13.6V20.6M8.8 17.4H15.2"]], { stroke: 1.3 })
+const Nonbinary = svgGlyph('NeoTokyoNonbinary', [["circle",{cx:12,cy:15.4,r:5}],["path","M12 10.4V3.4M8.7 4.7L15.3 8.5M8.7 8.5L15.3 4.7"]], { stroke: 1.3 })
+const Keyboard = svgGlyph('NeoTokyoKeyboard', [["rect",{x:3.3,y:6.4,width:17.4,height:11.2,rx:1.8}],["path","M7.5 10.3H8M11.8 10.3H12.2M16 10.3H16.5M8 14.2H16"]], { stroke: 1.3 })
+const Barcode = svgGlyph('NeoTokyoBarcode', [["path","M3.3 8.3V6Q3.3 4.7 4.6 4.7H6.9M17.1 4.7H19.4Q20.7 4.7 20.7 6V8.3M20.7 15.7V18Q20.7 19.3 19.4 19.3H17.1M6.9 19.3H4.6Q3.3 19.3 3.3 18V15.7"],["path","M7.5 8.6V15.4M12 8.6V15.4M16.5 8.6V15.4"]], { stroke: 1.3 })
+const Sort = svgGlyph('NeoTokyoSort', [["path","M4 6.4H12.8M4 10.4H10.6M4 14.4H8.4M16.5 6.4V18.6M13.2 15.4L15.8 18Q16.5 18.7 17.2 18L19.8 15.4"]], { stroke: 1.3 })
+const Temperature = svgGlyph('NeoTokyoTemperature', [["path","M9.5 13.3V6A2.5 2.5 0 0 1 14.5 6V13.3A4 4 0 1 1 9.5 13.3Z"],["path","M12 10V16.8"],["circle",{cx:12,cy:17,r:0.65,fill:"currentColor"}]], { stroke: 1.3 })
+const Ban = svgGlyph('NeoTokyoBan', [["circle",{cx:12,cy:12,r:8.3}],["path","M6.1 6.1L17.9 17.9"]], { stroke: 1.3 })
+
 const ICONS: Readonly<Record<IconName, Glyph>> = {
   all: All,
   tag: Tag,
@@ -490,6 +507,22 @@ const ICONS: Readonly<Record<IconName, Glyph>> = {
   paintbrush: Paintbrush,
   shirt: Shirt,
   scissors: Scissors,
+  bread: Bread,
+  grains: Grains,
+  cheese: Cheese,
+  egg: Egg,
+  energy: Energy,
+  dna: Dna,
+  science: Science,
+  run: Run,
+  male: Male,
+  female: Female,
+  nonbinary: Nonbinary,
+  keyboard: Keyboard,
+  barcode: Barcode,
+  sort: Sort,
+  temperature: Temperature,
+  ban: Ban,
 }
 
 const CHROME: Readonly<Record<ChromeGlyphName, Glyph>> = {
