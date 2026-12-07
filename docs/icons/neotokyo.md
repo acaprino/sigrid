@@ -34,8 +34,8 @@ Default icon pack of `@acaprino/sigrid`. Sigrid's ultra-clean architectural edit
 - **Quadratic-apex chevrons & arrows:** `back`, `chevron`, `chevronDown`, `chevronUp`, `moveUp`/`Down`/`Left`/`Right`, and `check` all soften their 90° turning point with a tight `Q` curve (`L13.7 11 Q14.7 12 13.7 13 L10 16.7`), creating a signature watchmaker smoothness distinct from Lucide's sharp-angle mitered `round` joins.
 - **Single top-right architectural chamfer on rectangular sheets/frames:** `terminal` (`M5.5 4.5 H17.5 L20.5 7.5 V17.5...`), `file`, `fileText`, `copy`, `calculator`, `image`, `save` keep three rounded corners (`rx ≈ 1.8`) and slice one `45°` diagonal top-right.
 - **Tiny precision indicator dots (`r = 0.5..0.6`):** `alert`, `info`, `help`, `lock`, `colors`, `gateway`, `calculator`, `print`, `labels`, `tag`, `ai` use tiny filled pinholes (`r: 0.5` or `0.6`) as jewel-like focal marks without adding heavy visual mass.
-- **Compact `7..17` atomic operators:** `plus` (`M7 12 H17 M12 7 V17`), `minus` (`M7 12 H17`), and `close` (`7.4..16.6`) stay optically restrained so toolbar actions never shout over labels.
-- **Balanced circular `settings` & `search`:** `settings` uses a pure dial (`r = 7`), four delicate cardinal ticks (`2.2` units), and an inner center ring (`r = 2.5`) — inspired by a mechanical watch crown rather than a heavy jagged gear.
+- **Compact atomic operators:** `plus` (`5.8..18.2`), `close` (`6.2..17.8`), and `minus` (`7..17`) stay optically restrained so toolbar actions never shout over labels.
+- **Balanced circular `settings` & `search`:** `settings` uses a pure dial (`r = 6.8`), four delicate cardinal ticks (`2.2` units inside `3..21`), and an inner center ring (`r = 2.5`) — inspired by a mechanical watch crown rather than a heavy jagged gear.
 
 ## 4. Construction & Extension Guidelines
 
@@ -82,10 +82,10 @@ const FolderOpen = svgGlyph('NeoTokyoFolderOpen', [
   ['path', 'M6.9 11H20.5L18.1 18.1Q17.6 19.5 16.2 19.5H5.4Q3.5 19.5 3.5 17.5Z'],
 ], { stroke: 1.3 })
 
-// Watch-crown precision dial + delicate cardinal ticks
+// Watch-crown precision dial + delicate cardinal ticks (strictly inside 3..21)
 const Settings = svgGlyph('NeoTokyoSettings', [
-  ['circle', { cx: 12, cy: 12, r: 7 }],
-  ['path', 'M12 2.8V5M12 19V21.2M2.8 12H5M19 12H21.2'],
+  ['circle', { cx: 12, cy: 12, r: 6.8 }],
+  ['path', 'M12 3V5.2M12 18.8V21M3 12H5.2M18.8 12H21'],
   ['circle', { cx: 12, cy: 12, r: 2.5 }],
 ], { stroke: 1.3 })
 
@@ -112,3 +112,13 @@ const Check = svgGlyph('NeoTokyoCheck', [
 - [ ] Tested at both `iconStroke: 1.3` and default `1.5` across `14px`, `16px`, `20px`, and `24px` (light & dark).
 - [ ] Shared-skeleton state pairs reuse exact base paths; RTL-mirrored icons read cleanly in LTR.
 - [ ] `npm run typecheck`, `npm run test:unit`, `npm run agents`, and `npm run build` pass.
+
+## 8. Refinement Lessons (For Future Expansion)
+
+Concrete craft rules learned from full `14px`/`16px`/`40px` visual and geometric audits of all 170 `Neo-Tokyo` glyphs:
+
+1. **Account for inherited stroke on pinhole dots:** Because `Neo-Tokyo` does not pass `solidFillNoStroke: true`, every `<circle r={R} fill="currentColor" />` also receives Sigrid's `1.5px` stroke, rendering at an apparent diameter of `2R + 1.5`. Cap interior/bullseye pinhole dots at **`r = 0.5–0.7`** (`r = 1.1` in `target` balloons into a heavy `3.7px` blob; `r ≤ 0.9` is reserved for standalone `gripVertical` dots). Conversely, always include `fill: 'currentColor'` on micro-dots (`more`, `bulletList`, `r = 0.55–0.65`) — hollow stroked `r = 0.7` circles fade out at `14px`.
+2. **Use full-height pane dividers and explicit window titlebars:** A floating partial dash inside a box (`split`) reads as a power switch or capital "I" at `14px` — run pane dividers edge-to-edge (`5.5..18.5`). Give `windowMaximize` and `windowRestore` a quiet horizontal titlebar rule so they never collide with `stop`.
+3. **Leverage the single top-right chamfer to separate look-alike shapes:** Two bare rounded vertical pills (`column`) look identical to `pause` at `14px`. Giving `column` Neo-Tokyo's discreet `45°` top-right chamfer plus a horizontal header rule distinguishes layout cards immediately while keeping `pause` pure rounded bars. Keep `file` blank (folded corner only) vs `fileText` (3 lines), and step `all`'s line lengths (`19.5, 17.5, 15.5`) vs `bulletList`'s uniform pinhole-bulleted rows.
+4. **Open parallel channel pitch (`≥ 3.2` units) on multi-leg shapes:** Slender rounded outlines still blur together at `14px` when 4 concentric legs pack inside `8` units (`attach` paperclip, `bank` 4 pillars). Space `attach` legs `≥ 3.2` units apart (`x: 6.8..17.4`) and use 3 airy pillars in `bank` (`5.2`-unit pitch).
+5. **Lock shared skeletons & watch `3..21` safe-box overhangs:** Keep `search`/`zoomIn`/`zoomOut` on the exact `(10.5, 10.5, r = 6.1)` lens + `(15, 15)→(20, 20)` handle, and `addUser`/`contacts`/`profile`/`verifiedUser` on the exact `(10, 7.2, r = 3.1)` primary head + `x = 4.2` shoulder start. Check ticks and cloud puffs (`settings`, `tip`, `offline`) via `getBBox()` so nothing crosses `3..21`. Use Neo-Tokyo's `Q`-softened checkmark inside `security` rather than an ambiguous vertical bar.

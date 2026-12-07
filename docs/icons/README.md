@@ -11,9 +11,9 @@ This directory contains the canonical **technical specification sheet** for each
 | Pack | ID | Import | Model | Grid / ViewBox | Native Stroke / Cap / Join | DOM Markers | Bundle Size | Spec Sheet |
 |---|---|---|---|---|---|---|---|---|
 | **Neo-Tokyo** *(default)* | `neotokyo` | `NEOTOKYO_ICONS` (`@acaprino/sigrid` or `/icons-neotokyo`) | Slender rounded editorial outline + subtle chamfer | `24×24` (`3..21`) | `1.3` native (`1.5` theme) · `round` / `round` | `data-glyph=""` | Built-in (`36.7 KB`) | [neotokyo.md](neotokyo.md) |
-| **Dreamdiver** | `dreamdiver` | `DREAMDIVER_ICONS` (`@acaprino/sigrid/icons-dreamdiver`) | Sharp miter outline + 1 solid focal core | `24×24` (`2.5..21.5`) | `1.4` native (`1.5` theme) · `butt` / `miter` (3) | `data-glyph=""` + `data-glyph-sharp=""` | `41.6 KB` | [dreamdiver.md](dreamdiver.md) |
+| **Dreamdiver** | `dreamdiver` | `DREAMDIVER_ICONS` (`@acaprino/sigrid/icons-dreamdiver`) | Sharp miter outline + 1 solid focal core | `24×24` (`2.5..21.5`) | `1.4` native (`1.5` theme) · `butt` / `miter` (3) | `data-glyph=""` + `data-glyph-sharp=""` | `43.1 KB` | [dreamdiver.md](dreamdiver.md) |
 | **Section 9** | `section9` | `SECTION9_ICONS` (`@acaprino/sigrid/icons-section9`) | Pure sharp HUD outline + 45° chamfers & gaps | `24×24` (`2.5..21.5`) | `1.5` native · `butt` / `miter` (3) | `data-glyph=""` + `data-glyph-sharp=""` | `33.3 KB` | [section9.md](section9.md) |
-| **Xiox** | `xiox` | `XIOX_ICONS` (`@acaprino/sigrid/icons-xiox`) | Solid silhouette + `evenodd` negative-space cuts | `24×24` (`3..21`) | Filled (`fill="currentColor"`, `stroke="none"`) | `data-glyph="fill"` | `39.8 KB` | [xiox.md](xiox.md) |
+| **Xiox** | `xiox` | `XIOX_ICONS` (`@acaprino/sigrid/icons-xiox`) | Solid silhouette + `evenodd` negative-space cuts | `24×24` (`3..21`) | Filled (`fill="currentColor"`, `stroke="none"`) | `data-glyph="fill"` | `39.4 KB` | [xiox.md](xiox.md) |
 
 ### Shadcn-Aligned Upstream Packs
 
@@ -76,6 +76,20 @@ Icons that represent states or paired directions of the **same concept** MUST re
 | Visibility & audio | `show` / `hide`, `volume` / `mute` |
 | Tags & files | `tag` / `labels`, `file` / `fileText` |
 | Trends & reactions | `trendUp` / `trendDown`, `thumbUp` / `thumbDown` |
+
+## Cross-Pack Visual Audit Lessons (14px Legibility & Expansion Rules)
+
+These empirical rules come from full Chromium `getBBox()` + pixel-density audits and `40px`/`16px`/`14px` light/dark contact-sheet inspections across all 4 original packs (680 glyphs). Apply them whenever adding or revising icons:
+
+1. **Verify real `getBBox()` in Chromium — never trust endpoint math alone:** SVG elliptical arcs (`A rx ry`) silently auto-scale their radius whenever the chord length exceeds `2r`, and curved cloud puffs / domes / signal waves often bulge `0.2–1.5` units past their endpoints (`offline`, `service`, `gateway`, `bug`). Always measure the rendered SVG bounding box against each pack's safe box (`2.5..21.5` for `Dreamdiver`/`Section 9`, `3..21` for `Neo-Tokyo`/`Xiox`).
+2. **Differentiate near-synonym pairs by outer structure, not fragile micro-details:** At `14px` on 100% DPI screens, subtle inner tweaks vanish. Every pack must keep these four pairs unmistakably distinct:
+   - `file` (blank sheet + folded corner only) vs `fileText` (3 horizontal text lines).
+   - `column` (cards with explicit header bars or carved card windows) vs `pause` (bare vertical bars).
+   - `windowMaximize` (window frame with explicit titlebar separator or heavier solid header) vs `stop` (bare square).
+   - `all` (stepped/varied line lengths) vs `bulletList` (uniform lines with distinct bullet markers).
+3. **Prefer 3 generous bars/pillars over 4 cramped ones:** Parallel shapes (`attach` paperclip legs, `bank` pillars, `cutlery` fork prongs, `animations` filmstrip tracks) blur into solid mud at `14px` when pitch drops below `2.6–3.2` units in stroke packs or when negative channels drop below `1.6–2.0` units in fill packs. Use 3 columns in `bank` (`5.2–5.5` unit pitch) and open paperclip leg channels (`≥ 3.2` units in stroke packs, `≥ 2.0` units in `Xiox`).
+4. **Copy shared-skeleton coordinates verbatim across state siblings:** Never redraw a sibling by eye. Lock exact base coordinates across `search`/`zoomIn`/`zoomOut` (same lens shape, center, radius, handle), `date`/`addDate`/`dateTime` (same frame, header, rings), `account`/`addUser`/`contacts`/`profile`/`verifiedUser` (all 4 secondary people icons share identical shifted primary head/shoulder coordinates), `show`/`hide` (identical outer eye contour), and 4-way directional sets (`chevron*`, `move*`) optically centered within `±0.3` units of `(12, 12)`.
+5. **Audit at `40px`, `16px`, and `14px` in both themes with Sigrid's real CSS:** Always inspect new glyphs with Sigrid's `theme.css` active (`vector-effect: non-scaling-stroke`, `stroke-width: 1.5`, `data-glyph-sharp`) — `14px` dense rows and dark surfaces expose stroke bloat, collapsed gaps, and hollow micro-dot fade-out that look invisible at `40px`.
 
 ## Adding a New Semantic Icon Across All 9 Packs
 
