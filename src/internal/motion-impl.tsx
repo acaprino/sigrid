@@ -42,7 +42,7 @@ import { animate, hover, press } from 'motion'
 import { animate as animateStyle } from 'motion/mini'
 import { AnimatePresence, LazyMotion, MotionConfig, domMax, m, useIsPresent, type HTMLMotionProps } from 'motion/react'
 
-import { MOTION_SPRING, motionCurve, motionMs, moveMs, moves, type MotionKind } from './motion'
+import { FLUENT_BY_KIND, MOTION_SPRING, motionCurve, motionMs, moveMs, moves, type MotionKind } from './motion'
 import { MOTION_SCALE, MOTION_TIMES, MOTION_TRAVEL, springEasing, type MovementName } from './motion-registry'
 
 export { m }
@@ -59,12 +59,12 @@ export const FLUENT_DURATIONS = { faster: MOTION_TIMES.faster, fast: MOTION_TIME
  * 0..1: nothing overshoots.
  */
 export const FLUENT_CURVES = {
-  /** What enters: fast at first, then it settles. */
-  decelerateMid: [0, 0, 0, 1],
-  /** What leaves: it gathers speed and is gone. */
-  accelerateMin: [0.8, 0, 0.78, 1],
-  /** What moves from one place to another on the page: a gentle start and a gentle end. */
-  easyEase: [0.33, 0, 0.67, 1],
+  /** What enters: crisp exponential deceleration into place. */
+  decelerateMid: FLUENT_BY_KIND.enter,
+  /** What leaves: swift decisive exit with no dragging tail. */
+  accelerateMin: FLUENT_BY_KIND.leave,
+  /** What moves from one place to another on the page: fast response with silky settle. */
+  easyEase: FLUENT_BY_KIND.move,
 } as const
 
 /**

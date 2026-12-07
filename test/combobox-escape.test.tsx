@@ -95,7 +95,7 @@ const SAME_IN_ITALIAN = new Set([
   'keys.ctrl', 'keys.cmd', 'keys.alt', 'keys.escape', 'keys.backspace', 'keys.tab',
   'kinds.file', 'kinds.email', 'kinds.link', 'attachments.link', 'viewer.zoom', 'mail.cc',
   'contact.email', 'auth.email', 'auth.password', 'chat.toolInput', 'chat.toolOutput', 'schedule.agenda',
-  'colors.names.#c64fb5', 'motionChoice.presets.premium.name',
+  'colors.names.#c64fb5',
   'motionChoice.ease.options.ease', 'motionChoice.ease.options.ease-in', 'motionChoice.ease.options.ease-out', 'motionChoice.ease.options.ease-in-out',
 ])
 

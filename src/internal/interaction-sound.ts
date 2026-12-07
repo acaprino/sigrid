@@ -2,7 +2,7 @@
 // first playback when enabled, silent in background tabs, under prefers-reduced-motion (unless overridden), and in SSR.
 import { useEffect, useRef } from 'react'
 import { useInteractionEvents, type InteractionEvent, type InteractionKind } from './interaction'
-import { isInteractionSoundName, recordedSoundName, SOUND_RECIPES, type InteractionSoundName } from './interaction-sound-bank'
+import { isInteractionSoundName, recordedSoundName, SOUND_RECIPES, type InteractionSoundName, type SoundRecipe } from './interaction-sound-bank'
 import { playSoundSample, preloadSoundSamples, SOUND_LATE_MS, whenContextRuns } from './interaction-sound-samples'
 
 /** Semantic UI events that can be assigned a sound. Each also names its default sound. */
@@ -91,30 +91,119 @@ function getDefaultContext(): AudioContext | null {
   }
 }
 
+const noiseBuffers = new WeakMap<AudioContext, AudioBuffer>()
+const masterFilters = new WeakMap<AudioContext, BiquadFilterNode>()
+
+/** Single cached acoustic lowpass shelf per AudioContext to prevent per-cue node churn on destination. */
+function getMasterOutput(ctx: AudioContext, now: number, maxHz: number): AudioNode {
+  if (typeof ctx.createBiquadFilter !== 'function') return ctx.destination
+  const existing = masterFilters.get(ctx)
+  if (existing) return existing
+  const filter = ctx.createBiquadFilter()
+  filter.type = 'lowpass'
+  filter.frequency.setValueAtTime(Math.min(7600, maxHz), now)
+  filter.Q.setValueAtTime(0.65, now)
+  filter.connect(ctx.destination)
+  masterFilters.set(ctx, filter)
+  return filter
+}
+
+/** Deterministic short pink-tinted impulse buffer, cached once per AudioContext for mechanical micro-transients. */
+function getNoiseBuffer(ctx: AudioContext): AudioBuffer | null {
+  if (typeof ctx.createBuffer !== 'function' || typeof ctx.createBufferSource !== 'function') return null
+  const existing = noiseBuffers.get(ctx)
+  if (existing) return existing
+  const rate = typeof ctx.sampleRate === 'number' && ctx.sampleRate > 0 ? ctx.sampleRate : 44100
+  const length = Math.max(64, Math.floor(rate * 0.04))
+  const buffer = ctx.createBuffer(1, length, rate)
+  const data = buffer.getChannelData(0)
+  // Deterministic LCG + one-pole pink tilt so transients stay crisp and consistent across runs.
+  let seed = 0x51a7c3d1
+  let last = 0
+  for (let i = 0; i < length; i += 1) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) | 0
+    const white = ((seed >>> 16) / 32768) - 1
+    last = 0.62 * last + 0.38 * white
+    data[i] = Math.max(-1, Math.min(1, last * 1.4))
+  }
+  noiseBuffers.set(ctx, buffer)
+  return buffer
+}
+
 function synthesize(ctx: AudioContext, sound: InteractionSoundName, volume: number): boolean {
   try {
     const now = typeof ctx.currentTime === 'number' ? ctx.currentTime : 0
-    for (const step of SOUND_RECIPES[sound]) {
+    const rate = typeof ctx.sampleRate === 'number' && ctx.sampleRate > 0 ? ctx.sampleRate : 44100
+    const maxHz = Math.max(100, rate * 0.45)
+    const clampHz = (hz: number) => Math.max(20, Math.min(hz, maxHz))
+    const recipe: SoundRecipe = SOUND_RECIPES[sound]
+    const canFilter = typeof ctx.createBiquadFilter === 'function'
+    const output = getMasterOutput(ctx, now, maxHz)
+    // Prepare the cached noise buffer before starting oscillators so a buffer allocation failure never leaves partial playback.
+    const noiseBuffer = recipe.noise && recipe.noise.length > 0 && canFilter ? getNoiseBuffer(ctx) : null
+
+    for (const step of recipe.tones) {
       const t0 = now + step.delaySec
-      const attack = Math.min(0.004, step.durationSec * 0.25)
+      const attack = Math.min(0.0025, step.durationSec * 0.2)
       const end = t0 + step.durationSec
       const peak = Math.max(0.0002, volume * step.gain)
+      const fromHz = clampHz(step.fromHz)
+      const toHz = clampHz(step.toHz)
 
       const osc = ctx.createOscillator()
       const amp = ctx.createGain()
       osc.type = step.type
-      osc.frequency.setValueAtTime(step.fromHz, t0)
-      if (step.toHz !== step.fromHz) {
-        osc.frequency.exponentialRampToValueAtTime(step.toHz, end)
+      osc.frequency.setValueAtTime(fromHz, t0)
+      if (toHz !== fromHz) {
+        osc.frequency.exponentialRampToValueAtTime(toHz, end)
       }
       amp.gain.setValueAtTime(0.0001, t0)
       amp.gain.linearRampToValueAtTime(peak, t0 + attack)
       amp.gain.exponentialRampToValueAtTime(0.0001, end)
 
-      osc.connect(amp)
-      amp.connect(ctx.destination)
+      if (canFilter && step.filter) {
+        const filter = ctx.createBiquadFilter()
+        const filterFrom = clampHz(step.filter.fromHz)
+        const filterTo = step.filter.toHz !== undefined ? clampHz(step.filter.toHz) : filterFrom
+        filter.type = step.filter.type
+        filter.frequency.setValueAtTime(filterFrom, t0)
+        if (filterTo !== filterFrom) {
+          filter.frequency.exponentialRampToValueAtTime(filterTo, end)
+        }
+        if (step.filter.q !== undefined) filter.Q.setValueAtTime(step.filter.q, t0)
+        osc.connect(filter)
+        filter.connect(amp)
+      } else {
+        osc.connect(amp)
+      }
+      amp.connect(output)
       osc.start(t0)
-      osc.stop(end + 0.005)
+      osc.stop(end + 0.006)
+    }
+    if (recipe.noise && noiseBuffer) {
+      for (const click of recipe.noise) {
+        const t0 = now + click.delaySec
+        const attack = Math.min(0.001, click.durationSec * 0.25)
+        const end = t0 + click.durationSec
+        const peak = Math.max(0.0002, volume * click.gain)
+
+        const src = ctx.createBufferSource()
+        src.buffer = noiseBuffer
+        const filter = ctx.createBiquadFilter()
+        filter.type = click.filterType ?? 'bandpass'
+        filter.frequency.setValueAtTime(clampHz(click.filterHz), t0)
+        filter.Q.setValueAtTime(click.q ?? 2.0, t0)
+        const amp = ctx.createGain()
+        amp.gain.setValueAtTime(0.0001, t0)
+        amp.gain.linearRampToValueAtTime(peak, t0 + attack)
+        amp.gain.exponentialRampToValueAtTime(0.0001, end)
+
+        src.connect(filter)
+        filter.connect(amp)
+        amp.connect(output)
+        src.start(t0)
+        src.stop(end + 0.004)
+      }
     }
     return true
   } catch {
@@ -162,8 +251,11 @@ function requestInteractionSound(
     )
   }
   return whenContextRuns(ctx, () => {
-    if (canPlay()) synthesize(ctx, sound, volume)
-  })
+    if (!canPlay() || !(stillEnabled?.() ?? true)) return false
+    const ok = synthesize(ctx, sound, volume)
+    if (!ok) options?.onPlaybackError?.()
+    return ok
+  }, options?.onPlaybackError)
 }
 
 /**
@@ -212,15 +304,15 @@ export function useInteractionSound({
     if (inCooldown && (cue === 'detent' || lastCue.current !== 'detent')) return
 
     let resolveContext: (() => AudioContext | null) | undefined
-    if (current.createContext) {
+    const contextFactory = current.createContext
+    if (contextFactory) {
       resolveContext = () => {
-        const factory = current.createContext!
         const cached = customCtxRef.current
-        if (cached && cached.factory === factory && cached.ctx && cached.ctx.state !== 'closed') {
+        if (cached && cached.factory === contextFactory && cached.ctx && cached.ctx.state !== 'closed') {
           return cached.ctx
         }
-        const created = factory()
-        customCtxRef.current = { factory, ctx: created }
+        const created = contextFactory()
+        customCtxRef.current = { factory: contextFactory, ctx: created }
         return created
       }
     }

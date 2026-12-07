@@ -151,8 +151,23 @@ describe('Dock', () => {
     // «Close the others» leaves the tab that cannot be closed.
     act(() => items.find((item) => item.label === 'Close the others')!.action!())
     expect(panel.group.panels.map((other) => other.id).sort()).toEqual(['build', 'notes'])
+    // With floating groups off, neither the tab menu nor the group bar offers Float.
+    const noFloat = dockTabMenu({ panel, group: panel.group, api: api!, event: new MouseEvent('contextmenu') }, DEFAULT_WORDS.dock, { floating: false })
+    expect(noFloat.map((item) => item.label).filter(Boolean)).not.toContain('Float')
+    expect(screen.getAllByRole('button', { name: 'Float' }).length).toBeGreaterThan(0)
     // With a page for its own windows the menu opens one too.
     const withPopout = dockTabMenu({ panel, group: panel.group, api: api!, event: new MouseEvent('contextmenu') }, DEFAULT_WORDS.dock, { popout: true })
     expect(withPopout.at(-1)!.label).toBe('Open in a new window')
+    // Revealing an active tab adjusts scrollLeft by viewport delta (works in both LTR and RTL).
+    const buildTab = screen.getByRole('button', { name: 'Close Build' }).closest<HTMLElement>('.dv-tab')!
+    const strip = buildTab.closest<HTMLElement>('.dv-tabs-container')!
+    vi.spyOn(strip, 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 0, 200, 36))
+    vi.spyOn(buildTab, 'getBoundingClientRect').mockReturnValue(new DOMRect(60, 0, 80, 36))
+    strip.scrollLeft = 0
+    act(() => api!.getPanel('build')!.api.setActive())
+    expect(strip.scrollLeft).toBe(-40)
+    cleanup()
+    render(<Dock components={COMPONENTS} defaultLayout={lay} disableFloatingGroups />)
+    expect(screen.queryByRole('button', { name: 'Float' })).toBeNull()
   })
 })

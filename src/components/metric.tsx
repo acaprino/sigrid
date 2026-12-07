@@ -65,7 +65,7 @@ const SURFACE = {
 
 // The figure and the name over it. Large, the name steps up with the figure, so the two still read as one.
 const FIGURE = { md: "text-2xl", lg: "text-4xl" } as const
-const LABEL = { md: "text-sm", lg: "text-base" } as const
+const LABEL = { md: "text-xs", lg: "text-sm" } as const
 
 const DELTA_ICON: Record<MetricDeltaDirection, IconName> = {
   up: "moveUp",
@@ -74,9 +74,9 @@ const DELTA_ICON: Record<MetricDeltaDirection, IconName> = {
 }
 
 const DELTA_TONE_COLOR: Record<MetricDeltaTone, string> = {
-  success: "text-success",
-  danger: "text-destructive",
-  neutral: "text-ink-soft",
+  success: "bg-success-soft text-success inset-ring inset-ring-current/18",
+  danger: "bg-destructive-soft text-destructive inset-ring inset-ring-current/18",
+  neutral: "bg-ink/6 text-ink-soft inset-ring inset-ring-ink/8",
 }
 
 function defaultTone(direction: MetricDeltaDirection): MetricDeltaTone {
@@ -125,18 +125,18 @@ export function Metric({
       className={cn("flex min-w-0 flex-col gap-3", variant !== "plain" && "rounded-lg p-4", SURFACE[variant], className)}
     >
       <div className="flex items-start justify-between gap-2">
-        <p className={cn("truncate font-medium text-ink-soft", LABEL[size])}>{label}</p>
+        <p className={cn("truncate font-medium text-ink-mute", LABEL[size])}>{label}</p>
         {action ? <div className="shrink-0">{action}</div> : null}
       </div>
 
       <div className="flex items-end justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-2">
-          <Count value={display} rolling={rolling} animated={animated} className={cn("font-semibold text-ink", FIGURE[size])} />
+          <Count value={display} rolling={rolling} animated={animated} className={cn("font-semibold tracking-tight text-ink", FIGURE[size])} />
           {delta || caption ? (
             <div className="flex flex-wrap items-center gap-1.5 text-xs">
               {delta && deltaTone ? (
-                <span data-slot="metric-delta" className={cn("inline-flex items-center gap-0.5 font-medium tabular-nums", DELTA_TONE_COLOR[deltaTone])}>
-                  <Icon name={DELTA_ICON[delta.direction]} className="size-3.5 shrink-0" />
+                <span data-slot="metric-delta" className={cn("inline-flex items-center gap-0.5 rounded-sm px-1.5 py-0.5 text-2xs font-medium tabular-nums", DELTA_TONE_COLOR[deltaTone])}>
+                  <Icon name={DELTA_ICON[delta.direction]} className="size-3 shrink-0" />
                   <span className="sr-only">{words.metric[delta.direction]} </span>
                   <span>{delta.value}</span>
                 </span>

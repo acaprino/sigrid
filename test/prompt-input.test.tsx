@@ -104,6 +104,18 @@ describe('LinesComposer', () => {
 
     // Empty: both commands are there and off, and the keys run nothing.
     expect([primary.disabled, secondary.disabled]).toEqual([true, true])
+    // Without tools no empty tools wrapper sits between the commands; narrow containers hide key hints and wrap instead of overflowing.
+    const composer = container.querySelector('[data-slot="lines-composer"]')
+    const row = container.querySelector('[data-slot="lines-composer-row"]')
+    expect(composer?.className).toContain('@container/composer')
+    expect(composer?.className).toContain('w-full')
+    expect(row?.className).toContain('flex-wrap')
+    expect(container.querySelector('[data-slot="lines-composer-tools"]')).toBeNull()
+    expect(primary.className).toContain('ms-auto')
+    expect([...container.querySelectorAll('[data-slot="kbd"]')].map((kbd) => kbd.className)).toEqual([
+      expect.stringContaining('@max-md/composer:hidden'),
+      expect.stringContaining('@max-md/composer:hidden'),
+    ])
     fireEvent.keyDown(field, { key: 'Enter', ctrlKey: true })
     expect(keep).not.toHaveBeenCalled()
 
@@ -145,7 +157,8 @@ describe('LinesComposer', () => {
     expect(keep).toHaveBeenCalledTimes(2)
 
     // Without a secondary command its keys run nothing: not the primary in its stead.
-    rerender(<LinesComposer {...own} secondary={undefined} value="Pay rent" marks={[]} />)
+    rerender(<LinesComposer {...own} secondary={undefined} tools={<button type="button">Attach</button>} value="Pay rent" marks={[]} />)
+    expect(container.querySelector('[data-slot="lines-composer-tools"]')?.textContent).toBe('Attach')
     expect(fireEvent.keyDown(field, { key: 'Enter', ctrlKey: true, shiftKey: true })).toBe(false)
     expect(keep).toHaveBeenCalledTimes(2)
   })

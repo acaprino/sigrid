@@ -69,6 +69,15 @@ export interface Words {
     readonly names: Readonly<Record<string, string>>
     /** The name of a colour outside the palette: its place in the list, never the hexadecimal. */
     readonly numbered: (position: number) => string
+    /** Default accessible label for a `ColorPicker` when none is supplied. */
+    readonly choose?: string | undefined
+    /** Accessible label for the hexadecimal text field inside `ColorPicker`. */
+    readonly hex?: string | undefined
+    /** Accessible label for the copy-hex button at rest and after copying. */
+    readonly copyHex?: string | undefined
+    readonly copiedHex?: string | undefined
+    /** Accessible label for the native EyeDropper trigger inside `ColorPicker`. */
+    readonly pickFromScreen?: string | undefined
   }
   readonly date: {
     readonly noDate: string
@@ -925,8 +934,15 @@ export interface Words {
     readonly presets: Readonly<Record<MotionPresetName, ChoiceWords>>
     /** The behaviours a person switches over what the preset says: the name of the group, and each one's name and note. */
     readonly effects: { readonly label: string; readonly items: Readonly<Record<MotionEffect, ChoiceWords>> }
-    /** The curve of every movement: the label of the field and the name of each curve. */
-    readonly ease: { readonly label: string; readonly options: Readonly<Record<MotionEase, string>> }
+    /** The curve of every movement: the label of the field, the name of each curve, and optional preset-link labels. */
+    readonly ease: {
+      readonly label: string
+      readonly options: Readonly<Record<MotionEase, string>>
+      readonly replay?: ((curve: string, coords: string) => string) | undefined
+      readonly fromPreset?: ((presetName: string) => string) | undefined
+      readonly custom?: string | undefined
+      readonly reset?: string | undefined
+    }
     /** The pace: the label of the slider and how a value is said («×1.25»). */
     readonly pace: { readonly label: string; readonly value: (pace: number) => string }
     /** The fold with each movement on its own. */
@@ -968,6 +984,11 @@ export const DEFAULT_WORDS: Words = {
     group: 'Color',
     names: COLOR_NAMES,
     numbered: (position) => `Color ${position}`,
+    choose: 'Choose colour',
+    hex: 'Hex colour',
+    copyHex: 'Copy hex colour',
+    copiedHex: 'Copied hex colour',
+    pickFromScreen: 'Pick colour from screen',
   },
   date: {
     noDate: 'No date',
@@ -1068,9 +1089,9 @@ export const DEFAULT_WORDS: Words = {
   motion: {
     group: 'Motion',
     off: 'No motion',
-    premium: 'Premium motion',
+    premium: 'Rich motion',
     calm: 'Calm motion',
-    quiet: 'Quiet motion',
+    quiet: 'Minimal motion',
     keywords: 'motion animation animations movement transitions reduce',
   },
   keys: {
@@ -1548,13 +1569,13 @@ export const DEFAULT_WORDS: Words = {
       cue: 'Signal',
     },
     sounds: {
-      commit: 'Classic · Double tap',
-      toggle: 'Classic · Snap',
-      delete: 'Classic · Drop',
-      reject: 'Classic · Double thud',
-      undo: 'Classic · Return',
-      detent: 'Classic · Tick',
-      cue: 'Classic · Ping',
+      commit: 'Precision · Confirm',
+      toggle: 'Precision · Switch',
+      delete: 'Precision · Purge',
+      reject: 'Precision · Lock',
+      undo: 'Precision · Return',
+      detent: 'Precision · Tick',
+      cue: 'Precision · Ping',
       'felt-rise': 'Felt · Rise',
       'felt-click': 'Felt · Click',
       'felt-drop': 'Felt · Drop',
@@ -1562,6 +1583,13 @@ export const DEFAULT_WORDS: Words = {
       'felt-return': 'Felt · Return',
       'felt-tick': 'Felt · Tick',
       'felt-ping': 'Felt · Ping',
+      'hud-lock': 'HUD · Lock',
+      'hud-switch': 'HUD · Relay',
+      'hud-purge': 'HUD · Purge',
+      'hud-deny': 'HUD · Deny',
+      'hud-revert': 'HUD · Revert',
+      'hud-notch': 'HUD · Notch',
+      'hud-ping': 'HUD · Telemetry',
     },
   },
   motionChoice: {
@@ -1569,9 +1597,9 @@ export const DEFAULT_WORDS: Words = {
     hint: 'How the interface responds to gestures and visible changes. Your system’s reduced-motion preference takes priority.',
     enabled: { name: 'Animations', note: 'Show transitions when you act or when visible data changes.' },
     presets: {
-      premium: { name: 'Premium', note: 'Longer moments, a small bounce, rows one after the other' },
-      calm: { name: 'Calm', note: 'Short and flat, nothing over 200 ms' },
-      quiet: { name: 'Quiet', note: 'Only what answers a press' },
+      premium: { name: 'Rich', note: 'Full transitions up to 340 ms, subtle bounce and staggered lists' },
+      calm: { name: 'Calm', note: 'Short and flat, max 190 ms, no bounce' },
+      quiet: { name: 'Minimal', note: 'Only essential press, state and waiting feedback' },
     },
     effects: {
       label: 'Behaviours',
@@ -1583,15 +1611,19 @@ export const DEFAULT_WORDS: Words = {
       },
     },
     ease: {
-      label: 'Curve',
+      label: 'Easing curve',
       options: { fluent: 'Fluent (one per kind)', ease: 'ease', 'ease-in': 'ease-in', 'ease-out': 'ease-out', 'ease-in-out': 'ease-in-out' },
+      replay: (curve, coords) => `Replay ${curve} (${coords})`,
+      fromPreset: (presetName) => `From ${presetName}`,
+      custom: 'Custom',
+      reset: 'Reset',
     },
     pace: { label: 'Pace', value: (pace) => `×${pace} of the toolkit’s times` },
     advanced: {
       label: 'Each movement',
       groups: { press: 'Press and colour', surfaces: 'Menus, windows and drawers', navigation: 'Tabs, pages and sidebars', lists: 'Lists and cards', feedback: 'Feedback', moments: 'Rare moments' },
       keyboard: 'Used from the keyboard many times a day: still until you turn it on.',
-      quiet: 'The quiet preset keeps only what answers a press.',
+      quiet: 'Minimal keeps only essential press, state and waiting feedback.',
       speed: { label: (movement) => `Speed of ${movement}`, options: { '0.5': 'Faster', '1': 'Its own', '1.5': 'Slower', '2': 'Slowest' } },
       // The English names are the registry's labels, written once there (`MOVEMENTS`); a language pack names them all.
       movements: Object.fromEntries(MOVEMENT_NAMES.map((name) => [name, MOVEMENTS[name].label])) as Record<MovementName, string>,

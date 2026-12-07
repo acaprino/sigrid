@@ -7,38 +7,26 @@
 @source "./";
 @source not "../src/internal/motion-impl.tsx";
 
-[data-icon-results] {
-  --grid-columns-sm-fill: repeat(auto-fill, minmax(min(10rem, 100%), 1fr));
+[data-icon-grid] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(7.25rem, 100%), 1fr));
+  gap: 0.5rem;
 }
 
-[data-icon-pagination] {
-  margin-inline-start: auto;
-  font-variant-numeric: tabular-nums;
+@media (max-width: 640px) {
+  [data-icon-grid] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
-[data-icon-pagination] [role="status"] {
-  min-inline-size: 17ch;
-  text-align: end;
-  white-space: nowrap;
-}
-
+/* Keep React icon previews at their fixed 24px specimen size on coarse pointers, matching standalone SVG tiles. */
 [data-icon-preview] {
-  --font-icon-stroke: 2;
-}
-
-[data-icon-preview] > span {
-  inline-size: min(100%, 6rem);
-  aspect-ratio: 1;
+  --glyph-step: 1;
 }
 
 /* Keep the emphasized check's stroke proportional to the other previews. */
 [data-icon-preview] svg[data-glyph="emphasis"] path {
   vector-effect: non-scaling-stroke;
-}
-
-[data-icon-name] {
-  word-break: normal;
-  overflow-wrap: anywhere;
 }
 
 [data-typography-font-choice] {

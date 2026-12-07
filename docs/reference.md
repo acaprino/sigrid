@@ -28,7 +28,8 @@ from one after it (`test/layers.test.ts`), and in the source each is a folder: `
 `src/layout`, `src/assemblies`.
 
 All of it is made for coding agents: `AGENTS.md`, a catalogue written from the source (`agents/`), whole example apps,
-two checks (`sigrid-check` on the sources, `sigrid-look` on the page as drawn) and a Claude Code plugin.
+two checks (`sigrid-check` on the sources, `sigrid-look` on the page as drawn) and an agent plugin for Claude Code,
+Antigravity, OpenCode and Codex.
 
 It knows nothing of any app: no app's name, concepts or product components. The toolkit's source (`src/`) knows no
 window API of a desktop shell (its title bar is plain web, and a shell drives it from outside: see
@@ -1433,7 +1434,25 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   (`placeholder`, `clearLabel`, the `text` of `MotionChoice` and `SoundSettings`) still wins; the helpers outside a
   component (`kindLabel`, `stateText`, `overLimitNotice`, `withinLimit`) take the words
   as their last argument, and `useWords()` gives them to an app's own component.
-- SigridIcons is the shared icon set for all Sigrid apps. The [SVG collection](../src/internal/SigridIcons) ships with
+- `SIGRID_ICONS` (SigridIcons) is the default icon pack for all Sigrid apps. An app may switch its whole interface
+  to another official pack at its root with `<IconProvider pack={…}>` (`IconProvider`, `SIGRID_ICONS` and `useIconPack`
+  from `@acaprino/sigrid`), choosing among nine optional zero-cost entries: four Sigrid original packs —
+  `ONI_ICONS` (`@acaprino/sigrid/icons-oni`), `NEOTOKYO_ICONS` (`@acaprino/sigrid/icons-neotokyo`),
+  `SECTION9_ICONS` (`@acaprino/sigrid/icons-section9`) and `INTAGLIO_ICONS` (`@acaprino/sigrid/icons-intaglio`) — and
+  five packs aligned with shadcn/ui — `LUCIDE_ICONS` (`@acaprino/sigrid/icons-lucide`), `TABLER_ICONS`
+  (`@acaprino/sigrid/icons-tabler`), `PHOSPHOR_ICONS` (`@acaprino/sigrid/icons-phosphor`), `HUGEICONS`
+  (`@acaprino/sigrid/icons-hugeicons`) and `REMIX_ICONS` (`@acaprino/sigrid/icons-remix`). Both `<Icon name="…" />`
+  and every built-in control's chrome (chevrons, checks, sort arrows, drag grips, item kinds) follow the active pack
+  and share coarse-pointer sizing (and the theme's non-scaling stroke on stroke packs; `Oni` and `Section 9` preserve
+  sharp `butt`/`miter` edges via `data-glyph-sharp`, `Oni` renders solid focal shapes without stroke bleed, and
+  `Intaglio` draws `evenodd` solid silhouettes). Packs are chosen once by the app at its root, not by the user.
+  All 163 semantic names are grouped into 11 theme areas (`ICON_CATEGORIES`, `ICON_CATEGORY_META`, `ICON_CATEGORY_OF`,
+  `iconsInCategory` from `@acaprino/sigrid/primitives`), searchable in English and Italian with
+  `npx --no sigrid-catalog --search-icons "prova di pagamento"`, `--category finance`, `--categories` and `--packs`,
+  and browsable across all 10 packs in the showcase's SigridIcons page (`?view=icons`). Full per-pack technical
+  specification sheets (visual DNA, distinctive signatures, grid/stroke/cutout rules and extension guidelines) live in
+  [docs/icons/README.md](icons/README.md).
+  The [SigridIcons SVG collection](../src/internal/SigridIcons) ships with
   the package and includes 1,311 outline glyphs and 36 Sigrid originals. Search by meaning with
   `npx --no sigrid-catalog --search-icons "prova di pagamento"`, or preview and copy results in the showcase's
   SigridIcons page (`?view=icons`). Both searches accept English and Italian.
@@ -1594,10 +1613,12 @@ comes with the package, at the version the app has installed, and most of it is 
   app keeps its pages, the command that starts it and its exceptions (each with its reason) in a `sigrid-look.config.json`. The measures are one
   function, `auditPage` from `@acaprino/sigrid/page-audit`, which a Playwright test of the app runs on a screen behind
   an interaction. `AGENTS.md`, «The page as drawn», has the rules and what is still left to look at.
-- A Claude Code plugin with four skills, each short and each sending the agent to those files at the version
-  installed: `sigrid` (build or change a screen), `sigrid-new-app` (start an app or a mockup from nothing),
-  `sigrid-theme` (colours, light and dark, type, density, motion, sounds) and `sigrid-review` (the two checks and a
-  design review):
+- An agent plugin (`plugins/sigrid/`) compatible with Claude Code, Antigravity, OpenCode and Codex, with four short
+  skills sending the agent to those files at the version installed: `sigrid` (build or change a screen),
+  `sigrid-new-app` (start an app or a mockup from nothing), `sigrid-theme` (colours, light and dark, type, density,
+  motion, sounds) and `sigrid-review` (the two checks and a design review):
+
+  **Claude Code:**
 
   ```text
   /plugin marketplace add acaprino/sigrid
@@ -1613,6 +1634,32 @@ comes with the package, at the version the app has installed, and most of it is 
   }
   ```
 
+  **Antigravity:**
+
+  ```bash
+  # download and extract sigrid-plugin-<version>.zip from the GitHub Release, then install:
+  agy plugin install ./sigrid
+  # or from a local clone of this repository:
+  agy plugin install ./plugins/sigrid
+  ```
+
+  **Codex:**
+
+  ```bash
+  codex plugin marketplace add acaprino/sigrid
+  codex plugin add sigrid@sigrid
+  ```
+
+  Pass `--ref v<version>` to `codex plugin marketplace add` to pin a release tag.
+
+  **OpenCode:**
+
+  ```bash
+  opencode plugin add 'github:acaprino/sigrid#main::path:plugins/sigrid'
+  ```
+
+  Replace `#main` with `#v<version>` to pin a release tag, or add the same specifier under `"plugins"` in `opencode.json`.
+
 Without the plugin, one line in the app's own `AGENTS.md` or `CLAUDE.md` does the same: «For any interface work read
 `node_modules/@acaprino/sigrid/AGENTS.md` first, and run `npx --no sigrid-check` after, then `npx --no sigrid-look`
 on the pages you changed». An app written by `sigrid-new` or exported from the app editor has that file already, so
@@ -1622,24 +1669,27 @@ steps as a page, «For agents», with the commands to copy.
 ## Use a release
 
 Every merge of `develop` into `main` publishes a [GitHub Release](https://github.com/acaprino/sigrid/releases) (tag
-`v<version>`). The repository is public: no login is needed to download. Each release holds three files:
+`v<version>`). The repository is public: no login is needed to download. Each release holds four files:
 
 - `acaprino-sigrid-<version>.tgz`: the package, with what `files` in `package.json` lists: `dist/`, `src/` (Tailwind's
   `@source` and the `./theme.css`, `./fonts.css` and `./src/*` exports need it), `tauri/`, `bin/` (`sigrid-new`, `sigrid-catalog`, `sigrid-check`, `sigrid-look`, `sigrid-colors`),
   `agents/`, `docs/`, `tools/zero-slop-design/`, `AGENTS.md`, `DESIGN.md`, `llms.txt`, `LICENSE`, `THIRD_PARTY.md`,
   `README.md` and `provenance.json`, with `package.json` itself.
-- `manifest.json`: `{ "version", "packages": [{ "name", "file", "sha256" }] }`, the SHA-256 of the package.
+- `sigrid-plugin-<version>.zip`: the self-contained agent plugin bundle (`plugins/sigrid/`), ready for Antigravity,
+  Claude Code, Codex and OpenCode, with its manifests aligned to `<version>`.
+- `manifest.json`: `{ "version", "packages": [{ "name", "file", "sha256" }], "plugin": { "name", "file", "sha256" } }`,
+  the SHA-256 of the package and of the plugin bundle.
 - `SHA256SUMS`: `<sha256>  <file>` for every other file of the release.
 
 ```bash
-# once for each of the three files, or take them from the release page
+# once for each file, or take them from the release page
 curl -LO https://github.com/acaprino/sigrid/releases/download/v<version>/<file>
 sha256sum -c SHA256SUMS                                   # PowerShell: Get-FileHash -Algorithm SHA256 <file>
 npm i ./acaprino-sigrid-<version>.tgz
 ```
 
 If you are signed in to the GitHub CLI (`gh auth login`), `gh release download v<version> --repo acaprino/sigrid`
-fetches the three files at once.
+fetches all four files at once.
 
 `sha256sum -c` has to say `OK` for the package and for `manifest.json`. Inside the package, `provenance.json` is
 `{ "package": "@acaprino/sigrid", "version", "commit", "files": { "<path>": "<sha256>" } }`: the source commit the

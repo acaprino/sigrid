@@ -107,6 +107,31 @@ test('each harmony assigns 4-layer roles cleanly while keeping primary and accen
   expect(target.style.getPropertyValue('--color-harmony-4')).toBe(source.style.getPropertyValue('--color-harmony-4'))
 })
 
+test('explicit harmony overrides legacy theme.second in monochromatic and complementary modes', () => {
+  const soft = paletteTheme({ seed: '#297abc', combo: 'soft' })
+  const primaryHue = soft.accent[1]
+  const legacySecondHue = soft.second![1]
+  expect(huesApart(primaryHue, legacySecondHue)).toBeGreaterThan(20)
+
+  // Explicit harmony governs selection (`--color-selected` / `--color-selected-ink`) in both schemes
+  for (const mode of ['complementary', 'monochromatic'] as const) {
+    for (const scheme of ['light', 'dark'] as const) {
+      const vars = themeVariables({ theme: soft, scheme, harmony: mode })
+      expect(huesApart(fromHex(vars['--color-selected']!).h, primaryHue)).toBeLessThan(6)
+      expect(huesApart(fromHex(vars['--color-selected-ink']!).h, primaryHue)).toBeLessThan(6)
+    }
+  }
+
+  // Same for curated `surfaces` themes carrying a legacy `second`
+  const withSurfaces = { ...colorTheme({ id: 'curated', label: 'Curated', color: '#7a42c2' }), second: soft.second }
+  const surfVars = themeVariables({ theme: withSurfaces, scheme: 'light', harmony: 'complementary' })
+  expect(huesApart(fromHex(surfVars['--color-selected-ink']!).h, fromHex(surfVars['--color-primary']!).h)).toBeLessThan(6)
+
+  // Without an explicit harmony, legacy `second` keeps backwards-compatible behaviour
+  const legacy = tokensFor(soft, 'light')
+  expect(huesApart(fromHex(legacy.colors['selected-ink']!).h, legacySecondHue)).toBeLessThan(6)
+})
+
 test('surfaces themes compute distinct dark sidebars for tenue, piena and scura, and converge with ThemePick overrides', () => {
   const base = colorTheme({ id: 'app', label: 'App', color: '#00857a' })
   const tenueDark = tokensFor({ ...base, sidebar: 'tenue' }, 'dark', presetTone('balanced'))
@@ -312,6 +337,14 @@ test('ColorPicker supports popover swatch picking, hex editing, inline rendering
 
   fireEvent.click(trigger)
   const blueSwatch = await screen.findByRole('button', { name: 'Blue' })
+  const popoverContent = document.querySelector('[data-slot="color-picker-content"]')
+  expect(popoverContent?.className).toContain('max-h-(--available-height)')
+  expect(popoverContent?.className).not.toContain('max-h-[min(--spacing(80)')
+  const area = popoverContent?.querySelector('[data-slot="color-picker-area"]')
+  const areaThumb = popoverContent?.querySelector('[data-slot="color-picker-area-thumb"]')
+  expect(area?.className).not.toContain('overflow-hidden')
+  expect(areaThumb?.className).not.toContain('-translate-x-1/2')
+  expect(areaThumb?.className).not.toContain('-translate-y-1/2')
   fireEvent.click(blueSwatch)
   await waitFor(() => expect(onChange).toHaveBeenCalledWith('#297abc'))
   await waitFor(() => expect(trigger.textContent?.toLowerCase()).toContain('#297abc'))
@@ -335,6 +368,13 @@ test('ColorPicker supports popover swatch picking, hex editing, inline rendering
   const hexInputs = screen.getAllByLabelText('Hex colour')
   expect(hexInputs.length).toBeGreaterThanOrEqual(1)
   const inlineContent = document.querySelector('[data-slot="color-picker-inline"]')
+  // Clipboard failure falls back cleanly by selecting the hex input instead of doing nothing silently.
+  const copyButton = within(inlineContent as HTMLElement).getByRole('button', { name: 'Copy hex colour' })
+  const inlineHex = within(inlineContent as HTMLElement).getByLabelText('Hex colour') as HTMLInputElement
+  const selectSpy = vi.spyOn(inlineHex, 'select')
+  fireEvent.click(copyButton)
+  expect(document.activeElement).toBe(inlineHex)
+  expect(selectSpy).toHaveBeenCalled()
   expect(inlineContent?.getAttribute('aria-labelledby')).toBe('inline-label')
   expect(inlineContent?.getAttribute('aria-describedby')).toBe('inline-desc')
   expect(inlineContent?.querySelectorAll('[data-slot="color-picker-swatches"] button').length).toBe(1)

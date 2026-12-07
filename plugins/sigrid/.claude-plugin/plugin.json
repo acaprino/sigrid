@@ -1,6 +1,8 @@
 {
   "name": "sigrid",
+  "version": "0.0.21",
   "description": "Start, build, theme and review apps with the @acaprino/sigrid UI system: its starter, its components, its frame and layouts, its look, its Tauri window, its rules and its two checks",
+  "icon": "./assets/icon.png",
   "author": {
     "name": "acaprino"
   },

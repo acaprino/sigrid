@@ -2,7 +2,7 @@
 import * as React from 'react'
 import { Button, Column, Icon, isIconName } from '../src/primitives'
 import { NavItem, NavList, Sidebar, SidebarGroup } from '../src/layout'
-import { useCommand } from '../src/assemblies'
+import { useCommand, type CommandDeclaration } from '../src/assemblies'
 import { BUILDING_BLOCKS, DEMOS, OVERVIEW, PROTOTYPES, REFERENCE, VIEWS, adjacentDemos, destination, findDemo, findPrototype, type Destination, type ViewId, type ViewTarget } from './catalog'
 import { showcaseHref, useShowcaseLinks } from './parts'
 
@@ -87,17 +87,17 @@ export function DemoPager({ demo }: { demo: NonNullable<ReturnType<typeof findDe
   return (
     <nav aria-label="More in this chapter" className="flex flex-wrap justify-between gap-3 border-t border-line py-6">
       {before ? (
-        <Button variant="outline" asChild>
+        <Button variant="outline" asChild className="max-w-full min-w-0">
           <a {...link(before.view, before.id)} rel="prev">
             <Icon name="moveLeft" className="rtl:rotate-180" />
-            {before.title}
+            <span className="truncate">{before.title}</span>
           </a>
         </Button>
       ) : <span />}
       {after ? (
-        <Button variant="outline" asChild>
+        <Button variant="outline" asChild className="max-w-full min-w-0">
           <a {...link(after.view, after.id)} rel="next">
-            {after.title}
+            <span className="truncate">{after.title}</span>
             <Icon name="moveRight" className="rtl:rotate-180" />
           </a>
         </Button>
@@ -207,6 +207,11 @@ export function ShowcaseIndex({ route, hasOutline, animated, open, onOpenChange 
   )
 }
 
+function CommandBinding(props: CommandDeclaration) {
+  useCommand(props)
+  return null
+}
+
 /** Search reaches any chapter or live demo without opening its index first. */
 export function ShowcaseCommands({ route, scheme, lookOpen, animated, canResetLook, onGo, onScheme, onToggleLook, onToggleAnimated, onResetLook, onOpenEditor }: {
   route: Destination
@@ -223,18 +228,6 @@ export function ShowcaseCommands({ route, scheme, lookOpen, animated, canResetLo
 }) {
   const { view, id } = route
   const { before, after } = adjacentDemos(findDemo(id))
-
-  for (const entry of VIEWS) {
-    useCommand({
-      id: `showcase.view.${entry.id}`,
-      label: `Go to ${entry.label}`,
-      group: 'Chapters',
-      icon: <Icon name={entry.icon} />,
-      checked: view === entry.id && !id,
-      keywords: 'description' in entry ? entry.description : 'home building blocks',
-      run: () => onGo(entry.id),
-    })
-  }
 
   useCommand({
     id: 'showcase.component.prev', label: before ? `Previous demo (${before.title})` : 'Previous demo',
@@ -272,29 +265,44 @@ export function ShowcaseCommands({ route, scheme, lookOpen, animated, canResetLo
     keywords: 'builder layout studio prototype', run: onOpenEditor,
   })
 
-  for (const demo of DEMOS) {
-    useCommand({
-      id: `showcase.component.${demo.id}`,
-      label: demo.title,
-      group: VIEWS.find((entry) => entry.id === demo.view)?.label,
-      icon: <Icon name={demo.icon} />,
-      checked: id === demo.id,
-      keywords: `${demo.id} ${demo.group} ${demo.keywords ?? ''}`,
-      run: () => onGo(demo.view, demo.id),
-    })
-  }
-
-  for (const prototype of PROTOTYPES) {
-    useCommand({
-      id: `showcase.prototype.${prototype.id}`,
-      label: prototype.title,
-      group: 'App prototypes',
-      icon: <Icon name={prototype.icon} />,
-      checked: view === 'prototypes' && (id === prototype.id || (!id && prototype === PROTOTYPES[0])),
-      keywords: prototype.keywords,
-      run: () => onGo('prototypes', prototype.id),
-    })
-  }
-
-  return null
+  return (
+    <>
+      {VIEWS.map((entry) => (
+        <CommandBinding
+          key={entry.id}
+          id={`showcase.view.${entry.id}`}
+          label={`Go to ${entry.label}`}
+          group="Chapters"
+          icon={<Icon name={entry.icon} />}
+          checked={view === entry.id && !id}
+          keywords={'description' in entry ? entry.description : 'home building blocks'}
+          run={() => onGo(entry.id)}
+        />
+      ))}
+      {DEMOS.map((demo) => (
+        <CommandBinding
+          key={demo.id}
+          id={`showcase.component.${demo.id}`}
+          label={demo.title}
+          group={VIEWS.find((entry) => entry.id === demo.view)?.label}
+          icon={<Icon name={demo.icon} />}
+          checked={id === demo.id}
+          keywords={`${demo.id} ${demo.group} ${demo.keywords ?? ''}`}
+          run={() => onGo(demo.view, demo.id)}
+        />
+      ))}
+      {PROTOTYPES.map((prototype) => (
+        <CommandBinding
+          key={prototype.id}
+          id={`showcase.prototype.${prototype.id}`}
+          label={prototype.title}
+          group="App prototypes"
+          icon={<Icon name={prototype.icon} />}
+          checked={view === 'prototypes' && (id === prototype.id || (!id && prototype === PROTOTYPES[0]))}
+          keywords={prototype.keywords}
+          run={() => onGo('prototypes', prototype.id)}
+        />
+      ))}
+    </>
+  )
 }

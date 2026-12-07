@@ -14,8 +14,8 @@ export type KbdSize = "sm" | "md" | "lg"
 
 export type KbdProps = React.ComponentProps<"kbd"> & { size?: KbdSize | undefined }
 
-/** Muted 12px text; inside a button, the button's colour. */
-const HINT_TEXT = "text-2xs leading-none font-medium text-ink-mute [[data-slot=button]_&]:text-current"
+/** Muted 12px monospace key hint; inside a button, the button's colour. */
+const HINT_TEXT = "text-2xs leading-none font-mono font-medium tabular-nums text-ink-mute [[data-slot=button]_&]:text-current"
 
 /**
  * The cap of a boxed key, only under `[data-keys="boxed"]`: 20px tall and at least as wide, the divider as a hairline,
@@ -27,7 +27,7 @@ const HINT_TEXT = "text-2xs leading-none font-medium text-ink-mute [[data-slot=b
  * to that style, never a copy of it. It sets no `display`: a part that hides its hint keeps hiding it.
  */
 export const KEY_CAP =
-  "[[data-keys=boxed]_&]:h-5 [[data-keys=boxed]_&]:min-w-5 [[data-keys=boxed]_&]:justify-center [[data-keys=boxed]_&]:rounded-sm [[data-keys=boxed]_&]:border [[data-keys=boxed]_&]:border-line [[data-keys=boxed]_&]:px-1 [[data-keys=boxed]_&]:text-center [[data-keys=boxed]_&]:font-mono [[data-keys=boxed]_&]:leading-4.5 [[data-keys=boxed]_&]:[[data-slot=button]_&]:border-current/35 [[data-keys=boxed]_&]:[[data-slot=tooltip-content]_&]:border-current/35"
+  "[[data-keys=boxed]_&]:h-5 [[data-keys=boxed]_&]:min-w-5 [[data-keys=boxed]_&]:justify-center [[data-keys=boxed]_&]:rounded-sm [[data-keys=boxed]_&]:border [[data-keys=boxed]_&]:border-line [[data-keys=boxed]_&]:bg-raised [[data-keys=boxed]_&]:px-1 [[data-keys=boxed]_&]:text-center [[data-keys=boxed]_&]:font-mono [[data-keys=boxed]_&]:leading-4.5 [[data-keys=boxed]_&]:shadow-xs [[data-keys=boxed]_&]:[[data-slot=button]_&]:border-current/35 [[data-keys=boxed]_&]:[[data-slot=button]_&]:bg-transparent [[data-keys=boxed]_&]:[[data-slot=button]_&]:shadow-none [[data-keys=boxed]_&]:[[data-slot=tooltip-content]_&]:border-current/35 [[data-keys=boxed]_&]:[[data-slot=tooltip-content]_&]:bg-transparent [[data-keys=boxed]_&]:[[data-slot=tooltip-content]_&]:shadow-none"
 
 /**
  * For a hint that is a word in a line of text (the key of a tooltip): under boxed keys it becomes a box in that line,
@@ -44,7 +44,7 @@ function Kbd({ size = "sm", className, ...props }: KbdProps) {
     <kbd
       data-slot="kbd"
       data-size={size}
-      className={cn("pointer-events-none inline-flex shrink-0 items-center font-sans whitespace-nowrap select-none", HINT_TEXT, KEY_CAP, ON_PHONE_HIDDEN, className)}
+      className={cn("pointer-events-none inline-flex shrink-0 items-center whitespace-nowrap select-none", HINT_TEXT, KEY_CAP, ON_PHONE_HIDDEN, className)}
       {...props}
     />
   )

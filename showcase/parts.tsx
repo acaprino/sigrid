@@ -226,11 +226,11 @@ export function Section({ id, title, note, icon, example, unframed, children }: 
   )
 }
 
-export function Row({ label, children }: { label: string; children: React.ReactNode }) {
+export function Row({ label, align = 'start', children }: { label: string; align?: 'start' | 'end'; children: React.ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <div className="min-w-0 text-xs font-medium text-ink-mute first-letter:uppercase">{label}</div>
-      <div className="flex min-w-0 flex-wrap items-start gap-x-6 gap-y-4 [&>*]:max-w-full">{children}</div>
+      <div className={cn("flex min-w-0 flex-wrap gap-x-6 gap-y-4 [&>*]:max-w-full", align === 'end' ? 'items-end' : 'items-start')}>{children}</div>
     </div>
   )
 }

@@ -1,4 +1,4 @@
-// Search the same SigridIcons inventory in the CLI and the showcase without a network service.
+// Search the shared semantic icon inventory (all packs) and standalone SigridIcons SVGs in the CLI and showcase.
 import { ICON_TERMS } from './icon-terms.mjs'
 
 const STOP_WORDS = new Set(('a an the and for of to in on with one i need want find show icon icons symbol something thing ' +
@@ -18,7 +18,29 @@ function termsFor(name) {
   return Object.hasOwn(ICON_TERMS, name) ? ICON_TERMS[name].split('|').map(normalize) : []
 }
 
-function entry(name, kind, asset) {
+function categoryWordsFor(category, categoryMeta) {
+  if (!category || !categoryMeta || !Object.hasOwn(categoryMeta, category)) return new Set()
+  const meta = categoryMeta[category]
+  const raw = [category, meta.label ?? '', meta.labelIt ?? '', ...(meta.terms ?? [])]
+  return new Set(raw.flatMap((text) => keywords(normalize(text))))
+}
+
+function inferCategory(words, categoryEntries) {
+  if (!categoryEntries.length) return undefined
+  let best = undefined
+  let bestHits = 0
+  for (const [id, terms] of categoryEntries) {
+    let hits = 0
+    for (const word of words) if (terms.has(word)) hits += 1
+    if (hits > bestHits) {
+      bestHits = hits
+      best = id
+    }
+  }
+  return best
+}
+
+function entry(name, kind, asset, category, categoryMeta, categoryEntries) {
   const normalized = normalize(name)
   const words = normalized.split(' ')
   const aliases = termsFor(normalized)
@@ -27,15 +49,24 @@ function entry(name, kind, asset) {
     ...termsFor(word),
     ...termsFor(words.slice(index, index + 2).join(' ')),
   ])
+  const wordSet = new Set([...words, ...[...aliases, ...related].flatMap(keywords)])
+  const resolvedCategory = category ?? (kind === 'svg' ? inferCategory(wordSet, categoryEntries) : undefined)
   return {
-    name, kind, asset, normalized, aliases,
-    words: new Set([...words, ...[...aliases, ...related].flatMap(keywords)]),
+    name,
+    kind,
+    asset,
+    category: resolvedCategory,
+    normalized,
+    aliases,
+    words: wordSet,
+    categoryWords: categoryWordsFor(resolvedCategory, categoryMeta),
   }
 }
 
-export function createIconIndex(iconNames, assets) {
-  const icons = iconNames.map((name) => entry(name, 'icon', undefined))
-  const standalone = assets.map((asset) => entry(asset.replace(/^outline\//, '').replace(/\.svg$/, ''), 'svg', asset))
+export function createIconIndex(iconNames, assets, categories = {}, categoryMeta = {}) {
+  const categoryEntries = Object.entries(categoryMeta).map(([id, meta]) => [id, categoryWordsFor(id, { [id]: meta })])
+  const icons = iconNames.map((name) => entry(name, 'icon', undefined, Object.hasOwn(categories, name) ? categories[name] : undefined, categoryMeta, categoryEntries))
+  const standalone = assets.map((asset) => entry(asset.replace(/^outline\//, '').replace(/\.svg$/, ''), 'svg', asset, undefined, categoryMeta, categoryEntries))
   return [...icons, ...standalone].sort((a, b) => a.name.localeCompare(b.name, 'en'))
 }
 
@@ -54,11 +85,19 @@ function score(entry, query, words) {
   const last = words.at(-1)
   if (last.length >= 2 && words.slice(0, -1).every((word) => entry.words.has(word)) &&
       [...entry.words].some((word) => word.startsWith(last))) return 75 + bonus
+  // Broad match on theme area (e.g. "finanza", "sviluppo", "communication") ranks below direct icon matches.
+  if (entry.categoryWords.size > 0 && words.every((word) => entry.words.has(word) || entry.categoryWords.has(word))) {
+    return 40 + bonus
+  }
+  if (entry.categoryWords.size > 0 && last.length >= 3 && words.slice(0, -1).every((word) => entry.words.has(word) || entry.categoryWords.has(word)) &&
+      [...entry.categoryWords].some((word) => word.startsWith(last))) {
+    return 25 + bonus
+  }
   return 0
 }
 
 function partialScore(entry, words) {
-  const hits = words.filter((word) => word.length >= 3 && entry.words.has(word))
+  const hits = words.filter((word) => word.length >= 3 && (entry.words.has(word) || entry.categoryWords.has(word)))
   if (!hits.length) return 0
   // A description can contain extra context such as "a place to sleep". Prefer the earliest matching concept.
   return hits.length * 10 + (hits[0] === words[0] ? 4 : 0) + (entry.kind === 'icon' ? 2 : 0)
@@ -71,8 +110,11 @@ function ranked(entries, getScore) {
     .map(({ entry }) => entry)
 }
 
-export function searchIcons(index, text, kind = 'all') {
-  const available = kind === 'all' ? index : index.filter((entry) => entry.kind === kind)
+export function searchIcons(index, text, kindOrOptions = 'all') {
+  const kind = typeof kindOrOptions === 'string' ? kindOrOptions : (kindOrOptions?.kind ?? 'all')
+  const category = typeof kindOrOptions === 'string' ? 'all' : (kindOrOptions?.category ?? 'all')
+  let available = kind === 'all' ? index : index.filter((entry) => entry.kind === kind)
+  if (category && category !== 'all') available = available.filter((entry) => entry.category === category)
   const assetPath = text.trim().replaceAll('\\', '/').replace(/^.*\/SigridIcons\//i, '').toLowerCase()
   if (assetPath.endsWith('.svg')) {
     return available.filter(({ asset }) => asset === assetPath || (!assetPath.includes('/') && asset?.split('/').at(-1) === assetPath))

@@ -1,54 +1,118 @@
 #!/usr/bin/env node
 // `sigrid-catalog`: looks a name up in the catalogue of the toolkit (agents/catalog.json, written from the source),
 // so that no prop and no argument is guessed and the whole file need not be read.
-//   sigrid-catalog Button            the component: the entry it is imported from, its comment, its props
-//   sigrid-catalog applyKeptScheme   a function or a hook: how it is called, its comment
-//   sigrid-catalog ToastItem         an object type: its fields
-//   sigrid-catalog sound             no such name: every name that has the word in it, with its entry
-//   sigrid-catalog --icons           the names `Icon` draws
-//   sigrid-catalog --search-icons "risparmio"   find a drawing by meaning
-//   sigrid-catalog --json Button     the same as JSON, for a tool
+//   sigrid-catalog Button                             the component: the entry it is imported from, its comment, its props
+//   sigrid-catalog applyKeptScheme                    a function or a hook: how it is called, its comment
+//   sigrid-catalog ToastItem                          an object type: its fields
+//   sigrid-catalog sound                              no such name: every name that has the word in it, with its entry
+//   sigrid-catalog --icons                            the names `Icon` draws
+//   sigrid-catalog --categories                       the icon theme areas with counts
+//   sigrid-catalog --packs                            the official icon packs and their import entries
+//   sigrid-catalog --search-icons "risparmio"         find a drawing by meaning (EN/IT)
+//   sigrid-catalog --search-icons --category finance  browse or search within a theme area
+//   sigrid-catalog --json Button                      the same as JSON, for a tool
 // Exit code: 0 found, 1 no such name, 2 a wrong argument.
 import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createIconIndex, searchIcons } from './icon-search.mjs'
 
-const USE = `sigrid-catalog NAME [NAME ...] [--json]   a component, a function or a type of @acaprino/sigrid, or a word to search
-sigrid-catalog --icons                     the names Icon draws
-sigrid-catalog --search-icons QUERY [--json]   find icons by meaning, in English or Italian`
-const args = process.argv.slice(2)
-if (args.includes('--help') || args.includes('-h')) {
+const USE = `sigrid-catalog NAME [NAME ...] [--json]               a component, a function or a type of @acaprino/sigrid, or a word to search
+sigrid-catalog --icons                                 the names Icon draws
+sigrid-catalog --categories [--json]                   icon theme areas and counts
+sigrid-catalog --packs [--json]                        official icon packs and import entries
+sigrid-catalog --search-icons [QUERY] [--category AREA] [--json]   find icons by meaning (EN/IT) or area`
+
+const rawArgs = process.argv.slice(2)
+if (rawArgs.includes('--help') || rawArgs.includes('-h')) {
   console.log(USE)
   process.exit(0)
 }
-const flags = args.filter((arg) => arg.startsWith('-'))
-const names = args.filter((arg) => !arg.startsWith('-'))
+
+const flags = []
+const names = []
+let categoryFilter = null
+for (let i = 0; i < rawArgs.length; i += 1) {
+  const arg = rawArgs[i]
+  if (arg === '--category') {
+    const next = rawArgs[i + 1]
+    if (!next || next.startsWith('-')) {
+      console.error(`sigrid-catalog: --category requires an area id\n${USE}`)
+      process.exit(2)
+    }
+    categoryFilter = next
+    i += 1
+  } else if (arg.startsWith('--category=')) {
+    categoryFilter = arg.slice('--category='.length)
+  } else if (arg.startsWith('-')) {
+    flags.push(arg)
+  } else {
+    names.push(arg)
+  }
+}
+
 const searchingIcons = flags.includes('--search-icons')
-const unknown = flags.filter((flag) => !['--json', '--icons', '--search-icons'].includes(flag))
-if (unknown.length > 0 || (names.length === 0 && !flags.includes('--icons')) || (searchingIcons && flags.includes('--icons'))) {
-  const error = unknown.length > 0 ? `unknown option ${unknown.join(' ')}` : 'provide a name or an icon query'
+const listingCategories = flags.includes('--categories')
+const listingPacks = flags.includes('--packs')
+const listingIcons = flags.includes('--icons')
+const unknown = flags.filter((flag) => !['--json', '--icons', '--search-icons', '--categories', '--packs'].includes(flag))
+const modeCount = Number(searchingIcons) + Number(listingCategories) + Number(listingPacks) + Number(listingIcons)
+
+if (unknown.length > 0 || modeCount > 1 || (modeCount === 0 && names.length === 0) || (categoryFilter && !searchingIcons)) {
+  const error = unknown.length > 0
+    ? `unknown option ${unknown.join(' ')}`
+    : categoryFilter && !searchingIcons
+      ? '--category can only be used with --search-icons'
+      : 'provide a name or an option'
   console.error(`sigrid-catalog: ${error}\n${USE}`)
   process.exit(2)
 }
+
 const json = flags.includes('--json')
 const catalog = JSON.parse(readFileSync(fileURLToPath(new URL('../agents/catalog.json', import.meta.url)), 'utf8'))
 // A reader that stops early (`| head`) is not an error.
 process.stdout.on('error', () => {})
 
-if (searchingIcons) {
+if (listingPacks) {
+  const packs = catalog.iconPacks ?? []
+  const lines = packs.map((pack) => `${pack.id.padEnd(10)} ${pack.label.padEnd(13)} import { ${pack.export} } from '${pack.import}'`)
+  process.stdout.write(`${json ? JSON.stringify(packs, null, 2) : lines.join('\n')}\n`)
+} else if (listingCategories) {
+  const meta = catalog.iconCategoryMeta ?? {}
+  const map = catalog.iconCategories ?? {}
+  const list = Object.values(meta).map((area) => {
+    const icons = catalog.icons.filter((name) => map[name] === area.id)
+    return { id: area.id, label: area.label, labelIt: area.labelIt, count: icons.length, icons }
+  })
+  const lines = list.map((area) => `${area.id.padEnd(15)} ${String(area.count).padStart(3)}  ${area.label} (${area.labelIt})`)
+  process.stdout.write(`${json ? JSON.stringify(list, null, 2) : lines.join('\n')}\n`)
+} else if (searchingIcons) {
+  const meta = catalog.iconCategoryMeta ?? {}
+  if (categoryFilter && !Object.hasOwn(meta, categoryFilter)) {
+    console.error(`sigrid-catalog: unknown category "${categoryFilter}". Available: ${Object.keys(meta).join(', ')}`)
+    process.exit(2)
+  }
   const directory = new URL('../src/internal/SigridIcons/', import.meta.url)
   const svgNames = (url) => readdirSync(url).filter((file) => file.endsWith('.svg'))
   const assets = [...svgNames(directory), ...svgNames(new URL('outline/', directory)).map((file) => `outline/${file}`)]
   const query = names.join(' ').trim()
-  if (!query) {
+  if (!query && !categoryFilter) {
     console.error(USE)
     process.exit(2)
   }
-  const matches = searchIcons(createIconIndex(catalog.icons, assets), query).map(({ name, kind, asset }) => ({
-    name, kind, ...(asset ? { asset: `@acaprino/sigrid/SigridIcons/${asset}` } : {}),
+  const index = createIconIndex(catalog.icons, assets, catalog.iconCategories ?? {}, meta)
+  const options = categoryFilter ? { kind: 'all', category: categoryFilter } : 'all'
+  const matches = searchIcons(index, query, options).map(({ name, kind, asset, category }) => ({
+    name,
+    kind,
+    ...(kind === 'icon' && category ? { category } : {}),
+    ...(asset ? { asset: `@acaprino/sigrid/SigridIcons/${asset}` } : {}),
   }))
-  const lines = matches.map(({ name, kind, asset }) => kind === 'icon' ? `${name}  <Icon name="${name}" />` : `${name}  SVG asset (${asset})`)
-  const output = matches.length > 0 ? lines.join('\n') : `No SigridIcons match for "${query}".`
+  const lines = matches.map(({ name, kind, asset, category }) =>
+    kind === 'icon'
+      ? `${name}  <Icon name="${name}" />${category ? `  [${category}]` : ''}`
+      : `${name}  SVG asset (${asset})`,
+  )
+  const output = matches.length > 0 ? lines.join('\n') : `No icons match for "${query || categoryFilter}".`
   process.stdout.write(`${json ? JSON.stringify(matches, null, 2) : output}\n`)
   process.exitCode = matches.length > 0 ? 0 : 1
 } else {
@@ -71,7 +135,7 @@ function lookupNames() {
   const out = []
   const lines = []
   let missing = 0
-  if (flags.includes('--icons')) {
+  if (listingIcons) {
     out.push({ icons: catalog.icons })
     lines.push(`Icon draws ${catalog.icons.length} names (<Icon name="…" />, from @acaprino/sigrid/primitives):`, catalog.icons.join(' '), '')
   }
@@ -80,8 +144,9 @@ function lookupNames() {
     const exact = all.filter((item) => item.name === wanted)
     if (exact.length === 0) {
       if (catalog.icons.includes(wanted)) {
-        out.push({ name: wanted, kind: 'icon', from: '@acaprino/sigrid/primitives' })
-        lines.push(`${wanted}  (icon, @acaprino/sigrid/primitives)`, `  <Icon name="${wanted}" />`, '')
+        const category = catalog.iconCategories?.[wanted]
+        out.push({ name: wanted, kind: 'icon', from: '@acaprino/sigrid/primitives', ...(category ? { category } : {}) })
+        lines.push(`${wanted}  (icon, @acaprino/sigrid/primitives${category ? `, ${category}` : ''})`, `  <Icon name="${wanted}" />`, '')
         continue
       }
       const near = all.filter((item) => item.name.toLowerCase().includes(wanted.toLowerCase()))

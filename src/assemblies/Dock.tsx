@@ -107,11 +107,12 @@ export type DockProps = Omit<IDockviewReactProps, 'onReady' | 'theme' | 'classNa
 
 type DockSettings = {
   groupActions: readonly DockGroupAction[]
+  floating: boolean
   popout: boolean
   empty: React.ReactNode
 }
 
-const DockSettingsContext = React.createContext<DockSettings>({ groupActions: DOCK_GROUP_ACTIONS, popout: false, empty: undefined })
+const DockSettingsContext = React.createContext<DockSettings>({ groupActions: DOCK_GROUP_ACTIONS, floating: true, popout: false, empty: undefined })
 
 /** The toolkit's eighteen colours, for the groups of tabs. */
 const TAB_GROUP_COLORS: DockviewTabGroupColorEntry[] = COLORS.map((value) => ({ id: COLOR_NAMES[value].toLowerCase(), value, label: COLOR_NAMES[value] }))
@@ -214,7 +215,7 @@ function dockGroup(group: DockviewGroupPanel): void {
 export function dockTabMenu(
   { panel, group, api }: GetTabContextMenuItemsParams,
   words: Words['dock'],
-  options: { popout?: boolean | undefined } = {},
+  options: { floating?: boolean | undefined; popout?: boolean | undefined } = {},
 ): ReactContextMenuItemConfig[] {
   const others = group.panels.filter((other) => other !== panel && closable(other))
   const all = group.panels.filter(closable)
@@ -231,7 +232,7 @@ export function dockTabMenu(
         ? { label: words.restore, action: () => group.api.exitMaximized() }
         : { label: words.maximize, action: () => group.api.maximize(), disabled: gridGroups(api) < 2 },
     )
-    items.push({ label: words.float, action: () => api.addFloatingGroup(panel) })
+    if (options.floating !== false) items.push({ label: words.float, action: () => api.addFloatingGroup(panel) })
   } else if (where === 'floating') {
     items.push({ label: words.dock, action: () => dockGroup(group) })
   }
@@ -292,12 +293,12 @@ function GroupButton({ label, icon, onPress }: { label: string; icon: IconName; 
 /** The buttons of a group's bar (`groupActions`). */
 export function DockGroupActions({ api, containerApi, group }: IDockviewHeaderActionsProps) {
   const words = useWords().dock
-  const { groupActions, popout } = React.useContext(DockSettingsContext)
+  const { groupActions, floating, popout } = React.useContext(DockSettingsContext)
   const { where, maximized, several } = useGroupState(api, containerApi)
   const buttons: React.ReactNode[] = []
   for (const action of groupActions) {
     if (action === 'float') {
-      if (where === 'grid' && !maximized) buttons.push(<GroupButton key="float" label={words.float} icon="layers" onPress={() => containerApi.addFloatingGroup(group)} />)
+      if (floating && where === 'grid' && !maximized) buttons.push(<GroupButton key="float" label={words.float} icon="layers" onPress={() => containerApi.addFloatingGroup(group)} />)
       else if (where === 'floating') buttons.push(<GroupButton key="float" label={words.dock} icon="layout" onPress={() => dockGroup(group)} />)
     } else if (action === 'maximize') {
       if (where === 'grid' && maximized) buttons.push(<GroupButton key="maximize" label={words.restore} icon="windowRestore" onPress={() => api.exitMaximized()} />)
@@ -342,15 +343,16 @@ export function DockTab({ api, params, tabLocation, count, countLabel, icon, col
   const root = React.useRef<HTMLDivElement>(null)
   React.useEffect(() => {
     if (tabLocation !== 'header') return
-    // Only the strip scrolls: never the page around the dock.
+    // Only the strip scrolls: never the page around the dock. Delta from bounding rects works in both LTR and RTL.
     const reveal = () => {
       const tab = root.current?.closest<HTMLElement>('.dv-tab')
       const strip = tab?.closest<HTMLElement>('.dv-tabs-container')
       if (!api.isVisible || !tab || !strip) return
-      const start = tab.offsetLeft - strip.offsetLeft
-      const end = start + tab.offsetWidth
-      if (start < strip.scrollLeft) strip.scrollLeft = start
-      else if (end > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = end - strip.clientWidth
+      const tabRect = tab.getBoundingClientRect()
+      const stripRect = strip.getBoundingClientRect()
+      if (tabRect.width === 0 || stripRect.width === 0) return
+      if (tabRect.left < stripRect.left) strip.scrollLeft += tabRect.left - stripRect.left
+      else if (tabRect.right > stripRect.right) strip.scrollLeft += tabRect.right - stripRect.right
     }
     reveal()
     const subscription = api.onDidVisibilityChange(reveal)
@@ -532,13 +534,13 @@ export function Dock({
   )
 
   const tabMenu = React.useCallback(
-    (params: GetTabContextMenuItemsParams) => dockTabMenu(params, latest.current.words, { popout: latest.current.popout !== undefined }),
+    (params: GetTabContextMenuItemsParams) => dockTabMenu(params, latest.current.words, { floating: latest.current.floating, popout: latest.current.popout !== undefined }),
     [],
   )
 
   const settings = React.useMemo<DockSettings>(
-    () => ({ groupActions: groupActions === false ? [] : groupActions, popout: popout !== undefined, empty }),
-    [groupActions, popout, empty],
+    () => ({ groupActions: groupActions === false ? [] : groupActions, floating, popout: popout !== undefined, empty }),
+    [groupActions, floating, popout, empty],
   )
 
   return (

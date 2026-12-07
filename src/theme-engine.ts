@@ -467,7 +467,7 @@ function adaptMarkColor(raw: string, t: ThemeDef, backgrounds: readonly string[]
  * ceiling.
  */
 const DARK_LADDER: Readonly<Record<DarkDepth, { readonly page: number; readonly sidebar: number; readonly solid: number; readonly raised: number; readonly overlay: number; readonly popover: number; readonly line: number; readonly soft: number; readonly selected: number; readonly row: number }>> = {
-  deep: { page: 0.172, sidebar: 0.132, solid: 0.125, raised: 0.21, overlay: 0.242, popover: 0.268, line: 0.3, soft: 0.245, selected: 0.275, row: 0.255 },
+  deep: { page: 0.172, sidebar: 0.146, solid: 0.144, raised: 0.206, overlay: 0.228, popover: 0.25, line: 0.284, soft: 0.224, selected: 0.244, row: 0.234 },
   standard: { page: 0.196, sidebar: 0.164, solid: 0.15, raised: 0.231, overlay: 0.26, popover: 0.285, line: 0.318, soft: 0.265, selected: 0.295, row: 0.275 },
   soft: { page: 0.222, sidebar: 0.19, solid: 0.175, raised: 0.246, overlay: 0.266, popover: 0.285, line: 0.33, soft: 0.275, selected: 0.305, row: 0.285 },
 }
@@ -491,14 +491,15 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT, harmo
   // reads better on it (a vivid orange or green takes dark text, a blue or a magenta takes white).
   const strong = t.fill ? ok(t.fill[0] + tone.d, t.fill[1] * tone.k, ah) : undefined
   // Secondary role (selection surface) follows the active harmony (`H` in mono/comp, `H+30°` in analogous, `H+90°` in
-  // tetradic), falling back to an explicit `second` colour when paired with a 1- or 2-hue harmony. `accentSoft` stays
-  // paired with `accent` on the primary brand hue `H`.
+  // tetradic). An explicit `t.harmony` governs selection across all four harmonies; a theme's legacy `second` colour
+  // only applies when no harmony was chosen explicitly. `accentSoft` stays paired with `accent` on the primary brand hue `H`.
   const multiHarmony = harmony === 'analogous' || harmony === 'tetradic'
+  const explicitHarmony = isColorHarmony(t.harmony)
   const baseHues = !mono ? harmonyHues(ah, harmony) : null
   const [sc, sh] =
     multiHarmony && baseHues
       ? [Math.max(ac, 0.1 * Math.max(tone.k, 0.45)), baseHues.secondary]
-      : t.second
+      : !explicitHarmony && t.second
         ? [t.second[0] * tone.k, t.second[1]]
         : [ac, ah]
   const softH = ah
@@ -526,7 +527,7 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT, harmo
     const [selC, selH] =
       multiHarmony && surfaceHues
         ? [Math.max(accent.C, 0.1 * Math.max(tone.k, 0.45)), surfaceHues.secondary]
-        : t.second
+        : !explicitHarmony && t.second
           ? [t.second[0] * tone.k, t.second[1]]
           : [accent.C, accent.h]
     const surfSoftH = accent.h
@@ -541,14 +542,14 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT, harmo
     const barHue = accent.C >= GRAY_CHROMA ? accent.h : paper.h
     const solidSidebar = light
       ? ok(0.215, accent.C >= GRAY_CHROMA ? Math.min(Math.max(paper.C * 2.4, accent.C * 0.2, 0.022), 0.042) : 0.012, barHue)
-      : ok(Math.min(side.L - 0.025, 0.165), accent.C >= GRAY_CHROMA ? Math.min(Math.max(paper.C * 2.0, accent.C * 0.18, 0.018), 0.036) : 0.008, barHue)
+      : ok(Math.max(Math.min(side.L - 0.008, 0.155), 0.14), accent.C >= GRAY_CHROMA ? Math.min(Math.max(paper.C * 2.0, accent.C * 0.18, 0.022), 0.036) : 0.01, barHue)
     const darkColumn = light
       ? ok(0.205, paper.C > 0 ? 0.006 : 0, paper.h)
-      : ok(Math.min(side.L - 0.02, 0.16), 0, 0)
+      : ok(Math.min(side.L - 0.022, 0.13), 0, 0)
     return {
-      // The control border: the palette's own when it states one (`Surfaces.input`), or derived from its dividers.
-      raised, overlay, popover, paper, paper2: side, line: fromHex(s.line), input: isAccentColor(s.input) ? fromHex(s.input.toLowerCase()) : { ...fromHex(s.line), L: light ? 0.63 : 0.525 },
-      ink: { ...ink, L: light ? Math.min(ink.L, 0.28) : ink.L }, inkSoft: { ...ink, L: light ? 0.38 : Math.min(ink.L - 0.08, 0.8) }, inkMute: isAccentColor(s.mute) ? fromHex(s.mute.toLowerCase()) : { ...ink, L: light ? 0.5 : 0.67 },
+      // The control border: the palette's own when it states one (`Surfaces.input`), or a crisp machined hairline derived from its dividers.
+      raised, overlay, popover, paper, paper2: side, line: fromHex(s.line), input: isAccentColor(s.input) ? fromHex(s.input.toLowerCase()) : { ...fromHex(s.line), L: light ? 0.815 : 0.38 },
+      ink: { ...ink, L: light ? Math.min(ink.L, 0.22) : ink.L }, inkSoft: { ...ink, L: light ? 0.355 : Math.min(ink.L - 0.11, 0.83) }, inkMute: isAccentColor(s.mute) ? fromHex(s.mute.toLowerCase()) : { ...ink, L: light ? 0.515 : 0.69 },
       accent, accentStrong: light ? ok(0.39, accent.C, accent.h) : ok(0.92, Math.min(accent.C * 0.4, 0.06), accent.h),
       fill, onFill: labelOn(fill, light ? ok(1, 0, 0) : ok(0.99, 0.008, fill.h)),
       accentSoft: ok(light ? paper.L - 0.035 : paper.L + 0.08, tint(0.04), surfSoftH),
@@ -586,10 +587,10 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT, harmo
       raised: sheet, overlay: sheet, popover: sheet,
       // On the bright ladder carry a subtle whisper of the theme's neutral tint (if any) rather than C=0 dead gray,
       // and keep the sidebar calm rather than jumping to a bright pastel fill.
-      paper: bright ? (t.chroma > 0 ? ok(0.988, Math.min(t.chroma * 0.35, 0.004), t.hue) : ok(0.988, 0, 0)) : PAPER_LIGHT,
-      paper2: bright ? (t.chroma > 0 ? ok(0.965, Math.min(t.chroma * 0.65, 0.007), t.hue) : ok(0.965, 0, 0)) : g(0.934, 1.3),
-      line: g(bright ? 0.9 : 0.875), input: g(0.63),
-      ink: g(0.2, 1.5), inkSoft: g(0.36, 1.5), inkMute: g(0.5, 1.2),
+      paper: bright ? (t.chroma > 0 ? ok(0.986, Math.min(t.chroma * 0.35, 0.004), t.hue) : ok(0.986, 0, 0)) : PAPER_LIGHT,
+      paper2: bright ? (t.chroma > 0 ? ok(0.962, Math.min(t.chroma * 0.65, 0.007), t.hue) : ok(0.962, 0, 0)) : g(0.934, 1.3),
+      line: g(bright ? 0.908 : 0.875), input: g(0.815),
+      ink: g(0.175, 1.5), inkSoft: g(0.355, 1.5), inkMute: g(0.515, 1.2),
       // The accent as text is step 11 of the palette; step 12 is the stronger text step, taken where 11 falls short.
       accent, accentStrong: mono ? ok(0.2, 0, 0) : ok(0.39, ac, ah), fill: plain ?? accent, onFill: plain ? labelOn(plain, ok(1, 0, 0)) : ok(1, 0, 0), accentSoft: ok(bright ? 0.953 : 0.92, mono ? 0 : tint(strong ? 0.045 : 0.032), softH),
       selected: mono ? ok(bright ? 0.932 : 0.89, 0, 0) : ok(bright ? 0.938 : 0.908, Math.min(tint(strong ? 0.044 : 0.034), 0.06), sh), selectedInk: mono ? ok(0.2, 0, 0) : ok(0.39, sc, sh),
@@ -627,9 +628,9 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT, harmo
     // owner's decision of 2026-11-19): the theme's character is its accent, and in light the tint of its sidebar. Since
     // 2026-11-23 that is the default of a parameter (`ThemeDef.dark`): the depth picks the ladder, the tint its chroma,
     // spread as on a page the user derives (`surfacesFrom`: the sidebar and the sheets as the page, the lines a little less).
-    raised: n(d.raised), overlay: n(d.overlay), popover: n(d.popover), paper: n(d.page), paper2: n(d.sidebar), line: n(d.line, 0.9), input: n(0.575, 0.9),
-    // The muted text sits at 0.79 (APCA |Lc| >= 60 even on the lightest dark popover surface) and secondary at 0.86.
-    ink: f(0.92, 0.4), inkSoft: f(0.86, 0.45), inkMute: f(0.79, 0.5),
+    raised: n(d.raised), overlay: n(d.overlay), popover: n(d.popover), paper: n(d.page), paper2: n(d.sidebar), line: n(d.line, 0.9), input: n(0.38, 0.9),
+    // Distinct obsidian dark hierarchy: crisp primary ink (0.95), stepped secondary (0.83) and calm muted (0.70, >=4.5:1 on every dark layer).
+    ink: f(0.95, 0.35), inkSoft: f(0.83, 0.45), inkMute: f(0.7, 0.5),
     // The accent as text is light, to be readable on the dark background; the button fill is a solid and deeper tone,
     // with light text on it. In "Ink" the button stays light with dark text.
     accent: mono ? ok(0.9, 0, 0) : strong ? ok(0.8, Math.min(ac * 0.82, tone.k > 1 ? 0.16 : 0.14), ah) : ok(0.78, Math.min(ac * 0.72, tone.k > 1 ? 0.14 : 0.115), ah),
@@ -935,10 +936,11 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   const ink = hex(take('ink', s.ink, dir, (h) => atLeast(backgrounds, (bg) => Math.max(7, contrast(inkSoft, bg) + 3))(h) && ringOk(h)))
   const selectedInk = hex(take('selectedInk', s.selectedInk, awayFrom(selected), atLeast([selected], 4.5)))
 
-  // Dividers below 3:1 (decorative), control border above 3:1 and above the dividers.
+  // Dividers stay quiet (< 3:1). Resting field borders use a sleek machined hairline (~1.65:1 on surfaces) that sharpens
+  // on hover and snaps to `ring` (>= 3:1) on focus; themes with `controls: 'strong'` enforce full 3:1 at rest.
   const line = hex(take('line', s.line, (-dir) as -1 | 1, (h) => backgrounds.every((bg) => contrast(h, bg) < 3 - MARGIN)))
-  // An editable selected row also contains fields or checkboxes. Keep their edges distinguishable on its tint.
-  const input = hex(take('input', s.input, dir, atLeast([...backgrounds, selected], 3)))
+  const inputMin = theme.controls === 'strong' ? 3 : 1.65
+  const input = hex(take('input', s.input, dir, atLeast(theme.controls === 'strong' ? [...backgrounds, selected] : [paper, raised], inputMin)))
 
   // Two separated roles for the accent (owner, 2026-12-02):
   // 1. `primary` (fill WITH text: solid button, solid badge, active step): solved by the universal polarity rule
@@ -1112,7 +1114,7 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   // without darkening the brand colour or sacrificing APCA 65 label readability.
   shape['--primary-edge'] = !graphicOnBackgrounds(primary)
     ? `inset 0 0 0 1px color-mix(in srgb, var(--color-ink) ${light ? 14 : 22}%, transparent)`
-    : 'none'
+    : '0 0 0 0 transparent'
   if (theme.material === 'clear') attributes['data-material'] = 'clear'
   if (theme.material === 'glass') {
     attributes['data-material'] = 'glass'
@@ -1154,7 +1156,7 @@ export function glassBackdrops(paper: string): readonly string[] {
 
 /** The colours that must hold on the ground of a glass page, each with its ratio: the text, then the control border and the user's colours (marks, 3:1). */
 export function glassHeld(colors: Readonly<Record<string, string>>): readonly (readonly [name: string, min: number])[] {
-  return [...GLASS_TEXT.map((name) => [name, 4.5] as const), ['input', 3] as const, ...Object.keys(colors).filter((name) => name.startsWith('mark-')).map((name) => [name, 3] as const)]
+  return [...GLASS_TEXT.map((name) => [name, 4.5] as const), ['input', 1.65] as const, ...Object.keys(colors).filter((name) => name.startsWith('mark-')).map((name) => [name, 3] as const)]
 }
 
 /**

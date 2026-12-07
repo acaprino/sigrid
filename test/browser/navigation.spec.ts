@@ -89,18 +89,13 @@ test.describe('narrow shell', () => {
     const search = page.getByRole('searchbox', { name: 'Search icons' })
     const results = page.getByRole('region', { name: 'Icon results' })
     const first = results.getByRole('listitem').first()
-    await expect(results.getByRole('listitem')).toHaveCount(24)
+    await expect(results.getByRole('listitem')).toHaveCount(96)
     const firstBox = (await first.boundingBox())!
     const secondBox = (await results.getByRole('listitem').nth(1).boundingBox())!
     expect(secondBox.y).toBe(firstBox.y)
-    const next = page.getByRole('button', { name: 'Next results' })
-    const nextStart = (await next.boundingBox())!
-    await next.tap()
-    await expect(page.getByRole('button', { name: 'Previous results' })).toBeEnabled()
-    await expect(page.getByText(/^25–48 of/)).toBeVisible()
-    const nextEnd = (await next.boundingBox())!
-    expect(nextEnd.x).toBeCloseTo(nextStart.x)
-    expect(nextEnd.y).toBeCloseTo(nextStart.y)
+    // Progressive scroll loading replaces pagination: scrolling to the sentinel appends the next batch.
+    await page.locator('[data-icon-progress]').scrollIntoViewIfNeeded()
+    await expect.poll(() => results.getByRole('listitem').count()).toBeGreaterThan(96)
 
     await search.fill('home')
     const reactResults = results.getByRole('list', { name: 'React icons' })
@@ -109,20 +104,20 @@ test.describe('narrow shell', () => {
     await expect(svgResults.getByRole('button', { name: 'Copy home SVG', exact: true })).toBeVisible()
 
     await search.fill('prova di pagamento')
-    await expect(first).toHaveText('receipt')
+    await expect(first).toContainText('receipt')
     const receipt = first.locator('[data-icon="receipt"] svg')
-    await expect(receipt).toHaveCSS('width', '96px')
-    await expect(receipt).toHaveCSS('stroke-width', '2px')
+    await expect(receipt).toHaveCSS('width', '24px')
     await page.getByRole('button', { name: 'Copy receipt name' }).tap()
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('receipt')
+    await expect(page.getByRole('region', { name: 'Selected icon' })).toBeVisible()
 
     await search.fill('sofà')
     await page.getByRole('button', { name: 'React icons' }).tap()
     await expect(page.getByText('No icons found')).toBeVisible()
     await page.getByRole('button', { name: 'SVG files' }).tap()
-    await expect(first).toHaveText('sofa')
+    await expect(first).toContainText('sofa')
     const sofa = first.locator('[data-icon-preview] > span')
-    await expect(sofa).toHaveCSS('width', '96px')
+    await expect(sofa).toHaveCSS('width', '24px')
     await page.getByRole('button', { name: 'Copy sofa SVG' }).tap()
     const sofaSvg = await readFile(new URL('../../src/internal/SigridIcons/outline/sofa.svg', import.meta.url), 'utf8')
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(sofaSvg.replaceAll('\r\n', '\n'))
@@ -133,7 +128,7 @@ test.describe('narrow shell', () => {
     })
     const copySofa = page.getByRole('button', { name: 'Copy sofa SVG' })
     await copySofa.tap()
-    await expect(page.locator('[data-slot="tooltip-content"]').filter({ hasText: 'Could not copy' })).toBeVisible()
+    await expect(copySofa).toContainText('Could not copy')
     await expect(copySofa.locator('[data-icon="alert"]')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   })
@@ -154,13 +149,13 @@ test('typography uses the bundled face and pairs the navigation label with the s
   const title = page.getByRole('heading', { name: 'Typography', level: 1 })
   const prose = page.getByText(/^Keep the project’s shared plans and decisions/)
   await expect(title).toHaveCSS('font-family', /^"Instrument Sans"/)
-  await expect(title).toHaveCSS('font-weight', '500')
-  await expect(page.getByRole('heading', { name: 'Interface', level: 2 })).toHaveCSS('font-weight', '500')
+  await expect(title).toHaveCSS('font-weight', '600')
+  await expect(page.getByRole('heading', { name: 'Interface', level: 2 })).toHaveCSS('font-weight', '600')
   await expect(prose).toHaveCSS('font-weight', '400')
   await expect(prose).toHaveCSS('line-height', '28px')
 
   const faces = await page.evaluate(async () => Promise.all([
-    document.fonts.load('500 24px "Instrument Sans"', 'Typography'),
+    document.fonts.load('600 24px "Instrument Sans"', 'Typography'),
     document.fonts.load('italic 400 16px "Instrument Sans"', 'Release notes'),
   ]).then(groups => groups.map(group => group.map(face => face.status))))
   expect(faces).toEqual([['loaded'], ['loaded']])

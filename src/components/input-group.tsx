@@ -191,7 +191,8 @@ export type InputGroupButtonProps = Omit<React.ComponentProps<"button">, "childr
  * fill and no border. It is off when its field is.
  */
 function InputGroupButton({ label, icon, pressed, animated, disabled, className, ...props }: InputGroupButtonProps) {
-  const off = disabled || useInputGroup()?.disabled === true
+  const group = useInputGroup()
+  const off = disabled || group?.disabled === true
   if (isEmptyNode(icon)) {
     return (
       <Button variant="ghost" size="xs" data-slot="input-group-button" aria-pressed={pressed} disabled={off} className={className} {...props}>

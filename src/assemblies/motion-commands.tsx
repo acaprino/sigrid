@@ -9,7 +9,7 @@
 // holds in the page, until it is closed.
 import * as React from 'react'
 import { Icon } from '../icons'
-import { applyMotionFeel, applyMotionSettings, isMotionEase, MOTION_PACE, type MotionEase } from '../internal/motion'
+import { applyMotionFeel, applyMotionSettings, isMotionEase, MOTION_PACE, presetEase, type MotionEase } from '../internal/motion'
 import { DEFAULT_MOTION_SETTINGS, readMotionSettings, type MotionPresetName, type MotionSettings } from '../internal/motion-registry'
 import { useWords } from '../words'
 import { useCommand } from './commands'
@@ -164,7 +164,7 @@ export function useMotionCommands(options: KeptMotionOptions): void {
     keywords: words.keywords,
     icon: ICONS.on,
     checked: kept.enabled && kept.settings.preset === name,
-    run: () => change({ enabled: true, settings: { ...kept.settings, preset: name, effects: {} } }),
+    run: () => change({ enabled: true, settings: { ...kept.settings, preset: name, effects: {} }, ease: presetEase(name) }),
   })
   useCommand({ id: 'sigrid.motion.off', label: words.off, group: words.group, keywords: words.keywords, icon: ICONS.off, checked: !kept.enabled, run: () => change({ enabled: false }) })
   useCommand(preset('premium'))

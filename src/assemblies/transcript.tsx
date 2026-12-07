@@ -161,7 +161,7 @@ function Transcript({ segments, speakers, label, time, onSeek, follow = true, em
                     type="button"
                     data-slot="transcript-time"
                     aria-label={words.jump(stamp, voice?.name)}
-                    className={cn(STAMP, "cursor-pointer hover:bg-ink/9 hover:text-ink active:bg-ink/14 active:text-ink touch-area", FOCUS_RING)}
+                    className={cn(STAMP, "cursor-pointer hover:bg-ink/9 hover:text-ink active:bg-ink/14 active:text-ink pointer-coarse:inline-flex pointer-coarse:min-h-9 pointer-coarse:items-center touch-area", FOCUS_RING)}
                     onClick={() => onSeek(segment.start, segment)}
                   >
                     {stamp}

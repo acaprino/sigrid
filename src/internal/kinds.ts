@@ -1,4 +1,5 @@
-import { FileText, Link, Mail, TextAlignLeft, type Glyph } from './SigridIcons'
+import { FileText, Link, Mail, TextAlignLeft } from './chrome-glyphs'
+import type { Glyph } from './glyph'
 import { DEFAULT_WORDS, type Words } from '../words'
 
 /** Kind of an item of the stack. */

@@ -322,10 +322,154 @@ SOFTWARE.
 Five SigridIcons variants adapt MynaUI shapes. `FolderMove` and `FolderOpen` use the folder, `FilterX`
 uses the funnel, `History` uses the undo arrow, and `ReplyAll` uses the corner arrow.
 
-Lucide (`lucide-react`, ISC), the set until 2026-11-24, left with its dependency.
+The optional Lucide icon pack (`@acaprino/sigrid/icons-lucide`, [`src/internal/LucideIcons/index.tsx`](src/internal/LucideIcons/index.tsx))
+extracts 163 24px outline SVG geometries verbatim from **Lucide Icons**
+([`lucide-static` 1.88.0](https://www.npmjs.com/package/lucide-static/v/1.88.0),
+[upstream repository](https://github.com/lucide-icons/lucide)) with zero runtime dependency. It is rendered with
+Sigrid's shared theme stroke when an app mounts `<IconProvider pack={LUCIDE_ICONS}>`.
 
-The other packs (Fluent Color, which was an npm dependency, and Phosphor Duotone, Solar Duotone, Fluent Emoji Flat and
-Twemoji, whose drawings were in the package) left on 2026-11-23, with their dependency and their drawings.
+**ISC** (with Feather-derived icons under **MIT**, Copyright (c) 2013-present Cole Bemis)
+
+```text
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+MIT License (for Feather-derived icons in Lucide)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+```
+
+The optional Tabler icon pack (`@acaprino/sigrid/icons-tabler`, [`src/internal/TablerIcons/index.tsx`](src/internal/TablerIcons/index.tsx))
+extracts 164 24px outline SVG geometries verbatim from **Tabler Icons**
+([`@tabler/icons` 3.55.0](https://www.npmjs.com/package/@tabler/icons/v/3.55.0),
+[upstream repository](https://github.com/tabler/tabler-icons)) with zero runtime dependency.
+
+**MIT** (Copyright (c) 2020-2026 Paweł Kuna)
+
+```text
+MIT License
+
+Copyright (c) 2020-2026 Paweł Kuna
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+```
+
+The optional Phosphor icon pack (`@acaprino/sigrid/icons-phosphor`, [`src/internal/PhosphorIcons/index.tsx`](src/internal/PhosphorIcons/index.tsx))
+extracts 165 regular/bold contour geometries verbatim from **Phosphor Icons**
+([`@phosphor-icons/core` 2.1.1](https://www.npmjs.com/package/@phosphor-icons/core/v/2.1.1),
+[upstream repository](https://github.com/phosphor-icons/core)) with zero runtime dependency.
+
+**MIT** (Copyright (c) 2023 Phosphor Icons)
+
+```text
+MIT License
+
+Copyright (c) 2023 Phosphor Icons
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+```
+
+The optional Hugeicons pack (`@acaprino/sigrid/icons-hugeicons`, [`src/internal/HugeiconsIcons/index.tsx`](src/internal/HugeiconsIcons/index.tsx))
+extracts 164 24px outline SVG geometries verbatim from **Hugeicons Free**
+([`@hugeicons/core-free-icons` 4.4.0](https://www.npmjs.com/package/@hugeicons/core-free-icons/v/4.4.0),
+[upstream repository](https://github.com/hugeicons/hugeicons-react)) with zero runtime dependency.
+
+**MIT** (Copyright (c) 2025 Hugeicons)
+
+```text
+MIT License
+
+Copyright (c) 2025 Hugeicons
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+```
+
+The optional Remix Icon pack (`@acaprino/sigrid/icons-remix`, [`src/internal/RemixIcons/index.tsx`](src/internal/RemixIcons/index.tsx))
+extracts 165 24px line contour geometries verbatim from **Remix Icon**
+([`remixicon` 4.9.1](https://www.npmjs.com/package/remixicon/v/4.9.1),
+[upstream repository](https://github.com/Remix-Design/RemixIcon)) with zero runtime dependency. This project uses
+icons from Remix Icon (https://remixicon.com), licensed under the **Remix Icon License v1.0** (Copyright (c)
+2017-2026 Remix Design). The Remix Icon geometries remain governed by the Remix Icon License v1.0: permitted as
+functional UI icons inside design systems and apps, never sold as a standalone icon pack or used as a brand logo,
+trademark, or app mark.
+
+The earlier multi-pack sets (`lucide-react` as a runtime dependency, Fluent Color, Phosphor Duotone, Solar Duotone,
+Fluent Emoji Flat and Twemoji) left on 2026-11-23 and 2026-11-24.
 
 ## TanStack Table, TanStack Virtual, dnd-kit, TipTap, React Flow, xterm, Dockview and CodeMirror
 

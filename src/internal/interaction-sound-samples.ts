@@ -59,11 +59,10 @@ export function preloadSoundSamples(urls: readonly string[]): void {
  * that takes longer than `SOUND_LATE_MS`: sounds requested on a blocked context never pile up to start together.
  * Returns `false` when the context is closed.
  */
-export function whenContextRuns(context: AudioContext, play: () => void, onBlocked?: () => void): boolean {
+export function whenContextRuns(context: AudioContext, play: () => boolean | void, onBlocked?: () => void): boolean {
   if (context.state === 'closed') return false
   if (context.state === 'running' || typeof context.resume !== 'function') {
-    play()
-    return true
+    return play() !== false
   }
   const asked = Date.now()
   try {

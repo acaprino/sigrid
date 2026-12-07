@@ -1,14 +1,14 @@
 /* The first paint of the toolkit: a plain gray baseline (`BASE_THEME`), in light (`@theme`) and for the dark system
    (the block below). It names every colour token; an app paints its own default theme over it. Imported by an app (with Tailwind compiled by it) and by entry.css (precompiled styles.css). */
 @theme {
-  --color-paper: #fbfbfb;
-  --color-paper-2: #f3f3f3;
+  --color-paper: #fafafa;
+  --color-paper-2: #f2f2f2;
   --color-sidebar-paper: #f3f3f3;
-  --color-ink: #161616;
-  --color-ink-soft: #3d3d3d;
+  --color-ink: #101010;
+  --color-ink-soft: #3c3c3c;
   /* Muted text: at least 4.5:1 on paper, paper-2 and raised (test/contrast.test.ts). */
-  --color-ink-mute: #636363;
-  --color-line: #dedede;
+  --color-ink-mute: #676767;
+  --color-line: #e0e0e0;
   --color-accent: #1f1f1f;
   --color-accent-hover: #303030;
   --color-accent-soft: #efefef;
@@ -43,12 +43,16 @@
      16px also keeps iOS from zooming the page on focus. */
   --text-2xs: 0.75rem;
   --text-2xs--line-height: 1.5;
+  --text-2xs--letter-spacing: 0.005em;
   --text-xs: 0.8125rem;
   --text-xs--line-height: calc(1.125 / 0.8125);
+  --text-xs--letter-spacing: 0em;
   --text-sm: 0.875rem;
   --text-sm--line-height: calc(1.25 / 0.875);
+  --text-sm--letter-spacing: -0.006em;
   --text-base: 1rem;
   --text-base--line-height: 1.5;
+  --text-base--letter-spacing: -0.011em;
   /* Titles of what is larger than a dialog: a card or a panel (`lg`, 18px/24px), a section (`xl`, 20px/24px), a page
      (`2xl`, 24px/28px). The toolkit's own surfaces stop at 16px; these are for an app's pages, so that every app
      takes its titles from one scale (the owner's decision of 2026-11-22). A title is set a little tighter the larger
@@ -57,13 +61,13 @@
      title of two lines set as loose as the body reads as two titles. */
   --text-lg: 1.125rem;
   --text-lg--line-height: calc(1.5 / 1.125);
-  --text-lg--letter-spacing: -0.011em;
+  --text-lg--letter-spacing: -0.015em;
   --text-xl: 1.25rem;
   --text-xl--line-height: calc(1.5 / 1.25);
-  --text-xl--letter-spacing: -0.016em;
+  --text-xl--letter-spacing: -0.02em;
   --text-2xl: 1.5rem;
   --text-2xl--line-height: calc(1.75 / 1.5);
-  --text-2xl--letter-spacing: -0.021em;
+  --text-2xl--letter-spacing: -0.025em;
   /* The reading scale: the two steps above a page's title, for a page that is read whole (an article, a page of a
      wiki). The name of an article is `4xl` (40px/44px) where there is room and `3xl` (30px/36px) in a narrow place;
      `3xl` is also the first heading inside a large `Prose`. Each step is at least a fifth above the one before
@@ -72,10 +76,11 @@
      `Metric size="lg"`: docs/mobile.md, «One thing is the largest»). */
   --text-3xl: 1.875rem;
   --text-3xl--line-height: calc(2.25 / 1.875);
-  --text-3xl--letter-spacing: -0.022em;
+  --text-3xl--letter-spacing: -0.028em;
   --text-4xl: 2.5rem;
   --text-4xl--line-height: calc(2.75 / 2.5);
-  --text-4xl--letter-spacing: -0.028em;
+  --text-4xl--letter-spacing: -0.032em;
+  --tracking-overline: 0.08em;
 
   /* Shared type for the interface, headings, prose and code. */
   --font-sans: "Instrument Sans", "Inter", system-ui, sans-serif;
@@ -90,10 +95,10 @@
 
   /* Semantic names that the toolkit's own primitives (src/primitives) use, mapped onto the paper:
      they are not part of the vocabulary for whoever builds screens (use paper/ink/accent). */
-  --color-background: #fbfbfb;
-  --color-foreground: #161616;
+  --color-background: #fafafa;
+  --color-foreground: #101010;
   --color-popover: #ffffff;
-  --color-popover-foreground: #161616;
+  --color-popover-foreground: #101010;
   /* The solid button: the accent as a fill with a readable label (APCA >= 65). */
   --color-primary: #1f1f1f;
   --color-primary-foreground: #ffffff;
@@ -101,14 +106,13 @@
   --color-accent-mark: #1f1f1f;
   --color-accent-mark-foreground: #ffffff;
   --color-accent-mark-hover: #303030;
-  --color-muted-foreground: #636363; /* placeholders and descriptions of the primitives: the same value as ink-mute */
+  --color-muted-foreground: #676767; /* placeholders and descriptions of the primitives: the same value as ink-mute */
   --color-destructive: #ad2a1e;
   --color-destructive-soft: #fef1ef;
-  --color-border: #dedede;
-  /* The control border holds at least 3:1 across the theme's surfaces and on the selected row. */
-  --color-input: #838383;
-  /* The focus ring is the accent as text (R8): a 2px outline with a 2px offset, at least 3:1 on every background and on
-     the selection tint (src/lib/focus.ts, test/theme-engine.test.ts). */
+  --color-border: #e0e0e0;
+  /* Precision machined hairline for resting fields; sharpens on hover and locks to ring (>= 3:1) on focus. */
+  --color-input: #c2c2c2;
+  /* The focus ring is the accent as text (R8): at least 3:1 on every background and on the selection tint. */
   --color-ring: #1f1f1f;
   --color-destructive-foreground: #ffffff;
   /* Status colours (theme-engine.ts `STATUS`): text colours with a soft background each, and the highlight of a match
@@ -120,24 +124,24 @@
   --color-info: #2b4a80;
   --color-info-soft: #e1e6ed;
   --color-highlight: #ffe38a;
-  --color-selected: #e6e6e6;
+  --color-selected: #e8e8e8;
   --color-selected-ink: #161616;
-  --color-sidebar-ink: #3d3d3d;
-  --color-sidebar-mute: #636363;
-  --color-sidebar-selected: #e6e6e6;
+  --color-sidebar-ink: #3c3c3c;
+  --color-sidebar-mute: #676767;
+  --color-sidebar-selected: #e8e8e8;
   --color-sidebar-selected-ink: #161616;
   --color-mark-1: #605553;
   --color-mark-2: #605553;
   --color-mark-3: #5f5651;
-  --color-mark-4: #5e5651;
+  --color-mark-4: #5d5751;
   --color-mark-5: #5d574f;
   --color-mark-6: #575950;
   --color-mark-7: #545a53;
   --color-mark-8: #515b55;
-  --color-mark-9: #525a5a;
+  --color-mark-9: #535a5a;
   --color-mark-10: #4f5b5c;
   --color-mark-11: #525960;
-  --color-mark-12: #56585c;
+  --color-mark-12: #56585b;
   --color-mark-13: #555861;
   --color-mark-14: #575760;
   --color-mark-15: #5b565e;
@@ -145,22 +149,22 @@
   --color-mark-17: #5f5558;
   --color-mark-18: #605556;
   --color-sidebar-accent: #1f1f1f;
-  --color-sidebar-accent-ink: #fbfbfb;
-  --color-drop: #161616;
+  --color-sidebar-accent-ink: #fafafa;
+  --color-drop: #101010;
   --color-spot: #1f1f1f;
   --color-spot-foreground: #ffffff;
   --color-spot-soft: #efefef;
   --color-spot-ink: #1f1f1f;
   --color-harmony-1: #1f1f1f;
   --color-harmony-2: #1f1f1f;
-  --color-harmony-3: #161616;
+  --color-harmony-3: #1f1f1f;
   --color-harmony-4: #1f1f1f;
   --color-accent-active: #3d3d3d;
   --color-accent-mark-active: #3d3d3d;
   --color-destructive-hover: #9d170d;
   --color-destructive-active: #8f0300;
   --color-sidebar-selected-accent: #1f1f1f;
-  --color-sidebar-selected-accent-ink: #fbfbfb;
+  --color-sidebar-selected-accent-ink: #fafafa;
 
   /* The words over a picture (`CoverLayout`): one fixed colour each, light over a dark picture and dark over a light
      one. The picture is the same in light and in dark, so they do not follow the scheme. */
@@ -173,21 +177,44 @@
    applied, including inline themeVariables styles, so the drop and ink come from that scope. */
 @layer theme {
   :where(:root, :host, [data-scheme], [style*="--elevation-xs"]) {
-    --elevation-light-xs: 0 1px 2px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 2px 4px color-mix(in srgb, var(--color-drop) 4%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 6%, transparent);
-    --elevation-light-sm: 0 1px 2px color-mix(in srgb, var(--color-drop) 7%, transparent), 0 3px 8px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 6%, transparent);
-    --elevation-light-md: 0 2px 4px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 8px 16px color-mix(in srgb, var(--color-drop) 9%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 7%, transparent);
-    --elevation-light-lg: 0 4px 10px color-mix(in srgb, var(--color-drop) 7%, transparent), 0 12px 24px color-mix(in srgb, var(--color-drop) 12%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
-    --elevation-light-float: 0 6px 12px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 16px 28px color-mix(in srgb, var(--color-drop) 14%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
+    --elevation-light-xs: 0 1px 2px -1px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 1px 1px 0 color-mix(in srgb, var(--color-drop) 4%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
+    --elevation-light-sm: 0 1px 2px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 3px 6px -2px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
+    --elevation-light-md: 0 2px 4px -1px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 8px 18px -4px color-mix(in srgb, var(--color-drop) 11%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
+    --elevation-light-lg: 0 4px 10px -2px color-mix(in srgb, var(--color-drop) 7%, transparent), 0 16px 32px -6px color-mix(in srgb, var(--color-drop) 15%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 9%, transparent);
+    --elevation-light-float: 0 8px 16px -4px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 22px 40px -8px color-mix(in srgb, var(--color-drop) 18%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 10%, transparent);
 
-    --elevation-dark-xs: 0 1px 2px color-mix(in srgb, var(--color-drop) 36%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 6%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 4%, transparent);
-    --elevation-dark-sm: 0 2px 6px color-mix(in srgb, var(--color-drop) 42%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 7%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 5%, transparent);
-    --elevation-dark-md: 0 2px 6px color-mix(in srgb, var(--color-drop) 34%, transparent), 0 8px 18px color-mix(in srgb, var(--color-drop) 46%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 8%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 5%, transparent);
-    --elevation-dark-lg: 0 4px 10px color-mix(in srgb, var(--color-drop) 38%, transparent), 0 14px 28px color-mix(in srgb, var(--color-drop) 54%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 8%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent);
-    --elevation-dark-float: 0 6px 12px color-mix(in srgb, var(--color-drop) 42%, transparent), 0 16px 28px color-mix(in srgb, var(--color-drop) 58%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 8%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent);
+    --elevation-dark-xs: 0 1px 2px color-mix(in srgb, var(--color-drop) 52%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 10%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent);
+    --elevation-dark-sm: 0 2px 6px -1px color-mix(in srgb, var(--color-drop) 58%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 11%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 9%, transparent);
+    --elevation-dark-md: 0 4px 12px -2px color-mix(in srgb, var(--color-drop) 56%, transparent), 0 12px 28px -6px color-mix(in srgb, var(--color-drop) 66%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 12%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent);
+    --elevation-dark-lg: 0 8px 20px -4px color-mix(in srgb, var(--color-drop) 62%, transparent), 0 20px 44px -8px color-mix(in srgb, var(--color-drop) 74%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 13%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 11%, transparent);
+    --elevation-dark-float: 0 10px 24px -4px color-mix(in srgb, var(--color-drop) 66%, transparent), 0 24px 48px -8px color-mix(in srgb, var(--color-drop) 78%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 14%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 12%, transparent);
+
+    /* Machined control surface specular highlights and tight contact shadows. */
+    --surface-button-solid-light: inset 0 1px 0 color-mix(in srgb, #ffffff 20%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--color-drop) 16%, transparent), 0 1px 2px color-mix(in srgb, var(--color-drop) 14%, transparent);
+    --surface-button-solid-dark: inset 0 1px 0 color-mix(in srgb, #ffffff 18%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--color-drop) 36%, transparent), 0 1px 2px color-mix(in srgb, var(--color-drop) 48%, transparent);
+    --surface-button-pressed: inset 0 1px 2px color-mix(in srgb, var(--color-drop) 24%, transparent);
+    --surface-button-outline-light: 0 1px 2px color-mix(in srgb, var(--color-drop) 5%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--color-drop) 4%, transparent);
+    --surface-button-outline-dark: 0 1px 2px color-mix(in srgb, var(--color-drop) 38%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 7%, transparent);
+    --surface-field-light: 0 1px 2px color-mix(in srgb, var(--color-drop) 4%, transparent);
+    --surface-field-dark: inset 0 1px 2px color-mix(in srgb, var(--color-drop) 40%, transparent);
+    --surface-thumb-shadow: 0 1px 2px color-mix(in srgb, var(--color-drop) 26%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
 
     /* Quiet hairlines and inset outlines use the same local ink as the shadow. */
     --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
     --image-outline: color-mix(in srgb, var(--color-ink) 10%, transparent);
+  }
+
+  :root,
+  :host,
+  [data-scheme="light"] {
+    --surface-button-solid: var(--surface-button-solid-light);
+    --surface-button-outline: var(--surface-button-outline-light);
+    --surface-field: var(--surface-field-light);
+  }
+  [data-scheme="dark"] {
+    --surface-button-solid: var(--surface-button-solid-dark);
+    --surface-button-outline: var(--surface-button-outline-dark);
+    --surface-field: var(--surface-field-dark);
   }
 
   :root,
@@ -201,13 +228,16 @@
 
   /* Before an explicit theme is applied, follow the system scheme. */
   @media (prefers-color-scheme: dark) {
-    :root,
-    :host {
+    :root:not([data-scheme]),
+    :host:not([data-scheme]) {
       --elevation-xs: var(--elevation-dark-xs);
       --elevation-sm: var(--elevation-dark-sm);
       --elevation-md: var(--elevation-dark-md);
       --elevation-lg: var(--elevation-dark-lg);
       --elevation-float: var(--elevation-dark-float);
+      --surface-button-solid: var(--surface-button-solid-dark);
+      --surface-button-outline: var(--surface-button-outline-dark);
+      --surface-field: var(--surface-field-dark);
     }
   }
 }
@@ -220,35 +250,35 @@
   @media (prefers-color-scheme: dark) {
     :root,
     :host {
-      --color-paper: #151515;
-      --color-paper-2: #0e0e0e;
-      --color-sidebar-paper: #0e0e0e;
-      --color-ink: #efefef;
-      --color-ink-soft: #d1d1d1;
-      --color-ink-mute: #bababa;
-      --color-line: #323232;
+      --color-paper: #101010;
+      --color-paper-2: #0a0a0a;
+      --color-sidebar-paper: #0a0a0a;
+      --color-ink: #eeeeee;
+      --color-ink-soft: #c7c7c7;
+      --color-ink-mute: #9e9e9e;
+      --color-line: #2a2a2a;
       --color-accent: #dedede;
       --color-accent-hover: #cfcfcf;
-      --color-accent-soft: #252525;
-      --color-raised: #1d1d1d;
-      --color-overlay: #242424;
+      --color-accent-soft: #1b1b1b;
+      --color-raised: #171717;
+      --color-overlay: #1c1c1c;
 
-      --color-background: #151515;
-      --color-foreground: #efefef;
-      --color-popover: #2a2a2a;
-      --color-popover-foreground: #efefef;
+      --color-background: #101010;
+      --color-foreground: #eeeeee;
+      --color-popover: #222222;
+      --color-popover-foreground: #eeeeee;
       --color-primary: #dedede;
       --color-primary-foreground: #070707;
       --color-accent-mark: #dedede;
       --color-accent-mark-foreground: #070707;
       --color-accent-mark-hover: #cfcfcf;
-      --color-muted-foreground: #bababa;
+      --color-muted-foreground: #9e9e9e;
       --color-destructive: #ff8a7b;
       --color-destructive-soft: #3d2420;
-      --color-border: #323232;
-      --color-input: #797979;
+      --color-border: #2a2a2a;
+      --color-input: #424242;
       --color-ring: #dedede;
-      --color-destructive-foreground: #151515;
+      --color-destructive-foreground: #101010;
       --color-success: #8de0ae;
       --color-success-soft: #1c3326;
       --color-warning: #f0b85a;
@@ -256,21 +286,21 @@
       --color-info: #9db8ea;
       --color-info-soft: #2c3547;
       --color-highlight: #4f3f08;
-      --color-selected: #2f2f2f;
+      --color-selected: #222222;
       --color-selected-ink: #f2f2f2;
-      --color-sidebar-ink: #d1d1d1;
-      --color-sidebar-mute: #bababa;
-      --color-sidebar-selected: #2f2f2f;
+      --color-sidebar-ink: #c7c7c7;
+      --color-sidebar-mute: #9e9e9e;
+      --color-sidebar-selected: #222222;
       --color-sidebar-selected-ink: #f2f2f2;
       --color-mark-1: #a19593;
       --color-mark-2: #a19592;
       --color-mark-3: #a09690;
-      --color-mark-4: #9f9690;
+      --color-mark-4: #9e9791;
       --color-mark-5: #9e978e;
       --color-mark-6: #979a90;
-      --color-mark-7: #949b92;
+      --color-mark-7: #949a93;
       --color-mark-8: #919b95;
-      --color-mark-9: #929a9a;
+      --color-mark-9: #939a9a;
       --color-mark-10: #8e9b9d;
       --color-mark-11: #9199a1;
       --color-mark-12: #96989c;
@@ -281,22 +311,22 @@
       --color-mark-17: #a19598;
       --color-mark-18: #a19596;
       --color-sidebar-accent: #dedede;
-      --color-sidebar-accent-ink: #151515;
+      --color-sidebar-accent-ink: #101010;
       --color-drop: #060606;
       --color-spot: #dedede;
       --color-spot-foreground: #070707;
-      --color-spot-soft: #252525;
+      --color-spot-soft: #1b1b1b;
       --color-spot-ink: #dedede;
       --color-harmony-1: #dedede;
       --color-harmony-2: #dedede;
-      --color-harmony-3: #f2f2f2;
+      --color-harmony-3: #dedede;
       --color-harmony-4: #dedede;
       --color-accent-active: #c2c2c2;
       --color-accent-mark-active: #c2c2c2;
       --color-destructive-hover: #ffa395;
       --color-destructive-active: #ffb9af;
       --color-sidebar-selected-accent: #dedede;
-      --color-sidebar-selected-accent-ink: #151515;
+      --color-sidebar-selected-accent-ink: #101010;
     }
   }
 }
@@ -382,11 +412,11 @@
    with it, so the glyph never leaves its box and the words beside it keep their gap. */
 @layer theme {
   @media (pointer: coarse) {
-    :is(svg[data-glyph=""], [data-slot="heading-icon"], [data-slot="nav-item-icon"], [data-slot="item-group-icon"], [data-slot="sidebar-group-icon"], [data-slot="disclosure-chevron"], [data-slot="tree-chevron"]) {
+    :is(svg[data-glyph=""], svg[data-glyph="fill"], [data-slot="heading-icon"], [data-slot="nav-item-icon"], [data-slot="item-group-icon"], [data-slot="sidebar-group-icon"], [data-slot="disclosure-chevron"], [data-slot="tree-chevron"]) {
       --spacing: calc(0.25rem * var(--glyph-step, 1.25));
     }
   }
-  [data-touch-text] :is(svg[data-glyph=""], [data-slot="heading-icon"], [data-slot="nav-item-icon"], [data-slot="item-group-icon"], [data-slot="sidebar-group-icon"], [data-slot="disclosure-chevron"], [data-slot="tree-chevron"]) {
+  [data-touch-text] :is(svg[data-glyph=""], svg[data-glyph="fill"], [data-slot="heading-icon"], [data-slot="nav-item-icon"], [data-slot="item-group-icon"], [data-slot="sidebar-group-icon"], [data-slot="disclosure-chevron"], [data-slot="tree-chevron"]) {
     --spacing: calc(0.25rem * var(--glyph-step, 1.25));
   }
   /* The size of a glyph of 16px here, for what must line up with one (`Button edge`). */
@@ -739,7 +769,7 @@
     --color-accent: color-mix(in oklab, var(--mark-dot) 70%, var(--color-ink));
     --color-primary-foreground: var(--own-given-on, var(--own-fallback-on));
     --color-accent-mark-foreground: var(--own-light, var(--own-given-mark-on-l, var(--own-given-on, var(--own-fallback-on)))) var(--own-dark, var(--own-given-mark-on-d, var(--own-given-on, var(--own-fallback-on))));
-    --primary-edge: var(--own-light, var(--own-edge-l, none)) var(--own-dark, var(--own-edge-d, none));
+    --primary-edge: var(--own-light, var(--own-edge-l, 0 0 0 0 transparent)) var(--own-dark, var(--own-edge-d, 0 0 0 0 transparent));
   }
   @supports (color: oklch(from red l c h)) {
     [data-own-color="given"] {
@@ -817,6 +847,9 @@
     font-family: var(--font-sans);
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);
+    letter-spacing: var(--text-sm--letter-spacing);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11", "calt" 1;
+    font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
     /* The same grayscale smoothing in Firefox on macOS, which does not read the WebKit property. */
     -moz-osx-font-smoothing: grayscale;
@@ -825,6 +858,9 @@
     -webkit-user-select: none;
     user-select: none;
     cursor: default;
+  }
+  h1, h2, h3, h4, [data-slot="heading"] {
+    text-rendering: optimizeLegibility;
   }
   :where([data-font]) {
     font-family: var(--font-sans);
@@ -928,7 +964,11 @@ svg[data-glyph=""] {
   stroke-linecap: var(--icon-cap, round);
   stroke-linejoin: var(--icon-join, round);
 }
-svg[data-glyph=""] path {
+svg[data-glyph=""][data-glyph-sharp=""] {
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+}
+svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   vector-effect: non-scaling-stroke;
 }
 /* Directional icons mirror under RTL (`dir="ltr"` subtrees like Lightbox/SwipeDeck keep physical arrows; `Tabs` handles its own local strip direction; rotated chevrons stay unmirrored until call sites invert rotation). */
@@ -958,7 +998,6 @@ svg[data-glyph=""] path {
   border-radius: var(--radius-button, 6px);
 }
 /* Luminous solid buttons and other `bg-primary` surfaces with text carry a quiet inset hairline when the fill sits under 3:1 on its surface. */
-[data-slot="button"][data-variant="default"],
 [data-slot="badge"][data-own-color],
 [data-slot="pill-bar-item"][aria-current="page"]:not(:has([data-slot="highlight"])),
 [data-slot="pill-bar-item"][aria-current="page"] [data-slot="highlight"],
@@ -966,7 +1005,44 @@ svg[data-glyph=""] path {
 [data-slot="sheet-pile-count"],
 [data-slot="step-dot"][data-state="current"],
 [data-slot="calendar"] [data-selected] {
-  box-shadow: var(--primary-edge, none);
+  box-shadow: var(--primary-edge, 0 0 0 0 transparent);
+}
+/* Machined tactile buttons: specular top rim and tight contact depth on solid and outline variants, recessing cleanly on press. */
+[data-slot="button"][data-variant="default"] {
+  box-shadow: var(--primary-edge, 0 0 0 0 transparent), var(--surface-button-solid);
+}
+[data-slot="button"][data-variant="destructive"] {
+  box-shadow: var(--surface-button-solid);
+}
+[data-slot="button"][data-variant="default"]:is(:active, [data-force~="active"]):not(:disabled, [data-disabled]) {
+  box-shadow: var(--primary-edge, 0 0 0 0 transparent), var(--surface-button-pressed);
+}
+[data-slot="button"][data-variant="destructive"]:is(:active, [data-force~="active"]):not(:disabled, [data-disabled]) {
+  box-shadow: var(--surface-button-pressed);
+}
+[data-slot="button"][data-variant="outline"] {
+  box-shadow: var(--surface-button-outline);
+}
+[data-slot="button"][data-variant="outline"]:is(:active, [data-force~="active"]):not(:disabled, [data-disabled]) {
+  box-shadow: none;
+}
+/* Machined contact depth on resting outline fields, clickable card hover lift, and physical thumb shadows. */
+:where([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"]):not([data-variant="quiet"], [data-variant="soft"], :focus, :focus-visible, [data-state="open"]),
+[data-slot="checkbox-control"][data-state="unchecked"],
+[data-slot="radio-group-item"][data-variant="radio"][data-state="unchecked"] {
+  box-shadow: var(--surface-field);
+}
+[data-slot="prompt-input"]:not(:has(textarea:focus-visible)) {
+  box-shadow: var(--elevation-xs);
+}
+@media (hover: hover) {
+  [data-slot="card"][data-pressed]:hover {
+    box-shadow: var(--elevation-sm);
+  }
+}
+[data-slot="switch-thumb"],
+[data-slot="slider-thumb"] {
+  box-shadow: var(--surface-thumb-shadow);
 }
 /* Slider thumb and unchecked switch thumb stay crisp light knobs in dark mode instead of sinking into dark surfaces. */
 [data-slot="slider-thumb"] {
@@ -995,6 +1071,7 @@ svg[data-glyph=""] path {
   [data-slot="field-group"][data-variant="raised"],
   [data-slot="graph-view-bar"],
   [data-picker-surface],
+  [data-slot="color-picker-inline"],
   [data-slot="command-palette"],
   [data-slot="rich-text"],
   [data-slot="file-drop"],
@@ -1033,6 +1110,7 @@ svg[data-glyph=""] path {
 [data-slot="card"][data-pad="4xl"] { --surface-pad: 4rem; }
 [data-slot="graph-view-bar"] { --surface-pad: 2px; }
 :is([data-picker-surface], [data-slot="command-palette"], [data-slot="rich-text"]) { --surface-pad: 0.25rem; }
+:is([data-slot="color-picker-content"], [data-slot="color-picker-inline"]) { --surface-pad: 0.75rem; }
 :is([data-slot="file-drop"], [data-scope="toast"][data-part="root"], [data-slot="choice-card"], [data-slot="message"][data-from="user"] [data-slot="message-body"]) {
   --surface-pad: 0.5rem;
 }
@@ -1053,7 +1131,7 @@ svg[data-glyph=""] path {
   [data-slot="dialog-content"] { --surface-pad: 1.5rem; }
 }
 @media (width < 860px) and (pointer: coarse) {
-  :is([data-slot="date-field-content"], [data-slot="select-content"], [data-slot="searchable-select-content"]) {
+  :is([data-slot="date-field-content"], [data-slot="color-picker-content"], [data-slot="select-content"], [data-slot="searchable-select-content"]) {
     border-end-start-radius: 0;
     border-end-end-radius: 0;
   }
@@ -1161,36 +1239,36 @@ svg[data-glyph=""] path {
    (`motionVariables`, motion.ts), for the curve, the pace and the settings an app chose; test/motion-registry.test.ts
    fails when this block and the registry say different things. Do not change a number here: change the registry. */
 :root {
-  /* Times: Fluent's `faster`, `fast` and `normal`, and the two longer ones of the rare moments. */
-  --motion-faster: 100ms;
-  --motion-fast: 150ms;
-  --motion-normal: 200ms;
-  --motion-large: 320ms;
-  --motion-peak: 400ms;
-  /* The curve of each kind of movement: what enters decelerates, what leaves accelerates, what moves in place eases at both ends. */
-  --motion-ease-enter: cubic-bezier(0, 0, 0, 1);
-  --motion-ease-leave: cubic-bezier(0.8, 0, 0.78, 1);
-  --motion-ease-move: cubic-bezier(0.33, 0, 0.67, 1);
+  /* Times: tight tactical steps for responsive feedback and calm moments. */
+  --motion-faster: 90ms;
+  --motion-fast: 140ms;
+  --motion-normal: 190ms;
+  --motion-large: 280ms;
+  --motion-peak: 340ms;
+  /* Precision expo-out deceleration for enters and moves; crisp decisive exit. */
+  --motion-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-leave: cubic-bezier(0.4, 0, 1, 1);
+  --motion-ease-move: cubic-bezier(0.22, 1, 0.36, 1);
   /* The delay between rows added together, the delay of what is inside a moving container, how far a refusal swings. */
-  --motion-stagger: 40ms;
-  --motion-follow: 60ms;
-  --motion-swing: 8px;
-  /* The two springs (`MOTION_SPRINGS`) as a curve and its time: the calm one for what changes place, the lively one for the rare moments. */
-  --motion-spring: linear(0, 0.045, 0.15, 0.283, 0.42, 0.548, 0.662, 0.756, 0.832, 0.89, 0.934, 0.965, 0.986, 1, 1.008, 1.012, 1.013, 1.013, 1.012, 1.01, 1);
-  --motion-spring-ms: 378ms;
-  --motion-spring-lively: linear(0, 0.06, 0.198, 0.368, 0.537, 0.687, 0.81, 0.903, 0.969, 1.011, 1.034, 1.044, 1.045, 1.041, 1.034, 1.026, 1.019, 1.012, 1.007, 1.003, 1);
-  --motion-spring-lively-ms: 388ms;
+  --motion-stagger: 32ms;
+  --motion-follow: 45ms;
+  --motion-swing: 6px;
+  /* The two springs (`MOTION_SPRINGS`) as a curve and its time: magnetic calm detent and energetic lively snap. */
+  --motion-spring: linear(0, 0.038, 0.126, 0.239, 0.358, 0.472, 0.576, 0.666, 0.743, 0.805, 0.856, 0.895, 0.926, 0.949, 0.966, 0.979, 0.987, 0.993, 0.997, 1, 1);
+  --motion-spring-ms: 265ms;
+  --motion-spring-lively: linear(0, 0.061, 0.202, 0.374, 0.546, 0.698, 0.821, 0.913, 0.978, 1.018, 1.04, 1.048, 1.048, 1.042, 1.034, 1.025, 1.018, 1.011, 1.006, 1.002, 1);
+  --motion-spring-lively-ms: 318ms;
   /* Scales of what is pressed, stamped or cued, and of a surface that opens. */
-  --motion-scale-press: 0.96;
-  --motion-scale-press-small: 0.92;
-  --motion-scale-press-wide: 0.985;
-  --motion-scale-popup-from: 0.97;
+  --motion-scale-press: 0.975;
+  --motion-scale-press-small: 0.93;
+  --motion-scale-press-wide: 0.988;
+  --motion-scale-popup-from: 0.965;
   --motion-scale-popup-leave: 0.98;
-  --motion-scale-chip-from: 0.92;
-  --motion-scale-stamp-from: 0.65;
-  --motion-scale-cue: 1.12;
-  --motion-scale-detent: 1.18;
-  --motion-scale-pop: 1.08;
+  --motion-scale-chip-from: 0.94;
+  --motion-scale-stamp-from: 0.72;
+  --motion-scale-cue: 1.08;
+  --motion-scale-detent: 1.12;
+  --motion-scale-pop: 1.05;
   /* How far a thing travels as it enters or leaves. */
   --motion-travel-hint: 4px;
   --motion-travel-card: 8px;
@@ -1202,48 +1280,49 @@ svg[data-glyph=""] path {
   --motion-travel-exit: 36px;
   --motion-travel-swipe: 56px;
   /* The time of each named movement (`MOVEMENTS`): 0 for one that is still by default (a movement of the keyboard). */
-  --motion-t-press: 100ms;
-  --motion-t-colour: 100ms;
-  --motion-t-hover-follow: 100ms;
-  --motion-t-chip: 150ms;
-  --motion-t-popup: 150ms;
-  --motion-t-tooltip: 100ms;
-  --motion-t-dialog: 150ms;
-  --motion-t-drawer: 320ms;
-  --motion-t-media-expand: 320ms;
+  --motion-t-press: 90ms;
+  --motion-t-colour: 90ms;
+  --motion-t-hover-follow: 90ms;
+  --motion-t-chip: 140ms;
+  --motion-t-popup: 140ms;
+  --motion-t-tooltip: 90ms;
+  --motion-t-dialog: 140ms;
+  --motion-t-drawer: 280ms;
+  --motion-t-avatar-spin: 265ms;
+  --motion-t-media-expand: 280ms;
   --motion-t-palette: 0ms;
-  --motion-t-toast: 200ms;
-  --motion-t-tab-pill: 378ms;
+  --motion-t-toast: 190ms;
+  --motion-t-tab-pill: 265ms;
   --motion-t-tab-panel: 0ms;
-  --motion-t-nav-page: 320ms;
-  --motion-t-swipe-page: 378ms;
-  --motion-t-sidebar: 200ms;
-  --motion-t-inspector: 200ms;
-  --motion-t-reveal: 200ms;
-  --motion-t-sheet-pile: 378ms;
-  --motion-t-graph: 200ms;
-  --motion-t-row-enter: 200ms;
-  --motion-t-row-exit: 150ms;
-  --motion-t-row-close: 200ms;
-  --motion-t-row-restore: 200ms;
-  --motion-t-reorder: 378ms;
-  --motion-t-rubber: 378ms;
-  --motion-t-detent: 150ms;
-  --motion-t-deck: 320ms;
-  --motion-t-card-land: 150ms;
-  --motion-t-pulse: 150ms;
-  --motion-t-reject: 400ms;
-  --motion-t-cue: 200ms;
-  --motion-t-stamp: 150ms;
-  --motion-t-progress: 200ms;
-  --motion-t-live: 100ms;
-  --motion-t-note: 200ms;
-  --motion-t-note-transfer: 200ms;
-  --motion-t-result-arrival: 150ms;
-  --motion-t-busy: 100ms;
-  --motion-t-hold: 100ms;
-  --motion-t-pop: 388ms;
-  --motion-t-peak: 388ms;
+  --motion-t-nav-page: 280ms;
+  --motion-t-swipe-page: 265ms;
+  --motion-t-sidebar: 190ms;
+  --motion-t-inspector: 190ms;
+  --motion-t-reveal: 190ms;
+  --motion-t-sheet-pile: 265ms;
+  --motion-t-graph: 190ms;
+  --motion-t-row-enter: 190ms;
+  --motion-t-row-exit: 140ms;
+  --motion-t-row-close: 190ms;
+  --motion-t-row-restore: 190ms;
+  --motion-t-reorder: 265ms;
+  --motion-t-rubber: 265ms;
+  --motion-t-detent: 140ms;
+  --motion-t-deck: 280ms;
+  --motion-t-card-land: 140ms;
+  --motion-t-pulse: 140ms;
+  --motion-t-reject: 340ms;
+  --motion-t-cue: 190ms;
+  --motion-t-stamp: 140ms;
+  --motion-t-progress: 190ms;
+  --motion-t-live: 90ms;
+  --motion-t-note: 190ms;
+  --motion-t-note-transfer: 190ms;
+  --motion-t-result-arrival: 140ms;
+  --motion-t-busy: 90ms;
+  --motion-t-hold: 90ms;
+  --motion-t-pop: 318ms;
+  --motion-t-peak: 318ms;
 }
 /* While a theme or a scheme is being put on (`applyTheme` marks the root for two frames), nothing eases: every colour
    changes on the same frame, instead of the controls fading after the page has already changed. */
@@ -1694,12 +1773,24 @@ svg[data-glyph=""] path {
     animation: icon-stamp var(--motion-t-stamp) var(--motion-ease-enter);
   }
 
-  /* State changes ease instead of snapping: the fill, the border and the text of a control take the time of a press
-     to reach the state under the pointer. Colours only: the focus ring and keyboard-swept options/menus/tabs never lag. */
-  :where(:root[data-motion]) :where(button, a, input, textarea, [data-slot="switch-control"], [data-slot="slider-thumb"], [data-slot="chip"], [data-part="control"]) {
-    transition-property: background-color, border-color, color;
+  /* State changes ease instead of snapping while motion is enabled (`MotionProvider` sets `data-motion` on the root,
+     bypassed during theme swaps). Covers colour, border, shadow, opacity and switch thumbs without moving when Animations are off. */
+  :where(:root[data-motion]) :where(button, a, input, textarea, select, [data-slot="switch-control"], [data-slot="checkbox-control"], [data-slot="radio-group-item"], [data-slot="slider-thumb"], [data-slot="chip"], [data-slot="card"][data-pressed], [data-slot="prompt-input"], [data-slot="badge"], [data-part="control"]) {
+    transition-property: background-color, border-color, color, box-shadow, opacity;
     transition-duration: var(--motion-t-colour);
     transition-timing-function: var(--motion-ease-move);
+  }
+  :where(:root[data-motion]) [data-slot="button"]:not([data-variant="link"], [data-size="inline"], :disabled, [data-disabled])[data-force~="active"] {
+    scale: var(--motion-scale-press);
+  }
+  :where(:root[data-motion]) [data-slot="button"] svg {
+    transition: opacity var(--motion-t-colour) var(--motion-ease-move);
+  }
+  :where(:root[data-motion]) [data-slot="switch-thumb"] {
+    transition:
+      transform var(--motion-t-fast, var(--motion-fast)) var(--motion-ease-move),
+      translate var(--motion-t-fast, var(--motion-fast)) var(--motion-ease-move),
+      background-color var(--motion-t-colour) var(--motion-ease-move);
   }
 
   /* The line under the chosen view of a bar (toolbar.tsx) grows from its middle and shrinks back. */
@@ -2046,6 +2137,7 @@ svg[data-glyph=""] path {
   }
   [data-slot="switch-thumb"][data-moving][data-state="checked"] {
     transition:
+      transform max(var(--motion-t-press), var(--motion-t-pop)) var(--motion-spring-lively),
       translate max(var(--motion-t-press), var(--motion-t-pop)) var(--motion-spring-lively),
       background-color var(--motion-t-colour) var(--motion-ease-move);
   }
@@ -2476,6 +2568,7 @@ svg[data-glyph=""] path {
     [data-slot="sheet-content"],
     [data-slot="popover-content"],
     [data-picker-surface],
+    [data-slot="color-picker-inline"],
     [data-slot="date-field-content"],
     [data-slot="tooltip-content"],
     [data-scope="toast"][data-part="root"],
@@ -2629,7 +2722,7 @@ svg[data-glyph=""] path {
 /* Read overrides at each title so applyHeadingFont can set the role for a whole region. */
 @utility font-heading {
   font-family: var(--font-heading, var(--font-sans));
-  font-weight: var(--font-heading-weight, 500);
+  font-weight: var(--font-heading-weight, 600);
 }
 
 /* The system's font as the interface font (`SYSTEM_FONT`, written by `applyFont` as `data-font`): the monospace of

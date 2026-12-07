@@ -52,13 +52,13 @@ export const FIELD_TEXT = 'text-sm pointer-coarse:text-base placeholder:text-mut
  * The border takes the stronger muted ink under the pointer and the destructive colour when invalid.
  * For the element that carries `aria-invalid` itself.
  */
-export const FIELD_HOVER = 'not-aria-invalid:hover:border-ink-mute aria-invalid:border-destructive'
+export const FIELD_HOVER = 'not-aria-invalid:hover:border-ink/35 aria-invalid:border-destructive'
 
 /**
  * The same for a field made of several parts, which says it is invalid with `data-invalid` on its frame and off with
  * `data-disabled` (an off field does not answer the pointer).
  */
-export const FIELD_HOVER_DATA = 'not-data-invalid:not-data-disabled:hover:border-ink-mute data-invalid:border-destructive'
+export const FIELD_HOVER_DATA = 'not-data-invalid:not-data-disabled:hover:border-ink/35 data-invalid:border-destructive'
 
 /** Off: half opacity, and no pointer (no hover, no press). For a native control that is `disabled`. */
 export const FIELD_OFF = 'disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50'

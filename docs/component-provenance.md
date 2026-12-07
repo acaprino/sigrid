@@ -12,6 +12,11 @@ The register covers the source and Git history available from [`f09a717`](https:
 | **SmoothUI 4.0.0**, `base-nova/empty` ([registry source](https://smoothui.dev/r/base-nova/empty.json), [primitive catalogue](https://smoothui.dev/docs/primitives)) | [`Empty`](../src/components/empty.tsx#L1) | Adapted empty-state structure and the slots `empty`, `empty-icon`, `empty-title`, `empty-description` and `empty-action`. The words, tokens and full-region layout are Sigrid's. |
 | **SmoothUI 4.0.0**, `base-nova/toast` ([registry source](https://smoothui.dev/r/base-nova/toast.json), [Toast docs](https://smoothui.dev/docs/primitives/toast)) | [`Toasts`](../src/components/Toasts.tsx#L1) | Adapted notice face with an inverted surface, a row for text, action and close button, and a second row for quick choices. Park supplies the form, Ark the toast machinery and Sigrid the queue layout and movement. |
 | **MynaUI Icons**, [`@mynaui/icons` 0.4.12](https://www.npmjs.com/package/@mynaui/icons/v/0.4.12) ([upstream repository](https://github.com/praveenjuge/mynaui-icons)) | [SigridIcons outline SVGs](../src/internal/SigridIcons/outline/) · [React glyphs](../src/internal/SigridIcons/index.tsx) | All 1,311 upstream outline SVGs and the MIT licence are copied verbatim. Selected paths are rendered by SigridIcons with the theme stroke. |
+| **Lucide Icons**, [`lucide-static` 1.88.0](https://www.npmjs.com/package/lucide-static/v/1.88.0) ([upstream repository](https://github.com/lucide-icons/lucide)) | [Lucide icon pack](../src/internal/LucideIcons/index.tsx) · [`@acaprino/sigrid/icons-lucide`](../src/icons-lucide.ts) | Selected 24px outline SVG geometry for all 163 semantic `IconName` meanings and 18 internal chrome glyphs, extracted verbatim from `lucide-static` 1.88.0 (ISC licence, Feather-derived icons under MIT) and rendered with Sigrid's theme stroke through `IconProvider`. |
+| **Tabler Icons**, [`@tabler/icons` 3.55.0](https://www.npmjs.com/package/@tabler/icons/v/3.55.0) ([upstream repository](https://github.com/tabler/tabler-icons)) | [Tabler icon pack](../src/internal/TablerIcons/index.tsx) · [`@acaprino/sigrid/icons-tabler`](../src/icons-tabler.ts) | Selected 24px outline SVG geometry for all 163 semantic `IconName` meanings and 18 internal chrome glyphs, extracted verbatim from `tabler-nodes-outline.json` (MIT licence) and rendered with Sigrid's theme stroke through `IconProvider`. |
+| **Phosphor Icons**, [`@phosphor-icons/core` 2.1.1](https://www.npmjs.com/package/@phosphor-icons/core/v/2.1.1) ([upstream repository](https://github.com/phosphor-icons/core)) | [Phosphor icon pack](../src/internal/PhosphorIcons/index.tsx) · [`@acaprino/sigrid/icons-phosphor`](../src/icons-phosphor.ts) | Selected 256px regular contour paths (plus bold `check-bold` for `EmphasizedCheck`) for all 163 semantic `IconName` meanings and 18 chrome glyphs, extracted verbatim from `@phosphor-icons/core` 2.1.1 (MIT licence). |
+| **Hugeicons Free**, [`@hugeicons/core-free-icons` 4.4.0](https://www.npmjs.com/package/@hugeicons/core-free-icons/v/4.4.0) ([upstream repository](https://github.com/hugeicons/hugeicons-react)) | [Hugeicons pack](../src/internal/HugeiconsIcons/index.tsx) · [`@acaprino/sigrid/icons-hugeicons`](../src/icons-hugeicons.ts) | Selected 24px outline SVG geometry for all 163 semantic `IconName` meanings and 18 chrome glyphs, extracted verbatim from `@hugeicons/core-free-icons` 4.4.0 (MIT licence) and rendered with Sigrid's theme stroke through `IconProvider`. |
+| **Remix Icon**, [`remixicon` 4.9.1](https://www.npmjs.com/package/remixicon/v/4.9.1) ([upstream repository](https://github.com/Remix-Design/RemixIcon)) | [Remix icon pack](../src/internal/RemixIcons/index.tsx) · [`@acaprino/sigrid/icons-remix`](../src/icons-remix.ts) | Selected 24px line contour paths (plus `check-fill` for `EmphasizedCheck`) for all 163 semantic `IconName` meanings and 18 chrome glyphs, extracted verbatim from `remixicon` 4.9.1 (Remix Icon License v1.0; UI icon use only, never brand marks). |
 | **Instrument Sans v4**, [Instrument Sans](https://github.com/Instrument/instrument-sans) via [Fontsource Variable 5.3.0](https://www.npmjs.com/package/@fontsource-variable/instrument-sans/v/5.3.0) | [Font faces](../src/styles/fonts.css) · [`DEFAULT_FONT`](../src/theme-catalog.ts) | Bundled unmodified Latin and extended Latin WOFF2 files in normal and italic. Sigrid exposes weights 400–600 and sets the default for interface, titles and reading. |
 | **IBM Plex Sans 3.201**, [IBM Plex](https://github.com/IBM/plex) via [Fontsource IBM Plex Sans](https://www.npmjs.com/package/@fontsource/ibm-plex-sans) 5.2 | [Font faces](../src/styles/fonts.css) · [bundled WOFF2 files](../src/styles/fonts) | The Latin and extended Latin assets at weights 400, 500 and 600. |
 | **Inter 4.001**, [upstream Inter repository](https://github.com/rsms/inter) | [Font faces](../src/styles/fonts.css) · [bundled WOFF2 files](../src/styles/fonts) | Seven WOFF2 files, `inter-0.woff2` to `inter-6.woff2`, used as fallback. The [font notices](../THIRD_PARTY.md#fonts) record the embedded font versions and licences. |
@@ -45,6 +50,35 @@ The [React glyph module](../src/internal/SigridIcons/index.tsx) uses these 115 u
 | [`Filter`](../src/internal/SigridIcons/index.tsx) | [`FilterX`](../src/internal/SigridIcons/index.tsx) | Adapted the funnel and added the clear mark. |
 | [`Undo`](../src/internal/SigridIcons/index.tsx) | [`History`](../src/internal/SigridIcons/index.tsx) | Retained the undo outline and added clock hands. |
 | [`CornerUpLeft`](../src/internal/SigridIcons/index.tsx) | [`ReplyAll`](../src/internal/SigridIcons/index.tsx) | Adapted the turn and used two arrowheads. |
+
+### Optional icon packs provenance
+
+Nine optional subpath entries supply icon packs for `IconProvider` with zero runtime dependencies and zero bundle cost
+for apps staying on `SIGRID_ICONS`. Each pack maps all 163 semantic `IconName` meanings and all 18 `ChromeGlyphName`
+drawings. Technical specification sheets and authoring guidelines for every pack live in
+[docs/icons/README.md](icons/README.md).
+
+#### Sigrid original packs
+
+Four packs are original Sigrid artwork created specifically for the toolkit (170 original 24px vector drawings each,
+with no third-party assets or licences):
+
+- [`@acaprino/sigrid/icons-oni`](../src/icons-oni.ts) (`ONI_ICONS`, Oni) — geometric stencil-tech drawings with sharp `butt`/`miter` edges (`data-glyph-sharp`) and solid focal cores (`stroke="none"`).
+- [`@acaprino/sigrid/icons-neotokyo`](../src/icons-neotokyo.ts) (`NEOTOKYO_ICONS`, Neo-Tokyo) — architectural chamfered outline drawings with rounded stroke terminals.
+- [`@acaprino/sigrid/icons-section9`](../src/icons-section9.ts) (`SECTION9_ICONS`, Section 9) — technical HUD reticle and bracket drawings with sharp `butt`/`miter` edges (`data-glyph-sharp`).
+- [`@acaprino/sigrid/icons-intaglio`](../src/icons-intaglio.ts) (`INTAGLIO_ICONS`, Intaglio) — quiet editorial solid silhouettes carved with `evenodd` negative-space incisions.
+
+#### Shadcn-aligned upstream packs
+
+Five packs extract geometry verbatim from their pinned upstream packages:
+
+- [`@acaprino/sigrid/icons-lucide`](../src/icons-lucide.ts) (`LUCIDE_ICONS`) — 163 drawings from `lucide-static` 1.88.0 (ISC + Feather MIT).
+- [`@acaprino/sigrid/icons-tabler`](../src/icons-tabler.ts) (`TABLER_ICONS`) — 164 drawings from `@tabler/icons` 3.55.0 (MIT).
+- [`@acaprino/sigrid/icons-phosphor`](../src/icons-phosphor.ts) (`PHOSPHOR_ICONS`) — 165 drawings (`regular` + `bold/check-bold`) from `@phosphor-icons/core` 2.1.1 (MIT).
+- [`@acaprino/sigrid/icons-hugeicons`](../src/icons-hugeicons.ts) (`HUGEICONS`) — 164 drawings from `@hugeicons/core-free-icons` 4.4.0 (MIT).
+- [`@acaprino/sigrid/icons-remix`](../src/icons-remix.ts) (`REMIX_ICONS`) — 165 drawings (`line` + `check-fill`) from `remixicon` 4.9.1 (Remix Icon License v1.0).
+
+See the [icon licence notices](../THIRD_PARTY.md#icons).
 
 ## Control recipes and headless implementation
 

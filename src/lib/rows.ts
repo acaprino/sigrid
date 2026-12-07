@@ -57,7 +57,7 @@ export const ROW_CHOSEN =
  * The heading of a group of rows (in a menu, a select, the sidebar, a section of files): a 12px medium overline in
  * the muted ink, in capitals with calm tracking. Small and quiet, so the rows under it stay what the eye lands on.
  */
-export const GROUP_LABEL = 'text-2xs font-medium tracking-wider uppercase'
+export const GROUP_LABEL = 'text-2xs font-semibold tracking-overline uppercase'
 
 /**
  * On a phone (`max-md` with a coarse pointer), picker popups (`Select`, `SearchableSelect`, `DateField`) dock as a

@@ -109,7 +109,7 @@ export function FootnoteRef({ id, number }: FootnoteRefProps) {
   const words = useWords().article
   return (
     <sup data-slot="footnote-ref" className="ms-0.5 text-2xs leading-none">
-      <a id={markId(id)} href={`#${noteId(id)}`} aria-label={words.mark(number)} className={cn('rounded-sm px-0.5 font-medium text-accent no-underline! hover:underline!', FOCUS_RING)}>
+      <a id={markId(id)} href={`#${noteId(id)}`} aria-label={words.mark(number)} className={cn('inline-flex rounded-sm px-0.5 font-medium text-accent no-underline! touch-area hover:underline!', FOCUS_RING)}>
         {number}
       </a>
     </sup>
@@ -139,7 +139,7 @@ export function Footnotes({ items }: FootnotesProps) {
         {items.map((note, at) => (
           <li key={note.id} id={noteId(note.id)} className="scroll-mt-4 ps-1">
             {note.text}{' '}
-            <a href={`#${markId(note.id)}`} aria-label={words.back(at + 1)} className={cn('inline-flex rounded-sm align-middle text-ink-mute hover:text-ink', FOCUS_RING)}>
+            <a href={`#${markId(note.id)}`} aria-label={words.back(at + 1)} className={cn('inline-flex rounded-sm align-middle text-ink-mute touch-area hover:text-ink', FOCUS_RING)}>
               <Icon name="undo" className="size-3.5" />
             </a>
           </li>

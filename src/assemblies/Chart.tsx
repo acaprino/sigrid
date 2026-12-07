@@ -429,7 +429,7 @@ function referenceLines(lines: readonly ChartReferenceLine[] | undefined, horizo
       stroke="var(--color-ink-mute)"
       strokeDasharray="4 4"
       ifOverflow="extendDomain"
-      label={{ value: label, position: horizontal ? 'insideTopLeft' : 'top', ...AXIS_TICK }}
+      label={{ value: label, position: 'insideTopLeft', ...AXIS_TICK }}
     />
   ))
 }

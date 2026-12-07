@@ -130,7 +130,7 @@ test('a nested picker keeps its dialog theme, paints above it and has a forced-c
   const popup = page.locator('[data-slot="searchable-select-content"]')
   const option = popup.getByRole('option', { name: 'Contracts' })
   await expect(option).toBeVisible()
-  await expect(popup).toHaveCSS('background-color', 'rgb(42, 42, 42)')
+  await expect(popup).toHaveCSS('background-color', 'rgb(34, 34, 34)')
   await expect(popup).toHaveCSS('border-radius', '14px')
   const dialogPositioner = page.locator('[data-slot="dialog-positioner"]').filter({ has: dialog })
   const dialogLayer = await dialogPositioner.evaluate((node) => Number(getComputedStyle(node).zIndex))

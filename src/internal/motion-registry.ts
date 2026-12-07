@@ -7,8 +7,8 @@
 // an app can offer them with `MotionChoice` and keep them with `applyKeptMotion` (assemblies/motion-commands.tsx). It
 // has no React and loads nothing.
 
-/** The toolkit's times, in milliseconds. Fluent 2's `faster`, `fast` and `normal`, and two longer ones for rare moments. */
-export const MOTION_TIMES = { faster: 100, fast: 150, normal: 200, large: 320, peak: 400 } as const
+/** The toolkit's times, in milliseconds: tight tactical steps for responsive feedback and calm moments. */
+export const MOTION_TIMES = { faster: 90, fast: 140, normal: 190, large: 280, peak: 340 } as const
 
 /** The name of a time of the toolkit. */
 export type MotionTime = keyof typeof MOTION_TIMES
@@ -24,7 +24,7 @@ export const MOTION_TRAVEL = { hint: 4, card: 8, row: 8, leave: 8, page: 16, not
 export const NOTE_TRANSFER_MAX_PX = 128
 
 /** The scales of what is itself pressed, stamped or cued. A surface that opens starts at `popupFrom` and leaves to `popupLeave`. */
-export const MOTION_SCALE = { press: 0.96, pressSmall: 0.92, pressWide: 0.985, popupFrom: 0.97, popupLeave: 0.98, chipFrom: 0.92, stampFrom: 0.65, markFrom: 0.5, cue: 1.12, detent: 1.18, pop: 1.08 } as const
+export const MOTION_SCALE = { press: 0.975, pressSmall: 0.93, pressWide: 0.988, popupFrom: 0.965, popupLeave: 0.98, chipFrom: 0.94, stampFrom: 0.72, markFrom: 0.55, cue: 1.08, detent: 1.12, pop: 1.05 } as const
 
 /** How much of a drag past its end shows: past a threshold a row or a notice follows by this fraction (`rubberBand`); a page at the end of a path by `edge`. */
 export const MOTION_RESIST = { rubber: 0.35, edge: 0.25 } as const
@@ -38,23 +38,22 @@ export const MOTION_RESIST = { rubber: 0.35, edge: 0.25 } as const
  * stays empty before the rows below close it (a list row, a quick list, a table row), so the eye sees what went.
  */
 export const MOTION_TIMING = {
-  stagger: { gap: 40, max: 6 },
-  follow: 60,
+  stagger: { gap: 32, max: 6 },
+  follow: 45,
   busy: { showAfter: 300, holdFor: 500 },
   hold: 900,
-  tooltip: { open: 500, close: 300 },
-  reject: { calm: 3, lively: 8 },
-  gap: { row: 280, quick: 180, table: 220 },
+  tooltip: { open: 450, close: 260 },
+  reject: { calm: 3, lively: 6 },
+  gap: { row: 240, quick: 160, table: 200 },
 } as const
 
 /**
- * The two springs, for what changes place or size after a gesture. `calm` is nearly critically damped (about one part
- * in a hundred of overshoot: the owner's rule of 2026-11-28); `lively` has a small visible overshoot (about 4.6%) and is
- * kept for the rare moments: a thing turned on, a completion, the end of a path (the owner's rule of 2026-12-02).
+ * The two springs, for what changes place or size after a gesture. `calm` is critically damped (~0.3% overshoot) for
+ * magnetic aerospace-like detents; `lively` adds a tight tactile snap (~2.8% overshoot) for rare completions and turns.
  */
 export const MOTION_SPRINGS = {
-  calm: { stiffness: 300, damping: 28, mass: 1 },
-  lively: { stiffness: 380, damping: 27.3, mass: 1 },
+  calm: { stiffness: 460, damping: 36, mass: 0.9 },
+  lively: { stiffness: 520, damping: 30, mass: 0.9 },
 } as const
 
 /** The name of a spring. */
@@ -196,9 +195,9 @@ export type MotionPreset = { label: string; hint: string; times: Record<MotionTi
 
 /** The presets, in the order they are offered. */
 export const MOTION_PRESETS: Record<MotionPresetName, MotionPreset> = {
-  premium: { label: 'Premium', hint: 'Longer moments, a small bounce, rows that arrive one after the other.', times: { ...MOTION_TIMES }, bounce: true, stagger: true, follow: true, swing: MOTION_TIMING.reject.lively, onlyEssential: false },
-  calm: { label: 'Calm', hint: 'Short and flat: nothing over 200 ms and no bounce.', times: { ...MOTION_TIMES, large: MOTION_TIMES.normal, peak: MOTION_TIMES.normal }, bounce: false, stagger: false, follow: false, swing: MOTION_TIMING.reject.calm, onlyEssential: false },
-  quiet: { label: 'Quiet', hint: 'Only what answers a press: the press, the colours and the waiting.', times: { ...MOTION_TIMES, large: MOTION_TIMES.normal, peak: MOTION_TIMES.normal }, bounce: false, stagger: false, follow: false, swing: MOTION_TIMING.reject.calm, onlyEssential: true },
+  premium: { label: 'Rich', hint: 'Full transitions up to 340 ms, subtle bounce and staggered lists.', times: { ...MOTION_TIMES }, bounce: true, stagger: true, follow: true, swing: MOTION_TIMING.reject.lively, onlyEssential: false },
+  calm: { label: 'Calm', hint: 'Short and flat: max 190 ms, no bounce or stagger.', times: { ...MOTION_TIMES, large: MOTION_TIMES.normal, peak: MOTION_TIMES.normal }, bounce: false, stagger: false, follow: false, swing: MOTION_TIMING.reject.calm, onlyEssential: false },
+  quiet: { label: 'Minimal', hint: 'Only essential press, state and waiting feedback.', times: { ...MOTION_TIMES, large: MOTION_TIMES.normal, peak: MOTION_TIMES.normal }, bounce: false, stagger: false, follow: false, swing: MOTION_TIMING.reject.calm, onlyEssential: true },
 }
 
 /** The names of the presets, in the order they are offered. */

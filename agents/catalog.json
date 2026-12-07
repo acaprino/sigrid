@@ -1,5 +1,5 @@
 {
- "about": "The components and the functions of @acaprino/sigrid, written from its source by scripts/agents.mjs. Each entry is a level of the package (the main entry holds what does not draw; then `/primitives`, `/components`, `/layout`, `/assemblies`, and the assemblies with an entry of their own): a name is imported from the entry it is listed under. `about` is the comment at the head of a file, `doc` the comment on a component. `props` are the props the toolkit declares; `passesOn` says the component also takes the props of the element or the part it draws. `functions` are the functions and the hooks an app calls (what sets its colours, its type, its density, its motion and its sounds is among them), each with how it is called (`call`) and its comment. `types` are the object types those props and arguments are made of (a column, a notice, an option), with their fields. `also` are the other names the file exports: constants, types. `fromLibraries` are parts of Ark UI or Base UI the entry hands on unchanged. `icons` are the names `Icon` draws, all of them. A type that ends in … was cut for length: read it whole in the file named. `sigrid-catalog NAME` (bin/sigrid-catalog.mjs) looks a name up here.",
+ "about": "The components and the functions of @acaprino/sigrid, written from its source by scripts/agents.mjs. Each entry is a level of the package (the main entry holds what does not draw; then `/primitives`, `/components`, `/layout`, `/assemblies`, and the assemblies with an entry of their own): a name is imported from the entry it is listed under. `about` is the comment at the head of a file, `doc` the comment on a component. `props` are the props the toolkit declares; `passesOn` says the component also takes the props of the element or the part it draws. `functions` are the functions and the hooks an app calls (what sets its colours, its type, its density, its motion and its sounds is among them), each with how it is called (`call`) and its comment. `types` are the object types those props and arguments are made of (a column, a notice, an option), with their fields. `also` are the other names the file exports: constants, types. `fromLibraries` are parts of Ark UI or Base UI the entry hands on unchanged. `icons` are the names `Icon` draws, all of them; `iconCategories` and `iconCategoryMeta` group them into theme areas; `iconPacks` lists the official icon packs and their entries. A type that ends in … was cut for length: read it whole in the file named. `sigrid-catalog NAME` (bin/sigrid-catalog.mjs) looks a name up here.",
  "rules": "DESIGN.md",
  "icons": [
   "all",
@@ -166,6 +166,443 @@
   "flag",
   "comment"
  ],
+ "iconPacks": [
+  {
+   "id": "sigrid",
+   "label": "SigridIcons",
+   "import": "@acaprino/sigrid",
+   "export": "SIGRID_ICONS",
+   "style": "stroke",
+   "default": true
+  },
+  {
+   "id": "oni",
+   "label": "Oni",
+   "import": "@acaprino/sigrid/icons-oni",
+   "export": "ONI_ICONS",
+   "style": "stroke-sharp"
+  },
+  {
+   "id": "neotokyo",
+   "label": "Neo-Tokyo",
+   "import": "@acaprino/sigrid/icons-neotokyo",
+   "export": "NEOTOKYO_ICONS",
+   "style": "stroke"
+  },
+  {
+   "id": "section9",
+   "label": "Section 9",
+   "import": "@acaprino/sigrid/icons-section9",
+   "export": "SECTION9_ICONS",
+   "style": "stroke-sharp"
+  },
+  {
+   "id": "intaglio",
+   "label": "Intaglio",
+   "import": "@acaprino/sigrid/icons-intaglio",
+   "export": "INTAGLIO_ICONS",
+   "style": "fill"
+  },
+  {
+   "id": "lucide",
+   "label": "Lucide",
+   "import": "@acaprino/sigrid/icons-lucide",
+   "export": "LUCIDE_ICONS",
+   "style": "stroke"
+  },
+  {
+   "id": "tabler",
+   "label": "Tabler",
+   "import": "@acaprino/sigrid/icons-tabler",
+   "export": "TABLER_ICONS",
+   "style": "stroke"
+  },
+  {
+   "id": "phosphor",
+   "label": "Phosphor",
+   "import": "@acaprino/sigrid/icons-phosphor",
+   "export": "PHOSPHOR_ICONS",
+   "style": "fill"
+  },
+  {
+   "id": "hugeicons",
+   "label": "Hugeicons",
+   "import": "@acaprino/sigrid/icons-hugeicons",
+   "export": "HUGEICONS",
+   "style": "stroke"
+  },
+  {
+   "id": "remix",
+   "label": "Remix Icon",
+   "import": "@acaprino/sigrid/icons-remix",
+   "export": "REMIX_ICONS",
+   "style": "fill"
+  }
+ ],
+ "iconCategories": {
+  "all": "navigation",
+  "tag": "files",
+  "labels": "files",
+  "more": "navigation",
+  "notifications": "communication",
+  "settings": "actions",
+  "account": "communication",
+  "appearance": "actions",
+  "colors": "actions",
+  "layout": "navigation",
+  "font": "media",
+  "animations": "actions",
+  "dateTime": "time",
+  "ai": "development",
+  "importExport": "actions",
+  "data": "charts",
+  "service": "development",
+  "rename": "actions",
+  "changeIcon": "actions",
+  "move": "actions",
+  "moveUp": "navigation",
+  "moveDown": "navigation",
+  "moveLeft": "navigation",
+  "moveRight": "navigation",
+  "delete": "actions",
+  "newFolder": "files",
+  "folder": "files",
+  "folderOpen": "files",
+  "file": "files",
+  "profile": "communication",
+  "structure": "files",
+  "signOut": "navigation",
+  "now": "time",
+  "focus": "charts",
+  "column": "navigation",
+  "date": "time",
+  "filter": "actions",
+  "clearFilter": "actions",
+  "threads": "communication",
+  "sidebarClose": "navigation",
+  "sidebarOpen": "navigation",
+  "print": "actions",
+  "download": "actions",
+  "upload": "actions",
+  "underline": "media",
+  "listOrdered": "media",
+  "quote": "media",
+  "undo": "actions",
+  "redo": "actions",
+  "inbox": "files",
+  "mail": "communication",
+  "check": "actions",
+  "minus": "actions",
+  "tasks": "files",
+  "clock": "time",
+  "waiting": "time",
+  "history": "time",
+  "send": "communication",
+  "archive": "files",
+  "contacts": "communication",
+  "mic": "media",
+  "search": "actions",
+  "plus": "actions",
+  "chevron": "navigation",
+  "chevronDown": "navigation",
+  "back": "navigation",
+  "pin": "actions",
+  "attach": "actions",
+  "refresh": "actions",
+  "reply": "communication",
+  "replyAll": "communication",
+  "forward": "communication",
+  "close": "actions",
+  "windowMinimize": "navigation",
+  "windowMaximize": "navigation",
+  "windowRestore": "navigation",
+  "moon": "time",
+  "sun": "time",
+  "link": "actions",
+  "bold": "media",
+  "italic": "media",
+  "bulletList": "media",
+  "info": "security",
+  "copy": "actions",
+  "pause": "media",
+  "play": "media",
+  "stop": "media",
+  "video": "media",
+  "alert": "security",
+  "error": "security",
+  "code": "development",
+  "branch": "development",
+  "package": "development",
+  "layers": "development",
+  "graph": "charts",
+  "gateway": "development",
+  "device": "development",
+  "key": "security",
+  "globe": "navigation",
+  "external": "navigation",
+  "terminal": "development",
+  "split": "navigation",
+  "sliders": "actions",
+  "thumbUp": "communication",
+  "thumbDown": "communication",
+  "rotate-left": "actions",
+  "rotate-right": "actions",
+  "weight": "lifestyle",
+  "workout": "lifestyle",
+  "supplement": "lifestyle",
+  "tip": "security",
+  "trophy": "lifestyle",
+  "cutlery": "lifestyle",
+  "home": "navigation",
+  "journal": "files",
+  "stats": "charts",
+  "trend": "charts",
+  "cart": "finance",
+  "share": "actions",
+  "camera": "media",
+  "image": "media",
+  "crop": "actions",
+  "favorite": "files",
+  "love": "communication",
+  "target": "charts",
+  "addDate": "time",
+  "addUser": "communication",
+  "lock": "security",
+  "location": "navigation",
+  "payment": "finance",
+  "security": "security",
+  "show": "security",
+  "hide": "security",
+  "offline": "development",
+  "skip": "actions",
+  "swap": "actions",
+  "bug": "development",
+  "help": "security",
+  "meal": "lifestyle",
+  "bed": "lifestyle",
+  "receipt": "finance",
+  "wallet": "finance",
+  "coins": "finance",
+  "piggyBank": "finance",
+  "calculator": "finance",
+  "crown": "finance",
+  "lightbulb": "security",
+  "save": "actions",
+  "door": "navigation",
+  "bank": "finance",
+  "phone": "communication",
+  "delivery": "finance",
+  "feed": "communication",
+  "percent": "finance",
+  "signIn": "navigation",
+  "zoomIn": "navigation",
+  "zoomOut": "navigation",
+  "trendUp": "charts",
+  "trendDown": "charts",
+  "verifiedUser": "communication",
+  "timeline": "time",
+  "flag": "files",
+  "comment": "communication"
+ },
+ "iconCategoryMeta": {
+  "navigation": {
+   "id": "navigation",
+   "label": "Navigation & Layout",
+   "labelIt": "Navigazione e layout",
+   "terms": [
+    "navigation",
+    "layout",
+    "window",
+    "arrows",
+    "ui",
+    "navigazione",
+    "finestra",
+    "frecce",
+    "interfaccia",
+    "sidebar"
+   ]
+  },
+  "actions": {
+   "id": "actions",
+   "label": "Actions & Controls",
+   "labelIt": "Azioni e controlli",
+   "terms": [
+    "actions",
+    "controls",
+    "editing",
+    "settings",
+    "tools",
+    "azioni",
+    "controlli",
+    "modifica",
+    "impostazioni",
+    "strumenti",
+    "filtri"
+   ]
+  },
+  "files": {
+   "id": "files",
+   "label": "Files & Organization",
+   "labelIt": "File e organizzazione",
+   "terms": [
+    "files",
+    "folders",
+    "organization",
+    "documents",
+    "tags",
+    "file",
+    "cartelle",
+    "documenti",
+    "organizzazione",
+    "etichette",
+    "archivio"
+   ]
+  },
+  "communication": {
+   "id": "communication",
+   "label": "Communication & People",
+   "labelIt": "Comunicazione e persone",
+   "terms": [
+    "communication",
+    "people",
+    "users",
+    "mail",
+    "chat",
+    "social",
+    "comunicazione",
+    "persone",
+    "utenti",
+    "posta",
+    "messaggi"
+   ]
+  },
+  "time": {
+   "id": "time",
+   "label": "Time & Calendar",
+   "labelIt": "Tempo e calendario",
+   "terms": [
+    "time",
+    "calendar",
+    "clock",
+    "schedule",
+    "dates",
+    "tempo",
+    "calendario",
+    "orologio",
+    "date",
+    "pianificazione"
+   ]
+  },
+  "finance": {
+   "id": "finance",
+   "label": "Finance & Commerce",
+   "labelIt": "Finanza e commercio",
+   "terms": [
+    "finance",
+    "commerce",
+    "money",
+    "shopping",
+    "payments",
+    "billing",
+    "finanza",
+    "commercio",
+    "soldi",
+    "denaro",
+    "pagamenti",
+    "spesa",
+    "acquisti"
+   ]
+  },
+  "charts": {
+   "id": "charts",
+   "label": "Charts & Data",
+   "labelIt": "Grafici e dati",
+   "terms": [
+    "charts",
+    "data",
+    "analytics",
+    "metrics",
+    "statistics",
+    "grafici",
+    "dati",
+    "statistiche",
+    "metriche",
+    "analisi"
+   ]
+  },
+  "development": {
+   "id": "development",
+   "label": "Development & System",
+   "labelIt": "Sviluppo e sistema",
+   "terms": [
+    "development",
+    "system",
+    "code",
+    "tech",
+    "network",
+    "ai",
+    "sviluppo",
+    "sistema",
+    "codice",
+    "tecnologia",
+    "rete"
+   ]
+  },
+  "media": {
+   "id": "media",
+   "label": "Media & Text",
+   "labelIt": "Media e testo",
+   "terms": [
+    "media",
+    "audio",
+    "video",
+    "text",
+    "typography",
+    "formatting",
+    "editor",
+    "immagini",
+    "testo",
+    "formattazione",
+    "tipografia"
+   ]
+  },
+  "security": {
+   "id": "security",
+   "label": "Status & Security",
+   "labelIt": "Stato e sicurezza",
+   "terms": [
+    "status",
+    "security",
+    "privacy",
+    "alerts",
+    "help",
+    "stato",
+    "sicurezza",
+    "avvisi",
+    "errore",
+    "aiuto",
+    "permessi"
+   ]
+  },
+  "lifestyle": {
+   "id": "lifestyle",
+   "label": "Health & Lifestyle",
+   "labelIt": "Salute e quotidianità",
+   "terms": [
+    "health",
+    "lifestyle",
+    "fitness",
+    "food",
+    "home",
+    "salute",
+    "benessere",
+    "sport",
+    "cibo",
+    "quotidianita",
+    "allenamento"
+   ]
+  }
+ },
  "entries": [
   {
    "import": "@acaprino/sigrid",
@@ -571,6 +1008,20 @@
      ]
     },
     {
+     "file": "src/icons.tsx",
+     "about": "Semantic icon layer (R6). A component asks `Icon` for a meaning such as `settings` or `delete`, and `IconProvider`\nchooses which official 24px outline icon pack draws it (`SIGRID_ICONS` by default, or an optional pack such as\n`LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`). A new meaning is added to `ICON_NAMES` and mapped in every\nofficial pack.\nThe toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware chrome glyphs\n(`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch with the active pack.",
+     "functions": [
+      {
+       "name": "useIconPack",
+       "call": "() => IconPack",
+       "doc": "The active icon pack (`SIGRID_ICONS` by default, or the pack given to the enclosing `IconProvider`)."
+      }
+     ],
+     "also": [
+      "SIGRID_ICONS"
+     ]
+    },
+    {
      "file": "src/index.ts",
      "about": "@acaprino/sigrid, its main entry: the ground every level stands on, with nothing that draws. The theme engine and\nthe colours, the density, the words the parts say by themselves, the switch for motion, and the helpers of\nbehaviour (media queries, drops, overlays, Markdown as data). What draws is in the entries of the levels, each on\nthe ones before it: `/primitives` (one control), `/components` (primitives put together for one need), `/layout`\n(the frame of an app and its regions) and `/assemblies` (components that do a whole function together); the\nassemblies that rest on a library an app may not need have entries of their own (`/table`, `/virtual`, `/reorder`,\n`/rich-text`, `/graph`). No app concepts anywhere: each app composes its screens on top of this (the example\napplications are in `agents/examples`).",
      "also": [
@@ -778,8 +1229,75 @@
      ]
     },
     {
+     "file": "src/internal/glyph.tsx",
+     "about": "Shared SVG glyph factory for Sigrid icon packs (`SigridIcons`, shadcn packs, and Sigrid's custom packs).\nOutline stroke glyphs draw on a 24x24 viewBox with `currentColor` stroke and read `--font-icon-stroke` / `--icon-stroke`\nvia `data-glyph=\"\"`. Packs with crisp 45-degree geometry (`Oni`, `Section 9`) mark `data-glyph-sharp=\"\"` to preserve\n`butt`/`miter` joins. Filled-contour glyphs (`Phosphor`, `Remix`, `Intaglio`) render with `fill=\"currentColor\"` and\n`data-glyph=\"fill\"` so touch scaling applies without distorting contour shapes. Every glyph registers with `isGlyph`.",
+     "also": [
+      "Glyph",
+      "GlyphProps"
+     ]
+    },
+    {
+     "file": "src/internal/icon-pack.tsx",
+     "about": "Root icon pack context: an app picks one icon pack for its whole interface at the root (`IconProvider`), keeping\n`<Icon name=\"…\" />` and every built-in control's chrome (chevrons, checks, sort arrows, drag grips) on the same set.\nWithout `IconProvider` (or with `pack={undefined}`), Sigrid renders its built-in `SIGRID_ICONS` pack.",
+     "components": [
+      {
+       "name": "IconProvider",
+       "doc": "Sets the icon pack for an app at its root (`SIGRID_ICONS` by default, or an optional official pack such as `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`). Both `<Icon name=\"…\" />` and internal toolkit controls (selects, menus, tables, toolbars, drag grips) switch together.",
+       "props": [
+        {
+         "name": "pack",
+         "type": "IconPack",
+         "doc": "The icon pack drawn by `Icon` and the toolkit's controls inside this subtree. Absent: `SIGRID_ICONS`."
+        },
+        {
+         "name": "children",
+         "type": "ReactNode",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "IconPack",
+       "doc": "A complete 24px outline icon pack for `IconProvider`: every semantic `IconName` plus the toolkit's chrome glyphs.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Stable identifier of the pack (for example `'sigrid'` or `'lucide'`)."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Display name of the pack (for example `'SigridIcons'` or `'Lucide'`)."
+        },
+        {
+         "name": "icons",
+         "type": "Readonly<Record<\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"…",
+         "required": true,
+         "doc": "Semantic drawings keyed by every `IconName`."
+        },
+        {
+         "name": "chrome",
+         "type": "Readonly<Record<\"link\" | \"search\" | \"circle\" | \"arrowDown\" | \"arrowRight\" | \"arrowUp\" | \"check\" | \"chevronDown\" | \"chevronLeft\" | \"chevronRight\" | \"chevronUp\" | \"emphasizedCheck\" | \"fileText\" | \"grip…",
+         "required": true,
+         "doc": "Internal control chrome drawings (chevrons, checks, grips, sort arrows, item kinds)."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "CHROME_GLYPH_NAMES",
+      "ChromeGlyphName",
+      "IconProviderProps"
+     ]
+    },
+    {
      "file": "src/internal/interaction-sound-bank.ts",
-     "about": "The built-in Web Audio sounds. An event can use any recipe in the bank, regardless of its default.",
+     "about": "The built-in Web Audio micro-acoustic bank: filtered tonal partials paired with short filtered impulse transients\nacross three cohesive banks (Precision default, Felt studio foley, and HUD tactical telemetry).",
      "also": [
       "INTERACTION_SOUNDS",
       "InteractionSoundName"
@@ -1452,17 +1970,17 @@
         },
         {
          "name": "off",
-         "type": "readonly (\"dialog\" | \"progress\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"detent\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"avatar-spin\" | \"media-exp…",
+         "type": "readonly (\"dialog\" | \"progress\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"detent\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"avatar-spin\" | …",
          "required": true
         },
         {
          "name": "on",
-         "type": "readonly (\"dialog\" | \"progress\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"detent\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"avatar-spin\" | \"media-exp…",
+         "type": "readonly (\"dialog\" | \"progress\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"detent\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"avatar-spin\" | …",
          "required": true
         },
         {
          "name": "speed",
-         "type": "Readonly<Partial<Record<\"dialog\" | \"progress\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"detent\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"avatar-spin…",
+         "type": "Readonly<Partial<Record<\"dialog\" | \"progress\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"detent\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"a…",
          "required": true
         },
         {
@@ -1626,6 +2144,11 @@
        "doc": "For the client: call it when the user turns animations on (or at startup, with the setting already on), so the chunk is already here at the first action and the first render does not remount anything. Resolves `true` when Motion is ready, `false` if the chunk did not arrive (it is retried on the next request). It never rejects."
       },
       {
+       "name": "presetEase",
+       "call": "(preset: MotionPresetName) => MotionEase",
+       "doc": "The default easing curve for a motion preset."
+      },
+      {
        "name": "useMotion",
        "call": "(animated?: boolean) => Impl | null",
        "doc": "The chunk with Motion when the local or inherited preference is enabled and reduced motion is off, otherwise `null`: with `null` the component renders exactly the usual DOM."
@@ -1783,31 +2306,31 @@
         },
         {
          "name": "FLUENT_DURATIONS",
-         "type": "{ readonly faster: 100; readonly fast: 150; readonly normal: 200; }",
+         "type": "{ readonly faster: 90; readonly fast: 140; readonly normal: 190; }",
          "required": true,
          "doc": "Fluent 2's duration tokens, in milliseconds (`@fluentui/tokens`, `durationFaster`, `durationFast`, `durationNormal`): the three short ones, written once in the registry. The values are Fluent's, unchanged."
         },
         {
          "name": "FLUENT_CURVES",
-         "type": "{ readonly decelerateMid: readonly [0, 0, 0, 1]; readonly accelerateMin: readonly [0.8, 0, 0.78, 1]; readonly easyEase: readonly [0.33, 0, 0.67, 1]; }",
+         "type": "{ readonly decelerateMid: readonly [0.16, 1, 0.3, 1]; readonly accelerateMin: readonly [0.4, 0, 1, 1]; readonly easyEase: readonly [0.22, 1, 0.36, 1]; }",
          "required": true,
          "doc": "Fluent 2's curve tokens, as the control points of a cubic Bézier (`@fluentui/tokens`, `curveDecelerateMid`, `curveAccelerateMid`, `curveEasyEase`): the ones the toolkit uses. The values are Fluent's, unchanged. None leaves 0..1: nothing overshoots."
         },
         {
          "name": "DURATION_MS",
-         "type": "{ readonly toast: 200; readonly mark: 100; readonly sheet: 320; readonly row: 200; readonly popup: 150; readonly land: 150; readonly throw: 320; readonly settle: 150; }",
+         "type": "{ readonly toast: 190; readonly mark: 90; readonly sheet: 280; readonly row: 190; readonly popup: 140; readonly land: 140; readonly throw: 280; readonly settle: 140; }",
          "required": true,
          "doc": "Durations in milliseconds of what enters or leaves once, each one a time of the registry (test/animated.test.tsx). `toast` is how long a notice that leaves the column stays in the DOM (Ark's `removeDelay`): longer than its exit (`GESTURE_MS.leave`). These are the times of the premium preset; what plays is `moveMs(name)`."
         },
         {
          "name": "GESTURE_MS",
-         "type": "{ readonly press: 100; readonly release: 150; readonly tooltip: 100; readonly follow: 100; readonly leave: 100; readonly turn: 150; readonly slide: 150; readonly enter: 200; readonly list: 200; }",
+         "type": "{ readonly press: 90; readonly release: 140; readonly tooltip: 90; readonly follow: 90; readonly leave: 90; readonly turn: 140; readonly slide: 140; readonly enter: 190; readonly list: 190; }",
          "required": true,
          "doc": "Durations in milliseconds of the gestures below; with `DURATION_MS`, all under 250 ms (test/animated.test.tsx)."
         },
         {
          "name": "MOTION",
-         "type": "{ readonly enter: { readonly duration: number; readonly ease: readonly [0, 0, 0, 1]; }; readonly list: { readonly duration: number; readonly ease: readonly [0.33, 0, 0.67, 1]; }; readonly leave: { re…",
+         "type": "{ readonly enter: { readonly duration: number; readonly ease: readonly [0.16, 1, 0.3, 1]; }; readonly list: { readonly duration: number; readonly ease: readonly [0.22, 1, 0.36, 1]; }; readonly leave:…",
          "required": true,
          "doc": "The transitions of the toolkit's motion, one per kind of movement: what enters decelerates, what leaves accelerates, what moves in place eases at both ends."
         },
@@ -1837,7 +2360,7 @@
         },
         {
          "name": "CARD_DURATION_MS",
-         "type": "150",
+         "type": "140",
          "required": true,
          "doc": "Duration of the entrance of the card of a menu or popover under the premium preset, in milliseconds."
         },
@@ -1849,7 +2372,7 @@
         },
         {
          "name": "PRESS_SCALE",
-         "type": "{ readonly hover: 1; readonly tap: 0.96; }",
+         "type": "{ readonly hover: 1; readonly tap: 0.975; }",
          "required": true,
          "doc": "A button goes down a little while pressed and comes back: 0.96 is about a pixel on each side of a 40px control, enough to be seen and too little to look like a bounce. Under the pointer it stays still by default (1), as desktop buttons do, in rows where many sit side by side. An app may ask for a hover scale."
         }
@@ -1861,6 +2384,7 @@
       "MOTION_EASE_NAMES",
       "MOTION_EASES",
       "MOTION_PACE",
+      "MOTION_PRESET_EASES",
       "MOTION_SPRING",
       "MotionEase"
      ]
@@ -1916,14 +2440,6 @@
        "call": "() => HTMLElement | undefined",
        "doc": "The element the overlays mount into; `undefined` is the page's body, the primitives' default."
       }
-     ]
-    },
-    {
-     "file": "src/internal/SigridIcons/index.tsx",
-     "about": "SigridIcons supplies the glyphs Sigrid uses in its interface (R6). Standalone SVGs live alongside this module.\nA rendered glyph reads its stroke from the theme, and its colour from the text around it. Toolkit parts take\nshared glyphs here. Apps select their meanings through Icon (src/icons.tsx).",
-     "also": [
-      "Glyph",
-      "GlyphProps"
      ]
     },
     {
@@ -2065,7 +2581,7 @@
         },
         {
          "name": "combo",
-         "type": "\"clean\" | \"bold\" | \"soft\"",
+         "type": "\"bold\" | \"clean\" | \"soft\"",
          "required": true
         }
        ]
@@ -2865,7 +3381,7 @@
         },
         {
          "name": "colors",
-         "type": "{ readonly group: string; readonly names: Readonly<Record<string, string>>; readonly numbered: (position: number) => string; }",
+         "type": "{ readonly group: string; readonly names: Readonly<Record<string, string>>; readonly numbered: (position: number) => string; readonly choose?: string | undefined; readonly hex?: string | undefined; r…",
          "required": true
         },
         {
@@ -3232,7 +3748,7 @@
         },
         {
          "name": "colors",
-         "type": "Partial<{ readonly group: string; readonly names: Readonly<Record<string, string>>; readonly numbered: (position: number) => string; }>"
+         "type": "Partial<{ readonly group: string; readonly names: Readonly<Record<string, string>>; readonly numbered: (position: number) => string; readonly choose?: string | undefined; readonly hex?: string | unde…"
         },
         {
          "name": "date",
@@ -3535,16 +4051,66 @@
    "import": "@acaprino/sigrid/primitives",
    "files": [
     {
+     "file": "src/icon-categories.ts",
+     "about": "Theme areas (categories) for Sigrid's semantic icon meanings, shared across every official icon pack,\n`sigrid-catalog`, and the showcase icon navigator. Every `IconName` belongs to exactly one area.",
+     "functions": [
+      {
+       "name": "iconsInCategory",
+       "call": "(category: IconCategory) => IconName[]",
+       "doc": "Every semantic `IconName` belonging to the given theme area."
+      },
+      {
+       "name": "isIconCategory",
+       "call": "(value: unknown) => value is IconCategory",
+       "doc": "True for a value that names an icon theme area (`ICON_CATEGORIES`)."
+      }
+     ],
+     "types": [
+      {
+       "name": "IconCategoryMeta",
+       "doc": "Display labels and bilingual search aliases for each icon theme area.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "\"files\" | \"time\" | \"security\" | \"media\" | \"navigation\" | \"actions\" | \"communication\" | \"finance\" | \"charts\" | \"development\" | \"lifestyle\"",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "labelIt",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "terms",
+         "type": "readonly string[]",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ICON_CATEGORIES",
+      "ICON_CATEGORY_META",
+      "ICON_CATEGORY_OF",
+      "IconCategory"
+     ]
+    },
+    {
      "file": "src/icons.tsx",
-     "about": "SigridIcons is the shared icon set for all Sigrid apps (R6). A component asks Icon for a meaning\nsuch as settings or delete. A new meaning is added to the shared set.\nThat binds every app: an app imports no icon. The toolkit's own parts take `Icon` too wherever a name has the\nmeaning; a part draws a glyph of the set directly only where `Icon` cannot give the same thing: a glyph no name means\n(the sort arrows of a table, the grip of a row moved by hand, the dot of a radio item, the fit of the graph, the kinds\nof an item, which `kindIcon` hands out as glyphs), or a glyph that holds what `Icon`'s wrapping `<span>`\nwould take from it (its own place, `ml-auto` or `absolute`: the submenu's chevron, the search field's magnifier; the\nbar's drag attribute; a `data-slot`; its place in a box that is not a flex box, where the wrapper moves it by a pixel:\nthe chevron of a select, the check of a ring, a menu or a list), or a stroke `Icon` does not take (the heavier check\non a card of the look settings).\nThe other packs (Phosphor Duotone, Solar Duotone, Fluent Color, Fluent Emoji Flat, Twemoji), the user's choice of a\npack and an app's own icons left on 2026-11-23; Lucide left on 2026-11-24.",
+     "about": "Semantic icon layer (R6). A component asks `Icon` for a meaning such as `settings` or `delete`, and `IconProvider`\nchooses which official 24px outline icon pack draws it (`SIGRID_ICONS` by default, or an optional pack such as\n`LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`). A new meaning is added to `ICON_NAMES` and mapped in every\nofficial pack.\nThe toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware chrome glyphs\n(`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch with the active pack.",
      "components": [
       {
        "name": "Icon",
-       "doc": "An icon by its meaning, drawn from Sigrid's set. Decorative: the label next to it names the thing, so it is hidden from screen readers. A name Sigrid does not draw (from data) is an empty slot of the same size, so the row keeps its alignment (R6).",
+       "doc": "An icon by its meaning, drawn from the active icon pack (`SIGRID_ICONS` by default, or the pack passed to `IconProvider`). Decorative: the label next to it names the thing, so it is hidden from screen readers. A name the catalogue does not define (from data) is an empty slot of the same size, so the row keeps its alignment (R6).",
        "props": [
         {
          "name": "name",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | (string & {}) | \"graph\" | \"layout\" | \"security\" | \"fo…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
          "required": true
         },
         {
@@ -3980,7 +4546,7 @@
     },
     {
      "file": "src/primitives/color-picker.tsx",
-     "about": "Park UI / Ark UI ColorPicker primitive for @acaprino/sigrid: 2D saturation-brightness area, full-spectrum hue\nslider, editable hex field, native EyeDropper trigger (when supported), optional live wheel harmony preview and\npreset swatches. Works both as a compact field-styled popover trigger and inline inside panels/settings.",
+     "about": "Park UI / Ark UI ColorPicker primitive for @acaprino/sigrid: 2D saturation-brightness area, full-spectrum hue\nslider, unified hex field with live swatch and copy action, native EyeDropper trigger (where supported), quiet wheel\nharmony preview and circular preset swatches. Works as a field-styled popover trigger or inline inside panels.",
      "components": [
       {
        "name": "ColorPicker",
@@ -5094,7 +5660,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | (string & {}) | \"graph\" | \"layout\" | \"security\" | \"fo…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
          "doc": "One of Sigrid's icons, drawn in the box while the picture loads and when it fails. Without it the box is empty, at the same size."
         },
         {
@@ -7414,7 +7980,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
          "doc": "Its icon, by one of Sigrid's names; without one the row keeps the empty slot (R6)."
         },
         {
@@ -7451,7 +8017,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
          "doc": "Its icon, by one of Sigrid's names; without one the row keeps the empty slot (R6)."
         },
         {
@@ -7506,7 +8072,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …"
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …"
         },
         {
          "name": "disabled",
@@ -9678,7 +10244,7 @@
         },
         {
          "name": "effect",
-         "type": "\"link\" | \"copy\" | \"move\"",
+         "type": "\"link\" | \"move\" | \"copy\"",
          "doc": "What the place may do with it: `move` (the default), `copy` (attach it, the thing stays) or `link`."
         },
         {
@@ -9716,7 +10282,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
          "required": true,
          "doc": "Icon name from Sigrid's icon set (`delete`, `archive`, `check`…)."
         },
@@ -10115,7 +10681,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
          "doc": "The icon before the title: one of Sigrid's names. `key` by default."
         },
         {
@@ -10855,7 +11421,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
          "doc": "An icon that tells what kind of request it is; none for most."
         }
        ]
@@ -11876,7 +12442,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
          "doc": "Optional Sigrid icon before the label."
         },
         {
@@ -14001,7 +14567,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
          "doc": "One of Sigrid's icons, drawn while the logo loads, or in its place."
         }
        ]
@@ -14712,7 +15278,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …"
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …"
         },
         {
          "name": "items",
@@ -15585,7 +16151,7 @@
     },
     {
      "file": "src/assemblies/lines-composer.tsx",
-     "about": "A large field where many things are written, one a line, and then kept together with one command: an app's main\ncapture box («put everything here, one thing a line»). It is not a chat field (`PromptInput`): what is written is\nnot a message sent and gone, but lines the person looks over before they decide what is done with them.\nThe text is at the reading size of the body (16px on a 24px line, `body-lg`), with room around it (the large pads);\nthe field is a few lines tall even when empty (`minRows`), grows with its text up to `maxRows`, or about half of\nwhat the person sees (`--scroll-bounded`), and then scrolls.\nEnter makes a new line, with Shift or not, and with a finger too. Ctrl+Enter (Cmd+Enter on a Mac) runs the primary\ncommand and Ctrl+Shift+Enter (Cmd+Shift+Enter) the secondary one, when there is one: without it those keys run\nnothing, never the primary in its stead (a person who asked for the second thing does not get the first). A\ncomposition in progress keeps Enter for itself, and a key held down runs a command once. A key presses the\ncommand's own button, so the keys and a press do one thing: one run at a time while an app's command is under way\n(the button waits in its place), and a command that throws or is refused is said on its button.\nUnder the text, a row that never moves (R14): the secondary command at the start, a quiet button, then the app's\ntools, and at the end the primary command, the one solid button (R3). Each says its name and its keys (the keys are\nhidden on a phone, which has none: there the buttons are what runs a command, 44px under a finger). While the text\nis empty, or only shown (`readOnly`), the commands are off and stay where they are.\nThe field never empties itself: the app holds the text (`value`) and empties it when its command has done what it\ndoes, or keeps it (a command that failed). After a press the focus goes back to the text, where the next lines are\nwritten, and a phone's keyboard stays open.\nMarks (`marks`): the pieces of the text the app recognized while it is written (a date, a place, a name), coloured\nunder the words by a mirror of the text, the same as `PromptInput`'s (`internal/text-mirror.tsx`).\nForm: one field (`lib/field.ts`): the border of a field around the text and its row, and the focus ring on that\nborder while the text has the focus.",
+     "about": "A large field where many things are written, one a line, and then kept together with one command: an app's main\ncapture box («put everything here, one thing a line»). It is not a chat field (`PromptInput`): what is written is\nnot a message sent and gone, but lines the person looks over before they decide what is done with them.\nThe text is at the reading size of the body (16px on a 24px line, `body-lg`), with room around it (the large pads);\nthe field is a few lines tall even when empty (`minRows`), grows with its text up to `maxRows`, or about half of\nwhat the person sees (`--scroll-bounded`), and then scrolls.\nEnter makes a new line, with Shift or not, and with a finger too. Ctrl+Enter (Cmd+Enter on a Mac) runs the primary\ncommand and Ctrl+Shift+Enter (Cmd+Shift+Enter) the secondary one, when there is one: without it those keys run\nnothing, never the primary in its stead (a person who asked for the second thing does not get the first). A\ncomposition in progress keeps Enter for itself, and a key held down runs a command once. A key presses the\ncommand's own button, so the keys and a press do one thing: one run at a time while an app's command is under way\n(the button waits in its place), and a command that throws or is refused is said on its button.\nUnder the text, a row that never moves (R14): the secondary command at the start, a quiet button, then the app's\ntools, and at the end the primary command, the one solid button (R3). Each says its name and its keys (the keys are\nhidden on a phone, which has none, and when the field itself is narrow under 448px: there the buttons are what runs\na command, 44px under a finger, and the row wraps if needed so nothing leaves the border). While the text\nis empty, or only shown (`readOnly`), the commands are off and stay where they are.\nThe field never empties itself: the app holds the text (`value`) and empties it when its command has done what it\ndoes, or keeps it (a command that failed). After a press the focus goes back to the text, where the next lines are\nwritten, and a phone's keyboard stays open.\nMarks (`marks`): the pieces of the text the app recognized while it is written (a date, a place, a name), coloured\nunder the words by a mirror of the text, the same as `PromptInput`'s (`internal/text-mirror.tsx`).\nForm: one field (`lib/field.ts`): the border of a field around the text and its row, and the focus ring on that\nborder while the text has the focus.",
      "components": [
       {
        "name": "LinesComposer",
@@ -15697,7 +16263,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
          "doc": "An icon before the name, by one of Sigrid's names, when it tells what the command does."
         }
        ]
@@ -15912,6 +16478,68 @@
        ]
       },
       {
+       "name": "EaseCurveChoice",
+       "doc": "Visual cubic-Bézier selector for `MotionEase`: displays the active curve's mathematical graph with tangent handles alongside a synchronized glide track with velocity-sample markers, plus five curve cards below. Selecting a curve or clicking the stage plays a single interruptible preview at the active pace and stays still when motion is disabled or reduced motion is preferred.",
+       "props": [
+        {
+         "name": "value",
+         "type": "MotionEase",
+         "required": true,
+         "doc": "Active easing curve (`MotionEase`)."
+        },
+        {
+         "name": "onValueChange",
+         "type": "(ease: MotionEase) => void",
+         "required": true,
+         "doc": "Called when the person selects a curve."
+        },
+        {
+         "name": "pace",
+         "type": "number",
+         "doc": "Pace multiplier applied to the live preview duration (default `1`)."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Whether the live preview animates after a gesture. Follows `MotionProvider` and reduced motion when omitted."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Optional heading shown above the selector and linked to the radio group."
+        },
+        {
+         "name": "labelledBy",
+         "type": "string",
+         "doc": "External heading id when the caller renders its own label."
+        },
+        {
+         "name": "options",
+         "type": "Readonly<Record<MotionEase, string>>",
+         "doc": "Localized names for each curve. Defaults to `useWords().motionChoice.ease.options`."
+        },
+        {
+         "name": "replayLabel",
+         "type": "string",
+         "doc": "Accessible label for the interactive replay stage. Defaults to the active curve name and control points."
+        },
+        {
+         "name": "defaultValue",
+         "type": "MotionEase",
+         "doc": "Default curve linked to the active motion preset; shows preset origin or Custom + Reset when overridden."
+        },
+        {
+         "name": "defaultSource",
+         "type": "string",
+         "doc": "Display name of the preset supplying `defaultValue` (e.g. `Rich`, `Calm`, `Minimal`)."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
        "name": "MotionChoice",
        "doc": "How the interface moves, among what the app offers: whether it moves at all, a preset (each card draws its three times to scale), the behaviours switched one by one (the bounce, the stagger, the follow-through, the wide refusal), the curve and the pace and, in a fold of its own, each movement of the registry (`MOVEMENTS`) turned on or off and at its own speed. Choosing a preset puts the behaviours back to what it says. `value` is what the person chose (`KeptMotion`, from `useKeptMotion`) and `onChange` receives the part that changed; the app keeps it and puts it on the page. The words are the toolkit's (`WordsProvider`, `motionChoice`), or the app's own for this one place (`text`).",
        "props": [
@@ -15932,7 +16560,7 @@
         },
         {
          "name": "movements",
-         "type": "readonly (\"dialog\" | \"progress\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"detent\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"avatar-spin\" | \"media-exp…",
+         "type": "readonly (\"dialog\" | \"progress\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"detent\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"avatar-spin\" | …",
          "doc": "Show only these individual movements beside the main switch. Omit for the full registry."
         }
        ]
@@ -16020,7 +16648,7 @@
         },
         {
          "name": "previewSound",
-         "type": "\"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\" | \"felt-rise\" | \"felt-click\" | \"felt-drop\" | \"felt-thud\" | \"felt-return\" | \"felt-tick\" | \"felt-ping\" | null",
+         "type": "\"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\" | \"felt-rise\" | \"felt-click\" | \"felt-drop\" | \"felt-thud\" | \"felt-return\" | \"felt-tick\" | \"felt-ping\" | \"hud-lock\" | \"hud-switch\" …",
          "doc": "Sound to preview on enable. Defaults to `toggle`; null keeps the switch silent."
         },
         {
@@ -16230,9 +16858,9 @@
         },
         {
          "name": "ease",
-         "type": "{ readonly label: string; readonly options: Readonly<Record<MotionEase, string>>; }",
+         "type": "{ readonly label: string; readonly options: Readonly<Record<MotionEase, string>>; readonly replay?: ((curve: string, coords: string) => string) | undefined; readonly fromPreset?: ((presetName: string…",
          "required": true,
-         "doc": "The curve of every movement: the label of the field and the name of each curve."
+         "doc": "The curve of every movement: the label of the field, the name of each curve, and optional preset-link labels."
         },
         {
          "name": "pace",
@@ -16263,7 +16891,7 @@
         },
         {
          "name": "combos",
-         "type": "Readonly<Record<\"clean\" | \"bold\" | \"soft\", ChoiceText>>",
+         "type": "Readonly<Record<\"bold\" | \"clean\" | \"soft\", ChoiceText>>",
          "required": true
         }
        ]
@@ -16331,6 +16959,7 @@
       }
      ],
      "also": [
+      "EaseCurveChoiceProps",
       "MOTION_SPEED_STEPS",
       "MotionSpeedStep"
      ]
@@ -17750,7 +18379,7 @@
         },
         {
          "name": "stepMinutes",
-         "type": "15 | 30 | 60",
+         "type": "30 | 15 | 60",
          "doc": "Snap increment in minutes for slot clicks, drag moves and resize. Default `30`."
         },
         {
@@ -17929,7 +18558,7 @@
         },
         {
          "name": "sounds",
-         "type": "Readonly<Record<\"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\" | \"felt-rise\" | \"felt-click\" | \"felt-drop\" | \"felt-thud\" | \"felt-return\" | \"felt-tick\" | \"felt-ping\", string>>",
+         "type": "Readonly<Record<\"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\" | \"felt-rise\" | \"felt-click\" | \"felt-drop\" | \"felt-thud\" | \"felt-return\" | \"felt-tick\" | \"felt-ping\" | \"hud-lock\"…",
          "required": true,
          "doc": "The name of each sound of the built-in library."
         },
@@ -18005,12 +18634,12 @@
         },
         {
          "name": "leftIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
          "doc": "The icons of the two buttons. Default the two arrows."
         },
         {
          "name": "rightIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …"
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …"
         },
         {
          "name": "layout",
@@ -18419,12 +19048,12 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | (string & {}) | \"graph\" | \"layout\" | \"security\" | \"fo…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
          "doc": "A meaning of Sigrid's icons (`folder`, `file`…); a name Sigrid does not draw is an empty slot. In a tree where some rows have one, a row without keeps an empty slot (R6)."
         },
         {
          "name": "openIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | (string & {}) | \"graph\" | \"layout\" | \"security\" | \"fo…",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
          "doc": "The icon of a branch while it is open (`folderOpen` for a `folder`). Absent: `icon`, open or closed."
         },
         {
@@ -19350,7 +19979,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …"
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …"
         },
         {
          "name": "size",
@@ -19989,7 +20618,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
          "doc": "One of Sigrid's icons before the name."
         },
         {
@@ -20039,7 +20668,7 @@
         },
         {
          "name": "actionIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
          "doc": "The icon of that button, one of Sigrid's. Default `play`."
         },
         {
@@ -20763,7 +21392,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
          "doc": "In place of the panel's `params` (`DockTabParams`)."
         },
         {
@@ -20781,7 +21410,7 @@
      "functions": [
       {
        "name": "dockTabMenu",
-       "call": "({ panel, group, api }: GetTabContextMenuItemsParams, words: Words[\"dock\"], options?: { popout?: boolean | undefined; }) => ReactContextMenuItemConfig[]",
+       "call": "({ panel, group, api }: GetTabContextMenuItemsParams, words: Words[\"dock\"], options?: { floating?: boolean | undefined; popout?: boolean | undefined; }) => ReactContextMenuItemConfig[]",
        "doc": "The menu of a tab, in the app's words: close it, close the others, close all (the tabs that can be closed); fill the dock with its group or put it back; float it or put its group back in the layout; open it in a window of its own (with `popout`). For an app that adds its own entries to it (`getTabContextMenuItems`)."
       },
       {
@@ -20837,7 +21466,7 @@
        "fields": [
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"target\" | \"key\" | \"graph\" | \"layout\" | \"security\" | \"focus\" | \"bold\" | …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
          "doc": "An icon before the title."
         },
         {
@@ -22191,6 +22820,114 @@
      "also": [
       "FileMapProps",
       "TreemapProps"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icons-lucide",
+   "files": [
+    {
+     "file": "src/internal/LucideIcons/index.tsx",
+     "about": "Lucide 1.88.0 outline glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).\nSource: `lucide-static` 1.88.0 (ISC licence, with Feather-derived icons under MIT; see THIRD_PARTY.md and\ndocs/component-provenance.md). Imported only through the optional `@acaprino/sigrid/icons-lucide` entry so apps\nusing the built-in `SIGRID_ICONS` pay zero bundle cost.",
+     "also": [
+      "LUCIDE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icons-tabler",
+   "files": [
+    {
+     "file": "src/internal/TablerIcons/index.tsx",
+     "about": "Tabler Icons 3.55.0 outline glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).\nSource: `@tabler/icons` 3.55.0 (MIT licence; see THIRD_PARTY.md and docs/component-provenance.md).\nImported only through `@acaprino/sigrid/icons-tabler` so apps staying on `SIGRID_ICONS` pay zero bundle cost.",
+     "also": [
+      "TABLER_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icons-phosphor",
+   "files": [
+    {
+     "file": "src/internal/PhosphorIcons/index.tsx",
+     "about": "Phosphor Icons 2.1.1 regular glyphs (plus bold check for emphasis) mapped to Sigrid's semantic names and chrome (R6).\nSource: `@phosphor-icons/core` 2.1.1 (MIT licence; see THIRD_PARTY.md and docs/component-provenance.md).\nImported only through `@acaprino/sigrid/icons-phosphor` so apps staying on `SIGRID_ICONS` pay zero bundle cost.",
+     "also": [
+      "PHOSPHOR_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icons-hugeicons",
+   "files": [
+    {
+     "file": "src/internal/HugeiconsIcons/index.tsx",
+     "about": "Hugeicons Free 4.4.0 outline glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).\nSource: `@hugeicons/core-free-icons` 4.4.0 (MIT licence; see THIRD_PARTY.md and docs/component-provenance.md).\nImported only through `@acaprino/sigrid/icons-hugeicons` so apps staying on `SIGRID_ICONS` pay zero bundle cost.",
+     "also": [
+      "HUGEICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icons-remix",
+   "files": [
+    {
+     "file": "src/internal/RemixIcons/index.tsx",
+     "about": "Remix Icon 4.9.1 line glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).\nSource: `remixicon` 4.9.1 (Remix Icon License v1.0, Copyright (c) 2017-2026 Remix Design; UI icon use only,\nnever as brand marks or standalone icon sales; see THIRD_PARTY.md and docs/component-provenance.md).\nImported only through `@acaprino/sigrid/icons-remix` so apps staying on `SIGRID_ICONS` pay zero bundle cost.",
+     "also": [
+      "REMIX_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icons-oni",
+   "files": [
+    {
+     "file": "src/internal/OniIcons/index.tsx",
+     "about": "Sigrid original icon pack with cyber-editorial industrial minimalism (1.4px miter strokes with one solid geometric focal core).\nOriginal Sigrid artwork (163 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-oni` so apps staying on `SIGRID_ICONS` pay zero bundle cost.",
+     "also": [
+      "ONI_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icons-neotokyo",
+   "files": [
+    {
+     "file": "src/internal/NeoTokyoIcons/index.tsx",
+     "about": "Sigrid original ultra-clean editorial icon pack (slender 1.3px strokes, restrained curves and subtle 45-degree chamfers).\nOriginal Sigrid artwork (163 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-neotokyo` so apps staying on `SIGRID_ICONS` pay zero bundle cost.",
+     "also": [
+      "NEOTOKYO_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icons-section9",
+   "files": [
+    {
+     "file": "src/internal/Section9Icons/index.tsx",
+     "about": "Sigrid original Ghost in the Shell / industrial HUD icon pack (uniform 1.5px miter strokes, 45-degree chamfers and functional breathing gaps).\nOriginal Sigrid artwork (163 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-section9` so apps staying on `SIGRID_ICONS` pay zero bundle cost.",
+     "also": [
+      "SECTION9_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icons-intaglio",
+   "files": [
+    {
+     "file": "src/internal/IntaglioIcons/index.tsx",
+     "about": "Sigrid original solid carved icon pack (filled silhouettes with crisp evenodd negative-space cutouts for high-contrast ADHD legibility).\nOriginal Sigrid artwork (163 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-intaglio` so apps staying on `SIGRID_ICONS` pay zero bundle cost.",
+     "also": [
+      "INTAGLIO_ICONS"
      ]
     }
    ]

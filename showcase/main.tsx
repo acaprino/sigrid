@@ -2378,7 +2378,7 @@ function ColorPickers({ animated }: { animated: boolean }) {
       title="ColorPicker"
       note="Pick any colour with a 2D saturation-brightness area, hue slider, hex input, native EyeDropper and preset swatches. Works as a popover field or inline inside settings panels."
     >
-      <Row label="popover field">
+      <Row label="popover field" align="end">
         <Cell label="default">
           <div className="w-48">
             <ColorPicker aria-label="Brand colour" value={color} harmony={harmony} onValueChange={setColor} animated={animated} />
@@ -5463,7 +5463,7 @@ function ShowcaseShell({
       case 'guidelines': content = <GuidelinesView />; break
       case 'agents': content = <AgentsView />; break
       case 'icons': content = (
-        <Page title="SigridIcons">
+        <Page title="SigridIcons" lead="10 icon packs, 163 semantic React icons and 1,347 outline SVGs. Click any icon to copy.">
           <React.Suspense fallback={<Text role="status">Loading icons…</Text>}><IconNavigator /></React.Suspense>
         </Page>
       ); break

@@ -70,6 +70,42 @@
       "types": "./dist/chart.d.ts",
       "import": "./dist/chart.js"
     },
+    "./icons-lucide": {
+      "types": "./dist/icons-lucide.d.ts",
+      "import": "./dist/icons-lucide.js"
+    },
+    "./icons-tabler": {
+      "types": "./dist/icons-tabler.d.ts",
+      "import": "./dist/icons-tabler.js"
+    },
+    "./icons-phosphor": {
+      "types": "./dist/icons-phosphor.d.ts",
+      "import": "./dist/icons-phosphor.js"
+    },
+    "./icons-hugeicons": {
+      "types": "./dist/icons-hugeicons.d.ts",
+      "import": "./dist/icons-hugeicons.js"
+    },
+    "./icons-remix": {
+      "types": "./dist/icons-remix.d.ts",
+      "import": "./dist/icons-remix.js"
+    },
+    "./icons-oni": {
+      "types": "./dist/icons-oni.d.ts",
+      "import": "./dist/icons-oni.js"
+    },
+    "./icons-neotokyo": {
+      "types": "./dist/icons-neotokyo.d.ts",
+      "import": "./dist/icons-neotokyo.js"
+    },
+    "./icons-section9": {
+      "types": "./dist/icons-section9.d.ts",
+      "import": "./dist/icons-section9.js"
+    },
+    "./icons-intaglio": {
+      "types": "./dist/icons-intaglio.d.ts",
+      "import": "./dist/icons-intaglio.js"
+    },
     "./tauri": {
       "types": "./dist/tauri.d.ts",
       "import": "./dist/tauri.js"
@@ -119,6 +155,7 @@
     "test:unit": "vitest run",
     "test:browser": "playwright test",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.tauri.json --noEmit",
+    "lint": "eslint src showcase",
     "showcase": "vite --config showcase/vite.config.mjs",
     "showcase:build": "vite build --config showcase/vite.config.mjs",
     "showcase:typecheck": "tsc -p showcase/tsconfig.json",
@@ -149,12 +186,16 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.2.1",
     "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "jsdom": "^29.1.1",
     "playwright": "1.65.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.0",
+    "typescript-eslint": "^8.74.0",
     "vite": "^8.3.6",
     "vitest": "^5.1.0"
   },

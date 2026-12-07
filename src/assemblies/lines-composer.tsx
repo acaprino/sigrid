@@ -12,7 +12,8 @@
 // (the button waits in its place), and a command that throws or is refused is said on its button.
 // Under the text, a row that never moves (R14): the secondary command at the start, a quiet button, then the app's
 // tools, and at the end the primary command, the one solid button (R3). Each says its name and its keys (the keys are
-// hidden on a phone, which has none: there the buttons are what runs a command, 44px under a finger). While the text
+// hidden on a phone, which has none, and when the field itself is narrow under 448px: there the buttons are what runs
+// a command, 44px under a finger, and the row wraps if needed so nothing leaves the border). While the text
 // is empty, or only shown (`readOnly`), the commands are off and stay where they are.
 // The field never empties itself: the app holds the text (`value`) and empties it when its command has done what it
 // does, or keeps it (a command that failed). After a press the focus goes back to the text, where the next lines are
@@ -22,7 +23,7 @@
 // Form: one field (`lib/field.ts`): the border of a field around the text and its row, and the focus ring on that
 // border while the text has the focus.
 import * as React from "react"
-import { cn } from "../lib/utils"
+import { cn, isEmptyNode } from "../lib/utils"
 import { FIELD_HOVER_DATA, FIELD_SURFACE } from "../lib/field"
 import { FOCUS_FIELD_HAS_TEXTAREA } from "../lib/focus"
 import { useMergedRef } from "../lib/refs"
@@ -117,11 +118,12 @@ function LinesComposer({ value, onValueChange, primary, secondary, tools, marks,
         disabled={!ready}
         // The keys are said once, as the button's own (Ctrl on Windows and Linux, Cmd on a Mac: both are taken).
         aria-keyshortcuts={which === "primary" ? "Control+Enter Meta+Enter" : "Control+Shift+Enter Meta+Shift+Enter"}
+        className={which === "primary" ? "ms-auto" : undefined}
         onAction={() => run(command)}
       >
         {command.icon === undefined ? null : <Icon name={command.icon} />}
         {command.label}
-        <Kbd aria-hidden="true">{formatKeys(keys, undefined, words.keys)}</Kbd>
+        <Kbd aria-hidden="true" className="@max-md/composer:hidden">{formatKeys(keys, undefined, words.keys)}</Kbd>
       </Button>
     )
   }
@@ -171,7 +173,8 @@ function LinesComposer({ value, onValueChange, primary, secondary, tools, marks,
         FIELD_HOVER_DATA,
         FOCUS_FIELD_HAS_TEXTAREA,
         // Off, the field fades as one thing: a button inside does not fade again (as in `PromptInput`).
-        "flex min-w-0 flex-col data-disabled:opacity-50 data-disabled:[&_button]:opacity-100",
+        // Measures its own width (`@container/composer`) so key hints give way when placed in a narrow pane or card.
+        "@container/composer flex w-full min-w-0 flex-col data-disabled:opacity-50 data-disabled:[&_button]:opacity-100",
         className,
       )}
     >
@@ -182,11 +185,13 @@ function LinesComposer({ value, onValueChange, primary, secondary, tools, marks,
           {box}
         </MirroredText>
       )}
-      <div data-slot="lines-composer-row" className="flex items-center gap-2 px-(--pad-sm) pb-(--pad-sm)">
+      <div data-slot="lines-composer-row" className="flex flex-wrap items-center gap-2 px-(--pad-sm) pb-(--pad-sm)">
         {secondary === undefined ? null : button(secondary, "secondary")}
-        <div data-slot="lines-composer-tools" className="flex min-w-0 flex-1 items-center gap-1">
-          {tools}
-        </div>
+        {isEmptyNode(tools) ? null : (
+          <div data-slot="lines-composer-tools" className="flex min-w-0 flex-wrap items-center gap-1">
+            {tools}
+          </div>
+        )}
         {button(primary, "primary")}
       </div>
     </div>

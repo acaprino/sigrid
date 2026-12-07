@@ -60,7 +60,7 @@
 import * as React from 'react'
 import { createSortedRowModel, rowSortingFeature, tableFeatures, useTable, type RowData, type SortingState } from '@tanstack/react-table'
 import { defaultRangeExtractor, useVirtualizer, type Range } from '@tanstack/react-virtual'
-import { ArrowDown, ArrowUp } from '../internal/SigridIcons'
+import { ArrowDown, ArrowUp } from '../internal/chrome-glyphs'
 import { Icon } from '../icons'
 import { ResizeHandle, type ResizableWidthState } from '../internal/resize-handle'
 import { FOCUS_RING, FOCUS_RING_INSET } from '../lib/focus'
@@ -283,7 +283,7 @@ function Caret({ open, onToggle, label }: { open: boolean | undefined; onToggle:
         rowOf(event.currentTarget)?.focus()
       }}
       className={cn(
-        "relative inline-flex size-4 shrink-0 items-center justify-center rounded-sm text-ink-mute hover:text-ink active:bg-ink/9 active:text-ink after:absolute after:-inset-1 after:content-[''] pointer-coarse:after:-inset-y-3.5 pointer-coarse:after:-start-5 pointer-coarse:after:-end-2 [&_svg]:size-3.5",
+        "relative inline-flex size-4 shrink-0 items-center justify-center rounded-sm text-ink-mute hover:text-ink active:bg-ink/9 active:text-ink after:absolute after:-inset-1 after:content-[''] pointer-coarse:after:-inset-y-3.5 pointer-coarse:after:-start-5 pointer-coarse:after:-end-3 [&_svg]:size-3.5",
         FOCUS_RING,
       )}
     >

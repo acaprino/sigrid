@@ -1,7 +1,7 @@
 {
   "name": "sigrid",
   "owner": { "name": "acaprino" },
-  "description": "Claude Code plugins of the Sigrid UI system",
+  "description": "Agent plugins of the Sigrid UI system",
   "plugins": [
     {
       "name": "sigrid",

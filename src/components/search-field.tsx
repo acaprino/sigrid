@@ -8,7 +8,7 @@
 // every field. Its height, its text and its parts are the same; what tells it from the bar is the fill, and what says
 // it is a search is the magnifier and its words. The button that empties it is round as well.
 import * as React from "react"
-import { Search } from "../internal/SigridIcons"
+import { Search } from "../internal/chrome-glyphs"
 import { Icon } from "../icons"
 import { Input } from "../primitives/input"
 import { cn } from "../lib/utils"
