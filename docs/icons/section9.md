@@ -23,7 +23,7 @@ Sigrid's clinical industrial HUD original icon pack. Inspired by *Ghost in the S
 
 **Character:** Clinical, technical, disciplined, and hyper-legible. Engineered for developer workspaces, terminals, node graphs, telemetry panels, system monitors, and precision instrument UIs.
 
-1. **Zero Fills — Uniform Technical Line Weight:** Unlike `Oni` (which uses one solid focal core) or `Intaglio` (solid silhouettes), `Section 9` has **zero** filled shapes across all 170 drawings. Visual clarity comes entirely from outer chamfered silhouettes and clean interior geometry.
+1. **Zero Fills — Uniform Technical Line Weight:** Unlike `Dreamdiver` (which uses one solid focal core) or `Xiox` (solid silhouettes), `Section 9` has **zero** filled shapes across all 170 drawings. Visual clarity comes entirely from outer chamfered silhouettes and clean interior geometry.
 2. **45° Chamfers Everywhere:** Rounded rectangles are replaced by crisp `45°`-chamfered polygons (`1.5–2.5` unit bevels). Even typically circular concepts (`clock`, `settings`, `info`, `error`, `help`, `globe`, `key` bow, `branch`/`graph`/`share` nodes, `coins`) become disciplined **octagons** (`M8.5 4 H15.5 L20 8.5 V15.5 L15.5 20 H8.5 L4 15.5 V8.5 Z`). Pure `<circle>` primitives are reserved strictly for true optical lenses and reticles (`search`, `camera`, `focus`, `circle`, `image` sun).
 3. **Functional HUD Breathing Gaps (Signature Rule):** Where strokes would crowd or form a dense junction, `Section 9` inserts **at most one** intentional `1.5–2.5` unit open break in the contour — such as the open arc beside the handle in `search`, the detached top-right corner bracket in `terminal`, the segmented spine in `journal`, or the clean break around the `X`/slash in `clearFilter` and `hide`.
 4. **Blunted / Truncated Peaks (`2.0`–`3.0` Unit Flat Flats):** To prevent ugly long miter spikes at sharp acute vertices (and to give the pack an unmistakable aerospace-HUD voice), directional tips and vertices flatten into crisp `2.0`–`3.0` unit flat bridges:
@@ -106,7 +106,7 @@ const Check = svgGlyph('Section9Check', [
 
 | Do | Don't |
 |---|---|
-| Keep every single primitive pure stroke (`fill="none"`, `stroke: 1.5, sharp: true`). | Add solid `fill: 'currentColor'` shapes or filled dots (those belong to `Oni` or `Neo-Tokyo`). |
+| Keep every single primitive pure stroke (`fill="none"`, `stroke: 1.5, sharp: true`). | Add solid `fill: 'currentColor'` shapes or filled dots (those belong to `Dreamdiver` or `Neo-Tokyo`). |
 | Use octagonal chamfers for circular concepts (`clock`, `settings`, `info`, `error`, `globe`, nodes). | Use generic circles or rounded `<rect rx="2">` containers (reserve circles strictly for lenses/reticles). |
 | Truncate sharp tips (`chevron`, `check`, `home`, `alert`, arrowheads) with a `2–3` unit flat nose. | Let sharp acute diagonals spike out or clip against `strokeMiterlimit={3}`. |
 | Add at most ONE `1.5–2.5` unit functional HUD gap where strokes converge tightly. | Break an icon's outer contour in 3+ places so it disintegrates at `14px`. |

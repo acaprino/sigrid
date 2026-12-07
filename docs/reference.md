@@ -1434,30 +1434,25 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   (`placeholder`, `clearLabel`, the `text` of `MotionChoice` and `SoundSettings`) still wins; the helpers outside a
   component (`kindLabel`, `stateText`, `overLimitNotice`, `withinLimit`) take the words
   as their last argument, and `useWords()` gives them to an app's own component.
-- `SIGRID_ICONS` (SigridIcons) is the default icon pack for all Sigrid apps. An app may switch its whole interface
-  to another official pack at its root with `<IconProvider pack={…}>` (`IconProvider`, `SIGRID_ICONS` and `useIconPack`
-  from `@acaprino/sigrid`), choosing among nine optional zero-cost entries: four Sigrid original packs —
-  `ONI_ICONS` (`@acaprino/sigrid/icons-oni`), `NEOTOKYO_ICONS` (`@acaprino/sigrid/icons-neotokyo`),
-  `SECTION9_ICONS` (`@acaprino/sigrid/icons-section9`) and `INTAGLIO_ICONS` (`@acaprino/sigrid/icons-intaglio`) — and
-  five packs aligned with shadcn/ui — `LUCIDE_ICONS` (`@acaprino/sigrid/icons-lucide`), `TABLER_ICONS`
+- `NEOTOKYO_ICONS` (Neo-Tokyo) is the built-in default original icon pack for all Sigrid apps. An app may switch its
+  whole interface to another official pack at its root with `<IconProvider pack={…}>` (`IconProvider`,
+  `NEOTOKYO_ICONS` and `useIconPack` from `@acaprino/sigrid`), choosing among eight optional zero-cost entries: three
+  other Sigrid original packs — `DREAMDIVER_ICONS` (`@acaprino/sigrid/icons-dreamdiver`), `SECTION9_ICONS`
+  (`@acaprino/sigrid/icons-section9`) and `XIOX_ICONS` (`@acaprino/sigrid/icons-xiox`) — and five packs
+  aligned with shadcn/ui — `LUCIDE_ICONS` (`@acaprino/sigrid/icons-lucide`), `TABLER_ICONS`
   (`@acaprino/sigrid/icons-tabler`), `PHOSPHOR_ICONS` (`@acaprino/sigrid/icons-phosphor`), `HUGEICONS`
-  (`@acaprino/sigrid/icons-hugeicons`) and `REMIX_ICONS` (`@acaprino/sigrid/icons-remix`). Both `<Icon name="…" />`
-  and every built-in control's chrome (chevrons, checks, sort arrows, drag grips, item kinds) follow the active pack
-  and share coarse-pointer sizing (and the theme's non-scaling stroke on stroke packs; `Oni` and `Section 9` preserve
-  sharp `butt`/`miter` edges via `data-glyph-sharp`, `Oni` renders solid focal shapes without stroke bleed, and
-  `Intaglio` draws `evenodd` solid silhouettes). Packs are chosen once by the app at its root, not by the user.
+  (`@acaprino/sigrid/icons-hugeicons`) and `REMIX_ICONS` (`@acaprino/sigrid/icons-remix`). `NEOTOKYO_ICONS` is also
+  re-exported from `@acaprino/sigrid/icons-neotokyo`. Both `<Icon name="…" />` and every built-in control's chrome
+  (chevrons, checks, sort arrows, drag grips, item kinds) follow the active pack and share coarse-pointer sizing (and
+  the theme's non-scaling stroke on stroke packs; `Dreamdiver` and `Section 9` preserve sharp `butt`/`miter` edges via
+  `data-glyph-sharp`, `Dreamdiver` renders solid focal shapes without stroke bleed, and `Xiox` draws `evenodd` solid
+  silhouettes). Packs are chosen once by the app at its root, not by the user.
   All 163 semantic names are grouped into 11 theme areas (`ICON_CATEGORIES`, `ICON_CATEGORY_META`, `ICON_CATEGORY_OF`,
   `iconsInCategory` from `@acaprino/sigrid/primitives`), searchable in English and Italian with
   `npx --no sigrid-catalog --search-icons "prova di pagamento"`, `--category finance`, `--categories` and `--packs`,
-  and browsable across all 10 packs in the showcase's SigridIcons page (`?view=icons`). Full per-pack technical
-  specification sheets (visual DNA, distinctive signatures, grid/stroke/cutout rules and extension guidelines) live in
-  [docs/icons/README.md](icons/README.md).
-  The [SigridIcons SVG collection](../src/internal/SigridIcons) ships with
-  the package and includes 1,311 outline glyphs and 36 Sigrid originals. Search by meaning with
-  `npx --no sigrid-catalog --search-icons "prova di pagamento"`, or preview and copy results in the showcase's
-  SigridIcons page (`?view=icons`). Both searches accept English and Italian.
-  For example, the full outline library is available at `@acaprino/sigrid/SigridIcons/outline/home.svg` and an
-  original at `@acaprino/sigrid/SigridIcons/weight.svg`. See [icon credits](../THIRD_PARTY.md#icons).
+  and browsable across all 9 packs in the showcase's Icons page (`?view=icons`). Full per-pack technical specification
+  sheets (visual DNA, distinctive signatures, grid/stroke/cutout rules and extension guidelines) live in
+  [docs/icons/README.md](icons/README.md). See [icon credits](../THIRD_PARTY.md#icons).
   In app interfaces, give `Icon` a registered meaning such as `<Icon name="archive" />`. `ICON_NAMES` covers the views
   and settings, the menu entries, the actions of a mail, calendar or editing screen (`mail`, `reply`, `archive`,
   `bold`, `undo`, `attach`, `windowMinimize`…), the rows of a tree of files (`folder`, `folderOpen`, `file`), the parts

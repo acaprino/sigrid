@@ -84,7 +84,7 @@ describe('the layers of the source', () => {
 
   test('the main entry and the entries of the levels reach none of the heavy libraries or optional icon packs by a static import', () => {
     const HEAVY = /^(@tanstack\/|@dnd-kit\/|@tiptap\/|@xyflow\/|@dagrejs\/|@xterm\/|dockview($|-|\/)|@codemirror\/|@lezer\/|recharts($|\/)|motion($|\/))/
-    const OPTIONAL_PACKS = /(?:^|\/)src\/(?:icons-(?:lucide|tabler|phosphor|hugeicons|remix|oni|neotokyo|section9|intaglio)\.ts|internal\/(?:LucideIcons|TablerIcons|PhosphorIcons|HugeiconsIcons|RemixIcons|OniIcons|NeoTokyoIcons|Section9Icons|IntaglioIcons)\/)/
+    const OPTIONAL_PACKS = /(?:^|\/)src\/(?:icons-(?:lucide|tabler|phosphor|hugeicons|remix|dreamdiver|section9|xiox)\.ts|internal\/(?:LucideIcons|TablerIcons|PhosphorIcons|HugeiconsIcons|RemixIcons|DreamdiverIcons|Section9Icons|XioxIcons)\/)/
     const seen = new Set<string>()
     const found: string[] = []
     const queue = ['index', ...LEVELS].map((entry) => join(src, `${entry}.ts`))

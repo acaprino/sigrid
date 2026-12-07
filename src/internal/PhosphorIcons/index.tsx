@@ -1,6 +1,6 @@
 // Phosphor Icons 2.1.1 regular glyphs (plus bold check for emphasis) mapped to Sigrid's semantic names and chrome (R6).
 // Source: `@phosphor-icons/core` 2.1.1 (MIT licence; see THIRD_PARTY.md and docs/component-provenance.md).
-// Imported only through `@acaprino/sigrid/icons-phosphor` so apps staying on `SIGRID_ICONS` pay zero bundle cost.
+// Imported only through `@acaprino/sigrid/icons-phosphor` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.
 import { fillGlyph, type Glyph } from '../glyph'
 import type { ChromeGlyphName, IconPack } from '../icon-pack'
 import type { IconName } from '../../icons'

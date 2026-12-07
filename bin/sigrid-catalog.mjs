@@ -12,7 +12,7 @@
 //   sigrid-catalog --search-icons --category finance  browse or search within a theme area
 //   sigrid-catalog --json Button                      the same as JSON, for a tool
 // Exit code: 0 found, 1 no such name, 2 a wrong argument.
-import { readdirSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createIconIndex, searchIcons } from './icon-search.mjs'
 
@@ -91,27 +91,19 @@ if (listingPacks) {
     console.error(`sigrid-catalog: unknown category "${categoryFilter}". Available: ${Object.keys(meta).join(', ')}`)
     process.exit(2)
   }
-  const directory = new URL('../src/internal/SigridIcons/', import.meta.url)
-  const svgNames = (url) => readdirSync(url).filter((file) => file.endsWith('.svg'))
-  const assets = [...svgNames(directory), ...svgNames(new URL('outline/', directory)).map((file) => `outline/${file}`)]
   const query = names.join(' ').trim()
   if (!query && !categoryFilter) {
     console.error(USE)
     process.exit(2)
   }
-  const index = createIconIndex(catalog.icons, assets, catalog.iconCategories ?? {}, meta)
-  const options = categoryFilter ? { kind: 'all', category: categoryFilter } : 'all'
-  const matches = searchIcons(index, query, options).map(({ name, kind, asset, category }) => ({
+  const index = createIconIndex(catalog.icons, [], catalog.iconCategories ?? {}, meta)
+  const options = categoryFilter ? { kind: 'icon', category: categoryFilter } : 'icon'
+  const matches = searchIcons(index, query, options).map(({ name, kind, category }) => ({
     name,
     kind,
-    ...(kind === 'icon' && category ? { category } : {}),
-    ...(asset ? { asset: `@acaprino/sigrid/SigridIcons/${asset}` } : {}),
+    ...(category ? { category } : {}),
   }))
-  const lines = matches.map(({ name, kind, asset, category }) =>
-    kind === 'icon'
-      ? `${name}  <Icon name="${name}" />${category ? `  [${category}]` : ''}`
-      : `${name}  SVG asset (${asset})`,
-  )
+  const lines = matches.map(({ name, category }) => `${name}  <Icon name="${name}" />${category ? `  [${category}]` : ''}`)
   const output = matches.length > 0 ? lines.join('\n') : `No icons match for "${query || categoryFilter}".`
   process.stdout.write(`${json ? JSON.stringify(matches, null, 2) : output}\n`)
   process.exitCode = matches.length > 0 ? 0 : 1

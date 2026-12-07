@@ -90,9 +90,9 @@
       "types": "./dist/icons-remix.d.ts",
       "import": "./dist/icons-remix.js"
     },
-    "./icons-oni": {
-      "types": "./dist/icons-oni.d.ts",
-      "import": "./dist/icons-oni.js"
+    "./icons-dreamdiver": {
+      "types": "./dist/icons-dreamdiver.d.ts",
+      "import": "./dist/icons-dreamdiver.js"
     },
     "./icons-neotokyo": {
       "types": "./dist/icons-neotokyo.d.ts",
@@ -102,9 +102,9 @@
       "types": "./dist/icons-section9.d.ts",
       "import": "./dist/icons-section9.js"
     },
-    "./icons-intaglio": {
-      "types": "./dist/icons-intaglio.d.ts",
-      "import": "./dist/icons-intaglio.js"
+    "./icons-xiox": {
+      "types": "./dist/icons-xiox.d.ts",
+      "import": "./dist/icons-xiox.js"
     },
     "./tauri": {
       "types": "./dist/tauri.d.ts",
@@ -118,7 +118,6 @@
     "./theme.css": "./src/styles/theme.css",
     "./fonts.css": "./src/styles/fonts.css",
     "./styles.css": "./dist/styles.css",
-    "./SigridIcons/*": "./src/internal/SigridIcons/*",
     "./src/*": "./src/*",
     "./package.json": "./package.json"
   },

@@ -11,7 +11,6 @@ The register covers the source and Git history available from [`f09a717`](https:
 | **Kokonut UI**, [Avatar Picker 2.0.0 (IN-02)](https://kokonutui.com/docs/inputs/avatar-picker) by Dorian Baffier, [source](https://kokonutui.com/r/avatar-picker.json) | [`AvatarPicker` and `GeneratedAvatar`](../src/components/avatar-picker.tsx) | Adapted seeded facial geometry, morphs, five variant slots and coin interaction. Sigrid supplies controls, tokens, accessible text and motion preferences. [MIT notice](../THIRD_PARTY.md#kokonut-ui-design-reference). |
 | **SmoothUI 4.0.0**, `base-nova/empty` ([registry source](https://smoothui.dev/r/base-nova/empty.json), [primitive catalogue](https://smoothui.dev/docs/primitives)) | [`Empty`](../src/components/empty.tsx#L1) | Adapted empty-state structure and the slots `empty`, `empty-icon`, `empty-title`, `empty-description` and `empty-action`. The words, tokens and full-region layout are Sigrid's. |
 | **SmoothUI 4.0.0**, `base-nova/toast` ([registry source](https://smoothui.dev/r/base-nova/toast.json), [Toast docs](https://smoothui.dev/docs/primitives/toast)) | [`Toasts`](../src/components/Toasts.tsx#L1) | Adapted notice face with an inverted surface, a row for text, action and close button, and a second row for quick choices. Park supplies the form, Ark the toast machinery and Sigrid the queue layout and movement. |
-| **MynaUI Icons**, [`@mynaui/icons` 0.4.12](https://www.npmjs.com/package/@mynaui/icons/v/0.4.12) ([upstream repository](https://github.com/praveenjuge/mynaui-icons)) | [SigridIcons outline SVGs](../src/internal/SigridIcons/outline/) · [React glyphs](../src/internal/SigridIcons/index.tsx) | All 1,311 upstream outline SVGs and the MIT licence are copied verbatim. Selected paths are rendered by SigridIcons with the theme stroke. |
 | **Lucide Icons**, [`lucide-static` 1.88.0](https://www.npmjs.com/package/lucide-static/v/1.88.0) ([upstream repository](https://github.com/lucide-icons/lucide)) | [Lucide icon pack](../src/internal/LucideIcons/index.tsx) · [`@acaprino/sigrid/icons-lucide`](../src/icons-lucide.ts) | Selected 24px outline SVG geometry for all 163 semantic `IconName` meanings and 18 internal chrome glyphs, extracted verbatim from `lucide-static` 1.88.0 (ISC licence, Feather-derived icons under MIT) and rendered with Sigrid's theme stroke through `IconProvider`. |
 | **Tabler Icons**, [`@tabler/icons` 3.55.0](https://www.npmjs.com/package/@tabler/icons/v/3.55.0) ([upstream repository](https://github.com/tabler/tabler-icons)) | [Tabler icon pack](../src/internal/TablerIcons/index.tsx) · [`@acaprino/sigrid/icons-tabler`](../src/icons-tabler.ts) | Selected 24px outline SVG geometry for all 163 semantic `IconName` meanings and 18 internal chrome glyphs, extracted verbatim from `tabler-nodes-outline.json` (MIT licence) and rendered with Sigrid's theme stroke through `IconProvider`. |
 | **Phosphor Icons**, [`@phosphor-icons/core` 2.1.1](https://www.npmjs.com/package/@phosphor-icons/core/v/2.1.1) ([upstream repository](https://github.com/phosphor-icons/core)) | [Phosphor icon pack](../src/internal/PhosphorIcons/index.tsx) · [`@acaprino/sigrid/icons-phosphor`](../src/icons-phosphor.ts) | Selected 256px regular contour paths (plus bold `check-bold` for `EmphasizedCheck`) for all 163 semantic `IconName` meanings and 18 chrome glyphs, extracted verbatim from `@phosphor-icons/core` 2.1.1 (MIT licence). |
@@ -21,52 +20,23 @@ The register covers the source and Git history available from [`f09a717`](https:
 | **IBM Plex Sans 3.201**, [IBM Plex](https://github.com/IBM/plex) via [Fontsource IBM Plex Sans](https://www.npmjs.com/package/@fontsource/ibm-plex-sans) 5.2 | [Font faces](../src/styles/fonts.css) · [bundled WOFF2 files](../src/styles/fonts) | The Latin and extended Latin assets at weights 400, 500 and 600. |
 | **Inter 4.001**, [upstream Inter repository](https://github.com/rsms/inter) | [Font faces](../src/styles/fonts.css) · [bundled WOFF2 files](../src/styles/fonts) | Seven WOFF2 files, `inter-0.woff2` to `inter-6.woff2`, used as fallback. The [font notices](../THIRD_PARTY.md#fonts) record the embedded font versions and licences. |
 
-### SigridIcons provenance
+### Icon packs provenance
 
-The [SVG collection](../src/internal/SigridIcons/) also includes 36 Sigrid originals. The original drawings include
-`rotate-left`, `rotate-right`, `weight`, `workout`, `supplement`, `tip`, `trophy`, `cutlery` and seven additions
-drawn in Sigrid on 2026-12-05.
-
-| Sigrid drawings | Usage |
-|---|---|
-| [`bed`](../src/internal/SigridIcons/bed.svg), [`receipt`](../src/internal/SigridIcons/receipt.svg), [`wallet`](../src/internal/SigridIcons/wallet.svg), [`coins`](../src/internal/SigridIcons/coins.svg) | Original paths rendered by `Bed`, `Receipt`, `Wallet` and `Coins`. |
-| [`piggy-bank`](../src/internal/SigridIcons/piggy-bank.svg), [`calculator`](../src/internal/SigridIcons/calculator.svg), [`crown`](../src/internal/SigridIcons/crown.svg) | Original paths rendered by `PiggyBank`, `Calculator` and `Crown`. |
-| [`tip`](../src/internal/SigridIcons/tip.svg) | The existing `Tip` glyph also renders the public meaning `lightbulb`. |
-
-The [React glyph module](../src/internal/SigridIcons/index.tsx) uses these 115 upstream glyphs. The
-[public icon map](../src/icons.tsx) lists the meanings currently available through `Icon`.
-
-| First glyph | Original glyphs |
-|---|---|
-| `Archive` | `Archive`, `ArrowDown`, `ArrowLeft`, `ArrowRight`, `ArrowUp`, `ArrowUpDown`, `Bell`, `Calendar`, `ChatMessages`, `Check`, `ChevronDown`, `ChevronLeft`, `ChevronRight`, `ChevronUp`, `Circle`, `ClockCircle`, `Cloud`, `Code`, `CogFour`, `Columns`, `Copy`, `CornerUpLeft`, `DangerTriangle` |
-| `Database` | `Database`, `Dislike`, `Dots`, `Download`, `ExternalLink`, `File`, `FileText`, `Film`, `Filter`, `Folder`, `FolderPlus`, `GitBranch`, `Globe`, `GripVertical`, `Inbox`, `InfoCircle`, `Key`, `Label`, `LayersThree`, `Layout`, `Like`, `Link` |
-| `List` | `List`, `ListCheck`, `ListNumber`, `Logout`, `Mail`, `Maximize`, `Microphone`, `Minus`, `Moon`, `Package`, `Paint`, `PanelLeft`, `PanelLeftClose`, `PanelLeftOpen`, `PanelRight`, `Paperclip`, `Pause`, `Pencil`, `Pin`, `Play`, `Plus`, `Printer` |
-| `Redo` | `Redo`, `Refresh`, `Search`, `Send`, `Square`, `Stop`, `Sun`, `Swatches`, `Terminal`, `TextAlignLeft`, `Trash`, `TypeBold`, `TypeItalic`, `TypeText`, `TypeUnderline`, `Undo`, `Upload`, `User`, `Users`, `Video`, `X`, `XCircle`, `Zap` |
-| `ArrowLeftRight` (added 2026-12-05) | `ArrowLeftRight`, `BookOpen`, `Bowl`, `Bug`, `CalendarPlus`, `Camera`, `Cart`, `ChartBar`, `ChartLine`, `CloudOff`, `CreditCard`, `Crop`, `Eye`, `EyeOff`, `Heart`, `Home`, `Image`, `Lock`, `MapPin`, `Question`, `Share`, `Shield`, `SkipForward`, `Star`, `UserPlus` |
-
-| Original MynaUI shape | Sigrid variant | Adaptation |
-|---|---|---|
-| [`Folder`](../src/internal/SigridIcons/index.tsx) | [`FolderMove`](../src/internal/SigridIcons/index.tsx), [`FolderOpen`](../src/internal/SigridIcons/index.tsx) | Added movement arrow or redrew the folder as open. |
-| [`Filter`](../src/internal/SigridIcons/index.tsx) | [`FilterX`](../src/internal/SigridIcons/index.tsx) | Adapted the funnel and added the clear mark. |
-| [`Undo`](../src/internal/SigridIcons/index.tsx) | [`History`](../src/internal/SigridIcons/index.tsx) | Retained the undo outline and added clock hands. |
-| [`CornerUpLeft`](../src/internal/SigridIcons/index.tsx) | [`ReplyAll`](../src/internal/SigridIcons/index.tsx) | Adapted the turn and used two arrowheads. |
-
-### Optional icon packs provenance
-
-Nine optional subpath entries supply icon packs for `IconProvider` with zero runtime dependencies and zero bundle cost
-for apps staying on `SIGRID_ICONS`. Each pack maps all 163 semantic `IconName` meanings and all 18 `ChromeGlyphName`
-drawings. Technical specification sheets and authoring guidelines for every pack live in
-[docs/icons/README.md](icons/README.md).
+Sigrid ships nine official icon packs (zero runtime dependencies): `NEOTOKYO_ICONS` is the built-in default exported
+from `@acaprino/sigrid` (and re-exported from `@acaprino/sigrid/icons-neotokyo`), and eight optional subpath entries
+supply additional packs for `IconProvider` with zero bundle cost for apps staying on `NEOTOKYO_ICONS`. Each pack maps
+all 163 semantic `IconName` meanings and all 18 `ChromeGlyphName` drawings. Technical specification sheets and
+authoring guidelines for every pack live in [docs/icons/README.md](icons/README.md).
 
 #### Sigrid original packs
 
 Four packs are original Sigrid artwork created specifically for the toolkit (170 original 24px vector drawings each,
 with no third-party assets or licences):
 
-- [`@acaprino/sigrid/icons-oni`](../src/icons-oni.ts) (`ONI_ICONS`, Oni) — geometric stencil-tech drawings with sharp `butt`/`miter` edges (`data-glyph-sharp`) and solid focal cores (`stroke="none"`).
-- [`@acaprino/sigrid/icons-neotokyo`](../src/icons-neotokyo.ts) (`NEOTOKYO_ICONS`, Neo-Tokyo) — architectural chamfered outline drawings with rounded stroke terminals.
+- `@acaprino/sigrid` / [`@acaprino/sigrid/icons-neotokyo`](../src/icons-neotokyo.ts) (`NEOTOKYO_ICONS`, Neo-Tokyo, built-in default) — architectural chamfered outline drawings with rounded stroke terminals.
+- [`@acaprino/sigrid/icons-dreamdiver`](../src/icons-dreamdiver.ts) (`DREAMDIVER_ICONS`, Dreamdiver) — geometric stencil-tech drawings with sharp `butt`/`miter` edges (`data-glyph-sharp`) and solid focal cores (`stroke="none"`).
 - [`@acaprino/sigrid/icons-section9`](../src/icons-section9.ts) (`SECTION9_ICONS`, Section 9) — technical HUD reticle and bracket drawings with sharp `butt`/`miter` edges (`data-glyph-sharp`).
-- [`@acaprino/sigrid/icons-intaglio`](../src/icons-intaglio.ts) (`INTAGLIO_ICONS`, Intaglio) — quiet editorial solid silhouettes carved with `evenodd` negative-space incisions.
+- [`@acaprino/sigrid/icons-xiox`](../src/icons-xiox.ts) (`XIOX_ICONS`, Xiox) — quiet editorial solid silhouettes carved with `evenodd` negative-space incisions.
 
 #### Shadcn-aligned upstream packs
 

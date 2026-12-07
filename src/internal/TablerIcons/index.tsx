@@ -1,6 +1,6 @@
 // Tabler Icons 3.55.0 outline glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).
 // Source: `@tabler/icons` 3.55.0 (MIT licence; see THIRD_PARTY.md and docs/component-provenance.md).
-// Imported only through `@acaprino/sigrid/icons-tabler` so apps staying on `SIGRID_ICONS` pay zero bundle cost.
+// Imported only through `@acaprino/sigrid/icons-tabler` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.
 import { svgGlyph, type Glyph, type GlyphNode } from '../glyph'
 import type { ChromeGlyphName, IconPack } from '../icon-pack'
 import type { IconName } from '../../icons'

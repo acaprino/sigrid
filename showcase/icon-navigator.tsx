@@ -1,31 +1,29 @@
-// Browse all official Sigrid icon packs on a single continuous page with instant bilingual search, area filter chips,
-// progressive scroll loading, 1-click tile copy, and a compact selection tray for JSX / name / SVG snippets.
+// Browse all 9 official Sigrid icon packs on a single continuous page with instant bilingual search, area filter chips,
+// progressive scroll loading, 1-click tile copy, and a compact selection tray for JSX / name snippets.
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createIconIndex, searchIcons, type IconSearchEntry } from '../bin/icon-search.mjs'
-import { IconProvider, SIGRID_ICONS, cn, type IconPack } from '../src/index'
+import { IconProvider, NEOTOKYO_ICONS, cn, type IconPack } from '../src/index'
+import { DREAMDIVER_ICONS } from '../src/icons-dreamdiver'
 import { HUGEICONS } from '../src/icons-hugeicons'
-import { INTAGLIO_ICONS } from '../src/icons-intaglio'
 import { LUCIDE_ICONS } from '../src/icons-lucide'
-import { NEOTOKYO_ICONS } from '../src/icons-neotokyo'
-import { ONI_ICONS } from '../src/icons-oni'
 import { PHOSPHOR_ICONS } from '../src/icons-phosphor'
 import { REMIX_ICONS } from '../src/icons-remix'
 import { SECTION9_ICONS } from '../src/icons-section9'
 import { TABLER_ICONS } from '../src/icons-tabler'
+import { XIOX_ICONS } from '../src/icons-xiox'
 import { ChipStrip, CopyButton, Empty, SearchField, type ChipStripItem } from '../src/components'
 import {
   Badge, Button, Icon, ICON_CATEGORIES, ICON_CATEGORY_META, ICON_CATEGORY_OF, ICON_NAMES,
-  Progress, Select, ToggleGroup, ToggleGroupItem, type IconCategory, type SelectOption,
+  Progress, Select, type IconCategory, type SelectOption,
 } from '../src/primitives'
 
 type PackItem = { pack: IconPack; entry: string; symbol: string; family: 'sigrid' | 'shadcn' }
 
 const PACKS: Readonly<Record<string, PackItem>> = {
-  sigrid: { pack: SIGRID_ICONS, entry: '@acaprino/sigrid', symbol: 'SIGRID_ICONS', family: 'sigrid' },
-  oni: { pack: ONI_ICONS, entry: '@acaprino/sigrid/icons-oni', symbol: 'ONI_ICONS', family: 'sigrid' },
-  neotokyo: { pack: NEOTOKYO_ICONS, entry: '@acaprino/sigrid/icons-neotokyo', symbol: 'NEOTOKYO_ICONS', family: 'sigrid' },
+  neotokyo: { pack: NEOTOKYO_ICONS, entry: '@acaprino/sigrid', symbol: 'NEOTOKYO_ICONS', family: 'sigrid' },
+  dreamdiver: { pack: DREAMDIVER_ICONS, entry: '@acaprino/sigrid/icons-dreamdiver', symbol: 'DREAMDIVER_ICONS', family: 'sigrid' },
   section9: { pack: SECTION9_ICONS, entry: '@acaprino/sigrid/icons-section9', symbol: 'SECTION9_ICONS', family: 'sigrid' },
-  intaglio: { pack: INTAGLIO_ICONS, entry: '@acaprino/sigrid/icons-intaglio', symbol: 'INTAGLIO_ICONS', family: 'sigrid' },
+  xiox: { pack: XIOX_ICONS, entry: '@acaprino/sigrid/icons-xiox', symbol: 'XIOX_ICONS', family: 'sigrid' },
   lucide: { pack: LUCIDE_ICONS, entry: '@acaprino/sigrid/icons-lucide', symbol: 'LUCIDE_ICONS', family: 'shadcn' },
   tabler: { pack: TABLER_ICONS, entry: '@acaprino/sigrid/icons-tabler', symbol: 'TABLER_ICONS', family: 'shadcn' },
   phosphor: { pack: PHOSPHOR_ICONS, entry: '@acaprino/sigrid/icons-phosphor', symbol: 'PHOSPHOR_ICONS', family: 'shadcn' },
@@ -34,22 +32,11 @@ const PACKS: Readonly<Record<string, PackItem>> = {
 }
 
 const PACK_LIST = Object.entries(PACKS)
-
-const assets = import.meta.glob<string>(['../src/internal/SigridIcons/*.svg', '../src/internal/SigridIcons/outline/*.svg'], {
-  eager: true, import: 'default', query: '?raw',
-})
-const assetSource = Object.fromEntries(
-  Object.entries(assets).map(([path, svg]) => [path.slice('../src/internal/SigridIcons/'.length), svg]),
-)
-const assetByName = Object.fromEntries(
-  Object.entries(assetSource).map(([asset, svg]) => [asset.replace(/^outline\//, '').replace(/\.svg$/, ''), svg]),
-)
-const index = createIconIndex(ICON_NAMES, Object.keys(assetSource), ICON_CATEGORY_OF, ICON_CATEGORY_META)
+const index = createIconIndex(ICON_NAMES, [], ICON_CATEGORY_OF, ICON_CATEGORY_META)
 
 const INITIAL_BATCH = 96
 const LOAD_STEP = 96
 const FEEDBACK_MS = 1800
-const FORMATS = { icon: 'React icons', svg: 'SVG files' } as const
 
 function findScrollParent(el: Element | null): Element | null {
   let node = el?.parentElement ?? null
@@ -59,10 +46,6 @@ function findScrollParent(el: Element | null): Element | null {
     node = node.parentElement
   }
   return null
-}
-
-function entryKey(entry: IconSearchEntry): string {
-  return entry.kind === 'svg' ? `svg:${entry.asset}` : `icon:${entry.name}`
 }
 
 async function writeClipboard(text: string): Promise<void> {
@@ -79,20 +62,6 @@ async function writeClipboard(text: string): Promise<void> {
   if (!done) throw new Error('copy refused')
 }
 
-function IconGlyph({ entry, sizeClass }: { entry: IconSearchEntry; sizeClass: string }) {
-  if (entry.kind === 'icon') {
-    return <Icon name={entry.name} className={sizeClass} />
-  }
-  const svg = assetSource[entry.asset!]!
-  return (
-    <span
-      aria-hidden="true"
-      className={cn('block bg-current forced-color-adjust-none', sizeClass)}
-      style={{ mask: `url("data:image/svg+xml,${encodeURIComponent(svg)}") center / contain no-repeat` }}
-    />
-  )
-}
-
 const IconTile = memo(function IconTile({
   entry,
   selected,
@@ -104,16 +73,14 @@ const IconTile = memo(function IconTile({
   feedback: 'copied' | 'failed' | null
   onPick: (entry: IconSearchEntry) => void
 }) {
-  const { name, kind } = entry
-  const copyLabel = kind === 'icon' ? `Copy ${name} name` : `Copy ${name} SVG`
-  const titleHint = kind === 'icon' ? `<Icon name="${name}" />` : `${name}.svg`
+  const { name } = entry
 
   return (
     <li className="min-w-0">
       <button
         type="button"
-        aria-label={copyLabel}
-        title={titleHint}
+        aria-label={`Copy ${name} name`}
+        title={`<Icon name="${name}" />`}
         data-selected={selected ? '' : undefined}
         onClick={() => onPick(entry)}
         className={cn(
@@ -145,7 +112,7 @@ const IconTile = memo(function IconTile({
           data-icon-preview=""
           className="flex size-8 items-center justify-center text-ink"
         >
-          <IconGlyph entry={entry} sizeClass="size-6" />
+          <Icon name={name} className="size-6" />
         </span>
 
         <span
@@ -169,10 +136,9 @@ const IconTile = memo(function IconTile({
 type IconSection = { id: string; title: string; listLabel: string; total: number; entries: IconSearchEntry[] }
 
 export default function IconNavigator() {
-  const [packId, setPackId] = useState<string>('sigrid')
+  const [packId, setPackId] = useState<string>('neotokyo')
   const [category, setCategory] = useState<string>('all')
   const [query, setQuery] = useState('')
-  const [kind, setKind] = useState<'all' | IconSearchEntry['kind']>('all')
   const [visibleCount, setVisibleCount] = useState(INITIAL_BATCH)
   const [picked, setPicked] = useState<IconSearchEntry | null>(null)
   const [feedback, setFeedback] = useState<{ key: string; state: 'copied' | 'failed' } | null>(null)
@@ -181,29 +147,22 @@ export default function IconNavigator() {
 
   useEffect(() => () => clearTimeout(feedbackTimer.current), [])
 
-  const selectedPack = PACKS[packId] ?? PACKS.sigrid!
-  // Standalone SVG files ship only for SigridIcons; other packs map every semantic React icon name.
-  const effectiveKind: 'all' | IconSearchEntry['kind'] = packId === 'sigrid' ? kind : 'icon'
+  const selectedPack = PACKS[packId] ?? PACKS.neotokyo!
   const trimmedQuery = query.trim()
-
-  const kindPool = useMemo(
-    () => (effectiveKind === 'all' ? index : index.filter((entry) => entry.kind === effectiveKind)),
-    [effectiveKind],
-  )
 
   const areaCounts = useMemo(() => {
     const counts = Object.fromEntries(ICON_CATEGORIES.map((id) => [id, 0])) as Record<IconCategory, number>
-    for (const entry of kindPool) {
+    for (const entry of index) {
       if (entry.category && entry.category in counts) {
         counts[entry.category as IconCategory] += 1
       }
     }
     return counts
-  }, [kindPool])
+  }, [])
 
   const areaOptions = useMemo<SelectOption[]>(() => {
     const items: SelectOption[] = [
-      { value: 'all', label: `All areas (${kindPool.length.toLocaleString('en-US')})` },
+      { value: 'all', label: `All areas (${index.length.toLocaleString('en-US')})` },
     ]
     for (const id of ICON_CATEGORIES) {
       const count = areaCounts[id]
@@ -214,7 +173,7 @@ export default function IconNavigator() {
       })
     }
     return items
-  }, [areaCounts, kindPool.length])
+  }, [areaCounts])
 
   const packChips = useMemo<ChipStripItem[]>(
     () =>
@@ -234,24 +193,18 @@ export default function IconNavigator() {
   )
 
   const results = useMemo(
-    () => searchIcons(index, query, { kind: effectiveKind, category }),
-    [category, effectiveKind, query],
+    () => searchIcons(index, query, { kind: 'icon', category }),
+    [category, query],
   )
 
-  const groupByArea = effectiveKind === 'icon' && category === 'all' && trimmedQuery === ''
+  const groupByArea = category === 'all' && trimmedQuery === ''
 
-  // Keep React icons grouped cleanly ahead of standalone SVG files so scrolling flows without chaotic interleaving.
   const ordered = useMemo(() => {
     if (groupByArea) {
       return ICON_CATEGORIES.flatMap((area) => results.filter((entry) => entry.category === area))
     }
-    if (effectiveKind === 'all') {
-      const icons = results.filter((entry) => entry.kind === 'icon')
-      const svgs = results.filter((entry) => entry.kind === 'svg')
-      return [...icons, ...svgs]
-    }
     return results
-  }, [effectiveKind, groupByArea, results])
+  }, [groupByArea, results])
 
   const totalBySection = useMemo(() => {
     const map = new Map<string, number>()
@@ -260,8 +213,7 @@ export default function IconNavigator() {
         map.set(area, ordered.filter((entry) => entry.category === area).length)
       }
     } else {
-      map.set('icon', ordered.filter((entry) => entry.kind === 'icon').length)
-      map.set('svg', ordered.filter((entry) => entry.kind === 'svg').length)
+      map.set('icon', ordered.length)
     }
     return map
   }, [groupByArea, ordered])
@@ -269,7 +221,7 @@ export default function IconNavigator() {
   // Reset progressive batch window whenever filters change.
   useEffect(() => {
     setVisibleCount(INITIAL_BATCH)
-  }, [packId, category, query, effectiveKind])
+  }, [packId, category, query])
 
   const hasMore = visibleCount < ordered.length
 
@@ -287,7 +239,7 @@ export default function IconNavigator() {
     )
     observer.observe(node)
     return () => observer.disconnect()
-  }, [hasMore, ordered.length, visibleCount, packId, category, query, effectiveKind])
+  }, [hasMore, ordered.length, visibleCount, packId, category, query])
 
   useEffect(() => {
     if (!picked) return
@@ -310,47 +262,31 @@ export default function IconNavigator() {
         return [{ id: area, title, listLabel: title, total: totalBySection.get(area) ?? entries.length, entries }]
       })
     }
-    const formats: readonly IconSearchEntry['kind'][] = effectiveKind === 'all' ? ['icon', 'svg'] : [effectiveKind]
-    return formats.flatMap((format) => {
-      const entries = visible.filter((entry) => entry.kind === format)
-      if (entries.length === 0) return []
-      const title = category !== 'all' && format === 'icon'
-        ? ICON_CATEGORY_META[category as IconCategory].label
-        : FORMATS[format]
-      return [{ id: format, title, listLabel: FORMATS[format], total: totalBySection.get(format) ?? entries.length, entries }]
-    })
-  }, [category, effectiveKind, groupByArea, totalBySection, visible])
+    const title = category !== 'all' ? ICON_CATEGORY_META[category as IconCategory].label : 'React icons'
+    return [{ id: 'icon', title, listLabel: 'React icons', total: totalBySection.get('icon') ?? visible.length, entries: visible }]
+  }, [category, groupByArea, totalBySection, visible])
 
   const handlePick = useCallback((entry: IconSearchEntry) => {
     setPicked(entry)
-    const key = entryKey(entry)
-    const value = entry.kind === 'icon' ? entry.name : assetSource[entry.asset!]!
     clearTimeout(feedbackTimer.current)
-    void writeClipboard(value).then(
+    void writeClipboard(entry.name).then(
       () => {
-        setFeedback({ key, state: 'copied' })
+        setFeedback({ key: entry.name, state: 'copied' })
         feedbackTimer.current = setTimeout(() => setFeedback(null), FEEDBACK_MS)
       },
       () => {
-        setFeedback({ key, state: 'failed' })
+        setFeedback({ key: entry.name, state: 'failed' })
         feedbackTimer.current = setTimeout(() => setFeedback(null), FEEDBACK_MS)
       },
     )
   }, [])
 
-  const hasActiveFilters = trimmedQuery !== '' || category !== 'all' || (packId === 'sigrid' && kind !== 'all')
+  const hasActiveFilters = trimmedQuery !== '' || category !== 'all'
   const resetFilters = () => {
     setQuery('')
     setCategory('all')
-    setKind('all')
   }
 
-  const hasMultipleTotalSections =
-    groupByArea ||
-    (effectiveKind === 'all' && (totalBySection.get('icon') ?? 0) > 0 && (totalBySection.get('svg') ?? 0) > 0)
-
-  const pickedKey = picked ? entryKey(picked) : null
-  const pickedSvg = picked ? (picked.kind === 'svg' ? assetSource[picked.asset!] : assetByName[picked.name]) : undefined
   const pickedArea = picked?.category && picked.category in ICON_CATEGORY_META
     ? ICON_CATEGORY_META[picked.category as IconCategory].label
     : null
@@ -366,7 +302,7 @@ export default function IconNavigator() {
           <div className="min-w-0 flex-1 basis-56">
             <SearchField
               aria-label="Search icons"
-              placeholder={`Search ${kindPool.length.toLocaleString('en-US')} icons by name or meaning (EN / IT)`}
+              placeholder={`Search ${index.length.toLocaleString('en-US')} icons by name or meaning (EN / IT)`}
               value={query}
               onValueChange={setQuery}
             />
@@ -378,19 +314,6 @@ export default function IconNavigator() {
             value={category}
             onValueChange={setCategory}
           />
-
-          {packId === 'sigrid' ? (
-            <ToggleGroup
-              aria-label="Icon format"
-              value={kind}
-              onValueChange={(value) => setKind(value as 'all' | IconSearchEntry['kind'])}
-              className="flex w-full sm:inline-flex sm:w-auto *:flex-1 sm:*:flex-none"
-            >
-              <ToggleGroupItem value="all">All</ToggleGroupItem>
-              <ToggleGroupItem value="icon">{FORMATS.icon}</ToggleGroupItem>
-              <ToggleGroupItem value="svg">{FORMATS.svg}</ToggleGroupItem>
-            </ToggleGroup>
-          ) : null}
         </div>
 
         <div className="flex min-w-0 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
@@ -418,7 +341,7 @@ export default function IconNavigator() {
           </div>
         </div>
 
-        {packId !== 'sigrid' ? (
+        {packId !== 'neotokyo' ? (
           <div className="flex min-w-0 items-center justify-between gap-2 rounded-md border border-(--line-subtle) bg-raised px-3 py-1.5">
             <code className="min-w-0 truncate font-mono text-2xs text-ink-soft">
               {`import { ${selectedPack.symbol} } from '${selectedPack.entry}'`}
@@ -437,25 +360,22 @@ export default function IconNavigator() {
           <section aria-label="Icon results" data-icon-results="" className="flex min-w-0 flex-col gap-6">
             {sections.map((section) => (
               <div key={section.id} className="flex min-w-0 flex-col gap-2.5">
-                {hasMultipleTotalSections || category !== 'all' ? (
+                {groupByArea || category !== 'all' ? (
                   <div className="flex items-center gap-2">
                     <h2 className="text-sm font-medium text-ink">{section.title}</h2>
                     <Badge variant="secondary">{section.total.toLocaleString('en-US')}</Badge>
                   </div>
                 ) : null}
                 <ul aria-label={section.listLabel} data-icon-grid="">
-                  {section.entries.map((entry) => {
-                    const key = entryKey(entry)
-                    return (
-                      <IconTile
-                        key={key}
-                        entry={entry}
-                        selected={pickedKey === key}
-                        feedback={feedback?.key === key ? feedback.state : null}
-                        onPick={handlePick}
-                      />
-                    )
-                  })}
+                  {section.entries.map((entry) => (
+                    <IconTile
+                      key={entry.name}
+                      entry={entry}
+                      selected={picked?.name === entry.name}
+                      feedback={feedback?.key === entry.name ? feedback.state : null}
+                      onPick={handlePick}
+                    />
+                  ))}
                 </ul>
               </div>
             ))}
@@ -510,26 +430,24 @@ export default function IconNavigator() {
           >
             <div className="flex min-w-0 items-center gap-3">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-paper text-ink outline-1 -outline-offset-1 outline-(--image-outline)">
-                <IconGlyph entry={picked} sizeClass="size-6" />
+                <Icon name={picked.name} className="size-6" />
               </span>
               <div className="flex min-w-0 flex-col">
                 <span className="truncate font-mono text-sm font-medium text-ink">{picked.name}</span>
                 <span className="truncate text-2xs text-ink-mute">
-                  {[picked.kind === 'icon' ? `<Icon name="${picked.name}" />` : `${picked.name}.svg`, pickedArea].filter(Boolean).join(' · ')}
+                  {[`<Icon name="${picked.name}" />`, pickedArea].filter(Boolean).join(' · ')}
                 </span>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
-              {picked.kind === 'icon' ? (
-                <CopyButton
-                  value={`<Icon name="${picked.name}" />`}
-                  label="Copy JSX"
-                  variant="outline"
-                  size="sm"
-                  showLabel
-                />
-              ) : null}
+              <CopyButton
+                value={`<Icon name="${picked.name}" />`}
+                label="Copy JSX"
+                variant="outline"
+                size="sm"
+                showLabel
+              />
               <CopyButton
                 value={picked.name}
                 label="Copy name"
@@ -537,15 +455,6 @@ export default function IconNavigator() {
                 size="sm"
                 showLabel
               />
-              {pickedSvg ? (
-                <CopyButton
-                  value={pickedSvg}
-                  label="Copy SVG"
-                  variant="outline"
-                  size="sm"
-                  showLabel
-                />
-              ) : null}
               <Button
                 variant="ghost"
                 size="icon-sm"

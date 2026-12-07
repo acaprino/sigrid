@@ -1,4 +1,4 @@
-// Search the shared semantic icon inventory (all packs) and standalone SigridIcons SVGs in the CLI and showcase.
+// Search the shared semantic icon inventory (all official packs) in the CLI and showcase.
 import { ICON_TERMS } from './icon-terms.mjs'
 
 const STOP_WORDS = new Set(('a an the and for of to in on with one i need want find show icon icons symbol something thing ' +
@@ -63,7 +63,7 @@ function entry(name, kind, asset, category, categoryMeta, categoryEntries) {
   }
 }
 
-export function createIconIndex(iconNames, assets, categories = {}, categoryMeta = {}) {
+export function createIconIndex(iconNames, assets = [], categories = {}, categoryMeta = {}) {
   const categoryEntries = Object.entries(categoryMeta).map(([id, meta]) => [id, categoryWordsFor(id, { [id]: meta })])
   const icons = iconNames.map((name) => entry(name, 'icon', undefined, Object.hasOwn(categories, name) ? categories[name] : undefined, categoryMeta, categoryEntries))
   const standalone = assets.map((asset) => entry(asset.replace(/^outline\//, '').replace(/\.svg$/, ''), 'svg', asset, undefined, categoryMeta, categoryEntries))
@@ -115,7 +115,7 @@ export function searchIcons(index, text, kindOrOptions = 'all') {
   const category = typeof kindOrOptions === 'string' ? 'all' : (kindOrOptions?.category ?? 'all')
   let available = kind === 'all' ? index : index.filter((entry) => entry.kind === kind)
   if (category && category !== 'all') available = available.filter((entry) => entry.category === category)
-  const assetPath = text.trim().replaceAll('\\', '/').replace(/^.*\/SigridIcons\//i, '').toLowerCase()
+  const assetPath = text.trim().replaceAll('\\', '/').toLowerCase()
   if (assetPath.endsWith('.svg')) {
     return available.filter(({ asset }) => asset === assetPath || (!assetPath.includes('/') && asset?.split('/').at(-1) === assetPath))
   }

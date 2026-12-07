@@ -32,7 +32,7 @@ Optional shadcn/ui-aligned icon pack powered by `lucide-static` `1.88.0`. Delive
 
 ## 3. Distinctive Signatures
 
-- **Explicit circular `a2 2` corners:** Unlike `SigridIcons` (MynaUI squircles) or `Hugeicons` (continuous cubic superellipses), Lucide uses crisp straight edges meeting exact `r = 2` quarter-circle arcs.
+- **Explicit circular `a2 2` corners:** Unlike `Neo-Tokyo` (soft quadratic bends) or `Hugeicons` (continuous cubic superellipses), Lucide uses crisp straight edges meeting exact `r = 2` quarter-circle arcs.
 - **Full-frame `House`, `Folder`, `Funnel` silhouettes:** Objects span `x: 2..22` or `3..21`, `y: 3..21`, reading slightly larger than `Neo-Tokyo` at identical CSS sizes.
 - **Clean `Funnel` / `FunnelX` state pair:** Both share the exact left/bottom funnel contour while `FunnelX` clips the top-right lip cleanly behind a crisp `5×5` `X`.
 - **Single-stroke crisp `Check` (`M20 6 9 17l-5-5`):** Sharp 90° diagonal bend softened solely by `strokeLinejoin="round"`; `EmphasizedCheck` shares `CHECK_NODES` at `strokeWidth={2.5}`.

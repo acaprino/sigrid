@@ -18,7 +18,6 @@
 //   same way: the frame carries `data-touch-text`, which takes the step theme.css takes with a coarse pointer.
 // The overlays of the frame (the capture sheet, the drawer) mount into a layer of the frame, so they open inside it.
 import * as React from 'react'
-import { ChevronLeft, ChevronRight, Plus } from '../src/internal/SigridIcons'
 import { PortalContainerProvider, TOUCH_TARGET, cn, densityOf, densityVariables, densityWith, type Density, type DensityDef, type DensityId } from '../src/index'
 import { Button, Count, Icon, Input, Page, Progress, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Switch, Textarea, ToggleGroup, ToggleGroupItem, type IconName } from '../src/primitives'
 import { Empty, FormField, ItemList, ItemRow, Toasts } from '../src/components'
@@ -213,7 +212,7 @@ export function PhoneLayouts({ animated, density }: { animated: boolean; density
 
   const bar = focus ? (
     <>
-      <ToolbarButton label="Leave the focus" icon={<ChevronLeft aria-hidden="true" />} keepWord onClick={() => setFocus(false)} animated={animated}>
+      <ToolbarButton label="Leave the focus" icon={<Icon name="back" />} keepWord onClick={() => setFocus(false)} animated={animated}>
         Leave the focus
       </ToolbarButton>
       <ToolbarSpacer />
@@ -222,7 +221,7 @@ export function PhoneLayouts({ animated, density }: { animated: boolean; density
   ) : opened ? (
     <>
       {/* The way back keeps its word: on a phone no hint says what an arrow alone would do. */}
-      <ToolbarButton label={`Back to ${viewLabel}`} icon={<ChevronLeft aria-hidden="true" />} keepWord onClick={() => setOpenId(null)} animated={animated}>
+      <ToolbarButton label={`Back to ${viewLabel}`} icon={<Icon name="back" />} keepWord onClick={() => setOpenId(null)} animated={animated}>
         {viewLabel}
       </ToolbarButton>
       <ToolbarSpacer />
@@ -234,7 +233,7 @@ export function PhoneLayouts({ animated, density }: { animated: boolean; density
       <ToolbarSpacer />
       {/* Settings has nothing to add: the button's place stays, empty, so the bar is the same on every view. On the
           screen that fits the solid action is the answer at the foot (R3), so here it is quiet. */}
-      <ToolbarButton label="New task" variant={fit ? 'outline' : 'default'} icon={<Plus aria-hidden="true" />} onClick={() => setAdding(true)} animated={animated} absent={view === 'settings' && !fit}>
+      <ToolbarButton label="New task" variant={fit ? 'outline' : 'default'} icon={<Icon name="plus" />} onClick={() => setAdding(true)} animated={animated} absent={view === 'settings' && !fit}>
         New task
       </ToolbarButton>
     </>
@@ -295,7 +294,7 @@ export function PhoneLayouts({ animated, density }: { animated: boolean; density
         </div>
         <div className={cn(SETTING, 'text-ink-mute')}>
           <span>Advanced</span>
-          <ChevronRight aria-hidden="true" className="size-4" />
+          <Icon name="chevron" />
         </div>
       </div>
     </div>

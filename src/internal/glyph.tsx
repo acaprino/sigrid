@@ -1,7 +1,7 @@
-// Shared SVG glyph factory for Sigrid icon packs (`SigridIcons`, shadcn packs, and Sigrid's custom packs).
+// Shared SVG glyph factory for Sigrid icon packs (Sigrid's four original packs and five shadcn-aligned packs).
 // Outline stroke glyphs draw on a 24x24 viewBox with `currentColor` stroke and read `--font-icon-stroke` / `--icon-stroke`
-// via `data-glyph=""`. Packs with crisp 45-degree geometry (`Oni`, `Section 9`) mark `data-glyph-sharp=""` to preserve
-// `butt`/`miter` joins. Filled-contour glyphs (`Phosphor`, `Remix`, `Intaglio`) render with `fill="currentColor"` and
+// via `data-glyph=""`. Packs with crisp 45-degree geometry (`Dreamdiver`, `Section 9`) mark `data-glyph-sharp=""` to preserve
+// `butt`/`miter` joins. Filled-contour glyphs (`Phosphor`, `Remix`, `Xiox`) render with `fill="currentColor"` and
 // `data-glyph="fill"` so touch scaling applies without distorting contour shapes. Every glyph registers with `isGlyph`.
 import { createElement, forwardRef, type ForwardRefExoticComponent, type RefAttributes, type SVGProps } from 'react'
 
@@ -48,18 +48,6 @@ function buildNodes(nodes: readonly GlyphNode[], solidFillNoStroke = false) {
   })
 }
 
-/** A stroke glyph from its paths on the 24px grid. Standard outlines read their stroke from the theme. */
-export function glyph(name: string, paths: readonly string[], weight: 'standard' | 'emphasis' = 'standard'): Glyph {
-  const children = paths.map((d) => createElement('path', { key: d, d }))
-  const drawing = forwardRef<SVGSVGElement, GlyphProps>((props, ref) => (
-    <svg xmlns="http://www.w3.org/2000/svg" width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" {...props} ref={ref} strokeWidth={weight === 'emphasis' ? 2.5 : 2} data-glyph={weight === 'emphasis' ? 'emphasis' : ''}>
-      {children}
-    </svg>
-  ))
-  drawing.displayName = name
-  return registerGlyph(drawing)
-}
-
 /** A stroke glyph from SVG shape nodes (`path`, `circle`, `rect`, `line`, `polyline`, `polygon`, `ellipse`) on the 24px grid. */
 export function svgGlyph(name: string, nodes: readonly GlyphNode[], options: 'standard' | 'emphasis' | SvgGlyphOptions = 'standard'): Glyph {
   const opts: SvgGlyphOptions = typeof options === 'string' ? { weight: options } : options
@@ -93,7 +81,7 @@ export function svgGlyph(name: string, nodes: readonly GlyphNode[], options: 'st
 
 /**
  * A filled-contour glyph (`fill="currentColor"`, no stroke) for icon sets whose drawings are baked as filled paths
- * (such as Phosphor on `0 0 256 256`, Remix Icon on `0 0 24 24`, or Intaglio with `fillRule="evenodd"`). Marks
+ * (such as Phosphor on `0 0 256 256`, Remix Icon on `0 0 24 24`, or Xiox with `fillRule="evenodd"`). Marks
  * `data-glyph="fill"` so touch sizing matches stroke packs without applying `stroke-width` overrides.
  */
 export function fillGlyph(name: string, nodes: readonly GlyphNode[], viewBox: string = '0 0 24 24', weight: 'standard' | 'emphasis' = 'standard'): Glyph {

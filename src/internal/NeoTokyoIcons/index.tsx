@@ -1,6 +1,6 @@
-// Sigrid original ultra-clean editorial icon pack (slender 1.3px strokes, restrained curves and subtle 45-degree chamfers).
-// Original Sigrid artwork (163 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).
-// Imported only through `@acaprino/sigrid/icons-neotokyo` so apps staying on `SIGRID_ICONS` pay zero bundle cost.
+// Sigrid built-in default original ultra-clean editorial icon pack (slender 1.3px strokes, restrained curves and subtle 45-degree chamfers).
+// Original Sigrid artwork (163 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies or third-party assets).
+// Exported from `@acaprino/sigrid` as the built-in default (and re-exported from `@acaprino/sigrid/icons-neotokyo`).
 import { svgGlyph, type Glyph } from '../glyph'
 import type { ChromeGlyphName, IconPack } from '../icon-pack'
 import type { IconName } from '../../icons'
@@ -364,8 +364,8 @@ const CHROME: Readonly<Record<ChromeGlyphName, Glyph>> = {
 }
 
 /**
- * Sigrid original ultra-clean editorial icon pack (slender 1.3px strokes, restrained curves and subtle 45-degree chamfers).
- * Pass to `<IconProvider pack={…}>` at the app root to switch `<Icon name="…" />` and all toolkit chrome.
+ * Built-in default icon pack (`Neo-Tokyo`), original Sigrid ultra-clean editorial artwork (slender 1.3px strokes,
+ * restrained curves and subtle 45-degree chamfers). Used whenever no other pack is passed to `IconProvider`.
  */
 export const NEOTOKYO_ICONS: IconPack = {
   id: 'neotokyo',

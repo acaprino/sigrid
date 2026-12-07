@@ -1,6 +1,6 @@
 // Sigrid original Ghost in the Shell / industrial HUD icon pack (uniform 1.5px miter strokes, 45-degree chamfers and functional breathing gaps).
 // Original Sigrid artwork (163 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).
-// Imported only through `@acaprino/sigrid/icons-section9` so apps staying on `SIGRID_ICONS` pay zero bundle cost.
+// Imported only through `@acaprino/sigrid/icons-section9` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.
 import { svgGlyph, type Glyph } from '../glyph'
 import type { ChromeGlyphName, IconPack } from '../icon-pack'
 import type { IconName } from '../../icons'

@@ -287,40 +287,9 @@ NOTE: Usage of the fonts and icons referenced in Fluent UI React is subject to t
 
 ## Icons
 
-SigridIcons includes the complete outline collection from MynaUI Icons by Praveen Juge
-([`@mynaui/icons` 0.4.12](https://www.npmjs.com/package/@mynaui/icons/v/0.4.12),
-[upstream repository](https://github.com/praveenjuge/mynaui-icons)). The
-[1,311 original SVGs and MIT licence](src/internal/SigridIcons/outline/) are bundled in the package.
-The [React glyph module](src/internal/SigridIcons/index.tsx) uses selected paths with Sigrid's theme stroke.
-
-**MIT**
-
-```
-MIT License
-
-Copyright (c) Praveen Juge
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
-Five SigridIcons variants adapt MynaUI shapes. `FolderMove` and `FolderOpen` use the folder, `FilterX`
-uses the funnel, `History` uses the undo arrow, and `ReplyAll` uses the corner arrow.
+Sigrid's four original icon packs (`NEOTOKYO_ICONS` built-in default, `DREAMDIVER_ICONS`, `SECTION9_ICONS`, `XIOX_ICONS`)
+are original Sigrid artwork with no third-party assets or licences. The five optional shadcn-aligned packs extract
+selected geometries from their pinned upstream packages with zero runtime dependency:
 
 The optional Lucide icon pack (`@acaprino/sigrid/icons-lucide`, [`src/internal/LucideIcons/index.tsx`](src/internal/LucideIcons/index.tsx))
 extracts 163 24px outline SVG geometries verbatim from **Lucide Icons**

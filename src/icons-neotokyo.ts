@@ -1,3 +1,2 @@
-// @acaprino/sigrid/icons-neotokyo: Sigrid original ultra-clean editorial icon pack (slender 1.3px strokes, restrained curves and subtle 45-degree chamfers).
-// Kept in its own entry so apps staying on `SIGRID_ICONS` load zero bytes of this pack.
+// @acaprino/sigrid/icons-neotokyo: re-exports Sigrid's built-in default original editorial icon pack (`NEOTOKYO_ICONS`, also exported from `@acaprino/sigrid`).
 export { NEOTOKYO_ICONS } from './internal/NeoTokyoIcons'

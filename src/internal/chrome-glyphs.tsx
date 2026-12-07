@@ -1,54 +1,13 @@
 // Pack-aware chrome glyphs used directly by toolkit controls (chevrons, checks, grips, sort arrows, item kinds).
 // Each component keeps the exact `Glyph` ref/SVG contract (no wrapper `<span>`, registered with `isGlyph`) while
-// reading the active `IconProvider` pack and falling back to `SigridIcons`.
+// reading the active `IconProvider` pack and falling back to `NEOTOKYO_ICONS` (`Neo-Tokyo`).
 import { forwardRef } from 'react'
 import { registerGlyph, type Glyph, type GlyphProps } from './glyph'
 import { useActiveIconPack, type ChromeGlyphName } from './icon-pack'
-import {
-  ArrowDown as SigridArrowDown,
-  ArrowRight as SigridArrowRight,
-  ArrowUp as SigridArrowUp,
-  Check as SigridCheck,
-  ChevronDown as SigridChevronDown,
-  ChevronLeft as SigridChevronLeft,
-  ChevronRight as SigridChevronRight,
-  ChevronUp as SigridChevronUp,
-  Circle as SigridCircle,
-  EmphasizedCheck as SigridEmphasizedCheck,
-  FileText as SigridFileText,
-  GripVertical as SigridGripVertical,
-  Link as SigridLink,
-  Mail as SigridMail,
-  Maximize as SigridMaximize,
-  Refresh as SigridRefresh,
-  Search as SigridSearch,
-  TextAlignLeft as SigridTextAlignLeft,
-} from './SigridIcons'
-
-/** Built-in SigridIcons drawings for the toolkit's internal chrome. */
-export const SIGRID_CHROME: Readonly<Record<ChromeGlyphName, Glyph>> = {
-  arrowDown: SigridArrowDown,
-  arrowRight: SigridArrowRight,
-  arrowUp: SigridArrowUp,
-  check: SigridCheck,
-  chevronDown: SigridChevronDown,
-  chevronLeft: SigridChevronLeft,
-  chevronRight: SigridChevronRight,
-  chevronUp: SigridChevronUp,
-  circle: SigridCircle,
-  emphasizedCheck: SigridEmphasizedCheck,
-  fileText: SigridFileText,
-  gripVertical: SigridGripVertical,
-  link: SigridLink,
-  mail: SigridMail,
-  maximize: SigridMaximize,
-  refresh: SigridRefresh,
-  search: SigridSearch,
-  textAlignLeft: SigridTextAlignLeft,
-}
+import { NEOTOKYO_ICONS } from './NeoTokyoIcons'
 
 function chromeGlyph(key: ChromeGlyphName, displayName: string): Glyph {
-  const fallback = SIGRID_CHROME[key]
+  const fallback = NEOTOKYO_ICONS.chrome[key]
   const drawing = forwardRef<SVGSVGElement, GlyphProps>((props, ref) => {
     const pack = useActiveIconPack()
     const Component = pack?.chrome[key] ?? fallback

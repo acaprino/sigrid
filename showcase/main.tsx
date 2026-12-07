@@ -15,7 +15,6 @@ import * as React from 'react'
 import { createRoot } from 'react-dom/client'
 import { DatePicker } from '@ark-ui/react/date-picker'
 import { parseDate } from '@internationalized/date'
-import { Archive, ArrowUpDown as ArrowDownUp, Bell, ChevronRight, CogFour as Settings, CornerUpLeft as Reply, Dots as Ellipsis, Inbox, PanelLeft, Plus, Search, Terminal, Trash as Trash2 } from '../src/internal/SigridIcons'
 import { BACKDROP, BASE_THEME, COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, DEFAULT_MOTION_FEEL, DEFAULT_MOTION_SETTINGS, type ColorHarmony, type MotionSettings, MOTION_EASE_NAMES, isColorHarmony, isMotionEase, isSidebarKind, isThemeRadii, type MotionEase, MotionProvider, COLORS, COLOR_NAMES, cn, TAG_COLOR, TAG_HUES, TAG_PILL, DENSITIES, DEFAULT_SHAPE, THEME_SHAPES, isThemeShape, PALETTE_COMBOS, applyDensity, applyFont, DEFAULT_FONT, applyTheme, colorTheme, contrast, tokensFor, isAccentColor, isDensityId, markHueAttrs, paletteTheme, presetTone, tonePresetOf, useMotion, useMedia, usePhone, WordsProvider, useLocale, useWords, type DensityId, type SidebarKind, type ThemeDef, type ThemeRadii, type ThemeScheme, type ThemeShape, type ThemeTone, HUE_NAMES, TONE_PRESETS, grayScale, hueScale, type TonePreset, LOCALE_BY_LANGUAGE, WORDS_BY_LANGUAGE, type SigridLanguage } from '../src/index'
 import { Logo, Badge, Button, Avatar, Checkbox, ColorPicker, Card as SampleCard, Cluster, Column, Dot, Heading, Separator, Text, Slider, Progress, ProgressRing, ProgressSegments, Loading, Skeleton, Count, Switch, Tabs, TabsContent, TabsList, TabsTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuHeader, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Icon, Input, Kbd, Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, RadioGroup, RadioGroupItem, Select, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Shortcut, Textarea, Thumbnail, ToggleGroup, ToggleGroupItem, Tooltip, isIconName, type IconName } from '../src/primitives'
 import { FrameSurface, type FrameSurfaceHandle, type FrameSize, ConfirmDialog, Message, PermissionRequest, Reasoning, Suggestions, ToolCall, Calendar, calendarWords, Combobox, SearchField, CopyButton, Disclosure, InputGroup, InputGroupButton, InputGroupPills, InputGroupText, ItemList, ItemRow, OverflowList, DescriptionList, SettingRow, Steps, type StepItem, FormField, FieldDefaults, FieldGroup, FieldRow, ChipsInput, DateField, DateRangeField, dayPicks, rangePicks, DateTimeField, Dialog, DurationField, Empty, Note, MarkdownBlocks, InlineMarkdown, Swatches, Toasts, type DateRange, type ToastItem } from '../src/components'
@@ -470,7 +469,7 @@ function Buttons({ animated }: { animated: boolean }) {
         {ICON_SIZES.map((size) => (
           <Cell key={size} label={size}>
             <Button size={size} variant="ghost" aria-label="Settings" data-sample={`button-size-${size}`}>
-              <Settings aria-hidden="true" />
+              <Icon name="settings" />
             </Button>
           </Cell>
         ))}
@@ -478,7 +477,7 @@ function Buttons({ animated }: { animated: boolean }) {
       <Row label="content">
         <Cell label="icon">
           <Button variant="outline">
-            <Plus aria-hidden="true" />
+            <Icon name="plus" />
             New item
           </Button>
         </Cell>
@@ -1230,24 +1229,24 @@ function Toolbars({ animated }: { animated: boolean }) {
   const [said, setSaid] = React.useState('Nothing pressed yet.')
   const bar = (name: string, field = false) => (
     <Toolbar aria-label={name} wrap={!field} className={field ? undefined : 'py-1'}>
-      <ToolbarButton label="Show the sidebar" icon={<PanelLeft aria-hidden="true" />} pressed={panel} onClick={() => setPanel(!panel)} animated={animated} />
+      <ToolbarButton label="Show the sidebar" icon={<Icon name={panel ? 'sidebarClose' : 'sidebarOpen'} />} pressed={panel} onClick={() => setPanel(!panel)} animated={animated} />
       <ToolbarTitle>Inbox</ToolbarTitle>
       <ToolbarSpacer />
       <ToolbarSearch closed={field ? 'field' : 'icon'} label="Search the mail" shortcut="Ctrl K" value={text} onValueChange={setText} animated={animated} />
       <ToolbarGroup aria-label="View">
         <ToolbarButton label="Filter" icon={<Icon name="filter" />} pressed={filter} onClick={() => setFilter(!filter)} animated={animated} />
-        <ToolbarButton label="Sort" icon={<ArrowDownUp aria-hidden="true" />} onClick={() => setSaid('Sort')} animated={animated} />
+        <ToolbarButton label="Sort" icon={<Icon name="importExport" />} onClick={() => setSaid('Sort')} animated={animated} />
       </ToolbarGroup>
       <ToolbarSeparator />
       {field ? null : (
         <>
-          <ToolbarButton label="Reply" shortcut="R" icon={<Reply aria-hidden="true" />} onClick={() => setSaid('Reply')} animated={animated} />
-          <ToolbarButton label="Archive" shortcut="E" icon={<Archive aria-hidden="true" />} onClick={() => setSaid('Archive')} animated={animated} />
-          <ToolbarButton label="Delete" icon={<Trash2 aria-hidden="true" />} disabled animated={animated} />
-          <ToolbarButton label="More actions" icon={<Ellipsis aria-hidden="true" />} onClick={() => setSaid('More actions')} animated={animated} />
+          <ToolbarButton label="Reply" shortcut="R" icon={<Icon name="reply" />} onClick={() => setSaid('Reply')} animated={animated} />
+          <ToolbarButton label="Archive" shortcut="E" icon={<Icon name="archive" />} onClick={() => setSaid('Archive')} animated={animated} />
+          <ToolbarButton label="Delete" icon={<Icon name="delete" />} disabled animated={animated} />
+          <ToolbarButton label="More actions" icon={<Icon name="more" />} onClick={() => setSaid('More actions')} animated={animated} />
         </>
       )}
-      <ToolbarButton label="New message" variant="default" icon={<Plus aria-hidden="true" />} onClick={() => setSaid('New message')}>
+      <ToolbarButton label="New message" variant="default" icon={<Icon name="plus" />} onClick={() => setSaid('New message')}>
         New
       </ToolbarButton>
     </Toolbar>
@@ -1281,7 +1280,7 @@ function Toolbars({ animated }: { animated: boolean }) {
               <ToolbarTitle>Inbox</ToolbarTitle>
               <ToolbarSpacer />
               <ToolbarSearch label="Search the mail" value={text} onValueChange={setText} animated={animated} />
-              <ToolbarButton label="New message" variant="default" icon={<Plus aria-hidden="true" />}>
+              <ToolbarButton label="New message" variant="default" icon={<Icon name="plus" />}>
                 New
               </ToolbarButton>
             </Toolbar>
@@ -1363,7 +1362,7 @@ function Shells({ animated, scheme, onScheme }: { animated: boolean; scheme: The
     { id: 'scheme-system', label: schemeWords.system, icon: <Icon name="appearance" />, checked: false, onSelect: () => onScheme(systemDark ? 'dark' : 'light') },
   ].map((command) => ({ ...command, group: schemeWords.group, keywords: schemeWords.keywords }))
   const commandsButton = (
-    <ToolbarButton label="Commands" shortcut="Ctrl K" icon={<Terminal aria-hidden="true" />} onClick={() => setPalette(true)} animated={animated}>
+    <ToolbarButton label="Commands" shortcut="Ctrl K" icon={<Icon name="terminal" />} onClick={() => setPalette(true)} animated={animated}>
       Commands
     </ToolbarButton>
   )
@@ -1431,8 +1430,8 @@ function Shells({ animated, scheme, onScheme }: { animated: boolean; scheme: The
             <ToolbarSpacer />
             <ToolbarSearch label="Search the mail" value={text} onValueChange={setText} animated={animated} />
             {commandsButton}
-            <ToolbarButton label="Show the details" icon={<Settings aria-hidden="true" />} pressed={details} onClick={() => setDetails(!details)} animated={animated} />
-            <ToolbarButton label="New message" variant="outline" icon={<Plus aria-hidden="true" />}>
+            <ToolbarButton label="Show the details" icon={<Icon name="settings" />} pressed={details} onClick={() => setDetails(!details)} animated={animated} />
+            <ToolbarButton label="New message" variant="outline" icon={<Icon name="plus" />}>
               New
             </ToolbarButton>
           </>
@@ -1459,12 +1458,12 @@ function Shells({ animated, scheme, onScheme }: { animated: boolean; scheme: The
                 </DropdownMenu>
               ))}
               <ToolbarSeparator />
-              <ToolbarButton label="New message" shortcut="Ctrl N" icon={<Plus aria-hidden="true" />} animated={animated} />
-              <ToolbarButton label="Reply" shortcut="R" icon={<Reply aria-hidden="true" />} animated={animated} />
-              <ToolbarButton label="Archive" shortcut="E" icon={<Archive aria-hidden="true" />} animated={animated} />
-              <ToolbarButton label="Delete" icon={<Trash2 aria-hidden="true" />} animated={animated} />
+              <ToolbarButton label="New message" shortcut="Ctrl N" icon={<Icon name="plus" />} animated={animated} />
+              <ToolbarButton label="Reply" shortcut="R" icon={<Icon name="reply" />} animated={animated} />
+              <ToolbarButton label="Archive" shortcut="E" icon={<Icon name="archive" />} animated={animated} />
+              <ToolbarButton label="Delete" icon={<Icon name="delete" />} animated={animated} />
               <ToolbarSeparator />
-              <ToolbarButton label="Show the details" icon={<Settings aria-hidden="true" />} pressed={details} onClick={() => setDetails(!details)} animated={animated} />
+              <ToolbarButton label="Show the details" icon={<Icon name="settings" />} pressed={details} onClick={() => setDetails(!details)} animated={animated} />
               <ToolbarSpacer />
               <ToolbarSearch label="Search the mail" shortcut="Ctrl K" value={text} onValueChange={setText} animated={animated} />
             </Toolbar>
@@ -1546,7 +1545,7 @@ function Shells({ animated, scheme, onScheme }: { animated: boolean; scheme: The
             </div>
             <div className="flex min-h-12 items-center justify-between gap-4 py-2 text-ink-mute">
               <span>Advanced</span>
-              <ChevronRight aria-hidden="true" className="size-4" />
+              <Icon name="chevron" />
             </div>
           </div>
         </div>
@@ -1563,7 +1562,7 @@ function Shells({ animated, scheme, onScheme }: { animated: boolean; scheme: The
             {tabsAt === 'bar' ? views() : null}
             <ToolbarSpacer />
             {commandsButton}
-            <ToolbarButton label="New task" variant="default" icon={<Plus aria-hidden="true" />}>
+            <ToolbarButton label="New task" variant="default" icon={<Icon name="plus" />}>
               New task
             </ToolbarButton>
           </>,
@@ -1613,7 +1612,7 @@ function Shells({ animated, scheme, onScheme }: { animated: boolean; scheme: The
         titleBar={bar(
           'Focus',
           <>
-            <ToolbarButton label="Leave the focus" icon={<ChevronRight aria-hidden="true" className="rotate-180" />} keepWord>
+            <ToolbarButton label="Leave the focus" icon={<Icon name="back" />} keepWord>
               Leave the focus
             </ToolbarButton>
             <ToolbarSpacer />
@@ -1648,7 +1647,7 @@ function Shells({ animated, scheme, onScheme }: { animated: boolean; scheme: The
         topActions={
           <>
             {/* On a narrow frame the row is the notes': the tool keeps its icon and gives up its word. */}
-            <Toolbar aria-label="Notes">{narrow ? <ToolbarButton label="Commands" icon={<Terminal aria-hidden="true" />} onClick={() => setPalette(true)} animated={animated} /> : commandsButton}</Toolbar>
+            <Toolbar aria-label="Notes">{narrow ? <ToolbarButton label="Commands" icon={<Icon name="terminal" />} onClick={() => setPalette(true)} animated={animated} /> : commandsButton}</Toolbar>
             {commands}
           </>
         }
@@ -2593,7 +2592,7 @@ function Menus({ animated }: { animated: boolean }) {
               </DropdownMenuRadioGroup>
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" data-sample="menu-item-destructive">
-                <Trash2 aria-hidden="true" />
+                <Icon name="delete" />
                 Delete
                 <DropdownMenuShortcut>Del</DropdownMenuShortcut>
               </DropdownMenuItem>
@@ -2680,7 +2679,7 @@ function Popovers({ animated }: { animated: boolean }) {
           <Popover defaultOpen={open}>
             <PopoverTrigger asChild>
               <Button variant="outline">
-                <Bell aria-hidden="true" />
+                <Icon name="notifications" />
                 Notifications
               </Button>
             </PopoverTrigger>
@@ -2699,7 +2698,7 @@ function Popovers({ animated }: { animated: boolean }) {
       <Row label="tooltip">
         <Tooltip label="Search" shortcut="Ctrl F" animated={animated}>
           <Button variant="ghost" size="icon" aria-label="Search" data-open-target="tooltip">
-            <Search aria-hidden="true" />
+            <Icon name="search" />
           </Button>
         </Tooltip>
       </Row>
@@ -2738,7 +2737,7 @@ function MotionPieces({ animated }: { animated: boolean }) {
       <Button variant="ghost" size="xs" onClick={() => setRows((now) => now.filter((r) => r !== name))}>Done</Button>
     </>
   )
-  const chevron = <ChevronRight className="size-4" aria-hidden />
+  const chevron = <Icon name="chevron" />
   return (
     <Section id="motion-pieces" title="List, row, arrow and card motion" note="The pieces an app animates its own lists with, from `useMotion()`. With animations: a new entry comes down into its place while the others make room, and a removed one fades while they close up; a completed row fades and closes up in height; the arrow of a group turns a quarter; a card placed in a column comes down a little. Without, each change is immediate.">
       <Row label="list item">
@@ -3316,7 +3315,7 @@ function Empties() {
           <Empty title="Nothing here yet" description="Items you move to this folder appear here." action={<Button variant="outline">New item</Button>} className="w-72 rounded-lg border border-line p-6" />
         </Cell>
         <Cell label="icon">
-          <Empty icon={<Inbox />} title="No new messages" description="You have read everything." className="w-72 rounded-lg border border-line p-6" data-sample="empty-icon" />
+          <Empty icon={<Icon name="inbox" />} title="No new messages" description="You have read everything." className="w-72 rounded-lg border border-line p-6" data-sample="empty-icon" />
         </Cell>
       </Row>
     </Section>

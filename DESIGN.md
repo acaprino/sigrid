@@ -93,11 +93,10 @@ x-zsd:
       - src/styles/fonts.css
     image-assets: []
     icon-assets:
-      - src/internal/SigridIcons/index.tsx
-      - src/internal/OniIcons/index.tsx
       - src/internal/NeoTokyoIcons/index.tsx
+      - src/internal/DreamdiverIcons/index.tsx
       - src/internal/Section9Icons/index.tsx
-      - src/internal/IntaglioIcons/index.tsx
+      - src/internal/XioxIcons/index.tsx
       - src/internal/LucideIcons/index.tsx
       - src/internal/TablerIcons/index.tsx
       - src/internal/PhosphorIcons/index.tsx
@@ -657,7 +656,7 @@ Use `calendar-day-selected` for the chosen day. Today is a short `accent-text` d
 
 ## Iconography
 
-Use `SIGRID_ICONS` (R6) or another official pack via root `IconProvider`. Sigrid ships four originals (Oni, Neo-Tokyo, Section 9, Intaglio) and five shadcn packs (Lucide, Tabler, Phosphor, Hugeicons, Remix). Size icons with `x-zsd.icons` (`size-md` controls, `size-sm` dense rows) on the shared non-scaling stroke. Name icon-only buttons and keep an empty slot where a row lacks an icon.
+Use `NEOTOKYO_ICONS` (Neo-Tokyo, R6) or another official pack via root `IconProvider`. Sigrid ships four originals (Neo-Tokyo default, Dreamdiver, Section 9, Xiox) and five shadcn packs (Lucide, Tabler, Phosphor, Hugeicons, Remix). Size icons with `x-zsd.icons` (`size-md` controls, `size-sm` dense rows) on the shared non-scaling stroke. Name icon-only buttons and keep an empty slot where a row lacks an icon.
 
 Match the apparent weight of the icon to the adjacent text. Review the pair at its rendered size in light and dark. Judge the shape and density of the drawing as well as the thickness of its lines. Correct an unbalanced glyph in the shared set so every app gets the correction. Reserve the heavier check for completion and selected-choice feedback.
 

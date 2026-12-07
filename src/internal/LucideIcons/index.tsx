@@ -1,7 +1,7 @@
 // Lucide 1.88.0 outline glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).
 // Source: `lucide-static` 1.88.0 (ISC licence, with Feather-derived icons under MIT; see THIRD_PARTY.md and
 // docs/component-provenance.md). Imported only through the optional `@acaprino/sigrid/icons-lucide` entry so apps
-// using the built-in `SIGRID_ICONS` pay zero bundle cost.
+// using the built-in `NEOTOKYO_ICONS` pay zero bundle cost.
 import { svgGlyph, type Glyph, type GlyphNode } from '../glyph'
 import type { ChromeGlyphName, IconPack } from '../icon-pack'
 import type { IconName } from '../../icons'

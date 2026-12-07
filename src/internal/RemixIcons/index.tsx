@@ -1,7 +1,7 @@
 // Remix Icon 4.9.1 line glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).
 // Source: `remixicon` 4.9.1 (Remix Icon License v1.0, Copyright (c) 2017-2026 Remix Design; UI icon use only,
 // never as brand marks or standalone icon sales; see THIRD_PARTY.md and docs/component-provenance.md).
-// Imported only through `@acaprino/sigrid/icons-remix` so apps staying on `SIGRID_ICONS` pay zero bundle cost.
+// Imported only through `@acaprino/sigrid/icons-remix` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.
 import { fillGlyph, type Glyph } from '../glyph'
 import type { ChromeGlyphName, IconPack } from '../icon-pack'
 import type { IconName } from '../../icons'

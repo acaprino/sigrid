@@ -20,10 +20,6 @@ test('the published agent catalogue matches the source and finds icons by meanin
     expect(result.status, result.stderr).toBe(0)
     expect(JSON.parse(result.stdout)[0], query).toMatchObject({ name, kind: 'icon' })
   }
-  const sofa = search('sofà')
-  expect(sofa.status, sofa.stderr).toBe(0)
-  expect(JSON.parse(sofa.stdout)[0]).toEqual({ name: 'sofa', kind: 'svg', asset: '@acaprino/sigrid/SigridIcons/outline/sofa.svg' })
-  expect(JSON.parse(search('outline/sofa.svg').stdout)).toEqual(JSON.parse(sofa.stdout))
   const missing = search('xyzzynonexistent')
   expect(missing.status).toBe(1)
   expect(JSON.parse(missing.stdout)).toEqual([])

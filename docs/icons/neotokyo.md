@@ -1,13 +1,13 @@
 # Neo-Tokyo — Technical Specification Sheet
 
-Sigrid's ultra-clean architectural editorial icon pack. Inspired by Grand Seiko, Leica, and Linear precision with a quiet Japanese futuristic note: slender rounded strokes, generous airy padding, restrained quadratic curves, and a single discreet `45°` chamfer on select rectangular objects.
+Default icon pack of `@acaprino/sigrid`. Sigrid's ultra-clean architectural editorial icon pack — inspired by Grand Seiko, Leica, and Linear precision with a quiet Japanese futuristic note: slender rounded strokes, generous airy padding, restrained quadratic curves, and a single discreet `45°` chamfer on select rectangular objects.
 
 ## 1. Identity & Technical Parameters
 
 | Parameter | Specification |
 |---|---|
 | **Pack ID / Label** | `neotokyo` · `Neo-Tokyo` |
-| **Entry & Export** | `import { NEOTOKYO_ICONS } from '@acaprino/sigrid/icons-neotokyo'` |
+| **Entry & Export** | `import { NEOTOKYO_ICONS } from '@acaprino/sigrid'` *(built-in default; no `IconProvider` required; also re-exported from `@acaprino/sigrid/icons-neotokyo`)* |
 | **Source Module** | [`src/internal/NeoTokyoIcons/index.tsx`](../../src/internal/NeoTokyoIcons/index.tsx) · [`src/icons-neotokyo.ts`](../../src/icons-neotokyo.ts) |
 | **Provenance & Licence** | Original Sigrid artwork (`170` unique drawings covering `163` `IconName` + `18` `ChromeGlyphName`; zero third-party assets) |
 | **Rendering Model** | Pure slender outline stroke (`fill="none"`, `stroke="currentColor"`); tiny pinhole/status dots (`r ≤ 0.9`) permitted with `fill="currentColor"` |
@@ -23,7 +23,7 @@ Sigrid's ultra-clean architectural editorial icon pack. Inspired by Grand Seiko,
 
 **Character:** Poised, refined, calm, and high-craft editorial. Built for finance, personal ledgers, writing/reading apps, executive dashboards, and calm minimalist interfaces where visual noise must approach zero.
 
-1. **Airy `3..21` Proportions:** Compared to `Oni` (`2.5..21.5`) or `Lucide` (`2..22`), `Neo-Tokyo` sits roughly `0.5–1.0` unit further inside the `24×24` frame, giving every glyph calm breathing space beside typography.
+1. **Airy `3..21` Proportions:** Compared to `Dreamdiver` (`2.5..21.5`) or `Lucide` (`2..22`), `Neo-Tokyo` sits roughly `0.5–1.0` unit further inside the `24×24` frame, giving every glyph calm breathing space beside typography.
 2. **Restrained Curves + One Discreet Chamfer:** Standard containers use calm rounded corners (`rx = 1.6..2.0` or smooth quadratic `Q` bends). Select technical/paper containers (`terminal`, `file`, `copy`, `calculator`, `image`, `save`) replace **only the top-right corner** with a clean `45°` chamfer (`2.0–3.0` units), signalling modern Japanese architectural restraint without aggression.
 3. **Pure Outline Poise (Zero Heavy Fills):** Never uses solid geometric blocks or filled heads/tabs. The only filled primitives in the entire set are tiny optical pinhole/indicator dots (`r = 0.5..0.9`, used in 14 icons such as `alert`, `info`, `help`, `lock`, `labels`, `tag`, `calculator`, `gateway`, `ai`, `gripVertical`).
 4. **Softened Vertices (`Q` Transitions):** Even sharp directional forms (`home` roof, `back`/`chevron` apexes, `check` heel, `download`/`upload` arrowheads, `mail` envelope flap) round their peak gently with a compact `Q` quadratic arc (`~0.8–1.4` units) so every line feels precision-milled rather than stamped.
@@ -100,8 +100,8 @@ const Check = svgGlyph('NeoTokyoCheck', [
 | Do | Don't |
 |---|---|
 | Keep live geometry inside `3..21` with ≥ `2.2` units between parallel lines. | Push shapes out to `2..22` or crowd interior details (loses editorial lightness). |
-| Soften directional peaks (`chevron`, `move*`, `check`, `home`) with tight `Q` curves. | Use sharp 90° miter corners or `sharp: true` (those belong to `Oni` and `Section 9`). |
-| Limit `fill: 'currentColor'` strictly to tiny `r ≤ 0.9` pinhole/status dots. | Fill tabs, arrowheads, diamonds, or doors (that turns the icon into `Oni`). |
+| Soften directional peaks (`chevron`, `move*`, `check`, `home`) with tight `Q` curves. | Use sharp 90° miter corners or `sharp: true` (those belong to `Dreamdiver` and `Section 9`). |
+| Limit `fill: 'currentColor'` strictly to tiny `r ≤ 0.9` pinhole/status dots. | Fill tabs, arrowheads, diamonds, or doors (that turns the icon into `Dreamdiver`). |
 | Use at most **one** `45°` top-right chamfer on rectangular objects (`file`, `terminal`, `save`). | Chamfer all four corners into octagons (that belongs to `Section 9`). |
 | Keep `plus`/`minus`/`close` compact (`7..17`) and optically balanced with slender outlines. | Oversize simple operators to `3..21` so they dominate adjacent icons. |
 

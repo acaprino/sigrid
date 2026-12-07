@@ -1,7 +1,6 @@
 // The showcase's layout parts, shared by the guide pages (guide.tsx) and the component gallery (main.tsx): the page
 // header, the section and its rows, and how a page asks the frame to show another view.
 import * as React from 'react'
-import { ArrowLeft, ArrowRight } from '../src/internal/SigridIcons'
 import { Button, Card, Cluster, Column, Heading, Icon, ScrollArea, Text, Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, type IconName } from '../src/primitives'
 import { CopyButton, Disclosure } from '../src/components'
 import { cn } from '../src/lib/utils'
@@ -43,9 +42,9 @@ export function See({ view, id, back = false, children }: { view: ViewTarget; id
   return (
     <Button variant="link" size="xs" asChild className="-ms-(--pad-xs) h-auto min-h-(--control-xs) max-w-full whitespace-normal text-start">
       <a {...link(view, id)}>
-        {back ? <ArrowLeft aria-hidden="true" className="rtl:rotate-180" /> : null}
+        {back ? <Icon name="moveLeft" /> : null}
         {children}
-        {back ? null : <ArrowRight aria-hidden="true" className="rtl:rotate-180" />}
+        {back ? null : <Icon name="moveRight" />}
       </a>
     </Button>
   )
