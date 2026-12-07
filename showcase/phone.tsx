@@ -302,7 +302,7 @@ export function PhoneLayouts({ animated, density }: { animated: boolean; density
 
   const detail = opened ? (
     <article className="flex flex-col gap-3 p-4">
-      <h1 className="text-xl font-semibold text-ink">{opened.title}</h1>
+      <h3 className="text-xl font-semibold text-ink">{opened.title}</h3>
       <p className="text-sm text-ink-mute">
         {opened.list}
         {opened.due ? (
@@ -320,7 +320,7 @@ export function PhoneLayouts({ animated, density }: { animated: boolean; density
 
   const focused = inFocus ? (
     <div className="flex h-full flex-col justify-center gap-2 p-6">
-      <h1 className="text-xl font-semibold text-ink">{inFocus.title}</h1>
+      <h3 className="text-xl font-semibold text-ink">{inFocus.title}</h3>
       <p className="text-sm text-ink-mute">{inFocus.note}</p>
     </div>
   ) : (
@@ -473,15 +473,10 @@ export function PhoneLayouts({ animated, density }: { animated: boolean; density
           Keyboard open
         </Switch>
         <Switch checked={lying} onCheckedChange={setLying} animated={animated}>
-          Lying down
+          Landscape
         </Switch>
       </div>
-      <p className="max-w-3xl text-xs text-ink-mute">
-        The text size is CSS zoom on the app: everything grows, as it does on a page that follows the system&apos;s text size. The 44px bar of a phone lying down (short:) follows the window&apos;s own height, so it shows in a window under 500px tall or on a real phone, not in this frame.
-      </p>
-      <p data-sample="phone-advice" className="max-w-3xl text-sm text-ink-soft">
-        <span className="font-semibold text-ink">{LAYOUTS[layout].name}.</span> {LAYOUTS[layout].advice}
-      </p>
+      <div className="grid items-start gap-6 lg:grid-cols-[auto_minmax(0,1fr)]">
       <div className="max-w-full overflow-x-auto p-1 pb-6">
         <div ref={frame} data-sample="phone" data-layout={layout} data-density={touch.id} data-touch-text="" style={{ width: `${across}px`, height: `${high}px`, ...densityVariables(touch) }} className="relative flex max-w-full flex-col overflow-hidden rounded-lg shadow-lg">
           {/* The app, over the keyboard when it is open; the text size is a zoom of the app alone. */}
@@ -569,6 +564,15 @@ export function PhoneLayouts({ animated, density }: { animated: boolean; density
             </div>
           ) : null}
         </div>
+      </div>
+      <div className="flex min-w-0 flex-col gap-3 pt-1">
+        <p data-sample="phone-advice" className="max-w-prose text-sm leading-6 text-ink-soft">
+          <span className="font-semibold text-ink">{LAYOUTS[layout].name}.</span> {LAYOUTS[layout].advice}
+        </p>
+        <p className="max-w-prose text-xs leading-5 text-ink-mute">
+          Text size scales the simulated app with CSS zoom, matching system font scaling. Landscape mode swaps width and height; on a real phone under 500px tall (<code className="font-mono">short:</code>), the bottom bar also tightens to 44px.
+        </p>
+      </div>
       </div>
     </Section>
   )

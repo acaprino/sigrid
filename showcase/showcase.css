@@ -24,6 +24,17 @@
   --glyph-step: 1;
 }
 
+/* Programmatic heading focus on route change should not draw a browser-default black box across the column. */
+[data-slot="heading"][tabindex="-1"]:focus:not(:focus-visible) {
+  outline: none;
+}
+
+[data-slot="heading"][tabindex="-1"]:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 4px;
+  border-radius: var(--radius-sm);
+}
+
 /* Keep the emphasized check's stroke proportional to the other previews. */
 [data-icon-preview] svg[data-glyph="emphasis"] path {
   vector-effect: non-scaling-stroke;

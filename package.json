@@ -138,6 +138,7 @@
     "provenance.json"
   ],
   "bin": {
+    "sigrid-audit": "./bin/sigrid-audit.mjs",
     "sigrid-catalog": "./bin/sigrid-catalog.mjs",
     "sigrid-check": "./bin/sigrid-check.mjs",
     "sigrid-colors": "./bin/sigrid-colors.mjs",
@@ -162,7 +163,9 @@
     "design:lint": "node tools/zero-slop-design/zsd.mjs lint DESIGN.md --strict",
     "design:check": "node tools/zero-slop-design/zsd.mjs check-code DESIGN.md --config design-check.config.json --strict",
     "agents": "node scripts/agents.mjs",
-    "agents:check": "node scripts/agents.mjs --check"
+    "agents:check": "node scripts/agents.mjs --check",
+    "tokens": "node scripts/tokens.mjs",
+    "tokens:check": "node scripts/tokens.mjs --check"
   },
   "peerDependencies": {
     "@tauri-apps/api": "^2.0.0",

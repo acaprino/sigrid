@@ -28,7 +28,7 @@ export function DemoSound({ id, children }: { id: string; children: ReactNode | 
   const [sound, setSound] = useKeptSound(`sigrid.showcase.sound.${id}`)
   const samples = useLocalSoundSamples()
   const settings = (
-    <DemoSettingsSection title="Sound" summary={sound.enabled ? 'On' : 'Off'}>
+    <DemoSettingsSection title="Sound" icon="notifications" summary={sound.enabled ? 'On' : 'Off'}>
       <Column width="prose" gap="sm">
         <Text as="p">Enable interaction sounds to hear this demo. You can also listen to any assigned sound on demand.</Text>
         <LastDemoEvent />

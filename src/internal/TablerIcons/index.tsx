@@ -171,6 +171,17 @@ const World = svgGlyph('TablerWorld', [["path","M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -
 const X = svgGlyph('TablerX', [["path","M18 6l-12 12"],["path","M6 6l12 12"]])
 const ZoomIn = svgGlyph('TablerZoomIn', [["path","M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"],["path","M7 10l6 0"],["path","M10 7l0 6"],["path","M21 21l-6 -6"]])
 const ZoomOut = svgGlyph('TablerZoomOut', [["path","M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"],["path","M7 10l6 0"],["path","M21 21l-6 -6"]])
+const Alarm = svgGlyph('TablerAlarm', [["path","M5 13a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"],["path","M12 10l0 3l2 0"],["path","M7 4l-2.75 2"],["path","M17 4l2.75 2"]])
+const AlarmSnooze = svgGlyph('TablerAlarmSnooze', [["path","M5 13a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"],["path","M10 11h4l-4 4h4"],["path","M7 4l-2.75 2"],["path","M17 4l2.75 2"]])
+const CalendarMonth = svgGlyph('TablerCalendarMonth', [["path","M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12"],["path","M16 3v4"],["path","M8 3v4"],["path","M4 11h16"],["path","M8 14v4"],["path","M12 14v4"],["path","M16 14v4"]])
+const CalendarWeek = svgGlyph('TablerCalendarWeek', [["path","M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12"],["path","M16 3v4"],["path","M8 3v4"],["path","M4 11h16"],["path","M7 14h.013"],["path","M10.01 14h.005"],["path","M13.01 14h.005"],["path","M16.015 14h.005"],["path","M13.015 17h.005"],["path","M7.01 17h.005"],["path","M10.01 17h.005"]])
+const CircleCheck = svgGlyph('TablerCircleCheck', [["path","M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"],["path","M9 12l2 2l4 -4"]])
+const ClipboardList = svgGlyph('TablerClipboardList', [["path","M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2"],["path","M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2"],["path","M9 12l.01 0"],["path","M13 12l2 0"],["path","M9 16l.01 0"],["path","M13 16l2 0"]])
+const Note = svgGlyph('TablerNote', [["path","M13 20l7 -7"],["path","M13 20v-6a1 1 0 0 1 1 -1h6v-7a2 2 0 0 0 -2 -2h-12a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7"]])
+const PlaylistAdd = svgGlyph('TablerPlaylistAdd', [["path","M19 8h-14"],["path","M5 12h9"],["path","M11 16h-6"],["path","M15 16h6"],["path","M18 13v6"]])
+const Repeat = svgGlyph('TablerRepeat', [["path","M4 12v-3a3 3 0 0 1 3 -3h13m-3 -3l3 3l-3 3"],["path","M20 12v3a3 3 0 0 1 -3 3h-13m3 3l-3 -3l3 -3"]])
+const Stopwatch = svgGlyph('TablerStopwatch', [["path","M5 13a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"],["path","M14.5 10.5l-2.5 2.5"],["path","M17 8l1 -1"],["path","M14 3h-4"]])
+const Sunrise = svgGlyph('TablerSunrise', [["path","M3 17h1m16 0h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7m-9.7 5.7a4 4 0 0 1 8 0"],["path","M3 21l18 0"],["path","M12 9v-6l3 3m-6 0l3 -3"]])
 
 const ICONS: Readonly<Record<IconName, Glyph>> = {
   all: List,
@@ -336,6 +347,18 @@ const ICONS: Readonly<Record<IconName, Glyph>> = {
   timeline: ChartGantt,
   flag: Flag,
   comment: MessageCircle,
+  calendarDays: CalendarMonth,
+  sunrise: Sunrise,
+  calendarRange: CalendarWeek,
+  alarm: Alarm,
+  snooze: AlarmSnooze,
+  checkCircle: CircleCheck,
+  stickyNote: Note,
+  timer: Stopwatch,
+  listPlus: PlaylistAdd,
+  repeat: Repeat,
+  chevronUp: ChevronUp,
+  clipboardList: ClipboardList,
 }
 
 const CHROME: Readonly<Record<ChromeGlyphName, Glyph>> = {

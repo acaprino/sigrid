@@ -14,7 +14,7 @@ Sigrid is the UI system shared by a suite of React apps, ADHD first, in four lev
 3. **Assemblies** (`@acaprino/sigrid/assemblies`). Components that do a whole function together, with a state of
    their own: the command palette, a conversation and its field, a deck decided one card at a time, a tree, the
    attachments and their viewer, the look settings. Those that rest on a library an app may not need have entries of
-   their own (`/table`, `/virtual`, `/reorder`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/chart`), so an app loads only what it uses.
+   their own (`/table`, `/virtual`, `/reorder`, `/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/chart`), so an app loads only what it uses.
 4. **Applications, as examples** (`agents/examples`, and the showcase). Whole apps made of the three levels above and
    nothing else: a to-do app, a mail client, a workspace, a screen that fits. They are there to start from and to
    read; no app is part of the package's code.
@@ -92,8 +92,8 @@ to `@acaprino/sigrid`. Point local dependencies and Tailwind source paths at you
    so an app composes them with the toolkit's single copy. `Toolbar` uses native WAI-ARIA roving tabindex.
 2. **Form: Park UI's recipes**, translated by hand to Tailwind classes (Park is not installed): sizes, variants, corner
    levels and elevation of every primitive in `src/primitives/`.
-3. **Motion on Fluent 2's tokens**: short tweens with Microsoft Fluent 2's durations and curves (100 to 200 ms, and 320 and
-   400 ms for rare moments; entering decelerates, leaving accelerates, moving in place eases), every movement named in one
+3. **Motion on the registry tokens**: short tactile tweens (`90`, `140`, `190`, `280`, `340` ms with custom role-based
+   cubic-beziers — entering decelerates, leaving accelerates, moving eases — plus `calm` and `lively` springs), every movement named in one
    registry (`src/internal/motion-registry.ts`), enabled app-wide with `<MotionProvider animated={true}>` or per control with the `animated` prop, never
    with `prefers-reduced-motion`, only in answer to a gesture. `motion` (14.6.0) is imported by
    `src/internal/motion-impl.tsx` alone, a chunk loaded lazily (`useMotion`, `preloadMotion`): with animations off it
@@ -101,11 +101,10 @@ to `@acaprino/sigrid`. Point local dependencies and Tailwind source paths at you
 4. **Colours: the theme engine** (`src/theme-engine.ts`, `src/theme-catalog.ts`, `src/themes.ts`, `src/colors.ts`):
    every colour is computed from the chosen theme and scheme and written as tokens on the root (`applyTheme`); the
    first paint's palettes are in `src/styles/theme.css`. No hard-coded colours anywhere else. In dark the backgrounds
-   are a neutral anthracite unless the theme sets its dark parameters (`ThemeDef.dark`), which the engine turns into
-   the whole ladder: `depth` is how dark the page is and how far below it the sidebar sits (`deep` a near-black page
-   at OKLCH lightness 0.20, `standard` 0.235, the default, `soft` 0.25, the page closer to its sheets), and `tint`
-   is `neutral` (the default) or `theme`, the hue of the theme's grays at a low chroma (0.016, or 0.008 for a warm
-   hue; a theme whose grays have no chroma stays neutral). Every contrast threshold holds on all six; `themeDark`
+   follow the theme's dark parameters (`ThemeDef.dark`), which the engine turns into
+   the whole ladder: `depth` is how dark the page is and how far below it the sidebar sits (`deep` — the default — a near-black page,
+   `standard` anthracite, `soft` a lighter charcoal closer to its sheets), and `tint`
+   is `theme` (the default, taking the hue of the theme's grays at low chroma when the theme has chroma) or `neutral` (pure grays). Every contrast threshold holds on all six; `themeDark`
    reads a saved value. A curated palette (`surfaces`, and so `colorTheme`) keeps its own backgrounds. A theme can also be made
    from one colour (`src/color-theme.ts`): `colorTheme` takes the theme colour, an optional colour-wheel `harmony`
    (`COLOR_HARMONIES`: `monochromatic`, `complementary`, `analogous`, `tetradic`), an optional custom `spot` colour

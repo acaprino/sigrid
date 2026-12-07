@@ -1,0 +1,931 @@
+// Live demos for @acaprino/sigrid/layout (AppShell patterns, sidebars, toolbars, document tabs, panes).
+import * as React from 'react'
+import { COLORS, cn, useMedia, useWords, type ThemeScheme } from '../../src/index'
+import {
+  Badge, Button, Card as SampleCard, Checkbox, Cluster, Column, Count, Dot, DropdownMenu,
+  DropdownMenuContent, DropdownMenuItem, DropdownMenuShortcut, DropdownMenuTrigger, Heading,
+  Icon, Input, Kbd, Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle,
+  Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem,
+  type SheetWidth,
+} from '../../src/primitives'
+import { DescriptionList, Empty, FormField, ItemList, ItemRow, Note, SearchField, SettingRow } from '../../src/components'
+import {
+  AppShell, AppShellContext, BottomTab, BottomTabs, ContentSplit, DocumentTab, DocumentTabs, DrawerButton,
+  Inspector, NavItem, NavList, Sidebar, SidebarGroup, SidebarRow, SplitPane, TitleBar,
+  Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator,
+  ToolbarSpacer, ToolbarTab, ToolbarTabs, ToolbarTitle, WindowControls,
+} from '../../src/layout'
+import { CommandPalette, useCommandKey } from '../../src/assemblies'
+import { VirtualList } from '../../src/virtual'
+import { AccountMenu } from '../nav-components'
+import { Cell, Code, Row, Section, See } from '../parts'
+import { Forced, useSampleTaskRows } from './shared'
+
+
+/** The sidebar in a frame, as an app would hold it: wide or a rail on a wide window, a drawer behind «Menu» on a narrow one. */
+export function SidebarSample({ animated }: { animated: boolean }) {
+  const [place, setPlace] = React.useState('all')
+  const [collapsed, setCollapsed] = React.useState(false)
+  const [headCollapsed, setHeadCollapsed] = React.useState(false)
+  const [open, setOpen] = React.useState(false)
+  const row = (id: string, icon: React.ComponentProps<typeof Icon>['name'], label: string, count?: number) => (
+    <NavItem key={id} current={place === id} onClick={() => setPlace(id)} icon={<Icon name={icon} />} end={count === undefined ? undefined : <Count value={count} label="items" reserve />}>
+      {label}
+    </NavItem>
+  )
+  return (
+    <Section id="sidebar" title="Sidebar" note="The navigation as groups of rows on the sidebar surface. The button at the foot (or, with toggle head, at the end of the header's row: the second sample) shrinks it to a rail of icons, each with its name as a hint; a group with an arrow opens and closes; the search box hides the rows that do not hold the text. The account at the foot (SidebarAccount) is one row as wide as the foot up to the bell, and opens its menu, headed by who is signed in (DropdownMenuHeader); on the rail it is the avatar alone. Below 860px it is a drawer: «Menu» opens it and choosing a row closes it.">
+      <Row label="in an app">
+        <div data-sample="sidebar" className="flex h-112 w-full max-w-3xl overflow-hidden rounded-lg border border-line bg-paper">
+          <Sidebar
+            aria-label="Sample app"
+            collapsed={collapsed}
+            onCollapsedChange={setCollapsed}
+            open={open}
+            onOpenChange={setOpen}
+            search
+            animated={animated}
+            header={<p className="px-(--row-pad) py-1 text-sm font-semibold text-sidebar-ink">Sample app</p>}
+            footer={<AccountMenu name="Ada Lovelace" handle="ada" email="ada.lovelace@analytical-engine.example" animated={animated} />}
+          >
+            <SidebarGroup label="Favorites" icon={<Icon name="tag" />}>
+              {row('all', 'all', 'All', 3)}
+              {row('notifications', 'notifications', 'Notifications', 12)}
+            </SidebarGroup>
+            <SidebarGroup label="Look" icon={<Icon name="appearance" />} collapsible>
+              {row('colors', 'colors', 'Colors')}
+              {row('layout', 'layout', 'Layout')}
+              {row('font', 'font', 'Font')}
+            </SidebarGroup>
+            <SidebarGroup label="Account" icon={<Icon name="account" />} collapsible defaultOpen={false}>
+              {row('account', 'account', 'Profile')}
+              {row('settings', 'settings', 'Settings')}
+            </SidebarGroup>
+          </Sidebar>
+          <div className="flex min-w-0 flex-1 flex-col gap-3 p-4">
+            <Button variant="outline" size="sm" className="self-start md:hidden" data-sample="sidebar-open" onClick={() => setOpen(true)}>
+              Menu
+            </Button>
+            <p className="text-base font-semibold text-ink">{place}</p>
+            <p className="text-sm text-ink-soft">The page of the place chosen in the sidebar.</p>
+          </div>
+        </div>
+      </Row>
+      <Row label="the button at the head">
+        <div data-sample="sidebar-head" className="flex h-64 w-full max-w-3xl overflow-hidden rounded-lg border border-line bg-paper">
+          <Sidebar
+            aria-label="Sample list"
+            toggle="head"
+            collapsed={headCollapsed}
+            onCollapsedChange={setHeadCollapsed}
+            animated={animated}
+            header={<SidebarRow end={<Count value={7} label="categories" />}>Categories</SidebarRow>}
+          >
+            <SidebarGroup>
+              {row('all', 'all', 'All', 3)}
+              {row('notifications', 'notifications', 'Notifications', 12)}
+              {row('settings', 'settings', 'Settings')}
+            </SidebarGroup>
+          </Sidebar>
+          <div className="flex min-w-0 flex-1 flex-col gap-3 p-4">
+            <p className="text-sm text-ink-soft">The name of the list, its count and the button on one row; on the rail the button alone, at the top.</p>
+          </div>
+        </div>
+      </Row>
+    </Section>
+  )
+}
+
+/** The bar of a window in a frame, as a host without a frame of its own would show it, and the same bar on a web page. */
+export function Toolbars({ animated }: { animated: boolean }) {
+  const [text, setText] = React.useState('')
+  const [filter, setFilter] = React.useState(true)
+  const [panel, setPanel] = React.useState(false)
+  const [maximized, setMaximized] = React.useState(false)
+  const [said, setSaid] = React.useState('Nothing pressed yet.')
+  const bar = (name: string, field = false) => (
+    <Toolbar aria-label={name} wrap={!field} className={field ? undefined : 'py-1'}>
+      <ToolbarButton label="Show the sidebar" icon={<Icon name={panel ? 'sidebarClose' : 'sidebarOpen'} />} pressed={panel} onClick={() => setPanel(!panel)} animated={animated} />
+      <ToolbarTitle>Inbox</ToolbarTitle>
+      <ToolbarSpacer />
+      <ToolbarSearch closed={field ? 'field' : 'icon'} label="Search the mail" shortcut="Ctrl K" value={text} onValueChange={setText} animated={animated} />
+      <ToolbarGroup aria-label="View">
+        <ToolbarButton label="Filter" icon={<Icon name="filter" />} pressed={filter} onClick={() => setFilter(!filter)} animated={animated} />
+        <ToolbarButton label="Sort" icon={<Icon name="importExport" />} onClick={() => setSaid('Sort')} animated={animated} />
+      </ToolbarGroup>
+      <ToolbarSeparator />
+      {field ? null : (
+        <>
+          <ToolbarButton label="Reply" shortcut="R" icon={<Icon name="reply" />} onClick={() => setSaid('Reply')} animated={animated} />
+          <ToolbarButton label="Archive" shortcut="E" icon={<Icon name="archive" />} onClick={() => setSaid('Archive')} animated={animated} />
+          <ToolbarButton label="Delete" icon={<Icon name="delete" />} disabled animated={animated} />
+          <ToolbarButton label="More actions" icon={<Icon name="more" />} onClick={() => setSaid('More actions')} animated={animated} />
+        </>
+      )}
+      <ToolbarButton label="New message" variant="default" icon={<Icon name="plus" />} onClick={() => setSaid('New message')}>
+        New
+      </ToolbarButton>
+    </Toolbar>
+  )
+  const page = (
+    <div className="flex flex-col gap-1 p-4">
+      <p className="text-sm text-ink">{said}</p>
+      <p className="text-sm text-ink-mute">{text === '' ? 'The magnifier opens the search; Esc closes it, and so does leaving it empty.' : `Searching for «${text}».`}</p>
+    </div>
+  )
+  return (
+    <Section id="toolbar" title="Toolbar, TitleBar and WindowControls" note="One Tab stop: the arrows move among the actions. The web example wraps when space is tight. A button that shows an icon alone has its name as a hint, with its key; a switch that is on has the selection tint; one item is the solid action (R3). The search takes no room until its magnifier is pressed, or rests as a quiet field with its key. Under 448px of bar a word beside an icon gives way and the field is its magnifier. In the frame of a window the empty parts of the bar move the window and the three buttons at the end call the app back; on a web page the same bar has neither.">
+      <Row label="in a window">
+        <div data-sample="title-bar" className="w-full max-w-3xl overflow-hidden rounded-lg bg-paper shadow-lg">
+          <TitleBar windowControls={<WindowControls maximized={maximized} onMinimize={() => setSaid('Minimize')} onMaximizeToggle={() => setMaximized(!maximized)} onClose={() => setSaid('Close')} />}>
+            {bar('Mail, in a window', true)}
+          </TitleBar>
+          {page}
+        </div>
+      </Row>
+      <Row label="on a web page">
+        <div data-sample="top-bar" className="w-full max-w-3xl overflow-hidden rounded-lg bg-paper shadow-lg">
+          <TitleBar>{bar('Mail, on a page')}</TitleBar>
+          {page}
+        </div>
+      </Row>
+      <Row label="narrow">
+        <div className="w-80 max-w-full overflow-hidden rounded-lg bg-paper shadow-lg">
+          <TitleBar>
+            <Toolbar aria-label="Mail, narrow">
+              <ToolbarTitle>Inbox</ToolbarTitle>
+              <ToolbarSpacer />
+              <ToolbarSearch label="Search the mail" value={text} onValueChange={setText} animated={animated} />
+              <ToolbarButton label="New message" variant="default" icon={<Icon name="plus" />}>
+                New
+              </ToolbarButton>
+            </Toolbar>
+          </TitleBar>
+        </div>
+      </Row>
+    </Section>
+  )
+}
+
+/** What each example recommends, in one sentence: the same words as docs/patterns.md. */
+const PATTERNS = {
+  'list-detail': { name: 'List and detail', advice: 'For things to read and act on (mail, tasks, files). The sidebar says where, the list what, the inspector the details; the views are a row of tabs directly under the bar; Commands (Ctrl K) opens the palette.' },
+  page: { name: 'Sidebar and page', advice: 'For settings and documents. One column of text no wider than 65 characters; each choice is a row with its control at the end; the rest sits under Advanced.' },
+  board: { name: 'Board', advice: 'For work that moves through stages. Lanes on the quiet fill, cards raised with the smallest shadow, a data colour as a dot; the views are tabs: in the bar after the app as in Xiox, under the bar, in a bottom bar on a narrow window, or small in the status bar.' },
+  focus: { name: 'Focus', advice: 'For one thing at a time. No sidebar and no inspector: what to do, how many are left, and the way out.' },
+  documents: { name: 'Documents', advice: 'For several things kept open (notes, files, pages). The sheet frame with one top row (AppShell frame="sheet" top="unified"): the row is the title bar of the window. Over the sidebar, as wide as it, the button that shrinks it to the rail (always in the same place; at 700px the frame forces the rail and the button waits, disabled) and the app; then the open notes (DocumentTabs), which rise from the sheet as one piece with it, room that moves the window, the tools and the buttons of the window. Add notes with the plus until the row scrolls. At 480px there is no drawer: the places are tabs at the foot and the notes take the row.' },
+} as const
+type PatternId = keyof typeof PATTERNS
+
+/**
+ * The gallery of layout patterns: complete screens made only of the toolkit's parts, at the widths where the frame
+ * changes. They are examples to start from, not rules: docs/patterns.md says when each one fits. Its palette also holds
+ * the scheme's three commands, acting on the showcase's own scheme (`scheme`, `onScheme`).
+ */
+export function Shells({ animated, scheme, onScheme }: { animated: boolean; scheme: ThemeScheme; onScheme: (scheme: ThemeScheme) => void }) {
+  const [pattern, setPattern] = React.useState<PatternId>('list-detail')
+  const [width, setWidth] = React.useState('1040')
+  const [place, setPlace] = React.useState('all')
+  const [collapsed, setCollapsed] = React.useState(false)
+  const [menu, setMenu] = React.useState(false)
+  const [details, setDetails] = React.useState(true)
+  const [text, setText] = React.useState('')
+  const [view, setView] = React.useState('board')
+  const [filter, setFilter] = React.useState('all')
+  const [tabsAt, setTabsAt] = React.useState<'bar' | 'under' | 'bottom' | 'status'>('bar')
+  const views = (look: { edge?: 'top'; size?: 'sm'; layout?: 'stacked' } = {}) => (
+    <ToolbarTabs aria-label="Views" value={view} onValueChange={setView} {...look}>
+      <ToolbarTab value="list" icon={look.layout ? <Icon name="all" /> : undefined}>List</ToolbarTab>
+      <ToolbarTab value="board" icon={look.layout ? <Icon name="structure" /> : undefined}>Board</ToolbarTab>
+      <ToolbarTab value="calendar" icon={look.layout ? <Icon name="date" /> : undefined}>Calendar</ToolbarTab>
+      <ToolbarTab value="settings" icon={look.layout ? <Icon name="settings" /> : undefined}>Settings</ToolbarTab>
+    </ToolbarTabs>
+  )
+  const [palette, setPalette] = React.useState(false)
+  const [barStyle, setBarStyle] = React.useState<'regular' | 'compact' | 'classic'>('regular')
+  useCommandKey(() => setPalette(true))
+  // The Documents pattern: the notes open in tabs and the one in sight. A note is added with the `+` and closed with
+  // its cross; enough of them and the row scrolls, with its arrows in their place.
+  const [docs, setDocs] = React.useState([
+    { id: 'trip', title: 'Trip to Lisbon' },
+    { id: 'ideas', title: 'Ideas' },
+    { id: 'quote', title: 'Kitchen quote' },
+  ])
+  const [doc, setDoc] = React.useState<string | null>('trip')
+  const made = React.useRef(0)
+  const openDoc = () => {
+    made.current += 1
+    const fresh = { id: `note-${made.current}`, title: `Note ${made.current}` }
+    setDocs((all) => [...all, fresh])
+    setDoc(fresh.id)
+  }
+  const closeDoc = (id: string) => {
+    const at = docs.findIndex((one) => one.id === id)
+    const rest = docs.filter((one) => one.id !== id)
+    setDocs(rest)
+    if (doc === id) setDoc(rest[Math.min(at, rest.length - 1)]?.id ?? null)
+  }
+  // Under the frame's own step there is no sidebar to draw: the places are tabs at the foot.
+  const narrow = Number(width) < 620
+  // The scheme's commands as `useSchemeCommands` declares them in an app: its words, icons and checks. The hook is not
+  // mounted here: it would put a second scheme on the page's root, which the showcase keeps itself (the moon,
+  // `?scheme=`), light or dark. So the rows act on the showcase's scheme, and «System theme» puts the system's now.
+  const schemeWords = useWords().scheme
+  const systemDark = useMedia('(prefers-color-scheme: dark)')
+  const schemeCommands = [
+    { id: 'scheme-light', label: schemeWords.light, icon: <Icon name="sun" />, checked: scheme === 'light', onSelect: () => onScheme('light') },
+    { id: 'scheme-dark', label: schemeWords.dark, icon: <Icon name="moon" />, checked: scheme === 'dark', onSelect: () => onScheme('dark') },
+    { id: 'scheme-system', label: schemeWords.system, icon: <Icon name="appearance" />, checked: false, onSelect: () => onScheme(systemDark ? 'dark' : 'light') },
+  ].map((command) => ({ ...command, group: schemeWords.group, keywords: schemeWords.keywords }))
+  const commandsButton = (
+    <ToolbarButton label="Commands" shortcut="Ctrl K" icon={<Icon name="terminal" />} onClick={() => setPalette(true)} animated={animated}>
+      Commands
+    </ToolbarButton>
+  )
+  const [chosen, setChosen] = React.useState(0)
+  const mail: [string, string, string][] = [
+    ['Kitchen quote, second version', 'Marta Riva', '09:42'],
+    ['Receipt of the waste tax', 'City of Bergamo', '08:15'],
+    ['Photos of Tuesday\'s survey', 'Luca Ferri', 'Mon'],
+    ['Invoice 114 for October', 'Studio Belli', 'Mon'],
+    ['Saturday dinner: who brings dessert?', 'Anna Greco', 'Sun'],
+  ]
+  const lanes: [string, [string, string][]][] = [
+    ['To do', [['Renew the identity card', '28 Nov'], ['Book the train to Rome', '5 Dec'], ['Shopping for Saturday', 'Sat']]],
+    ['Doing', [['Draft of the quote', 'Today'], ['Call the plumber', 'Today']]],
+    ['Done', [['Pay the waste tax', 'Mon']]],
+  ]
+  const row = (id: string, icon: React.ComponentProps<typeof Icon>['name'], label: string, count?: number) => (
+    <NavItem key={id} current={place === id} onClick={() => setPlace(id)} icon={<Icon name={icon} />} end={count === undefined ? undefined : <Count value={count} label="items" reserve />}>
+      {label}
+    </NavItem>
+  )
+  const sidebar = (groups: React.ReactNode) => (
+    <Sidebar aria-label="Sample navigation" collapsed={collapsed} onCollapsedChange={setCollapsed} open={menu} onOpenChange={setMenu} animated={animated}>
+      {groups}
+    </Sidebar>
+  )
+  // Declared inside the frame's bar (or its one top row), so it opens under it as every overlay of a desktop window.
+  const commands = (
+    <CommandPalette
+      open={palette}
+      onOpenChange={setPalette}
+      animated={animated}
+      commands={[
+        { id: 'find', label: 'Search in this view', shortcut: 'Ctrl F', onSelect: () => {} },
+        ...(Object.keys(PATTERNS) as PatternId[]).map((id, i) => ({ id, label: `Go to ${PATTERNS[id].name}`, group: 'Go to', shortcut: String(i + 1), onSelect: () => setPattern(id) })),
+        ...['1040', '900', '700', '480'].map((w) => ({ id: `w${w}`, label: `Frame ${w}px wide`, group: 'Width', keywords: 'size narrow', onSelect: () => setWidth(w) })),
+        ...schemeCommands,
+      ]}
+    />
+  )
+  const bar = (title: string, items: React.ReactNode) => (
+    <TitleBar size={barStyle === 'regular' ? 'default' : 'compact'} windowControls={<WindowControls onMinimize={() => {}} onMaximizeToggle={() => {}} onClose={() => {}} />}>
+      <Toolbar aria-label={title}>
+        {pattern === 'focus' ? null : <DrawerButton onOpen={() => setMenu(true)} />}
+        {items}
+      </Toolbar>
+      {commands}
+    </TitleBar>
+  )
+  const frames: Record<PatternId, React.ReactNode> = {
+    'list-detail': (
+      <AppShell
+        desktop
+        contentLabel="Messages"
+        titleBar={bar(
+          'Mail',
+          barStyle === 'classic' ? (
+            <>
+              <ToolbarBrand name="Mail" page="Inbox" />
+              <ToolbarSpacer />
+            </>
+          ) : (
+          <>
+            <ToolbarBrand name="Mail" />
+            <ToolbarSpacer />
+            <ToolbarSearch label="Search the mail" value={text} onValueChange={setText} animated={animated} />
+            {commandsButton}
+            <ToolbarButton label="Show the details" icon={<Icon name="settings" />} pressed={details} onClick={() => setDetails(!details)} animated={animated} />
+            <ToolbarButton label="New message" variant="outline" icon={<Icon name="plus" />}>
+              New
+            </ToolbarButton>
+          </>
+          ),
+        )}
+        tabs={
+          barStyle === 'classic' ? (
+            <Toolbar aria-label="Menus and actions" size="sm">
+              {(['File', 'Edit', 'View', 'Help'] as const).map((menu) => (
+                <DropdownMenu key={menu} modal={false}>
+                  <DropdownMenuTrigger asChild>
+                    <ToolbarButton label={menu}>{menu}</ToolbarButton>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="w-56" animated={animated}>
+                    <DropdownMenuItem>
+                      New message
+                      <DropdownMenuShortcut>Ctrl N</DropdownMenuShortcut>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setPalette(true)}>
+                      Commands
+                      <DropdownMenuShortcut>Ctrl K</DropdownMenuShortcut>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ))}
+              <ToolbarSeparator />
+              <ToolbarButton label="New message" shortcut="Ctrl N" icon={<Icon name="plus" />} animated={animated} />
+              <ToolbarButton label="Reply" shortcut="R" icon={<Icon name="reply" />} animated={animated} />
+              <ToolbarButton label="Archive" shortcut="E" icon={<Icon name="archive" />} animated={animated} />
+              <ToolbarButton label="Delete" icon={<Icon name="delete" />} animated={animated} />
+              <ToolbarSeparator />
+              <ToolbarButton label="Show the details" icon={<Icon name="settings" />} pressed={details} onClick={() => setDetails(!details)} animated={animated} />
+              <ToolbarSpacer />
+              <ToolbarSearch label="Search the mail" shortcut="Ctrl K" value={text} onValueChange={setText} animated={animated} />
+            </Toolbar>
+          ) : (
+          <Toolbar aria-label="Views of the mail">
+            <ToolbarTabs aria-label="Views" value={filter} onValueChange={setFilter}>
+              <ToolbarTab value="all">All</ToolbarTab>
+              <ToolbarTab value="unread">Unread</ToolbarTab>
+              <ToolbarTab value="flagged">Flagged</ToolbarTab>
+            </ToolbarTabs>
+          </Toolbar>
+          )
+        }
+        status={<span>Archived «Receipt of the waste tax»</span>}
+        sidebar={sidebar(
+          <>
+            <SidebarGroup label="Favorites" icon={<Icon name="tag" />}>
+              {row('all', 'all', 'Inbox', 12)}
+              {row('notifications', 'notifications', 'Waiting', 3)}
+              {row('date', 'date', 'Today')}
+            </SidebarGroup>
+            <SidebarGroup label="Account" icon={<Icon name="account" />}>
+              {row('settings', 'settings', 'Settings')}
+            </SidebarGroup>
+          </>,
+        )}
+        inspector={
+          <Inspector title="Details" open={details} onOpenChange={setDetails} animated={animated} footer={<Button variant="outline" size="sm">Archive</Button>}>
+            <p className="font-medium text-ink">{mail[chosen]![0]}</p>
+            <p className="mt-1 text-ink-mute">
+              {mail[chosen]![1]}, {mail[chosen]![2]}
+            </p>
+            <p className="mt-3 text-ink-soft">The quote with the quartz top and the built-in hood. The total goes down by 380.</p>
+          </Inspector>
+        }
+        actions={<Button size="sm">Reply</Button>}
+        footer={
+          <>
+            <span>Connected</span>
+            <span className="tabular-nums">12 unread</span>
+          </>
+        }
+      >
+        <ItemList aria-label="Messages" className="p-2">
+          {mail.map(([subject, from, when], i) => (
+            <ItemRow key={subject} title={subject} description={from} meta={when} unread={i === 2} current={i === chosen} onClick={() => setChosen(i)} />
+          ))}
+        </ItemList>
+      </AppShell>
+    ),
+    page: (
+      <AppShell
+        desktop
+        contentLabel="Look"
+        titleBar={bar('Settings', <ToolbarBrand name="Daodan" page="Settings" />)}
+        sidebar={sidebar(
+          <SidebarGroup>
+            {row('general', 'settings', 'General')}
+            {row('all', 'appearance', 'Look')}
+            {row('notifications', 'notifications', 'Notifications')}
+            {row('account', 'account', 'Account')}
+          </SidebarGroup>,
+        )}
+      >
+        <div className="mx-auto flex max-w-xl flex-col gap-1 p-6">
+          <Heading size="section" level={3}>Look</Heading>
+          <p className="text-sm text-ink-mute">How the app looks on this computer.</p>
+          <div className="mt-4 flex flex-col divide-y divide-line border-y border-line text-sm text-ink">
+            <div className="flex min-h-12 items-center justify-between gap-4 py-2">
+              <span>Scheme</span>
+              <ToggleGroup aria-label="Scheme" value="light" onValueChange={() => {}}>
+                <ToggleGroupItem value="light">Light</ToggleGroupItem>
+                <ToggleGroupItem value="dark">Dark</ToggleGroupItem>
+              </ToggleGroup>
+            </div>
+            <div className="flex min-h-12 items-center justify-between gap-4 py-2">
+              <span>Animations</span>
+              <Switch aria-label="Animations" defaultChecked />
+            </div>
+            <div className="flex min-h-12 items-center justify-between gap-4 py-2 text-ink-mute">
+              <span>Advanced</span>
+              <Icon name="chevron" />
+            </div>
+          </div>
+        </div>
+      </AppShell>
+    ),
+    board: (
+      <AppShell
+        desktop
+        contentLabel="Board"
+        titleBar={bar(
+          'Home',
+          <>
+            <ToolbarBrand name="Tasks" />
+            {tabsAt === 'bar' ? views() : null}
+            <ToolbarSpacer />
+            {commandsButton}
+            <ToolbarButton label="New task" variant="default" icon={<Icon name="plus" />}>
+              New task
+            </ToolbarButton>
+          </>,
+        )}
+        sidebar={sidebar(
+          <SidebarGroup label="Projects" icon={<Icon name="structure" />}>
+            {row('all', 'all', 'Home', 6)}
+            {row('date', 'date', 'Clients', 4)}
+          </SidebarGroup>,
+        )}
+        tabs={tabsAt === 'under' ? <Toolbar aria-label="Views of the tasks">{views()}</Toolbar> : undefined}
+        bottomBar={tabsAt === 'bottom' ? <Toolbar aria-label="Views of the tasks">{views({ edge: 'top', layout: 'stacked' })}</Toolbar> : undefined}
+        footer={
+          tabsAt === 'status' ? (
+            <Toolbar aria-label="Views of the tasks">
+              {views({ edge: 'top', size: 'sm' })}
+              <ToolbarSpacer />
+              <span className="tabular-nums">6 tasks, 2 for today</span>
+            </Toolbar>
+          ) : (
+            <span className="tabular-nums">6 tasks, 2 for today</span>
+          )
+        }
+      >
+        <div className="flex min-w-max items-start gap-3 p-4">
+          {lanes.map(([name, cards]) => (
+            <div key={name} className="flex w-56 flex-col gap-2 rounded-lg bg-paper-2 p-2">
+              <h3 className="flex items-center gap-2 px-1 text-sm font-semibold text-ink">
+                {name}
+                <span className="text-2xs font-normal text-ink-mute tabular-nums">{cards.length}</span>
+              </h3>
+              {cards.map(([task, due]) => (
+                <div key={task} className="flex flex-col gap-1 rounded-md bg-raised p-2 text-sm text-ink shadow-xs">
+                  {task}
+                  <span className={cn('text-2xs', due === 'Today' ? 'font-medium text-accent' : 'text-ink-mute')}>{due}</span>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </AppShell>
+    ),
+    focus: (
+      <AppShell
+        desktop
+        contentLabel="The task in focus"
+        titleBar={bar(
+          'Focus',
+          <>
+            <ToolbarButton label="Leave the focus" icon={<Icon name="back" />} keepWord>
+              Leave the focus
+            </ToolbarButton>
+            <ToolbarSpacer />
+            <span className="text-2xs text-ink-mute tabular-nums">2 of 7</span>
+            <ToolbarSpacer />
+          </>,
+        )}
+      >
+        <div className="flex h-full items-center justify-center p-6">
+          <div className="flex max-w-sm flex-col gap-2">
+            <Heading size="section" level={3}>Call the plumber</Heading>
+            <p className="text-sm text-ink-mute">A leak under the sink. Before noon, when the shop answers.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button>Done</Button>
+              <Button variant="outline">Later</Button>
+              <Button variant="ghost">Skip</Button>
+            </div>
+          </div>
+        </div>
+      </AppShell>
+    ),
+    documents: (
+      <AppShell
+        desktop={!narrow}
+        frame="sheet"
+        top="unified"
+        contentLabel="Notes"
+        sidebarHead={<ToolbarBrand name="Notes" />}
+        sidebarCollapsed={collapsed}
+        onSidebarCollapsedChange={setCollapsed}
+        windowControls={narrow ? undefined : <WindowControls onMinimize={() => {}} onMaximizeToggle={() => {}} onClose={() => {}} />}
+        topActions={
+          <>
+            {/* On a narrow frame the row is the notes': the tool keeps its icon and gives up its word. */}
+            <Toolbar aria-label="Notes">{narrow ? <ToolbarButton label="Commands" icon={<Icon name="terminal" />} onClick={() => setPalette(true)} animated={animated} /> : commandsButton}</Toolbar>
+            {commands}
+          </>
+        }
+        tabs={
+          <DocumentTabs aria-label="Open notes" value={doc} onValueChange={setDoc} onAdd={openDoc} addLabel="New note" animated={animated}>
+            {docs.map((one) => (
+              <DocumentTab key={one.id} value={one.id} onClose={() => closeDoc(one.id)}>
+                {one.title}
+              </DocumentTab>
+            ))}
+          </DocumentTabs>
+        }
+        sidebar={
+          narrow ? undefined : (
+            <Sidebar aria-label="Places" animated={animated}>
+              <SidebarGroup label="Notes" icon={<Icon name="all" />}>
+                {row('all', 'all', 'All notes', 12)}
+                {row('travel', 'globe', 'Travel', 4)}
+                {row('home', 'folder', 'Home', 5)}
+                {row('archive', 'archive', 'Archive')}
+              </SidebarGroup>
+            </Sidebar>
+          )
+        }
+        bottomBar={
+          narrow ? (
+            <BottomTabs aria-label="Places" value={place} onValueChange={setPlace}>
+              <BottomTab value="all" icon={<Icon name="all" />}>All notes</BottomTab>
+              <BottomTab value="travel" icon={<Icon name="globe" />}>Travel</BottomTab>
+              <BottomTab value="home" icon={<Icon name="folder" />}>Home</BottomTab>
+              <BottomTab value="archive" icon={<Icon name="archive" />}>Archive</BottomTab>
+            </BottomTabs>
+          ) : undefined
+        }
+      >
+        <Column gap="sm" pad="lg">
+          {doc ? (
+            <>
+              <Heading size="page" level={3}>{docs.find((one) => one.id === doc)?.title}</Heading>
+              <Text variant="muted">Four days in May, and the train from Porto on the way back.</Text>
+            </>
+          ) : (
+            <Text variant="muted">No note is open. The plus in the row opens a new one.</Text>
+          )}
+        </Column>
+      </AppShell>
+    ),
+  }
+  const pickerLayout = 'max-w-full flex-wrap pointer-coarse:gap-y-2'
+  return (
+    <Section id="patterns" icon="column" title="Layout patterns" note="Complete screens made only of the toolkit's parts, to start from: recommendations, not rules (docs/patterns.md). Each sits in the one frame (AppShell), which measures its own width: from 1000px the inspector is docked, under it a panel over the content; from 850px the sidebar is whole, from 620px a rail, under 620px a drawer opened from the bar. An app can pass its own steps. The last one, Documents, is the frame's second form with its one top row (frame=&quot;sheet&quot; top=&quot;unified&quot;). The frames here are desktop ones: what opens over them (the inspector's panel, the sidebar's drawer, a menu) stays under their title bar.">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Column gap="xs">
+          <Text variant="note">Pattern</Text>
+          <ToggleGroup aria-label="Pattern" value={pattern} onValueChange={(v) => v && setPattern(v as PatternId)} animated={animated} className={pickerLayout}>
+            {(Object.keys(PATTERNS) as PatternId[]).map((id) => (
+              <ToggleGroupItem key={id} value={id}>
+                {PATTERNS[id].name}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </Column>
+        <Column gap="xs">
+          <Text variant="note">Frame width (px)</Text>
+          <ToggleGroup
+            aria-label="Width of the frame"
+            value={width}
+            onValueChange={(v) => {
+              if (!v) return
+              setWidth(v)
+            }}
+            animated={animated}
+            className={pickerLayout}
+          >
+            <ToggleGroupItem value="1040">1040</ToggleGroupItem>
+            <ToggleGroupItem value="900">900</ToggleGroupItem>
+            <ToggleGroupItem value="700">700</ToggleGroupItem>
+            <ToggleGroupItem value="480">480</ToggleGroupItem>
+          </ToggleGroup>
+        </Column>
+        {/* The Documents pattern has no bar of its own (the one top row is the bar): the choice keeps its place, off. */}
+        <Column gap="xs">
+          <Text variant="note">Title bar</Text>
+          <ToggleGroup aria-label="Style of the bar" value={barStyle} onValueChange={(v) => v && setBarStyle(v as typeof barStyle)} animated={animated} className={pickerLayout}>
+            <ToggleGroupItem value="regular" disabled={pattern === 'documents'}>Regular</ToggleGroupItem>
+            <ToggleGroupItem value="compact" disabled={pattern === 'documents'}>Compact</ToggleGroupItem>
+            <ToggleGroupItem value="classic" disabled={pattern === 'documents'}>Classic</ToggleGroupItem>
+          </ToggleGroup>
+        </Column>
+        <Column gap="xs">
+          <Text variant="note">Board tabs</Text>
+          <ToggleGroup
+            aria-label="Where the views are"
+            value={tabsAt}
+            onValueChange={(v) => {
+              if (!v) return
+              setTabsAt(v as typeof tabsAt)
+              setPattern('board')
+            }}
+            animated={animated}
+            className={pickerLayout}
+          >
+            <ToggleGroupItem value="bar">In bar</ToggleGroupItem>
+            <ToggleGroupItem value="under">Under bar</ToggleGroupItem>
+            <ToggleGroupItem value="bottom">Bottom</ToggleGroupItem>
+            <ToggleGroupItem value="status">Footer</ToggleGroupItem>
+          </ToggleGroup>
+        </Column>
+      </div>
+      <p data-sample="pattern-advice" className="max-w-3xl text-sm text-ink-soft">
+        <span className="font-semibold text-ink">{PATTERNS[pattern].name}.</span> {PATTERNS[pattern].advice}
+      </p>
+      <div className="max-w-full overflow-x-auto p-1 pb-6">
+        <div data-sample="app-shell" style={{ width: `${width}px` }} className="h-112 overflow-hidden rounded-lg shadow-lg">
+          {frames[pattern]}
+        </div>
+      </div>
+    </Section>
+  )
+}
+
+/** The open documents of a sample strip: the list, the one in sight, and what the `+` and a cross do. */
+function useOpenDocs(titles: readonly string[]) {
+  const [docs, setDocs] = React.useState(() => titles.map((title, at) => ({ id: `doc-${at}`, title })))
+  const [value, setValue] = React.useState<string | null>('doc-0')
+  const made = React.useRef(0)
+  const add = () => {
+    made.current += 1
+    const fresh = { id: `new-${made.current}`, title: `Note ${made.current}` }
+    setDocs((all) => [...all, fresh])
+    setValue(fresh.id)
+  }
+  // The app removes the tab and chooses the one shown next: the one beside it, the next or else the one before.
+  const close = (id: string) => {
+    const at = docs.findIndex((doc) => doc.id === id)
+    const rest = docs.filter((doc) => doc.id !== id)
+    setDocs(rest)
+    if (value === id) setValue(rest[Math.min(at, rest.length - 1)]?.id ?? null)
+  }
+  return { docs, value, setValue, add, close }
+}
+
+/**
+ * The strip of open documents, by itself and in the frame it was made for. Outside a frame the chosen tab takes the
+ * tint of a selection; in the sheet frame's one top row it is cut from the sheet below it.
+ */
+export function DocumentTabsSample({ animated }: { animated: boolean }) {
+  const plain = useOpenDocs(['Trip to Lisbon', 'Ideas', 'Kitchen quote'])
+  const long = useOpenDocs(['Trip to Lisbon', 'Packing list', 'Hotels in Porto', 'Ideas', 'Kitchen quote', 'Plants to repot', 'Minutes', 'Price list'])
+  const joined = useOpenDocs(['Trip to Lisbon', 'Ideas', 'Kitchen quote'])
+  const under = useOpenDocs(['Reply to Maria', 'Quote for the kitchen', 'New message'])
+  const [kept, setKept] = React.useState('home')
+  const [collapsed, setCollapsed] = React.useState(false)
+  return (
+    <Section id="document-tabs" collapsible title="DocumentTabs" note="The strip of open documents: tabs the person opens, closes and moves between, as in a browser or an editor. A tab closes with its cross, a middle press or Delete, and the focus goes to the tab beside it; the plus opens a new one. After the tabs stand, always in this order and never moving (R14), the arrows of a row too long for its room, a hairline and the plus. Outside a frame the chosen tab has the tint of a selection, as Tabs; in the sheet frame's one top row (AppShell frame=&quot;sheet&quot; top=&quot;unified&quot;) it rises from the sheet as one piece with it. Under what it opens (edge=&quot;top&quot;: open drafts at the foot of a window) the chosen tab hangs from the panel above it, and pressed again it puts the panel away. A whole app in that frame is in Examples, «Notes».">
+      <Row label="open, close, add">
+        <DocumentTabs aria-label="Open notes" value={plain.value} onValueChange={plain.setValue} onAdd={plain.add} addLabel="New note" animated={animated}>
+          {plain.docs.map((doc) => (
+            <DocumentTab key={doc.id} value={doc.id} onClose={() => plain.close(doc.id)}>
+              {doc.title}
+            </DocumentTab>
+          ))}
+        </DocumentTabs>
+      </Row>
+      <Row label="an icon, a colour, one that stays, one off">
+        <DocumentTabs aria-label="Kinds of tab" value={kept} onValueChange={setKept}>
+          <DocumentTab value="home" icon={<Icon name="folder" />} closable={false}>
+            Home
+          </DocumentTab>
+          <DocumentTab value="quote" color="amber" onClose={() => {}}>
+            Kitchen quote
+          </DocumentTab>
+          <DocumentTab value="trip" icon={<Icon name="globe" />} onClose={() => {}}>
+            Trip to Lisbon
+          </DocumentTab>
+          <DocumentTab value="locked" disabled>
+            Locked
+          </DocumentTab>
+        </DocumentTabs>
+      </Row>
+      <Row label="a row too long">
+        <div data-sample="document-tabs-long" className="w-112 max-w-full">
+          <DocumentTabs aria-label="Many open notes" value={long.value} onValueChange={long.setValue} onAdd={long.add} addLabel="New note" animated={animated}>
+            {long.docs.map((doc) => (
+              <DocumentTab key={doc.id} value={doc.id} onClose={() => long.close(doc.id)}>
+                {doc.title}
+              </DocumentTab>
+            ))}
+          </DocumentTabs>
+        </div>
+      </Row>
+      <Row label="joined to the sheet">
+        <div data-sample="document-tabs-sheet" className="h-56 w-180 max-w-full overflow-hidden rounded-lg shadow-lg">
+          <AppShell
+            frame="sheet"
+            top="unified"
+            contentLabel="Notes"
+            sidebarHead={<ToolbarBrand name="Notes" />}
+            sidebarCollapsed={collapsed}
+            onSidebarCollapsedChange={setCollapsed}
+            tabs={
+              <DocumentTabs aria-label="Open notes in the sheet" value={joined.value} onValueChange={joined.setValue} onAdd={joined.add} addLabel="New note" animated={animated}>
+                {joined.docs.map((doc) => (
+                  <DocumentTab key={doc.id} value={doc.id} onClose={() => joined.close(doc.id)}>
+                    {doc.title}
+                  </DocumentTab>
+                ))}
+              </DocumentTabs>
+            }
+            sidebar={
+              <Sidebar aria-label="Places of the sample" animated={animated}>
+                <SidebarGroup label="Notes" icon={<Icon name="all" />}>
+                  <NavItem current icon={<Icon name="all" />}>
+                    All notes
+                  </NavItem>
+                  <NavItem icon={<Icon name="archive" />}>Archive</NavItem>
+                </SidebarGroup>
+              </Sidebar>
+            }
+          >
+            <Column gap="sm" pad="lg">
+              <Text variant="muted">{joined.value ? 'The chosen tab and the sheet are one surface.' : 'No note is open. The plus opens a new one.'}</Text>
+            </Column>
+          </AppShell>
+        </div>
+        <See view="practices" id="patterns">
+          The whole frame: Layout patterns, Documents
+        </See>
+      </Row>
+      <Row label="under what it opens">
+        {/* The strip at the foot of a window, under the panel its chosen tab opens: the tab hangs from the panel as one
+            piece with it, and pressed again it closes the panel (no tab is then chosen). */}
+        <div data-sample="document-tabs-under" className="flex h-56 w-180 max-w-full flex-col justify-end rounded-lg bg-paper-2 px-3">
+          {under.value ? (
+            <div data-sample="document-tabs-panel" className={cn('min-w-0 flex-1 rounded-lg border border-line bg-raised p-4 shadow-md', under.value === under.docs[0]?.id && 'rounded-es-none')}>
+              <Text variant="muted">{under.docs.find((doc) => doc.id === under.value)?.title}: the panel and its tab are one surface. Press the tab again to put the panel away.</Text>
+            </div>
+          ) : null}
+          <div className="flex h-12 shrink-0 items-start">
+            <DocumentTabs
+              aria-label="Open drafts"
+              value={under.value}
+              onValueChange={under.setValue}
+              onReselect={() => under.setValue(null)}
+              activation="manual"
+              appearance="attached"
+              edge="top"
+              surface="raised"
+              onAdd={under.add}
+              addLabel="New draft"
+              addShortcut="N"
+              animated={animated}
+            >
+              {under.docs.map((doc, at) => (
+                <DocumentTab key={doc.id} value={doc.id} tone={at === 1 ? 'accent' : undefined} aria-expanded={under.value === doc.id} onClose={() => under.close(doc.id)}>
+                  {doc.title}
+                </DocumentTab>
+              ))}
+            </DocumentTabs>
+          </div>
+        </div>
+      </Row>
+    </Section>
+  )
+}
+
+export function Navigation() {
+  const [place, setPlace] = React.useState('all')
+  const rows = [
+    { id: 'all', icon: 'all', label: 'All', count: 3 },
+    { id: 'notifications', icon: 'notifications', label: 'Notifications', count: 12 },
+    { id: 'settings', icon: 'settings', label: 'Settings', count: 0 },
+    { id: 'plain', icon: null, label: 'A row without an icon', count: 128 },
+  ] as const
+  const list = (tone: 'page' | 'sidebar') => (
+    <NavList aria-label={`Sample places, ${tone}`} tone={tone} className="w-60">
+      {rows.map((row) => (
+        <NavItem key={row.id} current={place === row.id} onClick={() => setPlace(row.id)} icon={row.icon ? <Icon name={row.icon} /> : null} end={<Count value={row.count} label="items" reserve />}>
+          {row.label}
+        </NavItem>
+      ))}
+    </NavList>
+  )
+  return (
+    <Section id="nav-list" title="NavList and Count" note="Rows of a navigation: an icon slot that stays when empty (R6), the selection tint and a short accent bar on the current row (R1), counts as pills, in the accent on the current row (R5).">
+      <Row label="on the page">{list('page')}</Row>
+      <Row label="on the sidebar">
+        <div className="rounded-lg bg-sidebar-paper p-2">{list('sidebar')}</div>
+      </Row>
+      <Row label="status colours">
+        <span className="rounded-md bg-success-soft px-2 py-1 text-sm text-success">Saved</span>
+        <span className="rounded-md bg-warning-soft px-2 py-1 text-sm text-warning">Expires soon</span>
+        <span className="rounded-md bg-info-soft px-2 py-1 text-sm text-info">Queued</span>
+        <span className="text-sm">
+          A <mark className="bg-highlight text-ink">match</mark> inside a text
+        </span>
+      </Row>
+    </Section>
+  )
+}
+
+
+export function SidebarControls({ animated }: { animated: boolean }) {
+  return (
+    <Section id="sidebar-controls" title="SidebarRow, SidebarAccount and DrawerButton" note="Use SidebarRow for content and actions in the sidebar’s header or footer, and SidebarAccount for the account: one button across the row, which opens its menu, with its own actions beside it. DrawerButton opens the same navigation on narrower screens.">
+      <Row label="sidebar controls">
+        <div className="w-64">
+          <Column gap="xs">
+            {/* The rows of a sidebar's head and foot on the sidebar's own surface, whose inks they take. */}
+            <div className="rounded-lg bg-sidebar-paper p-2">
+              <Column gap="xs">
+                <SidebarRow end={<Button variant="ghost" size="xs" aria-label="Close every thread"><Icon name="close" /></Button>}>Threads</SidebarRow>
+                <AccountMenu name="Giulia Conti" handle="giulia" email="giulia.conti@example.com" animated={animated} />
+              </Column>
+            </div>
+            <Toolbar aria-label="Bar of a narrow frame">
+              <AppShellContext.Provider value={{ sidebar: 'drawer', inspector: 'drawer' }}>
+                <DrawerButton onOpen={() => {}} animated={animated} />
+              </AppShellContext.Provider>
+              <ToolbarBrand name="Tasks" page="Today" />
+            </Toolbar>
+          </Column>
+        </div>
+      </Row>
+    </Section>
+  )
+}
+
+
+
+export function CompositionPanes({ animated }: { animated: boolean }) {
+  const [show, setShow] = React.useState<'aside' | 'main'>('main')
+  const [panes, setPanes] = React.useState<1 | 2>(2)
+  const [width, setWidth] = React.useState<SheetWidth | null>(null)
+  const { rows, task } = useSampleTaskRows(animated, panes === 2, () => setShow('main'))
+  return (
+    <Section
+      id="composition-panes"
+      title="ContentSplit and SplitPane"
+      note="Keep a list beside its detail. ContentSplit shows one pane when both cannot fit. SplitPane adds a divider the user can resize with a pointer or the arrow keys."
+    >
+      <Row label="two panes">
+        <div data-sample="content-split" className="h-72 w-full max-w-3xl overflow-hidden rounded-lg border border-line">
+          <ContentSplit aside={<Column pad="sm">{rows}</Column>} asideLabel="Tasks" show={show} onPanesChange={setPanes}>
+            <Column gap="md" pad="lg">
+              {panes === 1 ? (
+                <Cluster>
+                  <Button variant="ghost" size="sm" onClick={() => setShow('aside')}>
+                    <Icon name="back" />
+                    Today
+                  </Button>
+                </Cluster>
+              ) : null}
+              <Heading size="card" level={3}>
+                {task?.title ?? 'Nothing chosen'}
+              </Heading>
+              <Text as="p" variant="soft">
+                The thing chosen, read or worked on in the room the column leaves.
+              </Text>
+            </Column>
+          </ContentSplit>
+        </div>
+      </Row>
+      <Row label="two panes that move">
+        <div data-sample="split-pane" className="h-56 w-full max-w-3xl overflow-hidden rounded-lg border border-line">
+          <SplitPane start={<Column pad="sm">{rows}</Column>} startLabel="Tasks" endLabel="Task" label="Resize the task list" defaultSize={280}>
+            <Column gap="md" pad="lg">
+              <Heading size="card" level={3}>
+                {task?.title ?? 'Nothing chosen'}
+              </Heading>
+              <Text as="p" variant="soft">
+                Drag the line, or press an arrow key on it; a double press puts it back.
+              </Text>
+            </Column>
+          </SplitPane>
+        </div>
+      </Row>
+      <Row label="a long list that fills">
+        <div data-sample="virtual-fill" className="h-64 w-full max-w-md rounded-lg border border-line">
+          <VirtualList aria-label="Archive" count={5000} estimateSize={50} fill pad="sm">
+            {(index) => <ItemRow title={`Message ${index + 1}`} description="Put away" meta={`${(index % 28) + 1} Oct`} />}
+          </VirtualList>
+        </div>
+      </Row>
+      <Row label="sheet width">
+        <Cluster>
+          {(['sm', 'md', 'lg'] as const).map((w) => (
+            <Button key={w} variant="outline" onClick={() => setWidth(w)}>
+              Open {w}
+            </Button>
+          ))}
+        </Cluster>
+        <Sheet open={width !== null} onOpenChange={(open) => (open ? undefined : setWidth(null))}>
+          <SheetContent side="right" width={width ?? 'sm'} animated={animated}>
+            <SheetHeader>
+              <SheetTitle>A sheet, {width ?? 'sm'}</SheetTitle>
+              <SheetDescription>sm 384px, md 448px, lg 512px; under the sm width of the window, three quarters of it.</SheetDescription>
+            </SheetHeader>
+          </SheetContent>
+        </Sheet>
+      </Row>
+      <See view="components" id="item-rows">See ItemRow on its own</See>
+    </Section>
+  )
+}

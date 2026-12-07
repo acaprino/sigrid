@@ -28,6 +28,7 @@ import {
   useWords,
   type ColorHarmony,
   type DensityId,
+  type InteractionSoundSamples,
   type MotionEase,
   type MotionEffect,
   type MotionPresetName,
@@ -42,8 +43,8 @@ import {
   type TonePreset,
 } from '../src/index'
 import { Button, ColorPicker, Icon, Select, Slider, Switch, Tabs, TabsContent, TabsList, TabsTrigger, ToggleGroup, ToggleGroupItem, type SelectGroup, type SelectOption } from '../src/primitives'
-import { Disclosure } from '../src/components'
-import { EaseCurveChoice, radioArrows } from '../src/assemblies'
+import { CopyButton, Disclosure } from '../src/components'
+import { EaseCurveChoice, SoundSettings, radioArrows, type KeptSound } from '../src/assemblies'
 
 /** Each language the toolkit speaks, named in itself, so a person finds their own whatever the page speaks now. */
 const LANGUAGE_NAMES: Record<SigridLanguage, string> = {
@@ -197,7 +198,7 @@ function effectiveRadii(shape: ThemeShape, radii: ThemeRadii | null): ThemeRadii
   return { sm, md, lg, xl: lg }
 }
 
-type LookTab = 'colour' | 'layout' | 'motion'
+type LookTab = 'colour' | 'layout' | 'feel'
 
 function LookField({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -264,6 +265,9 @@ export type LookPanelProps = {
   onPace: (pace: number) => void
   motionSettings: MotionSettings
   onMotionSettings: (settings: MotionSettings) => void
+  sound: KeptSound
+  onSound: (next: Partial<KeptSound>) => void
+  soundSamples?: InteractionSoundSamples
   boxedKeys: boolean
   onBoxedKeys: (next: boolean) => void
   strongControls: boolean
@@ -278,6 +282,7 @@ export type LookPanelProps = {
   onGlass: (next: boolean) => void
   language: SigridLanguage
   onLanguage: (language: SigridLanguage) => void
+  configSnippet: string
   canReset: boolean
   onReset: () => void
 }
@@ -566,7 +571,12 @@ function ColourLookTab({
                       </span>
                       <span className="h-3 w-4 rounded-sm bg-primary" />
                     </span>
-                    <span className="truncate text-xs font-medium text-ink">{TONE_META[preset].label}</span>
+                    <span className="flex w-full items-center justify-between gap-1">
+                      <span className="truncate text-xs font-medium text-ink">{TONE_META[preset].label}</span>
+                      <span className="inline-flex size-3.5 shrink-0 items-center justify-center">
+                        {selected ? <Icon name="check" className="size-3.5 text-accent" /> : null}
+                      </span>
+                    </span>
                   </button>
                 )
               })}
@@ -876,7 +886,7 @@ function LayoutLookTab({
   )
 }
 
-type MotionTabProps = Pick<
+type FeelTabProps = Pick<
   LookPanelProps,
   | 'animated'
   | 'onAnimated'
@@ -886,13 +896,16 @@ type MotionTabProps = Pick<
   | 'onPace'
   | 'motionSettings'
   | 'onMotionSettings'
+  | 'sound'
+  | 'onSound'
+  | 'soundSamples'
   | 'language'
   | 'onLanguage'
 >
 
 const MOTION_LEVELS: readonly ('off' | MotionPresetName)[] = ['off', 'quiet', 'calm', 'premium']
 
-function MotionLookTab({
+function FeelLookTab({
   animated,
   onAnimated,
   ease,
@@ -901,9 +914,12 @@ function MotionLookTab({
   onPace,
   motionSettings,
   onMotionSettings,
+  sound,
+  onSound,
+  soundSamples,
   language,
   onLanguage,
-}: MotionTabProps) {
+}: FeelTabProps) {
   const words = useWords()
   const activeLevel: 'off' | MotionPresetName = animated ? motionSettings.preset : 'off'
   const activePresetName = words.motionChoice.presets[motionSettings.preset]?.name ?? MOTION_PRESETS[motionSettings.preset].label
@@ -1009,8 +1025,25 @@ function MotionLookTab({
         ) : null}
       </div>
 
+      <div className="flex flex-col gap-3 border-t border-(--line-subtle) pt-4">
+        <Switch
+          checked={sound.enabled}
+          onCheckedChange={(enabled) => onSound({ ...sound, enabled })}
+          animated={animated}
+        >
+          Interaction sounds
+        </Switch>
+        <Disclosure
+          label="Sound library & volume"
+          summary={sound.enabled ? `${Math.round(sound.volume * 100)}%` : 'Off'}
+          animated={animated}
+        >
+          <SoundSettings value={sound} onChange={onSound} samples={soundSamples} />
+        </Disclosure>
+      </div>
+
       <div className="border-t border-(--line-subtle) pt-4">
-        <LookField label="Language">
+        <LookField label="Toolkit language (WordsProvider)">
           <ToggleGroup
             aria-label="Language"
             value={language}
@@ -1072,7 +1105,7 @@ export function LookPanel(props: LookPanelProps) {
         >
           <TabsTrigger value="colour">Colour</TabsTrigger>
           <TabsTrigger value="layout">Layout</TabsTrigger>
-          <TabsTrigger value="motion">Motion</TabsTrigger>
+          <TabsTrigger value="feel">Feel</TabsTrigger>
         </TabsList>
 
         <TabsContent value="colour" className="flex flex-col gap-4">
@@ -1092,19 +1125,20 @@ export function LookPanel(props: LookPanelProps) {
           ) : null}
         </TabsContent>
 
-        <TabsContent value="motion" className="flex flex-col gap-5">
-          {tab === 'motion' ? <MotionLookTab {...props} /> : null}
+        <TabsContent value="feel" className="flex flex-col gap-5">
+          {tab === 'feel' ? <FeelLookTab {...props} /> : null}
         </TabsContent>
       </Tabs>
 
-      {canReset ? (
-        <div className="border-t border-(--line-subtle) pt-3">
-          <Button variant="outline" size="sm" onClick={onReset} className="w-full">
+      <div className="flex flex-wrap items-center gap-2 border-t border-(--line-subtle) pt-3">
+        <CopyButton size="sm" label="Copy config" value={props.configSnippet} showLabel />
+        {canReset ? (
+          <Button variant="ghost" size="sm" onClick={onReset} className="ms-auto">
             <Icon name="refresh" />
-            Reset look to defaults
+            Reset
           </Button>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
     </div>
   )
 }

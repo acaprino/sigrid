@@ -4,7 +4,7 @@
 // the ones before it: `/primitives` (one control), `/components` (primitives put together for one need), `/layout`
 // (the frame of an app and its regions) and `/assemblies` (components that do a whole function together); the
 // assemblies that rest on a library an app may not need have entries of their own (`/table`, `/virtual`, `/reorder`,
-// `/rich-text`, `/graph`). No app concepts anywhere: each app composes its screens on top of this (the example
+// `/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/chart`). No app concepts anywhere: each app composes its screens on top of this (the example
 // applications are in `agents/examples`).
 export { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, colorTheme, harmonyColors, isColorHarmony, spotFor, spotOf, type ColorHarmony, type ColorThemePick } from './color-theme'
 export { COLORS, COLOR_NAMES, colorHue, markHueAttrs } from './colors'

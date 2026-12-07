@@ -14,7 +14,7 @@ starter, already wired and already passing its checks.
 - From nothing: take the package of the release the person names, or the latest on
   `https://github.com/acaprino/sigrid/releases` (`acaprino-sigrid-<version>.tgz`), and run
   `npx --yes --package <the URL of that file> sigrid-new my-app --name "My app"`.
-- `--color '#rrggbb'` sets the app's colour; without it, change it later in `src/look.ts`.
+- `--color '#rrggbb'` sets the app's seed colour (preview it in light and dark first with `npx --no sigrid-colors '#rrggbb'` or the showcase's Colors generator); without it, change it later in `src/look.ts`.
 
 The command writes files and runs nothing. If it cannot run (no network, no release), say so and stop: do not
 rebuild the starter from memory.
@@ -39,8 +39,8 @@ When laying out related screens, choose the reference people will follow between
 
 ## 4. Check
 
-`npm run build`, `npm run check` and `npm run look` (it starts the app itself) all pass before the work is
-reported: the `sigrid-review` skill. Say what you could not verify.
+`npm run build`, `npx --no sigrid-audit`, `npm run check` and `npm run look` (it starts the app itself) all pass before the work is
+reported: use the `sigrid-audit` or `sigrid-review` skill. Say what you could not verify.
 
 A person who wants to lay screens out by hand first can use the app editor of the showcase (`builder.html`) and
 export: the export is the same project.

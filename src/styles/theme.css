@@ -90,7 +90,7 @@
   --font-weight-semibold: 600;
   --leading-reading: 1.75;
 
-  /* `md:` is the point where the sidebar stops being a drawer. */
+  /* `md:` is the narrow viewport threshold (`NARROW`, 860px); `AppShell` uses container width steps (620/850/1000px). */
   --breakpoint-md: 860px;
 
   /* Semantic names that the toolkit's own primitives (src/primitives) use, mapped onto the paper:

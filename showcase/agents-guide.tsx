@@ -62,7 +62,7 @@ codex plugin add sigrid@sigrid`
 const PLUGIN_OPENCODE = `opencode plugin add 'github:acaprino/sigrid#v${pkg.version}::path:plugins/sigrid'`
 
 const ONE_LINE = `For any interface work read node_modules/@acaprino/sigrid/AGENTS.md first and follow it.
-After a change run npx --no sigrid-check, then npx --no sigrid-look on the pages you changed.`
+After a change run npx --no sigrid-audit (and npx --no sigrid-look on the pages you changed).`
 
 const EXISTING = `npm i ${TARBALL}`
 
@@ -78,8 +78,9 @@ When the context changes, identify what the person follows and keep that referen
 Look every component up with npx --no sigrid-catalog before using it, write no class of your own,
 and run npm run check and npm run look before you report.`
 
-const CHECKS = `npm run check     # sigrid-check: the sources against the rules
-npm run look      # sigrid-look: starts the app, opens each page at 390px and 1440px, in light and in dark`
+const CHECKS = `npx --no sigrid-audit     # unified audit: tokens, OKLCH theme contrast, scale/RTL, ADHD flow rules (+ optional --url for browser)
+npm run check             # sigrid-check: the sources against DESIGN.md
+npm run look              # sigrid-look: starts the app, opens each page at 390px and 1440px, in light and in dark`
 
 const LOOKUP = `npx --no sigrid-catalog Button            # a component: its entry, its props, its comment
 npx --no sigrid-catalog applyKeptScheme   # a function or a hook: how it is called
@@ -97,10 +98,11 @@ const READS: readonly (readonly [string, React.ReactNode])[] = [
 ]
 
 const SKILLS: readonly (readonly [string, React.ReactNode])[] = [
-  ['sigrid', 'Build or change a screen: what to read, what to write, what never to write.'],
+  ['sigrid', 'Build or change a screen: components, layout, OKLCH theming, and the 5 ADHD-first flow principles.'],
   ['sigrid-new-app', 'Start an app, a prototype or a mockup from an empty folder.'],
-  ['sigrid-theme', 'The colour system, light and dark, corners, density, typography, motion, sounds, words.'],
-  ['sigrid-review', 'Run the two checks, fix what they find, and review a screen against the rules.'],
+  ['sigrid-theme', 'OKLCH single-seed colours, harmonies, light and dark, corners, density, typography, sensory profile, words.'],
+  ['sigrid-review', 'Run the checks, fix what they find, and review a screen against Sigrid’s design laws.'],
+  ['sigrid-audit', 'Run the unified adherence scorecard across R1–R14, OKLCH theme contrast, scale/RTL hygiene, and ADHD flow principles.'],
 ]
 
 const LOOK: readonly (readonly [string, React.ReactNode])[] = [
@@ -129,7 +131,7 @@ export function AgentsView() {
           <Snippet label="The prompt for a new screen" text={PROMPT_SCREEN} />
         </Column></div>
       </Section>
-      <Section id="agents-claude" icon="ai" title="Agent plugin (Claude Code, Antigravity, Codex, OpenCode)" note="One plugin brings four short skills. Each one sends the agent to the toolkit's own files at the version installed, so a skill never falls behind the code.">
+      <Section id="agents-claude" icon="ai" title="Agent plugin (Claude Code, Antigravity, Codex, OpenCode)" note="One plugin brings five short skills. Each one sends the agent to the toolkit's own files at the version installed, so a skill never falls behind the code.">
         <div className="max-w-3xl"><Column gap="md">
           <Snippet label="Claude Code" text={PLUGIN} />
           <Snippet label=".claude/settings.json of the app" text={SETTINGS} />
@@ -150,10 +152,10 @@ export function AgentsView() {
         <Terms items={LOOK} />
         <Text as="p" variant="soft">The live versions are in <See view="foundations">Foundations</See>.</Text>
       </Section>
-      <Section id="agents-checks" icon="check" title="The agent checks its own work" note="Two commands end with an exit code, so an agent runs them and corrects itself. The first reads the sources; the second opens the pages in a browser the machine already has and measures what was drawn: text sizes and weights, spaces, corners, contrast, the room a finger has, a part that leaves the window, two solid buttons in a region.">
+      <Section id="agents-checks" icon="check" title="The agent checks its own work" note="Three commands end with an exit code, so an agent runs them and corrects itself. `sigrid-audit` runs the unified scorecard (tokens, OKLCH theme contrast, scale/RTL, ADHD flow rules, plus optional browser checks); `sigrid-check` reads sources; `sigrid-look` opens pages in a browser and measures what was drawn.">
         <div className="max-w-3xl"><Column gap="md">
           <Snippet label="After every change" text={CHECKS} />
-          <Text as="p" variant="soft">What no command sees is still looked at: the states of a control, the accent where it does not belong, the hierarchy of the screen. The rules are in <See view="guidelines">Guidelines</See>.</Text>
+          <Text as="p" variant="soft">What no command sees is still looked at: states, continuity across views, screen hierarchy, and the 5 ADHD flows. See <See view="foundations" id="colors-generator">Colors generator</See>, <See view="adhd-flows">ADHD in practice</See>, and <See view="guidelines">Guidelines</See>.</Text>
         </Column></div>
       </Section>
     </Page>

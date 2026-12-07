@@ -1,0 +1,114 @@
+// @vitest-environment node
+// `sigrid-audit`: unified adherence verifier combining `sigrid-check`, OKLCH seed contrast verification,
+// scale/layout/RTL checks, and ADHD-first flow heuristics.
+import { spawnSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, test } from 'vitest'
+import { root } from './helpers'
+
+let app = ''
+beforeEach(() => {
+  app = mkdtempSync(join(tmpdir(), 'sigrid-audit-'))
+  mkdirSync(join(app, 'src'))
+})
+afterEach(() => rmSync(app, { recursive: true, force: true }))
+
+const audit = (cwd: string, ...args: string[]) =>
+  spawnSync(process.execPath, [`${root}bin/sigrid-audit.mjs`, ...args], { cwd, encoding: 'utf8' })
+
+describe('sigrid-audit', () => {
+  test('passes on agents/starter and verifies its OKLCH colorTheme seed in light and dark', () => {
+    const starterDir = join(root, 'agents', 'starter')
+    const run = audit(starterDir, '--json')
+    expect(run.status, `${run.stdout}${run.stderr}`).toBe(0)
+    const report = JSON.parse(run.stdout)
+    expect(report.passed).toBe(true)
+    expect(report.errors).toBe(0)
+    expect(report.warnings).toBe(0)
+    expect(report.scorecard.tokens.status).toBe('pass')
+    expect(report.scorecard['theme-color'].status).toBe('pass')
+    expect(report.scorecard['layout-scale'].status).toBe('pass')
+    expect(report.scorecard['adhd-flows'].status).toBe('pass')
+    expect(report.themesChecked.length).toBeGreaterThanOrEqual(1)
+    expect(report.themesChecked[0].light.primaryRatio).toBeGreaterThanOrEqual(3)
+    expect(report.themesChecked[0].dark.primaryRatio).toBeGreaterThanOrEqual(3)
+  })
+
+  test('detects violations across theme/OKLCH, scale/RTL, and ADHD pillars and respects design-check-ignore', () => {
+    writeFileSync(
+      join(app, 'src', 'look.ts'),
+      [
+        "import { colorTheme } from '@acaprino/sigrid'",
+        '// design-check-ignore-next-line color-value: brand seed colour',
+        "export const theme = colorTheme({ id: 'bad', label: 'Bad', color: '#00857a', harmony: 'broken' })",
+        '',
+      ].join('\n'),
+    )
+    writeFileSync(
+      join(app, 'src', 'bad.css'),
+      ':root { --color-primary: var(--other); height: 100vh; }\n',
+    )
+    writeFileSync(
+      join(app, 'src', 'Screen.tsx'),
+      [
+        "import { Home } from 'lucide-react'",
+        "import { Badge, Button, ToggleGroup, ToggleGroupItem } from '@acaprino/sigrid/primitives'",
+        'export function Screen() {',
+        '  const ask = () => window.confirm("Discard changes?")',
+        '  const node = document.querySelector(\'[data-slot="button"]\')',
+        '  return (',
+        '    <div className="h-screen pl-4 rounded-2xl font-bold" data-primary-free="">',
+        '      <Home />',
+        '      <Badge tone="danger">3 overdue</Badge>',
+        '      <Button onClick={ask}>{String(Boolean(node))}</Button>',
+        '      <ToggleGroup value="1">',
+        '        <ToggleGroupItem value="1">1</ToggleGroupItem>',
+        '        <ToggleGroupItem value="2">2</ToggleGroupItem>',
+        '        <ToggleGroupItem value="3">3</ToggleGroupItem>',
+        '        <ToggleGroupItem value="4">4</ToggleGroupItem>',
+        '        <ToggleGroupItem value="5">5</ToggleGroupItem>',
+        '        <ToggleGroupItem value="6">6</ToggleGroupItem>',
+        '      </ToggleGroup>',
+        '    </div>',
+        '  )',
+        '}',
+        '',
+      ].join('\n'),
+    )
+
+    const run = audit(app, '--json')
+    expect(run.status).toBe(1)
+    const report = JSON.parse(run.stdout)
+    const rules = new Set(report.findings.map((f: { rule: string }) => f.rule))
+    expect(rules).toContain('theme-seed-contrast')
+    expect(rules).toContain('token-override')
+    expect(rules).toContain('external-icons')
+    expect(rules).toContain('scale-class')
+    expect(rules).toContain('viewport-height')
+    expect(rules).toContain('physical-side')
+    expect(rules).toContain('dom-slot-query')
+    expect(rules).toContain('guard-escape')
+    expect(rules).toContain('discard-modal')
+    expect(rules).toContain('shame-red-overdue')
+    expect(rules).toContain('choice-overload')
+
+    // Inline ignore with reason suppresses a deliberate exception cleanly.
+    writeFileSync(
+      join(app, 'src', 'Screen.tsx'),
+      [
+        "import { Badge } from '@acaprino/sigrid/primitives'",
+        'export const Screen = () => (',
+        '  // design-check-ignore-next-line shame-red-overdue: quoting a literal status message from an external API',
+        '  <Badge tone="danger">overdue</Badge>',
+        ')',
+        '',
+      ].join('\n'),
+    )
+    writeFileSync(join(app, 'src', 'look.ts'), 'export const ok = true\n')
+    writeFileSync(join(app, 'src', 'bad.css'), '/* empty */\n')
+    const after = audit(app, '--json')
+    expect(after.status, after.stdout).toBe(0)
+  })
+})

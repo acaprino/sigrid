@@ -1,34 +1,179 @@
-// The showcase's progression, its reference pages, and the home of each live demo.
+// The showcase's navigation map, introductory tutorial chapters, and complete live demo catalog.
 import type { IconName } from '../src/primitives'
 
-type Chapter = {
+export type Chapter = {
   id: string
   label: string
   icon: IconName
   description: string
 }
 
-export const OVERVIEW = { id: 'overview', label: 'Overview', icon: 'all' } as const
+export const OVERVIEW = {
+  id: 'overview',
+  label: 'Overview',
+  icon: 'home',
+  description: 'Start here: live theme preview, core systems, and direct paths into the catalog.',
+} as const satisfies Chapter
+
+export const TUTORIAL = {
+  id: 'tutorial',
+  label: 'Start tutorial',
+  icon: 'lightbulb',
+  description: 'Interactive 6-step walkthrough of Sigrid’s color engine, surfaces, typography, motion, interaction, and layouts.',
+} as const satisfies Chapter
+
+export type TutorialLessonId =
+  | 'tutorial-color'
+  | 'tutorial-surfaces'
+  | 'tutorial-typography'
+  | 'tutorial-motion'
+  | 'tutorial-interaction'
+  | 'tutorial-layout'
+
+export const TUTORIAL_CHAPTERS: readonly {
+  readonly id: TutorialLessonId
+  readonly shortLabel: string
+  readonly title: string
+  readonly icon: IconName
+  readonly duration: string
+  readonly summary: string
+}[] = [
+  {
+    id: 'tutorial-color',
+    shortLabel: 'Color system',
+    title: 'Color system & OKLCH harmonies',
+    icon: 'colors',
+    duration: '1 min',
+    summary: 'Derive light/dark surfaces, accents, spots, and verified WCAG/APCA contrast from one seed color.',
+  },
+  {
+    id: 'tutorial-surfaces',
+    shortLabel: 'Surfaces & shape',
+    title: 'Elevation ladder, corners & density',
+    icon: 'layers',
+    duration: '1 min',
+    summary: 'Climb monotonic elevation (R4), pair border vs shadow, pick field weights, and keep 44px touch targets.',
+  },
+  {
+    id: 'tutorial-typography',
+    shortLabel: 'Type & icons',
+    title: 'Type scale, reading prose & 9 icon packs',
+    icon: 'font',
+    duration: '1 min',
+    summary: 'Use the 7-step UI scale, swap fonts and icon stroke weights, and switch official icon packs at the root.',
+  },
+  {
+    id: 'tutorial-motion',
+    shortLabel: 'Motion system',
+    title: 'Gesture-driven motion, springs & registry',
+    icon: 'animations',
+    duration: '1 min',
+    summary: 'Tune Minimal, Calm, and Rich presets, compare tactical tweens against springs, and respect reduced motion.',
+  },
+  {
+    id: 'tutorial-interaction',
+    shortLabel: 'Interaction & sound',
+    title: 'Commands, Undo stack, cues & Web Audio',
+    icon: 'undo',
+    duration: '1 min',
+    summary: 'Wire actions once with CommandsProvider to get busy locks, Undo toasts (Z), count cues, and opt-in sound.',
+  },
+  {
+    id: 'tutorial-layout',
+    shortLabel: 'Shell & layouts',
+    title: 'AppShell frames & responsive navigation',
+    icon: 'layout',
+    duration: '1 min',
+    summary: 'Adapt automatically from desktop sidebar to icon rail to phone drawer with line, sheet, and unified frames.',
+  },
+]
+
+export const findTutorialLesson = (id: string) => TUTORIAL_CHAPTERS.find((lesson) => lesson.id === id)
+
+export const SYSTEM_CHAPTERS = [
+  { id: 'foundations', label: 'Foundations', icon: 'colors', description: 'Color harmonies, semantic tokens, typography scale, and motion presets.' },
+  { id: 'icons', label: 'Icons', icon: 'changeIcon', description: 'Browse all 9 official icon packs and search 163 icons in English or Italian.' },
+  { id: 'layouts', label: 'Layouts', icon: 'layout', description: 'AppShell frames, responsive navigation recipes, and phone patterns.' },
+  { id: 'adhd-flows', label: 'ADHD in practice', icon: 'focus', description: 'Five interactive app mockups showing context recovery, capture-first, sensory profiles, concrete time, and shame-free focus.' },
+] as const satisfies readonly Chapter[]
+
+export type AdhdFlowId =
+  | 'adhd-continuity'
+  | 'adhd-capture'
+  | 'adhd-sensory'
+  | 'adhd-time'
+  | 'adhd-calm-focus'
+
+export const ADHD_FLOWS: readonly {
+  readonly id: AdhdFlowId
+  readonly shortLabel: string
+  readonly title: string
+  readonly icon: IconName
+  readonly keywords: string
+  readonly summary: string
+}[] = [
+  {
+    id: 'adhd-continuity',
+    shortLabel: 'Continuity & resume',
+    title: 'Zero-loss continuity & instant resume',
+    icon: 'history',
+    keywords: 'working memory draft autosave interruption resume where you left off wizard decision trail',
+    summary: 'Auto-saved drafts replace discard modals, return anchors mark where you left off, and multi-step flows keep prior choices visible.',
+  },
+  {
+    id: 'adhd-capture',
+    shortLabel: 'Capture-first start',
+    title: 'Zero-friction start & capture-first',
+    icon: 'plus',
+    keywords: 'task initiation decision paralysis quick add inbox cap now later chunking empty state',
+    summary: 'Save with one field and refine later, cap visible options to five, and never end a flow at a dead end.',
+  },
+  {
+    id: 'adhd-sensory',
+    shortLabel: 'Sensory profile',
+    title: 'Unified sensory profile & clean completion',
+    icon: 'sliders',
+    keywords: 'sound motion color haptics quiet balanced tactile dopamine complete cue burst coalescing',
+    summary: 'Coordinate color tone, motion, and audio from one switch, separate completion from ordinary saves, and coalesce rapid bursts.',
+  },
+  {
+    id: 'adhd-time',
+    shortLabel: 'Concrete time',
+    title: 'Concrete time & non-trapping waits',
+    icon: 'clock',
+    keywords: 'time blindness relative duration estimate threshold loading background progress ring',
+    summary: 'Show human time anchors before raw dates, skip loading flashes under 300 ms, and let long jobs run in the background.',
+  },
+  {
+    id: 'adhd-calm-focus',
+    shortLabel: 'Shame-free & focus',
+    title: 'Shame-free flows & focus shield',
+    icon: 'focus',
+    keywords: 'rsd rejection sensitivity overdue backlog validation blur distraction shield focus mode',
+    summary: 'Keep overdue backlogs out of destructive red, validate only after a gesture, and silence background pings while focusing.',
+  },
+]
+
+export const findAdhdFlow = (id: string) => ADHD_FLOWS.find((flow) => flow.id === id)
 
 export const BUILDING_BLOCKS = [
-  { id: 'primitives', label: 'Primitives', icon: 'package', description: 'Individual controls and surfaces such as buttons, inputs, and layout primitives.' },
-  { id: 'components', label: 'Components', icon: 'layers', description: 'Primitives combined for one task, such as a labelled form field or a date picker.' },
-  { id: 'assemblies', label: 'Assemblies', icon: 'structure', description: 'Complete features, such as a conversation, a data table, or a terminal.' },
-  { id: 'layouts', label: 'Layouts', icon: 'layout', description: 'Screen recipes, navigation patterns, and the app shell that brings them together.' },
-  { id: 'prototypes', label: 'App prototypes', icon: 'device', description: 'Whole apps that show how the same parts work together on desktop and mobile.' },
+  { id: 'primitives', label: 'Primitives', icon: 'package', description: 'Individual controls and surfaces: buttons, fields, overlays, and layout primitives.' },
+  { id: 'components', label: 'Components', icon: 'layers', description: 'Primitives composed for one task: form fields, date pickers, dialogs, and lists.' },
+  { id: 'assemblies', label: 'Assemblies', icon: 'structure', description: 'Complete features: chat, data tables, kanban, schedules, charts, graphs, and terminal.' },
+  { id: 'prototypes', label: 'App prototypes', icon: 'device', description: '14 full working apps showing desktop and phone composition end to end.' },
 ] as const satisfies readonly Chapter[]
 
-export const REFERENCE = [
-  { id: 'foundations', label: 'Foundations', icon: 'appearance', description: 'Themes, tokens, and motion shared by every level.' },
-  { id: 'icons', label: 'Icons', icon: 'changeIcon', description: 'Browse all 9 official icon packs and search by drawing or meaning in English and Italian.' },
-  { id: 'guidelines', label: 'Guidelines', icon: 'tasks', description: 'Design rules and the checklist for reviewing a screen.' },
-  { id: 'philosophy', label: 'Design principles', icon: 'info', description: 'The decisions behind Sigrid’s calm, ADHD-first interface.' },
-  { id: 'agents', label: 'For agents', icon: 'ai', description: 'Use Sigrid with Claude Code, Codex, Cursor or a harness of your own: from an empty folder to a checked app.' },
+export const GUIDE_CHAPTERS = [
+  { id: 'philosophy', label: 'Design principles', icon: 'info', description: 'The ADHD-first philosophy behind calm surfaces, one accent, and stable controls.' },
+  { id: 'guidelines', label: 'Guidelines', icon: 'tasks', description: 'Rules R1 to R14, screen review checklist, and automated verification tools.' },
+  { id: 'agents', label: 'For agents', icon: 'ai', description: 'Scaffold, inspect, and check Sigrid apps with Claude Code, Codex, Cursor, or any agent.' },
 ] as const satisfies readonly Chapter[]
 
-export const VIEWS = [OVERVIEW, ...BUILDING_BLOCKS, ...REFERENCE] as const
+export const REFERENCE = [...SYSTEM_CHAPTERS, ...GUIDE_CHAPTERS] as const
+
+export const VIEWS = [OVERVIEW, TUTORIAL, ...SYSTEM_CHAPTERS, ...BUILDING_BLOCKS, ...GUIDE_CHAPTERS] as const
 export type ViewId = (typeof VIEWS)[number]['id']
-// Existing guide links and bookmarks used these names before the chapters were introduced.
+// Existing guide links and bookmarks used these names before the chapters were reorganized.
 export type ViewTarget = ViewId | 'practices' | 'examples'
 
 export const PROTOTYPES = [
@@ -51,7 +196,14 @@ export const PROTOTYPES = [
 export type PrototypeId = (typeof PROTOTYPES)[number]['id']
 export const findPrototype = (id: string) => PROTOTYPES.find((prototype) => prototype.id === id)
 
-export type Demo<Id extends string = string> = { readonly id: Id; readonly title: string; readonly keywords?: string }
+export type Demo<Id extends string = string> = {
+  readonly id: Id
+  readonly title: string
+  readonly description: string
+  readonly importSnippet?: string
+  readonly keywords?: string
+}
+
 type DemoGroup<Id extends string = string> = {
   readonly label: string
   readonly icon: IconName
@@ -61,145 +213,148 @@ type DemoGroup<Id extends string = string> = {
 const GROUPS = {
   primitives: [
     { label: 'Actions and selection', icon: 'check', items: [
-      { id: 'button', title: 'Button', keywords: 'primary outline secondary ghost destructive loading' },
-      { id: 'toggle-group', title: 'ToggleGroup', keywords: 'segmented control toggle' },
-      { id: 'checkbox', title: 'Checkbox', keywords: 'check indeterminate' },
-      { id: 'switch', title: 'Switch', keywords: 'toggle boolean' },
-      { id: 'tabs', title: 'Tabs', keywords: 'TabsList TabsTrigger TabsContent' },
+      { id: 'button', title: 'Button', description: 'Primary, outline, ghost, destructive, loading, and hold actions', importSnippet: "import { Button } from '@acaprino/sigrid/primitives'", keywords: 'primary outline secondary ghost destructive loading' },
+      { id: 'toggle-group', title: 'ToggleGroup', description: 'Segmented switches with sliding active pill', importSnippet: "import { ToggleGroup, ToggleGroupItem } from '@acaprino/sigrid/primitives'", keywords: 'segmented control toggle' },
+      { id: 'checkbox', title: 'Checkbox', description: 'Checked, unchecked, and indeterminate selection boxes', importSnippet: "import { Checkbox } from '@acaprino/sigrid/primitives'", keywords: 'check indeterminate' },
+      { id: 'switch', title: 'Switch', description: 'Immediate boolean toggles for preferences', importSnippet: "import { Switch } from '@acaprino/sigrid/primitives'", keywords: 'toggle boolean' },
+      { id: 'tabs', title: 'Tabs', description: 'In-page view switcher with animated indicator', importSnippet: "import { Tabs, TabsList, TabsTrigger, TabsContent } from '@acaprino/sigrid/primitives'", keywords: 'TabsList TabsTrigger TabsContent' },
     ] },
     { label: 'Fields', icon: 'rename', items: [
-      { id: 'input', title: 'Input and Textarea', keywords: 'text field mono' },
-      { id: 'select', title: 'Select', keywords: 'dropdown picker options' },
-      { id: 'radio', title: 'RadioGroup', keywords: 'radio choice selection' },
-      { id: 'slider', title: 'Slider', keywords: 'range continuous value' },
-      { id: 'color-picker', title: 'ColorPicker', keywords: 'color colour picker palette hex eyedropper swatches harmony' },
+      { id: 'input', title: 'Input and Textarea', description: 'Single-line, monospace, and auto-growing text inputs', importSnippet: "import { Input, Textarea } from '@acaprino/sigrid/primitives'", keywords: 'text field mono' },
+      { id: 'select', title: 'Select', description: 'Accessible dropdowns with groups and bottom-sheet mobile mode', importSnippet: "import { Select } from '@acaprino/sigrid/primitives'", keywords: 'dropdown picker options' },
+      { id: 'radio', title: 'RadioGroup', description: 'Single-choice lists in vertical or horizontal layouts', importSnippet: "import { RadioGroup, RadioGroupItem } from '@acaprino/sigrid/primitives'", keywords: 'radio choice selection' },
+      { id: 'slider', title: 'Slider', description: 'Continuous range control with keyboard detents', importSnippet: "import { Slider } from '@acaprino/sigrid/primitives'", keywords: 'range continuous value' },
+      { id: 'color-picker', title: 'ColorPicker', description: 'Interactive colour area, hue rail, swatches, and hex input', importSnippet: "import { ColorPicker } from '@acaprino/sigrid/primitives'", keywords: 'color colour picker palette hex eyedropper swatches harmony' },
     ] },
     { label: 'Surfaces and feedback', icon: 'layers', items: [
-      { id: 'menu', title: 'DropdownMenu', keywords: 'menu actions DropdownMenuHeader account' },
-      { id: 'popover', title: 'Popover and Tooltip', keywords: 'hint floating overlay' },
-      { id: 'sheet', title: 'Sheet', keywords: 'SheetContent side panel overlay drawer' },
-      { id: 'badge', title: 'Badge', keywords: 'pill status label tag' },
-      { id: 'kbd', title: 'Kbd and Shortcut', keywords: 'keyboard keycap keys hint' },
-      { id: 'progress', title: 'Progress', keywords: 'ProgressRing ProgressSegments bar' },
-      { id: 'skeleton', title: 'Skeleton and Loading', keywords: 'placeholder loading wait busy' },
-      { id: 'composition', title: 'Cards, headings and separators', keywords: 'Card Heading Dot Separator Picture media photo image feed pressed' },
-      { id: 'avatar', title: 'Avatar', keywords: 'person profile photo initials' },
-      { id: 'logo', title: 'Logo', keywords: 'service brand image fallback' },
+      { id: 'menu', title: 'DropdownMenu', description: 'Contextual menus with shortcuts, checks, and submenus', importSnippet: "import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@acaprino/sigrid/primitives'", keywords: 'menu actions DropdownMenuHeader account' },
+      { id: 'popover', title: 'Popover and Tooltip', description: 'Anchored floating content and delayed keyboard/hover hints', importSnippet: "import { Popover, PopoverTrigger, PopoverContent, Tooltip } from '@acaprino/sigrid/primitives'", keywords: 'hint floating overlay' },
+      { id: 'sheet', title: 'Sheet', description: 'Draggable side or bottom panels with spring settle', importSnippet: "import { Sheet, SheetTrigger, SheetContent } from '@acaprino/sigrid/primitives'", keywords: 'SheetContent side panel overlay drawer' },
+      { id: 'badge', title: 'Badge', description: 'Compact semantic status, neutral, and spot pills', importSnippet: "import { Badge } from '@acaprino/sigrid/primitives'", keywords: 'pill status label tag' },
+      { id: 'kbd', title: 'Kbd and Shortcut', description: 'Plain or boxed keyboard hints hidden on touch phones', importSnippet: "import { Kbd, Shortcut } from '@acaprino/sigrid/primitives'", keywords: 'keyboard keycap keys hint' },
+      { id: 'progress', title: 'Progress', description: 'Linear bars, rings, and segmented completion tracks', importSnippet: "import { Progress, ProgressRing, ProgressSegments } from '@acaprino/sigrid/primitives'", keywords: 'ProgressRing ProgressSegments bar' },
+      { id: 'skeleton', title: 'Skeleton and Loading', description: 'Calm placeholders that hold geometry while loading', importSnippet: "import { Skeleton, Loading } from '@acaprino/sigrid/primitives'", keywords: 'placeholder loading wait busy' },
+      { id: 'composition', title: 'Cards, headings and separators', description: 'Raised Card surfaces, Heading sizes, Dot, Picture, and Separator', importSnippet: "import { Card, Heading, Separator, Dot, Picture } from '@acaprino/sigrid/primitives'", keywords: 'Card Heading Dot Separator Picture media photo image feed pressed' },
+      { id: 'avatar', title: 'Avatar', description: 'User photos, monogram initials, and stacked groups', importSnippet: "import { Avatar, AvatarGroup } from '@acaprino/sigrid/primitives'", keywords: 'person profile photo initials' },
+      { id: 'logo', title: 'Logo', description: 'External service or brand marks with icon fallback', importSnippet: "import { Logo } from '@acaprino/sigrid/primitives'", keywords: 'service brand image fallback' },
     ] },
     { label: 'Composition and data', icon: 'layout', items: [
-      { id: 'layout', title: 'Layout primitives', keywords: 'Column Cluster Split Grid Cell Spacer Section ScrollArea Page Text TextList' },
-      { id: 'table', title: 'Table', keywords: 'static tabular rows columns' },
+      { id: 'layout', title: 'Layout primitives', description: 'Column, Cluster, Split, Grid, Cell, Section, and ScrollArea', importSnippet: "import { Column, Cluster, Split, Grid, Cell, Section, ScrollArea } from '@acaprino/sigrid/primitives'", keywords: 'Column Cluster Split Grid Cell Spacer Section ScrollArea Page Text TextList' },
+      { id: 'table', title: 'Table', description: 'Clean tabular rows with numeric alignment and headers', importSnippet: "import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@acaprino/sigrid/primitives'", keywords: 'static tabular rows columns' },
     ] },
   ],
   components: [
     { label: 'Forms and picking', icon: 'rename', items: [
-      { id: 'form-field', title: 'FormField and FieldGroup', keywords: 'label error validation help FieldGroup FieldRow quiet mobile inset form' },
-      { id: 'pickers', title: 'Pickers and search', keywords: 'SearchField InputGroup InputGroupPills pills CopyButton Disclosure Combobox' },
-      { id: 'searchable-select', title: 'SearchableSelect', keywords: 'filter options dropdown value form' },
-      { id: 'swatches', title: 'Swatches', keywords: 'color colour picker palette' },
-      { id: 'date', title: 'Calendar and dates', keywords: 'Calendar DateField DateTimeField DateRangeField' },
-      { id: 'fields', title: 'Chips and duration', keywords: 'ChipsInput DurationField tags' },
+      { id: 'form-field', title: 'FormField and FieldGroup', description: 'Labelled inputs, validation errors, soft stacks, and inset groups', importSnippet: "import { FormField, FieldGroup, FieldRow, FieldDefaults } from '@acaprino/sigrid/components'", keywords: 'label error validation help FieldGroup FieldRow quiet mobile inset form' },
+      { id: 'pickers', title: 'Pickers and search', description: 'SearchField, Combobox, InputGroup, CopyButton, and Disclosure', importSnippet: "import { SearchField, Combobox, InputGroup, CopyButton, Disclosure } from '@acaprino/sigrid/components'", keywords: 'SearchField InputGroup InputGroupPills pills CopyButton Disclosure Combobox' },
+      { id: 'searchable-select', title: 'SearchableSelect', description: 'Filterable dropdown picker for long option lists', importSnippet: "import { SearchableSelect } from '@acaprino/sigrid/components'", keywords: 'filter options dropdown value form' },
+      { id: 'swatches', title: 'Swatches', description: 'Accessible radio swatch grid for choosing a colour', importSnippet: "import { Swatches } from '@acaprino/sigrid/components'", keywords: 'color colour picker palette' },
+      { id: 'date', title: 'Calendar and dates', description: 'Locale-aware Calendar, DateField, DateTimeField, and DateRangeField', importSnippet: "import { Calendar, DateField, DateTimeField, DateRangeField } from '@acaprino/sigrid/components'", keywords: 'Calendar DateField DateTimeField DateRangeField' },
+      { id: 'fields', title: 'Chips and duration', description: 'Multi-value ChipsInput and structured DurationField', importSnippet: "import { ChipsInput, DurationField } from '@acaprino/sigrid/components'", keywords: 'ChipsInput DurationField tags' },
     ] },
     { label: 'Feedback and decisions', icon: 'tasks', items: [
-      { id: 'steps', title: 'Steps', keywords: 'stepper progress pipeline' },
-      { id: 'save-status', title: 'Save status', keywords: 'saved document retry autosave error' },
-      { id: 'avatar-picker', title: 'Avatar picker', keywords: 'portrait generated face profile name coin shuffle' },
-      { id: 'toasts', title: 'Toasts', keywords: 'notices undo snackbar' },
-      { id: 'empty', title: 'Empty', keywords: 'empty state zero state' },
-      { id: 'note', title: 'Note', keywords: 'callout alert banner inline' },
-      { id: 'overlays', title: 'Dialog', keywords: 'modal drawer overlay DialogRoot' },
-      { id: 'confirm', title: 'ConfirmDialog', keywords: 'destructive confirm modal' },
-      { id: 'permission-request', title: 'PermissionRequest', keywords: 'permission allow deny firewall host network approval request scope' },
+      { id: 'steps', title: 'Steps', description: 'Vertical and responsive horizontal progress paths', importSnippet: "import { Steps } from '@acaprino/sigrid/components'", keywords: 'stepper progress pipeline' },
+      { id: 'save-status', title: 'Save status', description: 'Honest autosave indicator with retry on failure', importSnippet: "import { SaveStatus } from '@acaprino/sigrid/components'", keywords: 'saved document retry autosave error' },
+      { id: 'avatar-picker', title: 'Avatar picker', description: 'Deterministic portrait generator with shuffle coin', importSnippet: "import { AvatarPicker } from '@acaprino/sigrid/avatar-picker'", keywords: 'portrait generated face profile name coin shuffle' },
+      { id: 'toasts', title: 'Toasts', description: 'Stacked notices with Undo actions and Z shortcut support', importSnippet: "import { Toasts } from '@acaprino/sigrid/components'", keywords: 'notices undo snackbar' },
+      { id: 'empty', title: 'Empty', description: 'Calm zero-states with one clear next action', importSnippet: "import { Empty } from '@acaprino/sigrid/components'", keywords: 'empty state zero state' },
+      { id: 'note', title: 'Note', description: 'Inline callouts for neutral, info, warning, and error messages', importSnippet: "import { Note } from '@acaprino/sigrid/components'", keywords: 'callout alert banner inline' },
+      { id: 'overlays', title: 'Dialog', description: 'Modal, draggable, scrolling, and non-modal dialogs', importSnippet: "import { Dialog } from '@acaprino/sigrid/components'", keywords: 'modal drawer overlay DialogRoot' },
+      { id: 'confirm', title: 'ConfirmDialog', description: 'Explicit confirmation for irreversible destructive actions', importSnippet: "import { ConfirmDialog } from '@acaprino/sigrid/components'", keywords: 'destructive confirm modal' },
+      { id: 'permission-request', title: 'PermissionRequest', description: 'Structured allow/deny approval cards with scope choices', importSnippet: "import { PermissionRequest } from '@acaprino/sigrid/components'", keywords: 'permission allow deny firewall host network approval request scope' },
     ] },
     { label: 'Content and navigation', icon: 'structure', items: [
-      { id: 'item-rows', title: 'ItemRow and ItemList', keywords: 'rows grouped sections list swipe' },
-      { id: 'hover-card', title: 'HoverCard', keywords: 'interactive preview contact popover hover focus touch' },
-      { id: 'description-rows', title: 'DescriptionList and SettingRow', keywords: 'description settings preference details' },
-      { id: 'overflow-list', title: 'OverflowList', keywords: 'truncate count chips metadata' },
-      { id: 'markdown', title: 'Markdown and labels', keywords: 'MarkdownBlocks InlineMarkdown Prose tag hues' },
-      { id: 'hub-grid', title: 'HubGrid', keywords: 'hub home tiles grid services wallet navigation' },
-      { id: 'on-this-page', title: 'OnThisPage', keywords: 'table of contents toc anchor heading reading navigation' },
-      { id: 'article', title: 'Article and wiki parts', keywords: 'ArticleHeader PullQuote TextColumns Footnotes FootnoteRef Infobox PageTurn ReadingLayout Prose wiki article page reading columns lead kicker byline' },
-      { id: 'frame-surface', title: 'FrameSurface', keywords: 'preview host frame' },
+      { id: 'item-rows', title: 'ItemRow and ItemList', description: 'Grouped scannable rows with facts, badges, and touch swipe', importSnippet: "import { ItemList, ItemRow, ItemGroup } from '@acaprino/sigrid/components'", keywords: 'rows grouped sections list swipe' },
+      { id: 'hover-card', title: 'HoverCard', description: 'Preview popovers for people, links, or records on hover/focus', importSnippet: "import { HoverCard } from '@acaprino/sigrid/components'", keywords: 'interactive preview contact popover hover focus touch' },
+      { id: 'description-rows', title: 'DescriptionList and SettingRow', description: 'Key-value metadata rows and aligned preference rows', importSnippet: "import { DescriptionList, SettingRow } from '@acaprino/sigrid/components'", keywords: 'description settings preference details' },
+      { id: 'overflow-list', title: 'OverflowList', description: 'Auto-measuring chip and tag lists with +N overflow count', importSnippet: "import { OverflowList } from '@acaprino/sigrid/components'", keywords: 'truncate count chips metadata' },
+      { id: 'markdown', title: 'Markdown and labels', description: 'Safe MarkdownBlocks, InlineMarkdown, Prose, and tag hues', importSnippet: "import { MarkdownBlocks, InlineMarkdown, Prose } from '@acaprino/sigrid/components'", keywords: 'MarkdownBlocks InlineMarkdown Prose tag hues' },
+      { id: 'hub-grid', title: 'HubGrid', description: 'Equal-weight destination tiles for home and wallet hubs', importSnippet: "import { HubGrid } from '@acaprino/sigrid/components'", keywords: 'hub home tiles grid services wallet navigation' },
+      { id: 'on-this-page', title: 'OnThisPage', description: 'Scroll-tracking heading outline for long reading pages', importSnippet: "import { OnThisPage } from '@acaprino/sigrid/components'", keywords: 'table of contents toc anchor heading reading navigation' },
+      { id: 'article', title: 'Article and wiki parts', description: 'ArticleHeader, PullQuote, Infobox, Footnotes, and PageTurn', importSnippet: "import { ArticleHeader, PullQuote, Infobox, Footnotes, PageTurn } from '@acaprino/sigrid/components'", keywords: 'ArticleHeader PullQuote TextColumns Footnotes FootnoteRef Infobox PageTurn ReadingLayout Prose wiki article page reading columns lead kicker byline' },
+      { id: 'frame-surface', title: 'FrameSurface', description: 'Remote/interactive canvas preview host with pointer mapping', importSnippet: "import { FrameSurface } from '@acaprino/sigrid/components'", keywords: 'preview host frame' },
     ] },
   ],
   assemblies: [
     { label: 'Workflows and communication', icon: 'inbox', items: [
-      { id: 'chat', title: 'Chat and AI', keywords: 'Chat Conversation Message PromptInput Suggestions Reasoning ToolCall' },
-      { id: 'agent-steering', title: 'AgentSteering', keywords: 'agent run plan steps queue note interrupt pause steer' },
-      { id: 'lines-composer', title: 'LinesComposer', keywords: 'capture box lines dump inbox write many items Ctrl Enter commands marks' },
-      { id: 'voice', title: 'Voice and audio', keywords: 'AudioPlayer Dictation Transcript Waveform useDictation microphone speech recording player speaker timestamp' },
-      { id: 'command-palette', title: 'CommandPalette', keywords: 'Ctrl K search jump commands keyboard navigation' },
-      { id: 'wizard', title: 'Wizard', keywords: 'onboarding flow steps ChoiceCards' },
-      { id: 'auth-form', title: 'AuthForm', keywords: 'login sign in sign up magic link' },
-      { id: 'contact-form', title: 'ContactForm', keywords: 'contact support feedback email message modulo contatti assistenza' },
-      { id: 'swipe-deck', title: 'SwipeDeck', keywords: 'triage cards swipe stack' },
-      { id: 'swipe-pager', title: 'SwipePager', keywords: 'vertical swipe pages clips feed navigation' },
+      { id: 'chat', title: 'Chat and AI', description: 'Conversation threads, PromptInput, Reasoning, and ToolCall', importSnippet: "import { Chat, Conversation, PromptInput } from '@acaprino/sigrid/assemblies'", keywords: 'Chat Conversation Message PromptInput Suggestions Reasoning ToolCall' },
+      { id: 'agent-steering', title: 'AgentSteering', description: 'Live agent plan steps, queued notes, and pause/steer controls', importSnippet: "import { AgentSteering } from '@acaprino/sigrid/assemblies'", keywords: 'agent run plan steps queue note interrupt pause steer' },
+      { id: 'lines-composer', title: 'LinesComposer', description: 'Fast multi-line inbox capture with inline commands and marks', importSnippet: "import { LinesComposer } from '@acaprino/sigrid/assemblies'", keywords: 'capture box lines dump inbox write many items Ctrl Enter commands marks' },
+      { id: 'voice', title: 'Voice and audio', description: 'AudioPlayer, synced Transcript, Waveform, and Dictation', importSnippet: "import { AudioPlayer, Transcript, Dictation, useDictation } from '@acaprino/sigrid/assemblies'", keywords: 'AudioPlayer Dictation Transcript Waveform useDictation microphone speech recording player speaker timestamp' },
+      { id: 'command-palette', title: 'CommandPalette', description: 'Keyboard-first Ctrl+K launcher backed by CommandsProvider', importSnippet: "import { CommandPalette, CommandsProvider, useCommand } from '@acaprino/sigrid/assemblies'", keywords: 'Ctrl K search jump commands keyboard navigation' },
+      { id: 'wizard', title: 'Wizard', description: 'Multi-step guided flows with ChoiceCards and focus management', importSnippet: "import { Wizard, ChoiceCards } from '@acaprino/sigrid/assemblies'", keywords: 'onboarding flow steps ChoiceCards' },
+      { id: 'auth-form', title: 'AuthForm', description: 'Sign in, sign up, and magic link forms ready to wire', importSnippet: "import { AuthForm } from '@acaprino/sigrid/assemblies'", keywords: 'login sign in sign up magic link' },
+      { id: 'contact-form', title: 'ContactForm', description: 'Support and feedback form with structured validation', importSnippet: "import { ContactForm } from '@acaprino/sigrid/assemblies'", keywords: 'contact support feedback email message modulo contatti assistenza' },
+      { id: 'swipe-deck', title: 'SwipeDeck', description: 'One-at-a-time card triage with drag and keyboard decisions', importSnippet: "import { SwipeDeck } from '@acaprino/sigrid/assemblies'", keywords: 'triage cards swipe stack' },
+      { id: 'swipe-pager', title: 'SwipePager', description: 'Vertical swipe paging for focused single-item feeds', importSnippet: "import { SwipePager } from '@acaprino/sigrid/assemblies'", keywords: 'vertical swipe pages clips feed navigation' },
     ] },
     { label: 'Data and browsing', icon: 'structure', items: [
-      { id: 'data-table', title: 'DataTable', keywords: 'grid sort columns rows virtual table explorer resize width hide pin sticky' },
-      { id: 'tree', title: 'Tree', keywords: 'TreeNode files hierarchy folder' },
-      { id: 'virtual-list', title: 'VirtualList', keywords: 'long list virtualized' },
-      { id: 'widget-grid', title: 'Widget Grid', keywords: 'bento dashboard resize arrange cards widgets' },
-      { id: 'reorder', title: 'ReorderList', keywords: 'drag drop sortable' },
-      { id: 'kanban', title: 'Kanban Board', keywords: 'Board BoardCard lanes columns cards drag reorder workflow' },
-      { id: 'schedule', title: 'Schedule', keywords: 'Schedule calendar google calendar events multi-day month week day agenda timeline rows resources rooms planner ScheduleEventItem ScheduleSpanBar ScheduleTimeBlock' },
-      { id: 'graph', title: 'GraphCanvas', keywords: 'nodes edges flow workflow state machine run path steps dagre GraphLegend' },
-      { id: 'statistical-charts', title: 'Statistical charts', keywords: 'line area bar combo composed second axis band pie donut radial gauge time series target reference chart' },
-      { id: 'treemap', title: 'Treemap', keywords: 'chart share weight part whole tiles proportion languages FileMap' },
-      { id: 'heatmap', title: 'Heatmap', keywords: 'chart calendar contribution graph activity matrix streak days weeks' },
+      { id: 'data-table', title: 'DataTable', description: 'Sortable, resizable, pinnable, virtualized, and treegrid tables', importSnippet: "import { DataTable } from '@acaprino/sigrid/table'", keywords: 'grid sort columns rows virtual table explorer resize width hide pin sticky' },
+      { id: 'tree', title: 'Tree', description: 'Keyboard-navigable hierarchies with lazy loading and filtering', importSnippet: "import { Tree } from '@acaprino/sigrid/assemblies'", keywords: 'TreeNode files hierarchy folder' },
+      { id: 'virtual-list', title: 'VirtualList', description: 'Windowed list rendering tens of thousands of rows smoothly', importSnippet: "import { VirtualList } from '@acaprino/sigrid/virtual'", keywords: 'long list virtualized' },
+      { id: 'widget-grid', title: 'Widget Grid', description: 'Arrangeable bento dashboard tiles with keyboard resize/move', importSnippet: "import { WidgetGrid } from '@acaprino/sigrid/reorder'", keywords: 'bento dashboard resize arrange cards widgets' },
+      { id: 'reorder', title: 'ReorderList', description: 'Drag-and-drop and keyboard-accessible sortable lists', importSnippet: "import { ReorderList } from '@acaprino/sigrid/reorder'", keywords: 'drag drop sortable' },
+      { id: 'kanban', title: 'Kanban Board', description: 'Multi-lane workflow board with keyboard and drag transfers', importSnippet: "import { Board, BoardCard } from '@acaprino/sigrid/assemblies'", keywords: 'Board BoardCard lanes columns cards drag reorder workflow' },
+      { id: 'schedule', title: 'Schedule', description: 'Month, Week, Day, Agenda, and resource Timeline planner', importSnippet: "import { Schedule } from '@acaprino/sigrid/assemblies'", keywords: 'Schedule calendar google calendar events multi-day month week day agenda timeline rows resources rooms planner ScheduleEventItem ScheduleSpanBar ScheduleTimeBlock' },
+      { id: 'graph', title: 'GraphCanvas', description: 'Auto-laid-out node graphs with keyboard tree navigation', importSnippet: "import { GraphCanvas } from '@acaprino/sigrid/graph'", keywords: 'nodes edges flow workflow state machine run path steps dagre GraphLegend' },
+      { id: 'statistical-charts', title: 'Statistical charts', description: 'Harmony-aware Line, Bar, Combo, Donut, and RadialGauge charts', importSnippet: "import { LineChart, BarChart, ComboChart, PieChart, RadialGauge } from '@acaprino/sigrid/chart'", keywords: 'line area bar combo composed second axis band pie donut radial gauge time series target reference chart' },
+      { id: 'treemap', title: 'Treemap', description: 'Proportional part-to-whole tiles and FileMap disk views', importSnippet: "import { Treemap, FileMap } from '@acaprino/sigrid/assemblies'", keywords: 'chart share weight part whole tiles proportion languages FileMap' },
+      { id: 'heatmap', title: 'Heatmap', description: 'Year-long contribution and streak activity calendars', importSnippet: "import { Heatmap } from '@acaprino/sigrid/assemblies'", keywords: 'chart calendar contribution graph activity matrix streak days weeks' },
     ] },
     { label: 'Files and editing', icon: 'file', items: [
-      { id: 'attachments', title: 'Attachments', keywords: 'AttachmentsSection AttachmentMarks Thumbnail files' },
-      { id: 'attachment-viewer', title: 'AttachmentViewer', keywords: 'preview pdf overlay loading error zoom rotate' },
-      { id: 'lightbox', title: 'Lightbox', keywords: 'image gallery zoom' },
-      { id: 'card-carousel', title: 'CardCarousel', keywords: 'carousel cards fan stack invites photo swipe browse' },
-      { id: 'rich-text', title: 'RichTextField', keywords: 'editor tiptap EmailComposer' },
-      { id: 'dock', title: 'Dock and ContextMenu', keywords: 'dockview split panes tabs tiling floating layout' },
-      { id: 'terminal', title: 'Terminal and OverviewStrip', keywords: 'xterm shell console' },
-      { id: 'code', title: 'CodeView', keywords: 'codemirror syntax editor' },
+      { id: 'attachments', title: 'Attachments', description: 'Upload lists with blurred thumbnails, progress, and retry', importSnippet: "import { AttachmentsSection, AttachmentMarks } from '@acaprino/sigrid/assemblies'", keywords: 'AttachmentsSection AttachmentMarks Thumbnail files' },
+      { id: 'attachment-viewer', title: 'AttachmentViewer', description: 'Document and PDF preview overlay with zoom and rotation', importSnippet: "import { AttachmentViewer } from '@acaprino/sigrid/assemblies'", keywords: 'preview pdf overlay loading error zoom rotate' },
+      { id: 'lightbox', title: 'Lightbox', description: 'Full-screen image viewer with shared-element expansion', importSnippet: "import { Lightbox } from '@acaprino/sigrid/assemblies'", keywords: 'image gallery zoom' },
+      { id: 'card-carousel', title: 'CardCarousel', description: 'Horizontal card stacks with touch momentum and paging', importSnippet: "import { CardCarousel } from '@acaprino/sigrid/assemblies'", keywords: 'carousel cards fan stack invites photo swipe browse' },
+      { id: 'rich-text', title: 'RichTextField', description: 'Formatted TipTap editor and email composer', importSnippet: "import { RichTextField } from '@acaprino/sigrid/rich-text'", keywords: 'editor tiptap EmailComposer' },
+      { id: 'dock', title: 'Dock and ContextMenu', description: 'Split-pane tiling workspace tabs powered by Dockview', importSnippet: "import { Dock } from '@acaprino/sigrid/dock'", keywords: 'dockview split panes tabs tiling floating layout' },
+      { id: 'terminal', title: 'Terminal and OverviewStrip', description: 'Live xterm.js console that keeps app shortcuts intact', importSnippet: "import { Terminal } from '@acaprino/sigrid/terminal'", keywords: 'xterm shell console' },
+      { id: 'code', title: 'CodeView', description: 'Syntax-highlighted CodeMirror file viewer and editor', importSnippet: "import { CodeView } from '@acaprino/sigrid/code'", keywords: 'codemirror syntax editor' },
     ] },
   ],
   layouts: [
     { label: 'Frame and regions', icon: 'layout', items: [
-      { id: 'toolbar', title: 'Toolbar and TitleBar', keywords: 'ToolbarButton ToolbarBrand WindowControls' },
-      { id: 'menubar', title: 'Menubar', keywords: 'desktop file edit view commands keyboard' },
-      { id: 'composition-panes', title: 'ContentSplit and SplitPane', keywords: 'list detail master panes width' },
-      { id: 'sidebar', title: 'Sidebar', keywords: 'SidebarGroup SidebarRow SidebarAccount account rail drawer' },
-      { id: 'sidebar-controls', title: 'SidebarRow, SidebarAccount and DrawerButton', keywords: 'sidebar header footer navigation trigger' },
-      { id: 'rail', title: 'Rail', keywords: 'icon rail vertical navigation compact sidebar' },
-      { id: 'drawer', title: 'Drawer', keywords: 'slide over menu DrawerButton navigation sheet' },
+      { id: 'toolbar', title: 'Toolbar and TitleBar', description: 'App brand, breadcrumbs, adaptive icon buttons, and window controls', importSnippet: "import { TitleBar, Toolbar, ToolbarBrand, ToolbarButton } from '@acaprino/sigrid/layout'", keywords: 'ToolbarButton ToolbarBrand WindowControls' },
+      { id: 'menubar', title: 'Menubar', description: 'Classic desktop File/Edit/View menu strip with arrow navigation', importSnippet: "import { Menubar } from '@acaprino/sigrid/layout'", keywords: 'desktop file edit view commands keyboard' },
+      { id: 'composition-panes', title: 'ContentSplit and SplitPane', description: 'Master-detail and resizable side-by-side workspace panes', importSnippet: "import { ContentSplit, SplitPane } from '@acaprino/sigrid/layout'", keywords: 'list detail master panes width' },
+      { id: 'sidebar', title: 'Sidebar', description: 'Resizable navigation column that becomes a rail or drawer', importSnippet: "import { Sidebar, SidebarGroup, NavItem } from '@acaprino/sigrid/layout'", keywords: 'SidebarGroup SidebarRow SidebarAccount account rail drawer' },
+      { id: 'sidebar-controls', title: 'SidebarRow, SidebarAccount and DrawerButton', description: 'Sidebar headers, account footers, and mobile drawer triggers', importSnippet: "import { SidebarRow, SidebarAccount, DrawerButton } from '@acaprino/sigrid/layout'", keywords: 'sidebar header footer navigation trigger' },
+      { id: 'rail', title: 'Rail', description: 'Compact vertical icon navigation strip with tooltips', importSnippet: "import { Rail } from '@acaprino/sigrid/layout'", keywords: 'icon rail vertical navigation compact sidebar' },
+      { id: 'drawer', title: 'Drawer', description: 'Standalone slide-over navigation sheet for narrow windows', importSnippet: "import { Drawer } from '@acaprino/sigrid/layout'", keywords: 'slide over menu DrawerButton navigation sheet' },
     ] },
     { label: 'Navigation controls', icon: 'structure', items: [
-      { id: 'nav-list', title: 'NavList', keywords: 'NavItem Count navigation pill' },
-      { id: 'toolbar-tabs', title: 'ToolbarTabs', keywords: 'ToolbarTab views tabs bar footer navigation' },
-      { id: 'bottom-tabs', title: 'BottomTabs', keywords: 'BottomTab bottomBar mobile foot tabs navigation' },
-      { id: 'page-head', title: 'PageHead and DayStrip', keywords: 'phone screen head large title mobile week days strip calendar radio titleBar' },
-      { id: 'document-tabs', title: 'DocumentTabs', keywords: 'DocumentTab unified top sheet' },
-      { id: 'nav-pages', title: 'NavPages', keywords: 'stack back trail drill down mobile navigation' },
-      { id: 'pill-bar', title: 'PillBar', keywords: 'floating pill foot mobile flow steps navigation' },
-      { id: 'sheet-pile', title: 'SheetPile', keywords: 'stacked sheets foot mobile flow swipe navigation' },
-      { id: 'toolbar-pager', title: 'ToolbarPager', keywords: 'previous next item pager counter navigation' },
+      { id: 'nav-list', title: 'NavList', description: 'Vertical navigation rows with selection bar and tabular counts', importSnippet: "import { NavList, NavItem } from '@acaprino/sigrid/layout'", keywords: 'NavItem Count navigation pill' },
+      { id: 'toolbar-tabs', title: 'ToolbarTabs', description: 'Horizontal view tabs for title bars, sub-bars, and status bars', importSnippet: "import { ToolbarTabs, ToolbarTab } from '@acaprino/sigrid/layout'", keywords: 'ToolbarTab views tabs bar footer navigation' },
+      { id: 'bottom-tabs', title: 'BottomTabs', description: 'Thumb-reach mobile tab bar with active-tab scroll-to-top', importSnippet: "import { BottomTabs, BottomTab } from '@acaprino/sigrid/layout'", keywords: 'BottomTab bottomBar mobile foot tabs navigation' },
+      { id: 'page-head', title: 'PageHead and DayStrip', description: 'Large mobile screen titles paired with a 7-day selector strip', importSnippet: "import { PageHead } from '@acaprino/sigrid/layout'", keywords: 'phone screen head large title mobile week days strip calendar radio titleBar' },
+      { id: 'document-tabs', title: 'DocumentTabs', description: 'Attached browser-like document tabs for unified sheet frames', importSnippet: "import { DocumentTabs, DocumentTab } from '@acaprino/sigrid/layout'", keywords: 'DocumentTab unified top sheet' },
+      { id: 'nav-pages', title: 'NavPages', description: 'Drill-down page stack with named back button and edge-swipe', importSnippet: "import { NavPages } from '@acaprino/sigrid/layout'", keywords: 'stack back trail drill down mobile navigation' },
+      { id: 'pill-bar', title: 'PillBar', description: 'Floating bottom pill bar for 2–4 mobile flow steps', importSnippet: "import { PillBar } from '@acaprino/sigrid/layout'", keywords: 'floating pill foot mobile flow steps navigation' },
+      { id: 'sheet-pile', title: 'SheetPile', description: 'Stacked mobile workflow sheets docked at the screen foot', importSnippet: "import { SheetPile } from '@acaprino/sigrid/layout'", keywords: 'stacked sheets foot mobile flow swipe navigation' },
+      { id: 'toolbar-pager', title: 'ToolbarPager', description: 'Compact previous/next stepper with item counter', importSnippet: "import { ToolbarPager } from '@acaprino/sigrid/layout'", keywords: 'previous next item pager counter navigation' },
     ] },
   ],
   foundations: [
-    { label: 'Color and tokens', icon: 'appearance', items: [
-      { id: 'palettes', title: 'Palettes', keywords: 'theme colors strip tone' },
-      { id: 'tokens', title: 'Tokens', keywords: 'surfaces inks borders radii shadows spacing typography' },
-      { id: 'typography', title: 'Typography', keywords: 'font system Instrument Sans titles body reading prose code' },
-      { id: 'hue-scales', title: 'Tints and scales', keywords: 'hue scale gray radix' },
-      { id: 'theme-gallery', title: 'Theme gallery', keywords: 'ThemeGallery ColorMatch match colours' },
-      { id: 'theme-hooks', title: 'Theme hooks', keywords: 'boxed keys strong borders bold tabs tall strip glass' },
+    { label: 'Color & tokens', icon: 'colors', items: [
+      { id: 'colors-generator', title: 'Colors generator', description: 'Generate a 12-step OKLCH scale, live Light/Dark theme, shareable URL, and code from any hex colour', importSnippet: "import { colorTheme, applyTheme, tokensFor } from '@acaprino/sigrid'", keywords: 'color colors generator palette scale hex oklch contrast copy url export theme preset' },
+      { id: 'theme-gallery', title: 'Theme gallery', description: 'Build a theme from one seed colour or compare built-in palettes', importSnippet: "import { colorTheme, applyTheme } from '@acaprino/sigrid'", keywords: 'ThemeGallery ColorMatch match colours' },
+      { id: 'palettes', title: 'Palettes', description: 'Compare themes side by side in light, dark, and all 3 tones', importSnippet: "import { paletteTheme, presetTone } from '@acaprino/sigrid'", keywords: 'theme colors strip tone' },
+      { id: 'tokens', title: 'Tokens', description: 'All semantic surfaces, inks, accents, harmony roles, radii, and shadows', importSnippet: "import { tokensFor, themeVariables } from '@acaprino/sigrid'", keywords: 'surfaces inks borders radii shadows spacing typography' },
+      { id: 'hue-scales', title: 'Tints and scales', description: 'All 18 OKLCH hues across 12 perceptual steps and neutral grays', importSnippet: "import { hueScale, grayScale } from '@acaprino/sigrid'", keywords: 'hue scale gray radix' },
+      { id: 'theme-hooks', title: 'Theme hooks', description: 'Opt-in theme modifiers: boxed keys, strong borders, bold tabs, glass', importSnippet: "import { applyTheme } from '@acaprino/sigrid'", keywords: 'boxed keys strong borders bold tabs tall strip glass' },
+    ] },
+    { label: 'Typography', icon: 'font', items: [
+      { id: 'typography', title: 'Typography', description: '7-step UI type scale, font families, icon stroke pairing, and reading prose', importSnippet: "import { applyFont, applyHeadingFont } from '@acaprino/sigrid'", keywords: 'font system Instrument Sans titles body reading prose code' },
     ] },
     { label: 'Motion', icon: 'animations', items: [
-      { id: 'motion-navigation', title: 'Moving around', keywords: 'tabs pages drawer sidebar inspector direction' },
-      { id: 'motion-settings', title: 'Motion settings', keywords: 'MotionChoice preset premium calm quiet bounce stagger speed useKeptMotion' },
-      { id: 'motion-feel', title: 'Curve and pace', keywords: 'MotionProvider easing fluent pace' },
-      { id: 'motion-open', title: 'Opening in place', keywords: 'disclosure popover accordion' },
-      { id: 'motion-surfaces', title: 'Surfaces in and out', keywords: 'dialog sheet drawer toast' },
-      { id: 'motion-choices', title: 'Choosing and pressing', keywords: 'tabs nav highlight switch checkbox' },
-      { id: 'hover', title: 'Hover background', keywords: 'HoverFollow pointer glide' },
-      { id: 'motion-pieces', title: 'List, row and card motion', keywords: 'Count rolling ItemList SwipeDeck' },
+      { id: 'motion-settings', title: 'Motion settings', description: 'User-facing MotionChoice presets, curves, pace, and per-movement controls', importSnippet: "import { MotionChoice, useKeptMotion } from '@acaprino/sigrid/assemblies'", keywords: 'MotionChoice preset premium calm quiet bounce stagger speed useKeptMotion' },
+      { id: 'motion-feel', title: 'Curve and pace', description: 'Compare easing curves (Fluent, Ease out, Ease in-out) and global speed', importSnippet: "import { MotionProvider, applyMotionFeel } from '@acaprino/sigrid'", keywords: 'MotionProvider easing fluent pace' },
+      { id: 'motion-navigation', title: 'Moving around', description: 'Directional transitions for tabs, page stacks, drawers, and sidebars', importSnippet: "import { MotionProvider } from '@acaprino/sigrid'", keywords: 'tabs pages drawer sidebar inspector direction' },
+      { id: 'motion-open', title: 'Opening in place', description: 'Height reveals for disclosures, popovers, and inline panels', importSnippet: "import { Disclosure } from '@acaprino/sigrid/components'", keywords: 'disclosure popover accordion' },
+      { id: 'motion-surfaces', title: 'Surfaces in and out', description: 'Enter/exit motion for dialogs, sheets, drawers, and toasts', importSnippet: "import { Sheet, DialogRoot } from '@acaprino/sigrid/primitives'", keywords: 'dialog sheet drawer toast' },
+      { id: 'motion-choices', title: 'Choosing and pressing', description: 'Tactile press scale, sliding selection pills, and completion pops', importSnippet: "import { ToggleGroup, Switch, Checkbox } from '@acaprino/sigrid/primitives'", keywords: 'tabs nav highlight switch checkbox' },
+      { id: 'hover', title: 'Hover background', description: 'Shared pointer-following highlight across dense list rows', importSnippet: "import { HoverFollow } from '@acaprino/sigrid/primitives'", keywords: 'HoverFollow pointer glide' },
+      { id: 'motion-pieces', title: 'List, row and card motion', description: 'Rolling counts, animated list exits/restores, and swipe resistance', importSnippet: "import { Count } from '@acaprino/sigrid/primitives'", keywords: 'Count rolling ItemList SwipeDeck' },
     ] },
   ],
 } as const satisfies Partial<Record<ViewId, readonly DemoGroup[]>>
@@ -207,7 +362,7 @@ const GROUPS = {
 export type DemoId = (typeof GROUPS)[keyof typeof GROUPS][number]['items'][number]['id']
 export const DEMO_GROUPS: Partial<Record<ViewId, readonly DemoGroup<DemoId>[]>> = GROUPS
 
-type DemoEntry = Demo<DemoId> & { view: ViewId; group: string; icon: IconName }
+export type DemoEntry = Demo<DemoId> & { view: ViewId; group: string; icon: IconName }
 
 export const DEMOS: readonly DemoEntry[] = VIEWS.flatMap(({ id: view }) =>
   (DEMO_GROUPS[view] ?? []).flatMap(({ label, icon, items }) =>
@@ -217,6 +372,13 @@ export const DEMOS: readonly DemoEntry[] = VIEWS.flatMap(({ id: view }) =>
 
 const demoById = new Map<string, DemoEntry>(DEMOS.map((demo) => [demo.id, demo]))
 export const findDemo = (id: string) => demoById.get(id)
+
+export function demoCount(view: ViewId): number {
+  if (view === 'prototypes') return PROTOTYPES.length
+  if (view === 'tutorial') return TUTORIAL_CHAPTERS.length
+  if (view === 'adhd-flows') return ADHD_FLOWS.length
+  return DEMOS.filter((item) => item.view === view).length
+}
 
 export function adjacentDemos(demo: DemoEntry | undefined) {
   const items = demo ? DEMOS.filter((item) => item.view === demo.view) : []
@@ -244,6 +406,8 @@ export function destination(rawView: string | null, id = '', open = ''): Destina
     const target = overlay ?? demo
     return { view: target.view, id: target.id }
   }
+  if (id.startsWith('tutorial-')) return { view: 'tutorial', id }
+  if (id.startsWith('adhd-')) return { view: 'adhd-flows', id }
   if (id === 'patterns' || id.startsWith('practices-')) return { view: 'layouts', id }
   if (id.startsWith('examples-')) return { view: 'prototypes', id }
   if (id.startsWith('guidelines-')) return { view: 'guidelines', id }

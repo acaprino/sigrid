@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-/** Below this point the sidebar is a drawer or, with the tabs, a page: the same `md` as `theme.css` (860px). */
+/** Narrow viewport threshold (860px, matching `--breakpoint-md` in `theme.css`) for phone pickers and narrow layouts; `AppShell` uses its own container width steps (620/850/1000px). */
 export const NARROW = '(width < 860px)'
 /** A finger, not a mouse: row swiping and the 44px sizes apply here. */
 export const COARSE = '(pointer: coarse)'

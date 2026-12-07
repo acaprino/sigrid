@@ -262,6 +262,18 @@ export const ICON_CATEGORY_OF: Readonly<Record<IconName, IconCategory>> = {
   timeline: 'time',
   flag: 'files',
   comment: 'communication',
+  calendarDays: 'time',
+  sunrise: 'time',
+  calendarRange: 'time',
+  alarm: 'time',
+  snooze: 'time',
+  checkCircle: 'actions',
+  stickyNote: 'files',
+  timer: 'time',
+  listPlus: 'files',
+  repeat: 'actions',
+  chevronUp: 'navigation',
+  clipboardList: 'files',
 }
 
 /** True for a value that names an icon theme area (`ICON_CATEGORIES`). */

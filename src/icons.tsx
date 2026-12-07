@@ -37,6 +37,11 @@ import { cn } from './lib/utils'
  * And `flag`: how much a thing matters, its priority (a mark set on it).
  * And `comment`: a remark written on a thing, and the place where its remarks are read and written (one speech bubble);
  * `threads` is a conversation, messages that answer each other.
+ * And for scheduling, recurring work, notes and completion: `calendarDays` (upcoming days on a calendar),
+ * `calendarRange` (a span of days across a calendar), `sunrise` (morning, tomorrow), `alarm` (a timed reminder),
+ * `snooze` (postpone to a later time), `timer` (a countdown or focus timer), `checkCircle` (a completed item),
+ * `stickyNote` (a quick note), `listPlus` (add to or create a list), `clipboardList` (a structured plan or project),
+ * `repeat` (a recurring schedule or loop) and `chevronUp` (collapse or move upward, matching `chevron` and `chevronDown`).
  */
 export const ICON_NAMES = [
   'all',
@@ -202,6 +207,18 @@ export const ICON_NAMES = [
   'timeline',
   'flag',
   'comment',
+  'calendarDays',
+  'sunrise',
+  'calendarRange',
+  'alarm',
+  'snooze',
+  'checkCircle',
+  'stickyNote',
+  'timer',
+  'listPlus',
+  'repeat',
+  'chevronUp',
+  'clipboardList',
 ] as const
 export type IconName = (typeof ICON_NAMES)[number]
 

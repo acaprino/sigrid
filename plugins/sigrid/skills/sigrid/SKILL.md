@@ -17,8 +17,7 @@ package that depends on it; a `file:` dependency is a link to a checkout, which 
 has it among its dependencies and it is not installed, run `npm install` if the project lets you, or say so and
 stop: do not write from memory. If there is no app at all yet, the `sigrid-new-app` skill starts one.
 
-Three more skills go deeper on one job each: `sigrid-new-app` (a new app or a mockup), `sigrid-theme` (the colours,
-the type, the density, the motion, the sounds) and `sigrid-review` (the checks and a design review).
+Four more skills go deeper on one job each: `sigrid-new-app` (a new app or a mockup), `sigrid-theme` (the OKLCH colour system, themes, type, density, motion, sounds), `sigrid-review` (checks and a design-laws review) and `sigrid-audit` (full compliance audit across R1–R14, OKLCH colours and ADHD-first flow principles).
 
 ## 2. Read, in this order
 
@@ -81,12 +80,19 @@ transition. See `docs/patterns.md`, “Keep a reference across views”, and the
   nothing: it ends in the table of the doc (severity, law, where, before, after).
 - The corners are the theme's (`sharp` 2/4/6px by default; `soft` and `round` are the theme's choice). Never write a
   radius of your own to make a screen rounder or squarer.
+- Derive every colour from one brand seed via `colorTheme` or `paletteTheme` (`sigrid-theme` skill); check both light
+  and dark contrast first with `npx --no sigrid-colors` or the showcase's Colors generator ⇄ Theme gallery, and never
+  override `--color-*` tokens by hand.
+- Apply the **5 ADHD-first flow principles** on every flow:
+  1. **Zero-loss continuity & resume**: auto-save drafts instead of discard modals or `window.confirm()`, leave return anchors, and keep prior wizard choices visible.
+  2. **Capture-first & ≤5 choices**: allow saving with one field and refining later, cap visible options per primary control group (`ToggleGroup`, `BottomTabs`, `ToolbarTabs`) to 5, and always end empty states with one concrete next action.
+  3. **Unified sensory profile & clean completion**: coordinate colour `tone`, `MotionChoice` and `SoundSettings`, distinguish task completion from ordinary saves, and let `<Count cue>` coalesce bursts.
+  4. **Concrete time & non-trapping waits**: prefer human time anchors over raw timestamps, delay loading spinners past 300 ms, and run long tasks in the background.
+  5. **Shame-free flows & focus shield**: never paint overdue backlogs in destructive red, validate only after a user gesture (blur/submit), and silence non-urgent pings during focus states.
 
 ## 4. Check
 
-From the folder found in step 1's parent project (the one whose `package.json` has the dependency), run
-`npx --no sigrid-check` (or `npx --no sigrid-check <folder>`; the same as
-`node node_modules/@acaprino/sigrid/bin/sigrid-check.mjs`). `--no` matters: without it `npx` may fetch an unrelated
+From the folder found in step 1's parent project (the one whose `package.json` has the dependency), run the unified adherence audit `npx --no sigrid-audit` (or with `--url http://localhost:5173/ --serve 'npm run dev'` to include `sigrid-look`), or run `npx --no sigrid-check` and `npx --no sigrid-look` directly. `--no` matters: without it `npx` may fetch an unrelated
 package of that name from the registry. Turn the rule `own-class` on, as every app does, with
 `{ "rules": { "own-class": "error" } }` in a `sigrid-check.config.json` beside that `package.json`: it reports every
 class written by hand and every stylesheet of the app. Fix every finding in the code, not by rewording what the user reads; a

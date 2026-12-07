@@ -102,12 +102,12 @@ stylesheet. One constant holds it (`agents/starter/src/look.ts`):
 
 | | Set with | To know |
 |---|---|---|
-| Colours | `colorTheme({ id, label, color, harmony, spot, sidebar, ground })`, given as `theme` to `applyKeptScheme` (entry file) and to `useSchemeCommands` (inside `CommandsProvider`), both from `/assemblies` | One colour of the app's own: the engine works out every token from it, in light and in dark, and holds the contrast (4.5:1 text, 3:1 non-text indicators). `npx --no sigrid-colors '#00857a'` prints what a colour gives across all four harmonies before it is chosen. `tone` (`calm`, `balanced`, `vivid`) scales vividness/lightness across accents and spot without changing hues (`tone: presetTone('balanced')` keeps it as given). `sidebar` chooses `'tenue'` (subtle), `'piena'` (solid dark tinted) or `'scura'` (sober near-black); `ground` accepts `'neutral'`/`null` or a `#rrggbb` surface tint. The colour is the one hex an app writes, with `// design-check-ignore-next-line color-value: <reason>` on the line above |
+| Colours | `colorTheme({ id, label, color, harmony, spot, sidebar, ground })` (or `paletteTheme({ seed, combo })`), given as `theme` to `applyKeptScheme` (entry file) and to `useSchemeCommands` (inside `CommandsProvider`), both from `/assemblies` | One colour of the app's own: the engine works out every token from it, in light and in dark, and holds the contrast (4.5:1 text, 3:1 non-text indicators, APCA \|Lc\| ≥ 65 on fills). Preview any candidate hex in both schemes with `npx --no sigrid-colors '#00857a'` or the showcase's **Colors generator** (`#colors-generator`, linked bidirectionally with **Theme gallery** `#theme-gallery`) before choosing it. `tone` (`calm`, `balanced`, `vivid`) scales vividness/lightness across accents and spot without changing hues (`tone: presetTone('balanced')` keeps it as given). `sidebar` chooses `'tenue'` (subtle), `'piena'` (solid dark tinted) or `'scura'` (sober near-black); `ground` accepts `'neutral'`/`null` or a `#rrggbb` surface tint. Never hand-pick shade arrays or override `--color-*` CSS variables. The seed is the one hex an app writes, with `// design-check-ignore-next-line color-value: <reason>` on the line above |
 | Harmony & spot | `harmony: 'monochromatic' \| 'complementary' \| 'analogous' \| 'tetradic'` and optional `spot: '#rrggbb' \| null` in the same call (or `harmony`, `sidebar`, `ground` on `applyTheme`) | Primary controls (`primary`, `accent-mark`, `accent`, `ring`) stay on the brand hue `H`. The harmony assigns hues to secondary (`selected*`: `H` in mono/comp, `H+30°` in analogous, `H+90°` in tetradic), `spot*` (`H+180°` in comp/tetradic, `H-30°` in analogous, `H` in mono) and `--color-harmony-1..4` (3:1 marks consumed by previews and categorical charts; mono/comp charts also add shapes/dashes/patterns for WCAG 1.4.1), and writes `data-harmony`. Omitting `spot` derives it from the harmony (`null` turns it off; `#rrggbb` sets a custom spot) |
 | Light and dark | nothing more: the two calls above | The system's until the person chooses «Light theme», «Dark theme» or «System theme» in the palette; kept under `storageKey`. No app draws a switch for it |
-| Corners | `shape: 'sharp' \| 'soft' \| 'round'` on the theme | 2/4/6px, 4/6/10px or 6/10/14px. Never a radius of the app's own |
+| Corners | `shape: 'square' \| 'sharp' \| 'soft' \| 'round'` on the theme | 0/0/0px, 2/4/6px, 4/6/10px (default) or 6/10/14px. Never a radius of the app's own |
 | Density | `applyDensity(root, 'compact' \| 'normal' \| 'large')` | The heights of controls and rows, and their padding; a finger always gets 44px |
-| Type | `applyFont(root, id, { iconStroke })` for the interface, `applyHeadingFont(root, id, weight)` for the titles | The optional icon stroke defaults to 1.5px and can be set with the face to match its weight. The sizes are 12, 13, 14, 16, 18, 20 and 24px and the weights 400, 500 and 600, through `Text` and `Heading`: no size or weight is written. The ids are `FONTS`; only `plex` and `inter` come with `fonts.css`, and any other is drawn where the app brings its files, or falls back along its stack |
+| Type | `applyFont(root, id, { iconStroke })` for the interface, `applyHeadingFont(root, id, weight)` for the titles | The optional icon stroke defaults to 1.5px and can be set with the face to match its weight. The sizes are 12, 13, 14, 16, 18, 20 and 24px (plus 30/40px for `ArticleHeader`, large `Prose` and hero figures) and the weights 400, 500 and 600, through `Text` and `Heading`: no size or weight is written. The ids are `FONTS`; `instrument` (default), `plex` and `inter` come with `fonts.css`, and any other is drawn where the app brings its files, or falls back along its stack |
 | Icons | `IconProvider pack={…}` from `@acaprino/sigrid` around the app root (optional: defaults to `NEOTOKYO_ICONS`) | Apps ask `<Icon name="…" />` for a semantic meaning, never importing raw SVGs. Eight optional zero-cost entries ship alongside the built-in `NEOTOKYO_ICONS` default (`@acaprino/sigrid` / `/icons-neotokyo`): three other Sigrid originals (`DREAMDIVER_ICONS` `/icons-dreamdiver`, `SECTION9_ICONS` `/icons-section9`, `XIOX_ICONS` `/icons-xiox`) and five shadcn-aligned packs (`LUCIDE_ICONS` `/icons-lucide`, `TABLER_ICONS` `/icons-tabler`, `PHOSPHOR_ICONS` `/icons-phosphor`, `HUGEICONS` `/icons-hugeicons`, `REMIX_ICONS` `/icons-remix`). Both `<Icon>` and every built-in control's chrome switch together; apps staying on `NEOTOKYO_ICONS` pay zero bytes. App-root choice only; never draw a user picker for icon packs |
 | Motion | `applyKeptMotion(KEPT)` in the entry file, `useKeptMotion(KEPT)` into `MotionProvider`, `MotionChoice` in the settings, `useMotionCommands(KEPT)` for the palette | Off until the app or the person turns it on; the person's choice, kept between visits. `MotionChoice` takes its words from `WordsProvider` (or `text`) |
 | Sound | `useKeptSound(key)` into `<InteractionSound {...sound} />`, mounted once inside `CommandsProvider`, and `SoundSettings` in the settings | Off until the person turns it on. The sounds answer what a command or a control does (`commit`, `reject`, `undo`, `cue`, `detent`): an app plays none by hand |
@@ -157,9 +157,8 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
 2. Take every control from the toolkit, each from the entry of its level: `@acaprino/sigrid/primitives`,
    `/components`, `/layout` (the frame) and `/assemblies`; the main entry, `@acaprino/sigrid`, holds what does not
    draw (themes, density, words, motion, media queries). The catalogue says which entry exports each name: do not
-   guess it. The table, the virtual list, the list put in order by hand, the rich text field, the graph canvas, the
-   terminal, the code view and statistical charts are assemblies with entries of their own (`/table`, `/virtual`, `/reorder`, `/rich-text`,
-   `/graph`, `/terminal`, `/code`, `/chart`; the graph also needs `@import "@acaprino/sigrid/graph.css"`; the terminal brings
+   guess it. Optional heavy parts have entries of their own (`/table`, `/virtual`, `/reorder`, `/avatar-picker`, `/rich-text`,
+   `/graph`, `/terminal`, `/dock`, `/code`, `/chart`; the graph also needs `@import "@acaprino/sigrid/graph.css"`; the terminal brings
    xterm's stylesheet itself, so an app imports none; a terminal keeps its keys, and the ones the app keeps are `appKeys`).
    For statistical charts, give the plot an `aria-label`. Use `formatAxis` for compact numeric ticks, `formatValue`
    for full tooltip values, `referenceLines` for a named target and a dashed line for a series such as a forecast.
@@ -240,6 +239,16 @@ timers or animations by hand:
   events (`events()`) and unresolved command/cue bindings (`orphans()`), so Playwright and coding agents can assert
   keyboard → command → undo/cue chains directly.
 
+### ADHD-first flow principles
+
+Apply these five flow rules alongside R1 to R14 on every screen you design or change (see the showcase's **ADHD in practice** chapter):
+
+1. **Zero-loss continuity & instant resume**: auto-save drafts instead of showing blocking "Discard changes?" modals or `window.confirm()`; leave a visible return anchor after interruptions; keep prior choices visible in multi-step flows and carry the identifying reference across views.
+2. **Capture-first start & ≤5 choices**: let a person save with one field and refine later; cap visible primary options per group (`ToggleGroup`, `BottomTabs`, `ToolbarTabs`, quick choices) to 5; never end an empty state or flow at a dead end (name one clear next action).
+3. **Unified sensory profile & clean completion**: coordinate colour `tone`, `MotionChoice` and `SoundSettings` without hand-played sounds; make completing a task feel distinct from an ordinary save; coalesce rapid `<Count cue>` bursts calmly.
+4. **Concrete time & non-trapping waits**: lead with human time anchors ("in 20 min", "tomorrow 9:00") before raw timestamps; skip loading spinners under 300 ms; run long jobs in the background with progress rather than locking the screen.
+5. **Shame-free flows & focus shield**: never paint overdue counts or backlogs in destructive red (`tone="danger"` / `variant="destructive"` is strictly for irreversible deletes and real failures); validate fields only after a user gesture (blur/submit); silence non-urgent pings during focus states.
+
 ## The rules that are broken most often
 
 The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
@@ -278,7 +287,7 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
   elevation by putting `bg-paper-2` or another `Card` inside a raised `Card` (R4). For visual preview tiles in a grid,
   use `PreviewCard` from `@acaprino/sigrid/components`.
 - Match field weight to context (`outline`, `soft`, `quiet`, plus `FieldGroup` and `FieldDefaults` from
-  `@acaprino/sigrid/components`): use `outline` (3:1 border) for standalone forms on open ground (login, signup,
+  `@acaprino/sigrid/components`): use `outline` (`border-input` hairline; 3:1 when `controls: 'strong'`) for standalone forms on open ground (login, signup,
   settings forms); use `soft` (`bg-ink/6`, light borderless fill) for standalone stacked mobile forms that should stay
   airy without dark rectangles; use `quiet` (borderless at rest) only when another frame already anchors the control —
   toolbar pickers, inline editable titles, and dense metadata/mobile sheets inside `FieldGroup` (`variant="raised"` on a
@@ -289,11 +298,11 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
   itself gives to a part goes through that part's `color` prop (the owner's rule of 2026-12-02; `Button`,
   `Badge`, `Checkbox`, `Switch`, `RadioGroup`, `Slider`, `Progress`, `ProgressRing`, `ProgressSegments`, `LevelMeter`,
   `Waveform`, `AudioPlayer`, `Dictation`, `Sparkline` and `Steps` take it), never through a class or a style.
-- Radii 2, 4 and 6px through the tokens (a theme may choose the rounder `soft` 4/6/10 or `round` 6/10/14); a 4px spacing grid; text sizes 12, 13, 14, 16, 18, 20 and 24px; weights
+- Radii default to `soft` 4/6/10px through the tokens (a theme may choose `square` 0/0/0, `sharp` 2/4/6 or `round` 6/10/14); a 4px spacing grid; interface text sizes 12, 13, 14, 16, 18, 20 and 24px; weights
   400, 500 and 600; icons 16 or 14px (R7).
 - Keep interface surfaces clear. Blur belongs inside `Thumbnail` image previews. No gradient, emoji in the interface,
-  decorative icon or looping animation. Glass is only a
-  theme's `material: 'glass'` (the window's own material behind the page's ground), never drawn by a part.
+  decorative icon or looping animation. Glass comes only from a
+  theme's `material` (`'glass'` by default; `'solid'` opts out; the window's own material behind the page's ground), never drawn by a part.
 - Motion only after a gesture, or following live data the app shows (a `Count` with `rolling`, a `LevelMeter`, a live
   `Waveform`, the wave and the halo of a `Dictation`, the new rows of an animated `ItemList`), and only when the app turned it on (`animated`, or `MotionProvider`); never a
   loop; everything works with it off. How it moves is the app's choice, once for the whole page: the curve (`fluent` at first, or
@@ -368,8 +377,15 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
 
 ## Check your work
 
-Run it from the folder whose `package.json` has `@acaprino/sigrid` among its dependencies (in a monorepo that is
-not always the app's own folder):
+Run the unified adherence audit from the folder whose `package.json` has `@acaprino/sigrid` among its dependencies (in a monorepo that is not always the app's own folder):
+
+```bash
+npx --no sigrid-audit                                          # sigrid-check + OKLCH theme/contrast + scale/RTL + ADHD flow checks
+npx --no sigrid-audit --url http://localhost:5173/ --serve 'npm run dev'  # also runs sigrid-look in a browser (390px & 1440px, light & dark)
+npx --no sigrid-audit --json                                   # structured adherence scorecard for agents and CI
+```
+
+You can also run the individual tools directly:
 
 ```bash
 npx --no sigrid-check            # the sources in ./src against DESIGN.md

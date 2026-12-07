@@ -7,8 +7,8 @@ import { FIELD_HEIGHT, FIELD_HOVER, FIELD_OFF, FIELD_SOFT, FIELD_SURFACE, FIELD_
 import { resolveFieldVariant, useFieldRow } from '../internal/field-group'
 
 // The form is Park's `input` recipe, md size and outline variant: 40px tall, l2 corners, 12px of side padding, no fill.
-// Park's border is its gray step 7, lighter than 3:1: here it stays `border-input` (>= 3:1 on every background,
-// contrast test). The text is 14px at every width. The border is every field's (`lib/field.ts`), the
+// Resting fields use `border-input` (1.65:1 hairline by default; 3:1 when `controls: 'strong'`; snaps to `ring` >= 3:1 on focus).
+// The text is 14px at every width. The border is every field's (`lib/field.ts`), the
 // toolkit's focus ring (`lib/focus.ts`, R8), no automatic motion, the same height with a finger, no forced default `type`. The parts every field shares are in `lib/field.ts`.
 const INPUT_BASE = cn(
   FIELD_HEIGHT,
@@ -31,7 +31,7 @@ type InputOwnProps = React.ComponentProps<'input'> & {
    * figures), `sm` 160px (an amount, a date, a code), `md` 256px (a short name). Absent: as wide as its place.
    */
   short?: keyof typeof WIDTH | undefined
-  /** `outline` (default): 3:1 border. `soft`: light borderless fill (`bg-ink/6`). `quiet`: fully borderless (automatic inside `FieldRow`). */
+  /** `outline` (default): `border-input` hairline (`3:1` with `controls: 'strong'`). `soft`: light borderless fill (`bg-ink/6`). `quiet`: fully borderless (automatic inside `FieldRow`). */
   variant?: FieldVariant | undefined
 }
 

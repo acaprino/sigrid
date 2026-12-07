@@ -171,6 +171,17 @@ const X = svgGlyph('LucideX', [["path","M18 6 6 18"],["path","m6 6 12 12"]])
 const Zap = svgGlyph('LucideZap', [["path","M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"]])
 const ZoomIn = svgGlyph('LucideZoomIn', [["circle",{cx:"11",cy:"11",r:"8"}],["line",{x1:"21",x2:"16.65",y1:"21",y2:"16.65"}],["line",{x1:"11",x2:"11",y1:"8",y2:"14"}],["line",{x1:"8",x2:"14",y1:"11",y2:"11"}]])
 const ZoomOut = svgGlyph('LucideZoomOut', [["circle",{cx:"11",cy:"11",r:"8"}],["line",{x1:"21",x2:"16.65",y1:"21",y2:"16.65"}],["line",{x1:"8",x2:"14",y1:"11",y2:"11"}]])
+const AlarmClock = svgGlyph('LucideAlarmClock', [["circle",{cx:"12",cy:"13",r:"8"}],["path","M12 9v4l2 2"],["path","M5 3 2 6"],["path","m22 6-3-3"],["path","M6.38 18.7 4 21"],["path","M17.64 18.67 20 21"]])
+const CalendarDays = svgGlyph('LucideCalendarDays', [["path","M8 2v3"],["path","M16 2v3"],["rect",{x:"3",y:"3",width:"18",height:"18",rx:"2"}],["path","M3 9h18"],["path","M8 13h.01"],["path","M12 13h.01"],["path","M16 13h.01"],["path","M8 17h.01"],["path","M12 17h.01"],["path","M16 17h.01"]])
+const CalendarRange = svgGlyph('LucideCalendarRange', [["rect",{x:"3",y:"3",width:"18",height:"18",rx:"2"}],["path","M16 2v3"],["path","M3 9h18"],["path","M8 2v3"],["path","M17 13h-6"],["path","M13 17H7"],["path","M7 13h.01"],["path","M17 17h.01"]])
+const CircleCheck = svgGlyph('LucideCircleCheck', [["circle",{cx:"12",cy:"12",r:"10"}],["path","m16 9-5.5 5.5L8 12"]])
+const ClipboardList = svgGlyph('LucideClipboardList', [["rect",{width:"8",height:"4",x:"8",y:"2",rx:"1",ry:"1"}],["path","M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"],["path","M12 11h4"],["path","M12 16h4"],["path","M8 11h.01"],["path","M8 16h.01"]])
+const ClockArrowUp = svgGlyph('LucideClockArrowUp', [["path","M12 6v6l2.229 1.114"],["path","M18 15v6"],["path","m21 18-3-3-3 3"],["path","M21.92 13.265a10 10 0 1 0-8.073 8.565"]])
+const ListPlus = svgGlyph('LucideListPlus', [["path","M16 5H3"],["path","M11 12H3"],["path","M16 19H3"],["path","M18 9v6"],["path","M21 12h-6"]])
+const Repeat = svgGlyph('LucideRepeat', [["path","m17 2 4 4-4 4"],["path","M3 11v-1a4 4 0 0 1 4-4h14"],["path","m7 22-4-4 4-4"],["path","M21 13v1a4 4 0 0 1-4 4H3"]])
+const StickyNote = svgGlyph('LucideStickyNote', [["path","M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"],["path","M15 3v5a1 1 0 0 0 1 1h5"]])
+const Sunrise = svgGlyph('LucideSunrise', [["path","M12 3v6"],["path","M16 17a4 4 0 0 0-8 0"],["path","m19.07 9.93-1.41 1.41"],["path","M2 17h2"],["path","M20 17h2"],["path","M22 21H2"],["path","m4.93 9.93 1.41 1.41"],["path","m9 6 3-3 3 3"]])
+const Timer = svgGlyph('LucideTimer', [["line",{x1:"10",x2:"14",y1:"2",y2:"2"}],["line",{x1:"12",x2:"15",y1:"14",y2:"11"}],["circle",{cx:"12",cy:"14",r:"8"}]])
 
 const ICONS: Readonly<Record<IconName, Glyph>> = {
   all: List,
@@ -336,6 +347,18 @@ const ICONS: Readonly<Record<IconName, Glyph>> = {
   timeline: ChartGantt,
   flag: Flag,
   comment: MessageCircle,
+  calendarDays: CalendarDays,
+  sunrise: Sunrise,
+  calendarRange: CalendarRange,
+  alarm: AlarmClock,
+  snooze: ClockArrowUp,
+  checkCircle: CircleCheck,
+  stickyNote: StickyNote,
+  timer: Timer,
+  listPlus: ListPlus,
+  repeat: Repeat,
+  chevronUp: ChevronUp,
+  clipboardList: ClipboardList,
 }
 
 const CHROME: Readonly<Record<ChromeGlyphName, Glyph>> = {

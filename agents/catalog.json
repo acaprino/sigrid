@@ -164,7 +164,19 @@
   "verifiedUser",
   "timeline",
   "flag",
-  "comment"
+  "comment",
+  "calendarDays",
+  "sunrise",
+  "calendarRange",
+  "alarm",
+  "snooze",
+  "checkCircle",
+  "stickyNote",
+  "timer",
+  "listPlus",
+  "repeat",
+  "chevronUp",
+  "clipboardList"
  ],
  "iconPacks": [
   {
@@ -395,7 +407,19 @@
   "verifiedUser": "communication",
   "timeline": "time",
   "flag": "files",
-  "comment": "communication"
+  "comment": "communication",
+  "calendarDays": "time",
+  "sunrise": "time",
+  "calendarRange": "time",
+  "alarm": "time",
+  "snooze": "time",
+  "checkCircle": "actions",
+  "stickyNote": "files",
+  "timer": "time",
+  "listPlus": "files",
+  "repeat": "actions",
+  "chevronUp": "navigation",
+  "clipboardList": "files"
  },
  "iconCategoryMeta": {
   "navigation": {
@@ -1013,7 +1037,7 @@
     },
     {
      "file": "src/index.ts",
-     "about": "@acaprino/sigrid, its main entry: the ground every level stands on, with nothing that draws. The theme engine and\nthe colours, the density, the words the parts say by themselves, the switch for motion, and the helpers of\nbehaviour (media queries, drops, overlays, Markdown as data). What draws is in the entries of the levels, each on\nthe ones before it: `/primitives` (one control), `/components` (primitives put together for one need), `/layout`\n(the frame of an app and its regions) and `/assemblies` (components that do a whole function together); the\nassemblies that rest on a library an app may not need have entries of their own (`/table`, `/virtual`, `/reorder`,\n`/rich-text`, `/graph`). No app concepts anywhere: each app composes its screens on top of this (the example\napplications are in `agents/examples`).",
+     "about": "@acaprino/sigrid, its main entry: the ground every level stands on, with nothing that draws. The theme engine and\nthe colours, the density, the words the parts say by themselves, the switch for motion, and the helpers of\nbehaviour (media queries, drops, overlays, Markdown as data). What draws is in the entries of the levels, each on\nthe ones before it: `/primitives` (one control), `/components` (primitives put together for one need), `/layout`\n(the frame of an app and its regions) and `/assemblies` (components that do a whole function together); the\nassemblies that rest on a library an app may not need have entries of their own (`/table`, `/virtual`, `/reorder`,\n`/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/chart`). No app concepts anywhere: each app composes its screens on top of this (the example\napplications are in `agents/examples`).",
      "also": [
       "SigridCommands",
       "SigridCues"
@@ -1266,7 +1290,7 @@
         },
         {
          "name": "icons",
-         "type": "Readonly<Record<\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"…",
+         "type": "Readonly<Record<\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"mail\" | \"refres…",
          "required": true,
          "doc": "Semantic drawings keyed by every `IconName`."
         },
@@ -1823,7 +1847,7 @@
     },
     {
      "file": "src/internal/media.ts",
-     "about": "Below this point the sidebar is a drawer or, with the tabs, a page: the same `md` as `theme.css` (860px).",
+     "about": "Narrow viewport threshold (860px, matching `--breakpoint-md` in `theme.css`) for phone pickers and narrow layouts; `AppShell` uses its own container width steps (620/850/1000px).",
      "functions": [
       {
        "name": "useMedia",
@@ -2298,13 +2322,13 @@
          "name": "FLUENT_DURATIONS",
          "type": "{ readonly faster: 90; readonly fast: 140; readonly normal: 190; }",
          "required": true,
-         "doc": "Fluent 2's duration tokens, in milliseconds (`@fluentui/tokens`, `durationFaster`, `durationFast`, `durationNormal`): the three short ones, written once in the registry. The values are Fluent's, unchanged."
+         "doc": "Short duration tokens in milliseconds from `MOTION_TIMES` (`90 / 140 / 190`), keeping the legacy export name (`FLUENT_DURATIONS`)."
         },
         {
          "name": "FLUENT_CURVES",
          "type": "{ readonly decelerateMid: readonly [0.16, 1, 0.3, 1]; readonly accelerateMin: readonly [0.4, 0, 1, 1]; readonly easyEase: readonly [0.22, 1, 0.36, 1]; }",
          "required": true,
-         "doc": "Fluent 2's curve tokens, as the control points of a cubic Bézier (`@fluentui/tokens`, `curveDecelerateMid`, `curveAccelerateMid`, `curveEasyEase`): the ones the toolkit uses. The values are Fluent's, unchanged. None leaves 0..1: nothing overshoots."
+         "doc": "Role-based cubic Bézier curves from `FLUENT_BY_KIND` (`enter`, `leave`, `move`), keeping the legacy export name (`FLUENT_CURVES`). None leaves 0..1: nothing overshoots."
         },
         {
          "name": "DURATION_MS",
@@ -2795,7 +2819,7 @@
         {
          "name": "radii",
          "type": "ThemeRadii",
-         "doc": "The corner radii in px, for an app whose corners are none of the three shapes (for example 4/6/8/12): `sm`, `md`, `lg` and `xl` go to `--radius-sm`, `-md`, `-lg` and `-xl`; `button` and `chip` default to `md`. Absent, or not whole numbers (0 to 64; `button` and `chip` to 9999, a pill): the radii of `shape`."
+         "doc": "The corner radii in px, for an app whose corners are none of the four shapes (for example 4/6/8/12): `sm`, `md`, `lg` and `xl` go to `--radius-sm`, `-md`, `-lg` and `-xl`; `button` and `chip` default to `md`. Absent, or not whole numbers (0 to 64; `button` and `chip` to 9999, a pill): the radii of `shape`."
         },
         {
          "name": "keys",
@@ -2805,7 +2829,7 @@
         {
          "name": "controls",
          "type": "\"strong\" | \"divider\"",
-         "doc": "The edge of outline actions. `divider` (default) uses `line`. `strong` uses the 3:1 control border and sets `data-controls=\"strong\"`. Outline fields always use the control border."
+         "doc": "The edge of outline actions and resting control borders. `divider` (default) uses `line` for outline buttons and a `1.65:1` resting hairline for `input` (`border-input`, snapping to `ring` >= 3:1 on focus). `strong` raises both outline buttons and resting control borders to `3:1` and sets `data-controls=\"strong\"`."
         },
         {
          "name": "tabs",
@@ -2825,7 +2849,7 @@
         {
          "name": "dark",
          "type": "ThemeDark",
-         "doc": "The dark scheme: how deep it is and whether its backgrounds take the theme's hue. Absent, or with no valid value: the standard anthracite in the theme's hue. A curated palette (`surfaces`) keeps its own backgrounds, whatever is here."
+         "doc": "The dark scheme: how deep it is and whether its backgrounds take the theme's hue. Absent, or with no valid value: the deep dark ladder (`DEFAULT_DARK_DEPTH`) in the theme's hue. A curated palette (`surfaces`) keeps its own backgrounds, whatever is here."
         },
         {
          "name": "light",
@@ -4107,7 +4131,7 @@
        "props": [
         {
          "name": "name",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"mail\" | \"refresh\" | \"all\" | \"ta…",
          "required": true
         },
         {
@@ -4477,7 +4501,7 @@
     },
     {
      "file": "src/primitives/checkbox.tsx",
-     "about": "Park UI (MIT) checkbox 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/checkbox.ts)\nFrom Park's `checkbox` recipe comes the form of the control (its sm size: an 18px box with l1 corners, its solid\nvariant: when checked the box is a fill with the mark in the contrast color). The border at rest stays our `input`\ntoken (3:1, WCAG 1.4.11): Park's is its hairline `border`. The fill is the accent, with the label colour the engine\npairs with it for the mark (the owner's design of 2026-11-22; it was the ink). An app may round its own boxes in its own CSS, through the shape token `--radius-check`.\nBehaviour: Ark UI's Checkbox (`@ark-ui/react/checkbox`: a hidden `<input type=\"checkbox\">` inside a `<label>`, with\nnative Space toggle, Enter ignored, and native `\"indeterminate\"` state). With `animated` the mark grows once, with\nthe Web animation from `motion-impl` (`popCheck`), only after the user's click, never on a mark already present at\nmount and never with `prefers-reduced-motion`.\nWith `label` the box comes with its words: one `<label>` around both, so a press on the words checks it too, the\nrow as tall as the smallest control (44px with a finger), in the text of what is around it.",
+     "about": "Park UI (MIT) checkbox 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/checkbox.ts)\nFrom Park's `checkbox` recipe comes the form of the control (its sm size: an 18px box with l1 corners, its solid\nvariant: when checked the box is a fill with the mark in the contrast color). The border at rest uses our `input`\ntoken (1.65:1 resting hairline by default; 3:1 when `controls: 'strong'`). The fill is `accent-mark`, with `accent-mark-foreground`\npaired for the mark (the owner's design of 2026-11-22; it was the ink). An app may round its own boxes in its own CSS, through the shape token `--radius-check`.\nBehaviour: Ark UI's Checkbox (`@ark-ui/react/checkbox`: a hidden `<input type=\"checkbox\">` inside a `<label>`, with\nnative Space toggle, Enter ignored, and native `\"indeterminate\"` state). With `animated` the mark grows once, with\nthe Web animation from `motion-impl` (`popCheck`), only after the user's click, never on a mark already present at\nmount and never with `prefers-reduced-motion`.\nWith `label` the box comes with its words: one `<label>` around both, so a press on the words checks it too, the\nrow as tall as the smallest control (44px with a finger), in the text of what is around it.",
      "components": [
       {
        "name": "Checkbox",
@@ -5075,7 +5099,7 @@
     },
     {
      "file": "src/primitives/heading.tsx",
-     "about": "The title of a part of a screen, at the size DESIGN.md gives it (Typography): a page 24px, a section 20px, a card 18px,\na small title 16px (a dialog, a message in a card), all in the ink and in the titles' font (`font-heading`: the\ninterface font at 500 unless the app sets an override with `applyHeadingFont`); or the small label over a group (12px,\nmedium, muted, in capitals with calm tracking as `GROUP_LABEL` (the label over a group of a menu, of the sidebar, of a `FieldGroup`), always in the interface font: «Now», «In the stack»). The level of the element is the screen's outline, chosen apart from the size.\nAn icon before it (R6) sits in a muted 16px slot. It takes no class or style: an app that titles a part with it\nwrites none (the owner's rule of 2026-11-23). With `truncate` it is one line, cut where its place ends. A title of\nseveral lines is balanced (no word alone on the last one), and one that opens with a quotation mark hangs the mark\ninto the margin by half its width, so its edge reads straight (internal/hang.ts).",
+     "about": "The title of a part of a screen, at the size DESIGN.md gives it (Typography): a page 24px, a section 20px, a card 18px,\na small title 16px (a dialog, a message in a card), all in the ink and in the titles' font (`font-heading`: the\ninterface font at 600 unless the app sets an override with `applyHeadingFont`); or the small label over a group (12px,\nmedium, muted, in capitals with calm tracking as `GROUP_LABEL` (the label over a group of a menu, of the sidebar, of a `FieldGroup`), always in the interface font: «Now», «In the stack»). The level of the element is the screen's outline, chosen apart from the size.\nAn icon before it (R6) sits in a muted 16px slot. It takes no class or style: an app that titles a part with it\nwrites none (the owner's rule of 2026-11-23). With `truncate` it is one line, cut where its place ends. A title of\nseveral lines is balanced (no word alone on the last one), and one that opens with a quotation mark hangs the mark\ninto the margin by half its width, so its edge reads straight (internal/hang.ts).",
      "components": [
       {
        "name": "Heading",
@@ -5181,7 +5205,7 @@
         {
          "name": "variant",
          "type": "FieldVariant",
-         "doc": "`outline` (default): 3:1 border. `soft`: light borderless fill (`bg-ink/6`). `quiet`: fully borderless (automatic inside `FieldRow`)."
+         "doc": "`outline` (default): `border-input` hairline (`3:1` with `controls: 'strong'`). `soft`: light borderless fill (`bg-ink/6`). `quiet`: fully borderless (automatic inside `FieldRow`)."
         }
        ],
        "passesOn": true
@@ -5657,7 +5681,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"mail\" | \"refresh\" | \"all\" | \"ta…",
          "doc": "One of Sigrid's icons, drawn in the box while the picture loads and when it fails. Without it the box is empty, at the same size."
         },
         {
@@ -7977,7 +8001,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"mail\" | \"refresh\" | \"all\" | \"ta…",
          "doc": "Its icon, by one of Sigrid's names; without one the row keeps the empty slot (R6)."
         },
         {
@@ -8014,7 +8038,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"mail\" | \"refresh\" | \"all\" | \"ta…",
          "doc": "Its icon, by one of Sigrid's names; without one the row keeps the empty slot (R6)."
         },
         {
@@ -8069,7 +8093,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …"
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"mail\" | \"refresh\" | \"all\" | \"ta…"
         },
         {
          "name": "disabled",
@@ -10279,7 +10303,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"mail\" | \"refresh\" | \"all\" | \"ta…",
          "required": true,
          "doc": "Icon name from Sigrid's icon set (`delete`, `archive`, `check`…)."
         },
@@ -10678,7 +10702,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"mail\" | \"refresh\" | \"all\" | \"ta…",
          "doc": "The icon before the title: one of Sigrid's names. `key` by default."
         },
         {
@@ -11418,7 +11442,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"mail\" | \"refresh\" | \"all\" | \"ta…",
          "doc": "An icon that tells what kind of request it is; none for most."
         }
        ]
@@ -12439,7 +12463,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"mail\" | \"refresh\" | \"all\" | \"ta…",
          "doc": "Optional Sigrid icon before the label."
         },
         {
@@ -14564,7 +14588,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"mail\" | \"refresh\" | \"all\" | \"ta…",
          "doc": "One of Sigrid's icons, drawn while the logo loads, or in its place."
         }
        ]
@@ -15275,7 +15299,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …"
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"mail\" | \"refresh\" | \"all\" | \"ta…"
         },
         {
          "name": "items",
@@ -16260,7 +16284,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"mail\" | \"refresh\" | \"all\" | \"ta…",
          "doc": "An icon before the name, by one of Sigrid's names, when it tells what the command does."
         }
        ]
@@ -18631,12 +18655,12 @@
         },
         {
          "name": "leftIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"mail\" | \"refresh\" | \"all\" | \"ta…",
          "doc": "The icons of the two buttons. Default the two arrows."
         },
         {
          "name": "rightIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …"
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"mail\" | \"refresh\" | \"all\" | \"ta…"
         },
         {
          "name": "layout",
@@ -19045,12 +19069,12 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"mail\" | \"refresh\" | \"all\" | \"ta…",
          "doc": "A meaning of Sigrid's icons (`folder`, `file`…); a name Sigrid does not draw is an empty slot. In a tree where some rows have one, a row without keeps an empty slot (R6)."
         },
         {
          "name": "openIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"mail\" | \"refresh\" | \"all\" | \"ta…",
          "doc": "The icon of a branch while it is open (`folderOpen` for a `folder`). Absent: `icon`, open or closed."
         },
         {
@@ -19976,7 +20000,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …"
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"mail\" | \"refresh\" | \"all\" | \"ta…"
         },
         {
          "name": "size",
@@ -20615,7 +20639,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"mail\" | \"refresh\" | \"all\" | \"ta…",
          "doc": "One of Sigrid's icons before the name."
         },
         {
@@ -20665,7 +20689,7 @@
         },
         {
          "name": "actionIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"mail\" | \"refresh\" | \"all\" | \"ta…",
          "doc": "The icon of that button, one of Sigrid's. Default `play`."
         },
         {
@@ -21389,7 +21413,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"mail\" | \"refresh\" | \"all\" | \"ta…",
          "doc": "In place of the panel's `params` (`DockTabParams`)."
         },
         {
@@ -21463,7 +21487,7 @@
        "fields": [
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"mail\" | \"refresh\" | \"all\" | \"tag\" | \"labels\" …",
+         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"undo\" | \"error\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"mail\" | \"refresh\" | \"all\" | \"ta…",
          "doc": "An icon before the title."
         },
         {

@@ -78,8 +78,8 @@ const inlineCss = {
 await build({
   plugins: [syncExternalStore, chartDepsEsm, compilerRuntime, inlineCss],
   // The main entry (the ground: themes, words, helpers), one for each level that draws (primitives, components, the
-  // frame, assemblies), and one for each assembly that rests on a library an app may not need (a table, a long list, a
-  // list put in order by dragging, formatted text, a graph): what they share is in common chunks.
+  // frame, assemblies), optional subpath entries (`table`, `virtual`, `reorder`, `avatar-picker`, `rich-text`,
+  // `graph`, `terminal`, `dock`, `code`, `chart`), and the 9 icon packs: what they share is in common chunks.
   // The Tauri entry's source is outside `src/` (the toolkit knows no shell): the entries are named, so each one is
   // `dist/<name>.js` wherever its source is.
   entryPoints: {

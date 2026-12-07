@@ -145,7 +145,9 @@ function ColumnsTable() {
           </Button>
         </DataTableColumnsMenu>
       </div>
-      <DataTable aria-label="Files with columns you set" columns={SET_COLUMNS} rows={FEW} rowId={(file) => file.id} resizable columnWidths={widths} onColumnWidthsChange={setWidths} hiddenColumns={hidden} pinFirst className="rounded-md border border-line" />
+      <div className="w-full max-w-full lg:w-2xl">
+        <DataTable aria-label="Files with columns you set" columns={SET_COLUMNS} rows={FEW} rowId={(file) => file.id} resizable columnWidths={widths} onColumnWidthsChange={setWidths} hiddenColumns={hidden} pinFirst className="rounded-md border border-line" />
+      </div>
     </Column>
   )
 }
@@ -210,6 +212,7 @@ export function DataTables() {
   return (
     <Section
       id="data-table"
+      collapsible
       title="DataTable"
       note={
         <>

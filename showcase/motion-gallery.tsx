@@ -82,7 +82,7 @@ export function DemoMotionSettings({ demo, kept, onChange }: { demo: DemoId; kep
     sharedLabel: 'Presets, curve and pace',
   }), [words])
   return (
-    <DemoSettingsSection title="Motion">
+    <DemoSettingsSection title="Motion" icon="animations">
       <MotionChoice value={kept} onChange={onChange} text={text} movements={DEMO_MOVEMENTS[demo] ?? []} />
     </DemoSettingsSection>
   )
@@ -195,7 +195,7 @@ export function MotionSettingsSection({ kept, onChange }: { kept: KeptMotion; on
   return (
     <Section
       id="motion-settings"
-      title="Settings: how it moves"
+      title="Motion settings"
       note="Change the preset or turn individual movements on and off. The examples use the same settings across the showcase. Your system's reduced-motion preference takes priority."
     >
       <Row label="Try a count change">

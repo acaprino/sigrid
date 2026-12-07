@@ -1,8 +1,8 @@
 // Park UI (MIT) checkbox 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/checkbox.ts)
 // From Park's `checkbox` recipe comes the form of the control (its sm size: an 18px box with l1 corners, its solid
-// variant: when checked the box is a fill with the mark in the contrast color). The border at rest stays our `input`
-// token (3:1, WCAG 1.4.11): Park's is its hairline `border`. The fill is the accent, with the label colour the engine
-// pairs with it for the mark (the owner's design of 2026-11-22; it was the ink). An app may round its own boxes in its own CSS, through the shape token `--radius-check`.
+// variant: when checked the box is a fill with the mark in the contrast color). The border at rest uses our `input`
+// token (1.65:1 resting hairline by default; 3:1 when `controls: 'strong'`). The fill is `accent-mark`, with `accent-mark-foreground`
+// paired for the mark (the owner's design of 2026-11-22; it was the ink). An app may round its own boxes in its own CSS, through the shape token `--radius-check`.
 // Behaviour: Ark UI's Checkbox (`@ark-ui/react/checkbox`: a hidden `<input type="checkbox">` inside a `<label>`, with
 // native Space toggle, Enter ignored, and native `"indeterminate"` state). With `animated` the mark grows once, with
 // the Web animation from `motion-impl` (`popCheck`), only after the user's click, never on a mark already present at

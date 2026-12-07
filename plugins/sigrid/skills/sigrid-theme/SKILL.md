@@ -13,21 +13,14 @@ entry file, from one constant. The table that says which function sets what is i
 Before calling a function, look it up: `npx --no sigrid-catalog colorTheme applyKeptScheme applyHeadingFont`
 prints how each is called and the entry it is imported from. Do not guess an argument.
 
-- **Colours.** One colour of the app's own, given to `colorTheme`; every token comes from it, in light and in
-  dark. See what a colour gives before choosing it: `npx --no sigrid-colors '#rrggbb'` (the three spots that go
-  with it and every token in both schemes), or `--base '#rrggbb'` for the accents that go with a page colour. Keep
-  the colour as written with `tone: presetTone('balanced')`. No other colour is written anywhere in the app.
+- **Colours & OKLCH themes.** One seed colour of the app's own, given to `colorTheme({ id, label, color, harmony, spot, sidebar, ground })` or `paletteTheme({ seed, combo })`: the engine computes every surface, ink, selection, spot and harmony token in both light and dark while holding WCAG 4.5:1 text and APCA |Lc| ≥ 65 on fills. Before adopting a colour, inspect its four harmonies and both schemes with `npx --no sigrid-colors '#rrggbb' [--harmony ...] [--tone ...]` (or `--base '#rrggbb'` for accents that pair with a page colour), or explore the 12-step OKLCH scale and presets in the showcase's **Colors generator** ⇄ **Theme gallery**. Keep the colour as written with `tone: presetTone('balanced')`. Never hand-pick shade arrays, write raw `--color-*` overrides, or put another hex anywhere in the app. Keep the accent for primary actions/selection, `spot` for "attention now" (due, unread, running), and user-chosen colours as 8px dots (`Dot`), never fills (R2, R10).
 - **Light and dark.** `applyKeptScheme` in the entry file and `useSchemeCommands` inside `CommandsProvider`: the
   person chooses from the palette. Draw no switch.
 - **Corners, density.** `shape` on the theme; `applyDensity`. Never a radius or a padding of your own.
 - **Typography.** `applyFont` for the interface, `applyHeadingFont` for the titles. Sizes and weights come from
   `Text` and `Heading`: none is written. Only the fonts in the toolkit's `fonts.css` are shipped.
-- **Motion.** The person's choice, kept between visits: `applyKeptMotion`, `useKeptMotion` into `MotionProvider`,
-  `MotionChoice` in the settings. No animation of your own, and none that loops.
-- **Sound.** `useKeptSound` into `InteractionSound`, mounted once, and `SoundSettings` in the settings. Sounds
-  answer what a command or a control does; play none by hand.
+- **Unified sensory profile (tone, motion, sound).** Coordinate colour `tone` (`calm`, `balanced`, `vivid`), motion (`applyKeptMotion`, `useKeptMotion` into `MotionProvider`, `MotionChoice` in settings — no custom or looping animations), and sound (`useKeptSound` into `InteractionSound`, `SoundSettings` in settings — sounds answer commands/controls, never played by hand).
 - **Words.** The toolkit speaks English and Italian: `WordsProvider` with `WORDS_BY_LANGUAGE[language]` and
   `LOCALE_BY_LANGUAGE[language]`, and the page's `lang`. A language Sigrid lacks is added to Sigrid, not to the app.
 
-After a change, run `npx --no sigrid-look` on the pages (the `sigrid-review` skill): it measures the contrast of
-the text in light and in dark, which is where a colour chosen by eye fails.
+After a change, run `npx --no sigrid-audit` (or `npx --no sigrid-look` via the `sigrid-audit` / `sigrid-review` skills): it verifies every OKLCH theme seed and measures computed contrast in light and dark, which is where hand-picked colours fail.

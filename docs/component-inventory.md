@@ -1,4 +1,6 @@
-# @acaprino/sigrid: component inventory
+# @acaprino/sigrid: component inventory (historical audit, 2026-11-20)
+
+> **Historical snapshot:** This document records the 2026-11-20 component audit against Ark UI, Base UI (since removed) and Park UI. For the live component list, props and entries, read [`../agents/catalog.json`](../agents/catalog.json) (`npx --no sigrid-catalog`). For current design rules and tokens, read [`../DESIGN.md`](../DESIGN.md) and [`tokens.css`](./tokens.css).
 
 The [component provenance register](component-provenance.md) links the original components and design references to
 Sigrid's code and records their adoption or replacement.

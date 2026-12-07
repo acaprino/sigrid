@@ -113,7 +113,7 @@ export interface ThemeDef {
   /** How round the corners are. Absent: `soft` (4/6/10px). A value that is not a shape counts as absent. */
   readonly shape?: ThemeShape | undefined
   /**
-   * The corner radii in px, for an app whose corners are none of the three shapes (for example 4/6/8/12): `sm`, `md`, `lg`
+   * The corner radii in px, for an app whose corners are none of the four shapes (for example 4/6/8/12): `sm`, `md`, `lg`
    * and `xl` go to `--radius-sm`, `-md`, `-lg` and `-xl`; `button` and `chip` default to `md`. Absent, or not whole
    * numbers (0 to 64; `button` and `chip` to 9999, a pill): the radii of `shape`.
    */
@@ -124,8 +124,9 @@ export interface ThemeDef {
    */
   readonly keys?: 'plain' | 'boxed' | undefined
   /**
-     * The edge of outline actions. `divider` (default) uses `line`. `strong` uses the 3:1 control border and sets
-     * `data-controls="strong"`. Outline fields always use the control border.
+   * The edge of outline actions and resting control borders. `divider` (default) uses `line` for outline buttons and a
+   * `1.65:1` resting hairline for `input` (`border-input`, snapping to `ring` >= 3:1 on focus). `strong` raises both
+   * outline buttons and resting control borders to `3:1` and sets `data-controls="strong"`.
    */
   readonly controls?: 'divider' | 'strong' | undefined
   /**
@@ -158,7 +159,7 @@ export interface ThemeDef {
   readonly material?: 'solid' | 'glass' | 'clear' | undefined
   /**
    * The dark scheme: how deep it is and whether its backgrounds take the theme's hue. Absent, or with no valid value:
-   * the standard anthracite in the theme's hue. A curated palette (`surfaces`) keeps its own backgrounds, whatever is here.
+   * the deep dark ladder (`DEFAULT_DARK_DEPTH`) in the theme's hue. A curated palette (`surfaces`) keeps its own backgrounds, whatever is here.
    */
   readonly dark?: ThemeDark | undefined
   /**
