@@ -264,8 +264,14 @@ export function lookConfigSnippet(input: {
   if (input.sidebar) opts.push(`  sidebar: '${input.sidebar}',`)
   if (input.ground) opts.push(`  ground: '${input.ground}',`)
   if (input.shape !== DEFAULT_SHAPE) opts.push(`  shape: '${input.shape}',`)
+  const imports = [
+    ...(input.density !== 'normal' ? ['applyDensity'] : []),
+    'applyTheme',
+    'colorTheme',
+    ...(toneName !== 'vivid' ? ['presetTone'] : []),
+  ]
   const lines = [
-    `import { applyDensity, applyTheme, colorTheme${toneName !== 'vivid' ? ', presetTone' : ''} } from '@acaprino/sigrid'`,
+    `import { ${imports.join(', ')} } from '@acaprino/sigrid'`,
     ``,
     `const theme = colorTheme({`,
     ...opts,

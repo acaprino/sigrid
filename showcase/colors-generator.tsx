@@ -304,9 +304,9 @@ function GeneratorCodeBlock({
     <div className="overflow-hidden rounded-lg border border-line bg-paper-2">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2">
         <span className="text-xs font-medium text-ink-soft">{title}</span>
-        <Cluster gap="xs" wrap={false}>
+        <Cluster gap="xs" wrap>
           {headerEnd}
-          <CopyButton size="xs" label={`Copy ${title.toLowerCase()}`} value={code} showLabel animated={animated} />
+          <CopyButton size="xs" label="Copy" value={code} showLabel animated={animated} />
         </Cluster>
       </div>
       <pre className="overflow-x-auto p-4 font-mono text-xs leading-5 text-ink">
@@ -607,10 +607,9 @@ export function ColorsGenerator({
     ]
     for (const def of THEMES) {
       const swatches = swatchesOf(def)
-      const label = def.label.replace(/, (clean|bold|soft)$/i, '')
-      if (def.id.endsWith('-clean')) clean.push({ value: def.id, label, swatches })
-      else if (def.id.endsWith('-bold')) bold.push({ value: def.id, label, swatches })
-      else if (def.id.endsWith('-soft')) soft.push({ value: def.id, label, swatches })
+      if (def.id.endsWith('-clean')) clean.push({ value: def.id, label: def.label, swatches })
+      else if (def.id.endsWith('-bold')) bold.push({ value: def.id, label: def.label, swatches })
+      else if (def.id.endsWith('-soft')) soft.push({ value: def.id, label: def.label, swatches })
       else top.push({ value: def.id, label: def.label, swatches })
     }
     const groups: SelectGroup<ThemeSelectOption>[] = [
@@ -843,7 +842,7 @@ export function ColorsGenerator({
 
           {/* Theme recipe: turn any colour straight into a full Sigrid theme */}
           <div className="grid gap-4 rounded-lg border border-line bg-raised p-4 sm:grid-cols-2">
-            <Column gap="xs">
+            <div className="flex flex-col gap-1.5 sm:col-span-2">
               <span className="text-xs font-medium text-ink-soft">Harmony</span>
               <ToggleGroup
                 aria-label="Colour harmony"
@@ -852,10 +851,10 @@ export function ColorsGenerator({
                   if (isColorHarmony(next)) forkToCustom({ harmony: next })
                 }}
                 animated={animated}
-                className="flex flex-wrap"
+                className="grid w-full grid-cols-2 sm:inline-flex sm:w-fit sm:self-start"
               >
                 {COLOR_HARMONIES.map((mode) => (
-                  <ToggleGroupItem key={mode} value={mode}>
+                  <ToggleGroupItem key={mode} value={mode} className="whitespace-nowrap">
                     <span aria-hidden="true" className="inline-flex shrink-0 items-center -space-x-1">
                       {harmonyDots[mode].map((dotHex, i) => (
                         <span
@@ -869,7 +868,7 @@ export function ColorsGenerator({
                   </ToggleGroupItem>
                 ))}
               </ToggleGroup>
-            </Column>
+            </div>
 
             <Column gap="xs">
               <span className="text-xs font-medium text-ink-soft">Tone</span>
@@ -884,7 +883,7 @@ export function ColorsGenerator({
                 animated={animated}
               >
                 {TONE_PRESETS.map((preset) => (
-                  <ToggleGroupItem key={preset} value={preset}>
+                  <ToggleGroupItem key={preset} value={preset} className="whitespace-nowrap">
                     {TONE_LABELS[preset]}
                   </ToggleGroupItem>
                 ))}
@@ -902,14 +901,14 @@ export function ColorsGenerator({
                 animated={animated}
               >
                 {SIDEBAR_KINDS.map((kind) => (
-                  <ToggleGroupItem key={kind} value={kind}>
+                  <ToggleGroupItem key={kind} value={kind} className="whitespace-nowrap">
                     {SIDEBAR_LABELS[kind]}
                   </ToggleGroupItem>
                 ))}
               </ToggleGroup>
             </Column>
 
-            <Column gap="xs">
+            <div className="flex flex-col gap-1.5 sm:col-span-2">
               <span className="text-xs font-medium text-ink-soft">Spot colour</span>
               <Cluster gap="xs" wrap>
                 <ToggleGroup
@@ -921,8 +920,8 @@ export function ColorsGenerator({
                   }}
                   animated={animated}
                 >
-                  <ToggleGroupItem value="auto">Auto</ToggleGroupItem>
-                  <ToggleGroupItem value="none">None</ToggleGroupItem>
+                  <ToggleGroupItem value="auto" className="whitespace-nowrap">Auto</ToggleGroupItem>
+                  <ToggleGroupItem value="none" className="whitespace-nowrap">None</ToggleGroupItem>
                 </ToggleGroup>
                 <ColorPicker
                   aria-label="Custom spot colour"
@@ -934,7 +933,7 @@ export function ColorsGenerator({
                   onValueChange={(hex) => forkToCustom({ spot: hex })}
                 />
               </Cluster>
-            </Column>
+            </div>
           </div>
         </Column>
       </div>
@@ -1129,8 +1128,8 @@ export function ColorsGenerator({
               }}
               animated={animated}
             >
-              <ToggleGroupItem value="array">12-step JSON</ToggleGroupItem>
-              <ToggleGroupItem value="css">CSS vars</ToggleGroupItem>
+              <ToggleGroupItem value="array" className="whitespace-nowrap">12-step JSON</ToggleGroupItem>
+              <ToggleGroupItem value="css" className="whitespace-nowrap">CSS vars</ToggleGroupItem>
             </ToggleGroup>
           }
         />
