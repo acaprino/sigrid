@@ -83,7 +83,7 @@ await build({
   // The Tauri entry's source is outside `src/` (the toolkit knows no shell): the entries are named, so each one is
   // `dist/<name>.js` wherever its source is.
   entryPoints: {
-    ...Object.fromEntries(['index', 'primitives', 'components', 'layout', 'assemblies', 'table', 'virtual', 'reorder', 'avatar-picker', 'rich-text', 'graph', 'terminal', 'dock', 'code', 'chart', 'icons-lucide'].map((entry) => [entry, `${root}src/${entry}.ts`])),
+    ...Object.fromEntries(['index', 'primitives', 'components', 'layout', 'assemblies', 'table', 'virtual', 'reorder', 'avatar-picker', 'rich-text', 'graph', 'terminal', 'dock', 'code', 'chart', 'icons-lucide', 'icons-tabler', 'icons-phosphor', 'icons-hugeicons', 'icons-remix'].map((entry) => [entry, `${root}src/${entry}.ts`])),
     tauri: `${root}tauri/index.ts`,
   },
   // `splitting`: Motion (src/internal/motion-impl.tsx) stays in a separate chunk, loaded only with animations on.
@@ -111,4 +111,4 @@ writeFileSync(`${root}dist/tauri.d.ts`, "export * from './tauri/index'\n")
 run('@tailwindcss/cli/dist/index.mjs', ['-i', 'src/styles/entry.css', '-o', 'dist/styles.css'])
 
 for (const f of readdirSync(`${root}src/styles/fonts`)) cpSync(`${root}src/styles/fonts/${f}`, `${root}dist/fonts/${f}`)
-console.log('@acaprino/sigrid: dist/index.js and its sixteen entries (primitives, components, layout, assemblies, table, virtual, reorder, avatar-picker, rich-text, graph, terminal, dock, code, chart, icons-lucide, tauri), their .d.ts, dist/styles.css, dist/graph.css, dist/fonts/')
+console.log('@acaprino/sigrid: dist/index.js and its twenty entries (primitives, components, layout, assemblies, table, virtual, reorder, avatar-picker, rich-text, graph, terminal, dock, code, chart, icons-lucide, icons-tabler, icons-phosphor, icons-hugeicons, icons-remix, tauri), their .d.ts, dist/styles.css, dist/graph.css, dist/fonts/')

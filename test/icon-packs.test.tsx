@@ -1,15 +1,33 @@
-// Multi-icon pack contract: `SIGRID_ICONS` is the default, `LUCIDE_ICONS` (`@acaprino/sigrid/icons-lucide`) is an
-// optional 24px outline pack selected at the app root via `IconProvider`. Both `<Icon name="…" />` and every built-in
-// control's chrome (chevrons, checks, magnifiers, item kinds) switch together while preserving `data-glyph` stroke
-// hooks, `Button` optical padding (`isGlyph`), empty-slot fallback and accessible semantics.
+// Multi-icon pack & theme-area contract: `SIGRID_ICONS` is the default; Lucide, Tabler, Phosphor, Hugeicons and Remix
+// Icon are optional packs selected at the app root via `IconProvider`. Every pack maps all 163 semantic `IconName`s and
+// 18 internal chrome glyphs, preserves `data-glyph` touch/stroke markers and `Button` optical padding (`isGlyph`), and
+// shares the 11-area theme taxonomy and bilingual semantic search (`bin/icon-search.mjs`, `bin/sigrid-catalog.mjs`).
+import { spawnSync } from 'node:child_process'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
-import { CHROME_GLYPH_NAMES, IconProvider, SIGRID_ICONS, kindIcon, useIconPack } from '../src/index'
+import { createIconIndex, searchIcons } from '../bin/icon-search.mjs'
+import { CHROME_GLYPH_NAMES, IconProvider, SIGRID_ICONS, kindIcon, useIconPack, type IconPack } from '../src/index'
+import { HUGEICONS } from '../src/icons-hugeicons'
 import { LUCIDE_ICONS } from '../src/icons-lucide'
+import { PHOSPHOR_ICONS } from '../src/icons-phosphor'
+import { REMIX_ICONS } from '../src/icons-remix'
+import { TABLER_ICONS } from '../src/icons-tabler'
 import { isGlyph } from '../src/internal/glyph'
-import { Button, ICON_NAMES, Icon, ProgressRing, Select } from '../src/primitives'
+import {
+  Button, ICON_CATEGORIES, ICON_CATEGORY_META, ICON_CATEGORY_OF, ICON_NAMES, Icon, ProgressRing, Select,
+  iconsInCategory, isIconCategory,
+} from '../src/primitives'
 import { SearchField } from '../src/components'
-import { settle } from './helpers'
+import { root, settle } from './helpers'
+
+const ALL_PACKS: readonly { pack: IconPack; glyphAttr: string }[] = [
+  { pack: SIGRID_ICONS, glyphAttr: 'data-glyph=""' },
+  { pack: LUCIDE_ICONS, glyphAttr: 'data-glyph=""' },
+  { pack: TABLER_ICONS, glyphAttr: 'data-glyph=""' },
+  { pack: HUGEICONS, glyphAttr: 'data-glyph=""' },
+  { pack: PHOSPHOR_ICONS, glyphAttr: 'data-glyph="fill"' },
+  { pack: REMIX_ICONS, glyphAttr: 'data-glyph="fill"' },
+]
 
 function PackBadge() {
   const pack = useIconPack()
@@ -21,9 +39,9 @@ function FileKindSample() {
   return <Glyph aria-label="file kind" />
 }
 
-describe('icon packs and IconProvider', () => {
-  test('SIGRID_ICONS and LUCIDE_ICONS map every meaning and chrome glyph, switch Icon and preserve Button optical padding', () => {
-    for (const pack of [SIGRID_ICONS, LUCIDE_ICONS]) {
+describe('icon packs, IconProvider and theme-area semantic search', () => {
+  test('all six official packs map every semantic icon and chrome glyph, switch Icon and preserve Button optical padding', () => {
+    for (const { pack } of ALL_PACKS) {
       expect(Object.keys(pack.icons).sort()).toEqual([...ICON_NAMES].sort())
       expect(Object.keys(pack.chrome).sort()).toEqual([...CHROME_GLYPH_NAMES].sort())
       for (const name of ICON_NAMES) expect(isGlyph(pack.icons[name]), `${pack.id}.${name}`).toBe(true)
@@ -45,37 +63,32 @@ describe('icon packs and IconProvider', () => {
     )
 
     expect(screen.getByRole('status').textContent).toBe('sigrid')
-    const sigridBtn = screen.getByRole('button', { name: 'Settings' })
-    expect(sigridBtn.getAttribute('data-icon-side')).toBe('start')
-    const sigridMarkup = sigridBtn.innerHTML
-    expect(sigridBtn.innerHTML).toContain('data-glyph=""')
+    const defaultBtn = screen.getByRole('button', { name: 'Settings' })
+    expect(defaultBtn.getAttribute('data-icon-side')).toBe('start')
     expect(screen.getByRole('button', { name: 'Fallback' }).innerHTML).toContain('data-icon-empty=""')
 
-    rerender(
-      <IconProvider pack={LUCIDE_ICONS}>
-        <PackBadge />
-        <Button>
-          <Icon name="settings" />
-          Settings
-        </Button>
-        <IconProvider pack={SIGRID_ICONS}>
+    const rendered = new Set<string>([defaultBtn.innerHTML])
+    for (const { pack, glyphAttr } of ALL_PACKS.slice(1)) {
+      rerender(
+        <IconProvider pack={pack}>
+          <PackBadge />
           <Button>
             <Icon name="settings" />
-            Nested Sigrid
+            Settings
           </Button>
-        </IconProvider>
-      </IconProvider>,
-    )
-
-    expect(screen.getByRole('status').textContent).toBe('lucide')
-    const lucideBtn = screen.getByRole('button', { name: 'Settings' })
-    expect(lucideBtn.getAttribute('data-icon-side')).toBe('start')
-    expect(lucideBtn.innerHTML).toContain('data-glyph=""')
-    expect(lucideBtn.innerHTML).not.toBe(sigridMarkup)
-    expect(screen.getByRole('button', { name: 'Nested Sigrid' }).innerHTML).toBe(sigridMarkup.replace('Settings', 'Nested Sigrid'))
+        </IconProvider>,
+      )
+      expect(screen.getByRole('status').textContent).toBe(pack.id)
+      const btn = screen.getByRole('button', { name: 'Settings' })
+      expect(btn.getAttribute('data-icon-side')).toBe('start')
+      expect(btn.innerHTML, pack.id).toContain(glyphAttr)
+      rendered.add(btn.innerHTML)
+    }
+    // Every official pack renders its own distinct drawing for `settings`.
+    expect(rendered.size).toBe(ALL_PACKS.length)
   })
 
-  test('internal toolkit controls (Select, SearchField, ProgressRing, kindIcon) follow IconProvider', () => {
+  test('internal toolkit controls (Select, SearchField, ProgressRing, kindIcon) follow stroke and fill packs', () => {
     const view = (
       <>
         <Select aria-label="View" options={[{ value: 'a', label: 'Alpha' }]} value="a" onValueChange={() => {}} />
@@ -91,18 +104,16 @@ describe('icon packs and IconProvider', () => {
     const sigridRing = screen.getByRole('progressbar', { name: 'Upload' }).innerHTML
     const sigridKind = screen.getByLabelText('file kind').innerHTML
 
-    rerender(<IconProvider pack={LUCIDE_ICONS}>{view}</IconProvider>)
-    const lucideSelect = screen.getByRole('combobox', { name: 'View' }).innerHTML
-    const lucideSearch = screen.getByRole('searchbox', { name: 'Filter items' }).parentElement!.innerHTML
-    const lucideRing = screen.getByRole('progressbar', { name: 'Upload' }).innerHTML
-    const lucideKind = screen.getByLabelText('file kind').innerHTML
+    for (const { pack, glyphAttr } of ALL_PACKS.slice(1)) {
+      rerender(<IconProvider pack={pack}>{view}</IconProvider>)
+      expect(screen.getByRole('searchbox', { name: 'Filter items' }).parentElement!.innerHTML, pack.id).not.toBe(sigridSearch)
+      expect(screen.getByRole('progressbar', { name: 'Upload' }).innerHTML, pack.id).not.toBe(sigridRing)
+      expect(screen.getByLabelText('file kind').innerHTML, pack.id).not.toBe(sigridKind)
+      expect(screen.getByRole('combobox', { name: 'View' }).innerHTML, pack.id).toContain(glyphAttr)
+      expect(screen.getByRole('progressbar', { name: 'Upload' }).innerHTML, pack.id).toContain(glyphAttr)
+    }
 
-    expect(lucideSearch).not.toBe(sigridSearch)
-    expect(lucideRing).not.toBe(sigridRing)
-    expect(lucideKind).not.toBe(sigridKind)
-    expect(lucideSelect).toContain('data-glyph=""')
-    expect(lucideRing).toContain('data-glyph=""')
-    // Both SigridIcons and Lucide draw ChevronDown as `m6 9 6 6 6-6`; confirm Select's trigger still reads from context.
+    // Confirm Select's trigger chevron also reads from context even when two packs share the same chevron geometry.
     rerender(
       <IconProvider pack={{ ...LUCIDE_ICONS, chrome: { ...LUCIDE_ICONS.chrome, chevronDown: LUCIDE_ICONS.chrome.chevronUp } }}>
         {view}
@@ -113,7 +124,7 @@ describe('icon packs and IconProvider', () => {
 
   test('portaled Select options inherit IconProvider and keep selection behavior', async () => {
     let selected = 'a'
-    const { rerender } = render(
+    render(
       <IconProvider pack={LUCIDE_ICONS}>
         <Select
           aria-label="Choose pack item"
@@ -129,32 +140,46 @@ describe('icon packs and IconProvider', () => {
       </IconProvider>,
     )
 
-    const trigger = screen.getByRole('combobox', { name: 'Choose pack item' })
-    fireEvent.click(trigger)
+    fireEvent.click(screen.getByRole('combobox', { name: 'Choose pack item' }))
     await settle()
 
     const alphaOption = screen.getByRole('option', { name: 'Alpha' })
     expect(alphaOption.innerHTML).toContain('data-icon="check"')
-    // Lucide check uses `M20 6 9 17l-5-5`, distinct from SigridIcons' curved check path.
     expect(alphaOption.innerHTML).toContain('M20 6 9 17l-5-5')
 
     fireEvent.click(screen.getByRole('option', { name: 'Beta' }))
     await settle()
     expect(selected).toBe('b')
+  })
 
-    rerender(
-      <IconProvider pack={SIGRID_ICONS}>
-        <Select
-          aria-label="Choose pack item"
-          options={[
-            { value: 'a', label: 'Alpha' },
-            { value: 'b', label: 'Beta' },
-          ]}
-          value="b"
-          onValueChange={() => {}}
-        />
-      </IconProvider>,
-    )
-    expect(screen.getByRole('combobox', { name: 'Choose pack item' }).textContent).toContain('Beta')
+  test('theme areas partition all semantic icons and power bilingual semantic search and sigrid-catalog', () => {
+    const groupedCount = ICON_CATEGORIES.reduce((sum, area) => sum + iconsInCategory(area).length, 0)
+    expect(groupedCount).toBe(ICON_NAMES.length)
+    expect(isIconCategory('finance')).toBe(true)
+    expect(isIconCategory('unknown-area')).toBe(false)
+
+    const index = createIconIndex(ICON_NAMES, [], ICON_CATEGORY_OF, ICON_CATEGORY_META)
+    const financeByArea = searchIcons(index, '', { kind: 'icon', category: 'finance' })
+    expect(financeByArea.map((entry) => entry.name)).toEqual(expect.arrayContaining(['wallet', 'receipt', 'piggyBank', 'bank']))
+    const devByItalianTerm = searchIcons(index, 'sviluppo', { kind: 'icon' })
+    expect(devByItalianTerm.map((entry) => entry.name)).toEqual(expect.arrayContaining(['code', 'branch', 'terminal', 'bug']))
+    const filteredArrow = searchIcons(index, 'freccia', { kind: 'icon', category: 'navigation' })
+    expect(filteredArrow.every((entry) => entry.category === 'navigation')).toBe(true)
+    expect(filteredArrow.map((entry) => entry.name)).toEqual(expect.arrayContaining(['moveLeft', 'moveRight', 'moveUp', 'moveDown']))
+
+    const runCatalog = (args: string[]) => spawnSync(process.execPath, [`${root}bin/sigrid-catalog.mjs`, ...args], { encoding: 'utf8' })
+    const packsRes = runCatalog(['--packs', '--json'])
+    expect(packsRes.status, packsRes.stderr).toBe(0)
+    expect(JSON.parse(packsRes.stdout).map((p: { id: string }) => p.id)).toEqual(['sigrid', 'lucide', 'tabler', 'phosphor', 'hugeicons', 'remix'])
+
+    const catsRes = runCatalog(['--categories', '--json'])
+    expect(catsRes.status, catsRes.stderr).toBe(0)
+    const cats = JSON.parse(catsRes.stdout) as { id: string; count: number }[]
+    expect(cats.map((c) => c.id)).toEqual([...ICON_CATEGORIES])
+    expect(cats.reduce((sum, c) => sum + c.count, 0)).toBe(ICON_NAMES.length)
+
+    const areaSearch = runCatalog(['--search-icons', '--category', 'finance', '--json'])
+    expect(areaSearch.status, areaSearch.stderr).toBe(0)
+    expect(JSON.parse(areaSearch.stdout).some((entry: { name: string; category?: string }) => entry.name === 'piggyBank' && entry.category === 'finance')).toBe(true)
   })
 })

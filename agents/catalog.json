@@ -1,5 +1,5 @@
 {
- "about": "The components and the functions of @acaprino/sigrid, written from its source by scripts/agents.mjs. Each entry is a level of the package (the main entry holds what does not draw; then `/primitives`, `/components`, `/layout`, `/assemblies`, and the assemblies with an entry of their own): a name is imported from the entry it is listed under. `about` is the comment at the head of a file, `doc` the comment on a component. `props` are the props the toolkit declares; `passesOn` says the component also takes the props of the element or the part it draws. `functions` are the functions and the hooks an app calls (what sets its colours, its type, its density, its motion and its sounds is among them), each with how it is called (`call`) and its comment. `types` are the object types those props and arguments are made of (a column, a notice, an option), with their fields. `also` are the other names the file exports: constants, types. `fromLibraries` are parts of Ark UI or Base UI the entry hands on unchanged. `icons` are the names `Icon` draws, all of them. A type that ends in … was cut for length: read it whole in the file named. `sigrid-catalog NAME` (bin/sigrid-catalog.mjs) looks a name up here.",
+ "about": "The components and the functions of @acaprino/sigrid, written from its source by scripts/agents.mjs. Each entry is a level of the package (the main entry holds what does not draw; then `/primitives`, `/components`, `/layout`, `/assemblies`, and the assemblies with an entry of their own): a name is imported from the entry it is listed under. `about` is the comment at the head of a file, `doc` the comment on a component. `props` are the props the toolkit declares; `passesOn` says the component also takes the props of the element or the part it draws. `functions` are the functions and the hooks an app calls (what sets its colours, its type, its density, its motion and its sounds is among them), each with how it is called (`call`) and its comment. `types` are the object types those props and arguments are made of (a column, a notice, an option), with their fields. `also` are the other names the file exports: constants, types. `fromLibraries` are parts of Ark UI or Base UI the entry hands on unchanged. `icons` are the names `Icon` draws, all of them; `iconCategories` and `iconCategoryMeta` group them into theme areas; `iconPacks` lists the official icon packs and their entries. A type that ends in … was cut for length: read it whole in the file named. `sigrid-catalog NAME` (bin/sigrid-catalog.mjs) looks a name up here.",
  "rules": "DESIGN.md",
  "icons": [
   "all",
@@ -166,6 +166,415 @@
   "flag",
   "comment"
  ],
+ "iconPacks": [
+  {
+   "id": "sigrid",
+   "label": "SigridIcons",
+   "import": "@acaprino/sigrid",
+   "export": "SIGRID_ICONS",
+   "style": "stroke",
+   "default": true
+  },
+  {
+   "id": "lucide",
+   "label": "Lucide",
+   "import": "@acaprino/sigrid/icons-lucide",
+   "export": "LUCIDE_ICONS",
+   "style": "stroke"
+  },
+  {
+   "id": "tabler",
+   "label": "Tabler",
+   "import": "@acaprino/sigrid/icons-tabler",
+   "export": "TABLER_ICONS",
+   "style": "stroke"
+  },
+  {
+   "id": "phosphor",
+   "label": "Phosphor",
+   "import": "@acaprino/sigrid/icons-phosphor",
+   "export": "PHOSPHOR_ICONS",
+   "style": "fill"
+  },
+  {
+   "id": "hugeicons",
+   "label": "Hugeicons",
+   "import": "@acaprino/sigrid/icons-hugeicons",
+   "export": "HUGEICONS",
+   "style": "stroke"
+  },
+  {
+   "id": "remix",
+   "label": "Remix Icon",
+   "import": "@acaprino/sigrid/icons-remix",
+   "export": "REMIX_ICONS",
+   "style": "fill"
+  }
+ ],
+ "iconCategories": {
+  "all": "navigation",
+  "tag": "files",
+  "labels": "files",
+  "more": "navigation",
+  "notifications": "communication",
+  "settings": "actions",
+  "account": "communication",
+  "appearance": "actions",
+  "colors": "actions",
+  "layout": "navigation",
+  "font": "media",
+  "animations": "actions",
+  "dateTime": "time",
+  "ai": "development",
+  "importExport": "actions",
+  "data": "charts",
+  "service": "development",
+  "rename": "actions",
+  "changeIcon": "actions",
+  "move": "actions",
+  "moveUp": "navigation",
+  "moveDown": "navigation",
+  "moveLeft": "navigation",
+  "moveRight": "navigation",
+  "delete": "actions",
+  "newFolder": "files",
+  "folder": "files",
+  "folderOpen": "files",
+  "file": "files",
+  "profile": "communication",
+  "structure": "files",
+  "signOut": "navigation",
+  "now": "time",
+  "focus": "charts",
+  "column": "navigation",
+  "date": "time",
+  "filter": "actions",
+  "clearFilter": "actions",
+  "threads": "communication",
+  "sidebarClose": "navigation",
+  "sidebarOpen": "navigation",
+  "print": "actions",
+  "download": "actions",
+  "upload": "actions",
+  "underline": "media",
+  "listOrdered": "media",
+  "quote": "media",
+  "undo": "actions",
+  "redo": "actions",
+  "inbox": "files",
+  "mail": "communication",
+  "check": "actions",
+  "minus": "actions",
+  "tasks": "files",
+  "clock": "time",
+  "waiting": "time",
+  "history": "time",
+  "send": "communication",
+  "archive": "files",
+  "contacts": "communication",
+  "mic": "media",
+  "search": "actions",
+  "plus": "actions",
+  "chevron": "navigation",
+  "chevronDown": "navigation",
+  "back": "navigation",
+  "pin": "actions",
+  "attach": "actions",
+  "refresh": "actions",
+  "reply": "communication",
+  "replyAll": "communication",
+  "forward": "communication",
+  "close": "actions",
+  "windowMinimize": "navigation",
+  "windowMaximize": "navigation",
+  "windowRestore": "navigation",
+  "moon": "time",
+  "sun": "time",
+  "link": "actions",
+  "bold": "media",
+  "italic": "media",
+  "bulletList": "media",
+  "info": "security",
+  "copy": "actions",
+  "pause": "media",
+  "play": "media",
+  "stop": "media",
+  "video": "media",
+  "alert": "security",
+  "error": "security",
+  "code": "development",
+  "branch": "development",
+  "package": "development",
+  "layers": "development",
+  "graph": "charts",
+  "gateway": "development",
+  "device": "development",
+  "key": "security",
+  "globe": "navigation",
+  "external": "navigation",
+  "terminal": "development",
+  "split": "navigation",
+  "sliders": "actions",
+  "thumbUp": "communication",
+  "thumbDown": "communication",
+  "rotate-left": "actions",
+  "rotate-right": "actions",
+  "weight": "lifestyle",
+  "workout": "lifestyle",
+  "supplement": "lifestyle",
+  "tip": "security",
+  "trophy": "lifestyle",
+  "cutlery": "lifestyle",
+  "home": "navigation",
+  "journal": "files",
+  "stats": "charts",
+  "trend": "charts",
+  "cart": "finance",
+  "share": "actions",
+  "camera": "media",
+  "image": "media",
+  "crop": "actions",
+  "favorite": "files",
+  "love": "communication",
+  "target": "charts",
+  "addDate": "time",
+  "addUser": "communication",
+  "lock": "security",
+  "location": "navigation",
+  "payment": "finance",
+  "security": "security",
+  "show": "security",
+  "hide": "security",
+  "offline": "development",
+  "skip": "actions",
+  "swap": "actions",
+  "bug": "development",
+  "help": "security",
+  "meal": "lifestyle",
+  "bed": "lifestyle",
+  "receipt": "finance",
+  "wallet": "finance",
+  "coins": "finance",
+  "piggyBank": "finance",
+  "calculator": "finance",
+  "crown": "finance",
+  "lightbulb": "security",
+  "save": "actions",
+  "door": "navigation",
+  "bank": "finance",
+  "phone": "communication",
+  "delivery": "finance",
+  "feed": "communication",
+  "percent": "finance",
+  "signIn": "navigation",
+  "zoomIn": "navigation",
+  "zoomOut": "navigation",
+  "trendUp": "charts",
+  "trendDown": "charts",
+  "verifiedUser": "communication",
+  "timeline": "time",
+  "flag": "files",
+  "comment": "communication"
+ },
+ "iconCategoryMeta": {
+  "navigation": {
+   "id": "navigation",
+   "label": "Navigation & Layout",
+   "labelIt": "Navigazione e layout",
+   "terms": [
+    "navigation",
+    "layout",
+    "window",
+    "arrows",
+    "ui",
+    "navigazione",
+    "finestra",
+    "frecce",
+    "interfaccia",
+    "sidebar"
+   ]
+  },
+  "actions": {
+   "id": "actions",
+   "label": "Actions & Controls",
+   "labelIt": "Azioni e controlli",
+   "terms": [
+    "actions",
+    "controls",
+    "editing",
+    "settings",
+    "tools",
+    "azioni",
+    "controlli",
+    "modifica",
+    "impostazioni",
+    "strumenti",
+    "filtri"
+   ]
+  },
+  "files": {
+   "id": "files",
+   "label": "Files & Organization",
+   "labelIt": "File e organizzazione",
+   "terms": [
+    "files",
+    "folders",
+    "organization",
+    "documents",
+    "tags",
+    "file",
+    "cartelle",
+    "documenti",
+    "organizzazione",
+    "etichette",
+    "archivio"
+   ]
+  },
+  "communication": {
+   "id": "communication",
+   "label": "Communication & People",
+   "labelIt": "Comunicazione e persone",
+   "terms": [
+    "communication",
+    "people",
+    "users",
+    "mail",
+    "chat",
+    "social",
+    "comunicazione",
+    "persone",
+    "utenti",
+    "posta",
+    "messaggi"
+   ]
+  },
+  "time": {
+   "id": "time",
+   "label": "Time & Calendar",
+   "labelIt": "Tempo e calendario",
+   "terms": [
+    "time",
+    "calendar",
+    "clock",
+    "schedule",
+    "dates",
+    "tempo",
+    "calendario",
+    "orologio",
+    "date",
+    "pianificazione"
+   ]
+  },
+  "finance": {
+   "id": "finance",
+   "label": "Finance & Commerce",
+   "labelIt": "Finanza e commercio",
+   "terms": [
+    "finance",
+    "commerce",
+    "money",
+    "shopping",
+    "payments",
+    "billing",
+    "finanza",
+    "commercio",
+    "soldi",
+    "denaro",
+    "pagamenti",
+    "spesa",
+    "acquisti"
+   ]
+  },
+  "charts": {
+   "id": "charts",
+   "label": "Charts & Data",
+   "labelIt": "Grafici e dati",
+   "terms": [
+    "charts",
+    "data",
+    "analytics",
+    "metrics",
+    "statistics",
+    "grafici",
+    "dati",
+    "statistiche",
+    "metriche",
+    "analisi"
+   ]
+  },
+  "development": {
+   "id": "development",
+   "label": "Development & System",
+   "labelIt": "Sviluppo e sistema",
+   "terms": [
+    "development",
+    "system",
+    "code",
+    "tech",
+    "network",
+    "ai",
+    "sviluppo",
+    "sistema",
+    "codice",
+    "tecnologia",
+    "rete"
+   ]
+  },
+  "media": {
+   "id": "media",
+   "label": "Media & Text",
+   "labelIt": "Media e testo",
+   "terms": [
+    "media",
+    "audio",
+    "video",
+    "text",
+    "typography",
+    "formatting",
+    "editor",
+    "immagini",
+    "testo",
+    "formattazione",
+    "tipografia"
+   ]
+  },
+  "security": {
+   "id": "security",
+   "label": "Status & Security",
+   "labelIt": "Stato e sicurezza",
+   "terms": [
+    "status",
+    "security",
+    "privacy",
+    "alerts",
+    "help",
+    "stato",
+    "sicurezza",
+    "avvisi",
+    "errore",
+    "aiuto",
+    "permessi"
+   ]
+  },
+  "lifestyle": {
+   "id": "lifestyle",
+   "label": "Health & Lifestyle",
+   "labelIt": "Salute e quotidianità",
+   "terms": [
+    "health",
+    "lifestyle",
+    "fitness",
+    "food",
+    "home",
+    "salute",
+    "benessere",
+    "sport",
+    "cibo",
+    "quotidianita",
+    "allenamento"
+   ]
+  }
+ },
  "entries": [
   {
    "import": "@acaprino/sigrid",
@@ -22326,6 +22735,54 @@
      "about": "Lucide 1.88.0 outline glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).\nSource: `lucide-static` 1.88.0 (ISC licence, with Feather-derived icons under MIT; see THIRD_PARTY.md and\ndocs/component-provenance.md). Imported only through the optional `@acaprino/sigrid/icons-lucide` entry so apps\nusing the built-in `SIGRID_ICONS` pay zero bundle cost.",
      "also": [
       "LUCIDE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icons-tabler",
+   "files": [
+    {
+     "file": "src/internal/TablerIcons/index.tsx",
+     "about": "Tabler Icons 3.55.0 outline glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).\nSource: `@tabler/icons` 3.55.0 (MIT licence; see THIRD_PARTY.md and docs/component-provenance.md).\nImported only through `@acaprino/sigrid/icons-tabler` so apps staying on `SIGRID_ICONS` pay zero bundle cost.",
+     "also": [
+      "TABLER_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icons-phosphor",
+   "files": [
+    {
+     "file": "src/internal/PhosphorIcons/index.tsx",
+     "about": "Phosphor Icons 2.1.1 regular glyphs (plus bold check for emphasis) mapped to Sigrid's semantic names and chrome (R6).\nSource: `@phosphor-icons/core` 2.1.1 (MIT licence; see THIRD_PARTY.md and docs/component-provenance.md).\nImported only through `@acaprino/sigrid/icons-phosphor` so apps staying on `SIGRID_ICONS` pay zero bundle cost.",
+     "also": [
+      "PHOSPHOR_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icons-hugeicons",
+   "files": [
+    {
+     "file": "src/internal/HugeiconsIcons/index.tsx",
+     "about": "Hugeicons Free 4.4.0 outline glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).\nSource: `@hugeicons/core-free-icons` 4.4.0 (MIT licence; see THIRD_PARTY.md and docs/component-provenance.md).\nImported only through `@acaprino/sigrid/icons-hugeicons` so apps staying on `SIGRID_ICONS` pay zero bundle cost.",
+     "also": [
+      "HUGEICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icons-remix",
+   "files": [
+    {
+     "file": "src/internal/RemixIcons/index.tsx",
+     "about": "Remix Icon 4.9.1 line glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).\nSource: `remixicon` 4.9.1 (Remix Icon License v1.0, Copyright (c) 2017-2026 Remix Design; UI icon use only,\nnever as brand marks or standalone icon sales; see THIRD_PARTY.md and docs/component-provenance.md).\nImported only through `@acaprino/sigrid/icons-remix` so apps staying on `SIGRID_ICONS` pay zero bundle cost.",
+     "also": [
+      "REMIX_ICONS"
      ]
     }
    ]

@@ -74,6 +74,22 @@
       "types": "./dist/icons-lucide.d.ts",
       "import": "./dist/icons-lucide.js"
     },
+    "./icons-tabler": {
+      "types": "./dist/icons-tabler.d.ts",
+      "import": "./dist/icons-tabler.js"
+    },
+    "./icons-phosphor": {
+      "types": "./dist/icons-phosphor.d.ts",
+      "import": "./dist/icons-phosphor.js"
+    },
+    "./icons-hugeicons": {
+      "types": "./dist/icons-hugeicons.d.ts",
+      "import": "./dist/icons-hugeicons.js"
+    },
+    "./icons-remix": {
+      "types": "./dist/icons-remix.d.ts",
+      "import": "./dist/icons-remix.js"
+    },
     "./tauri": {
       "types": "./dist/tauri.d.ts",
       "import": "./dist/tauri.js"

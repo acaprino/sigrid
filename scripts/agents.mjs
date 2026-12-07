@@ -34,6 +34,10 @@ const ENTRIES = [
   ['@acaprino/sigrid/code', 'src/code.ts'],
   ['@acaprino/sigrid/chart', 'src/chart.ts'],
   ['@acaprino/sigrid/icons-lucide', 'src/icons-lucide.ts'],
+  ['@acaprino/sigrid/icons-tabler', 'src/icons-tabler.ts'],
+  ['@acaprino/sigrid/icons-phosphor', 'src/icons-phosphor.ts'],
+  ['@acaprino/sigrid/icons-hugeicons', 'src/icons-hugeicons.ts'],
+  ['@acaprino/sigrid/icons-remix', 'src/icons-remix.ts'],
   // Its source is outside `src/`: the toolkit knows no shell (test/no-shell.test.ts).
   ['@acaprino/sigrid/tauri', 'tauri/index.ts'],
 ]
@@ -194,10 +198,21 @@ function catalog() {
     }
     entries.push({ import: name, files: list, ...(libraries.length > 0 ? { fromLibraries: libraries.sort((a, b) => a.localeCompare(b, 'en')) } : {}) })
   }
+  const { categories, categoryMeta } = iconCategoryData()
   return {
-    about: 'The components and the functions of @acaprino/sigrid, written from its source by scripts/agents.mjs. Each entry is a level of the package (the main entry holds what does not draw; then `/primitives`, `/components`, `/layout`, `/assemblies`, and the assemblies with an entry of their own): a name is imported from the entry it is listed under. `about` is the comment at the head of a file, `doc` the comment on a component. `props` are the props the toolkit declares; `passesOn` says the component also takes the props of the element or the part it draws. `functions` are the functions and the hooks an app calls (what sets its colours, its type, its density, its motion and its sounds is among them), each with how it is called (`call`) and its comment. `types` are the object types those props and arguments are made of (a column, a notice, an option), with their fields. `also` are the other names the file exports: constants, types. `fromLibraries` are parts of Ark UI or Base UI the entry hands on unchanged. `icons` are the names `Icon` draws, all of them. A type that ends in … was cut for length: read it whole in the file named. `sigrid-catalog NAME` (bin/sigrid-catalog.mjs) looks a name up here.',
+    about: 'The components and the functions of @acaprino/sigrid, written from its source by scripts/agents.mjs. Each entry is a level of the package (the main entry holds what does not draw; then `/primitives`, `/components`, `/layout`, `/assemblies`, and the assemblies with an entry of their own): a name is imported from the entry it is listed under. `about` is the comment at the head of a file, `doc` the comment on a component. `props` are the props the toolkit declares; `passesOn` says the component also takes the props of the element or the part it draws. `functions` are the functions and the hooks an app calls (what sets its colours, its type, its density, its motion and its sounds is among them), each with how it is called (`call`) and its comment. `types` are the object types those props and arguments are made of (a column, a notice, an option), with their fields. `also` are the other names the file exports: constants, types. `fromLibraries` are parts of Ark UI or Base UI the entry hands on unchanged. `icons` are the names `Icon` draws, all of them; `iconCategories` and `iconCategoryMeta` group them into theme areas; `iconPacks` lists the official icon packs and their entries. A type that ends in … was cut for length: read it whole in the file named. `sigrid-catalog NAME` (bin/sigrid-catalog.mjs) looks a name up here.',
     rules: 'DESIGN.md',
     icons: iconNames(),
+    iconPacks: [
+      { id: 'sigrid', label: 'SigridIcons', import: '@acaprino/sigrid', export: 'SIGRID_ICONS', style: 'stroke', default: true },
+      { id: 'lucide', label: 'Lucide', import: '@acaprino/sigrid/icons-lucide', export: 'LUCIDE_ICONS', style: 'stroke' },
+      { id: 'tabler', label: 'Tabler', import: '@acaprino/sigrid/icons-tabler', export: 'TABLER_ICONS', style: 'stroke' },
+      { id: 'phosphor', label: 'Phosphor', import: '@acaprino/sigrid/icons-phosphor', export: 'PHOSPHOR_ICONS', style: 'fill' },
+      { id: 'hugeicons', label: 'Hugeicons', import: '@acaprino/sigrid/icons-hugeicons', export: 'HUGEICONS', style: 'stroke' },
+      { id: 'remix', label: 'Remix Icon', import: '@acaprino/sigrid/icons-remix', export: 'REMIX_ICONS', style: 'fill' },
+    ],
+    iconCategories: categories,
+    iconCategoryMeta: categoryMeta,
     entries,
   }
 }
@@ -208,6 +223,37 @@ function iconNames() {
   const list = /export const ICON_NAMES = \[([\s\S]*?)\] as const/.exec(source)
   if (!list) throw new Error('scripts/agents.mjs: ICON_NAMES is no longer a list written in src/icons.tsx')
   return [...list[1].matchAll(/'([^']+)'/g)].map((match) => match[1])
+}
+
+/** Theme areas and per-icon area assignments read from `src/icon-categories.ts` via the TypeScript AST. */
+function iconCategoryData() {
+  const source = ts.createSourceFile('icon-categories.ts', readFileSync(`${root}src/icon-categories.ts`, 'utf8'), ts.ScriptTarget.Latest, true)
+  const readLiteral = (node) => {
+    if (ts.isStringLiteral(node)) return node.text
+    if (ts.isArrayLiteralExpression(node)) return node.elements.map(readLiteral)
+    if (ts.isObjectLiteralExpression(node)) {
+      const obj = {}
+      for (const prop of node.properties) {
+        if (!ts.isPropertyAssignment(prop)) continue
+        const key = ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name) ? prop.name.text : null
+        if (key !== null) obj[key] = readLiteral(prop.initializer)
+      }
+      return obj
+    }
+    return null
+  }
+  let categories = null
+  let categoryMeta = null
+  for (const statement of source.statements) {
+    if (!ts.isVariableStatement(statement)) continue
+    for (const decl of statement.declarationList.declarations) {
+      if (!ts.isIdentifier(decl.name) || !decl.initializer) continue
+      if (decl.name.text === 'ICON_CATEGORY_OF') categories = readLiteral(decl.initializer)
+      if (decl.name.text === 'ICON_CATEGORY_META') categoryMeta = readLiteral(decl.initializer)
+    }
+  }
+  if (!categories || !categoryMeta) throw new Error('scripts/agents.mjs: could not read ICON_CATEGORY_OF / ICON_CATEGORY_META from src/icon-categories.ts')
+  return { categories, categoryMeta }
 }
 
 /** The apps the editor starts with, as the source its export writes. */

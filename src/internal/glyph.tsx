@@ -12,7 +12,7 @@ export type Glyph = ForwardRefExoticComponent<GlyphProps & RefAttributes<SVGSVGE
 /** One SVG primitive inside a glyph. */
 export type GlyphNode =
   | readonly ['path', string]
-  | readonly ['circle' | 'rect' | 'line' | 'polyline' | 'polygon' | 'ellipse', Readonly<Record<string, string | number>>]
+  | readonly ['path' | 'circle' | 'rect' | 'line' | 'polyline' | 'polygon' | 'ellipse', Readonly<Record<string, string | number>>]
 
 /** Every drawing produced by the toolkit's icon packs, plus pack-aware chrome proxies (`isGlyph`). */
 const DRAWINGS = new WeakSet<object>()
@@ -30,7 +30,7 @@ export function isGlyph(type: unknown): boolean {
 
 function buildNodes(nodes: readonly GlyphNode[]) {
   return nodes.map((node, index) =>
-    node[0] === 'path'
+    typeof node[1] === 'string'
       ? createElement('path', { key: `p${index}`, d: node[1] })
       : createElement(node[0], { key: `${node[0][0]}${index}`, ...node[1] }),
   )

@@ -1434,11 +1434,17 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   component (`kindLabel`, `stateText`, `overLimitNotice`, `withinLimit`) take the words
   as their last argument, and `useWords()` gives them to an app's own component.
 - `SIGRID_ICONS` (SigridIcons) is the default icon pack for all Sigrid apps. An app may switch its whole interface
-  to another official 24px outline pack at its root with `<IconProvider pack={LUCIDE_ICONS}>` (`IconProvider`,
-  `SIGRID_ICONS` and `useIconPack` from `@acaprino/sigrid`; `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`, an
-  optional entry that adds zero bytes to apps staying on `SIGRID_ICONS`). Both `<Icon name="…" />` and every built-in
-  control's chrome (chevrons, checks, sort arrows, drag grips, item kinds) follow the active pack and share the theme's
-  non-scaling stroke and coarse-pointer sizing. Packs are chosen once by the app at its root, not by the user.
+  to another official pack at its root with `<IconProvider pack={…}>` (`IconProvider`, `SIGRID_ICONS` and `useIconPack`
+  from `@acaprino/sigrid`), choosing among five optional zero-cost entries aligned with shadcn/ui:
+  `LUCIDE_ICONS` (`@acaprino/sigrid/icons-lucide`), `TABLER_ICONS` (`@acaprino/sigrid/icons-tabler`),
+  `PHOSPHOR_ICONS` (`@acaprino/sigrid/icons-phosphor`), `HUGEICONS` (`@acaprino/sigrid/icons-hugeicons`) and
+  `REMIX_ICONS` (`@acaprino/sigrid/icons-remix`). Both `<Icon name="…" />` and every built-in control's chrome
+  (chevrons, checks, sort arrows, drag grips, item kinds) follow the active pack and share coarse-pointer sizing (and
+  the theme's non-scaling stroke on stroke packs). Packs are chosen once by the app at its root, not by the user.
+  All 163 semantic names are grouped into 11 theme areas (`ICON_CATEGORIES`, `ICON_CATEGORY_META`, `ICON_CATEGORY_OF`,
+  `iconsInCategory` from `@acaprino/sigrid/primitives`), searchable in English and Italian with
+  `npx --no sigrid-catalog --search-icons "prova di pagamento"`, `--category finance`, `--categories` and `--packs`,
+  and browsable across all 6 packs in the showcase's SigridIcons page (`?view=icons`).
   The [SigridIcons SVG collection](../src/internal/SigridIcons) ships with
   the package and includes 1,311 outline glyphs and 36 Sigrid originals. Search by meaning with
   `npx --no sigrid-catalog --search-icons "prova di pagamento"`, or preview and copy results in the showcase's
