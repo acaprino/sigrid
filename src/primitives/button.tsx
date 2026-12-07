@@ -100,12 +100,10 @@ const buttonVariants = cva(
         default: "bg-primary text-primary-foreground hover:bg-accent-hover active:bg-accent-active",
         // Park solid, in red: a destructive action is a filled red button with opaque hover and touchdown tokens.
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive-hover active:bg-destructive-active",
-        // Park outline: a border, no fill; a quiet fill under the pointer and deeper wash on touchdown.
-        // A theme with strong control borders (`ThemeDef.controls`) uses the same border as an outline field.
-        outline: "border border-line text-ink hover:bg-ink/4 active:bg-ink/9 [:where([data-controls=strong])_&]:border-input",
-        // Park subtle, in the neutral gray: a quiet fill, no border and no shadow (R4: a control has a border or a
-        // shadow, never both; Park's surface added both).
-        secondary: "bg-ink/6 text-ink hover:bg-ink/9 active:bg-ink/14",
+        // Machined tactile outline keycap on a raised surface; sharpens edge on hover.
+        outline: "border border-line bg-raised text-ink hover:bg-ink/4 hover:border-ink/20 active:bg-ink/8 [:where([data-controls=strong])_&]:border-input",
+        // Subtle matte fill with faint etched inset hairline for crisp edge definition.
+        secondary: "bg-ink/6 text-ink inset-ring inset-ring-ink/6 hover:bg-ink/10 hover:inset-ring-ink/10 active:bg-ink/14",
         // Park plain: text only; a quiet fill under the pointer and deeper wash on touchdown.
         ghost: "text-ink-soft hover:bg-ink/6 hover:text-ink active:bg-ink/10 active:text-ink",
         // A link is underlined at rest, as a link in a text is (`md-link`): without the line it reads as plain text

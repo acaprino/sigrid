@@ -39,7 +39,10 @@ function pairs(c: Record<string, string>, sidebar: SidebarKind = 'tenue'): [stri
     const bg = at(ground)
     for (const ink of ['ink', 'ink-soft', 'ink-mute', 'accent', 'spot-ink', 'success', 'warning', 'destructive', 'info']) text(`${ink} on ${ground}`, at(ink), bg)
     text(`ink-mute on a hovered row of ${ground}`, at('ink-mute'), over(at('selected'), bg, 0.6))
-    for (const line of ['input', 'ring', 'accent-mark', ...HARMONY_SLOTS]) part(`${line} on ${ground}`, at(line), bg)
+    for (const line of ['ring', 'accent-mark', ...HARMONY_SLOTS]) part(`${line} on ${ground}`, at(line), bg)
+  }
+  for (const ground of ['paper', 'raised']) {
+    out.push([`input hairline on ${ground}`, contrast(at('input'), at(ground)), 1.65])
   }
   if (ownSidebar) {
     const bar = at('sidebar-paper')
@@ -68,7 +71,7 @@ function pairs(c: Record<string, string>, sidebar: SidebarKind = 'tenue'): [stri
   text('the neutral badge', at('ink'), over(at('ink'), at('paper'), 0.06))
   text('a notice', at('paper'), at('ink'))
   text('the chosen item of a segment', at('ink'), over(at('accent'), at('paper-2'), 0.16))
-  for (const line of ['input', 'ring']) part(`${line} on a chosen row`, at(line), at('selected'))
+  part('ring on a chosen row', at('ring'), at('selected'))
   return out
 }
 

@@ -24,11 +24,11 @@ const badgeVariants = cva(
         // Park's solid, in the neutral gray: the ink as a fill (R2: a label is never in the accent).
         default: "bg-ink text-paper [a&]:hover:bg-ink-soft [a&]:active:bg-ink-mute",
         secondary:
-          "bg-ink/6 text-ink [a&]:hover:bg-ink/9 [a&]:active:bg-ink/14",
+          "bg-ink/6 text-ink inset-ring inset-ring-ink/8 [a&]:hover:bg-ink/10 [a&]:active:bg-ink/14",
         destructive:
           "bg-destructive text-destructive-foreground [a&]:hover:bg-destructive-hover [a&]:active:bg-destructive-active",
         outline:
-          "border-border text-foreground [a&]:hover:bg-ink/4 [a&]:hover:text-ink [a&]:active:bg-ink/9 [a&]:active:text-ink",
+          "border-line bg-raised text-foreground [a&]:hover:bg-ink/4 [a&]:hover:text-ink [a&]:active:bg-ink/9 [a&]:active:text-ink",
         ghost: "[a&]:hover:bg-ink/6 [a&]:hover:text-ink [a&]:active:bg-ink/10 [a&]:active:text-ink",
         link: "text-ink underline decoration-ink-mute underline-offset-2 [a&]:hover:decoration-current [a&]:active:text-ink-soft",
       },
@@ -43,12 +43,12 @@ const badgeVariants = cva(
 export type BadgeTone = "success" | "warning" | "danger" | "info" | "spot"
 
 const TONE: Record<BadgeTone, string> = {
-  success: "bg-success-soft text-success",
-  warning: "bg-warning-soft text-warning",
-  danger: "bg-destructive-soft text-destructive",
-  info: "bg-info-soft text-info",
+  success: "bg-success-soft text-success inset-ring inset-ring-current/20",
+  warning: "bg-warning-soft text-warning inset-ring inset-ring-current/20",
+  danger: "bg-destructive-soft text-destructive inset-ring inset-ring-current/20",
+  info: "bg-info-soft text-info inset-ring inset-ring-current/20",
   // The theme's second colour: what asks for attention now and is not a status (what is due, what is running, what is new).
-  spot: "bg-spot-soft text-spot-ink",
+  spot: "bg-spot-soft text-spot-ink inset-ring inset-ring-current/20",
 }
 
 /** The 6px dot before the word of a toned badge, in the tone's colour: drawn by the badge itself, so it is there with `asChild` too. */

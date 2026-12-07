@@ -31,7 +31,34 @@ class FakeContext {
   }
   createBufferSource() {
     this.sources += 1
-    return { buffer: null, onended: null, connect() {}, disconnect() {}, start() {} }
+    return { buffer: null, onended: null, connect() {}, disconnect() {}, start() {}, stop() {} }
+  }
+}
+
+class FullAudioContext extends FakeContext {
+  sampleRate = 44100
+  filters = 0
+  buffers = 0
+  maxFilterHz = 0
+  lastBuffer: Float32Array | null = null
+  createBiquadFilter() {
+    this.filters += 1
+    const record = (v: number) => {
+      if (v > this.maxFilterHz) this.maxFilterHz = v
+    }
+    const freq = {
+      value: 0,
+      setValueAtTime: (v: number) => record(v),
+      linearRampToValueAtTime: (v: number) => record(v),
+      exponentialRampToValueAtTime: (v: number) => record(v),
+    }
+    return { type: 'lowpass', frequency: freq, Q: param(), connect() {}, disconnect() {} }
+  }
+  createBuffer(_channels: number, length: number) {
+    this.buffers += 1
+    const data = new Float32Array(length)
+    this.lastBuffer = data
+    return { getChannelData: () => data }
   }
 }
 
@@ -175,6 +202,55 @@ describe('playInteractionSound', () => {
     resumed()
     await settle()
     expect(context.oscillators).toBe(2)
+
+    // Full Web Audio contexts sculpt tonal partials with biquad filters, cache masterFilter + noise buffer, and clamp samples/Nyquist.
+    const full = new FullAudioContext()
+    const fullFactory = () => full as unknown as AudioContext
+    expect(playInteractionSound('hud-lock', { createContext: fullFactory })).toBe(true)
+    expect(full.oscillators).toBe(2)
+    expect(full.filters).toBe(4) // 1 cached master + 2 tone + 1 noise
+    expect(full.buffers).toBe(1)
+    expect(full.sources).toBe(1)
+    expect(Math.max(...Array.from(full.lastBuffer!, Math.abs))).toBeLessThanOrEqual(1)
+    expect(playInteractionSound('toggle', { createContext: fullFactory })).toBe(true)
+    expect(full.filters).toBe(6) // master filter reused (only +1 tone +1 noise)
+    expect(full.buffers).toBe(1)
+    expect(full.sources).toBe(2)
+
+    // Low sample-rate devices (e.g. 8 kHz Bluetooth HFP) clamp filter frequencies below Nyquist.
+    const narrow = new FullAudioContext()
+    narrow.sampleRate = 8000
+    expect(playInteractionSound('hud-notch', { createContext: () => narrow as unknown as AudioContext })).toBe(true)
+    expect(narrow.maxFilterHz).toBeLessThanOrEqual(8000 * 0.45)
+
+    // Synchronous synthesis errors and rejected resume notify onPlaybackError and return false when running.
+    const broken = new FakeContext()
+    broken.createOscillator = () => { throw new Error('audio failed') }
+    const onError = vi.fn()
+    expect(playInteractionSound('commit', { createContext: () => broken as unknown as AudioContext, onPlaybackError: onError })).toBe(false)
+    expect(onError).toHaveBeenCalledTimes(1)
+
+    const blocked = new FakeContext()
+    blocked.state = 'suspended'
+    blocked.resume.mockRejectedValueOnce(new Error('autoplay blocked'))
+    expect(playInteractionSound('commit', { createContext: () => blocked as unknown as AudioContext, onPlaybackError: onError })).toBe(true)
+    await settle()
+    expect(onError).toHaveBeenCalledTimes(2)
+  })
+
+  test('does not play procedural sound if InteractionSound is disabled while AudioContext resumes', async () => {
+    const { context, factory } = fakeContext()
+    context.state = 'suspended'
+    let resumed!: () => void
+    context.resume.mockImplementation(() => new Promise<void>((resolve) => { resumed = resolve }))
+    const bridge = createInteractionBridge()
+    const view = render(<InteractionProvider bridge={bridge}><InteractionSound enabled createContext={factory} /></InteractionProvider>)
+    bridge.emit({ kind: 'commit', source: 'pointer', tone: 'commit' })
+    view.rerender(<InteractionProvider bridge={bridge}><InteractionSound enabled={false} createContext={factory} /></InteractionProvider>)
+    context.state = 'running'
+    resumed()
+    await settle()
+    expect(context.oscillators).toBe(0)
   })
 
   test('sounds requested on a blocked context do not pile up for its later resume', async () => {

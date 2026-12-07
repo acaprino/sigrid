@@ -69,6 +69,15 @@ export interface Words {
     readonly names: Readonly<Record<string, string>>
     /** The name of a colour outside the palette: its place in the list, never the hexadecimal. */
     readonly numbered: (position: number) => string
+    /** Default accessible label for a `ColorPicker` when none is supplied. */
+    readonly choose?: string | undefined
+    /** Accessible label for the hexadecimal text field inside `ColorPicker`. */
+    readonly hex?: string | undefined
+    /** Accessible label for the copy-hex button at rest and after copying. */
+    readonly copyHex?: string | undefined
+    readonly copiedHex?: string | undefined
+    /** Accessible label for the native EyeDropper trigger inside `ColorPicker`. */
+    readonly pickFromScreen?: string | undefined
   }
   readonly date: {
     readonly noDate: string
@@ -925,8 +934,12 @@ export interface Words {
     readonly presets: Readonly<Record<MotionPresetName, ChoiceWords>>
     /** The behaviours a person switches over what the preset says: the name of the group, and each one's name and note. */
     readonly effects: { readonly label: string; readonly items: Readonly<Record<MotionEffect, ChoiceWords>> }
-    /** The curve of every movement: the label of the field and the name of each curve. */
-    readonly ease: { readonly label: string; readonly options: Readonly<Record<MotionEase, string>> }
+    /** The curve of every movement: the label of the field, the name of each curve, and the replay stage label. */
+    readonly ease: {
+      readonly label: string
+      readonly options: Readonly<Record<MotionEase, string>>
+      readonly replay?: ((curve: string, coords: string) => string) | undefined
+    }
     /** The pace: the label of the slider and how a value is said («×1.25»). */
     readonly pace: { readonly label: string; readonly value: (pace: number) => string }
     /** The fold with each movement on its own. */
@@ -968,6 +981,11 @@ export const DEFAULT_WORDS: Words = {
     group: 'Color',
     names: COLOR_NAMES,
     numbered: (position) => `Color ${position}`,
+    choose: 'Choose colour',
+    hex: 'Hex colour',
+    copyHex: 'Copy hex colour',
+    copiedHex: 'Copied hex colour',
+    pickFromScreen: 'Pick colour from screen',
   },
   date: {
     noDate: 'No date',
@@ -1548,13 +1566,13 @@ export const DEFAULT_WORDS: Words = {
       cue: 'Signal',
     },
     sounds: {
-      commit: 'Classic · Double tap',
-      toggle: 'Classic · Snap',
-      delete: 'Classic · Drop',
-      reject: 'Classic · Double thud',
-      undo: 'Classic · Return',
-      detent: 'Classic · Tick',
-      cue: 'Classic · Ping',
+      commit: 'Precision · Confirm',
+      toggle: 'Precision · Switch',
+      delete: 'Precision · Purge',
+      reject: 'Precision · Lock',
+      undo: 'Precision · Return',
+      detent: 'Precision · Tick',
+      cue: 'Precision · Ping',
       'felt-rise': 'Felt · Rise',
       'felt-click': 'Felt · Click',
       'felt-drop': 'Felt · Drop',
@@ -1562,6 +1580,13 @@ export const DEFAULT_WORDS: Words = {
       'felt-return': 'Felt · Return',
       'felt-tick': 'Felt · Tick',
       'felt-ping': 'Felt · Ping',
+      'hud-lock': 'HUD · Lock',
+      'hud-switch': 'HUD · Relay',
+      'hud-purge': 'HUD · Purge',
+      'hud-deny': 'HUD · Deny',
+      'hud-revert': 'HUD · Revert',
+      'hud-notch': 'HUD · Notch',
+      'hud-ping': 'HUD · Telemetry',
     },
   },
   motionChoice: {
@@ -1585,6 +1610,7 @@ export const DEFAULT_WORDS: Words = {
     ease: {
       label: 'Curve',
       options: { fluent: 'Fluent (one per kind)', ease: 'ease', 'ease-in': 'ease-in', 'ease-out': 'ease-out', 'ease-in-out': 'ease-in-out' },
+      replay: (curve, coords) => `Replay ${curve} (${coords})`,
     },
     pace: { label: 'Pace', value: (pace) => `×${pace} of the toolkit’s times` },
     advanced: {

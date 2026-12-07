@@ -82,7 +82,7 @@ function ToggleGroup<Value extends string>({ value, onValueChange, className, ch
         const chosen = details.value.find((v) => v !== value)
         if (chosen !== undefined) onValueChange(chosen as Value)
       }}
-      className={cn("isolate inline-flex items-center gap-(--segment-inset) rounded-lg bg-paper-2 p-(--segment-inset) inset-ring inset-ring-line", TRACK_BOLD, fill ? "w-full" : "w-fit", className)}
+      className={cn("isolate inline-flex items-center gap-(--segment-inset) rounded-lg bg-paper-2 p-(--segment-inset) inset-ring inset-ring-ink/8", TRACK_BOLD, fill ? "w-full" : "w-fit", className)}
       {...props}
     >
       <GroupContext.Provider value={group}>{children}</GroupContext.Provider>

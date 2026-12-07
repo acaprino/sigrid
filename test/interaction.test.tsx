@@ -2,8 +2,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { useInteractionBridge, useInteractionEvents, type InteractionEvent } from '../src'
-import { CommandsProvider, useCommand, useInteractionUndo, type UndoEntry } from '../src/assemblies'
+import { MOTION_EASE_NAMES, useInteractionBridge, useInteractionEvents, type InteractionEvent, type MotionEase } from '../src'
+import { CommandsProvider, EaseCurveChoice, useCommand, useInteractionUndo, type UndoEntry } from '../src/assemblies'
 import { Button } from '../src/primitives'
 
 function deferred<T = void>() {
@@ -258,5 +258,67 @@ describe('keyboard hold', () => {
     fireEvent.pointerLeave(button, { pointerId: 7 })
     act(() => vi.advanceTimersByTime(300))
     expect(calls).toEqual([{ type: 'click', detail: 0, target: button }])
+  })
+})
+
+describe('EaseCurveChoice', () => {
+  test('renders all five SVG curves, navigates via keyboard, cancels overlapping previews, and stays still when animated is false', () => {
+    const queued: FrameRequestCallback[] = []
+    let nextId = 1
+    const raf = vi.fn((cb: FrameRequestCallback) => {
+      queued.push(cb)
+      return nextId++
+    })
+    const caf = vi.fn()
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false, media: '', addEventListener: vi.fn(), removeEventListener: vi.fn() })))
+    vi.stubGlobal('requestAnimationFrame', raf)
+    vi.stubGlobal('cancelAnimationFrame', caf)
+
+    function Harness({ animated }: { animated: boolean }) {
+      const [ease, setEase] = useState<MotionEase>('fluent')
+      return <EaseCurveChoice label="Curve" value={ease} pace={1} animated={animated} onValueChange={setEase} />
+    }
+
+    const { container, rerender, unmount } = render(<Harness animated />)
+    const radios = screen.getAllByRole('radio')
+    expect(radios).toHaveLength(MOTION_EASE_NAMES.length)
+    expect(radios[0]!.getAttribute('aria-checked')).toBe('true')
+    expect(container.querySelector('[data-slot="ease-curve-stage"]')?.getAttribute('aria-label')).toContain('Replay ')
+    expect(container.querySelectorAll('svg path[d*=" C "]').length).toBeGreaterThanOrEqual(MOTION_EASE_NAMES.length + 1)
+
+    // No unprompted animation on initial mount.
+    expect(raf).not.toHaveBeenCalled()
+
+    // ArrowRight selects ease-in-out and starts a single preview animation.
+    radios[0]!.focus()
+    fireEvent.keyDown(radios[0]!.closest('[role="radiogroup"]')!, { key: 'ArrowRight' })
+    expect(radios[1]!.getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByText('0.42, 0, 0.58, 1')).toBeTruthy()
+    expect(raf).toHaveBeenCalledTimes(1)
+
+    // Selecting another curve mid-flight cancels the in-flight frame and starts a clean one.
+    fireEvent.click(screen.getByRole('radio', { name: 'ease-in' }))
+    expect(caf).toHaveBeenCalledTimes(1)
+    expect(raf).toHaveBeenCalledTimes(2)
+    expect(screen.getByText('0.42, 0, 1, 1')).toBeTruthy()
+
+    // Completing the preview advances mid-flight then settles without looping.
+    const t0 = 1000
+    act(() => queued.at(-1)!(t0))
+    expect(raf).toHaveBeenCalledTimes(3)
+    act(() => queued.at(-1)!(t0 + 340))
+    expect(raf).toHaveBeenCalledTimes(4)
+    act(() => queued.at(-1)!(t0 + 2000))
+    expect(raf).toHaveBeenCalledTimes(4)
+
+    // With animated=false, clicking curves or the stage updates state without scheduling animation frames.
+    rerender(<Harness animated={false} />)
+    raf.mockClear()
+    fireEvent.click(screen.getByRole('radio', { name: 'ease-out' }))
+    fireEvent.click(container.querySelector('[data-slot="ease-curve-stage"]')!)
+    expect(screen.getByText('0, 0, 0.58, 1')).toBeTruthy()
+    expect(raf).not.toHaveBeenCalled()
+
+    unmount()
   })
 })

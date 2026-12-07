@@ -19,7 +19,8 @@ const HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/
 const LIGHT_EDGE = 'inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 14%, transparent)'
 const DARK_EDGE = 'inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 22%, transparent)'
 const LIGHT_SURFACE = '#ffffff'
-const DARK_SURFACE = '#2a2a2a'
+const DARK_SURFACE = '#222222'
+const NO_EDGE = '0 0 0 0 transparent'
 
 /** A colour an app gives to a part: a tint by its name, or a colour as `#rrggbb`. */
 export type OwnColor = HueName | (string & {})
@@ -54,7 +55,7 @@ function hueVariables(hue: HueName): React.CSSProperties {
     vars[`--own-mark-hover-${end}`] = toHex(markStates.hover)
     vars[`--own-mark-active-${end}`] = toHex(markStates.active)
     vars[`--own-mark-on-${end}`] = mark.on
-    vars[`--own-edge-${end}`] = scheme === 'light' && contrast(made.fill, LIGHT_SURFACE) < 3 ? LIGHT_EDGE : 'none'
+    vars[`--own-edge-${end}`] = scheme === 'light' && contrast(made.fill, LIGHT_SURFACE) < 3 ? LIGHT_EDGE : NO_EDGE
     vars[`--own-text-${end}`] = scale.steps[10]!
     vars[`--own-soft-${end}`] = scale.steps[2]!
   }
@@ -90,8 +91,8 @@ export function ownColorAttrs(color: string | null | undefined): OwnColorAttrs {
       '--own-given-mark-hover-d': toHex(markDStates.hover),
       '--own-given-mark-active-d': toHex(markDStates.active),
       '--own-given-mark-on-d': markD.on,
-      '--own-edge-l': contrast(full, LIGHT_SURFACE) < 3 ? LIGHT_EDGE : 'none',
-      '--own-edge-d': contrast(full, DARK_SURFACE) < 3 ? DARK_EDGE : 'none',
+      '--own-edge-l': contrast(full, LIGHT_SURFACE) < 3 ? LIGHT_EDGE : NO_EDGE,
+      '--own-edge-d': contrast(full, DARK_SURFACE) < 3 ? DARK_EDGE : NO_EDGE,
     }
     return { 'data-own-color': 'given', style: style as React.CSSProperties }
   }

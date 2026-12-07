@@ -1,12 +1,12 @@
-# Oni / Bungie — Technical Specification Sheet
+# Oni — Technical Specification Sheet
 
-Sigrid's flagship cyber-editorial original icon pack. Inspired by 1999–2001 Bungie (`Oni` TCTF, `Marathon`) Swiss-Japanese industrial minimalism: razor-sharp `butt`/`miter` geometry anchored by **at most one purposeful solid geometric focal core** for instant ADHD silhouette recognition.
+Sigrid's flagship cyber-editorial original icon pack. Swiss-Japanese industrial minimalism: razor-sharp `butt`/`miter` geometry anchored by **at most one purposeful solid geometric focal core** for instant ADHD silhouette recognition.
 
 ## 1. Identity & Technical Parameters
 
 | Parameter | Specification |
 |---|---|
-| **Pack ID / Label** | `oni` · `Oni / Bungie` |
+| **Pack ID / Label** | `oni` · `Oni` |
 | **Entry & Export** | `import { ONI_ICONS } from '@acaprino/sigrid/icons-oni'` |
 | **Source Module** | [`src/internal/OniIcons/index.tsx`](../../src/internal/OniIcons/index.tsx) · [`src/icons-oni.ts`](../../src/icons-oni.ts) |
 | **Provenance & Licence** | Original Sigrid artwork (`170` unique drawings covering `163` `IconName` + `18` `ChromeGlyphName`; zero third-party assets) |
@@ -31,7 +31,7 @@ Sigrid's flagship cyber-editorial original icon pack. Inspired by 1999–2001 Bu
 
 ## 3. Distinctive Signatures (Recurring Visual Vocabulary)
 
-Every new icon in `Oni / Bungie` must draw from this shared geometric lexicon:
+Every new icon in `Oni` must draw from this shared geometric lexicon:
 
 - **Solid 45° diamond core (`3×3` to `6.6×6.6`):** Used as the focal point in `settings`, `location`, `focus`, `lock`, `camera`, `key`, `coins`, `graph` root node, `branch` head node, `share` source node, `feed` origin, `sliders` first knob, and exclamation/info/help punctuation dots (`alert`, `info`, `help`).
 - **Solid chamfered tab / header bar:** Used at the top edge of `folder`, `folderOpen`, `newFolder`, `move`, `layout`, `column`, `windowMaximize`, `windowRestore`, `delivery`, `device`, `appearance`.

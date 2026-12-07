@@ -67,8 +67,8 @@ export function isMotionEase(value: unknown): value is MotionEase {
   return typeof value === 'string' && (MOTION_EASE_NAMES as readonly string[]).includes(value)
 }
 
-/** Fluent 2's curves for the three kinds of movement (`@fluentui/tokens`), for the `fluent` feel and for CSS. */
-const FLUENT_BY_KIND = { enter: [0, 0, 0, 1], leave: [0.8, 0, 0.78, 1], move: [0.33, 0, 0.67, 1] } as const
+/** Precision exponential-out / crisp-exit curves for the three kinds of movement, for the `fluent` feel and CSS. */
+export const FLUENT_BY_KIND = { enter: [0.16, 1, 0.3, 1], leave: [0.4, 0, 1, 1], move: [0.22, 1, 0.36, 1] } as const
 
 /** The kind of a movement: what arrives, what goes, what changes place or size while staying. */
 export type MotionKind = keyof typeof FLUENT_BY_KIND

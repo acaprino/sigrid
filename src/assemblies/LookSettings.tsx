@@ -1,8 +1,9 @@
-import { createContext, memo, useContext, useId } from 'react'
+import { createContext, memo, useCallback, useContext, useEffect, useId, useRef } from 'react'
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
 import { EmphasizedCheck } from '../internal/chrome-glyphs'
 import { COLORS, COLOR_NAMES } from '../colors'
 import { densityOf, type DensityDef } from '../density'
+import { Icon } from '../icons'
 import { FOCUS_RING, FOCUS_RING_SWATCH } from '../lib/focus'
 import { cn } from '../lib/utils'
 import { SWATCH_CHOSEN } from '../primitives/radio-group'
@@ -11,7 +12,7 @@ import { Slider } from '../primitives/slider'
 import { Switch } from '../primitives/switch'
 import { Disclosure } from '../components/disclosure'
 import { SettingRow } from '../components/setting-row'
-import { MOTION_EASES, MOTION_PACE, useMotion, useMotionAllowed, type MotionEase } from '../internal/motion'
+import { FLUENT_BY_KIND, MOTION_EASES, MOTION_EASE_NAMES, MOTION_PACE, useMotion, useMotionAllowed, type MotionEase } from '../internal/motion'
 import { MOTION_EFFECTS, MOTION_PRESETS, MOTION_PRESET_NAMES, MOTION_TIMES, MOVEMENTS, MOVEMENT_GROUPS, effectPlays, movementMs, movementPlays, movementsOf, type MotionEffect, type MotionPresetName, type MovementName, type MovementSpec } from '../internal/motion-registry'
 import type { KeptMotion } from './motion-commands'
 import { playInteractionSound, type InteractionSoundSamples } from '../internal/interaction-sound'
@@ -494,6 +495,510 @@ export const MOTION_SPEED_STEPS = ['0.5', '1', '1.5', '2'] as const
 /** One of the speeds a movement is offered at. */
 export type MotionSpeedStep = (typeof MOTION_SPEED_STEPS)[number]
 
+type CubicCurve = readonly [number, number, number, number]
+
+/** Base duration of the curve preview glide (2× `MOTION_TIMES.peak` so acceleration reads clearly). */
+const CURVE_PREVIEW_BASE_MS = MOTION_TIMES.peak * 2
+
+/** Equal time instants sampled along the glide rail so acceleration is legible even at rest. */
+const CURVE_SAMPLE_TS = [0.2, 0.4, 0.6, 0.8] as const
+
+const STAGE_PLOT_MIN = 8
+const STAGE_PLOT_SPAN = 48
+const STAGE_PLOT_MAX = STAGE_PLOT_MIN + STAGE_PLOT_SPAN
+
+const TILE_PLOT_X0 = 3
+const TILE_PLOT_W = 22
+const TILE_PLOT_Y0 = 3
+const TILE_PLOT_H = 18
+
+const CURVE_SHORT_LABELS: Readonly<Record<MotionEase, string | null>> = {
+  fluent: null,
+  'ease-in-out': 'In-out',
+  ease: 'Ease',
+  'ease-out': 'Out',
+  'ease-in': 'In',
+}
+
+function curvePointsOf(ease: MotionEase): CubicCurve {
+  return ease === 'fluent' ? FLUENT_BY_KIND.enter : MOTION_EASES[ease]
+}
+
+function formatCurvePoints([x1, y1, x2, y2]: CubicCurve): string {
+  return `${x1}, ${y1}, ${x2}, ${y2}`
+}
+
+function curveSvgPath([x1, y1, x2, y2]: CubicCurve, x0: number, y0: number, width: number, height: number): string {
+  const bottom = y0 + height
+  const right = x0 + width
+  const p1x = (x0 + x1 * width).toFixed(2)
+  const p1y = (bottom - y1 * height).toFixed(2)
+  const p2x = (x0 + x2 * width).toFixed(2)
+  const p2y = (bottom - y2 * height).toFixed(2)
+  return `M ${x0} ${bottom} C ${p1x} ${p1y}, ${p2x} ${p2y}, ${right} ${y0}`
+}
+
+/** Evaluates a CSS cubic-Bézier curve y(t) with endpoints (0, 0) and (1, 1). */
+function cubicBezierY([x1, y1, x2, y2]: CubicCurve, t: number): number {
+  if (t <= 0) return 0
+  if (t >= 1) return 1
+  const sample = (u: number, a: number, b: number) => ((3 * (1 - u) * a + 3 * u * b) * (1 - u) + u * u) * u
+  let lo = 0
+  let hi = 1
+  let u = t
+  for (let i = 0; i < 8; i += 1) {
+    const x = sample(u, x1, x2) - t
+    if (Math.abs(x) < 1e-5) break
+    if (x < 0) lo = u
+    else hi = u
+    const dx = 3 * (1 - u) * (1 - u) * x1 + 6 * (1 - u) * u * (x2 - x1) + 3 * u * u * (1 - x2)
+    const next = Math.abs(dx) > 1e-6 ? u - x / dx : (lo + hi) / 2
+    u = next > lo && next < hi ? next : (lo + hi) / 2
+  }
+  return sample(u, y1, y2)
+}
+
+export interface EaseCurveChoiceProps {
+  /** Active easing curve (`MotionEase`). */
+  value: MotionEase
+  /** Called when the person selects a curve. */
+  onValueChange: (ease: MotionEase) => void
+  /** Pace multiplier applied to the live preview duration (default `1`). */
+  pace?: number | undefined
+  /** Whether the live preview animates after a gesture. Follows `MotionProvider` and reduced motion when omitted. */
+  animated?: boolean | undefined
+  /** Optional heading shown above the selector and linked to the radio group. */
+  label?: string | undefined
+  /** External heading id when the caller renders its own label. */
+  labelledBy?: string | undefined
+  /** Localized names for each curve. Defaults to `useWords().motionChoice.ease.options`. */
+  options?: Readonly<Record<MotionEase, string>> | undefined
+  /** Accessible label for the interactive replay stage. Defaults to the active curve name and control points. */
+  replayLabel?: string | undefined
+  className?: string | undefined
+}
+
+/**
+ * Visual cubic-Bézier selector for `MotionEase`: displays the active curve's mathematical graph with tangent handles
+ * alongside a synchronized glide track with velocity-sample markers, plus five curve cards below. Selecting a curve or
+ * clicking the stage plays a single interruptible preview at the active pace and stays still when motion is disabled
+ * or reduced motion is preferred.
+ */
+export function EaseCurveChoice({
+  value,
+  onValueChange,
+  pace = 1,
+  animated,
+  label,
+  labelledBy,
+  options: ownOptions,
+  replayLabel,
+  className,
+}: EaseCurveChoiceProps) {
+  const autoLabelId = useId()
+  const words = useWords().motionChoice.ease
+  const options = ownOptions ?? words.options
+  const allowed = useMotionAllowed(animated)
+  const groupLabelId = labelledBy ?? (label ? autoLabelId : undefined)
+
+  const trackRef = useRef<HTMLSpanElement>(null)
+  const fillRef = useRef<HTMLSpanElement>(null)
+  const puckRef = useRef<HTMLSpanElement>(null)
+  const dotRef = useRef<SVGCircleElement>(null)
+  const haloRef = useRef<SVGCircleElement>(null)
+  const guideVRef = useRef<SVGLineElement>(null)
+  const guideHRef = useRef<SVGLineElement>(null)
+  const rafRef = useRef(0)
+
+  const settleVisuals = useCallback(() => {
+    if (dotRef.current) {
+      dotRef.current.setAttribute('cx', String(STAGE_PLOT_MAX))
+      dotRef.current.setAttribute('cy', String(STAGE_PLOT_MIN))
+    }
+    if (haloRef.current) {
+      haloRef.current.setAttribute('cx', String(STAGE_PLOT_MAX))
+      haloRef.current.setAttribute('cy', String(STAGE_PLOT_MIN))
+      haloRef.current.setAttribute('opacity', '0')
+    }
+    if (guideVRef.current) guideVRef.current.setAttribute('opacity', '0')
+    if (guideHRef.current) guideHRef.current.setAttribute('opacity', '0')
+    if (puckRef.current) puckRef.current.style.transform = ''
+    if (fillRef.current) fillRef.current.style.transform = ''
+  }, [])
+
+  const stopPreview = useCallback(() => {
+    if (rafRef.current && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(rafRef.current)
+    }
+    rafRef.current = 0
+    settleVisuals()
+  }, [settleVisuals])
+
+  useEffect(() => stopPreview, [stopPreview])
+  useEffect(() => {
+    if (!allowed) stopPreview()
+  }, [allowed, stopPreview])
+
+  const previewMs = Math.max(MOTION_TIMES.fast, Math.round(CURVE_PREVIEW_BASE_MS * Math.max(0.25, pace)))
+
+  const playPreview = useCallback(
+    (ease: MotionEase) => {
+      stopPreview()
+      if (!allowed || typeof requestAnimationFrame !== 'function') return
+      const curve = curvePointsOf(ease)
+      const track = trackRef.current
+      const travel = track ? track.clientWidth : 0
+      const dir = track && typeof getComputedStyle === 'function' && getComputedStyle(track).direction === 'rtl' ? -1 : 1
+      const duration = previewMs
+
+      const paint = (t: number) => {
+        const y = cubicBezierY(curve, t)
+        const gx = STAGE_PLOT_MIN + t * STAGE_PLOT_SPAN
+        const gy = STAGE_PLOT_MAX - y * STAGE_PLOT_SPAN
+        const gxStr = gx.toFixed(2)
+        const gyStr = gy.toFixed(2)
+        if (dotRef.current) {
+          dotRef.current.setAttribute('cx', gxStr)
+          dotRef.current.setAttribute('cy', gyStr)
+        }
+        if (haloRef.current) {
+          haloRef.current.setAttribute('cx', gxStr)
+          haloRef.current.setAttribute('cy', gyStr)
+          haloRef.current.setAttribute('opacity', '0.22')
+        }
+        if (guideVRef.current) {
+          guideVRef.current.setAttribute('x1', gxStr)
+          guideVRef.current.setAttribute('x2', gxStr)
+          guideVRef.current.setAttribute('y1', String(STAGE_PLOT_MAX))
+          guideVRef.current.setAttribute('y2', gyStr)
+          guideVRef.current.setAttribute('opacity', '0.35')
+        }
+        if (guideHRef.current) {
+          guideHRef.current.setAttribute('x1', String(STAGE_PLOT_MIN))
+          guideHRef.current.setAttribute('x2', gxStr)
+          guideHRef.current.setAttribute('y1', gyStr)
+          guideHRef.current.setAttribute('y2', gyStr)
+          guideHRef.current.setAttribute('opacity', '0.35')
+        }
+        if (puckRef.current) {
+          puckRef.current.style.transform = `translate3d(${(dir * (y - 1) * travel).toFixed(2)}px, 0, 0)`
+        }
+        if (fillRef.current) {
+          fillRef.current.style.transform = `scaleX(${y.toFixed(4)})`
+        }
+      }
+
+      paint(0)
+      // Anchor start time on the first painted frame so React commit latency never truncates the curve's launch.
+      let started: number | null = null
+      const step = (now: number) => {
+        if (started === null) {
+          started = now
+          paint(0)
+          rafRef.current = requestAnimationFrame(step)
+          return
+        }
+        const t = Math.min(1, Math.max(0, (now - started) / duration))
+        if (t < 1) {
+          paint(t)
+          rafRef.current = requestAnimationFrame(step)
+        } else {
+          rafRef.current = 0
+          settleVisuals()
+        }
+      }
+      rafRef.current = requestAnimationFrame(step)
+    },
+    [allowed, previewMs, settleVisuals, stopPreview],
+  )
+
+  const activeCurve = curvePointsOf(value)
+  const [x1, y1, x2, y2] = activeCurve
+  const p1x = STAGE_PLOT_MIN + x1 * STAGE_PLOT_SPAN
+  const p1y = STAGE_PLOT_MAX - y1 * STAGE_PLOT_SPAN
+  const p2x = STAGE_PLOT_MIN + x2 * STAGE_PLOT_SPAN
+  const p2y = STAGE_PLOT_MAX - y2 * STAGE_PLOT_SPAN
+  const coords = formatCurvePoints(activeCurve)
+  const activeName = options[value]
+  const sampleYs = CURVE_SAMPLE_TS.map((t) => cubicBezierY(activeCurve, t))
+
+  return (
+    <div data-slot="ease-curve-choice" className={cn('flex min-w-0 flex-col gap-2', className)}>
+      {label ? (
+        <span id={autoLabelId} className="text-xs font-medium text-ink-soft">
+          {label}
+        </span>
+      ) : null}
+
+      <button
+        type="button"
+        data-slot="ease-curve-stage"
+        aria-label={replayLabel ?? (words.replay ? words.replay(activeName, coords) : `Replay ${activeName} (${coords})`)}
+        aria-disabled={!allowed || undefined}
+        onClick={() => playPreview(value)}
+        className={cn(
+          'group flex w-full min-w-0 flex-col gap-2 rounded-lg border border-line bg-raised p-2.5 text-start transition-colors',
+          allowed ? 'cursor-pointer hover:border-input active:bg-ink/4' : 'cursor-default',
+          FOCUS_RING,
+        )}
+      >
+        <span className="flex min-w-0 items-center justify-between gap-2">
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate text-xs font-medium text-ink">{activeName}</span>
+            <span className="truncate font-mono text-2xs text-ink-mute tabular-nums">{coords}</span>
+          </span>
+          <span
+            aria-hidden="true"
+            className={cn(
+              'inline-flex size-6 shrink-0 items-center justify-center rounded-md border border-line bg-paper text-ink-soft transition-colors',
+              allowed ? 'group-hover:border-input group-hover:text-ink' : 'opacity-45',
+            )}
+          >
+            <Icon name="play" className="size-3" />
+          </span>
+        </span>
+
+        <span className="flex min-w-0 items-center gap-3 rounded-sm bg-paper p-2 outline-1 -outline-offset-1 outline-(--image-outline)">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 64 64"
+            className="size-16 shrink-0 overflow-visible"
+          >
+            <rect
+              x={STAGE_PLOT_MIN}
+              y={STAGE_PLOT_MIN}
+              width={STAGE_PLOT_SPAN}
+              height={STAGE_PLOT_SPAN}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="0.75"
+              className="text-line"
+            />
+            <line
+              x1={STAGE_PLOT_MIN + STAGE_PLOT_SPAN / 2}
+              y1={STAGE_PLOT_MIN}
+              x2={STAGE_PLOT_MIN + STAGE_PLOT_SPAN / 2}
+              y2={STAGE_PLOT_MAX}
+              stroke="currentColor"
+              strokeWidth="0.75"
+              className="text-line"
+              opacity="0.65"
+            />
+            <line
+              x1={STAGE_PLOT_MIN}
+              y1={STAGE_PLOT_MIN + STAGE_PLOT_SPAN / 2}
+              x2={STAGE_PLOT_MAX}
+              y2={STAGE_PLOT_MIN + STAGE_PLOT_SPAN / 2}
+              stroke="currentColor"
+              strokeWidth="0.75"
+              className="text-line"
+              opacity="0.65"
+            />
+            <line
+              x1={STAGE_PLOT_MIN}
+              y1={STAGE_PLOT_MAX}
+              x2={STAGE_PLOT_MAX}
+              y2={STAGE_PLOT_MIN}
+              stroke="currentColor"
+              strokeWidth="1"
+              strokeDasharray="2 2.5"
+              className="text-ink-mute"
+              opacity="0.35"
+            />
+            {value === 'fluent' ? (
+              <path
+                d={curveSvgPath(FLUENT_BY_KIND.leave, STAGE_PLOT_MIN, STAGE_PLOT_MIN, STAGE_PLOT_SPAN, STAGE_PLOT_SPAN)}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.25"
+                strokeDasharray="2.5 2"
+                strokeLinecap="round"
+                className="text-ink-mute"
+                opacity="0.4"
+              />
+            ) : null}
+            <line
+              x1={STAGE_PLOT_MIN}
+              y1={STAGE_PLOT_MAX}
+              x2={p1x}
+              y2={p1y}
+              stroke="currentColor"
+              strokeWidth="1"
+              className="text-accent-mark"
+              opacity="0.35"
+            />
+            <line
+              x1={STAGE_PLOT_MAX}
+              y1={STAGE_PLOT_MIN}
+              x2={p2x}
+              y2={p2y}
+              stroke="currentColor"
+              strokeWidth="1"
+              className="text-accent-mark"
+              opacity="0.35"
+            />
+            <line
+              ref={guideVRef}
+              x1={STAGE_PLOT_MAX}
+              y1={STAGE_PLOT_MAX}
+              x2={STAGE_PLOT_MAX}
+              y2={STAGE_PLOT_MIN}
+              stroke="currentColor"
+              strokeWidth="1"
+              strokeDasharray="1.5 1.5"
+              className="text-accent-mark"
+              opacity="0"
+            />
+            <line
+              ref={guideHRef}
+              x1={STAGE_PLOT_MIN}
+              y1={STAGE_PLOT_MIN}
+              x2={STAGE_PLOT_MAX}
+              y2={STAGE_PLOT_MIN}
+              stroke="currentColor"
+              strokeWidth="1"
+              strokeDasharray="1.5 1.5"
+              className="text-accent-mark"
+              opacity="0"
+            />
+            <path
+              d={curveSvgPath(activeCurve, STAGE_PLOT_MIN, STAGE_PLOT_MIN, STAGE_PLOT_SPAN, STAGE_PLOT_SPAN)}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              className="text-accent-mark"
+            />
+            <circle cx={p1x} cy={p1y} r="2" stroke="currentColor" strokeWidth="1.25" className="fill-paper text-accent-mark" />
+            <circle cx={p2x} cy={p2y} r="2" stroke="currentColor" strokeWidth="1.25" className="fill-paper text-accent-mark" />
+            <circle cx={STAGE_PLOT_MIN} cy={STAGE_PLOT_MAX} r="1.75" fill="currentColor" className="text-ink-mute" opacity="0.6" />
+            <circle ref={haloRef} cx={STAGE_PLOT_MAX} cy={STAGE_PLOT_MIN} r="6" fill="currentColor" className="text-accent-mark" opacity="0" />
+            <circle
+              ref={dotRef}
+              cx={STAGE_PLOT_MAX}
+              cy={STAGE_PLOT_MIN}
+              r="3"
+              fill="currentColor"
+              strokeWidth="1.5"
+              className="stroke-paper text-accent-mark"
+            />
+          </svg>
+
+          <span className="flex min-w-0 flex-1 flex-col justify-center gap-2">
+            <span className="relative flex h-6 w-full items-center">
+              <span ref={trackRef} className="relative mx-2 flex h-full flex-1 items-center">
+                <span className="h-1 w-full overflow-hidden rounded-full bg-line">
+                  <span ref={fillRef} className="block h-full w-full origin-left rounded-full bg-accent-mark/30 rtl:origin-right" />
+                </span>
+                {CURVE_SAMPLE_TS.map((sampleT, index) => (
+                  <span
+                    key={sampleT}
+                    style={{ insetInlineStart: `${(sampleYs[index]! * 100).toFixed(2)}%` }}
+                    className="pointer-events-none absolute top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink-soft/45 rtl:translate-x-1/2"
+                  />
+                ))}
+                <span
+                  ref={puckRef}
+                  className="pointer-events-none absolute start-full top-1 z-10 -ms-2 size-4 rounded-full border-2 border-paper bg-accent-mark shadow-xs"
+                />
+              </span>
+            </span>
+            <span className="flex items-center justify-between text-2xs text-ink-mute tabular-nums">
+              <span>0 ms</span>
+              <span>{previewMs} ms</span>
+            </span>
+          </span>
+        </span>
+      </button>
+
+      <div
+        role="radiogroup"
+        aria-labelledby={groupLabelId}
+        aria-label={groupLabelId ? undefined : words.label}
+        onKeyDown={radioArrows}
+        className="grid grid-cols-5 gap-1.5"
+      >
+        {MOTION_EASE_NAMES.map((ease) => {
+          const selected = value === ease
+          const pts = curvePointsOf(ease)
+          const shortLabel =
+            ease === 'fluent'
+              ? options.fluent.split(/\s+/)[0] || 'Fluent'
+              : options[ease] === ease
+                ? (CURVE_SHORT_LABELS[ease] ?? options[ease])
+                : options[ease]
+          return (
+            <button
+              key={ease}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              aria-label={options[ease]}
+              tabIndex={selected ? 0 : -1}
+              onClick={() => {
+                if (ease !== value) onValueChange(ease)
+                playPreview(ease)
+              }}
+              className={cn(
+                'group flex min-h-11 min-w-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border bg-raised px-1 py-2 text-center transition-colors',
+                choiceBorder(selected),
+                FOCUS_RING,
+              )}
+            >
+              <svg aria-hidden="true" viewBox="0 0 28 24" className="h-6 w-7 shrink-0">
+                <line
+                  x1={TILE_PLOT_X0}
+                  y1={TILE_PLOT_Y0 + TILE_PLOT_H}
+                  x2={TILE_PLOT_X0 + TILE_PLOT_W}
+                  y2={TILE_PLOT_Y0}
+                  stroke="currentColor"
+                  strokeWidth="0.75"
+                  strokeDasharray="1.5 2"
+                  className="text-ink-mute"
+                  opacity="0.35"
+                />
+                <path
+                  d={curveSvgPath(pts, TILE_PLOT_X0, TILE_PLOT_Y0, TILE_PLOT_W, TILE_PLOT_H)}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  className={selected ? 'text-accent-mark' : 'text-ink-soft transition-colors group-hover:text-ink'}
+                />
+                <circle
+                  cx={TILE_PLOT_X0}
+                  cy={TILE_PLOT_Y0 + TILE_PLOT_H}
+                  r="1.25"
+                  fill="currentColor"
+                  className={selected ? 'text-accent-mark' : 'text-ink-mute'}
+                  opacity={selected ? '0.9' : '0.6'}
+                />
+                <circle
+                  cx={TILE_PLOT_X0 + TILE_PLOT_W}
+                  cy={TILE_PLOT_Y0}
+                  r="1.25"
+                  fill="currentColor"
+                  className={selected ? 'text-accent-mark' : 'text-ink-mute'}
+                  opacity={selected ? '0.9' : '0.6'}
+                />
+              </svg>
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'max-w-full truncate text-2xs font-medium leading-none',
+                  selected ? 'text-ink' : 'text-ink-soft',
+                )}
+              >
+                {shortLabel}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
 /** The times of a preset as three bars to scale: how long a short, a middle and a long movement take. Still, never moving. */
 function MotionPreview({ preset }: { preset: MotionPresetName }) {
   const { times } = MOTION_PRESETS[preset]
@@ -544,7 +1049,6 @@ export function MotionChoice({ value, onChange, text: ownText, movements }: {
     const turnedOn = keyboard ? (on ? (settings.on.includes(name) ? settings.on : [...settings.on, name]) : settings.on.filter((n) => n !== name)) : settings.on
     onChange({ settings: { ...settings, off, on: turnedOn } })
   }
-  const eases: MotionEase[] = ['fluent', ...(Object.keys(MOTION_EASES) as (keyof typeof MOTION_EASES)[])]
   const movementGroups = MOVEMENT_GROUPS.map((group) => ({
     group,
     names: movementsOf(group).filter((name) => movements?.includes(name) ?? true),
@@ -613,9 +1117,13 @@ export function MotionChoice({ value, onChange, text: ownText, movements }: {
           ))}
         </div>
       </ChoiceGroup>
-      <SettingRow
+      <EaseCurveChoice
         label={text.ease.label}
-        control={<Select aria-label={text.ease.label} value={value.ease} onValueChange={(ease) => onChange({ ease: ease as MotionEase })} options={eases.map((ease) => ({ value: ease, label: text.ease.options[ease] }))} />}
+        value={value.ease}
+        pace={value.pace}
+        animated={value.enabled}
+        options={text.ease.options}
+        onValueChange={(ease) => onChange({ ease })}
       />
       <SettingRow
         label={text.pace.label}

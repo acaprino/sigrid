@@ -209,7 +209,7 @@ function catalog() {
     icons: iconNames(),
     iconPacks: [
       { id: 'sigrid', label: 'SigridIcons', import: '@acaprino/sigrid', export: 'SIGRID_ICONS', style: 'stroke', default: true },
-      { id: 'oni', label: 'Oni / Bungie', import: '@acaprino/sigrid/icons-oni', export: 'ONI_ICONS', style: 'stroke-sharp' },
+      { id: 'oni', label: 'Oni', import: '@acaprino/sigrid/icons-oni', export: 'ONI_ICONS', style: 'stroke-sharp' },
       { id: 'neotokyo', label: 'Neo-Tokyo', import: '@acaprino/sigrid/icons-neotokyo', export: 'NEOTOKYO_ICONS', style: 'stroke' },
       { id: 'section9', label: 'Section 9', import: '@acaprino/sigrid/icons-section9', export: 'SECTION9_ICONS', style: 'stroke-sharp' },
       { id: 'intaglio', label: 'Intaglio', import: '@acaprino/sigrid/icons-intaglio', export: 'INTAGLIO_ICONS', style: 'fill' },

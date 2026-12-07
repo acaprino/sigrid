@@ -63,7 +63,7 @@ drawings. Technical specification sheets and authoring guidelines for every pack
 Four packs are original Sigrid artwork created specifically for the toolkit (170 original 24px vector drawings each,
 with no third-party assets or licences):
 
-- [`@acaprino/sigrid/icons-oni`](../src/icons-oni.ts) (`ONI_ICONS`, Oni / Bungie) — geometric stencil-tech drawings with sharp `butt`/`miter` edges (`data-glyph-sharp`) and solid focal cores (`stroke="none"`).
+- [`@acaprino/sigrid/icons-oni`](../src/icons-oni.ts) (`ONI_ICONS`, Oni) — geometric stencil-tech drawings with sharp `butt`/`miter` edges (`data-glyph-sharp`) and solid focal cores (`stroke="none"`).
 - [`@acaprino/sigrid/icons-neotokyo`](../src/icons-neotokyo.ts) (`NEOTOKYO_ICONS`, Neo-Tokyo) — architectural chamfered outline drawings with rounded stroke terminals.
 - [`@acaprino/sigrid/icons-section9`](../src/icons-section9.ts) (`SECTION9_ICONS`, Section 9) — technical HUD reticle and bracket drawings with sharp `butt`/`miter` edges (`data-glyph-sharp`).
 - [`@acaprino/sigrid/icons-intaglio`](../src/icons-intaglio.ts) (`INTAGLIO_ICONS`, Intaglio) — quiet editorial solid silhouettes carved with `evenodd` negative-space incisions.

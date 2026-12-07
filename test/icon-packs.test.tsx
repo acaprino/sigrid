@@ -1,4 +1,4 @@
-// Multi-icon pack & theme-area contract: `SIGRID_ICONS` is the default; four Sigrid originals (Oni / Bungie,
+// Multi-icon pack & theme-area contract: `SIGRID_ICONS` is the default; four Sigrid originals (Oni,
 // Neo-Tokyo, Section 9, Intaglio) and five shadcn-aligned sets (Lucide, Tabler, Phosphor, Hugeicons, Remix Icon)
 // are optional packs selected at the app root via `IconProvider`. Every pack maps all 163 semantic `IconName`s and
 // 18 internal chrome glyphs, preserves `data-glyph` touch/stroke markers and `Button` optical padding (`isGlyph`), and

@@ -118,35 +118,35 @@ x-zsd:
     color-control: "{colors.control-border}"
     color-divider: "{colors.divider}"
   elevation:
-    xs: "0 1px 2px #1417170F, 0 2px 4px #1417170A, 0 0 0 1px #1417170F"
-    sm: "0 1px 2px #14171712, 0 3px 8px #1417170F, 0 0 0 1px #1417170F"
-    md: "0 2px 4px #1417170F, 0 8px 16px #14171717, 0 0 0 1px #14171712"
-    lg: "0 4px 10px #14171712, 0 12px 24px #1417171F, 0 0 0 1px #14171714"
-    float: "0 6px 12px #14171714, 0 16px 28px #14171724, 0 0 0 1px #14171714"
-    xs-dark: "0 1px 2px #0506065C, inset 0 1px 0 #E3E5E50F, inset 0 0 0 1px #E3E5E50A"
-    sm-dark: "0 2px 6px #0506066B, inset 0 1px 0 #E3E5E512, inset 0 0 0 1px #E3E5E50D"
-    md-dark: "0 2px 6px #05060657, 0 8px 18px #05060675, inset 0 1px 0 #E3E5E514, inset 0 0 0 1px #E3E5E50D"
-    lg-dark: "0 4px 10px #05060661, 0 14px 28px #0506068A, inset 0 1px 0 #E3E5E514, inset 0 0 0 1px #E3E5E50F"
-    float-dark: "0 6px 12px #0506066B, 0 16px 28px #05060694, inset 0 1px 0 #E3E5E514, inset 0 0 0 1px #E3E5E50F"
+    xs: "0 1px 2px -1px #10101014, 0 1px 1px #1010100A, 0 0 0 1px #10101014"
+    sm: "0 1px 2px #1010100F, 0 3px 6px -2px #10101014, 0 0 0 1px #10101014"
+    md: "0 2px 4px -1px #1010100F, 0 8px 18px -4px #1010101C, 0 0 0 1px #10101014"
+    lg: "0 4px 10px -2px #10101012, 0 16px 32px -6px #10101026, 0 0 0 1px #10101017"
+    float: "0 8px 16px -4px #1010101A, 0 22px 40px -8px #1010102E, 0 0 0 1px #1010101A"
+    xs-dark: "0 1px 2px #06060685, inset 0 1px 0 #EEEEEE1A, inset 0 0 0 1px #EEEEEE14"
+    sm-dark: "0 2px 6px -1px #06060694, inset 0 1px 0 #EEEEEE1C, inset 0 0 0 1px #EEEEEE17"
+    md-dark: "0 4px 12px -2px #0606068F, 0 12px 28px -6px #060606A8, inset 0 1px 0 #EEEEEE1F, inset 0 0 0 1px #EEEEEE1A"
+    lg-dark: "0 8px 20px -4px #0606069E, 0 20px 44px -8px #060606BD, inset 0 1px 0 #EEEEEE21, inset 0 0 0 1px #EEEEEE1C"
+    float-dark: "0 10px 24px -4px #060606A8, 0 24px 48px -8px #060606C7, inset 0 1px 0 #EEEEEE24, inset 0 0 0 1px #EEEEEE1F"
   motion:
-    duration-press: 100ms
-    duration-tooltip: 100ms
-    duration-follow: 100ms
-    duration-leave: 100ms
-    duration-mark: 100ms
-    duration-release: 150ms
-    duration-turn: 150ms
-    duration-popup: 150ms
-    duration-slide: 150ms
-    duration-land: 150ms
-    duration-list: 200ms
-    duration-row: 200ms
-    duration-sheet: 200ms
-    duration-toast: 200ms
-    easing-enter: "cubic-bezier(0,0,0,1)"
-    easing-exit: "cubic-bezier(.8,0,.78,1)"
-    easing-move: "cubic-bezier(0.33,0,0.67,1)"
-    tooltip-delay: 500ms
+    duration-press: 90ms
+    duration-tooltip: 90ms
+    duration-follow: 90ms
+    duration-leave: 90ms
+    duration-mark: 90ms
+    duration-release: 140ms
+    duration-turn: 140ms
+    duration-popup: 140ms
+    duration-slide: 140ms
+    duration-land: 140ms
+    duration-list: 190ms
+    duration-row: 190ms
+    duration-sheet: 280ms
+    duration-toast: 190ms
+    easing-enter: "cubic-bezier(0.16,1,0.3,1)"
+    easing-exit: "cubic-bezier(0.4,0,1,1)"
+    easing-move: "cubic-bezier(0.22,1,0.36,1)"
+    tooltip-delay: 450ms
   icons:
     size-md: 16px
     size-sm: 14px
@@ -180,16 +180,16 @@ x-zsd:
         accent-soft: "#0C3230"
         selected: "#1A3634"
         on-selected: "#DBF0EE"
-        surface: "#151515"
-        on-surface: "#E3E5E5"
-        surface-ground: "#0E0E0E"
-        surface-raised: "#1D1D1D"
-        surface-overlay: "#242424"
-        surface-popover: "#2A2A2A"
-        text-soft: "#BCBEBE"
-        text-muted: "#989A9A"
-        divider: "#2F3232"
-        control-border: "#6E7171"
+        surface: "#101010"
+        on-surface: "#EEEEEE"
+        surface-ground: "#0A0A0A"
+        surface-raised: "#171717"
+        surface-overlay: "#1C1C1C"
+        surface-popover: "#222222"
+        text-soft: "#C7C7C7"
+        text-muted: "#9E9E9E"
+        divider: "#2A2A2A"
+        control-border: "#424242"
         destructive: "#FF9A8D"
         destructive-hover: "#F38779"
         destructive-active: "#E57466"
@@ -210,16 +210,16 @@ colors:
   accent-soft: "#D4F3F0"
   selected: "#CEEEEB"
   on-selected: "#00504D"
-  surface: "#F4F4F4"
-  on-surface: "#141717"
-  surface-ground: "#E9E9E9"
-  surface-raised: "#FDFEFE"
-  surface-overlay: "#FDFEFE"
-  surface-popover: "#FDFEFE"
-  text-soft: "#3B3E3E"
-  text-muted: "#616464"
-  divider: "#DEE0E0"
-  control-border: "#87898A"
+  surface: "#FAFAFA"
+  on-surface: "#101010"
+  surface-ground: "#F2F2F2"
+  surface-raised: "#FFFFFF"
+  surface-overlay: "#FFFFFF"
+  surface-popover: "#FFFFFF"
+  text-soft: "#3C3C3C"
+  text-muted: "#676767"
+  divider: "#E0E0E0"
+  control-border: "#C2C2C2"
   destructive: "#AD2A1E"
   destructive-hover: "#9A2016"
   destructive-active: "#87160D"
@@ -235,22 +235,22 @@ typography:
   title-lg:
     fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"
     fontSize: 24px
-    fontWeight: 500
+    fontWeight: 600
     lineHeight: 1.17
   title-md:
     fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"
     fontSize: 20px
-    fontWeight: 500
+    fontWeight: 600
     lineHeight: 1.2
   title-sm:
     fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"
     fontSize: 18px
-    fontWeight: 500
+    fontWeight: 600
     lineHeight: 1.33
   headline-md:
     fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"
     fontSize: 16px
-    fontWeight: 500
+    fontWeight: 600
     lineHeight: 1.25
   body-lg:
     fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"

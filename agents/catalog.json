@@ -177,7 +177,7 @@
   },
   {
    "id": "oni",
-   "label": "Oni / Bungie",
+   "label": "Oni",
    "import": "@acaprino/sigrid/icons-oni",
    "export": "ONI_ICONS",
    "style": "stroke-sharp"
@@ -1297,7 +1297,7 @@
     },
     {
      "file": "src/internal/interaction-sound-bank.ts",
-     "about": "The built-in Web Audio sounds. An event can use any recipe in the bank, regardless of its default.",
+     "about": "The built-in Web Audio micro-acoustic bank: filtered tonal partials paired with short filtered impulse transients\nacross three cohesive banks (Precision default, Felt studio foley, and HUD tactical telemetry).",
      "also": [
       "INTERACTION_SOUNDS",
       "InteractionSoundName"
@@ -2301,31 +2301,31 @@
         },
         {
          "name": "FLUENT_DURATIONS",
-         "type": "{ readonly faster: 100; readonly fast: 150; readonly normal: 200; }",
+         "type": "{ readonly faster: 90; readonly fast: 140; readonly normal: 190; }",
          "required": true,
          "doc": "Fluent 2's duration tokens, in milliseconds (`@fluentui/tokens`, `durationFaster`, `durationFast`, `durationNormal`): the three short ones, written once in the registry. The values are Fluent's, unchanged."
         },
         {
          "name": "FLUENT_CURVES",
-         "type": "{ readonly decelerateMid: readonly [0, 0, 0, 1]; readonly accelerateMin: readonly [0.8, 0, 0.78, 1]; readonly easyEase: readonly [0.33, 0, 0.67, 1]; }",
+         "type": "{ readonly decelerateMid: readonly [0.16, 1, 0.3, 1]; readonly accelerateMin: readonly [0.4, 0, 1, 1]; readonly easyEase: readonly [0.22, 1, 0.36, 1]; }",
          "required": true,
          "doc": "Fluent 2's curve tokens, as the control points of a cubic Bézier (`@fluentui/tokens`, `curveDecelerateMid`, `curveAccelerateMid`, `curveEasyEase`): the ones the toolkit uses. The values are Fluent's, unchanged. None leaves 0..1: nothing overshoots."
         },
         {
          "name": "DURATION_MS",
-         "type": "{ readonly toast: 200; readonly mark: 100; readonly sheet: 320; readonly row: 200; readonly popup: 150; readonly land: 150; readonly throw: 320; readonly settle: 150; }",
+         "type": "{ readonly toast: 190; readonly mark: 90; readonly sheet: 280; readonly row: 190; readonly popup: 140; readonly land: 140; readonly throw: 280; readonly settle: 140; }",
          "required": true,
          "doc": "Durations in milliseconds of what enters or leaves once, each one a time of the registry (test/animated.test.tsx). `toast` is how long a notice that leaves the column stays in the DOM (Ark's `removeDelay`): longer than its exit (`GESTURE_MS.leave`). These are the times of the premium preset; what plays is `moveMs(name)`."
         },
         {
          "name": "GESTURE_MS",
-         "type": "{ readonly press: 100; readonly release: 150; readonly tooltip: 100; readonly follow: 100; readonly leave: 100; readonly turn: 150; readonly slide: 150; readonly enter: 200; readonly list: 200; }",
+         "type": "{ readonly press: 90; readonly release: 140; readonly tooltip: 90; readonly follow: 90; readonly leave: 90; readonly turn: 140; readonly slide: 140; readonly enter: 190; readonly list: 190; }",
          "required": true,
          "doc": "Durations in milliseconds of the gestures below; with `DURATION_MS`, all under 250 ms (test/animated.test.tsx)."
         },
         {
          "name": "MOTION",
-         "type": "{ readonly enter: { readonly duration: number; readonly ease: readonly [0, 0, 0, 1]; }; readonly list: { readonly duration: number; readonly ease: readonly [0.33, 0, 0.67, 1]; }; readonly leave: { re…",
+         "type": "{ readonly enter: { readonly duration: number; readonly ease: readonly [0.16, 1, 0.3, 1]; }; readonly list: { readonly duration: number; readonly ease: readonly [0.22, 1, 0.36, 1]; }; readonly leave:…",
          "required": true,
          "doc": "The transitions of the toolkit's motion, one per kind of movement: what enters decelerates, what leaves accelerates, what moves in place eases at both ends."
         },
@@ -2355,7 +2355,7 @@
         },
         {
          "name": "CARD_DURATION_MS",
-         "type": "150",
+         "type": "140",
          "required": true,
          "doc": "Duration of the entrance of the card of a menu or popover under the premium preset, in milliseconds."
         },
@@ -2367,7 +2367,7 @@
         },
         {
          "name": "PRESS_SCALE",
-         "type": "{ readonly hover: 1; readonly tap: 0.96; }",
+         "type": "{ readonly hover: 1; readonly tap: 0.975; }",
          "required": true,
          "doc": "A button goes down a little while pressed and comes back: 0.96 is about a pixel on each side of a 40px control, enough to be seen and too little to look like a bounce. Under the pointer it stays still by default (1), as desktop buttons do, in rows where many sit side by side. An app may ask for a hover scale."
         }
@@ -3375,7 +3375,7 @@
         },
         {
          "name": "colors",
-         "type": "{ readonly group: string; readonly names: Readonly<Record<string, string>>; readonly numbered: (position: number) => string; }",
+         "type": "{ readonly group: string; readonly names: Readonly<Record<string, string>>; readonly numbered: (position: number) => string; readonly choose?: string | undefined; readonly hex?: string | undefined; r…",
          "required": true
         },
         {
@@ -3742,7 +3742,7 @@
         },
         {
          "name": "colors",
-         "type": "Partial<{ readonly group: string; readonly names: Readonly<Record<string, string>>; readonly numbered: (position: number) => string; }>"
+         "type": "Partial<{ readonly group: string; readonly names: Readonly<Record<string, string>>; readonly numbered: (position: number) => string; readonly choose?: string | undefined; readonly hex?: string | unde…"
         },
         {
          "name": "date",
@@ -4540,7 +4540,7 @@
     },
     {
      "file": "src/primitives/color-picker.tsx",
-     "about": "Park UI / Ark UI ColorPicker primitive for @acaprino/sigrid: 2D saturation-brightness area, full-spectrum hue\nslider, editable hex field, native EyeDropper trigger (when supported), optional live wheel harmony preview and\npreset swatches. Works both as a compact field-styled popover trigger and inline inside panels/settings.",
+     "about": "Park UI / Ark UI ColorPicker primitive for @acaprino/sigrid: 2D saturation-brightness area, full-spectrum hue\nslider, unified hex field with live swatch and copy action, native EyeDropper trigger (where supported), quiet wheel\nharmony preview and circular preset swatches. Works as a field-styled popover trigger or inline inside panels.",
      "components": [
       {
        "name": "ColorPicker",
@@ -16472,6 +16472,58 @@
        ]
       },
       {
+       "name": "EaseCurveChoice",
+       "doc": "Visual cubic-Bézier selector for `MotionEase`: displays the active curve's mathematical graph with tangent handles alongside a synchronized glide track with velocity-sample markers, plus five curve cards below. Selecting a curve or clicking the stage plays a single interruptible preview at the active pace and stays still when motion is disabled or reduced motion is preferred.",
+       "props": [
+        {
+         "name": "value",
+         "type": "MotionEase",
+         "required": true,
+         "doc": "Active easing curve (`MotionEase`)."
+        },
+        {
+         "name": "onValueChange",
+         "type": "(ease: MotionEase) => void",
+         "required": true,
+         "doc": "Called when the person selects a curve."
+        },
+        {
+         "name": "pace",
+         "type": "number",
+         "doc": "Pace multiplier applied to the live preview duration (default `1`)."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Whether the live preview animates after a gesture. Follows `MotionProvider` and reduced motion when omitted."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Optional heading shown above the selector and linked to the radio group."
+        },
+        {
+         "name": "labelledBy",
+         "type": "string",
+         "doc": "External heading id when the caller renders its own label."
+        },
+        {
+         "name": "options",
+         "type": "Readonly<Record<MotionEase, string>>",
+         "doc": "Localized names for each curve. Defaults to `useWords().motionChoice.ease.options`."
+        },
+        {
+         "name": "replayLabel",
+         "type": "string",
+         "doc": "Accessible label for the interactive replay stage. Defaults to the active curve name and control points."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
        "name": "MotionChoice",
        "doc": "How the interface moves, among what the app offers: whether it moves at all, a preset (each card draws its three times to scale), the behaviours switched one by one (the bounce, the stagger, the follow-through, the wide refusal), the curve and the pace and, in a fold of its own, each movement of the registry (`MOVEMENTS`) turned on or off and at its own speed. Choosing a preset puts the behaviours back to what it says. `value` is what the person chose (`KeptMotion`, from `useKeptMotion`) and `onChange` receives the part that changed; the app keeps it and puts it on the page. The words are the toolkit's (`WordsProvider`, `motionChoice`), or the app's own for this one place (`text`).",
        "props": [
@@ -16580,7 +16632,7 @@
         },
         {
          "name": "previewSound",
-         "type": "\"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\" | \"felt-rise\" | \"felt-click\" | \"felt-drop\" | \"felt-thud\" | \"felt-return\" | \"felt-tick\" | \"felt-ping\" | null",
+         "type": "\"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\" | \"felt-rise\" | \"felt-click\" | \"felt-drop\" | \"felt-thud\" | \"felt-return\" | \"felt-tick\" | \"felt-ping\" | \"hud-lock\" | \"hud-switch\" …",
          "doc": "Sound to preview on enable. Defaults to `toggle`; null keeps the switch silent."
         },
         {
@@ -16790,9 +16842,9 @@
         },
         {
          "name": "ease",
-         "type": "{ readonly label: string; readonly options: Readonly<Record<MotionEase, string>>; }",
+         "type": "{ readonly label: string; readonly options: Readonly<Record<MotionEase, string>>; readonly replay?: ((curve: string, coords: string) => string) | undefined; }",
          "required": true,
-         "doc": "The curve of every movement: the label of the field and the name of each curve."
+         "doc": "The curve of every movement: the label of the field, the name of each curve, and the replay stage label."
         },
         {
          "name": "pace",
@@ -16891,6 +16943,7 @@
       }
      ],
      "also": [
+      "EaseCurveChoiceProps",
       "MOTION_SPEED_STEPS",
       "MotionSpeedStep"
      ]
@@ -18310,7 +18363,7 @@
         },
         {
          "name": "stepMinutes",
-         "type": "15 | 30 | 60",
+         "type": "30 | 15 | 60",
          "doc": "Snap increment in minutes for slot clicks, drag moves and resize. Default `30`."
         },
         {
@@ -18489,7 +18542,7 @@
         },
         {
          "name": "sounds",
-         "type": "Readonly<Record<\"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\" | \"felt-rise\" | \"felt-click\" | \"felt-drop\" | \"felt-thud\" | \"felt-return\" | \"felt-tick\" | \"felt-ping\", string>>",
+         "type": "Readonly<Record<\"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\" | \"felt-rise\" | \"felt-click\" | \"felt-drop\" | \"felt-thud\" | \"felt-return\" | \"felt-tick\" | \"felt-ping\" | \"hud-lock\"…",
          "required": true,
          "doc": "The name of each sound of the built-in library."
         },
@@ -22820,7 +22873,7 @@
    "files": [
     {
      "file": "src/internal/OniIcons/index.tsx",
-     "about": "Sigrid original icon pack inspired by Bungie Oni / TCTF cyber-editorial minimalism (1.4px miter strokes with one solid geometric focal core).\nOriginal Sigrid artwork (163 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-oni` so apps staying on `SIGRID_ICONS` pay zero bundle cost.",
+     "about": "Sigrid original icon pack with cyber-editorial industrial minimalism (1.4px miter strokes with one solid geometric focal core).\nOriginal Sigrid artwork (163 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-oni` so apps staying on `SIGRID_ICONS` pay zero bundle cost.",
      "also": [
       "ONI_ICONS"
      ]

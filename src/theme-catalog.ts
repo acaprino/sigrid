@@ -66,7 +66,7 @@ export function isColorHarmony(value: unknown): value is ColorHarmony {
  */
 export type DarkDepth = 'deep' | 'standard' | 'soft'
 export const DARK_DEPTHS = ['deep', 'standard', 'soft'] as const satisfies readonly DarkDepth[]
-export const DEFAULT_DARK_DEPTH: DarkDepth = 'standard'
+export const DEFAULT_DARK_DEPTH: DarkDepth = 'deep'
 /**
  * The tint of the dark backgrounds: `theme`, the hue of the theme's grays (`ThemeDef.hue`) at a low chroma the engine
  * sets, or `neutral` grays. A theme whose grays have no chroma has no hue to give and stays neutral. `theme` is the
