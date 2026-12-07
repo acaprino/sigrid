@@ -1,5 +1,4 @@
 // The same shell routes from the desktop sidebar and the narrow navigation drawer.
-import { readFile } from 'node:fs/promises'
 import { expect, test } from 'playwright/test'
 
 test('desktop navigation supports the sidebar, browser Back, keyboard search and the account of a sidebar', async ({ page }) => {
@@ -75,15 +74,15 @@ test('desktop navigation supports the sidebar, browser Back, keyboard search and
 test.describe('narrow shell', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
-  test('the drawer opens the SigridIcons navigator, which finds and copies icons by meaning', async ({ context, page }) => {
+  test('the drawer opens the Icons navigator, which finds and copies icons by meaning', async ({ context, page }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.goto('/?view=overview')
     const opener = page.getByRole('button', { name: 'Open navigation' })
     await opener.tap()
     const navigation = page.getByRole('navigation', { name: 'Showcase navigation' })
-    await navigation.getByRole('link', { name: 'SigridIcons' }).tap()
+    await navigation.getByRole('link', { name: 'Icons' }).tap()
     await expect(navigation).toBeHidden()
-    await expect(page.getByRole('heading', { name: 'SigridIcons', level: 1 })).toBeInViewport()
+    await expect(page.getByRole('heading', { name: 'Icons', level: 1 })).toBeInViewport()
     await expect(opener).toBeVisible()
 
     const search = page.getByRole('searchbox', { name: 'Search icons' })
@@ -99,9 +98,7 @@ test.describe('narrow shell', () => {
 
     await search.fill('home')
     const reactResults = results.getByRole('list', { name: 'React icons' })
-    const svgResults = results.getByRole('list', { name: 'SVG files' })
     await expect(reactResults.getByRole('button', { name: 'Copy home name', exact: true })).toBeVisible()
-    await expect(svgResults.getByRole('button', { name: 'Copy home SVG', exact: true })).toBeVisible()
 
     await search.fill('prova di pagamento')
     await expect(first).toContainText('receipt')
@@ -111,25 +108,21 @@ test.describe('narrow shell', () => {
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('receipt')
     await expect(page.getByRole('region', { name: 'Selected icon' })).toBeVisible()
 
-    await search.fill('sofà')
-    await page.getByRole('button', { name: 'React icons' }).tap()
-    await expect(page.getByText('No icons found')).toBeVisible()
-    await page.getByRole('button', { name: 'SVG files' }).tap()
-    await expect(first).toContainText('sofa')
-    const sofa = first.locator('[data-icon-preview] > span')
-    await expect(sofa).toHaveCSS('width', '24px')
-    await page.getByRole('button', { name: 'Copy sofa SVG' }).tap()
-    const sofaSvg = await readFile(new URL('../../src/internal/SigridIcons/outline/sofa.svg', import.meta.url), 'utf8')
-    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(sofaSvg.replaceAll('\r\n', '\n'))
+    await page.getByRole('button', { name: 'Dreamdiver' }).tap()
+    await expect(page.getByText("import { DREAMDIVER_ICONS } from '@acaprino/sigrid/icons-dreamdiver'")).toBeVisible()
+
     await page.evaluate(() => {
       Object.defineProperty(navigator.clipboard, 'writeText', {
         value: async () => { throw new DOMException('Clipboard denied', 'NotAllowedError') },
       })
     })
-    const copySofa = page.getByRole('button', { name: 'Copy sofa SVG' })
-    await copySofa.tap()
-    await expect(copySofa).toContainText('Could not copy')
-    await expect(copySofa.locator('[data-icon="alert"]')).toBeVisible()
+    const copyReceipt = page.getByRole('button', { name: 'Copy receipt name' })
+    await copyReceipt.tap()
+    await expect(copyReceipt).toContainText('Could not copy')
+    await expect(copyReceipt.locator('[data-icon="alert"]')).toBeVisible()
+
+    await search.fill('xyzzynonexistent')
+    await expect(page.getByText('No icons found')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   })
 })

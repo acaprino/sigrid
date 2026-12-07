@@ -8,7 +8,7 @@
 import type { ITheme } from '@xterm/xterm'
 import { hueScale, type HueName } from '../hues'
 import { isDarkColor, readColor, readLength, readText, type Hex } from '../internal/look'
-import { over, themeTokens, type ThemeScheme, type TonePreset } from '../theme-engine'
+import { TONE_PRESETS, over, themeTokens, type ThemeScheme, type TonePreset } from '../theme-engine'
 import { BASE_THEME } from '../themes'
 
 /** The six colours of ANSI, each the tint it is drawn in. */
@@ -118,6 +118,8 @@ export function terminalLook(el: Element, options: { tone?: TonePreset | undefin
   const ground = c.paper.slice(0, 7)
   const scheme: ThemeScheme = isDarkColor(ground) ? 'dark' : 'light'
   const slider = (share: number) => over(c.mute.slice(0, 7), ground, share)
+  const rawTone = el.closest('[data-tone]')?.getAttribute('data-tone') ?? el.ownerDocument.documentElement.getAttribute('data-tone')
+  const pageTone: TonePreset = (TONE_PRESETS as readonly unknown[]).includes(rawTone) ? (rawTone as TonePreset) : 'balanced'
   const theme: ITheme = {
     background: options.transparent ? `${ground}00` : c.paper,
     foreground: c.ink,
@@ -130,7 +132,7 @@ export function terminalLook(el: Element, options: { tone?: TonePreset | undefin
     scrollbarSliderHoverBackground: slider(0.5),
     scrollbarSliderActiveBackground: slider(0.7),
     overviewRulerBorder: c.paper,
-    ...ansiColors(scheme, options.tone ?? 'vivid', { black: c.sunken, white: c.soft, brightBlack: c.mute, brightWhite: c.ink }),
+    ...ansiColors(scheme, options.tone ?? pageTone, { black: c.sunken, white: c.soft, brightBlack: c.mute, brightWhite: c.ink }),
   }
   return { theme, scheme, fontFamily: terminalFontStack(options.fontFamily, readText(el, '--font-mono', 'monospace')), fontSize: readLength(el, '--text-xs', 13) }
 }

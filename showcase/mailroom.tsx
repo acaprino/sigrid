@@ -4,7 +4,7 @@ import * as React from 'react'
 import { RichTextField } from '../src/rich-text'
 import { VirtualList } from '../src/virtual'
 import { colorTheme, useInteraction, type InteractionUndo, type ThemeDef } from '../src/index'
-import { Avatar, Badge, Button, Cluster, Column, Count, Dot, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Heading, Icon, Input, Kbd, ScrollArea, Select, Separator, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Spacer, Split, Text, type IconName } from '../src/primitives'
+import { Avatar, Badge, Button, Cluster, Column, Count, Dot, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, Heading, Icon, Input, Kbd, ScrollArea, Select, Separator, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Spacer, Split, Text, type IconName } from '../src/primitives'
 import { ChipsInput, Disclosure, Empty, FormField, ItemGroup, ItemList, ItemRow, Prose, type ToastItem } from '../src/components'
 import { AppShell, ContentSplit, DrawerButton, NavItem, Sidebar, SidebarGroup, Toolbar, ToolbarBrand, ToolbarButton, ToolbarSearch, ToolbarSpacer, ToolbarTab, ToolbarTabs } from '../src/layout'
 import { AttachmentMarks, CommandsProvider, KeyHints, UNDO_COMMAND, useCommand, useInteractionUndo } from '../src/assemblies'
@@ -493,7 +493,12 @@ function MailroomApp({ device, host, animated, density, look }: AppProps) {
           {!opened.recipients ? <DropdownMenuItem onSelect={() => markUnread(opened)}><Icon name="mail" /> Mark unread</DropdownMenuItem> : null}
           {opened.folder !== 'todo' && !opened.recipients ? <DropdownMenuItem onSelect={() => fileFromControl(opened, 'todo')}><Icon name="tasks" /> Move to To do</DropdownMenuItem> : null}
           {opened.folder !== 'inbox' && !opened.recipients ? <DropdownMenuItem onSelect={() => fileFromControl(opened, 'inbox')}><Icon name="inbox" /> Move to Inbox</DropdownMenuItem> : null}
-          {opened.folder !== 'trash' ? <DropdownMenuItem onSelect={() => fileFromControl(opened, 'trash')}><Icon name="delete" /> Move to Trash</DropdownMenuItem> : null}
+          {opened.folder !== 'trash' ? (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive" onSelect={() => fileFromControl(opened, 'trash')}><Icon name="delete" /> Move to Trash</DropdownMenuItem>
+            </>
+          ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
       <Button variant="outline" command="mail.archive" disabledReason={opened.folder === 'archive' ? 'Already in Archive' : undefined}>

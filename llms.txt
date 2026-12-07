@@ -1,12 +1,12 @@
 # Sigrid UI
 
-> @acaprino/sigrid: a React UI system in four levels (primitives, components, assemblies and example applications, each an entry of the package or a folder of examples; with the frame of an app and the wiring of a Tauri window beside them), made for coding agents, for apps that run in a browser and in a Tauri window, on a computer and on a phone. ADHD first: calm surfaces, one accent, one clear action at a time. Behaviour from Ark UI and Base UI, form from Park UI recipes, every colour from a theme engine, one icon set of its own (SigridIcons) the same in every app: an app's own icon is only its mark, and an icon its interface lacks is added to Sigrid.
+> @acaprino/sigrid: a React UI system in four levels (primitives, components, assemblies and example applications, each an entry of the package or a folder of examples; with the frame of an app, optional subpath entries `/table`, `/virtual`, `/reorder`, `/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/chart`, and the wiring of a Tauri window beside them), made for coding agents, for apps that run in a browser and in a Tauri window, on a computer and on a phone. ADHD first: calm surfaces, one accent, one clear action at a time. Behaviour from Ark UI, form from Park UI recipes, every colour from a theme engine, nine official icon packs (`NEOTOKYO_ICONS` built-in default, plus three Sigrid originals and five shadcn-aligned packs chosen once at the app root): an app's own icon is only its mark, and an icon its interface lacks is added to Sigrid.
 
 The paths are relative to the root of the package (in an app: node_modules/@acaprino/sigrid/).
 
 ## For agents
 
-- [AGENTS.md](AGENTS.md): how to start an app, how to set its look (colours, type, density, motion, sounds), how to build a screen with the toolkit, the rules broken most often, the two checks to run (`sigrid-check` on the sources, `sigrid-look` on the page as drawn)
+- [AGENTS.md](AGENTS.md): how to start an app, how to set its look (OKLCH single-seed colours, harmonies, tones, shapes `square`/`sharp`/`soft`/`round`, type, density, motion, sounds), how to build a screen with the toolkit and the 5 ADHD-first flow principles, the rules broken most often, and the three checks to run (`sigrid-audit` unified adherence audit, `sigrid-check` on sources, `sigrid-look` on the page as drawn)
 - [agents/catalog.json](agents/catalog.json): every component of every entry with its props and their comments, every function and hook with how it is called, every icon name, written from the source; `sigrid-catalog NAME` looks one name up
 - [agents/starter/AGENTS.md](agents/starter/AGENTS.md): the project `sigrid-new FOLDER` writes: the look in one file, the frame, the commands, light and dark, motion, sound, Undo, and the two checks set up
 - [agents/starter/src/look.ts](agents/starter/src/look.ts): the look of an app as one constant: colour, spot, corners, density, fonts
@@ -38,8 +38,8 @@ The paths are relative to the root of the package (in an app: node_modules/@acap
 
 ## Optional
 
-- [docs/component-inventory.md](docs/component-inventory.md): each component against Ark UI, Park UI and the rules, with the decisions taken
-- [SigridIcons](src/internal/SigridIcons) holds the full outline SVG library and Sigrid originals. Run `npx --no sigrid-catalog --search-icons "scontrino" --json` from the app to search by meaning in English or Italian. Use results with `kind: "icon"` in `Icon`. Results with `kind: "svg"` give a standalone asset path.
+- [docs/component-inventory.md](docs/component-inventory.md): historical 2026-11-20 component audit snapshot (for live components use `agents/catalog.json`)
+- [docs/icons/README.md](docs/icons/README.md): technical specification sheets for all 9 official icon packs (`NEOTOKYO_ICONS` built-in default, `DREAMDIVER_ICONS`, `SECTION9_ICONS`, `XIOX_ICONS`, plus `LUCIDE_ICONS`, `TABLER_ICONS`, `PHOSPHOR_ICONS`, `HUGEICONS`, `REMIX_ICONS`). Run `npx --no sigrid-catalog --search-icons "scontrino" --json` from the app to search registered meanings in English or Italian, or `--packs` to list all packs.
 - [docs/component-provenance.md](docs/component-provenance.md) maps the original components, tokens and design references to Sigrid's code.
 - [docs/tokens.css](docs/tokens.css): the tokens as CSS variables
 - [THIRD_PARTY.md](THIRD_PARTY.md): the libraries the toolkit rests on, their versions and licences

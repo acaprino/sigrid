@@ -1,4 +1,6 @@
-# @acaprino/sigrid: component inventory
+# @acaprino/sigrid: component inventory (historical audit, 2026-11-20)
+
+> **Historical snapshot:** This document records the 2026-11-20 component audit against Ark UI, Base UI (since removed) and Park UI. For the live component list, props and entries, read [`../agents/catalog.json`](../agents/catalog.json) (`npx --no sigrid-catalog`). For current design rules and tokens, read [`../DESIGN.md`](../DESIGN.md) and [`tokens.css`](./tokens.css).
 
 The [component provenance register](component-provenance.md) links the original components and design references to
 Sigrid's code and records their adoption or replacement.
@@ -455,13 +457,13 @@ Also added: the status colours `success`, `warning` and `highlight` (`theme-engi
 `aria-describedby` and `aria-invalid`, so it sits in a `FormField`. An app's own icon meanings were added here too, and
 left on 2026-11-23 with the packs (below).
 
-SigridIcons is the shared icon set. The [standalone SVG collection](../src/internal/SigridIcons/) includes the full
-outline library and Sigrid originals. [`Icon`](../src/icons.tsx) draws the meanings registered for app interfaces.
-`Icon` draws Sigrid's names (`ICON_NAMES`) with the set's drawings; an app's own icon is its mark, never an icon of its
-interface. The other five packs (Phosphor Duotone, Solar Duotone, Fluent Color, Fluent Emoji Flat, Twemoji), the
-user's choice of a pack (`IconPackChoice`, `ICON_PACKS`, `IconPack`, `DEFAULT_ICON_PACK`, `isIconPack`) and
-`IconPackProvider` with an app's own icons are gone, with `@fluentui/react-icons` and the drawings of the four drawn
-packs. An icon a function needs that is not among the names is added to Sigrid's names, never by an app.
+[`Icon`](../src/icons.tsx) draws the meanings registered for app interfaces (`ICON_NAMES`), defaulting to Sigrid's
+original `NEOTOKYO_ICONS` (Neo-Tokyo) set or another official pack chosen once at the app root via `IconProvider` (four
+Sigrid originals and five shadcn-aligned sets; see [docs/icons/README.md](icons/README.md)). An app's own icon is its
+mark, never an icon of its interface. The earlier MynaUI-derived `SigridIcons` set and standalone SVG dump were removed
+in favour of `NEOTOKYO_ICONS`; the user's choice of a pack (`IconPackChoice`, `ICON_PACKS`, `DEFAULT_ICON_PACK`,
+`isIconPack`) and `IconPackProvider` with an app's own icons are gone, with `@fluentui/react-icons`. An icon a function
+needs that is not among the names is added to Sigrid's names across all 9 packs, never by an app.
 
 ## Added on 2026-11-23: parts that rest on a library of their own
 
@@ -578,7 +580,7 @@ app's, and is in the gallery (Components, «Card, Heading, Dot, …»).
 | `Dock` (`./dock`: `components`, `tabComponents`, `defaultTabComponent`, `label`, `layout`, `defaultLayout`, `onLayoutChange`, `layoutDelay`, `groupActions`, `popout`, `empty`, `gap`, `animated`, `onReady`, every other prop of Dockview) with `DockTab`, `DockGroupActions`, `dockTabMenu`, `isDockLayout`, `restoreDockLayout`, `useDockPanelVisible`, `useDockTitle` | A dock of panels, Dockview whole: groups of tabs split, moved, floated, filled, opened in a window of their own and closed, by pointer and by the tab's menu; a panel's content is drawn once and keeps its state whatever is moved. The layout is the app's to keep: checked and put back when the dock is made, told once it settles. Dragging by pointer events, which a desktop webview does not intercept | A Dockview theme (`sigrid-dock`, `dock.css`) whose variables are the tokens: `paper`, `paper-2` for the strips, `line` hairlines, the accent mark on the shown tab of the group the keys go to, `selected` for hover, `popover` and `elevation-float` for the menus and the floating groups, corners from the shape, the strip as tall as `--control-md`; `Count`, `Dot`, `Icon`, `Button` and `Tooltip` in the tab and the bar | R4: a floating group and a menu have a shadow, no border; tokens only; words from `useWords().dock`, announcements in them too | Jupiter (a trading desk), Shinatama (terminals, panels) |
 | `ContextMenu` (`items`, `label`, `disabled`, `onOpenChange`, `animated`) | A menu on any element, opened with the right button, the Menu key or Shift+F10, at the point pressed or under the thing with the focus; entries as data (action, submenu, heading, separator), read when it opens, with the element pressed; a text field keeps the system's menu | `DropdownMenu`'s card and rows with a virtual anchor; every entry has an icon or its slot (R6) | R4: a raised surface has a shadow, no border | Shinatama (rows, tabs) |
 | `MarkdownBlocks` fenced code | «```lang» to «```» (or «~~~», unclosed to the end) as a quiet box in the mono face, the language and a `CopyButton`, no syntax colours, a line too long scrolls (a Tab stop) | `bg-paper-2`, `rounded-md`, `font-mono text-xs` | No border and no shadow on a code box; R1: no colours of syntax | Shinatama (answers with commands) |
-| Icons `terminal`, `split`, `sliders` | Sigrid's names for a shell, a pane divided in two (and the action that divides one) and the settings of one thing (`settings` is the app's); `split` and `sliders` are Sigrid's own drawings, `terminal` is the set's | `Terminal`, `Split`, `Sliders` in SigridIcons | R6: an icon a function needs is added to Sigrid's names | Shinatama |
+| Icons `terminal`, `split`, `sliders` | Sigrid's names for a shell, a pane divided in two (and the action that divides one) and the settings of one thing (`settings` is the app's) | `Terminal`, `Split`, `Sliders` across all 9 official icon packs | R6: an icon a function needs is added to Sigrid's names | Shinatama |
 | `VirtualList fill`, `pad` | A long list as tall as the region that holds it (as `Empty fill`, `Page fit`), or in a `Column fill` as what its other parts leave; `pad` the room around the rows | `h-full` and `flex-1`, the box scrolls; `pad` a step of the scale | Tokens only | Qamille (a folder of the Archive, 2 classes) |
 | `GraphCanvas fill` | A canvas as tall as the region that holds it (the content, a pane), or in a `Page fit` body or a `Column fill` as what the other parts leave; it gives way with it and the view is fitted again. In a plain `Column` (or a `Page` that does not fit), which has no height to give, it is its floor and no more: `Column fill` or a `Page fit` body is what gives it the rest. Without it the box is 384px | `h-full`, `w-full` and `flex-1`; never under a control and 188px (224px, 232px with a finger, with the density): the field (15px from the head) and 8px under it the small map (150px, 15px from the foot) whole; in less the region scrolls | Tokens only | An app that maps code: the canvas under its filters, over its key (2026-11-24) |
 | `Column fill` | A pile as tall as the region that holds it, so that a part that fills (`GraphCanvas`, `VirtualList`, `Empty`, a `Column`) takes the height its other parts leave. With a `GraphCanvas` that fills in it, it is never shorter than what its parts need: the region scrolls, the canvas covers nothing that follows the pile and the padding at its foot stays (not beside a part that scrolls by itself, a list, a tree, a split, a panel, a scroll area: that one gives way as ever). Without it a pile is as tall as its parts and has no height to give | `h-full`, `min-h-0`, `flex-1`; with a canvas `min-h-min`; a field that is a part of it keeps its height | Tokens only | The same app; before it only the body of a `Page fit` gave what was left, with a page's margins and width (2026-11-24) |

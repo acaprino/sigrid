@@ -9,7 +9,8 @@
 // characters on a narrow window and the width the page gives on a wide one (`max-w-5xl`), with the examples allowed to be wider.
 import * as React from 'react'
 import { COLORS, DEFAULT_SHAPE, DENSITIES, COARSE, NARROW, SHORT, SHAPE_RADII, THEME_SHAPES, TOUCH_TARGET, cn, densityVariables, densityWith } from '../src/index'
-import { Button, Card as SurfaceCard, Checkbox, Cluster, Column, Count, Dot, Icon, Input, Kbd, Switch, Text, ToggleGroup, ToggleGroupItem, type IconName } from '../src/primitives'
+import { Button, Card as SurfaceCard, Checkbox, Cluster, Column, Count, Dot, Icon, Input, Kbd, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem, type IconName } from '../src/primitives'
+import { Disclosure } from '../src/components'
 import { APP_SHELL_STEPS, NavItem, NavList, Toolbar, ToolbarButton } from '../src/layout'
 import { Code, Page, Section, See } from './parts'
 
@@ -146,86 +147,132 @@ const LAYERS: readonly { name: string; text: string; id: string; see: string }[]
   { name: 'Colours', text: 'The theme engine computes every colour in OKLCH — including contrast-verified hover and opaque pressed fill tokens — from the chosen theme and scheme and writes it on the root.', id: 'theme-gallery', see: 'Theme gallery' },
 ]
 
-export function PhilosophyView() {
+type PhilosophyTab = 'core' | 'touch' | 'architecture'
+
+function philosophyTabForHash(hash: string): PhilosophyTab {
+  if (hash === 'philosophy-phone') return 'touch'
+  if (hash === 'philosophy-levels' || hash === 'philosophy-layers') return 'architecture'
+  return 'core'
+}
+
+export function PhilosophyView({ activeHash = '' }: { activeHash?: string }) {
+  const [tab, setTab] = React.useState<PhilosophyTab>(() => philosophyTabForHash(activeHash))
+
+  React.useEffect(() => {
+    if (activeHash) setTab(philosophyTabForHash(activeHash))
+  }, [activeHash])
+
   return (
-    <Page title="Design principles" lead="Sigrid is ADHD-first. Calm surfaces, one clear action and controls that stay in place help people keep their attention on the task.">
-      <Section id="philosophy-principles" icon="check" title="Principles for designing a screen">
-        <div className="@container">
-          <ul role="list" className={CARDS}>
-            {PRINCIPLES.map((p) => (
-              <Card key={p.title} icon={p.icon} title={p.title} refs={p.refs}>
-                {p.text}
-              </Card>
-            ))}
-          </ul>
-        </div>
-        <See view="guidelines" id="guidelines-dos">Read the design rules</See>
-      </Section>
-      <Section id="philosophy-idea" icon="colors" title="Calm surfaces, one accent" note="Neutral surfaces carry the content. The accent means one of two things: act here, or this is on. Everything else stays neutral, so the accent keeps its pull (R2). The gray baseline has no hue, so there the accent is the ink: pick a coloured theme in Look to see the screen below follow it.">
-        <div className="@container">
-          <div className="grid items-start gap-6 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
-            <AccentDemo />
-            <div>
-              <h3 className="text-sm font-heading text-ink">Where the accent shows</h3>
-              <dl className="mt-3 flex flex-col">
-                {ACCENT_USES.map(([term, text]) => (
-                  <div key={term} className="border-t border-line py-2 first:border-t-0">
-                    <dt className="text-sm font-medium text-ink">{term}</dt>
-                    <dd className="text-sm text-ink-soft">{text}</dd>
+    <Page title="Design principles" lead="Sigrid is ADHD-first: calm neutral surfaces, one guiding accent, and controls that stay put.">
+      <Tabs<PhilosophyTab> value={tab} onValueChange={setTab} className="gap-6">
+        <TabsList
+          aria-label="Design principles sections"
+          className="w-full flex-nowrap overflow-x-auto border-b border-line pb-2 [scrollbar-width:none]"
+        >
+          <TabsTrigger value="core" className="shrink-0 whitespace-nowrap">Core principles</TabsTrigger>
+          <TabsTrigger value="touch" className="shrink-0 whitespace-nowrap">Touch &amp; mobile</TabsTrigger>
+          <TabsTrigger value="architecture" className="shrink-0 whitespace-nowrap">Architecture</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="core" className="space-y-4">
+          {tab === 'core' ? (
+            <>
+              <Section id="philosophy-idea" icon="colors" title="Calm surfaces, one accent" note="Neutral surfaces carry the content. The accent means one of two things: act here, or this is on. Everything else stays neutral, so the accent keeps its pull (R2).">
+                <div className="@container">
+                  <div className="grid items-start gap-6 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
+                    <AccentDemo />
+                    <div>
+                      <h3 className="text-sm font-heading text-ink">Where the accent shows</h3>
+                      <dl className="mt-3 flex flex-col">
+                        {ACCENT_USES.map(([term, text]) => (
+                          <div key={term} className="border-t border-line py-2 first:border-t-0">
+                            <dt className="text-sm font-medium text-ink">{term}</dt>
+                            <dd className="text-sm text-ink-soft">{text}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                      <p className="mt-3 text-sm text-ink-soft">Red is kept for danger: a solid red button deletes, red text says what is wrong.</p>
+                    </div>
                   </div>
-                ))}
-              </dl>
-              <p className="mt-3 text-sm text-ink-soft">Red is kept for danger: a solid red button deletes, red text says what is wrong.</p>
-            </div>
-          </div>
-        </div>
-      </Section>
-      <Section id="philosophy-phone" icon="column" title="Designing for touch" note="Give each screen one job and place common actions within reach of the thumb.">
-        <div className="@container">
-          <ul role="list" className={CARDS}>
-            {PHONE_PRINCIPLES.map((p) => (
-              <Card key={p.title} icon={p.icon} title={p.title} refs={p.refs}>
-                {p.text}
-              </Card>
-            ))}
-          </ul>
-        </div>
-        <See view="practices" id="practices-phone">
-          See the phone layouts
-        </See>
-      </Section>
-      <Section id="philosophy-levels" icon="structure" title="The four toolkit levels" note="The package starts with a single control and builds up to a whole app. AGENTS.md, the catalogue and the prototypes show how the levels fit together.">
-        <ol role="list" className="@container flex flex-col">
-          {LEVELS.map((level) => (
-            <li key={level.name} className="grid gap-1 border-t border-line py-4 first:border-t-0 @2xl:grid-cols-[12rem_minmax(0,1fr)] @2xl:gap-4">
-              <h3 className="text-sm font-heading text-ink">{level.name}</h3>
-              <div className="min-w-0">
-                <p className="max-w-5xl text-sm text-ink-soft">{level.text}</p>
-                {level.view && level.id ? (
-                  <See view={level.view} id={level.id}>
-                    See {level.see}
-                  </See>
-                ) : null}
+                </div>
+              </Section>
+              <Section id="philosophy-principles" icon="check" title="Principles for designing a screen">
+                <div className="@container">
+                  <ul role="list" className={CARDS}>
+                    {PRINCIPLES.map((p) => (
+                      <Card key={p.title} icon={p.icon} title={p.title} refs={p.refs}>
+                        {p.text}
+                      </Card>
+                    ))}
+                  </ul>
+                </div>
+                <Cluster gap="md" wrap>
+                  <See view="adhd-flows">Try the 5 ADHD flows in practice</See>
+                  <See view="guidelines" id="guidelines-dos">Read the design rules</See>
+                </Cluster>
+              </Section>
+            </>
+          ) : null}
+        </TabsContent>
+
+        <TabsContent value="touch" className="space-y-4">
+          {tab === 'touch' ? (
+            <Section id="philosophy-phone" icon="column" title="Designing for touch" note="Give each screen one job and place common actions within reach of the thumb.">
+              <div className="@container">
+                <ul role="list" className={CARDS}>
+                  {PHONE_PRINCIPLES.map((p) => (
+                    <Card key={p.title} icon={p.icon} title={p.title} refs={p.refs}>
+                      {p.text}
+                    </Card>
+                  ))}
+                </ul>
               </div>
-            </li>
-          ))}
-        </ol>
-      </Section>
-      <Section id="philosophy-layers" icon="structure" title="Sources of behaviour and style">
-        <ul role="list" className="@container flex flex-col">
-          {LAYERS.map((layer) => (
-            <li key={layer.name} className="grid gap-1 border-t border-line py-4 first:border-t-0 @2xl:grid-cols-[12rem_minmax(0,1fr)] @2xl:gap-4">
-              <h3 className="text-sm font-heading text-ink">{layer.name}</h3>
-              <div className="min-w-0">
-                <p className="max-w-5xl text-sm text-ink-soft">{layer.text}</p>
-                <See view="components" id={layer.id}>
-                  See {layer.see}
-                </See>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Section>
+              <See view="practices" id="practices-phone">
+                See the phone layouts
+              </See>
+            </Section>
+          ) : null}
+        </TabsContent>
+
+        <TabsContent value="architecture" className="space-y-4">
+          {tab === 'architecture' ? (
+            <>
+              <Section id="philosophy-levels" icon="structure" title="The four toolkit levels" note="The package starts with a single control and builds up to a whole app. AGENTS.md, the catalogue and the prototypes show how the levels fit together.">
+                <ol role="list" className="@container flex flex-col">
+                  {LEVELS.map((level) => (
+                    <li key={level.name} className="grid gap-1 border-t border-line py-4 first:border-t-0 @2xl:grid-cols-[12rem_minmax(0,1fr)] @2xl:gap-4">
+                      <h3 className="text-sm font-heading text-ink">{level.name}</h3>
+                      <div className="min-w-0">
+                        <p className="max-w-5xl text-sm text-ink-soft">{level.text}</p>
+                        {level.view && level.id ? (
+                          <See view={level.view} id={level.id}>
+                            See {level.see}
+                          </See>
+                        ) : null}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </Section>
+              <Section id="philosophy-layers" icon="structure" title="Sources of behaviour and style">
+                <ul role="list" className="@container flex flex-col">
+                  {LAYERS.map((layer) => (
+                    <li key={layer.name} className="grid gap-1 border-t border-line py-4 first:border-t-0 @2xl:grid-cols-[12rem_minmax(0,1fr)] @2xl:gap-4">
+                      <h3 className="text-sm font-heading text-ink">{layer.name}</h3>
+                      <div className="min-w-0">
+                        <p className="max-w-5xl text-sm text-ink-soft">{layer.text}</p>
+                        <See view="components" id={layer.id}>
+                          See {layer.see}
+                        </See>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            </>
+          ) : null}
+        </TabsContent>
+      </Tabs>
     </Page>
   )
 }
@@ -408,19 +455,36 @@ const CHECKS: readonly (readonly [string, string])[] = [
   ['npm test', 'design-rules checks scales, R4 border-or-shadow, forced-colors shadow parity, R5 keys, effects and contrast across every theme; dev guards watch primary actions (__sigridPrimaryActions) and surfaces (__sigridSurfaces).'],
 ]
 
-export function GuidelinesView() {
+type GuidelinesTab = 'rules' | 'checklist' | 'specs'
+
+function guidelinesTabForHash(hash: string): GuidelinesTab {
+  if (hash === 'guidelines-dos' || hash === 'guidelines-checks') return 'checklist'
+  if (hash === 'guidelines-numbers' || hash === 'guidelines-phone') return 'specs'
+  return 'rules'
+}
+
+export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
+  const [tab, setTab] = React.useState<GuidelinesTab>(() => guidelinesTabForHash(activeHash))
+
+  React.useEffect(() => {
+    if (activeHash) setTab(guidelinesTabForHash(activeHash))
+  }, [activeHash])
+
   return (
-    <Page title="Guidelines" lead={<>The design rules in <Code>DESIGN.md</Code>, R1 to R14. Use the checklist to review a screen and the examples to see each rule in use.</>}>
-      <Section id="guidelines-dos" icon="pin" title="Screen review checklist">
-        <div className="@container">
-          <div className="grid gap-4 @3xl:grid-cols-3">
-            {SCREEN_CHECKS.map(({ icon, title, items }) => (
-              <ChecklistCard key={title} icon={icon} title={title} items={items} />
-            ))}
-          </div>
-        </div>
-        <See view="prototypes" id="examples-pocket-ledger">Follow one payment from review to receipt</See>
-      </Section>
+    <Page title="Guidelines" lead={<>The design rules in <Code>DESIGN.md</Code>, R1 to R14, grouped into rules, screen checklists, and exact specifications.</>}>
+      <Tabs<GuidelinesTab> value={tab} onValueChange={setTab} className="gap-6">
+        <TabsList
+          aria-label="Guidelines sections"
+          className="w-full flex-nowrap overflow-x-auto border-b border-line pb-2 [scrollbar-width:none]"
+        >
+          <TabsTrigger value="rules" className="shrink-0 whitespace-nowrap">Rules R1–R14</TabsTrigger>
+          <TabsTrigger value="checklist" className="shrink-0 whitespace-nowrap">Checklist &amp; CI</TabsTrigger>
+          <TabsTrigger value="specs" className="shrink-0 whitespace-nowrap">Specs &amp; touch</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="rules" className="space-y-4">
+          {tab === 'rules' ? (
+            <>
       <Section id="guidelines-accent" icon="now" title="Selection, accent and primary actions">
         <Rules>
           <Rule
@@ -509,7 +573,7 @@ export function GuidelinesView() {
             Counts are tabular numbers, pills on a navigation row (accent on the chosen one). Key hints are plain 12px text, hidden at phone widths. A theme can ask for boxed keys: 20px caps with a hairline.
           </Rule>
           <Rule id="R6" title="Icons are anchors" see={<See view="foundations" id="typography">See the icon and label pairing in Typography</See>}>
-            Every navigation item, section heading, menu entry and settings group has an icon from Sigrid's one set (SigridIcons), the same in every app. An empty slot keeps the alignment. Use the shared stroke and match the icon's apparent weight to the label at its rendered size.
+            Every navigation item, section heading, menu entry and settings group has an icon from the app's official Sigrid icon pack (Neo-Tokyo by default, or another pack chosen once via root IconProvider). An empty slot keeps the alignment. Use the shared stroke and match the icon's apparent weight to the label at its rendered size.
           </Rule>
           <Rule id="R7" title="One scale" see={<See view="components" id="tokens">See the tokens</See>}>
             Radii 2, 4 and 6px, or a theme's soft 4/6/10 or round 6/10/14. Round shapes only for avatars, dots and switches. A 4px spacing grid, heights 36, 32 and 28px at normal density, icons 16 or 14px, weights 400, 500 and 600, text sizes from the tokens.
@@ -561,6 +625,42 @@ export function GuidelinesView() {
           </Rule>
         </Rules>
       </Section>
+            </>
+          ) : null}
+        </TabsContent>
+
+        <TabsContent value="checklist" className="space-y-4">
+          {tab === 'checklist' ? (
+            <>
+              <Section id="guidelines-dos" icon="pin" title="Screen review checklist">
+                <div className="@container">
+                  <div className="grid gap-4 @3xl:grid-cols-3">
+                    {SCREEN_CHECKS.map(({ icon, title, items }) => (
+                      <ChecklistCard key={title} icon={icon} title={title} items={items} />
+                    ))}
+                  </div>
+                </div>
+                <See view="prototypes" id="examples-pocket-ledger">Follow one payment from review to receipt</See>
+              </Section>
+              <Section id="guidelines-checks" icon="service" title="Automated design checks" note={<>These commands run in CI on every push alongside the typecheck. Document exceptions on the preceding line with <Code>{'design-check-ignore-next-line <rule>: <cause>'}</Code>.</>}>
+                <dl className="@container flex max-w-3xl flex-col">
+                  {CHECKS.map(([command, text]) => (
+                    <div key={command} className="grid gap-1 border-t border-line py-3 first:border-t-0 @2xl:grid-cols-[13rem_minmax(0,1fr)] @2xl:gap-4">
+                      <dt>
+                        <Code>{command}</Code>
+                      </dt>
+                      <dd className="text-sm text-ink-soft">{text}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </Section>
+            </>
+          ) : null}
+        </TabsContent>
+
+        <TabsContent value="specs" className="space-y-4">
+          {tab === 'specs' ? (
+            <>
       <Section id="guidelines-numbers" icon="data" title="Design specifications" note="Sizes, density and breakpoints come from the toolkit.">
         <div className="overflow-x-auto">
           <table className="w-full max-w-3xl text-sm">
@@ -611,32 +711,26 @@ export function GuidelinesView() {
       </Section>
       <Section id="guidelines-phone" icon="column" title="Touch and small-screen defaults" note="Sigrid adjusts controls for touch and adapts the app shell to its width.">
         <TouchDemo />
-        <div className="@container">
-          <dl className="grid gap-x-8 @xl:grid-cols-2">
-            {PHONE_FACTS.map(([term, text]) => (
-              <div key={term} className="border-t border-line py-2">
-                <dt className="text-sm font-medium text-ink">{term}</dt>
-                <dd className="text-sm text-ink-soft">{text}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        <Disclosure label={`All ${PHONE_FACTS.length} automatic phone adaptations`}>
+          <div className="@container">
+            <dl className="grid gap-x-8 @xl:grid-cols-2">
+              {PHONE_FACTS.map(([term, text]) => (
+                <div key={term} className="border-t border-line py-2">
+                  <dt className="text-sm font-medium text-ink">{term}</dt>
+                  <dd className="text-sm text-ink-soft">{text}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </Disclosure>
         <See view="practices" id="practices-phone-advice">
           Choose a phone layout
         </See>
       </Section>
-      <Section id="guidelines-checks" icon="service" title="Automated design checks" note={<>These commands run in CI on every push alongside the typecheck. Document exceptions on the preceding line with <Code>{'design-check-ignore-next-line <rule>: <cause>'}</Code>.</>}>
-        <dl className="@container flex max-w-3xl flex-col">
-          {CHECKS.map(([command, text]) => (
-            <div key={command} className="grid gap-1 border-t border-line py-3 first:border-t-0 @2xl:grid-cols-[13rem_minmax(0,1fr)] @2xl:gap-4">
-              <dt>
-                <Code>{command}</Code>
-              </dt>
-              <dd className="text-sm text-ink-soft">{text}</dd>
-            </div>
-          ))}
-        </dl>
-      </Section>
+            </>
+          ) : null}
+        </TabsContent>
+      </Tabs>
     </Page>
   )
 }
@@ -753,166 +847,225 @@ const AVOID = [
   'Empty regions kept for symmetry. A frame with three regions is a good frame.',
 ]
 
-/** Layout recipes, with live desktop and phone examples and the reusable shell and navigation parts. */
-export function PracticesView({ gallery, phones, parts }: { gallery: React.ReactNode; phones: React.ReactNode; parts?: React.ReactNode }) {
+type LayoutTab = 'recipes' | 'parts' | 'mobile' | 'rules'
+
+function layoutTabForHash(hash: string): LayoutTab {
+  if (hash === 'practices-parts') return 'parts'
+  if (hash === 'practices-phone' || hash === 'practices-navigation' || hash === 'practices-phone-advice') return 'mobile'
+  if (hash === 'practices-bar' || hash === 'practices-narrow' || hash === 'practices-avoid') return 'rules'
+  return 'recipes'
+}
+
+/** Layout recipes, organized into four focused tabs instead of one 10,000px scroll wall. */
+export function PracticesView({
+  activeHash = '',
+  gallery,
+  phones,
+  parts,
+}: {
+  activeHash?: string
+  gallery: React.ReactNode
+  phones: React.ReactNode
+  parts?: React.ReactNode
+}) {
+  const [tab, setTab] = React.useState<LayoutTab>(() => layoutTabForHash(activeHash))
+
+  React.useEffect(() => {
+    if (activeHash) setTab(layoutTabForHash(activeHash))
+  }, [activeHash])
+
   return (
-    <Page title="Layouts" lead="Combine Sigrid parts into screens. Try the desktop and phone examples, then choose the app frame and navigation that suit your content.">
-      {parts ? <See view="layouts" id="practices-parts">Browse shell and navigation previews</See> : null}
-      {gallery}
-      {phones}
-      <Section id="practices-frame" icon="layout" title="App shell regions" note="Use AppShell for the window and fill the regions your screen needs.">
-        <Anatomy />
-        <Table caption="The regions of the frame" head={['Region', 'Put there', 'Leave out when']} rows={REGIONS} />
-        <Lines
-          items={[
-            "Let the frame measure itself. Its steps follow the window, so a window half-snapped on a wide screen is laid out as a narrow one. Pass steps only when a region of the app has another width.",
-            'Keep one solid action in the window (R3). Where there is an action bar it is there, last; otherwise it is in the toolbar, last before the window\'s buttons.',
-            <>Show the button that opens the sidebar only where the sidebar is a drawer (<Code>useAppShell().sidebar === 'drawer'</Code>).</>,
-          ]}
-        />
-      </Section>
-      <Section id="practices-forms" icon="layout" title="App shell variants" note="Choose a frame with dividers or a sheet frame. A sheet frame can put document tabs and window controls in one row.">
-        <Lines
-          items={[
-            'Lines, the default: one surface, the page, with a line between the regions.',
-            <>The sheet (<Code>{'frame="sheet"'}</Code>): the title bar and the sidebar on the window&apos;s ground, the work area one sheet with a corner. Disk Sweep puts view tabs in the bar, status at the head of the sheet, content in a Panel and actions at the foot.</>,
-            <>The sheet with one top row (<Code>{'top="unified"'}</Code>): no separate title bar. Over the sidebar its button, always in the same place (R14), and the app; then the open things as DocumentTabs, which rise from the sheet as one piece with it, room that moves the window, the tools and the window&apos;s buttons.</>,
-            'On a phone that row has no drawer: the places are tabs at the foot and the open things take the whole row. An app of six places or more keeps the drawer, and has no tabs at the foot.',
-          ]}
-        />
-        <div className="flex flex-wrap gap-x-6 gap-y-2">
-          <See view="examples" id="examples-disk-sweep">
-            Disk Sweep, in the sheet frame
-          </See>
-          <See view="examples" id="examples-leaf-notes">
-            Leaf Notes, with one top row
-          </See>
-          <See view="components" id="document-tabs">
-            DocumentTabs
-          </See>
-        </div>
-      </Section>
-      <Section id="practices-bar" icon="settings" title="Title bar and toolbar">
-        <Lines items={BAR_ADVICE} />
-      </Section>
-      <Section id="practices-navigation" icon="structure" title="Choose a navigation pattern" note="Start with the number of destinations and the available width. Put the most-used destinations first and show counts at the end of their rows (R5). Give each destination an icon so it can also appear in a rail (R6).">
-        <Table
-          caption="Forms of navigation"
-          head={['Form', 'Fits', 'Component']}
-          rows={[
-            [
-              'Whole sidebar',
-              'Five places or more, or places with counts',
-              <span key="sidebar" className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <See view="components" id="sidebar">Sidebar</See>
-                <span>(<Code>SidebarGroup</Code>, <Code>NavItem</Code>)</span>
-              </span>,
-            ],
-            [
-              'Rail of icons',
-              'The same places, when the content needs the width',
-              <span key="rail" className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <See view="components" id="rail">Rail</See>
-                <span>(or <Code>Sidebar collapsed</Code>, automatic {APP_SHELL_STEPS.rail}–{APP_SHELL_STEPS.sidebar}px)</span>
-              </span>,
-            ],
-            [
-              'Drawer',
-              'A narrow window, a phone, or hidden desktop navigation',
-              <span key="drawer" className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <See view="components" id="drawer">Drawer</See>
-                <span>(or <Code>Sidebar open</Code>, automatic under {APP_SHELL_STEPS.rail}px)</span>
-              </span>,
-            ],
-            [
-              'Top or status tabs',
-              'Up to five views of the same weight',
-              <See key="toolbar-tabs" view="components" id="toolbar-tabs">ToolbarTabs</See>,
-            ],
-            [
-              'Bottom tabs',
-              'Two to five primary places at the foot on narrow windows',
-              <See key="bottom-tabs" view="components" id="bottom-tabs">BottomTabs</See>,
-            ],
-            [
-              'Document tabs',
-              'Things the person opens, closes and moves between: notes, files, pages',
-              <See key="document-tabs" view="components" id="document-tabs">DocumentTabs</See>,
-            ],
-            [
-              'Hub grid',
-              'Many equal-weight destinations opened from a home screen',
-              <See key="hub-grid" view="components" id="hub-grid">HubGrid</See>,
-            ],
-            [
-              'Page stack',
-              'Places inside places, with a named way back',
-              <See key="nav-pages" view="components" id="nav-pages">NavPages</See>,
-            ],
-            [
-              'Floating pill bar',
-              'Two to four steps of one mobile flow',
-              <See key="pill-bar" view="components" id="pill-bar">PillBar</See>,
-            ],
-            [
-              'Stacked sheets',
-              'Two to four pages of a mobile flow stacked at the foot',
-              <See key="sheet-pile" view="components" id="sheet-pile">SheetPile</See>,
-            ],
-            [
-              'Swipe pages',
-              'Full-screen items browsed one at a time',
-              <See key="swipe-pager" view="components" id="swipe-pager">SwipePager</See>,
-            ],
-            [
-              'In-page index',
-              'Headings of a reading page or wiki article',
-              <See key="on-this-page" view="components" id="on-this-page">OnThisPage</See>,
-            ],
-            [
-              'Command palette',
-              'Jump to any place or action by name (Ctrl K)',
-              <See key="command-palette" view="components" id="command-palette">CommandPalette</See>,
-            ],
-            [
-              'Sequential pager',
-              'Step to the previous or next item without leaving the reader',
-              <See key="toolbar-pager" view="components" id="toolbar-pager">ToolbarPager</See>,
-            ],
-            [
-              'Navigation list & tree',
-              'Standalone lists or nested folder/wiki hierarchies',
-              <span key="list-tree" className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <See view="components" id="nav-list">NavList</See>
-                <span>·</span>
-                <See view="components" id="tree">Tree</See>
-              </span>,
-            ],
-            [
-              'In-page views & bottom sheet',
-              'Views of the same data or a quick pick over the current page',
-              <span key="views-sheet" className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <See view="components" id="tabs">Tabs</See>
-                <span>·</span>
-                <See view="components" id="toggle-group">ToggleGroup</See>
-                <span>·</span>
-                <See view="primitives" id="sheet">Sheet</See>
-              </span>,
-            ],
-          ]}
-        />
-      </Section>
-      <Section id="practices-narrow" icon="sidebarClose" title="Adapt a layout to a narrow window">
-        <Lines items={NARROW_ADVICE} />
-      </Section>
-      <Section id="practices-phone-advice" icon="tasks" title="Phone layout decisions" note="Choose one navigation surface for the app's main destinations. Sigrid handles the touch sizes and changes to the frame.">
-        <Table caption="Navigation on a phone" head={['The app has', 'Use', 'Built with']} rows={PHONE_NAVIGATION} />
-        <Lines items={PHONE_ADVICE} />
-      </Section>
-      <Section id="practices-avoid" icon="alert" title="Common layout mistakes">
-        <Lines items={AVOID} />
-      </Section>
-      {parts ? <Section id="practices-parts" icon="layout" title="Shell and navigation parts">{parts}</Section> : null}
+    <Page title="Layouts" lead="Combine Sigrid parts into responsive desktop and phone screens. Switch tabs below to explore interactive shell recipes, reusable navigation parts, phone patterns, and review rules.">
+      <Tabs<LayoutTab> value={tab} onValueChange={setTab} className="gap-6">
+        <TabsList
+          aria-label="Layout sections"
+          className="w-full flex-nowrap overflow-x-auto border-b border-line pb-2 [scrollbar-width:none]"
+        >
+          <TabsTrigger value="recipes" className="shrink-0 whitespace-nowrap">Shell recipes</TabsTrigger>
+          <TabsTrigger value="parts" className="shrink-0 whitespace-nowrap">Parts (16)</TabsTrigger>
+          <TabsTrigger value="mobile" className="shrink-0 whitespace-nowrap">Mobile &amp; nav</TabsTrigger>
+          <TabsTrigger value="rules" className="shrink-0 whitespace-nowrap">Layout rules</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="recipes" className="space-y-4">
+          {tab === 'recipes' ? (
+            <>
+              {gallery}
+          <Section id="practices-frame" icon="layout" title="App shell regions" note="Use AppShell for the window and fill only the regions your screen needs.">
+            <Anatomy />
+            <Table caption="The regions of the frame" head={['Region', 'Put there', 'Leave out when']} rows={REGIONS} />
+            <Lines
+              items={[
+                "Let the frame measure itself. Its steps follow the window, so a window half-snapped on a wide screen is laid out as a narrow one. Pass steps only when a region of the app has another width.",
+                'Keep one solid action in the window (R3). Where there is an action bar it is there, last; otherwise it is in the toolbar, last before the window\'s buttons.',
+                <>Show the button that opens the sidebar only where the sidebar is a drawer (<Code>useAppShell().sidebar === 'drawer'</Code>).</>,
+              ]}
+            />
+          </Section>
+          <Section id="practices-forms" icon="layout" title="App shell variants" note="Choose a frame with dividers or a sheet frame. A sheet frame can put document tabs and window controls in one row.">
+            <Lines
+              items={[
+                'Lines, the default: one surface, the page, with a line between the regions.',
+                <>The sheet (<Code>{'frame="sheet"'}</Code>): the title bar and the sidebar on the window&apos;s ground, the work area one sheet with a corner. Disk Sweep puts view tabs in the bar, status at the head of the sheet, content in a Panel and actions at the foot.</>,
+                <>The sheet with one top row (<Code>{'top="unified"'}</Code>): no separate title bar. Over the sidebar its button, always in the same place (R14), and the app; then the open things as DocumentTabs, which rise from the sheet as one piece with it, room that moves the window, the tools and the window&apos;s buttons.</>,
+                'On a phone that row has no drawer: the places are tabs at the foot and the open things take the whole row. An app of six places or more keeps the drawer, and has no tabs at the foot.',
+              ]}
+            />
+            <div className="flex flex-wrap gap-x-6 gap-y-2">
+              <See view="examples" id="examples-disk-sweep">
+                Disk Sweep, in the sheet frame
+              </See>
+              <See view="examples" id="examples-leaf-notes">
+                Leaf Notes, with one top row
+              </See>
+              <See view="components" id="document-tabs">
+                DocumentTabs
+              </See>
+            </div>
+          </Section>
+            </>
+          ) : null}
+        </TabsContent>
+
+        <TabsContent value="parts" className="space-y-4">
+          {tab === 'parts' && parts ? <Section id="practices-parts" icon="layout" title="Shell and navigation parts" note="All 16 layout and navigation components exported from `@acaprino/sigrid/layout`. Click any card for live demos and code.">{parts}</Section> : null}
+        </TabsContent>
+
+        <TabsContent value="mobile" className="space-y-4">
+          {tab === 'mobile' ? (
+            <>
+              {phones}
+          <Section id="practices-navigation" icon="structure" title="Choose a navigation pattern" note="Start with the number of destinations and the available width. Put the most-used destinations first and show counts at the end of their rows (R5). Give each destination an icon so it can also appear in a rail (R6).">
+            <Table
+              caption="Forms of navigation"
+              head={['Form', 'Fits', 'Component']}
+              rows={[
+                [
+                  'Whole sidebar',
+                  'Five places or more, or places with counts',
+                  <span key="sidebar" className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <See view="components" id="sidebar">Sidebar</See>
+                    <span>(<Code>SidebarGroup</Code>, <Code>NavItem</Code>)</span>
+                  </span>,
+                ],
+                [
+                  'Rail of icons',
+                  'The same places, when the content needs the width',
+                  <span key="rail" className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <See view="components" id="rail">Rail</See>
+                    <span>(or <Code>Sidebar collapsed</Code>, automatic {APP_SHELL_STEPS.rail}–{APP_SHELL_STEPS.sidebar}px)</span>
+                  </span>,
+                ],
+                [
+                  'Drawer',
+                  'A narrow window, a phone, or hidden desktop navigation',
+                  <span key="drawer" className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <See view="components" id="drawer">Drawer</See>
+                    <span>(or <Code>Sidebar open</Code>, automatic under {APP_SHELL_STEPS.rail}px)</span>
+                  </span>,
+                ],
+                [
+                  'Top or status tabs',
+                  'Up to five views of the same weight',
+                  <See key="toolbar-tabs" view="components" id="toolbar-tabs">ToolbarTabs</See>,
+                ],
+                [
+                  'Bottom tabs',
+                  'Two to five primary places at the foot on narrow windows',
+                  <See key="bottom-tabs" view="components" id="bottom-tabs">BottomTabs</See>,
+                ],
+                [
+                  'Document tabs',
+                  'Things the person opens, closes and moves between: notes, files, pages',
+                  <See key="document-tabs" view="components" id="document-tabs">DocumentTabs</See>,
+                ],
+                [
+                  'Hub grid',
+                  'Many equal-weight destinations opened from a home screen',
+                  <See key="hub-grid" view="components" id="hub-grid">HubGrid</See>,
+                ],
+                [
+                  'Page stack',
+                  'Places inside places, with a named way back',
+                  <See key="nav-pages" view="components" id="nav-pages">NavPages</See>,
+                ],
+                [
+                  'Floating pill bar',
+                  'Two to four steps of one mobile flow',
+                  <See key="pill-bar" view="components" id="pill-bar">PillBar</See>,
+                ],
+                [
+                  'Stacked sheets',
+                  'Two to four pages of a mobile flow stacked at the foot',
+                  <See key="sheet-pile" view="components" id="sheet-pile">SheetPile</See>,
+                ],
+                [
+                  'Swipe pages',
+                  'Full-screen items browsed one at a time',
+                  <See key="swipe-pager" view="components" id="swipe-pager">SwipePager</See>,
+                ],
+                [
+                  'In-page index',
+                  'Headings of a reading page or wiki article',
+                  <See key="on-this-page" view="components" id="on-this-page">OnThisPage</See>,
+                ],
+                [
+                  'Command palette',
+                  'Jump to any place or action by name (Ctrl K)',
+                  <See key="command-palette" view="components" id="command-palette">CommandPalette</See>,
+                ],
+                [
+                  'Sequential pager',
+                  'Step to the previous or next item without leaving the reader',
+                  <See key="toolbar-pager" view="components" id="toolbar-pager">ToolbarPager</See>,
+                ],
+                [
+                  'Navigation list & tree',
+                  'Standalone lists or nested folder/wiki hierarchies',
+                  <span key="list-tree" className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <See view="components" id="nav-list">NavList</See>
+                    <span>·</span>
+                    <See view="components" id="tree">Tree</See>
+                  </span>,
+                ],
+                [
+                  'In-page views & bottom sheet',
+                  'Views of the same data or a quick pick over the current page',
+                  <span key="views-sheet" className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <See view="components" id="tabs">Tabs</See>
+                    <span>·</span>
+                    <See view="components" id="toggle-group">ToggleGroup</See>
+                    <span>·</span>
+                    <See view="primitives" id="sheet">Sheet</See>
+                  </span>,
+                ],
+              ]}
+            />
+          </Section>
+          <Section id="practices-phone-advice" icon="tasks" title="Phone layout decisions" note="Choose one navigation surface for the app's main destinations. Sigrid handles the touch sizes and changes to the frame.">
+            <Table caption="Navigation on a phone" head={['The app has', 'Use', 'Built with']} rows={PHONE_NAVIGATION} />
+            <Lines items={PHONE_ADVICE} />
+          </Section>
+            </>
+          ) : null}
+        </TabsContent>
+
+        <TabsContent value="rules" className="space-y-4">
+          {tab === 'rules' ? (
+            <>
+              <Section id="practices-bar" icon="settings" title="Title bar and toolbar">
+                <Lines items={BAR_ADVICE} />
+              </Section>
+              <Section id="practices-narrow" icon="sidebarClose" title="Adapt a layout to a narrow window">
+                <Lines items={NARROW_ADVICE} />
+              </Section>
+              <Section id="practices-avoid" icon="alert" title="Common layout mistakes">
+                <Lines items={AVOID} />
+              </Section>
+            </>
+          ) : null}
+        </TabsContent>
+      </Tabs>
     </Page>
   )
 }

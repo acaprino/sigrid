@@ -9,7 +9,7 @@ Sigrid's clinical industrial HUD original icon pack. Inspired by *Ghost in the S
 | **Pack ID / Label** | `section9` · `Section 9` |
 | **Entry & Export** | `import { SECTION9_ICONS } from '@acaprino/sigrid/icons-section9'` |
 | **Source Module** | [`src/internal/Section9Icons/index.tsx`](../../src/internal/Section9Icons/index.tsx) · [`src/icons-section9.ts`](../../src/icons-section9.ts) |
-| **Provenance & Licence** | Original Sigrid artwork (`170` unique drawings covering `163` `IconName` + `18` `ChromeGlyphName`; zero third-party assets) |
+| **Provenance & Licence** | Original Sigrid artwork (`244` unique drawings covering `239` `IconName` + `18` `ChromeGlyphName`; zero third-party assets) |
 | **Rendering Model** | Pure uniform sharp outline stroke (`fill="none"`, `stroke="currentColor"`, **zero** filled primitives anywhere in the pack) |
 | **Canvas & Safe Area** | `viewBox="0 0 24 24"` · live drawing area strictly inside `2.5..21.5` (primary body `3.5..20.5`) |
 | **Stroke Weight** | Native `1.5` (`stroke: 1.5` fallback); matches default `--font-icon-stroke: 1.5` with `non-scaling-stroke` inside Sigrid `theme.css` |
@@ -23,11 +23,11 @@ Sigrid's clinical industrial HUD original icon pack. Inspired by *Ghost in the S
 
 **Character:** Clinical, technical, disciplined, and hyper-legible. Engineered for developer workspaces, terminals, node graphs, telemetry panels, system monitors, and precision instrument UIs.
 
-1. **Zero Fills — Uniform Technical Line Weight:** Unlike `Oni` (which uses one solid focal core) or `Intaglio` (solid silhouettes), `Section 9` has **zero** filled shapes across all 170 drawings. Visual clarity comes entirely from outer chamfered silhouettes and clean interior geometry.
+1. **Zero Fills — Uniform Technical Line Weight:** Unlike `Dreamdiver` (which uses one solid focal core) or `Xiox` (solid silhouettes), `Section 9` has **zero** filled shapes across all 170 drawings. Visual clarity comes entirely from outer chamfered silhouettes and clean interior geometry.
 2. **45° Chamfers Everywhere:** Rounded rectangles are replaced by crisp `45°`-chamfered polygons (`1.5–2.5` unit bevels). Even typically circular concepts (`clock`, `settings`, `info`, `error`, `help`, `globe`, `key` bow, `branch`/`graph`/`share` nodes, `coins`) become disciplined **octagons** (`M8.5 4 H15.5 L20 8.5 V15.5 L15.5 20 H8.5 L4 15.5 V8.5 Z`). Pure `<circle>` primitives are reserved strictly for true optical lenses and reticles (`search`, `camera`, `focus`, `circle`, `image` sun).
 3. **Functional HUD Breathing Gaps (Signature Rule):** Where strokes would crowd or form a dense junction, `Section 9` inserts **at most one** intentional `1.5–2.5` unit open break in the contour — such as the open arc beside the handle in `search`, the detached top-right corner bracket in `terminal`, the segmented spine in `journal`, or the clean break around the `X`/slash in `clearFilter` and `hide`.
 4. **Blunted / Truncated Peaks (`2.0`–`3.0` Unit Flat Flats):** To prevent ugly long miter spikes at sharp acute vertices (and to give the pack an unmistakable aerospace-HUD voice), directional tips and vertices flatten into crisp `2.0`–`3.0` unit flat bridges:
-   - `back`/`chevron`/`chevronDown`/`chevronUp`: `M8 5 L13.5 10.5 L13.5 13.5 L8 19` (a `3.0`-unit flat nose instead of a sharp point).
+   - `back`/`chevron`/`chevronDown`/`chevronUp`: `M9 5 L14.5 10.5 V13.5 L9 19` (a `3.0`-unit flat nose optically centered at `(12, 12)` instead of a sharp point).
    - `check`: `M4 12.5 L8.5 17 H10.5 L20 7.5` (`2.0`-unit flat heel).
    - `home` roof: `M3.5 10.5 L10.5 3.5 H13.5 L20.5 10.5` (`3.0`-unit flat ridge).
    - `alert` triangle: `M11 4 H13 L20.5 18 L19.5 19.5 H4.5 L3.5 18 Z` (truncated apex & base corners).
@@ -95,7 +95,7 @@ const FolderOpen = svgGlyph('Section9FolderOpen', [
 
 // Flat-nose chevron & flat-heel checkmark (signature Section 9 miter discipline)
 const Chevron = svgGlyph('Section9Chevron', [
-  ['path', 'M8 5L13.5 10.5L13.5 13.5L8 19'],
+  ['path', 'M9 5L14.5 10.5V13.5L9 19'],
 ], { stroke: 1.5, sharp: true })
 const Check = svgGlyph('Section9Check', [
   ['path', 'M4 12.5L8.5 17H10.5L20 7.5'],
@@ -106,7 +106,7 @@ const Check = svgGlyph('Section9Check', [
 
 | Do | Don't |
 |---|---|
-| Keep every single primitive pure stroke (`fill="none"`, `stroke: 1.5, sharp: true`). | Add solid `fill: 'currentColor'` shapes or filled dots (those belong to `Oni` or `Neo-Tokyo`). |
+| Keep every single primitive pure stroke (`fill="none"`, `stroke: 1.5, sharp: true`). | Add solid `fill: 'currentColor'` shapes or filled dots (those belong to `Dreamdiver` or `Neo-Tokyo`). |
 | Use octagonal chamfers for circular concepts (`clock`, `settings`, `info`, `error`, `globe`, nodes). | Use generic circles or rounded `<rect rx="2">` containers (reserve circles strictly for lenses/reticles). |
 | Truncate sharp tips (`chevron`, `check`, `home`, `alert`, arrowheads) with a `2–3` unit flat nose. | Let sharp acute diagonals spike out or clip against `strokeMiterlimit={3}`. |
 | Add at most ONE `1.5–2.5` unit functional HUD gap where strokes converge tightly. | Break an icon's outer contour in 3+ places so it disintegrates at `14px`. |
@@ -119,3 +119,13 @@ const Check = svgGlyph('Section9Check', [
 - [ ] Any HUD breathing gap measures `1.5–2.5` units and remains open at `14px` on 100% DPI screens.
 - [ ] Shared-skeleton state pairs align identically; RTL-mirrored icons read cleanly in LTR.
 - [ ] `npm run typecheck`, `npm run test:unit`, `npm run agents`, and `npm run build` pass.
+
+## 8. Refinement Lessons (For Future Expansion)
+
+Concrete craft rules learned from full `14px`/`16px`/`40px` visual and geometric audits of all 170 `Section 9` glyphs:
+
+1. **Preserve optical lens continuity across Magnifier siblings:** Because `search` uses a true circular lens with Section 9's HUD breathing gap beside the handle (`M13.75 16.13A6.5 6.5 0 1 1 16.13 13.75`), `zoomIn` and `zoomOut` MUST inherit that exact circular lens + gap — never swap `zoomIn`/`zoomOut` to octagons.
+2. **Enforce flat-nose truncation on every acute vertex — no exceptions:** Leaving sharp `60°–90°` tips on `play`, `animations` play triangle, `bank` pediment, or `signIn`/`signOut` arrows creates inconsistent miter spikes against flat-nose siblings (`skip`, `move*`, `chevron*`). Truncate every acute directional tip into a `1.2–3.0`-unit flat bridge.
+3. **Keep HUD breathing gaps off primary silhouette walls:** Leaving a major outer wing edge open (`send`) reads as an accidental broken path at `14px`. Close the outer contour cleanly and place the single `1.5–2.5`-unit HUD gap on an interior line or overlay junction (`send` inner fold diagonal, `search` handle junction, `terminal` detached corner bracket).
+4. **Optically center flat-nose chevrons and sidebar arrows:** Check `getBBox()` midpoint `(cx, cy)` on all directional glyphs (`back`/`chevron*` centered at `11.75..12.25`, `sidebarClose`/`sidebarOpen` frame spanning `y: 5..19` with chevron centered at `y: 8.5..15.5`) so arrows never drift off-axis in narrow menus or rail buttons.
+5. **Lock state-family frames and separate look-alike containers:** Unify `date`/`addDate`/`dateTime` on the same top-left chamfered calendar (`4..20, 5.5..20`), `show`/`hide` on the same `3..21` hexagonal eye, and `addUser`/`contacts`/`profile`/`verifiedUser` on identical shifted primary head/shoulder geometry (`head x: 6.2..13.8`). Differentiate `column` (HUD header rule) from `pause`, `windowMaximize`/`windowRestore` (titlebar rule) from `stop`, `all` (stepped rows) from `bulletList`, and `file` (blank) from `fileText`. Open multi-leg outlines (`attach` `≥ 3.5u` leg spacing, `bank` 3 columns at `5.5u` pitch) and keep rays (`tip`) strictly inside `2.5..21.5`.

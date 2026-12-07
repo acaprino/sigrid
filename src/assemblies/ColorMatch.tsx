@@ -260,7 +260,7 @@ export function ColorMatch({
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-3 p-3 text-sm">
         <span className="flex items-center justify-between gap-2">
-          <span className="flex items-center gap-2"><span className="size-2 rounded-full bg-spot" /><span className="font-medium">{text.sample.due}</span></span>
+          <span className="flex items-center gap-2"><span className="size-2 rounded-full bg-spot-mark" /><span className="font-medium">{text.sample.due}</span></span>
           <span className="inline-flex items-center gap-1">
             <span style={{ backgroundColor: 'var(--color-harmony-1)' }} className="size-2.5 rounded-full" />
             <span style={{ backgroundColor: 'var(--color-harmony-2)' }} className="size-2.5 rounded-full" />

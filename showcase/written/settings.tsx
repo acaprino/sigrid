@@ -5,7 +5,7 @@ import { AppShell, TitleBar, Toolbar, ToolbarBrand } from '@acaprino/sigrid/layo
 import { CommandsProvider, MotionChoice, SoundSettings, useKeptMotion, useKeptSound, useMotionCommands } from '@acaprino/sigrid/assemblies'
 
 // Where the choice is kept: one key for the app. The entry file calls `applyKeptMotion(KEPT)` before the first paint.
-export const KEPT = { storageKey: 'settings-example.motion', defaultEnabled: true }
+export const KEPT = { storageKey: 'settings-example.motion', defaultEnabled: false }
 
 // The words of the two choices are the toolkit's, in the language of the app's `WordsProvider` (English and Italian
 // come with it): the app passes none.

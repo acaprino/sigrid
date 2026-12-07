@@ -21,7 +21,7 @@ async function source() {
         "export { BASE_THEME } from './src/themes'",
         "export { DENSITIES, TOUCH_TARGET, densityVariables } from './src/density'",
         "export { DURATION_MS, FLUENT_CURVES, GESTURE_MS, PRESS_SCALE, TRAVEL_PX } from './src/internal/motion-impl'",
-        "export { MOTION_PRESETS, MOTION_RESIST, MOTION_SCALE, MOTION_SPRINGS, MOTION_TIMES, MOTION_TIMING, MOVEMENTS } from './src/internal/motion-registry'",
+        "export { MOTION_PRESETS, MOTION_RESIST, MOTION_SCALE, MOTION_SPRINGS, MOTION_TIMES, MOTION_TIMING, MOVEMENTS, springEasing } from './src/internal/motion-registry'",
       ].join('\n'),
       resolveDir: root,
       loader: 'ts',
@@ -64,11 +64,12 @@ const COLOR_NOTES = {
   'accent-mark-active': 'accent-mark while pressed (opaque touchdown step)',
   'destructive-hover': 'destructive fill under the pointer (opaque)',
   'destructive-active': 'destructive fill while pressed (opaque touchdown step)',
-  input: 'control borders, at least 3:1',
+  input: 'control borders (1.65:1 resting hairline; 3:1 with controls: strong)',
   ring: 'the focus ring: the accent as text',
   highlight: 'behind a match inside a text, with the ink on it',
   selected: 'the selection tint',
   spot: 'the theme\'s second colour as a fill; without one, the fill',
+  'spot-mark': 'the spot colour as a borderless graphic (dots, today dash, now-line; >= 3:1)',
 }
 
 /**
@@ -129,11 +130,14 @@ async function tokensCss() {
   const px = (o) => Object.entries(o).map(([k, v]) => `${k} ${v}px`).join(', ')
   const curves = Object.entries(src.FLUENT_CURVES).map(([k, v]) => `${k} cubic-bezier(${v.join(', ')})`).join('; ')
   const plain = (o) => Object.entries(o).map(([k, v]) => `${k} ${v}`).join(', ')
-  const springs = Object.entries(src.MOTION_SPRINGS).map(([k, v]) => `${k} (stiffness ${v.stiffness}, damping ${v.damping})`).join(', ')
+  const springs = Object.entries(src.MOTION_SPRINGS).map(([k, v]) => `${k} (stiffness ${v.stiffness}, damping ${v.damping}, mass ${v.mass})`).join(', ')
   const t = src.MOTION_TIMING
   const timing = `stagger ${t.stagger.gap}ms for the first ${t.stagger.max}, follow ${t.follow}ms, words of a waiting button after ${t.busy.showAfter}ms and held ${t.busy.holdFor}ms, hold ${t.hold}ms, hint opens ${t.tooltip.open}ms and stays warm ${t.tooltip.close}ms`
   const movements = Object.entries(src.MOVEMENTS)
-    .map(([name, m]) => `   ${name.padEnd(13)} ${String(src.MOTION_TIMES[m.time]).padStart(3)}ms  ${m.frequency}`)
+    .map(([name, m]) => {
+      const duration = m.spring ? Math.min(src.springEasing(src.MOTION_SPRINGS[m.spring]).ms, src.MOTION_TIMES.peak) : src.MOTION_TIMES[m.time]
+      return `   ${name.padEnd(14)} ${String(duration).padStart(3)}ms  ${m.frequency}`
+    })
     .join('\n')
   return `/*
  * @acaprino/sigrid: every design token with its value. Written from the source by scripts/tokens.mjs (do not edit it:
@@ -192,9 +196,14 @@ ${movements} */
 `
 }
 
+const check = process.argv.includes('--check')
 const text = await tokensCss()
 const now = existsSync(`${root}${target}`) ? readFileSync(`${root}${target}`, 'utf8').replace(/\r\n/g, '\n') : null
 if (now !== text) {
+  if (check) {
+    console.error(`tokens: ${target} is behind the source (run \`npm run tokens\`)`)
+    process.exit(1)
+  }
   writeFileSync(`${root}${target}`, text)
   console.log(`tokens: ${target} written`)
 } else {

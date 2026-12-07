@@ -90,9 +90,9 @@
       "types": "./dist/icons-remix.d.ts",
       "import": "./dist/icons-remix.js"
     },
-    "./icons-oni": {
-      "types": "./dist/icons-oni.d.ts",
-      "import": "./dist/icons-oni.js"
+    "./icons-dreamdiver": {
+      "types": "./dist/icons-dreamdiver.d.ts",
+      "import": "./dist/icons-dreamdiver.js"
     },
     "./icons-neotokyo": {
       "types": "./dist/icons-neotokyo.d.ts",
@@ -102,9 +102,9 @@
       "types": "./dist/icons-section9.d.ts",
       "import": "./dist/icons-section9.js"
     },
-    "./icons-intaglio": {
-      "types": "./dist/icons-intaglio.d.ts",
-      "import": "./dist/icons-intaglio.js"
+    "./icons-xiox": {
+      "types": "./dist/icons-xiox.d.ts",
+      "import": "./dist/icons-xiox.js"
     },
     "./tauri": {
       "types": "./dist/tauri.d.ts",
@@ -118,7 +118,6 @@
     "./theme.css": "./src/styles/theme.css",
     "./fonts.css": "./src/styles/fonts.css",
     "./styles.css": "./dist/styles.css",
-    "./SigridIcons/*": "./src/internal/SigridIcons/*",
     "./src/*": "./src/*",
     "./package.json": "./package.json"
   },
@@ -139,6 +138,7 @@
     "provenance.json"
   ],
   "bin": {
+    "sigrid-audit": "./bin/sigrid-audit.mjs",
     "sigrid-catalog": "./bin/sigrid-catalog.mjs",
     "sigrid-check": "./bin/sigrid-check.mjs",
     "sigrid-colors": "./bin/sigrid-colors.mjs",
@@ -163,7 +163,9 @@
     "design:lint": "node tools/zero-slop-design/zsd.mjs lint DESIGN.md --strict",
     "design:check": "node tools/zero-slop-design/zsd.mjs check-code DESIGN.md --config design-check.config.json --strict",
     "agents": "node scripts/agents.mjs",
-    "agents:check": "node scripts/agents.mjs --check"
+    "agents:check": "node scripts/agents.mjs --check",
+    "tokens": "node scripts/tokens.mjs",
+    "tokens:check": "node scripts/tokens.mjs --check"
   },
   "peerDependencies": {
     "@tauri-apps/api": "^2.0.0",

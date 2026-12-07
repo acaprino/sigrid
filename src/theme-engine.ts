@@ -94,7 +94,7 @@ export function apca(text: string, bg: string): number {
 export const LABEL_LC = 65
 /** Minimum WCAG ratio paired with `LABEL_LC` for labels on filled surfaces (WCAG 1.4.11 / large UI floor). */
 export const LABEL_WCAG = 3
-const PRIMARY_TEXT_WCAG = 4.5
+export const PRIMARY_TEXT_WCAG = 4.5
 /**
  * Universal polarity rule (owner, 2026-12-02): a filled surface takes dark ink if and only if the colour as given
  * already holds at least `DARK_POLARITY_LC` (|Lc| 60) with dark ink. Every other colour takes light ink.
@@ -309,9 +309,9 @@ export interface ThemeTokens {
   /** The shape variables, with their full name (`--radius-md`). */
   readonly shape: Readonly<Record<string, string>>
   /**
-   * The root attributes that state the choices that are not numbers: `data-sidebar` always; `data-keys="boxed"`,
-   * `data-controls="strong"`, `data-tabs="bold"`, `data-status-strip="tall"` and `data-material="glass"` only when
-   * the theme asks for them (`ThemeDef.keys`, `controls`, `tabs`, `statusStrip`, `material`).
+   * The root attributes that state the choices that are not numbers: `data-sidebar` always; `data-material="glass"` by
+   * default (unless `material: 'solid'` or `'clear'`); `data-keys="boxed"`, `data-controls="strong"`, `data-tabs="bold"`
+   * and `data-status-strip="tall"` only when the theme asks for them (`ThemeDef.keys`, `controls`, `tabs`, `statusStrip`, `material`).
    */
   readonly attributes: Readonly<Record<string, string>>
   /** The roles that the computation had to move to reach the contrast. */
@@ -336,23 +336,22 @@ export const TONE_INTENSITIES = ['faded', 'soft', 'theme', 'bright', 'vivid'] as
 /** How light the colors are; `theme` is as the theme was designed. */
 export const TONE_LIGHTS = ['lighter', 'theme', 'darker'] as const
 /**
- * The tone when the user chose none (R11 of the toolkit's rules, 2026-11-20): Vivid, the lightness as the theme was
- * designed. The owner picked it on a board drawn by this engine: the calm accents read dull without it.
+ * The tone when the user chose none (R11): Balanced (`theme`), keeping the brand colour calm and true to its seed
+ * without multiplying chroma by 1.55× by default. `Calm` softens chroma further; `Vivid` boosts it on opt-in.
  */
-export const DEFAULT_TONE_INTENSITY: (typeof TONE_INTENSITIES)[number] = 'vivid'
+export const DEFAULT_TONE_INTENSITY: (typeof TONE_INTENSITIES)[number] = 'theme'
 export const DEFAULT_TONE_LIGHT: (typeof TONE_LIGHTS)[number] = 'theme'
 
 /**
- * The three tones the settings offer (owner, 2026-11-20: «tonalità dei colori, magari solo tra 3 preset»; then «cambiando
- * tono non vedo cambiamenti»): Calm, Balanced (as the theme was designed) and Vivid (the default, R11). Each one moves the
- * accents, the selection and the data colours, so the three read apart at a glance. No tone moves a surface: the page,
- * the sidebar, the lanes and the sheets are the theme's grays in every tone, as the text and the lines are.
+ * The three tones the settings offer: Calm, Balanced (the default, R11 — as the theme was designed) and Vivid. Each one
+ * moves the accents, the selection and the data colours, so the three read apart at a glance. No tone moves a surface:
+ * the page, the sidebar, the lanes and the sheets are the theme's grays in every tone, as the text and the lines are.
  */
 export const TONE_PRESETS = ['calm', 'balanced', 'vivid'] as const
 export type TonePreset = (typeof TONE_PRESETS)[number]
-/** The tone a preset saves; Vivid is the default, so it saves none. */
+/** The tone a preset saves; Balanced is the default, so it saves none. */
 export function presetTone(preset: TonePreset): ThemeTone | null {
-  return preset === 'calm' ? { intensity: 'faded', light: 'theme' } : preset === 'balanced' ? { intensity: 'theme', light: 'theme' } : null
+  return preset === 'calm' ? { intensity: 'faded', light: 'theme' } : preset === 'vivid' ? { intensity: 'vivid', light: 'theme' } : null
 }
 /** The preset closest to a saved tone, a finer choice saved by an older version included. */
 export function tonePresetOf(tone: ThemeTone | null): TonePreset {
@@ -490,18 +489,10 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT, harmo
   // A strong accent: the fill has its own lightness and chroma, and its label is the light or the dark one, whichever
   // reads better on it (a vivid orange or green takes dark text, a blue or a magenta takes white).
   const strong = t.fill ? ok(t.fill[0] + tone.d, t.fill[1] * tone.k, ah) : undefined
-  // Secondary role (selection surface) follows the active harmony (`H` in mono/comp, `H+30°` in analogous, `H+90°` in
-  // tetradic). An explicit `t.harmony` governs selection across all four harmonies; a theme's legacy `second` colour
-  // only applies when no harmony was chosen explicitly. `accentSoft` stays paired with `accent` on the primary brand hue `H`.
-  const multiHarmony = harmony === 'analogous' || harmony === 'tetradic'
+  // Selection stays anchored on the brand hue `H` across all four harmonies so one view never splits row selection and
+  // accent onto clashing hues (R1/R2); a theme's legacy `second` colour applies only when no harmony was set explicitly.
   const explicitHarmony = isColorHarmony(t.harmony)
-  const baseHues = !mono ? harmonyHues(ah, harmony) : null
-  const [sc, sh] =
-    multiHarmony && baseHues
-      ? [Math.max(ac, 0.1 * Math.max(tone.k, 0.45)), baseHues.secondary]
-      : !explicitHarmony && t.second
-        ? [t.second[0] * tone.k, t.second[1]]
-        : [ac, ah]
+  const [sc, sh] = !explicitHarmony && t.second ? [t.second[0] * tone.k, t.second[1]] : [ac, ah]
   const softH = ah
   // The tints of the selection follow the tone, without ever vanishing.
   const tint = (c: number) => Math.max(c * tone.k, Math.min(c, 0.016))
@@ -522,14 +513,8 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT, harmo
     const depth = (tone.k - 1) * (light ? -0.12 : 0.065)
     const fill = tone.on ? fit({ L: fill0.L + tone.d + depth, C: fill0.C * tone.k * darkScale, h: fill0.h }) : light ? fill0 : fit({ ...fill0, C: fill0.C * darkScale })
     const side = fromHex(s.sidebar)
-    const surfaceHues = accent0.C >= GRAY_CHROMA ? harmonyHues(accent.h, harmony) : null
-    // Selection derives from `secondary.soft` (`H` in mono/comp, `H+30°` in analogous, `H+90°` in tetradic).
-    const [selC, selH] =
-      multiHarmony && surfaceHues
-        ? [Math.max(accent.C, 0.1 * Math.max(tone.k, 0.45)), surfaceHues.secondary]
-        : !explicitHarmony && t.second
-          ? [t.second[0] * tone.k, t.second[1]]
-          : [accent.C, accent.h]
+    // Selection stays on the brand hue `H` across all four harmonies (R1/R2); legacy `second` applies only without explicit harmony.
+    const [selC, selH] = !explicitHarmony && t.second ? [t.second[0] * tone.k, t.second[1]] : [accent.C, accent.h]
     const surfSoftH = accent.h
     const raised = fromHex(s.raised)
     // Curated palettes can state overlay/popover directly; absent, light shares `raised` (shadow separates layers) and
@@ -558,7 +543,10 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT, harmo
       sidebar: column ? darkColumn : full ? solidSidebar : side,
       barInk: column ? ok(0.87, 0.006, paper.h) : light ? ok(0.95, 0.008, barHue) : { ...ink, L: 0.9 },
       barMute: column ? ok(0.71, 0.01, paper.h) : light ? ok(0.77, 0.012, barHue) : { ...ink, L: 0.68 },
-      barSelected: column ? ok(light ? 0.29 : 0.255, 0.012, paper.h) : fill, barSelectedInk: column ? ok(1, 0, 0) : ink,
+      barSelected: column
+        ? ok(light ? 0.29 : 0.255, 0.012, paper.h)
+        : ok(light ? 0.32 : Math.min(solidSidebar.L + 0.09, 0.255), accent.C >= GRAY_CHROMA ? Math.min(Math.max(accent.C * 0.28, 0.028), 0.05) : 0.014, barHue),
+      barSelectedInk: column ? ok(1, 0, 0) : ok(0.97, 0.008, barHue),
       barAccent: ok(0.8, Math.min(accent.C * 1.2, 0.13), accent.h), barAccentInk: ok(0.22, 0.03, accent.h),
     }
   }
@@ -655,7 +643,7 @@ const RED_ROOM = 24
 const turnHue = (h: number) => ((h % 360) + 360) % 360
 const huesApart = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180)
 /** A hue moved out of the red's room, to the side it was already on. */
-function awayFromRed(h: number): number {
+export function awayFromRed(h: number): number {
   if (huesApart(h, RED_HUE) >= RED_ROOM) return h
   const side = turnHue(h - RED_HUE) < 180 ? 1 : -1
   return turnHue(RED_HUE + side * RED_ROOM)
@@ -682,9 +670,9 @@ function harmonyHues(hue: number, harmony: ColorHarmony): HarmonyHues {
       return { primary: h, secondary: h, spot: opposite, quaternary: null }
     }
     case 'analogous':
-      return { primary: h, secondary: turnHue(h + 30), spot: awayFromRed(turnHue(h - 30)), quaternary: null }
+      return { primary: h, secondary: awayFromRed(turnHue(h + 30)), spot: awayFromRed(turnHue(h - 30)), quaternary: null }
     case 'tetradic':
-      return { primary: h, secondary: turnHue(h + 90), spot: awayFromRed(turnHue(h + 180)), quaternary: awayFromRed(turnHue(h + 270)) }
+      return { primary: h, secondary: awayFromRed(turnHue(h + 90)), spot: awayFromRed(turnHue(h + 180)), quaternary: awayFromRed(turnHue(h + 270)) }
   }
 }
 
@@ -717,8 +705,8 @@ const ELEVATIONS = ['xs', 'sm', 'md', 'lg', 'float'] as const
 /**
  * The shape of a theme: its corners (`ThemeDef.shape`: three nested levels l1/l2/l3 as `sm`, `md`, `lg`; `xl` is l3
  * too; buttons and labels take l2), round boxes in `--radius-check` (for an app that rounds its own checkboxes; the
- * toolkit's `Checkbox` keeps l1), 1.75 stroke, rows in the open without a card around the group, and elevation in
- * place of borders. Without a shape the theme is `sharp` (2/4/6px). With the scheme only the elevation changes.
+ * toolkit's `Checkbox` keeps l1), 1.5 stroke, rows in the open without a card around the group, and elevation in
+ * place of borders. Without a shape the theme is `soft` (4/6/10px). With the scheme only the elevation changes.
  */
 function shapeOf(theme: ThemeDef, scheme: ThemeScheme): Record<string, string> {
   const [l1, l2, l3] = SHAPE_RADII[isThemeShape(theme.shape) ? theme.shape : DEFAULT_SHAPE]
@@ -934,7 +922,9 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   // The ink also reaches 3:1 at half strength (it was the focus ring before R8): kept, so the ink keeps its values.
   const ringOk = (h: string) => backgrounds.every((bg) => contrast(over(h, bg, 0.5), bg) >= 3 + MARGIN)
   const ink = hex(take('ink', s.ink, dir, (h) => atLeast(backgrounds, (bg) => Math.max(7, contrast(inkSoft, bg) + 3))(h) && ringOk(h)))
-  const selectedInk = hex(take('selectedInk', s.selectedInk, awayFrom(selected), atLeast([selected], 4.5)))
+  const selectedInk = hex(
+    take('selectedInk', s.selectedInk, awayFrom(selected), (h) => contrast(h, selected) >= 4.5 + MARGIN && contrast(over(h, selected, 0.8), selected) >= 4.5 + MARGIN),
+  )
 
   // Dividers stay quiet (< 3:1). Resting field borders use a sleek machined hairline (~1.65:1 on surfaces) that sharpens
   // on hover and snaps to `ring` (>= 3:1) on focus; themes with `controls: 'strong'` enforce full 3:1 at rest.
@@ -976,16 +966,17 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   // which must reach 3:1 on the selection tint of a row too. The rule of the 12-step palettes: step 11, or step 12
   // where step 11 falls short; then, as the last guarantee, the step is moved until it holds.
   const accentSoft = hex(s.accentSoft)
-  const accentOk = (h: string) => atLeast([...backgrounds, accentSoft], 4.5)(h) && atLeast([selected], 3)(h)
+  const accentOk = (h: string) => atLeast([...backgrounds, accentSoft, selected], 4.5)(h)
   const accentStep = pickTextStep(s.accent, s.accentStrong, accentOk)
   if (accentStep.step === 12) corrected.add('accent')
   const accent = hex(take('accent', accentStep.c, dir, accentOk))
 
   // The spot role: a user-chosen `#rrggbb` or the active harmony's derived spot (`null` in `monochromatic` or
   // `none`), scaled in vividness/lightness by the active tone (`calm` / `balanced` / `vivid`) while holding WCAG/APCA
-  // contrast on every actual surface. `spotMark` is the >= 3:1 non-text mark for categorical indicators and charts.
-  let spot: Record<string, string> = { spot: primary, 'spot-foreground': onFill, 'spot-soft': accentSoft, 'spot-ink': accent }
+  // contrast on every actual surface. `spotMark` (`--color-spot-mark`) is the >= 3:1 non-text mark for dots, today
+  // dashes, now-lines and charts.
   let spotMark = accentMark
+  let spot: Record<string, string> = { spot: primary, 'spot-foreground': onFill, 'spot-mark': spotMark, 'spot-soft': accentSoft, 'spot-ink': accent }
   const spotColor = isAccentColor(theme.spot) ? theme.spot : theme.spot === 'none' || !hasHue ? null : spotFor(accentBaseHue, harmony)
   if (spotColor) {
     const rawSpot = fromHex(spotColor)
@@ -994,13 +985,13 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
     const base = shift.on
       ? fit({ L: Math.min(0.92, Math.max(0.22, rawSpot.L + shift.d + spotDepth)), C: rawSpot.C * shift.k * darkScale, h: rawSpot.h })
       : fit({ ...rawSpot, C: rawSpot.C * darkScale })
-    const spotTaken = solveFill(base, { lightLabel: ok(1, 0, 0), darkGrounds: light ? undefined : backgrounds })
+    const spotTaken = solveFill(base, { lightLabel: ok(1, 0, 0), darkGrounds: light ? undefined : backgrounds, minimum: PRIMARY_TEXT_WCAG })
     if (spotTaken.moved) corrected.add('spot')
     spotMark = hex(solveMark(spotTaken.c, dir, backgrounds).c)
     const soft = hex(ok(light ? s.paper.L - 0.035 : s.paper.L + 0.08, Math.min(base.C, 0.045 * Math.max(shift.k, 0.5)), base.h))
     const inkStart = light ? ok(0.47, base.C, base.h) : ok(0.8, Math.min(base.C, 0.15), base.h)
     const spotInk = hex(take('spotInk', inkStart, dir, atLeast([...backgrounds, soft], 4.5)))
-    spot = { spot: hex(spotTaken.c), 'spot-foreground': spotTaken.on, 'spot-soft': soft, 'spot-ink': spotInk }
+    spot = { spot: hex(spotTaken.c), 'spot-foreground': spotTaken.on, 'spot-mark': spotMark, 'spot-soft': soft, 'spot-ink': spotInk }
   }
 
   // Resolved harmony role marks (`--color-harmony-1..4`): every slot is >= 3:1 non-text contrast on all actual
@@ -1021,11 +1012,11 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   // The sidebar: with its own colors (solid) or the content's (light).
   let bar: Record<string, string>
   if (full) {
-    // With a strong accent the selected item of the solid sidebar is the fill itself, with its label.
-    const barSelected = !column && (theme.fill || theme.surfaces) ? primary : hex(s.barSelected)
+    // Keep the active row on a calm elevated tint (never a second solid primary fill competing with the screen's CTA, R1/R3).
+    const barSelected = hex(s.barSelected)
     const barInk = hex(take('barInk', s.barInk, awayFrom(sidebar), atLeast([sidebar], 7)))
     const barMute = hex(take('barMute', s.barMute, awayFrom(sidebar), atLeast([sidebar], 4.5)))
-    const barSelectedInk = !column && (theme.fill || theme.surfaces) ? onFill : hex(take('barSelectedInk', s.barSelectedInk, awayFrom(barSelected), atLeast([barSelected], 4.5)))
+    const barSelectedInk = hex(take('barSelectedInk', s.barSelectedInk, awayFrom(barSelected), atLeast([barSelected], 4.5)))
     // Choose a mark that reads on the sidebar and on the selected row when their contrast ranges overlap.
     const sideReads = atLeast([sidebar], 4.5)
     const selectionMarkReads = atLeast([barSelected], 3)
@@ -1102,6 +1093,7 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
     // The solid sidebar has its own colors: the CSS redefines the ink there.
     'data-sidebar': full ? 'own' : 'shared',
     'data-harmony': harmony,
+    'data-tone': tonePresetOf(chosen),
   }
   // The two looks a theme asks for by name. Off unless asked: a theme without them writes no attribute.
   if (theme.keys === 'boxed') attributes['data-keys'] = 'boxed'
@@ -1115,8 +1107,9 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   shape['--primary-edge'] = !graphicOnBackgrounds(primary)
     ? `inset 0 0 0 1px color-mix(in srgb, var(--color-ink) ${light ? 14 : 22}%, transparent)`
     : '0 0 0 0 transparent'
-  if (theme.material === 'clear') attributes['data-material'] = 'clear'
-  if (theme.material === 'glass') {
+  const material = theme.material ?? 'glass'
+  if (material === 'clear') attributes['data-material'] = 'clear'
+  if (material === 'glass') {
     attributes['data-material'] = 'glass'
     const levels = glassLevels(colors, backgrounds, theme.surfaces?.[scheme].glass)
     shape[GLASS_GROUND] = levels.ground

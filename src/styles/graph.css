@@ -128,7 +128,7 @@
   .sigrid-graph-light {
     /* The theme's second colour, what is going on now, so it is told from the line it runs on; its width is from the
        look of its line, which it carries (`lineVars`). */
-    stroke: var(--color-spot);
+    stroke: var(--color-spot-mark);
     stroke-width: calc(var(--sigrid-line-width) + 4);
     stroke-linecap: round;
     stroke-dasharray: 0.3 2;

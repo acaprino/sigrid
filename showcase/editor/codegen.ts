@@ -469,11 +469,12 @@ npm run dev                          # the app at http://localhost:5173/
 npm run build                        # the types, then dist/
 npm run check                        # sigrid-check: the sources against the toolkit's rules
 npm run look                         # sigrid-look: starts the app, opens its pages at 390px and 1440px in light and in dark, and measures them
+npm run audit                        # sigrid-audit: unified adherence scorecard (tokens, OKLCH theme contrast, scale/RTL, ADHD flow rules)
 npx --no sigrid-catalog Button       # a component or a function of the toolkit: its entry, its props, its comment
 npx --no sigrid-colors '#3f6dd7'     # what a colour gives as the app's colour, in light and in dark
 \`\`\`
 
-A change to the interface is done when \`npm run build\`, \`npm run check\` and \`npm run look\` all pass, and you have
+A change to the interface is done when \`npm run build\`, \`npm run audit\` (\`npm run check\`) and \`npm run look\` all pass, and you have
 said what you could not verify.
 `
 
@@ -560,7 +561,7 @@ export function exportFiles(app: AppModel, toolkit: { version: string }): Export
     private: true,
     version: '0.1.0',
     type: 'module',
-    scripts: { dev: 'vite', build: 'tsc && vite build', preview: 'vite preview', check: 'sigrid-check', look: 'sigrid-look', tauri: 'tauri' },
+    scripts: { dev: 'vite', build: 'tsc && vite build', preview: 'vite preview', check: 'sigrid-check', look: 'sigrid-look', audit: 'sigrid-audit', tauri: 'tauri' },
     dependencies: {
       '@acaprino/sigrid': `https://github.com/acaprino/sigrid/releases/download/v${toolkit.version}/acaprino-sigrid-${toolkit.version}.tgz`,
       '@tauri-apps/api': '^2.0.0',

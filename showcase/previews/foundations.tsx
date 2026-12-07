@@ -1,5 +1,5 @@
 // Static thumbnails for the theme, token and motion reference demos.
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { hueScale, namedTheme } from '../../src/index'
 import { ChoicePreview, PaletteStrip, ThemeGallery } from '../../src/assemblies'
 import { Disclosure, ItemList, ItemRow, SettingRow } from '../../src/components'
@@ -16,6 +16,26 @@ const previewThemes = [blue, teal] as const
 const scale = hueScale('blue', 'vivid', 'light')
 
 export const foundationPreviews = {
+  'colors-generator': (
+    <div className="w-full">
+      <Column gap="sm">
+        <Cluster justify="between" gap="xs">
+          <Text variant="strong" mono>#297ABC</Text>
+          <Badge tone="spot">OKLCH</Badge>
+        </Cluster>
+        <div className="grid grid-cols-12 items-center py-1">
+          {scale.steps.map((color, index) => (
+            <span
+              key={index}
+              className={`block h-8 bg-(--sw) ${index === 8 ? 'z-10 scale-115 rounded-sm shadow-sm ring-1 ring-paper' : index === 0 ? 'rounded-s-sm' : index === 11 ? 'rounded-e-sm' : ''}`}
+              style={{ '--sw': color } as CSSProperties}
+            />
+          ))}
+        </div>
+        <Cluster justify="between"><Text variant="note">12-step scale</Text><Text variant="note">Light · Dark</Text></Cluster>
+      </Column>
+    </div>
+  ),
   palettes: (
     <div className="w-full">
       <ChoicePreview kind="palette"><PaletteStrip pick={{ theme: blue, scheme: 'light' }} /></ChoicePreview>
@@ -45,7 +65,7 @@ export const foundationPreviews = {
         <Text variant="strong">Blue</Text>
         <div className="flex h-12 overflow-hidden rounded-md">
           {/* The scale itself is the content. The theme engine supplies all twelve steps. */}
-          {scale.steps.map((color, index) => <span key={index} className="flex-1" style={{ backgroundColor: color }} />)}
+          {scale.steps.map((color, index) => <span key={index} className="flex-1 bg-(--sw)" style={{ '--sw': color } as CSSProperties} />)}
         </div>
         <Cluster justify="between"><Text variant="note">Background</Text><Text variant="note">Ink</Text></Cluster>
       </Column>

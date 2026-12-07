@@ -768,7 +768,7 @@ export function EaseCurveChoice({
                     playPreview(defaultValue)
                   }}
                   className={cn(
-                    'touch-area cursor-pointer rounded-sm text-2xs text-ink-mute underline decoration-line underline-offset-2 transition-colors hover:text-ink',
+                    'touch-area cursor-pointer rounded-sm text-2xs text-ink-mute underline decoration-line underline-offset-2 hover:text-ink [[data-motion]_&]:transition-colors [[data-motion]_&]:duration-(--motion-t-colour)',
                     FOCUS_RING,
                   )}
                 >
@@ -782,162 +782,144 @@ export function EaseCurveChoice({
         </div>
       ) : null}
 
-      <button
-        type="button"
-        data-slot="ease-curve-stage"
-        aria-label={replayLabel ?? (words.replay ? words.replay(activeName, coords) : `Replay ${activeName} (${coords})`)}
-        aria-disabled={!allowed || undefined}
-        onClick={() => playPreview(value)}
-        className={cn(
-          'group flex w-full min-w-0 flex-col gap-2 rounded-lg border border-line bg-raised p-2.5 text-start transition-colors',
-          allowed ? 'cursor-pointer hover:border-input active:bg-ink/4' : 'cursor-default',
-          FOCUS_RING,
-        )}
-      >
-        <span className="flex min-w-0 items-center justify-between gap-2">
-          <span className="flex min-w-0 flex-col">
-            <span className="truncate text-xs font-medium text-ink">{activeName}</span>
-            <span className="truncate font-mono text-2xs text-ink-mute tabular-nums">{coords}</span>
+      <div className="overflow-hidden rounded-lg border border-line bg-raised">
+        <button
+          type="button"
+          data-slot="ease-curve-stage"
+          aria-label={replayLabel ?? (words.replay ? words.replay(activeName, coords) : `Replay ${activeName} (${coords})`)}
+          aria-disabled={!allowed || undefined}
+          onClick={() => playPreview(value)}
+          className={cn(
+            'group flex w-full min-w-0 flex-col gap-2.5 p-3 text-start [[data-motion]_&]:transition-colors [[data-motion]_&]:duration-(--motion-t-colour)',
+            allowed ? 'cursor-pointer hover:bg-ink/2 active:bg-ink/4' : 'cursor-default',
+            FOCUS_RING,
+          )}
+        >
+          <span className="flex min-w-0 items-center justify-between gap-2">
+            <span className="flex min-w-0 items-baseline gap-2">
+              <span className="truncate text-xs font-medium text-ink">
+                {value === 'fluent' ? (options.fluent.split(/\s+/)[0] || 'Fluent') : activeName}
+              </span>
+              <span className="truncate font-mono text-2xs text-ink-mute tabular-nums">{coords}</span>
+            </span>
+            <span
+              aria-hidden="true"
+              className={cn(
+                'inline-flex size-6 shrink-0 items-center justify-center rounded-md bg-ink/6 text-ink-soft [[data-motion]_&]:transition-colors [[data-motion]_&]:duration-(--motion-t-colour)',
+                allowed ? 'group-hover:bg-selected group-hover:text-ink' : 'opacity-45',
+              )}
+            >
+              <Icon name="play" className="size-3" />
+            </span>
           </span>
-          <span
-            aria-hidden="true"
-            className={cn(
-              'inline-flex size-6 shrink-0 items-center justify-center rounded-md border border-line bg-paper text-ink-soft transition-colors',
-              allowed ? 'group-hover:border-input group-hover:text-ink' : 'opacity-45',
-            )}
-          >
-            <Icon name="play" className="size-3" />
-          </span>
-        </span>
 
-        <span className="flex min-w-0 items-center gap-3 rounded-sm bg-paper p-2 outline-1 -outline-offset-1 outline-(--image-outline)">
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 64 64"
-            className="size-16 shrink-0 overflow-visible"
-          >
-            <rect
-              x={STAGE_PLOT_MIN}
-              y={STAGE_PLOT_MIN}
-              width={STAGE_PLOT_SPAN}
-              height={STAGE_PLOT_SPAN}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="0.75"
-              className="text-line"
-            />
-            <line
-              x1={STAGE_PLOT_MIN + STAGE_PLOT_SPAN / 2}
-              y1={STAGE_PLOT_MIN}
-              x2={STAGE_PLOT_MIN + STAGE_PLOT_SPAN / 2}
-              y2={STAGE_PLOT_MAX}
-              stroke="currentColor"
-              strokeWidth="0.75"
-              className="text-line"
-              opacity="0.65"
-            />
-            <line
-              x1={STAGE_PLOT_MIN}
-              y1={STAGE_PLOT_MIN + STAGE_PLOT_SPAN / 2}
-              x2={STAGE_PLOT_MAX}
-              y2={STAGE_PLOT_MIN + STAGE_PLOT_SPAN / 2}
-              stroke="currentColor"
-              strokeWidth="0.75"
-              className="text-line"
-              opacity="0.65"
-            />
-            <line
-              x1={STAGE_PLOT_MIN}
-              y1={STAGE_PLOT_MAX}
-              x2={STAGE_PLOT_MAX}
-              y2={STAGE_PLOT_MIN}
-              stroke="currentColor"
-              strokeWidth="1"
-              strokeDasharray="2 2.5"
-              className="text-ink-mute"
-              opacity="0.35"
-            />
-            {value === 'fluent' ? (
-              <path
-                d={curveSvgPath(FLUENT_BY_KIND.leave, STAGE_PLOT_MIN, STAGE_PLOT_MIN, STAGE_PLOT_SPAN, STAGE_PLOT_SPAN)}
+          <span className="flex min-w-0 items-center gap-3">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 64 64"
+              className="size-14 shrink-0 overflow-visible"
+            >
+              <rect
+                x={STAGE_PLOT_MIN}
+                y={STAGE_PLOT_MIN}
+                width={STAGE_PLOT_SPAN}
+                height={STAGE_PLOT_SPAN}
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1.25"
-                strokeDasharray="2.5 2"
-                strokeLinecap="round"
-                className="text-ink-mute"
-                opacity="0.4"
+                strokeWidth="0.75"
+                className="text-line"
               />
-            ) : null}
-            <line
-              x1={STAGE_PLOT_MIN}
-              y1={STAGE_PLOT_MAX}
-              x2={p1x}
-              y2={p1y}
-              stroke="currentColor"
-              strokeWidth="1"
-              className="text-accent-mark"
-              opacity="0.35"
-            />
-            <line
-              x1={STAGE_PLOT_MAX}
-              y1={STAGE_PLOT_MIN}
-              x2={p2x}
-              y2={p2y}
-              stroke="currentColor"
-              strokeWidth="1"
-              className="text-accent-mark"
-              opacity="0.35"
-            />
-            <line
-              ref={guideVRef}
-              x1={STAGE_PLOT_MAX}
-              y1={STAGE_PLOT_MAX}
-              x2={STAGE_PLOT_MAX}
-              y2={STAGE_PLOT_MIN}
-              stroke="currentColor"
-              strokeWidth="1"
-              strokeDasharray="1.5 1.5"
-              className="text-accent-mark"
-              opacity="0"
-            />
-            <line
-              ref={guideHRef}
-              x1={STAGE_PLOT_MIN}
-              y1={STAGE_PLOT_MIN}
-              x2={STAGE_PLOT_MAX}
-              y2={STAGE_PLOT_MIN}
-              stroke="currentColor"
-              strokeWidth="1"
-              strokeDasharray="1.5 1.5"
-              className="text-accent-mark"
-              opacity="0"
-            />
-            <path
-              d={curveSvgPath(activeCurve, STAGE_PLOT_MIN, STAGE_PLOT_MIN, STAGE_PLOT_SPAN, STAGE_PLOT_SPAN)}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              className="text-accent-mark"
-            />
-            <circle cx={p1x} cy={p1y} r="2" stroke="currentColor" strokeWidth="1.25" className="fill-paper text-accent-mark" />
-            <circle cx={p2x} cy={p2y} r="2" stroke="currentColor" strokeWidth="1.25" className="fill-paper text-accent-mark" />
-            <circle cx={STAGE_PLOT_MIN} cy={STAGE_PLOT_MAX} r="1.75" fill="currentColor" className="text-ink-mute" opacity="0.6" />
-            <circle ref={haloRef} cx={STAGE_PLOT_MAX} cy={STAGE_PLOT_MIN} r="6" fill="currentColor" className="text-accent-mark" opacity="0" />
-            <circle
-              ref={dotRef}
-              cx={STAGE_PLOT_MAX}
-              cy={STAGE_PLOT_MIN}
-              r="3"
-              fill="currentColor"
-              strokeWidth="1.5"
-              className="stroke-paper text-accent-mark"
-            />
-          </svg>
+              <line
+                x1={STAGE_PLOT_MIN}
+                y1={STAGE_PLOT_MAX}
+                x2={STAGE_PLOT_MAX}
+                y2={STAGE_PLOT_MIN}
+                stroke="currentColor"
+                strokeWidth="1"
+                strokeDasharray="2 2.5"
+                className="text-ink-mute"
+                opacity="0.3"
+              />
+              {value === 'fluent' ? (
+                <path
+                  d={curveSvgPath(FLUENT_BY_KIND.leave, STAGE_PLOT_MIN, STAGE_PLOT_MIN, STAGE_PLOT_SPAN, STAGE_PLOT_SPAN)}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.25"
+                  strokeDasharray="2.5 2"
+                  strokeLinecap="round"
+                  className="text-ink-mute"
+                  opacity="0.35"
+                />
+              ) : null}
+              <line
+                x1={STAGE_PLOT_MIN}
+                y1={STAGE_PLOT_MAX}
+                x2={p1x}
+                y2={p1y}
+                stroke="currentColor"
+                strokeWidth="1"
+                className="text-accent-mark"
+                opacity="0.3"
+              />
+              <line
+                x1={STAGE_PLOT_MAX}
+                y1={STAGE_PLOT_MIN}
+                x2={p2x}
+                y2={p2y}
+                stroke="currentColor"
+                strokeWidth="1"
+                className="text-accent-mark"
+                opacity="0.3"
+              />
+              <line
+                ref={guideVRef}
+                x1={STAGE_PLOT_MAX}
+                y1={STAGE_PLOT_MAX}
+                x2={STAGE_PLOT_MAX}
+                y2={STAGE_PLOT_MIN}
+                stroke="currentColor"
+                strokeWidth="1"
+                strokeDasharray="1.5 1.5"
+                className="text-accent-mark"
+                opacity="0"
+              />
+              <line
+                ref={guideHRef}
+                x1={STAGE_PLOT_MIN}
+                y1={STAGE_PLOT_MIN}
+                x2={STAGE_PLOT_MAX}
+                y2={STAGE_PLOT_MIN}
+                stroke="currentColor"
+                strokeWidth="1"
+                strokeDasharray="1.5 1.5"
+                className="text-accent-mark"
+                opacity="0"
+              />
+              <path
+                d={curveSvgPath(activeCurve, STAGE_PLOT_MIN, STAGE_PLOT_MIN, STAGE_PLOT_SPAN, STAGE_PLOT_SPAN)}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                className="text-accent-mark"
+              />
+              <circle cx={p1x} cy={p1y} r="2" stroke="currentColor" strokeWidth="1.25" className="fill-raised text-accent-mark" />
+              <circle cx={p2x} cy={p2y} r="2" stroke="currentColor" strokeWidth="1.25" className="fill-raised text-accent-mark" />
+              <circle cx={STAGE_PLOT_MIN} cy={STAGE_PLOT_MAX} r="1.75" fill="currentColor" className="text-ink-mute" opacity="0.55" />
+              <circle ref={haloRef} cx={STAGE_PLOT_MAX} cy={STAGE_PLOT_MIN} r="6" fill="currentColor" className="text-accent-mark" opacity="0" />
+              <circle
+                ref={dotRef}
+                cx={STAGE_PLOT_MAX}
+                cy={STAGE_PLOT_MIN}
+                r="3"
+                fill="currentColor"
+                strokeWidth="1.5"
+                className="stroke-raised text-accent-mark"
+              />
+            </svg>
 
-          <span className="flex min-w-0 flex-1 flex-col justify-center gap-2">
-            <span className="relative flex h-6 w-full items-center">
+            <span className="relative flex h-6 min-w-0 flex-1 items-center">
               <span ref={trackRef} className="relative mx-2 flex h-full flex-1 items-center">
                 <span className="h-1 w-full overflow-hidden rounded-full bg-line">
                   <span ref={fillRef} className="block h-full w-full origin-left rounded-full bg-accent-mark/30 rtl:origin-right" />
@@ -946,109 +928,91 @@ export function EaseCurveChoice({
                   <span
                     key={sampleT}
                     style={{ insetInlineStart: `${(sampleYs[index]! * 100).toFixed(2)}%` }}
-                    className="pointer-events-none absolute top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink-soft/45 rtl:translate-x-1/2"
+                    className="pointer-events-none absolute top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink-soft/40 rtl:translate-x-1/2"
                   />
                 ))}
                 <span
                   ref={puckRef}
-                  className="pointer-events-none absolute start-full top-1 z-10 -ms-2 size-4 rounded-full border-2 border-paper bg-accent-mark shadow-xs"
+                  className="pointer-events-none absolute start-full top-1 z-10 -ms-2 size-4 rounded-full border-2 border-raised bg-accent-mark"
                 />
               </span>
-            </span>
-            <span className="flex items-center justify-between text-2xs text-ink-mute tabular-nums">
-              <span>0 ms</span>
-              <span>{previewMs} ms</span>
             </span>
           </span>
-        </span>
-      </button>
+        </button>
 
-      <div
-        role="radiogroup"
-        aria-labelledby={groupLabelId}
-        aria-label={groupLabelId ? undefined : words.label}
-        onKeyDown={radioArrows}
-        className="grid grid-cols-5 gap-1.5"
-      >
-        {MOTION_EASE_NAMES.map((ease) => {
-          const selected = value === ease
-          const pts = curvePointsOf(ease)
-          const shortLabel =
-            ease === 'fluent'
-              ? options.fluent.split(/\s+/)[0] || 'Fluent'
-              : options[ease] === ease
-                ? (CURVE_SHORT_LABELS[ease] ?? options[ease])
-                : options[ease]
-          return (
-            <button
-              key={ease}
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              aria-label={options[ease]}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => {
-                if (ease !== value) {
-                  selfChangedRef.current = true
-                  onValueChange(ease)
-                }
-                playPreview(ease)
-              }}
-              className={cn(
-                'group flex min-h-11 min-w-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border bg-raised px-1 py-2 text-center transition-colors',
-                choiceBorder(selected),
-                FOCUS_RING,
-              )}
-            >
-              <svg aria-hidden="true" viewBox="0 0 28 24" className="h-6 w-7 shrink-0">
-                <line
-                  x1={TILE_PLOT_X0}
-                  y1={TILE_PLOT_Y0 + TILE_PLOT_H}
-                  x2={TILE_PLOT_X0 + TILE_PLOT_W}
-                  y2={TILE_PLOT_Y0}
-                  stroke="currentColor"
-                  strokeWidth="0.75"
-                  strokeDasharray="1.5 2"
-                  className="text-ink-mute"
-                  opacity="0.35"
-                />
-                <path
-                  d={curveSvgPath(pts, TILE_PLOT_X0, TILE_PLOT_Y0, TILE_PLOT_W, TILE_PLOT_H)}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  className={selected ? 'text-accent-mark' : 'text-ink-soft transition-colors group-hover:text-ink'}
-                />
-                <circle
-                  cx={TILE_PLOT_X0}
-                  cy={TILE_PLOT_Y0 + TILE_PLOT_H}
-                  r="1.25"
-                  fill="currentColor"
-                  className={selected ? 'text-accent-mark' : 'text-ink-mute'}
-                  opacity={selected ? '0.9' : '0.6'}
-                />
-                <circle
-                  cx={TILE_PLOT_X0 + TILE_PLOT_W}
-                  cy={TILE_PLOT_Y0}
-                  r="1.25"
-                  fill="currentColor"
-                  className={selected ? 'text-accent-mark' : 'text-ink-mute'}
-                  opacity={selected ? '0.9' : '0.6'}
-                />
-              </svg>
-              <span
-                aria-hidden="true"
+        <div
+          role="radiogroup"
+          aria-labelledby={groupLabelId}
+          aria-label={groupLabelId ? undefined : words.label}
+          onKeyDown={radioArrows}
+          className="grid grid-cols-5 gap-1 border-t border-(--line-subtle) bg-paper/60 p-1.5"
+        >
+          {MOTION_EASE_NAMES.map((ease) => {
+            const selected = value === ease
+            const pts = curvePointsOf(ease)
+            const shortLabel =
+              ease === 'fluent'
+                ? options.fluent.split(/\s+/)[0] || 'Fluent'
+                : options[ease] === ease
+                  ? (CURVE_SHORT_LABELS[ease] ?? options[ease])
+                  : options[ease]
+            return (
+              <button
+                key={ease}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                aria-label={options[ease]}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => {
+                  if (ease !== value) {
+                    selfChangedRef.current = true
+                    onValueChange(ease)
+                  }
+                  playPreview(ease)
+                }}
                 className={cn(
-                  'max-w-full truncate text-2xs font-medium leading-none',
-                  selected ? 'text-ink' : 'text-ink-soft',
+                  'group flex min-h-11 min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-md border px-1 py-1.5 text-center [[data-motion]_&]:transition-colors [[data-motion]_&]:duration-(--motion-t-colour)',
+                  selected
+                    ? 'border-accent-mark bg-selected'
+                    : 'border-transparent hover:bg-raised/80 active:bg-ink/4',
+                  FOCUS_RING,
                 )}
               >
-                {shortLabel}
-              </span>
-            </button>
-          )
-        })}
+                <svg aria-hidden="true" viewBox="0 0 28 24" className="h-5 w-6 shrink-0">
+                  <line
+                    x1={TILE_PLOT_X0}
+                    y1={TILE_PLOT_Y0 + TILE_PLOT_H}
+                    x2={TILE_PLOT_X0 + TILE_PLOT_W}
+                    y2={TILE_PLOT_Y0}
+                    stroke="currentColor"
+                    strokeWidth="0.75"
+                    strokeDasharray="1.5 2"
+                    className="text-ink-mute"
+                    opacity="0.3"
+                  />
+                  <path
+                    d={curveSvgPath(pts, TILE_PLOT_X0, TILE_PLOT_Y0, TILE_PLOT_W, TILE_PLOT_H)}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    className={selected ? 'text-accent-mark' : 'text-ink-soft group-hover:text-ink [[data-motion]_&]:transition-colors [[data-motion]_&]:duration-(--motion-t-colour)'}
+                  />
+                </svg>
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'max-w-full truncate text-2xs font-medium leading-none',
+                    selected ? 'text-ink' : 'text-ink-soft',
+                  )}
+                >
+                  {shortLabel}
+                </span>
+              </button>
+            )
+          })}
+        </div>
       </div>
     </div>
   )
@@ -1196,10 +1160,14 @@ export function MotionChoice({ value, onChange, text: ownText, movements }: {
         description={text.enabled.note}
         control={<Switch checked={value.enabled} aria-label={text.enabled.name} onCheckedChange={(enabled) => onChange({ enabled })} />}
       />
-      {movements && movementGroups.length > 0 ? individual : null}
-      {text.sharedLabel ? <Disclosure label={text.sharedLabel}>{sharedControls}</Disclosure> : sharedControls}
-      {movements === undefined ? (
-        <Disclosure label={text.advanced.label}>{individual}</Disclosure>
+      {value.enabled ? (
+        <>
+          {movements && movementGroups.length > 0 ? individual : null}
+          {text.sharedLabel ? <Disclosure label={text.sharedLabel}>{sharedControls}</Disclosure> : sharedControls}
+          {movements === undefined ? (
+            <Disclosure label={text.advanced.label}>{individual}</Disclosure>
+          ) : null}
+        </>
       ) : null}
     </ChoiceGroup>
   )

@@ -19,11 +19,11 @@ Every app of the suite that uses Sigrid looks and behaves the same: the same sur
 and motion, and the same component for the same need (a file tree is the same component in every app). What differs
 from one app to the next is the layout, which follows what the app does, its accent and its icon. An app's icon is its
 own mark (the picture of the app, its window and its brand); the icons of its interface are drawn through `Icon`
-from Sigrid's default set (`SIGRID_ICONS`) or another official pack chosen once at the app root with `IconProvider`:
-four Sigrid originals (`ONI_ICONS` from `@acaprino/sigrid/icons-oni`, `NEOTOKYO_ICONS` from `/icons-neotokyo`,
-`SECTION9_ICONS` from `/icons-section9`, `INTAGLIO_ICONS` from `/icons-intaglio`) and five shadcn-aligned sets
-(`LUCIDE_ICONS` from `/icons-lucide`, `TABLER_ICONS` from `/icons-tabler`, `PHOSPHOR_ICONS` from `/icons-phosphor`,
-`HUGEICONS` from `/icons-hugeicons`, `REMIX_ICONS` from `/icons-remix`). The user does not choose a pack.
+from Sigrid's default original set (`NEOTOKYO_ICONS`, Neo-Tokyo) or another official pack chosen once at the app root
+with `IconProvider`: three other Sigrid originals (`DREAMDIVER_ICONS` from `@acaprino/sigrid/icons-dreamdiver`, `SECTION9_ICONS` from
+`/icons-section9`, `XIOX_ICONS` from `/icons-xiox`) and five shadcn-aligned sets (`LUCIDE_ICONS` from
+`/icons-lucide`, `TABLER_ICONS` from `/icons-tabler`, `PHOSPHOR_ICONS` from `/icons-phosphor`, `HUGEICONS` from
+`/icons-hugeicons`, `REMIX_ICONS` from `/icons-remix`). The user does not choose a pack.
 
 - An app uses only Sigrid's components. It never makes a component of its own that draws: no stylesheet, no class,
   no primitive, no copy or restyling of a part of Sigrid. Its own code composes Sigrid's components into its screens
@@ -31,9 +31,9 @@ four Sigrid originals (`ONI_ICONS` from `@acaprino/sigrid/icons-oni`, `NEOTOKYO_
 - An app adapts to Sigrid, never the other way round. Sigrid changes only when a component or a primitive that a
   function needs is really missing: then it is added to Sigrid, generic, and every app takes it from there.
 - The same holds for an icon. Run `npx --no sigrid-catalog --search-icons "mettere da parte i soldi"` with the
-  intended meaning in English or Italian. Use a result marked `<Icon name="…" />` directly in the app. When the
-  search finds a suitable `SVG asset`, look for a registered meaning and register it in the toolkit if needed.
-  Search first before drawing a new icon. Keep the SVG and the paths used by `Icon` in sync.
+  intended meaning in English or Italian. Use a result marked `<Icon name="…" />` directly in the app. Search first
+  before asking for a new icon; when a genuine function needs a meaning not in `ICON_NAMES`, add it across all 9 packs
+  following [docs/icons/README.md](docs/icons/README.md).
 - Before asking for a new part, look in the catalogue for the one Sigrid already has for the need. A request is
   weighed by the function that is missing, never by how the app looked before: a former look is no reason to change
   Sigrid.
@@ -51,7 +51,7 @@ four Sigrid originals (`ONI_ICONS` from `@acaprino/sigrid/icons-oni`, `NEOTOKYO_
 | To know | Read |
 |---|---|
 | Which component or function there is, the entry it is imported from, its props or its arguments and what each is for | `npx --no sigrid-catalog Name` looks one name up; the whole is `agents/catalog.json` (written from the source, one list for each entry of the package: file, what it is, components and their props, functions and hooks and how each is called, the object types they take, and `icons`, every name `Icon` draws) |
-| Which icon matches a meaning or theme area | `npx --no sigrid-catalog --search-icons "scontrino"` searches registered icons (and their 11 theme areas in English or Italian) plus standalone SVGs. Add `--category finance` to narrow by theme area, `--categories` to list all areas, `--packs` to list the 10 official icon packs, and `--json` for machine output. The showcase's SigridIcons page previews all 10 packs by area with copy buttons. Technical spec sheets and drawing rules for every pack live in [docs/icons/README.md](docs/icons/README.md). |
+| Which icon matches a meaning or theme area | `npx --no sigrid-catalog --search-icons "scontrino"` searches registered icons and their 11 theme areas in English or Italian. Add `--category finance` to narrow by theme area, `--categories` to list all areas, `--packs` to list the 9 official icon packs, and `--json` for machine output. The showcase's Icons page previews all 9 packs by area with copy buttons. Technical spec sheets and drawing rules for every pack live in [docs/icons/README.md](docs/icons/README.md). |
 | A new app, when there is none yet | `agents/starter`, the project `sigrid-new` writes («Start a new app», below) |
 | The look of an app: its colours, its type, its density, its motion, its sounds | «The look of an app», below |
 | A whole app in the frame, to start from | `agents/examples/tasks.tsx`, `agents/examples/mail.tsx`, `agents/examples/workspace.tsx` (the sheet frame), `agents/examples/notes.tsx` (the sheet frame with one top row and document tabs), `agents/examples/triage.tsx` (a screen that fits), `agents/examples/signup.tsx` (signing in or up, then a path of steps), `agents/examples/wallet.tsx` (one navigation on a computer and on a phone: a sidebar or a hub, and pages with the way back), `agents/examples/plate.tsx` (a first screen with one protagonist: a large figure, its supporting facts, then a plain list; and a feed of cards with pictures on the quiet ground, each opening its page), `agents/examples/trails.tsx` (walks: a feed of cards with the picture over each and chips in the head of a phone screen, a week as a strip of days, a list with small pictures), `agents/examples/records.tsx` (records: a cover as wide as the screen with the player under it, a library with the cover before each name), `agents/examples/farther.tsx` (the screens every phone app needs: a first screen that asks for one thing over a picture, the address, one question, a permission with its reason, the home, an empty list, the profile, the plan that costs), `agents/examples/hours.tsx` (a calendar a day at a time: the week as a strip in the head of the screen over the hours of the chosen day), `agents/examples/stride.tsx` (a run's page: the route on a map, three figures, the splits as bars with the fastest in the accent and named in words; the week toward its target as a ring), `agents/examples/settings.tsx` (the person's choice of motion and sound, kept between visits) |
@@ -102,13 +102,13 @@ stylesheet. One constant holds it (`agents/starter/src/look.ts`):
 
 | | Set with | To know |
 |---|---|---|
-| Colours | `colorTheme({ id, label, color, harmony, spot, sidebar, ground })`, given as `theme` to `applyKeptScheme` (entry file) and to `useSchemeCommands` (inside `CommandsProvider`), both from `/assemblies` | One colour of the app's own: the engine works out every token from it, in light and in dark, and holds the contrast (4.5:1 text, 3:1 non-text indicators). `npx --no sigrid-colors '#00857a'` prints what a colour gives across all four harmonies before it is chosen. `tone` (`calm`, `balanced`, `vivid`) scales vividness/lightness across accents and spot without changing hues (`tone: presetTone('balanced')` keeps it as given). `sidebar` chooses `'tenue'` (subtle), `'piena'` (solid dark tinted) or `'scura'` (sober near-black); `ground` accepts `'neutral'`/`null` or a `#rrggbb` surface tint. The colour is the one hex an app writes, with `// design-check-ignore-next-line color-value: <reason>` on the line above |
-| Harmony & spot | `harmony: 'monochromatic' \| 'complementary' \| 'analogous' \| 'tetradic'` and optional `spot: '#rrggbb' \| null` in the same call (or `harmony`, `sidebar`, `ground` on `applyTheme`) | Primary controls (`primary`, `accent-mark`, `accent`, `ring`) stay on the brand hue `H`. The harmony assigns hues to secondary (`selected*`: `H` in mono/comp, `H+30°` in analogous, `H+90°` in tetradic), `spot*` (`H+180°` in comp/tetradic, `H-30°` in analogous, `H` in mono) and `--color-harmony-1..4` (3:1 marks consumed by previews and categorical charts; mono/comp charts also add shapes/dashes/patterns for WCAG 1.4.1), and writes `data-harmony`. Omitting `spot` derives it from the harmony (`null` turns it off; `#rrggbb` sets a custom spot) |
+| Colours | `colorTheme({ id, label, color, harmony, spot, sidebar, ground })` (or `paletteTheme({ seed, combo })`), given as `theme` to `applyKeptScheme` (entry file) and to `useSchemeCommands` (inside `CommandsProvider`), both from `/assemblies` | One colour of the app's own: the engine works out every token from it, in light and in dark, and holds the contrast (4.5:1 text, 3:1 non-text indicators, APCA \|Lc\| ≥ 65 on fills). Preview any candidate hex in both schemes with `npx --no sigrid-colors '#00857a'` or the showcase's **Colors generator** (`#colors-generator`, linked bidirectionally with **Theme gallery** `#theme-gallery`) before choosing it. `tone` (`calm`, `balanced` default, `vivid`) scales vividness/lightness across accents, spot, marks, charts, terminal and `color` props via `data-tone` without changing hues. `sidebar` chooses `'tenue'` (subtle), `'piena'` (dark brand-tinted bar with a calm tinted active row) or `'scura'` (sober near-black); `ground` defaults to pure neutral grays (`'neutral'`/`null`/omitted) or accepts a `#rrggbb` surface tint. Never hand-pick shade arrays or override `--color-*` CSS variables. The seed is the one hex an app writes, with `// design-check-ignore-next-line color-value: <reason>` on the line above |
+| Harmony & spot | `harmony: 'monochromatic' \| 'complementary' \| 'analogous' \| 'tetradic'` and optional `spot: '#rrggbb' \| null` in the same call (or `harmony`, `sidebar`, `ground` on `applyTheme`) | Defaults to `'monochromatic'` (ADHD-first calm). Primary controls (`primary`, `accent-mark`, `accent`, `ring`) and row selection (`selected*`) stay on the brand hue `H` across all four harmonies. The harmony assigns hues to `spot*` (`H+180°` in comp/tetradic, `H-30°` in analogous, `H` in mono, kept clear of error red) and `--color-harmony-1..4` (3:1 marks kept clear of error red, consumed by previews and categorical charts; mono/comp charts also add shapes/dashes/patterns for WCAG 1.4.1), and writes `data-harmony`. Omitting `spot` derives it from the harmony (`null` turns it off; `#rrggbb` sets a custom spot) |
 | Light and dark | nothing more: the two calls above | The system's until the person chooses «Light theme», «Dark theme» or «System theme» in the palette; kept under `storageKey`. No app draws a switch for it |
-| Corners | `shape: 'sharp' \| 'soft' \| 'round'` on the theme | 2/4/6px, 4/6/10px or 6/10/14px. Never a radius of the app's own |
+| Corners | `shape: 'square' \| 'sharp' \| 'soft' \| 'round'` on the theme | 0/0/0px, 2/4/6px, 4/6/10px (default) or 6/10/14px. Never a radius of the app's own |
 | Density | `applyDensity(root, 'compact' \| 'normal' \| 'large')` | The heights of controls and rows, and their padding; a finger always gets 44px |
-| Type | `applyFont(root, id, { iconStroke })` for the interface, `applyHeadingFont(root, id, weight)` for the titles | The optional icon stroke defaults to 1.5px and can be set with the face to match its weight. The sizes are 12, 13, 14, 16, 18, 20 and 24px and the weights 400, 500 and 600, through `Text` and `Heading`: no size or weight is written. The ids are `FONTS`; only `plex` and `inter` come with `fonts.css`, and any other is drawn where the app brings its files, or falls back along its stack |
-| Icons | `IconProvider pack={…}` from `@acaprino/sigrid` around the app root (optional: defaults to `SIGRID_ICONS`) | Apps ask `<Icon name="…" />` for a semantic meaning, never importing raw SVGs. Nine optional zero-cost entries ship alongside `SIGRID_ICONS`: four Sigrid originals (`ONI_ICONS` `/icons-oni`, `NEOTOKYO_ICONS` `/icons-neotokyo`, `SECTION9_ICONS` `/icons-section9`, `INTAGLIO_ICONS` `/icons-intaglio`) and five shadcn-aligned packs (`LUCIDE_ICONS` `/icons-lucide`, `TABLER_ICONS` `/icons-tabler`, `PHOSPHOR_ICONS` `/icons-phosphor`, `HUGEICONS` `/icons-hugeicons`, `REMIX_ICONS` `/icons-remix`). Both `<Icon>` and every built-in control's chrome switch together; apps staying on `SIGRID_ICONS` pay zero bytes. App-root choice only; never draw a user picker for icon packs |
+| Type | `applyFont(root, id, { iconStroke })` for the interface, `applyHeadingFont(root, id, weight)` for the titles | The optional icon stroke defaults to 1.5px and can be set with the face to match its weight. The sizes are 12, 13, 14, 16, 18, 20 and 24px (plus 30/40px for `ArticleHeader`, large `Prose` and hero figures) and the weights 400, 500 and 600, through `Text` and `Heading`: no size or weight is written. The ids are `FONTS`; `instrument` (default), `plex` and `inter` come with `fonts.css`, and any other is drawn where the app brings its files, or falls back along its stack |
+| Icons | `IconProvider pack={…}` from `@acaprino/sigrid` around the app root (optional: defaults to `NEOTOKYO_ICONS`) | Apps ask `<Icon name="…" />` for a semantic meaning, never importing raw SVGs. Eight optional zero-cost entries ship alongside the built-in `NEOTOKYO_ICONS` default (`@acaprino/sigrid` / `/icons-neotokyo`): three other Sigrid originals (`DREAMDIVER_ICONS` `/icons-dreamdiver`, `SECTION9_ICONS` `/icons-section9`, `XIOX_ICONS` `/icons-xiox`) and five shadcn-aligned packs (`LUCIDE_ICONS` `/icons-lucide`, `TABLER_ICONS` `/icons-tabler`, `PHOSPHOR_ICONS` `/icons-phosphor`, `HUGEICONS` `/icons-hugeicons`, `REMIX_ICONS` `/icons-remix`). Both `<Icon>` and every built-in control's chrome switch together; apps staying on `NEOTOKYO_ICONS` pay zero bytes. App-root choice only; never draw a user picker for icon packs |
 | Motion | `applyKeptMotion(KEPT)` in the entry file, `useKeptMotion(KEPT)` into `MotionProvider`, `MotionChoice` in the settings, `useMotionCommands(KEPT)` for the palette | Off until the app or the person turns it on; the person's choice, kept between visits. `MotionChoice` takes its words from `WordsProvider` (or `text`) |
 | Sound | `useKeptSound(key)` into `<InteractionSound {...sound} />`, mounted once inside `CommandsProvider`, and `SoundSettings` in the settings | Off until the person turns it on. The sounds answer what a command or a control does (`commit`, `reject`, `undo`, `cue`, `detent`): an app plays none by hand |
 | Words and locale | `WordsProvider words={WORDS_BY_LANGUAGE[language]} locale={LOCALE_BY_LANGUAGE[language]}` around the app, and `document.documentElement.lang = language` | The toolkit speaks English (`DEFAULT_WORDS`) and Italian (`ITALIAN_WORDS`) by itself: an app chooses the language and translates nothing of the toolkit. Date fields, `Schedule`, `Heatmap` and default statistical chart numbers inherit the provider's locale, and its week start. `MotionChoice` and `SoundSettings` take their words from the provider too; the other choices of the look take `text`, ready by language in `LOOK_TEXT_BY_LANGUAGE` (`/assemblies`). Pass the component's `locale` or formatter for an override. |
@@ -157,9 +157,8 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
 2. Take every control from the toolkit, each from the entry of its level: `@acaprino/sigrid/primitives`,
    `/components`, `/layout` (the frame) and `/assemblies`; the main entry, `@acaprino/sigrid`, holds what does not
    draw (themes, density, words, motion, media queries). The catalogue says which entry exports each name: do not
-   guess it. The table, the virtual list, the list put in order by hand, the rich text field, the graph canvas, the
-   terminal, the code view and statistical charts are assemblies with entries of their own (`/table`, `/virtual`, `/reorder`, `/rich-text`,
-   `/graph`, `/terminal`, `/code`, `/chart`; the graph also needs `@import "@acaprino/sigrid/graph.css"`; the terminal brings
+   guess it. Optional heavy parts have entries of their own (`/table`, `/virtual`, `/reorder`, `/avatar-picker`, `/rich-text`,
+   `/graph`, `/terminal`, `/dock`, `/code`, `/chart`; the graph also needs `@import "@acaprino/sigrid/graph.css"`; the terminal brings
    xterm's stylesheet itself, so an app imports none; a terminal keeps its keys, and the ones the app keeps are `appKeys`).
    For statistical charts, give the plot an `aria-label`. Use `formatAxis` for compact numeric ticks, `formatValue`
    for full tooltip values, `referenceLines` for a named target and a dashed line for a series such as a forecast.
@@ -215,9 +214,9 @@ timers or animations by hand:
   autocomplete and fail typecheck on typos (falling back to `string` when not augmented). `sigrid-check` also enables
   `command-with-onclick` by default to catch `<Button>` elements that pair `command` or `onAction` with a parallel
   `onClick` handler.
-- **One solid action in sight, watched while you build (R3)**: every solid `Button` (`variant="default"`) is counted in
-  its region (the screen's `AppShell`, a `Dialog`, a `Sheet`, a `Popover`, a notice; `data-primary-region` marks one of the
-  app's own). A region that shows two says so once in the console, with the names of the buttons, and
+- **One solid action in sight, watched while you build (R3)**: every solid `Button`, `ToolbarButton` (`variant="default"`) and `FocusCard` primary action is counted in
+  its region (the screen's `AppShell`, a `Dialog`, a `Sheet`, a `Popover`, `CommandPalette`, `FilterPopover`, a notice; `data-primary-region` marks one of the
+  app's own). Menus (`DropdownMenu`, `Menubar`) stay flat and neutral with zero solid buttons allowed (`tone: 'delete'` marks destructive commands in red). A region that breaks R3 says so once in the console, with the names of the buttons, and
   `window.__sigridPrimaryActions.conflicts()` gives the same to a test. Nothing is counted in production. Fix it by
   making all but one `outline` or `ghost`; never silence it with `data-primary-free`, which is for a gallery of buttons.
 - **Monotonic surface elevation, watched while you build (R4)**: elevation climbs in one direction only — sunken chrome
@@ -239,6 +238,16 @@ timers or animations by hand:
 - **Inspectable by agents and tests (`window.__sigridInteractions`)**: while mounted, the bridge retains the last fifty
   events (`events()`) and unresolved command/cue bindings (`orphans()`), so Playwright and coding agents can assert
   keyboard → command → undo/cue chains directly.
+
+### ADHD-first flow principles
+
+Apply these five flow rules alongside R1 to R14 on every screen you design or change (see the showcase's **ADHD in practice** chapter):
+
+1. **Zero-loss continuity & instant resume**: auto-save drafts instead of showing blocking "Discard changes?" modals or `window.confirm()`; leave a visible return anchor after interruptions; keep prior choices visible in multi-step flows and carry the identifying reference across views.
+2. **Capture-first start & ≤5 choices**: let a person save with one field and refine later; cap visible primary options per group (`ToggleGroup`, `BottomTabs`, `ToolbarTabs`, quick choices) to 5; never end an empty state or flow at a dead end (name one clear next action).
+3. **Unified sensory profile & clean completion**: coordinate colour `tone`, `MotionChoice` and `SoundSettings` without hand-played sounds; make completing a task feel distinct from an ordinary save; coalesce rapid `<Count cue>` bursts calmly.
+4. **Concrete time & non-trapping waits**: lead with human time anchors ("in 20 min", "tomorrow 9:00") before raw timestamps; skip loading spinners under 300 ms; run long jobs in the background with progress rather than locking the screen.
+5. **Shame-free flows & focus shield**: never paint overdue counts or backlogs in destructive red (`tone="danger"` / `variant="destructive"` is strictly for irreversible deletes and real failures); validate fields only after a user gesture (blur/submit); silence non-urgent pings during focus states.
 
 ## The rules that are broken most often
 
@@ -262,15 +271,14 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
   choose from are a `DayStrip` (`items` with `label`, `note`, `today`), in that head on a phone (`docs/mobile.md`,
   «The head of a screen»; `agents/examples/plate.tsx`).
 - The accent is for the primary action, add actions, the current selection, what is on (checkbox, radio, switch,
-  slider), the icons of the main views, progress, today, unread and focus. Everything else stays neutral (R2).
-- A theme has a second colour, the spot, for what asks for attention now and is neither the action nor a status (what
-  is due, what is running, what is new): `Badge tone="spot"`, `Dot tone="spot"`, `Text tone="spot"`. The engine works
-  it out from the active colour-wheel `harmony` (`complementary`/`tetradic`: `H + 180°`, `analogous`: `H − 30°`,
-  `monochromatic`: `H`, always kept clear of error red; or a custom `#rrggbb` / `'none'`) and holds its contrast. Never
-  for structure, never for a second primary action. Primary controls (`primary`, `accent-mark`, `accent`, `ring`) stay
-  on the brand hue `H`, while `selected*` derives from `secondary.soft` (`H` in mono/comp, `H + 30°` in analogous,
-  `H + 90°` in tetradic). The toolkit draws the spot by itself where a thing asks for attention: the dot of a row not
-  read yet, a fact that says «today» (`ItemFact tone="accent"`), the mark of today in a `Calendar`. To see the colours
+  slider), the icons of the main views, progress and focus. Everything else stays neutral (R2).
+- A theme has a second colour, the spot, for what asks for attention now and is neither the action nor a status (today,
+  unread, what is due, what is running, what is new): `Badge tone="spot"`, `Dot tone="spot"`, `Text tone="spot"`. The engine works
+  it out from the active colour-wheel `harmony` (`monochromatic` default: `H`; `complementary`/`tetradic`: `H + 180°`; `analogous`: `H − 30°`,
+  always kept clear of error red; or a custom `#rrggbb` / `'none'`) and holds its contrast (`4.5:1` / APCA 65 on fills, `3:1` on `--color-spot-mark`). Never
+  for structure, never for a second primary action. Primary controls (`primary`, `accent-mark`, `accent`, `ring`) and row selection (`selected*`) stay
+  on the brand hue `H` across all four harmonies. The toolkit draws the spot mark by itself where a thing asks for attention: the dot of a row not
+  read yet, a fact that says «today» (`ItemFact tone="accent"`), the mark of today in `Calendar`, `DayStrip` and `Schedule`. To see the colours
   that go with a colour before choosing: `npx --no sigrid-colors '#00857a'` (all four harmonies and every token as the
   engine draws it in light and in dark), or `--base '#e8f0ff'` for the accents that go with a page colour.
 - A field or an outline button has a border; a raised surface (card, preview tile, menu, sheet, toast) has a shadow
@@ -278,7 +286,7 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
   elevation by putting `bg-paper-2` or another `Card` inside a raised `Card` (R4). For visual preview tiles in a grid,
   use `PreviewCard` from `@acaprino/sigrid/components`.
 - Match field weight to context (`outline`, `soft`, `quiet`, plus `FieldGroup` and `FieldDefaults` from
-  `@acaprino/sigrid/components`): use `outline` (3:1 border) for standalone forms on open ground (login, signup,
+  `@acaprino/sigrid/components`): use `outline` (`border-input` hairline; 3:1 when `controls: 'strong'`) for standalone forms on open ground (login, signup,
   settings forms); use `soft` (`bg-ink/6`, light borderless fill) for standalone stacked mobile forms that should stay
   airy without dark rectangles; use `quiet` (borderless at rest) only when another frame already anchors the control —
   toolbar pickers, inline editable titles, and dense metadata/mobile sheets inside `FieldGroup` (`variant="raised"` on a
@@ -289,11 +297,11 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
   itself gives to a part goes through that part's `color` prop (the owner's rule of 2026-12-02; `Button`,
   `Badge`, `Checkbox`, `Switch`, `RadioGroup`, `Slider`, `Progress`, `ProgressRing`, `ProgressSegments`, `LevelMeter`,
   `Waveform`, `AudioPlayer`, `Dictation`, `Sparkline` and `Steps` take it), never through a class or a style.
-- Radii 2, 4 and 6px through the tokens (a theme may choose the rounder `soft` 4/6/10 or `round` 6/10/14); a 4px spacing grid; text sizes 12, 13, 14, 16, 18, 20 and 24px; weights
+- Radii default to `soft` 4/6/10px through the tokens (a theme may choose `square` 0/0/0, `sharp` 2/4/6 or `round` 6/10/14); a 4px spacing grid; interface text sizes 12, 13, 14, 16, 18, 20 and 24px; weights
   400, 500 and 600; icons 16 or 14px (R7).
 - Keep interface surfaces clear. Blur belongs inside `Thumbnail` image previews. No gradient, emoji in the interface,
-  decorative icon or looping animation. Glass is only a
-  theme's `material: 'glass'` (the window's own material behind the page's ground), never drawn by a part.
+  decorative icon or looping animation. Glass comes only from a
+  theme's `material` (`'glass'` by default; `'solid'` opts out; the window's own material behind the page's ground), never drawn by a part.
 - Motion only after a gesture, or following live data the app shows (a `Count` with `rolling`, a `LevelMeter`, a live
   `Waveform`, the wave and the halo of a `Dictation`, the new rows of an animated `ItemList`), and only when the app turned it on (`animated`, or `MotionProvider`); never a
   loop; everything works with it off. How it moves is the app's choice, once for the whole page: the curve (`fluent` at first, or
@@ -368,8 +376,15 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
 
 ## Check your work
 
-Run it from the folder whose `package.json` has `@acaprino/sigrid` among its dependencies (in a monorepo that is
-not always the app's own folder):
+Run the unified adherence audit from the folder whose `package.json` has `@acaprino/sigrid` among its dependencies (in a monorepo that is not always the app's own folder):
+
+```bash
+npx --no sigrid-audit                                          # sigrid-check + OKLCH theme/contrast + scale/RTL + ADHD flow checks
+npx --no sigrid-audit --url http://localhost:5173/ --serve 'npm run dev'  # also runs sigrid-look in a browser (390px & 1440px, light & dark)
+npx --no sigrid-audit --json                                   # structured adherence scorecard for agents and CI
+```
+
+You can also run the individual tools directly:
 
 ```bash
 npx --no sigrid-check            # the sources in ./src against DESIGN.md

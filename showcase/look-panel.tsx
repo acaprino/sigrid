@@ -1,17 +1,19 @@
-// The Look inspector panel of the showcase: three focused, zero-scroll tabs (`Colour`, `Layout`, `System`) so each
-// setting lives in one clear place without vertical clutter (R13). Every visual preview reads resolved `themeVariables`.
+// The Look inspector panel of the showcase: three focused, zero-scroll tabs (`Colour`, `Layout`, `Motion`) so each
+// setting lives in one clear place without vertical clutter or duplicate controls (R13).
 import * as React from 'react'
 import {
   BASE_THEME,
   COLOR_HARMONIES,
   COLORS,
   DENSITIES,
+  MOTION_EFFECTS,
+  MOTION_PACE,
   MOTION_PRESETS,
-  MOTION_PRESET_NAMES,
   SHAPE_RADII,
   SIDEBAR_KINDS,
   THEME_SHAPES,
   TONE_PRESETS,
+  effectPlays,
   isAccentColor,
   isDensityId,
   isMotionPreset,
@@ -26,7 +28,9 @@ import {
   useWords,
   type ColorHarmony,
   type DensityId,
+  type InteractionSoundSamples,
   type MotionEase,
+  type MotionEffect,
   type MotionPresetName,
   type MotionSettings,
   type SidebarKind,
@@ -40,7 +44,7 @@ import {
 } from '../src/index'
 import { Button, ColorPicker, Icon, Select, Slider, Switch, Tabs, TabsContent, TabsList, TabsTrigger, ToggleGroup, ToggleGroupItem, type SelectGroup, type SelectOption } from '../src/primitives'
 import { Disclosure } from '../src/components'
-import { EaseCurveChoice, MotionChoice, radioArrows, type KeptMotion } from '../src/assemblies'
+import { EaseCurveChoice, SoundSettings, radioArrows, type KeptSound } from '../src/assemblies'
 
 /** Each language the toolkit speaks, named in itself, so a person finds their own whatever the page speaks now. */
 const LANGUAGE_NAMES: Record<SigridLanguage, string> = {
@@ -194,7 +198,7 @@ function effectiveRadii(shape: ThemeShape, radii: ThemeRadii | null): ThemeRadii
   return { sm, md, lg, xl: lg }
 }
 
-type LookTab = 'colour' | 'layout' | 'system'
+type LookTab = 'colour' | 'layout' | 'feel'
 
 function LookField({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -261,6 +265,9 @@ export type LookPanelProps = {
   onPace: (pace: number) => void
   motionSettings: MotionSettings
   onMotionSettings: (settings: MotionSettings) => void
+  sound: KeptSound
+  onSound: (next: Partial<KeptSound>) => void
+  soundSamples?: InteractionSoundSamples
   boxedKeys: boolean
   onBoxedKeys: (next: boolean) => void
   strongControls: boolean
@@ -275,8 +282,6 @@ export type LookPanelProps = {
   onGlass: (next: boolean) => void
   language: SigridLanguage
   onLanguage: (language: SigridLanguage) => void
-  canReset: boolean
-  onReset: () => void
 }
 
 type ColourTabProps = Pick<
@@ -549,7 +554,7 @@ function ColourLookTab({
                     aria-checked={selected}
                     tabIndex={selected ? 0 : -1}
                     onClick={() => onTone(presetTone(preset))}
-                    className={`${CARD_BASE} gap-1.5 p-2 ${selected ? CARD_SELECTED : CARD_IDLE}`}
+                    className={`${CARD_BASE} gap-1.5 px-1.5 py-2 ${selected ? CARD_SELECTED : CARD_IDLE}`}
                   >
                     <span
                       aria-hidden="true"
@@ -563,7 +568,10 @@ function ColourLookTab({
                       </span>
                       <span className="h-3 w-4 rounded-sm bg-primary" />
                     </span>
-                    <span className="truncate text-xs font-medium text-ink">{TONE_META[preset].label}</span>
+                    <span className="flex w-full items-center justify-between gap-0.5">
+                      <span className="truncate text-2xs font-medium text-ink">{TONE_META[preset].label}</span>
+                      {selected ? <Icon name="check" className="size-3 shrink-0 text-accent" /> : null}
+                    </span>
                   </button>
                 )
               })}
@@ -611,6 +619,18 @@ type LayoutTabProps = Pick<
   | 'radii'
   | 'onRadii'
   | 'animated'
+  | 'boxedKeys'
+  | 'onBoxedKeys'
+  | 'strongControls'
+  | 'onStrongControls'
+  | 'boldTabs'
+  | 'onBoldTabs'
+  | 'tallStrip'
+  | 'onTallStrip'
+  | 'systemFont'
+  | 'onSystemFont'
+  | 'glass'
+  | 'onGlass'
 > & {
   activeDef: ThemeDef
   displayedBaseColor: string
@@ -631,6 +651,18 @@ function LayoutLookTab({
   radii,
   onRadii,
   animated,
+  boxedKeys,
+  onBoxedKeys,
+  strongControls,
+  onStrongControls,
+  boldTabs,
+  onBoldTabs,
+  tallStrip,
+  onTallStrip,
+  systemFont,
+  onSystemFont,
+  glass,
+  onGlass,
   activeDef,
   displayedBaseColor,
 }: LayoutTabProps) {
@@ -642,6 +674,7 @@ function LayoutLookTab({
   const currentRadii = effectiveRadii(shape, radii)
   const pillButtons = currentRadii.button === 9999
   const pillChips = currentRadii.chip === 9999
+  const tweaksCount = [boxedKeys, strongControls, boldTabs, tallStrip, systemFont, !glass].filter(Boolean).length
 
   const sidebarVars = React.useMemo(() => {
     const varsFor = (kind: SidebarKind): React.CSSProperties =>
@@ -738,10 +771,10 @@ function LayoutLookTab({
                 aria-checked={selected}
                 tabIndex={selected ? 0 : -1}
                 onClick={() => isDensityId(d.id) && onDensity(d.id)}
-                className={`${CARD_BASE} items-center gap-1.5 p-2 text-center ${selected ? CARD_SELECTED : CARD_IDLE}`}
+                className={`${CARD_BASE} items-center gap-1.5 px-1.5 py-2 text-center ${selected ? CARD_SELECTED : CARD_IDLE}`}
               >
                 <DensityGlyph density={d.id} />
-                <span className="truncate text-xs font-medium text-ink">{d.label}</span>
+                <span className="truncate text-2xs font-medium text-ink">{d.label}</span>
               </button>
             )
           })}
@@ -817,163 +850,9 @@ function LayoutLookTab({
             ) : null}
           </div>
         </Disclosure>
-      </div>
-    </>
-  )
-}
-
-type SystemTabProps = Pick<
-  LookPanelProps,
-  | 'animated'
-  | 'onAnimated'
-  | 'ease'
-  | 'onEase'
-  | 'pace'
-  | 'onPace'
-  | 'motionSettings'
-  | 'onMotionSettings'
-  | 'boxedKeys'
-  | 'onBoxedKeys'
-  | 'strongControls'
-  | 'onStrongControls'
-  | 'boldTabs'
-  | 'onBoldTabs'
-  | 'tallStrip'
-  | 'onTallStrip'
-  | 'systemFont'
-  | 'onSystemFont'
-  | 'glass'
-  | 'onGlass'
-  | 'language'
-  | 'onLanguage'
->
-
-function SystemLookTab({
-  animated,
-  onAnimated,
-  ease,
-  onEase,
-  pace,
-  onPace,
-  motionSettings,
-  onMotionSettings,
-  boxedKeys,
-  onBoxedKeys,
-  strongControls,
-  onStrongControls,
-  boldTabs,
-  onBoldTabs,
-  tallStrip,
-  onTallStrip,
-  systemFont,
-  onSystemFont,
-  glass,
-  onGlass,
-  language,
-  onLanguage,
-}: SystemTabProps) {
-  const animationsId = React.useId()
-  const words = useWords()
-  const advancedCount = [boxedKeys, strongControls, boldTabs, tallStrip, systemFont, glass].filter(Boolean).length
-  const activePresetName = words.motionChoice.presets[motionSettings.preset]?.name ?? MOTION_PRESETS[motionSettings.preset].label
-  const motionPresetSummary = words.motionChoice.presets[motionSettings.preset]?.note ?? MOTION_PRESETS[motionSettings.preset].label
-  const expectedEase = presetEase(motionSettings.preset)
-  const motionCustomCount =
-    Object.keys(motionSettings.effects ?? {}).length +
-    motionSettings.off.length +
-    motionSettings.on.length +
-    Object.keys(motionSettings.speed).length +
-    (ease !== expectedEase ? 1 : 0) +
-    (pace !== 1 ? 1 : 0)
-
-  return (
-    <>
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-3">
-          <label htmlFor={animationsId} className="cursor-pointer text-xs font-medium text-ink-soft">
-            Animations
-          </label>
-          <Switch id={animationsId} checked={animated} onCheckedChange={onAnimated} animated={animated} />
-        </div>
-
-        {animated ? (
-          <>
-            <div className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium text-ink-soft">Motion style</span>
-              <ToggleGroup
-                aria-label="Motion style"
-                value={motionSettings.preset}
-                onValueChange={(v) => {
-                  if (isMotionPreset(v)) {
-                    const nextPreset = v as MotionPresetName
-                    onMotionSettings({ ...motionSettings, preset: nextPreset, effects: {} })
-                    onEase(presetEase(nextPreset))
-                  }
-                }}
-                animated={animated}
-                className="flex w-full *:min-w-0 *:flex-1"
-              >
-                {MOTION_PRESET_NAMES.map((preset) => (
-                  <ToggleGroupItem key={preset} value={preset}>
-                    {words.motionChoice.presets[preset]?.name ?? MOTION_PRESETS[preset].label}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-              <p className="text-2xs text-ink-mute">{motionPresetSummary}</p>
-            </div>
-
-            <EaseCurveChoice
-              label={words.motionChoice.ease.label}
-              value={ease}
-              pace={pace}
-              animated={animated}
-              defaultValue={expectedEase}
-              defaultSource={activePresetName}
-              onValueChange={onEase}
-            />
-          </>
-        ) : null}
-
         <Disclosure
-          label="Fine-tune motion"
-          summary={motionCustomCount > 0 ? `${motionCustomCount} custom` : undefined}
-          animated={animated}
-        >
-          <MotionChoice
-            value={{ enabled: animated, settings: motionSettings, ease, pace }}
-            onChange={(next: Partial<KeptMotion>) => {
-              if (next.enabled !== undefined) onAnimated(next.enabled)
-              if (next.settings !== undefined) onMotionSettings(next.settings)
-              if (next.ease !== undefined) onEase(next.ease)
-              if (next.pace !== undefined) onPace(next.pace)
-            }}
-          />
-        </Disclosure>
-      </div>
-
-      <div className="border-t border-(--line-subtle) pt-4">
-        <LookField label="Language">
-          <ToggleGroup
-            aria-label="Language"
-            value={language}
-            onValueChange={onLanguage}
-            animated={animated}
-            className="flex w-full *:min-w-0 *:flex-1"
-          >
-            {Object.entries(LANGUAGE_NAMES).map(([id, name]) => (
-              <ToggleGroupItem key={id} value={id}>
-                {name}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </LookField>
-      </div>
-
-      <div className="border-t border-(--line-subtle) pt-4">
-        <Disclosure
-          label="Advanced"
-          summary={advancedCount > 0 ? `${advancedCount} active` : undefined}
-          defaultOpen={advancedCount > 0}
+          label="Surface tweaks"
+          summary={tweaksCount > 0 ? `${tweaksCount} active` : undefined}
           animated={animated}
         >
           <div className="flex flex-col gap-3">
@@ -1002,6 +881,170 @@ function SystemLookTab({
   )
 }
 
+type FeelTabProps = Pick<
+  LookPanelProps,
+  | 'animated'
+  | 'onAnimated'
+  | 'ease'
+  | 'onEase'
+  | 'pace'
+  | 'onPace'
+  | 'motionSettings'
+  | 'onMotionSettings'
+  | 'sound'
+  | 'onSound'
+  | 'soundSamples'
+  | 'language'
+  | 'onLanguage'
+>
+
+const MOTION_LEVELS: readonly ('off' | MotionPresetName)[] = ['off', 'quiet', 'calm', 'premium']
+
+function FeelLookTab({
+  animated,
+  onAnimated,
+  ease,
+  onEase,
+  pace,
+  onPace,
+  motionSettings,
+  onMotionSettings,
+  sound,
+  onSound,
+  soundSamples,
+  language,
+  onLanguage,
+}: FeelTabProps) {
+  const words = useWords()
+  const activeLevel: 'off' | MotionPresetName = animated ? motionSettings.preset : 'off'
+  const activePresetName = words.motionChoice.presets[motionSettings.preset]?.name ?? MOTION_PRESETS[motionSettings.preset].label
+  const expectedEase = presetEase(motionSettings.preset)
+  const minimal = MOTION_PRESETS[motionSettings.preset].onlyEssential
+  const levelSummary = animated
+    ? (words.motionChoice.presets[motionSettings.preset]?.note ?? MOTION_PRESETS[motionSettings.preset].hint)
+    : 'No animations. Instant state changes.'
+  const fineTuneCount = Object.keys(motionSettings.effects ?? {}).length + (pace !== 1 ? 1 : 0)
+
+  const selectLevel = (next: string) => {
+    if (next === 'off') {
+      onAnimated(false)
+      return
+    }
+    if (!isMotionPreset(next)) return
+    const nextPreset = next as MotionPresetName
+    if (!animated) onAnimated(true)
+    onMotionSettings({ ...motionSettings, preset: nextPreset, effects: {} })
+    onEase(presetEase(nextPreset))
+  }
+
+  const toggleEffect = (effect: MotionEffect, on: boolean) => {
+    onMotionSettings({
+      ...motionSettings,
+      effects: { ...motionSettings.effects, [effect]: on },
+    })
+  }
+
+  return (
+    <>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1.5">
+          <span className="text-xs font-medium text-ink-soft">Motion</span>
+          <ToggleGroup
+            aria-label="Motion level"
+            value={activeLevel}
+            onValueChange={selectLevel}
+            animated={animated}
+            className="flex w-full *:min-w-0 *:flex-1 *:px-1.5"
+          >
+            {MOTION_LEVELS.map((level) => (
+              <ToggleGroupItem key={level} value={level}>
+                {level === 'off' ? 'Off' : (words.motionChoice.presets[level]?.name ?? MOTION_PRESETS[level].label)}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+          <p className="text-2xs text-ink-mute">{levelSummary}</p>
+        </div>
+
+        {animated ? (
+          <>
+            <EaseCurveChoice
+              label={words.motionChoice.ease.label}
+              value={ease}
+              pace={pace}
+              animated={animated}
+              defaultValue={expectedEase}
+              defaultSource={activePresetName}
+              onValueChange={onEase}
+            />
+
+            <Disclosure
+              label="Speed & behaviours"
+              summary={fineTuneCount > 0 ? `${fineTuneCount} custom` : undefined}
+              animated={animated}
+            >
+              <div className="flex flex-col gap-3">
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-ink-soft">{words.motionChoice.pace.label}</span>
+                    <span className="font-mono text-2xs text-ink-mute tabular-nums">×{pace}</span>
+                  </div>
+                  <Slider
+                    aria-label={words.motionChoice.pace.label}
+                    value={pace}
+                    min={MOTION_PACE.min}
+                    max={MOTION_PACE.max}
+                    step={0.25}
+                    onValueChange={onPace}
+                  />
+                </div>
+
+                <div className="flex flex-col gap-2.5 border-t border-(--line-subtle) pt-3">
+                  {MOTION_EFFECTS.map((effect) => (
+                    <Switch
+                      key={effect}
+                      checked={!minimal && effectPlays(effect, motionSettings)}
+                      disabled={minimal}
+                      onCheckedChange={(on) => toggleEffect(effect, on)}
+                      animated={animated}
+                    >
+                      {words.motionChoice.effects.items[effect].name}
+                    </Switch>
+                  ))}
+                  {minimal ? (
+                    <p className="text-2xs text-ink-mute">{words.motionChoice.advanced.quiet}</p>
+                  ) : null}
+                </div>
+              </div>
+            </Disclosure>
+          </>
+        ) : null}
+      </div>
+
+      <div className="flex flex-col gap-3 border-t border-(--line-subtle) pt-4">
+        <SoundSettings value={sound} onChange={onSound} samples={soundSamples} />
+      </div>
+
+      <div className="border-t border-(--line-subtle) pt-4">
+        <LookField label="Toolkit language (WordsProvider)">
+          <ToggleGroup
+            aria-label="Language"
+            value={language}
+            onValueChange={onLanguage}
+            animated={animated}
+            className="flex w-full *:min-w-0 *:flex-1"
+          >
+            {Object.entries(LANGUAGE_NAMES).map(([id, name]) => (
+              <ToggleGroupItem key={id} value={id}>
+                {name}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </LookField>
+      </div>
+    </>
+  )
+}
+
 export function LookPanel(props: LookPanelProps) {
   const {
     themes,
@@ -1016,8 +1059,6 @@ export function LookPanel(props: LookPanelProps) {
     sidebar,
     ground,
     animated,
-    canReset,
-    onReset,
   } = props
   const [tab, setTab] = React.useState<LookTab>('colour')
   const ownSpot = isAccentColor(spot)
@@ -1036,47 +1077,36 @@ export function LookPanel(props: LookPanelProps) {
   const displayedSpotColor = theme === yoursId ? (ownSpot ? spot : (autoSpot ?? color)) : (activeVars['--color-spot'] ?? autoSpot ?? color)
 
   return (
-    <div className="flex flex-col gap-4">
-      <Tabs<LookTab> value={tab} onValueChange={setTab} animated={animated} className="gap-4">
-        <TabsList
-          aria-label="Look sections"
-          className="w-full border-b border-(--line-subtle) pb-3 *:min-w-0 *:flex-1 *:justify-center *:px-2"
-        >
-          <TabsTrigger value="colour">Colour</TabsTrigger>
-          <TabsTrigger value="layout">Layout</TabsTrigger>
-          <TabsTrigger value="system">System</TabsTrigger>
-        </TabsList>
+    <Tabs<LookTab> value={tab} onValueChange={setTab} animated={animated} className="gap-4">
+      <TabsList
+        aria-label="Look sections"
+        className="w-full border-b border-(--line-subtle) pb-3 *:min-w-0 *:flex-1 *:justify-center *:px-2"
+      >
+        <TabsTrigger value="colour">Colour</TabsTrigger>
+        <TabsTrigger value="layout">Layout</TabsTrigger>
+        <TabsTrigger value="feel">Feel</TabsTrigger>
+      </TabsList>
 
-        <TabsContent value="colour" className="flex flex-col gap-4">
-          {tab === 'colour' ? (
-            <ColourLookTab
-              {...props}
-              activeDef={activeDef}
-              displayedBaseColor={displayedBaseColor}
-              displayedSpotColor={displayedSpotColor}
-            />
-          ) : null}
-        </TabsContent>
+      <TabsContent value="colour" className="flex flex-col gap-4">
+        {tab === 'colour' ? (
+          <ColourLookTab
+            {...props}
+            activeDef={activeDef}
+            displayedBaseColor={displayedBaseColor}
+            displayedSpotColor={displayedSpotColor}
+          />
+        ) : null}
+      </TabsContent>
 
-        <TabsContent value="layout" className="flex flex-col gap-5">
-          {tab === 'layout' ? (
-            <LayoutLookTab {...props} activeDef={activeDef} displayedBaseColor={displayedBaseColor} />
-          ) : null}
-        </TabsContent>
+      <TabsContent value="layout" className="flex flex-col gap-5">
+        {tab === 'layout' ? (
+          <LayoutLookTab {...props} activeDef={activeDef} displayedBaseColor={displayedBaseColor} />
+        ) : null}
+      </TabsContent>
 
-        <TabsContent value="system" className="flex flex-col gap-5">
-          {tab === 'system' ? <SystemLookTab {...props} /> : null}
-        </TabsContent>
-      </Tabs>
-
-      {canReset ? (
-        <div className="border-t border-(--line-subtle) pt-3">
-          <Button variant="outline" size="sm" onClick={onReset} className="w-full">
-            <Icon name="refresh" />
-            Reset look to defaults
-          </Button>
-        </div>
-      ) : null}
-    </div>
+      <TabsContent value="feel" className="flex flex-col gap-5">
+        {tab === 'feel' ? <FeelLookTab {...props} /> : null}
+      </TabsContent>
+    </Tabs>
   )
 }

@@ -1,11 +1,8 @@
-// The «For agents» view of the showcase: how to use Sigrid with a coding agent or a harness (Claude Code, Codex,
-// Cursor, any agent that reads AGENTS.md), from an empty folder to a checked app. It says in steps what AGENTS.md and
-// the README's «For coding agents» say; every command is drawn with a button that copies it, and the version in the
-// commands is the one this showcase was built from (package.json), never a copy. When one of those files changes,
-// change it here too.
+// The «For agents» view of the showcase: focused tabs + single-choice agent selector so developers only see the
+// exact install commands and prompts for their own harness instead of 12 stacked snippets.
 import * as React from 'react'
 import pkg from '../package.json'
-import { Card, Column, Text } from '../src/primitives'
+import { Card, Column, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem } from '../src/primitives'
 import { CopyButton } from '../src/components'
 import { Code, Page, Section, See } from './parts'
 
@@ -44,10 +41,10 @@ cd my-app
 npm install
 npm run dev`
 
-const PLUGIN = `/plugin marketplace add acaprino/sigrid
+const PLUGIN_CLAUDE = `/plugin marketplace add acaprino/sigrid
 /plugin install sigrid@sigrid`
 
-const SETTINGS = `{
+const SETTINGS_CLAUDE = `{
   "extraKnownMarketplaces": { "sigrid": { "source": { "source": "github", "repo": "acaprino/sigrid" } } },
   "enabledPlugins": { "sigrid@sigrid": true }
 }`
@@ -62,7 +59,7 @@ codex plugin add sigrid@sigrid`
 const PLUGIN_OPENCODE = `opencode plugin add 'github:acaprino/sigrid#v${pkg.version}::path:plugins/sigrid'`
 
 const ONE_LINE = `For any interface work read node_modules/@acaprino/sigrid/AGENTS.md first and follow it.
-After a change run npx --no sigrid-check, then npx --no sigrid-look on the pages you changed.`
+After a change run npx --no sigrid-audit (and npx --no sigrid-look on the pages you changed).`
 
 const EXISTING = `npm i ${TARBALL}`
 
@@ -78,8 +75,9 @@ When the context changes, identify what the person follows and keep that referen
 Look every component up with npx --no sigrid-catalog before using it, write no class of your own,
 and run npm run check and npm run look before you report.`
 
-const CHECKS = `npm run check     # sigrid-check: the sources against the rules
-npm run look      # sigrid-look: starts the app, opens each page at 390px and 1440px, in light and in dark`
+const CHECKS = `npx --no sigrid-audit     # unified audit: tokens, OKLCH theme contrast, scale/RTL, ADHD flow rules (+ optional --url for browser)
+npm run check             # sigrid-check: the sources against DESIGN.md
+npm run look              # sigrid-look: starts the app, opens each page at 390px and 1440px, in light and in dark`
 
 const LOOKUP = `npx --no sigrid-catalog Button            # a component: its entry, its props, its comment
 npx --no sigrid-catalog applyKeptScheme   # a function or a hook: how it is called
@@ -97,10 +95,11 @@ const READS: readonly (readonly [string, React.ReactNode])[] = [
 ]
 
 const SKILLS: readonly (readonly [string, React.ReactNode])[] = [
-  ['sigrid', 'Build or change a screen: what to read, what to write, what never to write.'],
+  ['sigrid', 'Build or change a screen: components, layout, OKLCH theming, and the 5 ADHD-first flow principles.'],
   ['sigrid-new-app', 'Start an app, a prototype or a mockup from an empty folder.'],
-  ['sigrid-theme', 'The colour system, light and dark, corners, density, typography, motion, sounds, words.'],
-  ['sigrid-review', 'Run the two checks, fix what they find, and review a screen against the rules.'],
+  ['sigrid-theme', 'OKLCH single-seed colours, harmonies, light and dark, corners, density, typography, sensory profile, words.'],
+  ['sigrid-review', 'Run the checks, fix what they find, and review a screen against Sigrid’s design laws.'],
+  ['sigrid-audit', 'Run the unified adherence scorecard across R1–R14, OKLCH theme contrast, scale/RTL hygiene, and ADHD flow principles.'],
 ]
 
 const LOOK: readonly (readonly [string, React.ReactNode])[] = [
@@ -112,50 +111,170 @@ const LOOK: readonly (readonly [string, React.ReactNode])[] = [
   ['Sound', <>Off until the person turns it on: <Code>useKeptSound</Code>, <Code>InteractionSound</Code>, <Code>SoundSettings</Code>. Sounds answer what a command does; none is played by hand.</>],
 ]
 
-export function AgentsView() {
+type AgentsTab = 'start' | 'cli' | 'reference'
+type Harness = 'claude' | 'antigravity' | 'codex' | 'opencode' | 'other'
+
+function agentsTabForHash(hash: string): AgentsTab {
+  if (hash === 'agents-lookup' || hash === 'agents-checks') return 'cli'
+  if (hash === 'agents-others' || hash === 'agents-look') return 'reference'
+  return 'start'
+}
+
+export function AgentsView({ activeHash = '' }: { activeHash?: string }) {
+  const [tab, setTab] = React.useState<AgentsTab>(() => agentsTabForHash(activeHash))
+  const [mode, setMode] = React.useState<'new' | 'existing'>(() => (activeHash === 'agents-existing' ? 'existing' : 'new'))
+  const [harness, setHarness] = React.useState<Harness>('claude')
+
+  React.useEffect(() => {
+    if (activeHash) {
+      setTab(agentsTabForHash(activeHash))
+      if (activeHash === 'agents-existing') setMode('existing')
+      if (activeHash === 'agents-start') setMode('new')
+    }
+  }, [activeHash])
+
   return (
-    <Page title="For agents" lead={<>Sigrid is made to be used by a coding agent. Everything the agent needs comes inside the package, at the version the app has installed: nothing is fetched from a site, and no server has to run. These are the steps for Claude Code, for Codex, Cursor and any agent that reads <Code>AGENTS.md</Code>, and for a harness of your own.</>}>
-      <Section id="agents-start" icon="plus" title="Start from nothing" note="One command writes a whole app: the look in one file, the frame, the commands and their palette, light and dark, motion and sound as the person's choice, Undo, and the two checks set up. It also writes an `AGENTS.md` and a `CLAUDE.md`, so whichever agent opens the folder is sent to the toolkit's instructions with nothing installed.">
-        <div className="max-w-3xl"><Column gap="md">
-          <Snippet label="A new app" text={NEW_APP} />
-          <Snippet label="The prompt to give the agent" text={PROMPT_NEW} />
-          <Text as="p" variant="soft">To lay the screens out by hand first, use the <a className="text-accent underline" href="builder.html" target="_blank" rel="noreferrer">app editor</a> and export: the export is the same project, with the same instructions and checks inside.</Text>
-        </Column></div>
-      </Section>
-      <Section id="agents-existing" icon="package" title="In an app that exists" note="Install the package of a release, then tell the agent where the instructions are. The plugin works with Claude Code, Antigravity, Codex and OpenCode; with any other agent, two lines in the app's own `AGENTS.md` do.">
-        <div className="max-w-3xl"><Column gap="md">
-          <Snippet label="Install the toolkit" text={EXISTING} />
-          <Snippet label="AGENTS.md or CLAUDE.md of the app" text={ONE_LINE} />
-          <Snippet label="The prompt for a new screen" text={PROMPT_SCREEN} />
-        </Column></div>
-      </Section>
-      <Section id="agents-claude" icon="ai" title="Agent plugin (Claude Code, Antigravity, Codex, OpenCode)" note="One plugin brings four short skills. Each one sends the agent to the toolkit's own files at the version installed, so a skill never falls behind the code.">
-        <div className="max-w-3xl"><Column gap="md">
-          <Snippet label="Claude Code" text={PLUGIN} />
-          <Snippet label=".claude/settings.json of the app" text={SETTINGS} />
-          <Snippet label="Antigravity" text={PLUGIN_AGY} />
-          <Snippet label="Codex" text={PLUGIN_CODEX} />
-          <Snippet label="OpenCode" text={PLUGIN_OPENCODE} />
-          <Terms items={SKILLS} />
-        </Column></div>
-      </Section>
-      <Section id="agents-others" icon="terminal" title="Cursor and other agents" note="No plugin is needed. An agent that reads `AGENTS.md` at the root of the project finds the two lines above, or the file `sigrid-new` wrote, and follows them to `node_modules/@acaprino/sigrid/AGENTS.md`. A harness of your own puts the same two lines in its system prompt, and can read `llms.txt` for the index.">
-        <Terms items={READS} />
-      </Section>
-      <Section id="agents-lookup" icon="search" title="Look up, never guess" note="The catalogue is written from the source at every build. An agent asks it for a name before it writes one: a prop that is not there does not exist.">
-        <div className="max-w-3xl"><Snippet label="In the app's folder" text={LOOKUP} /></div>
-        <Text as="p" variant="soft">Search by meaning in English or Italian. Use the <See view="icons">SigridIcons navigator</See> to preview the same results.</Text>
-      </Section>
-      <Section id="agents-look" icon="appearance" title="The look is set by functions" note="An app writes no class, no style and no stylesheet. Its colours, type, spacing, motion and sounds come from one constant in `src/look.ts`, given to functions of the toolkit in the entry file.">
-        <Terms items={LOOK} />
-        <Text as="p" variant="soft">The live versions are in <See view="foundations">Foundations</See>.</Text>
-      </Section>
-      <Section id="agents-checks" icon="check" title="The agent checks its own work" note="Two commands end with an exit code, so an agent runs them and corrects itself. The first reads the sources; the second opens the pages in a browser the machine already has and measures what was drawn: text sizes and weights, spaces, corners, contrast, the room a finger has, a part that leaves the window, two solid buttons in a region.">
-        <div className="max-w-3xl"><Column gap="md">
-          <Snippet label="After every change" text={CHECKS} />
-          <Text as="p" variant="soft">What no command sees is still looked at: the states of a control, the accent where it does not belong, the hierarchy of the screen. The rules are in <See view="guidelines">Guidelines</See>.</Text>
-        </Column></div>
-      </Section>
+    <Page
+      title="For agents"
+      lead={<>Everything a coding agent needs ships inside the package at the installed version — pick your starting point and harness below.</>}
+    >
+      <Tabs<AgentsTab> value={tab} onValueChange={setTab} className="gap-6">
+        <TabsList
+          aria-label="Agent guide sections"
+          className="w-full flex-nowrap overflow-x-auto border-b border-line pb-2 [scrollbar-width:none]"
+        >
+          <TabsTrigger value="start" className="shrink-0 whitespace-nowrap">Quick start</TabsTrigger>
+          <TabsTrigger value="cli" className="shrink-0 whitespace-nowrap">CLI &amp; checks</TabsTrigger>
+          <TabsTrigger value="reference" className="shrink-0 whitespace-nowrap">Package &amp; look API</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="start" className="space-y-4">
+          {tab === 'start' ? (
+            <>
+              <Section
+                id={mode === 'new' ? 'agents-start' : 'agents-existing'}
+                icon={mode === 'new' ? 'plus' : 'package'}
+                title="1. Choose your starting point"
+                note="Pick whether you are scaffolding a new project or adding Sigrid to an existing app."
+              >
+                <div className="max-w-3xl">
+                  <Column gap="md">
+                    <ToggleGroup
+                      aria-label="Project starting point"
+                      value={mode}
+                      onValueChange={(value) => { if (value === 'new' || value === 'existing') setMode(value) }}
+                    >
+                      <ToggleGroupItem value="new">New app</ToggleGroupItem>
+                      <ToggleGroupItem value="existing">Existing app</ToggleGroupItem>
+                    </ToggleGroup>
+
+                    {mode === 'new' ? (
+                      <>
+                        <Snippet label="Scaffold a wired starter" text={NEW_APP} />
+                        <Snippet label="Copy-ready prompt for your agent" text={PROMPT_NEW} />
+                        <Text as="p" variant="soft">
+                          Prefer laying out screens visually first? Use the <a className="text-accent underline" href="builder.html" target="_blank" rel="noreferrer">app editor</a> and export — it produces the same wired project.
+                        </Text>
+                      </>
+                    ) : (
+                      <>
+                        <Snippet label="Install the release package" text={EXISTING} />
+                        <Snippet label="Add two lines to AGENTS.md or CLAUDE.md" text={ONE_LINE} />
+                        <Snippet label="Copy-ready prompt for a new screen" text={PROMPT_SCREEN} />
+                      </>
+                    )}
+                  </Column>
+                </div>
+              </Section>
+
+              <Section
+                id="agents-claude"
+                icon="ai"
+                title="2. Connect your agent harness"
+                note="Pick your agent to see only the install command you need. The plugin bundles five version-matched skills."
+              >
+                <div className="max-w-3xl">
+                  <Column gap="md">
+                    <ToggleGroup
+                      aria-label="Agent harness"
+                      value={harness}
+                      onValueChange={(value) => {
+                        if (value === 'claude' || value === 'antigravity' || value === 'codex' || value === 'opencode' || value === 'other') {
+                          setHarness(value)
+                        }
+                      }}
+                      className="flex-wrap"
+                    >
+                      <ToggleGroupItem value="claude">Claude Code</ToggleGroupItem>
+                      <ToggleGroupItem value="antigravity">Antigravity</ToggleGroupItem>
+                      <ToggleGroupItem value="codex">Codex</ToggleGroupItem>
+                      <ToggleGroupItem value="opencode">OpenCode</ToggleGroupItem>
+                      <ToggleGroupItem value="other">Cursor / Other</ToggleGroupItem>
+                    </ToggleGroup>
+
+                    {harness === 'claude' ? (
+                      <>
+                        <Snippet label="Claude Code plugin install" text={PLUGIN_CLAUDE} />
+                        <Snippet label="Optional: auto-enable in .claude/settings.json" text={SETTINGS_CLAUDE} />
+                      </>
+                    ) : harness === 'antigravity' ? (
+                      <Snippet label="Antigravity plugin install" text={PLUGIN_AGY} />
+                    ) : harness === 'codex' ? (
+                      <Snippet label="Codex plugin install" text={PLUGIN_CODEX} />
+                    ) : harness === 'opencode' ? (
+                      <Snippet label="OpenCode plugin install" text={PLUGIN_OPENCODE} />
+                    ) : (
+                      <Snippet label="Add to AGENTS.md or system prompt" text={ONE_LINE} />
+                    )}
+                  </Column>
+                </div>
+              </Section>
+            </>
+          ) : null}
+        </TabsContent>
+
+        <TabsContent value="cli" className="space-y-4">
+          {tab === 'cli' ? (
+            <>
+              <Section id="agents-lookup" icon="search" title="Look up, never guess" note="The catalogue is generated from source at every build. Ask it before writing a component name, prop, or icon.">
+                <div className="max-w-3xl">
+                  <Column gap="md">
+                    <Snippet label="In the app's folder" text={LOOKUP} />
+                    <Text as="p" variant="soft">Search icons by meaning in English or Italian, or browse them visually in the <See view="icons">Icons navigator</See>.</Text>
+                  </Column>
+                </div>
+              </Section>
+              <Section id="agents-checks" icon="check" title="The agent checks its own work" note="Three commands return an exit code so an agent verifies and repairs its own output.">
+                <div className="max-w-3xl">
+                  <Column gap="md">
+                    <Snippet label="After every change" text={CHECKS} />
+                    <Text as="p" variant="soft">
+                      Still verify by eye: states, continuity across views, hierarchy, and the five flows in <See view="adhd-flows">ADHD in practice</See>, <See view="foundations" id="colors-generator">Colors generator</See>, and <See view="guidelines">Guidelines</See>.
+                    </Text>
+                  </Column>
+                </div>
+              </Section>
+            </>
+          ) : null}
+        </TabsContent>
+
+        <TabsContent value="reference" className="space-y-4">
+          {tab === 'reference' ? (
+            <>
+              <Section id="agents-others" icon="terminal" title="Bundled agent files & skills" note="Every file ships inside `node_modules/@acaprino/sigrid` with no remote fetch required.">
+                <Column gap="lg">
+                  <Terms items={SKILLS} />
+                  <Terms items={READS} />
+                </Column>
+              </Section>
+              <Section id="agents-look" icon="appearance" title="The look is set by functions" note="An app writes no class, no style, and no stylesheet. Its theme, type, density, motion, and sound come from one `src/look.ts` file.">
+                <Terms items={LOOK} />
+                <Text as="p" variant="soft">Explore the live controls in <See view="foundations">Foundations</See>.</Text>
+              </Section>
+            </>
+          ) : null}
+        </TabsContent>
+      </Tabs>
     </Page>
   )
 }

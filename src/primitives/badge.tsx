@@ -53,7 +53,7 @@ const TONE: Record<BadgeTone, string> = {
 
 /** The 6px dot before the word of a toned badge, in the tone's colour: drawn by the badge itself, so it is there with `asChild` too. */
 /** The fill and its text for a badge with a colour of its own: the accent's tokens, which the part reads from that colour. */
-const OWN = "bg-primary text-primary-foreground"
+const OWN = "bg-primary text-primary-foreground shadow-(--primary-edge)"
 
 const TONE_DOT = "before:size-1.5 before:shrink-0 before:rounded-full before:bg-current before:content-['']"
 
@@ -75,7 +75,7 @@ function Badge({
      */
     tone?: BadgeTone | undefined
     /**
-     * A colour of its own for the fill, in place of the variant's and the tone's: a tint of the toolkit's colour system by its name (`red`, `amber`, `blue`…, `HUE_NAMES`) or by its colour of the palette (`COLORS`), drawn in its Vivid scale, or any other `#rrggbb`, drawn as given; the text on it is black or white, whichever reads.
+     * A colour of its own for the fill, in place of the variant's and the tone's: a tint of the toolkit's colour system by its name (`red`, `amber`, `blue`…, `HUE_NAMES`) or by its colour of the palette (`COLORS`), following the active theme tone (`calm`/`balanced`/`vivid`), or any `#rrggbb` solved to WCAG 4.5:1 and APCA 65.
      * Absent, or not a colour: the variant, or the tone.
      */
     color?: string | undefined

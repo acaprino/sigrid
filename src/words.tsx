@@ -1596,6 +1596,7 @@ export const DEFAULT_WORDS: Words = {
     label: 'Motion',
     hint: 'How the interface responds to gestures and visible changes. Your system’s reduced-motion preference takes priority.',
     enabled: { name: 'Animations', note: 'Show transitions when you act or when visible data changes.' },
+    sharedLabel: 'Presets, easing and pace',
     presets: {
       premium: { name: 'Rich', note: 'Full transitions up to 340 ms, subtle bounce and staggered lists' },
       calm: { name: 'Calm', note: 'Short and flat, max 190 ms, no bounce' },

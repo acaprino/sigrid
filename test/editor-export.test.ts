@@ -14,6 +14,7 @@ import ts from 'typescript'
 import { expect, test } from 'vitest'
 import { CATALOG, KINDS, type FieldSpec, type Kind, type Region } from '../showcase/editor/catalog'
 import { appSource, exportFiles, zip } from '../showcase/editor/codegen'
+import { ENTRY_NAMES } from '../showcase/editor/entries'
 import { STARTERS, make, readApp, screen, type AppModel, type Node } from '../showcase/editor/model'
 import { root } from './helpers'
 
@@ -131,6 +132,27 @@ test('the source of every app the editor starts from, and of every component, ty
     writeFileSync(join(out, file), text)
   }
   expect(check(files)).toEqual([])
+  // Keep showcase/editor/entries.ts synchronized with every runtime value exported by the core level barrels.
+  const missingEntries: string[] = []
+  const barrelEntries: readonly [string, string][] = [
+    ['@acaprino/sigrid', 'src/index.ts'],
+    ['@acaprino/sigrid/primitives', 'src/primitives.ts'],
+    ['@acaprino/sigrid/components', 'src/components.ts'],
+    ['@acaprino/sigrid/layout', 'src/layout.ts'],
+    ['@acaprino/sigrid/assemblies', 'src/assemblies.ts'],
+  ]
+  for (const [entry, relFile] of barrelEntries) {
+    const listed = new Set(ENTRY_NAMES[entry] ?? [])
+    const sf = ts.createSourceFile(relFile, readFileSync(join(root, relFile), 'utf8'), ts.ScriptTarget.Latest, false)
+    for (const stmt of sf.statements) {
+      if (ts.isExportDeclaration(stmt) && !stmt.isTypeOnly && stmt.exportClause && ts.isNamedExports(stmt.exportClause)) {
+        for (const el of stmt.exportClause.elements) {
+          if (!el.isTypeOnly && !listed.has(el.name.text)) missingEntries.push(`${entry}:${el.name.text}`)
+        }
+      }
+    }
+  }
+  expect(missingEntries).toEqual([])
 }, 120_000)
 
 test('a name with a line break stays inside its comment, and what is not a yes is a no', () => {

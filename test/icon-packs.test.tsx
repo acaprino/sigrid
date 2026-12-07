@@ -1,22 +1,22 @@
-// Multi-icon pack & theme-area contract: `SIGRID_ICONS` is the default; four Sigrid originals (Oni,
-// Neo-Tokyo, Section 9, Intaglio) and five shadcn-aligned sets (Lucide, Tabler, Phosphor, Hugeicons, Remix Icon)
-// are optional packs selected at the app root via `IconProvider`. Every pack maps all 163 semantic `IconName`s and
+// Multi-icon pack & theme-area contract: `NEOTOKYO_ICONS` (Neo-Tokyo) is the built-in default; three other Sigrid
+// originals (Dreamdiver, Section 9, Xiox) and five shadcn-aligned sets (Lucide, Tabler, Phosphor, Hugeicons, Remix Icon)
+// are optional packs selected at the app root via `IconProvider`. Every pack maps all 239 semantic `IconName`s and
 // 18 internal chrome glyphs, preserves `data-glyph` touch/stroke markers and `Button` optical padding (`isGlyph`), and
 // shares the 11-area theme taxonomy and bilingual semantic search (`bin/icon-search.mjs`, `bin/sigrid-catalog.mjs`).
 import { spawnSync } from 'node:child_process'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { createIconIndex, searchIcons } from '../bin/icon-search.mjs'
-import { CHROME_GLYPH_NAMES, IconProvider, SIGRID_ICONS, kindIcon, useIconPack, type IconPack } from '../src/index'
+import { CHROME_GLYPH_NAMES, IconProvider, NEOTOKYO_ICONS, kindIcon, useIconPack, type IconPack } from '../src/index'
+import { DREAMDIVER_ICONS } from '../src/icons-dreamdiver'
 import { HUGEICONS } from '../src/icons-hugeicons'
-import { INTAGLIO_ICONS } from '../src/icons-intaglio'
 import { LUCIDE_ICONS } from '../src/icons-lucide'
-import { NEOTOKYO_ICONS } from '../src/icons-neotokyo'
-import { ONI_ICONS } from '../src/icons-oni'
+import { NEOTOKYO_ICONS as NEOTOKYO_SUBPATH } from '../src/icons-neotokyo'
 import { PHOSPHOR_ICONS } from '../src/icons-phosphor'
 import { REMIX_ICONS } from '../src/icons-remix'
 import { SECTION9_ICONS } from '../src/icons-section9'
 import { TABLER_ICONS } from '../src/icons-tabler'
+import { XIOX_ICONS } from '../src/icons-xiox'
 import { isGlyph } from '../src/internal/glyph'
 import {
   Button, ICON_CATEGORIES, ICON_CATEGORY_META, ICON_CATEGORY_OF, ICON_NAMES, Icon, ProgressRing, Select,
@@ -26,11 +26,10 @@ import { SearchField } from '../src/components'
 import { root, settle } from './helpers'
 
 const ALL_PACKS: readonly { pack: IconPack; glyphAttr: string; sharp?: boolean }[] = [
-  { pack: SIGRID_ICONS, glyphAttr: 'data-glyph=""' },
-  { pack: ONI_ICONS, glyphAttr: 'data-glyph=""', sharp: true },
   { pack: NEOTOKYO_ICONS, glyphAttr: 'data-glyph=""' },
+  { pack: DREAMDIVER_ICONS, glyphAttr: 'data-glyph=""', sharp: true },
   { pack: SECTION9_ICONS, glyphAttr: 'data-glyph=""', sharp: true },
-  { pack: INTAGLIO_ICONS, glyphAttr: 'data-glyph="fill"' },
+  { pack: XIOX_ICONS, glyphAttr: 'data-glyph="fill"' },
   { pack: LUCIDE_ICONS, glyphAttr: 'data-glyph=""' },
   { pack: TABLER_ICONS, glyphAttr: 'data-glyph=""' },
   { pack: HUGEICONS, glyphAttr: 'data-glyph=""' },
@@ -49,7 +48,8 @@ function FileKindSample() {
 }
 
 describe('icon packs, IconProvider and theme-area semantic search', () => {
-  test('all ten official packs map every semantic icon and chrome glyph, switch Icon and preserve Button optical padding', () => {
+  test('all nine official packs map every semantic icon and chrome glyph, switch Icon and preserve Button optical padding', () => {
+    expect(NEOTOKYO_SUBPATH).toBe(NEOTOKYO_ICONS)
     for (const { pack } of ALL_PACKS) {
       expect(Object.keys(pack.icons).sort()).toEqual([...ICON_NAMES].sort())
       expect(Object.keys(pack.chrome).sort()).toEqual([...CHROME_GLYPH_NAMES].sort())
@@ -71,7 +71,7 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
       </>,
     )
 
-    expect(screen.getByRole('status').textContent).toBe('sigrid')
+    expect(screen.getByRole('status').textContent).toBe('neotokyo')
     const defaultBtn = screen.getByRole('button', { name: 'Settings' })
     expect(defaultBtn.getAttribute('data-icon-side')).toBe('start')
     expect(screen.getByRole('button', { name: 'Fallback' }).innerHTML).toContain('data-icon-empty=""')
@@ -92,7 +92,7 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
       expect(btn.getAttribute('data-icon-side')).toBe('start')
       expect(btn.innerHTML, pack.id).toContain(glyphAttr)
       if (sharp) expect(btn.innerHTML, pack.id).toContain('data-glyph-sharp=""')
-      if (pack.id === 'oni') expect(btn.innerHTML, 'oni solid core').toContain('stroke="none"')
+      if (pack.id === 'dreamdiver') expect(btn.innerHTML, 'dreamdiver solid core').toContain('stroke="none"')
       rendered.add(btn.innerHTML)
     }
     // Every official pack renders its own distinct drawing for `settings`.
@@ -110,16 +110,16 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
     )
 
     const { rerender } = render(view)
-    const sigridSelect = screen.getByRole('combobox', { name: 'View' }).innerHTML
-    const sigridSearch = screen.getByRole('searchbox', { name: 'Filter items' }).parentElement!.innerHTML
-    const sigridRing = screen.getByRole('progressbar', { name: 'Upload' }).innerHTML
-    const sigridKind = screen.getByLabelText('file kind').innerHTML
+    const defaultSelect = screen.getByRole('combobox', { name: 'View' }).innerHTML
+    const defaultSearch = screen.getByRole('searchbox', { name: 'Filter items' }).parentElement!.innerHTML
+    const defaultRing = screen.getByRole('progressbar', { name: 'Upload' }).innerHTML
+    const defaultKind = screen.getByLabelText('file kind').innerHTML
 
     for (const { pack, glyphAttr } of ALL_PACKS.slice(1)) {
       rerender(<IconProvider pack={pack}>{view}</IconProvider>)
-      expect(screen.getByRole('searchbox', { name: 'Filter items' }).parentElement!.innerHTML, pack.id).not.toBe(sigridSearch)
-      expect(screen.getByRole('progressbar', { name: 'Upload' }).innerHTML, pack.id).not.toBe(sigridRing)
-      expect(screen.getByLabelText('file kind').innerHTML, pack.id).not.toBe(sigridKind)
+      expect(screen.getByRole('searchbox', { name: 'Filter items' }).parentElement!.innerHTML, pack.id).not.toBe(defaultSearch)
+      expect(screen.getByRole('progressbar', { name: 'Upload' }).innerHTML, pack.id).not.toBe(defaultRing)
+      expect(screen.getByLabelText('file kind').innerHTML, pack.id).not.toBe(defaultKind)
       expect(screen.getByRole('combobox', { name: 'View' }).innerHTML, pack.id).toContain(glyphAttr)
       expect(screen.getByRole('progressbar', { name: 'Upload' }).innerHTML, pack.id).toContain(glyphAttr)
     }
@@ -130,7 +130,7 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
         {view}
       </IconProvider>,
     )
-    expect(screen.getByRole('combobox', { name: 'View' }).innerHTML).not.toBe(sigridSelect)
+    expect(screen.getByRole('combobox', { name: 'View' }).innerHTML).not.toBe(defaultSelect)
   })
 
   test('portaled Select options inherit IconProvider and keep selection behavior', async () => {
@@ -182,7 +182,7 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
     const packsRes = runCatalog(['--packs', '--json'])
     expect(packsRes.status, packsRes.stderr).toBe(0)
     expect(JSON.parse(packsRes.stdout).map((p: { id: string }) => p.id)).toEqual([
-      'sigrid', 'oni', 'neotokyo', 'section9', 'intaglio', 'lucide', 'tabler', 'phosphor', 'hugeicons', 'remix',
+      'neotokyo', 'dreamdiver', 'section9', 'xiox', 'lucide', 'tabler', 'phosphor', 'hugeicons', 'remix',
     ])
 
     const catsRes = runCatalog(['--categories', '--json'])
@@ -194,5 +194,12 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
     const areaSearch = runCatalog(['--search-icons', '--category', 'finance', '--json'])
     expect(areaSearch.status, areaSearch.stderr).toBe(0)
     expect(JSON.parse(areaSearch.stdout).some((entry: { name: string; category?: string }) => entry.name === 'piggyBank' && entry.category === 'finance')).toBe(true)
+    const timeArea = searchIcons(index, '', { kind: 'icon', category: 'time' })
+    expect(timeArea.map((entry) => entry.name)).toEqual(expect.arrayContaining(['calendarDays', 'sunrise', 'calendarRange', 'alarm', 'snooze', 'timer']))
+    expect(searchIcons(index, 'nota adesiva', { kind: 'icon' })[0]?.name).toBe('stickyNote')
+    expect(searchIcons(index, 'progetto', { kind: 'icon' })[0]?.name).toBe('clipboardList')
+    expect(searchIcons(index, 'gatto', { kind: 'icon' })[0]?.name).toBe('cat')
+    expect(searchIcons(index, 'chitarra', { kind: 'icon' })[0]?.name).toBe('guitar')
+    expect(searchIcons(index, 'divano', { kind: 'icon' })[0]?.name).toBe('sofa')
   })
 })

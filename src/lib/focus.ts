@@ -20,20 +20,20 @@ export const FOCUS_RING_INSET = 'outline-hidden focus-visible:outline-solid focu
 export const FOCUS_RING_SWATCH = 'outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-6 focus-visible:outline-ring'
 
 /**
- * Keyboard focus on a field (a text box, a select, a date): a razor-sharp 1px accent outline seated directly on the
- * border paired with a tight 3px translucent halo (`ring-3 ring-ring/25`), replacing heavy double-frames while keeping
- * >= 3:1 edge clarity, borderless soft/quiet field support, and forced-colors Highlight outlines in `theme.css`.
+ * Keyboard focus on a field (a text box, a select, a date): a crisp 2px accent ring seated on the border (R8),
+ * avoiding double frames while keeping >= 3:1 edge clarity, borderless soft/quiet field support, and forced-colors
+ * Highlight outlines in `theme.css`.
  */
-export const FOCUS_FIELD = 'outline-hidden focus-visible:border-ring focus-visible:outline-solid focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-ring focus-visible:ring-3 focus-visible:ring-ring/25'
+export const FOCUS_FIELD = 'outline-hidden focus-visible:border-ring focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-ring'
 
 /** The same for a field made of several parts (labels, formatted text): the ring is on the border of the whole field. */
-export const FOCUS_WITHIN_FIELD = 'outline-hidden focus-within:border-ring focus-within:outline-solid focus-within:outline-1 focus-within:-outline-offset-1 focus-within:outline-ring focus-within:ring-3 focus-within:ring-ring/25'
+export const FOCUS_WITHIN_FIELD = 'outline-hidden focus-within:border-ring focus-within:outline-solid focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-ring'
 
 /**
  * The same for a field whose text box sits among parts of its own (`InputGroup`): the ring is on the border of the
  * whole field while the keyboard focus is in the text, and not while it is on one of its buttons (which has its own).
  */
-export const FOCUS_FIELD_HAS_INPUT = 'outline-hidden has-[input:focus-visible]:border-ring has-[input:focus-visible]:outline-solid has-[input:focus-visible]:outline-1 has-[input:focus-visible]:-outline-offset-1 has-[input:focus-visible]:outline-ring has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-ring/25'
+export const FOCUS_FIELD_HAS_INPUT = 'outline-hidden has-[input:focus-visible]:border-ring has-[input:focus-visible]:outline-solid has-[input:focus-visible]:outline-2 has-[input:focus-visible]:-outline-offset-1 has-[input:focus-visible]:outline-ring'
 
 /** The same for a field whose text box is a `<textarea>` among parts of its own (`PromptInput`). */
-export const FOCUS_FIELD_HAS_TEXTAREA = 'outline-hidden has-[textarea:focus-visible]:border-ring has-[textarea:focus-visible]:outline-solid has-[textarea:focus-visible]:outline-1 has-[textarea:focus-visible]:-outline-offset-1 has-[textarea:focus-visible]:outline-ring has-[textarea:focus-visible]:ring-3 has-[textarea:focus-visible]:ring-ring/25'
+export const FOCUS_FIELD_HAS_TEXTAREA = 'outline-hidden has-[textarea:focus-visible]:border-ring has-[textarea:focus-visible]:outline-solid has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:-outline-offset-1 has-[textarea:focus-visible]:outline-ring'

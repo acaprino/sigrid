@@ -1,17 +1,27 @@
-// The Font System in use across titles, controls, prose and code.
+// The Font System in use across the 7-step UI type scale, titles, controls, icon stroke pairing, prose, and code.
 import { useState } from 'react'
 import { FormField, ItemList, ItemRow, Prose } from '../src/components'
 import { DEFAULT_FONT, applyFont, type FontId } from '../src/index'
 import { NavItem, NavList } from '../src/layout'
-import { Column, Grid, Icon, Input, Section, Text, ToggleGroup, ToggleGroupItem } from '../src/primitives'
+import { Column, Grid, Heading, Icon, Input, Section, Separator, Text, ToggleGroup, ToggleGroupItem } from '../src/primitives'
 import { Section as ShowcaseSection } from './parts'
+
+const SCALE_ROWS = [
+  { label: '24 px · 600', role: 'Page title', prop: 'Heading size="page"', cls: 'text-2xl font-heading text-ink', sample: 'Quarterly design review' },
+  { label: '20 px · 600', role: 'Section title', prop: 'Heading size="section"', cls: 'text-xl font-heading text-ink', sample: 'Color and token roles' },
+  { label: '18 px · 600', role: 'Card title', prop: 'Heading size="card"', cls: 'text-lg font-heading text-ink', sample: 'Workspace preferences' },
+  { label: '16 px · 600', role: 'Small title', prop: 'Heading size="small"', cls: 'text-base font-heading text-ink', sample: 'Release notes' },
+  { label: '14 px · 400', role: 'Body & controls', prop: 'Text', cls: 'text-sm text-ink', sample: 'Readable interface copy steps up to 16 px on touch phones.' },
+  { label: '13 px · 400', role: 'Caption & meta', prop: 'Text variant="caption"', cls: 'text-xs text-ink-soft', sample: 'Updated today · 4 files synced' },
+  { label: '12 px · 500', role: 'Label & shortcut', prop: 'Text variant="note"', cls: 'text-2xs font-medium text-ink-mute', sample: 'SHORTCUT · CTRL K' },
+] as const
 
 export function Typography() {
   const [place, setPlace] = useState<'overview' | 'settings'>('overview')
   const [font, setFont] = useState<FontId>(DEFAULT_FONT)
   const [stroke, setStroke] = useState('1.5')
   return (
-    <ShowcaseSection id="typography" title="Typography" icon="file" note="Instrument Sans is the default for interface text, titles and prose. Code uses a monospace font.">
+    <ShowcaseSection id="typography" title="Typography" icon="font" note="Instrument Sans is the default for interface text, titles, and reading prose across a 7-step type scale (12–24 px) and 3 weights (400, 500, 600). Code uses a monospace font.">
       <Grid min="md" gap="xl">
         <Section title="Interface" icon={<Icon name="layout" />} gap="md">
           <Column gap="sm">
@@ -56,6 +66,18 @@ export function Typography() {
             <p>Keep the project’s shared plans and decisions in <em>Release notes</em>. Use <code>notes.md</code> for the detailed record.</p>
           </Prose>
           <Text variant="note" mono>git diff notes.md</Text>
+          <Separator decorative />
+          <Column gap="xs">
+            <Heading level={3} size="small">7-step UI type scale</Heading>
+            <div className="divide-y divide-line">
+              {SCALE_ROWS.map((row) => (
+                <div key={row.role} className="grid grid-cols-[6rem_minmax(0,1fr)] items-baseline gap-3 py-2">
+                  <span className="font-mono text-2xs text-ink-mute tabular-nums">{row.label}</span>
+                  <span className={`min-w-0 truncate ${row.cls}`}>{row.sample}</span>
+                </div>
+              ))}
+            </div>
+          </Column>
         </Column>
       </Grid>
     </ShowcaseSection>

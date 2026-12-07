@@ -444,7 +444,8 @@ function Fillet({ side, flush, edge, surface }: { side: "start" | "end"; flush: 
       data-slot="document-tab-fillet"
       data-side={side}
       // The first tab of a strip flush with the sheet's start edge has no start corner: its side is the sheet's side.
-      className={cn("pointer-events-none absolute size-(--radius-lg)", top ? "top-0" : "bottom-0", start ? "end-full" : "start-full", start && flush && "group-first/document-tab:hidden", NOT_UNDER_GLASS)}
+      // A `surface="raised"` tab floats on its own opaque panel and never paints `--glass-sheet`, so it keeps its fillets under glass.
+      className={cn("pointer-events-none absolute size-(--radius-lg)", top ? "top-0" : "bottom-0", start ? "end-full" : "start-full", start && flush && "group-first/document-tab:hidden", surface !== "raised" && NOT_UNDER_GLASS)}
     >
       {/* Under its sheet the same corner is drawn upside down: it curves out into the sheet's bottom line. */}
       <svg viewBox="0 0 16 16" preserveAspectRatio="none" className={cn("block size-full [&:dir(rtl)]:-scale-x-100", top && "-scale-y-100")}>

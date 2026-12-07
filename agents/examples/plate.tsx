@@ -220,7 +220,7 @@ export function App() {
                 <Toolbar aria-label={APP_NAME}>
                   <ToolbarBrand name={APP_NAME} page={viewLabel} />
                   <ToolbarSpacer />
-                  <ToolbarButton label="Log the next meal" variant="default" icon={<Icon name="plus" />} disabled={!next} onClick={() => next && log(next)}>
+                  <ToolbarButton label="Log the next meal" variant={detail && view === 'plan' ? 'outline' : 'default'} icon={<Icon name="plus" />} disabled={!next} onClick={() => next && log(next)}>
                     Log meal
                   </ToolbarButton>
                 </Toolbar>
@@ -230,11 +230,16 @@ export function App() {
             // two actions and its days.
             narrow={
               view === 'plan' ? (
-                <PageHead title="Weekly plan" description="2 – 8 November">
-                  <Cluster justify="end">
-                    <Button variant="outline" onClick={shop}><Icon name="cart" /> Shopping</Button>
-                    {logNext}
-                  </Cluster>
+                <PageHead
+                  title="Weekly plan"
+                  description="2 – 8 November"
+                  end={
+                    <Cluster gap="sm">
+                      <Button variant="outline" onClick={shop}><Icon name="cart" /> Shopping</Button>
+                      {logNext}
+                    </Cluster>
+                  }
+                >
                   {days}
                 </PageHead>
               ) : (

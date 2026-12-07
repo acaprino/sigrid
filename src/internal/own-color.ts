@@ -13,7 +13,7 @@
 import type * as React from 'react'
 import { colorHue } from '../colors'
 import { HUE_NAMES, hueFill, hueScale, isHueName, type HueName } from '../hues'
-import { contrast, fillLabel, fillStatesOf, fromHex, markStatesOf, solveMark, toHex } from '../theme-engine'
+import { MARGIN, PRIMARY_TEXT_WCAG, contrast, fillStatesOf, fit, fromHex, labelReads, markStatesOf, solveFill, solveMark, toHex, toneChroma, type Oklch, type TonePreset } from '../theme-engine'
 
 const HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/
 const LIGHT_EDGE = 'inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 14%, transparent)'
@@ -36,31 +36,77 @@ function expandHex(hex: string): string {
   return `#${r}${r}${g}${g}${b}${b}`.toLowerCase()
 }
 
-/** The steps of a tint a part draws with, in light (`-l`) and in dark (`-d`), as the variables `theme.css` reads. */
+function edgeFor(fill: string, scheme: 'light' | 'dark'): string {
+  const ground = scheme === 'light' ? LIGHT_SURFACE : DARK_SURFACE
+  return contrast(fill, ground) < 3 ? (scheme === 'light' ? LIGHT_EDGE : DARK_EDGE) : NO_EDGE
+}
+
+function textFor(start: Oklch, scheme: 'light' | 'dark'): string {
+  const ground = scheme === 'light' ? LIGHT_SURFACE : DARK_SURFACE
+  const dir = scheme === 'light' ? -1 : 1
+  let c = fit(start)
+  while (contrast(toHex(c), ground) < PRIMARY_TEXT_WCAG + MARGIN && c.L > 0 && c.L < 1) {
+    c = fit({ ...start, L: c.L + dir * 0.008 })
+  }
+  return toHex(c)
+}
+
+function writeHueTone(vars: Record<string, string>, hue: HueName, tone: TonePreset, prefix: string): void {
+  for (const [scheme, end] of [['light', 'l'], ['dark', 'd']] as const) {
+    const made = hueFill(hue, tone, scheme)
+    const scale = hueScale(hue, tone, scheme)
+    const ground = scheme === 'light' ? LIGHT_SURFACE : DARK_SURFACE
+    const mark = solveMark(fromHex(scale.mark), scheme === 'light' ? -1 : 1, [ground])
+    const markStates = markStatesOf(mark.c, [ground], mark.on)
+    vars[`--own-${prefix}fill-${end}`] = made.fill
+    vars[`--own-${prefix}hover-${end}`] = made.hover
+    vars[`--own-${prefix}active-${end}`] = made.active
+    vars[`--own-${prefix}on-${end}`] = made.on
+    vars[`--own-${prefix}mark-${end}`] = toHex(mark.c)
+    vars[`--own-${prefix}mark-hover-${end}`] = toHex(markStates.hover)
+    vars[`--own-${prefix}mark-active-${end}`] = toHex(markStates.active)
+    vars[`--own-${prefix}mark-on-${end}`] = mark.on
+    vars[`--own-${prefix}edge-${end}`] = edgeFor(made.fill, scheme)
+    vars[`--own-${prefix}text-${end}`] = scale.steps[10]!
+    vars[`--own-${prefix}soft-${end}`] = scale.steps[2]!
+  }
+}
+
+/** The steps of a tint a part draws with, in light (`-l`) and in dark (`-d`) across tones, as the variables `theme.css` reads. */
 function hueVariables(hue: HueName): React.CSSProperties {
   const known = SCALES.get(hue)
   if (known) return known
   const vars: Record<string, string> = {}
-  for (const [scheme, end] of [['light', 'l'], ['dark', 'd']] as const) {
-    const made = hueFill(hue, 'vivid', scheme)
-    const scale = hueScale(hue, 'vivid', scheme)
-    const ground = scheme === 'light' ? LIGHT_SURFACE : DARK_SURFACE
-    const mark = solveMark(fromHex(scale.mark), scheme === 'light' ? -1 : 1, [ground])
-    const markStates = markStatesOf(mark.c, [ground], mark.on)
-    vars[`--own-fill-${end}`] = made.fill
-    vars[`--own-hover-${end}`] = made.hover
-    vars[`--own-active-${end}`] = made.active
-    vars[`--own-on-${end}`] = made.on
-    vars[`--own-mark-${end}`] = toHex(mark.c)
-    vars[`--own-mark-hover-${end}`] = toHex(markStates.hover)
-    vars[`--own-mark-active-${end}`] = toHex(markStates.active)
-    vars[`--own-mark-on-${end}`] = mark.on
-    vars[`--own-edge-${end}`] = scheme === 'light' && contrast(made.fill, LIGHT_SURFACE) < 3 ? LIGHT_EDGE : NO_EDGE
-    vars[`--own-text-${end}`] = scale.steps[10]!
-    vars[`--own-soft-${end}`] = scale.steps[2]!
-  }
+  writeHueTone(vars, hue, 'balanced', '')
+  writeHueTone(vars, hue, 'calm', 'calm-')
+  writeHueTone(vars, hue, 'vivid', 'vivid-')
   SCALES.set(hue, vars as React.CSSProperties)
   return vars as React.CSSProperties
+}
+
+function writeGivenTone(vars: Record<string, string>, start: Oklch, prefix: string): void {
+  for (const [scheme, end] of [['light', 'l'], ['dark', 'd']] as const) {
+    const ground = scheme === 'light' ? LIGHT_SURFACE : DARK_SURFACE
+    const solved = solveFill(start, {
+      darkGrounds: scheme === 'dark' ? [DARK_SURFACE] : undefined,
+      hover: true,
+      minimum: PRIMARY_TEXT_WCAG,
+    })
+    const fillHex = toHex(solved.c)
+    const fillStates = fillStatesOf(solved.c, solved.on, (h) => labelReads(solved.on, h, PRIMARY_TEXT_WCAG))
+    const mark = solveMark(start, scheme === 'light' ? -1 : 1, [ground])
+    const markStates = markStatesOf(mark.c, [ground], mark.on)
+    vars[`--own-given-${prefix}fill-${end}`] = fillHex
+    vars[`--own-given-${prefix}on-${end}`] = solved.on
+    vars[`--own-given-${prefix}hover-${end}`] = toHex(fillStates.hover)
+    vars[`--own-given-${prefix}active-${end}`] = toHex(fillStates.active)
+    vars[`--own-given-${prefix}mark-${end}`] = toHex(mark.c)
+    vars[`--own-given-${prefix}mark-hover-${end}`] = toHex(markStates.hover)
+    vars[`--own-given-${prefix}mark-active-${end}`] = toHex(markStates.active)
+    vars[`--own-given-${prefix}mark-on-${end}`] = mark.on
+    vars[`--own-given-${prefix}text-${end}`] = textFor(start, scheme)
+    vars[`--own-${prefix}edge-${end}`] = edgeFor(fillHex, scheme)
+  }
 }
 
 /** The attributes and the variables that give a part the app's colour. */
@@ -72,28 +118,10 @@ export function ownColorAttrs(color: string | null | undefined): OwnColorAttrs {
   if (HEX.test(color)) {
     const full = expandHex(color)
     const base = fromHex(full)
-    const on = toHex(fillLabel(base))
-    const fillStates = fillStatesOf(base, on)
-    const markL = solveMark(base, -1, [LIGHT_SURFACE])
-    const markLStates = markStatesOf(markL.c, [LIGHT_SURFACE], markL.on)
-    const markD = solveMark(base, 1, [DARK_SURFACE])
-    const markDStates = markStatesOf(markD.c, [DARK_SURFACE], markD.on)
-    const style: Record<string, string> = {
-      '--mark-dot': color,
-      '--own-given-on': on,
-      '--own-given-hover': toHex(fillStates.hover),
-      '--own-given-active': toHex(fillStates.active),
-      '--own-given-mark-l': toHex(markL.c),
-      '--own-given-mark-hover-l': toHex(markLStates.hover),
-      '--own-given-mark-active-l': toHex(markLStates.active),
-      '--own-given-mark-on-l': markL.on,
-      '--own-given-mark-d': toHex(markD.c),
-      '--own-given-mark-hover-d': toHex(markDStates.hover),
-      '--own-given-mark-active-d': toHex(markDStates.active),
-      '--own-given-mark-on-d': markD.on,
-      '--own-edge-l': contrast(full, LIGHT_SURFACE) < 3 ? LIGHT_EDGE : NO_EDGE,
-      '--own-edge-d': contrast(full, DARK_SURFACE) < 3 ? DARK_EDGE : NO_EDGE,
-    }
+    const calm = fit({ L: base.L, C: base.C * toneChroma('calm'), h: base.h })
+    const style: Record<string, string> = { '--mark-dot': full }
+    writeGivenTone(style, base, '')
+    writeGivenTone(style, calm, 'calm-')
     return { 'data-own-color': 'given', style: style as React.CSSProperties }
   }
   return {}

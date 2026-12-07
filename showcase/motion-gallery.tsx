@@ -2,7 +2,7 @@
 // and where the sidebar and the inspector are shown) and the person's own choice of motion (`MotionChoice`), live. How
 // each part moves is seen on the part's own page: the movements are the toolkit's, not a gallery of their own.
 import * as React from 'react'
-import { Button, Cluster, Count, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Tabs, TabsContent, TabsList, TabsTrigger } from '../src/primitives'
+import { Button, Card, Cluster, Column, Count, Heading, Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem } from '../src/primitives'
 import { MotionChoice, type KeptMotion, type MotionChoiceText } from '../src/assemblies'
 import { useWords, type MovementName } from '../src/index'
 import { NavPages, type NavPage } from '../src/layout'
@@ -82,7 +82,7 @@ export function DemoMotionSettings({ demo, kept, onChange }: { demo: DemoId; kep
     sharedLabel: 'Presets, curve and pace',
   }), [words])
   return (
-    <DemoSettingsSection title="Motion">
+    <DemoSettingsSection title="Motion" icon="animations">
       <MotionChoice value={kept} onChange={onChange} text={text} movements={DEMO_MOVEMENTS[demo] ?? []} />
     </DemoSettingsSection>
   )
@@ -192,27 +192,47 @@ export function MotionNavigation({ animated }: { animated: boolean }) {
 /** What a person can change, as `MotionChoice` draws it for an app: a switch, three presets, the curve, the pace and each movement. */
 export function MotionSettingsSection({ kept, onChange }: { kept: KeptMotion; onChange: (next: Partial<KeptMotion>) => void }) {
   const [count, setCount] = React.useState(8)
+  const [view, setView] = React.useState('list')
+  const [flag, setFlag] = React.useState(true)
   return (
     <Section
       id="motion-settings"
-      title="Settings: how it moves"
+      title="Motion settings"
+      unframed
       note="Change the preset or turn individual movements on and off. The examples use the same settings across the showcase. Your system's reduced-motion preference takes priority."
     >
-      <Row label="Try a count change">
-        <Cluster gap="sm" wrap>
-          <Button variant="outline" size="sm" disabled={count === 0} onClick={() => setCount((value) => Math.max(0, value - 1))}>Remove one</Button>
-          <Count value={count} label="items" reserve />
-          <Button variant="outline" size="sm" onClick={() => setCount((value) => value + 1)}>Add one</Button>
-        </Cluster>
-      </Row>
-      <div className="w-full min-w-0 max-w-xl">
-        <MotionChoice value={kept} onChange={onChange} />
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+        <Card pad="lg" gap="md">
+          <MotionChoice value={kept} onChange={onChange} />
+        </Card>
+        <Card pad="lg" gap="lg">
+          <Column gap="xs">
+            <Heading level={2} size="card">Test your settings live</Heading>
+            <Text variant="muted">Toggle presets, curves, or pace on the left, then interact below to feel the difference.</Text>
+          </Column>
+          <Row label="Try a count change">
+            <Cluster gap="sm" wrap>
+              <Button variant="outline" size="sm" disabled={count === 0} onClick={() => setCount((value) => Math.max(0, value - 1))}>Remove one</Button>
+              <Count value={count} label="items" reserve />
+              <Button variant="outline" size="sm" onClick={() => setCount((value) => value + 1)}>Add one</Button>
+            </Cluster>
+          </Row>
+          <Row label="Sliding pill & switch">
+            <ToggleGroup aria-label="Sample view" value={view} onValueChange={(v) => v && setView(v)} animated={kept.enabled}>
+              <ToggleGroupItem value="list">List</ToggleGroupItem>
+              <ToggleGroupItem value="board">Board</ToggleGroupItem>
+              <ToggleGroupItem value="grid">Grid</ToggleGroupItem>
+            </ToggleGroup>
+            <Switch checked={flag} onCheckedChange={setFlag} animated={kept.enabled}>Calm feedback</Switch>
+          </Row>
+          <Separator decorative />
+          <Row label="Try the components">
+            <See view="foundations" id="motion-surfaces">Opening and closing</See>
+            <See view="foundations" id="motion-choices">Archive and Undo</See>
+            <See view="assemblies" id="lightbox">Image expansion</See>
+          </Row>
+        </Card>
       </div>
-      <Row label="Try the components">
-        <See view="foundations" id="motion-surfaces">Opening and closing</See>
-        <See view="foundations" id="motion-choices">Archive and Undo</See>
-        <See view="assemblies" id="lightbox">Image expansion</See>
-      </Row>
     </Section>
   )
 }

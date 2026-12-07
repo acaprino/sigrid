@@ -2,7 +2,7 @@
 // and the engine (theme-engine.ts) derives every colour from them, guaranteeing the contrast
 // thresholds. Four things make a theme: the tint of the grays (`hue`) and how strong it is (`chroma`), the accent
 // (saturation and hue) and the sidebar: `tenue` (light, the tone of the app's ground), `scura` (a near-black, almost
-// neutral column in both schemes) or `piena` (in the theme's colour, with the selected item solid). Optional: a strong
+// neutral column in both schemes) or `piena` (in the theme's colour, with a calm tinted selected row). Optional: a strong
 // `fill`, a `second` colour for the selection, or a curated palette's own `surfaces`.
 
 export type SidebarKind = 'tenue' | 'piena' | 'scura'
@@ -45,15 +45,16 @@ export function isThemeShape(value: unknown): value is ThemeShape {
 
 /**
  * The four classical colour-wheel harmonies supported by the theme engine.
- * Primary interactive controls (`primary`, `accent-mark`, `accent`, `ring`) always keep the brand hue `H`:
- * - `monochromatic`: 1 hue (`primary`, `secondary`/`selected`, `spot` and `harmony-1..4` all share `H`);
- * - `complementary`: 2 hues (`primary` and `secondary`/`selected` stay on `H`; `spot` takes `H + 180°`, kept clear of error red);
- * - `analogous`: 3 hues (`primary` on `H`, `secondary`/`selected` on `H + 30°`, `spot` on `H − 30°`, kept clear of error red);
- * - `tetradic`: 4 hues (`primary` on `H`, `secondary`/`selected` on `H + 90°`, `spot` on `H + 180°`, `harmony-4` on `H + 270°`, kept clear of error red).
+ * Primary interactive controls (`primary`, `accent-mark`, `accent`, `ring`) and row selection (`selected`, `selected-ink`)
+ * always keep the brand hue `H` so one view never splits selection and accent onto clashing hues:
+ * - `monochromatic` (default): 1 hue (`primary`, `selected`, `spot` and `harmony-1..4` all share `H`);
+ * - `complementary`: 2 hues (`primary` and `selected` stay on `H`; `spot` and `harmony-2` take `H + 180°`, kept clear of error red);
+ * - `analogous`: 3 hues (`primary` and `selected` on `H`, `harmony-2` on `H + 30°`, `spot` / `harmony-3` on `H − 30°`, kept clear of error red);
+ * - `tetradic`: 4 hues (`primary` and `selected` on `H`, `harmony-2` on `H + 90°`, `spot` / `harmony-3` on `H + 180°`, `harmony-4` on `H + 270°`, kept clear of error red).
  */
 export type ColorHarmony = 'monochromatic' | 'complementary' | 'analogous' | 'tetradic'
 export const COLOR_HARMONIES = ['monochromatic', 'complementary', 'analogous', 'tetradic'] as const satisfies readonly ColorHarmony[]
-export const DEFAULT_COLOR_HARMONY: ColorHarmony = 'complementary'
+export const DEFAULT_COLOR_HARMONY: ColorHarmony = 'monochromatic'
 export function isColorHarmony(value: unknown): value is ColorHarmony {
   return (COLOR_HARMONIES as readonly unknown[]).includes(value)
 }
@@ -113,7 +114,7 @@ export interface ThemeDef {
   /** How round the corners are. Absent: `soft` (4/6/10px). A value that is not a shape counts as absent. */
   readonly shape?: ThemeShape | undefined
   /**
-   * The corner radii in px, for an app whose corners are none of the three shapes (for example 4/6/8/12): `sm`, `md`, `lg`
+   * The corner radii in px, for an app whose corners are none of the four shapes (for example 4/6/8/12): `sm`, `md`, `lg`
    * and `xl` go to `--radius-sm`, `-md`, `-lg` and `-xl`; `button` and `chip` default to `md`. Absent, or not whole
    * numbers (0 to 64; `button` and `chip` to 9999, a pill): the radii of `shape`.
    */
@@ -124,8 +125,9 @@ export interface ThemeDef {
    */
   readonly keys?: 'plain' | 'boxed' | undefined
   /**
-     * The edge of outline actions. `divider` (default) uses `line`. `strong` uses the 3:1 control border and sets
-     * `data-controls="strong"`. Outline fields always use the control border.
+   * The edge of outline actions and resting control borders. `divider` (default) uses `line` for outline buttons and a
+   * `1.65:1` resting hairline for `input` (`border-input`, snapping to `ring` >= 3:1 on focus). `strong` raises both
+   * outline buttons and resting control borders to `3:1` and sets `data-controls="strong"`.
    */
   readonly controls?: 'divider' | 'strong' | undefined
   /**
@@ -144,14 +146,13 @@ export interface ThemeDef {
    */
   readonly statusStrip?: 'slim' | 'tall' | undefined
   /**
-   * What the page's ground is made of. Absent, `solid` or any other value: every surface is opaque. `glass`: the
-   * window's own material (Windows' acrylic, which the host gives a transparent window) shows through the ground of
-   * the page and of the frame (the title bar, the bars, a sidebar in the content's colours); the work area, a sidebar
-   * with colours of its own and everything that opens over the page stay opaque. The toolkit draws no blur. The engine
+   * What the page's ground is made of. Absent or `glass` (default): the window's own material (Windows' acrylic, which
+   * the host gives a transparent window) shows through the ground of the page and of the frame (the title bar, the bars,
+   * a sidebar in the content's colours); the work area, a sidebar with colours of its own and everything that opens over
+   * the page stay opaque unless the palette states its glass (`Surfaces.glass`). The toolkit draws no blur. The engine
    * writes `data-material="glass"` on the root and the ground as `--glass-ground`, as opaque as its text needs (see
-   * `glassGround` in theme-engine.ts). A curated palette may state its glass instead (`Surfaces.glass`): the ground,
-   * and the work area and what opens over the page, which take glass only then. It is drawn only when the attribute
-   * is on the document's root, and opaque again under forced colours and where the person asked for less transparency.
+   * `glassGround` in theme-engine.ts). It is drawn only when the attribute is on the document's root, and opaque again
+   * under forced colours and where the person asked for less transparency. `solid`: every surface is opaque.
    * `clear`: the page paints no ground at all (`html` and `body` are transparent), for a window of its own that is
    * transparent and holds one part that has its own surface, such as a notice card that floats over the desktop. The
    * engine writes `data-material="clear"` and no variable; nothing else changes. A frame (`AppShell`) is not for it.
@@ -159,7 +160,7 @@ export interface ThemeDef {
   readonly material?: 'solid' | 'glass' | 'clear' | undefined
   /**
    * The dark scheme: how deep it is and whether its backgrounds take the theme's hue. Absent, or with no valid value:
-   * the standard anthracite in the theme's hue. A curated palette (`surfaces`) keeps its own backgrounds, whatever is here.
+   * the deep dark ladder (`DEFAULT_DARK_DEPTH`) in the theme's hue. A curated palette (`surfaces`) keeps its own backgrounds, whatever is here.
    */
   readonly dark?: ThemeDark | undefined
   /**
@@ -180,9 +181,8 @@ export interface ThemeDef {
   readonly second?: readonly [number, number]
   /**
    * Colour-wheel harmony mode (`monochromatic`, `complementary`, `analogous`, `tetradic`). Assigns wheel hues to the
-   * semantic roles (`secondary`/`selected`, `spot` and `--color-harmony-1..4`) while keeping `primary`, `accent` and
-   * `accent-mark` anchored on the brand hue, and writes `data-harmony` on the root. Absent: `complementary` (or
-   * `monochromatic` when `spot` is `'none'` or the theme has no hue).
+   * semantic roles (`spot` and `--color-harmony-1..4`) while keeping `primary`, `accent`, `accent-mark` and `selected*`
+   * anchored on the brand hue, and writes `data-harmony` on the root. Absent: `monochromatic`.
    */
   readonly harmony?: ColorHarmony | undefined
   /**

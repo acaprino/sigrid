@@ -1,14 +1,19 @@
-// The showcase's layout parts, shared by the guide pages (guide.tsx) and the component gallery (main.tsx): the page
-// header, the section and its rows, and how a page asks the frame to show another view.
+// Shared showcase layout parts: page header, detail section with import snippet and clean settings drawers,
+// rows, cells, and route-preserving links.
 import * as React from 'react'
-import { ArrowLeft, ArrowRight } from '../src/internal/SigridIcons'
-import { Button, Card, Cluster, Column, Heading, Icon, ScrollArea, Text, Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, type IconName } from '../src/primitives'
+import { usePhone } from '../src/index'
+import {
+  Button, Card, Cluster, Column, Heading, Icon, ScrollArea, Sheet, SheetContent,
+  SheetHeader, SheetTitle, Text, type IconName,
+} from '../src/primitives'
 import { CopyButton, Disclosure } from '../src/components'
 import { cn } from '../src/lib/utils'
 import { destination, type Destination, type ViewTarget } from './catalog'
 
 /** A word of code in a sentence. */
-export const Code = ({ children }: { children: React.ReactNode }) => <code className="font-mono text-xs text-ink">{children}</code>
+export const Code = ({ children }: { children: React.ReactNode }) => (
+  <code className="rounded-sm bg-paper-2 px-1 py-0.5 font-mono text-xs text-ink">{children}</code>
+)
 
 /** Takes the page to a view, and optionally to one of its sections. The frame provides it. */
 export const Go = React.createContext<(view: ViewTarget, id?: string) => void>(() => {})
@@ -20,7 +25,8 @@ export function showcaseHref({ view, id }: Destination, lookSearch = location.se
   const search = new URLSearchParams(lookSearch)
   search.set('view', view)
   search.delete('open')
-  return `?${search.toString()}${id ? `#${encodeURIComponent(id)}` : ''}`
+  const qs = search.toString()
+  return `${qs ? `?${qs}` : ''}${id ? `#${encodeURIComponent(id)}` : ''}`
 }
 
 /** Real links preserve the chosen look and support browser Back and opening in another tab. */
@@ -43,9 +49,9 @@ export function See({ view, id, back = false, children }: { view: ViewTarget; id
   return (
     <Button variant="link" size="xs" asChild className="-ms-(--pad-xs) h-auto min-h-(--control-xs) max-w-full whitespace-normal text-start">
       <a {...link(view, id)}>
-        {back ? <ArrowLeft aria-hidden="true" className="rtl:rotate-180" /> : null}
+        {back ? <Icon name="moveLeft" className="rtl:rotate-180" /> : null}
         {children}
-        {back ? null : <ArrowRight aria-hidden="true" className="rtl:rotate-180" />}
+        {back ? null : <Icon name="moveRight" className="rtl:rotate-180" />}
       </a>
     </Button>
   )
@@ -53,102 +59,97 @@ export function See({ view, id, back = false, children }: { view: ViewTarget; id
 
 /** A short introduction for examples whose usage notes include formatted code or links. */
 const DETAIL_SUMMARIES: Record<string, string> = {
-  table: 'Read and compare records in a table.',
-  'data-table': 'Sort the file list by a column or select a row.',
-  'virtual-list': 'Scroll through a large collection of messages.',
-  reorder: 'Move items into the order you want.',
-  kanban: 'Move cards with their menu, or drag them on a wide screen.',
-  schedule: 'Browse Month, Week, Day, Agenda and Timeline views with single-day and multi-day events.',
-  'rich-text': 'Write and format a message in the editor.',
-  graph: 'Explore a graph and edit its connections.',
-  layout: 'Arrange content in a page, a row or a grid.',
-  terminal: 'Type a command in the live terminal.',
-  code: 'Switch files and edit their source.',
+  table: 'Read and compare structured records in a static table.',
+  'data-table': 'Sort, resize, hide, pin, virtualize, and select rows in a data grid.',
+  'virtual-list': 'Scroll smoothly through thousands of rows with constant memory.',
+  reorder: 'Reorder items with drag-and-drop or keyboard arrows.',
+  kanban: 'Move cards across lanes with drag-and-drop or each card’s menu.',
+  schedule: 'Browse Month, Week, Day, Agenda, and Timeline views with multi-day events.',
+  'rich-text': 'Write and format structured messages in the rich text editor.',
+  graph: 'Explore auto-laid-out node graphs with keyboard tree navigation.',
+  layout: 'Arrange screens with Column, Cluster, Split, Grid, Cell, and ScrollArea.',
+  terminal: 'Type commands in the live terminal while keeping app shortcuts intact.',
+  code: 'Switch files and edit syntax-highlighted source code.',
   workspace: 'Work with documents and their contextual commands.',
-  voice: 'Play a recording, follow its transcript, and dictate.',
+  voice: 'Play a recording, follow its synced transcript, and dictate.',
 }
 
-/** The active detail supplies its header actions and settings to its own section. */
-export const SectionTools = React.createContext<{ id: string; content: React.ReactNode; href: string; chapter: React.ReactNode } | null>(null)
+/** The active detail supplies its header actions, sibling switcher, import snippet, and drawer triggers. */
+export const SectionTools = React.createContext<{
+  id: string
+  content: React.ReactNode
+  href: string
+  chapter: React.ReactNode
+  switcher?: React.ReactNode
+  importSnippet?: string | undefined
+} | null>(null)
 
-const CompactSettings = React.createContext(false)
-
-// Matches Tailwind's `@4xl/showcase` container breakpoint (56rem): below it the preview stays wide and settings open in a sheet.
-const WIDE_SETTINGS_REM = 56
-
-function SettingsRail({ children }: { children: React.ReactNode }) {
-  const ref = React.useRef<HTMLElement>(null)
-  const [compact, setCompact] = React.useState(false)
-  React.useLayoutEffect(() => {
-    const container = ref.current?.parentElement
-    if (!container || typeof ResizeObserver === 'undefined') return
-    const measure = () => {
-      const width = container.clientWidth
-      if (width <= 0) return
-      const rootFont = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
-      setCompact(width < WIDE_SETTINGS_REM * rootFont)
-    }
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(container)
-    return () => observer.disconnect()
-  }, [])
-  return (
-    <aside
-      ref={ref}
-      aria-label="Example settings"
-      className={cn(
-        'max-w-full self-start',
-        compact
-          ? 'w-fit @md/showcase:sticky @md/showcase:top-3'
-          : 'w-full @4xl/showcase:w-92 @5xl/showcase:w-96',
-      )}
-    >
-      <CompactSettings.Provider value={compact}>
-        {compact ? (
-          <Card pad="xs" gap="xs">
-            <div className="flex flex-wrap items-center gap-1 @md/showcase:flex-col @md/showcase:items-stretch">
-              {children}
-            </div>
-          </Card>
-        ) : (
-          <Card gap="sm" pad="lg">{children}</Card>
-        )}
-      </CompactSettings.Provider>
-    </aside>
-  )
-}
-
-/** A named panel in the settings column. On a narrow canvas its trigger opens a full-width sheet. */
-export function DemoSettingsSection({ title, summary, children }: { title: string; summary?: string; children: React.ReactNode }) {
-  const compact = React.useContext(CompactSettings)
+/**
+ * A compact trigger button placed in the detail header bar that opens the demo's Motion or Sound
+ * panel in a calm side/bottom Sheet — freeing the full page width for the live showcase.
+ */
+export function DemoSettingsSection({
+  title,
+  icon = 'sliders',
+  summary,
+  children,
+}: {
+  title: string
+  icon?: IconName
+  summary?: string
+  children: React.ReactNode
+}) {
+  const phone = usePhone()
   const [open, setOpen] = React.useState(false)
-  return compact ? (
-    <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild>
-        <Button size="sm" variant="ghost" aria-label={`${title} settings`} className="@md/showcase:w-full">{title}</Button>
-      </SheetTrigger>
-      <SheetContent side="bottom">
-        <SheetHeader><SheetTitle>{title} settings</SheetTitle></SheetHeader>
-        <Column pad="lg" width="prose">{children}</Column>
-      </SheetContent>
-    </Sheet>
-  ) : (
-    <section aria-label={title} className="min-w-0 py-1">
-      <Disclosure label={`${title} settings`} summary={summary} open={open} onOpenChange={setOpen}>
-        {open && <div className="min-w-0 pt-1">{children}</div>}
-      </Disclosure>
-    </section>
+  return (
+    <>
+      <Button
+        size="sm"
+        variant="outline"
+        aria-haspopup="dialog"
+        aria-label={`${title} settings`}
+        onClick={() => setOpen(true)}
+      >
+        <Icon name={icon} />
+        <span>{title}</span>
+        {summary ? <span className="text-2xs text-ink-mute">· {summary}</span> : null}
+      </Button>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent side={phone ? 'bottom' : 'right'} width="md">
+          <SheetHeader>
+            <SheetTitle>{title} settings</SheetTitle>
+          </SheetHeader>
+          <ScrollArea aria-label={`${title} settings`} pad="lg">
+            <Column gap="md" width="prose">{children}</Column>
+          </ScrollArea>
+        </SheetContent>
+      </Sheet>
+    </>
   )
 }
 
-/** The head of a view: its name and an optional sentence explaining its purpose. */
-export function Page({ title, lead, children }: { title: string; lead?: React.ReactNode; children: React.ReactNode }) {
+/** The head of a view: its name, optional kicker/actions, and a concise lead sentence. */
+export function Page({
+  title,
+  lead,
+  actions,
+  children,
+}: {
+  title: string
+  lead?: React.ReactNode
+  actions?: React.ReactNode
+  children: React.ReactNode
+}) {
   return (
     <div data-showcase-page={title.toLowerCase()}>
-      <header className="py-8">
-        <Heading id="showcase-title" tabIndex={-1} size="page">{title}</Heading>
-        {lead != null && <p className="mt-3 max-w-prose text-base text-ink-soft">{lead}</p>}
+      <header className="flex flex-wrap items-end justify-between gap-4 py-7">
+        <div className="min-w-0 flex-1">
+          <Column gap="xs">
+            <Heading id="showcase-title" tabIndex={-1} size="page">{title}</Heading>
+            {lead != null && <p className="max-w-prose text-sm leading-6 text-ink-soft sm:text-base">{lead}</p>}
+          </Column>
+        </div>
+        {actions ? <Cluster gap="sm" wrap>{actions}</Cluster> : null}
       </header>
       {children}
     </div>
@@ -156,15 +157,29 @@ export function Page({ title, lead, children }: { title: string; lead?: React.Re
 }
 
 /** A note written as plain text names a prop or a value between backticks: each is drawn as code, without the marks. */
-const coded = (text: string): React.ReactNode => text.split(/(`[^`\n]+`)/).map((piece, at) => (
-  at % 2 === 1 ? <Code key={at}>{piece.slice(1, -1)}</Code> : piece
-))
+const coded = (text: string): React.ReactNode =>
+  text.split(/(`[^`\n]+`)/).map((piece, at) => (
+    at % 2 === 1 ? <Code key={at}>{piece.slice(1, -1)}</Code> : piece
+  ))
 
 /**
- * One section of a view. The index at the side is read from these (`data-showcase`, and `data-icon` for the row's icon),
- * so it cannot fall behind the page. A section with an `icon` shows it before the title (R6).
+ * One section of a view.
+ *
+ * On a standalone detail page (`isDetail`), every example and variant renders openly by default so
+ * foundational pages (`Tokens`, `Palettes`, `Motion settings`) and control galleries (`Button`,
+ * `Badge`, `Tabs`) show their full value immediately. Pass `collapsible` only for heavy multi-example
+ * demos (`data-table`, `date`, `toasts`, `overlays`) where secondary variants belong behind a fold.
  */
-export function Section({ id, title, note, icon, example, unframed, children }: {
+export function Section({
+  id,
+  title,
+  note,
+  icon,
+  example,
+  unframed,
+  collapsible = false,
+  children,
+}: {
   id: string
   title: string
   note?: React.ReactNode
@@ -172,57 +187,117 @@ export function Section({ id, title, note, icon, example, unframed, children }: 
   example?: React.ReactNode
   /** Places an example with its own surfaces directly on the page. */
   unframed?: boolean
+  /** Folds secondary children behind a "More examples" disclosure on detail pages. */
+  collapsible?: boolean
   children?: React.ReactNode
 }) {
   const detail = React.useContext(SectionTools)
   const isDetail = detail?.id === id
   const noteBody = typeof note === 'string' ? coded(note) : note
   const summary = DETAIL_SUMMARIES[id]
-  const firstSentence = typeof note === 'string' && note.length > 200 ? note.match(/^(.+?[.!?])\s+([\s\S]+)$/) : null
+  const firstSentence = typeof note === 'string' && note.length > 220 ? note.match(/^(.+?[.!?])\s+([\s\S]+)$/) : null
   const lead = isDetail ? summary ?? (firstSentence ? coded(firstSentence[1]!) : noteBody) : noteBody
   const usage = isDetail && (summary ? noteBody : firstSentence ? coded(firstSentence[2]!) : null)
   const samples = React.Children.toArray(children)
-  const preview = example ?? samples[0]
-  const variants = example ? samples : samples.slice(1)
+  const showFold = collapsible && samples.length > (example ? 0 : 1)
+  const primarySamples = example ? null : showFold ? samples[0] : samples
+  const secondarySamples = example ? samples : showFold ? samples.slice(1) : []
+  const hasOpenParam = Boolean(new URLSearchParams(location.search).get('open'))
+
   return (
-    <section id={id} data-showcase={id} data-primary-free="" data-icon={icon} aria-labelledby={`${id}-title`}
-      className={isDetail ? 'min-w-0 space-y-8 py-5' : 'scroll-mt-4 border-t border-line py-12'}>
-      <header className={isDetail ? 'space-y-4' : undefined}>
-        {isDetail && <Cluster justify="between">
-          <nav aria-label="Chapter">{detail.chapter}</nav>
-          <CopyButton size="sm" label="Copy link" value={detail.href} showLabel />
-        </Cluster>}
-        <Column gap="sm">
-          <Heading id={`${id}-title`} tabIndex={-1} size={isDetail ? 'page' : 'section'} icon={icon && <Icon name={icon} />}>{title}</Heading>
-          {lead && <div className={cn('max-w-prose', isDetail && 'text-base')}><Text as="div" variant="muted">{lead}</Text></div>}
-        </Column>
-      </header>
+    <>
       {isDetail ? (
-        <div className={cn("grid min-w-0 items-start gap-4", detail.content && "@md/showcase:grid-cols-[minmax(0,1fr)_auto]")}>
-          <div className="min-w-0">
-            <Column gap="lg">
-              {unframed ? (
-                <section aria-label="Live preview" data-showcase-example={id} className={cn('min-w-0 p-2', example && 'max-w-prose')}>
-                  {preview}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-6">
+          <Cluster gap="sm" align="center" wrap>
+            <nav aria-label="Chapter" className="shrink-0">{detail.chapter}</nav>
+            {detail.switcher}
+          </Cluster>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {detail.content}
+            <CopyButton size="sm" label="Copy link" value={detail.href} showLabel />
+          </div>
+        </div>
+      ) : null}
+      <section
+        id={id}
+        data-showcase={id}
+        data-primary-free=""
+        data-icon={icon}
+        aria-labelledby={`${id}-title`}
+        className={isDetail ? 'min-w-0 space-y-6 pt-4 pb-6' : 'scroll-mt-4 border-t border-line py-10 first:border-t-0 first:pt-2'}
+      >
+        <header className={isDetail ? 'space-y-4' : undefined}>
+        <Column gap="xs">
+          <Heading id={`${id}-title`} tabIndex={-1} size={isDetail ? 'page' : 'section'} icon={icon && !isDetail ? <Icon name={icon} /> : undefined}>
+            {title}
+          </Heading>
+          {lead ? (
+            <div className="max-w-prose">
+              <Text as="div" variant="muted">{lead}</Text>
+            </div>
+          ) : null}
+        </Column>
+        {isDetail && detail.importSnippet ? (
+          <div className="flex items-center justify-between gap-3 rounded-lg bg-paper-2 px-3 py-2">
+            <code className="min-w-0 flex-1 overflow-x-auto font-mono text-xs text-ink whitespace-nowrap [scrollbar-width:none]">
+              {detail.importSnippet}
+            </code>
+            <CopyButton size="xs" label="Copy import" value={detail.importSnippet} />
+          </div>
+        ) : null}
+      </header>
+
+      {isDetail ? (
+        <Column gap="xl">
+          {unframed ? (
+            <section aria-label="Live preview" data-showcase-example={id} className="min-w-0">
+              <Column gap="xl">{example ?? primarySamples}</Column>
+            </section>
+          ) : (
+            <Card data-showcase-example={id} pad={example ? 'lg' : 'md'} gap="lg">
+              {example ? (
+                <section aria-label="Live preview" data-surface-free="" className="w-full min-w-0">
+                  <Column gap="lg">{example}</Column>
                 </section>
               ) : (
-                <Card data-showcase-example={id} pad={example ? 'xl' : 'sm'} gap="lg">
-                  {example
-                    ? <section aria-label="Live preview" className="w-full max-w-prose"><Column gap="lg">{preview}</Column></section>
-                    // Keep half the card inset inside the scrollable region so focus indicators can paint there.
-                    : <ScrollArea aria-label="Live preview" pad="sm">{preview}</ScrollArea>}
-                </Card>
+                // Keep inset padding inside the scrollable region so focus indicators never clip.
+                <ScrollArea aria-label="Live preview" data-surface-free="" pad="sm">
+                  <Column gap="xl">{primarySamples}</Column>
+                </ScrollArea>
               )}
-              {variants.length > 0 && <Disclosure label={example ? 'States and variants' : 'More examples'} defaultOpen={Boolean(new URLSearchParams(location.search).get('open'))}>
-                <Column gap="xl">{variants}</Column>
-              </Disclosure>}
-              {usage && <Disclosure label="Usage notes"><div className="max-w-prose"><Text as="div" variant="soft">{usage}</Text></div></Disclosure>}
-            </Column>
-          </div>
-          {detail.content && <SettingsRail>{detail.content}</SettingsRail>}
+            </Card>
+          )}
+
+          {secondarySamples.length > 0 ? (
+            showFold ? (
+              <Disclosure label={example ? 'States and variants' : 'More examples'} defaultOpen={hasOpenParam}>
+                <Column gap="xl">{secondarySamples}</Column>
+              </Disclosure>
+            ) : (
+              <section aria-label="States and variants" data-surface-free="" className="border-t border-line pt-6">
+                <Column gap="md">
+                  <Heading level={2} size="card">States and variants</Heading>
+                  <Column gap="xl">{secondarySamples}</Column>
+                </Column>
+              </section>
+            )
+          ) : null}
+
+          {usage ? (
+            <Disclosure label="Usage notes">
+              <div className="max-w-prose">
+                <Text as="div" variant="soft">{usage}</Text>
+              </div>
+            </Disclosure>
+          ) : null}
+        </Column>
+      ) : (
+        <div className="mt-6">
+          <Column gap="xl">{example}{children}</Column>
         </div>
-      ) : <div className="mt-6"><Column gap="xl">{example}{children}</Column></div>}
-    </section>
+      )}
+      </section>
+    </>
   )
 }
 
@@ -230,14 +305,16 @@ export function Row({ label, align = 'start', children }: { label: string; align
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <div className="min-w-0 text-xs font-medium text-ink-mute first-letter:uppercase">{label}</div>
-      <div className={cn("flex min-w-0 flex-wrap gap-x-6 gap-y-4 [&>*]:max-w-full", align === 'end' ? 'items-end' : 'items-start')}>{children}</div>
+      <div className={cn('flex min-w-0 flex-wrap gap-x-6 gap-y-4 [&>*]:max-w-full', align === 'end' ? 'items-end' : 'items-start')}>
+        {children}
+      </div>
     </div>
   )
 }
 
 export function Cell({ label, className, children }: { label: string; className?: string; children: React.ReactNode }) {
   return (
-    <div data-cell={label} className={cn("flex max-w-full min-w-0 flex-col items-start gap-2 [&>*]:max-w-full", className)}>
+    <div data-cell={label} className={cn('flex max-w-full min-w-0 flex-col items-start gap-2 [&>*]:max-w-full', className)}>
       {children}
       <span className="text-2xs text-ink-mute">{label}</span>
     </div>

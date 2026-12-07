@@ -8,7 +8,7 @@ import type * as React from "react"
 import { colorHue } from "../colors"
 import { cn } from "../lib/utils"
 
-const TONE = { neutral: "bg-ink-mute", accent: "bg-accent-mark", success: "bg-success", warning: "bg-warning", danger: "bg-destructive", spot: "bg-spot" } as const
+const TONE = { neutral: "bg-ink-mute", accent: "bg-accent-mark", success: "bg-success", warning: "bg-warning", danger: "bg-destructive", spot: "bg-spot-mark" } as const
 const HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/
 
 export type DotProps = {

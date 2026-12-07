@@ -131,10 +131,15 @@ export const layoutPreviews = {
     </div>
   ),
   'nav-pages': (
-    <div className="h-28 w-full overflow-hidden rounded-lg border border-line bg-paper">
-      <NavPages pages={[{ id: 'projects', title: 'Projects' }, { id: 'brief', title: 'Project brief' }]} onBack={noop}>
+    <div className="flex h-28 w-full flex-col overflow-hidden rounded-lg border border-line bg-paper">
+      <div className="flex items-center gap-1.5 border-b border-line px-3 py-2 text-xs text-ink-soft">
+        <Icon name="back" className="size-3.5 text-ink-mute" />
+        <span>Projects</span>
+      </div>
+      <div className="flex flex-1 flex-col justify-center gap-1 px-3 py-2">
+        <Heading size="small" level={3}>Project brief</Heading>
         <Text variant="note">Ready for your review.</Text>
-      </NavPages>
+      </div>
     </div>
   ),
   'pill-bar': (

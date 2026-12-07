@@ -8,7 +8,7 @@
   "suggestedPrompts": [
     "Start a new app with Sigrid UI",
     "Build a screen using Sigrid layout and components",
-    "Run a Sigrid design check and review on this app"
+    "Audit this app's adherence to Sigrid design, OKLCH colour and ADHD principles"
   ],
   "author": {
     "name": "acaprino",

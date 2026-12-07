@@ -14,7 +14,7 @@
 // With motion on, cell fills ease on colour changes (`colour`) and the tooltip enters smoothly (`tooltip`), never at first paint.
 import * as React from 'react'
 import { hueScale, type HueName } from '../hues'
-import { useChartScheme } from '../internal/chart-scheme'
+import { useChartLook } from '../internal/chart-scheme'
 import { isWeekDay, weekStartOf, type WeekDay } from '../internal/week-start'
 import { FOCUS_RING } from '../lib/focus'
 import { cn } from '../lib/utils'
@@ -108,7 +108,7 @@ export type HeatmapProps = HeatmapLayoutOptions & {
   data: readonly HeatmapDay[]
   /** Optional named hue from Sigrid's 18-hue scale (`hueScale`). Absent: follows the active theme's accent. */
   hue?: HueName | undefined
-  /** Tone preset when `hue` is set. Default `vivid` (R11). */
+  /** Tone preset when `hue` is set. Absent: follows the active theme's `data-tone` (`balanced` by default). */
   tone?: TonePreset | undefined
   /** BCP 47 locale for month, weekday and date formatting. Absent: the app's (`WordsProvider locale`), else the browser's. */
   locale?: string | undefined
@@ -157,7 +157,7 @@ type TipState = { date: string; top: number; inlineStart: number; side: 'top' | 
  * Resolves the four positive intensity colours (levels 1 to 4) for a named Sigrid hue in the active scheme and tone,
  * using steps 5, 7, 8 and 11 of `hueScale` so lightness and contrast increase monotonically in both light and dark.
  */
-export function heatmapColors(hue: HueName, scheme: ThemeScheme = 'light', tone: TonePreset = 'vivid'): readonly [string, string, string, string] {
+export function heatmapColors(hue: HueName, scheme: ThemeScheme = 'light', tone: TonePreset = 'balanced'): readonly [string, string, string, string] {
   const { steps } = hueScale(hue, tone, scheme)
   return [steps[4]!, steps[6]!, steps[7]!, steps[10]!]
 }
@@ -378,7 +378,7 @@ export function Heatmap({
   weekStart: ownWeekStart,
   max,
   hue,
-  tone = 'vivid',
+  tone,
   locale: ownLocale,
   formatValue,
   formatDate,
@@ -396,7 +396,8 @@ export function Heatmap({
   const words = useWords().chart
   const figureRef = React.useRef<HTMLElement>(null)
   const cellNodesRef = React.useRef(new Map<string, HTMLElement>())
-  const scheme = useChartScheme(figureRef)
+  const { scheme, tone: activeTone } = useChartLook(figureRef, false)
+  const resolvedTone = tone ?? activeTone
 
   const grid = React.useMemo(
     () => layoutHeatmap(data, { year, from, to, weekStart, max }),
@@ -507,16 +508,16 @@ export function Heatmap({
 
   const hueStyle = React.useMemo<React.CSSProperties | undefined>(() => {
     if (!hue) return undefined
-    const [h1, h2, h3, h4] = heatmapColors(hue, scheme, tone)
+    const [h1, h2, h3, h4] = heatmapColors(hue, scheme, resolvedTone)
     return { '--heat-1': h1, '--heat-2': h2, '--heat-3': h3, '--heat-4': h4 } as React.CSSProperties
-  }, [hue, tone, scheme])
+  }, [hue, resolvedTone, scheme])
 
   const showFooter = showLegend || !showTooltip || selectedCell !== null
 
   return (
     <figure ref={figureRef} role="figure" aria-label={ariaLabel} data-slot="heatmap" style={hueStyle} className={cn('relative m-0 w-full min-w-0', className)}>
       {grid.weeks.length === 0 ? (
-        <div className="flex h-36 w-full items-center justify-center rounded-lg bg-paper-2 text-sm text-ink-mute">{words.empty}</div>
+        <div data-slot="heatmap-empty" className="flex h-36 w-full items-center justify-center rounded-lg bg-ink/4 text-sm text-ink-mute">{words.empty}</div>
       ) : (
         <>
           <figcaption className="sr-only">

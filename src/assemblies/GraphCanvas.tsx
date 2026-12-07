@@ -1158,7 +1158,7 @@ function nameOf(node: GraphNode, steps: readonly number[] | undefined, words: Wo
  * mark takes the tint's ink: the drawing says the state, as its word does in the name.
  */
 const STATE_MARKS = {
-  running: { icon: null, tone: 'bg-spot' },
+  running: { icon: null, tone: 'bg-spot-mark' },
   waiting: { icon: 'waiting', tone: 'text-warning' },
   failed: { icon: 'error', tone: 'text-destructive' },
   done: { icon: 'check', tone: 'text-success' },

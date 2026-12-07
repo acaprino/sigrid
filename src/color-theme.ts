@@ -20,8 +20,8 @@ export interface ColorThemePick {
   readonly color: string
   /**
    * Colour-wheel harmony mode (`monochromatic`, `complementary`, `analogous`, `tetradic`). Controls how CSS tokens
-   * (`--color-spot*`, `--color-selected*`, `--color-accent-mark*`, `--color-accent-soft`, `--color-harmony-1..4`) are
-   * substituted from `color`. Absent: `complementary` (or `monochromatic` when `spot` is `null`).
+   * (`--color-spot*`, `--color-harmony-1..4`) are derived from `color` while keeping primary controls and selection on
+   * the brand hue. Absent: `monochromatic`.
    */
   readonly harmony?: ColorHarmony | undefined
   /**
@@ -38,8 +38,8 @@ export interface ColorThemePick {
    */
   readonly accentAt?: 'given' | 'scheme' | undefined
   /**
-   * The colour of the grounds (`#rrggbb`), `'neutral'` / `null` for pure neutral grays, or omitted for a restrained
-   * breath of the theme colour's hue (more in dark than in light).
+   * The colour of the grounds (`#rrggbb`), or `'neutral'` / `null` / omitted for pure neutral grays (ADHD-first calm
+   * default). Pass a `#rrggbb` to apply a restrained ground tint.
    */
   readonly ground?: string | null | undefined
   /**
@@ -89,9 +89,9 @@ export function spotOf(pick: Pick<ColorThemePick, 'color' | 'harmony' | 'spot'>)
  */
 /**
  * Builds the neutral surface ladder (page, sidebar, raised, line, ink, dark muted ink and glass) for a scheme from a
- * theme hue and optional ground override (`null`/`'neutral'` for pure grays, `#rrggbb` for an explicit ground tint,
- * `undefined` for a restrained breath of `accentHue`). Shared by `colorTheme` and `ThemePick.ground` so presets and
- * custom themes converge on the same surface calculation.
+ * theme hue and optional ground override (`undefined`/`null`/`'neutral'` for pure neutral grays, `#rrggbb` for an
+ * explicit ground tint). Shared by `colorTheme` and `ThemePick.ground` so presets and custom themes converge on the
+ * same surface calculation.
  */
 export function groundSurfacesFor(
   accentHue: number,
@@ -99,7 +99,7 @@ export function groundSurfacesFor(
   ground: string | null | undefined,
   accents: { readonly light: { readonly accent: string; readonly fill: string }; readonly dark: { readonly accent: string; readonly fill: string } },
 ): { readonly light: Surfaces; readonly dark: Surfaces } {
-  const pureNeutral = ground === null || ground === 'neutral'
+  const pureNeutral = ground === undefined || ground === null || ground === 'neutral'
   const g = !pureNeutral && isAccentColor(ground) ? fromHex(ground) : null
   const neutralHue = hasAccentHue ? accentHue : NEUTRAL_SLATE_HUE
   const warmNeutral = neutralHue <= 110 || neutralHue >= 325

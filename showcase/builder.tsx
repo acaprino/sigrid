@@ -18,7 +18,6 @@ import './builder.css'
 import * as React from 'react'
 import { createRoot } from 'react-dom/client'
 import { Puck, createUsePuck, type Data } from '@puckeditor/core'
-import { Copy, Download, ExternalLink, PanelLeft, PanelRight, Play, Plus, Redo as Redo2, Trash as Trash2, Undo as Undo2, Upload as FileUp } from '../src/internal/SigridIcons'
 import pkg from '../package.json'
 import { BASE_THEME, applyTheme, cn } from '../src/index'
 import { Button, Icon, Input, Select, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Switch, ToggleGroup, ToggleGroupItem, type IconName } from '../src/primitives'
@@ -185,11 +184,11 @@ function ScreenPanel({ app, screen, onScreen, onDuplicate, onDelete, onStart }: 
       </Group>
       <div className="flex gap-2">
         <Button variant="outline" size="sm" onClick={onDuplicate}>
-          <Copy aria-hidden="true" />
+          <Icon name="copy" />
           Duplicate
         </Button>
         <Button variant="ghost" size="sm" disabled={app.screens.length < 2} onClick={onDelete}>
-          <Trash2 aria-hidden="true" />
+          <Icon name="delete" />
           Delete
         </Button>
       </div>
@@ -259,11 +258,11 @@ function AppPanel({ app, onApp, onSettings, onReplace, onSay }: { app: AppModel;
       <Group label="The app as data">
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={() => download(`${slug(app.name, 'app')}.json`, `${JSON.stringify(app, null, 2)}\n`, 'application/json')}>
-            <Download aria-hidden="true" />
+            <Icon name="download" />
             Save as a file
           </Button>
           <Button variant="outline" size="sm" onClick={() => file.current?.click()}>
-            <FileUp aria-hidden="true" />
+            <Icon name="upload" />
             Open a file
           </Button>
         </div>
@@ -344,11 +343,11 @@ function ExportSheet({ app, open, onOpenChange }: { app: AppModel; open: boolean
               }
             }}
           >
-            <Copy aria-hidden="true" />
+            <Icon name="copy" />
             Copy this file
           </Button>
           <Button onClick={() => download(`${id}.zip`, zip(files, id), 'application/zip')}>
-            <Download aria-hidden="true" />
+            <Icon name="download" />
             Download the project
           </Button>
         </div>
@@ -364,8 +363,8 @@ function History({ absent = false }: { absent?: boolean }) {
   const history = usePuck((puck) => puck.history)
   return (
     <>
-      <ToolbarButton label="Undo" shortcut="Ctrl Z" icon={<Undo2 aria-hidden="true" />} absent={absent} disabled={!history.hasPast} onClick={() => history.back()} />
-      <ToolbarButton label="Redo" shortcut="Ctrl Y" icon={<Redo2 aria-hidden="true" />} absent={absent} disabled={!history.hasFuture} onClick={() => history.forward()} />
+      <ToolbarButton label="Undo" shortcut="Ctrl Z" icon={<Icon name="undo" />} absent={absent} disabled={!history.hasPast} onClick={() => history.back()} />
+      <ToolbarButton label="Redo" shortcut="Ctrl Y" icon={<Icon name="redo" />} absent={absent} disabled={!history.hasFuture} onClick={() => history.forward()} />
     </>
   )
 }
@@ -559,7 +558,7 @@ function Editor() {
           titleBar={
             <TitleBar>
               <Toolbar aria-label="App editor" wrap className="py-1">
-                <ToolbarButton label={sideOpen ? 'Hide the components' : 'Show the components'} icon={<PanelLeft aria-hidden="true" />} pressed={sideOpen} onClick={() => setSideOpen(!sideOpen)} />
+                <ToolbarButton label={sideOpen ? 'Hide the components' : 'Show the components'} icon={<Icon name={sideOpen ? 'sidebarClose' : 'sidebarOpen'} />} pressed={sideOpen} onClick={() => setSideOpen(!sideOpen)} />
                 <ToolbarBrand name="Sigrid" page={['App editor', app.name]} />
                 <ToolbarSpacer />
                 <ToggleGroup aria-label="Device" value={device} onValueChange={setDevice}>
@@ -575,12 +574,12 @@ function Editor() {
                 </ToggleGroup>
                 <ToolbarSeparator />
                 <History absent={mode !== 'edit'} />
-                <ToolbarButton label={mode === 'run' ? 'Back to editing' : 'Run the app'} icon={<Play aria-hidden="true" />} pressed={mode === 'run'} onClick={toggleRun}>
+                <ToolbarButton label={mode === 'run' ? 'Back to editing' : 'Run the app'} icon={<Icon name="play" />} pressed={mode === 'run'} onClick={toggleRun}>
                   Run
                 </ToolbarButton>
-                <ToolbarButton label="Open the app in a tab of its own" icon={<ExternalLink aria-hidden="true" />} onClick={() => window.open(`run.html?host=${host}&screen=${encodeURIComponent(screenId)}`, '_blank', 'noopener,noreferrer')} />
-                <ToolbarButton label={panelOpen ? 'Hide the settings' : 'Show the settings'} icon={<PanelRight aria-hidden="true" />} pressed={panelOpen} onClick={() => setPanelOpen(!panelOpen)} />
-                <ToolbarButton label="Export the app as source" variant="default" icon={<Download aria-hidden="true" />} onClick={() => setExporting(true)}>
+                <ToolbarButton label="Open the app in a tab of its own" icon={<Icon name="external" />} onClick={() => window.open(`run.html?host=${host}&screen=${encodeURIComponent(screenId)}`, '_blank', 'noopener,noreferrer')} />
+                <ToolbarButton label={panelOpen ? 'Hide the settings' : 'Show the settings'} icon={<Icon name="sliders" />} pressed={panelOpen} onClick={() => setPanelOpen(!panelOpen)} />
+                <ToolbarButton label="Export the app as source" variant="default" icon={<Icon name="download" />} onClick={() => setExporting(true)}>
                   Export
                 </ToolbarButton>
               </Toolbar>
@@ -595,7 +594,7 @@ function Editor() {
                   </ToolbarTab>
                 ))}
               </ToolbarTabs>
-              <ToolbarButton label="Add a screen" icon={<Plus aria-hidden="true" />} onClick={addScreen} />
+              <ToolbarButton label="Add a screen" icon={<Icon name="plus" />} onClick={addScreen} />
               <ToolbarSpacer />
               {mode === 'edit' && drawer ? (
                 <ToolbarButton label="Show the drawer on the canvas" pressed={menu} onClick={() => setMenu(!menu)}>

@@ -573,7 +573,7 @@ const ROW_BUTTON = cn(
 function swipeRailTone(tone: ItemSwipeAction["tone"], armed: boolean): string {
   if (tone === "destructive") return armed ? "bg-destructive text-destructive-foreground" : "bg-destructive-soft text-destructive"
   if (tone === "accent") return armed ? "bg-primary text-primary-foreground" : "bg-selected text-accent"
-  return armed ? "bg-ink/12 text-ink" : "bg-subtle text-ink-soft"
+  return armed ? "bg-ink/12 text-ink" : "bg-ink/6 text-ink-soft"
 }
 
 function SwipeableShell({
@@ -796,7 +796,7 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
         <span data-slot="item-row-unread" className="flex size-2 shrink-0 items-center justify-center">
           {unread ? (
             <>
-              <span aria-hidden="true" className="size-2 rounded-full bg-spot" />
+              <span aria-hidden="true" className="size-2 rounded-full bg-spot-mark" />
               <span className="sr-only">{words.list.unread}, </span>
             </>
           ) : null}

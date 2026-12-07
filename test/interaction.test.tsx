@@ -2,8 +2,10 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { MOTION_EASE_NAMES, useInteractionBridge, useInteractionEvents, type InteractionEvent, type MotionEase } from '../src'
-import { CommandsProvider, EaseCurveChoice, useCommand, useInteractionUndo, type UndoEntry } from '../src/assemblies'
+import { DEFAULT_MOTION_SETTINGS, MOTION_EASE_NAMES, useInteractionBridge, useInteractionEvents, type InteractionEvent, type MotionEase } from '../src'
+import { CommandsProvider, CommandPalette, EaseCurveChoice, MotionChoice, useCommand, useInteractionUndo, type UndoEntry } from '../src/assemblies'
+import { primaryConflicts } from '../src/internal/primary-actions'
+import { Toolbar, ToolbarButton } from '../src/layout'
 import { Button } from '../src/primitives'
 
 function deferred<T = void>() {
@@ -338,6 +340,44 @@ describe('EaseCurveChoice', () => {
     expect(screen.getByText('0, 0, 0.58, 1')).toBeTruthy()
     expect(raf).not.toHaveBeenCalled()
 
+    unmount()
+  })
+
+  test('R3 tracks ToolbarButton and forbids solid buttons in menus; CommandPalette marks delete tone; MotionChoice folds controls (R13)', () => {
+    const { rerender, unmount } = render(
+      <div>
+        <div data-slot="app-shell">
+          <Toolbar aria-label="Actions">
+            <ToolbarButton label="Add" variant="default">Add</ToolbarButton>
+          </Toolbar>
+          <Button>Save</Button>
+        </div>
+        <div data-slot="dropdown-menu-content">
+          <Button>Bad menu button</Button>
+        </div>
+      </div>,
+    )
+    const conflicts = primaryConflicts()
+    expect(conflicts.some((c) => c.region.getAttribute('data-slot') === 'app-shell' && c.buttons.length === 2)).toBe(true)
+    expect(conflicts.some((c) => c.region.getAttribute('data-slot') === 'dropdown-menu-content' && c.buttons.includes('Bad menu button'))).toBe(true)
+
+    function DeletePaletteHarness() {
+      useCommand({ id: 'item.delete', label: 'Delete item', tone: 'delete', run: () => {} })
+      return <CommandPalette open onOpenChange={() => {}} />
+    }
+    rerender(
+      <CommandsProvider palette={false}>
+        <DeletePaletteHarness />
+      </CommandsProvider>,
+    )
+    expect(screen.getByRole('option', { name: 'Delete item' }).hasAttribute('data-destructive')).toBe(true)
+
+    const onChange = vi.fn()
+    rerender(<MotionChoice value={{ enabled: false, ease: 'fluent', pace: 1, settings: DEFAULT_MOTION_SETTINGS }} onChange={onChange} />)
+    expect(screen.queryByRole('button', { name: /Presets, easing and pace/ })).toBeNull()
+    rerender(<MotionChoice value={{ enabled: true, ease: 'fluent', pace: 1, settings: DEFAULT_MOTION_SETTINGS }} onChange={onChange} />)
+    const sharedFold = screen.getByRole('button', { name: /Presets, easing and pace/ })
+    expect(sharedFold.getAttribute('aria-expanded')).toBe('false')
     unmount()
   })
 })

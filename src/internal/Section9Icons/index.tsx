@@ -1,22 +1,22 @@
 // Sigrid original Ghost in the Shell / industrial HUD icon pack (uniform 1.5px miter strokes, 45-degree chamfers and functional breathing gaps).
-// Original Sigrid artwork (163 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).
-// Imported only through `@acaprino/sigrid/icons-section9` so apps staying on `SIGRID_ICONS` pay zero bundle cost.
+// Original Sigrid artwork (239 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).
+// Imported only through `@acaprino/sigrid/icons-section9` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.
 import { svgGlyph, type Glyph } from '../glyph'
 import type { ChromeGlyphName, IconPack } from '../icon-pack'
 import type { IconName } from '../../icons'
 
 const Account = svgGlyph('Section9Account', [["path","M9.8 4.5H14.2L15.8 6V9L14.2 10.5H9.8L8.2 9V6Z"],["path","M5 19.5V16.5L8.4 13H15.6L19 16.5V19.5"]], { stroke: 1.5, sharp: true })
-const AddDate = svgGlyph('Section9AddDate', [["path","M4 10V7.5L6 5.5H20V10H4M8 3.5V7.5M16 3.5V7.5"],["path","M4 10V18.5L5.5 20H18L20 18V10M12 12V18M9 15H15"]], { stroke: 1.5, sharp: true })
-const AddUser = svgGlyph('Section9AddUser', [["path","M8 4.5H12.5L14 6V9L12.5 10.5H8L6.5 9V6Z"],["path","M4 19.5V16.5L7.5 13H13L16.5 16.5V19.5"],["path","M18.5 9V15M15.5 12H21.5"]], { stroke: 1.5, sharp: true })
+const AddDate = svgGlyph('Section9AddDate', [["path","M4 9.5V7.5L6 5.5H20V9.5H4M8 3.5V7.5M16 3.5V7.5"],["path","M4 9.5V18.5L5.5 20H18L20 18V9.5M12 12V18M9 15H15"]], { stroke: 1.5, sharp: true })
+const AddUser = svgGlyph('Section9AddUser', [["path","M7.8 4.5H12.2L13.8 6V9L12.2 10.5H7.8L6.2 9V6Z"],["path","M3.8 19.5V16.5L7.2 13H12.8L16.2 16.5V19.5"],["path","M18.5 9V15M15.5 12H21.5"]], { stroke: 1.5, sharp: true })
 const Ai = svgGlyph('Section9Ai', [["path","M5 8L7.5 5.5H16.5L19 8V16L16.5 18.5H7.5L5 16Z"],["path","M12 5.5V2.5M2.5 10.5V13.5M21.5 10.5V13.5M9 11V13M15 11V13"]], { stroke: 1.5, sharp: true })
 const Alert = svgGlyph('Section9Alert', [["path","M11 4H13L20.5 18L19.5 19.5H4.5L3.5 18Z"],["path","M12 9V13.8M12 15.8V17.2"]], { stroke: 1.5, sharp: true })
-const All = svgGlyph('Section9All', [["path","M4 7.6V6.1H5.5M4 13.1V11.6H5.5M4 18.6V17.1H5.5"],["path","M8.5 6.1H20M8.5 11.6H20M8.5 17.1H20"]], { stroke: 1.5, sharp: true })
-const Animations = svgGlyph('Section9Animations', [["path","M6 5H20V17L18 19H4V7Z"],["path","M4 8.5H20M4 15.5H20M8 5V8.5M16 5V8.5M8 15.5V19M16 15.5V19"],["path","M10 9.6L14.5 12L10 14.4Z"]], { stroke: 1.5, sharp: true })
+const All = svgGlyph('Section9All', [["path","M4 7.6V6.1H5.5M4 13.1V11.6H5.5M4 18.6V17.1H5.5"],["path","M8.5 6.1H20M8.5 11.6H18M8.5 17.1H16"]], { stroke: 1.5, sharp: true })
+const Animations = svgGlyph('Section9Animations', [["path","M6 5H20V17L18 19H4V7Z"],["path","M4 8H20M4 16H20M8.5 5V8M15.5 5V8M8.5 16V19M15.5 16V19"],["path","M10 9.6L14.6 11.4V12.6L10 14.4Z"]], { stroke: 1.5, sharp: true })
 const Appearance = svgGlyph('Section9Appearance', [["path","M5.5 4.5H15.5L17.5 6.5V9.5H4V6Z"],["path","M17.5 7H20V11.5L12 13.5V16"],["path","M10 16H14V19L12.5 20.5H10Z"]], { stroke: 1.5, sharp: true })
 const Archive = svgGlyph('Section9Archive', [["path","M3.5 8.5V6L5 4.5H19L20.5 6V8.5Z"],["path","M5 8.5V18L6.5 19.5H17.5L19 18V8.5M9.5 12.5H14.5"]], { stroke: 1.5, sharp: true })
-const Attach = svgGlyph('Section9Attach', [["path","M16.5 8V16.2L13.2 19.5H10.3L7 16.2V7.3L9.8 4.5H12.7L15 6.8V14.8L13 16.8H11L9.5 15.3V8.5"]], { stroke: 1.5, sharp: true })
-const Back = svgGlyph('Section9Back', [["path","M16 19L10.5 13.5L10.5 10.5L16 5"]], { stroke: 1.5, sharp: true })
-const Bank = svgGlyph('Section9Bank', [["path","M3.5 9L12 3.8L20.5 9Z"],["path","M5.5 9V17.5M9.8 9V17.5M14.2 9V17.5M18.5 9V17.5M3.5 17.5H20.5M3 20H21"]], { stroke: 1.5, sharp: true })
+const Attach = svgGlyph('Section9Attach', [["path","M18 8.5V16.5L15 19.5H9.5L6.5 16.5V7.5L9.5 4.5H12.5L14.5 6.5V14.5L12.8 16.2H11.5L10.2 14.9V8.5"]], { stroke: 1.5, sharp: true })
+const Back = svgGlyph('Section9Back', [["path","M15 19L9.5 13.5V10.5L15 5"]], { stroke: 1.5, sharp: true })
+const Bank = svgGlyph('Section9Bank', [["path","M3.5 9L10.8 4H13.2L20.5 9Z"],["path","M6.5 9V17.5M12 9V17.5M17.5 9V17.5M4 17.5H20M3 20H21"]], { stroke: 1.5, sharp: true })
 const Bed = svgGlyph('Section9Bed', [["path","M3.5 6V19.5M3.5 15H20.5V19.5M20.5 15V11L19 9.5H10.5V15"],["path","M5.5 15V11.5H9L10.5 13V15"]], { stroke: 1.5, sharp: true })
 const Bold = svgGlyph('Section9Bold', [["path","M6 4.5H14L16.5 7V9.5L14 11.8H6Z"],["path","M6 11.8H15L17.5 14.2V17L15 19.5H6Z"]], { stroke: 1.5, sharp: true })
 const Branch = svgGlyph('Section9Branch', [["path","M7 8.5V15.5M17 8.5V11L14.5 13.5H7"],["path","M5.7 4H8.3L9.5 5.2V7.3L8.3 8.5H5.7L4.5 7.3V5.2Z"],["path","M15.7 4H18.3L19.5 5.2V7.3L18.3 8.5H15.7L14.5 7.3V5.2Z"],["path","M5.7 15.5H8.3L9.5 16.7V18.8L8.3 20H5.7L4.5 18.8V16.7Z"]], { stroke: 1.5, sharp: true })
@@ -27,26 +27,26 @@ const Camera = svgGlyph('Section9Camera', [["path","M4.5 7H8L9.5 4.5H14.5L16 7H1
 const Cart = svgGlyph('Section9Cart', [["path","M3 4.5H6L8.2 14.5H18.2L20.5 7.5H6.8"],["path","M8.5 17H10.5V19H8.5ZM16 17H18V19H16Z"]], { stroke: 1.5, sharp: true })
 const ChangeIcon = svgGlyph('Section9ChangeIcon', [["path","M11.2 4H12.8L16 10.5H8Z"],["path","M6 14H10.5V18.5L9 20H4.5V15.5Z"],["circle",{cx:16.5,cy:17,r:3}]], { stroke: 1.5, sharp: true })
 const Check = svgGlyph('Section9Check', [["path","M4 12.5L8.5 17H10.5L20 7.5"]], { stroke: 1.5, sharp: true })
-const Chevron = svgGlyph('Section9Chevron', [["path","M8 5L13.5 10.5L13.5 13.5L8 19"]], { stroke: 1.5, sharp: true })
-const ChevronDown = svgGlyph('Section9ChevronDown', [["path","M19 8L13.5 13.5L10.5 13.5L5 8"]], { stroke: 1.5, sharp: true })
-const ChevronUp = svgGlyph('Section9ChevronUp', [["path","M5 16L10.5 10.5L13.5 10.5L19 16"]], { stroke: 1.5, sharp: true })
+const Chevron = svgGlyph('Section9Chevron', [["path","M9 5L14.5 10.5V13.5L9 19"]], { stroke: 1.5, sharp: true })
+const ChevronDown = svgGlyph('Section9ChevronDown', [["path","M19 9L13.5 14.5H10.5L5 9"]], { stroke: 1.5, sharp: true })
+const ChevronUp = svgGlyph('Section9ChevronUp', [["path","M5 15L10.5 9.5H13.5L19 15"]], { stroke: 1.5, sharp: true })
 const Circle = svgGlyph('Section9Circle', [["circle",{cx:12,cy:12,r:8.2}]], { stroke: 1.5, sharp: true })
 const ClearFilter = svgGlyph('Section9ClearFilter', [["path","M3.5 5.5V7L9.5 13V19.5H11.5L14.5 16.5V13L18 9.5M3.5 5.5H14.5"],["path","M17.5 4L20.5 7M20.5 4L17.5 7"]], { stroke: 1.5, sharp: true })
 const Clock = svgGlyph('Section9Clock', [["path","M8 4H16L20 8V16L16 20H8L4 16V8Z"],["path","M12 7.3V12H16.2"]], { stroke: 1.5, sharp: true })
 const Close = svgGlyph('Section9Close', [["path","M5.8 5.8L18.2 18.2M18.2 5.8L5.8 18.2"]], { stroke: 1.5, sharp: true })
 const Code = svgGlyph('Section9Code', [["path","M8.5 7.5L4 12L8.5 16.5M15.5 7.5L20 12L15.5 16.5M13.8 5.5L10.2 18.5"]], { stroke: 1.5, sharp: true })
 const Coins = svgGlyph('Section9Coins', [["path","M7.5 4.5H12L14.5 7V11.5L12 14H7.5L5 11.5V7Z"],["path","M14.5 9.5H16.5L19 12V16.5L16.5 19H12L9.5 16.5V14"]], { stroke: 1.5, sharp: true })
-const Colors = svgGlyph('Section9Colors', [["path","M4 4H10V18.5L8.5 20H5.5L4 18.5Z"],["path","M6 16.5H8"],["path","M10 6.5L14.5 5L18.2 8.7L10 16.9"],["path","M14.8 12.2L19.8 14V18.5L18.3 20H8.5"]], { stroke: 1.5, sharp: true })
-const Column = svgGlyph('Section9Column', [["path","M6 4.5H10V17L7.5 19.5H3.5V7Z"],["path","M16.5 4.5H20.5V17L18 19.5H14V7Z"]], { stroke: 1.5, sharp: true })
+const Colors = svgGlyph('Section9Colors', [["path","M4 4H9.8V18.5L8.3 20H5.5L4 18.5Z"],["path","M6 16.5H7.8"],["path","M9.8 7L14.8 4.8L18.2 8.2L9.8 16.6"],["path","M13.5 13H20V18.5L18.5 20H8.3"]], { stroke: 1.5, sharp: true })
+const Column = svgGlyph('Section9Column', [["path","M6 4.5H10V17L7.5 19.5H3.5V7ZM3.5 8.5H10"],["path","M16.5 4.5H20.5V17L18 19.5H14V7ZM14 8.5H20.5"]], { stroke: 1.5, sharp: true })
 const Comment = svgGlyph('Section9Comment', [["path","M6 4.5H20.5V13.5L18.5 15.5H10L5.5 19.5V15.5H3.5V7Z"]], { stroke: 1.5, sharp: true })
-const Contacts = svgGlyph('Section9Contacts', [["path","M8 4.5H12.5L14 6V9L12.5 10.5H8L6.5 9V6Z"],["path","M4 19.5V16.5L7.5 13H13L16.5 16.5V19.5"],["path","M16 5.5H18.5L20 7V9L18.5 10.5H16M17 13.5H19L21 15.5V19"]], { stroke: 1.5, sharp: true })
+const Contacts = svgGlyph('Section9Contacts', [["path","M7.8 4.5H12.2L13.8 6V9L12.2 10.5H7.8L6.2 9V6Z"],["path","M3.8 19.5V16.5L7.2 13H12.8L16.2 16.5V19.5"],["path","M16 5.5H18.5L20 7V9L18.5 10.5H16M17 13.5H19L21 15.5V19"]], { stroke: 1.5, sharp: true })
 const Copy = svgGlyph('Section9Copy', [["path","M8.5 8V4H16.5L20 7.5V16H16"],["path","M4 8H12L16 12V20H4Z"],["path","M12 8V12H16M7 15.5H13"]], { stroke: 1.5, sharp: true })
 const Crop = svgGlyph('Section9Crop', [["path","M7 3.5V15.5L8.5 17H20.5M3.5 7H15.5L17 8.5V20.5"]], { stroke: 1.5, sharp: true })
 const Crown = svgGlyph('Section9Crown', [["path","M3.5 16.5L4.5 7L9 11L12 5.5L15 11L19.5 7L20.5 16.5Z"],["path","M4.5 19.5H19.5"]], { stroke: 1.5, sharp: true })
 const Cutlery = svgGlyph('Section9Cutlery', [["path","M5 3.5V9.5L7.5 11.5L10 9.5V3.5M7.5 3.5V20.5"],["path","M17.5 20.5V4H16L14.5 8V13H17.5"]], { stroke: 1.5, sharp: true })
 const Data = svgGlyph('Section9Data', [["path","M7 4.5H17L19 6.5L17 8.5H7L5 6.5Z"],["path","M5 6.5V17.5L7 19.5H17L19 17.5V6.5"],["path","M5 12L7 14H17L19 12"]], { stroke: 1.5, sharp: true })
-const Date = svgGlyph('Section9Date', [["path","M4 10V7.5L6 5.5H20V10H4M8 3.5V7.5M16 3.5V7.5"],["path","M4 10V18.5L5.5 20H18L20 18V10M8 13.2H10M14 13.2H16M8 17H10M14 17H16"]], { stroke: 1.5, sharp: true })
-const DateTime = svgGlyph('Section9DateTime', [["path","M4 9.5V7L5.5 5.5H18.5L20 7V9.5H4M8 3.5V7M16 3.5V7"],["path","M4 9.5V18L5.5 19.5H10.5M20 9.5V11"],["path","M15.2 13H18.8L20.5 14.7V18.3L18.8 20H15.2L13.5 18.3V14.7Z"],["path","M17 15V16.8H18.6"]], { stroke: 1.5, sharp: true })
+const Date = svgGlyph('Section9Date', [["path","M4 9.5V7.5L6 5.5H20V9.5H4M8 3.5V7.5M16 3.5V7.5"],["path","M4 9.5V18.5L5.5 20H18L20 18V9.5M8 13.2H10M14 13.2H16M8 17H10M14 17H16"]], { stroke: 1.5, sharp: true })
+const DateTime = svgGlyph('Section9DateTime', [["path","M4 9.5V7.5L6 5.5H20V9.5H4M8 3.5V7.5M16 3.5V7.5"],["path","M4 9.5V18.5L5.5 20H10.5M20 9.5V11"],["path","M15.2 13H18.8L20.5 14.7V18.3L18.8 20H15.2L13.5 18.3V14.7Z"],["path","M17 15V16.8H18.6"]], { stroke: 1.5, sharp: true })
 const Delete = svgGlyph('Section9Delete', [["path","M4 7H20M9 7V5.5L10.5 4H15V7"],["path","M6 7L7 18.5L8.5 20H15.5L17 18.5L18 7M10 10V16.5M14 10V16.5"]], { stroke: 1.5, sharp: true })
 const Delivery = svgGlyph('Section9Delivery', [["path","M4.5 16H3V7.5L4.5 6H14V16H10.5"],["path","M14 9.5H18L21 12.5V16H19.5"],["path","M6 16H9V19H6ZM15 16H18V19H15Z"]], { stroke: 1.5, sharp: true })
 const Device = svgGlyph('Section9Device', [["path","M11.5 16H5L3.5 14.5V5.5L5 4H16.5V8M6.5 19.5H11.5M9 16V19.5"],["path","M15 9.5H19.5L20.5 10.5V19L19.5 20H15L14 19V10.5Z"]], { stroke: 1.5, sharp: true })
@@ -57,7 +57,7 @@ const Error = svgGlyph('Section9Error', [["path","M8.5 4H15.5L20 8.5V15.5L15.5 2
 const External = svgGlyph('Section9External', [["path","M10 5H6L4 7V18L6 20H17L19 18V14"],["path","M11.5 12.5L19.5 4.5M14.5 4.5H19.5V9.5"]], { stroke: 1.5, sharp: true })
 const Favorite = svgGlyph('Section9Favorite', [["path","M12 4.5L14.3 9.4L19.4 10.1L15.7 13.8L16.6 19.2L12 16.7L7.4 19.2L8.3 13.8L4.6 10.1L9.7 9.4Z"]], { stroke: 1.5, sharp: true })
 const Feed = svgGlyph('Section9Feed', [["path","M4.5 16.5H7.5V19.5H4.5Z"],["path","M4.5 10.5H8L13.5 16V19.5M4.5 4.5H10L19.5 14V19.5"]], { stroke: 1.5, sharp: true })
-const File = svgGlyph('Section9File', [["path","M7.5 4H14.5L19 8.5V18.5L17.5 20H6V5.5Z"],["path","M14.5 4V8.5H19M9.5 13H15.5M9.5 16.5H15.5"]], { stroke: 1.5, sharp: true })
+const File = svgGlyph('Section9File', [["path","M7.5 4H14.5L19 8.5V18.5L17.5 20H6V5.5Z"],["path","M14.5 4V8.5H19"]], { stroke: 1.5, sharp: true })
 const FileText = svgGlyph('Section9FileText', [["path","M7.5 4H14.5L19 8.5V18.5L17.5 20H6V5.5Z"],["path","M14.5 4V8.5H19M9.5 12H15.5M9.5 15H15.5M9.5 18H13"]], { stroke: 1.5, sharp: true })
 const Filter = svgGlyph('Section9Filter', [["path","M3.5 5.5V7L9.5 13V19.5H11.5L14.5 16.5V13L20.5 7V5.5Z"]], { stroke: 1.5, sharp: true })
 const Flag = svgGlyph('Section9Flag', [["path","M5 4V20"],["path","M5 5H18.5V6.5L15.5 9L18.5 11.5V13H5"]], { stroke: 1.5, sharp: true })
@@ -71,7 +71,7 @@ const Globe = svgGlyph('Section9Globe', [["path","M8 4H16L20 8V16L16 20H8L4 16V8
 const Graph = svgGlyph('Section9Graph', [["path","M10.5 8.2L6.8 15.2M13.5 8.2L17.2 15.2M8.8 17.5H15.2"],["path","M10.5 4H13.5L14.8 5.3V7.3L13.5 8.5H10.5L9.2 7.3V5.3Z"],["path","M4.5 15.2H7.5L8.8 16.5V18.5L7.5 19.8H4.5L3.2 18.5V16.5Z"],["path","M16.5 15.2H19.5L20.8 16.5V18.5L19.5 19.8H16.5L15.2 18.5V16.5Z"]], { stroke: 1.5, sharp: true })
 const GripVertical = svgGlyph('Section9GripVertical', [["path","M8.5 6H10V7.5H8.5ZM14 6H15.5V7.5H14ZM8.5 11.2H10V12.7H8.5ZM14 11.2H15.5V12.7H14ZM8.5 16.5H10V18H8.5ZM14 16.5H15.5V18H14Z"]], { stroke: 1.5, sharp: true })
 const Help = svgGlyph('Section9Help', [["path","M8.5 4H15.5L20 8.5V15.5L15.5 20H8.5L4 15.5V8.5Z"],["path","M9.5 9.2L10.8 7.5H13.6L14.8 8.8V10.4L12 12.2V13.8M12 15.8V17.2"]], { stroke: 1.5, sharp: true })
-const Hide = svgGlyph('Section9Hide', [["path","M8.5 6.5H16.5L21 12L18.2 15.4M15.5 17.5H7.5L3 12L5.8 8.6"],["path","M4 4L20 20"]], { stroke: 1.5, sharp: true })
+const Hide = svgGlyph('Section9Hide', [["path","M8.2 6.5H17L21 12L18.4 15.6M15.8 17.5H7L3 12L5.6 8.4"],["path","M4 4L20 20"]], { stroke: 1.5, sharp: true })
 const History = svgGlyph('Section9History', [["path","M4.8 13.8V16L8.8 20H15.2L20 15.2V8.8L15.2 4H9L5.5 7.5"],["path","M5.5 3.5V8.5H10.5"],["path","M12 7.3V12H16.2"]], { stroke: 1.5, sharp: true })
 const Home = svgGlyph('Section9Home', [["path","M3.5 11L10.5 4H13.5L20.5 11"],["path","M6 9V18L7.5 19.5H10V14H14V19.5H16.5L18 18V9"]], { stroke: 1.5, sharp: true })
 const Image = svgGlyph('Section9Image', [["path","M5 4.5H19L20.5 6V18L19 19.5H5L3.5 18V6Z"],["path","M3.5 16L9.5 10.5L14 14.8L16.8 12.2L20.5 15.8"],["circle",{"cx":15.5,"cy":8.5,"r":1.5}]], { stroke: 1.5, sharp: true })
@@ -111,12 +111,12 @@ const Pause = svgGlyph('Section9Pause', [["path","M6 5H9.5V19H6ZM14.5 5H18V19H14
 const Payment = svgGlyph('Section9Payment', [["path","M5 5H19L20.5 6.5V17.5L19 19H5L3.5 17.5V6.5Z"],["path","M3.5 9.5H20.5M6.5 14.5H11.5"]], { stroke: 1.5, sharp: true })
 const Percent = svgGlyph('Section9Percent', [["path","M18.5 5.5L5.5 18.5"],["path","M6 5.5H9L10 6.5V9.5L9 10.5H6L5 9.5V6.5Z"],["path","M15 13.5H18L19 14.5V17.5L18 18.5H15L14 17.5V14.5Z"]], { stroke: 1.5, sharp: true })
 const Phone = svgGlyph('Section9Phone', [["path","M6.5 4L10.5 8V9.5L8.8 11.2L12.8 15.2L14.5 13.5H16L20 17.5L17.5 20H14L4 10V6.5Z"]], { stroke: 1.5, sharp: true })
-const PiggyBank = svgGlyph('Section9PiggyBank', [["path","M4.5 11.5L7.5 8H15L18 10.5H20.5V14H18.5L17 16.5V19.5H14.5V17.5H9.5V19.5H7V16.5L4.5 14Z"],["path","M11 8L9 5.5H11.5M4.5 12H3M11 10.5H14"]], { stroke: 1.5, sharp: true })
+const PiggyBank = svgGlyph('Section9PiggyBank', [["path","M4.5 11.5L7.5 8H15L18 10.5H20.5V14H18.5L17 16.5V19.5H14.5V17.5H9.5V19.5H7V16.5L4.5 14Z"],["path","M8.5 8L7 5.5L10.2 6.8M4.5 12H3M11 10.5H14"]], { stroke: 1.5, sharp: true })
 const Pin = svgGlyph('Section9Pin', [["path","M11.5 3.5L20.5 12.5L18 15L9 6Z"],["path","M10.5 7.5L6.5 11.5L12.5 17.5L16.5 13.5"],["path","M9.5 14.5L4 20"]], { stroke: 1.5, sharp: true })
-const Play = svgGlyph('Section9Play', [["path","M6.5 4.5L19.5 12L6.5 19.5Z"]], { stroke: 1.5, sharp: true })
+const Play = svgGlyph('Section9Play', [["path","M6.5 4.5L19 11V13L6.5 19.5Z"]], { stroke: 1.5, sharp: true })
 const Plus = svgGlyph('Section9Plus', [["path","M5.5 12H18.5M12 5.5V18.5"]], { stroke: 1.5, sharp: true })
 const Print = svgGlyph('Section9Print', [["path","M7 9V4H15.5L17 5.5V9"],["path","M7 16.5H4V11L6 9H20V14.5L18 16.5H17"],["path","M7 13.5H17V18.5L15.5 20H7Z"],["path","M16.5 11.5H18.5"]], { stroke: 1.5, sharp: true })
-const Profile = svgGlyph('Section9Profile', [["path","M7.8 4.5H12L13.6 6V9L12 10.5H7.8L6.2 9V6Z"],["path","M3.8 19.5V16.5L7.2 13H12.2"],["path","M13.5 19.5L14.5 16L18.5 12L21 14.5L17 18.5Z"]], { stroke: 1.5, sharp: true })
+const Profile = svgGlyph('Section9Profile', [["path","M7.8 4.5H12.2L13.8 6V9L12.2 10.5H7.8L6.2 9V6Z"],["path","M3.8 19.5V16.5L7.2 13H12.2"],["path","M13.5 19.5L14.5 16L18.5 12L21 14.5L17 18.5Z"]], { stroke: 1.5, sharp: true })
 const Quote = svgGlyph('Section9Quote', [["path","M4.5 5.5V18.5M9.5 7H20M9.5 12H20M9.5 17H16"]], { stroke: 1.5, sharp: true })
 const Receipt = svgGlyph('Section9Receipt', [["path","M7 3.5H18.5V20.5L16 18.5L14 20.5L12 18.5L10 20.5L8 18.5L5.5 20.5V5Z"],["path","M8.5 8.5H15.5M8.5 12H15.5M8.5 15.2H12.5"]], { stroke: 1.5, sharp: true })
 const Redo = svgGlyph('Section9Redo', [["path","M17.5 9.5H8.5L4 14V19M15.5 5.5L19.5 8.5V10.5L15.5 13.5"]], { stroke: 1.5, sharp: true })
@@ -129,15 +129,15 @@ const RotateRight = svgGlyph('Section9RotateRight', [["path","M18.8 14.5A7.2 7.2
 const Save = svgGlyph('Section9Save', [["path","M6 4H17L20 7V18L18 20H4V6Z"],["path","M8 4V8H15V4M7.5 20V12H16.5V20"]], { stroke: 1.5, sharp: true })
 const Search = svgGlyph('Section9Search', [["path","M13.75 16.13A6.5 6.5 0 1 1 16.13 13.75"],["path","M16.2 16.2L20.5 20.5"]], { stroke: 1.5, sharp: true })
 const Security = svgGlyph('Section9Security', [["path","M12 3L19.5 6V12.5L16.5 17.5L12 21L7.5 17.5L4.5 12.5V6Z"],["path","M9.2 12L11.1 13.9L15 9.8"]], { stroke: 1.5, sharp: true })
-const Send = svgGlyph('Section9Send', [["path","M4 10.2L19.4 4.2L19.9 4.7L16 19.3H15.2L12.2 14M12.4 11.6L19.4 4.6"]], { stroke: 1.5, sharp: true })
+const Send = svgGlyph('Section9Send', [["path","M4 10.2L19.4 4.2L19.9 4.7L15.8 19.3H15L11.5 13.5Z"],["path","M13.5 11.5L19.4 4.7"]], { stroke: 1.5, sharp: true })
 const Service = svgGlyph('Section9Service', [["path","M6 18H18.5L21 15.5V12.5L18.5 10H17A5.2 5.2 0 0 0 6.8 9.2L3.5 12.5V15.5Z"]], { stroke: 1.5, sharp: true })
 const Settings = svgGlyph('Section9Settings', [["path","M8.5 5.5H15.5L18.5 8.5V15.5L15.5 18.5H8.5L5.5 15.5V8.5Z"],["path","M12 2.5V5.5M12 18.5V21.5M2.5 12H5.5M18.5 12H21.5"],["circle",{cx:12,cy:12,r:2.25}]], { stroke: 1.5, sharp: true })
 const Share = svgGlyph('Section9Share', [["path","M8.5 10.8L15 7.2M8.5 13.2L15 16.8"],["path","M4.5 9.8H7.3L8.5 11V13L7.3 14.2H4.5L3.3 13V11Z"],["path","M16.2 4H19L20.2 5.2V7.2L19 8.4H16.2L15 7.2V5.2Z"],["path","M16.2 15.6H19L20.2 16.8V18.8L19 20H16.2L15 18.8V16.8Z"]], { stroke: 1.5, sharp: true })
-const Show = svgGlyph('Section9Show', [["path","M2.5 12L6.5 6.5H17.5L21.5 12L17.5 17.5H6.5Z"],["circle",{cx:12,cy:12,r:3}]], { stroke: 1.5, sharp: true })
-const SidebarClose = svgGlyph('Section9SidebarClose', [["path","M18 5.5H6L3.5 8V18H18L20.5 15.5V5.5"],["path","M9.5 5.5V18"],["path","M17.1 7.7L13.6 11.2V12.3L16.2 14.9"]], { stroke: 1.5, sharp: true })
-const SidebarOpen = svgGlyph('Section9SidebarOpen', [["path","M18 5.5H6L3.5 8V18H18L20.5 15.5V5.5"],["path","M9.5 5.5V18"],["path","M13.4 7.7L16.9 11.2V12.3L14.3 14.9"]], { stroke: 1.5, sharp: true })
-const SignIn = svgGlyph('Section9SignIn', [["path","M11 4.5H18L19.5 6V18L18 19.5H11"],["path","M4 12H14.5M11 8.5L14.5 12L11 15.5"]], { stroke: 1.5, sharp: true })
-const SignOut = svgGlyph('Section9SignOut', [["path","M13 4.5H6L4.5 6V18L6 19.5H13"],["path","M10 12H20M16.5 8.5L20 12L16.5 15.5"]], { stroke: 1.5, sharp: true })
+const Show = svgGlyph('Section9Show', [["path","M3 12L7 6.5H17L21 12L17 17.5H7Z"],["circle",{cx:12,cy:12,r:3}]], { stroke: 1.5, sharp: true })
+const SidebarClose = svgGlyph('Section9SidebarClose', [["path","M18 5H6L3.5 7.5V19H18L20.5 16.5V5"],["path","M9.5 5V19"],["path","M16.5 8.5L13 11.1V12.9L16.5 15.5"]], { stroke: 1.5, sharp: true })
+const SidebarOpen = svgGlyph('Section9SidebarOpen', [["path","M18 5H6L3.5 7.5V19H18L20.5 16.5V5"],["path","M9.5 5V19"],["path","M13 8.5L16.5 11.1V12.9L13 15.5"]], { stroke: 1.5, sharp: true })
+const SignIn = svgGlyph('Section9SignIn', [["path","M11 4.5H18L19.5 6V18L18 19.5H11"],["path","M4 12H13.5M11 8.5L14.5 11.1V12.9L11 15.5"]], { stroke: 1.5, sharp: true })
+const SignOut = svgGlyph('Section9SignOut', [["path","M13 4.5H6L4.5 6V18L6 19.5H13"],["path","M10 12H19M16.5 8.5L20 11.1V12.9L16.5 15.5"]], { stroke: 1.5, sharp: true })
 const Skip = svgGlyph('Section9Skip', [["path","M5 5.5L15.5 11V13L5 18.5Z"],["path","M19 5.5V18.5"]], { stroke: 1.5, sharp: true })
 const Sliders = svgGlyph('Section9Sliders', [["path","M3.5 7.5H7.5M12 7.5H20.5M3.5 16.5H12M16.5 16.5H20.5"],["path","M7.5 6L9 4.5H12V9L10.5 10.5H7.5Z"],["path","M12 15L13.5 13.5H16.5V18L15 19.5H12Z"]], { stroke: 1.5, sharp: true })
 const Split = svgGlyph('Section9Split', [["path","M5 4.5H19L20.5 6V18L19 19.5H5L3.5 18V6Z"],["path","M12 4.5V19.5"]], { stroke: 1.5, sharp: true })
@@ -156,7 +156,7 @@ const Threads = svgGlyph('Section9Threads', [["path","M5 4.5H15.5V13.5H8.5L5.5 1
 const ThumbDown = svgGlyph('Section9ThumbDown', [["path","M4 4.5H8V14H4Z"],["path","M8 13.5L12 19.5H14.5V14.5H19.5L20.5 12.5L19 6L17.5 4.5H8"]], { stroke: 1.5, sharp: true })
 const ThumbUp = svgGlyph('Section9ThumbUp', [["path","M4 10H8V19.5H4Z"],["path","M8 10.5L12 4.5H14.5V9.5H19.5L20.5 11.5L19 18L17.5 19.5H8"]], { stroke: 1.5, sharp: true })
 const Timeline = svgGlyph('Section9Timeline', [["path","M4.5 4V20"],["path","M7.5 5.5H14.5V8H7.5Z"],["path","M10 11H19.5V13.5H10ZM7.5 16.5H16V19H7.5Z"]], { stroke: 1.5, sharp: true })
-const Tip = svgGlyph('Section9Tip', [["path","M9.5 16.5V14.2L7 12V8.2L9.5 5.8H14.5L17 8.2V12L14.5 14.2V16.5Z"],["path","M9.5 19.5H14.5M12 2V3.5M4.2 5.2L5.5 6.5M19.8 5.2L18.5 6.5M2.5 11H4.2M19.8 11H21.5"]], { stroke: 1.5, sharp: true })
+const Tip = svgGlyph('Section9Tip', [["path","M9.5 16.5V14.4L7 12.2V8.6L9.5 6.2H14.5L17 8.6V12.2L14.5 14.4V16.5Z"],["path","M9.5 19.5H14.5M12 2.5V4.2M4.5 5.5L5.8 6.8M19.5 5.5L18.2 6.8M2.5 11H4.4M19.6 11H21.5"]], { stroke: 1.5, sharp: true })
 const Trend = svgGlyph('Section9Trend', [["path","M4 4V19.5H20.5"],["path","M6.5 15.5L11 11L14.2 13.5L19.5 7"]], { stroke: 1.5, sharp: true })
 const TrendDown = svgGlyph('Section9TrendDown', [["path","M3.5 6.5L9.5 12.5L13 9L19.5 16.5"],["path","M14.5 16.5H19.5V11.5"]], { stroke: 1.5, sharp: true })
 const TrendUp = svgGlyph('Section9TrendUp', [["path","M3.5 17.5L9.5 11.5L13 15L19.5 7.5"],["path","M14.5 7.5H19.5V12.5"]], { stroke: 1.5, sharp: true })
@@ -164,17 +164,91 @@ const Trophy = svgGlyph('Section9Trophy', [["path","M7.5 4.5H16.5V10.5L14 14H10L
 const Underline = svgGlyph('Section9Underline', [["path","M6.5 4.5V13.5L9.5 16.5H14.5L17.5 13.5V4.5M4.5 19.5H19.5"]], { stroke: 1.5, sharp: true })
 const Undo = svgGlyph('Section9Undo', [["path","M6.5 9.5H15.5L20 14V19M8.5 5.5L4.5 8.5V10.5L8.5 13.5"]], { stroke: 1.5, sharp: true })
 const Upload = svgGlyph('Section9Upload', [["path","M4 13.8V17.8L6 19.8H17.8L20 17.6V13.8"],["path","M12 7V14.5M7.5 8L11 4.5H13L16.5 8"]], { stroke: 1.5, sharp: true })
-const VerifiedUser = svgGlyph('Section9VerifiedUser', [["path","M7.8 4.5H12L13.6 6V9L12 10.5H7.8L6.2 9V6Z"],["path","M3.8 19.5V16.5L7.2 13H12.2"],["path","M14 17.2L16.3 19.5L20.8 14.8"]], { stroke: 1.5, sharp: true })
+const VerifiedUser = svgGlyph('Section9VerifiedUser', [["path","M7.8 4.5H12.2L13.8 6V9L12.2 10.5H7.8L6.2 9V6Z"],["path","M3.8 19.5V16.5L7.2 13H12.2"],["path","M14 17.2L16.3 19.5L20.8 14.8"]], { stroke: 1.5, sharp: true })
 const Video = svgGlyph('Section9Video', [["path","M4.5 6H13.5L15 7.5V18H4.5L3 16.5V7.5Z"],["path","M15 10.2L21 6.5V17.5L15 13.8"]], { stroke: 1.5, sharp: true })
 const Waiting = svgGlyph('Section9Waiting', [["path","M5.5 4H18.5M5.5 20H18.5"],["path","M7 4V7.5L12 12L17 7.5V4M7 20V16.5L12 12L17 16.5V20"]], { stroke: 1.5, sharp: true })
 const Wallet = svgGlyph('Section9Wallet', [["path","M5 5H18.5V8.5M3.5 6.5L5 5M3.5 6.5V17.5L5 19H19L20.5 17.5V8.5H3.5Z"],["path","M20.5 12H15L13.8 13.5V14.5L15 16H20.5"]], { stroke: 1.5, sharp: true })
 const Weight = svgGlyph('Section9Weight', [["path","M6 4H18L20 6V18L18 20H6L4 18V6Z"],["path","M7.5 10.5L9.5 8H14.5L16.5 10.5M12 12.5L14.2 9"]], { stroke: 1.5, sharp: true })
-const WindowMaximize = svgGlyph('Section9WindowMaximize', [["path","M6 4.5H18L19.5 6V18L18 19.5H6L4.5 18V6Z"]], { stroke: 1.5, sharp: true })
+const WindowMaximize = svgGlyph('Section9WindowMaximize', [["path","M6 4.5H18L19.5 6V18L18 19.5H6L4.5 18V6Z"],["path","M4.5 8.5H19.5"]], { stroke: 1.5, sharp: true })
 const WindowMinimize = svgGlyph('Section9WindowMinimize', [["path","M5 12H19"]], { stroke: 1.5, sharp: true })
-const WindowRestore = svgGlyph('Section9WindowRestore', [["path","M8 8V4H18L20 6V16H16"],["path","M4 8H16V20H4Z"]], { stroke: 1.5, sharp: true })
+const WindowRestore = svgGlyph('Section9WindowRestore', [["path","M8 8V4H18L20 6V16H16"],["path","M4 8H14.5L16 9.5V20H4ZM4 11H16"]], { stroke: 1.5, sharp: true })
 const Workout = svgGlyph('Section9Workout', [["path","M3 12H5.5M9 12H15M18.5 12H21"],["path","M5.5 7.5H9V16.5H5.5ZM15 7.5H18.5V16.5H15Z"]], { stroke: 1.5, sharp: true })
-const ZoomIn = svgGlyph('Section9ZoomIn', [["path","M13.5 16.5H8L4.5 13V8L8 4.5H13L16.5 8V13.5"],["path","M16.5 16.5L20.5 20.5"],["path","M7.7 10.5H13.3M10.5 7.7V13.3"]], { stroke: 1.5, sharp: true })
-const ZoomOut = svgGlyph('Section9ZoomOut', [["path","M13.5 16.5H8L4.5 13V8L8 4.5H13L16.5 8V13.5"],["path","M16.5 16.5L20.5 20.5"],["path","M7.7 10.5H13.3"]], { stroke: 1.5, sharp: true })
+const ZoomIn = svgGlyph('Section9ZoomIn', [["path","M13.75 16.13A6.5 6.5 0 1 1 16.13 13.75"],["path","M16.2 16.2L20.5 20.5"],["path","M7.5 10.5H13.5M10.5 7.5V13.5"]], { stroke: 1.5, sharp: true })
+const ZoomOut = svgGlyph('Section9ZoomOut', [["path","M13.75 16.13A6.5 6.5 0 1 1 16.13 13.75"],["path","M16.2 16.2L20.5 20.5"],["path","M7.5 10.5H13.5"]], { stroke: 1.5, sharp: true })
+const Alarm = svgGlyph('Section9Alarm', [["path","M8.8 6.5H15.2L18.5 9.8V16.2L15.2 19.5H8.8L5.5 16.2V9.8Z"],["path","M12 9.6V13H15.2M4 7L7 4M20 7L17 4M6.8 18.6L5 20.4M17.2 18.6L19 20.4"]], { stroke: 1.5, sharp: true })
+const CalendarDays = svgGlyph('Section9CalendarDays', [["path","M4 9.5V7.5L6 5.5H20V9.5H4M8 3.5V7.5M16 3.5V7.5"],["path","M4 9.5V18.5L5.5 20H18L20 18V9.5M7.2 13.2H8.8M11.2 13.2H12.8M15.2 13.2H16.8M7.2 16.8H8.8M11.2 16.8H12.8M15.2 16.8H16.8"]], { stroke: 1.5, sharp: true })
+const CalendarRange = svgGlyph('Section9CalendarRange', [["path","M4 9.5V7.5L6 5.5H20V9.5H4M8 3.5V7.5M16 3.5V7.5"],["path","M4 9.5V18.5L5.5 20H18L20 18V9.5M7.2 13.2H8.8M11.2 13.2H16.8M7.2 16.8H12.8M15.2 16.8H16.8"]], { stroke: 1.5, sharp: true })
+const CheckCircle = svgGlyph('Section9CheckCircle', [["path","M8.5 4H15.5L20 8.5V15.5L15.5 20H8.5L4 15.5V8.5Z"],["path","M7.8 12.2L10.3 14.7H11.7L16.2 10.2"]], { stroke: 1.5, sharp: true })
+const ClipboardList = svgGlyph('Section9ClipboardList', [["path","M9.5 3.5H14.5L15.5 4.5V7H8.5V4.5Z"],["path","M8.5 5.5H6.5L5 7V18.5L6.5 20H17.5L19 18.5V7L17.5 5.5H15.5"],["path","M7.5 12.2V10.7H9M11.4 11.5H16.5M7.5 16.4V14.9H9M11.4 15.7H16.5"]], { stroke: 1.5, sharp: true })
+const ListPlus = svgGlyph('Section9ListPlus', [["path","M4 6.5H19.5M4 11.8H13M4 17.1H11.5"],["path","M17 12.6V19M13.8 15.8H20.2"]], { stroke: 1.5, sharp: true })
+const Repeat = svgGlyph('Section9Repeat', [["path","M4.5 11.5V9L6.5 7H18.5M16 4L19 6.3V7.7L16 10"],["path","M19.5 12.5V15L17.5 17H5.5M8 20L5 17.7V16.3L8 14"]], { stroke: 1.5, sharp: true })
+const Snooze = svgGlyph('Section9Snooze', [["path","M11.5 20H8L4 16V8L8 4H16L20 8V11.5M12 7.3V12L14.5 13.5"],["path","M17.5 15V20.5M14.5 17.5L16.8 15.2H18.2L20.5 17.5"]], { stroke: 1.5, sharp: true })
+const StickyNote = svgGlyph('Section9StickyNote', [["path","M6 4.5H19.5V15L15 19.5H4.5V6Z"],["path","M15 19.5V15H19.5"]], { stroke: 1.5, sharp: true })
+const Sunrise = svgGlyph('Section9Sunrise', [["path","M3.5 16.8H7.8V14.8L10 12.6H14L16.2 14.8V16.8H20.5M3.5 20H20.5"],["path","M5.2 10L6.8 11.6M18.8 10L17.2 11.6M12 4.5V10M8.5 7.5L11 5H13L15.5 7.5"]], { stroke: 1.5, sharp: true })
+const Timer = svgGlyph('Section9Timer', [["path","M8.8 6.8H15.2L18.5 10.1V16.5L15.2 19.8H8.8L5.5 16.5V10.1Z"],["path","M9.5 3.8H14.5M12 3.8V6.8M17.2 8.2L19 6.4M12 13.3L15 10.3"]], { stroke: 1.5, sharp: true })
+const Sofa = svgGlyph('Section9Sofa', [["path","M5.5 10V7L7 5.5H17L18.5 7V10"],["path","M3 11.5L4.5 10H6.5V14H17.5V10H19.5L21 11.5V17.5H3Z"],["path","M12 5.5V14M5.5 17.5V19.5M18.5 17.5V19.5"]], { stroke: 1.5, sharp: true })
+const Bath = svgGlyph('Section9Bath', [["path","M3.5 12H20.5M4.5 12V15.5L7 18H17L19.5 15.5V12"],["path","M6 12V5.5L7.5 4H10.5L12 5.5V7.5M10 7.5H14"],["path","M7.5 18L6 20M16.5 18L18 20"]], { stroke: 1.5, sharp: true })
+const Lamp = svgGlyph('Section9Lamp', [["path","M8 4.5H16L19.5 12.5H4.5Z"],["path","M12 12.5V19.5M7.5 19.5H16.5M15.5 12.5V16"]], { stroke: 1.5, sharp: true })
+const Baby = svgGlyph('Section9Baby', [["path","M8.5 6.5H15.5L19 10V16.5L15.5 20H8.5L5 16.5V10Z"],["path","M5 11.5H3.2V14.5H5M19 11.5H20.8V14.5H19M12 6.5V4.5L13.5 3H15.5"],["path","M9.2 12V13.5M14.8 12V13.5M9.5 16L11 17.2H13L14.5 16"]], { stroke: 1.5, sharp: true })
+const PawPrint = svgGlyph('Section9PawPrint', [["path","M9.5 12H14.5L17.5 15V18.5L16 20H8L6.5 18.5V15Z"],["path","M4 8.5H5.4L6.4 9.5V11.5L5.4 12.5H4L3 11.5V9.5Z"],["path","M8.2 3.5H9.6L10.6 4.5V6.5L9.6 7.5H8.2L7.2 6.5V4.5Z"],["path","M14.4 3.5H15.8L16.8 4.5V6.5L15.8 7.5H14.4L13.4 6.5V4.5Z"],["path","M18.6 8.5H20L21 9.5V11.5L20 12.5H18.6L17.6 11.5V9.5Z"]], { stroke: 1.5, sharp: true })
+const Cat = svgGlyph('Section9Cat', [["path","M5.5 15V5H7L10 8H14L17 5H18.5V15L15 19H9Z"],["path","M9.5 11.2V12.8M14.5 11.2V12.8M10.8 15H13.2M12 15V16.8"],["path","M3 13H5.5M3 15.5H5.5M18.5 13H21M18.5 15.5H21"]], { stroke: 1.5, sharp: true })
+const Dog = svgGlyph('Section9Dog', [["path","M8.5 5H15.5L17.5 7V15.5L15 19.5H9L6.5 15.5V7Z"],["path","M6.5 7L3 9.5V14.5L4.5 15.5L6.5 14.5M17.5 7L21 9.5V14.5L19.5 15.5L17.5 14.5"],["path","M9.5 10V11.6M14.5 10V11.6M10.5 14.2H13.5M12 14.2V17"]], { stroke: 1.5, sharp: true })
+const Briefcase = svgGlyph('Section9Briefcase', [["path","M5 8H19L20.5 9.5V18L19 19.5H5L3.5 18V9.5Z"],["path","M8.5 8V6L10 4.5H14L15.5 6V8"],["path","M3.5 13H10M14 13H20.5M10 11.5H14V14.5H10Z"]], { stroke: 1.5, sharp: true })
+const Building = svgGlyph('Section9Building', [["path","M3.5 20H20.5M5.5 20V5L7 3.5H17L18.5 5V20"],["path","M10 20V16H14V20"],["path","M8.5 7.5H10.5M13.5 7.5H15.5M8.5 11.8H10.5M13.5 11.8H15.5"]], { stroke: 1.5, sharp: true })
+const GraduationCap = svgGlyph('Section9GraduationCap', [["path","M12 4.5L20.8 8.4V9.6L12 13.5L3.2 9.6V8.4Z"],["path","M6.5 11.2V16L10.5 18.5H13.5L17.5 16V11.2M20.5 9.6V17"]], { stroke: 1.5, sharp: true })
+const Library = svgGlyph('Section9Library', [["path","M3 19.5H21M3.5 19.5V4.5H7.5V19.5M7.5 8H11.5V19.5"],["path","M13.2 6.8L16.8 6L20.2 18.7L16.6 19.5Z"]], { stroke: 1.5, sharp: true })
+const Notebook = svgGlyph('Section9Notebook', [["path","M6 4H17.5L19.5 6V18L17.5 20H6Z"],["path","M3.5 8H7.5M3.5 12H7.5M3.5 16H7.5"],["path","M10.5 9.5H16.5M10.5 14H15"]], { stroke: 1.5, sharp: true })
+const Laptop = svgGlyph('Section9Laptop', [["path","M5.5 15.5V6.5L7 5H17L18.5 6.5V15.5"],["path","M3 15.5H21L19.5 19H4.5Z"]], { stroke: 1.5, sharp: true })
+const Rocket = svgGlyph('Section9Rocket', [["path","M18 4H14.5L7.5 11L13 16.5L20 9.5V6Z"],["path","M11 7.5H7L4.5 10V11H7.5M16.5 13V17L14 19.5H13V16.5"],["path","M8 16L5 19"],["circle",{cx:14.5,cy:9.5,r:1.8}]], { stroke: 1.5, sharp: true })
+const Plane = svgGlyph('Section9Plane', [["path","M11 3.5H13L13.5 5V8.5L20.5 12.5V15L13.5 13V16.5L16.5 18.5V20.5L12.8 19.5H11.2L7.5 20.5V18.5L10.5 16.5V13L3.5 15V12.5L10.5 8.5V5Z"]], { stroke: 1.5, sharp: true })
+const Map = svgGlyph('Section9Map', [["path","M3.5 6.5L9 4.5L15 7L20.5 5V17.5L15 19.5L9 17L3.5 19Z"],["path","M9 4.5V17M15 7V19.5"]], { stroke: 1.5, sharp: true })
+const Compass = svgGlyph('Section9Compass', [["path","M8.5 4H15.5L20 8.5V15.5L15.5 20H8.5L4 15.5V8.5Z"],["path","M15.8 7.2L16.8 8.2L14 14L8.2 16.8L7.2 15.8L10 10Z"]], { stroke: 1.5, sharp: true })
+const Tent = svgGlyph('Section9Tent', [["path","M11 5H13L20.5 18.5L19.5 19.5H4.5L3.5 18.5Z"],["path","M9 19.5L11.2 13.5H12.8L15 19.5M3 19.5H21"]], { stroke: 1.5, sharp: true })
+const Luggage = svgGlyph('Section9Luggage', [["path","M7 7.5H17L18.5 9V17.5L17 19H7L5.5 17.5V9Z"],["path","M9.5 7.5V4.5L10.5 3.5H13.5L14.5 4.5V7.5"],["path","M9.5 10.5V16M14.5 10.5V16M8.5 19V20.8M15.5 19V20.8"]], { stroke: 1.5, sharp: true })
+const Train = svgGlyph('Section9Train', [["path","M7 4H17L19 6V15.5L17 17.5H7L5 15.5V6Z"],["path","M5 11H19M12 4V11M8 14.2H10M14 14.2H16"],["path","M8.5 17.5L5.5 20.5M15.5 17.5L18.5 20.5"]], { stroke: 1.5, sharp: true })
+const Ship = svgGlyph('Section9Ship', [["path","M6 11.5V7.5H8.5V4H12V7.5H15.5L17 9V11.5"],["path","M3 11.5H21L19 16.5H5Z"],["path","M3.5 20L6 18.8H8L10.5 20H13.5L16 18.8H18L20.5 20"]], { stroke: 1.5, sharp: true })
+const Car = svgGlyph('Section9Car', [["path","M5.5 10.5L7.5 5.5H16.5L18.5 10.5"],["path","M3.5 12L5 10.5H19L20.5 12V16.5H3.5Z"],["path","M6.5 13.5H8.5M15.5 13.5H17.5M5.5 16.5V19H8V16.5M16 16.5V19H18.5V16.5"]], { stroke: 1.5, sharp: true })
+const Bike = svgGlyph('Section9Bike', [["circle",{cx:6.2,cy:16,r:3.5}],["circle",{cx:17.8,cy:16,r:3.5}],["path","M6.2 16L9.8 9.5H15.6L11.5 16H6.2"],["path","M7.5 6H11M9 6L11.5 16M17.8 16L14.8 6H18"]], { stroke: 1.5, sharp: true })
+const Mountain = svgGlyph('Section9Mountain', [["path","M3 19L8.5 6.5H10.5L16 19"],["path","M13.3 12.8L15.5 9.5H17.2L21 19H3"]], { stroke: 1.5, sharp: true })
+const PalmTree = svgGlyph('Section9PalmTree', [["path","M12 8.5L10.8 14V19.5M7.5 19.5H15"],["path","M12 8.5L9.5 4.8H6L3.8 7M12 8.5L7.5 9L4.5 12.2"],["path","M12 8.5L14.5 4.8H18L20.2 7M12 8.5L16.5 9L19.5 12.2"]], { stroke: 1.5, sharp: true })
+const HeartPulse = svgGlyph('Section9HeartPulse', [["path","M4 8L7 5H9.8L12 7.2L14.2 5H17L20 8V11.5L13 19.5H11L4 11.5Z"],["path","M7 12H9L10.4 9.5L12.8 14.5L14.2 12H17"]], { stroke: 1.5, sharp: true })
+const Stethoscope = svgGlyph('Section9Stethoscope', [["path","M6.5 4H5L4 5V10.5L6.5 13H10L12.5 10.5V5L11.5 4H10"],["path","M8.2 13V17L10.7 19.5H15.5L18 17V12.2"],["circle",{cx:18,cy:10,r:2.2}]], { stroke: 1.5, sharp: true })
+const Apple = svgGlyph('Section9Apple', [["path","M12 9.5L10.5 8H7.5L4.5 11V15.5L7.5 20H10.5L12 19L13.5 20H16.5L19.5 15.5V11L16.5 8H13.5Z"],["path","M12 9.5V5.5L10.5 4M12 6L14.5 3.5H17.5"]], { stroke: 1.5, sharp: true })
+const Activity = svgGlyph('Section9Activity', [["path","M3 12H6L8.8 5H10L14 19H15.2L18 12H21"]], { stroke: 1.5, sharp: true })
+const Footprints = svgGlyph('Section9Footprints', [["path","M6 3.5H8.5L10 5.5V9L8.5 10.8H6L4.5 9V5.5Z"],["path","M5.8 13H8.7L9.5 14V15.5L8.5 16.5H6L5 15.5V14Z"],["path","M15.5 7.5H18L19.5 9.5V13L18 14.8H15.5L14 13V9.5Z"],["path","M15.3 17H18.2L19 18V19.5L18 20.5H15.5L14.5 19.5V18Z"]], { stroke: 1.5, sharp: true })
+const Waves = svgGlyph('Section9Waves', [["path","M3.5 7L5.5 5H8.5L10.5 7H13.5L15.5 5H18.5L20.5 7"],["path","M3.5 13L5.5 11H8.5L10.5 13H13.5L15.5 11H18.5L20.5 13"],["path","M3.5 19L5.5 17H8.5L10.5 19H13.5L15.5 17H18.5L20.5 19"]], { stroke: 1.5, sharp: true })
+const Smile = svgGlyph('Section9Smile', [["path","M8.5 4H15.5L20 8.5V15.5L15.5 20H8.5L4 15.5V8.5Z"],["path","M9.5 9.2V11M14.5 9.2V11M8.2 14L10 15.8H14L15.8 14"]], { stroke: 1.5, sharp: true })
+const Banknote = svgGlyph('Section9Banknote', [["path","M5 6H19L21 8V16L19 18H5L3 16V8Z"],["path","M10.8 9.2H13.2L14.8 10.8V13.2L13.2 14.8H10.8L9.2 13.2V10.8Z"],["path","M6.2 11V13M17.8 11V13"]], { stroke: 1.5, sharp: true })
+const ShoppingBag = svgGlyph('Section9ShoppingBag', [["path","M6.5 4.5H17.5L19.5 8V18.5L18 20H6L4.5 18.5V8Z"],["path","M4.5 8H19.5M8.5 11V13L10.5 15H13.5L15.5 13V11"]], { stroke: 1.5, sharp: true })
+const Gift = svgGlyph('Section9Gift', [["path","M4.5 8.5H19.5L20.5 9.5V12H3.5V9.5Z"],["path","M5 12V18.5L6.5 20H17.5L19 18.5V12M12 8.5V20"],["path","M12 8.5H7L5.5 7V5.5L7 4H9.5L12 6.5L14.5 4H17L18.5 5.5V7L17 8.5H12"]], { stroke: 1.5, sharp: true })
+const Coffee = svgGlyph('Section9Coffee', [["path","M4.5 9.5H15.5V17L13 19.5H7L4.5 17Z"],["path","M15.5 11H18.5L20 12.5V15L18.5 16.5H15.5"],["path","M8 4V7.2M12 4V7.2"]], { stroke: 1.5, sharp: true })
+const CookingPot = svgGlyph('Section9CookingPot', [["path","M4 7.5H20M10 7.5V5.5L11 4.5H13L14 5.5V7.5"],["path","M3 10.5H21M5.5 10.5V17.5L7.5 19.5H16.5L18.5 17.5V10.5"]], { stroke: 1.5, sharp: true })
+const Pizza = svgGlyph('Section9Pizza', [["path","M3.5 7L7 4.5H17L20.5 7L13 20H11Z"],["path","M5.2 9.8L7.8 7.8H16.2L18.8 9.8"],["path","M9.5 11.8V13.2M14.5 11.8V13.2M12 15.2V16.6"]], { stroke: 1.5, sharp: true })
+const Wine = svgGlyph('Section9Wine', [["path","M8 3.5H16L17.5 9.5L14 13.5H10L6.5 9.5Z"],["path","M7 9.5H17M12 13.5V20M8 20H16"]], { stroke: 1.5, sharp: true })
+const Beer = svgGlyph('Section9Beer', [["path","M5 8.5V18.5L6.5 20H14.5L16 18.5V8.5"],["path","M4.5 8.5V6.5L6.5 4.5H14.5L16.5 6.5V8.5Z"],["path","M16 10.5H19L20.5 12V15.5L19 17H16M8.5 11.5V17M12.5 11.5V17"]], { stroke: 1.5, sharp: true })
+const Cake = svgGlyph('Section9Cake', [["path","M4 20V12.5L5.5 11H18.5L20 12.5V20Z"],["path","M4 15.5L6.5 14H8L10.5 15.5H13.5L16 14H17.5L20 15.5"],["path","M7.5 11V7.2M12 11V7.2M16.5 11V7.2M7.5 3.8V5.2M12 3.8V5.2M16.5 3.8V5.2"]], { stroke: 1.5, sharp: true })
+const Carrot = svgGlyph('Section9Carrot', [["path","M12.5 6H15L18 9V11.5L6.5 19.5H4.5V17.5Z"],["path","M16.5 7.5L16 3.5M16.5 7.5L20.5 3.5M16.5 7.5L20.5 8"],["path","M10 9.5L12.5 12M12 15.8L10.2 14"]], { stroke: 1.5, sharp: true })
+const Sprout = svgGlyph('Section9Sprout', [["path","M12 20V10M8 20H16"],["path","M12 11V8L15 5H19.5V8L16.5 11Z"],["path","M12 13.5V10.5L9 7.5H4.5V10.5L7.5 13.5Z"]], { stroke: 1.5, sharp: true })
+const Leaf = svgGlyph('Section9Leaf', [["path","M7 17V11L13.5 4.5H19.5V10.5L13 17Z"],["path","M4 20L15 9"]], { stroke: 1.5, sharp: true })
+const PineTree = svgGlyph('Section9PineTree', [["path","M11 3.5H13L17.5 9.5V10.5H15L19.5 16V17H4.5V16L9 10.5H6.5V9.5Z"],["path","M12 17V20.5M9.5 20.5H14.5"]], { stroke: 1.5, sharp: true })
+const Snowflake = svgGlyph('Section9Snowflake', [["path","M12 3V21M4.2 7.5L19.8 16.5M19.8 7.5L4.2 16.5"],["path","M9.8 4.5L12 5.8L14.2 4.5M9.8 19.5L12 18.2L14.2 19.5"],["path","M17.4 6.4V8.9L19.6 10.1M6.6 6.4V8.9L4.4 10.1"],["path","M17.4 17.6V15.1L19.6 13.9M6.6 17.6V15.1L4.4 13.9"]], { stroke: 1.5, sharp: true })
+const Flame = svgGlyph('Section9Flame', [["path","M8.5 20L5 16.5V12.5L7.2 10H8.5L9.2 11.5H10.2L12.2 3.5H13.8L19 11.5V16.5L15.5 20Z"],["path","M9.5 20V16.5L11.5 14H13L15 16.5V20"]], { stroke: 1.5, sharp: true })
+const Droplet = svgGlyph('Section9Droplet', [["path","M11 3.5H13L18.5 11.5V16L15 19.5H9L5.5 16V11.5Z"],["path","M15.5 13.5V15L14 16.5"]], { stroke: 1.5, sharp: true })
+const Bird = svgGlyph('Section9Bird', [["path","M13.5 4.5H16.5L18 6V8L20.8 9V10L18 11V13L14.5 16.5H8.5L4.5 19L3.5 18L6.5 13.5L9.5 10H11.5L12 6Z"],["path","M15 7V8.4M9.5 13H14M11 16.5V20M14.5 16.5V20M9.5 20H16"]], { stroke: 1.5, sharp: true })
+const Fish = svgGlyph('Section9Fish', [["path","M20.5 11.2V12.8L16 18H11.5L7.5 13.3L4.5 16.8H3.5L5.8 12L3.5 7.2H4.5L7.5 10.7L11.5 6H16Z"],["path","M16.8 10.8V12.2M13 9.5L11.8 11V13L13 14.5"]], { stroke: 1.5, sharp: true })
+const Music = svgGlyph('Section9Music', [["path","M9 17V6.5L19 4.5V15"],["path","M5.7 15H7.8L9 16.2V18.3L7.8 19.5H5.7L4.5 18.3V16.2Z"],["path","M15.7 13H17.8L19 14.2V16.3L17.8 17.5H15.7L14.5 16.3V14.2Z"]], { stroke: 1.5, sharp: true })
+const Gamepad = svgGlyph('Section9Gamepad', [["path","M6 6.5H18L20.5 9V16.5L19 18H16.5L14.5 15.5H9.5L7.5 18H5L3.5 16.5V9Z"],["path","M6.5 11H10.5M8.5 9V13M14.5 11.2V12.8M17 9.2V10.8"]], { stroke: 1.5, sharp: true })
+const PenTool = svgGlyph('Section9PenTool', [["path","M10.8 3.5H13.2L18.5 11.5L16 16.5H8L5.5 11.5Z"],["path","M7.5 16.5H16.5V19L15.5 20H8.5L7.5 19Z"],["path","M12 5.2V10.3"],["circle",{cx:12,cy:12,r:1.7}]], { stroke: 1.5, sharp: true })
+const Headphones = svgGlyph('Section9Headphones', [["path","M4 14V9L8.5 4.5H15.5L20 9V14"],["path","M4 12.5H7.2L8.5 13.8V18.2L7.2 19.5H5.3L4 18.2Z"],["path","M20 12.5H16.8L15.5 13.8V18.2L16.8 19.5H18.7L20 18.2Z"]], { stroke: 1.5, sharp: true })
+const Guitar = svgGlyph('Section9Guitar', [["path","M13 11L11.5 9.2H9L8 11.2H5.5L3.5 13.2V17.5L6.5 20.5H10.8L12.8 18.5V16L14.8 15V12.5Z"],["path","M13 11L17.2 6.5M16 5L18.2 3H20.5V5.3L18.5 7.5Z"],["path","M6.5 15L9 17.5"]], { stroke: 1.5, sharp: true })
+const Tv = svgGlyph('Section9Tv', [["path","M5 7.5H19L20.5 9V17.5L19 19H5L3.5 17.5V9Z"],["path","M8.5 4L12 7.5L15.5 4M6.5 19V20.5M17.5 19V20.5"]], { stroke: 1.5, sharp: true })
+const PartyPopper = svgGlyph('Section9PartyPopper', [["path","M4 18.5L8.2 8.2L15.8 15.8L5.5 20Z"],["path","M7.2 11.2L12.8 16.8"],["path","M13.5 10.5L16 8H18.5L20.5 6M11.8 6.8V3.8M15.5 4.2H18M17.8 12.2H20.8"]], { stroke: 1.5, sharp: true })
+const Puzzle = svgGlyph('Section9Puzzle', [["path","M5.5 8H8.6L7.8 5.8L9.3 3.8H11.7L13.2 5.8L12.4 8H15L16 9V11.8L18.2 11L20.2 12.5V14.9L18.2 16.4L16 15.6V18.5L15 19.5H5.5L4.5 18.5V15.7L6.8 16.4L8.5 15V12.5L6.8 11.1L4.5 11.8V9Z"]], { stroke: 1.5, sharp: true })
+const Hammer = svgGlyph('Section9Hammer', [["path","M12.5 9.5L4 18L6 20L14.5 11.5"],["path","M12.5 9.5L10 7H7.5V6L9.5 4H12L19.5 11.5L17 14L14.5 11.5Z"]], { stroke: 1.5, sharp: true })
+const Wrench = svgGlyph('Section9Wrench', [["path","M11 11V7L14 4H16.5L17 4.5L14.5 7L17 9.5L19.5 7L20 7.5V10L17 13H13L6.5 19.5L4.5 17.5Z"]], { stroke: 1.5, sharp: true })
+const Paintbrush = svgGlyph('Section9Paintbrush', [["path","M8.5 12.5H6L4 14.5V20H9.5L11.5 18V15.5Z"],["path","M8.5 12.5L10.5 10.5L18.5 4L20 5.5L13.5 13.5L11.5 15.5M10.5 10.5L13.5 13.5"]], { stroke: 1.5, sharp: true })
+const Shirt = svgGlyph('Section9Shirt', [["path","M9 4.5L10.5 6.5H13.5L15 4.5H17.5L21 8L19 11.5L17 10.5V18.5L16 19.5H8L7 18.5V10.5L5 11.5L3 8L6.5 4.5Z"]], { stroke: 1.5, sharp: true })
+const Scissors = svgGlyph('Section9Scissors', [["path","M5 4H8L9.5 5.5V8L8 9.5H5L3.5 8V5.5Z"],["path","M5 14.5H8L9.5 16V18.5L8 20H5L3.5 18.5V16Z"],["path","M8.5 8.8L20 17.5M8.5 15.2L11.8 12.7M13.7 11.3L20 6.5"]], { stroke: 1.5, sharp: true })
 
 const ICONS: Readonly<Record<IconName, Glyph>> = {
   all: All,
@@ -340,6 +414,82 @@ const ICONS: Readonly<Record<IconName, Glyph>> = {
   timeline: Timeline,
   flag: Flag,
   comment: Comment,
+  calendarDays: CalendarDays,
+  sunrise: Sunrise,
+  calendarRange: CalendarRange,
+  alarm: Alarm,
+  snooze: Snooze,
+  checkCircle: CheckCircle,
+  stickyNote: StickyNote,
+  timer: Timer,
+  listPlus: ListPlus,
+  repeat: Repeat,
+  chevronUp: ChevronUp,
+  clipboardList: ClipboardList,
+  sofa: Sofa,
+  bath: Bath,
+  lamp: Lamp,
+  baby: Baby,
+  pawPrint: PawPrint,
+  cat: Cat,
+  dog: Dog,
+  briefcase: Briefcase,
+  building: Building,
+  graduationCap: GraduationCap,
+  library: Library,
+  notebook: Notebook,
+  laptop: Laptop,
+  fileText: FileText,
+  rocket: Rocket,
+  plane: Plane,
+  map: Map,
+  compass: Compass,
+  tent: Tent,
+  luggage: Luggage,
+  train: Train,
+  ship: Ship,
+  car: Car,
+  bike: Bike,
+  mountain: Mountain,
+  palmTree: PalmTree,
+  heartPulse: HeartPulse,
+  stethoscope: Stethoscope,
+  apple: Apple,
+  activity: Activity,
+  footprints: Footprints,
+  waves: Waves,
+  smile: Smile,
+  banknote: Banknote,
+  shoppingBag: ShoppingBag,
+  gift: Gift,
+  coffee: Coffee,
+  cookingPot: CookingPot,
+  pizza: Pizza,
+  wine: Wine,
+  beer: Beer,
+  cake: Cake,
+  carrot: Carrot,
+  sprout: Sprout,
+  leaf: Leaf,
+  pineTree: PineTree,
+  snowflake: Snowflake,
+  flame: Flame,
+  droplet: Droplet,
+  bird: Bird,
+  fish: Fish,
+  music: Music,
+  gamepad: Gamepad,
+  penTool: PenTool,
+  headphones: Headphones,
+  guitar: Guitar,
+  tv: Tv,
+  partyPopper: PartyPopper,
+  puzzle: Puzzle,
+  hammer: Hammer,
+  wrench: Wrench,
+  paintbrush: Paintbrush,
+  shirt: Shirt,
+  scissors: Scissors,
 }
 
 const CHROME: Readonly<Record<ChromeGlyphName, Glyph>> = {

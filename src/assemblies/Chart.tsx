@@ -146,7 +146,7 @@ export function chartSeriesStyle(
 export function chartSeriesColors(
   series: readonly Pick<ChartSeries, 'hue'>[],
   scheme: ThemeScheme = 'light',
-  tone: TonePreset = 'vivid',
+  tone: TonePreset = 'balanced',
   accent?: string | null,
   harmony?: ColorHarmony,
   harmonyPalette?: readonly (string | undefined)[],
@@ -351,7 +351,7 @@ function ChartFrame({
         </figcaption>
       ) : null}
       {empty ? (
-        <div style={{ height }} className="flex w-full items-center justify-center rounded-lg bg-paper-2 text-sm text-ink-mute">
+        <div data-slot="chart-empty" style={{ height }} className="flex w-full items-center justify-center rounded-lg bg-ink/4 text-sm text-ink-mute">
           {words.chart.empty}
         </div>
       ) : (
@@ -469,7 +469,7 @@ type CartesianBaseProps<Row extends Record<string, unknown>> = {
   referenceLines?: readonly ChartReferenceLine[] | undefined
   /** Shaded spans behind the series: a range of values, or a stretch of the category axis. */
   referenceBands?: readonly ChartReferenceBand[] | undefined
-  /** Tone preset for `hueScale` series colours. Default `vivid` (R11). */
+  /** Tone preset for `hueScale` series colours. Absent: follows the active theme's `data-tone` (`balanced` by default). */
   tone?: TonePreset | undefined
   /** Show the legend below the chart. Default true when more than one series. */
   showLegend?: boolean | undefined
@@ -497,7 +497,7 @@ export function LineChart<Row extends Record<string, unknown>>({
   formatValue,
   referenceLines: targets,
   referenceBands: bands,
-  tone = 'vivid',
+  tone,
   area = false,
   stacked = false,
   showLegend,
@@ -505,8 +505,8 @@ export function LineChart<Row extends Record<string, unknown>>({
   className,
 }: LineChartProps<Row>) {
   const figureRef = React.useRef<HTMLElement>(null)
-  const { scheme, harmony, accent, harmonyPalette } = useChartLook(figureRef)
-  const colors = chartSeriesColors(series, scheme, tone, accent, harmony, harmonyPalette)
+  const { scheme, harmony, tone: activeTone, accent, harmonyPalette } = useChartLook(figureRef)
+  const colors = chartSeriesColors(series, scheme, tone ?? activeTone, accent, harmony, harmonyPalette)
   const styles = series.map((s, index) => chartSeriesStyle(s, index, series.length, harmony))
   const tickFormatter = useNumericTick(formatAxis, formatValue)
   const legendOn = showLegend ?? series.length > 1
@@ -563,7 +563,7 @@ export function BarChart<Row extends Record<string, unknown>>({
   formatValue,
   referenceLines: targets,
   referenceBands: bands,
-  tone = 'vivid',
+  tone,
   stacked = false,
   horizontal = false,
   showLegend,
@@ -572,8 +572,8 @@ export function BarChart<Row extends Record<string, unknown>>({
 }: BarChartProps<Row>) {
   const figureRef = React.useRef<HTMLElement>(null)
   const patternPrefix = React.useId().replace(/:/g, '')
-  const { scheme, harmony, accent, harmonyPalette } = useChartLook(figureRef)
-  const colors = chartSeriesColors(series, scheme, tone, accent, harmony, harmonyPalette)
+  const { scheme, harmony, tone: activeTone, accent, harmonyPalette } = useChartLook(figureRef)
+  const colors = chartSeriesColors(series, scheme, tone ?? activeTone, accent, harmony, harmonyPalette)
   const styles = series.map((s, index) => chartSeriesStyle(s, index, series.length, harmony))
   const tickFormatter = useNumericTick(formatAxis, formatValue)
   const legendOn = showLegend ?? series.length > 1
@@ -653,7 +653,7 @@ export function ComboChart<Row extends Record<string, unknown>>({
   formatValue,
   referenceLines: targets,
   referenceBands: bands,
-  tone = 'vivid',
+  tone,
   stacked = false,
   showLegend,
   height = 240,
@@ -661,9 +661,9 @@ export function ComboChart<Row extends Record<string, unknown>>({
 }: ComboChartProps<Row>) {
   const figureRef = React.useRef<HTMLElement>(null)
   const patternPrefix = React.useId().replace(/:/g, '')
-  const { scheme, harmony, accent, harmonyPalette } = useChartLook(figureRef)
+  const { scheme, harmony, tone: activeTone, accent, harmonyPalette } = useChartLook(figureRef)
   const numberFormat = useChartNumberFormat()
-  const colors = chartSeriesColors(series, scheme, tone, accent, harmony, harmonyPalette)
+  const colors = chartSeriesColors(series, scheme, tone ?? activeTone, accent, harmony, harmonyPalette)
   const styles = series.map((s, index) => chartSeriesStyle(s, index, series.length, harmony))
   const tickFormatter = useNumericTick(formatAxis, formatValue)
   // The second axis is drawn only when the two axes each have a series: alone, a series is read on the first.
@@ -755,11 +755,11 @@ function inspectionSector(props: PieSectorShapeProps | RadialBarSectorProps) {
 }
 
 /** A pie or donut chart with `hueScale` slice colours, raised tooltip and R10 dot legend. */
-export function PieChart({ 'aria-label': ariaLabel, data, donut = true, centerValue, centerLabel, formatValue, tone = 'vivid', showLegend = true, height = 240, className }: PieChartProps) {
+export function PieChart({ 'aria-label': ariaLabel, data, donut = true, centerValue, centerLabel, formatValue, tone, showLegend = true, height = 240, className }: PieChartProps) {
   const figureRef = React.useRef<HTMLElement>(null)
   const patternPrefix = React.useId().replace(/:/g, '')
-  const { scheme, harmony, accent, harmonyPalette } = useChartLook(figureRef)
-  const colors = chartSeriesColors(data, scheme, tone, accent, harmony, harmonyPalette)
+  const { scheme, harmony, tone: activeTone, accent, harmonyPalette } = useChartLook(figureRef)
+  const colors = chartSeriesColors(data, scheme, tone ?? activeTone, accent, harmony, harmonyPalette)
   const styles = data.map((_, index) => chartSeriesStyle({}, index, data.length, harmony))
   const slices = data.map((item, index) => ({
     ...item,
@@ -829,14 +829,14 @@ export function RadialGauge({
   centerValue,
   centerLabel,
   formatValue,
-  tone = 'vivid',
+  tone,
   showLegend = true,
   height = 240,
   className,
 }: RadialGaugeProps) {
   const figureRef = React.useRef<HTMLElement>(null)
-  const { scheme, harmony, accent, harmonyPalette } = useChartLook(figureRef)
-  const colors = chartSeriesColors(data, scheme, tone, accent, harmony, harmonyPalette)
+  const { scheme, harmony, tone: activeTone, accent, harmonyPalette } = useChartLook(figureRef)
+  const colors = chartSeriesColors(data, scheme, tone ?? activeTone, accent, harmony, harmonyPalette)
   const styles = data.map((_, index) => chartSeriesStyle({}, index, data.length, harmony))
   const top = Number.isFinite(max) && max > 0 ? max : 100
   const items = data.map((item, index) => ({ ...item, fill: colors[index]!, shape: styles[index]?.shape }))

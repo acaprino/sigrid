@@ -5,26 +5,19 @@
 // felt. It never asks for attention by itself, so nothing starts on load and nothing repeats. Only the rare moments
 // (a thing turned on, a completion, the end of a path) take the lively spring, which swings a little past its end.
 //
-// The values are Fluent 2's motion tokens (Microsoft, MIT; see THIRD_PARTY.md): its durations (`FLUENT_DURATIONS`) and
-// its curves (`FLUENT_CURVES`), so the toolkit moves as the system around it does. Only the token values are taken;
-// which token each movement uses is decided here, by the kind of movement, as the names of the curves ask:
-//   entering  decelerate (`decelerateMid`): it arrives fast and settles. A hint, a card, a sheet, a notice, a new item,
-//             the check mark, and a button going down or coming back under the finger.
-//   leaving   accelerate (`accelerateMin`, the softest): it gathers speed and is gone. An item or a notice that leaves, the hover
-//             background when the pointer leaves.
-//   moving    easy ease (`easyEase`): what stays on the page and changes place starts and ends gently. The pill under
-//             a choice, a list closing up, the notices moving up, the hover background, an arrow turning.
+// The motion steps and curves live in `motion-registry.ts` and `motion.ts` (originally inspired by Fluent 2's role
+// split, tuned to tighter tactile steps):
+//   entering  decelerate (`decelerateMid`, cubic-bezier(0.16, 1, 0.3, 1)): it arrives fast and settles.
+//   leaving   accelerate (`accelerateMin`, cubic-bezier(0.4, 0, 1, 1)): it gathers speed and is gone.
+//   moving    easy ease (`easyEase`, cubic-bezier(0.22, 1, 0.36, 1)): what stays on the page and changes place settles smoothly.
 // The app may choose another feel (`applyMotionFeel`, motion.ts): one of the four curves of CSS for every movement
-// or these of Fluent's (the default), and a pace that multiplies the times below. The movements read
-// it when they run (`tr`, `motionCurve`, `motionMs`); the constants here are Fluent's own, at the toolkit's pace.
-// Most times are short, the first three of Fluent's eight; two longer ones (`MOTION_TIMES.large`, `.peak`) are for the
-// rare moments, and the presets (`MOTION_PRESETS`) may fold them back to 200 ms:
-//   100  `faster`  small and near: a press, a hint, the hover background, whatever leaves
-//   150  `fast`    a button coming back, an arrow turning, a menu or popover card, a card landing, the check mark
-//   200  `normal`  several things moving together (a list, the column of notices), a row closing up, a side sheet;
+// or the default role-based curves (`fluent`), and a pace that multiplies the times below:
+//   90   `faster`  small and near: a press, a hint, the hover background, whatever leaves
+//   140  `fast`    a button coming back, an arrow turning, a menu or popover card, a card landing, the check mark
+//   190  `normal`  several things moving together (a list, the column of notices), a row closing up, a side sheet;
 //                  and how long a leaving notice stays in the DOM, after its exit has ended
-//   320  `large`   a drawer, a page, a card of a deck thrown to its side (the way is the decision)
-//   400  `peak`    the end of a path, a refusal that swings: once, never repeated
+//   280  `large`   a drawer, a page, a card of a deck thrown to its side (the way is the decision)
+//   340  `peak`    the end of a path, a refusal that swings: once, never repeated
 //
 // In the plane. Things slide and fade; they do not zoom, which would add a depth the flat page does not have. A
 // surface that opens comes from the side of what opened it, by a distance that grows with its size (`TRAVEL_PX`).
@@ -48,15 +41,14 @@ import { MOTION_SCALE, MOTION_TIMES, MOTION_TRAVEL, springEasing, type MovementN
 export { m }
 
 /**
- * Fluent 2's duration tokens, in milliseconds (`@fluentui/tokens`, `durationFaster`, `durationFast`,
- * `durationNormal`): the three short ones, written once in the registry. The values are Fluent's, unchanged.
+ * Short duration tokens in milliseconds from `MOTION_TIMES` (`90 / 140 / 190`), keeping the legacy export name
+ * (`FLUENT_DURATIONS`).
  */
 export const FLUENT_DURATIONS = { faster: MOTION_TIMES.faster, fast: MOTION_TIMES.fast, normal: MOTION_TIMES.normal } as const
 
 /**
- * Fluent 2's curve tokens, as the control points of a cubic Bézier (`@fluentui/tokens`, `curveDecelerateMid`,
- * `curveAccelerateMid`, `curveEasyEase`): the ones the toolkit uses. The values are Fluent's, unchanged. None leaves
- * 0..1: nothing overshoots.
+ * Role-based cubic Bézier curves from `FLUENT_BY_KIND` (`enter`, `leave`, `move`), keeping the legacy export name
+ * (`FLUENT_CURVES`). None leaves 0..1: nothing overshoots.
  */
 export const FLUENT_CURVES = {
   /** What enters: crisp exponential deceleration into place. */

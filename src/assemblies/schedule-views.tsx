@@ -960,8 +960,8 @@ export function TimeGridView<T extends ScheduleEvent>({
                       style={{ '--sch-now': `${nowTopPct}%` } as React.CSSProperties}
                       className="pointer-events-none absolute inset-x-0 top-(--sch-now) z-20 flex items-center"
                     >
-                      <span className="-ms-1 size-2 rounded-full bg-spot" />
-                      <span className="h-0.5 flex-1 bg-spot" />
+                      <span className="-ms-1 size-2 rounded-full bg-spot-mark" />
+                      <span className="h-0.5 flex-1 bg-spot-mark" />
                     </div>
                   ) : null}
 

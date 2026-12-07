@@ -5,8 +5,8 @@ description: Check or review an app's interface against the rules of the @acapri
 
 # Check an interface against Sigrid
 
-Two commands measure; a reading finds the rest. Run them from the folder whose `package.json` has the dependency.
-`node_modules/@acaprino/sigrid/AGENTS.md`, «Check your work», is the reference for both, at the version installed.
+Run the unified audit (`npx --no sigrid-audit`, or the dedicated `sigrid-audit` skill) to check sources, OKLCH theme contrast, scale/RTL rules, ADHD-first flow heuristics, and optional live browser measurements in one pass. You can also run `sigrid-check` and `sigrid-look` individually. Run them from the folder whose `package.json` has the dependency.
+`node_modules/@acaprino/sigrid/AGENTS.md`, «Check your work», is the reference for all three, at the version installed.
 
 ## 1. The sources: `npx --no sigrid-check`
 
@@ -35,6 +35,8 @@ with its reason. Never turn a rule off to pass.
 
 Follow one item through a change of state or layout. Check whether the reference that identifies it is still easy
 to find, including when a detail pane becomes a page on a phone.
+
+Check the five ADHD-first flow principles in both code and browser: auto-saved drafts (no discard modals) and return anchors, capture-first start with ≤5 visible choices and no empty dead ends, coordinated sensory profile (`tone`, motion, sound) with distinct completion feedback, concrete human time anchors and ≥300 ms loading delay, and shame-free overdue styling with post-gesture validation and focus shielding.
 
 Read the code and look at the screen, at 390px first and then wide, for the rest: the accent where it does not
 belong, a navigation row without an icon, the states of a control, the hierarchy of the screen. For a full design

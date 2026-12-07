@@ -11,72 +11,42 @@ The register covers the source and Git history available from [`f09a717`](https:
 | **Kokonut UI**, [Avatar Picker 2.0.0 (IN-02)](https://kokonutui.com/docs/inputs/avatar-picker) by Dorian Baffier, [source](https://kokonutui.com/r/avatar-picker.json) | [`AvatarPicker` and `GeneratedAvatar`](../src/components/avatar-picker.tsx) | Adapted seeded facial geometry, morphs, five variant slots and coin interaction. Sigrid supplies controls, tokens, accessible text and motion preferences. [MIT notice](../THIRD_PARTY.md#kokonut-ui-design-reference). |
 | **SmoothUI 4.0.0**, `base-nova/empty` ([registry source](https://smoothui.dev/r/base-nova/empty.json), [primitive catalogue](https://smoothui.dev/docs/primitives)) | [`Empty`](../src/components/empty.tsx#L1) | Adapted empty-state structure and the slots `empty`, `empty-icon`, `empty-title`, `empty-description` and `empty-action`. The words, tokens and full-region layout are Sigrid's. |
 | **SmoothUI 4.0.0**, `base-nova/toast` ([registry source](https://smoothui.dev/r/base-nova/toast.json), [Toast docs](https://smoothui.dev/docs/primitives/toast)) | [`Toasts`](../src/components/Toasts.tsx#L1) | Adapted notice face with an inverted surface, a row for text, action and close button, and a second row for quick choices. Park supplies the form, Ark the toast machinery and Sigrid the queue layout and movement. |
-| **MynaUI Icons**, [`@mynaui/icons` 0.4.12](https://www.npmjs.com/package/@mynaui/icons/v/0.4.12) ([upstream repository](https://github.com/praveenjuge/mynaui-icons)) | [SigridIcons outline SVGs](../src/internal/SigridIcons/outline/) · [React glyphs](../src/internal/SigridIcons/index.tsx) | All 1,311 upstream outline SVGs and the MIT licence are copied verbatim. Selected paths are rendered by SigridIcons with the theme stroke. |
-| **Lucide Icons**, [`lucide-static` 1.88.0](https://www.npmjs.com/package/lucide-static/v/1.88.0) ([upstream repository](https://github.com/lucide-icons/lucide)) | [Lucide icon pack](../src/internal/LucideIcons/index.tsx) · [`@acaprino/sigrid/icons-lucide`](../src/icons-lucide.ts) | Selected 24px outline SVG geometry for all 163 semantic `IconName` meanings and 18 internal chrome glyphs, extracted verbatim from `lucide-static` 1.88.0 (ISC licence, Feather-derived icons under MIT) and rendered with Sigrid's theme stroke through `IconProvider`. |
-| **Tabler Icons**, [`@tabler/icons` 3.55.0](https://www.npmjs.com/package/@tabler/icons/v/3.55.0) ([upstream repository](https://github.com/tabler/tabler-icons)) | [Tabler icon pack](../src/internal/TablerIcons/index.tsx) · [`@acaprino/sigrid/icons-tabler`](../src/icons-tabler.ts) | Selected 24px outline SVG geometry for all 163 semantic `IconName` meanings and 18 internal chrome glyphs, extracted verbatim from `tabler-nodes-outline.json` (MIT licence) and rendered with Sigrid's theme stroke through `IconProvider`. |
-| **Phosphor Icons**, [`@phosphor-icons/core` 2.1.1](https://www.npmjs.com/package/@phosphor-icons/core/v/2.1.1) ([upstream repository](https://github.com/phosphor-icons/core)) | [Phosphor icon pack](../src/internal/PhosphorIcons/index.tsx) · [`@acaprino/sigrid/icons-phosphor`](../src/icons-phosphor.ts) | Selected 256px regular contour paths (plus bold `check-bold` for `EmphasizedCheck`) for all 163 semantic `IconName` meanings and 18 chrome glyphs, extracted verbatim from `@phosphor-icons/core` 2.1.1 (MIT licence). |
-| **Hugeicons Free**, [`@hugeicons/core-free-icons` 4.4.0](https://www.npmjs.com/package/@hugeicons/core-free-icons/v/4.4.0) ([upstream repository](https://github.com/hugeicons/hugeicons-react)) | [Hugeicons pack](../src/internal/HugeiconsIcons/index.tsx) · [`@acaprino/sigrid/icons-hugeicons`](../src/icons-hugeicons.ts) | Selected 24px outline SVG geometry for all 163 semantic `IconName` meanings and 18 chrome glyphs, extracted verbatim from `@hugeicons/core-free-icons` 4.4.0 (MIT licence) and rendered with Sigrid's theme stroke through `IconProvider`. |
-| **Remix Icon**, [`remixicon` 4.9.1](https://www.npmjs.com/package/remixicon/v/4.9.1) ([upstream repository](https://github.com/Remix-Design/RemixIcon)) | [Remix icon pack](../src/internal/RemixIcons/index.tsx) · [`@acaprino/sigrid/icons-remix`](../src/icons-remix.ts) | Selected 24px line contour paths (plus `check-fill` for `EmphasizedCheck`) for all 163 semantic `IconName` meanings and 18 chrome glyphs, extracted verbatim from `remixicon` 4.9.1 (Remix Icon License v1.0; UI icon use only, never brand marks). |
+| **Lucide Icons**, [`lucide-static` 1.88.0](https://www.npmjs.com/package/lucide-static/v/1.88.0) ([upstream repository](https://github.com/lucide-icons/lucide)) | [Lucide icon pack](../src/internal/LucideIcons/index.tsx) · [`@acaprino/sigrid/icons-lucide`](../src/icons-lucide.ts) | Selected 24px outline SVG geometry for all 239 semantic `IconName` meanings and 18 internal chrome glyphs, extracted verbatim from `lucide-static` 1.88.0 (ISC licence, Feather-derived icons under MIT) and rendered with Sigrid's theme stroke through `IconProvider`. |
+| **Tabler Icons**, [`@tabler/icons` 3.55.0](https://www.npmjs.com/package/@tabler/icons/v/3.55.0) ([upstream repository](https://github.com/tabler/tabler-icons)) | [Tabler icon pack](../src/internal/TablerIcons/index.tsx) · [`@acaprino/sigrid/icons-tabler`](../src/icons-tabler.ts) | Selected 24px outline SVG geometry for all 239 semantic `IconName` meanings and 18 internal chrome glyphs, extracted verbatim from `tabler-nodes-outline.json` (MIT licence) and rendered with Sigrid's theme stroke through `IconProvider`. |
+| **Phosphor Icons**, [`@phosphor-icons/core` 2.1.1](https://www.npmjs.com/package/@phosphor-icons/core/v/2.1.1) ([upstream repository](https://github.com/phosphor-icons/core)) | [Phosphor icon pack](../src/internal/PhosphorIcons/index.tsx) · [`@acaprino/sigrid/icons-phosphor`](../src/icons-phosphor.ts) | Selected 256px regular contour paths (plus bold `check-bold` for `EmphasizedCheck`) for all 239 semantic `IconName` meanings and 18 chrome glyphs, extracted verbatim from `@phosphor-icons/core` 2.1.1 (MIT licence). |
+| **Hugeicons Free**, [`@hugeicons/core-free-icons` 4.4.0](https://www.npmjs.com/package/@hugeicons/core-free-icons/v/4.4.0) ([upstream repository](https://github.com/hugeicons/hugeicons-react)) | [Hugeicons pack](../src/internal/HugeiconsIcons/index.tsx) · [`@acaprino/sigrid/icons-hugeicons`](../src/icons-hugeicons.ts) | Selected 24px outline SVG geometry for all 239 semantic `IconName` meanings and 18 chrome glyphs, extracted verbatim from `@hugeicons/core-free-icons` 4.4.0 (MIT licence) and rendered with Sigrid's theme stroke through `IconProvider`. |
+| **Remix Icon**, [`remixicon` 4.9.1](https://www.npmjs.com/package/remixicon/v/4.9.1) ([upstream repository](https://github.com/Remix-Design/RemixIcon)) | [Remix icon pack](../src/internal/RemixIcons/index.tsx) · [`@acaprino/sigrid/icons-remix`](../src/icons-remix.ts) | Selected 24px line contour paths (plus `check-fill` for `EmphasizedCheck`) for all 239 semantic `IconName` meanings and 18 chrome glyphs, extracted verbatim from `remixicon` 4.9.1 (Remix Icon License v1.0; UI icon use only, never brand marks). |
 | **Instrument Sans v4**, [Instrument Sans](https://github.com/Instrument/instrument-sans) via [Fontsource Variable 5.3.0](https://www.npmjs.com/package/@fontsource-variable/instrument-sans/v/5.3.0) | [Font faces](../src/styles/fonts.css) · [`DEFAULT_FONT`](../src/theme-catalog.ts) | Bundled unmodified Latin and extended Latin WOFF2 files in normal and italic. Sigrid exposes weights 400–600 and sets the default for interface, titles and reading. |
 | **IBM Plex Sans 3.201**, [IBM Plex](https://github.com/IBM/plex) via [Fontsource IBM Plex Sans](https://www.npmjs.com/package/@fontsource/ibm-plex-sans) 5.2 | [Font faces](../src/styles/fonts.css) · [bundled WOFF2 files](../src/styles/fonts) | The Latin and extended Latin assets at weights 400, 500 and 600. |
 | **Inter 4.001**, [upstream Inter repository](https://github.com/rsms/inter) | [Font faces](../src/styles/fonts.css) · [bundled WOFF2 files](../src/styles/fonts) | Seven WOFF2 files, `inter-0.woff2` to `inter-6.woff2`, used as fallback. The [font notices](../THIRD_PARTY.md#fonts) record the embedded font versions and licences. |
 
-### SigridIcons provenance
+### Icon packs provenance
 
-The [SVG collection](../src/internal/SigridIcons/) also includes 36 Sigrid originals. The original drawings include
-`rotate-left`, `rotate-right`, `weight`, `workout`, `supplement`, `tip`, `trophy`, `cutlery` and seven additions
-drawn in Sigrid on 2026-12-05.
-
-| Sigrid drawings | Usage |
-|---|---|
-| [`bed`](../src/internal/SigridIcons/bed.svg), [`receipt`](../src/internal/SigridIcons/receipt.svg), [`wallet`](../src/internal/SigridIcons/wallet.svg), [`coins`](../src/internal/SigridIcons/coins.svg) | Original paths rendered by `Bed`, `Receipt`, `Wallet` and `Coins`. |
-| [`piggy-bank`](../src/internal/SigridIcons/piggy-bank.svg), [`calculator`](../src/internal/SigridIcons/calculator.svg), [`crown`](../src/internal/SigridIcons/crown.svg) | Original paths rendered by `PiggyBank`, `Calculator` and `Crown`. |
-| [`tip`](../src/internal/SigridIcons/tip.svg) | The existing `Tip` glyph also renders the public meaning `lightbulb`. |
-
-The [React glyph module](../src/internal/SigridIcons/index.tsx) uses these 115 upstream glyphs. The
-[public icon map](../src/icons.tsx) lists the meanings currently available through `Icon`.
-
-| First glyph | Original glyphs |
-|---|---|
-| `Archive` | `Archive`, `ArrowDown`, `ArrowLeft`, `ArrowRight`, `ArrowUp`, `ArrowUpDown`, `Bell`, `Calendar`, `ChatMessages`, `Check`, `ChevronDown`, `ChevronLeft`, `ChevronRight`, `ChevronUp`, `Circle`, `ClockCircle`, `Cloud`, `Code`, `CogFour`, `Columns`, `Copy`, `CornerUpLeft`, `DangerTriangle` |
-| `Database` | `Database`, `Dislike`, `Dots`, `Download`, `ExternalLink`, `File`, `FileText`, `Film`, `Filter`, `Folder`, `FolderPlus`, `GitBranch`, `Globe`, `GripVertical`, `Inbox`, `InfoCircle`, `Key`, `Label`, `LayersThree`, `Layout`, `Like`, `Link` |
-| `List` | `List`, `ListCheck`, `ListNumber`, `Logout`, `Mail`, `Maximize`, `Microphone`, `Minus`, `Moon`, `Package`, `Paint`, `PanelLeft`, `PanelLeftClose`, `PanelLeftOpen`, `PanelRight`, `Paperclip`, `Pause`, `Pencil`, `Pin`, `Play`, `Plus`, `Printer` |
-| `Redo` | `Redo`, `Refresh`, `Search`, `Send`, `Square`, `Stop`, `Sun`, `Swatches`, `Terminal`, `TextAlignLeft`, `Trash`, `TypeBold`, `TypeItalic`, `TypeText`, `TypeUnderline`, `Undo`, `Upload`, `User`, `Users`, `Video`, `X`, `XCircle`, `Zap` |
-| `ArrowLeftRight` (added 2026-12-05) | `ArrowLeftRight`, `BookOpen`, `Bowl`, `Bug`, `CalendarPlus`, `Camera`, `Cart`, `ChartBar`, `ChartLine`, `CloudOff`, `CreditCard`, `Crop`, `Eye`, `EyeOff`, `Heart`, `Home`, `Image`, `Lock`, `MapPin`, `Question`, `Share`, `Shield`, `SkipForward`, `Star`, `UserPlus` |
-
-| Original MynaUI shape | Sigrid variant | Adaptation |
-|---|---|---|
-| [`Folder`](../src/internal/SigridIcons/index.tsx) | [`FolderMove`](../src/internal/SigridIcons/index.tsx), [`FolderOpen`](../src/internal/SigridIcons/index.tsx) | Added movement arrow or redrew the folder as open. |
-| [`Filter`](../src/internal/SigridIcons/index.tsx) | [`FilterX`](../src/internal/SigridIcons/index.tsx) | Adapted the funnel and added the clear mark. |
-| [`Undo`](../src/internal/SigridIcons/index.tsx) | [`History`](../src/internal/SigridIcons/index.tsx) | Retained the undo outline and added clock hands. |
-| [`CornerUpLeft`](../src/internal/SigridIcons/index.tsx) | [`ReplyAll`](../src/internal/SigridIcons/index.tsx) | Adapted the turn and used two arrowheads. |
-
-### Optional icon packs provenance
-
-Nine optional subpath entries supply icon packs for `IconProvider` with zero runtime dependencies and zero bundle cost
-for apps staying on `SIGRID_ICONS`. Each pack maps all 163 semantic `IconName` meanings and all 18 `ChromeGlyphName`
-drawings. Technical specification sheets and authoring guidelines for every pack live in
-[docs/icons/README.md](icons/README.md).
+Sigrid ships nine official icon packs (zero runtime dependencies): `NEOTOKYO_ICONS` is the built-in default exported
+from `@acaprino/sigrid` (and re-exported from `@acaprino/sigrid/icons-neotokyo`), and eight optional subpath entries
+supply additional packs for `IconProvider` with zero bundle cost for apps staying on `NEOTOKYO_ICONS`. Each pack maps
+all 239 semantic `IconName` meanings and all 18 `ChromeGlyphName` drawings. Technical specification sheets and
+authoring guidelines for every pack live in [docs/icons/README.md](icons/README.md).
 
 #### Sigrid original packs
 
-Four packs are original Sigrid artwork created specifically for the toolkit (170 original 24px vector drawings each,
+Four packs are original Sigrid artwork created specifically for the toolkit (244 original 24px vector drawings each,
 with no third-party assets or licences):
 
-- [`@acaprino/sigrid/icons-oni`](../src/icons-oni.ts) (`ONI_ICONS`, Oni) — geometric stencil-tech drawings with sharp `butt`/`miter` edges (`data-glyph-sharp`) and solid focal cores (`stroke="none"`).
-- [`@acaprino/sigrid/icons-neotokyo`](../src/icons-neotokyo.ts) (`NEOTOKYO_ICONS`, Neo-Tokyo) — architectural chamfered outline drawings with rounded stroke terminals.
+- `@acaprino/sigrid` / [`@acaprino/sigrid/icons-neotokyo`](../src/icons-neotokyo.ts) (`NEOTOKYO_ICONS`, Neo-Tokyo, built-in default) — architectural chamfered outline drawings with rounded stroke terminals.
+- [`@acaprino/sigrid/icons-dreamdiver`](../src/icons-dreamdiver.ts) (`DREAMDIVER_ICONS`, Dreamdiver) — geometric stencil-tech drawings with sharp `butt`/`miter` edges (`data-glyph-sharp`) and solid focal cores (`stroke="none"`).
 - [`@acaprino/sigrid/icons-section9`](../src/icons-section9.ts) (`SECTION9_ICONS`, Section 9) — technical HUD reticle and bracket drawings with sharp `butt`/`miter` edges (`data-glyph-sharp`).
-- [`@acaprino/sigrid/icons-intaglio`](../src/icons-intaglio.ts) (`INTAGLIO_ICONS`, Intaglio) — quiet editorial solid silhouettes carved with `evenodd` negative-space incisions.
+- [`@acaprino/sigrid/icons-xiox`](../src/icons-xiox.ts) (`XIOX_ICONS`, Xiox) — quiet editorial solid silhouettes carved with `evenodd` negative-space incisions.
 
 #### Shadcn-aligned upstream packs
 
 Five packs extract geometry verbatim from their pinned upstream packages:
 
-- [`@acaprino/sigrid/icons-lucide`](../src/icons-lucide.ts) (`LUCIDE_ICONS`) — 163 drawings from `lucide-static` 1.88.0 (ISC + Feather MIT).
-- [`@acaprino/sigrid/icons-tabler`](../src/icons-tabler.ts) (`TABLER_ICONS`) — 164 drawings from `@tabler/icons` 3.55.0 (MIT).
-- [`@acaprino/sigrid/icons-phosphor`](../src/icons-phosphor.ts) (`PHOSPHOR_ICONS`) — 165 drawings (`regular` + `bold/check-bold`) from `@phosphor-icons/core` 2.1.1 (MIT).
-- [`@acaprino/sigrid/icons-hugeicons`](../src/icons-hugeicons.ts) (`HUGEICONS`) — 164 drawings from `@hugeicons/core-free-icons` 4.4.0 (MIT).
-- [`@acaprino/sigrid/icons-remix`](../src/icons-remix.ts) (`REMIX_ICONS`) — 165 drawings (`line` + `check-fill`) from `remixicon` 4.9.1 (Remix Icon License v1.0).
+- [`@acaprino/sigrid/icons-lucide`](../src/icons-lucide.ts) (`LUCIDE_ICONS`) — 238 drawings from `lucide-static` 1.88.0 (ISC + Feather MIT).
+- [`@acaprino/sigrid/icons-tabler`](../src/icons-tabler.ts) (`TABLER_ICONS`) — 239 drawings from `@tabler/icons` 3.55.0 (MIT).
+- [`@acaprino/sigrid/icons-phosphor`](../src/icons-phosphor.ts) (`PHOSPHOR_ICONS`) — 238 drawings (`regular` + `bold/check-bold`) from `@phosphor-icons/core` 2.1.1 (MIT).
+- [`@acaprino/sigrid/icons-hugeicons`](../src/icons-hugeicons.ts) (`HUGEICONS`) — 239 drawings from `@hugeicons/core-free-icons` 4.4.0 (MIT).
+- [`@acaprino/sigrid/icons-remix`](../src/icons-remix.ts) (`REMIX_ICONS`) — 238 drawings (`line` + `check-fill`) from `remixicon` 4.9.1 (Remix Icon License v1.0).
 
 See the [icon licence notices](../THIRD_PARTY.md#icons).
 
@@ -136,6 +106,7 @@ See the [icon licence notices](../THIRD_PARTY.md#icons).
 | **Ariakit**, [Hovercard disclosure](https://ariakit.com/examples/hovercard-disclosure), [Searchable select](https://ariakit.com/examples/select-combobox), [Menubar](https://ariakit.com/components/menubar) and [Tooltip](https://ariakit.com/reference/tooltip#hideonhoveroutside), live documentation read December 2026 | Inspiration for keyboard access to a preview, a searchable picker with a persistent trigger, a classic application menu and hoverable hints. | [`HoverCard`](../src/components/hover-card.tsx) · [`SearchableSelect`](../src/components/searchable-select.tsx) · [`Menubar`](../src/layout/menubar.tsx) · [`Tooltip`](../src/primitives/tooltip.tsx) |
 | **Ariakit Styles** v0.2 preview, [Frame](https://preview.ariakit.com/tailwind/styles/ak-frame/) and [App Shell recipe](https://preview.ariakit.com/react/recipes/app-shell/) | Inspiration for separating the content padding, frame inset and viewport clearance, and for sharing a column gutter. Sigrid applies its own scale and concentric-radius policy. | [Layout patterns](patterns.md#inside-a-region-piles-rows-grids-and-one-parts-own-place) · [`Popover`](../src/primitives/popover.tsx) · [`ToggleGroup`](../src/primitives/toggle-group.tsx) |
 | **MUI Core and MUI X**, [Material UI v9.6.0](https://mui.com/material-ui/all-components/) theme and components, [Data Grid](https://mui.com/x/react-data-grid/), [Date and Time Pickers](https://mui.com/x/react-date-pickers/), [Charts](https://mui.com/x/react-charts/) and [Tree View](https://mui.com/x/react-tree-view/) at MUI X v9.19.0, live documentation read on 2026-12-04 | A comparative reference for tokens, base rendering and component features, filtered through Sigrid's owner rules. No code, recipe, style or asset was taken. The first result is in the base styles: the body's smoothing for Firefox on macOS, and a bare `b` or `strong` at the semibold weight, as MUI's baseline gives them its bold. The second is in `DataTable`: columns a person resizes, hides and pins, as the Data Grid's are, written on Sigrid's own handle and menu. The other gaps wait for the owner. | [MUI comparative reference](mui-reference.md) · [theme stylesheet](../src/styles/theme.css) · [`DataTable`](../src/assemblies/DataTable.tsx) |
+| **Mantine**, [Colors generator](https://mantine.dev/colors-generator/) (v9.9.0, live documentation read on 2026-12-07) | Layout and workflow inspiration for Sigrid's showcase Colors generator: two-column base-colour picker and preset pills, seamless horizontal tonal ribbon with an elevated seed tile and info switch, live URL sharing, variant preview table, and copyable code blocks. No code, styles or colour math were taken; Sigrid uses its own OKLCH 12-step scale, contrast-verified theme engine, Light/Dark previews and `ThemeGallery` integration. | [`ColorsGenerator`](../showcase/colors-generator.tsx) · [`ThemeGalleryDemo`](../showcase/demos/foundations.tsx) |
 | **Microsoft Windows 11**, [Snap Layouts guidance](https://learn.microsoft.com/en-us/windows/apps/desktop/modernize/ui/apply-snap-layout-menu) | Host integration for the operating system's Snap Layouts over the maximize button, following Imago's window pattern. | [`WindowControls`](../src/layout/title-bar.tsx) · [`useSnapLayouts`](../tauri/snap-layouts.ts) |
 | **Chrome Developers**, [edge-to-edge](https://developer.chrome.com/docs/css-ui/edge-to-edge), [viewport resize](https://developer.chrome.com/blog/viewport-resize-behavior), [URL-bar resize](https://developer.chrome.com/blog/url-bar-resizing) and [OS text scale](https://developer.chrome.com/docs/modern-web-guidance/guides/accessibility/respect-os-text-scale) | Mobile platform references for safe-area sizing, keyboard and address-bar behaviour, and system text scaling. | [Mobile guide](mobile.md) · [viewport hook](../src/internal/app-height.ts) · [theme stylesheet](../src/styles/theme.css) |
 

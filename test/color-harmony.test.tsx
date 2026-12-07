@@ -4,6 +4,8 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { afterEach, expect, test, vi } from 'vitest'
 import {
   COLOR_HARMONIES,
+  DEFAULT_COLOR_HARMONY,
+  DEFAULT_TONE_INTENSITY,
   TONE_PRESETS,
   applyTheme,
   colorTheme,
@@ -72,14 +74,28 @@ test('each harmony assigns 4-layer roles cleanly while keeping primary and accen
   expect(huesApart(fromHex(comp.colors['spot']!).h, 27)).toBeGreaterThanOrEqual(23)
   expect(huesApart(fromHex(comp.colors['harmony-2']!).h, brandHue)).toBeGreaterThan(90)
 
-  // Analogous: primary on H, secondary (selected / harmony-2) on H + 30°, spot / harmony-3 on H - 30°
-  expect(analog.attributes['data-harmony']).toBe('analogous')
-  expect(huesApart(fromHex(analog.colors['primary']!).h, fromHex(analog.colors['selected-ink']!).h)).toBeGreaterThan(15)
-  expect(huesApart(fromHex(analog.colors['primary']!).h, fromHex(analog.colors['spot']!).h)).toBeGreaterThan(15)
-  expect(huesApart(fromHex(analog.colors['selected-ink']!).h, fromHex(analog.colors['spot']!).h)).toBeGreaterThan(35)
+  // Calm ADHD-first defaults: monochromatic harmony, Balanced tone, pure neutral ground
+  expect(DEFAULT_COLOR_HARMONY).toBe('monochromatic')
+  expect(DEFAULT_TONE_INTENSITY).toBe('theme')
+  expect(fromHex(mono.colors['paper']!).C).toBeLessThan(0.001)
+  expect(mono.attributes['data-tone']).toBe('balanced')
 
-  // Tetradic: 4 distinct hues across harmony-1 (primary), harmony-2 (secondary/selected), harmony-3 (spot), harmony-4 (+270°)
+  // Analogous: primary and selection stay on H; harmony-2 takes H + 30°, spot / harmony-3 takes H - 30°
+  expect(analog.attributes['data-harmony']).toBe('analogous')
+  expect(huesApart(fromHex(analog.colors['primary']!).h, fromHex(analog.colors['selected-ink']!).h)).toBeLessThan(6)
+  expect(huesApart(fromHex(analog.colors['primary']!).h, fromHex(analog.colors['harmony-2']!).h)).toBeGreaterThan(15)
+  expect(huesApart(fromHex(analog.colors['primary']!).h, fromHex(analog.colors['spot']!).h)).toBeGreaterThan(15)
+  expect(huesApart(fromHex(analog.colors['harmony-2']!).h, fromHex(analog.colors['spot']!).h)).toBeGreaterThan(35)
+
+  // Tetradic: 4 distinct hues across harmony-1..4 while keeping selected on brand hue H and all derived hues clear of error red
   expect(tetrad.attributes['data-harmony']).toBe('tetradic')
+  expect(huesApart(fromHex(tetrad.colors['primary']!).h, fromHex(tetrad.colors['selected-ink']!).h)).toBeLessThan(6)
+  const violetTet = tokensFor(colorTheme({ id: 'v', label: 'V', color: '#7d5cc7', harmony: 'tetradic' }), 'light')
+  expect(huesApart(fromHex(violetTet.colors['harmony-2']!).h, 27)).toBeGreaterThanOrEqual(23)
+  const boldTeal = tokensFor(paletteTheme({ seed: '#00857a', combo: 'bold' }), 'light')
+  expect(huesApart(fromHex(boldTeal.colors['primary']!).h, 27)).toBeGreaterThanOrEqual(23)
+  const pienaLight = tokensFor({ ...base, sidebar: 'piena' }, 'light')
+  expect(pienaLight.colors['sidebar-selected']).not.toBe(pienaLight.colors['primary'])
   const tetradHues = [
     fromHex(tetrad.colors['harmony-1']!).h,
     fromHex(tetrad.colors['harmony-2']!).h,
@@ -97,14 +113,27 @@ test('each harmony assigns 4-layer roles cleanly while keeping primary and accen
   const target = document.createElement('div')
   applyTheme(source, { theme: base, scheme: 'dark', harmony: 'tetradic', sidebar: 'piena', ground: 'neutral', tone: presetTone('vivid') })
   expect(source.getAttribute('data-harmony')).toBe('tetradic')
+  expect(source.getAttribute('data-tone')).toBe('vivid')
   expect(source.getAttribute('data-sidebar')).toBe('own')
   expect(source.style.getPropertyValue('--color-harmony-4')).toBe(
     themeVariables({ theme: base, scheme: 'dark', harmony: 'tetradic', sidebar: 'piena', ground: 'neutral', tone: presetTone('vivid') })['--color-harmony-4'],
   )
   copyTheme(source, target)
   expect(target.getAttribute('data-harmony')).toBe('tetradic')
+  expect(target.getAttribute('data-tone')).toBe('vivid')
   expect(target.getAttribute('data-sidebar')).toBe('own')
+  expect(target.getAttribute('data-material')).toBe('glass')
+  expect(target.getAttribute('data-float')).toBe('glass')
+  expect(target.style.getPropertyValue('--glass-ground')).not.toBe('')
   expect(target.style.getPropertyValue('--color-harmony-4')).toBe(source.style.getPropertyValue('--color-harmony-4'))
+
+  // Explicit material: 'solid' removes glass attributes and variables cleanly; 'clear' writes data-material="clear"
+  applyTheme(source, { theme: { ...base, material: 'solid' }, scheme: 'dark' })
+  expect(source.getAttribute('data-material')).toBeNull()
+  expect(source.getAttribute('data-float')).toBeNull()
+  expect(source.style.getPropertyValue('--glass-ground')).toBe('')
+  applyTheme(source, { theme: { ...base, material: 'clear' }, scheme: 'dark' })
+  expect(source.getAttribute('data-material')).toBe('clear')
 })
 
 test('explicit harmony overrides legacy theme.second in monochromatic and complementary modes', () => {
@@ -306,12 +335,16 @@ test('ColorMatch lets a user switch harmony, spot, sidebar, surface tint and viv
   fireEvent.click(within(groundGroup).getByRole('radio', { name: 'Neutral' }))
   expect(onGround).toHaveBeenCalledWith('neutral')
 
-  // Tone group exposes Calm, Balanced, Vivid
+  // Tone group exposes Calm, Balanced (default -> null), Vivid
   const toneGroup = screen.getByRole('radiogroup', { name: 'Tone' })
   const vivid = within(toneGroup).getByRole('radio', { name: 'Vivid' })
   fireEvent.click(vivid)
-  expect(onTone).toHaveBeenCalledWith(null)
+  expect(onTone).toHaveBeenCalledWith(presetTone('vivid'))
   expect(vivid.getAttribute('aria-checked')).toBe('true')
+  const balanced = within(toneGroup).getByRole('radio', { name: 'Balanced' })
+  fireEvent.click(balanced)
+  expect(onTone).toHaveBeenLastCalledWith(null)
+  expect(balanced.getAttribute('aria-checked')).toBe('true')
 })
 
 test('ColorPicker supports popover swatch picking, hex editing, inline rendering, and custom ThemeRadii tokens', async () => {

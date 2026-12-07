@@ -64,7 +64,7 @@ export function isDarkColor(paper: string): boolean {
 }
 
 /** What on the root says the look changed: the inline variables (`style`), the theme, scheme, harmony, sidebar, font and density attributes. */
-const LOOK_ATTRIBUTES = ['style', 'class', 'data-theme', 'data-scheme', 'data-harmony', 'data-sidebar', 'data-density', 'data-font', 'data-material']
+const LOOK_ATTRIBUTES = ['style', 'class', 'data-theme', 'data-scheme', 'data-harmony', 'data-tone', 'data-sidebar', 'data-density', 'data-font', 'data-material']
 
 /**
  * Calls `onChange` when the look of the page changes: an attribute of the root that carries it, or the system's scheme

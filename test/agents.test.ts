@@ -14,16 +14,14 @@ test('the published agent catalogue matches the source and finds icons by meanin
     lampadina: 'lightbulb', 'freccia a sinistra': 'moveLeft', 'a place to sleep': 'bed',
     'icona per archiviare un documento': 'archive',
     salva: 'save', fornitore: 'delivery', 'in calo': 'trendDown', 'zoom avanti': 'zoomIn', 'ospite verificato': 'verifiedUser', 'barre continue': 'timeline', priorità: 'flag', commento: 'comment',
+    upcoming: 'calendarDays', alba: 'sunrise', 'prossima settimana': 'calendarRange', sveglia: 'alarm', rimanda: 'snooze', fatto: 'checkCircle', 'nota adesiva': 'stickyNote', pomodoro: 'timer', 'nuovo progetto': 'listPlus', ricorrenza: 'repeat', comprimi: 'chevronUp', progetto: 'clipboardList',
+    divano: 'sofa', gatto: 'cat', cane: 'dog', razzo: 'rocket', chitarra: 'guitar', martello: 'hammer', forbici: 'scissors', tenda: 'tent', pizza: 'pizza', caffè: 'coffee',
   }
   for (const [query, name] of Object.entries(meanings)) {
     const result = search(query)
     expect(result.status, result.stderr).toBe(0)
     expect(JSON.parse(result.stdout)[0], query).toMatchObject({ name, kind: 'icon' })
   }
-  const sofa = search('sofà')
-  expect(sofa.status, sofa.stderr).toBe(0)
-  expect(JSON.parse(sofa.stdout)[0]).toEqual({ name: 'sofa', kind: 'svg', asset: '@acaprino/sigrid/SigridIcons/outline/sofa.svg' })
-  expect(JSON.parse(search('outline/sofa.svg').stdout)).toEqual(JSON.parse(sofa.stdout))
   const missing = search('xyzzynonexistent')
   expect(missing.status).toBe(1)
   expect(JSON.parse(missing.stdout)).toEqual([])

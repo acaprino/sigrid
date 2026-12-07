@@ -24,7 +24,7 @@ export interface IconSearchOptions {
 
 export function createIconIndex(
   iconNames: readonly string[],
-  assets: readonly string[],
+  assets?: readonly string[],
   categories?: Readonly<Record<string, string>>,
   categoryMeta?: Readonly<Record<string, IconCategoryInfo>>,
 ): IconSearchEntry[]

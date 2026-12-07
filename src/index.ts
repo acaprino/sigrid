@@ -4,7 +4,7 @@
 // the ones before it: `/primitives` (one control), `/components` (primitives put together for one need), `/layout`
 // (the frame of an app and its regions) and `/assemblies` (components that do a whole function together); the
 // assemblies that rest on a library an app may not need have entries of their own (`/table`, `/virtual`, `/reorder`,
-// `/rich-text`, `/graph`). No app concepts anywhere: each app composes its screens on top of this (the example
+// `/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/chart`). No app concepts anywhere: each app composes its screens on top of this (the example
 // applications are in `agents/examples`).
 export { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, colorTheme, harmonyColors, isColorHarmony, spotFor, spotOf, type ColorHarmony, type ColorThemePick } from './color-theme'
 export { COLORS, COLOR_NAMES, colorHue, markHueAttrs } from './colors'
@@ -20,7 +20,7 @@ export { CUE_COOLDOWN_MS, INTERACTION_TRACE_LIMIT, InteractionProvider, createIn
 export { DEFAULT_SOUND_VOLUME, INTERACTION_SOUND_CUES, InteractionSound, SOUND_COOLDOWN_MS, eventToSoundCue, playInteractionSound, useInteractionSound, type InteractionSoundCue, type InteractionSoundMap, type InteractionSoundOptions, type InteractionSoundProps, type InteractionSoundSamples, type PlayInteractionSoundOptions } from './internal/interaction-sound'
 export { INTERACTION_SOUNDS, type InteractionSoundName } from './internal/interaction-sound-bank'
 export { kindIcon, kindLabel, type AttachmentKind, type ItemKind } from './internal/kinds'
-export { SIGRID_ICONS, useIconPack } from './icons'
+export { NEOTOKYO_ICONS, useIconPack } from './icons'
 export { CHROME_GLYPH_NAMES, IconProvider, type ChromeGlyphName, type IconPack, type IconProviderProps } from './internal/icon-pack'
 export type { Glyph, GlyphProps } from './internal/glyph'
 export { splitLines } from './internal/lines'

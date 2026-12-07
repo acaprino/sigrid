@@ -76,7 +76,7 @@ function MenuRow({ node, byId }: { node: CommandMenuNode; byId: ReadonlyMap<Id, 
     )
   }
   return (
-    <DropdownMenuItem inset disabled={command.when === false} onSelect={() => command.run()}>
+    <DropdownMenuItem inset variant={command.tone === "delete" ? "destructive" : "default"} disabled={command.when === false} onSelect={() => command.run()}>
       {command.icon ? <span className={ICON_SLOT}>{command.icon}</span> : null}
       {command.label}
       {key}
