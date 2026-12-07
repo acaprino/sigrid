@@ -508,7 +508,7 @@ reads it. A dependency is
 pinned to an exact version and listed in `THIRD_PARTY.md`. Work goes to `develop`; a merge of `develop` into `main`
 is a release with a version of its own (owner, 2026-12-02: a version names one content): the release workflow raises it
 by a patch, or by a minor or major step when the pull request has the label `release:minor` or `release:major`, writes
-it in `package.json` and `package-lock.json` on `main`, tags `v<version>` and brings `main` back into `develop`. A
+it in `package.json`, `package-lock.json` and the plugin manifests on `main`, tags `v<version>` and brings `main` back into `develop`. A
 published version is never replaced, and its tag is never moved. Never change the version or create a tag by hand.
 
 ## Markdown documentation

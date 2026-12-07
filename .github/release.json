@@ -1,7 +1,13 @@
 {
   "app": "Sigrid",
   "tagPrefix": "v",
-  "files": ["package.json", "package-lock.json"],
+  "files": [
+    "package.json",
+    "package-lock.json",
+    "plugins/sigrid/plugin.json",
+    "plugins/sigrid/.claude-plugin/plugin.json",
+    "plugins/sigrid/package.json"
+  ],
   "runner": "ubuntu-latest",
   "prepare": ["npm ci", "npx --no playwright install --with-deps chromium"],
   "build": "npm run release",

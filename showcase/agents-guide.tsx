@@ -10,6 +10,7 @@ import { CopyButton } from '../src/components'
 import { Code, Page, Section, See } from './parts'
 
 const TARBALL = `https://github.com/acaprino/sigrid/releases/download/v${pkg.version}/acaprino-sigrid-${pkg.version}.tgz`
+const PLUGIN_ZIP = `https://github.com/acaprino/sigrid/releases/download/v${pkg.version}/sigrid-plugin-${pkg.version}.zip`
 
 /** A command, a prompt or a few lines of a file, as they are typed, with the button that copies them. */
 function Snippet({ label, text }: { label: string; text: string }) {
@@ -50,6 +51,15 @@ const SETTINGS = `{
   "extraKnownMarketplaces": { "sigrid": { "source": { "source": "github", "repo": "acaprino/sigrid" } } },
   "enabledPlugins": { "sigrid@sigrid": true }
 }`
+
+const PLUGIN_AGY = `curl -LO ${PLUGIN_ZIP}
+unzip sigrid-plugin-${pkg.version}.zip -d sigrid
+agy plugin install ./sigrid`
+
+const PLUGIN_CODEX = `codex plugin marketplace add acaprino/sigrid --ref v${pkg.version}
+codex plugin add sigrid@sigrid`
+
+const PLUGIN_OPENCODE = `opencode plugin add 'github:acaprino/sigrid#v${pkg.version}::path:plugins/sigrid'`
 
 const ONE_LINE = `For any interface work read node_modules/@acaprino/sigrid/AGENTS.md first and follow it.
 After a change run npx --no sigrid-check, then npx --no sigrid-look on the pages you changed.`
@@ -112,21 +122,24 @@ export function AgentsView() {
           <Text as="p" variant="soft">To lay the screens out by hand first, use the <a className="text-accent underline" href="builder.html" target="_blank" rel="noreferrer">app editor</a> and export: the export is the same project, with the same instructions and checks inside.</Text>
         </Column></div>
       </Section>
-      <Section id="agents-existing" icon="package" title="In an app that exists" note="Install the package of a release, then tell the agent where the instructions are. With Claude Code the plugin does it; with any other agent, two lines in the app's own `AGENTS.md` do.">
+      <Section id="agents-existing" icon="package" title="In an app that exists" note="Install the package of a release, then tell the agent where the instructions are. The plugin works with Claude Code, Antigravity, Codex and OpenCode; with any other agent, two lines in the app's own `AGENTS.md` do.">
         <div className="max-w-3xl"><Column gap="md">
           <Snippet label="Install the toolkit" text={EXISTING} />
           <Snippet label="AGENTS.md or CLAUDE.md of the app" text={ONE_LINE} />
           <Snippet label="The prompt for a new screen" text={PROMPT_SCREEN} />
         </Column></div>
       </Section>
-      <Section id="agents-claude" icon="ai" title="Claude Code" note="The plugin brings four short skills. Each one sends the agent to the toolkit's own files at the version installed, so a skill never falls behind the code. Install it for yourself, or for everyone who works on the app in its `.claude/settings.json`.">
+      <Section id="agents-claude" icon="ai" title="Agent plugin (Claude Code, Antigravity, Codex, OpenCode)" note="One plugin brings four short skills. Each one sends the agent to the toolkit's own files at the version installed, so a skill never falls behind the code.">
         <div className="max-w-3xl"><Column gap="md">
-          <Snippet label="In Claude Code" text={PLUGIN} />
+          <Snippet label="Claude Code" text={PLUGIN} />
           <Snippet label=".claude/settings.json of the app" text={SETTINGS} />
+          <Snippet label="Antigravity" text={PLUGIN_AGY} />
+          <Snippet label="Codex" text={PLUGIN_CODEX} />
+          <Snippet label="OpenCode" text={PLUGIN_OPENCODE} />
           <Terms items={SKILLS} />
         </Column></div>
       </Section>
-      <Section id="agents-others" icon="terminal" title="Codex, Cursor and other agents" note="No plugin is needed. An agent that reads `AGENTS.md` at the root of the project finds the two lines above, or the file `sigrid-new` wrote, and follows them to `node_modules/@acaprino/sigrid/AGENTS.md`. A harness of your own puts the same two lines in its system prompt, and can read `llms.txt` for the index.">
+      <Section id="agents-others" icon="terminal" title="Cursor and other agents" note="No plugin is needed. An agent that reads `AGENTS.md` at the root of the project finds the two lines above, or the file `sigrid-new` wrote, and follows them to `node_modules/@acaprino/sigrid/AGENTS.md`. A harness of your own puts the same two lines in its system prompt, and can read `llms.txt` for the index.">
         <Terms items={READS} />
       </Section>
       <Section id="agents-lookup" icon="search" title="Look up, never guess" note="The catalogue is written from the source at every build. An agent asks it for a name before it writes one: a prop that is not there does not exist.">

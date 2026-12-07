@@ -1,8 +1,9 @@
 // Release build: the "build" of .github/release.json, run by the shared release workflow (and by hand to try it).
-// Builds, checks, then packs the toolkit into release/ with the proof of what is in it.
+// Builds, checks, then packs the toolkit and its multi-agent plugin into release/ with the proof of what is in it.
 // Usage: npm run release [-- --skip-test]     (--skip-test is for trying it locally: the release workflow runs the tests)
-//   release/acaprino-sigrid-<version>.tgz   the package, installable with `npm i ./file.tgz` or from any URL
-//   release/manifest.json                    the version, and the file name and SHA-256 of the package
+//   release/acaprino-sigrid-<version>.tgz   the npm package, installable with `npm i ./file.tgz` or from any URL
+//   release/sigrid-plugin-<version>.zip     the plugin bundle (Claude Code, Antigravity, Codex, OpenCode)
+//   release/manifest.json                    the version, and the file name and SHA-256 of the package and plugin zip
 //   release/SHA256SUMS                       `<sha256>  <file>` for every other file here (`sha256sum -c SHA256SUMS`)
 // Inside the package, provenance.json holds the commit and the SHA-256 of every other file of the package.
 // The commit is the source commit that the v<version> tag points to: the release workflow reads the version from
@@ -13,7 +14,15 @@ import { execFileSync, execSync } from 'node:child_process'
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { manifestOf, PROVENANCE_FILE, provenanceOf, sha256Of } from './release-files.mjs'
+import {
+  manifestOf,
+  PLUGIN_MANIFESTS,
+  pluginZipName,
+  PROVENANCE_FILE,
+  provenanceOf,
+  sha256Of,
+  zipDirectory,
+} from './release-files.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const args = process.argv.slice(2)
@@ -27,6 +36,10 @@ const npm = (argv, { capture = false } = {}) =>
 const json = (argv) => JSON.parse(npm(argv, { capture: true }))
 
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+for (const rel of PLUGIN_MANIFESTS) {
+  const version = JSON.parse(readFileSync(join(root, rel), 'utf8')).version
+  if (version !== pkg.version) throw new Error(`${rel} has version ${version}, expected ${pkg.version}`)
+}
 const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
 const release = join(root, 'release')
 const provenanceFile = join(root, PROVENANCE_FILE)
@@ -56,7 +69,15 @@ try {
   ]
   if (differ.length) throw new Error(`${packed.filename} does not hold what provenance.json lists:\n  ${differ.join('\n  ')}`)
 
-  const manifest = manifestOf(pkg.version, [{ file: packed.filename, sha256: sha256Of(readFileSync(join(release, packed.filename))) }])
+  const pluginZip = pluginZipName(pkg.version)
+  const pluginBytes = zipDirectory(join(root, 'plugins', 'sigrid'))
+  writeFileSync(join(release, pluginZip), pluginBytes)
+
+  const manifest = manifestOf(
+    pkg.version,
+    [{ file: packed.filename, sha256: sha256Of(readFileSync(join(release, packed.filename))) }],
+    { file: pluginZip, sha256: sha256Of(pluginBytes) },
+  )
   writeFileSync(join(release, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`)
 
   const sums = readdirSync(release).sort().map((file) => `${sha256Of(readFileSync(join(release, file)))}  ${file}`)
