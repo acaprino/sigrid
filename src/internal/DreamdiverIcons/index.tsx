@@ -1,5 +1,5 @@
 // Sigrid original icon pack with cyber-editorial industrial minimalism (1.4px miter strokes with one solid geometric focal core).
-// Original Sigrid artwork (239 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).
+// Original Sigrid artwork (245 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).
 // Imported only through `@acaprino/sigrid/icons-dreamdiver` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.
 import { svgGlyph, type Glyph } from '../glyph'
 import type { ChromeGlyphName, IconPack } from '../icon-pack'
@@ -249,6 +249,12 @@ const Tv = svgGlyph('DreamdiverTv', [["path","M8 4L12 8L16 4M3.5 8H18.5L20.5 10V
 const Waves = svgGlyph('DreamdiverWaves', [["path","M3 6.5L6 4.5L9 6.5L12 4.5L15 6.5L18 4.5L21 6.5M3 13L6 11L9 13L12 11L15 13L18 11L21 13M3 19.5L6 17.5L9 19.5L12 17.5L15 19.5L18 17.5L21 19.5"]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
 const Wine = svgGlyph('DreamdiverWine', [["path","M7.2 3.8H16.8V9.2L14 13.2H10L7.2 9.2ZM12 13.2V19.8M8 19.8H16"],["path",{d:"M7.2 8.8H16.8L14 13.2H10Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
 const Wrench = svgGlyph('DreamdiverWrench', [["path","M11.2 10.4L10 7.8L11.4 4.8L16.8 3.6L14 6.4L17.6 10L20.4 7.2L19.2 12.6L16.2 14L13.6 12.8"],["path",{d:"M11.2 10.4L3.8 17.8L6.2 20.2L13.6 12.8Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Volume = svgGlyph('DreamdiverVolume', [["path",{d:"M3.5 8.5H7.5V15.5H3.5Z",fill:"currentColor"}],["path","M7.5 8.5L11.5 4.5V19.5L7.5 15.5"],["path","M14.5 9L16.5 11V13L14.5 15M17 6.5L20.5 10V14L17 17.5"]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Mute = svgGlyph('DreamdiverMute', [["path",{d:"M3.5 8.5H7.5V15.5H3.5Z",fill:"currentColor"}],["path","M7.5 8.5L11.5 4.5V19.5L7.5 15.5"],["path","M14.5 9.5L19.5 14.5M19.5 9.5L14.5 14.5"]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Candlestick = svgGlyph('DreamdiverCandlestick', [["path","M4 4V19.5H20.5"],["path","M8 9.5H11V15H8ZM9.5 7.5V9.5M9.5 15V17M16 4.5V7M16 12.5V16"],["path",{d:"M14.5 7H17.5V12.5H14.5Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Cpu = svgGlyph('DreamdiverCpu', [["path","M6.5 6.5H15.5L17.5 8.5V17.5H6.5Z"],["path",{d:"M10 10H14V14H10Z",fill:"currentColor"}],["path","M9.5 3V6.5M14.5 3V6.5M9.5 17.5V21M14.5 17.5V21M3 9.5H6.5M3 14.5H6.5M17.5 9.5H21M17.5 14.5H21"]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Queue = svgGlyph('DreamdiverQueue', [["path","M2.9 5H7.5V9.6H2.9ZM9.7 5H14.3V9.6H9.7ZM16.5 5H21.1V9.6H16.5Z"],["path","M3.5 16.2H16"],["path",{d:"M16 12.7L19.5 16.2L16 19.7Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Feature = svgGlyph('DreamdiverFeature', [["path","M4 7H10.5V13.5H17V20H4Z"],["path","M4 13.5H10.5V20"],["path",{d:"M13 4.5H19.5V11H13Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
 
 const ICONS: Readonly<Record<IconName, Glyph>> = {
   all: All,
@@ -490,6 +496,12 @@ const ICONS: Readonly<Record<IconName, Glyph>> = {
   paintbrush: Paintbrush,
   shirt: Shirt,
   scissors: Scissors,
+  volume: Volume,
+  mute: Mute,
+  candlestick: Candlestick,
+  cpu: Cpu,
+  queue: Queue,
+  feature: Feature,
 }
 
 const CHROME: Readonly<Record<ChromeGlyphName, Glyph>> = {

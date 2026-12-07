@@ -10,7 +10,7 @@ Optional shadcn/ui-aligned icon pack powered by `@phosphor-icons/core` `2.1.1` (
 | **Entry & Export** | `import { PHOSPHOR_ICONS } from '@acaprino/sigrid/icons-phosphor'` |
 | **Source Module** | [`src/internal/PhosphorIcons/index.tsx`](../../src/internal/PhosphorIcons/index.tsx) · [`src/icons-phosphor.ts`](../../src/icons-phosphor.ts) |
 | **Provenance & Licence** | Extracted verbatim from `@phosphor-icons/core` `2.1.1` (MIT licence; see [`THIRD_PARTY.md`](../../THIRD_PARTY.md#icons) and [component-provenance.md](../component-provenance.md)) |
-| **Glyph Definitions** | `238` definitions (`237` `regular` + `1` `bold/check-bold`) covering all `239` `IconName` + `18` `ChromeGlyphName` |
+| **Glyph Definitions** | `244` definitions (`242` `regular` + `1` `bold/check-bold` + `1` composed `candlestick`) covering all `245` `IconName` + `18` `ChromeGlyphName` |
 | **Rendering Model** | Pre-expanded filled vector contours (`fill="currentColor"`, `stroke="none"`) — visually appears as a refined rounded outline, but geometry is baked into closed paths |
 | **Canvas & Safe Area** | `viewBox="0 0 256 256"` · live area `16..240` (primarily `24..232`, matching a `16px` grid scaled `16×`) |
 | **Stroke Weight** | Baked into contours: `regular` = `16` units on `256` (`1.5px` equivalent at `24px`, `1.0px` at `16px`); `bold` check = `24` units on `256` (`2.25px` equivalent at `24px`). **Not** overridden by `--font-icon-stroke` |

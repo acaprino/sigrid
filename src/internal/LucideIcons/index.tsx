@@ -15,6 +15,7 @@ const ArrowUp = svgGlyph('LucideArrowUp', [["path","m5 12 7-7 7 7"],["path","M12
 const ArrowUpDown = svgGlyph('LucideArrowUpDown', [["path","m21 16-4 4-4-4"],["path","M17 20V4"],["path","m3 8 4-4 4 4"],["path","M7 4v16"]])
 const Bed = svgGlyph('LucideBed', [["path","M2 4v16"],["path","M2 8h18a2 2 0 0 1 2 2v10"],["path","M2 17h20"],["path","M6 8v9"]])
 const Bell = svgGlyph('LucideBell', [["path","M10.268 21a2 2 0 0 0 3.464 0"],["path","M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"]])
+const Blocks = svgGlyph('LucideBlocks', [["path","M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"],["rect",{x:"14",y:"2",width:"8",height:"8",rx:"1"}]])
 const Bold = svgGlyph('LucideBold', [["path","M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"]])
 const BookOpen = svgGlyph('LucideBookOpen', [["path","M12 5v16"],["path","M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"]])
 const Bot = svgGlyph('LucideBot', [["path","M12 8V4H8"],["rect",{width:"16",height:"12",x:"4",y:"8",rx:"2"}],["path","M2 14h2"],["path","M20 14h2"],["path","M15 13v2"],["path","M9 13v2"]])
@@ -25,6 +26,7 @@ const CalendarClock = svgGlyph('LucideCalendarClock', [["path","M16 2v3"],["path
 const CalendarPlus = svgGlyph('LucideCalendarPlus', [["path","M16 18h6"],["path","M16 2v3"],["path","M19 15v6"],["path","M21 11.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.3"],["path","M3 9h18"],["path","M8 2v3"]])
 const Camera = svgGlyph('LucideCamera', [["path","M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"],["circle",{cx:"12",cy:"13",r:"3"}]])
 const ChartBar = svgGlyph('LucideChartBar', [["path","M3 3v16a2 2 0 0 0 2 2h16"],["path","M7 16h8"],["path","M7 11h12"],["path","M7 6h3"]])
+const ChartCandlestick = svgGlyph('LucideChartCandlestick', [["path","M9 5v4"],["rect",{width:"4",height:"6",x:"7",y:"9",rx:"1"}],["path","M9 15v2"],["path","M17 3v2"],["rect",{width:"4",height:"8",x:"15",y:"5",rx:"1"}],["path","M17 13v3"],["path","M3 3v16a2 2 0 0 0 2 2h16"]])
 const ChartGantt = svgGlyph('LucideChartGantt', [["path","M10 6h8"],["path","M12 16h6"],["path","M3 3v16a2 2 0 0 0 2 2h16"],["path","M8 11h7"]])
 const ChartLine = svgGlyph('LucideChartLine', [["path","M3 3v16a2 2 0 0 0 2 2h16"],["path","m19 9-5 5-4-4-3 3"]])
 const CHECK_NODES: readonly GlyphNode[] = [["path","M20 6 9 17l-5-5"]]
@@ -45,6 +47,7 @@ const CodeXml = svgGlyph('LucideCodeXml', [["path","m18 16 4-4-4-4"],["path","m6
 const Coins = svgGlyph('LucideCoins', [["path","M13.744 17.736a6 6 0 1 1-7.48-7.48"],["path","M15 6h1v4"],["path","m6.134 14.768.866-.5 2 3.464"],["circle",{cx:"16",cy:"8",r:"6"}]])
 const Columns2 = svgGlyph('LucideColumns2', [["rect",{width:"18",height:"18",x:"3",y:"3",rx:"2"}],["path","M12 3v18"]])
 const Copy = svgGlyph('LucideCopy', [["rect",{width:"14",height:"14",x:"8",y:"8",rx:"2",ry:"2"}],["path","M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"]])
+const Cpu = svgGlyph('LucideCpu', [["path","M12 20v2"],["path","M12 2v2"],["path","M17 20v2"],["path","M17 2v2"],["path","M2 12h2"],["path","M2 17h2"],["path","M2 7h2"],["path","M20 12h2"],["path","M20 17h2"],["path","M20 7h2"],["path","M7 20v2"],["path","M7 2v2"],["rect",{x:"4",y:"4",width:"16",height:"16",rx:"2"}],["rect",{x:"8",y:"8",width:"8",height:"8",rx:"1"}]])
 const CreditCard = svgGlyph('LucideCreditCard', [["rect",{width:"20",height:"14",x:"2",y:"5",rx:"2"}],["line",{x1:"2",x2:"22",y1:"10",y2:"10"}],["path","M6 14h2"]])
 const Crop = svgGlyph('LucideCrop', [["path","M6 2v14a2 2 0 0 0 2 2h14"],["path","M18 22V8a2 2 0 0 0-2-2H2"]])
 const Crown = svgGlyph('LucideCrown', [["path","M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"],["path","M5 21h14"]])
@@ -87,6 +90,7 @@ const Lightbulb = svgGlyph('LucideLightbulb', [["path","M15 14c.2-1 .7-1.7 1.5-2
 const Link = svgGlyph('LucideLink', [["path","m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"],["path","m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"],["path","m9 15 6-6"]])
 const List = svgGlyph('LucideList', [["path","M3 5h.01"],["path","M3 12h.01"],["path","M3 19h.01"],["path","M8 5h13"],["path","M8 12h13"],["path","M8 19h13"]])
 const ListChecks = svgGlyph('LucideListChecks', [["path","M13 5h8"],["path","M13 12h8"],["path","M13 19h8"],["path","m3 17 2 2 4-4"],["path","m3 7 2 2 4-4"]])
+const ListEnd = svgGlyph('LucideListEnd', [["path","M16 5H3"],["path","M16 12H3"],["path","M9 19H3"],["path","m16 16-3 3 3 3"],["path","M21 5v12a2 2 0 0 1-2 2h-6"]])
 const ListOrdered = svgGlyph('LucideListOrdered', [["path","M11 5h10"],["path","M11 12h10"],["path","M11 19h10"],["path","M4 4h1v5"],["path","M4 9h2"],["path","M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02"]])
 const Lock = svgGlyph('LucideLock', [["rect",{width:"18",height:"11",x:"3",y:"11",rx:"2",ry:"2"}],["path","M7 11V7a5 5 0 0 1 10 0v4"]])
 const LogIn = svgGlyph('LucideLogIn', [["path","m10 17 5-5-5-5"],["path","M15 12H3"],["path","M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"]])
@@ -164,6 +168,8 @@ const UserPlus = svgGlyph('LucideUserPlus', [["path","M16 21v-2a4 4 0 0 0-4-4H6a
 const Users = svgGlyph('LucideUsers', [["path","M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"],["path","M16 3.128a4 4 0 0 1 0 7.744"],["path","M22 21v-2a4 4 0 0 0-3-3.87"],["circle",{cx:"9",cy:"7",r:"4"}]])
 const Utensils = svgGlyph('LucideUtensils', [["path","M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"],["path","M7 2v20"],["path","M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7"]])
 const Video = svgGlyph('LucideVideo', [["path","m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"],["rect",{x:"2",y:"6",width:"14",height:"12",rx:"2"}]])
+const Volume2 = svgGlyph('LucideVolume2', [["path","M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"],["path","M16 9a5 5 0 0 1 0 6"],["path","M19.364 18.364a9 9 0 0 0 0-12.728"]])
+const VolumeX = svgGlyph('LucideVolumeX', [["path","M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z"],["path","m16.5 14.5 5-5"],["path","m16.5 9.5 5 5"]])
 const Wallet = svgGlyph('LucideWallet', [["path","M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"],["path","M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"]])
 const Waypoints = svgGlyph('LucideWaypoints', [["path","m10.586 5.414-5.172 5.172"],["path","m18.586 13.414-5.172 5.172"],["path","M6 12h12"],["circle",{cx:"12",cy:"20",r:"2"}],["circle",{cx:"12",cy:"4",r:"2"}],["circle",{cx:"20",cy:"12",r:"2"}],["circle",{cx:"4",cy:"12",r:"2"}]])
 const WeightTilde = svgGlyph('LucideWeightTilde', [["path","M6.5 8a2 2 0 0 0-1.906 1.46L2.1 18.5A2 2 0 0 0 4 21h16a2 2 0 0 0 1.925-2.54L19.4 9.5A2 2 0 0 0 17.48 8z"],["path","M7.999 15a2.5 2.5 0 0 1 4 0 2.5 2.5 0 0 0 4 0"],["circle",{cx:"12",cy:"5",r:"3"}]])
@@ -486,6 +492,12 @@ const ICONS: Readonly<Record<IconName, Glyph>> = {
   paintbrush: Paintbrush,
   shirt: Shirt,
   scissors: Scissors,
+  volume: Volume2,
+  mute: VolumeX,
+  candlestick: ChartCandlestick,
+  cpu: Cpu,
+  queue: ListEnd,
+  feature: Blocks,
 }
 
 const CHROME: Readonly<Record<ChromeGlyphName, Glyph>> = {

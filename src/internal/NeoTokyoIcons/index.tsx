@@ -1,5 +1,5 @@
 // Sigrid built-in default original ultra-clean editorial icon pack (slender 1.3px strokes, restrained curves and subtle 45-degree chamfers).
-// Original Sigrid artwork (239 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies or third-party assets).
+// Original Sigrid artwork (245 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies or third-party assets).
 // Exported from `@acaprino/sigrid` as the built-in default (and re-exported from `@acaprino/sigrid/icons-neotokyo`).
 import { svgGlyph, type Glyph } from '../glyph'
 import type { ChromeGlyphName, IconPack } from '../icon-pack'
@@ -249,6 +249,12 @@ const Wrench = svgGlyph('NeoTokyoWrench', [["path","M16.6 4.4A4.2 4.2 0 0 0 11.8
 const Paintbrush = svgGlyph('NeoTokyoPaintbrush', [["path","M10.8 11.2L17.8 4.8Q18.8 4 19.4 4.6Q20 5.2 19.2 6.2L12.8 13.2"],["path","M10.8 11.2C8.2 11 6.4 12.8 6.4 15.2C6.4 17.2 5.4 18.6 4.4 19.2C7.8 19.6 11.6 18.8 12.6 16.2C13.2 14.8 13.2 13.8 12.8 13.2Z"]], { stroke: 1.3 })
 const Shirt = svgGlyph('NeoTokyoShirt', [["path","M15 5.2L19.4 7Q20.4 7.4 20 8.6L18.8 11.4Q18.4 12.2 17.4 11.8L16.4 11.4V17.8Q16.4 19.4 14.8 19.4H9.2Q7.6 19.4 7.6 17.8V11.4L6.6 11.8Q5.6 12.2 5.2 11.4L4 8.6Q3.6 7.4 4.6 7L9 5.2Q12 8.4 15 5.2Z"]], { stroke: 1.3 })
 const Scissors = svgGlyph('NeoTokyoScissors', [["circle",{cx:7,cy:7.4,r:2.6}],["circle",{cx:7,cy:16.6,r:2.6}],["path","M9.1 9L19.6 16.8M9.1 15L19.6 7.2"]], { stroke: 1.3 })
+const Volume = svgGlyph('NeoTokyoVolume', [["path","M4.2 9.6Q4.2 8.8 5 8.8H7.6L11.3 5.6Q12.4 4.8 12.4 6.2V17.8Q12.4 19.2 11.3 18.4L7.6 15.2H5Q4.2 15.2 4.2 14.4Z"],["path","M15.2 9.4Q16.6 12 15.2 14.6M17.6 6.8Q20.6 12 17.6 17.2"]], { stroke: 1.3 })
+const Mute = svgGlyph('NeoTokyoMute', [["path","M4.2 9.6Q4.2 8.8 5 8.8H7.6L11.3 5.6Q12.4 4.8 12.4 6.2V17.8Q12.4 19.2 11.3 18.4L7.6 15.2H5Q4.2 15.2 4.2 14.4Z"],["path","M15.6 9.8L20 14.2M20 9.8L15.6 14.2"]], { stroke: 1.3 })
+const Candlestick = svgGlyph('NeoTokyoCandlestick', [["path","M4.5 4.5V17.6Q4.5 19.4 6.3 19.4H19.5"],["rect",{x:8,y:9.4,width:3.2,height:5.6,rx:0.8}],["rect",{x:14.2,y:6.8,width:3.2,height:5.6,rx:0.8}],["path","M9.6 7.2V9.4M9.6 15V17M15.8 4.4V6.8M15.8 12.4V15.4"]], { stroke: 1.3 })
+const Cpu = svgGlyph('NeoTokyoCpu', [["rect",{x:6.5,y:6.5,width:11,height:11,rx:1.8}],["rect",{x:9.6,y:9.6,width:4.8,height:4.8,rx:0.8}],["path","M10 3.6V6.5M14 3.6V6.5M10 17.5V20.4M14 17.5V20.4M3.6 10H6.5M3.6 14H6.5M17.5 10H20.4M17.5 14H20.4"]], { stroke: 1.3 })
+const Queue = svgGlyph('NeoTokyoQueue', [["rect",{x:3.2,y:5.2,width:4.4,height:4.4,rx:1}],["rect",{x:9.8,y:5.2,width:4.4,height:4.4,rx:1}],["rect",{x:16.4,y:5.2,width:4.4,height:4.4,rx:1}],["path","M4.2 15.8H18.2M15.4 12.8L18 15.4Q18.4 15.8 18 16.2L15.4 18.8"]], { stroke: 1.3 })
+const Feature = svgGlyph('NeoTokyoFeature', [["path","M4.3 8.4Q4.3 6.6 6.1 6.6H9.1Q10.9 6.6 10.9 8.4V13.2H15.7Q17.5 13.2 17.5 15V17.8Q17.5 19.6 15.7 19.6H6.1Q4.3 19.6 4.3 17.8Z"],["path","M4.3 13.2H10.9V19.6"],["rect",{x:13.1,y:4.4,width:6.6,height:6.6,rx:1.6}]], { stroke: 1.3 })
 
 const ICONS: Readonly<Record<IconName, Glyph>> = {
   all: All,
@@ -490,6 +496,12 @@ const ICONS: Readonly<Record<IconName, Glyph>> = {
   paintbrush: Paintbrush,
   shirt: Shirt,
   scissors: Scissors,
+  volume: Volume,
+  mute: Mute,
+  candlestick: Candlestick,
+  cpu: Cpu,
+  queue: Queue,
+  feature: Feature,
 }
 
 const CHROME: Readonly<Record<ChromeGlyphName, Glyph>> = {

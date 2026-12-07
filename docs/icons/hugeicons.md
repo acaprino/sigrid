@@ -10,7 +10,7 @@ Optional shadcn/ui-aligned icon pack powered by `@hugeicons/core-free-icons` `4.
 | **Entry & Export** | `import { HUGEICONS } from '@acaprino/sigrid/icons-hugeicons'` |
 | **Source Module** | [`src/internal/HugeiconsIcons/index.tsx`](../../src/internal/HugeiconsIcons/index.tsx) · [`src/icons-hugeicons.ts`](../../src/icons-hugeicons.ts) |
 | **Provenance & Licence** | Extracted verbatim from `@hugeicons/core-free-icons` `4.4.0` (MIT licence; see [`THIRD_PARTY.md`](../../THIRD_PARTY.md#icons) and [component-provenance.md](../component-provenance.md)) |
-| **Glyph Definitions** | `239` definitions covering all `239` `IconName` + `18` `ChromeGlyphName` |
+| **Glyph Definitions** | `245` definitions covering all `245` `IconName` + `18` `ChromeGlyphName` |
 | **Rendering Model** | Pure outline stroke (`fill="none"`, `stroke="currentColor"`); `1` icon (`Router`) preserves an upstream tiny `fill="currentColor"` indicator node |
 | **Canvas & Safe Area** | `viewBox="0 0 24 24"` · live area `2..22` (primary containers `3..21`) |
 | **Stroke Weight** | Upstream native `1.5` (`strokeWidth={2}` fallback on `svgGlyph`); normalized to `--font-icon-stroke` (`1.5px` default) with `non-scaling-stroke` inside Sigrid `theme.css` |

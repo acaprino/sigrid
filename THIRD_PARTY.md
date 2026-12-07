@@ -292,7 +292,7 @@ are original Sigrid artwork with no third-party assets or licences. The five opt
 selected geometries from their pinned upstream packages with zero runtime dependency:
 
 The optional Lucide icon pack (`@acaprino/sigrid/icons-lucide`, [`src/internal/LucideIcons/index.tsx`](src/internal/LucideIcons/index.tsx))
-extracts 238 24px outline SVG geometries verbatim from **Lucide Icons**
+extracts 244 24px outline SVG geometries verbatim from **Lucide Icons**
 ([`lucide-static` 1.88.0](https://www.npmjs.com/package/lucide-static/v/1.88.0),
 [upstream repository](https://github.com/lucide-icons/lucide)) with zero runtime dependency. It is rendered with
 Sigrid's shared theme stroke when an app mounts `<IconProvider pack={LUCIDE_ICONS}>`.
@@ -339,7 +339,7 @@ OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
 The optional Tabler icon pack (`@acaprino/sigrid/icons-tabler`, [`src/internal/TablerIcons/index.tsx`](src/internal/TablerIcons/index.tsx))
-extracts 239 24px outline SVG geometries verbatim from **Tabler Icons**
+extracts 245 24px outline SVG geometries verbatim from **Tabler Icons**
 ([`@tabler/icons` 3.55.0](https://www.npmjs.com/package/@tabler/icons/v/3.55.0),
 [upstream repository](https://github.com/tabler/tabler-icons)) with zero runtime dependency.
 
@@ -369,9 +369,10 @@ OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
 The optional Phosphor icon pack (`@acaprino/sigrid/icons-phosphor`, [`src/internal/PhosphorIcons/index.tsx`](src/internal/PhosphorIcons/index.tsx))
-extracts 238 regular/bold contour geometries verbatim from **Phosphor Icons**
+extracts 243 regular/bold contour geometries verbatim from **Phosphor Icons**
 ([`@phosphor-icons/core` 2.1.1](https://www.npmjs.com/package/@phosphor-icons/core/v/2.1.1),
-[upstream repository](https://github.com/phosphor-icons/core)) with zero runtime dependency.
+[upstream repository](https://github.com/phosphor-icons/core)) with zero runtime dependency. The `candlestick` drawing, which Phosphor does not have, is composed from its
+`chart-bar` baseline and bar outlines under the same licence.
 
 **MIT** (Copyright (c) 2023 Phosphor Icons)
 
@@ -399,7 +400,7 @@ OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
 The optional Hugeicons pack (`@acaprino/sigrid/icons-hugeicons`, [`src/internal/HugeiconsIcons/index.tsx`](src/internal/HugeiconsIcons/index.tsx))
-extracts 239 24px outline SVG geometries verbatim from **Hugeicons Free**
+extracts 245 24px outline SVG geometries verbatim from **Hugeicons Free**
 ([`@hugeicons/core-free-icons` 4.4.0](https://www.npmjs.com/package/@hugeicons/core-free-icons/v/4.4.0),
 [upstream repository](https://github.com/hugeicons/hugeicons-react)) with zero runtime dependency.
 
@@ -429,7 +430,7 @@ OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
 The optional Remix Icon pack (`@acaprino/sigrid/icons-remix`, [`src/internal/RemixIcons/index.tsx`](src/internal/RemixIcons/index.tsx))
-extracts 238 24px line contour geometries verbatim from **Remix Icon**
+extracts 244 24px line contour geometries verbatim from **Remix Icon**
 ([`remixicon` 4.9.1](https://www.npmjs.com/package/remixicon/v/4.9.1),
 [upstream repository](https://github.com/Remix-Design/RemixIcon)) with zero runtime dependency. This project uses
 icons from Remix Icon (https://remixicon.com), licensed under the **Remix Icon License v1.0** (Copyright (c)

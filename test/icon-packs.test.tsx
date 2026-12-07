@@ -1,6 +1,6 @@
 // Multi-icon pack & theme-area contract: `NEOTOKYO_ICONS` (Neo-Tokyo) is the built-in default; three other Sigrid
 // originals (Dreamdiver, Section 9, Xiox) and five shadcn-aligned sets (Lucide, Tabler, Phosphor, Hugeicons, Remix Icon)
-// are optional packs selected at the app root via `IconProvider`. Every pack maps all 239 semantic `IconName`s and
+// are optional packs selected at the app root via `IconProvider`. Every pack maps all 245 semantic `IconName`s and
 // 18 internal chrome glyphs, preserves `data-glyph` touch/stroke markers and `Button` optical padding (`isGlyph`), and
 // shares the 11-area theme taxonomy and bilingual semantic search (`bin/icon-search.mjs`, `bin/sigrid-catalog.mjs`).
 import { spawnSync } from 'node:child_process'

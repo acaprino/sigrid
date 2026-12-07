@@ -22,6 +22,7 @@ const Bed = svgGlyph('TablerBed', [["path","M5 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"],
 const Bell = svgGlyph('TablerBell', [["path","M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"],["path","M9 17v1a3 3 0 0 0 6 0v-1"]])
 const BinaryTree = svgGlyph('TablerBinaryTree', [["path","M6 20a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"],["path","M16 4a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"],["path","M16 20a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"],["path","M11 12a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"],["path","M21 12a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"],["path","M5.058 18.306l2.88 -4.606"],["path","M10.061 10.303l2.877 -4.604"],["path","M10.065 13.705l2.876 4.6"],["path","M15.063 5.7l2.881 4.61"]])
 const Blockquote = svgGlyph('TablerBlockquote', [["path","M6 15h15"],["path","M21 19h-15"],["path","M15 11h6"],["path","M21 7h-6"],["path","M9 9h1a1 1 0 1 1 -1 1v-2.5a2 2 0 0 1 2 -2"],["path","M3 9h1a1 1 0 1 1 -1 1v-2.5a2 2 0 0 1 2 -2"]])
+const Blocks = svgGlyph('TablerBlocks', [["path","M14 4a1 1 0 0 1 1 -1h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1l0 -5"],["path","M3 14h12a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h3a2 2 0 0 1 2 2v12"]])
 const Bold = svgGlyph('TablerBold', [["path","M7 5h6a3.5 3.5 0 0 1 0 7h-6l0 -7"],["path","M13 12h1a3.5 3.5 0 0 1 0 7h-7v-7"]])
 const Bolt = svgGlyph('TablerBolt', [["path","M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11"]])
 const Book = svgGlyph('TablerBook', [["path","M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"],["path","M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"],["path","M3 6l0 13"],["path","M12 6l0 13"],["path","M21 6l0 13"]])
@@ -34,6 +35,7 @@ const CalendarClock = svgGlyph('TablerCalendarClock', [["path","M10.5 21h-4.5a2 
 const CalendarPlus = svgGlyph('TablerCalendarPlus', [["path","M12.5 21h-6.5a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v5"],["path","M16 3v4"],["path","M8 3v4"],["path","M4 11h16"],["path","M16 19h6"],["path","M19 16v6"]])
 const Camera = svgGlyph('TablerCamera', [["path","M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2"],["path","M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"]])
 const ChartBar = svgGlyph('TablerChartBar', [["path","M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6"],["path","M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10"],["path","M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14"],["path","M4 20h14"]])
+const ChartCandle = svgGlyph('TablerChartCandle', [["path","M4 7a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -3"],["path","M6 4l0 2"],["path","M6 11l0 9"],["path","M10 15a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -3"],["path","M12 4l0 10"],["path","M12 19l0 1"],["path","M16 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -4"],["path","M18 4l0 1"],["path","M18 11l0 9"]])
 const ChartGantt = svgGlyph('TablerChartGantt', [["path","M3 3v18h18"],["path","M7 6h5"],["path","M14 16h5"],["path","M9 11h8"]])
 const ChartLine = svgGlyph('TablerChartLine', [["path","M4 19l16 0"],["path","M4 15l4 -6l4 2l4 -5l4 4"]])
 const CHECK_NODES: readonly GlyphNode[] = [["path","M5 12l5 5l10 -10"]]
@@ -52,6 +54,7 @@ const Code = svgGlyph('TablerCode', [["path","M7 8l-4 4l4 4"],["path","M17 8l4 4
 const Coins = svgGlyph('TablerCoins', [["path","M9 14c0 1.657 2.686 3 6 3s6 -1.343 6 -3s-2.686 -3 -6 -3s-6 1.343 -6 3"],["path","M9 14v4c0 1.656 2.686 3 6 3s6 -1.344 6 -3v-4"],["path","M3 6c0 1.072 1.144 2.062 3 2.598s4.144 .536 6 0c1.856 -.536 3 -1.526 3 -2.598c0 -1.072 -1.144 -2.062 -3 -2.598s-4.144 -.536 -6 0c-1.856 .536 -3 1.526 -3 2.598"],["path","M3 6v10c0 .888 .772 1.45 2 2"],["path","M3 11c0 .888 .772 1.45 2 2"]])
 const Columns2 = svgGlyph('TablerColumns2', [["path","M3 4a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v16a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-16"],["path","M12 3v18"]])
 const Copy = svgGlyph('TablerCopy', [["path","M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666"],["path","M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"]])
+const Cpu = svgGlyph('TablerCpu', [["path","M5 6a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -12"],["path","M9 9h6v6h-6l0 -6"],["path","M3 10h2"],["path","M3 14h2"],["path","M10 3v2"],["path","M14 3v2"],["path","M21 10h-2"],["path","M21 14h-2"],["path","M14 21v-2"],["path","M10 21v-2"]])
 const CornerUpLeft = svgGlyph('TablerCornerUpLeft', [["path","M18 18v-6a3 3 0 0 0 -3 -3h-10l4 -4m0 8l-4 -4"]])
 const CornerUpLeftDouble = svgGlyph('TablerCornerUpLeftDouble', [["path","M19 18v-6a3 3 0 0 0 -3 -3h-7"],["path","M13 13l-4 -4l4 -4m-5 8l-4 -4l4 -4"]])
 const CornerUpRight = svgGlyph('TablerCornerUpRight', [["path","M6 18v-6a3 3 0 0 1 3 -3h10l-4 -4m0 8l4 -4"]])
@@ -125,6 +128,7 @@ const PlayerSkipForward = svgGlyph('TablerPlayerSkipForward', [["path","M4 5v14l
 const PlayerStop = svgGlyph('TablerPlayerStop', [["path","M5 7a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2l0 -10"]])
 const Plus = svgGlyph('TablerPlus', [["path","M12 5l0 14"],["path","M5 12l14 0"]])
 const Printer = svgGlyph('TablerPrinter', [["path","M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2"],["path","M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4"],["path","M7 15a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2l0 -4"]])
+const QueuePopIn = svgGlyph('TablerQueuePopIn', [["path","M8 6h-3a2 2 0 0 0 -2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2 -2v-3.357"],["path","M13 5a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2v-4"],["path","M13.5 10.5l-5.5 5.5"],["path","M8 11v5h5"]])
 const Receipt = svgGlyph('TablerReceipt', [["path","M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16l-3 -2l-2 2l-2 -2l-2 2l-2 -2l-3 2m4 -14h6m-6 4h6m-2 4h2"]])
 const Refresh = svgGlyph('TablerRefresh', [["path","M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4"],["path","M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"]])
 const Robot = svgGlyph('TablerRobot', [["path","M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4"],["path","M12 2v2"],["path","M9 12v9"],["path","M15 12v9"],["path","M5 16l4 -2"],["path","M15 14l4 2"],["path","M9 18h6"],["path","M10 8v.01"],["path","M14 8v.01"]])
@@ -166,6 +170,8 @@ const UserEdit = svgGlyph('TablerUserEdit', [["path","M8 7a4 4 0 1 0 8 0a4 4 0 0
 const UserPlus = svgGlyph('TablerUserPlus', [["path","M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"],["path","M16 19h6"],["path","M19 16v6"],["path","M6 21v-2a4 4 0 0 1 4 -4h4"]])
 const Users = svgGlyph('TablerUsers', [["path","M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"],["path","M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"],["path","M16 3.13a4 4 0 0 1 0 7.75"],["path","M21 21v-2a4 4 0 0 0 -3 -3.85"]])
 const Video = svgGlyph('TablerVideo', [["path","M15 10l4.553 -2.276a1 1 0 0 1 1.447 .894v6.764a1 1 0 0 1 -1.447 .894l-4.553 -2.276v-4"],["path","M3 8a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -8"]])
+const Volume = svgGlyph('TablerVolume', [["path","M15 8a5 5 0 0 1 0 8"],["path","M17.7 5a9 9 0 0 1 0 14"],["path","M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5"]])
+const Volume3 = svgGlyph('TablerVolume3', [["path","M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5"],["path","M16 10l4 4m0 -4l-4 4"]])
 const Wallet = svgGlyph('TablerWallet', [["path","M17 8v-3a1 1 0 0 0 -1 -1h-10a2 2 0 0 0 0 4h12a1 1 0 0 1 1 1v3m0 4v3a1 1 0 0 1 -1 1h-12a2 2 0 0 1 -2 -2v-12"],["path","M20 12v4h-4a2 2 0 0 1 0 -4h4"]])
 const World = svgGlyph('TablerWorld', [["path","M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"],["path","M3.6 9h16.8"],["path","M3.6 15h16.8"],["path","M11.5 3a17 17 0 0 0 0 18"],["path","M12.5 3a17 17 0 0 1 0 18"]])
 const X = svgGlyph('TablerX', [["path","M18 6l-12 12"],["path","M6 6l12 12"]])
@@ -486,6 +492,12 @@ const ICONS: Readonly<Record<IconName, Glyph>> = {
   paintbrush: Brush,
   shirt: Shirt,
   scissors: Scissors,
+  volume: Volume,
+  mute: Volume3,
+  candlestick: ChartCandle,
+  cpu: Cpu,
+  queue: QueuePopIn,
+  feature: Blocks,
 }
 
 const CHROME: Readonly<Record<ChromeGlyphName, Glyph>> = {

@@ -50,6 +50,11 @@ import { cn } from './lib/utils'
  * `pizza`, `wine`, `beer`, `cake`, `carrot`), nature and animals (`sprout`, `leaf`, `pineTree`, `snowflake`, `flame`,
  * `droplet`, `bird`, `fish`), leisure and tools (`music`, `gamepad`, `penTool`, `headphones`, `guitar`, `tv`,
  * `partyPopper`, `puzzle`, `hammer`, `wrench`, `paintbrush`, `shirt`, `scissors`).
+ * And of sound, markets and systems: `volume` (sound on) and `mute` (sound off), drawn on one speaker; `candlestick`
+ * (prices over time as candles, a market's chart; one figure's line is `trend`); `cpu` (a processor, the process or
+ * agent that computes); `queue` (work waiting in line to be handled, a message queue; an ordered list in text is
+ * `listOrdered`); and `feature` (a capability of a product, what it can do; the parts it is built from are
+ * `structure`). A left chevron is `back`.
  */
 export const ICON_NAMES = [
   'all',
@@ -291,6 +296,12 @@ export const ICON_NAMES = [
   'paintbrush',
   'shirt',
   'scissors',
+  'volume',
+  'mute',
+  'candlestick',
+  'cpu',
+  'queue',
+  'feature',
 ] as const
 export type IconName = (typeof ICON_NAMES)[number]
 

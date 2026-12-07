@@ -1,5 +1,5 @@
 // Sigrid original solid carved icon pack (filled silhouettes with crisp evenodd negative-space cutouts for high-contrast ADHD legibility).
-// Original Sigrid artwork (239 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).
+// Original Sigrid artwork (245 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).
 // Imported only through `@acaprino/sigrid/icons-xiox` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.
 import { fillGlyph, type Glyph } from '../glyph'
 import type { ChromeGlyphName, IconPack } from '../icon-pack'
@@ -249,6 +249,12 @@ const Wrench = fillGlyph('XioxWrench', [["path","M17.4 4L13.8 7.6L16.4 10.2L20 6
 const Paintbrush = fillGlyph('XioxPaintbrush', [["path","M18.4 4.3A0.9 0.9 0 0 1 19.7 5.6L14.3 12.4L11.6 9.7Z"],["path","M10.4 10.7L13.3 13.6L11.6 15.3L8.7 12.4Z"],["path","M7.6 13.6L10.4 16.4C9 19.2 6.2 19.8 3.7 18.6C5.4 17.5 4.9 15.1 7.6 13.6Z"]], '0 0 24 24')
 const Shirt = fillGlyph('XioxShirt', [["path","M9 4.4Q12 7.8 15 4.4L20.8 7.6L19 11.8L17 10.8V19.8H7V10.8L5 11.8L3.2 7.6Z"]], '0 0 24 24')
 const Scissors = fillGlyph('XioxScissors', [["path",{d:"M9.8 7.4A3.2 3.2 0 1 0 3.4 7.4A3.2 3.2 0 1 0 9.8 7.4ZM8 7.4A1.4 1.4 0 1 0 5.2 7.4A1.4 1.4 0 1 0 8 7.4Z",fillRule:"evenodd"}],["path",{d:"M9.8 16.6A3.2 3.2 0 1 0 3.4 16.6A3.2 3.2 0 1 0 9.8 16.6ZM8 16.6A1.4 1.4 0 1 0 5.2 16.6A1.4 1.4 0 1 0 8 16.6Z",fillRule:"evenodd"}],["path",{d:"M9 7.6L12.4 10.2L19.6 5.2L20.6 7.4L14.8 12L20.6 16.6L19.6 18.8L12.4 13.8L9 16.4L7.8 14.4L10.4 12L7.8 9.6ZM13.6 12A1 1 0 1 0 11.6 12A1 1 0 1 0 13.6 12Z",fillRule:"evenodd"}]], '0 0 24 24')
+const Volume = fillGlyph('XioxVolume', [["path","M3.4 9.4Q3.4 8.6 4.2 8.6H6.6L10.4 5.2Q11.4 4.5 11.4 5.8V18.2Q11.4 19.5 10.4 18.8L6.6 15.4H4.2Q3.4 15.4 3.4 14.6Z"],["path","M15.2 8.2A5.4 5.4 0 0 1 15.2 15.8L13.5 14.1A3 3 0 0 0 13.5 9.9ZM18.1 5.4A9.4 9.4 0 0 1 18.1 18.6L16.5 17.1A7.2 7.2 0 0 0 16.5 6.9Z"]], '0 0 24 24')
+const Mute = fillGlyph('XioxMute', [["path","M3.4 9.4Q3.4 8.6 4.2 8.6H6.6L10.4 5.2Q11.4 4.5 11.4 5.8V18.2Q11.4 19.5 10.4 18.8L6.6 15.4H4.2Q3.4 15.4 3.4 14.6Z"],["path","M14 10.5L15.7 8.8L17.2 10.3L18.7 8.8L20.4 10.5L18.9 12L20.4 13.5L18.7 15.2L17.2 13.7L15.7 15.2L14 13.5L15.5 12Z"]], '0 0 24 24')
+const Candlestick = fillGlyph('XioxCandlestick', [["path","M3.8 4H6V18H20.5V20.2H3.8Z"],["path","M9.1 7.2H10.9V9.4H12V14.4H10.9V16.2H9.1V14.4H8V9.4H9.1ZM15.5 3.8H17.3V6H18.4V11.4H17.3V14H15.5V11.4H14.4V6H15.5Z"]], '0 0 24 24')
+const Cpu = fillGlyph('XioxCpu', [["path",{d:"M6.4 6.4H17.6V17.6H6.4ZM8.6 8.6V15.4H15.4V8.6ZM10.4 10.4H13.6V13.6H10.4Z",fillRule:"evenodd"}],["path","M9 3.6H10.8V6.4H9ZM13.2 3.6H15V6.4H13.2ZM9 17.6H10.8V20.4H9ZM13.2 17.6H15V20.4H13.2ZM3.6 9H6.4V10.8H3.6ZM3.6 13.2H6.4V15H3.6ZM17.6 9H20.4V10.8H17.6ZM17.6 13.2H20.4V15H17.6Z"]], '0 0 24 24')
+const Queue = fillGlyph('XioxQueue', [["path","M3.2 4.6H7.6V9H3.2ZM9.8 4.6H14.2V9H9.8ZM16.4 4.6H20.8V9H16.4Z"],["path","M3.6 14.8H15.4V12.4L19.8 16L15.4 19.6V17.2H3.6Z"]], '0 0 24 24')
+const Feature = fillGlyph('XioxFeature', [["path","M4.6 6.6H10.2V12.2H4.6ZM4.6 13.8H10.2V19.4H4.6ZM11.8 13.8H17.4V19.4H11.8Z"],["path","M13.8 4.6H19.4V10.2H13.8Z"]], '0 0 24 24')
 
 const ICONS: Readonly<Record<IconName, Glyph>> = {
   all: All,
@@ -490,6 +496,12 @@ const ICONS: Readonly<Record<IconName, Glyph>> = {
   paintbrush: Paintbrush,
   shirt: Shirt,
   scissors: Scissors,
+  volume: Volume,
+  mute: Mute,
+  candlestick: Candlestick,
+  cpu: Cpu,
+  queue: Queue,
+  feature: Feature,
 }
 
 const CHROME: Readonly<Record<ChromeGlyphName, Glyph>> = {

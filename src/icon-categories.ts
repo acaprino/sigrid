@@ -338,6 +338,12 @@ export const ICON_CATEGORY_OF: Readonly<Record<IconName, IconCategory>> = {
   paintbrush: 'actions',
   shirt: 'lifestyle',
   scissors: 'actions',
+  volume: 'media',
+  mute: 'media',
+  candlestick: 'charts',
+  cpu: 'development',
+  queue: 'development',
+  feature: 'development',
 }
 
 /** True for a value that names an icon theme area (`ICON_CATEGORIES`). */

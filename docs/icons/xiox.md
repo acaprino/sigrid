@@ -9,7 +9,7 @@ Sigrid's quiet solid-carved original icon pack. Built as cohesive filled silhoue
 | **Pack ID / Label** | `xiox` · `Xiox` |
 | **Entry & Export** | `import { XIOX_ICONS } from '@acaprino/sigrid/icons-xiox'` |
 | **Source Module** | [`src/internal/XioxIcons/index.tsx`](../../src/internal/XioxIcons/index.tsx) · [`src/icons-xiox.ts`](../../src/icons-xiox.ts) |
-| **Provenance & Licence** | Original Sigrid artwork (`244` unique drawings covering `239` `IconName` + `18` `ChromeGlyphName`; zero third-party assets) |
+| **Provenance & Licence** | Original Sigrid artwork (`250` unique drawings covering `245` `IconName` + `18` `ChromeGlyphName`; zero third-party assets) |
 | **Rendering Model** | Pure filled silhouette (`fill="currentColor"`, `stroke="none"`) with `fillRule="evenodd"` carved negative-space cutouts (`93` compound `evenodd` paths) |
 | **Canvas & Safe Area** | `viewBox="0 0 24 24"` · live silhouette area strictly inside `3..21` (primary body `3.5..20.5`) |
 | **Stroke Weight** | None — filled geometry; **not** affected by `--font-icon-stroke` or `non-scaling-stroke`. Linear/bar forms use `2.4–3.0` unit optical slab thickness |

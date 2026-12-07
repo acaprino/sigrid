@@ -10,7 +10,7 @@ Optional shadcn/ui-aligned icon pack powered by `@tabler/icons` `3.55.0` (outlin
 | **Entry & Export** | `import { TABLER_ICONS } from '@acaprino/sigrid/icons-tabler'` |
 | **Source Module** | [`src/internal/TablerIcons/index.tsx`](../../src/internal/TablerIcons/index.tsx) · [`src/icons-tabler.ts`](../../src/icons-tabler.ts) |
 | **Provenance & Licence** | Extracted verbatim from `@tabler/icons` `3.55.0` (`tabler-nodes-outline.json`, MIT licence; see [`THIRD_PARTY.md`](../../THIRD_PARTY.md#icons) and [component-provenance.md](../component-provenance.md)) |
-| **Glyph Definitions** | `239` definitions covering all `239` `IconName` + `18` `ChromeGlyphName` |
+| **Glyph Definitions** | `245` definitions covering all `245` `IconName` + `18` `ChromeGlyphName` |
 | **Rendering Model** | Pure outline stroke (`fill="none"`, `stroke="currentColor"`, **zero** filled nodes) |
 | **Canvas & Safe Area** | `viewBox="0 0 24 24"` · live area `3..21` (`18×18` primary optical box, rare extremes `2..22`) |
 | **Stroke Weight** | Upstream native `2px` (`strokeWidth={2}` fallback); normalized to `--font-icon-stroke` (`1.5px` default) with `non-scaling-stroke` inside Sigrid `theme.css` |
