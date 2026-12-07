@@ -240,6 +240,34 @@ if (existsSync(distEntry)) {
   } catch {
     sigridEngine = null
   }
+} else if (existsSync(join(home, 'src', 'color-theme.ts'))) {
+  // Unbuilt source checkout (e.g. CI running `npm test` before `npm run build`): bundle the pure-TS OKLCH engine in memory.
+  try {
+    const { build } = await import('esbuild')
+    const bundled = await build({
+      stdin: {
+        contents: [
+          "export { DEFAULT_COLOR_HARMONY, colorTheme, isColorHarmony } from './src/color-theme'",
+          "export { PALETTE_COMBOS, paletteTheme } from './src/palette'",
+          "export { isSidebarKind } from './src/theme-catalog'",
+          "export { contrast, tokensFor } from './src/theme-engine'",
+        ].join('\n'),
+        resolveDir: home,
+        loader: 'ts',
+      },
+      bundle: true,
+      write: false,
+      format: 'esm',
+      platform: 'node',
+      logLevel: 'silent',
+    })
+    const code = bundled.outputFiles[0]?.text
+    if (code) {
+      sigridEngine = await import(`data:text/javascript;base64,${Buffer.from(code, 'utf8').toString('base64')}`)
+    }
+  } catch {
+    sigridEngine = null
+  }
 }
 
 /* ———— Pillars 2, 3, 4: Static adherence checks across source files ———— */
