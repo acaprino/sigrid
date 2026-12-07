@@ -5463,7 +5463,7 @@ function ShowcaseShell({
       case 'guidelines': content = <GuidelinesView />; break
       case 'agents': content = <AgentsView />; break
       case 'icons': content = (
-        <Page title="SigridIcons" lead="10 icon packs, 163 semantic React icons and 1,347 outline SVGs. Click any icon to copy.">
+        <Page title="Icons" lead="10 icon packs, 163 semantic React icons and 1,347 outline SVGs. Click any icon to copy.">
           <React.Suspense fallback={<Text role="status">Loading icons…</Text>}><IconNavigator /></React.Suspense>
         </Page>
       ); break

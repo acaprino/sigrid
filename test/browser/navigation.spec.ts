@@ -75,15 +75,15 @@ test('desktop navigation supports the sidebar, browser Back, keyboard search and
 test.describe('narrow shell', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
-  test('the drawer opens the SigridIcons navigator, which finds and copies icons by meaning', async ({ context, page }) => {
+  test('the drawer opens the Icons navigator, which finds and copies icons by meaning', async ({ context, page }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.goto('/?view=overview')
     const opener = page.getByRole('button', { name: 'Open navigation' })
     await opener.tap()
     const navigation = page.getByRole('navigation', { name: 'Showcase navigation' })
-    await navigation.getByRole('link', { name: 'SigridIcons' }).tap()
+    await navigation.getByRole('link', { name: 'Icons' }).tap()
     await expect(navigation).toBeHidden()
-    await expect(page.getByRole('heading', { name: 'SigridIcons', level: 1 })).toBeInViewport()
+    await expect(page.getByRole('heading', { name: 'Icons', level: 1 })).toBeInViewport()
     await expect(opener).toBeVisible()
 
     const search = page.getByRole('searchbox', { name: 'Search icons' })
