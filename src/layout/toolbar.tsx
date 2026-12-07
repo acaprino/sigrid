@@ -270,8 +270,8 @@ function ToolbarButton({ label, icon, shortcut, variant = "ghost", pressed, keep
   }, [variant, absent])
   const iconOnly = isEmptyNode(children)
   const stacked = layout === "stacked" && !iconOnly
-  // Beside a word the key is plain text in the button's own colour, a step quieter (R5).
-  const key = shortcut && !iconOnly && !stacked ? <span data-slot="toolbar-button-shortcut" className={cn("text-2xs font-medium opacity-70", KEY_CAP)}>{shortcut}</span> : null
+  // Keep the button's full foreground so the shortcut reads on quiet and filled buttons alike.
+  const key = shortcut && !iconOnly && !stacked ? <span data-slot="toolbar-button-shortcut" className={cn("text-2xs font-medium", KEY_CAP)}>{shortcut}</span> : null
   const look = cn(buttonVariants({ variant: variant === "quiet" ? "outline" : variant, size: iconOnly ? (small ? "icon-xs" : "icon-sm") : small ? "xs" : "sm" }), variant === "quiet" && QUIET, ITEM, stacked && STACKED, className)
   const body = (
     <>
