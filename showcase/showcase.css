@@ -19,6 +19,11 @@
   }
 }
 
+/* Keep React icon previews at their fixed 24px specimen size on coarse pointers, matching standalone SVG tiles. */
+[data-icon-preview] {
+  --glyph-step: 1;
+}
+
 /* Keep the emphasized check's stroke proportional to the other previews. */
 [data-icon-preview] svg[data-glyph="emphasis"] path {
   vector-effect: non-scaling-stroke;
