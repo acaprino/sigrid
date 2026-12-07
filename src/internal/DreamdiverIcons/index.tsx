@@ -1,5 +1,5 @@
 // Sigrid original icon pack with cyber-editorial industrial minimalism (1.4px miter strokes with one solid geometric focal core).
-// Original Sigrid artwork (163 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).
+// Original Sigrid artwork (239 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).
 // Imported only through `@acaprino/sigrid/icons-dreamdiver` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.
 import { svgGlyph, type Glyph } from '../glyph'
 import type { ChromeGlyphName, IconPack } from '../icon-pack'
@@ -175,6 +175,80 @@ const WindowRestore = svgGlyph('DreamdiverWindowRestore', [["path","M8 8V4H18L20
 const Workout = svgGlyph('DreamdiverWorkout', [["path","M3 12H5.5M9 12H15M18.5 12H21"],["path",{"d":"M5.5 7.5H9V16.5H5.5ZM15 7.5H18.5V16.5H15Z","fill":"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
 const ZoomIn = svgGlyph('DreamdiverZoomIn', [["circle",{cx:10.2,cy:10.2,r:6}],["path",{d:"M15.4 13.9L20.8 19.3L19.3 20.8L13.9 15.4Z",fill:"currentColor"}],["path","M7.2 10.2H13.2M10.2 7.2V13.2"]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
 const ZoomOut = svgGlyph('DreamdiverZoomOut', [["circle",{cx:10.2,cy:10.2,r:6}],["path",{d:"M15.4 13.9L20.8 19.3L19.3 20.8L13.9 15.4Z",fill:"currentColor"}],["path","M7.2 10.2H13.2"]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Alarm = svgGlyph('DreamdiverAlarm', [["circle",{cx:12,cy:13.2,r:6.8}],["path","M12 9.4V13.2H15.2M4 7L7 4M20 7L17 4M6.5 18.8L4.8 20.5M17.5 18.8L19.2 20.5"],["path",{d:"M12 11.9L13.3 13.2L12 14.5L10.7 13.2Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const CalendarDays = svgGlyph('DreamdiverCalendarDays', [["path",{d:"M4 6H17.8L20 8.2V9.8H4Z",fill:"currentColor"}],["path","M4 9.8V20H20V9.8M8 3.5V6M16 3.5V6"],["path","M7.2 13.2H8.8M11.2 13.2H12.8M15.2 13.2H16.8M7.2 16.8H8.8M11.2 16.8H12.8M15.2 16.8H16.8"]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const CalendarRange = svgGlyph('DreamdiverCalendarRange', [["path",{d:"M4 6H17.8L20 8.2V9.8H4Z",fill:"currentColor"}],["path","M4 9.8V20H20V9.8M8 3.5V6M16 3.5V6"],["path","M7.2 13.2H8.8M11.2 13.2H16.8M7.2 16.8H12.8M15.2 16.8H16.8"]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const CheckCircle = svgGlyph('DreamdiverCheckCircle', [["circle",{cx:12,cy:12,r:8.2}],["path","M8 12.2L10.8 15L16.2 9.2"]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const ClipboardList = svgGlyph('DreamdiverClipboardList', [["path",{d:"M8.8 3.5H15.2V6.8H8.8Z",fill:"currentColor"}],["path","M8.8 5.4H5V20.2H17L19 18.2V5.4H15.2"],["path","M7.6 11.4H9.2M11.2 11.4H16.4M7.6 15.6H9.2M11.2 15.6H16.4"]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const ListPlus = svgGlyph('DreamdiverListPlus', [["path","M4 6.5H19.5M4 11.8H13M4 17.1H11.5"],["path","M17 12.6V19M13.8 15.8H20.2"]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Repeat = svgGlyph('DreamdiverRepeat', [["path","M4 11.5V9L6 7H17M20 12.5V15L18 17H7"],["path",{d:"M16.5 4L20.5 7L16.5 10ZM7.5 20L3.5 17L7.5 14Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Snooze = svgGlyph('DreamdiverSnooze', [["path","M12 20A8 8 0 1 1 20 12M12 7.4V12L14.5 13.6M18 17.5V21"],["path",{d:"M18 13.5L21.3 17.5H14.7Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const StickyNote = svgGlyph('DreamdiverStickyNote', [["path","M4.2 4.2H19.8V15L15 19.8H4.2Z"],["path",{d:"M15 19.8V15H19.8Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Sunrise = svgGlyph('DreamdiverSunrise', [["path",{d:"M12 2.8L15.4 6.2H8.6Z",fill:"currentColor"}],["path","M12 6.2V9.6M5.2 10L6.8 11.6M18.8 10L17.2 11.6M3.5 16.8H7.8A4.2 4.2 0 0 1 16.2 16.8H20.5M3.5 20H20.5"]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Timer = svgGlyph('DreamdiverTimer', [["path",{d:"M9.4 3.5H14.6V5.5H9.4Z",fill:"currentColor"}],["circle",{cx:12,cy:13.4,r:6.8}],["path","M12 5.5V6.6M17.2 8L19 6.2M12 13.4L15.2 10.2"]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Activity = svgGlyph('DreamdiverActivity', [["path","M3 12H6.2L9.4 5.5L14.6 18.5L17.8 12H21"]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Apple = svgGlyph('DreamdiverApple', [["path","M12 9.8L9.8 8.2H7.2L4.5 11V15.2L8.2 20H10.5L12 19L13.5 20H15.8L19.5 15.2V11L16.8 8.2H14.2Z"],["path","M11.6 9.6V4.5L10 3.5"],["path",{d:"M13.2 6.4L15.6 3.6H19L16.6 6.4Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Baby = svgGlyph('DreamdiverBaby', [["path","M8.5 6.5H15.5L19 10V16.5L15.5 20H8.5L5 16.5V10Z"],["path","M5 11.5H3.2V14.7H5M19 11.5H20.8V14.7H19M12 6.5L10.5 5L12 3.5H14.2M9.2 16L10.8 17.5H13.2L14.8 16"],["path",{d:"M8.2 11.5H10.2V13.5H8.2ZM13.8 11.5H15.8V13.5H13.8Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Banknote = svgGlyph('DreamdiverBanknote', [["path","M3 6.5H19L21 8.5V17.5H5L3 15.5Z"],["path","M6 10.5V13.5M18 10.5V13.5"],["path",{d:"M12 8.8L15.2 12L12 15.2L8.8 12Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Bath = svgGlyph('DreamdiverBath', [["path","M3 12H21M4.5 12V16L7 18.5H17L19.5 16V12M7.5 18.5L6.5 20.5M16.5 18.5L17.5 20.5"],["path","M5.5 12V6L7.5 4H11.5V6"],["path",{d:"M9.5 6H13.5L14.8 8.5H8.2Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Beer = svgGlyph('DreamdiverBeer', [["path",{d:"M4.3 9.5V7.5L6.3 5.5H8.7L10.3 4H13.3L15 5.8H16.3V9.5Z",fill:"currentColor"}],["path","M5 9.5V19.8H15.3V9.5M15.3 11.5H18.5L19.7 12.7V16.3L18.5 17.5H15.3"],["path","M8.5 12.5V17.2M11.8 12.5V17.2"]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Bike = svgGlyph('DreamdiverBike', [["circle",{cx:6.1,cy:15.8,r:3.5}],["circle",{cx:17.9,cy:15.8,r:3.5}],["path","M6.1 15.8L9.6 10.2H15.7L11.5 15.8H6.1M11.5 15.8L8.8 7.6M17.9 15.8L14.6 6.6H17.8"],["path",{d:"M6.2 5.8H11V7.8H6.2Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Bird = svgGlyph('DreamdiverBird', [["path","M13.5 4.2H16.5L18.5 6.5L21 7.8L18.5 9.2L16.2 15.5L11.5 16.5H8L3.5 17.8L6.2 12.2L11.5 8.5Z"],["path","M11 16.5V19.5M14.5 16.2V19.5M7.5 19.5H17.5"],["path",{d:"M8.5 13.6L13 10.2L14.8 12.2L11.5 14.2ZM14.7 6.3H16.5V8.1H14.7Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Briefcase = svgGlyph('DreamdiverBriefcase', [["path","M8.5 7.5V5.5L10 4H14L15.5 5.5V7.5"],["path","M3.5 7.5H18.5L20.5 9.5V19.5H3.5Z"],["path","M3.5 13H9.8M14.2 13H20.5"],["path",{d:"M9.8 11.2H14.2V14.6H9.8Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Building = svgGlyph('DreamdiverBuilding', [["path","M3 20H21M4 20V3.5H13.5L15.5 5.5V20M15.5 10H20V20"],["path","M6.8 7.8H8.5M11.2 7.8H12.9M6.8 11.8H8.5M11.2 11.8H12.9"],["path",{d:"M8 15.5H11.5V20H8Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Cake = svgGlyph('DreamdiverCake', [["path","M3 19.8H21M4.5 19.8V11.2H19.5V19.8"],["path","M4.5 14.2L7 16L9.5 14.2L12 16L14.5 14.2L17 16L19.5 14.2M7.5 11.2V7.8M12 11.2V7.8M16.5 11.2V7.8"],["path",{d:"M7.5 3.6L8.6 5.4L7.5 7.2L6.4 5.4ZM12 3.6L13.1 5.4L12 7.2L10.9 5.4ZM16.5 3.6L17.6 5.4L16.5 7.2L15.4 5.4Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Car = svgGlyph('DreamdiverCar', [["path","M5.5 11L7.5 6H16.5L18.5 11"],["path","M3.5 11H20.5V16.8H3.5Z"],["path","M6.5 13.9H8.5M15.5 13.9H17.5"],["path",{d:"M5 16.8H8.5V19.8H5ZM15.5 16.8H19V19.8H15.5Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Carrot = svgGlyph('DreamdiverCarrot', [["path","M4.5 19.5L9.2 8.8L12 8L16 12L15.2 14.8Z"],["path","M8.6 10.2L11 12.6M10.4 16.9L8.6 15.1"],["path",{d:"M13.5 9.5L14 4L16.8 3.5L16.2 8.2L20.5 7.2L20 10L14.5 10.5Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Cat = svgGlyph('DreamdiverCat', [["path","M5 10.5L5.5 4L9.5 7.5H14.5L18.5 4L19 10.5V15.5L15 19.5H9L5 15.5Z"],["path","M2.8 13H5M3.2 15.8H5.3M19 13H21.2M18.7 15.8H20.8"],["path",{d:"M8.2 10.5H10.2V12.5H8.2ZM13.8 10.5H15.8V12.5H13.8ZM10.6 14.3H13.4L12 16.3Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Coffee = svgGlyph('DreamdiverCoffee', [["path","M4 8.8H16V17.5L13.7 19.8H6.3L4 17.5Z"],["path","M16 10.5H19L20.3 11.8V14.7L19 16H16M6.5 3.8V6.5M10 3.2V6.5M13.5 3.8V6.5"],["path",{d:"M4 12.2H16V15.2H4Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Compass = svgGlyph('DreamdiverCompass', [["circle",{cx:12,cy:12,r:8.2}],["path","M13.8 13.8L7.8 16.2L10.2 10.2"],["path",{d:"M10.2 10.2L16.2 7.8L13.8 13.8Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const CookingPot = svgGlyph('DreamdiverCookingPot', [["path",{d:"M9.5 4.5H14.5V7H19.5V9.3H4.5V7H9.5Z",fill:"currentColor"}],["path","M3 11.5H21M5.5 11.5V17.5L7.8 19.8H16.2L18.5 17.5V11.5"]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Dog = svgGlyph('DreamdiverDog', [["path","M6.8 7.5L9 5.5H15L17.2 7.5V16L14.5 19.5H9.5L6.8 16Z"],["path","M6.8 7.5L3.4 9L3 14.8L5.2 15.8L6.8 13.5M17.2 7.5L20.6 9L21 14.8L18.8 15.8L17.2 13.5M12 16V19.5"],["path",{d:"M9 9.6H10.6V11.3H9ZM13.4 9.6H15V11.3H13.4ZM10.2 13.6H13.8L12 16.2Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Droplet = svgGlyph('DreamdiverDroplet', [["path","M12 3.8L16.9 10.2A6.2 6.2 0 1 1 7.1 10.2Z"],["path",{d:"M12 11.4L14.4 13.8L12 16.2L9.6 13.8Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Fish = svgGlyph('DreamdiverFish', [["path","M8.5 13L12.8 7.5H16.8L21 13L16.8 18.5H12.8Z"],["path","M12.6 10.5L11.4 13L12.6 15.5M12.5 7.5L14.2 5.5H16.5"],["path",{d:"M8.5 13L3.5 8.2V11L5.6 13L3.5 15V17.8ZM15.6 10.8H17.6V12.8H15.6Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Flame = svgGlyph('DreamdiverFlame', [["path","M12 3.5L16.5 8.8L16 11L18.5 9.8L19 14.5L15.5 20H8.5L5 14.5L7.5 9.2L10 7.2Z"],["path",{d:"M12 11.5L14.6 14.6L12 17.5L9.4 14.6Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Footprints = svgGlyph('DreamdiverFootprints', [["path","M5.5 11.5L4.5 6.5L6.5 4H9L10.2 6.5L9.2 11.5ZM14.8 14.7L13.8 9.7L15 7.2H17.5L19.5 9.7L18.5 14.7Z"],["path",{d:"M5.5 13.8H9.2L8.7 16.8H6ZM14.8 17H18.5L18 20H15.3Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Gamepad = svgGlyph('DreamdiverGamepad', [["path","M5.5 6.3H18.5L21 8.8V15.8L19 17.8H16.5L14.5 14.8H9.5L7.5 17.8H5L3 15.8V8.8Z"],["path","M7.8 8.7V12.7M5.8 10.7H9.8"],["path",{d:"M12.8 11.1H14.8V13.1H12.8ZM16.2 8.5H18.2V10.5H16.2Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Gift = svgGlyph('DreamdiverGift', [["path","M3.2 8.8H20.8V12.6H3.2ZM4.5 12.6V20.2H19.5V12.6"],["path","M12 8.8L9 4H6.5V6.6L9 8.8M12 8.8L15 4H17.5V6.6L15 8.8"],["path",{d:"M10.8 8.8H13.2V20.2H10.8Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const GraduationCap = svgGlyph('DreamdiverGraduationCap', [["path",{d:"M3 9.2L12 5.2L21 9.2L12 13.2Z",fill:"currentColor"}],["path","M6.8 11.8V16.5L12 19L17.2 16.5V11.8M20 9.8V17"]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Guitar = svgGlyph('DreamdiverGuitar', [["path","M6.2 12.5L3.8 15V18L6 20.2H9L11.8 17.8V15.6L13.8 14V11.8L12.2 10.2H10L8.4 12.5Z"],["path","M13 11L17.6 6.4M16.2 5L18.6 3.6L20.4 5.4L19 7.8Z"],["path",{d:"M7.8 14.5L9.5 16.2L7.8 17.9L6.1 16.2Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Hammer = svgGlyph('DreamdiverHammer', [["path","M11.2 10.4L3.8 17.8L6.2 20.2L13.6 12.8"],["path",{d:"M8.5 7.5L11.5 4.5L13.5 5.2L18.5 7.2L20.2 10.2L17.2 9.2L15.2 11.2L13.6 12.8L11.2 10.4L10.2 9.2Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Headphones = svgGlyph('DreamdiverHeadphones', [["path","M4.2 13V11.8A7.8 7.8 0 0 1 19.8 11.8V13"],["path",{d:"M3.5 13H6.8L7.8 14V18.5L6.8 19.5H3.5ZM20.5 13H17.2L16.2 14V18.5L17.2 19.5H20.5Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const HeartPulse = svgGlyph('DreamdiverHeartPulse', [["path","M3.5 9L7.5 5H10L12 7L14 5H16.5L20.5 9V11.5L12 20L3.5 11.5Z"],["path","M4 11.8H8L9.8 9L12.6 15.2L14.5 11.8H20"]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Lamp = svgGlyph('DreamdiverLamp', [["path","M7.5 4H16.5L19.5 12.5H4.5Z"],["path","M12 12.5V17.8M15.5 12.5V15.5"],["path",{d:"M7.5 17.8H16.5L17.5 20.2H6.5Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Laptop = svgGlyph('DreamdiverLaptop', [["path","M5.6 15.4V5.5H16.4L18.4 7.5V15.4"],["path",{d:"M2.6 15.4H21.4V17.4L20 19H4L2.6 17.4Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Leaf = svgGlyph('DreamdiverLeaf', [["path","M6.5 17.5V10.8L12.8 4.5H19.5V11.2L13.2 17.5Z"],["path","M4 20L15.5 8.5"],["path",{d:"M9.5 14.5L16.5 7.5V10.5L12.5 14.5Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Library = svgGlyph('DreamdiverLibrary', [["path","M3.5 4.5H7.8V19.5H3.5ZM7.8 7.5H12.2V19.5H7.8ZM3 19.5H21"],["path",{d:"M14 6.8L17.4 5.8L20.8 19.5H17.4Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Luggage = svgGlyph('DreamdiverLuggage', [["path","M9.5 7.5V3.8H14.5V7.5M6 7.5H16.5L18 9V19H6Z"],["path","M10 10.5V16.5M14 10.5V16.5"],["path",{d:"M7.2 19H9.6V21.2H7.2ZM14.4 19H16.8V21.2H14.4Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Map = svgGlyph('DreamdiverMap', [["path","M9.2 4.5L3.5 6.5V19.5L9.2 17.5M14.8 6.5L20.5 4.5V17.5L14.8 19.5"],["path",{d:"M9.2 4.5L14.8 6.5V19.5L9.2 17.5Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Mountain = svgGlyph('DreamdiverMountain', [["path","M3 19L9.5 6L13.5 14L16 10L21 19Z"],["path",{d:"M9.5 6L12.2 11.4H6.8Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Music = svgGlyph('DreamdiverMusic', [["path","M8.5 16.5V6L19 4V14.5M8.5 9.2L19 7.2"],["path",{d:"M4 17.5L5.5 15.5H9.2V18.5L7.7 20H4ZM14.5 15.3L16 13.3H19.7V16.3L18.2 17.8H14.5Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Notebook = svgGlyph('DreamdiverNotebook', [["path","M6 4H17.5L19.5 6V20H6Z"],["path","M3.5 8H7.5M3.5 12H7.5M3.5 16H7.5M10.5 13.5H16.5M10.5 16.5H14.5"],["path",{d:"M10.5 8H16.5V10.5H10.5Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Paintbrush = svgGlyph('DreamdiverPaintbrush', [["path",{d:"M3.8 20.2L5.5 14.2L8.2 12.5L11.5 15.8L9.8 18.5Z",fill:"currentColor"}],["path","M8.2 12.5L10.4 10.3L13.7 13.6L11.5 15.8M10.4 10.3L18.2 3.8L20.2 5.8L13.7 13.6"]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const PalmTree = svgGlyph('DreamdiverPalmTree', [["path","M10.5 18L11.5 13L12.5 8.5"],["path","M12.5 8.5L7.5 9.5L4.2 13M12.5 8.5L8 5.2L4.2 6.8M12.5 8.5L12.5 4.8L16.5 3.8M12.5 8.5L17.5 6.5L20.5 9.5M12.5 8.5L16.8 11.2L19 14.5"],["path",{d:"M6 20L8.5 17.8H15.5L18 20Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const PartyPopper = svgGlyph('DreamdiverPartyPopper', [["path","M4 20L8.8 8.8L15.2 15.2ZM6.8 13.6L10.4 17.2"],["path","M10.2 6.2L11 3.5M13.2 10.8L16.2 7.8M17.5 13.8L20.5 13"],["path",{d:"M14.8 3L16.2 4.4L14.8 5.8L13.4 4.4ZM19.5 3.4L20.9 4.8L19.5 6.2L18.1 4.8ZM19.6 8L21 9.4L19.6 10.8L18.2 9.4Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const PawPrint = svgGlyph('DreamdiverPawPrint', [["path","M6.5 16.8L9.2 12.5H14.8L17.5 16.8L15.2 20H8.8Z"],["path",{d:"M4.8 9.2L6.4 11.1L4.8 13L3.2 11.1ZM9.2 4.8L10.8 6.7L9.2 8.6L7.6 6.7ZM14.8 4.8L16.4 6.7L14.8 8.6L13.2 6.7ZM19.2 9.2L20.8 11.1L19.2 13L17.6 11.1Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const PenTool = svgGlyph('DreamdiverPenTool', [["path","M3.8 3.8L13.8 6.2L16.5 12.5L12.5 16.5L6.2 13.8ZM16.5 12.5L20.2 16.2L16.2 20.2L12.5 16.5"],["path","M3.8 3.8L9.5 9.5"],["path",{d:"M10.5 8.5L12.5 10.5L10.5 12.5L8.5 10.5Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const PineTree = svgGlyph('DreamdiverPineTree', [["path","M12 3.2L16.2 8.2H13.8L18.2 12.8H15.5L19.5 17.2H4.5L8.5 12.8H5.8L10.2 8.2H7.8Z"],["path",{d:"M10.2 17.2H13.8V20.5H10.2Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Pizza = svgGlyph('DreamdiverPizza', [["path","M3.5 6L8 4H16L20.5 6L12 20.2Z"],["path","M5.4 8.8H18.6"],["path",{d:"M8.6 10.8H10.6V12.8H8.6ZM13.4 10.8H15.4V12.8H13.4ZM11 14.5H13V16.5H11Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Plane = svgGlyph('DreamdiverPlane', [["path","M12 3.2V19.2M8 20L12 17.8L16 20"],["path",{d:"M12 7.5L21 13.5V15.8L12 12.6L3 15.8V13.5Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Puzzle = svgGlyph('DreamdiverPuzzle', [["path","M4 8H8V5.5L9.3 4H10.7L12 5.5V8H16V12H18.5L20 13.3V14.7L18.5 16H16V20H4V16H6.5L7.7 14.8V13.2L6.5 12H4Z"],["path",{d:"M12 12.2L13.8 14L12 15.8L10.2 14Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Rocket = svgGlyph('DreamdiverRocket', [["path","M20 4L14.5 4.5L7 12L12 17L19.5 9.5Z"],["path","M9 10H5.5L3.5 12H7M14 15V18.5L12 20.5V17M8.2 15.8L4.8 19.2"],["path",{d:"M13.8 8.6L15.4 10.2L13.8 11.8L12.2 10.2Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Scissors = svgGlyph('DreamdiverScissors', [["circle",{cx:6.5,cy:6.8,r:3.1}],["circle",{cx:6.5,cy:17.2,r:3.1}],["path","M8.7 9L20.7 18M8.7 15L20.7 6"],["path",{d:"M12.7 10.1L14.6 12L12.7 13.9L10.8 12Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Ship = svgGlyph('DreamdiverShip', [["path","M5.5 12V7.6H16.5L18 9.6V12M8.5 7.6V4.2H12.5V7.6"],["path",{d:"M3.5 12H20.5L18 16H5.5Z",fill:"currentColor"}],["path","M3 20.3L6 18.8L9 20.3L12 18.8L15 20.3L18 18.8L21 20.3"]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Shirt = svgGlyph('DreamdiverShirt', [["path","M8.5 4.5L10.5 6.8H13.5L15.5 4.5L21 7.2L19.2 11.8L16.8 10.8V19.8H7.2V10.8L4.8 11.8L3 7.2Z"],["path",{d:"M7.2 11.4H16.8V14.2H7.2Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const ShoppingBag = svgGlyph('DreamdiverShoppingBag', [["path","M5 8.5H19L20 19.8H4ZM8.5 8.5V5.8L10.3 4H13.7L15.5 5.8V8.5"],["path",{d:"M5 8.5H19L19.3 11.4H4.7Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Smile = svgGlyph('DreamdiverSmile', [["circle",{cx:12,cy:12,r:8.2}],["path","M8 14L10 16H14L16 14"],["path",{d:"M8.2 8.8H10.4V11H8.2ZM13.6 8.8H15.8V11H13.6Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Snowflake = svgGlyph('DreamdiverSnowflake', [["path","M12 3.5V20.5M4.6 7.8L19.4 16.2M19.4 7.8L4.6 16.2"],["path","M9.8 5.2L12 7L14.2 5.2M9.8 18.8L12 17L14.2 18.8M16.8 6.7L16.3 9.5L19 10.5M19 13.5L16.3 14.5L16.8 17.3M7.2 6.7L7.7 9.5L5 10.5M5 13.5L7.7 14.5L7.2 17.3"],["path",{d:"M12 9.8L13.9 10.9V13.1L12 14.2L10.1 13.1V10.9Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Sofa = svgGlyph('DreamdiverSofa', [["path","M5.5 11V7L7.5 5H16.5L18.5 7V11M12 5V13.5M6.5 13.5H17.5M6.5 17.5H17.5M5 17.5V19.5M19 17.5V19.5"],["path",{d:"M3 12L4 11H6.5V17.5H3ZM17.5 11H20L21 12V17.5H17.5Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Sprout = svgGlyph('DreamdiverSprout', [["path","M6.5 20H17.5M12 20V11.5M12 14.5H7.2L4 11.3V8.5H8.5L12 12"],["path",{d:"M12 11.5V8L15.5 4.5H20V7.5L16.5 11.5Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Stethoscope = svgGlyph('DreamdiverStethoscope', [["path","M5.2 4H3.5V9.5L6 12H9L11.5 9.5V4H9.8M7.5 12V17L10 19.5H15.3L17.8 17V13.2"],["circle",{cx:17.8,cy:10.5,r:2.7,fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Tent = svgGlyph('DreamdiverTent', [["path","M3 19.5H21M4.5 19.5L12 5.4L19.5 19.5M10 3.2L12 5.4L14 3.2"],["path",{d:"M9 19.5L12 13L15 19.5Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Train = svgGlyph('DreamdiverTrain', [["path","M6 5.5L8 3.5H16L18 5.5V16.5L16.5 18H7.5L6 16.5Z"],["path",{d:"M6 6.5H18V11H6Z",fill:"currentColor"}],["path","M8.5 14.8H10.2M13.8 14.8H15.5M8.5 18L5.5 21M15.5 18L18.5 21"]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Tv = svgGlyph('DreamdiverTv', [["path","M8 4L12 8L16 4M3.5 8H18.5L20.5 10V18.5H3.5ZM7.5 18.5L6.5 20.2M16.5 18.5L17.5 20.2"],["path",{d:"M15.8 10.2H18.5V16.2H15.8Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Waves = svgGlyph('DreamdiverWaves', [["path","M3 6.5L6 4.5L9 6.5L12 4.5L15 6.5L18 4.5L21 6.5M3 13L6 11L9 13L12 11L15 13L18 11L21 13M3 19.5L6 17.5L9 19.5L12 17.5L15 19.5L18 17.5L21 19.5"]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Wine = svgGlyph('DreamdiverWine', [["path","M7.2 3.8H16.8V9.2L14 13.2H10L7.2 9.2ZM12 13.2V19.8M8 19.8H16"],["path",{d:"M7.2 8.8H16.8L14 13.2H10Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+const Wrench = svgGlyph('DreamdiverWrench', [["path","M11.2 10.4L10 7.8L11.4 4.8L16.8 3.6L14 6.4L17.6 10L20.4 7.2L19.2 12.6L16.2 14L13.6 12.8"],["path",{d:"M11.2 10.4L3.8 17.8L6.2 20.2L13.6 12.8Z",fill:"currentColor"}]], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
 
 const ICONS: Readonly<Record<IconName, Glyph>> = {
   all: All,
@@ -340,6 +414,82 @@ const ICONS: Readonly<Record<IconName, Glyph>> = {
   timeline: Timeline,
   flag: Flag,
   comment: Comment,
+  calendarDays: CalendarDays,
+  sunrise: Sunrise,
+  calendarRange: CalendarRange,
+  alarm: Alarm,
+  snooze: Snooze,
+  checkCircle: CheckCircle,
+  stickyNote: StickyNote,
+  timer: Timer,
+  listPlus: ListPlus,
+  repeat: Repeat,
+  chevronUp: ChevronUp,
+  clipboardList: ClipboardList,
+  sofa: Sofa,
+  bath: Bath,
+  lamp: Lamp,
+  baby: Baby,
+  pawPrint: PawPrint,
+  cat: Cat,
+  dog: Dog,
+  briefcase: Briefcase,
+  building: Building,
+  graduationCap: GraduationCap,
+  library: Library,
+  notebook: Notebook,
+  laptop: Laptop,
+  fileText: FileText,
+  rocket: Rocket,
+  plane: Plane,
+  map: Map,
+  compass: Compass,
+  tent: Tent,
+  luggage: Luggage,
+  train: Train,
+  ship: Ship,
+  car: Car,
+  bike: Bike,
+  mountain: Mountain,
+  palmTree: PalmTree,
+  heartPulse: HeartPulse,
+  stethoscope: Stethoscope,
+  apple: Apple,
+  activity: Activity,
+  footprints: Footprints,
+  waves: Waves,
+  smile: Smile,
+  banknote: Banknote,
+  shoppingBag: ShoppingBag,
+  gift: Gift,
+  coffee: Coffee,
+  cookingPot: CookingPot,
+  pizza: Pizza,
+  wine: Wine,
+  beer: Beer,
+  cake: Cake,
+  carrot: Carrot,
+  sprout: Sprout,
+  leaf: Leaf,
+  pineTree: PineTree,
+  snowflake: Snowflake,
+  flame: Flame,
+  droplet: Droplet,
+  bird: Bird,
+  fish: Fish,
+  music: Music,
+  gamepad: Gamepad,
+  penTool: PenTool,
+  headphones: Headphones,
+  guitar: Guitar,
+  tv: Tv,
+  partyPopper: PartyPopper,
+  puzzle: Puzzle,
+  hammer: Hammer,
+  wrench: Wrench,
+  paintbrush: Paintbrush,
+  shirt: Shirt,
+  scissors: Scissors,
 }
 
 const CHROME: Readonly<Record<ChromeGlyphName, Glyph>> = {

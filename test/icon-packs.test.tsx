@@ -1,6 +1,6 @@
 // Multi-icon pack & theme-area contract: `NEOTOKYO_ICONS` (Neo-Tokyo) is the built-in default; three other Sigrid
 // originals (Dreamdiver, Section 9, Xiox) and five shadcn-aligned sets (Lucide, Tabler, Phosphor, Hugeicons, Remix Icon)
-// are optional packs selected at the app root via `IconProvider`. Every pack maps all 163 semantic `IconName`s and
+// are optional packs selected at the app root via `IconProvider`. Every pack maps all 239 semantic `IconName`s and
 // 18 internal chrome glyphs, preserves `data-glyph` touch/stroke markers and `Button` optical padding (`isGlyph`), and
 // shares the 11-area theme taxonomy and bilingual semantic search (`bin/icon-search.mjs`, `bin/sigrid-catalog.mjs`).
 import { spawnSync } from 'node:child_process'
@@ -194,5 +194,12 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
     const areaSearch = runCatalog(['--search-icons', '--category', 'finance', '--json'])
     expect(areaSearch.status, areaSearch.stderr).toBe(0)
     expect(JSON.parse(areaSearch.stdout).some((entry: { name: string; category?: string }) => entry.name === 'piggyBank' && entry.category === 'finance')).toBe(true)
+    const timeArea = searchIcons(index, '', { kind: 'icon', category: 'time' })
+    expect(timeArea.map((entry) => entry.name)).toEqual(expect.arrayContaining(['calendarDays', 'sunrise', 'calendarRange', 'alarm', 'snooze', 'timer']))
+    expect(searchIcons(index, 'nota adesiva', { kind: 'icon' })[0]?.name).toBe('stickyNote')
+    expect(searchIcons(index, 'progetto', { kind: 'icon' })[0]?.name).toBe('clipboardList')
+    expect(searchIcons(index, 'gatto', { kind: 'icon' })[0]?.name).toBe('cat')
+    expect(searchIcons(index, 'chitarra', { kind: 'icon' })[0]?.name).toBe('guitar')
+    expect(searchIcons(index, 'divano', { kind: 'icon' })[0]?.name).toBe('sofa')
   })
 })

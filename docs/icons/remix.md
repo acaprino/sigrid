@@ -10,7 +10,7 @@ Optional shadcn/ui-aligned icon pack powered by `remixicon` `4.9.1` (`line` styl
 | **Entry & Export** | `import { REMIX_ICONS } from '@acaprino/sigrid/icons-remix'` |
 | **Source Module** | [`src/internal/RemixIcons/index.tsx`](../../src/internal/RemixIcons/index.tsx) · [`src/icons-remix.ts`](../../src/icons-remix.ts) |
 | **Provenance & Licence** | Extracted verbatim from `remixicon` `4.9.1` (**Remix Icon License v1.0** — UI icon use only; **never** as brand marks, logos, or standalone icon sales; see [`THIRD_PARTY.md`](../../THIRD_PARTY.md#icons) and [component-provenance.md](../component-provenance.md)) |
-| **Glyph Definitions** | `165` definitions (`164` `*-line` + `check-fill`) covering all `163` `IconName` + `18` `ChromeGlyphName` |
+| **Glyph Definitions** | `238` definitions (`237` `*-line` + `check-fill`) covering all `239` `IconName` + `18` `ChromeGlyphName` |
 | **Rendering Model** | Pre-expanded baked line contours (`fill="currentColor"`, `stroke="none"`) on a `24×24` grid |
 | **Canvas & Safe Area** | `viewBox="0 0 24 24"` · live area `2..22` (primary containers `2..22` or `3..21`, `1px`–`2px` crisp outer margins) |
 | **Stroke Weight** | Baked `2.0`-unit ribbon thickness on `24×24` (`~1.33px` at `16px`, `~1.17px` at `14px`). **Not** overridden by `--font-icon-stroke` |

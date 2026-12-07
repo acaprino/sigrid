@@ -1,5 +1,5 @@
 // Sigrid built-in default original ultra-clean editorial icon pack (slender 1.3px strokes, restrained curves and subtle 45-degree chamfers).
-// Original Sigrid artwork (163 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies or third-party assets).
+// Original Sigrid artwork (239 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies or third-party assets).
 // Exported from `@acaprino/sigrid` as the built-in default (and re-exported from `@acaprino/sigrid/icons-neotokyo`).
 import { svgGlyph, type Glyph } from '../glyph'
 import type { ChromeGlyphName, IconPack } from '../icon-pack'
@@ -175,6 +175,80 @@ const WindowRestore = svgGlyph('NeoTokyoWindowRestore', [["path","M8.5 8.2V6.2Q8
 const Workout = svgGlyph('NeoTokyoWorkout', [["path","M3.4 12H5.8M9 12H15M18.2 12H20.6"],["rect",{"x":5.8,"y":7.6,"width":3.2,"height":8.8,"rx":1.2}],["rect",{"x":15,"y":7.6,"width":3.2,"height":8.8,"rx":1.2}]], { stroke: 1.3 })
 const ZoomIn = svgGlyph('NeoTokyoZoomIn', [["circle",{cx:10.5,cy:10.5,r:6.1}],["path","M15 15L20 20"],["path","M7.8 10.5H13.2M10.5 7.8V13.2"]], { stroke: 1.3 })
 const ZoomOut = svgGlyph('NeoTokyoZoomOut', [["circle",{cx:10.5,cy:10.5,r:6.1}],["path","M15 15L20 20"],["path","M7.8 10.5H13.2"]], { stroke: 1.3 })
+const Alarm = svgGlyph('NeoTokyoAlarm', [["circle",{cx:12,cy:13.2,r:6.6}],["path","M12 9.8V13.2L14.4 14.8M4.4 7.4L7.1 4.7M19.6 7.4L16.9 4.7M6.6 18.6L5.2 20M17.4 18.6L18.8 20"]], { stroke: 1.3 })
+const CalendarDays = svgGlyph('NeoTokyoCalendarDays', [["path","M4.3 9.5V7.3Q4.3 5.5 6.1 5.5H17.9Q19.7 5.5 19.7 7.3V9.5H4.3M8 3.9V7.2M16 3.9V7.2"],["path","M4.3 9.5V17.8Q4.3 19.6 6.1 19.6H17.9Q19.7 19.6 19.7 17.8V9.5"],["circle",{cx:7.6,cy:12.6,r:0.4,fill:"currentColor"}],["circle",{cx:12,cy:12.6,r:0.4,fill:"currentColor"}],["circle",{cx:16.4,cy:12.6,r:0.4,fill:"currentColor"}],["circle",{cx:7.6,cy:16.3,r:0.4,fill:"currentColor"}],["circle",{cx:12,cy:16.3,r:0.4,fill:"currentColor"}],["circle",{cx:16.4,cy:16.3,r:0.4,fill:"currentColor"}]], { stroke: 1.3 })
+const CalendarRange = svgGlyph('NeoTokyoCalendarRange', [["path","M4.3 9.5V7.3Q4.3 5.5 6.1 5.5H17.9Q19.7 5.5 19.7 7.3V9.5H4.3M8 3.9V7.2M16 3.9V7.2"],["path","M4.3 9.5V17.8Q4.3 19.6 6.1 19.6H17.9Q19.7 19.6 19.7 17.8V9.5M11.2 12.7H16.6M7.4 16.3H12.8"],["circle",{cx:7.6,cy:12.7,r:0.4,fill:"currentColor"}],["circle",{cx:16.4,cy:16.3,r:0.4,fill:"currentColor"}]], { stroke: 1.3 })
+const CheckCircle = svgGlyph('NeoTokyoCheckCircle', [["circle",{cx:12,cy:12,r:8}],["path","M8.2 12.2L10.4 14.4Q11 15 11.6 14.4L15.8 10.2"]], { stroke: 1.3 })
+const ClipboardList = svgGlyph('NeoTokyoClipboardList', [["rect",{x:8.8,y:4,width:6.4,height:3.2,rx:1.2}],["path","M8.8 5.6H7.2Q5.4 5.6 5.4 7.4V18Q5.4 19.8 7.2 19.8H16.8Q18.6 19.8 18.6 18V7.4Q18.6 5.6 16.8 5.6H15.2"],["circle",{cx:8.6,cy:11.6,r:0.45,fill:"currentColor"}],["circle",{cx:8.6,cy:15.6,r:0.45,fill:"currentColor"}],["path","M11.6 11.6H15.8M11.6 15.6H15.8"]], { stroke: 1.3 })
+const ListPlus = svgGlyph('NeoTokyoListPlus', [["path","M4.4 6.8H19.2M4.4 11.8H13.4M4.4 16.8H11.6"],["path","M16.8 12.6V18.2M14 15.4H19.6"]], { stroke: 1.3 })
+const Repeat = svgGlyph('NeoTokyoRepeat', [["path","M4.6 11.2V9.8Q4.6 7 7.4 7H18.8M16.2 4.4L18.4 6.6Q19 7 18.4 7.4L16.2 9.6"],["path","M19.4 12.8V14.2Q19.4 17 16.6 17H5.2M7.8 19.6L5.6 17.4Q5 17 5.6 16.6L7.8 14.4"]], { stroke: 1.3 })
+const Snooze = svgGlyph('NeoTokyoSnooze', [["path","M12 19.7A7.7 7.7 0 1 1 19.7 12M12 7.7V12L14.5 13.4"],["path","M17.6 15V20M15.1 17.3L17 15.4Q17.6 14.8 18.2 15.4L20.1 17.3"]], { stroke: 1.3 })
+const StickyNote = svgGlyph('NeoTokyoStickyNote', [["path","M6.4 4.6H17.6Q19.4 4.6 19.4 6.4V14.4L14.4 19.4H6.4Q4.6 19.4 4.6 17.6V6.4Q4.6 4.6 6.4 4.6Z"],["path","M14.4 19.4V16Q14.4 14.4 16 14.4H19.4"]], { stroke: 1.3 })
+const Sunrise = svgGlyph('NeoTokyoSunrise', [["path","M4 19.6H20M4 16.6H7.8A4.2 4.2 0 0 1 16.2 16.6H20"],["path","M12 4.4V9.6M9.6 6.6L11.4 4.8Q12 4.2 12.6 4.8L14.4 6.6M5.8 10.2L7.3 11.7M18.2 10.2L16.7 11.7"]], { stroke: 1.3 })
+const Timer = svgGlyph('NeoTokyoTimer', [["circle",{cx:12,cy:13.2,r:6.8}],["path","M9.8 4H14.2M12 4V6.4M17.2 7.8L18.8 6.2M12 13.2L15.1 10.1"]], { stroke: 1.3 })
+const Sofa = svgGlyph('NeoTokyoSofa', [["path","M5.8 10.4V7.6Q5.8 5.8 7.6 5.8H16.4Q18.2 5.8 18.2 7.6V10.4M12 5.8V14"],["path","M6.6 14V12Q6.6 10.4 5 10.4Q3.4 10.4 3.4 12V15.8Q3.4 17.4 5 17.4H19Q20.6 17.4 20.6 15.8V12Q20.6 10.4 19 10.4Q17.4 10.4 17.4 12V14Z"],["path","M5.6 17.4V19.2M18.4 17.4V19.2"]], { stroke: 1.3 })
+const Bath = svgGlyph('NeoTokyoBath', [["path","M3.6 11.4H20.4M4.6 11.4V14.6Q4.6 18 8 18H16Q19.4 18 19.4 14.6V11.4"],["path","M6.2 11.4V5.8A2.2 2.2 0 0 1 10.6 5.8V6.8M8.8 6.8H12.4"],["path","M7.2 18L6.6 19.8M16.8 18L17.4 19.8"]], { stroke: 1.3 })
+const Lamp = svgGlyph('NeoTokyoLamp', [["path","M8.4 4.4H15.6Q16.6 4.4 17 5.4L18.8 10.8Q19.2 12.2 17.8 12.2H6.2Q4.8 12.2 5.2 10.8L7 5.4Q7.4 4.4 8.4 4.4Z"],["path","M12 12.2V19.4M7.8 19.4H16.2M15.4 12.2V15.2"],["circle",{cx:15.4,cy:15.6,r:0.5,fill:"currentColor"}]], { stroke: 1.3 })
+const Baby = svgGlyph('NeoTokyoBaby', [["circle",{cx:12,cy:13,r:6.4}],["path","M5.6 11.5A1.5 1.5 0 0 0 5.6 14.5M18.4 11.5A1.5 1.5 0 0 1 18.4 14.5"],["path","M12 6.6C10.8 4.4 12.8 3.4 14.8 4.6M10 15.6Q12 17 14 15.6"],["circle",{cx:9.6,cy:12.6,r:0.55,fill:"currentColor"}],["circle",{cx:14.4,cy:12.6,r:0.55,fill:"currentColor"}]], { stroke: 1.3 })
+const PawPrint = svgGlyph('NeoTokyoPawPrint', [["path","M12 12.4C14 12.4 15.8 14.6 16 16.8C16.2 18.6 14.8 19.6 12 19.6C9.2 19.6 7.8 18.6 8 16.8C8.2 14.6 10 12.4 12 12.4Z"],["circle",{cx:5.2,cy:10.6,r:1.65}],["circle",{cx:9.2,cy:6.2,r:1.65}],["circle",{cx:14.8,cy:6.2,r:1.65}],["circle",{cx:18.8,cy:10.6,r:1.65}]], { stroke: 1.3 })
+const Cat = svgGlyph('NeoTokyoCat', [["path","M5.2 13V6.4Q5.2 4.6 6.8 5.6L9.6 7.5H14.4L17.2 5.6Q18.8 4.6 18.8 6.4V13C18.8 17 15.8 19.6 12 19.6C8.2 19.6 5.2 17 5.2 13Z"],["path","M3.4 13.2H5.2M3.8 15.8L5.7 15.1M20.6 13.2H18.8M20.2 15.8L18.3 15.1M10.8 15L12 16L13.2 15"],["circle",{cx:9.2,cy:12.2,r:0.55,fill:"currentColor"}],["circle",{cx:14.8,cy:12.2,r:0.55,fill:"currentColor"}]], { stroke: 1.3 })
+const Dog = svgGlyph('NeoTokyoDog', [["path","M6.8 13.6V9.2Q6.8 5.6 12 5.6Q17.2 5.6 17.2 9.2V13.6C17.2 17.2 14.9 19.6 12 19.6C9.1 19.6 6.8 17.2 6.8 13.6Z"],["path","M7 7.6Q4 8 3.6 12.6Q3.4 16 5.4 16Q6.5 16 6.8 14.4M17 7.6Q20 8 20.4 12.6Q20.6 16 18.6 16Q17.5 16 17.2 14.4"],["path","M10.4 16.2Q12 17.5 13.6 16.2"],["circle",{cx:9.4,cy:11,r:0.55,fill:"currentColor"}],["circle",{cx:14.6,cy:11,r:0.55,fill:"currentColor"}],["circle",{cx:12,cy:13.8,r:0.55,fill:"currentColor"}]], { stroke: 1.3 })
+const Briefcase = svgGlyph('NeoTokyoBriefcase', [["rect",{x:3.8,y:8,width:16.4,height:11.2,rx:1.8}],["path","M8.8 8V6.2Q8.8 4.8 10.2 4.8H13.8Q15.2 4.8 15.2 6.2V8M3.8 12.6H9.8M14.2 12.6H20.2"],["rect",{x:9.8,y:11.2,width:4.4,height:2.8,rx:0.8}]], { stroke: 1.3 })
+const Building = svgGlyph('NeoTokyoBuilding', [["path","M3.8 19.8H20.2M5.6 19.8V5.8Q5.6 4.2 7.2 4.2H15.6L18.4 7V19.8"],["path","M10.2 19.8V16.6Q10.2 15.2 11.6 15.2H12.4Q13.8 15.2 13.8 16.6V19.8"],["path","M8.6 8.4H10.4M13.6 8.4H15.4M8.6 11.8H10.4M13.6 11.8H15.4"]], { stroke: 1.3 })
+const GraduationCap = svgGlyph('NeoTokyoGraduationCap', [["path","M4.4 9.6L11.1 6.1Q12 5.6 12.9 6.1L19.6 9.6L12.9 13.1Q12 13.6 11.1 13.1Z"],["path","M7.2 11.4V15.8Q12 18.8 16.8 15.8V11.4M19.6 9.6V15.6"]], { stroke: 1.3 })
+const Library = svgGlyph('NeoTokyoLibrary', [["path","M3.8 19.4H20.2M4.4 19.4V5.4Q4.4 4.6 5.2 4.6H7.2Q8 4.6 8 5.4V19.4"],["path","M8 19.4V7.8Q8 7 8.8 7H10.8Q11.6 7 11.6 7.8V19.4"],["path","M15.5 19.3L11.6 8.2L15 7L18.9 18.1Z"]], { stroke: 1.3 })
+const Notebook = svgGlyph('NeoTokyoNotebook', [["path","M8 4.2H16.6L19.2 6.8V18Q19.2 19.8 17.4 19.8H8Q6.4 19.8 6.4 18V5.8Q6.4 4.2 8 4.2Z"],["path","M4.4 7.8H7.8M4.4 12H7.8M4.4 16.2H7.8M10.4 9.8H15.8M10.4 13.4H14.2"]], { stroke: 1.3 })
+const Laptop = svgGlyph('NeoTokyoLaptop', [["path","M5.4 15V7.2Q5.4 5.4 7.2 5.4H16.8Q18.6 5.4 18.6 7.2V15"],["path","M3.4 17.8Q3.4 18.6 4.4 18.6H19.6Q20.6 18.6 20.6 17.8L18.6 15H5.4Z"]], { stroke: 1.3 })
+const Rocket = svgGlyph('NeoTokyoRocket', [["path","M19.4 4.6C15 4.4 11.2 6.8 8.8 9.8L7.4 11.8L12.2 16.6L14.2 15.2C17.2 12.8 19.6 9 19.4 4.6Z"],["path","M9 9.6L5.6 9.6Q4.4 9.6 4.4 10.8V12.6L7.4 11.8M14.4 15L14.4 18.4Q14.4 19.6 13.2 19.6H11.4L12.2 16.6"],["path","M8.6 15.2C6 15.6 4.8 17.4 4.6 19.4C6.6 19.2 8.4 18 8.8 15.4"],["circle",{cx:14.4,cy:9.6,r:1.5}]], { stroke: 1.3 })
+const Plane = svgGlyph('NeoTokyoPlane', [["path","M10.5 9.2V6.2Q10.5 4.2 12 4.2Q13.5 4.2 13.5 6.2V9.2L19.6 12.4Q20.4 12.9 20.2 13.9Q20 14.8 19 14.6L13.5 13.4V16.8L16.2 18.4Q16.8 18.8 16.5 19.5Q16.2 20 15.4 19.8L12 18.8L8.6 19.8Q7.8 20 7.5 19.5Q7.2 18.8 7.8 18.4L10.5 16.8V13.4L5 14.6Q4 14.8 3.8 13.9Q3.6 12.9 4.4 12.4Z"]], { stroke: 1.3 })
+const Map = svgGlyph('NeoTokyoMap', [["path","M4 6.6L9.3 4.8L14.7 6.6L20 4.8V17.4L14.7 19.2L9.3 17.4L4 19.2Z"],["path","M9.3 4.8V17.4M14.7 6.6V19.2"]], { stroke: 1.3 })
+const Compass = svgGlyph('NeoTokyoCompass', [["circle",{cx:12,cy:12,r:7.8}],["path","M15.6 8.4L13.6 13.6L8.4 15.6L10.4 10.4Z"]], { stroke: 1.3 })
+const Tent = svgGlyph('NeoTokyoTent', [["path","M3.8 19.2H20.2M4.4 19.2L11.2 5.4Q12 4.1 12.8 5.4L19.6 19.2"],["path","M9.2 19.2L11.3 13.6Q12 12.2 12.7 13.6L14.8 19.2"]], { stroke: 1.3 })
+const Luggage = svgGlyph('NeoTokyoLuggage', [["rect",{x:6,y:8,width:12,height:10.6,rx:1.8}],["path","M9.4 8V5.6Q9.4 4.2 10.8 4.2H13.2Q14.6 4.2 14.6 5.6V8M9.8 10.8V15.8M14.2 10.8V15.8M8.2 18.6V20M15.8 18.6V20"]], { stroke: 1.3 })
+const Train = svgGlyph('NeoTokyoTrain', [["rect",{x:5.6,y:4.2,width:12.8,height:12.2,rx:2.6}],["path","M5.6 10.2H18.4M8.6 16.4L6.2 20M15.4 16.4L17.8 20M6.8 19H17.2"],["circle",{cx:8.6,cy:13.4,r:0.6,fill:"currentColor"}],["circle",{cx:15.4,cy:13.4,r:0.6,fill:"currentColor"}]], { stroke: 1.3 })
+const Ship = svgGlyph('NeoTokyoShip', [["path","M4.2 12.4H19.8L17.8 16.6H6.2Z"],["path","M6.8 12.4V8.8Q6.8 7.6 8 7.6H14.6Q15.8 7.6 15.8 8.8V12.4M9.2 7.6V4.8H12.6V7.6"],["path","M4 19.6Q6.7 18.2 9.4 19.6Q12 20.8 14.6 19.6Q17.3 18.2 20 19.6"]], { stroke: 1.3 })
+const Car = svgGlyph('NeoTokyoCar', [["path","M6.2 11.2L7.7 6.8Q8.2 5.4 9.7 5.4H14.3Q15.8 5.4 16.3 6.8L17.8 11.2"],["path","M4.2 13Q4.2 11.2 6 11.2H18Q19.8 11.2 19.8 13V16Q19.8 17.4 18.4 17.4H5.6Q4.2 17.4 4.2 16Z"],["path","M5.4 17.4V18.6Q5.4 19.6 6.7 19.6Q8 19.6 8 18.6V17.4M16 17.4V18.6Q16 19.6 17.3 19.6Q18.6 19.6 18.6 18.6V17.4M10.4 14.3H13.6"],["circle",{cx:7.4,cy:14.3,r:0.6,fill:"currentColor"}],["circle",{cx:16.6,cy:14.3,r:0.6,fill:"currentColor"}]], { stroke: 1.3 })
+const Bike = svgGlyph('NeoTokyoBike', [["circle",{cx:6.4,cy:16.2,r:3.2}],["circle",{cx:17.6,cy:16.2,r:3.2}],["path","M6.4 16.2L10 10.6H15.5L11.8 16.2Z"],["path","M10 10.6L9.2 7.4M7.6 7.4H11M17.6 16.2L14.2 7Q13.8 6 15 6H16.8"]], { stroke: 1.3 })
+const Mountain = svgGlyph('NeoTokyoMountain', [["path","M3.8 18.8L8.4 7.6Q9.2 5.8 10 7.6L13.2 15.2L15.4 10.6Q16.2 9 17 10.6L20.2 18.8Z"],["path","M7.1 11.2Q9.2 12.8 11.4 11.2"]], { stroke: 1.3 })
+const PalmTree = svgGlyph('NeoTokyoPalmTree', [["path","M10.4 19.6Q11.4 14.2 12.6 9.2M7 19.6H15.4"],["path","M12.6 9.2C10.6 5.4 6.6 5 4.6 7.4M12.6 9.2C9 9.2 6.4 10.8 5.4 13.6M12.6 9.2C14.8 5 18 5.4 19.8 8.2M12.6 9.2C16.2 9.4 18.4 11.2 19.2 14"]], { stroke: 1.3 })
+const HeartPulse = svgGlyph('NeoTokyoHeartPulse', [["path","M12 19.5L5.5 13.1C1.5 9.2 6.8 3.5 10.6 6.6L12 8L13.4 6.6C17.2 3.5 22.5 9.2 18.5 13.1Z"],["path","M7 12.2H9.2L10.8 9.4L13.2 15L14.8 12.2H17"]], { stroke: 1.3 })
+const Stethoscope = svgGlyph('NeoTokyoStethoscope', [["path","M6.2 4.4H5Q4 4.4 4 5.6V8.6A4.5 4.5 0 0 0 13 8.6V5.6Q13 4.4 12 4.4H10.8"],["path","M8.5 13.1V15A4.8 4.8 0 0 0 18.2 15V13.4"],["circle",{cx:18.2,cy:11.4,r:2}]], { stroke: 1.3 })
+const Apple = svgGlyph('NeoTokyoApple', [["path","M12 9.2C10.2 7.6 6.2 8 5.4 11.4C4.6 15 6.8 19.6 9.6 19.6C10.8 19.6 11.4 19 12 19C12.6 19 13.2 19.6 14.4 19.6C17.2 19.6 19.4 15 18.6 11.4C17.8 8 13.8 7.6 12 9.2Z"],["path","M12 9.2Q11.8 6.4 10.4 4.6"],["path","M12.2 7.2Q13 4 16.6 4.2Q16.2 7.4 12.2 7.2Z"]], { stroke: 1.3 })
+const Activity = svgGlyph('NeoTokyoActivity', [["path","M3.6 12H7.2L9 6.2Q9.4 4.8 9.8 6.2L13.8 17.8Q14.2 19.2 14.6 17.8L16.8 12H20.4"]], { stroke: 1.3 })
+const Footprints = svgGlyph('NeoTokyoFootprints', [["path","M5.4 9.4C5 6.4 6.4 4.2 8 4.2C9.6 4.2 10.6 6.2 10.2 8.8Q10 10.4 7.8 10.4Q5.6 10.4 5.4 9.4Z"],["path","M6.2 14Q6.2 12.8 7.8 12.8Q9.4 12.8 9.4 14V14.6A1.6 1.6 0 0 1 6.2 14.6Z"],["path","M18.6 13C19 10 17.6 7.8 16 7.8C14.4 7.8 13.4 9.8 13.8 12.4Q14 14 16.2 14Q18.4 14 18.6 13Z"],["path","M14.6 17.6Q14.6 16.4 16.2 16.4Q17.8 16.4 17.8 17.6V18.2A1.6 1.6 0 0 1 14.6 18.2Z"]], { stroke: 1.3 })
+const Waves = svgGlyph('NeoTokyoWaves', [["path","M3.8 6.8Q6.5 4.4 9.2 6.8T14.6 6.8T20 6.8"],["path","M3.8 12Q6.5 9.6 9.2 12T14.6 12T20 12"],["path","M3.8 17.2Q6.5 14.8 9.2 17.2T14.6 17.2T20 17.2"]], { stroke: 1.3 })
+const Smile = svgGlyph('NeoTokyoSmile', [["circle",{cx:12,cy:12,r:7.8}],["path","M8.6 14.2Q12 17.4 15.4 14.2"],["circle",{cx:9.2,cy:10,r:0.6,fill:"currentColor"}],["circle",{cx:14.8,cy:10,r:0.6,fill:"currentColor"}]], { stroke: 1.3 })
+const Banknote = svgGlyph('NeoTokyoBanknote', [["rect",{x:3.8,y:6.2,width:16.4,height:11.6,rx:1.8}],["circle",{cx:12,cy:12,r:2.6}],["circle",{cx:6.8,cy:12,r:0.5,fill:"currentColor"}],["circle",{cx:17.2,cy:12,r:0.5,fill:"currentColor"}]], { stroke: 1.3 })
+const ShoppingBag = svgGlyph('NeoTokyoShoppingBag', [["path","M6.6 8.2H17.4Q18.8 8.2 19 9.6L19.6 17.8Q19.8 19.6 18 19.6H6Q4.2 19.6 4.4 17.8L5 9.6Q5.2 8.2 6.6 8.2Z"],["path","M8.8 8.2V7A3.2 3.2 0 0 1 15.2 7V8.2"]], { stroke: 1.3 })
+const Gift = svgGlyph('NeoTokyoGift', [["rect",{x:4.2,y:8.4,width:15.6,height:3.6,rx:1.2}],["path","M5.6 12V17.8Q5.6 19.6 7.4 19.6H16.6Q18.4 19.6 18.4 17.8V12M12 8.4V19.6"],["path","M12 8.4H8.2A2 2 0 0 1 8.2 4.4C10.5 4.4 12 6.6 12 8.4H15.8A2 2 0 0 0 15.8 4.4C13.5 4.4 12 6.6 12 8.4"]], { stroke: 1.3 })
+const Coffee = svgGlyph('NeoTokyoCoffee', [["path","M4.6 9.6H15.8V15.4Q15.8 19.6 11.6 19.6H8.8Q4.6 19.6 4.6 15.4Z"],["path","M15.8 10.8H17.8A2.6 2.6 0 0 1 17.8 16H15.8"],["path","M8.4 7.2Q7.6 5.8 8.4 4.4M12.2 7.2Q11.4 5.8 12.2 4.4"]], { stroke: 1.3 })
+const CookingPot = svgGlyph('NeoTokyoCookingPot', [["path","M4.8 9.8H19.2M5.8 9.8V17Q5.8 19.4 8.2 19.4H15.8Q18.2 19.4 18.2 17V9.8"],["path","M6.4 9.8C6.6 7.2 9 6.6 12 6.6C15 6.6 17.4 7.2 17.6 9.8M10.4 4.4H13.6M12 4.4V6.6"],["path","M3.8 12.6H5.8M18.2 12.6H20.2"]], { stroke: 1.3 })
+const Pizza = svgGlyph('NeoTokyoPizza', [["path","M8.2 5.2A14.4 14.4 0 0 1 18.8 15.8L6.2 19.1Q4.6 19.5 5 17.9Z"],["path","M7.5 8.1A11.4 11.4 0 0 1 15.9 16.5"],["circle",{cx:9.6,cy:12.6,r:0.65,fill:"currentColor"}],["circle",{cx:12.6,cy:15.2,r:0.65,fill:"currentColor"}]], { stroke: 1.3 })
+const Wine = svgGlyph('NeoTokyoWine', [["path","M7.6 4.4H16.4L17 9A5 5 0 0 1 7 9Z"],["path","M7.1 9.4H16.9M12 14V19.6M8.6 19.6H15.4"]], { stroke: 1.3 })
+const Beer = svgGlyph('NeoTokyoBeer', [["path","M4.8 9H15.4V17.6Q15.4 19.4 13.6 19.4H6.6Q4.8 19.4 4.8 17.6Z"],["path","M4.8 9Q4 6 6.8 5.6Q9.8 3.2 13.2 5.6Q16 6 15.4 9"],["path","M15.4 10.6H17.8Q19.6 10.6 19.6 12.4V14.8Q19.6 16.6 17.8 16.6H15.4M8.3 12V16.4M11.9 12V16.4"]], { stroke: 1.3 })
+const Cake = svgGlyph('NeoTokyoCake', [["path","M4.4 12.2Q4.4 10.6 6 10.6H18Q19.6 10.6 19.6 12.2V18Q19.6 19.6 18 19.6H6Q4.4 19.6 4.4 18Z"],["path","M4.4 14.8Q8.2 17 12 14.8Q15.8 17 19.6 14.8M7.8 10.6V8M12 10.6V8M16.2 10.6V8"],["circle",{cx:7.8,cy:5.2,r:0.55,fill:"currentColor"}],["circle",{cx:12,cy:4.8,r:0.55,fill:"currentColor"}],["circle",{cx:16.2,cy:5.2,r:0.55,fill:"currentColor"}]], { stroke: 1.3 })
+const Carrot = svgGlyph('NeoTokyoCarrot', [["path","M11.4 7.8C13.2 6.2 15.8 7 16.6 9C17.4 11 16.6 13.4 14.6 14.6L6.4 18.8Q4.6 19.6 5.2 17.8L9.4 9.6Q10.2 8.6 11.4 7.8Z"],["path","M15 9L19.4 4.6M13.6 7.8Q13.8 4.8 15.6 4.2M16.2 10.4Q19.2 10.2 19.8 8.4"],["path","M10.4 11L12.6 13.2"]], { stroke: 1.3 })
+const Sprout = svgGlyph('NeoTokyoSprout', [["path","M12 19.6V10.6M7.2 19.6H16.8"],["path","M12 14.6C8.2 14.8 4.8 12.8 4.6 9.2C8.4 9 11.8 11 12 14.6Z"],["path","M12 12.2C12.2 7.8 15.2 5 19.4 5.2C19.2 9.4 16.4 12.2 12 12.2Z"]], { stroke: 1.3 })
+const Leaf = svgGlyph('NeoTokyoLeaf', [["path","M6.6 17.4C4.2 12.2 7.6 5.4 18.8 5.2C18.6 16.4 11.8 19.8 6.6 17.4Z"],["path","M4.6 19.4Q9.4 14.6 14.6 9.4"]], { stroke: 1.3 })
+const PineTree = svgGlyph('NeoTokyoPineTree', [["path","M11.3 5Q12 3.9 12.7 5L16.4 9.4H14.4L17.8 13.4H15.6L19.2 17.4H4.8L8.4 13.4H6.2L9.6 9.4H7.6Z"],["path","M12 17.4V20M9.6 20H14.4"]], { stroke: 1.3 })
+const Snowflake = svgGlyph('NeoTokyoSnowflake', [["path","M12 3.6V20.4M4.7 7.8L19.3 16.2M4.7 16.2L19.3 7.8"],["path","M10.4 4.6L12 6L13.6 4.6M10.4 19.4L12 18L13.6 19.4M17.6 6.9L17.2 9L19.2 9.7M6.4 17.1L6.8 15L4.8 14.3M6.4 6.9L6.8 9L4.8 9.7M17.6 17.1L17.2 15L19.2 14.3"]], { stroke: 1.3 })
+const Flame = svgGlyph('NeoTokyoFlame', [["path","M12 19.8C7.4 19.8 5.4 16.6 5.6 13.2C5.8 10.6 7.4 9 7.8 7.8C8.4 9.2 9.4 9.8 9.8 9.8C10 7.2 11.8 4.8 13 4.2C14.8 6.4 18.4 9.4 18.4 13.8C18.4 17.2 16 19.8 12 19.8Z"],["path","M12 19.8C10.2 19.8 9.4 18.2 9.8 16.4C10.1 15 11.2 14 12 13C13.2 14.2 14.4 15.4 14.2 17C14 18.6 13.4 19.8 12 19.8Z"]], { stroke: 1.3 })
+const Droplet = svgGlyph('NeoTokyoDroplet', [["path","M12 4.4C12 4.4 6.2 10.6 6.2 13.8A5.8 5.8 0 0 0 17.8 13.8C17.8 10.6 12 4.4 12 4.4Z"],["path","M9.2 14.2A2.8 2.8 0 0 0 11.4 16.8"]], { stroke: 1.3 })
+const Bird = svgGlyph('NeoTokyoBird', [["path","M17.8 8.2L20.4 9.1L17.7 10.3C17.4 14.2 14.6 17.2 10.2 17.2H4.2L7.2 14.2C7.6 11.4 9.6 9.6 12.2 9.2C12.2 6.4 14.6 5 16.6 6.2Q17.6 6.8 17.8 8.2Z"],["path","M9.6 13.8Q13 13.8 14.6 11.2M11 17.2V19.6M14.4 16.8V19.6M9.4 19.6H16"],["circle",{cx:15.4,cy:8.2,r:0.55,fill:"currentColor"}]], { stroke: 1.3 })
+const Fish = svgGlyph('NeoTokyoFish', [["path","M7.6 12C9.6 7.4 15.8 6.4 20.2 12C15.8 17.6 9.6 16.6 7.6 12Z"],["path","M7.6 12L4 8.2Q5.4 12 4 15.8Z"],["path","M14.2 8.8Q12.6 12 14.2 15.2"],["circle",{cx:16.6,cy:11.2,r:0.55,fill:"currentColor"}]], { stroke: 1.3 })
+const Music = svgGlyph('NeoTokyoMusic', [["circle",{cx:7,cy:17.4,r:2.2}],["circle",{cx:16.6,cy:15.6,r:2.2}],["path","M9.2 17.4V6.6L18.8 4.8V15.6"]], { stroke: 1.3 })
+const Gamepad = svgGlyph('NeoTokyoGamepad', [["path","M7.4 7.4H16.6Q19.8 7.4 20.2 11.2L20.4 14.4Q20.5 17.4 17.8 17.4Q16.2 17.4 15.2 15.6H8.8Q7.8 17.4 6.2 17.4Q3.5 17.4 3.6 14.4L3.8 11.2Q4.2 7.4 7.4 7.4Z"],["path","M6.6 11.4H9.8M8.2 9.8V13"],["circle",{cx:14.4,cy:12.6,r:0.6,fill:"currentColor"}],["circle",{cx:16.8,cy:10.4,r:0.6,fill:"currentColor"}]], { stroke: 1.3 })
+const PenTool = svgGlyph('NeoTokyoPenTool', [["path","M13.2 16.6L16.6 13.2L19.6 16.2L16.2 19.6Z"],["path","M13.2 16.6L6.6 12.6L4.6 4.6L12.6 6.6L16.6 13.2M4.6 4.6L9.4 9.4"],["circle",{cx:10.4,cy:10.4,r:1.4}]], { stroke: 1.3 })
+const Headphones = svgGlyph('NeoTokyoHeadphones', [["path","M4.6 14.2V11.8A7.4 7.4 0 0 1 19.4 11.8V14.2"],["path","M4.6 13.4H6.4Q8 13.4 8 15V17.8Q8 19.4 6.4 19.4H6Q4.6 19.4 4.6 17.8Z"],["path","M19.4 13.4H17.6Q16 13.4 16 15V17.8Q16 19.4 17.6 19.4H18Q19.4 19.4 19.4 17.8Z"]], { stroke: 1.3 })
+const Guitar = svgGlyph('NeoTokyoGuitar', [["path","M13.8 10.2C11.8 8.2 9.2 9.4 8.6 12.2C5.4 12.2 3.2 15.6 5.8 18.2C8.4 20.8 11.8 18.6 11.8 15.4C14.6 14.8 15.8 12.2 13.8 10.2Z"],["path","M13.8 10.2L19.4 4.6M17.4 4.4L19.6 6.6"],["circle",{cx:10.2,cy:13.8,r:0.65,fill:"currentColor"}]], { stroke: 1.3 })
+const Tv = svgGlyph('NeoTokyoTv', [["rect",{x:3.8,y:8.6,width:16.4,height:11,rx:2}],["path","M8.4 4.4L12 8.6L15.6 4.4"]], { stroke: 1.3 })
+const PartyPopper = svgGlyph('NeoTokyoPartyPopper', [["path","M8.4 9.8L14.2 15.6L5.4 19.1Q4.4 19.5 4.8 18.5Z"],["path","M6.9 14L10 17.1M13.6 10.2Q15.2 6.8 19.2 6.6M16 13.4Q18.2 12.6 19.8 14"],["circle",{cx:12.2,cy:5.4,r:0.6,fill:"currentColor"}],["circle",{cx:18.8,cy:10.2,r:0.6,fill:"currentColor"}]], { stroke: 1.3 })
+const Puzzle = svgGlyph('NeoTokyoPuzzle', [["path","M6.6 8.2H9.1A2 2 0 1 1 11.9 8.2H14.4Q16 8.2 16 9.8V12.3A2 2 0 1 1 16 15.1V17.6Q16 19.2 14.4 19.2H6.6Q5 19.2 5 17.6V15.1A1.9 1.9 0 1 0 5 12.3V9.8Q5 8.2 6.6 8.2Z"]], { stroke: 1.3 })
+const Hammer = svgGlyph('NeoTokyoHammer', [["path","M8.8 7Q12.2 3.8 15.6 6.8L19.4 10.6Q20.2 11.4 19.4 12.2L17.2 14.4Q16.4 15.2 15.6 14.4L13.2 12Q11.4 10.2 10.4 9.6Q11.4 8.2 8.8 7Z"],["path","M11.8 10.2L5.2 16.8Q4.4 17.6 5.2 18.4L5.6 18.8Q6.4 19.6 7.2 18.8L13.8 12.2"]], { stroke: 1.3 })
+const Wrench = svgGlyph('NeoTokyoWrench', [["path","M16.6 4.4A4.2 4.2 0 0 0 11.8 9.8L5 16.6A1.7 1.7 0 0 0 7.4 19L14.2 12.2A4.2 4.2 0 0 0 19.6 7.4L16.9 10.1Q16.2 10.8 15.5 10.1L13.9 8.5Q13.2 7.8 13.9 7.1Z"]], { stroke: 1.3 })
+const Paintbrush = svgGlyph('NeoTokyoPaintbrush', [["path","M10.8 11.2L17.8 4.8Q18.8 4 19.4 4.6Q20 5.2 19.2 6.2L12.8 13.2"],["path","M10.8 11.2C8.2 11 6.4 12.8 6.4 15.2C6.4 17.2 5.4 18.6 4.4 19.2C7.8 19.6 11.6 18.8 12.6 16.2C13.2 14.8 13.2 13.8 12.8 13.2Z"]], { stroke: 1.3 })
+const Shirt = svgGlyph('NeoTokyoShirt', [["path","M15 5.2L19.4 7Q20.4 7.4 20 8.6L18.8 11.4Q18.4 12.2 17.4 11.8L16.4 11.4V17.8Q16.4 19.4 14.8 19.4H9.2Q7.6 19.4 7.6 17.8V11.4L6.6 11.8Q5.6 12.2 5.2 11.4L4 8.6Q3.6 7.4 4.6 7L9 5.2Q12 8.4 15 5.2Z"]], { stroke: 1.3 })
+const Scissors = svgGlyph('NeoTokyoScissors', [["circle",{cx:7,cy:7.4,r:2.6}],["circle",{cx:7,cy:16.6,r:2.6}],["path","M9.1 9L19.6 16.8M9.1 15L19.6 7.2"]], { stroke: 1.3 })
 
 const ICONS: Readonly<Record<IconName, Glyph>> = {
   all: All,
@@ -340,6 +414,82 @@ const ICONS: Readonly<Record<IconName, Glyph>> = {
   timeline: Timeline,
   flag: Flag,
   comment: Comment,
+  calendarDays: CalendarDays,
+  sunrise: Sunrise,
+  calendarRange: CalendarRange,
+  alarm: Alarm,
+  snooze: Snooze,
+  checkCircle: CheckCircle,
+  stickyNote: StickyNote,
+  timer: Timer,
+  listPlus: ListPlus,
+  repeat: Repeat,
+  chevronUp: ChevronUp,
+  clipboardList: ClipboardList,
+  sofa: Sofa,
+  bath: Bath,
+  lamp: Lamp,
+  baby: Baby,
+  pawPrint: PawPrint,
+  cat: Cat,
+  dog: Dog,
+  briefcase: Briefcase,
+  building: Building,
+  graduationCap: GraduationCap,
+  library: Library,
+  notebook: Notebook,
+  laptop: Laptop,
+  fileText: FileText,
+  rocket: Rocket,
+  plane: Plane,
+  map: Map,
+  compass: Compass,
+  tent: Tent,
+  luggage: Luggage,
+  train: Train,
+  ship: Ship,
+  car: Car,
+  bike: Bike,
+  mountain: Mountain,
+  palmTree: PalmTree,
+  heartPulse: HeartPulse,
+  stethoscope: Stethoscope,
+  apple: Apple,
+  activity: Activity,
+  footprints: Footprints,
+  waves: Waves,
+  smile: Smile,
+  banknote: Banknote,
+  shoppingBag: ShoppingBag,
+  gift: Gift,
+  coffee: Coffee,
+  cookingPot: CookingPot,
+  pizza: Pizza,
+  wine: Wine,
+  beer: Beer,
+  cake: Cake,
+  carrot: Carrot,
+  sprout: Sprout,
+  leaf: Leaf,
+  pineTree: PineTree,
+  snowflake: Snowflake,
+  flame: Flame,
+  droplet: Droplet,
+  bird: Bird,
+  fish: Fish,
+  music: Music,
+  gamepad: Gamepad,
+  penTool: PenTool,
+  headphones: Headphones,
+  guitar: Guitar,
+  tv: Tv,
+  partyPopper: PartyPopper,
+  puzzle: Puzzle,
+  hammer: Hammer,
+  wrench: Wrench,
+  paintbrush: Paintbrush,
+  shirt: Shirt,
+  scissors: Scissors,
 }
 
 const CHROME: Readonly<Record<ChromeGlyphName, Glyph>> = {

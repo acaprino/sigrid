@@ -10,7 +10,7 @@ Optional shadcn/ui-aligned icon pack powered by `lucide-static` `1.88.0`. Delive
 | **Entry & Export** | `import { LUCIDE_ICONS } from '@acaprino/sigrid/icons-lucide'` |
 | **Source Module** | [`src/internal/LucideIcons/index.tsx`](../../src/internal/LucideIcons/index.tsx) · [`src/icons-lucide.ts`](../../src/icons-lucide.ts) |
 | **Provenance & Licence** | Extracted verbatim from `lucide-static` `1.88.0` (ISC licence; Feather-derived icons MIT; see [`THIRD_PARTY.md`](../../THIRD_PARTY.md#icons) and [component-provenance.md](../component-provenance.md)) |
-| **Glyph Definitions** | `164` definitions covering all `163` `IconName` + `18` `ChromeGlyphName` |
+| **Glyph Definitions** | `238` definitions covering all `239` `IconName` + `18` `ChromeGlyphName` |
 | **Rendering Model** | Pure outline stroke (`fill="none"`, `stroke="currentColor"`); `3` icons (`KeyRound`, `Tag`, `Tags`) retain upstream `fill="currentColor"` pinhole circles (`r = 0.5`) |
 | **Canvas & Safe Area** | `viewBox="0 0 24 24"` · live area `2..22` (full 20×20 keyline with `2px` outer margin) |
 | **Stroke Weight** | Upstream native `2px` (`strokeWidth={2}` fallback); normalized to `--font-icon-stroke` (`1.5px` default) with `non-scaling-stroke` inside Sigrid `theme.css` |

@@ -1,5 +1,5 @@
 // Sigrid original solid carved icon pack (filled silhouettes with crisp evenodd negative-space cutouts for high-contrast ADHD legibility).
-// Original Sigrid artwork (163 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).
+// Original Sigrid artwork (239 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).
 // Imported only through `@acaprino/sigrid/icons-xiox` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.
 import { fillGlyph, type Glyph } from '../glyph'
 import type { ChromeGlyphName, IconPack } from '../icon-pack'
@@ -175,6 +175,80 @@ const WindowRestore = fillGlyph('XioxWindowRestore', [["path","M8.2 4H18.2Q20 4 
 const Workout = fillGlyph('XioxWorkout', [["path","M3 10.6H5.4V13.4H3ZM9.4 10.6H14.6V13.4H9.4ZM18.6 10.6H21V13.4H18.6Z"],["rect",{"x":5.4,"y":7,"width":4,"height":10,"rx":1}],["rect",{"x":14.6,"y":7,"width":4,"height":10,"rx":1}]], '0 0 24 24')
 const ZoomIn = fillGlyph('XioxZoomIn', [["path",{"d":"M17.4 10.6A6.8 6.8 0 1 0 3.8 10.6A6.8 6.8 0 1 0 17.4 10.6ZM14.8 10.6A4.2 4.2 0 1 0 6.4 10.6A4.2 4.2 0 1 0 14.8 10.6Z","fillRule":"evenodd"}],["path","M14.4 16.4L16.4 14.4L20.8 18.8L18.8 20.8Z"],["path","M9.7 7.8H11.5V9.7H13.4V11.5H11.5V13.4H9.7V11.5H7.8V9.7H9.7Z"]], '0 0 24 24')
 const ZoomOut = fillGlyph('XioxZoomOut', [["path",{"d":"M17.4 10.6A6.8 6.8 0 1 0 3.8 10.6A6.8 6.8 0 1 0 17.4 10.6ZM14.8 10.6A4.2 4.2 0 1 0 6.4 10.6A4.2 4.2 0 1 0 14.8 10.6Z","fillRule":"evenodd"}],["path","M14.4 16.4L16.4 14.4L20.8 18.8L18.8 20.8Z"],["path","M7.8 9.7H13.4V11.5H7.8Z"]], '0 0 24 24')
+const Alarm = fillGlyph('XioxAlarm', [["path",{d:"M19 13.4A7 7 0 1 0 5 13.4A7 7 0 1 0 19 13.4ZM10.9 8.8H13.1V12.4H16.2V14.6H10.9Z",fillRule:"evenodd"}],["path","M3.6 7.4L7.2 3.8L8.8 5.4L5.2 9ZM20.4 7.4L16.8 3.8L15.2 5.4L18.8 9Z"],["path","M6.5 17.8L8.3 19.2L6.6 20.8L4.8 19.4ZM17.5 17.8L15.7 19.2L17.4 20.8L19.2 19.4Z"]], '0 0 24 24')
+const CalendarDays = fillGlyph('XioxCalendarDays', [["path",{d:"M4 6H7.2V4H9.4V6H14.6V4H16.8V6H18.5Q20 6 20 7.5V18.5Q20 20 18.5 20H5.5Q4 20 4 18.5ZM6.2 10.2H17.8V17.8H6.2Z",fillRule:"evenodd"}],["path","M7.7 11.6H9.3V13.2H7.7ZM11.2 11.6H12.8V13.2H11.2ZM14.7 11.6H16.3V13.2H14.7ZM7.7 14.8H9.3V16.4H7.7ZM11.2 14.8H12.8V16.4H11.2ZM14.7 14.8H16.3V16.4H14.7Z"]], '0 0 24 24')
+const CalendarRange = fillGlyph('XioxCalendarRange', [["path",{d:"M4 6H7.2V4H9.4V6H14.6V4H16.8V6H18.5Q20 6 20 7.5V18.5Q20 20 18.5 20H5.5Q4 20 4 18.5ZM6.2 10.2H17.8V17.8H6.2Z",fillRule:"evenodd"}],["path","M7.6 11.5H9.4V13.3H7.6ZM11 11.5H16.4V13.3H11ZM7.6 14.7H13V16.5H7.6ZM14.6 14.7H16.4V16.5H14.6Z"]], '0 0 24 24')
+const CheckCircle = fillGlyph('XioxCheckCircle', [["path",{d:"M20.4 12A8.4 8.4 0 1 0 3.6 12A8.4 8.4 0 1 0 20.4 12ZM7.2 12.1L8.9 10.4L10.9 12.4L15.4 7.9L17.1 9.6L10.9 15.8Z",fillRule:"evenodd"}]], '0 0 24 24')
+const ClipboardList = fillGlyph('XioxClipboardList', [["path","M9 3.6H15V6.4H9Z"],["path",{d:"M4.8 7.2Q4.8 5.4 6.6 5.4H7.4V8H16.6V5.4H17.4Q19.2 5.4 19.2 7.2V18.4Q19.2 20.2 17.4 20.2H6.6Q4.8 20.2 4.8 18.4ZM7.4 10.6H9.2V12.4H7.4ZM10.8 10.6H16.6V12.4H10.8ZM7.4 14.8H9.2V16.6H7.4ZM10.8 14.8H16.6V16.6H10.8Z",fillRule:"evenodd"}]], '0 0 24 24')
+const ListPlus = fillGlyph('XioxListPlus', [["path","M3.8 5.6H20V8H3.8ZM3.8 10.8H12.2V13.2H3.8ZM3.8 16H11.2V18.4H3.8Z"],["path","M15.7 12.4H17.9V14.5H20V16.7H17.9V18.8H15.7V16.7H13.6V14.5H15.7Z"]], '0 0 24 24')
+const Repeat = fillGlyph('XioxRepeat', [["path","M4 11.4V7.6Q4 5.8 5.8 5.8H15.4V3.6L20.2 7L15.4 10.4V8.2H6.4V11.4Z"],["path","M20 12.6V16.4Q20 18.2 18.2 18.2H8.6V20.4L3.8 17L8.6 13.6V15.8H17.6V12.6Z"]], '0 0 24 24')
+const Snooze = fillGlyph('XioxSnooze', [["path","M11.6 19.4A7.8 7.8 0 1 1 19.4 11.6H17A5.4 5.4 0 1 0 11.6 17Z"],["path","M10.6 7.8H12.6V10.6H15.2V12.6H10.6Z"],["path","M17.4 13.6L21 17.4H18.6V20.4H16.2V17.4H13.8Z"]], '0 0 24 24')
+const StickyNote = fillGlyph('XioxStickyNote', [["path","M4 5.5Q4 4 5.5 4H18.5Q20 4 20 5.5V13.4H13.4V20H5.5Q4 20 4 18.5Z"],["path","M15 15H19.8L15 19.8Z"]], '0 0 24 24')
+const Sunrise = fillGlyph('XioxSunrise', [["path","M3.6 17.6H20.4V20H3.6ZM7.4 16A4.6 4.6 0 0 1 16.6 16Z"],["path","M12 3.6L16.2 7.6H13.3V9.6H10.7V7.6H7.8ZM3.8 10.4L5.2 9L7.4 11.2L6 12.6ZM20.2 10.4L18.8 9L16.6 11.2L18 12.6Z"]], '0 0 24 24')
+const Timer = fillGlyph('XioxTimer', [["path","M9.4 3.4H14.6V5.4H13V7.2H11V5.4H9.4ZM16.8 7.5L18.4 5.9L19.8 7.3L18.2 8.9Z"],["path",{d:"M18.8 13.6A6.8 6.8 0 1 0 5.2 13.6A6.8 6.8 0 1 0 18.8 13.6ZM10.8 13.2L14.4 9.6L16 11.2L12.4 14.8Z",fillRule:"evenodd"}]], '0 0 24 24')
+const Sofa = fillGlyph('XioxSofa', [["path","M5.4 7Q5.4 5.4 7 5.4H11.2V11.4H7.2V8.8H5.4ZM12.8 5.4H17Q18.6 5.4 18.6 7V8.8H16.8V11.4H12.8Z"],["path","M3.2 11.6Q3.2 10.4 4.4 10.4Q5.6 10.4 5.6 11.6V13H18.4V11.6Q18.4 10.4 19.6 10.4Q20.8 10.4 20.8 11.6V17.6H19.2V19.8H16.8V17.6H7.2V19.8H4.8V17.6H3.2Z"]], '0 0 24 24')
+const Bath = fillGlyph('XioxBath', [["path","M4.8 10.6V6.8A2.8 2.8 0 0 1 10.4 6.8V8.2H8.5V6.8A0.9 0.9 0 0 0 6.7 6.8V10.6Z"],["path","M3.2 10.6H20.8V12.6H19.6V14.8Q19.6 17.8 16.6 17.8H7.4Q4.4 17.8 4.4 14.8V12.6H3.2Z"],["path","M6.2 17.4H8.6V20H6.2ZM15.4 17.4H17.8V20H15.4Z"]], '0 0 24 24')
+const Lamp = fillGlyph('XioxLamp', [["path","M7.2 3.8H16.8L19.8 12.6H4.2Z"],["path","M10.8 14.2H13.2V18H16.4Q17.4 18 17.4 19V20.2H6.6V19Q6.6 18 7.6 18H10.8Z"]], '0 0 24 24')
+const Baby = fillGlyph('XioxBaby', [["path",{d:"M18.6 13.2A6.6 6.6 0 1 0 5.4 13.2A6.6 6.6 0 1 0 18.6 13.2ZM10.5 12.2A1.1 1.1 0 1 0 8.3 12.2A1.1 1.1 0 1 0 10.5 12.2ZM15.7 12.2A1.1 1.1 0 1 0 13.5 12.2A1.1 1.1 0 1 0 15.7 12.2ZM9.2 14.9H14.8A2.8 2.8 0 0 1 9.2 14.9Z",fillRule:"evenodd"}],["circle",{cx:4.9,cy:13.2,r:1.6}],["circle",{cx:19.1,cy:13.2,r:1.6}],["path","M10.4 7.2C9.8 4.4 12.2 3.2 14.6 3.8C15.8 4.2 15.8 5.6 14.4 5.8C13.2 6 12.6 6.4 12.8 7.4Z"]], '0 0 24 24')
+const PawPrint = fillGlyph('XioxPawPrint', [["path","M12 10.8C14.8 10.8 17.4 13.8 17.6 16.8C17.8 19 16.2 20.2 14.2 19.6L12 18.9L9.8 19.6C7.8 20.2 6.2 19 6.4 16.8C6.6 13.8 9.2 10.8 12 10.8Z"],["circle",{cx:5.1,cy:10.4,r:1.9}],["circle",{cx:9,cy:6,r:2}],["circle",{cx:15,cy:6,r:2}],["circle",{cx:18.9,cy:10.4,r:1.9}]], '0 0 24 24')
+const Cat = fillGlyph('XioxCat', [["path",{d:"M5.2 4L9.2 7.6H14.8L18.8 4L19.6 13.8H17V15.4H19.4L18.8 17.4Q16.6 20.2 12 20.2Q7.4 20.2 5.2 17.4L4.6 15.4H7V13.8H4.4ZM10.1 11A1.1 1.1 0 1 0 7.9 11A1.1 1.1 0 1 0 10.1 11ZM16.1 11A1.1 1.1 0 1 0 13.9 11A1.1 1.1 0 1 0 16.1 11ZM10.5 14.4H13.5L12 16.4Z",fillRule:"evenodd"}]], '0 0 24 24')
+const Dog = fillGlyph('XioxDog', [["path",{d:"M8.4 5.2H15.6Q17 5.2 17 7.6V14.4Q17 19.6 12 19.6Q7 19.6 7 14.4V7.6Q7 5.2 8.4 5.2ZM10.6 10.2A1.1 1.1 0 1 0 8.4 10.2A1.1 1.1 0 1 0 10.6 10.2ZM15.6 10.2A1.1 1.1 0 1 0 13.4 10.2A1.1 1.1 0 1 0 15.6 10.2ZM10.1 13.4H13.9Q14.2 15.8 12 16.4Q9.8 15.8 10.1 13.4Z",fillRule:"evenodd"}],["path","M5.4 6.6L3.2 9.4V14.6Q3.2 15.8 4.4 15.8Q5.4 15.8 5.4 14.6ZM18.6 6.6L20.8 9.4V14.6Q20.8 15.8 19.6 15.8Q18.6 15.8 18.6 14.6Z"]], '0 0 24 24')
+const Briefcase = fillGlyph('XioxBriefcase', [["path","M8.2 7.8V5.6Q8.2 4 9.8 4H14.2Q15.8 4 15.8 5.6V7.8H13.6V6.2H10.4V7.8Z"],["path","M5.2 7.8H18.8Q20.6 7.8 20.6 9.6V12.2H15V10.6H9V12.2H3.4V9.6Q3.4 7.8 5.2 7.8ZM3.4 14H9V16.4H15V14H20.6V18Q20.6 19.8 18.8 19.8H5.2Q3.4 19.8 3.4 18Z"],["path","M10.6 12.2H13.4V14.8H10.6Z"]], '0 0 24 24')
+const Building = fillGlyph('XioxBuilding', [["path",{d:"M5.2 3.6H18.8V18.4H20.4V20.4H13.8V15H10.2V20.4H3.6V18.4H5.2ZM7.6 5.8H10.8V8.4H7.6ZM13.2 5.8H16.4V8.4H13.2ZM7.6 10.4H10.8V13H7.6ZM13.2 10.4H16.4V13H13.2Z",fillRule:"evenodd"}]], '0 0 24 24')
+const GraduationCap = fillGlyph('XioxGraduationCap', [["path","M12 4.6L20.8 9.2L12 13.8L3.2 9.2Z"],["path","M6.6 12.9L12 15.7L17.4 12.9V17.2C16 18.8 14.2 19.6 12 19.6C9.8 19.6 8 18.8 6.6 17.2Z"],["path","M19 10.4L20.8 9.4V17.4H19Z"]], '0 0 24 24')
+const Library = fillGlyph('XioxLibrary', [["path","M3.6 4.2H7.2V7.4H3.6ZM3.6 9H7.2V19.8H3.6ZM9 6H12.6V9H9ZM9 10.6H12.6V19.8H9ZM14.4 6.2L17.8 5.6L20.2 19.2L16.8 19.8Z"]], '0 0 24 24')
+const Notebook = fillGlyph('XioxNotebook', [["path","M6 3.8H8V20.2H6V17.8H3.8V15.6H6V13.1H3.8V10.9H6V8.4H3.8V6.2H6Z"],["path",{d:"M9.6 3.8H17.8Q19.6 3.8 19.6 5.6V18.4Q19.6 20.2 17.8 20.2H9.6ZM11.6 7.8H17.4V9.6H11.6ZM11.6 11.4H17.4V13.2H11.6Z",fillRule:"evenodd"}]], '0 0 24 24')
+const Laptop = fillGlyph('XioxLaptop', [["path",{d:"M6.4 4.8H17.6Q19.2 4.8 19.2 6.4V15H4.8V6.4Q4.8 4.8 6.4 4.8ZM7 7V12.8H17V7Z",fillRule:"evenodd"}],["path","M3.2 16.6H20.8L20 19Q19.7 19.8 18.8 19.8H5.2Q4.3 19.8 4 19Z"]], '0 0 24 24')
+const Rocket = fillGlyph('XioxRocket', [["path",{d:"M19.2 4.8C19.4 9.7 16.2 13.1 13.7 14.5L13.6 18.1L11.2 19.9L10.3 16.8L9.5 17.1L6.9 14.5L7.2 13.7L4.1 12.8L5.9 10.4L9.5 10.3C10.9 7.8 14.3 4.6 19.2 4.8ZM15.4 10.3A1.7 1.7 0 1 0 12 10.3A1.7 1.7 0 1 0 15.4 10.3Z",fillRule:"evenodd"}],["path","M5.8 15.7L8.3 18.2L4.6 19.4Z"]], '0 0 24 24')
+const Plane = fillGlyph('XioxPlane', [["path","M12 3.4Q13.8 4.2 13.8 7V9.4L20.6 13.4V15.6L13.8 13.6V16.8L16.8 18.8V20.6L12 19.3L7.2 20.6V18.8L10.2 16.8V13.6L3.4 15.6V13.4L10.2 9.4V7Q10.2 4.2 12 3.4Z"]], '0 0 24 24')
+const Map = fillGlyph('XioxMap', [["path","M3.4 6.2L8 4.2V17.8L3.4 19.8ZM9.7 4.2L14.3 6.2V19.8L9.7 17.8ZM16 6.2L20.6 4.2V17.8L16 19.8Z"]], '0 0 24 24')
+const Compass = fillGlyph('XioxCompass', [["path",{d:"M20.4 12A8.4 8.4 0 1 0 3.6 12A8.4 8.4 0 1 0 20.4 12ZM16.6 7.4L14.6 14.6L7.4 16.6L9.4 9.4Z",fillRule:"evenodd"}],["circle",{cx:12,cy:12,r:1.2}]], '0 0 24 24')
+const Tent = fillGlyph('XioxTent', [["path","M10.4 4.2L12 6L13.6 4.2L15 5.4L13.4 7.2L20.6 19.6H15.2L12 12.2L8.8 19.6H3.4L10.6 7.2L9 5.4Z"]], '0 0 24 24')
+const Luggage = fillGlyph('XioxLuggage', [["path","M8.6 7.4V4.8Q8.6 3.6 9.8 3.6H14.2Q15.4 3.6 15.4 4.8V7.4H13.4V5.6H10.6V7.4Z"],["path",{d:"M7.2 7.4H16.8Q18.6 7.4 18.6 9.2V16.8Q18.6 18.6 16.8 18.6H7.2Q5.4 18.6 5.4 16.8V9.2Q5.4 7.4 7.2 7.4ZM8.6 9.8V16.2H10.4V9.8ZM13.6 9.8V16.2H15.4V9.8Z",fillRule:"evenodd"}],["path","M7.2 18.6H9.6V20.4H7.2ZM14.4 18.6H16.8V20.4H14.4Z"]], '0 0 24 24')
+const Train = fillGlyph('XioxTrain', [["path",{d:"M8 3.6H16Q18.8 3.6 18.8 6.4V16Q18.8 17.6 17.2 17.6H6.8Q5.2 17.6 5.2 16V6.4Q5.2 3.6 8 3.6ZM7.4 6V11H16.6V6ZM9.8 14.4A1.2 1.2 0 1 0 7.4 14.4A1.2 1.2 0 1 0 9.8 14.4ZM16.6 14.4A1.2 1.2 0 1 0 14.2 14.4A1.2 1.2 0 1 0 16.6 14.4Z",fillRule:"evenodd"}],["path","M7.6 17.6H10L8 20.4H5.4ZM14 17.6H16.4L18.6 20.4H16Z"]], '0 0 24 24')
+const Ship = fillGlyph('XioxShip', [["path","M10.4 3.4H13.6V5.6H17V9.2H7V5.6H10.4Z"],["path","M3.6 10.8H20.4L18 15.4H6Z"],["path","M3.4 17.8Q6.3 16.4 9.1 17.8Q12 19.2 14.9 17.8Q17.7 16.4 20.6 17.8V19.8Q17.7 18.4 14.9 19.8Q12 21.2 9.1 19.8Q6.3 18.4 3.4 19.8Z"]], '0 0 24 24')
+const Car = fillGlyph('XioxCar', [["path",{d:"M6.6 5.4H17.4Q18.6 5.4 19 6.6L20.6 10.8V17.2H19.4V19.8H15.8V17.2H8.2V19.8H4.6V17.2H3.4V10.8L5 6.6Q5.4 5.4 6.6 5.4ZM7.4 7.4L6.4 10.6H17.6L16.6 7.4ZM8.3 14A1.3 1.3 0 1 0 5.7 14A1.3 1.3 0 1 0 8.3 14ZM18.3 14A1.3 1.3 0 1 0 15.7 14A1.3 1.3 0 1 0 18.3 14Z",fillRule:"evenodd"}]], '0 0 24 24')
+const Bike = fillGlyph('XioxBike', [["path",{d:"M10.1 15.4A3.5 3.5 0 1 0 3.1 15.4A3.5 3.5 0 1 0 10.1 15.4ZM8.1 15.4A1.5 1.5 0 1 0 5.1 15.4A1.5 1.5 0 1 0 8.1 15.4Z",fillRule:"evenodd"}],["path",{d:"M20.9 15.4A3.5 3.5 0 1 0 13.9 15.4A3.5 3.5 0 1 0 20.9 15.4ZM18.9 15.4A1.5 1.5 0 1 0 15.9 15.4A1.5 1.5 0 1 0 18.9 15.4Z",fillRule:"evenodd"}],["path","M7.2 5.6H11.4V7.3H10.4L10.9 8.8H15.6V10.6H10.2L7.5 15.8L5.7 15L8.9 8.8L8.4 7.3H7.2ZM13.6 5.4H17.6V7.2H15.6L18.4 15L16.5 15.6L13.6 7.2ZM14.2 9.4L16 10.4L12.6 16H10.6Z"]], '0 0 24 24')
+const Mountain = fillGlyph('XioxMountain', [["path","M8.8 4.8L11 10.6L9.8 9.7L8.8 10.9L7.8 9.7L6.6 10.6Z"],["path","M5.8 12.6L7.6 11.5L8.8 12.9L10 11.5L11.8 12.6L14.4 19.6H3.2ZM13.8 12.8L16 8.4L20.8 19.6H16.4Z"]], '0 0 24 24')
+const PalmTree = fillGlyph('XioxPalmTree', [["path","M10.5 9.8H12.9C12.9 13.8 13.6 17.2 15.2 20.2H11.2C10.2 17 10.1 13.6 10.5 9.8Z"],["path","M11.6 8.8C9.8 4 5 3.4 3.2 7.8C6 6.8 8.6 7.8 10.6 10ZM10.4 10.2C7 9.4 4.2 11.2 3.4 14.8C6.2 13 8.6 12.6 10.8 12.6ZM12 8.6C13.8 3.8 18.6 3.4 20.6 7.8C17.8 6.8 15.2 7.8 13.2 9.8ZM13.2 10.2C16.6 9.4 19.4 11.2 20.2 14.8C17.4 13 15 12.6 12.8 12.6Z"]], '0 0 24 24')
+const HeartPulse = fillGlyph('XioxHeartPulse', [["path",{d:"M12 20L4.9 13A4.7 4.7 0 0 1 11.5 6.4L12 6.9L12.5 6.4A4.7 4.7 0 0 1 19.1 13ZM6.4 11H8.4L10.4 7.8L13.6 13L14.8 11H17.6V12.8H15.8L13.6 16.4L10.4 11.2L9.4 12.8H6.4Z",fillRule:"evenodd"}]], '0 0 24 24')
+const Stethoscope = fillGlyph('XioxStethoscope', [["path","M3.8 3.8H6.6V5.8H6V8.6A1.8 1.8 0 0 0 9.6 8.6V5.8H9V3.8H11.8V8.6A4 4 0 0 1 8.9 12.4V14.6A3.6 3.6 0 0 0 16.1 14.6V13.4H18.3V14.6A5.8 5.8 0 0 1 6.7 14.6V12.4A4 4 0 0 1 3.8 8.6Z"],["path",{d:"M20.1 11.4A2.9 2.9 0 1 0 14.3 11.4A2.9 2.9 0 1 0 20.1 11.4ZM18.3 11.4A1.1 1.1 0 1 0 16.1 11.4A1.1 1.1 0 1 0 18.3 11.4Z",fillRule:"evenodd"}]], '0 0 24 24')
+const Apple = fillGlyph('XioxApple', [["path","M12 8.4C10.4 7.2 7.2 7.4 5.4 9.6C3.8 11.6 4.2 15.8 6.4 18.6C7.8 20.4 10 20.6 12 19.6C14 20.6 16.2 20.4 17.6 18.6C19.8 15.8 20.2 11.6 18.6 9.6C16.8 7.4 13.6 7.2 12 8.4Z"],["path","M10 3.6H11.9L12.6 7.6H10.7ZM14 6.8C14 4.4 16.2 3.4 18.8 3.6C18.6 6 16.8 7.4 14 6.8Z"]], '0 0 24 24')
+const Activity = fillGlyph('XioxActivity', [["path","M3.2 10.8H6.2L8.6 4.4H10.6L14.4 15.2L16.1 10.8H20.8V13.2H17.8L15.4 19.6H13.4L9.6 8.8L7.9 13.2H3.2Z"]], '0 0 24 24')
+const Footprints = fillGlyph('XioxFootprints', [["path","M5.2 11.2C5.2 9 7 8 8.6 8.4C10.2 8.8 10.4 11.2 9.6 13.4C9.2 14.6 9.6 16 8.6 17.2C7.4 18.2 5.4 17.6 5.4 15.6C5.4 14 5.2 12.8 5.2 11.2ZM18.8 13.8C18.8 11.6 17 10.6 15.4 11C13.8 11.4 13.6 13.8 14.4 16C14.8 17.2 14.4 18.6 15.4 19.8C16.6 20.8 18.6 20.2 18.6 18.2C18.6 16.6 18.8 15.4 18.8 13.8Z"],["circle",{cx:9.8,cy:4.6,r:1.2}],["circle",{cx:6.4,cy:5.4,r:1}],["circle",{cx:4.2,cy:7.6,r:0.9}],["circle",{cx:14.2,cy:7.2,r:1.2}],["circle",{cx:17.6,cy:8,r:1}],["circle",{cx:19.8,cy:10.2,r:0.9}]], '0 0 24 24')
+const Waves = fillGlyph('XioxWaves', [["path","M3.4 5.6Q6.3 3.8 9.1 5.6Q12 7.4 14.9 5.6Q17.7 3.8 20.6 5.6V7.9Q17.7 6.1 14.9 7.9Q12 9.7 9.1 7.9Q6.3 6.1 3.4 7.9ZM3.4 10.8Q6.3 9 9.1 10.8Q12 12.6 14.9 10.8Q17.7 9 20.6 10.8V13.1Q17.7 11.3 14.9 13.1Q12 14.9 9.1 13.1Q6.3 11.3 3.4 13.1ZM3.4 16Q6.3 14.2 9.1 16Q12 17.8 14.9 16Q17.7 14.2 20.6 16V18.3Q17.7 16.5 14.9 18.3Q12 20.1 9.1 18.3Q6.3 16.5 3.4 18.3Z"]], '0 0 24 24')
+const Smile = fillGlyph('XioxSmile', [["path",{d:"M20.4 12A8.4 8.4 0 1 0 3.6 12A8.4 8.4 0 1 0 20.4 12ZM10.2 9.8A1.2 1.2 0 1 0 7.8 9.8A1.2 1.2 0 1 0 10.2 9.8ZM16.2 9.8A1.2 1.2 0 1 0 13.8 9.8A1.2 1.2 0 1 0 16.2 9.8ZM7.6 13.8L9 13Q12 16.2 15 13L16.4 13.8Q12 19.4 7.6 13.8Z",fillRule:"evenodd"}]], '0 0 24 24')
+const Banknote = fillGlyph('XioxBanknote', [["path",{d:"M5.4 6H18.6A2.2 2.2 0 0 0 20.8 8.2V15.8A2.2 2.2 0 0 0 18.6 18H5.4A2.2 2.2 0 0 0 3.2 15.8V8.2A2.2 2.2 0 0 0 5.4 6ZM14.8 12A2.8 2.8 0 1 0 9.2 12A2.8 2.8 0 1 0 14.8 12ZM7.3 12A1.1 1.1 0 1 0 5.1 12A1.1 1.1 0 1 0 7.3 12ZM18.9 12A1.1 1.1 0 1 0 16.7 12A1.1 1.1 0 1 0 18.9 12Z",fillRule:"evenodd"}]], '0 0 24 24')
+const ShoppingBag = fillGlyph('XioxShoppingBag', [["path","M7.4 8.4A4.6 4.6 0 0 1 16.6 8.4H14.4A2.4 2.4 0 0 0 9.6 8.4Z"],["path",{d:"M4.8 8.4H19.2L20 18.6Q20.1 20.2 18.4 20.2H5.6Q3.9 20.2 4 18.6ZM7.8 10.6H9.8A2.2 2.2 0 0 0 14.2 10.6H16.2A4.2 4.2 0 0 1 7.8 10.6Z",fillRule:"evenodd"}]], '0 0 24 24')
+const Gift = fillGlyph('XioxGift', [["path","M11.2 7H6.8Q5.4 7 5.4 5.5Q5.4 3.8 7.4 3.8Q9.8 3.8 11.2 6.2ZM12.8 6.2Q14.2 3.8 16.6 3.8Q18.6 3.8 18.6 5.5Q18.6 7 17.2 7H12.8Z"],["path","M3.6 8.6H11V11.8H3.6ZM13 8.6H20.4V11.8H13ZM4.8 13.6H11V20.2H4.8ZM13 13.6H19.2V20.2H13Z"]], '0 0 24 24')
+const Coffee = fillGlyph('XioxCoffee', [["path","M6.6 4.2H8.6V7.2H6.6ZM10.8 3.6H12.8V7.2H10.8Z"],["path","M4.2 9H15.2V17Q15.2 19.8 12.4 19.8H7Q4.2 19.8 4.2 17Z"],["path","M15.2 10.4H17A3.4 3.4 0 0 1 17 17.2H15.2V15.2H17A1.4 1.4 0 0 0 17 12.4H15.2Z"]], '0 0 24 24')
+const CookingPot = fillGlyph('XioxCookingPot', [["path","M10.2 4.2H13.8V6.2H17.4Q19 6.2 19 7.8V8.8H5V7.8Q5 6.2 6.6 6.2H10.2Z"],["path","M3.2 11.4H5.6V10.6H18.4V11.4H20.8V13.6H18.4V17.4Q18.4 19.8 16 19.8H8Q5.6 19.8 5.6 17.4V13.6H3.2Z"]], '0 0 24 24')
+const Pizza = fillGlyph('XioxPizza', [["path","M3.2 6.3A16.6 16.6 0 0 1 20.8 6.3L19.4 8.5A14 14 0 0 0 4.6 8.5Z"],["path",{d:"M5.5 10.1A12.2 12.2 0 0 1 18.5 10.1L12 20.4ZM10.5 11.4A1.1 1.1 0 1 0 8.3 11.4A1.1 1.1 0 1 0 10.5 11.4ZM15.7 11.4A1.1 1.1 0 1 0 13.5 11.4A1.1 1.1 0 1 0 15.7 11.4ZM13.1 15A1.1 1.1 0 1 0 10.9 15A1.1 1.1 0 1 0 13.1 15Z",fillRule:"evenodd"}]], '0 0 24 24')
+const Wine = fillGlyph('XioxWine', [["path","M6.4 3.6H8.6V7.8H15.4V3.6H17.6V8.6C17.6 11.6 15.6 13.7 13.2 14.1V18.2H16.6V20.4H7.4V18.2H10.8V14.1C8.4 13.7 6.4 11.6 6.4 8.6Z"]], '0 0 24 24')
+const Beer = fillGlyph('XioxBeer', [["path","M4.8 7.6C3.8 5.8 5.2 4.2 7.2 4.8C8.4 3.2 12.2 3.2 13.4 4.8C15.4 4.2 16.8 5.8 15.8 7.6Z"],["path",{d:"M4.8 9.2H15.8V18.8Q15.8 20.2 14.4 20.2H6.2Q4.8 20.2 4.8 18.8ZM7.4 11.4V18H9.2V11.4ZM11.4 11.4V18H13.2V11.4Z",fillRule:"evenodd"}],["path","M15.8 10.6H17.2A3.2 3.2 0 0 1 17.2 17H15.8V15H17.2A1.2 1.2 0 0 0 17.2 12.6H15.8Z"]], '0 0 24 24')
+const Cake = fillGlyph('XioxCake', [["path","M7.4 3.6Q8.5 5 8.4 6.2V8.2H6.4V6.2Q6.3 5 7.4 3.6ZM12 3.6Q13.1 5 13 6.2V8.2H11V6.2Q10.9 5 12 3.6ZM16.6 3.6Q17.7 5 17.6 6.2V8.2H15.6V6.2Q15.5 5 16.6 3.6Z"],["path","M5.6 9.8H18.4Q20.2 9.8 20.2 11.6V13.4Q18.1 15.4 16.1 13.4Q14 11.4 12 13.4Q10 15.4 7.9 13.4Q5.8 11.4 3.8 13.4V11.6Q3.8 9.8 5.6 9.8Z"],["path","M3.8 15.3Q5.8 13.3 7.9 15.3Q10 17.3 12 15.3Q14 13.3 16.1 15.3Q18.1 17.3 20.2 15.3V20.2H3.8Z"]], '0 0 24 24')
+const Carrot = fillGlyph('XioxCarrot', [["path","M9.9 8.2C12.3 5.8 18.2 11.7 15.8 14.1L11.2 16.2L9.3 14.4L8.1 15.6L9.5 16.9L4.5 19.5L8.5 12.4L10.2 14.1L11.4 12.9L9.2 10.7Z"],["path","M15 7.1L15.5 3.4L17.5 4.2L16.2 7.5ZM16.5 7.8L19.8 6.5L20.6 8.5L16.9 9Z"]], '0 0 24 24')
+const Sprout = fillGlyph('XioxSprout', [["path","M10.9 10.8H13.1V18.2H17.4V20.4H6.6V18.2H10.9Z"],["path","M11.2 14.2C6.8 14.4 3.6 11.6 3.6 7.4C7.6 7.4 11 9.8 11.2 14.2ZM12.8 12C12.8 7 16.2 4.2 20.4 4.2C20.4 8.8 17.4 12 12.8 12Z"]], '0 0 24 24')
+const Leaf = fillGlyph('XioxLeaf', [["path",{d:"M19.1 4.9C20.3 12.4 14.1 19.2 8.5 17L5.6 20L4 18.4L7 15.5C4.8 9.9 11.6 3.7 19.1 4.9ZM14.9 7.8L16.2 9.1L10.4 14.9L9.1 13.6Z",fillRule:"evenodd"}]], '0 0 24 24')
+const PineTree = fillGlyph('XioxPineTree', [["path","M12 3.4L17.2 9H14.6L18.8 13.4H16.2L20.4 17.6H13.6V20.4H10.4V17.6H3.6L7.8 13.4H5.2L9.4 9H6.8Z"]], '0 0 24 24')
+const Snowflake = fillGlyph('XioxSnowflake', [["path","M10.9 3.3L13.1 3.3L13.1 20.7L10.9 20.7ZM19 6.7L20.1 8.6L5 17.3L3.9 15.4ZM20.1 15.4L19 17.3L3.9 8.6L5 6.7Z"],["path","M12 7.6L9.6 5.8L10.6 4.4L12 5.5L13.4 4.4L14.4 5.8ZM15.8 9.8L16.2 6.8L17.9 7L17.6 8.8L19.3 9.4L18.6 11ZM15.8 14.2L18.6 13L19.3 14.6L17.6 15.2L17.9 17L16.2 17.2ZM12 16.4L14.4 18.2L13.4 19.6L12 18.5L10.6 19.6L9.6 18.2ZM8.2 14.2L7.8 17.2L6.1 17L6.4 15.3L4.7 14.6L5.4 13ZM8.2 9.8L5.4 11L4.7 9.4L6.4 8.8L6.1 7L7.8 6.8Z"]], '0 0 24 24')
+const Flame = fillGlyph('XioxFlame', [["path",{d:"M12.6 3.4C15.5 6.2 18.6 9.6 18.6 13.8A6.6 6.6 0 0 1 5.4 13.8C5.4 11.2 6.6 8.8 8.6 7C8.4 8.6 9.2 9.6 10.2 9.8C9.6 7.4 10.8 5.2 12.6 3.4ZM12 11C10.5 12.8 9.6 14.2 9.6 15.6A2.4 2.4 0 0 0 14.4 15.6C14.4 14.2 13.5 12.8 12 11Z",fillRule:"evenodd"}]], '0 0 24 24')
+const Droplet = fillGlyph('XioxDroplet', [["path",{d:"M12 3.4C15.4 7.8 18.2 11.2 18.2 14.4A6.2 6.2 0 1 1 5.8 14.4C5.8 11.2 8.6 7.8 12 3.4ZM8.2 14.8A4 4 0 0 0 11.2 18.3L11.6 16.5A2.2 2.2 0 0 1 10 14.6Z",fillRule:"evenodd"}]], '0 0 24 24')
+const Bird = fillGlyph('XioxBird', [["path",{d:"M14.8 4.8C16.8 4.8 18.2 6.2 18.4 7.6L20.8 8.6L18.4 9.8C18.2 13.6 15.8 16.8 11.8 16.8C9.8 16.8 8 16.2 6.6 15.2L3.4 16.6L5.4 12.6C6.4 10.4 8.6 9.2 11.4 9.2C11.4 6.6 12.8 4.8 14.8 4.8ZM16.4 7.8A1 1 0 1 0 14.4 7.8A1 1 0 1 0 16.4 7.8ZM8.4 12.8Q11.4 11.2 14.4 12.8L13.6 14.4Q11.2 13.2 9.2 14.4Z",fillRule:"evenodd"}],["path","M9.8 16.2H11.8V20H9.8ZM13.6 16H15.6V20H13.6Z"]], '0 0 24 24')
+const Fish = fillGlyph('XioxFish', [["path",{d:"M20.6 12C18.6 7.6 15.2 5.6 11.8 6.4C9.8 6.8 8.4 8.2 7.4 10L3.4 7.2L5.4 12L3.4 16.8L7.4 14C8.4 15.8 9.8 17.2 11.8 17.6C15.2 18.4 18.6 16.4 20.6 12ZM17.5 10.6A1.1 1.1 0 1 0 15.3 10.6A1.1 1.1 0 1 0 17.5 10.6ZM13.6 9.2A4.2 4.2 0 0 0 13.6 14.8L12 15.6A5.8 5.8 0 0 1 12 8.4Z",fillRule:"evenodd"}]], '0 0 24 24')
+const Music = fillGlyph('XioxMusic', [["path","M7.4 5.6L19.8 3.8V15.6H17.4V7.4L9.8 8.5V17.4H7.4Z"],["circle",{cx:6.8,cy:17.4,r:3}],["circle",{cx:16.8,cy:15.6,r:3}]], '0 0 24 24')
+const Gamepad = fillGlyph('XioxGamepad', [["path",{d:"M6.4 6.2H17.6Q19.8 6.2 20.2 8.6L20.8 15.2Q21 18.2 18.4 18.2Q16.8 18.2 15.8 16.4L14.8 14.6H9.2L8.2 16.4Q7.2 18.2 5.6 18.2Q3 18.2 3.2 15.2L3.8 8.6Q4.2 6.2 6.4 6.2ZM7.4 8.2H9V9.8H10.6V11.4H9V13H7.4V11.4H5.8V9.8H7.4ZM18.1 9.2A1.1 1.1 0 1 0 15.9 9.2A1.1 1.1 0 1 0 18.1 9.2ZM15.1 12.2A1.1 1.1 0 1 0 12.9 12.2A1.1 1.1 0 1 0 15.1 12.2Z",fillRule:"evenodd"}]], '0 0 24 24')
+const PenTool = fillGlyph('XioxPenTool', [["path",{d:"M12 3.4L19 11.4L16.4 15.8H7.6L5 11.4ZM11.2 6.6H12.8V10.2A1.8 1.8 0 1 1 11.2 10.2Z",fillRule:"evenodd"}],["path","M6.6 17.6H17.4V20.4H6.6Z"]], '0 0 24 24')
+const Headphones = fillGlyph('XioxHeadphones', [["path","M3.6 12.6A8.4 8.4 0 0 1 20.4 12.6V18Q20.4 19.8 18.6 19.8H17Q15.4 19.8 15.4 18V14Q15.4 12.2 17 12.2H18A6 6 0 0 0 6 12.2H7Q8.6 12.2 8.6 14V18Q8.6 19.8 7 19.8H5.4Q3.6 19.8 3.6 18Z"]], '0 0 24 24')
+const Guitar = fillGlyph('XioxGuitar', [["path",{d:"M18.1 3.4L20.6 5.9L18.5 8L17.6 8L14.5 11.1C16.4 13.3 14.1 15.8 11.9 15C13.4 17.9 9 22 5.5 18.5C2 15 6.1 10.6 9 12.1C8.2 9.9 10.7 7.6 12.9 9.5L16 6.4L16 5.5ZM11.7 14A1.7 1.7 0 1 0 8.3 14A1.7 1.7 0 1 0 11.7 14Z",fillRule:"evenodd"}]], '0 0 24 24')
+const Tv = fillGlyph('XioxTv', [["path","M6.8 5L8.4 3.6L12 7.2L15.6 3.6L17.2 5L13.8 8H10.2Z"],["path",{d:"M5.2 8H18.8Q20.6 8 20.6 9.8V16.4Q20.6 18.2 18.8 18.2H17.2V20.4H15V18.2H9V20.4H6.8V18.2H5.2Q3.4 18.2 3.4 16.4V9.8Q3.4 8 5.2 8ZM5.8 10.2V16H18.2V10.2Z",fillRule:"evenodd"}]], '0 0 24 24')
+const PartyPopper = fillGlyph('XioxPartyPopper', [["path","M3.8 20.2L6.8 14.3L9.7 17.2ZM7.7 12.5L9.8 8.4L15.6 14.2L11.5 16.3Z"],["path","M10.8 4H13.6V6.8H10.8ZM15.6 9.2L19.4 8.2L20.2 10.8L16.4 11.8Z"],["circle",{cx:18.2,cy:5.4,r:1.7}]], '0 0 24 24')
+const Puzzle = fillGlyph('XioxPuzzle', [["path","M5.6 7.8H9A2 2 0 1 1 11.4 7.8H14.8Q16.2 7.8 16.2 9.2V12.6A2 2 0 1 1 16.2 15V18.4Q16.2 19.8 14.8 19.8H11.4A2 2 0 1 0 9 19.8H5.6Q4.2 19.8 4.2 18.4V15A2 2 0 1 0 4.2 12.6V9.2Q4.2 7.8 5.6 7.8Z"]], '0 0 24 24')
+const Hammer = fillGlyph('XioxHammer', [["path","M9.7 4.4L13.6 3.4L17.9 7.8L18.8 7.8L20.6 9.6L16.5 13.7L14.7 11.9L14.7 11L12.3 8.6L12.6 6.3L10.3 5.8Z"],["path","M11.6 10.2L13.8 12.4L6.8 19.5A1.6 1.6 0 0 1 4.5 17.2Z"]], '0 0 24 24')
+const Wrench = fillGlyph('XioxWrench', [["path","M17.4 4L13.8 7.6L16.4 10.2L20 6.6A4.5 4.5 0 0 1 14.2 12.4L7.3 19.2A1.8 1.8 0 0 1 4.8 16.7L11.6 9.8A4.5 4.5 0 0 1 17.4 4Z"]], '0 0 24 24')
+const Paintbrush = fillGlyph('XioxPaintbrush', [["path","M18.4 4.3A0.9 0.9 0 0 1 19.7 5.6L14.3 12.4L11.6 9.7Z"],["path","M10.4 10.7L13.3 13.6L11.6 15.3L8.7 12.4Z"],["path","M7.6 13.6L10.4 16.4C9 19.2 6.2 19.8 3.7 18.6C5.4 17.5 4.9 15.1 7.6 13.6Z"]], '0 0 24 24')
+const Shirt = fillGlyph('XioxShirt', [["path","M9 4.4Q12 7.8 15 4.4L20.8 7.6L19 11.8L17 10.8V19.8H7V10.8L5 11.8L3.2 7.6Z"]], '0 0 24 24')
+const Scissors = fillGlyph('XioxScissors', [["path",{d:"M9.8 7.4A3.2 3.2 0 1 0 3.4 7.4A3.2 3.2 0 1 0 9.8 7.4ZM8 7.4A1.4 1.4 0 1 0 5.2 7.4A1.4 1.4 0 1 0 8 7.4Z",fillRule:"evenodd"}],["path",{d:"M9.8 16.6A3.2 3.2 0 1 0 3.4 16.6A3.2 3.2 0 1 0 9.8 16.6ZM8 16.6A1.4 1.4 0 1 0 5.2 16.6A1.4 1.4 0 1 0 8 16.6Z",fillRule:"evenodd"}],["path",{d:"M9 7.6L12.4 10.2L19.6 5.2L20.6 7.4L14.8 12L20.6 16.6L19.6 18.8L12.4 13.8L9 16.4L7.8 14.4L10.4 12L7.8 9.6ZM13.6 12A1 1 0 1 0 11.6 12A1 1 0 1 0 13.6 12Z",fillRule:"evenodd"}]], '0 0 24 24')
 
 const ICONS: Readonly<Record<IconName, Glyph>> = {
   all: All,
@@ -340,6 +414,82 @@ const ICONS: Readonly<Record<IconName, Glyph>> = {
   timeline: Timeline,
   flag: Flag,
   comment: Comment,
+  calendarDays: CalendarDays,
+  sunrise: Sunrise,
+  calendarRange: CalendarRange,
+  alarm: Alarm,
+  snooze: Snooze,
+  checkCircle: CheckCircle,
+  stickyNote: StickyNote,
+  timer: Timer,
+  listPlus: ListPlus,
+  repeat: Repeat,
+  chevronUp: ChevronUp,
+  clipboardList: ClipboardList,
+  sofa: Sofa,
+  bath: Bath,
+  lamp: Lamp,
+  baby: Baby,
+  pawPrint: PawPrint,
+  cat: Cat,
+  dog: Dog,
+  briefcase: Briefcase,
+  building: Building,
+  graduationCap: GraduationCap,
+  library: Library,
+  notebook: Notebook,
+  laptop: Laptop,
+  fileText: FileText,
+  rocket: Rocket,
+  plane: Plane,
+  map: Map,
+  compass: Compass,
+  tent: Tent,
+  luggage: Luggage,
+  train: Train,
+  ship: Ship,
+  car: Car,
+  bike: Bike,
+  mountain: Mountain,
+  palmTree: PalmTree,
+  heartPulse: HeartPulse,
+  stethoscope: Stethoscope,
+  apple: Apple,
+  activity: Activity,
+  footprints: Footprints,
+  waves: Waves,
+  smile: Smile,
+  banknote: Banknote,
+  shoppingBag: ShoppingBag,
+  gift: Gift,
+  coffee: Coffee,
+  cookingPot: CookingPot,
+  pizza: Pizza,
+  wine: Wine,
+  beer: Beer,
+  cake: Cake,
+  carrot: Carrot,
+  sprout: Sprout,
+  leaf: Leaf,
+  pineTree: PineTree,
+  snowflake: Snowflake,
+  flame: Flame,
+  droplet: Droplet,
+  bird: Bird,
+  fish: Fish,
+  music: Music,
+  gamepad: Gamepad,
+  penTool: PenTool,
+  headphones: Headphones,
+  guitar: Guitar,
+  tv: Tv,
+  partyPopper: PartyPopper,
+  puzzle: Puzzle,
+  hammer: Hammer,
+  wrench: Wrench,
+  paintbrush: Paintbrush,
+  shirt: Shirt,
+  scissors: Scissors,
 }
 
 const CHROME: Readonly<Record<ChromeGlyphName, Glyph>> = {

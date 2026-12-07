@@ -9,7 +9,7 @@ Default icon pack of `@acaprino/sigrid`. Sigrid's ultra-clean architectural edit
 | **Pack ID / Label** | `neotokyo` · `Neo-Tokyo` |
 | **Entry & Export** | `import { NEOTOKYO_ICONS } from '@acaprino/sigrid'` *(built-in default; no `IconProvider` required; also re-exported from `@acaprino/sigrid/icons-neotokyo`)* |
 | **Source Module** | [`src/internal/NeoTokyoIcons/index.tsx`](../../src/internal/NeoTokyoIcons/index.tsx) · [`src/icons-neotokyo.ts`](../../src/icons-neotokyo.ts) |
-| **Provenance & Licence** | Original Sigrid artwork (`170` unique drawings covering `163` `IconName` + `18` `ChromeGlyphName`; zero third-party assets) |
+| **Provenance & Licence** | Original Sigrid artwork (`244` unique drawings covering `239` `IconName` + `18` `ChromeGlyphName`; zero third-party assets) |
 | **Rendering Model** | Pure slender outline stroke (`fill="none"`, `stroke="currentColor"`); tiny pinhole/status dots (`r ≤ 0.9`) permitted with `fill="currentColor"` |
 | **Canvas & Safe Area** | `viewBox="0 0 24 24"` · live drawing area strictly inside `3..21` (primary body `4..20` for generous editorial air) |
 | **Stroke Weight** | Native `1.3` (`stroke: 1.3` fallback); inherits `--font-icon-stroke` (`1.5` default) with `non-scaling-stroke` inside Sigrid `theme.css` |

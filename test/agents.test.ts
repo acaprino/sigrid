@@ -14,6 +14,8 @@ test('the published agent catalogue matches the source and finds icons by meanin
     lampadina: 'lightbulb', 'freccia a sinistra': 'moveLeft', 'a place to sleep': 'bed',
     'icona per archiviare un documento': 'archive',
     salva: 'save', fornitore: 'delivery', 'in calo': 'trendDown', 'zoom avanti': 'zoomIn', 'ospite verificato': 'verifiedUser', 'barre continue': 'timeline', priorità: 'flag', commento: 'comment',
+    upcoming: 'calendarDays', alba: 'sunrise', 'prossima settimana': 'calendarRange', sveglia: 'alarm', rimanda: 'snooze', fatto: 'checkCircle', 'nota adesiva': 'stickyNote', pomodoro: 'timer', 'nuovo progetto': 'listPlus', ricorrenza: 'repeat', comprimi: 'chevronUp', progetto: 'clipboardList',
+    divano: 'sofa', gatto: 'cat', cane: 'dog', razzo: 'rocket', chitarra: 'guitar', martello: 'hammer', forbici: 'scissors', tenda: 'tent', pizza: 'pizza', caffè: 'coffee',
   }
   for (const [query, name] of Object.entries(meanings)) {
     const result = search(query)

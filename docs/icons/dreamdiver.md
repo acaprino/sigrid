@@ -9,7 +9,7 @@ Sigrid's flagship cyber-editorial original icon pack. Swiss-Japanese industrial 
 | **Pack ID / Label** | `dreamdiver` · `Dreamdiver` |
 | **Entry & Export** | `import { DREAMDIVER_ICONS } from '@acaprino/sigrid/icons-dreamdiver'` |
 | **Source Module** | [`src/internal/DreamdiverIcons/index.tsx`](../../src/internal/DreamdiverIcons/index.tsx) · [`src/icons-dreamdiver.ts`](../../src/icons-dreamdiver.ts) |
-| **Provenance & Licence** | Original Sigrid artwork (`170` unique drawings covering `163` `IconName` + `18` `ChromeGlyphName`; zero third-party assets) |
+| **Provenance & Licence** | Original Sigrid artwork (`244` unique drawings covering `239` `IconName` + `18` `ChromeGlyphName`; zero third-party assets) |
 | **Rendering Model** | Sharp outline stroke (`fill="none"`) + **0 or 1** solid geometric focal element (`fill="currentColor"`, `stroke="none"`) |
 | **Canvas & Safe Area** | `viewBox="0 0 24 24"` · live drawing area strictly inside `2.5..21.5` (primary body `3.5..20.5`) |
 | **Stroke Weight** | Native `1.4` (`stroke: 1.4` fallback); inherits `--font-icon-stroke` (`1.5` default) with `non-scaling-stroke` inside Sigrid `theme.css` |
