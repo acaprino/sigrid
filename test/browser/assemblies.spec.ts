@@ -214,3 +214,35 @@ test('a column that grows keeps its width on a wide screen, and what the keyboar
   await expect(table.getByRole('button', { name: 'Sort by Name' })).toBeFocused()
   expect(await box.evaluate((el) => el.scrollLeft)).toBe(scrolled)
 })
+
+test('LinesComposer keeps its commands inside its border in narrow gallery cards and narrow desktop views', async ({ page }) => {
+  const fits = (locator: ReturnType<typeof page.locator>) =>
+    locator.evaluate((node) => {
+      const box = node.getBoundingClientRect()
+      const overflow = [...node.querySelectorAll('button')]
+        .filter((button) => {
+          const rect = button.getBoundingClientRect()
+          return rect.left < box.left - 0.5 || rect.right > box.right + 0.5
+        })
+        .map((button) => button.textContent?.trim())
+      return { overflow, scrollOverflow: node.scrollWidth - node.clientWidth }
+    })
+
+  // Gallery preview card on desktop (fine pointer, ~330px stage): key hints hide and buttons stay inside the frame.
+  await page.goto('/?view=assemblies')
+  const preview = page.locator('[data-demo-preview="lines-composer"] [data-slot="lines-composer"]')
+  await expect(preview).toBeVisible()
+  await expect.poll(() => fits(preview)).toEqual({ overflow: [], scrollOverflow: 0 })
+
+  // Detail view at wide desktop: key hints stay visible and buttons fit.
+  await page.goto('/?view=assemblies#lines-composer')
+  const detail = page.locator('#lines-composer [data-slot="lines-composer"]').first()
+  await expect(detail).toBeVisible()
+  await expect(detail.locator('[data-slot="kbd"]').first()).toBeVisible()
+  await expect.poll(() => fits(detail)).toEqual({ overflow: [], scrollOverflow: 0 })
+
+  // Detail view at 390px desktop (fine pointer): key hints hide and buttons stay inside the frame.
+  await page.setViewportSize({ width: 390, height: 900 })
+  await expect(detail.locator('[data-slot="kbd"]').first()).toBeHidden()
+  await expect.poll(() => fits(detail)).toEqual({ overflow: [], scrollOverflow: 0 })
+})
