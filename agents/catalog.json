@@ -21733,7 +21733,7 @@
     },
     {
      "file": "src/assemblies/CodeView.tsx",
-     "about": "A view for code, read-only or editable: CodeMirror 6 (`@codemirror/*` and `@lezer/highlight`: npm dependencies,\npinned, see THIRD_PARTY.md) in the toolkit's colours. The editing, the highlighting and the search are CodeMirror's;\nthe colours are made from the tokens as they resolve in the page and made again when the page's look changes\n(`code-theme.ts`), and the font is `--font-mono`. It has its own entry of the package (`./code`): an app that shows no\ncode does not load CodeMirror, and a language is loaded when a file of it is shown (`code-languages.ts`).\n- The text is the app's: `value` in, `onChange` out at every change the person makes. A `value` that is not the one\n  last given back (another file opened, a visual edit) replaces the text and is not a step of the undo.\n- Each file keeps its own state (the undo steps, the selection) while the view lives: `docId` names the file, and\n  going back to it brings its state back. `ref.forget(docId)` lets one go.\n- The language comes from `fileName` (`src/main.rs`) or is said by `language`; `extensions` carries what the toolkit\n  does not know (another language, a key) into the editor. Prose (Markdown, text with no language) wraps; code\n  scrolls; `wrap` says otherwise.\n- Tab moves the focus on, as on every page, so the keyboard is never trapped in the text; `tabIndents` makes Tab indent.\n- Read-only is a view the person can still select and search in (Ctrl F), and says so to screen readers.",
+     "about": "A view for code, read-only or editable: CodeMirror 6 (`@codemirror/*` and `@lezer/highlight`: npm dependencies,\npinned, see THIRD_PARTY.md) in the toolkit's colours. The editing, the highlighting and the search are CodeMirror's;\nthe colours are made from the tokens as they resolve in the page and made again when the page's look changes\n(`code-theme.ts`), and the font is `--font-mono`. It has its own entry of the package (`./code`): an app that shows no\ncode does not load CodeMirror, and a language is loaded when a file of it is shown (`code-languages.ts`).\n- The text is the app's: `value` in, `onChange` out at every change the person makes. A `value` that is not the one\n  last given back (another file opened, a visual edit) replaces the text and is not a step of the undo.\n- Each file keeps its own state (the undo steps, the selection) while the view lives: `docId` names the file, and\n  going back to it brings its state back. `ref.forget(docId)` lets one go.\n- The language comes from `fileName` (`src/main.rs`) or is said by `language`; `extensions` carries what the toolkit\n  does not know (another language, a key) into the editor. Prose (Markdown, text with no language) wraps; code\n  scrolls; `wrap` says otherwise.\n- The box is as tall as its place says (`className`), or with `fill` as tall as the region that holds it, as\n  `GraphCanvas fill` is: an app writes no class for it.\n- Tab moves the focus on, as on every page, so the keyboard is never trapped in the text; `tabIndents` makes Tab indent.\n- Read-only is a view the person can still select and search in (Ctrl F), and says so to screen readers.",
      "components": [
       {
        "name": "CodeView",
@@ -21812,6 +21812,11 @@
          "name": "autoFocus",
          "type": "boolean",
          "doc": "Takes the keyboard when it is drawn."
+        },
+        {
+         "name": "fill",
+         "type": "boolean",
+         "doc": "As tall as the region that holds it, which gives it its height (a pane, the body of a `Page fit`, a `Column fill`): it takes what the parts beside it leave, and the text scrolls inside it. Absent: the height is the box's own (`className`), or the whole text's."
         },
         {
          "name": "className",
