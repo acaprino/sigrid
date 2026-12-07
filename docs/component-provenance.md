@@ -53,9 +53,24 @@ The [React glyph module](../src/internal/SigridIcons/index.tsx) uses these 115 u
 
 ### Optional icon packs provenance
 
-Five optional subpath entries supply shadcn-aligned icon packs for `IconProvider` with zero runtime dependencies and
-zero bundle cost for apps staying on `SIGRID_ICONS`. Each pack maps all 163 semantic `IconName` meanings and all 18
-`ChromeGlyphName` drawings verbatim from its pinned upstream package:
+Nine optional subpath entries supply icon packs for `IconProvider` with zero runtime dependencies and zero bundle cost
+for apps staying on `SIGRID_ICONS`. Each pack maps all 163 semantic `IconName` meanings and all 18 `ChromeGlyphName`
+drawings. Technical specification sheets and authoring guidelines for every pack live in
+[docs/icons/README.md](icons/README.md).
+
+#### Sigrid original packs
+
+Four packs are original Sigrid artwork created specifically for the toolkit (170 original 24px vector drawings each,
+with no third-party assets or licences):
+
+- [`@acaprino/sigrid/icons-oni`](../src/icons-oni.ts) (`ONI_ICONS`, Oni / Bungie) — geometric stencil-tech drawings with sharp `butt`/`miter` edges (`data-glyph-sharp`) and solid focal cores (`stroke="none"`).
+- [`@acaprino/sigrid/icons-neotokyo`](../src/icons-neotokyo.ts) (`NEOTOKYO_ICONS`, Neo-Tokyo) — architectural chamfered outline drawings with rounded stroke terminals.
+- [`@acaprino/sigrid/icons-section9`](../src/icons-section9.ts) (`SECTION9_ICONS`, Section 9) — technical HUD reticle and bracket drawings with sharp `butt`/`miter` edges (`data-glyph-sharp`).
+- [`@acaprino/sigrid/icons-intaglio`](../src/icons-intaglio.ts) (`INTAGLIO_ICONS`, Intaglio) — quiet editorial solid silhouettes carved with `evenodd` negative-space incisions.
+
+#### Shadcn-aligned upstream packs
+
+Five packs extract geometry verbatim from their pinned upstream packages:
 
 - [`@acaprino/sigrid/icons-lucide`](../src/icons-lucide.ts) (`LUCIDE_ICONS`) — 163 drawings from `lucide-static` 1.88.0 (ISC + Feather MIT).
 - [`@acaprino/sigrid/icons-tabler`](../src/icons-tabler.ts) (`TABLER_ICONS`) — 164 drawings from `@tabler/icons` 3.55.0 (MIT).

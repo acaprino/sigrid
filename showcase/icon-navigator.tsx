@@ -3,9 +3,13 @@ import { useState } from 'react'
 import { createIconIndex, searchIcons, type IconSearchEntry } from '../bin/icon-search.mjs'
 import { IconProvider, SIGRID_ICONS, type IconPack } from '../src/index'
 import { HUGEICONS } from '../src/icons-hugeicons'
+import { INTAGLIO_ICONS } from '../src/icons-intaglio'
 import { LUCIDE_ICONS } from '../src/icons-lucide'
+import { NEOTOKYO_ICONS } from '../src/icons-neotokyo'
+import { ONI_ICONS } from '../src/icons-oni'
 import { PHOSPHOR_ICONS } from '../src/icons-phosphor'
 import { REMIX_ICONS } from '../src/icons-remix'
+import { SECTION9_ICONS } from '../src/icons-section9'
 import { TABLER_ICONS } from '../src/icons-tabler'
 import { CopyButton, Empty, SearchField } from '../src/components'
 import {
@@ -15,6 +19,10 @@ import {
 
 const PACKS: Readonly<Record<string, { pack: IconPack; entry: string; symbol: string }>> = {
   sigrid: { pack: SIGRID_ICONS, entry: '@acaprino/sigrid', symbol: 'SIGRID_ICONS' },
+  oni: { pack: ONI_ICONS, entry: '@acaprino/sigrid/icons-oni', symbol: 'ONI_ICONS' },
+  neotokyo: { pack: NEOTOKYO_ICONS, entry: '@acaprino/sigrid/icons-neotokyo', symbol: 'NEOTOKYO_ICONS' },
+  section9: { pack: SECTION9_ICONS, entry: '@acaprino/sigrid/icons-section9', symbol: 'SECTION9_ICONS' },
+  intaglio: { pack: INTAGLIO_ICONS, entry: '@acaprino/sigrid/icons-intaglio', symbol: 'INTAGLIO_ICONS' },
   lucide: { pack: LUCIDE_ICONS, entry: '@acaprino/sigrid/icons-lucide', symbol: 'LUCIDE_ICONS' },
   tabler: { pack: TABLER_ICONS, entry: '@acaprino/sigrid/icons-tabler', symbol: 'TABLER_ICONS' },
   phosphor: { pack: PHOSPHOR_ICONS, entry: '@acaprino/sigrid/icons-phosphor', symbol: 'PHOSPHOR_ICONS' },

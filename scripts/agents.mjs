@@ -38,6 +38,10 @@ const ENTRIES = [
   ['@acaprino/sigrid/icons-phosphor', 'src/icons-phosphor.ts'],
   ['@acaprino/sigrid/icons-hugeicons', 'src/icons-hugeicons.ts'],
   ['@acaprino/sigrid/icons-remix', 'src/icons-remix.ts'],
+  ['@acaprino/sigrid/icons-oni', 'src/icons-oni.ts'],
+  ['@acaprino/sigrid/icons-neotokyo', 'src/icons-neotokyo.ts'],
+  ['@acaprino/sigrid/icons-section9', 'src/icons-section9.ts'],
+  ['@acaprino/sigrid/icons-intaglio', 'src/icons-intaglio.ts'],
   // Its source is outside `src/`: the toolkit knows no shell (test/no-shell.test.ts).
   ['@acaprino/sigrid/tauri', 'tauri/index.ts'],
 ]
@@ -205,6 +209,10 @@ function catalog() {
     icons: iconNames(),
     iconPacks: [
       { id: 'sigrid', label: 'SigridIcons', import: '@acaprino/sigrid', export: 'SIGRID_ICONS', style: 'stroke', default: true },
+      { id: 'oni', label: 'Oni / Bungie', import: '@acaprino/sigrid/icons-oni', export: 'ONI_ICONS', style: 'stroke-sharp' },
+      { id: 'neotokyo', label: 'Neo-Tokyo', import: '@acaprino/sigrid/icons-neotokyo', export: 'NEOTOKYO_ICONS', style: 'stroke' },
+      { id: 'section9', label: 'Section 9', import: '@acaprino/sigrid/icons-section9', export: 'SECTION9_ICONS', style: 'stroke-sharp' },
+      { id: 'intaglio', label: 'Intaglio', import: '@acaprino/sigrid/icons-intaglio', export: 'INTAGLIO_ICONS', style: 'fill' },
       { id: 'lucide', label: 'Lucide', import: '@acaprino/sigrid/icons-lucide', export: 'LUCIDE_ICONS', style: 'stroke' },
       { id: 'tabler', label: 'Tabler', import: '@acaprino/sigrid/icons-tabler', export: 'TABLER_ICONS', style: 'stroke' },
       { id: 'phosphor', label: 'Phosphor', import: '@acaprino/sigrid/icons-phosphor', export: 'PHOSPHOR_ICONS', style: 'fill' },

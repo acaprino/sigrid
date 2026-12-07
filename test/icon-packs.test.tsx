@@ -1,5 +1,6 @@
-// Multi-icon pack & theme-area contract: `SIGRID_ICONS` is the default; Lucide, Tabler, Phosphor, Hugeicons and Remix
-// Icon are optional packs selected at the app root via `IconProvider`. Every pack maps all 163 semantic `IconName`s and
+// Multi-icon pack & theme-area contract: `SIGRID_ICONS` is the default; four Sigrid originals (Oni / Bungie,
+// Neo-Tokyo, Section 9, Intaglio) and five shadcn-aligned sets (Lucide, Tabler, Phosphor, Hugeicons, Remix Icon)
+// are optional packs selected at the app root via `IconProvider`. Every pack maps all 163 semantic `IconName`s and
 // 18 internal chrome glyphs, preserves `data-glyph` touch/stroke markers and `Button` optical padding (`isGlyph`), and
 // shares the 11-area theme taxonomy and bilingual semantic search (`bin/icon-search.mjs`, `bin/sigrid-catalog.mjs`).
 import { spawnSync } from 'node:child_process'
@@ -8,9 +9,13 @@ import { describe, expect, test } from 'vitest'
 import { createIconIndex, searchIcons } from '../bin/icon-search.mjs'
 import { CHROME_GLYPH_NAMES, IconProvider, SIGRID_ICONS, kindIcon, useIconPack, type IconPack } from '../src/index'
 import { HUGEICONS } from '../src/icons-hugeicons'
+import { INTAGLIO_ICONS } from '../src/icons-intaglio'
 import { LUCIDE_ICONS } from '../src/icons-lucide'
+import { NEOTOKYO_ICONS } from '../src/icons-neotokyo'
+import { ONI_ICONS } from '../src/icons-oni'
 import { PHOSPHOR_ICONS } from '../src/icons-phosphor'
 import { REMIX_ICONS } from '../src/icons-remix'
+import { SECTION9_ICONS } from '../src/icons-section9'
 import { TABLER_ICONS } from '../src/icons-tabler'
 import { isGlyph } from '../src/internal/glyph'
 import {
@@ -20,8 +25,12 @@ import {
 import { SearchField } from '../src/components'
 import { root, settle } from './helpers'
 
-const ALL_PACKS: readonly { pack: IconPack; glyphAttr: string }[] = [
+const ALL_PACKS: readonly { pack: IconPack; glyphAttr: string; sharp?: boolean }[] = [
   { pack: SIGRID_ICONS, glyphAttr: 'data-glyph=""' },
+  { pack: ONI_ICONS, glyphAttr: 'data-glyph=""', sharp: true },
+  { pack: NEOTOKYO_ICONS, glyphAttr: 'data-glyph=""' },
+  { pack: SECTION9_ICONS, glyphAttr: 'data-glyph=""', sharp: true },
+  { pack: INTAGLIO_ICONS, glyphAttr: 'data-glyph="fill"' },
   { pack: LUCIDE_ICONS, glyphAttr: 'data-glyph=""' },
   { pack: TABLER_ICONS, glyphAttr: 'data-glyph=""' },
   { pack: HUGEICONS, glyphAttr: 'data-glyph=""' },
@@ -40,7 +49,7 @@ function FileKindSample() {
 }
 
 describe('icon packs, IconProvider and theme-area semantic search', () => {
-  test('all six official packs map every semantic icon and chrome glyph, switch Icon and preserve Button optical padding', () => {
+  test('all ten official packs map every semantic icon and chrome glyph, switch Icon and preserve Button optical padding', () => {
     for (const { pack } of ALL_PACKS) {
       expect(Object.keys(pack.icons).sort()).toEqual([...ICON_NAMES].sort())
       expect(Object.keys(pack.chrome).sort()).toEqual([...CHROME_GLYPH_NAMES].sort())
@@ -68,7 +77,7 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
     expect(screen.getByRole('button', { name: 'Fallback' }).innerHTML).toContain('data-icon-empty=""')
 
     const rendered = new Set<string>([defaultBtn.innerHTML])
-    for (const { pack, glyphAttr } of ALL_PACKS.slice(1)) {
+    for (const { pack, glyphAttr, sharp } of ALL_PACKS.slice(1)) {
       rerender(
         <IconProvider pack={pack}>
           <PackBadge />
@@ -82,6 +91,8 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
       const btn = screen.getByRole('button', { name: 'Settings' })
       expect(btn.getAttribute('data-icon-side')).toBe('start')
       expect(btn.innerHTML, pack.id).toContain(glyphAttr)
+      if (sharp) expect(btn.innerHTML, pack.id).toContain('data-glyph-sharp=""')
+      if (pack.id === 'oni') expect(btn.innerHTML, 'oni solid core').toContain('stroke="none"')
       rendered.add(btn.innerHTML)
     }
     // Every official pack renders its own distinct drawing for `settings`.
@@ -170,7 +181,9 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
     const runCatalog = (args: string[]) => spawnSync(process.execPath, [`${root}bin/sigrid-catalog.mjs`, ...args], { encoding: 'utf8' })
     const packsRes = runCatalog(['--packs', '--json'])
     expect(packsRes.status, packsRes.stderr).toBe(0)
-    expect(JSON.parse(packsRes.stdout).map((p: { id: string }) => p.id)).toEqual(['sigrid', 'lucide', 'tabler', 'phosphor', 'hugeicons', 'remix'])
+    expect(JSON.parse(packsRes.stdout).map((p: { id: string }) => p.id)).toEqual([
+      'sigrid', 'oni', 'neotokyo', 'section9', 'intaglio', 'lucide', 'tabler', 'phosphor', 'hugeicons', 'remix',
+    ])
 
     const catsRes = runCatalog(['--categories', '--json'])
     expect(catsRes.status, catsRes.stderr).toBe(0)

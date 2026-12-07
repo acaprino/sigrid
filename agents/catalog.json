@@ -176,6 +176,34 @@
    "default": true
   },
   {
+   "id": "oni",
+   "label": "Oni / Bungie",
+   "import": "@acaprino/sigrid/icons-oni",
+   "export": "ONI_ICONS",
+   "style": "stroke-sharp"
+  },
+  {
+   "id": "neotokyo",
+   "label": "Neo-Tokyo",
+   "import": "@acaprino/sigrid/icons-neotokyo",
+   "export": "NEOTOKYO_ICONS",
+   "style": "stroke"
+  },
+  {
+   "id": "section9",
+   "label": "Section 9",
+   "import": "@acaprino/sigrid/icons-section9",
+   "export": "SECTION9_ICONS",
+   "style": "stroke-sharp"
+  },
+  {
+   "id": "intaglio",
+   "label": "Intaglio",
+   "import": "@acaprino/sigrid/icons-intaglio",
+   "export": "INTAGLIO_ICONS",
+   "style": "fill"
+  },
+  {
    "id": "lucide",
    "label": "Lucide",
    "import": "@acaprino/sigrid/icons-lucide",
@@ -1202,7 +1230,7 @@
     },
     {
      "file": "src/internal/glyph.tsx",
-     "about": "Shared SVG glyph factory for Sigrid icon packs (`SigridIcons`, `Lucide`, `Tabler`, `Hugeicons`, `Phosphor`, `Remix`).\nOutline stroke glyphs draw on a 24x24 viewBox with `currentColor` stroke and read `--font-icon-stroke` / `--icon-stroke`\nvia `data-glyph=\"\"`. Filled-contour glyphs (Phosphor, Remix) render with `fill=\"currentColor\"` and `data-glyph=\"fill\"`\nso touch scaling applies without distorting contour shapes. Every glyph registers itself for `Button` optical padding (`isGlyph`).",
+     "about": "Shared SVG glyph factory for Sigrid icon packs (`SigridIcons`, shadcn packs, and Sigrid's custom packs).\nOutline stroke glyphs draw on a 24x24 viewBox with `currentColor` stroke and read `--font-icon-stroke` / `--icon-stroke`\nvia `data-glyph=\"\"`. Packs with crisp 45-degree geometry (`Oni`, `Section 9`) mark `data-glyph-sharp=\"\"` to preserve\n`butt`/`miter` joins. Filled-contour glyphs (`Phosphor`, `Remix`, `Intaglio`) render with `fill=\"currentColor\"` and\n`data-glyph=\"fill\"` so touch scaling applies without distorting contour shapes. Every glyph registers with `isGlyph`.",
      "also": [
       "Glyph",
       "GlyphProps"
@@ -22783,6 +22811,54 @@
      "about": "Remix Icon 4.9.1 line glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).\nSource: `remixicon` 4.9.1 (Remix Icon License v1.0, Copyright (c) 2017-2026 Remix Design; UI icon use only,\nnever as brand marks or standalone icon sales; see THIRD_PARTY.md and docs/component-provenance.md).\nImported only through `@acaprino/sigrid/icons-remix` so apps staying on `SIGRID_ICONS` pay zero bundle cost.",
      "also": [
       "REMIX_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icons-oni",
+   "files": [
+    {
+     "file": "src/internal/OniIcons/index.tsx",
+     "about": "Sigrid original icon pack inspired by Bungie Oni / TCTF cyber-editorial minimalism (1.4px miter strokes with one solid geometric focal core).\nOriginal Sigrid artwork (163 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-oni` so apps staying on `SIGRID_ICONS` pay zero bundle cost.",
+     "also": [
+      "ONI_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icons-neotokyo",
+   "files": [
+    {
+     "file": "src/internal/NeoTokyoIcons/index.tsx",
+     "about": "Sigrid original ultra-clean editorial icon pack (slender 1.3px strokes, restrained curves and subtle 45-degree chamfers).\nOriginal Sigrid artwork (163 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-neotokyo` so apps staying on `SIGRID_ICONS` pay zero bundle cost.",
+     "also": [
+      "NEOTOKYO_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icons-section9",
+   "files": [
+    {
+     "file": "src/internal/Section9Icons/index.tsx",
+     "about": "Sigrid original Ghost in the Shell / industrial HUD icon pack (uniform 1.5px miter strokes, 45-degree chamfers and functional breathing gaps).\nOriginal Sigrid artwork (163 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-section9` so apps staying on `SIGRID_ICONS` pay zero bundle cost.",
+     "also": [
+      "SECTION9_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icons-intaglio",
+   "files": [
+    {
+     "file": "src/internal/IntaglioIcons/index.tsx",
+     "about": "Sigrid original solid carved icon pack (filled silhouettes with crisp evenodd negative-space cutouts for high-contrast ADHD legibility).\nOriginal Sigrid artwork (163 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-intaglio` so apps staying on `SIGRID_ICONS` pay zero bundle cost.",
+     "also": [
+      "INTAGLIO_ICONS"
      ]
     }
    ]

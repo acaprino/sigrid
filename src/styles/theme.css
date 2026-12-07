@@ -928,6 +928,10 @@ svg[data-glyph=""] {
   stroke-linecap: var(--icon-cap, round);
   stroke-linejoin: var(--icon-join, round);
 }
+svg[data-glyph=""][data-glyph-sharp=""] {
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+}
 svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   vector-effect: non-scaling-stroke;
 }

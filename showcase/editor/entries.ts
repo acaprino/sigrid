@@ -31,6 +31,10 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
   '@acaprino/sigrid/icons-phosphor': ['PHOSPHOR_ICONS'],
   '@acaprino/sigrid/icons-hugeicons': ['HUGEICONS'],
   '@acaprino/sigrid/icons-remix': ['REMIX_ICONS'],
+  '@acaprino/sigrid/icons-oni': ['ONI_ICONS'],
+  '@acaprino/sigrid/icons-neotokyo': ['NEOTOKYO_ICONS'],
+  '@acaprino/sigrid/icons-section9': ['SECTION9_ICONS'],
+  '@acaprino/sigrid/icons-intaglio': ['INTAGLIO_ICONS'],
   '@acaprino/sigrid/primitives': [
     'Avatar', 'AvatarGroup', 'Badge', 'badgeVariants', 'Button', 'buttonVariants', 'Card', 'Cell', 'Checkbox', 'Cluster', 'Collapsible', 'ColorPicker',
     'Column', 'Count', 'DialogClose', 'DialogContent', 'DialogDescription', 'DialogFooter', 'DialogHeader',
