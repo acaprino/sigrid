@@ -58,10 +58,25 @@ function crossings(from: (file: string) => boolean, to: (file: string) => boolea
 
 /** The levels that draw, in their order: a folder of `src` and an entry of the package each. */
 const LEVELS = ['primitives', 'components', 'layout', 'assemblies'] as const
+/** Optional subpath entries mapped to the level folder they re-export from. */
+const SUBPATH_LEVELS: Readonly<Record<string, (typeof LEVELS)[number]>> = {
+  table: 'assemblies',
+  virtual: 'assemblies',
+  reorder: 'assemblies',
+  'avatar-picker': 'components',
+  'rich-text': 'assemblies',
+  graph: 'assemblies',
+  terminal: 'assemblies',
+  dock: 'assemblies',
+  code: 'assemblies',
+  chart: 'assemblies',
+}
+const NON_GROUND_ROOTS = new Set([...LEVELS, ...Object.keys(SUBPATH_LEVELS)].map((name) => `src/${name}.ts`))
+const isGroundRoot = (file: string) => /^src\/[^/]+\.tsx?$/.test(rel(file)) && !NON_GROUND_ROOTS.has(rel(file))
 
 describe('the layers of the source', () => {
-  test('the helpers below the levels (src/lib, src/internal) import nothing that draws', () => {
-    expect(crossings((f) => under('lib')(f) || under('internal')(f), (f) => LEVELS.some((level) => under(level)(f)))).toEqual([])
+  test('the helpers below the levels (src/lib, src/internal, root ground) import nothing that draws', () => {
+    expect(crossings((f) => under('lib')(f) || under('internal')(f) || isGroundRoot(f), (f) => LEVELS.some((level) => under(level)(f)))).toEqual([])
   })
 
   test.each(LEVELS.slice(0, -1).map((level, at) => [level, LEVELS.slice(at + 1)] as const))('%s imports from no level after it', (level, after) => {
@@ -70,13 +85,18 @@ describe('the layers of the source', () => {
 
   test('an entry exports only from its own level (the ground: from none of them)', () => {
     const wrong: string[] = []
-    for (const entry of ['index', ...LEVELS]) {
+    const expected: readonly (readonly [string, string | undefined])[] = [
+      ['index', undefined],
+      ...LEVELS.map((level) => [level, level] as const),
+      ...Object.entries(SUBPATH_LEVELS),
+    ]
+    for (const [entry, ownLevel] of expected) {
       const file = join(src, `${entry}.ts`)
       for (const { specifier } of importsOf(file)) {
         const imported = target(file, specifier)
         const level = imported === null ? undefined : LEVELS.find((name) => under(name)(imported))
         // The icons and the Markdown parts are files of the ground that a level's entry hands out.
-        if (level !== undefined && level !== entry) wrong.push(`${entry} → ${rel(imported!)}`)
+        if (level !== undefined && level !== ownLevel) wrong.push(`${entry} → ${rel(imported!)}`)
       }
     }
     expect(wrong).toEqual([])
