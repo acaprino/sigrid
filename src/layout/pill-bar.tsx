@@ -1,7 +1,7 @@
 // A floating row of pills at the foot of a narrow screen: two to four steps of one flow, with a solid pill under the
 // open step (sliding on the toolkit's spring when motion is on) and an optional round trailing action (such as a More
-// menu). Each item holds an icon, a short word and an optional rolling count; on very narrow screens the item icons
-// step aside so the labels never clip.
+// menu). Each item holds an icon, a short word and an optional rolling count; when space gets tight the items stack
+// their icon over the label inside the same pill height so icons stay visible and labels do not truncate.
 import * as React from "react"
 
 import { ShellBottomBarContext, ShellScrollContext } from "../internal/frame"
@@ -56,11 +56,51 @@ function PillBar({ "aria-label": label, items, value, onValueChange, onReselect,
   const motion = useMotion(animated)
   const scrollTop = React.useContext(ShellScrollContext)
   const inBottomBar = React.useContext(ShellBottomBarContext)
+  const navRef = React.useRef<HTMLElement>(null)
+  const trackRef = React.useRef<HTMLDivElement>(null)
   const id = React.useId()
 
+  React.useLayoutEffect(() => {
+    const nav = navRef.current
+    const track = trackRef.current
+    if (!nav || !track || typeof ResizeObserver === "undefined") return
+    let frame = 0
+    const measure = () => {
+      frame = 0
+      if (track.clientWidth === 0) return
+      // Test inline layout first; switch to icon-over-label stacking before any label truncates.
+      nav.removeAttribute("data-stacked")
+      let tight = track.scrollWidth > track.clientWidth + 0.5
+      if (!tight) {
+        for (const text of track.querySelectorAll<HTMLElement>('[data-slot="pill-bar-label"]')) {
+          if (text.scrollWidth > text.clientWidth + 0.5) {
+            tight = true
+            break
+          }
+        }
+      }
+      nav.toggleAttribute("data-stacked", tight)
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(measure)
+    }
+    const observer = new ResizeObserver(schedule)
+    observer.observe(nav)
+    observer.observe(track)
+    const mutations = new MutationObserver(schedule)
+    mutations.observe(track, { childList: true, subtree: true, characterData: true })
+    measure()
+    document.fonts?.ready.then(schedule).catch(() => {})
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      mutations.disconnect()
+    }
+  }, [])
+
   return (
-    <nav aria-label={label} data-slot="pill-bar" data-in-shell={inBottomBar || undefined} className={cn("pointer-events-none", inBottomBar ? "w-full" : "fixed inset-x-0 bottom-0 z-30", className)}>
-      <div data-slot="pill-bar-track" className="pointer-events-auto flex items-center gap-1 rounded-full bg-popover p-1 shadow-lg">
+    <nav ref={navRef} aria-label={label} data-slot="pill-bar" data-in-shell={inBottomBar || undefined} className={cn("pointer-events-none", inBottomBar ? "w-full" : "fixed inset-x-0 bottom-0 z-30", className)}>
+      <div ref={trackRef} data-slot="pill-bar-track" className="pointer-events-auto flex items-center gap-1 rounded-full bg-popover p-1 shadow-lg">
         {items.map((item) => {
           const active = item.value === value
           return (
@@ -86,10 +126,12 @@ function PillBar({ "aria-label": label, items, value, onValueChange, onReselect,
             >
               {active && motion ? <motion.Highlight id={id} className="absolute inset-0 -z-10 rounded-full bg-primary" /> : null}
               {item.icon}
-              <span className="truncate" title={typeof item.label === "string" ? item.label : undefined}>{item.label}</span>
-              {item.count ? (
-                <Count value={item.count} rolling animated={animated} className={cn("text-xs font-medium", active ? "text-primary-foreground" : "text-ink-mute")} />
-              ) : null}
+              <span data-slot="pill-bar-text" className="inline-flex max-w-full min-w-0 items-center justify-center gap-1">
+                <span data-slot="pill-bar-label" className="truncate" title={typeof item.label === "string" ? item.label : undefined}>{item.label}</span>
+                {item.count ? (
+                  <Count value={item.count} rolling animated={animated} className={cn("text-xs font-medium", active ? "text-primary-foreground" : "text-ink-mute")} />
+                ) : null}
+              </span>
             </button>
           )
         })}

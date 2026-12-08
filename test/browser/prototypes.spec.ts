@@ -8,6 +8,22 @@ test('action feedback supports Undo and an honest save retry', async ({ page }) 
     const task = 'Send the kitchen measurements'
     const row = app.getByRole('list', { name: 'Other due tasks' }).getByRole('button', { name: new RegExp(task) })
     await expect(row).toBeVisible()
+    // Heading, FocusCard edge, flush ItemGroup icon and flush ItemRow checkbox share one leading margin.
+    const edges = await app.evaluate((node) => {
+      const xOf = (sel: string) => Math.round(node.querySelector(sel)!.getBoundingClientRect().x)
+      return {
+        heading: xOf('main [data-slot="heading"]'),
+        focusCard: xOf('[data-slot="focus-card"]'),
+        groupIcon: xOf('[data-slot="item-group-icon"]'),
+        checkbox: xOf('[data-slot="item-row-control"] [data-slot="checkbox-control"]'),
+        focusTitle: xOf('[data-slot="focus-card-title"]'),
+        focusAction: xOf('[data-slot="focus-card-actions"] button'),
+      }
+    })
+    expect(Math.abs(edges.focusCard - edges.heading)).toBeLessThanOrEqual(1)
+    expect(Math.abs(edges.groupIcon - edges.heading)).toBeLessThanOrEqual(1)
+    expect(Math.abs(edges.checkbox - edges.heading)).toBeLessThanOrEqual(1)
+    expect(Math.abs(edges.focusAction - edges.focusTitle)).toBeLessThanOrEqual(1)
     await app.getByRole('checkbox', { name: `Complete “${task}”` }).press('Space')
     await expect(row).toBeHidden()
     const notice = app.getByRole('status', { name: 'Notices' })
@@ -111,5 +127,28 @@ test.describe('phone prototype', () => {
     }
     await app.getByRole('button', { name: 'Back to Pay' }).tap()
     await expect(app.getByRole('article', { name: 'Next bill' })).toContainText('City Water')
+
+    // Daylist at 390px keeps every PillBar icon visible and all four destination labels untruncated.
+    await page.goto('/?view=prototypes&device=phone#examples-daylist')
+    const daylist = page.getByRole('group', { name: 'Daylist live preview' })
+    const pillBar = daylist.locator('[data-slot="pill-bar"]')
+    await expect(pillBar).toBeVisible()
+    const pills = await pillBar.evaluate((node) =>
+      [...node.querySelectorAll<HTMLElement>('[data-slot="pill-bar-item"]')].map((button) => {
+        const label = button.querySelector<HTMLElement>('[data-slot="pill-bar-label"]')!
+        const svg = button.querySelector<SVGElement>('svg')!
+        return {
+          text: label.textContent?.trim(),
+          truncated: label.scrollWidth > label.clientWidth + 1,
+          iconVisible: getComputedStyle(svg).display !== 'none' && svg.getBoundingClientRect().width > 0,
+        }
+      }),
+    )
+    expect(pills).toEqual([
+      { text: 'Today', truncated: false, iconVisible: true },
+      { text: 'Stack', truncated: false, iconVisible: true },
+      { text: 'Upcoming', truncated: false, iconVisible: true },
+      { text: 'Projects', truncated: false, iconVisible: true },
+    ])
   })
 })

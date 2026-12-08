@@ -82,8 +82,6 @@ export function auditPage(options) {
     'cover-layout-title': { sizes: [30] },
     // The optical centre of a window over the page: a share of the height, not a step of the grid.
     'dialog-positioner': { spaces: true },
-    'focus-card-title': { sizes: [27] },
-    'focus-card': { sizes: [22], radii: [24] },
     'steady-label': { weights: [700] },
     // The one figure a screen is about, at the display size (`ProgressRing size="lg"`, `Metric size="lg"`).
     'progress-ring': { sizes: [40] },

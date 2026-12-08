@@ -9809,11 +9809,11 @@
     },
     {
      "file": "src/components/focus-card.tsx",
-     "about": "A single-focus card for doing or deciding one thing at a time: a tinted rounded surface with a short eyebrow, an\noptional corner badge (such as a running timer), a large heading (optionally clickable to open details), a body\nslot, and a centered row of round actions overhanging its lower edge (the center primary action larger and solid,\nthe side actions raised circles with their label underneath).",
+     "about": "A single-focus card for doing or deciding one thing at a time: a raised or tinted card aligned to the page margin,\nwith a short eyebrow, an optional corner badge (such as a running timer), a clear heading (optionally clickable to\nopen details), a body slot, and an inline row of actions aligned to the same start edge (at most one solid primary\naction per R3).",
      "components": [
       {
        "name": "FocusCard",
-       "doc": "Focused hero card with overhanging circular actions.",
+       "doc": "Focused hero card aligned to the page margin with calm inline actions.",
        "props": [
         {
          "name": "aria-label",
@@ -9823,12 +9823,12 @@
         {
          "name": "tone",
          "type": "FocusCardTone",
-         "doc": "Surface tone of the card. Default `soft`."
+         "doc": "Surface tone of the card. Default `soft` (calm raised surface)."
         },
         {
          "name": "eyebrow",
          "type": "React.ReactNode",
-         "doc": "Short uppercase label at the top of the card (e.g. «2 · Decide · 1 of 4»)."
+         "doc": "Short uppercase label at the top of the card (e.g. «Up next»)."
         },
         {
          "name": "badge",
@@ -9868,7 +9868,7 @@
         {
          "name": "actions",
          "type": "readonly FocusCardAction[]",
-         "doc": "Up to three round action buttons overhanging the bottom edge of the card."
+         "doc": "Inline action buttons aligned to the card's start edge."
         },
         {
          "name": "className",
@@ -9890,23 +9890,28 @@
          "name": "label",
          "type": "string",
          "required": true,
-         "doc": "Short label shown beneath the round button and announced as its accessible name."
+         "doc": "Short label shown inside the button."
         },
         {
          "name": "icon",
          "type": "React.ReactNode",
          "required": true,
-         "doc": "Icon inside the round button."
+         "doc": "Icon before the label."
         },
         {
          "name": "primary",
          "type": "boolean",
-         "doc": "Center primary action: larger solid primary circle. At most one per card (R3)."
+         "doc": "Primary action: solid fill. At most one per card/region (R3)."
+        },
+        {
+         "name": "variant",
+         "type": "\"outline\" | \"ghost\"",
+         "doc": "Variant for secondary actions (`outline` default, or `ghost` for quiet tertiary actions). Ignored when `primary` is set."
         },
         {
          "name": "pressed",
          "type": "boolean",
-         "doc": "Pressed toggle state (such as an active focus timer): fills the side circle in the calm selection tint (R1/R3)."
+         "doc": "Pressed toggle state (such as an active focus timer): fills the button in the calm selection tint (R1/R3)."
         },
         {
          "name": "disabled",
@@ -10504,6 +10509,11 @@
          "name": "animated",
          "type": "boolean",
          "doc": "The arrow turns and the rows glide when the reader folds or unfolds the group. Absent: as `MotionProvider` says."
+        },
+        {
+         "name": "flush",
+         "type": "boolean",
+         "doc": "The group's icon and title start on the line of what is around the group (matching `ItemList flush`), and when `collapsible` the hover/focus fill of its heading reaches 12px past that line at each side. Absent: the heading is inset 12px inside the group, as in a sidebar or a card."
         },
         {
          "name": "children",
@@ -13138,6 +13148,11 @@
          "doc": "The name of the screen: its `h1`, 24px."
         },
         {
+         "name": "titleRef",
+         "type": "React.Ref<HTMLHeadingElement>",
+         "doc": "Ref to the title heading (sets `tabIndex={-1}` so the app can move focus to it on view transitions)."
+        },
+        {
          "name": "level",
          "type": "1 | 2",
          "doc": "The level of the title's heading: 1, or 2 for a frame drawn inside a page that has its own first heading."
@@ -13226,7 +13241,7 @@
     },
     {
      "file": "src/layout/pill-bar.tsx",
-     "about": "A floating row of pills at the foot of a narrow screen: two to four steps of one flow, with a solid pill under the\nopen step (sliding on the toolkit's spring when motion is on) and an optional round trailing action (such as a More\nmenu). Each item holds an icon, a short word and an optional rolling count; on very narrow screens the item icons\nstep aside so the labels never clip.",
+     "about": "A floating row of pills at the foot of a narrow screen: two to four steps of one flow, with a solid pill under the\nopen step (sliding on the toolkit's spring when motion is on) and an optional round trailing action (such as a More\nmenu). Each item holds an icon, a short word and an optional rolling count; when space gets tight the items stack\ntheir icon over the label inside the same pill height so icons stay visible and labels do not truncate.",
      "components": [
       {
        "name": "PillBar",

@@ -2,9 +2,9 @@
 import * as React from 'react'
 import { colorTheme, DEFAULT_WORDS, useInteraction } from '../src/index'
 import { ReorderList } from '../src/reorder'
-import { Badge, Button, Checkbox, Cluster, Column, Count, Dot, Heading, Icon, Input, Page, Progress, ProgressRing, Select, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Text, Textarea, ToggleGroup, ToggleGroupItem, type IconName } from '../src/primitives'
-import { ChipsInput, DateField, Dialog, Empty, FocusCard, FormField, ItemGroup, ItemList, ItemRow, dayPicks, type ItemFact, type ToastItem } from '../src/components'
-import { AppShell, DrawerButton, Inspector, NavItem, NavList, PillBar, Sidebar, SidebarGroup, Toolbar, ToolbarBrand, ToolbarButton, ToolbarSearch, ToolbarSpacer, ToolbarTab, ToolbarTabs } from '../src/layout'
+import { Badge, Button, Checkbox, Cluster, Column, Count, Dot, Heading, Icon, Input, Page, Progress, ProgressRing, Select, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Split, Text, Textarea, ToggleGroup, ToggleGroupItem, type IconName } from '../src/primitives'
+import { ChipsInput, DateField, Dialog, Empty, FocusCard, FormField, ItemGroup, ItemList, ItemRow, SearchField, dayPicks, type ItemFact, type ToastItem } from '../src/components'
+import { AppShell, DrawerButton, Inspector, NavItem, NavList, PageHead, PillBar, Sidebar, SidebarGroup, ToolbarBrand, ToolbarButton, ToolbarSearch, ToolbarSpacer } from '../src/layout'
 import { Board, BoardCard, CommandsProvider, KeyHints, UNDO_COMMAND, useCommand, useInteractionUndo } from '../src/assemblies'
 import { AppBar, Host, appKeys, type AppProps } from './hosts'
 
@@ -136,7 +136,7 @@ function DaylistApp({ device, host, animated, density, look }: AppProps) {
   const undoneCaptures = React.useRef(new Set<string>())
   const labelId = React.useId()
   const listHeading = React.useRef<HTMLHeadingElement>(null)
-  const detailHeading = React.useRef<HTMLHeadingElement>(null)
+  const phoneHeading = React.useRef<HTMLHeadingElement>(null)
   const interaction = useInteraction()
 
   const dismiss = React.useCallback((id: string) => setNotices((items) => items.filter((notice) => notice.id !== id)), [])
@@ -182,11 +182,11 @@ function DaylistApp({ device, host, animated, density, look }: AppProps) {
   const update = (id: string, change: Partial<Task>) => setTasks((items) => items.map((item) => item.id === id ? { ...item, ...change } : item))
   const openTask = (id: string) => {
     setChosen(id)
-    if (phone) requestAnimationFrame(() => detailHeading.current?.focus({ preventScroll: true }))
+    if (phone) requestAnimationFrame(() => phoneHeading.current?.focus({ preventScroll: true }))
   }
   const closeTask = () => {
     setChosen(null)
-    if (phone) requestAnimationFrame(() => listHeading.current?.focus({ preventScroll: true }))
+    if (phone) requestAnimationFrame(() => phoneHeading.current?.focus({ preventScroll: true }))
   }
   const go = (next: string) => {
     if (view !== next) {
@@ -298,18 +298,75 @@ function DaylistApp({ device, host, animated, density, look }: AppProps) {
   )
 
   const backLabel = `Back to ${title}`
-  const bar = (
+  const desktopBar = (
     <>
-      {phone ? <ToolbarButton label={backLabel} icon={<Icon name="back" />} absent={!task && !project} onClick={() => task ? closeTask() : go('projects')} /> : <DrawerButton onOpen={() => setMenu(true)} animated={animated} />}
-      <ToolbarBrand name={APP_NAME} page={phone && task ? 'Task' : title} />
+      <DrawerButton onOpen={() => setMenu(true)} animated={animated} />
+      <ToolbarBrand name={APP_NAME} />
       <ToolbarSpacer />
-      <ToolbarSearch label="Search tasks" shortcut="/" value={query} onValueChange={setQuery} open={searching} onOpenChange={setSearching} absent={!listView || Boolean(phone && task)} animated={animated} />
-      {phone ? null : <ToolbarButton label="Capture to Stack" variant="outline" icon={<Icon name="plus" />} onClick={() => setAdding(true)} animated={animated}>Capture</ToolbarButton>}
+      <ToolbarSearch label="Search tasks" shortcut="/" value={query} onValueChange={setQuery} open={searching} onOpenChange={setSearching} absent={!listView} animated={animated} />
+      <ToolbarButton label="Capture to Stack" variant="outline" icon={<Icon name="plus" />} onClick={() => setAdding(true)} animated={animated}>Capture</ToolbarButton>
     </>
   )
 
+  const viewSwitch = (
+    <ToggleGroup aria-label="Task view" value={presentation} onValueChange={(next) => setPresentation(next === 'board' ? 'board' : 'list')} animated={animated} fill={phone}>
+      <ToggleGroupItem value="list">List</ToggleGroupItem>
+      <ToggleGroupItem value="board">Board</ToggleGroupItem>
+    </ToggleGroup>
+  )
+
+  const stackSwitch = (
+    <ToggleGroup aria-label="Stack mode" value={mode} onValueChange={setMode} animated={animated} fill={phone}>
+      <ToggleGroupItem value="capture">Captured</ToggleGroupItem>
+      <ToggleGroupItem value="sort">Sort <Count value={stack.length} label="items to sort" /></ToggleGroupItem>
+    </ToggleGroup>
+  )
+
+  const subtitle = view === 'today'
+    ? LONG.format(day(TODAY))
+    : view === 'stack'
+      ? 'Capture first. Decide what to do with it when you sort.'
+      : listView
+        ? `${scope.length} open ${scope.length === 1 ? 'task' : 'tasks'}`
+        : undefined
+
+  const phoneHead = (
+    <PageHead
+      level={2}
+      title={task ? task.title : title}
+      titleRef={phoneHeading}
+      description={task ? (PROJECTS.find((item) => item.id === task.project)?.title ?? (task.date ? when(task.date) : undefined)) : subtitle}
+      start={task || project ? (
+        <Button variant="ghost" size="icon-sm" aria-label={backLabel} onClick={() => task ? closeTask() : go('projects')}>
+          <Icon name="back" />
+        </Button>
+      ) : undefined}
+      end={listView && !task ? (
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          edge="end"
+          aria-label="Search tasks"
+          aria-expanded={searching || Boolean(query)}
+          aria-pressed={searching || Boolean(query)}
+          onClick={() => {
+            if (searching && !query) setSearching(false)
+            else setSearching((open) => !open)
+          }}
+        >
+          <Icon name="search" />
+        </Button>
+      ) : undefined}
+    >
+      {listView && !task && (searching || query) ? (
+        <SearchField aria-label="Search tasks" placeholder="Search tasks" value={query} onValueChange={setQuery} />
+      ) : null}
+      {listView && !task ? viewSwitch : view === 'stack' && !task ? stackSwitch : null}
+    </PageHead>
+  )
+
   const drawRows = (items: readonly Task[], group: string) => (
-    <ItemList aria-label={group} animated={animated}>
+    <ItemList flush aria-label={group} animated={animated}>
       {items.map((item) => <TaskRow key={item.id} task={item} current={!phone && item.id === chosen} onOpen={() => openTask(item.id)} onComplete={() => complete(item)} animated={animated} />)}
     </ItemList>
   )
@@ -338,22 +395,25 @@ function DaylistApp({ device, host, animated, density, look }: AppProps) {
       onTitleClick={() => openTask(current.id)}
       subtitle={PROJECTS.find((item) => item.id === current.project)?.title}
       actions={[
-        { id: 'focus', label: 'Focus', ariaLabel: 'Start a 25-minute focus session', icon: <Icon name="focus" />, disabled: Boolean(timer), onClick: () => setTimer({ taskId: current.id, title: current.title, remaining: FOCUS_SECONDS, endsAt: Date.now() + FOCUS_SECONDS * 1000 }) },
         { id: 'complete', label: 'Complete', icon: <Icon name="check" />, primary: true, onClick: () => complete(current) },
-        { id: 'next', label: 'Next task', icon: <Icon name="moveRight" />, disabled: due.length < 2, onClick: () => setFocusId(due[(due.indexOf(current) + 1) % due.length]!.id) },
+        { id: 'focus', label: 'Focus', ariaLabel: 'Start a 25-minute focus session', icon: <Icon name="focus" />, pressed: Boolean(timer && timer.taskId === current.id), disabled: Boolean(timer), onClick: () => setTimer({ taskId: current.id, title: current.title, remaining: FOCUS_SECONDS, endsAt: Date.now() + FOCUS_SECONDS * 1000 }) },
+        { id: 'next', label: 'Next task', variant: phone ? 'outline' : 'ghost', icon: <Icon name="moveRight" />, disabled: due.length < 2, onClick: () => setFocusId(due[(due.indexOf(current) + 1) % due.length]!.id) },
       ]}
     />
   ) : null
 
-  const taskHeading = (
-    <Column gap="xs">
-      <Heading ref={listHeading} tabIndex={-1} size="page">{title}</Heading>
-      <Text as="p" variant="note">{view === 'today' ? LONG.format(day(TODAY)) : `${scope.length} open ${scope.length === 1 ? 'task' : 'tasks'}`}</Text>
-    </Column>
+  const taskHeading = phone ? null : (
+    <Split gap="md">
+      <Column gap="xs">
+        <Heading ref={listHeading} tabIndex={-1} size="page">{title}</Heading>
+        <Text as="p" variant="note">{subtitle}</Text>
+      </Column>
+      {viewSwitch}
+    </Split>
   )
 
   const tasksView = (
-    <Column gap="xl" pad="lg" width="page">
+    <Column gap="xl" pad={phone ? 'lg' : 'xl'} width="page">
       {taskHeading}
       {view === 'today' ? focusTimer : null}
       {nowCard}
@@ -365,13 +425,13 @@ function DaylistApp({ device, host, animated, density, look }: AppProps) {
         />
       ) : view === 'today' && current && !filter ? (
         matching.length > 1 ? (
-          <ItemGroup title="Also due" icon={<Icon name="date" />} count={matching.length - 1}>
+          <ItemGroup flush title="Also due" icon={<Icon name="date" />} count={matching.length - 1}>
             {drawRows(matching.filter((item) => item.id !== current.id), 'Other due tasks')}
           </ItemGroup>
         ) : null
       ) : view === 'upcoming' && !filter ? (
         dateGroups.map((date) => (
-          <ItemGroup key={date} title={date ? when(date) : 'Unscheduled'} icon={<Icon name="date" />}>
+          <ItemGroup flush key={date} title={date ? when(date) : 'Unscheduled'} icon={<Icon name="date" />}>
             {drawRows(matching.filter((item) => item.date === date), date ? when(date) : 'Unscheduled tasks')}
           </ItemGroup>
         ))
@@ -380,7 +440,7 @@ function DaylistApp({ device, host, animated, density, look }: AppProps) {
   )
 
   const boardView = (
-    <Column gap="lg" pad="lg">
+    <Column gap="lg" pad={phone ? 'lg' : 'xl'}>
       {taskHeading}
       {view === 'today' ? focusTimer : null}
       {filter && boardTasks.length === 0 ? (
@@ -405,17 +465,14 @@ function DaylistApp({ device, host, animated, density, look }: AppProps) {
     </Column>
   )
 
-  const stackHeading = (
-    <Column gap="md">
+  const stackHeading = phone ? undefined : (
+    <Split gap="md">
       <Column gap="xs">
         <Heading size="page">Stack</Heading>
-        <Text as="p" variant="note">Capture first. Decide what to do with it when you sort.</Text>
+        <Text as="p" variant="note">{subtitle}</Text>
       </Column>
-      <ToggleGroup aria-label="Stack mode" value={mode} onValueChange={setMode} animated={animated} fill={phone}>
-        <ToggleGroupItem value="capture">Captured</ToggleGroupItem>
-        <ToggleGroupItem value="sort">Sort <Count value={stack.length} label="items to sort" /></ToggleGroupItem>
-      </ToggleGroup>
-    </Column>
+      {stackSwitch}
+    </Split>
   )
 
   const sortActions = first ? (
@@ -513,8 +570,8 @@ function DaylistApp({ device, host, animated, density, look }: AppProps) {
   ) : undefined
 
   const projectView = (
-    <Column gap="xl" pad="lg" width="page">
-      <Heading size="page">Projects</Heading>
+    <Column gap="xl" pad={phone ? 'lg' : 'xl'} width="page">
+      {phone ? null : <Heading size="page">Projects</Heading>}
       {AREAS.map((area) => (
         <ItemGroup key={area.id} title={area.title} icon={<Icon name="folder" />}>
           <NavList aria-label={`${area.title} projects`}>{projectsIn(area)}</NavList>
@@ -549,17 +606,10 @@ function DaylistApp({ device, host, animated, density, look }: AppProps) {
   return (
     <Host app={APP} device={device} host={host} animated={animated} theme={THEME} look={look} density={density} address={`${APP}.example/${view.replace(':', '/')}`} notices={notices} onDismiss={dismiss}>
       <AppShell
+        frame={phone ? 'line' : 'sheet'}
         desktop={!phone && host === 'native'}
         contentLabel={phone && task ? task.title : title}
-        titleBar={<AppBar device={device} host={host} label={APP_NAME} overlays={overlay}>{bar}</AppBar>}
-        tabs={listView && !(phone && task) ? (
-          <Toolbar aria-label="Task presentation">
-            <ToolbarTabs aria-label="Task view" value={presentation} onValueChange={(next) => setPresentation(next === 'board' ? 'board' : 'list')}>
-              <ToolbarTab value="list" icon={<Icon name="all" />}>List</ToolbarTab>
-              <ToolbarTab value="board" icon={<Icon name="structure" />}>Board</ToolbarTab>
-            </ToolbarTabs>
-          </Toolbar>
-        ) : undefined}
+        titleBar={phone ? <>{phoneHead}{overlay}</> : <AppBar device={device} host={host} label={APP_NAME} overlays={overlay}>{desktopBar}</AppBar>}
         sidebar={sidebar}
         inspector={phone ? undefined : <Inspector title="Task details" open={Boolean(task)} onOpenChange={(open) => { if (!open) setChosen(null) }} animated={animated} footer={taskActions}>{editor}</Inspector>}
         actions={phone && task ? taskActions : undefined}
@@ -578,7 +628,6 @@ function DaylistApp({ device, host, animated, density, look }: AppProps) {
       >
         {phone && task ? (
           <Column gap="lg" pad="lg">
-            <Heading ref={detailHeading} tabIndex={-1} size="page">{task.title}</Heading>
             {editor}
           </Column>
         ) : view === 'stack' ? stackView : view === 'projects' ? projectView : presentation === 'board' ? boardView : tasksView}

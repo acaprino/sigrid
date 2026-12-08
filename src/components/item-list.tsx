@@ -1021,6 +1021,12 @@ export type ItemGroupProps = Omit<React.HTMLAttributes<HTMLElement>, "className"
   onOpenChange?: ((open: boolean) => void) | undefined
   /** The arrow turns and the rows glide when the reader folds or unfolds the group. Absent: as `MotionProvider` says. */
   animated?: boolean | undefined
+  /**
+   * The group's icon and title start on the line of what is around the group (matching `ItemList flush`), and when
+   * `collapsible` the hover/focus fill of its heading reaches 12px past that line at each side. Absent: the heading is
+   * inset 12px inside the group, as in a sidebar or a card.
+   */
+  flush?: boolean | undefined
   /** The rows of the group: an `ItemList`. Not drawn while the group is folded. */
   children?: React.ReactNode
 }
@@ -1032,7 +1038,7 @@ export type ItemGroupProps = Omit<React.HTMLAttributes<HTMLElement>, "className"
  * unfolds the rows (a button with `aria-expanded` that names them), and the arrow turns where motion is on. The
  * attributes and handlers the app gives (a `data-*`, the handlers of a drop) go on the group's own element.
  */
-function ItemGroup({ title, level = 2, icon, count, actions, collapsible = false, defaultOpen = true, open: held, onOpenChange, animated, children, ...rest }: ItemGroupProps) {
+function ItemGroup({ title, level = 2, icon, count, actions, collapsible = false, defaultOpen = true, open: held, onOpenChange, animated, flush = false, children, ...rest }: ItemGroupProps) {
   const motion = useMotion(animated)
   const [own, setOwn] = React.useState(defaultOpen)
   const shown = !collapsible || (held ?? own)
@@ -1056,11 +1062,11 @@ function ItemGroup({ title, level = 2, icon, count, actions, collapsible = false
     </>
   )
   return (
-    <section {...rest} aria-labelledby={headingId} data-slot="item-group" data-open={shown ? "" : undefined} className="flex min-w-0 flex-col gap-0.5">
+    <section {...rest} aria-labelledby={headingId} data-slot="item-group" data-open={shown ? "" : undefined} data-flush={flush || undefined} className="flex min-w-0 flex-col gap-0.5">
       <div data-slot="item-group-heading" className="flex min-h-(--control-xs) items-center gap-1 text-ink-mute pointer-coarse:min-h-11">
         <Heading id={headingId} className={cn("flex min-w-0 flex-1", GROUP_LABEL)}>
           {collapsible ? (
-            <button type="button" aria-expanded={shown} aria-controls={bodyId} onClick={toggle} className={cn("flex min-h-(--control-xs) min-w-0 flex-1 cursor-default items-center gap-2 rounded-md px-3 text-start hover:text-ink active:bg-ink/6 active:text-ink pointer-coarse:min-h-11", FOCUS_RING_INSET)}>
+            <button type="button" aria-expanded={shown} aria-controls={bodyId} onClick={toggle} className={cn("flex min-h-(--control-xs) min-w-0 flex-1 cursor-default items-center gap-2 rounded-md px-3 text-start hover:text-ink active:bg-ink/6 active:text-ink pointer-coarse:min-h-11", flush && "-mx-3", FOCUS_RING_INSET)}>
               {name}
               {motion ? (
                 <motion.Turn key={reveal.changes} open={shown}>
@@ -1073,7 +1079,7 @@ function ItemGroup({ title, level = 2, icon, count, actions, collapsible = false
               )}
             </button>
           ) : (
-            <span className="flex min-w-0 flex-1 items-center gap-2 px-3">{name}</span>
+            <span className={cn("flex min-w-0 flex-1 items-center gap-2", !flush && "px-3")}>{name}</span>
           )}
         </Heading>
         {actions === undefined || actions === null || actions === false ? null : (

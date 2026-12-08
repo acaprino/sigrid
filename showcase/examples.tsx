@@ -2,7 +2,7 @@
 // (replacing the 14-button wall) and zero duplicated Look controls.
 import * as React from 'react'
 import { AMBIENTS, ambientById, colorTheme, fontById, isAmbientId, type AmbientId, type DensityId, type ThemeDef } from '../src/index'
-import { Button, Cluster, Column, Heading, Icon, Select, Split, Text, ToggleGroup, ToggleGroupItem } from '../src/primitives'
+import { Button, Cluster, Column, Heading, Icon, Select, Text, ToggleGroup, ToggleGroupItem } from '../src/primitives'
 import { Disclosure } from '../src/components'
 import { ToolbarPager } from '../src/layout'
 import { PROTOTYPES, findPrototype, type PrototypeId } from './catalog'
@@ -10,7 +10,7 @@ import { Almanac, THEME as almanacTheme } from './almanac'
 import { Daylist, THEME as daylistTheme } from './daylist'
 import { Host, type AppProps, type Device, type HostKind, type Look } from './hosts'
 import { LeafNotes, THEME as leafNotesTheme } from './leaf-notes'
-import { Go, Page } from './parts'
+import { Go } from './parts'
 import { Mailroom, THEME as mailroomTheme } from './mailroom'
 import { Runbench, THEME as runbenchTheme } from './runbench'
 import { DiskSweep, THEME as diskSweepTheme } from './disk-sweep'
@@ -206,56 +206,52 @@ export function ExamplesView({
   const effectiveLook: Look = activeAmbient ? { ...look, ambient: activeAmbient } : { ...look, ambient: null }
 
   return (
-    <Page
-      title="App prototypes"
-      lead="14 complete working apps built only from Sigrid’s four layers — pick one below or step through with Previous / Next."
-      actions={
-        <Button size="sm" variant="outline" asChild>
-          <a href="builder.html" target="_blank" rel="noopener noreferrer">
-            <Icon name="external" />
-            App editor
-          </a>
-        </Button>
-      }
-    >
-      <Column gap="lg">
-        {/* Clean single-row selector + pager replaces the 14-button wrapped wall. */}
-        <Split>
-          <div className="min-w-0 flex-1 max-w-sm">
-            <Select
-              aria-label="Choose a prototype"
-              options={[]}
-              groups={PROTOTYPE_GROUPS}
-              value={prototype.id}
-              animated={animated}
-              onValueChange={(value) => value && go('prototypes', value)}
-              renderMark={({ icon }) => <Icon name={icon} />}
-            />
+    <div data-showcase-page="app prototypes" className="pt-4">
+      <Column gap="md">
+        {/* Compact workbench bar: title, prototype selector, pager, and editor link on one row. */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
+            <Heading id="showcase-title" tabIndex={-1} size="section">App prototypes</Heading>
+            <div className="w-56 max-w-full min-w-0">
+              <Select
+                aria-label="Choose a prototype"
+                options={[]}
+                groups={PROTOTYPE_GROUPS}
+                value={prototype.id}
+                animated={animated}
+                onValueChange={(value) => value && go('prototypes', value)}
+                renderMark={({ icon }) => <Icon name={icon} />}
+              />
+            </div>
           </div>
-          <ToolbarPager
-            position={index + 1}
-            total={PROTOTYPES.length}
-            previousLabel="Previous prototype"
-            nextLabel="Next prototype"
-            direction="horizontal"
-            onPrevious={() => {
-              const prev = PROTOTYPES[index - 1]
-              if (prev) go('prototypes', prev.id)
-            }}
-            onNext={() => {
-              const next = PROTOTYPES[index + 1]
-              if (next) go('prototypes', next.id)
-            }}
-          />
-        </Split>
+          <Cluster gap="sm" align="center" wrap>
+            <ToolbarPager
+              position={index + 1}
+              total={PROTOTYPES.length}
+              previousLabel="Previous prototype"
+              nextLabel="Next prototype"
+              direction="horizontal"
+              onPrevious={() => {
+                const prev = PROTOTYPES[index - 1]
+                if (prev) go('prototypes', prev.id)
+              }}
+              onNext={() => {
+                const next = PROTOTYPES[index + 1]
+                if (next) go('prototypes', next.id)
+              }}
+            />
+            <Button size="sm" variant="outline" asChild>
+              <a href="builder.html" target="_blank" rel="noopener noreferrer">
+                <Icon name="external" />
+                App editor
+              </a>
+            </Button>
+          </Cluster>
+        </div>
 
-        <section id={prototype.id} aria-labelledby={`${prototype.id}-title`} className="border-t border-line pt-5">
+        <section id={prototype.id} aria-labelledby={`${prototype.id}-title`}>
+          <h2 id={`${prototype.id}-title`} tabIndex={-1} className="sr-only">{prototype.title}</h2>
           <Column gap="md">
-            <Column gap="xs">
-              <Heading id={`${prototype.id}-title`} tabIndex={-1} icon={<Icon name={prototype.icon} />}>{prototype.title}</Heading>
-              <Text variant="soft">{prompt}</Text>
-            </Column>
-
             <Cluster gap="sm" justify="between" wrap align="center">
               <Cluster gap="sm" role="group" aria-label="Preview settings" wrap align="center">
                 {mode !== 'native' ? (
@@ -270,7 +266,7 @@ export function ExamplesView({
                     <ToggleGroupItem value="native">Tauri</ToggleGroupItem>
                   </ToggleGroup>
                 ) : <Text variant="note">{mode === 'native' ? 'Desktop · Tauri simulation' : 'Browser preview'}</Text>}
-                <div className="min-w-0 w-64">
+                <div className="w-60 max-w-full min-w-0">
                   <Select
                     aria-label="Artistic style"
                     options={STYLE_OPTIONS}
@@ -301,9 +297,14 @@ export function ExamplesView({
               </Cluster>
             </Cluster>
 
-            <div className="min-w-0 pb-2" role="group" aria-label={`${prototype.name} live preview`}>
+            <div
+              className={device === 'phone' ? '-mx-4 flex min-w-0 justify-center pb-2 @md/showcase:mx-0' : 'min-w-0 pb-2'}
+              role="group"
+              aria-label={`${prototype.name} live preview`}
+            >
               <App key={`${prototype.id}:${device}:${host}:${run}`} device={device} host={host} animated={animated} density={density} look={effectiveLook} />
             </div>
+            <Text as="p" variant="note">{prompt}</Text>
             <div role="status" className="sr-only">
               {run > 0 ? <span key={run}>Preview reset to sample data.</span> : null}
             </div>
@@ -313,6 +314,6 @@ export function ExamplesView({
 
         <HostGuide open={id === 'examples-hosts'} />
       </Column>
-    </Page>
+    </div>
   )
 }

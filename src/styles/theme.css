@@ -2176,8 +2176,8 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     animation: surface-leave min(var(--motion-faster), var(--motion-t-sheet-pile)) var(--motion-ease-leave) both;
   }
 
-  /* Tactile press feedback on stacked sheet heads, floating pill bar items and focus card round actions. */
-  :where(:root[data-motion]) :where([data-slot="sheet-pile-head"], [data-slot="pill-bar-item"], [data-slot="pill-bar-action"], [data-slot="focus-card-action"]) {
+  /* Tactile press feedback on stacked sheet heads and floating pill bar items. */
+  :where(:root[data-motion]) :where([data-slot="sheet-pile-head"], [data-slot="pill-bar-item"], [data-slot="pill-bar-action"]) {
     transition-property: background-color, border-color, color, scale;
     transition-duration: var(--motion-t-colour), var(--motion-t-colour), var(--motion-t-colour), var(--motion-t-press);
     transition-timing-function: var(--motion-ease-move);
@@ -2185,7 +2185,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   :where(:root[data-motion]) [data-slot="sheet-pile-head"]:active {
     scale: var(--motion-scale-press-wide);
   }
-  :where(:root[data-motion]) :is([data-slot="pill-bar-item"], [data-slot="pill-bar-action"], [data-slot="focus-card-action"]):active {
+  :where(:root[data-motion]) :is([data-slot="pill-bar-item"], [data-slot="pill-bar-action"]):active {
     scale: var(--motion-scale-press);
   }
 
@@ -2275,7 +2275,13 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   }
 }
 
-/* PillBar: floating pill navigator with container-driven icon hiding and physical safe-area insets. */
+/* AppShell hosting a floating PillBar drops the top hairline and duplicate side padding. */
+[data-slot="app-shell-bottom"]:has(> [data-slot="pill-bar"]) {
+  border-top-width: 0;
+  padding-inline: 0;
+}
+
+/* PillBar: floating pill navigator with overflow-driven icon-over-label stacking and physical safe-area insets. */
 [data-slot="pill-bar"] {
   container-type: inline-size;
   padding-left: max(0.75rem, var(--safe-area-inset-left, 0px));
@@ -2283,7 +2289,8 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   padding-bottom: calc(0.625rem + var(--safe-area-max-inset-bottom, 0px));
 }
 [data-slot="pill-bar"][data-in-shell] {
-  padding-bottom: 0.625rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.75rem;
 }
 [data-slot="pill-bar-item"] {
   font-size: 0.8125rem;
@@ -2292,6 +2299,20 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 [data-slot="pill-bar-action"] svg {
   width: 1.125rem;
   height: 1.125rem;
+}
+[data-slot="pill-bar"][data-stacked] [data-slot="pill-bar-item"] {
+  flex-direction: column;
+  gap: 0.125rem;
+  padding-inline: 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+[data-slot="pill-bar"][data-stacked] [data-slot="pill-bar-item"] svg {
+  width: 1rem;
+  height: 1rem;
+}
+[data-slot="pill-bar"][data-stacked] [data-slot="pill-bar-item"] [data-slot="count"] {
+  font-size: 0.75rem;
 }
 [data-slot="pill-bar-item"][aria-current="page"]:not(:active) {
   color: var(--color-raised);
@@ -2311,39 +2332,21 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 [data-slot="pill-bar-item"][aria-current="page"]:active [data-slot="count"] {
   color: var(--color-primary-foreground);
 }
-@container (max-width: 359px) {
-  [data-slot="pill-bar-item"] svg {
+@container (max-width: 279px) {
+  [data-slot="pill-bar-item"] :is([data-icon], svg) {
     display: none;
   }
 }
 
-/* FocusCard: prominent concentric surface (`R_outer = R_inner + 18px`) with overhanging circular actions. */
-[data-slot="focus-card"] {
-  border-radius: calc(var(--radius-md, 6px) + 1.125rem);
-  padding: 1.125rem;
-}
-[data-slot="focus-card"][data-has-actions] {
-  padding-bottom: 3.125rem;
-}
-[data-slot="focus-card"][data-tone="accent"] {
-  background-color: var(--color-selected);
-}
-[data-slot="focus-card"][data-tone="soft"] {
-  background-color: color-mix(in oklab, var(--color-accent-soft) 65%, var(--color-paper));
-}
-[data-slot="focus-card"][data-tone="quiet"] {
-  background-color: var(--color-paper-2);
-}
+/* FocusCard: single-focus surface on the toolkit's type scale and spacing grid. */
 [data-slot="focus-card-title"] {
-  font-size: 1.6875rem;
-  line-height: 1.16;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 [data-slot="focus-card"] textarea {
   border-radius: var(--radius-md, 6px);
-  font-size: 1.375rem;
-  line-height: 1.25;
+  font-size: var(--text-lg, 1.125rem);
+  line-height: 1.35;
 }
 [data-slot="focus-card-art"] {
   margin-top: 0.75rem;
@@ -2353,26 +2356,6 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   display: block;
   width: 100%;
   height: 5.375rem;
-}
-[data-slot="focus-card-actions"] {
-  margin-top: -2.125rem;
-}
-[data-slot="focus-card-action"] {
-  width: 3.25rem;
-  height: 3.25rem;
-}
-[data-slot="focus-card-action"] svg {
-  width: 1.25rem;
-  height: 1.25rem;
-}
-[data-slot="focus-card-action"][data-primary] {
-  width: 4.5rem;
-  height: 4.5rem;
-}
-[data-slot="focus-card-action"][data-primary] svg {
-  width: 1.875rem;
-  height: 1.875rem;
-  stroke-width: 2.2;
 }
 
 /* Optical centre: what stands alone in the middle of a region (a window over the page, the empty state that is a whole
@@ -2467,8 +2450,12 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   color: var(--color-raised);
 }
 [data-slot="focus-card"] [data-slot="chip-strip"] {
-  margin-inline: -1.125rem;
-  padding-inline: 1.125rem;
+  margin-inline: -1.25rem;
+  padding-inline: 1.25rem;
+}
+[data-density="large"] [data-slot="focus-card"] [data-slot="chip-strip"] {
+  margin-inline: -1.5rem;
+  padding-inline: 1.5rem;
 }
 
 /* In dark mode active pills, badges and chips keep the calmer primary fill instead of inverting to light selected-ink. */
@@ -2661,7 +2648,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     [data-slot="chart-tooltip"],
     [data-slot="heatmap-tooltip"],
     [data-slot="app-shell-skip"],
-    [data-slot="focus-card-action"],
+    [data-slot="focus-card"][data-tone="soft"],
     [data-slot="pill-bar-track"],
     [data-slot="command-palette"]
   ) {

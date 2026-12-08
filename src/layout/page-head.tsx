@@ -10,6 +10,8 @@ import type * as React from "react"
 export type PageHeadProps = {
   /** The name of the screen: its `h1`, 24px. */
   title: React.ReactNode
+  /** Ref to the title heading (sets `tabIndex={-1}` so the app can move focus to it on view transitions). */
+  titleRef?: React.Ref<HTMLHeadingElement> | undefined
   /** The level of the title's heading: 1, or 2 for a frame drawn inside a page that has its own first heading. */
   level?: 1 | 2 | undefined
   /** The quiet line under the title: the dates, a count, where this is. */
@@ -23,14 +25,14 @@ export type PageHeadProps = {
 }
 
 /** The head of a screen on a phone: a large title and what belongs to the whole screen under it. */
-function PageHead({ title, level = 1, description, start, end, children }: PageHeadProps) {
+function PageHead({ title, titleRef, level = 1, description, start, end, children }: PageHeadProps) {
   const Title = `h${level}` as "h1" | "h2"
   return (
     <header data-slot="title-bar" data-head="page" className="flex shrink-0 flex-col gap-3 bg-paper px-4 pt-3 pb-3 text-ink">
       <div className="flex min-w-0 items-start gap-2">
         {start ? <div data-slot="page-head-start" className="-ms-2 flex h-8 shrink-0 items-center">{start}</div> : null}
         <div className="flex min-w-0 flex-1 flex-col">
-          <Title data-slot="page-head-title" className="m-0 truncate text-2xl leading-8 font-heading [font-weight:max(var(--font-heading-weight,500),600)] tracking-tight text-ink">{title}</Title>
+          <Title ref={titleRef} tabIndex={titleRef ? -1 : undefined} data-slot="page-head-title" className="m-0 truncate text-2xl leading-8 font-heading [font-weight:max(var(--font-heading-weight,500),600)] tracking-tight text-ink">{title}</Title>
           {description != null ? <p data-slot="page-head-description" className="m-0 text-xs text-ink-mute">{description}</p> : null}
         </div>
         {/* As tall as the title's line, so what is in it is centred on the title and not on the two lines. */}
