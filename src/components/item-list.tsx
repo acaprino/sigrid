@@ -822,7 +822,7 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
                 data-slot="item-row-fact"
                 className={cn(
                   "inline-flex min-w-0 items-center gap-1",
-                  fact.numeric && "tabular-nums",
+                  fact.numeric && "font-numeric",
                   fact.tone === "strong" && "font-medium",
                   fact.tone === "accent" && !current && "font-semibold text-spot-ink",
                 )}
@@ -835,7 +835,7 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
         ) : null}
       </span>
       {meta ? (
-        <span data-slot="item-row-meta" className={cn("shrink-0 text-2xs tabular-nums", quiet)}>
+        <span data-slot="item-row-meta" className={cn("shrink-0 text-2xs font-numeric", quiet)}>
           {meta}
         </span>
       ) : null}

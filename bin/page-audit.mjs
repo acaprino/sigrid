@@ -100,6 +100,7 @@ export function auditPage(options) {
     'schedule-time-block-trigger': { small: true },
     'prompt-input-body': { mirrored: true },
     'lines-composer-body': { mirrored: true },
+    'select-item-preview': { styles: true, small: true, faint: true },
   }
   // Where the toolkit itself falls short of its own rule, by a selector around the thing and the rule. An app
   // cannot mend these, so they are found and marked `known`, apart from the app's findings, until the part is mended

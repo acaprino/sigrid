@@ -7,6 +7,7 @@ import {
   DEFAULT_COLOR_HARMONY,
   DEFAULT_TONE_INTENSITY,
   TONE_PRESETS,
+  ambientTheme,
   applyTheme,
   colorTheme,
   copyTheme,
@@ -17,6 +18,7 @@ import {
   spotOf,
   themeVariables,
   tokensFor,
+  tonePresetOf,
   type ColorHarmony,
   type SidebarKind,
   type ThemeTone,
@@ -244,6 +246,16 @@ test('vividness tones (calm, balanced, vivid) scale spot chroma without changing
   expect(vivid.C).toBeGreaterThan(calm.C)
   expect(byPreset.calm).not.toBe(byPreset.balanced)
   expect(byPreset.balanced).not.toBe(byPreset.vivid)
+
+  // Calm uses `soft` (0.70) while keeping legacy `faded` mapped to `calm`, avoids chalky L-lift in light, and keeps Focus dark chromatic
+  expect(presetTone('calm')).toEqual({ intensity: 'soft', light: 'theme' })
+  expect(tonePresetOf({ intensity: 'faded', light: 'theme' })).toBe('calm')
+  const calmPrimary = fromHex(tokensFor(theme, 'light', presetTone('calm')).colors['primary']!)
+  const balancedPrimary = fromHex(tokensFor(theme, 'light', presetTone('balanced')).colors['primary']!)
+  expect(calmPrimary.C).toBeLessThan(balancedPrimary.C)
+  expect(calmPrimary.L).toBeLessThanOrEqual(balancedPrimary.L + 0.02)
+  const focusDarkCalm = fromHex(tokensFor(ambientTheme({ ambient: 'focus' }), 'dark', presetTone('calm')).colors['primary']!)
+  expect(focusDarkCalm.C).toBeGreaterThan(0.04)
 })
 
 test('ColorMatch lets a user switch harmony, spot, sidebar, surface tint and vividness tone with accessible radiogroups', async () => {

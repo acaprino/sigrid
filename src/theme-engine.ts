@@ -351,7 +351,7 @@ export const TONE_PRESETS = ['calm', 'balanced', 'vivid'] as const
 export type TonePreset = (typeof TONE_PRESETS)[number]
 /** The tone a preset saves; Balanced is the default, so it saves none. */
 export function presetTone(preset: TonePreset): ThemeTone | null {
-  return preset === 'calm' ? { intensity: 'faded', light: 'theme' } : preset === 'vivid' ? { intensity: 'vivid', light: 'theme' } : null
+  return preset === 'calm' ? { intensity: 'soft', light: 'theme' } : preset === 'vivid' ? { intensity: 'vivid', light: 'theme' } : null
 }
 /** The preset closest to a saved tone, a finer choice saved by an older version included. */
 export function tonePresetOf(tone: ThemeTone | null): TonePreset {
@@ -507,10 +507,11 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT, harmo
     const accent0 = fromHex(s.accent)
     const accent = { ...accent0, C: accent0.C * tone.k }
     const fill0 = fromHex(s.fill)
-    // A saturated fill can already be at the edge of sRGB. Move its lightness as well,
-    // so two intensities still produce different shades after gamut and contrast correction; calm dark chroma slightly.
+    // A saturated fill (`tone.k > 1`) can already sit at the edge of sRGB: move its lightness as well so
+    // vivid still separates from balanced after gamut and contrast correction; lowering chroma (`tone.k < 1`)
+    // stays inside gamut and keeps its lightness so calm never washes out into chalky pastels.
     const darkScale = light ? 1 : 0.85
-    const depth = (tone.k - 1) * (light ? -0.12 : 0.065)
+    const depth = tone.k > 1 ? (tone.k - 1) * (light ? -0.12 : 0.065) : 0
     const fill = tone.on ? fit({ L: fill0.L + tone.d + depth, C: fill0.C * tone.k * darkScale, h: fill0.h }) : light ? fill0 : fit({ ...fill0, C: fill0.C * darkScale })
     const side = fromHex(s.sidebar)
     // Selection stays on the brand hue `H` across all four harmonies (R1/R2); legacy `second` applies only without explicit harmony.
@@ -981,7 +982,7 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   if (spotColor) {
     const rawSpot = fromHex(spotColor)
     const darkScale = light ? 1 : 0.82
-    const spotDepth = (shift.k - 1) * (light ? -0.06 : 0.04)
+    const spotDepth = shift.k > 1 ? (shift.k - 1) * (light ? -0.06 : 0.04) : 0
     const base = shift.on
       ? fit({ L: Math.min(0.92, Math.max(0.22, rawSpot.L + shift.d + spotDepth)), C: rawSpot.C * shift.k * darkScale, h: rawSpot.h })
       : fit({ ...rawSpot, C: rawSpot.C * darkScale })

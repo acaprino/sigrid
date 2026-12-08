@@ -635,7 +635,13 @@ copyright and the licence below are the ones written in the files' own name tabl
   [`@fontsource/chakra-petch` 5.3.1](https://www.npmjs.com/package/@fontsource/chakra-petch/v/5.3.1). Available through `applyFont(el, 'chakra')`, `applyHeadingFont(el, 'chakra')` and the `neotokyo` ambient.
 - **JetBrains Mono** (**SIL Open Font License 1.1**, Copyright 2020 The JetBrains Mono Project Authors, https://github.com/JetBrains/JetBrainsMono):
   Latin and extended Latin variable WOFF2 files (normal, weights 400–600) from
-  [`@fontsource-variable/jetbrains-mono` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/jetbrains-mono/v/5.3.1). Available through `applyFont(el, 'mono')` and the `neotokyo` / `desk` ambients.
+  [`@fontsource-variable/jetbrains-mono` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/jetbrains-mono/v/5.3.1). Available through `applyFont(el, 'mono')`, `applyNumericFont(el, 'mono')` and the `neotokyo` / `desk` ambients.
+- **Figtree** (**SIL Open Font License 1.1**, Copyright 2022 The Figtree Project Authors, https://github.com/erikdkennedy/figtree):
+  Latin and extended Latin variable WOFF2 files (normal and italic, weights 400–600) from
+  [`@fontsource-variable/figtree` 5.2.10](https://www.npmjs.com/package/@fontsource-variable/figtree/v/5.2.10). Available through `applyFont(el, 'figtree')` and the `kinetic` ambient.
+- **Archivo** (**SIL Open Font License 1.1**, Copyright 2020 The Archivo Project Authors, https://github.com/Omnibus-Type/Archivo):
+  Latin and extended Latin variable weight+width WOFF2 files (normal, weights 400–600, stretch 62%–125%) from
+  [`@fontsource-variable/archivo` 5.3.0](https://www.npmjs.com/package/@fontsource-variable/archivo/v/5.3.0). Available through `applyFont(el, 'archivo')`, `applyHeadingFont(el, 'archivo', 600, '108%')`, `applyNumericFont(el, 'archivo', { stretch: '108%' })` and the `kinetic` ambient.
 
 ## charles-design-laws
 

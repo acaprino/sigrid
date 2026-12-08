@@ -26,11 +26,18 @@ import { useEntrance } from "../internal/motion"
 import { useMergedRef } from "../lib/refs"
 
 /**
- * An option: a value and its label. An app can add its own fields (`O extends SelectOption`) and draw them before the
- * label with `renderMark` (a coloured shape, for example): the mark is the app's, the list is the toolkit's. `style`
- * is put on the label in the list: a font shown in its own face, for example.
+ * An option: a value and its label, with an optional quiet `description` shown under the label in the open list or card
+ * grid. An app can add its own fields (`O extends SelectOption`) and draw them before the label with `renderMark` (a
+ * coloured shape, for example) or above the label as a visual preview card with `renderPreview`: the mark or preview
+ * is the app's, the list is the toolkit's. `style` is put on the label (a font shown in its own face, for example).
  */
-export type SelectOption = { value: string; label: string; style?: React.CSSProperties | undefined }
+export type SelectOption = {
+  value: string
+  label: string
+  /** Optional short secondary line shown under `label` inside the open list or card grid. */
+  description?: string | undefined
+  style?: React.CSSProperties | undefined
+}
 export type SelectGroup<O extends SelectOption = SelectOption> = { label: string; options: O[] }
 
 export type SelectProps<O extends SelectOption = SelectOption> = {
@@ -52,6 +59,12 @@ export type SelectProps<O extends SelectOption = SelectOption> = {
   placeholder?: string | undefined
   /** The mark drawn before an option's label in the button and list (`aria-hidden`), or null for none. Absent: no mark. */
   renderMark?: ((option: O) => React.ReactNode) | undefined
+  /**
+   * Visual preview drawn above each option's label inside the open popup, turning the list into a 2-column card grid
+   * (`data-layout="cards"`) while keeping the closed trigger compact. The preview box is decorative (`aria-hidden`,
+   * `inert`, `data-primary-free`, `data-surface-free`). Absent: standard list rows.
+   */
+  renderPreview?: ((option: O) => React.ReactNode) | undefined
   /** The value cannot be changed: half opacity, no pointer, not reachable with Tab. */
   disabled?: boolean | undefined
   /** The selected value is submitted under this name in a native form. */
@@ -73,14 +86,64 @@ export type SelectProps<O extends SelectOption = SelectOption> = {
 
 /** The row of every list (`LIST_ROW`), with room at its end for the check of the chosen one. */
 const ITEM_CLASS = cn(LIST_ROW, "pe-8 max-md:pointer-coarse:text-base")
+const CARD_ITEM_CLASS =
+  "group relative flex min-w-0 cursor-default flex-col overflow-hidden rounded-md border border-line bg-popover text-start text-sm text-ink select-none outline-hidden transition-[background-color,border-color] duration-(--motion-t-hover) ease-(--motion-ease-hover) data-[highlighted]:bg-ink/5 data-[state=checked]:border-accent-mark data-[state=checked]:bg-selected data-[state=checked]:text-selected-ink data-[disabled]:pointer-events-none data-[disabled]:opacity-50 pointer-coarse:min-h-11"
 
 const POSITIONING = { placement: "bottom-start", gutter: 4, overflowPadding: 8 } as const
 
-function OptionItem<O extends SelectOption>({ o, renderMark }: { o: O; renderMark?: ((option: O) => React.ReactNode) | undefined }) {
+function OptionItem<O extends SelectOption>({
+  o,
+  renderMark,
+  renderPreview,
+}: {
+  o: O
+  renderMark?: ((option: O) => React.ReactNode) | undefined
+  renderPreview?: ((option: O) => React.ReactNode) | undefined
+}) {
+  if (renderPreview) {
+    return (
+      <SelectPrimitive.Item item={o} data-slot="select-item" data-card="" className={CARD_ITEM_CLASS}>
+        <span
+          data-slot="select-item-preview"
+          data-primary-free=""
+          data-surface-free=""
+          aria-hidden="true"
+          inert
+          className="flex min-h-16 w-full min-w-0 items-center justify-center overflow-hidden border-b border-line p-2"
+        >
+          {renderPreview(o)}
+        </span>
+        <span className="flex min-w-0 items-start gap-1.5 px-2.5 py-2">
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <SelectPrimitive.ItemText style={o.style} className="truncate text-xs leading-4 font-medium">
+              {o.label}
+            </SelectPrimitive.ItemText>
+            {o.description ? (
+              <span className="truncate text-2xs leading-4 text-ink-mute group-data-[state=checked]:text-selected-ink">
+                {o.description}
+              </span>
+            ) : null}
+          </span>
+          <SelectPrimitive.ItemIndicator className="mt-0.5 flex size-4 shrink-0 items-center justify-center">
+            <Icon name="check" className="size-3.5" />
+          </SelectPrimitive.ItemIndicator>
+        </span>
+      </SelectPrimitive.Item>
+    )
+  }
   return (
-    <SelectPrimitive.Item item={o} data-slot="select-item" className={ITEM_CLASS}>
+    <SelectPrimitive.Item item={o} data-slot="select-item" className={cn(ITEM_CLASS, o.description && "h-auto py-1.5")}>
       {renderMark ? renderMark(o) : null}
-      <SelectPrimitive.ItemText style={o.style}>{o.label}</SelectPrimitive.ItemText>
+      {o.description ? (
+        <span className="flex min-w-0 flex-1 flex-col">
+          <SelectPrimitive.ItemText style={o.style} className="truncate">
+            {o.label}
+          </SelectPrimitive.ItemText>
+          <span className="truncate text-2xs leading-4 text-ink-mute">{o.description}</span>
+        </span>
+      ) : (
+        <SelectPrimitive.ItemText style={o.style}>{o.label}</SelectPrimitive.ItemText>
+      )}
       <SelectPrimitive.ItemIndicator className="absolute end-2 flex size-4 items-center justify-center">
         <Icon name="check" className="size-4" />
       </SelectPrimitive.ItemIndicator>
@@ -88,7 +151,7 @@ function OptionItem<O extends SelectOption>({ o, renderMark }: { o: O; renderMar
   )
 }
 
-function Select<O extends SelectOption = SelectOption>({ options, value, onValueChange, id, className, size = "default", variant, edge, groups, placeholder, renderMark, disabled = false, name, required, invalid: invalidProp = false, animated, ...aria }: SelectProps<O>) {
+function Select<O extends SelectOption = SelectOption>({ options, value, onValueChange, id, className, size = "default", variant, edge, groups, placeholder, renderMark, renderPreview, disabled = false, name, required, invalid: invalidProp = false, animated, ...aria }: SelectProps<O>) {
   const row = useFieldRow()
   const resolvedVariant = resolveFieldVariant(variant, row)
   const inlineRow = row?.inRow === true && row.layout === "inline"
@@ -187,7 +250,7 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
         >
           <span className="flex min-w-0 items-center gap-2">
             {renderMark && selectedOption ? renderMark(selectedOption) : null}
-            <span data-slot="select-value" className="truncate">
+            <span data-slot="select-value" style={selectedOption?.style} className="truncate">
               {label}
             </span>
           </span>
@@ -205,21 +268,43 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
             ref={mergedContentRef}
             data-slot="select-content"
             data-picker-surface=""
+            data-layout={renderPreview ? "cards" : undefined}
             aria-label={aria["aria-label"]}
-            className={cn(LIST_CARD, "min-w-[min(var(--available-width,100vw),max(var(--reference-width,0px),10rem))]", PHONE_SHEET_SURFACE, "max-md:pointer-coarse:p-2")}
+            className={cn(
+              LIST_CARD,
+              renderPreview
+                ? "max-h-96 overflow-y-auto p-2 min-w-[min(var(--available-width,100vw),24rem)] max-w-[min(var(--available-width,100vw),30rem)]"
+                : "min-w-[min(var(--available-width,100vw),max(var(--reference-width,0px),10rem))]",
+              PHONE_SHEET_SURFACE,
+              "max-md:pointer-coarse:p-2",
+            )}
           >
-            {options.map((o) => (
-              <OptionItem key={o.value} o={o} renderMark={renderMark} />
-            ))}
+            {renderPreview ? (
+              options.length ? (
+                <div className="grid grid-cols-2 gap-1.5">
+                  {options.map((o) => (
+                    <OptionItem key={o.value} o={o} renderMark={renderMark} renderPreview={renderPreview} />
+                  ))}
+                </div>
+              ) : null
+            ) : (
+              options.map((o) => <OptionItem key={o.value} o={o} renderMark={renderMark} />)
+            )}
             {groups?.map((g) =>
               g.options.length ? (
-                <SelectPrimitive.ItemGroup key={g.label} data-slot="select-group" className="mt-1 first:mt-0">
+                <SelectPrimitive.ItemGroup key={g.label} data-slot="select-group" className={renderPreview ? "mt-2 first:mt-0" : "mt-1 first:mt-0"}>
                   <SelectPrimitive.ItemGroupLabel data-slot="select-group-label" className={cn("flex h-(--row-height) items-center px-2 text-ink-mute", GROUP_LABEL)}>
                     {g.label}
                   </SelectPrimitive.ItemGroupLabel>
-                  {g.options.map((o) => (
-                    <OptionItem key={o.value} o={o} renderMark={renderMark} />
-                  ))}
+                  {renderPreview ? (
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {g.options.map((o) => (
+                        <OptionItem key={o.value} o={o} renderMark={renderMark} renderPreview={renderPreview} />
+                      ))}
+                    </div>
+                  ) : (
+                    g.options.map((o) => <OptionItem key={o.value} o={o} renderMark={renderMark} />)
+                  )}
                 </SelectPrimitive.ItemGroup>
               ) : null,
             )}

@@ -2786,6 +2786,14 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 @utility font-heading {
   font-family: var(--font-heading, var(--font-sans));
   font-weight: var(--font-heading-weight, 600);
+  font-stretch: var(--font-heading-stretch, normal);
+}
+
+/* Read overrides at each numeric figure so applyNumericFont can separate figures from prose without touching code (`--font-mono`). */
+@utility font-numeric {
+  font-family: var(--font-numeric, var(--font-sans));
+  font-stretch: var(--font-numeric-stretch, normal);
+  font-variant-numeric: tabular-nums;
 }
 
 /* The system's font as the interface font (`SYSTEM_FONT`, written by `applyFont` as `data-font`): the monospace of

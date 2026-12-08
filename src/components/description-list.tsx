@@ -59,11 +59,11 @@ function DescriptionList({ items, values = "start", "aria-label": label }: Descr
             <dt className={end ? "min-w-0 text-ink wrap-anywhere" : "text-ink-mute"}>{item.name}</dt>
             <dd
               {...(selectableAttr !== undefined && { "data-selectable": selectableAttr })}
-              className={cn("m-0 min-w-0 wrap-anywhere", end ? "text-end text-xs text-ink-soft tabular-nums" : "text-ink", item.code && "font-mono text-xs break-all")}
+              className={cn("m-0 min-w-0 wrap-anywhere", end ? (item.code ? "text-end text-xs text-ink-soft tabular-nums" : "text-end text-xs text-ink-soft font-numeric tabular-nums") : "text-ink", item.code && "font-mono text-xs break-all")}
             >
               {item.value}
             </dd>
-            {notes ? <dd data-slot="description-note" className="m-0 min-w-6 text-end text-2xs text-ink-mute tabular-nums">{item.note}</dd> : null}
+            {notes ? <dd data-slot="description-note" className="m-0 min-w-6 text-end text-2xs text-ink-mute font-numeric tabular-nums">{item.note}</dd> : null}
           </React.Fragment>
         )
       })}

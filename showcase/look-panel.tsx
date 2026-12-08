@@ -101,7 +101,35 @@ const SHAPE_LABELS: Readonly<Record<ThemeShape, string>> = {
 
 const MOTION_LEVELS: readonly ('off' | MotionPresetName)[] = ['off', 'quiet', 'calm', 'premium']
 
-type ThemeSelectOption = SelectOption & { swatches: readonly string[] }
+type ThemeSelectOption = SelectOption & { swatches: readonly string[]; vars: Record<string, string> }
+
+const SHAPE_MARK: Readonly<Record<ThemeShape, string>> = {
+  square: 'rounded-ss-none',
+  sharp: 'rounded-ss-xs',
+  soft: 'rounded-ss-sm',
+  round: 'rounded-ss-md',
+}
+
+function ThemeMiniPreview({ vars }: { vars: Record<string, string> }) {
+  return (
+    <div style={vars as React.CSSProperties} className="flex h-12 w-full overflow-hidden rounded-sm border border-line bg-paper text-ink">
+      <div className="flex w-6 shrink-0 flex-col gap-1 border-e border-line bg-sidebar-paper p-1">
+        <span className="h-1.5 w-full rounded-sm bg-sidebar-selected" />
+        <span className="h-1 w-3/4 rounded-sm bg-sidebar-ink/25" />
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col justify-between p-1.5">
+        <div className="flex items-center gap-1">
+          <span className="h-1.5 w-8 rounded-sm bg-ink/30" />
+          <span className="ms-auto size-2 rounded-full bg-spot" />
+        </div>
+        <div className="flex items-center gap-1">
+          <span className="h-2.5 w-7 rounded-sm bg-primary" />
+          <span className="h-2.5 flex-1 rounded-sm border border-line bg-raised" />
+        </div>
+      </div>
+    </div>
+  )
+}
 
 function pickVars(vars: Record<string, string>, keys: readonly string[]): readonly string[] {
   return keys.map((key) => vars[key]).filter((hex): hex is string => Boolean(hex))
@@ -338,12 +366,13 @@ export function LookPanel(props: LookPanelProps) {
     const top: ThemeSelectOption[] = []
 
     for (const def of themes) {
+      const vars = themeVariables({ theme: def, scheme, tone, harmony, sidebar: null, ground: null })
       const swatches = previewSwatches(def, scheme, tone, harmony, null, null)
       const cleanName = def.label.replace(/, (clean|bold|soft)$/i, '')
-      if (def.id.endsWith('-clean')) clean.push({ value: def.id, label: cleanName, swatches })
-      else if (def.id.endsWith('-bold')) bold.push({ value: def.id, label: cleanName, swatches })
-      else if (def.id.endsWith('-soft')) soft.push({ value: def.id, label: cleanName, swatches })
-      else top.push({ value: def.id, label: def.label, swatches })
+      if (def.id.endsWith('-clean')) clean.push({ value: def.id, label: cleanName, swatches, vars })
+      else if (def.id.endsWith('-bold')) bold.push({ value: def.id, label: cleanName, swatches, vars })
+      else if (def.id.endsWith('-soft')) soft.push({ value: def.id, label: cleanName, swatches, vars })
+      else top.push({ value: def.id, label: def.label, swatches, vars })
     }
 
     const groups: SelectGroup<ThemeSelectOption>[] = [
@@ -357,8 +386,9 @@ export function LookPanel(props: LookPanelProps) {
 
   const topThemes = React.useMemo(() => {
     const customDef = yoursTheme ?? themes[0] ?? BASE_THEME
+    const customVars = themeVariables({ theme: customDef, scheme, tone, harmony, sidebar, ground })
     const customSwatches = previewSwatches(customDef, scheme, tone, harmony, sidebar, ground)
-    return [...presetTop, { value: yoursId, label: 'Your colours', swatches: customSwatches }]
+    return [...presetTop, { value: yoursId, label: 'Your colours', swatches: customSwatches, vars: customVars }]
   }, [presetTop, yoursId, yoursTheme, themes, scheme, tone, harmony, sidebar, ground])
 
   const harmonySwatches = React.useMemo(() => {
@@ -514,6 +544,7 @@ export function LookPanel(props: LookPanelProps) {
         >
           {THEME_SHAPES.map((name) => (
             <ToggleGroupItem key={name} value={name}>
+              <span aria-hidden="true" className={`size-2.5 shrink-0 border-t-2 border-s-2 border-current ${SHAPE_MARK[name]}`} />
               {SHAPE_LABELS[name]}
             </ToggleGroupItem>
           ))}
@@ -662,6 +693,7 @@ export function LookPanel(props: LookPanelProps) {
               onValueChange={(v) => onTheme(v)}
               animated={animated}
               renderMark={(o) => <SwatchStrip swatches={o.swatches} />}
+              renderPreview={(o) => <ThemeMiniPreview vars={o.vars} />}
             />
           </div>
         </div>

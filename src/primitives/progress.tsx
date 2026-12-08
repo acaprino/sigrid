@@ -103,7 +103,7 @@ const BAR_HEIGHT = { sm: "h-1", md: "h-1.5" } as const
 const Text = ({ mood, mark = false, inline = false, own = false, children }: { mood: Mood; mark?: boolean; inline?: boolean; own?: boolean; children: React.ReactNode }) => {
   const failed = mark && mood === "error"
   return (
-    <span data-slot="progress-text" aria-hidden="true" className={cn("text-xs leading-4 font-medium tabular-nums", own ? TEXT.active : TEXT[mood], failed && "inline-flex items-center gap-1", inline && "shrink-0 whitespace-nowrap")}>
+    <span data-slot="progress-text" aria-hidden="true" className={cn("text-xs leading-4 font-medium font-numeric", own ? TEXT.active : TEXT[mood], failed && "inline-flex items-center gap-1", inline && "shrink-0 whitespace-nowrap")}>
       {failed ? <Icon name="error" className="size-3.5" /> : null}
       {children}
     </span>
@@ -174,9 +174,9 @@ function ProgressRing({ size = "md", showValue, children, caption, color, classN
           <circle data-slot="progress-ring-track" cx="18" cy="18" r="16" fill="none" strokeWidth={ring.stroke} className="stroke-ink/10" />
           <circle data-slot="progress-ring-range" cx="18" cy="18" r="16" fill="none" strokeWidth={ring.stroke} pathLength={100} strokeDasharray={`${p.fraction * 100} 100`} strokeLinecap={p.fraction > 0 ? "round" : "butt"} className={c.own ? OWN_STROKE : STROKE[p.mood]} />
         </svg>
-        <span aria-hidden="true" className={cn("absolute flex max-w-full flex-col items-center tabular-nums", ring.text, ink, large && "px-4 text-center")}>
+        <span aria-hidden="true" className={cn("absolute flex max-w-full flex-col items-center font-numeric", ring.text, ink, large && "px-4 text-center")}>
           {inside}
-          {large && caption ? <span data-slot="progress-ring-caption" className="text-xs leading-4 font-normal tracking-normal text-ink-mute">{caption}</span> : null}
+          {large && caption ? <span data-slot="progress-ring-caption" className="font-sans font-stretch-normal text-xs leading-4 font-normal tracking-normal text-ink-mute">{caption}</span> : null}
         </span>
       </div>
       {p.mood !== "active" ? <Text mood={p.mood} own={c.own}>{p.text}</Text> : null}

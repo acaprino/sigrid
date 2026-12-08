@@ -50,7 +50,7 @@
   --color-border: #e0e0e0;
   --color-input: #c2c2c2; /* control borders (1.65:1 resting hairline; 3:1 with controls: strong) */
   --color-ring: #1f1f1f; /* the focus ring: the accent as text */
-  --color-selected: #e8e8e8; /* the selection tint */
+  --color-selected: #e9e9e9; /* the selection tint */
   --color-selected-ink: #161616;
   --color-spot: #1f1f1f; /* the theme's second colour as a fill; without one, the fill */
   --color-spot-foreground: #ffffff;
@@ -63,7 +63,7 @@
   --color-harmony-4: #121212;
   --color-sidebar-ink: #3c3c3c;
   --color-sidebar-mute: #676767;
-  --color-sidebar-selected: #e8e8e8;
+  --color-sidebar-selected: #e9e9e9;
   --color-sidebar-selected-ink: #161616;
   --color-sidebar-accent: #1f1f1f;
   --color-sidebar-accent-ink: #fafafa;
@@ -264,7 +264,7 @@
   --color-picture-ink-dark: #161616;
 }
 :where(:root, :host, [data-scheme], [style*="--elevation-xs"]) {
-  --elevation-light-xs: 0 1px 2px -1px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 1px 1px 0 color-mix(in srgb, var(--color-drop) 4%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
+  --elevation-light-xs: 0 1px 2px -1px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 1px 1px 0 color-mix(in srgb, var(--color-drop) 5%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 9%, transparent);
   --elevation-light-sm: 0 1px 2px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 3px 6px -2px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
   --elevation-light-md: 0 2px 4px -1px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 8px 18px -4px color-mix(in srgb, var(--color-drop) 11%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
   --elevation-light-lg: 0 4px 10px -2px color-mix(in srgb, var(--color-drop) 7%, transparent), 0 16px 32px -6px color-mix(in srgb, var(--color-drop) 15%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 9%, transparent);

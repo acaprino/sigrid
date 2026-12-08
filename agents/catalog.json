@@ -791,7 +791,7 @@
    "files": [
     {
      "file": "src/ambients.ts",
-     "about": "Curated look directions (\"ambients\") that pair Sigrid's existing theme, typography, corner, border, material,\nharmony, tone and density dials into six distinct, contrast-verified presets (`neotokyo`, `desk`, `corporate`,\n`warm`, `focus`, `editorial`). Each ambient carries a recommended seed colour and icon pack id while letting any\napp override its brand colour, icon pack or individual dials without writing custom CSS.",
+     "about": "Curated look directions (\"ambients\") that pair Sigrid's existing theme, typography, corner, border, material,\nharmony, tone and density dials into seven distinct, contrast-verified presets (`neotokyo`, `desk`, `corporate`,\n`warm`, `focus`, `editorial`, `kinetic`). Each ambient carries a recommended seed colour and icon pack id while\nletting any app override its brand colour, icon pack or individual dials without writing custom CSS.",
      "functions": [
       {
        "name": "ambientById",
@@ -826,7 +826,7 @@
        "fields": [
         {
          "name": "id",
-         "type": "\"neotokyo\" | \"desk\" | \"corporate\" | \"warm\" | \"focus\" | \"editorial\"",
+         "type": "\"neotokyo\" | \"desk\" | \"corporate\" | \"warm\" | \"focus\" | \"editorial\" | \"kinetic\"",
          "required": true
         },
         {
@@ -915,8 +915,13 @@
         },
         {
          "name": "heading",
-         "type": "{ readonly font: FontId; readonly weight: HeadingWeight; } | null",
+         "type": "{ readonly font: FontId; readonly weight: HeadingWeight; readonly stretch?: string | undefined; } | null",
          "required": true
+        },
+        {
+         "name": "numeric",
+         "type": "{ readonly font: FontId; readonly stretch?: string | undefined; } | null",
+         "doc": "Optional dedicated font for numeric figures (`applyNumericFont`), separate from prose and code (`--font-mono`)."
         },
         {
          "name": "monoFont",
@@ -942,7 +947,7 @@
        "fields": [
         {
          "name": "ambient",
-         "type": "\"neotokyo\" | \"desk\" | \"corporate\" | \"warm\" | \"focus\" | \"editorial\"",
+         "type": "\"neotokyo\" | \"desk\" | \"corporate\" | \"warm\" | \"focus\" | \"editorial\" | \"kinetic\"",
          "required": true
         },
         {
@@ -1399,7 +1404,7 @@
       {
        "name": "hueScale",
        "call": "(hue: HueName, tone: TonePreset, scheme: ThemeScheme) => HueScale",
-       "doc": "A tint in twelve steps, in one of the three tones (the engine's: Calm 0.45, Balanced 1 and Vivid 1.7 times the tint's chroma, inside what a screen can show) and in a scheme. Steps 3 to 8 are another colour in each tone, for every tint; the fill and the text of a tint already at the edge of the screen (amber, lime and turquoise in light) are the same in Balanced and in Vivid. Step 8 holds 3:1 on its own steps 1 and 2 and on the gray's; step 9 holds 3:1 on the gray's steps 1 and 2 (the page and the sidebar) and its label 4.5:1 on steps 9 and 10; step 11 holds 4.5:1 on steps 1 to 3 and on the gray's 1 and 2; step 12 holds 7:1 on steps 1 to 5. A tint that is light by nature (amber, lime) gets a darker fill in light, since a fill must be seen on the page. Pure: same arguments, same result."
+       "doc": "A tint in twelve steps, in one of the three tones (the engine's: Calm 0.7, Balanced 1 and Vivid 1.55 times the tint's chroma, inside what a screen can show) and in a scheme. Steps 3 to 8 are another colour in each tone, for every tint; the fill and the text of a tint already at the edge of the screen (amber, lime and turquoise in light) are the same in Balanced and in Vivid. Step 8 holds 3:1 on its own steps 1 and 2 and on the gray's; step 9 holds 3:1 on the gray's steps 1 and 2 (the page and the sidebar) and its label 4.5:1 on steps 9 and 10; step 11 holds 4.5:1 on steps 1 to 3 and on the gray's 1 and 2; step 12 holds 7:1 on steps 1 to 5. A tint that is light by nature (amber, lime) gets a darker fill in light, since a fill must be seen on the page. Pure: same arguments, same result."
       },
       {
        "name": "isHueName",
@@ -3651,8 +3656,13 @@
       },
       {
        "name": "applyHeadingFont",
-       "call": "(el: HTMLElement, font: FontId | null, weight?: HeadingWeight) => void",
-       "doc": "Puts a font on the titles of an element (`Heading`, the `font-heading` class): `--font-heading`, its weight in `--font-heading-weight` and `data-font-heading`. Passing `null` clears the overrides so titles use the inherited heading role, which defaults to the interface font at 500. An explicit font can use 400, 500 or 600."
+       "call": "(el: HTMLElement, font: FontId | null, weight?: HeadingWeight, stretch?: string | null) => void",
+       "doc": "Puts a font on the titles of an element (`Heading`, the `font-heading` class): `--font-heading`, its weight in `--font-heading-weight`, optional width stretch in `--font-heading-stretch`, and `data-font-heading`. Passing `null` clears the overrides so titles use the inherited heading role, which defaults to the interface font at 500. An explicit font can use 400, 500 or 600."
+      },
+      {
+       "name": "applyNumericFont",
+       "call": "(el: HTMLElement, font: FontId | null, { stretch }?: NumericFontOptions) => void",
+       "doc": "Puts a dedicated font on numeric figures (`Metric`, `Count`, `ProgressRing`, numeric `TableCell`, `Text numeric`, `Chart`, `ItemRow` numeric facts/meta, `DayStrip` notes and `font-numeric`): writes `--font-numeric`, optional width stretch in `--font-numeric-stretch`, and `data-font-numeric`. Passing `null` clears the override so figures inherit the interface font (`--font-sans`) with `tabular-nums`."
       },
       {
        "name": "applyTheme",
@@ -3691,6 +3701,16 @@
          "name": "iconStroke",
          "type": "number",
          "doc": "Shared standard icon stroke in CSS pixels. Omit it to inherit the stroke (1.5px by default)."
+        }
+       ]
+      },
+      {
+       "name": "NumericFontOptions",
+       "fields": [
+        {
+         "name": "stretch",
+         "type": "string",
+         "doc": "Optional `font-stretch` percentage (50%–200%, e.g. `'108%'`) for variable-width numeric faces such as `archivo`."
         }
        ]
       },
@@ -3745,9 +3765,12 @@
       "BASE_THEME",
       "FONT_VARIABLE",
       "HEADING_FONT_VARIABLE",
+      "HEADING_STRETCH_VARIABLE",
       "HEADING_WEIGHT_VARIABLE",
       "HeadingWeight",
       "MONO_FONT_VARIABLE",
+      "NUMERIC_FONT_VARIABLE",
+      "NUMERIC_STRETCH_VARIABLE",
       "THEME_ATTRIBUTES",
       "THEME_VARIABLES"
      ]
@@ -5569,7 +5592,7 @@
         },
         {
          "name": "level",
-         "type": "6 | 3 | 1 | 2 | 4 | 5",
+         "type": "3 | 6 | 1 | 2 | 4 | 5",
          "doc": "The level of the heading in the screen's outline (1 to 6). Absent: 1 for a page, 2 for a section, 3 for the others."
         },
         {
@@ -6020,6 +6043,11 @@
          "name": "mono",
          "type": "boolean",
          "doc": "A path, an id, a command: the monospace face at 13px (DESIGN.md `code-sm`), and it can be selected and copied wherever it is (in a desktop or native frame too). A long one breaks anywhere instead of widening its place, unless it is cut (`truncate`) or keeps its breaks (`pre`)."
+        },
+        {
+         "name": "numeric",
+         "type": "boolean",
+         "doc": "A figure, metric, count, macro, pace or price: renders with `font-numeric` (`--font-numeric` falling back to `--font-sans`, with `tabular-nums` and optional width stretch set by `applyNumericFont`)."
         },
         {
          "name": "selectable",
@@ -6697,6 +6725,11 @@
          "doc": "The mark drawn before an option's label in the button and list (`aria-hidden`), or null for none. Absent: no mark."
         },
         {
+         "name": "renderPreview",
+         "type": "((option: O) => React.ReactNode)",
+         "doc": "Visual preview drawn above each option's label inside the open popup, turning the list into a 2-column card grid (`data-layout=\"cards\"`) while keeping the closed trigger compact. The preview box is decorative (`aria-hidden`, `inert`, `data-primary-free`, `data-surface-free`). Absent: standard list rows."
+        },
+        {
          "name": "disabled",
          "type": "boolean",
          "doc": "The value cannot be changed: half opacity, no pointer, not reachable with Tab."
@@ -6750,7 +6783,7 @@
       },
       {
        "name": "SelectOption",
-       "doc": "An option: a value and its label. An app can add its own fields (`O extends SelectOption`) and draw them before the label with `renderMark` (a coloured shape, for example): the mark is the app's, the list is the toolkit's. `style` is put on the label in the list: a font shown in its own face, for example.",
+       "doc": "An option: a value and its label, with an optional quiet `description` shown under the label in the open list or card grid. An app can add its own fields (`O extends SelectOption`) and draw them before the label with `renderMark` (a coloured shape, for example) or above the label as a visual preview card with `renderPreview`: the mark or preview is the app's, the list is the toolkit's. `style` is put on the label (a font shown in its own face, for example).",
        "fields": [
         {
          "name": "value",
@@ -6761,6 +6794,11 @@
          "name": "label",
          "type": "string",
          "required": true
+        },
+        {
+         "name": "description",
+         "type": "string",
+         "doc": "Optional short secondary line shown under `label` inside the open list or card grid."
         },
         {
          "name": "style",
@@ -16337,7 +16375,7 @@
         },
         {
          "name": "headingLevel",
-         "type": "6 | 3 | 1 | 2 | 4 | 5",
+         "type": "3 | 6 | 1 | 2 | 4 | 5",
          "doc": "The level of the form and confirmation headings in the page outline. Defaults to 2."
         },
         {

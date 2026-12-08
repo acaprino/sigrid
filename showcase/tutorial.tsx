@@ -22,6 +22,7 @@ import {
   createInteractionBridge,
   densityVariables,
   effectPlays,
+  fontById,
   isDensityId,
   isMotionPreset,
   isThemeShape,
@@ -588,16 +589,18 @@ function FieldsStep({ animated }: { animated: boolean }) {
 
 /* ———— Step 5: Type & icons ———— */
 
-const PACK_OPTIONS: readonly { id: string; label: string; pack: IconPack; entry: string; symbol: string }[] = [
-  { id: 'dreamdiver', label: 'Dreamdiver (default)', pack: DREAMDIVER_ICONS, entry: '@acaprino/sigrid', symbol: 'DREAMDIVER_ICONS' },
-  { id: 'neotokyo', label: 'Neo-Tokyo', pack: NEOTOKYO_ICONS, entry: '@acaprino/sigrid/icons-neotokyo', symbol: 'NEOTOKYO_ICONS' },
-  { id: 'xiox', label: 'Xiox', pack: XIOX_ICONS, entry: '@acaprino/sigrid/icons-xiox', symbol: 'XIOX_ICONS' },
-  { id: 'lucide', label: 'Lucide', pack: LUCIDE_ICONS, entry: '@acaprino/sigrid/icons-lucide', symbol: 'LUCIDE_ICONS' },
-  { id: 'tabler', label: 'Tabler', pack: TABLER_ICONS, entry: '@acaprino/sigrid/icons-tabler', symbol: 'TABLER_ICONS' },
-  { id: 'phosphor', label: 'Phosphor', pack: PHOSPHOR_ICONS, entry: '@acaprino/sigrid/icons-phosphor', symbol: 'PHOSPHOR_ICONS' },
-  { id: 'hugeicons', label: 'Hugeicons', pack: HUGEICONS, entry: '@acaprino/sigrid/icons-hugeicons', symbol: 'HUGEICONS' },
-  { id: 'remix', label: 'Remix', pack: REMIX_ICONS, entry: '@acaprino/sigrid/icons-remix', symbol: 'REMIX_ICONS' },
+const PACK_OPTIONS: readonly { value: string; id: string; label: string; description: string; pack: IconPack; entry: string; symbol: string }[] = [
+  { value: 'dreamdiver', id: 'dreamdiver', label: 'Dreamdiver', description: 'Editorial butt-cap (default)', pack: DREAMDIVER_ICONS, entry: '@acaprino/sigrid', symbol: 'DREAMDIVER_ICONS' },
+  { value: 'neotokyo', id: 'neotokyo', label: 'Neo-Tokyo', description: 'Sharp 45° HUD chamfers', pack: NEOTOKYO_ICONS, entry: '@acaprino/sigrid/icons-neotokyo', symbol: 'NEOTOKYO_ICONS' },
+  { value: 'xiox', id: 'xiox', label: 'Xiox', description: 'Carved solid silhouettes', pack: XIOX_ICONS, entry: '@acaprino/sigrid/icons-xiox', symbol: 'XIOX_ICONS' },
+  { value: 'lucide', id: 'lucide', label: 'Lucide', description: 'Clean balanced strokes', pack: LUCIDE_ICONS, entry: '@acaprino/sigrid/icons-lucide', symbol: 'LUCIDE_ICONS' },
+  { value: 'tabler', id: 'tabler', label: 'Tabler', description: 'Technical UI outlines', pack: TABLER_ICONS, entry: '@acaprino/sigrid/icons-tabler', symbol: 'TABLER_ICONS' },
+  { value: 'phosphor', id: 'phosphor', label: 'Phosphor', description: 'Friendly soft contours', pack: PHOSPHOR_ICONS, entry: '@acaprino/sigrid/icons-phosphor', symbol: 'PHOSPHOR_ICONS' },
+  { value: 'hugeicons', id: 'hugeicons', label: 'Hugeicons', description: 'Superellipse outlines', pack: HUGEICONS, entry: '@acaprino/sigrid/icons-hugeicons', symbol: 'HUGEICONS' },
+  { value: 'remix', id: 'remix', label: 'Remix', description: 'Crisp geometric contours', pack: REMIX_ICONS, entry: '@acaprino/sigrid/icons-remix', symbol: 'REMIX_ICONS' },
 ]
+
+const PACK_PREVIEW_ICONS: readonly IconName[] = ['home', 'search', 'tasks', 'settings']
 
 const SAMPLE_ICONS: readonly IconName[] = ['home', 'inbox', 'search', 'tasks', 'date', 'receipt', 'folder', 'settings']
 
@@ -621,11 +624,11 @@ function TypographyStep({ animated }: { animated: boolean }) {
           <Column gap="xs">
             <Text variant="note">Typeface</Text>
             <ToggleGroup aria-label="Typeface" value={font} onValueChange={(v) => v && setFont(v as FontId)} animated={animated}>
-              <ToggleGroupItem value="instrument">Instrument Sans</ToggleGroupItem>
-              <ToggleGroupItem value="plex">IBM Plex Sans</ToggleGroupItem>
-              <ToggleGroupItem value="lexend">Lexend</ToggleGroupItem>
-              <ToggleGroupItem value="atkinson">Atkinson Next</ToggleGroupItem>
-              <ToggleGroupItem value="nunito">Nunito</ToggleGroupItem>
+              <ToggleGroupItem value="instrument"><span style={{ fontFamily: fontById('instrument').stack }}>Instrument Sans</span></ToggleGroupItem>
+              <ToggleGroupItem value="figtree"><span style={{ fontFamily: fontById('figtree').stack }}>Figtree</span></ToggleGroupItem>
+              <ToggleGroupItem value="plex"><span style={{ fontFamily: fontById('plex').stack }}>IBM Plex Sans</span></ToggleGroupItem>
+              <ToggleGroupItem value="lexend"><span style={{ fontFamily: fontById('lexend').stack }}>Lexend</span></ToggleGroupItem>
+              <ToggleGroupItem value="nunito"><span style={{ fontFamily: fontById('nunito').stack }}>Nunito</span></ToggleGroupItem>
             </ToggleGroup>
           </Column>
 
@@ -637,7 +640,21 @@ function TypographyStep({ animated }: { animated: boolean }) {
                 value={packId}
                 onValueChange={setPackId}
                 animated={animated}
-                options={PACK_OPTIONS.map((p) => ({ value: p.id, label: p.label }))}
+                options={[...PACK_OPTIONS]}
+                renderMark={(o) => (
+                  <IconProvider pack={o.pack}>
+                    <Icon name="home" className="size-4 shrink-0" />
+                  </IconProvider>
+                )}
+                renderPreview={(o) => (
+                  <IconProvider pack={o.pack}>
+                    <span className="flex items-center justify-center gap-3 text-ink">
+                      {PACK_PREVIEW_ICONS.map((name) => (
+                        <Icon key={name} name={name} className="size-4" />
+                      ))}
+                    </span>
+                  </IconProvider>
+                )}
               />
             </div>
           </Column>

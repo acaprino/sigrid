@@ -26,11 +26,11 @@ export const LOOK: SchemeCommandsOptions = {
 export const DENSITY: DensityId = 'normal'
 
 /**
- * The type: the font of the interface and, if the titles have another, theirs with its weight (400, 500 or 600).
- * Ten OFL families (`BUNDLED_FONT_IDS`) come with the toolkit (`fonts.css`): `instrument` (default), `plex`, `inter`,
- * `lexend`, `atkinson`, `nunito`, `serif`, `exo`, `chakra` and `mono`. Any other id of `FONTS` falls back along its
- * stack unless the app loads its files. For a ready-made direction (font, corners, material, density and tone
- * together), see `ambientTheme`, `ambientTone` and `applyAmbient`.
+ * The type: the font of the interface and, if the titles or numeric figures have another, theirs (`applyHeadingFont`,
+ * `applyNumericFont`). Twelve OFL families (`BUNDLED_FONT_IDS`) come with the toolkit (`fonts.css`): `instrument`
+ * (default), `plex`, `inter`, `lexend`, `atkinson`, `nunito`, `figtree`, `archivo`, `serif`, `exo`, `chakra` and
+ * `mono`. Any other id of `FONTS` falls back along its stack unless the app loads its files. For a ready-made direction
+ * (font, corners, material, density and tone together), see `ambientTheme`, `ambientTone` and `applyAmbient`.
  */
 export const FONT: FontId = 'instrument'
 export const HEADING: { font: FontId; weight: HeadingWeight } | null = null

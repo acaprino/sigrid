@@ -7,7 +7,7 @@ import { DENSITY_VARIABLES } from './density'
 import { groundSurfacesFor } from './color-theme'
 import { DEFAULT_FONT, DISPLAY_FONT, FONTS, SYSTEM_FONT, isColorHarmony, isSidebarKind } from './theme-catalog'
 import type { ColorHarmony, FontDef, FontId, SidebarKind, Surfaces, ThemeDef } from './theme-catalog'
-import { GLASS_VARIABLES, fromHex, isAccentColor, themeTokens, tokensFor } from './theme-engine'
+import { GLASS_VARIABLES, fromHex, isAccentColor, presetTone, themeTokens, tokensFor } from './theme-engine'
 import type { OwnTheme, ThemeScheme, ThemeTokens, ThemeTone } from './theme-engine'
 import { paletteTheme } from './palette'
 import type { PalettePick } from './palette'
@@ -87,7 +87,7 @@ function tokensOf(pick: ThemePick): ThemeTokens {
 export const BASE_THEME: ThemeDef = { id: 'base', label: 'Base', hue: 0, chroma: 0, accent: [0, 0], sidebar: 'tenue', palette: 'mono', light: 'bright' }
 
 /** The root attributes that carry the theme, the font, the ambient and the density: another document that shows part of the app copies them (`copyTheme`). */
-export const THEME_ATTRIBUTES = ['data-theme', 'data-scheme', 'data-ambient', 'data-sidebar', 'data-harmony', 'data-tone', 'data-keys', 'data-controls', 'data-tabs', 'data-status-strip', 'data-material', 'data-float', 'data-font', 'data-font-heading', 'data-density'] as const
+export const THEME_ATTRIBUTES = ['data-theme', 'data-scheme', 'data-ambient', 'data-sidebar', 'data-harmony', 'data-tone', 'data-keys', 'data-controls', 'data-tabs', 'data-status-strip', 'data-material', 'data-float', 'data-font', 'data-font-heading', 'data-font-numeric', 'data-density'] as const
 
 /** The optional/material attributes written by a theme (`ThemeDef.keys`, `controls`, `tabs`, `statusStrip`, `material`, and `data-float` with a stated `Surfaces.glass.float`): cleared whenever the next theme omits or turns them off. */
 const ASKED_ATTRIBUTES = ['data-keys', 'data-controls', 'data-tabs', 'data-status-strip', 'data-material', 'data-float'] as const
@@ -98,18 +98,23 @@ export const FONT_VARIABLE = '--font-sans'
 export const MONO_FONT_VARIABLE = '--font-mono'
 const FONT_ICON_STROKE_VARIABLE = '--font-icon-stroke'
 
-/** The titles' font and its weight, written by `applyHeadingFont`; unset, titles use the interface font at 500. */
+/** The titles' font, weight and optional width stretch, written by `applyHeadingFont`; unset, titles use the interface font at 500. */
 export const HEADING_FONT_VARIABLE = '--font-heading'
 export const HEADING_WEIGHT_VARIABLE = '--font-heading-weight'
+export const HEADING_STRETCH_VARIABLE = '--font-heading-stretch'
+
+/** The numeric figures' font and optional width stretch, written by `applyNumericFont`; unset, figures inherit `--font-sans` with `tabular-nums`. */
+export const NUMERIC_FONT_VARIABLE = '--font-numeric'
+export const NUMERIC_STRETCH_VARIABLE = '--font-numeric-stretch'
 
 /**
- * The names of the variables that `applyTheme`, `applyFont`, `applyHeadingFont` and `applyDensity` write: they are the
- * same for every theme, scheme and density, but for the surfaces of a glass page (`GLASS_VARIABLES`), which only a glass
- * theme writes.
+ * The names of the variables that `applyTheme`, `applyFont`, `applyHeadingFont`, `applyNumericFont` and `applyDensity`
+ * write: they are the same for every theme, scheme and density, but for the surfaces of a glass page (`GLASS_VARIABLES`),
+ * which only a glass theme writes.
  */
 export const THEME_VARIABLES: readonly string[] = (() => {
   const t = themeTokens(BASE_THEME, 'light')
-  return [...Object.keys(t.colors).map((k) => `--color-${k}`), ...Object.keys(t.shape), ...GLASS_VARIABLES, FONT_VARIABLE, MONO_FONT_VARIABLE, FONT_ICON_STROKE_VARIABLE, HEADING_FONT_VARIABLE, HEADING_WEIGHT_VARIABLE, ...DENSITY_VARIABLES]
+  return [...Object.keys(t.colors).map((k) => `--color-${k}`), ...Object.keys(t.shape), ...GLASS_VARIABLES, FONT_VARIABLE, MONO_FONT_VARIABLE, FONT_ICON_STROKE_VARIABLE, HEADING_FONT_VARIABLE, HEADING_WEIGHT_VARIABLE, HEADING_STRETCH_VARIABLE, NUMERIC_FONT_VARIABLE, NUMERIC_STRETCH_VARIABLE, ...DENSITY_VARIABLES]
 })()
 
 export function isFontId(value: unknown): value is FontId {
@@ -137,8 +142,8 @@ const VISIBLE_STEP = 12
  * previews that are one and the same.
  */
 export function toneHasEffect(pick: Omit<ThemePick, 'tone'>): boolean {
-  const calm = tokensOf({ ...pick, tone: { intensity: 'faded', light: 'theme' } }).colors as Record<string, string>
-  const vivid = tokensOf({ ...pick, tone: { intensity: 'vivid', light: 'theme' } }).colors as Record<string, string>
+  const calm = tokensOf({ ...pick, tone: presetTone('calm') }).colors as Record<string, string>
+  const vivid = tokensOf({ ...pick, tone: presetTone('vivid') }).colors as Record<string, string>
   const channels = (hex: string) => (/^#[0-9a-f]{6}/i.test(hex) ? [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16)) : null)
   return Object.keys(calm).some((name) => {
     const a = channels(calm[name]!)
@@ -208,21 +213,59 @@ export function applyFont(el: HTMLElement, font: FontId, { iconStroke }: FontOpt
 /** The weights a heading font may take (R7). */
 export type HeadingWeight = 400 | 500 | 600
 
+export interface NumericFontOptions {
+  /** Optional `font-stretch` percentage (50%–200%, e.g. `'108%'`) for variable-width numeric faces such as `archivo`. */
+  readonly stretch?: string | undefined
+}
+
+function validStretch(value: string | null | undefined): string | null {
+  if (!value) return null
+  const trimmed = value.trim()
+  if (!/^\d{2,3}(?:\.\d+)?%$/.test(trimmed)) return null
+  const n = Number.parseFloat(trimmed)
+  return Number.isFinite(n) && n >= 50 && n <= 200 ? trimmed : null
+}
+
 /**
  * Puts a font on the titles of an element (`Heading`, the `font-heading` class): `--font-heading`, its weight in
- * `--font-heading-weight` and `data-font-heading`. Passing `null` clears the overrides so titles use the inherited
- * heading role, which defaults to the interface font at 500. An explicit font can use 400, 500 or 600.
+ * `--font-heading-weight`, optional width stretch in `--font-heading-stretch`, and `data-font-heading`. Passing `null`
+ * clears the overrides so titles use the inherited heading role, which defaults to the interface font at 500. An
+ * explicit font can use 400, 500 or 600.
  */
-export function applyHeadingFont(el: HTMLElement, font: FontId | null, weight: HeadingWeight = 600): void {
+export function applyHeadingFont(el: HTMLElement, font: FontId | null, weight: HeadingWeight = 600, stretch?: string | null): void {
   if (font === null) {
     el.style.removeProperty(HEADING_FONT_VARIABLE)
     el.style.removeProperty(HEADING_WEIGHT_VARIABLE)
+    el.style.removeProperty(HEADING_STRETCH_VARIABLE)
     el.removeAttribute('data-font-heading')
     return
   }
   el.style.setProperty(HEADING_FONT_VARIABLE, fontById(font).stack)
   el.style.setProperty(HEADING_WEIGHT_VARIABLE, String(weight))
+  const safeStretch = validStretch(stretch)
+  if (safeStretch) el.style.setProperty(HEADING_STRETCH_VARIABLE, safeStretch)
+  else el.style.removeProperty(HEADING_STRETCH_VARIABLE)
   el.setAttribute('data-font-heading', font)
+}
+
+/**
+ * Puts a dedicated font on numeric figures (`Metric`, `Count`, `ProgressRing`, numeric `TableCell`, `Text numeric`,
+ * `Chart`, `ItemRow` numeric facts/meta, `DayStrip` notes and `font-numeric`): writes `--font-numeric`, optional width
+ * stretch in `--font-numeric-stretch`, and `data-font-numeric`. Passing `null` clears the override so figures inherit
+ * the interface font (`--font-sans`) with `tabular-nums`.
+ */
+export function applyNumericFont(el: HTMLElement, font: FontId | null, { stretch }: NumericFontOptions = {}): void {
+  if (font === null) {
+    el.style.removeProperty(NUMERIC_FONT_VARIABLE)
+    el.style.removeProperty(NUMERIC_STRETCH_VARIABLE)
+    el.removeAttribute('data-font-numeric')
+    return
+  }
+  el.style.setProperty(NUMERIC_FONT_VARIABLE, fontById(font).stack)
+  const safeStretch = validStretch(stretch)
+  if (safeStretch) el.style.setProperty(NUMERIC_STRETCH_VARIABLE, safeStretch)
+  else el.style.removeProperty(NUMERIC_STRETCH_VARIABLE)
+  el.setAttribute('data-font-numeric', font)
 }
 
 /** Copies the theme, font and density of one element onto another (separate windows copy those of the main one). */

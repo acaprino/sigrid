@@ -388,6 +388,11 @@ export type TextProps = LayoutAttributes & {
    */
   mono?: boolean | undefined
   /**
+   * A figure, metric, count, macro, pace or price: renders with `font-numeric` (`--font-numeric` falling back to
+   * `--font-sans`, with `tabular-nums` and optional width stretch set by `applyNumericFont`).
+   */
+  numeric?: boolean | undefined
+  /**
    * Override text selection (`data-selectable`): `true` enables selecting and copying even inside a desktop or native
    * `AppShell`, `false` disables selection even on the web or inside a selectable container, and omitted inherits from
    * the surrounding region (defaulting to `true` when `mono` is set).
@@ -413,7 +418,7 @@ const TONE_ROW = "[:is([aria-current=true],[data-current],[data-slot=table-row]:
 const TRUNCATE = "block max-w-full min-w-0 truncate"
 
 /** A line of text at the weight it carries: the text around it, muted, a caption or a kicker. */
-function Text({ variant = "body", as = "span", pre = false, truncate = false, mono = false, selectable, tone, srOnly = false, children, ...props }: TextProps) {
+function Text({ variant = "body", as = "span", pre = false, truncate = false, mono = false, numeric = false, selectable, tone, srOnly = false, children, ...props }: TextProps) {
   const Tag = as
   const rest = own(props)
   const selectableAttr = selectable === false ? "false" : (selectable ?? mono) ? "" : undefined
@@ -430,6 +435,7 @@ function Text({ variant = "body", as = "span", pre = false, truncate = false, mo
         cn(
           // Before the variant: a caption or a kicker in the monospace face keeps its own size.
           mono && "font-mono text-xs",
+          !mono && numeric && "font-numeric",
           TEXT[variant],
           tone && [TONE[tone], TONE_ROW],
           pre && "break-words whitespace-pre-wrap",

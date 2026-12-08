@@ -76,7 +76,7 @@ function Count({ value, label, reserve, rolling = true, cue, animated, className
       data-cued={cued ? "" : undefined}
       data-cue-motion={cued && allowed && movementPlays('cue', settings) ? "" : undefined}
       aria-hidden={empty || undefined}
-      className={cn("text-2xs text-ink-mute tabular-nums", empty && "invisible", className)}
+      className={cn("text-2xs text-ink-mute font-numeric", empty && "invisible", className)}
     >
       {roll ? (
         <span key={roll.key} data-slot="count-value">

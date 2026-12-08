@@ -215,7 +215,7 @@ export function ChartTooltip({ active, payload, label, nameFromPayload = false, 
   return (
     <div data-slot="chart-tooltip" role="status" style={{ maxWidth: plot?.width }}
       onMouseMove={(event) => event.stopPropagation()}
-      className="flex max-w-full flex-col gap-2 rounded-lg bg-popover px-3 py-2 text-xs wrap-anywhere whitespace-normal text-ink shadow-md tabular-nums">
+      className="flex max-w-full flex-col gap-2 rounded-lg bg-popover px-3 py-2 text-xs wrap-anywhere whitespace-normal text-ink shadow-md">
       {heading ? <p className="border-b border-line pb-2 font-medium wrap-break-word text-ink">{heading}</p> : null}
       <div className="flex flex-col gap-1">
         {entries.map((entry, index) => {
@@ -232,7 +232,7 @@ export function ChartTooltip({ active, payload, label, nameFromPayload = false, 
                 <SeriesMarker color={meta?.color ?? entry.color} dashed={meta?.dashed} shape={meta?.shape} />
                 <span className="wrap-break-word">{displayName}</span>
               </span>
-              <span className="text-end font-medium text-ink">{formatted}</span>
+              <span className="text-end font-medium text-ink font-numeric">{formatted}</span>
             </div>
           )
         })}
@@ -369,6 +369,7 @@ function ChartFrame({
 }
 
 const AXIS_TICK = { fill: 'var(--color-ink-mute)', fontSize: 12 } as const
+const NUMERIC_AXIS_TICK = { ...AXIS_TICK, fontFamily: 'var(--font-numeric, var(--font-sans))', fontVariantNumeric: 'tabular-nums' } as const
 const CHART_MARGIN = { top: 24, right: 16, bottom: 4, left: 8 }
 const TOOLTIP_WRAPPER = { maxWidth: '100%', pointerEvents: 'auto' } as const
 
@@ -519,7 +520,7 @@ export function LineChart<Row extends Record<string, unknown>>({
         <Plot title={ariaLabel} aria-label={ariaLabel} data={data as Row[]} margin={CHART_MARGIN}>
           <CartesianGrid vertical={false} stroke="var(--line-subtle)" />
           <XAxis dataKey={xKey as string} ticks={ticks} tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={formatX} />
-          <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={tickFormatter} />
+          <YAxis tick={NUMERIC_AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={tickFormatter} />
           {referenceBands(bands)}
           <ReferenceLine y={0} stroke="var(--color-line)" />
           {referenceLines(targets)}
@@ -588,13 +589,13 @@ export function BarChart<Row extends Record<string, unknown>>({
           <CartesianGrid vertical={horizontal} horizontal={!horizontal} stroke="var(--line-subtle)" />
           {horizontal ? (
             <>
-              <XAxis type="number" tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={tickFormatter} />
+              <XAxis type="number" tick={NUMERIC_AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={tickFormatter} />
               <YAxis type="category" dataKey={xKey as string} tick={AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={formatX} />
             </>
           ) : (
             <>
               <XAxis dataKey={xKey as string} ticks={ticks} tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={formatX} />
-              <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={tickFormatter} />
+              <YAxis tick={NUMERIC_AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={tickFormatter} />
             </>
           )}
           {referenceBands(bands, horizontal)}
@@ -685,8 +686,8 @@ export function ComboChart<Row extends Record<string, unknown>>({
           <ChartPatternDefs prefix={patternPrefix} entries={styles.map((st, index) => ({ color: colors[index]!, pattern: (series[index]?.as ?? 'bar') === 'bar' ? st.pattern : 'solid' }))} />
           <CartesianGrid vertical={false} stroke="var(--line-subtle)" />
           <XAxis dataKey={xKey as string} ticks={ticks} tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={formatX} {...(hasBars ? { scale: 'band' as const } : {})} />
-          <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={tickFormatter} />
-          {twoAxes ? <YAxis yAxisId={END_AXIS} orientation="right" tick={AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={endTickFormatter} /> : null}
+          <YAxis tick={NUMERIC_AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={tickFormatter} />
+          {twoAxes ? <YAxis yAxisId={END_AXIS} orientation="right" tick={NUMERIC_AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={endTickFormatter} /> : null}
           {referenceBands(bands, false, twoAxes)}
           <ReferenceLine y={0} stroke="var(--color-line)" />
           {twoAxes ? <ReferenceLine yAxisId={END_AXIS} y={0} stroke="var(--color-line)" /> : null}
@@ -743,7 +744,7 @@ function ChartCenter({ value, label }: { value?: string | number | undefined; la
   if (value === undefined && label === undefined) return null
   return (
     <div data-slot="chart-center" className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-      {value !== undefined ? <span className="text-xl font-semibold text-ink tabular-nums">{typeof value === 'number' && numberFormat ? numberFormat(value) : value}</span> : null}
+      {value !== undefined ? <span className="text-xl font-semibold text-ink font-numeric">{typeof value === 'number' && numberFormat ? numberFormat(value) : value}</span> : null}
       {label !== undefined ? <span className="text-xs text-ink-mute">{label}</span> : null}
     </div>
   )

@@ -75,7 +75,7 @@ x-zsd:
       - "Colours: engine only (colorTheme neutral), opaque pressed tokens."
       - "Coarse pointer: >=44px rows and hit areas, >=36px controls, body-lg text/fields, phone bottom sheets."
       - "R10 exception: colour picker uses 24px swatches; part `color` prop overrides accent."
-      - "Font system: Instrument Sans default; ten bundled OFL faces."
+      - "Font system: Instrument Sans default; 12 OFL faces; numeric role."
   implementation:
     token-source: src/styles/theme.css
     component-sources:
@@ -289,7 +289,7 @@ typography:
     fontWeight: 400
     lineHeight: 1.43
   body-md-plex:
-    fontFamily: "IBM Plex Sans, Lexend, Nunito, Exo 2, Chakra Petch, sans-serif"
+    fontFamily: "IBM Plex Sans, Lexend, Nunito, Figtree, Archivo, Exo 2, Chakra Petch, sans-serif"
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.43
@@ -520,7 +520,7 @@ Engine supplies eighteen user dots (`x-zsd.icons.dot`, 3:1), eight label pairs a
 - `body-sm`, `reading`: Compact metadata (`body-sm`) and long prose (`reading` in `Column width="prose"`).
 - `label-md`, `label-sm`, `code-sm`: Control labels, badges, key hints and inline code (`font-mono`).
 
-Sigrid bundles ten OFL faces with Inter fallback. `applyFont`, `applyHeadingFont` and `applyAmbient` set face, headings and density.
+Sigrid bundles 12 OFL faces (Inter fallback) via `applyFont`, `applyHeadingFont`, `applyNumericFont` and `applyAmbient`.
 
 Use 400 for body/reading, 500 for control labels, 600 for titles/emphasis, 700 for bold tabs, and tabular numbers for counts. Pair `label-md` with `size-md` icons on the shared stroke.
 

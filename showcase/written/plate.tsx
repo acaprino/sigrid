@@ -89,7 +89,7 @@ export function App() {
           {MACROS.map((macro) => (
             <Column key={macro.id} gap="xs">
               <Text variant="note">{macro.label}</Text>
-              <Text variant="strong">{sum(macro.id)} <Text variant="muted">/ {macro.target} g</Text></Text>
+              <Text variant="strong" numeric>{sum(macro.id)} <Text variant="muted" numeric>/ {macro.target} g</Text></Text>
               <Progress size="sm" aria-label={macro.label} value={sum(macro.id)} max={macro.target} color={macro.color} valueText={`${sum(macro.id)} of ${macro.target} grams`} />
             </Column>
           ))}

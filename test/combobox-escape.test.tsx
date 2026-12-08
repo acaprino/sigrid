@@ -143,6 +143,30 @@ test('pickers support compact sm sizing, quiet borderless variant, portal popups
   expect(card.contains(datePositioner)).toBe(false)
   unmount()
 
+  const picked = vi.fn()
+  const previewRender = render(
+    <Select
+      aria-label="Direction"
+      value="focus"
+      onValueChange={picked}
+      options={[
+        { value: 'focus', label: 'Focus', description: 'ADHD calm' },
+        { value: 'kinetic', label: 'Kinetic', description: 'Sport & nutrition' },
+      ]}
+      renderPreview={(o) => <span data-preview-id={o.value}>{o.label}</span>}
+    />,
+  )
+  fireEvent.click(screen.getByRole('combobox', { name: 'Direction' }))
+  const listbox = await screen.findByRole('listbox', { name: 'Direction' })
+  expect(listbox.getAttribute('data-layout')).toBe('cards')
+  expect(listbox.querySelectorAll('[data-slot="select-item"][data-card]').length).toBe(2)
+  expect(listbox.querySelector('[data-slot="select-item-preview"][data-primary-free][data-surface-free]')).not.toBeNull()
+  expect(listbox.textContent).toContain('Sport & nutrition')
+  fireEvent.click(screen.getByRole('option', { name: /Kinetic/ }))
+  await settle(20)
+  expect(picked).toHaveBeenCalledWith('kinetic')
+  previewRender.unmount()
+
   // The Italian words are a whole language: every key of the English, said in Italian, and the colours and the
   // movements by name, as the parts look them up.
   expect(differences(DEFAULT_WORDS, ITALIAN_WORDS, '')).toEqual([])

@@ -1,7 +1,7 @@
 // Curated look directions ("ambients") that pair Sigrid's existing theme, typography, corner, border, material,
-// harmony, tone and density dials into six distinct, contrast-verified presets (`neotokyo`, `desk`, `corporate`,
-// `warm`, `focus`, `editorial`). Each ambient carries a recommended seed colour and icon pack id while letting any
-// app override its brand colour, icon pack or individual dials without writing custom CSS.
+// harmony, tone and density dials into seven distinct, contrast-verified presets (`neotokyo`, `desk`, `corporate`,
+// `warm`, `focus`, `editorial`, `kinetic`). Each ambient carries a recommended seed colour and icon pack id while
+// letting any app override its brand colour, icon pack or individual dials without writing custom CSS.
 import { applyDensity, DEFAULT_DENSITY, isDensityId, type DensityId } from './density'
 import {
   isColorHarmony,
@@ -18,14 +18,14 @@ import {
   type ThemeShape,
 } from './theme-catalog'
 import { fromHex, isAccentColor, presetTone, type ThemeScheme, type ThemeTone, type TonePreset } from './theme-engine'
-import { applyFont, applyHeadingFont, applyTheme, fontById, MONO_FONT_VARIABLE, type HeadingWeight } from './themes'
+import { applyFont, applyHeadingFont, applyNumericFont, applyTheme, fontById, MONO_FONT_VARIABLE, type HeadingWeight } from './themes'
 
-/** The six curated ambient ids offered by Sigrid. */
-export const AMBIENT_IDS = ['neotokyo', 'desk', 'corporate', 'warm', 'focus', 'editorial'] as const
+/** The seven curated ambient ids offered by Sigrid. */
+export const AMBIENT_IDS = ['neotokyo', 'desk', 'corporate', 'warm', 'focus', 'editorial', 'kinetic'] as const
 export type AmbientId = (typeof AMBIENT_IDS)[number]
 
 /** Recommended official Sigrid icon pack id paired with an ambient (kept as data so core imports no optional packs). */
-export type AmbientIconPackId = 'neotokyo' | 'tabler' | 'lucide' | 'phosphor' | 'dreamdiver' | 'xiox'
+export type AmbientIconPackId = 'neotokyo' | 'tabler' | 'lucide' | 'phosphor' | 'dreamdiver' | 'xiox' | 'remix'
 
 /** The full specification of one Sigrid ambient direction. */
 export interface AmbientDef {
@@ -50,7 +50,9 @@ export interface AmbientDef {
   readonly dark: ThemeDark
   readonly density: DensityId
   readonly font: FontId
-  readonly heading: { readonly font: FontId; readonly weight: HeadingWeight } | null
+  readonly heading: { readonly font: FontId; readonly weight: HeadingWeight; readonly stretch?: string | undefined } | null
+  /** Optional dedicated font for numeric figures (`applyNumericFont`), separate from prose and code (`--font-mono`). */
+  readonly numeric?: { readonly font: FontId; readonly stretch?: string | undefined } | null | undefined
   /** Optional monospace font id override (e.g. `'mono'` for JetBrains Mono HUD telemetry). */
   readonly monoFont?: FontId | undefined
   /** Optional standard icon stroke in px. */
@@ -60,13 +62,14 @@ export interface AmbientDef {
 }
 
 /**
- * The six curated Sigrid ambient directions:
- * - `neotokyo`: futuristic 2000s HUD (`Chakra Petch` titles, `Exo 2` UI, `JetBrains Mono` data, `square` 0px, `strong` borders, `boxed` keys, `glass`, `compact`, `vivid`, `tetradic`, `deep` tinted dark, `NEOTOKYO_ICONS`);
- * - `desk`: trading terminal / dense multi-panel workstation (`IBM Plex Sans` + `JetBrains Mono`, signal amber on neutral deep black, `square` 0px, `strong` borders, `boxed` keys, `scura` sidebar, `solid`, `compact`, `vivid`, `complementary`, `TABLER_ICONS`);
+ * The seven curated Sigrid ambient directions:
+ * - `neotokyo`: futuristic 2000s HUD (`Chakra Petch` titles, `Exo 2` UI, `JetBrains Mono` figures/code, `square` 0px, `strong` borders, `boxed` keys, `glass`, `compact`, `vivid`, `tetradic`, `deep` tinted dark, `NEOTOKYO_ICONS`);
+ * - `desk`: trading terminal / dense multi-panel workstation (`IBM Plex Sans` UI + `JetBrains Mono` figures/code, signal amber on neutral deep black, `square` 0px, `strong` borders, `boxed` keys, `scura` sidebar, `solid`, `compact`, `vivid`, `complementary`, `TABLER_ICONS`);
  * - `corporate`: clean executive workspace (`Instrument Sans`, `sharp` 2/4/6px, `piena` brand sidebar, `solid`, `normal`, `balanced`, `monochromatic`, neutral dark, `LUCIDE_ICONS`);
  * - `warm`: soft personal app (`Nunito`, plush 18px cards + `9999px` pill buttons/chips, `glass`, `analogous`, `vivid`, warm tinted ground, `PHOSPHOR_ICONS`);
  * - `focus`: ADHD-calm zero-noise flow (`Lexend`, `soft` 4/6/10px, `large` 48px rows, `calm`, `monochromatic`, `solid`, `soft` neutral dark, `DREAMDIVER_ICONS`);
- * - `editorial`: long-form reading & notes (`Atkinson Hyperlegible Next` UI, `Source Serif 4` headings, warm ivory paper, `soft`, `calm`, `tetradic`, `XIOX_ICONS`).
+ * - `editorial`: long-form reading & notes (`Atkinson Hyperlegible Next` UI, `Source Serif 4` headings, warm ivory paper, `soft`, `calm`, `tetradic`, `XIOX_ICONS`);
+ * - `kinetic`: sport, fitness & nutrition (`Figtree` UI, extended `Archivo` headings & figures at `108%`, nitro orange on crisp pure-neutral surfaces, `deep` neutral dark, `12px` cards + `9999px` pill buttons/chips, `strong` borders, `solid`, `complementary`, `vivid`, `REMIX_ICONS`).
  */
 export const AMBIENTS: readonly AmbientDef[] = [
   {
@@ -88,6 +91,7 @@ export const AMBIENTS: readonly AmbientDef[] = [
     density: 'compact',
     font: 'exo',
     heading: { font: 'chakra', weight: 600 },
+    numeric: { font: 'mono' },
     monoFont: 'mono',
     iconPack: 'neotokyo',
   },
@@ -109,6 +113,7 @@ export const AMBIENTS: readonly AmbientDef[] = [
     density: 'compact',
     font: 'plex',
     heading: null,
+    numeric: { font: 'mono' },
     monoFont: 'mono',
     iconPack: 'tabler',
   },
@@ -197,6 +202,28 @@ export const AMBIENTS: readonly AmbientDef[] = [
     font: 'atkinson',
     heading: { font: 'serif', weight: 600 },
     iconPack: 'xiox',
+  },
+  {
+    id: 'kinetic',
+    label: 'Kinetic',
+    // design-check-ignore-next-line color-value: recommended seed colour for the Kinetic athletic and nutrition ambient direction
+    color: '#d14500',
+    chroma: 0,
+    sidebar: 'tenue',
+    palette: 'crisp',
+    harmony: 'complementary',
+    tone: 'vivid',
+    radii: { sm: 4, md: 8, lg: 12, xl: 16, button: 9999, chip: 9999 },
+    controls: 'strong',
+    keys: 'plain',
+    material: 'solid',
+    light: 'bright',
+    dark: { depth: 'deep', tint: 'neutral' },
+    density: 'normal',
+    font: 'figtree',
+    heading: { font: 'archivo', weight: 600, stretch: '108%' },
+    numeric: { font: 'archivo', stretch: '108%' },
+    iconPack: 'remix',
   },
 ] as const
 
@@ -296,13 +323,15 @@ export function applyAmbient(el: HTMLElement, ambient: AmbientId | null, options
     el.style.removeProperty(MONO_FONT_VARIABLE)
     applyFont(el, 'instrument')
     applyHeadingFont(el, null)
+    applyNumericFont(el, null)
     applyDensity(el, DEFAULT_DENSITY)
     return
   }
   const def = ambientById(ambient)
   el.setAttribute('data-ambient', def.id)
   applyFont(el, def.font, { iconStroke: options.iconStroke ?? def.iconStroke })
-  applyHeadingFont(el, def.heading ? def.heading.font : null, def.heading?.weight)
+  applyHeadingFont(el, def.heading ? def.heading.font : null, def.heading?.weight, def.heading?.stretch)
+  applyNumericFont(el, def.numeric ? def.numeric.font : null, def.numeric ? { stretch: def.numeric.stretch } : undefined)
   if (def.monoFont) el.style.setProperty(MONO_FONT_VARIABLE, fontById(def.monoFont).stack)
   else el.style.removeProperty(MONO_FONT_VARIABLE)
   applyDensity(el, isDensityId(options.density) ? options.density : def.density)

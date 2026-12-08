@@ -135,7 +135,7 @@ export function Metric({
           {delta || caption ? (
             <div className="flex flex-wrap items-center gap-1.5 text-xs">
               {delta && deltaTone ? (
-                <span data-slot="metric-delta" className={cn("inline-flex items-center gap-0.5 rounded-sm px-1.5 py-0.5 text-2xs font-medium tabular-nums", DELTA_TONE_COLOR[deltaTone])}>
+                <span data-slot="metric-delta" className={cn("inline-flex items-center gap-0.5 rounded-sm px-1.5 py-0.5 text-2xs font-medium font-numeric", DELTA_TONE_COLOR[deltaTone])}>
                   <Icon name={DELTA_ICON[delta.direction]} className="size-3 shrink-0" />
                   <span className="sr-only">{words.metric[delta.direction]} </span>
                   <span>{delta.value}</span>

@@ -179,26 +179,28 @@ only when a face is rendered. Inter and the system stack supply missing glyphs.
 `applyFont(el, 'plex', { iconStroke: 1.75 })` pairs the face with a 1.75px stroke on standard interface icons.
 The stroke applies within that scope and survives theme changes. Omit `iconStroke` to inherit it (1.5px by default).
 `applyFont(el, DEFAULT_FONT)` clears that scope's override. `applyHeadingFont(el, 'serif', 600)` sets bundled
-Source Serif 4 as the title face and weight for that scope. Load any face outside `BUNDLED_FONT_IDS` locally.
-Passing `null` to `applyHeadingFont` restores the inherited heading role. See **Foundations → Typography** in the showcase.
+Source Serif 4 as the title face and weight (plus optional `stretch`, e.g. `'108%'` for variable-width `archivo`) for that scope.
+`applyNumericFont(el, 'archivo', { stretch: '108%' })` sets a dedicated tabular face for numeric figures (`Metric`, `Count`, `ProgressRing`, numeric `TableCell`, `Text numeric`, `Chart`, `ItemRow` numeric facts/meta, `DayStrip` notes and `font-numeric`) without affecting prose (`--font-sans`) or code (`--font-mono`). Load any face outside `BUNDLED_FONT_IDS` locally.
+Passing `null` to `applyHeadingFont` or `applyNumericFont` restores the inherited role. See **Foundations → Typography** in the showcase.
 
 ## Ambients
 
-`AMBIENTS` exports six artistic GUI directions matched to an app's purpose, target audience and market. Each pairs
+`AMBIENTS` exports seven artistic GUI directions matched to an app's purpose, target audience and market. Each pairs
 existing theme dials (`shape`/`radii`, `controls`, `keys`, `sidebar`, `material`, `harmony`, `tone`, `dark`),
-typography (`font`, `heading`, optional `--font-mono`), `density`, and a recommended icon pack id without custom CSS:
+typography (`font`, `heading`, optional `numeric` and `--font-mono`), `density`, and a recommended icon pack id without custom CSS:
 
-- `neotokyo` (**Programming · DevOps · AI agents**): `Exo 2` UI, `Chakra Petch` headings, `JetBrains Mono` data, `square` 0px, `controls: 'strong'`, `keys: 'boxed'`, `material: 'glass'`, `compact`, `vivid`, `tetradic`, `deep` tinted dark; pairs with `NEOTOKYO_ICONS`.
-- `desk` (**Finance · Trading · Operations**): `IBM Plex Sans` + `JetBrains Mono`, signal amber on deep neutral dark, `square` 0px, `controls: 'strong'`, `keys: 'boxed'`, `sidebar: 'scura'`, `solid`, `compact`, `vivid`, `complementary`; pairs with `TABLER_ICONS`.
+- `neotokyo` (**Programming · DevOps · AI agents**): `Exo 2` UI, `Chakra Petch` headings, `JetBrains Mono` figures/code, `square` 0px, `controls: 'strong'`, `keys: 'boxed'`, `material: 'glass'`, `compact`, `vivid`, `tetradic`, `deep` tinted dark; pairs with `NEOTOKYO_ICONS`.
+- `desk` (**Finance · Trading · Operations**): `IBM Plex Sans` UI + `JetBrains Mono` figures/code, signal amber on deep neutral dark, `square` 0px, `controls: 'strong'`, `keys: 'boxed'`, `sidebar: 'scura'`, `solid`, `compact`, `vivid`, `complementary`; pairs with `TABLER_ICONS`.
 - `corporate` (**Management · B2B · Team work**): `Instrument Sans`, `sharp` 2/4/6px, `sidebar: 'piena'`, `solid`, `normal`, `balanced`, `monochromatic`, standard neutral dark; pairs with `LUCIDE_ICONS`.
 - `warm` (**Personal · Lifestyle · Consumer**): `Nunito`, plush 18px cards and `9999px` pill buttons/chips, `glass`, `analogous`, `vivid`, warm tinted surfaces; pairs with `PHOSPHOR_ICONS`.
 - `focus` (**Productivity · ADHD · Daily focus**): `Lexend`, `soft` 4/6/10px, `large` 48px density, `calm`, `monochromatic`, `solid`, soft neutral dark; pairs with `DREAMDIVER_ICONS`.
 - `editorial` (**Learning · Knowledge · Reading**): `Atkinson Hyperlegible Next` UI, `Source Serif 4` headings, warm paper, `soft`, `normal`, `calm`, `tetradic`; pairs with `XIOX_ICONS`.
+- `kinetic` (**Sport · Fitness · Nutrition**): `Figtree` UI, extended `Archivo` headings and numeric figures (`108%`), nitro orange on crisp pure-neutral surfaces, `12px` cards + `9999px` pill buttons/chips, `controls: 'strong'`, `solid`, `normal`, `vivid`, `complementary`, `deep` neutral dark; pairs with `REMIX_ICONS`.
 
-Build the `ThemeDef` with `ambientTheme({ ambient: 'neotokyo', color })` (omit `color` to use the ambient's
-recommended seed), pair it with `ambientTone('neotokyo')`, and call `applyAmbient(document.documentElement, 'neotokyo')`
-for typography and density (or pass `{ scheme }` to apply theme tokens in the same call). Preview all six styles live
-on any of the 14 apps in **App prototypes** (`?view=prototypes&ambient=neotokyo`).
+Build the `ThemeDef` with `ambientTheme({ ambient: 'kinetic', color })` (omit `color` to use the ambient's
+recommended seed), pair it with `ambientTone('kinetic')`, and call `applyAmbient(document.documentElement, 'kinetic')`
+for typography and density (or pass `{ scheme }` to apply theme tokens in the same call). Preview all seven styles live
+on any of the 14 apps in **App prototypes** (`?view=prototypes&ambient=kinetic`).
 
 ## Density
 

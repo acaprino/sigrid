@@ -798,6 +798,53 @@ export function Selects() {
             />
           </div>
         </Cell>
+        <Cell label="preview cards">
+          <div className="w-56">
+            <Select
+              aria-label="Layout view"
+              options={[
+                { value: 'shared', label: 'Split list', description: 'Rows beside detail', kind: 'split' as const },
+                { value: 'recent', label: 'Board lanes', description: 'Columns by stage', kind: 'board' as const },
+                { value: 'mine', label: 'Gallery cards', description: 'Visual preview grid', kind: 'grid' as const },
+                { value: 'starred', label: 'Focus sheet', description: 'One calm column', kind: 'sheet' as const },
+              ]}
+              value={value}
+              onValueChange={setValue}
+              renderMark={(o) => <Icon name={o.kind === 'board' ? 'structure' : o.kind === 'grid' ? 'layout' : o.kind === 'sheet' ? 'file' : 'inbox'} />}
+              renderPreview={(o) => (
+                <div className="flex h-12 w-full gap-1 rounded-sm border border-line bg-paper p-1.5">
+                  {o.kind === 'board' ? (
+                    <>
+                      <span className="flex-1 rounded-sm border border-line bg-raised" />
+                      <span className="flex-1 rounded-sm border border-accent-mark bg-selected" />
+                      <span className="flex-1 rounded-sm border border-line bg-raised" />
+                    </>
+                  ) : o.kind === 'grid' ? (
+                    <div className="grid flex-1 grid-cols-2 gap-1">
+                      <span className="rounded-sm bg-selected" />
+                      <span className="rounded-sm bg-ink/10" />
+                      <span className="rounded-sm bg-ink/10" />
+                      <span className="rounded-sm bg-accent-soft" />
+                    </div>
+                  ) : o.kind === 'sheet' ? (
+                    <div className="mx-auto flex w-20 flex-col gap-1 rounded-sm border border-line bg-raised p-1">
+                      <span className="h-1.5 w-3/4 rounded-sm bg-ink/30" />
+                      <span className="h-1 w-full rounded-sm bg-ink/15" />
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex w-10 flex-col gap-1">
+                        <span className="h-2 rounded-sm bg-selected" />
+                        <span className="h-2 rounded-sm bg-ink/10" />
+                      </div>
+                      <span className="flex-1 rounded-sm border border-line bg-raised" />
+                    </>
+                  )}
+                </div>
+              )}
+            />
+          </div>
+        </Cell>
       </Row>
     </Section>
   )

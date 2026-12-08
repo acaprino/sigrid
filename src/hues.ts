@@ -191,7 +191,7 @@ export function hueFill(hue: HueName, tone: TonePreset, scheme: ThemeScheme = 'l
 }
 
 /**
- * A tint in twelve steps, in one of the three tones (the engine's: Calm 0.45, Balanced 1 and Vivid 1.7 times the
+ * A tint in twelve steps, in one of the three tones (the engine's: Calm 0.7, Balanced 1 and Vivid 1.55 times the
  * tint's chroma, inside what a screen can show) and in a scheme. Steps 3 to 8 are another colour in each tone, for
  * every tint; the fill and the text of a tint already at the edge of the screen (amber, lime and turquoise in light)
  * are the same in Balanced and in Vivid. Step 8 holds 3:1 on its own steps 1 and 2 and on the

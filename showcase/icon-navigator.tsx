@@ -13,7 +13,7 @@ import { XIOX_ICONS } from '../src/icons-xiox'
 import { ChipStrip, CopyButton, Empty, SearchField, type ChipStripItem } from '../src/components'
 import {
   Badge, Button, Icon, ICON_CATEGORIES, ICON_CATEGORY_META, ICON_CATEGORY_OF, ICON_NAMES,
-  Progress, Select, type IconCategory, type SelectOption,
+  Progress, Select, type IconCategory, type IconName, type SelectOption,
 } from '../src/primitives'
 
 type PackItem = { pack: IconPack; entry: string; symbol: string; family: 'sigrid' | 'shadcn' }
@@ -158,20 +158,43 @@ export default function IconNavigator() {
     return counts
   }, [])
 
-  const areaOptions = useMemo<SelectOption[]>(() => {
-    const items: SelectOption[] = [
-      { value: 'all', label: `All areas (${index.length.toLocaleString('en-US')})` },
+  const areaSamples = useMemo(() => {
+    const byArea = new Map<string, IconName[]>()
+    byArea.set('all', ['home', 'search', 'tasks', 'settings'])
+    for (const entry of index) {
+      if (entry.kind !== 'icon' || !entry.category) continue
+      const list = byArea.get(entry.category) ?? []
+      if (list.length < 4) {
+        list.push(entry.name as IconName)
+        byArea.set(entry.category, list)
+      }
+    }
+    return byArea
+  }, [])
+
+  type AreaOption = SelectOption & { samples: readonly IconName[] }
+
+  const areaOptions = useMemo<AreaOption[]>(() => {
+    const items: AreaOption[] = [
+      {
+        value: 'all',
+        label: 'All areas',
+        description: `${index.length.toLocaleString('en-US')} icons`,
+        samples: areaSamples.get('all') ?? ['home', 'search', 'tasks', 'settings'],
+      },
     ]
     for (const id of ICON_CATEGORIES) {
       const count = areaCounts[id]
       if (count === 0) continue
       items.push({
         value: id,
-        label: `${ICON_CATEGORY_META[id].label} (${count})`,
+        label: ICON_CATEGORY_META[id].label,
+        description: `${count} icons`,
+        samples: areaSamples.get(id) ?? ['home'],
       })
     }
     return items
-  }, [areaCounts])
+  }, [areaCounts, areaSamples])
 
   const packChips = useMemo<ChipStripItem[]>(
     () =>
@@ -306,11 +329,25 @@ export default function IconNavigator() {
             />
           </div>
 
-          <Select
+          <Select<AreaOption>
             aria-label="Icon area"
             options={areaOptions}
             value={category}
             onValueChange={setCategory}
+            renderMark={(o) => (
+              <IconProvider pack={selectedPack.pack}>
+                <Icon name={o.samples[0] ?? 'layout'} className="size-4 shrink-0" />
+              </IconProvider>
+            )}
+            renderPreview={(o) => (
+              <IconProvider pack={selectedPack.pack}>
+                <span className="flex items-center justify-center gap-3 text-ink">
+                  {o.samples.map((name) => (
+                    <Icon key={name} name={name} className="size-4" />
+                  ))}
+                </span>
+              </IconProvider>
+            )}
           />
         </div>
 

@@ -5,8 +5,8 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { AMBIENTS, AMBIENT_IDS, ambientTheme, ambientTone, applyAmbient, isAmbientId } from '../src/ambients'
 import { BUNDLED_FONT_IDS, DEFAULT_FONT, FONTS } from '../src/theme-catalog'
-import { BASE_THEME, FONT_VARIABLE, HEADING_FONT_VARIABLE, MONO_FONT_VARIABLE, applyFont, applyTheme, copyTheme, fontById, isFontId } from '../src/themes'
-import { DialogContent, DialogRoot, DialogTitle, DialogTrigger } from '../src/primitives'
+import { BASE_THEME, FONT_VARIABLE, HEADING_FONT_VARIABLE, HEADING_STRETCH_VARIABLE, MONO_FONT_VARIABLE, NUMERIC_FONT_VARIABLE, NUMERIC_STRETCH_VARIABLE, applyFont, applyNumericFont, applyTheme, copyTheme, fontById, isFontId } from '../src/themes'
+import { DialogContent, DialogRoot, DialogTitle, DialogTrigger, Text } from '../src/primitives'
 import { root } from './helpers'
 
 function DeepNest({ depth, children }: { depth: number; children: React.ReactNode }): React.ReactElement {
@@ -68,9 +68,10 @@ test('bundled fonts exist on disk and applyAmbient coordinates fonts, density, t
   expect(AMBIENTS.map((a) => a.id)).toEqual([...AMBIENT_IDS])
   expect(isAmbientId('neotokyo')).toBe(true)
   expect(isAmbientId('desk')).toBe(true)
+  expect(isAmbientId('kinetic')).toBe(true)
   expect(isAmbientId('unknown')).toBe(false)
   expect(ambientTone('corporate')).toBeNull()
-  expect(ambientTone('focus')).toEqual({ intensity: 'faded', light: 'theme' })
+  expect(ambientTone('focus')).toEqual({ intensity: 'soft', light: 'theme' })
 
   const customDesk = ambientTheme({ ambient: 'desk', color: '#00857a' })
   expect(customDesk.shape).toBe('square')
@@ -79,33 +80,70 @@ test('bundled fonts exist on disk and applyAmbient coordinates fonts, density, t
   expect(customDesk.sidebar).toBe('scura')
   expect(customDesk.material).toBe('solid')
 
+  const customKinetic = ambientTheme({ ambient: 'kinetic' })
+  expect(customKinetic.controls).toBe('strong')
+  expect(customKinetic.material).toBe('solid')
+  expect(customKinetic.harmony).toBe('complementary')
+  expect(customKinetic.radii?.button).toBe(9999)
+
   const source = document.createElement('div')
   const clone = document.createElement('div')
   applyAmbient(source, 'neotokyo', { scheme: 'dark' })
   expect(source.getAttribute('data-ambient')).toBe('neotokyo')
   expect(source.getAttribute('data-font')).toBe('exo')
   expect(source.getAttribute('data-font-heading')).toBe('chakra')
+  expect(source.getAttribute('data-font-numeric')).toBe('mono')
   expect(source.getAttribute('data-density')).toBe('compact')
   expect(source.getAttribute('data-keys')).toBe('boxed')
   expect(source.getAttribute('data-controls')).toBe('strong')
   expect(source.getAttribute('data-material')).toBe('glass')
   expect(source.style.getPropertyValue(FONT_VARIABLE)).toBe(fontById('exo').stack)
   expect(source.style.getPropertyValue(HEADING_FONT_VARIABLE)).toBe(fontById('chakra').stack)
+  expect(source.style.getPropertyValue(NUMERIC_FONT_VARIABLE)).toBe(fontById('mono').stack)
   expect(source.style.getPropertyValue(MONO_FONT_VARIABLE)).toBe(fontById('mono').stack)
 
   copyTheme(source, clone)
   expect(clone.getAttribute('data-ambient')).toBe('neotokyo')
+  expect(clone.getAttribute('data-font-numeric')).toBe('mono')
+  expect(clone.style.getPropertyValue(NUMERIC_FONT_VARIABLE)).toBe(fontById('mono').stack)
   expect(clone.style.getPropertyValue(MONO_FONT_VARIABLE)).toBe(fontById('mono').stack)
+
+  applyAmbient(source, 'kinetic', { scheme: 'dark' })
+  expect(source.getAttribute('data-ambient')).toBe('kinetic')
+  expect(source.getAttribute('data-font')).toBe('figtree')
+  expect(source.getAttribute('data-font-heading')).toBe('archivo')
+  expect(source.getAttribute('data-font-numeric')).toBe('archivo')
+  expect(source.style.getPropertyValue(HEADING_STRETCH_VARIABLE)).toBe('108%')
+  expect(source.style.getPropertyValue(NUMERIC_FONT_VARIABLE)).toBe(fontById('archivo').stack)
+  expect(source.style.getPropertyValue(NUMERIC_STRETCH_VARIABLE)).toBe('108%')
+  expect(source.style.getPropertyValue(MONO_FONT_VARIABLE)).toBe('')
+
+  copyTheme(source, clone)
+  expect(clone.getAttribute('data-font-numeric')).toBe('archivo')
+  expect(clone.style.getPropertyValue(HEADING_STRETCH_VARIABLE)).toBe('108%')
+  expect(clone.style.getPropertyValue(NUMERIC_STRETCH_VARIABLE)).toBe('108%')
+
+  applyNumericFont(source, 'mono', { stretch: 'invalid' })
+  expect(source.getAttribute('data-font-numeric')).toBe('mono')
+  expect(source.style.getPropertyValue(NUMERIC_STRETCH_VARIABLE)).toBe('')
 
   applyAmbient(source, 'editorial')
   expect(source.getAttribute('data-ambient')).toBe('editorial')
   expect(source.getAttribute('data-font')).toBe('atkinson')
   expect(source.getAttribute('data-font-heading')).toBe('serif')
+  expect(source.getAttribute('data-font-numeric')).toBeNull()
+  expect(source.style.getPropertyValue(HEADING_STRETCH_VARIABLE)).toBe('')
+  expect(source.style.getPropertyValue(NUMERIC_FONT_VARIABLE)).toBe('')
   expect(source.style.getPropertyValue(MONO_FONT_VARIABLE)).toBe('')
 
   applyAmbient(source, null)
   expect(source.getAttribute('data-ambient')).toBeNull()
   expect(source.getAttribute('data-font')).toBeNull()
   expect(source.getAttribute('data-font-heading')).toBeNull()
+  expect(source.getAttribute('data-font-numeric')).toBeNull()
+  expect(source.style.getPropertyValue(NUMERIC_FONT_VARIABLE)).toBe('')
   expect(source.style.getPropertyValue(MONO_FONT_VARIABLE)).toBe('')
+
+  const { container } = render(<Text numeric>1,701 kcal</Text>)
+  expect(container.querySelector('[data-slot="text"]')?.className).toContain('font-numeric')
 })

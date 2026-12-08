@@ -21,19 +21,21 @@ import { DREAMDIVER_ICONS, IconProvider, PortalContainerProvider, ambientById, a
 import { LUCIDE_ICONS } from '../src/icons-lucide'
 import { NEOTOKYO_ICONS } from '../src/icons-neotokyo'
 import { PHOSPHOR_ICONS } from '../src/icons-phosphor'
+import { REMIX_ICONS } from '../src/icons-remix'
 import { TABLER_ICONS } from '../src/icons-tabler'
 import { XIOX_ICONS } from '../src/icons-xiox'
 import { Toasts, type ToastItem } from '../src/components'
 import { TitleBar, Toolbar, WindowControls } from '../src/layout'
 import { touchDensity } from './phone'
 
-const AMBIENT_PACKS: Readonly<Record<AmbientIconPackId, IconPack>> = {
+export const AMBIENT_PACKS: Readonly<Record<AmbientIconPackId, IconPack>> = {
   neotokyo: NEOTOKYO_ICONS,
   tabler: TABLER_ICONS,
   lucide: LUCIDE_ICONS,
   phosphor: PHOSPHOR_ICONS,
   dreamdiver: DREAMDIVER_ICONS,
   xiox: XIOX_ICONS,
+  remix: REMIX_ICONS,
 }
 
 /** What the page chose in Look, which an app's own theme follows: scheme, shape, custom radii, harmony, tone, sidebar, ground and optional artistic ambient. */
