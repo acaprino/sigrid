@@ -56,7 +56,7 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
       for (const name of ICON_NAMES) expect(isGlyph(pack.icons[name]), `${pack.id}.${name}`).toBe(true)
       for (const key of CHROME_GLYPH_NAMES) expect(isGlyph(pack.chrome[key]), `${pack.id}.chrome.${key}`).toBe(true)
     }
-    for (const name of ['bread', 'nonbinary', 'barcode'] as const) {
+    for (const name of ['bread', 'nonbinary', 'barcode', 'volume', 'mute', 'candlestick', 'cpu', 'queue', 'feature'] as const) {
       for (const pack of [DREAMDIVER_ICONS, SECTION9_ICONS, XIOX_ICONS]) {
         expect(pack.icons[name], `${pack.id}.${name}`).not.toBe(NEOTOKYO_ICONS.icons[name])
       }

@@ -1,5 +1,5 @@
 // Sigrid original solid carved icon pack (filled silhouettes with crisp evenodd negative-space cutouts for high-contrast ADHD legibility).
-// Original Sigrid artwork (255 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).
+// Original Sigrid artwork (261 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).
 // Imported only through `@acaprino/sigrid/icons-xiox` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.
 import { fillGlyph, type Glyph } from '../glyph'
 import type { ChromeGlyphName, IconPack } from '../icon-pack'
@@ -266,6 +266,12 @@ const Barcode = fillGlyph('XioxBarcode', [["path","M3.1 5H6.8V6.9H5V9.3H3.1ZM17.
 const Sort = fillGlyph('XioxSort', [["path","M3.2 5.3H12.8V7.6H3.2ZM3.2 9.5H10.5V11.8H3.2ZM3.2 13.7H8.3V16H3.2ZM15.3 5.3H17.7V15.2L19.3 13.6L21 15.3L17.2 19.1H15.8L12 15.3L13.7 13.6L15.3 15.2Z"]], '0 0 24 24')
 const Temperature = fillGlyph('XioxTemperature', [["path",{d:"M8.8 12.8V6.2A3.2 3.2 0 0 1 15.2 6.2V12.8A4.6 4.6 0 1 1 8.8 12.8ZM11.1 6.5V11.5H12.9V6.5A.9.9 0 0 0 11.1 6.5Z",fillRule:"evenodd"}]], '0 0 24 24')
 const Ban = fillGlyph('XioxBan', [["path",{d:"M12 3.4A8.6 8.6 0 1 0 12 20.6A8.6 8.6 0 1 0 12 3.4ZM7.1 8.8L15.2 16.9A5.9 5.9 0 0 1 7.1 8.8ZM8.8 7.1A5.9 5.9 0 0 1 16.9 15.2Z",fillRule:"evenodd"}]], '0 0 24 24')
+const Volume = fillGlyph('XioxVolume', [["path","M4.6 8.8H7.2L11 5.2Q11.8 4.5 11.8 5.6V18.4Q11.8 19.5 11 18.8L7.2 15.2H4.6Q3.2 15.2 3.2 13.8V10.2Q3.2 8.8 4.6 8.8Z"],["path","M13.8 8.8Q15.8 12 13.8 15.2L15.4 16.3Q18.1 12 15.4 7.7ZM17.3 6.5Q20.3 12 17.3 17.5L18.9 18.6Q22.7 12 18.9 5.4Z"]], '0 0 24 24')
+const Mute = fillGlyph('XioxMute', [["path","M4.6 8.8H7.2L11 5.2Q11.8 4.5 11.8 5.6V18.4Q11.8 19.5 11 18.8L7.2 15.2H4.6Q3.2 15.2 3.2 13.8V10.2Q3.2 8.8 4.6 8.8Z"],["path","M14.5 10.4L16 8.9L17.6 10.5L19.2 8.9L20.7 10.4L19.1 12L20.7 13.6L19.2 15.1L17.6 13.5L16 15.1L14.5 13.6L16.1 12Z"]], '0 0 24 24')
+const Candlestick = fillGlyph('XioxCandlestick', [["path","M3.8 4H6V18H20.5V20.2H3.8Z"],["path","M9.4 6.4H11V9.2H12.2V14.6H11V16.4H9.4V14.6H8.2V9.2H9.4ZM16.4 4H18V6.4H19.2V12H18V15.2H16.4V12H15.2V6.4H16.4Z"]], '0 0 24 24')
+const Cpu = fillGlyph('XioxCpu', [["path",{d:"M8 6.4H16Q17.6 6.4 17.6 8V16Q17.6 17.6 16 17.6H8Q6.4 17.6 6.4 16V8Q6.4 6.4 8 6.4ZM9.5 9.5V14.5H14.5V9.5Z",fillRule:"evenodd"}],["path","M8.5 3.4H10.5V6.4H8.5ZM13.5 3.4H15.5V6.4H13.5ZM8.5 17.6H10.5V20.6H8.5ZM13.5 17.6H15.5V20.6H13.5ZM3.4 8.5H6.4V10.5H3.4ZM3.4 13.5H6.4V15.5H3.4ZM17.6 8.5H20.6V10.5H17.6ZM17.6 13.5H20.6V15.5H17.6Z"]], '0 0 24 24')
+const Queue = fillGlyph('XioxQueue', [["rect",{x:3.4,y:3.8,width:4.2,height:6.2,rx:1}],["rect",{x:9.9,y:3.8,width:4.2,height:6.2,rx:1}],["rect",{x:16.4,y:3.8,width:4.2,height:6.2,rx:1}],["path","M3.4 15.5H16.4L14.9 14L16.4 12.6L20.4 16.6L16.4 20.6L14.9 19.2L16.4 17.7H3.4Z"]], '0 0 24 24')
+const Feature = fillGlyph('XioxFeature', [["rect",{x:3.8,y:7.2,width:5.4,height:5.4,rx:1.2}],["rect",{x:3.8,y:14.8,width:5.4,height:5.4,rx:1.2}],["rect",{x:11.4,y:14.8,width:5.4,height:5.4,rx:1.2}],["rect",{x:14.8,y:3.8,width:5.4,height:5.4,rx:1.2}]], '0 0 24 24')
 
 const ICONS: Readonly<Record<IconName, Glyph>> = {
   all: All,
@@ -523,6 +529,12 @@ const ICONS: Readonly<Record<IconName, Glyph>> = {
   sort: Sort,
   temperature: Temperature,
   ban: Ban,
+  volume: Volume,
+  mute: Mute,
+  candlestick: Candlestick,
+  cpu: Cpu,
+  queue: Queue,
+  feature: Feature,
 }
 
 const CHROME: Readonly<Record<ChromeGlyphName, Glyph>> = {

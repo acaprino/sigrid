@@ -9,7 +9,7 @@ Sigrid's clinical industrial HUD original icon pack. Inspired by *Ghost in the S
 | **Pack ID / Label** | `section9` · `Section 9` |
 | **Entry & Export** | `import { SECTION9_ICONS } from '@acaprino/sigrid/icons-section9'` |
 | **Source Module** | [`src/internal/Section9Icons/index.tsx`](../../src/internal/Section9Icons/index.tsx) · [`src/icons-section9.ts`](../../src/icons-section9.ts) |
-| **Provenance & Licence** | Original Sigrid artwork (`260` unique drawings covering `255` `IconName` + `18` `ChromeGlyphName`; zero third-party assets) |
+| **Provenance & Licence** | Original Sigrid artwork (`266` unique drawings covering `261` `IconName` + `18` `ChromeGlyphName`; zero third-party assets) |
 | **Rendering Model** | Pure uniform sharp outline stroke (`fill="none"`, `stroke="currentColor"`, **zero** filled primitives anywhere in the pack) |
 | **Canvas & Safe Area** | `viewBox="0 0 24 24"` · live drawing area strictly inside `2.5..21.5` (primary body `3.5..20.5`) |
 | **Stroke Weight** | Native `1.5` (`stroke: 1.5` fallback); matches default `--font-icon-stroke: 1.5` with `non-scaling-stroke` inside Sigrid `theme.css` |

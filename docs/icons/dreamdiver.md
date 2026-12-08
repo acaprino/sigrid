@@ -9,7 +9,7 @@ Sigrid's quiet editorial & poetic focus original icon pack — designed for calm
 | **Pack ID / Label** | `dreamdiver` · `Dreamdiver` |
 | **Entry & Export** | `import { DREAMDIVER_ICONS } from '@acaprino/sigrid/icons-dreamdiver'` |
 | **Source Module** | [`src/internal/DreamdiverIcons/index.tsx`](../../src/internal/DreamdiverIcons/index.tsx) · [`src/icons-dreamdiver.ts`](../../src/icons-dreamdiver.ts) |
-| **Provenance & Licence** | Original Sigrid artwork (`260` unique drawings covering `255` `IconName` + `18` `ChromeGlyphName`; zero third-party assets) |
+| **Provenance & Licence** | Original Sigrid artwork (`266` unique drawings covering `261` `IconName` + `18` `ChromeGlyphName`; zero third-party assets) |
 | **Rendering Model** | Pure slender editorial stroke (`fill="none"`, `stroke="currentColor"`) + optional single crisp solid focal dot (`fill="currentColor"`, `stroke="none"`, `r ≤ 1.55`) |
 | **Canvas & Safe Area** | `viewBox="0 0 24 24"` · live drawing area strictly inside `3..21` (primary optical body `4..20` for calm editorial air) |
 | **Stroke Weight** | Native `1.35` (`stroke: 1.35` fallback); inherits `--font-icon-stroke` (`1.5` default) with `non-scaling-stroke` inside Sigrid `theme.css` |

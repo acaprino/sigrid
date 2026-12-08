@@ -50,6 +50,11 @@ import { cn } from './lib/utils'
  * `pizza`, `wine`, `beer`, `cake`, `carrot`), nature and animals (`sprout`, `leaf`, `pineTree`, `snowflake`, `flame`,
  * `droplet`, `bird`, `fish`), leisure and tools (`music`, `gamepad`, `penTool`, `headphones`, `guitar`, `tv`,
  * `partyPopper`, `puzzle`, `hammer`, `wrench`, `paintbrush`, `shirt`, `scissors`).
+ * And for audio state, market data and system workflows: `volume` (active audio, a speaker with waves) and `mute`
+ * (muted audio, the same speaker with an X), `candlestick` (a candlestick price chart with wicks on an axis; a single
+ * value's line is `trend`), `cpu` (a processor, compute process or agent), `queue` (items or messages waiting in line
+ * with direction; a numbered text list is `listOrdered`), and `feature` (a product capability or modular block; the
+ * parts a system is made of is `structure`).
  */
 export const ICON_NAMES = [
   'all',
@@ -307,6 +312,12 @@ export const ICON_NAMES = [
   'sort',
   'temperature',
   'ban',
+  'volume',
+  'mute',
+  'candlestick',
+  'cpu',
+  'queue',
+  'feature',
 ] as const
 export type IconName = (typeof ICON_NAMES)[number]
 

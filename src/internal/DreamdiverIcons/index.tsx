@@ -1,5 +1,5 @@
 // Sigrid original quiet editorial & poetic focus icon pack (1.35px butt-cap rounded-join strokes with crisp unbloated focal dots).
-// Original Sigrid artwork (255 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).
+// Original Sigrid artwork (261 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).
 // Imported only through `@acaprino/sigrid/icons-dreamdiver` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.
 import { svgGlyph, type Glyph } from '../glyph'
 import type { ChromeGlyphName, IconPack } from '../icon-pack'
@@ -269,6 +269,12 @@ const Barcode = svgGlyph('DreamdiverBarcode', [["path","M3.6 8.4V6.2C3.6 5.3 4.3
 const Sort = svgGlyph('DreamdiverSort', [["path","M4 6.4H12.8M4 10.4H10.6M4 14.4H8.4M16.4 6.4V18.4M13.2 15.2L16.4 18.4L19.6 15.2"]], OPT)
 const Temperature = svgGlyph('DreamdiverTemperature', [["path","M9.6 13.2V6.2A2.4 2.4 0 0 1 14.4 6.2V13.2A3.9 3.9 0 1 1 9.6 13.2Z"],["path","M12 10V16.6"],["circle",{"cx":12,"cy":16.8,"r":1.15,"fill":"currentColor"}]], OPT)
 const Ban = svgGlyph('DreamdiverBan', [["circle",{"cx":12,"cy":12,"r":8}],["path","M6.4 6.4L17.6 17.6"]], OPT)
+const Volume = svgGlyph('DreamdiverVolume', [["path","M5.2 9.2H7.6L12.2 5.4V18.6L7.6 14.8H5.2C4.4 14.8 3.8 14.2 3.8 13.4V10.6C3.8 9.8 4.4 9.2 5.2 9.2Z"],["path","M15 9.2A4 4 0 0 1 15 14.8M17.6 6.8A7.2 7.2 0 0 1 17.6 17.2"]], OPT)
+const Mute = svgGlyph('DreamdiverMute', [["path","M5.2 9.2H7.6L12.2 5.4V18.6L7.6 14.8H5.2C4.4 14.8 3.8 14.2 3.8 13.4V10.6C3.8 9.8 4.4 9.2 5.2 9.2Z"],["path","M15.4 9.6L20 14.2M20 9.6L15.4 14.2"]], OPT)
+const Candlestick = svgGlyph('DreamdiverCandlestick', [["path","M4.4 4.4V19.4H19.8"],["rect",{"x":8.2,"y":10.2,"width":3.8,"height":5.2,"rx":1.1}],["path","M10.1 7.2V10.2M10.1 15.4V17.4"],["rect",{"x":15.2,"y":6.6,"width":3.8,"height":5.4,"rx":1.1}],["path","M17.1 4.4V6.6M17.1 12V15.4"]], OPT)
+const Cpu = svgGlyph('DreamdiverCpu', [["rect",{"x":6.6,"y":6.6,"width":10.8,"height":10.8,"rx":2}],["circle",{"cx":12,"cy":12,"r":1.55,"fill":"currentColor"}],["path","M9.6 3.8V6.6M14.4 3.8V6.6M9.6 17.4V20.2M14.4 17.4V20.2M3.8 9.6H6.6M3.8 14.4H6.6M17.4 9.6H20.2M17.4 14.4H20.2"]], OPT)
+const Queue = svgGlyph('DreamdiverQueue', [["rect",{"x":3.1,"y":4.2,"width":3.2,"height":6,"rx":1.2}],["rect",{"x":10.4,"y":4.2,"width":3.2,"height":6,"rx":1.2}],["rect",{"x":17.7,"y":4.2,"width":3.2,"height":6,"rx":1.2}],["path","M3.8 16.8H19.8M17 14.2L19.8 16.8L17 19.4"]], OPT)
+const Feature = svgGlyph('DreamdiverFeature', [["rect",{"x":3.7,"y":7.4,"width":4.8,"height":4.8,"rx":1.3}],["rect",{"x":3.7,"y":15.8,"width":4.8,"height":4.8,"rx":1.3}],["rect",{"x":12.1,"y":15.8,"width":4.8,"height":4.8,"rx":1.3}],["rect",{"x":15.5,"y":3.6,"width":4.8,"height":4.8,"rx":1.3}]], OPT)
 
 const ICONS: Readonly<Record<IconName, Glyph>> = {
   all: All,
@@ -526,6 +532,12 @@ const ICONS: Readonly<Record<IconName, Glyph>> = {
   sort: Sort,
   temperature: Temperature,
   ban: Ban,
+  volume: Volume,
+  mute: Mute,
+  candlestick: Candlestick,
+  cpu: Cpu,
+  queue: Queue,
+  feature: Feature,
 }
 
 const CHROME: Readonly<Record<ChromeGlyphName, Glyph>> = {

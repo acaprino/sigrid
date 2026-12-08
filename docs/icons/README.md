@@ -30,7 +30,7 @@ This directory contains the canonical **technical specification sheet** for each
 Every pack satisfies the same structural, rendering, accessibility, and ADHD-readability invariants defined in [`src/internal/glyph.tsx`](../../src/internal/glyph.tsx), [`src/internal/icon-pack.tsx`](../../src/internal/icon-pack.tsx), and [`src/styles/theme.css`](../../src/styles/theme.css):
 
 ### 1. Coverage Contract
-- **255 semantic meanings** (`ICON_NAMES` in [`src/icons.tsx`](../../src/icons.tsx)), partitioned into **11 theme areas** (`ICON_CATEGORIES` in [`src/icon-categories.ts`](../../src/icon-categories.ts)): `navigation`, `actions`, `files`, `communication`, `time`, `finance`, `charts`, `development`, `media`, `security`, `lifestyle`.
+- **261 semantic meanings** (`ICON_NAMES` in [`src/icons.tsx`](../../src/icons.tsx)), partitioned into **11 theme areas** (`ICON_CATEGORIES` in [`src/icon-categories.ts`](../../src/icon-categories.ts)): `navigation`, `actions`, `files`, `communication`, `time`, `finance`, `charts`, `development`, `media`, `security`, `lifestyle`.
 - Upstream packs use their own drawings where their datasets supply a meaning. Other meanings use the built-in Neo-Tokyo drawing.
 - **18 internal chrome glyphs** (`CHROME_GLYPH_NAMES` in [`src/internal/icon-pack.tsx`](../../src/internal/icon-pack.tsx)): `arrowDown`, `arrowRight`, `arrowUp`, `check`, `chevronDown`, `chevronLeft`, `chevronRight`, `chevronUp`, `circle`, `emphasizedCheck`, `fileText`, `gripVertical`, `link`, `mail`, `maximize`, `refresh`, `search`, `textAlignLeft`.
 - Every glyph component is created via `svgGlyph()` or `fillGlyph()` so it registers with `isGlyph()` — `Button` uses `isGlyph()` to apply optical leading/trailing padding automatically.

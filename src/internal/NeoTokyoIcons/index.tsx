@@ -1,5 +1,5 @@
 // Sigrid built-in default original ultra-clean editorial icon pack (slender 1.3px strokes, restrained curves and subtle 45-degree chamfers).
-// Original Sigrid artwork (255 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies or third-party assets).
+// Original Sigrid artwork (261 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies or third-party assets).
 // Exported from `@acaprino/sigrid` as the built-in default (and re-exported from `@acaprino/sigrid/icons-neotokyo`).
 import { svgGlyph, type Glyph } from '../glyph'
 import type { ChromeGlyphName, IconPack } from '../icon-pack'
@@ -266,6 +266,12 @@ const Barcode = svgGlyph('NeoTokyoBarcode', [["path","M3.3 8.3V6Q3.3 4.7 4.6 4.7
 const Sort = svgGlyph('NeoTokyoSort', [["path","M4 6.4H12.8M4 10.4H10.6M4 14.4H8.4M16.5 6.4V18.6M13.2 15.4L15.8 18Q16.5 18.7 17.2 18L19.8 15.4"]], { stroke: 1.3 })
 const Temperature = svgGlyph('NeoTokyoTemperature', [["path","M9.5 13.3V6A2.5 2.5 0 0 1 14.5 6V13.3A4 4 0 1 1 9.5 13.3Z"],["path","M12 10V16.8"],["circle",{cx:12,cy:17,r:0.65,fill:"currentColor"}]], { stroke: 1.3 })
 const Ban = svgGlyph('NeoTokyoBan', [["circle",{cx:12,cy:12,r:8.3}],["path","M6.1 6.1L17.9 17.9"]], { stroke: 1.3 })
+const Volume = svgGlyph('NeoTokyoVolume', [["path","M4.8 9.2H7.4L11.5 5.7Q12.2 5.1 12.2 6V18Q12.2 18.9 11.5 18.3L7.4 14.8H4.8Q3.8 14.8 3.8 13.8V10.2Q3.8 9.2 4.8 9.2Z"],["path","M15.1 9.1A4.2 4.2 0 0 1 15.1 14.9M17.6 6.8A7.4 7.4 0 0 1 17.6 17.2"]], { stroke: 1.3 })
+const Mute = svgGlyph('NeoTokyoMute', [["path","M4.8 9.2H7.4L11.5 5.7Q12.2 5.1 12.2 6V18Q12.2 18.9 11.5 18.3L7.4 14.8H4.8Q3.8 14.8 3.8 13.8V10.2Q3.8 9.2 4.8 9.2Z"],["path","M15.4 9.6L20.2 14.4M20.2 9.6L15.4 14.4"]], { stroke: 1.3 })
+const Candlestick = svgGlyph('NeoTokyoCandlestick', [["path","M4.5 4.5V17.6Q4.5 19.4 6.3 19.4H19.5"],["rect",{x:8.2,y:10.2,width:3.8,height:5.2,rx:0.9}],["path","M10.1 7.2V10.2M10.1 15.4V17.4"],["rect",{x:15.2,y:6.6,width:3.8,height:5.6,rx:0.9}],["path","M17.1 4.4V6.6M17.1 12.2V15.4"]], { stroke: 1.3 })
+const Cpu = svgGlyph('NeoTokyoCpu', [["path","M7.4 6H16L18 8V16.6Q18 18 16.6 18H7.4Q6 18 6 16.6V7.4Q6 6 7.4 6Z"],["rect",{x:10,y:10,width:4,height:4,rx:0.8}],["path","M9.6 3.4V6M14.4 3.4V6M9.6 18V20.6M14.4 18V20.6M3.4 9.6H6M3.4 14.4H6M18 9.6H20.6M18 14.4H20.6"]], { stroke: 1.3 })
+const Queue = svgGlyph('NeoTokyoQueue', [["rect",{x:3.1,y:4.2,width:3.2,height:6,rx:1}],["rect",{x:10.4,y:4.2,width:3.2,height:6,rx:1}],["rect",{x:17.7,y:4.2,width:3.2,height:6,rx:1}],["path","M3.8 16.8H19.6M16.9 14.3L19.2 16.2Q20 16.8 19.2 17.4L16.9 19.3"]], { stroke: 1.3 })
+const Feature = svgGlyph('NeoTokyoFeature', [["rect",{x:3.7,y:7.4,width:4.8,height:4.8,rx:1.1}],["rect",{x:3.7,y:15.8,width:4.8,height:4.8,rx:1.1}],["rect",{x:12.1,y:15.8,width:4.8,height:4.8,rx:1.1}],["rect",{x:15.5,y:3.6,width:4.8,height:4.8,rx:1.1}]], { stroke: 1.3 })
 
 const ICONS: Readonly<Record<IconName, Glyph>> = {
   all: All,
@@ -523,6 +529,12 @@ const ICONS: Readonly<Record<IconName, Glyph>> = {
   sort: Sort,
   temperature: Temperature,
   ban: Ban,
+  volume: Volume,
+  mute: Mute,
+  candlestick: Candlestick,
+  cpu: Cpu,
+  queue: Queue,
+  feature: Feature,
 }
 
 const CHROME: Readonly<Record<ChromeGlyphName, Glyph>> = {

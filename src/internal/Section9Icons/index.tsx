@@ -1,5 +1,5 @@
 // Sigrid original Ghost in the Shell / industrial HUD icon pack (uniform 1.5px miter strokes, 45-degree chamfers and functional breathing gaps).
-// Original Sigrid artwork (255 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).
+// Original Sigrid artwork (261 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).
 // Imported only through `@acaprino/sigrid/icons-section9` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.
 import { svgGlyph, type Glyph } from '../glyph'
 import type { ChromeGlyphName, IconPack } from '../icon-pack'
@@ -266,6 +266,12 @@ const Barcode = svgGlyph('Section9Barcode', [["path","M3 8.5V5H6.5M17.5 5H21V8.5
 const Sort = svgGlyph('Section9Sort', [["path","M3.4 6H12.4M3.4 10H10.4M3.4 14H8.4M16.5 6V18.6M12.8 15.5L15.9 18.6H17.1L20.2 15.5"]], { stroke: 1.5, sharp: true })
 const Temperature = svgGlyph('Section9Temperature', [["path","M10 12.8V5.2L11.5 3.7H12.5L14 5.2V12.8L16 14.8V18.5L14 20.5H10L8 18.5V14.8ZM12 14.8V17.8"]], { stroke: 1.5, sharp: true })
 const Ban = svgGlyph('Section9Ban', [["path","M8.1 3.8H15.9L20.2 8.1V15.9L15.9 20.2H8.1L3.8 15.9V8.1ZM5.8 5.8L18.2 18.2"]], { stroke: 1.5, sharp: true })
+const Volume = svgGlyph('Section9Volume', [["path","M4.5 9H7.5L11.5 5H12.5V19H11.5L7.5 15H4.5L3.5 14V10Z"],["path","M15 8.5L16.8 10.3V13.7L15 15.5M17.8 6L20.5 8.7V15.3L17.8 18"]], { stroke: 1.5, sharp: true })
+const Mute = svgGlyph('Section9Mute', [["path","M4.5 9H7.5L11.5 5H12.5V19H11.5L7.5 15H4.5L3.5 14V10Z"],["path","M15.5 9.5L20.5 14.5M20.5 9.5L15.5 14.5"]], { stroke: 1.5, sharp: true })
+const Candlestick = svgGlyph('Section9Candlestick', [["path","M4 4V19.5H20.5"],["path","M8 10H12V15.5H8ZM10 7V10M10 15.5V17.5"],["path","M15 6.5H19V12H15ZM17 4V6.5M17 12V15.5"]], { stroke: 1.5, sharp: true })
+const Cpu = svgGlyph('Section9Cpu', [["path","M7.3 5.8H16.7L18.2 7.3V16.7L16.7 18.2H7.3L5.8 16.7V7.3Z"],["path","M10 10H14V14H10Z"],["path","M9.5 3V5.8M14.5 3V5.8M9.5 18.2V21M14.5 18.2V21M3 9.5H5.8M3 14.5H5.8M18.2 9.5H21M18.2 14.5H21"]], { stroke: 1.5, sharp: true })
+const Queue = svgGlyph('Section9Queue', [["path","M2.8 4.2H6.1V10.2H2.8ZM10.35 4.2H13.65V10.2H10.35ZM17.9 4.2H21.2V10.2H17.9Z"],["path","M17.4 14L19.8 16.2V17.6L17.4 19.8"],["path","M3.4 16.9H17.8"]], { stroke: 1.5, sharp: true })
+const Feature = svgGlyph('Section9Feature', [["path","M3.6 8.5L4.8 7.3H8.4V12.1H3.6Z"],["path","M3.6 16.9L4.8 15.7H8.4V20.5H3.6Z"],["path","M12.2 16.9L13.4 15.7H17V20.5H12.2Z"],["path","M15.6 4.7L16.8 3.5H20.4V8.3H15.6Z"]], { stroke: 1.5, sharp: true })
 
 const ICONS: Readonly<Record<IconName, Glyph>> = {
   all: All,
@@ -523,6 +529,12 @@ const ICONS: Readonly<Record<IconName, Glyph>> = {
   sort: Sort,
   temperature: Temperature,
   ban: Ban,
+  volume: Volume,
+  mute: Mute,
+  candlestick: Candlestick,
+  cpu: Cpu,
+  queue: Queue,
+  feature: Feature,
 }
 
 const CHROME: Readonly<Record<ChromeGlyphName, Glyph>> = {

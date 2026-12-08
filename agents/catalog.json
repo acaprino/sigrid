@@ -256,7 +256,13 @@
   "barcode",
   "sort",
   "temperature",
-  "ban"
+  "ban",
+  "volume",
+  "mute",
+  "candlestick",
+  "cpu",
+  "queue",
+  "feature"
  ],
  "iconPacks": [
   {
@@ -579,7 +585,13 @@
   "barcode": "finance",
   "sort": "actions",
   "temperature": "development",
-  "ban": "security"
+  "ban": "security",
+  "volume": "media",
+  "mute": "media",
+  "candlestick": "charts",
+  "cpu": "development",
+  "queue": "development",
+  "feature": "development"
  },
  "iconCategoryMeta": {
   "navigation": {
@@ -2565,7 +2577,7 @@
     },
     {
      "file": "src/internal/NeoTokyoIcons/index.tsx",
-     "about": "Sigrid built-in default original ultra-clean editorial icon pack (slender 1.3px strokes, restrained curves and subtle 45-degree chamfers).\nOriginal Sigrid artwork (255 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies or third-party assets).\nExported from `@acaprino/sigrid` as the built-in default (and re-exported from `@acaprino/sigrid/icons-neotokyo`).",
+     "about": "Sigrid built-in default original ultra-clean editorial icon pack (slender 1.3px strokes, restrained curves and subtle 45-degree chamfers).\nOriginal Sigrid artwork (261 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies or third-party assets).\nExported from `@acaprino/sigrid` as the built-in default (and re-exported from `@acaprino/sigrid/icons-neotokyo`).",
      "also": [
       "NEOTOKYO_ICONS"
      ]
@@ -23085,7 +23097,7 @@
    "files": [
     {
      "file": "src/internal/DreamdiverIcons/index.tsx",
-     "about": "Sigrid original quiet editorial & poetic focus icon pack (1.35px butt-cap rounded-join strokes with crisp unbloated focal dots).\nOriginal Sigrid artwork (255 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-dreamdiver` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.",
+     "about": "Sigrid original quiet editorial & poetic focus icon pack (1.35px butt-cap rounded-join strokes with crisp unbloated focal dots).\nOriginal Sigrid artwork (261 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-dreamdiver` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.",
      "also": [
       "DREAMDIVER_ICONS"
      ]
@@ -23097,7 +23109,7 @@
    "files": [
     {
      "file": "src/internal/NeoTokyoIcons/index.tsx",
-     "about": "Sigrid built-in default original ultra-clean editorial icon pack (slender 1.3px strokes, restrained curves and subtle 45-degree chamfers).\nOriginal Sigrid artwork (255 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies or third-party assets).\nExported from `@acaprino/sigrid` as the built-in default (and re-exported from `@acaprino/sigrid/icons-neotokyo`).",
+     "about": "Sigrid built-in default original ultra-clean editorial icon pack (slender 1.3px strokes, restrained curves and subtle 45-degree chamfers).\nOriginal Sigrid artwork (261 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies or third-party assets).\nExported from `@acaprino/sigrid` as the built-in default (and re-exported from `@acaprino/sigrid/icons-neotokyo`).",
      "also": [
       "NEOTOKYO_ICONS"
      ]
@@ -23109,7 +23121,7 @@
    "files": [
     {
      "file": "src/internal/Section9Icons/index.tsx",
-     "about": "Sigrid original Ghost in the Shell / industrial HUD icon pack (uniform 1.5px miter strokes, 45-degree chamfers and functional breathing gaps).\nOriginal Sigrid artwork (255 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-section9` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.",
+     "about": "Sigrid original Ghost in the Shell / industrial HUD icon pack (uniform 1.5px miter strokes, 45-degree chamfers and functional breathing gaps).\nOriginal Sigrid artwork (261 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-section9` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.",
      "also": [
       "SECTION9_ICONS"
      ]
@@ -23121,7 +23133,7 @@
    "files": [
     {
      "file": "src/internal/XioxIcons/index.tsx",
-     "about": "Sigrid original solid carved icon pack (filled silhouettes with crisp evenodd negative-space cutouts for high-contrast ADHD legibility).\nOriginal Sigrid artwork (255 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-xiox` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.",
+     "about": "Sigrid original solid carved icon pack (filled silhouettes with crisp evenodd negative-space cutouts for high-contrast ADHD legibility).\nOriginal Sigrid artwork (261 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-xiox` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.",
      "also": [
       "XIOX_ICONS"
      ]
