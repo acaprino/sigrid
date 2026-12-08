@@ -64,7 +64,8 @@ import {
 import { NavItem, NavList } from '../src/layout'
 import { CommandsProvider, useInteractionUndo } from '../src/assemblies'
 import { ADHD_FLOWS, findAdhdFlow, type AdhdFlowId } from './catalog'
-import { Go, Page, Section, See } from './parts'
+import { Go, See } from './parts'
+import { StepStage, type StepMeta } from './step-stage'
 
 export type AdhdFlowsViewProps = {
   activeId: string
@@ -108,26 +109,6 @@ function MockupWindow({
       </div>
       <div className="p-4">{children}</div>
     </div>
-  )
-}
-
-function TakeawayStrip({
-  items,
-}: {
-  items: readonly { icon: IconName; label: string; text: string }[]
-}) {
-  return (
-    <Grid min="sm" gap="md">
-      {items.map((item) => (
-        <Card key={item.label} pad="md" gap="xs">
-          <Cluster gap="xs" wrap={false}>
-            <Icon name={item.icon} className="shrink-0 text-accent" />
-            <Heading level={3} size="small">{item.label}</Heading>
-          </Cluster>
-          <Text as="p" variant="soft">{item.text}</Text>
-        </Card>
-      ))}
-    </Grid>
   )
 }
 
@@ -1892,6 +1873,13 @@ function ShameFreeFocusMockup({ animated }: { animated: boolean }) {
 
 /* ———— Main view ———— */
 
+const ADHD_STEPS: readonly StepMeta[] = ADHD_FLOWS.map((flow) => ({
+  id: flow.id,
+  shortLabel: flow.shortLabel,
+  title: flow.title,
+  lead: flow.summary,
+}))
+
 export default function AdhdFlowsView({
   activeId,
   onSelectFlow,
@@ -1903,202 +1891,83 @@ export default function AdhdFlowsView({
 }: AdhdFlowsViewProps) {
   const go = React.useContext(Go)
   const [selectedId, setSelectedId] = React.useState<AdhdFlowId>(() => findAdhdFlow(activeId)?.id ?? ADHD_FLOWS[0]!.id)
-  const [showAll, setShowAll] = React.useState(false)
 
   React.useEffect(() => {
     const matched = findAdhdFlow(activeId)
     if (matched) setSelectedId(matched.id)
   }, [activeId])
 
-  const activeIndex = ADHD_FLOWS.findIndex((flow) => flow.id === selectedId)
-  const prevFlow = activeIndex > 0 ? ADHD_FLOWS[activeIndex - 1] : undefined
-  const nextFlow = activeIndex < ADHD_FLOWS.length - 1 ? ADHD_FLOWS[activeIndex + 1] : undefined
+  const activeIndex = Math.max(0, ADHD_FLOWS.findIndex((flow) => flow.id === selectedId))
 
-  const pickFlow = (id: AdhdFlowId) => {
-    setSelectedId(id)
-    setShowAll(false)
-    onSelectFlow?.(id)
+  const pickFlow = (id: string) => {
+    const matched = findAdhdFlow(id)
+    if (!matched) return
+    setSelectedId(matched.id)
+    onSelectFlow?.(matched.id)
   }
 
-  const visible = (id: AdhdFlowId) => showAll || selectedId === id
+  let stage: React.ReactNode
+  let takeaway: string
+  let footerLink: React.ReactNode
+
+  switch (selectedId) {
+    case 'adhd-continuity':
+      stage = <ContinuityNotesMockup animated={animated} />
+      takeaway = 'Auto-save local drafts instead of blocking with "Discard changes?" modals, and restore cursor position on resume.'
+      footerLink = <See view="components" id="save-status">See SaveStatus</See>
+      break
+    case 'adhd-trail':
+      stage = <MultiStepTrailMockup animated={animated} />
+      takeaway = 'Keep prior answers visible and editable above the active question so users never hold earlier steps in working memory.'
+      footerLink = <See view="components" id="steps">See Steps</See>
+      break
+    case 'adhd-capture':
+      stage = <CaptureFirstMockup animated={animated} />
+      takeaway = 'Capture with one field first, refine tags inline later, cap visible rows to 5, and always end empty states with one next action.'
+      footerLink = <See view="assemblies" id="lines-composer">See LinesComposer &amp; Empty</See>
+      break
+    case 'adhd-sensory':
+      stage = (
+        <SensoryProfileMockup
+          color={color}
+          harmony={harmony}
+          scheme={scheme}
+          soundSamples={soundSamples}
+        />
+      )
+      takeaway = 'One Quiet / Balanced / Tactile profile coordinates colour tone, motion, and audio; rapid completions coalesce into one calm cue and Undo.'
+      footerLink = <See view="tutorial" id="tutorial-interaction">Open Undo &amp; cues step</See>
+      break
+    case 'adhd-time':
+      stage = <ConcreteScheduleMockup animated={animated} />
+      takeaway = 'Lead with human time anchors ("in 35 min · ~25 min") before raw calendar stamps, and show calm progress toward a concrete end time.'
+      footerLink = <See view="primitives" id="progress">See ProgressRing</See>
+      break
+    case 'adhd-waits':
+      stage = <NonTrappingWaitMockup animated={animated} />
+      takeaway = 'Skip spinners under 300 ms, stay calm near 1 s, and let jobs over 2 s continue in the background without blocking work.'
+      footerLink = <See view="primitives" id="skeleton">See Skeleton &amp; Loading</See>
+      break
+    case 'adhd-calm-focus':
+      stage = <ShameFreeFocusMockup animated={animated} />
+      takeaway = 'Keep overdue items out of destructive red, validate only after a user gesture, and let one fixed Focus shield buffer pings quietly.'
+      footerLink = <See view="philosophy" id="philosophy-idea">See Design principles</See>
+      break
+  }
 
   return (
-    <Page
-      title="ADHD in practice"
-      lead="One interactive mockup at a time: working memory, capture-first, sensory load, concrete time, and shame-free focus."
-      actions={
-        <Cluster gap="xs" align="center">
-          <Badge variant="secondary">
-            {showAll ? `All ${ADHD_FLOWS.length}` : `${activeIndex + 1} of ${ADHD_FLOWS.length}`}
-          </Badge>
-          <Button size="sm" variant="ghost" onClick={() => setShowAll((prev) => !prev)}>
-            {showAll ? 'Focus one' : 'Show all 5'}
-          </Button>
-        </Cluster>
-      }
+    <StepStage
+      kicker="ADHD in practice"
+      steps={ADHD_STEPS}
+      index={activeIndex}
+      onSelect={pickFlow}
+      takeaway={takeaway}
+      footerLink={footerLink}
+      finishLabel="Explore App prototypes"
+      onFinish={() => go('prototypes')}
+      animated={animated}
     >
-      <div className="border-b border-line pb-5">
-        <ToggleGroup
-          aria-label="Choose an ADHD mockup"
-          value={selectedId}
-          onValueChange={(value) => {
-            const matched = findAdhdFlow(value)
-            if (matched) pickFlow(matched.id)
-          }}
-          animated={animated}
-          className="flex-wrap"
-        >
-          {ADHD_FLOWS.map((flow, index) => (
-            <ToggleGroupItem key={flow.id} value={flow.id}>
-              <Icon name={flow.icon} />
-              {index + 1}. {flow.shortLabel}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      </div>
-
-      {visible('adhd-continuity') ? (
-        <Section
-          id={'adhd-continuity' satisfies AdhdFlowId}
-          icon="history"
-          title="1. Zero-loss continuity & instant resume"
-          note="Working memory drops on any interruption. Edit the note below, jump to Calendar, then return — no modal blocks you, your draft stays kept, and Resume places your cursor back at the end."
-        >
-          <Column gap="lg">
-            <div className="grid gap-4 @4xl/showcase:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-              <ContinuityNotesMockup animated={animated} />
-              <MultiStepTrailMockup animated={animated} />
-            </div>
-            <TakeawayStrip
-              items={[
-                { icon: 'save', label: 'Autosaved drafts first', text: 'Replace “Discard unsaved changes?” modals with quiet local drafts and 1-click cursor resume.' },
-                { icon: 'pin', label: 'Return anchor', text: 'Mark the last touched item when returning after a pause instead of dropping people at row 1.' },
-                { icon: 'tasks', label: 'Visible decision trail', text: 'Keep earlier multi-step choices visible and editable above the current question.' },
-              ]}
-            />
-            <See view="components" id="save-status">See SaveStatus &amp; Steps</See>
-          </Column>
-        </Section>
-      ) : null}
-
-      {visible('adhd-capture') ? (
-        <Section
-          id={'adhd-capture' satisfies AdhdFlowId}
-          icon="plus"
-          title="2. Zero-friction start & capture-first"
-          note="Type one task and press Enter to save immediately, click any saved row to tag its area later, check off Now to reach the Empty next-action state, or toggle Compare: gated form."
-        >
-          <Column gap="lg">
-            <CaptureFirstMockup animated={animated} />
-            <TakeawayStrip
-              items={[
-                { icon: 'plus', label: 'One field to start', text: 'Save with just a title; tag area or defer later right on the saved row without blocking capture.' },
-                { icon: 'layers', label: 'Visible cap of 5', text: 'Keep the working set to 3–5 actionable rows and tuck the rest into Later out of sight.' },
-                { icon: 'moveRight', label: 'No dead ends', text: 'Clearing a list or finishing a step always offers one concrete next action runnable now.' },
-              ]}
-            />
-            <See view="assemblies" id="lines-composer">See LinesComposer &amp; Empty</See>
-          </Column>
-        </Section>
-      ) : null}
-
-      {visible('adhd-sensory') ? (
-        <Section
-          id={'adhd-sensory' satisfies AdhdFlowId}
-          icon="sliders"
-          title="3. Unified sensory profile & clean completion"
-          note="Switch Quiet, Balanced, and Tactile to shift colour tone, motion, and audio together. Compare Save note against completing a task, then try the burst test and press Z to undo."
-        >
-          <Column gap="lg">
-            <SensoryProfileMockup
-              color={color}
-              harmony={harmony}
-              scheme={scheme}
-              soundSamples={soundSamples}
-            />
-            <TakeawayStrip
-              items={[
-                { icon: 'sliders', label: 'One sensory dial', text: 'One Quiet / Balanced / Tactile profile coordinates colour chroma, motion, audio, and touch haptics.' },
-                { icon: 'check', label: 'Clean completion closure', text: 'Finishing a task feels warmer than a routine save and pulses the destination count within 200 ms.' },
-                { icon: 'undo', label: 'Anti-burst budget', text: 'Completing several items at once collapses into 1 calm sound, 1 counter pulse, and 1 Undo toast.' },
-              ]}
-            />
-            <See view="tutorial" id="tutorial-interaction">Open Interaction &amp; Sound tutorial</See>
-          </Column>
-        </Section>
-      ) : null}
-
-      {visible('adhd-time') ? (
-        <Section
-          id={'adhd-time' satisfies AdhdFlowId}
-          icon="clock"
-          title="4. Concrete time & non-trapping waits"
-          note="Flip Human anchors vs. Raw dates, step the calm focus ring to watch the end-time anchor shift, then test Fast (180 ms), Medium (1.2 s), and Long (5 s) exports while typing."
-        >
-          <Column gap="lg">
-            <div className="grid gap-4 @4xl/showcase:grid-cols-2">
-              <ConcreteScheduleMockup animated={animated} />
-              <NonTrappingWaitMockup animated={animated} />
-            </div>
-            <TakeawayStrip
-              items={[
-                { icon: 'clock', label: 'Human anchors first', text: 'Lead with relative time and effort (“In 35 min · ~25 min”) before raw calendar stamps.' },
-                { icon: 'waiting', label: 'Three wait thresholds', text: 'Skip chrome under 300 ms, stay calm near 1 s, and offer Continue in background past 2 s.' },
-                { icon: 'focus', label: 'Calm time passage', text: 'ProgressRing shrinks toward a real end time without blinking second-by-second urgency.' },
-              ]}
-            />
-            <See view="primitives" id="progress">See Progress &amp; ProgressRing</See>
-          </Column>
-        </Section>
-      ) : null}
-
-      {visible('adhd-calm-focus') ? (
-        <Section
-          id={'adhd-calm-focus' satisfies AdhdFlowId}
-          icon="focus"
-          title="5. Shame-free flows & focus shield"
-          note="Toggle Focus shield ON, click Simulate ping twice, then turn it OFF to see the held digest land in Inbox. Move earlier items to Today and follow them in the Today folder."
-        >
-          <Column gap="lg">
-            <ShameFreeFocusMockup animated={animated} />
-            <TakeawayStrip
-              items={[
-                { icon: 'now', label: 'Overdue is not danger', text: 'Earlier items use calm spot tones and one-click fresh starts; red stays for irreversible data loss.' },
-                { icon: 'rename', label: 'Validate after the gesture', text: 'Check on blur or submit, explain the fix in one neutral line, and clear as soon as typing resumes.' },
-                { icon: 'focus', label: 'Focus shield', text: 'One fixed toggle (R14) hides live counts and buffers pings silently into Inbox until you finish.' },
-              ]}
-            />
-            <See view="philosophy" id="philosophy-principles">Back to Design principles</See>
-          </Column>
-        </Section>
-      ) : null}
-
-      {!showAll ? (
-        <nav aria-label="ADHD mockups navigation" className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
-          {prevFlow ? (
-            <Button variant="outline" onClick={() => pickFlow(prevFlow.id)}>
-              <Icon name="moveLeft" className="rtl:rotate-180" />
-              {prevFlow.shortLabel}
-            </Button>
-          ) : (
-            <Button variant="ghost" onClick={() => go('overview')}>
-              <Icon name="moveLeft" className="rtl:rotate-180" />
-              Back to Overview
-            </Button>
-          )}
-          {nextFlow ? (
-            <Button variant="outline" onClick={() => pickFlow(nextFlow.id)}>
-              Next: {nextFlow.shortLabel}
-              <Icon name="moveRight" className="rtl:rotate-180" />
-            </Button>
-          ) : (
-            <Button variant="outline" onClick={() => go('prototypes')}>
-              Explore App prototypes
-              <Icon name="moveRight" className="rtl:rotate-180" />
-            </Button>
-          )}
-        </nav>
-      ) : null}
-    </Page>
+      {stage}
+    </StepStage>
   )
 }

@@ -64,7 +64,7 @@ transition. See `docs/patterns.md`, “Keep a reference across views”, and the
   destructive buttons) and distant counters with `<Count cue="..." />`. `FormField` error recoil, `Checkbox` stroke draw,
   and `Slider`/`SwipeDeck` detent events are built in and respect reduced motion automatically. Never build ad-hoc event buses or manual `Z` undo listeners: call `useInteractionUndo` once at
   the app/shell root to connect undoable commits to `Toasts` (R12), use `useInteractionCue` for custom distant targets,
-  mount `<InteractionSound enabled={...} />` with `SoundChoice` in look settings for opt-in procedural Web Audio cues,
+  mount `<InteractionSound enabled={...} />` with `SoundSettings` in look settings for opt-in procedural Web Audio cues,
   and `useInteractionEvents` (or `useInteractionFeedback` from `@acaprino/sigrid/tauri`) for root feedback. Never put
   `onClick` beside `command` or `onAction` on a `<Button>` (`sigrid-check` flags `command-with-onclick`). Optionally
   augment `SigridCommands` / `SigridCues` via `declare module '@acaprino/sigrid'` for compile-time typed ids. In browser
@@ -78,14 +78,20 @@ transition. See `docs/patterns.md`, “Keep a reference across views”, and the
   same twenty laws, with what the toolkit already does for each and the three places where Sigrid chooses otherwise.
   If that skill is installed too, follow `docs/design-laws.md`, which wins where they differ. A review changes
   nothing: it ends in the table of the doc (severity, law, where, before, after).
-- The corners are the theme's (`sharp` 2/4/6px by default; `soft` and `round` are the theme's choice). Never write a
+- The corners are the theme's (`soft` 4/6/10px by default; `square`, `sharp` and `round` are the theme's choice). Never write a
   radius of your own to make a screen rounder or squarer.
-- Derive every colour from one brand seed via `colorTheme` or `paletteTheme` (`sigrid-theme` skill); check both light
-  and dark contrast first with `npx --no sigrid-colors` or the showcase's Colors generator ⇄ Theme gallery, and never
-  override `--color-*` tokens by hand.
+- Derive every colour from one brand seed via `colorTheme` (preferred default: pure neutral gray surfaces, `Balanced`
+  tone, `monochromatic` harmony; use `paletteTheme` only when tinted surfaces are explicitly wanted — `sigrid-theme`
+  skill); check both light and dark contrast first with `npx --no sigrid-colors` or the showcase's Colors generator ⇄
+  Theme gallery, and never override `--color-*` tokens by hand.
+- Keep navigation and panels quiet: never duplicate `Sidebar` destinations as pill clusters inside Home cards (make each
+  whole entry `Card` a single link with `href`/`onClick`), place `<Count>` on sidebar rows only for actionable queues
+  (unread, inbox, due — never static catalog totals, R5), cap every `Inspector` or settings panel to 4–5 essential
+  controls upfront with extras in closed `Disclosure` folds (R13), and use `Button variant="link"` only inside inline
+  prose (standalone navigation links use `Button variant="ghost" edge="start"`).
 - Apply the **5 ADHD-first flow principles** on every flow:
   1. **Zero-loss continuity & resume**: auto-save drafts instead of discard modals or `window.confirm()`, leave return anchors, and keep prior wizard choices visible.
-  2. **Capture-first & ≤5 choices**: allow saving with one field and refining later, cap visible options per primary control group (`ToggleGroup`, `BottomTabs`, `ToolbarTabs`) to 5, and always end empty states with one concrete next action.
+  2. **Capture-first, ≤5 choices, anticipatory previews & single-step walkthroughs**: allow saving with one field and refining later, cap visible options per primary control group (`ToggleGroup`, `BottomTabs`, `ToolbarTabs`, and open `Inspector`/settings controls) to 5, and always end empty states with one concrete next action. When options change visual appearance or behaviour (colour harmonies, themes, shapes, modes), show a compact live preview *inside* each option before clicking (e.g., computed colour combo dots on harmony choices) so users never guess blindly from abstract labels. Build tutorials, onboarding, and interactive illustrations as **one concept and one interactive stage per viewport** (progress + quick jump on top, code/details inside closed `Disclosure` folds, fixed `Previous` / `Next` at the foot; never two side-by-side mockups or a "Show all" dump).
   3. **Unified sensory profile & clean completion**: coordinate colour `tone`, `MotionChoice` and `SoundSettings`, distinguish task completion from ordinary saves, and let `<Count cue>` coalesce bursts.
   4. **Concrete time & non-trapping waits**: prefer human time anchors over raw timestamps, delay loading spinners past 300 ms, and run long tasks in the background.
   5. **Shame-free flows & focus shield**: never paint overdue backlogs in destructive red, validate only after a user gesture (blur/submit), and silence non-urgent pings during focus states.

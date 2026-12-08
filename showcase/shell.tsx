@@ -41,6 +41,7 @@ import {
 } from '../src/layout'
 import { CommandPalette, useCommandPalette, useKeptSound, type KeptMotion } from '../src/assemblies'
 import {
+  DEFAULT_SHOWCASE_SEED,
   DEFAULT_SHOWCASE_THEME,
   INITIAL_LOOK,
   PRESET_META,
@@ -372,8 +373,9 @@ export function ShowcaseShell({
 
   const resetLook = React.useCallback(() => {
     setTheme(DEFAULT_SHOWCASE_THEME)
+    setColor(DEFAULT_SHOWCASE_SEED)
     setScheme('light')
-    setTone(presetTone('vivid'))
+    setTone(presetTone('balanced'))
     setHarmony(DEFAULT_COLOR_HARMONY)
     setSpot(undefined)
     setSidebar(null)
@@ -475,7 +477,7 @@ export function ShowcaseShell({
   const breadcrumb = demo
     ? `${chapter.label} · ${demo.title}`
     : activeLesson
-      ? `Tutorial · ${activeLesson.shortLabel}`
+      ? `Guided tour · ${activeLesson.shortLabel}`
       : activeFlow
         ? `${chapter.label} · ${activeFlow.shortLabel}`
         : activePrototype
@@ -489,7 +491,7 @@ export function ShowcaseShell({
     [yours, color, theme, scheme],
   )
   const activeSeedColor = React.useMemo(
-    () => (yours ? color : (PRESET_META.get(theme)?.seed ?? activeColor)),
+    () => (yours ? color : theme === DEFAULT_SHOWCASE_THEME ? DEFAULT_SHOWCASE_SEED : (PRESET_META.get(theme)?.seed ?? activeColor)),
     [yours, color, theme, activeColor],
   )
   const configSnippet = React.useMemo(
@@ -676,11 +678,6 @@ export function ShowcaseShell({
             completedLessons={completedLessons}
             recentVisits={recentVisits}
             onClearRecent={clearRecentVisits}
-            color={activeSeedColor}
-            harmony={harmony}
-            onPickSeed={(hex) => { setColor(hex); setTheme(YOURS) }}
-            onOpenLook={() => setLook(true)}
-            animated={animated}
           />
         )
         break
@@ -733,7 +730,13 @@ export function ShowcaseShell({
         )
         break
       case 'philosophy':
-        content = <PhilosophyView activeHash={id} />
+        content = (
+          <PhilosophyView
+            activeHash={id}
+            onSelectStep={(stepId) => go('philosophy', stepId)}
+            animated={animated}
+          />
+        )
         break
       case 'guidelines':
         content = <GuidelinesView activeHash={id} />

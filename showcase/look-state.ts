@@ -15,6 +15,7 @@ import {
   isSidebarKind,
   isThemeRadii,
   isThemeShape,
+  colorTheme,
   paletteTheme,
   presetTone,
   tonePresetOf,
@@ -38,11 +39,31 @@ export const initialParams = new URLSearchParams(
 export const isOpenDemo = (name: string) =>
   (new URLSearchParams(location.search || initialParams).get('open') ?? '').split(',').includes(name)
 
-/** Six seed colours spaced evenly around the hue wheel. */
+/** Six seed colours spaced evenly around the hue wheel (kept for preset themes and tests). */
 export const SEEDS = COLORS.filter((_, i) => i % 3 === 1)
 
-/** Gray baseline plus three palette styles for each seed colour. */
+/** Default single-accent seed for the showcase: deep teal on pure neutral gray surfaces. */
+export const DEFAULT_SHOWCASE_SEED = '#00857a'
+
+/** Five calm, curated single-accent colours for quick switching (capped at 5 for ADHD clarity). */
+export const CURATED_ACCENTS = [
+  { hex: '#00857a', label: 'Teal' },
+  { hex: '#4452c4', label: 'Indigo' },
+  { hex: '#297abc', label: 'Blue' },
+  { hex: '#2f9e6e', label: 'Emerald' },
+  { hex: '#6b7a8f', label: 'Slate' },
+] as const
+
+const SHOWCASE_DEFAULT_DEF: ThemeDef = colorTheme({
+  id: 'sigrid-teal',
+  label: 'Teal (neutral)',
+  color: DEFAULT_SHOWCASE_SEED,
+  harmony: DEFAULT_COLOR_HARMONY,
+})
+
+/** Default neutral single-accent theme, gray baseline, plus preset palette styles. */
 export const THEMES: readonly ThemeDef[] = [
+  SHOWCASE_DEFAULT_DEF,
   BASE_THEME,
   ...SEEDS.flatMap((seed) =>
     PALETTE_COMBOS.map((combo) => ({
@@ -54,7 +75,7 @@ export const THEMES: readonly ThemeDef[] = [
 ]
 
 export type ThemeId = string
-export const DEFAULT_SHOWCASE_THEME = 'blue-clean'
+export const DEFAULT_SHOWCASE_THEME = SHOWCASE_DEFAULT_DEF.id
 export const YOURS = 'yours'
 export type Spot = string | null | undefined
 
@@ -134,7 +155,7 @@ export const INITIAL_LOOK = {
       : givenColor
         ? YOURS
         : DEFAULT_SHOWCASE_THEME,
-  color: givenColor ?? SEEDS[0]!,
+  color: givenColor ?? DEFAULT_SHOWCASE_SEED,
   harmony: (isColorHarmony(givenHarmony) ? givenHarmony : DEFAULT_COLOR_HARMONY) as ColorHarmony,
   spot: (givenSpot === 'none' ? null : (hexParam('spot') ?? undefined)) as Spot,
   sidebar: (isSidebarKind(givenSidebar) ? givenSidebar : null) as SidebarKind | null,
@@ -144,7 +165,7 @@ export const INITIAL_LOOK = {
   density: (isDensityId(givenDensity) ? givenDensity : 'normal') as DensityId,
   shape: (isThemeShape(initialParams.get('shape')) ? initialParams.get('shape') : DEFAULT_SHAPE) as ThemeShape,
   radii: parseRadiiParam(initialParams.get('radii')),
-  tone: presetTone(givenTone === 'calm' || givenTone === 'balanced' ? givenTone : 'vivid'),
+  tone: presetTone(givenTone === 'calm' || givenTone === 'vivid' ? givenTone : 'balanced'),
   animated: initialParams.get('animated') !== '0',
   boxedKeys: initialParams.get('keys') === 'boxed',
   strongControls: initialParams.get('controls') === 'strong',
@@ -187,7 +208,7 @@ export function buildLookSearch(input: LookQueryInput, currentSearch = location.
   const entries: Record<string, string | null> = {
     theme: input.theme !== DEFAULT_SHOWCASE_THEME ? input.theme : null,
     scheme: input.scheme !== 'light' ? input.scheme : null,
-    tone: toneName !== 'vivid' ? toneName : null,
+    tone: toneName !== 'balanced' ? toneName : null,
     harmony: input.harmony !== DEFAULT_COLOR_HARMONY ? input.harmony : null,
     sidebar: input.sidebar,
     ground: input.ground === 'neutral' ? 'neutral' : input.ground ? input.ground.replace('#', '') : null,
@@ -219,7 +240,7 @@ export function isLookCustomized(
   return (
     input.theme !== DEFAULT_SHOWCASE_THEME ||
     input.scheme !== 'light' ||
-    tonePresetOf(input.tone) !== 'vivid' ||
+    tonePresetOf(input.tone) !== 'balanced' ||
     input.harmony !== DEFAULT_COLOR_HARMONY ||
     input.sidebar !== null ||
     input.ground !== null ||
@@ -268,7 +289,7 @@ export function lookConfigSnippet(input: {
     ...(input.density !== 'normal' ? ['applyDensity'] : []),
     'applyTheme',
     'colorTheme',
-    ...(toneName !== 'vivid' ? ['presetTone'] : []),
+    ...(toneName !== 'balanced' ? ['presetTone'] : []),
   ]
   const lines = [
     `import { ${imports.join(', ')} } from '@acaprino/sigrid'`,
@@ -277,7 +298,7 @@ export function lookConfigSnippet(input: {
     ...opts,
     `})`,
     ``,
-    `applyTheme(document.documentElement, { theme${toneName !== 'vivid' ? `, tone: presetTone('${toneName}')` : ''} })`,
+    `applyTheme(document.documentElement, { theme${toneName !== 'balanced' ? `, tone: presetTone('${toneName}')` : ''} })`,
   ]
   if (input.density !== 'normal') {
     lines.push(`applyDensity(document.documentElement, '${input.density}')`)

@@ -1,6 +1,6 @@
 // Calm, spatially stable (R14) showcase navigation, sibling switcher, and single unified Ctrl+K / `/` command palette.
 import * as React from 'react'
-import { Button, Count, Icon, Select } from '../src/primitives'
+import { Button, Icon, Select } from '../src/primitives'
 import { NavItem, Sidebar, SidebarGroup } from '../src/layout'
 import { useCommand, useCommandPalette, type CommandDeclaration } from '../src/assemblies'
 import {
@@ -16,7 +16,6 @@ import {
   TUTORIAL_CHAPTERS,
   VIEWS,
   adjacentDemos,
-  demoCount,
   destination,
   findDemo,
   findPrototype,
@@ -92,7 +91,7 @@ export function useShowcaseNav(initialParams: URLSearchParams) {
       const target = id ? document.getElementById(id) : null
       const heading = document.getElementById(id ? `${id}-title` : 'showcase-title')
       if (revision > 0 && !new URLSearchParams(location.search).has('open')) heading?.focus({ preventScroll: true })
-      if (findDemo(id) || findPrototype(id) || findTutorialLesson(id) || id.startsWith('adhd-')) {
+      if (findDemo(id) || findPrototype(id) || findTutorialLesson(id) || id.startsWith('adhd-') || id.startsWith('philosophy-')) {
         document.getElementById('showcase-content')?.closest('main')?.scrollTo(0, 0)
       } else if (target) {
         target.scrollIntoView({ block: 'start' })
@@ -187,20 +186,25 @@ export function ShowcaseIndex({
   const { view } = route
   const link = useShowcaseLinks()
 
-  const nav = (entry: (typeof VIEWS)[number], showCount = false) => {
-    const count = showCount ? demoCount(entry.id) : 0
-    return (
-      <NavItem
-        key={entry.id}
-        {...link(entry.id)}
-        current={view === entry.id}
-        icon={<Icon name={entry.icon} />}
-        end={showCount && count > 0 ? <Count value={count} label="items" reserve /> : undefined}
-      >
-        {entry.label}
-      </NavItem>
-    )
-  }
+  const nav = (entry: (typeof VIEWS)[number]) => (
+    <NavItem
+      key={entry.id}
+      {...link(entry.id)}
+      current={view === entry.id}
+      icon={<Icon name={entry.icon} />}
+    >
+      {entry.label}
+    </NavItem>
+  )
+
+  const tutorialDone = tutorialDoneCount >= TUTORIAL_CHAPTERS.length
+  const tutorialProgress = tutorialDone ? (
+    <Icon name="check" className="size-3.5 text-accent" aria-label="Completed" />
+  ) : tutorialDoneCount > 0 ? (
+    <span className="text-2xs font-medium text-ink-mute tabular-nums">
+      {tutorialDoneCount}/{TUTORIAL_CHAPTERS.length}
+    </span>
+  ) : undefined
 
   return (
     <Sidebar
@@ -226,22 +230,16 @@ export function ShowcaseIndex({
           {...link(TUTORIAL.id)}
           current={view === TUTORIAL.id}
           icon={<Icon name={TUTORIAL.icon} />}
-          end={
-            <Count
-              value={tutorialDoneCount > 0 ? tutorialDoneCount : TUTORIAL_CHAPTERS.length}
-              label={tutorialDoneCount > 0 ? 'completed lessons' : 'lessons'}
-              reserve
-            />
-          }
+          end={tutorialProgress}
         >
           {TUTORIAL.label}
         </NavItem>
-        {nav(ADHD_PRACTICE, true)}
+        {nav(ADHD_PRACTICE)}
       </SidebarGroup>
 
       <SidebarGroup label="Catalog" icon={<Icon name="all" />}>
         {SYSTEM_CHAPTERS.map((entry) => nav(entry))}
-        {BUILDING_BLOCKS.map((entry) => nav(entry, true))}
+        {BUILDING_BLOCKS.map((entry) => nav(entry))}
       </SidebarGroup>
 
       <SidebarGroup label="Reference" icon={<Icon name="journal" />}>

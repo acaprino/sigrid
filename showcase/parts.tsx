@@ -43,11 +43,11 @@ export function useShowcaseLinks() {
   })
 }
 
-/** An in-page link to a section of another view: a real link, so it also opens in a new tab with the look as it is. */
+/** An in-page link to a section of another view: calm ghost styling without 90s permanent underlines. */
 export function See({ view, id, back = false, children }: { view: ViewTarget; id?: string; back?: boolean; children: React.ReactNode }) {
   const link = useShowcaseLinks()
   return (
-    <Button variant="link" size="xs" asChild className="-ms-(--pad-xs) h-auto min-h-(--control-xs) max-w-full whitespace-normal text-start">
+    <Button variant="ghost" size="xs" edge="start" asChild className="h-auto min-h-(--control-xs) max-w-full whitespace-normal text-start text-accent hover:text-accent">
       <a {...link(view, id)}>
         {back ? <Icon name="moveLeft" className="rtl:rotate-180" /> : null}
         {children}

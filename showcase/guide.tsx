@@ -12,7 +12,8 @@ import { COLORS, DEFAULT_SHAPE, DENSITIES, COARSE, NARROW, SHORT, SHAPE_RADII, T
 import { Button, Card as SurfaceCard, Checkbox, Cluster, Column, Count, Dot, Icon, Input, Kbd, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem, type IconName } from '../src/primitives'
 import { Disclosure } from '../src/components'
 import { APP_SHELL_STEPS, NavItem, NavList, Toolbar, ToolbarButton } from '../src/layout'
-import { Code, Page, Section, See } from './parts'
+import { Code, Go, Page, Section, See } from './parts'
+import { StepStage, type StepMeta } from './step-stage'
 
 /* ———— Small parts ———— */
 
@@ -147,133 +148,201 @@ const LAYERS: readonly { name: string; text: string; id: string; see: string }[]
   { name: 'Colours', text: 'The theme engine computes every colour in OKLCH — including contrast-verified hover and opaque pressed fill tokens — from the chosen theme and scheme and writes it on the root.', id: 'theme-gallery', see: 'Theme gallery' },
 ]
 
-type PhilosophyTab = 'core' | 'touch' | 'architecture'
+const PHILOSOPHY_STEPS: readonly StepMeta[] = [
+  {
+    id: 'philosophy-idea',
+    shortLabel: 'One accent',
+    title: 'Calm surfaces, one guiding accent',
+    lead: 'Neutral surfaces carry the content. The accent signals only two things: act here, or this is on (R2).',
+  },
+  {
+    id: 'philosophy-principles',
+    shortLabel: 'One action & depth',
+    title: 'One primary action and monotonic depth',
+    lead: 'Give the eye one clear solid CTA per screen (R3) and climb elevation without nesting cards or grey trays inside cards (R4).',
+  },
+  {
+    id: 'philosophy-focus',
+    shortLabel: 'Controls stay put',
+    title: 'Keep state visible and shared controls fixed',
+    lead: 'Switch between List and Board below: the toggle never shifts, and a missing tool leaves its slot empty instead of jumping (R14).',
+  },
+  {
+    id: 'philosophy-phone',
+    shortLabel: 'Touch & mobile',
+    title: 'The same app, adapted for a thumb',
+    lead: `On touch devices, controls step up to ${TOUCH_TARGET}px and body text to 16px automatically while keeping the same places and mental model.`,
+  },
+  {
+    id: 'philosophy-levels',
+    shortLabel: 'Four levels',
+    title: 'From single primitives to complete apps',
+    lead: 'Sigrid builds up in four strict layers — Primitives, Components, Assemblies, and Example Applications — on one OKLCH theme engine.',
+  },
+]
 
-function philosophyTabForHash(hash: string): PhilosophyTab {
-  if (hash === 'philosophy-phone') return 'touch'
-  if (hash === 'philosophy-levels' || hash === 'philosophy-layers') return 'architecture'
-  return 'core'
+function philosophyStepForHash(hash: string): string {
+  if (hash === 'philosophy-principles') return 'philosophy-principles'
+  if (hash === 'philosophy-focus') return 'philosophy-focus'
+  if (hash === 'philosophy-phone') return 'philosophy-phone'
+  if (hash === 'philosophy-levels' || hash === 'philosophy-layers') return 'philosophy-levels'
+  return 'philosophy-idea'
 }
 
-export function PhilosophyView({ activeHash = '' }: { activeHash?: string }) {
-  const [tab, setTab] = React.useState<PhilosophyTab>(() => philosophyTabForHash(activeHash))
+export function PhilosophyView({
+  activeHash = '',
+  onSelectStep,
+  animated = false,
+}: {
+  activeHash?: string
+  onSelectStep?: (id: string) => void
+  animated?: boolean
+}) {
+  const go = React.useContext(Go)
+  const [stepId, setStepId] = React.useState<string>(() => philosophyStepForHash(activeHash))
 
   React.useEffect(() => {
-    if (activeHash) setTab(philosophyTabForHash(activeHash))
+    if (activeHash) setStepId(philosophyStepForHash(activeHash))
   }, [activeHash])
 
-  return (
-    <Page title="Design principles" lead="Sigrid is ADHD-first: calm neutral surfaces, one guiding accent, and controls that stay put.">
-      <Tabs<PhilosophyTab> value={tab} onValueChange={setTab} className="gap-6">
-        <TabsList
-          aria-label="Design principles sections"
-          className="w-full flex-nowrap overflow-x-auto border-b border-line pb-2 [scrollbar-width:none]"
-        >
-          <TabsTrigger value="core" className="shrink-0 whitespace-nowrap">Core principles</TabsTrigger>
-          <TabsTrigger value="touch" className="shrink-0 whitespace-nowrap">Touch &amp; mobile</TabsTrigger>
-          <TabsTrigger value="architecture" className="shrink-0 whitespace-nowrap">Architecture</TabsTrigger>
-        </TabsList>
+  const index = Math.max(0, PHILOSOPHY_STEPS.findIndex((s) => s.id === stepId))
 
-        <TabsContent value="core" className="space-y-4">
-          {tab === 'core' ? (
-            <>
-              <Section id="philosophy-idea" icon="colors" title="Calm surfaces, one accent" note="Neutral surfaces carry the content. The accent means one of two things: act here, or this is on. Everything else stays neutral, so the accent keeps its pull (R2).">
-                <div className="@container">
-                  <div className="grid items-start gap-6 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
-                    <AccentDemo />
-                    <div>
-                      <h3 className="text-sm font-heading text-ink">Where the accent shows</h3>
-                      <dl className="mt-3 flex flex-col">
-                        {ACCENT_USES.map(([term, text]) => (
-                          <div key={term} className="border-t border-line py-2 first:border-t-0">
-                            <dt className="text-sm font-medium text-ink">{term}</dt>
-                            <dd className="text-sm text-ink-soft">{text}</dd>
-                          </div>
-                        ))}
-                      </dl>
-                      <p className="mt-3 text-sm text-ink-soft">Red is kept for danger: a solid red button deletes, red text says what is wrong.</p>
-                    </div>
-                  </div>
-                </div>
-              </Section>
-              <Section id="philosophy-principles" icon="check" title="Principles for designing a screen">
-                <div className="@container">
-                  <ul role="list" className={CARDS}>
-                    {PRINCIPLES.map((p) => (
-                      <Card key={p.title} icon={p.icon} title={p.title} refs={p.refs}>
-                        {p.text}
-                      </Card>
-                    ))}
-                  </ul>
-                </div>
-                <Cluster gap="md" wrap>
-                  <See view="adhd-flows">Try the 5 ADHD flows in practice</See>
-                  <See view="guidelines" id="guidelines-dos">Read the design rules</See>
-                </Cluster>
-              </Section>
-            </>
-          ) : null}
-        </TabsContent>
+  const selectStep = (nextId: string) => {
+    setStepId(nextId)
+    onSelectStep?.(nextId)
+  }
 
-        <TabsContent value="touch" className="space-y-4">
-          {tab === 'touch' ? (
-            <Section id="philosophy-phone" icon="column" title="Designing for touch" note="Give each screen one job and place common actions within reach of the thumb.">
-              <div className="@container">
-                <ul role="list" className={CARDS}>
-                  {PHONE_PRINCIPLES.map((p) => (
-                    <Card key={p.title} icon={p.icon} title={p.title} refs={p.refs}>
-                      {p.text}
-                    </Card>
-                  ))}
-                </ul>
+  let stage: React.ReactNode
+  let takeaway: string
+  let footerLink: React.ReactNode
+
+  switch (stepId) {
+    case 'philosophy-idea':
+      stage = (
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]" data-primary-region="">
+          <AccentDemo />
+          <dl className="flex flex-col">
+            {ACCENT_USES.map(([term, text]) => (
+              <div key={term} className="border-t border-line py-2 first:border-t-0">
+                <dt className="text-xs font-semibold text-ink">{term}</dt>
+                <dd className="text-xs text-ink-soft">{text}</dd>
               </div>
-              <See view="practices" id="practices-phone">
-                See the phone layouts
-              </See>
-            </Section>
-          ) : null}
-        </TabsContent>
+            ))}
+          </dl>
+        </div>
+      )
+      takeaway = 'Red is reserved exclusively for irreversible danger and real failures — never for ordinary highlights or overdue counts.'
+      footerLink = <See view="adhd-flows">Try the 7 ADHD flows in practice</See>
+      break
+    case 'philosophy-principles':
+      stage = (
+        <SurfaceCard pad="lg" gap="lg" data-primary-region="">
+          <Column gap="md">
+            <Text variant="note">One solid action (R3) — every other action stays outline or ghost</Text>
+            <Cluster gap="sm" wrap>
+              <Button>Save changes</Button>
+              <Button variant="outline">Save draft</Button>
+              <Button variant="ghost">Cancel</Button>
+            </Cluster>
+          </Column>
+          <div className="grid gap-3 border-t border-line pt-4 sm:grid-cols-3">
+            {PRINCIPLES.slice(0, 3).map((p) => (
+              <Column key={p.title} gap="xs">
+                <Cluster gap="xs" wrap={false}>
+                  <Icon name={p.icon} className="size-4 shrink-0 text-accent" />
+                  <Text variant="strong">{p.title}</Text>
+                </Cluster>
+                <Text variant="caption">{p.text}</Text>
+              </Column>
+            ))}
+          </div>
+        </SurfaceCard>
+      )
+      takeaway = 'Fields and outline buttons wear a hairline border; raised cards wear a quiet shadow — never both on the same element (R4).'
+      footerLink = <See view="guidelines" id="guidelines-rules">Read all rules R1–R14</See>
+      break
+    case 'philosophy-focus':
+      stage = (
+        <SurfaceCard pad="lg" gap="lg">
+          <Column gap="sm">
+            <Text variant="note">Toggle List / Board — notice how Search leaves its empty slot instead of shifting Add</Text>
+            <StableDemo />
+          </Column>
+          <div className="grid gap-3 border-t border-line pt-4 sm:grid-cols-3">
+            {PRINCIPLES.slice(3, 6).map((p) => (
+              <Column key={p.title} gap="xs">
+                <Cluster gap="xs" wrap={false}>
+                  <Icon name={p.icon} className="size-4 shrink-0 text-accent" />
+                  <Text variant="strong">{p.title}</Text>
+                </Cluster>
+                <Text variant="caption">{p.text}</Text>
+              </Column>
+            ))}
+          </div>
+        </SurfaceCard>
+      )
+      takeaway = 'Essential choices stay visible; secondary options sit in a closed Advanced fold (R13) and Z undoes the newest action (R12).'
+      footerLink = <See view="adhd-flows" id="adhd-calm-focus">Try Focus shield live</See>
+      break
+    case 'philosophy-phone':
+      stage = (
+        <Column gap="md" data-primary-free="">
+          <TouchDemo />
+          <SurfaceCard pad="lg" gap="sm">
+            <div className="grid gap-4 sm:grid-cols-2">
+              {PHONE_PRINCIPLES.slice(0, 4).map((p) => (
+                <Column key={p.title} gap="xs">
+                  <Cluster gap="xs" wrap={false}>
+                    <Icon name={p.icon} className="size-4 shrink-0 text-accent" />
+                    <Text variant="strong">{p.title}</Text>
+                  </Cluster>
+                  <Text variant="caption">{p.text}</Text>
+                </Column>
+              ))}
+            </div>
+          </SurfaceCard>
+        </Column>
+      )
+      takeaway = 'Do not design a second app for mobile: AppShell collapses inspector → sidebar → labels in one predictable order.'
+      footerLink = <See view="practices" id="practices-phone">See phone layout patterns</See>
+      break
+    default:
+      stage = (
+        <SurfaceCard pad="lg">
+          <ol role="list" className="flex flex-col">
+            {LEVELS.map((level) => (
+              <li key={level.name} className="grid gap-1 border-t border-line py-3.5 first:border-t-0 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
+                <Text variant="strong">{level.name}</Text>
+                <Column gap="xs">
+                  <Text as="p" variant="soft">{level.text}</Text>
+                  {level.view && level.id ? (
+                    <See view={level.view} id={level.id}>See {level.see}</See>
+                  ) : null}
+                </Column>
+              </li>
+            ))}
+          </ol>
+        </SurfaceCard>
+      )
+      takeaway = 'Behaviour rests on Ark UI, form on Park UI recipes, motion on one named registry, and colour on the OKLCH contrast engine.'
+      footerLink = <See view="guidelines">Open Guidelines (R1–R14)</See>
+      break
+  }
 
-        <TabsContent value="architecture" className="space-y-4">
-          {tab === 'architecture' ? (
-            <>
-              <Section id="philosophy-levels" icon="structure" title="The four toolkit levels" note="The package starts with a single control and builds up to a whole app. AGENTS.md, the catalogue and the prototypes show how the levels fit together.">
-                <ol role="list" className="@container flex flex-col">
-                  {LEVELS.map((level) => (
-                    <li key={level.name} className="grid gap-1 border-t border-line py-4 first:border-t-0 @2xl:grid-cols-[12rem_minmax(0,1fr)] @2xl:gap-4">
-                      <h3 className="text-sm font-heading text-ink">{level.name}</h3>
-                      <div className="min-w-0">
-                        <p className="max-w-5xl text-sm text-ink-soft">{level.text}</p>
-                        {level.view && level.id ? (
-                          <See view={level.view} id={level.id}>
-                            See {level.see}
-                          </See>
-                        ) : null}
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              </Section>
-              <Section id="philosophy-layers" icon="structure" title="Sources of behaviour and style">
-                <ul role="list" className="@container flex flex-col">
-                  {LAYERS.map((layer) => (
-                    <li key={layer.name} className="grid gap-1 border-t border-line py-4 first:border-t-0 @2xl:grid-cols-[12rem_minmax(0,1fr)] @2xl:gap-4">
-                      <h3 className="text-sm font-heading text-ink">{layer.name}</h3>
-                      <div className="min-w-0">
-                        <p className="max-w-5xl text-sm text-ink-soft">{layer.text}</p>
-                        <See view="components" id={layer.id}>
-                          See {layer.see}
-                        </See>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </Section>
-            </>
-          ) : null}
-        </TabsContent>
-      </Tabs>
-    </Page>
+  return (
+    <StepStage
+      kicker="Design principles"
+      steps={PHILOSOPHY_STEPS}
+      index={index}
+      onSelect={selectStep}
+      takeaway={takeaway}
+      footerLink={footerLink}
+      finishLabel="Read Guidelines"
+      onFinish={() => go('guidelines')}
+      animated={animated}
+    >
+      {stage}
+    </StepStage>
   )
 }
 
@@ -533,7 +602,7 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
             One solid primary button on each screen, and a solid red one to delete. Other actions are outline or text buttons.
           </Rule>
           <Rule id="R11" title="Tone" see={<See view="components" id="palettes">See the three tones</See>}>
-            The default tone is Vivid: accent fills, selection and data colours more saturated. The settings offer Calm, Balanced and Vivid; each moves the accents, the selection and the data colours, never a surface, so the three read apart at a glance.
+            The default tone is Balanced: moderate saturation between accents and neutral surfaces. The settings offer Calm, Balanced and Vivid; each moves the accents, the selection and the data colours, never a surface, so the three read apart at a glance.
           </Rule>
         </Rules>
       </Section>

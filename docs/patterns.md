@@ -639,11 +639,40 @@ boxes», `docs/design-laws.md`):
 Wrap a whole form or section in `FieldDefaults` (from `@acaprino/sigrid/components`) to set `soft` or `quiet` once for
 every field inside; any individual control or `FormField` can still override with its own `variant`.
 
+## Single-step guided flows
+
+For onboarding, interactive tutorials, concept walkthroughs, and multi-example illustrations, show **one step per screen**
+within a single desktop viewport instead of stacking multiple sections vertically:
+
+- **Compact orientation at the top:** one line with the step counter (`1 / 8`), a quiet `Select` step jumper aligned to the
+  end edge, and a thin `Progress` bar directly underneath. Avoid horizontal rows of 6+ tab pills or multi-row steppers.
+- **One concept, one interactive stage:** one concise `Heading`, one short prompt sentence, and one focused interactive
+  card or mockup. Never place two complex mockups side by side, never stack theory cards above the demo, and never add a
+  "Show all" dump toggle.
+- **Anticipatory previews inside options:** whenever a selector changes look or behaviour (colour harmonies, themes,
+  densities, shapes), embed a compact live cue right inside each option (for example, the 1–4 computed OKLCH colour dots
+  beside each harmony name) so an ADHD reader sees what a choice will produce *before* clicking it.
+- **Anticipatory previews inside choices:** whenever an option changes visual output or behaviour (colour harmonies,
+  themes, presets, layouts), render a compact live preview directly inside each choice (such as live OKLCH colour combo
+  dots beside each harmony name) so an ADHD user knows what clicking will produce beforehand instead of guessing through
+  abstract labels.
+- **Secondary detail folded by default (R13):** code snippets, token tables, and deep configuration start closed inside a
+  `Disclosure`. Standalone follow-up links below the stage use `Button variant="ghost" edge="start"`, reserving
+  `variant="link"` for inline links inside prose sentences.
+- **Spatially stable foot navigation (R14):** `Previous` (`outline`, or `ghost` back to Home on step 1) on the start edge
+  and the single primary `Next` button (`default`, R3) on the end edge. When the interactive stage itself holds a primary
+  action, isolate it with `data-primary-region=""` so both regions stay R3-clean.
+
 ## What to avoid
 
 - Two toolbars on one screen, or actions both in the toolbar and in an action bar.
 - A modal inspector: the user loses the list they were choosing from.
 - A sidebar that mixes places and actions. Rows are places; actions are buttons.
+- `<Count>` badges on sidebar rows for static catalog/section totals: reserve nav counts for actionable queues (inbox,
+  unread, due) so static menus do not read as unfinished notifications (R5).
+- Overview or home screens that duplicate the `Sidebar` as clusters of pill buttons inside cards, or repeat toolbar
+  inspector controls inside page content. Make each entry `Card` a single link (`href`/`onClick`) and keep `Inspector`
+  panels to 4–5 essential choices upfront with extras folded in closed `Disclosure` sections (R13).
 - Empty regions kept for symmetry. A frame with three regions is a good frame.
 - Stacking five or more `outline` bordered inputs and pickers tightly together on a phone or detail sheet: group them in
   `FieldGroup` (`raised` or `quiet`) or switch the section to `FieldDefaults variant="soft"`.

@@ -36,12 +36,13 @@ with its reason. Never turn a rule off to pass.
 Follow one item through a change of state or layout. Check whether the reference that identifies it is still easy
 to find, including when a detail pane becomes a page on a phone.
 
-Check the five ADHD-first flow principles in both code and browser: auto-saved drafts (no discard modals) and return anchors, capture-first start with ≤5 visible choices and no empty dead ends, coordinated sensory profile (`tone`, motion, sound) with distinct completion feedback, concrete human time anchors and ≥300 ms loading delay, and shame-free overdue styling with post-gesture validation and focus shielding.
+Check the five ADHD-first flow principles in both code and browser: auto-saved drafts (no discard modals) and return anchors, capture-first start with ≤5 visible choices and no empty dead ends, single-step guided flows (one concept and one interactive stage per viewport, closed `Disclosure` for code/details, fixed `Previous`/`Next`, never side-by-side double mockups or "Show all" dumps), coordinated sensory profile (`tone`, motion, sound) with distinct completion feedback, concrete human time anchors and ≥300 ms loading delay, and shame-free overdue styling with post-gesture validation and focus shielding.
 
-Read the code and look at the screen, at 390px first and then wide, for the rest: the accent where it does not
-belong, a navigation row without an icon, the states of a control, the hierarchy of the screen. For a full design
-review walk the eight steps of `docs/design-laws.md` and end with its table (severity, law, where, before,
-after); a review changes nothing.
+Read the code and visually inspect rendered screenshots (at 390px first, then wide, in light and dark) for what automated checks cannot catch:
+- **Neutral surfaces & link hygiene:** confirm surfaces stay pure neutral gray (`colorTheme` default, no unwanted pastel tint from `paletteTheme`) and no standalone `Button variant="link"` puts permanent underlines outside inline prose (use `variant="ghost" edge="start"`).
+- **Quiet Home, Sidebar & Inspector:** confirm Home cards do not duplicate `Sidebar` items as pill clusters or repeat toolbar inspectors, `<Count>` appears only on actionable nav queues (never static catalog totals, R5), and every `Inspector`/settings panel shows ≤5 essential controls upfront with extras inside closed `Disclosure` folds (R13).
+- **Anticipatory previews:** confirm visual/mode selectors (colour harmonies, themes, shapes) preview what each option produces *inside* the selector (e.g. live colour combo dots) before clicking rather than relying on abstract labels alone.
+- **Hierarchy, states & anticipatory feedback:** verify the accent only marks primary/add actions, selection, checked controls, progress and focus, every nav row carries a Sigrid icon, interactive states read clearly, and visual/preset selectors (harmonies, themes, modes) show a compact live preview inside each option so users know what an option will produce before clicking. For a full design review walk the eight steps of `docs/design-laws.md` and end with its table (severity, law, where, before, after); a review changes nothing.
 
 ## 5. Report
 

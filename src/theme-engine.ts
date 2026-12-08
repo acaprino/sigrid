@@ -1000,9 +1000,13 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
     hex(solveMark(fit({ L: light ? 0.54 : 0.72, C: Math.max(s.fill.C, 0.12 * Math.max(shift.k, 0.45)), h: hue }), dir, backgrounds).c)
   const secondaryMark = activeHues && (harmony === 'analogous' || harmony === 'tetradic') ? roleMark(activeHues.secondary) : accentMark
   const quaternaryMark = activeHues && harmony === 'tetradic' && activeHues.quaternary !== null ? roleMark(activeHues.quaternary) : accentMark
+  const monoSecond =
+    accent !== accentMark
+      ? accent
+      : hex(settle(fit({ ...markSolved.c, L: Math.max(0.18, Math.min(0.88, markSolved.c.L + dir * 0.14)) }), dir, graphicOnBackgrounds).c)
   const harmonySlots: Record<string, string> =
     harmony === 'monochromatic'
-      ? { 'harmony-1': accentMark, 'harmony-2': accent, 'harmony-3': accentMark, 'harmony-4': accent }
+      ? { 'harmony-1': accentMark, 'harmony-2': monoSecond, 'harmony-3': accentMark, 'harmony-4': monoSecond }
       : harmony === 'complementary'
         ? { 'harmony-1': accentMark, 'harmony-2': spotMark, 'harmony-3': accent, 'harmony-4': spot['spot-ink']! }
         : harmony === 'analogous'

@@ -33,7 +33,7 @@ Use `--json` for structured output. `sigrid-audit` runs four automated pillars p
 
 Check `src/look.ts` and the entry file against `node_modules/@acaprino/sigrid/AGENTS.md` («The look of an app»):
 
-- One seed hex enters `colorTheme({ color, harmony, spot, sidebar, ground })` or `paletteTheme({ seed, combo })`; never hand-pick shade arrays or override semantic tokens.
+- One seed hex enters `colorTheme({ color, harmony, spot, sidebar, ground })` (preferred neutral-ground default; reserve `paletteTheme({ seed, combo })` only when tinted surfaces are explicitly wanted); never hand-pick shade arrays or override semantic tokens.
 - Verify any candidate colour in both light and dark before shipping with `npx --no sigrid-colors '#rrggbb'` (or the showcase's **Colors generator** ⇄ **Theme gallery**).
 - Keep the accent for primary actions, selection, active controls, and focus; keep `spot` strictly for "attention now" (due, unread, running); keep user-assigned colours as 8px dots (`Dot`), never fills (R2, R10).
 - Wire light/dark/system only through `applyKeptScheme` and `useSchemeCommands` — never draw an in-page scheme switch.
@@ -43,7 +43,7 @@ Check `src/look.ts` and the entry file against `node_modules/@acaprino/sigrid/AG
 Inspect the live screens (at 390px first, then wide) and their code for what static tools cannot prove:
 
 1. **Zero-loss continuity & instant resume**: drafts auto-save instead of asking "Discard changes?", interruptions leave a visible return anchor, and multi-step flows keep prior choices visible alongside the current step (and keep the identifying reference across views).
-2. **Capture-first start & ≤5 choices**: starting needs one field and refines later; visible options per group stay capped at 5; every empty or completed state names one clear next action (no dead ends).
+2. **Capture-first start, ≤5 choices, anticipatory previews & single-step walkthroughs**: starting needs one field and refines later; visible options per group and open `Inspector`/settings panels stay capped at 5 (extras in closed `Disclosure` folds, R13); every empty or completed state names one clear next action (no dead ends). Visual/mode selectors (harmonies, themes, shapes) show compact live previews inside each option before clicking so users know what an option will produce upfront. Tutorials, onboarding, and interactive illustrations present one concept and one stage per viewport (no side-by-side double mockups, open code walls, or "Show all" dumps). Also check live screenshots for quiet Home/Sidebar hygiene (no duplicating sidebar links inside Home cards, `<Count>` only on actionable nav queues per R5, and no permanent underlined `Button variant="link"` outside inline prose).
 3. **Unified sensory profile & clean completion**: colour `tone`, `MotionChoice` and `SoundSettings` stay coordinated without hand-played sounds; completing a task feels distinct from an ordinary save; rapid `<Count cue>` bursts coalesce calmly.
 4. **Concrete time & non-trapping waits**: show human time anchors ("in 20 min", "tomorrow 9:00") before raw timestamps; skip loading flashes under 300 ms; let long jobs run in the background with progress rather than blocking the screen.
 5. **Shame-free flows & focus shield**: never paint overdue counts or backlogs in destructive red; validate fields only after a gesture (blur/submit), not mid-keystroke on first entry; silence non-urgent pings during focus states.

@@ -43,7 +43,7 @@ x-zsd:
       - "R2: accent marks primary/add actions, selection, checked controls, main icons, progress, focus; spot marks today/unread; rest neutral."
       - "R3: one solid primary button per screen or overlay; none inside menus; red only to delete."
       - "R4: borders on inputs and outline buttons; shadows on raised surfaces; monotonic elevation, no nested cards."
-      - "R5: tabular counts (pills on nav rows); plain 12px key hints (caps if boxed), hidden on phones."
+      - "R5: counts on actionable nav rows only; 12px key hints (caps if boxed), hidden on phones."
       - "R6: nav rows, headings, menu items, settings groups carry a Sigrid icon or empty slot, weight-matched."
       - "R7: soft 4/6/10px default (square 0/0/0, sharp 2/4/6, round 6/10/14), concentric corners; 4px grid; heights 36/32/28px; icons 16/14px at 1.5; weights 400/500/600."
       - "R8: 2px accent focus ring, 2px offset, >=3:1 on every control."
@@ -51,7 +51,7 @@ x-zsd:
       - "R10: user data colours appear as 8px dots."
       - "R11: default tone Balanced; Calm/Balanced/Vivid shift accents, marks and charts via data-tone, never surfaces."
       - "R12: toasts stack up to ten; Z outside text fields undoes in reverse order."
-      - "R13: settings show essential choices; extras sit in a closed Advanced fold."
+      - "R13: settings/inspectors <=5 choices; rest in closed Disclosure."
       - "R14: shared controls keep their place across views, especially on phones."
     must-avoid:
       - Side rails and accent bars on cards or fields.
@@ -66,11 +66,12 @@ x-zsd:
       - Looping animation except loading skeletons.
       - Colour values outside the theme engine.
       - Data colours as filled blocks.
+      - Page duplicating sidebar; underlined `link` buttons outside prose.
     preserve:
       - "Controls: 36px normal (32 compact, 40 large), 14px text; light sidebar and glass material default."
       - "Fields, checkboxes, radios, switches and sliders use control-border (1.65:1 hairline; 3:1 when controls strong)."
       - "Motion: registry movements (90-340ms), custom cubic-beziers, calm/lively springs, gesture/live-data only."
-      - "Colours: engine only (BASE_THEME baseline), opaque pressed tokens."
+      - "Colours: engine only (colorTheme neutral), opaque pressed tokens."
       - "Coarse pointer: >=44px rows and hit areas, >=36px controls, body-lg text/fields, phone bottom sheets."
       - "R10 exception: colour picker uses 24px swatches; part `color` prop overrides accent."
       - "Font system: Instrument Sans default; platform monospace for code."
