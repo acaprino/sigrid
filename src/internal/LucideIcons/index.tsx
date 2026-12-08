@@ -5,6 +5,7 @@
 import { svgGlyph, type Glyph, type GlyphNode } from '../glyph'
 import type { ChromeGlyphName, IconPack } from '../icon-pack'
 import type { IconName } from '../../icons'
+import { NEOTOKYO_ICONS } from '../NeoTokyoIcons'
 
 const Archive = svgGlyph('LucideArchive', [["rect",{width:"20",height:"5",x:"2",y:"3",rx:"1"}],["path","M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"],["path","M10 12h4"]])
 const ArrowDown = svgGlyph('LucideArrowDown', [["path","M12 5v14"],["path","m19 12-7 7-7-7"]])
@@ -247,6 +248,7 @@ const Paintbrush = svgGlyph('LucidePaintbrush', [["path","m14.622 17.897-10.68-2
 const Shirt = svgGlyph('LucideShirt', [["path","M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23"]])
 const Scissors = svgGlyph('LucideScissors', [["circle",{"cx":"6","cy":"6","r":"3"}],["path","M8.12 8.12 12 12"],["path","M20 4 8.12 15.88"],["circle",{"cx":"6","cy":"18","r":"3"}],["path","M14.8 14.8 20 20"]])
 const ICONS: Readonly<Record<IconName, Glyph>> = {
+  ...NEOTOKYO_ICONS.icons,
   all: List,
   tag: Tag,
   labels: Tags,

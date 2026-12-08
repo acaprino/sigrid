@@ -1443,8 +1443,9 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   (`@acaprino/sigrid/icons-hugeicons`) and `REMIX_ICONS` (`@acaprino/sigrid/icons-remix`). `NEOTOKYO_ICONS` is also
   re-exported from `@acaprino/sigrid/icons-neotokyo`. Both `<Icon name="…" />` and every built-in control's chrome
   (chevrons, checks, sort arrows, drag grips, item kinds) follow the active pack and share coarse-pointer sizing (and
-  the theme's non-scaling stroke on stroke packs; `Dreamdiver` and `Section 9` preserve sharp `butt`/`miter` edges via
-  `data-glyph-sharp`, `Dreamdiver` renders solid focal shapes without stroke bleed, and `Xiox` draws `evenodd` solid
+  the theme's non-scaling stroke on stroke packs; `Section 9` preserves sharp `butt`/`miter` edges via
+  `data-glyph-sharp`, `Dreamdiver` preserves crisp `butt` terminals with calm `round` joins via `data-glyph-cap="butt"`
+  and renders unbloated solid focal dots without stroke bleed, and `Xiox` draws `evenodd` solid
   silhouettes). Packs are chosen once by the app at its root, not by the user.
   All 163 semantic names are grouped into 11 theme areas (`ICON_CATEGORIES`, `ICON_CATEGORY_META`, `ICON_CATEGORY_OF`,
   `iconsInCategory` from `@acaprino/sigrid/primitives`), searchable in English and Italian with

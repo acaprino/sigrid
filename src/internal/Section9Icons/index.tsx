@@ -1,5 +1,5 @@
 // Sigrid original Ghost in the Shell / industrial HUD icon pack (uniform 1.5px miter strokes, 45-degree chamfers and functional breathing gaps).
-// Original Sigrid artwork (239 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).
+// Original Sigrid artwork (255 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).
 // Imported only through `@acaprino/sigrid/icons-section9` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.
 import { svgGlyph, type Glyph } from '../glyph'
 import type { ChromeGlyphName, IconPack } from '../icon-pack'
@@ -250,6 +250,23 @@ const Paintbrush = svgGlyph('Section9Paintbrush', [["path","M8.5 12.5H6L4 14.5V2
 const Shirt = svgGlyph('Section9Shirt', [["path","M9 4.5L10.5 6.5H13.5L15 4.5H17.5L21 8L19 11.5L17 10.5V18.5L16 19.5H8L7 18.5V10.5L5 11.5L3 8L6.5 4.5Z"]], { stroke: 1.5, sharp: true })
 const Scissors = svgGlyph('Section9Scissors', [["path","M5 4H8L9.5 5.5V8L8 9.5H5L3.5 8V5.5Z"],["path","M5 14.5H8L9.5 16V18.5L8 20H5L3.5 18.5V16Z"],["path","M8.5 8.8L20 17.5M8.5 15.2L11.8 12.7M13.7 11.3L20 6.5"]], { stroke: 1.5, sharp: true })
 
+const Bread = svgGlyph('Section9Bread', [["path","M5.4 19.6V11.6L3.2 9.4V7.4L6.2 4.4H17.8L20.8 7.4V9.4L18.6 11.6V17.6L16.6 19.6ZM8.1 12.1L11.2 9H12.7M12.1 14.4L15.2 11.3H16.7"]], { stroke: 1.5, sharp: true })
+const Grains = svgGlyph('Section9Grains', [["path","M12 20.8V17.8M10 17.8L6.5 14.3V11.8H8.5L7 10.3V7.8H9.8V5.8L11.8 3.8H12.2L14.2 5.8V7.8H17V10.3L15.5 11.8H17.5V14.3L14 17.8ZM9.8 7.8L11.5 9.5H12.5L14.2 7.8M8.5 11.8L11.3 14.6H12.7L15.5 11.8"]], { stroke: 1.5, sharp: true })
+const Cheese = svgGlyph('Section9Cheese', [["path","M3.5 13L14.7 5H17.5L20.5 8V17.5L18.5 19.5H3.5ZM3.5 13H20.5M8.2 16.2H10.1M13.9 9.3H15.8"]], { stroke: 1.5, sharp: true })
+const Egg = svgGlyph('Section9Egg', [["path","M10.2 3.5H13.8L17 6.7L19 12.5V16.4L15.2 20.2H8.8L5 16.4V12.5L7 6.7Z"]], { stroke: 1.5, sharp: true })
+const Energy = svgGlyph('Section9Energy', [["path","M12.4 3.5H14.6L12.9 10.4H18.9V11.9L11.6 20.5H9.4L11.1 13.6H5.1V12.1Z"]], { stroke: 1.5, sharp: true })
+const Dna = svgGlyph('Section9Dna', [["path","M6.8 3.3V6.8L17.2 17.2V20.7M17.2 3.3V6.8L13.4 10.6M10.6 13.4L6.8 17.2V20.7M6.8 6.8H17.2M6.8 17.2H17.2"]], { stroke: 1.5, sharp: true })
+const Science = svgGlyph('Section9Science', [["path","M8 3.5H16M9.5 3.5V10L4 17V18.8L5.6 20.4H18.4L20 18.8V17L14.5 10V3.5M6.3 14.8H17.7"]], { stroke: 1.5, sharp: true })
+const Run = svgGlyph('Section9Run', [["path","M14.7 3.4H17L18.2 4.6V6.9L17 8.1H14.7L13.5 6.9V4.6ZM3.5 11.7L7.1 8.1H10.7L16.7 12H20.5M12.3 9.1L9.7 14L15.6 16.4V20.6M9.7 14L6 18.2H3.5"]], { stroke: 1.5, sharp: true })
+const Male = svgGlyph('Section9Male', [["path","M7 10H11L14 13V17L11 20H7L4 17V13ZM12.5 11.5L19.7 4.3M14.4 4.3H19.7V9.6"]], { stroke: 1.5, sharp: true })
+const Female = svgGlyph('Section9Female', [["path","M10 3.5H14L17 6.5V10.5L14 13.5H10L7 10.5V6.5ZM12 13.5V20.5M8.8 17.5H15.2"]], { stroke: 1.5, sharp: true })
+const Nonbinary = svgGlyph('Section9Nonbinary', [["path","M10 10.5H14L17 13.5V17.5L14 20.5H10L7 17.5V13.5ZM12 10.5V3.5M8.6 4.6L15.4 8.4M8.6 8.4L15.4 4.6"]], { stroke: 1.5, sharp: true })
+const Keyboard = svgGlyph('Section9Keyboard', [["path","M3.2 6H18.8L20.8 8V18H5.2L3.2 16ZM6.9 10.1H8.4M11.2 10.1H12.8M15.6 10.1H17.1M7.7 14.2H16.3"]], { stroke: 1.5, sharp: true })
+const Barcode = svgGlyph('Section9Barcode', [["path","M3 8.5V5H6.5M17.5 5H21V8.5M21 15.5V19H17.5M6.5 19H3V15.5M7.5 8.3V15.7M12 8.3V15.7M16.5 8.3V15.7"]], { stroke: 1.5, sharp: true })
+const Sort = svgGlyph('Section9Sort', [["path","M3.4 6H12.4M3.4 10H10.4M3.4 14H8.4M16.5 6V18.6M12.8 15.5L15.9 18.6H17.1L20.2 15.5"]], { stroke: 1.5, sharp: true })
+const Temperature = svgGlyph('Section9Temperature', [["path","M10 12.8V5.2L11.5 3.7H12.5L14 5.2V12.8L16 14.8V18.5L14 20.5H10L8 18.5V14.8ZM12 14.8V17.8"]], { stroke: 1.5, sharp: true })
+const Ban = svgGlyph('Section9Ban', [["path","M8.1 3.8H15.9L20.2 8.1V15.9L15.9 20.2H8.1L3.8 15.9V8.1ZM5.8 5.8L18.2 18.2"]], { stroke: 1.5, sharp: true })
+
 const ICONS: Readonly<Record<IconName, Glyph>> = {
   all: All,
   tag: Tag,
@@ -490,6 +507,22 @@ const ICONS: Readonly<Record<IconName, Glyph>> = {
   paintbrush: Paintbrush,
   shirt: Shirt,
   scissors: Scissors,
+  bread: Bread,
+  grains: Grains,
+  cheese: Cheese,
+  egg: Egg,
+  energy: Energy,
+  dna: Dna,
+  science: Science,
+  run: Run,
+  male: Male,
+  female: Female,
+  nonbinary: Nonbinary,
+  keyboard: Keyboard,
+  barcode: Barcode,
+  sort: Sort,
+  temperature: Temperature,
+  ban: Ban,
 }
 
 const CHROME: Readonly<Record<ChromeGlyphName, Glyph>> = {

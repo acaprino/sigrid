@@ -1,6 +1,6 @@
 // Multi-icon pack & theme-area contract: `NEOTOKYO_ICONS` (Neo-Tokyo) is the built-in default; three other Sigrid
 // originals (Dreamdiver, Section 9, Xiox) and five shadcn-aligned sets (Lucide, Tabler, Phosphor, Hugeicons, Remix Icon)
-// are optional packs selected at the app root via `IconProvider`. Every pack maps all 239 semantic `IconName`s and
+// are optional packs selected at the app root via `IconProvider`. Every pack maps all semantic `IconName`s and
 // 18 internal chrome glyphs, preserves `data-glyph` touch/stroke markers and `Button` optical padding (`isGlyph`), and
 // shares the 11-area theme taxonomy and bilingual semantic search (`bin/icon-search.mjs`, `bin/sigrid-catalog.mjs`).
 import { spawnSync } from 'node:child_process'
@@ -25,9 +25,9 @@ import {
 import { SearchField } from '../src/components'
 import { root, settle } from './helpers'
 
-const ALL_PACKS: readonly { pack: IconPack; glyphAttr: string; sharp?: boolean }[] = [
+const ALL_PACKS: readonly { pack: IconPack; glyphAttr: string; sharp?: boolean; capAttr?: string }[] = [
   { pack: NEOTOKYO_ICONS, glyphAttr: 'data-glyph=""' },
-  { pack: DREAMDIVER_ICONS, glyphAttr: 'data-glyph=""', sharp: true },
+  { pack: DREAMDIVER_ICONS, glyphAttr: 'data-glyph=""', capAttr: 'data-glyph-cap="butt"' },
   { pack: SECTION9_ICONS, glyphAttr: 'data-glyph=""', sharp: true },
   { pack: XIOX_ICONS, glyphAttr: 'data-glyph="fill"' },
   { pack: LUCIDE_ICONS, glyphAttr: 'data-glyph=""' },
@@ -56,6 +56,14 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
       for (const name of ICON_NAMES) expect(isGlyph(pack.icons[name]), `${pack.id}.${name}`).toBe(true)
       for (const key of CHROME_GLYPH_NAMES) expect(isGlyph(pack.chrome[key]), `${pack.id}.chrome.${key}`).toBe(true)
     }
+    for (const name of ['bread', 'nonbinary', 'barcode'] as const) {
+      for (const pack of [DREAMDIVER_ICONS, SECTION9_ICONS, XIOX_ICONS]) {
+        expect(pack.icons[name], `${pack.id}.${name}`).not.toBe(NEOTOKYO_ICONS.icons[name])
+      }
+      for (const pack of [LUCIDE_ICONS, TABLER_ICONS, HUGEICONS, PHOSPHOR_ICONS, REMIX_ICONS]) {
+        expect(pack.icons[name], `${pack.id}.${name}`).toBe(NEOTOKYO_ICONS.icons[name])
+      }
+    }
 
     const { rerender } = render(
       <>
@@ -77,7 +85,7 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
     expect(screen.getByRole('button', { name: 'Fallback' }).innerHTML).toContain('data-icon-empty=""')
 
     const rendered = new Set<string>([defaultBtn.innerHTML])
-    for (const { pack, glyphAttr, sharp } of ALL_PACKS.slice(1)) {
+    for (const { pack, glyphAttr, sharp, capAttr } of ALL_PACKS.slice(1)) {
       rerender(
         <IconProvider pack={pack}>
           <PackBadge />
@@ -92,7 +100,8 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
       expect(btn.getAttribute('data-icon-side')).toBe('start')
       expect(btn.innerHTML, pack.id).toContain(glyphAttr)
       if (sharp) expect(btn.innerHTML, pack.id).toContain('data-glyph-sharp=""')
-      if (pack.id === 'dreamdiver') expect(btn.innerHTML, 'dreamdiver solid core').toContain('stroke="none"')
+      if (capAttr) expect(btn.innerHTML, pack.id).toContain(capAttr)
+      if (pack.id === 'dreamdiver') expect(btn.innerHTML, 'dreamdiver solid dot').toContain('stroke="none"')
       rendered.add(btn.innerHTML)
     }
     // Every official pack renders its own distinct drawing for `settings`.
@@ -201,5 +210,9 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
     expect(searchIcons(index, 'gatto', { kind: 'icon' })[0]?.name).toBe('cat')
     expect(searchIcons(index, 'chitarra', { kind: 'icon' })[0]?.name).toBe('guitar')
     expect(searchIcons(index, 'divano', { kind: 'icon' })[0]?.name).toBe('sofa')
+    expect(searchIcons(index, 'colazione salata', { kind: 'icon' })[0]?.name).toBe('egg')
+    expect(searchIcons(index, 'non binario', { kind: 'icon' })[0]?.name).toBe('nonbinary')
+    expect(searchIcons(index, 'codice a barre', { kind: 'icon' })[0]?.name).toBe('barcode')
+    expect(searchIcons(index, 'model temperature', { kind: 'icon' })[0]?.name).toBe('temperature')
   })
 })

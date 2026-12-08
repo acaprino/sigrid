@@ -11,7 +11,7 @@ This directory contains the canonical **technical specification sheet** for each
 | Pack | ID | Import | Model | Grid / ViewBox | Native Stroke / Cap / Join | DOM Markers | Bundle Size | Spec Sheet |
 |---|---|---|---|---|---|---|---|---|
 | **Neo-Tokyo** *(default)* | `neotokyo` | `NEOTOKYO_ICONS` (`@acaprino/sigrid` or `/icons-neotokyo`) | Slender rounded editorial outline + subtle chamfer | `24×24` (`3..21`) | `1.3` native (`1.5` theme) · `round` / `round` | `data-glyph=""` | Built-in (`36.7 KB`) | [neotokyo.md](neotokyo.md) |
-| **Dreamdiver** | `dreamdiver` | `DREAMDIVER_ICONS` (`@acaprino/sigrid/icons-dreamdiver`) | Sharp miter outline + 1 solid focal core | `24×24` (`2.5..21.5`) | `1.4` native (`1.5` theme) · `butt` / `miter` (3) | `data-glyph=""` + `data-glyph-sharp=""` | `43.1 KB` | [dreamdiver.md](dreamdiver.md) |
+| **Dreamdiver** | `dreamdiver` | `DREAMDIVER_ICONS` (`@acaprino/sigrid/icons-dreamdiver`) | Quiet editorial outline + `butt` caps & focal dots | `24×24` (`3..21`) | `1.35` native (`1.5` theme) · `butt` / `round` | `data-glyph=""` + `data-glyph-cap="butt"` | `43.1 KB` | [dreamdiver.md](dreamdiver.md) |
 | **Section 9** | `section9` | `SECTION9_ICONS` (`@acaprino/sigrid/icons-section9`) | Pure sharp HUD outline + 45° chamfers & gaps | `24×24` (`2.5..21.5`) | `1.5` native · `butt` / `miter` (3) | `data-glyph=""` + `data-glyph-sharp=""` | `33.3 KB` | [section9.md](section9.md) |
 | **Xiox** | `xiox` | `XIOX_ICONS` (`@acaprino/sigrid/icons-xiox`) | Solid silhouette + `evenodd` negative-space cuts | `24×24` (`3..21`) | Filled (`fill="currentColor"`, `stroke="none"`) | `data-glyph="fill"` | `39.4 KB` | [xiox.md](xiox.md) |
 
@@ -30,7 +30,8 @@ This directory contains the canonical **technical specification sheet** for each
 Every pack satisfies the same structural, rendering, accessibility, and ADHD-readability invariants defined in [`src/internal/glyph.tsx`](../../src/internal/glyph.tsx), [`src/internal/icon-pack.tsx`](../../src/internal/icon-pack.tsx), and [`src/styles/theme.css`](../../src/styles/theme.css):
 
 ### 1. Coverage Contract
-- **239 semantic meanings** (`ICON_NAMES` in [`src/icons.tsx`](../../src/icons.tsx)), partitioned into **11 theme areas** (`ICON_CATEGORIES` in [`src/icon-categories.ts`](../../src/icon-categories.ts)): `navigation`, `actions`, `files`, `communication`, `time`, `finance`, `charts`, `development`, `media`, `security`, `lifestyle`.
+- **255 semantic meanings** (`ICON_NAMES` in [`src/icons.tsx`](../../src/icons.tsx)), partitioned into **11 theme areas** (`ICON_CATEGORIES` in [`src/icon-categories.ts`](../../src/icon-categories.ts)): `navigation`, `actions`, `files`, `communication`, `time`, `finance`, `charts`, `development`, `media`, `security`, `lifestyle`.
+- Upstream packs use their own drawings where their datasets supply a meaning. Other meanings use the built-in Neo-Tokyo drawing.
 - **18 internal chrome glyphs** (`CHROME_GLYPH_NAMES` in [`src/internal/icon-pack.tsx`](../../src/internal/icon-pack.tsx)): `arrowDown`, `arrowRight`, `arrowUp`, `check`, `chevronDown`, `chevronLeft`, `chevronRight`, `chevronUp`, `circle`, `emphasizedCheck`, `fileText`, `gripVertical`, `link`, `mail`, `maximize`, `refresh`, `search`, `textAlignLeft`.
 - Every glyph component is created via `svgGlyph()` or `fillGlyph()` so it registers with `isGlyph()` — `Button` uses `isGlyph()` to apply optical leading/trailing padding automatically.
 
@@ -38,11 +39,11 @@ Every pack satisfies the same structural, rendering, accessibility, and ADHD-rea
 - **Standard stroke packs (`data-glyph=""`)**:
   - `theme.css` sets `stroke-width: var(--font-icon-stroke, var(--icon-stroke, 1.5))`, `stroke-linecap: var(--icon-cap, round)`, `stroke-linejoin: var(--icon-join, round)`, and `vector-effect: non-scaling-stroke` on every child primitive (`path`, `circle`, `rect`, `line`, `polyline`, `polygon`, `ellipse`).
   - Because `non-scaling-stroke` holds stroke thickness steady across rendered sizes (`14px` dense rows, `16px` standard controls, `20px` coarse-pointer touch, `24px` previews), an app can tune the shared stroke once via `applyFont(root, id, { iconStroke })` to pair optically with its typeface.
-- **Sharp-corner stroke packs (`data-glyph=""` + `data-glyph-sharp=""`)**:
-  - `Dreamdiver` and `Section 9` emit `strokeLinecap="butt"`, `strokeLinejoin="miter"`, `strokeMiterlimit={3}`, and `data-glyph-sharp=""`.
-  - `theme.css` pins `svg[data-glyph=""][data-glyph-sharp=""]` to `stroke-linecap: butt; stroke-linejoin: miter;` so theme defaults never round off their 45°/90° edges, while still inheriting `--font-icon-stroke` and `non-scaling-stroke`.
+- **Sharp-corner & editorial-cap stroke packs (`data-glyph-sharp=""`, `data-glyph-cap="butt"`)**:
+  - `Section 9` emits `strokeLinecap="butt"`, `strokeLinejoin="miter"`, `strokeMiterlimit={3}`, and `data-glyph-sharp=""`. `theme.css` pins `svg[data-glyph=""][data-glyph-sharp=""]` to `stroke-linecap: butt; stroke-linejoin: miter;` so theme defaults never round off its 45°/90° edges.
+  - `Dreamdiver` emits `strokeLinecap="butt"`, `strokeLinejoin="round"`, and `data-glyph-cap="butt"`. `theme.css` pins `svg[data-glyph=""][data-glyph-cap="butt"]` to `stroke-linecap: butt; stroke-linejoin: round;` so open terminals stay crisply flat while corners and organic curves stay calm and rounded. Both still inherit `--font-icon-stroke` and `non-scaling-stroke`.
 - **Solid-accent stroke rule (`solidFillNoStroke: true`)**:
-  - Used by `Dreamdiver`. Any child node with `fill: "currentColor"` and no explicit `stroke` receives `stroke: "none"` automatically so the solid focal element renders crisp without stroke-width bloat.
+  - Used by `Dreamdiver`. Any child node with `fill: "currentColor"` and no explicit `stroke` receives `stroke: "none"` automatically so crisp focal dots (`r = 0.85..1.55`) render cleanly without stroke-width bloat.
 - **Filled-contour & carved packs (`data-glyph="fill"`)**:
   - `Xiox`, `Phosphor`, and `Remix` render with `fill="currentColor"` and `stroke="none"`. They bypass `stroke-width` and `non-scaling-stroke` overrides so pre-baked contours and `evenodd` cutouts never distort.
 - **Emphasized check (`data-glyph="emphasis"` / `"fill-emphasis"`)**:
@@ -92,14 +93,12 @@ These empirical rules come from full Chromium `getBBox()` + pixel-density audits
 4. **Copy shared-skeleton coordinates verbatim across state siblings:** Never redraw a sibling by eye. Lock exact base coordinates across `search`/`zoomIn`/`zoomOut` (same lens shape, center, radius, handle), `date`/`addDate`/`dateTime` (same frame, header, rings), `account`/`addUser`/`contacts`/`profile`/`verifiedUser` (all 4 secondary people icons share identical shifted primary head/shoulder coordinates), `show`/`hide` (identical outer eye contour), and 4-way directional sets (`chevron*`, `move*`) optically centered within `±0.3` units of `(12, 12)`.
 5. **Audit at `40px`, `16px`, and `14px` in both themes with Sigrid's real CSS:** Always inspect new glyphs with Sigrid's `theme.css` active (`vector-effect: non-scaling-stroke`, `stroke-width: 1.5`, `data-glyph-sharp`) — `14px` dense rows and dark surfaces expose stroke bloat, collapsed gaps, and hollow micro-dot fade-out that look invisible at `40px`.
 
-## Adding a New Semantic Icon Across All 9 Packs
+## Adding a New Semantic Icon
 
 Whenever a genuine missing function requires a new `IconName`:
 
 1. Search first (`npx --no sigrid-catalog --search-icons "<meaning>"`) to verify no existing meaning covers it.
-2. Add the name to `ICON_NAMES` in [`src/icons.tsx`](../../src/icons.tsx) and assign it to one of the 11 areas in [`src/icon-categories.ts`](../../src/icon-categories.ts) plus EN/IT search terms in [`bin/icon-search.mjs`](../../bin/icon-search.mjs).
-3. Author or extract the glyph for **all 9 packs**, following each pack's technical specification sheet in this folder:
-   - **Original packs** (`neotokyo` default, `dreamdiver`, `section9`, `xiox`): draw from scratch strictly obeying that pack's grid, angle/curve system, fill budget, and reference patterns.
-   - **Shadcn upstream packs** (`lucide`, `tabler`, `phosphor`, `hugeicons`, `remix`): extract verbatim geometry from the pinned upstream version documented in [component-provenance.md](../component-provenance.md) and [`THIRD_PARTY.md`](../../THIRD_PARTY.md).
-4. Visually inspect the new glyph across all 9 packs at `14px`, `16px`, `20px`, and `24px` in light and dark mode on the showcase (`npm run showcase` → `?view=icons`).
+2. Add the name to `ICON_NAMES` in [`src/icons.tsx`](../../src/icons.tsx) and assign it to one of the 11 areas in [`src/icon-categories.ts`](../../src/icon-categories.ts) plus EN/IT search terms in [`bin/icon-terms.mjs`](../../bin/icon-terms.mjs).
+3. Draw the glyph in the **four original packs** (`neotokyo` default, `dreamdiver`, `section9`, `xiox`). Follow each pack's grid, angle and curve rules, and fill budget.
+4. Visually inspect the new glyph in the four original packs at `14px`, `16px`, `20px`, and `24px` in light and dark mode on the showcase (`npm run showcase` → `?view=icons`). Verify that upstream packs resolve the name to the Neo-Tokyo drawing.
 5. Run verification: `npm run agents`, `npm run typecheck`, `npm run typecheck:test`, `npm run showcase:typecheck`, `npm run build`, `npm run test:unit`.
