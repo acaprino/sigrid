@@ -119,7 +119,7 @@ export const START_CHAPTERS = [OVERVIEW, TUTORIAL, ADHD_PRACTICE] as const satis
 
 export const SYSTEM_CHAPTERS = [
   { id: 'foundations', label: 'Foundations', icon: 'colors', description: 'Color harmonies, semantic tokens, typography scale, and motion presets.' },
-  { id: 'icons', label: 'Icons', icon: 'changeIcon', description: 'Browse all 9 official icon packs and search 163 icons in English or Italian.' },
+  { id: 'icons', label: 'Icons', icon: 'changeIcon', description: 'Browse all 8 official icon packs and search icons in English or Italian.' },
   { id: 'layouts', label: 'Layouts', icon: 'layout', description: 'AppShell frames, responsive navigation recipes, and phone patterns.' },
 ] as const satisfies readonly Chapter[]
 

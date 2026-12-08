@@ -6,12 +6,12 @@ import {
   COLORS,
   DENSITIES,
   DEFAULT_FONT,
+  DREAMDIVER_ICONS,
   IconProvider,
   InteractionProvider,
   InteractionSound,
   MOTION_PRESETS,
   MOTION_TIMING,
-  NEOTOKYO_ICONS,
   SHAPE_RADII,
   THEME_SHAPES,
   TOUCH_TARGET,
@@ -42,12 +42,11 @@ import {
   type ThemeShape,
   type ThemeTone,
 } from '../src/index'
-import { DREAMDIVER_ICONS } from '../src/icons-dreamdiver'
 import { HUGEICONS } from '../src/icons-hugeicons'
 import { LUCIDE_ICONS } from '../src/icons-lucide'
+import { NEOTOKYO_ICONS } from '../src/icons-neotokyo'
 import { PHOSPHOR_ICONS } from '../src/icons-phosphor'
 import { REMIX_ICONS } from '../src/icons-remix'
-import { SECTION9_ICONS } from '../src/icons-section9'
 import { TABLER_ICONS } from '../src/icons-tabler'
 import { XIOX_ICONS } from '../src/icons-xiox'
 import {
@@ -590,9 +589,8 @@ function FieldsStep({ animated }: { animated: boolean }) {
 /* ———— Step 5: Type & icons ———— */
 
 const PACK_OPTIONS: readonly { id: string; label: string; pack: IconPack; entry: string; symbol: string }[] = [
-  { id: 'neotokyo', label: 'Neo-Tokyo (default)', pack: NEOTOKYO_ICONS, entry: '@acaprino/sigrid', symbol: 'NEOTOKYO_ICONS' },
-  { id: 'dreamdiver', label: 'Dreamdiver', pack: DREAMDIVER_ICONS, entry: '@acaprino/sigrid/icons-dreamdiver', symbol: 'DREAMDIVER_ICONS' },
-  { id: 'section9', label: 'Section 9', pack: SECTION9_ICONS, entry: '@acaprino/sigrid/icons-section9', symbol: 'SECTION9_ICONS' },
+  { id: 'dreamdiver', label: 'Dreamdiver (default)', pack: DREAMDIVER_ICONS, entry: '@acaprino/sigrid', symbol: 'DREAMDIVER_ICONS' },
+  { id: 'neotokyo', label: 'Neo-Tokyo', pack: NEOTOKYO_ICONS, entry: '@acaprino/sigrid/icons-neotokyo', symbol: 'NEOTOKYO_ICONS' },
   { id: 'xiox', label: 'Xiox', pack: XIOX_ICONS, entry: '@acaprino/sigrid/icons-xiox', symbol: 'XIOX_ICONS' },
   { id: 'lucide', label: 'Lucide', pack: LUCIDE_ICONS, entry: '@acaprino/sigrid/icons-lucide', symbol: 'LUCIDE_ICONS' },
   { id: 'tabler', label: 'Tabler', pack: TABLER_ICONS, entry: '@acaprino/sigrid/icons-tabler', symbol: 'TABLER_ICONS' },
@@ -605,12 +603,12 @@ const SAMPLE_ICONS: readonly IconName[] = ['home', 'inbox', 'search', 'tasks', '
 
 function TypographyStep({ animated }: { animated: boolean }) {
   const [font, setFont] = React.useState<FontId>(DEFAULT_FONT)
-  const [packId, setPackId] = React.useState('neotokyo')
+  const [packId, setPackId] = React.useState('dreamdiver')
   const activePack = PACK_OPTIONS.find((p) => p.id === packId) ?? PACK_OPTIONS[0]!
 
   const code = [
     `import { IconProvider, applyFont } from '@acaprino/sigrid'`,
-    activePack.id === 'neotokyo' ? `// Neo-Tokyo ships built-in.` : `import { ${activePack.symbol} } from '${activePack.entry}'`,
+    activePack.id === 'dreamdiver' ? `// Dreamdiver ships built-in.` : `import { ${activePack.symbol} } from '${activePack.entry}'`,
     ``,
     `applyFont(document.documentElement, '${font}')`,
     `<IconProvider pack={${activePack.symbol}}><App /></IconProvider>`,
@@ -680,7 +678,7 @@ function TypographyStep({ animated }: { animated: boolean }) {
         footerLink={
           <>
             <See view="foundations" id="typography">Typography reference</See>
-            <See view="icons">Browse all 9 icon packs</See>
+            <See view="icons">Browse all 8 icon packs</See>
           </>
         }
         animated={animated}

@@ -41,10 +41,10 @@
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/images/showcase-icons-dark.png">
         <source media="(prefers-color-scheme: light)" srcset="docs/images/showcase-icons-light.png">
-        <img src="docs/images/showcase-icons-light.png" alt="Icons navigator: 9 official icon packs with bilingual English and Italian search by meaning.">
+        <img src="docs/images/showcase-icons-light.png" alt="Icons navigator: 8 official icon packs with bilingual English and Italian search by meaning.">
       </picture>
       <br>
-      <strong>9 official icon packs</strong> — Neo-Tokyo default plus 3 Sigrid originals and 5 shadcn-aligned sets, searchable in EN/IT.
+      <strong>8 official icon packs</strong> — Dreamdiver default plus 2 Sigrid originals and 5 shadcn-aligned sets, searchable in EN/IT.
     </td>
   </tr>
   <tr>
@@ -74,7 +74,7 @@
 - **ADHD-first calm interface.** Neutral surfaces, monotonic surface elevation, one solid primary action per region, and shared controls that never move (`DESIGN.md` rules R1–R14).
 - **Made for coding agents.** Ships `AGENTS.md`, `llms.txt`, a source-generated component catalogue, starter scaffolding, a multi-agent plugin, and two automated design checks inside the package itself.
 - **Browser, mobile, and Tauri 2.** `AppShell` adapts from desktop to 390 px phone layouts with 44 px touch targets and 16 px coarse-pointer inputs; `@acaprino/sigrid/tauri` adds native window controls, dialogs, haptics, and back navigation.
-- **One colour, complete theme engine.** Pass a single brand hex and a wheel harmony (`monochromatic`, `complementary`, `analogous`, `tetradic`) to generate contrast-verified light and dark tokens, paired with 9 official icon packs and opt-in motion and sound.
+- **One colour, complete theme engine.** Pass a single brand hex and a wheel harmony (`monochromatic`, `complementary`, `analogous`, `tetradic`) to generate contrast-verified light and dark tokens, paired with 8 official icon packs and opt-in motion and sound.
 - **Unified interactions and EN/IT copy.** Declare actions once with `useCommand` for buttons, keyboard shortcuts, the command palette (`Ctrl+K`), distant cues, and `Z`-key Undo; every built-in label ships in English and Italian via `WordsProvider`.
 
 ## Quick start
@@ -295,7 +295,7 @@ flowchart TD
 ```
 
 <details>
-<summary><strong>Package entry points &amp; 9 official icon packs</strong></summary>
+<summary><strong>Package entry points &amp; 8 official icon packs</strong></summary>
 
 | Entry | Contents |
 | --- | --- |
@@ -306,13 +306,13 @@ flowchart TD
 | `@acaprino/sigrid/assemblies` | `CommandsProvider`, `CommandPalette`, `KeyHints`, `AudioPlayer`, `Transcript`, `Dictation`, `Schedule`, `Heatmap`, `LookSettings`, `SoundSettings` |
 | Feature entries | `/table`, `/virtual`, `/reorder`, `/avatar-picker`, `/rich-text`, `/graph` (+ `graph.css`), `/terminal`, `/dock`, `/code`, `/chart` |
 | Host & audit entries | `@acaprino/sigrid/tauri` (Tauri 2 wiring), `@acaprino/sigrid/page-audit` (`auditPage` for Playwright) |
-| Icon packs (`IconProvider`) | Default `NEOTOKYO_ICONS` (`/icons-neotokyo`), plus Sigrid originals (`/icons-dreamdiver`, `/icons-section9`, `/icons-xiox`) and shadcn-aligned packs (`/icons-lucide`, `/icons-tabler`, `/icons-phosphor`, `/icons-hugeicons`, `/icons-remix`) |
+| Icon packs (`IconProvider`) | Default `DREAMDIVER_ICONS` (`/icons-dreamdiver`), plus Sigrid originals (`/icons-neotokyo`, `/icons-xiox`) and shadcn-aligned packs (`/icons-lucide`, `/icons-tabler`, `/icons-phosphor`, `/icons-hugeicons`, `/icons-remix`) |
 
 </details>
 
 ## Run the showcase
 
-Explore live components, the **Icons** navigator (all 9 packs), the **For agents** copy-paste workbench, and interactive app prototypes (Daylist, Mailroom, Leaf Notes, Runbench, Disk Sweep, Field Studio, Pocket Ledger):
+Explore live components, the **Icons** navigator (all 8 packs), the **For agents** copy-paste workbench, and interactive app prototypes (Daylist, Mailroom, Leaf Notes, Runbench, Disk Sweep, Field Studio, Pocket Ledger):
 
 ```bash
 git clone https://github.com/acaprino/sigrid.git

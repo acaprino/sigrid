@@ -20,7 +20,7 @@ export { CUE_COOLDOWN_MS, INTERACTION_TRACE_LIMIT, InteractionProvider, createIn
 export { DEFAULT_SOUND_VOLUME, INTERACTION_SOUND_CUES, InteractionSound, SOUND_COOLDOWN_MS, eventToSoundCue, playInteractionSound, useInteractionSound, type InteractionSoundCue, type InteractionSoundMap, type InteractionSoundOptions, type InteractionSoundProps, type InteractionSoundSamples, type PlayInteractionSoundOptions } from './internal/interaction-sound'
 export { INTERACTION_SOUNDS, type InteractionSoundName } from './internal/interaction-sound-bank'
 export { kindIcon, kindLabel, type AttachmentKind, type ItemKind } from './internal/kinds'
-export { NEOTOKYO_ICONS, useIconPack } from './icons'
+export { DREAMDIVER_ICONS, useIconPack } from './icons'
 export { CHROME_GLYPH_NAMES, IconProvider, type ChromeGlyphName, type IconPack, type IconProviderProps } from './internal/icon-pack'
 export type { Glyph, GlyphProps } from './internal/glyph'
 export { splitLines } from './internal/lines'

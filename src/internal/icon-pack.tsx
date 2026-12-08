@@ -1,6 +1,6 @@
 // Root icon pack context: an app picks one icon pack for its whole interface at the root (`IconProvider`), keeping
 // `<Icon name="…" />` and every built-in control's chrome (chevrons, checks, sort arrows, drag grips) on the same set.
-// Without `IconProvider` (or with `pack={undefined}`), Sigrid renders its built-in `NEOTOKYO_ICONS` pack.
+// Without `IconProvider` (or with `pack={undefined}`), Sigrid renders its built-in `DREAMDIVER_ICONS` pack.
 import { createContext, useContext, type ReactNode } from 'react'
 import type { IconName } from '../icons'
 import type { Glyph } from './glyph'
@@ -31,9 +31,9 @@ export type ChromeGlyphName = (typeof CHROME_GLYPH_NAMES)[number]
 
 /** A complete 24px outline icon pack for `IconProvider`: every semantic `IconName` plus the toolkit's chrome glyphs. */
 export interface IconPack {
-  /** Stable identifier of the pack (for example `'neotokyo'` or `'lucide'`). */
+  /** Stable identifier of the pack (for example `'dreamdiver'` or `'lucide'`). */
   readonly id: string
-  /** Display name of the pack (for example `'Neo-Tokyo'` or `'Lucide'`). */
+  /** Display name of the pack (for example `'Dreamdiver'` or `'Lucide'`). */
   readonly label: string
   /** Semantic drawings keyed by every `IconName`. */
   readonly icons: Readonly<Record<IconName, Glyph>>
@@ -44,13 +44,13 @@ export interface IconPack {
 const IconPackContext = createContext<IconPack | null>(null)
 
 export interface IconProviderProps {
-  /** The icon pack drawn by `Icon` and the toolkit's controls inside this subtree. Absent: `NEOTOKYO_ICONS`. */
+  /** The icon pack drawn by `Icon` and the toolkit's controls inside this subtree. Absent: `DREAMDIVER_ICONS`. */
   pack?: IconPack | undefined
   children: ReactNode
 }
 
 /**
- * Sets the icon pack for an app at its root (`NEOTOKYO_ICONS` by default, or an optional official pack such as
+ * Sets the icon pack for an app at its root (`DREAMDIVER_ICONS` by default, or an optional official pack such as
  * `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`). Both `<Icon name="…" />` and internal toolkit controls
  * (selects, menus, tables, toolbars, drag grips) switch together.
  */
@@ -58,7 +58,7 @@ export function IconProvider({ pack, children }: IconProviderProps) {
   return <IconPackContext.Provider value={pack ?? null}>{children}</IconPackContext.Provider>
 }
 
-/** Internal reader returning the active override pack, or `null` when using the built-in `NEOTOKYO_ICONS` default. */
+/** Internal reader returning the active override pack, or `null` when using the built-in `DREAMDIVER_ICONS` default. */
 export function useActiveIconPack(): IconPack | null {
   return useContext(IconPackContext)
 }

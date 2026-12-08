@@ -1,6 +1,6 @@
-// Shared SVG glyph factory for Sigrid icon packs (Sigrid's four original packs and five shadcn-aligned packs).
+// Shared SVG glyph factory for Sigrid icon packs (Sigrid's three original packs and five shadcn-aligned packs).
 // Outline stroke glyphs draw on a 24x24 viewBox with `currentColor` stroke and read `--font-icon-stroke` / `--icon-stroke`
-// via `data-glyph=""`. `Section 9` marks `data-glyph-sharp=""` to preserve `butt`/`miter` joins, while `Dreamdiver`
+// via `data-glyph=""`. `Neo-Tokyo` marks `data-glyph-sharp=""` to preserve `butt`/`miter` joins, while `Dreamdiver`
 // marks `data-glyph-cap="butt"` to preserve crisp `butt` terminals with calm `round` joins. Filled-contour glyphs (`Phosphor`, `Remix`, `Xiox`) render with `fill="currentColor"` and
 // `data-glyph="fill"` so touch scaling applies without distorting contour shapes. Every glyph registers with `isGlyph`.
 import { createElement, forwardRef, type ForwardRefExoticComponent, type RefAttributes, type SVGProps } from 'react'

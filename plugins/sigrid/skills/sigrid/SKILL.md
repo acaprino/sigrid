@@ -38,7 +38,7 @@ Four more skills go deeper on one job each: `sigrid-new-app` (a new app or a moc
 The project's own instructions (its `CLAUDE.md` or `AGENTS.md`) come first where they speak, but never for a look of
 its own: every app of the suite has Sigrid's look, and only its layout, accent and icon are its own (the first section
 of `AGENTS.md`). The app's icon is its own mark; the icons of its interface are drawn through `Icon` from Sigrid's
-built-in default pack (`NEOTOKYO_ICONS`, Neo-Tokyo) or another official pack chosen once at the app root via `IconProvider`.
+built-in default pack (`DREAMDIVER_ICONS`, Dreamdiver) or another official pack chosen once at the app root via `IconProvider`.
 
 Find the meaning first with `npx --no sigrid-catalog --search-icons "prova di pagamento"` in the app folder.
 Search in English or Italian; results give the JSX for `Icon` and its theme area.
@@ -50,6 +50,12 @@ transition. See `docs/patterns.md`, “Keep a reference across views”, and the
 
 - Start a screen from `AppShell` and its regions. Take every part from the toolkit, lay out with its layout
   components, and write no class or stylesheet of your own.
+- Follow Sigrid's built-in text selection rules without writing custom CSS: in a browser tab, `AppShell` content and
+  inspector bodies are selectable while chrome and interactive controls stay non-selectable; in a native desktop or
+  mobile shell (`AppShell desktop` or `useNativeHost()`), the whole shell stays native-like (`user-select: none`)
+  except fields, editors (`RichTextField`, `CodeView`), reading/chat/voice content (`Prose`, `MarkdownBlocks`, `Message`,
+  `Transcript`, `Dictation`, `Reasoning`) and explicit opt-ins (`<Text selectable>`, `<Text mono>`, `<Column selectable>`,
+  `DescriptionList` items with `code`/`selectable`; pass `selectable={false}` to opt out explicitly).
 - Never guess a prop or an argument: if the catalogue does not have it, it does not exist. The object types a prop
   takes (a column, a notice, an option) are looked up by name in the same way.
 - If the toolkit has no component for the job, say so and stop: it is added to Sigrid, generic, and is not built in

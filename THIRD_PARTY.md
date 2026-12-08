@@ -287,7 +287,7 @@ NOTE: Usage of the fonts and icons referenced in Fluent UI React is subject to t
 
 ## Icons
 
-Sigrid's four original icon packs (`NEOTOKYO_ICONS` built-in default, `DREAMDIVER_ICONS`, `SECTION9_ICONS`, `XIOX_ICONS`)
+Sigrid's three original icon packs (`DREAMDIVER_ICONS` built-in default, `NEOTOKYO_ICONS`, `XIOX_ICONS`)
 are original Sigrid artwork with no third-party assets or licences. The five optional shadcn-aligned packs extract
 selected geometries from their pinned upstream packages with zero runtime dependency:
 

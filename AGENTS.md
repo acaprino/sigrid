@@ -19,9 +19,9 @@ Every app of the suite that uses Sigrid looks and behaves the same: the same sur
 and motion, and the same component for the same need (a file tree is the same component in every app). What differs
 from one app to the next is the layout, which follows what the app does, its accent and its icon. An app's icon is its
 own mark (the picture of the app, its window and its brand); the icons of its interface are drawn through `Icon`
-from Sigrid's default original set (`NEOTOKYO_ICONS`, Neo-Tokyo) or another official pack chosen once at the app root
-with `IconProvider`: three other Sigrid originals (`DREAMDIVER_ICONS` from `@acaprino/sigrid/icons-dreamdiver`, `SECTION9_ICONS` from
-`/icons-section9`, `XIOX_ICONS` from `/icons-xiox`) and five shadcn-aligned sets (`LUCIDE_ICONS` from
+from Sigrid's default original set (`DREAMDIVER_ICONS`, Dreamdiver) or another official pack chosen once at the app root
+with `IconProvider`: two other Sigrid originals (`NEOTOKYO_ICONS` from `@acaprino/sigrid/icons-neotokyo`, `XIOX_ICONS` from
+`/icons-xiox`) and five shadcn-aligned sets (`LUCIDE_ICONS` from
 `/icons-lucide`, `TABLER_ICONS` from `/icons-tabler`, `PHOSPHOR_ICONS` from `/icons-phosphor`, `HUGEICONS` from
 `/icons-hugeicons`, `REMIX_ICONS` from `/icons-remix`). The user does not choose a pack.
 
@@ -32,8 +32,8 @@ with `IconProvider`: three other Sigrid originals (`DREAMDIVER_ICONS` from `@aca
   function needs is really missing: then it is added to Sigrid, generic, and every app takes it from there.
 - The same holds for an icon. Run `npx --no sigrid-catalog --search-icons "mettere da parte i soldi"` with the
   intended meaning in English or Italian. Use a result marked `<Icon name="…" />` directly in the app. Search first
-  before asking for a new icon. When a function needs a meaning outside `ICON_NAMES`, draw it in the four original
-  Sigrid packs. Upstream packs use the built-in Neo-Tokyo drawing for meanings outside their datasets. See
+  before asking for a new icon. When a function needs a meaning outside `ICON_NAMES`, draw it in the three original
+  Sigrid packs. Upstream packs use the built-in Dreamdiver drawing for meanings outside their datasets. See
   [docs/icons/README.md](docs/icons/README.md).
 - Before asking for a new part, look in the catalogue for the one Sigrid already has for the need. A request is
   weighed by the function that is missing, never by how the app looked before: a former look is no reason to change
@@ -52,7 +52,7 @@ with `IconProvider`: three other Sigrid originals (`DREAMDIVER_ICONS` from `@aca
 | To know | Read |
 |---|---|
 | Which component or function there is, the entry it is imported from, its props or its arguments and what each is for | `npx --no sigrid-catalog Name` looks one name up; the whole is `agents/catalog.json` (written from the source, one list for each entry of the package: file, what it is, components and their props, functions and hooks and how each is called, the object types they take, and `icons`, every name `Icon` draws) |
-| Which icon matches a meaning or theme area | `npx --no sigrid-catalog --search-icons "scontrino"` searches registered icons and their 11 theme areas in English or Italian. Add `--category finance` to narrow by theme area, `--categories` to list all areas, `--packs` to list the 9 official icon packs, and `--json` for machine output. The showcase's Icons page previews all 9 packs by area with copy buttons. Technical spec sheets and drawing rules for every pack live in [docs/icons/README.md](docs/icons/README.md). |
+| Which icon matches a meaning or theme area | `npx --no sigrid-catalog --search-icons "scontrino"` searches registered icons and their 11 theme areas in English or Italian. Add `--category finance` to narrow by theme area, `--categories` to list all areas, `--packs` to list the 8 official icon packs, and `--json` for machine output. The showcase's Icons page previews all 8 packs by area with copy buttons. Technical spec sheets and drawing rules for every pack live in [docs/icons/README.md](docs/icons/README.md). |
 | A new app, when there is none yet | `agents/starter`, the project `sigrid-new` writes («Start a new app», below) |
 | The look of an app: its colours, its type, its density, its motion, its sounds | «The look of an app», below |
 | A whole app in the frame, to start from | `agents/examples/tasks.tsx`, `agents/examples/mail.tsx`, `agents/examples/workspace.tsx` (the sheet frame), `agents/examples/notes.tsx` (the sheet frame with one top row and document tabs), `agents/examples/triage.tsx` (a screen that fits), `agents/examples/signup.tsx` (signing in or up, then a path of steps), `agents/examples/wallet.tsx` (one navigation on a computer and on a phone: a sidebar or a hub, and pages with the way back), `agents/examples/plate.tsx` (a first screen with one protagonist: a large figure, its supporting facts, then a plain list; and a feed of cards with pictures on the quiet ground, each opening its page), `agents/examples/trails.tsx` (walks: a feed of cards with the picture over each and chips in the head of a phone screen, a week as a strip of days, a list with small pictures), `agents/examples/records.tsx` (records: a cover as wide as the screen with the player under it, a library with the cover before each name), `agents/examples/farther.tsx` (the screens every phone app needs: a first screen that asks for one thing over a picture, the address, one question, a permission with its reason, the home, an empty list, the profile, the plan that costs), `agents/examples/hours.tsx` (a calendar a day at a time: the week as a strip in the head of the screen over the hours of the chosen day), `agents/examples/stride.tsx` (a run's page: the route on a map, three figures, the splits as bars with the fastest in the accent and named in words; the week toward its target as a ring), `agents/examples/settings.tsx` (the person's choice of motion and sound, kept between visits) |
@@ -109,7 +109,7 @@ stylesheet. One constant holds it (`agents/starter/src/look.ts`):
 | Corners | `shape: 'square' \| 'sharp' \| 'soft' \| 'round'` on the theme | 0/0/0px, 2/4/6px, 4/6/10px (default) or 6/10/14px. Never a radius of the app's own |
 | Density | `applyDensity(root, 'compact' \| 'normal' \| 'large')` | The heights of controls and rows, and their padding; a finger always gets 44px |
 | Type | `applyFont(root, id, { iconStroke })` for the interface, `applyHeadingFont(root, id, weight)` for the titles | The optional icon stroke defaults to 1.5px and can be set with the face to match its weight. The sizes are 12, 13, 14, 16, 18, 20 and 24px (plus 30/40px for `ArticleHeader`, large `Prose` and hero figures) and the weights 400, 500 and 600, through `Text` and `Heading`: no size or weight is written. The ids are `FONTS`; `instrument` (default), `plex` and `inter` come with `fonts.css`, and any other is drawn where the app brings its files, or falls back along its stack |
-| Icons | `IconProvider pack={…}` from `@acaprino/sigrid` around the app root (optional: defaults to `NEOTOKYO_ICONS`) | Apps ask `<Icon name="…" />` for a semantic meaning, never importing raw SVGs. Eight optional zero-cost entries ship alongside the built-in `NEOTOKYO_ICONS` default (`@acaprino/sigrid` / `/icons-neotokyo`): three other Sigrid originals (`DREAMDIVER_ICONS` `/icons-dreamdiver`, `SECTION9_ICONS` `/icons-section9`, `XIOX_ICONS` `/icons-xiox`) and five shadcn-aligned packs (`LUCIDE_ICONS` `/icons-lucide`, `TABLER_ICONS` `/icons-tabler`, `PHOSPHOR_ICONS` `/icons-phosphor`, `HUGEICONS` `/icons-hugeicons`, `REMIX_ICONS` `/icons-remix`). Both `<Icon>` and every built-in control's chrome switch together; apps staying on `NEOTOKYO_ICONS` pay zero bytes. App-root choice only; never draw a user picker for icon packs |
+| Icons | `IconProvider pack={…}` from `@acaprino/sigrid` around the app root (optional: defaults to `DREAMDIVER_ICONS`) | Apps ask `<Icon name="…" />` for a semantic meaning, never importing raw SVGs. Seven optional zero-cost entries ship alongside the built-in `DREAMDIVER_ICONS` default (`@acaprino/sigrid` / `/icons-dreamdiver`): two other Sigrid originals (`NEOTOKYO_ICONS` `/icons-neotokyo`, `XIOX_ICONS` `/icons-xiox`) and five shadcn-aligned packs (`LUCIDE_ICONS` `/icons-lucide`, `TABLER_ICONS` `/icons-tabler`, `PHOSPHOR_ICONS` `/icons-phosphor`, `HUGEICONS` `/icons-hugeicons`, `REMIX_ICONS` `/icons-remix`). Both `<Icon>` and every built-in control's chrome switch together; apps staying on `DREAMDIVER_ICONS` pay zero bytes. App-root choice only; never draw a user picker for icon packs |
 | Motion | `applyKeptMotion(KEPT)` in the entry file, `useKeptMotion(KEPT)` into `MotionProvider`, `MotionChoice` in the settings, `useMotionCommands(KEPT)` for the palette | Off until the app or the person turns it on; the person's choice, kept between visits. `MotionChoice` takes its words from `WordsProvider` (or `text`) |
 | Sound | `useKeptSound(key)` into `<InteractionSound {...sound} />`, mounted once inside `CommandsProvider`, and `SoundSettings` in the settings | Off until the person turns it on. The sounds answer what a command or a control does (`commit`, `reject`, `undo`, `cue`, `detent`): an app plays none by hand |
 | Words and locale | `WordsProvider words={WORDS_BY_LANGUAGE[language]} locale={LOCALE_BY_LANGUAGE[language]}` around the app, and `document.documentElement.lang = language` | The toolkit speaks English (`DEFAULT_WORDS`) and Italian (`ITALIAN_WORDS`) by itself: an app chooses the language and translates nothing of the toolkit. Date fields, `Schedule`, `Heatmap` and default statistical chart numbers inherit the provider's locale, and its week start. `MotionChoice` and `SoundSettings` take their words from the provider too; the other choices of the look take `text`, ready by language in `LOOK_TEXT_BY_LANGUAGE` (`/assemblies`). Pass the component's `locale` or formatter for an override. |
@@ -236,6 +236,15 @@ timers or animations by hand:
   or `PillBar` calls `onReselect` and scrolls the view back to top; text fields step up to 16px (`pointer-coarse:text-base`)
   on touch so iOS WKWebView never zooms; full-screen and desktop shells lock document overscroll while keeping
   `overscroll-contain` on inner panes.
+- **Text selection (web vs native shells)**: chrome (`TitleBar`, `Sidebar`, `Toolbar`, `StatusBar`, `Footer`,
+  `BottomTabs`) and interactive controls (`Button`, `Tabs`, `Select`, `Tree`, `Checkbox`, `RadioGroup`, `Switch`, menus)
+  stay non-selectable everywhere. In a browser tab (`AppShell` without `desktop` or `html[data-native-host]`), the work
+  area (`app-shell-content`) and `inspector-body` stay selectable like a web page. In a native desktop or mobile shell
+  (`AppShell desktop` or `html[data-native-host]`), the whole frame stays native-like (`user-select: none`) except
+  text-bearing components (`input`, `textarea`, `RichTextField`, `CodeView`, `Prose`, `MarkdownBlocks`, `Message`,
+  `Transcript`, `Dictation`, `Reasoning`) and explicit opt-ins: `<Text selectable>`, `<Text mono>`, `<Column selectable>`,
+  and `DescriptionList` items with `code` or `selectable` (pass `selectable={false}` to opt out explicitly, even on the
+  web). Never write custom `user-select` CSS or classes in an app.
 - **Inspectable by agents and tests (`window.__sigridInteractions`)**: while mounted, the bridge retains the last fifty
   events (`events()`) and unresolved command/cue bindings (`orphans()`), so Playwright and coding agents can assert
   keyboard → command → undo/cue chains directly.

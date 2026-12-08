@@ -320,9 +320,13 @@ const win = getCurrentWindow()
 ```
 
 Two more switches make a page behave as a program in a window of its own; a page in a browser tab leaves them off.
-`AppShell desktop` keeps the arrow cursor on links and opens every overlay under the title bar, so the window can still
-be moved and closed while a dialog is open (chrome is unselectable in every `AppShell`, while the content, the
-inspector's body, prose, markdown, fields and `data-selectable` stay selectable). `useDesktopGuard()` takes away the browser's own keys (reload, print, find, the
+`AppShell desktop` (and `html[data-native-host]`) keeps the whole shell native-like and unselectable with the arrow
+cursor — leaving selection only on fields, editors (`RichTextField`, `CodeView`), `Prose`, `MarkdownBlocks`, `Message`,
+`Transcript`, `Dictation`, `Reasoning` and explicit opt-ins (`Text selectable`, `Text mono`, `Column selectable`,
+`DescriptionList` items with `code`/`selectable`, `data-selectable`; `selectable={false}` / `data-selectable="false"`
+opts out explicitly) — and opens every overlay under the title bar, so the window can still be moved and closed while a
+dialog is open (on the web, `app-shell-content` and `inspector-body` stay selectable while chrome and interactive
+controls stay non-selectable). `useDesktopGuard()` takes away the browser's own keys (reload, print, find, the
 developer tools), its right-press menu outside fields, the mouse's back and forward buttons and the dragging of
 pictures and links; `ownKeysIn` names a terminal or an editor that keeps its keys.
 
@@ -1433,24 +1437,24 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   (`placeholder`, `clearLabel`, the `text` of `MotionChoice` and `SoundSettings`) still wins; the helpers outside a
   component (`kindLabel`, `stateText`, `overLimitNotice`, `withinLimit`) take the words
   as their last argument, and `useWords()` gives them to an app's own component.
-- `NEOTOKYO_ICONS` (Neo-Tokyo) is the built-in default original icon pack for all Sigrid apps. An app may switch its
+- `DREAMDIVER_ICONS` (Dreamdiver) is the built-in default original icon pack for all Sigrid apps. An app may switch its
   whole interface to another official pack at its root with `<IconProvider pack={…}>` (`IconProvider`,
-  `NEOTOKYO_ICONS` and `useIconPack` from `@acaprino/sigrid`), choosing among eight optional zero-cost entries: three
-  other Sigrid original packs — `DREAMDIVER_ICONS` (`@acaprino/sigrid/icons-dreamdiver`), `SECTION9_ICONS`
-  (`@acaprino/sigrid/icons-section9`) and `XIOX_ICONS` (`@acaprino/sigrid/icons-xiox`) — and five packs
-  aligned with shadcn/ui — `LUCIDE_ICONS` (`@acaprino/sigrid/icons-lucide`), `TABLER_ICONS`
-  (`@acaprino/sigrid/icons-tabler`), `PHOSPHOR_ICONS` (`@acaprino/sigrid/icons-phosphor`), `HUGEICONS`
-  (`@acaprino/sigrid/icons-hugeicons`) and `REMIX_ICONS` (`@acaprino/sigrid/icons-remix`). `NEOTOKYO_ICONS` is also
-  re-exported from `@acaprino/sigrid/icons-neotokyo`. Both `<Icon name="…" />` and every built-in control's chrome
-  (chevrons, checks, sort arrows, drag grips, item kinds) follow the active pack and share coarse-pointer sizing (and
-  the theme's non-scaling stroke on stroke packs; `Section 9` preserves sharp `butt`/`miter` edges via
-  `data-glyph-sharp`, `Dreamdiver` preserves crisp `butt` terminals with calm `round` joins via `data-glyph-cap="butt"`
-  and renders unbloated solid focal dots without stroke bleed, and `Xiox` draws `evenodd` solid
-  silhouettes). Packs are chosen once by the app at its root, not by the user.
-  All 163 semantic names are grouped into 11 theme areas (`ICON_CATEGORIES`, `ICON_CATEGORY_META`, `ICON_CATEGORY_OF`,
+  `DREAMDIVER_ICONS` and `useIconPack` from `@acaprino/sigrid`), choosing among seven optional zero-cost entries: two
+  other Sigrid original packs — `NEOTOKYO_ICONS` (`@acaprino/sigrid/icons-neotokyo`) and `XIOX_ICONS`
+  (`@acaprino/sigrid/icons-xiox`) — and five packs aligned with shadcn/ui — `LUCIDE_ICONS`
+  (`@acaprino/sigrid/icons-lucide`), `TABLER_ICONS` (`@acaprino/sigrid/icons-tabler`), `PHOSPHOR_ICONS`
+  (`@acaprino/sigrid/icons-phosphor`), `HUGEICONS` (`@acaprino/sigrid/icons-hugeicons`) and `REMIX_ICONS`
+  (`@acaprino/sigrid/icons-remix`). `DREAMDIVER_ICONS` is also re-exported from `@acaprino/sigrid/icons-dreamdiver`.
+  Both `<Icon name="…" />` and every built-in control's chrome (chevrons, checks, sort arrows, drag grips, item kinds)
+  follow the active pack and share coarse-pointer sizing (and the theme's non-scaling stroke on stroke packs;
+  `Dreamdiver` preserves crisp `butt` terminals with calm `round` joins via `data-glyph-cap="butt"` and renders
+  unbloated solid focal dots without stroke bleed, `Neo-Tokyo` preserves sharp `butt`/`miter` edges via
+  `data-glyph-sharp`, and `Xiox` draws `evenodd` solid silhouettes). Packs are chosen once by the app at its root, not
+  by the user.
+  All 261 semantic names are grouped into 11 theme areas (`ICON_CATEGORIES`, `ICON_CATEGORY_META`, `ICON_CATEGORY_OF`,
   `iconsInCategory` from `@acaprino/sigrid/primitives`), searchable in English and Italian with
   `npx --no sigrid-catalog --search-icons "prova di pagamento"`, `--category finance`, `--categories` and `--packs`,
-  and browsable across all 9 packs in the showcase's Icons page (`?view=icons`). Full per-pack technical specification
+  and browsable across all 8 packs in the showcase's Icons page (`?view=icons`). Full per-pack technical specification
   sheets (visual DNA, distinctive signatures, grid/stroke/cutout rules and extension guidelines) live in
   [docs/icons/README.md](icons/README.md). See [icon credits](../THIRD_PARTY.md#icons).
   In app interfaces, give `Icon` a registered meaning such as `<Icon name="archive" />`. `ICON_NAMES` covers the views

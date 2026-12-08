@@ -22,7 +22,7 @@ Optional shadcn/ui-aligned icon pack powered by `remixicon` `4.9.1` (`line` styl
 
 ## 2. Visual DNA & Graphic Principles
 
-**Character:** Crisp, architectural, confident, and editorial-modern. Sits visually between `Lucide` (soft rounded outline) and `Section 9` (sharp chamfered HUD) — ideal for structured enterprise apps, developer portals, and crisp Chinese/international design-system interfaces.
+**Character:** Crisp, architectural, confident, and editorial-modern. Sits visually between `Lucide` (soft rounded outline) and `Neo-Tokyo` (sharp chamfered HUD) — ideal for structured enterprise apps, developer portals, and crisp Chinese/international design-system interfaces.
 
 1. **Baked `2.0`-Unit Flat-End Line Contours:** Unlike Lucide and Tabler (round-capped dynamic strokes), Remix Icon expands every line into a closed filled polygon with **flat square terminals** (`M11 11 V5 H13 V11 H19 V13...`) and exact `2.0`-unit bar thickness on the `24×24` grid.
 2. **Micro `r = 1` Outer Rounding + Sharp `90°` Inner Corners:** Containers (`FolderLine`, `TerminalBoxLine`, `ArchiveLine`) apply a tight `1px` outer radius (`C21.5523 3 22 3.44772 22 4`) while interior walls stay razor-sharp `90°` (`M4 5 V19 H20 V5 H4 Z`), yielding ultra-clean screen rendering with zero softness blur.

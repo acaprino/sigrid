@@ -91,9 +91,8 @@ x-zsd:
       - src/styles/fonts.css
     image-assets: []
     icon-assets:
-      - src/internal/NeoTokyoIcons/index.tsx
       - src/internal/DreamdiverIcons/index.tsx
-      - src/internal/Section9Icons/index.tsx
+      - src/internal/NeoTokyoIcons/index.tsx
       - src/internal/XioxIcons/index.tsx
       - src/internal/LucideIcons/index.tsx
       - src/internal/TablerIcons/index.tsx
@@ -649,7 +648,7 @@ Use `calendar-day-selected` for the chosen day and a `spot` dash for today.
 
 ## Iconography
 
-Use `NEOTOKYO_ICONS` (default, R6) or another official pack via root `IconProvider` (four originals, five shadcn packs). Size icons with `x-zsd.icons` on the shared stroke, name icon-only buttons, and weight-match adjacent text.
+Use `DREAMDIVER_ICONS` (default, R6) or another official pack via root `IconProvider` (three originals, five shadcn packs). Size icons with `x-zsd.icons` on the shared stroke, name icon-only buttons, and weight-match adjacent text.
 
 ## Imagery
 

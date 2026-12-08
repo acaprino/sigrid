@@ -1,10 +1,10 @@
 // Tabler Icons 3.55.0 outline glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).
 // Source: `@tabler/icons` 3.55.0 (MIT licence; see THIRD_PARTY.md and docs/component-provenance.md).
-// Imported only through `@acaprino/sigrid/icons-tabler` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.
+// Imported only through `@acaprino/sigrid/icons-tabler` so apps staying on `DREAMDIVER_ICONS` pay zero bundle cost.
 import { svgGlyph, type Glyph, type GlyphNode } from '../glyph'
 import type { ChromeGlyphName, IconPack } from '../icon-pack'
 import type { IconName } from '../../icons'
-import { NEOTOKYO_ICONS } from '../NeoTokyoIcons'
+import { DREAMDIVER_ICONS } from '../DreamdiverIcons'
 
 const AdjustmentsHorizontal = svgGlyph('TablerAdjustmentsHorizontal', [["path","M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"],["path","M4 6l8 0"],["path","M16 6l4 0"],["path","M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"],["path","M4 12l2 0"],["path","M10 12l10 0"],["path","M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"],["path","M4 18l11 0"],["path","M19 18l1 0"]])
 const AlertTriangle = svgGlyph('TablerAlertTriangle', [["path","M12 9v4"],["path","M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0"],["path","M12 16h.01"]])
@@ -248,7 +248,7 @@ const Brush = svgGlyph('TablerBrush', [["path","M3 21v-4a4 4 0 1 1 4 4h-4"],["pa
 const Shirt = svgGlyph('TablerShirt', [["path","M15 4l6 2v5h-3v8a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1v-8h-3v-5l6 -2a3 3 0 0 0 6 0"]])
 const Scissors = svgGlyph('TablerScissors', [["path","M3 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"],["path","M3 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"],["path","M8.6 8.6l10.4 10.4"],["path","M8.6 15.4l10.4 -10.4"]])
 const ICONS: Readonly<Record<IconName, Glyph>> = {
-  ...NEOTOKYO_ICONS.icons,
+  ...DREAMDIVER_ICONS.icons,
   all: List,
   tag: Tag,
   labels: Tags,

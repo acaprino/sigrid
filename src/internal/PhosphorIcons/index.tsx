@@ -1,10 +1,10 @@
 // Phosphor Icons 2.1.1 regular glyphs (plus bold check for emphasis) mapped to Sigrid's semantic names and chrome (R6).
 // Source: `@phosphor-icons/core` 2.1.1 (MIT licence; see THIRD_PARTY.md and docs/component-provenance.md).
-// Imported only through `@acaprino/sigrid/icons-phosphor` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.
+// Imported only through `@acaprino/sigrid/icons-phosphor` so apps staying on `DREAMDIVER_ICONS` pay zero bundle cost.
 import { fillGlyph, type Glyph } from '../glyph'
 import type { ChromeGlyphName, IconPack } from '../icon-pack'
 import type { IconName } from '../../icons'
-import { NEOTOKYO_ICONS } from '../NeoTokyoIcons'
+import { DREAMDIVER_ICONS } from '../DreamdiverIcons'
 
 const Archive = fillGlyph('PhosphorArchive', [["path","M224,48H32A16,16,0,0,0,16,64V88a16,16,0,0,0,16,16v88a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V104a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM208,192H48V104H208ZM224,88H32V64H224V88ZM96,136a8,8,0,0,1,8-8h48a8,8,0,0,1,0,16H104A8,8,0,0,1,96,136Z"]], '0 0 256 256')
 const ArrowBendDoubleUpLeft = fillGlyph('PhosphorArrowBendDoubleUpLeft', [["path","M85.66,146.34a8,8,0,0,1-11.32,11.32l-48-48a8,8,0,0,1,0-11.32l48-48A8,8,0,0,1,85.66,61.66L43.31,104ZM128,96H99.31l34.35-34.34a8,8,0,0,0-11.32-11.32l-48,48a8,8,0,0,0,0,11.32l48,48a8,8,0,0,0,11.32-11.32L99.31,112H128a88.1,88.1,0,0,1,88,88,8,8,0,0,0,16,0A104.11,104.11,0,0,0,128,96Z"]], '0 0 256 256')
@@ -246,7 +246,7 @@ const PaintBrush = fillGlyph('PhosphorPaintBrush', [["path","M232,32a8,8,0,0,0-8
 const TShirt = fillGlyph('PhosphorTShirt', [["path","M247.59,61.22,195.83,33A8,8,0,0,0,192,32H160a8,8,0,0,0-8,8,24,24,0,0,1-48,0,8,8,0,0,0-8-8H64a8,8,0,0,0-3.84,1L8.41,61.22A15.76,15.76,0,0,0,1.82,82.48l19.27,36.81A16.37,16.37,0,0,0,35.67,128H56v80a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V128h20.34a16.37,16.37,0,0,0,14.58-8.71l19.27-36.81A15.76,15.76,0,0,0,247.59,61.22ZM35.67,112a.62.62,0,0,1-.41-.13L16.09,75.26,56,53.48V112ZM184,208H72V48h16.8a40,40,0,0,0,78.38,0H184Zm36.75-96.14a.55.55,0,0,1-.41.14H200V53.48l39.92,21.78Z"]], '0 0 256 256')
 const Scissors = fillGlyph('PhosphorScissors', [["path","M157.73,113.13A8,8,0,0,1,159.82,102L227.48,55.7a8,8,0,0,1,9,13.21l-67.67,46.3a7.92,7.92,0,0,1-4.51,1.4A8,8,0,0,1,157.73,113.13Zm80.87,85.09a8,8,0,0,1-11.12,2.08L136,137.7,93.49,166.78a36,36,0,1,1-9-13.19L121.83,128,84.44,102.41a35.86,35.86,0,1,1,9-13.19l143,97.87A8,8,0,0,1,238.6,198.22ZM80,180a20,20,0,1,0-5.86,14.14A19.85,19.85,0,0,0,80,180ZM74.14,90.13a20,20,0,1,0-28.28,0A19.85,19.85,0,0,0,74.14,90.13Z"]], '0 0 256 256')
 const ICONS: Readonly<Record<IconName, Glyph>> = {
-  ...NEOTOKYO_ICONS.icons,
+  ...DREAMDIVER_ICONS.icons,
   all: ListBullets,
   tag: Tag,
   labels: TagChevron,

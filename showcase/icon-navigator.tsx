@@ -1,14 +1,13 @@
-// Browse all 9 official Sigrid icon packs on a single continuous page with instant bilingual search, area filter chips,
+// Browse all 8 official Sigrid icon packs on a single continuous page with instant bilingual search, area filter chips,
 // progressive scroll loading, 1-click tile copy, and a compact selection tray for JSX / name snippets.
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createIconIndex, searchIcons, type IconSearchEntry } from '../bin/icon-search.mjs'
-import { IconProvider, NEOTOKYO_ICONS, cn, type IconPack } from '../src/index'
-import { DREAMDIVER_ICONS } from '../src/icons-dreamdiver'
+import { DREAMDIVER_ICONS, IconProvider, cn, type IconPack } from '../src/index'
 import { HUGEICONS } from '../src/icons-hugeicons'
 import { LUCIDE_ICONS } from '../src/icons-lucide'
+import { NEOTOKYO_ICONS } from '../src/icons-neotokyo'
 import { PHOSPHOR_ICONS } from '../src/icons-phosphor'
 import { REMIX_ICONS } from '../src/icons-remix'
-import { SECTION9_ICONS } from '../src/icons-section9'
 import { TABLER_ICONS } from '../src/icons-tabler'
 import { XIOX_ICONS } from '../src/icons-xiox'
 import { ChipStrip, CopyButton, Empty, SearchField, type ChipStripItem } from '../src/components'
@@ -20,9 +19,8 @@ import {
 type PackItem = { pack: IconPack; entry: string; symbol: string; family: 'sigrid' | 'shadcn' }
 
 const PACKS: Readonly<Record<string, PackItem>> = {
-  neotokyo: { pack: NEOTOKYO_ICONS, entry: '@acaprino/sigrid', symbol: 'NEOTOKYO_ICONS', family: 'sigrid' },
-  dreamdiver: { pack: DREAMDIVER_ICONS, entry: '@acaprino/sigrid/icons-dreamdiver', symbol: 'DREAMDIVER_ICONS', family: 'sigrid' },
-  section9: { pack: SECTION9_ICONS, entry: '@acaprino/sigrid/icons-section9', symbol: 'SECTION9_ICONS', family: 'sigrid' },
+  dreamdiver: { pack: DREAMDIVER_ICONS, entry: '@acaprino/sigrid', symbol: 'DREAMDIVER_ICONS', family: 'sigrid' },
+  neotokyo: { pack: NEOTOKYO_ICONS, entry: '@acaprino/sigrid/icons-neotokyo', symbol: 'NEOTOKYO_ICONS', family: 'sigrid' },
   xiox: { pack: XIOX_ICONS, entry: '@acaprino/sigrid/icons-xiox', symbol: 'XIOX_ICONS', family: 'sigrid' },
   lucide: { pack: LUCIDE_ICONS, entry: '@acaprino/sigrid/icons-lucide', symbol: 'LUCIDE_ICONS', family: 'shadcn' },
   tabler: { pack: TABLER_ICONS, entry: '@acaprino/sigrid/icons-tabler', symbol: 'TABLER_ICONS', family: 'shadcn' },
@@ -136,7 +134,7 @@ const IconTile = memo(function IconTile({
 type IconSection = { id: string; title: string; listLabel: string; total: number; entries: IconSearchEntry[] }
 
 export default function IconNavigator() {
-  const [packId, setPackId] = useState<string>('neotokyo')
+  const [packId, setPackId] = useState<string>('dreamdiver')
   const [category, setCategory] = useState<string>('all')
   const [query, setQuery] = useState('')
   const [visibleCount, setVisibleCount] = useState(INITIAL_BATCH)
@@ -147,7 +145,7 @@ export default function IconNavigator() {
 
   useEffect(() => () => clearTimeout(feedbackTimer.current), [])
 
-  const selectedPack = PACKS[packId] ?? PACKS.neotokyo!
+  const selectedPack = PACKS[packId] ?? PACKS.dreamdiver!
   const trimmedQuery = query.trim()
 
   const areaCounts = useMemo(() => {
@@ -341,7 +339,7 @@ export default function IconNavigator() {
           </div>
         </div>
 
-        {packId !== 'neotokyo' ? (
+        {packId !== 'dreamdiver' ? (
           <div className="flex min-w-0 items-center justify-between gap-2 rounded-md border border-(--line-subtle) bg-raised px-3 py-1.5">
             <code className="min-w-0 truncate font-mono text-2xs text-ink-soft">
               {`import { ${selectedPack.symbol} } from '${selectedPack.entry}'`}

@@ -115,8 +115,8 @@ test.describe('narrow shell', () => {
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('receipt')
     await expect(page.getByRole('region', { name: 'Selected icon' })).toBeVisible()
 
-    await page.getByRole('button', { name: 'Dreamdiver' }).tap()
-    await expect(page.getByText("import { DREAMDIVER_ICONS } from '@acaprino/sigrid/icons-dreamdiver'")).toBeVisible()
+    await page.getByRole('button', { name: 'Neo-Tokyo' }).tap()
+    await expect(page.getByText("import { NEOTOKYO_ICONS } from '@acaprino/sigrid/icons-neotokyo'")).toBeVisible()
 
     await page.evaluate(() => {
       Object.defineProperty(navigator.clipboard, 'writeText', {
