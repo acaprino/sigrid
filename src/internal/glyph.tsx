@@ -1,7 +1,7 @@
 // Shared SVG glyph factory for Sigrid icon packs (Sigrid's four original packs and five shadcn-aligned packs).
 // Outline stroke glyphs draw on a 24x24 viewBox with `currentColor` stroke and read `--font-icon-stroke` / `--icon-stroke`
-// via `data-glyph=""`. Packs with crisp 45-degree geometry (`Dreamdiver`, `Section 9`) mark `data-glyph-sharp=""` to preserve
-// `butt`/`miter` joins. Filled-contour glyphs (`Phosphor`, `Remix`, `Xiox`) render with `fill="currentColor"` and
+// via `data-glyph=""`. `Section 9` marks `data-glyph-sharp=""` to preserve `butt`/`miter` joins, while `Dreamdiver`
+// marks `data-glyph-cap="butt"` to preserve crisp `butt` terminals with calm `round` joins. Filled-contour glyphs (`Phosphor`, `Remix`, `Xiox`) render with `fill="currentColor"` and
 // `data-glyph="fill"` so touch scaling applies without distorting contour shapes. Every glyph registers with `isGlyph`.
 import { createElement, forwardRef, type ForwardRefExoticComponent, type RefAttributes, type SVGProps } from 'react'
 
@@ -15,11 +15,12 @@ export type GlyphNode =
   | readonly ['path', string]
   | readonly ['path' | 'circle' | 'rect' | 'line' | 'polyline' | 'polygon' | 'ellipse', Readonly<Record<string, string | number>>]
 
-/** Optional styling overrides for stroke-based packs (sharp miter corners, solid focal accents). */
+/** Optional styling overrides for stroke-based packs (sharp miter corners, butt terminals, solid focal dots). */
 export interface SvgGlyphOptions {
   readonly weight?: 'standard' | 'emphasis'
   readonly stroke?: number
   readonly sharp?: boolean
+  readonly cap?: 'round' | 'butt'
   readonly solidFillNoStroke?: boolean
 }
 
@@ -53,6 +54,7 @@ export function svgGlyph(name: string, nodes: readonly GlyphNode[], options: 'st
   const opts: SvgGlyphOptions = typeof options === 'string' ? { weight: options } : options
   const weight = opts.weight ?? 'standard'
   const sharp = opts.sharp === true
+  const cap = sharp ? 'butt' : (opts.cap ?? 'round')
   const strokeWidth = weight === 'emphasis' ? 2.5 : (opts.stroke ?? 2)
   const children = buildNodes(nodes, opts.solidFillNoStroke === true)
   const drawing = forwardRef<SVGSVGElement, GlyphProps>((props, ref) => (
@@ -63,7 +65,7 @@ export function svgGlyph(name: string, nodes: readonly GlyphNode[], options: 'st
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeLinecap={sharp ? 'butt' : 'round'}
+      strokeLinecap={cap}
       strokeLinejoin={sharp ? 'miter' : 'round'}
       strokeMiterlimit={sharp ? 3 : undefined}
       {...props}
@@ -71,6 +73,7 @@ export function svgGlyph(name: string, nodes: readonly GlyphNode[], options: 'st
       strokeWidth={strokeWidth}
       data-glyph={weight === 'emphasis' ? 'emphasis' : ''}
       data-glyph-sharp={sharp ? '' : undefined}
+      data-glyph-cap={!sharp && cap === 'butt' ? 'butt' : undefined}
     >
       {children}
     </svg>

@@ -25,9 +25,9 @@ import {
 import { SearchField } from '../src/components'
 import { root, settle } from './helpers'
 
-const ALL_PACKS: readonly { pack: IconPack; glyphAttr: string; sharp?: boolean }[] = [
+const ALL_PACKS: readonly { pack: IconPack; glyphAttr: string; sharp?: boolean; capAttr?: string }[] = [
   { pack: NEOTOKYO_ICONS, glyphAttr: 'data-glyph=""' },
-  { pack: DREAMDIVER_ICONS, glyphAttr: 'data-glyph=""', sharp: true },
+  { pack: DREAMDIVER_ICONS, glyphAttr: 'data-glyph=""', capAttr: 'data-glyph-cap="butt"' },
   { pack: SECTION9_ICONS, glyphAttr: 'data-glyph=""', sharp: true },
   { pack: XIOX_ICONS, glyphAttr: 'data-glyph="fill"' },
   { pack: LUCIDE_ICONS, glyphAttr: 'data-glyph=""' },
@@ -85,7 +85,7 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
     expect(screen.getByRole('button', { name: 'Fallback' }).innerHTML).toContain('data-icon-empty=""')
 
     const rendered = new Set<string>([defaultBtn.innerHTML])
-    for (const { pack, glyphAttr, sharp } of ALL_PACKS.slice(1)) {
+    for (const { pack, glyphAttr, sharp, capAttr } of ALL_PACKS.slice(1)) {
       rerender(
         <IconProvider pack={pack}>
           <PackBadge />
@@ -100,7 +100,8 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
       expect(btn.getAttribute('data-icon-side')).toBe('start')
       expect(btn.innerHTML, pack.id).toContain(glyphAttr)
       if (sharp) expect(btn.innerHTML, pack.id).toContain('data-glyph-sharp=""')
-      if (pack.id === 'dreamdiver') expect(btn.innerHTML, 'dreamdiver solid core').toContain('stroke="none"')
+      if (capAttr) expect(btn.innerHTML, pack.id).toContain(capAttr)
+      if (pack.id === 'dreamdiver') expect(btn.innerHTML, 'dreamdiver solid dot').toContain('stroke="none"')
       rendered.add(btn.innerHTML)
     }
     // Every official pack renders its own distinct drawing for `settings`.

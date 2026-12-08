@@ -35,7 +35,7 @@ Four packs are original Sigrid artwork created specifically for the toolkit (260
 with no third-party assets or licences):
 
 - `@acaprino/sigrid` / [`@acaprino/sigrid/icons-neotokyo`](../src/icons-neotokyo.ts) (`NEOTOKYO_ICONS`, Neo-Tokyo, built-in default) — architectural chamfered outline drawings with rounded stroke terminals.
-- [`@acaprino/sigrid/icons-dreamdiver`](../src/icons-dreamdiver.ts) (`DREAMDIVER_ICONS`, Dreamdiver) — geometric stencil-tech drawings with sharp `butt`/`miter` edges (`data-glyph-sharp`) and solid focal cores (`stroke="none"`).
+- [`@acaprino/sigrid/icons-dreamdiver`](../src/icons-dreamdiver.ts) (`DREAMDIVER_ICONS`, Dreamdiver) — quiet editorial & poetic focus drawings with crisp `butt` terminals, calm `round` joins (`data-glyph-cap="butt"`), and unbloated focal dots (`stroke="none"`).
 - [`@acaprino/sigrid/icons-section9`](../src/icons-section9.ts) (`SECTION9_ICONS`, Section 9) — technical HUD reticle and bracket drawings with sharp `butt`/`miter` edges (`data-glyph-sharp`).
 - [`@acaprino/sigrid/icons-xiox`](../src/icons-xiox.ts) (`XIOX_ICONS`, Xiox) — quiet editorial solid silhouettes carved with `evenodd` negative-space incisions.
 

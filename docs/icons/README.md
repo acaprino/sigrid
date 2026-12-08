@@ -11,7 +11,7 @@ This directory contains the canonical **technical specification sheet** for each
 | Pack | ID | Import | Model | Grid / ViewBox | Native Stroke / Cap / Join | DOM Markers | Bundle Size | Spec Sheet |
 |---|---|---|---|---|---|---|---|---|
 | **Neo-Tokyo** *(default)* | `neotokyo` | `NEOTOKYO_ICONS` (`@acaprino/sigrid` or `/icons-neotokyo`) | Slender rounded editorial outline + subtle chamfer | `24×24` (`3..21`) | `1.3` native (`1.5` theme) · `round` / `round` | `data-glyph=""` | Built-in (`36.7 KB`) | [neotokyo.md](neotokyo.md) |
-| **Dreamdiver** | `dreamdiver` | `DREAMDIVER_ICONS` (`@acaprino/sigrid/icons-dreamdiver`) | Sharp miter outline + 1 solid focal core | `24×24` (`2.5..21.5`) | `1.4` native (`1.5` theme) · `butt` / `miter` (3) | `data-glyph=""` + `data-glyph-sharp=""` | `43.1 KB` | [dreamdiver.md](dreamdiver.md) |
+| **Dreamdiver** | `dreamdiver` | `DREAMDIVER_ICONS` (`@acaprino/sigrid/icons-dreamdiver`) | Quiet editorial outline + `butt` caps & focal dots | `24×24` (`3..21`) | `1.35` native (`1.5` theme) · `butt` / `round` | `data-glyph=""` + `data-glyph-cap="butt"` | `43.1 KB` | [dreamdiver.md](dreamdiver.md) |
 | **Section 9** | `section9` | `SECTION9_ICONS` (`@acaprino/sigrid/icons-section9`) | Pure sharp HUD outline + 45° chamfers & gaps | `24×24` (`2.5..21.5`) | `1.5` native · `butt` / `miter` (3) | `data-glyph=""` + `data-glyph-sharp=""` | `33.3 KB` | [section9.md](section9.md) |
 | **Xiox** | `xiox` | `XIOX_ICONS` (`@acaprino/sigrid/icons-xiox`) | Solid silhouette + `evenodd` negative-space cuts | `24×24` (`3..21`) | Filled (`fill="currentColor"`, `stroke="none"`) | `data-glyph="fill"` | `39.4 KB` | [xiox.md](xiox.md) |
 
@@ -39,11 +39,11 @@ Every pack satisfies the same structural, rendering, accessibility, and ADHD-rea
 - **Standard stroke packs (`data-glyph=""`)**:
   - `theme.css` sets `stroke-width: var(--font-icon-stroke, var(--icon-stroke, 1.5))`, `stroke-linecap: var(--icon-cap, round)`, `stroke-linejoin: var(--icon-join, round)`, and `vector-effect: non-scaling-stroke` on every child primitive (`path`, `circle`, `rect`, `line`, `polyline`, `polygon`, `ellipse`).
   - Because `non-scaling-stroke` holds stroke thickness steady across rendered sizes (`14px` dense rows, `16px` standard controls, `20px` coarse-pointer touch, `24px` previews), an app can tune the shared stroke once via `applyFont(root, id, { iconStroke })` to pair optically with its typeface.
-- **Sharp-corner stroke packs (`data-glyph=""` + `data-glyph-sharp=""`)**:
-  - `Dreamdiver` and `Section 9` emit `strokeLinecap="butt"`, `strokeLinejoin="miter"`, `strokeMiterlimit={3}`, and `data-glyph-sharp=""`.
-  - `theme.css` pins `svg[data-glyph=""][data-glyph-sharp=""]` to `stroke-linecap: butt; stroke-linejoin: miter;` so theme defaults never round off their 45°/90° edges, while still inheriting `--font-icon-stroke` and `non-scaling-stroke`.
+- **Sharp-corner & editorial-cap stroke packs (`data-glyph-sharp=""`, `data-glyph-cap="butt"`)**:
+  - `Section 9` emits `strokeLinecap="butt"`, `strokeLinejoin="miter"`, `strokeMiterlimit={3}`, and `data-glyph-sharp=""`. `theme.css` pins `svg[data-glyph=""][data-glyph-sharp=""]` to `stroke-linecap: butt; stroke-linejoin: miter;` so theme defaults never round off its 45°/90° edges.
+  - `Dreamdiver` emits `strokeLinecap="butt"`, `strokeLinejoin="round"`, and `data-glyph-cap="butt"`. `theme.css` pins `svg[data-glyph=""][data-glyph-cap="butt"]` to `stroke-linecap: butt; stroke-linejoin: round;` so open terminals stay crisply flat while corners and organic curves stay calm and rounded. Both still inherit `--font-icon-stroke` and `non-scaling-stroke`.
 - **Solid-accent stroke rule (`solidFillNoStroke: true`)**:
-  - Used by `Dreamdiver`. Any child node with `fill: "currentColor"` and no explicit `stroke` receives `stroke: "none"` automatically so the solid focal element renders crisp without stroke-width bloat.
+  - Used by `Dreamdiver`. Any child node with `fill: "currentColor"` and no explicit `stroke` receives `stroke: "none"` automatically so crisp focal dots (`r = 0.85..1.55`) render cleanly without stroke-width bloat.
 - **Filled-contour & carved packs (`data-glyph="fill"`)**:
   - `Xiox`, `Phosphor`, and `Remix` render with `fill="currentColor"` and `stroke="none"`. They bypass `stroke-width` and `non-scaling-stroke` overrides so pre-baked contours and `evenodd` cutouts never distort.
 - **Emphasized check (`data-glyph="emphasis"` / `"fill-emphasis"`)**:

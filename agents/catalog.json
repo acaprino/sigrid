@@ -1404,7 +1404,7 @@
     },
     {
      "file": "src/internal/glyph.tsx",
-     "about": "Shared SVG glyph factory for Sigrid icon packs (Sigrid's four original packs and five shadcn-aligned packs).\nOutline stroke glyphs draw on a 24x24 viewBox with `currentColor` stroke and read `--font-icon-stroke` / `--icon-stroke`\nvia `data-glyph=\"\"`. Packs with crisp 45-degree geometry (`Dreamdiver`, `Section 9`) mark `data-glyph-sharp=\"\"` to preserve\n`butt`/`miter` joins. Filled-contour glyphs (`Phosphor`, `Remix`, `Xiox`) render with `fill=\"currentColor\"` and\n`data-glyph=\"fill\"` so touch scaling applies without distorting contour shapes. Every glyph registers with `isGlyph`.",
+     "about": "Shared SVG glyph factory for Sigrid icon packs (Sigrid's four original packs and five shadcn-aligned packs).\nOutline stroke glyphs draw on a 24x24 viewBox with `currentColor` stroke and read `--font-icon-stroke` / `--icon-stroke`\nvia `data-glyph=\"\"`. `Section 9` marks `data-glyph-sharp=\"\"` to preserve `butt`/`miter` joins, while `Dreamdiver`\nmarks `data-glyph-cap=\"butt\"` to preserve crisp `butt` terminals with calm `round` joins. Filled-contour glyphs (`Phosphor`, `Remix`, `Xiox`) render with `fill=\"currentColor\"` and\n`data-glyph=\"fill\"` so touch scaling applies without distorting contour shapes. Every glyph registers with `isGlyph`.",
      "also": [
       "Glyph",
       "GlyphProps"
@@ -23085,7 +23085,7 @@
    "files": [
     {
      "file": "src/internal/DreamdiverIcons/index.tsx",
-     "about": "Sigrid original icon pack with cyber-editorial industrial minimalism (1.4px miter strokes with one solid geometric focal core).\nOriginal Sigrid artwork (255 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-dreamdiver` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.",
+     "about": "Sigrid original quiet editorial & poetic focus icon pack (1.35px butt-cap rounded-join strokes with crisp unbloated focal dots).\nOriginal Sigrid artwork (255 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-dreamdiver` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.",
      "also": [
       "DREAMDIVER_ICONS"
      ]

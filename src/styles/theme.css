@@ -1011,6 +1011,10 @@ svg[data-glyph=""][data-glyph-sharp=""] {
   stroke-linecap: butt;
   stroke-linejoin: miter;
 }
+svg[data-glyph=""][data-glyph-cap="butt"] {
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+}
 svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   vector-effect: non-scaling-stroke;
 }

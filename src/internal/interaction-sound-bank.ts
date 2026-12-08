@@ -143,7 +143,7 @@ export const SOUND_RECIPES = {
       { type: 'sine', fromHz: 740, toHz: 738, delaySec: 0, durationSec: 0.038, gain: 0.14, filter: { type: 'lowpass', fromHz: 1600, toHz: 960, q: 0.8 } },
     ],
   },
-  // HUD: cyber-tactical optic chimes and precision relay ticks (Dreamdiver / Section 9 instrument character).
+  // HUD: cyber-tactical optic chimes and precision relay ticks (Section 9 instrument character).
   'hud-lock': {
     tones: [
       { type: 'sine', fromHz: 880, toHz: 904, delaySec: 0, durationSec: 0.028, gain: 0.46, filter: { type: 'bandpass', fromHz: 2200, toHz: 1600, q: 1.6 } },

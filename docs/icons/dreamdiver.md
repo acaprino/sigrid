@@ -1,6 +1,6 @@
 # Dreamdiver — Technical Specification Sheet
 
-Sigrid's flagship cyber-editorial original icon pack. Swiss-Japanese industrial minimalism: razor-sharp `butt`/`miter` geometry anchored by **at most one purposeful solid geometric focal core** for instant ADHD silhouette recognition.
+Sigrid's quiet editorial & poetic focus original icon pack — designed for calm, intimate, human-scale apps (*Ethel*, *Qamille*, journals, nutrition, wellness, reading, and personal finance). Built on slender, concrete, zero-smear vector strokes (`1.35px` native, crisp `butt` terminals paired with calm `round` joins), uncluttered ADHD-first silhouettes, and delicate focal dots (`r = 0.85..1.55`, `stroke="none"`) instead of heavy fills or cyber-industrial spikes.
 
 ## 1. Identity & Technical Parameters
 
@@ -10,121 +10,106 @@ Sigrid's flagship cyber-editorial original icon pack. Swiss-Japanese industrial 
 | **Entry & Export** | `import { DREAMDIVER_ICONS } from '@acaprino/sigrid/icons-dreamdiver'` |
 | **Source Module** | [`src/internal/DreamdiverIcons/index.tsx`](../../src/internal/DreamdiverIcons/index.tsx) · [`src/icons-dreamdiver.ts`](../../src/icons-dreamdiver.ts) |
 | **Provenance & Licence** | Original Sigrid artwork (`260` unique drawings covering `255` `IconName` + `18` `ChromeGlyphName`; zero third-party assets) |
-| **Rendering Model** | Sharp outline stroke (`fill="none"`) + **0 or 1** solid geometric focal element (`fill="currentColor"`, `stroke="none"`) |
-| **Canvas & Safe Area** | `viewBox="0 0 24 24"` · live drawing area strictly inside `2.5..21.5` (primary body `3.5..20.5`) |
-| **Stroke Weight** | Native `1.4` (`stroke: 1.4` fallback); inherits `--font-icon-stroke` (`1.5` default) with `non-scaling-stroke` inside Sigrid `theme.css` |
-| **Cap & Join** | `strokeLinecap="butt"`, `strokeLinejoin="miter"`, `strokeMiterlimit={3}` *(enforced in `theme.css` via `data-glyph-sharp=""`)* |
-| **DOM Markers** | `data-glyph=""` + `data-glyph-sharp=""` (standard) · `data-glyph="emphasis"` + `data-glyph-sharp=""` (`EmphasizedCheck`, `strokeWidth={2.5}`) |
-| **Factory Helper** | `svgGlyph(name, nodes, { stroke: 1.4, sharp: true, solidFillNoStroke: true })` |
-| **Built Bundle Size** | `43.1 KB` (`dist/icons-dreamdiver.js`) |
-| **Recommended `iconStroke`** | `1.4` (optimal native crispness) or `1.5` (default Instrument Sans pairing) |
+| **Rendering Model** | Pure slender editorial stroke (`fill="none"`, `stroke="currentColor"`) + optional single crisp solid focal dot (`fill="currentColor"`, `stroke="none"`, `r ≤ 1.55`) |
+| **Canvas & Safe Area** | `viewBox="0 0 24 24"` · live drawing area strictly inside `3..21` (primary optical body `4..20` for calm editorial air) |
+| **Stroke Weight** | Native `1.35` (`stroke: 1.35` fallback); inherits `--font-icon-stroke` (`1.5` default) with `non-scaling-stroke` inside Sigrid `theme.css` |
+| **Cap & Join** | `strokeLinecap="butt"`, `strokeLinejoin="round"` *(enforced in `theme.css` via `data-glyph-cap="butt"`)* |
+| **DOM Markers** | `data-glyph=""` + `data-glyph-cap="butt"` (standard) · `data-glyph="emphasis"` + `data-glyph-cap="butt"` (`EmphasizedCheck`, `strokeWidth={2.5}`) |
+| **Factory Helper** | `svgGlyph(name, nodes, { stroke: 1.35, cap: 'butt', solidFillNoStroke: true })` |
+| **Recommended `iconStroke`** | `1.35` (native editorial crispness) or `1.5` (default Instrument Sans pairing) |
 
 ## 2. Visual DNA & Graphic Principles
 
-**Character:** Authoritative, razor-sharp, asymmetrically balanced, and enterprise-clean. Futuristic without neon clutter — built for flagship productivity suites, command workspaces, AI/agent tools, and desktop shells (`Shinatama`, `Daodan`, `Muro`, `Mukade`, `Xiox`, `Imago`).
+**Character:** Classy, poetic, concise, direct, and ADHD-calm. Zero cybernetic clutter, zero heavy black blocks, zero decorative frills. Every line is concrete and grounded — combining the warmth of classic editorial illustration (*Monocle*, *Kinfolk*, *Aesop*, quiet architectural arches and natural profiles) with razor-clean technical precision.
 
-1. **The One-Focal-Core Contrast Rule:** Most object and domain icons combine a crisp outline skeleton with **exactly one** solid `fill="currentColor"` geometric accent (a solid folder tab, a 45° diamond core, a solid door threshold, a solid directional arrowhead, a solid document dog-ear, or a solid top-bar header). That single dark mass gives an ADHD eye an instant anchor at `14px`.
-2. **Pure Strokes for Atomic Utility Chrome:** Micro-utilities and bare directional grammar (`plus`, `minus`, `close`, `check`, `back`, `chevron`, `chevronDown`, `chevronUp`, `crop`, `maximize`, `windowMinimize`, `delete`, `error`) stay **pure strokes with zero solid fill**, preventing visual noise in dense rows and menus.
-3. **Disciplined `0° / 45° / 90°` Geometry:** Shapes are constructed from crisp orthogonals and deliberate `45°` chamfers (`1.5–2.5` units). Pure circles are reserved strictly for optical lenses (`search`, `zoomIn`, `camera`), clock dials (`clock`, `dateTime`), graph/share secondary nodes, and status rings (`info`, `error`, `help`).
-4. **Controlled Asymmetry:** Rather than symmetrical rounded boxes, containers frequently chamfer **one** corner (typically top-right, e.g., `H17.5 L20.5 7.5`) or use staggered open bracket frames (`terminal`, `home`'s open right wall), creating an unmistakable Japanese-Swiss industrial poise.
-5. **No Stroke Bleed on Solid Cores:** Every solid primitive receives `stroke="none"` automatically via `solidFillNoStroke: true`, keeping solid wedges, diamonds, and tabs razor-sharp instead of bloated by an outer stroke.
+1. **Crisp `butt` Terminals + Calm `round` Joins:** Open stroke ends (`home` eaves, `key` wards, `cat` tail tip, `settings` ticks, `plus`/`minus`/`close`, chevrons) slice cleanly with `butt` caps so every mark feels milled and concrete rather than rubbery, while all corners and curves stay `round` so there are zero aggressive miter spikes (those belong exclusively to `Section 9`).
+2. **ADHD-First Focus Economy (Zero Decorative Noise):** Every single primitive must carry meaning. Never tack decorative sparkles, ornamental stars, or extra ticks onto unrelated icons (the 4-point star belongs strictly to `ai`). Prefer 1–3 crisp, unmistakable primitives with generous `≥ 2.2`-unit clearances so an ADHD eye parses any row in under 50 ms at `14px`–`16px`.
+3. **Poetic Editorial Metaphors (Distinct from Neo-Tokyo & Section 9):** Rather than tracing generic office clip-art with a different pen, `Dreamdiver` chooses timeless, poised forms that stay instantly recognizable:
+   - `home`: Italian architectural villa with a pure semicircular Roman arch doorway.
+   - `cat`: Graceful seated profile cat with a single sweeping curved tail (no symmetrical emoji face).
+   - `key`: Vertical heirloom library key with a pure geometric circle bow and crisp horizontal wards.
+   - `ai`: Pure mathematically symmetric 4-point astronomical star + 1 clean dot (`r = 1.05`, never a boxy toy robot).
+   - `cheese`: Clean rounded-rind tasting wedge with 1 crisp open eye ring + 1 concrete dot.
+   - `settings`: Calm watchmaker/compass ring (`r = 7.2`) with 4 crisp cardinal `butt` ticks + 1 solid center pivot dot (`r = 1.55`).
+4. **Delicate Solid Focal Dots Only (No Heavy Slabs):** `solidFillNoStroke: true` keeps solid dots (`r = 0.85..1.55`) crisp without stroke-width bloat. Never fill large headers, tabs, bars, roofs, or silhouettes (those belong to `Xiox`).
+5. **No Technical 45° Corner Chamfers:** Rectangular containers use soft, warm rounded corners (`rx = 1.6..2.2` or smooth `C`/`Q` curves), keeping `Dreamdiver` unmistakably distinct from `Neo-Tokyo`'s top-right architectural chamfer and `Section 9`'s octagons.
 
 ## 3. Distinctive Signatures (Recurring Visual Vocabulary)
 
-Every new icon in `Dreamdiver` must draw from this shared geometric lexicon:
-
-- **Solid 45° diamond core (`3×3` to `6.6×6.6`):** Used as the focal point in `settings`, `location`, `focus`, `lock`, `camera`, `key`, `coins`, `graph` root node, `branch` head node, `share` source node, `feed` origin, `sliders` first knob, and exclamation/info/help punctuation dots (`alert`, `info`, `help`).
-- **Solid chamfered tab / header bar:** Used at the top edge of `folder`, `folderOpen`, `newFolder`, `move`, `layout`, `column`, `windowMaximize`, `windowRestore`, `delivery`, `device`, `appearance`.
-- **Solid triangular / notched arrowheads:** `moveUp`/`Down`/`Left`/`Right` use a bold notched arrowhead (`M12 3.5 L18 9.5 L14 9.5 L12 7.5 L10 9.5 L6 9.5 Z`) on a clean stroke shaft; `download`/`upload`, `forward`/`reply`, `signIn`/`signOut`, `external`, and `terminal`'s prompt chevron use solid triangular wedges.
-- **Tail-extended chevrons (`back`, `chevron`, `chevronDown`, `chevronUp`):** Chevrons end with a crisp `2.0`-unit orthogonal serif foot (`M9.5 5.5 L16 12 L9.5 18.5 L7.5 18.5`), optically centered and giving even tiny `14px` tree/disclosure chevrons unmistakable crisp industrial character.
-- **Solid folded dog-ear (`file`, `fileText`, `copy`):** Top-right `4.5×4.5` solid triangle (`M14.5 4 V8.5 H19 Z`) inside a sharp rectangular sheet.
-- **Square micro-dots (`more`, `gripVertical`, `bulletList`):** Replace round bullets with crisp sharp rectangles (`rx: 0`).
-- **Faceted organic silhouettes:** Human heads (`account`, `contacts`), shields (`security`), hearts (`love`), and speech bubbles (`comment`) translate curves into clean 45°-chamfered polygons.
+- **Flat-cut `butt` open terminals:** Chevrons (`back`, `chevron*`), arrows (`move*`), `check`, `plus`, `minus`, `close`, clock hands, roof eaves, and calendar ticks all end in clean flat `butt` slices with calm `round` vertices.
+- **Semicircular Roman arches:** `home`, `door`, `windowMaximize` accents, `bed` headboard, and `lock` shackle favor pure semicircular `A` arches for classical architectural poise.
+- **Crisp unbloated focal dots (`r = 0.85..1.55`, `stroke="none"`):** Used sparingly as true functional pivots or punctuation (`settings` pivot `r = 1.55`, `clock`/`alarm` pivot `r = 1.05`, `notifications` clapper `r = 1.15`, `cheese` eye `r = 0.9`, `ai` star dot `r = 1.05`, `alert`/`info`/`help` dots `r = 0.95`, `more`/`bulletList`/`gripVertical` `r = 1.05`).
+- **Warm organic profiles:** Everyday life icons (`cat`, `dog`, `bird`, `fish`, `apple`, `bread`, `cheese`, `coffee`, `wine`, `leaf`, `sprout`, `flame`, `droplet`) use smooth continuous cubic Bézier contours (`C`) with zero jagged segments.
+- **Grounded baselines:** Architectural and standing objects (`home`, `bank`, `building`, `door`, `bed`, `sofa`, `cat`, `trophy`, `lamp`) sit squarely on a clean, quiet horizontal baseline.
 
 ## 4. Construction & Extension Guidelines
 
 1. **Canvas & Coordinate Discipline:**
-   - Strictly inside `x: 2.5..21.5`, `y: 2.5..21.5`, optically centered at `(12, 12)`.
-   - Round coordinates to at most **1 decimal place** (prefer integer and `.5` grid points).
-2. **Primitive & Fill Budget:**
-   - **2–5 SVG primitives** per icon (`path`, `circle`, `rect`, `line`, `polyline`, `polygon`, `ellipse`).
-   - **At most 1 solid focal element** (or one coherent multi-dot pattern like `gripVertical` / `bulletList` where all bullets are tiny `≤ 2.2` unit squares). Never exceed ~25–30% total solid area on the canvas — if an icon becomes mostly solid, it crosses into `Xiox`'s territory.
-   - Maintain **≥ 2.0 units** of breathing room between parallel strokes and between a solid core and its enclosing outline so shapes never bleed together at `14px` on 100% DPI Windows displays.
-3. **Chamfer Scale:**
-   - Container chamfers: `1.5–3.0` units at `45°` (most commonly `2.0` or `2.5` units, typically on top-right or diagonally opposite corners).
-   - Never apply `rx > 0` rounded corners on rectangles (`rx: 0` or polygonal `path`).
+   - Live geometry strictly inside `x: 3..21`, `y: 3..21` (primary body `4..20`), optically centered at `(12, 12)`.
+   - Round coordinates to at most **1 decimal place**.
+2. **Curves & Corners:**
+   - Standard container corner radius: `1.8–2.2` (`rx` or smooth `C`/`Q`).
+   - Never add `45°` bevel chamfers to containers (those belong to `Neo-Tokyo` and `Section 9`).
+   - Never split a continuous closed silhouette into two touching open paths (under `cap: 'butt'`, abutting endpoints can leave a hairline seam at large sizes — close continuous outlines in a single `Z` path).
+3. **Primitive & Solid-Dot Budget:**
+   - **1–4 SVG primitives** per icon (up to 6 for multi-dot grids like `gripVertical` or `calculator`).
+   - Maintain **≥ 2.2 units** clear gap between parallel strokes so `1.35px`–`1.5px` strokes never merge at `14px`.
+   - `fill: 'currentColor'` is allowed **only** on crisp circular focal dots (`r ≤ 1.55`, rendered with `stroke="none"` via `solidFillNoStroke: true`). Never fill bars, headers, triangles, or tabs.
 4. **Factory Call:**
-   - Standard icon: `svgGlyph('DreamdiverName', nodes, { stroke: 1.4, sharp: true, solidFillNoStroke: true })`
-   - Emphasized check: `svgGlyph('DreamdiverEmphasizedCheck', nodes, { weight: 'emphasis', sharp: true, solidFillNoStroke: true })`
-5. **Allowed Attributes Only:**
-   - Geometry attributes (`d`, `cx`, `cy`, `r`, `rx`, `ry`, `x`, `y`, `width`, `height`, `x1`, `y1`, `x2`, `y2`, `points`) plus optional `fill: 'currentColor'` on the single focal primitive.
-   - Never emit `strokeWidth`, `transform`, `opacity`, `clipPath`, `mask`, `<g>`, or hardcoded colors.
+   - Standard icon: `svgGlyph('DreamdiverName', nodes, { stroke: 1.35, cap: 'butt', solidFillNoStroke: true })`
+   - Emphasized check: `svgGlyph('DreamdiverEmphasizedCheck', nodes, { weight: 'emphasis', cap: 'butt', solidFillNoStroke: true })`
+   - Never pass `sharp: true`.
 
 ## 5. Gold-Standard Reference Glyphs (From Source)
 
 ```ts
-// Closed walls meeting roof + single solid door anchor
+// Architectural villa with crisp butt eaves and pure semicircular Roman arch doorway
 const Home = svgGlyph('DreamdiverHome', [
-  ['path', 'M3 11L12 3.5L21 11'],
-  ['path', 'M6 9.5V19.5H18V9.5'],
-  ['path', { d: 'M10.2 14H13.8V19.5H10.2Z', fill: 'currentColor' }],
-], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+  ['path', 'M3.8 11.2L12 4.4L20.2 11.2'],
+  ['path', 'M6.2 9.2V19.2H17.8V9.2'],
+  ['path', 'M9.7 19.2V14.4A2.3 2.3 0 0 1 14.3 14.4V19.2'],
+], { stroke: 1.35, cap: 'butt', solidFillNoStroke: true })
 
-// Split tactical ring + cardinal ticks + signature 45° diamond core
+// Seated profile cat in one closed contour + clean curved tail (zero emoji clutter)
+const Cat = svgGlyph('DreamdiverCat', [
+  ['path', 'M6.3 4.4L9.3 6.3C10.1 6 10.9 6 11.7 6.3L14.7 4.4L14.3 8.8C14.2 9.9 13.8 10.8 13.3 11.8C14.3 13 15.2 14.8 15.2 17C15.2 18.5 14.4 19.4 13.2 19.4H8C7 19.4 6.3 18.9 6.1 18C5.7 16 6.1 14 7.3 12.4C7.1 11.6 6.5 10.6 6.7 8.8Z'],
+  ['path', 'M15.2 17.8C17.6 17.8 18.7 16 18.3 13.8C18 12.4 16.9 12 16.4 12.9'],
+], { stroke: 1.35, cap: 'butt', solidFillNoStroke: true })
+
+// Vertical heirloom key: pure circle bow + crisp butt-ended wards
+const Key = svgGlyph('DreamdiverKey', [
+  ['circle', { cx: 12, cy: 7.6, r: 3.7 }],
+  ['path', 'M12 11.3V19.6M12 15.4H15.6M12 18.4H14.8'],
+], { stroke: 1.35, cap: 'butt', solidFillNoStroke: true })
+
+// Pure symmetric 4-point star + 1 crisp unbloated dot (never a boxy robot)
+const Ai = svgGlyph('DreamdiverAi', [
+  ['path', 'M11.3 4.4C11.7 9.8 13.7 11.8 19.1 12.2C13.7 12.6 11.7 14.6 11.3 20C10.9 14.6 8.9 12.6 3.5 12.2C8.9 11.8 10.9 9.8 11.3 4.4Z'],
+  ['circle', { cx: 18.2, cy: 5.8, r: 1.05, fill: 'currentColor' }],
+], { stroke: 1.35, cap: 'butt', solidFillNoStroke: true })
+
+// Watchmaker ring + crisp cardinal butt ticks + solid center pivot dot
 const Settings = svgGlyph('DreamdiverSettings', [
-  ['path', 'M12 4.5A7.5 7.5 0 0 1 19.5 12M12 19.5A7.5 7.5 0 0 1 4.5 12'],
-  ['path', 'M12 2.5V5.8M12 18.2V21.5M2.5 12H5.8M18.2 12H21.5'],
-  ['path', { d: 'M12 8.7L15.3 12L12 15.3L8.7 12Z', fill: 'currentColor' }],
-], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
-
-// Shared-skeleton state pair: Folder & FolderOpen keep identical solid chamfered tab
-const Folder = svgGlyph('DreamdiverFolder', [
-  ['path', { d: 'M3 4.5H9.6L11.6 7H3Z', fill: 'currentColor' }],
-  ['path', 'M3 7V19.5H19L21 17.5V7H11.6'],
-], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
-const FolderOpen = svgGlyph('DreamdiverFolderOpen', [
-  ['path', { d: 'M3 4.5H9.6L11.6 7H3Z', fill: 'currentColor' }],
-  ['path', 'M3 7V19.5H18L21 11.5H6.5L3 19.5M11.6 7H19V11.5'],
-], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
-
-// Open diagonal L-bracket frame + solid faceted prompt wedge
-const Terminal = svgGlyph('DreamdiverTerminal', [
-  ['path', 'M3.5 10.5V5.5L5 4H14.5M20.5 13.5V18.5L19 20H9.5'],
-  ['path', { d: 'M7.5 8.8L12 12L7.5 15.2V13.3L9.4 12L7.5 10.7Z', fill: 'currentColor' }],
-  ['path', 'M13 14.5H17'],
-], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
-
-// Pure-stroke atomic utility: tail-extended chevron with zero solid fill
-const Chevron = svgGlyph('DreamdiverChevron', [
-  ['path', 'M9.5 5.5L16 12L9.5 18.5L7.5 18.5'],
-], { stroke: 1.4, sharp: true, solidFillNoStroke: true })
+  ['circle', { cx: 12, cy: 12, r: 6.4 }],
+  ['path', 'M12 3.2V5.6M12 18.4V20.8M3.2 12H5.6M18.4 12H20.8'],
+  ['circle', { cx: 12, cy: 12, r: 1.55, fill: 'currentColor' }],
+], { stroke: 1.35, cap: 'butt', solidFillNoStroke: true })
 ```
 
 ## 6. Do / Don't Consistency Rules
 
 | Do | Don't |
 |---|---|
-| Use **one** purposeful solid accent (`fill: 'currentColor'`) on domain/object icons to anchor the eye. | Add 2+ competing solid masses or fill >30% of the icon area (that breaks hierarchy and drifts into `Xiox`). |
-| Leave atomic utility glyphs (`plus`, `minus`, `close`, `check`, chevrons) pure sharp strokes. | Put solid fills on simple UI punctuation or rounded corners on boxes. |
-| Keep `sharp: true` and `solidFillNoStroke: true` on every glyph in the file. | Omit `sharp: true` (causes `theme.css` to round the caps and joins) or omit `solidFillNoStroke: true` (causes blurry stroke bloat around solid cores). |
-| Replace round punctuation dots and list bullets with crisp diamonds or `rx: 0` squares. | Use soft rounded `Q`/`C` container corners (those belong to `Neo-Tokyo`). |
-| Share identical base coordinates across state pairs (`folder`/`folderOpen`, `filter`/`clearFilter`, `account`/`addUser`). | Redraw the container at a different size or shift the chamfer position between states. |
+| Keep live geometry inside `3..21` with `stroke: 1.35, cap: 'butt', solidFillNoStroke: true`. | Use `sharp: true`, miter corners, or 45° tech chamfers (those belong to `Section 9` and `Neo-Tokyo`). |
+| Limit `fill: 'currentColor'` strictly to crisp circular focal dots (`r = 0.85..1.55`). | Fill solid bars, tabs, roofs, arrowheads, or heavy geometric blocks (those belong to `Xiox`). |
+| Close continuous silhouettes in a single `Z` path so `butt` caps never create seam notches. | Split one silhouette into two open paths that meet end-to-end. |
+| Keep every glyph concise and ADHD-calm (zero decorative stars or ornamental clutter). | Add floating decorative sparkles or busy inner hatches to everyday objects. |
+| Lock exact base coordinates across all 16 shared-skeleton state families. | Shift frames, circles, or handles across sibling state icons (`date`/`addDate`, `search`/`zoomIn`, `account`/`addUser`). |
 
 ## 7. Pre-Ship QA Checklist
 
-- [ ] Fits within `2.5..21.5`, uses `0°/45°/90°` geometry, and passes `stroke: 1.4, sharp: true, solidFillNoStroke: true`.
-- [ ] Solid focal accent is crisp (no stroke bleed, ≥ `2.0` units separation from adjacent strokes).
-- [ ] Renders sharply at `14px`, `16px`, `20px`, and `24px` in both light and dark modes without closing gaps.
-- [ ] Shared-skeleton state siblings match base coordinates exactly; RTL-mirrored icons read cleanly in LTR.
+- [ ] Fits within `3..21`, uses `stroke: 1.35, cap: 'butt', solidFillNoStroke: true`, and keeps ≥ `2.2` unit stroke spacing.
+- [ ] Every filled primitive is a crisp circular dot (`r ≤ 1.55`) rendered with `stroke="none"`.
+- [ ] Visually inspected in Chromium at `32px`, `16px`, and `14px` (light & dark) with Sigrid's real `theme.css` active.
+- [ ] Shared-skeleton state siblings match base coordinates exactly; all 4 near-synonym pairs stay distinct at `14px`; RTL icons read cleanly in LTR.
 - [ ] `npm run typecheck`, `npm run test:unit`, `npm run agents`, and `npm run build` pass.
-
-## 8. Refinement Lessons (For Future Expansion)
-
-Concrete craft rules learned from full `14px`/`16px`/`40px` visual and geometric audits of all 170 `Dreamdiver` glyphs:
-
-1. **Strict single-solid-primitive rule (`solidCount ≤ 1`):** When a glyph has symmetrical paired solid marks (`pause` bars, `refresh` arrowheads, `more` dots, `workout` weights, `bulletList` squares), merge them into **one** compound `<path fill="currentColor">`. Never place a second unrelated solid dot inside a glyph that already has a solid anchor (e.g., `search` uses only its solid beveled handle — no center lens dot — so it shares an exact skeleton with `zoomIn` and `zoomOut`).
-2. **Zero smooth `C`/`Q` curves anywhere:** Even curved metaphors (`help` `?` hook, `lightbulb`/`tip` glass bulb, `moon` crescent) must be built strictly from `0°/45°/90°` facets or clean circular arcs (`A`). Never make an entire icon a solid curved silhouette (`moon` uses an outlined crescent + one crisp solid 45° star-diamond accent so its visual weight matches `sun`).
-3. **Cap solid focal mass around `≤ 17%` raster ink:** Large interior solid fills (`door` filled slab, overly tall `layout` bar) cross `19–21%` ink and read as heavy `Xiox` silhouettes at `14px`. Anchor large objects with a lighter focal mass: a crisp outline panel + small solid doorknob diamond (`door`), a slimmer `3.3`-unit solid top header (`layout`), or a single solid horizontal message bar (`comment`, echoing `threads`).
-4. **Always fill micro-squares (`≤ 2.4` units):** Never draw tiny rectangles (`more`, `gripVertical`, `bulletList`) as stroke-only `<rect>` primitives — under `non-scaling-stroke` at `1.5px`, hollow micro-boxes collapse into faint fuzzy dashes at `14px`. Always emit one `fill: 'currentColor'` compound path (`2.0–2.4` unit squares).
-5. **Compensate optical center on tail-extended chevrons:** The `2.0`-unit orthogonal serif foot pulls visual mass to one side. Center all four 90° rotations (`back`, `chevron`, `chevronDown`, `chevronUp`) around `(12, 12)` (`cx/cy` within `11.75..12.25`, e.g., `M9.5 5.5L16 12L9.5 18.5L7.5 18.5`).
-6. **Lock container headers & shifted people skeletons:** Calendar icons (`date`, `addDate`, `dateTime`) share the identical solid chamfered top bar (`M4 6H17.8L20 8.2V9.8H4Z`), and all four secondary people glyphs (`addUser`, `contacts`, `profile`, `verifiedUser`) share exact shifted head/shoulder coordinates (`head x: 6.4..13.6, y: 4..10`). Keep `file` blank (dog-ear only) so it stays distinct from `fileText`.
