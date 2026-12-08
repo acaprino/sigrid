@@ -4,11 +4,18 @@ import { expect, test } from 'playwright/test'
 test('desktop navigation supports the sidebar, browser Back, keyboard search and the account of a sidebar', async ({ page }) => {
   await page.goto('/?view=overview')
   const navigation = page.getByRole('navigation', { name: 'Showcase navigation' })
-  // Chrome stays unselectable while the work area, inspector body and prose stay selectable in every AppShell.
+  // On the web, chrome stays unselectable while the work area and inspector body stay selectable.
   await expect(navigation.getByRole('link', { name: 'Components' })).toHaveCSS('user-select', 'none')
-  await expect(page.getByRole('heading', { name: 'Build with Sigrid', level: 1 })).toHaveCSS('user-select', 'text')
+  const overviewHeading = page.getByRole('heading', { name: 'Build with Sigrid', level: 1 })
+  await expect(overviewHeading).toHaveCSS('user-select', 'text')
   await page.getByRole('button', { name: 'Look' }).click()
-  await expect(page.locator('[data-slot="inspector-body"]')).toHaveCSS('user-select', 'text')
+  const inspectorBody = page.locator('[data-slot="inspector-body"]')
+  await expect(inspectorBody).toHaveCSS('user-select', 'text')
+  // In a desktop or native shell, the whole frame becomes native-like (non-selectable), keeping text inputs selectable.
+  await page.evaluate(() => document.querySelector('[data-slot="app-shell"]')!.setAttribute('data-desktop', ''))
+  await expect(overviewHeading).toHaveCSS('user-select', 'none')
+  await expect(inspectorBody).toHaveCSS('user-select', 'none')
+  await page.evaluate(() => document.querySelector('[data-slot="app-shell"]')!.removeAttribute('data-desktop'))
   await page.getByRole('button', { name: 'Look' }).click()
 
   await navigation.getByRole('link', { name: 'Components' }).click()
@@ -154,6 +161,33 @@ test('typography uses the bundled face and pairs the navigation label with the s
   await expect(prose).toHaveCSS('font-weight', '400')
   await expect(prose).toHaveCSS('line-height', '28px')
   await expect(prose).toHaveCSS('user-select', 'text')
+  const field = page.locator('input[value="Field notes"]')
+  const mono = page.getByText('git diff notes.md')
+  // Even under a native host or desktop AppShell, text-bearing components (Prose, inputs, data-selectable) stay
+  // selectable while generic shell text becomes non-selectable.
+  await page.evaluate(() => document.documentElement.setAttribute('data-native-host', ''))
+  await expect(title).toHaveCSS('user-select', 'none')
+  await expect(prose).toHaveCSS('user-select', 'text')
+  await expect(field).toHaveCSS('user-select', 'text')
+  await expect(mono).toHaveCSS('user-select', 'text')
+  await page.evaluate(() => document.documentElement.removeAttribute('data-native-host'))
+  // Explicit opt-out (`data-selectable="false"`) and checkbox/radio control labels stay non-selectable on the web.
+  await expect(title).toHaveCSS('user-select', 'text')
+  await page.evaluate(() => {
+    const h = document.querySelector('h1')!
+    h.setAttribute('data-selectable', 'false')
+    const cb = document.createElement('label')
+    cb.dataset.scope = 'checkbox'
+    cb.id = 'test-checkbox-label'
+    cb.textContent = 'Check'
+    h.parentElement!.append(cb)
+  })
+  await expect(title).toHaveCSS('user-select', 'none')
+  await expect(page.locator('#test-checkbox-label')).toHaveCSS('user-select', 'none')
+  await page.evaluate(() => {
+    document.querySelector('h1')!.removeAttribute('data-selectable')
+    document.querySelector('#test-checkbox-label')!.remove()
+  })
 
   const faces = await page.evaluate(async () => Promise.all([
     document.fonts.load('600 24px "Instrument Sans"', 'Typography'),

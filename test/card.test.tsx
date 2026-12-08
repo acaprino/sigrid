@@ -2,7 +2,7 @@
 // its place; the list of what is counted, with the amounts at the far edge.
 import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
-import { Card, Picture, safePicture } from '../src/primitives'
+import { Card, Column, Picture, Text, safePicture } from '../src/primitives'
 import { DescriptionList } from '../src/components'
 import { AppShell } from '../src/layout'
 
@@ -85,10 +85,24 @@ test('only a picture is the source of a picture', () => {
 })
 
 test('the values of a list stand beside their names, or at the far edge in figures that line up', () => {
-  const { container, rerender } = render(<DescriptionList items={[{ name: 'Level', value: 'High' }]} />)
+  const { container, rerender } = render(
+    <DescriptionList
+      items={[
+        { name: 'Level', value: 'High' },
+        { name: 'Path', value: '/usr/local/bin', code: true },
+        { name: 'Note', value: 'Copyable', selectable: true },
+        { name: 'Tag', value: 'v1', code: true, selectable: false },
+      ]}
+    />,
+  )
   const list = () => container.querySelector('dl')!
   expect(list().getAttribute('data-values')).toBe('start')
-  expect(list().querySelector('dd')!.className).not.toContain('text-end')
+  const values = [...list().querySelectorAll('dd')]
+  expect(values[0]!.className).not.toContain('text-end')
+  expect(values[0]!.hasAttribute('data-selectable')).toBe(false)
+  expect(values[1]!.getAttribute('data-selectable')).toBe('')
+  expect(values[2]!.getAttribute('data-selectable')).toBe('')
+  expect(values[3]!.getAttribute('data-selectable')).toBe('false')
   rerender(<DescriptionList values="end" items={[{ name: 'Banana', value: '100 g' }]} />)
   expect(list().getAttribute('data-values')).toBe('end')
   expect(list().querySelector('dd')!.className).toContain('text-end')
@@ -103,4 +117,23 @@ test('the content of a frame lies on the page, or on the quiet ground of a feed 
   rerender(<AppShell contentLabel="Plan" ground="quiet">Cards</AppShell>)
   expect(content().getAttribute('data-ground')).toBe('quiet')
   expect(content().className).toContain('bg-paper-2')
+
+  rerender(
+    <Column selectable>
+      <Text>Plain</Text>
+      <Text selectable>Copyable</Text>
+      <Text selectable={false}>Locked</Text>
+      <Text mono>/etc/hosts</Text>
+      <Text mono selectable={false}>LABEL</Text>
+      <Column selectable={false}><span>Inner locked</span></Column>
+    </Column>,
+  )
+  const columns = [...container.querySelectorAll('[data-slot="column"]')]
+  expect(columns[0]!.getAttribute('data-selectable')).toBe('')
+  expect(columns[1]!.getAttribute('data-selectable')).toBe('false')
+  expect(screen.getByText('Plain').hasAttribute('data-selectable')).toBe(false)
+  expect(screen.getByText('Copyable').getAttribute('data-selectable')).toBe('')
+  expect(screen.getByText('Locked').getAttribute('data-selectable')).toBe('false')
+  expect(screen.getByText('/etc/hosts').getAttribute('data-selectable')).toBe('')
+  expect(screen.getByText('LABEL').getAttribute('data-selectable')).toBe('false')
 })

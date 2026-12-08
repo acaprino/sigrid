@@ -492,8 +492,12 @@ For an app that runs in its own window (Tauri, or any host without a browser aro
 it behave as a program. They are Imago's techniques; on a page in a browser tab leave them off.
 
 - `AppShell desktop`: overlays open under the title bar (so the window can still be moved, minimized and closed while a
-  dialog is open) and links keep the arrow cursor. Chrome is unselectable across every `AppShell`, while the content,
-  the inspector's body, prose, markdown, fields and `data-selectable` stay selectable.
+  dialog is open) and the shell keeps native-like selection — non-selectable by default with the arrow cursor, while
+  fields, editors (`RichTextField`, `CodeView`), `Prose`, `MarkdownBlocks`, `Message`, `Transcript`, `Dictation`,
+  `Reasoning` and explicit opt-ins (`Text selectable`, `Text mono`, `Column selectable`, `DescriptionList` items with
+  `code`/`selectable`, `data-selectable`) stay selectable (`selectable={false}` / `data-selectable="false"` opts out
+  explicitly). On the web (without `desktop` or `data-native-host`), `app-shell-content` and `inspector-body` stay
+  selectable like a web page while chrome and interactive controls stay non-selectable.
 - `useDesktopGuard()`: the browser's own keys (reload, print, find, the developer tools), its right-press menu outside
   fields, the mouse's back and forward buttons and the dragging of pictures and links do nothing. Name a terminal or
   an editor in `ownKeysIn` and it keeps its keys.

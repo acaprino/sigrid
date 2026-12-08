@@ -849,7 +849,7 @@
   [role="treeitem"] {
     -webkit-touch-callout: none;
   }
-  :is([data-slot="prose"], [data-slot="markdown"]) a {
+  :is([data-slot="prose"], [data-slot="markdown"], [data-slot="message-body"]) a {
     -webkit-touch-callout: default;
   }
   /* A `border` without a color (sheets, windows, menus and shadcn popovers) takes the divider, not `currentColor` as
@@ -891,19 +891,42 @@
   strong {
     font-weight: var(--font-weight-semibold);
   }
-  /* Content, not interface: the frame's chrome stays unselectable with the arrow cursor (including nested frames),
-     while the content area, the inspector's body, prose, markdown, fields and `data-selectable` stay selectable.
-     Interactive controls stay unselectable chrome inside those regions, and Tailwind utilities still override base. */
+  /* Selection & cursor:
+     - Chrome is not selectable and keeps the arrow cursor on `body` and every `AppShell` (including nested frames).
+     - On the web (not `AppShell desktop` and not `html[data-native-host]`), the work area (`app-shell-content`) and
+       `inspector-body` stay selectable like a web app.
+     - In a native desktop or mobile host (`AppShell desktop` or `html[data-native-host]`), the shell stays native-like
+       (`user-select: none`), keeping selection only on text-bearing components (fields, editors, prose, markdown,
+       messages, transcripts, dictation, reasoning) and explicit opt-ins (`data-selectable`, e.g. `Text selectable`,
+       `Text mono`, `Column selectable`, `DescriptionList` with `code`/`selectable`). `data-selectable="false"` opts
+       out explicitly even on the web or inside a selectable container.
+     - Kept inside `@layer base` so Tailwind utilities (`select-none`, `select-text`, `cursor-*`) still override cleanly. */
   [data-slot="app-shell"] {
     -webkit-user-select: none;
     user-select: none;
     cursor: default;
   }
   [data-slot="app-shell-content"],
-  [data-slot="inspector-body"],
+  [data-slot="inspector-body"] {
+    -webkit-user-select: text;
+    user-select: text;
+    cursor: auto;
+  }
+  :root[data-native-host] :is([data-slot="app-shell-content"], [data-slot="inspector-body"]),
+  [data-slot="app-shell"][data-desktop] :is([data-slot="app-shell-content"], [data-slot="inspector-body"]) {
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: default;
+  }
   [data-slot="prose"],
   [data-slot="markdown"],
-  [data-selectable] {
+  [data-slot="message-body"],
+  [data-slot="transcript-text"],
+  [data-slot="dictation-text"],
+  [data-slot="reasoning-text"],
+  [data-slot="rich-text-content"],
+  [data-slot="code-view"] .cm-content,
+  [data-selectable]:not([data-selectable="false"]) {
     -webkit-user-select: text;
     user-select: text;
     cursor: auto;
@@ -918,7 +941,24 @@
   :is(input:is([type="checkbox"], [type="radio"], [type="file"], [type="button"], [type="submit"], [type="range"], [type="color"])) {
     cursor: default;
   }
-  :is(button, [role="button"], [role="option"], [role="menuitem"], [role="tab"], [role="treeitem"], select):not([data-selectable]) {
+  :is(
+    button,
+    [role="button"],
+    [role="option"],
+    [role="menuitem"],
+    [role="tab"],
+    [role="treeitem"],
+    [role="checkbox"],
+    [role="radio"],
+    [role="switch"],
+    label:is([data-scope="checkbox"], [data-scope="switch"], [data-scope="radio-group"][data-part="item"]),
+    select
+  ):not([data-selectable]:not([data-selectable="false"])) {
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: default;
+  }
+  [data-selectable="false"] {
     -webkit-user-select: none;
     user-select: none;
     cursor: default;
