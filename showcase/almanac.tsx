@@ -180,7 +180,7 @@ export function Almanac({ device, host, animated, density, look }: AppProps) {
               <Heading level={2} size="small" icon={<Icon name={section.icon} />}>{section.name}</Heading>
               <Text as="p" variant="note">{section.about}</Text>
             </Column>
-            <ItemList aria-label={section.name} animated={animated}>
+            <ItemList flush aria-label={section.name} animated={animated}>
               {PAGES.filter((item) => item.section === section.id).map((item) => (
                 <ItemRow key={item.id} title={item.title} meta={`${item.minutes} min`} onClick={() => open(item.id)} />
               ))}
@@ -211,7 +211,7 @@ export function Almanac({ device, host, animated, density, look }: AppProps) {
           {linked.length > 0 ? (
             <Column gap="xs">
               <Heading level={2} size="label">In this section</Heading>
-              <ItemList aria-label="In this section" animated={animated}>
+              <ItemList flush aria-label="In this section" animated={animated}>
                 {linked.map((item) => <ItemRow key={item.id} title={item.title} onClick={() => open(item.id)} />)}
               </ItemList>
             </Column>

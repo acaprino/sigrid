@@ -497,14 +497,17 @@ function ToolbarBrand({ name, mark, page, className }: ToolbarBrandProps) {
       <span data-slot="toolbar-brand-name" {...drag} className={cn("truncate text-sm font-semibold text-ink", path.length > 0 ? NARROW_GONE : "@max-3xs/toolbar:hidden")}>
         {name}
       </span>
-      {path.map((place, i) => (
-        <React.Fragment key={`${i}-${place}`}>
-          <ChevronRight aria-hidden="true" {...drag} className={cn("size-3.5 shrink-0 text-ink-mute", i === 0 && NARROW_GONE)} />
-          <span data-slot="toolbar-brand-page" aria-current={i === path.length - 1 ? "page" : undefined} {...drag} className={cn("truncate text-sm", i === path.length - 1 ? "font-medium text-ink" : "text-ink-mute")}>
-            {place}
-          </span>
-        </React.Fragment>
-      ))}
+      {path.map((place, i) => {
+        const last = i === path.length - 1
+        return (
+          <React.Fragment key={`${i}-${place}`}>
+            <ChevronRight aria-hidden="true" {...drag} className={cn("size-3.5 shrink-0 text-ink-mute", NARROW_GONE)} />
+            <span data-slot="toolbar-brand-page" aria-current={last ? "page" : undefined} {...drag} className={cn("truncate text-sm", last ? "font-medium text-ink" : cn("text-ink-mute", NARROW_GONE))}>
+              {place}
+            </span>
+          </React.Fragment>
+        )
+      })}
     </span>
   )
 }

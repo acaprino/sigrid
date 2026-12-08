@@ -7,11 +7,11 @@ import {
   Card,
   Cluster,
   Column,
+  Count,
   Grid,
   Heading,
   Icon,
   Separator,
-  Split,
   Text,
   ToggleGroup,
   ToggleGroupItem,
@@ -107,7 +107,7 @@ export function Overview({
       : 'Start guided tour'
 
   return (
-    <div className="py-10">
+    <div className="py-8">
       <Column gap="2xl">
         {/* One clear protagonist and ONE solid primary action (R3). */}
         <header className="flex max-w-2xl flex-col gap-5">
@@ -152,7 +152,7 @@ export function Overview({
 
         {/* Three focused starting tracks — each whole card opens one track, zero sidebar pill clutter. */}
         <Column as="section" aria-labelledby="overview-tracks-title" gap="md">
-          <Heading level={2} size="small" id="overview-tracks-title">
+          <Heading level={2} size="label" id="overview-tracks-title">
             Choose a guided track
           </Heading>
           <Grid min="sm" gap="md">
@@ -234,10 +234,10 @@ export function CatalogGroups({
     <Column gap="2xl">
       {groups.map(({ label, icon, items }) => (
         <Column as="section" key={label} aria-label={label} gap="md">
-          <Split>
+          <Cluster gap="sm" align="center">
             <Heading level={view === 'layouts' ? 3 : 2} size="card" icon={<Icon name={icon} />}>{label}</Heading>
-            <Text variant="note">{items.length}</Text>
-          </Split>
+            <Count value={items.length} />
+          </Cluster>
           <Grid as="ul" min="md" stretch={false} gap="lg" aria-label={label}>
             {items.map(({ id, title, description }) => (
               <PreviewCard

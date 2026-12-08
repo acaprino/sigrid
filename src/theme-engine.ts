@@ -537,8 +537,8 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT, harmo
       ink: { ...ink, L: light ? Math.min(ink.L, 0.22) : ink.L }, inkSoft: { ...ink, L: light ? 0.355 : Math.min(ink.L - 0.11, 0.83) }, inkMute: isAccentColor(s.mute) ? fromHex(s.mute.toLowerCase()) : { ...ink, L: light ? 0.515 : 0.69 },
       accent, accentStrong: light ? ok(0.39, accent.C, accent.h) : ok(0.92, Math.min(accent.C * 0.4, 0.06), accent.h),
       fill, onFill: labelOn(fill, light ? ok(1, 0, 0) : ok(0.99, 0.008, fill.h)),
-      accentSoft: ok(light ? paper.L - 0.035 : paper.L + 0.08, tint(0.04), surfSoftH),
-      selected: ok(light ? Math.min(paper.L - 0.048, side.L - 0.032) : paper.L + 0.075, light ? Math.min(tint(0.036), 0.055) : Math.min(Math.max(selC * 0.28, tint(0.024)), 0.055), selH),
+      accentSoft: ok(light ? paper.L - 0.035 : paper.L + 0.08, tint(0.032), surfSoftH),
+      selected: ok(light ? Math.min(paper.L - 0.045, side.L - 0.028) : paper.L + 0.075, light ? Math.min(tint(0.022), 0.028) : Math.min(Math.max(selC * 0.28, tint(0.024)), 0.055), selH),
       selectedInk: light ? ok(0.39, selC, selH) : ok(0.94, selC * 0.25, selH),
       sidebar: column ? darkColumn : full ? solidSidebar : side,
       barInk: column ? ok(0.87, 0.006, paper.h) : light ? ok(0.95, 0.008, barHue) : { ...ink, L: 0.9 },
@@ -580,8 +580,8 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT, harmo
       line: g(bright ? 0.908 : 0.875), input: g(0.815),
       ink: g(0.175, 1.5), inkSoft: g(0.355, 1.5), inkMute: g(0.515, 1.2),
       // The accent as text is step 11 of the palette; step 12 is the stronger text step, taken where 11 falls short.
-      accent, accentStrong: mono ? ok(0.2, 0, 0) : ok(0.39, ac, ah), fill: plain ?? accent, onFill: plain ? labelOn(plain, ok(1, 0, 0)) : ok(1, 0, 0), accentSoft: ok(bright ? 0.953 : 0.92, mono ? 0 : tint(strong ? 0.045 : 0.032), softH),
-      selected: mono ? ok(bright ? 0.932 : 0.89, 0, 0) : ok(bright ? 0.938 : 0.908, Math.min(tint(strong ? 0.044 : 0.034), 0.06), sh), selectedInk: mono ? ok(0.2, 0, 0) : ok(0.39, sc, sh),
+      accent, accentStrong: mono ? ok(0.2, 0, 0) : ok(0.39, ac, ah), fill: plain ?? accent, onFill: plain ? labelOn(plain, ok(1, 0, 0)) : ok(1, 0, 0), accentSoft: ok(bright ? 0.953 : 0.92, mono ? 0 : tint(strong ? 0.034 : 0.024), softH),
+      selected: mono ? ok(bright ? 0.935 : 0.895, 0, 0) : ok(bright ? 0.942 : 0.912, Math.min(tint(strong ? 0.026 : 0.02), 0.032), sh), selectedInk: mono ? ok(0.2, 0, 0) : ok(0.39, sc, sh),
       // The solid sidebar is dark enough for the user's colors to hold 3:1 on it and on the light page at once.
       // The sidebar is one of the theme's grays, gently tinted: no tone moves it.
       sidebar: column ? bar(0.205, 0.008) : full ? ok(0.215, Math.max(t.chroma * 2.4, 0.018), mono ? t.hue : ah) : bright ? ok(0.965, Math.min(t.chroma * 0.75, 0.009), t.hue) : belowPage(g(0.932, 1.1)),

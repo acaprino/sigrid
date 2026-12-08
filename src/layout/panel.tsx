@@ -53,7 +53,7 @@ function Panel({ title, subtitle, actions, tools, footer, level = 2, className, 
       {tools ? (
         // Under the tools of the header, 8px as between two controls of a row: a control as tall as the header's row
         // (every one at compact density, where the row is a control tall) would touch the tools under it.
-        <div data-slot="panel-tools" className={cn("flex shrink-0 flex-wrap items-center gap-2 px-4 pb-2", actions ? "pt-2" : null)}>
+        <div data-slot="panel-tools" className={cn("flex shrink-0 flex-wrap items-center gap-2 px-4 pb-2 [&>[data-slot=search-field]]:w-auto [&>[data-slot=search-field]]:min-w-44 [&>[data-slot=search-field]]:flex-1", actions ? "pt-2" : null)}>
           {tools}
         </div>
       ) : null}

@@ -474,17 +474,15 @@ export function ShowcaseShell({
       return merged
     })
   }, [view, demo, activeLesson, activeFlow, activePrototype, chapter.label, chapter.icon])
-  const breadcrumb = demo
-    ? `${chapter.label} · ${demo.title}`
+  const breadcrumb: readonly string[] | undefined = demo
+    ? [chapter.label, demo.title]
     : activeLesson
-      ? `Guided tour · ${activeLesson.shortLabel}`
+      ? ['Guided tour', activeLesson.shortLabel]
       : activeFlow
-        ? `${chapter.label} · ${activeFlow.shortLabel}`
+        ? [chapter.label, activeFlow.shortLabel]
         : activePrototype
-          ? `${chapter.label} · ${activePrototype.name}`
-          : view === 'overview'
-            ? undefined
-            : chapter.label
+          ? [chapter.label, activePrototype.name]
+          : undefined
 
   const activeColor = React.useMemo(
     () => (yours ? color : (themeVariables({ theme: themeById(theme), scheme })['--color-primary'] ?? color)),
@@ -797,6 +795,7 @@ export function ShowcaseShell({
           onOpenEditor={openEditor}
         />
         <AppShell
+          frame="sheet"
           className="text-ink"
           contentLabel={demo?.title ?? activeLesson?.title ?? activeFlow?.title ?? chapter.label}
           steps={{ rail: APP_SHELL_STEPS.sidebar }}
@@ -926,7 +925,7 @@ export function ShowcaseShell({
         >
           {/* Standalone gallery samples follow their own frames, not the outer showcase shell. */}
           <AppShellContext.Provider value={undefined}>
-            <div id="showcase-content" className="@container/showcase relative mx-auto w-full max-w-6xl px-4 pb-16 @2xl/showcase:px-6">
+            <div id="showcase-content" className="@container/showcase relative mx-auto w-full max-w-6xl px-4 pb-16 @2xl/showcase:px-8">
               <ViewBoundary resetKey={`${view}:${id}`}>
                 <div key={view} data-reveal={revision > 0 && animated ? 'page' : undefined}>
                   {content}

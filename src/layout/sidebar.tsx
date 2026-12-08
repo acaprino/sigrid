@@ -146,7 +146,7 @@ export function SidebarNav({ "aria-label": label, rail, query, animated, navSlot
       // not a row drawn in half. That fade already says the list goes on, so the list draws no scrollbar of its own (a
       // bar beside the rows is noise in the app's chrome): the wheel, a finger, the keys and focus still scroll it.
       data-scroll-shade=""
-      className="relative flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain [scrollbar-width:none]"
+      className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain [scrollbar-width:none]"
       onClick={(e) => {
         if (!onItemSelect || e.defaultPrevented || !(e.target instanceof Element)) return
         const item = e.target.closest('[data-slot="nav-item"]')
@@ -246,8 +246,8 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
         className={cn(
           // The one button of the sidebar, the frame's top row's too (src/internal/frame.ts).
           SIDEBAR_TOGGLE,
-          // At the foot it is a line of the column: in its middle on the rail, at its end otherwise. At the head the row places it.
-          place === "foot" ? (rail ? "self-center" : "self-end") : null,
+          // On the rail it sits centered in its column; in the expanded bar `sidebar-bottom` places it beside the footer.
+          place === "foot" && rail ? "self-center" : null,
         )}
       >
         {rail ? <Icon name="sidebarOpen" className="size-4" /> : <Icon name="sidebarClose" className="size-4" />}
@@ -312,17 +312,34 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
       >
         {children}
       </SidebarNav>
-      {footer ? (
-        // On the rail the foot keeps the account alone, as its avatar: every other part of it is hidden, and the foot
-        // with it when there is no account. A `SidebarRow` there draws nothing by itself (`SidebarEdgeContext`).
+      {footer || (place === "foot" && toggle) ? (
         <div
-          data-slot="sidebar-footer"
-          className={cn("shrink-0", rail && "hidden flex-col has-[>[data-slot=sidebar-account]]:flex [&>:not([data-slot=sidebar-account])]:hidden")}
+          data-slot="sidebar-bottom"
+          className={cn(
+            "flex shrink-0 gap-1",
+            rail
+              ? "flex-col items-center"
+              : footer
+                ? "items-center has-[[data-slot=sidebar-account]]:flex-col has-[[data-slot=sidebar-account]]:items-stretch has-[[data-slot=sidebar-account]]:[&>[data-slot=sidebar-collapse]]:self-end"
+                : "justify-end",
+          )}
         >
-          <SidebarEdgeContext.Provider value={rail}>{footer}</SidebarEdgeContext.Provider>
+          {footer ? (
+            // On the rail the foot keeps the account alone, as its avatar: every other part of it is hidden, and the foot
+            // with it when there is no account. A `SidebarRow` there draws nothing by itself (`SidebarEdgeContext`).
+            <div
+              data-slot="sidebar-footer"
+              className={cn(
+                "min-w-0 flex-1",
+                rail && "hidden flex-col has-[>[data-slot=sidebar-account]]:flex [&>:not([data-slot=sidebar-account])]:hidden",
+              )}
+            >
+              <SidebarEdgeContext.Provider value={rail}>{footer}</SidebarEdgeContext.Provider>
+            </div>
+          ) : null}
+          {place === "foot" ? toggle : null}
         </div>
       ) : null}
-      {place === "foot" ? toggle : null}
     </div>
   )
   if (narrow) {

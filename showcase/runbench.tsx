@@ -52,7 +52,8 @@ const INITIAL_SESSIONS: readonly Session[] = [
       '\x1b[32m7 tests passed\x1b[0m',
       '',
       '\x1b[33mPaused for input\x1b[0m',
-      'Should this policy retry rate limits as well as timeouts?',
+      'Should this policy retry rate limits',
+      'as well as timeouts?',
     ],
   },
   {

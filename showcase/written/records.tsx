@@ -120,7 +120,7 @@ export function App() {
       />
       <Column gap="sm">
         <Heading size="small">On this record</Heading>
-        <ItemList aria-label={`The tracks of ${playing.title}`}>
+        <ItemList flush aria-label={`The tracks of ${playing.title}`}>
           {playing.tracks.map(([title, duration], index) => (
             <ItemRow key={title} title={title} meta={clock(duration)} current={index === track} onClick={() => { start(index); setRunning(true) }} />
           ))}
@@ -157,7 +157,7 @@ export function App() {
           </Split>
         }
       />
-      <ItemList aria-label="Records">{sorted.map((disc) => row(disc, String(disc.year)))}</ItemList>
+      <ItemList flush aria-label="Records">{sorted.map((disc) => row(disc, String(disc.year)))}</ItemList>
     </Column>
   )
 
@@ -167,7 +167,7 @@ export function App() {
       <Metric size="lg" variant="plain" label="Listened this week" value="6 h 12 min" delta={{ value: '+18%', direction: 'up', tone: 'neutral' }} caption="against last week" sparkline={[38, 52, 20, 61, 44, 85, 72]} />
       <Column gap="sm">
         <Heading size="small" level={2}>Most played</Heading>
-        <ItemList aria-label="Most played this week">{RECORDS.slice(0, 5).map((disc) => row(disc, `${disc.plays} plays`))}</ItemList>
+        <ItemList flush aria-label="Most played this week">{RECORDS.slice(0, 5).map((disc) => row(disc, `${disc.plays} plays`))}</ItemList>
       </Column>
     </Column>
   )

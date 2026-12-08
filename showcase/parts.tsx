@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { usePhone } from '../src/index'
 import {
-  Button, Card, Cluster, Column, Heading, Icon, ScrollArea, Sheet, SheetContent,
+  Button, Cluster, Column, Heading, Icon, ScrollArea, Sheet, SheetContent,
   SheetHeader, SheetTitle, Text, type IconName,
 } from '../src/primitives'
 import { CopyButton, Disclosure } from '../src/components'
@@ -112,7 +112,7 @@ export function DemoSettingsSection({
       >
         <Icon name={icon} />
         <span>{title}</span>
-        {summary ? <span className="text-2xs text-ink-mute">· {summary}</span> : null}
+        {summary && !phone ? <span className="text-2xs text-ink-mute">· {summary}</span> : null}
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side={phone ? 'bottom' : 'right'} width="md">
@@ -142,7 +142,7 @@ export function Page({
 }) {
   return (
     <div data-showcase-page={title.toLowerCase()}>
-      <header className="flex flex-wrap items-end justify-between gap-4 py-7">
+      <header className="flex flex-wrap items-end justify-between gap-4 pt-6 pb-5">
         <div className="min-w-0 flex-1">
           <Column gap="xs">
             <Heading id="showcase-title" tabIndex={-1} size="page">{title}</Heading>
@@ -191,6 +191,7 @@ export function Section({
   collapsible?: boolean
   children?: React.ReactNode
 }) {
+  const phone = usePhone()
   const detail = React.useContext(SectionTools)
   const isDetail = detail?.id === id
   const noteBody = typeof note === 'string' ? coded(note) : note
@@ -207,14 +208,14 @@ export function Section({
   return (
     <>
       {isDetail ? (
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-6">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-4">
           <Cluster gap="sm" align="center" wrap>
             <nav aria-label="Chapter" className="shrink-0">{detail.chapter}</nav>
             {detail.switcher}
           </Cluster>
           <div className="flex flex-wrap items-center gap-1.5">
             {detail.content}
-            <CopyButton size="sm" label="Copy link" value={detail.href} showLabel />
+            <CopyButton size="sm" label="Copy link" value={detail.href} showLabel={!phone} />
           </div>
         </div>
       ) : null}
@@ -224,7 +225,7 @@ export function Section({
         data-primary-free=""
         data-icon={icon}
         aria-labelledby={`${id}-title`}
-        className={isDetail ? 'min-w-0 space-y-6 pt-4 pb-6' : 'scroll-mt-4 border-t border-line py-10 first:border-t-0 first:pt-2'}
+        className={isDetail ? 'min-w-0 space-y-5 pt-3 pb-6' : 'scroll-mt-4 border-t border-line py-10 first:border-t-0 first:pt-2'}
       >
         <header className={isDetail ? 'space-y-4' : undefined}>
         <Column gap="xs">
@@ -254,18 +255,24 @@ export function Section({
               <Column gap="xl">{example ?? primarySamples}</Column>
             </section>
           ) : (
-            <Card data-showcase-example={id} pad={example ? 'lg' : 'md'} gap="lg">
+            <div
+              data-showcase-example={id}
+              className={cn(
+                'min-w-0 rounded-lg border border-line bg-paper',
+                example ? 'p-5 sm:p-6' : 'p-2 sm:p-3',
+              )}
+            >
               {example ? (
                 <section aria-label="Live preview" data-surface-free="" className="w-full min-w-0">
                   <Column gap="lg">{example}</Column>
                 </section>
               ) : (
                 // Keep inset padding inside the scrollable region so focus indicators never clip.
-                <ScrollArea aria-label="Live preview" data-surface-free="" pad="sm">
+                <ScrollArea aria-label="Live preview" data-surface-free="" pad="md">
                   <Column gap="xl">{primarySamples}</Column>
                 </ScrollArea>
               )}
-            </Card>
+            </div>
           )}
 
           {secondarySamples.length > 0 ? (

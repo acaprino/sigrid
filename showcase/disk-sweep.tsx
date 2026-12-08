@@ -3,7 +3,7 @@ import * as React from 'react'
 import { colorTheme } from '../src/index'
 import { Badge, Button, Checkbox, Cluster, Column, Heading, Icon, Kbd, Progress, Text, TextList, ToggleGroup, ToggleGroupItem, type IconName } from '../src/primitives'
 import { ConfirmDialog, DescriptionList, Empty, ItemGroup, ItemList, ItemRow, Note, SearchField } from '../src/components'
-import { AppShell, DrawerButton, Inspector, NavItem, Panel, Sidebar, SidebarGroup, Toolbar, ToolbarBrand, ToolbarButton, ToolbarSpacer, ToolbarTab, ToolbarTabs } from '../src/layout'
+import { AppShell, DrawerButton, Inspector, NavItem, Panel, Sidebar, SidebarGroup, ToolbarBrand, ToolbarButton, ToolbarSeparator, ToolbarSpacer, ToolbarTab, ToolbarTabs } from '../src/layout'
 import { CommandPalette, CommandsProvider, useCommand, useCommandPalette } from '../src/assemblies'
 import { AppBar, Host, appKeys, type AppProps } from './hosts'
 
@@ -206,25 +206,22 @@ function DiskSweepApp({ animated, density, look }: Pick<AppProps, 'animated' | '
       <AppShell
         desktop
         frame="sheet"
-        defaultSidebarWidth={208}
+        defaultSidebarWidth={224}
         contentLabel={view === 'cleanup' ? 'Cleanup findings' : 'Cleanup history'}
         titleBar={
           <AppBar device="desktop" host="native" label="Disk Sweep">
             <DrawerButton label="Open categories" onOpen={() => setDrawer(true)} animated={animated} />
             <ToolbarBrand name="Disk Sweep" />
+            <ToolbarSeparator />
+            <ToolbarTabs aria-label="Views" value={view} onValueChange={(next) => changeView(next === 'history' ? 'history' : 'cleanup')}>
+              <ToolbarTab value="cleanup" icon={<Icon name="tasks" />}>Cleanup</ToolbarTab>
+              <ToolbarTab value="history" icon={<Icon name="history" />}>History</ToolbarTab>
+            </ToolbarTabs>
             <ToolbarSpacer />
             <ToolbarButton label="Commands" icon={<Icon name="search" />} onClick={() => setPaletteOpen(true)} disabled={review} animated={animated}>
               Commands
             </ToolbarButton>
           </AppBar>
-        }
-        tabs={
-          <Toolbar aria-label="Disk Sweep views">
-            <ToolbarTabs aria-label="Views" value={view} onValueChange={(next) => changeView(next === 'history' ? 'history' : 'cleanup')}>
-              <ToolbarTab value="cleanup" icon={<Icon name="tasks" />}>Cleanup</ToolbarTab>
-              <ToolbarTab value="history" icon={<Icon name="history" />}>History</ToolbarTab>
-            </ToolbarTabs>
-          </Toolbar>
         }
         sidebar={
           <Sidebar aria-label="Cleanup categories" open={drawer} onOpenChange={setDrawer}>
@@ -309,8 +306,8 @@ function DiskSweepApp({ animated, density, look }: Pick<AppProps, 'animated' | '
               {visible.length > 0 ? FINDING_GROUPS.map((group) => {
                 const found = visible.filter((item) => item.level === group.level)
                 return found.length === 0 ? null : (
-                  <ItemGroup key={group.level} title={group.title} level={3} icon={<Icon name={group.icon} />} count={found.length}>
-                    <ItemList aria-label={group.title} animated={animated}>
+                  <ItemGroup key={group.level} title={group.title} level={3} icon={<Icon name={group.icon} />} count={found.length} flush>
+                    <ItemList flush aria-label={group.title} animated={animated}>
                       {found.map((item) => (
                         <ItemRow
                           key={item.id}
@@ -352,8 +349,8 @@ function DiskSweepApp({ animated, density, look }: Pick<AppProps, 'animated' | '
                   <Text variant="soft">Removed {countOf(lastRun.findings.length, 'item')} in the last cleanup.</Text>
                 </Column>
                 {history.map((run, index) => (
-                  <ItemGroup key={run.id} title={index === 0 ? 'Latest cleanup' : 'Cleanup ' + run.id} icon={<Icon name="history" />} count={run.findings.length} level={3} collapsible defaultOpen={index === 0} animated={animated}>
-                    <ItemList aria-label={index === 0 ? 'Latest cleanup' : 'Cleanup ' + run.id}>
+                  <ItemGroup key={run.id} title={index === 0 ? 'Latest cleanup' : 'Cleanup ' + run.id} icon={<Icon name="history" />} count={run.findings.length} level={3} collapsible defaultOpen={index === 0} flush animated={animated}>
+                    <ItemList flush aria-label={index === 0 ? 'Latest cleanup' : 'Cleanup ' + run.id}>
                       {run.findings.map((item) => (
                         <ItemRow key={item.id} plain title={item.name} wrapTitle description={CATEGORIES[item.category].name} meta={sizeOf(item.megabytes)} />
                       ))}

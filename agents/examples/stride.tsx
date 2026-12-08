@@ -144,7 +144,7 @@ function Stride() {
         <Text variant="note">{RUNS.length} runs · {hours(RUNS.reduce((sum, run) => sum + timeOf(run), 0))} on foot</Text>
       </Column>
       <Section title="Recent runs" icon={<Icon name="timeline" />}>
-        <ItemList aria-label="Recent runs">
+        <ItemList flush aria-label="Recent runs">
           {RUNS.map((run) => (
             <ItemRow key={run.id} leading={<Picture src={map(run.route, true)} alt="" size="md" />} title={run.title} description={run.when} meta={`${km(distanceOf(run))} km`} onClick={() => setOpened(run)} />
           ))}

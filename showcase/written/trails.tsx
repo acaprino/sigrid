@@ -171,7 +171,7 @@ export function App() {
     <Column gap="lg" pad="lg" width="page">
       <ByWidth wide={<Heading size="page">Saved</Heading>} />
       {keptWalks.length > 0 ? (
-        <ItemList aria-label="Saved walks">
+        <ItemList flush aria-label="Saved walks">
           {keptWalks.map((walk) => (
             <ItemRow key={walk.id} leading={<Picture src={picture(walk)} alt="" size="md" />} title={walk.name} description={`${walk.place} · ${walk.time}`} meta={`${walk.km} km`} onClick={() => open(walk)} />
           ))}

@@ -100,7 +100,7 @@ export function App() {
 
       {/* The rest of the day: a plain list. The next meal is the one row that asks for attention. */}
       <Section title="Meals" icon={<Icon name="meal" />} end={<Text variant="note">{logged.length} of {MEALS.length} logged</Text>}>
-        <ItemList aria-label="Meals of today">
+        <ItemList flush aria-label="Meals of today">
           {MEALS.map((meal) => (
             <ItemRow
               key={meal.id}
@@ -166,7 +166,7 @@ export function App() {
   const diary = (
     <Column gap="xl" pad="lg" width="page">
       <Metric size="lg" variant="plain" label="Eaten today" value={`${number.format(sum('kcal'))} kcal`} caption={`of ${number.format(TARGET)}`} />
-      <ItemList aria-label="What was eaten today">
+      <ItemList flush aria-label="What was eaten today">
         {logged.map((meal) => <ItemRow key={meal.id} plain title={meal.name} description={meal.dish} meta={`${meal.kcal} kcal`} />)}
       </ItemList>
     </Column>
