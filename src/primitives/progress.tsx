@@ -1,8 +1,9 @@
 // How far a task is: a bar (`Progress`), a ring (`ProgressRing`) or blocks (`ProgressSegments`), one API for the three.
 // Written by hand: Ark's Progress names the bar with its own value («45%») and gives no `aria-valuetext`, and there is no
 // keyboard to inherit. The bar is a slim continuous rail; discrete steps use separate short rails.
-// The colours: the track is the ink at 10%, the range is the accent as progress (R2); done is the
-// success colour and a failure the destructive one, each with a word (DESIGN.md "Status": a colour is never alone).
+// The colours: the track is a soft tint of the active range colour (neutral when indeterminate), the range is the accent
+// as progress (R2); done is the success colour and a failure the destructive one, each with a word (DESIGN.md "Status":
+// a colour is never alone).
 // A failure also has the one look it has everywhere: Sigrid's `error` icon (the circle with an X), inside the ring and
 // before the word of the bar and of the blocks.
 // The range uses the registered progress transition when motion is enabled. Its fill uses the same accent mark
@@ -63,6 +64,7 @@ export type ProgressProps = {
 type Mood = "active" | "indeterminate" | "complete" | "error"
 const FILL: Record<Mood, string> = { active: "bg-accent-mark", indeterminate: "bg-accent-mark", complete: "bg-success", error: "bg-destructive" }
 const STROKE: Record<Mood, string> = { active: "stroke-accent-mark", indeterminate: "stroke-accent-mark", complete: "stroke-success", error: "stroke-destructive" }
+const RING_TRACK: Record<Mood, string> = { active: "stroke-accent-mark/14", indeterminate: "stroke-ink/10", complete: "stroke-success/15", error: "stroke-destructive/15" }
 const TEXT: Record<Mood, string> = { active: "text-ink-soft", indeterminate: "text-ink-soft", complete: "text-success", error: "text-destructive" }
 
 /** What a progress shows: where it is, in what mood, and what it says. */
@@ -92,6 +94,7 @@ function ownColor(color: string | undefined, mood: Mood): { own: boolean; attrs:
 // The accent's tokens, which the part reads from its own colour (`theme.css`): they hold when it is full too.
 const OWN_FILL = "bg-accent-mark"
 const OWN_STROKE = "stroke-accent-mark"
+const OWN_RING_TRACK = "stroke-accent-mark/14"
 
 const TRACK = "bg-ink/10"
 const BAR_HEIGHT = { sm: "h-1", md: "h-1.5" } as const
@@ -139,7 +142,7 @@ function Progress({ size = "md", showValue, inline = false, color, className, ..
 
 export type ProgressRingProps = Omit<ProgressProps, "size"> & {
   /**
-   * `sm` (40px) and `md` (64px) stand beside a name. `lg` (160px) is the one figure a screen is about (docs/mobile.md,
+   * `sm` (40px) and `md` (64px) stand beside a name. `lg` (192px) is the one figure a screen is about (docs/mobile.md,
    * «One thing is the largest»): what it holds is drawn at the display size, in the ink. One on a screen.
    */
   size?: "sm" | "md" | "lg" | undefined
@@ -149,13 +152,21 @@ export type ProgressRingProps = Omit<ProgressProps, "size"> & {
   caption?: string | undefined
 }
 
-// The ring's box, the width of its line (in the 36 units of its drawing: about 4.5px at every size but the large one,
-// whose line is thinner for its size so the figure inside is what is read) and the text it holds.
+// Each ring draws in its own CSS-pixel coordinate space so strokes land crisply with no wasted outer margin, and
+// round caps are inset by half their width so the arc begins flush at 12 o'clock and reflects the exact fraction.
 const RING = {
-  sm: { box: "size-10", stroke: 2.5, text: "text-2xs font-medium" },
-  md: { box: "size-16", stroke: 2.5, text: "text-sm font-medium" },
-  lg: { box: "size-40", stroke: 1.5, text: "text-4xl font-semibold" },
+  sm: { box: "size-10", view: 40, r: 17.5, stroke: 3, text: "text-2xs font-medium", icon: "size-4" },
+  md: { box: "size-16", view: 64, r: 28.5, stroke: 5, text: "text-sm font-semibold", icon: "size-5" },
+  lg: { box: "size-48", view: 192, r: 88, stroke: 12, text: "text-4xl font-semibold", icon: "size-10" },
 } as const
+
+// Quarter calibration ticks (0%, 25%, 50%, 75%) inside the `lg` dial orbit (`r=76`, ticks `r=76..72.5`).
+const LARGE_DIAL_TICKS = [
+  [96, 20, 96, 23.5],
+  [172, 96, 168.5, 96],
+  [96, 172, 96, 168.5],
+  [20, 96, 23.5, 96],
+] as const
 
 /** A ring that fills from the top, clockwise. With the value falling (the time left) it empties: a countdown. */
 function ProgressRing({ size = "md", showValue, children, caption, color, className, ...props }: ProgressRingProps) {
@@ -163,20 +174,51 @@ function ProgressRing({ size = "md", showValue, children, caption, color, classN
   const c = ownColor(color, p.mood)
   const ring = RING[size]
   const large = size === "lg"
+  const center = ring.view / 2
+  const circumference = 2 * Math.PI * ring.r
+  // Shorten partial round-capped arcs by one stroke width and shift start by half a stroke so the outer edges of both
+  // caps align accurately with 0% (12 o'clock) and `fraction`, while 100% closes seamlessly with no seam.
+  const dash = p.fraction <= 0 ? 0 : p.fraction >= 1 ? circumference : Math.max(0.01, p.fraction * circumference - ring.stroke)
+  const trackStroke = p.mood === "indeterminate" ? RING_TRACK.indeterminate : c.own ? OWN_RING_TRACK : RING_TRACK[p.mood]
   const inside =
-    children ?? (p.mood === "complete" ? <CheckIcon aria-hidden="true" className={large ? "size-10" : "size-4"} /> : p.mood === "error" ? <Icon name="error" className={large ? "size-10" : undefined} /> : (showValue || large) && p.mood === "active" ? p.text : null)
+    children ?? (p.mood === "complete" ? <CheckIcon aria-hidden="true" className={ring.icon} /> : p.mood === "error" ? <Icon name="error" className={ring.icon} /> : (showValue || large) && p.mood === "active" ? p.text : null)
   // What a large ring holds is the figure of the screen: it is in the ink, and the mood is the ring's (and the check's, the X's).
   const ink = large && (children != null || p.mood === "active") ? "text-ink" : c.own ? TEXT.active : TEXT[p.mood]
   return (
     <div data-slot="progress-ring" data-size={size} data-state={p.mood} {...c.attrs} className={cn("inline-flex flex-col items-center gap-1.5", className)}>
       <div {...p.aria} aria-label={props["aria-label"]} className={cn("relative flex items-center justify-center", ring.box)}>
-        <svg viewBox="0 0 36 36" aria-hidden="true" className="size-full -rotate-90">
-          <circle data-slot="progress-ring-track" cx="18" cy="18" r="16" fill="none" strokeWidth={ring.stroke} className="stroke-ink/10" />
-          <circle data-slot="progress-ring-range" cx="18" cy="18" r="16" fill="none" strokeWidth={ring.stroke} pathLength={100} strokeDasharray={`${p.fraction * 100} 100`} strokeLinecap={p.fraction > 0 ? "round" : "butt"} className={c.own ? OWN_STROKE : STROKE[p.mood]} />
+        <svg viewBox={`0 0 ${ring.view} ${ring.view}`} aria-hidden="true" className="size-full">
+          <g transform={`rotate(-90 ${center} ${center})`}>
+            <circle data-slot="progress-ring-track" cx={center} cy={center} r={ring.r} fill="none" strokeWidth={ring.stroke} className={trackStroke} />
+            <circle
+              data-slot="progress-ring-range"
+              cx={center}
+              cy={center}
+              r={ring.r}
+              fill="none"
+              strokeWidth={ring.stroke}
+              strokeDasharray={`${dash} ${circumference}`}
+              strokeDashoffset={-ring.stroke / 2}
+              strokeLinecap={p.fraction > 0 ? "round" : "butt"}
+              className={c.own ? OWN_STROKE : STROKE[p.mood]}
+            />
+          </g>
+          {large ? (
+            <g data-slot="progress-ring-dial" fill="none">
+              <circle cx={center} cy={center} r={76} strokeWidth={1} className="stroke-ink/8" />
+              {LARGE_DIAL_TICKS.map(([x1, y1, x2, y2], i) => (
+                <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} strokeWidth={1.25} strokeLinecap="round" className="stroke-ink/18" />
+              ))}
+            </g>
+          ) : null}
         </svg>
-        <span aria-hidden="true" className={cn("absolute flex max-w-full flex-col items-center font-numeric", ring.text, ink, large && "px-4 text-center")}>
-          {inside}
-          {large && caption ? <span data-slot="progress-ring-caption" className="font-sans font-stretch-normal text-xs leading-4 font-normal tracking-normal text-ink-mute">{caption}</span> : null}
+        <span aria-hidden="true" className={cn("absolute flex max-w-full flex-col items-center font-numeric", ink, large && "gap-1.5 px-6 text-center")}>
+          {inside != null ? <span data-slot="progress-ring-value" className={cn("leading-none", ring.text)}>{inside}</span> : null}
+          {large && caption ? (
+            <span data-slot="progress-ring-caption" className="max-w-32 font-sans font-stretch-normal text-2xs leading-4 font-medium tracking-normal text-balance text-ink-mute">
+              {caption}
+            </span>
+          ) : null}
         </span>
       </div>
       {p.mood !== "active" ? <Text mood={p.mood} own={c.own}>{p.text}</Text> : null}

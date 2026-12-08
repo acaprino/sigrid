@@ -115,7 +115,7 @@ Measured on a phone 390px wide, at normal density (the showcase, in the browser'
 | A row of two lines | 56px (16px title, 14px line under it) |
 | A button, a field, a segment | 44px; the text of a field is 16px |
 | Status strip (`footer`) | 44px |
-| The protagonist (`ProgressRing size="lg"`, `Metric size="lg"`) | A 40px figure; the ring is 160px across |
+| The protagonist (`ProgressRing size="lg"`, `Metric size="lg"`) | A 40px figure; the ring is 192px across |
 
 The least width the layouts are made for is 320px (`DESIGN.md`, `x-zsd.layout.viewport-min`).
 

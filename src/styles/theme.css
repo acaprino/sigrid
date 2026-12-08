@@ -394,9 +394,10 @@
   }
   /* A card with a head (the card of a feed) does not take the step: what is in it is glanced at among other cards,
      and the page the card opens is where it is read. Its text keeps the sizes of a pointer, whatever is around it.
-     So does a strip of days: seven names and seven figures share the width of a phone. */
+     So do a strip of days and a progress ring: their fixed geometry holds compact readouts. */
   [data-slot="card"][data-head],
-  [data-slot="day-strip"] {
+  [data-slot="day-strip"],
+  [data-slot="progress-ring"] {
     --text-sm: 0.875rem;
     --text-sm--line-height: calc(1.25 / 0.875);
     --text-xs: 0.8125rem;
@@ -434,9 +435,10 @@
     --glyph-size: 1.25rem;
   }
   /* These keep their glyph: the views at the foot are 20px already (toolbar.tsx), the mark of a step sits in a dot
-     of 24px, and the buttons of a window are the system's size. */
+     of 24px, a progress ring holds its own icon inside fixed circle geometry, and the buttons of a window are the system's size. */
   [data-slot="toolbar-tab"][data-layout="stacked"],
   [data-slot="step-dot"],
+  [data-slot="progress-ring"],
   [data-slot="window-controls"] {
     --glyph-step: 1;
   }
@@ -2615,7 +2617,8 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     forced-color-adjust: none;
     background: Highlight;
   }
-  [data-slot="progress-ring-track"] {
+  [data-slot="progress-ring-track"],
+  [data-slot="progress-ring-dial"] :is(circle, line) {
     stroke: GrayText;
   }
   [data-slot="progress-ring-range"] {

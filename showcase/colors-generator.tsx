@@ -498,7 +498,6 @@ export function ThemesAndColors({
   density,
   glass,
   animated,
-  shareUrl,
   initialTab = 'themes',
   onTheme,
   onColor,
@@ -690,7 +689,15 @@ export function ThemesAndColors({
       out.push({ key, label, role, hex: low })
     }
 
-    push('primary', presetMeta ? presetMeta.label : 'Primary', 'Primary fill', currentVars['--color-primary'])
+    const companionIsGround = Boolean(
+      presetMeta?.companion && presetMeta.ground && presetMeta.companion.hex.toLowerCase() === presetMeta.ground.toLowerCase(),
+    )
+    const companionIsRail = Boolean(presetMeta?.companion && !companionIsGround)
+    const primaryLabel = presetMeta
+      ? (presetMeta.companion?.label === presetMeta.label ? 'Primary' : presetMeta.label)
+      : 'Primary'
+
+    push('primary', primaryLabel, 'Primary fill', currentVars['--color-primary'])
     if (spot !== null) {
       push('spot', 'Spot', isAccentColor(spot) ? 'Custom spot' : `Spot · ${HARMONY_SHORT[harmony]}`, currentVars['--color-spot'])
     }
@@ -699,11 +706,15 @@ export function ThemesAndColors({
       push(`harmony-${i}`, `Harmony ${i}`, `${HARMONY_SHORT[harmony]} slot ${i}`, currentVars[`--color-harmony-${i}`])
     }
     if (presetMeta?.companion) {
-      push('companion', presetMeta.companion.label, 'Paired base', presetMeta.companion.hex)
+      push('companion', presetMeta.companion.label, companionIsGround ? 'Paired ground' : 'Paired base', presetMeta.companion.hex)
     }
-    push('sidebar', 'Sidebar', `${SIDEBAR_LABELS[effectiveSidebar]} rail`, currentVars['--color-sidebar-paper'])
-    push('paper', 'Surface', effectiveGround ? 'Tinted ground' : 'Neutral ground', currentVars['--color-paper'])
-    return out
+    if (!companionIsRail) {
+      push('sidebar', 'Sidebar', `${SIDEBAR_LABELS[effectiveSidebar]} rail`, currentVars['--color-sidebar-paper'])
+    }
+    if (!companionIsGround) {
+      push('paper', 'Surface', effectiveGround ? 'Tinted ground' : 'Neutral ground', currentVars['--color-paper'])
+    }
+    return out.slice(0, 6)
   }, [currentVars, presetMeta, spot, harmony, effectiveSidebar, effectiveGround])
 
   const harmonyDots = React.useMemo(() => {
@@ -849,19 +860,9 @@ export function ThemesAndColors({
               </TabsTrigger>
             </TabsList>
 
-            <Cluster gap="sm" wrap>
-              <Switch checked={glass} onCheckedChange={onGlass} animated={animated}>
-                Glass
-              </Switch>
-              <CopyButton
-                variant="outline"
-                size="sm"
-                showLabel
-                label="Copy URL"
-                value={shareUrl}
-                animated={animated}
-              />
-            </Cluster>
+            <Switch checked={glass} onCheckedChange={onGlass} animated={animated}>
+              Glass
+            </Switch>
           </Cluster>
         </div>
 
@@ -963,10 +964,6 @@ export function ThemesAndColors({
                 harmony={galleryHarmony}
                 material={material}
                 onTheme={selectPreset}
-                custom={{
-                  label: 'Custom · Color generator',
-                  onChoose: () => setTab('generator'),
-                }}
               />
             </Column>
 

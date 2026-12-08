@@ -82,7 +82,7 @@ const IconTile = memo(function IconTile({
         data-selected={selected ? '' : undefined}
         onClick={() => onPick(entry)}
         className={cn(
-          'group relative flex min-h-22 w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border bg-raised px-2 py-3 text-center transition-colors outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+          'group relative flex min-h-22 w-full min-w-0 cursor-pointer scroll-mt-36 flex-col items-center justify-center gap-2 rounded-lg border bg-raised px-2 py-3 text-center transition-colors outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
           feedback === 'failed'
             ? 'border-destructive ring-1 ring-destructive'
             : selected || feedback === 'copied'
@@ -142,8 +142,26 @@ export default function IconNavigator() {
   const [feedback, setFeedback] = useState<{ key: string; state: 'copied' | 'failed' } | null>(null)
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const sentinelRef = useRef<HTMLDivElement>(null)
+  const toolbarRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => () => clearTimeout(feedbackTimer.current), [])
+
+  useEffect(() => {
+    const toolbar = toolbarRef.current
+    const scroller = findScrollParent(toolbar)
+    if (!toolbar || !(scroller instanceof HTMLElement)) return
+    const prev = scroller.style.scrollPaddingTop
+    const sync = () => {
+      scroller.style.scrollPaddingTop = `${toolbar.offsetHeight + 12}px`
+    }
+    sync()
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(sync) : null
+    observer?.observe(toolbar)
+    return () => {
+      observer?.disconnect()
+      scroller.style.scrollPaddingTop = prev
+    }
+  }, [packId])
 
   const selectedPack = PACKS[packId] ?? PACKS.dreamdiver!
   const trimmedQuery = query.trim()
@@ -316,6 +334,7 @@ export default function IconNavigator() {
   return (
     <div className="flex min-w-0 flex-col gap-5">
       <div
+        ref={toolbarRef}
         data-icon-toolbar=""
         className="sticky top-0 z-10 flex flex-col gap-2.5 border-b border-(--line-subtle) bg-paper pt-1 pb-3"
       >
@@ -394,7 +413,7 @@ export default function IconNavigator() {
         {ordered.length > 0 ? (
           <section aria-label="Icon results" data-icon-results="" className="flex min-w-0 flex-col gap-6">
             {sections.map((section) => (
-              <div key={section.id} className="flex min-w-0 flex-col gap-2.5">
+              <div key={section.id} className="flex min-w-0 scroll-mt-36 flex-col gap-2.5">
                 {groupByArea || category !== 'all' ? (
                   <div className="flex items-center gap-2">
                     <h2 className="text-sm font-medium text-ink">{section.title}</h2>

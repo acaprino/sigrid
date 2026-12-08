@@ -17,7 +17,7 @@ import { Select as SelectPrimitive, createListCollection } from "@ark-ui/react/s
 import { ChevronDown } from "../internal/chrome-glyphs"
 import { Icon } from "../icons"
 import { cn } from "../lib/utils"
-import { GROUP_LABEL, LIST_CARD, LIST_ROW, PHONE_SHEET_POSITIONER, PHONE_SHEET_SURFACE, ROW_HIGHLIGHTED } from "../lib/rows"
+import { GROUP_LABEL, LIST_CARD, LIST_ROW, PHONE_SHEET_POSITIONER, PHONE_SHEET_SURFACE } from "../lib/rows"
 import { FOCUS_FIELD } from "../lib/focus"
 import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF_NOW, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET, type FieldVariant } from "../lib/field"
 import { resolveFieldVariant, useFieldRow } from "../internal/field-group"
@@ -86,10 +86,10 @@ export type SelectProps<O extends SelectOption = SelectOption> = {
 
 /** The row of every list (`LIST_ROW`), with room at its end for the check of the chosen one. */
 const ITEM_CLASS = cn(LIST_ROW, "pe-8 max-md:pointer-coarse:text-base")
-const CARD_ITEM_CLASS = cn(
-  "group relative flex min-w-0 cursor-default flex-col overflow-hidden rounded-md border border-line bg-popover text-start text-sm text-ink select-none outline-hidden transition-[background-color,border-color] duration-(--motion-t-hover) ease-(--motion-ease-hover) active:bg-selected active:text-selected-ink data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-ring data-[state=checked]:border-accent-mark data-[state=checked]:bg-selected data-[state=checked]:text-selected-ink data-[disabled]:pointer-events-none data-[disabled]:opacity-50 pointer-coarse:min-h-11",
-  ROW_HIGHLIGHTED,
-)
+const CARD_ITEM_CLASS =
+  "group relative flex min-w-0 cursor-default flex-col overflow-hidden rounded-md border border-line bg-popover text-start text-sm text-ink select-none outline-hidden transition-[border-color] duration-(--motion-t-hover) ease-(--motion-ease-hover) data-highlighted:border-ring data-highlighted:outline-solid data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-ring data-[state=checked]:border-accent-mark data-[disabled]:pointer-events-none data-[disabled]:opacity-50 pointer-coarse:min-h-11"
+const CARD_GRID_ONE = "grid grid-cols-1 gap-1.5"
+const CARD_GRID_TWO = "grid grid-cols-1 @xs:grid-cols-2 gap-1.5"
 
 const POSITIONING = { placement: "bottom-start", gutter: 4, overflowPadding: 8 } as const
 
@@ -111,17 +111,20 @@ function OptionItem<O extends SelectOption>({
           data-surface-free=""
           aria-hidden="true"
           inert
-          className="flex min-h-16 w-full min-w-0 items-center justify-center overflow-hidden border-b border-line p-2"
+          className="flex min-h-16 w-full min-w-0 items-center justify-center overflow-hidden border-b border-line bg-paper p-1.5"
         >
           {renderPreview(o)}
         </div>
-        <div className="flex min-w-0 items-start gap-1.5 px-2.5 py-2">
+        <div className="flex min-w-0 flex-1 items-start gap-1.5 px-2.5 py-2 transition-colors duration-(--motion-t-hover) ease-(--motion-ease-hover) group-data-highlighted:bg-selected/60 group-data-highlighted:text-ink group-active:bg-selected group-active:text-selected-ink group-data-[state=checked]:bg-selected! group-data-[state=checked]:text-selected-ink!">
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <SelectPrimitive.ItemText style={o.style} className="truncate text-xs leading-4 font-medium">
+            <SelectPrimitive.ItemText style={o.style} title={o.label} className="truncate text-xs leading-4 font-medium">
               {o.label}
             </SelectPrimitive.ItemText>
             {o.description ? (
-              <span className="truncate text-2xs leading-4 text-ink-mute group-data-[state=checked]:text-selected-ink">
+              <span
+                title={o.description}
+                className="line-clamp-2 text-2xs leading-4 text-ink-mute group-active:text-selected-ink group-data-[state=checked]:text-selected-ink"
+              >
                 {o.description}
               </span>
             ) : null}
@@ -138,10 +141,10 @@ function OptionItem<O extends SelectOption>({
       {renderMark ? renderMark(o) : null}
       {o.description ? (
         <span className="flex min-w-0 flex-1 flex-col">
-          <SelectPrimitive.ItemText style={o.style} className="truncate">
+          <SelectPrimitive.ItemText style={o.style} title={o.label} className="truncate">
             {o.label}
           </SelectPrimitive.ItemText>
-          <span className="truncate text-2xs leading-4 text-ink-mute">{o.description}</span>
+          <span title={o.description} className="truncate text-2xs leading-4 text-ink-mute">{o.description}</span>
         </span>
       ) : (
         <SelectPrimitive.ItemText style={o.style}>{o.label}</SelectPrimitive.ItemText>
@@ -275,15 +278,15 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
             className={cn(
               LIST_CARD,
               renderPreview
-                ? "max-h-[min(--spacing(96),var(--available-height,--spacing(96)))] p-2 min-w-[min(var(--available-width,100vw),24rem)] max-w-[min(var(--available-width,100vw),30rem)]"
-                : "min-w-[min(var(--available-width,100vw),max(var(--reference-width,0px),10rem))]",
+                ? "@container overflow-x-hidden max-h-[min(--spacing(96),var(--available-height,--spacing(96)))] p-2 w-[min(var(--available-width,26rem),26rem)] max-w-[min(var(--available-width,100%),30rem)]"
+                : "min-w-[min(var(--available-width,100%),max(var(--reference-width,0px),10rem))]",
               PHONE_SHEET_SURFACE,
               "max-md:pointer-coarse:p-2",
             )}
           >
             {renderPreview ? (
               options.length ? (
-                <div className="grid grid-cols-2 gap-1.5">
+                <div className={options.length === 1 ? CARD_GRID_ONE : CARD_GRID_TWO}>
                   {options.map((o) => (
                     <OptionItem key={o.value} o={o} renderMark={renderMark} renderPreview={renderPreview} />
                   ))}
@@ -299,7 +302,7 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
                     {g.label}
                   </SelectPrimitive.ItemGroupLabel>
                   {renderPreview ? (
-                    <div className="grid grid-cols-2 gap-1.5">
+                    <div className={g.options.length === 1 ? CARD_GRID_ONE : CARD_GRID_TWO}>
                       {g.options.map((o) => (
                         <OptionItem key={o.value} o={o} renderMark={renderMark} renderPreview={renderPreview} />
                       ))}

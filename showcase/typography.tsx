@@ -166,7 +166,13 @@ export function Typography() {
                 </Text>
               </Column>
             </div>
-            <Text variant="muted">Interface text uses {fontById(font).label}; figures (`Metric`, `ProgressRing`, `Count`, `Text numeric`, numeric table cells) use {numericFont === 'inherit' ? 'the interface font' : fontById(numericFont).label}. Icons are 16 px with a {stroke} px stroke.</Text>
+            <Text variant="muted">
+              Interface text uses {fontById(font).label}; figures (<code className="font-mono text-2xs text-ink-soft">Metric</code>,{' '}
+              <code className="font-mono text-2xs text-ink-soft">ProgressRing</code>,{' '}
+              <code className="font-mono text-2xs text-ink-soft">Count</code>,{' '}
+              <code className="font-mono text-2xs text-ink-soft">Text numeric</code>, numeric table cells) use{' '}
+              {numericFont === 'inherit' ? 'the interface font' : fontById(numericFont).label}. Icons are 16 px with a {stroke} px stroke.
+            </Text>
           </Column>
           <ItemList aria-label="Project files">
             <ItemRow title="Release notes" description="Updated today" leading={<Icon name="file" />} />

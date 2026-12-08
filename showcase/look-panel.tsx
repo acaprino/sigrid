@@ -103,16 +103,33 @@ const MOTION_LEVELS: readonly ('off' | MotionPresetName)[] = ['off', 'quiet', 'c
 
 type ThemeSelectOption = SelectOption & { swatches: readonly string[]; vars: Record<string, string> }
 
-const SHAPE_MARK: Readonly<Record<ThemeShape, string>> = {
-  square: 'rounded-ss-none',
-  sharp: 'rounded-ss-xs',
-  soft: 'rounded-ss-sm',
-  round: 'rounded-ss-md',
+const SHAPE_CORNER_PATH: Readonly<Record<ThemeShape, string>> = {
+  square: 'M 2.5 12 V 2.5 H 12',
+  sharp: 'M 2.5 12 V 5 A 2.5 2.5 0 0 1 5 2.5 H 12',
+  soft: 'M 2.5 12 V 8 A 5.5 5.5 0 0 1 8 2.5 H 12',
+  round: 'M 2.5 12 A 9.5 9.5 0 0 1 12 2.5',
+}
+
+function ShapeCornerMark({ shape }: { shape: ThemeShape }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 14 14"
+      className="size-3.5 shrink-0 rtl:-scale-x-100"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={SHAPE_CORNER_PATH[shape]} vectorEffect="non-scaling-stroke" />
+    </svg>
+  )
 }
 
 function ThemeMiniPreview({ vars }: { vars: Record<string, string> }) {
   return (
-    <div style={vars as React.CSSProperties} className="flex h-12 w-full overflow-hidden rounded-sm border border-line bg-paper text-ink">
+    <div style={vars as React.CSSProperties} className="flex h-12 w-full overflow-hidden rounded-sm bg-paper text-ink outline-1 -outline-offset-1 outline-(--image-outline)">
       <div className="flex w-6 shrink-0 flex-col gap-1 border-e border-line bg-sidebar-paper p-1">
         <span className="h-1.5 w-full rounded-sm bg-sidebar-selected" />
         <span className="h-1 w-3/4 rounded-sm bg-sidebar-ink/25" />
@@ -523,25 +540,32 @@ export function LookPanel(props: LookPanelProps) {
       </LookField>
 
       <LookField label="Corners">
-        <ToggleGroup
-          aria-label="Corners"
-          value={shape}
-          onValueChange={(v) => {
-            if (isThemeShape(v)) {
-              onShape(v)
-              onRadii(null)
-            }
-          }}
-          animated={animated}
-          className="flex w-full *:min-w-0 *:flex-1 *:px-1.5"
-        >
-          {THEME_SHAPES.map((name) => (
-            <ToggleGroupItem key={name} value={name}>
-              <span aria-hidden="true" className={`size-2.5 shrink-0 border-t-2 border-s-2 border-current ${SHAPE_MARK[name]}`} />
-              {SHAPE_LABELS[name]}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+        <div role="radiogroup" aria-label="Corners" onKeyDown={radioArrows} className="grid grid-cols-2 gap-1.5">
+          {THEME_SHAPES.map((name) => {
+            const selected = shape === name
+            return (
+              <button
+                key={name}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => {
+                  onShape(name)
+                  onRadii(null)
+                }}
+                className={`flex min-w-0 cursor-pointer items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors pointer-coarse:min-h-11 outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid ${
+                  selected
+                    ? 'border-accent-mark bg-selected text-selected-ink'
+                    : 'border-line bg-raised text-ink hover:bg-ink/4'
+                }`}
+              >
+                <ShapeCornerMark shape={name} />
+                <span className="truncate">{SHAPE_LABELS[name]}</span>
+              </button>
+            )
+          })}
+        </div>
       </LookField>
 
       <Separator decorative />

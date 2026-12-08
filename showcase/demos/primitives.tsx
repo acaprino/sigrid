@@ -812,7 +812,7 @@ export function Selects() {
               onValueChange={setValue}
               renderMark={(o) => <Icon name={o.kind === 'board' ? 'structure' : o.kind === 'grid' ? 'layout' : o.kind === 'sheet' ? 'file' : 'inbox'} />}
               renderPreview={(o) => (
-                <div className="flex h-12 w-full gap-1 rounded-sm border border-line bg-paper p-1.5">
+                <div className="flex h-12 w-full gap-1 rounded-sm bg-paper p-1.5 outline-1 -outline-offset-1 outline-(--image-outline)">
                   {o.kind === 'board' ? (
                     <>
                       <span className="flex-1 rounded-sm border border-line bg-raised" />
