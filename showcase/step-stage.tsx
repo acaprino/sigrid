@@ -1,7 +1,9 @@
 // Focused single-step container for tutorials, ADHD flow walkthroughs, and illustrated principles.
-// Keeps every step within one calm viewport: compact progress header, one title + prompt, one interactive stage,
-// optional collapsed code disclosure, and spatially stable (R14) Previous/Next navigation at the foot.
+// Uses Sigrid's native directional page motion (`data-reveal="page"` + `data-from="end" | "start"`, `--motion-t-nav-page`)
+// and calm-spring height easing (matching `Wizard`) so stepping forward/back feels tactile and concrete while keeping
+// the progress bar and foot navigation anchored (R14).
 import * as React from 'react'
+import { motionCurve, moveMs, onMotionChange, springEasing, useMotionAllowed } from '../src/internal/motion'
 import { Button, Cluster, Column, Heading, Icon, Progress, Select, Text } from '../src/primitives'
 import { CopyButton, Disclosure } from '../src/components'
 import { Go } from './parts'
@@ -11,6 +13,51 @@ export type StepMeta = {
   readonly shortLabel: string
   readonly title: string
   readonly lead: string
+}
+
+const HEIGHT_EASING = springEasing().linear
+const revealDuration = () => moveMs('reveal')
+const noDuration = () => 0
+
+/** Optional takeaway, collapsed code disclosure, and follow-up links placed cleanly inside a step body. */
+export function StepExtras({
+  takeaway,
+  code,
+  codeTitle = 'View code',
+  footerLink,
+  animated = false,
+}: {
+  takeaway?: React.ReactNode
+  code?: string
+  codeTitle?: string
+  footerLink?: React.ReactNode
+  animated?: boolean
+}) {
+  if (!takeaway && !code && !footerLink) return null
+  return (
+    <div className="flex flex-col gap-4">
+      {takeaway ? (
+        <div className="max-w-prose text-xs leading-5 text-ink-mute">
+          {takeaway}
+        </div>
+      ) : null}
+
+      {code ? (
+        <Disclosure label={codeTitle} animated={animated}>
+          <div className="flex flex-col gap-2">
+            <div className="flex justify-end">
+              <CopyButton size="xs" label="Copy code" value={code} showLabel />
+            </div>
+            <pre className="min-w-0 overflow-x-auto rounded-md bg-paper-2 p-3 font-mono text-xs leading-5 text-ink [scrollbar-width:none]">
+              {code}
+            </pre>
+          </div>
+        </Disclosure>
+      ) : null}
+
+      {footerLink ? <Cluster gap="md" wrap>{footerLink}</Cluster> : null}
+    </div>
+  )
 }
 
 export function StepStage({
@@ -41,10 +88,76 @@ export function StepStage({
   children: React.ReactNode
 }) {
   const go = React.useContext(Go)
-  const step = steps[index] ?? steps[0]!
-  const prev = index > 0 ? steps[index - 1] : undefined
-  const next = index < steps.length - 1 ? steps[index + 1] : undefined
-  const pct = Math.round(((index + 1) / steps.length) * 100)
+  const motionAllowed = useMotionAllowed(animated)
+  const at = Math.min(Math.max(index, 0), Math.max(steps.length - 1, 0))
+  const step = steps[at] ?? steps[0]!
+  const stepId = step.id
+  const prev = at > 0 ? steps[at - 1] : undefined
+  const next = at < steps.length - 1 ? steps[at + 1] : undefined
+  const pct = Math.round(((at + 1) / steps.length) * 100)
+
+  const frame = React.useRef<HTMLDivElement>(null)
+  const body = React.useRef<HTMLDivElement>(null)
+  const measured = React.useRef({ at, stepId, height: 0 })
+  const heightRun = React.useRef<Animation | null>(null)
+  const duration = React.useSyncExternalStore(onMotionChange, motionAllowed ? revealDuration : noDuration, noDuration)
+
+  // Track transition direction ('end' going forward, 'start' going back), matching `Wizard`.
+  const [transition, setTransition] = React.useState<{ at: number; stepId: string; from?: 'start' | 'end' }>({
+    at,
+    stepId,
+  })
+  if (transition.at !== at || transition.stepId !== stepId) {
+    const moving = transition.stepId !== stepId && motionAllowed
+    setTransition({
+      at,
+      stepId,
+      ...(moving ? { from: at >= transition.at ? 'end' : 'start' } : {}),
+    })
+  }
+  const from = motionAllowed ? transition.from : undefined
+  const measure = duration > 0
+
+  const stopHeight = React.useCallback(() => {
+    heightRun.current?.cancel()
+    heightRun.current = null
+  }, [])
+  React.useLayoutEffect(() => stopHeight, [stopHeight])
+
+  React.useLayoutEffect(() => {
+    const frameElement = frame.current
+    const bodyElement = body.current
+    const previous = measured.current
+    const changed = previous.at !== at || previous.stepId !== stepId
+    const before = changed && heightRun.current ? frameElement?.offsetHeight ?? 0 : previous.height
+    const after = measure ? bodyElement?.offsetHeight ?? 0 : 0
+    measured.current = { at, stepId, height: after }
+    if (changed || !duration || !frameElement) stopHeight()
+    if (!changed) return
+    if (duration && before && after && before !== after && typeof frameElement?.animate === 'function') {
+      const easing = globalThis.CSS?.supports?.('animation-timing-function', HEIGHT_EASING)
+        ? HEIGHT_EASING
+        : `cubic-bezier(${motionCurve('move').join(',')})`
+      const run = frameElement.animate(
+        [{ height: `${before}px`, overflow: 'clip' }, { height: `${after}px`, overflow: 'clip' }],
+        { duration, easing },
+      )
+      heightRun.current = run
+      run.onfinish = () => {
+        if (heightRun.current === run) heightRun.current = null
+      }
+    }
+  })
+
+  React.useLayoutEffect(() => {
+    const element = body.current
+    if (!measure || !element || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => {
+      measured.current.height = element.offsetHeight
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [measure])
 
   const options = React.useMemo(
     () =>
@@ -57,11 +170,11 @@ export function StepStage({
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 py-7">
-      {/* Compact orientation bar: progress + instant jump selector, zero horizontal pill clutter. */}
+      {/* Persistent orientation bar: progress glides smoothly across steps instead of remounting. */}
       <Column gap="sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Text variant="note" mono>
-            {kicker} · {index + 1} / {steps.length}
+            {kicker} · {at + 1} / {steps.length}
           </Text>
           <div className="shrink-0">
             <Select
@@ -79,60 +192,60 @@ export function StepStage({
         <Progress aria-label={`${kicker} progress`} value={pct} />
       </Column>
 
-      {/* Single focused step content */}
-      <section id={step.id} aria-labelledby={`${step.id}-title`} className="flex flex-col gap-5">
-        <Column gap="xs">
-          <Heading id={`${step.id}-title`} level={1} size="page" tabIndex={-1}>
-            {step.title}
-          </Heading>
-          <p className="max-w-prose text-sm leading-6 text-ink-soft sm:text-base">{step.lead}</p>
-        </Column>
+      {/* Directional page transition viewport (`nav-page` movement + calm-spring height easing). */}
+      <div className="-m-1 overflow-x-clip p-1">
+        <div ref={frame}>
+          <div ref={body}>
+            <section
+              key={step.id}
+              id={step.id}
+              aria-labelledby={`${step.id}-title`}
+              data-reveal={from ? 'page' : undefined}
+              data-from={from}
+              className="flex flex-col gap-5"
+            >
+              <Column gap="xs">
+                <Heading id={`${step.id}-title`} level={1} size="page" tabIndex={-1}>
+                  {step.title}
+                </Heading>
+                <p className="max-w-prose text-sm leading-6 text-ink-soft sm:text-base">{step.lead}</p>
+              </Column>
 
-        <div className="min-w-0">{children}</div>
+              <div className="min-w-0">{children}</div>
 
-        {takeaway ? (
-          <div className="max-w-prose text-xs leading-5 text-ink-mute">
-            {takeaway}
+              <StepExtras
+                takeaway={takeaway}
+                code={code}
+                codeTitle={codeTitle}
+                footerLink={footerLink}
+                animated={animated}
+              />
+            </section>
           </div>
-        ) : null}
-
-        {code ? (
-          <Disclosure label={codeTitle} animated={animated}>
-            <div className="flex flex-col gap-2">
-              <div className="flex justify-end">
-                <CopyButton size="xs" label="Copy code" value={code} showLabel />
-              </div>
-              <pre className="min-w-0 overflow-x-auto rounded-md bg-paper-2 p-3 font-mono text-xs leading-5 text-ink [scrollbar-width:none]">
-                {code}
-              </pre>
-            </div>
-          </Disclosure>
-        ) : null}
-
-        {footerLink ? <Cluster gap="md" wrap>{footerLink}</Cluster> : null}
-      </section>
+        </div>
+      </div>
 
       {/* Spatially stable (R14) foot navigation with ONE primary action (R3) */}
       <nav aria-label={`${kicker} navigation`} className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
         {prev ? (
-          <Button variant="outline" onClick={() => onSelect(prev.id)}>
+          <Button variant="outline" animated={animated} onClick={() => onSelect(prev.id)}>
             <Icon name="moveLeft" className="rtl:rotate-180" />
             {prev.shortLabel}
           </Button>
         ) : (
-          <Button variant="ghost" onClick={() => go('overview')}>
+          <Button variant="ghost" animated={animated} onClick={() => go('overview')}>
             <Icon name="moveLeft" className="rtl:rotate-180" />
             Overview
           </Button>
         )}
 
         {next ? (
-          <Button onClick={() => onSelect(next.id)}>
+          <Button animated={animated} onClick={() => onSelect(next.id)}>
             Next: {next.shortLabel}
             <Icon name="moveRight" className="rtl:rotate-180" />
           </Button>
         ) : (
-          <Button onClick={() => (onFinish ? onFinish() : go('components'))}>
+          <Button animated={animated} onClick={() => (onFinish ? onFinish() : go('components'))}>
             {finishLabel}
             <Icon name="moveRight" className="rtl:rotate-180" />
           </Button>

@@ -1,5 +1,5 @@
 // Interactive 8-step single-screen guided tour of Sigrid's core systems:
-// One concept and one compact interactive stage per screen — zero walls of text or vertical overload.
+// Keeps one persistent StepStage mounted so Progress glides smoothly and each step slides directionally (`nav-page`).
 import * as React from 'react'
 import {
   COLOR_HARMONIES,
@@ -9,6 +9,8 @@ import {
   IconProvider,
   InteractionProvider,
   InteractionSound,
+  MOTION_PRESETS,
+  MOTION_TIMING,
   NEOTOKYO_ICONS,
   SHAPE_RADII,
   THEME_SHAPES,
@@ -19,9 +21,11 @@ import {
   contrast,
   createInteractionBridge,
   densityVariables,
+  effectPlays,
   isDensityId,
   isMotionPreset,
   isThemeShape,
+  movementMs,
   presetTone,
   themeVariables,
   tonePresetOf,
@@ -70,6 +74,7 @@ import {
   type IconName,
 } from '../src/primitives'
 import {
+  ChipStrip,
   Disclosure,
   FieldDefaults,
   FieldGroup,
@@ -86,7 +91,7 @@ import { CommandsProvider, radioArrows, useInteractionUndo, type KeptMotion } fr
 import { TUTORIAL_CHAPTERS, findTutorialLesson, type TutorialLessonId } from './catalog'
 import { CURATED_ACCENTS } from './look-state'
 import { Go, See } from './parts'
-import { StepStage, type StepMeta } from './step-stage'
+import { StepExtras, StepStage, type StepMeta } from './step-stage'
 
 export type TutorialViewProps = {
   lessonId: string
@@ -115,12 +120,6 @@ export type TutorialViewProps = {
   soundSamples?: InteractionSoundSamples
 }
 
-type StageShellProps = {
-  index: number
-  onSelect: (id: string) => void
-  animated: boolean
-}
-
 const STEPS: readonly StepMeta[] = TUTORIAL_CHAPTERS.map((lesson) => ({
   id: lesson.id,
   shortLabel: lesson.shortLabel,
@@ -131,8 +130,6 @@ const STEPS: readonly StepMeta[] = TUTORIAL_CHAPTERS.map((lesson) => ({
 /* ———— Step 1: One seed colour ———— */
 
 function SeedStep({
-  index,
-  onSelect,
   initialColor,
   initialHarmony,
   initialTone,
@@ -140,13 +137,14 @@ function SeedStep({
   initialSidebar,
   onApply,
   animated,
-}: StageShellProps & {
+}: {
   initialColor: string
   initialHarmony: ColorHarmony
   initialTone: ThemeTone | null
   initialScheme: ThemeScheme
   initialSidebar: SidebarKind
   onApply: TutorialViewProps['onApplyColorTheme']
+  animated: boolean
 }) {
   const [seed, setSeed] = React.useState(initialColor)
   const [applied, setApplied] = React.useState(false)
@@ -176,17 +174,7 @@ function SeedStep({
   ].join('\n')
 
   return (
-    <StepStage
-      kicker="Guided tour"
-      steps={STEPS}
-      index={index}
-      onSelect={onSelect}
-      code={code}
-      codeTitle="View theme setup code"
-      takeaway="Surfaces stay pure neutral gray; only primary actions, selection, and focus take your brand hue."
-      footerLink={<See view="foundations" id="colors-generator">Open full Colors generator</See>}
-      animated={animated}
-    >
+    <Column gap="lg">
       <Card pad="lg" gap="lg" data-primary-region="">
         <Cluster justify="between" gap="md" wrap align="center">
           <Cluster gap="sm" wrap align="center">
@@ -251,7 +239,15 @@ function SeedStep({
           </Column>
         </div>
       </Card>
-    </StepStage>
+
+      <StepExtras
+        code={code}
+        codeTitle="View theme setup code"
+        takeaway="Surfaces stay pure neutral gray; only primary actions, selection, and focus take your brand hue."
+        footerLink={<See view="foundations" id="colors-generator">Open full Colors generator</See>}
+        animated={animated}
+      />
+    </Column>
   )
 }
 
@@ -281,18 +277,17 @@ function HarmonyDots({ colors }: { colors: readonly string[] }) {
 }
 
 function HarmonyStep({
-  index,
-  onSelect,
   initialColor,
   initialHarmony,
   initialScheme,
   initialTone,
   animated,
-}: StageShellProps & {
+}: {
   initialColor: string
   initialHarmony: ColorHarmony
   initialScheme: ThemeScheme
   initialTone: ThemeTone | null
+  animated: boolean
 }) {
   const [harmony, setHarmony] = React.useState<ColorHarmony>(initialHarmony)
   const [scheme, setScheme] = React.useState<ThemeScheme>(initialScheme)
@@ -327,17 +322,7 @@ function HarmonyStep({
   ].join('\n')
 
   return (
-    <StepStage
-      kicker="Guided tour"
-      steps={STEPS}
-      index={index}
-      onSelect={onSelect}
-      code={code}
-      codeTitle="View harmony & dark mode code"
-      takeaway={`${HARMONY_META[harmony].label}: ${HARMONY_META[harmony].cue}. Primary actions and selected rows always stay on your brand hue.`}
-      footerLink={<See view="foundations" id="theme-gallery">Open Theme gallery</See>}
-      animated={animated}
-    >
+    <Column gap="lg">
       <Card pad="lg" gap="lg" data-primary-region="">
         <Cluster justify="between" gap="md" wrap align="center">
           <div role="radiogroup" aria-label="Colour harmony" onKeyDown={radioArrows} className="flex flex-wrap gap-2">
@@ -422,7 +407,15 @@ function HarmonyStep({
           </div>
         </div>
       </Card>
-    </StepStage>
+
+      <StepExtras
+        code={code}
+        codeTitle="View harmony & dark mode code"
+        takeaway={`${HARMONY_META[harmony].label}: ${HARMONY_META[harmony].cue}. Primary actions and selected rows always stay on your brand hue.`}
+        footerLink={<See view="foundations" id="theme-gallery">Open Theme gallery</See>}
+        animated={animated}
+      />
+    </Column>
   )
 }
 
@@ -437,14 +430,13 @@ const ELEVATION_STEPS = [
 ] as const
 
 function SurfacesStep({
-  index,
-  onSelect,
   initialShape,
   initialDensity,
   animated,
-}: StageShellProps & {
+}: {
   initialShape: ThemeShape
   initialDensity: DensityId
+  animated: boolean
 }) {
   const [shape, setShape] = React.useState<ThemeShape>(initialShape)
   const [density, setDensity] = React.useState<DensityId>(initialDensity)
@@ -466,17 +458,7 @@ function SurfacesStep({
   ].join('\n')
 
   return (
-    <StepStage
-      kicker="Guided tour"
-      steps={STEPS}
-      index={index}
-      onSelect={onSelect}
-      code={code}
-      codeTitle="View shape & density code"
-      takeaway={`Control height: ${densityDef.control.md}px on desktop, automatically floored at ${TOUCH_TARGET}px for touch pointers.`}
-      footerLink={<See view="primitives" id="composition">See Card &amp; surfaces</See>}
-      animated={animated}
-    >
+    <Column gap="lg">
       <Card pad="lg" gap="lg" data-primary-region="" data-surface-free="">
         <Cluster justify="between" gap="md" wrap>
           <Column gap="xs">
@@ -521,13 +503,21 @@ function SurfacesStep({
           </Split>
         </div>
       </Card>
-    </StepStage>
+
+      <StepExtras
+        code={code}
+        codeTitle="View shape & density code"
+        takeaway={`Control height: ${densityDef.control.md}px on desktop, automatically floored at ${TOUCH_TARGET}px for touch pointers.`}
+        footerLink={<See view="primitives" id="composition">See Card &amp; surfaces</See>}
+        animated={animated}
+      />
+    </Column>
   )
 }
 
 /* ———— Step 4: Field weights ———— */
 
-function FieldsStep({ index, onSelect, animated }: StageShellProps) {
+function FieldsStep({ animated }: { animated: boolean }) {
   const [variant, setVariant] = React.useState<'outline' | 'soft' | 'quiet'>('outline')
 
   const code = [
@@ -539,17 +529,7 @@ function FieldsStep({ index, onSelect, animated }: StageShellProps) {
   ].join('\n')
 
   return (
-    <StepStage
-      kicker="Guided tour"
-      steps={STEPS}
-      index={index}
-      onSelect={onSelect}
-      code={code}
-      codeTitle="View FieldDefaults code"
-      takeaway="Outline fits standalone pages; soft fits airy mobile stacks; quiet belongs inside FieldGroup rows where hairlines frame each control."
-      footerLink={<See view="components" id="form-field">See FormField &amp; FieldGroup</See>}
-      animated={animated}
-    >
+    <Column gap="lg">
       <Card pad="lg" gap="lg">
         <ToggleGroup
           aria-label="Field weight"
@@ -595,7 +575,15 @@ function FieldsStep({ index, onSelect, animated }: StageShellProps) {
           </FieldDefaults>
         )}
       </Card>
-    </StepStage>
+
+      <StepExtras
+        code={code}
+        codeTitle="View FieldDefaults code"
+        takeaway="Outline fits standalone pages; soft fits airy mobile stacks; quiet belongs inside FieldGroup rows where hairlines frame each control."
+        footerLink={<See view="components" id="form-field">See FormField &amp; FieldGroup</See>}
+        animated={animated}
+      />
+    </Column>
   )
 }
 
@@ -615,7 +603,7 @@ const PACK_OPTIONS: readonly { id: string; label: string; pack: IconPack; entry:
 
 const SAMPLE_ICONS: readonly IconName[] = ['home', 'inbox', 'search', 'tasks', 'date', 'receipt', 'folder', 'settings']
 
-function TypographyStep({ index, onSelect, animated }: StageShellProps) {
+function TypographyStep({ animated }: { animated: boolean }) {
   const [font, setFont] = React.useState<FontId>(DEFAULT_FONT)
   const [packId, setPackId] = React.useState('neotokyo')
   const activePack = PACK_OPTIONS.find((p) => p.id === packId) ?? PACK_OPTIONS[0]!
@@ -629,22 +617,7 @@ function TypographyStep({ index, onSelect, animated }: StageShellProps) {
   ].join('\n')
 
   return (
-    <StepStage
-      kicker="Guided tour"
-      steps={STEPS}
-      index={index}
-      onSelect={onSelect}
-      code={code}
-      codeTitle="View font & IconProvider code"
-      takeaway="Interface text uses 7 fixed sizes (12–24px) and 3 weights (400/500/600), stepping up to 16px on touch phones."
-      footerLink={
-        <>
-          <See view="foundations" id="typography">Typography reference</See>
-          <See view="icons">Browse all 9 icon packs</See>
-        </>
-      }
-      animated={animated}
-    >
+    <Column gap="lg">
       <Card pad="lg" gap="lg">
         <Cluster justify="between" gap="md" wrap align="end">
           <Column gap="xs">
@@ -699,27 +672,110 @@ function TypographyStep({ index, onSelect, animated }: StageShellProps) {
           </div>
         </IconProvider>
       </Card>
-    </StepStage>
+
+      <StepExtras
+        code={code}
+        codeTitle="View font & IconProvider code"
+        takeaway="Interface text uses 7 fixed sizes (12–24px) and 3 weights (400/500/600), stepping up to 16px on touch phones."
+        footerLink={
+          <>
+            <See view="foundations" id="typography">Typography reference</See>
+            <See view="icons">Browse all 9 icon packs</See>
+          </>
+        }
+        animated={animated}
+      />
+    </Column>
   )
 }
 
 /* ———— Step 6: Motion feel ———— */
 
+const MOTION_STAGE_TABS = ['focus', 'review', 'ship'] as const
+const MOTION_STAGE_CHIPS = [
+  { id: 'tokens', label: 'Tokens' },
+  { id: 'contrast', label: 'Contrast' },
+  { id: 'layout', label: 'Layout' },
+  { id: 'motion', label: 'Motion' },
+] as const
+
+const MOTION_STAGE_CARDS = [
+  {
+    title: 'Step 2 · Accent & spot',
+    subtitle: 'Incoming panel slides directionally while progress glides smoothly.',
+    badge: 'Saved',
+    progress: 38,
+  },
+  {
+    title: 'Step 3 · Shape & density',
+    subtitle: 'Switch presets above to watch slide timing, stagger and bounce change live.',
+    badge: 'Applied',
+    progress: 86,
+  },
+] as const
+
 function MotionStep({
-  index,
-  onSelect,
   animated,
+  pace,
   motionSettings,
   onChangeMotion,
-}: StageShellProps & {
+}: {
+  animated: boolean
+  pace: number
   motionSettings: MotionSettings
   onChangeMotion: (next: Partial<KeptMotion>) => void
 }) {
-  const [tab, setTab] = React.useState('focus')
+  const [run, setRun] = React.useState(0)
+  const [tab, setTab] = React.useState<(typeof MOTION_STAGE_TABS)[number]>('focus')
   const [count, setCount] = React.useState(12)
   const [done, setDone] = React.useState(false)
+  const [selectedChip, setSelectedChip] = React.useState<string | null>(null)
 
   const activePreset: 'off' | MotionPresetName = !animated ? 'off' : motionSettings.preset
+  const prevPreset = React.useRef(activePreset)
+
+  const replay = React.useCallback(() => {
+    setRun((n) => n + 1)
+    setTab((current) => {
+      const idx = MOTION_STAGE_TABS.indexOf(current)
+      return MOTION_STAGE_TABS[(idx + 1) % MOTION_STAGE_TABS.length]!
+    })
+    setDone((d) => !d)
+    setCount((c) => c + 1)
+  }, [])
+
+  // Replay the live stage one frame after switching preset so MotionProvider has already written the new CSS variables.
+  React.useEffect(() => {
+    if (prevPreset.current === activePreset) return
+    prevPreset.current = activePreset
+    const frame = requestAnimationFrame(() => replay())
+    return () => cancelAnimationFrame(frame)
+  }, [activePreset, replay])
+
+  const liveSettings: MotionSettings = activePreset === 'off'
+    ? motionSettings
+    : { ...motionSettings, preset: activePreset }
+  const msOf = (name: 'nav-page' | 'peak' | 'press') =>
+    activePreset === 'off' ? 0 : Math.round(movementMs(name, liveSettings) * pace)
+  const pageMs = msOf('nav-page')
+  const peakMs = msOf('peak')
+  const pressMs = msOf('press')
+  const hasStagger = activePreset !== 'off' && effectPlays('stagger', liveSettings)
+  const hasBounce = activePreset !== 'off' && effectPlays('bounce', liveSettings)
+  const presetSummary = activePreset === 'off'
+    ? 'All motion off — every transition snaps instantly (0 ms).'
+    : MOTION_PRESETS[activePreset].hint
+
+  const stageCard = MOTION_STAGE_CARDS[run % MOTION_STAGE_CARDS.length]!
+  const chipItems = React.useMemo(
+    () =>
+      MOTION_STAGE_CHIPS.map((chip) => ({
+        value: `${run}-${chip.id}`,
+        label: chip.label,
+        pressed: selectedChip === chip.id,
+      })),
+    [run, selectedChip],
+  )
 
   const code = [
     `import { MotionProvider } from '@acaprino/sigrid'`,
@@ -730,63 +786,127 @@ function MotionStep({
   ].join('\n')
 
   return (
-    <StepStage
-      kicker="Guided tour"
-      steps={STEPS}
-      index={index}
-      onSelect={onSelect}
-      code={code}
-      codeTitle="View MotionProvider code"
-      takeaway="Every duration and spring reads from one named registry so reduced-motion preferences work everywhere at once."
-      footerLink={<See view="foundations" id="motion-settings">Open full Motion settings</See>}
-      animated={animated}
-    >
+    <Column gap="lg">
       <Card pad="lg" gap="lg">
-        <Column gap="xs">
-          <Text variant="note">Motion preset (live across showcase)</Text>
-          <ToggleGroup
-            aria-label="Motion preset"
-            value={activePreset}
-            onValueChange={(v) => {
-              if (v === 'off') onChangeMotion({ enabled: false })
-              else if (isMotionPreset(v)) onChangeMotion({ enabled: true, settings: { ...motionSettings, preset: v } })
-            }}
-            animated={animated}
-          >
-            <ToggleGroupItem value="off">Off</ToggleGroupItem>
-            <ToggleGroupItem value="quiet">Minimal</ToggleGroupItem>
-            <ToggleGroupItem value="calm">Calm</ToggleGroupItem>
-            <ToggleGroupItem value="premium">Rich</ToggleGroupItem>
-          </ToggleGroup>
+        <Column gap="sm">
+          <Split>
+            <Column gap="xs">
+              <Text variant="note">Motion preset (live preview plays on every switch)</Text>
+              <ToggleGroup
+                aria-label="Motion preset"
+                value={activePreset}
+                onValueChange={(v) => {
+                  if (v === 'off') onChangeMotion({ enabled: false })
+                  else if (isMotionPreset(v)) onChangeMotion({ enabled: true, settings: { ...motionSettings, preset: v } })
+                }}
+                animated={animated}
+              >
+                <ToggleGroupItem value="off">Off</ToggleGroupItem>
+                <ToggleGroupItem value="quiet">Minimal</ToggleGroupItem>
+                <ToggleGroupItem value="calm">Calm</ToggleGroupItem>
+                <ToggleGroupItem value="premium">Rich</ToggleGroupItem>
+              </ToggleGroup>
+            </Column>
+            <Button size="xs" variant="outline" animated={animated} onClick={replay}>
+              <Icon name="refresh" />
+              Replay
+            </Button>
+          </Split>
+
+          <Text variant="caption">{presetSummary}</Text>
+
+          <Cluster gap="md" wrap>
+            <Text variant="note" mono>Page: {pageMs} ms</Text>
+            <Text variant="note" mono>Stagger: {hasStagger ? `${MOTION_TIMING.stagger.gap} ms` : 'off'}</Text>
+            <Text variant="note" mono>Peak: {peakMs > 0 ? `${peakMs} ms${hasBounce ? ' (bounce)' : ' (flat)'}` : '0 ms'}</Text>
+            <Text variant="note" mono>Press: {pressMs} ms</Text>
+          </Cluster>
         </Column>
 
         <Separator decorative />
 
-        <Column gap="md">
-          <Cluster gap="lg" wrap align="center">
-            <ToggleGroup aria-label="Sample views" value={tab} onValueChange={(v) => v && setTab(v)} animated={animated}>
-              <ToggleGroupItem value="focus">Focus</ToggleGroupItem>
-              <ToggleGroupItem value="review">Review</ToggleGroupItem>
-              <ToggleGroupItem value="ship">Ship</ToggleGroupItem>
-            </ToggleGroup>
+        <div className="rounded-md border border-line bg-paper p-4">
+          <Column gap="md">
+            <Column gap="xs">
+              <Text variant="note">1. Page slide, completion pop &amp; progress glide</Text>
+              <div className="overflow-x-clip">
+                <div
+                  key={run}
+                  data-reveal={animated && run > 0 ? 'page' : undefined}
+                  data-from={run % 2 === 1 ? 'end' : 'start'}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-paper px-3 py-2.5"
+                >
+                  <div className="flex flex-col">
+                    <Text variant="strong">{stageCard.title}</Text>
+                    <Text variant="caption">{stageCard.subtitle}</Text>
+                  </div>
+                  <Badge key={`peak-${run}`} data-peak={animated && run > 0 ? '' : undefined} tone="success">
+                    {stageCard.badge}
+                  </Badge>
+                </div>
+              </div>
+              <Progress aria-label="Live progress motion preview" value={stageCard.progress} />
+            </Column>
 
-            <Switch checked={done} onCheckedChange={setDone} animated={animated}>
-              Complete milestone
-            </Switch>
+            <Column gap="xs">
+              <Text variant="note">2. Staggered chip arrival ({hasStagger ? `+${MOTION_TIMING.stagger.gap} ms cascade` : pageMs > 0 ? 'simultaneous' : 'instant'})</Text>
+              <ChipStrip
+                aria-label="Staggered chip arrival preview"
+                surface="sheet"
+                animated={animated}
+                items={chipItems}
+                onToggle={(value) => {
+                  const id = value.slice(value.indexOf('-') + 1)
+                  setSelectedChip((cur) => (cur === id ? null : id))
+                }}
+              />
+            </Column>
 
-            <Cluster gap="xs" align="center">
-              <Button size="xs" variant="outline" onClick={() => setCount((c) => Math.max(0, c - 1))}>− 1</Button>
-              <Count value={count} label="items" reserve />
-              <Button size="xs" variant="outline" onClick={() => setCount((c) => c + 1)}>+ 1</Button>
-            </Cluster>
-          </Cluster>
+            <Separator decorative />
 
-          <Disclosure label="Test smooth height reveal" animated={animated}>
-            <Text variant="soft">Disclosures reveal height smoothly with zero layout jump, and snap cleanly when motion is off.</Text>
-          </Disclosure>
-        </Column>
+            <Column gap="sm">
+              <Text variant="note">3. Interactive controls (try clicking directly too)</Text>
+              <Cluster gap="lg" wrap align="center">
+                <ToggleGroup
+                  aria-label="Sample views"
+                  value={tab}
+                  onValueChange={(v) => {
+                    if (v === 'focus' || v === 'review' || v === 'ship') setTab(v)
+                  }}
+                  animated={animated}
+                >
+                  <ToggleGroupItem value="focus">Focus</ToggleGroupItem>
+                  <ToggleGroupItem value="review">Review</ToggleGroupItem>
+                  <ToggleGroupItem value="ship">Ship</ToggleGroupItem>
+                </ToggleGroup>
+
+                <Switch checked={done} onCheckedChange={setDone} animated={animated}>
+                  Complete milestone
+                </Switch>
+
+                <Cluster gap="xs" align="center">
+                  <Button size="xs" variant="outline" animated={animated} onClick={() => setCount((c) => Math.max(0, c - 1))}>− 1</Button>
+                  <Count value={count} label="items" reserve />
+                  <Button size="xs" variant="outline" animated={animated} onClick={() => setCount((c) => c + 1)}>+ 1</Button>
+                </Cluster>
+              </Cluster>
+
+              <Disclosure label="Test smooth height reveal" animated={animated}>
+                <Text variant="soft">Disclosures reveal height smoothly with zero layout jump, and snap cleanly when motion is off.</Text>
+              </Disclosure>
+            </Column>
+          </Column>
+        </div>
       </Card>
-    </StepStage>
+
+      <StepExtras
+        code={code}
+        codeTitle="View MotionProvider code"
+        takeaway="Every duration and spring reads from one named registry so reduced-motion preferences work everywhere at once."
+        footerLink={<See view="foundations" id="motion-settings">Open full Motion settings</See>}
+        animated={animated}
+      />
+    </Column>
   )
 }
 
@@ -885,11 +1005,10 @@ function InteractionSandbox({
 }
 
 function InteractionStep({
-  index,
-  onSelect,
   animated,
   soundSamples,
-}: StageShellProps & {
+}: {
+  animated: boolean
   soundSamples?: InteractionSoundSamples
 }) {
   const [bridge] = React.useState(createInteractionBridge)
@@ -903,17 +1022,7 @@ function InteractionStep({
   ].join('\n')
 
   return (
-    <StepStage
-      kicker="Guided tour"
-      steps={STEPS}
-      index={index}
-      onSelect={onSelect}
-      code={code}
-      codeTitle="View Undo & cue code"
-      takeaway="Reversible actions skip confirmation dialogs and stack up to 10 Undo entries reachable with Z (R12)."
-      footerLink={<See view="components" id="toasts">See Toasts &amp; Undo</See>}
-      animated={animated}
-    >
+    <Column gap="lg">
       <InteractionProvider bridge={bridge}>
         <CommandsProvider palette={false} keysIn="[data-tutorial-interaction]">
           <InteractionSound enabled={soundEnabled} volume={0.45} samples={soundSamples} />
@@ -922,14 +1031,21 @@ function InteractionStep({
           </div>
         </CommandsProvider>
       </InteractionProvider>
-    </StepStage>
+
+      <StepExtras
+        code={code}
+        codeTitle="View Undo & cue code"
+        takeaway="Reversible actions skip confirmation dialogs and stack up to 10 Undo entries reachable with Z (R12)."
+        footerLink={<See view="components" id="toasts">See Toasts &amp; Undo</See>}
+        animated={animated}
+      />
+    </Column>
   )
 }
 
 /* ———— Step 8: Responsive AppShell ———— */
 
-function LayoutStep({ index, onSelect, animated }: StageShellProps) {
-  const go = React.useContext(Go)
+function LayoutStep({ animated }: { animated: boolean }) {
   const [frame, setFrame] = React.useState<'line' | 'sheet' | 'unified'>('sheet')
   const [viewport, setViewport] = React.useState<'desktop' | 'compact' | 'phone'>('desktop')
 
@@ -945,24 +1061,7 @@ function LayoutStep({ index, onSelect, animated }: StageShellProps) {
   ].join('\n')
 
   return (
-    <StepStage
-      kicker="Guided tour"
-      steps={STEPS}
-      index={index}
-      onSelect={onSelect}
-      code={code}
-      codeTitle="View AppShell code"
-      takeaway={`AppShell measures its own width (${APP_SHELL_STEPS.rail}px / ${APP_SHELL_STEPS.sidebar}px / ${APP_SHELL_STEPS.inspector}px) — no manual sidebar breakpoints needed.`}
-      footerLink={
-        <>
-          <See view="layouts">Explore Layouts</See>
-          <See view="prototypes">Inspect 14 App prototypes</See>
-        </>
-      }
-      finishLabel="Browse Primitives"
-      onFinish={() => go('primitives')}
-      animated={animated}
-    >
+    <Column gap="lg">
       <Card pad="lg" gap="lg">
         <Cluster justify="between" gap="md" wrap>
           <Column gap="xs">
@@ -1028,11 +1127,24 @@ function LayoutStep({ index, onSelect, animated }: StageShellProps) {
           </div>
         </div>
       </Card>
-    </StepStage>
+
+      <StepExtras
+        code={code}
+        codeTitle="View AppShell code"
+        takeaway={`AppShell measures its own width (${APP_SHELL_STEPS.rail}px / ${APP_SHELL_STEPS.sidebar}px / ${APP_SHELL_STEPS.inspector}px) — no manual sidebar breakpoints needed.`}
+        footerLink={
+          <>
+            <See view="layouts">Explore Layouts</See>
+            <See view="prototypes">Inspect 14 App prototypes</See>
+          </>
+        }
+        animated={animated}
+      />
+    </Column>
   )
 }
 
-/* ———— Main Tutorial Router ———— */
+/* ———— Main Tutorial Router (keeps one persistent StepStage mounted) ———— */
 
 export default function TutorialView({
   lessonId,
@@ -1047,11 +1159,13 @@ export default function TutorialView({
   shape,
   density,
   animated,
+  pace,
   motionSettings,
   onApplyColorTheme,
   onChangeMotion,
   soundSamples,
 }: TutorialViewProps) {
+  const go = React.useContext(Go)
   const [initialFallbackId] = React.useState<TutorialLessonId>(() => {
     const firstOpen = TUTORIAL_CHAPTERS.find((l) => !completed.includes(l.id))
     return firstOpen?.id ?? TUTORIAL_CHAPTERS[0]!.id
@@ -1071,12 +1185,11 @@ export default function TutorialView({
     if (matched) onSelectLesson(matched.id)
   }
 
+  let body: React.ReactNode
   switch (activeLesson.id) {
     case 'tutorial-color':
-      return (
+      body = (
         <SeedStep
-          index={index}
-          onSelect={select}
           initialColor={color}
           initialHarmony={harmony}
           initialTone={tone}
@@ -1086,11 +1199,10 @@ export default function TutorialView({
           animated={animated}
         />
       )
+      break
     case 'tutorial-harmony':
-      return (
+      body = (
         <HarmonyStep
-          index={index}
-          onSelect={select}
           initialColor={color}
           initialHarmony={harmony}
           initialScheme={scheme}
@@ -1098,40 +1210,45 @@ export default function TutorialView({
           animated={animated}
         />
       )
+      break
     case 'tutorial-surfaces':
-      return (
-        <SurfacesStep
-          index={index}
-          onSelect={select}
-          initialShape={shape}
-          initialDensity={density}
-          animated={animated}
-        />
-      )
+      body = <SurfacesStep initialShape={shape} initialDensity={density} animated={animated} />
+      break
     case 'tutorial-fields':
-      return <FieldsStep index={index} onSelect={select} animated={animated} />
+      body = <FieldsStep animated={animated} />
+      break
     case 'tutorial-typography':
-      return <TypographyStep index={index} onSelect={select} animated={animated} />
+      body = <TypographyStep animated={animated} />
+      break
     case 'tutorial-motion':
-      return (
+      body = (
         <MotionStep
-          index={index}
-          onSelect={select}
           animated={animated}
+          pace={pace}
           motionSettings={motionSettings}
           onChangeMotion={onChangeMotion}
         />
       )
+      break
     case 'tutorial-interaction':
-      return (
-        <InteractionStep
-          index={index}
-          onSelect={select}
-          animated={animated}
-          soundSamples={soundSamples}
-        />
-      )
+      body = <InteractionStep animated={animated} soundSamples={soundSamples} />
+      break
     case 'tutorial-layout':
-      return <LayoutStep index={index} onSelect={select} animated={animated} />
+      body = <LayoutStep animated={animated} />
+      break
   }
+
+  return (
+    <StepStage
+      kicker="Guided tour"
+      steps={STEPS}
+      index={index}
+      onSelect={select}
+      finishLabel="Browse Primitives"
+      onFinish={() => go('primitives')}
+      animated={animated}
+    >
+      {body}
+    </StepStage>
+  )
 }

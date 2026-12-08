@@ -659,7 +659,7 @@ export function ShowcaseShell({
         importSnippet: demo.importSnippet,
         content: (motion || demoSound) && <>{motion}{demoSound}</>,
       }}>
-        <div key={`${id}:${demoOpen}`} data-reveal={revision > 0 ? 'fade' : undefined}>
+        <div key={`${id}:${demoOpen}`} data-reveal={revision > 0 && animated ? 'page' : undefined}>
           {renderDemo(demo.id, shareUrl)}
         </div>
       </SectionTools.Provider>
@@ -928,7 +928,9 @@ export function ShowcaseShell({
           <AppShellContext.Provider value={undefined}>
             <div id="showcase-content" className="@container/showcase relative mx-auto w-full max-w-6xl px-4 pb-16 @2xl/showcase:px-6">
               <ViewBoundary resetKey={`${view}:${id}`}>
-                {content}
+                <div key={view} data-reveal={revision > 0 && animated ? 'page' : undefined}>
+                  {content}
+                </div>
               </ViewBoundary>
             </div>
           </AppShellContext.Provider>
