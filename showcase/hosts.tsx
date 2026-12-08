@@ -17,12 +17,26 @@
 // also names the app it holds (`data-app`), so the keys of one example run only while the focus is in it
 // (`CommandsProvider keysIn`): the example's shortcuts stay inside its preview.
 import * as React from 'react'
-import { PortalContainerProvider, applyTheme, cn, densityOf, densityVariables, type ColorHarmony, type DensityDef, type DensityId, type SidebarKind, type ThemeDef, type ThemeRadii, type ThemeScheme, type ThemeShape, type ThemeTone } from '../src/index'
+import { DREAMDIVER_ICONS, IconProvider, PortalContainerProvider, ambientById, applyAmbient, applyTheme, cn, densityOf, densityVariables, type AmbientIconPackId, type AmbientId, type ColorHarmony, type DensityDef, type DensityId, type IconPack, type SidebarKind, type ThemeDef, type ThemeRadii, type ThemeScheme, type ThemeShape, type ThemeTone } from '../src/index'
+import { LUCIDE_ICONS } from '../src/icons-lucide'
+import { NEOTOKYO_ICONS } from '../src/icons-neotokyo'
+import { PHOSPHOR_ICONS } from '../src/icons-phosphor'
+import { TABLER_ICONS } from '../src/icons-tabler'
+import { XIOX_ICONS } from '../src/icons-xiox'
 import { Toasts, type ToastItem } from '../src/components'
 import { TitleBar, Toolbar, WindowControls } from '../src/layout'
 import { touchDensity } from './phone'
 
-/** What the page chose in Look, which an app's own theme follows: scheme, shape, custom radii, harmony, tone, sidebar and ground. */
+const AMBIENT_PACKS: Readonly<Record<AmbientIconPackId, IconPack>> = {
+  neotokyo: NEOTOKYO_ICONS,
+  tabler: TABLER_ICONS,
+  lucide: LUCIDE_ICONS,
+  phosphor: PHOSPHOR_ICONS,
+  dreamdiver: DREAMDIVER_ICONS,
+  xiox: XIOX_ICONS,
+}
+
+/** What the page chose in Look, which an app's own theme follows: scheme, shape, custom radii, harmony, tone, sidebar, ground and optional artistic ambient. */
 export type Look = {
   scheme: ThemeScheme
   shape: ThemeShape
@@ -31,6 +45,7 @@ export type Look = {
   tone?: ThemeTone | null
   sidebar?: SidebarKind | null
   ground?: string | null
+  ambient?: AmbientId | null
 }
 /** What every example app is given. */
 export type AppProps = Setup & { density: DensityId; look: Look }
@@ -125,7 +140,9 @@ export function Host({ app, device, host, animated, theme, look, address, densit
   const [layer, setLayer] = React.useState<HTMLDivElement | null>(null)
   const [foot, setFoot] = React.useState(0)
   const phone = device === 'phone'
-  const measures: DensityDef = phone ? touchDensity(density) : densityOf(density)
+  const ambientDef = look.ambient ? ambientById(look.ambient) : null
+  const activeDensity: DensityId = ambientDef ? ambientDef.density : density
+  const measures: DensityDef = phone ? touchDensity(activeDensity) : densityOf(activeDensity)
   // The notices sit above what the app keeps at its foot: the bar of the views, the status strip, the actions (a frame
   // that is the whole screen writes that room to `--bottom-bar-room`; this one is in a box, so the host measures it).
   React.useLayoutEffect(() => {
@@ -153,17 +170,32 @@ export function Host({ app, device, host, animated, theme, look, address, densit
     }
   }, [])
   React.useLayoutEffect(() => {
-    if (frame.current) {
-      applyTheme(frame.current, {
-        theme: { ...theme, shape: look.shape, ...(look.radii ? { radii: look.radii } : {}) },
-        scheme: look.scheme,
-        tone: look.tone === undefined ? { intensity: 'theme', light: 'theme' } : look.tone,
-        harmony: look.harmony,
-        sidebar: look.sidebar ?? null,
-        ground: look.ground ?? null,
-      })
+    const el = frame.current
+    if (!el) return
+    if (look.ambient) {
+      applyAmbient(el, look.ambient, { scheme: look.scheme })
+      if (phone) {
+        const touch = touchDensity(ambientById(look.ambient).density)
+        for (const [k, v] of Object.entries(densityVariables(touch))) el.style.setProperty(k, v)
+        el.setAttribute('data-density', touch.id)
+      }
+      return
     }
-  }, [theme, look.scheme, look.shape, look.radii, look.tone, look.harmony, look.sidebar, look.ground])
+    applyAmbient(el, null)
+    for (const [k, v] of Object.entries(densityVariables(measures))) el.style.setProperty(k, v)
+    el.setAttribute('data-density', measures.id)
+    applyTheme(el, {
+      theme: { ...theme, shape: look.shape, ...(look.radii ? { radii: look.radii } : {}) },
+      scheme: look.scheme,
+      tone: look.tone === undefined ? { intensity: 'theme', light: 'theme' } : look.tone,
+      harmony: look.harmony,
+      sidebar: look.sidebar ?? null,
+      ground: look.ground ?? null,
+    })
+  }, [theme, phone, measures, look.ambient, look.scheme, look.shape, look.radii, look.tone, look.harmony, look.sidebar, look.ground])
+  const content = ambientDef ? (
+    <IconProvider pack={AMBIENT_PACKS[ambientDef.iconPack]}>{children}</IconProvider>
+  ) : children
   return (
     <div
       ref={frame}
@@ -178,7 +210,7 @@ export function Host({ app, device, host, animated, theme, look, address, densit
     >
       {host === 'web' ? <Address address={address} device={device} /> : phone ? <Clock /> : null}
       <div ref={region} data-host-region="" style={WINDOW} className="relative min-h-0 flex-1">
-        <PortalContainerProvider container={layer}>{children}</PortalContainerProvider>
+        <PortalContainerProvider container={layer}>{content}</PortalContainerProvider>
         {/* Where the overlays of the app open: a layer of the frame, which also holds what is `fixed` inside it. */}
         <div ref={setLayer} data-host-layer="" className="pointer-events-none absolute inset-0 z-40 transform-gpu *:pointer-events-auto" />
         <div style={{ bottom: `${foot}px` }} className="pointer-events-none absolute inset-x-3 z-50 flex justify-end [&_[data-toasts]]:w-full">

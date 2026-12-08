@@ -1,7 +1,7 @@
 // The showcase's app prototype gallery: one live prototype at a time with a clean single-row selector + pager
 // (replacing the 14-button wall) and zero duplicated Look controls.
 import * as React from 'react'
-import { colorTheme, type DensityId, type ThemeDef } from '../src/index'
+import { AMBIENTS, ambientById, colorTheme, fontById, isAmbientId, type AmbientId, type DensityId, type ThemeDef } from '../src/index'
 import { Button, Cluster, Column, Heading, Icon, Select, Split, Text, ToggleGroup, ToggleGroupItem } from '../src/primitives'
 import { Disclosure } from '../src/components'
 import { ToolbarPager } from '../src/layout'
@@ -99,6 +99,62 @@ const PROTOTYPE_GROUPS = [
   },
 ]
 
+const STYLE_META: Readonly<Record<AmbientId, { readonly market: string; readonly fit: string; readonly packSymbol: string; readonly packEntry: string | null }>> = {
+  neotokyo: { market: 'Programming · DevOps · AI agents', fit: 'Code workspaces, terminals, telemetry HUDs and real-time engineering tools', packSymbol: 'NEOTOKYO_ICONS', packEntry: '@acaprino/sigrid/icons-neotokyo' },
+  desk: { market: 'Finance · Trading · Operations', fit: 'Multi-panel Dock workstations, financial consoles, ERP grids and high-density tables', packSymbol: 'TABLER_ICONS', packEntry: '@acaprino/sigrid/icons-tabler' },
+  corporate: { market: 'Management · B2B · Team work', fit: 'Project management, billing, team mail, CRM and structured enterprise workflows', packSymbol: 'LUCIDE_ICONS', packEntry: '@acaprino/sigrid/icons-lucide' },
+  warm: { market: 'Personal · Lifestyle · Consumer', fit: 'Habit trackers, travel, wellness, food diaries and friendly mobile-first apps', packSymbol: 'PHOSPHOR_ICONS', packEntry: '@acaprino/sigrid/icons-phosphor' },
+  focus: { market: 'Productivity · ADHD · Daily focus', fit: 'Daily task stacks, single-item triage, calm calendars and low-noise work sessions', packSymbol: 'DREAMDIVER_ICONS', packEntry: null },
+  editorial: { market: 'Learning · Knowledge · Reading', fit: 'Course readers, wikis, notes, documentation and long-form study tools', packSymbol: 'XIOX_ICONS', packEntry: '@acaprino/sigrid/icons-xiox' },
+}
+
+const STYLE_OPTIONS = [
+  { value: 'default', label: 'App default look' },
+  ...AMBIENTS.map((a) => ({ value: a.id, label: `${a.label} · ${STYLE_META[a.id].market}` })),
+]
+
+const RECOMMENDED_STYLE: Readonly<Record<PrototypeId, AmbientId>> = {
+  'examples-daylist': 'focus',
+  'examples-mailroom': 'corporate',
+  'examples-runbench': 'neotokyo',
+  'examples-disk-sweep': 'desk',
+  'examples-leaf-notes': 'editorial',
+  'examples-almanac': 'editorial',
+  'examples-field-studio': 'corporate',
+  'examples-plate': 'warm',
+  'examples-ridge': 'warm',
+  'examples-needle': 'warm',
+  'examples-farther': 'warm',
+  'examples-hours': 'focus',
+  'examples-stride': 'warm',
+  'examples-pocket-ledger': 'corporate',
+}
+
+function StyleSnippet({ ambient }: { ambient: AmbientId }) {
+  const def = ambientById(ambient)
+  const meta = STYLE_META[ambient]
+  const code = [
+    `import { IconProvider, ambientTheme, ambientTone, applyAmbient${meta.packEntry ? '' : `, ${meta.packSymbol}`} } from '@acaprino/sigrid'`,
+    ...(meta.packEntry ? [`import { ${meta.packSymbol} } from '${meta.packEntry}'`] : []),
+    `import { applyKeptScheme } from '@acaprino/sigrid/assemblies'`,
+    ``,
+    `const theme = ambientTheme({ ambient: '${def.id}' }) // pass color: '#rrggbb' for your brand`,
+    `applyKeptScheme({ theme, tone: ambientTone('${def.id}'), storageKey: 'app.scheme' })`,
+    `applyAmbient(document.documentElement, '${def.id}')`,
+    `// Wrap root with <IconProvider pack={${meta.packSymbol}}>`,
+  ].join('\n')
+  return (
+    <Disclosure label={`Artistic style: ${def.label} (${meta.market})`} summary={`${fontById(def.font).label}${def.heading ? ` + ${fontById(def.heading.font).label}` : ''} · ${def.density}`}>
+      <Column gap="sm">
+        <Text as="p" variant="soft">{meta.fit}. Recommended pack: <code>{meta.packSymbol}</code> (`{def.material}`, `{def.harmony}`, `{def.tone}`).</Text>
+        <pre className="overflow-x-auto rounded-md bg-paper-2 p-3 font-mono text-xs text-ink">
+          <code>{code}</code>
+        </pre>
+      </Column>
+    </Disclosure>
+  )
+}
+
 function HostGuide({ open }: { open: boolean }) {
   return (
     <section id="examples-hosts" aria-labelledby="examples-hosts-title">
@@ -134,6 +190,10 @@ export function ExamplesView({
     return matchMedia('(width < 720px)').matches ? 'phone' : 'desktop'
   })
   const [selectedHost, selectHost] = React.useState<HostKind>(() => new URLSearchParams(location.search).get('host') === 'native' ? 'native' : 'web')
+  const [selectedStyle, setSelectedStyle] = React.useState<'default' | AmbientId>(() => {
+    const raw = new URLSearchParams(location.search).get('ambient')
+    return isAmbientId(raw) ? raw : 'default'
+  })
   const [run, setRun] = React.useState(0)
 
   const prototype = findPrototype(id) ?? PROTOTYPES[0]
@@ -141,6 +201,9 @@ export function ExamplesView({
   const { app: App, mode, prompt } = PREVIEWS[prototype.id]
   const device = mode === 'native' ? 'desktop' : selectedDevice
   const host = mode === 'both' ? selectedHost : mode
+  const activeAmbient: AmbientId | null = selectedStyle === 'default' ? null : selectedStyle
+  const suggestedAmbient = RECOMMENDED_STYLE[prototype.id]
+  const effectiveLook: Look = activeAmbient ? { ...look, ambient: activeAmbient } : { ...look, ambient: null }
 
   return (
     <Page
@@ -207,9 +270,24 @@ export function ExamplesView({
                     <ToggleGroupItem value="native">Tauri</ToggleGroupItem>
                   </ToggleGroup>
                 ) : <Text variant="note">{mode === 'native' ? 'Desktop · Tauri simulation' : 'Browser preview'}</Text>}
+                <div className="min-w-0 w-64">
+                  <Select
+                    aria-label="Artistic style"
+                    options={STYLE_OPTIONS}
+                    value={selectedStyle}
+                    animated={animated}
+                    onValueChange={(v) => setSelectedStyle(isAmbientId(v) ? v : 'default')}
+                  />
+                </div>
               </Cluster>
 
               <Cluster gap="xs" align="center">
+                {activeAmbient !== suggestedAmbient ? (
+                  <Button variant="ghost" size="sm" onClick={() => setSelectedStyle(suggestedAmbient)}>
+                    <Icon name="colors" />
+                    Try {ambientById(suggestedAmbient).label}
+                  </Button>
+                ) : null}
                 {onOpenLook ? (
                   <Button variant="ghost" size="sm" onClick={onOpenLook}>
                     <Icon name="sliders" />
@@ -224,11 +302,12 @@ export function ExamplesView({
             </Cluster>
 
             <div className="min-w-0 pb-2" role="group" aria-label={`${prototype.name} live preview`}>
-              <App key={`${prototype.id}:${device}:${host}:${run}`} device={device} host={host} animated={animated} density={density} look={look} />
+              <App key={`${prototype.id}:${device}:${host}:${run}`} device={device} host={host} animated={animated} density={density} look={effectiveLook} />
             </div>
             <div role="status" className="sr-only">
               {run > 0 ? <span key={run}>Preview reset to sample data.</span> : null}
             </div>
+            {activeAmbient ? <StyleSnippet ambient={activeAmbient} /> : null}
           </Column>
         </section>
 

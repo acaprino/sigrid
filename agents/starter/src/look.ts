@@ -27,8 +27,10 @@ export const DENSITY: DensityId = 'normal'
 
 /**
  * The type: the font of the interface and, if the titles have another, theirs with its weight (400, 500 or 600).
- * `instrument` (default), `plex` and `inter` come with the toolkit (`fonts.css`); any other id of `FONTS` is drawn
- * only where the app brings its files, and falls back along its stack where it does not.
+ * Ten OFL families (`BUNDLED_FONT_IDS`) come with the toolkit (`fonts.css`): `instrument` (default), `plex`, `inter`,
+ * `lexend`, `atkinson`, `nunito`, `serif`, `exo`, `chakra` and `mono`. Any other id of `FONTS` falls back along its
+ * stack unless the app loads its files. For a ready-made direction (font, corners, material, density and tone
+ * together), see `ambientTheme`, `ambientTone` and `applyAmbient`.
  */
 export const FONT: FontId = 'instrument'
 export const HEADING: { font: FontId; weight: HeadingWeight } | null = null

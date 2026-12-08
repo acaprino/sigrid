@@ -1,9 +1,13 @@
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import * as React from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
-import { DEFAULT_FONT } from '../src/theme-catalog'
-import { BASE_THEME, applyFont, applyTheme } from '../src/themes'
+import { AMBIENTS, AMBIENT_IDS, ambientTheme, ambientTone, applyAmbient, isAmbientId } from '../src/ambients'
+import { BUNDLED_FONT_IDS, DEFAULT_FONT, FONTS } from '../src/theme-catalog'
+import { BASE_THEME, FONT_VARIABLE, HEADING_FONT_VARIABLE, MONO_FONT_VARIABLE, applyFont, applyTheme, copyTheme, fontById, isFontId } from '../src/themes'
 import { DialogContent, DialogRoot, DialogTitle, DialogTrigger } from '../src/primitives'
+import { root } from './helpers'
 
 function DeepNest({ depth, children }: { depth: number; children: React.ReactNode }): React.ReactElement {
   return depth <= 0 ? <>{children}</> : <div><DeepNest depth={depth - 1}>{children}</DeepNest></div>
@@ -45,4 +49,63 @@ test('deeply nested portaled overlays sync scoped inline theme and direction wit
   expect(portal!.dir).toBe('rtl')
   expect(portal!.style.getPropertyValue('--color-paper')).toBe(paper)
   expect(portal!.style.getPropertyValue('--font-icon-stroke')).toBe('1.75')
+})
+
+test('bundled fonts exist on disk and applyAmbient coordinates fonts, density, theme tokens and copyTheme', () => {
+  const fontsCss = readFileSync(join(root, 'src', 'styles', 'fonts.css'), 'utf8')
+  const urls = Array.from(fontsCss.matchAll(/url\(\.\/fonts\/([^)]+)\)/g), (m) => m[1]!)
+  expect(urls.length).toBeGreaterThan(20)
+  for (const file of urls) expect(existsSync(join(root, 'src', 'styles', 'fonts', file))).toBe(true)
+
+  for (const id of BUNDLED_FONT_IDS) {
+    expect(isFontId(id)).toBe(true)
+    const def = FONTS.find((f) => f.id === id)
+    expect(def).toBeDefined()
+    const family = def!.stack.split(',')[0]!.replace(/^"|"$/g, '')
+    expect(fontsCss).toContain(`font-family: '${family}'`)
+  }
+
+  expect(AMBIENTS.map((a) => a.id)).toEqual([...AMBIENT_IDS])
+  expect(isAmbientId('neotokyo')).toBe(true)
+  expect(isAmbientId('desk')).toBe(true)
+  expect(isAmbientId('unknown')).toBe(false)
+  expect(ambientTone('corporate')).toBeNull()
+  expect(ambientTone('focus')).toEqual({ intensity: 'faded', light: 'theme' })
+
+  const customDesk = ambientTheme({ ambient: 'desk', color: '#00857a' })
+  expect(customDesk.shape).toBe('square')
+  expect(customDesk.controls).toBe('strong')
+  expect(customDesk.keys).toBe('boxed')
+  expect(customDesk.sidebar).toBe('scura')
+  expect(customDesk.material).toBe('solid')
+
+  const source = document.createElement('div')
+  const clone = document.createElement('div')
+  applyAmbient(source, 'neotokyo', { scheme: 'dark' })
+  expect(source.getAttribute('data-ambient')).toBe('neotokyo')
+  expect(source.getAttribute('data-font')).toBe('exo')
+  expect(source.getAttribute('data-font-heading')).toBe('chakra')
+  expect(source.getAttribute('data-density')).toBe('compact')
+  expect(source.getAttribute('data-keys')).toBe('boxed')
+  expect(source.getAttribute('data-controls')).toBe('strong')
+  expect(source.getAttribute('data-material')).toBe('glass')
+  expect(source.style.getPropertyValue(FONT_VARIABLE)).toBe(fontById('exo').stack)
+  expect(source.style.getPropertyValue(HEADING_FONT_VARIABLE)).toBe(fontById('chakra').stack)
+  expect(source.style.getPropertyValue(MONO_FONT_VARIABLE)).toBe(fontById('mono').stack)
+
+  copyTheme(source, clone)
+  expect(clone.getAttribute('data-ambient')).toBe('neotokyo')
+  expect(clone.style.getPropertyValue(MONO_FONT_VARIABLE)).toBe(fontById('mono').stack)
+
+  applyAmbient(source, 'editorial')
+  expect(source.getAttribute('data-ambient')).toBe('editorial')
+  expect(source.getAttribute('data-font')).toBe('atkinson')
+  expect(source.getAttribute('data-font-heading')).toBe('serif')
+  expect(source.style.getPropertyValue(MONO_FONT_VARIABLE)).toBe('')
+
+  applyAmbient(source, null)
+  expect(source.getAttribute('data-ambient')).toBeNull()
+  expect(source.getAttribute('data-font')).toBeNull()
+  expect(source.getAttribute('data-font-heading')).toBeNull()
+  expect(source.style.getPropertyValue(MONO_FONT_VARIABLE)).toBe('')
 })

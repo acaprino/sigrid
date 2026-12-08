@@ -169,16 +169,36 @@ versions and licences.
 
 Instrument Sans is the shared interface default. The stylesheet uses weight 400 for body text and weight 500 for
 titles. `Prose` uses the interface face at 16px with 28px line spacing, and code uses the platform monospace stack.
-`styles.css` includes the bundled faces. When compiling Tailwind, import `@acaprino/sigrid/fonts.css` alongside the
-theme stylesheet to load the faces locally. Instrument Sans includes normal and italic for Latin and extended Latin.
-Inter and the system stack supply missing glyphs.
+`styles.css` includes the bundled faces (`BUNDLED_FONT_IDS`): `instrument` (default), `plex` (IBM Plex Sans), `inter`
+(fallback), `lexend` (Lexend), `atkinson` (Atkinson Hyperlegible Next), `nunito` (Nunito), `serif` (Source Serif 4),
+`exo` (Exo 2), `chakra` (Chakra Petch) and `mono` (JetBrains Mono). When compiling Tailwind, import
+`@acaprino/sigrid/fonts.css` alongside the theme stylesheet to load the faces locally; browsers download a `.woff2`
+only when a face is rendered. Inter and the system stack supply missing glyphs.
 
-`applyFont(el, 'plex')` selects the bundled IBM Plex Sans. `applyFont(el, 'system')` uses the platform font.
+`applyFont(el, 'lexend')` selects bundled Lexend; `applyFont(el, 'system')` uses the platform font.
 `applyFont(el, 'plex', { iconStroke: 1.75 })` pairs the face with a 1.75px stroke on standard interface icons.
 The stroke applies within that scope and survives theme changes. Omit `iconStroke` to inherit it (1.5px by default).
-`applyFont(el, DEFAULT_FONT)` clears that scope's override. `applyHeadingFont(el, 'serif', 400)` sets the title face
-and weight for that scope. Load the chosen face locally if it is outside the bundled families. Passing `null` to
-`applyHeadingFont` restores the inherited heading role. See **Foundations → Typography** in the showcase.
+`applyFont(el, DEFAULT_FONT)` clears that scope's override. `applyHeadingFont(el, 'serif', 600)` sets bundled
+Source Serif 4 as the title face and weight for that scope. Load any face outside `BUNDLED_FONT_IDS` locally.
+Passing `null` to `applyHeadingFont` restores the inherited heading role. See **Foundations → Typography** in the showcase.
+
+## Ambients
+
+`AMBIENTS` exports six artistic GUI directions matched to an app's purpose, target audience and market. Each pairs
+existing theme dials (`shape`/`radii`, `controls`, `keys`, `sidebar`, `material`, `harmony`, `tone`, `dark`),
+typography (`font`, `heading`, optional `--font-mono`), `density`, and a recommended icon pack id without custom CSS:
+
+- `neotokyo` (**Programming · DevOps · AI agents**): `Exo 2` UI, `Chakra Petch` headings, `JetBrains Mono` data, `square` 0px, `controls: 'strong'`, `keys: 'boxed'`, `material: 'glass'`, `compact`, `vivid`, `tetradic`, `deep` tinted dark; pairs with `NEOTOKYO_ICONS`.
+- `desk` (**Finance · Trading · Operations**): `IBM Plex Sans` + `JetBrains Mono`, signal amber on deep neutral dark, `square` 0px, `controls: 'strong'`, `keys: 'boxed'`, `sidebar: 'scura'`, `solid`, `compact`, `vivid`, `complementary`; pairs with `TABLER_ICONS`.
+- `corporate` (**Management · B2B · Team work**): `Instrument Sans`, `sharp` 2/4/6px, `sidebar: 'piena'`, `solid`, `normal`, `balanced`, `monochromatic`, standard neutral dark; pairs with `LUCIDE_ICONS`.
+- `warm` (**Personal · Lifestyle · Consumer**): `Nunito`, plush 18px cards and `9999px` pill buttons/chips, `glass`, `analogous`, `vivid`, warm tinted surfaces; pairs with `PHOSPHOR_ICONS`.
+- `focus` (**Productivity · ADHD · Daily focus**): `Lexend`, `soft` 4/6/10px, `large` 48px density, `calm`, `monochromatic`, `solid`, soft neutral dark; pairs with `DREAMDIVER_ICONS`.
+- `editorial` (**Learning · Knowledge · Reading**): `Atkinson Hyperlegible Next` UI, `Source Serif 4` headings, warm paper, `soft`, `normal`, `calm`, `tetradic`; pairs with `XIOX_ICONS`.
+
+Build the `ThemeDef` with `ambientTheme({ ambient: 'neotokyo', color })` (omit `color` to use the ambient's
+recommended seed), pair it with `ambientTone('neotokyo')`, and call `applyAmbient(document.documentElement, 'neotokyo')`
+for typography and density (or pass `{ scheme }` to apply theme tokens in the same call). Preview all six styles live
+on any of the 14 apps in **App prototypes** (`?view=prototypes&ambient=neotokyo`).
 
 ## Density
 

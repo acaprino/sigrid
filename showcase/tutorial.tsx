@@ -623,7 +623,9 @@ function TypographyStep({ animated }: { animated: boolean }) {
             <ToggleGroup aria-label="Typeface" value={font} onValueChange={(v) => v && setFont(v as FontId)} animated={animated}>
               <ToggleGroupItem value="instrument">Instrument Sans</ToggleGroupItem>
               <ToggleGroupItem value="plex">IBM Plex Sans</ToggleGroupItem>
-              <ToggleGroupItem value="inter">Inter</ToggleGroupItem>
+              <ToggleGroupItem value="lexend">Lexend</ToggleGroupItem>
+              <ToggleGroupItem value="atkinson">Atkinson Next</ToggleGroupItem>
+              <ToggleGroupItem value="nunito">Nunito</ToggleGroupItem>
             </ToggleGroup>
           </Column>
 

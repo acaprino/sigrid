@@ -12,6 +12,7 @@ x-zsd:
       - src/styles/theme.css
       - src/theme-engine.ts
       - src/theme-catalog.ts
+      - src/ambients.ts
       - src/styles/fonts.css
       - src/internal/motion-registry.ts
       - src/internal/media.ts
@@ -74,7 +75,7 @@ x-zsd:
       - "Colours: engine only (colorTheme neutral), opaque pressed tokens."
       - "Coarse pointer: >=44px rows and hit areas, >=36px controls, body-lg text/fields, phone bottom sheets."
       - "R10 exception: colour picker uses 24px swatches; part `color` prop overrides accent."
-      - "Font system: Instrument Sans default; platform monospace for code."
+      - "Font system: Instrument Sans default; ten bundled OFL faces."
   implementation:
     token-source: src/styles/theme.css
     component-sources:
@@ -86,6 +87,7 @@ x-zsd:
     style-sources:
       - src/theme-engine.ts
       - src/theme-catalog.ts
+      - src/ambients.ts
       - src/styles/theme.css
     font-assets:
       - src/styles/fonts.css
@@ -287,7 +289,7 @@ typography:
     fontWeight: 400
     lineHeight: 1.43
   body-md-plex:
-    fontFamily: "IBM Plex Sans, Inter, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, Lexend, Nunito, Exo 2, Chakra Petch, sans-serif"
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.43
@@ -297,7 +299,7 @@ typography:
     fontWeight: 400
     lineHeight: 1.38
   reading:
-    fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"
+    fontFamily: "Instrument Sans, Atkinson Hyperlegible Next, Source Serif 4"
     fontSize: 16px
     fontWeight: 400
     lineHeight: 1.75
@@ -312,7 +314,7 @@ typography:
     fontWeight: 500
     lineHeight: 1.5
   code-sm:
-    fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace"
+    fontFamily: "JetBrains Mono, ui-monospace, Menlo, Consolas, monospace"
     fontSize: 13px
     fontWeight: 400
     lineHeight: 1.38
@@ -514,11 +516,11 @@ Engine supplies eighteen user dots (`x-zsd.icons.dot`, 3:1), eight label pairs a
 - `reading-title-lg`, `reading-title-sm`: Article headlines (`ArticleHeader`, large `Prose`) and hero figures (`Metric`, `ProgressRing`).
 - `title-lg`, `title-md`, `title-sm`, `headline-md`: Page, section, card and dialog titles.
 - `body-lg`: Coarse-pointer body text and fields (`pointer-coarse:text-base`).
-- `body-md`, `body-md-plex`: Fine-pointer body text in Instrument Sans or bundled IBM Plex Sans.
+- `body-md`, `body-md-plex`: Fine-pointer body text in Instrument Sans or bundled OFL faces.
 - `body-sm`, `reading`: Compact metadata (`body-sm`) and long prose (`reading` in `Column width="prose"`).
 - `label-md`, `label-sm`, `code-sm`: Control labels, badges, key hints and inline code (`font-mono`).
 
-Sigrid bundles Instrument Sans with Inter and system sans fallback. `applyFont` sets the interface face and `iconStroke`; `applyHeadingFont` overrides headings.
+Sigrid bundles ten OFL faces with Inter fallback. `applyFont`, `applyHeadingFont` and `applyAmbient` set face, headings and density.
 
 Use 400 for body/reading, 500 for control labels, 600 for titles/emphasis, 700 for bold tabs, and tabular numbers for counts. Pair `label-md` with `size-md` icons on the shared stroke.
 

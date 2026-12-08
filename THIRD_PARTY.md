@@ -615,6 +615,27 @@ copyright and the licence below are the ones written in the files' own name tabl
 - **Inter** 4.001 (**SIL Open Font License 1.1**, Copyright 2016 The Inter Project Authors, https://github.com/rsms/inter):
   `inter-0.woff2` to `inter-6.woff2`, at the same three weights. The fallback in every stack, for the glyphs outside
   Latin.
+- **Lexend** (**SIL Open Font License 1.1**, Copyright 2019 The Lexend Project Authors, https://github.com/googlefonts/lexend):
+  Latin and extended Latin variable WOFF2 files (normal, weights 400–600) from
+  [`@fontsource-variable/lexend` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/lexend/v/5.3.1). Available through `applyFont(el, 'lexend')` and the `focus` ambient.
+- **Atkinson Hyperlegible Next** (**SIL Open Font License 1.1**, Copyright 2020–2024 The Atkinson Hyperlegible Next Project Authors, https://github.com/googlefonts/atkinson-hyperlegible-next):
+  Latin and extended Latin variable WOFF2 files (normal and italic, weights 400–600) from
+  [`@fontsource-variable/atkinson-hyperlegible-next` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/atkinson-hyperlegible-next/v/5.3.1). Available through `applyFont(el, 'atkinson')` and the `editorial` ambient.
+- **Nunito** (**SIL Open Font License 1.1**, Copyright 2014 The Nunito Project Authors, https://github.com/googlefonts/nunito):
+  Latin and extended Latin variable WOFF2 files (normal and italic, weights 400–600) from
+  [`@fontsource-variable/nunito` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/nunito/v/5.3.1). Available through `applyFont(el, 'nunito')` and the `warm` ambient.
+- **Source Serif 4** (**SIL Open Font License 1.1**, Copyright Adobe / Google Fonts, https://github.com/adobe-fonts/source-serif):
+  Latin and extended Latin variable WOFF2 files (normal and italic, weights 400–600) from
+  [`@fontsource-variable/source-serif-4` 5.3.2](https://www.npmjs.com/package/@fontsource-variable/source-serif-4/v/5.3.2). Available through `applyFont(el, 'serif')`, `applyHeadingFont(el, 'serif')` and the `editorial` ambient.
+- **Exo 2** (**SIL Open Font License 1.1**, Copyright 2013 The Exo 2 Project Authors, https://github.com/googlefonts/Exo-2.0):
+  Latin and extended Latin variable WOFF2 files (normal and italic, weights 400–600) from
+  [`@fontsource-variable/exo-2` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/exo-2/v/5.3.1). Available through `applyFont(el, 'exo')` and the `neotokyo` ambient.
+- **Chakra Petch** (**SIL Open Font License 1.1**, Copyright 2018 The Chakra Petch Project Authors, https://github.com/m4rc1e/Chakra-Petch):
+  Latin and extended Latin static WOFF2 files (normal and italic, weights 400, 500 and 600) from
+  [`@fontsource/chakra-petch` 5.3.1](https://www.npmjs.com/package/@fontsource/chakra-petch/v/5.3.1). Available through `applyFont(el, 'chakra')`, `applyHeadingFont(el, 'chakra')` and the `neotokyo` ambient.
+- **JetBrains Mono** (**SIL Open Font License 1.1**, Copyright 2020 The JetBrains Mono Project Authors, https://github.com/JetBrains/JetBrainsMono):
+  Latin and extended Latin variable WOFF2 files (normal, weights 400–600) from
+  [`@fontsource-variable/jetbrains-mono` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/jetbrains-mono/v/5.3.1). Available through `applyFont(el, 'mono')` and the `neotokyo` / `desk` ambients.
 
 ## charles-design-laws
 

@@ -3,6 +3,7 @@
 // on, every part of a control 3:1 (WCAG 1.4.3 & 1.4.11). Covers all 4 harmonies, 3 vividness tones, 3 sidebar styles
 // (`tenue`, `piena`, `scura`) and default / neutral / tinted grounds.
 import { expect, test } from 'vitest'
+import { AMBIENTS, ambientTheme, ambientTone } from '../src/ambients'
 import { COLOR_HARMONIES, colorTheme } from '../src/color-theme'
 import { COLORS as USER_MARKS } from '../src/colors'
 import { HUE_NAMES, hueFill } from '../src/hues'
@@ -134,6 +135,18 @@ test('all four harmonies, three vividness tones, and three sidebar styles hold W
               if (!(ratio >= needs)) failed.push(`${color} ${harmony} ${sidebar} ${preset} ${scheme}: ${name} ${ratio.toFixed(2)}`)
             }
           }
+        }
+      }
+    }
+  }
+  for (const ambient of AMBIENTS) {
+    for (const color of [undefined, '#00857a', '#6d28d9'] as const) {
+      const theme = ambientTheme({ ambient: ambient.id, color })
+      const tone = ambientTone(ambient.id)
+      for (const scheme of ['light', 'dark'] as const) {
+        const colors = tokensFor(theme, scheme, tone).colors as Record<string, string>
+        for (const [name, ratio, needs] of pairs(colors, theme.sidebar)) {
+          if (!(ratio >= needs)) failed.push(`ambient ${ambient.id} ${color ?? 'default'} ${scheme}: ${name} ${ratio.toFixed(2)}`)
         }
       }
     }

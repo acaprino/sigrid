@@ -6,6 +6,7 @@
 // assemblies that rest on a library an app may not need have entries of their own (`/table`, `/virtual`, `/reorder`,
 // `/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/chart`). No app concepts anywhere: each app composes its screens on top of this (the example
 // applications are in `agents/examples`).
+export { AMBIENTS, AMBIENT_IDS, ambientById, ambientTheme, ambientTone, applyAmbient, isAmbientId, type AmbientDef, type AmbientIconPackId, type AmbientId, type AmbientThemePick, type ApplyAmbientOptions } from './ambients'
 export { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, colorTheme, harmonyColors, isColorHarmony, spotFor, spotOf, type ColorHarmony, type ColorThemePick } from './color-theme'
 export { COLORS, COLOR_NAMES, colorHue, markHueAttrs } from './colors'
 export { DEFAULT_DENSITY, DENSITIES, DENSITY_LIMITS, DENSITY_VARIABLES, TOUCH_TARGET, applyDensity, densityById, densityOf, densityVariables, densityWith, isDensityId, type Density, type DensityDef, type DensityId, type DensityOverride } from './density'
@@ -34,10 +35,10 @@ export { PortalContainerProvider, usePortalContainer } from './internal/portal-c
 export { TAG_COLOR, TAG_HUES, TAG_PILL, tagColorAttrs, tagHue } from './internal/tag-color'
 export { cn } from './lib/utils'
 export { PALETTE_COMBOS, palettePick, paletteTheme, type PaletteCombo, type PalettePick } from './palette'
-export { DARK_DEPTHS, DARK_TINTS, DEFAULT_DARK_DEPTH, DEFAULT_DARK_TINT, DEFAULT_FONT, DEFAULT_SHAPE, DISPLAY_FONT, FONTS, SHAPE_RADII, SIDEBAR_KINDS, SYSTEM_FONT, THEME_SHAPES, isSidebarKind, isThemeRadii, isThemeShape, themeDark, type DarkDepth, type DarkTint, type FontDef, type FontId, type GlassLevels, type PaletteProfile, type SidebarKind, type Surfaces, type ThemeDark, type ThemeDef, type ThemeRadii, type ThemeShape } from './theme-catalog'
+export { BUNDLED_FONT_IDS, DARK_DEPTHS, DARK_TINTS, DEFAULT_DARK_DEPTH, DEFAULT_DARK_TINT, DEFAULT_FONT, DEFAULT_SHAPE, DISPLAY_FONT, FONTS, SHAPE_RADII, SIDEBAR_KINDS, SYSTEM_FONT, THEME_SHAPES, isSidebarKind, isThemeRadii, isThemeShape, themeDark, type DarkDepth, type DarkTint, type FontDef, type FontId, type GlassLevels, type PaletteProfile, type SidebarKind, type Surfaces, type ThemeDark, type ThemeDef, type ThemeRadii, type ThemeShape } from './theme-catalog'
 export { DARK_POLARITY_LC, FIXED, LABEL_LC, LABEL_WCAG, STATUS, activeOf, apca, contrast, fillLabel, fit, fromHex, hoverOf, labelReads, luminance, over, solveFill, solveMark, themeTokens, toHex, tokensFor, type Oklch, type ThemeScheme, type ThemeTokens } from './theme-engine'
 export { DEFAULT_TONE_INTENSITY, DEFAULT_TONE_LIGHT, OWN_BACKGROUNDS, OWN_SECONDS, OWN_SIDEBARS, OWN_TINTS, TONE_INTENSITIES, TONE_LIGHTS, TONE_PRESETS, isAccentColor, ownTheme, presetTone, themeTone, tonePresetOf, type OwnTheme, type ThemeTone, type TonePreset } from './theme-engine'
-export { BASE_THEME, FONT_VARIABLE, HEADING_FONT_VARIABLE, HEADING_WEIGHT_VARIABLE, THEME_ATTRIBUTES, THEME_VARIABLES, applyFont, applyHeadingFont, applyTheme, copyTheme, fontById, isFontId, themeVariables, toneHasEffect, type FontOptions, type HeadingWeight, type ThemePick } from './themes'
+export { BASE_THEME, FONT_VARIABLE, HEADING_FONT_VARIABLE, HEADING_WEIGHT_VARIABLE, MONO_FONT_VARIABLE, THEME_ATTRIBUTES, THEME_VARIABLES, applyFont, applyHeadingFont, applyTheme, copyTheme, fontById, isFontId, themeVariables, toneHasEffect, type FontOptions, type HeadingWeight, type ThemePick } from './themes'
 export { DEFAULT_WORDS, WordsProvider, useLocale, useWords, withWords, type AvatarLook, type CalendarSpan, type ChoiceWords, type Words, type WordsOverride } from './words'
 export { ITALIAN_WORDS } from './words-it'
 export { LOCALE_BY_LANGUAGE, WORDS_BY_LANGUAGE, type SigridLanguage } from './languages'

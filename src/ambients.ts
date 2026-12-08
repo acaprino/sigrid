@@ -1,0 +1,317 @@
+// Curated look directions ("ambients") that pair Sigrid's existing theme, typography, corner, border, material,
+// harmony, tone and density dials into six distinct, contrast-verified presets (`neotokyo`, `desk`, `corporate`,
+// `warm`, `focus`, `editorial`). Each ambient carries a recommended seed colour and icon pack id while letting any
+// app override its brand colour, icon pack or individual dials without writing custom CSS.
+import { applyDensity, DEFAULT_DENSITY, isDensityId, type DensityId } from './density'
+import {
+  isColorHarmony,
+  isSidebarKind,
+  isThemeRadii,
+  isThemeShape,
+  type ColorHarmony,
+  type FontId,
+  type PaletteProfile,
+  type SidebarKind,
+  type ThemeDark,
+  type ThemeDef,
+  type ThemeRadii,
+  type ThemeShape,
+} from './theme-catalog'
+import { fromHex, isAccentColor, presetTone, type ThemeScheme, type ThemeTone, type TonePreset } from './theme-engine'
+import { applyFont, applyHeadingFont, applyTheme, fontById, MONO_FONT_VARIABLE, type HeadingWeight } from './themes'
+
+/** The six curated ambient ids offered by Sigrid. */
+export const AMBIENT_IDS = ['neotokyo', 'desk', 'corporate', 'warm', 'focus', 'editorial'] as const
+export type AmbientId = (typeof AMBIENT_IDS)[number]
+
+/** Recommended official Sigrid icon pack id paired with an ambient (kept as data so core imports no optional packs). */
+export type AmbientIconPackId = 'neotokyo' | 'tabler' | 'lucide' | 'phosphor' | 'dreamdiver' | 'xiox'
+
+/** The full specification of one Sigrid ambient direction. */
+export interface AmbientDef {
+  readonly id: AmbientId
+  readonly label: string
+  /** Recommended seed colour (`#rrggbb`) used when an app does not supply its own brand colour. */
+  readonly color: string
+  /** Optional fixed OKLCH ground hue (degrees); absent derives the subtle ground tint from the brand colour. */
+  readonly groundHue?: number | undefined
+  /** OKLCH chroma of the ground ladder (0 for pure neutral grays, up to 0.02 for warm paper or tinted glass). */
+  readonly chroma: number
+  readonly sidebar: SidebarKind
+  readonly palette: PaletteProfile
+  readonly harmony: ColorHarmony
+  readonly tone: TonePreset
+  readonly shape?: ThemeShape | undefined
+  readonly radii?: ThemeRadii | undefined
+  readonly controls: 'divider' | 'strong'
+  readonly keys: 'plain' | 'boxed'
+  readonly material: 'solid' | 'glass'
+  readonly light?: 'bright' | undefined
+  readonly dark: ThemeDark
+  readonly density: DensityId
+  readonly font: FontId
+  readonly heading: { readonly font: FontId; readonly weight: HeadingWeight } | null
+  /** Optional monospace font id override (e.g. `'mono'` for JetBrains Mono HUD telemetry). */
+  readonly monoFont?: FontId | undefined
+  /** Optional standard icon stroke in px. */
+  readonly iconStroke?: number | undefined
+  /** Recommended icon pack id for `<IconProvider pack={…}>`. */
+  readonly iconPack: AmbientIconPackId
+}
+
+/**
+ * The six curated Sigrid ambient directions:
+ * - `neotokyo`: futuristic 2000s HUD (`Chakra Petch` titles, `Exo 2` UI, `JetBrains Mono` data, `square` 0px, `strong` borders, `boxed` keys, `glass`, `compact`, `vivid`, `tetradic`, `deep` tinted dark, `NEOTOKYO_ICONS`);
+ * - `desk`: trading terminal / dense multi-panel workstation (`IBM Plex Sans` + `JetBrains Mono`, signal amber on neutral deep black, `square` 0px, `strong` borders, `boxed` keys, `scura` sidebar, `solid`, `compact`, `vivid`, `complementary`, `TABLER_ICONS`);
+ * - `corporate`: clean executive workspace (`Instrument Sans`, `sharp` 2/4/6px, `piena` brand sidebar, `solid`, `normal`, `balanced`, `monochromatic`, neutral dark, `LUCIDE_ICONS`);
+ * - `warm`: soft personal app (`Nunito`, plush 18px cards + `9999px` pill buttons/chips, `glass`, `analogous`, `vivid`, warm tinted ground, `PHOSPHOR_ICONS`);
+ * - `focus`: ADHD-calm zero-noise flow (`Lexend`, `soft` 4/6/10px, `large` 48px rows, `calm`, `monochromatic`, `solid`, `soft` neutral dark, `DREAMDIVER_ICONS`);
+ * - `editorial`: long-form reading & notes (`Atkinson Hyperlegible Next` UI, `Source Serif 4` headings, warm ivory paper, `soft`, `calm`, `tetradic`, `XIOX_ICONS`).
+ */
+export const AMBIENTS: readonly AmbientDef[] = [
+  {
+    id: 'neotokyo',
+    label: 'Neo-Tokyo',
+    // design-check-ignore-next-line color-value: recommended seed colour for the Neo-Tokyo ambient direction
+    color: '#0294d8',
+    chroma: 0.018,
+    sidebar: 'tenue',
+    palette: 'crisp',
+    harmony: 'tetradic',
+    tone: 'vivid',
+    shape: 'square',
+    controls: 'strong',
+    keys: 'boxed',
+    material: 'glass',
+    light: 'bright',
+    dark: { depth: 'deep', tint: 'theme' },
+    density: 'compact',
+    font: 'exo',
+    heading: { font: 'chakra', weight: 600 },
+    monoFont: 'mono',
+    iconPack: 'neotokyo',
+  },
+  {
+    id: 'desk',
+    label: 'Desk',
+    // design-check-ignore-next-line color-value: recommended seed colour for the Desk trading workstation ambient
+    color: '#d97706',
+    chroma: 0,
+    sidebar: 'scura',
+    palette: 'crisp',
+    harmony: 'complementary',
+    tone: 'vivid',
+    shape: 'square',
+    controls: 'strong',
+    keys: 'boxed',
+    material: 'solid',
+    dark: { depth: 'deep', tint: 'neutral' },
+    density: 'compact',
+    font: 'plex',
+    heading: null,
+    monoFont: 'mono',
+    iconPack: 'tabler',
+  },
+  {
+    id: 'corporate',
+    label: 'Corporate',
+    // design-check-ignore-next-line color-value: recommended seed colour for the Corporate ambient direction
+    color: '#2454d6',
+    chroma: 0.004,
+    sidebar: 'piena',
+    palette: 'crisp',
+    harmony: 'monochromatic',
+    tone: 'balanced',
+    shape: 'sharp',
+    controls: 'divider',
+    keys: 'plain',
+    material: 'solid',
+    light: 'bright',
+    dark: { depth: 'standard', tint: 'neutral' },
+    density: 'normal',
+    font: 'instrument',
+    heading: null,
+    iconPack: 'lucide',
+  },
+  {
+    id: 'warm',
+    label: 'Warm',
+    // design-check-ignore-next-line color-value: recommended seed colour for the Warm ambient direction
+    color: '#d45d2a',
+    groundHue: 52,
+    chroma: 0.02,
+    sidebar: 'tenue',
+    palette: 'soft',
+    harmony: 'analogous',
+    tone: 'vivid',
+    radii: { sm: 8, md: 12, lg: 18, xl: 24, button: 9999, chip: 9999 },
+    controls: 'divider',
+    keys: 'plain',
+    material: 'glass',
+    light: 'bright',
+    dark: { depth: 'soft', tint: 'theme' },
+    density: 'normal',
+    font: 'nunito',
+    heading: null,
+    iconPack: 'phosphor',
+  },
+  {
+    id: 'focus',
+    label: 'Focus',
+    // design-check-ignore-next-line color-value: recommended seed colour for the Focus ambient direction
+    color: '#2f7d6d',
+    groundHue: 165,
+    chroma: 0.012,
+    sidebar: 'tenue',
+    palette: 'calm',
+    harmony: 'monochromatic',
+    tone: 'calm',
+    shape: 'soft',
+    controls: 'divider',
+    keys: 'plain',
+    material: 'solid',
+    light: 'bright',
+    dark: { depth: 'soft', tint: 'neutral' },
+    density: 'large',
+    font: 'lexend',
+    heading: null,
+    iconPack: 'dreamdiver',
+  },
+  {
+    id: 'editorial',
+    label: 'Editorial',
+    // design-check-ignore-next-line color-value: recommended seed colour for the Editorial ambient direction
+    color: '#8e2c52',
+    groundHue: 78,
+    chroma: 0.016,
+    sidebar: 'tenue',
+    palette: 'calm',
+    harmony: 'tetradic',
+    tone: 'calm',
+    shape: 'soft',
+    controls: 'divider',
+    keys: 'plain',
+    material: 'solid',
+    dark: { depth: 'soft', tint: 'theme' },
+    density: 'normal',
+    font: 'atkinson',
+    heading: { font: 'serif', weight: 600 },
+    iconPack: 'xiox',
+  },
+] as const
+
+const GRAY = 0.02
+const NEUTRAL_SLATE_HUE = 248
+
+/** True when `value` is one of the curated Sigrid ambient ids. */
+export function isAmbientId(value: unknown): value is AmbientId {
+  return (AMBIENT_IDS as readonly unknown[]).includes(value)
+}
+
+/** Looks up an ambient definition by id. */
+export function ambientById(id: AmbientId): AmbientDef {
+  return AMBIENTS.find((a) => a.id === id) ?? AMBIENTS[0]!
+}
+
+/** Returns the `ThemeTone` preset recommended by an ambient (`null` for `balanced`), ready to pass to `applyTheme` or `applyKeptScheme`. */
+export function ambientTone(id: AmbientId): ThemeTone | null {
+  return presetTone(ambientById(id).tone)
+}
+
+/** Inputs to build a `ThemeDef` from a Sigrid ambient, with optional per-app overrides. */
+export interface AmbientThemePick {
+  readonly ambient: AmbientId
+  readonly id?: string | undefined
+  readonly label?: string | undefined
+  /** Brand seed colour (`#rrggbb`). Absent: the ambient's recommended seed colour. */
+  readonly color?: string | undefined
+  /** Optional custom spot colour (`#rrggbb`), `null` to turn spot off, or omitted to follow `harmony`. */
+  readonly spot?: string | null | undefined
+  readonly harmony?: ColorHarmony | undefined
+  readonly sidebar?: SidebarKind | undefined
+  readonly material?: 'solid' | 'glass' | undefined
+  readonly shape?: ThemeShape | undefined
+  readonly radii?: ThemeRadii | undefined
+  readonly controls?: 'divider' | 'strong' | undefined
+  readonly keys?: 'plain' | 'boxed' | undefined
+  readonly dark?: ThemeDark | undefined
+}
+
+/**
+ * Builds a contrast-safe `ThemeDef` from one of Sigrid's curated ambients. Pass `color` to vest the app's own brand
+ * colour in that ambient's surfaces, corners, borders, material, harmony and dark ladder, or omit it to use the
+ * ambient's recommended colour.
+ */
+export function ambientTheme(pick: AmbientThemePick): ThemeDef {
+  const def = ambientById(pick.ambient)
+  const safeColor = isAccentColor(pick.color) ? pick.color.toLowerCase() : def.color
+  const parsed = fromHex(safeColor)
+  const hasHue = parsed.C >= GRAY
+  const hue = def.groundHue ?? (hasHue ? parsed.h : NEUTRAL_SLATE_HUE)
+  const chroma = Math.max(parsed.C, 0.001)
+  const harmony: ColorHarmony = isColorHarmony(pick.harmony) ? pick.harmony : pick.spot === null ? 'monochromatic' : def.harmony
+  const sidebar: SidebarKind = isSidebarKind(pick.sidebar) ? pick.sidebar : def.sidebar
+  const customSpot = isAccentColor(pick.spot) ? pick.spot.toLowerCase() : undefined
+  const radii = isThemeRadii(pick.radii) ? pick.radii : pick.shape === undefined ? def.radii : undefined
+  const shape = isThemeShape(pick.shape) ? pick.shape : radii ? undefined : def.shape
+
+  return {
+    id: pick.id ?? def.id,
+    label: pick.label ?? def.label,
+    hue,
+    chroma: def.chroma,
+    accent: [chroma, parsed.h],
+    sidebar,
+    palette: def.palette,
+    harmony,
+    ...(customSpot ? { spot: customSpot } : pick.spot === null ? { spot: 'none' } : {}),
+    ...(shape ? { shape } : {}),
+    ...(radii ? { radii } : {}),
+    controls: pick.controls ?? def.controls,
+    keys: pick.keys ?? def.keys,
+    material: pick.material ?? def.material,
+    ...(def.light ? { light: def.light } : {}),
+    dark: pick.dark ?? def.dark,
+  }
+}
+
+/** Optional overrides when calling `applyAmbient`. Pass `scheme` to apply the theme tokens in the same call. */
+export interface ApplyAmbientOptions extends Omit<AmbientThemePick, 'ambient'> {
+  /** When given, also calls `applyTheme` with `ambientTheme` and the ambient's recommended `tone`. */
+  readonly scheme?: ThemeScheme | undefined
+  /** Tone override when `scheme` is passed. Absent: `ambientTone(ambient)`. */
+  readonly tone?: ThemeTone | null | undefined
+  readonly density?: DensityId | undefined
+  readonly iconStroke?: number | undefined
+}
+
+/**
+ * Applies an ambient's typography (`applyFont`, `applyHeadingFont`, optional `--font-mono`), `applyDensity`, and
+ * `data-ambient` on `el`. When `options.scheme` is provided, also applies the ambient's `ThemeDef` and `tone`.
+ * Passing `null` clears the ambient attribute, monospace override, heading font, font and density back to defaults.
+ */
+export function applyAmbient(el: HTMLElement, ambient: AmbientId | null, options: ApplyAmbientOptions = {}): void {
+  if (ambient === null) {
+    el.removeAttribute('data-ambient')
+    el.style.removeProperty(MONO_FONT_VARIABLE)
+    applyFont(el, 'instrument')
+    applyHeadingFont(el, null)
+    applyDensity(el, DEFAULT_DENSITY)
+    return
+  }
+  const def = ambientById(ambient)
+  el.setAttribute('data-ambient', def.id)
+  applyFont(el, def.font, { iconStroke: options.iconStroke ?? def.iconStroke })
+  applyHeadingFont(el, def.heading ? def.heading.font : null, def.heading?.weight)
+  if (def.monoFont) el.style.setProperty(MONO_FONT_VARIABLE, fontById(def.monoFont).stack)
+  else el.style.removeProperty(MONO_FONT_VARIABLE)
+  applyDensity(el, isDensityId(options.density) ? options.density : def.density)
+
+  if (options.scheme) {
+    applyTheme(el, {
+      theme: ambientTheme({ ...options, ambient: def.id }),
+      scheme: options.scheme,
+      tone: options.tone === undefined ? presetTone(def.tone) : options.tone,
+    })
+  }
+}
