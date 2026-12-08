@@ -4,6 +4,13 @@ import { expect, test } from 'playwright/test'
 test('desktop navigation supports the sidebar, browser Back, keyboard search and the account of a sidebar', async ({ page }) => {
   await page.goto('/?view=overview')
   const navigation = page.getByRole('navigation', { name: 'Showcase navigation' })
+  // Chrome stays unselectable while the work area, inspector body and prose stay selectable in every AppShell.
+  await expect(navigation.getByRole('link', { name: 'Components' })).toHaveCSS('user-select', 'none')
+  await expect(page.getByRole('heading', { name: 'Build with Sigrid', level: 1 })).toHaveCSS('user-select', 'text')
+  await page.getByRole('button', { name: 'Look' }).click()
+  await expect(page.locator('[data-slot="inspector-body"]')).toHaveCSS('user-select', 'text')
+  await page.getByRole('button', { name: 'Look' }).click()
+
   await navigation.getByRole('link', { name: 'Components' }).click()
   await expect(page.getByRole('heading', { name: 'Components', level: 1 })).toBeVisible()
   await page.goBack()
@@ -146,6 +153,7 @@ test('typography uses the bundled face and pairs the navigation label with the s
   await expect(page.getByRole('heading', { name: 'Interface', level: 2 })).toHaveCSS('font-weight', '600')
   await expect(prose).toHaveCSS('font-weight', '400')
   await expect(prose).toHaveCSS('line-height', '28px')
+  await expect(prose).toHaveCSS('user-select', 'text')
 
   const faces = await page.evaluate(async () => Promise.all([
     document.fonts.load('600 24px "Instrument Sans"', 'Typography'),
@@ -159,6 +167,7 @@ test('typography uses the bundled face and pairs the navigation label with the s
   await expect(settings).toHaveAttribute('aria-current', 'page')
   await expect(settings).toHaveCSS('font-weight', '500')
   await expect(settings).toHaveCSS('font-size', '14px')
+  await expect(settings).toHaveCSS('user-select', 'none')
 
   const icon = settings.locator('svg')
   await expect(icon).toHaveCSS('width', '16px')

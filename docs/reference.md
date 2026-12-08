@@ -320,9 +320,9 @@ const win = getCurrentWindow()
 ```
 
 Two more switches make a page behave as a program in a window of its own; a page in a browser tab leaves them off.
-`AppShell desktop` keeps the chrome unselectable with the arrow cursor (the content, the inspector's body, fields and
-`data-selectable` stay selectable) and opens every overlay under the title bar, so the window can still be moved and
-closed while a dialog is open. `useDesktopGuard()` takes away the browser's own keys (reload, print, find, the
+`AppShell desktop` keeps the arrow cursor on links and opens every overlay under the title bar, so the window can still
+be moved and closed while a dialog is open (chrome is unselectable in every `AppShell`, while the content, the
+inspector's body, prose, markdown, fields and `data-selectable` stay selectable). `useDesktopGuard()` takes away the browser's own keys (reload, print, find, the
 developer tools), its right-press menu outside fields, the mouse's back and forward buttons and the dragging of
 pictures and links; `ownKeysIn` names a terminal or an editor that keeps its keys.
 

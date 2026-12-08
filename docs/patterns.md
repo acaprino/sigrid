@@ -491,9 +491,9 @@ with the conditions to try the screen that fits in: view Practices, section «Ph
 For an app that runs in its own window (Tauri, or any host without a browser around the page), three switches make
 it behave as a program. They are Imago's techniques; on a page in a browser tab leave them off.
 
-- `AppShell desktop`: the chrome is not selectable and keeps the arrow cursor, while the content, the inspector's body
-  and every field stay selectable (mark anything else with `data-selectable`). What opens over the window opens under
-  the title bar, so the window can still be moved, minimized and closed while a dialog is open.
+- `AppShell desktop`: overlays open under the title bar (so the window can still be moved, minimized and closed while a
+  dialog is open) and links keep the arrow cursor. Chrome is unselectable across every `AppShell`, while the content,
+  the inspector's body, prose, markdown, fields and `data-selectable` stay selectable.
 - `useDesktopGuard()`: the browser's own keys (reload, print, find, the developer tools), its right-press menu outside
   fields, the mouse's back and forward buttons and the dragging of pictures and links do nothing. Name a terminal or
   an editor in `ownKeysIn` and it keeps its keys.

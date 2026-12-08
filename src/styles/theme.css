@@ -550,33 +550,10 @@
   container-type: normal;
 }
 
-/* The frame of an app as the window of a program (`AppShell desktop`, src/layout/app-shell.tsx). Its chrome is
-   not selectable and keeps the arrow cursor; the content, the body of the inspector, every field and what carries
-   `data-selectable` are selectable; a control is chrome wherever it is. The overlays of the frame mount into a layer
-   that starts under the title bar: the transform makes it the box their `position: fixed` is measured from, so a
-   dialog's backdrop stops at the bar and the window can still be moved and closed. The layer itself takes no pointer;
-   what mounts in it does. */
-[data-slot="app-shell"][data-desktop] {
-  -webkit-user-select: none;
-  user-select: none;
-  cursor: default;
-}
-[data-slot="app-shell"][data-desktop] :is([data-slot="app-shell-content"], [data-slot="inspector-body"], input, textarea, [contenteditable]:not([contenteditable="false"]), [data-selectable]) {
-  -webkit-user-select: text;
-  user-select: text;
-  cursor: auto;
-}
-[data-slot="app-shell"][data-desktop] :is(button, [role="button"], [role="option"], [role="menuitem"], a, label, summary, select) {
-  -webkit-user-select: none;
-  user-select: none;
-  cursor: default;
-}
-/* A link or a label inside what is selectable is read and copied with the text around it. */
-[data-slot="app-shell"][data-desktop] :is([data-slot="app-shell-content"], [data-slot="inspector-body"], [data-selectable]) :is(a, label, summary),
-[data-slot="app-shell"][data-desktop] :is(a, label, summary)[data-selectable] {
-  -webkit-user-select: text;
-  user-select: text;
-}
+/* In a desktop frame (`AppShell desktop`, src/layout/app-shell.tsx), overlays mount into a layer that starts under
+   the title bar: the transform makes it the box their `position: fixed` is measured from, so a dialog's backdrop
+   stops at the bar and the window can still be moved and closed. The layer itself takes no pointer; what mounts in
+   it does. */
 @layer theme {
   :root,
   :host {
@@ -914,22 +891,40 @@
   strong {
     font-weight: var(--font-weight-semibold);
   }
-  /* Content, not interface: fields, notes, titles of the user's things, comments. `data-selectable` marks a piece of
-     content that is not a field. */
-  input,
-  textarea,
-  [contenteditable]:not([contenteditable="false"]),
-  [data-selectable],
-  [data-slot="markdown"] {
+  /* Content, not interface: the frame's chrome stays unselectable with the arrow cursor (including nested frames),
+     while the content area, the inspector's body, prose, markdown, fields and `data-selectable` stay selectable.
+     Interactive controls stay unselectable chrome inside those regions, and Tailwind utilities still override base. */
+  [data-slot="app-shell"] {
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: default;
+  }
+  [data-slot="app-shell-content"],
+  [data-slot="inspector-body"],
+  [data-slot="prose"],
+  [data-slot="markdown"],
+  [data-selectable] {
     -webkit-user-select: text;
     user-select: text;
+    cursor: auto;
   }
   input,
   textarea,
   [contenteditable]:not([contenteditable="false"]) {
+    -webkit-user-select: text;
+    user-select: text;
     cursor: text;
   }
   :is(input:is([type="checkbox"], [type="radio"], [type="file"], [type="button"], [type="submit"], [type="range"], [type="color"])) {
+    cursor: default;
+  }
+  :is(button, [role="button"], [role="option"], [role="menuitem"], [role="tab"], [role="treeitem"], select):not([data-selectable]) {
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: default;
+  }
+  /* In a desktop window, links, labels and disclosures keep the arrow cursor while inheriting selection from their region. */
+  [data-slot="app-shell"][data-desktop] :is(a, label, summary) {
     cursor: default;
   }
 
