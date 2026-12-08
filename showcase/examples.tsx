@@ -1,7 +1,7 @@
 // The showcase's app prototype gallery: one live prototype at a time with a clean single-row selector + pager
 // (replacing the 14-button wall) and zero duplicated Look controls.
 import * as React from 'react'
-import { AMBIENTS, IconProvider, ambientById, ambientTheme, ambientTone, colorTheme, fontById, isAmbientId, themeVariables, type AmbientId, type DensityId, type ThemeDef, type ThemeScheme } from '../src/index'
+import { AMBIENTS, IconProvider, ambientById, ambientTheme, ambientTone, colorTheme, fontById, isAmbientId, themeVariables, type AmbientId, type DensityId, type ThemeDef } from '../src/index'
 import { Button, Cluster, Column, Heading, Icon, Select, Text, ToggleGroup, ToggleGroupItem, type IconName, type SelectGroup, type SelectOption } from '../src/primitives'
 import { Disclosure } from '../src/components'
 import { ToolbarPager } from '../src/layout'
@@ -144,10 +144,8 @@ function SwatchBar({ vars }: { vars: Record<string, string> }) {
   )
 }
 
-function AmbientMiniPreview({ ambient, scheme, fallbackTheme }: { ambient: AmbientId | null; scheme: ThemeScheme; fallbackTheme: ThemeDef }) {
+function AmbientMiniPreview({ ambient, vars }: { ambient: AmbientId | null; vars: Record<string, string> }) {
   const def = ambient ? ambientById(ambient) : null
-  const theme = def ? ambientTheme({ ambient: def.id }) : fallbackTheme
-  const vars = themeVariables({ theme, scheme, tone: def ? ambientTone(def.id) : null })
   const style: React.CSSProperties = {
     ...(vars as React.CSSProperties),
     '--font-sans': fontById(def ? def.font : 'instrument').stack,
@@ -185,8 +183,7 @@ function AmbientMiniPreview({ ambient, scheme, fallbackTheme }: { ambient: Ambie
   )
 }
 
-function PrototypeMiniPreview({ option, scheme }: { option: PrototypeOption; scheme: ThemeScheme }) {
-  const vars = themeVariables({ theme: PREVIEWS[option.id].theme, scheme })
+function PrototypeMiniPreview({ option, vars }: { option: PrototypeOption; vars: Record<string, string> }) {
   const style = vars as React.CSSProperties
   if (option.category === 'mobile') {
     return (
@@ -405,6 +402,21 @@ export function ExamplesView({
   const activeAmbient: AmbientId | null = selectedStyle === 'default' ? null : selectedStyle
   const suggestedAmbient = RECOMMENDED_STYLE[prototype.id]
   const effectiveLook: Look = activeAmbient ? { ...look, ambient: activeAmbient } : { ...look, ambient: null }
+  const prototypeVars = React.useMemo(
+    () =>
+      Object.fromEntries(
+        PROTOTYPES.map(({ id }) => [id, themeVariables({ theme: PREVIEWS[id].theme, scheme: look.scheme })]),
+      ) as Record<PrototypeId, Record<string, string>>,
+    [look.scheme],
+  )
+  const ambientVars = React.useMemo(
+    () =>
+      Object.fromEntries(
+        AMBIENTS.map((a) => [a.id, themeVariables({ theme: ambientTheme({ ambient: a.id }), scheme: look.scheme, tone: ambientTone(a.id) })]),
+      ) as Record<AmbientId, Record<string, string>>,
+    [look.scheme],
+  )
+  const styleVarsFor = (ambient: AmbientId | null) => (ambient ? ambientVars[ambient] : prototypeVars[prototype.id])
 
   return (
     <div data-showcase-page="app prototypes" className="pt-4">
@@ -422,7 +434,7 @@ export function ExamplesView({
                 animated={animated}
                 onValueChange={(value) => value && go('prototypes', value)}
                 renderMark={({ icon }) => <Icon name={icon} />}
-                renderPreview={(o) => <PrototypeMiniPreview option={o} scheme={look.scheme} />}
+                renderPreview={(o) => <PrototypeMiniPreview option={o} vars={prototypeVars[o.id]} />}
               />
             </div>
           </div>
@@ -475,16 +487,8 @@ export function ExamplesView({
                     value={selectedStyle}
                     animated={animated}
                     onValueChange={(v) => setSelectedStyle(isAmbientId(v) ? v : 'default')}
-                    renderMark={(o) => (
-                      <SwatchBar
-                        vars={themeVariables({
-                          theme: o.ambient ? ambientTheme({ ambient: o.ambient }) : PREVIEWS[prototype.id].theme,
-                          scheme: look.scheme,
-                          tone: o.ambient ? ambientTone(o.ambient) : null,
-                        })}
-                      />
-                    )}
-                    renderPreview={(o) => <AmbientMiniPreview ambient={o.ambient} scheme={look.scheme} fallbackTheme={PREVIEWS[prototype.id].theme} />}
+                    renderMark={(o) => <SwatchBar vars={styleVarsFor(o.ambient)} />}
+                    renderPreview={(o) => <AmbientMiniPreview ambient={o.ambient} vars={styleVarsFor(o.ambient)} />}
                   />
                 </div>
               </Cluster>

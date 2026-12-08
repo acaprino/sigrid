@@ -33,9 +33,11 @@ The register covers the source and Git history available from [`f09a717`](https:
 
 Sigrid ships eight official icon packs (zero runtime dependencies): `DREAMDIVER_ICONS` is the built-in default exported
 from `@acaprino/sigrid` (and re-exported from `@acaprino/sigrid/icons-dreamdiver`), and seven optional subpath entries
-supply additional packs for `IconProvider` with zero bundle cost for apps staying on `DREAMDIVER_ICONS`. Each pack maps
-all 261 semantic `IconName` meanings and all 18 `ChromeGlyphName` drawings. The five upstream datasets supply native
-drawings for 239 meanings. Other meanings use the built-in Dreamdiver drawings. Technical specification sheets and
+supply additional packs for `IconProvider` with zero bundle cost for apps staying on `DREAMDIVER_ICONS`. Each pack is
+self-contained and maps all 261 semantic `IconName` meanings and all 18 `ChromeGlyphName` drawings natively from its
+own set (**no cross-pack fallback axiom**: choosing pack X always renders X — when an upstream dataset lacks a literal
+match for a meaning, it maps to the semantically or graphically closest glyph from that same upstream set rather than
+falling back to `DREAMDIVER_ICONS`). Technical specification sheets and
 authoring guidelines live in [docs/icons/README.md](icons/README.md).
 
 #### Sigrid original packs
@@ -49,13 +51,13 @@ the `2..22` live grid, with no third-party assets or licences):
 
 #### Shadcn-aligned upstream packs
 
-Five packs extract geometry verbatim from their pinned upstream packages:
+Five packs extract geometry verbatim from their pinned upstream packages (covering all 261 `IconName` + 18 `ChromeGlyphName` slots with zero cross-pack fallback; where an upstream dataset has no literal match, the closest semantic or graphic icon from that same package is used):
 
-- [`@acaprino/sigrid/icons-lucide`](../src/icons-lucide.ts) (`LUCIDE_ICONS`) — 238 drawings from `lucide-static` 1.88.0 (ISC + Feather MIT).
-- [`@acaprino/sigrid/icons-tabler`](../src/icons-tabler.ts) (`TABLER_ICONS`) — 239 drawings from `@tabler/icons` 3.55.0 (MIT).
-- [`@acaprino/sigrid/icons-phosphor`](../src/icons-phosphor.ts) (`PHOSPHOR_ICONS`) — 238 drawings (`regular` + `bold/check-bold`) from `@phosphor-icons/core` 2.1.1 (MIT).
-- [`@acaprino/sigrid/icons-hugeicons`](../src/icons-hugeicons.ts) (`HUGEICONS`) — 239 drawings from `@hugeicons/core-free-icons` 4.4.0 (MIT).
-- [`@acaprino/sigrid/icons-remix`](../src/icons-remix.ts) (`REMIX_ICONS`) — 238 drawings (`line` + `check-fill`) from `remixicon` 4.9.1 (Remix Icon License v1.0).
+- [`@acaprino/sigrid/icons-lucide`](../src/icons-lucide.ts) (`LUCIDE_ICONS`) — 259 drawings from `lucide-static` 1.88.0 (ISC + Feather MIT; closest-match mappings: `bread` → `croissant`, `queue` → `list-end`).
+- [`@acaprino/sigrid/icons-tabler`](../src/icons-tabler.ts) (`TABLER_ICONS`) — 260 drawings from `@tabler/icons` 3.55.0 (MIT).
+- [`@acaprino/sigrid/icons-phosphor`](../src/icons-phosphor.ts) (`PHOSPHOR_ICONS`) — 259 drawings (`regular` + `bold/check-bold`) from `@phosphor-icons/core` 2.1.1 (MIT; closest-match mappings: `candlestick` → `faders`, `feature` → `squares-four`).
+- [`@acaprino/sigrid/icons-hugeicons`](../src/icons-hugeicons.ts) (`HUGEICONS`) — 260 drawings from `@hugeicons/core-free-icons` 4.4.0 (MIT; closest-match mapping: `queue` → `GalleryHorizontalEnd`).
+- [`@acaprino/sigrid/icons-remix`](../src/icons-remix.ts) (`REMIX_ICONS`) — 256 drawings (`line` + `check-fill`) from `remixicon` 4.9.1 (Remix Icon License v1.0; closest-match mappings include `grains` → `plant-line`, `cheese` → `cookie-line`, `egg` → `bowl-line`, `queue` → `order-play-line`, `feature` → `apps-2-add-line`).
 
 See the [icon licence notices](../THIRD_PARTY.md#icons).
 

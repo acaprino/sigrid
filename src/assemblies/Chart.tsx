@@ -369,7 +369,7 @@ function ChartFrame({
 }
 
 const AXIS_TICK = { fill: 'var(--color-ink-mute)', fontSize: 12 } as const
-const NUMERIC_AXIS_TICK = { ...AXIS_TICK, fontFamily: 'var(--font-numeric, var(--font-sans))', fontVariantNumeric: 'tabular-nums' } as const
+const NUMERIC_AXIS_TICK = { ...AXIS_TICK, fontFamily: 'var(--font-numeric, var(--font-sans))', fontStretch: 'var(--font-numeric-stretch, normal)', fontVariantNumeric: 'tabular-nums' } as const
 const CHART_MARGIN = { top: 24, right: 16, bottom: 4, left: 8 }
 const TOOLTIP_WRAPPER = { maxWidth: '100%', pointerEvents: 'auto' } as const
 

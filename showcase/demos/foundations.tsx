@@ -1,23 +1,23 @@
 // Live foundation demos: tokens, palettes, hue scales, theme hooks, and motion examples.
 import * as React from 'react'
 import {
-  BASE_THEME, COLORS, COLOR_NAMES, HUE_NAMES, MOTION_EASE_NAMES, TONE_PRESETS,
-  applyTheme, cn, colorTheme, contrast, grayScale, hueScale, isMotionEase, markHueAttrs, themeVariables, tokensFor, useMotion,
-  type ColorHarmony, type MotionEase, type SidebarKind, type ThemeDef, type ThemeScheme, type ThemeTone, type TonePreset,
+  COLORS, COLOR_NAMES, HUE_NAMES, MOTION_EASE_NAMES, TONE_PRESETS,
+  applyTheme, contrast, grayScale, hueScale, isMotionEase, markHueAttrs, tokensFor, useMotion,
+  type MotionEase, type ThemeDef, type ThemeScheme, type ThemeTone, type TonePreset,
 } from '../../src/index'
 import {
-  Badge, Button, Card as SampleCard, Checkbox, Cluster, Column, Count, Dot, DropdownMenu,
-  DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Heading, HoverFollow, Icon, Input,
+  Badge, Button, Card as SampleCard, Checkbox, Column, DropdownMenu,
+  DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, HoverFollow, Icon, Input,
   Kbd, Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger,
-  Select, Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Shortcut,
-  Slider, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem, Tooltip,
+  Select, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Shortcut,
+  Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem, Tooltip,
 } from '../../src/primitives'
-import { Combobox, DateField, Dialog, Disclosure, FormField, ItemList, ItemRow, Note, Reasoning, Toasts, ToolCall } from '../../src/components'
-import { NavItem, NavList, Sidebar, SidebarGroup, Toolbar, ToolbarButton, ToolbarSearch, ToolbarSpacer, ToolbarTab, ToolbarTabs } from '../../src/layout'
-import { ColorMatch, ThemeGallery, TonePresetChoice, Tree } from '../../src/assemblies'
-import { Cell, Code, Go, Row, Section, See, useShowcaseLinks } from '../parts'
-import { AS_CHOSEN, SEEDS, STRIP, THEMES, YOURS, themeById, type Spot, type ThemeId } from '../look-state'
-import { PEOPLE, SwipeRowsDemo, TOASTS, TONE_SAMPLES } from './shared'
+import { Combobox, DateField, Dialog, Disclosure, FormField, ItemList, ItemRow, Reasoning, ToolCall } from '../../src/components'
+import { NavItem, Sidebar, SidebarGroup, Toolbar, ToolbarButton, ToolbarSearch, ToolbarSpacer, ToolbarTab, ToolbarTabs } from '../../src/layout'
+import { TonePresetChoice, Tree } from '../../src/assemblies'
+import { Cell, Row, Section } from '../parts'
+import { AS_CHOSEN, STRIP, THEMES, themeById, type ThemeId } from '../look-state'
+import { PEOPLE, SwipeRowsDemo, TONE_SAMPLES } from './shared'
 import { TREE_OUTLINE } from './assemblies'
 
 export function Tokens() {
@@ -682,132 +682,6 @@ export function Strip({ theme, scheme, tone, onTone }: { theme: ThemeId; scheme:
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {(['light', 'dark'] as const).flatMap((scheme) => STRIP.map((theme) => <ThemePanel key={`${theme}-${scheme}`} theme={theme} scheme={scheme} tone={tone} />))}
       </div>
-    </Section>
-  )
-}
-
-export function ThemeGalleryDemo({
-  theme,
-  color,
-  harmony,
-  spot,
-  sidebar,
-  ground,
-  tone,
-  scheme,
-  onTheme,
-  onColor,
-  onHarmony,
-  onSpot,
-  onSidebar,
-  onGround,
-  onTone,
-}: {
-  theme: ThemeId
-  color: string
-  harmony: ColorHarmony
-  spot: Spot
-  sidebar: SidebarKind | null
-  ground: string | null
-  tone: ThemeTone | null
-  scheme: ThemeScheme
-  onTheme: (next: ThemeId) => void
-  onColor: (next: string) => void
-  onHarmony: (next: ColorHarmony) => void
-  onSpot: (next: Spot) => void
-  onSidebar: (next: SidebarKind | null) => void
-  onGround: (next: string | null) => void
-  onTone: (next: ThemeTone | null) => void
-}) {
-  const yours = theme === YOURS
-  const go = React.useContext(Go)
-  const link = useShowcaseLinks()
-  const activeDef = React.useMemo(
-    () =>
-      yours
-        ? colorTheme({ id: YOURS, label: 'Your colours', color, harmony, spot, sidebar: sidebar ?? undefined, ground: ground ?? undefined })
-        : themeById(theme),
-    [yours, color, harmony, spot, sidebar, ground, theme],
-  )
-  const activeVars = React.useMemo(
-    () => themeVariables({ theme: activeDef, scheme, tone, harmony, sidebar, ground }),
-    [activeDef, scheme, tone, harmony, sidebar, ground],
-  )
-  const activeSwatches = [
-    activeVars['--color-sidebar-paper'],
-    activeVars['--color-selected'],
-    activeVars['--color-primary'],
-    activeVars['--color-spot'],
-  ].filter((hex): hex is string => Boolean(hex))
-  const activeLabel = yours ? `Your colours (${color.toUpperCase()})` : activeDef.label
-  return (
-    <Section id="theme-gallery" title="Theme gallery" note="Start from any seed colour and harmony, or pick a preset palette from the gallery. Every selection stays synced with Colors generator and updates the showcase live.">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-raised px-4 py-3">
-        <Cluster gap="sm" wrap={false}>
-          <span aria-hidden="true" className="inline-flex h-5 w-14 shrink-0 overflow-hidden rounded-sm outline-1 -outline-offset-1 outline-(--image-outline)">
-            {activeSwatches.map((hex, idx) => (
-              <span key={idx} className="flex-1 bg-(--sw)" style={{ '--sw': hex } as React.CSSProperties} />
-            ))}
-          </span>
-          <div className="flex flex-col">
-            <span className="text-2xs text-ink-mute">Active theme</span>
-            <span className="text-sm font-medium text-ink">{activeLabel}</span>
-          </div>
-        </Cluster>
-        <Button variant="outline" size="sm" asChild>
-          <a {...link('foundations', 'colors-generator')}>
-            <Icon name="colors" />
-            <span>Open in Colors generator</span>
-            <Icon name="moveRight" className="rtl:rotate-180" />
-          </a>
-        </Button>
-      </div>
-      <Row label="Preset gallery">
-        <div className="w-full">
-          <ThemeGallery
-            themes={THEMES}
-            selected={yours ? null : theme}
-            label="Choose a theme"
-            scheme={scheme}
-            tone={tone}
-            onTheme={(next) => {
-              onTheme(next.id)
-              onSidebar(null)
-            }}
-            custom={{
-              label: 'Custom · Colors generator',
-              onChoose: () => go('foundations', 'colors-generator'),
-            }}
-          />
-        </div>
-      </Row>
-      <Row label="Match colours">
-        <div className="w-full max-w-xl">
-          <ColorMatch
-            colors={SEEDS.map((seed) => ({ color: seed, label: COLOR_NAMES[seed] }))}
-            color={color}
-            harmony={harmony}
-            spot={spot}
-            sidebar={sidebar ?? 'tenue'}
-            ground={ground ?? undefined}
-            tone={tone}
-            scheme={scheme}
-            onColor={(next) => { onColor(next); onTheme(YOURS) }}
-            onHarmony={(next) => { onHarmony(next); onTheme(YOURS) }}
-            onSpot={(next) => { onSpot(next); onTheme(YOURS) }}
-            onSidebar={(next) => { onSidebar(next); onTheme(YOURS) }}
-            onGround={(next) => { onGround(next ?? null); onTheme(YOURS) }}
-            onTone={(next) => { onTone(next) }}
-            text={{
-              color: 'Theme colour', harmony: 'Harmony', spot: 'Spot colour', auto: 'Auto', own: 'Your own colour', none: 'None', sidebar: 'Sidebar', ground: 'Surface tint', neutral: 'Neutral', tone: 'Tone',
-              harmonies: { monochromatic: 'Monochromatic', complementary: 'Complementary', analogous: 'Analogous', tetradic: 'Tetradic' },
-              sidebars: { tenue: 'Subtle', piena: 'Solid', scura: 'Dark' },
-              tones: { calm: 'Calm', balanced: 'Balanced', vivid: 'Vivid' },
-              sample: { action: 'Save', chosen: 'Today', row: 'Upcoming', due: 'Due now', running: 'Running' },
-            }}
-          />
-        </div>
-      </Row>
     </Section>
   )
 }

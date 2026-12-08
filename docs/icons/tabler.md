@@ -10,14 +10,14 @@ Optional shadcn/ui-aligned icon pack powered by `@tabler/icons` `3.55.0` (outlin
 | **Entry & Export** | `import { TABLER_ICONS } from '@acaprino/sigrid/icons-tabler'` |
 | **Source Module** | [`src/internal/TablerIcons/index.tsx`](../../src/internal/TablerIcons/index.tsx) · [`src/icons-tabler.ts`](../../src/icons-tabler.ts) |
 | **Provenance & Licence** | Extracted verbatim from `@tabler/icons` `3.55.0` (`tabler-nodes-outline.json`, MIT licence; see [`THIRD_PARTY.md`](../../THIRD_PARTY.md#icons) and [component-provenance.md](../component-provenance.md)) |
-| **Glyph Definitions** | `239` definitions covering all `239` `IconName` + `18` `ChromeGlyphName` |
+| **Glyph Definitions** | `260` definitions covering all `261` `IconName` + `18` `ChromeGlyphName` (zero cross-pack fallback) |
 | **Rendering Model** | Pure outline stroke (`fill="none"`, `stroke="currentColor"`, **zero** filled nodes) |
 | **Canvas & Safe Area** | `viewBox="0 0 24 24"` · live area `3..21` (`18×18` primary optical box, rare extremes `2..22`) |
 | **Stroke Weight** | Upstream native `2px` (`strokeWidth={2}` fallback); normalized to `--font-icon-stroke` (`1.5px` default) with `non-scaling-stroke` inside Sigrid `theme.css` |
 | **Cap & Join** | `strokeLinecap="round"`, `strokeLinejoin="round"` |
 | **DOM Markers** | `data-glyph=""` (standard) · `data-glyph="emphasis"` (`EmphasizedCheck`, `strokeWidth={2.5}`) |
 | **Factory Helper** | `svgGlyph(name, nodes, weight?)` from [`src/internal/glyph.tsx`](../../src/internal/glyph.tsx) |
-| **Built Bundle Size** | `36.0 KB` (`dist/icons-tabler.js`) |
+| **Built Bundle Size** | `62.0 KB` (`dist/icons-tabler.js`) |
 | **Recommended `iconStroke`** | `1.5` (default Sigrid crispness) or `1.75` (slightly firmer dashboard stroke) |
 
 ## 2. Visual DNA & Graphic Principles
@@ -28,7 +28,7 @@ Optional shadcn/ui-aligned icon pack powered by `@tabler/icons` `3.55.0` (outlin
 2. **Pure Path-Only Geometry (Zero Fills):** Extracted from `tabler-nodes-outline.json`, every drawing consists exclusively of clean outline `<path>` elements (`0` filled shapes), using `h.01` micro-dots with `strokeLinecap="round"` for punctuation (`AlertTriangle`: `M12 16h.01`).
 3. **Strict `2px` Circular Corners (`a2 2`):** Standard containers (`Archive`, `Folder`, `Home` door, `Filter`) use uniform `2px` corner radii (`1px` on compact interior controls like `Barbell` plates or `FolderOpen` lip).
 4. **Direct Geometric Literalism:** Tabler favors immediate, unmistakable technical silhouettes (e.g., explicit eaves on `Home` `M5 12l-2 0l9 -9l9 9l-2 0`, crisp 2-line arrow shafts, symmetrical 3-track `AdjustmentsHorizontal`).
-5. **Lightweight Path Efficiency:** Simple relative `l` / `h` / `v` / `a` path commands keep the full 165-glyph bundle at just `36.0 KB`.
+5. **Lightweight Path Efficiency:** Simple relative `l` / `h` / `v` / `a` path commands keep the full `261`-icon bundle at `62.0 KB`.
 
 ## 3. Distinctive Signatures
 
@@ -51,7 +51,8 @@ Optional shadcn/ui-aligned icon pack powered by `@tabler/icons` `3.55.0` (outlin
 3. **Factory Call:**
    - Standard icon: `svgGlyph('TablerPascalName', nodes)`
    - Emphasized check: `svgGlyph('TablerEmphasizedCheck', CHECK_NODES, 'emphasis')`
-4. **State-Pair Selection:** Always choose upstream Tabler pairs sharing identical base skeletons (`folder` + `folder-open` + `folder-plus`, `filter` + `filter-x`, `eye` + `eye-off`, `arrow-back-up` + `arrow-forward-up`).
+4. **State-Pair Selection:** Always choose upstream Tabler pairs sharing identical base skeletons (`folder` + `folder-open` + `folder-plus`, `filter` + `filter-x`, `eye` + `eye-off`, `volume` + `volume-3`, `arrow-back-up` + `arrow-forward-up`).
+5. **No Cross-Pack Fallback (Axiom):** Never import or fall back to `DREAMDIVER_ICONS` or another pack. If a Sigrid semantic concept has no literal Tabler icon, select the **semantically or graphically closest verbatim outline glyph from pinned `@tabler/icons` `3.55.0`** and document it in [`docs/component-provenance.md`](../component-provenance.md).
 
 ## 5. Gold-Standard Reference Glyphs (From Source)
 

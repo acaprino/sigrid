@@ -244,7 +244,7 @@ function SeedStep({
         code={code}
         codeTitle="View theme setup code"
         takeaway="Surfaces stay pure neutral gray; only primary actions, selection, and focus take your brand hue."
-        footerLink={<See view="foundations" id="colors-generator">Open full Colors generator</See>}
+        footerLink={<See view="foundations" id="themes-colors">Open Themes &amp; Colors</See>}
         animated={animated}
       />
     </Column>
@@ -412,7 +412,7 @@ function HarmonyStep({
         code={code}
         codeTitle="View harmony & dark mode code"
         takeaway={`${HARMONY_META[harmony].label}: ${HARMONY_META[harmony].cue}. Primary actions and selected rows always stay on your brand hue.`}
-        footerLink={<See view="foundations" id="theme-gallery">Open Theme gallery</See>}
+        footerLink={<See view="foundations" id="themes-colors">Open Themes &amp; Colors</See>}
         animated={animated}
       />
     </Column>
@@ -640,7 +640,7 @@ function TypographyStep({ animated }: { animated: boolean }) {
                 value={packId}
                 onValueChange={setPackId}
                 animated={animated}
-                options={[...PACK_OPTIONS]}
+                options={PACK_OPTIONS}
                 renderMark={(o) => (
                   <IconProvider pack={o.pack}>
                     <Icon name="home" className="size-4 shrink-0" />

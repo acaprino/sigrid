@@ -215,7 +215,7 @@ export function ShowcaseIndex({
       onOpenChange={onOpenChange}
       animated={animated}
       footer={
-        <Button variant="ghost" size="sm" asChild className="w-full justify-start">
+        <Button variant="ghost" size="sm" asChild className="w-full justify-start text-sidebar-ink hover:bg-sidebar-ink/10 hover:text-sidebar-ink">
           <a href="builder.html" target="_blank" rel="noopener noreferrer">
             <Icon name="external" />
             App editor

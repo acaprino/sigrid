@@ -650,7 +650,7 @@ Use `calendar-day-selected` for the chosen day and a `spot` dash for today.
 
 ## Iconography
 
-Use `DREAMDIVER_ICONS` (default, R6) or another official pack via root `IconProvider` (three originals, five shadcn packs). Size icons with `x-zsd.icons` on the shared stroke, name icon-only buttons, and weight-match adjacent text.
+Use `DREAMDIVER_ICONS` (R6) or another official pack via root `IconProvider`. Packs never fall back across sets: each maps every icon from its own set. Size with `x-zsd.icons`, name icon buttons, weight-match text.
 
 ## Imagery
 

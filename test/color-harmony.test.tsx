@@ -23,7 +23,7 @@ import {
   type SidebarKind,
   type ThemeTone,
 } from '../src'
-import { ColorMatch } from '../src/assemblies'
+import { ColorMatch, ThemeGallery } from '../src/assemblies'
 import { chartSeriesColors, chartSeriesStyle, heatmapColors } from '../src/chart'
 import { ColorPicker, Select, type SelectOption } from '../src/primitives'
 import { root } from './helpers'
@@ -466,6 +466,26 @@ test('ColorPicker supports popover swatch picking, hex editing, inline rendering
   expect(scope.style.getPropertyValue('--radius-lg')).toBe('20px')
   expect(scope.style.getPropertyValue('--radius-button')).toBe('9999px')
   expect(scope.style.getPropertyValue('--radius-chip')).toBe('9999px')
+
+  // colorTheme accepts material ('glass' default vs 'solid'), and ThemeGallery previews harmony & glass live
+  const glassTheme = colorTheme({ id: 'redline', label: 'Redline', color: '#e61e32', sidebar: 'scura', harmony: 'complementary' })
+  const solidTheme = colorTheme({ id: 'solid', label: 'Solid', color: '#e61e32', material: 'solid' })
+  expect(tokensFor(glassTheme, 'light').attributes['data-material']).toBe('glass')
+  expect(tokensFor(solidTheme, 'light').attributes['data-material']).toBeUndefined()
+
+  const { container, rerender } = render(
+    <ThemeGallery themes={[glassTheme]} scheme="light" harmony="tetradic" material="glass" label="Curated" selected={glassTheme.id} onTheme={() => {}} />,
+  )
+  const tile = screen.getByRole('radio', { name: 'Redline' })
+  const styled = tile.firstElementChild as HTMLElement
+  expect(styled.style.getPropertyValue('--glass-ground')).toMatch(/^#[0-9a-f]{8}$/i)
+  expect(container.querySelectorAll('.bg-harmony-4')).toHaveLength(1)
+
+  rerender(
+    <ThemeGallery themes={[glassTheme]} scheme="light" harmony="monochromatic" material="solid" label="Curated" selected={glassTheme.id} onTheme={() => {}} />,
+  )
+  expect(styled.style.getPropertyValue('--glass-ground')).toBe('')
+  expect(container.querySelectorAll('.bg-harmony-4')).toHaveLength(0)
 })
 
 // The CLI reads dist/, which the tests run without (CI builds after testing): what it can do without dist is refuse an

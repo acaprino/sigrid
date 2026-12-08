@@ -17,7 +17,7 @@ import { Select as SelectPrimitive, createListCollection } from "@ark-ui/react/s
 import { ChevronDown } from "../internal/chrome-glyphs"
 import { Icon } from "../icons"
 import { cn } from "../lib/utils"
-import { GROUP_LABEL, LIST_CARD, LIST_ROW, PHONE_SHEET_POSITIONER, PHONE_SHEET_SURFACE } from "../lib/rows"
+import { GROUP_LABEL, LIST_CARD, LIST_ROW, PHONE_SHEET_POSITIONER, PHONE_SHEET_SURFACE, ROW_HIGHLIGHTED } from "../lib/rows"
 import { FOCUS_FIELD } from "../lib/focus"
 import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF_NOW, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET, type FieldVariant } from "../lib/field"
 import { resolveFieldVariant, useFieldRow } from "../internal/field-group"
@@ -38,10 +38,10 @@ export type SelectOption = {
   description?: string | undefined
   style?: React.CSSProperties | undefined
 }
-export type SelectGroup<O extends SelectOption = SelectOption> = { label: string; options: O[] }
+export type SelectGroup<O extends SelectOption = SelectOption> = { label: string; options: readonly O[] }
 
 export type SelectProps<O extends SelectOption = SelectOption> = {
-  options: O[]
+  options: readonly O[]
   animated?: boolean | undefined
   value: string
   onValueChange: (value: string) => void
@@ -54,7 +54,7 @@ export type SelectProps<O extends SelectOption = SelectOption> = {
   className?: string
   size?: "sm" | "default"
   /** Grouped options, with a non-selectable heading (Ark UI's `Select.ItemGroup`), after `options`. */
-  groups?: SelectGroup<O>[] | undefined
+  groups?: readonly SelectGroup<O>[] | undefined
   /** The button text when the value is not among the options (default: empty, as before). */
   placeholder?: string | undefined
   /** The mark drawn before an option's label in the button and list (`aria-hidden`), or null for none. Absent: no mark. */
@@ -86,8 +86,10 @@ export type SelectProps<O extends SelectOption = SelectOption> = {
 
 /** The row of every list (`LIST_ROW`), with room at its end for the check of the chosen one. */
 const ITEM_CLASS = cn(LIST_ROW, "pe-8 max-md:pointer-coarse:text-base")
-const CARD_ITEM_CLASS =
-  "group relative flex min-w-0 cursor-default flex-col overflow-hidden rounded-md border border-line bg-popover text-start text-sm text-ink select-none outline-hidden transition-[background-color,border-color] duration-(--motion-t-hover) ease-(--motion-ease-hover) data-[highlighted]:bg-ink/5 data-[state=checked]:border-accent-mark data-[state=checked]:bg-selected data-[state=checked]:text-selected-ink data-[disabled]:pointer-events-none data-[disabled]:opacity-50 pointer-coarse:min-h-11"
+const CARD_ITEM_CLASS = cn(
+  "group relative flex min-w-0 cursor-default flex-col overflow-hidden rounded-md border border-line bg-popover text-start text-sm text-ink select-none outline-hidden transition-[background-color,border-color] duration-(--motion-t-hover) ease-(--motion-ease-hover) active:bg-selected active:text-selected-ink data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-ring data-[state=checked]:border-accent-mark data-[state=checked]:bg-selected data-[state=checked]:text-selected-ink data-[disabled]:pointer-events-none data-[disabled]:opacity-50 pointer-coarse:min-h-11",
+  ROW_HIGHLIGHTED,
+)
 
 const POSITIONING = { placement: "bottom-start", gutter: 4, overflowPadding: 8 } as const
 
@@ -103,7 +105,7 @@ function OptionItem<O extends SelectOption>({
   if (renderPreview) {
     return (
       <SelectPrimitive.Item item={o} data-slot="select-item" data-card="" className={CARD_ITEM_CLASS}>
-        <span
+        <div
           data-slot="select-item-preview"
           data-primary-free=""
           data-surface-free=""
@@ -112,9 +114,9 @@ function OptionItem<O extends SelectOption>({
           className="flex min-h-16 w-full min-w-0 items-center justify-center overflow-hidden border-b border-line p-2"
         >
           {renderPreview(o)}
-        </span>
-        <span className="flex min-w-0 items-start gap-1.5 px-2.5 py-2">
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        </div>
+        <div className="flex min-w-0 items-start gap-1.5 px-2.5 py-2">
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <SelectPrimitive.ItemText style={o.style} className="truncate text-xs leading-4 font-medium">
               {o.label}
             </SelectPrimitive.ItemText>
@@ -123,11 +125,11 @@ function OptionItem<O extends SelectOption>({
                 {o.description}
               </span>
             ) : null}
-          </span>
+          </div>
           <SelectPrimitive.ItemIndicator className="mt-0.5 flex size-4 shrink-0 items-center justify-center">
             <Icon name="check" className="size-3.5" />
           </SelectPrimitive.ItemIndicator>
-        </span>
+        </div>
       </SelectPrimitive.Item>
     )
   }
@@ -164,7 +166,7 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
   const [open, setOpen] = React.useState(false)
   const enter = useEntrance<HTMLDivElement>(animated, (motion, el) => motion.enterPopup(el, trigger.current), open)
   const mergedContentRef = useMergedRef(contentRef, enter)
-  const all = React.useMemo(() => (groups ? [...options, ...groups.flatMap((g) => g.options)] : options), [options, groups])
+  const all = React.useMemo(() => (groups ? [...options, ...groups.flatMap((g) => g.options)] : [...options]), [options, groups])
   const collection = React.useMemo(
     () => createListCollection<O>({ items: all, itemToValue: (o) => o.value, itemToString: (o) => o.label }),
     [all],
@@ -273,7 +275,7 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
             className={cn(
               LIST_CARD,
               renderPreview
-                ? "max-h-96 overflow-y-auto p-2 min-w-[min(var(--available-width,100vw),24rem)] max-w-[min(var(--available-width,100vw),30rem)]"
+                ? "max-h-[min(--spacing(96),var(--available-height,--spacing(96)))] p-2 min-w-[min(var(--available-width,100vw),24rem)] max-w-[min(var(--available-width,100vw),30rem)]"
                 : "min-w-[min(var(--available-width,100vw),max(var(--reference-width,0px),10rem))]",
               PHONE_SHEET_SURFACE,
               "max-md:pointer-coarse:p-2",

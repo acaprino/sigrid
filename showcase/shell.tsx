@@ -107,7 +107,7 @@ import { HoverCardExample, MenubarExample, SearchableSelectExample } from './int
 import { ArticleSample } from './reading'
 import { Docks } from './dock'
 import { Typography } from './typography'
-import { ColorsGenerator } from './colors-generator'
+import { ThemesAndColors } from './colors-generator'
 import {
   HoverRows,
   HueScales,
@@ -117,7 +117,6 @@ import {
   MotionPieces,
   MotionSurfaces,
   Strip,
-  ThemeGalleryDemo,
   ThemeHooks,
   Tokens,
 } from './demos/foundations'
@@ -493,15 +492,15 @@ export function ShowcaseShell({
     [yours, color, theme, activeColor],
   )
   const configSnippet = React.useMemo(
-    () => lookConfigSnippet({ theme, color: activeSeedColor, harmony, spot, sidebar, ground, tone, shape, density }),
-    [theme, activeSeedColor, harmony, spot, sidebar, ground, tone, shape, density],
+    () => lookConfigSnippet({ theme, color: activeSeedColor, harmony, spot, sidebar, ground, tone, shape, density, glass }),
+    [theme, activeSeedColor, harmony, spot, sidebar, ground, tone, shape, density, glass],
   )
 
   // Only the active demo mounts so heavy assemblies stay off the initial render path.
   const renderDemo = (demoId: DemoId, shareUrl: string): React.ReactNode => {
     switch (demoId) {
-      case 'colors-generator': return (
-        <ColorsGenerator
+      case 'themes-colors': return (
+        <ThemesAndColors
           theme={theme}
           color={color}
           activeColor={activeColor}
@@ -513,6 +512,7 @@ export function ShowcaseShell({
           scheme={scheme}
           shape={shape}
           density={density}
+          glass={glass}
           animated={animated}
           shareUrl={shareUrl}
           onTheme={setTheme}
@@ -522,19 +522,13 @@ export function ShowcaseShell({
           onSidebar={setSidebar}
           onGround={setGround}
           onTone={setTone}
+          onGlass={setGlass}
         />
       )
       case 'palettes': return <Strip theme={theme} scheme={scheme} tone={tone} onTone={setTone} />
       case 'tokens': return <Tokens />
       case 'typography': return <Typography />
       case 'hue-scales': return <HueScales scheme={scheme} animated={animated} />
-      case 'theme-gallery': return (
-        <ThemeGalleryDemo
-          theme={theme} color={color} harmony={harmony} spot={spot} sidebar={sidebar} ground={ground}
-          tone={tone} scheme={scheme} onTheme={setTheme} onColor={setColor} onHarmony={setHarmony}
-          onSpot={setSpot} onSidebar={setSidebar} onGround={setGround} onTone={setTone}
-        />
-      )
       case 'theme-hooks': return <ThemeHooks scheme={scheme} animated={animated} />
       case 'layout': return <LayoutParts />
       case 'button': return <Buttons animated={animated} />

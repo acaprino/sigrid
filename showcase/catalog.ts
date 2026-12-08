@@ -384,8 +384,7 @@ const GROUPS = {
   ],
   foundations: [
     { label: 'Color & tokens', icon: 'colors', items: [
-      { id: 'colors-generator', title: 'Colors generator', description: 'Build a 12-step OKLCH palette from any hex', importSnippet: "import { colorTheme, applyTheme, tokensFor } from '@acaprino/sigrid'", keywords: 'color colors generator palette scale hex oklch contrast copy url export theme preset' },
-      { id: 'theme-gallery', title: 'Theme gallery', description: 'Start from one seed or browse preset palettes', importSnippet: "import { colorTheme, applyTheme } from '@acaprino/sigrid'", keywords: 'ThemeGallery ColorMatch match colours' },
+      { id: 'themes-colors', title: 'Themes & Colors', description: 'Curated colour themes with harmony & glass previews, plus a 12-step OKLCH analyzer', importSnippet: "import { colorTheme, applyTheme, tokensFor } from '@acaprino/sigrid'", keywords: 'theme themes gallery colors generator palette scale hex oklch harmony glass contrast redline fusion orchid wine ash cosmic latte laser lemon royal blue tokyo indigo' },
       { id: 'palettes', title: 'Palettes', description: 'Compare light, dark, and all 3 tones side by side', importSnippet: "import { paletteTheme, presetTone } from '@acaprino/sigrid'", keywords: 'theme colors strip tone' },
       { id: 'tokens', title: 'Tokens', description: 'Semantic surfaces, inks, accents, radii, shadows', importSnippet: "import { tokensFor, themeVariables } from '@acaprino/sigrid'", keywords: 'surfaces inks borders radii shadows spacing typography' },
       { id: 'hue-scales', title: 'Tints and scales', description: '18 OKLCH hues across 12 perceptual steps', importSnippet: "import { hueScale, grayScale } from '@acaprino/sigrid'", keywords: 'hue scale gray radix' },
@@ -445,6 +444,9 @@ const demoForOpen = (name: string) => findDemo(openDemo[name] ?? '')
 export type Destination = { view: ViewId; id: string }
 
 export function destination(rawView: string | null, id = '', open = ''): Destination {
+  if (id === 'colors-generator' || id === 'theme-gallery') {
+    return { view: 'foundations', id: 'themes-colors' }
+  }
   const demo = findDemo(id)
   if (demo) {
     // The old overlay page showed all three demos and accepted each open parameter.

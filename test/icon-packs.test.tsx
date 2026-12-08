@@ -54,12 +54,18 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
       for (const name of ICON_NAMES) expect(isGlyph(pack.icons[name]), `${pack.id}.${name}`).toBe(true)
       for (const key of CHROME_GLYPH_NAMES) expect(isGlyph(pack.chrome[key]), `${pack.id}.chrome.${key}`).toBe(true)
     }
-    for (const name of ['bread', 'nonbinary', 'barcode', 'volume', 'mute', 'candlestick', 'cpu', 'queue', 'feature'] as const) {
-      for (const pack of [NEOTOKYO_ICONS, XIOX_ICONS]) {
-        expect(pack.icons[name], `${pack.id}.${name}`).not.toBe(DREAMDIVER_ICONS.icons[name])
-      }
-      for (const pack of [LUCIDE_ICONS, TABLER_ICONS, HUGEICONS, PHOSPHOR_ICONS, REMIX_ICONS]) {
-        expect(pack.icons[name], `${pack.id}.${name}`).toBe(DREAMDIVER_ICONS.icons[name])
+    // Axiom (no cross-pack fallback): every pack supplies its own native glyphs for all semantic icons and chrome —
+    // never sharing or falling back to DREAMDIVER_ICONS or any other pack.
+    for (let i = 0; i < ALL_PACKS.length; i++) {
+      for (let j = i + 1; j < ALL_PACKS.length; j++) {
+        const a = ALL_PACKS[i]!.pack
+        const b = ALL_PACKS[j]!.pack
+        for (const name of ICON_NAMES) {
+          expect(a.icons[name], `${a.id}.${name} must not share glyph with ${b.id}`).not.toBe(b.icons[name])
+        }
+        for (const key of CHROME_GLYPH_NAMES) {
+          expect(a.chrome[key], `${a.id}.chrome.${key} must not share glyph with ${b.id}`).not.toBe(b.chrome[key])
+        }
       }
     }
 
@@ -93,6 +99,10 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
             <Icon name="settings" />
             Settings
           </Button>
+          <Button>
+            <Icon name="candlestick" />
+            Candlestick
+          </Button>
         </IconProvider>,
       )
       expect(screen.getByRole('status').textContent).toBe(pack.id)
@@ -101,6 +111,9 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
       expect(btn.innerHTML, pack.id).toContain(glyphAttr)
       if (sharp) expect(btn.innerHTML, pack.id).toContain('data-glyph-sharp=""')
       if (capAttr) expect(btn.innerHTML, pack.id).toContain(capAttr)
+      const candleBtn = screen.getByRole('button', { name: 'Candlestick' })
+      expect(candleBtn.innerHTML, `${pack.id}.candlestick`).toContain(glyphAttr)
+      expect(candleBtn.innerHTML, `${pack.id}.candlestick must not leak Dreamdiver cap`).not.toContain('data-glyph-cap="butt"')
       rendered.add(btn.innerHTML)
     }
     // Every official pack renders its own distinct drawing for `settings`.

@@ -57,7 +57,7 @@ import {
 } from '../src/primitives'
 import { Disclosure } from '../src/components'
 import { EaseCurveChoice, SoundSettings, radioArrows, type KeptSound } from '../src/assemblies'
-import { CURATED_ACCENTS, DEFAULT_SHOWCASE_SEED, DEFAULT_SHOWCASE_THEME } from './look-state'
+import { CURATED_ACCENTS, DEFAULT_SHOWCASE_SEED, DEFAULT_SHOWCASE_THEME, PRESET_META } from './look-state'
 
 const LANGUAGE_NAMES: Record<SigridLanguage, string> = {
   en: 'English',
@@ -135,15 +135,7 @@ function pickVars(vars: Record<string, string>, keys: readonly string[]): readon
   return keys.map((key) => vars[key]).filter((hex): hex is string => Boolean(hex))
 }
 
-function previewSwatches(
-  def: ThemeDef,
-  scheme: ThemeScheme,
-  tone: ThemeTone | null,
-  harmony: ColorHarmony,
-  sidebar: SidebarKind | null,
-  ground: string | null,
-): readonly string[] {
-  const vars = themeVariables({ theme: def, scheme, tone, harmony, sidebar, ground })
+function previewSwatches(vars: Record<string, string>, harmony: ColorHarmony): readonly string[] {
   if (harmony === 'monochromatic') return pickVars(vars, ['--color-sidebar-paper', '--color-selected', '--color-primary'])
   if (harmony === 'complementary') return pickVars(vars, ['--color-sidebar-paper', '--color-primary', '--color-spot'])
   if (harmony === 'analogous') return pickVars(vars, ['--color-harmony-1', '--color-harmony-2', '--color-harmony-3'])
@@ -360,34 +352,35 @@ export function LookPanel(props: LookPanelProps) {
   const minimal = MOTION_PRESETS[motionSettings.preset].onlyEssential
 
   const { presetTop, themeGroups } = React.useMemo(() => {
-    const clean: ThemeSelectOption[] = []
-    const bold: ThemeSelectOption[] = []
-    const soft: ThemeSelectOption[] = []
+    const editorial: ThemeSelectOption[] = []
+    const signature: ThemeSelectOption[] = []
+    const calm: ThemeSelectOption[] = []
     const top: ThemeSelectOption[] = []
 
     for (const def of themes) {
       const vars = themeVariables({ theme: def, scheme, tone, harmony, sidebar: null, ground: null })
-      const swatches = previewSwatches(def, scheme, tone, harmony, null, null)
-      const cleanName = def.label.replace(/, (clean|bold|soft)$/i, '')
-      if (def.id.endsWith('-clean')) clean.push({ value: def.id, label: cleanName, swatches, vars })
-      else if (def.id.endsWith('-bold')) bold.push({ value: def.id, label: cleanName, swatches, vars })
-      else if (def.id.endsWith('-soft')) soft.push({ value: def.id, label: cleanName, swatches, vars })
-      else top.push({ value: def.id, label: def.label, swatches, vars })
+      const swatches = previewSwatches(vars, harmony)
+      const meta = PRESET_META.get(def.id)
+      const option: ThemeSelectOption = { value: def.id, label: def.label, swatches, vars }
+      if (meta?.group === 'editorial') editorial.push(option)
+      else if (meta?.group === 'signature') signature.push(option)
+      else if (meta?.group === 'calm') calm.push(option)
+      else top.push(option)
     }
 
     const groups: SelectGroup<ThemeSelectOption>[] = [
-      { label: 'Light sidebar', options: clean },
-      { label: 'Solid sidebar', options: bold },
-      { label: 'Soft selection', options: soft },
+      { label: 'Editorial pairs', options: editorial },
+      { label: 'Signature', options: signature },
+      { label: 'Calm & neutral', options: [...calm, ...top] },
     ].filter((g) => g.options.length > 0)
 
-    return { presetTop: top, themeGroups: groups }
+    return { presetTop: [] as ThemeSelectOption[], themeGroups: groups }
   }, [themes, scheme, tone, harmony])
 
   const topThemes = React.useMemo(() => {
     const customDef = yoursTheme ?? themes[0] ?? BASE_THEME
     const customVars = themeVariables({ theme: customDef, scheme, tone, harmony, sidebar, ground })
-    const customSwatches = previewSwatches(customDef, scheme, tone, harmony, sidebar, ground)
+    const customSwatches = previewSwatches(customVars, harmony)
     return [...presetTop, { value: yoursId, label: 'Your colours', swatches: customSwatches, vars: customVars }]
   }, [presetTop, yoursId, yoursTheme, themes, scheme, tone, harmony, sidebar, ground])
 

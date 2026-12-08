@@ -121,6 +121,18 @@ describe('the layers of the source', () => {
         } else if (HEAVY.test(specifier)) found.push(`${rel(file)} → ${specifier}`)
       }
     }
+    // Every icon pack is self-contained (no cross-pack fallback): no pack imports another pack's directory.
+    const PACK_DIRS = ['DreamdiverIcons', 'NeoTokyoIcons', 'XioxIcons', 'LucideIcons', 'TablerIcons', 'PhosphorIcons', 'HugeiconsIcons', 'RemixIcons']
+    for (const dir of PACK_DIRS) {
+      const own = join(src, 'internal', dir, 'index.tsx')
+      for (const { specifier, typeOnly } of importsOf(own)) {
+        if (typeOnly) continue
+        const imported = target(own, specifier)
+        if (imported && PACK_DIRS.some((other) => other !== dir && rel(imported).startsWith(`src/internal/${other}/`))) {
+          found.push(`${rel(own)} → ${rel(imported)}`)
+        }
+      }
+    }
     // The walk did go through the toolkit, not just the entries.
     expect(seen.size).toBeGreaterThan(50)
     expect(found).toEqual([])

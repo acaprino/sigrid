@@ -39,6 +39,8 @@ The project's own instructions (its `CLAUDE.md` or `AGENTS.md`) come first where
 its own: every app of the suite has Sigrid's look, and only its layout, accent and icon are its own (the first section
 of `AGENTS.md`). The app's icon is its own mark; the icons of its interface are drawn through `Icon` from Sigrid's
 built-in default pack (`DREAMDIVER_ICONS`, Dreamdiver) or another official pack chosen once at the app root via `IconProvider`.
+**No cross-pack fallback (axiom):** once an app chooses pack X, every icon in `ICON_NAMES` and every chrome glyph renders
+exclusively from pack X — never falling back to `DREAMDIVER_ICONS` or another pack.
 
 Find the meaning first with `npx --no sigrid-catalog --search-icons "prova di pagamento"` in the app folder.
 Search in English or Italian; results give the JSX for `Icon` and its theme area.
@@ -61,7 +63,9 @@ transition. See `docs/patterns.md`, “Keep a reference across views”, and the
 - If the toolkit has no component for the job, say so and stop: it is added to Sigrid, generic, and is not built in
   the app. Do not add another component library for it, and do not copy a toolkit component into the app.
 - Draw every icon of the interface with `Icon` and one of Sigrid's names (`ICON_NAMES`). If the name a function needs
-  is not there, say so: it is added to Sigrid's names, and the app neither draws it nor imports an icon library.
+  is not there, say so: it is added to Sigrid's names across all 8 packs (drawn in the 3 originals and mapped in every
+  upstream pack to its exact or semantically/graphically closest native glyph — never falling back across packs), and
+  the app neither draws it nor imports an icon library.
 - Light, dark and the system's look are chosen from the palette, the same in every app: `useSchemeCommands` inside
   `CommandsProvider`, and `applyKeptScheme` in the entry file. Draw no switch for the scheme.
 - Declare user actions once with `useCommand` (sync or async `run`, optional `cue` and `undo`) inside `CommandsProvider`,

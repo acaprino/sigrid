@@ -319,7 +319,7 @@ export function auditPage(options) {
       }
     }
 
-    const dataSized = OWN_PARTS[el.getAttribute('data-slot')]?.styles || OWN_PARTS[el.parentElement?.getAttribute('data-slot')]?.styles
+    const dataSized = OWN_PARTS[el.getAttribute('data-slot')]?.styles || OWN_PARTS[el.parentElement?.getAttribute('data-slot')]?.styles || Boolean(el.closest('[data-slot="select-item-preview"]'))
     if (on('inline-style') && el.style.length > 0 && !dataSized) {
       // A colour of the data is a dot or a swatch, never a fill (R10): as large as a finger's target at most.
       const mark = box.width <= 44.5 && box.height <= 44.5

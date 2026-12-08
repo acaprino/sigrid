@@ -1471,8 +1471,10 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   follow the active pack and share coarse-pointer sizing (and the theme's non-scaling stroke on stroke packs;
   `Dreamdiver` preserves crisp `butt` terminals with calm `round` joins via `data-glyph-cap="butt"` and renders
   unbloated solid focal dots without stroke bleed, `Neo-Tokyo` preserves sharp `butt`/`miter` edges via
-  `data-glyph-sharp`, and `Xiox` draws `evenodd` solid silhouettes). Packs are chosen once by the app at its root, not
-  by the user.
+  `data-glyph-sharp`, and `Xiox` draws `evenodd` solid silhouettes). **No cross-pack fallback (axiom):** every official
+  pack is self-contained and maps all 261 semantic meanings and 18 chrome glyphs natively from its own set — when an
+  upstream set lacks an exact match, it selects the semantically or graphically closest icon from that same set, never
+  falling back to `DREAMDIVER_ICONS` or another pack. Packs are chosen once by the app at its root, not by the user.
   All 261 semantic names are grouped into 11 theme areas (`ICON_CATEGORIES`, `ICON_CATEGORY_META`, `ICON_CATEGORY_OF`,
   `iconsInCategory` from `@acaprino/sigrid/primitives`), searchable in English and Italian with
   `npx --no sigrid-catalog --search-icons "prova di pagamento"`, `--category finance`, `--categories` and `--packs`,

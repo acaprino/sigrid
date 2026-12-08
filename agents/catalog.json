@@ -1143,6 +1143,11 @@
          "name": "sidebar",
          "type": "SidebarKind",
          "doc": "Sidebar surface style: `'tenue'` (subtle ground step, default), `'piena'` (dark brand-tinted bar in both schemes) or `'scura'` (sober near-black column in both schemes)."
+        },
+        {
+         "name": "material",
+         "type": "\"solid\" | \"glass\" | \"clear\"",
+         "doc": "Surface material: `'glass'` (default, lets the host backdrop show through translucent `--glass-*` tokens), `'solid'` (fully opaque surfaces) or `'clear'` (transparent document ground)."
         }
        ]
       }
@@ -1486,7 +1491,7 @@
     },
     {
      "file": "src/icons.tsx",
-     "about": "Semantic icon layer (R6). A component asks `Icon` for a meaning such as `settings` or `delete`, and `IconProvider`\nchooses which official 24px icon pack draws it (`DREAMDIVER_ICONS` by default, or an optional pack such as\n`NEOTOKYO_ICONS` from `@acaprino/sigrid/icons-neotokyo` or `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`). A new meaning\nis added to `ICON_NAMES` and drawn in Sigrid's original packs. The built-in drawing covers missing upstream meanings.\nThe toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware chrome glyphs\n(`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch with the active pack.",
+     "about": "Semantic icon layer (R6). A component asks `Icon` for a meaning such as `settings` or `delete`, and `IconProvider`\nchooses which official 24px icon pack draws it (`DREAMDIVER_ICONS` by default, or an optional pack such as\n`NEOTOKYO_ICONS` from `@acaprino/sigrid/icons-neotokyo` or `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`).\nAxiom (no cross-pack fallback): when an app chooses pack X, every icon MUST come from pack X itself — never\nfalling back to `DREAMDIVER_ICONS` or another pack. A new meaning added to `ICON_NAMES` is drawn in Sigrid's\nthree original packs and mapped in every upstream pack using its exact match or the semantically/graphically closest\nglyph from that same pack. The toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware\nchrome glyphs (`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch together.",
      "functions": [
       {
        "name": "useIconPack",
@@ -1719,7 +1724,7 @@
     },
     {
      "file": "src/internal/icon-pack.tsx",
-     "about": "Root icon pack context: an app picks one icon pack for its whole interface at the root (`IconProvider`), keeping\n`<Icon name=\"…\" />` and every built-in control's chrome (chevrons, checks, sort arrows, drag grips) on the same set.\nWithout `IconProvider` (or with `pack={undefined}`), Sigrid renders its built-in `DREAMDIVER_ICONS` pack.",
+     "about": "Root icon pack context: an app picks one icon pack for its whole interface at the root (`IconProvider`), keeping\n`<Icon name=\"…\" />` and every built-in control's chrome (chevrons, checks, sort arrows, drag grips) on the same set.\nWithout `IconProvider` (or with `pack={undefined}`), Sigrid renders its built-in `DREAMDIVER_ICONS` pack.\nAxiom (no cross-pack fallback): once pack X is chosen, every semantic icon and chrome glyph MUST belong to pack X\nitself — never falling back to `DREAMDIVER_ICONS` or another pack.",
      "components": [
       {
        "name": "IconProvider",
@@ -1741,7 +1746,7 @@
      "types": [
       {
        "name": "IconPack",
-       "doc": "A complete 24px outline icon pack for `IconProvider`: every semantic `IconName` plus the toolkit's chrome glyphs.",
+       "doc": "A complete, self-contained 24px icon pack for `IconProvider`: maps every semantic `IconName` and every toolkit `ChromeGlyphName` natively from its own set, with zero cross-pack fallback to `DREAMDIVER_ICONS` or any other pack.",
        "fields": [
         {
          "name": "id",
@@ -4603,7 +4608,7 @@
     },
     {
      "file": "src/icons.tsx",
-     "about": "Semantic icon layer (R6). A component asks `Icon` for a meaning such as `settings` or `delete`, and `IconProvider`\nchooses which official 24px icon pack draws it (`DREAMDIVER_ICONS` by default, or an optional pack such as\n`NEOTOKYO_ICONS` from `@acaprino/sigrid/icons-neotokyo` or `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`). A new meaning\nis added to `ICON_NAMES` and drawn in Sigrid's original packs. The built-in drawing covers missing upstream meanings.\nThe toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware chrome glyphs\n(`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch with the active pack.",
+     "about": "Semantic icon layer (R6). A component asks `Icon` for a meaning such as `settings` or `delete`, and `IconProvider`\nchooses which official 24px icon pack draws it (`DREAMDIVER_ICONS` by default, or an optional pack such as\n`NEOTOKYO_ICONS` from `@acaprino/sigrid/icons-neotokyo` or `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`).\nAxiom (no cross-pack fallback): when an app chooses pack X, every icon MUST come from pack X itself — never\nfalling back to `DREAMDIVER_ICONS` or another pack. A new meaning added to `ICON_NAMES` is drawn in Sigrid's\nthree original packs and mapped in every upstream pack using its exact match or the semantically/graphically closest\nglyph from that same pack. The toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware\nchrome glyphs (`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch together.",
      "components": [
       {
        "name": "Icon",
@@ -6666,7 +6671,7 @@
        "props": [
         {
          "name": "options",
-         "type": "O[]",
+         "type": "readonly O[]",
          "required": true
         },
         {
@@ -6711,7 +6716,7 @@
         },
         {
          "name": "groups",
-         "type": "SelectGroup<O>[]",
+         "type": "readonly SelectGroup<O>[]",
          "doc": "Grouped options, with a non-selectable heading (Ark UI's `Select.ItemGroup`), after `options`."
         },
         {
@@ -6776,7 +6781,7 @@
         },
         {
          "name": "options",
-         "type": "O[]",
+         "type": "readonly O[]",
          "required": true
         }
        ]
@@ -19297,11 +19302,11 @@
     },
     {
      "file": "src/assemblies/ThemeGallery.tsx",
-     "about": "The theme gallery: a compact picker of the app's themes, one tile each. A tile is drawn in its own theme, in the\nscheme and tone the app shows now (`themeVariables` on the tile alone): its name on the theme's primary fill, then a\nsmall sketch of a window (the sidebar with a chosen row, two rows, a button), so the person sees the theme before\nchoosing it. The tiles are one radio group: one Tab stop, the arrows, Home and End move and choose (`radioArrows`, as\nthe look settings' cards), and the chosen tile has the accent edge and a check in a dot (the choice is not shown by\nthe edge alone). An optional last tile, dashed, stands for a theme of the person's own: choosing it calls the app,\nwhich opens its own editor; it is the chosen one when `selected` is null. Two columns, three from 352px of its own\nwidth (a container query: it fits a narrow settings panel).",
+     "about": "The theme gallery: a compact picker of the app's themes, one tile each. A tile is drawn in its own theme, in the\nscheme, tone, harmony and material the app shows now (`themeVariables` on the tile alone): its name and harmony\nswatch dots on the theme's primary fill, then a small sketch of a window (the sidebar with a chosen row, two rows\nwith a spot indicator, a button, and translucent `--glass-*` surfaces when glass is on), so the person sees the\ntheme before choosing it. The tiles are one radio group: one Tab stop, the arrows, Home and End move and choose\n(`radioArrows`, as the look settings' cards), and the chosen tile has the accent edge and a check in a dot (the\nchoice is not shown by the edge alone). An optional last tile, dashed, stands for a theme of the person's own:\nchoosing it calls the app, which opens its own editor; it is the chosen one when `selected` is null. Two columns,\nthree from 352px of its own width (a container query: it fits a narrow settings panel).",
      "components": [
       {
        "name": "ThemeGallery",
-       "doc": "A compact theme picker. Each tile samples its own surfaces in the active scheme and tone. A null selection marks the optional custom tile, whose editor belongs to the caller.",
+       "doc": "A compact theme picker. Each tile samples its own surfaces in the active scheme, tone, harmony and material. A null selection marks the optional custom tile, whose editor belongs to the caller.",
        "props": [
         {
          "name": "themes",
@@ -19316,6 +19321,16 @@
         {
          "name": "tone",
          "type": "ThemeTone | null"
+        },
+        {
+         "name": "harmony",
+         "type": "ColorHarmony | null",
+         "doc": "Optional colour-wheel harmony override previewed across every tile. Absent: each theme's own harmony."
+        },
+        {
+         "name": "material",
+         "type": "\"solid\" | \"glass\"",
+         "doc": "Optional surface material preview (`'glass'` translucent default or `'solid'` opaque). Absent: each theme's own material."
         },
         {
          "name": "label",

@@ -62,6 +62,13 @@ export function Typography() {
   const [stroke, setStroke] = useState('1.5')
   const quickValue = QUICK_FONTS.includes(font) ? font : ''
   const activeStack = fontById(font).stack
+  const previewRef = React.useRef<HTMLDivElement>(null)
+  React.useLayoutEffect(() => {
+    const node = previewRef.current
+    if (!node) return
+    applyFont(node, font, { iconStroke: Number(stroke) })
+    applyNumericFont(node, numericFont === 'inherit' ? null : numericFont, numericFont === 'archivo' ? { stretch: '108%' } : undefined)
+  }, [font, numericFont, stroke])
   return (
     <ShowcaseSection id="typography" title="Typography" icon="font" note="Instrument Sans is the default for interface text, titles, and reading prose across a 7-step type scale (12–24 px) and 3 weights (400, 500, 600). Twelve OFL families ship bundled in fonts.css, and applyNumericFont pairs a dedicated numeric face with tabular figures independently from body copy and code.">
       <Grid min="md" gap="xl">
@@ -140,13 +147,7 @@ export function Typography() {
                 <ToggleGroupItem value="2">2 px</ToggleGroupItem>
               </ToggleGroup>
             </Column>
-            <div
-              ref={(node) => {
-                if (!node) return
-                applyFont(node, font, { iconStroke: Number(stroke) })
-                applyNumericFont(node, numericFont === 'inherit' ? null : numericFont, numericFont === 'archivo' ? { stretch: '108%' } : undefined)
-              }}
-            >
+            <div ref={previewRef}>
               <Column gap="sm">
                 <NavList aria-label="Icon and label pairing">
                   <NavItem current={place === 'overview'} icon={<Icon name="layout" />} onClick={() => setPlace('overview')}>

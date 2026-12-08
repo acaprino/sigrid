@@ -14,23 +14,27 @@ function DeepNest({ depth, children }: { depth: number; children: React.ReactNod
 }
 
 function ScopedDeepDialog() {
+  const outer = React.useRef<HTMLDivElement>(null)
   const scope = React.useRef<HTMLElement>(null)
   React.useLayoutEffect(() => {
+    if (outer.current) applyNumericFont(outer.current, 'archivo', { stretch: '108%' })
     if (!scope.current) return
     applyFont(scope.current, DEFAULT_FONT, { iconStroke: 1.75 })
     applyTheme(scope.current, { theme: BASE_THEME, scheme: 'dark' })
   }, [])
   return (
-    <section ref={scope} aria-label="Scoped theme" dir="rtl">
-      <DeepNest depth={22}>
-        <DialogRoot>
-          <DialogTrigger>Open</DialogTrigger>
-          <DialogContent>
-            <DialogTitle>Deep</DialogTitle>
-          </DialogContent>
-        </DialogRoot>
-      </DeepNest>
-    </section>
+    <div ref={outer}>
+      <section ref={scope} aria-label="Scoped theme" dir="rtl">
+        <DeepNest depth={22}>
+          <DialogRoot>
+            <DialogTrigger>Open</DialogTrigger>
+            <DialogContent>
+              <DialogTitle>Deep</DialogTitle>
+            </DialogContent>
+          </DialogRoot>
+        </DeepNest>
+      </section>
+    </div>
   )
 }
 
@@ -46,9 +50,11 @@ test('deeply nested portaled overlays sync scoped inline theme and direction wit
   expect(portal).not.toBeNull()
   expect(portal!.getAttribute('data-theme')).toBe('base')
   expect(portal!.getAttribute('data-scheme')).toBe('dark')
+  expect(portal!.getAttribute('data-font-numeric')).toBe('archivo')
   expect(portal!.dir).toBe('rtl')
   expect(portal!.style.getPropertyValue('--color-paper')).toBe(paper)
   expect(portal!.style.getPropertyValue('--font-icon-stroke')).toBe('1.75')
+  expect(portal!.style.getPropertyValue(NUMERIC_STRETCH_VARIABLE)).toBe('108%')
 })
 
 test('bundled fonts exist on disk and applyAmbient coordinates fonts, density, theme tokens and copyTheme', () => {

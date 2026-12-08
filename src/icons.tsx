@@ -1,9 +1,11 @@
 // Semantic icon layer (R6). A component asks `Icon` for a meaning such as `settings` or `delete`, and `IconProvider`
 // chooses which official 24px icon pack draws it (`DREAMDIVER_ICONS` by default, or an optional pack such as
-// `NEOTOKYO_ICONS` from `@acaprino/sigrid/icons-neotokyo` or `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`). A new meaning
-// is added to `ICON_NAMES` and drawn in Sigrid's original packs. The built-in drawing covers missing upstream meanings.
-// The toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware chrome glyphs
-// (`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch with the active pack.
+// `NEOTOKYO_ICONS` from `@acaprino/sigrid/icons-neotokyo` or `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`).
+// Axiom (no cross-pack fallback): when an app chooses pack X, every icon MUST come from pack X itself — never
+// falling back to `DREAMDIVER_ICONS` or another pack. A new meaning added to `ICON_NAMES` is drawn in Sigrid's
+// three original packs and mapped in every upstream pack using its exact match or the semantically/graphically closest
+// glyph from that same pack. The toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware
+// chrome glyphs (`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch together.
 import { DREAMDIVER_ICONS } from './internal/DreamdiverIcons'
 import { useActiveIconPack, type IconPack } from './internal/icon-pack'
 import { cn } from './lib/utils'
@@ -340,7 +342,7 @@ export function useIconPack(): IconPack {
  */
 export function Icon({ name, className }: { name: IconName | (string & {}); className?: string | undefined }) {
   const pack = useIconPack()
-  const Glyph = isIconName(name) ? (pack.icons[name] ?? DREAMDIVER_ICONS.icons[name]) : undefined
+  const Glyph = isIconName(name) ? pack.icons[name] : undefined
   return (
     <span aria-hidden="true" data-icon={name} className="inline-flex shrink-0">
       {Glyph ? <Glyph className={cn('size-4', className)} /> : <span data-icon-empty="" className={cn('size-4', className)} />}
