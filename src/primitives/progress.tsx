@@ -157,16 +157,8 @@ export type ProgressRingProps = Omit<ProgressProps, "size"> & {
 const RING = {
   sm: { box: "size-10", view: 40, r: 17.5, stroke: 3, text: "text-2xs font-medium", icon: "size-4" },
   md: { box: "size-16", view: 64, r: 28.5, stroke: 5, text: "text-sm font-semibold", icon: "size-5" },
-  lg: { box: "size-48", view: 192, r: 88, stroke: 12, text: "text-4xl font-semibold", icon: "size-10" },
+  lg: { box: "size-48", view: 192, r: 87, stroke: 14, text: "text-4xl font-semibold", icon: "size-10" },
 } as const
-
-// Quarter calibration ticks (0%, 25%, 50%, 75%) inside the `lg` dial orbit (`r=76`, ticks `r=76..72.5`).
-const LARGE_DIAL_TICKS = [
-  [96, 20, 96, 23.5],
-  [172, 96, 168.5, 96],
-  [96, 172, 96, 168.5],
-  [20, 96, 23.5, 96],
-] as const
 
 /** A ring that fills from the top, clockwise. With the value falling (the time left) it empties: a countdown. */
 function ProgressRing({ size = "md", showValue, children, caption, color, className, ...props }: ProgressRingProps) {
@@ -187,30 +179,20 @@ function ProgressRing({ size = "md", showValue, children, caption, color, classN
   return (
     <div data-slot="progress-ring" data-size={size} data-state={p.mood} {...c.attrs} className={cn("inline-flex flex-col items-center gap-1.5", className)}>
       <div {...p.aria} aria-label={props["aria-label"]} className={cn("relative flex items-center justify-center", ring.box)}>
-        <svg viewBox={`0 0 ${ring.view} ${ring.view}`} aria-hidden="true" className="size-full">
-          <g transform={`rotate(-90 ${center} ${center})`}>
-            <circle data-slot="progress-ring-track" cx={center} cy={center} r={ring.r} fill="none" strokeWidth={ring.stroke} className={trackStroke} />
-            <circle
-              data-slot="progress-ring-range"
-              cx={center}
-              cy={center}
-              r={ring.r}
-              fill="none"
-              strokeWidth={ring.stroke}
-              strokeDasharray={`${dash} ${circumference}`}
-              strokeDashoffset={-ring.stroke / 2}
-              strokeLinecap={p.fraction > 0 ? "round" : "butt"}
-              className={c.own ? OWN_STROKE : STROKE[p.mood]}
-            />
-          </g>
-          {large ? (
-            <g data-slot="progress-ring-dial" fill="none">
-              <circle cx={center} cy={center} r={76} strokeWidth={1} className="stroke-ink/8" />
-              {LARGE_DIAL_TICKS.map(([x1, y1, x2, y2], i) => (
-                <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} strokeWidth={1.25} strokeLinecap="round" className="stroke-ink/18" />
-              ))}
-            </g>
-          ) : null}
+        <svg viewBox={`0 0 ${ring.view} ${ring.view}`} aria-hidden="true" className="size-full -rotate-90">
+          <circle data-slot="progress-ring-track" cx={center} cy={center} r={ring.r} fill="none" strokeWidth={ring.stroke} className={trackStroke} />
+          <circle
+            data-slot="progress-ring-range"
+            cx={center}
+            cy={center}
+            r={ring.r}
+            fill="none"
+            strokeWidth={ring.stroke}
+            strokeDasharray={`${dash} ${circumference}`}
+            strokeDashoffset={-ring.stroke / 2}
+            strokeLinecap={p.fraction > 0 ? "round" : "butt"}
+            className={c.own ? OWN_STROKE : STROKE[p.mood]}
+          />
         </svg>
         <span aria-hidden="true" className={cn("absolute flex max-w-full flex-col items-center font-numeric", ink, large && "gap-1.5 px-6 text-center")}>
           {inside != null ? <span data-slot="progress-ring-value" className={cn("leading-none", ring.text)}>{inside}</span> : null}

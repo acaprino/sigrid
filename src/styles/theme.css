@@ -2617,8 +2617,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     forced-color-adjust: none;
     background: Highlight;
   }
-  [data-slot="progress-ring-track"],
-  [data-slot="progress-ring-dial"] :is(circle, line) {
+  [data-slot="progress-ring-track"] {
     stroke: GrayText;
   }
   [data-slot="progress-ring-range"] {
