@@ -42,6 +42,15 @@ const ENTRIES = [
   ['@acaprino/sigrid/icons-dreamdiver', 'src/icons-dreamdiver.ts'],
   ['@acaprino/sigrid/icons-neotokyo', 'src/icons-neotokyo.ts'],
   ['@acaprino/sigrid/icons-xiox', 'src/icons-xiox.ts'],
+  ['@acaprino/sigrid/sounds', 'src/sounds.ts'],
+  ['@acaprino/sigrid/sounds-neotokyo', 'src/sounds-neotokyo.ts'],
+  ['@acaprino/sigrid/sounds-desk', 'src/sounds-desk.ts'],
+  ['@acaprino/sigrid/sounds-corporate', 'src/sounds-corporate.ts'],
+  ['@acaprino/sigrid/sounds-warm', 'src/sounds-warm.ts'],
+  ['@acaprino/sigrid/sounds-focus', 'src/sounds-focus.ts'],
+  ['@acaprino/sigrid/sounds-editorial', 'src/sounds-editorial.ts'],
+  ['@acaprino/sigrid/sounds-kinetic', 'src/sounds-kinetic.ts'],
+  ['@acaprino/sigrid/sounds-starter', 'src/sounds-starter.ts'],
   // Its source is outside `src/`: the toolkit knows no shell (test/no-shell.test.ts).
   ['@acaprino/sigrid/tauri', 'tauri/index.ts'],
 ]

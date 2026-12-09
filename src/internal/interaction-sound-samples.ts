@@ -25,9 +25,29 @@ function failedRecently(url: string): boolean {
   return false
 }
 
+function decodeDataUrl(url: string): ArrayBuffer | null {
+  if (!url.startsWith('data:')) return null
+  const match = /^data:[^;,]+(?:;[^;,]*)*;base64,([A-Za-z0-9+/=\s]+)$/i.exec(url)
+  if (!match || typeof atob !== 'function') return null
+  const binary = atob(match[1]!.replace(/\s+/g, ''))
+  const bytes = new Uint8Array(binary.length)
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i)
+  return bytes.buffer
+}
+
 function loadBytes(url: string): Promise<ArrayBuffer> {
   let bytes = bytesByUrl.get(url)
   if (!bytes) {
+    if (url.startsWith('data:')) {
+      const decoded = decodeDataUrl(url)
+      if (!decoded) {
+        failedAt.set(url, Date.now())
+        return Promise.reject(new Error('Interaction sample unavailable'))
+      }
+      bytes = Promise.resolve(decoded)
+      bytesByUrl.set(url, bytes)
+      return bytes
+    }
     bytes = fetch(url).then((response) => {
       if (!response.ok) throw new Error('Interaction sample unavailable')
       return response.arrayBuffer()
@@ -45,7 +65,7 @@ function loadBytes(url: string): Promise<ArrayBuffer> {
 export function preloadSoundSamples(urls: readonly string[]): void {
   if (typeof fetch !== 'function') return
   for (const url of urls) {
-    if (!url || failedRecently(url)) continue
+    if (!url || url.startsWith('data:') || failedRecently(url)) continue
     try {
       void loadBytes(url).catch(() => {})
     } catch {
@@ -104,7 +124,8 @@ export function playSoundSample(
     }, onError)
   }
 
-  if (!url || typeof fetch !== 'function' || context.state === 'closed' || failedRecently(url)) return false
+  const isDataUrl = url.startsWith('data:')
+  if (!url || (!isDataUrl && typeof fetch !== 'function') || (isDataUrl && typeof atob !== 'function') || context.state === 'closed' || failedRecently(url)) return false
   try {
     let samples = samplesByContext.get(context)
     if (!samples) {

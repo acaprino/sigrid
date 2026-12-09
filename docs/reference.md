@@ -446,11 +446,14 @@ coupling to notices or platform APIs:
   when the showcase is running (`npm run showcase`). Each component demo in the catalog also has a **Sound settings**
   panel. The panel keeps settings for that demo and lets you audition each assignment or try it on the live controls.
   To use recordings in an app, pass the same `samples` map to `InteractionSound` and `SoundSettings`. Its seven
-  keys are `commit`, `toggle`, `delete`, `reject`, `undo`, `detent` and `cue`; the values are URLs to app-hosted
-  audio. This set supplies both previews and live playback. An enabled `InteractionSound` fetches the set ahead of the
-  first sound, and a URL that fails is not requested again for 30 seconds. Previously saved Felt assignments resolve to the equivalent
-  recordings. In a local checkout with the starter WAVs in `sounds/starter`, Vite serves them for the showcase's
-  development and preview commands. The [sound provenance](component-provenance.md#interaction-sounds) records the source files and processing.
+  keys are `commit`, `toggle`, `delete`, `reject`, `undo`, `detent` and `cue`; the values are URLs or inline `data:`
+  audio URLs (decoded directly without `fetch` so strict Tauri CSPs need no extra `connect-src` rule). Apps can import
+  Sigrid's recorded per-ambient WAV sets with zero bundle cost for unused sets via `@acaprino/sigrid/sounds-<ambient>`
+  (`NEOTOKYO_SOUNDS`, `DESK_SOUNDS`, `CORPORATE_SOUNDS`, `WARM_SOUNDS`, `FOCUS_SOUNDS`, `EDITORIAL_SOUNDS`,
+  `KINETIC_SOUNDS`), `@acaprino/sigrid/sounds-starter` (`STARTER_SOUNDS`), or lazy `loadAmbientSoundSamples` /
+  `useAmbientSoundSamples` from `@acaprino/sigrid/sounds`. Raw WAV files are also available under `@acaprino/sigrid/sounds/*`.
+  This set supplies both previews and live playback. Previously saved procedural assignments resolve to the equivalent
+  recordings. The [sound provenance](component-provenance.md#interaction-sounds) records the source files and processing.
 - **Typed command & cue registries (`SigridCommands`, `SigridCues`) and `command-with-onclick` lint**: optionally augment
   `SigridCommands` and `SigridCues` via `declare module '@acaprino/sigrid'` to turn `useCommand`, `<Button command cue />`,
   `<Count cue />`, `KeyHints`, `useInteractionCue` and `useInteraction().cue` into strictly typed unions with IDE

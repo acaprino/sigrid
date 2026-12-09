@@ -3,6 +3,7 @@
 import { act, render, renderHook, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { AMBIENT_IDS, INTERACTION_SOUNDS, INTERACTION_SOUND_CUES, INTERACTION_SOUND_PACK_IDS, ambientById, ambientSounds, createInteractionBridge, eventToSoundCue, InteractionProvider, InteractionSound, playInteractionSound, type InteractionSoundSamples } from '../src'
+import { loadAmbientSoundSamples, loadStarterSoundSamples } from '../src/sounds'
 import { DEFAULT_SOUND_SETTINGS_TEXT, SoundSettings, useKeptSound } from '../src/assemblies'
 
 function param() {
@@ -320,6 +321,24 @@ describe('playInteractionSound', () => {
     expect(fetchMock).toHaveBeenCalledWith(samples.commit)
     expect(context.decodeAudioData).toHaveBeenCalledTimes(1)
     expect(context.sources).toBe(2)
+
+    // Bundled data:audio/wav;base64,… URLs decode directly without calling fetch() (works under strict Tauri CSP).
+    const dataUrl = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA='
+    const dataSamples = Object.fromEntries(INTERACTION_SOUND_CUES.map((cue) => [cue, dataUrl])) as InteractionSoundSamples
+    playInteractionSound('commit', { samples: dataSamples, createContext: factory })
+    await settle()
+    playInteractionSound('commit', { samples: dataSamples, createContext: factory })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(context.decodeAudioData).toHaveBeenCalledTimes(2)
+    expect(context.sources).toBe(4)
+
+    // Optional sound pack entries resolve all 7 cues for every ambient and the starter set.
+    const starter = await loadStarterSoundSamples()
+    for (const cue of INTERACTION_SOUND_CUES) expect(typeof starter[cue]).toBe('string')
+    for (const ambient of AMBIENT_IDS) {
+      const pack = await loadAmbientSoundSamples(ambient)
+      for (const cue of INTERACTION_SOUND_CUES) expect(typeof pack[cue]).toBe('string')
+    }
   })
 })
 

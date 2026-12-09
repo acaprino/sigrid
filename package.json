@@ -106,6 +106,43 @@
       "types": "./dist/icons-xiox.d.ts",
       "import": "./dist/icons-xiox.js"
     },
+    "./sounds": {
+      "types": "./dist/sounds.d.ts",
+      "import": "./dist/sounds.js"
+    },
+    "./sounds-neotokyo": {
+      "types": "./dist/sounds-neotokyo.d.ts",
+      "import": "./dist/sounds-neotokyo.js"
+    },
+    "./sounds-desk": {
+      "types": "./dist/sounds-desk.d.ts",
+      "import": "./dist/sounds-desk.js"
+    },
+    "./sounds-corporate": {
+      "types": "./dist/sounds-corporate.d.ts",
+      "import": "./dist/sounds-corporate.js"
+    },
+    "./sounds-warm": {
+      "types": "./dist/sounds-warm.d.ts",
+      "import": "./dist/sounds-warm.js"
+    },
+    "./sounds-focus": {
+      "types": "./dist/sounds-focus.d.ts",
+      "import": "./dist/sounds-focus.js"
+    },
+    "./sounds-editorial": {
+      "types": "./dist/sounds-editorial.d.ts",
+      "import": "./dist/sounds-editorial.js"
+    },
+    "./sounds-kinetic": {
+      "types": "./dist/sounds-kinetic.d.ts",
+      "import": "./dist/sounds-kinetic.js"
+    },
+    "./sounds-starter": {
+      "types": "./dist/sounds-starter.d.ts",
+      "import": "./dist/sounds-starter.js"
+    },
+    "./sounds/*": "./sounds/*",
     "./tauri": {
       "types": "./dist/tauri.d.ts",
       "import": "./dist/tauri.js"
@@ -124,6 +161,7 @@
   "files": [
     "dist",
     "src",
+    "sounds",
     "tauri",
     "bin",
     "agents",

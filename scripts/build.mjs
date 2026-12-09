@@ -83,9 +83,10 @@ await build({
   // The Tauri entry's source is outside `src/` (the toolkit knows no shell): the entries are named, so each one is
   // `dist/<name>.js` wherever its source is.
   entryPoints: {
-    ...Object.fromEntries(['index', 'primitives', 'components', 'layout', 'assemblies', 'table', 'virtual', 'reorder', 'widget-grid', 'avatar-picker', 'rich-text', 'graph', 'terminal', 'dock', 'code', 'chart', 'icons-lucide', 'icons-tabler', 'icons-phosphor', 'icons-hugeicons', 'icons-remix', 'icons-dreamdiver', 'icons-neotokyo', 'icons-xiox'].map((entry) => [entry, `${root}src/${entry}.ts`])),
+    ...Object.fromEntries(['index', 'primitives', 'components', 'layout', 'assemblies', 'table', 'virtual', 'reorder', 'widget-grid', 'avatar-picker', 'rich-text', 'graph', 'terminal', 'dock', 'code', 'chart', 'icons-lucide', 'icons-tabler', 'icons-phosphor', 'icons-hugeicons', 'icons-remix', 'icons-dreamdiver', 'icons-neotokyo', 'icons-xiox', 'sounds', 'sounds-neotokyo', 'sounds-desk', 'sounds-corporate', 'sounds-warm', 'sounds-focus', 'sounds-editorial', 'sounds-kinetic', 'sounds-starter'].map((entry) => [entry, `${root}src/${entry}.ts`])),
     tauri: `${root}tauri/index.ts`,
   },
+  loader: { '.wav': 'dataurl' },
   // `splitting`: Motion (src/internal/motion-impl.tsx) stays in a separate chunk, loaded only with animations on.
   outdir: `${root}dist`,
   splitting: true,
@@ -111,4 +112,4 @@ writeFileSync(`${root}dist/tauri.d.ts`, "export * from './tauri/index'\n")
 run('@tailwindcss/cli/dist/index.mjs', ['-i', 'src/styles/entry.css', '-o', 'dist/styles.css'])
 
 for (const f of readdirSync(`${root}src/styles/fonts`)) cpSync(`${root}src/styles/fonts/${f}`, `${root}dist/fonts/${f}`)
-console.log('@acaprino/sigrid: dist/index.js and its twenty-four entries (primitives, components, layout, assemblies, table, virtual, reorder, widget-grid, avatar-picker, rich-text, graph, terminal, dock, code, chart, icons-lucide, icons-tabler, icons-phosphor, icons-hugeicons, icons-remix, icons-dreamdiver, icons-neotokyo, icons-xiox, tauri), their .d.ts, dist/styles.css, dist/graph.css, dist/fonts/')
+console.log('@acaprino/sigrid: dist/index.js and its thirty-three entries (primitives, components, layout, assemblies, table, virtual, reorder, widget-grid, avatar-picker, rich-text, graph, terminal, dock, code, chart, icons-*, sounds, sounds-*, tauri), their .d.ts, dist/styles.css, dist/graph.css, dist/fonts/')
