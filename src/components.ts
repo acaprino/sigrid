@@ -26,7 +26,7 @@ export { FrameSurface, frameRect, type FramePoint, type FrameKeyEvent, type Fram
 export { FormField, type FormFieldProps } from './components/form-field'
 export { HoverCard, type HoverCardProps } from './components/hover-card'
 export { InputGroup, InputGroupButton, InputGroupPills, InputGroupText, type InputGroupButtonProps, type InputGroupPart, type InputGroupPillOption, type InputGroupPillsProps, type InputGroupProps, type InputGroupTextProps } from './components/input-group'
-export { DEFAULT_EXIT_HOLD_MS, ItemGroup, ItemList, ItemRow, SWIPE_ROW_THRESHOLD_PX, SwipeRow, type ItemFact, type ItemGroupProps, type ItemListProps, type ItemRowData, type ItemRowDrag, type ItemRowProps, type ItemRowSwipe, type ItemSwipeAction, type SwipeRowProps } from './components/item-list'
+export { DEFAULT_EXIT_HOLD_MS, ItemGroup, ItemList, ItemRow, SWIPE_ROW_THRESHOLD_PX, SwipeRow, type ItemFact, type ItemLedger, type ItemGroupProps, type ItemListProps, type ItemRowData, type ItemRowDrag, type ItemRowProps, type ItemRowSwipe, type ItemSwipeAction, type SwipeRowProps } from './components/item-list'
 export { Message, type MessageProps, type MessageVote } from './components/message'
 export { Metric, type MetricDelta, type MetricDeltaDirection, type MetricDeltaTone, type MetricProps } from './components/metric'
 export { Note, type NoteProps, type NoteTone } from './components/note'

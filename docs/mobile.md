@@ -292,6 +292,10 @@ Lists and rows:
   (`ItemList flush`): its words start on the line of the title and the text around it, and the fill of a pressed or
   chosen row reaches 12px past that line at each side.
 - A row is two lines at most: a title cut with an ellipsis, a line under it, one fact at the end.
+- A list read down its columns gives every row the same second line (`ItemRow ledger`): a first column of fixed width
+  (a day, kept with a dash when there is none), then where the thing belongs with its dot, then one mark at the end.
+  Every row is then the same height and the eye finds «when» and «where» at the same place on each. Facts that wrap
+  (`facts`) give each row its own shape: keep them for a list of few rows, or for a wide one.
 - Rows of more than one line are told apart by a line (`ItemList divided`): a hairline between one row and the next,
   as wide as the rows. Without it the gap between two rows is no wider than the gaps inside one, and a list of
   titles, details and labels reads as one block of text. A list of one-line rows needs none.

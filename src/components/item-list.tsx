@@ -441,6 +441,25 @@ export type ItemFact = {
   label?: string | undefined
 }
 
+/**
+ * The second line of a row as a ledger: the same things at the same places on every row of the list, so the eye
+ * runs down a column instead of reading each line (a day and a project, an amount and an account, a time and a room).
+ * One line, never wrapped: what does not fit is cut with an ellipsis.
+ */
+export type ItemLedger = {
+  /**
+   * The first column, 72px wide on every row, in tabular figures: a day, a time, an amount. Without one the column
+   * stays, with a dash, so `text` starts at the same place on every row.
+   */
+  start?: React.ReactNode
+  /** The second column, which takes the room left and is cut where it ends: where the thing belongs (a project). */
+  text?: React.ReactNode
+  /** A colour the person gave to `text` (a project's), one of the palette's: an 8px dot before it (R10). */
+  color?: string | undefined
+  /** One small mark at the end of the line, only read: an icon that says a state of the thing (it repeats). */
+  end?: React.ReactNode
+}
+
 /** One action revealed by swiping a list row horizontally. */
 export type ItemSwipeAction = {
   /** Short verb shown in the revealed rail and emitted on the interaction bridge («Delete», «Archive»). */
@@ -481,6 +500,12 @@ export type ItemRowProps = {
   wrapTitle?: boolean | undefined
   /** A second line under the title: who, where, the first words. */
   description?: React.ReactNode
+  /**
+   * The second line as a ledger (`ItemLedger`): a first column of fixed width, then what takes the room, then one
+   * mark at the end. For a list read down its columns, where every row is the same height: use it in place of
+   * `facts`, which wrap and give each row its own shape.
+   */
+  ledger?: ItemLedger | undefined
   /** Short facts under the title (and under `description`), 8px apart, wrapping to a new line rather than cut. */
   facts?: readonly ItemFact[] | undefined
   /** Before the title: an avatar, an icon. Not a control: the row is itself a button or a link. */
@@ -789,7 +814,7 @@ function carry(event: React.DragEvent<HTMLElement>, drag: ItemRowDrag): void {
   setTimeout(() => badge.remove(), 0)
 }
 
-function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, end, control, controlSide = "start", actions, below, current: chosen = false, done = false, unread, plain = false, swipe, drag, href, onClick, disabled, className, ...rest }: ItemRowProps) {
+function ItemRow({ title, wrapTitle = false, description, ledger, facts, leading, meta, end, control, controlSide = "start", actions, below, current: chosen = false, done = false, unread, plain = false, swipe, drag, href, onClick, disabled, className, ...rest }: ItemRowProps) {
   const data = dataOf(rest)
   // The facts that are controls leave the row's button: a button holds no button.
   const read = plain ? facts : facts?.filter((fact) => !fact.onClick)
@@ -821,6 +846,22 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
         {description ? (
           <span data-slot="item-row-description" title={typeof description === "string" ? description : undefined} className={cn("truncate text-xs", quiet)}>
             {description}
+          </span>
+        ) : null}
+        {ledger ? (
+          <span data-slot="item-row-ledger" className={cn("flex min-w-0 items-center text-xs", quiet)}>
+            <span data-slot="item-row-ledger-start" className="w-18 shrink-0 truncate pe-2 tabular-nums">
+              {ledger.start ?? <span aria-hidden="true">—</span>}
+            </span>
+            <span data-slot="item-row-ledger-text" className="flex min-w-0 flex-1 items-center gap-1.5">
+              {ledger.color ? <Dot color={ledger.color} /> : null}
+              <span className="truncate">{ledger.text}</span>
+            </span>
+            {ledger.end ? (
+              <span data-slot="item-row-ledger-end" className="ms-2 flex shrink-0 items-center [&_svg:not([class*='size-'])]:size-3.5">
+                {ledger.end}
+              </span>
+            ) : null}
           </span>
         ) : null}
         {read && read.length > 0 ? (

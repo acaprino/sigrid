@@ -10652,6 +10652,11 @@
          "doc": "A second line under the title: who, where, the first words."
         },
         {
+         "name": "ledger",
+         "type": "ItemLedger",
+         "doc": "The second line as a ledger (`ItemLedger`): a first column of fixed width, then what takes the room, then one mark at the end. For a list read down its columns, where every row is the same height: use it in place of `facts`, which wrap and give each row its own shape."
+        },
+        {
          "name": "facts",
          "type": "readonly ItemFact[]",
          "doc": "Short facts under the title (and under `description`), 8px apart, wrapping to a new line rather than cut."
@@ -10807,6 +10812,32 @@
          "name": "label",
          "type": "string",
          "doc": "The name of that control for screen readers («Filter by"
+        }
+       ]
+      },
+      {
+       "name": "ItemLedger",
+       "doc": "The second line of a row as a ledger: the same things at the same places on every row of the list, so the eye runs down a column instead of reading each line (a day and a project, an amount and an account, a time and a room). One line, never wrapped: what does not fit is cut with an ellipsis.",
+       "fields": [
+        {
+         "name": "start",
+         "type": "React.ReactNode",
+         "doc": "The first column, 72px wide on every row, in tabular figures: a day, a time, an amount. Without one the column stays, with a dash, so `text` starts at the same place on every row."
+        },
+        {
+         "name": "text",
+         "type": "React.ReactNode",
+         "doc": "The second column, which takes the room left and is cut where it ends: where the thing belongs (a project)."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "A colour the person gave to `text` (a project's), one of the palette's: an 8px dot before it (R10)."
+        },
+        {
+         "name": "end",
+         "type": "React.ReactNode",
+         "doc": "One small mark at the end of the line, only read: an icon that says a state of the thing (it repeats)."
         }
        ]
       },
