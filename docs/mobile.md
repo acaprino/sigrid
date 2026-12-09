@@ -241,7 +241,7 @@ The head of a screen:
   many). The content under it is the chosen day, which opens with its name as a heading (`Heading size="card"`) and
   a quiet line. More than seven days, or a month, is a `Calendar`.
 - `agents/examples/trails.tsx` (chips in the head) and `agents/examples/records.tsx` (a `ToggleGroup fill` in the
-  head, and a cover as wide as the screen as the protagonist) are two more apps built this way.
+  head, and a `TurntablePlayer` deck over the record's tracks) are two more apps built this way.
 - `agents/examples/plate.tsx` has both heads: the title bar in a window, and on a phone a head for each view, the
   plan's with its two actions and the days of the week.
 - A calendar read a day at a time is the same head over the hours of the chosen day: the month as the title, the

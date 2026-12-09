@@ -56,7 +56,7 @@ transition. See `docs/patterns.md`, “Keep a reference across views”, and the
   inspector bodies are selectable while chrome and interactive controls stay non-selectable; in a native desktop or
   mobile shell (`AppShell desktop` or `useNativeHost()`), the whole shell stays native-like (`user-select: none`)
   except fields, editors (`RichTextField`, `CodeView`), reading/chat/voice content (`Prose`, `MarkdownBlocks`, `Message`,
-  `Transcript`, `Dictation`, `Reasoning`) and explicit opt-ins (`<Text selectable>`, `<Text mono>`, `<Column selectable>`,
+  `ResponseStream`, `Transcript`, `Dictation`, `Reasoning`) and explicit opt-ins (`<Text selectable>`, `<Text mono>`, `<Column selectable>`,
   `DescriptionList` items with `code`/`selectable`; pass `selectable={false}` to opt out explicitly).
 - Never guess a prop or an argument: if the catalogue does not have it, it does not exist. The object types a prop
   takes (a column, a notice, an option) are looked up by name in the same way.

@@ -313,6 +313,12 @@ export function ChatParts() {
           <ToolCall name="Send the email" status="error" summary="no connection" output="The server did not answer in 30 s." />
         </div>
       </Row>
+      <Row label="related agent components">
+        <Cluster gap="sm" wrap>
+          <See view="components" id="response-stream">ResponseStream (live streamed answer)</See>
+          <See view="assemblies" id="agent-steering">AgentSteering (plan and steer queue)</See>
+        </Cluster>
+      </Row>
     </Section>
   )
 }

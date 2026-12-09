@@ -34,6 +34,7 @@ export { OverflowList, type OverflowListProps } from './components/overflow-list
 export { PermissionRequest, type PermissionItem, type PermissionRequestProps, type PermissionScope } from './components/permission-request'
 export { PreviewCard, type PreviewCardProps } from './components/preview-card'
 export { Reasoning, ToolCall, type ReasoningProps, type ToolCallProps, type ToolCallStatus } from './components/reasoning'
+export { ResponseStream, type ResponseAgent, type ResponseBend, type ResponseSteer, type ResponseSteerKind, type ResponseStreamMeta, type ResponseStreamProps, type ResponseStreamStatus } from './components/response-stream'
 export { SearchField, type SearchFieldProps } from './components/search-field'
 export { SearchableSelect, type SearchableSelectProps } from './components/searchable-select'
 export { SettingRow, type SettingRowProps } from './components/setting-row'

@@ -76,7 +76,7 @@ const PREVIEWS: Record<PrototypeId, {
   'examples-field-studio': { app: SignupExample, theme: signupTheme, category: 'workspace', wireframe: 'auth', mode: 'web', prompt: 'Set up a sample workspace and walk through onboarding.' },
   'examples-plate': { app: PlateExample, theme: plateTheme, category: 'mobile', wireframe: 'ring', mode: 'web', prompt: 'Log a meal or glass of water, then drag or resize the Today bento widgets; the one large figure stays on top.' },
   'examples-ridge': { app: TrailsExample, theme: trailsTheme, category: 'mobile', wireframe: 'feed', mode: 'web', prompt: 'Open Week and choose a different day. The week stays in view as the walk below changes.' },
-  'examples-needle': { app: RecordsExample, theme: recordsTheme, category: 'mobile', wireframe: 'player', mode: 'web', prompt: 'Play the record, pick another from the library, and put it on.' },
+  'examples-needle': { app: RecordsExample, theme: recordsTheme, category: 'mobile', wireframe: 'player', mode: 'web', prompt: 'Spin or flick the vinyl to scrub, switch tracks on the turntable, or pick another record from the library.' },
   'examples-farther': { app: FartherExample, theme: fartherTheme, category: 'mobile', wireframe: 'cover', mode: 'web', prompt: 'Start on the first screen and go on with email or Apple: one question, the alerts, then the home.' },
   'examples-hours': { app: HoursExample, theme: hoursTheme, category: 'mobile', wireframe: 'schedule', mode: 'web', prompt: 'Choose another day in the week strip: the hours below change and the strip stays.' },
   'examples-stride': { app: StrideExample, theme: strideTheme, category: 'mobile', wireframe: 'ring', mode: 'web', prompt: 'Open the Morning run: its route, its three figures and the splits, then save and undo.' },
@@ -208,7 +208,7 @@ function PrototypeMiniPreview({ option, vars }: { option: PrototypeOption; vars:
             </>
           ) : option.wireframe === 'player' ? (
             <>
-              <span className="mx-auto size-6 rounded-sm bg-accent-soft border border-accent-mark/40" />
+              <span className="mx-auto size-6 rounded-full border-2 border-accent-mark/50 bg-ink/80" />
               <span className="h-1 w-full rounded-full bg-primary" />
             </>
           ) : option.wireframe === 'cover' ? (

@@ -234,7 +234,7 @@ export const PROTOTYPES = [
   { id: 'examples-field-studio', name: 'Field Studio', title: 'Field Studio · Signup', icon: 'account', keywords: 'account authentication onboarding wizard' },
   { id: 'examples-plate', name: 'Plate', title: 'Plate · A day of meals', icon: 'meal', keywords: 'phone home protagonist hero ring figure meals diary stats plan week days strip head large title feed cards picture photo media quiet ground' },
   { id: 'examples-ridge', name: 'Ridge', title: 'Ridge · Walks in the mountains', icon: 'globe', keywords: 'phone travel outdoor trails hikes feed cards picture over photo chips filter week days strip saved list page head' },
-  { id: 'examples-needle', name: 'Needle', title: 'Needle · A collection of records', icon: 'play', keywords: 'phone music records albums covers player now playing library list picture thumbnail page head' },
+  { id: 'examples-needle', name: 'Needle', title: 'Needle · A collection of records', icon: 'play', keywords: 'phone music records albums covers player turntable vinyl TurntablePlayer now playing library list picture thumbnail page head' },
   { id: 'examples-farther', name: 'Farther', title: 'Farther · The screens every app needs', icon: 'location', keywords: 'phone welcome sign up signup cover picture continue with onboarding question permission alerts notifications home empty state profile settings paywall plan subscription' },
   { id: 'examples-hours', name: 'Hours', title: 'Hours · A day in the calendar', icon: 'date', keywords: 'phone calendar day agenda week strip schedule events now line new event sheet' },
   { id: 'examples-stride', name: 'Stride', title: 'Stride · A morning run', icon: 'stats', keywords: 'phone running run fitness detail map route splits pace distance week target ring records' },
@@ -310,6 +310,7 @@ const GROUPS = {
       { id: 'overlays', title: 'Dialog', description: 'Modal, draggable, scrolling, and non-modal dialogs', importSnippet: "import { Dialog } from '@acaprino/sigrid/components'", keywords: 'modal drawer overlay DialogRoot' },
       { id: 'confirm', title: 'ConfirmDialog', description: 'Explicit confirmation for irreversible destructive actions', importSnippet: "import { ConfirmDialog } from '@acaprino/sigrid/components'", keywords: 'destructive confirm modal' },
       { id: 'permission-request', title: 'PermissionRequest', description: 'Structured allow/deny approval cards with scope choices', importSnippet: "import { PermissionRequest } from '@acaprino/sigrid/components'", keywords: 'permission allow deny firewall host network approval request scope' },
+      { id: 'response-stream', title: 'ResponseStream', description: 'Streamed agent answer across writing, stopped, failed, and done states with steer/queued chips', importSnippet: "import { ResponseStream } from '@acaprino/sigrid/components'", keywords: 'response stream agent ai streaming stop continue retry dismiss steer queued bend code' },
     ] },
     { label: 'Content and navigation', icon: 'structure', items: [
       { id: 'item-rows', title: 'ItemRow and ItemList', description: 'Grouped scannable rows with facts, badges, and touch swipe', importSnippet: "import { ItemList, ItemRow, ItemGroup } from '@acaprino/sigrid/components'", keywords: 'rows grouped sections list swipe' },
@@ -325,7 +326,7 @@ const GROUPS = {
   ],
   assemblies: [
     { label: 'Workflows and communication', icon: 'inbox', items: [
-      { id: 'chat', title: 'Chat and AI', description: 'Conversation threads, PromptInput, Reasoning, and ToolCall', importSnippet: "import { Chat, Conversation, PromptInput } from '@acaprino/sigrid/assemblies'", keywords: 'Chat Conversation Message PromptInput Suggestions Reasoning ToolCall' },
+      { id: 'chat', title: 'Chat and AI', description: 'Conversation threads, PromptInput, Reasoning, ToolCall, and ResponseStream', importSnippet: "import { Chat, Conversation, PromptInput } from '@acaprino/sigrid/assemblies'", keywords: 'Chat Conversation Message PromptInput Suggestions Reasoning ToolCall ResponseStream streaming' },
       { id: 'agent-steering', title: 'AgentSteering', description: 'Live agent plan steps, queued notes, and pause/steer controls', importSnippet: "import { AgentSteering } from '@acaprino/sigrid/assemblies'", keywords: 'agent run plan steps queue note interrupt pause steer' },
       { id: 'lines-composer', title: 'LinesComposer', description: 'Fast multi-line inbox capture with inline commands and marks', importSnippet: "import { LinesComposer } from '@acaprino/sigrid/assemblies'", keywords: 'capture box lines dump inbox write many items Ctrl Enter commands marks' },
       { id: 'voice', title: 'Voice and audio', description: 'VoiceRecorder, AudioPlayer, TurntablePlayer, synced Transcript, Waveform, and Dictation', importSnippet: "import { VoiceRecorder, useVoiceRecorder, AudioPlayer, TurntablePlayer, Transcript, Dictation, useDictation } from '@acaprino/sigrid/assemblies'", keywords: 'VoiceRecorder useVoiceRecorder ai voice capture review AudioPlayer TurntablePlayer NowPlaying vinyl turntable Dictation Transcript Waveform useDictation microphone speech recording player speaker timestamp' },

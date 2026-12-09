@@ -381,4 +381,30 @@ test('TurntablePlayer switches to the compact console deck on narrow/mobile view
     expect(narrow.controlsAboveScrubber).toBe(true)
     expect(narrow.controlsRightAligned).toBe(true)
   }
+
+  // ResponseStream live lifecycle: Stop -> Continue -> Dismiss -> Replay, plus narrow 390px container collapse without overflow.
+  await page.setViewportSize({ width: 1280, height: 840 })
+  await page.goto('/?view=components#response-stream')
+  const stream = page.locator('[data-sample="response-stream-live"] [data-slot="response-stream"]')
+  await expect(stream).toBeVisible()
+  await expect(stream).toHaveAttribute('data-status', 'streaming')
+  await stream.getByRole('button', { name: /Stop/ }).click()
+  await expect(stream).toHaveAttribute('data-status', 'stopped')
+  await expect(stream.getByRole('button', { name: 'Continue' })).toBeFocused()
+  await stream.getByRole('button', { name: 'Continue' }).click()
+  await expect(stream).toHaveAttribute('data-status', 'streaming')
+  await page.keyboard.press('Escape')
+  await expect(stream).toHaveAttribute('data-status', 'stopped')
+  await stream.getByRole('button', { name: 'Dismiss' }).click()
+  await expect(page.getByText('Answer dismissed.')).toBeVisible()
+  await page.getByRole('button', { name: 'Start again' }).click()
+  await expect(stream).toHaveAttribute('data-status', 'streaming')
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  const streamMetrics = await stream.evaluate((node) => ({
+    overflow: node.scrollWidth - node.clientWidth,
+    fitsViewport: node.getBoundingClientRect().right <= window.innerWidth + 1,
+    bodyIndent: parseFloat(getComputedStyle(node.querySelector('[data-slot="response-stream-body"]')!).paddingInlineStart),
+  }))
+  expect(streamMetrics).toEqual({ overflow: 0, fitsViewport: true, bodyIndent: 0 })
 })

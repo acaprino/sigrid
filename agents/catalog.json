@@ -4091,6 +4091,12 @@
          "required": true
         },
         {
+         "name": "responseStream",
+         "type": "{ readonly answerOf: (agent: string) => string; readonly writing: string; readonly waiting: string; readonly stopped: string; readonly failed: string; readonly stop: string; readonly continue: string…",
+         "required": true,
+         "doc": "What `ResponseStream` says by itself: streaming states, steer/queued chips, bends, footer actions and live announcements."
+        },
+        {
          "name": "permission",
          "type": "{ readonly allow: string; readonly deny: string; readonly change: string; readonly scope: string; readonly asks: string; }",
          "required": true,
@@ -4424,6 +4430,11 @@
         {
          "name": "chat",
          "type": "Partial<{ readonly conversation: string; readonly latest: string; readonly user: string; readonly assistant: string; readonly retry: string; readonly good: string; readonly bad: string; readonly mess…"
+        },
+        {
+         "name": "responseStream",
+         "type": "Partial<{ readonly answerOf: (agent: string) => string; readonly writing: string; readonly waiting: string; readonly stopped: string; readonly failed: string; readonly stop: string; readonly continue…",
+         "doc": "What `ResponseStream` says by itself: streaming states, steer/queued chips, bends, footer actions and live announcements."
         },
         {
          "name": "permission",
@@ -11563,6 +11574,107 @@
      ]
     },
     {
+     "file": "src/components/response-stream.tsx",
+     "about": "One streamed agent answer through every state: words arriving in a bounded window, stopped and continued from the\nexact word, failed with its reason and retried from there, or finished with copy, regenerate and token/time facts —\nplus steer and queued chips sent while it writes and quiet bend dividers where a steer changed course.\nUses Sigrid's own tokens, controls (`Button`, `Badge`, `Kbd`, `Tooltip`, `CopyButton`), icons across all packs,\ncontrast-solved `ownColorAttrs` for optional agent tints, and English/Italian words. Motion follows live data and\ngestures via the motion registry (`--motion-t-note`, `--motion-t-chip`, `--motion-t-live`, `--motion-t-row-exit`)\nwith no blur, no gradients and no looping animations: everything renders clearly with motion off or reduced.",
+     "components": [
+      {
+       "name": "ResponseStream",
+       "doc": "One agent answer across streaming, stopped, failed and done states, with steer/queued chips and bend dividers.",
+       "props": [
+        {
+         "name": "text",
+         "type": "string",
+         "required": true,
+         "doc": "The answer so far: keep appending while it streams. A trailing half word waits until whole; triple-backtick fences become code blocks."
+        },
+        {
+         "name": "status",
+         "type": "ResponseStreamStatus",
+         "required": true,
+         "doc": "Which state the answer is in: the footer, caret, status label and agent pixel mark follow it."
+        },
+        {
+         "name": "error",
+         "type": "string",
+         "doc": "What went wrong, in one sentence: shown under the partial text when `status` is `'failed'`."
+        },
+        {
+         "name": "steer",
+         "type": "readonly ResponseSteer[]",
+         "doc": "Messages sent while it writes (`steer` bends now; `queued` waits as the next turn). The first queued chip reads Next; more than three fold behind «+ n more»."
+        },
+        {
+         "name": "bends",
+         "type": "readonly ResponseBend[]",
+         "doc": "Character offsets in `text` where a steer bent the answer: draws a quiet dashed divider at each reached offset."
+        },
+        {
+         "name": "agent",
+         "type": "ResponseAgent",
+         "doc": "Who answers: the 3x3 pixel mark is derived deterministically from `id`, with optional `color` from Sigrid hues or `#rrggbb`. Defaults to Assistant."
+        },
+        {
+         "name": "meta",
+         "type": "ResponseStreamMeta",
+         "doc": "Elapsed time (`ms`) and output `tokens` shown in tabular figures in the `done` footer."
+        },
+        {
+         "name": "onStop",
+         "type": "(() => void)",
+         "doc": "Called by the Stop button and by Escape while streaming."
+        },
+        {
+         "name": "onContinue",
+         "type": "(() => void)",
+         "doc": "Called by Continue in the `stopped` footer: keep appending to the same `text`."
+        },
+        {
+         "name": "onRetry",
+         "type": "(() => void)",
+         "doc": "Called by Retry in the `failed` footer: pick up from the text so far."
+        },
+        {
+         "name": "onDismiss",
+         "type": "(() => void)",
+         "doc": "Called once a stopped answer has faded out after pressing Dismiss."
+        },
+        {
+         "name": "onRemoveSteer",
+         "type": "((id: string) => void)",
+         "doc": "Called by the remove button on a steer or queued chip."
+        },
+        {
+         "name": "onCopy",
+         "type": "((text: string) => void)",
+         "doc": "Called after Copy in the `done` footer puts `text` on the clipboard."
+        },
+        {
+         "name": "onRegenerate",
+         "type": "(() => void)",
+         "doc": "Called by Regenerate in the `done` footer: the button renders only when supplied."
+        },
+        {
+         "name": "escToStop",
+         "type": "boolean",
+         "doc": "Escape stops a streaming answer unless focus is in a text field or overlay. Default `true`."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Word/chip entrances and live mark pulse follow motion preferences. Absent: as `MotionProvider` says."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ResponseStreamProps"
+     ]
+    },
+    {
      "file": "src/components/save-status.tsx",
      "about": "A persistent save indicator beside a document, including a retry action when writing fails.",
      "components": [
@@ -11571,7 +11683,7 @@
        "props": [
         {
          "name": "state",
-         "type": "\"unsaved\" | \"saving\" | \"saved\" | \"failed\"",
+         "type": "\"failed\" | \"unsaved\" | \"saving\" | \"saved\"",
          "required": true
         },
         {
@@ -12160,6 +12272,94 @@
        "call": "(src: string) => { id: string; text: string; level: 1 | 2 | 3 | 4 | 5 | 6; }[]",
        "doc": "The headings of a Markdown text, each with the anchor it takes in an article (`MarkdownBlocks variant=\"article\"`): what an `OnThisPage` is given, from the same source."
       }
+     ]
+    },
+    {
+     "file": "src/internal/response-stream-model.ts",
+     "about": "Pure model helpers for `ResponseStream`: deterministic 3x3 agent pixel marks, streaming half-word buffering,\nbend-offset sectioning, fenced code-block parsing, single-pass bounded sliding word windows, completed-sentence\nextraction for screen readers, and duration/token metadata formatting. Zero React and zero DOM dependencies.",
+     "types": [
+      {
+       "name": "ResponseAgent",
+       "doc": "The agent writing the answer.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Stable identifier hashed into the 3x3 pixel mark."
+        },
+        {
+         "name": "name",
+         "type": "string",
+         "required": true,
+         "doc": "Visible name shown in the header and announced in the article label."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "Optional tint from Sigrid's hue names (`blue`, `teal`, …) or `#rrggbb`, contrast-solved via `ownColorAttrs`."
+        }
+       ]
+      },
+      {
+       "name": "ResponseBend",
+       "doc": "A character offset in `text` where a steer changed the course of the answer.",
+       "fields": [
+        {
+         "name": "at",
+         "type": "number",
+         "required": true,
+         "doc": "Character offset inside `text` where the steer took effect."
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "doc": "What the answer was steered with, shown in the quiet divider and read by screen readers."
+        }
+       ]
+      },
+      {
+       "name": "ResponseSteer",
+       "doc": "A message sent while an agent writes.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "kind",
+         "type": "ResponseSteerKind",
+         "required": true,
+         "doc": "`'steer'` bends the current answer now; `'queued'` waits to become the next answer."
+        }
+       ]
+      },
+      {
+       "name": "ResponseStreamMeta",
+       "doc": "Summary numbers shown in the done footer.",
+       "fields": [
+        {
+         "name": "tokens",
+         "type": "number",
+         "doc": "Output token count (`182 tokens`)."
+        },
+        {
+         "name": "ms",
+         "type": "number",
+         "doc": "Elapsed generation time in milliseconds (`6.4s`)."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ResponseSteerKind",
+      "ResponseStreamStatus"
      ]
     }
    ]

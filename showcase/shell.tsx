@@ -99,6 +99,7 @@ import { AvatarExample, SaveExample } from './editing-examples'
 import { WidgetGridExample } from './widget-grid'
 import { Kanban } from './kanban'
 import { Voice } from './voice'
+import { ResponseStreamShowcase } from './response-stream'
 import { LinesComposers } from './lines-composer'
 import { Schedules } from './schedule'
 import { CodeViews, Terminals } from './terminal-code'
@@ -601,6 +602,7 @@ export function ShowcaseShell({
       case 'treemap': return <Treemaps />
       case 'heatmap': return <Heatmaps />
       case 'permission-request': return <Permissions />
+      case 'response-stream': return <ResponseStreamShowcase animated={animated} />
       case 'wizard': return <Wizards animated={animated} />
       case 'auth-form': return <AuthForms animated={animated} />
       case 'contact-form': return <ContactForms animated={animated} />

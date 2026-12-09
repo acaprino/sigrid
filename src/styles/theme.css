@@ -928,6 +928,7 @@
   [data-slot="dictation-text"],
   [data-slot="voice-recorder-transcript"],
   [data-slot="reasoning-text"],
+  [data-slot="response-stream-body"],
   [data-slot="rich-text-content"],
   [data-slot="code-view"] .cm-content,
   [data-selectable]:not([data-selectable="false"]) {
@@ -1500,6 +1501,70 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   from { transform: none; opacity: 1; }
   to { transform: translateY(90%); opacity: 0; }
 }
+@keyframes response-stream-word {
+  from { opacity: 0; }
+}
+@keyframes response-stream-rise {
+  from { opacity: 0; translate: 0 var(--motion-travel-hint); }
+}
+/* ResponseStream: 3x3 pixel agent mark, inline streaming caret, hairline dividers and narrow container collapse. */
+[data-slot="response-stream"] {
+  container-type: inline-size;
+}
+[data-slot="response-stream-mark"] {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: repeat(3, 3px);
+  grid-auto-rows: 3px;
+  gap: 2px;
+  place-content: center;
+  width: 1rem;
+  height: 1rem;
+}
+[data-slot="response-stream-mark"] > i {
+  border-radius: 1px;
+  background-color: var(--color-accent-mark);
+  opacity: 0;
+}
+[data-slot="response-stream-mark"] > i[data-on] {
+  opacity: 1;
+}
+[data-slot="response-stream-mark"][data-busy] > i:not([data-on]) {
+  opacity: 0.16;
+}
+[data-slot="response-stream-mark"][data-busy] > i[data-on][data-dim] {
+  opacity: 0.34;
+}
+[data-slot="response-stream-caret"] {
+  display: inline-block;
+  width: 2px;
+  height: 0.9375rem;
+  margin-inline-start: 2px;
+  border-radius: 1px;
+  vertical-align: -0.1875rem;
+  background-color: var(--color-accent-mark);
+}
+[data-slot="response-stream-cut"]::after {
+  content: "";
+  flex: 1 1 0%;
+  height: 0;
+  border-top: 1px solid var(--color-line);
+}
+[data-slot="response-stream-bend"]::after {
+  content: "";
+  flex: 1 0 1.5rem;
+  height: 0;
+  border-top: 1px dashed var(--color-input);
+}
+@container (max-width: 360px) {
+  [data-slot="response-stream-body"],
+  [data-slot="response-stream-foot"] {
+    padding-inline-start: 0;
+  }
+  [data-slot="response-stream-foot"] {
+    flex-wrap: wrap;
+  }
+}
 /* TurntablePlayer: vinyl platter, grooves, centre label, pivoting tonearm, rolling odometer digits and responsive deck layout. */
 [data-slot="turntable-player-grid"] {
   display: grid;
@@ -1775,6 +1840,31 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   }
   [data-slot="voice-recorder"][data-animated] :is([data-slot="voice-recorder-played"], [data-slot="voice-recorder-rec-dot"]) {
     transition: opacity var(--motion-t-press) var(--motion-ease-move);
+  }
+  /* ResponseStream: bounded word fade-in, live-data pixel mark transitions, chip entrance and dismiss exit, gated on motion allowed. */
+  [data-slot="response-stream"][data-animated] {
+    transition: opacity var(--motion-t-row-exit) var(--motion-ease-leave), translate var(--motion-t-row-exit) var(--motion-ease-leave);
+  }
+  [data-slot="response-stream"][data-animated][data-leaving] {
+    opacity: 0;
+    translate: 0 calc(var(--motion-travel-hint) * -1);
+  }
+  [data-slot="response-stream"][data-animated] [data-slot="response-stream-mark"] > i {
+    transition: opacity var(--motion-t-live) var(--motion-ease-move);
+  }
+  [data-slot="response-stream"][data-animated] [data-slot="response-stream-word"] {
+    animation: response-stream-word var(--motion-t-note) var(--motion-ease-enter) both;
+  }
+  [data-slot="response-stream"][data-animated] [data-slot="response-stream-code"][data-new],
+  [data-slot="response-stream"][data-animated] [data-slot="response-stream-cut"] {
+    animation: response-stream-rise var(--motion-t-note) var(--motion-ease-enter) both;
+  }
+  [data-slot="response-stream"][data-animated][data-entering] [data-slot="response-stream-chip"] {
+    transition: opacity var(--motion-t-chip) var(--motion-ease-enter), translate var(--motion-t-chip) var(--motion-ease-enter);
+    @starting-style {
+      opacity: 0;
+      translate: 0 var(--motion-travel-hint);
+    }
   }
   /* A row added to a moving list (`ItemList animated`) once it is shown comes in: it fades and comes down 4px. The
      hover background the list draws is not a row. */
@@ -2844,7 +2934,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }
-  :is([data-slot="progress-range"], [data-slot="progress-segment"][data-filled], [data-slot="turntable-player-fill"], [data-slot="turntable-player-bar"], [data-slot="voice-recorder-played-bar"], [data-slot="voice-recorder-stop-mark"], [data-slot="voice-recorder-rec-dot"], [data-slot="voice-recorder"][data-mode="recording"] [data-slot="voice-recorder-bar"]) {
+  :is([data-slot="progress-range"], [data-slot="progress-segment"][data-filled], [data-slot="turntable-player-fill"], [data-slot="turntable-player-bar"], [data-slot="voice-recorder-played-bar"], [data-slot="voice-recorder-stop-mark"], [data-slot="voice-recorder-rec-dot"], [data-slot="voice-recorder"][data-mode="recording"] [data-slot="voice-recorder-bar"], [data-slot="response-stream-caret"], [data-slot="response-stream-mark"] > i[data-on]) {
     forced-color-adjust: none;
     background: Highlight;
   }
@@ -2890,7 +2980,8 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     [data-slot="focus-card"][data-tone="soft"],
     [data-slot="pill-bar-track"],
     [data-slot="command-palette"],
-    [data-slot="widget-surface"]
+    [data-slot="widget-surface"],
+    [data-slot="response-stream-chip"]
   ) {
     border: 1px solid CanvasText;
   }

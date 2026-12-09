@@ -34,6 +34,7 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
   overlays: ['dialog', 'drawer'],
   confirm: ['dialog', 'hold', 'busy'],
   'permission-request': ['note', 'stamp', 'busy'],
+  'response-stream': ['note', 'chip', 'live', 'row-exit'],
   'item-rows': ['hover-follow', 'row-enter', 'row-exit', 'row-close', 'row-restore', 'rubber', 'detent'],
   'overflow-list': ['chip'],
   'hub-grid': ['press', 'colour'],

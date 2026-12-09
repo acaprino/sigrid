@@ -602,6 +602,48 @@ export interface Words {
     readonly toolInput: string
     readonly toolOutput: string
   }
+  /** What `ResponseStream` says by itself: streaming states, steer/queued chips, bends, footer actions and live announcements. */
+  readonly responseStream: {
+    /** Accessible name of the streamed answer article («Atlas answer»). */
+    readonly answerOf: (agent: string) => string
+    /** Quiet state label beside the agent name while streaming. */
+    readonly writing: string
+    /** Quiet placeholder shown before the first word arrives while streaming. */
+    readonly waiting: string
+    /** Divider label shown under partial text when stopped. */
+    readonly stopped: string
+    /** Badge label shown in the failed footer. */
+    readonly failed: string
+    /** Footer action buttons across streaming, stopped, failed and done states. */
+    readonly stop: string
+    readonly continue: string
+    readonly dismiss: string
+    readonly retry: string
+    readonly copy: string
+    readonly regenerate: string
+    /** Accessible label of the steer/queued chips list above the header. */
+    readonly chipsLabel: string
+    /** Chip kind badges: steer bends the current answer, next is the first queued turn, queued are later turns. */
+    readonly steerBadge: string
+    readonly nextBadge: string
+    readonly queuedBadge: string
+    /** Remove button label on a steer/queued chip («Remove “Keep it shorter”»). */
+    readonly removeChip: (text: string) => string
+    /** Fold/unfold button when more than three chips are present («+ 2 more»). */
+    readonly moreChips: (count: number) => string
+    readonly fewerChips: string
+    /** Visible label inside a bend divider («Steered · Keep it shorter»). */
+    readonly steered: (text?: string) => string
+    /** Accessible separator label for a bend divider («Changed course: Keep it shorter»). */
+    readonly bendLabel: (text?: string) => string
+    /** Token count formatting in the done footer («182 tokens»). */
+    readonly tokens: (count: number) => string
+    /** Single status announcements for screen readers. */
+    readonly announceWriting: string
+    readonly announceStopped: string
+    readonly announceFailed: (error?: string) => string
+    readonly announceDone: string
+  }
   /** What a `PermissionRequest` says by itself. */
   readonly permission: {
     /** The two answers, and the button that takes an answer back. */
@@ -1433,6 +1475,33 @@ export const DEFAULT_WORDS: Words = {
     toolError: 'failed',
     toolInput: 'Input',
     toolOutput: 'Output',
+  },
+  responseStream: {
+    answerOf: (agent) => `${agent} answer`,
+    writing: 'Writing',
+    waiting: 'Writing…',
+    stopped: 'Stopped',
+    failed: 'Failed',
+    stop: 'Stop',
+    continue: 'Continue',
+    dismiss: 'Dismiss',
+    retry: 'Retry',
+    copy: 'Copy answer',
+    regenerate: 'Regenerate answer',
+    chipsLabel: 'Sent while it writes',
+    steerBadge: 'Steer',
+    nextBadge: 'Next',
+    queuedBadge: 'Queued',
+    removeChip: (text) => `Remove “${text}”`,
+    moreChips: (count) => `+ ${count} more`,
+    fewerChips: 'Show fewer',
+    steered: (text) => (text ? `Steered · ${text}` : 'Steered'),
+    bendLabel: (text) => (text ? `Changed course: ${text}` : 'Changed course'),
+    tokens: (count) => plural(count, 'token', 'tokens'),
+    announceWriting: 'Writing an answer',
+    announceStopped: 'Answer stopped',
+    announceFailed: (error) => (error ? `Answer failed – ${error}` : 'Answer failed'),
+    announceDone: 'Answer finished',
   },
   permission: {
     allow: 'Allow',

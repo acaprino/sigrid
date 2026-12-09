@@ -72,6 +72,7 @@ const DETAIL_SUMMARIES: Record<string, string> = {
   code: 'Switch files and edit syntax-highlighted source code.',
   workspace: 'Work with documents and their contextual commands.',
   voice: 'Record and review voice takes, play recordings, follow synced transcripts, and dictate.',
+  'response-stream': 'Stream an agent answer through writing, stopped, failed, and done states with steer and queued chips.',
 }
 
 /** The active detail supplies its header actions, sibling switcher, import snippet, and drawer triggers. */

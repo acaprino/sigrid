@@ -301,7 +301,7 @@ flowchart TD
 | --- | --- |
 | `@acaprino/sigrid` | Theme engine (`colorTheme`, `applyTheme`, `applyDensity`), typography, motion, `WordsProvider` (`en`/`it`), `IconProvider`, media queries |
 | `@acaprino/sigrid/primitives` | Atomic controls (`Button`, `Input`, `Select`, `Dialog`, `Sheet`, `Icon`) and layout parts (`Column`, `Cluster`, `Split`, `Grid`, `Page`, `Text`, `Heading`) |
-| `@acaprino/sigrid/components` | Composed controls (`FormField`, `FieldGroup`, `ItemList`, `ItemRow`, `DateField`, `Empty`, `Toasts`, `PreviewCard`) |
+| `@acaprino/sigrid/components` | Composed controls (`FormField`, `FieldGroup`, `ItemList`, `ItemRow`, `DateField`, `Empty`, `Toasts`, `PreviewCard`, `ResponseStream`) |
 | `@acaprino/sigrid/layout` | `AppShell` (lined or `frame="sheet"`), `Panel`, `Sidebar`, `TitleBar`, `BottomTabs`, `PageHead`, `ReadingLayout` |
 | `@acaprino/sigrid/assemblies` | `CommandsProvider`, `CommandPalette`, `KeyHints`, `AudioPlayer`, `Transcript`, `Dictation`, `Schedule`, `Heatmap`, `LookSettings`, `SoundSettings` |
 | Feature entries | `/table`, `/virtual`, `/reorder`, `/avatar-picker`, `/rich-text`, `/graph` (+ `graph.css`), `/terminal`, `/dock`, `/code`, `/chart` |

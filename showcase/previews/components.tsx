@@ -5,7 +5,7 @@ import { COLORS } from '../../src/index'
 import {
   SaveStatus, ArticleHeader, ChipsInput, DateField, DateRangeField, DescriptionList, DurationField, Empty,
   FormField, HubGrid, ItemList, ItemRow, MarkdownBlocks, Note, OnThisPage,
-  OverflowList, PermissionRequest, SearchField, SettingRow, Steps, Swatches, Toasts,
+  OverflowList, PermissionRequest, ResponseStream, SearchField, SettingRow, Steps, Swatches, Toasts,
 } from '../../src/components'
 import { Badge, Button, Card, Checkbox, Cluster, Column, Heading, Icon, Input, Skeleton, Switch, Text } from '../../src/primitives'
 import { ContactPreview, ProjectPicker } from '../interaction-examples'
@@ -95,6 +95,17 @@ export const componentPreviews = {
       target="Research workspace"
       onAllow={noop}
       onDeny={noop}
+    />
+  ),
+  'response-stream': (
+    <ResponseStream
+      agent={{ id: 'atlas', name: 'Atlas' }}
+      text="Ship behind a flag for the team, then open to 10 % of new sign-ups."
+      status="streaming"
+      steer={[{ id: 'p-steer', kind: 'steer', text: 'Keep it shorter' }]}
+      escToStop={false}
+      animated={false}
+      onStop={noop}
     />
   ),
   'item-rows': (

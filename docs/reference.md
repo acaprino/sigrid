@@ -344,7 +344,7 @@ const win = getCurrentWindow()
 Two more switches make a page behave as a program in a window of its own; a page in a browser tab leaves them off.
 `AppShell desktop` (and `html[data-native-host]`) keeps the whole shell native-like and unselectable with the arrow
 cursor — leaving selection only on fields, editors (`RichTextField`, `CodeView`), `Prose`, `MarkdownBlocks`, `Message`,
-`Transcript`, `Dictation`, `Reasoning` and explicit opt-ins (`Text selectable`, `Text mono`, `Column selectable`,
+`ResponseStream`, `Transcript`, `Dictation`, `Reasoning` and explicit opt-ins (`Text selectable`, `Text mono`, `Column selectable`,
 `DescriptionList` items with `code`/`selectable`, `data-selectable`; `selectable={false}` / `data-selectable="false"`
 opts out explicitly) — and opens every overlay under the title bar, so the window can still be moved and closed while a
 dialog is open (on the web, `app-shell-content` and `inspector-body` stay selectable while chrome and interactive
@@ -701,7 +701,7 @@ on the last answer only, a failed answer is an error note with «Try again», a 
   placeholder="Ask about your tasks" />
 ```
 
-An app whose chat needs another arrangement composes the parts itself. The parts of a chat, the same in every app: `Conversation` (the thread), `Message` (one turn), `PromptInput` (the
+An app whose chat needs another arrangement composes the parts itself. The parts of a chat, the same in every app: `Conversation` (the thread), `Message` (one turn), `ResponseStream` (a live streamed agent answer across every state), `PromptInput` (the
 field a message is written in), `Suggestions` (ready-made requests), and, for what an assistant did on the way to its
 answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its model; the parts only draw.
 
@@ -726,6 +726,17 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
 - `Suggestions` are quiet chips: `onSelect` usually puts the text in the field, for the user to send or change.
 - `Reasoning` is open while it is written (`busy`) and closes when it is done, unless the reader chose; `ToolCall`
   says a tool's name and its state (`pending`, `running`, `success`, `error`) and opens on `input` and `output`.
+- `ResponseStream` (`/components`) draws one controlled agent answer through its four states (`status`: `streaming`,
+  `stopped`, `failed`, `done`): keep appending to `text` while it writes (a trailing partial word waits until whole;
+  triple-or-more backtick fences become copyable, horizontally scrollable code blocks). `steer` renders mid-stream
+  `steer` and `queued` chips above the header (first queued chip reads «Next»; more than three fold behind «+ n more»;
+  `onRemoveSteer` removes one) and `bends` places quiet dashed `role="separator"` dividers at exact character offsets
+  where a steer changed course. `agent` (`{ id, name, color? }`) draws a deterministic 3×3 pixel mark with optional
+  contrast-solved tint via `ownColorAttrs`; `meta` (`{ ms?, tokens? }`) formats elapsed seconds and token counts in the
+  `done` footer alongside `CopyButton` (`onCopy`) and optional `onRegenerate`. `onStop` (plus `Esc` when `escToStop` is
+  on, ignored inside text fields and open modal overlays), `onContinue`, `onRetry` and `onDismiss` wire the footer
+  actions. Motion follows live arrivals via the registry (`note`, `chip`, `live`, `row-exit`) with no blur, gradients or
+  looping animations, and screen readers hear whole completed sentences politely plus single status announcements.
 - Nothing loops: no typing dots, no shimmer, no spinner. A failure of the answer is a `Note` with `tone="error"`
   and «Retry», in the thread.
 - `PermissionRequest` (`/components`) is a request for one right that waits for the person's answer (a tool that
@@ -1040,7 +1051,7 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   (where overlays mount for part of an app drawn in another document), `DirectionProvider` (the direction of writing
   of the Ark-based parts outside an `AppShell`, which follows the page's `<html dir>` by itself), the generic fields and helpers (`DateField`, `DurationField`, `ChipsInput`, `Swatches`, `AttachmentsSection`,
   `AttachmentViewer`, `Thumbnail`, Markdown, drop payloads, media queries, overlay layers), the parts of a conversation
-  (`Conversation`, `Message`, `PromptInput`, `Suggestions`, `Reasoning`, `ToolCall`), `SwipeDeck`, and the Motion loader.
+  (`Conversation`, `Message`, `ResponseStream`, `PromptInput`, `Suggestions`, `Reasoning`, `ToolCall`), `SwipeDeck`, and the Motion loader.
   Where a piece needs an app's word or default, it takes a parameter (`Select`'s `renderMark`, the date fields'
   `placeholder`, `AttachmentsSection`'s `textNotice`).
 - Seven entries of their own, each on a library that an app loads only if it imports the entry (the versions are

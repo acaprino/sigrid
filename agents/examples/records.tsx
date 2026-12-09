@@ -1,14 +1,16 @@
-// Needle: a collection of records. The first screen is the record that is playing: its cover as wide as the screen,
+// Needle: a collection of records. The first screen is the record on the turntable (`TurntablePlayer`): a spinning,
 // A whole app in the toolkit's frame, written by hand (showcase/written/records.tsx) and run in the showcase. It is `src/App.tsx`
 // of a project; where it runs and its window come from `@acaprino/sigrid/tauri`.
-// its name, where the track is, and one solid button. Under it the tracks of the record, a plain list. The library is
-// a list with the cover before each name; a press opens the record as a page, and from there it goes on the turntable.
+// scrubbable vinyl disc with the sleeve printed on its label, a pivoting tonearm, live equalizer bars, odometer clock,
+// rubber-band scrubber and transport controls, paired with the record's track list. The library is a list with the
+// cover before each name; a press opens the record as a page, and from there it goes on the turntable.
 // On a phone each screen begins with its own name (`PageHead`) and the views are tabs at the foot; in a window the app
-// keeps its title bar and its sidebar, and the record that is playing is a card with the cover beside it.
-import { useEffect, useState, type ReactNode } from 'react'
-import { Badge, Button, Card, Cluster, Column, Heading, Icon, Picture, Progress, Split, Text, ToggleGroup, ToggleGroupItem, type IconName } from '@acaprino/sigrid/primitives'
+// keeps its title bar and its sidebar, with the turntable beside the track list.
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Badge, Button, Cell, Cluster, Column, Heading, Icon, Picture, Split, Text, ToggleGroup, ToggleGroupItem, type IconName } from '@acaprino/sigrid/primitives'
 import { DescriptionList, ItemList, ItemRow, Metric } from '@acaprino/sigrid/components'
 import { AppShell, BottomTab, BottomTabs, Inspector, NavItem, PageHead, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer, useAppShell } from '@acaprino/sigrid/layout'
+import { TurntablePlayer, type AudioPlayerHandle, type TurntableTrack } from '@acaprino/sigrid/assemblies'
 
 const APP_NAME = 'Needle'
 const VIEWS = [
@@ -62,74 +64,76 @@ export function App() {
   const [view, setView] = useState<ViewId>('now')
   const [playing, setPlaying] = useState<Disc>(RECORDS[0])
   const [track, setTrack] = useState(1)
-  const [at, setAt] = useState(102)
   const [running, setRunning] = useState(false)
   const [order, setOrder] = useState<OrderId>('recent')
   // The record a row opened, and whether its page is shown: the page keeps its record while it closes.
   const [opened, setOpened] = useState<Disc>(RECORDS[1])
   const [detail, setDetail] = useState(false)
+  const player = useRef<AudioPlayerHandle>(null)
+  const position = useRef(0)
 
-  const [name, seconds] = playing.tracks[track] ?? playing.tracks[0]
-  const start = (index: number, disc: Disc = playing) => { setPlaying(disc); setTrack(index % disc.tracks.length); setAt(0) }
-  // The track goes on a second at a time while it plays, and the next one follows it.
+  const tracks = useMemo<readonly TurntableTrack[]>(
+    () =>
+      playing.tracks.map(([title, duration], index) => ({
+        id: `${playing.id}-${index}`,
+        title,
+        artist: `${playing.artist} · ${playing.title}`,
+        duration,
+        artwork: cover(playing),
+      })),
+    [playing],
+  )
+
   useEffect(() => {
-    if (!running) return
-    const timer = setInterval(() => setAt((now) => now + 1), 1000)
-    return () => clearInterval(timer)
-  }, [running])
-  // (Set while drawing: the next track is drawn at once, and nothing shows a track past its end.)
-  if (at >= seconds) start(track + 1)
+    if (view === 'now' && position.current > 0) player.current?.seek(position.current)
+  }, [view])
 
-  // Where the track is and what moves it: one solid button, the two beside it quiet.
-  const player = (
-    <Column gap="md">
-      <Column gap="xs">
-        <Progress size="sm" aria-label="Where the track is" value={at} max={seconds} valueText={`${clock(at)} of ${clock(seconds)}`} />
-        <Split>
-          <Text variant="note">{clock(at)}</Text>
-          <Text variant="note">{clock(seconds)}</Text>
-        </Split>
-      </Column>
-      <Cluster gap="lg" justify="center">
-        <Button variant="ghost" size="icon" aria-label="Start the track again" onClick={() => setAt(0)}><Icon name="rotate-left" /></Button>
-        <Button size="icon" aria-label={running ? 'Pause' : 'Play'} onClick={() => setRunning(!running)}><Icon name={running ? 'pause' : 'play'} /></Button>
-        <Button variant="ghost" size="icon" aria-label="Next track" onClick={() => start(track + 1)}><Icon name="skip" /></Button>
-      </Cluster>
+  const playTrack = (index: number) => {
+    const next = ((index % playing.tracks.length) + playing.tracks.length) % playing.tracks.length
+    position.current = 0
+    setTrack(next)
+    setRunning(true)
+    player.current?.seek(0, true)
+  }
+  const putOn = (disc: Disc) => {
+    position.current = 0
+    setPlaying(disc)
+    setTrack(0)
+    setRunning(true)
+    setDetail(false)
+    setView('now')
+  }
+
+  const turntable = (
+    <TurntablePlayer
+      ref={player}
+      tracks={tracks}
+      trackIndex={track}
+      autoPlay={running}
+      onTrackChange={(index) => {
+        position.current = 0
+        setTrack(index)
+      }}
+      onPlayingChange={setRunning}
+      onTimeChange={(seconds) => {
+        position.current = seconds
+      }}
+    />
+  )
+  const tracklist = (
+    <Column gap="sm">
+      <Split>
+        <Heading size="small" level={2}>On this record</Heading>
+        <Text variant="note" numeric>{playing.year} · {length(playing)}</Text>
+      </Split>
+      <ItemList flush aria-label={`The tracks of ${playing.title}`}>
+        {playing.tracks.map(([title, duration], index) => (
+          <ItemRow key={title} title={title} meta={clock(duration)} current={index === track} onClick={() => playTrack(index)} />
+        ))}
+      </ItemList>
     </Column>
   )
-  const now = (
-    <Column gap="lg" pad="lg" width="page">
-      <ByWidth
-        // On a phone the cover is the screen's protagonist, as wide as the screen; the name under it, then the player.
-        narrow={
-          <Column gap="lg">
-            <Picture src={cover(playing)} alt={`The cover of ${playing.title}`} ratio="square" />
-            <Column gap="xs">
-              <Heading size="section" level={2}>{name}</Heading>
-              <Text variant="muted">{playing.artist} · {playing.title}</Text>
-            </Column>
-            {player}
-          </Column>
-        }
-        wide={
-          <Column gap="lg">
-            <Heading size="page">Playing</Heading>
-            <Card media={<Picture src={cover(playing)} alt={`The cover of ${playing.title}`} />} mediaSide="start" title={name} level={2} description={`${playing.artist} · ${playing.title}`} end={<Badge variant="secondary">{playing.year}</Badge>}>
-              {player}
-            </Card>
-          </Column>
-        }
-      />
-      <Column gap="sm">
-        <Heading size="small">On this record</Heading>
-        <ItemList flush aria-label={`The tracks of ${playing.title}`}>
-          {playing.tracks.map(([title, duration], index) => (
-            <ItemRow key={title} title={title} meta={clock(duration)} current={index === track} onClick={() => { start(index); setRunning(true) }} />
-          ))}
-        </ItemList>
-      </Column>
-    </Column>
-  )
+  const now = <NowDeck player={turntable} tracklist={tracklist} />
 
   const sorted = [...RECORDS].sort((a, b) => (order === 'name' ? a.title.localeCompare(b.title) : order === 'year' ? a.year - b.year : 0))
   const orders = (
@@ -184,7 +188,7 @@ export function App() {
           open={detail && view !== 'now'}
           onOpenChange={setDetail}
           footer={
-            <Button onClick={() => { start(0, opened); setRunning(true); setDetail(false); setView('now') }}>
+            <Button onClick={() => putOn(opened)}>
               <Icon name="play" /> Play this record
             </Button>
           }
@@ -250,4 +254,33 @@ export function App() {
 // screen's own head. The frame tells which (`useAppShell`), so the app follows its own width and not the window's.
 function ByWidth({ wide = null, narrow = null }: { wide?: ReactNode; narrow?: ReactNode }) {
   return useAppShell().sidebar === 'drawer' ? narrow : wide
+}
+
+// On a wide window the turntable and the track list sit side by side; on a rail or a phone they stack in one column.
+function NowDeck({ player, tracklist }: { player: ReactNode; tracklist: ReactNode }) {
+  const { sidebar } = useAppShell()
+  if (sidebar === 'drawer') {
+    return (
+      <Column gap="lg" pad="lg" width="page">
+        {player}
+        {tracklist}
+      </Column>
+    )
+  }
+  return (
+    <Column gap="lg" pad="lg" width="page">
+      <Heading size="page">Playing</Heading>
+      {sidebar === 'full' ? (
+        <Cluster gap="xl" align="start" wrap={false}>
+          {player}
+          <Cell grow>{tracklist}</Cell>
+        </Cluster>
+      ) : (
+        <>
+          {player}
+          {tracklist}
+        </>
+      )}
+    </Column>
+  )
 }

@@ -15,6 +15,7 @@ with `useKeptMotion`. The operating system's reduced-motion preference takes pri
 | `ReorderList` | The dragged row follows the pointer. The other rows settle where the drop will put them. Keyboard reordering and cancellation use the same order. | `reorder` |
 | `Lightbox` | A visible source thumbnail can expand into the same image. The source must still be visible and match the current image for the reverse transition. | `media-expand` |
 | `AgentSteering` | A queued note is matched to the receiving step by its ID after the step receives it. When the source is out of sight, the destination gets a local cue. | `note-transfer` |
+| `ResponseStream` | Newly arriving words fade in across a bounded 48-word tail window without blur or loops, mid-stream steer/queued chips rise in after first paint, the 3×3 agent pixel mark steps diagonally strictly as live chunks arrive, and Dismiss fades the stopped answer out before unmounting. | `note`, `chip`, `live`, `row-exit` |
 | `AttachmentsSection` | The first visible additions from a batch selected together can arrive in sequence. | `row-enter`, stagger |
 | `AttachmentViewer` | Ready content replaces a displayed waiting state inside the same viewer. | `result-arrival` |
 | `Count` | A discrete numeric change moves in the direction of the change. The latest value is available immediately. | `live` |
