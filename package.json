@@ -42,6 +42,10 @@
       "types": "./dist/reorder.d.ts",
       "import": "./dist/reorder.js"
     },
+    "./widget-grid": {
+      "types": "./dist/widget-grid.d.ts",
+      "import": "./dist/widget-grid.js"
+    },
     "./avatar-picker": {
       "types": "./dist/avatar-picker.d.ts",
       "import": "./dist/avatar-picker.js"

@@ -15,6 +15,10 @@ export type BackNavigationOptions = {
   event?: string | undefined
   /** Runs when the press reaches the bottom of the stack. By default uses history or exits on native Android (Tauri 2.12+). */
   onUnhandled?: ((payload: TauriBackPayload) => void) | undefined
+  /** Milliseconds requiring a second Back press at the root before exiting. Defaults to `2000` when `onExitPrompt` is set, else `0`. */
+  exitConfirmMs?: number | undefined
+  /** Called on the first Back press at the root when double-press exit confirmation is active (e.g. to show a notice). */
+  onExitPrompt?: (() => void) | undefined
   /** Reports listener, cleanup and native exit errors as `back`, `unlisten` or `exit`. */
   onError?: TauriErrorHandler | undefined
   /** Default: on Android Tauri, or when `api` is given. */
@@ -32,8 +36,10 @@ type StackEntry = () => { handler: BackNavigationHandler | undefined; options: B
 type SharedChannel = {
   readonly stack: StackEntry[]
   stop: () => void
+  lastRootPressAt: number
   lastErrorHandler?: TauriErrorHandler | undefined
 }
+const DEFAULT_EXIT_CONFIRM_MS = 2000
 const DEFAULT_API_KEY = {}
 const channelsByApi = new WeakMap<object, Map<string | undefined, SharedChannel>>()
 // Shared with Sigrid's overlay handlers without loading toolkit code in the Tauri entry.
@@ -56,7 +62,8 @@ function dismissTopOverlay(): boolean {
   return accepted || !top.isConnected || top.getAttribute('data-state') !== 'open'
 }
 
-function dispatchBack(stack: StackEntry[], payload: TauriBackPayload, exit: TauriApi['exit'], fail: TauriErrorHandler): void {
+function dispatchBack(channel: SharedChannel, payload: TauriBackPayload, exit: TauriApi['exit'], fail: TauriErrorHandler): void {
+  const { stack } = channel
   if (stack.length === 0) return
   const entries = stack.slice().reverse()
   let overlaysChecked = false
@@ -81,8 +88,29 @@ function dispatchBack(stack: StackEntry[], payload: TauriBackPayload, exit: Taur
 
   if (stack.length === 0) return
   if (payload.canGoBack && typeof window !== 'undefined') {
+    channel.lastRootPressAt = -Infinity
     window.history.back()
   } else if (exit) {
+    let confirmMs = 0
+    let onExitPrompt: (() => void) | undefined
+    for (const entry of entries) {
+      if (!stack.includes(entry)) continue
+      const { exitConfirmMs, onExitPrompt: prompt } = entry().options
+      if (exitConfirmMs !== undefined || prompt !== undefined) {
+        confirmMs = exitConfirmMs ?? (prompt ? DEFAULT_EXIT_CONFIRM_MS : 0)
+        onExitPrompt = prompt
+        break
+      }
+    }
+    if (confirmMs > 0) {
+      const now = Date.now()
+      if (now - channel.lastRootPressAt > confirmMs) {
+        channel.lastRootPressAt = now
+        onExitPrompt?.()
+        return
+      }
+      channel.lastRootPressAt = -Infinity
+    }
     void run(() => exit(0)).catch((error: unknown) => fail('exit', error))
   }
 }
@@ -112,7 +140,7 @@ export function useBackNavigation(handler?: BackNavigationHandler, options: Back
     if (channel) {
       channel.stack.push(entry)
     } else {
-      const current: SharedChannel = { stack: [entry], stop: () => {} }
+      const current: SharedChannel = { stack: [entry], stop: () => {}, lastRootPressAt: -Infinity }
       channel = current
       channels.set(event, current)
       const tauri = apiOf(api)
@@ -124,7 +152,7 @@ export function useBackNavigation(handler?: BackNavigationHandler, options: Back
         return current.lastErrorHandler
       })
       const exit = event ? undefined : api?.exit ?? (!api?.onBackButtonPress || readPlatform() === 'android' ? tauri.exit : undefined)
-      const dispatch = (payload: TauriBackPayload) => dispatchBack(current.stack, payload, exit, fail)
+      const dispatch = (payload: TauriBackPayload) => dispatchBack(current, payload, exit, fail)
       current.stop = listening(
         () => event
           ? tauri.listen<Partial<TauriBackPayload> | undefined>(event, ({ payload }) => {

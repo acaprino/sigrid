@@ -1,3 +1,3 @@
-// The `./reorder` entry holds ordered lists (dnd-kit) and spring-driven widget grids. Apps load these assemblies on demand.
-export { WidgetGrid, sizeForSpan, type WidgetGridItem, type WidgetSize, type WidgetGridProps } from './assemblies/widget-grid'
+// The `./reorder` entry holds lists put in order by the handle of each row (dnd-kit). It brings no Motion: the widget
+// grid, which does, is the entry `./widget-grid`.
 export { ReorderList, moveItem, type ReorderListProps } from './assemblies/reorder-list'

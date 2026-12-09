@@ -3,10 +3,10 @@
 // behaviour (media queries, drops, overlays, Markdown as data). What draws is in the entries of the levels, each on
 // the ones before it: `/primitives` (one control), `/components` (primitives put together for one need), `/layout`
 // (the frame of an app and its regions) and `/assemblies` (components that do a whole function together); the
-// assemblies that rest on a library an app may not need have entries of their own (`/table`, `/virtual`, `/reorder`,
+// assemblies that rest on a library an app may not need have entries of their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`,
 // `/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/chart`). No app concepts anywhere: each app composes its screens on top of this (the example
 // applications are in `agents/examples`).
-export { AMBIENTS, AMBIENT_IDS, ambientById, ambientTheme, ambientTone, applyAmbient, isAmbientId, type AmbientDef, type AmbientIconPackId, type AmbientId, type AmbientThemePick, type ApplyAmbientOptions } from './ambients'
+export { AMBIENTS, AMBIENT_IDS, ambientById, ambientSounds, ambientTheme, ambientTone, applyAmbient, isAmbientId, type AmbientDef, type AmbientIconPackId, type AmbientId, type AmbientThemePick, type ApplyAmbientOptions } from './ambients'
 export { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, colorTheme, harmonyColors, isColorHarmony, spotFor, spotOf, type ColorHarmony, type ColorThemePick } from './color-theme'
 export { COLORS, COLOR_NAMES, colorHue, markHueAttrs } from './colors'
 export { DEFAULT_DENSITY, DENSITIES, DENSITY_LIMITS, DENSITY_VARIABLES, TOUCH_TARGET, applyDensity, densityById, densityOf, densityVariables, densityWith, isDensityId, type Density, type DensityDef, type DensityId, type DensityOverride } from './density'
@@ -19,7 +19,7 @@ export { MAX_FILE_BYTES, limitLabel, overLimitNotice, payloadFromDataTransfer, u
 export { useEdgeAutoScroll } from './internal/edge-scroll'
 export { CUE_COOLDOWN_MS, INTERACTION_TRACE_LIMIT, InteractionProvider, createInteractionBridge, useInteraction, useInteractionBridge, useInteractionCue, useInteractionEvents, type InteractionBridge, type InteractionCommandSnapshot, type InteractionCommandsAdapter, type InteractionDebugHandle, type InteractionEvent, type InteractionEventInput, type InteractionKind, type InteractionListener, type InteractionOrphans, type InteractionProviderProps, type InteractionSource, type InteractionTone, type InteractionUndo, type SigridBuiltinCommandId, type SigridCommandId, type SigridCueId } from './internal/interaction'
 export { DEFAULT_SOUND_VOLUME, INTERACTION_SOUND_CUES, InteractionSound, SOUND_COOLDOWN_MS, eventToSoundCue, playInteractionSound, useInteractionSound, type InteractionSoundCue, type InteractionSoundMap, type InteractionSoundOptions, type InteractionSoundProps, type InteractionSoundSamples, type PlayInteractionSoundOptions } from './internal/interaction-sound'
-export { INTERACTION_SOUNDS, type InteractionSoundName } from './internal/interaction-sound-bank'
+export { INTERACTION_SOUNDS, INTERACTION_SOUND_PACKS, INTERACTION_SOUND_PACK_IDS, interactionSoundFor, isInteractionSoundPackId, type InteractionSoundName, type InteractionSoundPackId } from './internal/interaction-sound-bank'
 export { kindIcon, kindLabel, type AttachmentKind, type ItemKind } from './internal/kinds'
 export { DREAMDIVER_ICONS, useIconPack } from './icons'
 export { CHROME_GLYPH_NAMES, IconProvider, type ChromeGlyphName, type IconPack, type IconProviderProps } from './internal/icon-pack'

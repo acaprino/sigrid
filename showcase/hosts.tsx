@@ -17,7 +17,8 @@
 // also names the app it holds (`data-app`), so the keys of one example run only while the focus is in it
 // (`CommandsProvider keysIn`): the example's shortcuts stay inside its preview.
 import * as React from 'react'
-import { DREAMDIVER_ICONS, IconProvider, PortalContainerProvider, ambientById, applyAmbient, applyTheme, cn, densityOf, densityVariables, type AmbientIconPackId, type AmbientId, type ColorHarmony, type DensityDef, type DensityId, type IconPack, type SidebarKind, type ThemeDef, type ThemeRadii, type ThemeScheme, type ThemeShape, type ThemeTone } from '../src/index'
+import { DREAMDIVER_ICONS, IconProvider, InteractionProvider, InteractionSound, PortalContainerProvider, ambientById, applyAmbient, applyTheme, cn, createInteractionBridge, densityOf, densityVariables, type AmbientIconPackId, type AmbientId, type ColorHarmony, type DensityDef, type DensityId, type IconPack, type SidebarKind, type ThemeDef, type ThemeRadii, type ThemeScheme, type ThemeShape, type ThemeTone } from '../src/index'
+import type { KeptSound } from '../src/assemblies'
 import { LUCIDE_ICONS } from '../src/icons-lucide'
 import { NEOTOKYO_ICONS } from '../src/icons-neotokyo'
 import { PHOSPHOR_ICONS } from '../src/icons-phosphor'
@@ -26,6 +27,7 @@ import { TABLER_ICONS } from '../src/icons-tabler'
 import { XIOX_ICONS } from '../src/icons-xiox'
 import { Toasts, type ToastItem } from '../src/components'
 import { TitleBar, Toolbar, WindowControls } from '../src/layout'
+import { useLocalAmbientSoundSamples } from './local-sound-samples'
 import { touchDensity } from './phone'
 
 export const AMBIENT_PACKS: Readonly<Record<AmbientIconPackId, IconPack>> = {
@@ -38,7 +40,7 @@ export const AMBIENT_PACKS: Readonly<Record<AmbientIconPackId, IconPack>> = {
   remix: REMIX_ICONS,
 }
 
-/** What the page chose in Look, which an app's own theme follows: scheme, shape, custom radii, harmony, tone, sidebar, ground and optional artistic ambient. */
+/** What the page chose in Look, which an app's own theme follows: scheme, shape, custom radii, harmony, tone, sidebar, ground, sound and optional artistic ambient. */
 export type Look = {
   scheme: ThemeScheme
   shape: ThemeShape
@@ -48,6 +50,7 @@ export type Look = {
   sidebar?: SidebarKind | null
   ground?: string | null
   ambient?: AmbientId | null
+  sound?: KeptSound
 }
 /** What every example app is given. */
 export type AppProps = Setup & { density: DensityId; look: Look }
@@ -143,6 +146,8 @@ export function Host({ app, device, host, animated, theme, look, address, densit
   const [foot, setFoot] = React.useState(0)
   const phone = device === 'phone'
   const ambientDef = look.ambient ? ambientById(look.ambient) : null
+  const ambientSamples = useLocalAmbientSoundSamples(ambientDef?.id ?? null)
+  const [ambientBridge] = React.useState(() => createInteractionBridge())
   const activeDensity: DensityId = ambientDef ? ambientDef.density : density
   const measures: DensityDef = phone ? touchDensity(activeDensity) : densityOf(activeDensity)
   // The notices sit above what the app keeps at its foot: the bar of the views, the status strip, the actions (a frame
@@ -196,7 +201,15 @@ export function Host({ app, device, host, animated, theme, look, address, densit
     })
   }, [theme, phone, measures, look.ambient, look.scheme, look.shape, look.radii, look.tone, look.harmony, look.sidebar, look.ground])
   const content = ambientDef ? (
-    <IconProvider pack={AMBIENT_PACKS[ambientDef.iconPack]}>{children}</IconProvider>
+    <InteractionProvider bridge={ambientBridge}>
+      <InteractionSound
+        enabled={look.sound?.enabled ?? false}
+        volume={look.sound?.volume}
+        pack={ambientDef.soundPack}
+        samples={ambientSamples}
+      />
+      <IconProvider pack={AMBIENT_PACKS[ambientDef.iconPack]}>{children}</IconProvider>
+    </InteractionProvider>
   ) : children
   return (
     <div

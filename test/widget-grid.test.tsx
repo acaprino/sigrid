@@ -20,7 +20,7 @@ import {
   stepBody,
 } from '../src/internal/widget-grid-engine'
 import { Card } from '../src/primitives'
-import { WidgetGrid, sizeForSpan, type WidgetGridItem } from '../src/reorder'
+import { WidgetGrid, sizeForSpan, type WidgetGridItem } from '../src/widget-grid'
 
 const BASE_ITEMS: WidgetGridItem[] = [
   { id: 'revenue', title: 'Revenue', icon: 'trendUp', span: 2 },

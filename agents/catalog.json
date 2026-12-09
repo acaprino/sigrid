@@ -799,6 +799,11 @@
        "doc": "Looks up an ambient definition by id."
       },
       {
+       "name": "ambientSounds",
+       "call": "(id: AmbientId) => InteractionSoundMap",
+       "doc": "Returns the seven-cue procedural sound map recommended for an ambient, ready to merge into `InteractionSound` or inspect."
+      },
+      {
        "name": "ambientTheme",
        "call": "(pick: AmbientThemePick) => ThemeDef",
        "doc": "Builds a contrast-safe `ThemeDef` from one of Sigrid's curated ambients. Pass `color` to vest the app's own brand colour in that ambient's surfaces, corners, borders, material, harmony and dark ladder, or omit it to use the ambient's recommended colour."
@@ -943,6 +948,12 @@
          "type": "AmbientIconPackId",
          "required": true,
          "doc": "Recommended icon pack id for `<IconProvider pack={…}>`."
+        },
+        {
+         "name": "soundPack",
+         "type": "\"neotokyo\" | \"desk\" | \"corporate\" | \"warm\" | \"focus\" | \"editorial\" | \"kinetic\"",
+         "required": true,
+         "doc": "Recommended interaction sound pack id for `<InteractionSound pack={…}>` and `<SoundSettings pack={…}>`."
         }
        ]
       },
@@ -1507,7 +1518,7 @@
     },
     {
      "file": "src/index.ts",
-     "about": "@acaprino/sigrid, its main entry: the ground every level stands on, with nothing that draws. The theme engine and\nthe colours, the density, the words the parts say by themselves, the switch for motion, and the helpers of\nbehaviour (media queries, drops, overlays, Markdown as data). What draws is in the entries of the levels, each on\nthe ones before it: `/primitives` (one control), `/components` (primitives put together for one need), `/layout`\n(the frame of an app and its regions) and `/assemblies` (components that do a whole function together); the\nassemblies that rest on a library an app may not need have entries of their own (`/table`, `/virtual`, `/reorder`,\n`/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/chart`). No app concepts anywhere: each app composes its screens on top of this (the example\napplications are in `agents/examples`).",
+     "about": "@acaprino/sigrid, its main entry: the ground every level stands on, with nothing that draws. The theme engine and\nthe colours, the density, the words the parts say by themselves, the switch for motion, and the helpers of\nbehaviour (media queries, drops, overlays, Markdown as data). What draws is in the entries of the levels, each on\nthe ones before it: `/primitives` (one control), `/components` (primitives put together for one need), `/layout`\n(the frame of an app and its regions) and `/assemblies` (components that do a whole function together); the\nassemblies that rest on a library an app may not need have entries of their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`,\n`/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/chart`). No app concepts anywhere: each app composes its screens on top of this (the example\napplications are in `agents/examples`).",
      "also": [
       "SigridCommands",
       "SigridCues"
@@ -1767,7 +1778,7 @@
         },
         {
          "name": "icons",
-         "type": "Readonly<Record<\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevr…",
+         "type": "Readonly<Record<\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevr…",
          "required": true,
          "doc": "Semantic drawings keyed by every `IconName`."
         },
@@ -1788,10 +1799,25 @@
     },
     {
      "file": "src/internal/interaction-sound-bank.ts",
-     "about": "The built-in Web Audio micro-acoustic bank: filtered tonal partials paired with short filtered impulse transients\nacross three cohesive banks (Precision default, Felt studio foley, and HUD tactical telemetry).",
+     "about": "The built-in Web Audio micro-acoustic bank: filtered tonal partials paired with short filtered impulse transients\nacross seven cohesive ambient banks (Corporate precision default, Focus studio felt, Neo-Tokyo HUD telemetry,\nDesk mechanical console, Warm organic marimba/ceramic, Editorial archival paper, and Kinetic stopwatch snap).",
+     "functions": [
+      {
+       "name": "interactionSoundFor",
+       "call": "(pack: InteractionSoundPackId | undefined, cue: SoundCueKey) => InteractionSoundName",
+       "doc": "Returns the default built-in sound for one cue in a given sound pack (or `'corporate'` when omitted)."
+      },
+      {
+       "name": "isInteractionSoundPackId",
+       "call": "(value: unknown) => value is InteractionSoundPackId",
+       "doc": "True when `value` names one of Sigrid's built-in per-ambient sound packs."
+      }
+     ],
      "also": [
+      "INTERACTION_SOUND_PACK_IDS",
+      "INTERACTION_SOUND_PACKS",
       "INTERACTION_SOUNDS",
-      "InteractionSoundName"
+      "InteractionSoundName",
+      "InteractionSoundPackId"
      ]
     },
     {
@@ -1819,7 +1845,7 @@
         },
         {
          "name": "samples",
-         "type": "Readonly<Record<\"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\", string>>",
+         "type": "Readonly<Record<\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\", string>>",
          "doc": "Replaces the procedural bank with the app's recorded sounds."
         },
         {
@@ -1839,8 +1865,13 @@
         },
         {
          "name": "sounds",
-         "type": "Readonly<Partial<Record<\"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\", \"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\" | \"felt-rise\" | \"felt-click\" | \"fe…",
+         "type": "Readonly<Partial<Record<\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\", \"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\" | \"felt-rise\" | \"felt-click\" | \"fe…",
          "doc": "Sounds to use in place of each event's default. A null value mutes that event."
+        },
+        {
+         "name": "pack",
+         "type": "\"neotokyo\" | \"desk\" | \"corporate\" | \"warm\" | \"focus\" | \"editorial\" | \"kinetic\"",
+         "doc": "Ambient sound pack used for cues without an explicit override in `sounds`. Default `'corporate'`."
         }
        ]
       }
@@ -1858,7 +1889,7 @@
       },
       {
        "name": "useInteractionSound",
-       "call": "({ enabled, volume, respectReducedMotion, kinds, sounds, createContext, samples, onPlaybackError, }?: InteractionSoundOptions) => void",
+       "call": "({ enabled, volume, respectReducedMotion, kinds, sounds, pack, createContext, samples, onPlaybackError, }?: InteractionSoundOptions) => void",
        "doc": "Subscribes to the active `InteractionBridge` and plays subtle Web Audio feedback for user interactions. Opt-in (`enabled` defaults to `false`), respects `prefers-reduced-motion` and tab visibility, and rate-limits rapid bursts."
       }
      ],
@@ -1884,7 +1915,7 @@
         },
         {
          "name": "samples",
-         "type": "Readonly<Record<\"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\", string>>",
+         "type": "Readonly<Record<\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\", string>>",
          "doc": "Replaces the procedural bank with the app's recorded sounds."
         },
         {
@@ -2461,17 +2492,17 @@
         },
         {
          "name": "off",
-         "type": "readonly (\"sidebar\" | \"dialog\" | \"progress\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"detent\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"ava…",
+         "type": "readonly (\"reject\" | \"detent\" | \"cue\" | \"sidebar\" | \"dialog\" | \"progress\" | \"pop\" | \"palette\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"ava…",
          "required": true
         },
         {
          "name": "on",
-         "type": "readonly (\"sidebar\" | \"dialog\" | \"progress\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"detent\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"ava…",
+         "type": "readonly (\"reject\" | \"detent\" | \"cue\" | \"sidebar\" | \"dialog\" | \"progress\" | \"pop\" | \"palette\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"ava…",
          "required": true
         },
         {
          "name": "speed",
-         "type": "Readonly<Partial<Record<\"sidebar\" | \"dialog\" | \"progress\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"detent\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"…",
+         "type": "Readonly<Partial<Record<\"reject\" | \"detent\" | \"cue\" | \"sidebar\" | \"dialog\" | \"progress\" | \"pop\" | \"palette\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"…",
          "required": true
         },
         {
@@ -4643,7 +4674,7 @@
        "props": [
         {
          "name": "name",
-         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "required": true
         },
         {
@@ -4976,7 +5007,7 @@
         },
         {
          "name": "level",
-         "type": "3 | 2 | 4",
+         "type": "2 | 3 | 4",
          "doc": "The level of the title's heading (default 3)."
         },
         {
@@ -5624,7 +5655,7 @@
         },
         {
          "name": "level",
-         "type": "3 | 6 | 1 | 2 | 4 | 5",
+         "type": "1 | 2 | 3 | 6 | 4 | 5",
          "doc": "The level of the heading in the screen's outline (1 to 6). Absent: 1 for a page, 2 for a section, 3 for the others."
         },
         {
@@ -5991,7 +6022,7 @@
         },
         {
          "name": "level",
-         "type": "3 | 2 | 4",
+         "type": "2 | 3 | 4",
          "doc": "The level of the heading: 2 (the default) for a part of a page, 3 or 4 for a part inside one."
         },
         {
@@ -6208,7 +6239,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "One of Sigrid's icons, drawn in the box while the picture loads and when it fails. Without it the box is empty, at the same size."
         },
         {
@@ -8309,9 +8340,9 @@
        "name": "ConfirmButton",
        "props": [
         {
-         "name": "tone",
-         "type": "InteractionTone",
-         "doc": "Semantic tone emitted by `onAction`. Absent: `delete` for destructive buttons, `toggle` when `aria-pressed` is set, else `commit`."
+         "name": "undo",
+         "type": "InteractionUndo",
+         "doc": "Reversible undo handler emitted when `onAction` commits so a shell can offer Undo and bind Z (R12)."
         },
         {
          "name": "cue",
@@ -8319,9 +8350,9 @@
          "doc": "Named target cue signaled on the interaction bridge when `onAction` commits (e.g. a `<Count cue=\"...\" />`)."
         },
         {
-         "name": "undo",
-         "type": "InteractionUndo",
-         "doc": "Reversible undo handler emitted when `onAction` commits so a shell can offer Undo and bind Z (R12)."
+         "name": "tone",
+         "type": "InteractionTone",
+         "doc": "Semantic tone emitted by `onAction`. Absent: `delete` for destructive buttons, `toggle` when `aria-pressed` is set, else `commit`."
         },
         {
          "name": "animated",
@@ -8538,7 +8569,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "Its icon, by one of Sigrid's names; without one the row keeps the empty slot (R6)."
         },
         {
@@ -8575,7 +8606,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "Its icon, by one of Sigrid's names; without one the row keeps the empty slot (R6)."
         },
         {
@@ -8630,7 +8661,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…"
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…"
         },
         {
          "name": "disabled",
@@ -8656,9 +8687,9 @@
        "name": "CopyButton",
        "props": [
         {
-         "name": "tone",
-         "type": "InteractionTone",
-         "doc": "Semantic tone emitted by `onAction`. Absent: `delete` for destructive buttons, `toggle` when `aria-pressed` is set, else `commit`."
+         "name": "undo",
+         "type": "InteractionUndo",
+         "doc": "Reversible undo handler emitted when `onAction` commits so a shell can offer Undo and bind Z (R12)."
         },
         {
          "name": "cue",
@@ -8666,9 +8697,9 @@
          "doc": "Named target cue signaled on the interaction bridge when `onAction` commits (e.g. a `<Count cue=\"...\" />`)."
         },
         {
-         "name": "undo",
-         "type": "InteractionUndo",
-         "doc": "Reversible undo handler emitted when `onAction` commits so a shell can offer Undo and bind Z (R12)."
+         "name": "tone",
+         "type": "InteractionTone",
+         "doc": "Semantic tone emitted by `onAction`. Absent: `delete` for destructive buttons, `toggle` when `aria-pressed` is set, else `commit`."
         },
         {
          "name": "animated",
@@ -10538,7 +10569,7 @@
         },
         {
          "name": "level",
-         "type": "3 | 2 | 4",
+         "type": "2 | 3 | 4",
          "doc": "The level of its heading: 2 (the default) for a group of the page, 3 for a group inside a part."
         },
         {
@@ -10901,7 +10932,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "required": true,
          "doc": "Icon name from Sigrid's icon set (`delete`, `archive`, `check`…)."
         },
@@ -11240,7 +11271,7 @@
         },
         {
          "name": "level",
-         "type": "3 | 2",
+         "type": "2 | 3",
          "doc": "The depth of the section: 2 (the default) a section of the page, 3 a part inside one, drawn further in."
         }
        ]
@@ -11300,7 +11331,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "The icon before the title: one of Sigrid's names. `key` by default."
         },
         {
@@ -12141,7 +12172,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "An icon that tells what kind of request it is; none for most."
         }
        ]
@@ -13250,7 +13281,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "Optional Sigrid icon before the label."
         },
         {
@@ -13535,7 +13566,7 @@
         },
         {
          "name": "level",
-         "type": "3 | 2",
+         "type": "2 | 3",
          "doc": "The level of the heading: 2 (the default), or 3 for a panel inside a region that has its own heading."
         },
         {
@@ -15390,7 +15421,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "One of Sigrid's icons, drawn while the logo loads, or in its place."
         }
        ]
@@ -16101,7 +16132,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…"
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…"
         },
         {
          "name": "items",
@@ -16717,7 +16748,7 @@
         },
         {
          "name": "headingLevel",
-         "type": "3 | 6 | 1 | 2 | 4 | 5",
+         "type": "1 | 2 | 3 | 6 | 4 | 5",
          "doc": "The level of the form and confirmation headings in the page outline. Defaults to 2."
         },
         {
@@ -16938,7 +16969,7 @@
         },
         {
          "name": "sounds",
-         "type": "Readonly<Partial<Record<\"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\", \"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\" | \"felt-rise\" | \"felt-click\" | \"fe…",
+         "type": "Readonly<Partial<Record<\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\", \"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\" | \"felt-rise\" | \"felt-click\" | \"fe…",
          "required": true
         }
        ]
@@ -17156,7 +17187,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "An icon before the name, by one of Sigrid's names, when it tells what the command does."
         }
        ]
@@ -17291,7 +17322,7 @@
         },
         {
          "name": "columns",
-         "type": "3 | 2"
+         "type": "2 | 3"
         },
         {
          "name": "children",
@@ -17453,7 +17484,7 @@
         },
         {
          "name": "movements",
-         "type": "readonly (\"sidebar\" | \"dialog\" | \"progress\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"detent\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"ava…",
+         "type": "readonly (\"reject\" | \"detent\" | \"cue\" | \"sidebar\" | \"dialog\" | \"progress\" | \"pop\" | \"palette\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"ava…",
          "doc": "Show only these individual movements beside the main switch. Omit for the full registry."
         }
        ]
@@ -17541,12 +17572,12 @@
         },
         {
          "name": "previewSound",
-         "type": "\"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\" | \"felt-rise\" | \"felt-click\" | \"felt-drop\" | \"felt-thud\" | \"felt-return\" | \"felt-tick\" | \"felt-ping\" | \"hud-lock\" | \"hud-switch\" …",
+         "type": "\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\" | \"felt-rise\" | \"felt-click\" | \"felt-drop\" | \"felt-thud\" | \"felt-return\" | \"felt-tick\" | \"felt-ping\" | \"hud-lock\" | \"hud-switch\" …",
          "doc": "Sound to preview on enable. Defaults to `toggle`; null keeps the switch silent."
         },
         {
          "name": "samples",
-         "type": "Readonly<Record<\"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\", string>>",
+         "type": "Readonly<Record<\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\", string>>",
          "doc": "Recordings to use for the preview."
         },
         {
@@ -18311,7 +18342,7 @@
         },
         {
          "name": "lines",
-         "type": "3 | 1 | 2",
+         "type": "1 | 2 | 3",
          "doc": "Line budget matching the block's height (`1` single compact line, `2` title over inline time and detail for 45–60 min slots, `3` stacked title, time and detail for 75+ min slots). Absent: `1` when `compact`, else `3`."
         },
         {
@@ -19375,8 +19406,13 @@
         },
         {
          "name": "samples",
-         "type": "Readonly<Record<\"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\", string>>",
+         "type": "Readonly<Record<\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\", string>>",
          "doc": "Recorded sound set, shared with the app's `InteractionSound`."
+        },
+        {
+         "name": "pack",
+         "type": "\"neotokyo\" | \"desk\" | \"corporate\" | \"warm\" | \"focus\" | \"editorial\" | \"kinetic\"",
+         "doc": "Ambient sound pack used as the default for each cue, shared with the app's `InteractionSound`. Default `'corporate'`."
         },
         {
          "name": "respectReducedMotion",
@@ -19455,19 +19491,19 @@
         },
         {
          "name": "events",
-         "type": "Readonly<Record<\"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\", string>>",
+         "type": "Readonly<Record<\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\", string>>",
          "required": true,
          "doc": "The name of each event that sounds."
         },
         {
          "name": "sounds",
-         "type": "Readonly<Record<\"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\" | \"felt-rise\" | \"felt-click\" | \"felt-drop\" | \"felt-thud\" | \"felt-return\" | \"felt-tick\" | \"felt-ping\" | \"hud-lock\"…",
+         "type": "Readonly<Record<\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\" | \"felt-rise\" | \"felt-click\" | \"felt-drop\" | \"felt-thud\" | \"felt-return\" | \"felt-tick\" | \"felt-ping\" | \"hud-lock\"…",
          "required": true,
          "doc": "The name of each sound of the built-in library."
         },
         {
          "name": "sampleSounds",
-         "type": "Readonly<Record<\"cue\" | \"undo\" | \"commit\" | \"reject\" | \"detent\" | \"toggle\" | \"delete\", string>>",
+         "type": "Readonly<Record<\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\", string>>",
          "doc": "Names for recordings. When absent, the event labels name the recordings."
         }
        ]
@@ -19537,12 +19573,12 @@
         },
         {
          "name": "leftIcon",
-         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "The icons of the two buttons. Default the two arrows."
         },
         {
          "name": "rightIcon",
-         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…"
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…"
         },
         {
          "name": "layout",
@@ -19961,12 +19997,12 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "A meaning of Sigrid's icons (`folder`, `file`…); a name Sigrid does not draw is an empty slot. In a tree where some rows have one, a row without keeps an empty slot (R6)."
         },
         {
          "name": "openIcon",
-         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "The icon of a branch while it is open (`folderOpen` for a `folder`). Absent: `icon`, open or closed."
         },
         {
@@ -21322,7 +21358,12 @@
      "also": [
       "ReorderListProps"
      ]
-    },
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/widget-grid",
+   "files": [
     {
      "file": "src/assemblies/widget-grid.tsx",
      "about": "A responsive bento grid of dashboard widgets that can be lifted, dragged, and resized directly across 2 to 6 columns.\nAdapted from Kokonut UI Widget Grid 3.0.0 (MIT, https://kokonutui.com/r/bento-grid.json), credited in THIRD_PARTY.md.\nUses Sigrid theme tokens, icons, focus rings, motion settings, RTL gestures, R4 surface tracking and localized words.",
@@ -21360,7 +21401,7 @@
         },
         {
          "name": "headingLevel",
-         "type": "3 | 2 | 4",
+         "type": "2 | 3 | 4",
          "doc": "Heading level used for each widget title (default 3)."
         },
         {
@@ -21388,7 +21429,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…"
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…"
         },
         {
          "name": "span",
@@ -22044,7 +22085,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "One of Sigrid's icons before the name."
         },
         {
@@ -22094,7 +22135,7 @@
         },
         {
          "name": "actionIcon",
-         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "The icon of that button, one of Sigrid's. Default `play`."
         },
         {
@@ -22818,7 +22859,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "In place of the panel's `params` (`DockTabParams`)."
         },
         {
@@ -22892,7 +22933,7 @@
        "fields": [
         {
          "name": "icon",
-         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "An icon before the title."
         },
         {
@@ -24496,6 +24537,16 @@
          "doc": "Runs when the press reaches the bottom of the stack. By default uses history or exits on native Android (Tauri 2.12+)."
         },
         {
+         "name": "exitConfirmMs",
+         "type": "number",
+         "doc": "Milliseconds requiring a second Back press at the root before exiting. Defaults to `2000` when `onExitPrompt` is set, else `0`."
+        },
+        {
+         "name": "onExitPrompt",
+         "type": "(() => void)",
+         "doc": "Called on the first Back press at the root when double-press exit confirmation is active (e.g. to show a notice)."
+        },
+        {
          "name": "onError",
          "type": "TauriErrorHandler",
          "doc": "Reports listener, cleanup and native exit errors as `back`, `unlisten` or `exit`."
@@ -24916,6 +24967,195 @@
      ]
     },
     {
+     "file": "tauri/native.ts",
+     "about": "One-line native-first Tauri root integration: stamps native host markers (`data-native-host`, `data-tauri`,\n`data-platform`) so overscroll locks automatically, intercepts Android Back to dismiss open Sigrid overlays before\nhistory or double-press root exit, forwards Sigrid's interaction events to mobile haptics without manual\n`useInteractionEvents` wiring, and syncs mobile system bars (`set_system_bars`) with the active scheme and ground\ncolour. Inert in a browser: loads nothing of `@tauri-apps/api`.",
+     "components": [
+      {
+       "name": "TauriNative",
+       "doc": "Mount once at the root of a Sigrid app (inside or beside `CommandsProvider`) for zero-config Tauri desktop and mobile integration. Silent in browsers.",
+       "props": [
+        {
+         "name": "host",
+         "type": "NativeHostOptions",
+         "doc": "Override host marker options (`useNativeHost`)."
+        },
+        {
+         "name": "onBack",
+         "type": "BackNavigationHandler",
+         "doc": "Optional app-level Android Back handler run after open Sigrid overlays are dismissed."
+        },
+        {
+         "name": "closeOverlays",
+         "type": "boolean",
+         "doc": "Dismiss open Sigrid overlays on Android Back before `onBack`. Default `true`."
+        },
+        {
+         "name": "exitConfirmMs",
+         "type": "number",
+         "doc": "Milliseconds requiring a second Back press at the root before exiting. Defaults to `2000` when `onExitPrompt` is set."
+        },
+        {
+         "name": "onExitPrompt",
+         "type": "(() => void)",
+         "doc": "Called on the first Back press at the root when double-press exit confirmation is active (e.g. show a notice)."
+        },
+        {
+         "name": "onUnhandledBack",
+         "type": "((payload: TauriBackPayload) => void)",
+         "doc": "Custom fallback when Android Back reaches the bottom of the stack."
+        },
+        {
+         "name": "back",
+         "type": "boolean",
+         "doc": "Enable Android Back integration. Default `true` on Android Tauri."
+        },
+        {
+         "name": "haptics",
+         "type": "boolean",
+         "doc": "Enable automatic mobile haptics subscribed to Sigrid's root `InteractionProvider`. Default `true` on mobile Tauri."
+        },
+        {
+         "name": "hapticMap",
+         "type": "((event: InteractionFeedbackEvent) => HapticCall | null)",
+         "doc": "Custom mapping from Sigrid interaction events to native haptic calls."
+        },
+        {
+         "name": "systemBars",
+         "type": "boolean",
+         "doc": "Sync Android/iOS system bars (`set_system_bars`) with the active scheme and `--color-paper` ground colour. Default `true` on mobile Tauri."
+        },
+        {
+         "name": "systemBarsCommand",
+         "type": "string",
+         "doc": "Native command name for mobile system bars. Default `'set_system_bars'`."
+        },
+        {
+         "name": "windowTheme",
+         "type": "boolean",
+         "doc": "Also sync the desktop window theme via `window.setTheme`. Default `false` (leave `false` when a shell plugin owns desktop theme)."
+        },
+        {
+         "name": "scheme",
+         "type": "\"dark\" | \"light\"",
+         "doc": "Explicit scheme (`'light' | 'dark'`). Omitted: observes `document.documentElement.dataset.scheme`."
+        },
+        {
+         "name": "enabled",
+         "type": "boolean",
+         "doc": "Master override for all native hooks (useful in tests)."
+        },
+        {
+         "name": "onError",
+         "type": "TauriErrorHandler",
+         "doc": "Reports failed Tauri calls across Back, haptics and theme sync."
+        },
+        {
+         "name": "api",
+         "type": "Partial<TauriApi>",
+         "doc": "Fake Tauri API for unit tests without a native host."
+        }
+       ]
+      }
+     ],
+     "functions": [
+      {
+       "name": "useTauriNative",
+       "call": "(options?: TauriNativeOptions) => NativeHostState",
+       "doc": "Wires every Sigrid native-first Tauri behaviour at the app root in one call: host markers + overscroll lock, Android Back overlay dismissal & double-back exit, automatic mobile interaction haptics, and mobile system-bars theme sync. Does nothing and loads nothing of Tauri in a browser."
+      }
+     ],
+     "types": [
+      {
+       "name": "TauriNativeOptions",
+       "fields": [
+        {
+         "name": "host",
+         "type": "NativeHostOptions",
+         "doc": "Override host marker options (`useNativeHost`)."
+        },
+        {
+         "name": "onBack",
+         "type": "BackNavigationHandler",
+         "doc": "Optional app-level Android Back handler run after open Sigrid overlays are dismissed."
+        },
+        {
+         "name": "closeOverlays",
+         "type": "boolean",
+         "doc": "Dismiss open Sigrid overlays on Android Back before `onBack`. Default `true`."
+        },
+        {
+         "name": "exitConfirmMs",
+         "type": "number",
+         "doc": "Milliseconds requiring a second Back press at the root before exiting. Defaults to `2000` when `onExitPrompt` is set."
+        },
+        {
+         "name": "onExitPrompt",
+         "type": "(() => void)",
+         "doc": "Called on the first Back press at the root when double-press exit confirmation is active (e.g. show a notice)."
+        },
+        {
+         "name": "onUnhandledBack",
+         "type": "((payload: TauriBackPayload) => void)",
+         "doc": "Custom fallback when Android Back reaches the bottom of the stack."
+        },
+        {
+         "name": "back",
+         "type": "boolean",
+         "doc": "Enable Android Back integration. Default `true` on Android Tauri."
+        },
+        {
+         "name": "haptics",
+         "type": "boolean",
+         "doc": "Enable automatic mobile haptics subscribed to Sigrid's root `InteractionProvider`. Default `true` on mobile Tauri."
+        },
+        {
+         "name": "hapticMap",
+         "type": "((event: InteractionFeedbackEvent) => HapticCall | null)",
+         "doc": "Custom mapping from Sigrid interaction events to native haptic calls."
+        },
+        {
+         "name": "systemBars",
+         "type": "boolean",
+         "doc": "Sync Android/iOS system bars (`set_system_bars`) with the active scheme and `--color-paper` ground colour. Default `true` on mobile Tauri."
+        },
+        {
+         "name": "systemBarsCommand",
+         "type": "string",
+         "doc": "Native command name for mobile system bars. Default `'set_system_bars'`."
+        },
+        {
+         "name": "windowTheme",
+         "type": "boolean",
+         "doc": "Also sync the desktop window theme via `window.setTheme`. Default `false` (leave `false` when a shell plugin owns desktop theme)."
+        },
+        {
+         "name": "scheme",
+         "type": "\"dark\" | \"light\"",
+         "doc": "Explicit scheme (`'light' | 'dark'`). Omitted: observes `document.documentElement.dataset.scheme`."
+        },
+        {
+         "name": "enabled",
+         "type": "boolean",
+         "doc": "Master override for all native hooks (useful in tests)."
+        },
+        {
+         "name": "onError",
+         "type": "TauriErrorHandler",
+         "doc": "Reports failed Tauri calls across Back, haptics and theme sync."
+        },
+        {
+         "name": "api",
+         "type": "Partial<TauriApi>",
+         "doc": "Fake Tauri API for unit tests without a native host."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "TauriNativeProps"
+     ]
+    },
+    {
      "file": "tauri/permissions.ts",
      "about": "The permissions of Tauri 2 the entry's calls need, for the app's capability file (`src-tauri/capabilities/*.json`).\nThe plain skeleton of an app grants `core:default`: it holds what only reads (whether the window is maximized, the\ndouble press that maximizes from the bar) and listening to events, but not the calls that change the window. The\nidentifiers are those of Tauri's core permissions (https://v2.tauri.app/reference/acl/core-permissions/); a\npermission already in `core:default` is listed too, for a capability that does not grant it.\nA command of the app's own (Snap Layouts, a window theme through a command) needs no core permission: Tauri allows\nthe app's commands to all its windows, unless the app narrows them with `AppManifest::commands` in its `build.rs`.",
      "also": [
@@ -25070,12 +25310,17 @@
     },
     {
      "file": "tauri/window-theme.ts",
-     "about": "The theme of the window, opt-in: the scheme the page draws (`light` or `dark`) told to the window, so that what the\nsystem draws around and behind the page (the frame on a computer that keeps one, a backdrop) matches it. It goes\nthrough the window's `setTheme`, or, when the app names a command of its own, to that command with\n`{ theme: 'light' | 'dark' }` (`args` gives other arguments). It is sent when the scheme changes, not at each draw;\na send that fails goes to `onError` and the next change tries again.",
+     "about": "The theme of the window and mobile system bars: the scheme the page draws (`light` or `dark`) and, on mobile, its\nresolved ground colour (`--color-paper` as `#rrggbb`) told to the native host so the desktop frame or Android/iOS\nstatus and navigation bars match the page. Without `scheme`, observes `document.documentElement.dataset.scheme`\nautomatically. Sent only when the scheme or ground changes; a failure goes to `onError` and the next change retries.",
      "functions": [
       {
+       "name": "readGroundColor",
+       "call": "(target?: HTMLElement | null) => string | undefined",
+       "doc": "Reads the page's resolved ground colour (`--color-paper` or computed background) as `#rrggbb`, or `undefined`."
+      },
+      {
        "name": "useWindowTheme",
-       "call": "(scheme: \"light\" | \"dark\", options?: WindowThemeOptions) => void",
-       "doc": "Tells the window (or mobile status-bar command) the scheme the page draws."
+       "call": "(scheme?: \"light\" | \"dark\", options?: WindowThemeOptions) => void",
+       "doc": "Tells the window (or mobile system-bars command) the scheme and, on mobile, the ground colour the page draws."
       }
      ],
      "types": [
@@ -25085,17 +25330,22 @@
         {
          "name": "command",
          "type": "string",
-         "doc": "The app's command that takes the theme (desktop frame or mobile status bar). Without it, the window's own `setTheme`."
+         "doc": "Native command that takes the theme (desktop frame or mobile system bars). On mobile defaults to `set_system_bars`; on desktop without it uses `window.setTheme`."
         },
         {
          "name": "args",
-         "type": "((scheme: \"light\" | \"dark\") => Record<string, unknown>)",
-         "doc": "The arguments of `command` for a scheme. Default `{ theme: scheme }`."
+         "type": "((scheme: \"light\" | \"dark\", background?: string) => Record<string, unknown>)",
+         "doc": "Arguments of `command` for a scheme and optional resolved `#rrggbb` ground colour. Default `{ theme }` (plus `background` on mobile)."
         },
         {
          "name": "mobile",
          "type": "boolean",
-         "doc": "Also send on Tauri mobile hosts when a native status-bar `command` is set. Default `false`."
+         "doc": "Also send on Tauri mobile hosts (defaults `command` to `set_system_bars` and includes resolved ground colour). Default `false`."
+        },
+        {
+         "name": "includeBackground",
+         "type": "boolean",
+         "doc": "Include the resolved `--color-paper` `#rrggbb` as `background` in the command payload. Default: `true` when `mobile` is true."
         },
         {
          "name": "onError",
@@ -25105,7 +25355,7 @@
         {
          "name": "enabled",
          "type": "boolean",
-         "doc": "Default: in a window of its own (`readHost().ownWindow`), or in any Tauri host when `mobile` is true, or when `api` is given."
+         "doc": "Default: in a window of its own (`readHost().ownWindow`), or on Tauri mobile when `mobile` is true, or when `api` is given."
         },
         {
          "name": "api",
@@ -25114,6 +25364,9 @@
         }
        ]
       }
+     ],
+     "also": [
+      "DEFAULT_SYSTEM_BARS_COMMAND"
      ]
     },
     {

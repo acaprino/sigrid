@@ -616,7 +616,7 @@ export function ShowcaseShell({
       case 'virtual-list': return <LongLists />
       case 'reorder': return <Reorders animated={animated} />
       case 'widget-grid': return (
-        <Section id="widget-grid" title="Widget Grid" icon="structure" unframed note={<>Import <Code>WidgetGrid</Code> from <Code>@acaprino/sigrid/reorder</Code>. Drag a card’s handle or press and hold to reorder, drag its bottom-right corner to resize across 2 to 6 columns, or use Space and the arrow keys.</>}>
+        <Section id="widget-grid" title="Widget Grid" icon="structure" unframed note={<>Import <Code>WidgetGrid</Code> from <Code>@acaprino/sigrid/widget-grid</Code>. Drag a card’s handle or press and hold to reorder, drag its bottom-right corner to resize across 2 to 6 columns, or use Space and the arrow keys.</>}>
           <WidgetGridExample animated={animated} />
         </Section>
       )
@@ -763,7 +763,7 @@ export function ShowcaseShell({
             id={id}
             animated={animated}
             density={density}
-            look={{ scheme, shape, radii, harmony, tone, sidebar, ground }}
+            look={{ scheme, shape, radii, harmony, tone, sidebar, ground, sound }}
             onOpenLook={() => setLook(true)}
           />
         )

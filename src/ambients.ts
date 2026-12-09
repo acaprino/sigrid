@@ -2,6 +2,8 @@
 // harmony, tone and density dials into seven distinct, contrast-verified presets (`neotokyo`, `desk`, `corporate`,
 // `warm`, `focus`, `editorial`, `kinetic`). Each ambient carries a recommended seed colour and icon pack id while
 // letting any app override its brand colour, icon pack or individual dials without writing custom CSS.
+import { INTERACTION_SOUND_PACKS, type InteractionSoundPackId } from './internal/interaction-sound-bank'
+import type { InteractionSoundMap } from './internal/interaction-sound'
 import { applyDensity, DEFAULT_DENSITY, isDensityId, type DensityId } from './density'
 import {
   isColorHarmony,
@@ -61,6 +63,8 @@ export interface AmbientDef {
   readonly iconStroke?: number | undefined
   /** Recommended icon pack id for `<IconProvider pack={…}>`. */
   readonly iconPack: AmbientIconPackId
+  /** Recommended interaction sound pack id for `<InteractionSound pack={…}>` and `<SoundSettings pack={…}>`. */
+  readonly soundPack: InteractionSoundPackId
 }
 
 /**
@@ -96,6 +100,7 @@ export const AMBIENTS: readonly AmbientDef[] = [
     numeric: { font: 'mono' },
     monoFont: 'mono',
     iconPack: 'neotokyo',
+    soundPack: 'neotokyo',
   },
   {
     id: 'desk',
@@ -118,6 +123,7 @@ export const AMBIENTS: readonly AmbientDef[] = [
     numeric: { font: 'mono' },
     monoFont: 'mono',
     iconPack: 'tabler',
+    soundPack: 'desk',
   },
   {
     id: 'corporate',
@@ -139,6 +145,7 @@ export const AMBIENTS: readonly AmbientDef[] = [
     font: 'instrument',
     heading: null,
     iconPack: 'lucide',
+    soundPack: 'corporate',
   },
   {
     id: 'warm',
@@ -161,6 +168,7 @@ export const AMBIENTS: readonly AmbientDef[] = [
     font: 'nunito',
     heading: null,
     iconPack: 'phosphor',
+    soundPack: 'warm',
   },
   {
     id: 'focus',
@@ -183,6 +191,7 @@ export const AMBIENTS: readonly AmbientDef[] = [
     font: 'lexend',
     heading: null,
     iconPack: 'dreamdiver',
+    soundPack: 'focus',
   },
   {
     id: 'editorial',
@@ -204,6 +213,7 @@ export const AMBIENTS: readonly AmbientDef[] = [
     font: 'atkinson',
     heading: { font: 'serif', weight: 600 },
     iconPack: 'xiox',
+    soundPack: 'editorial',
   },
   {
     id: 'kinetic',
@@ -227,6 +237,7 @@ export const AMBIENTS: readonly AmbientDef[] = [
     heading: null,
     numeric: null,
     iconPack: 'phosphor',
+    soundPack: 'kinetic',
   },
 ] as const
 
@@ -246,6 +257,11 @@ export function ambientById(id: AmbientId): AmbientDef {
 /** Returns the `ThemeTone` preset recommended by an ambient (`null` for `balanced`), ready to pass to `applyTheme` or `applyKeptScheme`. */
 export function ambientTone(id: AmbientId): ThemeTone | null {
   return presetTone(ambientById(id).tone)
+}
+
+/** Returns the seven-cue procedural sound map recommended for an ambient, ready to merge into `InteractionSound` or inspect. */
+export function ambientSounds(id: AmbientId): InteractionSoundMap {
+  return INTERACTION_SOUND_PACKS[ambientById(id).soundPack]
 }
 
 /** Inputs to build a `ThemeDef` from a Sigrid ambient, with optional per-app overrides. */

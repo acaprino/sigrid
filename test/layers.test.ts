@@ -63,6 +63,7 @@ const SUBPATH_LEVELS: Readonly<Record<string, (typeof LEVELS)[number]>> = {
   table: 'assemblies',
   virtual: 'assemblies',
   reorder: 'assemblies',
+  'widget-grid': 'assemblies',
   'avatar-picker': 'components',
   'rich-text': 'assemblies',
   graph: 'assemblies',

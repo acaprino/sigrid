@@ -1,14 +1,15 @@
 // The showcase's app prototype gallery: one live prototype at a time with a clean single-row selector + pager
 // (replacing the wall of buttons) and zero duplicated Look controls.
 import * as React from 'react'
-import { AMBIENTS, IconProvider, ambientById, ambientTheme, ambientTone, colorTheme, fontById, isAmbientId, themeVariables, type AmbientId, type DensityId, type ThemeDef } from '../src/index'
-import { Button, Cluster, Column, Heading, Icon, Select, Text, ToggleGroup, ToggleGroupItem, type IconName, type SelectGroup, type SelectOption } from '../src/primitives'
+import { AMBIENTS, DEFAULT_SOUND_VOLUME, INTERACTION_SOUND_CUES, IconProvider, ambientById, ambientTheme, ambientTone, colorTheme, fontById, interactionSoundFor, isAmbientId, playInteractionSound, themeVariables, useWords, type AmbientId, type DensityId, type ThemeDef } from '../src/index'
+import { Badge, Button, Cluster, Column, Heading, Icon, Select, Text, ToggleGroup, ToggleGroupItem, type IconName, type SelectGroup, type SelectOption } from '../src/primitives'
 import { Disclosure } from '../src/components'
 import { ToolbarPager } from '../src/layout'
 import { PROTOTYPES, findPrototype, type PrototypeId } from './catalog'
 import { Almanac, THEME as almanacTheme } from './almanac'
 import { Daylist, THEME as daylistTheme } from './daylist'
 import { AMBIENT_PACKS, Host, type AppProps, type Device, type HostKind, type Look } from './hosts'
+import { useLocalAmbientSoundSamples } from './local-sound-samples'
 import { LeafNotes, THEME as leafNotesTheme } from './leaf-notes'
 import { Go } from './parts'
 import { Mailroom, THEME as mailroomTheme } from './mailroom'
@@ -330,18 +331,21 @@ const RECOMMENDED_STYLE: Readonly<Record<PrototypeId, AmbientId>> = {
   'examples-errands': 'focus',
 }
 
-function StyleSnippet({ ambient }: { ambient: AmbientId }) {
+function StyleSnippet({ ambient, soundVolume }: { ambient: AmbientId; soundVolume: number }) {
   const def = ambientById(ambient)
   const meta = STYLE_META[ambient]
+  const words = useWords().soundSettings
+  const ambientSamples = useLocalAmbientSoundSamples(ambient)
+  const previewVolume = soundVolume > 0 ? soundVolume : DEFAULT_SOUND_VOLUME
   const code = [
-    `import { IconProvider, ambientTheme, ambientTone, applyAmbient${meta.packEntry ? '' : `, ${meta.packSymbol}`} } from '@acaprino/sigrid'`,
+    `import { IconProvider, InteractionSound, ambientTheme, ambientTone, applyAmbient${meta.packEntry ? '' : `, ${meta.packSymbol}`} } from '@acaprino/sigrid'`,
     ...(meta.packEntry ? [`import { ${meta.packSymbol} } from '${meta.packEntry}'`] : []),
     `import { applyKeptScheme } from '@acaprino/sigrid/assemblies'`,
     ``,
     `const theme = ambientTheme({ ambient: '${def.id}' }) // pass color: '#rrggbb' for your brand`,
     `applyKeptScheme({ theme, tone: ambientTone('${def.id}'), storageKey: 'app.scheme' })`,
     `applyAmbient(document.documentElement, '${def.id}')`,
-    `// Wrap root with <IconProvider pack={${meta.packSymbol}}>`,
+    `// Wrap root with <IconProvider pack={${meta.packSymbol}}> and <InteractionSound {...sound} pack="${def.soundPack}" />`,
   ].join('\n')
   const fontSummary = [
     fontById(def.font).label,
@@ -352,7 +356,27 @@ function StyleSnippet({ ambient }: { ambient: AmbientId }) {
   return (
     <Disclosure label={`Artistic style: ${def.label} (${meta.market})`} summary={fontSummary}>
       <Column gap="sm">
-        <Text as="p" variant="soft">{meta.fit}. Recommended pack: <code>{meta.packSymbol}</code> (`{def.material}`, `{def.harmony}`, `{def.tone}`).</Text>
+        <Text as="p" variant="soft">{meta.fit}. Recommended pack: <code>{meta.packSymbol}</code>, sound pack <code>{def.soundPack}</code> (`{def.material}`, `{def.harmony}`, `{def.tone}`).</Text>
+        <Cluster gap="xs" align="center" wrap>
+          <Badge variant="outline">{ambientSamples ? 'Local WAVs' : 'Web Audio'}</Badge>
+          {INTERACTION_SOUND_CUES.map((cue) => (
+            <Button
+              key={cue}
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                playInteractionSound(interactionSoundFor(def.soundPack, cue), {
+                  volume: previewVolume,
+                  respectReducedMotion: false,
+                  samples: ambientSamples,
+                })
+              }}
+            >
+              <Icon name="play" />
+              {words.sampleSounds?.[cue] ?? cue}
+            </Button>
+          ))}
+        </Cluster>
         <pre className="overflow-x-auto rounded-md bg-paper-2 p-3 font-mono text-xs text-ink">
           <code>{code}</code>
         </pre>
@@ -532,7 +556,7 @@ export function ExamplesView({
             <div role="status" className="sr-only">
               {run > 0 ? <span key={run}>Preview reset to sample data.</span> : null}
             </div>
-            {activeAmbient ? <StyleSnippet ambient={activeAmbient} /> : null}
+            {activeAmbient ? <StyleSnippet ambient={activeAmbient} soundVolume={look.sound?.volume ?? DEFAULT_SOUND_VOLUME} /> : null}
           </Column>
         </section>
 

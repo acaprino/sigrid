@@ -153,16 +153,18 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
    frame measures its own width and gives way by itself: do not write breakpoints for the sidebar or the inspector.
    It has two forms: with lines (the default) or `frame="sheet"` (Xiox's: the work area one sheet on the window's
    ground). Lay a region out inside with `Panel`.
-   In a Tauri app (desktop and mobile), take host detection, native markers, back navigation, haptics, the drag
-   attribute and the window's buttons from `@acaprino/sigrid/tauri` (`readHost`, `readPlatform`, `useNativeHost`,
-   `useBackNavigation`, `useHaptics`, `DRAG_REGION`, `useWindowControls`), and the system's own windows for a message,
-   a simple question and files with `createNativeDialogs` (forms and irreversible questions stay `Dialog` and
-   `ConfirmDialog`); it is page side only, and the native
-   skeleton is the tauri-app-builder plugin's.
+   In a Tauri app (desktop and mobile), mount `<TauriNative />` (or `useTauriNative`) from `@acaprino/sigrid/tauri`
+   once at the app root to automatically wire host markers and overscroll lock (`useNativeHost`), Android Back
+   overlay dismissal and double-press root exit (`useBackNavigation`), auto-subscribed mobile interaction haptics
+   (`useHaptics`), and mobile system-bars theme + ground sync (`set_system_bars`), while taking desktop window
+   controls (`DRAG_REGION`, `useWindowControls`) and native file/message dialogs (`createNativeDialogs`, keeping
+   forms and irreversible questions in Sigrid `Dialog` and `ConfirmDialog`) from the same entry; it is page side only
+   (inert in browsers), and the native skeleton (`InsetsOwner.kt`, `tauri-plugin-haptics`, `set_system_bars`,
+   `TAURI_PERMISSIONS.mobile`) is the tauri-app-builder plugin's.
 2. Take every control from the toolkit, each from the entry of its level: `@acaprino/sigrid/primitives`,
    `/components`, `/layout` (the frame) and `/assemblies`; the main entry, `@acaprino/sigrid`, holds what does not
    draw (themes, density, words, motion, media queries). The catalogue says which entry exports each name: do not
-   guess it. Optional heavy parts have entries of their own (`/table`, `/virtual`, `/reorder`, `/avatar-picker`, `/rich-text`,
+   guess it. Optional heavy parts have entries of their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`, `/rich-text`,
    `/graph`, `/terminal`, `/dock`, `/code`, `/chart`; the graph also needs `@import "@acaprino/sigrid/graph.css"`; the terminal brings
    xterm's stylesheet itself, so an app imports none; a terminal keeps its keys, and the ones the app keeps are `appKeys`).
    For statistical charts, give the plot an `aria-label`. Use `formatAxis` for compact numeric ticks, `formatValue`

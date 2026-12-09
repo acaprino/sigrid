@@ -589,7 +589,7 @@ licence is the one in the package's own folder in `node_modules`.
 - **Motion**: `motion` 14.6.0 (**MIT**, Copyright (c) 2024 Motion B.V., https://github.com/motiondivision/motion),
   with `framer-motion`, `motion-dom` and `motion-utils` 14.6.0 (**MIT**, Copyright (c) 2018 Framer B.V.) that it
   depends on. The core levels load it only through `src/internal/motion-impl.tsx` in a separate chunk when an app turns
-  motion on (`animated` or `MotionProvider`); optional subpath entries `./avatar-picker` and `./reorder` (`WidgetGrid`)
+  motion on (`animated` or `MotionProvider`); optional subpath entries `./avatar-picker` and `./widget-grid`
   import `motion/react` on demand when used.
 - **Material Color Utilities**: `@material/material-color-utilities` 0.4.0 (**Apache-2.0**, Google,
   https://github.com/material-foundation/material-color-utilities). The tonal palette (HCT) that `src/palette.ts`
@@ -689,10 +689,13 @@ notices of what it bundles are in that folder: `LICENSE` and `THIRD_PARTY_NOTICE
 ## Local interaction sound recordings
 
 The starter recordings for Error and Signal are adapted from outputs of ElevenLabs Sound Effects v2
-(`eleven_text_to_sound_v2`, generated on 2026-12-03). The [sound effects exhibit of the ElevenCreative Terms](https://elevenlabs.io/creative-terms)
+(`eleven_text_to_sound_v2`, generated on 2026-12-03), and the seven local per-ambient sets under `sounds/ambients/` are
+adapted from outputs of ElevenLabs Sound Effects v3 (`eleven_text_to_sound_v3`, generated on 2026-12-09). The
+[sound effects exhibit of the ElevenCreative Terms](https://elevenlabs.io/creative-terms)
 covers production use and limits making outputs available as standalone samples or a sound library. The source takes and
 prepared WAVs are local working assets under the ignored `sounds/` directory. The Vite development and preview servers
-serve the starter set on loopback. The npm package and static showcase build ship the procedural bank and the player code.
+serve the starter and per-ambient sets on loopback. The npm package and static showcase build ship the procedural banks
+and the player code.
 The [source and adaptation record](docs/component-provenance.md#local-starter-recordings) identifies each sound.
 
 ## Showcase photographs

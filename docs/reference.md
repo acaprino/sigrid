@@ -14,7 +14,7 @@ Sigrid is the UI system shared by a suite of React apps, ADHD first, in four lev
 3. **Assemblies** (`@acaprino/sigrid/assemblies`). Components that do a whole function together, with a state of
    their own: the command palette, a conversation and its field, a deck decided one card at a time, a tree, the
    attachments and their viewer, the look settings. Those that rest on a library an app may not need have entries of
-   their own (`/table`, `/virtual`, `/reorder`, `/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/chart`), so an app loads only what it uses.
+   their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/chart`), so an app loads only what it uses.
 4. **Applications, as examples** (`agents/examples`, and the showcase). Whole apps made of the three levels above and
    nothing else: a to-do app, a mail client, a workspace, a screen that fits. They are there to start from and to
    read; no app is part of the package's code.
@@ -1100,8 +1100,9 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
     (`scrollToEnd`, `scrollToStart`, `scrollToIndex`) and `containerRef` (the box that scrolls) are the app's way in.
   - `./reorder`: `ReorderList` and `moveItem`, on dnd-kit: a list put in order by the handle of each row, with the
     pointer, a finger or the keyboard (Space, arrows, Space; Escape puts it back), announced in the app's words.
-    While a row is taken Escape is the list's, so a dialog or a sheet around it stays open.
-    `WidgetGrid` arranges dashboard cards directly on a 6-column grid (2 columns under 576px) with spring physics,
+    While a row is taken Escape is the list's, so a dialog or a sheet around it stays open. It brings no Motion.
+  - `./widget-grid`: `WidgetGrid` and `sizeForSpan`, on Motion, which this entry loads with it (an app that only
+    puts a list in order takes `./reorder` and does not pay for it). `WidgetGrid` arranges dashboard cards directly on a 6-column grid (2 columns under 576px) with spring physics,
     3D lift/tilt, cutting-mat slot guides and spotlight dimming. Pass ordered `items` with a stable `id`, a `title`,
     and a `span` of 2 to 6 columns (or a `size` of `small`, `medium` or `large`). Draw the body with
     `renderItem(item, size)`, where `size` is `sizeForSpan(span, narrow)` and cross-fades across breakpoints.

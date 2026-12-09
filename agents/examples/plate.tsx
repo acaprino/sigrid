@@ -9,7 +9,7 @@ import { useState, type ReactNode } from 'react'
 import { Badge, Button, Card, Cluster, Column, Grid, Heading, Icon, Picture, Progress, ProgressRing, ProgressSegments, Section, Spacer, Split, Text, type IconName } from '@acaprino/sigrid/primitives'
 import { DayStrip, DescriptionList, ItemList, ItemRow, Metric, Sparkline, Toasts, type ToastItem } from '@acaprino/sigrid/components'
 import { AppShell, BottomTab, BottomTabs, Inspector, NavItem, PageHead, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarSpacer, useAppShell } from '@acaprino/sigrid/layout'
-import { WidgetGrid, type WidgetGridItem, type WidgetSize } from '@acaprino/sigrid/reorder'
+import { WidgetGrid, type WidgetGridItem, type WidgetSize } from '@acaprino/sigrid/widget-grid'
 
 const APP_NAME = 'Plate'
 const VIEWS = [

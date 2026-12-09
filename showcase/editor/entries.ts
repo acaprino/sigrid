@@ -4,14 +4,14 @@
 // exports, so a part added to the toolkit is added here too.
 export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
   '@acaprino/sigrid': [
-    'accentSuggestions', 'activeOf', 'AMBIENT_IDS', 'AMBIENTS', 'ambientById', 'ambientTheme', 'ambientTone', 'apca', 'APP_HEIGHT_VAR', 'APP_OFFSET_TOP_VAR', 'applyAmbient', 'applyDensity', 'applyFont', 'applyHeadingFont', 'applyMotionFeel', 'applyNumericFont', 'applyTheme', 'BACKDROP',
+    'accentSuggestions', 'activeOf', 'AMBIENT_IDS', 'AMBIENTS', 'ambientById', 'ambientSounds', 'ambientTheme', 'ambientTone', 'apca', 'APP_HEIGHT_VAR', 'APP_OFFSET_TOP_VAR', 'applyAmbient', 'applyDensity', 'applyFont', 'applyHeadingFont', 'applyMotionFeel', 'applyNumericFont', 'applyTheme', 'BACKDROP',
     'BASE_THEME', 'BOTTOM_BAR_ROOM_VAR', 'BUNDLED_FONT_IDS', 'cn', 'COARSE', 'COLOR_HARMONIES', 'COLOR_NAMES', 'colorHue', 'COLORS', 'colorTheme',
     'contrast', 'copyTheme', 'createInteractionBridge', 'CHROME_GLYPH_NAMES', 'CUE_COOLDOWN_MS', 'DARK_DEPTHS', 'DARK_POLARITY_LC', 'DARK_TINTS', 'DEFAULT_COLOR_HARMONY', 'DEFAULT_DARK_DEPTH', 'DEFAULT_DARK_TINT',
     'DEFAULT_DENSITY', 'DEFAULT_FONT', 'DEFAULT_MOTION_FEEL', 'DEFAULT_SHAPE', 'DEFAULT_SOUND_VOLUME', 'DEFAULT_TONE_INTENSITY',
     'DEFAULT_TONE_LIGHT', 'DEFAULT_WORDS', 'DENSITIES', 'DENSITY_LIMITS', 'DENSITY_VARIABLES', 'densityById',
     'densityOf', 'densityVariables', 'densityWith', 'DirectionProvider', 'DISPLAY_FONT', 'DREAMDIVER_ICONS', 'duoTheme', 'eventToSoundCue', 'fillLabel', 'fit', 'FIXED', 'focusContent', 'focusCurrent', 'focusInvalid', 'FONT_VARIABLE', 'fontById', 'FONTS', 'fromHex',
-    'grayScale', 'guardDesktop', 'HARMONIES', 'harmonyColors', 'hasMarkdown', 'HEADING_FONT_VARIABLE', 'HEADING_STRETCH_VARIABLE', 'HEADING_WEIGHT_VARIABLE', 'hoverOf', 'HUE_NAMES', 'hueColor', 'hueScale', 'IconProvider', 'ignoreToasts', 'INTERACTION_SOUND_CUES', 'INTERACTION_SOUNDS', 'INTERACTION_TRACE_LIMIT', 'InteractionProvider', 'InteractionSound', 'isAccentColor', 'isBrowserKey', 'isColorHarmony', 'isDensityId',
-    'isAmbientId', 'isFontId', 'isHueName', 'isMotionEase', 'isSidebarKind', 'isThemeRadii', 'isThemeShape', 'ITALIAN_WORDS', 'kindIcon', 'kindLabel', 'LABEL_LC', 'LABEL_WCAG', 'labelReads', 'limitLabel',
+    'grayScale', 'guardDesktop', 'HARMONIES', 'harmonyColors', 'hasMarkdown', 'HEADING_FONT_VARIABLE', 'HEADING_STRETCH_VARIABLE', 'HEADING_WEIGHT_VARIABLE', 'hoverOf', 'HUE_NAMES', 'hueColor', 'hueScale', 'IconProvider', 'ignoreToasts', 'INTERACTION_SOUND_CUES', 'INTERACTION_SOUND_PACK_IDS', 'INTERACTION_SOUND_PACKS', 'INTERACTION_SOUNDS', 'interactionSoundFor', 'INTERACTION_TRACE_LIMIT', 'InteractionProvider', 'InteractionSound', 'isAccentColor', 'isBrowserKey', 'isColorHarmony', 'isDensityId',
+    'isAmbientId', 'isFontId', 'isHueName', 'isInteractionSoundPackId', 'isMotionEase', 'isSidebarKind', 'isThemeRadii', 'isThemeShape', 'ITALIAN_WORDS', 'kindIcon', 'kindLabel', 'LABEL_LC', 'LABEL_WCAG', 'labelReads', 'limitLabel',
     'loadMotion', 'LOCALE_BY_LANGUAGE', 'luminance', 'markdownHeadings', 'markHueAttrs', 'MAX_FILE_BYTES', 'MONO_FONT_VARIABLE', 'MOTION_EASE_NAMES', 'MOTION_EASES', 'MOTION_PACE', 'MOTION_PRESET_EASES', 'MOTION_SPRING',
     'motionFeel', 'MotionProvider', 'motionVariables', 'namedTheme', 'NARROW', 'NUMERIC_FONT_VARIABLE', 'NUMERIC_STRETCH_VARIABLE', 'over', 'overLimitNotice', 'OWN_BACKGROUNDS',
     'OWN_SECONDS', 'OWN_SIDEBARS', 'OWN_TINTS', 'ownTheme', 'pageTint', 'PALETTE_COMBOS', 'palettePick',
@@ -25,7 +25,8 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'withinLimit', 'withWords', 'WORDS_BY_LANGUAGE', 'WordsProvider',
     'applyMotionSettings', 'DEFAULT_MOTION_PRESET', 'DEFAULT_MOTION_SETTINGS', 'effectPlays', 'isMotionEffect', 'isMotionPreset', 'MOTION_EFFECTS', 'isMovementName', 'motionSettings', 'MOTION_PRESET_NAMES', 'MOTION_PRESETS', 'MOTION_RESIST', 'MOTION_SCALE', 'MOTION_SPEED', 'MOTION_SPRINGS', 'MOTION_TIMES', 'MOTION_TIMING', 'MOTION_TRAVEL', 'moveMs', 'moves', 'MOVEMENT_GROUPS', 'MOVEMENT_NAMES', 'movementMs', 'movementPlays', 'MOVEMENTS', 'movementsOf', 'onMotionChange', 'readMotionSettings', 'registryVariables', 'rubberBand', 'useMotionSettings',
   ],
-  '@acaprino/sigrid/reorder': ['ReorderList', 'moveItem', 'WidgetGrid', 'sizeForSpan'],
+  '@acaprino/sigrid/reorder': ['ReorderList', 'moveItem'],
+  '@acaprino/sigrid/widget-grid': ['WidgetGrid', 'sizeForSpan'],
   '@acaprino/sigrid/icons-lucide': ['LUCIDE_ICONS'],
   '@acaprino/sigrid/icons-tabler': ['TABLER_ICONS'],
   '@acaprino/sigrid/icons-phosphor': ['PHOSPHOR_ICONS'],
