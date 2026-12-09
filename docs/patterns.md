@@ -57,6 +57,38 @@ again is distracted, and frustrated. The owner's rule of 2026-11-23, above all o
 - On a phone the bar at the head and the views at the foot are there on every page, in the same order; a page does
   not hide them, and a sheet opens over them, not in their place.
 
+## The frame holds still, the content changes
+
+R14 is one case of a wider rule. A person who looks away, or whose attention drops for a second, finds their place
+again by what did not move. So on every screen, decide first what stands still, and let only the content change
+inside it.
+
+- **A fixed frame.** The head of the screen (its name, its tools, what filters it) and the bar at the foot are the
+  frame: they are there before, during and after every change of the content: a filter, a sort, a search, a scroll,
+  a row that leaves. The content scrolls and changes between them; they never scroll away, and they keep their height.
+- **Anchors that never move.** Inside the content, the same thing is at the same place on every item: the control at
+  the start of a row, its menu at the end, the columns of its second line, the heading over each group. The eye
+  learns the places once. An anchor that is there on one row and not on the next, or that moves with the length of a
+  title, is not an anchor.
+- **The content changes in place.** A filter, a sort or a search changes which rows are there, and nothing else:
+  not the height of the head, not the place of the first row, not the tools. What opens takes room that is already
+  there (the search field in the row of the chips, a tool's slot kept empty where a view lacks it) and is the same
+  size as what it replaces.
+- **Something always says where you are.** While the content scrolls, one line stays that names the part in sight
+  (`ItemGroup sticky`, the title of a `PageHead`, `OnThisPage` for reading). After an interruption the answer to
+  «where was I» is on the screen, not in memory.
+- **The screen answers what the hand did.** A change the person caused is seen where they caused it, at once: the
+  pressed tool stays pressed while its field is open, the row that was ticked leaves from its own place and Undo
+  counts it, the heading that reaches the top changes as it takes hold. Where a scroll comes to rest near the start
+  of a group it settles on it, like a magnet, so the top of the list is always a whole heading and never half a
+  row; far from one it rests where the finger left it. This feedback follows the gesture, on the short tweens and
+  the calm spring: it never starts by itself and never runs on a timer.
+- **What leaves the frame fades, it is not cut.** Content that goes under a floating bar fades out before it reaches
+  it, so the bar never has half a row behind it and the edge of the frame reads as an edge.
+
+To check it, change the content five ways (filter, sort, search, scroll, complete a row) and watch the frame: if
+anything outside the rows moved, resized or disappeared, that is the defect, whatever the rows look like.
+
 ## Keep a reference across views
 
 Choose the content people will follow through a change. If they compare the same items in two layouts, derive
@@ -478,6 +510,44 @@ only spreads out what the eye has to gather; and a region with nothing in it yet
 large gap.
 
 Title, tools and content in the same column share a logical gutter. The frame inset places the controls and inner surfaces. Content padding places the label or text within each control. When matching concentric corners, count the border and any frame margin in the inset between the two edges. For an anchored surface, keep its gap from the trigger separate from the clearance at the viewport edge.
+
+## A list read at a glance
+
+A list a person scans many times a day (tasks, messages, payments, files) is read down, not across: the eye looks for
+the same answer at the same place on every row. Order comes from taking things away and lining up what stays, never
+from styling what is there. Before a row gets a new detail, a second colour or a heavier weight, go through these in
+order, and stop at the first that is broken.
+
+1. **Every row the same height.** One line of title, cut with an ellipsis, and at most one line under it. A row that
+   grows with its content (a title on two lines, details that wrap, a line of labels, a button under the text) gives
+   each row its own shape, and the list reads as a block of text.
+2. **The same answer at the same place.** The line under the title is columns, not a sentence: `ItemRow ledger` keeps
+   a first column of fixed width (when: a day, a time, an amount; a dash where there is none), then where the thing
+   belongs with its dot, starting at the same place on every row, then one mark at the end. `facts` that flow one
+   after the other start at a different place on each row: keep them for a list of few rows, or for a wide window.
+3. **Two answers and one mark.** Choose the two questions the list is opened for («when» and «where», «who» and
+   «when») and show only those. One optional mark may follow (it repeats, it has a file). Everything else (labels,
+   counts, durations, priorities, people) is in the row's own page: a detail that is true is not for that reason a
+   detail to show.
+4. **The title is read, not shouted.** Titles are the content, all at one weight (400 where the rows have a line
+   under them). Weight and colour are for the one thing that asks for attention now: the spot for «today», nothing
+   for the rest. A list where every row has something bold or coloured has no place for the eye to stop.
+5. **Rows are told apart by a line, groups by a surface.** A group of rows is one `Card` with `ItemList divided`
+   inside: a hairline between rows, the card's edge between groups. A card for each row is a feed, not a list
+   (`docs/mobile.md`, «A feed of cards»): it costs a third of the screen in gaps and shadows.
+6. **The group's name is a title, and it stays.** The heading of a group says where the eye is (a day, a project, a
+   state) and is read as a title, with its count quiet at the end of its line. In a list that scrolls it is
+   `ItemGroup sticky`: the name of the group whose rows are on screen stays at the top until the next one takes its
+   place, so a person who looks away and back knows where they are.
+7. **What filters the list never scrolls away, and never moves it.** The head of the screen (its name, its tools,
+   the chips that filter it) stays while the rows scroll under it. A tool that opens (the search field) takes a row
+   that is already there, at the same height; it does not push the list down. An action that is always possible
+   (Undo) is one of the tools, not a band of its own.
+8. **Space is counted.** A line that says what the list already shows (a count under the title, a caption over the
+   only group) goes. So does a gap wider than the one that separates two groups.
+
+To check it, look at the list from far enough that the words cannot be read: the rows are stripes of one height, the
+second lines start at two places only, and at most one thing in sight is coloured.
 
 ## Narrow windows and phones
 

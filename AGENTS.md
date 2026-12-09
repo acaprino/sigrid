@@ -283,6 +283,19 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
   (a title, three cards, two buttons) has nowhere for the eye to stop, and on a phone it is the first thing a person
   feels. Use `ProgressRing size="lg"` for a figure with a target, `Metric size="lg"` for a figure alone, and put the
   rest in a plain `ItemList` (`docs/mobile.md`, «The protagonist»; `agents/examples/plate.tsx`).
+- The frame holds still and only the content changes (`docs/patterns.md`, «The frame holds still, the content
+  changes»): the head with its tools and filters and the bar at the foot keep their place and their height through
+  every filter, sort, search and scroll; the same anchor is at the same place on every item; what opens takes room
+  that is already there; one line always names the part in sight; and every change the person caused is seen where
+  they caused it, after the gesture and never on a timer. Check it by changing the content five ways and watching
+  what is not content: anything that moved is the defect.
+- A list scanned many times a day is ordered by taking away and lining up, never by styling: every row the same
+  height (a title of one line, one line under it), that line in fixed columns (`ItemRow ledger`: when, where with
+  its dot, one mark), two answers and one optional mark with the rest in the row's page, titles at one quiet weight
+  with colour only for «today», a `Card` for each group with `ItemList divided` inside (never a card for each row),
+  the group's heading kept in sight while it scrolls (`ItemGroup sticky`), and a head with its filters that neither
+  scrolls away nor pushes the list when a tool opens (`docs/patterns.md`, «A list read at a glance»). Labels as
+  buttons in a row, details that wrap and rows of different heights are the first signs it is broken.
 - A feed of cards (a meal, a trip, an article each) is made of the card's own parts, never of a `Cluster` and a
   `Heading` inside a bare `Card`: `media` is its picture (a `Picture`, to the card's edges, `mediaSide` `top` or
   `start`), `title`, `description` and `end` its head, `onClick` or `href` the press of the whole card, and what it

@@ -101,6 +101,18 @@ transition. See `docs/patterns.md`, “Keep a reference across views”, and the
   (unread, inbox, due — never static catalog totals, R5), cap every `Inspector` or settings panel to 4–5 essential
   controls upfront with extras in closed `Disclosure` folds (R13), and use `Button variant="link"` only inside inline
   prose (standalone navigation links use `Button variant="ghost" edge="start"`).
+- Decide what stands still before what is shown (`docs/patterns.md`, «The frame holds still, the content changes»):
+  a fixed frame (the head with its tools and filters, the bar at the foot) that keeps its place and height through
+  every filter, sort, search and scroll; anchors at the same place on every item; content that changes in place,
+  with what opens taking room already there; one line that always names the part in sight; feedback where the hand
+  acted, after the gesture and never on a timer. A person finds their place again by what did not move.
+- Build a list that is scanned (tasks, messages, payments, files) by `docs/patterns.md`, «A list read at a glance»,
+  in its order: every row the same height (one line of title, one line under it); that line in fixed columns with
+  `ItemRow ledger` (when, where with its dot, one mark), never `facts` that wrap; two answers and one optional mark,
+  the rest in the row's page; titles at one quiet weight, colour only for «today»; one `Card` for each group with
+  `ItemList divided`, never a card for each row; `ItemGroup sticky` so the group's name stays while it scrolls; a
+  head with its filters that stays, and a search that opens in a row already there. When a list looks crowded, take
+  a detail away before changing a weight, a colour or a gap, and show a mock-up before writing the code.
 - Apply the **5 ADHD-first flow principles** on every flow:
   1. **Zero-loss continuity & resume**: auto-save drafts instead of discard modals or `window.confirm()`, leave return anchors, and keep prior wizard choices visible.
   2. **Capture-first, ≤5 choices, anticipatory previews & single-step walkthroughs**: allow saving with one field and refining later, cap visible options per primary control group (`ToggleGroup`, `BottomTabs`, `ToolbarTabs`, and open `Inspector`/settings controls) to 5, and always end empty states with one concrete next action. When options change visual appearance or behaviour (colour harmonies, themes, shapes, modes), show a compact live preview *inside* each option before clicking (e.g., computed colour combo dots on harmony choices) so users never guess blindly from abstract labels. Build tutorials, onboarding, and interactive illustrations as **one concept and one interactive stage per viewport** (progress + quick jump on top, code/details inside closed `Disclosure` folds, fixed `Previous` / `Next` at the foot; never two side-by-side mockups or a "Show all" dump).
