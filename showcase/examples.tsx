@@ -74,7 +74,7 @@ const PREVIEWS: Record<PrototypeId, {
   'examples-leaf-notes': { app: LeafNotes, theme: leafNotesTheme, category: 'workspace', wireframe: 'sheet', mode: 'both', prompt: 'Edit a note or create one, then try archiving and restoring it.' },
   'examples-almanac': { app: Almanac, theme: almanacTheme, category: 'workspace', wireframe: 'sheet', mode: 'both', prompt: 'Open a page from the tree, follow its index and a footnote, then turn to the next page.' },
   'examples-field-studio': { app: SignupExample, theme: signupTheme, category: 'workspace', wireframe: 'auth', mode: 'web', prompt: 'Set up a sample workspace and walk through onboarding.' },
-  'examples-plate': { app: PlateExample, theme: plateTheme, category: 'mobile', wireframe: 'ring', mode: 'web', prompt: 'Log the next meal and watch the one large figure move; the rest of the screen stays quiet.' },
+  'examples-plate': { app: PlateExample, theme: plateTheme, category: 'mobile', wireframe: 'ring', mode: 'web', prompt: 'Log a meal or glass of water, then drag or resize the Today bento widgets; the one large figure stays on top.' },
   'examples-ridge': { app: TrailsExample, theme: trailsTheme, category: 'mobile', wireframe: 'feed', mode: 'web', prompt: 'Open Week and choose a different day. The week stays in view as the walk below changes.' },
   'examples-needle': { app: RecordsExample, theme: recordsTheme, category: 'mobile', wireframe: 'player', mode: 'web', prompt: 'Play the record, pick another from the library, and put it on.' },
   'examples-farther': { app: FartherExample, theme: fartherTheme, category: 'mobile', wireframe: 'cover', mode: 'web', prompt: 'Start on the first screen and go on with email or Apple: one question, the alerts, then the home.' },

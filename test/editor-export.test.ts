@@ -81,7 +81,7 @@ function check(files: Record<string, string>): string[] {
     lib: ['lib.es2022.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'],
     types: [],
     baseUrl: root,
-    paths: { '@acaprino/sigrid': ['src/index.ts'], '@acaprino/sigrid/primitives': ['src/primitives.ts'], '@acaprino/sigrid/components': ['src/components.ts'], '@acaprino/sigrid/layout': ['src/layout.ts'], '@acaprino/sigrid/assemblies': ['src/assemblies.ts'], '@acaprino/sigrid/tauri': ['tauri/index.ts'] },
+    paths: { '@acaprino/sigrid': ['src/index.ts'], '@acaprino/sigrid/primitives': ['src/primitives.ts'], '@acaprino/sigrid/components': ['src/components.ts'], '@acaprino/sigrid/layout': ['src/layout.ts'], '@acaprino/sigrid/assemblies': ['src/assemblies.ts'], '@acaprino/sigrid/reorder': ['src/reorder.ts'], '@acaprino/sigrid/tauri': ['tauri/index.ts'] },
   }
   const host = ts.createCompilerHost(options)
   const read = host.readFile.bind(host)

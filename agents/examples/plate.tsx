@@ -1,13 +1,15 @@
-// Plate: a day of meals with one protagonist: what is left to eat today, large, and everything else quieter under it.
+// Plate: a day of meals with one protagonist — what is left to eat today, large — over a live bento dashboard of
 // A whole app in the toolkit's frame, written by hand (showcase/written/plate.tsx) and run in the showcase. It is `src/App.tsx`
 // of a project; where it runs and its window come from `@acaprino/sigrid/tauri`.
+// resizable widgets (macros, hydration, next meal and weekly trend) and a plain meal list under them.
 // The plan is a week: a strip of its days, and under it a feed of cards on the quiet ground, one for each meal of the
 // chosen day: its picture, its name, what is in it. A press on a card opens the meal, which on a phone is a page.
 // On a phone each screen begins with its own name, large (`PageHead`); in a window the app keeps its title bar.
 import { useState, type ReactNode } from 'react'
-import { Badge, Button, Card, Cluster, Column, Grid, Heading, Icon, Picture, Progress, ProgressRing, Section, Text, type IconName } from '@acaprino/sigrid/primitives'
-import { DayStrip, DescriptionList, ItemList, ItemRow, Metric, Toasts, type ToastItem } from '@acaprino/sigrid/components'
+import { Badge, Button, Card, Cluster, Column, Grid, Heading, Icon, Picture, Progress, ProgressRing, ProgressSegments, Section, Spacer, Split, Text, type IconName } from '@acaprino/sigrid/primitives'
+import { DayStrip, DescriptionList, ItemList, ItemRow, Metric, Sparkline, Toasts, type ToastItem } from '@acaprino/sigrid/components'
 import { AppShell, BottomTab, BottomTabs, Inspector, NavItem, PageHead, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarSpacer, useAppShell } from '@acaprino/sigrid/layout'
+import { WidgetGrid, type WidgetGridItem, type WidgetSize } from '@acaprino/sigrid/reorder'
 
 const APP_NAME = 'Plate'
 const VIEWS = [
@@ -58,11 +60,25 @@ const MACROS = [
   { id: 'fat', label: 'Fat', target: 73, color: 'blue' },
 ] as const
 
+const WATER_TARGET = 8
+const WEEKLY_KCAL = [2260, 2190, 2080, 2210, 2050, 2120, 2140] as const
+const WEEKLY_AVERAGE = Math.round(WEEKLY_KCAL.reduce((total, value) => total + value, 0) / WEEKLY_KCAL.length)
+
+// Today's bento widgets: 4+2 / 2+4 on desktop (6 cols) and 2 / 1+1 / 2 on a phone (2 cols), with no orphan gaps.
+const INITIAL_WIDGETS: readonly WidgetGridItem[] = [
+  { id: 'macros', title: 'Macros', icon: 'flame', span: 4, size: 'medium' },
+  { id: 'water', title: 'Hydration', icon: 'droplet', span: 2, size: 'small' },
+  { id: 'next', title: 'Next meal', icon: 'meal', span: 2, size: 'small' },
+  { id: 'trend', title: 'Weekly average', icon: 'trendUp', span: 4, size: 'medium' },
+]
+
 const number = new Intl.NumberFormat('en')
 
 export function App() {
   const [view, setView] = useState<ViewId>('today')
   const [eaten, setEaten] = useState<readonly string[]>(['breakfast'])
+  const [glasses, setGlasses] = useState(5)
+  const [widgets, setWidgets] = useState<WidgetGridItem[]>(() => [...INITIAL_WIDGETS])
   const [notices, setNotices] = useState<ToastItem[]>([])
   // The meal a card opened, and whether its page is shown: the page keeps its meal while it closes.
   const [opened, setOpened] = useState<Meal>(MEALS[0])
@@ -73,30 +89,233 @@ export function App() {
   const sum = (key: 'kcal' | 'protein' | 'carbs' | 'fat') => logged.reduce((total, meal) => total + meal[key], 0)
   const left = Math.max(TARGET - sum('kcal'), 0)
   const next = MEALS.find((meal) => !eaten.includes(meal.id))
+  const litres = (glasses * 0.25).toFixed(2)
 
   function log(meal: Meal) {
-    setEaten((ids) => [...ids, meal.id])
+    setEaten((ids) => (ids.includes(meal.id) ? ids : [...ids, meal.id]))
     setNotices((list) => [...list, { id: `${meal.id}-${Date.now()}`, text: `Logged «${meal.name}»`, undo: { onClick: () => setEaten((ids) => ids.filter((id) => id !== meal.id)) } }])
+  }
+
+  const addGlass = () => setGlasses((count) => Math.min(count + 1, 16))
+  const removeGlass = () => setGlasses((count) => Math.max(count - 1, 0))
+  const openMeal = (meal: Meal) => {
+    setOpened(meal)
+    setView('plan')
+    setDetail(true)
+  }
+
+  function renderWidget(item: WidgetGridItem, size: WidgetSize) {
+    if (item.id === 'macros') {
+      if (size === 'small') {
+        return (
+          <Column fill gap="xs">
+            <Column gap="sm">
+              {MACROS.slice(0, 2).map((macro) => (
+                <Column key={macro.id} gap="xs">
+                  <Split gap="xs">
+                    <Text variant="note">{macro.label}</Text>
+                    <Text variant="note" numeric>{sum(macro.id)}/{macro.target} g</Text>
+                  </Split>
+                  <Progress size="sm" aria-label={macro.label} value={sum(macro.id)} max={macro.target} color={macro.color} valueText={`${sum(macro.id)} of ${macro.target} grams`} />
+                </Column>
+              ))}
+            </Column>
+            <Spacer />
+            <Text variant="caption" numeric>Fat {sum('fat')} / {MACROS[2].target} g</Text>
+          </Column>
+        )
+      }
+      if (size === 'large') {
+        return (
+          <Grid min="sm" gap="md">
+            {MACROS.map((macro) => {
+              const value = sum(macro.id)
+              const pct = Math.min(Math.round((value / macro.target) * 100), 100)
+              return (
+                <Column key={macro.id} gap="sm">
+                  <Metric variant="plain" label={macro.label} value={`${value} g`} caption={`${pct}% of ${macro.target} g`} />
+                  <Progress size="md" aria-label={macro.label} value={value} max={macro.target} color={macro.color} valueText={`${value} of ${macro.target} grams`} />
+                </Column>
+              )
+            })}
+          </Grid>
+        )
+      }
+      return (
+        <Column fill gap="lg">
+          {MACROS.map((macro) => (
+            <Column key={macro.id} gap="xs">
+              <Split gap="xs">
+                <Text variant="note">{macro.label}</Text>
+                <Text variant="note" numeric>
+                  <Text variant="strong" numeric>{sum(macro.id)}</Text> / {macro.target} g
+                </Text>
+              </Split>
+              <Progress size="md" aria-label={macro.label} value={sum(macro.id)} max={macro.target} color={macro.color} valueText={`${sum(macro.id)} of ${macro.target} grams`} />
+            </Column>
+          ))}
+        </Column>
+      )
+    }
+
+    if (item.id === 'water') {
+      if (size === 'small') {
+        return (
+          <Column fill gap="xs">
+            <Column gap="sm">
+              <Metric variant="plain" rolling label={`${glasses} of ${WATER_TARGET} glasses`} value={`${litres} L`} />
+              <Progress size="sm" color="blue" aria-label="Hydration" value={Math.min(glasses, WATER_TARGET)} max={WATER_TARGET} valueText={`${litres} litres of 2.00`} />
+            </Column>
+            <Spacer />
+            <Cluster gap="xs">
+              <Button variant="outline" size="xs" onClick={addGlass}><Icon name="plus" /> Glass</Button>
+            </Cluster>
+          </Column>
+        )
+      }
+      if (size === 'large') {
+        return (
+          <Column fill gap="xs">
+            <Split gap="md">
+              <Metric
+                variant="plain"
+                rolling
+                label="Daily hydration"
+                value={`${litres} L`}
+                caption={glasses >= WATER_TARGET ? 'Daily target reached' : `${WATER_TARGET - glasses} glasses left for 2.00 L`}
+              />
+              <Cluster gap="sm">
+                <Button variant="outline" size="xs" onClick={addGlass}><Icon name="plus" /> Add glass</Button>
+                <Button variant="ghost" size="xs" disabled={glasses === 0} onClick={removeGlass}>Remove</Button>
+              </Cluster>
+            </Split>
+            <Spacer />
+            <ProgressSegments size="md" color="blue" aria-label="Hydration" value={Math.min(glasses, WATER_TARGET)} max={WATER_TARGET} valueText={`${glasses} of ${WATER_TARGET} glasses`} />
+          </Column>
+        )
+      }
+      return (
+        <Column fill gap="xs">
+          <Column gap="sm">
+            <Metric variant="plain" rolling label={`${glasses} of ${WATER_TARGET} glasses`} value={`${litres} L`} />
+            <ProgressSegments size="sm" color="blue" aria-label="Hydration" value={Math.min(glasses, WATER_TARGET)} max={WATER_TARGET} valueText={`${glasses} of ${WATER_TARGET} glasses`} />
+          </Column>
+          <Spacer />
+          <Cluster gap="sm">
+            <Button variant="outline" size="xs" onClick={addGlass}><Icon name="plus" /> Add glass</Button>
+            <Button variant="ghost" size="xs" disabled={glasses === 0} onClick={removeGlass}>Remove</Button>
+          </Cluster>
+        </Column>
+      )
+    }
+
+    if (item.id === 'next') {
+      if (!next) {
+        return (
+          <Column fill gap="xs">
+            <Metric variant="plain" label="All meals logged" value={`${number.format(sum('kcal'))} kcal`} caption={`of ${number.format(TARGET)} kcal`} />
+            <Spacer />
+            <Cluster gap="xs">
+              <Badge variant="secondary">Day complete</Badge>
+            </Cluster>
+          </Column>
+        )
+      }
+      if (size === 'small') {
+        return (
+          <Column fill gap="xs">
+            <Column gap="xs">
+              <Metric variant="plain" label={next.name} value={`${next.kcal} kcal`} />
+              <Text variant="caption" truncate>{next.dish}</Text>
+            </Column>
+            <Spacer />
+            <Cluster gap="xs">
+              <Button variant="outline" size="xs" onClick={() => log(next)}>Log</Button>
+            </Cluster>
+          </Column>
+        )
+      }
+      if (size === 'large') {
+        return (
+          <Column fill gap="xs">
+            <Split gap="md">
+              <Metric variant="plain" label={next.name} value={`${next.kcal} kcal`} caption={`${next.protein} g protein · ${next.carbs} g carbs · ${next.fat} g fat`} />
+              <Cluster gap="sm">
+                <Button variant="outline" size="xs" onClick={() => log(next)}>Log {next.name.toLowerCase()}</Button>
+                <Button variant="ghost" size="xs" onClick={() => openMeal(next)}>Details</Button>
+              </Cluster>
+            </Split>
+            <Spacer />
+            <Text variant="note" truncate>{next.dish}</Text>
+          </Column>
+        )
+      }
+      return (
+        <Column fill gap="xs">
+          <Column gap="xs">
+            <Metric variant="plain" label={`${next.name} · ${next.protein} g protein`} value={`${next.kcal} kcal`} />
+            <Text variant="note" truncate>{next.dish}</Text>
+          </Column>
+          <Spacer />
+          <Cluster gap="sm">
+            <Button variant="outline" size="xs" onClick={() => log(next)}>Log {next.name.toLowerCase()}</Button>
+            <Button variant="ghost" size="xs" onClick={() => openMeal(next)}>Details</Button>
+          </Cluster>
+        </Column>
+      )
+    }
+
+    if (size === 'small') {
+      return (
+        <Column fill gap="xs">
+          <Metric variant="plain" label="kcal / day" value={number.format(WEEKLY_AVERAGE)} delta={{ value: '-3%', direction: 'down', tone: 'neutral' }} />
+          <Spacer />
+          <Text variant="caption">5 of 7 days on target</Text>
+        </Column>
+      )
+    }
+    if (size === 'large') {
+      return (
+        <Column fill gap="xs">
+          <Split gap="md">
+            <Metric variant="plain" label="Past 7 days" value={`${number.format(WEEKLY_AVERAGE)} kcal`} delta={{ value: '-3%', direction: 'down', tone: 'neutral' }} caption="vs last week" />
+            <Column gap="xs" align="end">
+              <Text variant="note">Days on target</Text>
+              <Text variant="strong" numeric>5 of 7</Text>
+            </Column>
+          </Split>
+          <Spacer />
+          <Sparkline label="Weekly energy trend" values={WEEKLY_KCAL} height={36} area highlightLast />
+        </Column>
+      )
+    }
+    return (
+      <Column fill gap="xs">
+        <Metric variant="plain" label="Past 7 days" value={`${number.format(WEEKLY_AVERAGE)} kcal`} delta={{ value: '-3%', direction: 'down', tone: 'neutral' }} caption="vs last week" />
+        <Spacer />
+        <Sparkline label="Weekly energy trend" values={WEEKLY_KCAL} height={32} area highlightLast />
+      </Column>
+    )
   }
 
   const today = (
     <Column gap="xl" pad="lg" width="page">
       {/* The protagonist: one figure, the largest thing on the screen, with nothing beside it. */}
-      <Column align="center" gap="lg">
+      <Column align="center" gap="sm">
         <ProgressRing size="lg" aria-label="Energy eaten today" value={sum('kcal')} max={TARGET} valueText={`${number.format(left)} kcal left of ${number.format(TARGET)}`} caption="kcal left">
           {number.format(left)}
         </ProgressRing>
-        {/* Its supporting facts: smaller, quieter, one line each. */}
-        <Cluster gap="lg" justify="center" wrap={false}>
-          {MACROS.map((macro) => (
-            <Column key={macro.id} gap="xs">
-              <Text variant="note">{macro.label}</Text>
-              <Text variant="strong" numeric>{sum(macro.id)} <Text variant="muted" numeric>/ {macro.target} g</Text></Text>
-              <Progress size="sm" aria-label={macro.label} value={sum(macro.id)} max={macro.target} color={macro.color} valueText={`${sum(macro.id)} of ${macro.target} grams`} />
-            </Column>
-          ))}
-        </Cluster>
       </Column>
+
+      {/* Live bento dashboard: drag or resize tiles to adapt density across desktop (6 cols) and phone (2 cols). */}
+      <WidgetGrid
+        aria-label="Today's overview"
+        items={widgets}
+        onLayoutChange={setWidgets}
+        rowHeight={204}
+        headingLevel={2}
+        renderItem={renderWidget}
+      />
 
       {/* The rest of the day: a plain list. The next meal is the one row that asks for attention. */}
       <Section title="Meals" icon={<Icon name="meal" />} end={<Text variant="note">{logged.length} of {MEALS.length} logged</Text>}>
@@ -174,7 +393,7 @@ export function App() {
 
   const stats = (
     <Column gap="xl" pad="lg" width="page">
-      <Metric size="lg" variant="plain" label="Average this week" value="2,140 kcal" delta={{ value: '-3%', direction: 'down', tone: 'neutral' }} caption="against last week" sparkline={[2260, 2190, 2080, 2210, 2050, 2120, 2140]} />
+      <Metric size="lg" variant="plain" label="Average this week" value={`${number.format(WEEKLY_AVERAGE)} kcal`} delta={{ value: '-3%', direction: 'down', tone: 'neutral' }} caption="against last week" sparkline={WEEKLY_KCAL} />
       <Grid min="sm">
         <Metric label="Protein" value="141 g" caption="a day" variant="quiet" />
         <Metric label="Days on target" value="5" caption="of 7" variant="quiet" />
@@ -190,8 +409,8 @@ export function App() {
     <>
       <AppShell
         contentLabel={viewLabel}
-        // The feed of cards lies on the quiet ground; the lists and the figures on the page.
-        ground={view === 'plan' ? 'quiet' : 'paper'}
+        // Raised bento widgets and meal cards sit on the quiet ground; plain lists and figures on paper.
+        ground={view === 'today' || view === 'plan' ? 'quiet' : 'paper'}
         inspector={
           <Inspector
             title={opened.name}
