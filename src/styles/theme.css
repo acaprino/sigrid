@@ -200,9 +200,9 @@
     --surface-field-dark: inset 0 1px 2px color-mix(in srgb, var(--color-drop) 40%, transparent);
     --surface-thumb-shadow: 0 1px 2px color-mix(in srgb, var(--color-drop) 26%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
 
-    /* Quiet hairlines and inset outlines use the same local ink as the shadow. */
+    /* Quiet hairlines use local ink; content image inset outlines stay pure achromatic black/white. */
     --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
-    --image-outline: color-mix(in srgb, var(--color-ink) 10%, transparent);
+    --image-outline: oklch(0 0 0 / 0.1);
   }
 
   :root,
@@ -808,12 +808,12 @@
   [data-scheme="light"] {
     color-scheme: light;
     --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
-    --image-outline: color-mix(in srgb, var(--color-ink) 10%, transparent);
+    --image-outline: oklch(0 0 0 / 0.1);
   }
   [data-scheme="dark"] {
     color-scheme: dark;
     --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
-    --image-outline: color-mix(in srgb, var(--color-ink) 10%, transparent);
+    --image-outline: oklch(1 0 0 / 0.1);
   }
   button,
   a,
@@ -1196,6 +1196,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 [data-slot="card"][data-pad="4xl"] { --surface-pad: 4rem; }
 [data-slot="graph-view-bar"] { --surface-pad: 2px; }
 :is([data-picker-surface], [data-slot="command-palette"], [data-slot="rich-text"]) { --surface-pad: 0.25rem; }
+[data-slot="select-content"][data-layout="cards"] { --surface-pad: 0.5rem; }
 :is([data-slot="color-picker-content"], [data-slot="color-picker-inline"]) { --surface-pad: 0.75rem; }
 :is([data-slot="file-drop"], [data-scope="toast"][data-part="root"], [data-slot="choice-card"], [data-slot="message"][data-from="user"] [data-slot="message-body"]) {
   --surface-pad: 0.5rem;
@@ -2538,8 +2539,10 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 [data-slot="cover-layout-head"] [data-slot="button"][data-variant="ghost"] {
   color: inherit;
 }
-[data-slot="cover-layout-head"] [data-slot="button"][data-variant="ghost"]:hover {
-  background-color: color-mix(in srgb, currentColor 14%, transparent);
+@media (hover: hover) {
+  [data-slot="cover-layout-head"] [data-slot="button"][data-variant="ghost"]:hover {
+    background-color: color-mix(in srgb, currentColor 14%, transparent);
+  }
 }
 [data-slot="cover-layout-head"] [data-slot="button"][data-variant="ghost"]:active {
   background-color: color-mix(in srgb, currentColor 22%, transparent);

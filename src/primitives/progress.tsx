@@ -1,7 +1,7 @@
 // How far a task is: a bar (`Progress`), a ring (`ProgressRing`) or blocks (`ProgressSegments`), one API for the three.
 // Written by hand: Ark's Progress names the bar with its own value («45%») and gives no `aria-valuetext`, and there is no
 // keyboard to inherit. The bar is a slim continuous rail; discrete steps use separate short rails.
-// The colours: the track is a soft tint of the active range colour (neutral when indeterminate), the range is the accent
+// The colours: the active track is neutral (`stroke-ink/10`, matching linear `Progress`), the range is the accent
 // as progress (R2); done is the success colour and a failure the destructive one, each with a word (DESIGN.md "Status":
 // a colour is never alone).
 // A failure also has the one look it has everywhere: Sigrid's `error` icon (the circle with an X), inside the ring and
@@ -64,7 +64,7 @@ export type ProgressProps = {
 type Mood = "active" | "indeterminate" | "complete" | "error"
 const FILL: Record<Mood, string> = { active: "bg-accent-mark", indeterminate: "bg-accent-mark", complete: "bg-success", error: "bg-destructive" }
 const STROKE: Record<Mood, string> = { active: "stroke-accent-mark", indeterminate: "stroke-accent-mark", complete: "stroke-success", error: "stroke-destructive" }
-const RING_TRACK: Record<Mood, string> = { active: "stroke-accent-mark/14", indeterminate: "stroke-ink/10", complete: "stroke-success/15", error: "stroke-destructive/15" }
+const RING_TRACK: Record<Mood, string> = { active: "stroke-ink/10", indeterminate: "stroke-ink/10", complete: "stroke-success/15", error: "stroke-destructive/15" }
 const TEXT: Record<Mood, string> = { active: "text-ink-soft", indeterminate: "text-ink-soft", complete: "text-success", error: "text-destructive" }
 
 /** What a progress shows: where it is, in what mood, and what it says. */
@@ -94,7 +94,7 @@ function ownColor(color: string | undefined, mood: Mood): { own: boolean; attrs:
 // The accent's tokens, which the part reads from its own colour (`theme.css`): they hold when it is full too.
 const OWN_FILL = "bg-accent-mark"
 const OWN_STROKE = "stroke-accent-mark"
-const OWN_RING_TRACK = "stroke-accent-mark/14"
+const OWN_RING_TRACK = "stroke-ink/10"
 
 const TRACK = "bg-ink/10"
 const BAR_HEIGHT = { sm: "h-1", md: "h-1.5" } as const

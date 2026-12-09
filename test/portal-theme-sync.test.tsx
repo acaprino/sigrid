@@ -92,7 +92,7 @@ test('bundled fonts exist on disk and applyAmbient coordinates fonts, density, t
   expect(customKinetic.material).toBe('solid')
   expect(customKinetic.harmony).toBe('monochromatic')
   expect(customKinetic.dark).toEqual({ depth: 'standard', tint: 'neutral' })
-  expect(customKinetic.radii).toEqual({ sm: 8, md: 12, lg: 20, xl: 24, button: 12, chip: 9999 })
+  expect(customKinetic.radii).toEqual({ sm: 6, md: 10, lg: 14, xl: 18, button: 10, chip: 9999 })
   expect(customKinetic.fill).toBeDefined()
   expect(ambientById('kinetic').iconPack).toBe('phosphor')
   expect(tokensFor(customKinetic, 'light', ambientTone('kinetic')).colors['primary']).toBe('#d14500')

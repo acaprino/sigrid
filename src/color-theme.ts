@@ -136,7 +136,7 @@ export function groundSurfacesFor(
       popover: darkGray(0.252, 0.95),
       line: darkGray(0.285, 1.05),
       ink: darkGray(0.95, 0.55),
-      mute: darkGray(0.7, 0.65),
+      mute: darkGray(0.77, 0.65),
       accent: accents.dark.accent,
       fill: accents.dark.fill,
       glass: glassOf('dark', darkGray(0.152, 1.1), darkGray(0.176, 1), darkGray(0.208, 0.95)),

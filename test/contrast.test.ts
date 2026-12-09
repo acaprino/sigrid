@@ -11,7 +11,7 @@ import { ownColorAttrs } from '../src/internal/own-color'
 import { paletteTheme } from '../src/palette'
 import { inkOn } from '../src/primitives/avatar'
 import { SIDEBAR_KINDS, type SidebarKind } from '../src/theme-catalog'
-import { TONE_PRESETS, contrast, over, presetTone, tokensFor } from '../src/theme-engine'
+import { TONE_PRESETS, apca, contrast, fromHex, over, presetTone, tokensFor } from '../src/theme-engine'
 
 /** A colour of the wheel at hue h, as #rrggbb (saturated, mid lightness). */
 function wheel(h: number): string {
@@ -152,4 +152,20 @@ test('all four harmonies, three vividness tones, and three sidebar styles hold W
     }
   }
   expect(failed).toEqual([])
+})
+
+test('dark mode holds APCA readability/graphic floors and keeps selection surface chroma restrained', () => {
+  for (const ambient of AMBIENTS) {
+    const theme = ambientTheme({ ambient: ambient.id })
+    const tone = ambientTone(ambient.id)
+    const dark = tokensFor(theme, 'dark', tone).colors
+    const light = tokensFor(theme, 'light', tone).colors
+    expect(apca(dark['ink-mute']!, dark['raised']!), `${ambient.id} dark ink-mute on raised`).toBeGreaterThanOrEqual(60)
+    expect(apca(dark['accent-mark']!, dark['raised']!), `${ambient.id} dark accent-mark on raised`).toBeGreaterThanOrEqual(34)
+    if (theme.controls === 'strong') {
+      expect(apca(dark['input']!, dark['raised']!), `${ambient.id} dark strong input on raised`).toBeGreaterThanOrEqual(30)
+    }
+    expect(fromHex(dark['selected']!).C, `${ambient.id} dark selected chroma`).toBeLessThanOrEqual(0.025)
+    expect(fromHex(light['selected']!).C, `${ambient.id} light selected chroma`).toBeLessThanOrEqual(0.025)
+  }
 })

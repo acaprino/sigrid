@@ -71,7 +71,7 @@ export interface AmbientDef {
  * - `warm`: soft personal app (`Nunito`, plush 18px cards + `9999px` pill buttons/chips, `glass`, `analogous`, `vivid`, warm tinted ground, `PHOSPHOR_ICONS`);
  * - `focus`: ADHD-calm zero-noise flow (`Lexend`, `soft` 4/6/10px, `large` 48px rows, `calm`, `monochromatic`, `solid`, `soft` neutral dark, `DREAMDIVER_ICONS`);
  * - `editorial`: long-form reading & notes (`Atkinson Hyperlegible Next` UI, `Source Serif 4` headings, warm ivory paper, `soft`, `calm`, `tetradic`, `XIOX_ICONS`);
- * - `kinetic`: sport, fitness & nutrition (`Figtree` across UI, titles and tabular figures, Nitro orange with true seed fill on cool off-white light surfaces and neutral charcoal dark surfaces, `20px` cards, `12px` buttons + `9999px` pill chips, `strong` borders, `solid`, `monochromatic`, `vivid`, `PHOSPHOR_ICONS`).
+ * - `kinetic`: sport, fitness & nutrition (`Figtree` across UI, titles and tabular figures, Nitro orange with true seed fill on cool off-white light surfaces and neutral charcoal dark surfaces, `14px` cards, `10px` buttons + `9999px` pill chips, `strong` borders, `solid`, `monochromatic`, `vivid`, `PHOSPHOR_ICONS`).
  */
 export const AMBIENTS: readonly AmbientDef[] = [
   {
@@ -217,7 +217,7 @@ export const AMBIENTS: readonly AmbientDef[] = [
     palette: 'crisp',
     harmony: 'monochromatic',
     tone: 'vivid',
-    radii: { sm: 8, md: 12, lg: 20, xl: 24, button: 12, chip: 9999 },
+    radii: { sm: 6, md: 10, lg: 14, xl: 18, button: 10, chip: 9999 },
     controls: 'strong',
     keys: 'plain',
     material: 'solid',

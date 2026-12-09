@@ -162,7 +162,7 @@ function AmbientMiniPreview({ ambient, vars }: { ambient: AmbientId | null; vars
     <Icon name="colors" className="size-3 text-accent" />
   )
   return (
-    <div style={style} className="flex min-h-16 w-full overflow-hidden rounded-sm bg-paper text-ink outline-1 -outline-offset-1 outline-(--image-outline)">
+    <div style={style} className="flex min-h-16 w-full overflow-hidden rounded-md bg-paper text-ink outline-1 -outline-offset-1 outline-(--image-outline)">
       <div className="flex w-8 shrink-0 flex-col gap-1 border-e border-line bg-sidebar-paper p-1.5">
         <span className="h-1.5 w-full rounded-sm bg-sidebar-selected" />
         <span className="h-1 w-3/4 rounded-sm bg-sidebar-ink/30" />
@@ -187,7 +187,7 @@ function PrototypeMiniPreview({ option, vars }: { option: PrototypeOption; vars:
   const style = vars as React.CSSProperties
   if (option.category === 'mobile') {
     return (
-      <div style={style} className="flex h-16 w-full items-center justify-center rounded-sm bg-paper-2 p-1.5 outline-1 -outline-offset-1 outline-(--image-outline)">
+      <div style={style} className="flex h-16 w-full items-center justify-center rounded-md bg-paper-2 p-1.5 outline-1 -outline-offset-1 outline-(--image-outline)">
         <div className="flex h-full w-14 flex-col justify-between overflow-hidden rounded-sm border border-line bg-paper p-1.5">
           {option.wireframe === 'ring' ? (
             <>
@@ -245,7 +245,7 @@ function PrototypeMiniPreview({ option, vars }: { option: PrototypeOption; vars:
     )
   }
   return (
-    <div style={style} className="flex h-16 w-full overflow-hidden rounded-sm bg-paper text-ink outline-1 -outline-offset-1 outline-(--image-outline)">
+    <div style={style} className="flex h-16 w-full overflow-hidden rounded-md bg-paper text-ink outline-1 -outline-offset-1 outline-(--image-outline)">
       {option.wireframe !== 'auth' ? (
         <div className="flex w-7 shrink-0 flex-col gap-1 border-e border-line bg-sidebar-paper p-1.5">
           <span className="h-1.5 w-full rounded-sm bg-sidebar-selected" />

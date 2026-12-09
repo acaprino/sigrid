@@ -17,7 +17,7 @@ describe('ProgressRing', () => {
     expect(svg.querySelectorAll('circle')).toHaveLength(2)
     const track = container.querySelector('[data-slot="progress-ring-track"]')!
     const range = container.querySelector('[data-slot="progress-ring-range"]')!
-    expect(track.getAttribute('class')).toContain('stroke-accent-mark/14')
+    expect(track.getAttribute('class')).toContain('stroke-ink/10')
     expect(range.getAttribute('stroke-dashoffset')).toBe('-7')
     expect(range.getAttribute('stroke-linecap')).toBe('round')
     const [dash, gap] = range.getAttribute('stroke-dasharray')!.split(' ').map(Number)

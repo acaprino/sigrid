@@ -83,7 +83,7 @@ function DayStrip({ "aria-label": label, items, value, onValueChange }: DayStrip
             <span className="max-w-full truncate text-xs leading-4 font-semibold">{item.label}</span>
             {/* On the chosen day the figure keeps the label's colour: dimmed, it falls under 4.5:1 on a light accent. */}
             {item.note != null ? <span className={cn("max-w-full truncate text-2xs leading-4 font-medium font-numeric", !chosen && "text-ink-mute")}>{item.note}</span> : null}
-            {item.today ? <span aria-hidden="true" data-slot="day-strip-today" className={cn("absolute end-1 top-1 size-1.5 rounded-full", chosen ? "bg-primary-foreground" : "bg-spot-mark")} /> : null}
+            {item.today ? <span aria-hidden="true" data-slot="day-strip-today" className={cn("absolute end-1.5 top-1.5 size-1.5 rounded-full", chosen ? "bg-primary-foreground" : "bg-spot-mark")} /> : null}
           </button>
         )
       })}

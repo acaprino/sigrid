@@ -96,8 +96,8 @@
     --color-paper-2: #0a0a0a;
     --color-sidebar-paper: #0a0a0a;
     --color-ink: #eeeeee;
-    --color-ink-soft: #c7c7c7;
-    --color-ink-mute: #9e9e9e;
+    --color-ink-soft: #cecece;
+    --color-ink-mute: #b4b4b4;
     --color-line: #2a2a2a;
     --color-accent: #dedede;
     --color-accent-hover: #cfcfcf;
@@ -116,7 +116,7 @@
     --color-accent-mark-foreground: #070707;
     --color-accent-mark-hover: #cfcfcf;
     --color-accent-mark-active: #c2c2c2;
-    --color-muted-foreground: #9e9e9e;
+    --color-muted-foreground: #b4b4b4;
     --color-destructive: #ff8a7b;
     --color-destructive-soft: #3d2420;
     --color-destructive-hover: #ffa395;
@@ -132,7 +132,7 @@
     --color-border: #2a2a2a;
     --color-input: #424242;
     --color-ring: #dedede;
-    --color-selected: #222222;
+    --color-selected: #212121;
     --color-selected-ink: #f2f2f2;
     --color-spot: #dedede;
     --color-spot-foreground: #070707;
@@ -143,9 +143,9 @@
     --color-harmony-2: #d7d7d7;
     --color-harmony-3: #dedede;
     --color-harmony-4: #d7d7d7;
-    --color-sidebar-ink: #c7c7c7;
-    --color-sidebar-mute: #9e9e9e;
-    --color-sidebar-selected: #222222;
+    --color-sidebar-ink: #cecece;
+    --color-sidebar-mute: #b4b4b4;
+    --color-sidebar-selected: #212121;
     --color-sidebar-selected-ink: #f2f2f2;
     --color-sidebar-accent: #dedede;
     --color-sidebar-accent-ink: #101010;
@@ -283,7 +283,7 @@
   --surface-field-dark: inset 0 1px 2px color-mix(in srgb, var(--color-drop) 40%, transparent);
   --surface-thumb-shadow: 0 1px 2px color-mix(in srgb, var(--color-drop) 26%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
   --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
-  --image-outline: color-mix(in srgb, var(--color-ink) 10%, transparent);
+  --image-outline: oklch(0 0 0 / 0.1);
 }
 :root, :host, [data-scheme="light"] {
   --surface-button-solid: var(--surface-button-solid-light);
@@ -338,7 +338,7 @@
   --text-xs: 0.875rem;
   --text-xs--line-height: calc(1.25 / 0.875);
 }
-[data-slot="card"][data-head], [data-slot="day-strip"] {
+[data-slot="card"][data-head], [data-slot="day-strip"], [data-slot="progress-ring"] {
   --text-sm: 0.875rem;
   --text-sm--line-height: calc(1.25 / 0.875);
   --text-xs: 0.8125rem;
@@ -363,7 +363,7 @@
 [data-touch-text] {
   --glyph-size: 1.25rem;
 }
-[data-slot="toolbar-tab"][data-layout="stacked"], [data-slot="step-dot"], [data-slot="window-controls"] {
+[data-slot="toolbar-tab"][data-layout="stacked"], [data-slot="step-dot"], [data-slot="progress-ring"], [data-slot="window-controls"] {
   --glyph-step: 1;
 }
 [data-slot="button"][data-edge] {
@@ -580,11 +580,11 @@
 }
 [data-scheme="light"] {
   --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
-  --image-outline: color-mix(in srgb, var(--color-ink) 10%, transparent);
+  --image-outline: oklch(0 0 0 / 0.1);
 }
 [data-scheme="dark"] {
   --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
-  --image-outline: color-mix(in srgb, var(--color-ink) 10%, transparent);
+  --image-outline: oklch(1 0 0 / 0.1);
 }
 :where( [data-slot="card"], [data-slot="preview-card"], [data-slot="field-group"][data-variant="raised"], [data-slot="graph-view-bar"], [data-picker-surface], [data-slot="color-picker-inline"], [data-slot="command-palette"], [data-slot="rich-text"], [data-slot="file-drop"], [data-scope="toast"][data-part="root"], [data-slot="choice-card"], [data-slot="message"][data-from="user"] [data-slot="message-body"], [data-slot="chart-tooltip"], [data-slot="heatmap-tooltip"], [data-slot="graph-words"], [data-slot="attachment-item"], [data-slot="color-match-sample"], [data-slot="prompt-input"], [data-slot="popover-content"], [data-slot="metric"], [data-slot="note"], [data-slot="swipe-deck-card"], [data-slot="swipe-deck-next"], [data-slot="swipe-deck-back"], [data-slot="card-carousel-card"], [data-slot="date-field-content"], [data-slot="dialog-content"] ) {
   --surface-inner-radius: var(--radius-md, 6px);
@@ -625,6 +625,9 @@
 }
 :is([data-picker-surface], [data-slot="command-palette"], [data-slot="rich-text"]) {
   --surface-pad: 0.25rem;
+}
+[data-slot="select-content"][data-layout="cards"] {
+  --surface-pad: 0.5rem;
 }
 :is([data-slot="color-picker-content"], [data-slot="color-picker-inline"]) {
   --surface-pad: 0.75rem;
