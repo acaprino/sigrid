@@ -2,7 +2,15 @@
 // first playback when enabled, silent in background tabs, under prefers-reduced-motion (unless overridden), and in SSR.
 import { useEffect, useRef } from 'react'
 import { useInteractionEvents, type InteractionEvent, type InteractionKind } from './interaction'
-import { isInteractionSoundName, recordedSoundName, SOUND_RECIPES, type InteractionSoundName, type SoundRecipe } from './interaction-sound-bank'
+import {
+  interactionSoundFor,
+  isInteractionSoundName,
+  recordedSoundName,
+  SOUND_RECIPES,
+  type InteractionSoundName,
+  type InteractionSoundPackId,
+  type SoundRecipe,
+} from './interaction-sound-bank'
 import { playSoundSample, preloadSoundSamples, SOUND_LATE_MS, whenContextRuns } from './interaction-sound-samples'
 
 /** Semantic UI events that can be assigned a sound. Each also names its default sound. */
@@ -51,6 +59,8 @@ export type InteractionSoundOptions = PlayInteractionSoundOptions & {
   kinds?: readonly InteractionKind[] | undefined
   /** Sounds to use in place of each event's default. A null value mutes that event. */
   sounds?: InteractionSoundMap | undefined
+  /** Ambient sound pack used for cues without an explicit override in `sounds`. Default `'corporate'`. */
+  pack?: InteractionSoundPackId | undefined
 }
 
 /** Props of the declarative `<InteractionSound />` bridge listener. */
@@ -144,8 +154,9 @@ function synthesize(ctx: AudioContext, sound: InteractionSoundName, volume: numb
 
     for (const step of recipe.tones) {
       const t0 = now + step.delaySec
-      const attack = Math.min(0.0025, step.durationSec * 0.2)
+      const attack = Math.min(step.attackSec ?? 0.0025, step.durationSec * 0.25)
       const end = t0 + step.durationSec
+      const pitchEnd = t0 + Math.min(step.pitchSec ?? step.durationSec, step.durationSec)
       const peak = Math.max(0.0002, volume * step.gain)
       const fromHz = clampHz(step.fromHz)
       const toHz = clampHz(step.toHz)
@@ -155,7 +166,7 @@ function synthesize(ctx: AudioContext, sound: InteractionSoundName, volume: numb
       osc.type = step.type
       osc.frequency.setValueAtTime(fromHz, t0)
       if (toHz !== fromHz) {
-        osc.frequency.exponentialRampToValueAtTime(toHz, end)
+        osc.frequency.exponentialRampToValueAtTime(toHz, pitchEnd)
       }
       amp.gain.setValueAtTime(0.0001, t0)
       amp.gain.linearRampToValueAtTime(peak, t0 + attack)
@@ -268,12 +279,13 @@ export function useInteractionSound({
   respectReducedMotion = true,
   kinds,
   sounds,
+  pack,
   createContext,
   samples,
   onPlaybackError,
 }: InteractionSoundOptions = {}): void {
-  const optsRef = useRef({ enabled, volume, respectReducedMotion, kinds, sounds, createContext, samples, onPlaybackError })
-  optsRef.current = { enabled, volume, respectReducedMotion, kinds, sounds, createContext, samples, onPlaybackError }
+  const optsRef = useRef({ enabled, volume, respectReducedMotion, kinds, sounds, pack, createContext, samples, onPlaybackError })
+  optsRef.current = { enabled, volume, respectReducedMotion, kinds, sounds, pack, createContext, samples, onPlaybackError }
   const customCtxRef = useRef<{ factory: () => AudioContext | null; ctx: AudioContext | null } | null>(null)
   const lastPlayedAt = useRef(-Infinity)
   const lastCue = useRef<InteractionSoundCue | null>(null)
@@ -317,7 +329,7 @@ export function useInteractionSound({
       }
     }
 
-    const sound = assigned ?? cue
+    const sound = assigned ?? interactionSoundFor(current.pack, cue)
     const requestedAt = Date.now()
     const sampleUrl = (set: InteractionSoundSamples | undefined) => set?.[recordedSoundName(sound)]
     const played = requestInteractionSound(sound, {
@@ -332,7 +344,7 @@ export function useInteractionSound({
       const waited = Date.now() - requestedAt
       return mounted.current && latest.enabled && clampSoundVolume(latest.volume) > 0 &&
         waited >= 0 && waited < SOUND_LATE_MS &&
-        sampleUrl(latest.samples) === sampleUrl(current.samples) && replacement !== null && (replacement ?? cue) === sound
+        sampleUrl(latest.samples) === sampleUrl(current.samples) && replacement !== null && (replacement ?? interactionSoundFor(latest.pack, cue)) === sound
     })
     if (played) {
       lastPlayedAt.current = event.ts

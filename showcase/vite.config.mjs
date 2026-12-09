@@ -14,27 +14,36 @@ import { defineConfig } from 'vite'
 function serveLocalSoundSamples(server) {
   const prefix = '/__sigrid/sounds'
   const cues = ['commit', 'toggle', 'delete', 'reject', 'undo', 'detent', 'cue']
-  const wavFiles = new Map(cues.map((cue) => {
-    const name = `${cue}.wav`
-    return [`/${name}`, fileURLToPath(new URL(`../sounds/starter/${name}`, import.meta.url))]
-  }))
-  const urls = Object.fromEntries(cues.map((cue) => [cue, `${prefix}/${cue}.wav`]))
+  const ambients = ['neotokyo', 'desk', 'corporate', 'warm', 'focus', 'editorial', 'kinetic']
+  const sets = new Map([
+    ['', {
+      files: new Map(cues.map((cue) => [`/${cue}.wav`, fileURLToPath(new URL(`../sounds/starter/${cue}.wav`, import.meta.url))])),
+      urls: Object.fromEntries(cues.map((cue) => [cue, `${prefix}/${cue}.wav`])),
+    }],
+    ...ambients.map((ambient) => [`/ambients/${ambient}`, {
+      files: new Map(cues.map((cue) => [`/ambients/${ambient}/${cue}.wav`, fileURLToPath(new URL(`../sounds/ambients/${ambient}/${cue}.wav`, import.meta.url))])),
+      urls: Object.fromEntries(cues.map((cue) => [cue, `${prefix}/ambients/${ambient}/${cue}.wav`])),
+    }]),
+  ])
+  const allWavFiles = new Map([...sets.values()].flatMap((set) => [...set.files.entries()]))
   const loopback = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1'])
   server.middlewares.use(prefix, (request, response, next) => {
     if (request.method !== 'GET' || !loopback.has(request.socket.remoteAddress)) return next()
-    const route = request.url?.split('?')[0]
-    if (route === '/manifest.json') {
-      if (![...wavFiles.values()].every(existsSync)) {
+    const route = request.url?.split('?')[0] ?? ''
+    if (route.endsWith('/manifest.json')) {
+      const base = route.slice(0, -'/manifest.json'.length)
+      const set = sets.get(base)
+      if (!set || ![...set.files.values()].every(existsSync)) {
         response.statusCode = 404
         response.end()
         return
       }
       response.setHeader('Content-Type', 'application/json')
       response.setHeader('Cache-Control', 'no-store')
-      response.end(JSON.stringify(urls))
+      response.end(JSON.stringify(set.urls))
       return
     }
-    const file = wavFiles.get(route)
+    const file = allWavFiles.get(route)
     if (!file) return next()
     readFile(file, (error, bytes) => {
       if (error) {

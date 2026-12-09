@@ -2,7 +2,7 @@
 // preferences and the settings previews.
 import { act, render, renderHook, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { createInteractionBridge, eventToSoundCue, InteractionProvider, InteractionSound, playInteractionSound, type InteractionSoundSamples } from '../src'
+import { AMBIENT_IDS, INTERACTION_SOUNDS, INTERACTION_SOUND_CUES, INTERACTION_SOUND_PACK_IDS, ambientById, ambientSounds, createInteractionBridge, eventToSoundCue, InteractionProvider, InteractionSound, playInteractionSound, type InteractionSoundSamples } from '../src'
 import { DEFAULT_SOUND_SETTINGS_TEXT, SoundSettings, useKeptSound } from '../src/assemblies'
 
 function param() {
@@ -139,6 +139,14 @@ describe('InteractionSound', () => {
     const { bridge } = mount({ enabled: true, createContext: factory, sounds: { toggle: null } })
     bridge.emit({ kind: 'commit', source: 'pointer', tone: 'toggle' })
     expect(context.oscillators).toBe(0)
+
+    // A pack chooses per-ambient defaults for cues without an explicit override, while null still mutes.
+    const packed = fakeContext()
+    const warm = mount({ enabled: true, pack: 'warm', createContext: packed.factory, sounds: { toggle: null } })
+    warm.bridge.emit({ kind: 'commit', source: 'pointer', tone: 'commit' })
+    expect(packed.context.oscillators).toBe(3) // warm-commit has 3 tonal partials (vs 2 on corporate commit)
+    warm.bridge.emit({ kind: 'commit', source: 'pointer', tone: 'toggle' })
+    expect(packed.context.oscillators).toBe(3)
   })
 
   test('never closes a context the app supplied', () => {
@@ -221,6 +229,18 @@ describe('playInteractionSound', () => {
     const narrow = new FullAudioContext()
     narrow.sampleRate = 8000
     expect(playInteractionSound('hud-notch', { createContext: () => narrow as unknown as AudioContext })).toBe(true)
+    expect(narrow.maxFilterHz).toBeLessThanOrEqual(8000 * 0.45)
+
+    // Every ambient pairs with its own 7-cue sound pack, and every built-in sound synthesizes safely below Nyquist.
+    expect([...INTERACTION_SOUND_PACK_IDS]).toEqual([...AMBIENT_IDS])
+    for (const ambient of AMBIENT_IDS) {
+      expect(ambientById(ambient).soundPack).toBe(ambient)
+      const map = ambientSounds(ambient)
+      for (const cue of INTERACTION_SOUND_CUES) expect(INTERACTION_SOUNDS).toContain(map[cue])
+    }
+    for (const sound of INTERACTION_SOUNDS) {
+      expect(playInteractionSound(sound, { createContext: () => narrow as unknown as AudioContext })).toBe(true)
+    }
     expect(narrow.maxFilterHz).toBeLessThanOrEqual(8000 * 0.45)
 
     // Synchronous synthesis errors and rejected resume notify onPlaybackError and return false when running.
@@ -351,7 +371,8 @@ describe('SoundSettings', () => {
 
   test('keeps previews when the app plays sound under reduced motion', () => {
     reduceMotion()
-    render(<SoundSettings value={value} onChange={() => {}} respectReducedMotion={false} />)
+    render(<SoundSettings value={value} onChange={() => {}} pack="desk" respectReducedMotion={false} />)
     expect(listen().getAttribute('aria-disabled')).toBeNull()
+    expect(screen.getByText(DEFAULT_SOUND_SETTINGS_TEXT.defaultSound(DEFAULT_SOUND_SETTINGS_TEXT.sounds['desk-commit']))).toBeTruthy()
   })
 })

@@ -135,26 +135,30 @@ the time of the discussion were unrecorded.
 | **Web Audio API**, [`AudioContext`](https://developer.mozilla.org/en-US/docs/Web/API/AudioContext) · [`createOscillator()`](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/createOscillator) · [`createGain()`](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/createGain) | Browser API used to synthesize procedural sounds and to decode and play recordings at the selected volume. | [`SOUND_RECIPES`](../src/internal/interaction-sound-bank.ts) · [sample playback](../src/internal/interaction-sound-samples.ts) |
 | **Web Audio API** [`AnalyserNode`](https://developer.mozilla.org/en-US/docs/Web/API/AnalyserNode) · [`decodeAudioData()`](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/decodeAudioData), **Media Capture** [`getUserMedia()`](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) and **Web Speech API** [`SpeechRecognition`](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition) | Browser APIs used to read the microphone's level, to work out the peaks of a recording and, where the browser has it, to turn speech into text. No package is added. | [`useDictation`](../src/assemblies/use-dictation.ts) · [`loadPeaks`](../src/internal/audio-peaks.ts) |
 
-The 14 procedural sounds are synthesized at playback. Sigrid's seven **Classic** recipes carry forward the original profiles
-in [`interaction-sound.ts` at `1e9598e`](https://github.com/acaprino/sigrid/blob/1e9598e4580676e4c835cdaf5be0ca97d699747b/src/internal/interaction-sound.ts).
-The **Felt** recipes are additional profiles in [Sigrid's sound bank](../src/internal/interaction-sound-bank.ts#L11).
+The 49 procedural sounds are synthesized at playback across seven per-ambient packs (`INTERACTION_SOUND_PACKS`, one
+for each Sigrid ambient direction in [ambients.ts](../src/ambients.ts)). Sigrid's **Corporate** (Precision) recipes
+carry forward the original profiles in [`interaction-sound.ts` at `1e9598e`](https://github.com/acaprino/sigrid/blob/1e9598e4580676e4c835cdaf5be0ca97d699747b/src/internal/interaction-sound.ts),
+paired with **Focus** (Felt), **Neo-Tokyo** (HUD), **Desk**, **Warm**, **Editorial** and **Kinetic** profiles in
+[Sigrid's sound bank](../src/internal/interaction-sound-bank.ts#L1).
 The toolkit ships zero imported packages, recordings, rendered audio assets or recipe code from the two projects.
 
-| Event cue | Default sound in Classic | Corresponding Felt sound |
-|---|---|---|
-| `commit` | `commit` — Double tap | `felt-rise` — Rise |
-| `toggle` | `toggle` — Snap | `felt-click` — Click |
-| `delete` | `delete` — Drop | `felt-drop` — Drop |
-| `reject` | `reject` — Double thud | `felt-thud` — Double thud |
-| `undo` | `undo` — Return | `felt-return` — Return |
-| `detent` | `detent` — Tick | `felt-tick` — Tick |
-| `cue` | `cue` — Ping | `felt-ping` — Ping |
+| Ambient pack | `commit` | `toggle` | `delete` | `reject` | `undo` | `detent` | `cue` |
+|---|---|---|---|---|---|---|---|
+| `corporate` (Precision) | `commit` | `toggle` | `delete` | `reject` | `undo` | `detent` | `cue` |
+| `focus` (Felt) | `felt-rise` | `felt-click` | `felt-drop` | `felt-thud` | `felt-return` | `felt-tick` | `felt-ping` |
+| `neotokyo` (HUD) | `hud-lock` | `hud-switch` | `hud-purge` | `hud-deny` | `hud-revert` | `hud-notch` | `hud-ping` |
+| `desk` | `desk-commit` | `desk-toggle` | `desk-delete` | `desk-reject` | `desk-undo` | `desk-detent` | `desk-cue` |
+| `warm` | `warm-commit` | `warm-toggle` | `warm-delete` | `warm-reject` | `warm-undo` | `warm-detent` | `warm-cue` |
+| `editorial` | `editorial-commit` | `editorial-toggle` | `editorial-delete` | `editorial-reject` | `editorial-undo` | `editorial-detent` | `editorial-cue` |
+| `kinetic` | `kinetic-commit` | `kinetic-toggle` | `kinetic-delete` | `kinetic-reject` | `kinetic-undo` | `kinetic-detent` | `kinetic-cue` |
 
-With the procedural bank, each event can use any of the 14 sounds. An omitted assignment selects its Classic default, and `null` mutes that
-event. [`useKeptSound`](../src/assemblies/kept-sound.ts#L71) stores the opt-in state, volume and assignments.
+With the procedural bank, passing `pack` on `InteractionSound` and `SoundSettings` selects the ambient's seven defaults
+while still letting any event pick from all 49 sounds or mute with `null`. [`useKeptSound`](../src/assemblies/kept-sound.ts#L71) stores the opt-in state, volume and assignments.
 The [settings example](../agents/examples/settings.tsx) wires the same preferences to playback and the settings
 panel. The [showcase demo wrapper](../showcase/demo-sound.tsx) gives each component demo its own preferences and
-displays the latest cue it emits.
+displays the latest cue it emits. Local per-ambient recordings generated with `scripts/ambient-sounds.py` live under
+the gitignored `sounds/ambients/<ambient>/` folder and are served automatically by the local showcase on loopback
+(`/__sigrid/sounds/ambients/<ambient>/manifest.json`) without entering the npm package.
 
 ### Local starter recordings
 

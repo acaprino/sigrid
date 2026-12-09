@@ -4,7 +4,14 @@ import { Disclosure } from '../components/disclosure'
 import { SettingRow } from '../components/setting-row'
 import { Icon } from '../icons'
 import { INTERACTION_SOUND_CUES, playInteractionSound, type InteractionSoundCue, type InteractionSoundSamples } from '../internal/interaction-sound'
-import { INTERACTION_SOUNDS, isInteractionSoundName, recordedSoundName, type InteractionSoundName } from '../internal/interaction-sound-bank'
+import {
+  interactionSoundFor,
+  INTERACTION_SOUNDS,
+  isInteractionSoundName,
+  recordedSoundName,
+  type InteractionSoundName,
+  type InteractionSoundPackId,
+} from '../internal/interaction-sound-bank'
 import { useMedia } from '../internal/media'
 import { Button } from '../primitives/button'
 import { Cluster, Column, Text } from '../primitives/layout'
@@ -45,15 +52,17 @@ export type SoundSettingsProps = {
   text?: SoundSettingsText | undefined
   /** Recorded sound set, shared with the app's `InteractionSound`. */
   samples?: InteractionSoundSamples | undefined
+  /** Ambient sound pack used as the default for each cue, shared with the app's `InteractionSound`. Default `'corporate'`. */
+  pack?: InteractionSoundPackId | undefined
   /** Pauses previews when the system asks for reduced motion. Default `true`. Pass the app's `InteractionSound` value. */
   respectReducedMotion?: boolean | undefined
 }
 
 /** Opt-in switch, output volume, on-demand audio previews, and a sound or silence for each UI event. */
-export function SoundSettings({ value, onChange, text: ownText, samples, respectReducedMotion = true }: SoundSettingsProps) {
+export function SoundSettings({ value, onChange, text: ownText, samples, pack, respectReducedMotion = true }: SoundSettingsProps) {
   const words = useWords().soundSettings
   const text = ownText ?? words
-  const [sample, setSample] = useState<InteractionSoundName>('commit')
+  const [sample, setSample] = useState<InteractionSoundName>(() => interactionSoundFor(pack, 'commit'))
   const [unavailable, setUnavailable] = useState(false)
   const reduce = useMedia('(prefers-reduced-motion: reduce)') && respectReducedMotion
   const previewDisabled = reduce ? text.reducedMotion : value.volume === 0 ? text.muted : undefined
@@ -92,7 +101,7 @@ export function SoundSettings({ value, onChange, text: ownText, samples, respect
         volume={value.volume}
         samples={samples}
         respectReducedMotion={respectReducedMotion}
-        previewSound={value.sounds.toggle === undefined ? 'toggle' : value.sounds.toggle}
+        previewSound={value.sounds.toggle === undefined ? interactionSoundFor(pack, 'toggle') : value.sounds.toggle}
       />
       <SettingRow
         label={text.volume}
@@ -140,6 +149,7 @@ export function SoundSettings({ value, onChange, text: ownText, samples, respect
       <Disclosure label={text.assignments}>
         {INTERACTION_SOUND_CUES.map((cue) => {
           const assigned = value.sounds[cue]
+          const fallbackSound = interactionSoundFor(pack, cue)
           const eventLabel = text.events[cue]
           const disabledReason = assigned === null ? text.silent : previewDisabled
           return (
@@ -151,7 +161,7 @@ export function SoundSettings({ value, onChange, text: ownText, samples, respect
                   <Select
                     aria-label={eventLabel}
                     options={[
-                      { value: 'default', label: text.defaultSound(samples ? text.sampleSounds?.[cue] ?? eventLabel : text.sounds[cue]) },
+                      { value: 'default', label: text.defaultSound(samples ? text.sampleSounds?.[cue] ?? eventLabel : text.sounds[fallbackSound]) },
                       { value: 'silent', label: text.silent },
                       ...library,
                     ]}
@@ -165,7 +175,7 @@ export function SoundSettings({ value, onChange, text: ownText, samples, respect
                       aria-label={text.playEvent(eventLabel)}
                       disabled={disabledReason !== undefined}
                       disabledReason={disabledReason}
-                      onClick={() => listen(assigned ?? cue)}
+                      onClick={() => listen(assigned ?? fallbackSound)}
                     >
                       <Icon name="play" />
                     </Button>

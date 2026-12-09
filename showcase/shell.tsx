@@ -763,7 +763,7 @@ export function ShowcaseShell({
             id={id}
             animated={animated}
             density={density}
-            look={{ scheme, shape, radii, harmony, tone, sidebar, ground }}
+            look={{ scheme, shape, radii, harmony, tone, sidebar, ground, sound }}
             onOpenLook={() => setLook(true)}
           />
         )
