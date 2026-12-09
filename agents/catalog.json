@@ -24393,6 +24393,128 @@
    ]
   },
   {
+   "import": "@acaprino/sigrid/sounds",
+   "files": [
+    {
+     "file": "src/sounds.ts",
+     "about": "Lazy loader for Sigrid's recorded per-ambient and starter sound sets (`@acaprino/sigrid/sounds`).\nLoads only the requested ambient chunk on demand so apps pay zero bytes for sound sets they do not use.",
+     "functions": [
+      {
+       "name": "loadAmbientSoundSamples",
+       "call": "(ambient: AmbientId) => Promise<InteractionSoundSamples>",
+       "doc": "Dynamically loads the seven recorded WAV cues for a given Sigrid ambient."
+      },
+      {
+       "name": "loadStarterSoundSamples",
+       "call": "() => Promise<InteractionSoundSamples>",
+       "doc": "Dynamically loads the seven recorded starter WAV cues."
+      },
+      {
+       "name": "useAmbientSoundSamples",
+       "call": "(ambient: AmbientId | null) => InteractionSoundSamples | undefined",
+       "doc": "React hook that lazily loads the recorded WAV sample set for an active `AmbientId` (or `undefined` when `null`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/sounds-neotokyo",
+   "files": [
+    {
+     "file": "src/sounds-neotokyo.ts",
+     "about": "Optional recorded interaction sound samples for the Neo-Tokyo ambient (`@acaprino/sigrid/sounds-neotokyo`).",
+     "also": [
+      "NEOTOKYO_SOUNDS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/sounds-desk",
+   "files": [
+    {
+     "file": "src/sounds-desk.ts",
+     "about": "Optional recorded interaction sound samples for the Desk ambient (`@acaprino/sigrid/sounds-desk`).",
+     "also": [
+      "DESK_SOUNDS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/sounds-corporate",
+   "files": [
+    {
+     "file": "src/sounds-corporate.ts",
+     "about": "Optional recorded interaction sound samples for the Corporate ambient (`@acaprino/sigrid/sounds-corporate`).",
+     "also": [
+      "CORPORATE_SOUNDS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/sounds-warm",
+   "files": [
+    {
+     "file": "src/sounds-warm.ts",
+     "about": "Optional recorded interaction sound samples for the Warm ambient (`@acaprino/sigrid/sounds-warm`).",
+     "also": [
+      "WARM_SOUNDS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/sounds-focus",
+   "files": [
+    {
+     "file": "src/sounds-focus.ts",
+     "about": "Optional recorded interaction sound samples for the Focus ambient (`@acaprino/sigrid/sounds-focus`).",
+     "also": [
+      "FOCUS_SOUNDS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/sounds-editorial",
+   "files": [
+    {
+     "file": "src/sounds-editorial.ts",
+     "about": "Optional recorded interaction sound samples for the Editorial ambient (`@acaprino/sigrid/sounds-editorial`).",
+     "also": [
+      "EDITORIAL_SOUNDS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/sounds-kinetic",
+   "files": [
+    {
+     "file": "src/sounds-kinetic.ts",
+     "about": "Optional recorded interaction sound samples for the Kinetic ambient (`@acaprino/sigrid/sounds-kinetic`).",
+     "also": [
+      "KINETIC_SOUNDS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/sounds-starter",
+   "files": [
+    {
+     "file": "src/sounds-starter.ts",
+     "about": "Optional recorded starter interaction sound samples (`@acaprino/sigrid/sounds-starter`).",
+     "also": [
+      "STARTER_SOUNDS"
+     ]
+    }
+   ]
+  },
+  {
    "import": "@acaprino/sigrid/tauri",
    "files": [
     {

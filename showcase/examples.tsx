@@ -337,15 +337,17 @@ function StyleSnippet({ ambient, soundVolume }: { ambient: AmbientId; soundVolum
   const words = useWords().soundSettings
   const ambientSamples = useLocalAmbientSoundSamples(ambient)
   const previewVolume = soundVolume > 0 ? soundVolume : DEFAULT_SOUND_VOLUME
+  const soundSymbol = `${def.soundPack.toUpperCase()}_SOUNDS`
   const code = [
     `import { IconProvider, InteractionSound, ambientTheme, ambientTone, applyAmbient${meta.packEntry ? '' : `, ${meta.packSymbol}`} } from '@acaprino/sigrid'`,
     ...(meta.packEntry ? [`import { ${meta.packSymbol} } from '${meta.packEntry}'`] : []),
+    `import { ${soundSymbol} } from '@acaprino/sigrid/sounds-${def.soundPack}'`,
     `import { applyKeptScheme } from '@acaprino/sigrid/assemblies'`,
     ``,
     `const theme = ambientTheme({ ambient: '${def.id}' }) // pass color: '#rrggbb' for your brand`,
     `applyKeptScheme({ theme, tone: ambientTone('${def.id}'), storageKey: 'app.scheme' })`,
     `applyAmbient(document.documentElement, '${def.id}')`,
-    `// Wrap root with <IconProvider pack={${meta.packSymbol}}> and <InteractionSound {...sound} pack="${def.soundPack}" />`,
+    `// Wrap root with <IconProvider pack={${meta.packSymbol}}> and <InteractionSound {...sound} pack="${def.soundPack}" samples={${soundSymbol}} />`,
   ].join('\n')
   const fontSummary = [
     fontById(def.font).label,
@@ -358,7 +360,7 @@ function StyleSnippet({ ambient, soundVolume }: { ambient: AmbientId; soundVolum
       <Column gap="sm">
         <Text as="p" variant="soft">{meta.fit}. Recommended pack: <code>{meta.packSymbol}</code>, sound pack <code>{def.soundPack}</code> (`{def.material}`, `{def.harmony}`, `{def.tone}`).</Text>
         <Cluster gap="xs" align="center" wrap>
-          <Badge variant="outline">{ambientSamples ? 'Local WAVs' : 'Web Audio'}</Badge>
+          <Badge variant="outline">{ambientSamples ? 'Recorded WAVs' : 'Web Audio'}</Badge>
           {INTERACTION_SOUND_CUES.map((cue) => (
             <Button
               key={cue}

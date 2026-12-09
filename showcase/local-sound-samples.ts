@@ -1,31 +1,35 @@
-// Loads starter and per-ambient local sound recordings when the showcase is served from a local Sigrid checkout.
+// Loads starter and per-ambient sound recordings for the showcase: prefers the local Vite dev manifest when
+// editing WAVs on loopback, and falls back to the bundled `@acaprino/sigrid/sounds` chunks so static builds work too.
 import { useEffect, useState } from 'react'
 import { INTERACTION_SOUND_CUES, type AmbientId, type InteractionSoundSamples } from '../src'
+import { loadAmbientSoundSamples, loadStarterSoundSamples } from '../src/sounds'
 
 const pendingByUrl = new Map<string, Promise<InteractionSoundSamples | undefined>>()
 
-function readManifest(url: string): Promise<InteractionSoundSamples | undefined> {
-  if (!['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)) return Promise.resolve(undefined)
+function readManifest(url: string, fallback: () => Promise<InteractionSoundSamples>): Promise<InteractionSoundSamples | undefined> {
   let pending = pendingByUrl.get(url)
   if (!pending) {
-    pending = fetch(url)
-      .then(async (response) => {
-        if (!response.ok) return undefined
-        const samples = await response.json() as InteractionSoundSamples
-        return INTERACTION_SOUND_CUES.every((cue) => typeof samples[cue] === 'string') ? samples : undefined
-      })
-      .catch(() => undefined)
+    const local = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)
+      ? fetch(url)
+        .then(async (response) => {
+          if (!response.ok) return undefined
+          const samples = await response.json() as InteractionSoundSamples
+          return INTERACTION_SOUND_CUES.every((cue) => typeof samples[cue] === 'string') ? samples : undefined
+        })
+        .catch(() => undefined)
+      : Promise.resolve(undefined)
+    pending = local.then((found) => found ?? fallback().catch(() => undefined))
     pendingByUrl.set(url, pending)
   }
   return pending
 }
 
 export function readLocalSoundSamples(): Promise<InteractionSoundSamples | undefined> {
-  return readManifest('/__sigrid/sounds/manifest.json')
+  return readManifest('/__sigrid/sounds/manifest.json', loadStarterSoundSamples)
 }
 
 export function readLocalAmbientSoundSamples(ambient: AmbientId): Promise<InteractionSoundSamples | undefined> {
-  return readManifest(`/__sigrid/sounds/ambients/${ambient}/manifest.json`)
+  return readManifest(`/__sigrid/sounds/ambients/${ambient}/manifest.json`, () => loadAmbientSoundSamples(ambient))
 }
 
 export function useLocalSoundSamples(): InteractionSoundSamples | undefined {

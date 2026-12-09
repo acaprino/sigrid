@@ -692,9 +692,11 @@ The starter recordings for Error and Signal are adapted from outputs of ElevenLa
 (`eleven_text_to_sound_v2`, generated on 2026-12-03), and the seven local per-ambient sets under `sounds/ambients/` are
 adapted from outputs of ElevenLabs Sound Effects v3 (`eleven_text_to_sound_v3`, generated on 2026-12-09). The
 [sound effects exhibit of the ElevenCreative Terms](https://elevenlabs.io/creative-terms)
-covers production use and limits making outputs available as standalone samples or a sound library. The source takes remain local under the ignored `sounds/elevenlabs/` directory; the prepared starter and per-ambient
-WAV sets live under `sounds/starter/` and `sounds/ambients/` for the local showcase on loopback and stay outside the
-npm package (`package.json` `files`) and static showcase build, which ship the procedural banks and player code.
+covers production use and limits making outputs available as standalone samples or a sound library. The prepared starter and per-ambient WAV sets live under `sounds/starter/` and `sounds/ambients/` and are exposed to
+apps of the suite through optional subpath entries (`@acaprino/sigrid/sounds`, `@acaprino/sigrid/sounds-<ambient>`,
+`@acaprino/sigrid/sounds-starter`, and `@acaprino/sigrid/sounds/*`) for internal production use inside the owner's apps
+(`"private": true`), never for redistribution as a standalone sample library; the core entry ships only the seven
+procedural Web Audio banks and player code.
 The [source and adaptation record](docs/component-provenance.md#local-starter-recordings) identifies each sound.
 
 ## Showcase photographs
