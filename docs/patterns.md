@@ -57,6 +57,43 @@ again is distracted, and frustrated. The owner's rule of 2026-11-23, above all o
 - On a phone the bar at the head and the views at the foot are there on every page, in the same order; a page does
   not hide them, and a sheet opens over them, not in their place.
 
+## The frame holds still, the content changes
+
+This is R14 inside one screen, not a rule of its own: what R14 says of the shared controls from one page to the
+next holds for everything that is not content while the content of a page changes. With the return anchor of the
+first ADHD-first flow principle it has one reason: a person who looks away, or whose attention drops for a second,
+finds their place again by what did not move. So on every screen, decide first what stands still, and let only the
+content change inside it.
+
+- **A fixed frame.** The head of the screen (its name, its tools, what filters it) and the bar at the foot are the
+  frame: they are there before, during and after every change of the content: a filter, a sort, a search, a scroll,
+  a row that leaves. The content scrolls and changes between them; they never scroll away, and they keep their height.
+- **Anchors that never move.** Inside the content, the same thing is at the same place on every item: the control at
+  the start of a row, its menu at the end, the columns of its second line, the heading over each group. The eye
+  learns the places once. An anchor that is there on one row and not on the next, or that moves with the length of a
+  title, is not an anchor.
+- **The content changes in place.** A filter, a sort or a search changes which rows are there, and nothing else:
+  not the height of the head, not the place of the first row, not the tools. What opens takes room that is already
+  there and is the same size as what it replaces: the search of a phone's screen opens in the row of the chips
+  (`PageHead search`, `searching`), which keeps the height of the taller of the two; a tool a view lacks keeps its
+  slot, empty (`ToolbarButton absent`).
+- **Something always says where you are.** While the content scrolls, one line stays that names the part in sight
+  (`ItemGroup sticky`, the title of a `PageHead`, `OnThisPage` for reading). After an interruption the answer to
+  «where was I» is on the screen, not in memory.
+- **The screen answers what the hand did.** A change the person caused is seen where they caused it, at once: the
+  pressed tool stays pressed while its field is open, the row that was ticked leaves from its own place and Undo
+  counts it, the heading that reaches the top changes as it takes hold. Where a scroll comes to rest near the start
+  of a group it settles on it, like a magnet, so the top of the list is always a whole heading and never half a
+  row; far from one it rests where the finger left it. This feedback follows the gesture, on the short tweens and
+  the calm spring: it never starts by itself and never runs on a timer.
+- **What leaves the frame fades, it is not cut.** Content that goes under a floating bar fades out before it reaches
+  it, so the bar never has half a row behind it and the edge of the frame reads as an edge.
+
+To check it, change the content five ways (filter, sort, search, scroll, complete a row) and watch the frame: if
+anything outside the rows moved, resized or disappeared, that is the defect, whatever the rows look like.
+`agents/examples/errands.tsx` is the worked example; its browser test measures the head, the tools, the tabs and the
+first heading before and after each change and asks that they are equal.
+
 ## Keep a reference across views
 
 Choose the content people will follow through a change. If they compare the same items in two layouts, derive
@@ -224,6 +261,15 @@ a `CommandsProvider` (`useCommand`), the commands are listed and their keys run 
 registry opens the palette itself (or `useCommandKey`, for a palette given its list). Put in it every place the app can go to and every action that has no button in sight, each with its own key at
 the end of its row: the palette is where a user learns the keys. Group the commands («Go to», «Look») once there are
 more than seven. A command that cannot run now stays in the list, dimmed, so the list does not jump.
+
+Typing fuzzy-matches command labels, camelCase initials, `keywords` and nested pages with inline hit emphasis. Use
+nested `children` pages (with an optional `placeholder`) for multi-step picks such as «Move to…» or «Change appearance»
+instead of opening a second modal: the header shows clickable breadcrumb chips and `Backspace` on an empty field returns
+one level. On the root page when empty, a `Recent` section surfaces recently run commands (`defaultRecent`,
+`recentLimit`, `0` to disable). Navigation links set `href` for an external indicator, and async commands (returning a
+Promise from `useCommand` `run`, `Command.onSelect` or `CommandPalette.onSelect`) show calm non-looping in-row progress
+(«Running…» → brief check → close) and keep the palette open with an error mark if refused (`false`) or rejected. The
+keyboard hints footer (`↑↓`, `↵`, `Backspace`, `Esc`) hides automatically on touch phones.
 
 ## Navigation: which form
 
@@ -470,6 +516,49 @@ large gap.
 
 Title, tools and content in the same column share a logical gutter. The frame inset places the controls and inner surfaces. Content padding places the label or text within each control. When matching concentric corners, count the border and any frame margin in the inset between the two edges. For an anchored surface, keep its gap from the trigger separate from the clearance at the viewport edge.
 
+## A list read at a glance
+
+This is a pattern, like the screens above: it adds no rule, and puts in order the ones a list breaks first (the rows
+of `docs/mobile.md`, R2 for the accent, R14 for what stays). A list a person scans many times a day (tasks,
+messages, payments, files) is read down, not across: the eye looks for
+the same answer at the same place on every row. Order comes from taking things away and lining up what stays, never
+from styling what is there. Before a row gets a new detail, a second colour or a heavier weight, go through these in
+order, and stop at the first that is broken.
+
+1. **Every row the same height.** One line of title, cut with an ellipsis, and at most one line under it. A row that
+   grows with its content (a title on two lines, details that wrap, a line of labels, a button under the text) gives
+   each row its own shape, and the list reads as a block of text.
+2. **The same answer at the same place.** The line under the title is columns, not a sentence: `ItemRow ledger` keeps
+   a first column of fixed width (when: a day, a time, an amount; a dash where there is none), then where the thing
+   belongs with its dot, starting at the same place on every row, then one mark at the end. `facts` that flow one
+   after the other start at a different place on each row: keep them for a list of few rows, or for a wide window.
+3. **Two answers and one mark.** Choose the two questions the list is opened for («when» and «where», «who» and
+   «when») and show only those. One optional mark may follow (it repeats, it has a file). Everything else (labels,
+   counts, durations, priorities, people) is in the row's own page: a detail that is true is not for that reason a
+   detail to show.
+4. **The title is read, not shouted.** Titles are the content, all at one weight (400 where the rows have a line
+   under them). Weight and colour are for the one thing that asks for attention now: the spot for «today», nothing
+   for the rest. A list where every row has something bold or coloured has no place for the eye to stop.
+5. **Rows are told apart by a line, groups by a surface.** A group of rows is one `Card` with `ItemList divided`
+   inside: a hairline between rows, the card's edge between groups. A card for each row is a feed, not a list
+   (`docs/mobile.md`, «A feed of cards»): it costs a third of the screen in gaps and shadows.
+6. **The group's name is a title, and it stays.** The heading of a group says where the eye is (a day, a project, a
+   state) and is read as a title, with its count quiet at the end of its line (`ItemGroup prominent`; the small
+   label is for the groups of a sidebar). In a list that scrolls it is `ItemGroup sticky`: the name of the group whose rows are on screen stays at the top until the next one takes its
+   place, so a person who looks away and back knows where they are.
+7. **The list's frame holds still** («The frame holds still, the content changes», above): its head and filters
+   stay while the rows scroll, and a tool that opens does not push the list down. An action that is always possible
+   (Undo) is one of the tools, not a band of its own.
+8. **Space is counted.** A line that says what the list already shows (a count under the title, a caption over the
+   only group) goes. So does a gap wider than the one that separates two groups.
+
+To check it, look at the list from far enough that the words cannot be read: the rows are stripes of one height, the
+second lines start at two places only, and at most one thing in sight is coloured.
+
+`agents/examples/errands.tsx` is a whole app made so, and the frame around it holds still. The showcase's «ADHD in
+practice» has both as a before and an after to operate, each with what it measures on the page («Still frame»,
+«List at a glance»).
+
 ## Narrow windows and phones
 
 - Do not design a second app. The same regions give way in order: the inspector becomes a panel, the sidebar a rail
@@ -491,9 +580,13 @@ with the conditions to try the screen that fits in: view Practices, section «Ph
 For an app that runs in its own window (Tauri, or any host without a browser around the page), three switches make
 it behave as a program. They are Imago's techniques; on a page in a browser tab leave them off.
 
-- `AppShell desktop`: the chrome is not selectable and keeps the arrow cursor, while the content, the inspector's body
-  and every field stay selectable (mark anything else with `data-selectable`). What opens over the window opens under
-  the title bar, so the window can still be moved, minimized and closed while a dialog is open.
+- `AppShell desktop`: overlays open under the title bar (so the window can still be moved, minimized and closed while a
+  dialog is open) and the shell keeps native-like selection — non-selectable by default with the arrow cursor, while
+  fields, editors (`RichTextField`, `CodeView`), `Prose`, `MarkdownBlocks`, `Message`, `Transcript`, `Dictation`,
+  `Reasoning` and explicit opt-ins (`Text selectable`, `Text mono`, `Column selectable`, `DescriptionList` items with
+  `code`/`selectable`, `data-selectable`) stay selectable (`selectable={false}` / `data-selectable="false"` opts out
+  explicitly). On the web (without `desktop` or `data-native-host`), `app-shell-content` and `inspector-body` stay
+  selectable like a web page while chrome and interactive controls stay non-selectable.
 - `useDesktopGuard()`: the browser's own keys (reload, print, find, the developer tools), its right-press menu outside
   fields, the mouse's back and forward buttons and the dragging of pictures and links do nothing. Name a terminal or
   an editor in `ownKeysIn` and it keeps its keys.
@@ -639,11 +732,40 @@ boxes», `docs/design-laws.md`):
 Wrap a whole form or section in `FieldDefaults` (from `@acaprino/sigrid/components`) to set `soft` or `quiet` once for
 every field inside; any individual control or `FormField` can still override with its own `variant`.
 
+## Single-step guided flows
+
+For onboarding, interactive tutorials, concept walkthroughs, and multi-example illustrations, show **one step per screen**
+within a single desktop viewport instead of stacking multiple sections vertically:
+
+- **Compact orientation at the top:** one line with the step counter (`1 / 8`), a quiet `Select` step jumper aligned to the
+  end edge, and a thin `Progress` bar directly underneath. Avoid horizontal rows of 6+ tab pills or multi-row steppers.
+- **One concept, one interactive stage:** one concise `Heading`, one short prompt sentence, and one focused interactive
+  card or mockup. Never place two complex mockups side by side, never stack theory cards above the demo, and never add a
+  "Show all" dump toggle.
+- **Anticipatory previews inside options:** whenever a selector changes look or behaviour (colour harmonies, themes,
+  densities, shapes), embed a compact live cue right inside each option (for example, the 1–4 computed OKLCH colour dots
+  beside each harmony name) so an ADHD reader sees what a choice will produce *before* clicking it.
+- **Anticipatory previews inside choices:** whenever an option changes visual output or behaviour (colour harmonies,
+  themes, presets, layouts), render a compact live preview directly inside each choice (such as live OKLCH colour combo
+  dots beside each harmony name) so an ADHD user knows what clicking will produce beforehand instead of guessing through
+  abstract labels.
+- **Secondary detail folded by default (R13):** code snippets, token tables, and deep configuration start closed inside a
+  `Disclosure`. Standalone follow-up links below the stage use `Button variant="ghost" edge="start"`, reserving
+  `variant="link"` for inline links inside prose sentences.
+- **Spatially stable foot navigation (R14):** `Previous` (`outline`, or `ghost` back to Home on step 1) on the start edge
+  and the single primary `Next` button (`default`, R3) on the end edge. When the interactive stage itself holds a primary
+  action, isolate it with `data-primary-region=""` so both regions stay R3-clean.
+
 ## What to avoid
 
 - Two toolbars on one screen, or actions both in the toolbar and in an action bar.
 - A modal inspector: the user loses the list they were choosing from.
 - A sidebar that mixes places and actions. Rows are places; actions are buttons.
+- `<Count>` badges on sidebar rows for static catalog/section totals: reserve nav counts for actionable queues (inbox,
+  unread, due) so static menus do not read as unfinished notifications (R5).
+- Overview or home screens that duplicate the `Sidebar` as clusters of pill buttons inside cards, or repeat toolbar
+  inspector controls inside page content. Make each entry `Card` a single link (`href`/`onClick`) and keep `Inspector`
+  panels to 4–5 essential choices upfront with extras folded in closed `Disclosure` sections (R13).
 - Empty regions kept for symmetry. A frame with three regions is a good frame.
 - Stacking five or more `outline` bordered inputs and pickers tightly together on a phone or detail sheet: group them in
   `FieldGroup` (`raised` or `quiet`) or switch the section to `FieldDefaults variant="soft"`.

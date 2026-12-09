@@ -1,11 +1,10 @@
 // Lucide 1.88.0 outline glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).
 // Source: `lucide-static` 1.88.0 (ISC licence, with Feather-derived icons under MIT; see THIRD_PARTY.md and
 // docs/component-provenance.md). Imported only through the optional `@acaprino/sigrid/icons-lucide` entry so apps
-// using the built-in `NEOTOKYO_ICONS` pay zero bundle cost.
+// using the built-in `DREAMDIVER_ICONS` pay zero bundle cost.
 import { svgGlyph, type Glyph, type GlyphNode } from '../glyph'
 import type { ChromeGlyphName, IconPack } from '../icon-pack'
 import type { IconName } from '../../icons'
-import { NEOTOKYO_ICONS } from '../NeoTokyoIcons'
 
 const Archive = svgGlyph('LucideArchive', [["rect",{width:"20",height:"5",x:"2",y:"3",rx:"1"}],["path","M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"],["path","M10 12h4"]])
 const ArrowDown = svgGlyph('LucideArrowDown', [["path","M12 5v14"],["path","m19 12-7 7-7-7"]])
@@ -247,8 +246,28 @@ const Wrench = svgGlyph('LucideWrench', [["path","M14.7 6.3a1 1 0 0 0 0 1.4l1.6 
 const Paintbrush = svgGlyph('LucidePaintbrush', [["path","m14.622 17.897-10.68-2.913"],["path","M18.376 2.622a1 1 0 1 1 3.002 3.002L17.36 9.643a.5.5 0 0 0 0 .707l.944.944a2.41 2.41 0 0 1 0 3.408l-.944.944a.5.5 0 0 1-.707 0L8.354 7.348a.5.5 0 0 1 0-.707l.944-.944a2.41 2.41 0 0 1 3.408 0l.944.944a.5.5 0 0 0 .707 0z"],["path","M9 8c-1.804 2.71-3.97 3.46-6.583 3.948a.507.507 0 0 0-.302.819l7.32 8.883a1 1 0 0 0 1.185.204C12.735 20.405 16 16.792 16 15"]])
 const Shirt = svgGlyph('LucideShirt', [["path","M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23"]])
 const Scissors = svgGlyph('LucideScissors', [["circle",{"cx":"6","cy":"6","r":"3"}],["path","M8.12 8.12 12 12"],["path","M20 4 8.12 15.88"],["circle",{"cx":"6","cy":"18","r":"3"}],["path","M14.8 14.8 20 20"]])
+const Croissant = svgGlyph('LucideCroissant', [["path","M10.2 18H4.774a1.5 1.5 0 0 1-1.352-.97 11 11 0 0 1 .132-6.487"],["path","M18 10.2V4.774a1.5 1.5 0 0 0-.97-1.352 11 11 0 0 0-6.486.132"],["path","M18 5a4 3 0 0 1 4 3 2 2 0 0 1-2 2 10 10 0 0 0-5.139 1.42"],["path","M5 18a3 4 0 0 0 3 4 2 2 0 0 0 2-2 10 10 0 0 1 1.42-5.14"],["path","M8.709 2.554a10 10 0 0 0-6.155 6.155 1.5 1.5 0 0 0 .676 1.626l9.807 5.42a2 2 0 0 0 2.718-2.718l-5.42-9.807a1.5 1.5 0 0 0-1.626-.676"]])
+const Wheat = svgGlyph('LucideWheat', [["path","M2 22 16 8"],["path","M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94"],["path","M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94"],["path","M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94"],["path","M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4"],["path","M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0"],["path","M15.47 13.47 17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0"],["path","M19.47 9.47 21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0"]])
+const Cheese = svgGlyph('LucideCheese', [["path","M14 11a3 3 0 0 1-6 0 5 5 0 0 1 6 0"],["path","M14.292 2.436a1.55 1.55 0 0 1 1.463-.088l.278.13A10.33 10.33 0 0 1 22 11v8a2 2 0 0 1-2 2h-1.75a.28.28 0 0 1-.265-.25 2 2 0 0 0-3.97 0 .28.28 0 0 1-.265.25H4a2 2 0 0 1-2-2v-.75a.28.28 0 0 1 .25-.265 2 2 0 0 0-.046-3.975.21.21 0 0 1-.204-.214v-2.678a2 2 0 0 1 .952-1.703l6.062-3.732a.3.3 0 0 1 .27-.002A2.5 2.5 0 0 0 13 3.5l-.002-.104a.3.3 0 0 1 .122-.24z"],["path","M22 11h-8"],["path","M8 11H2"]])
+const Egg = svgGlyph('LucideEgg', [["path","M12 2C8 2 4 8 4 14a8 8 0 0 0 16 0c0-6-4-12-8-12"]])
+const Dna = svgGlyph('LucideDna', [["path","m10 16 1.5 1.5"],["path","m14 8-1.5-1.5"],["path","M15 2c-1.798 1.998-2.518 3.995-2.807 5.993"],["path","m16.5 10.5 1 1"],["path","m17 6-2.891-2.891"],["path","M2 15c6.667-6 13.333 0 20-6"],["path","m20 9 .891.891"],["path","M3.109 14.109 4 15"],["path","m6.5 12.5 1 1"],["path","m7 18 2.891 2.891"],["path","M9 22c1.798-1.998 2.518-3.995 2.807-5.993"]])
+const FlaskConical = svgGlyph('LucideFlaskConical', [["path","M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"],["path","M6.453 15h11.094"],["path","M8.5 2h7"]])
+const PersonRunning = svgGlyph('LucidePersonRunning', [["path","M14 21v-3.599a2 2 0 0 0-.857-1.64l-1.886-1.314a2 2 0 0 1-.74-2.317L12 8"],["path","M19 11h-2.173a1 1 0 0 1-.835-.45L14.904 8.9a2 2 0 0 0-1.67-.9H9.597a2 2 0 0 0-1.485.66L6 11"],["path","M4 19h2.354a2 2 0 0 0 1.725-.988l.58-.988"],["circle",{"cx":"13","cy":"4","r":"1","fill":"currentColor"}]])
+const Mars = svgGlyph('LucideMars', [["path","M16 3h5v5"],["path","m21 3-6.75 6.75"],["circle",{"cx":"10","cy":"14","r":"6"}]])
+const Venus = svgGlyph('LucideVenus', [["path","M12 15v7"],["path","M9 19h6"],["circle",{"cx":"12","cy":"9","r":"6"}]])
+const NonBinary = svgGlyph('LucideNonBinary', [["path","M12 2v10"],["path","m8.5 4 7 4"],["path","m8.5 8 7-4"],["circle",{"cx":"12","cy":"17","r":"5"}]])
+const Keyboard = svgGlyph('LucideKeyboard', [["path","M10 8h.01"],["path","M12 12h.01"],["path","M14 8h.01"],["path","M16 12h.01"],["path","M18 8h.01"],["path","M6 8h.01"],["path","M7 16h10"],["path","M8 12h.01"],["rect",{"width":"20","height":"16","x":"2","y":"4","rx":"2"}]])
+const ScanBarcode = svgGlyph('LucideScanBarcode', [["path","M3 7V5a2 2 0 0 1 2-2h2"],["path","M17 3h2a2 2 0 0 1 2 2v2"],["path","M21 17v2a2 2 0 0 1-2 2h-2"],["path","M7 21H5a2 2 0 0 1-2-2v-2"],["path","M8 7v10"],["path","M12 7v10"],["path","M17 7v10"]])
+const ArrowDownWideNarrow = svgGlyph('LucideArrowDownWideNarrow', [["path","m3 16 4 4 4-4"],["path","M7 20V4"],["path","M11 4h10"],["path","M11 8h7"],["path","M11 12h4"]])
+const Thermometer = svgGlyph('LucideThermometer', [["path","M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0"]])
+const Ban = svgGlyph('LucideBan', [["circle",{"cx":"12","cy":"12","r":"10"}],["path","M4.929 4.929 19.07 19.071"]])
+const Volume2 = svgGlyph('LucideVolume2', [["path","M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"],["path","M16 9a5 5 0 0 1 0 6"],["path","M19.364 18.364a9 9 0 0 0 0-12.728"]])
+const VolumeX = svgGlyph('LucideVolumeX', [["path","M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z"],["path","m16.5 14.5 5-5"],["path","m16.5 9.5 5 5"]])
+const ChartCandlestick = svgGlyph('LucideChartCandlestick', [["path","M9 5v4"],["rect",{"width":"4","height":"6","x":"7","y":"9","rx":"1"}],["path","M9 15v2"],["path","M17 3v2"],["rect",{"width":"4","height":"8","x":"15","y":"5","rx":"1"}],["path","M17 13v3"],["path","M3 3v16a2 2 0 0 0 2 2h16"]])
+const Cpu = svgGlyph('LucideCpu', [["path","M12 20v2"],["path","M12 2v2"],["path","M17 20v2"],["path","M17 2v2"],["path","M2 12h2"],["path","M2 17h2"],["path","M2 7h2"],["path","M20 12h2"],["path","M20 17h2"],["path","M20 7h2"],["path","M7 20v2"],["path","M7 2v2"],["rect",{"x":"4","y":"4","width":"16","height":"16","rx":"2"}],["rect",{"x":"8","y":"8","width":"8","height":"8","rx":"1"}]])
+const ListEnd = svgGlyph('LucideListEnd', [["path","M16 5H3"],["path","M16 12H3"],["path","M9 19H3"],["path","m16 16-3 3 3 3"],["path","M21 5v12a2 2 0 0 1-2 2h-6"]])
+const Blocks = svgGlyph('LucideBlocks', [["path","M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"],["rect",{"x":"14","y":"2","width":"8","height":"8","rx":"1"}]])
 const ICONS: Readonly<Record<IconName, Glyph>> = {
-  ...NEOTOKYO_ICONS.icons,
   all: List,
   tag: Tag,
   labels: Tags,
@@ -488,6 +507,28 @@ const ICONS: Readonly<Record<IconName, Glyph>> = {
   paintbrush: Paintbrush,
   shirt: Shirt,
   scissors: Scissors,
+  bread: Croissant,
+  grains: Wheat,
+  cheese: Cheese,
+  egg: Egg,
+  energy: Zap,
+  dna: Dna,
+  science: FlaskConical,
+  run: PersonRunning,
+  male: Mars,
+  female: Venus,
+  nonbinary: NonBinary,
+  keyboard: Keyboard,
+  barcode: ScanBarcode,
+  sort: ArrowDownWideNarrow,
+  temperature: Thermometer,
+  ban: Ban,
+  volume: Volume2,
+  mute: VolumeX,
+  candlestick: ChartCandlestick,
+  cpu: Cpu,
+  queue: ListEnd,
+  feature: Blocks,
 }
 
 const CHROME: Readonly<Record<ChromeGlyphName, Glyph>> = {

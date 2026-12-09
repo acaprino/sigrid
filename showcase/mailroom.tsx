@@ -4,9 +4,9 @@ import * as React from 'react'
 import { RichTextField } from '../src/rich-text'
 import { VirtualList } from '../src/virtual'
 import { colorTheme, useInteraction, type InteractionUndo, type ThemeDef } from '../src/index'
-import { Avatar, Badge, Button, Cluster, Column, Count, Dot, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, Heading, Icon, Input, Kbd, ScrollArea, Select, Separator, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Spacer, Split, Text, type IconName } from '../src/primitives'
+import { Avatar, Badge, Button, Cluster, Column, Count, Dot, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, Heading, Icon, Input, Kbd, ScrollArea, Select, Separator, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Spacer, Split, Text, ToggleGroup, ToggleGroupItem, type IconName } from '../src/primitives'
 import { ChipsInput, Disclosure, Empty, FormField, ItemGroup, ItemList, ItemRow, Prose, type ToastItem } from '../src/components'
-import { AppShell, ContentSplit, DrawerButton, NavItem, Sidebar, SidebarGroup, Toolbar, ToolbarBrand, ToolbarButton, ToolbarSearch, ToolbarSpacer, ToolbarTab, ToolbarTabs } from '../src/layout'
+import { AppShell, ContentSplit, DrawerButton, NavItem, Panel, Sidebar, SidebarGroup, ToolbarBrand, ToolbarButton, ToolbarSearch, ToolbarSpacer } from '../src/layout'
 import { AttachmentMarks, CommandsProvider, KeyHints, UNDO_COMMAND, useCommand, useInteractionUndo } from '../src/assemblies'
 import { AppBar, Host, appKeys, type AppProps } from './hosts'
 
@@ -378,7 +378,7 @@ function MailroomApp({ device, host, animated, density, look }: AppProps) {
   ) : (
     <>
       <DrawerButton onOpen={() => setMenu(true)} animated={animated} />
-      <ToolbarBrand name={APP_NAME} page={folderLabel} />
+      <ToolbarBrand name={APP_NAME} />
       <ToolbarSpacer />
       <ToolbarSearch label="Search mail" closed={one ? 'icon' : 'field'} value={text} onValueChange={(value) => { setText(value); setOpenId(null) }} open={searching} onOpenChange={setSearching} animated={animated} />
       <ToolbarButton ref={composeButton} label="New message" shortcut="N" variant={opened || draft ? 'outline' : 'default'} icon={<Icon name="plus" />} onClick={() => write('new')} disabled={draft !== null} animated={animated}>
@@ -404,26 +404,31 @@ function MailroomApp({ device, host, animated, density, look }: AppProps) {
 
   const draftsVisible = folder === 'drafts'
   const empty = draftsVisible ? shownDrafts.length === 0 : shown.length === 0
-  const list = empty ? (
+  const listSubtitle = draftsVisible
+    ? `${shownDrafts.length} saved`
+    : isInbox && !word
+      ? unread > 0 ? `${unread} unread` : `${shown.length} messages`
+      : `${shown.length} messages`
+  const listBody = empty ? (
     <Empty fill
       title={word ? 'No matching messages' : label ? `No messages labeled ${label}` : isInbox && filter === 'unread' ? 'No unread messages' : EMPTY_FOLDER[folder]}
       action={word ? <Button variant="outline" onClick={() => setText('')}>Clear search</Button> : undefined}
     />
   ) : draftsVisible ? (
-    <Column pad="sm">
-      <ItemList aria-label="Saved drafts">
+    <Column pad="lg">
+      <ItemList flush aria-label="Saved drafts">
         {shownDrafts.map((item) => (
           <ItemRow key={item.id} title={item.subject.trim() || '(No subject)'} description={item.to.length ? item.to.map(displayAddress).join(', ') : 'No recipients'} onClick={() => setDraft(item)} />
         ))}
       </ItemList>
     </Column>
   ) : isInbox && filter === 'smart' && !word ? (
-    <Column gap="md" pad="sm">
+    <Column gap="md" pad="lg">
       {SECTIONS.map((section) => {
         const messages = shown.filter((message) => message.section === section.id)
         return messages.length ? (
-          <ItemGroup key={section.id} title={section.label} icon={<Icon name={section.icon} />} count={messages.length} collapsible={section.id === 'newsletters'} defaultOpen={section.id !== 'newsletters'} animated={animated}>
-            <ItemList aria-label={section.label} animated={animated}>{messages.map(row)}</ItemList>
+          <ItemGroup key={section.id} title={section.label} icon={<Icon name={section.icon} />} count={messages.length} collapsible={section.id === 'newsletters'} defaultOpen={section.id !== 'newsletters'} flush animated={animated}>
+            <ItemList flush aria-label={section.label} animated={animated}>{messages.map(row)}</ItemList>
           </ItemGroup>
         ) : null
       })}
@@ -433,9 +438,30 @@ function MailroomApp({ device, host, animated, density, look }: AppProps) {
       {(index) => row(shown[index]!)}
     </VirtualList>
   ) : (
-    <Column pad="sm">
-      <ItemList aria-label={folderLabel} animated={animated}>{shown.map(row)}</ItemList>
+    <Column pad="lg">
+      <ItemList flush aria-label={folderLabel} animated={animated}>{shown.map(row)}</ItemList>
     </Column>
+  )
+  const list = (
+    <Panel
+      title={folderLabel}
+      subtitle={listSubtitle}
+      tools={isInbox && !word ? (
+        <ToggleGroup
+          aria-label="Show"
+          fill
+          value={filter}
+          onValueChange={(next) => { if (next) setFilter(next) }}
+          animated={animated}
+        >
+          <ToggleGroupItem value="smart">Smart</ToggleGroupItem>
+          <ToggleGroupItem value="all">All</ToggleGroupItem>
+          <ToggleGroupItem value="unread">Unread</ToggleGroupItem>
+        </ToggleGroup>
+      ) : undefined}
+    >
+      {listBody}
+    </Panel>
   )
 
   const reader = opened ? (
@@ -468,7 +494,7 @@ function MailroomApp({ device, host, animated, density, look }: AppProps) {
         <Column gap="md">
           <Separator decorative />
           {opened.file ? (
-            <ItemList aria-label="Attachments">
+            <ItemList flush aria-label="Attachments">
               <ItemRow title={opened.file.name} description="Open attachment" leading={<Icon name="file" />} onClick={() => setAttachmentOpen(true)} />
             </ItemList>
           ) : null}
@@ -508,16 +534,6 @@ function MailroomApp({ device, host, animated, density, look }: AppProps) {
         <Icon name="reply" /> Reply {!one ? <Kbd>R</Kbd> : null}
       </Button>
     </>
-  ) : undefined
-
-  const tabs = isInbox && !reading ? (
-    <Toolbar aria-label="Inbox views">
-      <ToolbarTabs aria-label="Show" value={filter} onValueChange={setFilter}>
-        <ToolbarTab value="smart">Smart inbox</ToolbarTab>
-        <ToolbarTab value="all">All mail</ToolbarTab>
-        <ToolbarTab value="unread">Unread</ToolbarTab>
-      </ToolbarTabs>
-    </Toolbar>
   ) : undefined
 
   const composeTitle = draft?.kind === 'reply' ? 'Reply' : draft?.kind === 'forward' ? 'Forward' : 'New message'
@@ -581,13 +597,13 @@ function MailroomApp({ device, host, animated, density, look }: AppProps) {
     <Host app={APP_SLUG} device={device} host={host} animated={animated} theme={THEME} look={look} density={density} address={`${APP_SLUG}.example/${folder}`} notices={notices} onDismiss={dismiss} wide>
       <AppShell
         desktop={!phone && host === 'native'}
+        frame={one ? 'line' : 'sheet'}
         contentLabel={reading && opened ? opened.subject : folderLabel}
         titleBar={
           <AppBar device={device} host={host} label={APP_NAME} overlays={<>{composer}{attachment}</>}>
             {bar}
           </AppBar>
         }
-        tabs={tabs}
         sidebar={sidebar}
         actions={actions}
         footer={one ? undefined : <>

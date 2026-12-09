@@ -10,14 +10,14 @@ Optional shadcn/ui-aligned icon pack powered by `lucide-static` `1.88.0`. Delive
 | **Entry & Export** | `import { LUCIDE_ICONS } from '@acaprino/sigrid/icons-lucide'` |
 | **Source Module** | [`src/internal/LucideIcons/index.tsx`](../../src/internal/LucideIcons/index.tsx) · [`src/icons-lucide.ts`](../../src/icons-lucide.ts) |
 | **Provenance & Licence** | Extracted verbatim from `lucide-static` `1.88.0` (ISC licence; Feather-derived icons MIT; see [`THIRD_PARTY.md`](../../THIRD_PARTY.md#icons) and [component-provenance.md](../component-provenance.md)) |
-| **Glyph Definitions** | `238` definitions covering all `239` `IconName` + `18` `ChromeGlyphName` |
+| **Glyph Definitions** | `259` definitions covering all `261` `IconName` + `18` `ChromeGlyphName` (zero cross-pack fallback) |
 | **Rendering Model** | Pure outline stroke (`fill="none"`, `stroke="currentColor"`); `3` icons (`KeyRound`, `Tag`, `Tags`) retain upstream `fill="currentColor"` pinhole circles (`r = 0.5`) |
 | **Canvas & Safe Area** | `viewBox="0 0 24 24"` · live area `2..22` (full 20×20 keyline with `2px` outer margin) |
 | **Stroke Weight** | Upstream native `2px` (`strokeWidth={2}` fallback); normalized to `--font-icon-stroke` (`1.5px` default) with `non-scaling-stroke` inside Sigrid `theme.css` |
 | **Cap & Join** | `strokeLinecap="round"`, `strokeLinejoin="round"` |
 | **DOM Markers** | `data-glyph=""` (standard) · `data-glyph="emphasis"` (`EmphasizedCheck`, `strokeWidth={2.5}`) |
 | **Factory Helper** | `svgGlyph(name, nodes, weight?)` from [`src/internal/glyph.tsx`](../../src/internal/glyph.tsx) |
-| **Built Bundle Size** | `36.4 KB` (`dist/icons-lucide.js`) |
+| **Built Bundle Size** | `63.8 KB` (`dist/icons-lucide.js`) |
 | **Recommended `iconStroke`** | `1.5` (calm Sigrid default) or `1.75`–`2` (closer to stock shadcn/ui weight) |
 
 ## 2. Visual DNA & Graphic Principles
@@ -26,14 +26,14 @@ Optional shadcn/ui-aligned icon pack powered by `lucide-static` `1.88.0`. Delive
 
 1. **Strict `2px` Padding & Full `20×20` Presence:** Lucide pushes silhouettes cleanly to `2..22`, giving strong optical presence at `16px` without excessive whitespace around the icon.
 2. **Consistent `2px` Corner Radii:** Rectangular containers (`folder`, `calendar`, `mail`, `terminal`) standardize on exact `rx="2"` / `a2 2` circular arcs (`1px` on small interior features), producing clean geometric predictability.
-3. **Minimal Primitive Economy:** Every glyph is distilled into the fewest possible geometric SVG primitives (`path`, `circle`, `rect`, `line`, `polyline`, `polygon`), keeping paths short and bundle size tiny (`36.4 KB`).
+3. **Minimal Primitive Economy:** Every glyph is distilled into the fewest possible geometric SVG primitives (`path`, `circle`, `rect`, `line`, `polyline`, `polygon`), keeping paths short and bundle size compact (`63.8 KB` for all `261` icons).
 4. **Pure Circular Curves & Orthogonal Grids:** Built on integer/half-integer pixel coordinates with circular `a` arcs rather than organic freehand Bezier curves, keeping strokes crisp at `16px` and `24px`.
 5. **Uniform Line-Weight Readability:** Zero heavy filled masses; tiny `r = 0.5` solid pinhole dots appear only where Lucide upstream explicitly uses them (`KeyRound`, `Tag`, `Tags`).
 
 ## 3. Distinctive Signatures
 
-- **Explicit circular `a2 2` corners:** Unlike `Neo-Tokyo` (soft quadratic bends) or `Hugeicons` (continuous cubic superellipses), Lucide uses crisp straight edges meeting exact `r = 2` quarter-circle arcs.
-- **Full-frame `House`, `Folder`, `Funnel` silhouettes:** Objects span `x: 2..22` or `3..21`, `y: 3..21`, reading slightly larger than `Neo-Tokyo` at identical CSS sizes.
+- **Explicit circular `a2 2` corners:** Unlike `Dreamdiver` (editorial curves + `butt` caps) or `Hugeicons` (continuous cubic superellipses), Lucide uses crisp straight edges meeting exact `r = 2` quarter-circle arcs.
+- **Full-frame `House`, `Folder`, `Funnel` silhouettes:** Objects span `x: 2..22` or `3..21`, `y: 3..21`, matching Sigrid's `2..22` optical keyline.
 - **Clean `Funnel` / `FunnelX` state pair:** Both share the exact left/bottom funnel contour while `FunnelX` clips the top-right lip cleanly behind a crisp `5×5` `X`.
 - **Single-stroke crisp `Check` (`M20 6 9 17l-5-5`):** Sharp 90° diagonal bend softened solely by `strokeLinejoin="round"`; `EmphasizedCheck` shares `CHECK_NODES` at `strokeWidth={2.5}`.
 
@@ -53,7 +53,7 @@ Optional shadcn/ui-aligned icon pack powered by `lucide-static` `1.88.0`. Delive
 4. **Factory Call:**
    - Standard icon: `svgGlyph('LucidePascalName', nodes)`
    - Emphasized check: `svgGlyph('LucideEmphasizedCheck', CHECK_NODES, 'emphasis')`
-5. **Fallback If Truly Missing Upstream:** If a new Sigrid semantic concept has no direct Lucide equivalent, compose it strictly from existing Lucide sub-primitives on the `2..22` grid with `r = 2` corners, `≥ 2.0` unit stroke gaps, and document the adaptation in [`docs/component-provenance.md`](../component-provenance.md).
+5. **No Cross-Pack Fallback (Axiom):** Never import or fall back to `DREAMDIVER_ICONS` or another pack. If a new Sigrid semantic concept has no literal Lucide icon, pick the **semantically or graphically closest verbatim glyph from pinned `lucide-static` `1.88.0`** (e.g., `bread` → `croissant`, `queue` → `list-end`) and record the mapping in [`docs/component-provenance.md`](../component-provenance.md).
 
 ## 5. Gold-Standard Reference Glyphs (From Source)
 

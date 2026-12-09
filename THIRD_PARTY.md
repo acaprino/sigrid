@@ -22,9 +22,9 @@ app's own package, with its own `THIRD_PARTY.md`) are not listed here.
 
 ## Kokonut UI design reference
 
-Sigrid’s `WidgetGrid` draws on the arrangement and size-dependent content of Kokonut UI’s [Widget Grid (CD-05)](https://kokonutui.com/docs/cards/bento-grid). Sigrid implements the cards and interactions with its own controls and dnd-kit. See the [component provenance register](docs/component-provenance.md#component-inspiration-recorded-in-design-decisions).
+Sigrid’s `WidgetGrid` adapts Kokonut UI’s [Widget Grid 3.0.0 (CD-05)](https://kokonutui.com/docs/cards/bento-grid) ([registry source](https://kokonutui.com/r/bento-grid.json)) by Dorian Baffier: the 120 Hz spring physics engine (`GridEngine`), 3D lift and velocity-driven tilt, distance-staggered FLIP reflow, long-press lift, live 2-to-6 column corner resize, cutting-mat slot dots, spotlight dimming, size cross-fade and keyboard navigation. Sigrid supplies its theme tokens, icons, focus rings, RTL gestures, motion preferences and localized words. See the [component provenance register](docs/component-provenance.md#component-inspiration-recorded-in-design-decisions).
 
-The [Avatar Picker 2.0.0 registry source](https://kokonutui.com/r/avatar-picker.json) by Dorian Baffier supplies the seeded SVG portraits, morphing and coin gestures in Sigrid’s avatar picker. Sigrid adapts the controls, motion preferences and text. The upstream licence follows.
+The [Avatar Picker 2.0.0 registry source](https://kokonutui.com/r/avatar-picker.json) by Dorian Baffier supplies the seeded SVG portraits, morphing and coin gestures in Sigrid’s avatar picker. The [Action Search Bar 2.0.0 registry source](https://kokonutui.com/r/action-search-bar.json) supplies the fuzzy subsequence scoring, nested command pages, recent section, in-row async confirmation and keyboard hints footer adapted into Sigrid’s `CommandPalette`. The [Now Playing 2.0.0 (`liquid-glass-card`) registry source](https://kokonutui.com/r/liquid-glass-card.json) supplies the spinning scrubbable vinyl physics, geometric label art, pivoting tonearm, value-noise level bars, odometer time roll and rubber-band scrubber adapted into Sigrid’s `TurntablePlayer`. The [AI Voice 2.1.0 (`ai-voice`) registry source](https://kokonutui.com/r/ai-voice.json) supplies the stationary morphing capture button, scrolling live waveform, voice-reactive halo, condensed review waveform with playhead sweep, and discard/send flow adapted into Sigrid’s `VoiceRecorder`. Sigrid adapts the controls, native audio recording and playback, interactive seeking, responsive mobile layout, tokens, motion preferences and text. The upstream licence follows.
 
 ```text
 MIT License
@@ -287,12 +287,12 @@ NOTE: Usage of the fonts and icons referenced in Fluent UI React is subject to t
 
 ## Icons
 
-Sigrid's four original icon packs (`NEOTOKYO_ICONS` built-in default, `DREAMDIVER_ICONS`, `SECTION9_ICONS`, `XIOX_ICONS`)
+Sigrid's three original icon packs (`DREAMDIVER_ICONS` built-in default, `NEOTOKYO_ICONS`, `XIOX_ICONS`)
 are original Sigrid artwork with no third-party assets or licences. The five optional shadcn-aligned packs extract
 selected geometries from their pinned upstream packages with zero runtime dependency:
 
 The optional Lucide icon pack (`@acaprino/sigrid/icons-lucide`, [`src/internal/LucideIcons/index.tsx`](src/internal/LucideIcons/index.tsx))
-extracts 238 24px outline SVG geometries verbatim from **Lucide Icons**
+extracts 259 24px outline SVG geometries verbatim from **Lucide Icons**
 ([`lucide-static` 1.88.0](https://www.npmjs.com/package/lucide-static/v/1.88.0),
 [upstream repository](https://github.com/lucide-icons/lucide)) with zero runtime dependency. It is rendered with
 Sigrid's shared theme stroke when an app mounts `<IconProvider pack={LUCIDE_ICONS}>`.
@@ -339,7 +339,7 @@ OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
 The optional Tabler icon pack (`@acaprino/sigrid/icons-tabler`, [`src/internal/TablerIcons/index.tsx`](src/internal/TablerIcons/index.tsx))
-extracts 239 24px outline SVG geometries verbatim from **Tabler Icons**
+extracts 260 24px outline SVG geometries verbatim from **Tabler Icons**
 ([`@tabler/icons` 3.55.0](https://www.npmjs.com/package/@tabler/icons/v/3.55.0),
 [upstream repository](https://github.com/tabler/tabler-icons)) with zero runtime dependency.
 
@@ -369,7 +369,7 @@ OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
 The optional Phosphor icon pack (`@acaprino/sigrid/icons-phosphor`, [`src/internal/PhosphorIcons/index.tsx`](src/internal/PhosphorIcons/index.tsx))
-extracts 238 regular/bold contour geometries verbatim from **Phosphor Icons**
+extracts 259 regular/bold contour geometries verbatim from **Phosphor Icons**
 ([`@phosphor-icons/core` 2.1.1](https://www.npmjs.com/package/@phosphor-icons/core/v/2.1.1),
 [upstream repository](https://github.com/phosphor-icons/core)) with zero runtime dependency.
 
@@ -399,7 +399,7 @@ OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
 The optional Hugeicons pack (`@acaprino/sigrid/icons-hugeicons`, [`src/internal/HugeiconsIcons/index.tsx`](src/internal/HugeiconsIcons/index.tsx))
-extracts 239 24px outline SVG geometries verbatim from **Hugeicons Free**
+extracts 260 24px outline SVG geometries verbatim from **Hugeicons Free**
 ([`@hugeicons/core-free-icons` 4.4.0](https://www.npmjs.com/package/@hugeicons/core-free-icons/v/4.4.0),
 [upstream repository](https://github.com/hugeicons/hugeicons-react)) with zero runtime dependency.
 
@@ -429,7 +429,7 @@ OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
 The optional Remix Icon pack (`@acaprino/sigrid/icons-remix`, [`src/internal/RemixIcons/index.tsx`](src/internal/RemixIcons/index.tsx))
-extracts 238 24px line contour geometries verbatim from **Remix Icon**
+extracts 256 24px line contour geometries verbatim from **Remix Icon**
 ([`remixicon` 4.9.1](https://www.npmjs.com/package/remixicon/v/4.9.1),
 [upstream repository](https://github.com/Remix-Design/RemixIcon)) with zero runtime dependency. This project uses
 icons from Remix Icon (https://remixicon.com), licensed under the **Remix Icon License v1.0** (Copyright (c)
@@ -588,8 +588,9 @@ licence is the one in the package's own folder in `node_modules`.
 
 - **Motion**: `motion` 14.6.0 (**MIT**, Copyright (c) 2024 Motion B.V., https://github.com/motiondivision/motion),
   with `framer-motion`, `motion-dom` and `motion-utils` 14.6.0 (**MIT**, Copyright (c) 2018 Framer B.V.) that it
-  depends on. Only `src/internal/motion-impl.tsx` imports it, and the build keeps it in a chunk of its own, loaded only
-  when an app turns motion on (`animated` or `MotionProvider`).
+  depends on. The core levels load it only through `src/internal/motion-impl.tsx` in a separate chunk when an app turns
+  motion on (`animated` or `MotionProvider`); optional subpath entries `./avatar-picker` and `./reorder` (`WidgetGrid`)
+  import `motion/react` on demand when used.
 - **Material Color Utilities**: `@material/material-color-utilities` 0.4.0 (**Apache-2.0**, Google,
   https://github.com/material-foundation/material-color-utilities). The tonal palette (HCT) that `src/palette.ts`
   builds from an accent.
@@ -615,6 +616,33 @@ copyright and the licence below are the ones written in the files' own name tabl
 - **Inter** 4.001 (**SIL Open Font License 1.1**, Copyright 2016 The Inter Project Authors, https://github.com/rsms/inter):
   `inter-0.woff2` to `inter-6.woff2`, at the same three weights. The fallback in every stack, for the glyphs outside
   Latin.
+- **Lexend** (**SIL Open Font License 1.1**, Copyright 2019 The Lexend Project Authors, https://github.com/googlefonts/lexend):
+  Latin and extended Latin variable WOFF2 files (normal, weights 400–600) from
+  [`@fontsource-variable/lexend` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/lexend/v/5.3.1). Available through `applyFont(el, 'lexend')` and the `focus` ambient.
+- **Atkinson Hyperlegible Next** (**SIL Open Font License 1.1**, Copyright 2020–2024 The Atkinson Hyperlegible Next Project Authors, https://github.com/googlefonts/atkinson-hyperlegible-next):
+  Latin and extended Latin variable WOFF2 files (normal and italic, weights 400–600) from
+  [`@fontsource-variable/atkinson-hyperlegible-next` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/atkinson-hyperlegible-next/v/5.3.1). Available through `applyFont(el, 'atkinson')` and the `editorial` ambient.
+- **Nunito** (**SIL Open Font License 1.1**, Copyright 2014 The Nunito Project Authors, https://github.com/googlefonts/nunito):
+  Latin and extended Latin variable WOFF2 files (normal and italic, weights 400–600) from
+  [`@fontsource-variable/nunito` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/nunito/v/5.3.1). Available through `applyFont(el, 'nunito')` and the `warm` ambient.
+- **Source Serif 4** (**SIL Open Font License 1.1**, Copyright Adobe / Google Fonts, https://github.com/adobe-fonts/source-serif):
+  Latin and extended Latin variable WOFF2 files (normal and italic, weights 400–600) from
+  [`@fontsource-variable/source-serif-4` 5.3.2](https://www.npmjs.com/package/@fontsource-variable/source-serif-4/v/5.3.2). Available through `applyFont(el, 'serif')`, `applyHeadingFont(el, 'serif')` and the `editorial` ambient.
+- **Exo 2** (**SIL Open Font License 1.1**, Copyright 2013 The Exo 2 Project Authors, https://github.com/googlefonts/Exo-2.0):
+  Latin and extended Latin variable WOFF2 files (normal and italic, weights 400–600) from
+  [`@fontsource-variable/exo-2` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/exo-2/v/5.3.1). Available through `applyFont(el, 'exo')` and the `neotokyo` ambient.
+- **Chakra Petch** (**SIL Open Font License 1.1**, Copyright 2018 The Chakra Petch Project Authors, https://github.com/m4rc1e/Chakra-Petch):
+  Latin and extended Latin static WOFF2 files (normal and italic, weights 400, 500 and 600) from
+  [`@fontsource/chakra-petch` 5.3.1](https://www.npmjs.com/package/@fontsource/chakra-petch/v/5.3.1). Available through `applyFont(el, 'chakra')`, `applyHeadingFont(el, 'chakra')` and the `neotokyo` ambient.
+- **JetBrains Mono** (**SIL Open Font License 1.1**, Copyright 2020 The JetBrains Mono Project Authors, https://github.com/JetBrains/JetBrainsMono):
+  Latin and extended Latin variable WOFF2 files (normal, weights 400–600) from
+  [`@fontsource-variable/jetbrains-mono` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/jetbrains-mono/v/5.3.1). Available through `applyFont(el, 'mono')`, `applyNumericFont(el, 'mono')` and the `neotokyo` / `desk` ambients.
+- **Figtree** (**SIL Open Font License 1.1**, Copyright 2022 The Figtree Project Authors, https://github.com/erikdkennedy/figtree):
+  Latin and extended Latin variable WOFF2 files (normal and italic, weights 400–600) from
+  [`@fontsource-variable/figtree` 5.2.10](https://www.npmjs.com/package/@fontsource-variable/figtree/v/5.2.10). Available through `applyFont(el, 'figtree')` and the `kinetic` ambient.
+- **Archivo** (**SIL Open Font License 1.1**, Copyright 2020 The Archivo Project Authors, https://github.com/Omnibus-Type/Archivo):
+  Latin and extended Latin variable weight+width WOFF2 files (normal, weights 400–600, stretch 62%–125%) from
+  [`@fontsource-variable/archivo` 5.3.0](https://www.npmjs.com/package/@fontsource-variable/archivo/v/5.3.0). Available through `applyFont(el, 'archivo')`, `applyHeadingFont(el, 'archivo', 600, '108%')` and `applyNumericFont(el, 'archivo', { stretch: '108%' })`.
 
 ## charles-design-laws
 

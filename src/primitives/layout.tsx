@@ -87,14 +87,21 @@ export type ColumnProps = LayoutAttributes & {
    * parts need: the region scrolls, and the canvas covers nothing that follows. Absent: as tall as its parts.
    */
   fill?: boolean | undefined
+  /**
+   * Override text selection inside this column (`data-selectable`): `true` enables selecting and copying even inside a
+   * desktop or native `AppShell`, `false` disables selection even on the web or inside a selectable container, and
+   * omitted inherits from the surrounding region.
+   */
+  selectable?: boolean | undefined
   children?: React.ReactNode
 }
 
 /** A pile of parts, one under the other. */
-function Column({ gap = "sm", pad, align = "stretch", as = "div", width, fill = false, children, ...props }: ColumnProps) {
+function Column({ gap = "sm", pad, align = "stretch", as = "div", width, fill = false, selectable, children, ...props }: ColumnProps) {
   const Tag = as
+  const selectableAttr = selectable === false ? "false" : selectable ? "" : undefined
   return (
-    <Tag role={listRole(as)} {...own(props)} data-slot="column" data-fill={fill || undefined} className={cn("flex min-w-0 flex-col", GAP[gap], pad && PAD[pad], ALIGN[align], width && WIDTH[width], fill && [FILL, HOLDS_CANVAS, FIELDS_KEEP])}>
+    <Tag role={listRole(as)} {...own(props)} data-slot="column" data-fill={fill || undefined} {...(selectableAttr !== undefined && { "data-selectable": selectableAttr })} className={cn("flex min-w-0 flex-col", GAP[gap], pad && PAD[pad], ALIGN[align], width && WIDTH[width], fill && [FILL, HOLDS_CANVAS, FIELDS_KEEP])}>
       {children}
     </Tag>
   )
@@ -376,10 +383,21 @@ export type TextProps = LayoutAttributes & {
   truncate?: boolean | undefined
   /**
    * A path, an id, a command: the monospace face at 13px (DESIGN.md `code-sm`), and it can be selected and copied
-   * wherever it is (in the chrome of a desktop frame too). A long one breaks anywhere instead of widening its place,
+   * wherever it is (in a desktop or native frame too). A long one breaks anywhere instead of widening its place,
    * unless it is cut (`truncate`) or keeps its breaks (`pre`).
    */
   mono?: boolean | undefined
+  /**
+   * A figure, metric, count, macro, pace or price: renders with `font-numeric` (`--font-numeric` falling back to
+   * `--font-sans`, with `tabular-nums` and optional width stretch set by `applyNumericFont`).
+   */
+  numeric?: boolean | undefined
+  /**
+   * Override text selection (`data-selectable`): `true` enables selecting and copying even inside a desktop or native
+   * `AppShell`, `false` disables selection even on the web or inside a selectable container, and omitted inherits from
+   * the surrounding region (defaulting to `true` when `mono` is set).
+   */
+  selectable?: boolean | undefined
   /**
    * A status in its colour: `success`, `warning`, `danger` (the destructive red) or `info`, the tones of a `Badge`.
    * Always with its word: the text says the status, the colour only repeats it (an `Icon` in it takes the colour, the
@@ -400,9 +418,10 @@ const TONE_ROW = "[:is([aria-current=true],[data-current],[data-slot=table-row]:
 const TRUNCATE = "block max-w-full min-w-0 truncate"
 
 /** A line of text at the weight it carries: the text around it, muted, a caption or a kicker. */
-function Text({ variant = "body", as = "span", pre = false, truncate = false, mono = false, tone, srOnly = false, children, ...props }: TextProps) {
+function Text({ variant = "body", as = "span", pre = false, truncate = false, mono = false, numeric = false, selectable, tone, srOnly = false, children, ...props }: TextProps) {
   const Tag = as
   const rest = own(props)
+  const selectableAttr = selectable === false ? "false" : (selectable ?? mono) ? "" : undefined
   const whole = truncate && (typeof children === "string" || typeof children === "number") ? String(children) : undefined
   return (
     <Tag
@@ -411,11 +430,12 @@ function Text({ variant = "body", as = "span", pre = false, truncate = false, mo
       data-slot="text"
       data-variant={variant}
       data-tone={tone}
-      {...(mono && { "data-selectable": "" })}
+      {...(selectableAttr !== undefined && { "data-selectable": selectableAttr })}
       className={
         cn(
           // Before the variant: a caption or a kicker in the monospace face keeps its own size.
           mono && "font-mono text-xs",
+          !mono && numeric && "font-numeric",
           TEXT[variant],
           tone && [TONE[tone], TONE_ROW],
           pre && "break-words whitespace-pre-wrap",

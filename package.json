@@ -98,10 +98,6 @@
       "types": "./dist/icons-neotokyo.d.ts",
       "import": "./dist/icons-neotokyo.js"
     },
-    "./icons-section9": {
-      "types": "./dist/icons-section9.d.ts",
-      "import": "./dist/icons-section9.js"
-    },
     "./icons-xiox": {
       "types": "./dist/icons-xiox.d.ts",
       "import": "./dist/icons-xiox.js"

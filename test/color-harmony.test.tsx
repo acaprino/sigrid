@@ -7,6 +7,7 @@ import {
   DEFAULT_COLOR_HARMONY,
   DEFAULT_TONE_INTENSITY,
   TONE_PRESETS,
+  ambientTheme,
   applyTheme,
   colorTheme,
   copyTheme,
@@ -17,11 +18,12 @@ import {
   spotOf,
   themeVariables,
   tokensFor,
+  tonePresetOf,
   type ColorHarmony,
   type SidebarKind,
   type ThemeTone,
 } from '../src'
-import { ColorMatch } from '../src/assemblies'
+import { ColorMatch, ThemeGallery } from '../src/assemblies'
 import { chartSeriesColors, chartSeriesStyle, heatmapColors } from '../src/chart'
 import { ColorPicker, Select, type SelectOption } from '../src/primitives'
 import { root } from './helpers'
@@ -244,6 +246,16 @@ test('vividness tones (calm, balanced, vivid) scale spot chroma without changing
   expect(vivid.C).toBeGreaterThan(calm.C)
   expect(byPreset.calm).not.toBe(byPreset.balanced)
   expect(byPreset.balanced).not.toBe(byPreset.vivid)
+
+  // Calm uses `soft` (0.70) while keeping legacy `faded` mapped to `calm`, avoids chalky L-lift in light, and keeps Focus dark chromatic
+  expect(presetTone('calm')).toEqual({ intensity: 'soft', light: 'theme' })
+  expect(tonePresetOf({ intensity: 'faded', light: 'theme' })).toBe('calm')
+  const calmPrimary = fromHex(tokensFor(theme, 'light', presetTone('calm')).colors['primary']!)
+  const balancedPrimary = fromHex(tokensFor(theme, 'light', presetTone('balanced')).colors['primary']!)
+  expect(calmPrimary.C).toBeLessThan(balancedPrimary.C)
+  expect(calmPrimary.L).toBeLessThanOrEqual(balancedPrimary.L + 0.02)
+  const focusDarkCalm = fromHex(tokensFor(ambientTheme({ ambient: 'focus' }), 'dark', presetTone('calm')).colors['primary']!)
+  expect(focusDarkCalm.C).toBeGreaterThan(0.04)
 })
 
 test('ColorMatch lets a user switch harmony, spot, sidebar, surface tint and vividness tone with accessible radiogroups', async () => {
@@ -454,6 +466,26 @@ test('ColorPicker supports popover swatch picking, hex editing, inline rendering
   expect(scope.style.getPropertyValue('--radius-lg')).toBe('20px')
   expect(scope.style.getPropertyValue('--radius-button')).toBe('9999px')
   expect(scope.style.getPropertyValue('--radius-chip')).toBe('9999px')
+
+  // colorTheme accepts material ('glass' default vs 'solid'), and ThemeGallery previews harmony & glass live
+  const glassTheme = colorTheme({ id: 'redline', label: 'Redline', color: '#e61e32', sidebar: 'scura', harmony: 'complementary' })
+  const solidTheme = colorTheme({ id: 'solid', label: 'Solid', color: '#e61e32', material: 'solid' })
+  expect(tokensFor(glassTheme, 'light').attributes['data-material']).toBe('glass')
+  expect(tokensFor(solidTheme, 'light').attributes['data-material']).toBeUndefined()
+
+  const { container, rerender } = render(
+    <ThemeGallery themes={[glassTheme]} scheme="light" harmony="tetradic" material="glass" label="Curated" selected={glassTheme.id} onTheme={() => {}} />,
+  )
+  const tile = screen.getByRole('radio', { name: 'Redline' })
+  const styled = tile.firstElementChild as HTMLElement
+  expect(styled.style.getPropertyValue('--glass-ground')).toMatch(/^#[0-9a-f]{8}$/i)
+  expect(container.querySelectorAll('.bg-harmony-4')).toHaveLength(1)
+
+  rerender(
+    <ThemeGallery themes={[glassTheme]} scheme="light" harmony="monochromatic" material="solid" label="Curated" selected={glassTheme.id} onTheme={() => {}} />,
+  )
+  expect(styled.style.getPropertyValue('--glass-ground')).toBe('')
+  expect(container.querySelectorAll('.bg-harmony-4')).toHaveLength(0)
 })
 
 // The CLI reads dist/, which the tests run without (CI builds after testing): what it can do without dist is refuse an

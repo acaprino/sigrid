@@ -64,6 +64,14 @@ export type ItemListProps = {
    * sidebar or a card, whose edge the fill must not cross.
    */
   flush?: boolean | undefined
+  /**
+   * A hairline between one row and the next: for rows of more than one line (a title over its facts, a control under
+   * them), where the gap between two rows is no wider than the gaps inside one and the eye cannot tell where a row
+   * ends. The line is as wide as the rows (to the fill's edge in a `flush` list) and is the list's only mark: no line
+   * before the first row or after the last, none in a list under a row (`below`) unless that list asks for it too.
+   * Absent: the rows are 2px apart with no line, as a list of one-line rows needs.
+   */
+  divided?: boolean | undefined
   className?: string | undefined
   children?: React.ReactNode
 }
@@ -282,7 +290,7 @@ class ItemListRows extends React.Component<ItemListRowsProps, never, Map<string,
   }
 }
 
-function ItemList({ animated, exitHoldMs = DEFAULT_EXIT_HOLD_MS, flush = false, className, children, ...props }: ItemListProps) {
+function ItemList({ animated, exitHoldMs = DEFAULT_EXIT_HOLD_MS, flush = false, divided = false, className, children, ...props }: ItemListProps) {
   // The same answer `HoverFollow` gets: the rows give up their own hover fill only while it draws the shared one.
   const followed = useMotion(animated) !== null
   const allowed = useMotionAllowed(animated)
@@ -394,8 +402,10 @@ function ItemList({ animated, exitHoldMs = DEFAULT_EXIT_HOLD_MS, flush = false, 
     })
   })
 
+  // The line of a divided list is the stylesheet's (`theme.css`, `[data-divided]`): it is for the rows alone, and the
+  // background that follows the pointer is a list item too.
   return (
-    <ul ref={setList} role="list" data-slot="item-list" data-entering={(allowed && shown) || undefined} {...props} data-flush={flush || undefined} className={cn("flex flex-col gap-0.5", flush && "-mx-3", className)}>
+    <ul ref={setList} role="list" data-slot="item-list" data-entering={(allowed && shown) || undefined} {...props} data-flush={flush || undefined} data-divided={divided || undefined} className={cn("flex flex-col", !divided && "gap-0.5", flush && "-mx-3", className)}>
       <ExitDirectionContext.Provider value={exitDirection}>
         <FollowedContext.Provider value={followed}>
           <ItemListRows list={list} entries={keyed === null ? null : nextEntries} exitHoldMs={exitHoldMs} finishExit={finishExit}>
@@ -429,6 +439,25 @@ export type ItemFact = {
   onClick?: (() => void) | undefined
   /** The name of that control for screen readers («Filter by @home»), when its words alone do not say what it does. */
   label?: string | undefined
+}
+
+/**
+ * The second line of a row as a ledger: the same things at the same places on every row of the list, so the eye
+ * runs down a column instead of reading each line (a day and a project, an amount and an account, a time and a room).
+ * One line, never wrapped: what does not fit is cut with an ellipsis.
+ */
+export type ItemLedger = {
+  /**
+   * The first column, 72px wide on every row, in tabular figures: a day, a time, an amount. Without one the column
+   * stays, with a dash, so `text` starts at the same place on every row.
+   */
+  start?: React.ReactNode
+  /** The second column, which takes the room left and is cut where it ends: where the thing belongs (a project). */
+  text?: React.ReactNode
+  /** A colour the person gave to `text` (a project's), one of the palette's: an 8px dot before it (R10). */
+  color?: string | undefined
+  /** One small mark at the end of the line, only read: an icon that says a state of the thing (it repeats). */
+  end?: React.ReactNode
 }
 
 /** One action revealed by swiping a list row horizontally. */
@@ -471,6 +500,12 @@ export type ItemRowProps = {
   wrapTitle?: boolean | undefined
   /** A second line under the title: who, where, the first words. */
   description?: React.ReactNode
+  /**
+   * The second line as a ledger (`ItemLedger`): a first column of fixed width, then what takes the room, then one
+   * mark at the end. For a list read down its columns, where every row is the same height: use it in place of
+   * `facts`, which wrap and give each row its own shape.
+   */
+  ledger?: ItemLedger | undefined
   /** Short facts under the title (and under `description`), 8px apart, wrapping to a new line rather than cut. */
   facts?: readonly ItemFact[] | undefined
   /** Before the title: an avatar, an icon. Not a control: the row is itself a button or a link. */
@@ -779,7 +814,7 @@ function carry(event: React.DragEvent<HTMLElement>, drag: ItemRowDrag): void {
   setTimeout(() => badge.remove(), 0)
 }
 
-function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, end, control, controlSide = "start", actions, below, current: chosen = false, done = false, unread, plain = false, swipe, drag, href, onClick, disabled, className, ...rest }: ItemRowProps) {
+function ItemRow({ title, wrapTitle = false, description, ledger, facts, leading, meta, end, control, controlSide = "start", actions, below, current: chosen = false, done = false, unread, plain = false, swipe, drag, href, onClick, disabled, className, ...rest }: ItemRowProps) {
   const data = dataOf(rest)
   // The facts that are controls leave the row's button: a button holds no button.
   const read = plain ? facts : facts?.filter((fact) => !fact.onClick)
@@ -813,6 +848,22 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
             {description}
           </span>
         ) : null}
+        {ledger ? (
+          <span data-slot="item-row-ledger" className={cn("flex min-w-0 items-center text-xs", quiet)}>
+            <span data-slot="item-row-ledger-start" className="w-18 shrink-0 truncate pe-2 tabular-nums">
+              {ledger.start ?? <span aria-hidden="true">—</span>}
+            </span>
+            <span data-slot="item-row-ledger-text" className="flex min-w-0 flex-1 items-center gap-1.5">
+              {ledger.color ? <Dot color={ledger.color} /> : null}
+              <span className="truncate">{ledger.text}</span>
+            </span>
+            {ledger.end ? (
+              <span data-slot="item-row-ledger-end" className="ms-2 flex shrink-0 items-center [&_svg:not([class*='size-'])]:size-3.5">
+                {ledger.end}
+              </span>
+            ) : null}
+          </span>
+        ) : null}
         {read && read.length > 0 ? (
           <span data-slot="item-row-facts" className={cn("flex min-w-0 flex-wrap items-center gap-x-2 text-xs", quiet)}>
             {read.map((fact, at) => (
@@ -822,7 +873,7 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
                 data-slot="item-row-fact"
                 className={cn(
                   "inline-flex min-w-0 items-center gap-1",
-                  fact.numeric && "tabular-nums",
+                  fact.numeric && "font-numeric",
                   fact.tone === "strong" && "font-medium",
                   fact.tone === "accent" && !current && "font-semibold text-spot-ink",
                 )}
@@ -835,7 +886,7 @@ function ItemRow({ title, wrapTitle = false, description, facts, leading, meta, 
         ) : null}
       </span>
       {meta ? (
-        <span data-slot="item-row-meta" className={cn("shrink-0 text-2xs tabular-nums", quiet)}>
+        <span data-slot="item-row-meta" className={cn("shrink-0 text-2xs font-numeric", quiet)}>
           {meta}
         </span>
       ) : null}
@@ -1006,6 +1057,19 @@ export type ItemGroupProps = Omit<React.HTMLAttributes<HTMLElement>, "className"
   title: string
   /** The level of its heading: 2 (the default) for a group of the page, 3 for a group inside a part. */
   level?: 2 | 3 | 4 | undefined
+  /**
+   * The heading stays at the top of what scrolls while the rows of its group pass under it, and the heading of the
+   * next group pushes it away: in a long list the reader always sees which group the rows in sight belong to. It
+   * stands on the page's own fill, so the rows do not show through. For a list set in the page, whose scrolling is
+   * the page's; not in a card or a sidebar, whose fill is another.
+   */
+  sticky?: boolean | undefined
+  /**
+   * The heading reads as a title (18px, in the ink), with the count quiet at the end of its line, and not as the small
+   * label of a sidebar's group: for the groups of a list that is the page itself, where the heading is what the eye
+   * steers by while the rows scroll. Without an icon it keeps no slot for one, so the title starts where the rows do.
+   */
+  prominent?: boolean | undefined
   /** Before the name: the colour the person gave to it (a `Dot`) or an icon. Without one the slot stays, empty, so the names line up. */
   icon?: React.ReactNode
   /** How many things it holds, beside the name (a `Count`); nothing is drawn without it. */
@@ -1021,6 +1085,12 @@ export type ItemGroupProps = Omit<React.HTMLAttributes<HTMLElement>, "className"
   onOpenChange?: ((open: boolean) => void) | undefined
   /** The arrow turns and the rows glide when the reader folds or unfolds the group. Absent: as `MotionProvider` says. */
   animated?: boolean | undefined
+  /**
+   * The group's icon and title start on the line of what is around the group (matching `ItemList flush`), and when
+   * `collapsible` the hover/focus fill of its heading reaches 12px past that line at each side. Absent: the heading is
+   * inset 12px inside the group, as in a sidebar or a card.
+   */
+  flush?: boolean | undefined
   /** The rows of the group: an `ItemList`. Not drawn while the group is folded. */
   children?: React.ReactNode
 }
@@ -1032,7 +1102,7 @@ export type ItemGroupProps = Omit<React.HTMLAttributes<HTMLElement>, "className"
  * unfolds the rows (a button with `aria-expanded` that names them), and the arrow turns where motion is on. The
  * attributes and handlers the app gives (a `data-*`, the handlers of a drop) go on the group's own element.
  */
-function ItemGroup({ title, level = 2, icon, count, actions, collapsible = false, defaultOpen = true, open: held, onOpenChange, animated, children, ...rest }: ItemGroupProps) {
+function ItemGroup({ title, level = 2, icon, count, actions, sticky = false, prominent = false, collapsible = false, defaultOpen = true, open: held, onOpenChange, animated, flush = false, children, ...rest }: ItemGroupProps) {
   const motion = useMotion(animated)
   const [own, setOwn] = React.useState(defaultOpen)
   const shown = !collapsible || (held ?? own)
@@ -1048,19 +1118,21 @@ function ItemGroup({ title, level = 2, icon, count, actions, collapsible = false
   const arrow = <Icon name="chevron" className="size-3.5" />
   const name = (
     <>
-      <span aria-hidden="true" data-slot="item-group-icon" className="inline-flex size-4 shrink-0 items-center justify-center">
-        {icon}
-      </span>
+      {prominent && (icon === undefined || icon === null || icon === false) ? null : (
+        <span aria-hidden="true" data-slot="item-group-icon" className="inline-flex size-4 shrink-0 items-center justify-center">
+          {icon}
+        </span>
+      )}
       <span className="min-w-0 truncate">{title}</span>
-      {count === undefined ? null : <Count value={count} />}
+      {count === undefined ? null : prominent ? <span data-slot="item-group-count" className="ms-auto ps-2 text-xs font-normal text-ink-mute tabular-nums">{count}</span> : <Count value={count} />}
     </>
   )
   return (
-    <section {...rest} aria-labelledby={headingId} data-slot="item-group" data-open={shown ? "" : undefined} className="flex min-w-0 flex-col gap-0.5">
-      <div data-slot="item-group-heading" className="flex min-h-(--control-xs) items-center gap-1 text-ink-mute pointer-coarse:min-h-11">
-        <Heading id={headingId} className={cn("flex min-w-0 flex-1", GROUP_LABEL)}>
+    <section {...rest} aria-labelledby={headingId} data-slot="item-group" data-open={shown ? "" : undefined} data-flush={flush || undefined} className="flex min-w-0 flex-col gap-0.5">
+      <div data-slot="item-group-heading" data-sticky={sticky || undefined} data-prominent={prominent || undefined} className={cn("flex min-h-(--control-xs) items-center gap-1 text-ink-mute pointer-coarse:min-h-11", sticky && "sticky top-0 z-10 bg-paper")}>
+        <Heading id={headingId} className={cn("flex min-w-0 flex-1", prominent ? "text-lg font-heading text-ink" : GROUP_LABEL)}>
           {collapsible ? (
-            <button type="button" aria-expanded={shown} aria-controls={bodyId} onClick={toggle} className={cn("flex min-h-(--control-xs) min-w-0 flex-1 cursor-default items-center gap-2 rounded-md px-3 text-start hover:text-ink active:bg-ink/6 active:text-ink pointer-coarse:min-h-11", FOCUS_RING_INSET)}>
+            <button type="button" aria-expanded={shown} aria-controls={bodyId} onClick={toggle} className={cn("flex min-h-(--control-xs) min-w-0 flex-1 cursor-default items-center gap-2 rounded-md px-3 text-start hover:text-ink active:bg-ink/6 active:text-ink pointer-coarse:min-h-11", flush && "-mx-3", FOCUS_RING_INSET)}>
               {name}
               {motion ? (
                 <motion.Turn key={reveal.changes} open={shown}>
@@ -1073,7 +1145,7 @@ function ItemGroup({ title, level = 2, icon, count, actions, collapsible = false
               )}
             </button>
           ) : (
-            <span className="flex min-w-0 flex-1 items-center gap-2 px-3">{name}</span>
+            <span className={cn("flex min-w-0 flex-1 items-center gap-2", !flush && "px-3")}>{name}</span>
           )}
         </Heading>
         {actions === undefined || actions === null || actions === false ? null : (

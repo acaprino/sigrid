@@ -14,8 +14,13 @@ export type DescriptionItem = {
   name: React.ReactNode
   /** What it is worth («Recommended»). */
   value: React.ReactNode
-  /** The value is code, a path or an id: the monospace face, broken anywhere. */
+  /** The value is code, a path or an id: the monospace face, broken anywhere, selectable by default. */
   code?: boolean | undefined
+  /**
+   * Override text selection on the value (`data-selectable`): `true` makes it selectable even in a desktop or native
+   * `AppShell`, `false` disables selection explicitly, and omitted defaults to `true` when `code` is set.
+   */
+  selectable?: boolean | undefined
   /**
    * With `values="end"`: a second, quieter figure after the value, in a column of its own (the energy of an
    * ingredient after its weight, the tax after a price). Given to one fact, every fact keeps the column.
@@ -46,15 +51,22 @@ function DescriptionList({ items, values = "start", "aria-label": label }: Descr
       data-values={values}
       className={cn("grid min-w-0 text-sm", end ? "items-baseline gap-x-3 gap-y-1.5" : "grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2", end && (notes ? "grid-cols-[minmax(0,1fr)_auto_auto]" : "grid-cols-[minmax(0,1fr)_auto]"))}
     >
-      {items.map((item, at) =>
-        item ? (
+      {items.map((item, at) => {
+        if (!item) return null
+        const selectableAttr = item.selectable === false ? "false" : (item.selectable ?? item.code) ? "" : undefined
+        return (
           <React.Fragment key={at}>
             <dt className={end ? "min-w-0 text-ink wrap-anywhere" : "text-ink-mute"}>{item.name}</dt>
-            <dd className={cn("m-0 min-w-0 wrap-anywhere", end ? "text-end text-xs text-ink-soft tabular-nums" : "text-ink", item.code && "font-mono text-xs break-all")}>{item.value}</dd>
-            {notes ? <dd data-slot="description-note" className="m-0 min-w-6 text-end text-2xs text-ink-mute tabular-nums">{item.note}</dd> : null}
+            <dd
+              {...(selectableAttr !== undefined && { "data-selectable": selectableAttr })}
+              className={cn("m-0 min-w-0 wrap-anywhere", end ? (item.code ? "text-end text-xs text-ink-soft tabular-nums" : "text-end text-xs text-ink-soft font-numeric tabular-nums") : "text-ink", item.code && "font-mono text-xs break-all")}
+            >
+              {item.value}
+            </dd>
+            {notes ? <dd data-slot="description-note" className="m-0 min-w-6 text-end text-2xs text-ink-mute font-numeric tabular-nums">{item.note}</dd> : null}
           </React.Fragment>
-        ) : null,
-      )}
+        )
+      })}
     </dl>
   )
 }

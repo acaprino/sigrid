@@ -26,6 +26,9 @@
       "@acaprino/sigrid/assemblies": [
         "src/assemblies.ts"
       ],
+      "@acaprino/sigrid/reorder": [
+        "src/reorder.ts"
+      ],
       "@acaprino/sigrid/tauri": [
         "tauri/index.ts"
       ]

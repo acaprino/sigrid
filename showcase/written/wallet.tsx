@@ -170,7 +170,7 @@ function WalletPages({ path, setPath }: { path: readonly NavPage[]; setPath: (pa
     content = (
       <Section title="Upcoming payments" icon={<Icon name="date" />}>
         {unpaid.length ? (
-          <ItemList aria-label="Unpaid bills">
+          <ItemList flush aria-label="Unpaid bills">
             {unpaid.map((entry) => (
               <ItemRow key={entry.id} title={entry.payee} description={entry.title} facts={[{ text: `Due ${entry.due}` }]} meta={money(entry.cents)} onClick={() => go(billPage(entry))} />
             ))}
@@ -192,7 +192,7 @@ function WalletPages({ path, setPath }: { path: readonly NavPage[]; setPath: (pa
     )
   } else if (current.id === ACTIVITY.id) {
     content = (
-      <ItemList aria-label="Recent wallet activity">
+      <ItemList flush aria-label="Recent wallet activity">
         {activity.map((entry) => (
           <ItemRow
             key={entry.id}

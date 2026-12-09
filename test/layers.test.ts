@@ -104,7 +104,7 @@ describe('the layers of the source', () => {
 
   test('the main entry and the entries of the levels reach none of the heavy libraries or optional icon packs by a static import', () => {
     const HEAVY = /^(@tanstack\/|@dnd-kit\/|@tiptap\/|@xyflow\/|@dagrejs\/|@xterm\/|dockview($|-|\/)|@codemirror\/|@lezer\/|recharts($|\/)|motion($|\/))/
-    const OPTIONAL_PACKS = /(?:^|\/)src\/(?:icons-(?:lucide|tabler|phosphor|hugeicons|remix|dreamdiver|section9|xiox)\.ts|internal\/(?:LucideIcons|TablerIcons|PhosphorIcons|HugeiconsIcons|RemixIcons|DreamdiverIcons|Section9Icons|XioxIcons)\/)/
+    const OPTIONAL_PACKS = /(?:^|\/)src\/(?:icons-(?:lucide|tabler|phosphor|hugeicons|remix|neotokyo|xiox)\.ts|internal\/(?:LucideIcons|TablerIcons|PhosphorIcons|HugeiconsIcons|RemixIcons|NeoTokyoIcons|XioxIcons)\/)/
     const seen = new Set<string>()
     const found: string[] = []
     const queue = ['index', ...LEVELS].map((entry) => join(src, `${entry}.ts`))
@@ -119,6 +119,18 @@ describe('the layers of the source', () => {
           if (OPTIONAL_PACKS.test(rel(imported))) found.push(`${rel(file)} → ${rel(imported)}`)
           queue.push(imported)
         } else if (HEAVY.test(specifier)) found.push(`${rel(file)} → ${specifier}`)
+      }
+    }
+    // Every icon pack is self-contained (no cross-pack fallback): no pack imports another pack's directory.
+    const PACK_DIRS = ['DreamdiverIcons', 'NeoTokyoIcons', 'XioxIcons', 'LucideIcons', 'TablerIcons', 'PhosphorIcons', 'HugeiconsIcons', 'RemixIcons']
+    for (const dir of PACK_DIRS) {
+      const own = join(src, 'internal', dir, 'index.tsx')
+      for (const { specifier, typeOnly } of importsOf(own)) {
+        if (typeOnly) continue
+        const imported = target(own, specifier)
+        if (imported && PACK_DIRS.some((other) => other !== dir && rel(imported).startsWith(`src/internal/${other}/`))) {
+          found.push(`${rel(own)} → ${rel(imported)}`)
+        }
       }
     }
     // The walk did go through the toolkit, not just the entries.

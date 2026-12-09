@@ -1,2 +1,3 @@
-// @acaprino/sigrid/icons-neotokyo: re-exports Sigrid's built-in default original editorial icon pack (`NEOTOKYO_ICONS`, also exported from `@acaprino/sigrid`).
+// @acaprino/sigrid/icons-neotokyo: Sigrid original Ghost in the Shell / industrial HUD icon pack (uniform 1.5px miter strokes, 45-degree chamfers and functional breathing gaps).
+// Kept in its own entry so apps staying on `DREAMDIVER_ICONS` load zero bytes of this pack.
 export { NEOTOKYO_ICONS } from './internal/NeoTokyoIcons'

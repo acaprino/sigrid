@@ -47,6 +47,11 @@ export interface ColorThemePick {
    * or `'scura'` (sober near-black column in both schemes).
    */
   readonly sidebar?: SidebarKind | undefined
+  /**
+   * Surface material: `'glass'` (default, lets the host backdrop show through translucent `--glass-*` tokens),
+   * `'solid'` (fully opaque surfaces) or `'clear'` (transparent document ground).
+   */
+  readonly material?: ThemeDef['material'] | undefined
 }
 
 const gray = (L: number) => toHex({ L, C: 0, h: 0 })
@@ -131,7 +136,7 @@ export function groundSurfacesFor(
       popover: darkGray(0.252, 0.95),
       line: darkGray(0.285, 1.05),
       ink: darkGray(0.95, 0.55),
-      mute: darkGray(0.7, 0.65),
+      mute: darkGray(0.77, 0.65),
       accent: accents.dark.accent,
       fill: accents.dark.fill,
       glass: glassOf('dark', darkGray(0.152, 1.1), darkGray(0.176, 1), darkGray(0.208, 0.95)),
@@ -160,6 +165,7 @@ export function colorTheme(pick: ColorThemePick): ThemeDef {
   })
   return {
     id: pick.id, label: pick.label, hue: p.C >= GRAY ? p.h : NEUTRAL_SLATE_HUE, chroma: 0, accent: [chroma, p.h], sidebar, palette: 'crisp', harmony,
+    ...(pick.material ? { material: pick.material } : {}),
     // Keep auto spot unset on ThemeDef so switching `harmony` at runtime updates the derived spot dynamically.
     ...(customSpot ? { spot: customSpot } : pick.spot === null ? { spot: 'none' } : {}),
     surfaces,

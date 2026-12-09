@@ -75,14 +75,14 @@ function DayStrip({ "aria-label": label, items, value, onValueChange }: DayStrip
             data-today={item.today ? "" : undefined}
             onClick={() => onValueChange(item.value)}
             className={cn(
-              "relative flex min-h-11 min-w-0 flex-1 basis-0 flex-col items-center justify-center rounded-md px-0.5 py-2 select-none disabled:pointer-events-none disabled:opacity-50",
+              "relative flex min-h-11 min-w-0 flex-1 basis-0 flex-col items-center justify-center rounded-md px-0.5 pt-2.5 pb-1.5 select-none disabled:pointer-events-none disabled:opacity-50",
               FOCUS_RING,
               chosen ? "bg-primary text-primary-foreground" : "bg-ink/5 text-ink hover:bg-ink/8 active:bg-ink/12",
             )}
           >
             <span className="max-w-full truncate text-xs leading-4 font-semibold">{item.label}</span>
             {/* On the chosen day the figure keeps the label's colour: dimmed, it falls under 4.5:1 on a light accent. */}
-            {item.note != null ? <span className={cn("max-w-full truncate text-2xs leading-4 font-medium tabular-nums", !chosen && "text-ink-mute")}>{item.note}</span> : null}
+            {item.note != null ? <span className={cn("max-w-full truncate text-2xs leading-4 font-medium font-numeric", !chosen && "text-ink-mute")}>{item.note}</span> : null}
             {item.today ? <span aria-hidden="true" data-slot="day-strip-today" className={cn("absolute end-1 top-1 size-1.5 rounded-full", chosen ? "bg-primary-foreground" : "bg-spot-mark")} /> : null}
           </button>
         )

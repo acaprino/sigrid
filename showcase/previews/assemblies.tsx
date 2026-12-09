@@ -102,10 +102,11 @@ export const assemblyPreviews = {
   ),
   'command-palette': (
     <Card pad="sm" gap="xs">
-      <SearchField aria-label="Search commands" placeholder="Find a command" value="" onValueChange={noAction} />
+      <SearchField aria-label="Search commands" placeholder="Type a command" value="" onValueChange={noAction} />
       <ItemList aria-label="Matching commands" animated={false}>
         <ItemRow title="Open workspace" leading={<Icon name="folderOpen" />} end={<Kbd>↵</Kbd>} current />
-        <ItemRow title="Change theme" leading={<Icon name="appearance" />} end={<Kbd>T</Kbd>} plain />
+        <ItemRow title="Move to…" leading={<Icon name="folder" />} end={<Icon name="chevronRight" />} plain />
+        <ItemRow title="Documentation" leading={<Icon name="journal" />} end={<Icon name="external" />} plain />
       </ItemList>
     </Card>
   ),

@@ -40,7 +40,6 @@ const ENTRIES = [
   ['@acaprino/sigrid/icons-remix', 'src/icons-remix.ts'],
   ['@acaprino/sigrid/icons-dreamdiver', 'src/icons-dreamdiver.ts'],
   ['@acaprino/sigrid/icons-neotokyo', 'src/icons-neotokyo.ts'],
-  ['@acaprino/sigrid/icons-section9', 'src/icons-section9.ts'],
   ['@acaprino/sigrid/icons-xiox', 'src/icons-xiox.ts'],
   // Its source is outside `src/`: the toolkit knows no shell (test/no-shell.test.ts).
   ['@acaprino/sigrid/tauri', 'tauri/index.ts'],
@@ -208,9 +207,8 @@ function catalog() {
     rules: 'DESIGN.md',
     icons: iconNames(),
     iconPacks: [
-      { id: 'neotokyo', label: 'Neo-Tokyo', import: '@acaprino/sigrid', export: 'NEOTOKYO_ICONS', style: 'stroke', default: true },
-      { id: 'dreamdiver', label: 'Dreamdiver', import: '@acaprino/sigrid/icons-dreamdiver', export: 'DREAMDIVER_ICONS', style: 'stroke-sharp' },
-      { id: 'section9', label: 'Section 9', import: '@acaprino/sigrid/icons-section9', export: 'SECTION9_ICONS', style: 'stroke-sharp' },
+      { id: 'dreamdiver', label: 'Dreamdiver', import: '@acaprino/sigrid', export: 'DREAMDIVER_ICONS', style: 'stroke', default: true },
+      { id: 'neotokyo', label: 'Neo-Tokyo', import: '@acaprino/sigrid/icons-neotokyo', export: 'NEOTOKYO_ICONS', style: 'stroke-sharp' },
       { id: 'xiox', label: 'Xiox', import: '@acaprino/sigrid/icons-xiox', export: 'XIOX_ICONS', style: 'fill' },
       { id: 'lucide', label: 'Lucide', import: '@acaprino/sigrid/icons-lucide', export: 'LUCIDE_ICONS', style: 'stroke' },
       { id: 'tabler', label: 'Tabler', import: '@acaprino/sigrid/icons-tabler', export: 'TABLER_ICONS', style: 'stroke' },

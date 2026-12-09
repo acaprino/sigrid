@@ -1,124 +1,87 @@
 # Neo-Tokyo — Technical Specification Sheet
 
-Default icon pack of `@acaprino/sigrid`. Sigrid's ultra-clean architectural editorial icon pack — inspired by Grand Seiko, Leica, and Linear precision with a quiet Japanese futuristic note: slender rounded strokes, generous airy padding, restrained quadratic curves, and a single discreet `45°` chamfer on select rectangular objects.
+Sigrid's clinical industrial HUD original icon pack. Inspired by *Ghost in the Shell: Stand Alone Complex* instrumentation and Braun precision hardware: pure uniform `1.5px` sharp mitered strokes, `45°` chamfered octagons, zero solid fills, and intentional `1.5–2.5` unit breathing gaps at tight junctions.
 
 ## 1. Identity & Technical Parameters
 
 | Parameter | Specification |
 |---|---|
 | **Pack ID / Label** | `neotokyo` · `Neo-Tokyo` |
-| **Entry & Export** | `import { NEOTOKYO_ICONS } from '@acaprino/sigrid'` *(built-in default; no `IconProvider` required; also re-exported from `@acaprino/sigrid/icons-neotokyo`)* |
+| **Entry & Export** | `import { NEOTOKYO_ICONS } from '@acaprino/sigrid/icons-neotokyo'` |
 | **Source Module** | [`src/internal/NeoTokyoIcons/index.tsx`](../../src/internal/NeoTokyoIcons/index.tsx) · [`src/icons-neotokyo.ts`](../../src/icons-neotokyo.ts) |
-| **Provenance & Licence** | Original Sigrid artwork (`260` unique drawings covering `255` `IconName` + `18` `ChromeGlyphName`; zero third-party assets) |
-| **Rendering Model** | Pure slender outline stroke (`fill="none"`, `stroke="currentColor"`); tiny pinhole/status dots (`r ≤ 0.9`) permitted with `fill="currentColor"` |
-| **Canvas & Safe Area** | `viewBox="0 0 24 24"` · live drawing area strictly inside `3..21` (primary body `4..20` for generous editorial air) |
-| **Stroke Weight** | Native `1.3` (`stroke: 1.3` fallback); inherits `--font-icon-stroke` (`1.5` default) with `non-scaling-stroke` inside Sigrid `theme.css` |
-| **Cap & Join** | `strokeLinecap="round"`, `strokeLinejoin="round"` |
-| **DOM Markers** | `data-glyph=""` (standard) · `data-glyph="emphasis"` (`EmphasizedCheck`, `strokeWidth={2.5}`) |
-| **Factory Helper** | `svgGlyph(name, nodes, { stroke: 1.3 })` |
-| **Built Bundle Size** | `36.7 KB` (`dist/icons-neotokyo.js`) |
-| **Recommended `iconStroke`** | `1.3` (unlocks full slender editorial poise) or `1.4`–`1.5` (standard Instrument Sans pairing) |
+| **Provenance & Licence** | Original Sigrid artwork (`266` unique drawings covering `261` `IconName` + `18` `ChromeGlyphName`; zero third-party assets) |
+| **Rendering Model** | Pure uniform sharp outline stroke (`fill="none"`, `stroke="currentColor"`, **zero** filled primitives anywhere in the pack) |
+| **Canvas & Safe Area** | `viewBox="0 0 24 24"` · live drawing area strictly inside `2..22` (optically matched to Lucide / upstream sets) |
+| **Stroke Weight** | Native `1.5` (`stroke: 1.5` fallback); matches default `--font-icon-stroke: 1.5` with `non-scaling-stroke` inside Sigrid `theme.css` |
+| **Cap & Join** | `strokeLinecap="butt"`, `strokeLinejoin="miter"`, `strokeMiterlimit={3}` *(enforced in `theme.css` via `data-glyph-sharp=""`)* |
+| **DOM Markers** | `data-glyph=""` + `data-glyph-sharp=""` (standard) · `data-glyph="emphasis"` + `data-glyph-sharp=""` (`EmphasizedCheck`, `strokeWidth={2.5}`) |
+| **Factory Helper** | `svgGlyph(name, nodes, { stroke: 1.5, sharp: true })` |
+| **Built Bundle Size** | `58.6 KB` (`dist/icons-neotokyo.js`) |
+| **Recommended `iconStroke`** | `1.5` (exact 1:1 native weight match) |
 
 ## 2. Visual DNA & Graphic Principles
 
-**Character:** Poised, refined, calm, and high-craft editorial. Built for finance, personal ledgers, writing/reading apps, executive dashboards, and calm minimalist interfaces where visual noise must approach zero.
+**Character:** Clinical, technical, disciplined, and hyper-legible. Engineered for developer workspaces, terminals, node graphs, telemetry panels, system monitors, and precision instrument UIs.
 
-1. **Airy `3..21` Proportions:** Compared to `Dreamdiver` (`2.5..21.5`) or `Lucide` (`2..22`), `Neo-Tokyo` sits roughly `0.5–1.0` unit further inside the `24×24` frame, giving every glyph calm breathing space beside typography.
-2. **Restrained Curves + One Discreet Chamfer:** Standard containers use calm rounded corners (`rx = 1.6..2.0` or smooth quadratic `Q` bends). Select technical/paper containers (`terminal`, `file`, `copy`, `calculator`, `image`, `save`) replace **only the top-right corner** with a clean `45°` chamfer (`2.0–3.0` units), signalling modern Japanese architectural restraint without aggression.
-3. **Pure Outline Poise (Zero Heavy Fills):** Never uses solid geometric blocks or filled heads/tabs. The only filled primitives in the entire set are tiny optical pinhole/indicator dots (`r = 0.5..0.9`, used in 14 icons such as `alert`, `info`, `help`, `lock`, `labels`, `tag`, `calculator`, `gateway`, `ai`, `gripVertical`).
-4. **Softened Vertices (`Q` Transitions):** Even sharp directional forms (`home` roof, `back`/`chevron` apexes, `check` heel, `download`/`upload` arrowheads, `mail` envelope flap) round their peak gently with a compact `Q` quadratic arc (`~0.8–1.4` units) so every line feels precision-milled rather than stamped.
-5. **Minimal Line Crossings & Open Interiors:** Prefer clean uninterrupted contours (`2–4` primitives per icon) with generous `≥ 2.2` unit clearances so slender lines stay crisp and effortless to scan for ADHD users.
+1. **Zero Fills — Uniform Technical Line Weight:** Unlike `Dreamdiver` (which uses crisp focal dots) or `Xiox` (solid silhouettes), `Neo-Tokyo` has **zero** filled shapes across all 266 drawings. Visual clarity comes entirely from outer chamfered silhouettes and clean interior geometry.
+2. **45° Chamfers Everywhere:** Rounded rectangles are replaced by crisp `45°`-chamfered polygons (`1.5–2.5` unit bevels). Even typically circular concepts (`clock`, `settings`, `info`, `error`, `help`, `globe`, `key` bow, `branch`/`graph`/`share` nodes, `coins`) become disciplined **octagons**. Pure `<circle>` primitives are reserved strictly for true optical lenses and reticles (`search`, `camera`, `focus`, `circle`, `image` sun).
+3. **Functional HUD Breathing Gaps (Signature Rule):** Where strokes would crowd or form a dense junction, `Neo-Tokyo` inserts **at most one** intentional `1.5–2.5` unit open break in the contour — such as the open arc beside the handle in `search`, the detached top-right corner bracket in `terminal`, the segmented spine in `journal`, or the clean break around the `X`/slash in `clearFilter` and `hide`.
+4. **Blunted / Truncated Peaks (`2.0`–`3.3` Unit Flat Bridges):** To prevent ugly long miter spikes at sharp acute vertices (and to give the pack an unmistakable aerospace-HUD voice), directional tips and vertices flatten into crisp flat bridges (`back`/`chevron*`, `check`, `home` roof, `alert` triangle).
+5. **Minimalist Structural Economy:** Most icons require only **1–3 path primitives**, yielding zero clutter at `14px`–`16px`.
 
 ## 3. Distinctive Signatures (Recurring Visual Vocabulary)
 
-- **Quadratic-apex chevrons & arrows:** `back`, `chevron`, `chevronDown`, `chevronUp`, `moveUp`/`Down`/`Left`/`Right`, and `check` all soften their 90° turning point with a tight `Q` curve (`L13.7 11 Q14.7 12 13.7 13 L10 16.7`), creating a signature watchmaker smoothness distinct from Lucide's sharp-angle mitered `round` joins.
-- **Single top-right architectural chamfer on rectangular sheets/frames:** `terminal` (`M5.5 4.5 H17.5 L20.5 7.5 V17.5...`), `file`, `fileText`, `copy`, `calculator`, `image`, `save` keep three rounded corners (`rx ≈ 1.8`) and slice one `45°` diagonal top-right.
-- **Tiny precision indicator dots (`r = 0.5..0.6`):** `alert`, `info`, `help`, `lock`, `colors`, `gateway`, `calculator`, `print`, `labels`, `tag`, `ai` use tiny filled pinholes (`r: 0.5` or `0.6`) as jewel-like focal marks without adding heavy visual mass.
-- **Compact atomic operators:** `plus` (`5.8..18.2`), `close` (`6.2..17.8`), and `minus` (`7..17`) stay optically restrained so toolbar actions never shout over labels.
-- **Balanced circular `settings` & `search`:** `settings` uses a pure dial (`r = 6.8`), four delicate cardinal ticks (`2.2` units inside `3..21`), and an inner center ring (`r = 2.5`) — inspired by a mechanical watch crown rather than a heavy jagged gear.
+- **Flat-nose chevrons & arrowheads:** Every directional indicator (`back`, `chevron*`, `download`, `upload`, `forward`, `reply`, `move*`, `importExport`) replaces razor-sharp apex points with a flat horizontal/vertical cap so miters stay disciplined and readable.
+- **Octagonal badges & nodes:** Status badges (`info`, `error`, `help`), time dials (`clock`, `dateTime`, `history`), `settings`, `globe`, `ai`, `branch`/`graph`/`share` nodes, and `coins` share the same 8-sided chamfered polygon language.
+- **Detached corner indicator (`terminal`, `layout`):** `terminal` leaves a clean gap at top-right and places a crisp independent corner L-bracket — an iconic Neo-Tokyo HUD signature.
+- **Corner-tick list markers (`all`, `bulletList`):** Leading markers are crisp open L-brackets rather than round dots.
+- **Outline micro-squares (`more`, `gripVertical`, `cart` wheels, `delivery` wheels):** Sharp outlined squares (`rx: 0`, never filled) maintain uniform stroke weight across the entire interface.
+- **Technical line dashes for punctuation (`alert`, `info`, `help`):** Exclamation and question dots are short vertical stroke dashes with flat `butt` ends rather than filled circles.
 
 ## 4. Construction & Extension Guidelines
 
-1. **Canvas & Keylines:**
-   - Live area strictly inside `x: 3..21`, `y: 3..21` (prefer `4..20` for solid geometric containers).
-   - Round coordinates to at most **1 decimal place**.
-   - Circular keyline: `r = 7.7..8.0` for full badges (`clock`, `info`, `error`, `globe`); `r = 6.0..6.3` for lenses (`search`, `zoomIn`).
-   - Horizontal rectangle keyline: `x: 3.9..20.1`, `y: 4.5..19.5` (height `12–15`, `rx: 1.8–2.0`).
-2. **Curves & Chamfers:**
-   - Standard corner radius: `1.6–2.0` (`rx` on `<rect>` or `Q` corner arcs in `<path>`).
-   - Use **at most one** `45°` architectural chamfer (`2.0–3.0` units, top-right) on rectangular technical/document containers when it reinforces the set's Japanese-editorial character; never chamfer all four corners (that belongs to `Section 9`).
-   - Soften acute/right directional peaks with a `0.8–1.2` unit `Q` curve.
-3. **Primitive & Fill Budget:**
-   - **2–4 SVG primitives** per icon (occasionally 5–6 for multi-dot keyboards/grips).
-   - Minimum **`2.2` units** clear gap between parallel strokes so slender `1.3px` lines never blur at `14px`.
-   - `fill: 'currentColor'` is allowed **only** on tiny circular pinhole dots (`r ≤ 0.9`, typically `0.5–0.6`). Never fill bars, tabs, arrowheads, or polygons.
-4. **Factory Call:**
-   - Standard icon: `svgGlyph('NeoTokyoName', nodes, { stroke: 1.3 })`
-   - Emphasized check: `svgGlyph('NeoTokyoEmphasizedCheck', nodes, { weight: 'emphasis' })`
-   - Never pass `sharp: true` or `solidFillNoStroke: true`.
+1. **Canvas & Coordinate Discipline:**
+   - Live area strictly inside `x: 2..22`, `y: 2..22`, optically centered at `(12, 12)`.
+   - Coordinates rounded to at most **1 decimal place** (up to 2 decimal places on elliptical `A` arc endpoints).
+2. **Angles, Chamfers & Miter Safety:**
+   - Construct forms on `0° / 45° / 90°` angles.
+   - Replace `90°` outer container corners with `45°` chamfers (symmetric on all 4 corners for octagonal containers, or diagonally opposite on asymmetric panels like `mail`, `column`, `animations`, `comment`).
+   - **Miter-spike prevention:** Whenever two diagonal strokes would meet at an angle sharper than `90°` (chevrons, roofs, warning triangles, arrowheads, stars), truncate the vertex into a flat bridge so `strokeMiterlimit={3}` never clips awkwardly and the HUD silhouette stays uniform.
+3. **HUD Breathing Gaps:**
+   - Place **at most ONE** deliberate `1.5–2.5` unit gap per icon where lines converge tightly or where an overlay mark (`X`, slash, badge) intersects a base frame. Never fragment a silhouette into tiny disconnected dashes.
+4. **Primitive & Stroke Budget:**
+   - **1–4 SVG primitives** per icon.
+   - **Zero** `fill: 'currentColor'` nodes anywhere in the pack.
+   - Maintain **≥ 2.0 units** between parallel strokes.
+5. **Factory Call:**
+   - Standard icon: `svgGlyph('NeoTokyoName', nodes, { stroke: 1.5, sharp: true })`
+   - Emphasized check: `svgGlyph('NeoTokyoEmphasizedCheck', nodes, { weight: 'emphasis', sharp: true })`
+   - Never pass `solidFillNoStroke: true` or `fill: 'currentColor'`.
 
-## 5. Gold-Standard Reference Glyphs (From Source)
-
-```ts
-// Quadratic-softened roof peak, rounded base, arched doorway
-const Home = svgGlyph('NeoTokyoHome', [
-  ['path', 'M4.2 11.4L10.6 5.3Q12 4 13.4 5.3L19.8 11.4'],
-  ['path', 'M6 10V17.8Q6 19.8 8 19.8H16Q18 19.8 18 17.8V10'],
-  ['path', 'M10 19.8V15.8Q10 14 12 14Q14 14 14 15.8V19.8'],
-], { stroke: 1.3 })
-
-// Three rounded corners + ONE discreet top-right 45° architectural chamfer
-const Terminal = svgGlyph('NeoTokyoTerminal', [
-  ['path', 'M5.5 4.5H17.5L20.5 7.5V17.5C20.5 18.6 19.6 19.5 18.5 19.5H5.5C4.4 19.5 3.5 18.6 3.5 17.5V6.5C3.5 5.4 4.4 4.5 5.5 4.5Z'],
-  ['path', 'M7.5 9.8L10.3 12L7.5 14.2M12.5 14.2H16.2'],
-], { stroke: 1.3 })
-
-// Shared-skeleton state pair: Folder & FolderOpen
-const Folder = svgGlyph('NeoTokyoFolder', [
-  ['path', 'M3.5 7C3.5 5.9 4.4 5 5.5 5H9.6L11.6 7H18.5C19.6 7 20.5 7.9 20.5 9V17.5C20.5 18.6 19.6 19.5 18.5 19.5H5.5C4.4 19.5 3.5 18.6 3.5 17.5Z'],
-], { stroke: 1.3 })
-const FolderOpen = svgGlyph('NeoTokyoFolderOpen', [
-  ['path', 'M3.5 17.5V7C3.5 5.9 4.4 5 5.5 5H9.6L11.6 7H18.5C19.6 7 20.5 7.9 20.5 9'],
-  ['path', 'M6.9 11H20.5L18.1 18.1Q17.6 19.5 16.2 19.5H5.4Q3.5 19.5 3.5 17.5Z'],
-], { stroke: 1.3 })
-
-// Watch-crown precision dial + delicate cardinal ticks (strictly inside 3..21)
-const Settings = svgGlyph('NeoTokyoSettings', [
-  ['circle', { cx: 12, cy: 12, r: 6.8 }],
-  ['path', 'M12 3V5.2M12 18.8V21M3 12H5.2M18.8 12H21'],
-  ['circle', { cx: 12, cy: 12, r: 2.5 }],
-], { stroke: 1.3 })
-
-// Signature Q-softened apex on Check and Chevron
-const Check = svgGlyph('NeoTokyoCheck', [
-  ['path', 'M5.5 12.4L8.9 15.8Q9.7 16.6 10.5 15.8L18.5 7.8'],
-], { stroke: 1.3 })
-```
-
-## 6. Do / Don't Consistency Rules
+## 5. Do / Don't Consistency Rules
 
 | Do | Don't |
 |---|---|
-| Keep live geometry inside `3..21` with ≥ `2.2` units between parallel lines. | Push shapes out to `2..22` or crowd interior details (loses editorial lightness). |
-| Soften directional peaks (`chevron`, `move*`, `check`, `home`) with tight `Q` curves. | Use sharp 90° miter corners or `sharp: true` (those belong to `Dreamdiver` and `Section 9`). |
-| Limit `fill: 'currentColor'` strictly to tiny `r ≤ 0.9` pinhole/status dots. | Fill tabs, arrowheads, diamonds, or doors (that turns the icon into `Dreamdiver`). |
-| Use at most **one** `45°` top-right chamfer on rectangular objects (`file`, `terminal`, `save`). | Chamfer all four corners into octagons (that belongs to `Section 9`). |
-| Keep `plus`/`minus`/`close` compact (`7..17`) and optically balanced with slender outlines. | Oversize simple operators to `3..21` so they dominate adjacent icons. |
+| Keep every single primitive pure stroke (`fill="none"`, `stroke: 1.5, sharp: true`) strictly inside `2..22`. | Add solid `fill: 'currentColor'` shapes or filled dots (those belong to `Dreamdiver` or `Xiox`). |
+| Use octagonal chamfers for circular concepts (`clock`, `settings`, `info`, `error`, `globe`, nodes). | Use generic circles or rounded `<rect rx="2">` containers (reserve circles strictly for lenses/reticles). |
+| Truncate sharp tips (`chevron`, `check`, `home`, `alert`, arrowheads) with a flat nose bridge. | Let sharp acute diagonals spike out or clip against `strokeMiterlimit={3}`. |
+| Add at most ONE `1.5–2.5` unit functional HUD gap where strokes converge tightly. | Break an icon's outer contour in 3+ places so it disintegrates at `14px`. |
+| Render punctuation dots (`alert`, `info`, `help`) as short vertical `butt`-ended stroke ticks. | Draw tiny filled circles for exclamation/question/info dots. |
 
-## 7. Pre-Ship QA Checklist
+## 6. Pre-Ship QA Checklist
 
-- [ ] Geometry stays within `3..21`, uses `stroke: 1.3` (no `sharp: true`), and keeps ≥ `2.2` unit stroke spacing.
-- [ ] Any filled dots have `r ≤ 0.9`; no solid geometric masses exist.
-- [ ] Tested at both `iconStroke: 1.3` and default `1.5` across `14px`, `16px`, `20px`, and `24px` (light & dark).
-- [ ] Shared-skeleton state pairs reuse exact base paths; RTL-mirrored icons read cleanly in LTR.
+- [ ] Fits inside `2..22` (verified via Chromium `getBBox()`), uses `stroke: 1.5, sharp: true`, and contains **zero** `fill` attributes.
+- [ ] All containers use `45°` chamfers; acute vertices use clean flat bridges.
+- [ ] Any HUD breathing gap remains open at `14px` on 100% DPI screens.
+- [ ] Shared-skeleton state pairs align identically; RTL-mirrored icons read cleanly in LTR.
 - [ ] `npm run typecheck`, `npm run test:unit`, `npm run agents`, and `npm run build` pass.
 
-## 8. Refinement Lessons (For Future Expansion)
+## 7. Refinement Lessons (For Future Expansion)
 
-Concrete craft rules learned from full `14px`/`16px`/`40px` visual and geometric audits of all 170 `Neo-Tokyo` glyphs:
+Concrete craft rules learned from full `14px`/`16px`/`40px` visual and geometric audits across `Neo-Tokyo`:
 
-1. **Account for inherited stroke on pinhole dots:** Because `Neo-Tokyo` does not pass `solidFillNoStroke: true`, every `<circle r={R} fill="currentColor" />` also receives Sigrid's `1.5px` stroke, rendering at an apparent diameter of `2R + 1.5`. Cap interior/bullseye pinhole dots at **`r = 0.5–0.7`** (`r = 1.1` in `target` balloons into a heavy `3.7px` blob; `r ≤ 0.9` is reserved for standalone `gripVertical` dots). Conversely, always include `fill: 'currentColor'` on micro-dots (`more`, `bulletList`, `r = 0.55–0.65`) — hollow stroked `r = 0.7` circles fade out at `14px`.
-2. **Use full-height pane dividers and explicit window titlebars:** A floating partial dash inside a box (`split`) reads as a power switch or capital "I" at `14px` — run pane dividers edge-to-edge (`5.5..18.5`). Give `windowMaximize` and `windowRestore` a quiet horizontal titlebar rule so they never collide with `stop`.
-3. **Leverage the single top-right chamfer to separate look-alike shapes:** Two bare rounded vertical pills (`column`) look identical to `pause` at `14px`. Giving `column` Neo-Tokyo's discreet `45°` top-right chamfer plus a horizontal header rule distinguishes layout cards immediately while keeping `pause` pure rounded bars. Keep `file` blank (folded corner only) vs `fileText` (3 lines), and step `all`'s line lengths (`19.5, 17.5, 15.5`) vs `bulletList`'s uniform pinhole-bulleted rows.
-4. **Open parallel channel pitch (`≥ 3.2` units) on multi-leg shapes:** Slender rounded outlines still blur together at `14px` when 4 concentric legs pack inside `8` units (`attach` paperclip, `bank` 4 pillars). Space `attach` legs `≥ 3.2` units apart (`x: 6.8..17.4`) and use 3 airy pillars in `bank` (`5.2`-unit pitch).
-5. **Lock shared skeletons & watch `3..21` safe-box overhangs:** Keep `search`/`zoomIn`/`zoomOut` on the exact `(10.5, 10.5, r = 6.1)` lens + `(15, 15)→(20, 20)` handle, and `addUser`/`contacts`/`profile`/`verifiedUser` on the exact `(10, 7.2, r = 3.1)` primary head + `x = 4.2` shoulder start. Check ticks and cloud puffs (`settings`, `tip`, `offline`) via `getBBox()` so nothing crosses `3..21`. Use Neo-Tokyo's `Q`-softened checkmark inside `security` rather than an ambiguous vertical bar.
+1. **Preserve optical lens continuity across Magnifier siblings:** Because `search` uses a true circular lens with Neo-Tokyo's HUD breathing gap beside the handle, `zoomIn` and `zoomOut` MUST inherit that exact circular lens + gap — never swap `zoomIn`/`zoomOut` to octagons.
+2. **Enforce flat-nose truncation on every acute vertex — no exceptions:** Leaving sharp `60°–90°` tips on `play`, `animations` play triangle, `bank` pediment, or `signIn`/`signOut` arrows creates inconsistent miter spikes against flat-nose siblings (`skip`, `move*`, `chevron*`). Truncate every acute directional tip into a clean flat bridge.
+3. **Keep HUD breathing gaps off primary silhouette walls:** Leaving a major outer wing edge open (`send`) reads as an accidental broken path at `14px`. Close the outer contour cleanly and place the single HUD gap on an interior line or overlay junction (`send` inner fold diagonal, `search` handle junction, `terminal` detached corner bracket).
+4. **Optically center flat-nose chevrons and sidebar arrows:** Check `getBBox()` midpoint `(cx, cy)` on all directional glyphs so arrows never drift off-axis in narrow menus or rail buttons.
+5. **Lock state-family frames and separate look-alike containers:** Unify `date`/`addDate`/`dateTime` on the same top-left chamfered calendar, `show`/`hide` on the same hexagonal eye, and `addUser`/`contacts`/`profile`/`verifiedUser` on identical shifted primary head/shoulder geometry. Differentiate `column` (HUD header rule) from `pause`, `windowMaximize`/`windowRestore` (titlebar rule) from `stop`, `all` (stepped rows) from `bulletList`, and `file` (blank) from `fileText`.

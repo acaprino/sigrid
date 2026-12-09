@@ -243,7 +243,7 @@ export type TableCellProps = Omit<React.ComponentProps<"td">, "align"> & {
 }
 
 function TableCell({ className, align = "start", grow = false, ...props }: TableCellProps) {
-  return <td data-slot="table-cell" className={cn("relative h-(--row-height) px-3 py-1.5 align-middle", align === "end" ? "text-end tabular-nums whitespace-nowrap" : "text-start", grow && "w-full max-w-0", className)} {...props} />
+  return <td data-slot="table-cell" className={cn("relative h-(--row-height) px-3 py-1.5 align-middle", align === "end" ? "text-end font-numeric whitespace-nowrap" : "text-start", grow && "w-full max-w-0", className)} {...props} />
 }
 
 /** The name of the table, for everyone: above it, small and muted. A table can be named with `aria-label` instead. */

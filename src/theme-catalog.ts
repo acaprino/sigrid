@@ -263,8 +263,9 @@ export interface FontDef {
 }
 
 /**
- * Instrument Sans (the default), IBM Plex Sans and Inter are bundled in `styles/fonts.css`. The other OFL faces
- * can be loaded locally by the app. Inter and the system stack supply glyphs the chosen face lacks.
+ * Twelve OFL families are bundled in `styles/fonts.css`: Instrument Sans (the default), IBM Plex Sans, Inter (fallback),
+ * Lexend, Atkinson Hyperlegible Next, Nunito, Figtree, Archivo, Source Serif 4, Exo 2, Chakra Petch and JetBrains Mono.
+ * The remaining OFL faces can be loaded locally by the app. Inter and the system stack supply glyphs the chosen face lacks.
  */
 export const FONTS = [
   { id: 'inter', label: 'Inter', stack: '"Inter", system-ui, sans-serif' },
@@ -272,16 +273,22 @@ export const FONTS = [
   { id: 'lexend', label: 'Lexend', stack: '"Lexend", "Inter", system-ui, sans-serif' },
   { id: 'plex', label: 'IBM Plex Sans', stack: '"IBM Plex Sans", "Inter", system-ui, sans-serif' },
   { id: 'source', label: 'Source Sans', stack: '"Source Sans 3", "Inter", system-ui, sans-serif' },
-  { id: 'atkinson', label: 'Atkinson Hyperlegible', stack: '"Atkinson Hyperlegible", "Inter", system-ui, sans-serif' },
+  { id: 'atkinson', label: 'Atkinson Hyperlegible Next', stack: '"Atkinson Hyperlegible Next", "Atkinson Hyperlegible", "Inter", system-ui, sans-serif' },
   { id: 'jakarta', label: 'Plus Jakarta Sans', stack: '"Plus Jakarta Sans", "Inter", system-ui, sans-serif' },
   { id: 'dm', label: 'DM Sans', stack: '"DM Sans", "Inter", system-ui, sans-serif' },
   { id: 'manrope', label: 'Manrope', stack: '"Manrope", "Inter", system-ui, sans-serif' },
   { id: 'figtree', label: 'Figtree', stack: '"Figtree", "Inter", system-ui, sans-serif' },
+  { id: 'archivo', label: 'Archivo', stack: '"Archivo", "Inter", system-ui, sans-serif' },
   { id: 'work', label: 'Work Sans', stack: '"Work Sans", "Inter", system-ui, sans-serif' },
   { id: 'nunito', label: 'Nunito', stack: '"Nunito", "Inter", system-ui, sans-serif' },
-  { id: 'serif', label: 'Source Serif', stack: '"Source Serif 4", Georgia, serif' },
+  { id: 'exo', label: 'Exo 2', stack: '"Exo 2", "Inter", system-ui, sans-serif' },
+  { id: 'chakra', label: 'Chakra Petch', stack: '"Chakra Petch", "Inter", system-ui, sans-serif' },
+  { id: 'serif', label: 'Source Serif 4', stack: '"Source Serif 4", Georgia, serif' },
   { id: 'mono', label: 'JetBrains Mono', stack: '"JetBrains Mono", ui-monospace, Consolas, monospace' },
 ] as const satisfies readonly FontDef[]
+
+/** Font ids whose WOFF2 files ship bundled in `@acaprino/sigrid/fonts.css` (and `styles.css`). */
+export const BUNDLED_FONT_IDS = ['instrument', 'plex', 'inter', 'lexend', 'atkinson', 'nunito', 'figtree', 'archivo', 'serif', 'exo', 'chakra', 'mono'] as const satisfies readonly (typeof FONTS)[number]['id'][]
 
 /**
  * The system's own interface font (Segoe UI on Windows): nothing is shipped or fetched for it, and it has a 700. It is

@@ -12,7 +12,7 @@ type OverlayPortalProps = {
   kind?: PortalKind
 }
 
-const INHERITED_ATTRIBUTES = new Set(['data-font', 'data-font-heading', 'data-density'])
+const INHERITED_ATTRIBUTES = new Set(['data-font', 'data-font-heading', 'data-font-numeric', 'data-density'])
 const WATCHED_ATTRIBUTES = ['style', 'class', 'dir', ...THEME_ATTRIBUTES]
 const LAYER_INDEX = '--sigrid-layer-index'
 

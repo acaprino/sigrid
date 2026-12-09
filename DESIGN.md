@@ -12,6 +12,7 @@ x-zsd:
       - src/styles/theme.css
       - src/theme-engine.ts
       - src/theme-catalog.ts
+      - src/ambients.ts
       - src/styles/fonts.css
       - src/internal/motion-registry.ts
       - src/internal/media.ts
@@ -43,7 +44,7 @@ x-zsd:
       - "R2: accent marks primary/add actions, selection, checked controls, main icons, progress, focus; spot marks today/unread; rest neutral."
       - "R3: one solid primary button per screen or overlay; none inside menus; red only to delete."
       - "R4: borders on inputs and outline buttons; shadows on raised surfaces; monotonic elevation, no nested cards."
-      - "R5: tabular counts (pills on nav rows); plain 12px key hints (caps if boxed), hidden on phones."
+      - "R5: counts on actionable nav rows only; 12px key hints (caps if boxed), hidden on phones."
       - "R6: nav rows, headings, menu items, settings groups carry a Sigrid icon or empty slot, weight-matched."
       - "R7: soft 4/6/10px default (square 0/0/0, sharp 2/4/6, round 6/10/14), concentric corners; 4px grid; heights 36/32/28px; icons 16/14px at 1.5; weights 400/500/600."
       - "R8: 2px accent focus ring, 2px offset, >=3:1 on every control."
@@ -51,7 +52,7 @@ x-zsd:
       - "R10: user data colours appear as 8px dots."
       - "R11: default tone Balanced; Calm/Balanced/Vivid shift accents, marks and charts via data-tone, never surfaces."
       - "R12: toasts stack up to ten; Z outside text fields undoes in reverse order."
-      - "R13: settings show essential choices; extras sit in a closed Advanced fold."
+      - "R13: settings/inspectors <=5 choices; rest in closed Disclosure."
       - "R14: shared controls keep their place across views, especially on phones."
     must-avoid:
       - Side rails and accent bars on cards or fields.
@@ -66,14 +67,15 @@ x-zsd:
       - Looping animation except loading skeletons.
       - Colour values outside the theme engine.
       - Data colours as filled blocks.
+      - Page duplicating sidebar; underlined `link` buttons outside prose.
     preserve:
       - "Controls: 36px normal (32 compact, 40 large), 14px text; light sidebar and glass material default."
       - "Fields, checkboxes, radios, switches and sliders use control-border (1.65:1 hairline; 3:1 when controls strong)."
       - "Motion: registry movements (90-340ms), custom cubic-beziers, calm/lively springs, gesture/live-data only."
-      - "Colours: engine only (BASE_THEME baseline), opaque pressed tokens."
+      - "Colours: engine only (colorTheme neutral), opaque pressed tokens."
       - "Coarse pointer: >=44px rows and hit areas, >=36px controls, body-lg text/fields, phone bottom sheets."
       - "R10 exception: colour picker uses 24px swatches; part `color` prop overrides accent."
-      - "Font system: Instrument Sans default; platform monospace for code."
+      - "Font system: Instrument Sans default; 12 OFL faces; numeric role."
   implementation:
     token-source: src/styles/theme.css
     component-sources:
@@ -85,14 +87,14 @@ x-zsd:
     style-sources:
       - src/theme-engine.ts
       - src/theme-catalog.ts
+      - src/ambients.ts
       - src/styles/theme.css
     font-assets:
       - src/styles/fonts.css
     image-assets: []
     icon-assets:
-      - src/internal/NeoTokyoIcons/index.tsx
       - src/internal/DreamdiverIcons/index.tsx
-      - src/internal/Section9Icons/index.tsx
+      - src/internal/NeoTokyoIcons/index.tsx
       - src/internal/XioxIcons/index.tsx
       - src/internal/LucideIcons/index.tsx
       - src/internal/TablerIcons/index.tsx
@@ -287,7 +289,7 @@ typography:
     fontWeight: 400
     lineHeight: 1.43
   body-md-plex:
-    fontFamily: "IBM Plex Sans, Inter, system-ui, sans-serif"
+    fontFamily: "IBM Plex Sans, Lexend, Nunito, Figtree, Archivo, Exo 2, Chakra Petch, sans-serif"
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.43
@@ -297,7 +299,7 @@ typography:
     fontWeight: 400
     lineHeight: 1.38
   reading:
-    fontFamily: "Instrument Sans, Inter, system-ui, sans-serif"
+    fontFamily: "Instrument Sans, Atkinson Hyperlegible Next, Source Serif 4"
     fontSize: 16px
     fontWeight: 400
     lineHeight: 1.75
@@ -312,7 +314,7 @@ typography:
     fontWeight: 500
     lineHeight: 1.5
   code-sm:
-    fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace"
+    fontFamily: "JetBrains Mono, ui-monospace, Menlo, Consolas, monospace"
     fontSize: 13px
     fontWeight: 400
     lineHeight: 1.38
@@ -514,11 +516,11 @@ Engine supplies eighteen user dots (`x-zsd.icons.dot`, 3:1), eight label pairs a
 - `reading-title-lg`, `reading-title-sm`: Article headlines (`ArticleHeader`, large `Prose`) and hero figures (`Metric`, `ProgressRing`).
 - `title-lg`, `title-md`, `title-sm`, `headline-md`: Page, section, card and dialog titles.
 - `body-lg`: Coarse-pointer body text and fields (`pointer-coarse:text-base`).
-- `body-md`, `body-md-plex`: Fine-pointer body text in Instrument Sans or bundled IBM Plex Sans.
+- `body-md`, `body-md-plex`: Fine-pointer body text in Instrument Sans or bundled OFL faces.
 - `body-sm`, `reading`: Compact metadata (`body-sm`) and long prose (`reading` in `Column width="prose"`).
 - `label-md`, `label-sm`, `code-sm`: Control labels, badges, key hints and inline code (`font-mono`).
 
-Sigrid bundles Instrument Sans with Inter and system sans fallback. `applyFont` sets the interface face and `iconStroke`; `applyHeadingFont` overrides headings.
+Sigrid bundles 12 OFL faces (Inter fallback) via `applyFont`, `applyHeadingFont`, `applyNumericFont` and `applyAmbient`.
 
 Use 400 for body/reading, 500 for control labels, 600 for titles/emphasis, 700 for bold tabs, and tabular numbers for counts. Pair `label-md` with `size-md` icons on the shared stroke.
 
@@ -648,7 +650,7 @@ Use `calendar-day-selected` for the chosen day and a `spot` dash for today.
 
 ## Iconography
 
-Use `NEOTOKYO_ICONS` (default, R6) or another official pack via root `IconProvider` (four originals, five shadcn packs). Size icons with `x-zsd.icons` on the shared stroke, name icon-only buttons, and weight-match adjacent text.
+Use `DREAMDIVER_ICONS` (R6) or another official pack via root `IconProvider`. Packs never fall back across sets: each maps every icon from its own set. Size with `x-zsd.icons`, name icon buttons, weight-match text.
 
 ## Imagery
 

@@ -256,29 +256,28 @@
   "barcode",
   "sort",
   "temperature",
-  "ban"
+  "ban",
+  "volume",
+  "mute",
+  "candlestick",
+  "cpu",
+  "queue",
+  "feature"
  ],
  "iconPacks": [
   {
-   "id": "neotokyo",
-   "label": "Neo-Tokyo",
+   "id": "dreamdiver",
+   "label": "Dreamdiver",
    "import": "@acaprino/sigrid",
-   "export": "NEOTOKYO_ICONS",
+   "export": "DREAMDIVER_ICONS",
    "style": "stroke",
    "default": true
   },
   {
-   "id": "dreamdiver",
-   "label": "Dreamdiver",
-   "import": "@acaprino/sigrid/icons-dreamdiver",
-   "export": "DREAMDIVER_ICONS",
-   "style": "stroke-sharp"
-  },
-  {
-   "id": "section9",
-   "label": "Section 9",
-   "import": "@acaprino/sigrid/icons-section9",
-   "export": "SECTION9_ICONS",
+   "id": "neotokyo",
+   "label": "Neo-Tokyo",
+   "import": "@acaprino/sigrid/icons-neotokyo",
+   "export": "NEOTOKYO_ICONS",
    "style": "stroke-sharp"
   },
   {
@@ -579,7 +578,13 @@
   "barcode": "finance",
   "sort": "actions",
   "temperature": "development",
-  "ban": "security"
+  "ban": "security",
+  "volume": "media",
+  "mute": "media",
+  "candlestick": "charts",
+  "cpu": "development",
+  "queue": "development",
+  "feature": "development"
  },
  "iconCategoryMeta": {
   "navigation": {
@@ -785,6 +790,306 @@
    "import": "@acaprino/sigrid",
    "files": [
     {
+     "file": "src/ambients.ts",
+     "about": "Curated look directions (\"ambients\") that pair Sigrid's existing theme, typography, corner, border, material,\nharmony, tone and density dials into seven distinct, contrast-verified presets (`neotokyo`, `desk`, `corporate`,\n`warm`, `focus`, `editorial`, `kinetic`). Each ambient carries a recommended seed colour and icon pack id while\nletting any app override its brand colour, icon pack or individual dials without writing custom CSS.",
+     "functions": [
+      {
+       "name": "ambientById",
+       "call": "(id: AmbientId) => AmbientDef",
+       "doc": "Looks up an ambient definition by id."
+      },
+      {
+       "name": "ambientTheme",
+       "call": "(pick: AmbientThemePick) => ThemeDef",
+       "doc": "Builds a contrast-safe `ThemeDef` from one of Sigrid's curated ambients. Pass `color` to vest the app's own brand colour in that ambient's surfaces, corners, borders, material, harmony and dark ladder, or omit it to use the ambient's recommended colour."
+      },
+      {
+       "name": "ambientTone",
+       "call": "(id: AmbientId) => ThemeTone | null",
+       "doc": "Returns the `ThemeTone` preset recommended by an ambient (`null` for `balanced`), ready to pass to `applyTheme` or `applyKeptScheme`."
+      },
+      {
+       "name": "applyAmbient",
+       "call": "(el: HTMLElement, ambient: AmbientId | null, options?: ApplyAmbientOptions) => void",
+       "doc": "Applies an ambient's typography (`applyFont`, `applyHeadingFont`, optional `--font-mono`), `applyDensity`, and `data-ambient` on `el`. When `options.scheme` is provided, also applies the ambient's `ThemeDef` and `tone`. Passing `null` clears the ambient attribute, monospace override, heading font, font and density back to defaults."
+      },
+      {
+       "name": "isAmbientId",
+       "call": "(value: unknown) => value is AmbientId",
+       "doc": "True when `value` is one of the curated Sigrid ambient ids."
+      }
+     ],
+     "types": [
+      {
+       "name": "AmbientDef",
+       "doc": "The full specification of one Sigrid ambient direction.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "\"neotokyo\" | \"desk\" | \"corporate\" | \"warm\" | \"focus\" | \"editorial\" | \"kinetic\"",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "required": true,
+         "doc": "Recommended seed colour (`#rrggbb`) used when an app does not supply its own brand colour."
+        },
+        {
+         "name": "strongFill",
+         "type": "boolean",
+         "doc": "Keep the seed colour's lightness and chroma on primary fills (`ThemeDef.fill`) instead of pulling them to the standard text-accent lightness."
+        },
+        {
+         "name": "groundHue",
+         "type": "number",
+         "doc": "Optional fixed OKLCH ground hue (degrees); absent derives the subtle ground tint from the brand colour."
+        },
+        {
+         "name": "chroma",
+         "type": "number",
+         "required": true,
+         "doc": "OKLCH chroma of the ground ladder (0 for pure neutral grays, up to 0.02 for warm paper or tinted glass)."
+        },
+        {
+         "name": "sidebar",
+         "type": "SidebarKind",
+         "required": true
+        },
+        {
+         "name": "palette",
+         "type": "PaletteProfile",
+         "required": true
+        },
+        {
+         "name": "harmony",
+         "type": "ColorHarmony",
+         "required": true
+        },
+        {
+         "name": "tone",
+         "type": "\"calm\" | \"balanced\" | \"vivid\"",
+         "required": true
+        },
+        {
+         "name": "shape",
+         "type": "ThemeShape"
+        },
+        {
+         "name": "radii",
+         "type": "ThemeRadii"
+        },
+        {
+         "name": "controls",
+         "type": "\"divider\" | \"strong\"",
+         "required": true
+        },
+        {
+         "name": "keys",
+         "type": "\"plain\" | \"boxed\"",
+         "required": true
+        },
+        {
+         "name": "material",
+         "type": "\"solid\" | \"glass\"",
+         "required": true
+        },
+        {
+         "name": "light",
+         "type": "\"bright\""
+        },
+        {
+         "name": "dark",
+         "type": "ThemeDark",
+         "required": true
+        },
+        {
+         "name": "density",
+         "type": "\"compact\" | \"normal\" | \"large\"",
+         "required": true
+        },
+        {
+         "name": "font",
+         "type": "FontId",
+         "required": true
+        },
+        {
+         "name": "heading",
+         "type": "{ readonly font: FontId; readonly weight: HeadingWeight; readonly stretch?: string | undefined; } | null",
+         "required": true
+        },
+        {
+         "name": "numeric",
+         "type": "{ readonly font: FontId; readonly stretch?: string | undefined; } | null",
+         "doc": "Optional dedicated font for numeric figures (`applyNumericFont`), separate from prose and code (`--font-mono`)."
+        },
+        {
+         "name": "monoFont",
+         "type": "FontId",
+         "doc": "Optional monospace font id override (e.g. `'mono'` for JetBrains Mono HUD telemetry)."
+        },
+        {
+         "name": "iconStroke",
+         "type": "number",
+         "doc": "Optional standard icon stroke in px."
+        },
+        {
+         "name": "iconPack",
+         "type": "AmbientIconPackId",
+         "required": true,
+         "doc": "Recommended icon pack id for `<IconProvider pack={…}>`."
+        }
+       ]
+      },
+      {
+       "name": "AmbientThemePick",
+       "doc": "Inputs to build a `ThemeDef` from a Sigrid ambient, with optional per-app overrides.",
+       "fields": [
+        {
+         "name": "ambient",
+         "type": "\"neotokyo\" | \"desk\" | \"corporate\" | \"warm\" | \"focus\" | \"editorial\" | \"kinetic\"",
+         "required": true
+        },
+        {
+         "name": "id",
+         "type": "string"
+        },
+        {
+         "name": "label",
+         "type": "string"
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "Brand seed colour (`#rrggbb`). Absent: the ambient's recommended seed colour."
+        },
+        {
+         "name": "spot",
+         "type": "string | null",
+         "doc": "Optional custom spot colour (`#rrggbb`), `null` to turn spot off, or omitted to follow `harmony`."
+        },
+        {
+         "name": "harmony",
+         "type": "ColorHarmony"
+        },
+        {
+         "name": "sidebar",
+         "type": "SidebarKind"
+        },
+        {
+         "name": "material",
+         "type": "\"solid\" | \"glass\""
+        },
+        {
+         "name": "shape",
+         "type": "ThemeShape"
+        },
+        {
+         "name": "radii",
+         "type": "ThemeRadii"
+        },
+        {
+         "name": "controls",
+         "type": "\"divider\" | \"strong\""
+        },
+        {
+         "name": "keys",
+         "type": "\"plain\" | \"boxed\""
+        },
+        {
+         "name": "dark",
+         "type": "ThemeDark"
+        }
+       ]
+      },
+      {
+       "name": "ApplyAmbientOptions",
+       "doc": "Optional overrides when calling `applyAmbient`. Pass `scheme` to apply the theme tokens in the same call.",
+       "fields": [
+        {
+         "name": "scheme",
+         "type": "ThemeScheme",
+         "doc": "When given, also calls `applyTheme` with `ambientTheme` and the ambient's recommended `tone`."
+        },
+        {
+         "name": "tone",
+         "type": "ThemeTone | null",
+         "doc": "Tone override when `scheme` is passed. Absent: `ambientTone(ambient)`."
+        },
+        {
+         "name": "density",
+         "type": "\"compact\" | \"normal\" | \"large\""
+        },
+        {
+         "name": "iconStroke",
+         "type": "number"
+        },
+        {
+         "name": "id",
+         "type": "string"
+        },
+        {
+         "name": "label",
+         "type": "string"
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "Brand seed colour (`#rrggbb`). Absent: the ambient's recommended seed colour."
+        },
+        {
+         "name": "spot",
+         "type": "string | null",
+         "doc": "Optional custom spot colour (`#rrggbb`), `null` to turn spot off, or omitted to follow `harmony`."
+        },
+        {
+         "name": "harmony",
+         "type": "ColorHarmony"
+        },
+        {
+         "name": "sidebar",
+         "type": "SidebarKind"
+        },
+        {
+         "name": "material",
+         "type": "\"solid\" | \"glass\""
+        },
+        {
+         "name": "shape",
+         "type": "ThemeShape"
+        },
+        {
+         "name": "radii",
+         "type": "ThemeRadii"
+        },
+        {
+         "name": "controls",
+         "type": "\"divider\" | \"strong\""
+        },
+        {
+         "name": "keys",
+         "type": "\"plain\" | \"boxed\""
+        },
+        {
+         "name": "dark",
+         "type": "ThemeDark"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "AMBIENT_IDS",
+      "AmbientIconPackId",
+      "AmbientId",
+      "AMBIENTS"
+     ]
+    },
+    {
      "file": "src/color-theme.ts",
      "about": "A theme from one colour, an optional wheel harmony (`monochromatic`, `complementary`, `analogous`, `tetradic`) and\nan optional user-chosen spot colour: the theme colour sets the buttons, links and focus ring; the active harmony\nderives the remaining semantic CSS tokens (selection, spot, marks and `--color-harmony-1..4`) on the OKLCH wheel,\nand all chromatic roles — including the spot — scale together across the three vividness presets (`calm`, `balanced`,\n`vivid`) while holding WCAG/APCA contrast.",
      "functions": [
@@ -843,6 +1148,11 @@
          "name": "sidebar",
          "type": "SidebarKind",
          "doc": "Sidebar surface style: `'tenue'` (subtle ground step, default), `'piena'` (dark brand-tinted bar in both schemes) or `'scura'` (sober near-black column in both schemes)."
+        },
+        {
+         "name": "material",
+         "type": "\"solid\" | \"glass\" | \"clear\"",
+         "doc": "Surface material: `'glass'` (default, lets the host backdrop show through translucent `--glass-*` tokens), `'solid'` (fully opaque surfaces) or `'clear'` (transparent document ground)."
         }
        ]
       }
@@ -1035,7 +1345,7 @@
         },
         {
          "name": "harmony",
-         "type": "\"analogous\" | \"split\" | \"complement\" | \"triad\" | \"mono\" | \"spread\"",
+         "type": "\"mono\" | \"analogous\" | \"split\" | \"complement\" | \"triad\" | \"spread\"",
          "required": true
         },
         {
@@ -1104,7 +1414,7 @@
       {
        "name": "hueScale",
        "call": "(hue: HueName, tone: TonePreset, scheme: ThemeScheme) => HueScale",
-       "doc": "A tint in twelve steps, in one of the three tones (the engine's: Calm 0.45, Balanced 1 and Vivid 1.7 times the tint's chroma, inside what a screen can show) and in a scheme. Steps 3 to 8 are another colour in each tone, for every tint; the fill and the text of a tint already at the edge of the screen (amber, lime and turquoise in light) are the same in Balanced and in Vivid. Step 8 holds 3:1 on its own steps 1 and 2 and on the gray's; step 9 holds 3:1 on the gray's steps 1 and 2 (the page and the sidebar) and its label 4.5:1 on steps 9 and 10; step 11 holds 4.5:1 on steps 1 to 3 and on the gray's 1 and 2; step 12 holds 7:1 on steps 1 to 5. A tint that is light by nature (amber, lime) gets a darker fill in light, since a fill must be seen on the page. Pure: same arguments, same result."
+       "doc": "A tint in twelve steps, in one of the three tones (the engine's: Calm 0.7, Balanced 1 and Vivid 1.55 times the tint's chroma, inside what a screen can show) and in a scheme. Steps 3 to 8 are another colour in each tone, for every tint; the fill and the text of a tint already at the edge of the screen (amber, lime and turquoise in light) are the same in Balanced and in Vivid. Step 8 holds 3:1 on its own steps 1 and 2 and on the gray's; step 9 holds 3:1 on the gray's steps 1 and 2 (the page and the sidebar) and its label 4.5:1 on steps 9 and 10; step 11 holds 4.5:1 on steps 1 to 3 and on the gray's 1 and 2; step 12 holds 7:1 on steps 1 to 5. A tint that is light by nature (amber, lime) gets a darker fill in light, since a fill must be seen on the page. Pure: same arguments, same result."
       },
       {
        "name": "isHueName",
@@ -1186,12 +1496,12 @@
     },
     {
      "file": "src/icons.tsx",
-     "about": "Semantic icon layer (R6). A component asks `Icon` for a meaning such as `settings` or `delete`, and `IconProvider`\nchooses which official 24px icon pack draws it (`NEOTOKYO_ICONS` by default, or an optional pack such as\n`DREAMDIVER_ICONS` from `@acaprino/sigrid/icons-dreamdiver` or `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`). A new meaning\nis added to `ICON_NAMES` and drawn in Sigrid's original packs. The built-in drawing covers missing upstream meanings.\nThe toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware chrome glyphs\n(`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch with the active pack.",
+     "about": "Semantic icon layer (R6). A component asks `Icon` for a meaning such as `settings` or `delete`, and `IconProvider`\nchooses which official 24px icon pack draws it (`DREAMDIVER_ICONS` by default, or an optional pack such as\n`NEOTOKYO_ICONS` from `@acaprino/sigrid/icons-neotokyo` or `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`).\nAxiom (no cross-pack fallback): when an app chooses pack X, every icon MUST come from pack X itself — never\nfalling back to `DREAMDIVER_ICONS` or another pack. A new meaning added to `ICON_NAMES` is drawn in Sigrid's\nthree original packs and mapped in every upstream pack using its exact match or the semantically/graphically closest\nglyph from that same pack. The toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware\nchrome glyphs (`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch together.",
      "functions": [
       {
        "name": "useIconPack",
        "call": "() => IconPack",
-       "doc": "The active icon pack (`NEOTOKYO_ICONS` by default, or the pack given to the enclosing `IconProvider`)."
+       "doc": "The active icon pack (`DREAMDIVER_ICONS` by default, or the pack given to the enclosing `IconProvider`)."
       }
      ]
     },
@@ -1270,6 +1580,13 @@
         }
        ]
       }
+     ]
+    },
+    {
+     "file": "src/internal/DreamdiverIcons/index.tsx",
+     "about": "Sigrid original quiet editorial & poetic focus icon pack (1.35px butt-cap rounded-join strokes with crisp unbloated focal dots).\nOriginal Sigrid artwork (261 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nExported from `@acaprino/sigrid` as the built-in default (and re-exported from `@acaprino/sigrid/icons-dreamdiver`).",
+     "also": [
+      "DREAMDIVER_ICONS"
      ]
     },
     {
@@ -1404,7 +1721,7 @@
     },
     {
      "file": "src/internal/glyph.tsx",
-     "about": "Shared SVG glyph factory for Sigrid icon packs (Sigrid's four original packs and five shadcn-aligned packs).\nOutline stroke glyphs draw on a 24x24 viewBox with `currentColor` stroke and read `--font-icon-stroke` / `--icon-stroke`\nvia `data-glyph=\"\"`. `Section 9` marks `data-glyph-sharp=\"\"` to preserve `butt`/`miter` joins, while `Dreamdiver`\nmarks `data-glyph-cap=\"butt\"` to preserve crisp `butt` terminals with calm `round` joins. Filled-contour glyphs (`Phosphor`, `Remix`, `Xiox`) render with `fill=\"currentColor\"` and\n`data-glyph=\"fill\"` so touch scaling applies without distorting contour shapes. Every glyph registers with `isGlyph`.",
+     "about": "Shared SVG glyph factory for Sigrid icon packs (Sigrid's three original packs and five shadcn-aligned packs).\nOutline stroke glyphs draw on a 24x24 viewBox with `currentColor` stroke and read `--font-icon-stroke` / `--icon-stroke`\nvia `data-glyph=\"\"`. `Neo-Tokyo` marks `data-glyph-sharp=\"\"` to preserve `butt`/`miter` joins, while `Dreamdiver`\nmarks `data-glyph-cap=\"butt\"` to preserve crisp `butt` terminals with calm `round` joins. Filled-contour glyphs (`Phosphor`, `Remix`, `Xiox`) render with `fill=\"currentColor\"` and\n`data-glyph=\"fill\"` so touch scaling applies without distorting contour shapes. Every glyph registers with `isGlyph`.",
      "also": [
       "Glyph",
       "GlyphProps"
@@ -1412,16 +1729,16 @@
     },
     {
      "file": "src/internal/icon-pack.tsx",
-     "about": "Root icon pack context: an app picks one icon pack for its whole interface at the root (`IconProvider`), keeping\n`<Icon name=\"…\" />` and every built-in control's chrome (chevrons, checks, sort arrows, drag grips) on the same set.\nWithout `IconProvider` (or with `pack={undefined}`), Sigrid renders its built-in `NEOTOKYO_ICONS` pack.",
+     "about": "Root icon pack context: an app picks one icon pack for its whole interface at the root (`IconProvider`), keeping\n`<Icon name=\"…\" />` and every built-in control's chrome (chevrons, checks, sort arrows, drag grips) on the same set.\nWithout `IconProvider` (or with `pack={undefined}`), Sigrid renders its built-in `DREAMDIVER_ICONS` pack.\nAxiom (no cross-pack fallback): once pack X is chosen, every semantic icon and chrome glyph MUST belong to pack X\nitself — never falling back to `DREAMDIVER_ICONS` or another pack.",
      "components": [
       {
        "name": "IconProvider",
-       "doc": "Sets the icon pack for an app at its root (`NEOTOKYO_ICONS` by default, or an optional official pack such as `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`). Both `<Icon name=\"…\" />` and internal toolkit controls (selects, menus, tables, toolbars, drag grips) switch together.",
+       "doc": "Sets the icon pack for an app at its root (`DREAMDIVER_ICONS` by default, or an optional official pack such as `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`). Both `<Icon name=\"…\" />` and internal toolkit controls (selects, menus, tables, toolbars, drag grips) switch together.",
        "props": [
         {
          "name": "pack",
          "type": "IconPack",
-         "doc": "The icon pack drawn by `Icon` and the toolkit's controls inside this subtree. Absent: `NEOTOKYO_ICONS`."
+         "doc": "The icon pack drawn by `Icon` and the toolkit's controls inside this subtree. Absent: `DREAMDIVER_ICONS`."
         },
         {
          "name": "children",
@@ -1434,23 +1751,23 @@
      "types": [
       {
        "name": "IconPack",
-       "doc": "A complete 24px outline icon pack for `IconProvider`: every semantic `IconName` plus the toolkit's chrome glyphs.",
+       "doc": "A complete, self-contained 24px icon pack for `IconProvider`: maps every semantic `IconName` and every toolkit `ChromeGlyphName` natively from its own set, with zero cross-pack fallback to `DREAMDIVER_ICONS` or any other pack.",
        "fields": [
         {
          "name": "id",
          "type": "string",
          "required": true,
-         "doc": "Stable identifier of the pack (for example `'neotokyo'` or `'lucide'`)."
+         "doc": "Stable identifier of the pack (for example `'dreamdiver'` or `'lucide'`)."
         },
         {
          "name": "label",
          "type": "string",
          "required": true,
-         "doc": "Display name of the pack (for example `'Neo-Tokyo'` or `'Lucide'`)."
+         "doc": "Display name of the pack (for example `'Dreamdiver'` or `'Lucide'`)."
         },
         {
          "name": "icons",
-         "type": "Readonly<Record<\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | …",
+         "type": "Readonly<Record<\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevr…",
          "required": true,
          "doc": "Semantic drawings keyed by every `IconName`."
         },
@@ -2144,17 +2461,17 @@
         },
         {
          "name": "off",
-         "type": "readonly (\"dialog\" | \"progress\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"detent\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"avatar-spin\" | …",
+         "type": "readonly (\"sidebar\" | \"dialog\" | \"progress\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"detent\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"ava…",
          "required": true
         },
         {
          "name": "on",
-         "type": "readonly (\"dialog\" | \"progress\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"detent\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"avatar-spin\" | …",
+         "type": "readonly (\"sidebar\" | \"dialog\" | \"progress\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"detent\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"ava…",
          "required": true
         },
         {
          "name": "speed",
-         "type": "Readonly<Partial<Record<\"dialog\" | \"progress\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"detent\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"a…",
+         "type": "Readonly<Partial<Record<\"sidebar\" | \"dialog\" | \"progress\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"detent\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"…",
          "required": true
         },
         {
@@ -2564,13 +2881,6 @@
      ]
     },
     {
-     "file": "src/internal/NeoTokyoIcons/index.tsx",
-     "about": "Sigrid built-in default original ultra-clean editorial icon pack (slender 1.3px strokes, restrained curves and subtle 45-degree chamfers).\nOriginal Sigrid artwork (255 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies or third-party assets).\nExported from `@acaprino/sigrid` as the built-in default (and re-exported from `@acaprino/sigrid/icons-neotokyo`).",
-     "also": [
-      "NEOTOKYO_ICONS"
-     ]
-    },
-    {
      "file": "src/internal/overlay.ts",
      "about": "True for a press on the bar of a window (`TitleBar`). In a desktop frame the overlays open under the bar, so a\npress on it is outside them: but the user is moving or minimizing the window, not leaving the dialog.",
      "functions": [
@@ -2762,7 +3072,7 @@
         },
         {
          "name": "combo",
-         "type": "\"bold\" | \"clean\" | \"soft\"",
+         "type": "\"soft\" | \"bold\" | \"clean\"",
          "required": true
         }
        ]
@@ -2988,12 +3298,12 @@
         },
         {
          "name": "controls",
-         "type": "\"strong\" | \"divider\"",
+         "type": "\"divider\" | \"strong\"",
          "doc": "The edge of outline actions and resting control borders. `divider` (default) uses `line` for outline buttons and a `1.65:1` resting hairline for `input` (`border-input`, snapping to `ring` >= 3:1 on focus). `strong` raises both outline buttons and resting control borders to `3:1` and sets `data-controls=\"strong\"`."
         },
         {
          "name": "tabs",
-         "type": "\"bold\" | \"plain\"",
+         "type": "\"plain\" | \"bold\"",
          "doc": "How the chosen view of a bar (`ToolbarTab`) and the chosen item of a segment (`ToggleGroup`) are marked. Absent, `plain` or any other value: as the toolkit draws them (weight 600; a round line under the view; a raised thumb in the segment). `bold`: the mark is the weight and the accent, an exception to R7 a theme asks for: the chosen one is weight 700 on the ink and the others 500 and muted; the view has a square 2px line that grows from its middle (with motion on); the segment is a track with 2px inside it and the chosen item has the accent at 16% as its fill and at 55% as its border. The engine writes `data-tabs=\"bold\"` on the root. The toolkit's own fonts stop at 600: a theme that asks for this takes a font with a 700 (`SYSTEM_FONT`)."
         },
         {
@@ -3079,6 +3389,7 @@
       }
      ],
      "also": [
+      "BUNDLED_FONT_IDS",
       "COLOR_HARMONIES",
       "ColorHarmony",
       "DARK_DEPTHS",
@@ -3253,7 +3564,7 @@
         },
         {
          "name": "tint",
-         "type": "\"strong\" | \"soft\" | \"medium\"",
+         "type": "\"soft\" | \"strong\" | \"medium\"",
          "doc": "The strength of a derived tint (`match`, `complement`). Default: medium."
         },
         {
@@ -3263,7 +3574,7 @@
         },
         {
          "name": "sidebar",
-         "type": "\"light\" | \"dark\" | \"theme\"",
+         "type": "\"dark\" | \"light\" | \"theme\"",
          "doc": "The sidebar. Default: the theme's."
         }
        ]
@@ -3314,7 +3625,7 @@
        "fields": [
         {
          "name": "intensity",
-         "type": "\"vivid\" | \"soft\" | \"theme\" | \"bright\" | \"faded\"",
+         "type": "\"soft\" | \"vivid\" | \"bright\" | \"theme\" | \"faded\"",
          "doc": "Absent: `DEFAULT_TONE_INTENSITY`. `theme` is a choice of its own: as the theme was designed."
         },
         {
@@ -3355,8 +3666,13 @@
       },
       {
        "name": "applyHeadingFont",
-       "call": "(el: HTMLElement, font: FontId | null, weight?: HeadingWeight) => void",
-       "doc": "Puts a font on the titles of an element (`Heading`, the `font-heading` class): `--font-heading`, its weight in `--font-heading-weight` and `data-font-heading`. Passing `null` clears the overrides so titles use the inherited heading role, which defaults to the interface font at 500. An explicit font can use 400, 500 or 600."
+       "call": "(el: HTMLElement, font: FontId | null, weight?: HeadingWeight, stretch?: string | null) => void",
+       "doc": "Puts a font on the titles of an element (`Heading`, the `font-heading` class): `--font-heading`, its weight in `--font-heading-weight`, optional width stretch in `--font-heading-stretch`, and `data-font-heading`. Passing `null` clears the overrides so titles use the inherited heading role, which defaults to the interface font at 500. An explicit font can use 400, 500 or 600."
+      },
+      {
+       "name": "applyNumericFont",
+       "call": "(el: HTMLElement, font: FontId | null, { stretch }?: NumericFontOptions) => void",
+       "doc": "Puts a dedicated font on numeric figures (`Metric`, `Count`, `ProgressRing`, numeric `TableCell`, `Text numeric`, `Chart`, `ItemRow` numeric facts/meta, `DayStrip` notes and `font-numeric`): writes `--font-numeric`, optional width stretch in `--font-numeric-stretch`, and `data-font-numeric`. Passing `null` clears the override so figures inherit the interface font (`--font-sans`) with `tabular-nums`."
       },
       {
        "name": "applyTheme",
@@ -3395,6 +3711,16 @@
          "name": "iconStroke",
          "type": "number",
          "doc": "Shared standard icon stroke in CSS pixels. Omit it to inherit the stroke (1.5px by default)."
+        }
+       ]
+      },
+      {
+       "name": "NumericFontOptions",
+       "fields": [
+        {
+         "name": "stretch",
+         "type": "string",
+         "doc": "Optional `font-stretch` percentage (50%–200%, e.g. `'108%'`) for variable-width numeric faces such as `archivo`."
         }
        ]
       },
@@ -3449,8 +3775,12 @@
       "BASE_THEME",
       "FONT_VARIABLE",
       "HEADING_FONT_VARIABLE",
+      "HEADING_STRETCH_VARIABLE",
       "HEADING_WEIGHT_VARIABLE",
       "HeadingWeight",
+      "MONO_FONT_VARIABLE",
+      "NUMERIC_FONT_VARIABLE",
+      "NUMERIC_STRETCH_VARIABLE",
       "THEME_ATTRIBUTES",
       "THEME_VARIABLES"
      ]
@@ -3625,7 +3955,7 @@
         },
         {
          "name": "palette",
-         "type": "{ readonly placeholder: string; readonly empty: string; readonly command: string; readonly keys: string; readonly checked?: string; readonly unchecked?: string; }",
+         "type": "{ readonly placeholder: string; readonly empty: string; readonly emptyFor?: ((query: string) => string) | undefined; readonly command: string; readonly keys: string; readonly checked?: string; readon…",
          "required": true
         },
         {
@@ -3732,7 +4062,7 @@
         },
         {
          "name": "widgetGrid",
-         "type": "{ readonly arrange: string; readonly done: string; readonly size: (title: string) => string; readonly small: string; readonly medium: string; readonly large: string; }",
+         "type": "{ readonly arrange: string; readonly done: string; readonly size: (title: string) => string; readonly small: string; readonly medium: string; readonly large: string; readonly move: (title: string, si…",
          "required": true
         },
         {
@@ -3761,6 +4091,12 @@
          "required": true
         },
         {
+         "name": "responseStream",
+         "type": "{ readonly answerOf: (agent: string) => string; readonly writing: string; readonly waiting: string; readonly stopped: string; readonly failed: string; readonly stop: string; readonly continue: string…",
+         "required": true,
+         "doc": "What `ResponseStream` says by itself: streaming states, steer/queued chips, bends, footer actions and live announcements."
+        },
+        {
          "name": "permission",
          "type": "{ readonly allow: string; readonly deny: string; readonly change: string; readonly scope: string; readonly asks: string; }",
          "required": true,
@@ -3780,15 +4116,21 @@
         },
         {
          "name": "audio",
-         "type": "{ readonly play: string; readonly pause: string; readonly position: string; readonly timeOf: (now: string, total: string) => string; readonly speed: (rate: number) => string; }",
+         "type": "{ readonly play: string; readonly pause: string; readonly position: string; readonly timeOf: (now: string, total: string) => string; readonly speed: (rate: number) => string; readonly player?: string…",
          "required": true,
-         "doc": "What `AudioPlayer` says by itself."
+         "doc": "What `AudioPlayer` and `TurntablePlayer` say by itself."
         },
         {
          "name": "dictation",
          "type": "{ readonly label: string; readonly start: string; readonly stop: string; readonly listening: string; readonly level: string; readonly text: string; readonly denied: string; readonly noMicrophone: str…",
          "required": true,
          "doc": "What `Dictation` and `useDictation` say by themselves."
+        },
+        {
+         "name": "voiceRecorder",
+         "type": "{ readonly label: string; readonly start: string; readonly stop: string; readonly play: string; readonly pause: string; readonly idle: string; readonly idleTouch: string; readonly listening: string; …",
+         "required": true,
+         "doc": "What `VoiceRecorder` and `useVoiceRecorder` say by themselves."
         },
         {
          "name": "transcript",
@@ -3980,7 +4322,7 @@
         },
         {
          "name": "palette",
-         "type": "Partial<{ readonly placeholder: string; readonly empty: string; readonly command: string; readonly keys: string; readonly checked?: string; readonly unchecked?: string; }>"
+         "type": "Partial<{ readonly placeholder: string; readonly empty: string; readonly emptyFor?: ((query: string) => string) | undefined; readonly command: string; readonly keys: string; readonly checked?: string…"
         },
         {
          "name": "scheme",
@@ -4067,7 +4409,7 @@
         },
         {
          "name": "widgetGrid",
-         "type": "Partial<{ readonly arrange: string; readonly done: string; readonly size: (title: string) => string; readonly small: string; readonly medium: string; readonly large: string; }>"
+         "type": "Partial<{ readonly arrange: string; readonly done: string; readonly size: (title: string) => string; readonly small: string; readonly medium: string; readonly large: string; readonly move: (title: st…"
         },
         {
          "name": "reorder",
@@ -4090,6 +4432,11 @@
          "type": "Partial<{ readonly conversation: string; readonly latest: string; readonly user: string; readonly assistant: string; readonly retry: string; readonly good: string; readonly bad: string; readonly mess…"
         },
         {
+         "name": "responseStream",
+         "type": "Partial<{ readonly answerOf: (agent: string) => string; readonly writing: string; readonly waiting: string; readonly stopped: string; readonly failed: string; readonly stop: string; readonly continue…",
+         "doc": "What `ResponseStream` says by itself: streaming states, steer/queued chips, bends, footer actions and live announcements."
+        },
+        {
          "name": "permission",
          "type": "Partial<{ readonly allow: string; readonly deny: string; readonly change: string; readonly scope: string; readonly asks: string; }>",
          "doc": "What a `PermissionRequest` says by itself."
@@ -4106,13 +4453,18 @@
         },
         {
          "name": "audio",
-         "type": "Partial<{ readonly play: string; readonly pause: string; readonly position: string; readonly timeOf: (now: string, total: string) => string; readonly speed: (rate: number) => string; }>",
-         "doc": "What `AudioPlayer` says by itself."
+         "type": "Partial<{ readonly play: string; readonly pause: string; readonly position: string; readonly timeOf: (now: string, total: string) => string; readonly speed: (rate: number) => string; readonly player?…",
+         "doc": "What `AudioPlayer` and `TurntablePlayer` say by itself."
         },
         {
          "name": "dictation",
          "type": "Partial<{ readonly label: string; readonly start: string; readonly stop: string; readonly listening: string; readonly level: string; readonly text: string; readonly denied: string; readonly noMicroph…",
          "doc": "What `Dictation` and `useDictation` say by themselves."
+        },
+        {
+         "name": "voiceRecorder",
+         "type": "Partial<{ readonly label: string; readonly start: string; readonly stop: string; readonly play: string; readonly pause: string; readonly idle: string; readonly idleTouch: string; readonly listening: …",
+         "doc": "What `VoiceRecorder` and `useVoiceRecorder` say by themselves."
         },
         {
          "name": "transcript",
@@ -4283,15 +4635,15 @@
     },
     {
      "file": "src/icons.tsx",
-     "about": "Semantic icon layer (R6). A component asks `Icon` for a meaning such as `settings` or `delete`, and `IconProvider`\nchooses which official 24px icon pack draws it (`NEOTOKYO_ICONS` by default, or an optional pack such as\n`DREAMDIVER_ICONS` from `@acaprino/sigrid/icons-dreamdiver` or `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`). A new meaning\nis added to `ICON_NAMES` and drawn in Sigrid's original packs. The built-in drawing covers missing upstream meanings.\nThe toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware chrome glyphs\n(`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch with the active pack.",
+     "about": "Semantic icon layer (R6). A component asks `Icon` for a meaning such as `settings` or `delete`, and `IconProvider`\nchooses which official 24px icon pack draws it (`DREAMDIVER_ICONS` by default, or an optional pack such as\n`NEOTOKYO_ICONS` from `@acaprino/sigrid/icons-neotokyo` or `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`).\nAxiom (no cross-pack fallback): when an app chooses pack X, every icon MUST come from pack X itself — never\nfalling back to `DREAMDIVER_ICONS` or another pack. A new meaning added to `ICON_NAMES` is drawn in Sigrid's\nthree original packs and mapped in every upstream pack using its exact match or the semantically/graphically closest\nglyph from that same pack. The toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware\nchrome glyphs (`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch together.",
      "components": [
       {
        "name": "Icon",
-       "doc": "An icon by its meaning, drawn from the active icon pack (`NEOTOKYO_ICONS` by default, or the pack passed to `IconProvider`). Decorative: the label next to it names the thing, so it is hidden from screen readers. A name the catalogue does not define (from data) is an empty slot of the same size, so the row keeps its alignment (R6).",
+       "doc": "An icon by its meaning, drawn from the active icon pack (`DREAMDIVER_ICONS` by default, or the pack passed to `IconProvider`). Decorative: the label next to it names the thing, so it is hidden from screen readers. A name the catalogue does not define (from data) is an empty slot of the same size, so the row keeps its alignment (R6).",
        "props": [
         {
          "name": "name",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
+         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "required": true
         },
         {
@@ -5532,6 +5884,11 @@
          "doc": "As tall as the region that holds it, which gives it its height (the content of the frame, a pane, the body of a `Page fit`, another `Column fill`): a part of it that fills (`GraphCanvas`, `VirtualList`, `Empty`, a `Column`) takes the height its other parts leave. With a `GraphCanvas` that fills in it, it is never shorter than what its parts need: the region scrolls, and the canvas covers nothing that follows. Absent: as tall as its parts."
         },
         {
+         "name": "selectable",
+         "type": "boolean",
+         "doc": "Override text selection inside this column (`data-selectable`): `true` enables selecting and copying even inside a desktop or native `AppShell`, `false` disables selection even on the web or inside a selectable container, and omitted inherits from the surrounding region."
+        },
+        {
          "name": "children",
          "type": "React.ReactNode"
         }
@@ -5696,7 +6053,7 @@
        "props": [
         {
          "name": "variant",
-         "type": "\"body\" | \"caption\" | \"strong\" | \"note\" | \"soft\" | \"muted\" | \"kicker\"",
+         "type": "\"soft\" | \"strong\" | \"body\" | \"caption\" | \"note\" | \"muted\" | \"kicker\"",
          "doc": "`body` (the default) is the text around it; `soft`: running text, the body of a message or a paragraph under a title; `strong`: the words that carry a line (a name, a subject), at medium weight in the colour of the line; `muted`: words of less weight, in the muted ink; `note`: a 13px muted line beside or under a title (a date, an address); `caption`: a small line under a thing; `kicker`: the small label above a title."
         },
         {
@@ -5717,7 +6074,17 @@
         {
          "name": "mono",
          "type": "boolean",
-         "doc": "A path, an id, a command: the monospace face at 13px (DESIGN.md `code-sm`), and it can be selected and copied wherever it is (in the chrome of a desktop frame too). A long one breaks anywhere instead of widening its place, unless it is cut (`truncate`) or keeps its breaks (`pre`)."
+         "doc": "A path, an id, a command: the monospace face at 13px (DESIGN.md `code-sm`), and it can be selected and copied wherever it is (in a desktop or native frame too). A long one breaks anywhere instead of widening its place, unless it is cut (`truncate`) or keeps its breaks (`pre`)."
+        },
+        {
+         "name": "numeric",
+         "type": "boolean",
+         "doc": "A figure, metric, count, macro, pace or price: renders with `font-numeric` (`--font-numeric` falling back to `--font-sans`, with `tabular-nums` and optional width stretch set by `applyNumericFont`)."
+        },
+        {
+         "name": "selectable",
+         "type": "boolean",
+         "doc": "Override text selection (`data-selectable`): `true` enables selecting and copying even inside a desktop or native `AppShell`, `false` disables selection even on the web or inside a selectable container, and omitted inherits from the surrounding region (defaulting to `true` when `mono` is set)."
         },
         {
          "name": "tone",
@@ -5841,7 +6208,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
+         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "One of Sigrid's icons, drawn in the box while the picture loads and when it fails. Without it the box is empty, at the same size."
         },
         {
@@ -6024,7 +6391,7 @@
     },
     {
      "file": "src/primitives/progress.tsx",
-     "about": "How far a task is: a bar (`Progress`), a ring (`ProgressRing`) or blocks (`ProgressSegments`), one API for the three.\nWritten by hand: Ark's Progress names the bar with its own value («45%») and gives no `aria-valuetext`, and there is no\nkeyboard to inherit. The bar is a slim continuous rail; discrete steps use separate short rails.\nThe colours: the track is the ink at 10%, the range is the accent as progress (R2); done is the\nsuccess colour and a failure the destructive one, each with a word (DESIGN.md \"Status\": a colour is never alone).\nA failure also has the one look it has everywhere: Sigrid's `error` icon (the circle with an X), inside the ring and\nbefore the word of the bar and of the blocks.\nThe range uses the registered progress transition when motion is enabled. Its fill uses the same accent mark\nas a checkbox or switch (DESIGN.md Colors).\nNot knowing how far it is (`value={null}`) is a track with no range and the word «In progress», not a loop.\nIn a line of words (the frame's status row, docs/patterns.md «Progress of a task») the bar is `inline`: a fixed width\nthat does not give way, so the words beside it stay put while the value moves. Its text (the value, «Complete»,\n«In progress») stands beside the bar, in the same line, and never under it: a status row has one line.\nA colour of its own (`color`). The owner's rule of 2026-12-02: a part takes the colour the app gives it; the accent\nis what it has when the app gives none. It is the rule, not an exception to R2 or R10: R2 says what the accent marks\nwhere the theme chooses, R10 how a colour the person gave to a thing is shown; this is the app's own choice for a\npart. So where the bar measures one thing among others that each have a colour (a nutrient, a category, a budget),\nthe range is that colour. The colours are the toolkit's colour system (`internal/own-color.ts`): a tint by its\nname or by its colour of the palette is drawn in its Vivid scale, any other `#rrggbb` as given.\nIt stays that colour when it is full: it says what is measured, not how the task went.\nA failure is still red, and every state still says its word.\nA large ring (`size=\"lg\"`) is the one figure a screen is about (docs/mobile.md, «One thing is the largest»): what it\nholds is at the display size, in the ink, with what it is under it. The smaller rings stand beside a name.\nFor screen readers: `role=\"progressbar\"` named by the app, with `aria-valuenow` and, always, `aria-valuetext` («45%»,\n«Complete»). The visible text repeats it and is hidden from them. A page that updates a value often should\nannounce the end and the failure only, in a live region of its own, not every percent.",
+     "about": "How far a task is: a bar (`Progress`), a ring (`ProgressRing`) or blocks (`ProgressSegments`), one API for the three.\nWritten by hand: Ark's Progress names the bar with its own value («45%») and gives no `aria-valuetext`, and there is no\nkeyboard to inherit. The bar is a slim continuous rail; discrete steps use separate short rails.\nThe colours: the active track is neutral (`stroke-ink/10`, matching linear `Progress`), the range is the accent\nas progress (R2); done is the success colour and a failure the destructive one, each with a word (DESIGN.md \"Status\":\na colour is never alone).\nA failure also has the one look it has everywhere: Sigrid's `error` icon (the circle with an X), inside the ring and\nbefore the word of the bar and of the blocks.\nThe range uses the registered progress transition when motion is enabled. Its fill uses the same accent mark\nas a checkbox or switch (DESIGN.md Colors).\nNot knowing how far it is (`value={null}`) is a track with no range and the word «In progress», not a loop.\nIn a line of words (the frame's status row, docs/patterns.md «Progress of a task») the bar is `inline`: a fixed width\nthat does not give way, so the words beside it stay put while the value moves. Its text (the value, «Complete»,\n«In progress») stands beside the bar, in the same line, and never under it: a status row has one line.\nA colour of its own (`color`). The owner's rule of 2026-12-02: a part takes the colour the app gives it; the accent\nis what it has when the app gives none. It is the rule, not an exception to R2 or R10: R2 says what the accent marks\nwhere the theme chooses, R10 how a colour the person gave to a thing is shown; this is the app's own choice for a\npart. So where the bar measures one thing among others that each have a colour (a nutrient, a category, a budget),\nthe range is that colour. The colours are the toolkit's colour system (`internal/own-color.ts`): a tint by its\nname or by its colour of the palette is drawn in its Vivid scale, any other `#rrggbb` as given.\nIt stays that colour when it is full: it says what is measured, not how the task went.\nA failure is still red, and every state still says its word.\nA large ring (`size=\"lg\"`) is the one figure a screen is about (docs/mobile.md, «One thing is the largest»): what it\nholds is at the display size, in the ink, with what it is under it. The smaller rings stand beside a name.\nFor screen readers: `role=\"progressbar\"` named by the app, with `aria-valuenow` and, always, `aria-valuetext` («45%»,\n«Complete»). The visible text repeats it and is hidden from them. A page that updates a value often should\nannounce the end and the failure only, in a live region of its own, not every percent.",
      "components": [
       {
        "name": "Progress",
@@ -6145,7 +6512,7 @@
         {
          "name": "size",
          "type": "\"md\" | \"sm\" | \"lg\"",
-         "doc": "`sm` (40px) and `md` (64px) stand beside a name. `lg` (160px) is the one figure a screen is about (docs/mobile.md, «One thing is the largest»): what it holds is drawn at the display size, in the ink. One on a screen."
+         "doc": "`sm` (40px) and `md` (64px) stand beside a name. `lg` (192px) is the one figure a screen is about (docs/mobile.md, «One thing is the largest»): what it holds is drawn at the display size, in the ink. One on a screen."
         },
         {
          "name": "children",
@@ -6331,7 +6698,7 @@
        "props": [
         {
          "name": "options",
-         "type": "O[]",
+         "type": "readonly O[]",
          "required": true
         },
         {
@@ -6376,7 +6743,7 @@
         },
         {
          "name": "groups",
-         "type": "SelectGroup<O>[]",
+         "type": "readonly SelectGroup<O>[]",
          "doc": "Grouped options, with a non-selectable heading (Ark UI's `Select.ItemGroup`), after `options`."
         },
         {
@@ -6388,6 +6755,11 @@
          "name": "renderMark",
          "type": "((option: O) => React.ReactNode)",
          "doc": "The mark drawn before an option's label in the button and list (`aria-hidden`), or null for none. Absent: no mark."
+        },
+        {
+         "name": "renderPreview",
+         "type": "((option: O) => React.ReactNode)",
+         "doc": "Visual preview drawn above each option's label inside the open popup, turning the list into a 2-column card grid (`data-layout=\"cards\"`) while keeping the closed trigger compact. The preview box is decorative (`aria-hidden`, `inert`, `data-primary-free`, `data-surface-free`). Absent: standard list rows."
         },
         {
          "name": "disabled",
@@ -6436,14 +6808,14 @@
         },
         {
          "name": "options",
-         "type": "O[]",
+         "type": "readonly O[]",
          "required": true
         }
        ]
       },
       {
        "name": "SelectOption",
-       "doc": "An option: a value and its label. An app can add its own fields (`O extends SelectOption`) and draw them before the label with `renderMark` (a coloured shape, for example): the mark is the app's, the list is the toolkit's. `style` is put on the label in the list: a font shown in its own face, for example.",
+       "doc": "An option: a value and its label, with an optional quiet `description` shown under the label in the open list or card grid. An app can add its own fields (`O extends SelectOption`) and draw them before the label with `renderMark` (a coloured shape, for example) or above the label as a visual preview card with `renderPreview`: the mark or preview is the app's, the list is the toolkit's. `style` is put on the label (a font shown in its own face, for example).",
        "fields": [
         {
          "name": "value",
@@ -6454,6 +6826,11 @@
          "name": "label",
          "type": "string",
          "required": true
+        },
+        {
+         "name": "description",
+         "type": "string",
+         "doc": "Optional short secondary line shown under `label` inside the open list or card grid."
         },
         {
          "name": "style",
@@ -8161,7 +8538,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
+         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "Its icon, by one of Sigrid's names; without one the row keeps the empty slot (R6)."
         },
         {
@@ -8198,7 +8575,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
+         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "Its icon, by one of Sigrid's names; without one the row keeps the empty slot (R6)."
         },
         {
@@ -8253,7 +8630,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…"
+         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…"
         },
         {
          "name": "disabled",
@@ -8842,7 +9219,12 @@
         {
          "name": "code",
          "type": "boolean",
-         "doc": "The value is code, a path or an id: the monospace face, broken anywhere."
+         "doc": "The value is code, a path or an id: the monospace face, broken anywhere, selectable by default."
+        },
+        {
+         "name": "selectable",
+         "type": "boolean",
+         "doc": "Override text selection on the value (`data-selectable`): `true` makes it selectable even in a desktop or native `AppShell`, `false` disables selection explicitly, and omitted defaults to `true` when `code` is set."
         },
         {
          "name": "note",
@@ -9497,11 +9879,11 @@
     },
     {
      "file": "src/components/focus-card.tsx",
-     "about": "A single-focus card for doing or deciding one thing at a time: a tinted rounded surface with a short eyebrow, an\noptional corner badge (such as a running timer), a large heading (optionally clickable to open details), a body\nslot, and a centered row of round actions overhanging its lower edge (the center primary action larger and solid,\nthe side actions raised circles with their label underneath).",
+     "about": "A single-focus card for doing or deciding one thing at a time: a raised or tinted card aligned to the page margin,\nwith a short eyebrow, an optional corner badge (such as a running timer), a clear heading (optionally clickable to\nopen details), a body slot, and an inline row of actions aligned to the same start edge (at most one solid primary\naction per R3).",
      "components": [
       {
        "name": "FocusCard",
-       "doc": "Focused hero card with overhanging circular actions.",
+       "doc": "Focused hero card aligned to the page margin with calm inline actions.",
        "props": [
         {
          "name": "aria-label",
@@ -9511,12 +9893,12 @@
         {
          "name": "tone",
          "type": "FocusCardTone",
-         "doc": "Surface tone of the card. Default `soft`."
+         "doc": "Surface tone of the card. Default `soft` (calm raised surface)."
         },
         {
          "name": "eyebrow",
          "type": "React.ReactNode",
-         "doc": "Short uppercase label at the top of the card (e.g. «2 · Decide · 1 of 4»)."
+         "doc": "Short uppercase label at the top of the card (e.g. «Up next»)."
         },
         {
          "name": "badge",
@@ -9556,7 +9938,7 @@
         {
          "name": "actions",
          "type": "readonly FocusCardAction[]",
-         "doc": "Up to three round action buttons overhanging the bottom edge of the card."
+         "doc": "Inline action buttons aligned to the card's start edge."
         },
         {
          "name": "className",
@@ -9578,23 +9960,28 @@
          "name": "label",
          "type": "string",
          "required": true,
-         "doc": "Short label shown beneath the round button and announced as its accessible name."
+         "doc": "Short label shown inside the button."
         },
         {
          "name": "icon",
          "type": "React.ReactNode",
          "required": true,
-         "doc": "Icon inside the round button."
+         "doc": "Icon before the label."
         },
         {
          "name": "primary",
          "type": "boolean",
-         "doc": "Center primary action: larger solid primary circle. At most one per card (R3)."
+         "doc": "Primary action: solid fill. At most one per card/region (R3)."
+        },
+        {
+         "name": "variant",
+         "type": "\"outline\" | \"ghost\"",
+         "doc": "Variant for secondary actions (`outline` default, or `ghost` for quiet tertiary actions). Ignored when `primary` is set."
         },
         {
          "name": "pressed",
          "type": "boolean",
-         "doc": "Pressed toggle state (such as an active focus timer): fills the side circle in the calm selection tint (R1/R3)."
+         "doc": "Pressed toggle state (such as an active focus timer): fills the button in the calm selection tint (R1/R3)."
         },
         {
          "name": "disabled",
@@ -10155,6 +10542,16 @@
          "doc": "The level of its heading: 2 (the default) for a group of the page, 3 for a group inside a part."
         },
         {
+         "name": "sticky",
+         "type": "boolean",
+         "doc": "The heading stays at the top of what scrolls while the rows of its group pass under it, and the heading of the next group pushes it away: in a long list the reader always sees which group the rows in sight belong to. It stands on the page's own fill, so the rows do not show through. For a list set in the page, whose scrolling is the page's; not in a card or a sidebar, whose fill is another."
+        },
+        {
+         "name": "prominent",
+         "type": "boolean",
+         "doc": "The heading reads as a title (18px, in the ink), with the count quiet at the end of its line, and not as the small label of a sidebar's group: for the groups of a list that is the page itself, where the heading is what the eye steers by while the rows scroll. Without an icon it keeps no slot for one, so the title starts where the rows do."
+        },
+        {
          "name": "icon",
          "type": "React.ReactNode",
          "doc": "Before the name: the colour the person gave to it (a `Dot`) or an icon. Without one the slot stays, empty, so the names line up."
@@ -10194,6 +10591,11 @@
          "doc": "The arrow turns and the rows glide when the reader folds or unfolds the group. Absent: as `MotionProvider` says."
         },
         {
+         "name": "flush",
+         "type": "boolean",
+         "doc": "The group's icon and title start on the line of what is around the group (matching `ItemList flush`), and when `collapsible` the hover/focus fill of its heading reaches 12px past that line at each side. Absent: the heading is inset 12px inside the group, as in a sidebar or a card."
+        },
+        {
          "name": "children",
          "type": "React.ReactNode",
          "doc": "The rows of the group: an `ItemList`. Not drawn while the group is folded."
@@ -10226,6 +10628,11 @@
          "doc": "The words of the rows start on the line of what is around the list (a heading, a field, a paragraph), and the fill of a row under the pointer or chosen reaches 12px past them at each side: for a list set straight in a page or a column, as on a phone. Absent: the rows are as wide as the list and their words 12px inside it, as in a sidebar or a card, whose edge the fill must not cross."
         },
         {
+         "name": "divided",
+         "type": "boolean",
+         "doc": "A hairline between one row and the next: for rows of more than one line (a title over its facts, a control under them), where the gap between two rows is no wider than the gaps inside one and the eye cannot tell where a row ends. The line is as wide as the rows (to the fill's edge in a `flush` list) and is the list's only mark: no line before the first row or after the last, none in a list under a row (`below`) unless that list asks for it too. Absent: the rows are 2px apart with no line, as a list of one-line rows needs."
+        },
+        {
          "name": "className",
          "type": "string"
         },
@@ -10253,6 +10660,11 @@
          "name": "description",
          "type": "React.ReactNode",
          "doc": "A second line under the title: who, where, the first words."
+        },
+        {
+         "name": "ledger",
+         "type": "ItemLedger",
+         "doc": "The second line as a ledger (`ItemLedger`): a first column of fixed width, then what takes the room, then one mark at the end. For a list read down its columns, where every row is the same height: use it in place of `facts`, which wrap and give each row its own shape."
         },
         {
          "name": "facts",
@@ -10414,6 +10826,32 @@
        ]
       },
       {
+       "name": "ItemLedger",
+       "doc": "The second line of a row as a ledger: the same things at the same places on every row of the list, so the eye runs down a column instead of reading each line (a day and a project, an amount and an account, a time and a room). One line, never wrapped: what does not fit is cut with an ellipsis.",
+       "fields": [
+        {
+         "name": "start",
+         "type": "React.ReactNode",
+         "doc": "The first column, 72px wide on every row, in tabular figures: a day, a time, an amount. Without one the column stays, with a dash, so `text` starts at the same place on every row."
+        },
+        {
+         "name": "text",
+         "type": "React.ReactNode",
+         "doc": "The second column, which takes the room left and is cut where it ends: where the thing belongs (a project)."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "A colour the person gave to `text` (a project's), one of the palette's: an 8px dot before it (R10)."
+        },
+        {
+         "name": "end",
+         "type": "React.ReactNode",
+         "doc": "One small mark at the end of the line, only read: an icon that says a state of the thing (it repeats)."
+        }
+       ]
+      },
+      {
        "name": "ItemRowDrag",
        "doc": "What a row carries when it is taken up and dropped on another place of the app (a mail on a composer, a task on a project).",
        "fields": [
@@ -10463,7 +10901,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
+         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "required": true,
          "doc": "Icon name from Sigrid's icon set (`delete`, `archive`, `check`…)."
         },
@@ -10659,7 +11097,7 @@
         },
         {
          "name": "variant",
-         "type": "\"quiet\" | \"plain\" | \"raised\"",
+         "type": "\"plain\" | \"quiet\" | \"raised\"",
          "doc": "Card surface: `raised` (`shadow-xs`, default) or `quiet` (`bg-paper-2`, no shadow). Never a border (R4). `plain`: no surface and no padding, on the page itself, for the figure a screen opens with."
         },
         {
@@ -10862,7 +11300,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
+         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "The icon before the title: one of Sigrid's names. `key` by default."
         },
         {
@@ -11182,6 +11620,107 @@
      ]
     },
     {
+     "file": "src/components/response-stream.tsx",
+     "about": "One streamed agent answer through every state: words arriving in a bounded window, stopped and continued from the\nexact word, failed with its reason and retried from there, or finished with copy, regenerate and token/time facts —\nplus steer and queued chips sent while it writes and quiet bend dividers where a steer changed course.\nUses Sigrid's own tokens, controls (`Button`, `Badge`, `Kbd`, `Tooltip`, `CopyButton`), icons across all packs,\ncontrast-solved `ownColorAttrs` for optional agent tints, and English/Italian words. Motion follows live data and\ngestures via the motion registry (`--motion-t-note`, `--motion-t-chip`, `--motion-t-live`, `--motion-t-row-exit`)\nwith no blur, no gradients and no looping animations: everything renders clearly with motion off or reduced.",
+     "components": [
+      {
+       "name": "ResponseStream",
+       "doc": "One agent answer across streaming, stopped, failed and done states, with steer/queued chips and bend dividers.",
+       "props": [
+        {
+         "name": "text",
+         "type": "string",
+         "required": true,
+         "doc": "The answer so far: keep appending while it streams. A trailing half word waits until whole; triple-backtick fences become code blocks."
+        },
+        {
+         "name": "status",
+         "type": "ResponseStreamStatus",
+         "required": true,
+         "doc": "Which state the answer is in: the footer, caret, status label and agent pixel mark follow it."
+        },
+        {
+         "name": "error",
+         "type": "string",
+         "doc": "What went wrong, in one sentence: shown under the partial text when `status` is `'failed'`."
+        },
+        {
+         "name": "steer",
+         "type": "readonly ResponseSteer[]",
+         "doc": "Messages sent while it writes (`steer` bends now; `queued` waits as the next turn). The first queued chip reads Next; more than three fold behind «+ n more»."
+        },
+        {
+         "name": "bends",
+         "type": "readonly ResponseBend[]",
+         "doc": "Character offsets in `text` where a steer bent the answer: draws a quiet dashed divider at each reached offset."
+        },
+        {
+         "name": "agent",
+         "type": "ResponseAgent",
+         "doc": "Who answers: the 3x3 pixel mark is derived deterministically from `id`, with optional `color` from Sigrid hues or `#rrggbb`. Defaults to Assistant."
+        },
+        {
+         "name": "meta",
+         "type": "ResponseStreamMeta",
+         "doc": "Elapsed time (`ms`) and output `tokens` shown in tabular figures in the `done` footer."
+        },
+        {
+         "name": "onStop",
+         "type": "(() => void)",
+         "doc": "Called by the Stop button and by Escape while streaming."
+        },
+        {
+         "name": "onContinue",
+         "type": "(() => void)",
+         "doc": "Called by Continue in the `stopped` footer: keep appending to the same `text`."
+        },
+        {
+         "name": "onRetry",
+         "type": "(() => void)",
+         "doc": "Called by Retry in the `failed` footer: pick up from the text so far."
+        },
+        {
+         "name": "onDismiss",
+         "type": "(() => void)",
+         "doc": "Called once a stopped answer has faded out after pressing Dismiss."
+        },
+        {
+         "name": "onRemoveSteer",
+         "type": "((id: string) => void)",
+         "doc": "Called by the remove button on a steer or queued chip."
+        },
+        {
+         "name": "onCopy",
+         "type": "((text: string) => void)",
+         "doc": "Called after Copy in the `done` footer puts `text` on the clipboard."
+        },
+        {
+         "name": "onRegenerate",
+         "type": "(() => void)",
+         "doc": "Called by Regenerate in the `done` footer: the button renders only when supplied."
+        },
+        {
+         "name": "escToStop",
+         "type": "boolean",
+         "doc": "Escape stops a streaming answer unless focus is in a text field or overlay. Default `true`."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Word/chip entrances and live mark pulse follow motion preferences. Absent: as `MotionProvider` says."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ResponseStreamProps"
+     ]
+    },
+    {
      "file": "src/components/save-status.tsx",
      "about": "A persistent save indicator beside a document, including a retry action when writing fails.",
      "components": [
@@ -11190,7 +11729,7 @@
        "props": [
         {
          "name": "state",
-         "type": "\"unsaved\" | \"saving\" | \"saved\" | \"failed\"",
+         "type": "\"failed\" | \"unsaved\" | \"saving\" | \"saved\"",
          "required": true
         },
         {
@@ -11602,7 +12141,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
+         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "An icon that tells what kind of request it is; none for most."
         }
        ]
@@ -11780,6 +12319,94 @@
        "doc": "The headings of a Markdown text, each with the anchor it takes in an article (`MarkdownBlocks variant=\"article\"`): what an `OnThisPage` is given, from the same source."
       }
      ]
+    },
+    {
+     "file": "src/internal/response-stream-model.ts",
+     "about": "Pure model helpers for `ResponseStream`: deterministic 3x3 agent pixel marks, streaming half-word buffering,\nbend-offset sectioning, fenced code-block parsing, single-pass bounded sliding word windows, completed-sentence\nextraction for screen readers, and duration/token metadata formatting. Zero React and zero DOM dependencies.",
+     "types": [
+      {
+       "name": "ResponseAgent",
+       "doc": "The agent writing the answer.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Stable identifier hashed into the 3x3 pixel mark."
+        },
+        {
+         "name": "name",
+         "type": "string",
+         "required": true,
+         "doc": "Visible name shown in the header and announced in the article label."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "Optional tint from Sigrid's hue names (`blue`, `teal`, …) or `#rrggbb`, contrast-solved via `ownColorAttrs`."
+        }
+       ]
+      },
+      {
+       "name": "ResponseBend",
+       "doc": "A character offset in `text` where a steer changed the course of the answer.",
+       "fields": [
+        {
+         "name": "at",
+         "type": "number",
+         "required": true,
+         "doc": "Character offset inside `text` where the steer took effect."
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "doc": "What the answer was steered with, shown in the quiet divider and read by screen readers."
+        }
+       ]
+      },
+      {
+       "name": "ResponseSteer",
+       "doc": "A message sent while an agent writes.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "kind",
+         "type": "ResponseSteerKind",
+         "required": true,
+         "doc": "`'steer'` bends the current answer now; `'queued'` waits to become the next answer."
+        }
+       ]
+      },
+      {
+       "name": "ResponseStreamMeta",
+       "doc": "Summary numbers shown in the done footer.",
+       "fields": [
+        {
+         "name": "tokens",
+         "type": "number",
+         "doc": "Output token count (`182 tokens`)."
+        },
+        {
+         "name": "ms",
+         "type": "number",
+         "doc": "Elapsed generation time in milliseconds (`6.4s`)."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ResponseSteerKind",
+      "ResponseStreamStatus"
+     ]
     }
    ]
   },
@@ -11814,7 +12441,7 @@
     },
     {
      "file": "src/layout/app-shell.tsx",
-     "about": "The frame of an app: one layout with seven regions, after Imago's `im-shell`, so every app of the suite is laid out\nalike and an app fills in only the regions it needs.\n\n  ┌ title bar: app · views · toolbar · window buttons ───────┐\n  ├ tabs: the views, when they are not in the bar ───────────┤\n  ├ status: the last result · a summary ────────────────────┤\n  │ sidebar │ content                    │ inspector         │\n  │         ├ actions: the primary one at the end ───────────┤\n  ├─────────┴ footer: service · counts · keys ───────────────┤\n  └ bottom bar: the views, when they are at the foot ────────┘\n\nThe frame measures its own width, not the screen's, so a window half-snapped on a wide screen is laid out as the\nnarrow window it is. Three steps, Imago's:\n- 1000px or more: the inspector is docked at the end and pushes the content (or, with `inspectorAt=\"sidebar\"`, beside\n  the sidebar, before the content); under it, it covers the end of the content as a panel with no backdrop (the page\n  beside it keeps working); under 620px, with the sidebar a drawer, it is a page that covers the frame, with the way\n  back at the start of its head, and the buttons at the foot of the frame share its width (a phone);\n- 850px or more: the sidebar is whole, or a rail if the user shrank it; from 620px to 850px it is the rail, whatever\n  the user chose; under 620px it is out of the layout and opens as a drawer from a button of the title bar.\nThe steps are a recommendation, not a rule: an app with a narrower sidebar or a wider inspector passes its own\n(`steps`), and a step set to 0 never happens (`steps={{ rail: 0, sidebar: 0 }}` keeps the sidebar whole at any width).\nWith `desktop` the frame is the window of a program and not a page (what Imago's windows do):\n- its chrome is not selectable and keeps the arrow cursor, as in any program; the content, the body of the\n  inspector, every field and whatever carries `data-selectable` stay selectable (theme.css);\n- what opens over the window (dialogs, sheets, menus, the command palette) opens under the title bar and not over\n  it, so the window can still be moved, minimized and closed while a dialog is open: the overlays of the frame mount\n  into a layer that starts under the bar.\nThe keys and menus of the browser engine are a separate switch, `useDesktopGuard`, since a page in a tab keeps them.\nTwo forms, chosen with `frame`, with the same regions and steps:\n- `line` (the default): one surface, the page, with a line between the regions;\n- `sheet` (Xiox's frame, Imago's Smooth look; its glass is a theme's `material`): the title bar and the sidebar sit on the window's\n  ground with no line and no fill of their own, and the work area (status, content, inspector, actions, footer) is\n  one sheet of the page's surface with a line at its top and, where a sidebar lies beside it, at its start, with the\n  large corner there. The ground is the sidebar's surface, so a light sidebar and the ground are one; a theme with a\n  sidebar of its own colours (`data-sidebar=\"own\"`, a dark or solid column) keeps its column on the lanes' surface.\n  Where the sidebar is a drawer (under 620px) the sheet reaches the window's edge and has no corner.\nThe top of the sheet frame has two forms, chosen with `top`:\n- `bar` (the default): the title bar across the window, the tabs under it, as in the line frame;\n- `unified`: one row, flush above the sheet. At its start, over the sidebar and as wide, the button that shrinks and\n  widens the sidebar (always at the same place, column or rail; disabled where the width forces the rail), a hairline\n  and the app (`sidebarHead`, not on the rail); under 620px, where the sidebar is a drawer, a button that opens it.\n  Then the tabs (a `DocumentTabs`, which rise from the sheet's top line as one piece with it, so the sheet has no\n  corner under them), room that moves the window, the app's tools and the window's buttons. The row is the title bar\n  of the window: as tall, moving the window from its empty parts, clear of the system's own buttons, above the layer\n  of the overlays and first in the F6 round. The frame owns the sidebar's button and its form there\n  (`UnifiedShellContext`): the `Sidebar` keeps no button or head of its own and follows `sidebarCollapsed`.\n  The line frame has no such row: there `unified` is `bar`.\nThe `Sidebar` and the `Inspector` read the step from the frame (`useAppShell`), so the app passes them as they are.\nF6 moves the focus to the next region (title bar, sidebar, content, inspector, the notices) and Shift+F6 to the one\nbefore, round again, skipping a region that is absent, closed or has nothing to focus: always, with nothing for the\napp to write (after Imago's `regions`). The frame answers F6 before anything else does (the notices' own F6 among\nthem), so the round is one. In a region the focus goes to the place the user is in (`aria-current`), else to the first\nthing that takes it; the content takes it itself when it holds nothing that does.\nThe inspector leaves the rest of the window working, in both forms: a press outside it does not close it (a row, a\nnode of a canvas, the search field are still the person's), opening it does not move the focus, and closing it gives\nthe focus back only when the focus was in it: to what last had it outside, or to the content when that is gone.\nIts button closes it, and so does Escape with the focus in it, in both forms (not on a field that holds text or on\nan open list or menu, whose key it is); as a drawer a swipe towards its edge does too. Escape with the focus\nelsewhere is not the inspector's: it goes to what has the focus and to the app's commands.\nWithout a way to measure (a server, a test) the frame is the wide one.\nIts height is the host's, never a guess (docs/mobile.md, «Heights and orientation»):\n- it is as tall as what the person sees (`--app-height`, which it keeps up to date itself with `useAppHeight`: the\n  browser's bars, the keyboard, a rotation), and never taller than the box it is put in, so a frame in a box of the\n  app's keeps to the box (in a box taller than the window, `className=\"h-full\"` makes it fill the box); the app adds\n  no `h-dvh`;\n- where it is the whole screen (as tall as what is seen: `data-screen`), it keeps clear of the device's edges (the\n  notch, the status bar, the gesture bar: `env(safe-area-inset-*)`, the foot with its maximum, which does not change\n  while the page scrolls), and it writes how much it keeps at its foot (the actions, the footer, the bottom bar) to\n  `--bottom-bar-room` on the root, so the notices sit above it;\n- under 500px of height (`short:`, a phone lying down) the bottom bar is 44px and its views put the word beside the\n  icon, so the bar does not eat the screen.",
+     "about": "The frame of an app: one layout with seven regions, after Imago's `im-shell`, so every app of the suite is laid out\nalike and an app fills in only the regions it needs.\n\n  ┌ title bar: app · views · toolbar · window buttons ───────┐\n  ├ tabs: the views, when they are not in the bar ───────────┤\n  ├ status: the last result · a summary ────────────────────┤\n  │ sidebar │ content                    │ inspector         │\n  │         ├ actions: the primary one at the end ───────────┤\n  ├─────────┴ footer: service · counts · keys ───────────────┤\n  └ bottom bar: the views, when they are at the foot ────────┘\n\nThe frame measures its own width, not the screen's, so a window half-snapped on a wide screen is laid out as the\nnarrow window it is. Three steps, Imago's:\n- 1000px or more: the inspector is docked at the end and pushes the content (or, with `inspectorAt=\"sidebar\"`, beside\n  the sidebar, before the content); under it, it covers the end of the content as a panel with no backdrop (the page\n  beside it keeps working); under 620px, with the sidebar a drawer, it is a page that covers the frame, with the way\n  back at the start of its head, and the buttons at the foot of the frame share its width (a phone);\n- 850px or more: the sidebar is whole, or a rail if the user shrank it; from 620px to 850px it is the rail, whatever\n  the user chose; under 620px it is out of the layout and opens as a drawer from a button of the title bar.\nThe steps are a recommendation, not a rule: an app with a narrower sidebar or a wider inspector passes its own\n(`steps`), and a step set to 0 never happens (`steps={{ rail: 0, sidebar: 0 }}` keeps the sidebar whole at any width).\nIn a browser tab, chrome stays unselectable while the content area and inspector body stay selectable.\nWith `desktop` (or `html[data-native-host]`), the frame is the window of a native program and not a web page:\n- the whole shell stays non-selectable with the arrow cursor, leaving selection only on text-bearing components\n  (fields, editors, prose, markdown, messages, transcripts, dictation, reasoning) and explicit opt-ins (`Text selectable`,\n  `Text mono`, `Column selectable`, `DescriptionList` items with `code`/`selectable`, or `data-selectable`, theme.css);\n- what opens over the window (dialogs, sheets, menus, the command palette) opens under the title bar and not over\n  it, so the window can still be moved, minimized and closed while a dialog is open: the overlays of the frame mount\n  into a layer that starts under the bar.\nThe keys and menus of the browser engine are a separate switch, `useDesktopGuard`, since a page in a tab keeps them.\nTwo forms, chosen with `frame`, with the same regions and steps:\n- `line` (the default): one surface, the page, with a line between the regions;\n- `sheet` (Xiox's frame, Imago's Smooth look; its glass is a theme's `material`): the title bar and the sidebar sit on the window's\n  ground with no line and no fill of their own, and the work area (status, content, inspector, actions, footer) is\n  one sheet of the page's surface with a line at its top and, where a sidebar lies beside it, at its start, with the\n  large corner there. The ground is the sidebar's surface, so a light sidebar and the ground are one; a theme with a\n  sidebar of its own colours (`data-sidebar=\"own\"`, a dark or solid column) keeps its column on the lanes' surface.\n  Where the sidebar is a drawer (under 620px) the sheet reaches the window's edge and has no corner.\nThe top of the sheet frame has two forms, chosen with `top`:\n- `bar` (the default): the title bar across the window, the tabs under it, as in the line frame;\n- `unified`: one row, flush above the sheet. At its start, over the sidebar and as wide, the button that shrinks and\n  widens the sidebar (always at the same place, column or rail; disabled where the width forces the rail), a hairline\n  and the app (`sidebarHead`, not on the rail); under 620px, where the sidebar is a drawer, a button that opens it.\n  Then the tabs (a `DocumentTabs`, which rise from the sheet's top line as one piece with it, so the sheet has no\n  corner under them), room that moves the window, the app's tools and the window's buttons. The row is the title bar\n  of the window: as tall, moving the window from its empty parts, clear of the system's own buttons, above the layer\n  of the overlays and first in the F6 round. The frame owns the sidebar's button and its form there\n  (`UnifiedShellContext`): the `Sidebar` keeps no button or head of its own and follows `sidebarCollapsed`.\n  The line frame has no such row: there `unified` is `bar`.\nThe `Sidebar` and the `Inspector` read the step from the frame (`useAppShell`), so the app passes them as they are.\nF6 moves the focus to the next region (title bar, sidebar, content, inspector, the notices) and Shift+F6 to the one\nbefore, round again, skipping a region that is absent, closed or has nothing to focus: always, with nothing for the\napp to write (after Imago's `regions`). The frame answers F6 before anything else does (the notices' own F6 among\nthem), so the round is one. In a region the focus goes to the place the user is in (`aria-current`), else to the first\nthing that takes it; the content takes it itself when it holds nothing that does.\nThe inspector leaves the rest of the window working, in both forms: a press outside it does not close it (a row, a\nnode of a canvas, the search field are still the person's), opening it does not move the focus, and closing it gives\nthe focus back only when the focus was in it: to what last had it outside, or to the content when that is gone.\nIts button closes it, and so does Escape with the focus in it, in both forms (not on a field that holds text or on\nan open list or menu, whose key it is); as a drawer a swipe towards its edge does too. Escape with the focus\nelsewhere is not the inspector's: it goes to what has the focus and to the app's commands.\nWithout a way to measure (a server, a test) the frame is the wide one.\nIts height is the host's, never a guess (docs/mobile.md, «Heights and orientation»):\n- it is as tall as what the person sees (`--app-height`, which it keeps up to date itself with `useAppHeight`: the\n  browser's bars, the keyboard, a rotation), and never taller than the box it is put in, so a frame in a box of the\n  app's keeps to the box (in a box taller than the window, `className=\"h-full\"` makes it fill the box); the app adds\n  no `h-dvh`;\n- where it is the whole screen (as tall as what is seen: `data-screen`), it keeps clear of the device's edges (the\n  notch, the status bar, the gesture bar: `env(safe-area-inset-*)`, the foot with its maximum, which does not change\n  while the page scrolls), and it writes how much it keeps at its foot (the actions, the footer, the bottom bar) to\n  `--bottom-bar-room` on the root, so the notices sit above it;\n- under 500px of height (`short:`, a phone lying down) the bottom bar is 44px and its views put the word beside the\n  icon, so the bar does not eat the screen.",
      "components": [
       {
        "name": "AppShell",
@@ -11846,7 +12473,7 @@
         },
         {
          "name": "inspectorAt",
-         "type": "\"end\" | \"sidebar\"",
+         "type": "\"sidebar\" | \"end\"",
          "doc": "Where the inspector is docked: at the `end` of the frame (the default), or beside the `sidebar`, between it and the content, so the details open next to the list they were chosen in. With no sidebar beside the work area (none, or one that is a drawer) it is at the end; as a drawer, under the inspector's step, it covers the end of the content."
         },
         {
@@ -11867,7 +12494,7 @@
         {
          "name": "desktop",
          "type": "boolean",
-         "doc": "The frame is the window of a program: chrome that is not selectable, and overlays that open under the title bar. Leave it off for a page in a browser tab."
+         "doc": "The frame is the window of a program: overlays open under the title bar and selection stays native-like (disabled across the shell except in fields, editors, prose/markdown/messages and `data-selectable`). Leave it off for a page in a browser tab."
         },
         {
          "name": "frame",
@@ -12252,7 +12879,7 @@
         },
         {
          "name": "ink",
-         "type": "\"light\" | \"dark\"",
+         "type": "\"dark\" | \"light\"",
          "doc": "The colour of the words over the picture: `light` over a dark picture (the default), `dark` over a light one."
         },
         {
@@ -12623,7 +13250,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
+         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "Optional Sigrid icon before the label."
         },
         {
@@ -12813,7 +13440,7 @@
     },
     {
      "file": "src/layout/page-head.tsx",
-     "about": "The head of a screen on a phone: its title, large, at the start; the line under it; what acts on the screen at the\nend of the title's line; and under them what belongs to the whole screen (its actions, a strip of days, a switch).\nIt stands where a `TitleBar` does (`AppShell titleBar`) when the frame is narrow: a phone needs no window to move, no\nmark of the app on every screen and no breadcrumb, and the name of the place is the first thing a person reads. It\nhas no line under it: on the page it is the page's own beginning, over a feed on the quiet ground it is told from\nit by its fill. It is the frame's title bar for F6 and for the skip link, and its title is the page's `h1`.\nOn a wide frame keep the `TitleBar`: an app chooses between the two with `useAppShell()`.",
+     "about": "The head of a screen on a phone: its title, large, at the start; the line under it; what acts on the screen at the\nend of the title's line; and under them what belongs to the whole screen (its actions, a strip of days, a switch).\nIt stands where a `TitleBar` does (`AppShell titleBar`) when the frame is narrow: a phone needs no window to move, no\nmark of the app on every screen and no breadcrumb, and the name of the place is the first thing a person reads. It\nhas no line under it: on the page it is the page's own beginning, over a feed on the quiet ground it is told from\nit by its fill. It is the frame's title bar for F6 and for the skip link, and its title is the page's `h1`.\nA search for the screen opens in the row under the title (`search`, `searching`), in the room of what is there, so\nthe head keeps its height and the content does not jump.\nOn a wide frame keep the `TitleBar`: an app chooses between the two with `useAppShell()`.",
      "components": [
       {
        "name": "PageHead",
@@ -12824,6 +13451,11 @@
          "type": "React.ReactNode",
          "required": true,
          "doc": "The name of the screen: its `h1`, 24px."
+        },
+        {
+         "name": "titleRef",
+         "type": "React.Ref<HTMLHeadingElement>",
+         "doc": "Ref to the title heading (sets `tabIndex={-1}` so the app can move focus to it on view transitions)."
         },
         {
          "name": "level",
@@ -12844,6 +13476,16 @@
          "name": "end",
          "type": "React.ReactNode",
          "doc": "At the end of the title's line: one or two actions on the screen (close, add, the menu)."
+        },
+        {
+         "name": "search",
+         "type": "React.ReactNode",
+         "doc": "A search field for the screen (a quiet `SearchField`), which opens in the row under the title: while `searching` it is shown in place of `children`, in the same room. The row is as tall as the taller of the two whichever is shown, so the head keeps its height and what is under it does not move when the search opens or closes."
+        },
+        {
+         "name": "searching",
+         "type": "boolean",
+         "doc": "The search is open: `search` is shown in the row under the title, and `children` keep their room, out of sight and out of reach. The app keeps this state, with the button that opens the search (in `end`) pressed while it is on."
         },
         {
          "name": "children",
@@ -12914,7 +13556,7 @@
     },
     {
      "file": "src/layout/pill-bar.tsx",
-     "about": "A floating row of pills at the foot of a narrow screen: two to four steps of one flow, with a solid pill under the\nopen step (sliding on the toolkit's spring when motion is on) and an optional round trailing action (such as a More\nmenu). Each item holds an icon, a short word and an optional rolling count; on very narrow screens the item icons\nstep aside so the labels never clip.",
+     "about": "A floating row of pills at the foot of a narrow screen: two to four steps of one flow, with a solid pill under the\nopen step (sliding on the toolkit's spring when motion is on) and an optional round trailing action (such as a More\nmenu). Each item holds an icon, a short word and an optional rolling count; when space gets tight the items stack\ntheir icon over the label inside the same pill height so icons stay visible and labels do not truncate.",
      "components": [
       {
        "name": "PillBar",
@@ -14517,7 +15159,7 @@
     },
     {
      "file": "src/assemblies/audio-player.tsx",
-     "about": "A player for one recording (a voice note, a call, an answer read aloud), as a card: when the app names it, a heading\nwith the title, a quieter line and the speed; then a round button that plays and pauses and, beside it, the sound as\na wave with where it is under its start and how long it lasts under its end. The wave is the track: the part played\nis in the accent, and it is a slider (`role=\"slider\"`, one tab stop): a press or a drag goes there, Left and Right\nmove by five seconds, PageUp and PageDown by thirty, Home and End go to the ends. The button plays and, while it\nplays, pauses in the same place (R14); it is `secondary`, never the solid action of the screen (R3). The speed is a\nquiet pill that goes round the `rates`.\nThe record variant presents the same timeline as a disc with an optional cover and a rotary seek gesture.\nThe wave is drawn from `peaks` when the app has them (worked out once where the file is made); without them the\nplayer reads and decodes the file itself, and where it cannot (another origin, no Web Audio) the track is a resting\nline that still fills and still seeks. Nothing moves by itself: the wave fills as the sound plays.\nForm: one raised surface (R4: a shadow, no border); `plain` leaves the surface to what holds it. An app that shows\nthe words beside it (`Transcript`) takes the position from `onTimeChange` and sends the player to a passage through\nits `ref` (`seek`).",
+     "about": "A player for one recording (a voice note, a call, an answer read aloud), as a card: when the app names it, a heading\nwith the title, a quieter line and the speed; then a round button that plays and pauses and, beside it, the sound as\na wave with where it is under its start and how long it lasts under its end. The wave is the track: the part played\nis in the accent, and it is a slider (`role=\"slider\"`, one tab stop): a press or a drag goes there, Left and Right\nmove by five seconds, PageUp and PageDown by thirty, Home and End go to the ends. The button plays and, while it\nplays, pauses in the same place (R14); it is `secondary`, never the solid action of the screen (R3). The speed is a\nquiet pill that goes round the `rates`.\nThe record variant presents the same timeline as a disc with an optional cover and a rotary seek gesture. For a\nmulti-track turntable music card with spinning inertia, a pivoting tonearm and transport controls, use `TurntablePlayer`.\nThe wave is drawn from `peaks` when the app has them (worked out once where the file is made); without them the\nplayer reads and decodes the file itself, and where it cannot (another origin, no Web Audio) the track is a resting\nline that still fills and still seeks. Nothing moves by itself: the wave fills as the sound plays.\nForm: one raised surface (R4: a shadow, no border); `plain` leaves the surface to what holds it. An app that shows\nthe words beside it (`Transcript`) takes the position from `onTimeChange` and sends the player to a passage through\nits `ref` (`seek`).",
      "components": [
       {
        "name": "AudioPlayer",
@@ -14748,7 +15390,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
+         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "One of Sigrid's icons, drawn while the logo loads, or in its place."
         }
        ]
@@ -15459,7 +16101,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…"
+         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…"
         },
         {
          "name": "items",
@@ -15513,53 +16155,18 @@
      ]
     },
     {
-     "file": "src/assemblies/command-palette.tsx",
-     "about": "The command palette: quick access to everything an app can do, from the keyboard. A dialog near the top of the\nwindow with one field and the list of commands under it; typing narrows the list, the arrows move, Enter runs the\ncommand and closes the palette, Esc closes it. Each command shows its own key at the end of its row, as plain text\n(R5), so the palette also teaches the keys. After Imago's `openPalette`, which every app of the suite opens with\nCtrl+K from a button of its title bar.\nThe commands are the app's: the palette knows none. Given no list, it shows the commands the app declared in its\nregistry (`CommandsProvider`, `useCommand`), by group, those that cannot be done now dimmed, and the registry opens it\nwith Ctrl+K. A command is found by its name and by its `keywords`; every word typed has to be in one of the two. The highlighted row is the one language of every list (`ROW_HIGHLIGHT`).\nA command that chooses one of several (`checked`: light, dark, the system's look) is an option checked or not: the one\nin use has a check at the end of its row, in the ink (R2), the look of `Combobox`'s chosen option; for a screen reader\nit is `aria-checked` on the option, because `aria-selected` marks the highlighted row. The others keep the check's\nroom, so a key after it does not move.",
-     "components": [
-      {
-       "name": "CommandPalette",
-       "props": [
-        {
-         "name": "open",
-         "type": "boolean"
-        },
-        {
-         "name": "onOpenChange",
-         "type": "(open: boolean) => void"
-        },
-        {
-         "name": "commands",
-         "type": "readonly Command[]",
-         "doc": "What it lists. Absent: the commands declared in the registry (`useCommand`), by group, those that cannot be done now dimmed."
-        },
-        {
-         "name": "label",
-         "type": "string",
-         "doc": "The name of the palette and the placeholder of its field. Absent: the toolkit's words («Type a command»)."
-        },
-        {
-         "name": "emptyText",
-         "type": "string",
-         "doc": "Said when no command holds the text. Absent: the toolkit's words."
-        },
-        {
-         "name": "animated",
-         "type": "boolean",
-         "doc": "The palette fades in (off by default, never with prefers-reduced-motion)."
-        }
-       ]
-      }
-     ],
+     "file": "src/assemblies/command-palette-model.ts",
+     "about": "Pure command palette matching, flattening, grouping and section-building helpers (zero React).\nFuzzy subsequence scoring with word-start and camelCase priority adapted from Kokonut UI's Action Search Bar\n(NV-05, MIT) and extended with multi-word cross-field matching across labels, ancestor paths and keywords.",
      "functions": [
       {
        "name": "filterCommands",
        "call": "(commands: readonly Command[], text: string) => Command[]",
-       "doc": "The commands that hold every word of the text, in their own order."
+       "doc": "The commands that match `text` (fuzzy on label/keywords and multi-word across both), ranked by relevance when searching."
       },
       {
-       "name": "useCommandKey",
-       "call": "(onPress: () => void, key?: string) => void",
-       "doc": "Calls back on Ctrl+K (Cmd+K on a Mac), the key every app of the suite opens its palette with, wherever the focus is. `key` names another letter. The browser's own use of the key is taken over while the app is mounted."
+       "name": "fuzzyMatch",
+       "call": "(text: string, query: string) => FuzzyMatch | null",
+       "doc": "Fuzzy match against `text`. Returns the matched character indices and a score favouring contiguous runs, word starts (including camelCase boundaries) and early matches; `null` when `query` does not match."
       }
      ],
      "types": [
@@ -15594,8 +16201,8 @@
         },
         {
          "name": "keywords",
-         "type": "string",
-         "doc": "Other words it is found by."
+         "type": "string | readonly string[]",
+         "doc": "Other words it is found by (space-separated string or array of words)."
         },
         {
          "name": "disabled",
@@ -15604,7 +16211,7 @@
         {
          "name": "checked",
          "type": "boolean",
-         "doc": "For a command that chooses one of several: true for the one in use (a check at the end of its row, `aria-checked`), false for the others. Absent: not a choice."
+         "doc": "For a command that chooses one of several: true for the one in use (a check at the end of its row), false for the others. Absent: not a choice."
         },
         {
          "name": "destructive",
@@ -15612,12 +16219,107 @@
          "doc": "Destructive command (red ink, matching destructive menu items). Derived automatically when `useCommand` sets `tone: 'delete'`."
         },
         {
+         "name": "href",
+         "type": "string",
+         "doc": "Marks the row as a link (shows an external indicator when no shortcut, check or nested page is present). `onSelect` decides how to open it."
+        },
+        {
+         "name": "children",
+         "type": "readonly Command[]",
+         "doc": "Choosing the row opens these as a nested page instead of running it. Searching reaches nested items too."
+        },
+        {
+         "name": "placeholder",
+         "type": "string",
+         "doc": "Input placeholder while this command's nested page is open. Absent: «Search <label>…» in the active language."
+        },
+        {
          "name": "onSelect",
-         "type": "() => void",
-         "required": true
+         "type": "(() => unknown)",
+         "doc": "What it does (sync or async). Return a Promise for in-row progress and completion confirmation; return/resolve `false` or throw/reject to keep the palette open. Optional when `children` or palette-level `onSelect` is provided."
         }
        ]
       },
+      {
+       "name": "FuzzyMatch",
+       "doc": "Result of `fuzzyMatch`: rank score and matched character indices in the target string.",
+       "fields": [
+        {
+         "name": "score",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "matches",
+         "type": "number[]",
+         "required": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "file": "src/assemblies/command-palette.tsx",
+     "about": "The command palette: quick access to everything an app can do, from the keyboard. A dialog near the top of the\nwindow with one field, nested command pages, fuzzy matching with inline hit emphasis, recent commands, in-row\nasynchronous progress and a keyboard hints footer. Typing narrows and ranks commands across nested pages, arrows\n(and Home/End while empty) move, Enter runs or opens a nested page, Backspace on an empty field returns one level,\nand Esc closes the palette. Each command shows its own key at the end of its row, in Sigrid's plain/boxed `Kbd`\nstyle (R5), so the palette also teaches the keys.\nAfter Imago's `openPalette` and inspired by Kokonut UI's Action Search Bar (NV-05, MIT) for fuzzy scoring, nested\npage stack, recent section, in-row async confirmation and footer key hints, adapted to Sigrid's tokens, calm\nnon-looping busy states, motion registry, localization and Ark UI dialog focus handoff.\nThe commands are the app's: the palette knows none. Given no list, it shows the commands the app declared in its\nregistry (`CommandsProvider`, `useCommand`), by group, those that cannot be done now dimmed, and the registry opens\nit with Ctrl+K. A command that chooses one of several (`checked`: light, dark, the system's look) is an option\nchecked or not: the one in use has a check at the end of its row, in the ink (R2), with `aria-describedby` carrying\nits checked/unchecked text because `aria-selected` marks the highlighted row. The others keep the check's room, so a\nkey after it does not move.",
+     "components": [
+      {
+       "name": "CommandPalette",
+       "doc": "Keyboard-first command launcher (`Ctrl+K` / `Cmd+K`) mounted inside `CommandsProvider` (defaulting to declared `useCommand` entries) or driven with an explicit `commands` list. Supports fuzzy matching with inline hit emphasis, nested command pages (`children`, breadcrumbs, `Backspace` to pop), a `Recent` section (`defaultRecent`, `recentLimit`), link rows (`href`), calm in-row async progress and completion (staying open on refusal/rejection), and a keyboard hints footer hidden on touch phones.",
+       "props": [
+        {
+         "name": "open",
+         "type": "boolean"
+        },
+        {
+         "name": "onOpenChange",
+         "type": "(open: boolean) => void"
+        },
+        {
+         "name": "commands",
+         "type": "readonly Command[]",
+         "doc": "What it lists. Absent: the commands declared in the registry (`useCommand`), by group, those that cannot be done now dimmed."
+        },
+        {
+         "name": "onSelect",
+         "type": "((command: Command, path: readonly Command[]) => unknown)",
+         "doc": "Optional handler called when a leaf command is chosen (receives the command and its ancestor path). Return a Promise for in-row progress."
+        },
+        {
+         "name": "defaultRecent",
+         "type": "readonly string[]",
+         "doc": "Command ids shown under «Recent» before anything is typed. Running a leaf command records it."
+        },
+        {
+         "name": "recentLimit",
+         "type": "number",
+         "doc": "Maximum number of recent commands shown at the top on the root page when empty (default 3; 0 disables recents)."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "The name of the palette and the placeholder of its field. Absent: the toolkit's words («Type a command»)."
+        },
+        {
+         "name": "emptyText",
+         "type": "string",
+         "doc": "Said when no command holds the text. Absent: the toolkit's words (includes the query when text is non-empty)."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "The palette fades in and animates pointer page transitions (off by default, never with prefers-reduced-motion)."
+        }
+       ]
+      }
+     ],
+     "functions": [
+      {
+       "name": "useCommandKey",
+       "call": "(onPress: () => void, key?: string) => void",
+       "doc": "Calls back on Ctrl+K (Cmd+K on a Mac), the key every app of the suite opens its palette with, wherever the focus is. `key` names another letter. The browser's own use of the key is taken over while the app is mounted."
+      }
+     ],
+     "types": [
       {
        "name": "CommandPaletteOpenness",
        "doc": "Open and closed by the app, or both absent: then the registry's own state (`CommandsProvider`), which Ctrl+K opens.",
@@ -15739,13 +16441,18 @@
         },
         {
          "name": "keywords",
-         "type": "string",
-         "doc": "Other words it is found by in the palette."
+         "type": "string | readonly string[]",
+         "doc": "Other words it is found by in the palette (space-separated string or array of words)."
         },
         {
          "name": "icon",
          "type": "React.ReactNode",
          "doc": "A 16px drawing before its name in the palette."
+        },
+        {
+         "name": "href",
+         "type": "string",
+         "doc": "Marks the row as a link in the palette. `run` decides how to open it."
         },
         {
          "name": "when",
@@ -16449,7 +17156,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
+         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "An icon before the name, by one of Sigrid's names, when it tells what the command does."
         }
        ]
@@ -16746,7 +17453,7 @@
         },
         {
          "name": "movements",
-         "type": "readonly (\"dialog\" | \"progress\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"detent\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"avatar-spin\" | …",
+         "type": "readonly (\"sidebar\" | \"dialog\" | \"progress\" | \"pop\" | \"cue\" | \"palette\" | \"reject\" | \"detent\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"ava…",
          "doc": "Show only these individual movements beside the main switch. Omit for the full registry."
         }
        ]
@@ -17077,7 +17784,7 @@
         },
         {
          "name": "combos",
-         "type": "Readonly<Record<\"bold\" | \"clean\" | \"soft\", ChoiceText>>",
+         "type": "Readonly<Record<\"soft\" | \"bold\" | \"clean\", ChoiceText>>",
          "required": true
         }
        ]
@@ -17601,6 +18308,11 @@
          "name": "compact",
          "type": "boolean",
          "doc": "True for short durations (<= 35 min): renders title and start time on a single compact line."
+        },
+        {
+         "name": "lines",
+         "type": "3 | 1 | 2",
+         "doc": "Line budget matching the block's height (`1` single compact line, `2` title over inline time and detail for 45–60 min slots, `3` stacked title, time and detail for 75+ min slots). Absent: `1` when `compact`, else `3`."
         },
         {
          "name": "onClick",
@@ -18825,12 +19537,12 @@
         },
         {
          "name": "leftIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
+         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "The icons of the two buttons. Default the two arrows."
         },
         {
          "name": "rightIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…"
+         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…"
         },
         {
          "name": "layout",
@@ -18932,11 +19644,11 @@
     },
     {
      "file": "src/assemblies/ThemeGallery.tsx",
-     "about": "The theme gallery: a compact picker of the app's themes, one tile each. A tile is drawn in its own theme, in the\nscheme and tone the app shows now (`themeVariables` on the tile alone): its name on the theme's primary fill, then a\nsmall sketch of a window (the sidebar with a chosen row, two rows, a button), so the person sees the theme before\nchoosing it. The tiles are one radio group: one Tab stop, the arrows, Home and End move and choose (`radioArrows`, as\nthe look settings' cards), and the chosen tile has the accent edge and a check in a dot (the choice is not shown by\nthe edge alone). An optional last tile, dashed, stands for a theme of the person's own: choosing it calls the app,\nwhich opens its own editor; it is the chosen one when `selected` is null. Two columns, three from 352px of its own\nwidth (a container query: it fits a narrow settings panel).",
+     "about": "The theme gallery: a compact picker of the app's themes, one tile each. A tile is drawn in its own theme, in the\nscheme, tone, harmony and material the app shows now (`themeVariables` on the tile alone): its name and harmony\nswatch dots on the theme's primary fill, then a small sketch of a window (the sidebar with a chosen row, two rows\nwith a spot indicator, a button, and translucent `--glass-*` surfaces when glass is on), so the person sees the\ntheme before choosing it. The tiles are one radio group: one Tab stop, the arrows, Home and End move and choose\n(`radioArrows`, as the look settings' cards), and the chosen tile has the accent edge and a check in a dot (the\nchoice is not shown by the edge alone). An optional last tile, dashed, stands for a theme of the person's own:\nchoosing it calls the app, which opens its own editor; it is the chosen one when `selected` is null. Two columns,\nthree from 352px of its own width (a container query: it fits a narrow settings panel).",
      "components": [
       {
        "name": "ThemeGallery",
-       "doc": "A compact theme picker. Each tile samples its own surfaces in the active scheme and tone. A null selection marks the optional custom tile, whose editor belongs to the caller.",
+       "doc": "A compact theme picker. Each tile samples its own surfaces in the active scheme, tone, harmony and material. A null selection marks the optional custom tile, whose editor belongs to the caller.",
        "props": [
         {
          "name": "themes",
@@ -18951,6 +19663,16 @@
         {
          "name": "tone",
          "type": "ThemeTone | null"
+        },
+        {
+         "name": "harmony",
+         "type": "ColorHarmony | null",
+         "doc": "Optional colour-wheel harmony override previewed across every tile. Absent: each theme's own harmony."
+        },
+        {
+         "name": "material",
+         "type": "\"solid\" | \"glass\"",
+         "doc": "Optional surface material preview (`'glass'` translucent default or `'solid'` opaque). Absent: each theme's own material."
         },
         {
          "name": "label",
@@ -19239,12 +19961,12 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
+         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "A meaning of Sigrid's icons (`folder`, `file`…); a name Sigrid does not draw is an empty slot. In a tree where some rows have one, a row without keeps an empty slot (R6)."
         },
         {
          "name": "openIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
+         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "The icon of a branch while it is open (`folderOpen` for a `folder`). Absent: `icon`, open or closed."
         },
         {
@@ -19282,6 +20004,146 @@
      ],
      "also": [
       "TreeProps"
+     ]
+    },
+    {
+     "file": "src/assemblies/turntable-player.tsx",
+     "about": "A turntable audio player card with a spinning, scrubbable vinyl disc, pivoting tonearm, live five-bar equalizer,\nRPM readout, rubber-band scrubber with odometer time, and previous / play-pause / next transport controls.\nAdapted from Kokonut UI Now Playing 2.0.0 (MIT, https://kokonutui.com/r/liquid-glass-card.json), credited in THIRD_PARTY.md.\nPlays real audio when tracks supply `src` (exposing the same `AudioPlayerHandle` ref as `AudioPlayer`), or runs a\ntimed/external-engine playback loop when `src` is omitted. Uses Sigrid theme tokens, icons, focus rings, motion\npreferences, RTL mirroring and English/Italian words; glass comes solely from the theme's `material`.",
+     "components": [
+      {
+       "name": "TurntablePlayer",
+       "doc": "A vinyl turntable music player with a scrubbable spinning disc, pivoting tonearm, live equalizer and transport controls.",
+       "props": [
+        {
+         "name": "tracks",
+         "type": "readonly TurntableTrack[]",
+         "required": true,
+         "doc": "One or more tracks to play."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Accessible name for the player group. Defaults to the current track title when string, or the localized player label."
+        },
+        {
+         "name": "status",
+         "type": "React.ReactNode",
+         "doc": "Status eyebrow beside the equalizer bars. Defaults to «Now playing» (localized); pass `null` to hide."
+        },
+        {
+         "name": "defaultTrack",
+         "type": "number",
+         "doc": "Index of the track loaded first when uncontrolled."
+        },
+        {
+         "name": "trackIndex",
+         "type": "number",
+         "doc": "Controlled index of the active track."
+        },
+        {
+         "name": "autoPlay",
+         "type": "boolean",
+         "doc": "Start playing on mount. Default `false` (calm at rest until pressed)."
+        },
+        {
+         "name": "plain",
+         "type": "boolean",
+         "doc": "No raised surface of its own, for placing inside a `Card` or sheet (R4: a raised surface holds no other)."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Platter spin, flick inertia, tonearm glide, equalizer motion, rolling digits and rubber-band spring. Absent: as `MotionProvider` says."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "A colour of its own for the meter, progress fill and label art, in place of the accent: a tint of the toolkit's colour system by its name (`red`, `amber`, `blue`…, `HUE_NAMES`) or palette (`COLORS`), or any `#rrggbb`."
+        },
+        {
+         "name": "onTrackChange",
+         "type": "((index: number, track: TurntableTrack) => void)",
+         "doc": "The active track changed via Previous, Next or end-of-track advance."
+        },
+        {
+         "name": "onPrevious",
+         "type": "(() => void)",
+         "doc": "Custom handler for the Previous button (overrides built-in restart/previous behaviour)."
+        },
+        {
+         "name": "onNext",
+         "type": "(() => void)",
+         "doc": "Custom handler for the Next button (overrides built-in track advance)."
+        },
+        {
+         "name": "onTimeChange",
+         "type": "((seconds: number) => void)",
+         "doc": "Playback position changed, in whole or fractional seconds."
+        },
+        {
+         "name": "onPlayingChange",
+         "type": "((playing: boolean) => void)",
+         "doc": "Playback started or paused."
+        },
+        {
+         "name": "onEnded",
+         "type": "(() => void)",
+         "doc": "The active track reached its end."
+        },
+        {
+         "name": "ref",
+         "type": "React.Ref<AudioPlayerHandle>",
+         "doc": "Imperative `play`, `pause` and `seek` handle, matching `AudioPlayer`."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "TurntableTrack",
+       "doc": "One track loaded in `TurntablePlayer`. Supply `src` for native audio playback, or omit it for a timed preview.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "doc": "Optional stable identifier when tracks reorder or share a title."
+        },
+        {
+         "name": "src",
+         "type": "string",
+         "doc": "Audio URL to play. Omit when driving an external player or running a timed preview."
+        },
+        {
+         "name": "title",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "Track title shown beside the vinyl platter."
+        },
+        {
+         "name": "artist",
+         "type": "React.ReactNode",
+         "doc": "Artist or quieter line shown under the title."
+        },
+        {
+         "name": "duration",
+         "type": "number",
+         "doc": "Length in seconds, used before the audio file reports its own duration or without `src`."
+        },
+        {
+         "name": "artwork",
+         "type": "string | TurntableLabelArt",
+         "doc": "Safe cover image URL printed on the centre label, or a built-in geometric label design (`0`, `1`, `2`)."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "TurntableLabelArt",
+      "TurntablePlayerProps"
      ]
     },
     {
@@ -19390,6 +20252,351 @@
         }
        ]
       }
+     ]
+    },
+    {
+     "file": "src/assemblies/use-voice-recorder.ts",
+     "about": "Browser microphone capture and recording for `VoiceRecorder`: `<VoiceRecorder {...useVoiceRecorder({ onSend })} />`.\nOpens the microphone via `getUserMedia`, reads live RMS levels with Web Audio's `AnalyserNode`, and records real\naudio via `MediaRecorder` into a `Blob` and object URL ready for instant playback in `review` mode. All tracks,\ntimers, AudioContext and object URLs are cleaned up on discard, reset, error and unmount. Apps with native capture\n(such as a platform-native mobile or desktop recorder) can bypass this hook and drive `VoiceRecorder` via its props.",
+     "functions": [
+      {
+       "name": "useVoiceRecorder",
+       "call": "({ mimeType, maxDuration, onRecorded, onSend: onSendOption, onDiscard: onDiscardOption }?: UseVoiceRecorderOptions) => VoiceRecorderState",
+       "doc": "Browser microphone capture, level metering and `MediaRecorder` playback state for `VoiceRecorder`."
+      }
+     ],
+     "types": [
+      {
+       "name": "RecordedVoiceTake",
+       "doc": "A completed audio recording returned when the user finishes or sends a take.",
+       "fields": [
+        {
+         "name": "blob",
+         "type": "Blob | null",
+         "required": true,
+         "doc": "Encoded audio blob captured by `MediaRecorder` (null if the browser lacks `MediaRecorder`)."
+        },
+        {
+         "name": "mimeType",
+         "type": "string",
+         "required": true,
+         "doc": "Negotiated MIME type of `blob`, when available."
+        },
+        {
+         "name": "duration",
+         "type": "number",
+         "required": true,
+         "doc": "Length of the take, in seconds."
+        },
+        {
+         "name": "peaks",
+         "type": "readonly number[]",
+         "required": true,
+         "doc": "Condensed waveform peaks (0..1) captured while recording."
+        }
+       ]
+      },
+      {
+       "name": "UseVoiceRecorderOptions",
+       "fields": [
+        {
+         "name": "mimeType",
+         "type": "string",
+         "doc": "Preferred `MediaRecorder` MIME type (falls back to the browser's best supported audio format)."
+        },
+        {
+         "name": "maxDuration",
+         "type": "number",
+         "doc": "Automatically stop recording after this many seconds."
+        },
+        {
+         "name": "onRecorded",
+         "type": "((take: RecordedVoiceTake) => void)",
+         "doc": "Called as soon as recording stops and the audio blob is finalized for review."
+        },
+        {
+         "name": "onSend",
+         "type": "((take: RecordedVoiceTake) => void)",
+         "doc": "Called when the user confirms Send in review mode, with the recorded `Blob` and metadata."
+        },
+        {
+         "name": "onDiscard",
+         "type": "(() => void)",
+         "doc": "Called when the user discards the take in review mode."
+        }
+       ]
+      },
+      {
+       "name": "VoiceRecorderState",
+       "doc": "Props spreadable into `<VoiceRecorder {...recorder} />`, plus the raw audio blob, stream and reset helper.",
+       "fields": [
+        {
+         "name": "mode",
+         "type": "VoiceRecorderMode",
+         "required": true
+        },
+        {
+         "name": "level",
+         "type": "number",
+         "required": true,
+         "doc": "Live input level (0..1) while recording."
+        },
+        {
+         "name": "peaks",
+         "type": "readonly number[]",
+         "required": true,
+         "doc": "Captured waveform levels (0..1) for the review take."
+        },
+        {
+         "name": "duration",
+         "type": "number",
+         "required": true,
+         "doc": "Elapsed recording seconds while recording, or total length in review."
+        },
+        {
+         "name": "src",
+         "type": "string",
+         "required": true,
+         "doc": "Object URL of the recorded audio for playback in review mode."
+        },
+        {
+         "name": "error",
+         "type": "string",
+         "required": true,
+         "doc": "Localized error reason when microphone access fails or is unsupported."
+        },
+        {
+         "name": "blob",
+         "type": "Blob | null",
+         "required": true,
+         "doc": "Recorded audio blob while in review mode."
+        },
+        {
+         "name": "mimeType",
+         "type": "string",
+         "required": true,
+         "doc": "Negotiated audio MIME type of `blob`."
+        },
+        {
+         "name": "stream",
+         "type": "MediaStream | null",
+         "required": true,
+         "doc": "Active microphone stream while recording, for apps that also run live transcription."
+        },
+        {
+         "name": "supported",
+         "type": "{ microphone: boolean; recorder: boolean; }",
+         "required": true,
+         "doc": "Capabilities available in this runtime."
+        },
+        {
+         "name": "onStart",
+         "type": "() => void",
+         "required": true
+        },
+        {
+         "name": "onStop",
+         "type": "() => void",
+         "required": true
+        },
+        {
+         "name": "onDiscard",
+         "type": "() => void",
+         "required": true
+        },
+        {
+         "name": "onSend",
+         "type": "(take?: VoiceTake) => void",
+         "required": true
+        },
+        {
+         "name": "reset",
+         "type": "() => void",
+         "required": true,
+         "doc": "Clears any recorded take and returns to `'idle'`."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "file": "src/assemblies/voice-recorder.tsx",
+     "about": "A compact voice recorder with a morphing capture control, scrolling live waveform, and take review with playback,\nseeking, discard and send. Adapted from Kokonut UI AI Voice 2.1.0 (MIT, https://kokonutui.com/r/ai-voice.json),\ncredited in THIRD_PARTY.md.\nThree states share one stationary control (R14): `idle` (mic), `recording` (stop mark with voice-reactive halo and\nscrolling waveform), and `review` (play/pause over the condensed take waveform, seekable by pointer or keyboard,\nwith Discard and Send actions). Automatically adapts between a centered stage on wide containers (`stacked`) and a\nthumb-first horizontal transport row with a split 2-column action bar on narrow/mobile containers (`compact`, under\n400px), or can be locked with `layout`. Works uncontrolled, paired with `useVoiceRecorder()`, or fully controlled by\nan app's own native recorder (such as a platform-native mobile or desktop capture pipeline).\nForm: one raised surface (R4: shadow, no border); `plain` leaves the surface to a `Card`, `Dialog` or `Sheet`.",
+     "components": [
+      {
+       "name": "VoiceRecorder",
+       "doc": "Voice recorder with a live scrolling waveform, take playback/seeking, discard/send, and automatic mobile layout.",
+       "props": [
+        {
+         "name": "mode",
+         "type": "VoiceRecorderMode",
+         "doc": "Controlled state (`idle`, `recording`, `review`). Omit to let `VoiceRecorder` manage state itself."
+        },
+        {
+         "name": "defaultMode",
+         "type": "VoiceRecorderMode",
+         "doc": "Initial state when uncontrolled. Default `'idle'`."
+        },
+        {
+         "name": "onModeChange",
+         "type": "((mode: VoiceRecorderMode) => void)",
+         "doc": "Called whenever the recorder transitions between `idle`, `recording` and `review`."
+        },
+        {
+         "name": "level",
+         "type": "number",
+         "doc": "Live input level from 0 to 1 while recording (e.g. from `useVoiceRecorder` or a native analyser)."
+        },
+        {
+         "name": "src",
+         "type": "string",
+         "doc": "Recorded audio URL played back in `review` mode via native `<audio>`. Omit for timed preview or external audio."
+        },
+        {
+         "name": "peaks",
+         "type": "readonly number[]",
+         "doc": "Precomputed or captured waveform peaks (0..1) drawn in `review` mode."
+        },
+        {
+         "name": "duration",
+         "type": "number",
+         "doc": "Elapsed seconds while recording, or total length in `review` mode."
+        },
+        {
+         "name": "busy",
+         "type": "string",
+         "doc": "What the app is doing after Stop or Send («Transcribing…», «Saving…»). Locks controls calmly without dimming."
+        },
+        {
+         "name": "transcript",
+         "type": "string",
+         "doc": "Optional live or post-recording transcript preview shown calmly inside the card."
+        },
+        {
+         "name": "error",
+         "type": "string",
+         "doc": "Error message shown as a `Note tone=\"error\"` (e.g. denied microphone permission)."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Accessible name of the recorder group. Absent: the toolkit's localized word («Voice recorder»)."
+        },
+        {
+         "name": "hint",
+         "type": "string",
+         "doc": "Custom idle prompt caption. Absent: «Click to speak» on fine pointers, «Tap to speak» on touch."
+        },
+        {
+         "name": "sendLabel",
+         "type": "string",
+         "doc": "Custom label for the Send button in `review` mode. Absent: «Send»."
+        },
+        {
+         "name": "discardLabel",
+         "type": "string",
+         "doc": "Custom label for the Discard button in `review` mode. Absent: «Discard»."
+        },
+        {
+         "name": "layout",
+         "type": "VoiceRecorderLayout",
+         "doc": "Layout geometry: `'auto'` (default, switches to `'compact'` under 400px), `'stacked'`, or `'compact'`."
+        },
+        {
+         "name": "plain",
+         "type": "boolean",
+         "doc": "No raised surface of its own, for embedding inside a `Card`, `Dialog` or `Sheet` (R4)."
+        },
+        {
+         "name": "primary",
+         "type": "boolean",
+         "doc": "Make Send in `review` mode the screen's one solid primary action (R3). Default `false` (`secondary`)."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean",
+         "doc": "Disables interaction."
+        },
+        {
+         "name": "autoFocus",
+         "type": "boolean",
+         "doc": "Moves focus to the main button once when the recorder mounts."
+        },
+        {
+         "name": "simulate",
+         "type": "boolean",
+         "doc": "Simulate speech-like waveform levels when recording without a live `level` feed (for demos/prototypes)."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Live waveform scroll, breathing voice halo and face crossfades. Absent: as `MotionProvider` says."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "A colour of its own for the waveform and voice halo, in place of the accent: a hue name (`HUE_NAMES`), a palette hex (`COLORS`), or any `#rrggbb`. Absent: the accent."
+        },
+        {
+         "name": "onStart",
+         "type": "(() => void)",
+         "doc": "Recording started."
+        },
+        {
+         "name": "onStop",
+         "type": "((duration: number) => void)",
+         "doc": "Recording stopped, with the take's length in seconds."
+        },
+        {
+         "name": "onSend",
+         "type": "((take: VoiceTake) => void)",
+         "doc": "Reviewed take was sent."
+        },
+        {
+         "name": "onDiscard",
+         "type": "(() => void)",
+         "doc": "Reviewed take was discarded."
+        },
+        {
+         "name": "onPlayingChange",
+         "type": "((playing: boolean) => void)",
+         "doc": "Playback in `review` mode started or paused."
+        },
+        {
+         "name": "ref",
+         "type": "React.Ref<AudioPlayerHandle>",
+         "doc": "Optional imperative playback handle (`play`, `pause`, `seek`) for `review` mode."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "VoiceTake",
+       "doc": "Summary passed to `onSend` when the person sends a reviewed recording.",
+       "fields": [
+        {
+         "name": "duration",
+         "type": "number",
+         "required": true,
+         "doc": "Length of the recorded take, in seconds."
+        },
+        {
+         "name": "peaks",
+         "type": "readonly number[]",
+         "required": true,
+         "doc": "Condensed waveform peaks (0..1) representing the take."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "VoiceRecorderLayout",
+      "VoiceRecorderMode",
+      "VoiceRecorderProps"
      ]
     },
     {
@@ -20118,11 +21325,11 @@
     },
     {
      "file": "src/assemblies/widget-grid.tsx",
-     "about": "A dashboard of cards that the person can arrange with a pointer, touch or keyboard.\nOrder and preferred size belong to the app. A narrow pane stacks the cards in reading order.",
+     "about": "A responsive bento grid of dashboard widgets that can be lifted, dragged, and resized directly across 2 to 6 columns.\nAdapted from Kokonut UI Widget Grid 3.0.0 (MIT, https://kokonutui.com/r/bento-grid.json), credited in THIRD_PARTY.md.\nUses Sigrid theme tokens, icons, focus rings, motion settings, RTL gestures, R4 surface tracking and localized words.",
      "components": [
       {
        "name": "WidgetGrid",
-       "doc": "A responsive bento grid. Arrange reveals handles and size choices while keeping the card bodies interactive.",
+       "doc": "A responsive bento grid of widgets with spring-driven drag reorder, live 2-to-6 column resizing, cutting-mat slot guides, and full keyboard support.",
        "props": [
         {
          "name": "aria-label",
@@ -20138,17 +21345,28 @@
         {
          "name": "onLayoutChange",
          "type": "((items: Item[]) => void)",
-         "doc": "Receives the complete new order and sizes. Omit for a fixed dashboard."
+         "doc": "Receives the complete new order and updated `span` / `size` on every live move or resize. Omit for a fixed dashboard."
         },
         {
          "name": "renderItem",
          "type": "(item: Item, size: WidgetSize) => React.ReactNode",
          "required": true,
-         "doc": "Card body at the chosen detail level, inside the shared raised surface."
+         "doc": "Card body at the active detail level (`sizeForSpan(span, narrow)`), inside the shared raised surface."
+        },
+        {
+         "name": "rowHeight",
+         "type": "number",
+         "doc": "Height of one grid row in pixels (default 176, minimum 48)."
+        },
+        {
+         "name": "headingLevel",
+         "type": "3 | 2 | 4",
+         "doc": "Heading level used for each widget title (default 3)."
         },
         {
          "name": "animated",
-         "type": "boolean"
+         "type": "boolean",
+         "doc": "Spring physics, lift/tilt, FLIP stagger and content cross-fade (follows MotionProvider by default)."
         }
        ]
       }
@@ -20170,19 +21388,36 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…"
+         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…"
+        },
+        {
+         "name": "span",
+         "type": "number",
+         "doc": "Width in columns of the 6-column grid (2 to 6). Takes precedence over `size` when set."
         },
         {
          "name": "size",
-         "type": "\"large\" | \"small\" | \"medium\"",
-         "required": true,
-         "doc": "Preferred width and level of detail. A narrow container always uses one column."
+         "type": "WidgetSize",
+         "doc": "Preferred detail level when `span` is omitted (`small` → 2, `medium` → 4, `large` → 6). Kept in sync on layout changes."
         }
        ]
       }
      ],
      "also": [
-      "WidgetGridProps",
+      "WidgetGridProps"
+     ]
+    },
+    {
+     "file": "src/internal/widget-grid-engine.ts",
+     "about": "Pure spring physics and layout geometry for WidgetGrid.\nAdapted from Kokonut UI Widget Grid 3.0.0 (MIT, https://kokonutui.com/r/bento-grid.json), credited in THIRD_PARTY.md.\nOwns every cell's spring state and writes transforms directly to DOM nodes so React never re-renders per frame.",
+     "functions": [
+      {
+       "name": "sizeForSpan",
+       "call": "(span: number, narrow?: boolean) => WidgetSize",
+       "doc": "Maps a column span (2 to 6) to the widget detail level (`small`, `medium` or `large`)."
+      }
+     ],
+     "also": [
       "WidgetSize"
      ]
     }
@@ -20809,7 +22044,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
+         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "One of Sigrid's icons before the name."
         },
         {
@@ -20859,7 +22094,7 @@
         },
         {
          "name": "actionIcon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
+         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "The icon of that button, one of Sigrid's. Default `play`."
         },
         {
@@ -21583,7 +22818,7 @@
         },
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
+         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "In place of the panel's `params` (`DockTabParams`)."
         },
         {
@@ -21657,7 +22892,7 @@
        "fields": [
         {
          "name": "icon",
-         "type": "\"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevronUp\" | \"f…",
+         "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
          "doc": "An icon before the title."
         },
         {
@@ -23025,7 +24260,7 @@
    "files": [
     {
      "file": "src/internal/LucideIcons/index.tsx",
-     "about": "Lucide 1.88.0 outline glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).\nSource: `lucide-static` 1.88.0 (ISC licence, with Feather-derived icons under MIT; see THIRD_PARTY.md and\ndocs/component-provenance.md). Imported only through the optional `@acaprino/sigrid/icons-lucide` entry so apps\nusing the built-in `NEOTOKYO_ICONS` pay zero bundle cost.",
+     "about": "Lucide 1.88.0 outline glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).\nSource: `lucide-static` 1.88.0 (ISC licence, with Feather-derived icons under MIT; see THIRD_PARTY.md and\ndocs/component-provenance.md). Imported only through the optional `@acaprino/sigrid/icons-lucide` entry so apps\nusing the built-in `DREAMDIVER_ICONS` pay zero bundle cost.",
      "also": [
       "LUCIDE_ICONS"
      ]
@@ -23037,7 +24272,7 @@
    "files": [
     {
      "file": "src/internal/TablerIcons/index.tsx",
-     "about": "Tabler Icons 3.55.0 outline glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).\nSource: `@tabler/icons` 3.55.0 (MIT licence; see THIRD_PARTY.md and docs/component-provenance.md).\nImported only through `@acaprino/sigrid/icons-tabler` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.",
+     "about": "Tabler Icons 3.55.0 outline glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).\nSource: `@tabler/icons` 3.55.0 (MIT licence; see THIRD_PARTY.md and docs/component-provenance.md).\nImported only through `@acaprino/sigrid/icons-tabler` so apps staying on `DREAMDIVER_ICONS` pay zero bundle cost.",
      "also": [
       "TABLER_ICONS"
      ]
@@ -23049,7 +24284,7 @@
    "files": [
     {
      "file": "src/internal/PhosphorIcons/index.tsx",
-     "about": "Phosphor Icons 2.1.1 regular glyphs (plus bold check for emphasis) mapped to Sigrid's semantic names and chrome (R6).\nSource: `@phosphor-icons/core` 2.1.1 (MIT licence; see THIRD_PARTY.md and docs/component-provenance.md).\nImported only through `@acaprino/sigrid/icons-phosphor` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.",
+     "about": "Phosphor Icons 2.1.1 regular glyphs (plus bold check for emphasis) mapped to Sigrid's semantic names and chrome (R6).\nSource: `@phosphor-icons/core` 2.1.1 (MIT licence; see THIRD_PARTY.md and docs/component-provenance.md).\nImported only through `@acaprino/sigrid/icons-phosphor` so apps staying on `DREAMDIVER_ICONS` pay zero bundle cost.",
      "also": [
       "PHOSPHOR_ICONS"
      ]
@@ -23061,7 +24296,7 @@
    "files": [
     {
      "file": "src/internal/HugeiconsIcons/index.tsx",
-     "about": "Hugeicons Free 4.4.0 outline glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).\nSource: `@hugeicons/core-free-icons` 4.4.0 (MIT licence; see THIRD_PARTY.md and docs/component-provenance.md).\nImported only through `@acaprino/sigrid/icons-hugeicons` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.",
+     "about": "Hugeicons Free 4.4.0 outline glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).\nSource: `@hugeicons/core-free-icons` 4.4.0 (MIT licence; see THIRD_PARTY.md and docs/component-provenance.md).\nImported only through `@acaprino/sigrid/icons-hugeicons` so apps staying on `DREAMDIVER_ICONS` pay zero bundle cost.",
      "also": [
       "HUGEICONS"
      ]
@@ -23073,7 +24308,7 @@
    "files": [
     {
      "file": "src/internal/RemixIcons/index.tsx",
-     "about": "Remix Icon 4.9.1 line glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).\nSource: `remixicon` 4.9.1 (Remix Icon License v1.0, Copyright (c) 2017-2026 Remix Design; UI icon use only,\nnever as brand marks or standalone icon sales; see THIRD_PARTY.md and docs/component-provenance.md).\nImported only through `@acaprino/sigrid/icons-remix` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.",
+     "about": "Remix Icon 4.9.1 line glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).\nSource: `remixicon` 4.9.1 (Remix Icon License v1.0, Copyright (c) 2017-2026 Remix Design; UI icon use only,\nnever as brand marks or standalone icon sales; see THIRD_PARTY.md and docs/component-provenance.md).\nImported only through `@acaprino/sigrid/icons-remix` so apps staying on `DREAMDIVER_ICONS` pay zero bundle cost.",
      "also": [
       "REMIX_ICONS"
      ]
@@ -23085,7 +24320,7 @@
    "files": [
     {
      "file": "src/internal/DreamdiverIcons/index.tsx",
-     "about": "Sigrid original quiet editorial & poetic focus icon pack (1.35px butt-cap rounded-join strokes with crisp unbloated focal dots).\nOriginal Sigrid artwork (255 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-dreamdiver` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.",
+     "about": "Sigrid original quiet editorial & poetic focus icon pack (1.35px butt-cap rounded-join strokes with crisp unbloated focal dots).\nOriginal Sigrid artwork (261 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nExported from `@acaprino/sigrid` as the built-in default (and re-exported from `@acaprino/sigrid/icons-dreamdiver`).",
      "also": [
       "DREAMDIVER_ICONS"
      ]
@@ -23097,21 +24332,9 @@
    "files": [
     {
      "file": "src/internal/NeoTokyoIcons/index.tsx",
-     "about": "Sigrid built-in default original ultra-clean editorial icon pack (slender 1.3px strokes, restrained curves and subtle 45-degree chamfers).\nOriginal Sigrid artwork (255 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies or third-party assets).\nExported from `@acaprino/sigrid` as the built-in default (and re-exported from `@acaprino/sigrid/icons-neotokyo`).",
+     "about": "Sigrid original Ghost in the Shell / industrial HUD icon pack (uniform 1.5px miter strokes, 45-degree chamfers and functional breathing gaps).\nOriginal Sigrid artwork (261 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-neotokyo` so apps staying on `DREAMDIVER_ICONS` pay zero bundle cost.",
      "also": [
       "NEOTOKYO_ICONS"
-     ]
-    }
-   ]
-  },
-  {
-   "import": "@acaprino/sigrid/icons-section9",
-   "files": [
-    {
-     "file": "src/internal/Section9Icons/index.tsx",
-     "about": "Sigrid original Ghost in the Shell / industrial HUD icon pack (uniform 1.5px miter strokes, 45-degree chamfers and functional breathing gaps).\nOriginal Sigrid artwork (255 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-section9` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.",
-     "also": [
-      "SECTION9_ICONS"
      ]
     }
    ]
@@ -23121,7 +24344,7 @@
    "files": [
     {
      "file": "src/internal/XioxIcons/index.tsx",
-     "about": "Sigrid original solid carved icon pack (filled silhouettes with crisp evenodd negative-space cutouts for high-contrast ADHD legibility).\nOriginal Sigrid artwork (255 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-xiox` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.",
+     "about": "Sigrid original solid carved icon pack (filled silhouettes with crisp evenodd negative-space cutouts for high-contrast ADHD legibility).\nOriginal Sigrid artwork (261 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-xiox` so apps staying on `DREAMDIVER_ICONS` pay zero bundle cost.",
      "also": [
       "XIOX_ICONS"
      ]

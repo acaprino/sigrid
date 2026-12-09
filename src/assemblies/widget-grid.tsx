@@ -1,101 +1,413 @@
-// A dashboard of cards that the person can arrange with a pointer, touch or keyboard.
-// Order and preferred size belong to the app. A narrow pane stacks the cards in reading order.
+// A responsive bento grid of dashboard widgets that can be lifted, dragged, and resized directly across 2 to 6 columns.
+// Adapted from Kokonut UI Widget Grid 3.0.0 (MIT, https://kokonutui.com/r/bento-grid.json), credited in THIRD_PARTY.md.
+// Uses Sigrid theme tokens, icons, focus rings, motion settings, RTL gestures, R4 surface tracking and localized words.
+'use client'
+
+/**
+ * @author: @dorianbaffier
+ * @description: Widget Grid
+ * @version: 3.0.0
+ * @date: 2026-10-14
+ * @license: MIT
+ * @website: https://kokonutui.com
+ * @github: https://github.com/kokonut-labs/kokonutui
+ */
+
+import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import * as React from 'react'
-import { rectSortingStrategy, useSortable } from '@dnd-kit/sortable'
-import { CSS } from '@dnd-kit/utilities'
 import { Icon, type IconName } from '../icons'
 import { GripVertical } from '../internal/chrome-glyphs'
-import { SortableItems } from '../internal/sortable-items'
-import { Button, QUIET_ICON } from '../primitives/button'
-import { Card } from '../primitives/card'
-import { Heading } from '../primitives/heading'
-import { Select } from '../primitives/select'
+import { trackSurface } from '../internal/surfaces'
+import {
+  COLUMNS,
+  GAP,
+  NARROW_COLUMNS,
+  clampRowHeight,
+  narrowSpan,
+  normalizeWidgets,
+  sizeForSpan,
+  type WidgetSize,
+} from '../internal/widget-grid-engine'
+import { FOCUS_RING, FOCUS_RING_INSET } from '../lib/focus'
 import { cn } from '../lib/utils'
 import { useWords } from '../words'
+import { useWidgetGridController } from './widget-grid-controller'
 
-const SPANS = { small: '@xl:col-span-2', medium: '@xl:col-span-4', large: '@xl:col-span-6' }
-const SIZES = ['small', 'medium', 'large'] as const
-export type WidgetSize = typeof SIZES[number]
+export { sizeForSpan, type WidgetSize }
+
 export type WidgetGridItem = {
   /** Stable unique key, also used to save the layout. */
   id: string
   title: string
   icon?: IconName
-  /** Preferred width and level of detail. A narrow container always uses one column. */
-  size: WidgetSize
+  /** Width in columns of the 6-column grid (2 to 6). Takes precedence over `size` when set. */
+  span?: number | undefined
+  /** Preferred detail level when `span` is omitted (`small` → 2, `medium` → 4, `large` → 6). Kept in sync on layout changes. */
+  size?: WidgetSize | undefined
 }
+
 export type WidgetGridProps<Item extends WidgetGridItem> = {
   'aria-label': string
   /** Cards in reading order. Keep these in app state to retain the person's arrangement. */
   items: readonly Item[]
-  /** Receives the complete new order and sizes. Omit for a fixed dashboard. */
+  /** Receives the complete new order and updated `span` / `size` on every live move or resize. Omit for a fixed dashboard. */
   onLayoutChange?: ((items: Item[]) => void) | undefined
-  /** Card body at the chosen detail level, inside the shared raised surface. */
+  /** Card body at the active detail level (`sizeForSpan(span, narrow)`), inside the shared raised surface. */
   renderItem: (item: Item, size: WidgetSize) => React.ReactNode
+  /** Height of one grid row in pixels (default 176, minimum 48). */
+  rowHeight?: number | undefined
+  /** Heading level used for each widget title (default 3). */
+  headingLevel?: 2 | 3 | 4 | undefined
+  /** Spring physics, lift/tilt, FLIP stagger and content cross-fade (follows MotionProvider by default). */
   animated?: boolean | undefined
 }
 
-function Tile({ item, editing, duration, resize, children }: {
-  item: WidgetGridItem
-  editing: boolean
-  duration: number
-  resize: (size: WidgetSize) => void
-  children: React.ReactNode
-}) {
-  const words = useWords()
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
-    id: item.id, disabled: !editing, attributes: { roleDescription: words.reorder.role },
-    transition: duration ? { duration, easing: 'var(--motion-spring)' } : null,
-  })
+const WIDE_SPAN_CLASS: Readonly<Record<number, string>> = {
+  2: '@xl/wg:col-span-2',
+  3: '@xl/wg:col-span-3',
+  4: '@xl/wg:col-span-4',
+  5: '@xl/wg:col-span-5',
+  6: '@xl/wg:col-span-6',
+}
+
+const NARROW_SPAN_CLASS: Readonly<Record<1 | 2, string>> = {
+  1: 'col-span-1',
+  2: 'col-span-2',
+}
+
+function matchesFocusVisible(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) {
+    return false
+  }
+  try {
+    return target.matches(':focus-visible')
+  } catch {
+    return false
+  }
+}
+
+interface CellProps<Item extends WidgetGridItem> {
+  item: Item
+  span: number
+  narrow: boolean
+  editable: boolean
+  lifted: boolean
+  dimmed: boolean
+  headingLevel: 2 | 3 | 4
+  reduceMotion: boolean
+  crossfadeSec: number
+  crossfadeEase: readonly [number, number, number, number]
+  instructionsId: string
+  renderItem: (item: Item, size: WidgetSize) => React.ReactNode
+  registerCell: (id: string, el: HTMLLIElement | null) => void
+  registerGrip: (id: string, el: HTMLButtonElement | null) => void
+  isTouchPress: (id: string) => boolean
+  onPressStart: (e: React.PointerEvent<HTMLLIElement>, id: string) => void
+  onGripPointerDown: (e: React.PointerEvent<HTMLButtonElement>, id: string) => void
+  onGripKeyDown: (e: React.KeyboardEvent<HTMLButtonElement>, id: string) => void
+  onGripBlur: (id: string) => void
+  onResizePointerDown: (e: React.PointerEvent<HTMLButtonElement>, id: string) => void
+  onResizeKeyDown: (e: React.KeyboardEvent<HTMLButtonElement>, id: string) => void
+  onPointChange: (id: string, on: boolean) => void
+}
+
+function WidgetCell<Item extends WidgetGridItem>({
+  item,
+  span,
+  narrow,
+  editable,
+  lifted,
+  dimmed,
+  headingLevel,
+  reduceMotion,
+  crossfadeSec,
+  crossfadeEase,
+  instructionsId,
+  renderItem,
+  registerCell,
+  registerGrip,
+  isTouchPress,
+  onPressStart,
+  onGripPointerDown,
+  onGripKeyDown,
+  onGripBlur,
+  onResizePointerDown,
+  onResizeKeyDown,
+  onPointChange,
+}: CellProps<Item>) {
+  const words = useWords().widgetGrid
+  const id = item.id
+  const size = sizeForSpan(span, narrow)
+  const columns = narrow ? NARROW_COLUMNS : COLUMNS
+  const shownSpan = narrow ? narrowSpan(span) : span
+  const sizeLabel = words[size]
+  const Title = `h${headingLevel}` as 'h2' | 'h3' | 'h4'
+
+  const tileRef = React.useRef<HTMLLIElement | null>(null)
+  const setTileRef = React.useCallback(
+    (el: HTMLLIElement | null) => {
+      tileRef.current = el
+      registerCell(id, el)
+    },
+    [id, registerCell],
+  )
+  const setGripRef = React.useCallback(
+    (el: HTMLButtonElement | null) => {
+      registerGrip(id, el)
+    },
+    [id, registerGrip],
+  )
+
+  React.useEffect(() => {
+    const el = tileRef.current
+    if (!el) return
+    return trackSurface(el)
+  }, [])
+
+  const handleFocus = (e: React.FocusEvent<HTMLLIElement>) => {
+    if (editable && matchesFocusVisible(e.target)) {
+      onPointChange(id, true)
+    }
+  }
+  const handleBlur = (e: React.FocusEvent<HTMLLIElement>) => {
+    if (editable && !e.currentTarget.contains(e.relatedTarget as Node | null)) {
+      onPointChange(id, false)
+    }
+  }
+  // Long-pressing with a finger would otherwise open the system menu (including Safari/iOS where contextmenu is MouseEvent).
+  const handleContextMenu = (e: React.MouseEvent<HTMLLIElement>) => {
+    if (!editable) return
+    const pointerType = (e.nativeEvent as { pointerType?: string }).pointerType
+    if (lifted || isTouchPress(id) || pointerType === 'touch') {
+      e.preventDefault()
+    }
+  }
+
   return (
-    <li ref={setNodeRef} data-slot="widget-tile" data-size={item.size}
-      className={cn('relative min-w-0 [&>[data-slot=card]]:h-full', SPANS[item.size], isDragging && 'z-10')}
-      style={{ transform: CSS.Translate.toString(transform), transition: duration ? transition : undefined }}>
-      <Card>
-        <Heading size="small" icon={item.icon && <Icon name={item.icon} />}>{item.title}</Heading>
-        {children}
-        {editing && <div className="mt-auto flex flex-wrap items-center gap-1">
-          <Button ref={setActivatorNodeRef} variant="ghost" size="icon-xs" {...attributes} {...listeners}
-            aria-label={words.reorder.handle(item.title)} className={cn('touch-none', QUIET_ICON)}>
-            <GripVertical aria-hidden="true" className="size-4" />
-          </Button>
-          <Select size="sm" variant="quiet" aria-label={words.widgetGrid.size(item.title)} value={item.size}
-            options={SIZES.map((value) => ({ value, label: words.widgetGrid[value] }))}
-            onValueChange={(value) => {
-              const size = SIZES.find((option) => option === value)
-              if (size) resize(size)
-            }} />
-        </div>}
-      </Card>
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- long press is a pointer shortcut; the grip button is the accessible control.
+    <li
+      ref={setTileRef}
+      data-slot="widget-tile"
+      data-size={size}
+      data-span={span}
+      data-lifted={lifted ? '' : undefined}
+      data-dimmed={dimmed ? '' : undefined}
+      className={cn(
+        'group/cell relative min-w-0',
+        NARROW_SPAN_CLASS[narrowSpan(span)],
+        WIDE_SPAN_CLASS[span] ?? '@xl/wg:col-span-2',
+        editable && 'select-none',
+        !reduceMotion && 'transition-opacity duration-(--motion-normal) ease-out',
+        dimmed && 'opacity-45',
+        lifted && 'z-20',
+      )}
+      onBlur={handleBlur}
+      onContextMenu={handleContextMenu}
+      onFocus={handleFocus}
+      onPointerDown={editable ? (e) => onPressStart(e, id) : undefined}
+      onPointerEnter={editable ? (e) => e.pointerType === 'mouse' && onPointChange(id, true) : undefined}
+      onPointerLeave={editable ? (e) => e.pointerType === 'mouse' && onPointChange(id, false) : undefined}
+    >
+      {/* Surface: scaled by GridEngine while a resize settles (origin-top-left matches offsetLeft FLIP math). */}
+      <div
+        data-slot="widget-surface"
+        className="pointer-events-none absolute inset-0 origin-top-left rounded-lg bg-raised shadow-xs"
+      >
+        {/* Lift shadow, faded in by GridEngine as the tile rises along Z. */}
+        <div
+          data-slot="widget-lift-shadow"
+          className="absolute inset-0 rounded-lg opacity-0 shadow-float"
+        />
+      </div>
+
+      <div data-slot="widget-content" className="relative flex h-full min-w-0 flex-col p-4 pt-3">
+        <div data-slot="widget-head" className="mb-2 flex h-7 shrink-0 items-center gap-2">
+          {item.icon ? (
+            <span aria-hidden="true" className="inline-flex shrink-0 items-center text-ink-mute">
+              <Icon name={item.icon} className="size-3.5" />
+            </span>
+          ) : null}
+          <Title data-slot="widget-title" className="m-0 min-w-0 truncate text-xs font-medium text-ink-soft">
+            {item.title}
+          </Title>
+          {editable ? (
+            <button
+              ref={setGripRef}
+              type="button"
+              data-slot="widget-grip"
+              data-no-press=""
+              aria-describedby={instructionsId}
+              aria-label={words.move(item.title, sizeLabel)}
+              aria-pressed={lifted}
+              className={cn(
+                '-me-2 ms-auto flex size-7 shrink-0 cursor-grab touch-none touch-area items-center justify-center rounded-md text-ink-mute',
+                !reduceMotion && 'transition-colors duration-(--motion-t-colour)',
+                'hover:bg-ink/6 hover:text-ink active:bg-ink/10',
+                FOCUS_RING,
+                lifted && 'cursor-grabbing bg-ink/8 text-ink',
+              )}
+              onBlur={() => onGripBlur(id)}
+              onKeyDown={(e) => onGripKeyDown(e, id)}
+              onPointerDown={(e) => onGripPointerDown(e, id)}
+            >
+              <GripVertical aria-hidden="true" className="size-4" />
+            </button>
+          ) : null}
+        </div>
+
+        <div data-slot="widget-body" className="relative min-h-0 flex-1 overflow-hidden">
+          <AnimatePresence initial={false}>
+            <motion.div
+              key={size}
+              initial={reduceMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={reduceMotion ? { opacity: 1 } : { opacity: 0 }}
+              transition={{ duration: crossfadeSec, ease: crossfadeEase }}
+              className="absolute inset-0 flex min-h-0 flex-col"
+            >
+              {renderItem(item, size)}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </div>
+
+      {editable ? (
+        <button
+          type="button"
+          data-slot="widget-resize"
+          data-no-press=""
+          aria-label={words.resize(item.title, shownSpan, columns)}
+          className={cn(
+            'absolute end-0 bottom-0 flex size-7 cursor-ew-resize touch-none touch-area items-end justify-end rounded-ee-lg p-1.5 text-ink-mute',
+            'opacity-0 focus-visible:opacity-100 group-hover/cell:opacity-100 [@media(hover:none)]:opacity-70',
+            !reduceMotion && 'transition-opacity duration-(--motion-t-colour)',
+            'hover:text-ink focus-visible:text-accent',
+            FOCUS_RING_INSET,
+          )}
+          onKeyDown={(e) => onResizeKeyDown(e, id)}
+          onPointerDown={(e) => onResizePointerDown(e, id)}
+        >
+          <svg aria-hidden="true" className="size-2.5 rtl:-scale-x-100" fill="none" viewBox="0 0 10 10">
+            <circle cx="8.5" cy="3.5" fill="currentColor" r="1.1" />
+            <circle cx="6" cy="6" fill="currentColor" r="1.1" />
+            <circle cx="3.5" cy="8.5" fill="currentColor" r="1.1" />
+          </svg>
+        </button>
+      ) : null}
     </li>
   )
 }
 
-/** A responsive bento grid. Arrange reveals handles and size choices while keeping the card bodies interactive. */
-export function WidgetGrid<Item extends WidgetGridItem>({ items, renderItem, onLayoutChange, animated, ...props }: WidgetGridProps<Item>) {
+/** A responsive bento grid of widgets with spring-driven drag reorder, live 2-to-6 column resizing, cutting-mat slot guides, and full keyboard support. */
+export function WidgetGrid<Item extends WidgetGridItem>({
+  items,
+  renderItem,
+  onLayoutChange,
+  rowHeight,
+  headingLevel = 3,
+  animated,
+  ...props
+}: WidgetGridProps<Item>) {
   const words = useWords().widgetGrid
-  const [arranging, setArranging] = React.useState(false)
-  const root = React.useRef<HTMLDivElement>(null)
+  const instructionsId = React.useId()
+  const editable = onLayoutChange !== undefined
+  const safeRowHeight = clampRowHeight(rowHeight)
+
+  const normalized = React.useMemo(() => normalizeWidgets(items), [items])
+  const layoutKey = normalized.map(({ item, span }) => `${item.id}:${span}`).join('|')
+
+  const ctrl = useWidgetGridController({
+    normalized,
+    layoutKey,
+    rowHeight: safeRowHeight,
+    editable,
+    animated,
+    onLayoutChange,
+  })
+
+  const slotDots: React.ReactNode[] = []
+  if (ctrl.showSlots && ctrl.slotRows > 0) {
+    for (let col = 0; col <= ctrl.columnCount; col++) {
+      for (let row = 0; row <= ctrl.slotRows; row++) {
+        slotDots.push(
+          <circle
+            key={`${col}:${row}`}
+            cx={`${(col / ctrl.columnCount) * 100}%`}
+            cy={`${(row / ctrl.slotRows) * 100}%`}
+            fill="currentColor"
+            r={1.5}
+          />,
+        )
+      }
+    }
+  }
+
   return (
-    <div ref={root} data-slot="widget-grid" className="@container flex w-full min-w-0 flex-col items-stretch gap-3">
-      {onLayoutChange && <div>
-        <Button variant="outline" aria-pressed={arranging} onClick={() => setArranging(!arranging)}>
-          {arranging ? words.done : words.arrange}
-        </Button>
-      </div>}
-      <SortableItems items={items} itemId={(item) => item.id} itemName={(item) => item.title}
-        root={root} animated={animated} strategy={rectSortingStrategy} onReorder={(next) => onLayoutChange?.(next)}>
-        {(duration) => (
-          <ul role="list" aria-label={props['aria-label']} className="grid grid-cols-1 gap-3 @xl:grid-cols-6">
-            {items.map((item) => (
-              <Tile key={item.id} item={item} editing={arranging && !!onLayoutChange} duration={duration}
-                resize={(size) => onLayoutChange?.(items.map((entry) => entry.id === item.id ? { ...entry, size } : entry))}>
-                {renderItem(item, item.size)}
-              </Tile>
+    <MotionConfig reducedMotion={ctrl.reduceMotion ? 'always' : 'user'}>
+      <div ref={ctrl.wrapRef} data-slot="widget-grid" className="@container/wg w-full min-w-0">
+        <div className="relative">
+          {slotDots.length > 0 ? (
+            <svg
+              aria-hidden="true"
+              data-slot="widget-slots"
+              className="pointer-events-none absolute overflow-visible text-ink-mute/55"
+              style={{
+                top: -GAP / 2,
+                left: -GAP / 2,
+                width: `calc(100% + ${GAP}px)`,
+                height: `calc(100% + ${GAP}px)`,
+              }}
+            >
+              {slotDots}
+            </svg>
+          ) : null}
+          <ul
+            ref={ctrl.gridRef}
+            role="list"
+            aria-label={props['aria-label']}
+            className="relative grid grid-flow-row-dense grid-cols-2 gap-3 @xl/wg:grid-flow-row @xl/wg:grid-cols-6"
+            style={{ gridAutoRows: safeRowHeight, perspective: 1400 }}
+          >
+            {normalized.map(({ item, span }) => (
+              <WidgetCell
+                key={item.id}
+                item={item}
+                span={span}
+                narrow={ctrl.narrow}
+                editable={editable}
+                lifted={ctrl.liftedId === item.id}
+                dimmed={ctrl.activeId !== null && ctrl.activeId !== item.id}
+                headingLevel={headingLevel}
+                reduceMotion={ctrl.reduceMotion}
+                crossfadeSec={ctrl.crossfadeSec}
+                crossfadeEase={ctrl.crossfadeEase}
+                instructionsId={instructionsId}
+                renderItem={renderItem}
+                registerCell={ctrl.registerCell}
+                registerGrip={ctrl.registerGrip}
+                isTouchPress={ctrl.isTouchPress}
+                onPointChange={ctrl.onPointChange}
+                onPressStart={ctrl.startPress}
+                onGripPointerDown={ctrl.onGripPointerDown}
+                onGripKeyDown={ctrl.onGripKeyDown}
+                onGripBlur={ctrl.onGripBlur}
+                onResizePointerDown={ctrl.startResize}
+                onResizeKeyDown={ctrl.onResizeKeyDown}
+              />
             ))}
           </ul>
-        )}
-      </SortableItems>
-    </div>
+        </div>
+        {editable ? (
+          <>
+            <p className="sr-only" id={instructionsId}>
+              {words.instructions}
+            </p>
+            <p aria-live="assertive" className="sr-only">
+              {ctrl.message}
+            </p>
+          </>
+        ) : null}
+      </div>
+    </MotionConfig>
   )
 }

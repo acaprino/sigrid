@@ -39,10 +39,12 @@ export type CommandDeclaration = {
   group?: string | undefined
   /** Its key, as `KeyboardEvent.key` names it, after `Ctrl`, `Alt`, `Shift` («Escape», «F6», «Ctrl+F», «Shift+?»); `Ctrl` is Cmd on a Mac. */
   keys?: string | undefined
-  /** Other words it is found by in the palette. */
-  keywords?: string | undefined
+  /** Other words it is found by in the palette (space-separated string or array of words). */
+  keywords?: string | readonly string[] | undefined
   /** A 16px drawing before its name in the palette. */
   icon?: React.ReactNode
+  /** Marks the row as a link in the palette. `run` decides how to open it. */
+  href?: string | undefined
   /** Whether it can be done now (default true): when false its key does nothing and the palette shows it dimmed. */
   when?: boolean | undefined
   /** For a command that chooses one of several (light, dark, the system's look): true for the one in use, which the palette marks with a check, false for the others. Absent: the command is not a choice. */
@@ -121,12 +123,19 @@ function createRegistry(): Registry {
 // The order of declaration: taken at a component's first render, which runs from the root down the tree.
 let declared = 0
 
+type CommandRunResult =
+  | { status: "skipped" }
+  | { status: "committed" }
+  | { status: "refused" }
+  | { status: "pending"; promise: Promise<boolean> }
+
 type Commands = {
   registry: Registry
   open: boolean
   setOpen: (open: boolean) => void
   mac: boolean
   run: (id: string, source?: InteractionSource, origin?: DOMRect) => boolean
+  runWithResult: (id: string, source?: InteractionSource, origin?: DOMRect) => CommandRunResult
   activeSource: () => InteractionSource
 }
 const CommandsContext = React.createContext<Commands | null>(null)
@@ -286,10 +295,10 @@ function CommandsRoot({ ownKeysIn, palette = true, keysIn, children }: CommandsP
   }, [registry, words.palette.command])
 
   const executeEntry = React.useCallback(
-    (entry: Entry, source: InteractionSource, origin?: DOMRect): boolean => {
+    (entry: Entry, source: InteractionSource, origin?: DOMRect): CommandRunResult => {
       const command = entry.command
-      if (command.when === false) return false
-      if (bridge?.isCommandBusy(command.id)) return false
+      if (command.when === false) return { status: "skipped" }
+      if (bridge?.isCommandBusy(command.id)) return { status: "skipped" }
       if (source === "keyboard" || source === "palette") bridge?.pulseCommand(command.id)
       // `useInteractionUndo` emits the authoritative `undo` or `reject` event for the original action.
       if (command.id === UNDO_COMMAND) {
@@ -300,7 +309,7 @@ function CommandsRoot({ ownKeysIn, palette = true, keysIn, children }: CommandsP
         } finally {
           dispatchSource.current = previous
         }
-        return true
+        return { status: "committed" }
       }
       const tone: InteractionTone = command.tone ?? (command.checked !== undefined ? "toggle" : "commit")
       const { id, label, cue, undo } = command
@@ -313,9 +322,13 @@ function CommandsRoot({ ownKeysIn, palette = true, keysIn, children }: CommandsP
         ...(origin ? { origin } : {}),
       }
       const reject = (error?: unknown) => bridge?.emit({ ...base, kind: "reject", tone: "reject", error })
-      const complete = (result: unknown) => {
-        if (result === false) reject()
-        else bridge?.emit({ ...base, kind: "commit", ...(undo ? { undo } : {}) })
+      const complete = (result: unknown): boolean => {
+        if (result === false) {
+          reject()
+          return false
+        }
+        bridge?.emit({ ...base, kind: "commit", ...(undo ? { undo } : {}) })
+        return true
       }
       bridge?.emit({ ...base, kind: "start" })
       const previous = dispatchSource.current
@@ -327,37 +340,42 @@ function CommandsRoot({ ownKeysIn, palette = true, keysIn, children }: CommandsP
         if (isPromiseLike(result)) pending = Promise.resolve(result)
       } catch (error) {
         reject(error)
-        return true
+        return { status: "refused" }
       } finally {
         dispatchSource.current = previous
       }
       if (pending) {
         bridge?.setCommandBusy(id, true)
-        pending.then(
+        const settled = pending.then(
           (value) => {
             bridge?.setCommandBusy(id, false)
-            complete(value)
+            return complete(value)
           },
           (error: unknown) => {
             bridge?.setCommandBusy(id, false)
             reject(error)
+            return false
           },
         )
-        return true
+        return { status: "pending", promise: settled }
       }
-      complete(result)
-      return true
+      return complete(result) ? { status: "committed" } : { status: "refused" }
     },
     [bridge],
   )
 
-  const runById = React.useCallback(
-    (id: string, source: InteractionSource = "program", origin?: DOMRect): boolean => {
+  const runWithResult = React.useCallback(
+    (id: string, source: InteractionSource = "program", origin?: DOMRect): CommandRunResult => {
       const entry = registry.get(id)
-      if (!entry) return false
+      if (!entry) return { status: "skipped" }
       return executeEntry(entry, source, origin)
     },
     [registry, executeEntry],
+  )
+
+  const runById = React.useCallback(
+    (id: string, source: InteractionSource = "program", origin?: DOMRect): boolean => runWithResult(id, source, origin).status !== "skipped",
+    [runWithResult],
   )
 
   const activeSource = React.useCallback(() => dispatchSource.current, [])
@@ -402,7 +420,10 @@ function CommandsRoot({ ownKeysIn, palette = true, keysIn, children }: CommandsP
     window.addEventListener("keydown", listen)
     return () => window.removeEventListener("keydown", listen)
   }, [registry, ownKeysIn, keysIn, mac, executeEntry])
-  const value = React.useMemo(() => ({ registry, open, setOpen, mac, run: runById, activeSource }), [registry, open, mac, runById, activeSource])
+  const value = React.useMemo(
+    () => ({ registry, open, setOpen, mac, run: runById, runWithResult, activeSource }),
+    [registry, open, mac, runById, runWithResult, activeSource],
+  )
   return <CommandsContext.Provider value={value}>{children}</CommandsContext.Provider>
 }
 
@@ -421,9 +442,10 @@ function useCommand(command: CommandDeclaration): void {
     return () => registry.drop(entry)
   }, [registry, entry])
   // What the palette and the list of keys show changes with these: they are told.
+  const keywordsKey = typeof command.keywords === "string" ? command.keywords : command.keywords?.join(" ")
   React.useEffect(() => {
     registry?.changed()
-  }, [registry, command.id, command.label, command.group, command.keys, command.keywords, command.when, command.checked])
+  }, [registry, command.id, command.label, command.group, command.keys, keywordsKey, command.href, command.when, command.checked])
 }
 
 const NONE: Registry = createRegistry()

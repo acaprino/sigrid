@@ -10,19 +10,19 @@ Optional shadcn/ui-aligned icon pack powered by `remixicon` `4.9.1` (`line` styl
 | **Entry & Export** | `import { REMIX_ICONS } from '@acaprino/sigrid/icons-remix'` |
 | **Source Module** | [`src/internal/RemixIcons/index.tsx`](../../src/internal/RemixIcons/index.tsx) · [`src/icons-remix.ts`](../../src/icons-remix.ts) |
 | **Provenance & Licence** | Extracted verbatim from `remixicon` `4.9.1` (**Remix Icon License v1.0** — UI icon use only; **never** as brand marks, logos, or standalone icon sales; see [`THIRD_PARTY.md`](../../THIRD_PARTY.md#icons) and [component-provenance.md](../component-provenance.md)) |
-| **Glyph Definitions** | `238` definitions (`237` `*-line` + `check-fill`) covering all `239` `IconName` + `18` `ChromeGlyphName` |
+| **Glyph Definitions** | `256` definitions (`255` `*-line` + `check-fill`) covering all `261` `IconName` + `18` `ChromeGlyphName` (zero cross-pack fallback) |
 | **Rendering Model** | Pre-expanded baked line contours (`fill="currentColor"`, `stroke="none"`) on a `24×24` grid |
 | **Canvas & Safe Area** | `viewBox="0 0 24 24"` · live area `2..22` (primary containers `2..22` or `3..21`, `1px`–`2px` crisp outer margins) |
 | **Stroke Weight** | Baked `2.0`-unit ribbon thickness on `24×24` (`~1.33px` at `16px`, `~1.17px` at `14px`). **Not** overridden by `--font-icon-stroke` |
 | **Cap & Join** | Baked flat square ends (`butt`-like) with crisp `90°` interior corners and tiny `r = 1` outer corner rounding |
 | **DOM Markers** | `data-glyph="fill"` (standard) · `data-glyph="fill-emphasis"` (`CheckFill` / `emphasizedCheck`) |
 | **Factory Helper** | `fillGlyph(name, nodes, '0 0 24 24', weight?)` from [`src/internal/glyph.tsx`](../../src/internal/glyph.tsx) |
-| **Built Bundle Size** | `82.2 KB` (`dist/icons-remix.js`) |
+| **Built Bundle Size** | `139.8 KB` (`dist/icons-remix.js`) |
 | **Recommended `iconStroke`** | N/A (baked contour fill pack — optical weight is fixed at Remix `line` 2/24 thickness) |
 
 ## 2. Visual DNA & Graphic Principles
 
-**Character:** Crisp, architectural, confident, and editorial-modern. Sits visually between `Lucide` (soft rounded outline) and `Section 9` (sharp chamfered HUD) — ideal for structured enterprise apps, developer portals, and crisp Chinese/international design-system interfaces.
+**Character:** Crisp, architectural, confident, and editorial-modern. Sits visually between `Lucide` (soft rounded outline) and `Neo-Tokyo` (sharp chamfered HUD) — ideal for structured enterprise apps, developer portals, and crisp Chinese/international design-system interfaces.
 
 1. **Baked `2.0`-Unit Flat-End Line Contours:** Unlike Lucide and Tabler (round-capped dynamic strokes), Remix Icon expands every line into a closed filled polygon with **flat square terminals** (`M11 11 V5 H13 V11 H19 V13...`) and exact `2.0`-unit bar thickness on the `24×24` grid.
 2. **Micro `r = 1` Outer Rounding + Sharp `90°` Inner Corners:** Containers (`FolderLine`, `TerminalBoxLine`, `ArchiveLine`) apply a tight `1px` outer radius (`C21.5523 3 22 3.44772 22 4`) while interior walls stay razor-sharp `90°` (`M4 5 V19 H20 V5 H4 Z`), yielding ultra-clean screen rendering with zero softness blur.
@@ -50,8 +50,9 @@ Optional shadcn/ui-aligned icon pack powered by `remixicon` `4.9.1` (`line` styl
 3. **Factory Call:**
    - Standard icon: `fillGlyph('RemixPascalName', [['path', '...']], '0 0 24 24')`
    - Emphasized check: `fillGlyph('RemixCheckFill', [['path', '...']], '0 0 24 24', 'emphasis')`
-4. **State-Pair Selection:** Always select matched Remix `*-line` pairs (`folder-line` + `folder-open-line` + `folder-add-line`, `filter-line` + `filter-off-line`, `eye-line` + `eye-off-line`, `zoom-in-line` + `zoom-out-line`).
-5. **Licence Reminder:** Never promote or export a Remix glyph as an app logo or brand icon.
+4. **State-Pair Selection:** Always select matched Remix `*-line` pairs (`folder-line` + `folder-open-line` + `folder-add-line`, `filter-line` + `filter-off-line`, `eye-line` + `eye-off-line`, `volume-up-line` + `volume-mute-line`, `zoom-in-line` + `zoom-out-line`).
+5. **No Cross-Pack Fallback (Axiom):** Never import or fall back to `DREAMDIVER_ICONS` or another pack. If a Sigrid semantic concept has no literal Remix icon, select the **semantically or graphically closest verbatim `*-line` glyph from pinned `remixicon` `4.9.1`** (e.g., `grains` → `plant-line`, `cheese` → `cookie-line`, `egg` → `bowl-line`, `queue` → `order-play-line`, `feature` → `apps-2-add-line`) and document it in [`docs/component-provenance.md`](../component-provenance.md).
+6. **Licence Reminder:** Never promote or export a Remix glyph as an app logo or brand icon.
 
 ## 5. Gold-Standard Reference Glyphs (From Source)
 

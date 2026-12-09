@@ -1,10 +1,49 @@
-// The Font System in use across the 7-step UI type scale, titles, controls, icon stroke pairing, prose, and code.
+// The Font System in use across the 7-step UI type scale, titles, numeric figures, controls, icon stroke pairing, prose, and code.
+import * as React from 'react'
 import { useState } from 'react'
-import { FormField, ItemList, ItemRow, Prose } from '../src/components'
-import { DEFAULT_FONT, applyFont, type FontId } from '../src/index'
+import { FormField, ItemList, ItemRow, Metric, Prose } from '../src/components'
+import { BUNDLED_FONT_IDS, DEFAULT_FONT, applyFont, applyNumericFont, fontById, type FontId } from '../src/index'
 import { NavItem, NavList } from '../src/layout'
-import { Column, Grid, Heading, Icon, Input, Section, Separator, Text, ToggleGroup, ToggleGroupItem } from '../src/primitives'
+import { Cluster, Column, Grid, Heading, Icon, Input, ProgressRing, Section, Select, Separator, Text, ToggleGroup, ToggleGroupItem, type SelectOption } from '../src/primitives'
 import { Section as ShowcaseSection } from './parts'
+
+const QUICK_FONTS: readonly FontId[] = ['instrument', 'figtree', 'plex', 'lexend', 'nunito']
+
+const FONT_ROLES: Readonly<Record<(typeof BUNDLED_FONT_IDS)[number], string>> = {
+  instrument: 'Default UI · balanced',
+  plex: 'Technical · trading & ops',
+  inter: 'Neutral fallback sans',
+  lexend: 'ADHD · low crowding',
+  atkinson: 'High glyph clarity',
+  nunito: 'Friendly · warm consumer',
+  figtree: 'Geometric · sport & apps',
+  archivo: 'Extended athletic display',
+  serif: 'Editorial headings & prose',
+  exo: 'Futuristic HUD UI',
+  chakra: 'Chamfered HUD titles',
+  mono: 'Code & telemetry mono',
+}
+
+type FontSelectOption = SelectOption & { fontId: (typeof BUNDLED_FONT_IDS)[number] }
+
+const BUNDLED_OPTIONS: FontSelectOption[] = BUNDLED_FONT_IDS.map((id) => ({
+  value: id,
+  fontId: id,
+  label: fontById(id).label,
+  description: FONT_ROLES[id],
+  style: { fontFamily: fontById(id).stack },
+}))
+
+type NumericSelectOption = SelectOption & { fontId: FontId | null; stretch?: string }
+
+const NUMERIC_OPTIONS: NumericSelectOption[] = [
+  { value: 'inherit', fontId: null, label: 'Inherit interface font', description: 'Follows --font-sans' },
+  { value: 'archivo', fontId: 'archivo', stretch: '108%', label: 'Archivo (108%)', description: 'Athletic extended figures', style: { fontFamily: fontById('archivo').stack, fontStretch: '108%' } },
+  { value: 'mono', fontId: 'mono', label: 'JetBrains Mono', description: 'Monospace telemetry', style: { fontFamily: fontById('mono').stack } },
+  { value: 'chakra', fontId: 'chakra', label: 'Chakra Petch', description: 'Angular HUD digits', style: { fontFamily: fontById('chakra').stack } },
+  { value: 'plex', fontId: 'plex', label: 'IBM Plex Sans', description: 'Crisp financial tabular', style: { fontFamily: fontById('plex').stack } },
+  { value: 'figtree', fontId: 'figtree', label: 'Figtree', description: 'Clean geometric figures', style: { fontFamily: fontById('figtree').stack } },
+]
 
 const SCALE_ROWS = [
   { label: '24 px · 600', role: 'Page title', prop: 'Heading size="page"', cls: 'text-2xl font-heading text-ink', sample: 'Quarterly design review' },
@@ -19,19 +58,86 @@ const SCALE_ROWS = [
 export function Typography() {
   const [place, setPlace] = useState<'overview' | 'settings'>('overview')
   const [font, setFont] = useState<FontId>(DEFAULT_FONT)
+  const [numericFont, setNumericFont] = useState<'inherit' | FontId>('archivo')
   const [stroke, setStroke] = useState('1.5')
+  const quickValue = QUICK_FONTS.includes(font) ? font : ''
+  const activeStack = fontById(font).stack
+  const previewRef = React.useRef<HTMLDivElement>(null)
+  React.useLayoutEffect(() => {
+    const node = previewRef.current
+    if (!node) return
+    applyFont(node, font, { iconStroke: Number(stroke) })
+    applyNumericFont(node, numericFont === 'inherit' ? null : numericFont, numericFont === 'archivo' ? { stretch: '108%' } : undefined)
+  }, [font, numericFont, stroke])
   return (
-    <ShowcaseSection id="typography" title="Typography" icon="font" note="Instrument Sans is the default for interface text, titles, and reading prose across a 7-step type scale (12–24 px) and 3 weights (400, 500, 600). Code uses a monospace font.">
+    <ShowcaseSection id="typography" title="Typography" icon="font" note="Instrument Sans is the default for interface text, titles, and reading prose across a 7-step type scale (12–24 px) and 3 weights (400, 500, 600). Twelve OFL families ship bundled in fonts.css, and applyNumericFont pairs a dedicated numeric face with tabular figures independently from body copy and code.">
       <Grid min="md" gap="xl">
-        <Section title="Interface" icon={<Icon name="layout" />} gap="md">
+        <Section title="Interface & numeric pairing" icon={<Icon name="layout" />} gap="md">
           <Column gap="sm">
             <Column gap="xs" align="start">
-              <Text variant="strong">Preview font</Text>
-              <ToggleGroup aria-label="Preview font" value={font} onValueChange={setFont} data-typography-font-choice="">
-                <ToggleGroupItem value="instrument">Instrument Sans</ToggleGroupItem>
-                <ToggleGroupItem value="plex">IBM Plex Sans</ToggleGroupItem>
-                <ToggleGroupItem value="inter">Inter</ToggleGroupItem>
+              <Text variant="strong">Interface font</Text>
+              <ToggleGroup aria-label="Preview font" value={quickValue} onValueChange={(v) => v && setFont(v as FontId)} data-typography-font-choice="">
+                {QUICK_FONTS.map((id) => (
+                  <ToggleGroupItem key={id} value={id}>
+                    <span style={{ fontFamily: fontById(id).stack }}>{fontById(id).label}</span>
+                  </ToggleGroupItem>
+                ))}
               </ToggleGroup>
+              <div className="w-64">
+                <Select<FontSelectOption>
+                  aria-label="All bundled fonts"
+                  value={font}
+                  onValueChange={(v) => setFont(v as FontId)}
+                  options={BUNDLED_OPTIONS}
+                  renderMark={(o) => (
+                    <span
+                      aria-hidden="true"
+                      style={{ fontFamily: fontById(o.fontId).stack }}
+                      className="inline-flex h-5 w-6 shrink-0 items-center justify-center rounded-sm bg-ink/6 text-xs font-semibold text-ink"
+                    >
+                      Aa
+                    </span>
+                  )}
+                  renderPreview={(o) => (
+                    <div
+                      style={{ fontFamily: fontById(o.fontId).stack, ...(o.fontId === 'archivo' ? { fontStretch: '108%' } : {}) }}
+                      className="flex flex-col items-center gap-0.5 text-center"
+                    >
+                      <span className="text-xl leading-6 font-semibold text-ink">Aa Bb</span>
+                      <span className="text-2xs leading-4 text-ink-mute tabular-nums">Il1 · O0 · 123</span>
+                    </div>
+                  )}
+                />
+              </div>
+            </Column>
+            <Column gap="xs" align="start">
+              <Text variant="strong">Numeric font</Text>
+              <div className="w-64">
+                <Select<NumericSelectOption>
+                  aria-label="Numeric figures font"
+                  value={numericFont}
+                  onValueChange={(v) => setNumericFont((v || 'inherit') as 'inherit' | FontId)}
+                  options={NUMERIC_OPTIONS}
+                  renderMark={(o) => (
+                    <span
+                      aria-hidden="true"
+                      style={{ fontFamily: o.fontId ? fontById(o.fontId).stack : activeStack, ...(o.stretch ? { fontStretch: o.stretch } : {}) }}
+                      className="inline-flex h-5 w-8 shrink-0 items-center justify-center rounded-sm bg-ink/6 text-2xs font-semibold text-ink tabular-nums"
+                    >
+                      123
+                    </span>
+                  )}
+                  renderPreview={(o) => (
+                    <div
+                      style={{ fontFamily: o.fontId ? fontById(o.fontId).stack : activeStack, ...(o.stretch ? { fontStretch: o.stretch } : {}) }}
+                      className="flex flex-col items-center gap-0.5 text-center tabular-nums"
+                    >
+                      <span className="text-xl leading-6 font-semibold text-ink">1,701</span>
+                      <span className="text-2xs leading-4 text-ink-mute">4&apos;58&quot; · €42.90</span>
+                    </div>
+                  )}
+                />
+              </div>
             </Column>
             <Column gap="xs" align="start">
               <Text variant="strong">Icon stroke</Text>
@@ -41,17 +147,32 @@ export function Typography() {
                 <ToggleGroupItem value="2">2 px</ToggleGroupItem>
               </ToggleGroup>
             </Column>
-            <div ref={(node) => { if (node) applyFont(node, font, { iconStroke: Number(stroke) }) }}>
-              <NavList aria-label="Icon and label pairing">
-                <NavItem current={place === 'overview'} icon={<Icon name="layout" />} onClick={() => setPlace('overview')}>
-                  Overview
-                </NavItem>
-                <NavItem current={place === 'settings'} icon={<Icon name="settings" />} onClick={() => setPlace('settings')}>
-                  Settings
-                </NavItem>
-              </NavList>
+            <div ref={previewRef}>
+              <Column gap="sm">
+                <NavList aria-label="Icon and label pairing">
+                  <NavItem current={place === 'overview'} icon={<Icon name="layout" />} onClick={() => setPlace('overview')}>
+                    Overview
+                  </NavItem>
+                  <NavItem current={place === 'settings'} icon={<Icon name="settings" />} onClick={() => setPlace('settings')}>
+                    Settings
+                  </NavItem>
+                </NavList>
+                <Cluster gap="md" align="center" wrap>
+                  <ProgressRing size="md" aria-label="Daily target" value={1701} max={2200} showValue />
+                  <Metric label="Calories left" value="1,701 kcal" delta={{ value: '+14 g protein', direction: 'up' }} variant="plain" />
+                </Cluster>
+                <Text variant="caption">
+                  Glyph check ({fontById(font).label}): Il1 · O0 · rn m · bd pq · <Text variant="strong" numeric>€ 1.240,50</Text>
+                </Text>
+              </Column>
             </div>
-            <Text variant="muted">These settings apply to the navigation preview. Its 14 px labels use weight 500 when selected and 400 otherwise. Icons are 16 px with a {stroke} px stroke.</Text>
+            <Text variant="muted">
+              Interface text uses {fontById(font).label}; figures (<code className="font-mono text-2xs text-ink-soft">Metric</code>,{' '}
+              <code className="font-mono text-2xs text-ink-soft">ProgressRing</code>,{' '}
+              <code className="font-mono text-2xs text-ink-soft">Count</code>,{' '}
+              <code className="font-mono text-2xs text-ink-soft">Text numeric</code>, numeric table cells) use{' '}
+              {numericFont === 'inherit' ? 'the interface font' : fontById(numericFont).label}. Icons are 16 px with a {stroke} px stroke.
+            </Text>
           </Column>
           <ItemList aria-label="Project files">
             <ItemRow title="Release notes" description="Updated today" leading={<Icon name="file" />} />

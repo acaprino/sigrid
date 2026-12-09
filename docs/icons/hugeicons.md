@@ -10,14 +10,14 @@ Optional shadcn/ui-aligned icon pack powered by `@hugeicons/core-free-icons` `4.
 | **Entry & Export** | `import { HUGEICONS } from '@acaprino/sigrid/icons-hugeicons'` |
 | **Source Module** | [`src/internal/HugeiconsIcons/index.tsx`](../../src/internal/HugeiconsIcons/index.tsx) · [`src/icons-hugeicons.ts`](../../src/icons-hugeicons.ts) |
 | **Provenance & Licence** | Extracted verbatim from `@hugeicons/core-free-icons` `4.4.0` (MIT licence; see [`THIRD_PARTY.md`](../../THIRD_PARTY.md#icons) and [component-provenance.md](../component-provenance.md)) |
-| **Glyph Definitions** | `239` definitions covering all `239` `IconName` + `18` `ChromeGlyphName` |
+| **Glyph Definitions** | `260` definitions covering all `261` `IconName` + `18` `ChromeGlyphName` (zero cross-pack fallback) |
 | **Rendering Model** | Pure outline stroke (`fill="none"`, `stroke="currentColor"`); `1` icon (`Router`) preserves an upstream tiny `fill="currentColor"` indicator node |
 | **Canvas & Safe Area** | `viewBox="0 0 24 24"` · live area `2..22` (primary containers `3..21`) |
 | **Stroke Weight** | Upstream native `1.5` (`strokeWidth={2}` fallback on `svgGlyph`); normalized to `--font-icon-stroke` (`1.5px` default) with `non-scaling-stroke` inside Sigrid `theme.css` |
 | **Cap & Join** | `strokeLinecap="round"`, `strokeLinejoin="round"` |
 | **DOM Markers** | `data-glyph=""` (standard) · `data-glyph="emphasis"` (`EmphasizedCheck`, `strokeWidth={2.5}`) |
 | **Factory Helper** | `svgGlyph(name, nodes, weight?)` from [`src/internal/glyph.tsx`](../../src/internal/glyph.tsx) |
-| **Built Bundle Size** | `102.6 KB` (`dist/icons-hugeicons.js` — largest pack due to high-precision cubic Bezier superellipse curves) |
+| **Built Bundle Size** | `171.9 KB` (`dist/icons-hugeicons.js` — largest pack due to high-precision cubic Bezier superellipse curves) |
 | **Recommended `iconStroke`** | `1.5` (matches Hugeicons' native `1.5px` design stroke 1:1) |
 
 ## 2. Visual DNA & Graphic Principles
@@ -28,7 +28,7 @@ Optional shadcn/ui-aligned icon pack powered by `@hugeicons/core-free-icons` `4.
 2. **Fluid Curved Chevrons & Arrows:** Even chevrons (`ArrowDown01`: `M18 9C18 9 13.58 15 12 15C10.42 15 6 9 6 9`) and `Check` (`Tick02`: `M5 14.5C5 14.5 6.5 14.5 8.5 18C8.5 18 14.06 8.83 19 7`) use graceful S/C Bezier curves instead of rigid straight segments, giving Hugeicons an unmistakable organic fluidity.
 3. **Native `1.5px` Optical Design Density:** Hugeicons Free was authored at `1.5px` on `24×24`, so Sigrid's default `--font-icon-stroke: 1.5` renders every glyph at its exact intended optical weight with zero visual thinning or thickening.
 4. **Full Rounded Presence (`2..22`):** Generous silhouette footprint ensures icons read comfortably at `16px` and `20px` touch sizes without looking pinched.
-5. **Trade-Off Awareness (Bundle Size):** Because cubic Bezier superellipse paths carry 4-decimal coordinates, `dist/icons-hugeicons.js` is `102.6 KB` (still zero bytes for apps not importing it, and well-compressed under gzip/brotli).
+5. **Trade-Off Awareness (Bundle Size):** Because cubic Bezier superellipse paths carry 4-decimal coordinates, `dist/icons-hugeicons.js` is `171.9 KB` for all `261` icons (still zero bytes for apps not importing it, and well-compressed under gzip/brotli).
 
 ## 3. Distinctive Signatures
 
@@ -51,7 +51,8 @@ Optional shadcn/ui-aligned icon pack powered by `@hugeicons/core-free-icons` `4.
 3. **Factory Call:**
    - Standard icon: `svgGlyph('HugeiconsPascalName', nodes)`
    - Emphasized check: `svgGlyph('HugeiconsEmphasizedCheck', CHECK_NODES, 'emphasis')`
-4. **State-Pair Selection:** Match Hugeicons' numbered families cleanly (`Folder01` + `FolderOpen` + `FolderAdd`, `Filter` + `FilterRemove`, `View` + `ViewOff`, `ArrowLeft01`/`Right01`/`Up01`/`Down01`).
+4. **State-Pair Selection:** Match Hugeicons' numbered families cleanly (`Folder01` + `FolderOpen` + `FolderAdd`, `Filter` + `FilterRemove`, `View` + `ViewOff`, `VolumeHigh` + `VolumeX`, `ArrowLeft01`/`Right01`/`Up01`/`Down01`).
+5. **No Cross-Pack Fallback (Axiom):** Never import or fall back to `DREAMDIVER_ICONS` or another pack. If a Sigrid semantic concept has no literal Hugeicons Free icon, select the **semantically or graphically closest verbatim `stroke-rounded` glyph from pinned `@hugeicons/core-free-icons` `4.4.0`** (e.g., `queue` → `GalleryHorizontalEnd`) and document it in [`docs/component-provenance.md`](../component-provenance.md).
 
 ## 5. Gold-Standard Reference Glyphs (From Source)
 

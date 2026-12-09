@@ -19,9 +19,11 @@
 //   the user chose; under 620px it is out of the layout and opens as a drawer from a button of the title bar.
 // The steps are a recommendation, not a rule: an app with a narrower sidebar or a wider inspector passes its own
 // (`steps`), and a step set to 0 never happens (`steps={{ rail: 0, sidebar: 0 }}` keeps the sidebar whole at any width).
-// With `desktop` the frame is the window of a program and not a page (what Imago's windows do):
-// - its chrome is not selectable and keeps the arrow cursor, as in any program; the content, the body of the
-//   inspector, every field and whatever carries `data-selectable` stay selectable (theme.css);
+// In a browser tab, chrome stays unselectable while the content area and inspector body stay selectable.
+// With `desktop` (or `html[data-native-host]`), the frame is the window of a native program and not a web page:
+// - the whole shell stays non-selectable with the arrow cursor, leaving selection only on text-bearing components
+//   (fields, editors, prose, markdown, messages, transcripts, dictation, reasoning) and explicit opt-ins (`Text selectable`,
+//   `Text mono`, `Column selectable`, `DescriptionList` items with `code`/`selectable`, or `data-selectable`, theme.css);
 // - what opens over the window (dialogs, sheets, menus, the command palette) opens under the title bar and not over
 //   it, so the window can still be moved, minimized and closed while a dialog is open: the overlays of the frame mount
 //   into a layer that starts under the bar.
@@ -206,7 +208,8 @@ export type AppShellProps = {
    */
   bottomBar?: React.ReactNode
   /**
-   * The frame is the window of a program: chrome that is not selectable, and overlays that open under the title bar.
+   * The frame is the window of a program: overlays open under the title bar and selection stays native-like
+   * (disabled across the shell except in fields, editors, prose/markdown/messages and `data-selectable`).
    * Leave it off for a page in a browser tab.
    */
   desktop?: boolean | undefined

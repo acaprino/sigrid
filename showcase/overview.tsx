@@ -1,30 +1,27 @@
-// ADHD-first showcase front door (Overview) and group-filtered chapter indexes (ChapterIndex, CatalogGroups).
-// Keeps Overview to three calm beats (hero + continuity, focused brand-colour preview, three goal paths) with zero
-// sidebar duplication, strictly one solid primary action (R3), and strict monotonic elevation (R4).
+// Calm, single-viewport ADHD-first front door (Overview) and group-filtered chapter indexes (ChapterIndex, CatalogGroups).
+// Overview offers strictly one primary action (R3), optional resume links, and three focused entry cards without
+// duplicating the sidebar or Look controls.
 import * as React from 'react'
-import { type ColorHarmony } from '../src/index'
 import {
-  Badge,
   Button,
   Card,
-  Checkbox,
   Cluster,
   Column,
+  Count,
   Grid,
   Heading,
   Icon,
-  Progress,
   Separator,
-  Spacer,
-  Split,
   Text,
   ToggleGroup,
   ToggleGroupItem,
   type IconName,
 } from '../src/primitives'
-import { Empty, PreviewCard, SearchField, Swatches } from '../src/components'
+import { Empty, PreviewCard, SearchField } from '../src/components'
 import {
+  ADHD_FLOWS,
   DEMO_GROUPS,
+  PROTOTYPES,
   TUTORIAL_CHAPTERS,
   VIEWS,
   demoCount,
@@ -32,8 +29,7 @@ import {
   type TutorialLessonId,
   type ViewId,
 } from './catalog'
-import { SEEDS } from './look-state'
-import { Go, Page, See, useShowcaseLinks } from './parts'
+import { Go, Page, useShowcaseLinks } from './parts'
 import { assemblyPreviews } from './previews/assemblies'
 import { componentPreviews } from './previews/components'
 import { foundationPreviews } from './previews/foundations'
@@ -55,42 +51,37 @@ export type RecentVisit = {
   icon: IconName
 }
 
-const HARMONY_LABEL: Record<ColorHarmony, string> = {
-  monochromatic: 'Monochrome',
-  complementary: 'Complementary',
-  analogous: 'Analogous',
-  tetradic: 'Tetradic',
-}
-
-function GoalCard({
+function TrackCard({
   icon,
   title,
+  meta,
   description,
-  links,
+  view,
 }: {
   icon: IconName
   title: string
+  meta: string
   description: string
-  links: readonly { label: string; view: ViewId; id?: string }[]
+  view: ViewId
 }) {
   const link = useShowcaseLinks()
+  const { href, onClick } = link(view)
   return (
-    <Card pad="lg" gap="md">
-      <Column gap="xs">
-        <Cluster gap="xs" wrap={false}>
-          <Icon name={icon} className="shrink-0 text-accent" />
-          <Heading level={3} size="small">{title}</Heading>
-        </Cluster>
-        <Text as="p" variant="soft">{description}</Text>
-      </Column>
-      <Spacer />
-      <Cluster gap="xs" wrap>
-        {links.map((item) => (
-          <Button key={`${item.view}:${item.id ?? ''}`} size="xs" variant="outline" asChild>
-            <a {...link(item.view, item.id)}>{item.label}</a>
-          </Button>
-        ))}
-      </Cluster>
+    <Card
+      as="article"
+      pad="lg"
+      gap="sm"
+      href={href}
+      onClick={onClick}
+      title={
+        <span className="inline-flex items-center gap-2">
+          <Icon name={icon} className="size-4 shrink-0 text-accent" />
+          <span>{title}</span>
+        </span>
+      }
+      end={<span className="text-2xs font-medium text-ink-mute tabular-nums">{meta}</span>}
+    >
+      <Text as="p" variant="soft">{description}</Text>
     </Card>
   )
 }
@@ -99,41 +90,31 @@ export function Overview({
   completedLessons,
   recentVisits,
   onClearRecent,
-  color,
-  harmony,
-  onPickSeed,
-  onOpenLook,
-  animated,
 }: {
   completedLessons: readonly TutorialLessonId[]
   recentVisits: readonly RecentVisit[]
   onClearRecent: () => void
-  color: string
-  harmony: ColorHarmony
-  onPickSeed: (hex: string) => void
-  onOpenLook: () => void
-  animated: boolean
 }) {
   const go = React.useContext(Go)
   const link = useShowcaseLinks()
-  const [sampleDone, setSampleDone] = React.useState(true)
 
-  const started = completedLessons.length > 0 && completedLessons.length < TUTORIAL_CHAPTERS.length
+  const totalSteps = TUTORIAL_CHAPTERS.length
+  const started = completedLessons.length > 0 && completedLessons.length < totalSteps
   const tutorialCta = started
-    ? `Continue tutorial (${completedLessons.length}/${TUTORIAL_CHAPTERS.length})`
-    : completedLessons.length === TUTORIAL_CHAPTERS.length
-      ? 'Review 6-step tutorial'
-      : 'Start 6-step tutorial'
+    ? `Continue guided tour (${completedLessons.length}/${totalSteps})`
+    : completedLessons.length >= totalSteps
+      ? 'Review guided tour'
+      : 'Start guided tour'
 
   return (
-    <div className="py-7">
+    <div className="py-8">
       <Column gap="2xl">
-        {/* Beat 1: One protagonist + ONE solid primary action (R3) + optional continuity strip. */}
-        <header className="flex flex-col gap-5">
+        {/* One clear protagonist and ONE solid primary action (R3). */}
+        <header className="flex max-w-2xl flex-col gap-5">
           <Column gap="sm">
             <Heading id="showcase-title" tabIndex={-1} size="page">Build with Sigrid</Heading>
-            <p className="max-w-prose text-base leading-6 text-ink-soft">
-              An ADHD-first React UI system: calm neutral surfaces, one guiding accent, verified OKLCH contrast, and controls that keep their place.
+            <p className="max-w-prose text-base leading-7 text-ink-soft">
+              An ADHD-first React UI system: neutral surfaces, one guiding accent, verified OKLCH contrast, and controls that keep their place.
             </p>
           </Column>
           <Cluster gap="sm" wrap>
@@ -148,11 +129,11 @@ export function Overview({
           </Cluster>
 
           {recentVisits.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4">
-              <Text variant="note">Where you left off:</Text>
+            <div className="flex flex-wrap items-center gap-2 pt-2">
+              <Text variant="note">Resume:</Text>
               <Cluster gap="xs" wrap>
                 {recentVisits.slice(0, 3).map((visit) => (
-                  <Button key={`${visit.view}:${visit.id}`} size="xs" variant="secondary" asChild>
+                  <Button key={`${visit.view}:${visit.id}`} size="xs" variant="outline" asChild>
                     <a {...link(visit.view, visit.id || undefined)}>
                       <Icon name={visit.icon} />
                       {visit.label}
@@ -167,96 +148,34 @@ export function Overview({
           ) : null}
         </header>
 
-        {/* Beat 2: One clean live brand-colour preview — zero duplicate Look controls, zero second solid button (R3/R4). */}
-        <Card pad="lg" gap="md">
-          <Cluster justify="between" gap="md" wrap align="center">
-            <Column gap="xs">
-              <Heading level={2} size="card">Try a brand colour</Heading>
-              <Text variant="muted">
-                Pick one seed colour — the entire showcase recalculates in OKLCH ({HARMONY_LABEL[harmony]} harmony).
-              </Text>
-            </Column>
-            <Cluster gap="sm" wrap align="center">
-              <Swatches
-                colors={SEEDS}
-                value={color.toLowerCase()}
-                onChange={onPickSeed}
-                label="Brand seed colour"
-              />
-              <Button size="sm" variant="outline" onClick={onOpenLook}>
-                <Icon name="sliders" />
-                More in Look
-              </Button>
-            </Cluster>
-          </Cluster>
+        <Separator decorative />
 
-          <Separator decorative />
-
-          <Column gap="sm">
-            <Split>
-              <Checkbox
-                label="One accent leads attention (R2)"
-                checked={sampleDone}
-                onCheckedChange={(checked) => setSampleDone(checked === true)}
-                animated={animated}
-              />
-              <Cluster gap="xs" wrap>
-                <Badge tone="spot">Today</Badge>
-                <Badge tone="success">Contrast 4.5:1+</Badge>
-              </Cluster>
-            </Split>
-            <Progress
-              aria-label="Sample contrast progress"
-              value={sampleDone ? 75 : 35}
-              valueText={sampleDone ? '75% complete' : '35% complete'}
-              showValue
-            />
-            <Cluster gap="md" wrap>
-              <See view="foundations" id="colors-generator">Colors generator</See>
-              <See view="foundations" id="theme-gallery">Theme gallery</See>
-            </Cluster>
-          </Column>
-        </Card>
-
-        {/* Beat 3: Three balanced starting paths — replaces 17 cards that used to duplicate the sidebar. */}
-        <Column as="section" aria-labelledby="overview-paths-title" gap="md">
-          <Column gap="xs">
-            <Heading level={2} size="section" id="overview-paths-title" icon={<Icon name="focus" />}>
-              Start by goal
-            </Heading>
-            <Text variant="muted">Pick one track now, or press Ctrl K (or /) to jump straight to any component or rule.</Text>
-          </Column>
+        {/* Three focused starting tracks — each whole card opens one track, zero sidebar pill clutter. */}
+        <Column as="section" aria-labelledby="overview-tracks-title" gap="md">
+          <Heading level={2} size="label" id="overview-tracks-title">
+            Choose a guided track
+          </Heading>
           <Grid min="sm" gap="md">
-            <GoalCard
+            <TrackCard
               icon="lightbulb"
-              title="Learn how it works"
-              description="Walk the 6-step system tutorial or test five interactive ADHD UX flow mockups."
-              links={[
-                { label: 'Tutorial (6)', view: 'tutorial' },
-                { label: 'ADHD in practice (5)', view: 'adhd-flows' },
-                { label: 'Design principles', view: 'philosophy' },
-              ]}
+              title="Guided tour"
+              meta={`${TUTORIAL_CHAPTERS.length} steps`}
+              description="Learn color, elevation, type, motion, undo, and shell — one clear step per screen."
+              view="tutorial"
             />
-            <GoalCard
-              icon="layers"
-              title="Pick building blocks"
-              description="89 accessible React parts across Primitives, Components, Assemblies, Icons, and Layouts."
-              links={[
-                { label: 'Primitives', view: 'primitives' },
-                { label: 'Components', view: 'components' },
-                { label: 'Assemblies', view: 'assemblies' },
-                { label: 'Icons', view: 'icons' },
-              ]}
+            <TrackCard
+              icon="focus"
+              title="ADHD in practice"
+              meta={`${ADHD_FLOWS.length} flows`}
+              description="Try interactive UI patterns for working memory, capture-first, sensory load, and focus."
+              view="adhd-flows"
             />
-            <GoalCard
+            <TrackCard
               icon="device"
-              title="Inspect apps & rules"
-              description="Try 14 working desktop and phone prototypes, review rules R1–R14, or wire a coding agent."
-              links={[
-                { label: 'App prototypes', view: 'prototypes' },
-                { label: 'Guidelines', view: 'guidelines' },
-                { label: 'For agents', view: 'agents' },
-              ]}
+              title="App prototypes"
+              meta={`${PROTOTYPES.length} apps`}
+              description="Inspect complete desktop and phone apps built strictly with Sigrid components."
+              view="prototypes"
             />
           </Grid>
         </Column>
@@ -315,10 +234,10 @@ export function CatalogGroups({
     <Column gap="2xl">
       {groups.map(({ label, icon, items }) => (
         <Column as="section" key={label} aria-label={label} gap="md">
-          <Split>
+          <Cluster gap="sm" align="center">
             <Heading level={view === 'layouts' ? 3 : 2} size="card" icon={<Icon name={icon} />}>{label}</Heading>
-            <Text variant="note">{items.length}</Text>
-          </Split>
+            <Count value={items.length} />
+          </Cluster>
           <Grid as="ul" min="md" stretch={false} gap="lg" aria-label={label}>
             {items.map(({ id, title, description }) => (
               <PreviewCard
@@ -371,7 +290,6 @@ export function ChapterIndex({ view, animated = false }: { view: ViewId; animate
       }
     >
       <Column gap="xl">
-        {/* Group filter narrows large 20–29 item chapters down to a calm 5–10 item working set in one click. */}
         {groups.length > 1 && !trimmed ? (
           <ToggleGroup
             aria-label={`Filter ${chapter.label} by group`}

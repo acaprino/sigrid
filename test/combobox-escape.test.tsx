@@ -143,6 +143,44 @@ test('pickers support compact sm sizing, quiet borderless variant, portal popups
   expect(card.contains(datePositioner)).toBe(false)
   unmount()
 
+  const picked = vi.fn()
+  const previewRender = render(
+    <Select
+      aria-label="Direction"
+      value="focus"
+      onValueChange={picked}
+      options={[
+        { value: 'focus', label: 'Focus', description: 'ADHD calm' },
+        { value: 'kinetic', label: 'Kinetic', description: 'Sport & nutrition' },
+      ]}
+      renderPreview={(o) => <span data-preview-id={o.value}>{o.label}</span>}
+    />,
+  )
+  fireEvent.click(screen.getByRole('combobox', { name: 'Direction' }))
+  const listbox = await screen.findByRole('listbox', { name: 'Direction' })
+  expect(listbox.getAttribute('data-layout')).toBe('cards')
+  expect(listbox.className).toContain('--available-height')
+  expect(listbox.className).toContain('@container')
+  expect(listbox.className).toContain('max-md:pointer-coarse:min-w-0!')
+  expect(listbox.className).toContain('max-md:pointer-coarse:max-w-full!')
+  expect(listbox.className).not.toContain('100vw')
+  const cardItems = listbox.querySelectorAll('[data-slot="select-item"][data-card]')
+  expect(cardItems.length).toBe(2)
+  expect(cardItems[0]?.className).toContain('data-highlighted:outline-ring')
+  expect(cardItems[0]?.className).toContain('data-highlighted:outline-solid')
+  expect(cardItems[0]?.className).not.toContain('data-[state=checked]:bg-selected')
+  const previewBox = listbox.querySelector('[data-slot="select-item-preview"][data-primary-free][data-surface-free]')
+  expect(previewBox?.tagName).toBe('DIV')
+  expect(previewBox?.className).toContain('bg-paper')
+  const desc = screen.getByText('Sport & nutrition')
+  expect(desc.getAttribute('title')).toBe('Sport & nutrition')
+  expect(desc.className).toContain('line-clamp-2')
+  expect(listbox.textContent).toContain('Sport & nutrition')
+  fireEvent.click(screen.getByRole('option', { name: /Kinetic/ }))
+  await settle(20)
+  expect(picked).toHaveBeenCalledWith('kinetic')
+  previewRender.unmount()
+
   // The Italian words are a whole language: every key of the English, said in Italian, and the colours and the
   // movements by name, as the parts look them up.
   expect(differences(DEFAULT_WORDS, ITALIAN_WORDS, '')).toEqual([])

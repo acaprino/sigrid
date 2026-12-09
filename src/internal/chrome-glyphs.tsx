@@ -1,16 +1,17 @@
 // Pack-aware chrome glyphs used directly by toolkit controls (chevrons, checks, grips, sort arrows, item kinds).
 // Each component keeps the exact `Glyph` ref/SVG contract (no wrapper `<span>`, registered with `isGlyph`) while
-// reading the active `IconProvider` pack and falling back to `NEOTOKYO_ICONS` (`Neo-Tokyo`).
+// reading the active `IconProvider` pack (defaulting to `DREAMDIVER_ICONS` only when no `IconProvider` is mounted —
+// never falling back across packs once a pack is chosen).
 import { forwardRef } from 'react'
 import { registerGlyph, type Glyph, type GlyphProps } from './glyph'
 import { useActiveIconPack, type ChromeGlyphName } from './icon-pack'
-import { NEOTOKYO_ICONS } from './NeoTokyoIcons'
+import { DREAMDIVER_ICONS } from './DreamdiverIcons'
 
 function chromeGlyph(key: ChromeGlyphName, displayName: string): Glyph {
-  const fallback = NEOTOKYO_ICONS.chrome[key]
+  const defaultGlyph = DREAMDIVER_ICONS.chrome[key]
   const drawing = forwardRef<SVGSVGElement, GlyphProps>((props, ref) => {
     const pack = useActiveIconPack()
-    const Component = pack?.chrome[key] ?? fallback
+    const Component = pack ? pack.chrome[key] : defaultGlyph
     return <Component {...props} ref={ref} />
   })
   drawing.displayName = displayName

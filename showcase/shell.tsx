@@ -41,6 +41,7 @@ import {
 } from '../src/layout'
 import { CommandPalette, useCommandPalette, useKeptSound, type KeptMotion } from '../src/assemblies'
 import {
+  DEFAULT_SHOWCASE_SEED,
   DEFAULT_SHOWCASE_THEME,
   INITIAL_LOOK,
   PRESET_META,
@@ -98,6 +99,7 @@ import { AvatarExample, SaveExample } from './editing-examples'
 import { WidgetGridExample } from './widget-grid'
 import { Kanban } from './kanban'
 import { Voice } from './voice'
+import { ResponseStreamShowcase } from './response-stream'
 import { LinesComposers } from './lines-composer'
 import { Schedules } from './schedule'
 import { CodeViews, Terminals } from './terminal-code'
@@ -106,7 +108,7 @@ import { HoverCardExample, MenubarExample, SearchableSelectExample } from './int
 import { ArticleSample } from './reading'
 import { Docks } from './dock'
 import { Typography } from './typography'
-import { ColorsGenerator } from './colors-generator'
+import { ThemesAndColors } from './colors-generator'
 import {
   HoverRows,
   HueScales,
@@ -116,7 +118,6 @@ import {
   MotionPieces,
   MotionSurfaces,
   Strip,
-  ThemeGalleryDemo,
   ThemeHooks,
   Tokens,
 } from './demos/foundations'
@@ -372,8 +373,9 @@ export function ShowcaseShell({
 
   const resetLook = React.useCallback(() => {
     setTheme(DEFAULT_SHOWCASE_THEME)
+    setColor(DEFAULT_SHOWCASE_SEED)
     setScheme('light')
-    setTone(presetTone('vivid'))
+    setTone(presetTone('balanced'))
     setHarmony(DEFAULT_COLOR_HARMONY)
     setSpot(undefined)
     setSidebar(null)
@@ -472,36 +474,34 @@ export function ShowcaseShell({
       return merged
     })
   }, [view, demo, activeLesson, activeFlow, activePrototype, chapter.label, chapter.icon])
-  const breadcrumb = demo
-    ? `${chapter.label} · ${demo.title}`
+  const breadcrumb: readonly string[] | undefined = demo
+    ? [chapter.label, demo.title]
     : activeLesson
-      ? `Tutorial · ${activeLesson.shortLabel}`
+      ? ['Guided tour', activeLesson.shortLabel]
       : activeFlow
-        ? `${chapter.label} · ${activeFlow.shortLabel}`
+        ? [chapter.label, activeFlow.shortLabel]
         : activePrototype
-          ? `${chapter.label} · ${activePrototype.name}`
-          : view === 'overview'
-            ? undefined
-            : chapter.label
+          ? [chapter.label, activePrototype.name]
+          : undefined
 
   const activeColor = React.useMemo(
     () => (yours ? color : (themeVariables({ theme: themeById(theme), scheme })['--color-primary'] ?? color)),
     [yours, color, theme, scheme],
   )
   const activeSeedColor = React.useMemo(
-    () => (yours ? color : (PRESET_META.get(theme)?.seed ?? activeColor)),
+    () => (yours ? color : theme === DEFAULT_SHOWCASE_THEME ? DEFAULT_SHOWCASE_SEED : (PRESET_META.get(theme)?.seed ?? activeColor)),
     [yours, color, theme, activeColor],
   )
   const configSnippet = React.useMemo(
-    () => lookConfigSnippet({ theme, color: activeSeedColor, harmony, spot, sidebar, ground, tone, shape, density }),
-    [theme, activeSeedColor, harmony, spot, sidebar, ground, tone, shape, density],
+    () => lookConfigSnippet({ theme, color: activeSeedColor, harmony, spot, sidebar, ground, tone, shape, density, glass }),
+    [theme, activeSeedColor, harmony, spot, sidebar, ground, tone, shape, density, glass],
   )
 
   // Only the active demo mounts so heavy assemblies stay off the initial render path.
   const renderDemo = (demoId: DemoId, shareUrl: string): React.ReactNode => {
     switch (demoId) {
-      case 'colors-generator': return (
-        <ColorsGenerator
+      case 'themes-colors': return (
+        <ThemesAndColors
           theme={theme}
           color={color}
           activeColor={activeColor}
@@ -513,6 +513,7 @@ export function ShowcaseShell({
           scheme={scheme}
           shape={shape}
           density={density}
+          glass={glass}
           animated={animated}
           shareUrl={shareUrl}
           onTheme={setTheme}
@@ -522,19 +523,13 @@ export function ShowcaseShell({
           onSidebar={setSidebar}
           onGround={setGround}
           onTone={setTone}
+          onGlass={setGlass}
         />
       )
       case 'palettes': return <Strip theme={theme} scheme={scheme} tone={tone} onTone={setTone} />
       case 'tokens': return <Tokens />
       case 'typography': return <Typography />
       case 'hue-scales': return <HueScales scheme={scheme} animated={animated} />
-      case 'theme-gallery': return (
-        <ThemeGalleryDemo
-          theme={theme} color={color} harmony={harmony} spot={spot} sidebar={sidebar} ground={ground}
-          tone={tone} scheme={scheme} onTheme={setTheme} onColor={setColor} onHarmony={setHarmony}
-          onSpot={setSpot} onSidebar={setSidebar} onGround={setGround} onTone={setTone}
-        />
-      )
       case 'theme-hooks': return <ThemeHooks scheme={scheme} animated={animated} />
       case 'layout': return <LayoutParts />
       case 'button': return <Buttons animated={animated} />
@@ -607,6 +602,7 @@ export function ShowcaseShell({
       case 'treemap': return <Treemaps />
       case 'heatmap': return <Heatmaps />
       case 'permission-request': return <Permissions />
+      case 'response-stream': return <ResponseStreamShowcase animated={animated} />
       case 'wizard': return <Wizards animated={animated} />
       case 'auth-form': return <AuthForms animated={animated} />
       case 'contact-form': return <ContactForms animated={animated} />
@@ -620,7 +616,7 @@ export function ShowcaseShell({
       case 'virtual-list': return <LongLists />
       case 'reorder': return <Reorders animated={animated} />
       case 'widget-grid': return (
-        <Section id="widget-grid" title="Widget Grid" icon="structure" unframed note={<>Import <Code>WidgetGrid</Code> from <Code>@acaprino/sigrid/reorder</Code>. Choose Arrange to move cards or change their size.</>}>
+        <Section id="widget-grid" title="Widget Grid" icon="structure" unframed note={<>Import <Code>WidgetGrid</Code> from <Code>@acaprino/sigrid/reorder</Code>. Drag a card’s handle or press and hold to reorder, drag its bottom-right corner to resize across 2 to 6 columns, or use Space and the arrow keys.</>}>
           <WidgetGridExample animated={animated} />
         </Section>
       )
@@ -657,7 +653,7 @@ export function ShowcaseShell({
         importSnippet: demo.importSnippet,
         content: (motion || demoSound) && <>{motion}{demoSound}</>,
       }}>
-        <div key={`${id}:${demoOpen}`} data-reveal={revision > 0 ? 'fade' : undefined}>
+        <div key={`${id}:${demoOpen}`} data-reveal={revision > 0 && animated ? 'page' : undefined}>
           {renderDemo(demo.id, shareUrl)}
         </div>
       </SectionTools.Provider>
@@ -676,11 +672,6 @@ export function ShowcaseShell({
             completedLessons={completedLessons}
             recentVisits={recentVisits}
             onClearRecent={clearRecentVisits}
-            color={activeSeedColor}
-            harmony={harmony}
-            onPickSeed={(hex) => { setColor(hex); setTheme(YOURS) }}
-            onOpenLook={() => setLook(true)}
-            animated={animated}
           />
         )
         break
@@ -733,7 +724,13 @@ export function ShowcaseShell({
         )
         break
       case 'philosophy':
-        content = <PhilosophyView activeHash={id} />
+        content = (
+          <PhilosophyView
+            activeHash={id}
+            onSelectStep={(stepId) => go('philosophy', stepId)}
+            animated={animated}
+          />
+        )
         break
       case 'guidelines':
         content = <GuidelinesView activeHash={id} />
@@ -743,7 +740,7 @@ export function ShowcaseShell({
         break
       case 'icons':
         content = (
-          <Page title="Icons" lead={`9 official icon packs and ${ICON_NAMES.length} semantic React icons. Search by name or meaning in English or Italian, then click any icon to copy.`}>
+          <Page title="Icons" lead={`8 official icon packs and ${ICON_NAMES.length} semantic React icons. Search by name or meaning in English or Italian, then click any icon to copy.`}>
             <React.Suspense fallback={<Text role="status">Loading icons…</Text>}>
               <IconNavigator />
             </React.Suspense>
@@ -794,6 +791,7 @@ export function ShowcaseShell({
           onOpenEditor={openEditor}
         />
         <AppShell
+          frame="sheet"
           className="text-ink"
           contentLabel={demo?.title ?? activeLesson?.title ?? activeFlow?.title ?? chapter.label}
           steps={{ rail: APP_SHELL_STEPS.sidebar }}
@@ -923,9 +921,11 @@ export function ShowcaseShell({
         >
           {/* Standalone gallery samples follow their own frames, not the outer showcase shell. */}
           <AppShellContext.Provider value={undefined}>
-            <div id="showcase-content" className="@container/showcase relative mx-auto w-full max-w-6xl px-4 pb-16 @2xl/showcase:px-6">
+            <div id="showcase-content" className="@container/showcase relative mx-auto w-full max-w-6xl px-4 pb-16 @2xl/showcase:px-8">
               <ViewBoundary resetKey={`${view}:${id}`}>
-                {content}
+                <div key={view} data-reveal={revision > 0 && animated ? 'page' : undefined}>
+                  {content}
+                </div>
               </ViewBoundary>
             </div>
           </AppShellContext.Provider>

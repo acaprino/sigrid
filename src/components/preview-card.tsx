@@ -46,9 +46,9 @@ function PreviewCard({ title, description, preview, href, onClick, linkId, previ
 
   const footerContent = (
     <>
-      <span className="flex min-w-0 flex-1 flex-col">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate">{title}</span>
-        {description ? <span className="truncate text-xs font-normal text-ink-mute">{description}</span> : null}
+        {description ? <span className="line-clamp-2 text-xs font-normal text-ink-mute">{description}</span> : null}
       </span>
       {href !== undefined || onClick ? <Icon name="chevron" className="shrink-0 text-ink-mute rtl:rotate-180" /> : null}
     </>

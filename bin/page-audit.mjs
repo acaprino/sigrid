@@ -82,8 +82,6 @@ export function auditPage(options) {
     'cover-layout-title': { sizes: [30] },
     // The optical centre of a window over the page: a share of the height, not a step of the grid.
     'dialog-positioner': { spaces: true },
-    'focus-card-title': { sizes: [27] },
-    'focus-card': { sizes: [22], radii: [24] },
     'steady-label': { weights: [700] },
     // The one figure a screen is about, at the display size (`ProgressRing size="lg"`, `Metric size="lg"`).
     'progress-ring': { sizes: [40] },
@@ -102,6 +100,7 @@ export function auditPage(options) {
     'schedule-time-block-trigger': { small: true },
     'prompt-input-body': { mirrored: true },
     'lines-composer-body': { mirrored: true },
+    'select-item-preview': { styles: true, small: true, faint: true },
   }
   // Where the toolkit itself falls short of its own rule, by a selector around the thing and the rule. An app
   // cannot mend these, so they are found and marked `known`, apart from the app's findings, until the part is mended
@@ -320,7 +319,7 @@ export function auditPage(options) {
       }
     }
 
-    const dataSized = OWN_PARTS[el.getAttribute('data-slot')]?.styles || OWN_PARTS[el.parentElement?.getAttribute('data-slot')]?.styles
+    const dataSized = OWN_PARTS[el.getAttribute('data-slot')]?.styles || OWN_PARTS[el.parentElement?.getAttribute('data-slot')]?.styles || Boolean(el.closest('[data-slot="select-item-preview"]'))
     if (on('inline-style') && el.style.length > 0 && !dataSized) {
       // A colour of the data is a dot or a swatch, never a fill (R10): as large as a finger's target at most.
       const mark = box.width <= 44.5 && box.height <= 44.5

@@ -17,14 +17,16 @@ export const OVERVIEW = {
 
 export const TUTORIAL = {
   id: 'tutorial',
-  label: 'Start tutorial',
+  label: 'Guided tour',
   icon: 'lightbulb',
-  description: 'Interactive 6-step walkthrough of Sigrid’s color engine, surfaces, typography, motion, interaction, and layouts.',
+  description: 'Eight single-step interactive lessons covering color, elevation, fields, type, motion, undo, and shell.',
 } as const satisfies Chapter
 
 export type TutorialLessonId =
   | 'tutorial-color'
+  | 'tutorial-harmony'
   | 'tutorial-surfaces'
+  | 'tutorial-fields'
   | 'tutorial-typography'
   | 'tutorial-motion'
   | 'tutorial-interaction'
@@ -40,51 +42,67 @@ export const TUTORIAL_CHAPTERS: readonly {
 }[] = [
   {
     id: 'tutorial-color',
-    shortLabel: 'Color system',
-    title: 'Color system & OKLCH harmonies',
+    shortLabel: 'Seed colour',
+    title: 'One seed colour, whole palette',
     icon: 'colors',
-    duration: '1 min',
-    summary: 'Derive light/dark surfaces, accents, spots, and verified WCAG/APCA contrast from one seed color.',
+    duration: '30 s',
+    summary: 'Pick one brand colour. Sigrid keeps surfaces neutral and guarantees WCAG 4.5:1 and APCA contrast automatically.',
+  },
+  {
+    id: 'tutorial-harmony',
+    shortLabel: 'Accent & spot',
+    title: 'Accent, spot, and dark mode',
+    icon: 'now',
+    duration: '30 s',
+    summary: 'Accent marks actions and selection (R2); spot marks urgent attention like Today. Switch harmony or dark mode to compare.',
   },
   {
     id: 'tutorial-surfaces',
-    shortLabel: 'Surfaces & shape',
-    title: 'Elevation ladder, corners & density',
+    shortLabel: 'Depth & shape',
+    title: 'Monotonic depth and corner shape',
     icon: 'layers',
-    duration: '1 min',
-    summary: 'Climb monotonic elevation (R4), pair border vs shadow, pick field weights, and keep 44px touch targets.',
+    duration: '30 s',
+    summary: 'Surfaces climb in one direction (R4) — never nest grey trays or cards inside cards. Try shapes and density below.',
+  },
+  {
+    id: 'tutorial-fields',
+    shortLabel: 'Field weights',
+    title: 'Outline, soft, and quiet fields',
+    icon: 'rename',
+    duration: '30 s',
+    summary: 'Match input weight to context: outline on open pages, soft for airy mobile stacks, quiet inside framed FieldGroups.',
   },
   {
     id: 'tutorial-typography',
     shortLabel: 'Type & icons',
-    title: 'Type scale, reading prose & 9 icon packs',
+    title: 'Typeface and official icon packs',
     icon: 'font',
-    duration: '1 min',
-    summary: 'Use the 7-step UI scale, swap fonts and icon stroke weights, and switch official icon packs at the root.',
+    duration: '30 s',
+    summary: 'Swap the interface font or root IconProvider pack once — every control and navigation icon updates together.',
   },
   {
     id: 'tutorial-motion',
-    shortLabel: 'Motion system',
-    title: 'Gesture-driven motion, springs & registry',
+    shortLabel: 'Motion feel',
+    title: 'Calm, gesture-driven motion',
     icon: 'animations',
-    duration: '1 min',
-    summary: 'Tune Minimal, Calm, and Rich presets, compare tactical tweens against springs, and respect reduced motion.',
+    duration: '30 s',
+    summary: 'Nothing loops except loading skeletons. Pick a motion preset and interact with the controls to feel the difference.',
   },
   {
     id: 'tutorial-interaction',
-    shortLabel: 'Interaction & sound',
-    title: 'Commands, Undo stack, cues & Web Audio',
+    shortLabel: 'Undo & cues',
+    title: 'Instant action, Undo (Z), and cues',
     icon: 'undo',
-    duration: '1 min',
-    summary: 'Wire actions once with CommandsProvider to get busy locks, Undo toasts (Z), count cues, and opt-in sound.',
+    duration: '45 s',
+    summary: 'Archive a row below: it acts immediately, pulses the distant counter, and offers Undo (press Z outside fields).',
   },
   {
     id: 'tutorial-layout',
-    shortLabel: 'Shell & layouts',
-    title: 'AppShell frames & responsive navigation',
+    shortLabel: 'Responsive shell',
+    title: 'One AppShell for desktop and phone',
     icon: 'layout',
-    duration: '1 min',
-    summary: 'Adapt automatically from desktop sidebar to icon rail to phone drawer with line, sheet, and unified frames.',
+    duration: '30 s',
+    summary: 'Switch width and frame style to watch AppShell adapt automatically from sidebar to icon rail to phone drawer.',
   },
 ]
 
@@ -101,7 +119,7 @@ export const START_CHAPTERS = [OVERVIEW, TUTORIAL, ADHD_PRACTICE] as const satis
 
 export const SYSTEM_CHAPTERS = [
   { id: 'foundations', label: 'Foundations', icon: 'colors', description: 'Color harmonies, semantic tokens, typography scale, and motion presets.' },
-  { id: 'icons', label: 'Icons', icon: 'changeIcon', description: 'Browse all 9 official icon packs and search 163 icons in English or Italian.' },
+  { id: 'icons', label: 'Icons', icon: 'changeIcon', description: 'Browse all 8 official icon packs and search icons in English or Italian.' },
   { id: 'layouts', label: 'Layouts', icon: 'layout', description: 'AppShell frames, responsive navigation recipes, and phone patterns.' },
 ] as const satisfies readonly Chapter[]
 
@@ -111,10 +129,14 @@ export const EXPLORE_CHAPTERS = [
 
 export type AdhdFlowId =
   | 'adhd-continuity'
+  | 'adhd-trail'
   | 'adhd-capture'
   | 'adhd-sensory'
   | 'adhd-time'
+  | 'adhd-waits'
   | 'adhd-calm-focus'
+  | 'adhd-still-frame'
+  | 'adhd-glance-list'
 
 export const ADHD_FLOWS: readonly {
   readonly id: AdhdFlowId
@@ -126,43 +148,75 @@ export const ADHD_FLOWS: readonly {
 }[] = [
   {
     id: 'adhd-continuity',
-    shortLabel: 'Continuity & resume',
-    title: 'Zero-loss continuity & instant resume',
+    shortLabel: 'Autosave & resume',
+    title: 'Autosaved drafts and instant resume',
     icon: 'history',
-    keywords: 'working memory draft autosave interruption resume where you left off wizard decision trail',
-    summary: 'Auto-saved drafts replace discard modals, return anchors mark where you left off, and multi-step flows keep prior choices visible.',
+    keywords: 'working memory draft autosave interruption resume where you left off',
+    summary: 'Edit the note below, jump to Calendar mid-sentence, then come back — no discard modal blocks you and Resume restores your cursor.',
+  },
+  {
+    id: 'adhd-trail',
+    shortLabel: 'Decision trail',
+    title: 'Keep prior choices visible in multi-step flows',
+    icon: 'tasks',
+    keywords: 'working memory wizard decision trail steps editable back',
+    summary: 'Working memory drops between wizard screens. Step forward below — earlier answers stay visible and clickable above the active question.',
   },
   {
     id: 'adhd-capture',
-    shortLabel: 'Capture-first start',
-    title: 'Zero-friction start & capture-first',
+    shortLabel: 'Capture-first',
+    title: 'Zero-friction capture and a cap of five',
     icon: 'plus',
     keywords: 'task initiation decision paralysis quick add inbox cap now later chunking empty state',
-    summary: 'Save with one field and refine later, cap visible options to five, and never end a flow at a dead end.',
+    summary: 'Save a task with one field and press Enter, tag it later right on the row, and keep the visible list capped to a calm working set.',
   },
   {
     id: 'adhd-sensory',
     shortLabel: 'Sensory profile',
-    title: 'Unified sensory profile & clean completion',
+    title: 'One sensory dial and clean completion',
     icon: 'sliders',
     keywords: 'sound motion color haptics quiet balanced tactile dopamine complete cue burst coalescing',
-    summary: 'Coordinate color tone, motion, and audio from one switch, separate completion from ordinary saves, and coalesce rapid bursts.',
+    summary: 'Switch Quiet, Balanced, or Tactile to coordinate colour, motion, and audio together — and test burst coalescing with Z to undo.',
   },
   {
     id: 'adhd-time',
-    shortLabel: 'Concrete time',
-    title: 'Concrete time & non-trapping waits',
+    shortLabel: 'Human time',
+    title: 'Concrete time anchors before raw dates',
     icon: 'clock',
-    keywords: 'time blindness relative duration estimate threshold loading background progress ring',
-    summary: 'Show human time anchors before raw dates, skip loading flashes under 300 ms, and let long jobs run in the background.',
+    keywords: 'time blindness relative duration estimate progress ring',
+    summary: 'Flip Human anchors vs. Raw dates and step the focus ring to see how concrete time ("in 35 min") reduces time blindness.',
+  },
+  {
+    id: 'adhd-waits',
+    shortLabel: 'Non-trapping waits',
+    title: 'Three wait thresholds that never lock the screen',
+    icon: 'waiting',
+    keywords: 'loading threshold background export progress wait',
+    summary: 'Test Fast (180 ms, zero chrome), Medium (1.2 s), and Long (5 s, backgroundable) while keeping your notes editable.',
   },
   {
     id: 'adhd-calm-focus',
-    shortLabel: 'Shame-free & focus',
-    title: 'Shame-free flows & focus shield',
+    shortLabel: 'Shame-free focus',
+    title: 'Shame-free backlogs and a focus shield',
     icon: 'focus',
     keywords: 'rsd rejection sensitivity overdue backlog validation blur distraction shield focus mode',
-    summary: 'Keep overdue backlogs out of destructive red, validate only after a gesture, and silence background pings while focusing.',
+    summary: 'Turn Focus shield on and simulate pings: counts stay calm, overdue items avoid destructive red, and held digests wait quietly in Inbox.',
+  },
+  {
+    id: 'adhd-still-frame',
+    shortLabel: 'Still frame',
+    title: 'The frame holds still, the content changes',
+    icon: 'layout',
+    keywords: 'r14 frame anchors head tools filter search chips list jump shift orientation return anchor',
+    summary: 'Filter, search and tick a task in both versions. In one the head grows and the list jumps; in the other only the rows change, and the readout stays at 0 px.',
+  },
+  {
+    id: 'adhd-glance-list',
+    shortLabel: 'List at a glance',
+    title: 'A list read at a glance',
+    icon: 'tasks',
+    keywords: 'list rows same height ledger columns divided card group sticky heading declutter scan tasks',
+    summary: 'The same tasks twice. Before: every detail on every row, each row its own shape. After: one height, two answers in fixed columns, a heading that stays while you scroll.',
   },
 ]
 
@@ -172,7 +226,7 @@ export const BUILDING_BLOCKS = [
   { id: 'primitives', label: 'Primitives', icon: 'package', description: 'Individual controls and surfaces: buttons, fields, overlays, and layout primitives.' },
   { id: 'components', label: 'Components', icon: 'layers', description: 'Primitives composed for one task: form fields, date pickers, dialogs, and lists.' },
   { id: 'assemblies', label: 'Assemblies', icon: 'structure', description: 'Complete features: chat, data tables, kanban, schedules, charts, graphs, and terminal.' },
-  { id: 'prototypes', label: 'App prototypes', icon: 'device', description: '14 full working apps showing desktop and phone composition end to end.' },
+  { id: 'prototypes', label: 'App prototypes', icon: 'device', description: '15 full working apps showing desktop and phone composition end to end.' },
 ] as const satisfies readonly Chapter[]
 
 export const GUIDE_CHAPTERS = [
@@ -198,11 +252,12 @@ export const PROTOTYPES = [
   { id: 'examples-field-studio', name: 'Field Studio', title: 'Field Studio · Signup', icon: 'account', keywords: 'account authentication onboarding wizard' },
   { id: 'examples-plate', name: 'Plate', title: 'Plate · A day of meals', icon: 'meal', keywords: 'phone home protagonist hero ring figure meals diary stats plan week days strip head large title feed cards picture photo media quiet ground' },
   { id: 'examples-ridge', name: 'Ridge', title: 'Ridge · Walks in the mountains', icon: 'globe', keywords: 'phone travel outdoor trails hikes feed cards picture over photo chips filter week days strip saved list page head' },
-  { id: 'examples-needle', name: 'Needle', title: 'Needle · A collection of records', icon: 'play', keywords: 'phone music records albums covers player now playing library list picture thumbnail page head' },
+  { id: 'examples-needle', name: 'Needle', title: 'Needle · A collection of records', icon: 'play', keywords: 'phone music records albums covers player turntable vinyl TurntablePlayer now playing library list picture thumbnail page head' },
   { id: 'examples-farther', name: 'Farther', title: 'Farther · The screens every app needs', icon: 'location', keywords: 'phone welcome sign up signup cover picture continue with onboarding question permission alerts notifications home empty state profile settings paywall plan subscription' },
   { id: 'examples-hours', name: 'Hours', title: 'Hours · A day in the calendar', icon: 'date', keywords: 'phone calendar day agenda week strip schedule events now line new event sheet' },
   { id: 'examples-stride', name: 'Stride', title: 'Stride · A morning run', icon: 'stats', keywords: 'phone running run fitness detail map route splits pace distance week target ring records' },
   { id: 'examples-pocket-ledger', name: 'Pocket Ledger', title: 'Pocket Ledger · Bills and payments', icon: 'structure', keywords: 'wallet bills payments receipt hub' },
+  { id: 'examples-errands', name: 'Errands', title: 'Errands · A list read at a glance', icon: 'tasks', keywords: 'phone tasks todo list rows same height ledger columns divided card group sticky heading chips filter search frame still anchors adhd' },
 ] as const satisfies readonly { id: string; name: string; title: string; icon: IconName; keywords: string }[]
 
 export type PrototypeId = (typeof PROTOTYPES)[number]['id']
@@ -274,6 +329,7 @@ const GROUPS = {
       { id: 'overlays', title: 'Dialog', description: 'Modal, draggable, scrolling, and non-modal dialogs', importSnippet: "import { Dialog } from '@acaprino/sigrid/components'", keywords: 'modal drawer overlay DialogRoot' },
       { id: 'confirm', title: 'ConfirmDialog', description: 'Explicit confirmation for irreversible destructive actions', importSnippet: "import { ConfirmDialog } from '@acaprino/sigrid/components'", keywords: 'destructive confirm modal' },
       { id: 'permission-request', title: 'PermissionRequest', description: 'Structured allow/deny approval cards with scope choices', importSnippet: "import { PermissionRequest } from '@acaprino/sigrid/components'", keywords: 'permission allow deny firewall host network approval request scope' },
+      { id: 'response-stream', title: 'ResponseStream', description: 'Streamed agent answer across writing, stopped, failed, and done states with steer/queued chips', importSnippet: "import { ResponseStream } from '@acaprino/sigrid/components'", keywords: 'response stream agent ai streaming stop continue retry dismiss steer queued bend code' },
     ] },
     { label: 'Content and navigation', icon: 'structure', items: [
       { id: 'item-rows', title: 'ItemRow and ItemList', description: 'Grouped scannable rows with facts, badges, and touch swipe', importSnippet: "import { ItemList, ItemRow, ItemGroup } from '@acaprino/sigrid/components'", keywords: 'rows grouped sections list swipe' },
@@ -289,11 +345,11 @@ const GROUPS = {
   ],
   assemblies: [
     { label: 'Workflows and communication', icon: 'inbox', items: [
-      { id: 'chat', title: 'Chat and AI', description: 'Conversation threads, PromptInput, Reasoning, and ToolCall', importSnippet: "import { Chat, Conversation, PromptInput } from '@acaprino/sigrid/assemblies'", keywords: 'Chat Conversation Message PromptInput Suggestions Reasoning ToolCall' },
+      { id: 'chat', title: 'Chat and AI', description: 'Conversation threads, PromptInput, Reasoning, ToolCall, and ResponseStream', importSnippet: "import { Chat, Conversation, PromptInput } from '@acaprino/sigrid/assemblies'", keywords: 'Chat Conversation Message PromptInput Suggestions Reasoning ToolCall ResponseStream streaming' },
       { id: 'agent-steering', title: 'AgentSteering', description: 'Live agent plan steps, queued notes, and pause/steer controls', importSnippet: "import { AgentSteering } from '@acaprino/sigrid/assemblies'", keywords: 'agent run plan steps queue note interrupt pause steer' },
       { id: 'lines-composer', title: 'LinesComposer', description: 'Fast multi-line inbox capture with inline commands and marks', importSnippet: "import { LinesComposer } from '@acaprino/sigrid/assemblies'", keywords: 'capture box lines dump inbox write many items Ctrl Enter commands marks' },
-      { id: 'voice', title: 'Voice and audio', description: 'AudioPlayer, synced Transcript, Waveform, and Dictation', importSnippet: "import { AudioPlayer, Transcript, Dictation, useDictation } from '@acaprino/sigrid/assemblies'", keywords: 'AudioPlayer Dictation Transcript Waveform useDictation microphone speech recording player speaker timestamp' },
-      { id: 'command-palette', title: 'CommandPalette', description: 'Keyboard-first Ctrl+K launcher backed by CommandsProvider', importSnippet: "import { CommandPalette, CommandsProvider, useCommand } from '@acaprino/sigrid/assemblies'", keywords: 'Ctrl K search jump commands keyboard navigation' },
+      { id: 'voice', title: 'Voice and audio', description: 'VoiceRecorder, AudioPlayer, TurntablePlayer, synced Transcript, Waveform, and Dictation', importSnippet: "import { VoiceRecorder, useVoiceRecorder, AudioPlayer, TurntablePlayer, Transcript, Dictation, useDictation } from '@acaprino/sigrid/assemblies'", keywords: 'VoiceRecorder useVoiceRecorder ai voice capture review AudioPlayer TurntablePlayer NowPlaying vinyl turntable Dictation Transcript Waveform useDictation microphone speech recording player speaker timestamp' },
+      { id: 'command-palette', title: 'CommandPalette', description: 'Keyboard-first Ctrl+K launcher with fuzzy matching, nested pages, recents and async row status', importSnippet: "import { CommandPalette, CommandsProvider, useCommand } from '@acaprino/sigrid/assemblies'", keywords: 'Ctrl K search jump commands fuzzy nested pages recent async keyboard navigation' },
       { id: 'wizard', title: 'Wizard', description: 'Multi-step guided flows with ChoiceCards and focus management', importSnippet: "import { Wizard, ChoiceCards } from '@acaprino/sigrid/assemblies'", keywords: 'onboarding flow steps ChoiceCards' },
       { id: 'auth-form', title: 'AuthForm', description: 'Sign in, sign up, and magic link forms ready to wire', importSnippet: "import { AuthForm } from '@acaprino/sigrid/assemblies'", keywords: 'login sign in sign up magic link' },
       { id: 'contact-form', title: 'ContactForm', description: 'Support and feedback form with structured validation', importSnippet: "import { ContactForm } from '@acaprino/sigrid/assemblies'", keywords: 'contact support feedback email message modulo contatti assistenza' },
@@ -304,7 +360,7 @@ const GROUPS = {
       { id: 'data-table', title: 'DataTable', description: 'Sortable, resizable, pinnable, virtualized, and treegrid tables', importSnippet: "import { DataTable } from '@acaprino/sigrid/table'", keywords: 'grid sort columns rows virtual table explorer resize width hide pin sticky' },
       { id: 'tree', title: 'Tree', description: 'Keyboard-navigable hierarchies with lazy loading and filtering', importSnippet: "import { Tree } from '@acaprino/sigrid/assemblies'", keywords: 'TreeNode files hierarchy folder' },
       { id: 'virtual-list', title: 'VirtualList', description: 'Windowed list rendering tens of thousands of rows smoothly', importSnippet: "import { VirtualList } from '@acaprino/sigrid/virtual'", keywords: 'long list virtualized' },
-      { id: 'widget-grid', title: 'Widget Grid', description: 'Arrangeable bento dashboard tiles with keyboard resize/move', importSnippet: "import { WidgetGrid } from '@acaprino/sigrid/reorder'", keywords: 'bento dashboard resize arrange cards widgets' },
+      { id: 'widget-grid', title: 'Widget Grid', description: 'Spring-driven bento dashboard tiles with direct drag reorder and 2-to-6 column corner resize', importSnippet: "import { WidgetGrid } from '@acaprino/sigrid/reorder'", keywords: 'bento dashboard resize arrange cards widgets spring drag' },
       { id: 'reorder', title: 'ReorderList', description: 'Drag-and-drop and keyboard-accessible sortable lists', importSnippet: "import { ReorderList } from '@acaprino/sigrid/reorder'", keywords: 'drag drop sortable' },
       { id: 'kanban', title: 'Kanban Board', description: 'Multi-lane workflow board with keyboard and drag transfers', importSnippet: "import { Board, BoardCard } from '@acaprino/sigrid/assemblies'", keywords: 'Board BoardCard lanes columns cards drag reorder workflow' },
       { id: 'schedule', title: 'Schedule', description: 'Month, Week, Day, Agenda, and resource Timeline planner', importSnippet: "import { Schedule } from '@acaprino/sigrid/assemblies'", keywords: 'Schedule calendar google calendar events multi-day month week day agenda timeline rows resources rooms planner ScheduleEventItem ScheduleSpanBar ScheduleTimeBlock' },
@@ -348,15 +404,14 @@ const GROUPS = {
   ],
   foundations: [
     { label: 'Color & tokens', icon: 'colors', items: [
-      { id: 'colors-generator', title: 'Colors generator', description: 'Build a 12-step OKLCH palette from any hex', importSnippet: "import { colorTheme, applyTheme, tokensFor } from '@acaprino/sigrid'", keywords: 'color colors generator palette scale hex oklch contrast copy url export theme preset' },
-      { id: 'theme-gallery', title: 'Theme gallery', description: 'Start from one seed or browse preset palettes', importSnippet: "import { colorTheme, applyTheme } from '@acaprino/sigrid'", keywords: 'ThemeGallery ColorMatch match colours' },
+      { id: 'themes-colors', title: 'Themes & Colors', description: 'Curated colour themes with harmony & glass previews, plus a 12-step OKLCH analyzer', importSnippet: "import { colorTheme, applyTheme, tokensFor } from '@acaprino/sigrid'", keywords: 'theme themes gallery colors generator palette scale hex oklch harmony glass contrast redline fusion orchid wine ash cosmic latte laser lemon royal blue tokyo indigo' },
       { id: 'palettes', title: 'Palettes', description: 'Compare light, dark, and all 3 tones side by side', importSnippet: "import { paletteTheme, presetTone } from '@acaprino/sigrid'", keywords: 'theme colors strip tone' },
       { id: 'tokens', title: 'Tokens', description: 'Semantic surfaces, inks, accents, radii, shadows', importSnippet: "import { tokensFor, themeVariables } from '@acaprino/sigrid'", keywords: 'surfaces inks borders radii shadows spacing typography' },
       { id: 'hue-scales', title: 'Tints and scales', description: '18 OKLCH hues across 12 perceptual steps', importSnippet: "import { hueScale, grayScale } from '@acaprino/sigrid'", keywords: 'hue scale gray radix' },
       { id: 'theme-hooks', title: 'Theme hooks', description: 'Boxed keys, strong borders, bold tabs, glass', importSnippet: "import { applyTheme } from '@acaprino/sigrid'", keywords: 'boxed keys strong borders bold tabs tall strip glass' },
     ] },
     { label: 'Typography', icon: 'font', items: [
-      { id: 'typography', title: 'Typography', description: '7-step UI scale, fonts, icon strokes, and prose', importSnippet: "import { applyFont, applyHeadingFont } from '@acaprino/sigrid'", keywords: 'font system Instrument Sans titles body reading prose code' },
+      { id: 'typography', title: 'Typography', description: '7-step UI scale, fonts, numeric pairing, icon strokes, and prose', importSnippet: "import { applyFont, applyHeadingFont, applyNumericFont } from '@acaprino/sigrid'", keywords: 'font system Instrument Sans Figtree Archivo numeric tabular titles body reading prose code' },
     ] },
     { label: 'Motion', icon: 'animations', items: [
       { id: 'motion-settings', title: 'Motion settings', description: 'Presets, curves, pace, and per-movement controls', importSnippet: "import { MotionChoice, useKeptMotion } from '@acaprino/sigrid/assemblies'", keywords: 'MotionChoice preset premium calm quiet bounce stagger speed useKeptMotion' },
@@ -409,6 +464,9 @@ const demoForOpen = (name: string) => findDemo(openDemo[name] ?? '')
 export type Destination = { view: ViewId; id: string }
 
 export function destination(rawView: string | null, id = '', open = ''): Destination {
+  if (id === 'colors-generator' || id === 'theme-gallery') {
+    return { view: 'foundations', id: 'themes-colors' }
+  }
   const demo = findDemo(id)
   if (demo) {
     // The old overlay page showed all three demos and accepted each open parameter.

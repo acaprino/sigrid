@@ -9,14 +9,14 @@ Sigrid's quiet solid-carved original icon pack. Built as cohesive filled silhoue
 | **Pack ID / Label** | `xiox` · `Xiox` |
 | **Entry & Export** | `import { XIOX_ICONS } from '@acaprino/sigrid/icons-xiox'` |
 | **Source Module** | [`src/internal/XioxIcons/index.tsx`](../../src/internal/XioxIcons/index.tsx) · [`src/icons-xiox.ts`](../../src/icons-xiox.ts) |
-| **Provenance & Licence** | Original Sigrid artwork (`260` unique drawings covering `255` `IconName` + `18` `ChromeGlyphName`; zero third-party assets) |
+| **Provenance & Licence** | Original Sigrid artwork (`266` unique drawings covering `261` `IconName` + `18` `ChromeGlyphName`; zero third-party assets) |
 | **Rendering Model** | Pure filled silhouette (`fill="currentColor"`, `stroke="none"`) with `fillRule="evenodd"` carved negative-space cutouts (`93` compound `evenodd` paths) |
-| **Canvas & Safe Area** | `viewBox="0 0 24 24"` · live silhouette area strictly inside `3..21` (primary body `3.5..20.5`) |
+| **Canvas & Safe Area** | `viewBox="0 0 24 24"` · live silhouette area strictly inside `2..22` (optically matched to Lucide / upstream sets) |
 | **Stroke Weight** | None — filled geometry; **not** affected by `--font-icon-stroke` or `non-scaling-stroke`. Linear/bar forms use `2.4–3.0` unit optical slab thickness |
 | **Cap & Join** | Baked directly into closed filled polygons and quadratic curves (`Q` outer rounding `1.5–2.0`, sharp rectilinear interior incisions) |
 | **DOM Markers** | `data-glyph="fill"` (standard) · `data-glyph="fill-emphasis"` (`EmphasizedCheck`, heavier `3.6`-unit bar weight) |
 | **Factory Helper** | `fillGlyph(name, nodes, '0 0 24 24', weight?)` |
-| **Built Bundle Size** | `39.4 KB` (`dist/icons-xiox.js`) |
+| **Built Bundle Size** | `72.3 KB` (`dist/icons-xiox.js`) |
 | **Recommended `iconStroke`** | N/A (fill pack — pairs naturally with Instrument Sans 400/500/600 as-is) |
 
 ## 2. Visual DNA & Graphic Principles
@@ -36,12 +36,12 @@ Sigrid's quiet solid-carved original icon pack. Built as cohesive filled silhoue
 - **Separated dog-ear `file` / `fileText` / `copy`:** Solid sheet with a crisp `1.6`-unit fold crease separating the top-right folded triangle (`M15 4 L19.2 8.2 H15 Z`) — zero hairline diagonal artifacts at `14px` — plus `1.6`-unit horizontal incised text bars on `fileText`.
 - **Segmented solid seams (`archive`, `delete`, `folderOpen`, `data`, `layers`, `crown`):** Multi-part objects separate their lid, rim, or stacked plates with an explicit `1.6–2.0` unit clean gap rather than overlapping strokes.
 - **Solid block bullets & grips (`all`, `bulletList`, `more`, `gripVertical`):** Evenly spaced `2.5–3.0` unit crisp squares (`M4.2 10.5 H7.2 V13.5 H4.2 Z`) that echo the pack's sculptural block geometry.
-- **Heavier `EmphasizedCheck`:** Standard `Check` uses a `2.8`-unit thick solid tick (`data-glyph="fill"`); `EmphasizedCheck` widens the tick to `3.6` units spanning `3..21` (`data-glyph="fill-emphasis"`).
+- **Heavier `EmphasizedCheck`:** Standard `Check` uses a solid tick (`data-glyph="fill"`); `EmphasizedCheck` widens the tick spanning `2..22` (`data-glyph="fill-emphasis"`).
 
 ## 4. Construction & Extension Guidelines
 
 1. **Canvas & Coordinate Discipline:**
-   - Live silhouette inside `x: 3..21`, `y: 3..21` (solid blocks ideally `3.5..20.5` to prevent looking oversized next to outline text).
+   - Live silhouette inside `x: 2..22`, `y: 2..22` (carve interior cutouts generously so solid blocks never overpower adjacent outline text).
    - Round coordinates to at most **1 decimal place**.
 2. **`evenodd` Carving Mechanics:**
    - Place the outer silhouette subpath AND every inner cutout subpath inside a **single `path` node** with `{ d: "<outer>Z <hole1>Z <hole2>Z", fillRule: "evenodd" }`.
@@ -105,7 +105,7 @@ const EmphasizedCheck = fillGlyph('XioxEmphasizedCheck', [
 
 ## 7. Pre-Ship QA Checklist
 
-- [ ] Every path is closed (`Z`), fits inside `3..21`, and uses `fillGlyph(..., '0 0 24 24')`.
+- [ ] Every path is closed (`Z`), fits inside `2..22`, and uses `fillGlyph(..., '0 0 24 24')`.
 - [ ] All `evenodd` cutouts are `≥ 1.6` units wide with zero unintended subpath intersections.
 - [ ] Visual mass matches `Home`, `Mail`, and `Folder` at `14px`, `16px`, `20px`, and `24px` (light & dark).
 - [ ] Shared-skeleton state siblings match outer silhouette coordinates; RTL-mirrored icons read cleanly in LTR.
@@ -117,7 +117,7 @@ Concrete craft rules learned from full `14px`/`16px`/`40px` visual and geometric
 
 1. **Never carve a parallel hairline beside a 45° beveled edge (the dog-ear trap):** Putting an `evenodd` triangular hole inside a chamfered sheet (`file`, `fileText`, `copy`) leaves a `< 1.0`-unit diagonal thread that turns ragged at `14px`. Always draw folded corners as **two separate filled shapes separated by an explicit `1.6`-unit orthogonal crease** (`L`-shaped sheet body + solid corner triangle).
 2. **Use open V-notches instead of narrow internal slits:** Inside pointed silhouettes like `send` (paper plane), an enclosed `< 1.2`-unit `evenodd` slit vanishes completely at `14px`. Carve an open V-notch (`≥ 2.4` units wide at the entry edge) cleanly into the outer silhouette instead.
-3. **Watch arc overshoot on clouds, domes, and signal waves (`3..21` safe box):** Semi-circular puffs (`offline`, `service`), antenna waves (`gateway`), and head arcs (`bug`) easily bulge `0.2–1.4` units beyond their anchor endpoints — especially when chord length exceeds `2r` and SVG auto-scales the radius. Always confirm `getBBox()` stays inside `3.0..21.0`.
+3. **Watch arc overshoot on clouds, domes, and signal waves (`2..22` safe box):** Semi-circular puffs (`offline`, `service`), antenna waves (`gateway`), and head arcs (`bug`) easily bulge `0.2–1.4` units beyond their anchor endpoints — especially when chord length exceeds `2r` and SVG auto-scales the radius. Always confirm `getBBox()` stays inside `2.0..22.0`.
 4. **Enforce `≥ 1.8–2.0`-unit minimum channels, prongs, and thresholds:** Sub-`1.0`-unit features (`door` `0.5u` threshold, `wallet` `1.0u` fold slot, `cutlery` `0.9u` fork prong gaps, `attach` `0.8u` inner loop, `print` `1.2u` indicator) fuse or fade to grey at `14px`. Keep every white channel, prong gap, and solid floor/threshold `≥ 1.6–2.0` units; build paperclips (`attach`) with **3 vertical bars** (`2.0u` ribbon, `2.0–3.2u` gaps) instead of 4 cramped walls.
 5. **Encode structural hierarchy into solid containers:** A uniform-wall hollow square (`windowMaximize`) reads as a generic box — give windows a heavier `3.8–4.0`-unit solid titlebar over `2.2–2.4`-unit walls. Two bare vertical blocks (`column`) collide with `pause` — carve an interior card body window beneath a solid header inside each column. Keep `file` blank (dog-ear crease only) vs `fileText` (3 incised text bars).
 6. **Keep micro-dots square and siblings unified:** Render ellipsis dots (`more`) as true `3.0×3.0` squares (not tall rectangles). Lock `date`/`addDate`/`dateTime` to one shared white-interior calendar frame (`4..20, 4..20`), and lock `addUser`/`contacts`/`profile`/`verifiedUser` to one shifted primary silhouette (`cx: 9.6, cy: 7, r: 3.3`).

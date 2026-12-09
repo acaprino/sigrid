@@ -69,4 +69,4 @@ export const PHONE_SHEET_POSITIONER =
 
 // design-check-ignore-next-line dimension-value: 85% of host-measured --app-height, matching bottom Sheet height cap
 export const PHONE_SHEET_SURFACE =
-  'max-md:pointer-coarse:max-h-[calc(var(--app-height)*0.85)] max-md:pointer-coarse:w-full! max-md:pointer-coarse:max-w-none! max-md:pointer-coarse:min-w-0 max-md:pointer-coarse:rounded-t-lg max-md:pointer-coarse:rounded-b-none max-md:pointer-coarse:shadow-lg max-md:pointer-coarse:pb-(--safe-area-max-inset-bottom)'
+  'max-md:pointer-coarse:max-h-[calc(var(--app-height)*0.85)] max-md:pointer-coarse:w-full! max-md:pointer-coarse:max-w-full! max-md:pointer-coarse:min-w-0! max-md:pointer-coarse:overflow-x-hidden max-md:pointer-coarse:rounded-t-lg max-md:pointer-coarse:rounded-b-none max-md:pointer-coarse:shadow-lg max-md:pointer-coarse:pb-(--safe-area-max-inset-bottom)'

@@ -3,6 +3,7 @@
 // on, every part of a control 3:1 (WCAG 1.4.3 & 1.4.11). Covers all 4 harmonies, 3 vividness tones, 3 sidebar styles
 // (`tenue`, `piena`, `scura`) and default / neutral / tinted grounds.
 import { expect, test } from 'vitest'
+import { AMBIENTS, ambientTheme, ambientTone } from '../src/ambients'
 import { COLOR_HARMONIES, colorTheme } from '../src/color-theme'
 import { COLORS as USER_MARKS } from '../src/colors'
 import { HUE_NAMES, hueFill } from '../src/hues'
@@ -10,7 +11,7 @@ import { ownColorAttrs } from '../src/internal/own-color'
 import { paletteTheme } from '../src/palette'
 import { inkOn } from '../src/primitives/avatar'
 import { SIDEBAR_KINDS, type SidebarKind } from '../src/theme-catalog'
-import { TONE_PRESETS, contrast, over, presetTone, tokensFor } from '../src/theme-engine'
+import { TONE_PRESETS, apca, contrast, fromHex, over, presetTone, tokensFor } from '../src/theme-engine'
 
 /** A colour of the wheel at hue h, as #rrggbb (saturated, mid lightness). */
 function wheel(h: number): string {
@@ -138,5 +139,33 @@ test('all four harmonies, three vividness tones, and three sidebar styles hold W
       }
     }
   }
+  for (const ambient of AMBIENTS) {
+    for (const color of [undefined, '#00857a', '#6d28d9'] as const) {
+      const theme = ambientTheme({ ambient: ambient.id, color })
+      const tone = ambientTone(ambient.id)
+      for (const scheme of ['light', 'dark'] as const) {
+        const colors = tokensFor(theme, scheme, tone).colors as Record<string, string>
+        for (const [name, ratio, needs] of pairs(colors, theme.sidebar)) {
+          if (!(ratio >= needs)) failed.push(`ambient ${ambient.id} ${color ?? 'default'} ${scheme}: ${name} ${ratio.toFixed(2)}`)
+        }
+      }
+    }
+  }
   expect(failed).toEqual([])
+})
+
+test('dark mode holds APCA readability/graphic floors and keeps selection surface chroma restrained', () => {
+  for (const ambient of AMBIENTS) {
+    const theme = ambientTheme({ ambient: ambient.id })
+    const tone = ambientTone(ambient.id)
+    const dark = tokensFor(theme, 'dark', tone).colors
+    const light = tokensFor(theme, 'light', tone).colors
+    expect(apca(dark['ink-mute']!, dark['raised']!), `${ambient.id} dark ink-mute on raised`).toBeGreaterThanOrEqual(60)
+    expect(apca(dark['accent-mark']!, dark['raised']!), `${ambient.id} dark accent-mark on raised`).toBeGreaterThanOrEqual(34)
+    if (theme.controls === 'strong') {
+      expect(apca(dark['input']!, dark['raised']!), `${ambient.id} dark strong input on raised`).toBeGreaterThanOrEqual(30)
+    }
+    expect(fromHex(dark['selected']!).C, `${ambient.id} dark selected chroma`).toBeLessThanOrEqual(0.025)
+    expect(fromHex(light['selected']!).C, `${ambient.id} light selected chroma`).toBeLessThanOrEqual(0.025)
+  }
 })

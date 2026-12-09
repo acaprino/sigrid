@@ -1,25 +1,27 @@
-// A single-focus card for doing or deciding one thing at a time: a tinted rounded surface with a short eyebrow, an
-// optional corner badge (such as a running timer), a large heading (optionally clickable to open details), a body
-// slot, and a centered row of round actions overhanging its lower edge (the center primary action larger and solid,
-// the side actions raised circles with their label underneath).
+// A single-focus card for doing or deciding one thing at a time: a raised or tinted card aligned to the page margin,
+// with a short eyebrow, an optional corner badge (such as a running timer), a clear heading (optionally clickable to
+// open details), a body slot, and an inline row of actions aligned to the same start edge (at most one solid primary
+// action per R3).
 import * as React from "react"
 
-import { trackPrimary } from "../internal/primary-actions"
+import { Button } from "../primitives/button"
 import { FOCUS_RING } from "../lib/focus"
 import { cn } from "../lib/utils"
 
-/** Surface tone of a focus card: accent selection tint, soft accent tint, or neutral quiet fill. */
+/** Surface tone of a focus card: raised neutral card (`soft`), accent selection tint (`accent`), or neutral quiet fill (`quiet`). */
 export type FocusCardTone = "accent" | "soft" | "quiet"
 
 export type FocusCardAction = {
   id: string
-  /** Short label shown beneath the round button and announced as its accessible name. */
+  /** Short label shown inside the button. */
   label: string
-  /** Icon inside the round button. */
+  /** Icon before the label. */
   icon: React.ReactNode
-  /** Center primary action: larger solid primary circle. At most one per card (R3). */
+  /** Primary action: solid fill. At most one per card/region (R3). */
   primary?: boolean | undefined
-  /** Pressed toggle state (such as an active focus timer): fills the side circle in the calm selection tint (R1/R3). */
+  /** Variant for secondary actions (`outline` default, or `ghost` for quiet tertiary actions). Ignored when `primary` is set. */
+  variant?: "outline" | "ghost" | undefined
+  /** Pressed toggle state (such as an active focus timer): fills the button in the calm selection tint (R1/R3). */
   pressed?: boolean | undefined
   /** Disabled state: dimmed and non-interactive. */
   disabled?: boolean | undefined
@@ -35,9 +37,9 @@ export type FocusCardAction = {
 export type FocusCardProps = {
   /** Accessible name of the card region. */
   "aria-label"?: string | undefined
-  /** Surface tone of the card. Default `soft`. */
+  /** Surface tone of the card. Default `soft` (calm raised surface). */
   tone?: FocusCardTone | undefined
-  /** Short uppercase label at the top of the card (e.g. «2 · Decide · 1 of 4»). */
+  /** Short uppercase label at the top of the card (e.g. «Up next»). */
   eyebrow?: React.ReactNode
   /** Optional pill badge in the top-end corner (e.g. a countdown clock). */
   badge?: React.ReactNode
@@ -53,21 +55,38 @@ export type FocusCardProps = {
   art?: React.ReactNode
   /** Content inside the card (an input field, chip strips, extra details). */
   children?: React.ReactNode
-  /** Up to three round action buttons overhanging the bottom edge of the card. */
+  /** Inline action buttons aligned to the card's start edge. */
   actions?: readonly FocusCardAction[] | undefined
   className?: string | undefined
 }
 
-/** Focused hero card with overhanging circular actions. */
+const SURFACE: Record<FocusCardTone, string> = {
+  soft: "bg-raised shadow-xs text-ink",
+  accent: "bg-selected text-selected-ink",
+  quiet: "bg-paper-2 text-ink",
+}
+
+/** Focused hero card aligned to the page margin with calm inline actions. */
 function FocusCard({ "aria-label": ariaLabel, tone = "soft", eyebrow, badge, title, onTitleClick, titleLabel, subtitle, art, children, actions, className }: FocusCardProps) {
   const hasActions = Boolean(actions && actions.length > 0)
+  const onAccent = tone === "accent"
 
   return (
-    <div data-slot="focus-card-wrap" className={cn("mx-3 mt-2", className)}>
-      <section aria-label={ariaLabel} data-slot="focus-card" data-tone={tone} data-has-actions={hasActions ? "" : undefined} className="relative text-ink">
+    <div data-slot="focus-card-wrap" className={cn("min-w-0", className)}>
+      <section
+        aria-label={ariaLabel}
+        data-slot="focus-card"
+        data-tone={tone}
+        data-has-actions={hasActions ? "" : undefined}
+        className={cn("relative rounded-lg p-5 [[data-density=large]_&]:p-6", SURFACE[tone])}
+      >
         {eyebrow || badge ? (
           <div className="flex items-start justify-between gap-2">
-            {eyebrow ? <div className="min-w-0 text-2xs font-semibold tracking-wider uppercase text-accent">{eyebrow}</div> : <span />}
+            {eyebrow ? (
+              <div className={cn("min-w-0 text-2xs font-semibold tracking-wider uppercase", onAccent ? "text-selected-ink" : "text-accent")}>
+                {eyebrow}
+              </div>
+            ) : <span />}
             {badge ? (
               <span data-slot="focus-card-badge" className="shrink-0 rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-accent tabular-nums">
                 {badge}
@@ -76,13 +95,13 @@ function FocusCard({ "aria-label": ariaLabel, tone = "soft", eyebrow, badge, tit
           </div>
         ) : null}
         {title ? (
-          <h2 data-slot="focus-card-title" className="mt-2.5 mb-2 font-heading text-2xl leading-tight text-ink">
+          <h2 data-slot="focus-card-title" className={cn("mt-2 flex font-heading text-2xl leading-tight [font-weight:max(var(--font-heading-weight,500),600)] tracking-tight", onAccent ? "text-selected-ink" : "text-ink")}>
             {onTitleClick ? (
               <button
                 type="button"
                 aria-label={titleLabel}
                 onClick={onTitleClick}
-                className={cn("block w-full rounded-md text-start text-ink hover:bg-ink/4 active:bg-ink/8", FOCUS_RING)}
+                className={cn("-mx-1 min-w-0 flex-1 rounded-md px-1 text-start text-inherit hover:bg-ink/4 active:bg-ink/8", FOCUS_RING)}
               >
                 {title}
               </button>
@@ -91,58 +110,43 @@ function FocusCard({ "aria-label": ariaLabel, tone = "soft", eyebrow, badge, tit
             )}
           </h2>
         ) : null}
-        {subtitle ? <div className="text-xs text-ink-soft">{subtitle}</div> : null}
+        {subtitle ? <div className={cn("mt-1 text-xs", onAccent ? "text-selected-ink/80" : "text-ink-soft")}>{subtitle}</div> : null}
         {children}
         {art ? (
           <div aria-hidden="true" data-slot="focus-card-art">
             {art}
           </div>
         ) : null}
+        {hasActions ? (
+          <div data-slot="focus-card-actions" className="mt-4 flex flex-wrap items-center gap-2">
+            {actions!.map((action) => (
+              <FocusCardActionButton key={action.id} action={action} />
+            ))}
+          </div>
+        ) : null}
       </section>
-      {hasActions ? (
-        <div data-slot="focus-card-actions" className="relative flex items-start justify-center gap-5">
-          {actions!.map((action) => (
-            <FocusCardActionButton key={action.id} action={action} />
-          ))}
-        </div>
-      ) : null}
     </div>
   )
 }
 
 function FocusCardActionButton({ action }: { action: FocusCardAction }) {
-  const ref = React.useRef<HTMLButtonElement>(null)
-  React.useEffect(() => {
-    if (!action.primary || !ref.current) return
-    return trackPrimary(ref.current)
-  }, [action.primary])
+  const variant = action.primary ? "default" : (action.variant ?? "outline")
   return (
-    <div className="flex flex-col items-center gap-1.5 text-2xs text-ink-mute">
-      <button
-        ref={ref}
-        type={action.type ?? "button"}
-        form={action.form}
-        disabled={action.disabled}
-        aria-label={action.ariaLabel ?? action.label}
-        aria-pressed={action.pressed}
-        onClick={action.onClick}
-        data-slot="focus-card-action"
-        data-primary={action.primary ? "" : undefined}
-        data-pressed={action.pressed ? "" : undefined}
-        className={cn(
-          "grid place-items-center rounded-full disabled:pointer-events-none disabled:opacity-45",
-          FOCUS_RING,
-          action.primary
-            ? "bg-primary text-primary-foreground shadow-lg hover:bg-accent-hover active:bg-accent-active"
-            : action.pressed
-              ? "bg-selected text-selected-ink shadow-md hover:bg-selected active:bg-selected"
-              : "bg-raised text-ink shadow-md hover:bg-paper-2 active:bg-selected active:text-selected-ink",
-        )}
-      >
-        {action.icon}
-      </button>
+    <Button
+      type={action.type ?? "button"}
+      form={action.form}
+      variant={variant}
+      aria-pressed={action.pressed}
+      disabled={action.disabled}
+      aria-label={action.ariaLabel}
+      onClick={action.onClick}
+      data-primary={action.primary ? "" : undefined}
+      data-pressed={action.pressed ? "" : undefined}
+      className={action.pressed ? "border-transparent" : undefined}
+    >
+      {action.icon}
       <span>{action.label}</span>
-    </div>
+    </Button>
   )
 }
 

@@ -169,16 +169,38 @@ versions and licences.
 
 Instrument Sans is the shared interface default. The stylesheet uses weight 400 for body text and weight 500 for
 titles. `Prose` uses the interface face at 16px with 28px line spacing, and code uses the platform monospace stack.
-`styles.css` includes the bundled faces. When compiling Tailwind, import `@acaprino/sigrid/fonts.css` alongside the
-theme stylesheet to load the faces locally. Instrument Sans includes normal and italic for Latin and extended Latin.
-Inter and the system stack supply missing glyphs.
+`styles.css` includes the bundled faces (`BUNDLED_FONT_IDS`): `instrument` (default), `plex` (IBM Plex Sans), `inter`
+(fallback), `lexend` (Lexend), `atkinson` (Atkinson Hyperlegible Next), `nunito` (Nunito), `serif` (Source Serif 4),
+`exo` (Exo 2), `chakra` (Chakra Petch) and `mono` (JetBrains Mono). When compiling Tailwind, import
+`@acaprino/sigrid/fonts.css` alongside the theme stylesheet to load the faces locally; browsers download a `.woff2`
+only when a face is rendered. Inter and the system stack supply missing glyphs.
 
-`applyFont(el, 'plex')` selects the bundled IBM Plex Sans. `applyFont(el, 'system')` uses the platform font.
+`applyFont(el, 'lexend')` selects bundled Lexend; `applyFont(el, 'system')` uses the platform font.
 `applyFont(el, 'plex', { iconStroke: 1.75 })` pairs the face with a 1.75px stroke on standard interface icons.
 The stroke applies within that scope and survives theme changes. Omit `iconStroke` to inherit it (1.5px by default).
-`applyFont(el, DEFAULT_FONT)` clears that scope's override. `applyHeadingFont(el, 'serif', 400)` sets the title face
-and weight for that scope. Load the chosen face locally if it is outside the bundled families. Passing `null` to
-`applyHeadingFont` restores the inherited heading role. See **Foundations → Typography** in the showcase.
+`applyFont(el, DEFAULT_FONT)` clears that scope's override. `applyHeadingFont(el, 'serif', 600)` sets bundled
+Source Serif 4 as the title face and weight (plus optional `stretch`, e.g. `'108%'` for variable-width `archivo`) for that scope.
+`applyNumericFont(el, 'archivo', { stretch: '108%' })` sets a dedicated tabular face for numeric figures (`Metric`, `Count`, `ProgressRing`, numeric `TableCell`, `Text numeric`, `Chart`, `ItemRow` numeric facts/meta, `DayStrip` notes and `font-numeric`) without affecting prose (`--font-sans`) or code (`--font-mono`). Load any face outside `BUNDLED_FONT_IDS` locally.
+Passing `null` to `applyHeadingFont` or `applyNumericFont` restores the inherited role. See **Foundations → Typography** in the showcase.
+
+## Ambients
+
+`AMBIENTS` exports seven artistic GUI directions matched to an app's purpose, target audience and market. Each pairs
+existing theme dials (`shape`/`radii`, `controls`, `keys`, `sidebar`, `material`, `harmony`, `tone`, `dark`),
+typography (`font`, `heading`, optional `numeric` and `--font-mono`), `density`, and a recommended icon pack id without custom CSS:
+
+- `neotokyo` (**Programming · DevOps · AI agents**): `Exo 2` UI, `Chakra Petch` headings, `JetBrains Mono` figures/code, `square` 0px, `controls: 'strong'`, `keys: 'boxed'`, `material: 'glass'`, `compact`, `vivid`, `tetradic`, `deep` tinted dark; pairs with `NEOTOKYO_ICONS`.
+- `desk` (**Finance · Trading · Operations**): `IBM Plex Sans` UI + `JetBrains Mono` figures/code, signal amber on deep neutral dark, `square` 0px, `controls: 'strong'`, `keys: 'boxed'`, `sidebar: 'scura'`, `solid`, `compact`, `vivid`, `complementary`; pairs with `TABLER_ICONS`.
+- `corporate` (**Management · B2B · Team work**): `Instrument Sans`, `sharp` 2/4/6px, `sidebar: 'piena'`, `solid`, `normal`, `balanced`, `monochromatic`, standard neutral dark; pairs with `LUCIDE_ICONS`.
+- `warm` (**Personal · Lifestyle · Consumer**): `Nunito`, plush 18px cards and `9999px` pill buttons/chips, `glass`, `analogous`, `vivid`, warm tinted surfaces; pairs with `PHOSPHOR_ICONS`.
+- `focus` (**Productivity · ADHD · Daily focus**): `Lexend`, `soft` 4/6/10px, `large` 48px density, `calm`, `monochromatic`, `solid`, soft neutral dark; pairs with `DREAMDIVER_ICONS`.
+- `editorial` (**Learning · Knowledge · Reading**): `Atkinson Hyperlegible Next` UI, `Source Serif 4` headings, warm paper, `soft`, `normal`, `calm`, `tetradic`; pairs with `XIOX_ICONS`.
+- `kinetic` (**Sport · Fitness · Nutrition**): `Figtree` across UI, titles and tabular figures, Nitro orange (`#d14500`, true seed fill) on cool off-white light surfaces and neutral charcoal dark surfaces (`standard`), `14px` cards, `10px` buttons + `9999px` pill chips, `controls: 'strong'`, `solid`, `normal`, `vivid`, `monochromatic`; pairs with `PHOSPHOR_ICONS`.
+
+Build the `ThemeDef` with `ambientTheme({ ambient: 'kinetic', color })` (omit `color` to use the ambient's
+recommended seed), pair it with `ambientTone('kinetic')`, and call `applyAmbient(document.documentElement, 'kinetic')`
+for typography and density (or pass `{ scheme }` to apply theme tokens in the same call). Preview all seven styles live
+on any of the 15 apps in **App prototypes** (`?view=prototypes&ambient=kinetic`).
 
 ## Density
 
@@ -320,9 +342,13 @@ const win = getCurrentWindow()
 ```
 
 Two more switches make a page behave as a program in a window of its own; a page in a browser tab leaves them off.
-`AppShell desktop` keeps the chrome unselectable with the arrow cursor (the content, the inspector's body, fields and
-`data-selectable` stay selectable) and opens every overlay under the title bar, so the window can still be moved and
-closed while a dialog is open. `useDesktopGuard()` takes away the browser's own keys (reload, print, find, the
+`AppShell desktop` (and `html[data-native-host]`) keeps the whole shell native-like and unselectable with the arrow
+cursor — leaving selection only on fields, editors (`RichTextField`, `CodeView`), `Prose`, `MarkdownBlocks`, `Message`,
+`ResponseStream`, `Transcript`, `Dictation`, `Reasoning` and explicit opt-ins (`Text selectable`, `Text mono`, `Column selectable`,
+`DescriptionList` items with `code`/`selectable`, `data-selectable`; `selectable={false}` / `data-selectable="false"`
+opts out explicitly) — and opens every overlay under the title bar, so the window can still be moved and closed while a
+dialog is open (on the web, `app-shell-content` and `inspector-body` stay selectable while chrome and interactive
+controls stay non-selectable). `useDesktopGuard()` takes away the browser's own keys (reload, print, find, the
 developer tools), its right-press menu outside fields, the mouse's back and forward buttons and the dragging of
 pictures and links; `ownKeysIn` names a terminal or an editor that keeps its keys.
 
@@ -333,25 +359,39 @@ make a menu bar («File», «Edit», «View») out of the same parts.
 
 ## The command palette
 
-`CommandPalette` is quick access to everything an app can do: a dialog near the top of the window with one field and
-the app's commands under it. Typing narrows them (every word, in the name or the `keywords`), the arrows move, Enter
-closes the palette, gives the focus back to what had it and runs the command, which may move it on. Each command shows its own key at the end of its row. `useCommandKey(open)` binds
-Ctrl+K (Cmd+K on a Mac).
+`CommandPalette` is quick access to everything an app can do: a dialog near the top of the window with one field,
+optional nested command pages, a `Recent` section, calm in-row asynchronous feedback and a keyboard hints footer
+(hidden on touch phones). Typing fuzzy-matches labels, camelCase initials, `keywords` and nested pages (`fuzzyMatch`
+is exported from `@acaprino/sigrid/assemblies`), ranking closer hits first and highlighting matched characters inline.
+Arrows (and Home/End while empty) move; Enter runs a leaf command or drills into a `children` page (with optional
+`placeholder`, clickable breadcrumb chips and `Backspace` on an empty field to go back). For synchronous commands,
+Enter closes the palette, hands focus back to what had it and runs the command, which may move focus on. For async
+commands returning a Promise (from `useCommand` `run`, `Command.onSelect` or `CommandPalette.onSelect`), the row shows
+a calm non-looping busy status (`Running…` + clock icon), holds a brief check on success before closing, and stays open
+with an error indicator (`data-state="failed"`) if refused (`false`) or rejected. Each command shows its own shortcut
+at the end of its row (or an external link icon when `href` is set). `defaultRecent` seeds the `Recent` section on the
+empty root page and `recentLimit` caps it (default `3`; `0` disables recents). `useCommandKey(open)` binds Ctrl+K
+(Cmd+K on a Mac).
 
 ```tsx
 const [open, setOpen] = useState(false)
 useCommandKey(() => setOpen(true))
-<CommandPalette open={open} onOpenChange={setOpen} commands={[
+<CommandPalette open={open} onOpenChange={setOpen} defaultRecent={['find']} commands={[
   { id: 'find', label: 'Search in this view', shortcut: 'Ctrl F', onSelect: find },
+  { id: 'move', label: 'Move to…', placeholder: 'Move to which folder?', children: [
+    { id: 'move.inbox', label: 'Inbox', onSelect: () => moveTo('inbox') },
+    { id: 'move.archive', label: 'Archive', onSelect: () => moveTo('archive') },
+  ] },
   { id: 'settings', label: 'Go to Settings', group: 'Go to', shortcut: '4', onSelect: () => go('settings') },
 ]} />
 ```
 
 An app can also declare each command once, near the state it acts on, and let the toolkit run its key and list it:
-`CommandsProvider` around the app holds a registry; `useCommand({ id, label, group, keys, when, run })` declares a
+`CommandsProvider` around the app holds a registry; `useCommand({ id, label, group, keys, keywords, href, when, run })` declares a
 command for as long as its component is mounted; a `CommandPalette` with no `commands` lists the declared ones in their
 order, by group, those that cannot be done now (`when: false`) dimmed, and Ctrl+K (Cmd+K on a Mac) opens it: that is
-the registry's own command, `PALETTE_COMMAND`, turned off with `palette={false}`. A key is written as
+the registry's own command, `PALETTE_COMMAND`, turned off with `palette={false}`. Returning a Promise from `useCommand`
+`run` drives the palette's calm in-row progress and refusal stay-open behaviour automatically. A key is written as
 `KeyboardEvent.key` names it after `Ctrl`, `Alt` and `Shift` (`Escape`, `F6`, `Ctrl+F`, `Shift+?`, `Ctrl++`). Where it
 belongs to what has the focus it is left there: a plain key in a field (but Escape and the function keys), Enter,
 Space and the arrows on a control, a key without Ctrl or Alt in an open dialog or menu, a plain key a widget handled,
@@ -661,7 +701,7 @@ on the last answer only, a failed answer is an error note with «Try again», a 
   placeholder="Ask about your tasks" />
 ```
 
-An app whose chat needs another arrangement composes the parts itself. The parts of a chat, the same in every app: `Conversation` (the thread), `Message` (one turn), `PromptInput` (the
+An app whose chat needs another arrangement composes the parts itself. The parts of a chat, the same in every app: `Conversation` (the thread), `Message` (one turn), `ResponseStream` (a live streamed agent answer across every state), `PromptInput` (the
 field a message is written in), `Suggestions` (ready-made requests), and, for what an assistant did on the way to its
 answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its model; the parts only draw.
 
@@ -686,6 +726,17 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
 - `Suggestions` are quiet chips: `onSelect` usually puts the text in the field, for the user to send or change.
 - `Reasoning` is open while it is written (`busy`) and closes when it is done, unless the reader chose; `ToolCall`
   says a tool's name and its state (`pending`, `running`, `success`, `error`) and opens on `input` and `output`.
+- `ResponseStream` (`/components`) draws one controlled agent answer through its four states (`status`: `streaming`,
+  `stopped`, `failed`, `done`): keep appending to `text` while it writes (a trailing partial word waits until whole;
+  triple-or-more backtick fences become copyable, horizontally scrollable code blocks). `steer` renders mid-stream
+  `steer` and `queued` chips above the header (first queued chip reads «Next»; more than three fold behind «+ n more»;
+  `onRemoveSteer` removes one) and `bends` places quiet dashed `role="separator"` dividers at exact character offsets
+  where a steer changed course. `agent` (`{ id, name, color? }`) draws a deterministic 3×3 pixel mark with optional
+  contrast-solved tint via `ownColorAttrs`; `meta` (`{ ms?, tokens? }`) formats elapsed seconds and token counts in the
+  `done` footer alongside `CopyButton` (`onCopy`) and optional `onRegenerate`. `onStop` (plus `Esc` when `escToStop` is
+  on, ignored inside text fields and open modal overlays), `onContinue`, `onRetry` and `onDismiss` wire the footer
+  actions. Motion follows live arrivals via the registry (`note`, `chip`, `live`, `row-exit`) with no blur, gradients or
+  looping animations, and screen readers hear whole completed sentences politely plus single status announcements.
 - Nothing loops: no typing dots, no shimmer, no spinner. A failure of the answer is a `Note` with `tone="error"`
   and «Retry», in the thread.
 - `PermissionRequest` (`/components`) is a request for one right that waits for the person's answer (a tool that
@@ -736,7 +787,11 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   and an app with its own transcription passes the same props. Such an app passes `busy` («Transcribing…») while it
   still works on the words after the stop: the heading says so and the button keeps its place, busy and not pressable.
   With `autoFocus` the button takes the focus when the card appears, for a card that replaces the control that started
-  it. `Waveform` (`/primitives`) is the wave on its own.
+  it. `VoiceRecorder` captures a voice take from one stationary morphing control (`idle` → `recording` with a live
+  scrolling waveform → `review` with condensed waveform seeking, playback, Discard and Send), switching automatically
+  from a centered `stacked` stage to a thumb-first `compact` layout below 400px (or locked with `layout`); pair it with
+  `useVoiceRecorder()` for browser `MediaRecorder` capture, or pass `mode`, `level`, `src` and `duration` from a native
+  recorder. `Waveform` (`/primitives`) is the wave on its own.
 
 ```tsx
 const player = useRef<AudioPlayerHandle>(null)
@@ -748,6 +803,8 @@ const [time, setTime] = useState(0)
 <AudioPlayer variant="record" src={track.url} label={track.title} title={track.title} subtitle={track.artist} artwork={track.coverUrl} />
 
 <Dictation {...useDictation({ lang: 'it-IT' })} placeholder="Press the microphone and speak" />
+
+<VoiceRecorder {...useVoiceRecorder({ onSend: (take) => uploadVoice(take.blob) })} primary />
 ```
 
 ```tsx
@@ -985,7 +1042,7 @@ list below goes by what a part is for, and names parts of every level):
   `DrawerButton`, `NavList`/`NavItem`, `Panel`, `ContentSplit`, `SplitPane`.
 - `/assemblies`: `CommandPalette`, `CommandsProvider` and `KeyHints`, `useSchemeCommands`, `AuthForm`, `ContactForm`, `Wizard`,
   `Lightbox`, `Chat`, `Conversation`,
-  `PromptInput`, `LinesComposer`, `AgentSteering`, `AudioPlayer`, `Transcript`, `Dictation` and `useDictation`, `SwipeDeck`, `Tree`, `AttachmentsSection`, `AttachmentViewer`, the look settings, `ThemeGallery`,
+  `PromptInput`, `LinesComposer`, `AgentSteering`, `AudioPlayer`, `TurntablePlayer`, `Transcript`, `Dictation` and `useDictation`, `VoiceRecorder` and `useVoiceRecorder`, `SwipeDeck`, `Tree`, `AttachmentsSection`, `AttachmentViewer`, the look settings, `ThemeGallery`,
   `ColorMatch`.
 
 What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Textarea`,
@@ -994,7 +1051,7 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   (where overlays mount for part of an app drawn in another document), `DirectionProvider` (the direction of writing
   of the Ark-based parts outside an `AppShell`, which follows the page's `<html dir>` by itself), the generic fields and helpers (`DateField`, `DurationField`, `ChipsInput`, `Swatches`, `AttachmentsSection`,
   `AttachmentViewer`, `Thumbnail`, Markdown, drop payloads, media queries, overlay layers), the parts of a conversation
-  (`Conversation`, `Message`, `PromptInput`, `Suggestions`, `Reasoning`, `ToolCall`), `SwipeDeck`, and the Motion loader.
+  (`Conversation`, `Message`, `ResponseStream`, `PromptInput`, `Suggestions`, `Reasoning`, `ToolCall`), `SwipeDeck`, and the Motion loader.
   Where a piece needs an app's word or default, it takes a parameter (`Select`'s `renderMark`, the date fields'
   `placeholder`, `AttachmentsSection`'s `textNotice`).
 - Seven entries of their own, each on a library that an app loads only if it imports the entry (the versions are
@@ -1044,10 +1101,12 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   - `./reorder`: `ReorderList` and `moveItem`, on dnd-kit: a list put in order by the handle of each row, with the
     pointer, a finger or the keyboard (Space, arrows, Space; Escape puts it back), announced in the app's words.
     While a row is taken Escape is the list's, so a dialog or a sheet around it stays open.
-    `WidgetGrid` uses the same gestures for dashboard cards. Pass ordered `items` with a stable `id`, a `title`
-    and a `size` of `small`, `medium` or `large`. Draw the body with `renderItem(item, size)`.
-    Supply `onLayoutChange` to enable Arrange and keep the new order and sizes in the app.
-    In a narrow pane the cards stack in reading order.
+    `WidgetGrid` arranges dashboard cards directly on a 6-column grid (2 columns under 576px) with spring physics,
+    3D lift/tilt, cutting-mat slot guides and spotlight dimming. Pass ordered `items` with a stable `id`, a `title`,
+    and a `span` of 2 to 6 columns (or a `size` of `small`, `medium` or `large`). Draw the body with
+    `renderItem(item, size)`, where `size` is `sizeForSpan(span, narrow)` and cross-fades across breakpoints.
+    Supply `onLayoutChange` to enable direct drag from the grip handle or a 350 ms press-and-hold, live corner
+    resizing, and full keyboard reorder/resize (Space, arrows, Escape). Omit `onLayoutChange` for a fixed dashboard.
   - `./avatar-picker` exports `AvatarPicker`, `avatarSeed` and `GeneratedAvatar`. The picker generates five local
     portraits from a display name. Save the seed from `onComplete` and pass it to `GeneratedAvatar` to show the chosen face.
     The [Kokonut UI reference and licence](../THIRD_PARTY.md#kokonut-ui-design-reference) credit its artwork and gestures.
@@ -1433,24 +1492,26 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   (`placeholder`, `clearLabel`, the `text` of `MotionChoice` and `SoundSettings`) still wins; the helpers outside a
   component (`kindLabel`, `stateText`, `overLimitNotice`, `withinLimit`) take the words
   as their last argument, and `useWords()` gives them to an app's own component.
-- `NEOTOKYO_ICONS` (Neo-Tokyo) is the built-in default original icon pack for all Sigrid apps. An app may switch its
+- `DREAMDIVER_ICONS` (Dreamdiver) is the built-in default original icon pack for all Sigrid apps. An app may switch its
   whole interface to another official pack at its root with `<IconProvider pack={…}>` (`IconProvider`,
-  `NEOTOKYO_ICONS` and `useIconPack` from `@acaprino/sigrid`), choosing among eight optional zero-cost entries: three
-  other Sigrid original packs — `DREAMDIVER_ICONS` (`@acaprino/sigrid/icons-dreamdiver`), `SECTION9_ICONS`
-  (`@acaprino/sigrid/icons-section9`) and `XIOX_ICONS` (`@acaprino/sigrid/icons-xiox`) — and five packs
-  aligned with shadcn/ui — `LUCIDE_ICONS` (`@acaprino/sigrid/icons-lucide`), `TABLER_ICONS`
-  (`@acaprino/sigrid/icons-tabler`), `PHOSPHOR_ICONS` (`@acaprino/sigrid/icons-phosphor`), `HUGEICONS`
-  (`@acaprino/sigrid/icons-hugeicons`) and `REMIX_ICONS` (`@acaprino/sigrid/icons-remix`). `NEOTOKYO_ICONS` is also
-  re-exported from `@acaprino/sigrid/icons-neotokyo`. Both `<Icon name="…" />` and every built-in control's chrome
-  (chevrons, checks, sort arrows, drag grips, item kinds) follow the active pack and share coarse-pointer sizing (and
-  the theme's non-scaling stroke on stroke packs; `Section 9` preserves sharp `butt`/`miter` edges via
-  `data-glyph-sharp`, `Dreamdiver` preserves crisp `butt` terminals with calm `round` joins via `data-glyph-cap="butt"`
-  and renders unbloated solid focal dots without stroke bleed, and `Xiox` draws `evenodd` solid
-  silhouettes). Packs are chosen once by the app at its root, not by the user.
-  All 163 semantic names are grouped into 11 theme areas (`ICON_CATEGORIES`, `ICON_CATEGORY_META`, `ICON_CATEGORY_OF`,
+  `DREAMDIVER_ICONS` and `useIconPack` from `@acaprino/sigrid`), choosing among seven optional zero-cost entries: two
+  other Sigrid original packs — `NEOTOKYO_ICONS` (`@acaprino/sigrid/icons-neotokyo`) and `XIOX_ICONS`
+  (`@acaprino/sigrid/icons-xiox`) — and five packs aligned with shadcn/ui — `LUCIDE_ICONS`
+  (`@acaprino/sigrid/icons-lucide`), `TABLER_ICONS` (`@acaprino/sigrid/icons-tabler`), `PHOSPHOR_ICONS`
+  (`@acaprino/sigrid/icons-phosphor`), `HUGEICONS` (`@acaprino/sigrid/icons-hugeicons`) and `REMIX_ICONS`
+  (`@acaprino/sigrid/icons-remix`). `DREAMDIVER_ICONS` is also re-exported from `@acaprino/sigrid/icons-dreamdiver`.
+  Both `<Icon name="…" />` and every built-in control's chrome (chevrons, checks, sort arrows, drag grips, item kinds)
+  follow the active pack and share coarse-pointer sizing (and the theme's non-scaling stroke on stroke packs;
+  `Dreamdiver` preserves crisp `butt` terminals with calm `round` joins via `data-glyph-cap="butt"` and renders
+  unbloated solid focal dots without stroke bleed, `Neo-Tokyo` preserves sharp `butt`/`miter` edges via
+  `data-glyph-sharp`, and `Xiox` draws `evenodd` solid silhouettes). **No cross-pack fallback (axiom):** every official
+  pack is self-contained and maps all 261 semantic meanings and 18 chrome glyphs natively from its own set — when an
+  upstream set lacks an exact match, it selects the semantically or graphically closest icon from that same set, never
+  falling back to `DREAMDIVER_ICONS` or another pack. Packs are chosen once by the app at its root, not by the user.
+  All 261 semantic names are grouped into 11 theme areas (`ICON_CATEGORIES`, `ICON_CATEGORY_META`, `ICON_CATEGORY_OF`,
   `iconsInCategory` from `@acaprino/sigrid/primitives`), searchable in English and Italian with
   `npx --no sigrid-catalog --search-icons "prova di pagamento"`, `--category finance`, `--categories` and `--packs`,
-  and browsable across all 9 packs in the showcase's Icons page (`?view=icons`). Full per-pack technical specification
+  and browsable across all 8 packs in the showcase's Icons page (`?view=icons`). Full per-pack technical specification
   sheets (visual DNA, distinctive signatures, grid/stroke/cutout rules and extension guidelines) live in
   [docs/icons/README.md](icons/README.md). See [icon credits](../THIRD_PARTY.md#icons).
   In app interfaces, give `Icon` a registered meaning such as `<Icon name="archive" />`. `ICON_NAMES` covers the views

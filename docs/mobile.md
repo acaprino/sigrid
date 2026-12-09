@@ -82,7 +82,7 @@ height is what the person sees (`--app-height`), measured by the frame itself: s
 | Press | Instant touchdown response on every control and row using opaque pressed tokens (`accent-active`, `accent-mark-active`, `destructive-active`), `touch-action: manipulation` and `-webkit-touch-callout: none` | `theme.css`, `theme-engine.ts`, all primitives/components/layout/assemblies |
 | Edge swipe | `NavPages` leading-edge swipe and `SheetPile` swipe track the finger 1:1, fire a `detent` at threshold, and settle smoothly on the calm spring if cancelled | `NavPages`, `SheetPile`, `useSwipePages`, `ItemRow swipe` |
 | Active tab | Tapping the already-active tab calls `onReselect` and scrolls the active content view back to the top, smoothly when motion is on | `AppShell`, `BottomTabs`, `ToolbarTabs`, `PillBar` |
-| Key hints | Hidden: `Kbd`, the shortcuts of a menu and of the command palette (R5); the key beside a toast's «Undo» too, on a phone that also has a pen | `max-md:pointer-coarse:hidden`; the toast's `pointer-fine:inline md:any-pointer-fine:inline` |
+| Key hints | Hidden: `Kbd`, the shortcuts of a menu, and both the shortcuts and the keyboard hints footer of `CommandPalette` (R5); palette rows and breadcrumb chips keep 44px touch targets; the key beside a toast's «Undo» hides too, on a phone that also has a pen | `max-md:pointer-coarse:hidden` (`ON_PHONE_HIDDEN`); the toast's `pointer-fine:inline md:any-pointer-fine:inline` |
 | Sidebar | A drawer when the frame is under 620px (outside a frame, when the screen is under 860px). A swipe towards its edge closes it | `Sidebar`, `APP_SHELL_STEPS.rail` |
 | Inspector | Under 620px, where the sidebar is a drawer, a page: it covers the frame, with the way back at the start of its head and its `footer` buttons sharing the width. From 620px to 1000px a panel over the end of the content, three quarters of the frame wide, not modal: a press outside it does not close it (the list beside it is still chosen from), a swipe towards its edge and its button do, and Esc with the focus in it (not on a field that holds text; with the focus elsewhere Esc is the field's or the app's command, and the panel stays). It opens without taking the focus, and closed with the focus in it gives it back to where it was | `Inspector`, `APP_SHELL_STEPS.inspector` |
 | Toolbar | Under 448px of its own width a button keeps its icon and drops its word, and a search field is its magnifier; wider, the words also go while the tools do not fit. Under 256px the app's name goes. The buttons never go (with `wrap` they go on to a second row) | `Toolbar` |
@@ -115,7 +115,7 @@ Measured on a phone 390px wide, at normal density (the showcase, in the browser'
 | A row of two lines | 56px (16px title, 14px line under it) |
 | A button, a field, a segment | 44px; the text of a field is 16px |
 | Status strip (`footer`) | 44px |
-| The protagonist (`ProgressRing size="lg"`, `Metric size="lg"`) | A 40px figure; the ring is 160px across |
+| The protagonist (`ProgressRing size="lg"`, `Metric size="lg"`) | A 40px figure; the ring is 192px across |
 
 The least width the layouts are made for is 320px (`DESIGN.md`, `x-zsd.layout.viewport-min`).
 
@@ -241,7 +241,7 @@ The head of a screen:
   many). The content under it is the chosen day, which opens with its name as a heading (`Heading size="card"`) and
   a quiet line. More than seven days, or a month, is a `Calendar`.
 - `agents/examples/trails.tsx` (chips in the head) and `agents/examples/records.tsx` (a `ToggleGroup fill` in the
-  head, and a cover as wide as the screen as the protagonist) are two more apps built this way.
+  head, and a `TurntablePlayer` deck over the record's tracks) are two more apps built this way.
 - `agents/examples/plate.tsx` has both heads: the title bar in a window, and on a phone a head for each view, the
   plan's with its two actions and the days of the week.
 - A calendar read a day at a time is the same head over the hours of the chosen day: the month as the title, the
@@ -292,6 +292,18 @@ Lists and rows:
   (`ItemList flush`): its words start on the line of the title and the text around it, and the fill of a pressed or
   chosen row reaches 12px past that line at each side.
 - A row is two lines at most: a title cut with an ellipsis, a line under it, one fact at the end.
+- A list read down its columns gives every row the same second line (`ItemRow ledger`): a first column of fixed width
+  (a day, kept with a dash when there is none), then where the thing belongs with its dot, then one mark at the end.
+  Every row is then the same height and the eye finds «when» and «where» at the same place on each. Facts that wrap
+  (`facts`) give each row its own shape: keep them for a list of few rows, or for a wide one.
+- Rows of more than one line are told apart by a line (`ItemList divided`): a hairline between one row and the next,
+  as wide as the rows. Without it the gap between two rows is no wider than the gaps inside one, and a list of
+  titles, details and labels reads as one block of text. A list of one-line rows needs none.
+- The search of a screen opens in the row under its title, in the room of what is there (`PageHead search`, with
+  `searching` and the pressed button in `end`): the head keeps its height and the first row does not move.
+- A list that scrolls is in groups whose heading stays (`ItemGroup sticky`), read as a title (`prominent`): the name of the group whose rows are on
+  screen keeps the top of the list until the next one replaces it. The eight things that keep such a list in order
+  are in `docs/patterns.md`, «A list read at a glance».
 - The details under a title are one line. What does not fit is cut from the end, whole, and counted («+2»); it never
   wraps onto a second line and never pushes out the first detail (`OverflowList`). The row's page shows them all.
 - A press on a row opens it. What else can be done to it is in its page, or in a menu at the end of the row. A swipe
@@ -621,6 +633,10 @@ What a phone app still writes by itself, or has to know. Each is a decision for 
 - The measures were checked in tests (jsdom) and in headless Chrome with touch emulation; not on a real phone, a Custom
   Tab, Samsung Internet or iOS Safari.
 - The `status` and `footer` strips take the 44px floor of a control with a finger, though nothing in them is pressed.
+- Two things `docs/patterns.md`, «The frame holds still, the content changes», asks for have no part yet: a list
+  that settles on the start of a group when a scroll rests near it, and content that fades out before a floating bar
+  at the foot. Until the toolkit has them, an app keeps the principle with what there is (a head that stays,
+  `PageHead search`, `ItemGroup sticky`) and writes neither itself.
 - There is no built-in pull-to-refresh gesture: an app that refreshes live feeds wires its own refresh trigger or button.
 - `DESIGN.md` still lists the measures at phone widths as unresolved (`x-zsd.unresolved`), and does not name this
   guide: the file is near the size its lint allows. The table above is a first record of the measures.

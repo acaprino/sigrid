@@ -199,6 +199,8 @@ export interface Words {
     readonly placeholder: string
     /** Said when no command holds the text. */
     readonly empty: string
+    /** Said when a non-empty search matches no command («No results for “archive”»). */
+    readonly emptyFor?: ((query: string) => string) | undefined
     /** The name of the command that opens the palette (Ctrl+K), in a list of keys (`CommandsProvider`). */
     readonly command: string
     /** The name of the list of the keys that work now, in the window's foot (`KeyHints`). */
@@ -206,6 +208,29 @@ export interface Words {
     /** Accessible descriptions of an enabled or disabled toggle setting in the list. */
     readonly checked?: string
     readonly unchecked?: string
+    /** Heading for recently executed commands shown before typing. */
+    readonly recent?: string | undefined
+    /** Default placeholder inside a nested command page when it gives none («Search move to……»). */
+    readonly searchIn?: ((label: string) => string) | undefined
+    /** Accessible label of a breadcrumb chip that goes back from a nested page («Back from Move to…»). */
+    readonly backFrom?: ((label: string) => string) | undefined
+    /** Announced when returning from a nested page to the root list. */
+    readonly allCommands?: string | undefined
+    /** Announced after the name of a row that opens a nested page. */
+    readonly opensPage?: string | undefined
+    /** Announced when opening a nested page («Move to…, 3 options»). */
+    readonly pageOptions?: ((label: string, count: number) => string) | undefined
+    /** Quiet inline label shown in a row while an async command runs. */
+    readonly running?: string | undefined
+    /** Announced while an async command runs, finishes or fails. */
+    readonly runningLabel?: ((label: string) => string) | undefined
+    readonly doneLabel?: ((label: string) => string) | undefined
+    readonly failedLabel?: ((label: string) => string) | undefined
+    /** Short keyboard footer labels (`↑ ↓ Navigate`, `↵ Run` / `Open`, `⌫ Back`). */
+    readonly navigate?: string | undefined
+    readonly run?: string | undefined
+    readonly open?: string | undefined
+    readonly back?: string | undefined
   }
   /** The three commands that choose the look's scheme in the palette (`useSchemeCommands`). */
   readonly scheme: {
@@ -494,6 +519,20 @@ export interface Words {
     readonly small: string
     readonly medium: string
     readonly large: string
+    /** Label of the drag handle («Move Revenue (small)»). */
+    readonly move: (title: string, size: string) => string
+    /** Label of the resize handle («Resize Revenue, 2 of 6 columns»). */
+    readonly resize: (title: string, span: number, columns: number) => string
+    /** Keyboard and pointer usage instructions linked to each widget handle. */
+    readonly instructions: string
+    /** Announcements while lifting, moving, dropping, cancelling or resizing a widget. */
+    readonly liftedPointer: (title: string, position: number, total: number) => string
+    readonly liftedKeyboard: (title: string, position: number, total: number) => string
+    readonly moved: (title: string, position: number, total: number) => string
+    readonly atPosition: (title: string, position: number, total: number) => string
+    readonly dropped: (title: string, position: number, total: number) => string
+    readonly cancelled: (title: string, position: number, total: number) => string
+    readonly resized: (title: string, span: number, columns: number, size: string) => string
   }
   readonly reorder: {
     /** The name of the handle that moves an item («Move Inbox»). */
@@ -563,6 +602,48 @@ export interface Words {
     readonly toolInput: string
     readonly toolOutput: string
   }
+  /** What `ResponseStream` says by itself: streaming states, steer/queued chips, bends, footer actions and live announcements. */
+  readonly responseStream: {
+    /** Accessible name of the streamed answer article («Atlas answer»). */
+    readonly answerOf: (agent: string) => string
+    /** Quiet state label beside the agent name while streaming. */
+    readonly writing: string
+    /** Quiet placeholder shown before the first word arrives while streaming. */
+    readonly waiting: string
+    /** Divider label shown under partial text when stopped. */
+    readonly stopped: string
+    /** Badge label shown in the failed footer. */
+    readonly failed: string
+    /** Footer action buttons across streaming, stopped, failed and done states. */
+    readonly stop: string
+    readonly continue: string
+    readonly dismiss: string
+    readonly retry: string
+    readonly copy: string
+    readonly regenerate: string
+    /** Accessible label of the steer/queued chips list above the header. */
+    readonly chipsLabel: string
+    /** Chip kind badges: steer bends the current answer, next is the first queued turn, queued are later turns. */
+    readonly steerBadge: string
+    readonly nextBadge: string
+    readonly queuedBadge: string
+    /** Remove button label on a steer/queued chip («Remove “Keep it shorter”»). */
+    readonly removeChip: (text: string) => string
+    /** Fold/unfold button when more than three chips are present («+ 2 more»). */
+    readonly moreChips: (count: number) => string
+    readonly fewerChips: string
+    /** Visible label inside a bend divider («Steered · Keep it shorter»). */
+    readonly steered: (text?: string) => string
+    /** Accessible separator label for a bend divider («Changed course: Keep it shorter»). */
+    readonly bendLabel: (text?: string) => string
+    /** Token count formatting in the done footer («182 tokens»). */
+    readonly tokens: (count: number) => string
+    /** Single status announcements for screen readers. */
+    readonly announceWriting: string
+    readonly announceStopped: string
+    readonly announceFailed: (error?: string) => string
+    readonly announceDone: string
+  }
   /** What a `PermissionRequest` says by itself. */
   readonly permission: {
     /** The two answers, and the button that takes an answer back. */
@@ -609,7 +690,7 @@ export interface Words {
     readonly field: string
     readonly placeholder: string
   }
-  /** What `AudioPlayer` says by itself. */
+  /** What `AudioPlayer` and `TurntablePlayer` say by itself. */
   readonly audio: {
     /** The one button of the player, in its two states. */
     readonly play: string
@@ -619,6 +700,17 @@ export interface Words {
     readonly timeOf: (now: string, total: string) => string
     /** The name of the button that changes the speed, from the speed it shows («Speed 1.5×»). */
     readonly speed: (rate: number) => string
+    /** Fallback accessible name for an audio player region when no title or label is given. */
+    readonly player?: string | undefined
+    /** Eyebrow status shown beside the level meter in `TurntablePlayer`. */
+    readonly nowPlaying?: string | undefined
+    /** Transport buttons in `TurntablePlayer`. */
+    readonly previous?: string | undefined
+    readonly next?: string | undefined
+    /** Hint shown on the scrubbable vinyl platter of `TurntablePlayer`. */
+    readonly spinToScrub?: string | undefined
+    /** Platter speed readout in `TurntablePlayer` («33⅓ rpm»). */
+    readonly rpm?: ((value: string) => string) | undefined
   }
   /** What `Dictation` and `useDictation` say by themselves. */
   readonly dictation: {
@@ -636,6 +728,31 @@ export interface Words {
     readonly denied: string
     readonly noMicrophone: string
     readonly failed: string
+  }
+  /** What `VoiceRecorder` and `useVoiceRecorder` say by themselves. */
+  readonly voiceRecorder: {
+    /** Default accessible name of the recorder group. */
+    readonly label: string
+    /** Main stationary control labels across idle, recording, paused review and playing review. */
+    readonly start: string
+    readonly stop: string
+    readonly play: string
+    readonly pause: string
+    /** Idle prompt on fine pointers («Click to speak») and coarse touch pointers («Tap to speak»). */
+    readonly idle: string
+    readonly idleTouch: string
+    /** Active recording caption («Listening…»). */
+    readonly listening: string
+    /** Review caption («Ready to send»). */
+    readonly ready: string
+    /** Review action buttons. */
+    readonly send: string
+    readonly discard: string
+    /** Screen-reader live status announcements. */
+    readonly recordingAnnouncement: string
+    readonly readyAnnouncement: string
+    /** Error when the browser lacks `MediaRecorder` support. */
+    readonly unsupported: string
   }
   /** What `Transcript` says by itself. */
   readonly transcript: {
@@ -1074,10 +1191,25 @@ export const DEFAULT_WORDS: Words = {
   palette: {
     placeholder: 'Type a command',
     empty: 'No command found',
+    emptyFor: (query) => `No results for “${query}”`,
     command: 'Commands',
     keys: 'Keys',
     checked: 'Checked',
     unchecked: 'Unchecked',
+    recent: 'Recent',
+    searchIn: (label) => `Search ${label.toLowerCase()}…`,
+    backFrom: (label) => `Back from ${label}`,
+    allCommands: 'All commands',
+    opensPage: 'opens a page',
+    pageOptions: (label, count) => `${label}, ${plural(count, 'option', 'options')}`,
+    running: 'Running…',
+    runningLabel: (label) => `Running ${label}`,
+    doneLabel: (label) => `${label}, done`,
+    failedLabel: (label) => `${label} failed`,
+    navigate: 'Navigate',
+    run: 'Run',
+    open: 'Open',
+    back: 'Back',
   },
   scheme: {
     group: 'Look',
@@ -1276,7 +1408,24 @@ export const DEFAULT_WORDS: Words = {
     backgrounds: { gray: 'gray', sand: 'sand', sage: 'sage', slate: 'slate', clay: 'clay', mist: 'mist' },
     describe: ({ face, hair, mouth, glasses, background }) => `${face}, ${hair}${glasses ? ', glasses' : ''}, ${mouth}, on ${background}`,
   },
-  widgetGrid: { arrange: 'Arrange', done: 'Done', size: (title) => `Size of ${title}`, small: 'Small', medium: 'Medium', large: 'Large' },
+  widgetGrid: {
+    arrange: 'Arrange',
+    done: 'Done',
+    size: (title) => `Size of ${title}`,
+    small: 'Small',
+    medium: 'Medium',
+    large: 'Large',
+    move: (title, size) => `Move ${title} (${size.toLowerCase()})`,
+    resize: (title, span, columns) => `Resize ${title}, ${span} of ${columns} columns`,
+    instructions: 'Press Space to pick up. Use the arrow keys to move, Space to drop and Escape to cancel. With a pointer, press and hold a widget, then drag it.',
+    liftedPointer: (title, position, total) => `${title} lifted, position ${position} of ${total}.`,
+    liftedKeyboard: (title, position, total) => `${title} lifted, position ${position} of ${total}. Arrow keys move it, Space drops it, Escape cancels.`,
+    moved: (title, position, total) => `${title} moved to position ${position} of ${total}.`,
+    atPosition: (title, position, total) => `${title} is at position ${position} of ${total}.`,
+    dropped: (title, position, total) => `${title} dropped at position ${position} of ${total}.`,
+    cancelled: (title, position, total) => `Move cancelled. ${title} returned to position ${position} of ${total}.`,
+    resized: (title, span, columns, size) => `${title} resized to ${span} of ${columns} columns, ${size.toLowerCase()}.`,
+  },
   reorder: {
     handle: (item) => `Move ${item}`,
     role: 'handle to move',
@@ -1327,6 +1476,33 @@ export const DEFAULT_WORDS: Words = {
     toolInput: 'Input',
     toolOutput: 'Output',
   },
+  responseStream: {
+    answerOf: (agent) => `${agent} answer`,
+    writing: 'Writing',
+    waiting: 'Writing…',
+    stopped: 'Stopped',
+    failed: 'Failed',
+    stop: 'Stop',
+    continue: 'Continue',
+    dismiss: 'Dismiss',
+    retry: 'Retry',
+    copy: 'Copy answer',
+    regenerate: 'Regenerate answer',
+    chipsLabel: 'Sent while it writes',
+    steerBadge: 'Steer',
+    nextBadge: 'Next',
+    queuedBadge: 'Queued',
+    removeChip: (text) => `Remove “${text}”`,
+    moreChips: (count) => `+ ${count} more`,
+    fewerChips: 'Show fewer',
+    steered: (text) => (text ? `Steered · ${text}` : 'Steered'),
+    bendLabel: (text) => (text ? `Changed course: ${text}` : 'Changed course'),
+    tokens: (count) => plural(count, 'token', 'tokens'),
+    announceWriting: 'Writing an answer',
+    announceStopped: 'Answer stopped',
+    announceFailed: (error) => (error ? `Answer failed – ${error}` : 'Answer failed'),
+    announceDone: 'Answer finished',
+  },
   permission: {
     allow: 'Allow',
     deny: 'Deny',
@@ -1366,6 +1542,12 @@ export const DEFAULT_WORDS: Words = {
     position: 'Position',
     timeOf: (now, total) => `${now} of ${total}`,
     speed: (rate) => `Speed ${rate}×`,
+    player: 'Audio player',
+    nowPlaying: 'Now playing',
+    previous: 'Previous track',
+    next: 'Next track',
+    spinToScrub: 'Spin to scrub',
+    rpm: (value) => `${value} rpm`,
   },
   dictation: {
     label: 'Dictation',
@@ -1377,6 +1559,22 @@ export const DEFAULT_WORDS: Words = {
     denied: 'The microphone is not allowed',
     noMicrophone: 'No microphone was found',
     failed: 'The microphone stopped',
+  },
+  voiceRecorder: {
+    label: 'Voice recorder',
+    start: 'Start recording',
+    stop: 'Stop recording',
+    play: 'Play recording',
+    pause: 'Pause playback',
+    idle: 'Click to speak',
+    idleTouch: 'Tap to speak',
+    listening: 'Listening…',
+    ready: 'Ready to send',
+    send: 'Send',
+    discard: 'Discard',
+    recordingAnnouncement: 'Recording',
+    readyAnnouncement: 'Recording ready to send',
+    unsupported: 'Audio recording is not supported in this browser',
   },
   transcript: {
     jump: (time, speaker) => (speaker === undefined ? `Go to ${time}` : `Go to ${time}, ${speaker}`),

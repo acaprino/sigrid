@@ -1,10 +1,9 @@
 // Tabler Icons 3.55.0 outline glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).
 // Source: `@tabler/icons` 3.55.0 (MIT licence; see THIRD_PARTY.md and docs/component-provenance.md).
-// Imported only through `@acaprino/sigrid/icons-tabler` so apps staying on `NEOTOKYO_ICONS` pay zero bundle cost.
+// Imported only through `@acaprino/sigrid/icons-tabler` so apps staying on `DREAMDIVER_ICONS` pay zero bundle cost.
 import { svgGlyph, type Glyph, type GlyphNode } from '../glyph'
 import type { ChromeGlyphName, IconPack } from '../icon-pack'
 import type { IconName } from '../../icons'
-import { NEOTOKYO_ICONS } from '../NeoTokyoIcons'
 
 const AdjustmentsHorizontal = svgGlyph('TablerAdjustmentsHorizontal', [["path","M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"],["path","M4 6l8 0"],["path","M16 6l4 0"],["path","M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"],["path","M4 12l2 0"],["path","M10 12l10 0"],["path","M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"],["path","M4 18l11 0"],["path","M19 18l1 0"]])
 const AlertTriangle = svgGlyph('TablerAlertTriangle', [["path","M12 9v4"],["path","M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0"],["path","M12 16h.01"]])
@@ -247,8 +246,28 @@ const Tool = svgGlyph('TablerTool', [["path","M7 10h3v-3l-3.5 -3.5a6 6 0 0 1 8 8
 const Brush = svgGlyph('TablerBrush', [["path","M3 21v-4a4 4 0 1 1 4 4h-4"],["path","M21 3a16 16 0 0 0 -12.8 10.2"],["path","M21 3a16 16 0 0 1 -10.2 12.8"],["path","M10.6 9a9 9 0 0 1 4.4 4.4"]])
 const Shirt = svgGlyph('TablerShirt', [["path","M15 4l6 2v5h-3v8a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1v-8h-3v-5l6 -2a3 3 0 0 0 6 0"]])
 const Scissors = svgGlyph('TablerScissors', [["path","M3 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"],["path","M3 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"],["path","M8.6 8.6l10.4 10.4"],["path","M8.6 15.4l10.4 -10.4"]])
+const Bread = svgGlyph('TablerBread', [["path","M18 4a3 3 0 0 1 2 5.235v8.765a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-8.764a3 3 0 0 1 1.824 -5.231h12.176v-.005"]])
+const Wheat = svgGlyph('TablerWheat', [["path","M12.014 21.514v-3.75"],["path","M5.93 9.504l-.43 1.604c-.712 2.659 .866 5.391 3.524 6.105c.997 .268 1.993 .535 2.99 .801v-3.44c-.164 -2.105 -1.637 -3.879 -3.676 -4.426l-2.408 -.644"],["path","M13.744 11.164c.454 -.454 .815 -.994 1.061 -1.587c.246 -.594 .372 -1.23 .372 -1.873c0 -.643 -.126 -1.279 -.372 -1.872c-.246 -.594 -.606 -1.133 -1.061 -1.588l-1.73 -1.73l-1.73 1.73c-.454 .454 -.815 .994 -1.06 1.588c-.246 .594 -.372 1.23 -.373 1.872c0 .643 .127 1.279 .373 1.873c.246 .594 .606 1.133 1.06 1.587"],["path","M18.099 9.504l.43 1.604c.712 2.659 -.866 5.391 -3.525 6.105c-.997 .268 -1.994 .535 -2.99 .801v-3.44c.164 -2.105 1.637 -3.879 3.677 -4.426l2.408 -.644"]])
+const Cheese = svgGlyph('TablerCheese', [["path","M4.519 20.008l16.481 -.008v-3.5a2 2 0 1 1 0 -4v-3.5h-16.722"],["path","M21 9l-9.385 -4.992c-2.512 .12 -4.758 1.42 -6.327 3.425c-1.423 1.82 -2.288 4.221 -2.288 6.854c0 2.117 .56 4.085 1.519 5.721"],["path","M15 13v.01"],["path","M8 13v.01"],["path","M11 16v.01"]])
+const Egg = svgGlyph('TablerEgg', [["path","M19 14.083c0 4.154 -2.966 6.74 -7 6.917c-4.2 0 -7 -2.763 -7 -6.917c0 -5.538 3.5 -11.09 7 -11.083c3.5 .007 7 5.545 7 11.083"]])
+const Dna = svgGlyph('TablerDna', [["path","M14.828 14.828a4 4 0 1 0 -5.656 -5.656a4 4 0 0 0 5.656 5.656"],["path","M9.172 20.485a4 4 0 1 0 -5.657 -5.657"],["path","M14.828 3.515a4 4 0 0 0 5.657 5.657"]])
+const Flask = svgGlyph('TablerFlask', [["path","M9 3l6 0"],["path","M10 9l4 0"],["path","M10 3v6l-4 11a.7 .7 0 0 0 .5 1h11a.7 .7 0 0 0 .5 -1l-4 -11v-6"]])
+const Run = svgGlyph('TablerRun', [["path","M11.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"],["path","M4 17l5 1l.75 -1.5"],["path","M15 21v-4l-4 -3l1 -6"],["path","M7 12v-3l5 -1l3 3l3 1"]])
+const GenderMale = svgGlyph('TablerGenderMale', [["path","M5 14a5 5 0 1 0 10 0a5 5 0 1 0 -10 0"],["path","M19 5l-5.4 5.4"],["path","M19 5h-5"],["path","M19 5v5"]])
+const GenderFemale = svgGlyph('TablerGenderFemale', [["path","M7 9a5 5 0 1 0 10 0a5 5 0 1 0 -10 0"],["path","M12 14v7"],["path","M9 18h6"]])
+const GenderGenderqueer = svgGlyph('TablerGenderGenderqueer', [["path","M12 11a5 5 0 1 1 0 10a5 5 0 0 1 0 -10"],["path","M12 11v-8"],["path","M14.5 4.5l-5 3"],["path","M9.5 4.5l5 3"]])
+const Keyboard = svgGlyph('TablerKeyboard', [["path","M2 8a2 2 0 0 1 2 -2h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2l0 -8"],["path","M6 10l0 .01"],["path","M10 10l0 .01"],["path","M14 10l0 .01"],["path","M18 10l0 .01"],["path","M6 14l0 .01"],["path","M18 14l0 .01"],["path","M10 14l4 .01"]])
+const Barcode = svgGlyph('TablerBarcode', [["path","M4 7v-1a2 2 0 0 1 2 -2h2"],["path","M4 17v1a2 2 0 0 0 2 2h2"],["path","M16 4h2a2 2 0 0 1 2 2v1"],["path","M16 20h2a2 2 0 0 0 2 -2v-1"],["path","M14 9v6"],["path","M17 9v6"],["path","M11 9h-1v6h1v-6"],["path","M7 9v6"]])
+const SortDescending = svgGlyph('TablerSortDescending', [["path","M4 6l9 0"],["path","M4 12l7 0"],["path","M4 18l7 0"],["path","M15 15l3 3l3 -3"],["path","M18 6l0 12"]])
+const Temperature = svgGlyph('TablerTemperature', [["path","M10 13.5a4 4 0 1 0 4 0v-8.5a2 2 0 0 0 -4 0v8.5"],["path","M10 9l4 0"]])
+const Ban = svgGlyph('TablerBan', [["path","M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"],["path","M5.7 5.7l12.6 12.6"]])
+const Volume = svgGlyph('TablerVolume', [["path","M15 8a5 5 0 0 1 0 8"],["path","M17.7 5a9 9 0 0 1 0 14"],["path","M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5"]])
+const Volume3 = svgGlyph('TablerVolume3', [["path","M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5"],["path","M16 10l4 4m0 -4l-4 4"]])
+const ChartCandle = svgGlyph('TablerChartCandle', [["path","M4 7a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -3"],["path","M6 4l0 2"],["path","M6 11l0 9"],["path","M10 15a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -3"],["path","M12 4l0 10"],["path","M12 19l0 1"],["path","M16 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -4"],["path","M18 4l0 1"],["path","M18 11l0 9"]])
+const Cpu = svgGlyph('TablerCpu', [["path","M5 6a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -12"],["path","M9 9h6v6h-6l0 -6"],["path","M3 10h2"],["path","M3 14h2"],["path","M10 3v2"],["path","M14 3v2"],["path","M21 10h-2"],["path","M21 14h-2"],["path","M14 21v-2"],["path","M10 21v-2"]])
+const QueuePopIn = svgGlyph('TablerQueuePopIn', [["path","M8 6h-3a2 2 0 0 0 -2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2 -2v-3.357"],["path","M13 5a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2v-4"],["path","M13.5 10.5l-5.5 5.5"],["path","M8 11v5h5"]])
+const Blocks = svgGlyph('TablerBlocks', [["path","M14 4a1 1 0 0 1 1 -1h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1l0 -5"],["path","M3 14h12a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h3a2 2 0 0 1 2 2v12"]])
 const ICONS: Readonly<Record<IconName, Glyph>> = {
-  ...NEOTOKYO_ICONS.icons,
   all: List,
   tag: Tag,
   labels: Tags,
@@ -488,6 +507,28 @@ const ICONS: Readonly<Record<IconName, Glyph>> = {
   paintbrush: Brush,
   shirt: Shirt,
   scissors: Scissors,
+  bread: Bread,
+  grains: Wheat,
+  cheese: Cheese,
+  egg: Egg,
+  energy: Bolt,
+  dna: Dna,
+  science: Flask,
+  run: Run,
+  male: GenderMale,
+  female: GenderFemale,
+  nonbinary: GenderGenderqueer,
+  keyboard: Keyboard,
+  barcode: Barcode,
+  sort: SortDescending,
+  temperature: Temperature,
+  ban: Ban,
+  volume: Volume,
+  mute: Volume3,
+  candlestick: ChartCandle,
+  cpu: Cpu,
+  queue: QueuePopIn,
+  feature: Blocks,
 }
 
 const CHROME: Readonly<Record<ChromeGlyphName, Glyph>> = {

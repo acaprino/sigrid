@@ -1,10 +1,12 @@
 // Semantic icon layer (R6). A component asks `Icon` for a meaning such as `settings` or `delete`, and `IconProvider`
-// chooses which official 24px icon pack draws it (`NEOTOKYO_ICONS` by default, or an optional pack such as
-// `DREAMDIVER_ICONS` from `@acaprino/sigrid/icons-dreamdiver` or `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`). A new meaning
-// is added to `ICON_NAMES` and drawn in Sigrid's original packs. The built-in drawing covers missing upstream meanings.
-// The toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware chrome glyphs
-// (`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch with the active pack.
-import { NEOTOKYO_ICONS } from './internal/NeoTokyoIcons'
+// chooses which official 24px icon pack draws it (`DREAMDIVER_ICONS` by default, or an optional pack such as
+// `NEOTOKYO_ICONS` from `@acaprino/sigrid/icons-neotokyo` or `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`).
+// Axiom (no cross-pack fallback): when an app chooses pack X, every icon MUST come from pack X itself — never
+// falling back to `DREAMDIVER_ICONS` or another pack. A new meaning added to `ICON_NAMES` is drawn in Sigrid's
+// three original packs and mapped in every upstream pack using its exact match or the semantically/graphically closest
+// glyph from that same pack. The toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware
+// chrome glyphs (`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch together.
+import { DREAMDIVER_ICONS } from './internal/DreamdiverIcons'
 import { useActiveIconPack, type IconPack } from './internal/icon-pack'
 import { cn } from './lib/utils'
 
@@ -50,6 +52,11 @@ import { cn } from './lib/utils'
  * `pizza`, `wine`, `beer`, `cake`, `carrot`), nature and animals (`sprout`, `leaf`, `pineTree`, `snowflake`, `flame`,
  * `droplet`, `bird`, `fish`), leisure and tools (`music`, `gamepad`, `penTool`, `headphones`, `guitar`, `tv`,
  * `partyPopper`, `puzzle`, `hammer`, `wrench`, `paintbrush`, `shirt`, `scissors`).
+ * And for audio state, market data and system workflows: `volume` (active audio, a speaker with waves) and `mute`
+ * (muted audio, the same speaker with an X), `candlestick` (a candlestick price chart with wicks on an axis; a single
+ * value's line is `trend`), `cpu` (a processor, compute process or agent), `queue` (items or messages waiting in line
+ * with direction; a numbered text list is `listOrdered`), and `feature` (a product capability or modular block; the
+ * parts a system is made of is `structure`).
  */
 export const ICON_NAMES = [
   'all',
@@ -307,6 +314,12 @@ export const ICON_NAMES = [
   'sort',
   'temperature',
   'ban',
+  'volume',
+  'mute',
+  'candlestick',
+  'cpu',
+  'queue',
+  'feature',
 ] as const
 export type IconName = (typeof ICON_NAMES)[number]
 
@@ -315,21 +328,21 @@ export function isIconName(value: unknown): value is IconName {
   return typeof value === 'string' && (ICON_NAMES as readonly string[]).includes(value)
 }
 
-export { NEOTOKYO_ICONS }
+export { DREAMDIVER_ICONS }
 
-/** The active icon pack (`NEOTOKYO_ICONS` by default, or the pack given to the enclosing `IconProvider`). */
+/** The active icon pack (`DREAMDIVER_ICONS` by default, or the pack given to the enclosing `IconProvider`). */
 export function useIconPack(): IconPack {
-  return useActiveIconPack() ?? NEOTOKYO_ICONS
+  return useActiveIconPack() ?? DREAMDIVER_ICONS
 }
 
 /**
- * An icon by its meaning, drawn from the active icon pack (`NEOTOKYO_ICONS` by default, or the pack passed to
+ * An icon by its meaning, drawn from the active icon pack (`DREAMDIVER_ICONS` by default, or the pack passed to
  * `IconProvider`). Decorative: the label next to it names the thing, so it is hidden from screen readers. A name
  * the catalogue does not define (from data) is an empty slot of the same size, so the row keeps its alignment (R6).
  */
 export function Icon({ name, className }: { name: IconName | (string & {}); className?: string | undefined }) {
   const pack = useIconPack()
-  const Glyph = isIconName(name) ? (pack.icons[name] ?? NEOTOKYO_ICONS.icons[name]) : undefined
+  const Glyph = isIconName(name) ? pack.icons[name] : undefined
   return (
     <span aria-hidden="true" data-icon={name} className="inline-flex shrink-0">
       {Glyph ? <Glyph className={cn('size-4', className)} /> : <span data-icon-empty="" className={cn('size-4', className)} />}

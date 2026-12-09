@@ -81,23 +81,59 @@ test('a keyboard drag can be cancelled and retried without losing focus', async 
 
   await page.goto('/?view=assemblies#widget-grid')
   const widgets = page.getByRole('list', { name: 'Workspace overview' })
-  await page.getByRole('button', { name: 'Arrange', exact: true }).click()
-  await page.getByRole('combobox', { name: 'Size of Today' }).click()
-  await page.getByRole('option', { name: 'Large' }).click()
-  await expect(widgets.getByText('Design handoff')).toBeVisible()
-  await page.setViewportSize({ width: 390, height: 844 })
-  const today = widgets.getByRole('button', { name: 'Move Today' })
-  await today.press('Space')
-  await expect(today).toHaveAttribute('aria-pressed', 'true')
-  await page.keyboard.press('ArrowDown')
-  await expect(page.getByText('Today at 2 of 6', { exact: true })).toBeAttached()
+
+  // Direct keyboard resize across 2..6 columns without an Arrange mode toggle.
+  const revenueResize = widgets.getByRole('button', { name: 'Resize Revenue, 2 of 6 columns' })
+  await revenueResize.focus()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
+  await expect(widgets.getByRole('button', { name: 'Resize Revenue, 5 of 6 columns' })).toBeVisible()
+  await expect(widgets.getByText('Expansion')).toBeVisible()
+
+  // Pointer drag on corner resize handle shows cutting-mat slot dots and updates span live.
+  const storageResize = widgets.getByRole('button', { name: 'Resize Storage, 2 of 6 columns' })
+  await storageResize.scrollIntoViewIfNeeded()
+  const storageBox = (await storageResize.boundingBox())!
+  await page.mouse.move(storageBox.x + storageBox.width / 2, storageBox.y + storageBox.height / 2)
+  await page.mouse.down()
+  await expect(page.locator('[data-slot="widget-slots"]')).toBeVisible()
+  await page.mouse.move(storageBox.x + storageBox.width / 2 + 180, storageBox.y + storageBox.height / 2, { steps: 4 })
+  await page.mouse.up()
+  await expect(page.locator('[data-slot="widget-slots"]')).toHaveCount(0)
+
+  // Keyboard lift, move, Escape cancel, then commit while preserving grip focus.
+  const revenueGrip = widgets.getByRole('button', { name: 'Move Revenue (large)' })
+  await revenueGrip.focus()
+  await revenueGrip.press('Space')
+  await expect(revenueGrip).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('[data-slot="widget-slots"]')).toBeVisible()
+  await page.keyboard.press('ArrowRight')
+  await expect(revenueGrip).toBeFocused()
+  await expect(widgets.getByRole('heading').first()).toHaveText('Active users')
+  await page.keyboard.press('Escape')
+  await expect(revenueGrip).toHaveAttribute('aria-pressed', 'false')
+  await expect(widgets.getByRole('heading').first()).toHaveText('Revenue')
+  await expect(revenueGrip).toBeFocused()
+
+  await revenueGrip.press('Space')
+  await page.keyboard.press('ArrowRight')
   await page.keyboard.press('Space')
-  await expect(widgets.getByRole('heading').first()).toHaveText('In progress')
-  await page.getByRole('button', { name: 'Done', exact: true }).click()
-  await expect(today).toHaveCount(0)
+  await expect(revenueGrip).toHaveAttribute('aria-pressed', 'false')
+  await expect(widgets.getByRole('heading').first()).toHaveText('Active users')
+
+  // Interactive controls inside widget bodies remain usable without lifting the tile.
+  const taskCheck = widgets.getByRole('checkbox', { name: 'Book design review' })
+  await expect(taskCheck).not.toBeChecked()
+  await widgets.getByText('Book design review').click()
+  await expect(taskCheck).toBeChecked()
+
+  // Narrow viewport switches to 2-column grid and persists order + spans across reload.
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(widgets.getByRole('button', { name: /Resize Revenue, 2 of 2 columns/ })).toBeVisible()
   await page.reload()
-  await expect(widgets.getByRole('heading').first()).toHaveText('In progress')
-  await expect(widgets.getByText('Design handoff')).toBeVisible()
+  await expect(widgets.getByRole('heading').first()).toHaveText('Active users')
+  await expect(widgets.getByRole('button', { name: /Resize Revenue, 2 of 2 columns/ })).toBeVisible()
 })
 
 test('a table keeps the widths a person sets, hides the columns unticked and pins its first column', async ({ page }) => {
@@ -245,4 +281,130 @@ test('LinesComposer keeps its commands inside its border in narrow gallery cards
   await page.setViewportSize({ width: 390, height: 900 })
   await expect(detail.locator('[data-slot="kbd"]').first()).toBeHidden()
   await expect.poll(() => fits(detail)).toEqual({ overflow: [], scrollOverflow: 0 })
+})
+
+test('VoiceRecorder adapts cleanly between stacked desktop and compact 390px mobile layouts with focus restore', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 840 })
+  await page.goto('/?view=assemblies#voice')
+
+  const recorder = page.getByRole('group', { name: 'Quick voice note' })
+  await expect(recorder).toBeVisible()
+  await expect(recorder).toHaveAttribute('data-layout', 'stacked')
+  await expect(recorder).toHaveAttribute('data-mode', 'idle')
+
+  // Record -> Stop -> Review -> Discard restores focus to Start recording.
+  await recorder.getByRole('button', { name: 'Start recording' }).click()
+  await expect(recorder).toHaveAttribute('data-mode', 'recording')
+  await recorder.getByRole('button', { name: 'Stop recording' }).click()
+  await expect(recorder).toHaveAttribute('data-mode', 'review')
+  await expect(recorder.getByRole('slider', { name: 'Position' })).toBeVisible()
+  await recorder.getByRole('button', { name: 'Discard' }).click()
+  await expect(recorder).toHaveAttribute('data-mode', 'idle')
+  await expect(recorder.getByRole('button', { name: 'Start recording' })).toBeFocused()
+
+  // Narrow mobile viewport (390px) switches automatically to the compact thumb-first layout with full-width actions.
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(recorder).toHaveAttribute('data-layout', 'compact')
+  await recorder.getByRole('button', { name: 'Start recording' }).click()
+  await recorder.getByRole('button', { name: 'Stop recording' }).click()
+  await expect(recorder).toHaveAttribute('data-mode', 'review')
+
+  const metrics = await recorder.evaluate((node) => {
+    const box = node.getBoundingClientRect()
+    const discard = node.querySelector('[data-action="discard"]')?.getBoundingClientRect()
+    const send = node.querySelector('[data-action="send"]')?.getBoundingClientRect()
+    const wave = node.querySelector('[data-slot="voice-recorder-wave"]')?.getBoundingClientRect()
+    return {
+      overflow: node.scrollWidth - node.clientWidth,
+      fitsViewport: box.right <= window.innerWidth + 1,
+      sameRow: Boolean(discard && send && Math.abs(discard.top - send.top) <= 1),
+      equalWidth: Boolean(discard && send && Math.abs(discard.width - send.width) <= 2),
+      wideWave: Boolean(wave && wave.width >= 200),
+      nonOverlapping: Boolean(discard && send && discard.right <= send.left + 1),
+    }
+  })
+  expect(metrics).toEqual({
+    overflow: 0,
+    fitsViewport: true,
+    sameRow: true,
+    equalWidth: true,
+    wideWave: true,
+    nonOverlapping: true,
+  })
+})
+
+test('TurntablePlayer switches to the compact console deck on narrow/mobile viewports without overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 840 })
+  await page.goto('/?view=assemblies#voice')
+
+  const player = page.locator('[data-slot="turntable-player"]').first()
+  await expect(player).toBeVisible()
+
+  const measure = () =>
+    player.evaluate((node) => {
+      const box = node.getBoundingClientRect()
+      const header = node.querySelector('[data-slot="turntable-player-header"]')?.getBoundingClientRect()
+      const rpm = node.querySelector('[data-slot="turntable-player-rpm"]')?.getBoundingClientRect()
+      const platter = node.querySelector('[data-slot="turntable-player-platter"]')?.getBoundingClientRect()
+      const controls = node.querySelector('[data-slot="turntable-player-controls"]')?.getBoundingClientRect()
+      const scrubber = node.querySelector('[data-slot="turntable-player-scrubber"]')?.getBoundingClientRect()
+      return {
+        height: Math.round(box.height),
+        platterSize: Math.round(platter?.width ?? 0),
+        overflow: node.scrollWidth - node.clientWidth,
+        fitsViewport: box.right <= window.innerWidth + 1,
+        headerWithRpm: Boolean(header && rpm && Math.abs(header.top - rpm.top) <= 6),
+        controlsAboveScrubber: Boolean(controls && scrubber && controls.bottom <= scrubber.top + 4),
+        controlsRightAligned: Boolean(controls && scrubber && Math.abs(controls.right - scrubber.right) <= 4),
+        controlsBelowScrubber: Boolean(controls && scrubber && controls.top >= scrubber.bottom - 2),
+      }
+    })
+
+  // Wide desktop keeps the spacious 128px vinyl card with controls centred below the scrubber.
+  const wide = await measure()
+  expect(wide.overflow).toBe(0)
+  expect(wide.platterSize).toBe(128)
+  expect(wide.controlsBelowScrubber).toBe(true)
+
+  // Mobile 390px and minimum 320px switch to Deck a Console: header+RPM on one row, right-aligned controls beside the platter, scrubber at foot.
+  for (const [width, expectedPlatter] of [
+    [390, 88],
+    [320, 80],
+  ] as const) {
+    await page.setViewportSize({ width, height: 844 })
+    const narrow = await measure()
+    expect(narrow.overflow).toBe(0)
+    expect(narrow.fitsViewport).toBe(true)
+    expect(narrow.platterSize).toBe(expectedPlatter)
+    expect(narrow.height).toBeLessThan(200)
+    expect(narrow.headerWithRpm).toBe(true)
+    expect(narrow.controlsAboveScrubber).toBe(true)
+    expect(narrow.controlsRightAligned).toBe(true)
+  }
+
+  // ResponseStream live lifecycle: Stop -> Continue -> Dismiss -> Replay, plus narrow 390px container collapse without overflow.
+  await page.setViewportSize({ width: 1280, height: 840 })
+  await page.goto('/?view=components#response-stream')
+  const stream = page.locator('[data-sample="response-stream-live"] [data-slot="response-stream"]')
+  await expect(stream).toBeVisible()
+  await expect(stream).toHaveAttribute('data-status', 'streaming')
+  await stream.getByRole('button', { name: /Stop/ }).click()
+  await expect(stream).toHaveAttribute('data-status', 'stopped')
+  await expect(stream.getByRole('button', { name: 'Continue' })).toBeFocused()
+  await stream.getByRole('button', { name: 'Continue' }).click()
+  await expect(stream).toHaveAttribute('data-status', 'streaming')
+  await page.keyboard.press('Escape')
+  await expect(stream).toHaveAttribute('data-status', 'stopped')
+  await stream.getByRole('button', { name: 'Dismiss' }).click()
+  await expect(page.getByText('Answer dismissed.')).toBeVisible()
+  await page.getByRole('button', { name: 'Start again' }).click()
+  await expect(stream).toHaveAttribute('data-status', 'streaming')
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  const streamMetrics = await stream.evaluate((node) => ({
+    overflow: node.scrollWidth - node.clientWidth,
+    fitsViewport: node.getBoundingClientRect().right <= window.innerWidth + 1,
+    bodyIndent: parseFloat(getComputedStyle(node.querySelector('[data-slot="response-stream-body"]')!).paddingInlineStart),
+  }))
+  expect(streamMetrics).toEqual({ overflow: 0, fitsViewport: true, bodyIndent: 0 })
 })

@@ -1,5 +1,5 @@
-// Multi-icon pack & theme-area contract: `NEOTOKYO_ICONS` (Neo-Tokyo) is the built-in default; three other Sigrid
-// originals (Dreamdiver, Section 9, Xiox) and five shadcn-aligned sets (Lucide, Tabler, Phosphor, Hugeicons, Remix Icon)
+// Multi-icon pack & theme-area contract: `DREAMDIVER_ICONS` (Dreamdiver) is the built-in default; two other Sigrid
+// originals (Neo-Tokyo, Xiox) and five shadcn-aligned sets (Lucide, Tabler, Phosphor, Hugeicons, Remix Icon)
 // are optional packs selected at the app root via `IconProvider`. Every pack maps all semantic `IconName`s and
 // 18 internal chrome glyphs, preserves `data-glyph` touch/stroke markers and `Button` optical padding (`isGlyph`), and
 // shares the 11-area theme taxonomy and bilingual semantic search (`bin/icon-search.mjs`, `bin/sigrid-catalog.mjs`).
@@ -7,14 +7,13 @@ import { spawnSync } from 'node:child_process'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { createIconIndex, searchIcons } from '../bin/icon-search.mjs'
-import { CHROME_GLYPH_NAMES, IconProvider, NEOTOKYO_ICONS, kindIcon, useIconPack, type IconPack } from '../src/index'
-import { DREAMDIVER_ICONS } from '../src/icons-dreamdiver'
+import { CHROME_GLYPH_NAMES, DREAMDIVER_ICONS, IconProvider, kindIcon, useIconPack, type IconPack } from '../src/index'
+import { DREAMDIVER_ICONS as DREAMDIVER_SUBPATH } from '../src/icons-dreamdiver'
 import { HUGEICONS } from '../src/icons-hugeicons'
 import { LUCIDE_ICONS } from '../src/icons-lucide'
-import { NEOTOKYO_ICONS as NEOTOKYO_SUBPATH } from '../src/icons-neotokyo'
+import { NEOTOKYO_ICONS } from '../src/icons-neotokyo'
 import { PHOSPHOR_ICONS } from '../src/icons-phosphor'
 import { REMIX_ICONS } from '../src/icons-remix'
-import { SECTION9_ICONS } from '../src/icons-section9'
 import { TABLER_ICONS } from '../src/icons-tabler'
 import { XIOX_ICONS } from '../src/icons-xiox'
 import { isGlyph } from '../src/internal/glyph'
@@ -26,9 +25,8 @@ import { SearchField } from '../src/components'
 import { root, settle } from './helpers'
 
 const ALL_PACKS: readonly { pack: IconPack; glyphAttr: string; sharp?: boolean; capAttr?: string }[] = [
-  { pack: NEOTOKYO_ICONS, glyphAttr: 'data-glyph=""' },
   { pack: DREAMDIVER_ICONS, glyphAttr: 'data-glyph=""', capAttr: 'data-glyph-cap="butt"' },
-  { pack: SECTION9_ICONS, glyphAttr: 'data-glyph=""', sharp: true },
+  { pack: NEOTOKYO_ICONS, glyphAttr: 'data-glyph=""', sharp: true },
   { pack: XIOX_ICONS, glyphAttr: 'data-glyph="fill"' },
   { pack: LUCIDE_ICONS, glyphAttr: 'data-glyph=""' },
   { pack: TABLER_ICONS, glyphAttr: 'data-glyph=""' },
@@ -48,20 +46,26 @@ function FileKindSample() {
 }
 
 describe('icon packs, IconProvider and theme-area semantic search', () => {
-  test('all nine official packs map every semantic icon and chrome glyph, switch Icon and preserve Button optical padding', () => {
-    expect(NEOTOKYO_SUBPATH).toBe(NEOTOKYO_ICONS)
+  test('all eight official packs map every semantic icon and chrome glyph, switch Icon and preserve Button optical padding', () => {
+    expect(DREAMDIVER_SUBPATH).toBe(DREAMDIVER_ICONS)
     for (const { pack } of ALL_PACKS) {
       expect(Object.keys(pack.icons).sort()).toEqual([...ICON_NAMES].sort())
       expect(Object.keys(pack.chrome).sort()).toEqual([...CHROME_GLYPH_NAMES].sort())
       for (const name of ICON_NAMES) expect(isGlyph(pack.icons[name]), `${pack.id}.${name}`).toBe(true)
       for (const key of CHROME_GLYPH_NAMES) expect(isGlyph(pack.chrome[key]), `${pack.id}.chrome.${key}`).toBe(true)
     }
-    for (const name of ['bread', 'nonbinary', 'barcode'] as const) {
-      for (const pack of [DREAMDIVER_ICONS, SECTION9_ICONS, XIOX_ICONS]) {
-        expect(pack.icons[name], `${pack.id}.${name}`).not.toBe(NEOTOKYO_ICONS.icons[name])
-      }
-      for (const pack of [LUCIDE_ICONS, TABLER_ICONS, HUGEICONS, PHOSPHOR_ICONS, REMIX_ICONS]) {
-        expect(pack.icons[name], `${pack.id}.${name}`).toBe(NEOTOKYO_ICONS.icons[name])
+    // Axiom (no cross-pack fallback): every pack supplies its own native glyphs for all semantic icons and chrome —
+    // never sharing or falling back to DREAMDIVER_ICONS or any other pack.
+    for (let i = 0; i < ALL_PACKS.length; i++) {
+      for (let j = i + 1; j < ALL_PACKS.length; j++) {
+        const a = ALL_PACKS[i]!.pack
+        const b = ALL_PACKS[j]!.pack
+        for (const name of ICON_NAMES) {
+          expect(a.icons[name], `${a.id}.${name} must not share glyph with ${b.id}`).not.toBe(b.icons[name])
+        }
+        for (const key of CHROME_GLYPH_NAMES) {
+          expect(a.chrome[key], `${a.id}.chrome.${key} must not share glyph with ${b.id}`).not.toBe(b.chrome[key])
+        }
       }
     }
 
@@ -79,9 +83,11 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
       </>,
     )
 
-    expect(screen.getByRole('status').textContent).toBe('neotokyo')
+    expect(screen.getByRole('status').textContent).toBe('dreamdiver')
     const defaultBtn = screen.getByRole('button', { name: 'Settings' })
     expect(defaultBtn.getAttribute('data-icon-side')).toBe('start')
+    expect(defaultBtn.innerHTML, 'dreamdiver default cap').toContain('data-glyph-cap="butt"')
+    expect(defaultBtn.innerHTML, 'dreamdiver solid dot').toContain('stroke="none"')
     expect(screen.getByRole('button', { name: 'Fallback' }).innerHTML).toContain('data-icon-empty=""')
 
     const rendered = new Set<string>([defaultBtn.innerHTML])
@@ -93,6 +99,10 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
             <Icon name="settings" />
             Settings
           </Button>
+          <Button>
+            <Icon name="candlestick" />
+            Candlestick
+          </Button>
         </IconProvider>,
       )
       expect(screen.getByRole('status').textContent).toBe(pack.id)
@@ -101,7 +111,9 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
       expect(btn.innerHTML, pack.id).toContain(glyphAttr)
       if (sharp) expect(btn.innerHTML, pack.id).toContain('data-glyph-sharp=""')
       if (capAttr) expect(btn.innerHTML, pack.id).toContain(capAttr)
-      if (pack.id === 'dreamdiver') expect(btn.innerHTML, 'dreamdiver solid dot').toContain('stroke="none"')
+      const candleBtn = screen.getByRole('button', { name: 'Candlestick' })
+      expect(candleBtn.innerHTML, `${pack.id}.candlestick`).toContain(glyphAttr)
+      expect(candleBtn.innerHTML, `${pack.id}.candlestick must not leak Dreamdiver cap`).not.toContain('data-glyph-cap="butt"')
       rendered.add(btn.innerHTML)
     }
     // Every official pack renders its own distinct drawing for `settings`.
@@ -191,7 +203,7 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
     const packsRes = runCatalog(['--packs', '--json'])
     expect(packsRes.status, packsRes.stderr).toBe(0)
     expect(JSON.parse(packsRes.stdout).map((p: { id: string }) => p.id)).toEqual([
-      'neotokyo', 'dreamdiver', 'section9', 'xiox', 'lucide', 'tabler', 'phosphor', 'hugeicons', 'remix',
+      'dreamdiver', 'neotokyo', 'xiox', 'lucide', 'tabler', 'phosphor', 'hugeicons', 'remix',
     ])
 
     const catsRes = runCatalog(['--categories', '--json'])

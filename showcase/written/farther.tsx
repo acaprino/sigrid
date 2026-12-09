@@ -225,7 +225,7 @@ function Farther() {
           }
         >
           <Column gap="lg">
-            <ItemList aria-label="What Plus gives">
+            <ItemList flush aria-label="What Plus gives">
               <ItemRow plain leading={<Icon name="notifications" />} title="Alerts for every saved place" />
               <ItemRow plain leading={<Icon name="offline" />} title="Maps and plans without a signal" />
               <ItemRow plain leading={<Icon name="addUser" />} title="Plan a trip with four friends" />
@@ -259,7 +259,7 @@ function Farther() {
       </Card>
       <Section title="Places like it" icon={<Icon name="location" />}>
         <Column gap="sm">
-          <ItemList aria-label="Places like it">
+          <ItemList flush aria-label="Places like it">
             {PLACES.filter((place) => place !== next).map((place) => (
               <ItemRow key={place.id} leading={<Picture src={photo(place).src} alt="" size="md" />} title={place.name} description={`${place.country} · ${place.nights} nights`} meta={`€${place.from}`} onClick={() => open(place)} />
             ))}
@@ -276,7 +276,7 @@ function Farther() {
     <Column gap="lg" pad="lg" width="page">
       <ByWidth wide={<Heading size="page">Saved</Heading>} />
       <Column gap="sm">
-        <ItemList aria-label="Saved places">
+        <ItemList flush aria-label="Saved places">
           {keptPlaces.map((place) => (
             <ItemRow key={place.id} leading={<Picture src={photo(place).src} alt="" size="md" />} title={place.name} description={`${place.country} · ${place.nights} nights`} meta={`€${place.from}`} onClick={() => open(place)} />
           ))}

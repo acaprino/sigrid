@@ -178,7 +178,7 @@
    applied, including inline themeVariables styles, so the drop and ink come from that scope. */
 @layer theme {
   :where(:root, :host, [data-scheme], [style*="--elevation-xs"]) {
-    --elevation-light-xs: 0 1px 2px -1px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 1px 1px 0 color-mix(in srgb, var(--color-drop) 4%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
+    --elevation-light-xs: 0 1px 2px -1px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 1px 1px 0 color-mix(in srgb, var(--color-drop) 5%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 9%, transparent);
     --elevation-light-sm: 0 1px 2px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 3px 6px -2px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
     --elevation-light-md: 0 2px 4px -1px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 8px 18px -4px color-mix(in srgb, var(--color-drop) 11%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
     --elevation-light-lg: 0 4px 10px -2px color-mix(in srgb, var(--color-drop) 7%, transparent), 0 16px 32px -6px color-mix(in srgb, var(--color-drop) 15%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 9%, transparent);
@@ -200,9 +200,9 @@
     --surface-field-dark: inset 0 1px 2px color-mix(in srgb, var(--color-drop) 40%, transparent);
     --surface-thumb-shadow: 0 1px 2px color-mix(in srgb, var(--color-drop) 26%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
 
-    /* Quiet hairlines and inset outlines use the same local ink as the shadow. */
+    /* Quiet hairlines use local ink; content image inset outlines stay pure achromatic black/white. */
     --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
-    --image-outline: color-mix(in srgb, var(--color-ink) 10%, transparent);
+    --image-outline: oklch(0 0 0 / 0.1);
   }
 
   :root,
@@ -394,9 +394,11 @@
   }
   /* A card with a head (the card of a feed) does not take the step: what is in it is glanced at among other cards,
      and the page the card opens is where it is read. Its text keeps the sizes of a pointer, whatever is around it.
-     So does a strip of days: seven names and seven figures share the width of a phone. */
+     So do a strip of days, a progress ring and a timed schedule block: their fixed geometry holds compact readouts. */
   [data-slot="card"][data-head],
-  [data-slot="day-strip"] {
+  [data-slot="day-strip"],
+  [data-slot="progress-ring"],
+  [data-slot="schedule-time-block"] {
     --text-sm: 0.875rem;
     --text-sm--line-height: calc(1.25 / 0.875);
     --text-xs: 0.8125rem;
@@ -434,9 +436,10 @@
     --glyph-size: 1.25rem;
   }
   /* These keep their glyph: the views at the foot are 20px already (toolbar.tsx), the mark of a step sits in a dot
-     of 24px, and the buttons of a window are the system's size. */
+     of 24px, a progress ring holds its own icon inside fixed circle geometry, and the buttons of a window are the system's size. */
   [data-slot="toolbar-tab"][data-layout="stacked"],
   [data-slot="step-dot"],
+  [data-slot="progress-ring"],
   [data-slot="window-controls"] {
     --glyph-step: 1;
   }
@@ -550,33 +553,10 @@
   container-type: normal;
 }
 
-/* The frame of an app as the window of a program (`AppShell desktop`, src/layout/app-shell.tsx). Its chrome is
-   not selectable and keeps the arrow cursor; the content, the body of the inspector, every field and what carries
-   `data-selectable` are selectable; a control is chrome wherever it is. The overlays of the frame mount into a layer
-   that starts under the title bar: the transform makes it the box their `position: fixed` is measured from, so a
-   dialog's backdrop stops at the bar and the window can still be moved and closed. The layer itself takes no pointer;
-   what mounts in it does. */
-[data-slot="app-shell"][data-desktop] {
-  -webkit-user-select: none;
-  user-select: none;
-  cursor: default;
-}
-[data-slot="app-shell"][data-desktop] :is([data-slot="app-shell-content"], [data-slot="inspector-body"], input, textarea, [contenteditable]:not([contenteditable="false"]), [data-selectable]) {
-  -webkit-user-select: text;
-  user-select: text;
-  cursor: auto;
-}
-[data-slot="app-shell"][data-desktop] :is(button, [role="button"], [role="option"], [role="menuitem"], a, label, summary, select) {
-  -webkit-user-select: none;
-  user-select: none;
-  cursor: default;
-}
-/* A link or a label inside what is selectable is read and copied with the text around it. */
-[data-slot="app-shell"][data-desktop] :is([data-slot="app-shell-content"], [data-slot="inspector-body"], [data-selectable]) :is(a, label, summary),
-[data-slot="app-shell"][data-desktop] :is(a, label, summary)[data-selectable] {
-  -webkit-user-select: text;
-  user-select: text;
-}
+/* In a desktop frame (`AppShell desktop`, src/layout/app-shell.tsx), overlays mount into a layer that starts under
+   the title bar: the transform makes it the box their `position: fixed` is measured from, so a dialog's backdrop
+   stops at the bar and the window can still be moved and closed. The layer itself takes no pointer; what mounts in
+   it does. */
 @layer theme {
   :root,
   :host {
@@ -829,12 +809,12 @@
   [data-scheme="light"] {
     color-scheme: light;
     --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
-    --image-outline: color-mix(in srgb, var(--color-ink) 10%, transparent);
+    --image-outline: oklch(0 0 0 / 0.1);
   }
   [data-scheme="dark"] {
     color-scheme: dark;
     --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
-    --image-outline: color-mix(in srgb, var(--color-ink) 10%, transparent);
+    --image-outline: oklch(1 0 0 / 0.1);
   }
   button,
   a,
@@ -869,10 +849,11 @@
   [role="switch"],
   label:is([data-scope="checkbox"], [data-scope="switch"], [data-scope="radio-group"][data-part="item"]),
   :is([data-slot="checkbox-control"], [data-slot="switch-control"], [data-slot="radio-group-item"]),
+  [data-slot="widget-tile"],
   [role="treeitem"] {
     -webkit-touch-callout: none;
   }
-  :is([data-slot="prose"], [data-slot="markdown"]) a {
+  :is([data-slot="prose"], [data-slot="markdown"], [data-slot="message-body"]) a {
     -webkit-touch-callout: default;
   }
   /* A `border` without a color (sheets, windows, menus and shadcn popovers) takes the divider, not `currentColor` as
@@ -914,22 +895,82 @@
   strong {
     font-weight: var(--font-weight-semibold);
   }
-  /* Content, not interface: fields, notes, titles of the user's things, comments. `data-selectable` marks a piece of
-     content that is not a field. */
-  input,
-  textarea,
-  [contenteditable]:not([contenteditable="false"]),
-  [data-selectable],
-  [data-slot="markdown"] {
+  /* Selection & cursor:
+     - Chrome is not selectable and keeps the arrow cursor on `body` and every `AppShell` (including nested frames).
+     - On the web (not `AppShell desktop` and not `html[data-native-host]`), the work area (`app-shell-content`) and
+       `inspector-body` stay selectable like a web app.
+     - In a native desktop or mobile host (`AppShell desktop` or `html[data-native-host]`), the shell stays native-like
+       (`user-select: none`), keeping selection only on text-bearing components (fields, editors, prose, markdown,
+       messages, transcripts, dictation, reasoning) and explicit opt-ins (`data-selectable`, e.g. `Text selectable`,
+       `Text mono`, `Column selectable`, `DescriptionList` with `code`/`selectable`). `data-selectable="false"` opts
+       out explicitly even on the web or inside a selectable container.
+     - Kept inside `@layer base` so Tailwind utilities (`select-none`, `select-text`, `cursor-*`) still override cleanly. */
+  [data-slot="app-shell"] {
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: default;
+  }
+  [data-slot="app-shell-content"],
+  [data-slot="inspector-body"] {
     -webkit-user-select: text;
     user-select: text;
+    cursor: auto;
+  }
+  :root[data-native-host] :is([data-slot="app-shell-content"], [data-slot="inspector-body"]),
+  [data-slot="app-shell"][data-desktop] :is([data-slot="app-shell-content"], [data-slot="inspector-body"]) {
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: default;
+  }
+  [data-slot="prose"],
+  [data-slot="markdown"],
+  [data-slot="message-body"],
+  [data-slot="transcript-text"],
+  [data-slot="dictation-text"],
+  [data-slot="voice-recorder-transcript"],
+  [data-slot="reasoning-text"],
+  [data-slot="response-stream-body"],
+  [data-slot="rich-text-content"],
+  [data-slot="code-view"] .cm-content,
+  [data-selectable]:not([data-selectable="false"]) {
+    -webkit-user-select: text;
+    user-select: text;
+    cursor: auto;
   }
   input,
   textarea,
   [contenteditable]:not([contenteditable="false"]) {
+    -webkit-user-select: text;
+    user-select: text;
     cursor: text;
   }
   :is(input:is([type="checkbox"], [type="radio"], [type="file"], [type="button"], [type="submit"], [type="range"], [type="color"])) {
+    cursor: default;
+  }
+  :is(
+    button,
+    [role="button"],
+    [role="option"],
+    [role="menuitem"],
+    [role="tab"],
+    [role="treeitem"],
+    [role="checkbox"],
+    [role="radio"],
+    [role="switch"],
+    label:is([data-scope="checkbox"], [data-scope="switch"], [data-scope="radio-group"][data-part="item"]),
+    select
+  ):not([data-selectable]:not([data-selectable="false"])) {
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: default;
+  }
+  [data-selectable="false"] {
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: default;
+  }
+  /* In a desktop window, links, labels and disclosures keep the arrow cursor while inheriting selection from their region. */
+  [data-slot="app-shell"][data-desktop] :is(a, label, summary) {
     cursor: default;
   }
 
@@ -1157,6 +1198,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 [data-slot="card"][data-pad="4xl"] { --surface-pad: 4rem; }
 [data-slot="graph-view-bar"] { --surface-pad: 2px; }
 :is([data-picker-surface], [data-slot="command-palette"], [data-slot="rich-text"]) { --surface-pad: 0.25rem; }
+[data-slot="select-content"][data-layout="cards"] { --surface-pad: 0.5rem; }
 :is([data-slot="color-picker-content"], [data-slot="color-picker-inline"]) { --surface-pad: 0.75rem; }
 :is([data-slot="file-drop"], [data-scope="toast"][data-part="root"], [data-slot="choice-card"], [data-slot="message"][data-from="user"] [data-slot="message-body"]) {
   --surface-pad: 0.5rem;
@@ -1371,6 +1413,21 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   --motion-t-pop: 318ms;
   --motion-t-peak: 318ms;
 }
+/* A divided list (`ItemList divided`): a hairline between one row and the next, on every list item after the first:
+   a row, a row with a control or a swipe (the list item holds the row), a row that is leaving while it holds its
+   place. Not the background that follows the pointer in a list with motion: it is a list item too, the last one, and
+   a line on it would be drawn across the row under the pointer. */
+[data-slot="item-list"][data-divided] > li:not(:first-child):not([data-slot="hover-highlight"]) {
+  /* Drawn over the pixel above the row, not added to it: a border would make every row after the first 1px taller,
+     and a list read down its columns has rows of one height. */
+  box-shadow: 0 -1px 0 var(--color-line);
+}
+@media (forced-colors: active) {
+  /* No shadow is drawn there: the line is a border, and the pixel it adds is the price of seeing it. */
+  [data-slot="item-list"][data-divided] > li:not(:first-child):not([data-slot="hover-highlight"]) {
+    border-top: 1px solid CanvasText;
+  }
+}
 /* While a theme or a scheme is being put on (`applyTheme` marks the root for two frames), nothing eases: every colour
    changes on the same frame, instead of the controls fading after the page has already changed. */
 :root[data-theme-swap],
@@ -1444,6 +1501,264 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   from { scale: 1 1; }
   to { scale: 0 1; }
 }
+@keyframes turntable-roll-in-up {
+  from { transform: translateY(90%); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes turntable-roll-out-up {
+  from { transform: none; opacity: 1; }
+  to { transform: translateY(-90%); opacity: 0; }
+}
+@keyframes turntable-roll-in-down {
+  from { transform: translateY(-90%); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes turntable-roll-out-down {
+  from { transform: none; opacity: 1; }
+  to { transform: translateY(90%); opacity: 0; }
+}
+@keyframes response-stream-word {
+  from { opacity: 0; }
+}
+@keyframes response-stream-rise {
+  from { opacity: 0; translate: 0 var(--motion-travel-hint); }
+}
+/* ResponseStream: 3x3 pixel agent mark, inline streaming caret, hairline dividers and narrow container collapse. */
+[data-slot="response-stream"] {
+  container-type: inline-size;
+}
+[data-slot="response-stream-mark"] {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: repeat(3, 3px);
+  grid-auto-rows: 3px;
+  gap: 2px;
+  place-content: center;
+  width: 1rem;
+  height: 1rem;
+}
+[data-slot="response-stream-mark"] > i {
+  border-radius: 1px;
+  background-color: var(--color-accent-mark);
+  opacity: 0;
+}
+[data-slot="response-stream-mark"] > i[data-on] {
+  opacity: 1;
+}
+[data-slot="response-stream-mark"][data-busy] > i:not([data-on]) {
+  opacity: 0.16;
+}
+[data-slot="response-stream-mark"][data-busy] > i[data-on][data-dim] {
+  opacity: 0.34;
+}
+[data-slot="response-stream-caret"] {
+  display: inline-block;
+  width: 2px;
+  height: 0.9375rem;
+  margin-inline-start: 2px;
+  border-radius: 1px;
+  vertical-align: -0.1875rem;
+  background-color: var(--color-accent-mark);
+}
+[data-slot="response-stream-cut"]::after {
+  content: "";
+  flex: 1 1 0%;
+  height: 0;
+  border-top: 1px solid var(--color-line);
+}
+[data-slot="response-stream-bend"]::after {
+  content: "";
+  flex: 1 0 1.5rem;
+  height: 0;
+  border-top: 1px dashed var(--color-input);
+}
+@container (max-width: 360px) {
+  [data-slot="response-stream-body"],
+  [data-slot="response-stream-foot"] {
+    padding-inline-start: 0;
+  }
+  [data-slot="response-stream-foot"] {
+    flex-wrap: wrap;
+  }
+}
+/* TurntablePlayer: vinyl platter, grooves, centre label, pivoting tonearm, rolling odometer digits and responsive deck layout. */
+[data-slot="turntable-player-grid"] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+}
+[data-slot="turntable-player"][data-surface="raised"] > [data-slot="turntable-player-grid"] {
+  padding: 0.75rem;
+}
+[data-slot="turntable-player-header"] {
+  grid-column: 1 / 3;
+  grid-row: 1;
+  align-self: center;
+  margin-bottom: 0.5rem;
+}
+[data-slot="turntable-player-rpm"] {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: center;
+  justify-self: end;
+  margin-bottom: 0.5rem;
+  padding-inline-start: 0.5rem;
+}
+[data-slot="turntable-player-platter"] {
+  grid-column: 1;
+  grid-row: 2 / 4;
+  align-self: center;
+  margin-inline-end: 1rem;
+}
+[data-slot="turntable-player-arm-wrap"] {
+  top: -0.125rem;
+  inset-inline-end: -0.5rem;
+  height: 75%;
+}
+[data-slot="turntable-player-info"] {
+  grid-column: 2 / 4;
+  grid-row: 2;
+}
+[data-slot="turntable-player-controls"] {
+  grid-column: 2 / 4;
+  grid-row: 3;
+  align-self: end;
+  justify-self: end;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+}
+[data-slot="turntable-player-previous"],
+[data-slot="turntable-player-next"] {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+[data-slot="turntable-player-play"] {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+[data-slot="turntable-player-scrubber"] {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  margin-top: 0.75rem;
+}
+@media (width >= 860px) {
+  @container turntable-player (inline-size >= 368px) {
+    [data-slot="turntable-player-grid"] {
+      grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr) auto auto;
+    }
+    [data-slot="turntable-player"][data-surface="raised"] > [data-slot="turntable-player-grid"] {
+      padding: 1rem;
+    }
+    [data-slot="turntable-player-platter"] {
+      grid-column: 1;
+      grid-row: 1 / 4;
+      width: 8rem;
+      height: 8rem;
+      margin-inline-end: 1.5rem;
+    }
+    [data-slot="turntable-player-arm-wrap"] {
+      top: -0.25rem;
+      inset-inline-end: -1rem;
+      height: 80%;
+    }
+    [data-slot="turntable-player-header"] {
+      grid-column: 2 / 4;
+      grid-row: 1;
+      align-self: end;
+      margin-bottom: 0.5rem;
+    }
+    [data-slot="turntable-player-info"] {
+      grid-column: 2 / 4;
+      grid-row: 2;
+      align-self: center;
+    }
+    [data-slot="turntable-player-rpm"] {
+      grid-column: 2 / 4;
+      grid-row: 3;
+      align-self: start;
+      justify-self: start;
+      margin-top: 0.5rem;
+      margin-bottom: 0;
+      padding-inline-start: 0;
+    }
+    [data-slot="turntable-player-scrubber"] {
+      grid-column: 1 / -1;
+      grid-row: 4;
+      margin-top: 1rem;
+    }
+    [data-slot="turntable-player-controls"] {
+      grid-column: 1 / -1;
+      grid-row: 5;
+      align-self: center;
+      justify-self: center;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    [data-slot="turntable-player-previous"],
+    [data-slot="turntable-player-next"] {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+    [data-slot="turntable-player-play"] {
+      width: 3rem;
+      height: 3rem;
+    }
+  }
+}
+[data-slot="turntable-player-disc"] {
+  box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--color-drop) 45%, transparent);
+}
+[data-slot="turntable-player-vinyl"] {
+  fill: var(--own-light, var(--color-picture-ink-dark)) var(--own-dark, var(--color-paper-2));
+}
+[data-slot="turntable-player-groove"] {
+  fill: none;
+  stroke: color-mix(in srgb, var(--color-picture-ink-light) 8%, transparent);
+}
+[data-slot="turntable-player-rim"] {
+  fill: none;
+  stroke: color-mix(in srgb, var(--color-picture-ink-light) 16%, transparent);
+}
+[data-slot="turntable-player-label"] {
+  fill: var(--own-light, var(--color-paper-2)) var(--own-dark, var(--color-ink));
+}
+[data-slot="turntable-player-label-ink"] {
+  fill: var(--color-picture-ink-dark);
+}
+[data-slot="turntable-player-spindle"] {
+  fill: var(--color-raised);
+}
+[data-slot="turntable-player-tonearm"] {
+  height: 100%;
+  width: auto;
+  transform-origin: 77.5% 10%;
+  transform: rotate(-8deg);
+}
+[data-slot="turntable-player"][data-playing] [data-slot="turntable-player-tonearm"] {
+  transform: rotate(11deg);
+}
+[data-slot="turntable-player-tonearm-pivot"] {
+  fill: var(--color-paper-2);
+  stroke: var(--color-line);
+}
+[data-slot="turntable-player-tonearm-pin"] {
+  fill: var(--color-ink-mute);
+}
+[data-slot="turntable-player-tonearm-arm"] {
+  fill: none;
+  stroke: var(--color-ink-mute);
+}
+[data-slot="turntable-player-tonearm-head"] {
+  fill: var(--own-light, var(--color-ink-mute)) var(--own-dark, var(--color-ink-soft));
+  stroke: color-mix(in srgb, var(--color-picture-ink-light) 22%, transparent);
+  stroke-width: 0.6;
+}
+[data-slot="turntable-player-digit"] {
+  height: 1lh;
+}
+[data-slot="turntable-player-roll-prev"] {
+  display: none;
+}
 [data-slot="button"][data-interaction="reject"] {
   border-color: var(--color-destructive);
 }
@@ -1509,6 +1824,63 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   /* The halo behind the microphone of a `Dictation`: it eases to the size of the newest level, following the voice. */
   [data-slot="dictation-halo"][data-live] {
     transition: scale var(--motion-t-live) var(--motion-ease-move);
+  }
+  /* TurntablePlayer: tonearm glide, scrubber rubber-band return and odometer digits, gated on motion allowed. */
+  [data-slot="turntable-player"][data-animated] [data-slot="turntable-player-tonearm"] {
+    transition: transform var(--motion-t-peak) var(--motion-ease-move);
+  }
+  [data-slot="turntable-player"][data-animated] [data-slot="turntable-player-rail"]:not([data-dragging]) {
+    transition: transform var(--motion-t-rubber) var(--motion-spring);
+  }
+  [data-slot="turntable-player"][data-animated] [data-slot="turntable-player-roll-prev"] {
+    display: block;
+  }
+  [data-slot="turntable-player"][data-animated] [data-slot="turntable-player-roll-prev"][data-dir="up"] {
+    animation: turntable-roll-out-up var(--motion-t-progress) var(--motion-ease-enter) both;
+  }
+  [data-slot="turntable-player"][data-animated] [data-slot="turntable-player-roll-prev"][data-dir="down"] {
+    animation: turntable-roll-out-down var(--motion-t-progress) var(--motion-ease-enter) both;
+  }
+  [data-slot="turntable-player"][data-animated] [data-slot="turntable-player-roll-curr"][data-dir="up"] {
+    animation: turntable-roll-in-up var(--motion-t-progress) var(--motion-ease-enter) both;
+  }
+  [data-slot="turntable-player"][data-animated] [data-slot="turntable-player-roll-curr"][data-dir="down"] {
+    animation: turntable-roll-in-down var(--motion-t-progress) var(--motion-ease-enter) both;
+  }
+  /* VoiceRecorder: morphing control faces, review/idle bar settle and playhead overlay fade, gated on motion allowed. */
+  [data-slot="voice-recorder"][data-animated] [data-slot="voice-recorder-face"] {
+    transition: opacity var(--motion-t-press) var(--motion-ease-move), scale var(--motion-t-press) var(--motion-ease-move);
+  }
+  [data-slot="voice-recorder"][data-animated]:is([data-mode="idle"], [data-mode="review"]) [data-slot="voice-recorder-bar"] {
+    transition: transform var(--motion-t-progress) var(--motion-ease-move);
+  }
+  [data-slot="voice-recorder"][data-animated] :is([data-slot="voice-recorder-played"], [data-slot="voice-recorder-rec-dot"]) {
+    transition: opacity var(--motion-t-press) var(--motion-ease-move);
+  }
+  /* ResponseStream: bounded word fade-in, live-data pixel mark transitions, chip entrance and dismiss exit, gated on motion allowed. */
+  [data-slot="response-stream"][data-animated] {
+    transition: opacity var(--motion-t-row-exit) var(--motion-ease-leave), translate var(--motion-t-row-exit) var(--motion-ease-leave);
+  }
+  [data-slot="response-stream"][data-animated][data-leaving] {
+    opacity: 0;
+    translate: 0 calc(var(--motion-travel-hint) * -1);
+  }
+  [data-slot="response-stream"][data-animated] [data-slot="response-stream-mark"] > i {
+    transition: opacity var(--motion-t-live) var(--motion-ease-move);
+  }
+  [data-slot="response-stream"][data-animated] [data-slot="response-stream-word"] {
+    animation: response-stream-word var(--motion-t-note) var(--motion-ease-enter) both;
+  }
+  [data-slot="response-stream"][data-animated] [data-slot="response-stream-code"][data-new],
+  [data-slot="response-stream"][data-animated] [data-slot="response-stream-cut"] {
+    animation: response-stream-rise var(--motion-t-note) var(--motion-ease-enter) both;
+  }
+  [data-slot="response-stream"][data-animated][data-entering] [data-slot="response-stream-chip"] {
+    transition: opacity var(--motion-t-chip) var(--motion-ease-enter), translate var(--motion-t-chip) var(--motion-ease-enter);
+    @starting-style {
+      opacity: 0;
+      translate: 0 var(--motion-travel-hint);
+    }
   }
   /* A row added to a moving list (`ItemList animated`) once it is shown comes in: it fades and comes down 4px. The
      hover background the list draws is not a row. */
@@ -2141,8 +2513,8 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     animation: surface-leave min(var(--motion-faster), var(--motion-t-sheet-pile)) var(--motion-ease-leave) both;
   }
 
-  /* Tactile press feedback on stacked sheet heads, floating pill bar items and focus card round actions. */
-  :where(:root[data-motion]) :where([data-slot="sheet-pile-head"], [data-slot="pill-bar-item"], [data-slot="pill-bar-action"], [data-slot="focus-card-action"]) {
+  /* Tactile press feedback on stacked sheet heads and floating pill bar items. */
+  :where(:root[data-motion]) :where([data-slot="sheet-pile-head"], [data-slot="pill-bar-item"], [data-slot="pill-bar-action"]) {
     transition-property: background-color, border-color, color, scale;
     transition-duration: var(--motion-t-colour), var(--motion-t-colour), var(--motion-t-colour), var(--motion-t-press);
     transition-timing-function: var(--motion-ease-move);
@@ -2150,7 +2522,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   :where(:root[data-motion]) [data-slot="sheet-pile-head"]:active {
     scale: var(--motion-scale-press-wide);
   }
-  :where(:root[data-motion]) :is([data-slot="pill-bar-item"], [data-slot="pill-bar-action"], [data-slot="focus-card-action"]):active {
+  :where(:root[data-motion]) :is([data-slot="pill-bar-item"], [data-slot="pill-bar-action"]):active {
     scale: var(--motion-scale-press);
   }
 
@@ -2240,7 +2612,13 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   }
 }
 
-/* PillBar: floating pill navigator with container-driven icon hiding and physical safe-area insets. */
+/* AppShell hosting a floating PillBar drops the top hairline and duplicate side padding. */
+[data-slot="app-shell-bottom"]:has(> [data-slot="pill-bar"]) {
+  border-top-width: 0;
+  padding-inline: 0;
+}
+
+/* PillBar: floating pill navigator with overflow-driven icon-over-label stacking and physical safe-area insets. */
 [data-slot="pill-bar"] {
   container-type: inline-size;
   padding-left: max(0.75rem, var(--safe-area-inset-left, 0px));
@@ -2248,7 +2626,8 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   padding-bottom: calc(0.625rem + var(--safe-area-max-inset-bottom, 0px));
 }
 [data-slot="pill-bar"][data-in-shell] {
-  padding-bottom: 0.625rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.75rem;
 }
 [data-slot="pill-bar-item"] {
   font-size: 0.8125rem;
@@ -2257,6 +2636,20 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 [data-slot="pill-bar-action"] svg {
   width: 1.125rem;
   height: 1.125rem;
+}
+[data-slot="pill-bar"][data-stacked] [data-slot="pill-bar-item"] {
+  flex-direction: column;
+  gap: 0.125rem;
+  padding-inline: 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+[data-slot="pill-bar"][data-stacked] [data-slot="pill-bar-item"] svg {
+  width: 1rem;
+  height: 1rem;
+}
+[data-slot="pill-bar"][data-stacked] [data-slot="pill-bar-item"] [data-slot="count"] {
+  font-size: 0.75rem;
 }
 [data-slot="pill-bar-item"][aria-current="page"]:not(:active) {
   color: var(--color-raised);
@@ -2276,39 +2669,21 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 [data-slot="pill-bar-item"][aria-current="page"]:active [data-slot="count"] {
   color: var(--color-primary-foreground);
 }
-@container (max-width: 359px) {
-  [data-slot="pill-bar-item"] svg {
+@container (max-width: 279px) {
+  [data-slot="pill-bar-item"] :is([data-icon], svg) {
     display: none;
   }
 }
 
-/* FocusCard: prominent concentric surface (`R_outer = R_inner + 18px`) with overhanging circular actions. */
-[data-slot="focus-card"] {
-  border-radius: calc(var(--radius-md, 6px) + 1.125rem);
-  padding: 1.125rem;
-}
-[data-slot="focus-card"][data-has-actions] {
-  padding-bottom: 3.125rem;
-}
-[data-slot="focus-card"][data-tone="accent"] {
-  background-color: var(--color-selected);
-}
-[data-slot="focus-card"][data-tone="soft"] {
-  background-color: color-mix(in oklab, var(--color-accent-soft) 65%, var(--color-paper));
-}
-[data-slot="focus-card"][data-tone="quiet"] {
-  background-color: var(--color-paper-2);
-}
+/* FocusCard: single-focus surface on the toolkit's type scale and spacing grid. */
 [data-slot="focus-card-title"] {
-  font-size: 1.6875rem;
-  line-height: 1.16;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 [data-slot="focus-card"] textarea {
   border-radius: var(--radius-md, 6px);
-  font-size: 1.375rem;
-  line-height: 1.25;
+  font-size: var(--text-lg, 1.125rem);
+  line-height: 1.35;
 }
 [data-slot="focus-card-art"] {
   margin-top: 0.75rem;
@@ -2318,26 +2693,6 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   display: block;
   width: 100%;
   height: 5.375rem;
-}
-[data-slot="focus-card-actions"] {
-  margin-top: -2.125rem;
-}
-[data-slot="focus-card-action"] {
-  width: 3.25rem;
-  height: 3.25rem;
-}
-[data-slot="focus-card-action"] svg {
-  width: 1.25rem;
-  height: 1.25rem;
-}
-[data-slot="focus-card-action"][data-primary] {
-  width: 4.5rem;
-  height: 4.5rem;
-}
-[data-slot="focus-card-action"][data-primary] svg {
-  width: 1.875rem;
-  height: 1.875rem;
-  stroke-width: 2.2;
 }
 
 /* Optical centre: what stands alone in the middle of a region (a window over the page, the empty state that is a whole
@@ -2413,8 +2768,10 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 [data-slot="cover-layout-head"] [data-slot="button"][data-variant="ghost"] {
   color: inherit;
 }
-[data-slot="cover-layout-head"] [data-slot="button"][data-variant="ghost"]:hover {
-  background-color: color-mix(in srgb, currentColor 14%, transparent);
+@media (hover: hover) {
+  [data-slot="cover-layout-head"] [data-slot="button"][data-variant="ghost"]:hover {
+    background-color: color-mix(in srgb, currentColor 14%, transparent);
+  }
 }
 [data-slot="cover-layout-head"] [data-slot="button"][data-variant="ghost"]:active {
   background-color: color-mix(in srgb, currentColor 22%, transparent);
@@ -2432,8 +2789,12 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   color: var(--color-raised);
 }
 [data-slot="focus-card"] [data-slot="chip-strip"] {
-  margin-inline: -1.125rem;
-  padding-inline: 1.125rem;
+  margin-inline: -1.25rem;
+  padding-inline: 1.25rem;
+}
+[data-density="large"] [data-slot="focus-card"] [data-slot="chip-strip"] {
+  margin-inline: -1.5rem;
+  padding-inline: 1.5rem;
 }
 
 /* In dark mode active pills, badges and chips keep the calmer primary fill instead of inverting to light selected-ink. */
@@ -2583,15 +2944,19 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
-  :is([data-slot="progress-track"], [data-slot="progress-segment"]) {
+  :is([data-slot="progress-track"], [data-slot="progress-segment"], [data-slot="turntable-player-rail"]) {
     forced-color-adjust: none;
     background: Canvas;
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }
-  :is([data-slot="progress-range"], [data-slot="progress-segment"][data-filled]) {
+  :is([data-slot="progress-range"], [data-slot="progress-segment"][data-filled], [data-slot="turntable-player-fill"], [data-slot="turntable-player-bar"], [data-slot="voice-recorder-played-bar"], [data-slot="voice-recorder-stop-mark"], [data-slot="voice-recorder-rec-dot"], [data-slot="voice-recorder"][data-mode="recording"] [data-slot="voice-recorder-bar"], [data-slot="response-stream-caret"], [data-slot="response-stream-mark"] > i[data-on]) {
     forced-color-adjust: none;
     background: Highlight;
+  }
+  [data-slot="voice-recorder"]:not([data-mode="recording"]) [data-slot="voice-recorder-bar"] {
+    forced-color-adjust: none;
+    background: CanvasText;
   }
   [data-slot="progress-ring-track"] {
     stroke: GrayText;
@@ -2620,15 +2985,19 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     [data-slot="permission-request"][data-state="asking"],
     [data-slot="board-card"],
     [data-slot="audio-player"][data-surface="raised"],
+    [data-slot="turntable-player"][data-surface="raised"],
     [data-slot="dictation"],
+    [data-slot="voice-recorder"][data-surface="raised"],
     [data-slot="swipe-deck-card"],
     [data-slot="card-carousel-card"],
     [data-slot="chart-tooltip"],
     [data-slot="heatmap-tooltip"],
     [data-slot="app-shell-skip"],
-    [data-slot="focus-card-action"],
+    [data-slot="focus-card"][data-tone="soft"],
     [data-slot="pill-bar-track"],
-    [data-slot="command-palette"]
+    [data-slot="command-palette"],
+    [data-slot="widget-surface"],
+    [data-slot="response-stream-chip"]
   ) {
     border: 1px solid CanvasText;
   }
@@ -2764,6 +3133,14 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 @utility font-heading {
   font-family: var(--font-heading, var(--font-sans));
   font-weight: var(--font-heading-weight, 600);
+  font-stretch: var(--font-heading-stretch, normal);
+}
+
+/* Read overrides at each numeric figure so applyNumericFont can separate figures from prose without touching code (`--font-mono`). */
+@utility font-numeric {
+  font-family: var(--font-numeric, var(--font-sans));
+  font-stretch: var(--font-numeric-stretch, normal);
+  font-variant-numeric: tabular-nums;
 }
 
 /* The system's font as the interface font (`SYSTEM_FONT`, written by `applyFont` as `data-font`): the monospace of
