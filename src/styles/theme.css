@@ -848,6 +848,7 @@
   [role="switch"],
   label:is([data-scope="checkbox"], [data-scope="switch"], [data-scope="radio-group"][data-part="item"]),
   :is([data-slot="checkbox-control"], [data-slot="switch-control"], [data-slot="radio-group-item"]),
+  [data-slot="widget-tile"],
   [role="treeitem"] {
     -webkit-touch-callout: none;
   }
@@ -2652,7 +2653,8 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     [data-slot="app-shell-skip"],
     [data-slot="focus-card"][data-tone="soft"],
     [data-slot="pill-bar-track"],
-    [data-slot="command-palette"]
+    [data-slot="command-palette"],
+    [data-slot="widget-surface"]
   ) {
     border: 1px solid CanvasText;
   }

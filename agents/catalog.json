@@ -4062,7 +4062,7 @@
         },
         {
          "name": "widgetGrid",
-         "type": "{ readonly arrange: string; readonly done: string; readonly size: (title: string) => string; readonly small: string; readonly medium: string; readonly large: string; }",
+         "type": "{ readonly arrange: string; readonly done: string; readonly size: (title: string) => string; readonly small: string; readonly medium: string; readonly large: string; readonly move: (title: string, si…",
          "required": true
         },
         {
@@ -4397,7 +4397,7 @@
         },
         {
          "name": "widgetGrid",
-         "type": "Partial<{ readonly arrange: string; readonly done: string; readonly size: (title: string) => string; readonly small: string; readonly medium: string; readonly large: string; }>"
+         "type": "Partial<{ readonly arrange: string; readonly done: string; readonly size: (title: string) => string; readonly small: string; readonly medium: string; readonly large: string; readonly move: (title: st…"
         },
         {
          "name": "reorder",
@@ -20568,11 +20568,11 @@
     },
     {
      "file": "src/assemblies/widget-grid.tsx",
-     "about": "A dashboard of cards that the person can arrange with a pointer, touch or keyboard.\nOrder and preferred size belong to the app. A narrow pane stacks the cards in reading order.",
+     "about": "A responsive bento grid of dashboard widgets that can be lifted, dragged, and resized directly across 2 to 6 columns.\nAdapted from Kokonut UI Widget Grid 3.0.0 (MIT, https://kokonutui.com/r/bento-grid.json), credited in THIRD_PARTY.md.\nUses Sigrid theme tokens, icons, focus rings, motion settings, RTL gestures, R4 surface tracking and localized words.",
      "components": [
       {
        "name": "WidgetGrid",
-       "doc": "A responsive bento grid. Arrange reveals handles and size choices while keeping the card bodies interactive.",
+       "doc": "A responsive bento grid of widgets with spring-driven drag reorder, live 2-to-6 column resizing, cutting-mat slot guides, and full keyboard support.",
        "props": [
         {
          "name": "aria-label",
@@ -20588,17 +20588,28 @@
         {
          "name": "onLayoutChange",
          "type": "((items: Item[]) => void)",
-         "doc": "Receives the complete new order and sizes. Omit for a fixed dashboard."
+         "doc": "Receives the complete new order and updated `span` / `size` on every live move or resize. Omit for a fixed dashboard."
         },
         {
          "name": "renderItem",
          "type": "(item: Item, size: WidgetSize) => React.ReactNode",
          "required": true,
-         "doc": "Card body at the chosen detail level, inside the shared raised surface."
+         "doc": "Card body at the active detail level (`sizeForSpan(span, narrow)`), inside the shared raised surface."
+        },
+        {
+         "name": "rowHeight",
+         "type": "number",
+         "doc": "Height of one grid row in pixels (default 176, minimum 48)."
+        },
+        {
+         "name": "headingLevel",
+         "type": "3 | 2 | 4",
+         "doc": "Heading level used for each widget title (default 3)."
         },
         {
          "name": "animated",
-         "type": "boolean"
+         "type": "boolean",
+         "doc": "Spring physics, lift/tilt, FLIP stagger and content cross-fade (follows MotionProvider by default)."
         }
        ]
       }
@@ -20623,16 +20634,33 @@
          "type": "\"focus\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"undo\" | \"error\" | \"keyboard\" | \"delete\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…"
         },
         {
+         "name": "span",
+         "type": "number",
+         "doc": "Width in columns of the 6-column grid (2 to 6). Takes precedence over `size` when set."
+        },
+        {
          "name": "size",
-         "type": "\"large\" | \"small\" | \"medium\"",
-         "required": true,
-         "doc": "Preferred width and level of detail. A narrow container always uses one column."
+         "type": "WidgetSize",
+         "doc": "Preferred detail level when `span` is omitted (`small` → 2, `medium` → 4, `large` → 6). Kept in sync on layout changes."
         }
        ]
       }
      ],
      "also": [
-      "WidgetGridProps",
+      "WidgetGridProps"
+     ]
+    },
+    {
+     "file": "src/internal/widget-grid-engine.ts",
+     "about": "Pure spring physics and layout geometry for WidgetGrid.\nAdapted from Kokonut UI Widget Grid 3.0.0 (MIT, https://kokonutui.com/r/bento-grid.json), credited in THIRD_PARTY.md.\nOwns every cell's spring state and writes transforms directly to DOM nodes so React never re-renders per frame.",
+     "functions": [
+      {
+       "name": "sizeForSpan",
+       "call": "(span: number, narrow?: boolean) => WidgetSize",
+       "doc": "Maps a column span (2 to 6) to the widget detail level (`small`, `medium` or `large`)."
+      }
+     ],
+     "also": [
       "WidgetSize"
      ]
     }

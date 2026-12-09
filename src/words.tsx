@@ -519,6 +519,20 @@ export interface Words {
     readonly small: string
     readonly medium: string
     readonly large: string
+    /** Label of the drag handle («Move Revenue (small)»). */
+    readonly move: (title: string, size: string) => string
+    /** Label of the resize handle («Resize Revenue, 2 of 6 columns»). */
+    readonly resize: (title: string, span: number, columns: number) => string
+    /** Keyboard and pointer usage instructions linked to each widget handle. */
+    readonly instructions: string
+    /** Announcements while lifting, moving, dropping, cancelling or resizing a widget. */
+    readonly liftedPointer: (title: string, position: number, total: number) => string
+    readonly liftedKeyboard: (title: string, position: number, total: number) => string
+    readonly moved: (title: string, position: number, total: number) => string
+    readonly atPosition: (title: string, position: number, total: number) => string
+    readonly dropped: (title: string, position: number, total: number) => string
+    readonly cancelled: (title: string, position: number, total: number) => string
+    readonly resized: (title: string, span: number, columns: number, size: string) => string
   }
   readonly reorder: {
     /** The name of the handle that moves an item («Move Inbox»). */
@@ -1316,7 +1330,24 @@ export const DEFAULT_WORDS: Words = {
     backgrounds: { gray: 'gray', sand: 'sand', sage: 'sage', slate: 'slate', clay: 'clay', mist: 'mist' },
     describe: ({ face, hair, mouth, glasses, background }) => `${face}, ${hair}${glasses ? ', glasses' : ''}, ${mouth}, on ${background}`,
   },
-  widgetGrid: { arrange: 'Arrange', done: 'Done', size: (title) => `Size of ${title}`, small: 'Small', medium: 'Medium', large: 'Large' },
+  widgetGrid: {
+    arrange: 'Arrange',
+    done: 'Done',
+    size: (title) => `Size of ${title}`,
+    small: 'Small',
+    medium: 'Medium',
+    large: 'Large',
+    move: (title, size) => `Move ${title} (${size.toLowerCase()})`,
+    resize: (title, span, columns) => `Resize ${title}, ${span} of ${columns} columns`,
+    instructions: 'Press Space to pick up. Use the arrow keys to move, Space to drop and Escape to cancel. With a pointer, press and hold a widget, then drag it.',
+    liftedPointer: (title, position, total) => `${title} lifted, position ${position} of ${total}.`,
+    liftedKeyboard: (title, position, total) => `${title} lifted, position ${position} of ${total}. Arrow keys move it, Space drops it, Escape cancels.`,
+    moved: (title, position, total) => `${title} moved to position ${position} of ${total}.`,
+    atPosition: (title, position, total) => `${title} is at position ${position} of ${total}.`,
+    dropped: (title, position, total) => `${title} dropped at position ${position} of ${total}.`,
+    cancelled: (title, position, total) => `Move cancelled. ${title} returned to position ${position} of ${total}.`,
+    resized: (title, span, columns, size) => `${title} resized to ${span} of ${columns} columns, ${size.toLowerCase()}.`,
+  },
   reorder: {
     handle: (item) => `Move ${item}`,
     role: 'handle to move',

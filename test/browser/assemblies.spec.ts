@@ -81,23 +81,59 @@ test('a keyboard drag can be cancelled and retried without losing focus', async 
 
   await page.goto('/?view=assemblies#widget-grid')
   const widgets = page.getByRole('list', { name: 'Workspace overview' })
-  await page.getByRole('button', { name: 'Arrange', exact: true }).click()
-  await page.getByRole('combobox', { name: 'Size of Today' }).click()
-  await page.getByRole('option', { name: 'Large' }).click()
-  await expect(widgets.getByText('Design handoff')).toBeVisible()
-  await page.setViewportSize({ width: 390, height: 844 })
-  const today = widgets.getByRole('button', { name: 'Move Today' })
-  await today.press('Space')
-  await expect(today).toHaveAttribute('aria-pressed', 'true')
-  await page.keyboard.press('ArrowDown')
-  await expect(page.getByText('Today at 2 of 6', { exact: true })).toBeAttached()
+
+  // Direct keyboard resize across 2..6 columns without an Arrange mode toggle.
+  const revenueResize = widgets.getByRole('button', { name: 'Resize Revenue, 2 of 6 columns' })
+  await revenueResize.focus()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
+  await expect(widgets.getByRole('button', { name: 'Resize Revenue, 5 of 6 columns' })).toBeVisible()
+  await expect(widgets.getByText('Expansion')).toBeVisible()
+
+  // Pointer drag on corner resize handle shows cutting-mat slot dots and updates span live.
+  const storageResize = widgets.getByRole('button', { name: 'Resize Storage, 2 of 6 columns' })
+  await storageResize.scrollIntoViewIfNeeded()
+  const storageBox = (await storageResize.boundingBox())!
+  await page.mouse.move(storageBox.x + storageBox.width / 2, storageBox.y + storageBox.height / 2)
+  await page.mouse.down()
+  await expect(page.locator('[data-slot="widget-slots"]')).toBeVisible()
+  await page.mouse.move(storageBox.x + storageBox.width / 2 + 180, storageBox.y + storageBox.height / 2, { steps: 4 })
+  await page.mouse.up()
+  await expect(page.locator('[data-slot="widget-slots"]')).toHaveCount(0)
+
+  // Keyboard lift, move, Escape cancel, then commit while preserving grip focus.
+  const revenueGrip = widgets.getByRole('button', { name: 'Move Revenue (large)' })
+  await revenueGrip.focus()
+  await revenueGrip.press('Space')
+  await expect(revenueGrip).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('[data-slot="widget-slots"]')).toBeVisible()
+  await page.keyboard.press('ArrowRight')
+  await expect(revenueGrip).toBeFocused()
+  await expect(widgets.getByRole('heading').first()).toHaveText('Active users')
+  await page.keyboard.press('Escape')
+  await expect(revenueGrip).toHaveAttribute('aria-pressed', 'false')
+  await expect(widgets.getByRole('heading').first()).toHaveText('Revenue')
+  await expect(revenueGrip).toBeFocused()
+
+  await revenueGrip.press('Space')
+  await page.keyboard.press('ArrowRight')
   await page.keyboard.press('Space')
-  await expect(widgets.getByRole('heading').first()).toHaveText('In progress')
-  await page.getByRole('button', { name: 'Done', exact: true }).click()
-  await expect(today).toHaveCount(0)
+  await expect(revenueGrip).toHaveAttribute('aria-pressed', 'false')
+  await expect(widgets.getByRole('heading').first()).toHaveText('Active users')
+
+  // Interactive controls inside widget bodies remain usable without lifting the tile.
+  const taskCheck = widgets.getByRole('checkbox', { name: 'Book design review' })
+  await expect(taskCheck).not.toBeChecked()
+  await widgets.getByText('Book design review').click()
+  await expect(taskCheck).toBeChecked()
+
+  // Narrow viewport switches to 2-column grid and persists order + spans across reload.
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(widgets.getByRole('button', { name: /Resize Revenue, 2 of 2 columns/ })).toBeVisible()
   await page.reload()
-  await expect(widgets.getByRole('heading').first()).toHaveText('In progress')
-  await expect(widgets.getByText('Design handoff')).toBeVisible()
+  await expect(widgets.getByRole('heading').first()).toHaveText('Active users')
+  await expect(widgets.getByRole('button', { name: /Resize Revenue, 2 of 2 columns/ })).toBeVisible()
 })
 
 test('a table keeps the widths a person sets, hides the columns unticked and pins its first column', async ({ page }) => {

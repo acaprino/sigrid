@@ -1084,10 +1084,12 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   - `./reorder`: `ReorderList` and `moveItem`, on dnd-kit: a list put in order by the handle of each row, with the
     pointer, a finger or the keyboard (Space, arrows, Space; Escape puts it back), announced in the app's words.
     While a row is taken Escape is the list's, so a dialog or a sheet around it stays open.
-    `WidgetGrid` uses the same gestures for dashboard cards. Pass ordered `items` with a stable `id`, a `title`
-    and a `size` of `small`, `medium` or `large`. Draw the body with `renderItem(item, size)`.
-    Supply `onLayoutChange` to enable Arrange and keep the new order and sizes in the app.
-    In a narrow pane the cards stack in reading order.
+    `WidgetGrid` arranges dashboard cards directly on a 6-column grid (2 columns under 576px) with spring physics,
+    3D lift/tilt, cutting-mat slot guides and spotlight dimming. Pass ordered `items` with a stable `id`, a `title`,
+    and a `span` of 2 to 6 columns (or a `size` of `small`, `medium` or `large`). Draw the body with
+    `renderItem(item, size)`, where `size` is `sizeForSpan(span, narrow)` and cross-fades across breakpoints.
+    Supply `onLayoutChange` to enable direct drag from the grip handle or a 350 ms press-and-hold, live corner
+    resizing, and full keyboard reorder/resize (Space, arrows, Escape). Omit `onLayoutChange` for a fixed dashboard.
   - `./avatar-picker` exports `AvatarPicker`, `avatarSeed` and `GeneratedAvatar`. The picker generates five local
     portraits from a display name. Save the seed from `onComplete` and pass it to `GeneratedAvatar` to show the chosen face.
     The [Kokonut UI reference and licence](../THIRD_PARTY.md#kokonut-ui-design-reference) credit its artwork and gestures.
