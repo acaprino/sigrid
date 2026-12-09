@@ -3,9 +3,10 @@ import { join } from 'node:path'
 import * as React from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
-import { AMBIENTS, AMBIENT_IDS, ambientTheme, ambientTone, applyAmbient, isAmbientId } from '../src/ambients'
+import { AMBIENTS, AMBIENT_IDS, ambientById, ambientTheme, ambientTone, applyAmbient, isAmbientId } from '../src/ambients'
 import { BUNDLED_FONT_IDS, DEFAULT_FONT, FONTS } from '../src/theme-catalog'
-import { BASE_THEME, FONT_VARIABLE, HEADING_FONT_VARIABLE, HEADING_STRETCH_VARIABLE, MONO_FONT_VARIABLE, NUMERIC_FONT_VARIABLE, NUMERIC_STRETCH_VARIABLE, applyFont, applyNumericFont, applyTheme, copyTheme, fontById, isFontId } from '../src/themes'
+import { tokensFor } from '../src/theme-engine'
+import { BASE_THEME, FONT_VARIABLE, HEADING_FONT_VARIABLE, HEADING_STRETCH_VARIABLE, MONO_FONT_VARIABLE, NUMERIC_FONT_VARIABLE, NUMERIC_STRETCH_VARIABLE, applyFont, applyHeadingFont, applyNumericFont, applyTheme, copyTheme, fontById, isFontId } from '../src/themes'
 import { DialogContent, DialogRoot, DialogTitle, DialogTrigger, Text } from '../src/primitives'
 import { root } from './helpers'
 
@@ -89,8 +90,12 @@ test('bundled fonts exist on disk and applyAmbient coordinates fonts, density, t
   const customKinetic = ambientTheme({ ambient: 'kinetic' })
   expect(customKinetic.controls).toBe('strong')
   expect(customKinetic.material).toBe('solid')
-  expect(customKinetic.harmony).toBe('complementary')
-  expect(customKinetic.radii?.button).toBe(9999)
+  expect(customKinetic.harmony).toBe('monochromatic')
+  expect(customKinetic.dark).toEqual({ depth: 'standard', tint: 'neutral' })
+  expect(customKinetic.radii).toEqual({ sm: 8, md: 12, lg: 20, xl: 24, button: 12, chip: 9999 })
+  expect(customKinetic.fill).toBeDefined()
+  expect(ambientById('kinetic').iconPack).toBe('phosphor')
+  expect(tokensFor(customKinetic, 'light', ambientTone('kinetic')).colors['primary']).toBe('#d14500')
 
   const source = document.createElement('div')
   const clone = document.createElement('div')
@@ -117,14 +122,17 @@ test('bundled fonts exist on disk and applyAmbient coordinates fonts, density, t
   applyAmbient(source, 'kinetic', { scheme: 'dark' })
   expect(source.getAttribute('data-ambient')).toBe('kinetic')
   expect(source.getAttribute('data-font')).toBe('figtree')
-  expect(source.getAttribute('data-font-heading')).toBe('archivo')
-  expect(source.getAttribute('data-font-numeric')).toBe('archivo')
-  expect(source.style.getPropertyValue(HEADING_STRETCH_VARIABLE)).toBe('108%')
-  expect(source.style.getPropertyValue(NUMERIC_FONT_VARIABLE)).toBe(fontById('archivo').stack)
-  expect(source.style.getPropertyValue(NUMERIC_STRETCH_VARIABLE)).toBe('108%')
+  expect(source.getAttribute('data-font-heading')).toBeNull()
+  expect(source.getAttribute('data-font-numeric')).toBeNull()
+  expect(source.style.getPropertyValue(HEADING_STRETCH_VARIABLE)).toBe('')
+  expect(source.style.getPropertyValue(NUMERIC_FONT_VARIABLE)).toBe('')
+  expect(source.style.getPropertyValue(NUMERIC_STRETCH_VARIABLE)).toBe('')
   expect(source.style.getPropertyValue(MONO_FONT_VARIABLE)).toBe('')
 
+  applyHeadingFont(source, 'archivo', 600, '108%')
+  applyNumericFont(source, 'archivo', { stretch: '108%' })
   copyTheme(source, clone)
+  expect(clone.getAttribute('data-font-heading')).toBe('archivo')
   expect(clone.getAttribute('data-font-numeric')).toBe('archivo')
   expect(clone.style.getPropertyValue(HEADING_STRETCH_VARIABLE)).toBe('108%')
   expect(clone.style.getPropertyValue(NUMERIC_STRETCH_VARIABLE)).toBe('108%')

@@ -33,6 +33,8 @@ export interface AmbientDef {
   readonly label: string
   /** Recommended seed colour (`#rrggbb`) used when an app does not supply its own brand colour. */
   readonly color: string
+  /** Keep the seed colour's lightness and chroma on primary fills (`ThemeDef.fill`) instead of pulling them to the standard text-accent lightness. */
+  readonly strongFill?: boolean | undefined
   /** Optional fixed OKLCH ground hue (degrees); absent derives the subtle ground tint from the brand colour. */
   readonly groundHue?: number | undefined
   /** OKLCH chroma of the ground ladder (0 for pure neutral grays, up to 0.02 for warm paper or tinted glass). */
@@ -69,7 +71,7 @@ export interface AmbientDef {
  * - `warm`: soft personal app (`Nunito`, plush 18px cards + `9999px` pill buttons/chips, `glass`, `analogous`, `vivid`, warm tinted ground, `PHOSPHOR_ICONS`);
  * - `focus`: ADHD-calm zero-noise flow (`Lexend`, `soft` 4/6/10px, `large` 48px rows, `calm`, `monochromatic`, `solid`, `soft` neutral dark, `DREAMDIVER_ICONS`);
  * - `editorial`: long-form reading & notes (`Atkinson Hyperlegible Next` UI, `Source Serif 4` headings, warm ivory paper, `soft`, `calm`, `tetradic`, `XIOX_ICONS`);
- * - `kinetic`: sport, fitness & nutrition (`Figtree` UI, extended `Archivo` headings & figures at `108%`, nitro orange on crisp pure-neutral surfaces, `deep` neutral dark, `12px` cards + `9999px` pill buttons/chips, `strong` borders, `solid`, `complementary`, `vivid`, `REMIX_ICONS`).
+ * - `kinetic`: sport, fitness & nutrition (`Figtree` across UI, titles and tabular figures, Nitro orange with true seed fill on cool off-white light surfaces and neutral charcoal dark surfaces, `20px` cards, `12px` buttons + `9999px` pill chips, `strong` borders, `solid`, `monochromatic`, `vivid`, `PHOSPHOR_ICONS`).
  */
 export const AMBIENTS: readonly AmbientDef[] = [
   {
@@ -208,22 +210,23 @@ export const AMBIENTS: readonly AmbientDef[] = [
     label: 'Kinetic',
     // design-check-ignore-next-line color-value: recommended seed colour for the Kinetic athletic and nutrition ambient direction
     color: '#d14500',
-    chroma: 0,
+    strongFill: true,
+    groundHue: 256,
+    chroma: 0.004,
     sidebar: 'tenue',
     palette: 'crisp',
-    harmony: 'complementary',
+    harmony: 'monochromatic',
     tone: 'vivid',
-    radii: { sm: 4, md: 8, lg: 12, xl: 16, button: 9999, chip: 9999 },
+    radii: { sm: 8, md: 12, lg: 20, xl: 24, button: 12, chip: 9999 },
     controls: 'strong',
     keys: 'plain',
     material: 'solid',
-    light: 'bright',
-    dark: { depth: 'deep', tint: 'neutral' },
+    dark: { depth: 'standard', tint: 'neutral' },
     density: 'normal',
     font: 'figtree',
-    heading: { font: 'archivo', weight: 600, stretch: '108%' },
-    numeric: { font: 'archivo', stretch: '108%' },
-    iconPack: 'remix',
+    heading: null,
+    numeric: null,
+    iconPack: 'phosphor',
   },
 ] as const
 
@@ -288,6 +291,7 @@ export function ambientTheme(pick: AmbientThemePick): ThemeDef {
     hue,
     chroma: def.chroma,
     accent: [chroma, parsed.h],
+    ...(def.strongFill && hasHue ? { fill: [parsed.L, chroma] as const } : {}),
     sidebar,
     palette: def.palette,
     harmony,

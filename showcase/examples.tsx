@@ -119,7 +119,7 @@ const STYLE_META: Readonly<Record<AmbientId, { readonly market: string; readonly
   warm: { market: 'Personal · Lifestyle · Consumer', fit: 'Habit trackers, travel, wellness, food diaries and friendly mobile-first apps', packSymbol: 'PHOSPHOR_ICONS', packEntry: '@acaprino/sigrid/icons-phosphor', sampleIcon: 'home' },
   focus: { market: 'Productivity · ADHD · Focus', fit: 'Daily task stacks, single-item triage, calm calendars and low-noise work sessions', packSymbol: 'DREAMDIVER_ICONS', packEntry: null, sampleIcon: 'focus' },
   editorial: { market: 'Learning · Knowledge · Reading', fit: 'Course readers, wikis, notes, documentation and long-form study tools', packSymbol: 'XIOX_ICONS', packEntry: '@acaprino/sigrid/icons-xiox', sampleIcon: 'file' },
-  kinetic: { market: 'Sport · Fitness · Nutrition', fit: 'Running logs, workout timers, calorie & macro trackers, outdoor routes and energetic telemetry', packSymbol: 'REMIX_ICONS', packEntry: '@acaprino/sigrid/icons-remix', sampleIcon: 'trophy' },
+  kinetic: { market: 'Sport · Fitness · Nutrition', fit: 'Athletic calm — calorie & macro trackers, workout logs, running splits and clean mobile-first telemetry', packSymbol: 'PHOSPHOR_ICONS', packEntry: '@acaprino/sigrid/icons-phosphor', sampleIcon: 'trophy' },
 }
 
 type StyleOption = SelectOption & { ambient: AmbientId | null }

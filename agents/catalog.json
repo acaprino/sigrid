@@ -841,6 +841,11 @@
          "doc": "Recommended seed colour (`#rrggbb`) used when an app does not supply its own brand colour."
         },
         {
+         "name": "strongFill",
+         "type": "boolean",
+         "doc": "Keep the seed colour's lightness and chroma on primary fills (`ThemeDef.fill`) instead of pulling them to the standard text-accent lightness."
+        },
+        {
          "name": "groundHue",
          "type": "number",
          "doc": "Optional fixed OKLCH ground hue (degrees); absent derives the subtle ground tint from the brand colour."

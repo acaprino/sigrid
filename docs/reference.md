@@ -195,7 +195,7 @@ typography (`font`, `heading`, optional `numeric` and `--font-mono`), `density`,
 - `warm` (**Personal · Lifestyle · Consumer**): `Nunito`, plush 18px cards and `9999px` pill buttons/chips, `glass`, `analogous`, `vivid`, warm tinted surfaces; pairs with `PHOSPHOR_ICONS`.
 - `focus` (**Productivity · ADHD · Daily focus**): `Lexend`, `soft` 4/6/10px, `large` 48px density, `calm`, `monochromatic`, `solid`, soft neutral dark; pairs with `DREAMDIVER_ICONS`.
 - `editorial` (**Learning · Knowledge · Reading**): `Atkinson Hyperlegible Next` UI, `Source Serif 4` headings, warm paper, `soft`, `normal`, `calm`, `tetradic`; pairs with `XIOX_ICONS`.
-- `kinetic` (**Sport · Fitness · Nutrition**): `Figtree` UI, extended `Archivo` headings and numeric figures (`108%`), nitro orange on crisp pure-neutral surfaces, `12px` cards + `9999px` pill buttons/chips, `controls: 'strong'`, `solid`, `normal`, `vivid`, `complementary`, `deep` neutral dark; pairs with `REMIX_ICONS`.
+- `kinetic` (**Sport · Fitness · Nutrition**): `Figtree` across UI, titles and tabular figures, Nitro orange (`#d14500`, true seed fill) on cool off-white light surfaces and neutral charcoal dark surfaces (`standard`), `20px` cards, `12px` buttons + `9999px` pill chips, `controls: 'strong'`, `solid`, `normal`, `vivid`, `monochromatic`; pairs with `PHOSPHOR_ICONS`.
 
 Build the `ThemeDef` with `ambientTheme({ ambient: 'kinetic', color })` (omit `color` to use the ambient's
 recommended seed), pair it with `ambientTone('kinetic')`, and call `applyAmbient(document.documentElement, 'kinetic')`
