@@ -197,7 +197,7 @@ function WidgetCell<Item extends WidgetGridItem>({
         NARROW_SPAN_CLASS[narrowSpan(span)],
         WIDE_SPAN_CLASS[span] ?? '@xl/wg:col-span-2',
         editable && 'select-none',
-        !reduceMotion && 'transition-opacity duration-(--motion-normal) ease-out',
+        !reduceMotion && 'motion-safe:transition-opacity motion-safe:duration-(--motion-normal) motion-safe:ease-out',
         dimmed && 'opacity-45',
         lifted && 'z-20',
       )}
@@ -241,7 +241,7 @@ function WidgetCell<Item extends WidgetGridItem>({
               aria-pressed={lifted}
               className={cn(
                 '-me-2 ms-auto flex size-7 shrink-0 cursor-grab touch-none touch-area items-center justify-center rounded-md text-ink-mute',
-                !reduceMotion && 'transition-colors duration-(--motion-t-colour)',
+                !reduceMotion && 'motion-safe:transition-colors motion-safe:duration-(--motion-t-colour)',
                 'hover:bg-ink/6 hover:text-ink active:bg-ink/10',
                 FOCUS_RING,
                 lifted && 'cursor-grabbing bg-ink/8 text-ink',
@@ -280,7 +280,7 @@ function WidgetCell<Item extends WidgetGridItem>({
           className={cn(
             'absolute end-0 bottom-0 flex size-7 cursor-ew-resize touch-none touch-area items-end justify-end rounded-ee-lg p-1.5 text-ink-mute',
             'opacity-0 focus-visible:opacity-100 group-hover/cell:opacity-100 [@media(hover:none)]:opacity-70',
-            !reduceMotion && 'transition-opacity duration-(--motion-t-colour)',
+            !reduceMotion && 'motion-safe:transition-opacity motion-safe:duration-(--motion-t-colour)',
             'hover:text-ink focus-visible:text-accent',
             FOCUS_RING_INSET,
           )}
