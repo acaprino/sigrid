@@ -1418,7 +1418,15 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
    place. Not the background that follows the pointer in a list with motion: it is a list item too, the last one, and
    a line on it would be drawn across the row under the pointer. */
 [data-slot="item-list"][data-divided] > li:not(:first-child):not([data-slot="hover-highlight"]) {
-  border-top: 1px solid var(--color-line);
+  /* Drawn over the pixel above the row, not added to it: a border would make every row after the first 1px taller,
+     and a list read down its columns has rows of one height. */
+  box-shadow: 0 -1px 0 var(--color-line);
+}
+@media (forced-colors: active) {
+  /* No shadow is drawn there: the line is a border, and the pixel it adds is the price of seeing it. */
+  [data-slot="item-list"][data-divided] > li:not(:first-child):not([data-slot="hover-highlight"]) {
+    border-top: 1px solid CanvasText;
+  }
 }
 /* While a theme or a scheme is being put on (`applyTheme` marks the root for two frames), nothing eases: every colour
    changes on the same frame, instead of the controls fading after the page has already changed. */
