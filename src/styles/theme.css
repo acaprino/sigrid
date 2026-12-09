@@ -1413,10 +1413,11 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   --motion-t-pop: 318ms;
   --motion-t-peak: 318ms;
 }
-/* A divided list (`ItemList divided`): a hairline between one row and the next. Only a row takes it, and a row that
-   is leaving while it holds its place: the background that follows the pointer in a list with motion is a list item
-   too, the last one, and a line on it would be drawn across the row under the pointer. */
-[data-slot="item-list"][data-divided] > :is(li[data-slot="item-row"], li:has(> [data-slot="item-row"]), li[data-slot="item-exit"]):not(:first-child) {
+/* A divided list (`ItemList divided`): a hairline between one row and the next, on every list item after the first:
+   a row, a row with a control or a swipe (the list item holds the row), a row that is leaving while it holds its
+   place. Not the background that follows the pointer in a list with motion: it is a list item too, the last one, and
+   a line on it would be drawn across the row under the pointer. */
+[data-slot="item-list"][data-divided] > li:not(:first-child):not([data-slot="hover-highlight"]) {
   border-top: 1px solid var(--color-line);
 }
 /* While a theme or a scheme is being put on (`applyTheme` marks the root for two frames), nothing eases: every colour
