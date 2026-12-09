@@ -332,13 +332,32 @@ describe('playInteractionSound', () => {
     expect(context.decodeAudioData).toHaveBeenCalledTimes(2)
     expect(context.sources).toBe(4)
 
-    // Optional sound pack entries resolve all 7 cues for every ambient and the starter set.
+    // Missing cue URL in a partial samples map returns false safely instead of throwing.
+    expect(playInteractionSound('toggle', { samples: { commit: dataUrl } as InteractionSoundSamples, createContext: factory })).toBe(false)
+
+    // Malformed base64 data URL reports onPlaybackError instead of throwing synchronously or poisoning cache.
+    const badDataError = vi.fn()
+    const badDataSamples = { commit: 'data:audio/wav;base64,a' } as InteractionSoundSamples
+    expect(playInteractionSound('commit', { samples: badDataSamples, createContext: factory, onPlaybackError: badDataError })).toBe(true)
+    await settle()
+    expect(badDataError).toHaveBeenCalledTimes(1)
+
+    // A suspended context triggers resume() synchronously inside playSoundSample so mobile Safari keeps user activation.
+    const suspended = fakeContext()
+    suspended.context.state = 'suspended'
+    expect(playInteractionSound('commit', { samples: dataSamples, createContext: suspended.factory })).toBe(true)
+    expect(suspended.context.resume).toHaveBeenCalledTimes(1)
+    await settle()
+    expect(suspended.context.sources).toBe(1)
+
+    // Optional sound pack entries resolve all 7 cues for every ambient and the starter set, and reject unknown ids.
     const starter = await loadStarterSoundSamples()
     for (const cue of INTERACTION_SOUND_CUES) expect(typeof starter[cue]).toBe('string')
     for (const ambient of AMBIENT_IDS) {
       const pack = await loadAmbientSoundSamples(ambient)
       for (const cue of INTERACTION_SOUND_CUES) expect(typeof pack[cue]).toBe('string')
     }
+    await expect(loadAmbientSoundSamples('unknown' as (typeof AMBIENT_IDS)[number])).rejects.toThrow(/Unknown Sigrid ambient/)
   })
 })
 
@@ -390,8 +409,11 @@ describe('SoundSettings', () => {
 
   test('keeps previews when the app plays sound under reduced motion', () => {
     reduceMotion()
-    render(<SoundSettings value={value} onChange={() => {}} pack="desk" respectReducedMotion={false} />)
+    const view = render(<SoundSettings value={value} onChange={() => {}} pack="desk" respectReducedMotion={false} />)
     expect(listen().getAttribute('aria-disabled')).toBeNull()
     expect(screen.getByText(DEFAULT_SOUND_SETTINGS_TEXT.defaultSound(DEFAULT_SOUND_SETTINGS_TEXT.sounds['desk-commit']))).toBeTruthy()
+    expect(screen.getByRole('combobox', { name: DEFAULT_SOUND_SETTINGS_TEXT.library }).textContent).toContain(DEFAULT_SOUND_SETTINGS_TEXT.sounds['desk-commit'])
+    view.rerender(<SoundSettings value={value} onChange={() => {}} pack="warm" respectReducedMotion={false} />)
+    expect(screen.getByRole('combobox', { name: DEFAULT_SOUND_SETTINGS_TEXT.library }).textContent).toContain(DEFAULT_SOUND_SETTINGS_TEXT.sounds['warm-commit'])
   })
 })

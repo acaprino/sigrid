@@ -13,12 +13,19 @@ function readManifest(url: string, fallback: () => Promise<InteractionSoundSampl
       ? fetch(url)
         .then(async (response) => {
           if (!response.ok) return undefined
-          const samples = await response.json() as InteractionSoundSamples
-          return INTERACTION_SOUND_CUES.every((cue) => typeof samples[cue] === 'string') ? samples : undefined
+          const raw: unknown = await response.json()
+          if (typeof raw !== 'object' || raw === null) return undefined
+          const samples = raw as Partial<InteractionSoundSamples>
+          return INTERACTION_SOUND_CUES.every((cue) => typeof samples[cue] === 'string') ? (samples as InteractionSoundSamples) : undefined
         })
         .catch(() => undefined)
       : Promise.resolve(undefined)
-    pending = local.then((found) => found ?? fallback().catch(() => undefined))
+    pending = local
+      .then((found) => found ?? fallback().catch(() => undefined))
+      .then((result) => {
+        if (!result) pendingByUrl.delete(url)
+        return result
+      })
     pendingByUrl.set(url, pending)
   }
   return pending

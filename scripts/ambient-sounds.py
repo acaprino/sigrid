@@ -6,7 +6,7 @@ keeping compliance with the ElevenCreative Sound Effects terms in THIRD_PARTY.md
 
 Subcommands:
   prompts   Write a ready-to-paste ElevenCreative Flows prompt sheet (49 cues across 7 ambients).
-  generate  Generate raw takes via ElevenLabs Sound Effects v2 (`ELEVENLABS_API_KEY` env var).
+  generate  Generate raw takes via ElevenLabs Sound Effects v3 (`ELEVENLABS_API_KEY` env var).
   master    Auto-score takes (rejecting sub-150 Hz mud), trim/shape/normalize with FFmpeg into
             48 kHz mono PCM WAVs at `sounds/ambients/<ambient>/<cue>.wav` (live in `npm run showcase`).
   status    Show coverage and acoustic metrics for raw takes and mastered WAVs.
@@ -40,7 +40,7 @@ PICKS_PATH = RAW_DIR / "picks.json"
 DEFAULT_PROMPTS_MD = SOUNDS_DIR / "elevenlabs-prompts.md"
 
 ELEVENLABS_ENDPOINT = "https://api.elevenlabs.io/v1/sound-generation"
-ELEVENLABS_MODEL = "eleven_text_to_sound_v2"
+ELEVENLABS_MODEL = "eleven_text_to_sound_v3"
 CUES = ("commit", "toggle", "delete", "reject", "undo", "detent", "cue")
 AMBIENTS = ("neotokyo", "desk", "corporate", "warm", "focus", "editorial", "kinetic")
 
@@ -468,8 +468,9 @@ def cmd_master(args: argparse.Namespace) -> None:
             override = picks.get(f"{ambient}/{cue}")
             chosen: Path | None = None
             if override:
-                cand = RAW_DIR / ambient / override
-                if cand.exists():
+                base_dir = (RAW_DIR / ambient).resolve()
+                cand = (base_dir / override).resolve()
+                if cand.is_relative_to(base_dir) and cand.is_file():
                     chosen = cand
             if chosen is None:
                 scored = []
