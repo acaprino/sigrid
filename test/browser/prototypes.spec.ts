@@ -178,6 +178,11 @@ test.describe('phone prototype', () => {
         }
       })
     const first = await drawn()
+    // Each project is one raised group of rows: its list is divided by itself, and the card is a surface of its own.
+    const groups = errands.locator('[data-slot="item-group-rows"]')
+    await expect(groups.first()).toHaveAttribute('data-variant', 'raised')
+    await expect(groups.first().locator('[data-slot="item-list"]')).toHaveAttribute('data-divided', '')
+    expect(await errands.evaluate((node) => ((window as unknown as { __sigridSurfaces?: { conflicts: () => { card: Element }[] } }).__sigridSurfaces?.conflicts() ?? []).filter((found) => node.contains(found.card)).length)).toBe(0)
     expect(first.rowHeights).toHaveLength(1)
     expect(first.ledgerStarts).toHaveLength(1)
     const held = async () => {

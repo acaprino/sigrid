@@ -8,7 +8,7 @@
 // projects are places of the sidebar and the tools are in the title bar.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { COLORS } from '@acaprino/sigrid'
-import { Button, Card, Checkbox, Column, Dot, Icon, Text, type IconName } from '@acaprino/sigrid/primitives'
+import { Button, Checkbox, Column, Dot, Icon, Text, type IconName } from '@acaprino/sigrid/primitives'
 import { ChipStrip, DescriptionList, Empty, ItemGroup, ItemList, ItemRow, SearchField, Toasts, type ToastItem } from '@acaprino/sigrid/components'
 import { AppShell, BottomTab, BottomTabs, Inspector, NavItem, PageHead, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarSearch, ToolbarSpacer, useAppShell } from '@acaprino/sigrid/layout'
 
@@ -136,10 +136,8 @@ export function App() {
     <Column gap="lg" pad="lg" width="page">
       {groups.length > 0 ? groups.map((group) => (
         // One card for a group, a hairline between its rows, and a heading that stays while they scroll.
-        <ItemGroup key={group.id} title={group.title} count={group.tasks.length} icon={group.color ? <Dot color={group.color} /> : undefined} sticky prominent flush>
-          <Card pad="xs">
-            <ItemList divided aria-label={group.title}>{group.tasks.map(row)}</ItemList>
-          </Card>
+        <ItemGroup key={group.id} title={group.title} count={group.tasks.length} icon={group.color ? <Dot color={group.color} /> : undefined} sticky prominent flush variant="raised">
+          <ItemList aria-label={group.title}>{group.tasks.map(row)}</ItemList>
         </ItemGroup>
       )) : (
         <Empty

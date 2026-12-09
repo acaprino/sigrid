@@ -8,7 +8,7 @@
 /** Elements whose own descendants are sample previews and exempt from surface-nesting checks. */
 export const SURFACE_FREE = '[data-surface-free]'
 /** Raised card containers watched by the guard. */
-export const RAISED_CARD = '[data-slot="card"], [data-slot="preview-card"], [data-slot="field-group"][data-variant="raised"], [data-slot="metric"][data-variant="raised"], [data-slot="widget-tile"], [data-slot="voice-recorder"][data-surface="raised"]'
+export const RAISED_CARD = '[data-slot="card"], [data-slot="preview-card"], [data-slot="field-group"][data-variant="raised"], [data-slot="item-group-rows"][data-variant="raised"], [data-slot="metric"][data-variant="raised"], [data-slot="widget-tile"], [data-slot="voice-recorder"][data-surface="raised"]'
 /** Overlays establish an independent surface layer above any card behind them. */
 const LAYER_BOUNDARY = '[data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="popover-content"]'
 /** Sunken containers that must never sit inside a raised card (excludes controls like ToggleGroup, SearchField, code). */
