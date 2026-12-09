@@ -304,7 +304,7 @@ flowchart TD
 | `@acaprino/sigrid/components` | Composed controls (`FormField`, `FieldGroup`, `ItemList`, `ItemRow`, `DateField`, `Empty`, `Toasts`, `PreviewCard`, `ResponseStream`) |
 | `@acaprino/sigrid/layout` | `AppShell` (lined or `frame="sheet"`), `Panel`, `Sidebar`, `TitleBar`, `BottomTabs`, `PageHead`, `ReadingLayout` |
 | `@acaprino/sigrid/assemblies` | `CommandsProvider`, `CommandPalette`, `KeyHints`, `AudioPlayer`, `Transcript`, `Dictation`, `Schedule`, `Heatmap`, `LookSettings`, `SoundSettings` |
-| Feature entries | `/table`, `/virtual`, `/reorder`, `/avatar-picker`, `/rich-text`, `/graph` (+ `graph.css`), `/terminal`, `/dock`, `/code`, `/chart` |
+| Feature entries | `/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`, `/rich-text`, `/graph` (+ `graph.css`), `/terminal`, `/dock`, `/code`, `/chart` |
 | Host & audit entries | `@acaprino/sigrid/tauri` (Tauri 2 wiring), `@acaprino/sigrid/page-audit` (`auditPage` for Playwright) |
 | Icon packs (`IconProvider`) | Default `DREAMDIVER_ICONS` (`/icons-dreamdiver`), plus Sigrid originals (`/icons-neotokyo`, `/icons-xiox`) and shadcn-aligned packs (`/icons-lucide`, `/icons-tabler`, `/icons-phosphor`, `/icons-hugeicons`, `/icons-remix`) |
 

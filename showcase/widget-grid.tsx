@@ -1,7 +1,7 @@
 // A bento dashboard whose widgets adapt their density across small (2 col), medium (3-4 col), and large (5-6 col)
 // spans, with direct drag reorder, live corner resize, cutting-mat slot guides, and spring physics.
 import { useState } from 'react'
-import { WidgetGrid, sizeForSpan, type WidgetGridItem, type WidgetSize } from '../src/reorder'
+import { WidgetGrid, sizeForSpan, type WidgetGridItem, type WidgetSize } from '../src/widget-grid'
 import { Sparkline } from '../src/components'
 import { Checkbox, Column, Progress, Text } from '../src/primitives'
 

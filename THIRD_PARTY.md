@@ -589,7 +589,7 @@ licence is the one in the package's own folder in `node_modules`.
 - **Motion**: `motion` 14.6.0 (**MIT**, Copyright (c) 2024 Motion B.V., https://github.com/motiondivision/motion),
   with `framer-motion`, `motion-dom` and `motion-utils` 14.6.0 (**MIT**, Copyright (c) 2018 Framer B.V.) that it
   depends on. The core levels load it only through `src/internal/motion-impl.tsx` in a separate chunk when an app turns
-  motion on (`animated` or `MotionProvider`); optional subpath entries `./avatar-picker` and `./reorder` (`WidgetGrid`)
+  motion on (`animated` or `MotionProvider`); optional subpath entries `./avatar-picker` and `./widget-grid`
   import `motion/react` on demand when used.
 - **Material Color Utilities**: `@material/material-color-utilities` 0.4.0 (**Apache-2.0**, Google,
   https://github.com/material-foundation/material-color-utilities). The tonal palette (HCT) that `src/palette.ts`

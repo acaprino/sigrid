@@ -21358,7 +21358,12 @@
      "also": [
       "ReorderListProps"
      ]
-    },
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/widget-grid",
+   "files": [
     {
      "file": "src/assemblies/widget-grid.tsx",
      "about": "A responsive bento grid of dashboard widgets that can be lifted, dragged, and resized directly across 2 to 6 columns.\nAdapted from Kokonut UI Widget Grid 3.0.0 (MIT, https://kokonutui.com/r/bento-grid.json), credited in THIRD_PARTY.md.\nUses Sigrid theme tokens, icons, focus rings, motion settings, RTL gestures, R4 surface tracking and localized words.",

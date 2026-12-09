@@ -164,7 +164,7 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
 2. Take every control from the toolkit, each from the entry of its level: `@acaprino/sigrid/primitives`,
    `/components`, `/layout` (the frame) and `/assemblies`; the main entry, `@acaprino/sigrid`, holds what does not
    draw (themes, density, words, motion, media queries). The catalogue says which entry exports each name: do not
-   guess it. Optional heavy parts have entries of their own (`/table`, `/virtual`, `/reorder`, `/avatar-picker`, `/rich-text`,
+   guess it. Optional heavy parts have entries of their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`, `/rich-text`,
    `/graph`, `/terminal`, `/dock`, `/code`, `/chart`; the graph also needs `@import "@acaprino/sigrid/graph.css"`; the terminal brings
    xterm's stylesheet itself, so an app imports none; a terminal keeps its keys, and the ones the app keeps are `appKeys`).
    For statistical charts, give the plot an `aria-label`. Use `formatAxis` for compact numeric ticks, `formatValue`

@@ -26,6 +26,7 @@ const ENTRIES = [
   ['@acaprino/sigrid/table', 'src/table.ts'],
   ['@acaprino/sigrid/virtual', 'src/virtual.ts'],
   ['@acaprino/sigrid/reorder', 'src/reorder.ts'],
+  ['@acaprino/sigrid/widget-grid', 'src/widget-grid.ts'],
   ['@acaprino/sigrid/avatar-picker', 'src/avatar-picker.ts'],
   ['@acaprino/sigrid/rich-text', 'src/rich-text.ts'],
   ['@acaprino/sigrid/graph', 'src/graph.ts'],
