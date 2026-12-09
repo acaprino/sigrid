@@ -283,7 +283,7 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
   (a title, three cards, two buttons) has nowhere for the eye to stop, and on a phone it is the first thing a person
   feels. Use `ProgressRing size="lg"` for a figure with a target, `Metric size="lg"` for a figure alone, and put the
   rest in a plain `ItemList` (`docs/mobile.md`, «The protagonist»; `agents/examples/plate.tsx`).
-- The frame holds still and only the content changes (`docs/patterns.md`, «The frame holds still, the content
+- R14 holds inside a screen too: the frame holds still and only the content changes (`docs/patterns.md`, «The frame holds still, the content
   changes»): the head with its tools and filters and the bar at the foot keep their place and their height through
   every filter, sort, search and scroll; the same anchor is at the same place on every item; what opens takes room
   that is already there; one line always names the part in sight; and every change the person caused is seen where

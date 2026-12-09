@@ -59,9 +59,11 @@ again is distracted, and frustrated. The owner's rule of 2026-11-23, above all o
 
 ## The frame holds still, the content changes
 
-R14 is one case of a wider rule. A person who looks away, or whose attention drops for a second, finds their place
-again by what did not move. So on every screen, decide first what stands still, and let only the content change
-inside it.
+This is R14 inside one screen, not a rule of its own: what R14 says of the shared controls from one page to the
+next holds for everything that is not content while the content of a page changes. With the return anchor of the
+first ADHD-first flow principle it has one reason: a person who looks away, or whose attention drops for a second,
+finds their place again by what did not move. So on every screen, decide first what stands still, and let only the
+content change inside it.
 
 - **A fixed frame.** The head of the screen (its name, its tools, what filters it) and the bar at the foot are the
   frame: they are there before, during and after every change of the content: a filter, a sort, a search, a scroll,
@@ -513,7 +515,9 @@ Title, tools and content in the same column share a logical gutter. The frame in
 
 ## A list read at a glance
 
-A list a person scans many times a day (tasks, messages, payments, files) is read down, not across: the eye looks for
+This is a pattern, like the screens above: it adds no rule, and puts in order the ones a list breaks first (the rows
+of `docs/mobile.md`, R2 for the accent, R14 for what stays). A list a person scans many times a day (tasks,
+messages, payments, files) is read down, not across: the eye looks for
 the same answer at the same place on every row. Order comes from taking things away and lining up what stays, never
 from styling what is there. Before a row gets a new detail, a second colour or a heavier weight, go through these in
 order, and stop at the first that is broken.
@@ -539,9 +543,8 @@ order, and stop at the first that is broken.
    state) and is read as a title, with its count quiet at the end of its line. In a list that scrolls it is
    `ItemGroup sticky`: the name of the group whose rows are on screen stays at the top until the next one takes its
    place, so a person who looks away and back knows where they are.
-7. **What filters the list never scrolls away, and never moves it.** The head of the screen (its name, its tools,
-   the chips that filter it) stays while the rows scroll under it. A tool that opens (the search field) takes a row
-   that is already there, at the same height; it does not push the list down. An action that is always possible
+7. **The list's frame holds still** («The frame holds still, the content changes», above): its head and filters
+   stay while the rows scroll, and a tool that opens does not push the list down. An action that is always possible
    (Undo) is one of the tools, not a band of its own.
 8. **Space is counted.** A line that says what the list already shows (a count under the title, a caption over the
    only group) goes. So does a gap wider than the one that separates two groups.
