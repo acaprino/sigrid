@@ -495,8 +495,8 @@ function SheetBody({ className, ref, ...props }: SheetBodyProps) {
       className={cn(
         // The frame does not scroll: its hairlines stay on its edges, over the content that passes under them.
         "relative -mx-4 -my-1 flex min-h-0 flex-1 flex-col",
-        "before:pointer-events-none before:absolute before:inset-x-4 before:top-0 before:z-10 before:h-px before:bg-line before:transition-opacity",
-        "after:pointer-events-none after:absolute after:inset-x-4 after:bottom-0 after:z-10 after:h-px after:bg-line after:transition-opacity",
+        "before:pointer-events-none before:absolute before:inset-x-4 before:top-0 before:z-10 before:h-px before:bg-line motion-safe:before:transition-opacity",
+        "after:pointer-events-none after:absolute after:inset-x-4 after:bottom-0 after:z-10 after:h-px after:bg-line motion-safe:after:transition-opacity",
         edges.above ? "before:opacity-100" : "before:opacity-0",
         edges.below ? "after:opacity-100" : "after:opacity-0",
       )}
