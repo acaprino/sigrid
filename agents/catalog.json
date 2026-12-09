@@ -24532,6 +24532,16 @@
          "doc": "Runs when the press reaches the bottom of the stack. By default uses history or exits on native Android (Tauri 2.12+)."
         },
         {
+         "name": "exitConfirmMs",
+         "type": "number",
+         "doc": "Milliseconds requiring a second Back press at the root before exiting. Defaults to `2000` when `onExitPrompt` is set, else `0`."
+        },
+        {
+         "name": "onExitPrompt",
+         "type": "(() => void)",
+         "doc": "Called on the first Back press at the root when double-press exit confirmation is active (e.g. to show a notice)."
+        },
+        {
          "name": "onError",
          "type": "TauriErrorHandler",
          "doc": "Reports listener, cleanup and native exit errors as `back`, `unlisten` or `exit`."
@@ -24952,6 +24962,195 @@
      ]
     },
     {
+     "file": "tauri/native.ts",
+     "about": "One-line native-first Tauri root integration: stamps native host markers (`data-native-host`, `data-tauri`,\n`data-platform`) so overscroll locks automatically, intercepts Android Back to dismiss open Sigrid overlays before\nhistory or double-press root exit, forwards Sigrid's interaction events to mobile haptics without manual\n`useInteractionEvents` wiring, and syncs mobile system bars (`set_system_bars`) with the active scheme and ground\ncolour. Inert in a browser: loads nothing of `@tauri-apps/api`.",
+     "components": [
+      {
+       "name": "TauriNative",
+       "doc": "Mount once at the root of a Sigrid app (inside or beside `CommandsProvider`) for zero-config Tauri desktop and mobile integration. Silent in browsers.",
+       "props": [
+        {
+         "name": "host",
+         "type": "NativeHostOptions",
+         "doc": "Override host marker options (`useNativeHost`)."
+        },
+        {
+         "name": "onBack",
+         "type": "BackNavigationHandler",
+         "doc": "Optional app-level Android Back handler run after open Sigrid overlays are dismissed."
+        },
+        {
+         "name": "closeOverlays",
+         "type": "boolean",
+         "doc": "Dismiss open Sigrid overlays on Android Back before `onBack`. Default `true`."
+        },
+        {
+         "name": "exitConfirmMs",
+         "type": "number",
+         "doc": "Milliseconds requiring a second Back press at the root before exiting. Defaults to `2000` when `onExitPrompt` is set."
+        },
+        {
+         "name": "onExitPrompt",
+         "type": "(() => void)",
+         "doc": "Called on the first Back press at the root when double-press exit confirmation is active (e.g. show a notice)."
+        },
+        {
+         "name": "onUnhandledBack",
+         "type": "((payload: TauriBackPayload) => void)",
+         "doc": "Custom fallback when Android Back reaches the bottom of the stack."
+        },
+        {
+         "name": "back",
+         "type": "boolean",
+         "doc": "Enable Android Back integration. Default `true` on Android Tauri."
+        },
+        {
+         "name": "haptics",
+         "type": "boolean",
+         "doc": "Enable automatic mobile haptics subscribed to Sigrid's root `InteractionProvider`. Default `true` on mobile Tauri."
+        },
+        {
+         "name": "hapticMap",
+         "type": "((event: InteractionFeedbackEvent) => HapticCall | null)",
+         "doc": "Custom mapping from Sigrid interaction events to native haptic calls."
+        },
+        {
+         "name": "systemBars",
+         "type": "boolean",
+         "doc": "Sync Android/iOS system bars (`set_system_bars`) with the active scheme and `--color-paper` ground colour. Default `true` on mobile Tauri."
+        },
+        {
+         "name": "systemBarsCommand",
+         "type": "string",
+         "doc": "Native command name for mobile system bars. Default `'set_system_bars'`."
+        },
+        {
+         "name": "windowTheme",
+         "type": "boolean",
+         "doc": "Also sync the desktop window theme via `window.setTheme`. Default `false` (leave `false` when a shell plugin owns desktop theme)."
+        },
+        {
+         "name": "scheme",
+         "type": "\"dark\" | \"light\"",
+         "doc": "Explicit scheme (`'light' | 'dark'`). Omitted: observes `document.documentElement.dataset.scheme`."
+        },
+        {
+         "name": "enabled",
+         "type": "boolean",
+         "doc": "Master override for all native hooks (useful in tests)."
+        },
+        {
+         "name": "onError",
+         "type": "TauriErrorHandler",
+         "doc": "Reports failed Tauri calls across Back, haptics and theme sync."
+        },
+        {
+         "name": "api",
+         "type": "Partial<TauriApi>",
+         "doc": "Fake Tauri API for unit tests without a native host."
+        }
+       ]
+      }
+     ],
+     "functions": [
+      {
+       "name": "useTauriNative",
+       "call": "(options?: TauriNativeOptions) => NativeHostState",
+       "doc": "Wires every Sigrid native-first Tauri behaviour at the app root in one call: host markers + overscroll lock, Android Back overlay dismissal & double-back exit, automatic mobile interaction haptics, and mobile system-bars theme sync. Does nothing and loads nothing of Tauri in a browser."
+      }
+     ],
+     "types": [
+      {
+       "name": "TauriNativeOptions",
+       "fields": [
+        {
+         "name": "host",
+         "type": "NativeHostOptions",
+         "doc": "Override host marker options (`useNativeHost`)."
+        },
+        {
+         "name": "onBack",
+         "type": "BackNavigationHandler",
+         "doc": "Optional app-level Android Back handler run after open Sigrid overlays are dismissed."
+        },
+        {
+         "name": "closeOverlays",
+         "type": "boolean",
+         "doc": "Dismiss open Sigrid overlays on Android Back before `onBack`. Default `true`."
+        },
+        {
+         "name": "exitConfirmMs",
+         "type": "number",
+         "doc": "Milliseconds requiring a second Back press at the root before exiting. Defaults to `2000` when `onExitPrompt` is set."
+        },
+        {
+         "name": "onExitPrompt",
+         "type": "(() => void)",
+         "doc": "Called on the first Back press at the root when double-press exit confirmation is active (e.g. show a notice)."
+        },
+        {
+         "name": "onUnhandledBack",
+         "type": "((payload: TauriBackPayload) => void)",
+         "doc": "Custom fallback when Android Back reaches the bottom of the stack."
+        },
+        {
+         "name": "back",
+         "type": "boolean",
+         "doc": "Enable Android Back integration. Default `true` on Android Tauri."
+        },
+        {
+         "name": "haptics",
+         "type": "boolean",
+         "doc": "Enable automatic mobile haptics subscribed to Sigrid's root `InteractionProvider`. Default `true` on mobile Tauri."
+        },
+        {
+         "name": "hapticMap",
+         "type": "((event: InteractionFeedbackEvent) => HapticCall | null)",
+         "doc": "Custom mapping from Sigrid interaction events to native haptic calls."
+        },
+        {
+         "name": "systemBars",
+         "type": "boolean",
+         "doc": "Sync Android/iOS system bars (`set_system_bars`) with the active scheme and `--color-paper` ground colour. Default `true` on mobile Tauri."
+        },
+        {
+         "name": "systemBarsCommand",
+         "type": "string",
+         "doc": "Native command name for mobile system bars. Default `'set_system_bars'`."
+        },
+        {
+         "name": "windowTheme",
+         "type": "boolean",
+         "doc": "Also sync the desktop window theme via `window.setTheme`. Default `false` (leave `false` when a shell plugin owns desktop theme)."
+        },
+        {
+         "name": "scheme",
+         "type": "\"dark\" | \"light\"",
+         "doc": "Explicit scheme (`'light' | 'dark'`). Omitted: observes `document.documentElement.dataset.scheme`."
+        },
+        {
+         "name": "enabled",
+         "type": "boolean",
+         "doc": "Master override for all native hooks (useful in tests)."
+        },
+        {
+         "name": "onError",
+         "type": "TauriErrorHandler",
+         "doc": "Reports failed Tauri calls across Back, haptics and theme sync."
+        },
+        {
+         "name": "api",
+         "type": "Partial<TauriApi>",
+         "doc": "Fake Tauri API for unit tests without a native host."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "TauriNativeProps"
+     ]
+    },
+    {
      "file": "tauri/permissions.ts",
      "about": "The permissions of Tauri 2 the entry's calls need, for the app's capability file (`src-tauri/capabilities/*.json`).\nThe plain skeleton of an app grants `core:default`: it holds what only reads (whether the window is maximized, the\ndouble press that maximizes from the bar) and listening to events, but not the calls that change the window. The\nidentifiers are those of Tauri's core permissions (https://v2.tauri.app/reference/acl/core-permissions/); a\npermission already in `core:default` is listed too, for a capability that does not grant it.\nA command of the app's own (Snap Layouts, a window theme through a command) needs no core permission: Tauri allows\nthe app's commands to all its windows, unless the app narrows them with `AppManifest::commands` in its `build.rs`.",
      "also": [
@@ -25106,12 +25305,17 @@
     },
     {
      "file": "tauri/window-theme.ts",
-     "about": "The theme of the window, opt-in: the scheme the page draws (`light` or `dark`) told to the window, so that what the\nsystem draws around and behind the page (the frame on a computer that keeps one, a backdrop) matches it. It goes\nthrough the window's `setTheme`, or, when the app names a command of its own, to that command with\n`{ theme: 'light' | 'dark' }` (`args` gives other arguments). It is sent when the scheme changes, not at each draw;\na send that fails goes to `onError` and the next change tries again.",
+     "about": "The theme of the window and mobile system bars: the scheme the page draws (`light` or `dark`) and, on mobile, its\nresolved ground colour (`--color-paper` as `#rrggbb`) told to the native host so the desktop frame or Android/iOS\nstatus and navigation bars match the page. Without `scheme`, observes `document.documentElement.dataset.scheme`\nautomatically. Sent only when the scheme or ground changes; a failure goes to `onError` and the next change retries.",
      "functions": [
       {
+       "name": "readGroundColor",
+       "call": "(target?: HTMLElement | null) => string | undefined",
+       "doc": "Reads the page's resolved ground colour (`--color-paper` or computed background) as `#rrggbb`, or `undefined`."
+      },
+      {
        "name": "useWindowTheme",
-       "call": "(scheme: \"light\" | \"dark\", options?: WindowThemeOptions) => void",
-       "doc": "Tells the window (or mobile status-bar command) the scheme the page draws."
+       "call": "(scheme?: \"light\" | \"dark\", options?: WindowThemeOptions) => void",
+       "doc": "Tells the window (or mobile system-bars command) the scheme and, on mobile, the ground colour the page draws."
       }
      ],
      "types": [
@@ -25121,17 +25325,22 @@
         {
          "name": "command",
          "type": "string",
-         "doc": "The app's command that takes the theme (desktop frame or mobile status bar). Without it, the window's own `setTheme`."
+         "doc": "Native command that takes the theme (desktop frame or mobile system bars). On mobile defaults to `set_system_bars`; on desktop without it uses `window.setTheme`."
         },
         {
          "name": "args",
-         "type": "((scheme: \"light\" | \"dark\") => Record<string, unknown>)",
-         "doc": "The arguments of `command` for a scheme. Default `{ theme: scheme }`."
+         "type": "((scheme: \"light\" | \"dark\", background?: string) => Record<string, unknown>)",
+         "doc": "Arguments of `command` for a scheme and optional resolved `#rrggbb` ground colour. Default `{ theme }` (plus `background` on mobile)."
         },
         {
          "name": "mobile",
          "type": "boolean",
-         "doc": "Also send on Tauri mobile hosts when a native status-bar `command` is set. Default `false`."
+         "doc": "Also send on Tauri mobile hosts (defaults `command` to `set_system_bars` and includes resolved ground colour). Default `false`."
+        },
+        {
+         "name": "includeBackground",
+         "type": "boolean",
+         "doc": "Include the resolved `--color-paper` `#rrggbb` as `background` in the command payload. Default: `true` when `mobile` is true."
         },
         {
          "name": "onError",
@@ -25141,7 +25350,7 @@
         {
          "name": "enabled",
          "type": "boolean",
-         "doc": "Default: in a window of its own (`readHost().ownWindow`), or in any Tauri host when `mobile` is true, or when `api` is given."
+         "doc": "Default: in a window of its own (`readHost().ownWindow`), or on Tauri mobile when `mobile` is true, or when `api` is given."
         },
         {
          "name": "api",
@@ -25150,6 +25359,9 @@
         }
        ]
       }
+     ],
+     "also": [
+      "DEFAULT_SYSTEM_BARS_COMMAND"
      ]
     },
     {
