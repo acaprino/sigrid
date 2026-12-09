@@ -18254,6 +18254,11 @@
          "doc": "True for short durations (<= 35 min): renders title and start time on a single compact line."
         },
         {
+         "name": "lines",
+         "type": "3 | 1 | 2",
+         "doc": "Line budget matching the block's height (`1` single compact line, `2` title over inline time and detail for 45–60 min slots, `3` stacked title, time and detail for 75+ min slots). Absent: `1` when `compact`, else `3`."
+        },
+        {
          "name": "onClick",
          "type": "((e: React.MouseEvent<HTMLButtonElement>) => void)"
         },

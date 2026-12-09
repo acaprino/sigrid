@@ -132,5 +132,19 @@ describe('Schedule', () => {
     expect(screen.getByRole('heading', { name: /dicembre 2026/i })).toBeTruthy()
     rerender(<WordsProvider locale="it-IT"><Schedule {...props} view="month" /></WordsProvider>)
     expect(screen.getByRole('heading', { name: 'December 2026' })).toBeTruthy()
+
+    // Timed blocks match their line budget to slot duration (<=35m: 1 line, 36..74m: 2 lines, >=75m: 3 lines) so text never clips.
+    const timed: readonly ScheduleEvent[] = [
+      { id: 't30', title: 'Stand-up', start: '2026-12-03T09:00', end: '2026-12-03T09:30', meta: 'Zoom' },
+      { id: 't45', title: 'Interview', start: '2026-12-03T10:00', end: '2026-12-03T10:45', meta: 'Room 2' },
+      { id: 't60', title: 'Critique', start: '2026-12-03T11:00', end: '2026-12-03T12:00', meta: 'Lab A' },
+      { id: 't90', title: 'Deep work', start: '2026-12-03T13:00', end: '2026-12-03T14:30', meta: 'Quiet' },
+    ]
+    rerender(<Schedule aria-label="Day" locale="en-GB" today="2026-12-03" date="2026-12-03" view="day" events={timed} />)
+    const blocks = [...container.querySelectorAll<HTMLElement>('[data-slot="schedule-time-block"]')]
+    expect(blocks.map((block) => block.getAttribute('data-lines'))).toEqual(['1', '2', '2', '3'])
+    expect(blocks[1]!.textContent).toContain('Room 2')
+    expect(blocks[2]!.textContent).toContain('Lab A')
+    expect(blocks[3]!.textContent).toContain('Quiet')
   })
 })

@@ -394,10 +394,11 @@
   }
   /* A card with a head (the card of a feed) does not take the step: what is in it is glanced at among other cards,
      and the page the card opens is where it is read. Its text keeps the sizes of a pointer, whatever is around it.
-     So do a strip of days and a progress ring: their fixed geometry holds compact readouts. */
+     So do a strip of days, a progress ring and a timed schedule block: their fixed geometry holds compact readouts. */
   [data-slot="card"][data-head],
   [data-slot="day-strip"],
-  [data-slot="progress-ring"] {
+  [data-slot="progress-ring"],
+  [data-slot="schedule-time-block"] {
     --text-sm: 0.875rem;
     --text-sm--line-height: calc(1.25 / 0.875);
     --text-xs: 0.8125rem;
@@ -1638,7 +1639,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
       grid-row: 1 / 4;
       width: 8rem;
       height: 8rem;
-      margin-inline-end: 1.25rem;
+      margin-inline-end: 1.5rem;
     }
     [data-slot="turntable-player-arm-wrap"] {
       top: -0.25rem;

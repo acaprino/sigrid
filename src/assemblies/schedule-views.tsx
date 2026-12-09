@@ -745,7 +745,7 @@ export function TimeGridView<T extends ScheduleEvent>({
       {/* Sticky day-header row. It and the all-day band reserve the scrollbar gutter of the hours under them (a classic
           scrollbar takes width), so their columns stay on the hours' columns. */}
       {dayHeader ? <div className="flex shrink-0 overflow-hidden border-b border-line bg-paper-2 [scrollbar-gutter:stable]">
-        <div className={cn('shrink-0 border-e border-line', compact ? 'w-12' : 'w-16')} />
+        <div className={cn('shrink-0 border-e border-line', compact ? 'w-14' : 'w-16')} />
         <div style={colStyle} className="grid min-w-0 flex-1">
           {dates.map((date) => {
             const parts = parseScheduleDate(date)
@@ -781,9 +781,9 @@ export function TimeGridView<T extends ScheduleEvent>({
       </div> : null}
 
       {/* Sticky all-day & multi-day spanning banner */}
-      <div data-slot="schedule-all-day" className="flex shrink-0 overflow-hidden border-b border-line bg-paper [scrollbar-gutter:stable]">
+      <div data-slot="schedule-all-day" className={cn('flex shrink-0 overflow-hidden border-b border-line bg-paper [scrollbar-gutter:stable]', !dayHeader && 'border-t')}>
         {/* A label longer than the gutter wraps, its lines on the end edge like the hours under it. */}
-        <div className={cn('flex shrink-0 items-center justify-end border-e border-line pe-2 py-1.5 text-end text-2xs leading-tight text-ink-mute', compact ? 'w-12' : 'w-16')}>
+        <div className={cn('flex shrink-0 items-center justify-end border-e border-line ps-1.5 pe-2 py-1.5 text-end text-2xs leading-tight text-ink-mute', compact ? 'w-14' : 'w-16')}>
           {words.allDay}
         </div>
         <div className="relative min-h-8 min-w-0 flex-1 py-1">
@@ -876,11 +876,11 @@ export function TimeGridView<T extends ScheduleEvent>({
       {/* Scrollable hourly timeline */}
       <div ref={scrollRef} data-slot="schedule-time-scroll" className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-paper [scrollbar-gutter:stable]">
         <div className="flex" style={{ height: `${gridHeightPx}px` }}>
-          <div aria-hidden="true" className={cn('relative shrink-0 select-none border-e border-line bg-paper', compact ? 'w-12' : 'w-16')}>
+          <div aria-hidden="true" className={cn('relative shrink-0 select-none border-e border-line bg-paper', compact ? 'w-14' : 'w-16')}>
             {hours.map((hour, index) => (
-              <div key={hour} className="relative h-14 pe-2 text-end">
+              <div key={hour} className="relative h-14">
                 {index > 0 ? (
-                  <span className="relative -top-2 text-2xs tabular-nums text-ink-mute">
+                  <span className="absolute top-0 end-2 -translate-y-1/2 text-2xs leading-none tabular-nums text-ink-mute">
                     {fmt.formatTime(hour * 60)}
                   </span>
                 ) : null}
@@ -924,12 +924,12 @@ export function TimeGridView<T extends ScheduleEvent>({
                   }}
                   className="relative min-w-0 border-e border-line last:border-e-0"
                 >
-                  {hours.map((hour) => {
+                  {hours.map((hour, index) => {
                     const startTime = formatMinutes(hour * 60)
                     const endTime = formatMinutes(Math.min(24 * 60, hour * 60 + Math.max(stepMinutes, 60)))
                     const whenLabel = `${fmt.monthDay.format(dateToLocalDate(date))} ${fmt.formatTime(hour * 60)}`
                     return (
-                      <div key={hour} data-slot="schedule-hour-slot" className="h-14 border-b border-line last:border-b-0">
+                      <div key={hour} data-slot="schedule-hour-slot" className={cn('h-14', index < hours.length - 1 && 'border-b border-line')}>
                         {onSlotSelect ? (
                           <button
                             type="button"
@@ -958,7 +958,7 @@ export function TimeGridView<T extends ScheduleEvent>({
                       aria-hidden="true"
                       data-slot="schedule-now-line"
                       style={{ '--sch-now': `${nowTopPct}%` } as React.CSSProperties}
-                      className="pointer-events-none absolute inset-x-0 top-(--sch-now) z-20 flex items-center"
+                      className="pointer-events-none absolute inset-x-0 top-(--sch-now) z-20 flex -translate-y-1/2 items-center"
                     >
                       <span className="-ms-1 size-2 rounded-full bg-spot-mark" />
                       <span className="h-0.5 flex-1 bg-spot-mark" />
@@ -968,8 +968,11 @@ export function TimeGridView<T extends ScheduleEvent>({
                   {dayPlacements.map((placement) => {
                     const selected = placement.event.id === selectedEventId
                     const liveEnd = resizing?.id === placement.event.id ? resizing.endMinutes : placement.endMinutes
+                    const liveStart = Math.max(minHour * 60, placement.startMinutes)
+                    const liveMinutes = Math.max(0, liveEnd - liveStart)
+                    const blockLines: 1 | 2 | 3 = liveMinutes <= 35 ? 1 : liveMinutes < 75 ? 2 : 3
                     const liveHeightPct = resizing?.id === placement.event.id
-                      ? Math.min(100 - placement.topPct, Math.max(2, ((liveEnd - Math.max(minHour * 60, placement.startMinutes)) / totalMinutes) * 100))
+                      ? Math.min(100 - placement.topPct, Math.max(2, ((liveEnd - liveStart) / totalMinutes) * 100))
                       : placement.heightPct
                     const startText = fmt.formatTime(placement.startMinutes)
                     const timeRange = fmt.formatTimeRange(placement.startMinutes, liveEnd)
@@ -992,7 +995,8 @@ export function TimeGridView<T extends ScheduleEvent>({
                         meta={placement.event.meta}
                         done={placement.event.done}
                         selected={selected}
-                        compact={placement.compact && resizing?.id !== placement.event.id}
+                        compact={blockLines === 1}
+                        lines={blockLines}
                         draggable={canDrag}
                         onDragStart={(e) => startScheduleDrag(e, placement.event, canDrag)}
                         onDragEnd={() => setDropCell(null)}
@@ -1014,7 +1018,7 @@ export function TimeGridView<T extends ScheduleEvent>({
                           '--sch-start': `${(placement.column / placement.columns) * 100}%`,
                           '--sch-w': `${100 / placement.columns}%`,
                         } as React.CSSProperties}
-                        className="absolute start-(--sch-start) top-(--sch-top) z-10 h-(--sch-h) w-(--sch-w) p-0.5"
+                        className="absolute start-(--sch-start) top-(--sch-top) z-10 h-(--sch-h) min-h-6 w-(--sch-w) p-0.5"
                       >
                         {renderCustomOrDefault(renderEvent, {
                           view,

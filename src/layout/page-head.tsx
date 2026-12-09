@@ -29,14 +29,14 @@ function PageHead({ title, titleRef, level = 1, description, start, end, childre
   const Title = `h${level}` as "h1" | "h2"
   return (
     <header data-slot="title-bar" data-head="page" className="flex shrink-0 flex-col gap-3 bg-paper px-4 pt-3 pb-3 text-ink">
-      <div className="flex min-w-0 items-start gap-2">
-        {start ? <div data-slot="page-head-start" className="-ms-2 flex h-8 shrink-0 items-center">{start}</div> : null}
+      <div className={description != null ? "flex min-w-0 items-start gap-2" : "flex min-w-0 items-center gap-2"}>
+        {start ? <div data-slot="page-head-start" className="-ms-2 flex min-h-8 shrink-0 items-center">{start}</div> : null}
         <div className="flex min-w-0 flex-1 flex-col">
           <Title ref={titleRef} tabIndex={titleRef ? -1 : undefined} data-slot="page-head-title" className="m-0 truncate text-2xl leading-8 font-heading [font-weight:max(var(--font-heading-weight,500),600)] tracking-tight text-ink">{title}</Title>
           {description != null ? <p data-slot="page-head-description" className="m-0 text-xs text-ink-mute">{description}</p> : null}
         </div>
-        {/* As tall as the title's line, so what is in it is centred on the title and not on the two lines. */}
-        {end ? <div data-slot="page-head-end" className="flex h-8 shrink-0 items-center gap-1">{end}</div> : null}
+        {/* At least as tall as the title's line, growing with 44px touch buttons so actions never spill outside the head. */}
+        {end ? <div data-slot="page-head-end" className="flex min-h-8 shrink-0 items-center gap-1">{end}</div> : null}
       </div>
       {children}
     </header>

@@ -360,6 +360,11 @@ export type ScheduleTimeBlockProps = {
   selected?: boolean | undefined
   /** True for short durations (<= 35 min): renders title and start time on a single compact line. */
   compact?: boolean | undefined
+  /**
+   * Line budget matching the block's height (`1` single compact line, `2` title over inline time and detail for
+   * 45–60 min slots, `3` stacked title, time and detail for 75+ min slots). Absent: `1` when `compact`, else `3`.
+   */
+  lines?: 1 | 2 | 3 | undefined
   onClick?: ((e: React.MouseEvent<HTMLButtonElement>) => void) | undefined
   draggable?: boolean | undefined
   onDragStart?: ((e: React.DragEvent<HTMLButtonElement>) => void) | undefined
@@ -385,6 +390,7 @@ export function ScheduleTimeBlock({
   done = false,
   selected = false,
   compact = false,
+  lines,
   onClick,
   draggable,
   onDragStart,
@@ -396,11 +402,13 @@ export function ScheduleTimeBlock({
   className,
 }: ScheduleTimeBlockProps) {
   const showResize = Boolean(onResizeStart || onResizeStep)
+  const layout: 1 | 2 | 3 = compact ? 1 : (lines ?? 3)
   return (
     <div
       data-slot="schedule-time-block"
       data-selected={selected || undefined}
-      data-compact={compact || undefined}
+      data-compact={layout === 1 || undefined}
+      data-lines={layout}
       className={cn('relative flex h-full w-full flex-col overflow-hidden rounded-md', className)}
     >
       <button
@@ -415,30 +423,40 @@ export function ScheduleTimeBlock({
         onClick={onClick}
         className={cn(
           'flex h-full w-full min-w-0 touch-manipulation select-none flex-col items-stretch overflow-hidden rounded-md text-start',
-          compact ? 'justify-center px-1.5 py-0.5' : 'gap-0.5 px-2 py-1.5',
+          layout === 1 ? 'justify-center px-2 py-0' : layout === 2 ? 'justify-center gap-0.5 px-2 py-0.5' : 'gap-0.5 px-2 py-1.5',
           selected ? 'bg-selected text-selected-ink shadow-xs' : 'bg-raised text-ink shadow-xs hover:bg-paper-2 active:bg-selected',
           FOCUS_RING_INSET,
         )}
       >
-        {compact ? (
-          <span className="flex min-w-0 items-center gap-1.5 text-2xs leading-none">
+        {layout === 1 ? (
+          <span className="flex min-w-0 shrink-0 items-center gap-1.5 text-2xs leading-4">
             <Dot color={color} tone={tone} />
             <span className={cn('min-w-0 truncate font-medium', done && 'line-through text-ink-mute')}>{title}</span>
             <span className={cn('ms-auto shrink-0 tabular-nums', selected ? 'text-selected-ink' : 'text-ink-mute')}>
               {startTime ?? timeRange}
             </span>
           </span>
-        ) : (
+        ) : layout === 2 ? (
           <>
-            <span className="flex min-w-0 items-center gap-1.5 text-xs">
+            <span className="flex min-w-0 shrink-0 items-center gap-1.5 text-xs leading-4">
               <Dot color={color} tone={tone} />
               <span className={cn('min-w-0 truncate font-medium', done && 'line-through text-ink-mute')}>{title}</span>
             </span>
-            <span className={cn('truncate ps-3.5 text-2xs tabular-nums', selected ? 'text-selected-ink' : 'text-ink-mute')}>
+            <span className={cn('shrink-0 truncate ps-3.5 text-2xs leading-4 tabular-nums', selected ? 'text-selected-ink' : 'text-ink-mute')}>
+              {meta ? <>{timeRange} · {meta}</> : timeRange}
+            </span>
+          </>
+        ) : (
+          <>
+            <span className="flex min-w-0 shrink-0 items-center gap-1.5 text-xs leading-4">
+              <Dot color={color} tone={tone} />
+              <span className={cn('min-w-0 truncate font-medium', done && 'line-through text-ink-mute')}>{title}</span>
+            </span>
+            <span className={cn('shrink-0 truncate ps-3.5 text-2xs leading-4 tabular-nums', selected ? 'text-selected-ink' : 'text-ink-mute')}>
               {timeRange}
             </span>
             {meta ? (
-              <span className={cn('truncate ps-3.5 text-2xs', selected ? 'text-selected-ink' : 'text-ink-mute')}>
+              <span className={cn('shrink-0 truncate ps-3.5 text-2xs leading-4', selected ? 'text-selected-ink' : 'text-ink-mute')}>
                 {meta}
               </span>
             ) : null}
