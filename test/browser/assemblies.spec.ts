@@ -282,3 +282,53 @@ test('LinesComposer keeps its commands inside its border in narrow gallery cards
   await expect(detail.locator('[data-slot="kbd"]').first()).toBeHidden()
   await expect.poll(() => fits(detail)).toEqual({ overflow: [], scrollOverflow: 0 })
 })
+
+test('VoiceRecorder adapts cleanly between stacked desktop and compact 390px mobile layouts with focus restore', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 840 })
+  await page.goto('/?view=assemblies#voice')
+
+  const recorder = page.getByRole('group', { name: 'Quick voice note' })
+  await expect(recorder).toBeVisible()
+  await expect(recorder).toHaveAttribute('data-layout', 'stacked')
+  await expect(recorder).toHaveAttribute('data-mode', 'idle')
+
+  // Record -> Stop -> Review -> Discard restores focus to Start recording.
+  await recorder.getByRole('button', { name: 'Start recording' }).click()
+  await expect(recorder).toHaveAttribute('data-mode', 'recording')
+  await recorder.getByRole('button', { name: 'Stop recording' }).click()
+  await expect(recorder).toHaveAttribute('data-mode', 'review')
+  await expect(recorder.getByRole('slider', { name: 'Position' })).toBeVisible()
+  await recorder.getByRole('button', { name: 'Discard' }).click()
+  await expect(recorder).toHaveAttribute('data-mode', 'idle')
+  await expect(recorder.getByRole('button', { name: 'Start recording' })).toBeFocused()
+
+  // Narrow mobile viewport (390px) switches automatically to the compact thumb-first layout with full-width actions.
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(recorder).toHaveAttribute('data-layout', 'compact')
+  await recorder.getByRole('button', { name: 'Start recording' }).click()
+  await recorder.getByRole('button', { name: 'Stop recording' }).click()
+  await expect(recorder).toHaveAttribute('data-mode', 'review')
+
+  const metrics = await recorder.evaluate((node) => {
+    const box = node.getBoundingClientRect()
+    const discard = node.querySelector('[data-action="discard"]')?.getBoundingClientRect()
+    const send = node.querySelector('[data-action="send"]')?.getBoundingClientRect()
+    const wave = node.querySelector('[data-slot="voice-recorder-wave"]')?.getBoundingClientRect()
+    return {
+      overflow: node.scrollWidth - node.clientWidth,
+      fitsViewport: box.right <= window.innerWidth + 1,
+      sameRow: Boolean(discard && send && Math.abs(discard.top - send.top) <= 1),
+      equalWidth: Boolean(discard && send && Math.abs(discard.width - send.width) <= 2),
+      wideWave: Boolean(wave && wave.width >= 200),
+      nonOverlapping: Boolean(discard && send && discard.right <= send.left + 1),
+    }
+  })
+  expect(metrics).toEqual({
+    overflow: 0,
+    fitsViewport: true,
+    sameRow: true,
+    equalWidth: true,
+    wideWave: true,
+    nonOverlapping: true,
+  })
+})

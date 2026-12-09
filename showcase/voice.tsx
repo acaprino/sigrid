@@ -1,9 +1,10 @@
-// Voice and audio: a record player, a recording with its transcript, dictation and the wave on its own.
+// Voice and audio: a voice recorder, a turntable player, a record player, a recording with its transcript, dictation and the wave on its own.
 // The samples are made in the page, so the showcase carries no audio files.
 import * as React from 'react'
-import { AudioPlayer, type AudioPlayerHandle, Dictation, Transcript, type TranscriptSegment, type TranscriptSpeaker, useDictation } from '../src/assemblies'
+import { AudioPlayer, type AudioPlayerHandle, Dictation, Transcript, type TranscriptSegment, type TranscriptSpeaker, TurntablePlayer, type TurntableTrack, VoiceRecorder, type VoiceTake, useDictation, useVoiceRecorder } from '../src/assemblies'
 import { CopyButton } from '../src/components'
-import { Button, Card, Separator, Waveform } from '../src/primitives'
+import { Button, Card, Separator, Text, Waveform } from '../src/primitives'
+import { formatClock } from '../src/internal/clock-time'
 import { Cell, Row, Section } from './parts'
 
 const SPEAKERS: readonly TranscriptSpeaker[] = [
@@ -62,9 +63,8 @@ function sampleWav(samples: Int16Array<ArrayBuffer>): Blob {
 const RECORD_SECONDS = 16
 
 /** A short melody with a soft attack and a plucked tail. */
-function sampleRecord(): Blob {
-  const notes = [60, 67, 69, 64, 62, 65, 69, 65, 59, 67, 71, 62, 60, 67, 64, 60]
-  const samples = new Int16Array(SAMPLE_RATE * RECORD_SECONDS)
+function sampleMelody(notes: readonly number[]): Blob {
+  const samples = new Int16Array(SAMPLE_RATE * notes.length)
   notes.forEach((note, second) => {
     const pitch = 440 * 2 ** ((note - 69) / 12)
     for (let i = 0; i < SAMPLE_RATE; i++) {
@@ -77,6 +77,16 @@ function sampleRecord(): Blob {
   return sampleWav(samples)
 }
 
+function sampleRecord(): Blob {
+  return sampleMelody([60, 67, 69, 64, 62, 65, 69, 65, 59, 67, 71, 62, 60, 67, 64, 60])
+}
+
+const TURNTABLE_SETS = [
+  { id: 'low-tide', title: 'Low Tide', artist: 'Pale Harbor', artwork: 0 as const, notes: [60, 64, 67, 71, 69, 64, 62, 67, 65, 69, 67, 64, 62, 65, 64, 60] },
+  { id: 'static-bloom', title: 'Static Bloom', artist: 'Juniper Wire', artwork: 1 as const, notes: [62, 65, 69, 72, 71, 69, 67, 65, 64, 67, 69, 65, 62, 64, 62, 57] },
+  { id: 'night-signal', title: 'Night Signal', artist: 'The Quiet Hours', artwork: 2 as const, notes: [57, 60, 64, 67, 69, 67, 64, 60, 59, 62, 67, 64, 60, 62, 59, 57] },
+] as const
+
 function useSample(make: () => Blob): string | null {
   const [src, setSrc] = React.useState<string | null>(null)
   React.useEffect(() => {
@@ -85,6 +95,27 @@ function useSample(make: () => Blob): string | null {
     return () => URL.revokeObjectURL(url)
   }, [make])
   return src
+}
+
+function TurntableDemo({ animated }: { animated: boolean }) {
+  const [tracks, setTracks] = React.useState<readonly TurntableTrack[]>([])
+  React.useEffect(() => {
+    const urls = TURNTABLE_SETS.map((item) => URL.createObjectURL(sampleMelody(item.notes)))
+    setTracks(
+      TURNTABLE_SETS.map((item, i) => ({
+        id: item.id,
+        src: urls[i],
+        title: item.title,
+        artist: item.artist,
+        duration: item.notes.length,
+        artwork: item.artwork,
+      })),
+    )
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url))
+    }
+  }, [])
+  return tracks.length === 0 ? null : <TurntablePlayer tracks={tracks} animated={animated} />
 }
 
 function RecordDemo({ animated }: { animated: boolean }) {
@@ -205,12 +236,75 @@ function SampleDictation({ animated }: { animated: boolean }) {
   )
 }
 
+/** Interactive VoiceRecorder with simulated speech levels: adapts automatically from stacked (desktop) to compact (mobile). */
+function VoiceRecorderDemo({ animated }: { animated: boolean }) {
+  const [lastSent, setLastSent] = React.useState<VoiceTake | null>(null)
+  return (
+    <div className="w-full">
+      <div className="flex max-w-md flex-col gap-2">
+        <VoiceRecorder
+          label="Quick voice note"
+          simulate
+          animated={animated}
+          onSend={(take) => setLastSent(take)}
+        />
+        {lastSent ? (
+          <Text variant="caption">
+            Sent take ({formatClock(lastSent.duration > 0 && lastSent.duration < 1 ? 1 : lastSent.duration)})
+          </Text>
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
+/** Compact mobile-bar VoiceRecorder wired to the browser microphone via `useVoiceRecorder`. */
+function LiveVoiceRecorderDemo({ animated }: { animated: boolean }) {
+  const [sentNote, setSentNote] = React.useState<string | null>(null)
+  const recorder = useVoiceRecorder({
+    onSend: (take) => {
+      const kb = take.blob ? `${Math.max(1, Math.round(take.blob.size / 1024))} KB` : 'no audio blob'
+      setSentNote(`Recorded ${formatClock(take.duration > 0 && take.duration < 1 ? 1 : take.duration)} (${kb})`)
+    },
+  })
+  return (
+    <div className="w-full">
+      <div className="flex max-w-sm flex-col gap-2">
+        <VoiceRecorder
+          {...recorder}
+          label="Microphone voice note"
+          layout="compact"
+          animated={animated}
+        />
+        {sentNote ? (
+          <Text variant="caption">
+            {sentNote}
+          </Text>
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
 const WAVE = Array.from({ length: 120 }, (_, at) => (at % 30 > 22 ? 0 : Math.abs(Math.sin(at * 0.7)) * (0.35 + 0.65 * Math.abs(Math.sin(at * 0.13)))))
 
 export function Voice({ animated }: { animated: boolean }) {
   return (
-    <Section id="voice" title="AudioPlayer, Transcript, Dictation, Waveform" unframed note="Use a waveform for a recording or a record face for music. Both are sliders you can seek with the pointer or the keyboard. Transcript follows the recording and lets you jump to a passage. Dictation displays speech as it arrives from the browser or from the app.">
-      <Row label="Record player">
+    <Section id="voice" title="VoiceRecorder, AudioPlayer, TurntablePlayer, Transcript, Dictation, Waveform" unframed note="Use VoiceRecorder for compact voice capture with a live scrolling waveform, take playback, seeking, and discard/send (adapting automatically to a thumb-first compact layout on narrow/mobile screens). Use AudioPlayer for a single recording or vinyl face, or TurntablePlayer for a multi-track turntable card. Transcript follows the recording and Dictation displays speech as it arrives.">
+      <Row label="VoiceRecorder: capture, playback and send (auto responsive)">
+        <VoiceRecorderDemo animated={animated} />
+      </Row>
+      <Row label="VoiceRecorder with useVoiceRecorder: compact mobile bar">
+        <LiveVoiceRecorderDemo animated={animated} />
+      </Row>
+      <Row label="TurntablePlayer: spinning vinyl card">
+        <div className="w-full">
+          <div className="max-w-sm">
+            <TurntableDemo animated={animated} />
+          </div>
+        </div>
+      </Row>
+      <Row label="AudioPlayer record variant">
         <div className="w-full">
           <div className="max-w-xs">
             <RecordDemo animated={animated} />
@@ -234,13 +328,13 @@ export function Voice({ animated }: { animated: boolean }) {
         </div>
       </Row>
       <Row label="Waveform">
-        <Cell label="a recording, a third played" className="w-64">
+        <Cell label="a recording, a third played" className="w-full max-w-64">
           <Waveform peaks={WAVE} label="Recording, a third played" progress={0.33} />
         </Cell>
-        <Cell label="neutral, only to look at" className="w-64">
+        <Cell label="neutral, only to look at" className="w-full max-w-64">
           <Waveform peaks={WAVE} label="Recording" tone="neutral" />
         </Cell>
-        <Cell label="large, in a colour of its own" className="w-64">
+        <Cell label="large, in a colour of its own" className="w-full max-w-64">
           <Waveform peaks={WAVE} label="Recording in violet" size="lg" color="violet" />
         </Cell>
       </Row>

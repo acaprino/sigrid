@@ -5,7 +5,8 @@
 // move by five seconds, PageUp and PageDown by thirty, Home and End go to the ends. The button plays and, while it
 // plays, pauses in the same place (R14); it is `secondary`, never the solid action of the screen (R3). The speed is a
 // quiet pill that goes round the `rates`.
-// The record variant presents the same timeline as a disc with an optional cover and a rotary seek gesture.
+// The record variant presents the same timeline as a disc with an optional cover and a rotary seek gesture. For a
+// multi-track turntable music card with spinning inertia, a pivoting tonearm and transport controls, use `TurntablePlayer`.
 // The wave is drawn from `peaks` when the app has them (worked out once where the file is made); without them the
 // player reads and decodes the file itself, and where it cannot (another origin, no Web Audio) the track is a resting
 // line that still fills and still seeks. Nothing moves by itself: the wave fills as the sound plays.

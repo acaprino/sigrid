@@ -4110,15 +4110,21 @@
         },
         {
          "name": "audio",
-         "type": "{ readonly play: string; readonly pause: string; readonly position: string; readonly timeOf: (now: string, total: string) => string; readonly speed: (rate: number) => string; }",
+         "type": "{ readonly play: string; readonly pause: string; readonly position: string; readonly timeOf: (now: string, total: string) => string; readonly speed: (rate: number) => string; readonly player?: string…",
          "required": true,
-         "doc": "What `AudioPlayer` says by itself."
+         "doc": "What `AudioPlayer` and `TurntablePlayer` say by itself."
         },
         {
          "name": "dictation",
          "type": "{ readonly label: string; readonly start: string; readonly stop: string; readonly listening: string; readonly level: string; readonly text: string; readonly denied: string; readonly noMicrophone: str…",
          "required": true,
          "doc": "What `Dictation` and `useDictation` say by themselves."
+        },
+        {
+         "name": "voiceRecorder",
+         "type": "{ readonly label: string; readonly start: string; readonly stop: string; readonly play: string; readonly pause: string; readonly idle: string; readonly idleTouch: string; readonly listening: string; …",
+         "required": true,
+         "doc": "What `VoiceRecorder` and `useVoiceRecorder` say by themselves."
         },
         {
          "name": "transcript",
@@ -4436,13 +4442,18 @@
         },
         {
          "name": "audio",
-         "type": "Partial<{ readonly play: string; readonly pause: string; readonly position: string; readonly timeOf: (now: string, total: string) => string; readonly speed: (rate: number) => string; }>",
-         "doc": "What `AudioPlayer` says by itself."
+         "type": "Partial<{ readonly play: string; readonly pause: string; readonly position: string; readonly timeOf: (now: string, total: string) => string; readonly speed: (rate: number) => string; readonly player?…",
+         "doc": "What `AudioPlayer` and `TurntablePlayer` say by itself."
         },
         {
          "name": "dictation",
          "type": "Partial<{ readonly label: string; readonly start: string; readonly stop: string; readonly listening: string; readonly level: string; readonly text: string; readonly denied: string; readonly noMicroph…",
          "doc": "What `Dictation` and `useDictation` say by themselves."
+        },
+        {
+         "name": "voiceRecorder",
+         "type": "Partial<{ readonly label: string; readonly start: string; readonly stop: string; readonly play: string; readonly pause: string; readonly idle: string; readonly idleTouch: string; readonly listening: …",
+         "doc": "What `VoiceRecorder` and `useVoiceRecorder` say by themselves."
         },
         {
          "name": "transcript",
@@ -14892,7 +14903,7 @@
     },
     {
      "file": "src/assemblies/audio-player.tsx",
-     "about": "A player for one recording (a voice note, a call, an answer read aloud), as a card: when the app names it, a heading\nwith the title, a quieter line and the speed; then a round button that plays and pauses and, beside it, the sound as\na wave with where it is under its start and how long it lasts under its end. The wave is the track: the part played\nis in the accent, and it is a slider (`role=\"slider\"`, one tab stop): a press or a drag goes there, Left and Right\nmove by five seconds, PageUp and PageDown by thirty, Home and End go to the ends. The button plays and, while it\nplays, pauses in the same place (R14); it is `secondary`, never the solid action of the screen (R3). The speed is a\nquiet pill that goes round the `rates`.\nThe record variant presents the same timeline as a disc with an optional cover and a rotary seek gesture.\nThe wave is drawn from `peaks` when the app has them (worked out once where the file is made); without them the\nplayer reads and decodes the file itself, and where it cannot (another origin, no Web Audio) the track is a resting\nline that still fills and still seeks. Nothing moves by itself: the wave fills as the sound plays.\nForm: one raised surface (R4: a shadow, no border); `plain` leaves the surface to what holds it. An app that shows\nthe words beside it (`Transcript`) takes the position from `onTimeChange` and sends the player to a passage through\nits `ref` (`seek`).",
+     "about": "A player for one recording (a voice note, a call, an answer read aloud), as a card: when the app names it, a heading\nwith the title, a quieter line and the speed; then a round button that plays and pauses and, beside it, the sound as\na wave with where it is under its start and how long it lasts under its end. The wave is the track: the part played\nis in the accent, and it is a slider (`role=\"slider\"`, one tab stop): a press or a drag goes there, Left and Right\nmove by five seconds, PageUp and PageDown by thirty, Home and End go to the ends. The button plays and, while it\nplays, pauses in the same place (R14); it is `secondary`, never the solid action of the screen (R3). The speed is a\nquiet pill that goes round the `rates`.\nThe record variant presents the same timeline as a disc with an optional cover and a rotary seek gesture. For a\nmulti-track turntable music card with spinning inertia, a pivoting tonearm and transport controls, use `TurntablePlayer`.\nThe wave is drawn from `peaks` when the app has them (worked out once where the file is made); without them the\nplayer reads and decodes the file itself, and where it cannot (another origin, no Web Audio) the track is a resting\nline that still fills and still seeks. Nothing moves by itself: the wave fills as the sound plays.\nForm: one raised surface (R4: a shadow, no border); `plain` leaves the surface to what holds it. An app that shows\nthe words beside it (`Transcript`) takes the position from `onTimeChange` and sends the player to a passage through\nits `ref` (`seek`).",
      "components": [
       {
        "name": "AudioPlayer",
@@ -19735,6 +19746,146 @@
      ]
     },
     {
+     "file": "src/assemblies/turntable-player.tsx",
+     "about": "A turntable audio player card with a spinning, scrubbable vinyl disc, pivoting tonearm, live five-bar equalizer,\nRPM readout, rubber-band scrubber with odometer time, and previous / play-pause / next transport controls.\nAdapted from Kokonut UI Now Playing 2.0.0 (MIT, https://kokonutui.com/r/liquid-glass-card.json), credited in THIRD_PARTY.md.\nPlays real audio when tracks supply `src` (exposing the same `AudioPlayerHandle` ref as `AudioPlayer`), or runs a\ntimed/external-engine playback loop when `src` is omitted. Uses Sigrid theme tokens, icons, focus rings, motion\npreferences, RTL mirroring and English/Italian words; glass comes solely from the theme's `material`.",
+     "components": [
+      {
+       "name": "TurntablePlayer",
+       "doc": "A vinyl turntable music player with a scrubbable spinning disc, pivoting tonearm, live equalizer and transport controls.",
+       "props": [
+        {
+         "name": "tracks",
+         "type": "readonly TurntableTrack[]",
+         "required": true,
+         "doc": "One or more tracks to play."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Accessible name for the player group. Defaults to the current track title when string, or the localized player label."
+        },
+        {
+         "name": "status",
+         "type": "React.ReactNode",
+         "doc": "Status eyebrow beside the equalizer bars. Defaults to «Now playing» (localized); pass `null` to hide."
+        },
+        {
+         "name": "defaultTrack",
+         "type": "number",
+         "doc": "Index of the track loaded first when uncontrolled."
+        },
+        {
+         "name": "trackIndex",
+         "type": "number",
+         "doc": "Controlled index of the active track."
+        },
+        {
+         "name": "autoPlay",
+         "type": "boolean",
+         "doc": "Start playing on mount. Default `false` (calm at rest until pressed)."
+        },
+        {
+         "name": "plain",
+         "type": "boolean",
+         "doc": "No raised surface of its own, for placing inside a `Card` or sheet (R4: a raised surface holds no other)."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Platter spin, flick inertia, tonearm glide, equalizer motion, rolling digits and rubber-band spring. Absent: as `MotionProvider` says."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "A colour of its own for the meter, progress fill and label art, in place of the accent: a tint of the toolkit's colour system by its name (`red`, `amber`, `blue`…, `HUE_NAMES`) or palette (`COLORS`), or any `#rrggbb`."
+        },
+        {
+         "name": "onTrackChange",
+         "type": "((index: number, track: TurntableTrack) => void)",
+         "doc": "The active track changed via Previous, Next or end-of-track advance."
+        },
+        {
+         "name": "onPrevious",
+         "type": "(() => void)",
+         "doc": "Custom handler for the Previous button (overrides built-in restart/previous behaviour)."
+        },
+        {
+         "name": "onNext",
+         "type": "(() => void)",
+         "doc": "Custom handler for the Next button (overrides built-in track advance)."
+        },
+        {
+         "name": "onTimeChange",
+         "type": "((seconds: number) => void)",
+         "doc": "Playback position changed, in whole or fractional seconds."
+        },
+        {
+         "name": "onPlayingChange",
+         "type": "((playing: boolean) => void)",
+         "doc": "Playback started or paused."
+        },
+        {
+         "name": "onEnded",
+         "type": "(() => void)",
+         "doc": "The active track reached its end."
+        },
+        {
+         "name": "ref",
+         "type": "React.Ref<AudioPlayerHandle>",
+         "doc": "Imperative `play`, `pause` and `seek` handle, matching `AudioPlayer`."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "TurntableTrack",
+       "doc": "One track loaded in `TurntablePlayer`. Supply `src` for native audio playback, or omit it for a timed preview.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "doc": "Optional stable identifier when tracks reorder or share a title."
+        },
+        {
+         "name": "src",
+         "type": "string",
+         "doc": "Audio URL to play. Omit when driving an external player or running a timed preview."
+        },
+        {
+         "name": "title",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "Track title shown beside the vinyl platter."
+        },
+        {
+         "name": "artist",
+         "type": "React.ReactNode",
+         "doc": "Artist or quieter line shown under the title."
+        },
+        {
+         "name": "duration",
+         "type": "number",
+         "doc": "Length in seconds, used before the audio file reports its own duration or without `src`."
+        },
+        {
+         "name": "artwork",
+         "type": "string | TurntableLabelArt",
+         "doc": "Safe cover image URL printed on the centre label, or a built-in geometric label design (`0`, `1`, `2`)."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "TurntableLabelArt",
+      "TurntablePlayerProps"
+     ]
+    },
+    {
      "file": "src/assemblies/use-dictation.ts",
      "about": "The browser's microphone and speech recognition, as what `Dictation` draws: `<Dictation {...useDictation()} />`.\nWhile it listens it reads the level of the voice a few times a second (Web Audio's analyser on the microphone's\nstream) and, where the browser turns speech into text (the Web Speech API: Chrome, Edge, Safari), it adds the words\nas they settle to `text` and holds the ones still changing in `interim`. Where it does not (Firefox, an embedded\npage on some systems), the level and the time still run and `supported.speech` is false: the app then sends\n`stream` to its own transcription and writes the words with `setText`. Nothing here draws, and nothing is recorded\nor sent by the hook itself: the stream ends when it stops, and when the component leaves.",
      "functions": [
@@ -19840,6 +19991,351 @@
         }
        ]
       }
+     ]
+    },
+    {
+     "file": "src/assemblies/use-voice-recorder.ts",
+     "about": "Browser microphone capture and recording for `VoiceRecorder`: `<VoiceRecorder {...useVoiceRecorder({ onSend })} />`.\nOpens the microphone via `getUserMedia`, reads live RMS levels with Web Audio's `AnalyserNode`, and records real\naudio via `MediaRecorder` into a `Blob` and object URL ready for instant playback in `review` mode. All tracks,\ntimers, AudioContext and object URLs are cleaned up on discard, reset, error and unmount. Apps with native capture\n(such as a platform-native mobile or desktop recorder) can bypass this hook and drive `VoiceRecorder` via its props.",
+     "functions": [
+      {
+       "name": "useVoiceRecorder",
+       "call": "({ mimeType, maxDuration, onRecorded, onSend: onSendOption, onDiscard: onDiscardOption }?: UseVoiceRecorderOptions) => VoiceRecorderState",
+       "doc": "Browser microphone capture, level metering and `MediaRecorder` playback state for `VoiceRecorder`."
+      }
+     ],
+     "types": [
+      {
+       "name": "RecordedVoiceTake",
+       "doc": "A completed audio recording returned when the user finishes or sends a take.",
+       "fields": [
+        {
+         "name": "blob",
+         "type": "Blob | null",
+         "required": true,
+         "doc": "Encoded audio blob captured by `MediaRecorder` (null if the browser lacks `MediaRecorder`)."
+        },
+        {
+         "name": "mimeType",
+         "type": "string",
+         "required": true,
+         "doc": "Negotiated MIME type of `blob`, when available."
+        },
+        {
+         "name": "duration",
+         "type": "number",
+         "required": true,
+         "doc": "Length of the take, in seconds."
+        },
+        {
+         "name": "peaks",
+         "type": "readonly number[]",
+         "required": true,
+         "doc": "Condensed waveform peaks (0..1) captured while recording."
+        }
+       ]
+      },
+      {
+       "name": "UseVoiceRecorderOptions",
+       "fields": [
+        {
+         "name": "mimeType",
+         "type": "string",
+         "doc": "Preferred `MediaRecorder` MIME type (falls back to the browser's best supported audio format)."
+        },
+        {
+         "name": "maxDuration",
+         "type": "number",
+         "doc": "Automatically stop recording after this many seconds."
+        },
+        {
+         "name": "onRecorded",
+         "type": "((take: RecordedVoiceTake) => void)",
+         "doc": "Called as soon as recording stops and the audio blob is finalized for review."
+        },
+        {
+         "name": "onSend",
+         "type": "((take: RecordedVoiceTake) => void)",
+         "doc": "Called when the user confirms Send in review mode, with the recorded `Blob` and metadata."
+        },
+        {
+         "name": "onDiscard",
+         "type": "(() => void)",
+         "doc": "Called when the user discards the take in review mode."
+        }
+       ]
+      },
+      {
+       "name": "VoiceRecorderState",
+       "doc": "Props spreadable into `<VoiceRecorder {...recorder} />`, plus the raw audio blob, stream and reset helper.",
+       "fields": [
+        {
+         "name": "mode",
+         "type": "VoiceRecorderMode",
+         "required": true
+        },
+        {
+         "name": "level",
+         "type": "number",
+         "required": true,
+         "doc": "Live input level (0..1) while recording."
+        },
+        {
+         "name": "peaks",
+         "type": "readonly number[]",
+         "required": true,
+         "doc": "Captured waveform levels (0..1) for the review take."
+        },
+        {
+         "name": "duration",
+         "type": "number",
+         "required": true,
+         "doc": "Elapsed recording seconds while recording, or total length in review."
+        },
+        {
+         "name": "src",
+         "type": "string",
+         "required": true,
+         "doc": "Object URL of the recorded audio for playback in review mode."
+        },
+        {
+         "name": "error",
+         "type": "string",
+         "required": true,
+         "doc": "Localized error reason when microphone access fails or is unsupported."
+        },
+        {
+         "name": "blob",
+         "type": "Blob | null",
+         "required": true,
+         "doc": "Recorded audio blob while in review mode."
+        },
+        {
+         "name": "mimeType",
+         "type": "string",
+         "required": true,
+         "doc": "Negotiated audio MIME type of `blob`."
+        },
+        {
+         "name": "stream",
+         "type": "MediaStream | null",
+         "required": true,
+         "doc": "Active microphone stream while recording, for apps that also run live transcription."
+        },
+        {
+         "name": "supported",
+         "type": "{ microphone: boolean; recorder: boolean; }",
+         "required": true,
+         "doc": "Capabilities available in this runtime."
+        },
+        {
+         "name": "onStart",
+         "type": "() => void",
+         "required": true
+        },
+        {
+         "name": "onStop",
+         "type": "() => void",
+         "required": true
+        },
+        {
+         "name": "onDiscard",
+         "type": "() => void",
+         "required": true
+        },
+        {
+         "name": "onSend",
+         "type": "(take?: VoiceTake) => void",
+         "required": true
+        },
+        {
+         "name": "reset",
+         "type": "() => void",
+         "required": true,
+         "doc": "Clears any recorded take and returns to `'idle'`."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "file": "src/assemblies/voice-recorder.tsx",
+     "about": "A compact voice recorder with a morphing capture control, scrolling live waveform, and take review with playback,\nseeking, discard and send. Adapted from Kokonut UI AI Voice 2.1.0 (MIT, https://kokonutui.com/r/ai-voice.json),\ncredited in THIRD_PARTY.md.\nThree states share one stationary control (R14): `idle` (mic), `recording` (stop mark with voice-reactive halo and\nscrolling waveform), and `review` (play/pause over the condensed take waveform, seekable by pointer or keyboard,\nwith Discard and Send actions). Automatically adapts between a centered stage on wide containers (`stacked`) and a\nthumb-first horizontal transport row with a split 2-column action bar on narrow/mobile containers (`compact`, under\n400px), or can be locked with `layout`. Works uncontrolled, paired with `useVoiceRecorder()`, or fully controlled by\nan app's own native recorder (such as a platform-native mobile or desktop capture pipeline).\nForm: one raised surface (R4: shadow, no border); `plain` leaves the surface to a `Card`, `Dialog` or `Sheet`.",
+     "components": [
+      {
+       "name": "VoiceRecorder",
+       "doc": "Voice recorder with a live scrolling waveform, take playback/seeking, discard/send, and automatic mobile layout.",
+       "props": [
+        {
+         "name": "mode",
+         "type": "VoiceRecorderMode",
+         "doc": "Controlled state (`idle`, `recording`, `review`). Omit to let `VoiceRecorder` manage state itself."
+        },
+        {
+         "name": "defaultMode",
+         "type": "VoiceRecorderMode",
+         "doc": "Initial state when uncontrolled. Default `'idle'`."
+        },
+        {
+         "name": "onModeChange",
+         "type": "((mode: VoiceRecorderMode) => void)",
+         "doc": "Called whenever the recorder transitions between `idle`, `recording` and `review`."
+        },
+        {
+         "name": "level",
+         "type": "number",
+         "doc": "Live input level from 0 to 1 while recording (e.g. from `useVoiceRecorder` or a native analyser)."
+        },
+        {
+         "name": "src",
+         "type": "string",
+         "doc": "Recorded audio URL played back in `review` mode via native `<audio>`. Omit for timed preview or external audio."
+        },
+        {
+         "name": "peaks",
+         "type": "readonly number[]",
+         "doc": "Precomputed or captured waveform peaks (0..1) drawn in `review` mode."
+        },
+        {
+         "name": "duration",
+         "type": "number",
+         "doc": "Elapsed seconds while recording, or total length in `review` mode."
+        },
+        {
+         "name": "busy",
+         "type": "string",
+         "doc": "What the app is doing after Stop or Send («Transcribing…», «Saving…»). Locks controls calmly without dimming."
+        },
+        {
+         "name": "transcript",
+         "type": "string",
+         "doc": "Optional live or post-recording transcript preview shown calmly inside the card."
+        },
+        {
+         "name": "error",
+         "type": "string",
+         "doc": "Error message shown as a `Note tone=\"error\"` (e.g. denied microphone permission)."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Accessible name of the recorder group. Absent: the toolkit's localized word («Voice recorder»)."
+        },
+        {
+         "name": "hint",
+         "type": "string",
+         "doc": "Custom idle prompt caption. Absent: «Click to speak» on fine pointers, «Tap to speak» on touch."
+        },
+        {
+         "name": "sendLabel",
+         "type": "string",
+         "doc": "Custom label for the Send button in `review` mode. Absent: «Send»."
+        },
+        {
+         "name": "discardLabel",
+         "type": "string",
+         "doc": "Custom label for the Discard button in `review` mode. Absent: «Discard»."
+        },
+        {
+         "name": "layout",
+         "type": "VoiceRecorderLayout",
+         "doc": "Layout geometry: `'auto'` (default, switches to `'compact'` under 400px), `'stacked'`, or `'compact'`."
+        },
+        {
+         "name": "plain",
+         "type": "boolean",
+         "doc": "No raised surface of its own, for embedding inside a `Card`, `Dialog` or `Sheet` (R4)."
+        },
+        {
+         "name": "primary",
+         "type": "boolean",
+         "doc": "Make Send in `review` mode the screen's one solid primary action (R3). Default `false` (`secondary`)."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean",
+         "doc": "Disables interaction."
+        },
+        {
+         "name": "autoFocus",
+         "type": "boolean",
+         "doc": "Moves focus to the main button once when the recorder mounts."
+        },
+        {
+         "name": "simulate",
+         "type": "boolean",
+         "doc": "Simulate speech-like waveform levels when recording without a live `level` feed (for demos/prototypes)."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Live waveform scroll, breathing voice halo and face crossfades. Absent: as `MotionProvider` says."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "A colour of its own for the waveform and voice halo, in place of the accent: a hue name (`HUE_NAMES`), a palette hex (`COLORS`), or any `#rrggbb`. Absent: the accent."
+        },
+        {
+         "name": "onStart",
+         "type": "(() => void)",
+         "doc": "Recording started."
+        },
+        {
+         "name": "onStop",
+         "type": "((duration: number) => void)",
+         "doc": "Recording stopped, with the take's length in seconds."
+        },
+        {
+         "name": "onSend",
+         "type": "((take: VoiceTake) => void)",
+         "doc": "Reviewed take was sent."
+        },
+        {
+         "name": "onDiscard",
+         "type": "(() => void)",
+         "doc": "Reviewed take was discarded."
+        },
+        {
+         "name": "onPlayingChange",
+         "type": "((playing: boolean) => void)",
+         "doc": "Playback in `review` mode started or paused."
+        },
+        {
+         "name": "ref",
+         "type": "React.Ref<AudioPlayerHandle>",
+         "doc": "Optional imperative playback handle (`play`, `pause`, `seek`) for `review` mode."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "VoiceTake",
+       "doc": "Summary passed to `onSend` when the person sends a reviewed recording.",
+       "fields": [
+        {
+         "name": "duration",
+         "type": "number",
+         "required": true,
+         "doc": "Length of the recorded take, in seconds."
+        },
+        {
+         "name": "peaks",
+         "type": "readonly number[]",
+         "required": true,
+         "doc": "Condensed waveform peaks (0..1) representing the take."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "VoiceRecorderLayout",
+      "VoiceRecorderMode",
+      "VoiceRecorderProps"
      ]
     },
     {

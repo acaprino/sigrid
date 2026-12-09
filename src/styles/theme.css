@@ -926,6 +926,7 @@
   [data-slot="message-body"],
   [data-slot="transcript-text"],
   [data-slot="dictation-text"],
+  [data-slot="voice-recorder-transcript"],
   [data-slot="reasoning-text"],
   [data-slot="rich-text-content"],
   [data-slot="code-view"] .cm-content,
@@ -1482,6 +1483,77 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   from { scale: 1 1; }
   to { scale: 0 1; }
 }
+@keyframes turntable-roll-in-up {
+  from { transform: translateY(90%); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes turntable-roll-out-up {
+  from { transform: none; opacity: 1; }
+  to { transform: translateY(-90%); opacity: 0; }
+}
+@keyframes turntable-roll-in-down {
+  from { transform: translateY(-90%); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes turntable-roll-out-down {
+  from { transform: none; opacity: 1; }
+  to { transform: translateY(90%); opacity: 0; }
+}
+/* TurntablePlayer: vinyl platter, grooves, centre label, pivoting tonearm and rolling odometer digits. */
+[data-slot="turntable-player-disc"] {
+  box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--color-drop) 45%, transparent);
+}
+[data-slot="turntable-player-vinyl"] {
+  fill: var(--own-light, var(--color-picture-ink-dark)) var(--own-dark, var(--color-paper-2));
+}
+[data-slot="turntable-player-groove"] {
+  fill: none;
+  stroke: color-mix(in srgb, var(--color-picture-ink-light) 8%, transparent);
+}
+[data-slot="turntable-player-rim"] {
+  fill: none;
+  stroke: color-mix(in srgb, var(--color-picture-ink-light) 16%, transparent);
+}
+[data-slot="turntable-player-label"] {
+  fill: var(--own-light, var(--color-paper-2)) var(--own-dark, var(--color-ink));
+}
+[data-slot="turntable-player-label-ink"] {
+  fill: var(--color-picture-ink-dark);
+}
+[data-slot="turntable-player-spindle"] {
+  fill: var(--color-raised);
+}
+[data-slot="turntable-player-tonearm"] {
+  height: 100%;
+  width: auto;
+  transform-origin: 77.5% 10%;
+  transform: rotate(-8deg);
+}
+[data-slot="turntable-player"][data-playing] [data-slot="turntable-player-tonearm"] {
+  transform: rotate(11deg);
+}
+[data-slot="turntable-player-tonearm-pivot"] {
+  fill: var(--color-paper-2);
+  stroke: var(--color-line);
+}
+[data-slot="turntable-player-tonearm-pin"] {
+  fill: var(--color-ink-mute);
+}
+[data-slot="turntable-player-tonearm-arm"] {
+  fill: none;
+  stroke: var(--color-ink-mute);
+}
+[data-slot="turntable-player-tonearm-head"] {
+  fill: var(--own-light, var(--color-ink-mute)) var(--own-dark, var(--color-ink-soft));
+  stroke: color-mix(in srgb, var(--color-picture-ink-light) 22%, transparent);
+  stroke-width: 0.6;
+}
+[data-slot="turntable-player-digit"] {
+  height: 1lh;
+}
+[data-slot="turntable-player-roll-prev"] {
+  display: none;
+}
 [data-slot="button"][data-interaction="reject"] {
   border-color: var(--color-destructive);
 }
@@ -1547,6 +1619,38 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   /* The halo behind the microphone of a `Dictation`: it eases to the size of the newest level, following the voice. */
   [data-slot="dictation-halo"][data-live] {
     transition: scale var(--motion-t-live) var(--motion-ease-move);
+  }
+  /* TurntablePlayer: tonearm glide, scrubber rubber-band return and odometer digits, gated on motion allowed. */
+  [data-slot="turntable-player"][data-animated] [data-slot="turntable-player-tonearm"] {
+    transition: transform var(--motion-t-peak) var(--motion-ease-move);
+  }
+  [data-slot="turntable-player"][data-animated] [data-slot="turntable-player-rail"]:not([data-dragging]) {
+    transition: transform var(--motion-t-rubber) var(--motion-spring);
+  }
+  [data-slot="turntable-player"][data-animated] [data-slot="turntable-player-roll-prev"] {
+    display: block;
+  }
+  [data-slot="turntable-player"][data-animated] [data-slot="turntable-player-roll-prev"][data-dir="up"] {
+    animation: turntable-roll-out-up var(--motion-t-progress) var(--motion-ease-enter) both;
+  }
+  [data-slot="turntable-player"][data-animated] [data-slot="turntable-player-roll-prev"][data-dir="down"] {
+    animation: turntable-roll-out-down var(--motion-t-progress) var(--motion-ease-enter) both;
+  }
+  [data-slot="turntable-player"][data-animated] [data-slot="turntable-player-roll-curr"][data-dir="up"] {
+    animation: turntable-roll-in-up var(--motion-t-progress) var(--motion-ease-enter) both;
+  }
+  [data-slot="turntable-player"][data-animated] [data-slot="turntable-player-roll-curr"][data-dir="down"] {
+    animation: turntable-roll-in-down var(--motion-t-progress) var(--motion-ease-enter) both;
+  }
+  /* VoiceRecorder: morphing control faces, review/idle bar settle and playhead overlay fade, gated on motion allowed. */
+  [data-slot="voice-recorder"][data-animated] [data-slot="voice-recorder-face"] {
+    transition: opacity var(--motion-t-press) var(--motion-ease-move), scale var(--motion-t-press) var(--motion-ease-move);
+  }
+  [data-slot="voice-recorder"][data-animated]:is([data-mode="idle"], [data-mode="review"]) [data-slot="voice-recorder-bar"] {
+    transition: transform var(--motion-t-progress) var(--motion-ease-move);
+  }
+  [data-slot="voice-recorder"][data-animated] :is([data-slot="voice-recorder-played"], [data-slot="voice-recorder-rec-dot"]) {
+    transition: opacity var(--motion-t-press) var(--motion-ease-move);
   }
   /* A row added to a moving list (`ItemList animated`) once it is shown comes in: it fades and comes down 4px. The
      hover background the list draws is not a row. */
@@ -2608,15 +2712,19 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
-  :is([data-slot="progress-track"], [data-slot="progress-segment"]) {
+  :is([data-slot="progress-track"], [data-slot="progress-segment"], [data-slot="turntable-player-rail"]) {
     forced-color-adjust: none;
     background: Canvas;
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }
-  :is([data-slot="progress-range"], [data-slot="progress-segment"][data-filled]) {
+  :is([data-slot="progress-range"], [data-slot="progress-segment"][data-filled], [data-slot="turntable-player-fill"], [data-slot="turntable-player-bar"], [data-slot="voice-recorder-played-bar"], [data-slot="voice-recorder-stop-mark"], [data-slot="voice-recorder-rec-dot"], [data-slot="voice-recorder"][data-mode="recording"] [data-slot="voice-recorder-bar"]) {
     forced-color-adjust: none;
     background: Highlight;
+  }
+  [data-slot="voice-recorder"]:not([data-mode="recording"]) [data-slot="voice-recorder-bar"] {
+    forced-color-adjust: none;
+    background: CanvasText;
   }
   [data-slot="progress-ring-track"] {
     stroke: GrayText;
@@ -2645,7 +2753,9 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     [data-slot="permission-request"][data-state="asking"],
     [data-slot="board-card"],
     [data-slot="audio-player"][data-surface="raised"],
+    [data-slot="turntable-player"][data-surface="raised"],
     [data-slot="dictation"],
+    [data-slot="voice-recorder"][data-surface="raised"],
     [data-slot="swipe-deck-card"],
     [data-slot="card-carousel-card"],
     [data-slot="chart-tooltip"],

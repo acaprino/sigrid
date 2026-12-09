@@ -648,7 +648,7 @@ export interface Words {
     readonly field: string
     readonly placeholder: string
   }
-  /** What `AudioPlayer` says by itself. */
+  /** What `AudioPlayer` and `TurntablePlayer` say by itself. */
   readonly audio: {
     /** The one button of the player, in its two states. */
     readonly play: string
@@ -658,6 +658,17 @@ export interface Words {
     readonly timeOf: (now: string, total: string) => string
     /** The name of the button that changes the speed, from the speed it shows («Speed 1.5×»). */
     readonly speed: (rate: number) => string
+    /** Fallback accessible name for an audio player region when no title or label is given. */
+    readonly player?: string | undefined
+    /** Eyebrow status shown beside the level meter in `TurntablePlayer`. */
+    readonly nowPlaying?: string | undefined
+    /** Transport buttons in `TurntablePlayer`. */
+    readonly previous?: string | undefined
+    readonly next?: string | undefined
+    /** Hint shown on the scrubbable vinyl platter of `TurntablePlayer`. */
+    readonly spinToScrub?: string | undefined
+    /** Platter speed readout in `TurntablePlayer` («33⅓ rpm»). */
+    readonly rpm?: ((value: string) => string) | undefined
   }
   /** What `Dictation` and `useDictation` say by themselves. */
   readonly dictation: {
@@ -675,6 +686,31 @@ export interface Words {
     readonly denied: string
     readonly noMicrophone: string
     readonly failed: string
+  }
+  /** What `VoiceRecorder` and `useVoiceRecorder` say by themselves. */
+  readonly voiceRecorder: {
+    /** Default accessible name of the recorder group. */
+    readonly label: string
+    /** Main stationary control labels across idle, recording, paused review and playing review. */
+    readonly start: string
+    readonly stop: string
+    readonly play: string
+    readonly pause: string
+    /** Idle prompt on fine pointers («Click to speak») and coarse touch pointers («Tap to speak»). */
+    readonly idle: string
+    readonly idleTouch: string
+    /** Active recording caption («Listening…»). */
+    readonly listening: string
+    /** Review caption («Ready to send»). */
+    readonly ready: string
+    /** Review action buttons. */
+    readonly send: string
+    readonly discard: string
+    /** Screen-reader live status announcements. */
+    readonly recordingAnnouncement: string
+    readonly readyAnnouncement: string
+    /** Error when the browser lacks `MediaRecorder` support. */
+    readonly unsupported: string
   }
   /** What `Transcript` says by itself. */
   readonly transcript: {
@@ -1437,6 +1473,12 @@ export const DEFAULT_WORDS: Words = {
     position: 'Position',
     timeOf: (now, total) => `${now} of ${total}`,
     speed: (rate) => `Speed ${rate}×`,
+    player: 'Audio player',
+    nowPlaying: 'Now playing',
+    previous: 'Previous track',
+    next: 'Next track',
+    spinToScrub: 'Spin to scrub',
+    rpm: (value) => `${value} rpm`,
   },
   dictation: {
     label: 'Dictation',
@@ -1448,6 +1490,22 @@ export const DEFAULT_WORDS: Words = {
     denied: 'The microphone is not allowed',
     noMicrophone: 'No microphone was found',
     failed: 'The microphone stopped',
+  },
+  voiceRecorder: {
+    label: 'Voice recorder',
+    start: 'Start recording',
+    stop: 'Stop recording',
+    play: 'Play recording',
+    pause: 'Pause playback',
+    idle: 'Click to speak',
+    idleTouch: 'Tap to speak',
+    listening: 'Listening…',
+    ready: 'Ready to send',
+    send: 'Send',
+    discard: 'Discard',
+    recordingAnnouncement: 'Recording',
+    readyAnnouncement: 'Recording ready to send',
+    unsupported: 'Audio recording is not supported in this browser',
   },
   transcript: {
     jump: (time, speaker) => (speaker === undefined ? `Go to ${time}` : `Go to ${time}, ${speaker}`),

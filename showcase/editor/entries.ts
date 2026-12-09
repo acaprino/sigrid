@@ -68,7 +68,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'WindowControls',
   ],
   '@acaprino/sigrid/assemblies': [
-    'AgentSteering', 'applyKeptScheme', 'AudioPlayer', 'Dictation', 'Transcript', 'useDictation', 'AttachmentMarks', 'AttachmentsSection', 'AttachmentViewer', 'AUTH_PASSWORD_MIN', 'AuthForm',
+    'AgentSteering', 'applyKeptScheme', 'AudioPlayer', 'TurntablePlayer', 'Dictation', 'Transcript', 'useDictation', 'VoiceRecorder', 'useVoiceRecorder', 'AttachmentMarks', 'AttachmentsSection', 'AttachmentViewer', 'AUTH_PASSWORD_MIN', 'AuthForm',
     'Board', 'BOARD_COLUMN_TYPE', 'BOARD_ITEM_TYPE', 'BoardCard',
     'BaseColorChoice', 'CardCarousel', 'carouselVisibleCards', 'Chat', 'ChoiceCard', 'ChoiceCards', 'ChoiceGroup', 'ChoicePreview', 'ColorMatch',
     'CommandMenubar', 'CommandPalette', 'CommandsProvider', 'CommandToolbarItems', 'ContactForm', 'Conversation', 'CONVERSATION_NEAR_PX', 'DEFAULT_MOTION_CHOICE_TEXT', 'DEFAULT_SOUND_SETTINGS_TEXT', 'DensityChoice', 'EaseCurveChoice', 'filterCommands', 'fuzzyMatch',

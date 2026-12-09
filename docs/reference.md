@@ -195,7 +195,7 @@ typography (`font`, `heading`, optional `numeric` and `--font-mono`), `density`,
 - `warm` (**Personal · Lifestyle · Consumer**): `Nunito`, plush 18px cards and `9999px` pill buttons/chips, `glass`, `analogous`, `vivid`, warm tinted surfaces; pairs with `PHOSPHOR_ICONS`.
 - `focus` (**Productivity · ADHD · Daily focus**): `Lexend`, `soft` 4/6/10px, `large` 48px density, `calm`, `monochromatic`, `solid`, soft neutral dark; pairs with `DREAMDIVER_ICONS`.
 - `editorial` (**Learning · Knowledge · Reading**): `Atkinson Hyperlegible Next` UI, `Source Serif 4` headings, warm paper, `soft`, `normal`, `calm`, `tetradic`; pairs with `XIOX_ICONS`.
-- `kinetic` (**Sport · Fitness · Nutrition**): `Figtree` across UI, titles and tabular figures, Nitro orange (`#d14500`, true seed fill) on cool off-white light surfaces and neutral charcoal dark surfaces (`standard`), `20px` cards, `12px` buttons + `9999px` pill chips, `controls: 'strong'`, `solid`, `normal`, `vivid`, `monochromatic`; pairs with `PHOSPHOR_ICONS`.
+- `kinetic` (**Sport · Fitness · Nutrition**): `Figtree` across UI, titles and tabular figures, Nitro orange (`#d14500`, true seed fill) on cool off-white light surfaces and neutral charcoal dark surfaces (`standard`), `14px` cards, `10px` buttons + `9999px` pill chips, `controls: 'strong'`, `solid`, `normal`, `vivid`, `monochromatic`; pairs with `PHOSPHOR_ICONS`.
 
 Build the `ThemeDef` with `ambientTheme({ ambient: 'kinetic', color })` (omit `color` to use the ambient's
 recommended seed), pair it with `ambientTone('kinetic')`, and call `applyAmbient(document.documentElement, 'kinetic')`
@@ -776,7 +776,11 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   and an app with its own transcription passes the same props. Such an app passes `busy` («Transcribing…») while it
   still works on the words after the stop: the heading says so and the button keeps its place, busy and not pressable.
   With `autoFocus` the button takes the focus when the card appears, for a card that replaces the control that started
-  it. `Waveform` (`/primitives`) is the wave on its own.
+  it. `VoiceRecorder` captures a voice take from one stationary morphing control (`idle` → `recording` with a live
+  scrolling waveform → `review` with condensed waveform seeking, playback, Discard and Send), switching automatically
+  from a centered `stacked` stage to a thumb-first `compact` layout below 400px (or locked with `layout`); pair it with
+  `useVoiceRecorder()` for browser `MediaRecorder` capture, or pass `mode`, `level`, `src` and `duration` from a native
+  recorder. `Waveform` (`/primitives`) is the wave on its own.
 
 ```tsx
 const player = useRef<AudioPlayerHandle>(null)
@@ -788,6 +792,8 @@ const [time, setTime] = useState(0)
 <AudioPlayer variant="record" src={track.url} label={track.title} title={track.title} subtitle={track.artist} artwork={track.coverUrl} />
 
 <Dictation {...useDictation({ lang: 'it-IT' })} placeholder="Press the microphone and speak" />
+
+<VoiceRecorder {...useVoiceRecorder({ onSend: (take) => uploadVoice(take.blob) })} primary />
 ```
 
 ```tsx
@@ -1025,7 +1031,7 @@ list below goes by what a part is for, and names parts of every level):
   `DrawerButton`, `NavList`/`NavItem`, `Panel`, `ContentSplit`, `SplitPane`.
 - `/assemblies`: `CommandPalette`, `CommandsProvider` and `KeyHints`, `useSchemeCommands`, `AuthForm`, `ContactForm`, `Wizard`,
   `Lightbox`, `Chat`, `Conversation`,
-  `PromptInput`, `LinesComposer`, `AgentSteering`, `AudioPlayer`, `Transcript`, `Dictation` and `useDictation`, `SwipeDeck`, `Tree`, `AttachmentsSection`, `AttachmentViewer`, the look settings, `ThemeGallery`,
+  `PromptInput`, `LinesComposer`, `AgentSteering`, `AudioPlayer`, `TurntablePlayer`, `Transcript`, `Dictation` and `useDictation`, `VoiceRecorder` and `useVoiceRecorder`, `SwipeDeck`, `Tree`, `AttachmentsSection`, `AttachmentViewer`, the look settings, `ThemeGallery`,
   `ColorMatch`.
 
 What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Textarea`,

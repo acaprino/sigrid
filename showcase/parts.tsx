@@ -71,7 +71,7 @@ const DETAIL_SUMMARIES: Record<string, string> = {
   terminal: 'Type commands in the live terminal while keeping app shortcuts intact.',
   code: 'Switch files and edit syntax-highlighted source code.',
   workspace: 'Work with documents and their contextual commands.',
-  voice: 'Play a recording, follow its synced transcript, and dictate.',
+  voice: 'Record and review voice takes, play recordings, follow synced transcripts, and dictate.',
 }
 
 /** The active detail supplies its header actions, sibling switcher, import snippet, and drawer triggers. */
