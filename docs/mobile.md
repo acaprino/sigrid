@@ -292,6 +292,9 @@ Lists and rows:
   (`ItemList flush`): its words start on the line of the title and the text around it, and the fill of a pressed or
   chosen row reaches 12px past that line at each side.
 - A row is two lines at most: a title cut with an ellipsis, a line under it, one fact at the end.
+- Rows of more than one line are told apart by a line (`ItemList divided`): a hairline between one row and the next,
+  as wide as the rows. Without it the gap between two rows is no wider than the gaps inside one, and a list of
+  titles, details and labels reads as one block of text. A list of one-line rows needs none.
 - The details under a title are one line. What does not fit is cut from the end, whole, and counted («+2»); it never
   wraps onto a second line and never pushes out the first detail (`OverflowList`). The row's page shows them all.
 - A press on a row opens it. What else can be done to it is in its page, or in a menu at the end of the row. A swipe

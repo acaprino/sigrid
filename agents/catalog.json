@@ -10618,6 +10618,11 @@
          "doc": "The words of the rows start on the line of what is around the list (a heading, a field, a paragraph), and the fill of a row under the pointer or chosen reaches 12px past them at each side: for a list set straight in a page or a column, as on a phone. Absent: the rows are as wide as the list and their words 12px inside it, as in a sidebar or a card, whose edge the fill must not cross."
         },
         {
+         "name": "divided",
+         "type": "boolean",
+         "doc": "A hairline between one row and the next: for rows of more than one line (a title over its facts, a control under them), where the gap between two rows is no wider than the gaps inside one and the eye cannot tell where a row ends. The line is as wide as the rows (to the fill's edge in a `flush` list) and is the list's only mark: no line before the first row or after the last, none in a list under a row (`below`) unless that list asks for it too. Absent: the rows are 2px apart with no line, as a list of one-line rows needs."
+        },
+        {
          "name": "className",
          "type": "string"
         },

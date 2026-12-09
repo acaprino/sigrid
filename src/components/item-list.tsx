@@ -64,6 +64,14 @@ export type ItemListProps = {
    * sidebar or a card, whose edge the fill must not cross.
    */
   flush?: boolean | undefined
+  /**
+   * A hairline between one row and the next: for rows of more than one line (a title over its facts, a control under
+   * them), where the gap between two rows is no wider than the gaps inside one and the eye cannot tell where a row
+   * ends. The line is as wide as the rows (to the fill's edge in a `flush` list) and is the list's only mark: no line
+   * before the first row or after the last, none in a list under a row (`below`) unless that list asks for it too.
+   * Absent: the rows are 2px apart with no line, as a list of one-line rows needs.
+   */
+  divided?: boolean | undefined
   className?: string | undefined
   children?: React.ReactNode
 }
@@ -282,7 +290,7 @@ class ItemListRows extends React.Component<ItemListRowsProps, never, Map<string,
   }
 }
 
-function ItemList({ animated, exitHoldMs = DEFAULT_EXIT_HOLD_MS, flush = false, className, children, ...props }: ItemListProps) {
+function ItemList({ animated, exitHoldMs = DEFAULT_EXIT_HOLD_MS, flush = false, divided = false, className, children, ...props }: ItemListProps) {
   // The same answer `HoverFollow` gets: the rows give up their own hover fill only while it draws the shared one.
   const followed = useMotion(animated) !== null
   const allowed = useMotionAllowed(animated)
@@ -394,8 +402,10 @@ function ItemList({ animated, exitHoldMs = DEFAULT_EXIT_HOLD_MS, flush = false, 
     })
   })
 
+  // The line of a divided list is the stylesheet's (`theme.css`, `[data-divided]`): it is for the rows alone, and the
+  // background that follows the pointer is a list item too.
   return (
-    <ul ref={setList} role="list" data-slot="item-list" data-entering={(allowed && shown) || undefined} {...props} data-flush={flush || undefined} className={cn("flex flex-col gap-0.5", flush && "-mx-3", className)}>
+    <ul ref={setList} role="list" data-slot="item-list" data-entering={(allowed && shown) || undefined} {...props} data-flush={flush || undefined} data-divided={divided || undefined} className={cn("flex flex-col", !divided && "gap-0.5", flush && "-mx-3", className)}>
       <ExitDirectionContext.Provider value={exitDirection}>
         <FollowedContext.Provider value={followed}>
           <ItemListRows list={list} entries={keyed === null ? null : nextEntries} exitHoldMs={exitHoldMs} finishExit={finishExit}>
