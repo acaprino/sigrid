@@ -10,6 +10,7 @@ import {
   CommandPalette, CommandsProvider, KeyHints, PALETTE_COMMAND, UNDO_COMMAND, useCommand, useInteractionUndo,
   useKeptMotion, useKeptSound, useMotionCommands, useSchemeCommands,
 } from '@acaprino/sigrid/assemblies'
+import { TauriNative } from '@acaprino/sigrid/tauri'
 import { APP, LOOK, MOTION, SOUND } from './look'
 import { Settings, useKeptLanguage } from './Settings'
 
@@ -134,6 +135,14 @@ function Screens({ language, onLanguage }: { language: SigridLanguage; onLanguag
 
   return (
     <>
+      <TauriNative
+        onExitPrompt={() =>
+          setNotices((list) => [
+            ...list.filter((notice) => notice.id !== 'sigrid.exit'),
+            { id: 'sigrid.exit', text: language === 'it' ? 'Premi di nuovo indietro per uscire.' : 'Press back again to exit.' },
+          ])
+        }
+      />
       <AppShell
         contentLabel={PLACES[place].label}
         titleBar={

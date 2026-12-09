@@ -2,6 +2,8 @@
 // apart from the toolkit's source (`src/` knows nothing of a shell) and from its main entry: an app that runs only in a
 // browser never imports it. `@tauri-apps/api` is an optional peer, imported only inside the functions, the first time
 // one acts: a page in a browser that imports this entry calls and loads nothing of Tauri.
+// - `TauriNative` and `useTauriNative`: zero-config root bridge combining `useNativeHost`, `useBackNavigation`,
+//   auto-subscribed mobile `useHaptics`, and mobile system-bars theme sync (`set_system_bars`).
 // - `readHost()` and `readPlatform()`: in a Tauri window or not, on a phone or a computer, which OS (`ios`, `android`, `macos`, `windows`, `linux`, `web`).
 // - `useNativeHost`: stamps `data-tauri` and `data-platform` on the root so `theme.css` locks document overscroll.
 // - `useBackNavigation`: LIFO back handler stack wired to Android's hardware/gesture back button (`onBackButtonPress`), closing open overlays first.
@@ -43,9 +45,10 @@ export {
   type InteractionFeedbackEvent,
   type InteractionFeedbackOptions,
 } from './interaction'
+export { TauriNative, useTauriNative, type TauriNativeOptions, type TauriNativeProps } from './native'
 export { useNativeHost, type NativeHostOptions, type NativeHostState } from './native-host'
 export { TAURI_PERMISSIONS } from './permissions'
 export { useSnapLayouts, type CaptionRect, type SnapLayoutsOptions, type SnapLayoutsWiring } from './snap-layouts'
 export { useWindowControls, type WindowControlsOptions, type WindowControlsWiring } from './window-controls'
-export { useWindowTheme, type WindowThemeOptions } from './window-theme'
+export { DEFAULT_SYSTEM_BARS_COMMAND, readGroundColor, useWindowTheme, type WindowThemeOptions } from './window-theme'
 export { clampZoom, createZoom, stepZoom, useZoom, zoomKey, type UseZoomOptions, type ZoomController, type ZoomKey, type ZoomOptions } from './zoom'

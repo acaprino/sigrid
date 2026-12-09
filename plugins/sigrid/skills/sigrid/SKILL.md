@@ -101,7 +101,10 @@ transition. See `docs/patterns.md`, “Keep a reference across views”, and the
   and `Slider`/`SwipeDeck` detent events are built in and respect reduced motion automatically. Never build ad-hoc event buses or manual `Z` undo listeners: call `useInteractionUndo` once at
   the app/shell root to connect undoable commits to `Toasts` (R12), use `useInteractionCue` for custom distant targets,
   mount `<InteractionSound enabled={...} />` with `SoundSettings` in look settings for opt-in procedural Web Audio cues,
-  and `useInteractionEvents` (or `useInteractionFeedback` from `@acaprino/sigrid/tauri`) for root feedback. Never put
+  mount `<TauriNative />` from `@acaprino/sigrid/tauri` once at the app root for automatic Tauri host markers,
+  overscroll lock, Android Back overlay dismissal + double-press exit, mobile interaction haptics and mobile
+  system-bars theme/ground sync (`set_system_bars`), and use `useInteractionEvents` (or `useInteractionFeedback` from
+  `@acaprino/sigrid/tauri`) only for custom native commands. Never put
   `onClick` beside `command` or `onAction` on a `<Button>` (`sigrid-check` flags `command-with-onclick`). Optionally
   augment `SigridCommands` / `SigridCues` via `declare module '@acaprino/sigrid'` for compile-time typed ids. In browser
   tests, inspect `window.__sigridInteractions.events()` and `.orphans()`.

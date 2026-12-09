@@ -2,14 +2,17 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { StrictMode, useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
+import { InteractionProvider, useInteraction } from '../src'
 import { WindowControls } from '../src/layout'
 import { Dialog } from '../src/components/Dialog'
 import {
+  TauriNative,
   createNativeDialogs,
   createZoom,
   useBackNavigation,
   useHaptics,
   useWindowControls,
+  useWindowTheme,
   type BackNavigationHandler,
   type BackNavigationOptions,
   type HapticsOptions,
@@ -248,5 +251,108 @@ describe('native dialogs (createNativeDialogs)', () => {
     invoke.mockRejectedValueOnce(refusal)
     expect(await dialogs.ask('Leave?', { confirmLabel: 'Leave' })).toBe(false)
     expect(onError).toHaveBeenCalledExactlyOnceWith('dialog', refusal)
+  })
+})
+
+describe('native-first Tauri root bridge (TauriNative, double-back, system bars)', () => {
+  test('double-press root exit prompts first and exits on the second press within exitConfirmMs', async () => {
+    let back: ((payload: TauriBackPayload) => void) | undefined
+    const exit = vi.fn(async () => {})
+    const onExitPrompt = vi.fn()
+    const api: Partial<TauriApi> = {
+      onBackButtonPress: async (cb) => { back = cb; return () => {} },
+      exit,
+    }
+    function Root() {
+      useBackNavigation(undefined, { api, exitConfirmMs: 2000, onExitPrompt })
+      return null
+    }
+    render(<Root />)
+    await flush()
+    back?.({ canGoBack: false })
+    expect(onExitPrompt).toHaveBeenCalledTimes(1)
+    expect(exit).not.toHaveBeenCalled()
+    back?.({ canGoBack: false })
+    expect(exit).toHaveBeenCalledExactlyOnceWith(0)
+  })
+
+  test('useWindowTheme observes data-scheme and --color-paper for mobile set_system_bars', async () => {
+    const invoke = vi.fn(async () => {})
+    const root = document.documentElement
+    const prevScheme = root.dataset.scheme
+    const prevPaper = root.style.getPropertyValue('--color-paper')
+    root.dataset.scheme = 'dark'
+    root.style.setProperty('--color-paper', '#12161e')
+    function Probe() {
+      useWindowTheme(undefined, { mobile: true, api: { invoke } })
+      return null
+    }
+    try {
+      render(<Probe />)
+      await flush()
+      expect(invoke).toHaveBeenCalledExactlyOnceWith('set_system_bars', { theme: 'dark', background: '#12161e' })
+      await act(async () => {
+        root.dataset.scheme = 'light'
+        root.style.setProperty('--color-paper', '#fafafa')
+        await flush()
+      })
+      await waitFor(() => expect(invoke).toHaveBeenLastCalledWith('set_system_bars', { theme: 'light', background: '#fafafa' }))
+    } finally {
+      if (prevScheme === undefined) delete root.dataset.scheme
+      else root.dataset.scheme = prevScheme
+      if (prevPaper) root.style.setProperty('--color-paper', prevPaper)
+      else root.style.removeProperty('--color-paper')
+    }
+  })
+
+  test('TauriNative wires root host markers, auto-subscribed haptics, Back and system bars in one mount', async () => {
+    let back: ((payload: TauriBackPayload) => void) | undefined
+    const invoke = vi.fn(async () => {})
+    const exit = vi.fn(async () => {})
+    const onExitPrompt = vi.fn()
+    const api: Partial<TauriApi> = {
+      invoke,
+      exit,
+      onBackButtonPress: async (cb) => { back = cb; return () => {} },
+    }
+    const root = document.documentElement
+    const prevScheme = root.dataset.scheme
+    const prevPaper = root.style.getPropertyValue('--color-paper')
+    root.dataset.scheme = 'dark'
+    root.style.setProperty('--color-paper', '#141414')
+    function Trigger() {
+      const { emit } = useInteraction()
+      return <button onClick={() => emit({ kind: 'commit', tone: 'commit', source: 'pointer' })}>Save</button>
+    }
+    try {
+      const view = render(
+        <InteractionProvider>
+          <TauriNative enabled host={{ platform: 'android' }} onExitPrompt={onExitPrompt} api={api} />
+          <Trigger />
+        </InteractionProvider>,
+      )
+      await flush()
+      expect(root.hasAttribute('data-native-host')).toBe(true)
+      expect(root.getAttribute('data-platform')).toBe('android')
+      expect(invoke).toHaveBeenCalledWith('set_system_bars', { theme: 'dark', background: '#141414' })
+
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+      await flush()
+      expect(invoke).toHaveBeenCalledWith('plugin:haptics|impact_feedback', { style: 'light' })
+
+      back?.({ canGoBack: false })
+      expect(onExitPrompt).toHaveBeenCalledTimes(1)
+      expect(exit).not.toHaveBeenCalled()
+      back?.({ canGoBack: false })
+      expect(exit).toHaveBeenCalledExactlyOnceWith(0)
+
+      view.unmount()
+      expect(root.hasAttribute('data-native-host')).toBe(false)
+    } finally {
+      if (prevScheme === undefined) delete root.dataset.scheme
+      else root.dataset.scheme = prevScheme
+      if (prevPaper) root.style.setProperty('--color-paper', prevPaper)
+      else root.style.removeProperty('--color-paper')
+    }
   })
 })

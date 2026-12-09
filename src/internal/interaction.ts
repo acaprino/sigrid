@@ -154,6 +154,8 @@ export interface InteractionBridge {
 }
 
 const DEBUG_KEY = '__sigridInteractions'
+// Shared with optional host adapters outside `src/` so root feedback subscribers stay decoupled from toolkit imports.
+const EXTERNAL_LISTENERS_KEY = Symbol.for('sigrid.interaction.external')
 
 function safeNotify<T>(listeners: Iterable<(arg: T) => void>, arg: T): void {
   for (const listener of [...listeners]) {
@@ -381,7 +383,12 @@ export function InteractionProvider({ bridge, children }: InteractionProviderPro
       orphans: () => active.orphans(),
     }
     host[DEBUG_KEY] = handle
+    const unsubscribeExternal = active.subscribe((event) => {
+      const external = Reflect.get(window, EXTERNAL_LISTENERS_KEY) as Set<InteractionListener> | undefined
+      if (external && external.size > 0) safeNotify(external, event)
+    })
     return () => {
+      unsubscribeExternal()
       if (host[DEBUG_KEY] !== handle) return
       if (previous === undefined) delete host[DEBUG_KEY]
       else host[DEBUG_KEY] = previous
