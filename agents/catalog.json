@@ -10542,6 +10542,11 @@
          "doc": "The level of its heading: 2 (the default) for a group of the page, 3 for a group inside a part."
         },
         {
+         "name": "sticky",
+         "type": "boolean",
+         "doc": "The heading stays at the top of what scrolls while the rows of its group pass under it, and the heading of the next group pushes it away: in a long list the reader always sees which group the rows in sight belong to. It stands on the page's own fill, so the rows do not show through. For a list set in the page, whose scrolling is the page's; not in a card or a sidebar, whose fill is another."
+        },
+        {
          "name": "icon",
          "type": "React.ReactNode",
          "doc": "Before the name: the colour the person gave to it (a `Dot`) or an icon. Without one the slot stays, empty, so the names line up."

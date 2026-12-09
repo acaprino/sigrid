@@ -1057,6 +1057,13 @@ export type ItemGroupProps = Omit<React.HTMLAttributes<HTMLElement>, "className"
   title: string
   /** The level of its heading: 2 (the default) for a group of the page, 3 for a group inside a part. */
   level?: 2 | 3 | 4 | undefined
+  /**
+   * The heading stays at the top of what scrolls while the rows of its group pass under it, and the heading of the
+   * next group pushes it away: in a long list the reader always sees which group the rows in sight belong to. It
+   * stands on the page's own fill, so the rows do not show through. For a list set in the page, whose scrolling is
+   * the page's; not in a card or a sidebar, whose fill is another.
+   */
+  sticky?: boolean | undefined
   /** Before the name: the colour the person gave to it (a `Dot`) or an icon. Without one the slot stays, empty, so the names line up. */
   icon?: React.ReactNode
   /** How many things it holds, beside the name (a `Count`); nothing is drawn without it. */
@@ -1089,7 +1096,7 @@ export type ItemGroupProps = Omit<React.HTMLAttributes<HTMLElement>, "className"
  * unfolds the rows (a button with `aria-expanded` that names them), and the arrow turns where motion is on. The
  * attributes and handlers the app gives (a `data-*`, the handlers of a drop) go on the group's own element.
  */
-function ItemGroup({ title, level = 2, icon, count, actions, collapsible = false, defaultOpen = true, open: held, onOpenChange, animated, flush = false, children, ...rest }: ItemGroupProps) {
+function ItemGroup({ title, level = 2, icon, count, actions, sticky = false, collapsible = false, defaultOpen = true, open: held, onOpenChange, animated, flush = false, children, ...rest }: ItemGroupProps) {
   const motion = useMotion(animated)
   const [own, setOwn] = React.useState(defaultOpen)
   const shown = !collapsible || (held ?? own)
@@ -1114,7 +1121,7 @@ function ItemGroup({ title, level = 2, icon, count, actions, collapsible = false
   )
   return (
     <section {...rest} aria-labelledby={headingId} data-slot="item-group" data-open={shown ? "" : undefined} data-flush={flush || undefined} className="flex min-w-0 flex-col gap-0.5">
-      <div data-slot="item-group-heading" className="flex min-h-(--control-xs) items-center gap-1 text-ink-mute pointer-coarse:min-h-11">
+      <div data-slot="item-group-heading" data-sticky={sticky || undefined} className={cn("flex min-h-(--control-xs) items-center gap-1 text-ink-mute pointer-coarse:min-h-11", sticky && "sticky top-0 z-10 bg-paper")}>
         <Heading id={headingId} className={cn("flex min-w-0 flex-1", GROUP_LABEL)}>
           {collapsible ? (
             <button type="button" aria-expanded={shown} aria-controls={bodyId} onClick={toggle} className={cn("flex min-h-(--control-xs) min-w-0 flex-1 cursor-default items-center gap-2 rounded-md px-3 text-start hover:text-ink active:bg-ink/6 active:text-ink pointer-coarse:min-h-11", flush && "-mx-3", FOCUS_RING_INSET)}>
