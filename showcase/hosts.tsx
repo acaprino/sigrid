@@ -205,6 +205,7 @@ export function Host({ app, device, host, animated, theme, look, address, densit
       <InteractionSound
         enabled={look.sound?.enabled ?? false}
         volume={look.sound?.volume}
+        sounds={look.sound?.sounds}
         pack={ambientDef.soundPack}
         samples={ambientSamples}
       />

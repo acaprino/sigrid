@@ -298,7 +298,9 @@ Lists and rows:
   (`facts`) give each row its own shape: keep them for a list of few rows, or for a wide one.
 - Rows of more than one line are told apart by a line (`ItemList divided`): a hairline between one row and the next,
   as wide as the rows. Without it the gap between two rows is no wider than the gaps inside one, and a list of
-  titles, details and labels reads as one block of text. A list of one-line rows needs none.
+  titles, details and labels reads as one block of text. A list of one-line rows needs none. The rows of a group
+  come divided by themselves in `ItemGroup variant="raised"` (one card for the group, on the page) or `"quiet"`
+  (flush, inside a card or a sheet).
 - The search of a screen opens in the row under its title, in the room of what is there (`PageHead search`, with
   `searching` and the pressed button in `end`): the head keeps its height and the first row does not move.
 - A list that scrolls is in groups whose heading stays (`ItemGroup sticky`), read as a title (`prominent`): the name of the group whose rows are on

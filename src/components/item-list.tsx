@@ -24,6 +24,7 @@ import { cn } from "../lib/utils"
 import { FOCUS_RING, FOCUS_RING_INSET } from "../lib/focus"
 import { GROUP_LABEL, ROW_CHOSEN, ROW_HOVER, ROW_HOVER_FOLLOWED } from "../lib/rows"
 import { useReveal } from "../internal/reveal"
+import { trackSurface } from "../internal/surfaces"
 import { Count } from "../primitives/count"
 import { motionCurve, motionMs, moveMs, onMotionChange, useMotion, useMotionAllowed } from "../internal/motion"
 import { MOTION_TIMING, rubberBand as rubber } from "../internal/motion-registry"
@@ -69,7 +70,8 @@ export type ItemListProps = {
    * them), where the gap between two rows is no wider than the gaps inside one and the eye cannot tell where a row
    * ends. The line is as wide as the rows (to the fill's edge in a `flush` list) and is the list's only mark: no line
    * before the first row or after the last, none in a list under a row (`below`) unless that list asks for it too.
-   * Absent: the rows are 2px apart with no line, as a list of one-line rows needs.
+   * Absent: the rows are 2px apart with no line, as a list of one-line rows needs, unless the list is the rows of an
+   * `ItemGroup` with a `variant`, whose rows are always divided.
    */
   divided?: boolean | undefined
   className?: string | undefined
@@ -78,6 +80,9 @@ export type ItemListProps = {
 
 /** True for the rows of a list whose hover is the one background that follows the pointer: they leave the fill to it. */
 const FollowedContext = React.createContext(false)
+
+/** True inside the rows of an `ItemGroup` with a `variant`: the list there is divided unless it says otherwise. */
+const GroupedRowsContext = React.createContext(false)
 
 /** True inside a frozen exiting snapshot so `ItemRow` renders a `<div>` inside `<li data-slot="item-exit">`. */
 const ExitingRowContext = React.createContext(false)
@@ -290,7 +295,10 @@ class ItemListRows extends React.Component<ItemListRowsProps, never, Map<string,
   }
 }
 
-function ItemList({ animated, exitHoldMs = DEFAULT_EXIT_HOLD_MS, flush = false, divided = false, className, children, ...props }: ItemListProps) {
+function ItemList({ animated, exitHoldMs = DEFAULT_EXIT_HOLD_MS, flush = false, divided: dividedProp, className, children, ...props }: ItemListProps) {
+  // The rows of a grouped `ItemGroup` are divided; a list under one of its rows (`below`) is not, unless it asks.
+  const grouped = React.useContext(GroupedRowsContext)
+  const divided = dividedProp ?? grouped
   // The same answer `HoverFollow` gets: the rows give up their own hover fill only while it draws the shared one.
   const followed = useMotion(animated) !== null
   const allowed = useMotionAllowed(animated)
@@ -407,11 +415,13 @@ function ItemList({ animated, exitHoldMs = DEFAULT_EXIT_HOLD_MS, flush = false, 
   return (
     <ul ref={setList} role="list" data-slot="item-list" data-entering={(allowed && shown) || undefined} {...props} data-flush={flush || undefined} data-divided={divided || undefined} className={cn("flex flex-col", !divided && "gap-0.5", flush && "-mx-3", className)}>
       <ExitDirectionContext.Provider value={exitDirection}>
+        <GroupedRowsContext.Provider value={false}>
         <FollowedContext.Provider value={followed}>
           <ItemListRows list={list} entries={keyed === null ? null : nextEntries} exitHoldMs={exitHoldMs} finishExit={finishExit}>
             {children}
           </ItemListRows>
         </FollowedContext.Provider>
+        </GroupedRowsContext.Provider>
       </ExitDirectionContext.Provider>
       {followed ? <HoverFollow container={list} rows='[data-slot="item-row"]:not([data-plain])' as="li" animated={animated} /> : null}
     </ul>
@@ -1091,6 +1101,14 @@ export type ItemGroupProps = Omit<React.HTMLAttributes<HTMLElement>, "className"
    * inset 12px inside the group, as in a sidebar or a card.
    */
   flush?: boolean | undefined
+  /**
+   * The rows as one block, divided by hairlines, as `FieldGroup` lays out its fields: `raised` sets them in one raised
+   * card under the heading (the rows of a project or a day in a list that is the page, the way a list read at a glance
+   * groups them: one card for each group, never one for each row); `quiet` keeps them flush, a hairline between rows
+   * and one under the last, for a group that is already inside a card, a sheet, a dialog or an inspector. The `ItemList`
+   * inside is divided by itself (unless it says `divided={false}`). Absent: the rows stand on the page as they are.
+   */
+  variant?: "raised" | "quiet" | undefined
   /** The rows of the group: an `ItemList`. Not drawn while the group is folded. */
   children?: React.ReactNode
 }
@@ -1102,7 +1120,14 @@ export type ItemGroupProps = Omit<React.HTMLAttributes<HTMLElement>, "className"
  * unfolds the rows (a button with `aria-expanded` that names them), and the arrow turns where motion is on. The
  * attributes and handlers the app gives (a `data-*`, the handlers of a drop) go on the group's own element.
  */
-function ItemGroup({ title, level = 2, icon, count, actions, sticky = false, prominent = false, collapsible = false, defaultOpen = true, open: held, onOpenChange, animated, flush = false, children, ...rest }: ItemGroupProps) {
+function ItemGroup({ title, level = 2, icon, count, actions, sticky = false, prominent = false, collapsible = false, defaultOpen = true, open: held, onOpenChange, animated, flush = false, variant, children, ...rest }: ItemGroupProps) {
+  const rowsRef = React.useRef<HTMLDivElement>(null)
+  const raised = variant === "raised"
+  React.useEffect(() => {
+    const el = rowsRef.current
+    if (!el || !raised) return
+    return trackSurface(el)
+  }, [raised])
   const motion = useMotion(animated)
   const [own, setOwn] = React.useState(defaultOpen)
   const shown = !collapsible || (held ?? own)
@@ -1128,7 +1153,7 @@ function ItemGroup({ title, level = 2, icon, count, actions, sticky = false, pro
     </>
   )
   return (
-    <section {...rest} aria-labelledby={headingId} data-slot="item-group" data-open={shown ? "" : undefined} data-flush={flush || undefined} className="flex min-w-0 flex-col gap-0.5">
+    <section {...rest} aria-labelledby={headingId} data-slot="item-group" data-open={shown ? "" : undefined} data-flush={flush || undefined} data-variant={variant} className="flex min-w-0 flex-col gap-0.5">
       <div data-slot="item-group-heading" data-sticky={sticky || undefined} data-prominent={prominent || undefined} className={cn("flex min-h-(--control-xs) items-center gap-1 text-ink-mute pointer-coarse:min-h-11", sticky && "sticky top-0 z-10 bg-paper")}>
         <Heading id={headingId} className={cn("flex min-w-0 flex-1", prominent ? "text-lg font-heading text-ink" : GROUP_LABEL)}>
           {collapsible ? (
@@ -1154,8 +1179,8 @@ function ItemGroup({ title, level = 2, icon, count, actions, sticky = false, pro
           </span>
         )}
       </div>
-      <div id={bodyId} data-slot="item-group-rows" hidden={!shown} {...reveal.attrs}>
-        {children}
+      <div ref={rowsRef} id={bodyId} data-slot="item-group-rows" data-variant={variant} hidden={!shown} {...reveal.attrs} className={variant === undefined ? undefined : cn("min-w-0", raised ? "rounded-lg bg-raised p-1 shadow-xs" : "border-b border-line")}>
+        <GroupedRowsContext.Provider value={variant !== undefined}>{children}</GroupedRowsContext.Provider>
       </div>
     </section>
   )

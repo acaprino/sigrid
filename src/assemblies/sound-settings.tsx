@@ -62,7 +62,8 @@ export type SoundSettingsProps = {
 export function SoundSettings({ value, onChange, text: ownText, samples, pack, respectReducedMotion = true }: SoundSettingsProps) {
   const words = useWords().soundSettings
   const text = ownText ?? words
-  const [sample, setSample] = useState<InteractionSoundName>(() => interactionSoundFor(pack, 'commit'))
+  const [pickedSample, setPickedSample] = useState<InteractionSoundName | null>(null)
+  const sample = pickedSample ?? interactionSoundFor(pack, 'commit')
   const [unavailable, setUnavailable] = useState(false)
   const reduce = useMedia('(prefers-reduced-motion: reduce)') && respectReducedMotion
   const previewDisabled = reduce ? text.reducedMotion : value.volume === 0 ? text.muted : undefined
@@ -130,7 +131,7 @@ export function SoundSettings({ value, onChange, text: ownText, samples, pack, r
               value={samples ? recordedSoundName(sample) : sample}
               onValueChange={(name) => {
                 if (!isInteractionSoundName(name)) return
-                setSample(name)
+                setPickedSample(name)
                 setUnavailable(false)
               }}
             />

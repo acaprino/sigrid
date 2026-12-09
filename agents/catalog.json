@@ -10627,6 +10627,11 @@
          "doc": "The group's icon and title start on the line of what is around the group (matching `ItemList flush`), and when `collapsible` the hover/focus fill of its heading reaches 12px past that line at each side. Absent: the heading is inset 12px inside the group, as in a sidebar or a card."
         },
         {
+         "name": "variant",
+         "type": "\"quiet\" | \"raised\"",
+         "doc": "The rows as one block, divided by hairlines, as `FieldGroup` lays out its fields: `raised` sets them in one raised card under the heading (the rows of a project or a day in a list that is the page, the way a list read at a glance groups them: one card for each group, never one for each row); `quiet` keeps them flush, a hairline between rows and one under the last, for a group that is already inside a card, a sheet, a dialog or an inspector. The `ItemList` inside is divided by itself (unless it says `divided={false}`). Absent: the rows stand on the page as they are."
+        },
+        {
          "name": "children",
          "type": "React.ReactNode",
          "doc": "The rows of the group: an `ItemList`. Not drawn while the group is folded."
@@ -10661,7 +10666,7 @@
         {
          "name": "divided",
          "type": "boolean",
-         "doc": "A hairline between one row and the next: for rows of more than one line (a title over its facts, a control under them), where the gap between two rows is no wider than the gaps inside one and the eye cannot tell where a row ends. The line is as wide as the rows (to the fill's edge in a `flush` list) and is the list's only mark: no line before the first row or after the last, none in a list under a row (`below`) unless that list asks for it too. Absent: the rows are 2px apart with no line, as a list of one-line rows needs."
+         "doc": "A hairline between one row and the next: for rows of more than one line (a title over its facts, a control under them), where the gap between two rows is no wider than the gaps inside one and the eye cannot tell where a row ends. The line is as wide as the rows (to the fill's edge in a `flush` list) and is the list's only mark: no line before the first row or after the last, none in a list under a row (`below`) unless that list asks for it too. Absent: the rows are 2px apart with no line, as a list of one-line rows needs, unless the list is the rows of an `ItemGroup` with a `variant`, whose rows are always divided."
         },
         {
          "name": "className",

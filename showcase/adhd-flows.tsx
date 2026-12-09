@@ -2102,10 +2102,8 @@ function GlanceListMockup({ animated }: { animated: boolean }) {
       <div className="mx-auto flex w-full max-w-sm flex-col gap-3">
         <div ref={box} data-slot="glance-list" data-mode={mode} tabIndex={0} role="group" aria-label="The list, scrolling" className="flex max-h-96 flex-col gap-4 overflow-y-auto">
           {GLANCE_GROUPS.map((group) => after ? (
-            <ItemGroup key={group.title} title={group.title} count={group.tasks.length} sticky prominent flush level={3}>
-              <Card pad="xs">
-                <ItemList divided aria-label={group.title}>{group.tasks.map(row)}</ItemList>
-              </Card>
+            <ItemGroup key={group.title} title={group.title} count={group.tasks.length} sticky prominent flush level={3} variant="raised">
+              <ItemList aria-label={group.title}>{group.tasks.map(row)}</ItemList>
             </ItemGroup>
           ) : (
             <ItemGroup key={group.title} title={group.title} count={group.tasks.length} flush level={3}>

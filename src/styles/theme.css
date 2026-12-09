@@ -1157,6 +1157,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   [data-slot="card"],
   [data-slot="preview-card"],
   [data-slot="field-group"][data-variant="raised"],
+  [data-slot="item-group-rows"][data-variant="raised"],
   [data-slot="graph-view-bar"],
   [data-picker-surface],
   [data-slot="color-picker-inline"],
@@ -1187,7 +1188,8 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   border-radius: min(calc(var(--surface-inner-radius) + var(--surface-pad)), calc(var(--radius-lg, 10px) + var(--radius-nest, 6px)));
 }
 [data-slot="preview-card"] { --surface-pad: 0.5rem; }
-[data-slot="field-group"][data-variant="raised"] { --surface-pad: 0.25rem; }
+[data-slot="field-group"][data-variant="raised"],
+[data-slot="item-group-rows"][data-variant="raised"] { --surface-pad: 0.25rem; }
 [data-slot="card"][data-pad="xs"] { --surface-pad: 0.25rem; }
 [data-slot="card"][data-pad="sm"] { --surface-pad: 0.5rem; }
 [data-slot="card"][data-pad="md"] { --surface-pad: 0.75rem; }
@@ -1230,11 +1232,11 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 }
 /* Inside an overlay surface (`Dialog` or non-cover `Sheet`), raised `FieldGroup` steps up monotonically to `popover`
    so dark modals stay elevated instead of dropping to `raised`. Narrow `cover` sheets stay on `paper`, keeping `raised`. */
-:is([data-slot="dialog-content"], [data-slot="sheet-content"]:not([data-cover])) [data-slot="field-group"][data-variant="raised"] {
+:is([data-slot="dialog-content"], [data-slot="sheet-content"]:not([data-cover])) :is([data-slot="field-group"], [data-slot="item-group-rows"])[data-variant="raised"] {
   background-color: var(--color-popover);
 }
 @media (width >= 40rem) {
-  [data-slot="sheet-content"][data-cover] [data-slot="field-group"][data-variant="raised"] {
+  [data-slot="sheet-content"][data-cover] :is([data-slot="field-group"], [data-slot="item-group-rows"])[data-variant="raised"] {
     background-color: var(--color-popover);
   }
 }
@@ -2981,6 +2983,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     [data-slot="card"][data-variant="raised"],
     [data-slot="preview-card"],
     [data-slot="field-group"][data-variant="raised"],
+    [data-slot="item-group-rows"][data-variant="raised"],
     [data-slot="metric"][data-variant="raised"],
     [data-slot="permission-request"][data-state="asking"],
     [data-slot="board-card"],

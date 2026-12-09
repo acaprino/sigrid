@@ -172,8 +172,9 @@ function synthesize(ctx: AudioContext, sound: InteractionSoundName, volume: numb
       amp.gain.linearRampToValueAtTime(peak, t0 + attack)
       amp.gain.exponentialRampToValueAtTime(0.0001, end)
 
+      let filter: BiquadFilterNode | undefined
       if (canFilter && step.filter) {
-        const filter = ctx.createBiquadFilter()
+        filter = ctx.createBiquadFilter()
         const filterFrom = clampHz(step.filter.fromHz)
         const filterTo = step.filter.toHz !== undefined ? clampHz(step.filter.toHz) : filterFrom
         filter.type = step.filter.type
@@ -188,6 +189,11 @@ function synthesize(ctx: AudioContext, sound: InteractionSoundName, volume: numb
         osc.connect(amp)
       }
       amp.connect(output)
+      osc.onended = () => {
+        osc.disconnect()
+        filter?.disconnect()
+        amp.disconnect()
+      }
       osc.start(t0)
       osc.stop(end + 0.006)
     }
@@ -212,6 +218,11 @@ function synthesize(ctx: AudioContext, sound: InteractionSoundName, volume: numb
         src.connect(filter)
         filter.connect(amp)
         amp.connect(output)
+        src.onended = () => {
+          src.disconnect()
+          filter.disconnect()
+          amp.disconnect()
+        }
         src.start(t0)
         src.stop(end + 0.004)
       }
@@ -285,7 +296,9 @@ export function useInteractionSound({
   onPlaybackError,
 }: InteractionSoundOptions = {}): void {
   const optsRef = useRef({ enabled, volume, respectReducedMotion, kinds, sounds, pack, createContext, samples, onPlaybackError })
-  optsRef.current = { enabled, volume, respectReducedMotion, kinds, sounds, pack, createContext, samples, onPlaybackError }
+  useEffect(() => {
+    optsRef.current = { enabled, volume, respectReducedMotion, kinds, sounds, pack, createContext, samples, onPlaybackError }
+  })
   const customCtxRef = useRef<{ factory: () => AudioContext | null; ctx: AudioContext | null } | null>(null)
   const lastPlayedAt = useRef(-Infinity)
   const lastCue = useRef<InteractionSoundCue | null>(null)

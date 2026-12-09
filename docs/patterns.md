@@ -539,9 +539,11 @@ order, and stop at the first that is broken.
 4. **The title is read, not shouted.** Titles are the content, all at one weight (400 where the rows have a line
    under them). Weight and colour are for the one thing that asks for attention now: the spot for «today», nothing
    for the rest. A list where every row has something bold or coloured has no place for the eye to stop.
-5. **Rows are told apart by a line, groups by a surface.** A group of rows is one `Card` with `ItemList divided`
-   inside: a hairline between rows, the card's edge between groups. A card for each row is a feed, not a list
-   (`docs/mobile.md`, «A feed of cards»): it costs a third of the screen in gaps and shadows.
+5. **Rows are told apart by a line, groups by a surface.** A group of rows is `ItemGroup variant="raised"` around
+   its `ItemList`: the rows in one raised card, a hairline between them, the card's edge between groups, as
+   `FieldGroup` lays out fields. Where the list is already inside a card, a sheet, a dialog or an inspector, the
+   group is `variant="quiet"`: the same hairlines, flush, with no second surface. A card for each row is a feed, not
+   a list (`docs/mobile.md`, «A feed of cards»): it costs a third of the screen in gaps and shadows.
 6. **The group's name is a title, and it stays.** The heading of a group says where the eye is (a day, a project, a
    state) and is read as a title, with its count quiet at the end of its line (`ItemGroup prominent`; the small
    label is for the groups of a sidebar). In a list that scrolls it is `ItemGroup sticky`: the name of the group whose rows are on screen stays at the top until the next one takes its
