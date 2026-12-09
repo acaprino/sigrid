@@ -73,6 +73,7 @@ import { CatalogGroups, ChapterIndex, Overview, type RecentVisit } from './overv
 import { LookPanel } from './look-panel'
 import { DemoSound } from './demo-sound'
 import { useLocalSoundSamples } from './local-sound-samples'
+import { SoundSetsSection } from './sound-sets'
 import { DEMO_MOVEMENTS, DemoMotionSettings, MotionNavigation, MotionSettingsSection } from './motion-gallery'
 import { GuidelinesView, PhilosophyView, PracticesView } from './guide'
 import { AgentsView } from './agents-guide'
@@ -627,6 +628,7 @@ export function ShowcaseShell({
       case 'dock': return <Docks animated={animated} />
       case 'terminal': return <Terminals />
       case 'code': return <CodeViews />
+      case 'sound-sets': return <SoundSetsSection sound={sound} onSound={setSound} animated={animated} />
       case 'motion-navigation': return <MotionNavigation animated={animated} />
       case 'motion-settings': return <MotionSettingsSection kept={{ enabled: animated, settings: motionSettings, ease, pace }} onChange={changeMotion} />
       case 'motion-feel': return <MotionFeelSection animated={animated} ease={ease} onEase={setEase} pace={pace} onPace={setPace} />
@@ -764,6 +766,7 @@ export function ShowcaseShell({
             animated={animated}
             density={density}
             look={{ scheme, shape, radii, harmony, tone, sidebar, ground, sound }}
+            onSound={setSound}
             onOpenLook={() => setLook(true)}
           />
         )
