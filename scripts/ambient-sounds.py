@@ -352,11 +352,19 @@ def analyze_pcm(samples: list[float], sr: int) -> dict[str, float]:
         return {"dur_ms": 0.0, "active_ms": 0.0, "peak_db": -99.0, "sub150_ratio": 1.0, "start_ms": 0.0}
     peak = max(abs(x) for x in samples)
     peak_db = 20.0 * math.log10(peak) if peak > 1e-9 else -99.0
-    thr = peak * 0.03
-    active_idx = [i for i, x in enumerate(samples) if abs(x) >= thr]
-    if not active_idx:
+    # Anchor onset on the first strong transient (>= 18% of peak), then walk back up to 15 ms
+    # to the 3% threshold so faint pre-hit room noise never causes early trimming to miss the sound.
+    strong_thr = peak * 0.18
+    soft_thr = peak * 0.03
+    strong_idx = [i for i, x in enumerate(samples) if abs(x) >= strong_thr]
+    if not strong_idx:
         return {"dur_ms": len(samples) / sr * 1000.0, "active_ms": 0.0, "peak_db": peak_db, "sub150_ratio": 1.0, "start_ms": 0.0}
-    start_i, end_i = active_idx[0], active_idx[-1]
+    start_i = strong_idx[0]
+    max_back = max(0, start_i - int(sr * 0.015))
+    while start_i > max_back and abs(samples[start_i - 1]) >= soft_thr:
+        start_i -= 1
+    tail_idx = [i for i in range(strong_idx[-1], len(samples)) if abs(samples[i]) >= soft_thr]
+    end_i = tail_idx[-1] if tail_idx else strong_idx[-1]
     seg = samples[start_i : end_i + 1]
     # Single-pole low-pass at 150 Hz to measure sub-150 Hz mud energy ratio.
     rc = 1.0 / (2.0 * math.pi * 150.0)
@@ -388,6 +396,9 @@ def score_take(metrics: dict[str, float], spec: CueMasterSpec) -> float:
     # Prefer takes whose natural body is close to (not wildly longer than) the cue target.
     over_ms = max(0.0, metrics["active_ms"] - spec.max_ms * 1.4)
     score -= min(40.0, over_ms * 0.12)
+    # Prefer stronger clean signal-to-noise over near-silent room takes.
+    if metrics["peak_db"] < -20.0:
+        score -= (-20.0 - metrics["peak_db"]) * 1.5
     score -= metrics["sub150_ratio"] * 30.0
     return score
 

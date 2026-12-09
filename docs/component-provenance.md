@@ -180,6 +180,18 @@ fading and setting peak levels. This is the recorded set shown in the [local sho
 The owner-supplied Undo take keeps its two midrange notes. In every ElevenLabs Undo take, more than 70% of the energy
 was below 150 Hz. [Asset terms and package scope](../THIRD_PARTY.md#local-interaction-sound-recordings).
 
+### Local per-ambient recordings
+
+Alongside the starter set, the local showcase serves seven per-ambient sets (49 mono 48 kHz PCM WAVs under the ignored
+`sounds/ambients/<ambient>/` directories, one per `AmbientId`: `neotokyo`, `desk`, `corporate`, `warm`, `focus`,
+`editorial`, `kinetic`) adapted from the [2026-12-09 ElevenCreative flow](https://elevenlabs.io/app/flows/krHFK1o9DTLxYMMXDnF6),
+generated with ElevenLabs Sound Effects v3 (`eleven_text_to_sound_v3`, 3 takes per cue, 147 takes total). Each cue is
+scored for low-end clarity and mastered with FFmpeg via [`scripts/ambient-sounds.py`](../scripts/ambient-sounds.py) to
+72–290 ms active durations, high-pass filtering (140–200 Hz), per-ambient low-pass shaping (2.6–9.2 kHz), and calibrated
+peak targets (−5.8 to −10.8 dBFS). Raw takes and generation IDs are recorded in the ignored
+`sounds/elevenlabs/ambients/manifest.json`. The npm package and static showcase build ship only the seven procedural Web
+Audio packs in [`interaction-sound-bank.ts`](../src/internal/interaction-sound-bank.ts).
+
 ## Component inspiration recorded in design decisions
 
 | Original item | Sigrid component | What transferred and evidence |
