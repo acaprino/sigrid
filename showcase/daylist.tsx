@@ -92,11 +92,17 @@ function placeTask(items: readonly Task[], id: string, status: Stage, beforeId: 
 }
 
 function TaskRow({ task, current, onOpen, onComplete, animated }: { task: Task; current: boolean; onOpen: () => void; onComplete: () => void; animated: boolean }) {
+  const project = PROJECTS.find((item) => item.id === task.project)
   return (
     <ItemRow
       title={task.title}
-      wrapTitle
-      facts={taskFacts(task, true)}
+      // Every row the same height and the same two answers at the same places («A list read at a glance»): the day,
+      // then the project with its dot. The priority, the labels and the steps are in the task's own page.
+      ledger={{
+        start: task.date === null ? undefined : task.date === TODAY ? <Text tone="spot">{when(task.date)}</Text> : when(task.date),
+        text: project?.title ?? 'No project',
+        color: project?.color,
+      }}
       current={current}
       onClick={onOpen}
       control={<Checkbox aria-label={`Complete “${task.title}”`} checked={false} onCheckedChange={onComplete} animated={animated} />}
@@ -366,7 +372,7 @@ function DaylistApp({ device, host, animated, density, look }: AppProps) {
   )
 
   const drawRows = (items: readonly Task[], group: string) => (
-    <ItemList flush aria-label={group} animated={animated}>
+    <ItemList flush divided aria-label={group} animated={animated}>
       {items.map((item) => <TaskRow key={item.id} task={item} current={!phone && item.id === chosen} onOpen={() => openTask(item.id)} onComplete={() => complete(item)} animated={animated} />)}
     </ItemList>
   )

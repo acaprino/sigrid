@@ -49,11 +49,14 @@ import {
   type IconName,
 } from '../src/primitives'
 import {
+  ChipStrip,
   Disclosure,
   Empty,
   FormField,
+  ItemGroup,
   ItemList,
   ItemRow,
+  SearchField,
   Note,
   SaveStatus,
   Steps,
@@ -1871,6 +1874,253 @@ function ShameFreeFocusMockup({ animated }: { animated: boolean }) {
   )
 }
 
+/* ———— 8. The frame holds still, the content changes (R14 inside one screen) ———— */
+
+const FRAME_TASKS = [
+  { id: 'f1', title: 'Pay the electricity bill', day: 'today', place: 'Bills' },
+  { id: 'f2', title: 'Book the eye test', day: 'Fri 12', place: 'Health' },
+  { id: 'f3', title: 'Call the plumber about the boiler', day: 'Sat 13', place: 'Home' },
+  { id: 'f4', title: 'Pay the water bill', day: 'Sun 14', place: 'Bills' },
+  { id: 'f5', title: 'Renew the gym for the year', day: '17 Dec', place: 'Health' },
+] as const
+const FRAME_PLACES = ['All', 'Bills', 'Health', 'Home'] as const
+
+// The same small list twice. «Moves»: a count under the title, an Undo that appears among the tools, a search field
+// on a row of its own. «Holds still»: two tools that are always there, and the field in the row of the chips. The
+// readout measures how far the first row is from where it started: it is the defect made visible, and what the
+// browser test reads.
+function StillFrameMockup({ animated }: { animated: boolean }) {
+  const [mode, setMode] = React.useState<'moving' | 'still'>('still')
+  const [place, setPlace] = React.useState<string>('All')
+  const [searching, setSearching] = React.useState(false)
+  const [query, setQuery] = React.useState('')
+  const [done, setDone] = React.useState<readonly string[]>([])
+  const frame = React.useRef<HTMLDivElement>(null)
+  const rows = React.useRef<HTMLDivElement>(null)
+  const start = React.useRef<number | null>(null)
+  const [shift, setShift] = React.useState(0)
+  const still = mode === 'still'
+
+  const words = query.trim().toLowerCase()
+  const shown = FRAME_TASKS.filter((task) => !done.includes(task.id) && (place === 'All' || task.place === place) && (words === '' || task.title.toLowerCase().includes(words)))
+  const toggleSearch = () => {
+    if (searching) setQuery('')
+    setSearching(!searching)
+  }
+  const reset = () => {
+    setPlace('All')
+    setSearching(false)
+    setQuery('')
+    setDone([])
+  }
+  const choose = (next: 'moving' | 'still') => {
+    reset()
+    start.current = null
+    setMode(next)
+  }
+
+  // After every change, how far the rows are from where this version first drew them.
+  React.useLayoutEffect(() => {
+    if (!frame.current || !rows.current) return
+    const top = Math.round(rows.current.getBoundingClientRect().top - frame.current.getBoundingClientRect().top)
+    const untouched = place === 'All' && !searching && query === '' && done.length === 0
+    if (start.current === null || untouched) start.current = top
+    const moved = top - start.current
+    if (moved !== shift) setShift(moved)
+  })
+
+  const chips = (
+    <ChipStrip aria-label="Project" surface="sheet" items={FRAME_PLACES.map((value) => ({ value, label: value, pressed: place === value }))} onToggle={setPlace} animated={animated} />
+  )
+  const field = <SearchField variant="quiet" aria-label="Search the tasks" placeholder="Search the tasks" value={query} onValueChange={setQuery} />
+  const searchTool = (
+    <Button variant={searching ? 'secondary' : 'ghost'} size="icon" aria-label="Search" aria-pressed={searching} onClick={toggleSearch}>
+      <Icon name="search" />
+    </Button>
+  )
+  const undo = () => setDone((ids) => ids.slice(0, -1))
+
+  return (
+    <MockupWindow
+      icon="layout"
+      title="Errands"
+      status={<Badge variant="secondary">{still ? 'The frame holds still' : 'The frame moves'}</Badge>}
+      headerEnd={
+        <ToggleGroup aria-label="Version of the frame" value={mode} onValueChange={(value) => { if (value === 'moving' || value === 'still') choose(value) }} animated={animated}>
+          <ToggleGroupItem value="moving">Moves</ToggleGroupItem>
+          <ToggleGroupItem value="still">Holds still</ToggleGroupItem>
+        </ToggleGroup>
+      }
+    >
+      <div ref={frame} data-slot="still-frame" data-mode={mode} className="mx-auto flex w-full max-w-sm flex-col gap-3">
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <Column gap="xs">
+              <Heading level={3} size="card">All</Heading>
+              {still ? null : <Text variant="note">{shown.length} tasks{done.length > 0 ? ` · ${done.length} done` : ''}</Text>}
+            </Column>
+            <Cluster gap="xs" wrap={false}>
+              {still ? (
+                <>
+                  {searchTool}
+                  <Button variant="ghost" size="icon" aria-label="Undo" disabled={done.length === 0} onClick={undo}>
+                    <Icon name="undo" />
+                  </Button>
+                </>
+              ) : (
+                <>
+                  {done.length > 0 ? <Button variant="outline" size="sm" onClick={undo}>Undo</Button> : null}
+                  {searchTool}
+                </>
+              )}
+            </Cluster>
+          </div>
+          {/* Holds still: the field takes the chips' row, at its height. Moves: the field is one more row. */}
+          {still ? (
+            <div className="grid min-w-0 items-center">
+              <div inert={searching} className={searching ? 'invisible col-start-1 row-start-1 min-w-0' : 'col-start-1 row-start-1 min-w-0'}>{chips}</div>
+              <div inert={!searching} className={searching ? 'col-start-1 row-start-1 min-w-0' : 'invisible col-start-1 row-start-1 min-w-0'}>{field}</div>
+            </div>
+          ) : chips}
+          {!still && searching ? field : null}
+        </div>
+        <div ref={rows} data-slot="still-frame-rows">
+          {shown.length > 0 ? (
+            <Card pad="xs">
+              <ItemList divided aria-label="Tasks" animated={animated}>
+                {shown.map((task) => (
+                  <ItemRow
+                    key={task.id}
+                    plain
+                    title={task.title}
+                    ledger={{ start: task.day === 'today' ? <Text tone="spot">{task.day}</Text> : task.day, text: task.place }}
+                    actions={<Checkbox aria-label={`Complete: ${task.title}`} checked={false} onCheckedChange={() => setDone((ids) => [...ids, task.id])} animated={animated} />}
+                  />
+                ))}
+              </ItemList>
+            </Card>
+          ) : (
+            <Empty title="Nothing here" description="No task matches the filter and the search." action={<Button variant="outline" onClick={reset}>Show all the tasks</Button>} />
+          )}
+        </div>
+        <p role="status" data-slot="still-frame-shift" data-shift={shift} className="text-xs leading-5 text-ink-mute">
+          {shift === 0 ? 'The first row is where it started: 0 px.' : `The first row moved ${shift} px from where it started.`}
+        </p>
+      </div>
+    </MockupWindow>
+  )
+}
+
+/* ———— 9. A list read at a glance ———— */
+
+type GlanceTask = { id: string; title: string; day?: string; place: string; priority?: string; labels: readonly string[]; steps?: string; repeats?: boolean }
+const GLANCE_GROUPS: readonly { title: string; tasks: readonly GlanceTask[] }[] = [
+  {
+    title: 'Today and tomorrow',
+    tasks: [
+      { id: 'g1', title: 'Transfer the mortgage instalment for the flat before four', day: 'today', place: 'Bills', priority: 'P1', labels: ['bank', 'monthly'], repeats: true },
+      { id: 'g2', title: 'Renew the film subscription', day: 'today', place: 'Subscriptions', labels: ['compare'], steps: '1 of 3 steps', repeats: true },
+      { id: 'g3', title: 'Send the receipt to the accountant', day: 'tomorrow', place: 'Work', priority: 'P2', labels: [] },
+    ],
+  },
+  {
+    title: 'This week',
+    tasks: [
+      { id: 'g4', title: 'Pay the electricity bill', day: 'Thu 11', place: 'Bills', labels: ['bank'], repeats: true },
+      { id: 'g5', title: 'Book the eye test and ask whether the old prescription is still on file', day: 'Fri 12', place: 'Health', labels: ['phone', 'morning', 'waiting'] },
+      { id: 'g6', title: 'Call the plumber about the boiler', day: 'Sat 13', place: 'Home', priority: 'P1', labels: ['phone'], steps: '0 of 2 steps' },
+      { id: 'g7', title: 'Prepare the slides for the client', day: 'Sun 14', place: 'Work', labels: ['focus', 'deep work'], steps: '2 of 6 steps' },
+    ],
+  },
+  {
+    title: 'Later',
+    tasks: [
+      { id: 'g8', title: 'Renew the gym for the year', day: '17 Dec', place: 'Health', labels: ['compare'], repeats: true },
+      { id: 'g9', title: 'Compare three quotes for the car insurance', day: '19 Dec', place: 'Home', priority: 'P2', labels: ['compare', 'bank'] },
+      { id: 'g10', title: 'Fix the shelf in the hall', place: 'Home', labels: ['tools'] },
+    ],
+  },
+]
+
+// The same ten tasks twice, in a box that scrolls. «Before» is what a list becomes when every true detail is shown:
+// titles on two lines, facts that wrap, each row its own height. «After» takes away and lines up: one line of title,
+// the day and the project in fixed columns, one mark for what repeats, one card for each group, a heading that stays.
+// The readout counts the different row heights in sight.
+function GlanceListMockup({ animated }: { animated: boolean }) {
+  const [mode, setMode] = React.useState<'before' | 'after'>('after')
+  const box = React.useRef<HTMLDivElement>(null)
+  const [heights, setHeights] = React.useState<readonly number[]>([])
+  const after = mode === 'after'
+
+  React.useLayoutEffect(() => {
+    if (!box.current) return
+    const found = [...box.current.querySelectorAll<HTMLElement>('[data-slot="item-list"] > li:not([data-slot="hover-highlight"])')].map((row) => Math.round(row.getBoundingClientRect().height))
+    const unique = [...new Set(found)].sort((a, b) => a - b)
+    if (unique.join() !== heights.join()) setHeights(unique)
+  })
+
+  const row = (task: GlanceTask) => after ? (
+    <ItemRow
+      key={task.id}
+      plain
+      title={task.title}
+      ledger={{
+        start: task.day === undefined ? undefined : task.day === 'today' ? <Text tone="spot">{task.day}</Text> : task.day,
+        text: task.place,
+        end: task.repeats ? <Icon name="repeat" /> : undefined,
+      }}
+    />
+  ) : (
+    <ItemRow
+      key={task.id}
+      plain
+      title={task.title}
+      wrapTitle
+      facts={[
+        { text: task.place },
+        ...(task.day ? [{ text: task.day, tone: task.day === 'today' ? 'accent' as const : undefined }] : []),
+        ...(task.priority ? [{ text: task.priority, tone: 'strong' as const }] : []),
+        ...(task.repeats ? [{ text: 'Repeats' }] : []),
+        ...task.labels.map((label) => ({ text: label })),
+        ...(task.steps ? [{ text: task.steps }] : []),
+      ]}
+    />
+  )
+
+  return (
+    <MockupWindow
+      icon="tasks"
+      title="Errands"
+      status={<Badge variant="secondary">{after ? 'Read down its columns' : 'Every detail on every row'}</Badge>}
+      headerEnd={
+        <ToggleGroup aria-label="Version of the list" value={mode} onValueChange={(value) => { if (value === 'before' || value === 'after') setMode(value) }} animated={animated}>
+          <ToggleGroupItem value="before">Before</ToggleGroupItem>
+          <ToggleGroupItem value="after">After</ToggleGroupItem>
+        </ToggleGroup>
+      }
+    >
+      <div className="mx-auto flex w-full max-w-sm flex-col gap-3">
+        <div ref={box} data-slot="glance-list" data-mode={mode} tabIndex={0} role="group" aria-label="The list, scrolling" className="flex max-h-96 flex-col gap-4 overflow-y-auto">
+          {GLANCE_GROUPS.map((group) => after ? (
+            <ItemGroup key={group.title} title={group.title} count={group.tasks.length} sticky prominent flush level={3}>
+              <Card pad="xs">
+                <ItemList divided aria-label={group.title}>{group.tasks.map(row)}</ItemList>
+              </Card>
+            </ItemGroup>
+          ) : (
+            <ItemGroup key={group.title} title={group.title} count={group.tasks.length} flush level={3}>
+              <ItemList flush aria-label={group.title}>{group.tasks.map(row)}</ItemList>
+            </ItemGroup>
+          ))}
+        </div>
+        <p role="status" data-slot="glance-list-heights" data-heights={heights.join(' ')} className="text-xs leading-5 text-ink-mute">
+          {heights.length === 1 ? `Every row is ${heights[0]} px tall.` : `Rows of ${heights.length} different heights: ${heights.join(', ')} px.`}
+        </p>
+      </div>
+    </MockupWindow>
+  )
+}
+
 /* ———— Main view ———— */
 
 const ADHD_STEPS: readonly StepMeta[] = ADHD_FLOWS.map((flow) => ({
@@ -1952,6 +2202,16 @@ export default function AdhdFlowsView({
       stage = <ShameFreeFocusMockup animated={animated} />
       takeaway = 'Keep overdue items out of destructive red, validate only after a user gesture, and let one fixed Focus shield buffer pings quietly.'
       footerLink = <See view="philosophy" id="philosophy-idea">See Design principles</See>
+      break
+    case 'adhd-still-frame':
+      stage = <StillFrameMockup animated={animated} />
+      takeaway = 'R14 inside one screen: decide what stands still first. The head, its tools and its filters keep their place and height; what opens takes room that is already there; only the rows change.'
+      footerLink = <See view="prototypes" id="examples-errands">Open Errands, a whole app made so</See>
+      break
+    case 'adhd-glance-list':
+      stage = <GlanceListMockup animated={animated} />
+      takeaway = 'Order comes from taking away and lining up, not from styling: one height, two answers in fixed columns and one mark, the rest in the row’s own page.'
+      footerLink = <See view="prototypes" id="examples-errands">Open Errands, a whole app made so</See>
       break
   }
 

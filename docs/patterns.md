@@ -74,8 +74,9 @@ content change inside it.
   title, is not an anchor.
 - **The content changes in place.** A filter, a sort or a search changes which rows are there, and nothing else:
   not the height of the head, not the place of the first row, not the tools. What opens takes room that is already
-  there (the search field in the row of the chips, a tool's slot kept empty where a view lacks it) and is the same
-  size as what it replaces.
+  there and is the same size as what it replaces: the search of a phone's screen opens in the row of the chips
+  (`PageHead search`, `searching`), which keeps the height of the taller of the two; a tool a view lacks keeps its
+  slot, empty (`ToolbarButton absent`).
 - **Something always says where you are.** While the content scrolls, one line stays that names the part in sight
   (`ItemGroup sticky`, the title of a `PageHead`, `OnThisPage` for reading). After an interruption the answer to
   «where was I» is on the screen, not in memory.
@@ -90,6 +91,8 @@ content change inside it.
 
 To check it, change the content five ways (filter, sort, search, scroll, complete a row) and watch the frame: if
 anything outside the rows moved, resized or disappeared, that is the defect, whatever the rows look like.
+`agents/examples/errands.tsx` is the worked example; its browser test measures the head, the tools, the tabs and the
+first heading before and after each change and asks that they are equal.
 
 ## Keep a reference across views
 
@@ -540,8 +543,8 @@ order, and stop at the first that is broken.
    inside: a hairline between rows, the card's edge between groups. A card for each row is a feed, not a list
    (`docs/mobile.md`, «A feed of cards»): it costs a third of the screen in gaps and shadows.
 6. **The group's name is a title, and it stays.** The heading of a group says where the eye is (a day, a project, a
-   state) and is read as a title, with its count quiet at the end of its line. In a list that scrolls it is
-   `ItemGroup sticky`: the name of the group whose rows are on screen stays at the top until the next one takes its
+   state) and is read as a title, with its count quiet at the end of its line (`ItemGroup prominent`; the small
+   label is for the groups of a sidebar). In a list that scrolls it is `ItemGroup sticky`: the name of the group whose rows are on screen stays at the top until the next one takes its
    place, so a person who looks away and back knows where they are.
 7. **The list's frame holds still** («The frame holds still, the content changes», above): its head and filters
    stay while the rows scroll, and a tool that opens does not push the list down. An action that is always possible
@@ -551,6 +554,10 @@ order, and stop at the first that is broken.
 
 To check it, look at the list from far enough that the words cannot be read: the rows are stripes of one height, the
 second lines start at two places only, and at most one thing in sight is coloured.
+
+`agents/examples/errands.tsx` is a whole app made so, and the frame around it holds still. The showcase's «ADHD in
+practice» has both as a before and an after to operate, each with what it measures on the page («Still frame»,
+«List at a glance»).
 
 ## Narrow windows and phones
 

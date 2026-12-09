@@ -10547,6 +10547,11 @@
          "doc": "The heading stays at the top of what scrolls while the rows of its group pass under it, and the heading of the next group pushes it away: in a long list the reader always sees which group the rows in sight belong to. It stands on the page's own fill, so the rows do not show through. For a list set in the page, whose scrolling is the page's; not in a card or a sidebar, whose fill is another."
         },
         {
+         "name": "prominent",
+         "type": "boolean",
+         "doc": "The heading reads as a title (18px, in the ink), with the count quiet at the end of its line, and not as the small label of a sidebar's group: for the groups of a list that is the page itself, where the heading is what the eye steers by while the rows scroll. Without an icon it keeps no slot for one, so the title starts where the rows do."
+        },
+        {
          "name": "icon",
          "type": "React.ReactNode",
          "doc": "Before the name: the colour the person gave to it (a `Dot`) or an icon. Without one the slot stays, empty, so the names line up."
@@ -13471,6 +13476,16 @@
          "name": "end",
          "type": "React.ReactNode",
          "doc": "At the end of the title's line: one or two actions on the screen (close, add, the menu)."
+        },
+        {
+         "name": "search",
+         "type": "React.ReactNode",
+         "doc": "A search field for the screen (a quiet `SearchField`), which opens in the row under the title: while `searching` it is shown in place of `children`, in the same room. The row is as tall as the taller of the two whichever is shown, so the head keeps its height and what is under it does not move when the search opens or closes."
+        },
+        {
+         "name": "searching",
+         "type": "boolean",
+         "doc": "The search is open: `search` is shown in the row under the title, and `children` keep their room, out of sight and out of reach. The app keeps this state, with the button that opens the search (in `end`) pressed while it is on."
         },
         {
          "name": "children",

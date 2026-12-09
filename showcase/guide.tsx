@@ -232,7 +232,7 @@ export function PhilosophyView({
         </div>
       )
       takeaway = 'Red is reserved exclusively for irreversible danger and real failures — never for ordinary highlights or overdue counts.'
-      footerLink = <See view="adhd-flows">Try the 7 ADHD flows in practice</See>
+      footerLink = <See view="adhd-flows">Try the 9 ADHD flows in practice</See>
       break
     case 'philosophy-principles':
       stage = (

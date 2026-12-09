@@ -135,6 +135,8 @@ export type AdhdFlowId =
   | 'adhd-time'
   | 'adhd-waits'
   | 'adhd-calm-focus'
+  | 'adhd-still-frame'
+  | 'adhd-glance-list'
 
 export const ADHD_FLOWS: readonly {
   readonly id: AdhdFlowId
@@ -200,6 +202,22 @@ export const ADHD_FLOWS: readonly {
     keywords: 'rsd rejection sensitivity overdue backlog validation blur distraction shield focus mode',
     summary: 'Turn Focus shield on and simulate pings: counts stay calm, overdue items avoid destructive red, and held digests wait quietly in Inbox.',
   },
+  {
+    id: 'adhd-still-frame',
+    shortLabel: 'Still frame',
+    title: 'The frame holds still, the content changes',
+    icon: 'layout',
+    keywords: 'r14 frame anchors head tools filter search chips list jump shift orientation return anchor',
+    summary: 'Filter, search and tick a task in both versions. In one the head grows and the list jumps; in the other only the rows change, and the readout stays at 0 px.',
+  },
+  {
+    id: 'adhd-glance-list',
+    shortLabel: 'List at a glance',
+    title: 'A list read at a glance',
+    icon: 'tasks',
+    keywords: 'list rows same height ledger columns divided card group sticky heading declutter scan tasks',
+    summary: 'The same tasks twice. Before: every detail on every row, each row its own shape. After: one height, two answers in fixed columns, a heading that stays while you scroll.',
+  },
 ]
 
 export const findAdhdFlow = (id: string) => ADHD_FLOWS.find((flow) => flow.id === id)
@@ -208,7 +226,7 @@ export const BUILDING_BLOCKS = [
   { id: 'primitives', label: 'Primitives', icon: 'package', description: 'Individual controls and surfaces: buttons, fields, overlays, and layout primitives.' },
   { id: 'components', label: 'Components', icon: 'layers', description: 'Primitives composed for one task: form fields, date pickers, dialogs, and lists.' },
   { id: 'assemblies', label: 'Assemblies', icon: 'structure', description: 'Complete features: chat, data tables, kanban, schedules, charts, graphs, and terminal.' },
-  { id: 'prototypes', label: 'App prototypes', icon: 'device', description: '14 full working apps showing desktop and phone composition end to end.' },
+  { id: 'prototypes', label: 'App prototypes', icon: 'device', description: '15 full working apps showing desktop and phone composition end to end.' },
 ] as const satisfies readonly Chapter[]
 
 export const GUIDE_CHAPTERS = [
@@ -239,6 +257,7 @@ export const PROTOTYPES = [
   { id: 'examples-hours', name: 'Hours', title: 'Hours · A day in the calendar', icon: 'date', keywords: 'phone calendar day agenda week strip schedule events now line new event sheet' },
   { id: 'examples-stride', name: 'Stride', title: 'Stride · A morning run', icon: 'stats', keywords: 'phone running run fitness detail map route splits pace distance week target ring records' },
   { id: 'examples-pocket-ledger', name: 'Pocket Ledger', title: 'Pocket Ledger · Bills and payments', icon: 'structure', keywords: 'wallet bills payments receipt hub' },
+  { id: 'examples-errands', name: 'Errands', title: 'Errands · A list read at a glance', icon: 'tasks', keywords: 'phone tasks todo list rows same height ledger columns divided card group sticky heading chips filter search frame still anchors adhd' },
 ] as const satisfies readonly { id: string; name: string; title: string; icon: IconName; keywords: string }[]
 
 export type PrototypeId = (typeof PROTOTYPES)[number]['id']

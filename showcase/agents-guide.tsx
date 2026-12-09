@@ -89,7 +89,7 @@ const READS: readonly (readonly [string, React.ReactNode])[] = [
   ['AGENTS.md', 'How to start an app, how to set its look, how to build a screen, the rules broken most often, the two checks. Written for the version installed.'],
   ['agents/catalog.json', 'Every component with its props, every function and hook with how it is called, every icon name: written from the source, so it cannot fall behind it.'],
   ['agents/starter', 'A whole project, wired: the look in one file, the frame, the commands, light and dark, motion, sound, Undo. It is what sigrid-new writes.'],
-  ['agents/examples', 'Whole apps to start from. In wallet.tsx, follow a payment from review to receipt. In trails.tsx, select different days while the week stays in view.'],
+  ['agents/examples', 'Whole apps to start from. In wallet.tsx, follow a payment from review to receipt. In trails.tsx, select different days while the week stays in view. In errands.tsx, filter, search and tick: the rows change and the frame holds still.'],
   ['DESIGN.md, docs/', 'The rules R1 to R14 and the tokens; how to lay out a screen, what changes on a phone, how to review a design.'],
   ['llms.txt', 'The index of all of it, for a tool that reads one.'],
 ]

@@ -299,7 +299,9 @@ Lists and rows:
 - Rows of more than one line are told apart by a line (`ItemList divided`): a hairline between one row and the next,
   as wide as the rows. Without it the gap between two rows is no wider than the gaps inside one, and a list of
   titles, details and labels reads as one block of text. A list of one-line rows needs none.
-- A list that scrolls is in groups whose heading stays (`ItemGroup sticky`): the name of the group whose rows are on
+- The search of a screen opens in the row under its title, in the room of what is there (`PageHead search`, with
+  `searching` and the pressed button in `end`): the head keeps its height and the first row does not move.
+- A list that scrolls is in groups whose heading stays (`ItemGroup sticky`), read as a title (`prominent`): the name of the group whose rows are on
   screen keeps the top of the list until the next one replaces it. The eight things that keep such a list in order
   are in `docs/patterns.md`, «A list read at a glance».
 - The details under a title are one line. What does not fit is cut from the end, whole, and counted («+2»); it never
@@ -631,10 +633,10 @@ What a phone app still writes by itself, or has to know. Each is a decision for 
 - The measures were checked in tests (jsdom) and in headless Chrome with touch emulation; not on a real phone, a Custom
   Tab, Samsung Internet or iOS Safari.
 - The `status` and `footer` strips take the 44px floor of a control with a finger, though nothing in them is pressed.
-- Three things `docs/patterns.md`, «The frame holds still, the content changes», asks for have no part yet: a list
-  that settles on the start of a group when a scroll rests near it, content that fades out before a floating bar at
-  the foot, and a search field that opens in the row of the head's chips. Until the toolkit has them, an app keeps
-  the principle with what there is (a head that stays, `ItemGroup sticky`) and writes none of them itself.
+- Two things `docs/patterns.md`, «The frame holds still, the content changes», asks for have no part yet: a list
+  that settles on the start of a group when a scroll rests near it, and content that fades out before a floating bar
+  at the foot. Until the toolkit has them, an app keeps the principle with what there is (a head that stays,
+  `PageHead search`, `ItemGroup sticky`) and writes neither itself.
 - There is no built-in pull-to-refresh gesture: an app that refreshes live feeds wires its own refresh trigger or button.
 - `DESIGN.md` still lists the measures at phone widths as unresolved (`x-zsd.unresolved`), and does not name this
   guide: the file is near the size its lint allows. The table above is a first record of the measures.

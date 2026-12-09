@@ -150,5 +150,70 @@ test.describe('phone prototype', () => {
       { text: 'Upcoming', truncated: false, iconVisible: true },
       { text: 'Projects', truncated: false, iconVisible: true },
     ])
+
+    // Errands («A list read at a glance», «The frame holds still»): every row is one height, and nothing that is
+    // not a row moves while the content changes by a filter, a grouping, a search and a tick.
+    await page.goto('/?view=prototypes&device=phone#examples-errands')
+    const errands = page.getByRole('group', { name: 'Errands live preview' })
+    await expect(errands.getByRole('button', { name: 'Search', exact: true })).toBeVisible()
+    const drawn = () =>
+      errands.evaluate((node) => {
+        const box = (selector: string) => {
+          const rect = node.querySelector(selector)!.getBoundingClientRect()
+          return [rect.x, rect.y, rect.width, rect.height].map(Math.round)
+        }
+        const rows = [...node.querySelectorAll('[data-slot="item-list"] > li:not([data-slot="hover-highlight"])')]
+        return {
+          frame: {
+            head: box('[data-head="page"]'),
+            search: box('button[aria-label="Search"]'),
+            grouping: box('button[aria-label="Group by project"]'),
+            tabs: box('[data-slot="bottom-tabs"]'),
+            firstHeading: box('[data-slot="item-group-heading"]'),
+          },
+          rowHeights: [...new Set(rows.map((row) => Math.round(row.getBoundingClientRect().height)))],
+          ledgerStarts: [...new Set([...node.querySelectorAll('[data-slot="item-row-ledger-text"]')].map((cell) => Math.round(cell.getBoundingClientRect().x)))],
+        }
+      })
+    const first = await drawn()
+    expect(first.rowHeights).toHaveLength(1)
+    expect(first.ledgerStarts).toHaveLength(1)
+    const held = async () => {
+      const now = await drawn()
+      expect(now.frame).toEqual(first.frame)
+      expect(now.rowHeights).toEqual(first.rowHeights)
+      expect(now.ledgerStarts).toEqual(first.ledgerStarts)
+    }
+    await errands.getByRole('button', { name: 'Bills', exact: true }).tap()
+    await held()
+    await errands.getByRole('button', { name: 'Group by project' }).tap()
+    await held()
+    await errands.getByRole('button', { name: 'Search', exact: true }).tap()
+    const field = errands.getByRole('searchbox', { name: 'Search the tasks' })
+    await expect(field).toBeFocused()
+    await field.fill('pay')
+    await expect(errands.getByRole('button', { name: /Pay the water bill/ })).toBeVisible()
+    await held()
+    await errands.getByRole('checkbox', { name: 'Complete: Pay the electricity bill' }).tap()
+    await expect(errands.getByRole('button', { name: /Pay the electricity bill/ })).toBeHidden()
+    await held()
+
+    // The two slides of the ADHD chapter measure the same on the page: the frame that moves and the one that holds.
+    await page.goto('/?view=adhd-flows#adhd-still-frame')
+    const shift = page.locator('[data-slot="still-frame-shift"]')
+    await expect(shift).toHaveAttribute('data-shift', '0')
+    const stage = page.locator('[data-slot="still-frame"]')
+    await stage.getByRole('button', { name: 'Health', exact: true }).tap()
+    await stage.getByRole('button', { name: 'Search', exact: true }).tap()
+    await stage.getByRole('checkbox', { name: 'Complete: Book the eye test' }).tap()
+    await expect(shift).toHaveAttribute('data-shift', '0')
+    await page.getByRole('button', { name: 'Moves', exact: true }).tap()
+    await stage.getByRole('button', { name: 'Search', exact: true }).tap()
+    await expect(shift).not.toHaveAttribute('data-shift', '0')
+    await page.goto('/?view=adhd-flows#adhd-glance-list')
+    const heights = page.locator('[data-slot="glance-list-heights"]')
+    await expect(heights).toHaveAttribute('data-heights', /^\d+$/)
+    await page.getByRole('button', { name: 'Before', exact: true }).tap()
+    await expect(heights).toHaveAttribute('data-heights', /^\d+( \d+)+$/)
   })
 })

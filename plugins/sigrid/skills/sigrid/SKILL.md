@@ -35,6 +35,30 @@ Four more skills go deeper on one job each: `sigrid-new-app` (a new app or a moc
    wiring in `agents/starter/src`; `docs/reference.md` for the rest of the setup, the words, the icons and the entries of
    the package.
 
+### The example for each principle
+
+A principle is easier to copy than to interpret. Before building, open the example that shows it (they come with the
+package, in `agents/examples/`) and keep its structure:
+
+| Principle or pattern | Open | What to copy from it |
+|---|---|---|
+| The frame holds still, the content changes (R14 inside a screen) | `errands.tsx` | `PageHead` with two tools that never come or go, `search` and `searching` so the field opens in the room of the chips, tabs at the foot; on a wide frame the tools in the title bar and the filters in the sidebar |
+| A list read at a glance | `errands.tsx` | `ItemRow` with a one-line `title` and `ledger` (day, project with its dot, one mark), `ItemList divided` inside one `Card` for each group, `ItemGroup sticky prominent`, the rest of a task in its `Inspector` |
+| Keep a reference across views; a return anchor (ADHD-first 1) | `wallet.tsx`, `trails.tsx`, `hours.tsx` | the payee, amount and reference in the same order from review to receipt; the week strip that stays in the head while the day under it changes |
+| Undo in a notice, nothing asked first (R12) | `errands.tsx`, `trails.tsx`, `agents/starter/src/App.tsx` | the action done at once, `Toasts` with `undo`, and `useInteractionUndo` at the root in the starter |
+| One question at a time; capture first (ADHD-first 2) | `signup.tsx`, `farther.tsx` | one field or one question on a screen, the earlier answers kept, the next step named |
+| One protagonist on a screen | `plate.tsx`, `stride.tsx` | one large figure first, everything else at the size of a row |
+| A feed of cards | `plate.tsx`, `trails.tsx` | `Card` with `media`, `title`, `description`, `end`, on `AppShell ground="quiet"` |
+| The head of a phone's screen | `plate.tsx`, `trails.tsx`, `hours.tsx`, `errands.tsx` | `PageHead` in place of the title bar on a narrow frame, with what belongs to the whole screen under the title |
+| One navigation on a computer and on a phone | `wallet.tsx` | the same places as a sidebar or as a hub with the way back |
+| A screen that must fit | `triage.tsx` | `Page fit`, one item at a time, nothing to scroll |
+| The person's sensory profile (ADHD-first 3) | `settings.tsx` | `MotionChoice` and `SoundSettings`, kept between visits |
+
+Concrete time and waits that do not trap (ADHD-first 4) and shame-free flows (ADHD-first 5) have no example in the
+package yet: they are shown only in the toolkit's showcase. Every principle above also has a live before and after to
+operate there, in the chapter «ADHD in practice» (nine steps, one on a screen; «Still frame» and «List at a glance»
+show what they measure), for a person who has the toolkit's repository; an agent in an app reads the files above.
+
 The project's own instructions (its `CLAUDE.md` or `AGENTS.md`) come first where they speak, but never for a look of
 its own: every app of the suite has Sigrid's look, and only its layout, accent and icon are its own (the first section
 of `AGENTS.md`). The app's icon is its own mark; the icons of its interface are drawn through `Icon` from Sigrid's
@@ -107,11 +131,11 @@ transition. See `docs/patterns.md`, “Keep a reference across views”, and the
   with what opens taking room already there; one line that always names the part in sight; feedback where the hand
   acted, after the gesture and never on a timer. A person finds their place again by what did not move.
 - Build a list that is scanned (tasks, messages, payments, files) by `docs/patterns.md`, «A list read at a glance»,
-  in its order: every row the same height (one line of title, one line under it); that line in fixed columns with
+  starting from `agents/examples/errands.tsx`, in its order: every row the same height (one line of title, one line under it); that line in fixed columns with
   `ItemRow ledger` (when, where with its dot, one mark), never `facts` that wrap; two answers and one optional mark,
   the rest in the row's page; titles at one quiet weight, colour only for «today»; one `Card` for each group with
   `ItemList divided`, never a card for each row; `ItemGroup sticky` so the group's name stays while it scrolls; a
-  head with its filters that stays, and a search that opens in a row already there. When a list looks crowded, take
+  head with its filters that stays, and a search that opens in the room of the chips (`PageHead search`). When a list looks crowded, take
   a detail away before changing a weight, a colour or a gap, and show a mock-up before writing the code.
 - Apply the **5 ADHD-first flow principles** on every flow:
   1. **Zero-loss continuity & resume**: auto-save drafts instead of discard modals or `window.confirm()`, leave return anchors, and keep prior wizard choices visible.

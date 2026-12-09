@@ -1064,6 +1064,12 @@ export type ItemGroupProps = Omit<React.HTMLAttributes<HTMLElement>, "className"
    * the page's; not in a card or a sidebar, whose fill is another.
    */
   sticky?: boolean | undefined
+  /**
+   * The heading reads as a title (18px, in the ink), with the count quiet at the end of its line, and not as the small
+   * label of a sidebar's group: for the groups of a list that is the page itself, where the heading is what the eye
+   * steers by while the rows scroll. Without an icon it keeps no slot for one, so the title starts where the rows do.
+   */
+  prominent?: boolean | undefined
   /** Before the name: the colour the person gave to it (a `Dot`) or an icon. Without one the slot stays, empty, so the names line up. */
   icon?: React.ReactNode
   /** How many things it holds, beside the name (a `Count`); nothing is drawn without it. */
@@ -1096,7 +1102,7 @@ export type ItemGroupProps = Omit<React.HTMLAttributes<HTMLElement>, "className"
  * unfolds the rows (a button with `aria-expanded` that names them), and the arrow turns where motion is on. The
  * attributes and handlers the app gives (a `data-*`, the handlers of a drop) go on the group's own element.
  */
-function ItemGroup({ title, level = 2, icon, count, actions, sticky = false, collapsible = false, defaultOpen = true, open: held, onOpenChange, animated, flush = false, children, ...rest }: ItemGroupProps) {
+function ItemGroup({ title, level = 2, icon, count, actions, sticky = false, prominent = false, collapsible = false, defaultOpen = true, open: held, onOpenChange, animated, flush = false, children, ...rest }: ItemGroupProps) {
   const motion = useMotion(animated)
   const [own, setOwn] = React.useState(defaultOpen)
   const shown = !collapsible || (held ?? own)
@@ -1112,17 +1118,19 @@ function ItemGroup({ title, level = 2, icon, count, actions, sticky = false, col
   const arrow = <Icon name="chevron" className="size-3.5" />
   const name = (
     <>
-      <span aria-hidden="true" data-slot="item-group-icon" className="inline-flex size-4 shrink-0 items-center justify-center">
-        {icon}
-      </span>
+      {prominent && (icon === undefined || icon === null || icon === false) ? null : (
+        <span aria-hidden="true" data-slot="item-group-icon" className="inline-flex size-4 shrink-0 items-center justify-center">
+          {icon}
+        </span>
+      )}
       <span className="min-w-0 truncate">{title}</span>
-      {count === undefined ? null : <Count value={count} />}
+      {count === undefined ? null : prominent ? <span data-slot="item-group-count" className="ms-auto ps-2 text-xs font-normal text-ink-mute tabular-nums">{count}</span> : <Count value={count} />}
     </>
   )
   return (
     <section {...rest} aria-labelledby={headingId} data-slot="item-group" data-open={shown ? "" : undefined} data-flush={flush || undefined} className="flex min-w-0 flex-col gap-0.5">
-      <div data-slot="item-group-heading" data-sticky={sticky || undefined} className={cn("flex min-h-(--control-xs) items-center gap-1 text-ink-mute pointer-coarse:min-h-11", sticky && "sticky top-0 z-10 bg-paper")}>
-        <Heading id={headingId} className={cn("flex min-w-0 flex-1", GROUP_LABEL)}>
+      <div data-slot="item-group-heading" data-sticky={sticky || undefined} data-prominent={prominent || undefined} className={cn("flex min-h-(--control-xs) items-center gap-1 text-ink-mute pointer-coarse:min-h-11", sticky && "sticky top-0 z-10 bg-paper")}>
+        <Heading id={headingId} className={cn("flex min-w-0 flex-1", prominent ? "text-lg font-heading text-ink" : GROUP_LABEL)}>
           {collapsible ? (
             <button type="button" aria-expanded={shown} aria-controls={bodyId} onClick={toggle} className={cn("flex min-h-(--control-xs) min-w-0 flex-1 cursor-default items-center gap-2 rounded-md px-3 text-start hover:text-ink active:bg-ink/6 active:text-ink pointer-coarse:min-h-11", flush && "-mx-3", FOCUS_RING_INSET)}>
               {name}

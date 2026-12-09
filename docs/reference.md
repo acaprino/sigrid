@@ -200,7 +200,7 @@ typography (`font`, `heading`, optional `numeric` and `--font-mono`), `density`,
 Build the `ThemeDef` with `ambientTheme({ ambient: 'kinetic', color })` (omit `color` to use the ambient's
 recommended seed), pair it with `ambientTone('kinetic')`, and call `applyAmbient(document.documentElement, 'kinetic')`
 for typography and density (or pass `{ scheme }` to apply theme tokens in the same call). Preview all seven styles live
-on any of the 14 apps in **App prototypes** (`?view=prototypes&ambient=kinetic`).
+on any of the 15 apps in **App prototypes** (`?view=prototypes&ambient=kinetic`).
 
 ## Density
 

@@ -1,5 +1,5 @@
 // The showcase's app prototype gallery: one live prototype at a time with a clean single-row selector + pager
-// (replacing the 14-button wall) and zero duplicated Look controls.
+// (replacing the wall of buttons) and zero duplicated Look controls.
 import * as React from 'react'
 import { AMBIENTS, IconProvider, ambientById, ambientTheme, ambientTone, colorTheme, fontById, isAmbientId, themeVariables, type AmbientId, type DensityId, type ThemeDef } from '../src/index'
 import { Button, Cluster, Column, Heading, Icon, Select, Text, ToggleGroup, ToggleGroupItem, type IconName, type SelectGroup, type SelectOption } from '../src/primitives'
@@ -14,6 +14,7 @@ import { Go } from './parts'
 import { Mailroom, THEME as mailroomTheme } from './mailroom'
 import { Runbench, THEME as runbenchTheme } from './runbench'
 import { DiskSweep, THEME as diskSweepTheme } from './disk-sweep'
+import { App as Errands } from './written/errands'
 import { App as Farther } from './written/farther'
 import { App as Hours } from './written/hours'
 import { App as Plate } from './written/plate'
@@ -31,6 +32,7 @@ const fartherTheme = colorTheme({ id: 'farther', label: 'Farther', color: '#1670
 const hoursTheme = colorTheme({ id: 'hours', label: 'Hours', color: '#3d5bd9' })
 const strideTheme = colorTheme({ id: 'stride', label: 'Stride', color: '#e0582b' })
 const walletTheme = colorTheme({ id: 'pocket-ledger', label: 'Pocket Ledger', color: '#0d756b' })
+const errandsTheme = colorTheme({ id: 'errands', label: 'Errands', color: '#00675b' })
 
 function SignupExample(props: AppProps) {
   return <Host {...props} app="field-studio" theme={signupTheme} address="field-studio.example/signup"><Signup /></Host>
@@ -57,6 +59,10 @@ function WalletExample(props: AppProps) {
   return <Host {...props} app="pocket-ledger" theme={walletTheme} address="pocket-ledger.example"><Wallet /></Host>
 }
 
+function ErrandsExample(props: AppProps) {
+  return <Host {...props} app="errands" theme={errandsTheme} address="errands.example"><Errands /></Host>
+}
+
 type PrototypeWireframe = 'kanban' | 'split' | 'terminal' | 'treemap' | 'sheet' | 'auth' | 'ring' | 'feed' | 'player' | 'cover' | 'schedule' | 'hub'
 
 const PREVIEWS: Record<PrototypeId, {
@@ -81,6 +87,7 @@ const PREVIEWS: Record<PrototypeId, {
   'examples-hours': { app: HoursExample, theme: hoursTheme, category: 'mobile', wireframe: 'schedule', mode: 'web', prompt: 'Choose another day in the week strip: the hours below change and the strip stays.' },
   'examples-stride': { app: StrideExample, theme: strideTheme, category: 'mobile', wireframe: 'ring', mode: 'web', prompt: 'Open the Morning run: its route, its three figures and the splits, then save and undo.' },
   'examples-pocket-ledger': { app: WalletExample, theme: walletTheme, category: 'mobile', wireframe: 'hub', mode: 'web', prompt: 'Review a bill and record the sample payment. Find the same payee, amount and reference on the receipt.' },
+  'examples-errands': { app: ErrandsExample, theme: errandsTheme, category: 'mobile', wireframe: 'schedule', mode: 'web', prompt: 'Filter by a project, search, group by project and tick a task: the rows change, the head and its tools stay, and every row keeps its height and its columns.' },
 }
 
 type PrototypeOption = SelectOption & { id: PrototypeId; icon: IconName; wireframe: PrototypeWireframe; category: 'workspace' | 'mobile' }
@@ -320,6 +327,7 @@ const RECOMMENDED_STYLE: Readonly<Record<PrototypeId, AmbientId>> = {
   'examples-hours': 'focus',
   'examples-stride': 'kinetic',
   'examples-pocket-ledger': 'corporate',
+  'examples-errands': 'focus',
 }
 
 function StyleSnippet({ ambient }: { ambient: AmbientId }) {
