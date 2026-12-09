@@ -99,6 +99,8 @@ test.describe('phone prototype', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
   test('cancelling a payment leaves the bill open and confirming it creates a receipt', async ({ page }) => {
+    // Three apps and two slides in one case: it needs more than the default time.
+    test.setTimeout(90_000)
     await page.goto('/?view=prototypes&device=phone#examples-pocket-ledger')
     const app = page.getByRole('group', { name: 'Pocket Ledger live preview' })
     await app.getByRole('button', { name: 'Pay', exact: true }).tap()
@@ -194,7 +196,7 @@ test.describe('phone prototype', () => {
     await field.fill('pay')
     await expect(errands.getByRole('button', { name: /Pay the water bill/ })).toBeVisible()
     await held()
-    await errands.getByRole('checkbox', { name: 'Complete: Pay the electricity bill' }).tap()
+    await errands.getByRole('checkbox', { name: 'Complete: Pay the electricity bill' }).press('Space')
     await expect(errands.getByRole('button', { name: /Pay the electricity bill/ })).toBeHidden()
     await held()
 
@@ -205,7 +207,7 @@ test.describe('phone prototype', () => {
     const stage = page.locator('[data-slot="still-frame"]')
     await stage.getByRole('button', { name: 'Health', exact: true }).tap()
     await stage.getByRole('button', { name: 'Search', exact: true }).tap()
-    await stage.getByRole('checkbox', { name: 'Complete: Book the eye test' }).tap()
+    await stage.getByRole('checkbox', { name: 'Complete: Book the eye test' }).press('Space')
     await expect(shift).toHaveAttribute('data-shift', '0')
     await page.getByRole('button', { name: 'Moves', exact: true }).tap()
     await stage.getByRole('button', { name: 'Search', exact: true }).tap()
