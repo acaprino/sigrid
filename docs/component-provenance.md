@@ -182,8 +182,8 @@ was below 150 Hz. [Asset terms and package scope](../THIRD_PARTY.md#local-intera
 
 ### Local per-ambient recordings
 
-Alongside the starter set, the local showcase serves seven per-ambient sets (49 mono 48 kHz PCM WAVs under the ignored
-`sounds/ambients/<ambient>/` directories, one per `AmbientId`: `neotokyo`, `desk`, `corporate`, `warm`, `focus`,
+Alongside the starter set, the local showcase serves seven per-ambient sets (49 mono 48 kHz PCM WAVs under
+`sounds/ambients/<ambient>/`, one per `AmbientId`: `neotokyo`, `desk`, `corporate`, `warm`, `focus`,
 `editorial`, `kinetic`) adapted from the [2026-12-09 ElevenCreative flow](https://elevenlabs.io/app/flows/krHFK1o9DTLxYMMXDnF6),
 generated with ElevenLabs Sound Effects v3 (`eleven_text_to_sound_v3`, 3 takes per cue, 147 takes total). Each cue is
 scored for low-end clarity and mastered with FFmpeg via [`scripts/ambient-sounds.py`](../scripts/ambient-sounds.py) to
