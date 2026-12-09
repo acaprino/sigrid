@@ -179,7 +179,7 @@ export function ScheduleEventItem({
       onDragEnd={onDragEnd}
       onClick={onClick}
       className={cn(
-        'group flex w-full min-w-0 touch-manipulation select-none items-center gap-1.5 rounded-md text-start transition-none',
+        '@container/schedule-item group flex w-full min-w-0 touch-manipulation select-none items-center gap-1.5 rounded-md text-start transition-none',
         isCompact ? 'h-6 px-1.5 text-xs pointer-coarse:min-h-8' : 'min-h-10 px-2.5 py-2 text-sm pointer-coarse:min-h-11',
         onDoneChange && (isCompact ? 'ps-7' : 'ps-9'),
         selected ? 'bg-selected text-selected-ink' : 'text-ink hover:bg-ink/6 active:bg-ink/10',
@@ -197,7 +197,7 @@ export function ScheduleEventItem({
         {title}
       </span>
       {meta && !isCompact ? (
-        <span className={cn('hidden max-w-44 shrink-0 truncate text-xs sm:inline', selected ? 'text-selected-ink' : 'text-ink-mute')}>
+        <span className={cn('hidden max-w-44 shrink-0 truncate text-xs @[22rem]/schedule-item:inline', selected ? 'text-selected-ink' : 'text-ink-mute')}>
           {meta}
         </span>
       ) : null}

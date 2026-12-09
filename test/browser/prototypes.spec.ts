@@ -32,6 +32,25 @@ test('action feedback supports Undo and an honest save retry', async ({ page }) 
     await expect(row).toBeVisible()
   })
 
+  await test.step('a notice in a phone preview stays inside the frame and above the bottom tabs', async () => {
+    await page.goto('/?view=prototypes&device=phone#examples-plate')
+    const plate = page.getByRole('group', { name: 'Plate live preview' })
+    await plate.getByRole('button', { name: 'Log meal' }).click()
+    const notice = plate.getByRole('status', { name: 'Notices' })
+    const card = notice.locator('[data-part="root"]').first()
+    await expect(card).toContainText('Logged «Lunch»')
+    const frame = (await plate.locator('[data-sample="example"]').boundingBox())!
+    const tabs = (await plate.locator('[data-slot="bottom-tabs"]').boundingBox())!
+    const toast = (await card.boundingBox())!
+    expect(toast.x).toBeGreaterThanOrEqual(frame.x + 12)
+    expect(toast.x + toast.width).toBeLessThanOrEqual(frame.x + frame.width - 12)
+    expect(toast.y + toast.height).toBeLessThanOrEqual(tabs.y - 8)
+    await notice.getByRole('button', { name: 'Undo' }).click()
+    await expect(plate).toContainText('1 of 4 logged')
+    await notice.getByRole('button', { name: 'Close the notice: Logged «Lunch»' }).click()
+    await expect(card).toBeHidden()
+  })
+
   await test.step('a failed save can be retried without losing newer edits', async () => {
     await page.goto('/?view=components#save-status')
     const example = page.locator('#save-status')

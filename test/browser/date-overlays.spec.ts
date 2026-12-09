@@ -30,6 +30,18 @@ test.describe('phone calendar in a sheet', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
   test('the mobile calendar keeps focus visible and dismisses each layer separately', async ({ page }) => {
+    await test.step('inline calendar inside a padded card stays inside a 390px touch screen', async () => {
+      await page.goto('/?view=components#date')
+      const calendar = page.locator('#date [data-slot="calendar"]').first()
+      await expect(calendar).toBeVisible()
+      const box = (await calendar.boundingBox())!
+      expect(box.x).toBeGreaterThanOrEqual(0)
+      expect(box.x + box.width).toBeLessThanOrEqual(390)
+      const next = calendar.getByRole('button', { name: /Next month/i })
+      const nextBox = (await next.boundingBox())!
+      expect(nextBox.x + nextBox.width).toBeLessThanOrEqual(390)
+    })
+
     await test.step('keyboard focus keeps the full day outline visible in a short phone window', async () => {
       await page.setViewportSize({ width: 390, height: 400 })
       await page.goto('/?view=components&open=datetime#date')

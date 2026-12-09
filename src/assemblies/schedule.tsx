@@ -421,7 +421,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
       data-slot="schedule"
       data-view={view}
       data-compact={compact || undefined}
-      className={cn('flex h-full min-h-0 w-full flex-col overflow-hidden bg-paper text-ink', className)}
+      className={cn('@container/schedule flex h-full min-h-0 w-full flex-col overflow-hidden bg-paper text-ink', className)}
     >
       {header ? <header
         data-slot="schedule-header"

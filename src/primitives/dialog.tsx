@@ -15,6 +15,7 @@ import { useWords } from "../words"
 import { Button, QUIET_ICON } from "./button"
 import { BACKDROP, TOASTS_ATTR, inFloatingOverlay, inTitleBar, inToasts, keepWindowOpen } from "../internal/overlay"
 import { OverlayPortal, PresentOverlayPortal } from "../internal/portal"
+import { usePortalContainer } from "../internal/portal-container"
 import { useMotionAllowed } from "../internal/motion"
 import { useMergedRef } from "../lib/refs"
 
@@ -150,13 +151,18 @@ function Dialog({ open: openProp, defaultOpen = false, modal = true, onOpenChang
         ? () => (focusConfig.initialFocus && typeof focusConfig.initialFocus === "object" ? focusConfig.initialFocus.current : null)
         : undefined
 
-  const persistentElements = React.useMemo(
-    () =>
-      open && typeof document !== "undefined" && document.querySelector(`[${TOASTS_ATTR}]`)
-        ? [() => document.querySelector<HTMLElement>(`[${TOASTS_ATTR}]`)]
-        : undefined,
-    [open],
-  )
+  const portal = usePortalContainer()
+  const owner = portal?.ownerDocument ?? (typeof document === "undefined" ? null : document)
+  const persistentElements = React.useMemo(() => {
+    if (!open || !owner) return undefined
+    const find = () =>
+      (portal
+        ? portal.querySelector<HTMLElement>(`[data-sigrid-portal="notice"] [${TOASTS_ATTR}]`)
+        : owner.body?.querySelector<HTMLElement>(`:scope > [data-sigrid-portal="notice"] [${TOASTS_ATTR}]`))
+      ?? owner.querySelector<HTMLElement>(`[data-sigrid-portal="notice"] [${TOASTS_ATTR}]`)
+      ?? owner.querySelector<HTMLElement>(`[${TOASTS_ATTR}]`)
+    return find() ? [find] : undefined
+  }, [open, owner, portal])
 
   return (
     <DialogOptions.Provider value={options}>
@@ -234,7 +240,7 @@ function focusFirst(el: HTMLDivElement | null) {
  */
 export type DialogWidth = "md" | "lg" | "xl"
 // Whole class names, so that Tailwind finds them in this file.
-const WIDTH_CLASS: Record<DialogWidth, string> = { md: "sm:max-w-lg", lg: "sm:max-w-2xl", xl: "sm:max-w-4xl" }
+const WIDTH_CLASS: Record<DialogWidth, string> = { md: "max-w-lg", lg: "max-w-2xl", xl: "max-w-4xl" }
 
 function DialogContent({
   className,
@@ -304,7 +310,7 @@ function DialogContent({
           data-surface-motion={motion ? surfaceMotion : undefined}
           className={cn(
             // Centred without a translation: a translated window would be the containing block of what is `fixed` inside it (the date card), and its scrolling would clip it.
-            "pointer-events-auto relative grid h-fit max-h-[calc(100%-2rem)] w-full max-w-[calc(100%-2rem)] gap-6 overflow-y-auto overscroll-contain rounded-lg bg-overlay p-4 text-sm shadow-lg outline-none md:p-6",
+            "pointer-events-auto relative grid h-fit max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] gap-6 overflow-y-auto overscroll-contain rounded-lg bg-overlay p-4 text-sm shadow-lg outline-none md:p-6",
             WIDTH_CLASS[width],
             className,
           )}

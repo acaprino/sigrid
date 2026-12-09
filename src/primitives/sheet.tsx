@@ -47,7 +47,7 @@ const POPUP_SIDE_CLASS: Record<SheetSide, string> = {
  */
 export type SheetWidth = "sm" | "md" | "lg"
 // Whole class names, so that Tailwind finds them in this file.
-const SIDE_WIDTH_CLASS: Record<SheetWidth, string> = { sm: "sm:max-w-sm", md: "sm:max-w-md", lg: "sm:max-w-lg" }
+const SIDE_WIDTH_CLASS: Record<SheetWidth, string> = { sm: "@[40rem]/sheet:max-w-sm", md: "@[40rem]/sheet:max-w-md", lg: "@[40rem]/sheet:max-w-lg" }
 
 type SheetContextValue = {
   setSide: (side: SheetSide) => void
@@ -363,7 +363,7 @@ function SheetContent({
       <SheetPrimitive.Positioner
         data-slot="sheet-viewport"
         data-modal={modal ? undefined : "false"}
-        className={cn("fixed inset-0 flex", !modal && "pointer-events-none", VIEWPORT_SIDE_CLASS[side])}
+        className={cn("@container/sheet fixed inset-0 flex", !modal && "pointer-events-none", VIEWPORT_SIDE_CLASS[side])}
       >
         <SheetPrimitive.Content
           ref={popupRef}
@@ -379,7 +379,7 @@ function SheetContent({
             side === "bottom" && "gap-0",
             (side === "left" || side === "right") && SIDE_WIDTH_CLASS[width],
             // After the side's own width, which it replaces.
-            cover && "w-full max-sm:bg-paper",
+            cover && "w-full bg-paper @[40rem]/sheet:bg-overlay",
             className,
           )}
           {...props}

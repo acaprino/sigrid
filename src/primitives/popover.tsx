@@ -253,7 +253,7 @@ function PopoverContent({
           data-surface-motion={motion ? "popup" : undefined}
           data-anchor-side={motion ? side : undefined}
           className={cn(
-            "w-80 max-w-[var(--available-width,calc(100vw-1rem))] max-h-(--available-height) origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-lg bg-popover p-4 text-sm text-popover-foreground shadow-lg outline-hidden",
+            "w-80 max-w-[var(--available-width,calc(100%-1rem))] max-h-(--available-height) origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-lg bg-popover p-4 text-sm text-popover-foreground shadow-lg outline-hidden",
             width && WIDTH_CLASS[width],
             className,
           )}

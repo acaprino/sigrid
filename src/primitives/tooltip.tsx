@@ -115,7 +115,7 @@ function Tooltip({ label, feedback, shortcut, children, side = "bottom", sideOff
             aria-hidden="true"
             ref={enter}
             className={cn(
-              "pointer-events-auto max-w-[min(--spacing(80),var(--available-width,100vw))] rounded-md bg-ink px-3 py-1.5 text-xs leading-4 font-medium text-paper shadow-sm wrap-anywhere outline-none select-none",
+              "pointer-events-auto max-w-[min(--spacing(80),var(--available-width,100%))] rounded-md bg-ink px-3 py-1.5 text-xs leading-4 font-medium text-paper shadow-sm wrap-anywhere outline-none select-none",
               className,
             )}
           >

@@ -68,6 +68,7 @@ function SheetPile({ "aria-label": label, items, value, onValueChange, children,
   const settleTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
   const touchStart = React.useRef<{ id: number; x: number; y: number; rtl: boolean; locked: boolean; armed: boolean } | null>(null)
   const focusNext = React.useRef<string | null>(null)
+  const movingRoot = React.useRef<HTMLElement | null>(null)
 
   const clearDrag = React.useCallback(() => {
     if (settleTimer.current !== null) {
@@ -96,7 +97,8 @@ function SheetPile({ "aria-label": label, items, value, onValueChange, children,
       clearDrag()
       if (flight.current !== null) {
         flight.current = null
-        document.documentElement.removeAttribute(MOVING)
+        movingRoot.current?.removeAttribute(MOVING)
+        movingRoot.current = null
       }
     },
     [clearDrag],
@@ -109,19 +111,22 @@ function SheetPile({ "aria-label": label, items, value, onValueChange, children,
     focusNext.current = trigger && trigger.ownerDocument.activeElement === trigger ? next : null
     touchStart.current = null
     clearDrag()
-    const start = typeof document === "undefined" ? undefined : document.startViewTransition?.bind(document)
-    if (!allowed || !start) {
+    const doc = trigger?.ownerDocument ?? pageRef.current?.ownerDocument ?? (typeof document === "undefined" ? undefined : document)
+    const start = doc?.startViewTransition?.bind(doc)
+    if (!allowed || !start || !doc) {
       onValueChange(next)
       return
     }
     // A head that is not the last one at the foot is partly under the next: it rises from behind it.
     const rise: Rise = { rise: next, sink: open ? value : null, covered: heads[heads.length - 1]?.value !== next }
     flight.current = rise
-    const root = document.documentElement
+    const root = doc.documentElement
+    movingRoot.current = root
     const done = () => {
       if (flight.current === rise) {
         flight.current = null
         root.removeAttribute(MOVING)
+        if (movingRoot.current === root) movingRoot.current = null
       }
       setMove((now) => (now === rise ? null : now))
     }

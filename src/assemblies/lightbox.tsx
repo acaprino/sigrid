@@ -70,7 +70,7 @@ function Lightbox({ open, onOpenChange, title, images, index, onIndexChange, ori
         finalFocus={finalFocus}
         ref={media.surface}
         data-lightbox=""
-        className="flex h-[calc(100%-2rem)] flex-col gap-3 sm:max-w-5xl"
+        className="flex h-[calc(100%-2rem)] flex-col gap-3 max-w-5xl"
         onKeyDown={(event) => {
           if (event.altKey || event.ctrlKey || event.metaKey) return
           // The arrows of the page: the picture before is to the left, whatever the direction of the text.
@@ -219,9 +219,10 @@ function flyPicture(picture: HTMLImageElement, panel: HTMLDivElement, thumbnail:
   proxy.setAttribute('aria-hidden', 'true')
   proxy.draggable = false
   proxy.src = picture.currentSrc || picture.src
+  const origin = positioner.getBoundingClientRect()
   Object.assign(proxy.style, {
     position: 'fixed', pointerEvents: 'none', transformOrigin: 'top left', objectFit: 'contain',
-    top: `${full.top}px`, left: `${full.left}px`, width: `${full.width}px`, height: `${full.height}px`,
+    top: `${full.top - origin.top}px`, left: `${full.left - origin.left}px`, width: `${full.width}px`, height: `${full.height}px`,
     maxWidth: 'none', zIndex: view.getComputedStyle(positioner).zIndex,
   })
   container.append(proxy)
