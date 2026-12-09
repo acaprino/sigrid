@@ -194,10 +194,11 @@ test.describe('phone prototype', () => {
     const field = errands.getByRole('searchbox', { name: 'Search the tasks' })
     await expect(field).toBeFocused()
     await field.fill('pay')
-    await expect(errands.getByRole('button', { name: /Pay the water bill/ })).toBeVisible()
+    await expect(errands.getByRole('button', { name: /^Pay the water bill/ })).toBeVisible()
     await held()
     await errands.getByRole('checkbox', { name: 'Complete: Pay the electricity bill' }).press('Space')
-    await expect(errands.getByRole('button', { name: /Pay the electricity bill/ })).toBeHidden()
+    // The row is gone; the notice that offers Undo names the task too, so the name is anchored at its start.
+    await expect(errands.getByRole('button', { name: /^Pay the electricity bill/ })).toBeHidden()
     await held()
 
     // The two slides of the ADHD chapter measure the same on the page: the frame that moves and the one that holds.
