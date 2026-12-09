@@ -225,6 +225,15 @@ registry opens the palette itself (or `useCommandKey`, for a palette given its l
 the end of its row: the palette is where a user learns the keys. Group the commands («Go to», «Look») once there are
 more than seven. A command that cannot run now stays in the list, dimmed, so the list does not jump.
 
+Typing fuzzy-matches command labels, camelCase initials, `keywords` and nested pages with inline hit emphasis. Use
+nested `children` pages (with an optional `placeholder`) for multi-step picks such as «Move to…» or «Change appearance»
+instead of opening a second modal: the header shows clickable breadcrumb chips and `Backspace` on an empty field returns
+one level. On the root page when empty, a `Recent` section surfaces recently run commands (`defaultRecent`,
+`recentLimit`, `0` to disable). Navigation links set `href` for an external indicator, and async commands (returning a
+Promise from `useCommand` `run`, `Command.onSelect` or `CommandPalette.onSelect`) show calm non-looping in-row progress
+(«Running…» → brief check → close) and keep the palette open with an error mark if refused (`false`) or rejected. The
+keyboard hints footer (`↑↓`, `↵`, `Backspace`, `Esc`) hides automatically on touch phones.
+
 ## Navigation: which form
 
 | Form | Fits | Built with |

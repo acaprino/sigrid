@@ -24,7 +24,7 @@ app's own package, with its own `THIRD_PARTY.md`) are not listed here.
 
 Sigrid’s `WidgetGrid` draws on the arrangement and size-dependent content of Kokonut UI’s [Widget Grid (CD-05)](https://kokonutui.com/docs/cards/bento-grid). Sigrid implements the cards and interactions with its own controls and dnd-kit. See the [component provenance register](docs/component-provenance.md#component-inspiration-recorded-in-design-decisions).
 
-The [Avatar Picker 2.0.0 registry source](https://kokonutui.com/r/avatar-picker.json) by Dorian Baffier supplies the seeded SVG portraits, morphing and coin gestures in Sigrid’s avatar picker. Sigrid adapts the controls, motion preferences and text. The upstream licence follows.
+The [Avatar Picker 2.0.0 registry source](https://kokonutui.com/r/avatar-picker.json) by Dorian Baffier supplies the seeded SVG portraits, morphing and coin gestures in Sigrid’s avatar picker. Sigrid adapts the controls, motion preferences and text. The [Action Search Bar 2.0.0 registry source](https://kokonutui.com/r/action-search-bar.json) supplies the fuzzy subsequence scoring, nested command pages, recent section, in-row async confirmation and keyboard hints footer adapted into Sigrid’s `CommandPalette`. The upstream licence follows.
 
 ```text
 MIT License

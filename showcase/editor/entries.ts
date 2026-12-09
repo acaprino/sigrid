@@ -71,7 +71,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'AgentSteering', 'applyKeptScheme', 'AudioPlayer', 'Dictation', 'Transcript', 'useDictation', 'AttachmentMarks', 'AttachmentsSection', 'AttachmentViewer', 'AUTH_PASSWORD_MIN', 'AuthForm',
     'Board', 'BOARD_COLUMN_TYPE', 'BOARD_ITEM_TYPE', 'BoardCard',
     'BaseColorChoice', 'CardCarousel', 'carouselVisibleCards', 'Chat', 'ChoiceCard', 'ChoiceCards', 'ChoiceGroup', 'ChoicePreview', 'ColorMatch',
-    'CommandMenubar', 'CommandPalette', 'CommandsProvider', 'CommandToolbarItems', 'ContactForm', 'Conversation', 'CONVERSATION_NEAR_PX', 'DEFAULT_MOTION_CHOICE_TEXT', 'DEFAULT_SOUND_SETTINGS_TEXT', 'DensityChoice', 'EaseCurveChoice', 'filterCommands',
+    'CommandMenubar', 'CommandPalette', 'CommandsProvider', 'CommandToolbarItems', 'ContactForm', 'Conversation', 'CONVERSATION_NEAR_PX', 'DEFAULT_MOTION_CHOICE_TEXT', 'DEFAULT_SOUND_SETTINGS_TEXT', 'DensityChoice', 'EaseCurveChoice', 'filterCommands', 'fuzzyMatch',
     'formatKeys', 'ITALIAN_MOTION_CHOICE_TEXT', 'ITALIAN_SOUND_SETTINGS_TEXT', 'KeyHints', 'Lightbox', 'LinesComposer', 'LOOK_TEXT_BY_LANGUAGE', 'MOTION_CHOICE_TEXT_BY_LANGUAGE', 'PALETTE_COMMAND', 'PaletteComboChoice', 'PaletteStrip', 'PromptInput',
     'radioArrows', 'resolveCarouselIndex', 'SOUND_SETTINGS_TEXT_BY_LANGUAGE', 'SoundChoice', 'SoundSettings', 'stateText', 'summarize', 'SWIPE_DISTANCE_PX', 'SWIPE_FLICK', 'SwipeDeck', 'SwipePager', 'ThemeCatalogChoice',
     'ThemeGallery', 'TonePresetChoice', 'TonePreview', 'Tree', 'typedUrl', 'UNDO_COMMAND', 'UNDO_STACK_MAX', 'useCommand', 'useCommandKey',

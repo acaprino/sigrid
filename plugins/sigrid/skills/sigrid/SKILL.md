@@ -68,10 +68,12 @@ transition. See `docs/patterns.md`, “Keep a reference across views”, and the
   the app neither draws it nor imports an icon library.
 - Light, dark and the system's look are chosen from the palette, the same in every app: `useSchemeCommands` inside
   `CommandsProvider`, and `applyKeptScheme` in the entry file. Draw no switch for the scheme.
-- Declare user actions once with `useCommand` (sync or async `run`, optional `cue` and `undo`) inside `CommandsProvider`,
+- Declare user actions once with `useCommand` (sync or async `run`, optional `keywords`, `href`, `cue` and `undo`) inside `CommandsProvider`,
   which mounts the semantic `InteractionProvider` bridge automatically, and wire triggers with `<Button command="..." />`
   (or `<Button onAction={...} cue="..." undo={...} confirmText="..." />` for local actions, plus `hold` for hold-to-confirm
-  destructive buttons) and distant counters with `<Count cue="..." />`. `FormField` error recoil, `Checkbox` stroke draw,
+  destructive buttons) and distant counters with `<Count cue="..." />`. `CommandPalette` reads the registry (or explicit
+  `commands` with nested `children` pages and `defaultRecent`/`recentLimit`), fuzzy-matches across pages, and shows calm
+  non-looping in-row progress for async `run`/`onSelect` promises (staying open on refusal/rejection). `FormField` error recoil, `Checkbox` stroke draw,
   and `Slider`/`SwipeDeck` detent events are built in and respect reduced motion automatically. Never build ad-hoc event buses or manual `Z` undo listeners: call `useInteractionUndo` once at
   the app/shell root to connect undoable commits to `Toasts` (R12), use `useInteractionCue` for custom distant targets,
   mount `<InteractionSound enabled={...} />` with `SoundSettings` in look settings for opt-in procedural Web Audio cues,

@@ -359,25 +359,39 @@ make a menu bar («File», «Edit», «View») out of the same parts.
 
 ## The command palette
 
-`CommandPalette` is quick access to everything an app can do: a dialog near the top of the window with one field and
-the app's commands under it. Typing narrows them (every word, in the name or the `keywords`), the arrows move, Enter
-closes the palette, gives the focus back to what had it and runs the command, which may move it on. Each command shows its own key at the end of its row. `useCommandKey(open)` binds
-Ctrl+K (Cmd+K on a Mac).
+`CommandPalette` is quick access to everything an app can do: a dialog near the top of the window with one field,
+optional nested command pages, a `Recent` section, calm in-row asynchronous feedback and a keyboard hints footer
+(hidden on touch phones). Typing fuzzy-matches labels, camelCase initials, `keywords` and nested pages (`fuzzyMatch`
+is exported from `@acaprino/sigrid/assemblies`), ranking closer hits first and highlighting matched characters inline.
+Arrows (and Home/End while empty) move; Enter runs a leaf command or drills into a `children` page (with optional
+`placeholder`, clickable breadcrumb chips and `Backspace` on an empty field to go back). For synchronous commands,
+Enter closes the palette, hands focus back to what had it and runs the command, which may move focus on. For async
+commands returning a Promise (from `useCommand` `run`, `Command.onSelect` or `CommandPalette.onSelect`), the row shows
+a calm non-looping busy status (`Running…` + clock icon), holds a brief check on success before closing, and stays open
+with an error indicator (`data-state="failed"`) if refused (`false`) or rejected. Each command shows its own shortcut
+at the end of its row (or an external link icon when `href` is set). `defaultRecent` seeds the `Recent` section on the
+empty root page and `recentLimit` caps it (default `3`; `0` disables recents). `useCommandKey(open)` binds Ctrl+K
+(Cmd+K on a Mac).
 
 ```tsx
 const [open, setOpen] = useState(false)
 useCommandKey(() => setOpen(true))
-<CommandPalette open={open} onOpenChange={setOpen} commands={[
+<CommandPalette open={open} onOpenChange={setOpen} defaultRecent={['find']} commands={[
   { id: 'find', label: 'Search in this view', shortcut: 'Ctrl F', onSelect: find },
+  { id: 'move', label: 'Move to…', placeholder: 'Move to which folder?', children: [
+    { id: 'move.inbox', label: 'Inbox', onSelect: () => moveTo('inbox') },
+    { id: 'move.archive', label: 'Archive', onSelect: () => moveTo('archive') },
+  ] },
   { id: 'settings', label: 'Go to Settings', group: 'Go to', shortcut: '4', onSelect: () => go('settings') },
 ]} />
 ```
 
 An app can also declare each command once, near the state it acts on, and let the toolkit run its key and list it:
-`CommandsProvider` around the app holds a registry; `useCommand({ id, label, group, keys, when, run })` declares a
+`CommandsProvider` around the app holds a registry; `useCommand({ id, label, group, keys, keywords, href, when, run })` declares a
 command for as long as its component is mounted; a `CommandPalette` with no `commands` lists the declared ones in their
 order, by group, those that cannot be done now (`when: false`) dimmed, and Ctrl+K (Cmd+K on a Mac) opens it: that is
-the registry's own command, `PALETTE_COMMAND`, turned off with `palette={false}`. A key is written as
+the registry's own command, `PALETTE_COMMAND`, turned off with `palette={false}`. Returning a Promise from `useCommand`
+`run` drives the palette's calm in-row progress and refusal stay-open behaviour automatically. A key is written as
 `KeyboardEvent.key` names it after `Ctrl`, `Alt` and `Shift` (`Escape`, `F6`, `Ctrl+F`, `Shift+?`, `Ctrl++`). Where it
 belongs to what has the focus it is left there: a plain key in a field (but Escape and the function keys), Enter,
 Space and the arrows on a control, a key without Ctrl or Alt in an open dialog or menu, a plain key a widget handled,

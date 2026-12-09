@@ -190,9 +190,12 @@ Sigrid keeps interfaces **ADHD-first, visceral and calm** without asking develop
 timers or animations by hand:
 
 - **One semantic bridge (`InteractionProvider`, mounted by `CommandsProvider`)**: declare user actions once with
-  `useCommand({ id, label, keys, cue, undo, tone, run })` (sync or async) and bind buttons directly with
+  `useCommand({ id, label, keys, keywords, href, cue, undo, tone, run })` (sync or async) and bind buttons directly with
   `<Button command="item.archive" />` (syncs `disabled`, `aria-pressed`, async busy state, and keyboard/palette pulses
-  automatically). For local actions that are not global commands, prefer `<Button onAction={...} cue="..." undo={...} confirmText="Saved">`
+  automatically). `CommandPalette` fuzzy-matches declared or explicit `commands` (labels, camelCase initials, `keywords`
+  and nested `children` pages with breadcrumbs and `Backspace`), surfaces recent picks (`defaultRecent`, `recentLimit`),
+  and shows calm non-looping in-row progress for async `run`/`onSelect` promises (staying open with an error mark on
+  refusal/rejection). For local actions that are not global commands, prefer `<Button onAction={...} cue="..." undo={...} confirmText="Saved">`
   over manual `loading` state and `try/catch` boilerplate. For destructive or high-stakes actions that should not need
   a modal dialog, add `hold` (`<Button variant="destructive" hold onAction={...}>Hold to delete</Button>`, 900 ms
   pointer or Space/Enter hold with linear progress fill). `CommandsProvider` emits typed lifecycle events (`start`,

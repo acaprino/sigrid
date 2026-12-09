@@ -2,11 +2,12 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { DEFAULT_MOTION_SETTINGS, MOTION_EASE_NAMES, useInteractionBridge, useInteractionEvents, type InteractionEvent, type MotionEase } from '../src'
-import { CommandsProvider, CommandPalette, EaseCurveChoice, MotionChoice, useCommand, useInteractionUndo, type UndoEntry } from '../src/assemblies'
+import { DEFAULT_MOTION_SETTINGS, MOTION_EASE_NAMES, MOTION_TIMES, useInteractionBridge, useInteractionEvents, type InteractionEvent, type MotionEase } from '../src'
+import { CommandsProvider, CommandPalette, EaseCurveChoice, MotionChoice, filterCommands, fuzzyMatch, useCommand, useInteractionUndo, type Command, type UndoEntry } from '../src/assemblies'
 import { primaryConflicts } from '../src/internal/primary-actions'
 import { Toolbar, ToolbarButton } from '../src/layout'
 import { Button } from '../src/primitives'
+import { flush } from './helpers'
 
 function deferred<T = void>() {
   let resolve!: (value: T) => void
@@ -378,6 +379,130 @@ describe('EaseCurveChoice', () => {
     rerender(<MotionChoice value={{ enabled: true, ease: 'fluent', pace: 1, settings: DEFAULT_MOTION_SETTINGS }} onChange={onChange} />)
     const sharedFold = screen.getByRole('button', { name: /Presets, easing and pace/ })
     expect(sharedFold.getAttribute('aria-expanded')).toBe('false')
+    unmount()
+  })
+
+  test('CommandPalette supports fuzzy matching, nested pages, recents, async row progress and refusal stay-open', async () => {
+    // Fuzzy matching favors word starts and camelCase boundaries, and filterCommands keeps multi-word cross-field queries.
+    const camel = fuzzyMatch('GraphCanvas', 'gc')
+    expect(camel?.matches).toEqual([0, 5])
+    const initials = fuzzyMatch('New document', 'nd')
+    expect(initials?.matches).toEqual([0, 4])
+    expect(fuzzyMatch('Settings', 'xyz')).toBeNull()
+
+    const list: Command[] = [
+      { id: 'inbox', group: 'Go to', label: 'Go to Inbox', keywords: ['mail', 'messages'] },
+      { id: 'graph', group: 'Components', label: 'GraphCanvas', keywords: 'nodes edges' },
+      { id: 'docs', group: 'Links', label: 'Documentation', href: '/docs' },
+    ]
+    expect(filterCommands(list, 'mail inbox').map((c) => c.id)).toEqual(['inbox'])
+    expect(filterCommands(list, 'gc').map((c) => c.id)).toEqual(['graph'])
+
+    // Interactive nested pages, deep search with ancestor prefix, recents, footer labels, and async/refusal flows.
+    let pending = deferred<void | boolean>()
+    const selected: string[] = []
+    function PaletteHarness() {
+      const [open, setOpen] = useState(true)
+      const commands: Command[] = [
+        { id: 'new', group: 'Actions', label: 'New document', shortcut: 'Ctrl N', onSelect: () => { selected.push('new') } },
+        {
+          id: 'move',
+          group: 'Actions',
+          label: 'Move to…',
+          placeholder: 'Move to which folder?',
+          children: [
+            { id: 'move.inbox', label: 'Inbox', onSelect: () => { selected.push('move.inbox') } },
+            { id: 'move.archive', label: 'Archive', onSelect: () => { selected.push('move.archive') } },
+          ],
+        },
+        {
+          id: 'sync',
+          group: 'Actions',
+          label: 'Sync workspace',
+          onSelect: () => pending.promise,
+        },
+        { id: 'docs', group: 'Links', label: 'Documentation', href: '/docs', onSelect: () => { selected.push('docs') } },
+      ]
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>Reopen</button>
+          <CommandPalette open={open} onOpenChange={setOpen} commands={commands} defaultRecent={['move.archive']} />
+        </>
+      )
+    }
+
+    const { unmount } = render(<PaletteHarness />)
+    const input = () => screen.getByRole('combobox')
+
+    // Recent section shows the nested command with its ancestor prefix before typing.
+    expect(screen.getByText('Recent')).toBeTruthy()
+    expect(screen.getByRole('option', { name: /Move to….*Archive/ })).toBeTruthy()
+    expect(screen.getByRole('option', { name: 'Documentation' }).querySelector('[data-slot="command-palette-link"]')).toBeTruthy()
+
+    // Footer reflects Run on leaf rows and switches to Open when highlighting a nested page.
+    expect(screen.getByText('Run')).toBeTruthy()
+    fireEvent.keyDown(input(), { key: 'ArrowDown' }) // New document
+    fireEvent.keyDown(input(), { key: 'ArrowDown' }) // Move to…
+    expect(screen.getByText('Open')).toBeTruthy()
+
+    // Enter pushes nested page, renders breadcrumb chip, switches placeholder, and shows Back hint.
+    fireEvent.keyDown(input(), { key: 'Enter' })
+    expect(input().getAttribute('placeholder')).toBe('Move to which folder?')
+    expect(screen.getByRole('button', { name: 'Back from Move to…' })).toBeTruthy()
+    expect(screen.getByText('Back')).toBeTruthy()
+    expect(screen.getAllByRole('option').map((el) => el.textContent)).toEqual(['Inbox', 'Archive'])
+
+    // Backspace on empty input pops back and lands on the parent row that opened the page.
+    fireEvent.keyDown(input(), { key: 'Backspace' })
+    expect(screen.queryByRole('button', { name: 'Back from Move to…' })).toBeNull()
+    expect(screen.getByRole('option', { name: 'Move to…, opens a page' }).getAttribute('aria-selected')).toBe('true')
+
+    // Deep fuzzy search reaches nested items from root and highlights matched characters.
+    fireEvent.change(input(), { target: { value: 'arch' } })
+    const archiveOption = screen.getByRole('option', { name: /Move to….*Archive/ })
+    expect(archiveOption.querySelector('b')?.textContent).toBe('Arch')
+    fireEvent.change(input(), { target: { value: 'zzznomatch' } })
+    expect(screen.getByText('No results for “zzznomatch”')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Clear the search' }))
+    expect((input() as HTMLInputElement).value).toBe('')
+    expect(document.activeElement).toBe(input())
+
+    // Async command: stays open while pending, marks error and stays open on refusal/rejection.
+    fireEvent.change(input(), { target: { value: 'sync' } })
+    fireEvent.keyDown(input(), { key: 'Enter' })
+    const syncRow = screen.getByRole('option', { name: /Sync workspace/ })
+    expect(syncRow.getAttribute('data-state')).toBe('pending')
+    expect(screen.getByText('Running…')).toBeTruthy()
+    await act(async () => {
+      pending.reject(new Error('offline'))
+      await Promise.resolve()
+    })
+    expect(screen.getByRole('dialog')).toBeTruthy()
+    expect(screen.getByRole('option', { name: /Sync workspace/ }).getAttribute('data-state')).toBe('failed')
+
+    // Retry async command: resolves -> shows done checkmark -> closes after peak hold and records recent.
+    vi.useFakeTimers()
+    pending = deferred<void | boolean>()
+    fireEvent.keyDown(input(), { key: 'Enter' })
+    expect(screen.getByRole('option', { name: /Sync workspace/ }).getAttribute('data-state')).toBe('pending')
+    await act(async () => {
+      pending.resolve()
+      await pending.promise
+    })
+    expect(screen.getByRole('option', { name: /Sync workspace/ }).getAttribute('data-state')).toBe('done')
+    await act(async () => {
+      vi.advanceTimersByTime(MOTION_TIMES.peak)
+    })
+    await act(async () => {
+      vi.advanceTimersByTime(50)
+    })
+    vi.useRealTimers()
+    expect(screen.queryByRole('dialog')).toBeNull()
+
+    // Reopen: Sync workspace is now first in Recent.
+    fireEvent.click(screen.getByRole('button', { name: 'Reopen' }))
+    await flush()
+    expect(screen.getAllByRole('option')[0]?.textContent).toContain('Sync workspace')
     unmount()
   })
 })

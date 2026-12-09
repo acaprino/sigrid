@@ -3950,7 +3950,7 @@
         },
         {
          "name": "palette",
-         "type": "{ readonly placeholder: string; readonly empty: string; readonly command: string; readonly keys: string; readonly checked?: string; readonly unchecked?: string; }",
+         "type": "{ readonly placeholder: string; readonly empty: string; readonly emptyFor?: ((query: string) => string) | undefined; readonly command: string; readonly keys: string; readonly checked?: string; readon…",
          "required": true
         },
         {
@@ -4305,7 +4305,7 @@
         },
         {
          "name": "palette",
-         "type": "Partial<{ readonly placeholder: string; readonly empty: string; readonly command: string; readonly keys: string; readonly checked?: string; readonly unchecked?: string; }>"
+         "type": "Partial<{ readonly placeholder: string; readonly empty: string; readonly emptyFor?: ((query: string) => string) | undefined; readonly command: string; readonly keys: string; readonly checked?: string…"
         },
         {
          "name": "scheme",
@@ -15883,53 +15883,18 @@
      ]
     },
     {
-     "file": "src/assemblies/command-palette.tsx",
-     "about": "The command palette: quick access to everything an app can do, from the keyboard. A dialog near the top of the\nwindow with one field and the list of commands under it; typing narrows the list, the arrows move, Enter runs the\ncommand and closes the palette, Esc closes it. Each command shows its own key at the end of its row, as plain text\n(R5), so the palette also teaches the keys. After Imago's `openPalette`, which every app of the suite opens with\nCtrl+K from a button of its title bar.\nThe commands are the app's: the palette knows none. Given no list, it shows the commands the app declared in its\nregistry (`CommandsProvider`, `useCommand`), by group, those that cannot be done now dimmed, and the registry opens it\nwith Ctrl+K. A command is found by its name and by its `keywords`; every word typed has to be in one of the two. The highlighted row is the one language of every list (`ROW_HIGHLIGHT`).\nA command that chooses one of several (`checked`: light, dark, the system's look) is an option checked or not: the one\nin use has a check at the end of its row, in the ink (R2), the look of `Combobox`'s chosen option; for a screen reader\nit is `aria-checked` on the option, because `aria-selected` marks the highlighted row. The others keep the check's\nroom, so a key after it does not move.",
-     "components": [
-      {
-       "name": "CommandPalette",
-       "props": [
-        {
-         "name": "open",
-         "type": "boolean"
-        },
-        {
-         "name": "onOpenChange",
-         "type": "(open: boolean) => void"
-        },
-        {
-         "name": "commands",
-         "type": "readonly Command[]",
-         "doc": "What it lists. Absent: the commands declared in the registry (`useCommand`), by group, those that cannot be done now dimmed."
-        },
-        {
-         "name": "label",
-         "type": "string",
-         "doc": "The name of the palette and the placeholder of its field. Absent: the toolkit's words («Type a command»)."
-        },
-        {
-         "name": "emptyText",
-         "type": "string",
-         "doc": "Said when no command holds the text. Absent: the toolkit's words."
-        },
-        {
-         "name": "animated",
-         "type": "boolean",
-         "doc": "The palette fades in (off by default, never with prefers-reduced-motion)."
-        }
-       ]
-      }
-     ],
+     "file": "src/assemblies/command-palette-model.ts",
+     "about": "Pure command palette matching, flattening, grouping and section-building helpers (zero React).\nFuzzy subsequence scoring with word-start and camelCase priority adapted from Kokonut UI's Action Search Bar\n(NV-05, MIT) and extended with multi-word cross-field matching across labels, ancestor paths and keywords.",
      "functions": [
       {
        "name": "filterCommands",
        "call": "(commands: readonly Command[], text: string) => Command[]",
-       "doc": "The commands that hold every word of the text, in their own order."
+       "doc": "The commands that match `text` (fuzzy on label/keywords and multi-word across both), ranked by relevance when searching."
       },
       {
-       "name": "useCommandKey",
-       "call": "(onPress: () => void, key?: string) => void",
-       "doc": "Calls back on Ctrl+K (Cmd+K on a Mac), the key every app of the suite opens its palette with, wherever the focus is. `key` names another letter. The browser's own use of the key is taken over while the app is mounted."
+       "name": "fuzzyMatch",
+       "call": "(text: string, query: string) => FuzzyMatch | null",
+       "doc": "Fuzzy match against `text`. Returns the matched character indices and a score favouring contiguous runs, word starts (including camelCase boundaries) and early matches; `null` when `query` does not match."
       }
      ],
      "types": [
@@ -15964,8 +15929,8 @@
         },
         {
          "name": "keywords",
-         "type": "string",
-         "doc": "Other words it is found by."
+         "type": "string | readonly string[]",
+         "doc": "Other words it is found by (space-separated string or array of words)."
         },
         {
          "name": "disabled",
@@ -15974,7 +15939,7 @@
         {
          "name": "checked",
          "type": "boolean",
-         "doc": "For a command that chooses one of several: true for the one in use (a check at the end of its row, `aria-checked`), false for the others. Absent: not a choice."
+         "doc": "For a command that chooses one of several: true for the one in use (a check at the end of its row), false for the others. Absent: not a choice."
         },
         {
          "name": "destructive",
@@ -15982,12 +15947,107 @@
          "doc": "Destructive command (red ink, matching destructive menu items). Derived automatically when `useCommand` sets `tone: 'delete'`."
         },
         {
+         "name": "href",
+         "type": "string",
+         "doc": "Marks the row as a link (shows an external indicator when no shortcut, check or nested page is present). `onSelect` decides how to open it."
+        },
+        {
+         "name": "children",
+         "type": "readonly Command[]",
+         "doc": "Choosing the row opens these as a nested page instead of running it. Searching reaches nested items too."
+        },
+        {
+         "name": "placeholder",
+         "type": "string",
+         "doc": "Input placeholder while this command's nested page is open. Absent: «Search <label>…» in the active language."
+        },
+        {
          "name": "onSelect",
-         "type": "() => void",
-         "required": true
+         "type": "(() => unknown)",
+         "doc": "What it does (sync or async). Return a Promise for in-row progress and completion confirmation; return/resolve `false` or throw/reject to keep the palette open. Optional when `children` or palette-level `onSelect` is provided."
         }
        ]
       },
+      {
+       "name": "FuzzyMatch",
+       "doc": "Result of `fuzzyMatch`: rank score and matched character indices in the target string.",
+       "fields": [
+        {
+         "name": "score",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "matches",
+         "type": "number[]",
+         "required": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "file": "src/assemblies/command-palette.tsx",
+     "about": "The command palette: quick access to everything an app can do, from the keyboard. A dialog near the top of the\nwindow with one field, nested command pages, fuzzy matching with inline hit emphasis, recent commands, in-row\nasynchronous progress and a keyboard hints footer. Typing narrows and ranks commands across nested pages, arrows\n(and Home/End while empty) move, Enter runs or opens a nested page, Backspace on an empty field returns one level,\nand Esc closes the palette. Each command shows its own key at the end of its row, in Sigrid's plain/boxed `Kbd`\nstyle (R5), so the palette also teaches the keys.\nAfter Imago's `openPalette` and inspired by Kokonut UI's Action Search Bar (NV-05, MIT) for fuzzy scoring, nested\npage stack, recent section, in-row async confirmation and footer key hints, adapted to Sigrid's tokens, calm\nnon-looping busy states, motion registry, localization and Ark UI dialog focus handoff.\nThe commands are the app's: the palette knows none. Given no list, it shows the commands the app declared in its\nregistry (`CommandsProvider`, `useCommand`), by group, those that cannot be done now dimmed, and the registry opens\nit with Ctrl+K. A command that chooses one of several (`checked`: light, dark, the system's look) is an option\nchecked or not: the one in use has a check at the end of its row, in the ink (R2), with `aria-describedby` carrying\nits checked/unchecked text because `aria-selected` marks the highlighted row. The others keep the check's room, so a\nkey after it does not move.",
+     "components": [
+      {
+       "name": "CommandPalette",
+       "doc": "Keyboard-first command launcher (`Ctrl+K` / `Cmd+K`) mounted inside `CommandsProvider` (defaulting to declared `useCommand` entries) or driven with an explicit `commands` list. Supports fuzzy matching with inline hit emphasis, nested command pages (`children`, breadcrumbs, `Backspace` to pop), a `Recent` section (`defaultRecent`, `recentLimit`), link rows (`href`), calm in-row async progress and completion (staying open on refusal/rejection), and a keyboard hints footer hidden on touch phones.",
+       "props": [
+        {
+         "name": "open",
+         "type": "boolean"
+        },
+        {
+         "name": "onOpenChange",
+         "type": "(open: boolean) => void"
+        },
+        {
+         "name": "commands",
+         "type": "readonly Command[]",
+         "doc": "What it lists. Absent: the commands declared in the registry (`useCommand`), by group, those that cannot be done now dimmed."
+        },
+        {
+         "name": "onSelect",
+         "type": "((command: Command, path: readonly Command[]) => unknown)",
+         "doc": "Optional handler called when a leaf command is chosen (receives the command and its ancestor path). Return a Promise for in-row progress."
+        },
+        {
+         "name": "defaultRecent",
+         "type": "readonly string[]",
+         "doc": "Command ids shown under «Recent» before anything is typed. Running a leaf command records it."
+        },
+        {
+         "name": "recentLimit",
+         "type": "number",
+         "doc": "Maximum number of recent commands shown at the top on the root page when empty (default 3; 0 disables recents)."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "The name of the palette and the placeholder of its field. Absent: the toolkit's words («Type a command»)."
+        },
+        {
+         "name": "emptyText",
+         "type": "string",
+         "doc": "Said when no command holds the text. Absent: the toolkit's words (includes the query when text is non-empty)."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "The palette fades in and animates pointer page transitions (off by default, never with prefers-reduced-motion)."
+        }
+       ]
+      }
+     ],
+     "functions": [
+      {
+       "name": "useCommandKey",
+       "call": "(onPress: () => void, key?: string) => void",
+       "doc": "Calls back on Ctrl+K (Cmd+K on a Mac), the key every app of the suite opens its palette with, wherever the focus is. `key` names another letter. The browser's own use of the key is taken over while the app is mounted."
+      }
+     ],
+     "types": [
       {
        "name": "CommandPaletteOpenness",
        "doc": "Open and closed by the app, or both absent: then the registry's own state (`CommandsProvider`), which Ctrl+K opens.",
@@ -16109,13 +16169,18 @@
         },
         {
          "name": "keywords",
-         "type": "string",
-         "doc": "Other words it is found by in the palette."
+         "type": "string | readonly string[]",
+         "doc": "Other words it is found by in the palette (space-separated string or array of words)."
         },
         {
          "name": "icon",
          "type": "React.ReactNode",
          "doc": "A 16px drawing before its name in the palette."
+        },
+        {
+         "name": "href",
+         "type": "string",
+         "doc": "Marks the row as a link in the palette. `run` decides how to open it."
         },
         {
          "name": "when",

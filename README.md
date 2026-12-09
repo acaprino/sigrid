@@ -75,7 +75,7 @@
 - **Made for coding agents.** Ships `AGENTS.md`, `llms.txt`, a source-generated component catalogue, starter scaffolding, a multi-agent plugin, and two automated design checks inside the package itself.
 - **Browser, mobile, and Tauri 2.** `AppShell` adapts from desktop to 390 px phone layouts with 44 px touch targets and 16 px coarse-pointer inputs; `@acaprino/sigrid/tauri` adds native window controls, dialogs, haptics, and back navigation.
 - **One colour, complete theme engine.** Pass a single brand hex and a wheel harmony (`monochromatic`, `complementary`, `analogous`, `tetradic`) to generate contrast-verified light and dark tokens, paired with 8 official icon packs and opt-in motion and sound.
-- **Unified interactions and EN/IT copy.** Declare actions once with `useCommand` for buttons, keyboard shortcuts, the command palette (`Ctrl+K`), distant cues, and `Z`-key Undo; every built-in label ships in English and Italian via `WordsProvider`.
+- **Unified interactions and EN/IT copy.** Declare actions once with `useCommand` for buttons, keyboard shortcuts, the command palette (`Ctrl+K`, with fuzzy search, nested pages, recents, and calm async row status), distant cues, and `Z`-key Undo; every built-in label ships in English and Italian via `WordsProvider`.
 
 ## Quick start
 

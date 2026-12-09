@@ -199,6 +199,8 @@ export interface Words {
     readonly placeholder: string
     /** Said when no command holds the text. */
     readonly empty: string
+    /** Said when a non-empty search matches no command («No results for “archive”»). */
+    readonly emptyFor?: ((query: string) => string) | undefined
     /** The name of the command that opens the palette (Ctrl+K), in a list of keys (`CommandsProvider`). */
     readonly command: string
     /** The name of the list of the keys that work now, in the window's foot (`KeyHints`). */
@@ -206,6 +208,29 @@ export interface Words {
     /** Accessible descriptions of an enabled or disabled toggle setting in the list. */
     readonly checked?: string
     readonly unchecked?: string
+    /** Heading for recently executed commands shown before typing. */
+    readonly recent?: string | undefined
+    /** Default placeholder inside a nested command page when it gives none («Search move to……»). */
+    readonly searchIn?: ((label: string) => string) | undefined
+    /** Accessible label of a breadcrumb chip that goes back from a nested page («Back from Move to…»). */
+    readonly backFrom?: ((label: string) => string) | undefined
+    /** Announced when returning from a nested page to the root list. */
+    readonly allCommands?: string | undefined
+    /** Announced after the name of a row that opens a nested page. */
+    readonly opensPage?: string | undefined
+    /** Announced when opening a nested page («Move to…, 3 options»). */
+    readonly pageOptions?: ((label: string, count: number) => string) | undefined
+    /** Quiet inline label shown in a row while an async command runs. */
+    readonly running?: string | undefined
+    /** Announced while an async command runs, finishes or fails. */
+    readonly runningLabel?: ((label: string) => string) | undefined
+    readonly doneLabel?: ((label: string) => string) | undefined
+    readonly failedLabel?: ((label: string) => string) | undefined
+    /** Short keyboard footer labels (`↑ ↓ Navigate`, `↵ Run` / `Open`, `⌫ Back`). */
+    readonly navigate?: string | undefined
+    readonly run?: string | undefined
+    readonly open?: string | undefined
+    readonly back?: string | undefined
   }
   /** The three commands that choose the look's scheme in the palette (`useSchemeCommands`). */
   readonly scheme: {
@@ -1074,10 +1099,25 @@ export const DEFAULT_WORDS: Words = {
   palette: {
     placeholder: 'Type a command',
     empty: 'No command found',
+    emptyFor: (query) => `No results for “${query}”`,
     command: 'Commands',
     keys: 'Keys',
     checked: 'Checked',
     unchecked: 'Unchecked',
+    recent: 'Recent',
+    searchIn: (label) => `Search ${label.toLowerCase()}…`,
+    backFrom: (label) => `Back from ${label}`,
+    allCommands: 'All commands',
+    opensPage: 'opens a page',
+    pageOptions: (label, count) => `${label}, ${plural(count, 'option', 'options')}`,
+    running: 'Running…',
+    runningLabel: (label) => `Running ${label}`,
+    doneLabel: (label) => `${label}, done`,
+    failedLabel: (label) => `${label} failed`,
+    navigate: 'Navigate',
+    run: 'Run',
+    open: 'Open',
+    back: 'Back',
   },
   scheme: {
     group: 'Look',

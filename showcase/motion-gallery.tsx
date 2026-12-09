@@ -40,7 +40,7 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
   chat: ['note', 'reveal', 'busy'],
   'agent-steering': ['note-transfer', 'note', 'progress', 'stamp', 'peak'],
   voice: ['live', 'press'],
-  'command-palette': ['palette'],
+  'command-palette': ['palette', 'nav-page'],
   wizard: ['nav-page', 'reveal', 'progress', 'busy'],
   'auth-form': ['press', 'popup', 'reject', 'busy'],
   'swipe-deck': ['deck', 'rubber', 'detent'],

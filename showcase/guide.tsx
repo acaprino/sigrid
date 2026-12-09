@@ -466,7 +466,7 @@ const PHONE_FACTS: readonly (readonly [string, React.ReactNode])[] = [
   ['Press', 'Every control and row reacts on touchdown with opaque pressed colour tokens, no 300ms tap delay and no accidental iOS long-press callout.'],
   ['Edge swipe', 'NavPages and SheetPile follow the thumb 1:1, fire a detent at threshold, and settle smoothly on the calm spring if cancelled.'],
   ['Active tab', 'Tapping the already-active tab in BottomTabs, ToolbarTabs or PillBar calls onReselect and scrolls the current view back to top.'],
-  ['Key hints', 'Hidden on a phone: Kbd, the shortcuts of a menu and of the command palette (R5).'],
+  ['Key hints', 'Hidden on a phone: Kbd, the shortcuts of a menu, and the shortcuts and footer hints of the command palette (R5).'],
   ['Sidebar', `A drawer when the frame is under ${APP_SHELL_STEPS.rail}px (outside a frame, when the screen is under 860px). A swipe towards its edge closes it.`],
   ['Inspector', `Under ${APP_SHELL_STEPS.rail}px a page that covers the frame, with the way back at the start of its head. From there to ${APP_SHELL_STEPS.inspector}px a panel over the end of the content, three quarters of the frame wide, not modal.`],
   ['Actions at the foot', `Under ${APP_SHELL_STEPS.rail}px the buttons at the foot of the frame share its width, the solid one last: each is as wide as a thumb.`],
@@ -1080,7 +1080,7 @@ export function PracticesView({
                 ],
                 [
                   'Command palette',
-                  'Jump to any place or action by name (Ctrl K)',
+                  'Jump to any place or action by name (Ctrl K) with fuzzy search, nested pages, recents and async row status',
                   <See key="command-palette" view="components" id="command-palette">CommandPalette</See>,
                 ],
                 [

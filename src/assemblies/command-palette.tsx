@@ -1,46 +1,44 @@
 // The command palette: quick access to everything an app can do, from the keyboard. A dialog near the top of the
-// window with one field and the list of commands under it; typing narrows the list, the arrows move, Enter runs the
-// command and closes the palette, Esc closes it. Each command shows its own key at the end of its row, as plain text
-// (R5), so the palette also teaches the keys. After Imago's `openPalette`, which every app of the suite opens with
-// Ctrl+K from a button of its title bar.
+// window with one field, nested command pages, fuzzy matching with inline hit emphasis, recent commands, in-row
+// asynchronous progress and a keyboard hints footer. Typing narrows and ranks commands across nested pages, arrows
+// (and Home/End while empty) move, Enter runs or opens a nested page, Backspace on an empty field returns one level,
+// and Esc closes the palette. Each command shows its own key at the end of its row, in Sigrid's plain/boxed `Kbd`
+// style (R5), so the palette also teaches the keys.
+// After Imago's `openPalette` and inspired by Kokonut UI's Action Search Bar (NV-05, MIT) for fuzzy scoring, nested
+// page stack, recent section, in-row async confirmation and footer key hints, adapted to Sigrid's tokens, calm
+// non-looping busy states, motion registry, localization and Ark UI dialog focus handoff.
 // The commands are the app's: the palette knows none. Given no list, it shows the commands the app declared in its
-// registry (`CommandsProvider`, `useCommand`), by group, those that cannot be done now dimmed, and the registry opens it
-// with Ctrl+K. A command is found by its name and by its `keywords`; every word typed has to be in one of the two. The highlighted row is the one language of every list (`ROW_HIGHLIGHT`).
-// A command that chooses one of several (`checked`: light, dark, the system's look) is an option checked or not: the one
-// in use has a check at the end of its row, in the ink (R2), the look of `Combobox`'s chosen option; for a screen reader
-// it is `aria-checked` on the option, because `aria-selected` marks the highlighted row. The others keep the check's
-// room, so a key after it does not move.
+// registry (`CommandsProvider`, `useCommand`), by group, those that cannot be done now dimmed, and the registry opens
+// it with Ctrl+K. A command that chooses one of several (`checked`: light, dark, the system's look) is an option
+// checked or not: the one in use has a check at the end of its row, in the ink (R2), with `aria-describedby` carrying
+// its checked/unchecked text because `aria-selected` marks the highlighted row. The others keep the check's room, so a
+// key after it does not move.
 import * as React from "react"
-import { Check } from "../internal/chrome-glyphs"
+import { Check, ChevronRight } from "../internal/chrome-glyphs"
 import { Icon } from "../icons"
+import { motionCurve, motionMs, moveMs, useMotionAllowed } from "../internal/motion"
+import { MOTION_SPRINGS, MOTION_TIMES, MOTION_TRAVEL, springEasing } from "../internal/motion-registry"
 import { cn } from "../lib/utils"
-import { KEY_CAP } from "../primitives/kbd"
+import { Kbd, KEY_CAP, ON_PHONE_HIDDEN } from "../primitives/kbd"
 import { GROUP_LABEL, ROW_HIGHLIGHT } from "../lib/rows"
 import { DEFAULT_WORDS, useWords } from "../words"
 import { CommandsContext, PALETTE_COMMAND, useCommands } from "./commands"
 import { Dialog, DialogContent, DialogTitle } from "../primitives/dialog"
 import { DirectionProvider } from "../internal/direction"
 import { useCloseFocus } from "../components/Dialog"
+import {
+  buildSections,
+  filterCommands,
+  flattenCommands,
+  fuzzyMatch,
+  hasChildren,
+  type Command,
+  type FuzzyMatch,
+  type PaletteEntry,
+  type PaletteRow,
+} from "./command-palette-model"
 
-export type Command = {
-  id: string
-  /** What it does, as the user would say it («Go to Settings»). */
-  label: string
-  /** Its own key («Ctrl F»), shown at the end of the row. The app binds it. */
-  shortcut?: string | undefined
-  /** The heading it sits under («Go to», «Look»). Commands of one group follow each other. */
-  group?: string | undefined
-  /** A 16px drawing before the name. */
-  icon?: React.ReactNode
-  /** Other words it is found by. */
-  keywords?: string | undefined
-  disabled?: boolean | undefined
-  /** For a command that chooses one of several: true for the one in use (a check at the end of its row, `aria-checked`), false for the others. Absent: not a choice. */
-  checked?: boolean | undefined
-  /** Destructive command (red ink, matching destructive menu items). Derived automatically when `useCommand` sets `tone: 'delete'`. */
-  destructive?: boolean | undefined
-  onSelect: () => void
-}
+export { filterCommands, fuzzyMatch, type Command, type FuzzyMatch }
 
 /** Open and closed by the app, or both absent: then the registry's own state (`CommandsProvider`), which Ctrl+K opens. */
 export type CommandPaletteOpenness = { open: boolean; onOpenChange: (open: boolean) => void } | { open?: undefined; onOpenChange?: undefined }
@@ -48,210 +46,804 @@ export type CommandPaletteOpenness = { open: boolean; onOpenChange: (open: boole
 export type CommandPaletteProps = CommandPaletteOpenness & {
   /** What it lists. Absent: the commands declared in the registry (`useCommand`), by group, those that cannot be done now dimmed. */
   commands?: readonly Command[] | undefined
+  /** Optional handler called when a leaf command is chosen (receives the command and its ancestor path). Return a Promise for in-row progress. */
+  onSelect?: ((command: Command, path: readonly Command[]) => unknown) | undefined
+  /** Command ids shown under «Recent» before anything is typed. Running a leaf command records it. */
+  defaultRecent?: readonly string[] | undefined
+  /** Maximum number of recent commands shown at the top on the root page when empty (default 3; 0 disables recents). */
+  recentLimit?: number | undefined
   /** The name of the palette and the placeholder of its field. Absent: the toolkit's words («Type a command»). */
   label?: string | undefined
-  /** Said when no command holds the text. Absent: the toolkit's words. */
+  /** Said when no command holds the text. Absent: the toolkit's words (includes the query when text is non-empty). */
   emptyText?: string | undefined
-  /** The palette fades in (off by default, never with prefers-reduced-motion). */
+  /** The palette fades in and animates pointer page transitions (off by default, never with prefers-reduced-motion). */
   animated?: boolean | undefined
 }
 
-/** The commands that hold every word of the text, in their own order. */
-export function filterCommands(commands: readonly Command[], text: string): Command[] {
-  const words = text.toLowerCase().split(/\s+/).filter(Boolean)
-  return commands.filter((command) => {
-    const hay = `${command.label} ${command.keywords ?? ""}`.toLowerCase()
-    return words.every((word) => hay.includes(word))
-  })
+type InputSource = "keyboard" | "pointer"
+type RunPhase = "pending" | "done"
+
+const DEFAULT_RECENT_LIMIT = 3
+const ASYNC_DONE_HOLD_MS = MOTION_TIMES.peak
+
+const isPromiseLike = (value: unknown): value is PromiseLike<unknown> =>
+  typeof value === "object" && value !== null && "then" in value && typeof (value as { then?: unknown }).then === "function"
+
+function HighlightedLabel({ text, matches, destructive }: { text: string; matches: readonly number[]; destructive?: boolean | undefined }) {
+  if (matches.length === 0) return <>{text}</>
+  const hit = new Set(matches)
+  const parts: { start: number; text: string; on: boolean }[] = []
+  for (let i = 0; i < text.length; i += 1) {
+    const on = hit.has(i)
+    const last = parts[parts.length - 1]
+    if (last && last.on === on) last.text += text[i]
+    else parts.push({ start: i, text: text[i] ?? "", on })
+  }
+  return (
+    <>
+      {parts.map((part) =>
+        part.on ? (
+          <b key={part.start} className={cn("font-semibold", destructive ? "text-destructive" : "text-ink")}>
+            {part.text}
+          </b>
+        ) : (
+          <React.Fragment key={part.start}>{part.text}</React.Fragment>
+        ),
+      )}
+    </>
+  )
 }
 
-// The registry's commands, each group together in the order its first command was declared.
-function grouped(list: readonly Command[]): Command[] {
-  const order = [...new Set(list.map((command) => command.group))]
-  return order.flatMap((group) => list.filter((command) => command.group === group))
+function RowEnd({
+  command,
+  status,
+  failed,
+  runningText,
+}: {
+  command: Command
+  status: RunPhase | undefined
+  failed: boolean
+  runningText: string
+}) {
+  if (status === "pending") {
+    return (
+      <span data-slot="command-palette-status" className="inline-flex shrink-0 items-center gap-1.5 text-2xs font-medium text-ink-mute">
+        <Icon name="clock" className="size-3.5" />
+        <span>{runningText}</span>
+      </span>
+    )
+  }
+  if (status === "done") {
+    return <Check aria-hidden="true" data-slot="command-palette-done" className="size-4 shrink-0 text-ink" />
+  }
+  if (failed) {
+    return (
+      <span data-slot="command-palette-failed" className="inline-flex shrink-0 text-destructive">
+        <Icon name="error" />
+      </span>
+    )
+  }
+  if (hasChildren(command)) {
+    return <ChevronRight aria-hidden="true" data-slot="command-palette-chevron" className="size-4 shrink-0 text-ink-mute rtl:rotate-180" />
+  }
+  return (
+    <>
+      {command.shortcut ? (
+        <span data-slot="command-palette-shortcut" className={cn("text-2xs font-medium text-ink-mute", ON_PHONE_HIDDEN, KEY_CAP)}>
+          {command.shortcut}
+        </span>
+      ) : command.href && command.checked === undefined ? (
+        <span data-slot="command-palette-link" className="inline-flex shrink-0 text-ink-mute">
+          <Icon name="external" />
+        </span>
+      ) : null}
+      {command.checked === undefined ? null : (
+        <Check aria-hidden="true" data-slot="command-palette-check" className={cn("size-4 shrink-0 text-ink", !command.checked && "invisible")} />
+      )}
+    </>
+  )
 }
 
 const NOTHING = () => {}
 
-function CommandPalette({ open: openProp, onOpenChange: onOpenChangeProp, commands: commandsProp, label, emptyText, animated }: CommandPaletteProps) {
+/**
+ * Keyboard-first command launcher (`Ctrl+K` / `Cmd+K`) mounted inside `CommandsProvider` (defaulting to declared
+ * `useCommand` entries) or driven with an explicit `commands` list. Supports fuzzy matching with inline hit emphasis,
+ * nested command pages (`children`, breadcrumbs, `Backspace` to pop), a `Recent` section (`defaultRecent`,
+ * `recentLimit`), link rows (`href`), calm in-row async progress and completion (staying open on refusal/rejection),
+ * and a keyboard hints footer hidden on touch phones.
+ */
+function CommandPalette({
+  open: openProp,
+  onOpenChange: onOpenChangeProp,
+  commands: commandsProp,
+  onSelect: onSelectProp,
+  defaultRecent,
+  recentLimit = DEFAULT_RECENT_LIMIT,
+  label,
+  emptyText,
+  animated,
+}: CommandPaletteProps) {
   const words = useWords()
+  const pWords = words.palette
+  const dWords = DEFAULT_WORDS.palette
   const registry = React.useContext(CommandsContext)
   const declared = useCommands()
   const open = openProp ?? registry?.open ?? false
   const onOpenChange = onOpenChangeProp ?? registry?.setOpen ?? NOTHING
+  const motionAllowed = useMotionAllowed(animated)
+
+  const fromRegistry = commandsProp === undefined
   const commands = React.useMemo<readonly Command[]>(
     () =>
       commandsProp ??
-      grouped(
-        declared
-          .filter((command) => command.id !== PALETTE_COMMAND)
-          .map((command) => ({
-            id: command.id,
-            label: command.label,
-            group: command.group,
-            shortcut: command.shortcut,
-            icon: command.icon,
-            keywords: command.keywords,
-            disabled: command.when === false,
-            checked: command.checked,
-            destructive: command.tone === "delete",
-            onSelect: () => {
-              if (registry) registry.run(command.id, "palette")
-              else command.run()
-            },
-          })),
-      ),
+      declared
+        .filter((command) => command.id !== PALETTE_COMMAND)
+        .map((command) => ({
+          id: command.id,
+          label: command.label,
+          group: command.group,
+          shortcut: command.shortcut,
+          icon: command.icon,
+          keywords: command.keywords,
+          href: command.href,
+          disabled: command.when === false,
+          checked: command.checked,
+          destructive: command.tone === "delete",
+          onSelect: () => {
+            if (registry) registry.run(command.id, "palette")
+            else command.run()
+          },
+        })),
     [commandsProp, declared, registry],
   )
-  const name = label ?? words.palette.placeholder
+
+  const name = label ?? pWords.placeholder
+  const recentHeading = pWords.recent ?? dWords.recent!
+  const runningText = pWords.running ?? dWords.running!
+  const opensPageText = pWords.opensPage ?? dWords.opensPage!
+  const allCommandsText = pWords.allCommands ?? dWords.allCommands!
+  const searchIn = pWords.searchIn ?? dWords.searchIn!
+  const backFrom = pWords.backFrom ?? dWords.backFrom!
+  const pageOptions = pWords.pageOptions ?? dWords.pageOptions!
+  const runningLabel = pWords.runningLabel ?? dWords.runningLabel!
+  const doneLabel = pWords.doneLabel ?? dWords.doneLabel!
+  const failedLabel = pWords.failedLabel ?? dWords.failedLabel!
+  const emptyFor = pWords.emptyFor ?? dWords.emptyFor!
+  const navigateWord = pWords.navigate ?? dWords.navigate!
+  const runWord = pWords.run ?? dWords.run!
+  const openWord = pWords.open ?? dWords.open!
+  const backWord = pWords.back ?? dWords.back!
+
   const [text, setText] = React.useState("")
+  const [stack, setStack] = React.useState<readonly Command[]>([])
   const [active, setActive] = React.useState(0)
+  const [running, setRunning] = React.useState<{ key: string; phase: RunPhase } | null>(null)
+  const [failedKey, setFailedKey] = React.useState<string | null>(null)
+  const [recentIds, setRecentIds] = React.useState<readonly string[]>(() => defaultRecent ?? [])
+  const [announcement, setAnnouncement] = React.useState("")
+
   const id = React.useId()
-  const list = React.useRef<HTMLDivElement>(null)
-  const search = React.useRef<HTMLInputElement>(null)
-  // Each opening starts empty, on the first command.
+  const dialogRef = React.useRef<HTMLDivElement>(null)
+  const bodyRef = React.useRef<HTMLDivElement>(null)
+  const listRef = React.useRef<HTMLDivElement>(null)
+  const searchRef = React.useRef<HTMLInputElement>(null)
+  const holdTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+  const runToken = React.useRef(0)
+  const slideNext = React.useRef<0 | 1 | -1>(0)
+  const prevHeight = React.useRef(0)
+  const pendingFocusTarget = React.useRef<HTMLElement | null>(null)
+  const ranSync = React.useRef(false)
+
+  // Resolve the active stack against current `commands` so dynamic labels/children stay fresh.
+  const resolvedStack = React.useMemo(() => {
+    const resolved: Command[] = []
+    let scope = commands
+    for (const item of stack) {
+      const match = scope.find((candidate) => candidate.id === item.id)
+      if (!match || !hasChildren(match)) break
+      resolved.push(match)
+      scope = match.children!
+    }
+    return resolved
+  }, [commands, stack])
+
+  const page = resolvedStack[resolvedStack.length - 1]
+
+  const flatAll = React.useMemo(() => flattenCommands(commands), [commands])
+  const recentEntries = React.useMemo(() => {
+    const cap = Math.max(0, recentLimit)
+    if (cap === 0 || recentIds.length === 0) return []
+    const byId = new Map<string, PaletteEntry>()
+    for (const entry of flatAll) {
+      if (!byId.has(entry.item.id)) byId.set(entry.item.id, entry)
+    }
+    const entries: PaletteEntry[] = []
+    for (const recentId of recentIds) {
+      const entry = byId.get(recentId)
+      if (entry && !hasChildren(entry.item) && !entry.item.disabled) {
+        entries.push(entry)
+        if (entries.length >= cap) break
+      }
+    }
+    return entries
+  }, [flatAll, recentIds, recentLimit])
+
+  const sections = React.useMemo(
+    () => buildSections(page, commands, text, recentEntries, recentHeading),
+    [page, commands, text, recentEntries, recentHeading],
+  )
+  const rows = React.useMemo(() => sections.flatMap((section) => section.rows), [sections])
+  const hasToggles = rows.some((row) => row.item.checked !== undefined)
+  const usable = React.useMemo(
+    () => rows.map((row, i) => (row.item.disabled ? -1 : i)).filter((i) => i >= 0),
+    [rows],
+  )
+  const current = usable.includes(active) ? active : (usable[0] ?? -1)
+  const activeRow = current >= 0 ? rows[current] : undefined
+
+  const cancelAsyncUi = React.useCallback(() => {
+    if (holdTimer.current !== null) {
+      clearTimeout(holdTimer.current)
+      holdTimer.current = null
+    }
+    runToken.current += 1
+  }, [])
+
+  // Each opening starts fresh at the root page; closing cancels any pending async UI hold cleanly.
   React.useEffect(() => {
     if (open) {
       setText("")
+      setStack([])
       setActive(0)
+      setRunning(null)
+      setFailedKey(null)
+      setAnnouncement("")
+      slideNext.current = 0
+      prevHeight.current = 0
+      pendingFocusTarget.current = null
+      ranSync.current = false
+    } else {
+      cancelAsyncUi()
+      setRunning(null)
+      setFailedKey(null)
     }
-  }, [open])
-  const found = React.useMemo(() => filterCommands(commands, text), [commands, text])
-  const hasToggles = found.some((command) => command.checked !== undefined)
-  const usable = found.map((command, i) => (command.disabled ? -1 : i)).filter((i) => i >= 0)
-  const current = usable.includes(active) ? active : (usable[0] ?? -1)
-  React.useEffect(() => {
-    list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView?.({ block: "nearest" })
-  }, [current])
-  // A command runs when the palette has gone and the focus is back where it was: while the dialog is open it keeps the
-  // focus inside, and as it closes it would take it back from the view or the field the command gave it to.
-  const chosen = React.useRef<(() => void) | null>(null)
-  const runChosen = React.useCallback(() => {
-    const command = chosen.current
-    chosen.current = null
-    command?.()
+  }, [open, cancelAsyncUi])
+
+  React.useEffect(() => cancelAsyncUi, [cancelAsyncUi])
+
+  // Keep the highlighted row (and the heading of its group when at the top of a group) inside the scrolling list.
+  React.useLayoutEffect(() => {
+    const list = listRef.current
+    if (!open || !list || current < 0) return
+    if (current === 0) {
+      list.scrollTop = 0
+      return
+    }
+    const row = list.querySelector<HTMLElement>('[aria-selected="true"]')
+    if (!row) return
+    const group = row.closest<HTMLElement>('[role="group"]')
+    const firstInGroup = group?.querySelector<HTMLElement>('[role="option"]') === row
+    const heading = firstInGroup ? group?.querySelector<HTMLElement>('[data-slot="command-palette-group-label"]') : null
+    if (heading && row.offsetTop < list.scrollTop + heading.offsetHeight + 8) {
+      heading.scrollIntoView?.({ block: "nearest" })
+    } else {
+      row.scrollIntoView?.({ block: "nearest" })
+    }
+  }, [open, current, sections])
+
+  // Calm pointer-triggered page transition (slide + spring height via WAAPI, zero inline style persisted).
+  React.useLayoutEffect(() => {
+    const dir = slideNext.current
+    slideNext.current = 0
+    const fromHeight = prevHeight.current
+    prevHeight.current = 0
+    if (!open || dir === 0 || !motionAllowed) return
+    const navMs = moveMs("nav-page")
+    if (navMs <= 0) return
+    const animations: Animation[] = []
+    const list = listRef.current
+    if (list && typeof list.animate === "function") {
+      const rtl = getComputedStyle(list).direction === "rtl"
+      const sign = dir * (rtl ? -1 : 1)
+      const [a, b, c, d] = motionCurve("enter")
+      animations.push(
+        list.animate(
+          [
+            { transform: `translateX(${sign * MOTION_TRAVEL.page}px)`, opacity: 0 },
+            { transform: "none", opacity: 1 },
+          ],
+          { duration: navMs, easing: `cubic-bezier(${a}, ${b}, ${c}, ${d})` },
+        ),
+      )
+    }
+    const body = bodyRef.current
+    if (body && fromHeight > 0 && typeof body.animate === "function") {
+      const toHeight = body.offsetHeight
+      if (Math.abs(toHeight - fromHeight) > 1) {
+        const spring = springEasing(MOTION_SPRINGS.calm)
+        const duration = Math.min(motionMs(spring.ms), navMs)
+        if (duration > 0) {
+          animations.push(
+            body.animate(
+              [
+                { height: `${fromHeight}px`, overflow: "hidden" },
+                { height: `${toHeight}px`, overflow: "hidden" },
+              ],
+              { duration, easing: spring.linear },
+            ),
+          )
+        }
+      }
+    }
+    return () => {
+      for (const anim of animations) anim.cancel()
+    }
+  }, [open, resolvedStack.length, motionAllowed])
+
+  // Preserve focus when a sync command moved it (via React effect or synchronous focus call); otherwise restore focus to opener.
+  const handleCloseAutoFocus = React.useCallback((event: Event) => {
+    if (!ranSync.current) return
+    const target = pendingFocusTarget.current
+    if (target?.isConnected) {
+      event.preventDefault()
+      return
+    }
+    const doc = searchRef.current?.ownerDocument ?? (typeof document === "undefined" ? null : document)
+    const activeEl = doc?.activeElement
+    if (activeEl && activeEl !== doc.body && activeEl !== doc.documentElement && !dialogRef.current?.contains(activeEl)) {
+      event.preventDefault()
+    }
   }, [])
-  const finalFocus = useCloseFocus(open, undefined, undefined, runChosen)
-  // An app that draws the palette only while it is open takes it away before that.
-  React.useEffect(() => runChosen, [runChosen])
-  const run = (command: Command | undefined) => {
-    if (!command || command.disabled) return
-    chosen.current = command.onSelect
-    onOpenChange(false)
-  }
+
+  const applyPendingFocus = React.useCallback(() => {
+    const target = pendingFocusTarget.current
+    pendingFocusTarget.current = null
+    ranSync.current = false
+    if (target?.isConnected) target.focus()
+  }, [])
+
+  const finalFocus = useCloseFocus(open, handleCloseAutoFocus, undefined, applyPendingFocus)
+
+  const recordRecent = React.useCallback(
+    (commandId: string) => {
+      const cap = Math.max(0, recentLimit)
+      if (cap === 0) return
+      setRecentIds((prev) => [commandId, ...prev.filter((existing) => existing !== commandId)].slice(0, cap))
+    },
+    [recentLimit],
+  )
+
+  const pushPage = React.useCallback(
+    (item: Command, source: InputSource) => {
+      if (source === "pointer") {
+        slideNext.current = 1
+        prevHeight.current = bodyRef.current?.offsetHeight ?? 0
+      }
+      setStack((prev) => [...prev, item])
+      setText("")
+      setActive(0)
+      setFailedKey(null)
+      setAnnouncement(pageOptions(item.label, item.children?.length ?? 0))
+      searchRef.current?.focus({ preventScroll: true })
+    },
+    [pageOptions],
+  )
+
+  const popToLevel = React.useCallback(
+    (targetDepth: number, source: InputSource) => {
+      if (resolvedStack.length === 0 || targetDepth >= resolvedStack.length) return
+      const left = resolvedStack[targetDepth]!
+      if (source === "pointer") {
+        slideNext.current = -1
+        prevHeight.current = bodyRef.current?.offsetHeight ?? 0
+      }
+      const nextStack = resolvedStack.slice(0, targetDepth)
+      setStack(nextStack)
+      setText("")
+      setFailedKey(null)
+      const nextPage = nextStack[nextStack.length - 1]
+      const nextRows = buildSections(nextPage, commands, "", recentEntries, recentHeading).flatMap((section) => section.rows)
+      const backIndex = nextRows.findIndex((row) => row.item.id === left.id)
+      setActive(backIndex >= 0 ? backIndex : 0)
+      setAnnouncement(nextPage ? nextPage.label : allCommandsText)
+      searchRef.current?.focus({ preventScroll: true })
+    },
+    [resolvedStack, commands, recentEntries, recentHeading, allCommandsText],
+  )
+
+  const finishAsync = React.useCallback(
+    (row: PaletteRow, token: number) => {
+      if (token !== runToken.current) return
+      setRunning({ key: row.key, phase: "done" })
+      setAnnouncement(doneLabel(row.item.label))
+      recordRecent(row.item.id)
+      holdTimer.current = setTimeout(() => {
+        holdTimer.current = null
+        if (token !== runToken.current) return
+        setRunning(null)
+        onOpenChange(false)
+      }, ASYNC_DONE_HOLD_MS)
+    },
+    [doneLabel, recordRecent, onOpenChange],
+  )
+
+  const failRow = React.useCallback(
+    (row: PaletteRow, token: number) => {
+      if (token !== runToken.current) return
+      setRunning(null)
+      setFailedKey(row.key)
+      setAnnouncement(failedLabel(row.item.label))
+      searchRef.current?.focus({ preventScroll: true })
+    },
+    [failedLabel],
+  )
+
+  const invokeRow = React.useCallback(
+    (row: PaletteRow) => {
+      cancelAsyncUi()
+      const token = runToken.current
+      const fullPath = [...resolvedStack, ...row.path]
+      setFailedKey(null)
+
+      // Capture any synchronous `.focus()` call made by a command while the dialog focus trap is still mounted.
+      let syncFocusTarget: HTMLElement | null = null
+      const view = searchRef.current?.ownerDocument.defaultView
+      const captureFocus = (event: FocusEvent) => {
+        if (event.target instanceof HTMLElement && !dialogRef.current?.contains(event.target)) {
+          syncFocusTarget = event.target
+        }
+      }
+      view?.addEventListener("focusin", captureFocus, true)
+
+      let outcome: "committed" | "refused" | "skipped" | "pending" = "committed"
+      let pendingPromise: Promise<boolean> | undefined
+      try {
+        if (fromRegistry && registry) {
+          const result = registry.runWithResult(row.item.id, "palette")
+          if (result.status === "skipped") {
+            outcome = "skipped"
+          } else if (result.status === "refused") {
+            outcome = "refused"
+          } else if (result.status === "pending") {
+            outcome = "pending"
+            pendingPromise = result.promise
+          }
+          if (outcome !== "skipped" && outcome !== "refused" && onSelectProp) {
+            const extra = onSelectProp(row.item, fullPath)
+            if (isPromiseLike(extra)) {
+              const extraPromise = Promise.resolve(extra).then(
+                (value) => value !== false,
+                () => false,
+              )
+              outcome = "pending"
+              pendingPromise = pendingPromise
+                ? Promise.all([pendingPromise, extraPromise]).then(([a, b]) => a && b)
+                : extraPromise
+            } else if (extra === false && outcome === "committed") {
+              outcome = "refused"
+            }
+          }
+        } else {
+          const primary = row.item.onSelect ? row.item.onSelect() : onSelectProp?.(row.item, fullPath)
+          const secondary = row.item.onSelect && onSelectProp ? onSelectProp(row.item, fullPath) : undefined
+          const promises: Promise<boolean>[] = []
+          if (primary === false || secondary === false) {
+            outcome = "refused"
+          } else {
+            if (isPromiseLike(primary)) {
+              promises.push(
+                Promise.resolve(primary).then(
+                  (value) => value !== false,
+                  () => false,
+                ),
+              )
+            }
+            if (isPromiseLike(secondary)) {
+              promises.push(
+                Promise.resolve(secondary).then(
+                  (value) => value !== false,
+                  () => false,
+                ),
+              )
+            }
+            if (promises.length > 0) {
+              outcome = "pending"
+              pendingPromise = promises.length === 1 ? promises[0] : Promise.all(promises).then((values) => values.every(Boolean))
+            }
+          }
+        }
+      } catch {
+        outcome = "refused"
+      } finally {
+        view?.removeEventListener("focusin", captureFocus, true)
+      }
+
+      if (outcome === "skipped") return
+      if (outcome === "refused") {
+        failRow(row, token)
+        return
+      }
+      if (outcome === "pending" && pendingPromise) {
+        setRunning({ key: row.key, phase: "pending" })
+        setAnnouncement(runningLabel(row.item.label))
+        void pendingPromise.then((ok) => {
+          if (ok) finishAsync(row, token)
+          else failRow(row, token)
+        })
+        return
+      }
+      // Synchronous success: record recent, close immediately, and hand off focus cleanly.
+      recordRecent(row.item.id)
+      pendingFocusTarget.current = syncFocusTarget
+      ranSync.current = true
+      onOpenChange(false)
+    },
+    [cancelAsyncUi, resolvedStack, fromRegistry, registry, onSelectProp, failRow, runningLabel, finishAsync, recordRecent, onOpenChange],
+  )
+
+  const choose = React.useCallback(
+    (row: PaletteRow | undefined, source: InputSource) => {
+      if (!row || row.item.disabled || running !== null) return
+      if (hasChildren(row.item)) pushPage(row.item, source)
+      else invokeRow(row)
+    },
+    [running, pushPage, invokeRow],
+  )
+
   const move = (step: 1 | -1) => {
     if (usable.length === 0) return
     const at = usable.indexOf(current)
     setActive(usable[(at + step + usable.length) % usable.length]!)
+    setFailedKey(null)
   }
+
+  const pagePlaceholder = page ? (page.placeholder ?? searchIn(page.label)) : name
+  const emptyMessage = emptyText ?? (text.trim() ? emptyFor(text.trim()) : pWords.empty)
+  let optionCursor = -1
+
   return (
     // Often put beside the app's `AppShell` (in its `CommandsProvider`): it takes the page's direction itself.
     <DirectionProvider>
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        showCloseButton={false}
-        animated={animated}
-        finalFocus={finalFocus}
-        data-slot="command-palette"
-        className="mt-20 flex max-h-[calc(100%-6rem)] flex-col self-start gap-0 overflow-hidden p-1 md:p-1 short:mt-4 short:max-h-[calc(100%-2rem)]"
-      >
-        <DialogTitle className="sr-only">{name}</DialogTitle>
-        <label className="flex min-h-12 shrink-0 items-center gap-2 rounded-md border-b border-line px-3 focus-within:outline-solid focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-ring">
-          <Icon name="search" className="size-4 text-ink-mute" />
-          <input
-            ref={search}
-            data-slot="command-palette-input"
-            type="text"
-            role="combobox"
-            aria-label={name}
-            aria-expanded={found.length > 0}
-            aria-controls={`${id}-list`}
-            aria-activedescendant={current >= 0 ? `${id}-${current}` : undefined}
-            aria-autocomplete="list"
-            autoComplete="off"
-            spellCheck={false}
-            placeholder={name}
-            value={text}
-            onChange={(event) => {
-              setText(event.target.value)
-              setActive(0)
-            }}
-            onKeyDown={(event) => {
-              // With an IME, Enter confirms the candidate being composed: it must not run a command.
-              if (event.nativeEvent.isComposing || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return
-              if (event.key === "ArrowDown") move(1)
-              else if (event.key === "ArrowUp") move(-1)
-              else if (event.key === "Enter") run(found[current])
-              else return
-              event.preventDefault()
-            }}
-            // The field has the focus for as long as the palette is open: the caret shows it, and the row it acts on
-            // is highlighted under it.
-            className="min-w-0 flex-1 bg-transparent py-3 text-sm pointer-coarse:text-base text-ink outline-none placeholder:text-ink-mute"
-          />
-        </label>
-        {found.length === 0 ? (
-            <div data-slot="command-palette-empty" className="flex items-center justify-between gap-2 px-3 py-4 text-sm text-ink-mute">
-              <p role="status">{emptyText ?? words.palette.empty}</p>
-              {text.trim() !== "" ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setText("")
-                    setActive(0)
-                    search.current?.focus({ preventScroll: true })
-                  }}
-                  className="shrink-0 rounded-md border border-line px-2 py-1 text-xs font-medium text-ink hover:bg-ink/4 active:bg-ink/9 pointer-coarse:min-h-11 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                >
-                  {words.search.clear}
-                </button>
-              ) : null}
-            </div>
-        ) : null}
-        <div ref={list} id={`${id}-list`} role="listbox" aria-label={name} data-slot="command-palette-list" hidden={found.length === 0} className="relative flex min-h-0 flex-col gap-0.5 overflow-y-auto overscroll-contain p-1">
-            {found.map((command, i) => (
-              <React.Fragment key={command.id}>
-                {command.group !== undefined && command.group !== found[i - 1]?.group ? (
-                  <div role="presentation" className={cn("px-3 pt-2 pb-1 text-ink-mute", GROUP_LABEL)}>
-                    {command.group}
-                  </div>
-                ) : null}
-                <div
-                  id={`${id}-${i}`}
-                  role="option"
-                  aria-selected={i === current}
-                  aria-disabled={command.disabled || undefined}
-                  aria-describedby={command.checked === undefined ? undefined : `${id}-${command.checked ? "checked" : "unchecked"}`}
-                  data-slot="command-palette-item"
-                  data-destructive={command.destructive ? "" : undefined}
-                  onPointerMove={() => {
-                    if (!command.disabled && i !== current) setActive(i)
-                  }}
-                  onClick={() => run(command)}
-                  className={cn(
-                    "flex min-h-(--row-height) shrink-0 cursor-default items-center gap-2 rounded-md px-3 text-sm select-none pointer-coarse:min-h-11 [&_svg]:size-4 [&_svg]:shrink-0",
-                    command.destructive ? "text-destructive" : "text-ink-soft",
-                    !command.disabled && (command.destructive ? "active:bg-destructive-soft active:text-destructive" : "active:bg-selected active:text-selected-ink"),
-                    i === current && (command.destructive ? "bg-destructive-soft text-destructive" : ROW_HIGHLIGHT),
-                    command.disabled && "opacity-50",
-                  )}
-                >
-                  <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center">
-                    {command.icon}
-                  </span>
-                  <span className="min-w-0 flex-1 truncate">{command.label}</span>
-                  {command.shortcut ? <span data-slot="command-palette-shortcut" className={cn("text-2xs font-medium text-ink-mute pointer-coarse:max-md:hidden", KEY_CAP)}>{command.shortcut}</span> : null}
-                  {command.checked === undefined ? null : <Check aria-hidden="true" data-slot="command-palette-check" className={cn("size-4 text-ink", !command.checked && "invisible")} />}
-                </div>
-              </React.Fragment>
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent
+          ref={dialogRef}
+          showCloseButton={false}
+          animated={animated}
+          finalFocus={finalFocus}
+          data-slot="command-palette"
+          className="@container/palette mt-20 flex max-h-[calc(100%-6rem)] flex-col self-start gap-0 overflow-hidden p-1 md:p-1 short:mt-4 short:max-h-[calc(100%-2rem)]"
+        >
+          <DialogTitle className="sr-only">{name}</DialogTitle>
+          <div
+            data-slot="command-palette-header"
+            className="flex min-h-12 shrink-0 items-center gap-2 rounded-md border-b border-line px-3 focus-within:outline-solid focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-ring"
+          >
+            <Icon name="search" className="size-4 shrink-0 text-ink-mute" />
+            {resolvedStack.map((ancestor, i) => (
+              <button
+                key={ancestor.id}
+                type="button"
+                tabIndex={-1}
+                data-slot="command-palette-crumb"
+                aria-label={backFrom(ancestor.label)}
+                onPointerDown={(event) => {
+                  if (event.pointerType !== "touch") event.preventDefault()
+                }}
+                onClick={() => {
+                  if (!running) popToLevel(i, "pointer")
+                }}
+                className="inline-flex h-6 shrink-0 items-center rounded-sm bg-ink/6 px-2 text-2xs font-medium text-ink hover:bg-ink/10 active:bg-ink/15 pointer-coarse:h-auto pointer-coarse:min-h-11 pointer-coarse:px-3 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                {ancestor.label}
+              </button>
             ))}
-        </div>
-        {hasToggles ? <>
-          <span id={`${id}-checked`} hidden>{words.palette.checked ?? DEFAULT_WORDS.palette.checked}</span>
-          <span id={`${id}-unchecked`} hidden>{words.palette.unchecked ?? DEFAULT_WORDS.palette.unchecked}</span>
-        </> : null}
-      </DialogContent>
-    </Dialog>
+            <label className="flex min-w-0 flex-1 items-center">
+              <input
+                ref={searchRef}
+                data-slot="command-palette-input"
+                type="text"
+                role="combobox"
+                aria-label={page ? page.label : name}
+                aria-expanded={rows.length > 0}
+                aria-controls={`${id}-list`}
+                aria-activedescendant={current >= 0 ? `${id}-opt-${current}` : undefined}
+                aria-autocomplete="list"
+                autoComplete="off"
+                spellCheck={false}
+                readOnly={running !== null}
+                placeholder={pagePlaceholder}
+                value={text}
+                onChange={(event) => {
+                  if (running !== null) return
+                  setText(event.target.value)
+                  setActive(0)
+                  setFailedKey(null)
+                }}
+                onKeyDown={(event) => {
+                  // With an IME, Enter confirms the candidate being composed: it must not run a command.
+                  if (event.nativeEvent.isComposing || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return
+                  if (running !== null) {
+                    if (event.key !== "Escape" && event.key !== "Tab") event.preventDefault()
+                    return
+                  }
+                  if (event.key === "ArrowDown") move(1)
+                  else if (event.key === "ArrowUp") move(-1)
+                  else if (event.key === "Home" && text === "" && usable.length > 0) {
+                    setActive(usable[0]!)
+                    setFailedKey(null)
+                  } else if (event.key === "End" && text === "" && usable.length > 0) {
+                    setActive(usable[usable.length - 1]!)
+                    setFailedKey(null)
+                  } else if (event.key === "Backspace" && text === "" && resolvedStack.length > 0) {
+                    popToLevel(resolvedStack.length - 1, "keyboard")
+                  } else if (event.key === "Enter") {
+                    choose(activeRow, "keyboard")
+                  } else return
+                  event.preventDefault()
+                }}
+                // The field has the focus for as long as the palette is open: the caret shows it, and the row it acts on
+                // is highlighted under it.
+                className="min-w-0 flex-1 bg-transparent py-3 text-sm pointer-coarse:text-base text-ink outline-none placeholder:text-ink-mute"
+              />
+            </label>
+          </div>
+          <div ref={bodyRef} data-slot="command-palette-body" className="flex min-h-0 flex-col overflow-hidden">
+            {rows.length === 0 ? (
+              <div data-slot="command-palette-empty" className="flex items-center justify-between gap-2 px-3 py-4 text-sm text-ink-mute">
+                <p role="status">{emptyMessage}</p>
+                {text.trim() !== "" ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setText("")
+                      setActive(0)
+                      setFailedKey(null)
+                      searchRef.current?.focus({ preventScroll: true })
+                    }}
+                    className="shrink-0 rounded-md border border-line px-2 py-1 text-xs font-medium text-ink hover:bg-ink/4 active:bg-ink/9 pointer-coarse:min-h-11 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
+                    {words.search.clear}
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+            <div
+              ref={listRef}
+              id={`${id}-list`}
+              role="listbox"
+              aria-label={page ? page.label : name}
+              aria-busy={running?.phase === "pending" || undefined}
+              data-slot="command-palette-list"
+              hidden={rows.length === 0}
+              className="relative flex min-h-0 flex-col gap-0.5 overflow-y-auto overscroll-contain p-1"
+            >
+              {sections.map((section, sectionIndex) => {
+                const headingId = section.label ? `${id}-group-${sectionIndex}` : undefined
+                return (
+                  <div key={section.key} role="group" aria-labelledby={headingId} className="flex shrink-0 flex-col gap-0.5">
+                    {section.label ? (
+                      <div
+                        id={headingId}
+                        role="presentation"
+                        data-slot="command-palette-group-label"
+                        className={cn("px-3 pt-2 pb-1 text-ink-mute", GROUP_LABEL)}
+                      >
+                        {section.label}
+                      </div>
+                    ) : null}
+                    {section.rows.map((row) => {
+                      optionCursor += 1
+                      const index = optionCursor
+                      const status = running?.key === row.key ? running.phase : undefined
+                      const locked = running !== null && !status
+                      const disabled = Boolean(row.item.disabled) || locked
+                      const isCurrent = index === current
+                      const failed = failedKey === row.key
+                      return (
+                        <div
+                          key={row.key}
+                          id={`${id}-opt-${index}`}
+                          role="option"
+                          aria-selected={isCurrent}
+                          aria-disabled={disabled || undefined}
+                          aria-describedby={row.item.checked === undefined ? undefined : `${id}-${row.item.checked ? "checked" : "unchecked"}`}
+                          data-slot="command-palette-item"
+                          data-destructive={row.item.destructive ? "" : undefined}
+                          data-state={status ?? (failed ? "failed" : undefined)}
+                          onPointerDown={(event) => {
+                            if (event.pointerType !== "touch") event.preventDefault()
+                          }}
+                          onPointerMove={(event) => {
+                            if (event.pointerType === "mouse" && !disabled && index !== current) {
+                              setActive(index)
+                              setFailedKey(null)
+                            }
+                          }}
+                          onClick={() => choose(row, "pointer")}
+                          className={cn(
+                            "group/row flex min-h-(--row-height) shrink-0 cursor-default items-center gap-2 rounded-md px-3 text-sm select-none pointer-coarse:min-h-11 [&_svg]:size-4 [&_svg]:shrink-0",
+                            row.item.destructive ? "text-destructive" : "text-ink-soft",
+                            !disabled &&
+                              (row.item.destructive
+                                ? "active:bg-destructive-soft active:text-destructive"
+                                : "active:bg-selected active:text-selected-ink"),
+                            isCurrent && (row.item.destructive ? "bg-destructive-soft text-destructive" : ROW_HIGHLIGHT),
+                            disabled && "opacity-50",
+                          )}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={cn(
+                              "inline-flex size-4 shrink-0 items-center justify-center",
+                              row.item.destructive ? "text-destructive" : isCurrent ? "text-ink" : "text-ink-mute",
+                            )}
+                          >
+                            {row.item.icon}
+                          </span>
+                          <span className="min-w-0 flex-1 truncate">
+                            {row.path.map((ancestor) => (
+                              <span key={ancestor.id} className="text-ink-mute">
+                                {ancestor.label}
+                                <span aria-hidden="true"> › </span>
+                              </span>
+                            ))}
+                            <HighlightedLabel text={row.item.label} matches={row.matches} destructive={row.item.destructive} />
+                            {hasChildren(row.item) ? <span className="sr-only">, {opensPageText}</span> : null}
+                          </span>
+                          <span className="flex shrink-0 items-center gap-2">
+                            <RowEnd command={row.item} status={status} failed={failed} runningText={runningText} />
+                          </span>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+          <div
+            data-slot="command-palette-footer"
+            className={cn(
+              "flex shrink-0 items-center justify-between gap-3 border-t border-line px-3 py-2 text-2xs text-ink-mute select-none",
+              ON_PHONE_HIDDEN,
+            )}
+          >
+            <span className="flex items-center gap-1.5">
+              <span className="hidden items-center gap-1.5 @xs/palette:inline-flex">
+                <Kbd>↑</Kbd>
+                <Kbd>↓</Kbd>
+                <span className="me-1.5">{navigateWord}</span>
+              </span>
+              <Kbd>↵</Kbd>
+              <span>{activeRow && hasChildren(activeRow.item) ? openWord : runWord}</span>
+            </span>
+            <span className="flex items-center gap-1.5">
+              {resolvedStack.length > 0 ? (
+                <>
+                  <Kbd>⌫</Kbd>
+                  <span className="me-1.5">{backWord}</span>
+                </>
+              ) : null}
+              <Kbd>{words.keys.escape}</Kbd>
+              <span>{words.common.close}</span>
+            </span>
+          </div>
+          {hasToggles ? (
+            <>
+              <span id={`${id}-checked`} hidden>
+                {pWords.checked ?? dWords.checked}
+              </span>
+              <span id={`${id}-unchecked`} hidden>
+                {pWords.unchecked ?? dWords.unchecked}
+              </span>
+            </>
+          ) : null}
+          <span role="status" aria-live="polite" className="sr-only">
+            {announcement}
+          </span>
+        </DialogContent>
+      </Dialog>
     </DirectionProvider>
   )
 }

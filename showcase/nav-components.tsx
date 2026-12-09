@@ -624,18 +624,56 @@ export function OnThisPageSample() {
 
 export function CommandPaletteSample({ animated }: { animated: boolean }) {
   const [open, setOpen] = React.useState(false)
-  const [schemePick, setSchemePick] = React.useState<'light' | 'dark'>('light')
-  const [lastRun, setLastRun] = React.useState('Press Commands to open the palette.')
+  const [schemePick, setSchemePick] = React.useState<'light' | 'dark' | 'system'>('light')
+  const [lastRun, setLastRun] = React.useState('Press Commands to open the palette. Try typing “arch”, “dark”, or opening Move to…')
   const [layer, setLayer] = React.useState<HTMLDivElement | null>(null)
   const commands = React.useMemo<readonly Command[]>(
     () => [
-      { id: 'go.inbox', group: 'Go to', label: 'Go to Inbox', shortcut: 'G I', icon: <Icon name="inbox" />, keywords: 'mail messages', onSelect: () => setLastRun('Navigated to Inbox') },
-      { id: 'go.tasks', group: 'Go to', label: 'Go to Tasks', shortcut: 'G T', icon: <Icon name="tasks" />, keywords: 'todo work', onSelect: () => setLastRun('Navigated to Tasks') },
-      { id: 'go.settings', group: 'Go to', label: 'Go to Settings', shortcut: 'G S', icon: <Icon name="settings" />, keywords: 'preferences', onSelect: () => setLastRun('Navigated to Settings') },
-      { id: 'act.new', group: 'Actions', label: 'New message', shortcut: 'N', icon: <Icon name="plus" />, onSelect: () => setLastRun('Started new message') },
+      { id: 'act.new', group: 'Actions', label: 'New document', shortcut: 'Ctrl N', icon: <Icon name="plus" />, keywords: ['create', 'page', 'file'], onSelect: () => setLastRun('Created a new document') },
+      { id: 'act.copyLink', group: 'Actions', label: 'Copy link', shortcut: 'Ctrl L', icon: <Icon name="link" />, keywords: ['url', 'share'], onSelect: () => setLastRun('Copied link to clipboard') },
+      {
+        id: 'act.move',
+        group: 'Actions',
+        label: 'Move to…',
+        icon: <Icon name="folder" />,
+        keywords: ['folder', 'file', 'archive'],
+        placeholder: 'Move to which folder?',
+        children: [
+          { id: 'move.inbox', label: 'Inbox', icon: <Icon name="inbox" />, onSelect: () => setLastRun('Moved to Inbox') },
+          { id: 'move.projects', label: 'Projects', icon: <Icon name="folder" />, onSelect: () => setLastRun('Moved to Projects') },
+          { id: 'move.archive', label: 'Archive', icon: <Icon name="archive" />, onSelect: () => setLastRun('Moved to Archive') },
+        ],
+      },
+      {
+        id: 'look.theme',
+        group: 'Actions',
+        label: 'Change appearance',
+        icon: <Icon name="appearance" />,
+        keywords: ['theme', 'dark', 'light', 'mode'],
+        placeholder: 'Choose an appearance…',
+        children: [
+          { id: 'look.light', label: 'Light theme', checked: schemePick === 'light', icon: <Icon name="sun" />, onSelect: () => { setSchemePick('light'); setLastRun('Appearance set to Light') } },
+          { id: 'look.dark', label: 'Dark theme', checked: schemePick === 'dark', icon: <Icon name="moon" />, onSelect: () => { setSchemePick('dark'); setLastRun('Appearance set to Dark') } },
+          { id: 'look.system', label: 'Match system', checked: schemePick === 'system', icon: <Icon name="appearance" />, onSelect: () => { setSchemePick('system'); setLastRun('Appearance set to Match system') } },
+        ],
+      },
+      {
+        id: 'act.sync',
+        group: 'Actions',
+        label: 'Sync workspace',
+        icon: <Icon name="refresh" />,
+        keywords: ['async', 'save', 'cloud'],
+        onSelect: () =>
+          new Promise<void>((resolve) => {
+            window.setTimeout(() => {
+              setLastRun('Workspace synced')
+              resolve()
+            }, 650)
+          }),
+      },
       { id: 'act.archive', group: 'Actions', label: 'Archive selection', shortcut: 'E', icon: <Icon name="archive" />, disabled: true, onSelect: () => {} },
-      { id: 'look.light', group: 'Look', label: 'Light appearance', checked: schemePick === 'light', icon: <Icon name="appearance" />, onSelect: () => { setSchemePick('light'); setLastRun('Appearance set to Light') } },
-      { id: 'look.dark', group: 'Look', label: 'Dark appearance', checked: schemePick === 'dark', icon: <Icon name="appearance" />, onSelect: () => { setSchemePick('dark'); setLastRun('Appearance set to Dark') } },
+      { id: 'link.docs', group: 'Links', label: 'Documentation', icon: <Icon name="journal" />, keywords: ['help', 'guide'], href: '#guidelines', onSelect: () => setLastRun('Opened Documentation') },
+      { id: 'go.settings', group: 'Links', label: 'Go to Settings', shortcut: 'G S', icon: <Icon name="settings" />, keywords: ['preferences'], onSelect: () => setLastRun('Navigated to Settings') },
     ],
     [schemePick],
   )
@@ -643,10 +681,10 @@ export function CommandPaletteSample({ animated }: { animated: boolean }) {
     <Section
       id="command-palette"
       title="CommandPalette"
-      note="Jump-by-name navigation and action launcher (`Ctrl K`): filters commands by label and keywords, shows each command's shortcut in plain text (R5), dims unavailable commands so the list never jumps, and marks active choices with a check."
+      note="Jump-by-name navigation and action launcher (`Ctrl K`): fuzzy matches labels, camelCase initials and nested pages with inline emphasis, tracks recent commands, opens nested sub-pages with breadcrumbs (`Backspace` to go back), shows calm in-row progress and completion for async actions, and keeps keyboard hints in the footer."
     >
       <Row label="in a window">
-        <div data-sample="command-palette" className="relative flex h-88 w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-line bg-paper">
+        <div data-sample="command-palette" className="relative flex h-136 w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-line bg-paper">
           <PortalContainerProvider container={layer}>
             <TitleBar>
               <Toolbar aria-label="Sample app">
@@ -663,7 +701,13 @@ export function CommandPaletteSample({ animated }: { animated: boolean }) {
               </Button>
               <Text variant="muted">{lastRun}</Text>
             </Column>
-            <CommandPalette open={open} onOpenChange={setOpen} commands={commands} animated={animated} />
+            <CommandPalette
+              open={open}
+              onOpenChange={setOpen}
+              commands={commands}
+              defaultRecent={['act.copyLink', 'look.dark']}
+              animated={animated}
+            />
           </PortalContainerProvider>
           <div ref={setLayer} className="pointer-events-none absolute inset-0 z-40 transform-gpu *:pointer-events-auto" />
         </div>
