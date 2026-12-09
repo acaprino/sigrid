@@ -270,7 +270,7 @@ function VinylDisc({ artwork, fallbackVariant }: { artwork: string | TurntableLa
 
 function Tonearm() {
   return (
-    <span aria-hidden="true" className="pointer-events-none absolute -top-1 -end-4 h-4/5 rtl:-scale-x-100">
+    <span aria-hidden="true" data-slot="turntable-player-arm-wrap" className="pointer-events-none absolute rtl:-scale-x-100">
       <svg data-slot="turntable-player-tonearm" viewBox="0 0 40 110">
         <circle data-slot="turntable-player-tonearm-pivot" cx="31" cy="11" r="8" />
         <circle data-slot="turntable-player-tonearm-pin" cx="31" cy="11" r="3" />
@@ -860,8 +860,8 @@ function TurntablePlayer({
       data-animated={moving ? '' : undefined}
       {...ownColorAttrs(color)}
       className={cn(
-        '@container/turntable-player flex w-full max-w-sm min-w-0 flex-col gap-4',
-        !plain && 'rounded-lg bg-raised p-4 shadow-xs',
+        '@container/turntable-player w-full max-w-sm min-w-0',
+        !plain && 'rounded-lg bg-raised shadow-xs',
         className,
       )}
     >
@@ -922,8 +922,33 @@ function TurntablePlayer({
         />
       ) : null}
 
-      <div className="flex min-w-0 items-center gap-5">
-        <div className="relative size-28 shrink-0 @xs/turntable-player:size-32">
+      <div data-slot="turntable-player-grid" className="min-w-0">
+        <div data-slot="turntable-player-header" className="flex min-w-0 items-center gap-2">
+          <span data-slot="turntable-player-meter" aria-hidden="true" className="flex h-3.5 shrink-0 items-end gap-0.5">
+            {Array.from({ length: TURNTABLE_BAR_COUNT }, (_, i) => (
+              <span
+                key={i}
+                ref={(node) => {
+                  barRefs.current[i] = node
+                }}
+                data-slot="turntable-player-bar"
+                className="h-full w-0.75 origin-bottom rounded-full bg-accent-mark"
+                style={{ transform: `scaleY(${TURNTABLE_BAR_REST})` }}
+              />
+            ))}
+          </span>
+          {isEmptyNode(eyebrow) ? null : (
+            <span data-slot="turntable-player-status" className="truncate text-2xs font-medium tracking-overline text-ink-soft uppercase">
+              {eyebrow}
+            </span>
+          )}
+        </div>
+
+        <span ref={rpmRef} data-slot="turntable-player-rpm" className="inline-block shrink-0 font-numeric text-2xs whitespace-nowrap text-ink-mute">
+          {words.rpm(playing ? '33⅓' : '0')}
+        </span>
+
+        <div data-slot="turntable-player-platter" className="relative size-20 shrink-0 @xs/turntable-player:size-22">
           <div
             ref={discRef}
             data-slot="turntable-player-disc"
@@ -943,124 +968,101 @@ function TurntablePlayer({
           <Tonearm />
         </div>
 
-        <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex items-center gap-2">
-            <span data-slot="turntable-player-meter" aria-hidden="true" className="flex h-3.5 shrink-0 items-end gap-0.5">
-              {Array.from({ length: TURNTABLE_BAR_COUNT }, (_, i) => (
-                <span
-                  key={i}
-                  ref={(node) => {
-                    barRefs.current[i] = node
-                  }}
-                  data-slot="turntable-player-bar"
-                  className="h-full w-0.75 origin-bottom rounded-full bg-accent-mark"
-                  style={{ transform: `scaleY(${TURNTABLE_BAR_REST})` }}
-                />
-              ))}
-            </span>
-            {isEmptyNode(eyebrow) ? null : (
-              <span data-slot="turntable-player-status" className="truncate text-2xs font-medium tracking-overline text-ink-soft uppercase">
-                {eyebrow}
-              </span>
-            )}
-          </div>
-          <span data-slot="turntable-player-title" className="mt-2 truncate font-heading text-base font-semibold text-ink">
+        <div data-slot="turntable-player-info" className="flex min-w-0 flex-col">
+          <span data-slot="turntable-player-title" className="truncate font-heading text-base font-semibold text-ink">
             {track.title}
           </span>
           {isEmptyNode(track.artist) ? null : (
-            <span data-slot="turntable-player-artist" className="truncate text-sm text-ink-soft">
+            <span data-slot="turntable-player-artist" className="truncate text-xs text-ink-soft">
               {track.artist}
             </span>
           )}
-          <span ref={rpmRef} data-slot="turntable-player-rpm" className="mt-2 inline-block font-numeric text-2xs text-ink-mute">
-            {words.rpm(playing ? '33⅓' : '0')}
-          </span>
         </div>
-      </div>
 
-      <div className="flex min-w-0 flex-col gap-1">
-        <div
-          role="slider"
-          tabIndex={0}
-          data-slot="turntable-player-track"
-          aria-label={words.position}
-          aria-valuemin={0}
-          aria-valuemax={total}
-          aria-valuenow={clock.s}
-          aria-valuetext={words.timeOf(elapsedText, lengthText)}
-          aria-disabled={seekable ? undefined : true}
-          className={cn(
-            'group/seek -my-1.5 flex min-h-6 touch-none items-center rounded-sm outline-hidden pointer-coarse:-my-3 pointer-coarse:min-h-11',
-            seekable && 'cursor-pointer',
-            FOCUS_RING,
-          )}
-          onPointerDown={onBarDown}
-          onPointerMove={onBarMove}
-          onPointerUp={onBarUp}
-          onPointerCancel={onBarUp}
-          onLostPointerCapture={onBarUp}
-          onKeyDown={onBarKey}
-        >
-          <div className="h-1.5 w-full">
-            <div ref={railRef} data-slot="turntable-player-rail" className="h-full w-full overflow-hidden rounded-full bg-ink/10">
-              <div
-                ref={fillRef}
-                data-slot="turntable-player-fill"
-                className="h-full w-full bg-accent-mark ltr:origin-left rtl:origin-right"
-                style={{ transform: 'scaleX(0)' }}
-              />
+        <div dir="ltr" data-slot="turntable-player-controls" className="relative z-1 flex items-center">
+          <Tooltip label={words.previous} side="top" animated={animated}>
+            <Button
+              data-slot="turntable-player-previous"
+              variant="ghost"
+              size="icon"
+              animated={animated}
+              aria-label={words.previous}
+              className="rounded-full"
+              onClick={handlePrevious}
+            >
+              <Icon name="skip" className="-scale-x-100" />
+            </Button>
+          </Tooltip>
+          <Tooltip label={playName} side="top" animated={animated}>
+            <Button
+              data-slot="turntable-player-play"
+              variant="secondary"
+              size="icon"
+              animated={animated}
+              aria-label={playName}
+              className="rounded-full bg-ink text-paper inset-ring-0 hover:bg-ink-soft hover:inset-ring-0 active:bg-ink-mute"
+              onClick={togglePlay}
+            >
+              <Icon name={playing ? 'pause' : 'play'} className={playing ? undefined : 'translate-x-px'} />
+            </Button>
+          </Tooltip>
+          <Tooltip label={words.next} side="top" animated={animated}>
+            <Button
+              data-slot="turntable-player-next"
+              variant="ghost"
+              size="icon"
+              animated={animated}
+              aria-label={words.next}
+              disabled={!canNext}
+              className="rounded-full"
+              onClick={handleNext}
+            >
+              <Icon name="skip" />
+            </Button>
+          </Tooltip>
+        </div>
+
+        <div data-slot="turntable-player-scrubber" className="flex min-w-0 flex-col gap-1">
+          <div
+            role="slider"
+            tabIndex={0}
+            data-slot="turntable-player-track"
+            aria-label={words.position}
+            aria-valuemin={0}
+            aria-valuemax={total}
+            aria-valuenow={clock.s}
+            aria-valuetext={words.timeOf(elapsedText, lengthText)}
+            aria-disabled={seekable ? undefined : true}
+            className={cn(
+              'group/seek -my-1.5 flex min-h-6 touch-none items-center rounded-sm outline-hidden pointer-coarse:-my-4 pointer-coarse:min-h-11',
+              seekable && 'cursor-pointer',
+              FOCUS_RING,
+            )}
+            onPointerDown={onBarDown}
+            onPointerMove={onBarMove}
+            onPointerUp={onBarUp}
+            onPointerCancel={onBarUp}
+            onLostPointerCapture={onBarUp}
+            onKeyDown={onBarKey}
+          >
+            <div className="h-1.5 w-full">
+              <div ref={railRef} data-slot="turntable-player-rail" className="h-full w-full overflow-hidden rounded-full bg-ink/10">
+                <div
+                  ref={fillRef}
+                  data-slot="turntable-player-fill"
+                  className="h-full w-full bg-accent-mark ltr:origin-left rtl:origin-right"
+                  style={{ transform: 'scaleX(0)' }}
+                />
+              </div>
             </div>
           </div>
+          <div data-slot="turntable-player-time" aria-hidden="true" className="pointer-events-none flex justify-between font-numeric text-2xs font-medium text-ink-mute">
+            <span className="text-ink-soft">
+              <RollingTime seconds={clock.s} direction={clock.dir} rolling={canRoll} />
+            </span>
+            <span>{lengthText}</span>
+          </div>
         </div>
-        <div data-slot="turntable-player-time" aria-hidden="true" className="pointer-events-none flex justify-between font-numeric text-2xs font-medium text-ink-mute">
-          <span className="text-ink-soft">
-            <RollingTime seconds={clock.s} direction={clock.dir} rolling={canRoll} />
-          </span>
-          <span>{lengthText}</span>
-        </div>
-      </div>
-
-      <div dir="ltr" data-slot="turntable-player-controls" className="flex items-center justify-center gap-3">
-        <Tooltip label={words.previous} side="top" animated={animated}>
-          <Button
-            data-slot="turntable-player-previous"
-            variant="ghost"
-            size="icon"
-            animated={animated}
-            aria-label={words.previous}
-            className="size-10 rounded-full"
-            onClick={handlePrevious}
-          >
-            <Icon name="skip" className="-scale-x-100" />
-          </Button>
-        </Tooltip>
-        <Tooltip label={playName} side="top" animated={animated}>
-          <Button
-            data-slot="turntable-player-play"
-            variant="secondary"
-            size="icon"
-            animated={animated}
-            aria-label={playName}
-            className="size-12 rounded-full bg-ink text-paper inset-ring-0 hover:bg-ink-soft hover:inset-ring-0 active:bg-ink-mute"
-            onClick={togglePlay}
-          >
-            <Icon name={playing ? 'pause' : 'play'} className={playing ? undefined : 'translate-x-px'} />
-          </Button>
-        </Tooltip>
-        <Tooltip label={words.next} side="top" animated={animated}>
-          <Button
-            data-slot="turntable-player-next"
-            variant="ghost"
-            size="icon"
-            animated={animated}
-            aria-label={words.next}
-            disabled={!canNext}
-            className="size-10 rounded-full"
-            onClick={handleNext}
-          >
-            <Icon name="skip" />
-          </Button>
-        </Tooltip>
       </div>
     </div>
   )

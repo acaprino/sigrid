@@ -1500,7 +1500,130 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   from { transform: none; opacity: 1; }
   to { transform: translateY(90%); opacity: 0; }
 }
-/* TurntablePlayer: vinyl platter, grooves, centre label, pivoting tonearm and rolling odometer digits. */
+/* TurntablePlayer: vinyl platter, grooves, centre label, pivoting tonearm, rolling odometer digits and responsive deck layout. */
+[data-slot="turntable-player-grid"] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+}
+[data-slot="turntable-player"][data-surface="raised"] > [data-slot="turntable-player-grid"] {
+  padding: 0.75rem;
+}
+[data-slot="turntable-player-header"] {
+  grid-column: 1 / 3;
+  grid-row: 1;
+  align-self: center;
+  margin-bottom: 0.5rem;
+}
+[data-slot="turntable-player-rpm"] {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: center;
+  justify-self: end;
+  margin-bottom: 0.5rem;
+  padding-inline-start: 0.5rem;
+}
+[data-slot="turntable-player-platter"] {
+  grid-column: 1;
+  grid-row: 2 / 4;
+  align-self: center;
+  margin-inline-end: 1rem;
+}
+[data-slot="turntable-player-arm-wrap"] {
+  top: -0.125rem;
+  inset-inline-end: -0.5rem;
+  height: 75%;
+}
+[data-slot="turntable-player-info"] {
+  grid-column: 2 / 4;
+  grid-row: 2;
+}
+[data-slot="turntable-player-controls"] {
+  grid-column: 2 / 4;
+  grid-row: 3;
+  align-self: end;
+  justify-self: end;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+}
+[data-slot="turntable-player-previous"],
+[data-slot="turntable-player-next"] {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+[data-slot="turntable-player-play"] {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+[data-slot="turntable-player-scrubber"] {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  margin-top: 0.75rem;
+}
+@media (width >= 860px) {
+  @container turntable-player (inline-size >= 368px) {
+    [data-slot="turntable-player-grid"] {
+      grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr) auto auto;
+    }
+    [data-slot="turntable-player"][data-surface="raised"] > [data-slot="turntable-player-grid"] {
+      padding: 1rem;
+    }
+    [data-slot="turntable-player-platter"] {
+      grid-column: 1;
+      grid-row: 1 / 4;
+      width: 8rem;
+      height: 8rem;
+      margin-inline-end: 1.25rem;
+    }
+    [data-slot="turntable-player-arm-wrap"] {
+      top: -0.25rem;
+      inset-inline-end: -1rem;
+      height: 80%;
+    }
+    [data-slot="turntable-player-header"] {
+      grid-column: 2 / 4;
+      grid-row: 1;
+      align-self: end;
+      margin-bottom: 0.5rem;
+    }
+    [data-slot="turntable-player-info"] {
+      grid-column: 2 / 4;
+      grid-row: 2;
+      align-self: center;
+    }
+    [data-slot="turntable-player-rpm"] {
+      grid-column: 2 / 4;
+      grid-row: 3;
+      align-self: start;
+      justify-self: start;
+      margin-top: 0.5rem;
+      margin-bottom: 0;
+      padding-inline-start: 0;
+    }
+    [data-slot="turntable-player-scrubber"] {
+      grid-column: 1 / -1;
+      grid-row: 4;
+      margin-top: 1rem;
+    }
+    [data-slot="turntable-player-controls"] {
+      grid-column: 1 / -1;
+      grid-row: 5;
+      align-self: center;
+      justify-self: center;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    [data-slot="turntable-player-previous"],
+    [data-slot="turntable-player-next"] {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+    [data-slot="turntable-player-play"] {
+      width: 3rem;
+      height: 3rem;
+    }
+  }
+}
 [data-slot="turntable-player-disc"] {
   box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--color-drop) 45%, transparent);
 }

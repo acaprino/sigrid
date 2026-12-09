@@ -332,3 +332,53 @@ test('VoiceRecorder adapts cleanly between stacked desktop and compact 390px mob
     nonOverlapping: true,
   })
 })
+
+test('TurntablePlayer switches to the compact console deck on narrow/mobile viewports without overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 840 })
+  await page.goto('/?view=assemblies#voice')
+
+  const player = page.locator('[data-slot="turntable-player"]').first()
+  await expect(player).toBeVisible()
+
+  const measure = () =>
+    player.evaluate((node) => {
+      const box = node.getBoundingClientRect()
+      const header = node.querySelector('[data-slot="turntable-player-header"]')?.getBoundingClientRect()
+      const rpm = node.querySelector('[data-slot="turntable-player-rpm"]')?.getBoundingClientRect()
+      const platter = node.querySelector('[data-slot="turntable-player-platter"]')?.getBoundingClientRect()
+      const controls = node.querySelector('[data-slot="turntable-player-controls"]')?.getBoundingClientRect()
+      const scrubber = node.querySelector('[data-slot="turntable-player-scrubber"]')?.getBoundingClientRect()
+      return {
+        height: Math.round(box.height),
+        platterSize: Math.round(platter?.width ?? 0),
+        overflow: node.scrollWidth - node.clientWidth,
+        fitsViewport: box.right <= window.innerWidth + 1,
+        headerWithRpm: Boolean(header && rpm && Math.abs(header.top - rpm.top) <= 6),
+        controlsAboveScrubber: Boolean(controls && scrubber && controls.bottom <= scrubber.top + 4),
+        controlsRightAligned: Boolean(controls && scrubber && Math.abs(controls.right - scrubber.right) <= 4),
+        controlsBelowScrubber: Boolean(controls && scrubber && controls.top >= scrubber.bottom - 2),
+      }
+    })
+
+  // Wide desktop keeps the spacious 128px vinyl card with controls centred below the scrubber.
+  const wide = await measure()
+  expect(wide.overflow).toBe(0)
+  expect(wide.platterSize).toBe(128)
+  expect(wide.controlsBelowScrubber).toBe(true)
+
+  // Mobile 390px and minimum 320px switch to Deck a Console: header+RPM on one row, right-aligned controls beside the platter, scrubber at foot.
+  for (const [width, expectedPlatter] of [
+    [390, 88],
+    [320, 80],
+  ] as const) {
+    await page.setViewportSize({ width, height: 844 })
+    const narrow = await measure()
+    expect(narrow.overflow).toBe(0)
+    expect(narrow.fitsViewport).toBe(true)
+    expect(narrow.platterSize).toBe(expectedPlatter)
+    expect(narrow.height).toBeLessThan(200)
+    expect(narrow.headerWithRpm).toBe(true)
+    expect(narrow.controlsAboveScrubber).toBe(true)
+    expect(narrow.controlsRightAligned).toBe(true)
+  }
+})
