@@ -353,8 +353,13 @@ function DirectionShell({
   const wideFooter =
     footStatus && footKeys ? (
       <>
-        {footStatus}
-        <div data-slot="direction-shell-foot-keys" className="ms-auto flex min-w-0 items-center ps-3">
+        <div
+          data-slot="direction-shell-foot-status"
+          className="flex min-w-0 shrink items-stretch self-stretch overflow-clip has-[>[data-slot=status-bar]]:-ms-4 [&>[data-slot=status-bar]]:mx-0 [&>[data-slot=status-bar]]:flex-initial"
+        >
+          {footStatus}
+        </div>
+        <div data-slot="direction-shell-foot-keys" className="ms-auto flex min-w-0 flex-1 items-center justify-end overflow-clip">
           {footKeys}
         </div>
       </>

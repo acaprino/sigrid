@@ -17,10 +17,8 @@ import {
   WordsProvider,
   type DirectionId,
   type ThemeScheme,
-  type FrameDef,
 } from '../src/index'
 import { LUCIDE_ICONS } from '../src/icons-lucide'
-import { TABLER_ICONS } from '../src/icons-tabler'
 import { NEOTOKYO_ICONS } from '../src/icons-neotokyo'
 import { PHOSPHOR_ICONS } from '../src/icons-phosphor'
 import {
@@ -66,6 +64,7 @@ type LabMode = 'dreamdiver' | 'clean' | 'kinetic' | 'desk'
 type ViewMode = 'pair-responsive' | 'pair-phazly' | 'desktop' | 'single' | 'pair-scheme' | 'pair-base'
 type DreamdiverView = 'pair-responsive' | 'desktop' | 'mobile' | 'pair-scheme' | 'pair-base'
 type CleanView = 'pair-responsive' | 'desktop' | 'mobile' | 'pair-scheme' | 'pair-dreamdiver'
+type DeskView = 'pair-responsive' | 'desktop' | 'mobile' | 'pair-scheme'
 type TabId = 'home' | 'diario' | 'stats' | 'profile'
 type CleanPlaceId = 'overview' | 'records' | 'mail' | 'settings'
 type DdViewId = 'items' | 'overview' | 'notices' | 'new'
@@ -126,7 +125,6 @@ const ICON_PACK_FOR = {
   kinetic: PHOSPHOR_ICONS,
   neotokyo: NEOTOKYO_ICONS,
   desk: LUCIDE_ICONS,
-  workbench: TABLER_ICONS,
 } as const
 
 function applyLook(el: HTMLElement, choice: Choice, scheme: ThemeScheme, color: string) {
@@ -1061,16 +1059,7 @@ function CleanFrame({
   )
 }
 
-/** The three frames the workstation is shown in: two practical ones and a roomy one, the same app in each. */
-type DeskStyle = 'desk' | 'workbench' | 'round'
-const DESK_STYLE: Record<DeskStyle, { direction: 'desk' | 'workbench' | 'clean'; label: string; color: string; corner: string; frame?: Partial<FrameDef> }> = {
-  desk: { direction: 'desk', label: 'Margin', color: '#b86a00', corner: '' },
-  workbench: { direction: 'workbench', label: 'Workbench', color: '#4772b3', corner: 'rounded-lg' },
-  round: { direction: 'clean', label: 'Ashfall, finestra tonda', color: '#3b6ef5', corner: 'rounded-2xl', frame: { top: 'bar', nav: 'sidebar', bar: 'tall', window: 'round', foot: 'none', statusBar: false } },
-}
-
 function DeskFrame({
-  style,
   scheme,
   color,
   caption,
@@ -1080,7 +1069,6 @@ function DeskFrame({
   onPlaceChange,
   onToggleScheme,
 }: {
-  style: DeskStyle
   scheme: ThemeScheme
   color: string
   caption: string
@@ -1094,18 +1082,20 @@ function DeskFrame({
   const [layer, setLayer] = React.useState<HTMLDivElement | null>(null)
   React.useLayoutEffect(() => {
     const el = ref.current
-    if (el) applyDirection(el, DESK_STYLE[style].direction, { scheme, color })
-  }, [style, scheme, color])
+    if (el) applyDirection(el, 'desk', { scheme, color })
+  }, [scheme, color])
+
+  const corner = width < 600 ? 'rounded-[32px]' : ''
 
   return (
     <div className="flex flex-col items-center gap-2">
       <div className="flex items-center gap-2 text-xs font-medium text-ink-mute">
         <span>{caption}</span>
       </div>
-      <div ref={ref} style={{ width, height, ['--app-height' as string]: `${height}px` }} className={`relative overflow-hidden border border-line bg-paper text-ink shadow-lg ${DESK_STYLE[style].corner}`}>
-        <IconProvider pack={ICON_PACK_FOR[DESK_STYLE[style].direction]}>
+      <div ref={ref} style={{ width, height, ['--app-height' as string]: `${height}px` }} className={`relative overflow-hidden border border-line bg-paper text-ink shadow-lg ${corner}`}>
+        <IconProvider pack={ICON_PACK_FOR.desk}>
           <PortalContainerProvider container={layer}>
-            <DeskDemo scheme={scheme} onToggleScheme={onToggleScheme} place={place} onPlaceChange={onPlaceChange} direction={DESK_STYLE[style].direction} frame={DESK_STYLE[style].frame} phone={width < 600} />
+            <DeskDemo scheme={scheme} onToggleScheme={onToggleScheme} place={place} onPlaceChange={onPlaceChange} direction="desk" phone={width < 600} />
           </PortalContainerProvider>
           <div ref={setLayer} className="pointer-events-none absolute inset-0 z-40 transform-gpu *:pointer-events-auto" />
         </IconProvider>
@@ -1117,7 +1107,14 @@ function DeskFrame({
 function DirectionLab() {
   const params = new URLSearchParams(location.search)
   const initialDir = (params.get('direction') as Choice | null) ?? 'clean'
-  const initialLab: LabMode = initialDir === 'kinetic' ? 'kinetic' : initialDir === 'dreamdiver' ? 'dreamdiver' : initialDir === 'desk' ? 'desk' : 'clean'
+  const initialLab: LabMode =
+    initialDir === 'kinetic'
+      ? 'kinetic'
+      : initialDir === 'dreamdiver'
+        ? 'dreamdiver'
+        : initialDir === 'desk'
+          ? 'desk'
+          : 'clean'
   const initialDeskPlaceParam = params.get('deskPlace')
   const initialDeskPlace: DeskPlaceId =
     initialDeskPlaceParam === 'board' || initialDeskPlaceParam === 'strategy' || initialDeskPlaceParam === 'playbook' || initialDeskPlaceParam === 'journal' ? initialDeskPlaceParam : 'terminal'
@@ -1142,22 +1139,21 @@ function DirectionLab() {
     viewParam === 'pair-responsive' || viewParam === 'desktop' || viewParam === 'mobile' || viewParam === 'pair-scheme' || viewParam === 'pair-dreamdiver'
       ? viewParam
       : 'pair-responsive'
+  const initialDeskView: DeskView =
+    viewParam === 'pair-responsive' || viewParam === 'desktop' || viewParam === 'mobile' || viewParam === 'pair-scheme'
+      ? viewParam
+      : params.get('deskDevice') === 'phone'
+        ? 'mobile'
+        : 'pair-responsive'
   const initialDensity = params.get('density') === 'compact' ? 'compact' : 'normal'
 
   const [lab, setLab] = React.useState<LabMode>(initialLab)
-  const [choice, setChoice] = React.useState<Choice>(
-    initialDir === 'base' || initialDir === 'dreamdiver' || initialDir === 'kinetic' || initialDir === 'clean' || initialDir === 'neotokyo' || initialDir === 'desk'
-      ? initialDir
-      : 'clean',
-  )
   const [scheme, setScheme] = React.useState<ThemeScheme>(initialScheme === 'dark' ? 'dark' : 'light')
   const [seed, setSeed] = React.useState<string>('#d14500')
   const [suiteSeed, setSuiteSeed] = React.useState<string>('#006398')
   const [officeSeed, setOfficeSeed] = React.useState<string>('#3b6ef5')
-  const initialDeskStyleParam = params.get('deskStyle')
-  const [deskStyle, setDeskStyle] = React.useState<DeskStyle>(initialDeskStyleParam === 'workbench' || initialDeskStyleParam === 'round' ? initialDeskStyleParam : 'desk')
-  const [deskPhone, setDeskPhone] = React.useState(params.get('deskDevice') === 'phone')
-  const [deskSeed, setDeskSeed] = React.useState<string>(DESK_STYLE[initialDeskStyleParam === 'workbench' || initialDeskStyleParam === 'round' ? initialDeskStyleParam : 'desk'].color)
+  const [deskSeed, setDeskSeed] = React.useState<string>('#0b62c4')
+  const [deskView, setDeskView] = React.useState<DeskView>(initialDeskView)
   const [deskPlace, setDeskPlace] = React.useState<DeskPlaceId>(initialDeskPlace)
   const [cleanDensity, setCleanDensity] = React.useState<'normal' | 'compact'>(initialDensity)
   const [view, setView] = React.useState<ViewMode>(initialView)
@@ -1176,7 +1172,7 @@ function DirectionLab() {
       return
     }
     if (lab === 'desk') {
-      applyDirection(document.documentElement, DESK_STYLE[deskStyle].direction, { scheme, color: deskSeed })
+      applyDirection(document.documentElement, 'desk', { scheme, color: deskSeed })
       document.documentElement.lang = 'en'
       return
     }
@@ -1185,11 +1181,11 @@ function DirectionLab() {
       document.documentElement.lang = 'it'
       return
     }
-    applyLook(document.documentElement, view === 'pair-base' ? 'base' : choice, scheme, seed)
+    applyLook(document.documentElement, view === 'pair-base' ? 'base' : 'kinetic', scheme, seed)
     document.documentElement.lang = 'it'
-  }, [lab, choice, scheme, seed, suiteSeed, officeSeed, deskSeed, deskStyle, cleanDensity, view, ddView, cleanView])
+  }, [lab, scheme, seed, suiteSeed, officeSeed, deskSeed, cleanDensity, view, ddView, cleanView])
 
-  const activePack = lab === 'kinetic' ? ICON_PACK_FOR[choice] : lab === 'clean' || lab === 'desk' ? LUCIDE_ICONS : DREAMDIVER_ICONS
+  const activePack = ICON_PACK_FOR[lab]
   const toggleScheme = () => setScheme((s) => (s === 'dark' ? 'light' : 'dark'))
 
   return (
@@ -1204,40 +1200,28 @@ function DirectionLab() {
               <ToggleGroup
                 aria-label="Direzione lab"
                 value={lab}
-                onValueChange={(v) => {
-                  const next = v as LabMode
-                  setLab(next)
-                  setChoice(next)
-                }}
+                onValueChange={(v) => setLab(v as LabMode)}
               >
-                <ToggleGroupItem value="dreamdiver">Dreamdiver (Imago)</ToggleGroupItem>
+                <ToggleGroupItem value="dreamdiver">Dreamdiver</ToggleGroupItem>
                 <ToggleGroupItem value="clean">Ashfall</ToggleGroupItem>
-                <ToggleGroupItem value="kinetic">Kinetic (Phazly)</ToggleGroupItem>
+                <ToggleGroupItem value="kinetic">Kinetic</ToggleGroupItem>
                 <ToggleGroupItem value="desk">Margin</ToggleGroupItem>
               </ToggleGroup>
 
               {lab === 'desk' ? (
                 <>
-                  <ToggleGroup
-                    aria-label="Telaio"
-                    value={deskStyle}
-                    onValueChange={(v) => {
-                      setDeskStyle(v as DeskStyle)
-                      setDeskSeed(DESK_STYLE[v as DeskStyle].color)
-                    }}
-                  >
-                    <ToggleGroupItem value="desk">Margin</ToggleGroupItem>
-                    <ToggleGroupItem value="workbench">Workbench</ToggleGroupItem>
-                    <ToggleGroupItem value="round">Ashfall tonda</ToggleGroupItem>
-                  </ToggleGroup>
-                  <ToggleGroup aria-label="Dispositivo" value={deskPhone ? 'phone' : 'desktop'} onValueChange={(v) => setDeskPhone(v === 'phone')}>
+                  <ToggleGroup aria-label="Vista Margin" value={deskView} onValueChange={(v) => setDeskView(v as DeskView)}>
+                    <ToggleGroupItem value="pair-responsive">Desktop + Mobile</ToggleGroupItem>
                     <ToggleGroupItem value="desktop">Desktop</ToggleGroupItem>
-                    <ToggleGroupItem value="phone">Mobile 390px</ToggleGroupItem>
+                    <ToggleGroupItem value="mobile">Mobile 390px</ToggleGroupItem>
+                    <ToggleGroupItem value="pair-scheme">Chiaro + Scuro</ToggleGroupItem>
                   </ToggleGroup>
-                  <ToggleGroup aria-label="Tema" value={scheme} onValueChange={(v) => setScheme(v as ThemeScheme)}>
-                    <ToggleGroupItem value="light">Chiaro</ToggleGroupItem>
-                    <ToggleGroupItem value="dark">Scuro</ToggleGroupItem>
-                  </ToggleGroup>
+                  {deskView !== 'pair-scheme' ? (
+                    <ToggleGroup aria-label="Tema" value={scheme} onValueChange={(v) => setScheme(v as ThemeScheme)}>
+                      <ToggleGroupItem value="light">Chiaro</ToggleGroupItem>
+                      <ToggleGroupItem value="dark">Scuro</ToggleGroupItem>
+                    </ToggleGroup>
+                  ) : null}
                   <div className="flex items-center gap-1.5">
                     {DESK_SEEDS.map((s) => (
                       <button
@@ -1333,17 +1317,6 @@ function DirectionLab() {
                     <ToggleGroupItem value="pair-base">Base vs Kinetic</ToggleGroupItem>
                   </ToggleGroup>
 
-                  {view !== 'pair-phazly' && view !== 'pair-base' ? (
-                    <ToggleGroup aria-label="Direzione" value={choice} onValueChange={(v) => setChoice(v as Choice)}>
-                      <ToggleGroupItem value="kinetic">Kinetic (Phazly)</ToggleGroupItem>
-                      <ToggleGroupItem value="dreamdiver">Dreamdiver</ToggleGroupItem>
-                      <ToggleGroupItem value="base">Base</ToggleGroupItem>
-                      <ToggleGroupItem value="clean">Ashfall</ToggleGroupItem>
-                      <ToggleGroupItem value="neotokyo">Neo-Tokyo</ToggleGroupItem>
-                      <ToggleGroupItem value="desk">Margin</ToggleGroupItem>
-                    </ToggleGroup>
-                  ) : null}
-
                   {view !== 'pair-scheme' ? (
                     <ToggleGroup aria-label="Tema" value={scheme} onValueChange={(v) => setScheme(v as ThemeScheme)}>
                       <ToggleGroupItem value="light">Chiaro</ToggleGroupItem>
@@ -1380,17 +1353,64 @@ function DirectionLab() {
             {/* Live device preview stage */}
             <main className="flex flex-1 flex-wrap items-start justify-center gap-8 p-6">
               {lab === 'desk' ? (
-                <DeskFrame
-                  style={deskStyle}
-                  scheme={scheme}
-                  color={deskSeed}
-                  caption={`${DESK_STYLE[deskStyle].label} · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · ${deskPhone ? '390×844' : '1440×860'}`}
-                  width={deskPhone ? 390 : 1440}
-                  height={deskPhone ? 844 : 860}
-                  place={deskPlace}
-                  onPlaceChange={setDeskPlace}
-                  onToggleScheme={toggleScheme}
-                />
+                deskView === 'pair-responsive' ? (
+                  <>
+                    <DeskFrame
+                      scheme={scheme}
+                      color={deskSeed}
+                      caption={`Margin · Desktop · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 1040×740`}
+                      width={1040}
+                      height={740}
+                      place={deskPlace}
+                      onPlaceChange={setDeskPlace}
+                      onToggleScheme={toggleScheme}
+                    />
+                    <DeskFrame
+                      scheme={scheme}
+                      color={deskSeed}
+                      caption={`Margin · Mobile · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 390×740`}
+                      width={390}
+                      height={740}
+                      place={deskPlace}
+                      onPlaceChange={setDeskPlace}
+                      onToggleScheme={toggleScheme}
+                    />
+                  </>
+                ) : deskView === 'pair-scheme' ? (
+                  <div className="flex flex-col items-center gap-8">
+                    <DeskFrame
+                      scheme="light"
+                      color={deskSeed}
+                      caption="Margin · Chiaro · 1280×680"
+                      width={1280}
+                      height={680}
+                      place={deskPlace}
+                      onPlaceChange={setDeskPlace}
+                      onToggleScheme={toggleScheme}
+                    />
+                    <DeskFrame
+                      scheme="dark"
+                      color={deskSeed}
+                      caption="Margin · Scuro · 1280×680"
+                      width={1280}
+                      height={680}
+                      place={deskPlace}
+                      onPlaceChange={setDeskPlace}
+                      onToggleScheme={toggleScheme}
+                    />
+                  </div>
+                ) : (
+                  <DeskFrame
+                    scheme={scheme}
+                    color={deskSeed}
+                    caption={`Margin · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · ${deskView === 'mobile' ? '390×844' : '1440×860'}`}
+                    width={deskView === 'mobile' ? 390 : 1440}
+                    height={deskView === 'mobile' ? 844 : 860}
+                    place={deskPlace}
+                    onPlaceChange={setDeskPlace}
+                    onToggleScheme={toggleScheme}
+                  />
+                )
               ) : lab === 'dreamdiver' ? (
                 ddView === 'pair-responsive' ? (
                   <>
@@ -1398,7 +1418,7 @@ function DirectionLab() {
                       choice="dreamdiver"
                       scheme={scheme}
                       color={suiteSeed}
-                      caption={`Dreamdiver (Imago) · Desktop · ${scheme === 'light' ? 'Light' : 'Dark'} · 1040×740`}
+                      caption={`Dreamdiver · Desktop · ${scheme === 'light' ? 'Light' : 'Dark'} · 1040×740`}
                       width={1040}
                       height={740}
                       desktop
@@ -1410,7 +1430,7 @@ function DirectionLab() {
                       choice="dreamdiver"
                       scheme={scheme}
                       color={suiteSeed}
-                      caption={`Dreamdiver (Imago) · Mobile · ${scheme === 'light' ? 'Light' : 'Dark'} · 390×740`}
+                      caption={`Dreamdiver · Mobile · ${scheme === 'light' ? 'Light' : 'Dark'} · 390×740`}
                       width={390}
                       height={740}
                       desktop={false}
@@ -1424,7 +1444,7 @@ function DirectionLab() {
                     choice="dreamdiver"
                     scheme={scheme}
                     color={suiteSeed}
-                    caption={`Dreamdiver (Imago) · ${scheme === 'light' ? 'Light' : 'Dark'} · 1280×740`}
+                    caption={`Dreamdiver · ${scheme === 'light' ? 'Light' : 'Dark'} · 1280×740`}
                     width={1280}
                     height={740}
                     desktop
@@ -1438,7 +1458,7 @@ function DirectionLab() {
                       choice="dreamdiver"
                       scheme="light"
                       color={suiteSeed}
-                      caption="Dreamdiver (Imago) · Light · 1240×660"
+                      caption="Dreamdiver · Light · 1240×660"
                       width={1240}
                       height={660}
                       desktop
@@ -1450,7 +1470,7 @@ function DirectionLab() {
                       choice="dreamdiver"
                       scheme="dark"
                       color={suiteSeed}
-                      caption="Dreamdiver (Imago) · Dark · 1240×660"
+                      caption="Dreamdiver · Dark · 1240×660"
                       width={1240}
                       height={660}
                       desktop
@@ -1477,7 +1497,7 @@ function DirectionLab() {
                       choice="dreamdiver"
                       scheme={scheme}
                       color={suiteSeed}
-                      caption={`Dreamdiver (Imago) · ${scheme === 'light' ? 'Light' : 'Dark'} · 1240×640`}
+                      caption={`Dreamdiver · ${scheme === 'light' ? 'Light' : 'Dark'} · 1240×640`}
                       width={1240}
                       height={640}
                       desktop
@@ -1491,7 +1511,7 @@ function DirectionLab() {
                     choice="dreamdiver"
                     scheme={scheme}
                     color={suiteSeed}
-                    caption={`Dreamdiver (Imago) · ${scheme === 'light' ? 'Light' : 'Dark'} · 390×844`}
+                    caption={`Dreamdiver · ${scheme === 'light' ? 'Light' : 'Dark'} · 390×844`}
                     width={390}
                     height={844}
                     desktop={false}
@@ -1580,7 +1600,7 @@ function DirectionLab() {
                       scheme={scheme}
                       color={officeSeed}
                       density={cleanDensity}
-                      caption={`Dreamdiver (Imago) · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 1240×640`}
+                      caption={`Dreamdiver · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 1240×640`}
                       width={1240}
                       height={640}
                       desktop
@@ -1620,10 +1640,10 @@ function DirectionLab() {
               ) : view === 'pair-responsive' ? (
                 <>
                   <DeviceFrame
-                    choice={choice}
+                    choice="kinetic"
                     scheme={scheme}
                     color={seed}
-                    caption={`${choice} · Desktop · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 1040×740`}
+                    caption={`Kinetic · Desktop · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 1040×740`}
                     width={1040}
                     height={740}
                     desktop
@@ -1633,10 +1653,10 @@ function DirectionLab() {
                     quickAddOpen={quickAddOpen}
                   />
                   <DeviceFrame
-                    choice={choice}
+                    choice="kinetic"
                     scheme={scheme}
                     color={seed}
-                    caption={`${choice} · Mobile · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 390×740`}
+                    caption={`Kinetic · Mobile · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 390×740`}
                     width={390}
                     height={740}
                     desktop={false}
@@ -1665,10 +1685,10 @@ function DirectionLab() {
               ) : view === 'pair-scheme' ? (
                 <>
                   <DeviceFrame
-                    choice={choice}
+                    choice="kinetic"
                     scheme="light"
                     color={seed}
-                    caption={`${choice} · Chiaro (Whiteout) · 390×844`}
+                    caption="Kinetic · Chiaro (Whiteout) · 390×844"
                     width={390}
                     height={844}
                     tab={tab}
@@ -1677,10 +1697,10 @@ function DirectionLab() {
                     quickAddOpen={quickAddOpen}
                   />
                   <DeviceFrame
-                    choice={choice}
+                    choice="kinetic"
                     scheme="dark"
                     color={seed}
-                    caption={`${choice} · Scuro (Blackstone) · 390×844`}
+                    caption="Kinetic · Scuro (Blackstone) · 390×844"
                     width={390}
                     height={844}
                     tab={tab}
@@ -1718,10 +1738,10 @@ function DirectionLab() {
                 </>
               ) : view === 'single' ? (
                 <DeviceFrame
-                  choice={choice}
+                  choice="kinetic"
                   scheme={scheme}
                   color={seed}
-                  caption={`${choice} · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 390×844`}
+                  caption={`Kinetic · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 390×844`}
                   width={390}
                   height={844}
                   tab={tab}
@@ -1731,10 +1751,10 @@ function DirectionLab() {
                 />
               ) : (
                 <DeviceFrame
-                  choice={choice}
+                  choice="kinetic"
                   scheme={scheme}
                   color={seed}
-                  caption={`${choice} · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 1240×740`}
+                  caption={`Kinetic · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 1240×740`}
                   width={1240}
                   height={740}
                   desktop

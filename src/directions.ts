@@ -21,7 +21,7 @@ import { applyFont, applyHeadingFont, applyNumericFont, applyTheme, fontById, MO
 export type DirectionIconPackId = AmbientIconPackId
 
 /** The five style directions offered by Sigrid. */
-export const DIRECTION_IDS = ['dreamdiver', 'neotokyo', 'desk', 'workbench', 'kinetic', 'clean'] as const
+export const DIRECTION_IDS = ['dreamdiver', 'neotokyo', 'desk', 'kinetic', 'clean'] as const
 export type DirectionId = (typeof DIRECTION_IDS)[number]
 
 /** One style direction: everything an app does not choose once it has chosen the direction and its colour. */
@@ -54,7 +54,7 @@ export interface DirectionDef {
 /**
  * The five directions. An app that names none keeps the toolkit as it draws by itself: neutral grays, machined bevels
  * on controls, layered shadows, 36px controls, 4/6/10px corners.
- * - `dreamdiver`: the native desktop suite (formerly Imago — Xiox, Muro, Mukade, Shinatama, Daodan). Slate-tinted
+ * - `dreamdiver`: the native desktop suite direction (Xiox, Muro, Mukade, Shinatama, Daodan; hosted natively by Imago). Slate-tinted
  *   ground carrying a rounded work sheet (`frame="sheet"`), bold 700 top tabs, boxed key hints, 4px chips,
  *   tall status strip, machined bevels and layered shadows, compact 32px controls, system UI font and fluent 0.9 pace.
  * - `neotokyo`: a technical HUD. The `neotokyo` ambient's colours and fonts with square corners, flat controls, a
@@ -75,7 +75,7 @@ export const DIRECTIONS: readonly DirectionDef[] = [
     id: 'dreamdiver',
     label: 'Dreamdiver',
     description: 'Native desktop suite: slate sheet frame, bold tabs, compact density, boxed keys',
-    // design-check-ignore-next-line color-value: recommended seed colour for the Dreamdiver direction (Imago / Daodan blue)
+    // design-check-ignore-next-line color-value: recommended seed colour for the Dreamdiver direction (Daodan blue)
     color: '#006398',
     tone: 'balanced',
     density: densityById('compact'),
@@ -120,23 +120,6 @@ export const DIRECTIONS: readonly DirectionDef[] = [
     soundPack: 'desk',
     motion: { ease: 'ease-out', pace: 0.7 },
     frame: { id: 'workstation', shell: 'line', top: 'menu', nav: 'keys', statusBar: true, ground: 'paper', measure: 'full', bar: 'low', window: 'square', foot: 'both' },
-  },
-  {
-    id: 'workbench',
-    label: 'Workbench',
-    description: 'Creation tools and file managers: gray editors parted by gaps, menus and workspace tabs in one low bar, 22px rows',
-    // design-check-ignore-next-line color-value: recommended seed colour for the Workbench direction
-    color: '#4772b3',
-    tone: 'calm',
-    density: densityWith('compact', { control: { md: 26, sm: 24, xs: 22 }, pad: { md: 8, sm: 6, xs: 4 }, row: { height: 22, pad: 2 } }),
-    font: 'inter',
-    heading: null,
-    numeric: null,
-    monoFont: 'mono',
-    iconPack: 'tabler',
-    soundPack: 'corporate',
-    motion: { ease: 'ease-out', pace: 0.7 },
-    frame: { id: 'workstation', shell: 'sheet', top: 'menu', nav: 'tabs', statusBar: false, ground: 'paper', measure: 'full', bar: 'low', window: 'soft', foot: 'both' },
   },
   {
     id: 'kinetic',
@@ -259,21 +242,6 @@ function deskSurfaces(from: { readonly light: Surfaces; readonly dark: Surfaces 
 }
 
 /**
- * The ladder of `workbench`: neutral mid grays, the window darker than its editors, a menu darker still in dark. The
- * accent stays the engine's, from the app's colour.
- */
-function workbenchSurfaces(from: { readonly light: Surfaces; readonly dark: Surfaces }): { readonly light: Surfaces; readonly dark: Surfaces } {
-  const { glass: _light, ...light } = from.light
-  const { glass: _dark, ...dark } = from.dark
-  return {
-    // design-check-ignore-next-line color-value: the stated neutral light ladder of the Workbench direction
-    light: { ...light, paper: '#e4e4e4', sidebar: '#c9c9c9', raised: '#f0f0f0', overlay: '#f0f0f0', popover: '#f7f7f7', line: '#b0b0b0', ink: '#1a1a1a', mute: '#4a4a4a' },
-    // design-check-ignore-next-line color-value: the stated neutral dark ladder of the Workbench direction
-    dark: { ...dark, paper: '#303030', sidebar: '#1d1d1d', raised: '#3d3d3d', overlay: '#3d3d3d', popover: '#181818', line: '#4a4a4a', ink: '#e6e6e6', mute: '#a8a8a8' },
-  }
-}
-
-/**
  * Builds the contrast-safe `ThemeDef` of a direction from the app's own colour: the direction's surfaces, corners,
  * borders, material, harmony and dark ladder around that one colour. Give it to `applyKeptScheme` and
  * `useSchemeCommands` as `theme`, with `directionTone(direction)` as `tone`.
@@ -285,7 +253,7 @@ export function directionTheme(pick: DirectionThemePick): ThemeDef {
   const label = pick.label ?? def.label
 
   if (def.id === 'dreamdiver') {
-    // design-check-ignore-next-line color-value: the slate ground hue of the suite (Imago / Xiox), turned into grays by the engine
+    // design-check-ignore-next-line color-value: the slate ground hue of the Dreamdiver suite direction, turned into grays by the engine
     const base = colorTheme({ id, label, color, accentAt: 'scheme', ground: '#1a202c', harmony: 'complementary', spot: pick.spot, material: 'solid' })
     return { ...base, shape: 'soft', radii: { sm: 4, md: 6, lg: 10, xl: 10, chip: 4 }, controls: 'divider', keys: 'boxed', tabs: 'bold', statusStrip: 'tall' }
   }
@@ -293,10 +261,6 @@ export function directionTheme(pick: DirectionThemePick): ThemeDef {
   if (def.id === 'desk') {
     const base = colorTheme({ id, label, color, spot: isAccentColor(pick.spot) ? pick.spot : null, harmony: 'monochromatic', sidebar: 'tenue', material: 'solid' })
     return { ...base, shape: 'square', controls: 'strong', keys: 'boxed', surfaces: deskSurfaces(base.surfaces!) }
-  }
-  if (def.id === 'workbench') {
-    const base = colorTheme({ id, label, color, spot: isAccentColor(pick.spot) ? pick.spot : null, harmony: 'monochromatic', sidebar: 'tenue', ground: 'neutral', material: 'solid' })
-    return { ...base, shape: 'sharp', controls: 'divider', keys: 'boxed', surfaces: workbenchSurfaces(base.surfaces!) }
   }
   if (def.id === 'kinetic') {
     const base = colorTheme({ id, label, color, spot: pick.spot, material: 'solid' })

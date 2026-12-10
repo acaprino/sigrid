@@ -1,5 +1,5 @@
-// Live Dreamdiver (formerly Imago) suite preview: reproduces Imago's observatory demo (`demo-items-light/dark.png`)
-// using only Sigrid's `DirectionShell direction="dreamdiver"` and standard primitives, components, layout and assemblies.
+// Live Dreamdiver suite preview: observatory demo composed exclusively from Sigrid's
+// `DirectionShell direction="dreamdiver"` and standard primitives, components, layout and assemblies.
 import * as React from 'react'
 import { DEFAULT_WORDS, WordsProvider, directionFrame, type ThemeScheme } from '../src/index'
 import {
@@ -31,7 +31,7 @@ import { DirectionShell, Inspector, NavItem, Panel, SidebarGroup, SidebarRow, To
 import { CommandPalette, CommandsProvider, KeyHints, formatKeys, useCommand, useCommandPalette } from '../src/assemblies'
 
 export const SUITE_SEEDS = [
-  { id: 'daodan', label: 'Daodan / Imago', color: '#006398' },
+  { id: 'daodan', label: 'Daodan', color: '#006398' },
   { id: 'xiox', label: 'Xiox', color: '#844c00' },
   { id: 'muro', label: 'Muro', color: '#00714f' },
   { id: 'shinatama', label: 'Shinatama', color: '#90355e' },
@@ -195,7 +195,7 @@ function DreamdiverDemoInner({ scheme, onToggleScheme, useDirectionFrame = true,
     <>
       <DirectionShell
         {...shellTarget}
-        brand="Imago demo"
+        brand="Dreamdiver"
         places={PLACES}
         place={placeId}
         onPlaceChange={(id) => setView(id as ViewId)}

@@ -24,7 +24,7 @@ test('a direction is one preset over one base: with none the toolkit draws as it
   expect(directionById('clean').font).toBe('inter')
   expect(directionById('clean').iconPack).toBe('lucide')
   expect(directionFrame('clean').top).toBe('none')
-  // `dreamdiver` (formerly Imago): slate-tinted ground (#1a202c), compact density, system font, boxed keys, bold tabs, tall status strip, 4px chips, sheet frame.
+  // `dreamdiver` (suite desktop direction, hosted natively by Imago): slate-tinted ground (#1a202c), compact density, system font, boxed keys, bold tabs, tall status strip, 4px chips, sheet frame.
   const dd = directionTheme({ direction: 'dreamdiver' })
   expect(dd.keys).toBe('boxed')
   expect(dd.tabs).toBe('bold')

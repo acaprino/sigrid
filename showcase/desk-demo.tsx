@@ -649,7 +649,7 @@ function Workstation({ scheme, onToggleScheme, place, onPlaceChange, direction, 
     >
       {place === 'terminal' ? (
         <div className="h-full">
-          <Dock label="Trading panels" components={DOCK_COMPONENTS} defaultLayout={layTerminal} groupActions={['float', 'maximize']} gap={direction === 'workbench' ? 3 : 0} />
+          <Dock label="Trading panels" components={DOCK_COMPONENTS} defaultLayout={layTerminal} groupActions={['float', 'maximize']} gap={0} />
         </div>
       ) : place === 'board' ? (
         <Board />
@@ -732,7 +732,7 @@ function Phone({ direction, frame }: { direction: DirectionId; frame?: Partial<F
     <DirectionShell
       direction={direction}
       frame={frame}
-      brand="Desk"
+      brand="Margin"
       places={PHONE_PLACES}
       place={place}
       onPlaceChange={(id) => {
