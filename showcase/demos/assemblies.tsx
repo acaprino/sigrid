@@ -522,6 +522,16 @@ export function StatisticalCharts() {
   )
 }
 
+/** The largest folders of a 512 GB drive: the map's shares are of the drive, not of these folders alone. */
+const DRIVE_FOLDERS = [
+  { id: 'users', label: 'Users', value: 148 },
+  { id: 'windows', label: 'Windows', value: 41 },
+  { id: 'program-files', label: 'Program Files', value: 36 },
+  { id: 'program-data', label: 'ProgramData', value: 12 },
+  { id: 'pagefile', label: 'pagefile.sys', value: 16 },
+]
+const gigabytes = (value: number) => `${value} GB`
+
 const LANGUAGES = [
   { id: 'ts', label: 'TypeScript', value: 412 },
   { id: 'py', label: 'Python', value: 268 },
@@ -567,6 +577,11 @@ export function Treemaps() {
       <Row label="in a narrow place, the smallest parts together">
         <div className="w-72">
           <Treemap aria-label="Files by language, narrow" items={LANGUAGES} formatValue={files} maxItems={5} height={200} />
+        </div>
+      </Row>
+      <Row label="the folders of a drive, each share of the whole drive (total), as the list beside it says">
+        <div className="w-full max-w-2xl">
+          <Treemap aria-label="Drive C: by size" items={DRIVE_FOLDERS} formatValue={gigabytes} total={512} />
         </div>
       </Row>
       <Row label="FileMap: the files of a repository, in the frames of their folders and the tints of their kinds">

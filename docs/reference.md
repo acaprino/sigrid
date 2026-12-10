@@ -764,6 +764,8 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   `items` (a `label`, a `value`, and when needed a `kind` that gives the tint and a `group` that frames the parts of
   one folder together), `FileMap` from `files` (a `path`, a `size`, a `kind` such as the language). The tints are
   Sigrid's, on the quiet steps of each tint's scale; an app passes no colour. With `onSelect` a tile is a button.
+  `total` names a whole larger than the parts (a drive's size, beside the folders listed on it): every share is of it,
+  so the map says the share a list beside it says, and the tiles still fill the map.
 - `AgentSteering` (`/assemblies`) is an agent steered while it runs: its plan as `Steps`, the notes that wait for its
   next step, and the field a note is written in. Enter or the field's button queues a note (`onQueue`); Ctrl+Enter or
   «Now» applies it to the step under way (`onInterrupt`); a waiting note can be applied now or taken away
