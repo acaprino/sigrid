@@ -5,14 +5,18 @@ import { DEFAULT_WORDS, WordsProvider, directionFrame, type ThemeScheme } from '
 import {
   Badge,
   Button,
+  Card,
   Cluster,
   Column,
   Count,
+  Heading,
   Icon,
   Input,
+  Page,
   Select,
   Separator,
   Spacer,
+  Split,
   Switch,
   Text,
   Textarea,
@@ -21,7 +25,8 @@ import {
   type BadgeTone,
   type IconName,
 } from '../src/primitives'
-import { DescriptionList, Empty, FormField, ItemList, ItemRow, SearchField, SettingRow, Toasts, type ToastItem } from '../src/components'
+import { DescriptionList, Empty, FormField, ItemList, ItemRow, SearchField, SettingRow, Sparkline, Toasts, type ToastItem } from '../src/components'
+import { BarChart } from '../src/chart'
 import { DirectionShell, Inspector, NavItem, Panel, SidebarGroup, SidebarRow, ToolbarButton, WindowControls, type DirectionPlace } from '../src/layout'
 import { CommandPalette, CommandsProvider, KeyHints, formatKeys, useCommand, useCommandPalette } from '../src/assemblies'
 
@@ -35,7 +40,18 @@ export const SUITE_SEEDS = [
 
 type State = 'done' | 'running' | 'late' | 'failed'
 type Kind = 'all' | 'open' | 'caution'
-type ViewId = 'items' | 'notices' | 'new'
+type ViewId = 'items' | 'overview' | 'notices' | 'new'
+
+const SUITE_THROUGHPUT = [
+  { day: 'Mon', gb: 4.2 },
+  { day: 'Tue', gb: 6.8 },
+  { day: 'Wed', gb: 5.1 },
+  { day: 'Thu', gb: 8.4 },
+  { day: 'Fri', gb: 6.2 },
+  { day: 'Sat', gb: 2.8 },
+  { day: 'Sun', gb: 3.4 },
+]
+const QUEUE_TREND = [14, 12, 13, 11, 9, 10, 8, 7, 8, 6, 5, 4]
 
 type DemoItem = {
   id: string
@@ -68,6 +84,7 @@ const INITIAL_ITEMS: readonly DemoItem[] = [
 
 const PLACES: readonly DirectionPlace[] = [
   { id: 'items', label: 'Items', icon: 'layers' },
+  { id: 'overview', label: 'Overview', icon: 'stats' },
   { id: 'notices', label: 'Notices', icon: 'info' },
 ]
 
@@ -81,10 +98,17 @@ export type DreamdiverDemoProps = {
   onToggleScheme: () => void
   useDirectionFrame?: boolean
   desktop?: boolean
+  view?: ViewId
+  onViewChange?: (view: ViewId) => void
 }
 
-function DreamdiverDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desktop = true }: DreamdiverDemoProps) {
-  const [view, setView] = React.useState<ViewId>('items')
+function DreamdiverDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desktop = true, view: controlledView, onViewChange }: DreamdiverDemoProps) {
+  const [internalView, setInternalView] = React.useState<ViewId>('items')
+  const view = controlledView ?? internalView
+  const setView = React.useCallback((next: ViewId) => {
+    setInternalView(next)
+    onViewChange?.(next)
+  }, [onViewChange])
   const [items, setItems] = React.useState<readonly DemoItem[]>(INITIAL_ITEMS)
   const [stateFilter, setStateFilter] = React.useState<State | null>(null)
   const [kind, setKind] = React.useState<Kind>('all')
@@ -162,7 +186,7 @@ function DreamdiverDemoInner({ scheme, onToggleScheme, useDirectionFrame = true,
     notify(`«${title}» is in the list.`)
   }
 
-  const placeId = view === 'notices' ? 'notices' : 'items'
+  const placeId = view === 'notices' ? 'notices' : view === 'overview' ? 'overview' : 'items'
   const shellTarget = useDirectionFrame
     ? { direction: 'dreamdiver' as const }
     : { frame: directionFrame('dreamdiver') }
@@ -282,7 +306,7 @@ function DreamdiverDemoInner({ scheme, onToggleScheme, useDirectionFrame = true,
           ) : undefined
         }
         actions={
-          view === 'items' ? (
+          view === 'items' || view === 'overview' ? (
             <>
               <Button variant="outline" command="dd.checkAll">
                 <Icon name="refresh" />
@@ -319,6 +343,7 @@ function DreamdiverDemoInner({ scheme, onToggleScheme, useDirectionFrame = true,
         {view === 'items' ? (
           <Panel
             title="Items"
+            hideHeader={!desktop}
             subtitle={shown.length === 1 ? '1 result' : `${shown.length} results`}
             tools={
               <>
@@ -369,6 +394,78 @@ function DreamdiverDemoInner({ scheme, onToggleScheme, useDirectionFrame = true,
               </Column>
             )}
           </Panel>
+        ) : view === 'overview' ? (
+          <Page>
+            <Column gap="md">
+              <div className={desktop ? 'grid grid-cols-4 gap-3' : 'grid grid-cols-2 gap-2.5'}>
+                <Card pad="md" gap="xs">
+                  <Text variant="note">Indexed items</Text>
+                  <Heading size="page" level={2}>{items.length}</Heading>
+                  <Text variant="caption">13.0 GB total</Text>
+                </Card>
+                <Card pad="md" gap="xs">
+                  <Text variant="note">Running jobs</Text>
+                  <Heading size="page" level={2}>{items.filter((i) => i.state === 'running').length}</Heading>
+                  <Sparkline values={QUEUE_TREND} label="Queue" tone="accent" height={24} />
+                </Card>
+                <Card pad="md" gap="xs">
+                  <Text variant="note">Needs attention</Text>
+                  <Heading size="page" level={2}>{items.filter((i) => i.state === 'late' || i.state === 'failed').length}</Heading>
+                  <Text variant="caption">1 late · 1 failed</Text>
+                </Card>
+                <Card pad="md" gap="xs">
+                  <Text variant="note">Healthy</Text>
+                  <Heading size="page" level={2}>{items.filter((i) => i.state === 'done').length}</Heading>
+                  <Badge tone="success">Ready</Badge>
+                </Card>
+              </div>
+              <div className={desktop ? 'grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-3' : 'flex flex-col gap-3'}>
+                <Card title="Cache verified per day (GB)" end={<Badge variant="secondary">Last 7 days</Badge>}>
+                  <BarChart
+                    aria-label="Verified cache per day"
+                    data={SUITE_THROUGHPUT}
+                    xKey="day"
+                    series={[{ key: 'gb', label: 'GB' }]}
+                    height={desktop ? 210 : 150}
+                    showLegend={false}
+                  />
+                </Card>
+                <Card title="Attention queue" gap="sm">
+                  <ItemList aria-label="Attention queue" divided flush>
+                    {items.filter((i) => i.state !== 'done').slice(0, 4).map((item) => (
+                      <ItemRow
+                        key={item.id}
+                        title={item.title}
+                        description={item.size}
+                        end={<StateBadge state={item.state} />}
+                        onClick={() => { setChosenId(item.id); setView('items') }}
+                      />
+                    ))}
+                  </ItemList>
+                </Card>
+              </div>
+              <div className={desktop ? 'grid grid-cols-2 gap-3' : 'flex flex-col gap-3'}>
+                <Card title="Storage footprint" end={<Text variant="note" numeric>13.0 GB</Text>} gap="sm">
+                  <DescriptionList
+                    items={[
+                      { name: 'Spectral model pack', value: '6.80 GB' },
+                      { name: 'Aurora atlas cache', value: '2.40 GB' },
+                      { name: 'Night survey renders', value: '1.12 GB' },
+                    ]}
+                  />
+                </Card>
+                <Card title="Recent verifications" end={<Badge tone="success">All signed</Badge>} gap="sm">
+                  <DescriptionList
+                    items={[
+                      { name: 'Ephemeris index', value: 'Every day · OK' },
+                      { name: 'Archive thumbnails', value: 'Every day · OK' },
+                      { name: 'Calibration snapshots', value: 'Weekly · OK' },
+                    ]}
+                  />
+                </Card>
+              </div>
+            </Column>
+          </Page>
         ) : view === 'new' ? (
           <Panel title="New item">
             <Column gap="lg" pad="lg" width="prose">
@@ -393,7 +490,7 @@ function DreamdiverDemoInner({ scheme, onToggleScheme, useDirectionFrame = true,
             </Column>
           </Panel>
         ) : (
-          <Panel title="Notices">
+          <Panel title="Notices" hideHeader={!desktop}>
             <Column gap="lg" pad="lg" width="prose">
               <Text as="p">A notice goes by itself. An error stays until it is closed. Status badges follow the suite palette.</Text>
               <Cluster>

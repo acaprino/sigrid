@@ -1471,7 +1471,7 @@
        "fields": [
         {
          "name": "id",
-         "type": "\"neotokyo\" | \"kinetic\" | \"clean\"",
+         "type": "\"neotokyo\" | \"kinetic\" | \"dreamdiver\" | \"clean\"",
          "required": true
         },
         {
@@ -1556,7 +1556,7 @@
        "fields": [
         {
          "name": "direction",
-         "type": "\"neotokyo\" | \"kinetic\" | \"clean\"",
+         "type": "\"neotokyo\" | \"kinetic\" | \"dreamdiver\" | \"clean\"",
          "required": true
         },
         {
@@ -6032,7 +6032,7 @@
         },
         {
          "name": "level",
-         "type": "1 | 2 | 3 | 6 | 4 | 5",
+         "type": "1 | 2 | 3 | 4 | 6 | 5",
          "doc": "The level of the heading in the screen's outline (1 to 6). Absent: 1 for a page, 2 for a section, 3 for the others."
         },
         {
@@ -13679,7 +13679,7 @@
         },
         {
          "name": "direction",
-         "type": "\"neotokyo\" | \"kinetic\" | \"clean\"",
+         "type": "\"neotokyo\" | \"kinetic\" | \"dreamdiver\" | \"clean\"",
          "doc": "Curated style direction id whose recommended `FrameDef` drives the shell."
         },
         {
@@ -13848,7 +13848,7 @@
         },
         {
          "name": "direction",
-         "type": "\"neotokyo\" | \"kinetic\" | \"clean\"",
+         "type": "\"neotokyo\" | \"kinetic\" | \"dreamdiver\" | \"clean\"",
          "doc": "Curated style direction id whose recommended `FrameDef` drives the shell."
         },
         {
@@ -15179,6 +15179,11 @@
          "name": "footer",
          "type": "React.ReactNode",
          "doc": "Under the body, always in sight: the actions on what the panel holds, the primary one last."
+        },
+        {
+         "name": "hideHeader",
+         "type": "boolean",
+         "doc": "Hide the visible header row when an outer `PageHead` already titles the view (keeps `title` as the region's `aria-label`)."
         },
         {
          "name": "level",
@@ -18567,7 +18572,7 @@
         },
         {
          "name": "headingLevel",
-         "type": "1 | 2 | 3 | 6 | 4 | 5",
+         "type": "1 | 2 | 3 | 4 | 6 | 5",
          "doc": "The level of the form and confirmation headings in the page outline. Defaults to 2."
         },
         {

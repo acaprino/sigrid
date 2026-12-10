@@ -51,17 +51,19 @@ import {
   ToggleGroupItem,
 } from '../src/primitives'
 import { ChipStrip, DayStrip, ItemList, ItemRow, SettingRow, Sparkline, type DayStripItem } from '../src/components'
-import { AppShell, BottomTab, BottomTabs, PageHead } from '../src/layout'
+import { AppShell, BottomTab, BottomTabs, DirectionShell, PageHead, SidebarAccount } from '../src/layout'
 import { BarChart } from '../src/chart'
 import { CleanDemo, OFFICE_SEEDS } from './clean-demo'
 import { DreamdiverDemo, SUITE_SEEDS } from './dreamdiver-demo'
 
 type Choice = DirectionId | 'base'
 type LabMode = 'dreamdiver' | 'clean' | 'kinetic'
-type ViewMode = 'pair-phazly' | 'pair-scheme' | 'pair-base' | 'single' | 'desktop'
-type DreamdiverView = 'desktop' | 'pair-scheme' | 'pair-base' | 'mobile'
-type CleanView = 'desktop' | 'pair-scheme' | 'pair-dreamdiver' | 'mobile'
+type ViewMode = 'pair-responsive' | 'pair-phazly' | 'desktop' | 'single' | 'pair-scheme' | 'pair-base'
+type DreamdiverView = 'pair-responsive' | 'desktop' | 'mobile' | 'pair-scheme' | 'pair-base'
+type CleanView = 'pair-responsive' | 'desktop' | 'mobile' | 'pair-scheme' | 'pair-dreamdiver'
 type TabId = 'home' | 'diario' | 'stats' | 'profile'
+type CleanPlaceId = 'overview' | 'records' | 'mail' | 'settings'
+type DdViewId = 'items' | 'overview' | 'notices' | 'new'
 
 const PHAZLY_SCREEN_FOR: Record<TabId, string> = {
   home: 'ScreenHome',
@@ -134,9 +136,10 @@ type PhazlyAppProps = {
   onTabChange: (tab: TabId) => void
   onOpenQuickAdd: () => void
   quickAddOpen: boolean
+  desktop?: boolean
 }
 
-function PhazlyInDreamdiver({ tab, onTabChange, onOpenQuickAdd, quickAddOpen }: PhazlyAppProps) {
+function PhazlyInDreamdiver({ tab, onTabChange, onOpenQuickAdd, quickAddOpen, desktop = false }: PhazlyAppProps) {
   const [selectedDay, setSelectedDay] = React.useState('thu')
   const [period, setPeriod] = React.useState<'day' | 'week' | 'month' | 'year'>('week')
   const [profileSection, setProfileSection] = React.useState('essentials')
@@ -184,398 +187,460 @@ function PhazlyInDreamdiver({ tab, onTabChange, onOpenQuickAdd, quickAddOpen }: 
       />
     ) : undefined
 
-  return (
-    <AppShell
-      contentLabel="Contenuto principale"
-      titleBar={head}
-      bottomBar={
-        <BottomTabs
-          aria-label="Navigazione principale"
-          value={tab}
-          onValueChange={(next) => onTabChange(next as TabId)}
-          action={{
-            label: 'Aggiungi alimento o pasto',
-            expanded: quickAddOpen,
-            onClick: onOpenQuickAdd,
-          }}
-        >
-          <BottomTab value="home" icon={<Icon name="home" />}>
-            Home
-          </BottomTab>
-          <BottomTab value="diario" icon={<Icon name="notebook" />}>
-            Diario
-          </BottomTab>
-          <BottomTab value="stats" icon={<Icon name="stats" />}>
-            Stats
-          </BottomTab>
-          <BottomTab value="profile" icon={<Icon name="account" />}>
-            Profilo
-          </BottomTab>
-        </BottomTabs>
-      }
-    >
+  const homePrimary = (
+    <Column gap="lg">
+      {desktop ? (
+        <Split>
+          <Column gap="xs">
+            <Heading size="page" level={1}>Buon pomeriggio, Marco</Heading>
+            <Text variant="note">Giovedì 10 dicembre · È ora di pranzo</Text>
+          </Column>
+          <Button variant="ghost" size="icon" aria-label="Personalizza la home">
+            <Icon name="sliders" />
+          </Button>
+        </Split>
+      ) : null}
+      {/* Hero raised white 20px card: thin ring with tip dot + 4 macro columns + smart tip */}
+      <Card gap="lg">
+        <Column align="center" gap="lg">
+          <ProgressRing
+            size="lg"
+            value={day.consumed}
+            max={day.target}
+            aria-label={`${day.consumed} di ${day.target} calorie`}
+            caption="kcal rimaste"
+          >
+            {fmtInt(remaining)}
+          </ProgressRing>
+
+          <div className="grid w-full grid-cols-4 gap-2 text-center">
+            {[
+              { label: 'Proteine', value: 51, target: 148, color: 'coral' },
+              { label: 'Carbo', value: 81, target: 241, color: 'amber' },
+              { label: 'Grassi', value: 26, target: 73, color: 'blue' },
+              { label: 'Fibre', value: 8, target: 32, color: 'teal' },
+            ].map((m) => (
+              <Column key={m.label} align="center" gap="xs">
+                <Text numeric variant="strong">
+                  {m.value}
+                  <Text variant="muted">/{m.target}</Text>
+                </Text>
+                <Text variant="caption" truncate>
+                  {m.label}
+                </Text>
+                <Progress size="sm" value={m.value} max={m.target} color={m.color} aria-label={m.label} />
+              </Column>
+            ))}
+          </div>
+
+          <Text variant="note">
+            Ottimo ritmo: la cena chiude la giornata con le proteine che mancano.
+          </Text>
+        </Column>
+      </Card>
+
+      {/* Percorso / giorno di riposo: flat section matching Phazly Home */}
+      <Column gap="md">
+        <Split>
+          <Column gap="xs">
+            <Heading size="card" level={2}>Giorno di riposo</Heading>
+            <Text variant="note">Definizione · sett. 5 di 12</Text>
+          </Column>
+          <Button variant="ghost" size="sm" onClick={() => onTabChange('stats')}>
+            <Icon name="trend" />
+            Andamento
+          </Button>
+        </Split>
+
+        <Cluster gap="sm">
+          <Button variant="outline" size="sm" shape="pill">Mi alleno oggi</Button>
+          <Button variant="outline" size="sm" shape="pill">Anticipa una sessione</Button>
+        </Cluster>
+
+        <div className="grid grid-cols-2 gap-2.5">
+          <Button variant="outline" onClick={() => onTabChange('diario')}>
+            <Icon name="clipboardList" />
+            Apri il piano
+          </Button>
+          <Button variant="outline">
+            <Icon name="cart" />
+            Spesa
+          </Button>
+        </div>
+      </Column>
+    </Column>
+  )
+
+  const homeRail = (
+    <Column gap="lg">
+      {/* Piano alimentare: raised 20px card */}
+      <Card title="Piano alimentare" end="2 di 4 registrati" gap="sm">
+        <ItemList aria-label="Pasti di oggi" divided flush>
+          <ItemRow
+            title="Colazione"
+            description="Yogurt greco, avena e mirtilli"
+            leading={<Text variant="note" numeric>08:00</Text>}
+            meta="476 kcal"
+            done
+            onClick={() => {}}
+          />
+          <ItemRow
+            title="Pranzo"
+            description="Pasta integrale con pollo e zucchine"
+            leading={<Text variant="note" numeric>13:00</Text>}
+            meta="667 kcal"
+            current
+            onClick={() => {}}
+          />
+          <ItemRow
+            title="Spuntino"
+            description="Mandorle tostate e mela"
+            leading={<Text variant="note" numeric>16:30</Text>}
+            meta="280 kcal"
+            done
+            onClick={() => {}}
+          />
+          <ItemRow
+            title="Cena"
+            description="Calamari alla piastra con patate"
+            leading={<Text variant="note" numeric>20:00</Text>}
+            meta="786 kcal"
+            onClick={() => {}}
+          />
+        </ItemList>
+      </Card>
+
+      {/* Integratori: raised 20px card with round graphite checks */}
+      <Card
+        title="Integratori"
+        end={`${Object.values(supps).filter(Boolean).length} di 3`}
+        gap="sm"
+      >
+        <ItemList aria-label="Integratori di oggi" divided flush>
+          <ItemRow
+            title="Creatina monoidrato"
+            description="Dopo colazione"
+            meta="5 g"
+            done={supps.creatina}
+            control={
+              <Checkbox
+                checked={supps.creatina}
+                onCheckedChange={(v) => setSupps((s) => ({ ...s, creatina: v === true }))}
+                aria-label="Creatina monoidrato"
+              />
+            }
+            onClick={() => setSupps((s) => ({ ...s, creatina: !s.creatina }))}
+          />
+          <ItemRow
+            title="Vitamina D3"
+            description="Al pasto principale"
+            meta="2000 UI"
+            done={supps.vitd}
+            control={
+              <Checkbox
+                checked={supps.vitd}
+                onCheckedChange={(v) => setSupps((s) => ({ ...s, vitd: v === true }))}
+                aria-label="Vitamina D3"
+              />
+            }
+            onClick={() => setSupps((s) => ({ ...s, vitd: !s.vitd }))}
+          />
+          <ItemRow
+            title="Magnesio bisglicinato"
+            description="Prima di dormire"
+            meta="300 mg"
+            done={supps.magnesio}
+            control={
+              <Checkbox
+                checked={supps.magnesio}
+                onCheckedChange={(v) => setSupps((s) => ({ ...s, magnesio: v === true }))}
+                aria-label="Magnesio bisglicinato"
+              />
+            }
+            onClick={() => setSupps((s) => ({ ...s, magnesio: !s.magnesio }))}
+          />
+        </ItemList>
+      </Card>
+    </Column>
+  )
+
+  const body = (
+    <>
       {tab === 'home' ? (
         <Page>
-          {/* Hero raised white 20px card: thin ring with tip dot + 4 macro columns + smart tip */}
-          <Card gap="lg">
-            <Column align="center" gap="lg">
-              <ProgressRing
-                size="lg"
-                value={day.consumed}
-                max={day.target}
-                aria-label={`${day.consumed} di ${day.target} calorie`}
-                caption="kcal rimaste"
-              >
-                {fmtInt(remaining)}
-              </ProgressRing>
-
-              <div className="grid w-full grid-cols-4 gap-2 text-center">
-                {[
-                  { label: 'Proteine', value: 51, target: 148, color: 'coral' },
-                  { label: 'Carbo', value: 81, target: 241, color: 'amber' },
-                  { label: 'Grassi', value: 26, target: 73, color: 'blue' },
-                  { label: 'Fibre', value: 8, target: 32, color: 'teal' },
-                ].map((m) => (
-                  <Column key={m.label} align="center" gap="xs">
-                    <Text numeric variant="strong">
-                      {m.value}
-                      <Text variant="muted">/{m.target}</Text>
-                    </Text>
-                    <Text variant="caption" truncate>
-                      {m.label}
-                    </Text>
-                    <Progress size="sm" value={m.value} max={m.target} color={m.color} aria-label={m.label} />
-                  </Column>
-                ))}
-              </div>
-
-              <Text variant="note">
-                Ottimo ritmo: la cena chiude la giornata con le proteine che mancano.
-              </Text>
-            </Column>
-          </Card>
-
-          {/* Percorso / giorno di riposo: flat section matching Phazly Home */}
-          <Column gap="md">
-            <Split>
-              <Column gap="xs">
-                <Heading size="card" level={2}>Giorno di riposo</Heading>
-                <Text variant="note">Definizione · sett. 5 di 12</Text>
-              </Column>
-              <Button variant="ghost" size="sm" onClick={() => onTabChange('stats')}>
-                <Icon name="trend" />
-                Andamento
-              </Button>
-            </Split>
-
-            <Cluster gap="sm">
-              <Button variant="outline" size="sm" shape="pill">Mi alleno oggi</Button>
-              <Button variant="outline" size="sm" shape="pill">Anticipa una sessione</Button>
-            </Cluster>
-
-            <div className="grid grid-cols-2 gap-2.5">
-              <Button variant="outline" onClick={() => onTabChange('diario')}>
-                <Icon name="clipboardList" />
-                Apri il piano
-              </Button>
-              <Button variant="outline">
-                <Icon name="cart" />
-                Spesa
-              </Button>
+          {desktop ? (
+            <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-6">
+              {homePrimary}
+              {homeRail}
             </div>
-          </Column>
-
-          {/* Piano alimentare: raised 20px card */}
-          <Card title="Piano alimentare" end="2 di 4 registrati" gap="sm">
-            <ItemList aria-label="Pasti di oggi" divided flush>
-              <ItemRow
-                title="Colazione"
-                description="Yogurt greco, avena e mirtilli"
-                leading={<Text variant="note" numeric>08:00</Text>}
-                meta="476 kcal"
-                done
-                onClick={() => {}}
-              />
-              <ItemRow
-                title="Pranzo"
-                description="Pasta integrale con pollo e zucchine"
-                leading={<Text variant="note" numeric>13:00</Text>}
-                meta="667 kcal"
-                current
-                onClick={() => {}}
-              />
-              <ItemRow
-                title="Spuntino"
-                description="Mandorle tostate e mela"
-                leading={<Text variant="note" numeric>16:30</Text>}
-                meta="280 kcal"
-                done
-                onClick={() => {}}
-              />
-              <ItemRow
-                title="Cena"
-                description="Calamari alla piastra con patate"
-                leading={<Text variant="note" numeric>20:00</Text>}
-                meta="786 kcal"
-                onClick={() => {}}
-              />
-            </ItemList>
-          </Card>
-
-          {/* Integratori: raised 20px card with round graphite checks */}
-          <Card
-            title="Integratori"
-            end={`${Object.values(supps).filter(Boolean).length} di 3`}
-            gap="sm"
-          >
-            <ItemList aria-label="Integratori di oggi" divided flush>
-              <ItemRow
-                title="Creatina monoidrato"
-                description="Dopo colazione"
-                meta="5 g"
-                done={supps.creatina}
-                control={
-                  <Checkbox
-                    checked={supps.creatina}
-                    onCheckedChange={(v) => setSupps((s) => ({ ...s, creatina: v === true }))}
-                    aria-label="Creatina monoidrato"
-                  />
-                }
-                onClick={() => setSupps((s) => ({ ...s, creatina: !s.creatina }))}
-              />
-              <ItemRow
-                title="Vitamina D3"
-                description="Al pasto principale"
-                meta="2000 UI"
-                done={supps.vitd}
-                control={
-                  <Checkbox
-                    checked={supps.vitd}
-                    onCheckedChange={(v) => setSupps((s) => ({ ...s, vitd: v === true }))}
-                    aria-label="Vitamina D3"
-                  />
-                }
-                onClick={() => setSupps((s) => ({ ...s, vitd: !s.vitd }))}
-              />
-              <ItemRow
-                title="Magnesio bisglicinato"
-                description="Prima di dormire"
-                meta="300 mg"
-                done={supps.magnesio}
-                control={
-                  <Checkbox
-                    checked={supps.magnesio}
-                    onCheckedChange={(v) => setSupps((s) => ({ ...s, magnesio: v === true }))}
-                    aria-label="Magnesio bisglicinato"
-                  />
-                }
-                onClick={() => setSupps((s) => ({ ...s, magnesio: !s.magnesio }))}
-              />
-            </ItemList>
-          </Card>
+          ) : (
+            <>
+              {homePrimary}
+              {homeRail}
+            </>
+          )}
         </Page>
       ) : null}
 
       {tab === 'diario' ? (
         <Page>
-          {/* Compact day summary: 98px ring + 2x2 value-over-label macros with 3px square bars */}
-          <Cluster wrap={false} gap="lg" align="center">
-            <ProgressRing
-              size="md"
-              value={day.consumed}
-              max={day.target}
-              aria-label={`${day.consumed} di ${day.target} kcal`}
-              caption={`di ${fmtInt(day.target)}`}
-            >
-              {fmtInt(day.consumed)}
-            </ProgressRing>
-            <Cell grow>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-3">
-                {[
-                  { label: 'Proteine', value: day.p, target: 148, color: 'coral' },
-                  { label: 'Carbo', value: day.c, target: 241, color: 'amber' },
-                  { label: 'Grassi', value: day.f, target: 73, color: 'blue' },
-                  { label: 'Fibre', value: day.fi, target: 32, color: 'teal' },
-                ].map((m) => (
-                  <Column key={m.label} gap="xs">
-                    <Text numeric variant="strong">
-                      {m.value}
-                      <Text variant="muted">/{m.target}</Text>
-                    </Text>
-                    <Text variant="caption">{m.label}</Text>
-                    <Progress size="sm" value={m.value} max={m.target} color={m.color} aria-label={m.label} />
-                  </Column>
-                ))}
-              </div>
-            </Cell>
-          </Cluster>
+          <div className={desktop ? 'grid grid-cols-[320px_minmax(0,1fr)] items-start gap-8' : 'flex flex-col gap-4'}>
+            <Column gap="lg">
+              {desktop ? (
+                <>
+                  <Split>
+                    <Column gap="xs">
+                      <Heading size="page" level={1}>Diario</Heading>
+                      <Text variant="note">Dicembre 2026</Text>
+                    </Column>
+                    <Button variant="outline" size="sm" shape="pill">Piano</Button>
+                  </Split>
+                  <DayStrip aria-label="Giorni della settimana" items={WEEK_DAYS} value={selectedDay} onValueChange={setSelectedDay} />
+                </>
+              ) : null}
+              {/* Compact day summary: 98px ring + 2x2 value-over-label macros with 3px square bars */}
+              <Cluster wrap={false} gap="lg" align="center">
+                <ProgressRing
+                  size="md"
+                  value={day.consumed}
+                  max={day.target}
+                  aria-label={`${day.consumed} di ${day.target} kcal`}
+                  caption={`di ${fmtInt(day.target)}`}
+                >
+                  {fmtInt(day.consumed)}
+                </ProgressRing>
+                <Cell grow>
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+                    {[
+                      { label: 'Proteine', value: day.p, target: 148, color: 'coral' },
+                      { label: 'Carbo', value: day.c, target: 241, color: 'amber' },
+                      { label: 'Grassi', value: day.f, target: 73, color: 'blue' },
+                      { label: 'Fibre', value: day.fi, target: 32, color: 'teal' },
+                    ].map((m) => (
+                      <Column key={m.label} gap="xs">
+                        <Text numeric variant="strong">
+                          {m.value}
+                          <Text variant="muted">/{m.target}</Text>
+                        </Text>
+                        <Text variant="caption">{m.label}</Text>
+                        <Progress size="sm" value={m.value} max={m.target} color={m.color} aria-label={m.label} />
+                      </Column>
+                    ))}
+                  </div>
+                </Cell>
+              </Cluster>
+            </Column>
 
-          {/* Flat hairline meal sections (Card variant="section") matching CalmMealLog */}
-          <Card variant="section" gap="xs">
-            <ItemList aria-label="Pasti del diario" divided flush>
-              <ItemRow
-                title="Colazione"
-                description="08:00 · 1 alimento"
-                meta={{ value: '476', total: '/ 476 kcal' }}
-                actions={
-                  <Button variant="outline" size="icon" aria-label="Aggiungi a colazione" onClick={onOpenQuickAdd}>
-                    <Icon name="plus" />
-                  </Button>
-                }
-                onClick={() => {}}
-              />
-              <ItemRow
-                title="Pranzo"
-                description="Adesso · 13:00 · Dal piano: Pasta..."
-                current
-                meta={{ value: '0', total: '/ 667 kcal', empty: true }}
-                actions={
-                  <>
-                    <Button variant="default" size="icon" aria-label="Ho seguito il piano per pranzo">
-                      <Icon name="check" />
-                    </Button>
-                    <Button variant="outline" size="icon" aria-label="Aggiungi a pranzo" onClick={onOpenQuickAdd}>
-                      <Icon name="plus" />
-                    </Button>
-                  </>
-                }
-                onClick={() => {}}
-              />
-              <ItemRow
-                title="Spuntino"
-                description="16:30 · 1 alimento"
-                meta={{ value: '280', total: '/ 280 kcal' }}
-                actions={
-                  <Button variant="outline" size="icon" aria-label="Aggiungi a spuntino" onClick={onOpenQuickAdd}>
-                    <Icon name="plus" />
-                  </Button>
-                }
-                onClick={() => {}}
-              />
-              <ItemRow
-                title="Cena"
-                description="20:00 · Dal piano: Calamari..."
-                meta={{ value: '0', total: '/ 786 kcal', empty: true }}
-                actions={
-                  <>
-                    <Button variant="outline" size="icon" aria-label="Ho seguito il piano per cena">
-                      <Icon name="check" />
-                    </Button>
-                    <Button variant="outline" size="icon" aria-label="Aggiungi a cena" onClick={onOpenQuickAdd}>
-                      <Icon name="plus" />
-                    </Button>
-                  </>
-                }
-                onClick={() => {}}
-              />
-            </ItemList>
-          </Card>
+            <Column gap="md">
+              {/* Flat hairline meal sections (Card variant="section") matching CalmMealLog */}
+              <Card variant="section" gap="xs">
+                <ItemList aria-label="Pasti del diario" divided flush>
+                  <ItemRow
+                    title="Colazione"
+                    description="08:00 · 1 alimento"
+                    meta={{ value: '476', total: '/ 476 kcal' }}
+                    actions={
+                      <Button variant="outline" size="icon" aria-label="Aggiungi a colazione" onClick={onOpenQuickAdd}>
+                        <Icon name="plus" />
+                      </Button>
+                    }
+                    onClick={() => {}}
+                  />
+                  <ItemRow
+                    title="Pranzo"
+                    description="Adesso · 13:00 · Dal piano: Pasta..."
+                    current
+                    meta={{ value: '0', total: '/ 667 kcal', empty: true }}
+                    actions={
+                      <>
+                        <Button variant="outline" size="icon" aria-label="Ho seguito il piano per pranzo">
+                          <Icon name="check" />
+                        </Button>
+                        <Button variant="outline" size="icon" aria-label="Aggiungi a pranzo" onClick={onOpenQuickAdd}>
+                          <Icon name="plus" />
+                        </Button>
+                      </>
+                    }
+                    onClick={() => {}}
+                  />
+                  <ItemRow
+                    title="Spuntino"
+                    description="16:30 · 1 alimento"
+                    meta={{ value: '280', total: '/ 280 kcal' }}
+                    actions={
+                      <Button variant="outline" size="icon" aria-label="Aggiungi a spuntino" onClick={onOpenQuickAdd}>
+                        <Icon name="plus" />
+                      </Button>
+                    }
+                    onClick={() => {}}
+                  />
+                  <ItemRow
+                    title="Cena"
+                    description="20:00 · Dal piano: Calamari..."
+                    meta={{ value: '0', total: '/ 786 kcal', empty: true }}
+                    actions={
+                      <>
+                        <Button variant="outline" size="icon" aria-label="Ho seguito il piano per cena">
+                          <Icon name="check" />
+                        </Button>
+                        <Button variant="outline" size="icon" aria-label="Aggiungi a cena" onClick={onOpenQuickAdd}>
+                          <Icon name="plus" />
+                        </Button>
+                      </>
+                    }
+                    onClick={() => {}}
+                  />
+                </ItemList>
+              </Card>
 
-          <Column gap="sm">
-            <Text variant="caption">Dai tuoi recenti</Text>
-            <ChipStrip
-              aria-label="Alimenti recenti"
-              items={[
-                { value: 'yogurt', label: 'Yogurt greco con mango e mandorle', pressed: false },
-                { value: 'uova', label: 'Uova con pane di segale', pressed: false },
-                { value: 'pollo', label: 'Pollo alla piastra', pressed: false },
-              ]}
-              onToggle={() => onOpenQuickAdd()}
-            />
-          </Column>
+              <Column gap="sm">
+                <Text variant="caption">Dai tuoi recenti</Text>
+                <ChipStrip
+                  aria-label="Alimenti recenti"
+                  items={[
+                    { value: 'yogurt', label: 'Yogurt greco con mango e mandorle', pressed: false },
+                    { value: 'uova', label: 'Uova con pane di segale', pressed: false },
+                    { value: 'pollo', label: 'Pollo alla piastra', pressed: false },
+                  ]}
+                  onToggle={() => onOpenQuickAdd()}
+                />
+              </Column>
+            </Column>
+          </div>
         </Page>
       ) : null}
 
       {tab === 'stats' ? (
         <Page>
-          {/* BodyProgressOverview: flat metrics + accent sparkline + outline action buttons */}
-          <Section title="Progressi del tuo percorso" end={<Text variant="note">Dall&apos;inizio della fase</Text>} gap="md">
-            <div className="grid grid-cols-3 gap-3">
-              <Column gap="xs">
-                <Text variant="caption">Peso</Text>
-                <Heading size="page" level={3}>80,6 <Text variant="note">kg</Text></Heading>
-              </Column>
-              <Column gap="xs">
-                <Text variant="caption">Massa grassa</Text>
-                <Heading size="page" level={3}>14,9 <Text variant="note">%</Text></Heading>
-              </Column>
-              <Column gap="xs">
-                <Text variant="caption">Variazione peso</Text>
-                <Heading size="page" level={3}>-2,1 <Text variant="note">kg</Text></Heading>
-              </Column>
-            </div>
-
-            <Sparkline values={WEIGHT_SERIES} label="Andamento peso" tone="accent" area highlightLast height={64} />
-
+          {desktop ? (
             <Split>
-              <Text variant="caption">nov · 82,7 kg</Text>
-              <Text variant="strong">dic · 80,6 kg</Text>
+              <Heading size="page" level={1}>Statistiche</Heading>
+              <ToggleGroup aria-label="Periodo" value={period} onValueChange={setPeriod}>
+                <ToggleGroupItem value="day">Giorno</ToggleGroupItem>
+                <ToggleGroupItem value="week">Sett.</ToggleGroupItem>
+                <ToggleGroupItem value="month">Mese</ToggleGroupItem>
+                <ToggleGroupItem value="year">Anno</ToggleGroupItem>
+              </ToggleGroup>
             </Split>
+          ) : null}
 
-            <Cluster gap="sm">
-              <Button variant="outline" size="sm" shape="pill">Registra progressi</Button>
-              <Button variant="outline" size="sm" shape="pill">Rivedi obiettivo</Button>
-            </Cluster>
-          </Section>
+          <div className={desktop ? 'grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] items-start gap-6' : 'flex flex-col gap-4'}>
+            <Column gap="md">
+              {/* BodyProgressOverview: flat metrics + accent sparkline + outline action buttons */}
+              <Section title="Progressi del tuo percorso" end={<Text variant="note">Dall&apos;inizio della fase</Text>} gap="md">
+                <div className="grid grid-cols-3 gap-3">
+                  <Column gap="xs">
+                    <Text variant="caption">Peso</Text>
+                    <Heading size="page" level={3}>80,6 <Text variant="note">kg</Text></Heading>
+                  </Column>
+                  <Column gap="xs">
+                    <Text variant="caption">Massa grassa</Text>
+                    <Heading size="page" level={3}>14,9 <Text variant="note">%</Text></Heading>
+                  </Column>
+                  <Column gap="xs">
+                    <Text variant="caption">Variazione peso</Text>
+                    <Heading size="page" level={3}>-2,1 <Text variant="note">kg</Text></Heading>
+                  </Column>
+                </div>
 
-          {/* Week navigator & KPI strip */}
-          <Separator />
-          <Split>
-            <Button variant="ghost" size="icon-sm" aria-label="Settimana precedente">
-              <Icon name="back" />
-            </Button>
-            <Text variant="note">7–13 dicembre</Text>
-            <Button variant="ghost" size="icon-sm" aria-label="Settimana successiva">
-              <Icon name="chevron" />
-            </Button>
-          </Split>
+                <Sparkline values={WEIGHT_SERIES} label="Andamento peso" tone="accent" area highlightLast height={64} />
 
-          <Separator />
-          <div className="grid grid-cols-3 divide-x divide-line py-1.5 text-center">
-            <Column align="center" gap="xs">
-              <Heading size="page" level={2}>28</Heading>
-              <Text variant="caption">Giorni streak</Text>
+                <Split>
+                  <Text variant="caption">nov · 82,7 kg</Text>
+                  <Text variant="strong">dic · 80,6 kg</Text>
+                </Split>
+
+                <Cluster gap="sm">
+                  <Button variant="outline" size="sm" shape="pill">Registra progressi</Button>
+                  <Button variant="outline" size="sm" shape="pill">Rivedi obiettivo</Button>
+                </Cluster>
+              </Section>
+
+              {/* Week navigator & KPI strip (inline on mobile; KPI card moves into right Bento column on desktop) */}
+              <Separator />
+              <Split>
+                <Button variant="ghost" size="icon-sm" aria-label="Settimana precedente">
+                  <Icon name="back" />
+                </Button>
+                <Text variant="note">7–13 dicembre</Text>
+                <Button variant="ghost" size="icon-sm" aria-label="Settimana successiva">
+                  <Icon name="chevron" />
+                </Button>
+              </Split>
+
+              {!desktop ? (
+                <>
+                  <Separator />
+                  <div className="grid grid-cols-3 divide-x divide-line py-1.5 text-center">
+                    <Column align="center" gap="xs">
+                      <Heading size="page" level={2}>28</Heading>
+                      <Text variant="caption">Giorni streak</Text>
+                    </Column>
+                    <Column align="center" gap="xs">
+                      <Heading size="page" level={2}>1.840</Heading>
+                      <Text variant="caption">Media kcal</Text>
+                    </Column>
+                    <Column align="center" gap="xs">
+                      <Heading size="page" level={2}>50%</Heading>
+                      <Text variant="caption">Aderenza</Text>
+                    </Column>
+                  </div>
+                  <Separator />
+                </>
+              ) : null}
+
+              {/* Solid flat square-top BarChart */}
+              <Section title="Calorie giornaliere" end={<Text variant="note">Target 2.209 kcal</Text>} gap="sm">
+                <BarChart
+                  aria-label="Calorie giornaliere della settimana"
+                  data={WEEKLY_KCAL}
+                  xKey="day"
+                  series={[{ key: 'kcal', label: 'Calorie' }]}
+                  referenceLines={[{ value: 2209, label: '' }]}
+                  height={165}
+                  showLegend={false}
+                />
+              </Section>
             </Column>
-            <Column align="center" gap="xs">
-              <Heading size="page" level={2}>1.840</Heading>
-              <Text variant="caption">Media kcal</Text>
-            </Column>
-            <Column align="center" gap="xs">
-              <Heading size="page" level={2}>50%</Heading>
-              <Text variant="caption">Aderenza</Text>
+
+            <Column gap="lg">
+              {desktop ? (
+                <Card title="Riepilogo settimana" end="7–13 dic" gap="md">
+                  <div className="grid grid-cols-3 divide-x divide-line py-1 text-center">
+                    <Column align="center" gap="xs">
+                      <Heading size="page" level={2}>28</Heading>
+                      <Text variant="caption">Giorni streak</Text>
+                    </Column>
+                    <Column align="center" gap="xs">
+                      <Heading size="page" level={2}>1.840</Heading>
+                      <Text variant="caption">Media kcal</Text>
+                    </Column>
+                    <Column align="center" gap="xs">
+                      <Heading size="page" level={2}>50%</Heading>
+                      <Text variant="caption">Aderenza</Text>
+                    </Column>
+                  </div>
+                </Card>
+              ) : null}
+
+              <Card variant={desktop ? 'raised' : 'section'} title="Aderenza macro" end="Media settimana" gap="md">
+                {[
+                  { name: 'Proteine', pct: 95, detail: '142 / 148 g', color: 'coral' },
+                  { name: 'Carboidrati', pct: 88, detail: '212 / 241 g', color: 'amber' },
+                  { name: 'Grassi', pct: 94, detail: '68 / 73 g', color: 'blue' },
+                  { name: 'Fibre', pct: 86, detail: '27 / 32 g', color: 'teal' },
+                ].map((row) => (
+                  <Column key={row.name} gap="xs">
+                    <Split gap="xs">
+                      <Text variant="strong">{row.name}</Text>
+                      <Text variant="note" numeric>{row.detail}</Text>
+                    </Split>
+                    <Progress size="sm" value={row.pct} max={100} color={row.color} aria-label={row.name} />
+                  </Column>
+                ))}
+              </Card>
             </Column>
           </div>
-          <Separator />
-
-          {/* Solid flat square-top BarChart */}
-          <Section title="Calorie giornaliere" end={<Text variant="note">Target 2.209 kcal</Text>} gap="sm">
-            <BarChart
-              aria-label="Calorie giornaliere della settimana"
-              data={WEEKLY_KCAL}
-              xKey="day"
-              series={[{ key: 'kcal', label: 'Calorie' }]}
-              referenceLines={[{ value: 2209, label: '' }]}
-              height={165}
-              showLegend={false}
-            />
-          </Section>
-
-          <Card variant="section" title="Aderenza macro" end="Media settimana" gap="md">
-            {[
-              { name: 'Proteine', pct: 95, detail: '142 / 148 g', color: 'coral' },
-              { name: 'Carboidrati', pct: 88, detail: '212 / 241 g', color: 'amber' },
-              { name: 'Grassi', pct: 94, detail: '68 / 73 g', color: 'blue' },
-              { name: 'Fibre', pct: 86, detail: '27 / 32 g', color: 'teal' },
-            ].map((row) => (
-              <Column key={row.name} gap="xs">
-                <Split gap="xs">
-                  <Text variant="strong">{row.name}</Text>
-                  <Text variant="note" numeric>{row.detail}</Text>
-                </Split>
-                <Progress size="sm" value={row.pct} max={100} color={row.color} aria-label={row.name} />
-              </Column>
-            ))}
-          </Card>
         </Page>
       ) : null}
 
@@ -607,82 +672,146 @@ function PhazlyInDreamdiver({ tab, onTabChange, onOpenQuickAdd, quickAddOpen }: 
           />
           <Separator />
 
-          {profileSection === 'essentials' ? (
-            <>
-              <Column gap="sm">
-                <Split>
-                  <Column gap="xs">
-                    <Text variant="note">Peso</Text>
-                    <Heading size="page" level={2}>80,6 <Text variant="note">kg</Text></Heading>
-                  </Column>
-                  <Column align="end" gap="xs">
-                    <Text variant="strong">-2,1 kg <Text variant="note">in 4 sett</Text></Text>
-                    <Text variant="note">grasso 14,9 %</Text>
-                  </Column>
-                </Split>
-                <Sparkline values={WEIGHT_SERIES} label="Peso ultime 4 settimane" tone="accent" highlightLast height={52} />
-                <Split>
-                  <Text variant="caption">4 sett fa</Text>
-                  <Text variant="caption">oggi</Text>
-                </Split>
-                <SettingRow label="Composizione corporea" onClick={() => {}} />
-              </Column>
+          <div className={desktop ? 'grid grid-cols-2 items-start gap-8' : 'flex flex-col gap-4'}>
+            {profileSection === 'essentials' ? (
+              <Column gap="lg">
+                <Column gap="sm">
+                  <Split>
+                    <Column gap="xs">
+                      <Text variant="note">Peso</Text>
+                      <Heading size="page" level={2}>80,6 <Text variant="note">kg</Text></Heading>
+                    </Column>
+                    <Column align="end" gap="xs">
+                      <Text variant="strong">-2,1 kg <Text variant="note">in 4 sett</Text></Text>
+                      <Text variant="note">grasso 14,9 %</Text>
+                    </Column>
+                  </Split>
+                  <Sparkline values={WEIGHT_SERIES} label="Peso ultime 4 settimane" tone="accent" highlightLast height={52} />
+                  <Split>
+                    <Text variant="caption">4 sett fa</Text>
+                    <Text variant="caption">oggi</Text>
+                  </Split>
+                  <SettingRow label="Composizione corporea" onClick={() => {}} />
+                </Column>
 
-              <Column gap="sm">
-                <Split>
-                  <Column gap="xs">
-                    <Text variant="note">Fase</Text>
-                    <Heading size="page" level={2}>Definizione</Heading>
-                  </Column>
-                  <Text variant="note">settimana 5 di 12</Text>
-                </Split>
-                <ToggleGroup aria-label="Fase" value={phase} onValueChange={setPhase} fill>
-                  <ToggleGroupItem value="definizione">Definizione</ToggleGroupItem>
-                  <ToggleGroupItem value="mantenimento">Mantenimento</ToggleGroupItem>
-                  <ToggleGroupItem value="massa">Massa</ToggleGroupItem>
-                </ToggleGroup>
+                <Column gap="sm">
+                  <Split>
+                    <Column gap="xs">
+                      <Text variant="note">Fase</Text>
+                      <Heading size="page" level={2}>Definizione</Heading>
+                    </Column>
+                    <Text variant="note">settimana 5 di 12</Text>
+                  </Split>
+                  <ToggleGroup aria-label="Fase" value={phase} onValueChange={setPhase} fill>
+                    <ToggleGroupItem value="definizione">Definizione</ToggleGroupItem>
+                    <ToggleGroupItem value="mantenimento">Mantenimento</ToggleGroupItem>
+                    <ToggleGroupItem value="massa">Massa</ToggleGroupItem>
+                  </ToggleGroup>
+                </Column>
               </Column>
-            </>
-          ) : null}
+            ) : null}
 
-          <Column gap="sm">
-            <Heading size="label" level={2}>Preferenze giornaliere</Heading>
-            <SettingRow
-              label="Promemoria pasti"
-              description="Avvisa 15 minuti prima di ogni pasto"
-              control={
-                <Switch
-                  checked={prefs.reminders}
-                  onCheckedChange={(v) => setPrefs((p) => ({ ...p, reminders: v }))}
-                  aria-label="Promemoria pasti"
-                />
-              }
-            />
-            <SettingRow
-              label="Bilanciamento settimanale"
-              description="Ridistribuisce lo scarto sui giorni restanti"
-              control={
-                <Switch
-                  checked={prefs.rebalance}
-                  onCheckedChange={(v) => setPrefs((p) => ({ ...p, rebalance: v }))}
-                  aria-label="Bilanciamento settimanale"
-                />
-              }
-            />
-            <SettingRow
-              label="Suggerimenti smart in Home"
-              description="Una nota breve sotto le macro"
-              control={
-                <Switch
-                  checked={prefs.smartTips}
-                  onCheckedChange={(v) => setPrefs((p) => ({ ...p, smartTips: v }))}
-                  aria-label="Suggerimenti smart in Home"
-                />
-              }
-            />
-          </Column>
+            <Column gap="sm">
+              <Heading size="label" level={2}>Preferenze giornaliere</Heading>
+              <SettingRow
+                label="Promemoria pasti"
+                description="Avvisa 15 minuti prima di ogni pasto"
+                control={
+                  <Switch
+                    checked={prefs.reminders}
+                    onCheckedChange={(v) => setPrefs((p) => ({ ...p, reminders: v }))}
+                    aria-label="Promemoria pasti"
+                  />
+                }
+              />
+              <SettingRow
+                label="Bilanciamento settimanale"
+                description="Ridistribuisce lo scarto sui giorni restanti"
+                control={
+                  <Switch
+                    checked={prefs.rebalance}
+                    onCheckedChange={(v) => setPrefs((p) => ({ ...p, rebalance: v }))}
+                    aria-label="Bilanciamento settimanale"
+                  />
+                }
+              />
+              <SettingRow
+                label="Suggerimenti smart in Home"
+                description="Una nota breve sotto le macro"
+                control={
+                  <Switch
+                    checked={prefs.smartTips}
+                    onCheckedChange={(v) => setPrefs((p) => ({ ...p, smartTips: v }))}
+                    aria-label="Suggerimenti smart in Home"
+                  />
+                }
+              />
+            </Column>
+          </div>
         </Page>
       ) : null}
+    </>
+  )
+
+  if (desktop) {
+    return (
+      <DirectionShell
+        direction="kinetic"
+        brand="Phazly"
+        places={[
+          { id: 'home', label: 'Home', icon: 'home' },
+          { id: 'diario', label: 'Diario', icon: 'notebook' },
+          { id: 'stats', label: 'Stats', icon: 'stats' },
+          { id: 'profile', label: 'Profilo', icon: 'account' },
+        ]}
+        place={tab}
+        onPlaceChange={(next) => onTabChange(next as TabId)}
+        sidebarExtra={
+          <div className="px-2 pt-3">
+            <Button onClick={onOpenQuickAdd} className="w-full">
+              <Icon name="plus" />
+              Aggiungi
+            </Button>
+          </div>
+        }
+        sidebarFooter={<SidebarAccount name="Marco" description="Definizione · sett. 5" />}
+      >
+        {body}
+      </DirectionShell>
+    )
+  }
+
+  return (
+    <AppShell
+      contentLabel="Contenuto principale"
+      titleBar={head}
+      bottomBar={
+        <BottomTabs
+          aria-label="Navigazione principale"
+          value={tab}
+          onValueChange={(next) => onTabChange(next as TabId)}
+          action={{
+            label: 'Aggiungi alimento o pasto',
+            expanded: quickAddOpen,
+            onClick: onOpenQuickAdd,
+          }}
+        >
+          <BottomTab value="home" icon={<Icon name="home" />}>
+            Home
+          </BottomTab>
+          <BottomTab value="diario" icon={<Icon name="notebook" />}>
+            Diario
+          </BottomTab>
+          <BottomTab value="stats" icon={<Icon name="stats" />}>
+            Stats
+          </BottomTab>
+          <BottomTab value="profile" icon={<Icon name="account" />}>
+            Profilo
+          </BottomTab>
+        </BottomTabs>
+      }
+    >
+      {body}
     </AppShell>
   )
 }
@@ -698,6 +827,7 @@ function DeviceFrame({
   onTabChange,
   onOpenQuickAdd,
   quickAddOpen,
+  desktop = false,
 }: {
   choice: Choice
   scheme: ThemeScheme
@@ -709,6 +839,7 @@ function DeviceFrame({
   onTabChange: (tab: TabId) => void
   onOpenQuickAdd: () => void
   quickAddOpen: boolean
+  desktop?: boolean
 }) {
   const ref = React.useRef<HTMLDivElement>(null)
   React.useLayoutEffect(() => {
@@ -725,7 +856,7 @@ function DeviceFrame({
       <div
         ref={ref}
         style={{ width, height, ['--app-height' as string]: `${height}px` }}
-        className="relative overflow-hidden rounded-[32px] border border-line bg-paper text-ink shadow-lg"
+        className={`relative overflow-hidden border border-line bg-paper text-ink shadow-lg ${desktop ? 'rounded-xl' : 'rounded-[32px]'}`}
       >
         <IconProvider pack={ICON_PACK_FOR[choice]}>
           <PhazlyInDreamdiver
@@ -733,6 +864,7 @@ function DeviceFrame({
             onTabChange={onTabChange}
             onOpenQuickAdd={onOpenQuickAdd}
             quickAddOpen={quickAddOpen}
+            desktop={desktop}
           />
         </IconProvider>
       </div>
@@ -766,6 +898,8 @@ function DreamdiverFrame({
   width,
   height,
   desktop,
+  view,
+  onViewChange,
   onToggleScheme,
 }: {
   choice: Choice
@@ -775,6 +909,8 @@ function DreamdiverFrame({
   width: number
   height: number
   desktop: boolean
+  view?: DdViewId
+  onViewChange?: (view: DdViewId) => void
   onToggleScheme: () => void
 }) {
   const ref = React.useRef<HTMLDivElement>(null)
@@ -802,6 +938,8 @@ function DreamdiverFrame({
               onToggleScheme={onToggleScheme}
               useDirectionFrame={choice === 'dreamdiver'}
               desktop={desktop}
+              view={view}
+              onViewChange={onViewChange}
             />
           </PortalContainerProvider>
           <div ref={setLayer} className="pointer-events-none absolute inset-0 z-40 transform-gpu *:pointer-events-auto" />
@@ -820,7 +958,8 @@ function CleanFrame({
   width,
   height,
   desktop,
-  initialPlace,
+  place,
+  onPlaceChange,
   onToggleScheme,
 }: {
   choice: Choice
@@ -831,7 +970,8 @@ function CleanFrame({
   width: number
   height: number
   desktop: boolean
-  initialPlace?: 'mail' | 'records' | 'settings'
+  place?: CleanPlaceId
+  onPlaceChange?: (place: CleanPlaceId) => void
   onToggleScheme: () => void
 }) {
   const ref = React.useRef<HTMLDivElement>(null)
@@ -863,7 +1003,8 @@ function CleanFrame({
               onToggleScheme={onToggleScheme}
               useDirectionFrame={choice === 'clean'}
               desktop={desktop}
-              initialPlace={initialPlace}
+              place={place}
+              onPlaceChange={onPlaceChange}
             />
           </PortalContainerProvider>
           <div ref={setLayer} className="pointer-events-none absolute inset-0 z-40 transform-gpu *:pointer-events-auto" />
@@ -880,11 +1021,24 @@ function DirectionLab() {
   const initialScheme = (params.get('scheme') as ThemeScheme | null) ?? 'light'
   const initialTab = (params.get('tab') as TabId | null) ?? 'home'
   const initialPlaceParam = params.get('place')
-  const initialCleanPlace: 'mail' | 'records' | 'settings' =
-    initialPlaceParam === 'records' || initialPlaceParam === 'settings' ? initialPlaceParam : 'mail'
-  const initialView = (params.get('view') as ViewMode | null) ?? 'pair-phazly'
-  const initialDdView = (params.get('view') as DreamdiverView | null) ?? 'desktop'
-  const initialCleanView = (params.get('view') as CleanView | null) ?? 'desktop'
+  const initialCleanPlace: CleanPlaceId =
+    initialPlaceParam === 'records' || initialPlaceParam === 'mail' || initialPlaceParam === 'settings' ? initialPlaceParam : 'overview'
+  const initialDdPlaceParam = params.get('ddView')
+  const initialDdPlace: DdViewId =
+    initialDdPlaceParam === 'overview' || initialDdPlaceParam === 'notices' || initialDdPlaceParam === 'new' ? initialDdPlaceParam : 'items'
+  const viewParam = params.get('view')
+  const initialView: ViewMode =
+    viewParam === 'pair-responsive' || viewParam === 'pair-phazly' || viewParam === 'desktop' || viewParam === 'single' || viewParam === 'pair-scheme' || viewParam === 'pair-base'
+      ? viewParam
+      : 'pair-responsive'
+  const initialDdView: DreamdiverView =
+    viewParam === 'pair-responsive' || viewParam === 'desktop' || viewParam === 'mobile' || viewParam === 'pair-scheme' || viewParam === 'pair-base'
+      ? viewParam
+      : 'pair-responsive'
+  const initialCleanView: CleanView =
+    viewParam === 'pair-responsive' || viewParam === 'desktop' || viewParam === 'mobile' || viewParam === 'pair-scheme' || viewParam === 'pair-dreamdiver'
+      ? viewParam
+      : 'pair-responsive'
   const initialDensity = params.get('density') === 'compact' ? 'compact' : 'normal'
 
   const [lab, setLab] = React.useState<LabMode>(initialLab)
@@ -896,19 +1050,13 @@ function DirectionLab() {
   const [scheme, setScheme] = React.useState<ThemeScheme>(initialScheme === 'dark' ? 'dark' : 'light')
   const [seed, setSeed] = React.useState<string>('#d14500')
   const [suiteSeed, setSuiteSeed] = React.useState<string>('#006398')
-  const [officeSeed, setOfficeSeed] = React.useState<string>('#4f46e5')
+  const [officeSeed, setOfficeSeed] = React.useState<string>('#3b6ef5')
   const [cleanDensity, setCleanDensity] = React.useState<'normal' | 'compact'>(initialDensity)
   const [view, setView] = React.useState<ViewMode>(initialView)
-  const [ddView, setDdView] = React.useState<DreamdiverView>(
-    initialDdView === 'desktop' || initialDdView === 'pair-scheme' || initialDdView === 'pair-base' || initialDdView === 'mobile'
-      ? initialDdView
-      : 'desktop',
-  )
-  const [cleanView, setCleanView] = React.useState<CleanView>(
-    initialCleanView === 'desktop' || initialCleanView === 'pair-scheme' || initialCleanView === 'pair-dreamdiver' || initialCleanView === 'mobile'
-      ? initialCleanView
-      : 'desktop',
-  )
+  const [ddView, setDdView] = React.useState<DreamdiverView>(initialDdView)
+  const [cleanView, setCleanView] = React.useState<CleanView>(initialCleanView)
+  const [ddPlace, setDdPlace] = React.useState<DdViewId>(initialDdPlace)
+  const [cleanPlace, setCleanPlace] = React.useState<CleanPlaceId>(initialCleanPlace)
   const [tab, setTab] = React.useState<TabId>(initialTab)
   const [quickAddOpen, setQuickAddOpen] = React.useState(false)
   const [quickMeal, setQuickMeal] = React.useState('pranzo')
@@ -957,10 +1105,11 @@ function DirectionLab() {
               {lab === 'dreamdiver' ? (
                 <>
                   <ToggleGroup aria-label="Vista Dreamdiver" value={ddView} onValueChange={(v) => setDdView(v as DreamdiverView)}>
-                    <ToggleGroupItem value="desktop">Desktop (Imago)</ToggleGroupItem>
+                    <ToggleGroupItem value="pair-responsive">Desktop + Mobile</ToggleGroupItem>
+                    <ToggleGroupItem value="desktop">Desktop</ToggleGroupItem>
+                    <ToggleGroupItem value="mobile">Mobile 390px</ToggleGroupItem>
                     <ToggleGroupItem value="pair-scheme">Chiaro + Scuro</ToggleGroupItem>
                     <ToggleGroupItem value="pair-base">Base vs Dreamdiver</ToggleGroupItem>
-                    <ToggleGroupItem value="mobile">Mobile 390px</ToggleGroupItem>
                   </ToggleGroup>
 
                   {ddView !== 'pair-scheme' ? (
@@ -988,10 +1137,11 @@ function DirectionLab() {
               ) : lab === 'clean' ? (
                 <>
                   <ToggleGroup aria-label="Vista Professional" value={cleanView} onValueChange={(v) => setCleanView(v as CleanView)}>
-                    <ToggleGroupItem value="desktop">Desktop (Professional)</ToggleGroupItem>
+                    <ToggleGroupItem value="pair-responsive">Desktop + Mobile</ToggleGroupItem>
+                    <ToggleGroupItem value="desktop">Desktop</ToggleGroupItem>
+                    <ToggleGroupItem value="mobile">Mobile 390px</ToggleGroupItem>
                     <ToggleGroupItem value="pair-scheme">Chiaro + Scuro</ToggleGroupItem>
                     <ToggleGroupItem value="pair-dreamdiver">Dreamdiver vs Professional</ToggleGroupItem>
-                    <ToggleGroupItem value="mobile">Mobile 390px</ToggleGroupItem>
                   </ToggleGroup>
 
                   <ToggleGroup aria-label="Densità Clean" value={cleanDensity} onValueChange={(v) => setCleanDensity(v as 'normal' | 'compact')}>
@@ -1024,11 +1174,12 @@ function DirectionLab() {
               ) : (
                 <>
                   <ToggleGroup aria-label="Vista" value={view} onValueChange={(v) => setView(v as ViewMode)}>
+                    <ToggleGroupItem value="pair-responsive">Desktop + Mobile</ToggleGroupItem>
                     <ToggleGroupItem value="pair-phazly">Phazly reale vs Kinetic</ToggleGroupItem>
+                    <ToggleGroupItem value="desktop">Desktop</ToggleGroupItem>
+                    <ToggleGroupItem value="single">Mobile 390px</ToggleGroupItem>
                     <ToggleGroupItem value="pair-scheme">Chiaro + Scuro</ToggleGroupItem>
                     <ToggleGroupItem value="pair-base">Base vs Kinetic</ToggleGroupItem>
-                    <ToggleGroupItem value="single">390px</ToggleGroupItem>
-                    <ToggleGroupItem value="desktop">Desktop</ToggleGroupItem>
                   </ToggleGroup>
 
                   {view !== 'pair-phazly' && view !== 'pair-base' ? (
@@ -1077,15 +1228,44 @@ function DirectionLab() {
             {/* Live device preview stage */}
             <main className="flex flex-1 flex-wrap items-start justify-center gap-8 p-6">
               {lab === 'dreamdiver' ? (
-                ddView === 'desktop' ? (
+                ddView === 'pair-responsive' ? (
+                  <>
+                    <DreamdiverFrame
+                      choice="dreamdiver"
+                      scheme={scheme}
+                      color={suiteSeed}
+                      caption={`Dreamdiver (Imago) · Desktop · ${scheme === 'light' ? 'Light' : 'Dark'} · 1040×740`}
+                      width={1040}
+                      height={740}
+                      desktop
+                      view={ddPlace}
+                      onViewChange={setDdPlace}
+                      onToggleScheme={toggleScheme}
+                    />
+                    <DreamdiverFrame
+                      choice="dreamdiver"
+                      scheme={scheme}
+                      color={suiteSeed}
+                      caption={`Dreamdiver (Imago) · Mobile · ${scheme === 'light' ? 'Light' : 'Dark'} · 390×740`}
+                      width={390}
+                      height={740}
+                      desktop={false}
+                      view={ddPlace}
+                      onViewChange={setDdPlace}
+                      onToggleScheme={toggleScheme}
+                    />
+                  </>
+                ) : ddView === 'desktop' ? (
                   <DreamdiverFrame
                     choice="dreamdiver"
                     scheme={scheme}
                     color={suiteSeed}
-                    caption={`Dreamdiver (Imago) · ${scheme === 'light' ? 'Light' : 'Dark'} · 1280×720`}
+                    caption={`Dreamdiver (Imago) · ${scheme === 'light' ? 'Light' : 'Dark'} · 1280×740`}
                     width={1280}
-                    height={720}
+                    height={740}
                     desktop
+                    view={ddPlace}
+                    onViewChange={setDdPlace}
                     onToggleScheme={toggleScheme}
                   />
                 ) : ddView === 'pair-scheme' ? (
@@ -1098,6 +1278,8 @@ function DirectionLab() {
                       width={1240}
                       height={660}
                       desktop
+                      view={ddPlace}
+                      onViewChange={setDdPlace}
                       onToggleScheme={toggleScheme}
                     />
                     <DreamdiverFrame
@@ -1108,6 +1290,8 @@ function DirectionLab() {
                       width={1240}
                       height={660}
                       desktop
+                      view={ddPlace}
+                      onViewChange={setDdPlace}
                       onToggleScheme={toggleScheme}
                     />
                   </div>
@@ -1121,6 +1305,8 @@ function DirectionLab() {
                       width={1240}
                       height={640}
                       desktop
+                      view={ddPlace}
+                      onViewChange={setDdPlace}
                       onToggleScheme={toggleScheme}
                     />
                     <DreamdiverFrame
@@ -1131,6 +1317,8 @@ function DirectionLab() {
                       width={1240}
                       height={640}
                       desktop
+                      view={ddPlace}
+                      onViewChange={setDdPlace}
                       onToggleScheme={toggleScheme}
                     />
                   </div>
@@ -1143,11 +1331,42 @@ function DirectionLab() {
                     width={390}
                     height={844}
                     desktop={false}
+                    view={ddPlace}
+                    onViewChange={setDdPlace}
                     onToggleScheme={toggleScheme}
                   />
                 )
               ) : lab === 'clean' ? (
-                cleanView === 'desktop' ? (
+                cleanView === 'pair-responsive' ? (
+                  <>
+                    <CleanFrame
+                      choice="clean"
+                      scheme={scheme}
+                      color={officeSeed}
+                      density={cleanDensity}
+                      caption={`Professional · Desktop Bento · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 1040×740`}
+                      width={1040}
+                      height={740}
+                      desktop
+                      place={cleanPlace}
+                      onPlaceChange={setCleanPlace}
+                      onToggleScheme={toggleScheme}
+                    />
+                    <CleanFrame
+                      choice="clean"
+                      scheme={scheme}
+                      color={officeSeed}
+                      density={cleanDensity}
+                      caption={`Professional · Mobile · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 390×740`}
+                      width={390}
+                      height={740}
+                      desktop={false}
+                      place={cleanPlace}
+                      onPlaceChange={setCleanPlace}
+                      onToggleScheme={toggleScheme}
+                    />
+                  </>
+                ) : cleanView === 'desktop' ? (
                   <CleanFrame
                     choice="clean"
                     scheme={scheme}
@@ -1157,7 +1376,8 @@ function DirectionLab() {
                     width={1280}
                     height={740}
                     desktop
-                    initialPlace={initialCleanPlace}
+                    place={cleanPlace}
+                    onPlaceChange={setCleanPlace}
                     onToggleScheme={toggleScheme}
                   />
                 ) : cleanView === 'pair-scheme' ? (
@@ -1171,7 +1391,8 @@ function DirectionLab() {
                       width={1240}
                       height={660}
                       desktop
-                      initialPlace={initialCleanPlace}
+                      place={cleanPlace}
+                      onPlaceChange={setCleanPlace}
                       onToggleScheme={toggleScheme}
                     />
                     <CleanFrame
@@ -1183,7 +1404,8 @@ function DirectionLab() {
                       width={1240}
                       height={660}
                       desktop
-                      initialPlace={initialCleanPlace}
+                      place={cleanPlace}
+                      onPlaceChange={setCleanPlace}
                       onToggleScheme={toggleScheme}
                     />
                   </div>
@@ -1198,7 +1420,8 @@ function DirectionLab() {
                       width={1240}
                       height={640}
                       desktop
-                      initialPlace={initialCleanPlace}
+                      place={cleanPlace}
+                      onPlaceChange={setCleanPlace}
                       onToggleScheme={toggleScheme}
                     />
                     <CleanFrame
@@ -1210,7 +1433,8 @@ function DirectionLab() {
                       width={1240}
                       height={640}
                       desktop
-                      initialPlace={initialCleanPlace}
+                      place={cleanPlace}
+                      onPlaceChange={setCleanPlace}
                       onToggleScheme={toggleScheme}
                     />
                   </div>
@@ -1224,10 +1448,40 @@ function DirectionLab() {
                     width={390}
                     height={844}
                     desktop={false}
-                    initialPlace={initialCleanPlace}
+                    place={cleanPlace}
+                    onPlaceChange={setCleanPlace}
                     onToggleScheme={toggleScheme}
                   />
                 )
+              ) : view === 'pair-responsive' ? (
+                <>
+                  <DeviceFrame
+                    choice={choice}
+                    scheme={scheme}
+                    color={seed}
+                    caption={`${choice} · Desktop · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 1040×740`}
+                    width={1040}
+                    height={740}
+                    desktop
+                    tab={tab}
+                    onTabChange={setTab}
+                    onOpenQuickAdd={() => setQuickAddOpen(true)}
+                    quickAddOpen={quickAddOpen}
+                  />
+                  <DeviceFrame
+                    choice={choice}
+                    scheme={scheme}
+                    color={seed}
+                    caption={`${choice} · Mobile · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 390×740`}
+                    width={390}
+                    height={740}
+                    desktop={false}
+                    tab={tab}
+                    onTabChange={setTab}
+                    onOpenQuickAdd={() => setQuickAddOpen(true)}
+                    quickAddOpen={quickAddOpen}
+                  />
+                </>
               ) : view === 'pair-phazly' ? (
                 <>
                   <PhazlyReferenceFrame tab={tab} scheme={scheme} />
@@ -1316,9 +1570,10 @@ function DirectionLab() {
                   choice={choice}
                   scheme={scheme}
                   color={seed}
-                  caption={`${choice} · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 1120×780`}
-                  width={1120}
-                  height={780}
+                  caption={`${choice} · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 1240×740`}
+                  width={1240}
+                  height={740}
+                  desktop
                   tab={tab}
                   onTabChange={setTab}
                   onOpenQuickAdd={() => setQuickAddOpen(true)}

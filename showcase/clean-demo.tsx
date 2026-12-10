@@ -32,7 +32,8 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from '../src/primitives'
-import { FormField, ItemList, ItemRow, SearchField, SettingRow, Toasts, type ToastItem } from '../src/components'
+import { FormField, ItemList, ItemRow, SearchField, SettingRow, Sparkline, Toasts, type ToastItem } from '../src/components'
+import { BarChart } from '../src/chart'
 import {
   ContentSplit,
   DirectionShell,
@@ -47,15 +48,28 @@ import {
 import { CommandPalette, CommandsProvider, formatKeys, useCommand, useCommandPalette } from '../src/assemblies'
 
 export const OFFICE_SEEDS = [
-  { id: 'indigo', label: 'Indigo (Linear / Qamille)', color: '#4f46e5' },
-  { id: 'graphite', label: 'Obsidian (Vercel / Notion)', color: '#18181b' },
-  { id: 'blue', label: 'Cobalt (Stripe)', color: '#2563eb' },
+  { id: 'blue', label: 'Corporate Blue (TickTick / Apple)', color: '#3b6ef5' },
+  { id: 'green', label: 'Emerald (Mail)', color: '#16a34a' },
+  { id: 'indigo', label: 'Indigo (Qamille)', color: '#4f46e5' },
   { id: 'teal', label: 'Teal (Ethel)', color: '#00857a' },
-  { id: 'green', label: 'Forest', color: '#058527' },
+  { id: 'graphite', label: 'Obsidian', color: '#18181b' },
 ] as const
 
-type PlaceId = 'mail' | 'records' | 'settings'
+type PlaceId = 'overview' | 'records' | 'mail' | 'settings'
 type MailFilter = 'all' | 'unread' | 'flagged'
+
+const REVENUE_SERIES = [42, 48, 45, 53, 58, 54, 62, 66, 63, 71, 74, 79]
+const RESPONSE_SERIES = [2.4, 2.2, 2.3, 2.0, 1.9, 1.8, 1.7, 1.6, 1.6, 1.5, 1.4, 1.4]
+const SLA_SERIES = [95.2, 96.1, 95.8, 96.9, 97.2, 97.4, 97.8, 98.0, 97.9, 98.2, 98.3, 98.4]
+const WEEKLY_TICKETS = [
+  { day: 'Lun', chiuse: 24 },
+  { day: 'Mar', chiuse: 31 },
+  { day: 'Mer', chiuse: 28 },
+  { day: 'Gio', chiuse: 36 },
+  { day: 'Ven', chiuse: 29 },
+  { day: 'Sab', chiuse: 12 },
+  { day: 'Dom', chiuse: 8 },
+]
 
 type MailMessage = {
   id: string
@@ -74,6 +88,7 @@ type MailMessage = {
 type TaskRecord = {
   id: string
   title: string
+  group: 'today' | 'tomorrow' | 'week'
   project: string
   due: string
   tag: string
@@ -167,54 +182,92 @@ const INITIAL_MAIL: readonly MailMessage[] = [
 
 const INITIAL_TASKS: readonly TaskRecord[] = [
   {
+    id: 't0',
+    title: 'Corsa mattutina',
+    group: 'today',
+    project: 'Personale',
+    due: '07:00',
+    tag: 'salute',
+    priority: 'none',
+    done: false,
+    notes: '6 km ritmo aerobico al parco.',
+    subtasks: [],
+  },
+  {
     id: 't1',
-    title: 'Leggere i termini del nuovo contratto',
-    project: 'Contratto elettrico',
-    due: 'Oggi',
+    title: 'Revisione contratto fornitura Q1',
+    group: 'today',
+    project: 'Contratti',
+    due: '09:00',
     tag: 'contratti',
     priority: 'p1',
     done: false,
-    notes: 'Controllare clausola di rinnovo automatico e penale di uscita anticipata.',
+    notes: 'Verificare le tre clausole di recesso prima della chiamata con lo studio.',
     subtasks: [
       { id: 's1', label: 'Stampare la bozza aggiornata', done: true },
       { id: 's2', label: 'Segnare le clausole da chiarire', done: false },
-      { id: 's3', label: 'Chiamare il referente amministrativo', done: false },
+      { id: 's3', label: 'Confermare tempi di attivazione', done: false },
+      { id: 's4', label: 'Inviare approvazione finale', done: false },
     ],
   },
   {
     id: 't2',
-    title: 'Approvare preventivo fornitore cloud',
-    project: 'Infrastruttura',
-    due: 'Domani',
+    title: 'Rispondere alle email clienti',
+    group: 'today',
+    project: 'Progetti',
+    due: '12:00',
     tag: 'ufficio',
     priority: 'p2',
     done: false,
-    notes: 'Verificare scaglione storage incluso nel piano annuale.',
-    subtasks: [
-      { id: 's4', label: 'Confrontare fascia attuale', done: true },
-      { id: 's5', label: 'Confermare ordine via email', done: false },
-    ],
+    notes: 'Chiudere i thread aperti da ieri pomeriggio.',
+    subtasks: [],
   },
   {
     id: 't3',
-    title: 'Preparare agenda allineamento clienti',
+    title: 'Allineamento piano con il cliente',
+    group: 'today',
     project: 'Progetti',
-    due: 'Ven 12 dic',
+    due: '13:00',
     tag: 'clienti',
-    priority: 'p3',
+    priority: 'p2',
     done: false,
-    notes: 'Tre punti fissi: stato consegne, rischi aperti, calendario gennaio.',
+    notes: 'Tre punti: consegne Q1, rischi aperti, calendario gennaio.',
     subtasks: [],
   },
   {
     id: 't4',
-    title: 'Archiviare fatture trimestre Q3',
-    project: 'Amministrazione',
-    due: 'Completato',
-    tag: 'archivio',
-    priority: 'none',
-    done: true,
-    notes: 'Caricate nella cartella condivisa con indice CSV.',
+    title: 'Approvare preventivo cloud annuale',
+    group: 'tomorrow',
+    project: 'Infrastruttura',
+    due: '08:30',
+    tag: 'ufficio',
+    priority: 'p2',
+    done: false,
+    notes: 'Controllare fascia storage inclusa.',
+    subtasks: [],
+  },
+  {
+    id: 't5',
+    title: 'Riunione di avanzamento progetto',
+    group: 'tomorrow',
+    project: 'Progetti',
+    due: '14:00',
+    tag: 'team',
+    priority: 'p3',
+    done: false,
+    notes: 'Rivedere milestone di fine mese.',
+    subtasks: [],
+  },
+  {
+    id: 't6',
+    title: 'Chiudere proposta commerciale',
+    group: 'week',
+    project: 'Contratti',
+    due: 'Lun',
+    tag: 'clienti',
+    priority: 'p1',
+    done: false,
+    notes: 'Allegare piano economico e cronoprogramma.',
     subtasks: [],
   },
 ]
@@ -231,10 +284,17 @@ export type CleanDemoProps = {
   useDirectionFrame?: boolean
   desktop?: boolean
   initialPlace?: PlaceId
+  place?: PlaceId
+  onPlaceChange?: (place: PlaceId) => void
 }
 
-function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desktop = true, initialPlace = 'mail' }: CleanDemoProps) {
-  const [place, setPlace] = React.useState<PlaceId>(initialPlace)
+function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desktop = true, initialPlace = 'overview', place: controlledPlace, onPlaceChange }: CleanDemoProps) {
+  const [internalPlace, setInternalPlace] = React.useState<PlaceId>(initialPlace)
+  const place = controlledPlace ?? internalPlace
+  const setPlace = React.useCallback((next: PlaceId) => {
+    setInternalPlace(next)
+    onPlaceChange?.(next)
+  }, [onPlaceChange])
   const [messages, setMessages] = React.useState<readonly MailMessage[]>(INITIAL_MAIL)
   const [mailFilter, setMailFilter] = React.useState<MailFilter>('all')
   const [mailQuery, setMailQuery] = React.useState('')
@@ -244,6 +304,7 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
   const [replyText, setReplyText] = React.useState('')
 
   const [tasks, setTasks] = React.useState<readonly TaskRecord[]>(INITIAL_TASKS)
+  const [quickTask, setQuickTask] = React.useState('')
   const [selectedTaskId, setSelectedTaskId] = React.useState<string | null>(desktop ? 't1' : null)
 
   const [settings, setSettings] = React.useState({
@@ -265,13 +326,15 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
   const openTaskCount = tasks.filter((t) => !t.done).length
 
   const places: readonly DirectionPlace[] = [
+    { id: 'overview', label: 'Panoramica', icon: 'stats' },
+    { id: 'records', label: 'Oggi', icon: 'check', count: openTaskCount, countLabel: 'aperte' },
     { id: 'mail', label: 'Posta', icon: 'mail', count: unreadCount, countLabel: 'non letti' },
-    { id: 'records', label: 'Pratiche', icon: 'check', count: openTaskCount, countLabel: 'aperte' },
     { id: 'settings', label: 'Impostazioni', icon: 'settings' },
   ]
 
+  useCommand({ id: 'clean.overview', label: 'Vai a Panoramica', group: 'Viste', icon: <Icon name="stats" />, run: () => setPlace('overview') })
   useCommand({ id: 'clean.mail', label: 'Vai a Posta', group: 'Viste', icon: <Icon name="mail" />, run: () => setPlace('mail') })
-  useCommand({ id: 'clean.records', label: 'Vai a Pratiche', group: 'Viste', icon: <Icon name="check" />, run: () => setPlace('records') })
+  useCommand({ id: 'clean.records', label: 'Vai a Oggi', group: 'Viste', icon: <Icon name="check" />, run: () => setPlace('records') })
   useCommand({ id: 'clean.settings', label: 'Vai a Impostazioni', group: 'Viste', icon: <Icon name="settings" />, run: () => setPlace('settings') })
 
   const visibleMail = React.useMemo(() => {
@@ -286,7 +349,26 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
 
   const activeMail = visibleMail.find((m) => m.id === activeMailId) ?? visibleMail[0] ?? null
   const activeTask = tasks.find((t) => t.id === selectedTaskId) ?? null
-  const focusTask = tasks.find((t) => !t.done) ?? tasks[0]!
+
+  const addQuickTask = () => {
+    const label = quickTask.trim()
+    if (!label) return
+    const next: TaskRecord = {
+      id: `t-${Date.now()}`,
+      title: label,
+      group: 'today',
+      project: 'Oggi',
+      due: 'Oggi',
+      tag: 'ufficio',
+      priority: 'none',
+      done: false,
+      notes: '',
+      subtasks: [],
+    }
+    setTasks((prev) => [next, ...prev])
+    setSelectedTaskId(next.id)
+    setQuickTask('')
+  }
 
   const openMail = (m: MailMessage) => {
     setActiveMailId(m.id)
@@ -325,20 +407,18 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
         tools={
           <>
             <ToolbarButton
-              label={scheme === 'dark' ? 'Passa al tema chiaro' : 'Passa al tema scuro'}
-              icon={<Icon name={scheme === 'dark' ? 'sun' : 'moon'} />}
-              variant="quiet"
-              onClick={onToggleScheme}
-            />
-            <ToolbarButton
               label="Comandi"
               icon={<Icon name="search" />}
               shortcut={formatKeys('Ctrl+K')}
               variant="quiet"
               onClick={() => palette.setOpen(true)}
-            >
-              Comandi
-            </ToolbarButton>
+            />
+            <ToolbarButton
+              label={scheme === 'dark' ? 'Passa al tema chiaro' : 'Passa al tema scuro'}
+              icon={<Icon name={scheme === 'dark' ? 'sun' : 'moon'} />}
+              variant="quiet"
+              onClick={onToggleScheme}
+            />
           </>
         }
         sidebarExtra={
@@ -354,7 +434,7 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
         inspector={
           place === 'records' ? (
             <Inspector
-              title={activeTask?.title ?? 'Dettaglio pratica'}
+              title={activeTask ? `Oggi · ${activeTask.due}` : 'Dettaglio'}
               open={activeTask !== null}
               onOpenChange={(open) => {
                 if (!open) setSelectedTaskId(null)
@@ -362,32 +442,59 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
               footer={
                 activeTask ? (
                   <>
-                    <Button variant="ghost" onClick={() => { setSelectedTaskId(null); notify('Pratica rimossa.') }}>
+                    <Text variant="note">{activeTask.project}</Text>
+                    <Spacer />
+                    <Button variant="ghost" size="sm" onClick={() => { setSelectedTaskId(null); notify('Attività rimossa.') }}>
                       Elimina
                     </Button>
-                    <Spacer />
-                    <Button onClick={() => notify('Modifiche salvate.')}>Salva</Button>
+                    <Button size="sm" onClick={() => notify('Modifiche salvate.')}>Salva</Button>
                   </>
                 ) : undefined
               }
             >
               {activeTask ? (
                 <Column gap="lg">
-                  <FormField label="Titolo">
-                    <Input value={activeTask.title} onChange={(e) => updateTask(activeTask.id, { title: e.target.value })} />
-                  </FormField>
-                  <FormField label="Note">
-                    <Textarea value={activeTask.notes} onChange={(e) => updateTask(activeTask.id, { notes: e.target.value })} />
-                  </FormField>
+                  <Column gap="xs">
+                    <Heading size="section" level={2}>{activeTask.title}</Heading>
+                    <Text variant="note">{activeTask.notes || 'Aggiungi una nota o una checklist qui sotto.'}</Text>
+                  </Column>
+                  {activeTask.subtasks.length > 0 ? (
+                    <ItemList aria-label="Sotto-attività" divided flush>
+                      {activeTask.subtasks.map((st) => (
+                        <ItemRow
+                          key={st.id}
+                          title={st.label}
+                          done={st.done}
+                          control={
+                            <Checkbox
+                              checked={st.done}
+                              onCheckedChange={(v) =>
+                                updateTask(activeTask.id, {
+                                  subtasks: activeTask.subtasks.map((x) => (x.id === st.id ? { ...x, done: v === true } : x)),
+                                })
+                              }
+                              aria-label={st.label}
+                            />
+                          }
+                          onClick={() =>
+                            updateTask(activeTask.id, {
+                              subtasks: activeTask.subtasks.map((x) => (x.id === st.id ? { ...x, done: !x.done } : x)),
+                            })
+                          }
+                        />
+                      ))}
+                    </ItemList>
+                  ) : null}
+                  <Separator />
                   <FormField label="Progetto">
                     <Select
                       value={activeTask.project}
                       onValueChange={(project) => updateTask(activeTask.id, { project })}
                       options={[
-                        { value: 'Contratto elettrico', label: 'Contratto elettrico' },
-                        { value: 'Infrastruttura', label: 'Infrastruttura' },
+                        { value: 'Contratti', label: 'Contratti' },
                         { value: 'Progetti', label: 'Progetti' },
-                        { value: 'Amministrazione', label: 'Amministrazione' },
+                        { value: 'Infrastruttura', label: 'Infrastruttura' },
+                        { value: 'Personale', label: 'Personale' },
                       ]}
                     />
                   </FormField>
@@ -403,36 +510,6 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
                       <ToggleGroupItem value="none">Nessuna</ToggleGroupItem>
                     </ToggleGroup>
                   </FormField>
-                  {activeTask.subtasks.length > 0 ? (
-                    <Column gap="sm">
-                      <Heading size="label" level={3}>Sotto-attività</Heading>
-                      <ItemList aria-label="Sotto-attività" flush>
-                        {activeTask.subtasks.map((st) => (
-                          <ItemRow
-                            key={st.id}
-                            title={st.label}
-                            done={st.done}
-                            control={
-                              <Checkbox
-                                checked={st.done}
-                                onCheckedChange={(v) =>
-                                  updateTask(activeTask.id, {
-                                    subtasks: activeTask.subtasks.map((x) => (x.id === st.id ? { ...x, done: v === true } : x)),
-                                  })
-                                }
-                                aria-label={st.label}
-                              />
-                            }
-                            onClick={() =>
-                              updateTask(activeTask.id, {
-                                subtasks: activeTask.subtasks.map((x) => (x.id === st.id ? { ...x, done: !x.done } : x)),
-                              })
-                            }
-                          />
-                        ))}
-                      </ItemList>
-                    </Column>
-                  ) : null}
                 </Column>
               ) : null}
             </Inspector>
@@ -440,7 +517,136 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
         }
         overlays={<CommandPalette />}
       >
-        {place === 'mail' ? (
+        {place === 'overview' ? (
+          <Page>
+            <Column gap="lg">
+              {desktop ? (
+                <Split>
+                  <Column gap="xs">
+                    <Heading size="page" level={1}>Panoramica studio</Heading>
+                    <Text variant="note">Giovedì 10 dicembre · Trimestre Q4</Text>
+                  </Column>
+                  <Cluster gap="sm">
+                    <Button variant="outline" size="sm" onClick={() => notify('Report CSV esportato.')}>Esporta</Button>
+                    <Button size="sm" onClick={() => setPlace('records')}>
+                      <Icon name="plus" />
+                      Nuova pratica
+                    </Button>
+                  </Cluster>
+                </Split>
+              ) : null}
+
+              {/* Bento row 1: 4 KPI tiles on desktop, 2x2 compact grid on mobile */}
+              <div className={desktop ? 'grid grid-cols-4 gap-3' : 'grid grid-cols-2 gap-2.5'}>
+                <Card pad="md" gap="xs">
+                  <Text variant="note">Pratiche aperte</Text>
+                  <Cluster wrap={false} align="center" gap="xs">
+                    <Heading size={desktop ? 'page' : 'section'} level={2}>18</Heading>
+                    <Spacer />
+                    <Badge tone="success">+12%</Badge>
+                  </Cluster>
+                  <Sparkline values={REVENUE_SERIES} label="Trend pratiche" tone="accent" height={28} />
+                </Card>
+                <Card pad="md" gap="xs">
+                  <Text variant="note">Tempo risposta</Text>
+                  <Cluster wrap={false} align="center" gap="xs">
+                    <Heading size={desktop ? 'page' : 'section'} level={2}>1,4 h</Heading>
+                    <Spacer />
+                    <Badge tone="success">-18%</Badge>
+                  </Cluster>
+                  <Sparkline values={RESPONSE_SERIES} label="Tempo risposta" tone="neutral" height={28} />
+                </Card>
+                <Card pad="md" gap="xs">
+                  <Text variant="note">Posta da leggere</Text>
+                  <Cluster wrap={false} align="center" gap="xs">
+                    <Heading size={desktop ? 'page' : 'section'} level={2}>{unreadCount}</Heading>
+                    <Spacer />
+                    <Badge variant="secondary">{unreadCount} nuove</Badge>
+                  </Cluster>
+                  <Text variant="caption">Ultima: Elena · 10:42</Text>
+                </Card>
+                <Card pad="md" gap="xs">
+                  <Text variant="note">SLA rispettato</Text>
+                  <Cluster wrap={false} align="center" gap="xs">
+                    <Heading size={desktop ? 'page' : 'section'} level={2}>98,4%</Heading>
+                    <Spacer />
+                    <Badge tone="success">+0,6%</Badge>
+                  </Cluster>
+                  <Sparkline values={SLA_SERIES} label="SLA" tone="success" height={28} />
+                </Card>
+              </div>
+
+              {/* Bento row 2: 2:1 asymmetric grid on desktop (weekly chart + today queue), stacked on mobile */}
+              <div className={desktop ? 'grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-3' : 'flex flex-col gap-3'}>
+                <Card title="Pratiche chiuse · settimana" description="Totale 168 attività completate" end={<Badge variant="secondary">7–13 dic</Badge>}>
+                  <BarChart
+                    aria-label="Pratiche chiuse per giorno"
+                    data={WEEKLY_TICKETS}
+                    xKey="day"
+                    series={[{ key: 'chiuse', label: 'Chiuse' }]}
+                    height={desktop ? 190 : 150}
+                    showLegend={false}
+                  />
+                </Card>
+
+                <Card title="In scadenza oggi" end={<Button variant="ghost" size="xs" onClick={() => setPlace('records')}>Tutte</Button>} gap="sm">
+                  <ItemList aria-label="Scadenze di oggi" divided flush>
+                    {tasks.filter((t) => t.group === 'today').map((t) => (
+                      <ItemRow
+                        key={t.id}
+                        title={t.title}
+                        meta={<Text variant="note" numeric>{t.due}</Text>}
+                        done={t.done}
+                        control={<Checkbox checked={t.done} onCheckedChange={() => toggleTaskDone(t.id)} aria-label={t.title} />}
+                        onClick={() => { setSelectedTaskId(t.id); setPlace('records') }}
+                      />
+                    ))}
+                  </ItemList>
+                </Card>
+              </div>
+
+              {/* Bento row 3: 1:1 desktop grid (Team table + Recent mail), stacked on mobile */}
+              <div className={desktop ? 'grid grid-cols-2 gap-3' : 'flex flex-col gap-3'}>
+                <Card title="Team attivo" end={<Badge variant="secondary">3 online</Badge>}>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Membro</TableHead>
+                        <TableHead>Dispositivi</TableHead>
+                        <TableHead>Ultimo accesso</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {TEAM_USERS.map((u) => (
+                        <TableRow key={u.handle}>
+                          <TableCell><Text variant="strong">{u.name}</Text></TableCell>
+                          <TableCell><Text numeric>{u.devices}</Text></TableCell>
+                          <TableCell>{u.lastSeen}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </Card>
+
+                <Card title="Posta recente" end={<Button variant="ghost" size="xs" onClick={() => setPlace('mail')}>Apri posta</Button>} gap="sm">
+                  <ItemList aria-label="Messaggi recenti" divided flush>
+                    {messages.slice(0, 3).map((m) => (
+                      <ItemRow
+                        key={m.id}
+                        leading={<Avatar name={m.from} size="sm" />}
+                        title={m.from}
+                        description={m.subject}
+                        meta={m.time}
+                        unread={m.unread}
+                        onClick={() => { openMail(m); setPlace('mail') }}
+                      />
+                    ))}
+                  </ItemList>
+                </Card>
+              </div>
+            </Column>
+          </Page>
+        ) : place === 'mail' ? (
           <ContentSplit
             width="lg"
             asideLabel="Elenco messaggi"
@@ -449,6 +655,7 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
             aside={
               <Panel
                 title="Posta in arrivo"
+                hideHeader={!desktop}
                 subtitle={`${visibleMail.length} messaggi · ${unreadCount} non letti`}
                 tools={
                   <Column gap="sm" fill>
@@ -471,6 +678,7 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
                     {visibleMail.map((m) => (
                       <ItemRow
                         key={m.id}
+                        leading={<Avatar name={m.from} size="sm" />}
                         title={m.from}
                         description={`${m.subject} — ${m.preview}`}
                         meta={m.time}
@@ -541,7 +749,7 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
                     </Card>
                   ) : null}
 
-                  <Card title="Risposta rapida" gap="md">
+                  <Column gap="sm">
                     <Textarea
                       aria-label="Testo risposta"
                       placeholder={`Rispondi a ${activeMail.from}…`}
@@ -550,62 +758,77 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
                     />
                     <Cluster>
                       <Spacer />
-                      <Button variant="outline" size="sm" onClick={() => setReplyText('')}>Annulla</Button>
+                      <Button variant="ghost" size="sm" onClick={() => setReplyText('')}>Annulla</Button>
                       <Button size="sm" onClick={sendReply}>
+                        Invia
                         <Icon name="send" />
-                        Invia risposta
                       </Button>
                     </Cluster>
-                  </Card>
+                  </Column>
                   </Column>
                 </Page>
               </Panel>
             ) : null}
           </ContentSplit>
         ) : place === 'records' ? (
-          <Page>
-            <Column width="page" gap="lg">
-            {/* Now focus card: hairline border, zero shadow; yields solid accent to docked Inspector (R3) */}
-            <Card>
-              <Split>
-                <Column gap="xs">
-                  <Text variant="kicker">Adesso</Text>
-                  <Heading size="card" level={2}>{focusTask.title}</Heading>
-                  <Text variant="note">{focusTask.project} · {focusTask.due}</Text>
-                </Column>
-                <Cluster gap="sm">
-                  <Button variant="outline" onClick={() => setSelectedTaskId(focusTask.id)}>Dettagli</Button>
-                  <Button variant={activeTask ? 'outline' : 'default'} onClick={() => { toggleTaskDone(focusTask.id); notify('Pratica completata.') }}>
-                    Completa
-                  </Button>
-                </Cluster>
-              </Split>
-            </Card>
-
-            <Card title="Pratiche di oggi" end={`${openTaskCount} aperte`} gap="sm">
-              <ItemList aria-label="Elenco pratiche" divided flush>
-                {tasks.map((t) => (
-                  <ItemRow
-                    key={t.id}
-                    title={t.title}
-                    description={`${t.project} · ${t.due}`}
-                    end={<Badge variant="secondary">{t.tag}</Badge>}
-                    done={t.done}
-                    current={t.id === activeTask?.id}
-                    control={
-                      <Checkbox
-                        checked={t.done}
-                        onCheckedChange={() => toggleTaskDone(t.id)}
-                        aria-label={t.title}
-                      />
-                    }
-                    onClick={() => setSelectedTaskId(t.id)}
-                  />
-                ))}
-              </ItemList>
-            </Card>
+          <Panel
+            title="Oggi"
+            hideHeader={!desktop}
+            subtitle={`${openTaskCount} attività`}
+            tools={
+              <Column fill>
+                <Input
+                  aria-label="Aggiungi attività"
+                  placeholder="+ Aggiungi attività in Oggi…"
+                  value={quickTask}
+                  onChange={(e) => setQuickTask(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') addQuickTask()
+                  }}
+                />
+              </Column>
+            }
+          >
+            <Column pad="lg" gap="lg">
+              {(
+                [
+                  { id: 'today', label: 'Oggi' },
+                  { id: 'tomorrow', label: 'Domani' },
+                  { id: 'week', label: 'Prossimi 7 giorni' },
+                ] as const
+              ).map((grp) => {
+                const list = tasks.filter((t) => t.group === grp.id)
+                if (list.length === 0) return null
+                return (
+                  <Column key={grp.id} gap="xs">
+                    <Cluster gap="sm" align="center">
+                      <Text variant="strong">{grp.label}</Text>
+                      <Text variant="note" numeric>{list.length}</Text>
+                    </Cluster>
+                    <ItemList aria-label={grp.label} divided flush>
+                      {list.map((t) => (
+                        <ItemRow
+                          key={t.id}
+                          title={t.title}
+                          meta={<Text variant="note" numeric>{t.due}</Text>}
+                          done={t.done}
+                          current={t.id === activeTask?.id}
+                          control={
+                            <Checkbox
+                              checked={t.done}
+                              onCheckedChange={() => toggleTaskDone(t.id)}
+                              aria-label={t.title}
+                            />
+                          }
+                          onClick={() => setSelectedTaskId(t.id)}
+                        />
+                      ))}
+                    </ItemList>
+                  </Column>
+                )
+              })}
             </Column>
-          </Page>
+          </Panel>
         ) : (
           <Page>
             <Column width="page" gap="lg">

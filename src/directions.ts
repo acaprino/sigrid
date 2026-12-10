@@ -115,7 +115,7 @@ export const DIRECTIONS: readonly DirectionDef[] = [
     iconPack: 'phosphor',
     soundPack: 'kinetic',
     motion: { ease: 'ease-out', pace: 1 },
-    frame: { id: 'feed', shell: 'line', top: 'bar', nav: 'tabs', statusBar: false, ground: 'paper', measure: 'prose' },
+    frame: { id: 'feed', shell: 'line', top: 'none', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full' },
   },
   {
     id: 'clean',
@@ -190,9 +190,9 @@ function kineticSurfaces(from: { readonly light: Surfaces; readonly dark: Surfac
 }
 
 /**
- * The ladder of `clean` (Professional): pure white work canvas (`#ffffff`), whisper cool-gray sidebar (`#f7f8fa`),
- * ultra-quiet hairlines (`#eef0f3`) and crisp ink (`#18191c`) in light; crisp charcoal (`#111214` canvas, `#0c0d0f`
- * sidebar, `#18191d` cards, `#23252a` hairlines) in dark — Apple / TickTick corporate cleanliness with zero chrome clutter.
+ * The ladder of `clean` (Professional): pure white work canvas, whisper cool-gray sidebar, ultra-quiet hairlines and
+ * crisp near-black ink in light; crisp charcoal canvas with deeper sidebar and quiet hairline cards in dark — modern
+ * corporate cleanliness with zero chrome clutter.
  */
 function professionalSurfaces(from: { readonly light: Surfaces; readonly dark: Surfaces }): { readonly light: Surfaces; readonly dark: Surfaces } {
   const { glass: _light, ...light } = from.light
@@ -226,13 +226,13 @@ export function directionTheme(pick: DirectionThemePick): ThemeDef {
     const base = colorTheme({ id, label, color, spot: pick.spot, material: 'solid' })
     return { ...base, selection: 'neutral', controls: 'divider', keys: 'plain', radii: { sm: 8, md: 12, lg: 20, xl: 20, button: 12, chip: 9999 }, surfaces: kineticSurfaces(base.surfaces!, color === def.color) }
   }
-  // `clean` (Professional): crisp white/obsidian zinc surfaces with monochrome chrome and one focused brand accent.
+  // `clean` (Professional): crisp white/charcoal corporate surfaces with sharp 3/4/6px architectural corners and one accent.
   const base = colorTheme({ id, label, color, spot: isAccentColor(pick.spot) ? pick.spot : null, harmony: 'monochromatic', sidebar: 'tenue', ground: 'neutral', material: 'solid' })
   return {
     ...base,
     controls: 'divider',
     keys: 'plain',
-    radii: { sm: 6, md: 8, lg: 10, xl: 12, button: 8, chip: 6 },
+    radii: { sm: 3, md: 4, lg: 6, xl: 8, button: 4, chip: 4 },
     surfaces: professionalSurfaces(base.surfaces!),
   }
 }

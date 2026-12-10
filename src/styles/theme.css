@@ -296,7 +296,7 @@
   [data-direction="clean"] {
     --card-pad: 1.25rem;
     --card-gap: 1rem;
-    --card-title-size: 0.9375rem;
+    --card-title-size: 1rem;
     --card-title-leading: 1.375rem;
     --card-description-size: 0.8125rem;
     --card-description-leading: 1.125rem;
@@ -1534,7 +1534,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 :is([data-slot="day-strip"][data-days="disc"], [data-direction="kinetic"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-item"] {
   background: transparent;
   color: var(--color-ink-mute);
-  gap: 0.3125rem;
+  gap: 0.25rem;
   padding: 0;
   border-radius: 0.625rem;
 }
@@ -1577,7 +1577,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   color: var(--color-ink-soft);
 }
 :is([data-slot="day-strip"][data-days="disc"], [data-direction="kinetic"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-item"][data-future] :is([data-slot="day-strip-num"], :not([data-has-day]) [data-slot="day-strip-note"]) {
-  opacity: 0.5;
+  color: var(--color-ink-mute);
 }
 :is([data-slot="day-strip"][data-days="disc"], [data-direction="kinetic"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-item"][data-today][aria-checked="false"] :is([data-slot="day-strip-num"], [data-slot="day-strip-note"]) {
   color: var(--color-ink);
@@ -1765,7 +1765,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   border-radius: 9999px;
   min-height: 1.75rem;
   height: auto;
-  padding: 4px 11px;
+  padding: 4px 12px;
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--color-ink-mute);
@@ -1803,6 +1803,28 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 [data-direction="kinetic"] button[data-slot="setting-row"] {
   border-radius: 0;
 }
+/* Kinetic desktop sidebar (Phazly shell.css): neutral active pill in --kinetic-muted, no accent side bar. */
+[data-direction="kinetic"] [data-slot="sidebar"] {
+  background-color: var(--color-paper);
+}
+[data-direction="kinetic"] :is([data-slot="nav-item"], [data-slot="nav-item"] [data-slot="highlight"])::before {
+  display: none;
+}
+[data-direction="kinetic"] [data-slot="nav-item"] {
+  border-radius: 12px;
+}
+[data-direction="kinetic"] [data-slot="nav-item"][aria-current="page"] {
+  background-color: var(--kinetic-muted);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+[data-direction="kinetic"] [data-slot="nav-item"][aria-current="page"]:has([data-slot="highlight"]) {
+  background-color: transparent;
+}
+[data-direction="kinetic"] [data-slot="nav-item"] [data-slot="highlight"] {
+  border-radius: 12px;
+  background-color: var(--kinetic-muted);
+}
 
 /* Clean (Professional): Apple / TickTick / modern corporate workspace — frameless full-height columns, pure white
    canvas, borderless soft-filled search/quick-add fields, borderless soft neutral selection pills (no Fluent side bar),
@@ -1828,7 +1850,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   background-color: color-mix(in srgb, var(--color-ink) 4.5%, transparent);
   border-color: transparent;
   box-shadow: none;
-  border-radius: 8px;
+  border-radius: 4px;
 }
 [data-direction="clean"] [data-slot="panel-tools"] :is([data-slot="input"], [data-slot="search-field-input"]):focus {
   background-color: var(--color-raised);
@@ -1838,7 +1860,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   display: none;
 }
 [data-direction="clean"] [data-slot="nav-item"] {
-  border-radius: 8px;
+  border-radius: 4px;
 }
 [data-direction="clean"] [data-slot="nav-item"]:not([aria-current="page"]):hover {
   background-color: color-mix(in srgb, var(--color-ink) 4%, transparent);
@@ -1855,12 +1877,12 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   box-shadow: none;
 }
 [data-direction="clean"] [data-slot="nav-item"] [data-slot="highlight"] {
-  border-radius: 8px;
+  border-radius: 4px;
   background-color: color-mix(in srgb, var(--color-ink) 6.5%, transparent);
   box-shadow: none;
 }
 [data-direction="clean"] [data-slot="item-row"] {
-  border-radius: 8px;
+  border-radius: 4px;
 }
 [data-direction="clean"] [data-slot="item-row"]:not([aria-current="true"], [data-current]):hover {
   background-color: color-mix(in srgb, var(--color-ink) 3%, transparent);
@@ -1875,7 +1897,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   font-weight: 400;
 }
 [data-direction="clean"] [data-slot="checkbox-control"] {
-  border-radius: 4px;
+  border-radius: 3px;
   border-color: var(--color-input);
 }
 [data-direction="clean"] [data-slot="button"][data-variant="outline"] {
@@ -1890,12 +1912,12 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 }
 [data-direction="clean"] [data-slot="toggle-group"] {
   background-color: color-mix(in srgb, var(--color-ink) 4.5%, transparent);
-  border-radius: 8px;
+  border-radius: 4px;
   padding: 2px;
   box-shadow: none;
 }
 [data-direction="clean"] [data-slot="toggle-group-item"] {
-  border-radius: 6px;
+  border-radius: 3px;
   font-size: 0.8125rem;
   font-weight: 500;
 }
@@ -1905,7 +1927,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   box-shadow: 0 1px 2px color-mix(in srgb, var(--color-drop) 8%, transparent);
 }
 [data-direction="clean"] [data-slot="toggle-group-item"] [data-slot="highlight"] {
-  border-radius: 6px;
+  border-radius: 3px;
   background-color: var(--color-raised);
   box-shadow: 0 1px 2px color-mix(in srgb, var(--color-drop) 8%, transparent);
 }

@@ -312,33 +312,39 @@
   --page-pad: 1.5rem;
   --page-gap: 1.5rem;
 }
+[data-direction="dreamdiver"], [data-direction="dreamdiver"] :where([data-scheme], [style*="--elevation-xs"]) {
+  --page-pad: 1rem;
+  --page-gap: 1rem;
+}
 [data-direction="clean"], [data-direction="clean"] :where([data-scheme], [style*="--elevation-xs"]) {
   --flat: 0 0 0 0 transparent;
   --edge: 0 0 0 1px var(--color-line);
-  --elevation-light-xs: var(--edge);
-  --elevation-light-sm: var(--edge), 0 1px 2px 0 color-mix(in srgb, var(--color-drop) 6%, transparent);
-  --elevation-light-md: var(--edge), 0 4px 6px -1px color-mix(in srgb, var(--color-drop) 9%, transparent), 0 2px 4px -2px color-mix(in srgb, var(--color-drop) 8%, transparent);
-  --elevation-light-lg: var(--edge), 0 10px 15px -3px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 4px 6px -4px color-mix(in srgb, var(--color-drop) 8%, transparent);
-  --elevation-light-float: var(--edge), 0 20px 25px -5px color-mix(in srgb, var(--color-drop) 11%, transparent), 0 8px 10px -6px color-mix(in srgb, var(--color-drop) 9%, transparent);
+  --elevation-light-xs: var(--edge), 0 1px 2px 0 color-mix(in srgb, var(--color-drop) 4%, transparent);
+  --elevation-light-sm: var(--edge), 0 1px 3px 0 color-mix(in srgb, var(--color-drop) 6%, transparent);
+  --elevation-light-md: var(--edge), 0 4px 12px -2px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 2px 4px -2px color-mix(in srgb, var(--color-drop) 5%, transparent);
+  --elevation-light-lg: var(--edge), 0 12px 24px -4px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 4px 8px -4px color-mix(in srgb, var(--color-drop) 6%, transparent);
+  --elevation-light-float: var(--edge), 0 20px 32px -6px color-mix(in srgb, var(--color-drop) 12%, transparent), 0 8px 12px -6px color-mix(in srgb, var(--color-drop) 8%, transparent);
   --elevation-dark-xs: var(--edge);
   --elevation-dark-sm: var(--edge), 0 1px 2px 0 color-mix(in srgb, var(--color-drop) 40%, transparent);
-  --elevation-dark-md: var(--edge), 0 4px 8px -2px color-mix(in srgb, var(--color-drop) 55%, transparent);
-  --elevation-dark-lg: var(--edge), 0 12px 20px -4px color-mix(in srgb, var(--color-drop) 65%, transparent);
-  --elevation-dark-float: var(--edge), 0 20px 28px -6px color-mix(in srgb, var(--color-drop) 72%, transparent);
-  --surface-button-solid-light: var(--flat);
-  --surface-button-solid-dark: var(--flat);
+  --elevation-dark-md: var(--edge), 0 6px 16px -4px color-mix(in srgb, var(--color-drop) 58%, transparent);
+  --elevation-dark-lg: var(--edge), 0 14px 28px -6px color-mix(in srgb, var(--color-drop) 68%, transparent);
+  --elevation-dark-float: var(--edge), 0 22px 36px -8px color-mix(in srgb, var(--color-drop) 76%, transparent);
+  --surface-button-solid-light: inset 0 1px 0 rgb(255 255 255 / 0.16);
+  --surface-button-solid-dark: inset 0 1px 0 rgb(255 255 255 / 0.12);
   --surface-button-pressed: var(--flat);
   --surface-button-outline-light: 0 1px 2px 0 color-mix(in srgb, var(--color-drop) 5%, transparent);
   --surface-button-outline-dark: var(--flat);
-  --surface-field-light: 0 1px 2px 0 color-mix(in srgb, var(--color-drop) 5%, transparent);
+  --surface-field-light: 0 1px 2px 0 color-mix(in srgb, var(--color-drop) 4%, transparent);
   --surface-field-dark: var(--flat);
 }
 [data-direction="clean"] {
   --card-pad: 1.25rem;
   --card-gap: 1rem;
+  --card-title-size: 1rem;
+  --card-title-leading: 1.375rem;
   --card-description-size: 0.8125rem;
   --card-description-leading: 1.125rem;
-  --page-gap: 2rem;
+  --page-gap: 1.75rem;
 }
 @media (width >= 860px) {
   [data-direction="clean"] {

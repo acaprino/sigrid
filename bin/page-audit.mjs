@@ -8,15 +8,15 @@
 
 /** The rules of the audit, in the order they are reported, and what each one asks. */
 export const RULES = {
-  'type-size': 'Text is 12, 13, 14, 16, 18, 20 or 24px (R7)',
-  'type-weight': 'Text is 400, 500 or 600 (R7)',
+  'type-size': 'Text uses the base R7 scale (12, 13, 14, 16, 18, 20, 24px) or the active direction’s expression (R7)',
+  'type-weight': 'Text uses 400, 500 or 600, or 700 where the active direction or role declares it (R7)',
   spacing: 'Padding and gaps land on the 2px half step of the 4px grid (R7)',
   radius: "A corner is one of the theme's radii, concentric to one, or round (R7)",
   'inline-style': 'No colour, size, space, radius or shadow written by hand in a style attribute',
   contrast: 'Text is at least 4.5:1 on what is drawn behind it, 3:1 from 24px; a label on a fill, 3:1 and |Lc| 65 (R9)',
   'target-size': 'With a finger a control answers on 36px at least, with 44px around it where it has the room',
   overflow: 'Nothing leaves the window sideways',
-  'one-primary': 'One solid button in a region (R3)',
+  'one-primary': 'One solid primary action in a region, including BottomTabs center action (R3)',
   'surface-order': 'Elevation climbs one way: no sunken tray or card inside a raised card (R4)',
 }
 
@@ -59,6 +59,17 @@ export function auditPage(options) {
   const radiusSm = lengthOf('border-top-left-radius', 'var(--radius-sm, 4px)')
   const radiusLg = lengthOf('border-top-left-radius', 'var(--radius-lg, 10px)')
   const headingWeight = Number(getComputedStyle(document.documentElement).getPropertyValue('--font-heading-weight')) || 600
+  const rootDirection = document.documentElement.getAttribute('data-direction')
+  // Direction-specific R7 extensions (docs/specs/style-directions.md §11 & D7): `kinetic` adds Phazly Calm display,
+  // card, section, figure, day-strip and bottom-tab sizes plus weight 700; `dreamdiver`, `clean`, `neotokyo` and Base
+  // keep the base R7 scale.
+  const DIRECTION_STEPS = {
+    kinetic: {
+      sizes: [11, 12.5, 13.5, 15, 17, 19, 22, 26, 48],
+      weights: [700],
+    },
+  }
+  const directionOf = (el) => el.closest('[data-direction]')?.getAttribute('data-direction') ?? rootDirection
 
   // What the toolkit's own parts draw off the scale, on purpose, by the part's `data-slot`. A new part that leaves
   // the scale is named here, and an app's own part never is.
@@ -277,12 +288,13 @@ export function auditPage(options) {
     const said = [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim() !== '')
 
     if (said) {
+      const dirSteps = DIRECTION_STEPS[directionOf(el)]
       const size = unit(parseFloat(style.fontSize))
-      if (on('type-size') && ![...TEXT_SIZES, ...stepsOf(el, 'sizes')].some((step) => near(step, size))) {
+      if (on('type-size') && ![...TEXT_SIZES, ...stepsOf(el, 'sizes'), ...(dirSteps?.sizes ?? [])].some((step) => near(step, size))) {
         report('type-size', el, `${round(size)}px`, 'A text size off the scale: take the size from `Text`, `Heading` or the part that holds the text.')
       }
       const weight = Number(style.fontWeight)
-      if (on('type-weight') && ![400, 500, 600, headingWeight, ...stepsOf(el, 'weights')].includes(weight)) {
+      if (on('type-weight') && ![400, 500, 600, headingWeight, ...stepsOf(el, 'weights'), ...(dirSteps?.weights ?? [])].includes(weight)) {
         report('type-weight', el, String(weight), 'A weight off the scale: 400 for text, 500 for what is chosen or named, 600 for a title.')
       }
       if (on('contrast') && !el.closest(OFF) && !within(el, 'faint') && !within(el, 'mirrored')) {

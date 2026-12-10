@@ -63,6 +63,20 @@ test.describe('on a phone', () => {
     const after = await found(page, true)
     expect([...new Set(after.map((finding) => finding.rule))].sort()).toEqual(['contrast', 'inline-style', 'one-primary', 'overflow', 'radius', 'spacing', 'surface-order', 'target-size', 'type-size', 'type-weight'])
     expect(after.find((finding) => finding.rule === 'type-size')).toMatchObject({ text: '15px', where: expect.stringContaining('«Fifteen»') })
+
+    // Direction-aware R7: `kinetic` admits 17px, 22px and weight 700, while still flagging off-scale sizes (e.g. 23px).
+    await main.evaluate((node) => {
+      const box = document.createElement('div')
+      box.setAttribute('data-direction', 'kinetic')
+      box.innerHTML = '<p class="k-ok">KineticOk</p><p class="k-bad">KineticBad</p>'
+      const s = document.createElement('style')
+      s.textContent = '.k-ok { font-size: 22px; font-weight: 700 } .k-bad { font-size: 23px }'
+      document.head.append(s)
+      node.append(box)
+    })
+    const withKinetic = await found(page, true)
+    expect(withKinetic.some((f) => f.where.includes('«KineticOk»'))).toBe(false)
+    expect(withKinetic.some((f) => f.rule === 'type-size' && f.text === '23px' && f.where.includes('«KineticBad»'))).toBe(true)
   })
 })
 
