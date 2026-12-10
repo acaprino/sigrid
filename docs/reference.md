@@ -215,6 +215,7 @@ props and the contrast floors are the same in every direction.
 | Direction | For | Surfaces | Edges | Controls and corners | Card | Font, icons, sounds |
 |---|---|---|---|---|---|---|
 | `neotokyo` | Technical HUDs | The `neotokyo` ambient's | Flat controls; a hard 1px edge in place of every shadow | 32px, square | 12px inside, 16px title | Exo 2 with Chakra Petch titles and JetBrains Mono figures, `NEOTOKYO_ICONS`, `neotokyo` |
+| `desk` | Trading terminals and dense dashboards | Warm paper grays under white panels; a blue-slate near-black in dark | Flat controls; a hard 1px edge in the divider's colour in place of every shadow | 28px, 24px rows, square | 8px inside, 13px title | IBM Plex Sans with monospaced figures, `LUCIDE_ICONS`, `desk` |
 | `kinetic` | Calm consumer apps on a phone | A cool near-white under white cards; charcoal under lighter cards | Flat controls, a hairline around an outline button; a card has a hairline at its top and one soft drop | 44px, 12px buttons, pill chips, 20px cards, a graphite selection | 16px inside, 17px title | Figtree, `PHOSPHOR_ICONS`, `kinetic` |
 | `clean` | Quiet professional tools for long work | The engine's neutral grays, a subtle sidebar | Flat controls; a 1px hairline in the divider's colour around a card | 36px, 6/8/12px | 20px inside, 16px title | Instrument Sans, `DREAMDIVER_ICONS`, `focus` |
 

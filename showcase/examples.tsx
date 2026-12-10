@@ -139,7 +139,7 @@ const directionOf = (style: string | null): DirectionId | null => {
   const id = style?.startsWith('direction:') ? style.slice('direction:'.length) : null
   return isDirectionId(id) ? id : null
 }
-const DIRECTION_ICON: Readonly<Record<DirectionId, IconName>> = { dreamdiver: 'layers', neotokyo: 'threads', kinetic: 'home', clean: 'file' }
+const DIRECTION_ICON: Readonly<Record<DirectionId, IconName>> = { dreamdiver: 'layers', neotokyo: 'threads', desk: 'stats', kinetic: 'home', clean: 'file' }
 
 const DEFAULT_STYLE: StyleOption = { value: 'default', label: 'App default', description: 'The app’s own look', ambient: null, direction: null }
 const DIRECTION_STYLES: StyleOption[] = DIRECTIONS.map((d) => ({ value: directionStyle(d.id), label: d.label, description: d.description, ambient: null, direction: d.id }))

@@ -122,6 +122,7 @@ const ICON_PACK_FOR = {
   clean: LUCIDE_ICONS,
   kinetic: PHOSPHOR_ICONS,
   neotokyo: NEOTOKYO_ICONS,
+  desk: LUCIDE_ICONS,
 } as const
 
 function applyLook(el: HTMLElement, choice: Choice, scheme: ThemeScheme, color: string) {
@@ -1085,7 +1086,7 @@ function DirectionLab() {
 
   const [lab, setLab] = React.useState<LabMode>(initialLab)
   const [choice, setChoice] = React.useState<Choice>(
-    initialDir === 'base' || initialDir === 'dreamdiver' || initialDir === 'kinetic' || initialDir === 'clean' || initialDir === 'neotokyo'
+    initialDir === 'base' || initialDir === 'dreamdiver' || initialDir === 'kinetic' || initialDir === 'clean' || initialDir === 'neotokyo' || initialDir === 'desk'
       ? initialDir
       : 'clean',
   )
@@ -1231,6 +1232,7 @@ function DirectionLab() {
                       <ToggleGroupItem value="base">Base</ToggleGroupItem>
                       <ToggleGroupItem value="clean">Clean</ToggleGroupItem>
                       <ToggleGroupItem value="neotokyo">Neo-Tokyo</ToggleGroupItem>
+                      <ToggleGroupItem value="desk">Desk</ToggleGroupItem>
                     </ToggleGroup>
                   ) : null}
 

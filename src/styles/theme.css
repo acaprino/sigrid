@@ -415,6 +415,39 @@
     --card-pad: 0.75rem;
     --card-gap: 0.5rem;
   }
+
+  /* Desk: a terminal's panels. A hard 1px edge in the divider's colour where a surface had a shadow, flat controls,
+     and the least room inside a card and a page, so more rows of figures fit a screen. */
+  [data-direction="desk"],
+  [data-direction="desk"] :where([data-scheme], [style*="--elevation-xs"]) {
+    --flat: 0 0 0 0 transparent;
+    --edge: 0 0 0 1px var(--color-line);
+    --elevation-light-xs: var(--edge);
+    --elevation-light-sm: var(--edge);
+    --elevation-light-md: var(--edge), 0 6px 14px -6px color-mix(in srgb, var(--color-drop) 22%, transparent);
+    --elevation-light-lg: var(--edge), 0 10px 22px -8px color-mix(in srgb, var(--color-drop) 26%, transparent);
+    --elevation-light-float: var(--edge), 0 14px 28px -10px color-mix(in srgb, var(--color-drop) 30%, transparent);
+    --elevation-dark-xs: var(--edge);
+    --elevation-dark-sm: var(--edge);
+    --elevation-dark-md: var(--edge), 0 6px 14px -6px color-mix(in srgb, var(--color-drop) 60%, transparent);
+    --elevation-dark-lg: var(--edge), 0 10px 22px -8px color-mix(in srgb, var(--color-drop) 68%, transparent);
+    --elevation-dark-float: var(--edge), 0 14px 28px -10px color-mix(in srgb, var(--color-drop) 74%, transparent);
+    --surface-button-solid-light: var(--flat);
+    --surface-button-solid-dark: var(--flat);
+    --surface-button-pressed: var(--flat);
+    --surface-button-outline-light: var(--flat);
+    --surface-button-outline-dark: var(--flat);
+    --surface-field-light: var(--flat);
+    --surface-field-dark: var(--flat);
+  }
+  [data-direction="desk"] {
+    --card-pad: 0.5rem;
+    --card-gap: 0.5rem;
+    --card-title-size: 0.8125rem;
+    --card-title-leading: 1.125rem;
+    --page-pad: 0.5rem;
+    --page-gap: 0.5rem;
+  }
 }
 
 /* The gray baseline in dark. It follows the system (`prefers-color-scheme`, which the browser engine takes from the OS setting): no

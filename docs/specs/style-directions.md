@@ -242,6 +242,39 @@ Un HUD tecnico: programmazione, DevOps, agenti.
 | Movimento | `ease-out`, passo 0,8 |
 | Telaio | `hud`: fili, barra in alto, binario, riga di stato, fondo pagina, misura piena |
 
+### 8.1b `desk` [fatto]
+
+Un terminale di trading o una plancia operativa densa. È ricavata da Jupiter (`acaprino/jupiter`, commit `ff6590f`:
+`jupiter-desktop/src-react/src/lib/look.ts` e `src/styles/globals.css`), che usa già la base.
+
+| | Valore | In Jupiter |
+|---|---|---|
+| Seme | `#0b62c4` | Uguale |
+| Tono | `balanced` | — |
+| Armonia | `monochromatic`, nessun secondo colore se l'app non ne dichiara uno | Un solo blu |
+| Superfici in chiaro | Pagina `#fdfdfc`, fondo incassato `#f7f5f3`, pannelli `#ffffff`, filo `#dddad5`, inchiostro `#1f1e19`, testo quieto `#5f5b4e` | `--background`, `--surface-deep`, `--card`, `--border`, `--foreground`, `--muted-foreground` |
+| Superfici in scuro | Pagina `#0d1117`, fondo incassato `#090c10`, pannelli `#161b22`, menu `#23282f`, filo `#323943`, inchiostro `#eceff4`, testo quieto `#8b97a7` | Gli stessi token nel tema scuro; il fondo incassato è una scelta di questa specifica |
+| Fisica | Nessuna ombra: un filo netto da 1px nel colore del divisore; bottoni e campi piatti | Raggio zero, «stile terminale» |
+| Angoli | 0px | Uguale |
+| Bordi dei controlli | `strong` | — |
+| Tasti | `boxed` | — |
+| Misure | Controlli 28/24/24px, margini 10/8/6px, righe 24px | Uguale |
+| Pannello | 8px di margine e di passo, titolo 13/18px | — |
+| Pagina | 8px di margine e di passo | — |
+| Carattere | IBM Plex Sans; cifre e codice nel carattere monospaziato | IBM Plex Sans e IBM Plex Mono |
+| Icone | `LUCIDE_ICONS` | `lucide-react` |
+| Suoni | `desk` | — |
+| Movimento | `ease-out`, passo 0,7 | — |
+| Telaio | `workstation`: fili, barra in alto, barra laterale, riga di stato, misura piena | `Sidebar`, pannelli `Dock`, `StatusBar` |
+
+Da fare per `desk`:
+
+- I colori di mercato di Jupiter (lungo `#198653` e corto `#bf3a2b` in chiaro, `#48d583` e `#e74d3c` in scuro, più
+  un blu per la direzione «corta» distinta dal rosso) non sono nella direzione: servono come toni semantici di dato
+  nella base (`long`, `short`), non come colori scritti dall'app.
+- La scala di testo di Jupiter ha 15 e 11px, fuori dalla scala della base: stessa decisione di D7.
+- La cifra monospaziata della base è JetBrains Mono, non IBM Plex Mono.
+
 ### 8.2 `kinetic` [fatto in parte]
 
 Un'app di consumo calma, su un telefono. È ricavata da Phazly (stile «Calm»), commit `61cc37d` di

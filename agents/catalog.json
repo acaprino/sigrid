@@ -1471,7 +1471,7 @@
        "fields": [
         {
          "name": "id",
-         "type": "\"neotokyo\" | \"kinetic\" | \"dreamdiver\" | \"clean\"",
+         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"clean\"",
          "required": true
         },
         {
@@ -1556,7 +1556,7 @@
        "fields": [
         {
          "name": "direction",
-         "type": "\"neotokyo\" | \"kinetic\" | \"dreamdiver\" | \"clean\"",
+         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"clean\"",
          "required": true
         },
         {
@@ -6032,7 +6032,7 @@
         },
         {
          "name": "level",
-         "type": "1 | 2 | 3 | 4 | 6 | 5",
+         "type": "1 | 2 | 3 | 5 | 6 | 4",
          "doc": "The level of the heading in the screen's outline (1 to 6). Absent: 1 for a page, 2 for a section, 3 for the others."
         },
         {
@@ -13704,7 +13704,7 @@
         },
         {
          "name": "direction",
-         "type": "\"neotokyo\" | \"kinetic\" | \"dreamdiver\" | \"clean\"",
+         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"clean\"",
          "doc": "Curated style direction id whose recommended `FrameDef` drives the shell."
         },
         {
@@ -13878,7 +13878,7 @@
         },
         {
          "name": "direction",
-         "type": "\"neotokyo\" | \"kinetic\" | \"dreamdiver\" | \"clean\"",
+         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"clean\"",
          "doc": "Curated style direction id whose recommended `FrameDef` drives the shell."
         },
         {
@@ -18627,7 +18627,7 @@
         },
         {
          "name": "headingLevel",
-         "type": "1 | 2 | 3 | 4 | 6 | 5",
+         "type": "1 | 2 | 3 | 5 | 6 | 4",
          "doc": "The level of the form and confirmation headings in the page outline. Defaults to 2."
         },
         {
