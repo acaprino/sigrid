@@ -13,6 +13,7 @@ export const PROVENANCE_FILE = 'provenance.json'
 /** Plugin manifests whose top-level version stays aligned with package.json at every release. */
 export const PLUGIN_MANIFESTS = [
   'plugins/sigrid/plugin.json',
+  'plugins/sigrid/plugin.yaml',
   'plugins/sigrid/.claude-plugin/plugin.json',
   'plugins/sigrid/package.json',
 ]
