@@ -97,6 +97,7 @@ import {
   ToolbarTabsSample,
 } from './nav-components'
 import { DataTables, Graphs, LongLists, Reorders, RichTexts, Tables } from './data'
+import { RichTextEditors } from './rich-text-editor'
 import { AvatarExample, SaveExample } from './editing-examples'
 import { WidgetGridExample } from './widget-grid'
 import { Kanban } from './kanban'
@@ -208,7 +209,7 @@ const RECENT_STORAGE_KEY = 'sigrid.showcase.recent.v1'
 
 const SOUND_DEMOS = new Set<DemoId>([
   'button', 'checkbox', 'switch', 'slider', 'progress', 'sheet',
-  'form-field', 'pickers', 'auth-form', 'contact-form', 'rich-text', 'item-rows', 'description-rows',
+  'form-field', 'pickers', 'auth-form', 'contact-form', 'rich-text', 'rich-text-editor', 'item-rows', 'description-rows',
   'composition', 'sidebar-controls', 'data-table', 'reorder', 'graph',
   'nav-pages', 'sheet-pile', 'swipe-deck', 'card-carousel', 'command-palette',
 ])
@@ -641,6 +642,7 @@ export function ShowcaseShell({
       case 'kanban': return <Kanban animated={animated} />
       case 'schedule': return <Schedules animated={animated} />
       case 'rich-text': return <RichTexts />
+      case 'rich-text-editor': return <RichTextEditors />
       case 'graph': return <Graphs />
       case 'dock': return <Docks animated={animated} />
       case 'terminal': return <Terminals />

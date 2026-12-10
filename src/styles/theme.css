@@ -1053,6 +1053,7 @@
   [data-slot="reasoning-text"],
   [data-slot="response-stream-body"],
   [data-slot="rich-text-content"],
+  [data-slot="rich-text-editor-content"],
   [data-slot="code-view"] .cm-content,
   [data-selectable]:not([data-selectable="false"]) {
     -webkit-user-select: text;
@@ -1288,6 +1289,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   [data-slot="color-picker-inline"],
   [data-slot="command-palette"],
   [data-slot="rich-text"],
+  [data-slot="rich-text-editor"],
   [data-slot="file-drop"],
   [data-scope="toast"][data-part="root"],
   [data-slot="choice-card"],
@@ -1325,7 +1327,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 [data-slot="card"][data-pad="3xl"] { --surface-pad: 3rem; }
 [data-slot="card"][data-pad="4xl"] { --surface-pad: 4rem; }
 [data-slot="graph-view-bar"] { --surface-pad: 2px; }
-:is([data-picker-surface], [data-slot="command-palette"], [data-slot="rich-text"]) { --surface-pad: 0.25rem; }
+:is([data-picker-surface], [data-slot="command-palette"], [data-slot="rich-text"], [data-slot="rich-text-editor"]) { --surface-pad: 0.25rem; }
 [data-slot="select-content"][data-layout="cards"] { --surface-pad: 0.5rem; }
 :is([data-slot="color-picker-content"], [data-slot="color-picker-inline"]) { --surface-pad: 0.75rem; }
 :is([data-slot="file-drop"], [data-scope="toast"][data-part="root"], [data-slot="choice-card"], [data-slot="message"][data-from="user"] [data-slot="message-body"]) {
@@ -3462,4 +3464,167 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
    it wins over the `@theme` value on the same element. */
 [data-font="system"] {
   --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+}
+
+/* RichTextEditor: document canvas typography, headings, tables, column resizing, blockquotes, lists, indentation,
+   inline code, search match decorations, and empty placeholder, all mapped exclusively to Sigrid theme tokens. */
+[data-slot="rich-text-editor"] {
+  container-type: inline-size;
+}
+[data-slot="rich-text-editor-content"] .ProseMirror {
+  min-height: 15rem;
+  outline: none;
+  color: var(--color-ink);
+  word-wrap: break-word;
+}
+[data-slot="rich-text-editor-content"] .ProseMirror > * + * {
+  margin-top: 0.5rem;
+}
+[data-slot="rich-text-editor-content"] .ProseMirror p[data-placeholder]::before {
+  content: attr(data-placeholder);
+  float: inline-start;
+  height: 0;
+  pointer-events: none;
+  color: var(--color-ink-mute);
+}
+[data-slot="rich-text-editor-content"] .ProseMirror h1 {
+  font-family: var(--font-heading, var(--font-sans));
+  font-size: var(--text-2xl);
+  line-height: var(--text-2xl--line-height);
+  font-weight: var(--font-weight-semibold);
+  margin-top: 1rem;
+}
+[data-slot="rich-text-editor-content"] .ProseMirror h2 {
+  font-family: var(--font-heading, var(--font-sans));
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+  font-weight: var(--font-weight-semibold);
+  margin-top: 0.875rem;
+}
+[data-slot="rich-text-editor-content"] .ProseMirror h3 {
+  font-family: var(--font-heading, var(--font-sans));
+  font-size: var(--text-lg);
+  line-height: var(--text-lg--line-height);
+  font-weight: var(--font-weight-semibold);
+  margin-top: 0.75rem;
+}
+[data-slot="rich-text-editor-content"] .ProseMirror h4,
+[data-slot="rich-text-editor-content"] .ProseMirror h5,
+[data-slot="rich-text-editor-content"] .ProseMirror h6 {
+  font-family: var(--font-heading, var(--font-sans));
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  font-weight: var(--font-weight-semibold);
+  margin-top: 0.625rem;
+}
+[data-slot="rich-text-editor-content"] .ProseMirror a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+[data-slot="rich-text-editor-content"] .ProseMirror ul {
+  list-style-type: disc;
+  padding-inline-start: 1.5rem;
+}
+[data-slot="rich-text-editor-content"] .ProseMirror ol {
+  list-style-type: decimal;
+  padding-inline-start: 1.5rem;
+}
+[data-slot="rich-text-editor-content"] .ProseMirror li + li {
+  margin-top: 0.25rem;
+}
+[data-slot="rich-text-editor-content"] .ProseMirror blockquote {
+  border-inline-start: 2px solid var(--color-line);
+  padding-inline-start: 0.75rem;
+  color: var(--color-ink-soft);
+}
+[data-slot="rich-text-editor-content"] .ProseMirror code {
+  border-radius: var(--radius-sm, 4px);
+  background-color: var(--color-paper-2);
+  padding: 0.125rem 0.25rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+[data-slot="rich-text-editor-content"] .ProseMirror pre {
+  overflow-x: auto;
+  border-radius: var(--radius-md, 6px);
+  background-color: var(--color-paper-2);
+  padding: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+}
+[data-slot="rich-text-editor-content"] .ProseMirror pre code {
+  background-color: transparent;
+  padding: 0;
+}
+[data-slot="rich-text-editor-content"] .ProseMirror hr {
+  margin-block: 0.75rem;
+  border: 0;
+  border-top: 1px solid var(--color-line);
+}
+[data-slot="rich-text-editor-content"] .ProseMirror [data-indent="1"] { padding-inline-start: 1.5rem; }
+[data-slot="rich-text-editor-content"] .ProseMirror [data-indent="2"] { padding-inline-start: 3rem; }
+[data-slot="rich-text-editor-content"] .ProseMirror [data-indent="3"] { padding-inline-start: 4.5rem; }
+[data-slot="rich-text-editor-content"] .ProseMirror [data-indent="4"] { padding-inline-start: 6rem; }
+[data-slot="rich-text-editor-content"] .ProseMirror [data-indent="5"] { padding-inline-start: 7.5rem; }
+[data-slot="rich-text-editor-content"] .ProseMirror [data-indent="6"] { padding-inline-start: 9rem; }
+[data-slot="rich-text-editor-content"] .ProseMirror table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-block: 0.75rem;
+}
+[data-slot="rich-text-editor-content"] .ProseMirror table[data-align="center"] {
+  margin-inline: auto;
+}
+[data-slot="rich-text-editor-content"] .ProseMirror table[data-align="right"] {
+  margin-inline-start: auto;
+}
+[data-slot="rich-text-editor-content"] .ProseMirror :is(th, td) {
+  position: relative;
+  min-width: 3rem;
+  border: 1px solid var(--color-line);
+  padding: 0.375rem 0.625rem;
+  vertical-align: top;
+}
+[data-slot="rich-text-editor-content"] .ProseMirror th {
+  background-color: var(--color-paper-2);
+  font-weight: var(--font-weight-semibold);
+  text-align: start;
+}
+[data-slot="rich-text-editor-content"] .ProseMirror table[data-dashed] :is(th, td) {
+  border-style: dashed;
+}
+[data-slot="rich-text-editor-content"] .ProseMirror table[data-alt-rows] tbody tr:nth-child(even) td {
+  background-color: color-mix(in oklab, var(--color-ink) 4%, transparent);
+}
+[data-slot="rich-text-editor-content"] .ProseMirror .selectedCell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: color-mix(in oklab, var(--color-accent-mark) 14%, transparent);
+}
+[data-slot="rich-text-editor-content"] .ProseMirror table[data-resizable="false"] .column-resize-handle {
+  display: none;
+}
+[data-slot="rich-text-editor-content"] .ProseMirror .column-resize-handle {
+  position: absolute;
+  inset-inline-end: -2px;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  pointer-events: none;
+  background-color: var(--color-accent-mark);
+}
+[data-slot="rich-text-editor-content"] .ProseMirror [data-search-match="hit"] {
+  border-radius: 2px;
+  background-color: var(--color-highlight);
+  color: var(--color-ink);
+}
+[data-slot="rich-text-editor-content"] .ProseMirror [data-search-match="active"] {
+  border-radius: 2px;
+  background-color: var(--color-accent-mark);
+  color: var(--color-accent-mark-ink);
 }

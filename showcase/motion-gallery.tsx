@@ -61,6 +61,7 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
   lightbox: ['dialog', 'media-expand'],
   'card-carousel': ['swipe-page', 'rubber', 'detent'],
   'rich-text': ['press', 'popup', 'tooltip'],
+  'rich-text-editor': ['press', 'popup', 'tooltip', 'dialog'],
   dock: ['tooltip'],
   toolbar: ['press', 'tooltip'],
   'composition-panes': ['nav-page'],
