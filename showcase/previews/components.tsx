@@ -3,9 +3,9 @@ import { GeneratedAvatar, avatarSeed } from '../../src/avatar-picker'
 import type { ReactNode } from 'react'
 import { COLORS } from '../../src/index'
 import {
-  SaveStatus, ArticleHeader, ChipsInput, DateField, DateRangeField, DescriptionList, DurationField, Empty,
+  AgentTrail, SaveStatus, ArticleHeader, ChangeSummary, ChipsInput, DateField, DateRangeField, DecisionInbox, DescriptionList, DurationField, Empty,
   FormField, HubGrid, ItemList, ItemRow, MarkdownBlocks, Note, OnThisPage,
-  OverflowList, PermissionRequest, ResponseStream, SearchField, SettingRow, Steps, Swatches, Toasts,
+  OverflowList, PermissionRequest, ResponseStream, SearchField, SettingRow, Steps, Swatches, Toasts, ToolCallCard, ToolCallGroup,
 } from '../../src/components'
 import { Badge, Button, Card, Checkbox, Cluster, Column, Heading, Icon, Input, Skeleton, Switch, Text } from '../../src/primitives'
 import { ContactPreview, ProjectPicker } from '../interaction-examples'
@@ -95,6 +95,43 @@ export const componentPreviews = {
       target="Research workspace"
       onAllow={noop}
       onDeny={noop}
+    />
+  ),
+  'change-summary': (
+    <ChangeSummary
+      title="Scan summary"
+      period="Just now"
+      animated={false}
+      changes={[
+        { label: 'Discovered installs', change: '14 copies (+3)', tone: 'good', direction: 'up' },
+        { label: 'PATH conflicts', change: '2 shadowed', tone: 'warning' },
+      ]}
+    />
+  ),
+  'decision-inbox': (
+    <DecisionInbox
+      animated={false}
+      decisions={[
+        { id: 'p-1', title: 'Replace legacy hook?', tags: ['muro'], primary: 'Replace', secondary: 'Keep' },
+        { id: 'p-2', title: 'Remove shadowed copy', primary: 'Remove', secondary: 'Skip', collapsed: true },
+      ]}
+    />
+  ),
+  'tool-call-card': (
+    <ToolCallGroup animated={false}>
+      <ToolCallCard name="read_file" summary="receipt.ts" status="success" duration={180} animated={false} />
+      <ToolCallCard name="search_web" summary="3 matches" status="success" duration={640} animated={false} />
+    </ToolCallGroup>
+  ),
+  'agent-trail': (
+    <AgentTrail
+      title="Harmonize plugins"
+      animated={false}
+      steps={[
+        { id: 'p-1', title: 'Validate inputs', state: 'done', duration: 2400 },
+        { id: 'p-2', title: 'Sync manifests', state: 'running', status: 'Writing' },
+        { id: 'p-3', title: 'Save changes', state: 'pending', gate: true },
+      ]}
     />
   ),
   'response-stream': (

@@ -1,17 +1,19 @@
 // A task planner for choosing today's work, capturing ideas, and sorting them one at a time.
 import * as React from 'react'
-import { colorTheme, DEFAULT_WORDS, useInteraction } from '../src/index'
+import { ambientFrame, colorTheme, DEFAULT_WORDS, useInteraction, type FrameDef } from '../src/index'
 import { ReorderList } from '../src/reorder'
 import { Badge, Button, Checkbox, Cluster, Column, Count, Dot, Heading, Icon, Input, Page, Progress, ProgressRing, Select, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Split, Text, Textarea, ToggleGroup, ToggleGroupItem, type IconName } from '../src/primitives'
 import { ChipsInput, DateField, Dialog, Empty, FocusCard, FormField, ItemGroup, ItemList, ItemRow, SearchField, dayPicks, type ItemFact, type ToastItem } from '../src/components'
-import { AppShell, DrawerButton, Inspector, NavItem, NavList, PageHead, PillBar, Sidebar, SidebarGroup, ToolbarBrand, ToolbarButton, ToolbarSearch, ToolbarSpacer } from '../src/layout'
+import { AmbientShell, Inspector, NavItem, NavList, SidebarGroup, StatusBar, StatusCell, ToolbarButton, ToolbarSearch, WindowControls, type AmbientPlace } from '../src/layout'
 import { Board, BoardCard, CommandsProvider, KeyHints, UNDO_COMMAND, useCommand, useInteractionUndo } from '../src/assemblies'
-import { AppBar, Host, appKeys, type AppProps } from './hosts'
+import { Host, appKeys, type AppProps } from './hosts'
 
 const APP = 'daylist'
 const APP_NAME = 'Daylist'
 // design-check-ignore-next-line color-value: Daylist's accent is an input to the theme engine.
 export const THEME = colorTheme({ id: APP, label: APP_NAME, color: '#00857a' })
+// Explicit default frame when the showcase is in "App default" mode (no ambient selected).
+const DEFAULT_FRAME: FrameDef = ambientFrame('corporate')
 
 const TODAY = dayPicks()[0]!.value
 const day = (iso: string) => new Date(`${iso}T12:00:00`)
@@ -134,7 +136,6 @@ function DaylistApp({ device, host, animated, density, look }: AppProps) {
   const [sortChoices, setSortChoices] = React.useState<{ id: string; date: string; project: string } | null>(null)
   const [capture, setCapture] = React.useState('')
   const [adding, setAdding] = React.useState(false)
-  const [menu, setMenu] = React.useState(false)
   const [query, setQuery] = React.useState('')
   const [searching, setSearching] = React.useState(false)
   const [notices, setNotices] = React.useState<ToastItem[]>([])
@@ -201,7 +202,6 @@ function DaylistApp({ device, host, animated, density, look }: AppProps) {
       setChosen(null)
     }
     setView(next)
-    setMenu(false)
   }
 
   const complete = (target: Task) => {
@@ -293,22 +293,17 @@ function DaylistApp({ device, host, animated, density, look }: AppProps) {
   )
 
   const projectsIn = (area: (typeof AREAS)[number]) => area.projects.map((item) => nav(`project:${item.id}`, <Dot color={area.color} />, item.title, open.filter((task) => task.project === item.id).length))
-  const sidebar = phone ? undefined : (
-    <Sidebar aria-label="Task destinations" open={menu} onOpenChange={setMenu} animated={animated}>
-      {VIEWS.map((item) => nav(item.id, <Icon name={item.icon} />, item.label, item.id === 'stack' ? stack.length : item.id === 'today' ? due.length : undefined))}
+  const sidebarExtra = (
+    <>
       {AREAS.map((area) => <SidebarGroup key={area.id} label={area.title} icon={<Icon name="folder" />} collapsible>{projectsIn(area)}</SidebarGroup>)}
       <SidebarGroup label="Labels" icon={<Icon name="labels" />} collapsible>
         {Object.keys(LABELS).map((tag) => nav(`label:${tag}`, <Dot color={LABELS[tag]} />, tag))}
       </SidebarGroup>
-    </Sidebar>
+    </>
   )
 
-  const backLabel = `Back to ${title}`
-  const desktopBar = (
+  const desktopTools = (
     <>
-      <DrawerButton onOpen={() => setMenu(true)} animated={animated} />
-      <ToolbarBrand name={APP_NAME} />
-      <ToolbarSpacer />
       <ToolbarSearch label="Search tasks" shortcut="/" value={query} onValueChange={setQuery} open={searching} onOpenChange={setSearching} absent={!listView} animated={animated} />
       <ToolbarButton label="Capture to Stack" variant="outline" icon={<Icon name="plus" />} onClick={() => setAdding(true)} animated={animated}>Capture</ToolbarButton>
     </>
@@ -336,40 +331,23 @@ function DaylistApp({ device, host, animated, density, look }: AppProps) {
         ? `${scope.length} open ${scope.length === 1 ? 'task' : 'tasks'}`
         : undefined
 
-  const phoneHead = (
-    <PageHead
-      level={2}
-      title={task ? task.title : title}
-      titleRef={phoneHeading}
-      description={task ? (PROJECTS.find((item) => item.id === task.project)?.title ?? (task.date ? when(task.date) : undefined)) : subtitle}
-      start={task || project ? (
-        <Button variant="ghost" size="icon-sm" aria-label={backLabel} onClick={() => task ? closeTask() : go('projects')}>
-          <Icon name="back" />
-        </Button>
-      ) : undefined}
-      end={listView && !task ? (
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          edge="end"
-          aria-label="Search tasks"
-          aria-expanded={searching || Boolean(query)}
-          aria-pressed={searching || Boolean(query)}
-          onClick={() => {
-            if (searching && !query) setSearching(false)
-            else setSearching((open) => !open)
-          }}
-        >
-          <Icon name="search" />
-        </Button>
-      ) : undefined}
-    >
-      {listView && !task && (searching || query) ? (
-        <SearchField aria-label="Search tasks" placeholder="Search tasks" value={query} onValueChange={setQuery} />
-      ) : null}
-      {listView && !task ? viewSwitch : view === 'stack' && !task ? stackSwitch : null}
-    </PageHead>
-  )
+  // Lists, forms and Kanban boards stay on paper (R4), and Board always keeps full width regardless of ambient measure.
+  const places: readonly AmbientPlace[] = VIEWS.map((item) => ({
+    id: item.id,
+    label: item.label,
+    icon: item.icon,
+    count: item.id === 'stack' ? stack.length : item.id === 'today' ? due.length : undefined,
+    countLabel: 'items',
+    measure: (item.id === 'today' || item.id === 'upcoming') && presentation === 'board' ? 'full' : undefined,
+    ground: 'paper',
+  }))
+
+  const isNativeDesktop = !phone && host === 'native'
+  const nativeControls = isNativeDesktop ? (
+    <div inert aria-hidden="true" className="hidden self-stretch @xl/showcase:flex">
+      <WindowControls onMinimize={() => {}} onMaximizeToggle={() => {}} onClose={() => {}} />
+    </div>
+  ) : undefined
 
   const drawRows = (items: readonly Task[], group: string) => (
     <ItemList flush divided aria-label={group} animated={animated}>
@@ -609,35 +587,96 @@ function DaylistApp({ device, host, animated, density, look }: AppProps) {
     </Dialog>
   )
 
+  const statusStrip = (
+    <StatusBar>
+      <StatusCell>{LONG.format(day(TODAY))}</StatusCell>
+      <StatusCell mono>{due.length} due</StatusCell>
+      <StatusCell mono>{stack.length} in stack</StatusCell>
+      {timer ? <StatusCell end mono tone="warning">{timerValue} focus</StatusCell> : <StatusCell end tone="success">Synced</StatusCell>}
+    </StatusBar>
+  )
+
+  const subviewOverride = project || label
+    ? { ground: 'paper' as const, ...(presentation === 'board' ? { measure: 'full' as const } : {}) }
+    : undefined
+
+  const shellFrame = look.ambient
+    ? { ambient: look.ambient, ...(subviewOverride ? { frame: subviewOverride } : {}) }
+    : { frame: subviewOverride ? { ...DEFAULT_FRAME, ...subviewOverride } : DEFAULT_FRAME }
+
   return (
     <Host app={APP} device={device} host={host} animated={animated} theme={THEME} look={look} density={density} address={`${APP}.example/${view.replace(':', '/')}`} notices={notices} onDismiss={dismiss}>
-      <AppShell
-        frame={phone ? 'line' : 'sheet'}
-        desktop={!phone && host === 'native'}
-        contentLabel={phone && task ? task.title : title}
-        titleBar={phone ? <>{phoneHead}{overlay}</> : <AppBar device={device} host={host} label={APP_NAME} overlays={overlay}>{desktopBar}</AppBar>}
-        sidebar={sidebar}
-        inspector={phone ? undefined : <Inspector title="Task details" open={Boolean(task)} onOpenChange={(open) => { if (!open) setChosen(null) }} animated={animated} footer={taskActions}>{editor}</Inspector>}
-        actions={phone && task ? taskActions : undefined}
-        footer={phone ? undefined : <KeyHints ids={['daylist.stack', 'daylist.search', UNDO_COMMAND]} />}
-        bottomBar={phone ? (
-          <PillBar
-            aria-label="Task destinations"
-            items={VIEWS.map((item) => ({ value: item.id, label: item.label, icon: <Icon name={item.icon} /> }))}
-            value={project ? 'projects' : view}
-            onValueChange={go}
-            onReselect={task ? closeTask : project ? () => go('projects') : undefined}
-            action={{ label: 'Capture to Stack', icon: <Icon name="plus" />, hasPopup: 'dialog', onClick: () => setAdding(true) }}
+      <AmbientShell
+        {...shellFrame}
+        desktop={isNativeDesktop}
+        dragProps={isNativeDesktop ? { 'data-tauri-drag-region': '' } : undefined}
+        windowControls={nativeControls}
+        brand={{ name: APP_NAME, page: project || label ? title : undefined }}
+        places={places}
+        place={view}
+        onPlaceChange={go}
+        onPlaceReselect={project || label ? () => go('projects') : undefined}
+        navLabel="Task destinations"
+        sidebarExtra={sidebarExtra}
+        sidebarExtraLabel="Projects and labels"
+        tools={desktopTools}
+        status={statusStrip}
+        footer={<KeyHints ids={['daylist.stack', 'daylist.search', UNDO_COMMAND]} />}
+        inspector={
+          <Inspector
+            title={task ? task.title : 'Task details'}
+            open={Boolean(task)}
+            onOpenChange={(open) => { if (!open) closeTask() }}
             animated={animated}
-          />
-        ) : undefined}
-      >
-        {phone && task ? (
-          <Column gap="lg" pad="lg">
+            footer={taskActions}
+          >
             {editor}
-          </Column>
-        ) : view === 'stack' ? stackView : view === 'projects' ? projectView : presentation === 'board' ? boardView : tasksView}
-      </AppShell>
+          </Inspector>
+        }
+        pageHead={{
+          level: 2,
+          title,
+          titleRef: phoneHeading,
+          description: subtitle,
+          start: project || label ? (
+            <Button variant="ghost" size="icon-sm" aria-label="Back to Projects" onClick={() => go('projects')}>
+              <Icon name="back" />
+            </Button>
+          ) : undefined,
+          end: (
+            <Cluster gap="xs">
+              {listView ? (
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Search tasks"
+                  aria-expanded={searching || Boolean(query)}
+                  aria-pressed={searching || Boolean(query)}
+                  onClick={() => {
+                    if (searching && !query) setSearching(false)
+                    else setSearching((open) => !open)
+                  }}
+                >
+                  <Icon name="search" />
+                </Button>
+              ) : null}
+              <Button variant="outline" size="icon-sm" aria-label="Capture to Stack" onClick={() => setAdding(true)}>
+                <Icon name="plus" />
+              </Button>
+            </Cluster>
+          ),
+          search: listView ? (
+            <SearchField aria-label="Search tasks" placeholder="Search tasks" value={query} onValueChange={setQuery} />
+          ) : undefined,
+          searching: listView && (searching || Boolean(query)),
+          children: listView ? viewSwitch : view === 'stack' ? stackSwitch : null,
+        }}
+        overlays={overlay}
+        contentLabel={title}
+        animated={animated}
+      >
+        {view === 'stack' ? stackView : view === 'projects' ? projectView : presentation === 'board' ? boardView : tasksView}
+      </AmbientShell>
     </Host>
   )
 }

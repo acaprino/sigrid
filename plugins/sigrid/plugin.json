@@ -1,5 +1,5 @@
 {
-  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "sigrid",
   "displayName": "Sigrid UI",
   "version": "0.0.31",

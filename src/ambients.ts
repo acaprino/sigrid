@@ -26,6 +26,32 @@ import { applyFont, applyHeadingFont, applyNumericFont, applyTheme, fontById, MO
 export const AMBIENT_IDS = ['neotokyo', 'desk', 'corporate', 'warm', 'focus', 'editorial', 'kinetic'] as const
 export type AmbientId = (typeof AMBIENT_IDS)[number]
 
+/** The seven curated frame ids paired with `AMBIENT_IDS`. */
+export const FRAME_IDS = ['hud', 'workstation', 'workspace', 'feed', 'focus', 'reading', 'scoreboard'] as const
+export type FrameId = (typeof FRAME_IDS)[number]
+
+/** Outer `AppShell` form: hairlines on paper (`'line'`) or a work sheet on the window ground (`'sheet'`). */
+export type FrameShell = 'line' | 'sheet'
+/** Top bar form: standard `TitleBar` (`'bar'`) or single top row on a sheet frame (`'unified'`). */
+export type FrameTop = 'bar' | 'unified'
+/** Where primary destinations sit on wide frames (`sidebar !== 'drawer'`). */
+export type FrameNav = 'sidebar' | 'rail' | 'tabs' | 'drawer'
+/** Content surface: base page (`'paper'`) or sunken ground under a card feed (`'quiet'`). */
+export type FrameGround = 'paper' | 'quiet'
+/** Horizontal content measure, matching `Column`'s widths (`'page'`, `'prose'`) or full width (`'full'`). */
+export type FrameMeasure = 'full' | 'page' | 'prose'
+
+/** Recommended structural frame carried by each Sigrid ambient and consumed by `AmbientShell`. */
+export interface FrameDef {
+  readonly id: FrameId
+  readonly shell: FrameShell
+  readonly top: FrameTop
+  readonly nav: FrameNav
+  readonly statusBar: boolean
+  readonly ground: FrameGround
+  readonly measure: FrameMeasure
+}
+
 /** Recommended official Sigrid icon pack id paired with an ambient (kept as data so core imports no optional packs). */
 export type AmbientIconPackId = 'neotokyo' | 'tabler' | 'lucide' | 'phosphor' | 'dreamdiver' | 'xiox' | 'remix'
 
@@ -48,6 +74,7 @@ export interface AmbientDef {
   readonly shape?: ThemeShape | undefined
   readonly radii?: ThemeRadii | undefined
   readonly controls: 'divider' | 'strong'
+  readonly selection?: 'accent' | 'neutral' | undefined
   readonly keys: 'plain' | 'boxed'
   readonly material: 'solid' | 'glass'
   readonly light?: 'bright' | undefined
@@ -65,6 +92,8 @@ export interface AmbientDef {
   readonly iconPack: AmbientIconPackId
   /** Recommended interaction sound pack id for `<InteractionSound pack={…}>` and `<SoundSettings pack={…}>`. */
   readonly soundPack: InteractionSoundPackId
+  /** Recommended shell frame (`AppShell` form, top row, navigation, status strip, ground and content measure). */
+  readonly frame: FrameDef
 }
 
 /**
@@ -101,6 +130,7 @@ export const AMBIENTS: readonly AmbientDef[] = [
     monoFont: 'mono',
     iconPack: 'neotokyo',
     soundPack: 'neotokyo',
+    frame: { id: 'hud', shell: 'line', top: 'bar', nav: 'rail', statusBar: true, ground: 'paper', measure: 'full' },
   },
   {
     id: 'desk',
@@ -124,6 +154,7 @@ export const AMBIENTS: readonly AmbientDef[] = [
     monoFont: 'mono',
     iconPack: 'tabler',
     soundPack: 'desk',
+    frame: { id: 'workstation', shell: 'line', top: 'bar', nav: 'tabs', statusBar: true, ground: 'paper', measure: 'full' },
   },
   {
     id: 'corporate',
@@ -146,6 +177,7 @@ export const AMBIENTS: readonly AmbientDef[] = [
     heading: null,
     iconPack: 'lucide',
     soundPack: 'corporate',
+    frame: { id: 'workspace', shell: 'sheet', top: 'bar', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full' },
   },
   {
     id: 'warm',
@@ -169,6 +201,7 @@ export const AMBIENTS: readonly AmbientDef[] = [
     heading: null,
     iconPack: 'phosphor',
     soundPack: 'warm',
+    frame: { id: 'feed', shell: 'sheet', top: 'bar', nav: 'tabs', statusBar: false, ground: 'quiet', measure: 'prose' },
   },
   {
     id: 'focus',
@@ -192,6 +225,7 @@ export const AMBIENTS: readonly AmbientDef[] = [
     heading: null,
     iconPack: 'dreamdiver',
     soundPack: 'focus',
+    frame: { id: 'focus', shell: 'sheet', top: 'bar', nav: 'drawer', statusBar: false, ground: 'paper', measure: 'prose' },
   },
   {
     id: 'editorial',
@@ -214,6 +248,7 @@ export const AMBIENTS: readonly AmbientDef[] = [
     heading: { font: 'serif', weight: 600 },
     iconPack: 'xiox',
     soundPack: 'editorial',
+    frame: { id: 'reading', shell: 'sheet', top: 'unified', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'prose' },
   },
   {
     id: 'kinetic',
@@ -226,18 +261,21 @@ export const AMBIENTS: readonly AmbientDef[] = [
     sidebar: 'tenue',
     palette: 'crisp',
     harmony: 'monochromatic',
-    tone: 'vivid',
+    tone: 'balanced',
+    selection: 'neutral',
     radii: { sm: 6, md: 10, lg: 14, xl: 18, button: 10, chip: 9999 },
-    controls: 'strong',
+    controls: 'divider',
     keys: 'plain',
     material: 'solid',
-    dark: { depth: 'standard', tint: 'neutral' },
+    light: 'bright',
+    dark: { depth: 'deep', tint: 'neutral' },
     density: 'normal',
     font: 'figtree',
     heading: null,
     numeric: null,
     iconPack: 'phosphor',
     soundPack: 'kinetic',
+    frame: { id: 'scoreboard', shell: 'line', top: 'bar', nav: 'rail', statusBar: false, ground: 'paper', measure: 'page' },
   },
 ] as const
 
@@ -249,9 +287,19 @@ export function isAmbientId(value: unknown): value is AmbientId {
   return (AMBIENT_IDS as readonly unknown[]).includes(value)
 }
 
+/** True when `value` is one of the curated Sigrid frame ids. */
+export function isFrameId(value: unknown): value is FrameId {
+  return (FRAME_IDS as readonly unknown[]).includes(value)
+}
+
 /** Looks up an ambient definition by id. */
 export function ambientById(id: AmbientId): AmbientDef {
   return AMBIENTS.find((a) => a.id === id) ?? AMBIENTS[0]!
+}
+
+/** Returns the recommended structural `FrameDef` paired with an ambient, ready for `AmbientShell`. */
+export function ambientFrame(id: AmbientId): FrameDef {
+  return ambientById(id).frame
 }
 
 /** Returns the `ThemeTone` preset recommended by an ambient (`null` for `balanced`), ready to pass to `applyTheme` or `applyKeptScheme`. */
@@ -279,6 +327,7 @@ export interface AmbientThemePick {
   readonly shape?: ThemeShape | undefined
   readonly radii?: ThemeRadii | undefined
   readonly controls?: 'divider' | 'strong' | undefined
+  readonly selection?: 'accent' | 'neutral' | undefined
   readonly keys?: 'plain' | 'boxed' | undefined
   readonly dark?: ThemeDark | undefined
 }
@@ -315,6 +364,7 @@ export function ambientTheme(pick: AmbientThemePick): ThemeDef {
     ...(shape ? { shape } : {}),
     ...(radii ? { radii } : {}),
     controls: pick.controls ?? def.controls,
+    ...(pick.selection ?? def.selection ? { selection: pick.selection ?? def.selection } : {}),
     keys: pick.keys ?? def.keys,
     material: pick.material ?? def.material,
     ...(def.light ? { light: def.light } : {}),

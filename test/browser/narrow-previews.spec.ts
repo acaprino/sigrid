@@ -135,8 +135,8 @@ test('attachments, toast actions and chart details stay readable on a narrow pho
 test('all layout pattern choices fit in the chapter on a narrow phone', async ({ page }) => {
   await page.goto('/?theme=blue-clean&view=layouts')
   await expect(page.getByRole('heading', { name: 'Layout patterns', exact: true })).toHaveCSS('text-wrap-style', 'balance')
-  const pattern = page.locator('#patterns').getByRole('group', { name: 'Pattern', exact: true })
-  const documents = pattern.getByRole('button', { name: 'Documents' })
+  const pattern = page.locator('#patterns').getByRole('radiogroup', { name: 'Pattern', exact: true })
+  const documents = pattern.getByRole('radio', { name: /^Documents/ })
   await expect(documents).toBeVisible()
   await expect.poll(() => pattern.evaluate((node) => {
     const bounds = node.closest('main')!.getBoundingClientRect()
@@ -145,5 +145,5 @@ test('all layout pattern choices fit in the chapter on a narrow phone', async ({
   })).toBe(true)
   await expect.poll(() => clippedButtons(pattern)).toEqual([])
   await documents.tap()
-  await expect(documents).toHaveAttribute('aria-pressed', 'true')
+  await expect(documents).toHaveAttribute('aria-checked', 'true')
 })

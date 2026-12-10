@@ -94,7 +94,7 @@ export type FilterBarProps = {
 export function FilterBar({ search, quick, filters, actions, appliedCount = 0, onClearAll, className }: FilterBarProps) {
   const words = useWords()
   return (
-    <div data-slot="filter-bar" className={cn("flex min-w-0 flex-wrap items-center justify-between gap-2", className)}>
+    <div data-slot="filter-bar" className={cn("@container/filter-bar flex min-w-0 flex-wrap items-center justify-between gap-2", className)}>
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
         {search ? (
           <SearchField
@@ -102,7 +102,7 @@ export function FilterBar({ search, quick, filters, actions, appliedCount = 0, o
             onValueChange={search.onChange}
             aria-label={search.label}
             placeholder={search.placeholder ?? search.label}
-            className="w-full sm:w-64"
+            className="w-full @[40rem]/filter-bar:w-64"
           />
         ) : null}
         {quick}

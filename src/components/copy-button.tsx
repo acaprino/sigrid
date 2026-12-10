@@ -29,16 +29,17 @@ export type CopyButtonProps = Omit<ButtonProps, "children" | "onClick" | "asChil
 }
 
 /** The clipboard of the page; where a page has none (not a secure context), the old command on a field out of sight. */
-async function write(text: string): Promise<void> {
-  if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text)
-  const field = document.createElement("textarea")
+async function write(text: string, doc: Document): Promise<void> {
+  const clipboard = doc.defaultView?.navigator.clipboard ?? navigator.clipboard
+  if (clipboard?.writeText) return clipboard.writeText(text)
+  const field = doc.createElement("textarea")
   field.value = text
   field.setAttribute("readonly", "")
   field.setAttribute("aria-hidden", "true")
   field.className = "sr-only"
-  document.body.append(field)
+  doc.body.append(field)
   field.select()
-  const done = document.execCommand("copy")
+  const done = doc.execCommand("copy")
   field.remove()
   if (!done) throw new Error("copy refused")
 }
@@ -54,10 +55,10 @@ function CopyButton({ value, label, showLabel = false, onCopied, onCopyError, va
   const failed = state === "failed"
   const icon = copied ? "check" : failed ? "alert" : "copy"
 
-  const copy = async () => {
+  const copy = async (event: React.MouseEvent<HTMLButtonElement>) => {
     clearTimeout(timer.current)
     try {
-      await write(value)
+      await write(value, event.currentTarget.ownerDocument)
       setState("copied")
       onCopied?.(value)
     } catch (error) {

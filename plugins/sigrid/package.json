@@ -7,13 +7,29 @@
   "repository": "github:acaprino/sigrid",
   "exports": {
     ".": "./opencode.mjs",
-    "./server": "./opencode.mjs"
+    "./server": "./opencode.mjs",
+    "./deepseek": "./deepseek.mjs",
+    "./package.json": "./package.json"
   },
   "files": [
     "opencode.mjs",
     "plugin.json",
     "README.md",
     "assets",
-    "skills"
-  ]
+    "skills",
+    "cordis.patch.yml",
+    "deepseek.mjs",
+    "plugin.yaml",
+    "__init__.py"
+  ],
+  "pi": {
+    "skills": [
+      "./skills"
+    ]
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
 }

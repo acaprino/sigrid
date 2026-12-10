@@ -348,7 +348,8 @@ export function ThemeCatalogChoice({ themes, chosen, scheme, tone, onTheme, text
   const id = useId()
   return (
     <ChoiceGroup id={id} label={text.label} hint={text.hint}>
-      <div role="radiogroup" aria-labelledby={id} onKeyDown={radioArrows} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="@container">
+      <div role="radiogroup" aria-labelledby={id} onKeyDown={radioArrows} className="grid grid-cols-2 gap-3 @md:grid-cols-3 @2xl:grid-cols-5">
         {themes.map((t) => {
           const on = chosen === t.id
           return (
@@ -374,6 +375,7 @@ export function ThemeCatalogChoice({ themes, chosen, scheme, tone, onTheme, text
             </button>
           )
         })}
+      </div>
       </div>
     </ChoiceGroup>
   )
@@ -782,7 +784,7 @@ export function EaseCurveChoice({
         </div>
       ) : null}
 
-      <div className="overflow-hidden rounded-lg border border-line bg-raised">
+      <div className="@container overflow-hidden rounded-lg border border-line bg-raised">
         <button
           type="button"
           data-slot="ease-curve-stage"
@@ -945,7 +947,7 @@ export function EaseCurveChoice({
           aria-labelledby={groupLabelId}
           aria-label={groupLabelId ? undefined : words.label}
           onKeyDown={radioArrows}
-          className="grid grid-cols-5 gap-1 border-t border-(--line-subtle) bg-paper/60 p-1.5"
+          className="grid grid-cols-3 @[22rem]:grid-cols-5 gap-1 border-t border-(--line-subtle) bg-paper/60 p-1.5"
         >
           {MOTION_EASE_NAMES.map((ease) => {
             const selected = value === ease

@@ -1120,6 +1120,9 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 [data-slot="radio-group-item"][data-variant="radio"][data-state="unchecked"] {
   box-shadow: var(--surface-field);
 }
+[data-slot="input-group"] > [data-slot="input"] {
+  box-shadow: none;
+}
 [data-slot="prompt-input"]:not(:has(textarea:focus-visible)) {
   box-shadow: var(--elevation-xs);
 }
@@ -1583,6 +1586,165 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     flex-wrap: wrap;
   }
 }
+/* ChangeSummary: container-responsive two-column metric rows stacking cleanly below 400px. */
+[data-slot="change-summary"] {
+  container-type: inline-size;
+}
+[data-slot="change-summary-row"] {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 1rem;
+}
+@container (max-width: 400px) {
+  [data-slot="change-summary-row"] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+  [data-slot="change-summary-label"] {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* DecisionInbox: foldable triage rows with hairline dividers and smooth grid-row collapse when animated. */
+[data-slot="decision-inbox"] {
+  container-type: inline-size;
+}
+[data-slot="decision-inbox-row"] {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+[data-slot="decision-inbox-row"][data-gone] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+[data-slot="decision-inbox-row"] + [data-slot="decision-inbox-row"] [data-slot="decision-inbox-item"] {
+  border-top: 1px solid var(--color-line);
+}
+[data-slot="decision-inbox-row"][data-gone] + [data-slot="decision-inbox-row"] [data-slot="decision-inbox-item"] {
+  border-top-color: transparent;
+}
+
+/* ToolCallCard: height-capped code previews driven by `--tc-code-max` custom property. */
+[data-slot="tool-call-card-code"][data-capped],
+[data-slot="tool-call-card-code"][data-scroll] {
+  max-height: var(--tc-code-max);
+}
+[data-slot="tool-call-card-code"][data-scroll] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* AgentHandoff: use wider tracks for a longer relay and stack where names and states would otherwise be cramped. */
+[data-slot="agent-handoff"] {
+  container-type: inline-size;
+}
+[data-slot="agent-handoff-relay"] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+}
+@container (max-width: 860px) {
+  [data-slot="agent-handoff-relay"]:has(> :nth-child(5)) {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-slot="agent-handoff-relay"]:has(> :nth-child(5)) [data-slot="agent-handoff-arrow-wide"] {
+    display: none;
+  }
+  [data-slot="agent-handoff-relay"]:has(> :nth-child(5)) [data-slot="agent-handoff-arrow-narrow"] {
+    display: block;
+  }
+}
+@container (max-width: 620px) {
+  [data-slot="agent-handoff-relay"] {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+  [data-slot="agent-handoff-arrow-wide"] {
+    display: none;
+  }
+  [data-slot="agent-handoff-arrow-narrow"] {
+    display: block;
+  }
+}
+
+/* TraceWaterfall: container-responsive tree + timeline bars, depth indentation and harmony/status bar fills. */
+[data-slot="trace-waterfall"] {
+  container-type: inline-size;
+}
+[data-slot="trace-waterfall-axis"],
+[data-slot="trace-waterfall-row"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.45fr) 7rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+[data-slot="trace-waterfall-label"] {
+  padding-inline-start: min(25%, calc(var(--wf-depth, 0) * 1rem));
+}
+[data-slot="trace-waterfall-bar"] {
+  position: absolute;
+  inset-inline-start: var(--wf-start, 0%);
+  inline-size: var(--wf-width, 2%);
+  block-size: 0.625rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-ink-mute);
+}
+[data-slot="trace-waterfall-bar"][data-kind="subagent"] {
+  background-color: var(--color-spot-mark);
+}
+[data-slot="trace-waterfall-bar"][data-kind="llm"] {
+  background-color: var(--color-accent-mark);
+}
+[data-slot="trace-waterfall-bar"][data-kind="tool"] {
+  background-color: var(--color-info);
+}
+[data-slot="trace-waterfall-bar"][data-status="failed"] {
+  background-color: var(--color-destructive);
+}
+[data-slot="trace-waterfall-child-mark"] {
+  position: absolute;
+  inset-block: 1px;
+  inset-inline-start: var(--wf-start, 0%);
+  inline-size: var(--wf-width, 4%);
+  border-radius: 1px;
+  background-color: color-mix(in srgb, var(--color-raised) 72%, transparent);
+}
+[data-slot="trace-waterfall-child-mark"][data-status="failed"] {
+  background-color: var(--color-destructive);
+}
+[data-slot="trace-waterfall-now"] {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--wf-start, 0%);
+  inline-size: 1px;
+  background-color: var(--color-spot-mark);
+}
+@container (max-width: 560px) {
+  [data-slot="trace-waterfall-axis"] {
+    display: none;
+  }
+  [data-slot="trace-waterfall-row"] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0.375rem;
+    padding-block: 0.5rem;
+  }
+  [data-slot="trace-waterfall-track"] {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+@container (max-width: 360px) {
+  [data-slot="trace-waterfall-detail"] {
+    display: none;
+  }
+}
+
 /* TurntablePlayer: vinyl platter, grooves, centre label, pivoting tonearm, rolling odometer digits and responsive deck layout. */
 [data-slot="turntable-player-grid"] {
   display: grid;
@@ -1882,6 +2044,25 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     @starting-style {
       opacity: 0;
       translate: 0 var(--motion-travel-hint);
+    }
+  }
+  /* DecisionInbox, ToolCallCard, AgentTrail, TraceWaterfall: calm non-looping transitions gated on motion allowed. */
+  [data-slot="decision-inbox"][data-animated] [data-slot="decision-inbox-row"] {
+    transition: grid-template-rows var(--motion-t-row-close) var(--motion-ease-move), opacity var(--motion-t-row-exit) var(--motion-ease-leave);
+  }
+  [data-slot="tool-call-card"][data-animated] [data-slot="tool-call-card-chevron"] svg,
+  [data-slot="tool-call-group"][data-animated] [data-slot="tool-call-group-chevron"] svg,
+  [data-slot="agent-trail"][data-animated] [data-slot="agent-trail-toggle"] svg,
+  [data-slot="agent-handoff"][data-animated] [data-slot="agent-handoff-lost-trigger"] svg {
+    transition: rotate var(--motion-t-reveal) var(--motion-ease-move), transform var(--motion-t-reveal) var(--motion-ease-move);
+  }
+  [data-slot="trace-waterfall"][data-animated] [data-slot="trace-waterfall-bar"] {
+    transition: inset-inline-start var(--motion-t-progress) var(--motion-ease-move), inline-size var(--motion-t-progress) var(--motion-ease-move);
+  }
+  [data-slot="change-summary"][data-animated] [data-slot="change-summary-row"] {
+    transition: opacity var(--motion-t-row-enter) var(--motion-ease-enter);
+    @starting-style {
+      opacity: 0;
     }
   }
   /* A row added to a moving list (`ItemList animated`) once it is shown comes in: it fades and comes down 4px. The
@@ -2952,7 +3133,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }
-  :is([data-slot="progress-range"], [data-slot="progress-segment"][data-filled], [data-slot="turntable-player-fill"], [data-slot="turntable-player-bar"], [data-slot="voice-recorder-played-bar"], [data-slot="voice-recorder-stop-mark"], [data-slot="voice-recorder-rec-dot"], [data-slot="voice-recorder"][data-mode="recording"] [data-slot="voice-recorder-bar"], [data-slot="response-stream-caret"], [data-slot="response-stream-mark"] > i[data-on]) {
+  :is([data-slot="progress-range"], [data-slot="progress-segment"][data-filled], [data-slot="turntable-player-fill"], [data-slot="turntable-player-bar"], [data-slot="voice-recorder-played-bar"], [data-slot="voice-recorder-stop-mark"], [data-slot="voice-recorder-rec-dot"], [data-slot="voice-recorder"][data-mode="recording"] [data-slot="voice-recorder-bar"], [data-slot="response-stream-caret"], [data-slot="response-stream-mark"] > i[data-on], [data-slot="trace-waterfall-bar"], [data-slot="trace-waterfall-now"]) {
     forced-color-adjust: none;
     background: Highlight;
   }
@@ -3000,7 +3181,14 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     [data-slot="pill-bar-track"],
     [data-slot="command-palette"],
     [data-slot="widget-surface"],
-    [data-slot="response-stream-chip"]
+    [data-slot="response-stream-chip"],
+    [data-slot="change-summary"],
+    [data-slot="decision-inbox"],
+    [data-slot="tool-call-card"],
+    [data-slot="agent-trail"][data-variant="raised"],
+    [data-slot="agent-handoff-agent"],
+    [data-slot="agent-handoff-card"],
+    [data-slot="trace-waterfall"]
   ) {
     border: 1px solid CanvasText;
   }

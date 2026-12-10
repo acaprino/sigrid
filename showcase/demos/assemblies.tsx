@@ -316,7 +316,13 @@ export function ChatParts() {
       <Row label="related agent components">
         <Cluster gap="sm" wrap>
           <See view="components" id="response-stream">ResponseStream (live streamed answer)</See>
+          <See view="components" id="tool-call-card">ToolCallCard &amp; ToolCallGroup (grouped JSON tool calls)</See>
+          <See view="components" id="agent-trail">AgentTrail (phased steps and approval gates)</See>
+          <See view="components" id="decision-inbox">DecisionInbox (triage queue)</See>
+          <See view="components" id="change-summary">ChangeSummary (compact scan deltas)</See>
           <See view="assemblies" id="agent-steering">AgentSteering (plan and steer queue)</See>
+          <See view="assemblies" id="agent-handoff">AgentHandoff (multi-agent relay)</See>
+          <See view="assemblies" id="trace-waterfall">TraceWaterfall (span timeline)</See>
         </Cluster>
       </Row>
     </Section>

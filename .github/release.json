@@ -5,6 +5,7 @@
     "package.json",
     "package-lock.json",
     "plugins/sigrid/plugin.json",
+    "plugins/sigrid/plugin.yaml",
     "plugins/sigrid/.claude-plugin/plugin.json",
     "plugins/sigrid/package.json"
   ],

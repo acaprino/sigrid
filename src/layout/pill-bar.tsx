@@ -4,8 +4,11 @@
 // their icon over the label inside the same pill height so icons stay visible and labels do not truncate.
 import * as React from "react"
 
+import { visibleHeight } from "../internal/app-height"
 import { ShellBottomBarContext, ShellScrollContext } from "../internal/frame"
 import { useMotion } from "../internal/motion"
+import { BOTTOM_BAR_ROOM_VAR } from "../internal/overlay"
+import { useNoticePortalContainer } from "../internal/portal-container"
 import { FOCUS_RING } from "../lib/focus"
 import { cn } from "../lib/utils"
 import { Count } from "../primitives/count"
@@ -56,9 +59,47 @@ function PillBar({ "aria-label": label, items, value, onValueChange, onReselect,
   const motion = useMotion(animated)
   const scrollTop = React.useContext(ShellScrollContext)
   const inBottomBar = React.useContext(ShellBottomBarContext)
+  const noticeContainer = useNoticePortalContainer()
   const navRef = React.useRef<HTMLElement>(null)
   const trackRef = React.useRef<HTMLDivElement>(null)
   const id = React.useId()
+
+  // Standalone PillBar floats fixed at the foot: publish its height to `--bottom-bar-room` so Toasts sit above it.
+  React.useLayoutEffect(() => {
+    const nav = navRef.current
+    if (inBottomBar || !nav || typeof ResizeObserver === "undefined") return
+    const doc = nav.ownerDocument
+    const view = doc.defaultView
+    let wroteOn: HTMLElement | null = null
+    const clear = () => {
+      if (!wroteOn) return
+      wroteOn.style.removeProperty(BOTTOM_BAR_ROOM_VAR)
+      wroteOn = null
+    }
+    const read = () => {
+      const rect = nav.getBoundingClientRect()
+      const winHeight = view && view !== window ? (view.visualViewport?.height ?? view.innerHeight) : visibleHeight()
+      const atViewportFoot = Math.abs(rect.bottom - winHeight) <= 2 && Math.abs(rect.width - (view?.innerWidth ?? 0)) <= 2
+      const hosted = noticeContainer !== undefined && noticeContainer.isConnected && Math.abs(rect.bottom - noticeContainer.getBoundingClientRect().bottom) <= 2
+      const target = hosted ? noticeContainer : atViewportFoot ? doc.documentElement : null
+      const room = target ? Math.round(rect.height) : 0
+      if (target && room > 0) {
+        if (wroteOn && wroteOn !== target) clear()
+        target.style.setProperty(BOTTOM_BAR_ROOM_VAR, `${room}px`)
+        wroteOn = target
+      } else {
+        clear()
+      }
+    }
+    read()
+    const observer = new ResizeObserver(read)
+    observer.observe(nav)
+    if (noticeContainer) observer.observe(noticeContainer)
+    return () => {
+      observer.disconnect()
+      clear()
+    }
+  }, [inBottomBar, noticeContainer])
 
   React.useLayoutEffect(() => {
     const nav = navRef.current

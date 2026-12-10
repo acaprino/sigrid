@@ -1,8 +1,10 @@
 // @acaprino/sigrid/components, the second level: primitives put together for one need. A field with its label and
 // its error, a date, a search box, a note, a row that opens, a list of items, a message of a conversation, a notice.
 // A component may use primitives and other components, never a part of the frame or an assembly (test/layers.test.ts).
+export { AgentTrail, type AgentTrailLabels, type AgentTrailProps, type TrailAgent, type TrailStep, type TrailStepState, type TrailSubstep, type TrailSubstepState, type TrailTool } from './components/agent-trail'
 export { ArticleHeader, FootnoteRef, Footnotes, Infobox, PageTurn, PullQuote, TextColumns, type ArticleHeaderProps, type Footnote, type FootnoteRefProps, type FootnotesProps, type InfoboxProps, type PageTurnProps, type PageTurnTarget, type PullQuoteProps, type TextColumnsProps } from './components/article'
 export { CALENDAR_WORDS, Calendar, calendarWords, type CalendarProps } from './components/calendar'
+export { ChangeSummary, type ChangeDirection, type ChangeSummaryProps, type ChangeTone, type MetricChange } from './components/change-summary'
 export { ChipStrip, type ChipStripItem, type ChipStripProps } from './components/chip-strip'
 export { DayStrip, type DayStripItem, type DayStripProps } from './components/day-strip'
 export { ChipsInput, type ChipsInputProps } from './components/ChipsInput'
@@ -12,6 +14,7 @@ export { ConfirmDialog, type ConfirmDialogProps } from './components/confirm-dia
 export { ContextMenu, type ContextMenuAction, type ContextMenuEntry, type ContextMenuHeading, type ContextMenuProps, type ContextMenuSubmenu } from './components/context-menu'
 export { COPIED_MS, CopyButton, type CopyButtonProps } from './components/copy-button'
 export { DateField, DateRangeField, DateTimeField, dayPicks, pastRangePicks, rangePicks, type DateFieldProps, type DatePick, type DateRange, type DateRangeFieldProps, type DateRangePick, type DateTimeFieldProps } from './components/DateField'
+export { DecisionInbox, type DecisionAnswer, type DecisionInboxProps, type DecisionItem } from './components/decision-inbox'
 export { DescriptionList, type DescriptionItem, type DescriptionListProps } from './components/description-list'
 export { Dialog, type DialogProps } from './components/Dialog'
 export { Disclosure, type DisclosureProps } from './components/disclosure'
@@ -43,6 +46,7 @@ export { Steps, type StepItem, type StepsProps } from './components/steps'
 export { Suggestions, type Suggestion, type SuggestionsProps } from './components/suggestions'
 export { Swatches, type SwatchesProps } from './components/Swatches'
 export { Toasts, type ToastAction, type ToastItem, type ToastsProps } from './components/Toasts'
+export { ToolCallCard, ToolCallGroup, type ToolCallCardProps, type ToolCallCardStatus, type ToolCallGroupProps } from './components/tool-call-card'
 export { InlineMarkdown, markdownHeadings } from './internal/markdown'
 export { MarkdownBlocks, type MarkdownBlocksProps } from './components/markdown-blocks'
 export { OnThisPage, type OnThisPageItem, type OnThisPageProps } from './components/on-this-page'

@@ -815,11 +815,12 @@ function carry(event: React.DragEvent<HTMLElement>, drag: ItemRowDrag): void {
   for (const [type, value] of Object.entries(drag.data)) transfer.setData(type, value)
   transfer.effectAllowed = drag.effect ?? "move"
   if (!drag.label || typeof transfer.setDragImage !== "function") return
-  const badge = document.createElement("div")
+  const doc = event.currentTarget.ownerDocument
+  const badge = doc.createElement("div")
   badge.setAttribute("aria-hidden", "true")
   badge.className = "pointer-events-none fixed -top-full start-0 w-max rounded-md bg-raised px-3 py-1.5 text-sm font-medium text-ink shadow-md"
   badge.textContent = drag.label
-  document.body.append(badge)
+  doc.body.append(badge)
   transfer.setDragImage(badge, 12, 12)
   setTimeout(() => badge.remove(), 0)
 }

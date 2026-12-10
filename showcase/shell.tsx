@@ -73,6 +73,8 @@ import { CatalogGroups, ChapterIndex, Overview, type RecentVisit } from './overv
 import { LookPanel } from './look-panel'
 import { DemoSound } from './demo-sound'
 import { useLocalSoundSamples } from './local-sound-samples'
+import { SoundSetsSection } from './sound-sets'
+import { FrameComposer } from './frame-composer'
 import { DEMO_MOVEMENTS, DemoMotionSettings, MotionNavigation, MotionSettingsSection } from './motion-gallery'
 import { GuidelinesView, PhilosophyView, PracticesView } from './guide'
 import { AgentsView } from './agents-guide'
@@ -100,6 +102,14 @@ import { WidgetGridExample } from './widget-grid'
 import { Kanban } from './kanban'
 import { Voice } from './voice'
 import { ResponseStreamShowcase } from './response-stream'
+import {
+  AgentHandoffShowcase,
+  AgentTrailShowcase,
+  ChangeSummaryShowcase,
+  DecisionInboxShowcase,
+  ToolCallCardShowcase,
+  TraceWaterfallShowcase,
+} from './agent-patterns'
 import { LinesComposers } from './lines-composer'
 import { Schedules } from './schedule'
 import { CodeViews, Terminals } from './terminal-code'
@@ -179,6 +189,7 @@ import {
   Wizards,
 } from './demos/assemblies'
 import {
+  AmbientShellSample,
   CompositionPanes,
   DocumentTabsSample,
   Navigation,
@@ -576,6 +587,7 @@ export function ShowcaseShell({
       case 'overflow-list': return <OverflowLists />
       case 'markdown': return <Content />
       case 'hub-grid': return <HubGridSample />
+      case 'ambient-shell': return <AmbientShellSample animated={animated} scheme={scheme} />
       case 'nav-list': return <Navigation />
       case 'document-tabs': return <DocumentTabsSample animated={animated} />
       case 'sidebar': return <SidebarSample animated={animated} />
@@ -596,12 +608,18 @@ export function ShowcaseShell({
       case 'toolbar-pager': return <ToolbarPagerSample />
       case 'chat': return <ChatParts />
       case 'agent-steering': return <Steering animated={animated} />
+      case 'agent-handoff': return <AgentHandoffShowcase animated={animated} />
+      case 'trace-waterfall': return <TraceWaterfallShowcase animated={animated} />
       case 'lines-composer': return <LinesComposers animated={animated} />
       case 'voice': return <Voice animated={animated} />
       case 'statistical-charts': return <StatisticalCharts />
       case 'treemap': return <Treemaps />
       case 'heatmap': return <Heatmaps />
       case 'permission-request': return <Permissions />
+      case 'change-summary': return <ChangeSummaryShowcase animated={animated} />
+      case 'decision-inbox': return <DecisionInboxShowcase animated={animated} />
+      case 'tool-call-card': return <ToolCallCardShowcase animated={animated} />
+      case 'agent-trail': return <AgentTrailShowcase animated={animated} />
       case 'response-stream': return <ResponseStreamShowcase animated={animated} />
       case 'wizard': return <Wizards animated={animated} />
       case 'auth-form': return <AuthForms animated={animated} />
@@ -627,6 +645,7 @@ export function ShowcaseShell({
       case 'dock': return <Docks animated={animated} />
       case 'terminal': return <Terminals />
       case 'code': return <CodeViews />
+      case 'sound-sets': return <SoundSetsSection sound={sound} onSound={setSound} animated={animated} />
       case 'motion-navigation': return <MotionNavigation animated={animated} />
       case 'motion-settings': return <MotionSettingsSection kept={{ enabled: animated, settings: motionSettings, ease, pace }} onChange={changeMotion} />
       case 'motion-feel': return <MotionFeelSection animated={animated} ease={ease} onEase={setEase} pace={pace} onPace={setPace} />
@@ -751,7 +770,7 @@ export function ShowcaseShell({
         content = (
           <PracticesView
             activeHash={id}
-            gallery={<Shells animated={animated} scheme={scheme} onScheme={setScheme} />}
+            gallery={<><FrameComposer animated={animated} density={density} /><Shells animated={animated} scheme={scheme} onScheme={setScheme} /></>}
             phones={<><NavPatterns animated={animated} /><PhoneLayouts animated={animated} density={density} /></>}
             parts={<CatalogGroups view="layouts" />}
           />
@@ -764,6 +783,7 @@ export function ShowcaseShell({
             animated={animated}
             density={density}
             look={{ scheme, shape, radii, harmony, tone, sidebar, ground, sound }}
+            onSound={setSound}
             onOpenLook={() => setLook(true)}
           />
         )

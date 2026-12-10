@@ -187,20 +187,23 @@ Passing `null` to `applyHeadingFont` or `applyNumericFont` restores the inherite
 
 `AMBIENTS` exports seven artistic GUI directions matched to an app's purpose, target audience and market. Each pairs
 existing theme dials (`shape`/`radii`, `controls`, `keys`, `sidebar`, `material`, `harmony`, `tone`, `dark`),
-typography (`font`, `heading`, optional `numeric` and `--font-mono`), `density`, and a recommended icon pack id without custom CSS:
+typography (`font`, `heading`, optional `numeric` and `--font-mono`), `density`, a recommended icon pack id, a sound
+pack, and a recommended structural `FrameDef` (`frame`, read with `ambientFrame(id)` and consumed by `AmbientShell` from
+`@acaprino/sigrid/layout`) without custom CSS:
 
-- `neotokyo` (**Programming · DevOps · AI agents**): `Exo 2` UI, `Chakra Petch` headings, `JetBrains Mono` figures/code, `square` 0px, `controls: 'strong'`, `keys: 'boxed'`, `material: 'glass'`, `compact`, `vivid`, `tetradic`, `deep` tinted dark; pairs with `NEOTOKYO_ICONS`.
-- `desk` (**Finance · Trading · Operations**): `IBM Plex Sans` UI + `JetBrains Mono` figures/code, signal amber on deep neutral dark, `square` 0px, `controls: 'strong'`, `keys: 'boxed'`, `sidebar: 'scura'`, `solid`, `compact`, `vivid`, `complementary`; pairs with `TABLER_ICONS`.
-- `corporate` (**Management · B2B · Team work**): `Instrument Sans`, `sharp` 2/4/6px, `sidebar: 'piena'`, `solid`, `normal`, `balanced`, `monochromatic`, standard neutral dark; pairs with `LUCIDE_ICONS`.
-- `warm` (**Personal · Lifestyle · Consumer**): `Nunito`, plush 18px cards and `9999px` pill buttons/chips, `glass`, `analogous`, `vivid`, warm tinted surfaces; pairs with `PHOSPHOR_ICONS`.
-- `focus` (**Productivity · ADHD · Daily focus**): `Lexend`, `soft` 4/6/10px, `large` 48px density, `calm`, `monochromatic`, `solid`, soft neutral dark; pairs with `DREAMDIVER_ICONS`.
-- `editorial` (**Learning · Knowledge · Reading**): `Atkinson Hyperlegible Next` UI, `Source Serif 4` headings, warm paper, `soft`, `normal`, `calm`, `tetradic`; pairs with `XIOX_ICONS`.
-- `kinetic` (**Sport · Fitness · Nutrition**): `Figtree` across UI, titles and tabular figures, Nitro orange (`#d14500`, true seed fill) on cool off-white light surfaces and neutral charcoal dark surfaces (`standard`), `14px` cards, `10px` buttons + `9999px` pill chips, `controls: 'strong'`, `solid`, `normal`, `vivid`, `monochromatic`; pairs with `PHOSPHOR_ICONS`.
+- `neotokyo` (**Programming · DevOps · AI agents** · frame `hud`: `line`, `rail`, `statusBar`, `full`): `Exo 2` UI, `Chakra Petch` headings, `JetBrains Mono` figures/code, `square` 0px, `controls: 'strong'`, `keys: 'boxed'`, `material: 'glass'`, `compact`, `vivid`, `tetradic`, `deep` tinted dark; pairs with `NEOTOKYO_ICONS`.
+- `desk` (**Finance · Trading · Operations** · frame `workstation`: `line`, `tabs`, `statusBar`, `full`): `IBM Plex Sans` UI + `JetBrains Mono` figures/code, signal amber on deep neutral dark, `square` 0px, `controls: 'strong'`, `keys: 'boxed'`, `sidebar: 'scura'`, `solid`, `compact`, `vivid`, `complementary`; pairs with `TABLER_ICONS`.
+- `corporate` (**Management · B2B · Team work** · frame `workspace`: `sheet`, `sidebar`, `full`): `Instrument Sans`, `sharp` 2/4/6px, `sidebar: 'piena'`, `solid`, `normal`, `balanced`, `monochromatic`, standard neutral dark; pairs with `LUCIDE_ICONS`.
+- `warm` (**Personal · Lifestyle · Consumer** · frame `feed`: `sheet`, `tabs`, `quiet`, `prose`): `Nunito`, plush 18px cards and `9999px` pill buttons/chips, `glass`, `analogous`, `vivid`, warm tinted surfaces; pairs with `PHOSPHOR_ICONS`.
+- `focus` (**Productivity · ADHD · Daily focus** · frame `focus`: `sheet`, `drawer`, `prose`): `Lexend`, `soft` 4/6/10px, `large` 48px density, `calm`, `monochromatic`, `solid`, soft neutral dark; pairs with `DREAMDIVER_ICONS`.
+- `editorial` (**Learning · Knowledge · Reading** · frame `reading`: `sheet`, `top: 'unified'`, `sidebar`, `prose`): `Atkinson Hyperlegible Next` UI, `Source Serif 4` headings, warm paper, `soft`, `normal`, `calm`, `tetradic`; pairs with `XIOX_ICONS`.
+- `kinetic` (**Sport · Fitness · Nutrition** · frame `scoreboard`: `line`, `rail`, `page`): `Figtree` across UI, titles and tabular figures, Nitro orange (`#d14500`, true seed fill) on cool off-white light surfaces and neutral charcoal dark surfaces (`standard`), `14px` cards, `10px` buttons + `9999px` pill chips, `controls: 'strong'`, `solid`, `normal`, `vivid`, `monochromatic`; pairs with `PHOSPHOR_ICONS`.
 
 Build the `ThemeDef` with `ambientTheme({ ambient: 'kinetic', color })` (omit `color` to use the ambient's
-recommended seed), pair it with `ambientTone('kinetic')`, and call `applyAmbient(document.documentElement, 'kinetic')`
+recommended seed), pair it with `ambientTone('kinetic')`, read its structural frame with `ambientFrame('kinetic')` or
+pass `ambient="kinetic"` to `<AmbientShell>` (`@acaprino/sigrid/layout`), and call `applyAmbient(document.documentElement, 'kinetic')`
 for typography and density (or pass `{ scheme }` to apply theme tokens in the same call). Preview all seven styles live
-on any of the 15 apps in **App prototypes** (`?view=prototypes&ambient=kinetic`).
+in **Layouts → AmbientShell** (`?view=layouts#ambient-shell`) and on any of the 15 apps in **App prototypes** (`?view=prototypes&ambient=kinetic`).
 
 ## Density
 

@@ -130,13 +130,15 @@ export function OnThisPage({ items, currentId, progress = false, className }: On
   const [seen, setSeen] = React.useState<string | undefined>(undefined)
   React.useEffect(() => {
     if (progress || currentId !== undefined || items.length === 0 || typeof IntersectionObserver === 'undefined') return
+    const doc = nav.current?.ownerDocument ?? document
+    const view = doc.defaultView ?? window
     const ids = key.split('\n')
-    const read = () => setSeen(readCurrent(findHeadings(document, ids), window.innerHeight / 4) ?? ids[0])
+    const read = () => setSeen(readCurrent(findHeadings(doc, ids), view.innerHeight / 4) ?? ids[0])
     read()
     // The headings sit in whatever scrolls (the page's body, a pane): watching them cross the reading line with an
     // observer whose margin is that line hears every one of those scrolls without naming the scroller.
     const watcher = new IntersectionObserver(read, { rootMargin: '0px 0px -75% 0px' })
-    for (const heading of findHeadings(document, ids)) watcher.observe(heading)
+    for (const heading of findHeadings(doc, ids)) watcher.observe(heading)
     return () => watcher.disconnect()
   }, [currentId, key, items.length, progress])
   if (items.length === 0) return null

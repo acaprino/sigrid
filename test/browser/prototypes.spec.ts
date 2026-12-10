@@ -32,6 +32,25 @@ test('action feedback supports Undo and an honest save retry', async ({ page }) 
     await expect(row).toBeVisible()
   })
 
+  await test.step('a notice in a phone preview stays inside the frame and above the bottom tabs', async () => {
+    await page.goto('/?view=prototypes&device=phone#examples-plate')
+    const plate = page.getByRole('group', { name: 'Plate live preview' })
+    await plate.getByRole('button', { name: 'Log meal' }).click()
+    const notice = plate.getByRole('status', { name: 'Notices' })
+    const card = notice.locator('[data-part="root"]').first()
+    await expect(card).toContainText('Logged «Lunch»')
+    const frame = (await plate.locator('[data-sample="example"]').boundingBox())!
+    const tabs = (await plate.locator('[data-slot="bottom-tabs"]').boundingBox())!
+    const toast = (await card.boundingBox())!
+    expect(toast.x).toBeGreaterThanOrEqual(frame.x + 12)
+    expect(toast.x + toast.width).toBeLessThanOrEqual(frame.x + frame.width - 12)
+    expect(toast.y + toast.height).toBeLessThanOrEqual(tabs.y - 8)
+    await notice.getByRole('button', { name: 'Undo' }).click()
+    await expect(plate).toContainText('1 of 4 logged')
+    await notice.getByRole('button', { name: 'Close the notice: Logged «Lunch»' }).click()
+    await expect(card).toBeHidden()
+  })
+
   await test.step('a failed save can be retried without losing newer edits', async () => {
     await page.goto('/?view=components#save-status')
     const example = page.locator('#save-status')
@@ -130,10 +149,33 @@ test.describe('phone prototype', () => {
     await app.getByRole('button', { name: 'Back to Pay' }).tap()
     await expect(app.getByRole('article', { name: 'Next bill' })).toContainText('City Water')
 
-    // Daylist at 390px keeps every PillBar icon visible and all four destination labels untruncated.
+    // Daylist at 390px uses AmbientShell's narrow layout: PageHead + BottomTabs with all four icons visible and labels untruncated.
     await page.goto('/?view=prototypes&device=phone#examples-daylist')
     const daylist = page.getByRole('group', { name: 'Daylist live preview' })
-    const pillBar = daylist.locator('[data-slot="pill-bar"]')
+    await expect(daylist.locator('[data-head="page"]')).toBeVisible()
+    const bottomTabs = daylist.locator('[data-slot="bottom-tabs"]')
+    await expect(bottomTabs).toBeVisible()
+    const tabs = await bottomTabs.evaluate((node) =>
+      [...node.querySelectorAll<HTMLElement>('[data-slot="toolbar-tab"]')].map((button) => {
+        const label = button.querySelector<HTMLElement>('[data-slot="steady-label"]') ?? button
+        const svg = button.querySelector<SVGElement>('svg')!
+        return {
+          text: label.textContent?.trim(),
+          truncated: label.scrollWidth > label.clientWidth + 1,
+          iconVisible: getComputedStyle(svg).display !== 'none' && svg.getBoundingClientRect().width > 0,
+        }
+      }),
+    )
+    expect(tabs).toEqual([
+      { text: 'Today', truncated: false, iconVisible: true },
+      { text: 'Stack', truncated: false, iconVisible: true },
+      { text: 'Upcoming', truncated: false, iconVisible: true },
+      { text: 'Projects', truncated: false, iconVisible: true },
+    ])
+
+    // PillBar at 390px keeps every icon visible and all destination labels untruncated.
+    await page.goto('/?view=layouts#pill-bar')
+    const pillBar = page.locator('[data-slot="pill-bar"]').first()
     await expect(pillBar).toBeVisible()
     const pills = await pillBar.evaluate((node) =>
       [...node.querySelectorAll<HTMLElement>('[data-slot="pill-bar-item"]')].map((button) => {
@@ -146,12 +188,7 @@ test.describe('phone prototype', () => {
         }
       }),
     )
-    expect(pills).toEqual([
-      { text: 'Today', truncated: false, iconVisible: true },
-      { text: 'Stack', truncated: false, iconVisible: true },
-      { text: 'Upcoming', truncated: false, iconVisible: true },
-      { text: 'Projects', truncated: false, iconVisible: true },
-    ])
+    expect(pills.every((p) => !p.truncated && p.iconVisible)).toBe(true)
 
     // Errands («A list read at a glance», «The frame holds still»): every row is one height, and nothing that is
     // not a row moves while the content changes by a filter, a grouping, a search and a tick.
@@ -160,9 +197,11 @@ test.describe('phone prototype', () => {
     await expect(errands.getByRole('button', { name: 'Search', exact: true })).toBeVisible()
     const drawn = () =>
       errands.evaluate((node) => {
+        // Measured from the preview's own corner: the page around it may scroll when a control is tapped.
+        const origin = node.getBoundingClientRect()
         const box = (selector: string) => {
           const rect = node.querySelector(selector)!.getBoundingClientRect()
-          return [rect.x, rect.y, rect.width, rect.height].map(Math.round)
+          return [rect.x - origin.x, rect.y - origin.y, rect.width, rect.height].map(Math.round)
         }
         const rows = [...node.querySelectorAll('[data-slot="item-list"] > li:not([data-slot="hover-highlight"])')]
         return {
