@@ -197,9 +197,11 @@ test.describe('phone prototype', () => {
     await expect(errands.getByRole('button', { name: 'Search', exact: true })).toBeVisible()
     const drawn = () =>
       errands.evaluate((node) => {
+        // Measured from the preview's own corner: the page around it may scroll when a control is tapped.
+        const origin = node.getBoundingClientRect()
         const box = (selector: string) => {
           const rect = node.querySelector(selector)!.getBoundingClientRect()
-          return [rect.x, rect.y, rect.width, rect.height].map(Math.round)
+          return [rect.x - origin.x, rect.y - origin.y, rect.width, rect.height].map(Math.round)
         }
         const rows = [...node.querySelectorAll('[data-slot="item-list"] > li:not([data-slot="hover-highlight"])')]
         return {

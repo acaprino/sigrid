@@ -7,6 +7,7 @@ import {
   SheetHeader, SheetTitle, Text, type IconName,
 } from '../src/primitives'
 import { CopyButton, Disclosure } from '../src/components'
+import { radioArrows } from '../src/assemblies'
 import { cn } from '../src/lib/utils'
 import { destination, type Destination, type ViewTarget } from './catalog'
 
@@ -326,5 +327,123 @@ export function Cell({ label, className, children }: { label: string; className?
       {children}
       <span className="text-2xs text-ink-mute">{label}</span>
     </div>
+  )
+}
+
+/** One choice of a `ChoiceGallery`: its name, what choosing it looks like, and one quiet line about it. */
+export type GalleryOption<T extends string> = {
+  value: T
+  label: string
+  description?: string
+  /** A small drawing of the result, shown inside the option before it is chosen. */
+  preview: React.ReactNode
+  /** One short word beside the name («Suggested»). */
+  badge?: string
+  disabled?: boolean
+}
+
+/**
+ * A choice made by looking: every option is a tile that shows what choosing it gives, with its name under it, and the
+ * chosen one is marked. All the options are in sight (no menu to open). `narrow="strip"` keeps one row that scrolls
+ * sideways on a phone; `narrow="wrap"` wraps there too.
+ */
+export function ChoiceGallery<T extends string>({
+  label,
+  options,
+  groups,
+  value,
+  onValueChange,
+  narrow = 'strip',
+}: {
+  label: string
+  options?: readonly GalleryOption<T>[]
+  groups?: readonly { label: string; options: readonly GalleryOption<T>[] }[]
+  value: T
+  onValueChange: (value: T) => void
+  narrow?: 'strip' | 'wrap'
+}) {
+  const root = React.useRef<HTMLDivElement>(null)
+  // A chosen tile outside the strip's window is brought into it, sideways only: the page itself does not move.
+  React.useLayoutEffect(() => {
+    const chosen = root.current?.querySelector<HTMLElement>('[aria-checked="true"]')
+    const row = chosen?.parentElement
+    if (!chosen || !row || row.scrollWidth <= row.clientWidth) return
+    const start = chosen.offsetLeft - row.offsetLeft
+    if (start < row.scrollLeft || start + chosen.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollLeft = Math.max(0, start - 16)
+  }, [value])
+  const row = (items: readonly GalleryOption<T>[]) => (
+    <div
+      className={cn(
+        'flex min-w-0 gap-2',
+        narrow === 'strip' ? '-mx-1 snap-x overflow-x-auto px-1 py-1 @3xl/showcase:flex-wrap @3xl/showcase:overflow-visible' : 'flex-wrap py-1',
+      )}
+    >
+      {items.map((option) => {
+        const chosen = option.value === value
+        return (
+          <button
+            key={option.value}
+            type="button"
+            role="radio"
+            aria-checked={chosen}
+            aria-label={option.description ? `${option.label}: ${option.description}` : option.label}
+            tabIndex={chosen ? 0 : -1}
+            disabled={option.disabled}
+            data-gallery-option={option.value}
+            title={option.description}
+            onClick={() => onValueChange(option.value)}
+            className={cn(
+              'flex w-32 shrink-0 cursor-pointer snap-start flex-col gap-1.5 rounded-lg border p-1.5 text-start outline-hidden transition-colors',
+              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-default disabled:opacity-50',
+              chosen ? 'border-accent-mark bg-selected text-selected-ink' : 'border-line bg-raised text-ink hover:bg-ink/4',
+            )}
+          >
+            <span aria-hidden="true" className="pointer-events-none block w-full">{option.preview}</span>
+            <span className="flex min-w-0 flex-col px-0.5">
+              <span className="flex min-w-0 items-center gap-1">
+                <span className="truncate text-xs font-medium">{option.label}</span>
+                {chosen ? <Icon name="check" className="ms-auto size-3.5 shrink-0" /> : null}
+              </span>
+              {option.badge || option.description ? (
+                <span className={cn('truncate text-2xs', option.badge ? 'font-medium text-accent' : chosen ? 'text-selected-ink' : 'text-ink-soft')}>
+                  {option.badge ?? option.description}
+                </span>
+              ) : null}
+            </span>
+          </button>
+        )
+      })}
+    </div>
+  )
+  return (
+    <div ref={root} role="radiogroup" aria-label={label} onKeyDown={radioArrows} className="flex min-w-0 flex-col gap-2">
+      {groups
+        ? groups.map((group) => (
+          <div key={group.label} className="flex min-w-0 flex-col">
+            <span className="text-xs font-medium text-ink-mute">{group.label}</span>
+            {row(group.options)}
+          </div>
+        ))
+        : row(options ?? [])}
+    </div>
+  )
+}
+
+/** One step of a page that is used in order: its number, what to do, one line about it, and what it holds. */
+export function Step({ n, title, hint, end, children }: { n: number; title: string; hint?: React.ReactNode; end?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <section aria-label={title} className="flex min-w-0 flex-col gap-2">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <span className="flex shrink-0 items-center gap-2 whitespace-nowrap">
+            <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center rounded-full bg-selected text-xs font-semibold text-selected-ink tabular-nums">{n}</span>
+            <Heading level={2} size="small">{title}</Heading>
+          </span>
+          {hint ? <span className="min-w-0 basis-full text-sm text-ink-soft @3xl/showcase:basis-auto">{hint}</span> : null}
+        </div>
+        {end}
+      </div>
+      {children}
+    </section>
   )
 }

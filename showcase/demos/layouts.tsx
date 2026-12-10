@@ -8,11 +8,11 @@ import {
 import {
   Badge, Button, Card as SampleCard, Checkbox, Cluster, Column, Count, Dot, DropdownMenu,
   DropdownMenuContent, DropdownMenuItem, DropdownMenuShortcut, DropdownMenuTrigger, Heading,
-  Icon, Input, Kbd, Select, Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle,
+  Icon, Input, Kbd, Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle,
   Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem,
   type SelectOption, type SheetWidth,
 } from '../../src/primitives'
-import { DescriptionList, Empty, FormField, ItemList, ItemRow, Note, SearchField, SettingRow } from '../../src/components'
+import { DescriptionList, Disclosure, Empty, FormField, ItemList, ItemRow, Note, SearchField, SettingRow } from '../../src/components'
 import {
   AmbientShell, AppShell, AppShellContext, BottomTab, BottomTabs, ContentSplit, DocumentTab, DocumentTabs, DrawerButton,
   Inspector, NavItem, NavList, Panel, Sidebar, SidebarGroup, SidebarRow, SplitPane, StatusBar, StatusCell, TitleBar,
@@ -23,7 +23,7 @@ import { CommandPalette, useCommandKey } from '../../src/assemblies'
 import { VirtualList } from '../../src/virtual'
 import { AMBIENT_PACKS } from '../hosts'
 import { AccountMenu } from '../nav-components'
-import { Cell, Code, Row, Section, See } from '../parts'
+import { Cell, ChoiceGallery, Code, Row, Section, See, Step } from '../parts'
 import { touchDensity } from '../phone'
 import { Forced, useSampleTaskRows } from './shared'
 
@@ -33,7 +33,7 @@ type AmbientFrameOption = SelectOption & { ambient: AmbientId }
 const AMBIENT_FRAME_OPTIONS: AmbientFrameOption[] = AMBIENTS.map((item) => ({
   value: item.id,
   label: item.label,
-  description: `${item.frame.id} · ${item.frame.shell} · ${item.frame.nav}${item.frame.statusBar ? ' · status' : ''}`,
+  description: `${item.frame.id} frame`,
   ambient: item.id,
 }))
 
@@ -50,21 +50,6 @@ const AMBIENT_SAMPLE_PROJECTS = [
   // design-check-ignore-next-line color-value: demo project dot colour is user data
   { id: 'project:report', label: 'Quarterly report', color: '#2f9e6e' },
 ] as const
-
-function AmbientFrameSwatch({ vars }: { vars: Record<string, string> }) {
-  const style = {
-    '--sw-1': vars['--color-sidebar-paper'],
-    '--sw-2': vars['--color-primary'],
-    '--sw-3': vars['--color-spot'] ?? vars['--color-selected'],
-  } as React.CSSProperties
-  return (
-    <span aria-hidden="true" style={style} className="inline-flex h-3.5 w-7 shrink-0 overflow-hidden rounded-sm outline-1 -outline-offset-1 outline-(--image-outline)">
-      <span className="flex-1 bg-(--sw-1)" />
-      <span className="flex-1 bg-(--sw-2)" />
-      <span className="flex-1 bg-(--sw-3)" />
-    </span>
-  )
-}
 
 /** Miniature anticipatory frame schematic rendered inside every option of the AmbientShell picker. */
 function AmbientFrameMiniPreview({ ambient, vars }: { ambient: AmbientId; vars: Record<string, string> }) {
@@ -297,29 +282,25 @@ export function AmbientShellSample({ animated, scheme }: { animated: boolean; sc
       title="AmbientShell"
       note="Give AmbientShell your brand, places, tools, status, inspector and content once. Switching ambient changes the structural frame — line or sheet, unified top row, sidebar/rail/tabs/drawer, status strip under the bar, ground and content measure — while keeping every destination identical. Individual places can override measure and ground (see Activity at full width), and narrow frames (390px) always converge to PageHead + BottomTabs (or Drawer for six or more places)."
     >
-      <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
-        <Column gap="xs">
-          <Text variant="note">Ambient</Text>
-          <div className="w-60 max-w-full min-w-0">
-            <Select<AmbientFrameOption>
-              aria-label="Choose an ambient frame"
-              options={AMBIENT_FRAME_OPTIONS}
-              value={ambient}
-              animated={animated}
-              onValueChange={(value) => isAmbientId(value) && setAmbient(value)}
-              renderMark={(option) => <AmbientFrameSwatch vars={ambientVars[option.ambient]} />}
-              renderPreview={(option) => <AmbientFrameMiniPreview ambient={option.ambient} vars={ambientVars[option.ambient]} />}
-            />
-          </div>
-        </Column>
-        <Column gap="xs">
-          <Text variant="note">Viewport width</Text>
-          <ToggleGroup aria-label="Preview viewport width" value={viewport} onValueChange={(v) => v && selectViewport(v as '1440' | '390')} animated={animated}>
-            <ToggleGroupItem value="1440">1440px</ToggleGroupItem>
-            <ToggleGroupItem value="390">390px</ToggleGroupItem>
-          </ToggleGroup>
-        </Column>
-      </div>
+      <Step n={1} title="Choose an ambient" hint="Each one brings a frame of its own; the places stay the same.">
+        <ChoiceGallery<AmbientId>
+          label="Choose an ambient frame"
+          value={ambient}
+          onValueChange={setAmbient}
+          options={AMBIENT_FRAME_OPTIONS.map((option) => ({
+            value: option.ambient,
+            label: option.label,
+            description: option.description,
+            preview: <AmbientFrameMiniPreview ambient={option.ambient} vars={ambientVars[option.ambient]} />,
+          }))}
+        />
+      </Step>
+      <Step n={2} title="Choose a width" hint="At 390px every frame becomes a head with tabs at the foot.">
+        <ToggleGroup aria-label="Preview viewport width" value={viewport} onValueChange={(v) => v && selectViewport(v as '1440' | '390')} animated={animated}>
+          <ToggleGroupItem value="1440">Computer · 1440px</ToggleGroupItem>
+          <ToggleGroupItem value="390">Phone · 390px</ToggleGroupItem>
+        </ToggleGroup>
+      </Step>
 
       <Cluster gap="xs" align="center" wrap>
         <Badge variant="secondary">{frame.id}</Badge>
@@ -564,6 +545,77 @@ const PATTERNS = {
   documents: { name: 'Documents', advice: 'For several things kept open (notes, files, pages). The sheet frame with one top row (AppShell frame="sheet" top="unified"): the row is the title bar of the window. Over the sidebar, as wide as it, the button that shrinks it to the rail (always in the same place; at 700px the frame forces the rail and the button waits, disabled) and the app; then the open notes (DocumentTabs), which rise from the sheet as one piece with it, room that moves the window, the tools and the buttons of the window. Add notes with the plus until the row scrolls. At 480px there is no drawer: the places are tabs at the foot and the notes take the row.' },
 } as const
 type PatternId = keyof typeof PATTERNS
+
+/** What each pattern is for, in a few words: the line under its name in the gallery. */
+const PATTERN_USE: Record<PatternId, string> = {
+  'list-detail': 'Read and act: mail, tasks, files',
+  page: 'Settings and documents',
+  board: 'Work that moves through stages',
+  focus: 'One thing at a time',
+  documents: 'Several things kept open',
+}
+
+/** What the frame did at each width, said beside the choice. */
+const WIDTH_SAYS: Record<string, string> = {
+  '1040': 'At 1040px the sidebar is whole and the inspector is docked.',
+  '900': 'At 900px the inspector opens over the content.',
+  '700': 'At 700px the sidebar is a rail of icons.',
+  '480': 'At 480px the sidebar is a drawer, as on a phone.',
+}
+
+/** A small drawing of a pattern's regions, shown inside its option before it is chosen. */
+function PatternMiniPreview({ id }: { id: PatternId }) {
+  const side = (
+    <div className="flex w-7 shrink-0 flex-col gap-1 border-e border-line bg-sidebar-paper p-1.5">
+      <span className="h-1.5 w-full rounded-sm bg-sidebar-selected" />
+      <span className="h-1 w-3/4 rounded-sm bg-sidebar-ink/25" />
+      <span className="h-1 w-2/3 rounded-sm bg-sidebar-ink/20" />
+    </div>
+  )
+  return (
+    <div className="flex h-16 w-full flex-col overflow-hidden rounded-md bg-paper outline-1 -outline-offset-1 outline-(--image-outline)">
+      <div className="flex h-3 shrink-0 items-end gap-1 border-b border-line px-1.5">
+        <span className="mb-0.5 size-1.5 rounded-sm bg-primary" />
+        {id === 'documents' ? <span className="ms-3 h-2 w-7 rounded-t-sm border-x border-t border-line bg-raised" /> : null}
+        {id === 'board' ? <span className="mb-0.5 ms-1 h-1 w-4 rounded-sm bg-accent-mark" /> : null}
+      </div>
+      <div className="flex min-h-0 flex-1">
+        {id === 'focus' ? null : side}
+        {id === 'list-detail' ? (
+          <>
+            <div className="flex min-w-0 flex-1 flex-col gap-1 p-1.5">
+              <span className="h-2 rounded-sm bg-selected" />
+              <span className="h-2 rounded-sm bg-ink/10" />
+              <span className="h-2 rounded-sm bg-ink/10" />
+            </div>
+            <div className="flex w-8 shrink-0 flex-col gap-1 border-s border-line p-1.5">
+              <span className="h-1.5 w-full rounded-sm bg-ink/30" />
+              <span className="h-1 w-3/4 rounded-sm bg-ink/15" />
+            </div>
+          </>
+        ) : id === 'board' ? (
+          <div className="grid min-w-0 flex-1 grid-cols-3 gap-1 p-1.5">
+            <span className="rounded-sm bg-paper-2" />
+            <span className="rounded-sm bg-paper-2" />
+            <span className="rounded-sm bg-paper-2" />
+          </div>
+        ) : id === 'focus' ? (
+          <div className="m-auto flex w-16 flex-col gap-1 rounded-sm border border-line bg-raised p-1.5">
+            <span className="h-1.5 w-full rounded-sm bg-ink/30" />
+            <span className="h-2 w-8 rounded-sm bg-primary" />
+          </div>
+        ) : (
+          <div className="flex min-w-0 flex-1 flex-col gap-1 px-3 py-1.5">
+            <span className="h-1.5 w-1/2 rounded-sm bg-ink/30" />
+            <span className="h-1 w-full rounded-sm bg-ink/15" />
+            <span className="h-1 w-full rounded-sm bg-ink/15" />
+            <span className="h-1 w-2/3 rounded-sm bg-ink/15" />
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
 
 /**
  * The gallery of layout patterns: complete screens made only of the toolkit's parts, at the widths where the frame
@@ -962,73 +1014,76 @@ export function Shells({ animated, scheme, onScheme }: { animated: boolean; sche
   }
   const pickerLayout = 'max-w-full flex-wrap pointer-coarse:gap-y-2'
   return (
-    <Section id="patterns" icon="column" title="Layout patterns" note="Complete screens made only of the toolkit's parts, to start from: recommendations, not rules (docs/patterns.md). Each sits in the one frame (AppShell), which measures its own width: from 1000px the inspector is docked, under it a panel over the content; from 850px the sidebar is whole, from 620px a rail, under 620px a drawer opened from the bar. An app can pass its own steps. The last one, Documents, is the frame's second form with its one top row (frame=&quot;sheet&quot; top=&quot;unified&quot;). The frames here are desktop ones: what opens over them (the inspector's panel, the sidebar's drawer, a menu) stays under their title bar.">
-      <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
-        <Column gap="xs">
-          <Text variant="note">Pattern</Text>
-          <ToggleGroup aria-label="Pattern" value={pattern} onValueChange={(v) => v && setPattern(v as PatternId)} animated={animated} className={pickerLayout}>
-            {(Object.keys(PATTERNS) as PatternId[]).map((id) => (
-              <ToggleGroupItem key={id} value={id}>
-                {PATTERNS[id].name}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </Column>
-        <Column gap="xs">
-          <Text variant="note">Frame width (px)</Text>
-          <ToggleGroup
-            aria-label="Width of the frame"
-            value={width}
-            onValueChange={(v) => {
-              if (!v) return
-              setWidth(v)
-            }}
-            animated={animated}
-            className={pickerLayout}
-          >
-            <ToggleGroupItem value="1040">1040</ToggleGroupItem>
-            <ToggleGroupItem value="900">900</ToggleGroupItem>
-            <ToggleGroupItem value="700">700</ToggleGroupItem>
-            <ToggleGroupItem value="480">480</ToggleGroupItem>
-          </ToggleGroup>
-        </Column>
-        {/* The Documents pattern has no bar of its own (the one top row is the bar): the choice keeps its place, off. */}
-        <Column gap="xs">
-          <Text variant="note">Title bar</Text>
-          <ToggleGroup aria-label="Style of the bar" value={barStyle} onValueChange={(v) => v && setBarStyle(v as typeof barStyle)} animated={animated} className={pickerLayout}>
-            <ToggleGroupItem value="regular" disabled={pattern === 'documents'}>Regular</ToggleGroupItem>
-            <ToggleGroupItem value="compact" disabled={pattern === 'documents'}>Compact</ToggleGroupItem>
-            <ToggleGroupItem value="classic" disabled={pattern === 'documents'}>Classic</ToggleGroupItem>
-          </ToggleGroup>
-        </Column>
-        <Column gap="xs">
-          <Text variant="note">Board tabs</Text>
-          <ToggleGroup
-            aria-label="Where the views are"
-            value={tabsAt}
-            onValueChange={(v) => {
-              if (!v) return
-              setTabsAt(v as typeof tabsAt)
-              setPattern('board')
-            }}
-            animated={animated}
-            className={pickerLayout}
-          >
-            <ToggleGroupItem value="bar">In bar</ToggleGroupItem>
-            <ToggleGroupItem value="under">Under bar</ToggleGroupItem>
-            <ToggleGroupItem value="bottom">Bottom</ToggleGroupItem>
-            <ToggleGroupItem value="status">Footer</ToggleGroupItem>
-          </ToggleGroup>
-        </Column>
-      </div>
-      <p data-sample="pattern-advice" className="max-w-3xl text-sm text-ink-soft">
-        <span className="font-semibold text-ink">{PATTERNS[pattern].name}.</span> {PATTERNS[pattern].advice}
-      </p>
+    <Section id="patterns" icon="column" title="Layout patterns" note="Five complete screens made only of the toolkit's parts, to start from. Choose one, then narrow its frame and watch it give way.">
+      <Step n={1} title="Choose a pattern" hint={PATTERN_USE[pattern]}>
+        <ChoiceGallery<PatternId>
+          label="Pattern"
+          narrow="wrap"
+          value={pattern}
+          onValueChange={setPattern}
+          options={(Object.keys(PATTERNS) as PatternId[]).map((id) => ({
+            value: id,
+            label: PATTERNS[id].name,
+            description: PATTERN_USE[id],
+            preview: <PatternMiniPreview id={id} />,
+          }))}
+        />
+      </Step>
+      <Step n={2} title="Resize and adjust" hint={WIDTH_SAYS[width]}>
+        <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
+          <Column gap="xs">
+            <Text variant="note">Frame width (px)</Text>
+            <ToggleGroup
+              aria-label="Width of the frame"
+              value={width}
+              onValueChange={(v) => {
+                if (!v) return
+                setWidth(v)
+              }}
+              animated={animated}
+              className={pickerLayout}
+            >
+              <ToggleGroupItem value="1040">1040</ToggleGroupItem>
+              <ToggleGroupItem value="900">900</ToggleGroupItem>
+              <ToggleGroupItem value="700">700</ToggleGroupItem>
+              <ToggleGroupItem value="480">480</ToggleGroupItem>
+            </ToggleGroup>
+          </Column>
+          {/* The Documents pattern has no bar of its own (the one top row is the bar): the choice keeps its place, off. */}
+          <Column gap="xs">
+            <Text variant="note">Title bar</Text>
+            <ToggleGroup aria-label="Style of the bar" value={barStyle} onValueChange={(v) => v && setBarStyle(v as typeof barStyle)} animated={animated} className={pickerLayout}>
+              <ToggleGroupItem value="regular" disabled={pattern === 'documents'}>Regular</ToggleGroupItem>
+              <ToggleGroupItem value="compact" disabled={pattern === 'documents'}>Compact</ToggleGroupItem>
+              <ToggleGroupItem value="classic" disabled={pattern === 'documents'}>Classic</ToggleGroupItem>
+            </ToggleGroup>
+          </Column>
+          {/* Only the Board has views to place: on the other patterns the choice keeps its place, off (R14). */}
+          <Column gap="xs">
+            <Text variant="note">Board: where its tabs are</Text>
+            <ToggleGroup aria-label="Where the views are" value={tabsAt} onValueChange={(v) => v && setTabsAt(v as typeof tabsAt)} animated={animated} className={pickerLayout}>
+              <ToggleGroupItem value="bar" disabled={pattern !== 'board'}>In bar</ToggleGroupItem>
+              <ToggleGroupItem value="under" disabled={pattern !== 'board'}>Under bar</ToggleGroupItem>
+              <ToggleGroupItem value="bottom" disabled={pattern !== 'board'}>Bottom</ToggleGroupItem>
+              <ToggleGroupItem value="status" disabled={pattern !== 'board'}>Footer</ToggleGroupItem>
+            </ToggleGroup>
+          </Column>
+        </div>
+      </Step>
       <div className="max-w-full overflow-x-auto p-1 pb-6">
         <div data-sample="app-shell" style={{ width: `${width}px` }} className="h-112 overflow-hidden rounded-lg shadow-lg">
           {frames[pattern]}
         </div>
       </div>
+      <p data-sample="pattern-advice" className="max-w-3xl text-sm text-ink-soft">
+        <span className="font-semibold text-ink">{PATTERNS[pattern].name}.</span> {PATTERNS[pattern].advice}
+      </p>
+      <Disclosure label="How the frame gives way" animated={animated}>
+        <Column gap="sm" pad="sm" width="prose">
+          <Text as="p" variant="soft">Each pattern sits in the one frame (AppShell), which measures its own width: from 1000px the inspector is docked, under it a panel over the content; from 850px the sidebar is whole, from 620px a rail, under 620px a drawer opened from the bar. An app can pass its own steps.</Text>
+          <Text as="p" variant="soft">Documents is the frame&apos;s second form with its one top row (frame=&quot;sheet&quot; top=&quot;unified&quot;). The frames here are desktop ones: what opens over them (the inspector&apos;s panel, the sidebar&apos;s drawer, a menu) stays under their title bar. These are recommendations, not rules (docs/patterns.md).</Text>
+        </Column>
+      </Disclosure>
     </Section>
   )
 }
