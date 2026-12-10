@@ -1,7 +1,7 @@
 // Compact thumbnails of the shell parts and navigation controls in their resting states.
 import type { ReactNode } from 'react'
 import {
-  AppShellContext, BottomTab, BottomTabs, DocumentTab, DocumentTabs, DrawerButton,
+  AmbientShell, AppShellContext, BottomTab, BottomTabs, DocumentTab, DocumentTabs, DrawerButton,
   NavItem, NavList, NavPages, PageHead, PillBar, Rail, SheetPile, Sidebar, SidebarAccount, SidebarGroup, SidebarRow,
   SplitPane, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarPager, ToolbarSpacer,
   ToolbarTab, ToolbarTabs, WindowControls,
@@ -28,6 +28,25 @@ const message = (
 )
 
 export const layoutPreviews = {
+  'ambient-shell': (
+    <div className="h-28 w-full overflow-hidden rounded-lg border border-line bg-paper">
+      <AmbientShell
+        ambient="neotokyo"
+        brand="Ops"
+        places={[
+          { id: 'today', label: 'Today', icon: 'now' },
+          { id: 'inbox', label: 'Inbox', icon: 'inbox' },
+          { id: 'activity', label: 'Activity', icon: 'activity' },
+        ]}
+        place="today"
+        onPlaceChange={noop}
+        status={<Text variant="caption">Synced · 2 due</Text>}
+        className="h-full"
+      >
+        <Column pad="sm">{message}</Column>
+      </AmbientShell>
+    </div>
+  ),
   menubar: <DocumentMenus />,
   toolbar: (
     <div className="w-full overflow-hidden rounded-lg border border-line bg-paper">

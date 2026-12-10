@@ -131,6 +131,12 @@ export interface ThemeDef {
    */
   readonly controls?: 'divider' | 'strong' | undefined
   /**
+   * Colour of selected states (active sidebar row, active tab pill, chosen day, toggled chips). `accent` (default)
+   * tints selection in the brand hue; `neutral` keeps structural selection in crisp neutral graphite so the brand
+   * accent stays reserved for data marks and the single primary action. Sets `data-selection="neutral"`.
+   */
+  readonly selection?: 'accent' | 'neutral' | undefined
+  /**
    * How the chosen view of a bar (`ToolbarTab`) and the chosen item of a segment (`ToggleGroup`) are marked. Absent,
    * `plain` or any other value: as the toolkit draws them (weight 600; a round line under the view; a raised thumb in
    * the segment). `bold`: the mark is the weight and the accent, an exception to R7 a theme asks for: the chosen one is

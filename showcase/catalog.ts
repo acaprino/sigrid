@@ -382,6 +382,7 @@ const GROUPS = {
   ],
   layouts: [
     { label: 'Frame and regions', icon: 'layout', items: [
+      { id: 'ambient-shell', title: 'AmbientShell', description: 'Ambient-driven shell that adapts frame, navigation, status strip, ground, and measure', importSnippet: "import { AmbientShell } from '@acaprino/sigrid/layout'", keywords: 'ambient frame hud workstation workspace feed focus reading scoreboard responsive AppShell' },
       { id: 'toolbar', title: 'Toolbar and TitleBar', description: 'Brand, breadcrumbs, actions, and window buttons', importSnippet: "import { TitleBar, Toolbar, ToolbarBrand, ToolbarButton } from '@acaprino/sigrid/layout'", keywords: 'ToolbarButton ToolbarBrand WindowControls' },
       { id: 'menubar', title: 'Menubar', description: 'Desktop File/Edit/View strip with arrow keys', importSnippet: "import { Menubar } from '@acaprino/sigrid/layout'", keywords: 'desktop file edit view commands keyboard' },
       { id: 'composition-panes', title: 'ContentSplit and SplitPane', description: 'Master-detail and resizable side-by-side panes', importSnippet: "import { ContentSplit, SplitPane } from '@acaprino/sigrid/layout'", keywords: 'list detail master panes width' },
@@ -412,6 +413,9 @@ const GROUPS = {
     ] },
     { label: 'Typography', icon: 'font', items: [
       { id: 'typography', title: 'Typography', description: '7-step UI scale, fonts, numeric pairing, icon strokes, and prose', importSnippet: "import { applyFont, applyHeadingFont, applyNumericFont } from '@acaprino/sigrid'", keywords: 'font system Instrument Sans Figtree Archivo numeric tabular titles body reading prose code' },
+    ] },
+    { label: 'Sound', icon: 'volume', items: [
+      { id: 'sound-sets', title: 'Sound sets', description: 'Listen to all 7 ambient sound sets, synthesized or recorded, cue by cue', importSnippet: "import { InteractionSound } from '@acaprino/sigrid'", keywords: 'sound sounds audio system packs sets ambient neotokyo desk corporate warm focus editorial kinetic starter wav recorded web audio cue listen play volume InteractionSound SoundSettings useKeptSound suoni' },
     ] },
     { label: 'Motion', icon: 'animations', items: [
       { id: 'motion-settings', title: 'Motion settings', description: 'Presets, curves, pace, and per-movement controls', importSnippet: "import { MotionChoice, useKeptMotion } from '@acaprino/sigrid/assemblies'", keywords: 'MotionChoice preset premium calm quiet bounce stagger speed useKeptMotion' },

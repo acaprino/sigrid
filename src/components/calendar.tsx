@@ -43,7 +43,7 @@ const NAV_CLASS = cn(
 )
 
 const CELL_CLASS = cn(
-  'relative flex size-full min-h-(--cell-size) min-w-(--cell-size) select-none items-center justify-center rounded-md p-0 font-normal text-sm leading-none',
+  'relative flex size-full min-h-(--cell-size) min-w-0 select-none items-center justify-center rounded-md p-0 font-normal text-sm leading-none',
   'hover:bg-ink/6 active:bg-ink/10',
   FOCUS_RING,
   'focus-visible:z-10',
@@ -88,7 +88,7 @@ function Choices({ view }: { view: 'month' | 'year' }) {
   const picker = useDatePickerContext()
   const rows = view === 'month' ? picker.getMonthsGrid({ columns: 4, format: 'short' }) : picker.getYearsGrid({ columns: 4 })
   return (
-    <DatePicker.View view={view} className="flex flex-col gap-3">
+    <DatePicker.View view={view} className="flex w-(--month-width) max-w-full flex-col gap-3">
       <Header view={view} />
       <DatePicker.Table className="w-full border-collapse">
         <DatePicker.TableBody>
@@ -150,6 +150,31 @@ function Calendar({ onPressSelected, className }: CalendarProps) {
   const firstHeadingId = React.useId()
   const secondHeadingId = React.useId()
   const second = picker.numOfMonths > 1 ? picker.getOffset({ months: 1 }) : null
+  const hasSecond = second !== null
+  const [sideBySide, setSideBySide] = React.useState(false)
+  React.useLayoutEffect(() => {
+    const el = root.current
+    const host = el?.parentElement
+    if (!hasSecond || !el || !host || typeof ResizeObserver === 'undefined') {
+      setSideBySide(false)
+      return
+    }
+    const read = () => {
+      const view = el.ownerDocument.defaultView
+      const style = view?.getComputedStyle(host)
+      const maxW = style ? Number.parseFloat(style.maxWidth) : Number.NaN
+      const pad = style ? (Number.parseFloat(style.paddingLeft) || 0) + (Number.parseFloat(style.paddingRight) || 0) : 0
+      const width = Number.isFinite(maxW) && maxW > 0 ? maxW : host.clientWidth
+      const available = width - pad
+      const cell = view?.matchMedia?.('(pointer: coarse)').matches ? 44 : 32
+      // Two 7-column grids (plus 6×4px gaps each), 16px between months and 32px calendar padding.
+      setSideBySide(available >= 2 * (7 * cell + 24) + 16 + 32)
+    }
+    read()
+    const observer = new ResizeObserver(read)
+    observer.observe(host)
+    return () => observer.disconnect()
+  }, [hasSecond])
   const renderGrid = (
     weeks: typeof picker.weeks,
     visibleRange: typeof picker.visibleRange,
@@ -157,7 +182,7 @@ function Calendar({ onPressSelected, className }: CalendarProps) {
     heading?: string,
     headingId?: string,
   ) => (
-    <div className="flex flex-col gap-2">
+    <div className="flex w-(--month-width) max-w-full flex-col gap-2">
       {heading ? (
         <p id={headingId} className="text-center text-xs font-medium text-ink-soft">
           {heading}
@@ -217,11 +242,11 @@ function Calendar({ onPressSelected, className }: CalendarProps) {
     </div>
   )
   return (
-    <div ref={root} data-slot="calendar" data-months={picker.numOfMonths} className={cn('w-fit p-4 [--cell-size:var(--control-sm)] pointer-coarse:[--cell-size:min(2.75rem,calc((100vw-3.5rem)/7))]', className)}>
-      <DatePicker.View view="day" className="flex flex-col gap-3">
+    <div ref={root} data-slot="calendar" data-months={picker.numOfMonths} className={cn('w-fit max-w-full p-4 [--cell-size:var(--control-sm)] pointer-coarse:[--cell-size:2.75rem] [--month-width:calc(7*var(--cell-size)+1.5rem)]', className)}>
+      <DatePicker.View view="day" className="flex max-w-full flex-col gap-3">
         <Header view="day" />
         {second ? (
-          <div className="flex flex-col gap-4 md:flex-row">
+          <div className={cn('flex max-w-full gap-4', sideBySide ? 'flex-row' : 'flex-col')}>
             {renderGrid(picker.weeks, picker.visibleRange, grid, picker.visibleRangeText.start, firstHeadingId)}
             {renderGrid(second.weeks, second.visibleRange, undefined, second.visibleRangeText.start, secondHeadingId)}
           </div>

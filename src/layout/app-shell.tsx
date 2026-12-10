@@ -83,7 +83,7 @@ import { FOCUS_RING, FOCUS_RING_INSET } from "../lib/focus"
 import { useAppHeight, visibleHeight } from "../internal/app-height"
 import { BOTTOM_BAR_ROOM_VAR } from "../internal/overlay"
 import { useWords } from "../words"
-import { FramePortalContainerProvider } from "../internal/portal-container"
+import { FramePortalContainerProvider, useNoticePortalContainer } from "../internal/portal-container"
 import { DirectionProvider } from "../internal/direction"
 import { Sheet, SheetContent, SheetTitle } from "../primitives/sheet"
 import { Button, QUIET_ICON } from "../primitives/button"
@@ -340,37 +340,49 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
   const hasBar = Boolean(bottomBar)
   const hasActions = Boolean(actions)
   const hasFooter = Boolean(footer)
-  // Is the frame the whole screen? Then it keeps clear of the device's edges and says how much room it keeps at its
-  // foot, so the notices sit above it. A frame in a box of the app's (a preview, a dialog) does neither. Read on the
-  // elements, with no render of its own.
+  // Is the frame the whole screen (or filling its notice portal host)? Then it writes its foot room to
+  // `--bottom-bar-room` on that target, so notices sit above it; a loose preview box writes nothing.
+  const noticeContainer = useNoticePortalContainer()
   React.useLayoutEffect(() => {
     const el = root.current
     if (!el || typeof ResizeObserver === "undefined") return
-    const html = document.documentElement
+    const doc = el.ownerDocument
+    const view = doc.defaultView
+    const html = doc.documentElement
     const foot = [actionsBox.current, footerBox.current, bar.current]
-    let wrote = false
+    let wroteOn: HTMLElement | null = null
+    const clear = () => {
+      if (!wroteOn) return
+      wroteOn.style.removeProperty(BOTTOM_BAR_ROOM_VAR)
+      wroteOn = null
+    }
     const read = () => {
-      const whole = Math.abs(el.getBoundingClientRect().height - visibleHeight()) <= 1
+      const rect = el.getBoundingClientRect()
+      const winHeight = view && view !== window ? (view.visualViewport?.height ?? view.innerHeight) : visibleHeight()
+      const whole = Math.abs(rect.height - winHeight) <= 1
       el.toggleAttribute("data-screen", whole)
       bar.current?.toggleAttribute("data-screen", whole)
-      const room = whole ? foot.reduce((sum, part) => sum + (part?.offsetHeight ?? 0), 0) : 0
-      if (room > 0) {
-        html.style.setProperty(BOTTOM_BAR_ROOM_VAR, `${room}px`)
-        wrote = true
-      } else if (wrote) {
-        html.style.removeProperty(BOTTOM_BAR_ROOM_VAR)
-        wrote = false
+      const hosted = noticeContainer !== undefined && noticeContainer.isConnected && Math.abs(rect.height - noticeContainer.getBoundingClientRect().height) <= 1
+      const target = hosted ? noticeContainer : whole ? html : null
+      const room = target ? foot.reduce((sum, part) => sum + (part?.offsetHeight ?? 0), 0) : 0
+      if (target && room > 0) {
+        if (wroteOn && wroteOn !== target) clear()
+        target.style.setProperty(BOTTOM_BAR_ROOM_VAR, `${room}px`)
+        wroteOn = target
+      } else {
+        clear()
       }
     }
     read()
     const observer = new ResizeObserver(read)
     observer.observe(el)
+    if (noticeContainer) observer.observe(noticeContainer)
     for (const part of foot) if (part) observer.observe(part)
     return () => {
       observer.disconnect()
-      if (wrote) html.style.removeProperty(BOTTOM_BAR_ROOM_VAR)
+      clear()
     }
-  }, [hasBar, hasActions, hasFooter])
+  }, [hasBar, hasActions, hasFooter, noticeContainer])
   const id = React.useId()
   // The order of the regions, the frame's as it is now drawn (set below, once the layout is known).
   const regionOrder = React.useRef(REGIONS)

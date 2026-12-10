@@ -208,7 +208,7 @@ function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
             data-picker-surface=""
             className={cn(
               LIST_CARD,
-              size === 'sm' ? 'min-w-[min(var(--available-width,100vw),max(var(--reference-width,0px),12rem))]' : 'w-(--reference-width)',
+              size === 'sm' ? 'min-w-[min(var(--available-width,100%),max(var(--reference-width,0px),12rem))]' : 'w-(--reference-width)',
               'overflow-hidden rounded-lg',
               PHONE_SHEET_SURFACE,
               'max-md:pointer-coarse:gap-1.5 max-md:pointer-coarse:p-2',

@@ -492,6 +492,7 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT, harmo
   // Selection stays anchored on the brand hue `H` across all four harmonies so one view never splits row selection and
   // accent onto clashing hues (R1/R2); a theme's legacy `second` colour applies only when no harmony was set explicitly.
   const explicitHarmony = isColorHarmony(t.harmony)
+  const neutralSel = mono || t.selection === 'neutral'
   const [sc, sh] = !explicitHarmony && t.second ? [t.second[0] * tone.k, t.second[1]] : [ac, ah]
   const softH = ah
   // The tints of the selection follow the tone, without ever vanishing.
@@ -539,8 +540,8 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT, harmo
       accent, accentStrong: light ? ok(0.39, accent.C, accent.h) : ok(0.92, Math.min(accent.C * 0.4, 0.06), accent.h),
       fill, onFill: labelOn(fill, ok(1, 0, 0)),
       accentSoft: ok(light ? paper.L - 0.035 : paper.L + 0.08, tint(0.032), surfSoftH),
-      selected: ok(light ? Math.min(paper.L - 0.045, side.L - 0.028) : paper.L + 0.064, light ? Math.min(tint(0.015), 0.018) : Math.min(Math.max(selC * 0.11, tint(0.014)), 0.022), selH),
-      selectedInk: light ? ok(0.39, selC, selH) : ok(0.94, selC * 0.14, selH),
+      selected: neutralSel ? ok(light ? Math.min(paper.L - 0.045, side.L - 0.028) : paper.L + 0.064, 0, 0) : ok(light ? Math.min(paper.L - 0.045, side.L - 0.028) : paper.L + 0.064, light ? Math.min(tint(0.015), 0.018) : Math.min(Math.max(selC * 0.11, tint(0.014)), 0.022), selH),
+      selectedInk: neutralSel ? ok(light ? 0.2 : 0.95, 0, 0) : light ? ok(0.39, selC, selH) : ok(0.94, selC * 0.14, selH),
       sidebar: column ? darkColumn : full ? solidSidebar : side,
       barInk: column ? ok(0.87, 0.006, paper.h) : light ? ok(0.95, 0.008, barHue) : { ...ink, L: 0.9 },
       barMute: column ? ok(0.71, 0.01, paper.h) : light ? ok(0.77, 0.012, barHue) : { ...ink, L: 0.68 },
@@ -582,7 +583,7 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT, harmo
       ink: g(0.175, 1.5), inkSoft: g(0.355, 1.5), inkMute: g(0.515, 1.2),
       // The accent as text is step 11 of the palette; step 12 is the stronger text step, taken where 11 falls short.
       accent, accentStrong: mono ? ok(0.2, 0, 0) : ok(0.39, ac, ah), fill: plain ?? accent, onFill: plain ? labelOn(plain, ok(1, 0, 0)) : ok(1, 0, 0), accentSoft: ok(bright ? 0.953 : 0.92, mono ? 0 : tint(strong ? 0.034 : 0.024), softH),
-      selected: mono ? ok(bright ? 0.935 : 0.895, 0, 0) : ok(bright ? 0.944 : 0.924, Math.min(tint(strong ? 0.015 : 0.014), 0.018), sh), selectedInk: mono ? ok(0.2, 0, 0) : ok(0.39, sc, sh),
+      selected: neutralSel ? ok(bright ? 0.935 : 0.905, 0, 0) : ok(bright ? 0.944 : 0.924, Math.min(tint(strong ? 0.015 : 0.014), 0.018), sh), selectedInk: neutralSel ? ok(0.2, 0, 0) : ok(0.39, sc, sh),
       // The solid sidebar is dark enough for the user's colors to hold 3:1 on it and on the light page at once.
       // The sidebar is one of the theme's grays, gently tinted: no tone moves it.
       sidebar: column ? bar(0.205, 0.008) : full ? ok(0.215, Math.max(t.chroma * 2.4, 0.018), mono ? t.hue : ah) : bright ? ok(0.965, Math.min(t.chroma * 0.75, 0.009), t.hue) : belowPage(g(0.932, 1.1)),
@@ -627,7 +628,7 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT, harmo
     fill: mono ? ok(0.9, 0, 0) : (darkStrong ?? darkFill),
     onFill: mono ? ok(0.16, 0, 0) : darkStrong ? labelOn(darkStrong, ok(1, 0, 0)) : tone.on ? labelOn(darkFill, ok(1, 0, 0)) : ok(1, 0, 0),
     accentSoft: ok(d.soft, mono ? 0 : tint(0.036), softH),
-    selected: mono ? ok(d.selected + 0.01, 0, 0) : ok(d.selected, Math.min(Math.max(sc * 0.11, tint(0.014)), 0.022), sh), selectedInk: mono ? ok(0.96, 0, 0) : ok(0.94, sc * 0.14, sh),
+    selected: neutralSel ? ok(d.selected + 0.01, 0, 0) : ok(d.selected, Math.min(Math.max(sc * 0.11, tint(0.014)), 0.022), sh), selectedInk: neutralSel ? ok(0.96, 0, 0) : ok(0.94, sc * 0.14, sh),
     // The dark column stays a sober near-black, whatever the tint of the page; solid (`piena`) keeps the brand hue.
     sidebar: full ? ok(d.solid, Math.max(tc * 1.1, bc, mono ? 0 : 0.018), mono ? t.hue : ah) : column ? ok(d.sidebar, 0, 0) : n(d.sidebar),
     barInk: f(0.9, 0.4), barMute: f(0.79, 0.45),
@@ -891,7 +892,7 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   const s = startOf(theme, scheme, shift, harmony)
   // The surfaces are the theme's in every tone. A stronger tone sets the selected item further from the surface under
   // it; a calmer one fades its colour and leaves it where it is in light, so it never rises to the sidebar's level.
-  if (theme.accent[0] > 0) {
+  if (theme.accent[0] > 0 && theme.selection !== 'neutral') {
     const darkStep = 0.02
     const darkOffset = darkStep * (shift.depth - INTENSITY.faded[2])
     const darkBase = Math.max(s.selected.L - darkStep * (INTENSITY.vivid[2] - INTENSITY.faded[2]), s.paper.L + 0.024)
@@ -1106,6 +1107,7 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   // The two looks a theme asks for by name. Off unless asked: a theme without them writes no attribute.
   if (theme.keys === 'boxed') attributes['data-keys'] = 'boxed'
   if (theme.controls === 'strong') attributes['data-controls'] = 'strong'
+  if (theme.selection === 'neutral') attributes['data-selection'] = 'neutral'
   if (theme.tabs === 'bold') attributes['data-tabs'] = 'bold'
   if (theme.statusStrip === 'tall') attributes['data-status-strip'] = 'tall'
   const shape = shapeOf(theme, scheme)

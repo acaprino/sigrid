@@ -2,8 +2,9 @@
 // (replacing the wall of buttons) and zero duplicated Look controls.
 import * as React from 'react'
 import { AMBIENTS, DEFAULT_SOUND_VOLUME, INTERACTION_SOUND_CUES, IconProvider, ambientById, ambientTheme, ambientTone, colorTheme, fontById, interactionSoundFor, isAmbientId, playInteractionSound, themeVariables, useWords, type AmbientId, type DensityId, type ThemeDef } from '../src/index'
-import { Badge, Button, Cluster, Column, Heading, Icon, Select, Text, ToggleGroup, ToggleGroupItem, type IconName, type SelectGroup, type SelectOption } from '../src/primitives'
+import { Badge, Button, Cluster, Column, Heading, Icon, Select, Switch, Text, ToggleGroup, ToggleGroupItem, type IconName, type SelectGroup, type SelectOption } from '../src/primitives'
 import { Disclosure } from '../src/components'
+import type { KeptSound } from '../src/assemblies'
 import { ToolbarPager } from '../src/layout'
 import { PROTOTYPES, findPrototype, type PrototypeId } from './catalog'
 import { Almanac, THEME as almanacTheme } from './almanac'
@@ -11,7 +12,7 @@ import { Daylist, THEME as daylistTheme } from './daylist'
 import { AMBIENT_PACKS, Host, type AppProps, type Device, type HostKind, type Look } from './hosts'
 import { useLocalAmbientSoundSamples } from './local-sound-samples'
 import { LeafNotes, THEME as leafNotesTheme } from './leaf-notes'
-import { Go } from './parts'
+import { Go, See } from './parts'
 import { Mailroom, THEME as mailroomTheme } from './mailroom'
 import { Runbench, THEME as runbenchTheme } from './runbench'
 import { DiskSweep, THEME as diskSweepTheme } from './disk-sweep'
@@ -39,7 +40,7 @@ function SignupExample(props: AppProps) {
   return <Host {...props} app="field-studio" theme={signupTheme} address="field-studio.example/signup"><Signup /></Host>
 }
 function PlateExample(props: AppProps) {
-  return <Host {...props} app="plate" theme={plateTheme} address="plate.example"><Plate /></Host>
+  return <Host {...props} app="plate" theme={plateTheme} address="plate.example"><Plate ambient={props.look.ambient} /></Host>
 }
 function TrailsExample(props: AppProps) {
   return <Host {...props} app="ridge" theme={trailsTheme} address="ridge.example"><Trails /></Host>
@@ -379,6 +380,7 @@ function StyleSnippet({ ambient, soundVolume }: { ambient: AmbientId; soundVolum
             </Button>
           ))}
         </Cluster>
+        <See view="foundations" id="sound-sets">Compare all sound sets</See>
         <pre className="overflow-x-auto rounded-md bg-paper-2 p-3 font-mono text-xs text-ink">
           <code>{code}</code>
         </pre>
@@ -407,12 +409,14 @@ export function ExamplesView({
   animated,
   density,
   look,
+  onSound,
   onOpenLook,
 }: {
   id: string
   animated: boolean
   density: DensityId
   look: Look
+  onSound?: (next: Partial<KeptSound>) => void
   onOpenLook?: () => void
 }) {
   const go = React.useContext(Go)
@@ -528,6 +532,11 @@ export function ExamplesView({
               </Cluster>
 
               <Cluster gap="xs" align="center">
+                {onSound ? (
+                  <Switch checked={look.sound?.enabled ?? false} onCheckedChange={(enabled) => onSound({ enabled })} animated={animated}>
+                    Sounds
+                  </Switch>
+                ) : null}
                 {activeAmbient !== suggestedAmbient ? (
                   <Button variant="ghost" size="sm" onClick={() => setSelectedStyle(suggestedAmbient)}>
                     <Icon name="colors" />

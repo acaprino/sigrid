@@ -215,7 +215,7 @@ function DropdownMenuTrigger({ asChild, children, hint, hintShortcut, animated, 
  * The card of a menu and of a submenu: the list's card (`LIST_CARD`) with l3 corners (Park's menu). It is at least
  * 160px wide when there is room, and a menu taller than the space on its side scrolls.
  */
-const CARD = cn(LIST_CARD, "max-h-(--available-height) min-w-[min(--spacing(40),var(--available-width,100vw))] origin-(--transform-origin) overflow-x-hidden rounded-lg outline-hidden")
+const CARD = cn(LIST_CARD, "max-h-(--available-height) min-w-[min(--spacing(40),var(--available-width,100%))] origin-(--transform-origin) overflow-x-hidden rounded-lg outline-hidden")
 
 /** A short entrance of the card (a fade, a few pixels from the side of its button), only with `animated`. */
 function useEnter(animated: boolean | undefined) {

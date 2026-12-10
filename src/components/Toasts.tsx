@@ -30,6 +30,7 @@ import { Toast, Toaster, createToaster, useToastContext } from '@ark-ui/react/to
 import { Button } from '../primitives/button'
 import { isBackEscape, TOASTS_ATTR, TOASTS_LAYER, TOASTS_ROOM_VAR } from '../internal/overlay'
 import { OverlayPortal } from '../internal/portal'
+import { useNoticePortalContainer } from '../internal/portal-container'
 import { useMotion } from '../internal/motion'
 import { rubberBand } from '../internal/motion-registry'
 import { DirectionProvider } from '../internal/direction'
@@ -127,6 +128,28 @@ type ColumnState = {
 }
 
 const ColumnContext = createContext<ColumnState | null>(null)
+
+const toastRooms = new WeakMap<HTMLElement, Map<symbol, number>>()
+function syncToastRoom(target: HTMLElement, token: symbol, room: number | null) {
+  let entries = toastRooms.get(target)
+  if (room === null) {
+    entries?.delete(token)
+  } else {
+    if (!entries) {
+      entries = new Map()
+      toastRooms.set(target, entries)
+    }
+    entries.set(token, room)
+  }
+  if (!entries || entries.size === 0) {
+    toastRooms.delete(target)
+    target.style.removeProperty(TOASTS_ROOM_VAR)
+    return
+  }
+  let maxRoom = 0
+  for (const value of entries.values()) if (value > maxRoom) maxRoom = value
+  target.style.setProperty(TOASTS_ROOM_VAR, `${maxRoom}px`)
+}
 
 // What Ark writes on the region to place it (fixed, at the bottom, above everything) and to lay its notices out: here
 // the place is given by classes (phone, desktop, `inline`) and the column by `Spot`.
@@ -705,16 +728,17 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
     return () => timers.forEach(clearTimeout)
   }, [])
 
-  // Sheets reserve the stack's resting footprint. Opening it floats over the sheet without shifting its controls.
+  // Sheets reserve the stack's resting footprint on the notice container (or page root), never leaking out of portals.
+  const noticeContainer = useNoticePortalContainer()
+  const [roomToken] = useState(() => Symbol('toasts-room'))
   const room = compactHeight > 0 ? Math.ceil(compactHeight) + 16 : 0
   useLayoutEffect(() => {
     if (inline) return
-    document.documentElement.style.setProperty(TOASTS_ROOM_VAR, `${room}px`)
-  }, [inline, room])
-  useLayoutEffect(() => {
-    if (inline) return
-    return () => void document.documentElement.style.removeProperty(TOASTS_ROOM_VAR)
-  }, [inline])
+    const target = noticeContainer ?? region.current?.ownerDocument.documentElement ?? (typeof document === 'undefined' ? null : document.documentElement)
+    if (!target) return
+    syncToastRoom(target, roomToken, room)
+    return () => syncToastRoom(target, roomToken, null)
+  }, [inline, noticeContainer, room, roomToken])
 
   const byId = useMemo(() => new Map(items.map((t) => [t.id, t])), [items])
   const state: ColumnState = {
@@ -767,7 +791,7 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
         FOCUS_RING,
         inlineFrame && 'absolute inset-x-0 bottom-0 mx-auto w-full',
         inline && !inlineFrame && 'relative mx-auto my-4 w-full',
-        !inline && (stacked ? 'relative w-full' : cn('fixed bottom-[calc(1rem+var(--bottom-bar-room,0px))] left-1/2 w-[calc(100vw-2rem)] -translate-x-1/2 md:right-4 md:left-auto md:translate-x-0', TOASTS_LAYER)),
+        !inline && (stacked ? 'relative w-full' : cn('fixed bottom-[calc(1rem+var(--bottom-bar-room,0px))] left-1/2 w-[calc(100%-2rem)] -translate-x-1/2 md:right-4 md:left-auto md:translate-x-0', TOASTS_LAYER)),
       )}
     >
       {(toast) => <Notice id={toast.id ?? ''} />}
@@ -783,7 +807,7 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
   const floating = stacked ? (
     // Reverse flow anchors the newest card at the foot and lets a tall stack scroll toward the older cards.
     <div className={cn(
-      'pointer-events-none fixed bottom-[var(--bottom-bar-room,0px)] left-1/2 flex max-h-[calc(100dvh-var(--bottom-bar-room,0px))] w-dvw max-w-[26rem] -translate-x-1/2 flex-col-reverse overflow-y-auto md:right-0 md:left-auto md:translate-x-0',
+      'pointer-events-none fixed bottom-[var(--bottom-bar-room,0px)] left-1/2 flex max-h-[calc(100%-var(--bottom-bar-room,0px))] w-full max-w-[26rem] -translate-x-1/2 flex-col-reverse overflow-y-auto md:right-0 md:left-auto md:translate-x-0',
       !collapsed && 'overscroll-contain',
       TOASTS_LAYER,
     )}>
