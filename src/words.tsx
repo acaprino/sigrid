@@ -315,6 +315,12 @@ export interface Words {
     readonly views: string
     /** The name of the handle that resizes a docked `Inspector`. */
     readonly resizeInspector: string
+    /** Accessible name of the `PageHead` sticky bar tap-to-top button. */
+    readonly backToTop?: string | undefined
+    /** Accessible status announced during `ScrollArea onRefresh` pull-to-refresh gestures. */
+    readonly pullToRefresh?: string | undefined
+    readonly releaseToRefresh?: string | undefined
+    readonly refreshing?: string | undefined
   }
   /** The names of the buttons of a window (`WindowControls`). */
   readonly window: {
@@ -1524,6 +1530,10 @@ export const DEFAULT_WORDS: Words = {
     skip: 'Skip to the content',
     views: 'Views',
     resizeInspector: 'Resize the panel',
+    backToTop: 'Back to top',
+    pullToRefresh: 'Pull to refresh',
+    releaseToRefresh: 'Release to refresh',
+    refreshing: 'Refreshing…',
   },
   window: {
     minimize: 'Minimize',

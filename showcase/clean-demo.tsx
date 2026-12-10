@@ -404,6 +404,7 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
         places={places}
         place={place}
         onPlaceChange={(id) => setPlace(id as PlaceId)}
+        pageHead={{ collapse: true }}
         tools={
           <>
             <ToolbarButton

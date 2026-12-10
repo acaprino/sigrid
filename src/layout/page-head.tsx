@@ -7,7 +7,17 @@
 // A search for the screen opens in the row under the title (`search`, `searching`), in the room of what is there, so
 // the head keeps its height and the content does not jump.
 // On a wide frame keep the `TitleBar`: an app chooses between the two with `useAppShell()`.
-import type * as React from "react"
+import * as React from "react"
+import { FOCUS_RING_INSET } from "../lib/focus"
+import { ShellContentRefContext, ShellScrollContext } from "../internal/frame"
+import { useMotionAllowed } from "../internal/motion"
+import { cn } from "../lib/utils"
+import { useWords } from "../words"
+
+/** Default scroll offset (px) at which `PageHead collapse` switches to its compact single-line bar. */
+const COLLAPSE_DEFAULT_PX = 48
+/** Hysteresis band (px) below the threshold before expanding back, preventing 1px finger-settle chatter. */
+const COLLAPSE_HYSTERESIS_PX = 12
 
 export type PageHeadProps = {
   /** The name of the screen: its `h1`, 24px. */
@@ -33,20 +43,142 @@ export type PageHeadProps = {
    * and out of reach. The app keeps this state, with the button that opens the search (in `end`) pressed while it is on.
    */
   searching?: boolean | undefined
+  /**
+   * Collapse the large title into a compact single-line bar as the content scrolls past `collapse` px (48px when `true`).
+   * Observes the enclosing `AppShell` content region automatically, or `scrollRef` when used standalone.
+   */
+  collapse?: boolean | number | undefined
+  /** Scroll container observed by `collapse` and `stickyBar` when `PageHead` sits outside `AppShell`. */
+  scrollRef?: React.RefObject<HTMLElement | null> | undefined
+  /**
+   * Compact data strip shown under the head once `stickySource` scrolls out of sight (or once `collapse` activates).
+   * Tapping it scrolls the view back to the top.
+   */
+  stickyBar?: React.ReactNode
+  /** Element whose bottom edge triggers `stickyBar` once scrolled under `PageHead`. */
+  stickySource?: React.RefObject<HTMLElement | null> | undefined
+  /** Accessible name for the tap-to-top `stickyBar` button. Absent: `words.shell.backToTop`. */
+  stickyBarLabel?: string | undefined
   /** Under the title, as wide as the screen: its actions, a `DayStrip`, a `ToggleGroup fill`. */
   children?: React.ReactNode
 }
 
 /** The head of a screen on a phone: a large title and what belongs to the whole screen under it. */
-function PageHead({ title, titleRef, level = 1, description, start, end, search, searching = false, children }: PageHeadProps) {
+function PageHead({
+  title,
+  titleRef,
+  level = 1,
+  description,
+  start,
+  end,
+  search,
+  searching = false,
+  collapse,
+  scrollRef,
+  stickyBar,
+  stickySource,
+  stickyBarLabel,
+  children,
+}: PageHeadProps) {
   const Title = `h${level}` as "h1" | "h2"
+  const words = useWords()
+  const motion = useMotionAllowed()
+  const shellContentRef = React.useContext(ShellContentRefContext)
+  const scrollShellToTop = React.useContext(ShellScrollContext)
+  const headRef = React.useRef<HTMLElement | null>(null)
+  const [collapsed, setCollapsed] = React.useState(false)
+  const [stickyShown, setStickyShown] = React.useState(false)
+
+  const collapsePx = collapse === true ? COLLAPSE_DEFAULT_PX : typeof collapse === "number" && collapse > 0 ? collapse : 0
+  const trackScroll = collapsePx > 0 || stickyBar != null
+
+  React.useEffect(() => {
+    if (!trackScroll) {
+      setCollapsed(false)
+      setStickyShown(false)
+      return
+    }
+    const targetRef = scrollRef ?? shellContentRef
+    const root = targetRef?.current
+    if (!root) return
+    let frame: number | null = null
+    let lastScrollTop = root.scrollTop
+
+    const measure = () => {
+      frame = null
+      if (collapsePx > 0) {
+        setCollapsed((prev) => {
+          if (!prev && lastScrollTop >= collapsePx) return true
+          if (prev && lastScrollTop < Math.max(0, collapsePx - COLLAPSE_HYSTERESIS_PX)) return false
+          return prev
+        })
+      }
+      if (stickyBar != null) {
+        const source = stickySource?.current
+        const head = headRef.current
+        if (source && head) {
+          setStickyShown(source.getBoundingClientRect().bottom < head.getBoundingClientRect().bottom + 8)
+        } else {
+          setStickyShown(lastScrollTop >= (collapsePx || COLLAPSE_DEFAULT_PX))
+        }
+      }
+    }
+
+    const onScroll = (event: Event) => {
+      const el = event.target instanceof HTMLElement ? event.target : root
+      lastScrollTop = el.scrollTop
+      if (frame === null) frame = requestAnimationFrame(measure)
+    }
+
+    measure()
+    root.addEventListener("scroll", onScroll, { capture: true, passive: true })
+    window.addEventListener("resize", measure)
+    return () => {
+      root.removeEventListener("scroll", onScroll, { capture: true })
+      window.removeEventListener("resize", measure)
+      if (frame !== null) cancelAnimationFrame(frame)
+    }
+  }, [trackScroll, collapsePx, scrollRef, shellContentRef, stickyBar, stickySource])
+
+  const handleBackToTop = React.useCallback(() => {
+    const behavior: ScrollBehavior = motion ? "smooth" : "instant"
+    if (scrollRef?.current) {
+      if (typeof scrollRef.current.scrollTo === "function") scrollRef.current.scrollTo({ top: 0, behavior })
+      else scrollRef.current.scrollTop = 0
+      return
+    }
+    scrollShellToTop?.()
+  }, [motion, scrollRef, scrollShellToTop])
+
+  const isCollapsed = collapsePx > 0 && collapsed
+  const showSticky = stickyBar != null && stickyShown
+
   return (
-    <header data-slot="title-bar" data-head="page" className="flex shrink-0 flex-col gap-3 bg-paper px-4 pt-3 pb-3 text-ink">
-      <div className={description != null ? "flex min-w-0 items-start gap-2" : "flex min-w-0 items-center gap-2"}>
+    <header
+      ref={headRef}
+      data-slot="title-bar"
+      data-head="page"
+      data-collapsed={isCollapsed ? "" : undefined}
+      className={cn(
+        "flex shrink-0 flex-col gap-3 bg-paper px-4 pt-3 pb-3 text-ink",
+        isCollapsed && "gap-1.5 border-b border-line py-2",
+      )}
+    >
+      <div className={description != null && !isCollapsed ? "flex min-w-0 items-start gap-2" : "flex min-w-0 items-center gap-2"}>
         {start ? <div data-slot="page-head-start" className="-ms-2 flex min-h-8 shrink-0 items-center">{start}</div> : null}
         <div className="flex min-w-0 flex-1 flex-col">
-          <Title ref={titleRef} tabIndex={titleRef ? -1 : undefined} data-slot="page-head-title" className="m-0 truncate text-2xl leading-8 font-heading [font-weight:max(var(--font-heading-weight,500),600)] tracking-tight text-ink">{title}</Title>
-          {description != null ? <p data-slot="page-head-description" className="m-0 text-xs text-ink-mute">{description}</p> : null}
+          <Title
+            ref={titleRef}
+            tabIndex={titleRef ? -1 : undefined}
+            data-slot="page-head-title"
+            className={cn(
+              "m-0 truncate font-heading [font-weight:max(var(--font-heading-weight,500),600)] tracking-tight text-ink",
+              isCollapsed ? "text-base leading-6" : "text-2xl leading-8",
+            )}
+          >
+            {title}
+          </Title>
+          {description != null && !isCollapsed ? <p data-slot="page-head-description" className="m-0 text-xs text-ink-mute">{description}</p> : null}
         </div>
         {/* At least as tall as the title's line, growing with 44px touch buttons so actions never spill outside the head. */}
         {end ? <div data-slot="page-head-end" className="flex min-h-8 shrink-0 items-center gap-1">{end}</div> : null}
@@ -58,6 +190,22 @@ function PageHead({ title, titleRef, level = 1, description, start, end, search,
           <div data-slot="page-head-search" inert={!searching} className={searching ? "col-start-1 row-start-1 min-w-0" : "invisible col-start-1 row-start-1 min-w-0"}>{search}</div>
         </div>
       )}
+      {showSticky ? (
+        <button
+          type="button"
+          data-slot="page-head-sticky"
+          aria-label={stickyBarLabel ?? words.shell.backToTop ?? "Back to top"}
+          onClick={handleBackToTop}
+          className={cn(
+            "flex min-h-9 w-full min-w-0 items-center gap-2 border-t border-line pt-2 text-start text-xs text-ink touch-area",
+            FOCUS_RING_INSET,
+          )}
+        >
+          <span className="min-w-0 flex-1" aria-hidden="true">
+            {stickyBar}
+          </span>
+        </button>
+      ) : null}
     </header>
   )
 }

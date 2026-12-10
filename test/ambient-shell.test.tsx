@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/re
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { AMBIENT_IDS, ambientFrame, type AmbientId } from '../src/index'
 import { AmbientShell, DirectionShell, NavItem, SidebarGroup, type AmbientPlace } from '../src/layout'
-import { Button, Icon } from '../src/primitives'
+import { Button, Icon, ScrollArea } from '../src/primitives'
 import { primaryConflicts } from '../src/internal/primary-actions'
 
 const FOUR_PLACES: readonly AmbientPlace[] = [
@@ -240,5 +240,54 @@ describe('AmbientShell', () => {
     // R3: BottomTabs center action + a second solid button inside the shell triggers a conflict.
     expect(primaryConflicts().some((c) => c.buttons.includes('Add entry') && c.buttons.includes('Conflicting primary'))).toBe(true)
     kinetic.unmount()
+
+    // Phase 6 mobile parts: PageHead collapse + stickyBar, ScrollArea onRefresh, and BottomTabs swipe between places.
+    const onSwipePlace = vi.fn()
+    const onRefresh = vi.fn(() => Promise.resolve())
+    const mobileParts = render(
+      <DirectionShell
+        direction="kinetic"
+        brand="Journal"
+        places={FOUR_PLACES}
+        place="today"
+        onPlaceChange={onSwipePlace}
+        pageHead={{ collapse: 40, stickyBar: <span>Compact summary</span>, stickyBarLabel: 'Jump to top' }}
+      >
+        <ScrollArea aria-label="Feed" onRefresh={onRefresh}>
+          <div style={{ height: 1200 }}>Feed body</div>
+        </ScrollArea>
+      </DirectionShell>,
+    )
+    // 1) PageHead collapse & stickyBar appear when content scrolls past threshold, and tap scrolls back to top.
+    const head = mobileParts.container.querySelector<HTMLElement>('[data-head="page"]')!
+    const scroller = mobileParts.container.querySelector<HTMLElement>('[data-slot="scroll-area"]')!
+    expect(head.hasAttribute('data-collapsed')).toBe(false)
+    Object.defineProperty(scroller, 'scrollTop', { value: 96, writable: true, configurable: true })
+    fireEvent.scroll(scroller)
+    await waitFor(() => expect(head.hasAttribute('data-collapsed')).toBe(true))
+    const stickyBtn = within(head).getByRole('button', { name: 'Jump to top' })
+    expect(stickyBtn).toBeTruthy()
+    const scrollToSpy = vi.fn(() => {
+      scroller.scrollTop = 0
+    })
+    scroller.scrollTo = scrollToSpy
+    fireEvent.click(stickyBtn)
+    expect(scrollToSpy).toHaveBeenCalledWith(expect.objectContaining({ top: 0 }))
+    expect(scroller.scrollTop).toBe(0)
+
+    // 2) ScrollArea onRefresh triggers on vertical pull past threshold at scrollTop 0.
+    fireEvent.touchStart(scroller, { touches: [{ clientX: 100, clientY: 20 }] })
+    fireEvent.touchMove(scroller, { touches: [{ clientX: 100, clientY: 320 }] })
+    expect(mobileParts.container.querySelector('[data-slot="scroll-area-refresh"]')?.getAttribute('data-state')).toBe('armed')
+    fireEvent.touchEnd(scroller)
+    await waitFor(() => expect(onRefresh).toHaveBeenCalledTimes(1))
+
+    // 3) DirectionShell BottomTabs swipe moves to the next place on horizontal swipe.
+    const swipeArea = mobileParts.container.querySelector<HTMLElement>('[data-slot="direction-shell-swipe"]')!
+    fireEvent.touchStart(swipeArea, { touches: [{ clientX: 300, clientY: 200 }] })
+    fireEvent.touchMove(swipeArea, { touches: [{ clientX: 140, clientY: 202 }] })
+    fireEvent.touchEnd(swipeArea)
+    expect(onSwipePlace).toHaveBeenCalledWith('inbox')
+    mobileParts.unmount()
   }, 20_000)
 })

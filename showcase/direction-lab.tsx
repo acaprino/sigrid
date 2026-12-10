@@ -35,6 +35,7 @@ import {
   Page,
   Progress,
   ProgressRing,
+  ScrollArea,
   Section,
   Separator,
   Sheet,
@@ -52,6 +53,7 @@ import {
 } from '../src/primitives'
 import { ChipStrip, DayStrip, ItemList, ItemRow, SettingRow, Sparkline, type DayStripItem } from '../src/components'
 import { AppShell, BottomTab, BottomTabs, DirectionShell, PageHead, SidebarAccount } from '../src/layout'
+import { useSwipePages } from '../src/internal/swipe-pages'
 import { BarChart } from '../src/chart'
 import { CleanDemo, OFFICE_SEEDS } from './clean-demo'
 import { DreamdiverDemo, SUITE_SEEDS } from './dreamdiver-demo'
@@ -146,15 +148,49 @@ function PhazlyInDreamdiver({ tab, onTabChange, onOpenQuickAdd, quickAddOpen, de
   const [phase, setPhase] = React.useState('definizione')
   const [supps, setSupps] = React.useState({ creatina: true, vitd: true, magnesio: false })
   const [prefs, setPrefs] = React.useState({ reminders: true, rebalance: true, smartTips: false })
+  const heroMacrosRef = React.useRef<HTMLDivElement | null>(null)
+  const mobileSwipe = useSwipePages({
+    ids: ['home', 'diario', 'stats', 'profile'] as const,
+    value: tab,
+    onValueChange: onTabChange,
+    animated: true,
+    disabled: desktop,
+  })
+  const handleRefresh = React.useCallback(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 450))
+  }, [])
 
   const day = DAY_TOTALS[selectedDay] ?? DAY_TOTALS.thu!
   const remaining = Math.max(0, day.target - day.consumed)
+
+  const stickyMacros = (
+    <div className="grid w-full grid-cols-5 gap-1.5 text-center">
+      {[
+        { label: 'Kcal', value: day.consumed, target: day.target, color: undefined },
+        { label: 'P', value: day.p, target: 148, color: 'coral' },
+        { label: 'C', value: day.c, target: 241, color: 'amber' },
+        { label: 'G', value: day.f, target: 73, color: 'blue' },
+        { label: 'F', value: day.fi, target: 32, color: 'teal' },
+      ].map((m) => (
+        <Column key={m.label} align="center" gap="xs">
+          <Text variant="caption" numeric truncate>
+            {m.label} {m.value}
+          </Text>
+          <Progress size="sm" value={m.value} max={m.target} color={m.color} aria-label={m.label} />
+        </Column>
+      ))}
+    </div>
+  )
 
   const head =
     tab === 'home' ? (
       <PageHead
         title="Buon pomeriggio, Marco"
         description="Giovedì 10 dicembre · È ora di pranzo"
+        collapse={48}
+        stickySource={heroMacrosRef}
+        stickyBar={stickyMacros}
+        stickyBarLabel="Torna al riepilogo calorie"
         end={
           <Button variant="ghost" size="icon" aria-label="Personalizza la home">
             <Icon name="sliders" />
@@ -165,6 +201,7 @@ function PhazlyInDreamdiver({ tab, onTabChange, onOpenQuickAdd, quickAddOpen, de
       <PageHead
         title="Diario"
         description="Dicembre 2026"
+        collapse={48}
         end={
           <Button variant="outline" size="sm" shape="pill">
             Piano
@@ -176,6 +213,7 @@ function PhazlyInDreamdiver({ tab, onTabChange, onOpenQuickAdd, quickAddOpen, de
     ) : tab === 'stats' ? (
       <PageHead
         title="Statistiche"
+        collapse={48}
         end={
           <ToggleGroup aria-label="Periodo" value={period} onValueChange={setPeriod}>
             <ToggleGroupItem value="day">Giorno</ToggleGroupItem>
@@ -213,7 +251,7 @@ function PhazlyInDreamdiver({ tab, onTabChange, onOpenQuickAdd, quickAddOpen, de
             {fmtInt(remaining)}
           </ProgressRing>
 
-          <div className="grid w-full grid-cols-4 gap-2 text-center">
+          <div ref={heroMacrosRef} className="grid w-full grid-cols-4 gap-2 text-center">
             {[
               { label: 'Proteine', value: 51, target: 148, color: 'coral' },
               { label: 'Carbo', value: 81, target: 241, color: 'amber' },
@@ -811,7 +849,11 @@ function PhazlyInDreamdiver({ tab, onTabChange, onOpenQuickAdd, quickAddOpen, de
         </BottomTabs>
       }
     >
-      {body}
+      <div ref={mobileSwipe.page} {...mobileSwipe.area} className="flex h-full min-h-0 flex-col">
+        <ScrollArea aria-label="Contenuto scorrevole" fill onRefresh={handleRefresh}>
+          {body}
+        </ScrollArea>
+      </div>
     </AppShell>
   )
 }

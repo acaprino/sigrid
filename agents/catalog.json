@@ -4315,7 +4315,7 @@
         },
         {
          "name": "shell",
-         "type": "{ readonly skip: string; readonly views: string; readonly resizeInspector: string; }",
+         "type": "{ readonly skip: string; readonly views: string; readonly resizeInspector: string; readonly backToTop?: string | undefined; readonly pullToRefresh?: string | undefined; readonly releaseToRefresh?: st…",
          "required": true
         },
         {
@@ -4716,7 +4716,7 @@
         },
         {
          "name": "shell",
-         "type": "Partial<{ readonly skip: string; readonly views: string; readonly resizeInspector: string; }>"
+         "type": "Partial<{ readonly skip: string; readonly views: string; readonly resizeInspector: string; readonly backToTop?: string | undefined; readonly pullToRefresh?: string | undefined; readonly releaseToRefr…"
         },
         {
          "name": "window",
@@ -6376,9 +6376,29 @@
          "doc": "Never taller than about half the window, so a long list does not push the rest of the page away."
         },
         {
+         "name": "fill",
+         "type": "boolean",
+         "doc": "Fill the full height of its parent region (e.g. inside `AppShell` content)."
+        },
+        {
          "name": "pad",
          "type": "Space",
          "doc": "The space inside its edges. Absent: none."
+        },
+        {
+         "name": "onRefresh",
+         "type": "(() => void | Promise<void>)",
+         "doc": "Optional pull-to-refresh callback for touch screens: dragging downward past `refreshThreshold` while scrolled to the top arms the gesture, emits a `detent` cue, and runs `onRefresh` on release."
+        },
+        {
+         "name": "refreshThreshold",
+         "type": "number",
+         "doc": "Damped pull distance (px) required to arm refresh (default `72`)."
+        },
+        {
+         "name": "refreshLabel",
+         "type": "string",
+         "doc": "Custom status label announced while refreshing; defaults to `WordsProvider` refresh words."
         },
         {
          "name": "children",
@@ -13634,6 +13654,11 @@
          "doc": "Optional protruding center action in narrow `BottomTabs` (the screen's one solid primary action under R3)."
         },
         {
+         "name": "swipePlaces",
+         "type": "boolean",
+         "doc": "Enable horizontal touch swipe between primary `places` when `BottomTabs` is active on narrow frames. Defaults to `true`. Pass `false` for screens with full-bleed horizontal canvases or maps."
+        },
+        {
          "name": "overlays",
          "type": "React.ReactNode",
          "doc": "Optional dialogs, sheets or command palettes mounted inside `AppShell` so desktop overlays open below the title bar."
@@ -13801,6 +13826,11 @@
          "name": "bottomAction",
          "type": "BottomTabsAction",
          "doc": "Optional protruding center action in narrow `BottomTabs` (the screen's one solid primary action under R3)."
+        },
+        {
+         "name": "swipePlaces",
+         "type": "boolean",
+         "doc": "Enable horizontal touch swipe between primary `places` when `BottomTabs` is active on narrow frames. Defaults to `true`. Pass `false` for screens with full-bleed horizontal canvases or maps."
         },
         {
          "name": "overlays",
@@ -15133,6 +15163,31 @@
          "name": "searching",
          "type": "boolean",
          "doc": "The search is open: `search` is shown in the row under the title, and `children` keep their room, out of sight and out of reach. The app keeps this state, with the button that opens the search (in `end`) pressed while it is on."
+        },
+        {
+         "name": "collapse",
+         "type": "number | boolean",
+         "doc": "Collapse the large title into a compact single-line bar as the content scrolls past `collapse` px (48px when `true`). Observes the enclosing `AppShell` content region automatically, or `scrollRef` when used standalone."
+        },
+        {
+         "name": "scrollRef",
+         "type": "React.RefObject<HTMLElement | null>",
+         "doc": "Scroll container observed by `collapse` and `stickyBar` when `PageHead` sits outside `AppShell`."
+        },
+        {
+         "name": "stickyBar",
+         "type": "React.ReactNode",
+         "doc": "Compact data strip shown under the head once `stickySource` scrolls out of sight (or once `collapse` activates). Tapping it scrolls the view back to the top."
+        },
+        {
+         "name": "stickySource",
+         "type": "React.RefObject<HTMLElement | null>",
+         "doc": "Element whose bottom edge triggers `stickyBar` once scrolled under `PageHead`."
+        },
+        {
+         "name": "stickyBarLabel",
+         "type": "string",
+         "doc": "Accessible name for the tap-to-top `stickyBar` button. Absent: `words.shell.backToTop`."
         },
         {
          "name": "children",

@@ -281,6 +281,10 @@ export const ITALIAN_WORDS: Words = {
     skip: 'Vai al contenuto',
     views: 'Viste',
     resizeInspector: 'Ridimensiona il pannello',
+    backToTop: 'Torna in cima',
+    pullToRefresh: 'Trascina per aggiornare',
+    releaseToRefresh: 'Rilascia per aggiornare',
+    refreshing: 'Aggiornamento…',
   },
   window: {
     minimize: 'Riduci a icona',

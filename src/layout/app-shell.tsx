@@ -74,7 +74,7 @@
 import * as React from "react"
 import { useRevealAfterMount } from "../internal/reveal"
 import { motionMs } from "../internal/motion"
-import { AppShellContext, SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellBottomBarContext, ShellResizeContext, ShellScrollContext, UnifiedShellContext, type AppShellLayout, type ShellResizeState, type UnifiedShellState } from "../internal/frame"
+import { AppShellContext, SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellBottomBarContext, ShellContentRefContext, ShellResizeContext, ShellScrollContext, UnifiedShellContext, type AppShellLayout, type ShellResizeState, type UnifiedShellState } from "../internal/frame"
 import { useMotionAllowed } from "../internal/motion"
 import { ResizeHandle, useResizableWidth } from "../internal/resize-handle"
 import { Icon } from "../icons"
@@ -631,6 +631,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
     <AppShellContext.Provider value={layout}>
       <ShellResizeContext.Provider value={resizeState}>
       <ShellScrollContext.Provider value={scrollContentToTop}>
+      <ShellContentRefContext.Provider value={content}>
       <ContentContext.Provider value={content}>
       {/* Outside the row and the sidebar (the content, a frame drawn inside it) nothing is in the one top row. */}
       <UnifiedShellContext.Provider value={NOT_UNIFIED}>
@@ -661,6 +662,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
       </div>
       </UnifiedShellContext.Provider>
       </ContentContext.Provider>
+      </ShellContentRefContext.Provider>
       </ShellScrollContext.Provider>
       </ShellResizeContext.Provider>
     </AppShellContext.Provider>

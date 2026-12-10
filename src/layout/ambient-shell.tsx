@@ -19,6 +19,7 @@ import * as React from "react"
 import { ambientFrame, type AmbientId, type FrameDef, type FrameGround, type FrameMeasure, type FrameNav } from "../ambients"
 import { directionFrame, type DirectionId } from "../directions"
 import { Icon, isIconName, type IconName } from "../icons"
+import { useSwipePages } from "../internal/swipe-pages"
 import { Button } from "../primitives/button"
 import { Count } from "../primitives/count"
 import { useWords } from "../words"
@@ -117,6 +118,11 @@ type AmbientShellBaseProps = {
   pageHead?: Partial<PageHeadProps> | undefined
   /** Optional protruding center action in narrow `BottomTabs` (the screen's one solid primary action under R3). */
   bottomAction?: BottomTabsAction | undefined
+  /**
+   * Enable horizontal touch swipe between primary `places` when `BottomTabs` is active on narrow frames.
+   * Defaults to `true`. Pass `false` for screens with full-bleed horizontal canvases or maps.
+   */
+  swipePlaces?: boolean | undefined
   /** Optional dialogs, sheets or command palettes mounted inside `AppShell` so desktop overlays open below the title bar. */
   overlays?: React.ReactNode | undefined
   /** Native desktop window mode forwarded to `AppShell desktop`. */
@@ -213,6 +219,7 @@ function DirectionShell({
   onDrawerOpenChange,
   pageHead,
   bottomAction,
+  swipePlaces,
   overlays,
   desktop,
   dragProps,
@@ -267,6 +274,15 @@ function DirectionShell({
   const useFramelessTop = !narrow && resolved.top === "none" && effectiveNav === "sidebar"
   const narrowUsesBottomTabs = narrow && places.length <= MAX_BAR_PLACES
   const narrowUsesPlacesDrawer = narrow && places.length > MAX_BAR_PLACES
+  const enabledPlaceIds = React.useMemo(() => places.filter((item) => !item.disabled).map((item) => item.id), [places])
+  const swipeActive = narrowUsesBottomTabs && swipePlaces !== false && enabledPlaceIds.length > 1
+  const swipe = useSwipePages({
+    ids: enabledPlaceIds,
+    value: place,
+    onValueChange: onPlaceChange,
+    animated,
+    disabled: !swipeActive,
+  })
 
   // Drawer holds primary places in `focus` (`nav: 'drawer'`) and narrow >5 places; when primary places already live in
   // `Rail`, `ToolbarTabs`, or narrow `BottomTabs`, the same drawer gesture exposes `sidebarHeader`/`sidebarExtra` without duplicating them.
@@ -354,6 +370,11 @@ function DirectionShell({
       end={pageHead?.end}
       search={pageHead?.search}
       searching={pageHead?.searching}
+      collapse={pageHead?.collapse}
+      scrollRef={pageHead?.scrollRef}
+      stickyBar={pageHead?.stickyBar}
+      stickySource={pageHead?.stickySource}
+      stickyBarLabel={pageHead?.stickyBarLabel}
     >
       {pageHead?.children}
     </PageHead>
@@ -442,7 +463,7 @@ function DirectionShell({
     </Drawer>
   ) : null
 
-  const content =
+  const measuredContent =
     effectiveMeasure === "full" ? (
       children
     ) : (
@@ -450,6 +471,13 @@ function DirectionShell({
         {children}
       </div>
     )
+  const content = swipeActive ? (
+    <div ref={swipe.page} {...swipe.area} data-slot="direction-shell-swipe" className="h-full min-h-0">
+      {measuredContent}
+    </div>
+  ) : (
+    measuredContent
+  )
 
   return (
     <AppShell
