@@ -567,7 +567,7 @@ function Workstation({ scheme, onToggleScheme, place, onPlaceChange, direction, 
           <DropdownMenuItem inset onSelect={() => onPlaceChange('playbook')}>
             Playbook
           </DropdownMenuItem>
-          <DropdownMenuItem inset onSelect={() => say('Desk is up to date')}>
+          <DropdownMenuItem inset onSelect={() => say('Margin is up to date')}>
             Check for updates
           </DropdownMenuItem>
         </>
@@ -579,7 +579,7 @@ function Workstation({ scheme, onToggleScheme, place, onPlaceChange, direction, 
     <DirectionShell
       direction={direction}
       frame={frame}
-      brand={{ name: 'Desk', mark: <Icon name="candlestick" /> }}
+      brand={{ name: 'Margin', mark: <Icon name="candlestick" /> }}
       places={PLACES}
       place={place}
       onPlaceChange={(id) => onPlaceChange(id as DeskPlaceId)}

@@ -106,7 +106,7 @@ export const DIRECTIONS: readonly DirectionDef[] = [
   },
   {
     id: 'desk',
-    label: 'Desk',
+    label: 'Margin',
     description: 'Trading terminals and dense dashboards: square panels, 24px rows, monospaced figures',
     // design-check-ignore-next-line color-value: recommended seed colour for the Desk direction
     color: '#0b62c4',
@@ -157,8 +157,8 @@ export const DIRECTIONS: readonly DirectionDef[] = [
   },
   {
     id: 'clean',
-    label: 'Professional',
-    description: 'Frameless corporate workspace: pure white canvas, full-height columns, Inter, Lucide',
+    label: 'Airlock',
+    description: 'Sterile frameless workspace: pure white/charcoal canvas, sharp 3/4/6px corners, Inter, Lucide',
     // design-check-ignore-next-line color-value: recommended seed colour for the Professional (clean) direction (corporate blue)
     color: '#3b6ef5',
     tone: 'balanced',
