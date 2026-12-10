@@ -1425,6 +1425,11 @@
        "doc": "The recommended structural `FrameDef` of a direction, ready for `DirectionShell` / `AmbientShell`."
       },
       {
+       "name": "directionProfile",
+       "call": "(id: DirectionId) => ProfileId",
+       "doc": "The profile of the dials a direction starts from: the one whose tone is the direction's."
+      },
+      {
        "name": "directionSounds",
        "call": "(id: DirectionId) => InteractionSoundMap | null",
        "doc": "The seven-cue procedural sound map of a direction, ready for `InteractionSound`."
@@ -1454,6 +1459,11 @@
          "name": "scheme",
          "type": "ThemeScheme",
          "doc": "When given, also calls `applyTheme` with `directionTheme` and the direction's tone."
+        },
+        {
+         "name": "profile",
+         "type": "\"calm\" | \"balanced\" | \"vivid\"",
+         "doc": "Another profile of the dials than the direction's own (`directionProfile`): here it changes the tone of the colours."
         },
         {
          "name": "density",
@@ -3410,6 +3420,76 @@
      "also": [
       "PALETTE_COMBOS",
       "PaletteCombo"
+     ]
+    },
+    {
+     "file": "src/profiles.ts",
+     "about": "Profiles: named presets of the dials a direction leaves to the app and the person (the tone of the colours, how much\nmoves, how loud the sounds are). «Calm» is one of them: a position of those dials, not a look. A direction names the\nprofile it starts from; an app or a person may choose another without changing direction.",
+     "functions": [
+      {
+       "name": "isProfileId",
+       "call": "(value: unknown) => value is ProfileId"
+      },
+      {
+       "name": "profileById",
+       "call": "(id: ProfileId) => ProfileDef"
+      },
+      {
+       "name": "profileMotion",
+       "call": "(id: ProfileId) => MotionSettings",
+       "doc": "The motion settings a person starts from under a profile: give them to `useKeptMotion` as what is kept at first."
+      },
+      {
+       "name": "profileTone",
+       "call": "(id: ProfileId) => ThemeTone | null",
+       "doc": "The tone of a profile, ready for `applyTheme` and `applyKeptScheme` (`null` for Balanced, the theme's own)."
+      }
+     ],
+     "types": [
+      {
+       "name": "ProfileDef",
+       "doc": "One position of the dials: what each is set to.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "\"calm\" | \"balanced\" | \"vivid\"",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "description",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "tone",
+         "type": "\"calm\" | \"balanced\" | \"vivid\"",
+         "required": true,
+         "doc": "How vivid the accents, the marks and the charts are; the hues stay the theme's."
+        },
+        {
+         "name": "motion",
+         "type": "MotionPresetName",
+         "required": true,
+         "doc": "The motion preset a person starts from (`MotionChoice` lets them change it)."
+        },
+        {
+         "name": "soundVolume",
+         "type": "number",
+         "required": true,
+         "doc": "The volume the sounds start at, once the person turns them on (0 to 1)."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "PROFILE_IDS",
+      "ProfileId",
+      "PROFILES"
      ]
     },
     {

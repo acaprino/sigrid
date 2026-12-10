@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { DIRECTIONS, DIRECTION_IDS, DirectionProvider, TOUCH_TARGET, WritingDirectionProvider, applyDirection, colorTheme, copyTheme, directionById, directionFrame, directionSounds, directionTheme, tokensFor } from '../src'
+import { DIRECTIONS, DIRECTION_IDS, DirectionProvider, TOUCH_TARGET, WritingDirectionProvider, applyDirection, colorTheme, copyTheme, PROFILES, directionById, directionFrame, directionProfile, directionSounds, profileMotion, profileTone, directionTheme, tokensFor } from '../src'
 import { root } from './helpers'
 
 const css = readFileSync(`${root}src/styles/theme.css`, 'utf8')
@@ -34,6 +34,12 @@ test('a direction is one preset over one base: with none the toolkit draws as it
   expect(directionById('dreamdiver').font).toBe('system')
   expect(directionFrame('dreamdiver').shell).toBe('sheet')
   expect(directionById('dreamdiver').motion).toEqual({ ease: 'fluent', pace: 0.9 })
+
+  // «Calm» is a position of the dials, not a look: every direction starts from one profile and may take another.
+  expect(PROFILES.map((profile) => profile.id)).toEqual(['calm', 'balanced', 'vivid'])
+  expect(directionProfile('workbench')).toBe('calm')
+  expect(profileTone('balanced')).toBeNull()
+  expect(profileMotion('calm').preset).toBe('quiet')
 
   for (const def of DIRECTIONS) {
     // An unknown or missing colour is the direction's own seed, and every direction has its block, frame and sounds.

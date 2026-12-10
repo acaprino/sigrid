@@ -243,6 +243,17 @@ no stylesheet to load. The rest is data on `directionById(DIRECTION)` for the pa
 `iconPack` names the pack for `IconProvider`, `soundPack` the one for `InteractionSound` and `SoundSettings`, `motion`
 the `ease` and `pace` of `MotionProvider`, and `frame` is the `FrameDef` for `<AmbientShell frame={…}>`.
 
+### Profiles
+
+A profile is a named position of the dials a direction leaves open: the tone of the colours, how much moves and how
+loud the sounds are. `PROFILES` has three: `calm` (soft colours, the `quiet` motion preset, half the default volume),
+`balanced` (the theme's own colours, the `calm` motion preset, the default volume) and `vivid` (vivid colours, the
+`premium` motion preset, a fuller volume). «Calm» is one of them: a setting, not a look, so it goes with any direction.
+A direction starts from the profile whose tone is its own (`directionProfile(id)`). An app that wants another gives
+`profileTone(profile)` as `tone` to `applyKeptScheme` (or `profile` to `applyDirection` when it passes `scheme`),
+`profileMotion(profile)` as the settings a person starts from, and `profileById(profile).soundVolume` as the first
+volume. Motion and sound stay off until the app or the person turns them on, and the person's own choice always wins.
+
 With no direction the toolkit draws as it always has (the suite's desktop apps): an app that never calls
 `applyDirection` is unchanged. A direction may also be put on a part of the page (a preview), with a scheme:
 `applyDirection(el, 'kinetic', { scheme: 'dark', color })`. `applyDirection(el, null)` clears it. `sigrid-look` measures

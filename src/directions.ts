@@ -6,6 +6,7 @@
 // page and writes `data-direction`, which `styles/theme.css` reads for the physics. With no direction the toolkit draws
 // as it always has (the suite's desktop apps). `neotokyo` is a square HUD; `kinetic` is the calm look of a consumer
 // app on a phone; `clean` is the quiet professional one. The same components, props and contrast floors in all three.
+import { profileTone, type ProfileId } from './profiles'
 import { ambientById, ambientTheme, type AmbientIconPackId, type FrameDef } from './ambients'
 import { colorTheme } from './color-theme'
 import { applyDensity, DEFAULT_DENSITY, densityById, densityWith, isDensityId, type DensityDef, type DensityId } from './density'
@@ -321,6 +322,8 @@ export function directionTheme(pick: DirectionThemePick): ThemeDef {
 export interface ApplyDirectionOptions extends Omit<DirectionThemePick, 'direction'> {
   /** When given, also calls `applyTheme` with `directionTheme` and the direction's tone. */
   readonly scheme?: ThemeScheme | undefined
+  /** Another profile of the dials than the direction's own (`directionProfile`): here it changes the tone of the colours. */
+  readonly profile?: ProfileId | undefined
   /** Optional app-level density exception (`compact`, `normal`, `large` or custom `DensityDef`). Absent: the direction's density. */
   readonly density?: DensityId | DensityDef | undefined
 }
@@ -365,5 +368,10 @@ export function applyDirection(el: HTMLElement, direction: DirectionId | null, o
         : options.density
   applyDensity(el, chosenDensity)
   if (root) applyMotionFeel(def.motion, el)
-  if (options.scheme) applyTheme(el, { theme: directionTheme({ ...options, direction: def.id }), scheme: options.scheme, tone: presetTone(def.tone) })
+  if (options.scheme) applyTheme(el, { theme: directionTheme({ ...options, direction: def.id }), scheme: options.scheme, tone: options.profile ? profileTone(options.profile) : presetTone(def.tone) })
+}
+
+/** The profile of the dials a direction starts from: the one whose tone is the direction's. */
+export function directionProfile(id: DirectionId): ProfileId {
+  return directionById(id).tone
 }
