@@ -106,6 +106,9 @@ export function auditPage(options) {
     'trace-waterfall-bar': { styles: true, small: true },
     'trace-waterfall-child-mark': { styles: true, small: true },
     'trace-waterfall-now': { styles: true, small: true },
+    'rich-text-editor-content': { styles: true, sizes: [8, 10, 12, 14, 16, 18, 24, 36] },
+    'rich-text-editor-image': { styles: true },
+    'rich-text-editor-swatch': { styles: true, small: true },
   }
   // Where the toolkit itself falls short of its own rule, by a selector around the thing and the rule. An app
   // cannot mend these, so they are found and marked `known`, apart from the app's findings, until the part is mended

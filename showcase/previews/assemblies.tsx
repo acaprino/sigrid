@@ -356,6 +356,20 @@ export const assemblyPreviews = {
       <Text variant="soft">Review the first draft on Friday.</Text>
     </Card>
   ),
+  'rich-text-editor': (
+    <Card pad="sm" gap="sm">
+      <Cluster gap="xs">
+        <Button variant="ghost" size="icon-sm" aria-label="Bold" aria-pressed="true"><Icon name="bold" /></Button>
+        <Button variant="ghost" size="icon-sm" aria-label="Table"><Icon name="layout" /></Button>
+        <Button variant="ghost" size="icon-sm" aria-label="Image"><Icon name="image" /></Button>
+        <Button variant="ghost" size="icon-sm" aria-label="Split editor"><Icon name="split" /></Button>
+        <Button variant="ghost" size="icon-sm" aria-label="Source code"><Icon name="code" /></Button>
+      </Cluster>
+      <Separator />
+      <Heading size="small">Product brief</Heading>
+      <Text variant="soft">WYSIWYG HTML &amp; Markdown with tables, figures, and live split view.</Text>
+    </Card>
+  ),
   dock: (
     <Card pad="sm" gap="sm">
       <ToggleGroup aria-label="Open documents" value="brief" onValueChange={noAction} animated={false}>

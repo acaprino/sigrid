@@ -4381,6 +4381,11 @@
          "required": true
         },
         {
+         "name": "richTextEditor",
+         "type": "{ readonly label: string; readonly secondaryToolbar: string; readonly expandToolbar: string; readonly collapseToolbar: string; readonly inlineToolbar: string; readonly sourceLabel: string; readonly m…",
+         "required": true
+        },
+        {
          "name": "chat",
          "type": "{ readonly conversation: string; readonly latest: string; readonly user: string; readonly assistant: string; readonly retry: string; readonly good: string; readonly bad: string; readonly message: str…",
          "required": true
@@ -4757,6 +4762,10 @@
         {
          "name": "richText",
          "type": "Partial<{ readonly toolbar: string; readonly bold: string; readonly italic: string; readonly underline: string; readonly bulletList: string; readonly orderedList: string; readonly quote: string; read…"
+        },
+        {
+         "name": "richTextEditor",
+         "type": "Partial<{ readonly label: string; readonly secondaryToolbar: string; readonly expandToolbar: string; readonly collapseToolbar: string; readonly inlineToolbar: string; readonly sourceLabel: string; re…"
         },
         {
          "name": "chat",
@@ -23249,6 +23258,329 @@
      "also": [
       "EmailComposerProps",
       "EMPTY_EMAIL"
+     ]
+    },
+    {
+     "file": "src/assemblies/rich-text-model.ts",
+     "about": "Pure document model, HTML sanitizer, paste cleaner, bidirectional Markdown converter, and toolbar configuration for\n`RichTextEditor`. Keeps security hygiene (URL validation, attribute/style allow-listing) and format conversions\ntestable without mounting ProseMirror.",
+     "functions": [
+      {
+       "name": "cleanPastedHtml",
+       "call": "(html: string) => string",
+       "doc": "Strips visual presentation styles while retaining structural semantics (headings, lists, links, tables, emphasis)."
+      },
+      {
+       "name": "countTextStats",
+       "call": "(text: string) => { characters: number; words: number; }",
+       "doc": "Counts words and characters from plain document text."
+      },
+      {
+       "name": "htmlToMarkdown",
+       "call": "(html: string) => string",
+       "doc": "Converts editor HTML to clean GFM-compatible Markdown."
+      },
+      {
+       "name": "isSafeEditorUrl",
+       "call": "(raw: string, allowImageData?: boolean) => boolean",
+       "doc": "True when `url` uses a safe scheme (`http:`, `https:`, `mailto:`, `tel:`, relative path, or raster image data/blob URL when allowed)."
+      },
+      {
+       "name": "markdownToHtml",
+       "call": "(markdown: string) => string",
+       "doc": "Converts GFM-style Markdown into sanitized editor HTML."
+      },
+      {
+       "name": "normalizeEditorUrl",
+       "call": "(raw: string) => string | null",
+       "doc": "Normalizes a user-typed link URL, prepending `https://` for bare domain names while rejecting unsafe schemes."
+      },
+      {
+       "name": "sanitizeEditorHtml",
+       "call": "(html: string) => string",
+       "doc": "Sanitizes HTML against XSS: drops active/embedded tags, strips `on*` handlers, and enforces safe URLs and inline styles."
+      }
+     ],
+     "also": [
+      "DEFAULT_PRIMARY_TOOLBAR",
+      "DEFAULT_RICH_TEXT_TOOLBAR",
+      "DEFAULT_SECONDARY_TOOLBAR",
+      "EDITOR_FONT_OPTIONS",
+      "EDITOR_FONT_SIZES",
+      "RichTextEditorAlign",
+      "RichTextEditorContextMenuMode",
+      "RichTextEditorExportFormat",
+      "RichTextEditorImageDisplay",
+      "RichTextEditorMode",
+      "RichTextEditorPasteFormat",
+      "RichTextEditorToolbarItem",
+      "RichTextEditorToolbarMode",
+      "RichTextEditorToolbarViewMode",
+      "RichTextEditorVerticalAlign",
+      "RichTextEditorViewMode"
+     ]
+    },
+    {
+     "file": "src/assemblies/RichTextEditor.tsx",
+     "about": "Full-featured WYSIWYG HTML and Markdown document editor (`@acaprino/sigrid/rich-text`). Inspired functionally by\nSmart UI React Editor (htmlelements.com/react/editor) and built natively on Sigrid's tokens, controls, icons, and\nTipTap/ProseMirror engine (`@tiptap/react`, `@tiptap/starter-kit`, `@tiptap/pm/tables`) with zero extra packages.\nSupports rich text formatting, bundled font families and sizes, Sigrid colour swatches, case transforms, headings,\nalignments, lists, indentation, interactive tables with cell styling and column resizing, resizable captioned images,\nhyperlinks, docked Find & Replace, contextual inline toolbars, dynamic context menus, HTML/Markdown source and split\nviews, fullscreen mode, HTML sanitization, configurable paste formats, auto-save drafts, character/word counts,\nprinting, export, and AI selection review.",
+     "components": [
+      {
+       "name": "RichTextEditor",
+       "props": [
+        {
+         "name": "value",
+         "type": "string",
+         "doc": "Controlled content: HTML when `editMode=\"html\"` (default) or Markdown when `editMode=\"markdown\"`."
+        },
+        {
+         "name": "defaultValue",
+         "type": "string",
+         "doc": "Initial content when uncontrolled."
+        },
+        {
+         "name": "onChange",
+         "type": "((value: string) => void)",
+         "doc": "Called on every document edit with sanitized HTML or Markdown according to `editMode`."
+        },
+        {
+         "name": "editMode",
+         "type": "RichTextEditorMode",
+         "doc": "Editing format (`html` default, or `markdown`)."
+        },
+        {
+         "name": "viewMode",
+         "type": "RichTextEditorViewMode",
+         "doc": "Controlled visual/source/split view mode."
+        },
+        {
+         "name": "defaultViewMode",
+         "type": "RichTextEditorViewMode",
+         "doc": "Initial view mode when uncontrolled. Default `'visual'`."
+        },
+        {
+         "name": "onViewModeChange",
+         "type": "((mode: RichTextEditorViewMode) => void)"
+        },
+        {
+         "name": "toolbarItems",
+         "type": "readonly RichTextEditorToolbarItem[]",
+         "doc": "Ordered toolbar items and `'\\|'` separators. Defaults to the full Smart UI-aligned set."
+        },
+        {
+         "name": "toolbarMode",
+         "type": "RichTextEditorToolbarMode",
+         "doc": "`'menu'` (default) or `'ribbon'` single-line strip."
+        },
+        {
+         "name": "toolbarViewMode",
+         "type": "RichTextEditorToolbarViewMode",
+         "doc": "`'toggle'` (expandable secondary row, default), `'multiRow'`, or `'scroll'`."
+        },
+        {
+         "name": "defaultToolbarExpanded",
+         "type": "boolean",
+         "doc": "Whether the expandable secondary toolbar row starts open when `toolbarViewMode=\"toggle\"`. Default `true`."
+        },
+        {
+         "name": "toolbarSticky",
+         "type": "boolean",
+         "doc": "Keep the toolbar pinned at the top while scrolling long documents."
+        },
+        {
+         "name": "hideToolbar",
+         "type": "boolean",
+         "doc": "Hide the top toolbar completely."
+        },
+        {
+         "name": "hideInlineToolbar",
+         "type": "boolean",
+         "doc": "Hide the floating contextual inline toolbar on selection, links, images, and tables."
+        },
+        {
+         "name": "contextMenu",
+         "type": "RichTextEditorContextMenuMode",
+         "doc": "`'default'` (dynamic editor context menu) or `'browser'` (native browser menu)."
+        },
+        {
+         "name": "sanitized",
+         "type": "boolean",
+         "doc": "Sanitize incoming and exported HTML against active tags, `on*` handlers, and unsafe URLs. Default `true`."
+        },
+        {
+         "name": "pasteFormat",
+         "type": "RichTextEditorPasteFormat",
+         "doc": "How pasted formatted clipboard content is handled (`keepFormat`, `cleanFormat`, `plainText`, `prompt`)."
+        },
+        {
+         "name": "showCharCount",
+         "type": "boolean",
+         "doc": "Show live word and character counts in the editor footer."
+        },
+        {
+         "name": "maxCharCount",
+         "type": "number | null",
+         "doc": "Optional soft/hard character count budget shown in the footer when `showCharCount` is enabled."
+        },
+        {
+         "name": "disableSearchBar",
+         "type": "boolean",
+         "doc": "Disable the docked `Ctrl+F` search and replace bar."
+        },
+        {
+         "name": "placeholder",
+         "type": "string",
+         "doc": "Placeholder shown when the document is empty."
+        },
+        {
+         "name": "readOnly",
+         "type": "boolean",
+         "doc": "Prevent editing while keeping selection, scrolling, and source preview readable."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean",
+         "doc": "Disable the entire editor."
+        },
+        {
+         "name": "spellCheck",
+         "type": "boolean",
+         "doc": "Enable browser spellcheck in the editable document. Default `true`."
+        },
+        {
+         "name": "autoSave",
+         "type": "boolean",
+         "doc": "Persist drafts automatically to `localStorage` under `autoSaveKey` (zero-loss ADHD continuity)."
+        },
+        {
+         "name": "autoSaveKey",
+         "type": "string",
+         "doc": "Storage key used when `autoSave` is enabled."
+        },
+        {
+         "name": "autoSaveIntervalMs",
+         "type": "number",
+         "doc": "Debounce interval in ms for auto-saving drafts. Default `600`."
+        },
+        {
+         "name": "onUploadImage",
+         "type": "((file: File) => string | Promise<string>)",
+         "doc": "Custom uploader for local image files chosen in the Image dialog; defaults to data URL embedding."
+        },
+        {
+         "name": "onExport",
+         "type": "((format: RichTextEditorExportFormat, content: string) => void)",
+         "doc": "Called when the user triggers Export from the toolbar (in addition to triggering a file download when omitted)."
+        },
+        {
+         "name": "suggestReplacement",
+         "type": "((selected: string, signal: AbortSignal) => string | Promise<string>)",
+         "doc": "Optional AI-assisted inline selection review (`SelectionReview`)."
+        },
+        {
+         "name": "ref",
+         "type": "React.Ref<RichTextEditorHandle>",
+         "doc": "Imperative ref exposing editor methods (`getHTML`, `getMarkdown`, `exportData`, `print`, `expandToolbar`, etc.)."
+        },
+        {
+         "name": "id",
+         "type": "string"
+        },
+        {
+         "name": "aria-label",
+         "type": "string"
+        },
+        {
+         "name": "aria-describedby",
+         "type": "string"
+        },
+        {
+         "name": "aria-invalid",
+         "type": "boolean | \"true\" | \"false\""
+        },
+        {
+         "name": "required",
+         "type": "boolean"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "RichTextEditorHandle",
+       "fields": [
+        {
+         "name": "focus",
+         "type": "() => void",
+         "required": true
+        },
+        {
+         "name": "getHTML",
+         "type": "() => string",
+         "required": true
+        },
+        {
+         "name": "getMarkdown",
+         "type": "() => string",
+         "required": true
+        },
+        {
+         "name": "getText",
+         "type": "() => string",
+         "required": true
+        },
+        {
+         "name": "setContent",
+         "type": "(content: string) => void",
+         "required": true
+        },
+        {
+         "name": "clearContent",
+         "type": "() => void",
+         "required": true
+        },
+        {
+         "name": "insertHTML",
+         "type": "(html: string) => void",
+         "required": true
+        },
+        {
+         "name": "exportData",
+         "type": "(format: RichTextEditorExportFormat) => string",
+         "required": true
+        },
+        {
+         "name": "print",
+         "type": "() => void",
+         "required": true
+        },
+        {
+         "name": "expandToolbar",
+         "type": "() => void",
+         "required": true
+        },
+        {
+         "name": "collapseToolbar",
+         "type": "() => void",
+         "required": true
+        },
+        {
+         "name": "openSearch",
+         "type": "(withReplace?: boolean) => void",
+         "required": true
+        },
+        {
+         "name": "toggleFullscreen",
+         "type": "() => void",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      "RichTextEditorProps"
      ]
     },
     {
