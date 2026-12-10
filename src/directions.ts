@@ -14,13 +14,14 @@ import { INTERACTION_SOUND_PACKS, type InteractionSoundPackId } from './internal
 import type { InteractionSoundMap } from './internal/interaction-sound'
 import type { FontId, Surfaces, ThemeDef } from './theme-catalog'
 import { isAccentColor, presetTone, type ThemeScheme, type ThemeTone, type TonePreset } from './theme-engine'
+import { SYSTEM_FONT } from './theme-catalog'
 import { applyFont, applyHeadingFont, applyNumericFont, applyTheme, fontById, MONO_FONT_VARIABLE, type HeadingWeight } from './themes'
 
 /** Official Sigrid icon pack id paired with a direction (kept as data so core imports no optional packs). */
 export type DirectionIconPackId = AmbientIconPackId
 
-/** The three style directions offered by Sigrid. */
-export const DIRECTION_IDS = ['neotokyo', 'kinetic', 'clean'] as const
+/** The four style directions offered by Sigrid. */
+export const DIRECTION_IDS = ['dreamdiver', 'neotokyo', 'kinetic', 'clean'] as const
 export type DirectionId = (typeof DIRECTION_IDS)[number]
 
 /** One style direction: everything an app does not choose once it has chosen the direction and its colour. */
@@ -51,8 +52,11 @@ export interface DirectionDef {
 }
 
 /**
- * The three directions. An app that names none keeps the toolkit as it draws by itself: the catalogue's gray ladder,
- * machined bevels on controls, layered shadows, 36px controls, 4/6/10px corners.
+ * The four directions. An app that names none keeps the toolkit as it draws by itself: neutral grays, machined bevels
+ * on controls, layered shadows, 36px controls, 4/6/10px corners.
+ * - `dreamdiver`: the native desktop suite (formerly Imago — Xiox, Muro, Mukade, Shinatama, Daodan). Slate-tinted
+ *   ground (`#1a202c`) carrying a rounded work sheet (`frame="sheet"`), bold 700 top tabs, boxed key hints, 4px chips,
+ *   tall status strip, machined bevels and layered shadows, compact 32px controls, system UI font and fluent 0.9 pace.
  * - `neotokyo`: a technical HUD. The `neotokyo` ambient's colours and fonts with square corners, flat controls, a
  *   strong 1px edge in place of every shadow, 32px controls and a quick pace.
  * - `kinetic`: a calm consumer app on a phone, after Phazly's Calm look. A cool near-white page under white cards (a
@@ -63,6 +67,23 @@ export interface DirectionDef {
  *   shadow, the calm tone, one colour and no second one, more room inside a card, an unhurried pace.
  */
 export const DIRECTIONS: readonly DirectionDef[] = [
+  {
+    id: 'dreamdiver',
+    label: 'Dreamdiver',
+    description: 'Native desktop suite: slate sheet frame, bold tabs, compact density, boxed keys',
+    // design-check-ignore-next-line color-value: recommended seed colour for the Dreamdiver direction (Imago / Daodan blue)
+    color: '#006398',
+    tone: 'balanced',
+    density: densityById('compact'),
+    font: SYSTEM_FONT.id,
+    heading: null,
+    numeric: null,
+    monoFont: null,
+    iconPack: 'dreamdiver',
+    soundPack: 'corporate',
+    motion: { ease: 'fluent', pace: 0.9 },
+    frame: { id: 'workspace', shell: 'sheet', top: 'bar', nav: 'tabs', statusBar: true, ground: 'paper', measure: 'full' },
+  },
   {
     id: 'neotokyo',
     label: 'Neo-Tokyo',
@@ -179,6 +200,11 @@ export function directionTheme(pick: DirectionThemePick): ThemeDef {
   const id = pick.id ?? def.id
   const label = pick.label ?? def.label
 
+  if (def.id === 'dreamdiver') {
+    // design-check-ignore-next-line color-value: the slate ground hue of the suite (Imago / Xiox), turned into grays by the engine
+    const base = colorTheme({ id, label, color, accentAt: 'scheme', ground: '#1a202c', harmony: 'complementary', spot: pick.spot, material: 'solid' })
+    return { ...base, shape: 'soft', radii: { sm: 4, md: 6, lg: 10, xl: 10, chip: 4 }, controls: 'divider', keys: 'boxed', tabs: 'bold', statusStrip: 'tall' }
+  }
   if (def.id === 'neotokyo') return ambientTheme({ ambient: 'neotokyo', id, label, color, spot: pick.spot })
   if (def.id === 'kinetic') {
     const base = colorTheme({ id, label, color, spot: pick.spot, material: 'solid' })

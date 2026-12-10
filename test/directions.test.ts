@@ -19,6 +19,16 @@ test('a direction is one preset over one base: with none the toolkit draws as it
   const clean = directionTheme({ direction: 'clean' })
   expect(clean.surfaces).toEqual(colorTheme({ id: 'clean', label: 'Clean', color: '#00857a', spot: null, harmony: 'monochromatic', sidebar: 'tenue', ground: 'neutral', material: 'solid' }).surfaces)
   expect(directionById('clean').density.control.md).toBe(36)
+  // `dreamdiver` (formerly Imago): slate-tinted ground (#1a202c), compact density, system font, boxed keys, bold tabs, tall status strip, 4px chips, sheet frame.
+  const dd = directionTheme({ direction: 'dreamdiver' })
+  expect(dd.keys).toBe('boxed')
+  expect(dd.tabs).toBe('bold')
+  expect(dd.statusStrip).toBe('tall')
+  expect(dd.radii?.chip).toBe(4)
+  expect(directionById('dreamdiver').density.control.md).toBe(32)
+  expect(directionById('dreamdiver').font).toBe('system')
+  expect(directionFrame('dreamdiver').shell).toBe('sheet')
+  expect(directionById('dreamdiver').motion).toEqual({ ease: 'fluent', pace: 0.9 })
 
   for (const def of DIRECTIONS) {
     // An unknown or missing colour is the direction's own seed, and every direction has its block, frame and sounds.

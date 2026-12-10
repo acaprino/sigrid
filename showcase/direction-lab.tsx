@@ -13,6 +13,7 @@ import {
   IconProvider,
   ITALIAN_WORDS,
   MotionProvider,
+  PortalContainerProvider,
   WordsProvider,
   type DirectionId,
   type ThemeScheme,
@@ -51,9 +52,14 @@ import {
 import { ChipStrip, DayStrip, ItemList, ItemRow, SettingRow, Sparkline, type DayStripItem } from '../src/components'
 import { AppShell, BottomTab, BottomTabs, PageHead } from '../src/layout'
 import { BarChart } from '../src/chart'
+import { CleanDemo, OFFICE_SEEDS } from './clean-demo'
+import { DreamdiverDemo, SUITE_SEEDS } from './dreamdiver-demo'
 
 type Choice = DirectionId | 'base'
+type LabMode = 'dreamdiver' | 'clean' | 'kinetic'
 type ViewMode = 'pair-phazly' | 'pair-scheme' | 'pair-base' | 'single' | 'desktop'
+type DreamdiverView = 'desktop' | 'pair-scheme' | 'pair-base' | 'mobile'
+type CleanView = 'desktop' | 'pair-scheme' | 'pair-dreamdiver' | 'mobile'
 type TabId = 'home' | 'diario' | 'stats' | 'profile'
 
 const PHAZLY_SCREEN_FOR: Record<TabId, string> = {
@@ -107,6 +113,7 @@ const fmtInt = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!
 
 const ICON_PACK_FOR = {
   base: DREAMDIVER_ICONS,
+  dreamdiver: DREAMDIVER_ICONS,
   clean: DREAMDIVER_ICONS,
   kinetic: PHOSPHOR_ICONS,
   neotokyo: NEOTOKYO_ICONS,
@@ -750,88 +757,477 @@ function PhazlyReferenceFrame({ tab, scheme }: { tab: TabId; scheme: ThemeScheme
   )
 }
 
+function DreamdiverFrame({
+  choice,
+  scheme,
+  color,
+  caption,
+  width,
+  height,
+  desktop,
+  onToggleScheme,
+}: {
+  choice: Choice
+  scheme: ThemeScheme
+  color: string
+  caption: string
+  width: number
+  height: number
+  desktop: boolean
+  onToggleScheme: () => void
+}) {
+  const ref = React.useRef<HTMLDivElement>(null)
+  const [layer, setLayer] = React.useState<HTMLDivElement | null>(null)
+  React.useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    applyLook(el, choice, scheme, color)
+  }, [choice, scheme, color])
+
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <div className="flex items-center gap-2 text-xs font-medium text-ink-mute">
+        <span>{caption}</span>
+      </div>
+      <div
+        ref={ref}
+        style={{ width, height, ['--app-height' as string]: `${height}px` }}
+        className={`relative overflow-hidden border border-line bg-paper text-ink shadow-lg ${desktop ? 'rounded-xl' : 'rounded-[32px]'}`}
+      >
+        <IconProvider pack={ICON_PACK_FOR[choice]}>
+          <PortalContainerProvider container={layer}>
+            <DreamdiverDemo
+              scheme={scheme}
+              onToggleScheme={onToggleScheme}
+              useDirectionFrame={choice === 'dreamdiver'}
+              desktop={desktop}
+            />
+          </PortalContainerProvider>
+          <div ref={setLayer} className="pointer-events-none absolute inset-0 z-40 transform-gpu *:pointer-events-auto" />
+        </IconProvider>
+      </div>
+    </div>
+  )
+}
+
+function CleanFrame({
+  choice,
+  scheme,
+  color,
+  density,
+  caption,
+  width,
+  height,
+  desktop,
+  initialPlace,
+  onToggleScheme,
+}: {
+  choice: Choice
+  scheme: ThemeScheme
+  color: string
+  density: 'normal' | 'compact'
+  caption: string
+  width: number
+  height: number
+  desktop: boolean
+  initialPlace?: 'mail' | 'records' | 'settings'
+  onToggleScheme: () => void
+}) {
+  const ref = React.useRef<HTMLDivElement>(null)
+  const [layer, setLayer] = React.useState<HTMLDivElement | null>(null)
+  React.useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    if (choice === 'clean') {
+      applyDirection(el, 'clean', { scheme, color, density })
+      return
+    }
+    applyLook(el, choice, scheme, color)
+  }, [choice, scheme, color, density])
+
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <div className="flex items-center gap-2 text-xs font-medium text-ink-mute">
+        <span>{caption}</span>
+      </div>
+      <div
+        ref={ref}
+        style={{ width, height, ['--app-height' as string]: `${height}px` }}
+        className={`relative overflow-hidden border border-line bg-paper text-ink shadow-lg ${desktop ? 'rounded-xl' : 'rounded-[32px]'}`}
+      >
+        <IconProvider pack={ICON_PACK_FOR[choice]}>
+          <PortalContainerProvider container={layer}>
+            <CleanDemo
+              scheme={scheme}
+              onToggleScheme={onToggleScheme}
+              useDirectionFrame={choice === 'clean'}
+              desktop={desktop}
+              initialPlace={initialPlace}
+            />
+          </PortalContainerProvider>
+          <div ref={setLayer} className="pointer-events-none absolute inset-0 z-40 transform-gpu *:pointer-events-auto" />
+        </IconProvider>
+      </div>
+    </div>
+  )
+}
+
 function DirectionLab() {
   const params = new URLSearchParams(location.search)
-  const initialDir = (params.get('direction') as Choice | null) ?? 'kinetic'
+  const initialDir = (params.get('direction') as Choice | null) ?? 'clean'
+  const initialLab: LabMode = initialDir === 'kinetic' ? 'kinetic' : initialDir === 'dreamdiver' ? 'dreamdiver' : 'clean'
   const initialScheme = (params.get('scheme') as ThemeScheme | null) ?? 'light'
   const initialTab = (params.get('tab') as TabId | null) ?? 'home'
+  const initialPlaceParam = params.get('place')
+  const initialCleanPlace: 'mail' | 'records' | 'settings' =
+    initialPlaceParam === 'records' || initialPlaceParam === 'settings' ? initialPlaceParam : 'mail'
   const initialView = (params.get('view') as ViewMode | null) ?? 'pair-phazly'
+  const initialDdView = (params.get('view') as DreamdiverView | null) ?? 'desktop'
+  const initialCleanView = (params.get('view') as CleanView | null) ?? 'desktop'
+  const initialDensity = params.get('density') === 'compact' ? 'compact' : 'normal'
 
+  const [lab, setLab] = React.useState<LabMode>(initialLab)
   const [choice, setChoice] = React.useState<Choice>(
-    initialDir === 'base' || initialDir === 'kinetic' || initialDir === 'clean' || initialDir === 'neotokyo' ? initialDir : 'kinetic',
+    initialDir === 'base' || initialDir === 'dreamdiver' || initialDir === 'kinetic' || initialDir === 'clean' || initialDir === 'neotokyo'
+      ? initialDir
+      : 'clean',
   )
   const [scheme, setScheme] = React.useState<ThemeScheme>(initialScheme === 'dark' ? 'dark' : 'light')
   const [seed, setSeed] = React.useState<string>('#d14500')
+  const [suiteSeed, setSuiteSeed] = React.useState<string>('#006398')
+  const [officeSeed, setOfficeSeed] = React.useState<string>('#00857a')
+  const [cleanDensity, setCleanDensity] = React.useState<'normal' | 'compact'>(initialDensity)
   const [view, setView] = React.useState<ViewMode>(initialView)
+  const [ddView, setDdView] = React.useState<DreamdiverView>(
+    initialDdView === 'desktop' || initialDdView === 'pair-scheme' || initialDdView === 'pair-base' || initialDdView === 'mobile'
+      ? initialDdView
+      : 'desktop',
+  )
+  const [cleanView, setCleanView] = React.useState<CleanView>(
+    initialCleanView === 'desktop' || initialCleanView === 'pair-scheme' || initialCleanView === 'pair-dreamdiver' || initialCleanView === 'mobile'
+      ? initialCleanView
+      : 'desktop',
+  )
   const [tab, setTab] = React.useState<TabId>(initialTab)
   const [quickAddOpen, setQuickAddOpen] = React.useState(false)
   const [quickMeal, setQuickMeal] = React.useState('pranzo')
 
   React.useLayoutEffect(() => {
+    if (lab === 'dreamdiver') {
+      applyLook(document.documentElement, ddView === 'pair-base' ? 'base' : 'dreamdiver', scheme, suiteSeed)
+      document.documentElement.lang = 'en'
+      return
+    }
+    if (lab === 'clean') {
+      applyDirection(document.documentElement, 'clean', { scheme, color: officeSeed, density: cleanDensity })
+      document.documentElement.lang = 'it'
+      return
+    }
     applyLook(document.documentElement, view === 'pair-base' ? 'base' : choice, scheme, seed)
     document.documentElement.lang = 'it'
-  }, [choice, scheme, seed, view])
+  }, [lab, choice, scheme, seed, suiteSeed, officeSeed, cleanDensity, view, ddView, cleanView])
+
+  const activePack = lab === 'kinetic' ? ICON_PACK_FOR[choice] : DREAMDIVER_ICONS
+  const toggleScheme = () => setScheme((s) => (s === 'dark' ? 'light' : 'dark'))
 
   return (
     <WordsProvider words={ITALIAN_WORDS} locale="it-IT">
       <MotionProvider animated>
-        <IconProvider pack={ICON_PACK_FOR[choice]}>
+        <IconProvider pack={activePack}>
           <div className="flex min-h-full flex-col bg-paper-2 text-ink">
             {/* Live controls bar */}
             <header className="sticky top-0 z-20 flex flex-wrap items-center gap-3 border-b border-line bg-paper px-4 py-2.5">
-              <span className="text-sm font-semibold text-ink">Dreamdiver · Phazly Calm Live Lab</span>
+              <span className="text-sm font-semibold text-ink">Direction Live Lab</span>
 
-              <ToggleGroup aria-label="Vista" value={view} onValueChange={(v) => setView(v as ViewMode)}>
-                <ToggleGroupItem value="pair-phazly">Phazly reale vs Kinetic</ToggleGroupItem>
-                <ToggleGroupItem value="pair-scheme">Chiaro + Scuro</ToggleGroupItem>
-                <ToggleGroupItem value="pair-base">Base vs Kinetic</ToggleGroupItem>
-                <ToggleGroupItem value="single">390px</ToggleGroupItem>
-                <ToggleGroupItem value="desktop">Desktop</ToggleGroupItem>
+              <ToggleGroup
+                aria-label="Direzione lab"
+                value={lab}
+                onValueChange={(v) => {
+                  const next = v as LabMode
+                  setLab(next)
+                  setChoice(next)
+                }}
+              >
+                <ToggleGroupItem value="dreamdiver">Dreamdiver (Imago)</ToggleGroupItem>
+                <ToggleGroupItem value="clean">Clean (Office)</ToggleGroupItem>
+                <ToggleGroupItem value="kinetic">Kinetic (Phazly)</ToggleGroupItem>
               </ToggleGroup>
 
-              {view !== 'pair-phazly' && view !== 'pair-base' ? (
-                <ToggleGroup aria-label="Direzione" value={choice} onValueChange={(v) => setChoice(v as Choice)}>
-                  <ToggleGroupItem value="kinetic">Kinetic (Phazly)</ToggleGroupItem>
-                  <ToggleGroupItem value="base">Base</ToggleGroupItem>
-                  <ToggleGroupItem value="clean">Clean</ToggleGroupItem>
-                  <ToggleGroupItem value="neotokyo">Neo-Tokyo</ToggleGroupItem>
-                </ToggleGroup>
-              ) : null}
+              {lab === 'dreamdiver' ? (
+                <>
+                  <ToggleGroup aria-label="Vista Dreamdiver" value={ddView} onValueChange={(v) => setDdView(v as DreamdiverView)}>
+                    <ToggleGroupItem value="desktop">Desktop (Imago)</ToggleGroupItem>
+                    <ToggleGroupItem value="pair-scheme">Chiaro + Scuro</ToggleGroupItem>
+                    <ToggleGroupItem value="pair-base">Base vs Dreamdiver</ToggleGroupItem>
+                    <ToggleGroupItem value="mobile">Mobile 390px</ToggleGroupItem>
+                  </ToggleGroup>
 
-              {view !== 'pair-scheme' ? (
-                <ToggleGroup aria-label="Tema" value={scheme} onValueChange={(v) => setScheme(v as ThemeScheme)}>
-                  <ToggleGroupItem value="light">Chiaro</ToggleGroupItem>
-                  <ToggleGroupItem value="dark">Scuro</ToggleGroupItem>
-                </ToggleGroup>
-              ) : null}
+                  {ddView !== 'pair-scheme' ? (
+                    <ToggleGroup aria-label="Tema" value={scheme} onValueChange={(v) => setScheme(v as ThemeScheme)}>
+                      <ToggleGroupItem value="light">Chiaro</ToggleGroupItem>
+                      <ToggleGroupItem value="dark">Scuro</ToggleGroupItem>
+                    </ToggleGroup>
+                  ) : null}
 
-              <div className="flex items-center gap-1.5">
-                {SEEDS.map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    aria-label={s.label}
-                    aria-pressed={seed === s.color}
-                    title={s.label}
-                    onClick={() => setSeed(s.color)}
-                    style={{ backgroundColor: s.color }}
-                    className={`size-6 rounded-full transition-transform ${seed === s.color ? 'ring-2 ring-ink ring-offset-2 ring-offset-paper' : 'opacity-75 hover:opacity-100'}`}
-                  />
-                ))}
-              </div>
+                  <div className="flex items-center gap-1.5">
+                    {SUITE_SEEDS.map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        aria-label={s.label}
+                        aria-pressed={suiteSeed === s.color}
+                        title={s.label}
+                        onClick={() => setSuiteSeed(s.color)}
+                        style={{ backgroundColor: s.color }}
+                        className={`size-6 rounded-full transition-transform ${suiteSeed === s.color ? 'ring-2 ring-ink ring-offset-2 ring-offset-paper' : 'opacity-75 hover:opacity-100'}`}
+                      />
+                    ))}
+                  </div>
+                </>
+              ) : lab === 'clean' ? (
+                <>
+                  <ToggleGroup aria-label="Vista Clean" value={cleanView} onValueChange={(v) => setCleanView(v as CleanView)}>
+                    <ToggleGroupItem value="desktop">Desktop (Office)</ToggleGroupItem>
+                    <ToggleGroupItem value="pair-scheme">Chiaro + Scuro</ToggleGroupItem>
+                    <ToggleGroupItem value="pair-dreamdiver">Dreamdiver vs Clean</ToggleGroupItem>
+                    <ToggleGroupItem value="mobile">Mobile 390px</ToggleGroupItem>
+                  </ToggleGroup>
 
-              <div className="ms-auto flex items-center gap-1.5">
-                {(['home', 'diario', 'stats', 'profile'] as const).map((t) => (
-                  <Button key={t} size="xs" variant={tab === t ? 'outline' : 'ghost'} onClick={() => setTab(t)}>
-                    {t === 'home' ? 'Home' : t === 'diario' ? 'Diario' : t === 'stats' ? 'Statistiche' : 'Profilo'}
-                  </Button>
-                ))}
-              </div>
+                  <ToggleGroup aria-label="Densità Clean" value={cleanDensity} onValueChange={(v) => setCleanDensity(v as 'normal' | 'compact')}>
+                    <ToggleGroupItem value="normal">Normale (Ethel)</ToggleGroupItem>
+                    <ToggleGroupItem value="compact">Compatto (Qamille)</ToggleGroupItem>
+                  </ToggleGroup>
+
+                  {cleanView !== 'pair-scheme' ? (
+                    <ToggleGroup aria-label="Tema" value={scheme} onValueChange={(v) => setScheme(v as ThemeScheme)}>
+                      <ToggleGroupItem value="light">Chiaro</ToggleGroupItem>
+                      <ToggleGroupItem value="dark">Scuro</ToggleGroupItem>
+                    </ToggleGroup>
+                  ) : null}
+
+                  <div className="flex items-center gap-1.5">
+                    {OFFICE_SEEDS.map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        aria-label={s.label}
+                        aria-pressed={officeSeed === s.color}
+                        title={s.label}
+                        onClick={() => setOfficeSeed(s.color)}
+                        style={{ backgroundColor: s.color }}
+                        className={`size-6 rounded-full transition-transform ${officeSeed === s.color ? 'ring-2 ring-ink ring-offset-2 ring-offset-paper' : 'opacity-75 hover:opacity-100'}`}
+                      />
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <ToggleGroup aria-label="Vista" value={view} onValueChange={(v) => setView(v as ViewMode)}>
+                    <ToggleGroupItem value="pair-phazly">Phazly reale vs Kinetic</ToggleGroupItem>
+                    <ToggleGroupItem value="pair-scheme">Chiaro + Scuro</ToggleGroupItem>
+                    <ToggleGroupItem value="pair-base">Base vs Kinetic</ToggleGroupItem>
+                    <ToggleGroupItem value="single">390px</ToggleGroupItem>
+                    <ToggleGroupItem value="desktop">Desktop</ToggleGroupItem>
+                  </ToggleGroup>
+
+                  {view !== 'pair-phazly' && view !== 'pair-base' ? (
+                    <ToggleGroup aria-label="Direzione" value={choice} onValueChange={(v) => setChoice(v as Choice)}>
+                      <ToggleGroupItem value="kinetic">Kinetic (Phazly)</ToggleGroupItem>
+                      <ToggleGroupItem value="dreamdiver">Dreamdiver</ToggleGroupItem>
+                      <ToggleGroupItem value="base">Base</ToggleGroupItem>
+                      <ToggleGroupItem value="clean">Clean</ToggleGroupItem>
+                      <ToggleGroupItem value="neotokyo">Neo-Tokyo</ToggleGroupItem>
+                    </ToggleGroup>
+                  ) : null}
+
+                  {view !== 'pair-scheme' ? (
+                    <ToggleGroup aria-label="Tema" value={scheme} onValueChange={(v) => setScheme(v as ThemeScheme)}>
+                      <ToggleGroupItem value="light">Chiaro</ToggleGroupItem>
+                      <ToggleGroupItem value="dark">Scuro</ToggleGroupItem>
+                    </ToggleGroup>
+                  ) : null}
+
+                  <div className="flex items-center gap-1.5">
+                    {SEEDS.map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        aria-label={s.label}
+                        aria-pressed={seed === s.color}
+                        title={s.label}
+                        onClick={() => setSeed(s.color)}
+                        style={{ backgroundColor: s.color }}
+                        className={`size-6 rounded-full transition-transform ${seed === s.color ? 'ring-2 ring-ink ring-offset-2 ring-offset-paper' : 'opacity-75 hover:opacity-100'}`}
+                      />
+                    ))}
+                  </div>
+
+                  <div className="ms-auto flex items-center gap-1.5">
+                    {(['home', 'diario', 'stats', 'profile'] as const).map((t) => (
+                      <Button key={t} size="xs" variant={tab === t ? 'outline' : 'ghost'} onClick={() => setTab(t)}>
+                        {t === 'home' ? 'Home' : t === 'diario' ? 'Diario' : t === 'stats' ? 'Statistiche' : 'Profilo'}
+                      </Button>
+                    ))}
+                  </div>
+                </>
+              )}
             </header>
 
             {/* Live device preview stage */}
             <main className="flex flex-1 flex-wrap items-start justify-center gap-8 p-6">
-              {view === 'pair-phazly' ? (
+              {lab === 'dreamdiver' ? (
+                ddView === 'desktop' ? (
+                  <DreamdiverFrame
+                    choice="dreamdiver"
+                    scheme={scheme}
+                    color={suiteSeed}
+                    caption={`Dreamdiver (Imago) · ${scheme === 'light' ? 'Light' : 'Dark'} · 1280×720`}
+                    width={1280}
+                    height={720}
+                    desktop
+                    onToggleScheme={toggleScheme}
+                  />
+                ) : ddView === 'pair-scheme' ? (
+                  <div className="flex flex-col items-center gap-8">
+                    <DreamdiverFrame
+                      choice="dreamdiver"
+                      scheme="light"
+                      color={suiteSeed}
+                      caption="Dreamdiver (Imago) · Light · 1240×660"
+                      width={1240}
+                      height={660}
+                      desktop
+                      onToggleScheme={toggleScheme}
+                    />
+                    <DreamdiverFrame
+                      choice="dreamdiver"
+                      scheme="dark"
+                      color={suiteSeed}
+                      caption="Dreamdiver (Imago) · Dark · 1240×660"
+                      width={1240}
+                      height={660}
+                      desktop
+                      onToggleScheme={toggleScheme}
+                    />
+                  </div>
+                ) : ddView === 'pair-base' ? (
+                  <div className="flex flex-col items-center gap-8">
+                    <DreamdiverFrame
+                      choice="base"
+                      scheme={scheme}
+                      color={suiteSeed}
+                      caption={`Base (no direction) · ${scheme === 'light' ? 'Light' : 'Dark'} · 1240×640`}
+                      width={1240}
+                      height={640}
+                      desktop
+                      onToggleScheme={toggleScheme}
+                    />
+                    <DreamdiverFrame
+                      choice="dreamdiver"
+                      scheme={scheme}
+                      color={suiteSeed}
+                      caption={`Dreamdiver (Imago) · ${scheme === 'light' ? 'Light' : 'Dark'} · 1240×640`}
+                      width={1240}
+                      height={640}
+                      desktop
+                      onToggleScheme={toggleScheme}
+                    />
+                  </div>
+                ) : (
+                  <DreamdiverFrame
+                    choice="dreamdiver"
+                    scheme={scheme}
+                    color={suiteSeed}
+                    caption={`Dreamdiver (Imago) · ${scheme === 'light' ? 'Light' : 'Dark'} · 390×844`}
+                    width={390}
+                    height={844}
+                    desktop={false}
+                    onToggleScheme={toggleScheme}
+                  />
+                )
+              ) : lab === 'clean' ? (
+                cleanView === 'desktop' ? (
+                  <CleanFrame
+                    choice="clean"
+                    scheme={scheme}
+                    color={officeSeed}
+                    density={cleanDensity}
+                    caption={`Clean (Office) · ${cleanDensity === 'compact' ? 'Compatto' : 'Normale'} · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 1280×740`}
+                    width={1280}
+                    height={740}
+                    desktop
+                    initialPlace={initialCleanPlace}
+                    onToggleScheme={toggleScheme}
+                  />
+                ) : cleanView === 'pair-scheme' ? (
+                  <div className="flex flex-col items-center gap-8">
+                    <CleanFrame
+                      choice="clean"
+                      scheme="light"
+                      color={officeSeed}
+                      density={cleanDensity}
+                      caption={`Clean (Office) · Chiaro · ${cleanDensity === 'compact' ? 'Compatto' : 'Normale'} · 1240×660`}
+                      width={1240}
+                      height={660}
+                      desktop
+                      initialPlace={initialCleanPlace}
+                      onToggleScheme={toggleScheme}
+                    />
+                    <CleanFrame
+                      choice="clean"
+                      scheme="dark"
+                      color={officeSeed}
+                      density={cleanDensity}
+                      caption={`Clean (Office) · Scuro · ${cleanDensity === 'compact' ? 'Compatto' : 'Normale'} · 1240×660`}
+                      width={1240}
+                      height={660}
+                      desktop
+                      initialPlace={initialCleanPlace}
+                      onToggleScheme={toggleScheme}
+                    />
+                  </div>
+                ) : cleanView === 'pair-dreamdiver' ? (
+                  <div className="flex flex-col items-center gap-8">
+                    <CleanFrame
+                      choice="dreamdiver"
+                      scheme={scheme}
+                      color={officeSeed}
+                      density={cleanDensity}
+                      caption={`Dreamdiver (Imago) · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 1240×640`}
+                      width={1240}
+                      height={640}
+                      desktop
+                      initialPlace={initialCleanPlace}
+                      onToggleScheme={toggleScheme}
+                    />
+                    <CleanFrame
+                      choice="clean"
+                      scheme={scheme}
+                      color={officeSeed}
+                      density={cleanDensity}
+                      caption={`Clean (Office) · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 1240×640`}
+                      width={1240}
+                      height={640}
+                      desktop
+                      initialPlace={initialCleanPlace}
+                      onToggleScheme={toggleScheme}
+                    />
+                  </div>
+                ) : (
+                  <CleanFrame
+                    choice="clean"
+                    scheme={scheme}
+                    color={officeSeed}
+                    density={cleanDensity}
+                    caption={`Clean (Office) · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 390×844`}
+                    width={390}
+                    height={844}
+                    desktop={false}
+                    initialPlace={initialCleanPlace}
+                    onToggleScheme={toggleScheme}
+                  />
+                )
+              ) : view === 'pair-phazly' ? (
                 <>
                   <PhazlyReferenceFrame tab={tab} scheme={scheme} />
                   <DeviceFrame

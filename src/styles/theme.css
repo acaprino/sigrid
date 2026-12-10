@@ -261,6 +261,14 @@
     --page-gap: 1.5rem;
   }
 
+  /* Dreamdiver (formerly Imago): keeps the suite's machined bevels and layered shadows over the slate-tinted window
+     ground and work sheet, with compact page spacing matching Imago's native desktop apps. */
+  [data-direction="dreamdiver"],
+  [data-direction="dreamdiver"] :where([data-scheme], [style*="--elevation-xs"]) {
+    --page-pad: 1rem;
+    --page-gap: 1rem;
+  }
+
   /* Clean: flat controls, and a hairline in the divider's colour where a surface had a shadow. What opens over the
      page keeps the hairline and takes a short drop under it. */
   [data-direction="clean"],
