@@ -91,6 +91,14 @@ export const foundationPreviews = {
       <Column pad="sm"><Text variant="note">Latest messages</Text></Column>
     </div>
   ),
+  'sound-sets': (
+    <div className="w-full">
+      <Column gap="sm">
+        <Cluster gap="sm"><Badge variant="secondary">Warm</Badge><Badge variant="outline">48 kHz WAV</Badge></Cluster>
+        <SettingRow label="Action completed" control={<Button variant="outline" size="sm" tabIndex={-1}><Icon name="play" /> Listen</Button>} />
+      </Column>
+    </div>
+  ),
   'motion-settings': (
     <div className="w-full">
       <Column gap="sm">

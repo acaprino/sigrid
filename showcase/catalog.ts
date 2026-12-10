@@ -414,6 +414,9 @@ const GROUPS = {
     { label: 'Typography', icon: 'font', items: [
       { id: 'typography', title: 'Typography', description: '7-step UI scale, fonts, numeric pairing, icon strokes, and prose', importSnippet: "import { applyFont, applyHeadingFont, applyNumericFont } from '@acaprino/sigrid'", keywords: 'font system Instrument Sans Figtree Archivo numeric tabular titles body reading prose code' },
     ] },
+    { label: 'Sound', icon: 'volume', items: [
+      { id: 'sound-sets', title: 'Sound sets', description: 'Listen to all 7 ambient sound sets, synthesized or recorded, cue by cue', importSnippet: "import { InteractionSound } from '@acaprino/sigrid'", keywords: 'sound sounds audio system packs sets ambient neotokyo desk corporate warm focus editorial kinetic starter wav recorded web audio cue listen play volume InteractionSound SoundSettings useKeptSound suoni' },
+    ] },
     { label: 'Motion', icon: 'animations', items: [
       { id: 'motion-settings', title: 'Motion settings', description: 'Presets, curves, pace, and per-movement controls', importSnippet: "import { MotionChoice, useKeptMotion } from '@acaprino/sigrid/assemblies'", keywords: 'MotionChoice preset premium calm quiet bounce stagger speed useKeptMotion' },
       { id: 'motion-feel', title: 'Curve and pace', description: 'Compare easing curves and global speed scaling', importSnippet: "import { MotionProvider, applyMotionFeel } from '@acaprino/sigrid'", keywords: 'MotionProvider easing fluent pace' },
