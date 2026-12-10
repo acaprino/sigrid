@@ -185,6 +185,10 @@ Passing `null` to `applyHeadingFont` or `applyNumericFont` restores the inherite
 
 ## Ambients
 
+> Retired in favour of [Style directions](#style-directions) (owner, 2026-12-10). The functions below are deprecated and
+> stay for one version so an app that used them keeps working: a new app takes a direction and, for how loud it is, a
+> [profile](#profiles). The seven ids live on as the names of the sound packs.
+
 `AMBIENTS` exports seven artistic GUI directions matched to an app's purpose, target audience and market. Each pairs
 existing theme dials (`shape`/`radii`, `controls`, `keys`, `sidebar`, `material`, `harmony`, `tone`, `dark`),
 typography (`font`, `heading`, optional `numeric` and `--font-mono`), `density`, a recommended icon pack id, a sound
@@ -265,8 +269,8 @@ With no direction the toolkit draws as it always has (the suite's desktop apps):
 corners against the radii of the theme each part stands in, so no direction is held to another's geometry. Preview
 the three live on any app in **App prototypes** (`?view=prototypes&direction=clean`).
 
-The ambients stay as they are. A direction and an ambient are not applied together: both set the fonts and the
-density, and the last one applied wins.
+The ambients are retired: a direction replaces one. The two are not applied together, since both set the fonts and
+the density and the last one applied wins.
 
 ## Density
 
