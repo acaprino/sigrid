@@ -55,7 +55,7 @@ export interface DirectionDef {
  * The four directions. An app that names none keeps the toolkit as it draws by itself: neutral grays, machined bevels
  * on controls, layered shadows, 36px controls, 4/6/10px corners.
  * - `dreamdiver`: the native desktop suite (formerly Imago — Xiox, Muro, Mukade, Shinatama, Daodan). Slate-tinted
- *   ground (`#1a202c`) carrying a rounded work sheet (`frame="sheet"`), bold 700 top tabs, boxed key hints, 4px chips,
+ *   ground carrying a rounded work sheet (`frame="sheet"`), bold 700 top tabs, boxed key hints, 4px chips,
  *   tall status strip, machined bevels and layered shadows, compact 32px controls, system UI font and fluent 0.9 pace.
  * - `neotokyo`: a technical HUD. The `neotokyo` ambient's colours and fonts with square corners, flat controls, a
  *   strong 1px edge in place of every shadow, 32px controls and a quick pace.
