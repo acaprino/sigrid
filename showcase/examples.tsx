@@ -325,6 +325,25 @@ const RECOMMENDED_STYLE: Readonly<Record<PrototypeId, AmbientId>> = {
   'examples-errands': 'focus',
 }
 
+// The direction each app belongs to, now that the look is a direction's and «calm» a profile of its dials. Almanac is
+// a pattern of reading of the base and belongs to none.
+const RECOMMENDED_DIRECTION: Readonly<Partial<Record<PrototypeId, DirectionId>>> = {
+  'examples-daylist': 'clean',
+  'examples-errands': 'clean',
+  'examples-hours': 'clean',
+  'examples-mailroom': 'clean',
+  'examples-field-studio': 'clean',
+  'examples-pocket-ledger': 'clean',
+  'examples-runbench': 'neotokyo',
+  'examples-disk-sweep': 'desk',
+  'examples-leaf-notes': 'dreamdiver',
+  'examples-plate': 'kinetic',
+  'examples-ridge': 'kinetic',
+  'examples-stride': 'kinetic',
+  'examples-needle': 'kinetic',
+  'examples-farther': 'kinetic',
+}
+
 function StyleSnippet({ ambient, soundVolume }: { ambient: AmbientId; soundVolume: number }) {
   const def = ambientById(ambient)
   const meta = STYLE_META[ambient]
@@ -435,6 +454,7 @@ export function ExamplesView({
   const activeDirection = directionOf(selectedStyle)
   const activeAmbient: AmbientId | null = isAmbientId(selectedStyle) ? selectedStyle : null
   const suggestedAmbient = RECOMMENDED_STYLE[prototype.id]
+  const suggestedDirection = RECOMMENDED_DIRECTION[prototype.id] ?? null
   const effectiveLook: Look = { ...look, ambient: activeAmbient, direction: activeDirection }
   const prototypeVars = React.useMemo(
     () =>
@@ -463,7 +483,7 @@ export function ExamplesView({
     value: option.value,
     label: option.label,
     description: option.description,
-    badge: option.ambient !== null && option.ambient === suggestedAmbient ? 'Suggested for this app' : undefined,
+    badge: (option.direction !== null && option.direction === suggestedDirection) || (option.ambient !== null && option.ambient === suggestedAmbient) ? 'Suggested for this app' : undefined,
     preview: <AmbientMiniPreview ambient={option.ambient} direction={option.direction} vars={styleVarsFor(option)} />,
   })
 
