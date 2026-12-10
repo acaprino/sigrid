@@ -1156,6 +1156,7 @@ function DirectionLab() {
   const [officeSeed, setOfficeSeed] = React.useState<string>('#3b6ef5')
   const initialDeskStyleParam = params.get('deskStyle')
   const [deskStyle, setDeskStyle] = React.useState<DeskStyle>(initialDeskStyleParam === 'workbench' || initialDeskStyleParam === 'round' ? initialDeskStyleParam : 'desk')
+  const [deskPhone, setDeskPhone] = React.useState(params.get('deskDevice') === 'phone')
   const [deskSeed, setDeskSeed] = React.useState<string>(DESK_STYLE[initialDeskStyleParam === 'workbench' || initialDeskStyleParam === 'round' ? initialDeskStyleParam : 'desk'].color)
   const [deskPlace, setDeskPlace] = React.useState<DeskPlaceId>(initialDeskPlace)
   const [cleanDensity, setCleanDensity] = React.useState<'normal' | 'compact'>(initialDensity)
@@ -1228,6 +1229,10 @@ function DirectionLab() {
                     <ToggleGroupItem value="desk">Desk</ToggleGroupItem>
                     <ToggleGroupItem value="workbench">Workbench</ToggleGroupItem>
                     <ToggleGroupItem value="round">Clean tonda</ToggleGroupItem>
+                  </ToggleGroup>
+                  <ToggleGroup aria-label="Dispositivo" value={deskPhone ? 'phone' : 'desktop'} onValueChange={(v) => setDeskPhone(v === 'phone')}>
+                    <ToggleGroupItem value="desktop">Desktop</ToggleGroupItem>
+                    <ToggleGroupItem value="phone">Mobile 390px</ToggleGroupItem>
                   </ToggleGroup>
                   <ToggleGroup aria-label="Tema" value={scheme} onValueChange={(v) => setScheme(v as ThemeScheme)}>
                     <ToggleGroupItem value="light">Chiaro</ToggleGroupItem>
@@ -1379,9 +1384,9 @@ function DirectionLab() {
                   style={deskStyle}
                   scheme={scheme}
                   color={deskSeed}
-                  caption={`${DESK_STYLE[deskStyle].label} · Workstation · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 1440×860`}
-                  width={1440}
-                  height={860}
+                  caption={`${DESK_STYLE[deskStyle].label} · Workstation · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · ${deskPhone ? '390×844' : '1440×860'}`}
+                  width={deskPhone ? 390 : 1440}
+                  height={deskPhone ? 844 : 860}
                   place={deskPlace}
                   onPlaceChange={setDeskPlace}
                   onToggleScheme={toggleScheme}
