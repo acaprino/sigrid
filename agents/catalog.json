@@ -1197,6 +1197,565 @@
      ]
     },
     {
+     "file": "src/archetypes.ts",
+     "about": "archetypes: pure declarative presets built exclusively from Sigrid's base engine.\nEvery archetype bundles four base-engine choices with zero custom CSS and zero component branches:\n  1. Look & feel: generic base-engine dials (`colorTheme` options: surfaces, elevation, room, typeScale, chrome, charts, corners, controls, keys, tabs, statusStrip, density, typography, icons, sounds, motion).\n  2. Preferred navigation pattern: a base `FrameDef` consumed by `ArchetypeShell` / `AmbientShell`.\n  3. Preset themes: curated seed colours compiled by the base colour engine (`archetypeThemes`).\n  4. Reference prototypes: showcase apps composed strictly from base parts.\nAny app can assemble the exact same look and feel natively using `colorTheme`, `applyTheme`, `applyDensity`,\n`applyFont`, `applyMotionFeel` and `AppShell` without calling `applyArchetype`.",
+     "functions": [
+      {
+       "name": "applyArchetype",
+       "call": "(el: HTMLElement, archetype: ArchetypeId | null, options?: ApplyArchetypeOptions) => void",
+       "doc": "Applies an archetype preset onto an element using Sigrid's base engine APIs: `applyFont`, `applyHeadingFont`, `applyNumericFont`, `applyDensity`, `applyMotionFeel`, base look-dial attributes and (when `options.scheme` is given) `applyTheme`. Writes `data-archetype` strictly as metadata — every visual and behavioral trait comes from base-engine tokens and attributes. Passing `null` clears the archetype and restores the base defaults."
+      },
+      {
+       "name": "applyDirection",
+       "call": "(el: HTMLElement, archetype: ArchetypeId | null, options?: ApplyArchetypeOptions) => void"
+      },
+      {
+       "name": "archetypeById",
+       "call": "(id: ArchetypeId) => ArchetypeDef",
+       "doc": "Looks up an archetype by id; an unknown id is the first one."
+      },
+      {
+       "name": "archetypeFrame",
+       "call": "(id: ArchetypeId) => FrameDef",
+       "doc": "The recommended structural `FrameDef` of an archetype, ready for `ArchetypeShell` / `AmbientShell`."
+      },
+      {
+       "name": "archetypeProfile",
+       "call": "(id: ArchetypeId) => ProfileId",
+       "doc": "The profile of the dials an archetype starts from: the one whose tone is the archetype's."
+      },
+      {
+       "name": "archetypeSounds",
+       "call": "(id: ArchetypeId) => InteractionSoundMap | null",
+       "doc": "The seven-cue procedural sound map of an archetype, ready for `InteractionSound`."
+      },
+      {
+       "name": "archetypeTheme",
+       "call": "(pick: ArchetypeThemePick) => ThemeDef",
+       "doc": "Builds the contrast-safe `ThemeDef` of an archetype purely through Sigrid's base `colorTheme` engine: the archetype's surfaces, look dials, corners, borders, material and harmony around the app's brand colour. Give it to `applyKeptScheme` and `useSchemeCommands` as `theme`, with `archetypeTone(archetype)` as `tone`."
+      },
+      {
+       "name": "archetypeThemes",
+       "call": "(id: ArchetypeId) => readonly ThemeDef[]",
+       "doc": "Builds all curated preset `ThemeDef`s bundled with an archetype through the base colour engine."
+      },
+      {
+       "name": "archetypeTone",
+       "call": "(id: ArchetypeId) => ThemeTone | null",
+       "doc": "The `ThemeTone` of an archetype (`null` for `balanced`), ready for `applyTheme` or `applyKeptScheme`."
+      },
+      {
+       "name": "directionById",
+       "call": "(id: ArchetypeId) => ArchetypeDef"
+      },
+      {
+       "name": "directionFrame",
+       "call": "(id: ArchetypeId) => FrameDef"
+      },
+      {
+       "name": "directionProfile",
+       "call": "(id: ArchetypeId) => ProfileId"
+      },
+      {
+       "name": "directionSounds",
+       "call": "(id: ArchetypeId) => InteractionSoundMap | null"
+      },
+      {
+       "name": "directionTheme",
+       "call": "(pick: ArchetypeThemePick) => ThemeDef"
+      },
+      {
+       "name": "directionThemes",
+       "call": "(id: ArchetypeId) => readonly ThemeDef[]"
+      },
+      {
+       "name": "directionTone",
+       "call": "(id: ArchetypeId) => ThemeTone | null"
+      },
+      {
+       "name": "isArchetypeId",
+       "call": "(value: unknown) => value is ArchetypeId",
+       "doc": "True when `value` is one of Sigrid's archetype ids."
+      },
+      {
+       "name": "isDirectionId",
+       "call": "(value: unknown) => value is ArchetypeId"
+      }
+     ],
+     "types": [
+      {
+       "name": "ApplyArchetypeOptions",
+       "doc": "What `applyArchetype` may be told beside the archetype: an archetype is a preset with app-level overrides for brand `color`, `spot`, `profile`, `density` and optional `scheme` to apply theme tokens in the same call.",
+       "fields": [
+        {
+         "name": "scheme",
+         "type": "ThemeScheme",
+         "doc": "When given, also calls `applyTheme` with `archetypeTheme` and the archetype's tone."
+        },
+        {
+         "name": "profile",
+         "type": "\"calm\" | \"balanced\" | \"vivid\"",
+         "doc": "Another profile of the dials than the archetype's own (`archetypeProfile`): here it changes the tone of the colours."
+        },
+        {
+         "name": "density",
+         "type": "DensityDef | \"compact\" | \"normal\" | \"large\"",
+         "doc": "Optional app-level density exception (`compact`, `normal`, `large` or custom `DensityDef`). Absent: the archetype's density."
+        },
+        {
+         "name": "id",
+         "type": "string"
+        },
+        {
+         "name": "label",
+         "type": "string"
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "Brand seed colour (`#rrggbb`). Absent, or not a colour: the archetype's recommended one."
+        },
+        {
+         "name": "spot",
+         "type": "string | null",
+         "doc": "A custom spot colour (`#rrggbb`), `null` for none, or omitted to follow the archetype."
+        }
+       ]
+      },
+      {
+       "name": "ApplyDirectionOptions",
+       "fields": [
+        {
+         "name": "scheme",
+         "type": "ThemeScheme",
+         "doc": "When given, also calls `applyTheme` with `archetypeTheme` and the archetype's tone."
+        },
+        {
+         "name": "profile",
+         "type": "\"calm\" | \"balanced\" | \"vivid\"",
+         "doc": "Another profile of the dials than the archetype's own (`archetypeProfile`): here it changes the tone of the colours."
+        },
+        {
+         "name": "density",
+         "type": "DensityDef | \"compact\" | \"normal\" | \"large\"",
+         "doc": "Optional app-level density exception (`compact`, `normal`, `large` or custom `DensityDef`). Absent: the archetype's density."
+        },
+        {
+         "name": "id",
+         "type": "string"
+        },
+        {
+         "name": "label",
+         "type": "string"
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "Brand seed colour (`#rrggbb`). Absent, or not a colour: the archetype's recommended one."
+        },
+        {
+         "name": "spot",
+         "type": "string | null",
+         "doc": "A custom spot colour (`#rrggbb`), `null` for none, or omitted to follow the archetype."
+        }
+       ]
+      },
+      {
+       "name": "ArchetypeDef",
+       "doc": "One archetype: a declarative bundle of base-engine look dials, navigation frame, and curated theme presets.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"clean\"",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "description",
+         "type": "string",
+         "required": true,
+         "doc": "What it is for, in a line: shown beside the choice."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "required": true,
+         "doc": "Recommended seed colour (`#rrggbb`) used when an app does not supply its own brand colour."
+        },
+        {
+         "name": "look",
+         "type": "ArchetypeLook",
+         "required": true,
+         "doc": "Base-engine look-and-feel dials forwarded verbatim to `colorTheme`."
+        },
+        {
+         "name": "themes",
+         "type": "readonly ArchetypeThemePreset[]",
+         "required": true,
+         "doc": "Curated theme presets suited to this archetype, each compiled by `archetypeTheme` / `colorTheme`."
+        },
+        {
+         "name": "tone",
+         "type": "\"calm\" | \"balanced\" | \"vivid\"",
+         "required": true,
+         "doc": "The tone of the colours (`calm`, `balanced`, `vivid`)."
+        },
+        {
+         "name": "density",
+         "type": "DensityDef",
+         "required": true,
+         "doc": "The measures of controls and rows (`applyDensity`)."
+        },
+        {
+         "name": "font",
+         "type": "FontId",
+         "required": true,
+         "doc": "The interface font, and the titles', figures' and code's where they have another."
+        },
+        {
+         "name": "heading",
+         "type": "{ readonly font: FontId; readonly weight: HeadingWeight; } | null",
+         "required": true
+        },
+        {
+         "name": "numeric",
+         "type": "{ readonly font: FontId; } | null",
+         "required": true
+        },
+        {
+         "name": "monoFont",
+         "type": "FontId | null",
+         "required": true
+        },
+        {
+         "name": "iconPack",
+         "type": "AmbientIconPackId",
+         "required": true,
+         "doc": "The icon pack for `<IconProvider pack={…}>`, by its id (core imports no optional pack)."
+        },
+        {
+         "name": "soundPack",
+         "type": "\"neotokyo\" | \"desk\" | \"corporate\" | \"warm\" | \"focus\" | \"editorial\" | \"kinetic\" | null",
+         "required": true,
+         "doc": "The sound pack for `<InteractionSound pack={…}>` and `<SoundSettings pack={…}>`; `null`, the toolkit's own sounds."
+        },
+        {
+         "name": "motion",
+         "type": "MotionFeel",
+         "required": true,
+         "doc": "The curve and the pace of motion (`applyMotionFeel`, or `MotionProvider`'s `ease` and `pace`)."
+        },
+        {
+         "name": "frame",
+         "type": "FrameDef",
+         "required": true,
+         "doc": "Preferred navigation frame (`FrameDef`) for `<ArchetypeShell>` / `<AmbientShell>`."
+        }
+       ]
+      },
+      {
+       "name": "ArchetypeLook",
+       "doc": "Pure base-engine look-and-feel recipe passed straight to `colorTheme`. Every field is a public dial of Sigrid's base theme engine (`ColorThemePick`). `ownAccent` optionally tunes light/dark accent & fill when using the archetype's default seed colour while letting any custom app seed be computed freely by the engine.",
+       "fields": [
+        {
+         "name": "ownAccent",
+         "type": "{ readonly light?: Pick<Surfaces, \"accent\" | \"fill\"> | undefined; readonly dark?: Pick<Surfaces, \"accent\" | \"fill\"> | undefined; }"
+        },
+        {
+         "name": "spot",
+         "type": "string | null",
+         "doc": "The spot colour: a custom `#rrggbb` chosen by the app or person, `null` for no separate spot, or omitted to derive it automatically from the active `harmony`."
+        },
+        {
+         "name": "harmony",
+         "type": "ColorHarmony",
+         "doc": "Colour-wheel harmony mode (`monochromatic`, `complementary`, `analogous`, `tetradic`). Controls how CSS tokens (`--color-spot*`, `--color-harmony-1..4`) are derived from `color` while keeping primary controls and selection on the brand hue. Absent: `monochromatic`."
+        },
+        {
+         "name": "sidebar",
+         "type": "SidebarKind",
+         "doc": "Sidebar surface style: `'tenue'` (subtle ground step, default), `'piena'` (dark brand-tinted bar in both schemes) or `'scura'` (sober near-black column in both schemes)."
+        },
+        {
+         "name": "material",
+         "type": "\"solid\" | \"glass\" | \"clear\"",
+         "doc": "Surface material: `'glass'` (default, lets the host backdrop show through translucent `--glass-*` tokens), `'solid'` (fully opaque surfaces) or `'clear'` (transparent document ground)."
+        },
+        {
+         "name": "shape",
+         "type": "ThemeShape",
+         "doc": "Optional corner shape preset (`square`, `sharp`, `soft`, `round`)."
+        },
+        {
+         "name": "radii",
+         "type": "ThemeRadii",
+         "doc": "Optional explicit corner radii in px (`ThemeRadii`)."
+        },
+        {
+         "name": "controls",
+         "type": "\"divider\" | \"strong\"",
+         "doc": "Optional resting control border strength (`divider` or `strong`)."
+        },
+        {
+         "name": "selection",
+         "type": "\"accent\" | \"neutral\"",
+         "doc": "Optional selected-row hue treatment (`accent` or `neutral`)."
+        },
+        {
+         "name": "keys",
+         "type": "\"plain\" | \"boxed\"",
+         "doc": "Optional key-hint presentation (`plain` or `boxed`)."
+        },
+        {
+         "name": "tabs",
+         "type": "\"plain\" | \"bold\"",
+         "doc": "Optional tab/segment emphasis (`plain` or `bold`)."
+        },
+        {
+         "name": "statusStrip",
+         "type": "\"tall\" | \"slim\"",
+         "doc": "Optional status strip height (`slim` or `tall`)."
+        },
+        {
+         "name": "elevation",
+         "type": "ThemeElevation",
+         "doc": "Optional surface elevation & control bevel recipe (`layered`, `hairline`, `soft`, `anodized`, `flat`)."
+        },
+        {
+         "name": "room",
+         "type": "ThemeRoom",
+         "doc": "Optional inner room of pages, cards and panels (`tight`, `snug`, `compact`, `regular`, `airy`)."
+        },
+        {
+         "name": "typeScale",
+         "type": "ThemeTypeScale",
+         "doc": "Optional typographic hierarchy preset (`default`, `dense`, `editorial`, `telemetry`, `expressive`)."
+        },
+        {
+         "name": "chrome",
+         "type": "ThemeChrome",
+         "doc": "Optional interactive control & selection chrome family (`standard`, `quiet`, `instrument`, `tactile`)."
+        },
+        {
+         "name": "charts",
+         "type": "ThemeCharts",
+         "doc": "Optional default chart chrome (`grid` or `minimal`)."
+        },
+        {
+         "name": "accentAt",
+         "type": "\"given\" | \"scheme\"",
+         "doc": "How the colour becomes the accent. `given` (the default): as it is, in light, and lifted in dark; the engine then only moves it as far as its contrast needs. `scheme`: only its hue and its saturation count, and the accent of each scheme is that hue where it reads best there (a lightness of 0.47 in light, 0.82 in dark, the saturation held in what a screen shows): the same accent comes from a pale or a deep shade of one colour, the way a suite of apps gives each app one colour and has them all read alike."
+        },
+        {
+         "name": "ground",
+         "type": "string | null",
+         "doc": "The colour of the grounds (`#rrggbb`), or `'neutral'` / `null` / omitted for pure neutral grays (ADHD-first calm default). Pass a `#rrggbb` to apply a restrained ground tint."
+        },
+        {
+         "name": "surfaces",
+         "type": "{ readonly light?: Partial<Surfaces> | undefined; readonly dark?: Partial<Surfaces> | undefined; }",
+         "doc": "Optional per-scheme surface ladder overrides merged over the computed grounds; the engine still enforces contrast."
+        }
+       ]
+      },
+      {
+       "name": "ArchetypeThemePick",
+       "doc": "What an archetype's theme is made from: the archetype, and the app's own colour.",
+       "fields": [
+        {
+         "name": "archetype",
+         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"clean\""
+        },
+        {
+         "name": "direction",
+         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"clean\""
+        },
+        {
+         "name": "id",
+         "type": "string"
+        },
+        {
+         "name": "label",
+         "type": "string"
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "Brand seed colour (`#rrggbb`). Absent, or not a colour: the archetype's recommended one."
+        },
+        {
+         "name": "spot",
+         "type": "string | null",
+         "doc": "A custom spot colour (`#rrggbb`), `null` for none, or omitted to follow the archetype."
+        }
+       ]
+      },
+      {
+       "name": "ArchetypeThemePreset",
+       "doc": "A curated preset colour seed bundled with an archetype and built by the base colour engine (`archetypeThemes`).",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "DirectionDef",
+       "fields": [
+        {
+         "name": "id",
+         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"clean\"",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "description",
+         "type": "string",
+         "required": true,
+         "doc": "What it is for, in a line: shown beside the choice."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "required": true,
+         "doc": "Recommended seed colour (`#rrggbb`) used when an app does not supply its own brand colour."
+        },
+        {
+         "name": "look",
+         "type": "ArchetypeLook",
+         "required": true,
+         "doc": "Base-engine look-and-feel dials forwarded verbatim to `colorTheme`."
+        },
+        {
+         "name": "themes",
+         "type": "readonly ArchetypeThemePreset[]",
+         "required": true,
+         "doc": "Curated theme presets suited to this archetype, each compiled by `archetypeTheme` / `colorTheme`."
+        },
+        {
+         "name": "tone",
+         "type": "\"calm\" | \"balanced\" | \"vivid\"",
+         "required": true,
+         "doc": "The tone of the colours (`calm`, `balanced`, `vivid`)."
+        },
+        {
+         "name": "density",
+         "type": "DensityDef",
+         "required": true,
+         "doc": "The measures of controls and rows (`applyDensity`)."
+        },
+        {
+         "name": "font",
+         "type": "FontId",
+         "required": true,
+         "doc": "The interface font, and the titles', figures' and code's where they have another."
+        },
+        {
+         "name": "heading",
+         "type": "{ readonly font: FontId; readonly weight: HeadingWeight; } | null",
+         "required": true
+        },
+        {
+         "name": "numeric",
+         "type": "{ readonly font: FontId; } | null",
+         "required": true
+        },
+        {
+         "name": "monoFont",
+         "type": "FontId | null",
+         "required": true
+        },
+        {
+         "name": "iconPack",
+         "type": "AmbientIconPackId",
+         "required": true,
+         "doc": "The icon pack for `<IconProvider pack={…}>`, by its id (core imports no optional pack)."
+        },
+        {
+         "name": "soundPack",
+         "type": "\"neotokyo\" | \"desk\" | \"corporate\" | \"warm\" | \"focus\" | \"editorial\" | \"kinetic\" | null",
+         "required": true,
+         "doc": "The sound pack for `<InteractionSound pack={…}>` and `<SoundSettings pack={…}>`; `null`, the toolkit's own sounds."
+        },
+        {
+         "name": "motion",
+         "type": "MotionFeel",
+         "required": true,
+         "doc": "The curve and the pace of motion (`applyMotionFeel`, or `MotionProvider`'s `ease` and `pace`)."
+        },
+        {
+         "name": "frame",
+         "type": "FrameDef",
+         "required": true,
+         "doc": "Preferred navigation frame (`FrameDef`) for `<ArchetypeShell>` / `<AmbientShell>`."
+        }
+       ]
+      },
+      {
+       "name": "DirectionThemePick",
+       "fields": [
+        {
+         "name": "archetype",
+         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"clean\""
+        },
+        {
+         "name": "direction",
+         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"clean\""
+        },
+        {
+         "name": "id",
+         "type": "string"
+        },
+        {
+         "name": "label",
+         "type": "string"
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "Brand seed colour (`#rrggbb`). Absent, or not a colour: the archetype's recommended one."
+        },
+        {
+         "name": "spot",
+         "type": "string | null",
+         "doc": "A custom spot colour (`#rrggbb`), `null` for none, or omitted to follow the archetype."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ARCHETYPE_ATTRIBUTE",
+      "ARCHETYPE_IDS",
+      "ArchetypeIconPackId",
+      "ArchetypeId",
+      "ARCHETYPES",
+      "DIRECTION_ATTRIBUTE",
+      "DIRECTION_IDS",
+      "DirectionId",
+      "DIRECTIONS"
+     ]
+    },
+    {
      "file": "src/color-theme.ts",
      "about": "A theme from one colour, an optional wheel harmony (`monochromatic`, `complementary`, `analogous`, `tetradic`) and\nan optional user-chosen spot colour: the theme colour sets the buttons, links and focus ring; the active harmony\nderives the remaining semantic CSS tokens (selection, spot, marks and `--color-harmony-1..4`) on the OKLCH wheel,\nand all chromatic roles — including the spot — scale together across the three vividness presets (`calm`, `balanced`,\n`vivid`) while holding WCAG/APCA contrast.",
      "functions": [
@@ -1483,357 +2042,6 @@
       "DENSITY_VARIABLES",
       "DensityId",
       "TOUCH_TARGET"
-     ]
-    },
-    {
-     "file": "src/directions.ts",
-     "about": "Style directions: pure declarative presets built exclusively from Sigrid's base engine.\nEvery direction bundles four base-engine choices with zero custom CSS and zero component branches:\n  1. Look & feel: generic base-engine dials (`colorTheme` options: surfaces, elevation, room, typeScale, chrome, charts, corners, controls, keys, tabs, statusStrip, density, typography, icons, sounds, motion).\n  2. Preferred navigation pattern: a base `FrameDef` consumed by `DirectionShell` / `AmbientShell`.\n  3. Preset themes: curated seed colours compiled by the base colour engine (`directionThemes`).\n  4. Reference prototypes: showcase apps composed strictly from base parts.\nAny app can assemble the exact same look and feel natively using `colorTheme`, `applyTheme`, `applyDensity`,\n`applyFont`, `applyMotionFeel` and `AppShell` without calling `applyDirection`.",
-     "functions": [
-      {
-       "name": "applyDirection",
-       "call": "(el: HTMLElement, direction: DirectionId | null, options?: ApplyDirectionOptions) => void",
-       "doc": "Applies a direction preset onto an element using Sigrid's base engine APIs: `applyFont`, `applyHeadingFont`, `applyNumericFont`, `applyDensity`, `applyMotionFeel`, base look-dial attributes and (when `options.scheme` is given) `applyTheme`. Writes `data-direction` strictly as metadata — every visual and behavioral trait comes from base-engine tokens and attributes. Passing `null` clears the direction and restores the base defaults."
-      },
-      {
-       "name": "directionById",
-       "call": "(id: DirectionId) => DirectionDef",
-       "doc": "Looks up a direction by id; an unknown id is the first one."
-      },
-      {
-       "name": "directionFrame",
-       "call": "(id: DirectionId) => FrameDef",
-       "doc": "The recommended structural `FrameDef` of a direction, ready for `DirectionShell` / `AmbientShell`."
-      },
-      {
-       "name": "directionProfile",
-       "call": "(id: DirectionId) => ProfileId",
-       "doc": "The profile of the dials a direction starts from: the one whose tone is the direction's."
-      },
-      {
-       "name": "directionSounds",
-       "call": "(id: DirectionId) => InteractionSoundMap | null",
-       "doc": "The seven-cue procedural sound map of a direction, ready for `InteractionSound`."
-      },
-      {
-       "name": "directionTheme",
-       "call": "(pick: DirectionThemePick) => ThemeDef",
-       "doc": "Builds the contrast-safe `ThemeDef` of a direction purely through Sigrid's base `colorTheme` engine: the direction's surfaces, look dials, corners, borders, material and harmony around the app's brand colour. Give it to `applyKeptScheme` and `useSchemeCommands` as `theme`, with `directionTone(direction)` as `tone`."
-      },
-      {
-       "name": "directionThemes",
-       "call": "(id: DirectionId) => readonly ThemeDef[]",
-       "doc": "Builds all curated preset `ThemeDef`s bundled with a direction through the base colour engine."
-      },
-      {
-       "name": "directionTone",
-       "call": "(id: DirectionId) => ThemeTone | null",
-       "doc": "The `ThemeTone` of a direction (`null` for `balanced`), ready for `applyTheme` or `applyKeptScheme`."
-      },
-      {
-       "name": "isDirectionId",
-       "call": "(value: unknown) => value is DirectionId",
-       "doc": "True when `value` is one of Sigrid's style direction ids."
-      }
-     ],
-     "types": [
-      {
-       "name": "ApplyDirectionOptions",
-       "doc": "What `applyDirection` may be told beside the direction: a direction is a preset with app-level overrides for brand `color`, `spot`, `profile`, `density` and optional `scheme` to apply theme tokens in the same call.",
-       "fields": [
-        {
-         "name": "scheme",
-         "type": "ThemeScheme",
-         "doc": "When given, also calls `applyTheme` with `directionTheme` and the direction's tone."
-        },
-        {
-         "name": "profile",
-         "type": "\"calm\" | \"balanced\" | \"vivid\"",
-         "doc": "Another profile of the dials than the direction's own (`directionProfile`): here it changes the tone of the colours."
-        },
-        {
-         "name": "density",
-         "type": "DensityDef | \"compact\" | \"normal\" | \"large\"",
-         "doc": "Optional app-level density exception (`compact`, `normal`, `large` or custom `DensityDef`). Absent: the direction's density."
-        },
-        {
-         "name": "id",
-         "type": "string"
-        },
-        {
-         "name": "label",
-         "type": "string"
-        },
-        {
-         "name": "color",
-         "type": "string",
-         "doc": "Brand seed colour (`#rrggbb`). Absent, or not a colour: the direction's recommended one."
-        },
-        {
-         "name": "spot",
-         "type": "string | null",
-         "doc": "A custom spot colour (`#rrggbb`), `null` for none, or omitted to follow the direction."
-        }
-       ]
-      },
-      {
-       "name": "DirectionDef",
-       "doc": "One style direction: a declarative bundle of base-engine look dials, navigation frame, and curated theme presets.",
-       "fields": [
-        {
-         "name": "id",
-         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"clean\"",
-         "required": true
-        },
-        {
-         "name": "label",
-         "type": "string",
-         "required": true
-        },
-        {
-         "name": "description",
-         "type": "string",
-         "required": true,
-         "doc": "What it is for, in a line: shown beside the choice."
-        },
-        {
-         "name": "color",
-         "type": "string",
-         "required": true,
-         "doc": "Recommended seed colour (`#rrggbb`) used when an app does not supply its own brand colour."
-        },
-        {
-         "name": "look",
-         "type": "DirectionLook",
-         "required": true,
-         "doc": "Base-engine look-and-feel dials forwarded verbatim to `colorTheme`."
-        },
-        {
-         "name": "themes",
-         "type": "readonly DirectionThemePreset[]",
-         "required": true,
-         "doc": "Curated theme presets suited to this direction, each compiled by `directionTheme` / `colorTheme`."
-        },
-        {
-         "name": "tone",
-         "type": "\"calm\" | \"balanced\" | \"vivid\"",
-         "required": true,
-         "doc": "The tone of the colours (`calm`, `balanced`, `vivid`)."
-        },
-        {
-         "name": "density",
-         "type": "DensityDef",
-         "required": true,
-         "doc": "The measures of controls and rows (`applyDensity`)."
-        },
-        {
-         "name": "font",
-         "type": "FontId",
-         "required": true,
-         "doc": "The interface font, and the titles', figures' and code's where they have another."
-        },
-        {
-         "name": "heading",
-         "type": "{ readonly font: FontId; readonly weight: HeadingWeight; } | null",
-         "required": true
-        },
-        {
-         "name": "numeric",
-         "type": "{ readonly font: FontId; } | null",
-         "required": true
-        },
-        {
-         "name": "monoFont",
-         "type": "FontId | null",
-         "required": true
-        },
-        {
-         "name": "iconPack",
-         "type": "AmbientIconPackId",
-         "required": true,
-         "doc": "The icon pack for `<IconProvider pack={…}>`, by its id (core imports no optional pack)."
-        },
-        {
-         "name": "soundPack",
-         "type": "\"neotokyo\" | \"desk\" | \"corporate\" | \"warm\" | \"focus\" | \"editorial\" | \"kinetic\" | null",
-         "required": true,
-         "doc": "The sound pack for `<InteractionSound pack={…}>` and `<SoundSettings pack={…}>`; `null`, the toolkit's own sounds."
-        },
-        {
-         "name": "motion",
-         "type": "MotionFeel",
-         "required": true,
-         "doc": "The curve and the pace of motion (`applyMotionFeel`, or `MotionProvider`'s `ease` and `pace`)."
-        },
-        {
-         "name": "frame",
-         "type": "FrameDef",
-         "required": true,
-         "doc": "Preferred navigation frame (`FrameDef`) for `<DirectionShell>` / `<AmbientShell>`."
-        }
-       ]
-      },
-      {
-       "name": "DirectionLook",
-       "doc": "Pure base-engine look-and-feel recipe passed straight to `colorTheme`. Every field is a public dial of Sigrid's base theme engine (`ColorThemePick`). `ownAccent` optionally tunes light/dark accent & fill when using the direction's default seed colour while letting any custom app seed be computed freely by the engine.",
-       "fields": [
-        {
-         "name": "ownAccent",
-         "type": "{ readonly light?: Pick<Surfaces, \"accent\" | \"fill\"> | undefined; readonly dark?: Pick<Surfaces, \"accent\" | \"fill\"> | undefined; }"
-        },
-        {
-         "name": "spot",
-         "type": "string | null",
-         "doc": "The spot colour: a custom `#rrggbb` chosen by the app or person, `null` for no separate spot, or omitted to derive it automatically from the active `harmony`."
-        },
-        {
-         "name": "harmony",
-         "type": "ColorHarmony",
-         "doc": "Colour-wheel harmony mode (`monochromatic`, `complementary`, `analogous`, `tetradic`). Controls how CSS tokens (`--color-spot*`, `--color-harmony-1..4`) are derived from `color` while keeping primary controls and selection on the brand hue. Absent: `monochromatic`."
-        },
-        {
-         "name": "sidebar",
-         "type": "SidebarKind",
-         "doc": "Sidebar surface style: `'tenue'` (subtle ground step, default), `'piena'` (dark brand-tinted bar in both schemes) or `'scura'` (sober near-black column in both schemes)."
-        },
-        {
-         "name": "material",
-         "type": "\"solid\" | \"glass\" | \"clear\"",
-         "doc": "Surface material: `'glass'` (default, lets the host backdrop show through translucent `--glass-*` tokens), `'solid'` (fully opaque surfaces) or `'clear'` (transparent document ground)."
-        },
-        {
-         "name": "shape",
-         "type": "ThemeShape",
-         "doc": "Optional corner shape preset (`square`, `sharp`, `soft`, `round`)."
-        },
-        {
-         "name": "radii",
-         "type": "ThemeRadii",
-         "doc": "Optional explicit corner radii in px (`ThemeRadii`)."
-        },
-        {
-         "name": "controls",
-         "type": "\"divider\" | \"strong\"",
-         "doc": "Optional resting control border strength (`divider` or `strong`)."
-        },
-        {
-         "name": "selection",
-         "type": "\"accent\" | \"neutral\"",
-         "doc": "Optional selected-row hue treatment (`accent` or `neutral`)."
-        },
-        {
-         "name": "keys",
-         "type": "\"plain\" | \"boxed\"",
-         "doc": "Optional key-hint presentation (`plain` or `boxed`)."
-        },
-        {
-         "name": "tabs",
-         "type": "\"plain\" | \"bold\"",
-         "doc": "Optional tab/segment emphasis (`plain` or `bold`)."
-        },
-        {
-         "name": "statusStrip",
-         "type": "\"tall\" | \"slim\"",
-         "doc": "Optional status strip height (`slim` or `tall`)."
-        },
-        {
-         "name": "elevation",
-         "type": "ThemeElevation",
-         "doc": "Optional surface elevation & control bevel recipe (`layered`, `hairline`, `soft`, `anodized`, `flat`)."
-        },
-        {
-         "name": "room",
-         "type": "ThemeRoom",
-         "doc": "Optional inner room of pages, cards and panels (`tight`, `snug`, `compact`, `regular`, `airy`)."
-        },
-        {
-         "name": "typeScale",
-         "type": "ThemeTypeScale",
-         "doc": "Optional typographic hierarchy preset (`default`, `dense`, `editorial`, `telemetry`, `expressive`)."
-        },
-        {
-         "name": "chrome",
-         "type": "ThemeChrome",
-         "doc": "Optional interactive control & selection chrome family (`standard`, `quiet`, `instrument`, `tactile`)."
-        },
-        {
-         "name": "charts",
-         "type": "ThemeCharts",
-         "doc": "Optional default chart chrome (`grid` or `minimal`)."
-        },
-        {
-         "name": "accentAt",
-         "type": "\"given\" | \"scheme\"",
-         "doc": "How the colour becomes the accent. `given` (the default): as it is, in light, and lifted in dark; the engine then only moves it as far as its contrast needs. `scheme`: only its hue and its saturation count, and the accent of each scheme is that hue where it reads best there (a lightness of 0.47 in light, 0.82 in dark, the saturation held in what a screen shows): the same accent comes from a pale or a deep shade of one colour, the way a suite of apps gives each app one colour and has them all read alike."
-        },
-        {
-         "name": "ground",
-         "type": "string | null",
-         "doc": "The colour of the grounds (`#rrggbb`), or `'neutral'` / `null` / omitted for pure neutral grays (ADHD-first calm default). Pass a `#rrggbb` to apply a restrained ground tint."
-        },
-        {
-         "name": "surfaces",
-         "type": "{ readonly light?: Partial<Surfaces> | undefined; readonly dark?: Partial<Surfaces> | undefined; }",
-         "doc": "Optional per-scheme surface ladder overrides merged over the computed grounds; the engine still enforces contrast."
-        }
-       ]
-      },
-      {
-       "name": "DirectionThemePick",
-       "doc": "What a direction's theme is made from: the direction, and the app's own colour.",
-       "fields": [
-        {
-         "name": "direction",
-         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"clean\"",
-         "required": true
-        },
-        {
-         "name": "id",
-         "type": "string"
-        },
-        {
-         "name": "label",
-         "type": "string"
-        },
-        {
-         "name": "color",
-         "type": "string",
-         "doc": "Brand seed colour (`#rrggbb`). Absent, or not a colour: the direction's recommended one."
-        },
-        {
-         "name": "spot",
-         "type": "string | null",
-         "doc": "A custom spot colour (`#rrggbb`), `null` for none, or omitted to follow the direction."
-        }
-       ]
-      },
-      {
-       "name": "DirectionThemePreset",
-       "doc": "A curated preset colour seed bundled with a direction and built by the base colour engine (`directionThemes`).",
-       "fields": [
-        {
-         "name": "id",
-         "type": "string",
-         "required": true
-        },
-        {
-         "name": "label",
-         "type": "string",
-         "required": true
-        },
-        {
-         "name": "color",
-         "type": "string",
-         "required": true
-        }
-       ]
-      }
-     ],
-     "also": [
-      "DIRECTION_ATTRIBUTE",
-      "DIRECTION_IDS",
-      "DirectionIconPackId",
-      "DirectionId",
-      "DIRECTIONS"
      ]
     },
     {
@@ -3647,7 +3855,7 @@
     },
     {
      "file": "src/profiles.ts",
-     "about": "Profiles: named presets of the dials a direction leaves to the app and the person (the tone of the colours, how much\nmoves, how loud the sounds are). «Calm» is one of them: a position of those dials, not a look. A direction names the\nprofile it starts from; an app or a person may choose another without changing direction.",
+     "about": "Profiles: named presets of the dials an archetype leaves to the app and the person (the tone of the colours, how much\nmoves, how loud the sounds are). «Calm» is one of them: a position of those dials, not a look. An archetype names the\nprofile it starts from; an app or a person may choose another without changing direction.",
      "functions": [
       {
        "name": "isProfileId",
@@ -5733,12 +5941,12 @@
         {
          "name": "pad",
          "type": "Space",
-         "doc": "The space inside its edges. Absent: the direction's (`--card-pad`; 16px with no direction)."
+         "doc": "The space inside its edges. Absent: the archetype's (`--card-pad`; 16px with no archetype)."
         },
         {
          "name": "gap",
          "type": "Space",
-         "doc": "The space between its parts. Absent: the direction's (`--card-gap`; 12px with no direction)."
+         "doc": "The space between its parts. Absent: the archetype's (`--card-gap`; 12px with no archetype)."
         },
         {
          "name": "as",
@@ -7338,7 +7546,7 @@
         {
          "name": "tip",
          "type": "\"none\" | \"dot\"",
-         "doc": "Optional mark at the moving end of a partial arc: `none` (plain arc, base default) or `dot` (hollow ring bead at the tip, automatic under `kinetic`). Omit to follow the active style direction."
+         "doc": "Optional mark at the moving end of a partial arc: `none` (plain arc, base default) or `dot` (hollow ring bead at the tip, automatic under `kinetic`). Omit to follow the active archetype."
         }
        ]
       },
@@ -10299,7 +10507,7 @@
         {
          "name": "days",
          "type": "\"pill\" | \"disc\"",
-         "doc": "Visual form of the days: `pill` (soft gray pills, base default) or `disc` (small weekday over day number, solid circle on the chosen day and status dot below, automatic under `kinetic`). Omit to follow the active direction."
+         "doc": "Visual form of the days: `pill` (soft gray pills, base default) or `disc` (small weekday over day number, solid circle on the chosen day and status dot below, automatic under `kinetic`). Omit to follow the active archetype."
         }
        ]
       }
@@ -11931,7 +12139,7 @@
         {
          "name": "currentMark",
          "type": "\"fill\" | \"ink\"",
-         "doc": "How the current row (`ItemRow current`) is marked: `fill` (selection tint + start accent bar, base default) or `ink` (title in accent ink with no background wash, automatic under `kinetic`). Omit to follow the active direction."
+         "doc": "How the current row (`ItemRow current`) is marked: `fill` (selection tint + start accent bar, base default) or `ink` (title in accent ink with no background wash, automatic under `kinetic`). Omit to follow the active archetype."
         },
         {
          "name": "className",
@@ -14101,9 +14309,13 @@
          "doc": "Application content; constrained to the active `measure` when `'page'` or `'prose'`."
         },
         {
-         "name": "direction",
+         "name": "archetype",
          "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"clean\"",
-         "doc": "Curated style direction id whose recommended `FrameDef` drives the shell."
+         "doc": "Archetype id whose `FrameDef` drives the shell."
+        },
+        {
+         "name": "direction",
+         "type": "undefined"
         },
         {
          "name": "ambient",
@@ -14112,13 +14324,13 @@
         {
          "name": "frame",
          "type": "Partial<FrameDef>",
-         "doc": "Optional partial overrides applied on top of `directionFrame(direction)`."
+         "doc": "Optional partial overrides applied on top of `archetypeFrame(archetype)`."
         }
        ]
       },
       {
-       "name": "DirectionShell",
-       "doc": "Direction-driven application shell composing `AppShell` and Sigrid's navigation parts from a `FrameDef`.",
+       "name": "ArchetypeShell",
+       "doc": "Archetype-driven application shell composing `AppShell` and Sigrid's navigation parts from a `FrameDef`.",
        "props": [
         {
          "name": "brand",
@@ -14295,9 +14507,13 @@
          "doc": "Application content; constrained to the active `measure` when `'page'` or `'prose'`."
         },
         {
-         "name": "direction",
+         "name": "archetype",
          "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"clean\"",
-         "doc": "Curated style direction id whose recommended `FrameDef` drives the shell."
+         "doc": "Archetype id whose `FrameDef` drives the shell."
+        },
+        {
+         "name": "direction",
+         "type": "undefined"
         },
         {
          "name": "ambient",
@@ -14306,7 +14522,204 @@
         {
          "name": "frame",
          "type": "Partial<FrameDef>",
-         "doc": "Optional partial overrides applied on top of `directionFrame(direction)`."
+         "doc": "Optional partial overrides applied on top of `archetypeFrame(archetype)`."
+        }
+       ]
+      },
+      {
+       "name": "DirectionShell",
+       "props": [
+        {
+         "name": "brand",
+         "type": "AmbientBrand",
+         "doc": "App identity shown in `ToolbarBrand` (wide frames) and fallback `Drawer` header."
+        },
+        {
+         "name": "places",
+         "type": "readonly AmbientPlace[]",
+         "doc": "Ordered primary destinations rendered identically in every frame (R6, R14)."
+        },
+        {
+         "name": "place",
+         "type": "string",
+         "doc": "Id of the current destination."
+        },
+        {
+         "name": "onPlaceChange",
+         "type": "(id: string) => void",
+         "doc": "Called when the user selects another destination."
+        },
+        {
+         "name": "onPlaceReselect",
+         "type": "((id: string) => void)",
+         "doc": "Called when the user taps the already-active tab in `ToolbarTabs` or `BottomTabs`."
+        },
+        {
+         "name": "navLabel",
+         "type": "string",
+         "doc": "Accessible name of the primary navigation landmark. Absent: toolkit's `words.shell.views`."
+        },
+        {
+         "name": "tools",
+         "type": "React.ReactNode",
+         "doc": "Toolbar actions placed at the end of the title bar (or `topActions` in `top=\"unified\"`) on wide frames."
+        },
+        {
+         "name": "menus",
+         "type": "readonly MenubarMenu[]",
+         "doc": "The app's menus (File, View, …), drawn flush in the title bar where the frame's `top` is `'menu'` (a classic desktop program: F10 or Alt takes the focus to them). Another frame does not draw them: every entry is also a command."
+        },
+        {
+         "name": "menusLabel",
+         "type": "string",
+         "doc": "Accessible name of the menu bar. Absent: the brand's name."
+        },
+        {
+         "name": "keys",
+         "type": "React.ReactNode",
+         "doc": "More labelled keys after the places where the frame's `nav` is `'keys'`: `ToolbarButton layout=\"stacked\" keepWord` and `ToolbarSeparator`, for the few actions of the whole app (never a second solid action, R3)."
+        },
+        {
+         "name": "status",
+         "type": "React.ReactNode",
+         "doc": "Status strip rendered in `AppShell`'s `status` region (under the title bar) when `frame.statusBar` is true on wide frames."
+        },
+        {
+         "name": "footer",
+         "type": "React.ReactNode",
+         "doc": "The app's status at the foot of the window on wide frames (`StatusCell`s), where the frame's `foot` is `'status'` or `'both'`."
+        },
+        {
+         "name": "footerKeys",
+         "type": "React.ReactNode",
+         "doc": "The keys that work now (`KeyHints`), at the end of the foot on wide frames, where the frame's `foot` is `'keys'` or `'both'`."
+        },
+        {
+         "name": "inspector",
+         "type": "React.ReactNode",
+         "doc": "Optional `Inspector` panel docked on wide frames and promoted to a full page on narrow frames."
+        },
+        {
+         "name": "inspectorAt",
+         "type": "\"sidebar\" | \"end\"",
+         "doc": "Where the docked inspector stands on wide frames: `'end'` (default) or `'sidebar'`."
+        },
+        {
+         "name": "actions",
+         "type": "React.ReactNode",
+         "doc": "Optional foot action bar forwarded to `AppShell actions`."
+        },
+        {
+         "name": "tabs",
+         "type": "React.ReactNode",
+         "doc": "Optional `DocumentTabs` (in `top=\"unified\"`) or view tabs strip under the title bar."
+        },
+        {
+         "name": "sidebarHeader",
+         "type": "React.ReactNode",
+         "doc": "Optional header placed above primary places in `Sidebar` when docked and in `Drawer` across `rail`, `tabs`, `drawer` and narrow frames (e.g. an account or workspace switcher)."
+        },
+        {
+         "name": "sidebarExtra",
+         "type": "React.ReactNode",
+         "doc": "Optional secondary sidebar groups (e.g. projects, folders, labels). Shown inside `Sidebar` when docked and reachable via the same `DrawerButton` → `Drawer` gesture in `rail`, `tabs`, `drawer` and narrow frames without duplicating primary `places`."
+        },
+        {
+         "name": "sidebarExtraLabel",
+         "type": "string",
+         "doc": "Accessible label for the `DrawerButton` / `Drawer` when opening `sidebarHeader` or `sidebarExtra` alone. Absent: `words.sidebar.open`."
+        },
+        {
+         "name": "sidebarFooter",
+         "type": "React.ReactNode",
+         "doc": "Optional footer for `Sidebar`, `Rail` or `Drawer` (e.g. `SidebarAccount`)."
+        },
+        {
+         "name": "drawerOpen",
+         "type": "boolean",
+         "doc": "Controlled open state of the navigation or secondary-groups `Drawer`. Omit for uncontrolled state."
+        },
+        {
+         "name": "onDrawerOpenChange",
+         "type": "((open: boolean) => void)",
+         "doc": "Called when the `Drawer` opens or closes."
+        },
+        {
+         "name": "pageHead",
+         "type": "Partial<PageHeadProps>",
+         "doc": "Optional overrides and additions for the narrow-frame `PageHead` (`title`, `description`, `start`, `end`, `search`, `searching`, `children`, `level`, `titleRef`)."
+        },
+        {
+         "name": "bottomAction",
+         "type": "BottomTabsAction",
+         "doc": "Optional protruding center action in narrow `BottomTabs` (the screen's one solid primary action under R3)."
+        },
+        {
+         "name": "swipePlaces",
+         "type": "boolean",
+         "doc": "Enable horizontal touch swipe between primary `places` when `BottomTabs` is active on narrow frames. Defaults to `true`. Pass `false` for screens with full-bleed horizontal canvases or maps."
+        },
+        {
+         "name": "overlays",
+         "type": "React.ReactNode",
+         "doc": "Optional dialogs, sheets or command palettes mounted inside `AppShell` so desktop overlays open below the title bar."
+        },
+        {
+         "name": "desktop",
+         "type": "boolean",
+         "doc": "Native desktop window mode forwarded to `AppShell desktop`."
+        },
+        {
+         "name": "dragProps",
+         "type": "Readonly<Record<`data-${string}`, string>>",
+         "doc": "Window drag attributes forwarded to `TitleBar` or the unified top row."
+        },
+        {
+         "name": "windowControls",
+         "type": "React.ReactNode",
+         "doc": "Window buttons (`WindowControls`) forwarded to `TitleBar` or the unified top row."
+        },
+        {
+         "name": "steps",
+         "type": "Partial<AppShellSteps>",
+         "doc": "Custom responsive width thresholds forwarded to `AppShell steps`."
+        },
+        {
+         "name": "contentLabel",
+         "type": "string",
+         "doc": "Accessible name of the main content region. Absent: the active place's label or brand name."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Enables gesture motion on `Sidebar`, `Rail`, `Drawer` and `DrawerButton`."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "doc": "Application content; constrained to the active `measure` when `'page'` or `'prose'`."
+        },
+        {
+         "name": "archetype",
+         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"clean\"",
+         "doc": "Archetype id whose `FrameDef` drives the shell."
+        },
+        {
+         "name": "direction",
+         "type": "undefined"
+        },
+        {
+         "name": "ambient",
+         "type": "undefined"
+        },
+        {
+         "name": "frame",
+         "type": "Partial<FrameDef>",
+         "doc": "Optional partial overrides applied on top of `archetypeFrame(archetype)`."
         }
        ]
       }
@@ -14390,8 +14803,83 @@
        ]
       },
       {
+       "name": "ArchetypeBrand",
+       "doc": "Preferred archetype-first aliases for `AmbientShell` (D1).",
+       "fields": [
+        {
+         "name": "name",
+         "type": "string"
+        },
+        {
+         "name": "mark",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "page",
+         "type": "string | readonly string[]"
+        }
+       ]
+      },
+      {
+       "name": "ArchetypePlace",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Stable identifier matched against `place` and passed to `onPlaceChange`."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Visible label of the destination."
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "Semantic `IconName` or 16px glyph drawn beside the label (R6)."
+        },
+        {
+         "name": "activeIcon",
+         "type": "React.ReactNode",
+         "doc": "Optional filled or emphasized icon drawn when this place is active in `BottomTabs`."
+        },
+        {
+         "name": "count",
+         "type": "number",
+         "doc": "Optional actionable queue count shown on sidebar and drawer rows (R5: unread, inbox, due — never static totals)."
+        },
+        {
+         "name": "countLabel",
+         "type": "string",
+         "doc": "Accessible unit announced after `count` (e.g. `\"items\"`, `\"unread\"`)."
+        },
+        {
+         "name": "description",
+         "type": "React.ReactNode",
+         "doc": "Optional quiet subtitle shown under the title in narrow `PageHead`."
+        },
+        {
+         "name": "measure",
+         "type": "FrameMeasure",
+         "doc": "Overrides the active frame's `measure` for this destination (e.g. `'full'` for a board or split pane)."
+        },
+        {
+         "name": "ground",
+         "type": "FrameGround",
+         "doc": "Overrides the active frame's `ground` for this destination (e.g. `'paper'` for a list/form on a `'quiet'` frame — R4)."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean",
+         "doc": "Disables the destination without removing it (R14)."
+        }
+       ]
+      },
+      {
        "name": "DirectionBrand",
-       "doc": "Preferred direction-first aliases for `AmbientShell` (D1).",
        "fields": [
         {
          "name": "name",
@@ -14468,6 +14956,7 @@
      ],
      "also": [
       "AmbientShellProps",
+      "ArchetypeShellProps",
       "DirectionShellProps"
      ]
     },
@@ -14823,7 +15312,7 @@
         {
          "name": "mark",
          "type": "\"line\" | \"pill\"",
-         "doc": "How the active destination is marked: `line` (top hairline bar, base default) or `pill` (pill behind the active icon with stronger label, automatic under `kinetic`). Omit to follow the active style direction."
+         "doc": "How the active destination is marked: `line` (top hairline bar, base default) or `pill` (pill behind the active icon with stronger label, automatic under `kinetic`). Omit to follow the active archetype."
         },
         {
          "name": "action",

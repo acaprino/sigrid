@@ -17,7 +17,7 @@
 // also names the app it holds (`data-app`), so the keys of one example run only while the focus is in it
 // (`CommandsProvider keysIn`): the example's shortcuts stay inside its preview.
 import * as React from 'react'
-import { DREAMDIVER_ICONS, IconProvider, InteractionProvider, InteractionSound, PortalContainerProvider, ambientById, applyAmbient, applyDirection, applyTheme, cn, createInteractionBridge, densityOf, densityVariables, directionById, type AmbientIconPackId, type AmbientId, type DirectionId, type ColorHarmony, type DensityDef, type DensityId, type IconPack, type SidebarKind, type ThemeDef, type ThemeRadii, type ThemeScheme, type ThemeShape, type ThemeTone } from '../src/index'
+import { DREAMDIVER_ICONS, IconProvider, InteractionProvider, InteractionSound, PortalContainerProvider, ambientById, applyAmbient, applyArchetype, applyTheme, cn, createInteractionBridge, densityOf, densityVariables, archetypeById, type AmbientIconPackId, type AmbientId, type ArchetypeId, type ColorHarmony, type DensityDef, type DensityId, type IconPack, type SidebarKind, type ThemeDef, type ThemeRadii, type ThemeScheme, type ThemeShape, type ThemeTone } from '../src/index'
 import type { KeptSound } from '../src/assemblies'
 import { LUCIDE_ICONS } from '../src/icons-lucide'
 import { NEOTOKYO_ICONS } from '../src/icons-neotokyo'
@@ -50,8 +50,8 @@ export type Look = {
   sidebar?: SidebarKind | null
   ground?: string | null
   ambient?: AmbientId | null
-  /** A style direction: it replaces the app's theme, fonts and density with the direction's, around the app's own colour. */
-  direction?: DirectionId | null
+  /** An archetype: it replaces the app's theme, fonts and density with the archetype's, around the app's own colour. */
+  direction?: ArchetypeId | null
   sound?: KeptSound
 }
 /** What every example app is given. */
@@ -147,8 +147,8 @@ export function Host({ app, device, host, animated, theme, look, address, densit
   const [layer, setLayer] = React.useState<HTMLDivElement | null>(null)
   const [foot, setFoot] = React.useState(0)
   const phone = device === 'phone'
-  // A direction, where one is chosen, stands in for the ambient: one preset at a time.
-  const directionDef = look.direction ? directionById(look.direction) : null
+  // An archetype, where one is chosen, stands in for the ambient: one preset at a time.
+  const directionDef = look.direction ? archetypeById(look.direction) : null
   const ambientDef = !directionDef && look.ambient ? ambientById(look.ambient) : null
   const preset = directionDef ?? ambientDef
   const ambientSamples = useLocalAmbientSoundSamples(ambientDef?.id ?? directionDef?.soundPack ?? null)
@@ -191,11 +191,11 @@ export function Host({ app, device, host, animated, theme, look, address, densit
     }
     if (look.direction) {
       applyAmbient(el, null)
-      applyDirection(el, look.direction, { scheme: look.scheme })
-      onPhone(touchDensity(directionById(look.direction).density))
+      applyArchetype(el, look.direction, { scheme: look.scheme })
+      onPhone(touchDensity(archetypeById(look.direction).density))
       return
     }
-    applyDirection(el, null)
+    applyArchetype(el, null)
     if (look.ambient) {
       applyAmbient(el, look.ambient, { scheme: look.scheme })
       onPhone(touchDensity(ambientById(look.ambient).density))

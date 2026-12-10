@@ -1,4 +1,4 @@
-// Tier 2 · Style Directions page: every direction renders with the exact same four sections —
+// Tier 2 · Archetypes page: every archetype renders with the exact same four sections —
 // 1. Spec card (who it is for, real origin app, and closed choices: surfaces, edges, corners, density, fonts, icons, sounds)
 // 2. Window frame (Desktop and Phone 390px frames side by side)
 // 3. Flagship model app (one deep multi-place application built strictly with Sigrid parts)
@@ -6,22 +6,22 @@
 import * as React from 'react'
 import {
   DEFAULT_SOUND_VOLUME,
-  DIRECTIONS,
+  ARCHETYPES,
   DREAMDIVER_ICONS,
   INTERACTION_SOUND_CUES,
   IconProvider,
   PortalContainerProvider,
   applyDensity,
-  applyDirection,
+  applyArchetype,
   applyTheme,
   colorTheme,
   densityVariables,
-  directionById,
-  directionFrame,
+  archetypeById,
+  archetypeFrame,
   fontById,
   interactionSoundFor,
   playInteractionSound,
-  type DirectionId,
+  type ArchetypeId,
   type IconPack,
   type ThemeScheme,
 } from '../src/index'
@@ -52,11 +52,11 @@ import {
 } from '../src/primitives'
 import { CopyButton, DescriptionList } from '../src/components'
 import {
-  DirectionShell,
+  ArchetypeShell,
   StatusBar,
   StatusCell,
   WindowControls,
-  type DirectionPlace,
+  type ArchetypePlace,
 } from '../src/layout'
 import { DIRECTION_CHAPTERS } from './catalog'
 import { CleanDemo, OFFICE_SEEDS, type CleanPlaceId } from './clean-demo'
@@ -68,7 +68,7 @@ import { NEOTOKYO_SEEDS, NeoTokyoDemo, type NeoTokyoPlaceId } from './neotokyo-d
 import { Page } from './parts'
 import { touchDensity } from './phone'
 
-export type SkinChoice = 'base' | DirectionId
+export type SkinChoice = 'base' | ArchetypeId
 
 export const DIRECTION_ICON_PACKS: Readonly<Record<string, IconPack>> = {
   base: DREAMDIVER_ICONS,
@@ -95,10 +95,10 @@ type DirectionMeta = {
   readonly selectionSummary: string
   readonly seeds: readonly SeedOption[]
   readonly defaultDevice: 'desktop' | 'phone'
-  readonly places: readonly DirectionPlace[]
+  readonly places: readonly ArchetypePlace[]
 }
 
-const DIRECTION_META: Readonly<Record<DirectionId, DirectionMeta>> = {
+const DIRECTION_META: Readonly<Record<ArchetypeId, DirectionMeta>> = {
   dreamdiver: {
     audience: 'Native desktop suites, knowledge studios, creative workbenches, and multi-tool environments',
     originApp: 'Imago desktop host (Daodan, Xiox, Muro, Shinatama, Mukade)',
@@ -193,7 +193,7 @@ const DIRECTION_META: Readonly<Record<DirectionId, DirectionMeta>> = {
 
 function applySkinToElement(el: HTMLElement, skin: SkinChoice, scheme: ThemeScheme, color: string, phone: boolean) {
   if (skin === 'base') {
-    applyDirection(el, null)
+    applyArchetype(el, null)
     // Base neutral look around the chosen seed colour
     applyTheme(el, { theme: colorTheme({ id: 'base-compare', label: 'Base', color }), scheme })
     const measures = phone ? touchDensity('normal') : null
@@ -205,15 +205,15 @@ function applySkinToElement(el: HTMLElement, skin: SkinChoice, scheme: ThemeSche
     }
     return
   }
-  applyDirection(el, skin, { scheme, color })
+  applyArchetype(el, skin, { scheme, color })
   if (phone) {
-    const touch = touchDensity(directionById(skin).density)
+    const touch = touchDensity(archetypeById(skin).density)
     for (const [k, v] of Object.entries(densityVariables(touch))) el.style.setProperty(k, v)
     el.setAttribute('data-density', touch.id)
   }
 }
 
-/** Self-contained direction host: isolates `data-direction`, CSS tokens, icon pack, and overlay portals. */
+/** Self-contained direction host: isolates `data-archetype`, CSS tokens, icon pack, and overlay portals. */
 function IsolatedDirectionStage({
   stageId,
   skin,
@@ -247,7 +247,7 @@ function IsolatedDirectionStage({
     applySkinToElement(el, skin, scheme, color, phone)
   }, [skin, scheme, color, phone])
 
-  const iconPack = skin === 'base' ? DREAMDIVER_ICONS : (DIRECTION_ICON_PACKS[directionById(skin).iconPack] ?? DREAMDIVER_ICONS)
+  const iconPack = skin === 'base' ? DREAMDIVER_ICONS : (DIRECTION_ICON_PACKS[archetypeById(skin).iconPack] ?? DREAMDIVER_ICONS)
 
   return (
     <div role="group" aria-label={label} className="flex max-w-full min-w-0 flex-col gap-2">
@@ -294,21 +294,21 @@ function FrameAnatomyShell({
   desktop,
   animated,
 }: {
-  direction: DirectionId
+  direction: ArchetypeId
   appName: string
-  places: readonly DirectionPlace[]
+  places: readonly ArchetypePlace[]
   activePlace: string
   onPlaceChange: (place: string) => void
   desktop: boolean
   animated: boolean
 }) {
-  const def = directionById(direction)
-  const frame = directionFrame(direction)
+  const def = archetypeById(direction)
+  const frame = archetypeFrame(direction)
   const current = places.find((p) => p.id === activePlace) ?? places[0]!
 
   return (
-    <DirectionShell
-      direction={direction}
+    <ArchetypeShell
+      archetype={direction}
       desktop={desktop}
       animated={animated}
       brand={{ name: appName, page: [current.label] }}
@@ -359,7 +359,7 @@ function FrameAnatomyShell({
           </Cluster>
         </Card>
       </InnerPage>
-    </DirectionShell>
+    </ArchetypeShell>
   )
 }
 
@@ -374,7 +374,7 @@ function FlagshipAppRenderer({
   animated,
   keysIn,
 }: {
-  ownerDirection: DirectionId
+  ownerDirection: ArchetypeId
   skin: SkinChoice
   scheme: ThemeScheme
   onToggleScheme: () => void
@@ -384,7 +384,7 @@ function FlagshipAppRenderer({
   animated: boolean
   keysIn?: string
 }) {
-  const effectiveDirection: DirectionId | null = skin === 'base' ? null : skin
+  const effectiveDirection: ArchetypeId | null = skin === 'base' ? null : skin
 
   switch (ownerDirection) {
     case 'dreamdiver':
@@ -459,7 +459,7 @@ function FlagshipAppRenderer({
 type CompareOption = SelectOption & { readonly value: SkinChoice | 'phazly-ref'; readonly swatch: string }
 
 export type DirectionPageProps = {
-  direction: DirectionId
+  direction: ArchetypeId
   scheme: ThemeScheme
   animated: boolean
   sound: KeptSound
@@ -473,7 +473,7 @@ export default function DirectionPage({
   sound,
   onScheme,
 }: DirectionPageProps) {
-  const def = directionById(direction)
+  const def = archetypeById(direction)
   const chapter = DIRECTION_CHAPTERS.find((c) => c.direction === direction)!
   const meta = DIRECTION_META[direction]
   const samples = useLocalAmbientSoundSamples(def.soundPack)
@@ -484,7 +484,7 @@ export default function DirectionPage({
   const [compareTarget, setCompareTarget] = React.useState<SkinChoice | 'phazly-ref'>('base')
 
   React.useEffect(() => {
-    const nextDef = directionById(direction)
+    const nextDef = archetypeById(direction)
     const nextMeta = DIRECTION_META[direction]
     setSeedColor(nextDef.color)
     setActivePlace(nextMeta.places[0]!.id)
@@ -499,9 +499,9 @@ export default function DirectionPage({
   const lookSnippet = React.useMemo(
     () =>
       [
-        `// src/look.ts — an app writes only the direction and its brand seed`,
+        `// src/look.ts — an app writes only the archetype and its brand seed`,
         `// design-check-ignore-next-line color-value: app brand seed`,
-        `export const LOOK = { direction: '${direction}', color: '${seedColor}' } as const`,
+        `export const LOOK = { archetype: '${direction}', color: '${seedColor}' } as const`,
       ].join('\n'),
     [direction, seedColor],
   )
@@ -509,12 +509,12 @@ export default function DirectionPage({
   const compareOptions = React.useMemo<readonly CompareOption[]>(() => {
     const baseOpt: CompareOption = {
       value: 'base',
-      label: 'Base (no direction)',
-      description: 'Sigrid neutral baseline without data-direction',
+      label: 'Base (no archetype)',
+      description: 'Sigrid neutral baseline without data-archetype',
       // design-check-ignore-next-line color-value: neutral baseline swatch
       swatch: '#71717a',
     }
-    const others: CompareOption[] = DIRECTIONS.filter((d) => d.id !== direction).map((d) => ({
+    const others: CompareOption[] = ARCHETYPES.filter((d) => d.id !== direction).map((d) => ({
       value: d.id,
       label: d.label,
       description: d.description,
@@ -531,7 +531,7 @@ export default function DirectionPage({
               value: 'phazly-ref',
               label: 'Phazly 61cc37d (live iframe)',
               description: 'Original Phazly gallery on localhost:4176',
-              swatch: directionById('kinetic').color,
+              swatch: archetypeById('kinetic').color,
             },
           ]
         : []
@@ -583,7 +583,7 @@ export default function DirectionPage({
                 Who {def.label} is for, which production app it comes from, and every closed decision it locks in.
               </Text>
             </Column>
-            <Badge variant="secondary">{`data-direction="${direction}"`}</Badge>
+            <Badge variant="secondary">{`data-archetype="${direction}"`}</Badge>
           </Cluster>
 
           <div className="grid gap-4 @3xl/showcase:grid-cols-2">
@@ -767,7 +767,7 @@ export default function DirectionPage({
                 4 · Side-by-side comparison
               </Heading>
               <Text variant="soft">
-                The same active screen of {chapter.appName} ({meta.places.find((p) => p.id === activePlace)?.label ?? activePlace}) dressed in {def.label} vs another direction.
+                The same active screen of {chapter.appName} ({meta.places.find((p) => p.id === activePlace)?.label ?? activePlace}) dressed in {def.label} vs another archetype.
               </Text>
             </Column>
 
@@ -775,7 +775,7 @@ export default function DirectionPage({
               <Text variant="caption">Compare against:</Text>
               <Select
                 size="sm"
-                aria-label="Comparison direction"
+                aria-label="Comparison archetype"
                 options={compareOptions}
                 value={compareTarget}
                 animated={animated}
@@ -841,8 +841,8 @@ export default function DirectionPage({
                 desktop={!compareIsPhone}
                 width={compareIsPhone ? 390 : undefined}
                 height={compareIsPhone ? 740 : 620}
-                label={`${chapter.appName} in ${compareTarget === 'base' ? 'Base' : directionById(compareTarget).label}`}
-                caption={`${compareTarget === 'base' ? 'Base (no direction)' : directionById(compareTarget).label} · ${scheme === 'dark' ? 'Dark' : 'Light'}`}
+                label={`${chapter.appName} in ${compareTarget === 'base' ? 'Base' : archetypeById(compareTarget).label}`}
+                caption={`${compareTarget === 'base' ? 'Base (no archetype)' : archetypeById(compareTarget).label} · ${scheme === 'dark' ? 'Dark' : 'Light'}`}
               >
                 <FlagshipAppRenderer
                   ownerDirection={direction}

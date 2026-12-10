@@ -43,7 +43,7 @@ export type BottomTabsProps = {
   scrollTopOnReselect?: boolean | undefined
   /**
    * How the active destination is marked: `line` (top hairline bar, base default) or `pill` (pill behind the active
-   * icon with stronger label, automatic under `kinetic`). Omit to follow the active style direction.
+   * icon with stronger label, automatic under `kinetic`). Omit to follow the active archetype.
    */
   mark?: "line" | "pill" | undefined
   /**

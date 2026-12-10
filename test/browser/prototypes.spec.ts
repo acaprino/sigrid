@@ -94,21 +94,21 @@ test('action feedback supports Undo and an honest save retry', async ({ page }) 
 test('persistent top direction picker dresses Tier 1 parts in place and Venti Wizard preserves answers on Back', async ({ page }) => {
   await page.goto('/?view=primitives#button')
   await expect(page.getByRole('heading', { name: 'Button', level: 1 })).toBeVisible()
-  await expect(page.locator('html')).not.toHaveAttribute('data-direction')
+  await expect(page.locator('html')).not.toHaveAttribute('data-archetype')
 
-  const picker = page.getByRole('combobox', { name: 'Style direction' })
+  const picker = page.getByRole('combobox', { name: 'Archetype' })
   await picker.click()
   await page.getByRole('option', { name: /^Neo-Tokyo/ }).click()
-  await expect(page.locator('html')).toHaveAttribute('data-direction', 'neotokyo')
+  await expect(page.locator('html')).toHaveAttribute('data-archetype', 'neotokyo')
   await expect(page.getByRole('heading', { name: 'Button', level: 1 })).toBeVisible()
   expect(page.url()).toContain('direction=neotokyo')
 
   await picker.click()
   await page.getByRole('option', { name: /^Base/ }).click()
-  await expect(page.locator('html')).not.toHaveAttribute('data-direction')
+  await expect(page.locator('html')).not.toHaveAttribute('data-archetype')
 
   await page.goto('/?view=direction-clean&direction=neotokyo')
-  await expect(page.locator('html')).not.toHaveAttribute('data-direction')
+  await expect(page.locator('html')).not.toHaveAttribute('data-archetype')
   const app = page.getByRole('group', { name: 'Venti Workspace live preview' })
   await app.getByRole('button', { name: 'Impostazioni' }).click()
   const name = app.getByRole('textbox', { name: 'Nome reparto' })
@@ -131,7 +131,7 @@ test.describe('phone flagship & R14 stability', () => {
     await expect(page).toHaveURL(/view=direction-neotokyo/)
     await expect(page.getByRole('heading', { name: /Neo-Tokyo · Relay HUD/, level: 1 })).toBeVisible()
 
-    // Daodan Studio phone frame uses DirectionShell's narrow layout: PageHead + BottomTabs with icons visible and labels untruncated.
+    // Daodan Studio phone frame uses ArchetypeShell's narrow layout: PageHead + BottomTabs with icons visible and labels untruncated.
     await page.goto('/?view=direction-dreamdiver')
     const phoneFrame = page.getByRole('group', { name: 'Dreamdiver phone frame preview' })
     await expect(phoneFrame.locator('[data-head="page"]')).toBeVisible()

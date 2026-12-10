@@ -4,7 +4,7 @@
 // (`tenue`, `piena`, `scura`) and default / neutral / tinted grounds.
 import { expect, test } from 'vitest'
 import { AMBIENTS, ambientTheme, ambientTone } from '../src/ambients'
-import { DIRECTIONS, directionTheme, directionTone } from '../src/directions'
+import { ARCHETYPES, archetypeTheme, archetypeTone } from '../src/archetypes'
 import { COLOR_HARMONIES, colorTheme } from '../src/color-theme'
 import { COLORS as USER_MARKS } from '../src/colors'
 import { HUE_NAMES, hueFill } from '../src/hues'
@@ -152,13 +152,13 @@ test('all four harmonies, three vividness tones, and three sidebar styles hold W
       }
     }
   }
-  // A direction changes the ladder of the surfaces, never the floors: every pair holds with its own seed, a hue, a
+  // An archetype changes the ladder of the surfaces, never the floors: every pair holds with its own seed, a hue, a
   // near-black and a pale brand colour.
-  for (const direction of DIRECTIONS) {
+  for (const direction of ARCHETYPES) {
     for (const color of [undefined, '#00857a', '#18181b', '#f2c94c'] as const) {
-      const theme = directionTheme({ direction: direction.id, color })
+      const theme = archetypeTheme({ archetype: direction.id, color })
       for (const scheme of ['light', 'dark'] as const) {
-        const colors = tokensFor(theme, scheme, directionTone(direction.id)).colors as Record<string, string>
+        const colors = tokensFor(theme, scheme, archetypeTone(direction.id)).colors as Record<string, string>
         for (const [name, ratio, needs] of pairs(colors, theme.sidebar)) {
           if (!(ratio >= needs)) failed.push(`direction ${direction.id} ${color ?? 'default'} ${scheme}: ${name} ${ratio.toFixed(2)}`)
         }

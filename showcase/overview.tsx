@@ -114,7 +114,7 @@ export function Overview({
           <Column gap="sm">
             <Heading id="showcase-title" tabIndex={-1} size="page">Build with Sigrid</Heading>
             <p className="max-w-prose text-base leading-7 text-ink-soft">
-              One invariant ADHD-first Base (rules, four levels of parts, and five interactive engines) dressed by five closed Style Directions — try any direction in place from the top bar.
+              One invariant ADHD-first Base (rules, four levels of parts, and five interactive engines) dressed by five closed Archetypes — try any direction in place from the top bar.
             </p>
           </Column>
           <Cluster gap="sm" wrap>
@@ -164,14 +164,14 @@ export function Overview({
               icon="tasks"
               title="Rules &amp; ADHD flows"
               meta={`R1–R14 · ${ADHD_FLOWS.length} flows`}
-              description="Invariants that never change across directions: one action, monotonic depth, still frames, and shame-free focus."
+              description="Invariants that never change across archetypes: one action, monotonic depth, still frames, and shame-free focus."
               view="adhd-flows"
             />
             <TrackCard
               icon="layers"
               title="Parts catalog"
               meta="4 levels"
-              description="Primitives, Components, Layouts, and Assemblies — each shown once and re-dressed live by the top direction picker."
+              description="Primitives, Components, Layouts, and Assemblies — each shown once and re-dressed live by the top archetype picker."
               view="components"
             />
             <TrackCard
@@ -184,10 +184,10 @@ export function Overview({
           </Grid>
         </Column>
 
-        {/* Tier 2 · Directions — 5 closed skins, each with its flagship model app (capped at 5 cards). */}
+        {/* Tier 2 · Archetypes — 5 closed skins, each with its flagship model app (capped at 5 cards). */}
         <Column as="section" aria-labelledby="overview-directions-title" gap="md">
           <Heading level={2} size="label" id="overview-directions-title">
-            Tier 2 · Style Directions (5 closed skins &amp; flagship apps)
+            Tier 2 · Archetypes (5 closed skins &amp; flagship apps)
           </Heading>
           <Grid min="sm" gap="md">
             {DIRECTION_CHAPTERS.map((dir) => (

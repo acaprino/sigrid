@@ -4,7 +4,7 @@
 // chosen day: its picture, its name, what is in it. A press on a card opens the meal, which on a phone is a page.
 // On a phone each screen begins with its own name, large (`PageHead`); in a window the app keeps its title bar.
 import { useState, type ReactNode } from 'react'
-import { ambientFrame, directionFrame, type AmbientId, type DirectionId, type FrameDef } from '@acaprino/sigrid'
+import { ambientFrame, archetypeFrame, type AmbientId, type ArchetypeId, type FrameDef } from '@acaprino/sigrid'
 import { Badge, Button, Card, Cluster, Column, Grid, Heading, Icon, Picture, Progress, ProgressRing, ProgressSegments, Section, Spacer, Split, Text } from '@acaprino/sigrid/primitives'
 import { DayStrip, DescriptionList, ItemList, ItemRow, Metric, Sparkline, Toasts, type ToastItem } from '@acaprino/sigrid/components'
 import { AmbientShell, Inspector, StatusBar, StatusCell, ToolbarButton, useAppShell, type AmbientPlace } from '@acaprino/sigrid/layout'
@@ -74,7 +74,7 @@ const INITIAL_WIDGETS: readonly WidgetGridItem[] = [
 
 const number = new Intl.NumberFormat('en')
 
-export function App({ ambient, direction }: { ambient?: AmbientId | null; direction?: DirectionId | null } = {}) {
+export function App({ ambient, direction }: { ambient?: AmbientId | null; direction?: ArchetypeId | null } = {}) {
   const [view, setView] = useState<ViewId>('today')
   const [eaten, setEaten] = useState<readonly string[]>(['breakfast'])
   const [glasses, setGlasses] = useState(5)
@@ -404,7 +404,7 @@ export function App({ ambient, direction }: { ambient?: AmbientId | null; direct
   const logNext = <Button disabled={!next} onClick={() => next && log(next)}><Icon name="plus" /> Log meal</Button>
   const shop = () => setNotices((list) => [...list, { id: `shop-${Date.now()}`, text: 'Shopping list made for the week' }])
   const viewLabel = VIEWS.find((item) => item.id === view)?.label ?? APP_NAME
-  const shellFrame = direction ? { frame: directionFrame(direction) } : ambient ? { ambient } : { frame: DEFAULT_FRAME }
+  const shellFrame = direction ? { frame: archetypeFrame(direction) } : ambient ? { ambient } : { frame: DEFAULT_FRAME }
 
   return (
     <>

@@ -10,7 +10,7 @@ import {
   isAccentColor,
   isColorHarmony,
   isDensityId,
-  isDirectionId,
+  isArchetypeId,
   isSidebarKind,
   isThemeRadii,
   isThemeShape,
@@ -19,7 +19,7 @@ import {
   tonePresetOf,
   type ColorHarmony,
   type DensityId,
-  type DirectionId,
+  type ArchetypeId,
   type MotionEase,
   type MotionSettings,
   type SidebarKind,
@@ -292,7 +292,7 @@ const givenDirection = initialParams.get('direction')
 const resolvedGivenTheme = resolveThemeId(givenTheme)
 
 export const INITIAL_LOOK = {
-  direction: (isDirectionId(givenDirection) ? givenDirection : null) as DirectionId | null,
+  direction: (isArchetypeId(givenDirection) ? givenDirection : null) as ArchetypeId | null,
   theme: givenTheme === YOURS
     ? YOURS
     : resolvedGivenTheme
@@ -325,7 +325,7 @@ export const INITIAL_LOOK = {
 }
 
 export type LookQueryInput = {
-  direction?: DirectionId | null
+  direction?: ArchetypeId | null
   theme: ThemeId
   scheme: ThemeScheme
   tone: ThemeTone | null
@@ -415,7 +415,7 @@ export function isLookCustomized(
 
 /** Generates copyable theme setup code matching the user's current Look choices. */
 export function lookConfigSnippet(input: {
-  direction?: DirectionId | null
+  direction?: ArchetypeId | null
   theme: ThemeId
   color: string
   harmony: ColorHarmony
@@ -429,13 +429,13 @@ export function lookConfigSnippet(input: {
 }): string {
   if (input.direction) {
     return [
-      `import { applyDirection, applyKeptScheme, directionTheme, directionTone } from '@acaprino/sigrid'`,
+      `import { applyArchetype, applyKeptScheme, archetypeTheme, archetypeTone } from '@acaprino/sigrid'`,
       ``,
       `// design-check-ignore-next-line color-value: brand seed colour`,
-      `export const LOOK = { direction: '${input.direction}', color: '${input.color}' } as const`,
+      `export const LOOK = { archetype: '${input.direction}', color: '${input.color}' } as const`,
       ``,
-      `applyDirection(document.documentElement, LOOK.direction)`,
-      `applyKeptScheme({ theme: directionTheme(LOOK), tone: directionTone(LOOK.direction), storageKey: 'app.scheme' })`,
+      `applyArchetype(document.documentElement, LOOK.archetype)`,
+      `applyKeptScheme({ theme: archetypeTheme(LOOK), tone: archetypeTone(LOOK.archetype), storageKey: 'app.scheme' })`,
     ].join('\n')
   }
   const toneName = tonePresetOf(input.tone)

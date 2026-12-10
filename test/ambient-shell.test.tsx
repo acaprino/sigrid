@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { AMBIENT_IDS, ambientFrame, type AmbientId } from '../src/index'
-import { AmbientShell, DirectionShell, NavItem, SidebarGroup, type AmbientPlace } from '../src/layout'
+import { AmbientShell, ArchetypeShell, NavItem, SidebarGroup, type AmbientPlace } from '../src/layout'
 import { Button, Icon, ScrollArea } from '../src/primitives'
 import { primaryConflicts } from '../src/internal/primary-actions'
 
@@ -216,11 +216,11 @@ describe('AmbientShell', () => {
     expect(onPick).toHaveBeenCalledWith('settings')
     six.unmount()
 
-    // DirectionShell + BottomTabs center action: sits between the halves, fires its handler, and counts for R3 one-primary.
+    // ArchetypeShell + BottomTabs center action: sits between the halves, fires its handler, and counts for R3 one-primary.
     const onAdd = vi.fn()
     const kinetic = render(
-      <DirectionShell
-        direction="kinetic"
+      <ArchetypeShell
+        archetype="kinetic"
         brand="Journal"
         places={FOUR_PLACES}
         place="today"
@@ -228,7 +228,7 @@ describe('AmbientShell', () => {
         bottomAction={{ label: 'Add entry', onClick: onAdd }}
       >
         <Button variant="default">Conflicting primary</Button>
-      </DirectionShell>,
+      </ArchetypeShell>,
     )
     const nav = kinetic.container.querySelector<HTMLElement>('[data-slot="bottom-tabs"]')!
     expect(nav.hasAttribute('data-has-action')).toBe(true)
@@ -245,8 +245,8 @@ describe('AmbientShell', () => {
     const onSwipePlace = vi.fn()
     const onRefresh = vi.fn(() => Promise.resolve())
     const mobileParts = render(
-      <DirectionShell
-        direction="kinetic"
+      <ArchetypeShell
+        archetype="kinetic"
         brand="Journal"
         places={FOUR_PLACES}
         place="today"
@@ -256,7 +256,7 @@ describe('AmbientShell', () => {
         <ScrollArea aria-label="Feed" onRefresh={onRefresh}>
           <div style={{ height: 1200 }}>Feed body</div>
         </ScrollArea>
-      </DirectionShell>,
+      </ArchetypeShell>,
     )
     // 1) PageHead collapse & stickyBar appear when content scrolls past threshold, and tap scrolls back to top.
     const head = mobileParts.container.querySelector<HTMLElement>('[data-head="page"]')!
@@ -282,8 +282,8 @@ describe('AmbientShell', () => {
     fireEvent.touchEnd(scroller)
     await waitFor(() => expect(onRefresh).toHaveBeenCalledTimes(1))
 
-    // 3) DirectionShell BottomTabs swipe moves to the next place on horizontal swipe.
-    const swipeArea = mobileParts.container.querySelector<HTMLElement>('[data-slot="direction-shell-swipe"]')!
+    // 3) ArchetypeShell BottomTabs swipe moves to the next place on horizontal swipe.
+    const swipeArea = mobileParts.container.querySelector<HTMLElement>('[data-slot="archetype-shell-swipe"]')!
     fireEvent.touchStart(swipeArea, { touches: [{ clientX: 300, clientY: 200 }] })
     fireEvent.touchMove(swipeArea, { touches: [{ clientX: 140, clientY: 202 }] })
     fireEvent.touchEnd(swipeArea)

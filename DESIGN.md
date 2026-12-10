@@ -12,7 +12,7 @@ x-zsd:
       - src/styles/theme.css
       - src/theme-engine.ts
       - src/theme-catalog.ts
-      - src/directions.ts
+      - src/archetypes.ts
       - src/ambients.ts
       - src/styles/fonts.css
       - src/internal/motion-registry.ts
@@ -88,7 +88,7 @@ x-zsd:
     style-sources:
       - src/theme-engine.ts
       - src/theme-catalog.ts
-      - src/directions.ts
+      - src/archetypes.ts
       - src/ambients.ts
       - src/styles/theme.css
     font-assets:
@@ -495,9 +495,9 @@ Sigrid is component-first: `ground` holds tokens (primitives in token-first syst
 
 Read `agents/catalog.json` and `docs/tokens.css` before a UI change; `npm run showcase` shows every state.
 
-### Style directions
+### Archetypes
 
-Closed directions (`applyDirection`, `src/directions.ts`) keep every principle and pick its expression:
+Closed archetypes (`applyArchetype`, `src/archetypes.ts`) keep every principle and pick its expression:
 
 | Rule | Principle | Base | `dreamdiver` | `neotokyo` | `kinetic` | `clean` |
 |---|---|---|---|---|---|---|
@@ -535,7 +535,7 @@ Closed directions (`applyDirection`, `src/directions.ts`) keep every principle a
 - `body-sm`, `reading`: Metadata (`body-sm`) and long prose (`Column width="prose"`).
 - `label-md`, `label-sm`, `code-sm`: Labels, badges, key hints and inline code (`font-mono`).
 
-12 OFL faces via `applyFont`, `applyHeadingFont`, `applyNumericFont` and `applyDirection`. Weights: 400 body, 500 labels, 600 titles, 700 bold tabs / `kinetic`; tabular counts.
+12 OFL faces via `applyFont`, `applyHeadingFont`, `applyNumericFont` and `applyArchetype`. Weights: 400 body, 500 labels, 600 titles, 700 bold tabs / `kinetic`; tabular counts.
 
 ## Layout
 

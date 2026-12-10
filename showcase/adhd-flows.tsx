@@ -2221,7 +2221,7 @@ export default function AdhdFlowsView({
       onSelect={pickFlow}
       takeaway={takeaway}
       footerLink={footerLink}
-      finishLabel="Explore Style Directions"
+      finishLabel="Explore Archetypes"
       onFinish={() => go('direction-neotokyo')}
       animated={animated}
     >

@@ -1,6 +1,6 @@
 // Calm, spatially stable (R14) two-tier showcase navigation, sibling switcher, and unified Ctrl+K / `/` command palette.
 import * as React from 'react'
-import { DIRECTIONS, type DirectionId } from '../src/index'
+import { ARCHETYPES, type ArchetypeId } from '../src/index'
 import { Button, Icon, Select } from '../src/primitives'
 import { NavItem, Sidebar, SidebarGroup } from '../src/layout'
 import { useCommand, useCommandPalette, type CommandDeclaration } from '../src/assemblies'
@@ -164,7 +164,7 @@ export function DemoPager({ demo }: { demo: NonNullable<ReturnType<typeof findDe
 /**
  * Spatially stable (R14) two-tier showcase navigation:
  * - Tier 1 · Base: `Base · Rules`, `Base · Parts`, `Base · Engines` (each capped at <=5 items, zero apps).
- * - Tier 2 · Directions: `Directions` (5 closed skins, each with its flagship model app).
+ * - Tier 2 · Archetypes: `Directions` (5 closed skins, each with its flagship model app).
  * - Tools: `For agents` + standalone studio links at the foot.
  */
 export function ShowcaseIndex({
@@ -253,7 +253,7 @@ export function ShowcaseIndex({
         {BASE_ENGINES_CHAPTERS.map((entry) => nav(entry))}
       </SidebarGroup>
 
-      <SidebarGroup label="Directions" icon={<Icon name="colors" />}>
+      <SidebarGroup label="Archetypes" icon={<Icon name="colors" />}>
         {DIRECTION_CHAPTERS.map((entry) => nav(entry))}
       </SidebarGroup>
 
@@ -286,13 +286,13 @@ export function ShowcaseCommands({
   onOpenEditor,
 }: {
   route: Destination
-  direction: DirectionId | null
+  direction: ArchetypeId | null
   scheme: 'light' | 'dark'
   lookOpen: boolean
   animated: boolean
   canResetLook: boolean
   onGo: (view: ViewId, id?: string) => void
-  onDirection: (direction: DirectionId | null) => void
+  onDirection: (direction: ArchetypeId | null) => void
   onScheme: (scheme: 'light' | 'dark') => void
   onToggleLook: () => void
   onToggleAnimated: () => void
@@ -332,11 +332,11 @@ export function ShowcaseCommands({
   })
   useCommand({
     id: 'showcase.direction.base',
-    label: 'Dress in Base (no direction)',
-    group: 'Direction skin',
+    label: 'Dress in Base (no archetype)',
+    group: 'Archetype',
     icon: <Icon name="layers" />,
     checked: direction === null,
-    keywords: 'base neutral default direction skin',
+    keywords: 'base neutral default archetype direction skin',
     run: () => onDirection(null),
   })
   useCommand({
@@ -394,12 +394,12 @@ export function ShowcaseCommands({
 
   return (
     <>
-      {DIRECTIONS.map((dir) => (
+      {ARCHETYPES.map((dir) => (
         <CommandBinding
           key={`skin-${dir.id}`}
           id={`showcase.direction.${dir.id}`}
           label={`Dress in ${dir.label}`}
-          group="Direction skin"
+          group="Archetype"
           icon={<Icon name="colors" />}
           checked={direction === dir.id}
           keywords={`${dir.id} ${dir.label} ${dir.description} skin dress`}

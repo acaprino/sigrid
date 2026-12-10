@@ -1,7 +1,7 @@
 // Live Dreamdiver desktop suite flagship preview ("Daodan Studio"): built exclusively from Sigrid's
-// `DirectionShell direction="dreamdiver"` and standard primitives, components, layout, reorder and assemblies.
+// `ArchetypeShell archetype="dreamdiver"` and standard primitives, components, layout, reorder and assemblies.
 import * as React from 'react'
-import { COLORS, DEFAULT_WORDS, WordsProvider, directionFrame, type DirectionId, type ThemeScheme } from '../src/index'
+import { COLORS, DEFAULT_WORDS, WordsProvider, archetypeFrame, type ArchetypeId, type ThemeScheme } from '../src/index'
 import {
   Badge,
   Button,
@@ -34,14 +34,14 @@ import {
   type ToastItem,
 } from '../src/components'
 import {
-  DirectionShell,
+  ArchetypeShell,
   DocumentTab,
   DocumentTabs,
   StatusBar,
   StatusCell,
   ToolbarButton,
   WindowControls,
-  type DirectionPlace,
+  type ArchetypePlace,
 } from '../src/layout'
 import {
   AudioPlayer,
@@ -86,7 +86,7 @@ export const SUITE_SEEDS = [
 
 export type DreamdiverPlaceId = 'triage' | 'board' | 'studio' | 'vault' | 'preferences'
 
-const PLACES: readonly DirectionPlace[] = [
+const PLACES: readonly ArchetypePlace[] = [
   { id: 'triage', label: 'Triage', icon: 'tasks' },
   { id: 'board', label: 'Board', icon: 'structure' },
   { id: 'studio', label: 'Voice', icon: 'volume' },
@@ -248,7 +248,7 @@ function marksForCapture(text: string): TextMark[] {
 export type DreamdiverDemoProps = {
   scheme: ThemeScheme
   onToggleScheme: () => void
-  direction?: DirectionId | null
+  direction?: ArchetypeId | null
   useDirectionFrame?: boolean
   desktop?: boolean
   place?: DreamdiverPlaceId
@@ -391,16 +391,16 @@ function DreamdiverDemoInner({
     [cachePurged],
   )
 
-  const placesWithCounts = React.useMemo<readonly DirectionPlace[]>(
+  const placesWithCounts = React.useMemo<readonly ArchetypePlace[]>(
     () => PLACES.map((p) => (p.id === 'triage' && tasks.length > 0 ? { ...p, count: tasks.length } : p)),
     [tasks.length],
   )
 
-  const shellTarget = useDirectionFrame && direction ? { direction } : { frame: directionFrame('dreamdiver') }
+  const shellTarget = useDirectionFrame && direction ? { archetype: direction } : { frame: archetypeFrame('dreamdiver') }
 
   return (
     <>
-      <DirectionShell
+      <ArchetypeShell
         {...shellTarget}
         desktop={desktop}
         animated={animated}
@@ -825,7 +825,7 @@ function DreamdiverDemoInner({
                   </Column>
                 </Card>
 
-                <Card title="Direction profile" description="Closed Dreamdiver suite specification">
+                <Card title="Archetype profile" description="Closed Dreamdiver suite specification">
                   <DescriptionList
                     values="end"
                     items={[
@@ -840,7 +840,7 @@ function DreamdiverDemoInner({
             </Page>
           </ScrollArea>
         )}
-      </DirectionShell>
+      </ArchetypeShell>
       <CommandPalette animated={animated} />
       <Toasts items={notices} inline onDismiss={(id) => setNotices((list) => list.filter((n) => n.id !== id))} animated={animated} />
     </>

@@ -1,7 +1,7 @@
 // Live Neo-Tokyo HUD flagship preview ("Relay HUD"): multi-agent AI engineering studio built exclusively from
-// Sigrid's `DirectionShell direction="neotokyo"` and standard primitives, components, layout, code, terminal and assemblies.
+// Sigrid's `ArchetypeShell archetype="neotokyo"` and standard primitives, components, layout, code, terminal and assemblies.
 import * as React from 'react'
-import { DEFAULT_WORDS, WordsProvider, directionFrame, type DirectionId, type ThemeScheme } from '../src/index'
+import { DEFAULT_WORDS, WordsProvider, archetypeFrame, type ArchetypeId, type ThemeScheme } from '../src/index'
 import {
   Badge,
   Button,
@@ -43,12 +43,12 @@ import {
   type TrailStep,
 } from '../src/components'
 import {
-  DirectionShell,
+  ArchetypeShell,
   StatusBar,
   StatusCell,
   ToolbarButton,
   WindowControls,
-  type DirectionPlace,
+  type ArchetypePlace,
 } from '../src/layout'
 import {
   AgentHandoff,
@@ -90,7 +90,7 @@ export const NEOTOKYO_SEEDS = [
 
 export type NeoTokyoPlaceId = 'session' | 'relay' | 'code' | 'traces' | 'gates'
 
-const PLACES: readonly DirectionPlace[] = [
+const PLACES: readonly ArchetypePlace[] = [
   { id: 'session', label: 'Session', icon: 'ai' },
   { id: 'relay', label: 'Relay', icon: 'branch' },
   { id: 'code', label: 'Code', icon: 'terminal' },
@@ -352,7 +352,7 @@ const TERM_BOOT = [
 export type NeoTokyoDemoProps = {
   scheme: ThemeScheme
   onToggleScheme: () => void
-  direction?: DirectionId | null
+  direction?: ArchetypeId | null
   desktop?: boolean
   place?: NeoTokyoPlaceId
   onPlaceChange?: (place: NeoTokyoPlaceId) => void
@@ -554,18 +554,18 @@ function NeoTokyoDemoInner({
   }, [termBuffer, termTick])
 
   const openGatesCount = (netDecision === undefined ? 1 : 0) + (fsDecision === undefined ? 1 : 0)
-  const placesWithCounts = React.useMemo<readonly DirectionPlace[]>(
+  const placesWithCounts = React.useMemo<readonly ArchetypePlace[]>(
     () => PLACES.map((p) => (p.id === 'gates' && openGatesCount > 0 ? { ...p, count: openGatesCount } : p)),
     [openGatesCount],
   )
 
   const streamText = ALL_STREAM_WORDS.slice(0, streamCount).join('')
 
-  const shellTarget = direction ? { direction } : { frame: directionFrame('neotokyo') }
+  const shellTarget = direction ? { archetype: direction } : { frame: archetypeFrame('neotokyo') }
 
   return (
     <>
-      <DirectionShell
+      <ArchetypeShell
         {...shellTarget}
         desktop={desktop}
         animated={animated}
@@ -1052,7 +1052,7 @@ function NeoTokyoDemoInner({
             </Page>
           </ScrollArea>
         )}
-      </DirectionShell>
+      </ArchetypeShell>
       <CommandPalette animated={animated} />
       <Toasts items={notices} inline onDismiss={(id) => setNotices((list) => list.filter((n) => n.id !== id))} animated={animated} />
     </>

@@ -7,22 +7,22 @@ import {
   DEFAULT_MOTION_FEEL,
   DEFAULT_MOTION_SETTINGS,
   DEFAULT_SHAPE,
-  DIRECTIONS,
+  ARCHETYPES,
   DREAMDIVER_ICONS,
   IconProvider,
   InteractionSound,
   applyDensity,
-  applyDirection,
+  applyArchetype,
   applyFont,
   applyTheme,
   colorTheme,
-  directionById,
-  isDirectionId,
+  archetypeById,
+  isArchetypeId,
   presetTone,
   themeVariables,
   type ColorHarmony,
   type DensityId,
-  type DirectionId,
+  type ArchetypeId,
   type MotionEase,
   type MotionSettings,
   type SidebarKind,
@@ -219,10 +219,10 @@ const DIRECTION_BAR_OPTIONS: readonly DirectionBarOption[] = [
   {
     value: 'base',
     label: 'Base',
-    description: 'Invariant neutral baseline (no direction)',
+    description: 'Invariant neutral baseline (no archetype)',
     swatch: DEFAULT_SHOWCASE_SEED,
   },
-  ...DIRECTIONS.map((d) => ({
+  ...ARCHETYPES.map((d) => ({
     value: d.id,
     label: d.label,
     description: d.description,
@@ -333,7 +333,7 @@ export function ShowcaseShell({
   onLanguage: (language: SigridLanguage) => void
 }) {
   const palette = useCommandPalette()
-  const [direction, setDirection] = React.useState<DirectionId | null>(INITIAL_LOOK.direction)
+  const [direction, setDirection] = React.useState<ArchetypeId | null>(INITIAL_LOOK.direction)
   const [theme, setTheme] = React.useState<ThemeId>(INITIAL_LOOK.theme)
   const [color, setColor] = React.useState(INITIAL_LOOK.color)
   const [harmony, setHarmony] = React.useState<ColorHarmony>(INITIAL_LOOK.harmony)
@@ -362,8 +362,8 @@ export function ShowcaseShell({
 
   const { view, id, revision, go: visit } = useShowcaseNav(initialParams)
   const activeDirectionChapter = findDirectionChapter(view)
-  const rootDirection: DirectionId | null = activeDirectionChapter ? null : direction
-  const rootSoundPack = rootDirection ? directionById(rootDirection).soundPack : null
+  const rootDirection: ArchetypeId | null = activeDirectionChapter ? null : direction
+  const rootSoundPack = rootDirection ? archetypeById(rootDirection).soundPack : null
   const ambientSoundSamples = useLocalAmbientSoundSamples(rootSoundPack)
   const yours = theme === YOURS
 
@@ -447,15 +447,15 @@ export function ShowcaseShell({
 
   React.useLayoutEffect(() => {
     if (rootDirection) {
-      applyDirection(document.documentElement, rootDirection, {
+      applyArchetype(document.documentElement, rootDirection, {
         scheme,
         color: yours ? color : undefined,
         spot: yours ? spot : undefined,
       })
       return
     }
-    if (document.documentElement.hasAttribute('data-direction')) {
-      applyDirection(document.documentElement, null)
+    if (document.documentElement.hasAttribute('data-archetype')) {
+      applyArchetype(document.documentElement, null)
     }
     const asked = {
       shape,
@@ -529,7 +529,7 @@ export function ShowcaseShell({
       : activeFlow
         ? [chapter.label, activeFlow.shortLabel]
         : activeDirectionChapter
-          ? ['Directions', activeDirectionChapter.label]
+          ? ['Archetypes', activeDirectionChapter.label]
           : undefined
 
   const activeColor = React.useMemo(
@@ -541,7 +541,7 @@ export function ShowcaseShell({
     [yours, color, theme, activeColor],
   )
   const configSnippet = React.useMemo(
-    () => lookConfigSnippet({ direction, theme, color: direction ? directionById(direction).color : activeSeedColor, harmony, spot, sidebar, ground, tone, shape, density, glass }),
+    () => lookConfigSnippet({ direction, theme, color: direction ? archetypeById(direction).color : activeSeedColor, harmony, spot, sidebar, ground, tone, shape, density, glass }),
     [direction, theme, activeSeedColor, harmony, spot, sidebar, ground, tone, shape, density, glass],
   )
 
@@ -816,7 +816,7 @@ export function ShowcaseShell({
         break
       default:
         content = activeDirectionChapter ? (
-          <React.Suspense fallback={<Column pad="xl"><Text role="status">Loading direction…</Text></Column>}>
+          <React.Suspense fallback={<Column pad="xl"><Text role="status">Loading archetype…</Text></Column>}>
             <DirectionPage
               direction={activeDirectionChapter.direction}
               scheme={scheme}
@@ -833,7 +833,7 @@ export function ShowcaseShell({
 
   const directionBarValue = activeDirectionChapter ? activeDirectionChapter.direction : (direction ?? 'base')
   const handleDirectionBarChange = (raw: string) => {
-    const next: DirectionId | null = isDirectionId(raw) ? raw : null
+    const next: ArchetypeId | null = isArchetypeId(raw) ? raw : null
     if (activeDirectionChapter) {
       if (next) {
         go(directionViewOf(next))
@@ -846,7 +846,7 @@ export function ShowcaseShell({
     setDirection(next)
   }
 
-  const activeIconPack = rootDirection ? (AMBIENT_PACKS[directionById(rootDirection).iconPack] ?? DREAMDIVER_ICONS) : DREAMDIVER_ICONS
+  const activeIconPack = rootDirection ? (AMBIENT_PACKS[archetypeById(rootDirection).iconPack] ?? DREAMDIVER_ICONS) : DREAMDIVER_ICONS
 
   return (
     <IconProvider pack={activeIconPack}>
@@ -889,7 +889,7 @@ export function ShowcaseShell({
                 <Select
                   size="sm"
                   variant="quiet"
-                  aria-label="Style direction"
+                  aria-label="Archetype"
                   options={DIRECTION_BAR_OPTIONS}
                   value={directionBarValue}
                   animated={animated}

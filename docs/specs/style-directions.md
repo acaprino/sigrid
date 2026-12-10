@@ -63,7 +63,7 @@ Le direzioni sono tre, per ora: `neotokyo`, `kinetic`, `clean`. Un'app che non n
 - **O1. Un solo albero di componenti.** Nessun componente è duplicato o riscritto per una direzione. Stessi nomi,
   stesse proprietà, stesso comportamento.
 - **O2. Nessuna regressione.** Un'app che non nomina una direzione disegna esattamente come prima. Nessuna regola del
-  foglio di stile si applica senza `data-direction`.
+  foglio di stile si applica senza `data-archetype`.
 - **O3. Una direzione è completa.** Possiede tutto ciò che fa l'identità visiva e sensoriale: sistema colore, fisica,
   misure, spazio, tipografia, icone, suoni, movimento, telaio, navigazione preferita, schermate modello.
 - **O4. Un'app scrive due cose.** La direzione e il seme.
@@ -130,11 +130,11 @@ export const LOOK = { direction: 'kinetic', color: '#d14500' } as const
 
 ### 7.1 Il tipo [fatto]
 
-`src/directions.ts`:
+`src/archetypes.ts`:
 
 | Campo | Tipo | Che cos'è |
 |---|---|---|
-| `id` | `DirectionId` | `'neotokyo' \| 'kinetic' \| 'clean'` |
+| `id` | `ArchetypeId` | `'neotokyo' \| 'kinetic' \| 'clean'` |
 | `label` | `string` | Il nome mostrato |
 | `description` | `string` | A che cosa serve, in una riga |
 | `color` | `#rrggbb` | Il seme consigliato quando l'app non dà il suo |
@@ -153,17 +153,17 @@ export const LOOK = { direction: 'kinetic', color: '#d14500' } as const
 
 | Funzione | Che cosa fa |
 |---|---|
-| `DIRECTIONS`, `DIRECTION_IDS` | L'elenco |
-| `isDirectionId(value)` | Riconosce un id |
-| `directionById(id)` | La definizione |
-| `directionTone(id)` | Il tono pronto per `applyTheme` e `applyKeptScheme` |
-| `directionTheme({ direction, color?, spot?, id?, label? })` | Il `ThemeDef` sicuro per il contrasto, costruito attorno al seme |
-| `applyDirection(el, direction \| null, { scheme?, color?, spot? })` | Scrive `data-direction`, i caratteri, la densità; sulla radice del documento anche il passo del movimento; con `scheme` anche il tema. `null` toglie tutto |
-| `DIRECTION_ATTRIBUTE` | `'data-direction'` |
+| `ARCHETYPES`, `ARCHETYPE_IDS` | L'elenco |
+| `isArchetypeId(value)` | Riconosce un id |
+| `archetypeById(id)` | La definizione |
+| `archetypeTone(id)` | Il tono pronto per `applyTheme` e `applyKeptScheme` |
+| `archetypeTheme({ direction, color?, spot?, id?, label? })` | Il `ThemeDef` sicuro per il contrasto, costruito attorno al seme |
+| `applyArchetype(el, direction \| null, { scheme?, color?, spot? })` | Scrive `data-archetype`, i caratteri, la densità; sulla radice del documento anche il passo del movimento; con `scheme` anche il tema. `null` toglie tutto |
+| `ARCHETYPE_ATTRIBUTE` | `'data-archetype'` |
 
-`applyDirection` non accende il movimento né il suono, non sceglie le icone e non disegna il telaio: quelli restano
+`applyArchetype` non accende il movimento né il suono, non sceglie le icone e non disegna il telaio: quelli restano
 `MotionProvider`, `InteractionSound`, `IconProvider` e `AmbientShell` alla radice, alimentati da
-`directionById(id)`.
+`archetypeById(id)`.
 
 ### 7.3 Il telaio [fatto]
 
@@ -184,7 +184,7 @@ cinque luoghi), altrimenti il cassetto.
 ### 7.4 I token di fisica [fatto]
 
 `src/styles/theme.css`, dentro `@layer theme`. Ogni direzione li riscrive sotto
-`[data-direction="<id>"]` e sotto ogni ambito di schema annidato.
+`[data-archetype="<id>"]` e sotto ogni ambito di schema annidato.
 
 | Token | Che cosa disegna |
 |---|---|
@@ -432,7 +432,7 @@ Per ogni riga il lavoro è lo stesso:
 
 1. Aggiungere il token o l'attributo con il valore di oggi come default.
 2. Farlo leggere al componente.
-3. Riscriverlo sotto `[data-direction="kinetic"]`.
+3. Riscriverlo sotto `[data-archetype="kinetic"]`.
 4. Dare un nome al movimento nel registro, se la parte si muove.
 5. Rifare il confronto della sezione 9.
 
@@ -452,7 +452,7 @@ che è della direzione.
 
 Conseguenza per i controlli:
 
-- `sigrid-look` legge `data-direction` della radice e ne applica le attese: le misure e i pesi ammessi per
+- `sigrid-look` legge `data-archetype` della radice e ne applica le attese: le misure e i pesi ammessi per
   `type-size` e `type-weight`, i raggi per `radius`. La regola `radius` legge già i raggi dall'elemento misurato
   **[fatto]** e il risultato riporta la direzione **[fatto]**; le altre attese sono **[da fare]**.
 - `one-primary` conta l'azione centrale di `BottomTabs` come l'azione piena della schermata. **[da fare]**
@@ -528,10 +528,10 @@ Limite: al più 100 casi tra Vitest e Playwright; i casi nuovi si aggiungono a q
 Per un'app che adotta una direzione:
 
 1. `src/look.ts` tiene `direction` e `color`.
-2. Nel file d'ingresso: `applyDirection(document.documentElement, direction)` e `applyKeptScheme` con
-   `directionTheme` e `directionTone`.
+2. Nel file d'ingresso: `applyArchetype(document.documentElement, direction)` e `applyKeptScheme` con
+   `archetypeTheme` e `archetypeTone`.
 3. Alla radice: `IconProvider`, `InteractionSound`, `MotionProvider` e `AmbientShell` alimentati da
-   `directionById(direction)`.
+   `archetypeById(direction)`.
 4. Via ogni chiamata a `applyFont`, `applyDensity`, `colorTheme`, `ambientTheme` e ogni raggio o forma dichiarati.
 5. `sigrid-audit` con l'indirizzo dell'app.
 
@@ -588,10 +588,10 @@ catalogo. `sigrid-look` gli dice se ha scritto una misura che la direzione non a
 
 | File | Che cosa contiene |
 |---|---|
-| `src/directions.ts` | Il contratto, le tre direzioni, `directionTheme`, `applyDirection` |
+| `src/archetypes.ts` | Il contratto, le tre direzioni, `archetypeTheme`, `applyArchetype` |
 | `src/styles/theme.css` | I token di card e pagina e la fisica di ogni direzione |
 | `src/primitives/card.tsx`, `src/primitives/layout.tsx` | `Card` e `Page` leggono i token |
-| `src/themes.ts` | `data-direction` tra gli attributi di un tema |
+| `src/themes.ts` | `data-archetype` tra gli attributi di un tema |
 | `bin/page-audit.mjs` | `radius` legge i raggi dell'elemento; il risultato porta la direzione |
 | `showcase/hosts.tsx`, `showcase/examples.tsx` | La galleria |
 | `test/directions.test.ts`, `test/contrast.test.ts` | Le prove |

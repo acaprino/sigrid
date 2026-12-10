@@ -76,7 +76,7 @@ export type ItemListProps = {
   divided?: boolean | undefined
   /**
    * How the current row (`ItemRow current`) is marked: `fill` (selection tint + start accent bar, base default) or
-   * `ink` (title in accent ink with no background wash, automatic under `kinetic`). Omit to follow the active direction.
+   * `ink` (title in accent ink with no background wash, automatic under `kinetic`). Omit to follow the active archetype.
    */
   currentMark?: "fill" | "ink" | undefined
   className?: string | undefined

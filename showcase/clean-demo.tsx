@@ -1,8 +1,8 @@
 // Live Clean (Office / Professional / Modern) direction preview: reproduces the three model office workflows from
 // docs/specs/style-directions.md §8.3 & §12 (3-column Mail after Qamille, Tasks/Records with Inspector after Ethel,
-// and airy hairline Settings/Admin) using only Sigrid's `DirectionShell direction="clean"` and standard components.
+// and airy hairline Settings/Admin) using only Sigrid's `ArchetypeShell archetype="clean"` and standard components.
 import * as React from 'react'
-import { COLORS, ITALIAN_WORDS, WordsProvider, directionFrame, type DirectionId, type ThemeScheme } from '../src/index'
+import { COLORS, ITALIAN_WORDS, WordsProvider, archetypeFrame, type ArchetypeId, type ThemeScheme } from '../src/index'
 import {
   Avatar,
   Badge,
@@ -39,14 +39,14 @@ import { FormField, ItemList, ItemRow, SearchField, SettingRow, Sparkline, Toast
 import { BarChart } from '../src/chart'
 import {
   ContentSplit,
-  DirectionShell,
+  ArchetypeShell,
   Inspector,
   NavItem,
   Panel,
   SidebarAccount,
   SidebarGroup,
   ToolbarButton,
-  type DirectionPlace,
+  type ArchetypePlace,
   type MenubarMenu,
 } from '../src/layout'
 import {
@@ -316,7 +316,7 @@ const INITIAL_AGENDA: readonly ScheduleEvent[] = [
 export type CleanDemoProps = {
   scheme: ThemeScheme
   onToggleScheme: () => void
-  direction?: DirectionId | null
+  direction?: ArchetypeId | null
   useDirectionFrame?: boolean
   desktop?: boolean
   initialPlace?: PlaceId
@@ -370,7 +370,7 @@ function CleanDemoInner({ scheme, onToggleScheme, direction = 'clean', useDirect
   const unreadCount = messages.filter((m) => m.unread).length
   const openTaskCount = tasks.filter((t) => !t.done).length
 
-  const places: readonly DirectionPlace[] = [
+  const places: readonly ArchetypePlace[] = [
     { id: 'overview', label: 'Panoramica', icon: 'stats' },
     { id: 'records', label: 'Oggi', icon: 'check', count: openTaskCount, countLabel: 'aperte' },
     { id: 'mail', label: 'Posta', icon: 'mail', count: unreadCount, countLabel: 'non letti' },
@@ -440,8 +440,8 @@ function CleanDemoInner({ scheme, onToggleScheme, direction = 'clean', useDirect
   }
 
   const shellTarget = useDirectionFrame && direction
-    ? { direction }
-    : { frame: directionFrame('clean') }
+    ? { archetype: direction }
+    : { frame: archetypeFrame('clean') }
 
   const menuOf = (id: string, label: string, entries: readonly (readonly [string, () => void])[]): MenubarMenu => ({
     id,
@@ -457,7 +457,7 @@ function CleanDemoInner({ scheme, onToggleScheme, direction = 'clean', useDirect
 
   return (
     <>
-      <DirectionShell
+      <ArchetypeShell
         {...shellTarget}
         desktop={desktop}
         animated={animated}
@@ -1035,7 +1035,7 @@ function CleanDemoInner({ scheme, onToggleScheme, direction = 'clean', useDirect
             </Column>
           </Page>
         )}
-      </DirectionShell>
+      </ArchetypeShell>
       <AttachmentViewer
         open={viewerOpen}
         onOpenChange={setViewerOpen}

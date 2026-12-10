@@ -2,10 +2,10 @@
 // Five places, each one of the toolkit's dynamic assemblies: a dock of panels (quotes, chart, book, blotter), a bento
 // grid the person rearranges, a graph of the strategy as it runs, a wiki page of the playbook and a rich text journal.
 import * as React from 'react'
-import { DEFAULT_WORDS, WordsProvider, directionFrame, type DirectionId, type FrameDef, type ThemeScheme } from '../src/index'
+import { DEFAULT_WORDS, WordsProvider, archetypeFrame, type ArchetypeId, type FrameDef, type ThemeScheme } from '../src/index'
 import { Badge, Button, Cluster, Column, Sheet, SheetBody, SheetContent, SheetDescription, SheetHeader, SheetTitle, ToggleGroup, ToggleGroupItem, DropdownMenuCheckboxItem, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, Icon, Spacer, Text, type BadgeTone, type IconName } from '../src/primitives'
 import { ArticleHeader, ChipStrip, DescriptionList, Infobox, ItemGroup, ItemList, ItemRow, Metric, OnThisPage, Prose, Sparkline, Toasts, type ToastItem } from '../src/components'
-import { DirectionShell, ReadingLayout, StatusBar, StatusCell, ToolbarButton, ToolbarSeparator, type DirectionPlace, type MenubarMenu } from '../src/layout'
+import { ArchetypeShell, ReadingLayout, StatusBar, StatusCell, ToolbarButton, ToolbarSeparator, type ArchetypePlace, type MenubarMenu } from '../src/layout'
 import { CommandPalette, CommandsProvider, KeyHints, formatKeys, useCommand, useCommandPalette } from '../src/assemblies'
 import { Dock, type DockTabParams, type DockviewApi, type IDockviewPanelProps } from '../src/dock'
 import { DataTable, type DataColumn } from '../src/table'
@@ -458,7 +458,7 @@ function Journal() {
   )
 }
 
-const PLACES: readonly (DirectionPlace & { id: DeskPlaceId; icon: IconName; keys: string })[] = [
+const PLACES: readonly (ArchetypePlace & { id: DeskPlaceId; icon: IconName; keys: string })[] = [
   { id: 'terminal', label: 'Terminal', icon: 'candlestick', keys: 'F1' },
   { id: 'board', label: 'Board', icon: 'stats', keys: 'F2' },
   { id: 'strategy', label: 'Strategy', icon: 'graph', keys: 'F3' },
@@ -468,7 +468,7 @@ const PLACES: readonly (DirectionPlace & { id: DeskPlaceId; icon: IconName; keys
 
 const TAPE = QUOTES.slice(0, 8)
 
-function Workstation({ scheme, onToggleScheme, place, onPlaceChange, direction, frame, expandedToolbar = false, onExpandedToolbarChange }: { scheme: ThemeScheme; onToggleScheme: () => void; place: DeskPlaceId; onPlaceChange: (place: DeskPlaceId) => void; direction: DirectionId | null; frame?: Partial<FrameDef> | undefined; expandedToolbar?: boolean; onExpandedToolbarChange?: (expanded: boolean) => void }) {
+function Workstation({ scheme, onToggleScheme, place, onPlaceChange, direction, frame, expandedToolbar = false, onExpandedToolbarChange }: { scheme: ThemeScheme; onToggleScheme: () => void; place: DeskPlaceId; onPlaceChange: (place: DeskPlaceId) => void; direction: ArchetypeId | null; frame?: Partial<FrameDef> | undefined; expandedToolbar?: boolean; onExpandedToolbarChange?: (expanded: boolean) => void }) {
   const palette = useCommandPalette()
   const [muted, setMuted] = React.useState(false)
   const [notices, setNotices] = React.useState<ToastItem[]>([])
@@ -589,11 +589,11 @@ function Workstation({ scheme, onToggleScheme, place, onPlaceChange, direction, 
       ? { ...frame, nav: expandedToolbar ? 'keys' : 'tabs' }
       : frame
   const shellTarget = direction
-    ? { direction, frame: effectiveFrame }
-    : { frame: { ...directionFrame('dreamdiver'), ...effectiveFrame } }
+    ? { archetype: direction, frame: effectiveFrame }
+    : { frame: { ...archetypeFrame('dreamdiver'), ...effectiveFrame } }
 
   return (
-    <DirectionShell
+    <ArchetypeShell
       {...shellTarget}
       brand={{ name: 'Margin', mark: <Icon name="candlestick" /> }}
       places={PLACES}
@@ -695,7 +695,7 @@ function Workstation({ scheme, onToggleScheme, place, onPlaceChange, direction, 
       ) : (
         <Journal />
       )}
-    </DirectionShell>
+    </ArchetypeShell>
   )
 }
 
@@ -713,7 +713,7 @@ const CLASSES = [
   { id: 'commodity', label: 'Commodities', has: (q: Quote) => q.symbol === 'XAUUSD' || q.symbol === 'USOIL' },
 ] as const
 
-const PHONE_PLACES: readonly DirectionPlace[] = [
+const PHONE_PLACES: readonly ArchetypePlace[] = [
   { id: 'markets', label: 'Markets', icon: 'trend' },
   { id: 'symbol', label: 'Chart', icon: 'candlestick' },
   { id: 'portfolio', label: 'Portfolio', icon: 'wallet' },
@@ -755,7 +755,7 @@ function Phone({
   deskPlace,
   onDeskPlaceChange,
 }: {
-  direction: DirectionId | null
+  direction: ArchetypeId | null
   frame?: Partial<FrameDef> | undefined
   deskPlace?: DeskPlaceId | undefined
   onDeskPlaceChange?: ((place: DeskPlaceId) => void) | undefined
@@ -782,8 +782,8 @@ function Phone({
   }, [deskPlace])
 
   const shellTarget = direction
-    ? { direction, frame }
-    : { frame: { ...directionFrame('dreamdiver'), ...frame } }
+    ? { archetype: direction, frame }
+    : { frame: { ...archetypeFrame('dreamdiver'), ...frame } }
   const [ticket, setTicket] = React.useState(false)
   const [side, setSide] = React.useState('buy')
   const [notices, setNotices] = React.useState<ToastItem[]>([])
@@ -793,7 +793,7 @@ function Phone({
   const page = more ? MORE.find((m) => m.id === more)! : null
 
   return (
-    <DirectionShell
+    <ArchetypeShell
       {...shellTarget}
       brand="Margin"
       places={PHONE_PLACES}
@@ -953,7 +953,7 @@ function Phone({
           ))}
         </ItemList>
       )}
-    </DirectionShell>
+    </ArchetypeShell>
   )
 }
 
@@ -973,14 +973,14 @@ export function DeskDemo({
   onToggleScheme: () => void
   place?: DeskPlaceId
   onPlaceChange?: (place: DeskPlaceId) => void
-  direction?: DirectionId | null
+  direction?: ArchetypeId | null
   frame?: Partial<FrameDef>
   phone?: boolean
   expandedToolbar?: boolean
   onExpandedToolbarChange?: (expanded: boolean) => void
   keysIn?: string
 }) {
-  const resolvedDirection: DirectionId | null = direction === undefined ? 'desk' : direction
+  const resolvedDirection: ArchetypeId | null = direction === undefined ? 'desk' : direction
   const [own, setOwn] = React.useState<DeskPlaceId>('terminal')
   const [ownExpanded, setOwnExpanded] = React.useState(false)
   const isExpanded = expandedToolbar ?? ownExpanded

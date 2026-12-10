@@ -185,8 +185,8 @@ Passing `null` to `applyHeadingFont` or `applyNumericFont` restores the inherite
 
 ## Ambients
 
-> Retired in favour of [Style directions](#style-directions) (owner, 2026-12-10). The functions below are deprecated and
-> stay for one version so an app that used them keeps working: a new app takes a direction and, for how loud it is, a
+> Retired in favour of [Archetypes](#archetypes) (owner, 2026-12-10). The functions below are deprecated and
+> stay for one version so an app that used them keeps working: a new app takes an archetype and, for how loud it is, a
 > [profile](#profiles). The seven ids live on as the names of the sound packs.
 
 `AMBIENTS` exports seven artistic GUI directions matched to an app's purpose, target audience and market. Each pairs
@@ -209,14 +209,14 @@ pass `ambient="kinetic"` to `<AmbientShell>` (`@acaprino/sigrid/layout`), and ca
 for typography and density (or pass `{ scheme }` to apply theme tokens in the same call). Preview all seven styles live
 in **Layouts → AmbientShell** (`?view=layouts#ambient-shell`) and on any of the 15 apps in **App prototypes** (`?view=prototypes&ambient=kinetic`).
 
-## Style directions
+## Archetypes
 
-A direction is a pure declarative preset built exclusively from Sigrid's base engine: a curated bundle of look-and-feel
+An archetype is a pure declarative preset built exclusively from Sigrid's base engine: a curated bundle of look-and-feel
 dials (`ThemeDef`: `elevation`, `room`, `typeScale`, `chrome`, `charts`, corners, surfaces, density, fonts, icons,
-sounds, motion), preferred navigation patterns (`FrameDef`), curated theme presets (`directionThemes`) and flagship
-reference prototypes. Zero CSS rules or core components branch on a direction's name — any app can construct the exact
+sounds, motion), preferred navigation patterns (`FrameDef`), curated theme presets (`archetypeThemes`) and flagship
+reference prototypes. Zero CSS rules or core components branch on an archetype's name — any app can construct the exact
 same look and feel natively with `colorTheme`, `applyTheme`, `applyDensity`, `applyFont`, `applyMotionFeel` and
-`AppShell`. The components, their props and the contrast floors are the same in every direction.
+`AppShell`. The components, their props and the contrast floors are the same in every archetype.
 
 | Direction | For | Surfaces | Edges | Controls and corners | Card | Font, icons, sounds |
 |---|---|---|---|---|---|---|
@@ -226,50 +226,50 @@ same look and feel natively with `colorTheme`, `applyTheme`, `applyDensity`, `ap
 | `kinetic` (Kinetic) | Calm consumer apps on a phone | A cool near-white under white cards; charcoal under lighter cards | Flat controls, a hairline around an outline button; a card has a hairline at its top and one soft drop | 44px, 12px buttons, pill chips, 20px cards, a graphite selection | 16px inside, 17px title | Figtree, `PHOSPHOR_ICONS`, `kinetic` |
 | `clean` (Ashfall) | Modern office workspace with a low menu bar over its sidebar (mail, records, admin) | Pure white canvas / whisper gray sidebar; crisp charcoal in dark | Flat controls; quiet 1px hairlines, zero shadows on cards | 36px (or 32px compact), 3/4/6px | 16px inside, 16px title | Inter, `LUCIDE_ICONS`, `focus` |
 
-A direction's frame (`FrameDef`, read by `DirectionShell`) also chooses the window around the app: `top` (`'bar'`, `'unified'`, `'none'`, or `'menu'` for the app's `menus` flush in the bar), `nav` (`'sidebar'`, `'rail'`, `'tabs'`, `'drawer'`, or `'keys'` for a row of labelled keys), `bar` (the title bar `'low'`, `'regular'` or `'tall'`), `window` (corners `'square'`, `'soft'` 8px or `'round'` 14px, for a host that clips the page to the window) and `foot` (`'none'`, `'status'` for the app's `footer`, `'keys'` for its `footerKeys`, or `'both'`). An app overrides any of them with `frame`.
+An archetype's frame (`FrameDef`, read by `ArchetypeShell`) also chooses the window around the app: `top` (`'bar'`, `'unified'`, `'none'`, or `'menu'` for the app's `menus` flush in the bar), `nav` (`'sidebar'`, `'rail'`, `'tabs'`, `'drawer'`, or `'keys'` for a row of labelled keys), `bar` (the title bar `'low'`, `'regular'` or `'tall'`), `window` (corners `'square'`, `'soft'` 8px or `'round'` 14px, for a host that clips the page to the window) and `foot` (`'none'`, `'status'` for the app's `footer`, `'keys'` for its `footerKeys`, or `'both'`). An app overrides any of them with `frame`.
 
-The frame of `desk` (`Margin`) puts menus and workspace tabs on one low bar (`shell: 'sheet'`, `top: 'menu'`, `nav: 'tabs'`, `bar: 'low'`, `window: 'soft'`, `foot: 'both'`; F10 or Alt takes the focus to the menus) with no sidebar so the whole width is the docked workspace's. `status` is the live strip under the bar and `footer` + `footerKeys` share the foot of the window. On a narrow frame the places are the `BottomTabs`, as in every direction.
+The frame of `desk` (`Margin`) puts menus and workspace tabs on one low bar (`shell: 'sheet'`, `top: 'menu'`, `nav: 'tabs'`, `bar: 'low'`, `window: 'soft'`, `foot: 'both'`; F10 or Alt takes the focus to the menus) with no sidebar so the whole width is the docked workspace's. `status` is the live strip under the bar and `footer` + `footerKeys` share the foot of the window. On a narrow frame the places are the `BottomTabs`, as in every archetype.
 
-An app chooses the direction and its own colour, and nothing else of the look:
+An app chooses the archetype and its own colour, and nothing else of the look:
 
 ```ts
-import { applyDirection, directionById, directionTheme, directionTone } from '@acaprino/sigrid'
+import { applyArchetype, archetypeById, archetypeTheme, archetypeTone } from '@acaprino/sigrid'
 import { applyKeptScheme } from '@acaprino/sigrid/assemblies'
 
-const DIRECTION = 'clean'
+const ARCHETYPE = 'clean'
 // design-check-ignore-next-line color-value: the app's own colour, the one value the theme engine starts from
-const theme = directionTheme({ direction: DIRECTION, id: 'my-app', label: 'My app', color: '#00857a' })
-applyKeptScheme({ theme, tone: directionTone(DIRECTION), storageKey: 'my-app.scheme' })
-applyDirection(document.documentElement, DIRECTION)
+const theme = archetypeTheme({ archetype: ARCHETYPE, id: 'my-app', label: 'My app', color: '#00857a' })
+applyKeptScheme({ theme, tone: archetypeTone(ARCHETYPE), storageKey: 'my-app.scheme' })
+applyArchetype(document.documentElement, ARCHETYPE)
 ```
 
-`applyDirection` applies the direction's base-engine dials (`data-elevation`, `data-room`, `data-type-scale`,
+`applyArchetype` applies the archetype's base-engine dials (`data-elevation`, `data-room`, `data-type-scale`,
 `data-chrome`, `data-charts`, or via `applyTheme` when `scheme` is given), fonts, density and, on the document's root,
-motion feel, plus `data-direction` as pure metadata. Every rule in `theme.css` reads only those generic base attributes,
-so a direction changes at once on a running page with no stylesheet to load and zero direction-specific CSS. The rest
-is data on `directionById(DIRECTION)` for the parts an app mounts once at its root: `look` (forwarded to `colorTheme`),
-`themes` (curated theme presets via `directionThemes`), `iconPack` for `IconProvider`, `soundPack` for
+motion feel, plus `data-archetype` as pure metadata. Every rule in `theme.css` reads only those generic base attributes,
+so an archetype changes at once on a running page with no stylesheet to load and zero archetype-specific CSS. The rest
+is data on `archetypeById(DIRECTION)` for the parts an app mounts once at its root: `look` (forwarded to `colorTheme`),
+`themes` (curated theme presets via `archetypeThemes`), `iconPack` for `IconProvider`, `soundPack` for
 `InteractionSound` and `SoundSettings`, `motion` for `MotionProvider`, and `frame` (`FrameDef`, including
-`secondaryDock`, `tabSeparator`, `tabIcons`) for `<DirectionShell>` / `<AmbientShell>`.
+`secondaryDock`, `tabSeparator`, `tabIcons`) for `<ArchetypeShell>` / `<AmbientShell>`.
 
 ### Profiles
 
-A profile is a named position of the dials a direction leaves open: the tone of the colours, how much moves and how
+A profile is a named position of the dials an archetype leaves open: the tone of the colours, how much moves and how
 loud the sounds are. `PROFILES` has three: `calm` (soft colours, the `quiet` motion preset, half the default volume),
 `balanced` (the theme's own colours, the `calm` motion preset, the default volume) and `vivid` (vivid colours, the
-`premium` motion preset, a fuller volume). «Calm» is one of them: a setting, not a look, so it goes with any direction.
-A direction starts from the profile whose tone is its own (`directionProfile(id)`). An app that wants another gives
-`profileTone(profile)` as `tone` to `applyKeptScheme` (or `profile` to `applyDirection` when it passes `scheme`),
+`premium` motion preset, a fuller volume). «Calm» is one of them: a setting, not a look, so it goes with any archetype.
+An archetype starts from the profile whose tone is its own (`archetypeProfile(id)`). An app that wants another gives
+`profileTone(profile)` as `tone` to `applyKeptScheme` (or `profile` to `applyArchetype` when it passes `scheme`),
 `profileMotion(profile)` as the settings a person starts from, and `profileById(profile).soundVolume` as the first
 volume. Motion and sound stay off until the app or the person turns them on, and the person's own choice always wins.
 
-With no direction the toolkit draws as it always has (the suite's desktop apps): an app that never calls
-`applyDirection` is unchanged. A direction may also be put on a part of the page (a preview), with a scheme:
-`applyDirection(el, 'kinetic', { scheme: 'dark', color })`. `applyDirection(el, null)` clears it. `sigrid-look` measures
-corners against the radii of the theme each part stands in, so no direction is held to another's geometry. Preview
+With no archetype the toolkit draws as it always has (the suite's desktop apps): an app that never calls
+`applyArchetype` is unchanged. An archetype may also be put on a part of the page (a preview), with a scheme:
+`applyArchetype(el, 'kinetic', { scheme: 'dark', color })`. `applyArchetype(el, null)` clears it. `sigrid-look` measures
+corners against the radii of the theme each part stands in, so no archetype is held to another's geometry. Preview
 the three live on any app in **App prototypes** (`?view=prototypes&direction=clean`).
 
-The ambients are retired: a direction replaces one. The two are not applied together, since both set the fonts and
+The ambients are retired: an archetype replaces one. The two are not applied together, since both set the fonts and
 the density and the last one applied wins.
 
 ## Density

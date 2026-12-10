@@ -1,9 +1,9 @@
 // The showcase's two-tier navigation map:
 // - Tier 1 · Base (invariant engine): Rules (R1–R14 & ADHD flows), Parts (Primitives, Components, Layouts, Assemblies),
 //   and Engines (Color, Motion, Sound, Typography, Icons) — zero apps shown here.
-// - Tier 2 · Directions (closed artistic skins): one uniform page per direction (Dreamdiver, Neo-Tokyo, Margin,
+// - Tier 2 · Archetypes (closed artistic skins): one uniform page per direction (Dreamdiver, Neo-Tokyo, Margin,
 //   Kinetic, Ashfall) with Spec Card, Desktop + Phone Frame, Flagship Model App, and Side-by-Side Comparison.
-import type { DirectionId } from '../src/index'
+import type { ArchetypeId } from '../src/index'
 import type { IconName } from '../src/primitives'
 
 export type Chapter = {
@@ -17,7 +17,7 @@ export const OVERVIEW = {
   id: 'overview',
   label: 'Overview',
   icon: 'home',
-  description: 'Start here: two-tier map of the Base engine and the five closed Style Directions.',
+  description: 'Start here: two-tier map of the Base engine and the five closed Archetypes.',
 } as const satisfies Chapter
 
 export const TUTORIAL = {
@@ -167,16 +167,16 @@ export const BASE_ENGINES_CHAPTERS = [
   { id: 'icons', label: 'Icons', icon: 'changeIcon', description: 'Browse all 8 official icon packs and search semantic icons in English or Italian.' },
 ] as const satisfies readonly Chapter[]
 
-export type DirectionViewId = `direction-${DirectionId}`
+export type DirectionViewId = `direction-${ArchetypeId}`
 
 export type DirectionChapter = Chapter & {
   readonly id: DirectionViewId
-  readonly direction: DirectionId
+  readonly direction: ArchetypeId
   readonly appName: string
   readonly origin: string
 }
 
-/** Tier 2 · Closed style directions (5 uniform pages: Spec Card, Frame, Flagship App, Comparison). */
+/** Tier 2 · Closed archetypes (5 uniform pages: Spec Card, Frame, Flagship App, Comparison). */
 export const DIRECTION_CHAPTERS: readonly DirectionChapter[] = [
   {
     id: 'direction-dreamdiver',
@@ -225,7 +225,7 @@ export const DIRECTION_CHAPTERS: readonly DirectionChapter[] = [
   },
 ] as const
 
-export const directionViewOf = (direction: DirectionId): DirectionViewId => `direction-${direction}`
+export const directionViewOf = (direction: ArchetypeId): DirectionViewId => `direction-${direction}`
 
 export const findDirectionChapter = (viewOrId: string): DirectionChapter | undefined =>
   DIRECTION_CHAPTERS.find((chapter) => chapter.id === viewOrId || chapter.direction === viewOrId)

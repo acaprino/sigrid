@@ -137,7 +137,7 @@ const LEVELS: readonly { name: string; text: string; view?: 'components' | 'prac
   { name: 'Primitives', text: 'One control or one surface each, with no idea of what it holds: buttons, fields, checks, menus, sheets, hints, icons, and the parts a screen is laid out with. From the entry /primitives.', view: 'components', id: 'button', see: 'the primitives' },
   { name: 'Components', text: 'Primitives put together for one need: a field with its label and its error, a date, a search box, a note, a row that opens, a list of items, a message, a notice. From the entry /components.', view: 'components', id: 'note', see: 'a component' },
   { name: 'Assemblies', text: 'Components that do a whole function together: the command palette, a conversation and its field, a recording with its transcript, a dictation, a deck decided one card at a time, a tree, the attachments; and, each on an entry of its own, a table, a long list, a list put in order by hand, a rich text field and a graph canvas.', view: 'components', id: 'chat', see: 'a conversation' },
-  { name: 'Applications, in five directions', text: 'Whole flagship apps composed strictly from the three levels above inside DirectionShell, wired to a Tauri desktop or mobile host by @acaprino/sigrid/tauri; the app editor lays one out and exports it.', view: 'examples', see: 'the five flagship direction apps' },
+  { name: 'Applications, in five directions', text: 'Whole flagship apps composed strictly from the three levels above inside ArchetypeShell, wired to a Tauri desktop or mobile host by @acaprino/sigrid/tauri; the app editor lays one out and exports it.', view: 'examples', see: 'the five flagship direction apps' },
 ]
 
 /** What the toolkit rests on, as the README says it, each with where to see it. */

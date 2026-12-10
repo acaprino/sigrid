@@ -30,8 +30,8 @@ export const DENSITY: DensityId = 'normal'
  * `applyNumericFont`). Twelve OFL families (`BUNDLED_FONT_IDS`) come with the toolkit (`fonts.css`): `instrument`
  * (default), `plex`, `inter`, `lexend`, `atkinson`, `nunito`, `figtree`, `archivo`, `serif`, `exo`, `chakra` and
  * `mono`. Any other id of `FONTS` falls back along its stack unless the app loads its files. For a ready-made direction
- * (font, corners, density, tone, surfaces, edges and the room inside cards together), see `directionTheme`,
- * `directionTone` and `applyDirection`.
+ * (font, corners, density, tone, surfaces, edges and the room inside cards together), see `archetypeTheme`,
+ * `archetypeTone` and `applyArchetype`.
  */
 export const FONT: FontId = 'instrument'
 export const HEADING: { font: FontId; weight: HeadingWeight } | null = null

@@ -17,7 +17,7 @@
 //   or more, with `status` and `footer` strips omitted.
 import * as React from "react"
 import { ambientFrame, type AmbientId, type FrameDef, type FrameGround, type FrameMeasure, type FrameNav } from "../ambients"
-import { directionFrame, type DirectionId } from "../directions"
+import { archetypeFrame, type ArchetypeId } from "../archetypes"
 import { Icon, isIconName, type IconName } from "../icons"
 import { useSwipePages } from "../internal/swipe-pages"
 import { Button } from "../primitives/button"
@@ -157,35 +157,45 @@ type AmbientShellBaseProps = {
   children?: React.ReactNode | undefined
 }
 
-/** Either `direction`, deprecated `ambient` (with optional partial `frame` overrides), or a complete `frame` is required: no hidden default. */
+/** Either `archetype` (or its deprecated names `direction` and `ambient`, with optional partial `frame` overrides), or a complete `frame` is required: no hidden default. */
 export type AmbientShellProps = AmbientShellBaseProps &
   (
     | {
-        /** Curated style direction id whose recommended `FrameDef` drives the shell. */
-        direction: DirectionId
+        /** Archetype id whose `FrameDef` drives the shell. */
+        archetype: ArchetypeId
+        direction?: undefined
         ambient?: undefined
-        /** Optional partial overrides applied on top of `directionFrame(direction)`. */
+        /** Optional partial overrides applied on top of `archetypeFrame(archetype)`. */
         frame?: Partial<FrameDef> | undefined
       }
     | {
+        archetype?: undefined
+        /** @deprecated Use `archetype`. */
+        direction: ArchetypeId
+        ambient?: undefined
+        frame?: Partial<FrameDef> | undefined
+      }
+    | {
+        archetype?: undefined
         direction?: undefined
-        /** @deprecated Use `direction`. Curated ambient id whose recommended `FrameDef` drives the shell. */
+        /** @deprecated Use `archetype`. Curated ambient id whose recommended `FrameDef` drives the shell. */
         ambient: AmbientId
         /** Optional partial overrides applied on top of `ambientFrame(ambient)`. */
         frame?: Partial<FrameDef> | undefined
       }
     | {
+        archetype?: undefined
         direction?: undefined
         ambient?: undefined
-        /** Direct `FrameDef` driving the shell when not bound to a direction id. */
+        /** Direct `FrameDef` driving the shell when not bound to an archetype id. */
         frame: FrameDef
       }
   )
 
-/** Preferred direction-first aliases for `AmbientShell` (D1). */
-export type DirectionBrand = AmbientBrand
-export type DirectionPlace = AmbientPlace
-export type DirectionShellProps = AmbientShellProps
+/** Preferred archetype-first aliases for `AmbientShell` (D1). */
+export type ArchetypeBrand = AmbientBrand
+export type ArchetypePlace = AmbientPlace
+export type ArchetypeShellProps = AmbientShellProps
 
 // Matches `Column`'s own widths (`src/primitives/layout.tsx`) so `AmbientShell` introduces no new widths.
 const MEASURE: Readonly<Record<Exclude<FrameMeasure, "full">, string>> = {
@@ -208,8 +218,9 @@ function ShellSidebarSync({ onChange }: { onChange: (mode: "full" | "rail" | "dr
   return null
 }
 
-/** Direction-driven application shell composing `AppShell` and Sigrid's navigation parts from a `FrameDef`. */
-function DirectionShell({
+/** Archetype-driven application shell composing `AppShell` and Sigrid's navigation parts from a `FrameDef`. */
+function ArchetypeShell({
+  archetype: archetypeProp,
   direction,
   ambient,
   frame,
@@ -265,12 +276,13 @@ function DirectionShell({
     [drawerOpenProp, onDrawerOpenChange],
   )
 
+  const archetype = archetypeProp ?? direction
   const resolved: FrameDef =
-    direction !== undefined
-      ? { ...directionFrame(direction), ...frame }
+    archetype !== undefined
+      ? { ...archetypeFrame(archetype), ...frame }
       : ambient !== undefined
         ? { ...ambientFrame(ambient), ...frame }
-        : frame
+        : (frame as FrameDef)
   // More than five places never fit as horizontal bar tabs: fall back to a full sidebar on wide frames too.
   const effectiveNav: FrameNav = resolved.nav === "tabs" && places.length > MAX_BAR_PLACES ? "sidebar" : resolved.nav
 
@@ -354,12 +366,12 @@ function DirectionShell({
     footStatus && footKeys ? (
       <>
         <div
-          data-slot="direction-shell-foot-status"
+          data-slot="archetype-shell-foot-status"
           className="flex min-w-0 shrink items-stretch self-stretch overflow-clip has-[>[data-slot=status-bar]]:-ms-4 [&>[data-slot=status-bar]]:mx-0 [&>[data-slot=status-bar]]:flex-initial"
         >
           {footStatus}
         </div>
-        <div data-slot="direction-shell-foot-keys" className="ms-auto flex min-w-0 flex-1 items-center justify-end overflow-clip">
+        <div data-slot="archetype-shell-foot-keys" className="ms-auto flex min-w-0 flex-1 items-center justify-end overflow-clip">
           {footKeys}
         </div>
       </>
@@ -555,7 +567,7 @@ function DirectionShell({
       </div>
     )
   const content = swipeActive ? (
-    <div ref={swipe.page} {...swipe.area} data-slot="direction-shell-swipe" className="h-full min-h-0">
+    <div ref={swipe.page} {...swipe.area} data-slot="archetype-shell-swipe" className="h-full min-h-0">
       {measuredContent}
     </div>
   ) : (
@@ -595,7 +607,16 @@ function DirectionShell({
   )
 }
 
-/** @deprecated Use `DirectionShell`. Kept as an alias while ambients consolidate into style directions (D1). */
-const AmbientShell = DirectionShell
+/** @deprecated Use `ArchetypeShell`. Kept as an alias while ambients consolidate into archetypes (D1). */
+const AmbientShell = ArchetypeShell
 
-export { AmbientShell, DirectionShell }
+/** @deprecated Use `ArchetypeShell`. */
+const DirectionShell = ArchetypeShell
+/** @deprecated Use `ArchetypePlace`. */
+export type DirectionPlace = ArchetypePlace
+/** @deprecated Use `ArchetypeBrand`. */
+export type DirectionBrand = ArchetypeBrand
+/** @deprecated Use `ArchetypeShellProps`. */
+export type DirectionShellProps = ArchetypeShellProps
+
+export { AmbientShell, ArchetypeShell, DirectionShell }

@@ -1,11 +1,11 @@
-// Style directions: pure declarative presets built exclusively from Sigrid's base engine.
-// Every direction bundles four base-engine choices with zero custom CSS and zero component branches:
+// archetypes: pure declarative presets built exclusively from Sigrid's base engine.
+// Every archetype bundles four base-engine choices with zero custom CSS and zero component branches:
 //   1. Look & feel: generic base-engine dials (`colorTheme` options: surfaces, elevation, room, typeScale, chrome, charts, corners, controls, keys, tabs, statusStrip, density, typography, icons, sounds, motion).
-//   2. Preferred navigation pattern: a base `FrameDef` consumed by `DirectionShell` / `AmbientShell`.
-//   3. Preset themes: curated seed colours compiled by the base colour engine (`directionThemes`).
+//   2. Preferred navigation pattern: a base `FrameDef` consumed by `ArchetypeShell` / `AmbientShell`.
+//   3. Preset themes: curated seed colours compiled by the base colour engine (`archetypeThemes`).
 //   4. Reference prototypes: showcase apps composed strictly from base parts.
 // Any app can assemble the exact same look and feel natively using `colorTheme`, `applyTheme`, `applyDensity`,
-// `applyFont`, `applyMotionFeel` and `AppShell` without calling `applyDirection`.
+// `applyFont`, `applyMotionFeel` and `AppShell` without calling `applyArchetype`.
 import { profileTone, type ProfileId } from './profiles'
 import { type AmbientIconPackId, type FrameDef } from './ambients'
 import { colorTheme, type ColorThemePick } from './color-theme'
@@ -18,15 +18,15 @@ import { isAccentColor, presetTone, type ThemeScheme, type ThemeTone, type ToneP
 import { SYSTEM_FONT } from './theme-catalog'
 import { applyFont, applyHeadingFont, applyNumericFont, applyTheme, fontById, MONO_FONT_VARIABLE, type HeadingWeight } from './themes'
 
-/** Official Sigrid icon pack id paired with a direction (kept as data so core imports no optional packs). */
-export type DirectionIconPackId = AmbientIconPackId
+/** Official Sigrid icon pack id paired with an archetype (kept as data so core imports no optional packs). */
+export type ArchetypeIconPackId = AmbientIconPackId
 
-/** The five style directions offered by Sigrid. */
-export const DIRECTION_IDS = ['dreamdiver', 'neotokyo', 'desk', 'kinetic', 'clean'] as const
-export type DirectionId = (typeof DIRECTION_IDS)[number]
+/** The five archetypes offered by Sigrid. */
+export const ARCHETYPE_IDS = ['dreamdiver', 'neotokyo', 'desk', 'kinetic', 'clean'] as const
+export type ArchetypeId = (typeof ARCHETYPE_IDS)[number]
 
-/** A curated preset colour seed bundled with a direction and built by the base colour engine (`directionThemes`). */
-export interface DirectionThemePreset {
+/** A curated preset colour seed bundled with an archetype and built by the base colour engine (`archetypeThemes`). */
+export interface ArchetypeThemePreset {
   readonly id: string
   readonly label: string
   readonly color: string
@@ -35,27 +35,27 @@ export interface DirectionThemePreset {
 /**
  * Pure base-engine look-and-feel recipe passed straight to `colorTheme`. Every field is a public dial of Sigrid's
  * base theme engine (`ColorThemePick`). `ownAccent` optionally tunes light/dark accent & fill when using the
- * direction's default seed colour while letting any custom app seed be computed freely by the engine.
+ * archetype's default seed colour while letting any custom app seed be computed freely by the engine.
  */
-export interface DirectionLook extends Omit<ColorThemePick, 'id' | 'label' | 'color'> {
+export interface ArchetypeLook extends Omit<ColorThemePick, 'id' | 'label' | 'color'> {
   readonly ownAccent?: {
     readonly light?: Pick<Surfaces, 'accent' | 'fill'> | undefined
     readonly dark?: Pick<Surfaces, 'accent' | 'fill'> | undefined
   } | undefined
 }
 
-/** One style direction: a declarative bundle of base-engine look dials, navigation frame, and curated theme presets. */
-export interface DirectionDef {
-  readonly id: DirectionId
+/** One archetype: a declarative bundle of base-engine look dials, navigation frame, and curated theme presets. */
+export interface ArchetypeDef {
+  readonly id: ArchetypeId
   readonly label: string
   /** What it is for, in a line: shown beside the choice. */
   readonly description: string
   /** Recommended seed colour (`#rrggbb`) used when an app does not supply its own brand colour. */
   readonly color: string
   /** Base-engine look-and-feel dials forwarded verbatim to `colorTheme`. */
-  readonly look: DirectionLook
-  /** Curated theme presets suited to this direction, each compiled by `directionTheme` / `colorTheme`. */
-  readonly themes: readonly DirectionThemePreset[]
+  readonly look: ArchetypeLook
+  /** Curated theme presets suited to this archetype, each compiled by `archetypeTheme` / `colorTheme`. */
+  readonly themes: readonly ArchetypeThemePreset[]
   /** The tone of the colours (`calm`, `balanced`, `vivid`). */
   readonly tone: TonePreset
   /** The measures of controls and rows (`applyDensity`). */
@@ -66,30 +66,30 @@ export interface DirectionDef {
   readonly numeric: { readonly font: FontId } | null
   readonly monoFont: FontId | null
   /** The icon pack for `<IconProvider pack={…}>`, by its id (core imports no optional pack). */
-  readonly iconPack: DirectionIconPackId
+  readonly iconPack: ArchetypeIconPackId
   /** The sound pack for `<InteractionSound pack={…}>` and `<SoundSettings pack={…}>`; `null`, the toolkit's own sounds. */
   readonly soundPack: InteractionSoundPackId | null
   /** The curve and the pace of motion (`applyMotionFeel`, or `MotionProvider`'s `ease` and `pace`). */
   readonly motion: MotionFeel
-  /** Preferred navigation frame (`FrameDef`) for `<DirectionShell>` / `<AmbientShell>`. */
+  /** Preferred navigation frame (`FrameDef`) for `<ArchetypeShell>` / `<AmbientShell>`. */
   readonly frame: FrameDef
 }
 
 /**
- * The five built-in style directions. Each is purely data composed from Sigrid's base-engine dials and `FrameDef`
- * options — an app with no direction keeps the toolkit's neutral base, and any new direction can be built out of the
+ * The five built-in archetypes. Each is purely data composed from Sigrid's base-engine dials and `FrameDef`
+ * options — an app with no archetype keeps the toolkit's neutral base, and any new archetype can be built out of the
  * same base APIs without touching CSS or core components.
  */
-export const DIRECTIONS: readonly DirectionDef[] = [
+export const ARCHETYPES: readonly ArchetypeDef[] = [
   {
     id: 'dreamdiver',
     label: 'Dreamdiver',
     description: 'Native desktop suite: slate sheet frame, bold tabs, compact density, boxed keys',
-    // design-check-ignore-next-line color-value: recommended seed colour for the Dreamdiver direction
+    // design-check-ignore-next-line color-value: recommended seed colour for the Dreamdiver archetype
     color: '#006398',
     look: {
       accentAt: 'scheme',
-      // design-check-ignore-next-line color-value: slate ground hue for the Dreamdiver suite direction
+      // design-check-ignore-next-line color-value: slate ground hue for the Dreamdiver suite archetype
       ground: '#1a202c',
       harmony: 'complementary',
       material: 'solid',
@@ -139,7 +139,7 @@ export const DIRECTIONS: readonly DirectionDef[] = [
     id: 'neotokyo',
     label: 'Neo-Tokyo',
     description: 'Industrial AI & DevOps HUD: matte obsidian/ceramic surfaces, 2px machined edges, IBM Plex + JetBrains Mono',
-    // design-check-ignore-next-line color-value: recommended seed colour for the Neo-Tokyo industrial HUD direction
+    // design-check-ignore-next-line color-value: recommended seed colour for the Neo-Tokyo industrial HUD archetype
     color: '#0099c6',
     look: {
       harmony: 'complementary',
@@ -187,7 +187,7 @@ export const DIRECTIONS: readonly DirectionDef[] = [
     id: 'desk',
     label: 'Margin',
     description: 'Trading terminals and dense dashboards: modular docked panes, low menu+tabs bar, 22px rows, monospaced figures',
-    // design-check-ignore-next-line color-value: recommended seed colour for the Margin (desk) direction
+    // design-check-ignore-next-line color-value: recommended seed colour for the Margin (desk) archetype
     color: '#b86a00',
     look: {
       spot: null,
@@ -232,7 +232,7 @@ export const DIRECTIONS: readonly DirectionDef[] = [
     id: 'kinetic',
     label: 'Kinetic',
     description: 'Calm consumer apps on a phone: white cards, graphite selection',
-    // design-check-ignore-next-line color-value: recommended seed colour for the Kinetic direction
+    // design-check-ignore-next-line color-value: recommended seed colour for the Kinetic archetype
     color: '#d14500',
     look: {
       material: 'solid',
@@ -285,7 +285,7 @@ export const DIRECTIONS: readonly DirectionDef[] = [
     id: 'clean',
     label: 'Ashfall',
     description: 'Quiet office workspace: pure white/charcoal canvas, a low menu bar over the sidebar, sharp 3/4/6px corners, Inter, Lucide',
-    // design-check-ignore-next-line color-value: recommended seed colour for the Ashfall (clean) direction
+    // design-check-ignore-next-line color-value: recommended seed colour for the Ashfall (clean) archetype
     color: '#3b6ef5',
     look: {
       spot: null,
@@ -332,50 +332,52 @@ export const DIRECTIONS: readonly DirectionDef[] = [
   },
 ]
 
-/** True when `value` is one of Sigrid's style direction ids. */
-export function isDirectionId(value: unknown): value is DirectionId {
-  return (DIRECTION_IDS as readonly unknown[]).includes(value)
+/** True when `value` is one of Sigrid's archetype ids. */
+export function isArchetypeId(value: unknown): value is ArchetypeId {
+  return (ARCHETYPE_IDS as readonly unknown[]).includes(value)
 }
 
-/** Looks up a direction by id; an unknown id is the first one. */
-export function directionById(id: DirectionId): DirectionDef {
-  return DIRECTIONS.find((d) => d.id === id) ?? DIRECTIONS[0]!
+/** Looks up an archetype by id; an unknown id is the first one. */
+export function archetypeById(id: ArchetypeId): ArchetypeDef {
+  return ARCHETYPES.find((d) => d.id === id) ?? ARCHETYPES[0]!
 }
 
-/** The `ThemeTone` of a direction (`null` for `balanced`), ready for `applyTheme` or `applyKeptScheme`. */
-export function directionTone(id: DirectionId): ThemeTone | null {
-  return presetTone(directionById(id).tone)
+/** The `ThemeTone` of an archetype (`null` for `balanced`), ready for `applyTheme` or `applyKeptScheme`. */
+export function archetypeTone(id: ArchetypeId): ThemeTone | null {
+  return presetTone(archetypeById(id).tone)
 }
 
-/** The recommended structural `FrameDef` of a direction, ready for `DirectionShell` / `AmbientShell`. */
-export function directionFrame(id: DirectionId): FrameDef {
-  return directionById(id).frame
+/** The recommended structural `FrameDef` of an archetype, ready for `ArchetypeShell` / `AmbientShell`. */
+export function archetypeFrame(id: ArchetypeId): FrameDef {
+  return archetypeById(id).frame
 }
 
-/** The seven-cue procedural sound map of a direction, ready for `InteractionSound`. */
-export function directionSounds(id: DirectionId): InteractionSoundMap | null {
-  const pack = directionById(id).soundPack
+/** The seven-cue procedural sound map of an archetype, ready for `InteractionSound`. */
+export function archetypeSounds(id: ArchetypeId): InteractionSoundMap | null {
+  const pack = archetypeById(id).soundPack
   return pack ? INTERACTION_SOUND_PACKS[pack] : null
 }
 
-/** What a direction's theme is made from: the direction, and the app's own colour. */
-export interface DirectionThemePick {
-  readonly direction: DirectionId
+/** What an archetype's theme is made from: the archetype, and the app's own colour. */
+export interface ArchetypeThemePick {
+  readonly archetype?: ArchetypeId | undefined
+  /** @deprecated Use `archetype`. */
+  readonly direction?: ArchetypeId | undefined
   readonly id?: string | undefined
   readonly label?: string | undefined
-  /** Brand seed colour (`#rrggbb`). Absent, or not a colour: the direction's recommended one. */
+  /** Brand seed colour (`#rrggbb`). Absent, or not a colour: the archetype's recommended one. */
   readonly color?: string | undefined
-  /** A custom spot colour (`#rrggbb`), `null` for none, or omitted to follow the direction. */
+  /** A custom spot colour (`#rrggbb`), `null` for none, or omitted to follow the archetype. */
   readonly spot?: string | null | undefined
 }
 
 /**
- * Builds the contrast-safe `ThemeDef` of a direction purely through Sigrid's base `colorTheme` engine: the
- * direction's surfaces, look dials, corners, borders, material and harmony around the app's brand colour. Give it to
- * `applyKeptScheme` and `useSchemeCommands` as `theme`, with `directionTone(direction)` as `tone`.
+ * Builds the contrast-safe `ThemeDef` of an archetype purely through Sigrid's base `colorTheme` engine: the
+ * archetype's surfaces, look dials, corners, borders, material and harmony around the app's brand colour. Give it to
+ * `applyKeptScheme` and `useSchemeCommands` as `theme`, with `archetypeTone(archetype)` as `tone`.
  */
-export function directionTheme(pick: DirectionThemePick): ThemeDef {
-  const def = directionById(pick.direction)
+export function archetypeTheme(pick: ArchetypeThemePick): ThemeDef {
+  const def = archetypeById(pick.archetype ?? pick.direction ?? ARCHETYPE_IDS[0])
   const color = isAccentColor(pick.color) ? pick.color.toLowerCase() : def.color
   const ownColor = color === def.color
   const { ownAccent, surfaces: baseSurfaces, spot: defaultSpot, ...dials } = def.look
@@ -406,34 +408,34 @@ export function directionTheme(pick: DirectionThemePick): ThemeDef {
   })
 }
 
-/** Builds all curated preset `ThemeDef`s bundled with a direction through the base colour engine. */
-export function directionThemes(id: DirectionId): readonly ThemeDef[] {
-  const def = directionById(id)
+/** Builds all curated preset `ThemeDef`s bundled with an archetype through the base colour engine. */
+export function archetypeThemes(id: ArchetypeId): readonly ThemeDef[] {
+  const def = archetypeById(id)
   return def.themes.map((preset) =>
-    directionTheme({ direction: def.id, id: `${def.id}-${preset.id}`, label: preset.label, color: preset.color }),
+    archetypeTheme({ archetype: def.id, id: `${def.id}-${preset.id}`, label: preset.label, color: preset.color }),
   )
 }
 
 /**
- * What `applyDirection` may be told beside the direction: a direction is a preset with app-level overrides for brand
+ * What `applyArchetype` may be told beside the archetype: an archetype is a preset with app-level overrides for brand
  * `color`, `spot`, `profile`, `density` and optional `scheme` to apply theme tokens in the same call.
  */
-export interface ApplyDirectionOptions extends Omit<DirectionThemePick, 'direction'> {
-  /** When given, also calls `applyTheme` with `directionTheme` and the direction's tone. */
+export interface ApplyArchetypeOptions extends Omit<ArchetypeThemePick, 'archetype' | 'direction'> {
+  /** When given, also calls `applyTheme` with `archetypeTheme` and the archetype's tone. */
   readonly scheme?: ThemeScheme | undefined
-  /** Another profile of the dials than the direction's own (`directionProfile`): here it changes the tone of the colours. */
+  /** Another profile of the dials than the archetype's own (`archetypeProfile`): here it changes the tone of the colours. */
   readonly profile?: ProfileId | undefined
-  /** Optional app-level density exception (`compact`, `normal`, `large` or custom `DensityDef`). Absent: the direction's density. */
+  /** Optional app-level density exception (`compact`, `normal`, `large` or custom `DensityDef`). Absent: the archetype's density. */
   readonly density?: DensityId | DensityDef | undefined
 }
 
-/** Metadata attribute recording which direction preset was applied (`applyDirection`); zero CSS rules depend on it. */
-export const DIRECTION_ATTRIBUTE = 'data-direction'
+/** Metadata attribute recording which archetype preset was applied (`applyArchetype`); zero CSS rules depend on it. */
+export const ARCHETYPE_ATTRIBUTE = 'data-archetype'
 
-const DIRECTION_DIAL_ATTRIBUTES = ['data-elevation', 'data-room', 'data-type-scale', 'data-chrome', 'data-charts'] as const
+const ARCHETYPE_DIAL_ATTRIBUTES = ['data-elevation', 'data-room', 'data-type-scale', 'data-chrome', 'data-charts'] as const
 
-function syncLookDialAttributes(el: HTMLElement, look: DirectionLook | null): void {
-  const pairs: readonly (readonly [typeof DIRECTION_DIAL_ATTRIBUTES[number], string | undefined, string])[] = [
+function syncLookDialAttributes(el: HTMLElement, look: ArchetypeLook | null): void {
+  const pairs: readonly (readonly [typeof ARCHETYPE_DIAL_ATTRIBUTES[number], string | undefined, string])[] = [
     ['data-elevation', look?.elevation, 'layered'],
     ['data-room', look?.room, 'regular'],
     ['data-type-scale', look?.typeScale, 'default'],
@@ -447,15 +449,15 @@ function syncLookDialAttributes(el: HTMLElement, look: DirectionLook | null): vo
 }
 
 /**
- * Applies a direction preset onto an element using Sigrid's base engine APIs: `applyFont`, `applyHeadingFont`,
+ * Applies an archetype preset onto an element using Sigrid's base engine APIs: `applyFont`, `applyHeadingFont`,
  * `applyNumericFont`, `applyDensity`, `applyMotionFeel`, base look-dial attributes and (when `options.scheme` is
- * given) `applyTheme`. Writes `data-direction` strictly as metadata — every visual and behavioral trait comes from
- * base-engine tokens and attributes. Passing `null` clears the direction and restores the base defaults.
+ * given) `applyTheme`. Writes `data-archetype` strictly as metadata — every visual and behavioral trait comes from
+ * base-engine tokens and attributes. Passing `null` clears the archetype and restores the base defaults.
  */
-export function applyDirection(el: HTMLElement, direction: DirectionId | null, options: ApplyDirectionOptions = {}): void {
+export function applyArchetype(el: HTMLElement, archetype: ArchetypeId | null, options: ApplyArchetypeOptions = {}): void {
   const root = el === el.ownerDocument.documentElement
-  if (direction === null) {
-    el.removeAttribute(DIRECTION_ATTRIBUTE)
+  if (archetype === null) {
+    el.removeAttribute(ARCHETYPE_ATTRIBUTE)
     syncLookDialAttributes(el, null)
     el.style.removeProperty(MONO_FONT_VARIABLE)
     applyFont(el, 'instrument')
@@ -465,8 +467,8 @@ export function applyDirection(el: HTMLElement, direction: DirectionId | null, o
     if (root) applyMotionFeel(DEFAULT_MOTION_FEEL, el)
     return
   }
-  const def = directionById(direction)
-  el.setAttribute(DIRECTION_ATTRIBUTE, def.id)
+  const def = archetypeById(archetype)
+  el.setAttribute(ARCHETYPE_ATTRIBUTE, def.id)
   applyFont(el, def.font)
   applyHeadingFont(el, def.heading ? def.heading.font : null, def.heading?.weight)
   applyNumericFont(el, def.numeric ? def.numeric.font : null)
@@ -484,7 +486,7 @@ export function applyDirection(el: HTMLElement, direction: DirectionId | null, o
   if (root) applyMotionFeel(def.motion, el)
   if (options.scheme) {
     applyTheme(el, {
-      theme: directionTheme({ ...options, direction: def.id }),
+      theme: archetypeTheme({ ...options, archetype: def.id }),
       scheme: options.scheme,
       tone: options.profile ? profileTone(options.profile) : presetTone(def.tone),
     })
@@ -493,7 +495,41 @@ export function applyDirection(el: HTMLElement, direction: DirectionId | null, o
   }
 }
 
-/** The profile of the dials a direction starts from: the one whose tone is the direction's. */
-export function directionProfile(id: DirectionId): ProfileId {
-  return directionById(id).tone
+/** The profile of the dials an archetype starts from: the one whose tone is the archetype's. */
+export function archetypeProfile(id: ArchetypeId): ProfileId {
+  return archetypeById(id).tone
 }
+
+// The former names (owner, 2026-12-10: a «direction» is an archetype). Kept for one version.
+/** @deprecated Use `ARCHETYPES`. */
+export const DIRECTIONS = ARCHETYPES
+/** @deprecated Use `ARCHETYPE_IDS`. */
+export const DIRECTION_IDS = ARCHETYPE_IDS
+/** @deprecated Use `ARCHETYPE_ATTRIBUTE`. */
+export const DIRECTION_ATTRIBUTE = ARCHETYPE_ATTRIBUTE
+/** @deprecated Use `ArchetypeId`. */
+export type DirectionId = ArchetypeId
+/** @deprecated Use `ArchetypeDef`. */
+export type DirectionDef = ArchetypeDef
+/** @deprecated Use `ArchetypeThemePick`. */
+export type DirectionThemePick = ArchetypeThemePick
+/** @deprecated Use `ApplyArchetypeOptions`. */
+export type ApplyDirectionOptions = ApplyArchetypeOptions
+/** @deprecated Use `isArchetypeId`. */
+export const isDirectionId = isArchetypeId
+/** @deprecated Use `archetypeById`. */
+export const directionById = archetypeById
+/** @deprecated Use `archetypeTheme`. */
+export const directionTheme = archetypeTheme
+/** @deprecated Use `archetypeThemes`. */
+export const directionThemes = archetypeThemes
+/** @deprecated Use `archetypeTone`. */
+export const directionTone = archetypeTone
+/** @deprecated Use `archetypeFrame`. */
+export const directionFrame = archetypeFrame
+/** @deprecated Use `archetypeSounds`. */
+export const directionSounds = archetypeSounds
+/** @deprecated Use `archetypeProfile`. */
+export const directionProfile = archetypeProfile
+/** @deprecated Use `applyArchetype`. */
+export const applyDirection = applyArchetype
