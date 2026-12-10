@@ -1148,6 +1148,21 @@
          "name": "measure",
          "type": "FrameMeasure",
          "required": true
+        },
+        {
+         "name": "bar",
+         "type": "FrameBar",
+         "doc": "Absent: `'low'` where `top` is `'menu'`, else `'regular'`."
+        },
+        {
+         "name": "window",
+         "type": "FrameWindow",
+         "doc": "Absent: the host's own corners."
+        },
+        {
+         "name": "foot",
+         "type": "FrameFoot",
+         "doc": "Absent: `'both'` (whatever the app gives the foot is drawn)."
         }
        ]
       }
@@ -1471,7 +1486,7 @@
        "fields": [
         {
          "name": "id",
-         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"clean\"",
+         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"workbench\" | \"clean\"",
          "required": true
         },
         {
@@ -1556,7 +1571,7 @@
        "fields": [
         {
          "name": "direction",
-         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"clean\"",
+         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"workbench\" | \"clean\"",
          "required": true
         },
         {
@@ -3627,7 +3642,7 @@
         },
         {
          "name": "statusStrip",
-         "type": "\"slim\" | \"tall\"",
+         "type": "\"tall\" | \"slim\"",
          "doc": "The height of the status strip of `AppShell`. Absent, `slim` or any other value: a dense control tall (28px at compact). `tall`: 40px, so a 20px badge has room above and below it. The engine writes `data-status-strip=\"tall\"`."
         },
         {
@@ -5321,7 +5336,7 @@
         },
         {
          "name": "edge",
-         "type": "\"start\" | \"end\" | \"both\"",
+         "type": "\"both\" | \"start\" | \"end\"",
          "doc": "The side on which what the button holds (its icon, its words) stands on the line of what is around it: the button moves out by its own padding there, so a quiet button at the edge of a page or of a card starts where the title and the text do, and its fill under the pointer reaches past that line. For a `ghost` or `link` button with nothing drawn at rest; a button with a fill or a border keeps its box on the line, so leave it off there."
         }
        ],
@@ -6032,7 +6047,7 @@
         },
         {
          "name": "level",
-         "type": "1 | 2 | 3 | 5 | 6 | 4",
+         "type": "1 | 2 | 3 | 6 | 4 | 5",
          "doc": "The level of the heading in the screen's outline (1 to 6). Absent: 1 for a page, 2 for a section, 3 for the others."
         },
         {
@@ -6897,6 +6912,11 @@
          "doc": "The colour of what is measured, in place of the accent: a tint of the toolkit's colour system by its name (`red`, `amber`, `blue`…, `HUE_NAMES`) or by its colour of the palette (`COLORS`), drawn in its Vivid scale, or any other `#rrggbb`, drawn as given. For bars that stand side by side and each measure a thing with a colour of its own (proteins, carbohydrates, fats). A failure stays red. Absent, or not a colour: the accent."
         },
         {
+         "name": "status",
+         "type": "\"error\"",
+         "doc": "`error`: the task failed. The range stays where it stopped, in red, and the text says so, after Sigrid's `error` icon (the one look of a failure)."
+        },
+        {
          "name": "value",
          "type": "number | null",
          "required": true,
@@ -6926,11 +6946,6 @@
          "name": "valueText",
          "type": "string",
          "doc": "What the value says, in place of the toolkit's words («16 seconds left»): read by screen readers and shown by `showValue`."
-        },
-        {
-         "name": "status",
-         "type": "\"error\"",
-         "doc": "`error`: the task failed. The range stays where it stopped, in red, and the text says so, after Sigrid's `error` icon (the one look of a failure)."
         },
         {
          "name": "countdown",
@@ -7226,7 +7241,7 @@
         },
         {
          "name": "edge",
-         "type": "\"start\" | \"end\" | \"both\"",
+         "type": "\"both\" | \"start\" | \"end\"",
          "doc": "The side on which a `quiet` select stands on the line of what is around it, as `Button`'s `edge`: the button moves out by its padding and its transparent border there, so a quiet select that opens a page's or a sheet's header starts where the title and the rows under it do (its chevron, at the end, ends where they end), and its fill under the pointer reaches past that line. A select with a border or a fill keeps its box on the line: ignored there."
         }
        ]
@@ -9169,7 +9184,7 @@
         },
         {
          "name": "edge",
-         "type": "\"start\" | \"end\" | \"both\"",
+         "type": "\"both\" | \"start\" | \"end\"",
          "doc": "The side on which what the button holds (its icon, its words) stands on the line of what is around it: the button moves out by its own padding there, so a quiet button at the edge of a page or of a card starts where the title and the text do, and its fill under the pointer reaches past that line. For a `ghost` or `link` button with nothing drawn at rest; a button with a fill or a border keeps its box on the line, so leave it off there."
         },
         {
@@ -9511,7 +9526,7 @@
         },
         {
          "name": "edge",
-         "type": "\"start\" | \"end\" | \"both\"",
+         "type": "\"both\" | \"start\" | \"end\"",
          "doc": "The side on which what the button holds (its icon, its words) stands on the line of what is around it: the button moves out by its own padding there, so a quiet button at the edge of a page or of a card starts where the title and the text do, and its fill under the pointer reaches past that line. For a `ghost` or `link` button with nothing drawn at rest; a button with a fill or a border keeps its box on the line, so leave it off there."
         },
         {
@@ -13606,7 +13621,12 @@
         {
          "name": "footer",
          "type": "React.ReactNode",
-         "doc": "Optional footer strip forwarded to `AppShell`'s `footer` on wide frames (e.g. `KeyHints`)."
+         "doc": "The app's status at the foot of the window on wide frames (`StatusCell`s), where the frame's `foot` is `'status'` or `'both'`."
+        },
+        {
+         "name": "footerKeys",
+         "type": "React.ReactNode",
+         "doc": "The keys that work now (`KeyHints`), at the end of the foot on wide frames, where the frame's `foot` is `'keys'` or `'both'`."
         },
         {
          "name": "inspector",
@@ -13719,7 +13739,7 @@
         },
         {
          "name": "direction",
-         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"clean\"",
+         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"workbench\" | \"clean\"",
          "doc": "Curated style direction id whose recommended `FrameDef` drives the shell."
         },
         {
@@ -13795,7 +13815,12 @@
         {
          "name": "footer",
          "type": "React.ReactNode",
-         "doc": "Optional footer strip forwarded to `AppShell`'s `footer` on wide frames (e.g. `KeyHints`)."
+         "doc": "The app's status at the foot of the window on wide frames (`StatusCell`s), where the frame's `foot` is `'status'` or `'both'`."
+        },
+        {
+         "name": "footerKeys",
+         "type": "React.ReactNode",
+         "doc": "The keys that work now (`KeyHints`), at the end of the foot on wide frames, where the frame's `foot` is `'keys'` or `'both'`."
         },
         {
          "name": "inspector",
@@ -13908,7 +13933,7 @@
         },
         {
          "name": "direction",
-         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"clean\"",
+         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"workbench\" | \"clean\"",
          "doc": "Curated style direction id whose recommended `FrameDef` drives the shell."
         },
         {
@@ -15957,8 +15982,8 @@
        "props": [
         {
          "name": "size",
-         "type": "\"compact\" | \"default\"",
-         "doc": "`compact`: the thin caption of a classic desktop program, with small controls."
+         "type": "\"compact\" | \"tall\" | \"default\"",
+         "doc": "`compact`: the thin caption of a classic desktop program, with small controls. `tall`: 8px more than the default, for a roomy window."
         },
         {
          "name": "dragProps",
@@ -18657,7 +18682,7 @@
         },
         {
          "name": "headingLevel",
-         "type": "1 | 2 | 3 | 5 | 6 | 4",
+         "type": "1 | 2 | 3 | 6 | 4 | 5",
          "doc": "The level of the form and confirmation headings in the page outline. Defaults to 2."
         },
         {

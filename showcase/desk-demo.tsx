@@ -2,7 +2,7 @@
 // Five places, each one of the toolkit's dynamic assemblies: a dock of panels (quotes, chart, book, blotter), a bento
 // grid the person rearranges, a graph of the strategy as it runs, a wiki page of the playbook and a rich text journal.
 import * as React from 'react'
-import { DEFAULT_WORDS, WordsProvider, type ThemeScheme } from '../src/index'
+import { DEFAULT_WORDS, WordsProvider, type DirectionId, type FrameDef, type ThemeScheme } from '../src/index'
 import { Badge, Cluster, Column, DropdownMenuCheckboxItem, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, Icon, Spacer, Text, type BadgeTone, type IconName } from '../src/primitives'
 import { ArticleHeader, DescriptionList, Infobox, ItemList, ItemRow, OnThisPage, Prose, Sparkline, Toasts, type ToastItem } from '../src/components'
 import { DirectionShell, ReadingLayout, StatusBar, StatusCell, ToolbarButton, ToolbarSeparator, type DirectionPlace, type MenubarMenu } from '../src/layout'
@@ -464,7 +464,7 @@ const PLACES: readonly (DirectionPlace & { id: DeskPlaceId; icon: IconName; keys
 
 const TAPE = QUOTES.slice(0, 8)
 
-function Workstation({ scheme, onToggleScheme, place, onPlaceChange }: { scheme: ThemeScheme; onToggleScheme: () => void; place: DeskPlaceId; onPlaceChange: (place: DeskPlaceId) => void }) {
+function Workstation({ scheme, onToggleScheme, place, onPlaceChange, direction, frame }: { scheme: ThemeScheme; onToggleScheme: () => void; place: DeskPlaceId; onPlaceChange: (place: DeskPlaceId) => void; direction: DirectionId; frame?: Partial<FrameDef> | undefined }) {
   const palette = useCommandPalette()
   const [muted, setMuted] = React.useState(false)
   const [notices, setNotices] = React.useState<ToastItem[]>([])
@@ -577,7 +577,8 @@ function Workstation({ scheme, onToggleScheme, place, onPlaceChange }: { scheme:
 
   return (
     <DirectionShell
-      direction="desk"
+      direction={direction}
+      frame={frame}
       brand={{ name: 'Desk', mark: <Icon name="candlestick" /> }}
       places={PLACES}
       place={place}
@@ -640,17 +641,15 @@ function Workstation({ scheme, onToggleScheme, place, onPlaceChange }: { scheme:
           </StatusCell>
           <StatusCell mono>Margin 38%</StatusCell>
           <StatusCell>CPI in 28 min</StatusCell>
-          <StatusCell end>
-            <KeyHints ids={['desk.terminal', 'desk.board', 'desk.strategy', 'desk.playbook', 'desk.journal', 'desk.buy', 'desk.sell', 'desk.reconnect']} />
-          </StatusCell>
           <StatusCell mono>14:32:07 UTC</StatusCell>
           <StatusCell mono>12 ms</StatusCell>
         </StatusBar>
       }
+      footerKeys={<KeyHints ids={['desk.terminal', 'desk.board', 'desk.strategy', 'desk.playbook', 'desk.journal', 'desk.buy', 'desk.sell', 'desk.reconnect']} />}
     >
       {place === 'terminal' ? (
         <div className="h-full">
-          <Dock label="Trading panels" components={DOCK_COMPONENTS} defaultLayout={layTerminal} groupActions={['float', 'maximize']} />
+          <Dock label="Trading panels" components={DOCK_COMPONENTS} defaultLayout={layTerminal} groupActions={['float', 'maximize']} gap={direction === 'workbench' ? 3 : 0} />
         </div>
       ) : place === 'board' ? (
         <Board />
@@ -665,12 +664,12 @@ function Workstation({ scheme, onToggleScheme, place, onPlaceChange }: { scheme:
   )
 }
 
-export function DeskDemo({ scheme, onToggleScheme, place, onPlaceChange }: { scheme: ThemeScheme; onToggleScheme: () => void; place?: DeskPlaceId; onPlaceChange?: (place: DeskPlaceId) => void }) {
+export function DeskDemo({ scheme, onToggleScheme, place, onPlaceChange, direction = 'desk', frame }: { scheme: ThemeScheme; onToggleScheme: () => void; place?: DeskPlaceId; onPlaceChange?: (place: DeskPlaceId) => void; direction?: DirectionId; frame?: Partial<FrameDef> }) {
   const [own, setOwn] = React.useState<DeskPlaceId>('terminal')
   return (
     <WordsProvider words={DEFAULT_WORDS} locale="en-US">
       <CommandsProvider>
-        <Workstation scheme={scheme} onToggleScheme={onToggleScheme} place={place ?? own} onPlaceChange={onPlaceChange ?? setOwn} />
+        <Workstation scheme={scheme} onToggleScheme={onToggleScheme} place={place ?? own} onPlaceChange={onPlaceChange ?? setOwn} direction={direction} frame={frame} />
       </CommandsProvider>
     </WordsProvider>
   )

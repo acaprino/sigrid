@@ -448,6 +448,38 @@
     --page-pad: 0.5rem;
     --page-gap: 0.5rem;
   }
+
+  /* Workbench: the editors of a creation tool. Flat gray areas with no edge and no shadow (the gap between two areas
+     is what parts them), flat controls, a drop only under what floats, and little room inside a card and a page. */
+  [data-direction="workbench"],
+  [data-direction="workbench"] :where([data-scheme], [style*="--elevation-xs"]) {
+    --flat: 0 0 0 0 transparent;
+    --elevation-light-xs: var(--flat);
+    --elevation-light-sm: var(--flat);
+    --elevation-light-md: 0 4px 12px -4px color-mix(in srgb, var(--color-drop) 30%, transparent);
+    --elevation-light-lg: 0 8px 20px -6px color-mix(in srgb, var(--color-drop) 34%, transparent);
+    --elevation-light-float: 0 12px 28px -8px color-mix(in srgb, var(--color-drop) 38%, transparent);
+    --elevation-dark-xs: var(--flat);
+    --elevation-dark-sm: var(--flat);
+    --elevation-dark-md: 0 4px 12px -4px color-mix(in srgb, var(--color-drop) 70%, transparent);
+    --elevation-dark-lg: 0 8px 20px -6px color-mix(in srgb, var(--color-drop) 76%, transparent);
+    --elevation-dark-float: 0 12px 28px -8px color-mix(in srgb, var(--color-drop) 82%, transparent);
+    --surface-button-solid-light: var(--flat);
+    --surface-button-solid-dark: var(--flat);
+    --surface-button-pressed: var(--flat);
+    --surface-button-outline-light: var(--flat);
+    --surface-button-outline-dark: var(--flat);
+    --surface-field-light: var(--flat);
+    --surface-field-dark: var(--flat);
+  }
+  [data-direction="workbench"] {
+    --card-pad: 0.5rem;
+    --card-gap: 0.5rem;
+    --card-title-size: 0.8125rem;
+    --card-title-leading: 1.125rem;
+    --page-pad: 0.5rem;
+    --page-gap: 0.5rem;
+  }
 }
 
 /* The gray baseline in dark. It follows the system (`prefers-color-scheme`, which the browser engine takes from the OS setting): no
@@ -712,6 +744,22 @@
 }
 [data-slot="title-bar"][data-size="compact"] {
   min-height: calc(var(--control-xs) + 0.25rem);
+}
+[data-slot="title-bar"][data-size="tall"] {
+  min-height: calc(var(--titlebar-height) + 0.5rem);
+}
+/* The corners of the window a direction's frame asks for (`FrameDef.window`, set by `DirectionShell`): the frame is
+   clipped to them, so a host with a transparent window shows a square, a soft or a round one. */
+[data-slot="app-shell"].window-square {
+  border-radius: 0;
+}
+[data-slot="app-shell"].window-soft {
+  overflow: clip;
+  border-radius: 0.5rem;
+}
+[data-slot="app-shell"].window-round {
+  overflow: clip;
+  border-radius: 0.875rem;
 }
 /* The head of a screen on a phone (src/layout/page-head.tsx) stands where the bar does and is the frame's bar for the
    keyboard, with the page's own margin at its sides: its title starts where the content under it does. */

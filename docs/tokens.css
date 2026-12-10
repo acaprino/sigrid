@@ -478,6 +478,34 @@
   --page-pad: 0.5rem;
   --page-gap: 0.5rem;
 }
+[data-direction="workbench"], [data-direction="workbench"] :where([data-scheme], [style*="--elevation-xs"]) {
+  --flat: 0 0 0 0 transparent;
+  --elevation-light-xs: var(--flat);
+  --elevation-light-sm: var(--flat);
+  --elevation-light-md: 0 4px 12px -4px color-mix(in srgb, var(--color-drop) 30%, transparent);
+  --elevation-light-lg: 0 8px 20px -6px color-mix(in srgb, var(--color-drop) 34%, transparent);
+  --elevation-light-float: 0 12px 28px -8px color-mix(in srgb, var(--color-drop) 38%, transparent);
+  --elevation-dark-xs: var(--flat);
+  --elevation-dark-sm: var(--flat);
+  --elevation-dark-md: 0 4px 12px -4px color-mix(in srgb, var(--color-drop) 70%, transparent);
+  --elevation-dark-lg: 0 8px 20px -6px color-mix(in srgb, var(--color-drop) 76%, transparent);
+  --elevation-dark-float: 0 12px 28px -8px color-mix(in srgb, var(--color-drop) 82%, transparent);
+  --surface-button-solid-light: var(--flat);
+  --surface-button-solid-dark: var(--flat);
+  --surface-button-pressed: var(--flat);
+  --surface-button-outline-light: var(--flat);
+  --surface-button-outline-dark: var(--flat);
+  --surface-field-light: var(--flat);
+  --surface-field-dark: var(--flat);
+}
+[data-direction="workbench"] {
+  --card-pad: 0.5rem;
+  --card-gap: 0.5rem;
+  --card-title-size: 0.8125rem;
+  --card-title-leading: 1.125rem;
+  --page-pad: 0.5rem;
+  --page-gap: 0.5rem;
+}
 :root {
   --touch-target: 44px;
   --touch-control: 36px;

@@ -17,8 +17,10 @@ import {
   WordsProvider,
   type DirectionId,
   type ThemeScheme,
+  type FrameDef,
 } from '../src/index'
 import { LUCIDE_ICONS } from '../src/icons-lucide'
+import { TABLER_ICONS } from '../src/icons-tabler'
 import { NEOTOKYO_ICONS } from '../src/icons-neotokyo'
 import { PHOSPHOR_ICONS } from '../src/icons-phosphor'
 import {
@@ -124,6 +126,7 @@ const ICON_PACK_FOR = {
   kinetic: PHOSPHOR_ICONS,
   neotokyo: NEOTOKYO_ICONS,
   desk: LUCIDE_ICONS,
+  workbench: TABLER_ICONS,
 } as const
 
 function applyLook(el: HTMLElement, choice: Choice, scheme: ThemeScheme, color: string) {
@@ -1058,7 +1061,16 @@ function CleanFrame({
   )
 }
 
+/** The three frames the workstation is shown in: two practical ones and a roomy one, the same app in each. */
+type DeskStyle = 'desk' | 'workbench' | 'round'
+const DESK_STYLE: Record<DeskStyle, { direction: 'desk' | 'workbench' | 'clean'; label: string; color: string; corner: string; frame?: Partial<FrameDef> }> = {
+  desk: { direction: 'desk', label: 'Desk', color: '#b86a00', corner: '' },
+  workbench: { direction: 'workbench', label: 'Workbench', color: '#4772b3', corner: 'rounded-lg' },
+  round: { direction: 'clean', label: 'Clean, finestra tonda', color: '#3b6ef5', corner: 'rounded-2xl', frame: { top: 'bar', nav: 'sidebar', bar: 'tall', window: 'round', foot: 'none', statusBar: false } },
+}
+
 function DeskFrame({
+  style,
   scheme,
   color,
   caption,
@@ -1068,6 +1080,7 @@ function DeskFrame({
   onPlaceChange,
   onToggleScheme,
 }: {
+  style: DeskStyle
   scheme: ThemeScheme
   color: string
   caption: string
@@ -1081,18 +1094,18 @@ function DeskFrame({
   const [layer, setLayer] = React.useState<HTMLDivElement | null>(null)
   React.useLayoutEffect(() => {
     const el = ref.current
-    if (el) applyDirection(el, 'desk', { scheme, color })
-  }, [scheme, color])
+    if (el) applyDirection(el, DESK_STYLE[style].direction, { scheme, color })
+  }, [style, scheme, color])
 
   return (
     <div className="flex flex-col items-center gap-2">
       <div className="flex items-center gap-2 text-xs font-medium text-ink-mute">
         <span>{caption}</span>
       </div>
-      <div ref={ref} style={{ width, height, ['--app-height' as string]: `${height}px` }} className="relative overflow-hidden border border-line bg-paper text-ink shadow-lg">
-        <IconProvider pack={LUCIDE_ICONS}>
+      <div ref={ref} style={{ width, height, ['--app-height' as string]: `${height}px` }} className={`relative overflow-hidden border border-line bg-paper text-ink shadow-lg ${DESK_STYLE[style].corner}`}>
+        <IconProvider pack={ICON_PACK_FOR[DESK_STYLE[style].direction]}>
           <PortalContainerProvider container={layer}>
-            <DeskDemo scheme={scheme} onToggleScheme={onToggleScheme} place={place} onPlaceChange={onPlaceChange} />
+            <DeskDemo scheme={scheme} onToggleScheme={onToggleScheme} place={place} onPlaceChange={onPlaceChange} direction={DESK_STYLE[style].direction} frame={DESK_STYLE[style].frame} />
           </PortalContainerProvider>
           <div ref={setLayer} className="pointer-events-none absolute inset-0 z-40 transform-gpu *:pointer-events-auto" />
         </IconProvider>
@@ -1141,7 +1154,9 @@ function DirectionLab() {
   const [seed, setSeed] = React.useState<string>('#d14500')
   const [suiteSeed, setSuiteSeed] = React.useState<string>('#006398')
   const [officeSeed, setOfficeSeed] = React.useState<string>('#3b6ef5')
-  const [deskSeed, setDeskSeed] = React.useState<string>('#b86a00')
+  const initialDeskStyleParam = params.get('deskStyle')
+  const [deskStyle, setDeskStyle] = React.useState<DeskStyle>(initialDeskStyleParam === 'workbench' || initialDeskStyleParam === 'round' ? initialDeskStyleParam : 'desk')
+  const [deskSeed, setDeskSeed] = React.useState<string>(DESK_STYLE[initialDeskStyleParam === 'workbench' || initialDeskStyleParam === 'round' ? initialDeskStyleParam : 'desk'].color)
   const [deskPlace, setDeskPlace] = React.useState<DeskPlaceId>(initialDeskPlace)
   const [cleanDensity, setCleanDensity] = React.useState<'normal' | 'compact'>(initialDensity)
   const [view, setView] = React.useState<ViewMode>(initialView)
@@ -1160,7 +1175,7 @@ function DirectionLab() {
       return
     }
     if (lab === 'desk') {
-      applyDirection(document.documentElement, 'desk', { scheme, color: deskSeed })
+      applyDirection(document.documentElement, DESK_STYLE[deskStyle].direction, { scheme, color: deskSeed })
       document.documentElement.lang = 'en'
       return
     }
@@ -1171,7 +1186,7 @@ function DirectionLab() {
     }
     applyLook(document.documentElement, view === 'pair-base' ? 'base' : choice, scheme, seed)
     document.documentElement.lang = 'it'
-  }, [lab, choice, scheme, seed, suiteSeed, officeSeed, deskSeed, cleanDensity, view, ddView, cleanView])
+  }, [lab, choice, scheme, seed, suiteSeed, officeSeed, deskSeed, deskStyle, cleanDensity, view, ddView, cleanView])
 
   const activePack = lab === 'kinetic' ? ICON_PACK_FOR[choice] : lab === 'clean' || lab === 'desk' ? LUCIDE_ICONS : DREAMDIVER_ICONS
   const toggleScheme = () => setScheme((s) => (s === 'dark' ? 'light' : 'dark'))
@@ -1197,11 +1212,23 @@ function DirectionLab() {
                 <ToggleGroupItem value="dreamdiver">Dreamdiver (Imago)</ToggleGroupItem>
                 <ToggleGroupItem value="clean">Professional</ToggleGroupItem>
                 <ToggleGroupItem value="kinetic">Kinetic (Phazly)</ToggleGroupItem>
-                <ToggleGroupItem value="desk">Desk (terminal)</ToggleGroupItem>
+                <ToggleGroupItem value="desk">Workstation (telai)</ToggleGroupItem>
               </ToggleGroup>
 
               {lab === 'desk' ? (
                 <>
+                  <ToggleGroup
+                    aria-label="Telaio"
+                    value={deskStyle}
+                    onValueChange={(v) => {
+                      setDeskStyle(v as DeskStyle)
+                      setDeskSeed(DESK_STYLE[v as DeskStyle].color)
+                    }}
+                  >
+                    <ToggleGroupItem value="desk">Desk</ToggleGroupItem>
+                    <ToggleGroupItem value="workbench">Workbench</ToggleGroupItem>
+                    <ToggleGroupItem value="round">Clean tonda</ToggleGroupItem>
+                  </ToggleGroup>
                   <ToggleGroup aria-label="Tema" value={scheme} onValueChange={(v) => setScheme(v as ThemeScheme)}>
                     <ToggleGroupItem value="light">Chiaro</ToggleGroupItem>
                     <ToggleGroupItem value="dark">Scuro</ToggleGroupItem>
@@ -1349,9 +1376,10 @@ function DirectionLab() {
             <main className="flex flex-1 flex-wrap items-start justify-center gap-8 p-6">
               {lab === 'desk' ? (
                 <DeskFrame
+                  style={deskStyle}
                   scheme={scheme}
                   color={deskSeed}
-                  caption={`Desk · Workstation · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 1440×860`}
+                  caption={`${DESK_STYLE[deskStyle].label} · Workstation · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 1440×860`}
                   width={1440}
                   height={860}
                   place={deskPlace}

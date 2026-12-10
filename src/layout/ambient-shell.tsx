@@ -98,8 +98,10 @@ type AmbientShellBaseProps = {
   keys?: React.ReactNode | undefined
   /** Status strip rendered in `AppShell`'s `status` region (under the title bar) when `frame.statusBar` is true on wide frames. */
   status?: React.ReactNode | undefined
-  /** Optional footer strip forwarded to `AppShell`'s `footer` on wide frames (e.g. `KeyHints`). */
+  /** The app's status at the foot of the window on wide frames (`StatusCell`s), where the frame's `foot` is `'status'` or `'both'`. */
   footer?: React.ReactNode | undefined
+  /** The keys that work now (`KeyHints`), at the end of the foot on wide frames, where the frame's `foot` is `'keys'` or `'both'`. */
+  footerKeys?: React.ReactNode | undefined
   /** Optional `Inspector` panel docked on wide frames and promoted to a full page on narrow frames. */
   inspector?: React.ReactNode | undefined
   /** Where the docked inspector stands on wide frames: `'end'` (default) or `'sidebar'`. */
@@ -223,6 +225,7 @@ function DirectionShell({
   keys,
   status,
   footer,
+  footerKeys,
   inspector,
   inspectorAt,
   actions,
@@ -342,6 +345,23 @@ function DirectionShell({
     ) : null
 
   const useMenuTop = !narrow && resolved.top === "menu"
+  const bar = resolved.bar ?? (resolved.top === "menu" ? "low" : "regular")
+  const barSize = bar === "low" ? "compact" : bar === "tall" ? "tall" : "default"
+  const foot = resolved.foot ?? "both"
+  const footStatus = foot === "status" || foot === "both" ? footer : undefined
+  const footKeys = foot === "keys" || foot === "both" ? footerKeys : undefined
+  const wideFooter =
+    footStatus && footKeys ? (
+      <>
+        {footStatus}
+        <div data-slot="direction-shell-foot-keys" className="ms-auto flex min-w-0 items-center ps-3">
+          {footKeys}
+        </div>
+      </>
+    ) : (
+      (footStatus ?? footKeys)
+    )
+  const windowClass = resolved.window ? `window-${resolved.window}` : undefined
   const keysRow =
     !narrow && effectiveNav === "keys" ? (
       <Toolbar aria-label={navAriaLabel} size="sm">
@@ -365,14 +385,26 @@ function DirectionShell({
     ) : null
 
   const wideTitleBar = useUnifiedTop || useFramelessTop ? undefined : useMenuTop ? (
-    <TitleBar size="compact" dragProps={dragProps} windowControls={windowControls}>
+    <TitleBar size={barSize} dragProps={dragProps} windowControls={windowControls}>
       <ToolbarBrand name={brandName} mark={brandMark} page={menus?.length ? undefined : brandPage} />
       {menus?.length ? <Menubar aria-label={menusLabel ?? brandName} variant="flush" windowKeys menus={menus} /> : null}
+      {effectiveNav === "tabs" ? (
+        <>
+          <ToolbarSeparator />
+          <ToolbarTabs aria-label={navAriaLabel} value={place} onValueChange={onPlaceChange} onReselect={onPlaceReselect}>
+            {places.map((item) => (
+              <ToolbarTab key={item.id} value={item.id} disabled={item.disabled}>
+                {item.label}
+              </ToolbarTab>
+            ))}
+          </ToolbarTabs>
+        </>
+      ) : null}
       <ToolbarSpacer />
       {tools}
     </TitleBar>
   ) : (
-    <TitleBar dragProps={dragProps} windowControls={windowControls}>
+    <TitleBar size={barSize} dragProps={dragProps} windowControls={windowControls}>
       <Toolbar aria-label={brandName}>
         {wideDrawerTrigger}
         <ToolbarBrand name={brandName} mark={brandMark} page={brandPage} />
@@ -546,9 +578,9 @@ function DirectionShell({
       topActions={useUnifiedTop && tools ? <Toolbar aria-label={brandName}>{tools}</Toolbar> : undefined}
       tabs={narrow ? undefined : keysRow ? <>{keysRow}{tabs}</> : tabs}
       status={!narrow && resolved.statusBar ? status : undefined}
-      footer={narrow ? undefined : footer}
+      footer={narrow ? undefined : wideFooter}
       bottomBar={narrowBottomBar}
-      className={className}
+      className={windowClass ? (className ? `${windowClass} ${className}` : windowClass) : className}
     >
       <ShellSidebarSync onChange={setSidebarMode} />
       {content}

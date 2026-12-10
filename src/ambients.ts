@@ -48,6 +48,13 @@ export type FrameGround = 'paper' | 'quiet'
 /** Horizontal content measure, matching `Column`'s widths (`'page'`, `'prose'`) or full width (`'full'`). */
 export type FrameMeasure = 'full' | 'page' | 'prose'
 
+/** The height of the title bar: the thin caption of a classic desktop program (`'low'`), the toolkit's own (`'regular'`) or a roomy one (`'tall'`). */
+export type FrameBar = 'low' | 'regular' | 'tall'
+/** The corners of the window the frame fills: `'square'` 0px, `'soft'` 8px or `'round'` 14px. Only a host that clips the page to the window shows them. */
+export type FrameWindow = 'square' | 'soft' | 'round'
+/** What the foot of the window holds on wide frames: nothing, the app's status, the keys that work now, or both. */
+export type FrameFoot = 'none' | 'status' | 'keys' | 'both'
+
 /** Recommended structural frame carried by each Sigrid ambient and consumed by `AmbientShell`. */
 export interface FrameDef {
   readonly id: FrameId
@@ -57,6 +64,12 @@ export interface FrameDef {
   readonly statusBar: boolean
   readonly ground: FrameGround
   readonly measure: FrameMeasure
+  /** Absent: `'low'` where `top` is `'menu'`, else `'regular'`. */
+  readonly bar?: FrameBar | undefined
+  /** Absent: the host's own corners. */
+  readonly window?: FrameWindow | undefined
+  /** Absent: `'both'` (whatever the app gives the foot is drawn). */
+  readonly foot?: FrameFoot | undefined
 }
 
 /** Recommended official Sigrid icon pack id paired with an ambient (kept as data so core imports no optional packs). */
