@@ -55,3 +55,9 @@ opencode plugin add 'github:acaprino/sigrid#main::path:plugins/sigrid'
 ```
 
 To pin a release tag, replace `#main` with `#v<version>`. You can also add the entry under `"plugins"` in `opencode.json`.
+
+### Pi, DeepSeek Harness and Hermes Agent
+
+From a checkout, use `pi install ./plugins/sigrid` or `dsh plugin --profile tui add "file:$PWD/plugins/sigrid"`. Start DeepSeek with the same profile. For Hermes run `hermes plugins install 'acaprino/sigrid#plugins/sigrid' --enable`. All three hosts receive the skills in this directory.
+
+The [suite compatibility record](https://github.com/acaprino/mukade/blob/develop/docs/verification/harness-support.md) names the last version that passed the live installation, removal and process tests.

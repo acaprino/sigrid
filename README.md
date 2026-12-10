@@ -110,3 +110,5 @@ Report bugs or request reusable parts in [GitHub Issues](https://github.com/acap
 ## License
 
 [MIT](LICENSE). See the [component provenance register](docs/component-provenance.md) and [third-party notices](THIRD_PARTY.md) for credits and upstream licenses.
+
+The [cross-application harness tests](https://github.com/acaprino/mukade/blob/develop/docs/verification/harness-support.md) record the most recent verified version of each CLI, including plugin installation, removal and process shutdown.

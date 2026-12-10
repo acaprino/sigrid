@@ -26,7 +26,7 @@ const fail = (message) => { console.error(`release: ${message}`); process.exit(1
 const eol = (text) => (text.includes('\r\n') ? '\r\n' : '\n');
 const load = (path) => { const raw = readFileSync(path, 'utf8'); return { raw, text: raw.replace(/\r\n/g, '\n'), nl: eol(raw) }; };
 const save = (path, file, text) => writeFileSync(path, file.nl === '\r\n' ? text.replace(/\n/g, '\r\n') : text);
-const kind = (path) => (path.endsWith('.json') ? 'json' : path.endsWith('.toml') ? 'toml' : path.endsWith('.py') ? 'python' : fail(`${path}: unknown kind`));
+const kind = (path) => ((path.endsWith('.json') || path === 'plugins/sigrid/plugin.yaml') ? 'json' : path.endsWith('.toml') ? 'toml' : path.endsWith('.py') ? 'python' : fail(`${path}: unknown kind`));
 
 // Each reader returns [start, end] of the version string inside the text.
 function locate(path, text) {

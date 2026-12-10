@@ -169,3 +169,5 @@ toolkit's own. Then look at the screen in a browser yourself, wide and at 390px,
 
 Say which components you used, what each check found and what you could not verify (a check you did not run, what
 you did not see in a browser). For a review, give what `docs/design-laws.md` asks for: the job and the tasks, what is missing, then its table.
+
+For an app with `@acaprino/imago` in its dependencies, read `node_modules/@acaprino/imago/docs/design-file.md` before editing the shell. Use the layouts and commands in `node_modules/@acaprino/imago/docs/using-imago.md`. Run `npx --no imago-check --root .` after the change.
