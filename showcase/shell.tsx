@@ -102,6 +102,14 @@ import { WidgetGridExample } from './widget-grid'
 import { Kanban } from './kanban'
 import { Voice } from './voice'
 import { ResponseStreamShowcase } from './response-stream'
+import {
+  AgentHandoffShowcase,
+  AgentTrailShowcase,
+  ChangeSummaryShowcase,
+  DecisionInboxShowcase,
+  ToolCallCardShowcase,
+  TraceWaterfallShowcase,
+} from './agent-patterns'
 import { LinesComposers } from './lines-composer'
 import { Schedules } from './schedule'
 import { CodeViews, Terminals } from './terminal-code'
@@ -600,12 +608,18 @@ export function ShowcaseShell({
       case 'toolbar-pager': return <ToolbarPagerSample />
       case 'chat': return <ChatParts />
       case 'agent-steering': return <Steering animated={animated} />
+      case 'agent-handoff': return <AgentHandoffShowcase animated={animated} />
+      case 'trace-waterfall': return <TraceWaterfallShowcase animated={animated} />
       case 'lines-composer': return <LinesComposers animated={animated} />
       case 'voice': return <Voice animated={animated} />
       case 'statistical-charts': return <StatisticalCharts />
       case 'treemap': return <Treemaps />
       case 'heatmap': return <Heatmaps />
       case 'permission-request': return <Permissions />
+      case 'change-summary': return <ChangeSummaryShowcase animated={animated} />
+      case 'decision-inbox': return <DecisionInboxShowcase animated={animated} />
+      case 'tool-call-card': return <ToolCallCardShowcase animated={animated} />
+      case 'agent-trail': return <AgentTrailShowcase animated={animated} />
       case 'response-stream': return <ResponseStreamShowcase animated={animated} />
       case 'wizard': return <Wizards animated={animated} />
       case 'auth-form': return <AuthForms animated={animated} />

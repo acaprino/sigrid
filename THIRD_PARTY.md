@@ -50,6 +50,34 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## affectUI design reference
+
+Sigrid's `ChangeSummary`, `DecisionInbox`, `ToolCallCard` and `ToolCallGroup` adapt the open-source MIT components (`components/change-summary-clean.tsx`, `components/decision-inbox-clean.tsx` and `components/tool-call-card-clean.tsx`) from [affectUI](https://github.com/flohoeller/affectui) at commit `93031a4ba1350b3e498eb150da89b5e96a98cfbc`. Sigrid supplies its own theme tokens, non-looping state indicators, icons across all packs, R3/R4-compliant controls, RTL layout, forced-colors rules and English/Italian words. `AgentTrail`, `AgentHandoff` and `TraceWaterfall` draw interaction inspiration from affectUI's public reference documentation without reading Pro source code. See the [component provenance register](docs/component-provenance.md).
+
+```text
+MIT License
+
+Copyright (c) 2026 Florian Höller (adfects)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## Apache ECharts design reference
 
 Sigrid's statistical charts draw on [Apache ECharts](https://echarts.apache.org/en/index.html) for the

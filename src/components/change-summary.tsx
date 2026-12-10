@@ -1,0 +1,181 @@
+// What changed since the last scan, checkpoint or period, one item per row inside a single raised card: a heading row
+// with an icon and optional period/context at the end, followed by hairline-separated definition rows pairing each
+// label with a tinted direction/state mark (`good`, `bad`, `warning`, `neutral`) and its readable change text.
+// Adapts to narrow containers via a container query in `theme.css` so each label stacks above its change without
+// clipping numbers, uses Sigrid's own tokens, icons across all packs, tabular figures, logical RTL spacing, forced-
+// colors elevation borders and English/Italian words. Motion is gated on `useMotionAllowed` with no looping effects.
+'use client'
+
+import * as React from 'react'
+import { Icon, isIconName, type IconName } from '../icons'
+import { useMotionAllowed } from '../internal/motion'
+import { cn } from '../lib/utils'
+import { useWords } from '../words'
+
+/** Semantic tone of a single change row. */
+export type ChangeTone = 'good' | 'bad' | 'warning' | 'neutral'
+
+/** Arrow direction for `good` and `bad` rows. Defaults to `up` for `good` and `down` for `bad`. */
+export type ChangeDirection = 'up' | 'down'
+
+/** One metric or state delta shown in `ChangeSummary`. */
+export type MetricChange = {
+  /** Optional stable identifier. Falls back to label + index. */
+  readonly id?: string | undefined
+  /** What is being measured or tracked («Installed copies», «Active version»). */
+  readonly label: string
+  /** What happened, in words and figures («Up 6.1% to 18.2K», «2 shadowed by PATH»). */
+  readonly change: string
+  /** Optional quiet second line under `change` (a path, version range or hint). */
+  readonly detail?: string | undefined
+  /** `good`: success arrow, `bad`: destructive arrow, `warning`: warning alert mark, `neutral`: muted dash. */
+  readonly tone?: ChangeTone | undefined
+  /** Arrow direction when `tone` is `good` or `bad`. Defaults to `up` for `good` and `down` for `bad`. */
+  readonly direction?: ChangeDirection | undefined
+}
+
+export type ChangeSummaryProps = {
+  /** Card heading. Absent: the toolkit's localized «What's changed» / «Cosa è cambiato». */
+  title?: string | undefined
+  /** Short muted context at the end of the heading («This week», «After scan»). */
+  period?: string | undefined
+  /** Leading 16px icon in the header: a Sigrid `IconName` or custom node. Defaults to `stats`. */
+  icon?: IconName | React.ReactNode | undefined
+  /** The rows to display, in order. */
+  changes: readonly MetricChange[]
+  /** Staggered row entrance when added. Absent: follows `MotionProvider`. */
+  animated?: boolean | undefined
+  className?: string | undefined
+}
+
+const TONE_CLASS: Record<ChangeTone, string> = {
+  good: 'bg-success-soft text-success',
+  bad: 'bg-destructive-soft text-destructive',
+  warning: 'bg-warning-soft text-warning',
+  neutral: 'bg-ink/6 text-ink-mute',
+}
+
+function resolveTone(tone: ChangeTone | undefined): ChangeTone {
+  return tone === 'good' || tone === 'bad' || tone === 'warning' ? tone : 'neutral'
+}
+
+/** Compact summary card showing what changed since the last scan, run or period, one item per hairline row. */
+function ChangeSummary({ title, period, icon, changes, animated, className }: ChangeSummaryProps) {
+  const words = useWords().changeSummary
+  const motionAllowed = useMotionAllowed(animated)
+  const heading = title ?? words.defaultTitle
+  const headerIcon =
+    icon === undefined ? (
+      <Icon name="stats" className="size-4" />
+    ) : typeof icon === 'string' && isIconName(icon) ? (
+      <Icon name={icon} className="size-4" />
+    ) : (
+      icon
+    )
+
+  return (
+    <section
+      data-slot="change-summary"
+      data-animated={motionAllowed ? '' : undefined}
+      aria-label={heading}
+      className={cn(
+        'w-full min-w-0 overflow-hidden rounded-lg bg-raised text-ink shadow-xs',
+        className,
+      )}
+    >
+      <header
+        data-slot="change-summary-head"
+        className="flex min-h-11 items-center justify-between gap-3 px-4 py-2"
+      >
+        <span data-slot="change-summary-title" className="inline-flex min-w-0 items-center gap-2 text-sm font-medium text-ink">
+          <span data-slot="change-summary-icon" aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center text-ink-mute">
+            {headerIcon}
+          </span>
+          <span dir="auto" title={heading} className="min-w-0 truncate">
+            {heading}
+          </span>
+        </span>
+        {period ? (
+          <span
+            data-slot="change-summary-period"
+            dir="auto"
+            title={period}
+            className="max-w-1/2 shrink truncate text-2xs text-ink-mute tabular-nums"
+          >
+            {period}
+          </span>
+        ) : null}
+      </header>
+
+      {changes.length > 0 ? (
+        <dl data-slot="change-summary-list" className="m-0">
+          {changes.map((item, index) => {
+            const tone = resolveTone(item.tone)
+            const direction: ChangeDirection = item.direction ?? (tone === 'bad' ? 'down' : 'up')
+            const markIcon: IconName =
+              tone === 'warning' ? 'alert' : tone === 'neutral' ? 'minus' : direction === 'down' ? 'moveDown' : 'moveUp'
+            const srTone =
+              tone === 'warning'
+                ? words.attention
+                : tone === 'neutral'
+                  ? words.unchanged
+                  : direction === 'down'
+                    ? words.down
+                    : words.up
+
+            return (
+              <div
+                key={item.id ?? `${index}-${item.label}`}
+                data-slot="change-summary-row"
+                data-tone={tone}
+                className="border-t border-line px-4 py-3 transition-colors hover:bg-ink/4 pointer-coarse:min-h-13"
+              >
+                <dt
+                  data-slot="change-summary-label"
+                  dir="auto"
+                  title={item.label}
+                  className="min-w-0 truncate text-start text-sm font-medium text-ink"
+                >
+                  {item.label}
+                </dt>
+                <dd data-slot="change-summary-change" className="m-0 flex min-w-0 items-start gap-2 text-sm text-ink-soft">
+                  <span
+                    data-slot="change-summary-trend"
+                    data-tone={tone}
+                    aria-hidden="true"
+                    className={cn('mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-sm', TONE_CLASS[tone])}
+                  >
+                    <Icon name={markIcon} className="size-3.5" />
+                  </span>
+                  <span className="sr-only">{srTone}: </span>
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span
+                      data-slot="change-summary-text"
+                      dir="auto"
+                      title={item.change}
+                      className="font-numeric min-w-0 text-start whitespace-pre-line wrap-anywhere"
+                    >
+                      {item.change}
+                    </span>
+                    {item.detail ? (
+                      <span
+                        data-slot="change-summary-detail"
+                        dir="auto"
+                        title={item.detail}
+                        className="min-w-0 truncate text-start text-2xs text-ink-mute"
+                      >
+                        {item.detail}
+                      </span>
+                    ) : null}
+                  </span>
+                </dd>
+              </div>
+            )
+          })}
+        </dl>
+      ) : null}
+    </section>
+  )
+}
+
+export { ChangeSummary }

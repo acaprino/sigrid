@@ -407,4 +407,38 @@ test('TurntablePlayer switches to the compact console deck on narrow/mobile view
     bodyIndent: parseFloat(getComputedStyle(node.querySelector('[data-slot="response-stream-body"]')!).paddingInlineStart),
   }))
   expect(streamMetrics).toEqual({ overflow: 0, fitsViewport: true, bodyIndent: 0 })
+
+  // AgentHandoff: expand lost item, restore it, pass task forward to Verifier, and check 390px vertical stack.
+  await page.setViewportSize({ width: 1280, height: 840 })
+  await page.goto('/?view=assemblies#agent-handoff')
+  const handoff = page.locator('[data-slot="agent-handoff"]')
+  await expect(handoff).toBeVisible()
+  await handoff.getByRole('button', { name: /3 raw terminal transcripts/ }).click()
+  await handoff.getByRole('button', { name: 'Add back 3 raw terminal transcripts' }).click()
+  await expect(handoff.getByText('4 passed')).toBeVisible()
+  await handoff.getByRole('button', { name: 'Pass Session handoff #42 to a later agent' }).click()
+  await handoff.getByRole('button', { name: 'Pass to Verifier' }).click()
+  await expect(handoff.getByText('4 edited files (+186 -14)')).toBeVisible()
+  await page.setViewportSize({ width: 390, height: 844 })
+  expect(await handoff.evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0)
+
+  // TraceWaterfall: inspect slowest span via keyboard and verify dialog opens & closes cleanly.
+  await page.setViewportSize({ width: 1280, height: 840 })
+  await page.goto('/?view=assemblies#trace-waterfall')
+  const waterfall = page.locator('[data-slot="trace-waterfall"]')
+  await expect(waterfall).toBeVisible()
+  await waterfall.getByRole('treeitem', { name: /Build handoff summary/ }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  // DecisionInbox & AgentTrail live controls.
+  await page.goto('/?view=components#decision-inbox')
+  await page.getByRole('button', { name: 'Replace hook' }).click()
+  await expect(page.getByText('2 need your input')).toBeVisible()
+
+  await page.goto('/?view=components#agent-trail')
+  await page.getByRole('button', { name: 'Needs you' }).click()
+  await page.getByRole('button', { name: 'Approve' }).click()
+  await expect(page.getByLabel('5 of 5 steps done')).toBeVisible()
 })

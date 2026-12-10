@@ -3,6 +3,7 @@
 // of rows, the attachments and their viewer, the look settings. An assembly may use every level before it. Those that
 // rest on a library an app may not need are entries of their own: `/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`,
 // `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/chart`.
+export { AgentHandoff, type AgentHandoffProps, type Handoff, type HandoffAgent, type HandoffItem, type HandoffItemKind, type HandoffTask, type HandoffTaskStatus } from './assemblies/agent-handoff'
 export { AgentSteering, type AgentSteeringProps, type SteeringNote, type SteeringStep } from './assemblies/agent-steering'
 export { AttachmentMarks, AttachmentsSection, stateText, summarize, typedUrl, type AttachmentMarksInput, type AttachmentState, type AttachmentSummary, type AttachmentView, type AttachmentsSectionProps } from './assemblies/Attachments'
 export { AttachmentViewer, VIEWER_ZOOMS, type AttachmentViewerProps, type AttachmentViewerStatus, type ViewerPage } from './assemblies/AttachmentViewer'
@@ -88,6 +89,7 @@ export {
 export { SWIPE_DISTANCE_PX, SWIPE_FLICK, SwipeDeck, type SwipeDeckLayout, type SwipeDeckProps, type SwipeDirection } from './assemblies/swipe-deck'
 export { SwipePager, type SwipePagerProps } from './assemblies/swipe-pager'
 export { ThemeGallery, type ThemeGalleryProps } from './assemblies/ThemeGallery'
+export { TraceWaterfall, type TraceSpan, type TraceSpanKind, type TraceSpanStatus, type TraceWaterfallProps } from './assemblies/trace-waterfall'
 export { Tree, type TreeNode, type TreeProps } from './assemblies/tree'
 export { Lightbox, type LightboxImage, type LightboxProps } from './assemblies/lightbox'
 export { Wizard, type WizardProps, type WizardStep } from './assemblies/wizard'

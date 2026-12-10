@@ -4209,6 +4209,42 @@
          "doc": "What `ResponseStream` says by itself: streaming states, steer/queued chips, bends, footer actions and live announcements."
         },
         {
+         "name": "changeSummary",
+         "type": "{ readonly defaultTitle: string; readonly up: string; readonly down: string; readonly unchanged: string; readonly attention: string; }",
+         "required": true,
+         "doc": "What `ChangeSummary` says by itself."
+        },
+        {
+         "name": "decisionInbox",
+         "type": "{ readonly label: string; readonly needsInput: (count: string, raw: number) => string; readonly allCaughtUp: string; readonly empty: string; readonly expand: (title: string) => string; readonly decid…",
+         "required": true,
+         "doc": "What `DecisionInbox` says by itself."
+        },
+        {
+         "name": "toolCall",
+         "type": "{ readonly usedTools: (count: string, raw: number) => string; readonly usingTools: string; readonly failedCount: (count: number) => string; readonly arguments: string; readonly result: string; readon…",
+         "required": true,
+         "doc": "What `ToolCallCard` and `ToolCallGroup` say by itself."
+        },
+        {
+         "name": "agentTrail",
+         "type": "{ readonly defaultTitle: string; readonly progress: (done: number, total: number) => string; readonly done: string; readonly running: string; readonly pending: string; readonly approval: string; read…",
+         "required": true,
+         "doc": "What `AgentTrail` says by itself."
+        },
+        {
+         "name": "agentHandoff",
+         "type": "{ readonly label: string; readonly fromTo: (from: string, to: string) => string; readonly itemsLabel: (task: string) => string; readonly tasksLabel: string; readonly upNext: string; readonly passedCo…",
+         "required": true,
+         "doc": "What `AgentHandoff` says by itself."
+        },
+        {
+         "name": "traceWaterfall",
+         "type": "{ readonly defaultTitle: string; readonly live: string; readonly done: string; readonly failed: string; readonly slowest: string; readonly duration: string; readonly cost: string; readonly tokens: st…",
+         "required": true,
+         "doc": "What `TraceWaterfall` says by itself."
+        },
+        {
          "name": "permission",
          "type": "{ readonly allow: string; readonly deny: string; readonly change: string; readonly scope: string; readonly asks: string; }",
          "required": true,
@@ -4547,6 +4583,36 @@
          "name": "responseStream",
          "type": "Partial<{ readonly answerOf: (agent: string) => string; readonly writing: string; readonly waiting: string; readonly stopped: string; readonly failed: string; readonly stop: string; readonly continue…",
          "doc": "What `ResponseStream` says by itself: streaming states, steer/queued chips, bends, footer actions and live announcements."
+        },
+        {
+         "name": "changeSummary",
+         "type": "Partial<{ readonly defaultTitle: string; readonly up: string; readonly down: string; readonly unchanged: string; readonly attention: string; }>",
+         "doc": "What `ChangeSummary` says by itself."
+        },
+        {
+         "name": "decisionInbox",
+         "type": "Partial<{ readonly label: string; readonly needsInput: (count: string, raw: number) => string; readonly allCaughtUp: string; readonly empty: string; readonly expand: (title: string) => string; readon…",
+         "doc": "What `DecisionInbox` says by itself."
+        },
+        {
+         "name": "toolCall",
+         "type": "Partial<{ readonly usedTools: (count: string, raw: number) => string; readonly usingTools: string; readonly failedCount: (count: number) => string; readonly arguments: string; readonly result: string…",
+         "doc": "What `ToolCallCard` and `ToolCallGroup` say by itself."
+        },
+        {
+         "name": "agentTrail",
+         "type": "Partial<{ readonly defaultTitle: string; readonly progress: (done: number, total: number) => string; readonly done: string; readonly running: string; readonly pending: string; readonly approval: stri…",
+         "doc": "What `AgentTrail` says by itself."
+        },
+        {
+         "name": "agentHandoff",
+         "type": "Partial<{ readonly label: string; readonly fromTo: (from: string, to: string) => string; readonly itemsLabel: (task: string) => string; readonly tasksLabel: string; readonly upNext: string; readonly …",
+         "doc": "What `AgentHandoff` says by itself."
+        },
+        {
+         "name": "traceWaterfall",
+         "type": "Partial<{ readonly defaultTitle: string; readonly live: string; readonly done: string; readonly failed: string; readonly slowest: string; readonly duration: string; readonly cost: string; readonly to…",
+         "doc": "What `TraceWaterfall` says by itself."
         },
         {
          "name": "permission",
@@ -7875,6 +7941,257 @@
    "import": "@acaprino/sigrid/components",
    "files": [
     {
+     "file": "src/components/agent-trail.tsx",
+     "about": "The steps an agent works through, as one quiet vertical trail: done steps with their duration, the current running\nstep branching into expandable live substeps (folding >6 rows to 5 around the active one), and gated steps that\nshow a dashed approval ring until reached, then an inline «Needs you» approval panel with Approve / Decline and Esc\nfocus return. Uses Sigrid tokens, icons across all packs, tabular figures, logical RTL alignment, coarse-pointer\nhit targets, non-looping state marks, forced-colors borders and English/Italian words.",
+     "components": [
+      {
+       "name": "AgentTrail",
+       "doc": "Sequential execution trail with expandable substeps and inline approval gates.",
+       "props": [
+        {
+         "name": "steps",
+         "type": "readonly TrailStep[]",
+         "required": true,
+         "doc": "Steps in execution order."
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "doc": "Task heading shown in the header beside the completion count. Omit both `title` and `agent` for no header."
+        },
+        {
+         "name": "agent",
+         "type": "TrailAgent",
+         "doc": "Agent or model working through the trail."
+        },
+        {
+         "name": "expanded",
+         "type": "readonly string[]",
+         "doc": "Controlled ids of expanded steps. Absent: running step opens automatically, others toggle on press."
+        },
+        {
+         "name": "onExpandedChange",
+         "type": "((ids: string[]) => void)"
+        },
+        {
+         "name": "onApprove",
+         "type": "((step: TrailStep) => void)",
+         "doc": "Called when the person approves a `waiting` step. Enables the inline «Needs you» approval panel."
+        },
+        {
+         "name": "onDecline",
+         "type": "((step: TrailStep) => void)",
+         "doc": "Called when the person declines a `waiting` step. Enables the inline «Needs you» approval panel."
+        },
+        {
+         "name": "labels",
+         "type": "Partial<{ readonly title: string; readonly running: string; readonly approval: string; readonly waiting: string; readonly failed: string; readonly declined: string; readonly done: string; readonly pe…",
+         "doc": "Override any built-in label."
+        },
+        {
+         "name": "variant",
+         "type": "\"plain\" | \"raised\"",
+         "doc": "Surface weight: `'raised'` (default standalone card) or `'plain'` (flush inside a card or message)."
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "AgentTrailLabels",
+       "doc": "Optional word overrides for `AgentTrail`. Absent entries fall back to `WordsProvider`.",
+       "fields": [
+        {
+         "name": "title",
+         "type": "string"
+        },
+        {
+         "name": "running",
+         "type": "string"
+        },
+        {
+         "name": "approval",
+         "type": "string"
+        },
+        {
+         "name": "waiting",
+         "type": "string"
+        },
+        {
+         "name": "failed",
+         "type": "string"
+        },
+        {
+         "name": "declined",
+         "type": "string"
+        },
+        {
+         "name": "done",
+         "type": "string"
+        },
+        {
+         "name": "pending",
+         "type": "string"
+        },
+        {
+         "name": "empty",
+         "type": "string"
+        },
+        {
+         "name": "untitled",
+         "type": "string"
+        },
+        {
+         "name": "earlier",
+         "type": "((count: number) => string)"
+        },
+        {
+         "name": "more",
+         "type": "((count: number) => string)"
+        },
+        {
+         "name": "fewer",
+         "type": "string"
+        },
+        {
+         "name": "approve",
+         "type": "string"
+        },
+        {
+         "name": "decline",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "TrailAgent",
+       "doc": "Agent identity shown in the optional `AgentTrail` header.",
+       "fields": [
+        {
+         "name": "name",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "logo",
+         "type": "React.ReactNode"
+        }
+       ]
+      },
+      {
+       "name": "TrailStep",
+       "doc": "One phase of an agent run in `AgentTrail`.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "state",
+         "type": "TrailStepState",
+         "required": true
+        },
+        {
+         "name": "duration",
+         "type": "string | number",
+         "doc": "Duration in milliseconds or custom formatted text for finished steps."
+        },
+        {
+         "name": "status",
+         "type": "string",
+         "doc": "Present-tense label while running (e.g. «Testing», «Saving»)."
+        },
+        {
+         "name": "startedAt",
+         "type": "number",
+         "doc": "Epoch ms when a running step started; drives the live timer while `state === 'running'`."
+        },
+        {
+         "name": "gate",
+         "type": "boolean",
+         "doc": "Step requires human approval before proceeding."
+        },
+        {
+         "name": "tool",
+         "type": "TrailTool",
+         "doc": "Tool or system this step acts in."
+        },
+        {
+         "name": "substeps",
+         "type": "readonly TrailSubstep[]",
+         "doc": "Nested sub-actions under this step."
+        },
+        {
+         "name": "ask",
+         "type": "string",
+         "doc": "Prompt shown above Approve / Decline when `state === 'waiting'`."
+        }
+       ]
+      },
+      {
+       "name": "TrailSubstep",
+       "doc": "One fine-grained action inside a `TrailStep`.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string"
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "state",
+         "type": "TrailSubstepState",
+         "doc": "`done` by default."
+        },
+        {
+         "name": "detail",
+         "type": "string",
+         "doc": "Short right-aligned fact (file path, line, diff count)."
+        }
+       ]
+      },
+      {
+       "name": "TrailTool",
+       "doc": "Tool or system mark shown before a step title.",
+       "fields": [
+        {
+         "name": "name",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "logo",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "icon",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "AgentTrailProps"
+     ]
+    },
+    {
      "file": "src/components/article.tsx",
      "about": "The parts of a page that is read whole, around its text: an article, a page of a wiki, of help, of a handbook. The\ntext itself is a `Prose size=\"lg\"` (or a `MarkdownBlocks variant=\"article\" size=\"lg\"`); these are what stands at its\nhead, apart in its flow, and at its foot, each with one look in every app:\n- `ArticleHeader`: the head of the page. A small word over the name (the section of the wiki, the kind of page), the\n  name on the reading scale (40px with room, 30px in a narrow place), a lead in larger soft text that says what the\n  page is about, and one quiet line of facts (who wrote it, when it changed). The name is the page's `h1`.\n- `PullQuote`: a sentence of the text said again, larger, with a slim accent line at its start (R2: where to look),\n  and who said it. One on a screen at most: two compete.\n- `TextColumns`: text that is consulted, not read from end to end (a glossary, the terms of a setting, release\n  notes), in two columns of a short measure where its place is wide enough, and in one on a phone.\n- `Footnotes` and `FootnoteRef`: the notes of a page, numbered at its foot, and the mark of each in the text. The mark\n  leads to the note and the note back to the mark, as plain anchors.\n- `Infobox`: the facts of the thing the page is about (a `DescriptionList`), on a raised surface beside the text.\n- `PageTurn`: the page before and the page after, at the foot: two links, each with the name of where it leads.\nA callout in the flow is a `Note`; the index of the page is an `OnThisPage`; the frame that puts them side by side\nis `ReadingLayout` (`@acaprino/sigrid/layout`). None holds a control of its own beyond links: the actions on a page\n(edit, history, share) are the toolbar's.",
      "components": [
@@ -8095,6 +8412,93 @@
      "also": [
       "CALENDAR_WORDS",
       "CalendarProps"
+     ]
+    },
+    {
+     "file": "src/components/change-summary.tsx",
+     "about": "What changed since the last scan, checkpoint or period, one item per row inside a single raised card: a heading row\nwith an icon and optional period/context at the end, followed by hairline-separated definition rows pairing each\nlabel with a tinted direction/state mark (`good`, `bad`, `warning`, `neutral`) and its readable change text.\nAdapts to narrow containers via a container query in `theme.css` so each label stacks above its change without\nclipping numbers, uses Sigrid's own tokens, icons across all packs, tabular figures, logical RTL spacing, forced-\ncolors elevation borders and English/Italian words. Motion is gated on `useMotionAllowed` with no looping effects.",
+     "components": [
+      {
+       "name": "ChangeSummary",
+       "doc": "Compact summary card showing what changed since the last scan, run or period, one item per hairline row.",
+       "props": [
+        {
+         "name": "title",
+         "type": "string",
+         "doc": "Card heading. Absent: the toolkit's localized «What's changed» / «Cosa è cambiato»."
+        },
+        {
+         "name": "period",
+         "type": "string",
+         "doc": "Short muted context at the end of the heading («This week», «After scan»)."
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode",
+         "doc": "Leading 16px icon in the header: a Sigrid `IconName` or custom node. Defaults to `stats`."
+        },
+        {
+         "name": "changes",
+         "type": "readonly MetricChange[]",
+         "required": true,
+         "doc": "The rows to display, in order."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Staggered row entrance when added. Absent: follows `MotionProvider`."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "MetricChange",
+       "doc": "One metric or state delta shown in `ChangeSummary`.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "doc": "Optional stable identifier. Falls back to label + index."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "What is being measured or tracked («Installed copies», «Active version»)."
+        },
+        {
+         "name": "change",
+         "type": "string",
+         "required": true,
+         "doc": "What happened, in words and figures («Up 6.1% to 18.2K», «2 shadowed by PATH»)."
+        },
+        {
+         "name": "detail",
+         "type": "string",
+         "doc": "Optional quiet second line under `change` (a path, version range or hint)."
+        },
+        {
+         "name": "tone",
+         "type": "ChangeTone",
+         "doc": "`good`: success arrow, `bad`: destructive arrow, `warning`: warning alert mark, `neutral`: muted dash."
+        },
+        {
+         "name": "direction",
+         "type": "ChangeDirection",
+         "doc": "Arrow direction when `tone` is `good` or `bad`. Defaults to `up` for `good` and `down` for `bad`."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ChangeDirection",
+      "ChangeSummaryProps",
+      "ChangeTone"
      ]
     },
     {
@@ -9282,6 +9686,108 @@
      ],
      "also": [
       "DayStripProps"
+     ]
+    },
+    {
+     "file": "src/components/decision-inbox.tsx",
+     "about": "Open decisions waiting for human input, in one raised card: a live count header at the top, hairline-separated\ndecision rows below, optional metadata/tags for scope (e.g. plugin and harness), and two quick answers per row.\nAnswering confirms the choice briefly in place, folds the row away and opens the next folded decision while keeping\nkeyboard focus anchored inside the card. Follows R3 (never renders multiple solid primary buttons in an inbox: main\nanswer is `outline`, alternative is `ghost`), R4 (one raised surface with hairlines, no nested cards), RTL logical\nproperties, coarse-pointer 44px hit areas, forced-colors borders and English/Italian words.",
+     "components": [
+      {
+       "name": "DecisionInbox",
+       "doc": "Triage inbox for open decisions with two quick answers each: confirms in place, folds away, and unfolds the next item.",
+       "props": [
+        {
+         "name": "decisions",
+         "type": "readonly DecisionItem[]",
+         "required": true,
+         "doc": "Decisions in priority order."
+        },
+        {
+         "name": "onDecide",
+         "type": "((decision: DecisionItem, answer: DecisionAnswer) => void)",
+         "doc": "Called immediately when the person picks an answer."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Accessible region name. Absent: localized «Decisions» / «Decisioni»."
+        },
+        {
+         "name": "emptyText",
+         "type": "string",
+         "doc": "Quiet message shown once all decisions are answered. Absent: localized default."
+        },
+        {
+         "name": "foldDelayMs",
+         "type": "number",
+         "doc": "Milliseconds to show the inline confirmation before folding the answered row away. Default `900`."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Row fold and confirmation transitions follow motion preferences. Absent: follows `MotionProvider`."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "DecisionItem",
+       "doc": "One open decision shown in `DecisionInbox`.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "required": true,
+         "doc": "What needs to be decided («Replace legacy hook?», «Remove unused manifest?»)."
+        },
+        {
+         "name": "detail",
+         "type": "string",
+         "doc": "Short context under the title explaining the impact."
+        },
+        {
+         "name": "tags",
+         "type": "readonly string[]",
+         "doc": "Quiet context tags shown beside or under the title (plugin, harness, target)."
+        },
+        {
+         "name": "tone",
+         "type": "\"default\" | \"warning\" | \"danger\"",
+         "doc": "Visual cue when the decision involves a warning or removal."
+        },
+        {
+         "name": "primary",
+         "type": "string",
+         "required": true,
+         "doc": "Main recommended answer label (`outline` button)."
+        },
+        {
+         "name": "secondary",
+         "type": "string",
+         "required": true,
+         "doc": "Alternative answer label (`ghost` button)."
+        },
+        {
+         "name": "collapsed",
+         "type": "boolean",
+         "doc": "Starts folded to one muted line — click or press Enter to expand."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "DecisionAnswer",
+      "DecisionInboxProps"
      ]
     },
     {
@@ -12414,6 +12920,163 @@
      ]
     },
     {
+     "file": "src/components/tool-call-card.tsx",
+     "about": "One tool call of an AI agent in a raised card (`ToolCallCard`), and a quiet disclosure group that folds several\ncalls into one summary line (`ToolCallGroup`, e.g. «Used 3 tools · 2.4s»). Opening a card reveals pretty-printed,\nsemantic-token-highlighted JSON arguments and results with Sigrid's `CopyButton`, height capping with «Show all»,\nand inline error details with optional «Retry». Uses Sigrid tokens, icons across all packs, tabular figures,\nlogical RTL sides, coarse-pointer 44px targets, forced-colors borders, non-looping state marks and EN/IT words.",
+     "components": [
+      {
+       "name": "ToolCallCard",
+       "doc": "Expandable raised card for a single agent tool call: icon, mono name, summary, status/duration, JSON args & result.",
+       "props": [
+        {
+         "name": "name",
+         "type": "string",
+         "required": true,
+         "doc": "Tool name as the agent calls it, shown in monospace (e.g. `search_web`)."
+        },
+        {
+         "name": "summary",
+         "type": "React.ReactNode",
+         "doc": "Short human summary shown beside the name («3 results», file path or query)."
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode",
+         "doc": "Leading 16px icon: a Sigrid `IconName` or custom node. Defaults to `wrench`."
+        },
+        {
+         "name": "status",
+         "type": "ToolCallCardStatus",
+         "required": true,
+         "doc": "Current execution status."
+        },
+        {
+         "name": "args",
+         "type": "unknown",
+         "doc": "Arguments passed to the tool — objects and JSON strings are pretty-printed and syntax-tinted."
+        },
+        {
+         "name": "result",
+         "type": "unknown",
+         "doc": "Value returned by the tool — objects and JSON strings are pretty-printed, plain text kept as written."
+        },
+        {
+         "name": "error",
+         "type": "string",
+         "doc": "Error message shown when `status` is `'error'`."
+        },
+        {
+         "name": "startedAt",
+         "type": "number",
+         "doc": "Epoch milliseconds when execution began (e.g. `Date.now()`); drives the live elapsed clock while running."
+        },
+        {
+         "name": "duration",
+         "type": "number",
+         "doc": "Final duration in milliseconds. Otherwise uses measured running duration when available."
+        },
+        {
+         "name": "defaultOpen",
+         "type": "boolean",
+         "doc": "Uncontrolled initial open state. Default `false`."
+        },
+        {
+         "name": "open",
+         "type": "boolean",
+         "doc": "Controlled open state."
+        },
+        {
+         "name": "onOpenChange",
+         "type": "((open: boolean) => void)"
+        },
+        {
+         "name": "openOnError",
+         "type": "boolean",
+         "doc": "Auto-open when `status` transitions to `'error'` (and close on next run unless manually toggled). Default `true`."
+        },
+        {
+         "name": "onRetry",
+         "type": "(() => void)",
+         "doc": "Renders a «Retry» button inside the error banner when provided."
+        },
+        {
+         "name": "maxCodeHeight",
+         "type": "number",
+         "doc": "Maximum height in pixels before code blocks cap with a «Show all» toggle. Default `220`."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Follows motion preferences when opening/closing. Absent: follows `MotionProvider`."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "ToolCallGroup",
+       "doc": "Quiet collapsible group folding multiple `ToolCallCard` (or `ToolCall`) rows into one summary trigger.",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "`ToolCallCard` (or `ToolCall`) elements summarized by the group header."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Heading label once all calls finish. Absent: localized «Used N tools»."
+        },
+        {
+         "name": "runningLabel",
+         "type": "string",
+         "doc": "Heading label while any child call is running. Absent: localized «Using tools…»."
+        },
+        {
+         "name": "duration",
+         "type": "number",
+         "doc": "Total duration in milliseconds. Absent: sum of card durations or live elapsed clock while running."
+        },
+        {
+         "name": "defaultOpen",
+         "type": "boolean"
+        },
+        {
+         "name": "open",
+         "type": "boolean"
+        },
+        {
+         "name": "onOpenChange",
+         "type": "((open: boolean) => void)"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ToolCallCardProps",
+      "ToolCallCardStatus",
+      "ToolCallGroupProps"
+     ]
+    },
+    {
+     "file": "src/internal/agent-trail-model.ts",
+     "about": "Pure helpers for `AgentTrail`: duration formatting and bounded substep windowing (folding >6 substeps to 5 around\nthe active running substep so long traces stay scannable without scrolling a wall of micro-events).",
+     "also": [
+      "TrailStepState",
+      "TrailSubstepState"
+     ]
+    },
+    {
      "file": "src/internal/markdown.tsx",
      "about": "A small Markdown of our own, for a title and the notes under it. No dependencies and no `innerHTML`: the text becomes\nReact elements, so a `<script>` written in a note stays text. Links are not opened from here (the app that uses the\npackage does it): they are shown underlined, with the address as a hint.\n\nInline (title and notes): **bold** or __bold__, *italic* or _italic_, ~~strikethrough~~, `code`, [text](url).\nIn blocks (notes only): lines starting with «- », «* » or «1. » (lists), «- [ ] » and «- [x] » (checkboxes, read-only),\n«# » (heading), «> » (quote), a fenced block of code («```lang» to «```», or «~~~»; unclosed it runs to the end, so a\ntext still arriving shows as code from its first line); an empty line separates paragraphs. A «\\*» stays an asterisk.\nThe parser is here; `MarkdownBlocks` (`src/components/markdown-blocks.tsx`) draws the blocks.",
      "components": [
@@ -15037,6 +15700,199 @@
   {
    "import": "@acaprino/sigrid/assemblies",
    "files": [
+    {
+     "file": "src/assemblies/agent-handoff.tsx",
+     "about": "A task passed from agent to agent like a relay: agents arranged in sequence with each agent's active or up-next\ntask, and handoff cards sitting between consecutive agents showing what transferred along, what got left behind\n(expandable to see why, with «Add back» when `onRestore` is supplied) and an optional copyable resume command.\nSupports both pointer drag-and-drop and full keyboard / tap-to-assign forward-only transfers (`onAssign`), adapts\nvia container queries (icon-only status below 760px, single-column vertical relay below 620px), and uses Sigrid's\nown tokens, icons across all packs, `CopyButton`, `Button`, `Badge`, `Dot`, forced-colors borders and EN/IT words.",
+     "components": [
+      {
+       "name": "AgentHandoff",
+       "doc": "Multi-agent relay board showing agents, active tasks, transferred vs lost handoff items, and forward assignment.",
+       "props": [
+        {
+         "name": "agents",
+         "type": "readonly HandoffAgent[]",
+         "required": true,
+         "doc": "Agents in relay order (left to right in LTR, top to bottom on narrow screens)."
+        },
+        {
+         "name": "handoffs",
+         "type": "readonly Handoff[]",
+         "required": true,
+         "doc": "Completed handoffs placed in the columns between consecutive agents (latest on top)."
+        },
+        {
+         "name": "tasks",
+         "type": "readonly HandoffTask[]",
+         "required": true,
+         "doc": "Tasks tracked across the relay; matched to agents by `agent` id and to handoffs by `title`."
+        },
+        {
+         "name": "onAssign",
+         "type": "((task: HandoffTask, agent: HandoffAgent) => void)",
+         "doc": "Called when a handoff card is dragged or assigned forward to a later agent. Never moves backwards."
+        },
+        {
+         "name": "onRestore",
+         "type": "((handoff: Handoff, item: HandoffItem) => void)",
+         "doc": "Called when «Add back» is clicked on a lost handoff item."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Accessible region label. Absent: localized «Agent handoff» / «Passaggio tra agenti»."
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "Handoff",
+       "doc": "One transfer between `from` and `to` agents for a task.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "from",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "to",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "task",
+         "type": "string",
+         "required": true,
+         "doc": "Task title matching a `HandoffTask.title` for logo and status context."
+        },
+        {
+         "name": "items",
+         "type": "readonly HandoffItem[]",
+         "required": true
+        },
+        {
+         "name": "command",
+         "type": "string",
+         "doc": "Optional shell or session command to resume work on the receiving agent (shown with `CopyButton`)."
+        },
+        {
+         "name": "note",
+         "type": "string",
+         "doc": "Optional short summary note on the transfer."
+        }
+       ]
+      },
+      {
+       "name": "HandoffAgent",
+       "doc": "One agent in the relay sequence.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "name",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "model",
+         "type": "string"
+        },
+        {
+         "name": "avatar",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "description",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "HandoffItem",
+       "doc": "One item included in (or dropped from) a handoff between two agents.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "kind",
+         "type": "HandoffItemKind",
+         "doc": "Item kind determines its leading Sigrid icon (`file`, `source`, `fact`, `decision`, `note`, `subagent`)."
+        },
+        {
+         "name": "lost",
+         "type": "boolean",
+         "doc": "True when this item did not survive the handoff (rendered struck through; opens to show `why`)."
+        },
+        {
+         "name": "why",
+         "type": "string",
+         "doc": "Short explanation of why a lost item was left behind."
+        }
+       ]
+      },
+      {
+       "name": "HandoffTask",
+       "doc": "A task moving through the agent relay.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "logo",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "status",
+         "type": "HandoffTaskStatus",
+         "required": true
+        },
+        {
+         "name": "agent",
+         "type": "string",
+         "doc": "Id of the agent currently holding this task."
+        },
+        {
+         "name": "note",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "AgentHandoffProps"
+     ]
+    },
     {
      "file": "src/assemblies/agent-steering.tsx",
      "about": "An agent at work, steered while it runs: what it is doing as a path of steps, the notes that wait for its next step,\nand the field a note is written in. A note either waits its turn (Enter, or the field's button: it goes in the queue\nand the agent takes it when it starts its next step) or is applied to the step under way at once (Ctrl+Enter, Cmd on a\nMac, or «Now»). A note the agent took is shown under the step that took it, so a reader sees later which instruction\nchanged which step. The app holds the run as data (the steps, the queue, the state) and talks to its agent; this part\ndraws it and tells the app what the person did: queued a note, applied one now, took one away, paused, resumed.\nIt is the toolkit's parts and nothing more: `Steps` for the plan, `PromptInput` for the field, `Button` for the rest.\nWhat it decides, so every app's run behaves alike: the one solid button is the field's, which queues (R3), and every\nother is `outline` or `ghost`; «Pause» and «Resume» are one button in one place, off with its reason once the run has\nended, and the field is off then, neither left out (R14); the time is the app's words, written out, so a clock ticks\nonly when the app says a new one; nothing moves by itself. Queueing, applying, taking away and a note taken by a\nstep are said to screen readers in a polite live region.\nWith motion on (`animated`, or `MotionProvider`) a note that joins the queue, and one a step takes, rises into its\nplace as a row added to a list does (those that arrive together one after the other), and the icon of the pause\nbutton is stamped when the run changes state; never at the first paint. A run under way has the theme's second\ncolour as a dot before its state (the spot: what is running now); it stands still. A note confirmed by its id also\ncues its destination. The small mark travels only between nearby visible points.",
@@ -20071,6 +20927,175 @@
      ]
     },
     {
+     "file": "src/assemblies/trace-waterfall.tsx",
+     "about": "Hierarchical timeline waterfall of an agent run: every agent, sub-agent, LLM call and tool call plotted as a bar on\nan auto-scaling time axis, with recursive cost and token roll-ups, slowest finished call marking, collapsed parent\nchild-ticks, WAI-ARIA tree roving-tabindex navigation, and an inspectable Sigrid `Dialog` showing input, output,\nerror, model, tokens and cost. Adapts via container queries (stacked rows under 560px, hidden detail under 360px),\nuses Sigrid tokens, harmony/semantic tints, forced-colors rules, non-looping live marks and EN/IT words.",
+     "components": [
+      {
+       "name": "TraceWaterfall",
+       "doc": "Hierarchical execution waterfall with live/completed span bars, cost/token roll-ups, tree keyboarding and details dialog.",
+       "props": [
+        {
+         "name": "root",
+         "type": "TraceSpan",
+         "required": true,
+         "doc": "Root span of the run tree."
+        },
+        {
+         "name": "now",
+         "type": "number",
+         "doc": "Controlled elapsed clock in ms from run start (useful for demos and replays)."
+        },
+        {
+         "name": "startedAt",
+         "type": "number",
+         "doc": "Epoch ms when the run began; ticks an internal clock while any span is running if `now` is absent."
+        },
+        {
+         "name": "collapsed",
+         "type": "readonly string[]",
+         "doc": "Controlled ids of collapsed parent spans."
+        },
+        {
+         "name": "defaultCollapsed",
+         "type": "readonly string[]",
+         "doc": "Initial collapsed span ids when uncontrolled."
+        },
+        {
+         "name": "onCollapsedChange",
+         "type": "((ids: string[]) => void)"
+        },
+        {
+         "name": "openId",
+         "type": "string | null",
+         "doc": "Controlled id of the span whose details dialog is open."
+        },
+        {
+         "name": "defaultOpenId",
+         "type": "string | null",
+         "doc": "Initial open span id when uncontrolled."
+        },
+        {
+         "name": "onOpenChange",
+         "type": "((id: string | null, span?: TraceSpan) => void)"
+        },
+        {
+         "name": "markSlowest",
+         "type": "boolean",
+         "doc": "Mark the slowest finished LLM or tool call with a «Slowest» tag. Default `true`."
+        },
+        {
+         "name": "minRange",
+         "type": "number",
+         "doc": "Shortest time window on the axis in ms. Default `10000`."
+        },
+        {
+         "name": "formatCost",
+         "type": "((amount: number) => string)",
+         "doc": "Custom cost formatter. Defaults to USD formatting (e.g. `$0.042`)."
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "doc": "Heading in the summary bar. Absent: localized «Trace» / «Traccia»."
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "TraceSpan",
+       "doc": "One span in a `TraceWaterfall` execution tree. Times (`start`, `end`) are ms from run start.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "name",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "kind",
+         "type": "TraceSpanKind",
+         "required": true
+        },
+        {
+         "name": "status",
+         "type": "TraceSpanStatus",
+         "required": true
+        },
+        {
+         "name": "start",
+         "type": "number",
+         "required": true,
+         "doc": "Milliseconds from start of the run."
+        },
+        {
+         "name": "end",
+         "type": "number",
+         "doc": "Milliseconds from start of the run. Omit while `status === 'running'`."
+        },
+        {
+         "name": "detail",
+         "type": "string",
+         "doc": "Short muted context beside the name (model name, search query, file path)."
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode",
+         "doc": "Optional custom 14px icon or logo. Defaults to a Sigrid icon for `kind`."
+        },
+        {
+         "name": "model",
+         "type": "string"
+        },
+        {
+         "name": "tokensIn",
+         "type": "number"
+        },
+        {
+         "name": "tokensOut",
+         "type": "number"
+        },
+        {
+         "name": "cost",
+         "type": "number",
+         "doc": "Span's own cost (parent agents add up their children automatically)."
+        },
+        {
+         "name": "input",
+         "type": "string"
+        },
+        {
+         "name": "output",
+         "type": "string"
+        },
+        {
+         "name": "error",
+         "type": "string"
+        },
+        {
+         "name": "children",
+         "type": "readonly TraceSpan[]"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "TraceWaterfallProps"
+     ]
+    },
+    {
      "file": "src/assemblies/transcript.tsx",
      "about": "A conversation that was spoken, to read and to move through, by turns: who speaks (their picture or initials, a dot\nin their colour and the name: the colour is never alone, R10) and, under the name, each passage of the turn with the\nmoment it starts as a small pill at the end of its line. With `time` (where a player is) the passage being spoken\nis the current one: it takes the selection's ground (`aria-current`) and the list keeps it in sight, scrolling only\nitself, unless the reader has the pointer or the focus inside. With `onSeek` the pill is a button that goes there;\nthe words stay text, to select and copy. A passage still being heard (`interim`: a live transcription) is quieter,\nas in `Dictation`. A passage answers the pointer with a quiet ground, so the eye keeps its line.\nIt scrolls by itself and has no surface of its own: the app gives it a height (a `Panel`'s body, a `flex-1`) and\nputs it on the page, in a `Card` or beside a player. Its region takes a tab stop when there is no button to carry\nthe keys inside.",
      "components": [
@@ -21077,6 +22102,14 @@
      ]
     },
     {
+     "file": "src/internal/agent-handoff-model.ts",
+     "about": "Pure relay indexing and assignment rules for `AgentHandoff`: forward-only relay direction, latest-on-top handoff\ngrouping between consecutive agents, and resolving each agent's visible active or up-next task.",
+     "also": [
+      "HandoffItemKind",
+      "HandoffTaskStatus"
+     ]
+    },
+    {
      "file": "src/internal/text-mirror.tsx",
      "about": "The pieces of a text box's text that an app recognized (a date, a place, a name), coloured under the words while\nthey are written: the `marks` of `PromptInput` and of `LinesComposer`, drawn here once for both. A text box cannot\ncolour part of its text, so the box is made transparent over a mirror of it: the same text in the same font,\npadding, line height and wrapping, which draws each piece on the soft ground of its colour with the ink that reads\non it, and scrolls with the box. The caret, the selection and every key stay the box's own; the mirror is hidden\nfrom screen readers and from the pointer. The part that uses it names its slots (`<slot>-body`, `<slot>-mirror`,\n`<slot>-mark`) and gives the classes of its text and its padding: the same constant it puts on its box, or the words\nof the two would sit apart.",
      "types": [
@@ -21101,6 +22134,14 @@
         }
        ]
       }
+     ]
+    },
+    {
+     "file": "src/internal/trace-waterfall-model.ts",
+     "about": "Pure tree flattening, recursive cost/token roll-up, slowest-call detection, and auto-scaling timeline axis math for\n`TraceWaterfall`. Zero React dependencies so every calculation stays deterministic and directly testable.",
+     "also": [
+      "TraceSpanKind",
+      "TraceSpanStatus"
      ]
     }
    ]
