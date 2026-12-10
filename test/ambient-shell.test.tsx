@@ -160,7 +160,7 @@ describe('AmbientShell', () => {
     deskMany.unmount()
   }, 20_000)
 
-  test('narrow frames (390px) converge to PageHead + BottomTabs up to five places across all seven ambients, and Drawer above five', async () => {
+  test('narrow frames (390px) take PageHead + BottomTabs up to five places across all seven ambients and Drawer above five, and a direction may prefer the drawer or keep its status', async () => {
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
       x: 0, y: 0, top: 0, left: 0, right: 390, bottom: 844, width: 390, height: 844, toJSON: () => ({}),
     })
@@ -215,6 +215,36 @@ describe('AmbientShell', () => {
     fireEvent.click(within(drawer).getByRole('button', { name: 'Settings' }))
     expect(onPick).toHaveBeenCalledWith('settings')
     six.unmount()
+
+    // A direction may prefer the drawer on a phone at any count (`frame.narrow: 'drawer'`, Ashfall), or keep its
+    // status strip under the head (`frame.narrowStatus`, Neo-Tokyo).
+    const onCleanPick = vi.fn()
+    const clean = render(
+      <DirectionShell direction="clean" brand="Records" places={FOUR_PLACES} place="today" onPlaceChange={onCleanPick} status={<span>Never on this phone</span>}>
+        <div>Records</div>
+      </DirectionShell>,
+    )
+    expect(clean.container.querySelector('[data-slot="bottom-tabs"]')).toBeNull()
+    expect(clean.container.querySelector('[data-slot="app-shell-status"]')).toBeNull()
+    fireEvent.click(within(clean.container).getByRole('button', { name: 'Open the menu' }))
+    const cleanDrawer = await waitFor(() => {
+      const found = document.querySelector<HTMLElement>('[data-slot="drawer"]')
+      expect(found).not.toBeNull()
+      return found!
+    })
+    for (const p of FOUR_PLACES) expect(within(cleanDrawer).getByRole('button', { name: new RegExp(p.label) })).toBeTruthy()
+    fireEvent.click(within(cleanDrawer).getByRole('button', { name: /Projects/ }))
+    expect(onCleanPick).toHaveBeenCalledWith('projects')
+    clean.unmount()
+
+    const hud = render(
+      <DirectionShell direction="neotokyo" brand="Relay" places={FOUR_PLACES} place="today" onPlaceChange={() => {}} status={<span>8 workers</span>}>
+        <div>Session</div>
+      </DirectionShell>,
+    )
+    expect(hud.container.querySelector('[data-slot="bottom-tabs"]')).not.toBeNull()
+    expect(hud.container.querySelector('[data-slot="app-shell-status"]')?.textContent).toContain('8 workers')
+    hud.unmount()
 
     // DirectionShell + BottomTabs center action: sits between the halves, fires its handler, and counts for R3 one-primary.
     const onAdd = vi.fn()

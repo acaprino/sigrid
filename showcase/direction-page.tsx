@@ -323,7 +323,7 @@ function FrameAnatomyShell({
         ) : undefined
       }
       status={
-        frame.statusBar ? (
+        (desktop ? frame.statusBar : frame.narrowStatus) ? (
           <StatusBar aria-label="Frame status">
             <StatusCell tone="success">{def.label.toUpperCase()} FRAME</StatusCell>
             <StatusCell>{`${frame.shell} · nav:${frame.nav}`}</StatusCell>
@@ -334,11 +334,7 @@ function FrameAnatomyShell({
       <InnerPage>
         <Card
           title={`${current.label} (${desktop ? 'Desktop frame' : 'Phone 390px frame'})`}
-          description={
-            desktop
-              ? `Shell: ${frame.shell} · Top: ${frame.top} · Navigation: ${frame.nav}`
-              : 'Converges automatically to PageHead at the head and BottomTabs at thumb reach'
-          }
+          description={desktop ? def.signature.wide : def.signature.narrow}
         >
           <Cluster gap="xs" wrap>
             {places.map((p) => {
@@ -648,6 +644,18 @@ export default function DirectionPage({
               </Column>
             </Card>
           </div>
+
+          <Card title="Signature" description={`What tells ${def.label} from the other directions with the app's name covered`}>
+            <DescriptionList
+              items={[
+                { name: 'Known by', value: def.signature.traits.join(' · ') },
+                { name: 'Places on a computer', value: def.signature.wide },
+                { name: 'Places on a phone', value: def.signature.narrow },
+                { name: 'Screens', value: def.signature.content },
+                { name: 'Leaves out', value: def.signature.avoids.join(' · ') },
+              ]}
+            />
+          </Card>
         </Column>
 
         <Separator decorative />
@@ -659,7 +667,7 @@ export default function DirectionPage({
               2 · Window frame (Desktop &amp; Phone side by side)
             </Heading>
             <Text variant="soft">
-              The exact same destinations ({meta.places.map((p) => p.label).join(', ')}) inside {def.label}&apos;s desktop chrome and its 390 px mobile convergence.
+              The exact same destinations ({meta.places.map((p) => p.label).join(', ')}) inside {def.label}&apos;s desktop chrome and its own 390 px form.
             </Text>
           </Column>
 
@@ -692,7 +700,7 @@ export default function DirectionPage({
               width={390}
               height={360}
               label={`${def.label} phone frame preview`}
-              caption={`${def.label} · Phone 390 px (PageHead + BottomTabs)`}
+              caption={`${def.label} · Phone 390 px (PageHead + ${def.frame.narrow === 'drawer' ? 'Drawer' : 'BottomTabs'}${def.frame.narrowStatus ? ' + status' : ''})`}
             >
               <FrameAnatomyShell
                 direction={direction}

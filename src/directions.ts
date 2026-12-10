@@ -6,6 +6,9 @@
 // page and writes `data-direction`, which `styles/theme.css` reads for the physics. With no direction the toolkit draws
 // as it always has (the suite's desktop apps). `neotokyo` is a square HUD; `kinetic` is the calm look of a consumer
 // app on a phone; `clean` is the quiet professional one. The same components, props and contrast floors in all three.
+// Each direction also has a signature (`DirectionSignature`): what makes it known with the app's name covered, where its
+// places stand on a wide frame and on a narrow one, the layout its screens take and what it leaves out. The frame holds
+// the part of it a shell can draw; the rest is for the person, or the agent, who lays out the screens.
 import { profileTone, type ProfileId } from './profiles'
 import { type AmbientIconPackId, type FrameDef } from './ambients'
 import { colorTheme } from './color-theme'
@@ -24,6 +27,24 @@ export type DirectionIconPackId = AmbientIconPackId
 /** The five style directions offered by Sigrid. */
 export const DIRECTION_IDS = ['dreamdiver', 'neotokyo', 'desk', 'kinetic', 'clean'] as const
 export type DirectionId = (typeof DIRECTION_IDS)[number]
+
+/**
+ * What makes a direction known, in words: read it before laying out an app in that direction. `DirectionShell` draws
+ * `wide` and `narrow` from the direction's `frame`; `content` and `avoids` are the app's to follow in its screens.
+ * A preference gives way to what the app does: more than five places are a sidebar and a drawer in every direction.
+ */
+export interface DirectionSignature {
+  /** Three or four traits that tell the direction from the others with the app's name and colour covered. */
+  readonly traits: readonly string[]
+  /** Where the places of the app stand on a wide frame. */
+  readonly wide: string
+  /** Where they stand on a narrow frame (a phone). */
+  readonly narrow: string
+  /** The layout its screens usually take. */
+  readonly content: string
+  /** What the direction leaves out, where another one would have it. */
+  readonly avoids: readonly string[]
+}
 
 /** One style direction: everything an app does not choose once it has chosen the direction and its colour. */
 export interface DirectionDef {
@@ -50,6 +71,8 @@ export interface DirectionDef {
   readonly motion: MotionFeel
   /** The frame of the app (its form, where its places sit, its ground and measure), for `<AmbientShell frame={…}>`. */
   readonly frame: FrameDef
+  /** What makes it known and how it prefers to be laid out, in words (`directionSignature`). */
+  readonly signature: DirectionSignature
 }
 
 /**
@@ -63,14 +86,16 @@ export interface DirectionDef {
  *   JetBrains Mono figures and tracked uppercase telemetry labels, complementary vivid signal accent, rail frame.
  * - `desk`: a trading terminal or a dense operations dashboard, after Jupiter's desktop. Warm paper grays in light
  *   and a blue-slate near-black in dark under the one blue, every corner square, flat controls, a hard 1px edge in
- *   place of every shadow, 28px controls and 24px rows, 8px inside a panel, IBM Plex with every figure monospaced, a
- *   sidebar, docked panels and a status row at the foot, and an instant pace.
+ *   place of every shadow, 26px controls and 22px rows, 8px inside a panel, IBM Plex with every figure monospaced,
+ *   menus and workspace tabs on one low bar with no sidebar, docked panels, a status row at the foot, an instant pace.
  * - `kinetic`: a calm consumer app on a phone, after Phazly's Calm look. A cool near-white page under white cards (a
  *   charcoal one under lighter cards in dark), 20px corners on a card with a hairline at its top and one soft drop,
  *   flat 12px buttons, pill chips, a graphite selection that leaves the accent to the one action and to the data.
+ *   Its places are tabs in the bar over one centred column on a wide frame, and pill tabs at the foot on a phone.
  * - `clean`: a professional tool for long, quiet work (mail, records, a back office). The toolkit's neutral grays as
  *   its apps wear them, with everything loud taken away: flat controls, a 1px hairline around a card in place of its
  *   shadow, the calm tone, one colour and no second one, more room inside a card, an unhurried pace.
+ *   Its places are a sidebar the height of the window, and the drawer on a phone.
  */
 export const DIRECTIONS: readonly DirectionDef[] = [
   {
@@ -89,6 +114,13 @@ export const DIRECTIONS: readonly DirectionDef[] = [
     soundPack: 'corporate',
     motion: { ease: 'fluent', pace: 0.9 },
     frame: { id: 'workspace', shell: 'sheet', top: 'bar', nav: 'tabs', statusBar: true, ground: 'paper', measure: 'full' },
+    signature: {
+      traits: ['A rounded work sheet on a slate ground', 'Bold tabs of the places in the title bar', 'Boxed key hints and a tall status strip', 'Machined bevels and layered shadows'],
+      wide: "Tabs in the title bar, and a slim sidebar beside the sheet for the person's own things",
+      narrow: "Tabs at the foot with a line over the current one; the person's own things in the drawer",
+      content: 'A list with what is chosen beside it',
+      avoids: ['A sidebar that lists the places again', 'A window with no title bar'],
+    },
   },
   {
     id: 'neotokyo',
@@ -105,7 +137,14 @@ export const DIRECTIONS: readonly DirectionDef[] = [
     iconPack: 'neotokyo',
     soundPack: 'neotokyo',
     motion: { ease: 'ease-out', pace: 0.75 },
-    frame: { id: 'hud', shell: 'line', top: 'bar', nav: 'rail', statusBar: true, ground: 'paper', measure: 'full', bar: 'low', window: 'square', foot: 'both' },
+    frame: { id: 'hud', shell: 'line', top: 'bar', nav: 'rail', statusBar: true, ground: 'paper', measure: 'full', bar: 'low', window: 'square', foot: 'both', narrowStatus: true },
+    signature: {
+      traits: ['Matte obsidian or ceramic with steel hairlines and no shadow on a card', 'Machined 2px corners', 'Tracked uppercase labels over monospaced figures', 'A live status strip in sight at every width'],
+      wide: 'A rail of icons under a low bar, with the status under the bar and at the foot',
+      narrow: 'Tabs at the foot; the status strip stays under the head of the screen',
+      content: 'Instrument panels side by side: runs, logs, telemetry',
+      avoids: ['A soft shadow or a round corner', 'A status that waits behind a press'],
+    },
   },
   {
     id: 'desk',
@@ -123,6 +162,13 @@ export const DIRECTIONS: readonly DirectionDef[] = [
     soundPack: 'desk',
     motion: { ease: 'ease-out', pace: 0.7 },
     frame: { id: 'workstation', shell: 'sheet', top: 'menu', nav: 'tabs', statusBar: true, ground: 'paper', measure: 'full', bar: 'low', window: 'soft', foot: 'both' },
+    signature: {
+      traits: ['Menus and workspace tabs on one low bar', 'Docked panes with hairlines and 4px gutters', '22px rows with every figure monospaced', 'A live strip under the bar, status and keys at the foot'],
+      wide: 'Menus and workspace tabs in the low bar and no sidebar: the whole width is the workspace',
+      narrow: 'Tabs at the foot around the one action; one pane at a time',
+      content: 'Docked panes, and at most one dashboard of tiles among the workspaces',
+      avoids: ['A sidebar', 'A shadow under a card', 'A roomy row'],
+    },
   },
   {
     id: 'kinetic',
@@ -139,7 +185,14 @@ export const DIRECTIONS: readonly DirectionDef[] = [
     iconPack: 'phosphor',
     soundPack: 'kinetic',
     motion: { ease: 'ease-out', pace: 1 },
-    frame: { id: 'feed', shell: 'line', top: 'none', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full' },
+    frame: { id: 'feed', shell: 'line', top: 'bar', nav: 'tabs', statusBar: false, ground: 'paper', measure: 'page' },
+    signature: {
+      traits: ['White 20px cards on a cool near-white page', 'Pill tabs at the foot around the one action', 'A graphite selection: the accent is the action and the data', 'One large figure at the head of a screen'],
+      wide: 'Tabs in the bar over one centred column',
+      narrow: 'Pill tabs at the foot with the one action in the middle',
+      content: 'One protagonist, then a feed of cards or a plain list',
+      avoids: ['A sidebar for five places or fewer', 'Split panes', 'A dense table'],
+    },
   },
   {
     id: 'clean',
@@ -156,7 +209,14 @@ export const DIRECTIONS: readonly DirectionDef[] = [
     iconPack: 'lucide',
     soundPack: 'focus',
     motion: { ease: 'ease-out', pace: 1.05 },
-    frame: { id: 'workspace', shell: 'line', top: 'none', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full' },
+    frame: { id: 'workspace', shell: 'line', top: 'none', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full', narrow: 'drawer' },
+    signature: {
+      traits: ['A pure white or charcoal canvas with no title bar', 'A whisper-gray sidebar with the app at its head', 'Quiet hairlines and no shadow on a card', 'Sharp 3/4/6px corners'],
+      wide: 'A sidebar the height of the window, with no bar over it',
+      narrow: 'The drawer, opened from the head of the screen',
+      content: 'Lists and records with their detail, and pages of reading',
+      avoids: ['A title bar', 'Tabs at the foot', 'A second colour'],
+    },
   },
 ]
 
@@ -178,6 +238,11 @@ export function directionTone(id: DirectionId): ThemeTone | null {
 /** The recommended structural `FrameDef` of a direction, ready for `DirectionShell` / `AmbientShell`. */
 export function directionFrame(id: DirectionId): FrameDef {
   return directionById(id).frame
+}
+
+/** The signature of a direction: its traits, where its places stand wide and narrow, its layout and what it leaves out. */
+export function directionSignature(id: DirectionId): DirectionSignature {
+  return directionById(id).signature
 }
 
 /** The seven-cue procedural sound map of a direction, ready for `InteractionSound`. */

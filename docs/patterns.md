@@ -224,11 +224,12 @@ every destination and content screen intact:
 | `kinetic` | `scoreboard` | `line` | `bar` | `rail` | `false` | `paper` | `page` |
 
 - **No hidden default.** Pass either `ambient` (with optional partial `frame` overrides) or a complete `frame` `FrameDef`.
-- **Status strip.** When `statusBar` is `true` on a wide frame, `status` renders in `AppShell`'s `status` region directly under the bar (omitted on narrow frames).
+- **Status strip.** When `statusBar` is `true` on a wide frame, `status` renders in `AppShell`'s `status` region directly under the bar. On a narrow frame it is left out, unless the frame keeps it there too (`narrowStatus`, as `neotokyo` does).
 - **Per-place `measure` and `ground`.** `FrameDef.measure` (`'full'`, `'page'`, `'prose'`, matching `Column`) and `FrameDef.ground` (`'paper'`, `'quiet'`) are defaults; each `AmbientPlace` may override them so a Kanban board or split pane stays `full` width on `paper` and `quiet` applies only to card feeds (R4).
 - **Tab cap.** When `nav` is `'tabs'` and there are more than five places, wide frames automatically fall back to `'sidebar'`.
 - **Secondary header and groups (`sidebarHeader`, `sidebarExtra`).** Rendered inside `Sidebar` when docked (`corporate`, `editorial`) and reachable through the same gesture (`DrawerButton` → `Drawer`, without duplicating primary `places`, with optional controlled `drawerOpen` / `onDrawerOpenChange`) in `rail`, `tabs`, `drawer` and narrow frames.
-- **Narrow frames (`useAppShell().sidebar === 'drawer'`).** All seven ambients converge to the same mobile layout (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` up to five places, or `Drawer` for six or more.
+- **Narrow frames (`useAppShell().sidebar === 'drawer'`).** The head is a `PageHead` in every frame (`docs/mobile.md`), and `FrameDef.narrow` says where the places sit: `'tabs'` (the default) is `BottomTabs` in `bottomBar` up to five places and the `Drawer` for six or more; `'drawer'` (the `clean` direction) is the `Drawer` at any count, opened from the head. `bottomAction` is drawn only with the tabs: with the drawer the screen's action goes in `pageHead.end`.
+- **A direction's own navigation.** Each style direction prefers a place for its places, wide and narrow, and no two share a frame: `directionSignature(id)` says it in words (its traits, `wide`, `narrow`, the layout of its screens, what it leaves out) and `directionFrame(id)` is the part `DirectionShell` draws. The preference gives way to what the app does: more than five places are a sidebar and a drawer in every direction («Choosing how to move around», below).
 
 ## The title bar and its toolbar
 

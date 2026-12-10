@@ -1163,6 +1163,16 @@
          "name": "foot",
          "type": "FrameFoot",
          "doc": "Absent: `'both'` (whatever the app gives the foot is drawn)."
+        },
+        {
+         "name": "narrow",
+         "type": "FrameNarrowNav",
+         "doc": "Where the places sit on a narrow frame. Absent: `'tabs'`."
+        },
+        {
+         "name": "narrowStatus",
+         "type": "boolean",
+         "doc": "Keeps the `status` strip under the head of the screen on a narrow frame too. Absent: `false` (the strip is left out)."
         }
        ]
       }
@@ -1176,6 +1186,7 @@
       "FrameGround",
       "FrameId",
       "FrameMeasure",
+      "FrameNarrowNav",
       "FrameNav",
       "FrameShell",
       "FrameTop"
@@ -1407,7 +1418,7 @@
     },
     {
      "file": "src/directions.ts",
-     "about": "Style directions: closed presets one level under the ambients. An ambient pairs the dials a theme already has\n(colour, corners, font, density); a direction also chooses the physics those dials cannot reach: the ladder of the\nsurfaces in light and in dark, how an edge is drawn (a flat hairline, a soft drop, a hard line), the room inside a\ncard and a page, the size of a card's title, the pace of motion, the icon and sound packs and the frame. An app\nchooses one direction and its own colour: `directionTheme` builds the theme, `applyDirection` puts the rest on the\npage and writes `data-direction`, which `styles/theme.css` reads for the physics. With no direction the toolkit draws\nas it always has (the suite's desktop apps). `neotokyo` is a square HUD; `kinetic` is the calm look of a consumer\napp on a phone; `clean` is the quiet professional one. The same components, props and contrast floors in all three.",
+     "about": "Style directions: closed presets one level under the ambients. An ambient pairs the dials a theme already has\n(colour, corners, font, density); a direction also chooses the physics those dials cannot reach: the ladder of the\nsurfaces in light and in dark, how an edge is drawn (a flat hairline, a soft drop, a hard line), the room inside a\ncard and a page, the size of a card's title, the pace of motion, the icon and sound packs and the frame. An app\nchooses one direction and its own colour: `directionTheme` builds the theme, `applyDirection` puts the rest on the\npage and writes `data-direction`, which `styles/theme.css` reads for the physics. With no direction the toolkit draws\nas it always has (the suite's desktop apps). `neotokyo` is a square HUD; `kinetic` is the calm look of a consumer\napp on a phone; `clean` is the quiet professional one. The same components, props and contrast floors in all three.\nEach direction also has a signature (`DirectionSignature`): what makes it known with the app's name covered, where its\nplaces stand on a wide frame and on a narrow one, the layout its screens take and what it leaves out. The frame holds\nthe part of it a shell can draw; the rest is for the person, or the agent, who lays out the screens.",
      "functions": [
       {
        "name": "applyDirection",
@@ -1428,6 +1439,11 @@
        "name": "directionProfile",
        "call": "(id: DirectionId) => ProfileId",
        "doc": "The profile of the dials a direction starts from: the one whose tone is the direction's."
+      },
+      {
+       "name": "directionSignature",
+       "call": "(id: DirectionId) => DirectionSignature",
+       "doc": "The signature of a direction: its traits, where its places stand wide and narrow, its layout and what it leaves out."
       },
       {
        "name": "directionSounds",
@@ -1572,6 +1588,48 @@
          "type": "FrameDef",
          "required": true,
          "doc": "The frame of the app (its form, where its places sit, its ground and measure), for `<AmbientShell frame={…}>`."
+        },
+        {
+         "name": "signature",
+         "type": "DirectionSignature",
+         "required": true,
+         "doc": "What makes it known and how it prefers to be laid out, in words (`directionSignature`)."
+        }
+       ]
+      },
+      {
+       "name": "DirectionSignature",
+       "doc": "What makes a direction known, in words: read it before laying out an app in that direction. `DirectionShell` draws `wide` and `narrow` from the direction's `frame`; `content` and `avoids` are the app's to follow in its screens. A preference gives way to what the app does: more than five places are a sidebar and a drawer in every direction.",
+       "fields": [
+        {
+         "name": "traits",
+         "type": "readonly string[]",
+         "required": true,
+         "doc": "Three or four traits that tell the direction from the others with the app's name and colour covered."
+        },
+        {
+         "name": "wide",
+         "type": "string",
+         "required": true,
+         "doc": "Where the places of the app stand on a wide frame."
+        },
+        {
+         "name": "narrow",
+         "type": "string",
+         "required": true,
+         "doc": "Where they stand on a narrow frame (a phone)."
+        },
+        {
+         "name": "content",
+         "type": "string",
+         "required": true,
+         "doc": "The layout its screens usually take."
+        },
+        {
+         "name": "avoids",
+         "type": "readonly string[]",
+         "required": true,
+         "doc": "What the direction leaves out, where another one would have it."
         }
        ]
       },
@@ -13638,7 +13696,7 @@
     },
     {
      "file": "src/layout/ambient-shell.tsx",
-     "about": "An ambient-driven application shell: receives an app's brand, primary places, tools, status, inspector and content\nonce and lays them out according to a `FrameDef` — either looked up from a curated Sigrid `ambient` (with optional\npartial overrides) or passed directly as `frame`. Every part is composed from Sigrid's existing layout components\n(`AppShell`, `TitleBar`, `Toolbar`, `ToolbarBrand`, `ToolbarTabs`, `Sidebar`, `Rail`, `Drawer`, `DrawerButton`,\n`BottomTabs`, `PageHead`): nothing is redrawn.\n- On wide frames (`useAppShell().sidebar !== 'drawer'`), `FrameDef` picks the `AppShell` form (`line` or `sheet`),\n  top row (`bar` or `unified`), primary navigation (`sidebar`, `rail`, `tabs` in the bar, or `drawer` folded behind\n  `DrawerButton`), whether the `status` strip renders in `AppShell`'s `status` region under the bar, the default\n  `ground` (`paper` or `quiet`), and the default content `measure` (`full`, `page`, or `prose`, matching `Column`).\n- Individual places may override `measure` and `ground` (e.g. keeping a Kanban board or split pane at `full` width on\n  `paper` while a card feed uses `quiet`, R4).\n- When `nav` is `'tabs'` and there are more than five places, wide frames automatically fall back to `'sidebar'`.\n- Optional `sidebarExtra` groups live inside `Sidebar` when docked and remain reachable via the same gesture\n  (`DrawerButton` opening `Drawer`, without duplicating primary places) across `rail`, `tabs`, `drawer` and narrow frames.\n- On narrow frames (`useAppShell().sidebar === 'drawer'`), all seven ambients converge to the same mobile layout\n  (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` for up to five places, or `Drawer` for six\n  or more, with `status` and `footer` strips omitted.",
+     "about": "An ambient-driven application shell: receives an app's brand, primary places, tools, status, inspector and content\nonce and lays them out according to a `FrameDef` — either looked up from a curated Sigrid `ambient` (with optional\npartial overrides) or passed directly as `frame`. Every part is composed from Sigrid's existing layout components\n(`AppShell`, `TitleBar`, `Toolbar`, `ToolbarBrand`, `ToolbarTabs`, `Sidebar`, `Rail`, `Drawer`, `DrawerButton`,\n`BottomTabs`, `PageHead`): nothing is redrawn.\n- On wide frames (`useAppShell().sidebar !== 'drawer'`), `FrameDef` picks the `AppShell` form (`line` or `sheet`),\n  top row (`bar` or `unified`), primary navigation (`sidebar`, `rail`, `tabs` in the bar, or `drawer` folded behind\n  `DrawerButton`), whether the `status` strip renders in `AppShell`'s `status` region under the bar, the default\n  `ground` (`paper` or `quiet`), and the default content `measure` (`full`, `page`, or `prose`, matching `Column`).\n- Individual places may override `measure` and `ground` (e.g. keeping a Kanban board or split pane at `full` width on\n  `paper` while a card feed uses `quiet`, R4).\n- When `nav` is `'tabs'` and there are more than five places, wide frames automatically fall back to `'sidebar'`.\n- Optional `sidebarExtra` groups live inside `Sidebar` when docked and remain reachable via the same gesture\n  (`DrawerButton` opening `Drawer`, without duplicating primary places) across `rail`, `tabs`, `drawer` and narrow frames.\n- On narrow frames (`useAppShell().sidebar === 'drawer'`) the head is a `PageHead` in every frame (`docs/mobile.md`),\n  and `FrameDef.narrow` says where the places sit: `'tabs'` (the default) is `BottomTabs` in `bottomBar` for up to\n  five places and the `Drawer` for six or more; `'drawer'` is the `Drawer` at any count. The `footer` strip is left\n  out, and so is `status` unless the frame keeps it (`narrowStatus`).",
      "components": [
       {
        "name": "AmbientShell",
@@ -13696,7 +13754,7 @@
         {
          "name": "status",
          "type": "React.ReactNode",
-         "doc": "Status strip rendered in `AppShell`'s `status` region (under the title bar) when `frame.statusBar` is true on wide frames."
+         "doc": "Status strip rendered in `AppShell`'s `status` region (under the title bar) when `frame.statusBar` is true on wide frames, and under the head of the screen on narrow frames when `frame.narrowStatus` is true."
         },
         {
          "name": "footer",
@@ -13766,7 +13824,7 @@
         {
          "name": "bottomAction",
          "type": "BottomTabsAction",
-         "doc": "Optional protruding center action in narrow `BottomTabs` (the screen's one solid primary action under R3)."
+         "doc": "Optional protruding center action in narrow `BottomTabs` (the screen's one solid primary action under R3). Drawn only where the places are tabs at the foot: with the drawer (`frame.narrow: 'drawer'`, or more than five places) the screen's action goes in `pageHead.end`."
         },
         {
          "name": "swipePlaces",
@@ -13890,7 +13948,7 @@
         {
          "name": "status",
          "type": "React.ReactNode",
-         "doc": "Status strip rendered in `AppShell`'s `status` region (under the title bar) when `frame.statusBar` is true on wide frames."
+         "doc": "Status strip rendered in `AppShell`'s `status` region (under the title bar) when `frame.statusBar` is true on wide frames, and under the head of the screen on narrow frames when `frame.narrowStatus` is true."
         },
         {
          "name": "footer",
@@ -13960,7 +14018,7 @@
         {
          "name": "bottomAction",
          "type": "BottomTabsAction",
-         "doc": "Optional protruding center action in narrow `BottomTabs` (the screen's one solid primary action under R3)."
+         "doc": "Optional protruding center action in narrow `BottomTabs` (the screen's one solid primary action under R3). Drawn only where the places are tabs at the foot: with the drawer (`frame.narrow: 'drawer'`, or more than five places) the screen's action goes in `pageHead.end`."
         },
         {
          "name": "swipePlaces",

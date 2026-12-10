@@ -148,6 +148,7 @@ export const LOOK = { direction: 'kinetic', color: '#d14500' } as const
 | `soundPack` | id di pacchetto o `null` | Per `<InteractionSound pack={…}>` |
 | `motion` | `{ ease, pace }` | Curva e passo del movimento |
 | `frame` | `FrameDef` | Il telaio (7.3) |
+| `signature` | `DirectionSignature` | La firma (12): i tratti che la fanno riconoscere, dove stanno i luoghi su scrivania e su telefono, le schermate, che cosa lascia fuori |
 
 ### 7.2 Le funzioni [fatto]
 
@@ -157,6 +158,8 @@ export const LOOK = { direction: 'kinetic', color: '#d14500' } as const
 | `isDirectionId(value)` | Riconosce un id |
 | `directionById(id)` | La definizione |
 | `directionTone(id)` | Il tono pronto per `applyTheme` e `applyKeptScheme` |
+| `directionFrame(id)` | Il telaio, pronto per `DirectionShell` |
+| `directionSignature(id)` | La firma, in parole |
 | `directionTheme({ direction, color?, spot?, id?, label? })` | Il `ThemeDef` sicuro per il contrasto, costruito attorno al seme |
 | `applyDirection(el, direction \| null, { scheme?, color?, spot? })` | Scrive `data-direction`, i caratteri, la densità; sulla radice del documento anche il passo del movimento; con `scheme` anche il tema. `null` toglie tutto |
 | `DIRECTION_ATTRIBUTE` | `'data-direction'` |
@@ -177,9 +180,12 @@ export const LOOK = { direction: 'kinetic', color: '#d14500' } as const
 | `statusBar` | vero, falso | La riga di stato al piede |
 | `ground` | `paper`, `quiet` | Il fondo delle schermate |
 | `measure` | `full`, `page`, `prose` | Quanto è larga la colonna del contenuto |
+| `narrow` | `tabs`, `drawer` | Dove stanno i luoghi su una finestra stretta. Assente: `tabs` |
+| `narrowStatus` | vero, falso | La riga di stato resta sotto la testa della schermata anche su una finestra stretta. Assente: falso |
 
-Su una finestra stretta ogni telaio converge allo stesso gesto: `PageHead` in testa e `BottomTabs` al piede (fino a
-cinque luoghi), altrimenti il cassetto.
+Su una finestra stretta la testa è sempre un `PageHead`. Con `narrow: 'tabs'` i luoghi sono `BottomTabs` al piede
+fino a cinque, altrimenti il cassetto; con `narrow: 'drawer'` sono nel cassetto a qualunque numero. La preferenza di
+una direzione cede a ciò che l'app fa: più di cinque luoghi non stanno mai al piede.
 
 ### 7.4 I token di fisica [fatto]
 
@@ -290,7 +296,8 @@ oltre a `shell`, `top`, `nav`, `statusBar`, `ground` e `measure`:
 
 Resta della base, uguale ovunque: le parti con cui il telaio è disegnato (`TitleBar`, `Menubar`, `ToolbarButton`,
 `StatusBar`, `KeyHints`), i tasti (F10 per i menu, Ctrl+K per i comandi), i pulsanti della finestra, il passaggio a
-`PageHead` e `BottomTabs` su un telaio stretto. Una direzione non porta mai una parte sua.
+`PageHead` su un telaio stretto. Dove stanno i luoghi su un telefono è della direzione (`narrow`, `narrowStatus`, 12).
+Una direzione non porta mai una parte sua.
 
 ### 8.2 `kinetic` [fatto in parte]
 
@@ -347,7 +354,7 @@ Un'app di consumo calma, su un telefono. È ricavata da Phazly (stile «Calm»),
 | Icone | `PHOSPHOR_ICONS` | Phosphor |
 | Suoni | `kinetic` | — |
 | Movimento | `ease-out`, passo 1 | Transizioni da 120 a 200 ms |
-| Telaio | `feed`: fili, barra in alto, schede, niente riga di stato, fondo pagina, misura `prose` | Schede in basso su telefono, barra laterale su scrivania |
+| Telaio | `feed`: fili, barra in alto, schede nella barra, niente riga di stato, fondo pagina, misura `page` | Schede a pillola in basso su telefono, schede nella barra sopra una colonna centrata su scrivania |
 
 **Che cosa manca per essere Phazly [da fare]**: tutta la sezione 10.
 
@@ -382,7 +389,7 @@ Da dove parte:
 | Icone | Dreamdiver | Uguale |
 | Suoni | `focus` | — |
 | Movimento | `ease-out`, passo 1,1 | Più lento del 10% |
-| Telaio | `workspace`: fili, barra in alto, barra laterale, niente riga di stato, fondo pagina, misura piena | — |
+| Telaio | `workspace`: fili, nessuna barra in alto, barra laterale alta quanto la finestra, niente riga di stato, fondo pagina, misura piena, `narrow: 'drawer'` | Il cassetto su telefono |
 
 Nota: fino al 2026-12-10 `clean` era un'altra cosa (pagina bianca pura, zinco, Inter, Lucide, blu, sul modello di
 shadcn/ui). È stato rifatto su Qamille ed Ethel per decisione del proprietario; la riga nel registro delle
@@ -461,15 +468,32 @@ Conseguenza per i controlli:
 
 ## 12. Telaio, navigazione e schermate modello
 
-Ogni direzione ha un modo preferito di muoversi e un insieme di schermate da cui partire.
+Ogni direzione ha un modo preferito di muoversi e un insieme di schermate da cui partire. È la sua firma
+(`DirectionSignature`, `directionSignature(id)`) **[fatto]**: i tratti che la fanno riconoscere a nome coperto, dove
+stanno i luoghi su scrivania e su telefono, le schermate che prende di solito e che cosa lascia fuori. Il telaio
+(`frame`) ne porta la parte che `DirectionShell` disegna; il resto è per chi compone le schermate. Nessuna coppia di
+direzioni ha lo stesso telaio.
 
-| | `neotokyo` | `kinetic` | `clean` |
-|---|---|---|---|
-| Su scrivania | Binario a sinistra, riga di stato al piede, contenuto a tutta larghezza | Barra laterale, contenuto in colonna di lettura | Barra laterale, contenuto a tutta larghezza |
-| Su telefono | `PageHead` e schede in basso | `PageHead` e schede in basso con l'azione centrale | `PageHead` e schede in basso, o cassetto oltre cinque luoghi |
-| Fondo | Pagina | Pagina, card bianche sopra | Pagina |
-| Luoghi | Fino a cinque sul binario | Quattro più l'azione centrale | Quanti servono nella barra laterale |
-| Protagonista di una schermata | Un pannello di stato | Una cifra grande in un anello | Un elenco letto a colpo d'occhio |
+| | `dreamdiver` | `neotokyo` | `desk` | `kinetic` | `clean` |
+|---|---|---|---|---|---|
+| Su scrivania | Schede nella barra del titolo, barra laterale essenziale accanto al foglio per le cose della persona | Binario di icone sotto una barra bassa, stato sotto la barra e al piede | Menu e schede di lavoro in una barra bassa, nessuna barra laterale | Schede nella barra sopra una colonna centrata | Barra laterale alta quanto la finestra, nessuna barra in alto |
+| Su telefono | Schede in basso a linea, cassetto per le cose della persona | Schede in basso, la riga di stato resta sotto la testa | Schede in basso attorno all'azione, un pannello alla volta | Schede a pillola in basso con l'azione centrale | Cassetto, aperto dalla testa della schermata |
+| Schermate | Un elenco con accanto ciò che è scelto | Pannelli strumento affiancati: esecuzioni, registri, telemetria | Pannelli agganciati, al più una plancia di riquadri | Un protagonista, poi card o un elenco semplice | Elenchi e pratiche con il loro dettaglio, pagine di lettura |
+| Lascia fuori | Una barra laterale che ripete i luoghi | Ombre morbide e angoli tondi, uno stato dietro un tocco | Barra laterale, ombre sotto le card, righe ariose | Barra laterale fino a cinque luoghi, pannelli divisi, tabelle dense | Barra del titolo, schede in basso, un secondo colore |
+
+Tre vincoli tengono insieme le cinque:
+
+1. **La preferenza cede alla funzione.** Dove stanno i luoghi dipende prima da quanti e quali sono (`docs/patterns.md`,
+   «Choosing how to move around»): oltre cinque sono barra laterale su scrivania e cassetto su telefono, in ogni
+   direzione.
+2. **Su telefono le forme sono poche.** Schede al piede, cassetto, hub: la distinzione viene dalla forma più la variante
+   (linea o pillola, azione centrale, riga di stato), non da cinque navigazioni diverse. L'hub è contenuto dell'app
+   (`HubGrid`, `NavPages`), non una scelta del telaio.
+3. **Cambia dove stanno i luoghi, non come si agisce.** Tavolozza dei comandi, tasti, ritorno indietro e scorrimento
+   restano uguali in ogni direzione.
+
+`desk` su telefono tiene le schede al piede con l'azione al centro, come nel suo esempio: i menu non sono disegnati
+su un telaio stretto, ogni loro voce resta un comando.
 
 Schermate modello **[da fare]**, in `agents/examples` e nello showcase, una serie per direzione:
 
@@ -598,4 +622,7 @@ catalogo. `sigrid-look` gli dice se ha scritto una misura che la direzione non a
 | `docs/reference.md`, `AGENTS.md` | La descrizione per chi usa il pacchetto |
 | `docs/component-provenance.md` | Le fonti: Phazly per `kinetic` |
 
-Non ancora nel codice: tutta la sezione 10, la 11, la 12, la 13, `DirectionRoot`, le decisioni della 16.
+Nel codice dal 2026-12-10 anche la firma e la navigazione preferita della sezione 12 (`signature`, `narrow`,
+`narrowStatus`); le schermate modello della 12 restano da fare.
+
+Non ancora nel codice: tutta la sezione 10, la 11, la 13, `DirectionRoot`, le decisioni della 16.

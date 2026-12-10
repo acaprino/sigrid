@@ -48,7 +48,7 @@ import {
   type DayStripItem,
   type ToastItem,
 } from '../src/components'
-import { AppShell, BottomTab, BottomTabs, DirectionShell, PageHead, SidebarAccount } from '../src/layout'
+import { AppShell, BottomTab, BottomTabs, DirectionShell, PageHead, ToolbarButton } from '../src/layout'
 import {
   CardCarousel,
   Chat,
@@ -1008,15 +1008,11 @@ function KineticDemoInner({
           ]}
           place={tab}
           onPlaceChange={(next) => onTabChange(next as KineticPlaceId)}
-          sidebarExtra={
-            <div className="px-2 pt-3">
-              <Button variant="outline" onClick={() => setQuickAddOpen(true)} className="w-full">
-                <Icon name="plus" />
-                Aggiungi
-              </Button>
-            </div>
+          tools={
+            <ToolbarButton label="Aggiungi alimento o pasto" icon={<Icon name="plus" />} onClick={() => setQuickAddOpen(true)}>
+              Aggiungi
+            </ToolbarButton>
           }
-          sidebarFooter={<SidebarAccount name="Marco" description="Definizione · sett. 5" />}
         >
           {body}
         </DirectionShell>

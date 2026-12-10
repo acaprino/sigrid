@@ -43,6 +43,11 @@ export type FrameTop = 'bar' | 'unified' | 'none' | 'menu'
  * title bar (an icon over its word), with no sidebar, so the whole width is the work area's.
  */
 export type FrameNav = 'sidebar' | 'rail' | 'tabs' | 'drawer' | 'keys'
+/**
+ * Where primary destinations sit on narrow frames (`sidebar === 'drawer'`): `'tabs'`, tabs at the foot for up to five
+ * places and the drawer above five; `'drawer'`, the drawer at any count, opened from the head of the screen.
+ */
+export type FrameNarrowNav = 'tabs' | 'drawer'
 /** Content surface: base page (`'paper'`) or sunken ground under a card feed (`'quiet'`). */
 export type FrameGround = 'paper' | 'quiet'
 /** Horizontal content measure, matching `Column`'s widths (`'page'`, `'prose'`) or full width (`'full'`). */
@@ -70,6 +75,10 @@ export interface FrameDef {
   readonly window?: FrameWindow | undefined
   /** Absent: `'both'` (whatever the app gives the foot is drawn). */
   readonly foot?: FrameFoot | undefined
+  /** Where the places sit on a narrow frame. Absent: `'tabs'`. */
+  readonly narrow?: FrameNarrowNav | undefined
+  /** Keeps the `status` strip under the head of the screen on a narrow frame too. Absent: `false` (the strip is left out). */
+  readonly narrowStatus?: boolean | undefined
 }
 
 /** Recommended official Sigrid icon pack id paired with an ambient (kept as data so core imports no optional packs). */

@@ -12,9 +12,10 @@
 // - When `nav` is `'tabs'` and there are more than five places, wide frames automatically fall back to `'sidebar'`.
 // - Optional `sidebarExtra` groups live inside `Sidebar` when docked and remain reachable via the same gesture
 //   (`DrawerButton` opening `Drawer`, without duplicating primary places) across `rail`, `tabs`, `drawer` and narrow frames.
-// - On narrow frames (`useAppShell().sidebar === 'drawer'`), all seven ambients converge to the same mobile layout
-//   (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` for up to five places, or `Drawer` for six
-//   or more, with `status` and `footer` strips omitted.
+// - On narrow frames (`useAppShell().sidebar === 'drawer'`) the head is a `PageHead` in every frame (`docs/mobile.md`),
+//   and `FrameDef.narrow` says where the places sit: `'tabs'` (the default) is `BottomTabs` in `bottomBar` for up to
+//   five places and the `Drawer` for six or more; `'drawer'` is the `Drawer` at any count. The `footer` strip is left
+//   out, and so is `status` unless the frame keeps it (`narrowStatus`).
 import * as React from "react"
 import { ambientFrame, type AmbientId, type FrameDef, type FrameGround, type FrameMeasure, type FrameNav } from "../ambients"
 import { directionFrame, type DirectionId } from "../directions"
@@ -96,7 +97,10 @@ type AmbientShellBaseProps = {
    * and `ToolbarSeparator`, for the few actions of the whole app (never a second solid action, R3).
    */
   keys?: React.ReactNode | undefined
-  /** Status strip rendered in `AppShell`'s `status` region (under the title bar) when `frame.statusBar` is true on wide frames. */
+  /**
+   * Status strip rendered in `AppShell`'s `status` region (under the title bar) when `frame.statusBar` is true on wide
+   * frames, and under the head of the screen on narrow frames when `frame.narrowStatus` is true.
+   */
   status?: React.ReactNode | undefined
   /** The app's status at the foot of the window on wide frames (`StatusCell`s), where the frame's `foot` is `'status'` or `'both'`. */
   footer?: React.ReactNode | undefined
@@ -131,7 +135,11 @@ type AmbientShellBaseProps = {
   onDrawerOpenChange?: ((open: boolean) => void) | undefined
   /** Optional overrides and additions for the narrow-frame `PageHead` (`title`, `description`, `start`, `end`, `search`, `searching`, `children`, `level`, `titleRef`). */
   pageHead?: Partial<PageHeadProps> | undefined
-  /** Optional protruding center action in narrow `BottomTabs` (the screen's one solid primary action under R3). */
+  /**
+   * Optional protruding center action in narrow `BottomTabs` (the screen's one solid primary action under R3). Drawn
+   * only where the places are tabs at the foot: with the drawer (`frame.narrow: 'drawer'`, or more than five places)
+   * the screen's action goes in `pageHead.end`.
+   */
   bottomAction?: BottomTabsAction | undefined
   /**
    * Enable horizontal touch swipe between primary `places` when `BottomTabs` is active on narrow frames.
@@ -291,8 +299,9 @@ function DirectionShell({
 
   const useUnifiedTop = !narrow && resolved.shell === "sheet" && resolved.top === "unified" && effectiveNav === "sidebar"
   const useFramelessTop = !narrow && resolved.top === "none" && effectiveNav === "sidebar"
-  const narrowUsesBottomTabs = narrow && places.length <= MAX_BAR_PLACES
-  const narrowUsesPlacesDrawer = narrow && places.length > MAX_BAR_PLACES
+  // A frame that prefers the drawer has it at any count; tabs at the foot never hold more than five places.
+  const narrowUsesBottomTabs = narrow && resolved.narrow !== "drawer" && places.length <= MAX_BAR_PLACES
+  const narrowUsesPlacesDrawer = narrow && !narrowUsesBottomTabs
   const enabledPlaceIds = React.useMemo(() => places.filter((item) => !item.disabled).map((item) => item.id), [places])
   const swipeActive = narrowUsesBottomTabs && swipePlaces !== false && enabledPlaceIds.length > 1
   const swipe = useSwipePages({
@@ -582,7 +591,7 @@ function DirectionShell({
       windowControls={useUnifiedTop ? windowControls : undefined}
       topActions={useUnifiedTop && tools ? <Toolbar aria-label={brandName}>{tools}</Toolbar> : undefined}
       tabs={narrow ? undefined : keysRow ? <>{keysRow}{tabs}</> : tabs}
-      status={!narrow && resolved.statusBar ? status : undefined}
+      status={(narrow ? resolved.narrowStatus : resolved.statusBar) ? status : undefined}
       footer={narrow ? undefined : wideFooter}
       bottomBar={narrowBottomBar}
       className={windowClass ? (className ? `${windowClass} ${className}` : windowClass) : className}

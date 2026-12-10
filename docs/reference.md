@@ -220,9 +220,21 @@ props and the contrast floors are the same in every direction.
 | `kinetic` (Kinetic) | Calm consumer apps on a phone | A cool near-white under white cards; charcoal under lighter cards | Flat controls, a hairline around an outline button; a card has a hairline at its top and one soft drop | 44px, 12px buttons, pill chips, 20px cards, a graphite selection | 16px inside, 17px title | Figtree, `PHOSPHOR_ICONS`, `kinetic` |
 | `clean` (Ashfall) | Frameless modern workspace (mail, records, admin) | Pure white canvas / whisper gray sidebar; crisp charcoal in dark | Flat controls; quiet 1px hairlines, zero shadows on cards | 36px (or 32px compact), 3/4/6px | 16px inside, 16px title | Inter, `LUCIDE_ICONS`, `focus` |
 
-A direction's frame (`FrameDef`, read by `DirectionShell`) also chooses the window around the app: `top` (`'bar'`, `'unified'`, `'none'`, or `'menu'` for the app's `menus` flush in the bar), `nav` (`'sidebar'`, `'rail'`, `'tabs'`, `'drawer'`, or `'keys'` for a row of labelled keys), `bar` (the title bar `'low'`, `'regular'` or `'tall'`), `window` (corners `'square'`, `'soft'` 8px or `'round'` 14px, for a host that clips the page to the window) and `foot` (`'none'`, `'status'` for the app's `footer`, `'keys'` for its `footerKeys`, or `'both'`). An app overrides any of them with `frame`.
+A direction's frame (`FrameDef`, read by `DirectionShell`) also chooses the window around the app: `top` (`'bar'`, `'unified'`, `'none'`, or `'menu'` for the app's `menus` flush in the bar), `nav` (`'sidebar'`, `'rail'`, `'tabs'`, `'drawer'`, or `'keys'` for a row of labelled keys), `bar` (the title bar `'low'`, `'regular'` or `'tall'`), `window` (corners `'square'`, `'soft'` 8px or `'round'` 14px, for a host that clips the page to the window), `foot` (`'none'`, `'status'` for the app's `footer`, `'keys'` for its `footerKeys`, or `'both'`), `narrow` (where the places sit on a narrow frame: `'tabs'` at the foot up to five places, or `'drawer'` at any count) and `narrowStatus` (the `status` strip stays under the head on a narrow frame). An app overrides any of them with `frame`.
 
-The frame of `desk` (`Margin`) puts menus and workspace tabs on one low bar (`shell: 'sheet'`, `top: 'menu'`, `nav: 'tabs'`, `bar: 'low'`, `window: 'soft'`, `foot: 'both'`; F10 or Alt takes the focus to the menus) with no sidebar so the whole width is the docked workspace's. `status` is the live strip under the bar and `footer` + `footerKeys` share the foot of the window. On a narrow frame the places are the `BottomTabs`, as in every direction.
+Each direction prefers a navigation of its own, on a computer and on a phone, and no two share a frame. `directionSignature(id)` says it in words, with what the direction is known by, the layout its screens take and what it leaves out:
+
+| Direction | Places on a computer | Places on a phone | Screens |
+|---|---|---|---|
+| `dreamdiver` | Tabs in the title bar, a slim sidebar beside the sheet for the person's own things | Tabs at the foot with a line; the person's things in the drawer | A list with what is chosen beside it |
+| `neotokyo` | A rail of icons under a low bar, status under the bar and at the foot | Tabs at the foot; the status strip stays under the head | Instrument panels side by side |
+| `desk` | Menus and workspace tabs in the low bar, no sidebar | Tabs at the foot around the one action; one pane at a time | Docked panes, at most one dashboard of tiles |
+| `kinetic` | Tabs in the bar over one centred column | Pill tabs at the foot with the one action in the middle | One protagonist, then a feed of cards or a plain list |
+| `clean` | A sidebar the height of the window, no bar over it | The drawer, opened from the head of the screen | Lists and records with their detail, pages of reading |
+
+The preference gives way to what the app does: more than five places are a sidebar on a computer and the drawer on a phone in every direction. Where the places stand differs; the palette, the keys, the way back and the swipe do not.
+
+The frame of `desk` (`Margin`) puts menus and workspace tabs on one low bar (`shell: 'sheet'`, `top: 'menu'`, `nav: 'tabs'`, `bar: 'low'`, `window: 'soft'`, `foot: 'both'`; F10 or Alt takes the focus to the menus) with no sidebar so the whole width is the docked workspace's. `status` is the live strip under the bar and `footer` + `footerKeys` share the foot of the window. On a narrow frame the places are the `BottomTabs`, around the one action in the middle; the menus are not drawn there, and every entry stays a command.
 
 An app chooses the direction and its own colour, and nothing else of the look:
 

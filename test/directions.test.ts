@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { DIRECTIONS, DIRECTION_IDS, DirectionProvider, TOUCH_TARGET, WritingDirectionProvider, applyDirection, colorTheme, copyTheme, PROFILES, directionById, directionFrame, directionProfile, directionSounds, profileMotion, profileTone, directionTheme, tokensFor } from '../src'
+import { DIRECTIONS, DIRECTION_IDS, DirectionProvider, TOUCH_TARGET, WritingDirectionProvider, applyDirection, colorTheme, copyTheme, PROFILES, directionById, directionFrame, directionProfile, directionSignature, directionSounds, profileMotion, profileTone, directionTheme, tokensFor } from '../src'
 import { root } from './helpers'
 
 const css = readFileSync(`${root}src/styles/theme.css`, 'utf8')
@@ -45,6 +45,12 @@ test('a direction is one preset over one base: with none the toolkit draws as it
     // An unknown or missing colour is the direction's own seed, and every direction has its block, frame and sounds.
     expect(directionTheme({ direction: def.id, color: 'teal' })).toEqual(directionTheme({ direction: def.id }))
     expect(directionFrame(def.id)).toEqual(def.frame)
+    // Each has a signature: what it is known by, where its places stand wide and narrow, its screens, what it leaves out.
+    const signature = directionSignature(def.id)
+    expect(signature).toBe(def.signature)
+    expect(signature.traits.length).toBeGreaterThanOrEqual(3)
+    expect(signature.traits.length).toBeLessThanOrEqual(4)
+    for (const line of [signature.wide, signature.narrow, signature.content, ...signature.avoids]) expect(line.length).toBeGreaterThan(0)
     expect(directionSounds(def.id)).not.toBeNull()
     expect(css).toContain(`[data-direction="${def.id}"],`)
     // No direction asks for a row under a finger's reach once the pointer is coarse: the floor is the stylesheet's.
@@ -52,6 +58,13 @@ test('a direction is one preset over one base: with none the toolkit draws as it
     expect(TOUCH_TARGET).toBe(44)
   }
   expect(DIRECTIONS.map((d) => d.id)).toEqual([...DIRECTION_IDS])
+
+  // The frame is part of a direction, wide and narrow: no two directions draw the same one.
+  const forms = DIRECTIONS.map((d) => `${d.frame.shell}/${d.frame.top}/${d.frame.nav}/${d.frame.measure}/${d.frame.narrow ?? 'tabs'}/${d.frame.narrowStatus ? 'status' : 'plain'}`)
+  expect(new Set(forms).size).toBe(DIRECTIONS.length)
+  expect(directionFrame('kinetic')).toMatchObject({ top: 'bar', nav: 'tabs', measure: 'page' })
+  expect(directionFrame('clean').narrow).toBe('drawer')
+  expect(directionFrame('neotokyo').narrowStatus).toBe(true)
 
   // On an element: the attribute, the fonts, the density (including D4 density exception) and (with a scheme) the theme; a copy carries them; `null` clears.
   const el = document.createElement('div')
