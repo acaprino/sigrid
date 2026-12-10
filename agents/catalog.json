@@ -4240,7 +4240,7 @@
         },
         {
          "name": "traceWaterfall",
-         "type": "{ readonly defaultTitle: string; readonly live: string; readonly done: string; readonly failed: string; readonly slowest: string; readonly duration: string; readonly cost: string; readonly tokens: st…",
+         "type": "{ readonly defaultTitle: string; readonly live: string; readonly done: string; readonly failed: string; readonly slowest: string; readonly duration: string; readonly startOffset: string; readonly cos…",
          "required": true,
          "doc": "What `TraceWaterfall` says by itself."
         },
@@ -4611,7 +4611,7 @@
         },
         {
          "name": "traceWaterfall",
-         "type": "Partial<{ readonly defaultTitle: string; readonly live: string; readonly done: string; readonly failed: string; readonly slowest: string; readonly duration: string; readonly cost: string; readonly to…",
+         "type": "Partial<{ readonly defaultTitle: string; readonly live: string; readonly done: string; readonly failed: string; readonly slowest: string; readonly duration: string; readonly startOffset: string; read…",
          "doc": "What `TraceWaterfall` says by itself."
         },
         {
@@ -8446,7 +8446,7 @@
         {
          "name": "animated",
          "type": "boolean",
-         "doc": "Staggered row entrance when added. Absent: follows `MotionProvider`."
+         "doc": "Rows fade in when added. Absent: follows `MotionProvider`."
         },
         {
          "name": "className",
@@ -9704,8 +9704,8 @@
         },
         {
          "name": "onDecide",
-         "type": "((decision: DecisionItem, answer: DecisionAnswer) => void)",
-         "doc": "Called immediately when the person picks an answer."
+         "type": "((decision: DecisionItem, answer: DecisionAnswer) => void | Promise<void>)",
+         "doc": "Called when the person picks an answer. A rejected promise leaves the decision open."
         },
         {
          "name": "label",
@@ -12995,7 +12995,7 @@
         },
         {
          "name": "onRetry",
-         "type": "(() => void)",
+         "type": "(() => void | Promise<void>)",
          "doc": "Renders a «Retry» button inside the error banner when provided."
         },
         {
@@ -15718,7 +15718,7 @@
          "name": "handoffs",
          "type": "readonly Handoff[]",
          "required": true,
-         "doc": "Completed handoffs placed in the columns between consecutive agents (latest on top)."
+         "doc": "Completed handoffs grouped after their source agent, latest on top."
         },
         {
          "name": "tasks",

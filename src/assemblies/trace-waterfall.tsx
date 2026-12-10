@@ -117,13 +117,15 @@ function TraceWaterfall({
   onOpenChange,
   markSlowest = true,
   minRange = 10_000,
-  formatCost = formatTraceCost,
+  formatCost: formatCostProp,
   title,
   animated,
   className,
 }: TraceWaterfallProps) {
   const words = useWords().traceWaterfall
   const locale = useLocale()
+  const formatCost = formatCostProp ?? ((amount: number) => formatTraceCost(amount, locale))
+  const durationLabel = (ms: number) => formatTraceDuration(ms, locale)
   const motionAllowed = useMotionAllowed(animated)
 
   const [collapsedState, setCollapsedState] = React.useState<readonly string[]>(defaultCollapsed)
@@ -201,6 +203,7 @@ function TraceWaterfall({
   const handleRowKeyDown = (event: React.KeyboardEvent<HTMLDivElement>, index: number) => {
     const row = rows[index]
     if (!row) return
+    const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
     if (event.key === 'ArrowDown') {
       event.preventDefault()
       const next = rows[index + 1]
@@ -216,7 +219,7 @@ function TraceWaterfall({
       event.preventDefault()
       const last = rows[rows.length - 1]
       if (last) focusRow(last.span.id)
-    } else if (event.key === 'ArrowRight') {
+    } else if (event.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) {
       event.preventDefault()
       if (row.hasChildren) {
         if (row.collapsed) toggleCollapse(row.span.id)
@@ -225,7 +228,7 @@ function TraceWaterfall({
           if (firstChild && firstChild.parentId === row.span.id) focusRow(firstChild.span.id)
         }
       }
-    } else if (event.key === 'ArrowLeft') {
+    } else if (event.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) {
       event.preventDefault()
       if (row.hasChildren && !row.collapsed) {
         toggleCollapse(row.span.id)
@@ -247,9 +250,10 @@ function TraceWaterfall({
 
   const detailItems: DescriptionItem[] = openSpan
     ? [
+        { name: words.startOffset, value: durationLabel(openSpan.start) },
         {
           name: words.duration,
-          value: formatTraceDuration(
+          value: durationLabel(
             Math.max(0, (openSpan.status === 'running' ? effectiveNow : (openSpan.end ?? openSpan.start)) - openSpan.start),
           ),
         },
@@ -307,7 +311,7 @@ function TraceWaterfall({
             {words[runState]}
           </span>
           <span dir="ltr" className="text-ink-mute">
-            {formatTraceDuration(maxEnd)}
+            {durationLabel(maxEnd)}
           </span>
           {rootRollup?.hasTokens ? (
             <span dir="ltr" className="text-ink-mute">
@@ -329,10 +333,10 @@ function TraceWaterfall({
         className="border-b border-line px-4 py-1.5 text-2xs text-ink-mute"
       >
         <span />
-        <div className="font-numeric relative flex items-center justify-between tabular-nums">
+        <div data-slot="trace-waterfall-scale" className="font-numeric relative flex items-center justify-between tabular-nums">
           {ticks.map((tick, idx) => (
             <span key={idx} dir="ltr">
-              {formatTraceDuration(tick)}
+              {durationLabel(tick)}
             </span>
           ))}
         </div>
@@ -350,12 +354,13 @@ function TraceWaterfall({
           const isFocused = span.id === activeFocusedId
           const isOpen = openId === span.id
           const costText = row.rollup.hasCost ? formatCost(row.rollup.cost) : null
-          const durationText = formatTraceDuration(durationMs)
+          const durationText = durationLabel(durationMs)
           const statusWord = span.status === 'running' ? words.live : span.status === 'failed' ? words.failed : words.done
           const rowAriaLabel = [
             span.name,
             words.kinds[span.kind],
             statusWord,
+            `${words.startOffset}: ${durationLabel(span.start)}`,
             durationText,
             costText,
             isSlowest ? words.slowest : null,
@@ -406,12 +411,12 @@ function TraceWaterfall({
                       event.stopPropagation()
                       toggleCollapse(span.id)
                     }}
-                    className="inline-flex size-5 shrink-0 items-center justify-center rounded-sm text-ink-mute hover:bg-ink/6 hover:text-ink pointer-coarse:size-10"
+                    className="inline-flex size-5 shrink-0 items-center justify-center rounded-sm text-ink-mute hover:bg-ink/6 hover:text-ink pointer-coarse:size-11"
                   >
-                    <Icon name="chevron" className={cn('size-3', !row.collapsed && 'rotate-90')} />
+                    <Icon name="chevron" className={cn('size-3', row.collapsed ? 'rtl:-scale-x-100' : 'rotate-90')} />
                   </button>
                 ) : (
-                  <span aria-hidden="true" className="inline-flex size-5 shrink-0 pointer-coarse:size-10" />
+                  <span aria-hidden="true" className="inline-flex size-5 shrink-0 pointer-coarse:size-11" />
                 )}
 
                 <span
@@ -427,7 +432,7 @@ function TraceWaterfall({
                           : 'text-ink-mute',
                   )}
                 >
-                  {span.icon ?? <Icon name={KIND_ICON[span.kind]} className="size-3.5" />}
+                  {span.status === 'failed' ? <Icon name="error" className="size-3.5" /> : span.icon ?? <Icon name={KIND_ICON[span.kind]} className="size-3.5" />}
                 </span>
 
                 <span dir="auto" title={span.name} className="min-w-0 truncate text-xs font-medium text-ink">
@@ -504,13 +509,13 @@ function TraceWaterfall({
               {/* Trailing duration and cost */}
               <div
                 data-slot="trace-waterfall-metrics"
-                className="font-numeric flex shrink-0 items-center justify-end gap-2 text-2xs tabular-nums"
+                className="font-numeric flex min-w-0 flex-wrap items-center justify-end gap-x-2 text-2xs tabular-nums"
               >
                 <span dir="ltr" className={cn(span.status === 'failed' ? 'font-medium text-destructive' : 'text-ink-soft')}>
                   {durationText}
                 </span>
                 {costText ? (
-                  <span dir="ltr" className="text-ink-mute">
+                  <span dir="ltr" className="min-w-0 text-ink-mute wrap-anywhere">
                     {costText}
                   </span>
                 ) : null}

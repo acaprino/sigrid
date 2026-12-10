@@ -23,6 +23,60 @@ import {
 } from '../src/internal/trace-waterfall-model'
 
 describe('Agent workflow patterns', () => {
+  test('a decision keeps focus, waits for confirmation, and can be retried after rejection', async () => {
+    let reject!: () => void
+    const failed = new Promise<void>((_, no) => { reject = () => no(new Error('offline')) })
+    const onDecide = vi.fn().mockReturnValueOnce(failed).mockResolvedValueOnce(undefined)
+    render(
+      <DecisionInbox foldDelayMs={0} onDecide={onDecide} decisions={[
+        { id: 'one', title: 'First decision', primary: 'Apply', secondary: 'Skip', collapsed: true },
+        { id: 'two', title: 'Second decision', primary: 'Continue', secondary: 'Stop', collapsed: true },
+      ]} />,
+    )
+    const folded = screen.getByRole('button', { name: 'Open decision: First decision' })
+    folded.focus()
+    fireEvent.click(folded)
+    const apply = screen.getByRole('button', { name: 'Apply' })
+    expect(document.activeElement).toBe(apply)
+    fireEvent.click(apply)
+    fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
+    expect(onDecide).toHaveBeenCalledTimes(1)
+    expect(screen.getByText('2 need your input')).toBeTruthy()
+    await act(async () => reject())
+    expect(screen.getByRole('alert').textContent).toMatch(/Try again/)
+    apply.focus()
+    await act(async () => fireEvent.click(apply))
+    expect(screen.getByText('1 needs your input')).toBeTruthy()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Continue' }))
+  })
+
+  test('decline-only approval follows focus and leaves unrelated Escape presses alone', () => {
+    const decline = vi.fn()
+    render(
+      <>
+        <button type="button">Other action</button>
+        <AgentTrail title="Review" onDecline={decline} steps={[
+          { id: 'gate', title: 'Write', state: 'waiting' },
+        ]} />
+      </>,
+    )
+    const trigger = screen.getByRole('button', { name: 'Needs you' })
+    fireEvent.click(trigger)
+    const action = screen.getByRole('button', { name: 'Decline' })
+    expect(document.activeElement).toBe(action)
+    const other = screen.getByRole('button', { name: 'Other action' })
+    other.focus()
+    fireEvent.keyDown(other, { key: 'Escape' })
+    expect(document.activeElement).toBe(other)
+    action.focus()
+    fireEvent.keyDown(action, { key: 'Escape' })
+    expect(document.activeElement).toBe(trigger)
+    fireEvent.click(trigger)
+    fireEvent.click(screen.getByRole('button', { name: 'Decline' }))
+    expect(decline).toHaveBeenCalledOnce()
+    expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Review' }))
+  })
+
   test('pure models handle durations, JSON tokens, substep windowing, forward relay rules and waterfall rollups', () => {
     // tool-call-model
     expect(formatToolDuration(420, false)).toBe('420ms')
@@ -112,6 +166,7 @@ describe('Agent workflow patterns', () => {
     expect(computeAxisScale(8400, 10_000).range).toBe(10_000)
     expect(spanBarGeometry(2000, 7000, 10_000)).toEqual({ startPct: 20, widthPct: 50 })
     expect(formatTraceDuration(2500)).toBe('2.5s')
+    expect(formatTraceDuration(2500, 'it')).toBe('2,5s')
     expect(formatTraceCost(0.042)).toBe('$0.042')
   })
 
@@ -158,8 +213,10 @@ describe('Agent workflow patterns', () => {
     const onRetry = vi.fn()
     rerender(
       <ToolCallGroup>
-        <ToolCallCard name="read_file" status="success" duration={180} args={{ path: 'a.ts' }} result={{ lines: 10 }} />
-        <ToolCallCard name="run_cmd" status="error" error="Exit 1" onRetry={onRetry} args={{ cmd: 'test' }} />
+        <>
+          <ToolCallCard name="read_file" status="success" duration={180} args={{ path: 'a.ts' }} result={{ lines: 10 }} />
+          <ToolCallCard name="run_cmd" status="error" error="Exit 1" onRetry={onRetry} args={{ cmd: 'test' }} />
+        </>
       </ToolCallGroup>,
     )
     const groupTrigger = screen.getByRole('button', { name: /Used 2 tools/ })
@@ -249,8 +306,12 @@ describe('Agent workflow patterns', () => {
     // Pick up handoff and pass forward to Verifier (never backwards to Claude Code)
     fireEvent.click(screen.getByRole('button', { name: 'Pass Session #42 to a later agent' }))
     expect(screen.queryByRole('button', { name: 'Pass to Claude Code' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Pass to Verifier' }))
+    expect(screen.queryByRole('button', { name: 'Pass to Codex' })).toBeNull()
+    const verifier = screen.getByRole('button', { name: 'Pass to Verifier' })
+    verifier.focus()
+    fireEvent.click(verifier)
     expect(onAssign).toHaveBeenCalledWith(expect.objectContaining({ id: 't1' }), expect.objectContaining({ id: 'verifier' }))
+    expect(document.activeElement).toBe(screen.getByRole('article', { name: 'Verifier' }))
 
     // 6. TraceWaterfall: keyboard tree nav + collapse/expand + open details dialog + Italian words
     const traceRoot: TraceSpan = {

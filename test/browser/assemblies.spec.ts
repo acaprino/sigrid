@@ -427,6 +427,14 @@ test('TurntablePlayer switches to the compact console deck on narrow/mobile view
   await page.goto('/?view=assemblies#trace-waterfall')
   const waterfall = page.locator('[data-slot="trace-waterfall"]')
   await expect(waterfall).toBeVisible()
+  const scale = await waterfall.locator('[data-slot="trace-waterfall-scale"]').boundingBox()
+  expect(scale).not.toBeNull()
+  const tracks = await waterfall.locator('[data-slot="trace-waterfall-track"]').all()
+  for (const track of tracks) {
+    const box = await track.boundingBox()
+    expect(box?.x).toBeCloseTo(scale!.x)
+    expect(box?.width).toBeCloseTo(scale!.width)
+  }
   await waterfall.getByRole('treeitem', { name: /Build handoff summary/ }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.keyboard.press('Escape')

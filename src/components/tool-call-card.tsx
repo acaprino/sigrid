@@ -46,7 +46,7 @@ export type ToolCallCardProps = {
   /** Auto-open when `status` transitions to `'error'` (and close on next run unless manually toggled). Default `true`. */
   openOnError?: boolean | undefined
   /** Renders a «Retry» button inside the error banner when provided. */
-  onRetry?: (() => void) | undefined
+  onRetry?: (() => void | Promise<void>) | undefined
   /** Maximum height in pixels before code blocks cap with a «Show all» toggle. Default `220`. */
   maxCodeHeight?: number | undefined
   /** Follows motion preferences when opening/closing. Absent: follows `MotionProvider`. */
@@ -95,14 +95,15 @@ function useStopwatch(running: boolean, startedAt: number | undefined, accumulat
   React.useEffect(() => {
     if (!running) {
       if (startRef.current !== null) {
-        baseRef.current += Date.now() - startRef.current
+        baseRef.current += Math.max(0, Date.now() - startRef.current)
         startRef.current = null
         setMs(baseRef.current)
       }
       return
     }
     if (!accumulate) baseRef.current = 0
-    startRef.current = startedAt ?? Date.now()
+    const origin = startedAt ?? Date.now()
+    startRef.current = accumulate && startRef.current !== null ? Math.min(startRef.current, origin) : origin
     const tick = () => {
       const origin = startRef.current ?? Date.now()
       setMs(baseRef.current + Math.max(0, Date.now() - origin))
@@ -222,6 +223,7 @@ function ToolCallCard({
   className,
 }: ToolCallCardProps) {
   const words = useWords().toolCall
+  const locale = useLocale()
   const id = React.useId()
   const motionAllowed = useMotionAllowed(animated)
   const [openState, setOpenState] = React.useState(() => defaultOpen ?? (openOnError && status === 'error'))
@@ -291,7 +293,7 @@ function ToolCallCard({
         </span>
 
         <span data-slot="tool-call-card-main" className="flex min-w-0 flex-1 items-baseline gap-2">
-          <code data-slot="tool-call-card-name" title={name} className="max-w-1/2 shrink truncate font-mono text-2xs font-medium text-ink">
+          <code data-slot="tool-call-card-name" title={name} className={cn('shrink truncate font-mono text-2xs font-medium text-ink', !isEmptyNode(summary) && 'max-w-1/2')}>
             {name}
           </code>
           {!isEmptyNode(summary) ? (
@@ -314,7 +316,7 @@ function ToolCallCard({
           {status === 'error' ? (
             <span className="font-medium text-destructive">{words.failed}</span>
           ) : elapsedMs !== null ? (
-            <span dir="ltr">{formatToolDuration(elapsedMs, status === 'running')}</span>
+            <span dir="ltr">{formatToolDuration(elapsedMs, status === 'running', locale)}</span>
           ) : null}
         </span>
 
@@ -338,7 +340,7 @@ function ToolCallCard({
                 {error ?? words.defaultError}
               </p>
               {onRetry ? (
-                <Button variant="outline" size="xs" animated={animated} onClick={onRetry}>
+                <Button variant="outline" size="xs" animated={animated} onAction={onRetry}>
                   <Icon name="refresh" />
                   {words.retry}
                 </Button>
@@ -389,6 +391,14 @@ type SummarizableCallProps = {
   icon?: IconName | React.ReactNode | undefined
   duration?: number | undefined
   startedAt?: number | undefined
+  children?: React.ReactNode
+}
+
+function summarizeCalls(children: React.ReactNode): SummarizableCallProps[] {
+  return React.Children.toArray(children).flatMap((child) => {
+    if (!React.isValidElement<SummarizableCallProps>(child)) return []
+    return child.type === React.Fragment ? summarizeCalls(child.props.children) : [child.props]
+  })
 }
 
 /** Quiet collapsible group folding multiple `ToolCallCard` (or `ToolCall`) rows into one summary trigger. */
@@ -410,9 +420,7 @@ function ToolCallGroup({
   const [openState, setOpenState] = React.useState(defaultOpen)
   const open = openProp ?? openState
 
-  const calls = React.Children.toArray(children)
-    .filter((child): child is React.ReactElement<SummarizableCallProps> => React.isValidElement(child))
-    .map((child) => child.props)
+  const calls = summarizeCalls(children)
 
   const running = calls.some((call) => call.status === 'running')
   const failed = calls.filter((call) => call.status === 'error').length
@@ -444,7 +452,7 @@ function ToolCallGroup({
       className={cn('flex min-w-0 flex-col', className)}
     >
       <span role="status" aria-live="polite" className="sr-only">
-        {running ? title : failed > 0 ? `${countText}, ${words.failedCount(failed)}` : countText}
+        {failed > 0 ? `${title}, ${words.failedCount(failed)}` : title}
       </span>
 
       <button
@@ -478,14 +486,14 @@ function ToolCallGroup({
         <span data-slot="tool-call-group-title" className="flex min-w-0 flex-wrap items-center gap-1.5">
           {running ? <Dot tone="spot" /> : null}
           <span className="truncate">{title}</span>
-          {!running && failed > 0 ? (
+          {failed > 0 ? (
             <span data-slot="tool-call-group-failed" className="font-numeric text-destructive">
               · {words.failedCount(failed)}
             </span>
           ) : null}
           {totalMs !== null ? (
             <span data-slot="tool-call-group-time" dir="ltr" className="font-numeric text-ink-mute tabular-nums">
-              · {formatToolDuration(totalMs, running)}
+              · {formatToolDuration(totalMs, running, locale)}
             </span>
           ) : null}
         </span>

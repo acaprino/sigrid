@@ -537,6 +537,7 @@ export const ITALIAN_WORDS: Words = {
     empty: 'Nessuna decisione in attesa: le nuove compariranno qui.',
     expand: (title) => `Apri decisione: ${title}`,
     decided: (title, answer) => `${title}: ${answer}`,
+    answerFailed: 'Impossibile salvare la risposta. Riprova.',
   },
   toolCall: {
     usedTools: (count, raw) => (raw === 1 ? `Usato ${count} strumento` : `Usati ${count} strumenti`),
@@ -609,6 +610,7 @@ export const ITALIAN_WORDS: Words = {
     failed: 'Errore',
     slowest: 'Più lenta',
     duration: 'Durata',
+    startOffset: 'Tempo di partenza',
     cost: 'Costo',
     tokens: 'Token',
     tokensIn: 'Token in ingresso',

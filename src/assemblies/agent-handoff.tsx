@@ -76,7 +76,7 @@ export type HandoffTask = {
 export type AgentHandoffProps = {
   /** Agents in relay order (left to right in LTR, top to bottom on narrow screens). */
   agents: readonly HandoffAgent[]
-  /** Completed handoffs placed in the columns between consecutive agents (latest on top). */
+  /** Completed handoffs grouped after their source agent, latest on top. */
   handoffs: readonly Handoff[]
   /** Tasks tracked across the relay; matched to agents by `agent` id and to handoffs by `title`. */
   tasks: readonly HandoffTask[]
@@ -126,6 +126,7 @@ function AgentHandoff({
   const [picked, setPicked] = React.useState<PickedTask | null>(null)
   const [dragOverAgentId, setDragOverAgentId] = React.useState<string | null>(null)
   const [announcement, setAnnouncement] = React.useState('')
+  const pickupRef = React.useRef<HTMLButtonElement>(null)
 
   const taskByTitle = React.useMemo(() => {
     const map = new Map<string, HandoffTask>()
@@ -137,6 +138,10 @@ function AgentHandoff({
     () => new Map<string, number>(agents.map((agent, idx) => [agent.id, idx])),
     [agents],
   )
+  const pickedTask = picked ? tasks.find((task) => task.id === picked.task.id) : undefined
+  const pickedFrom = pickedTask?.agent === undefined
+    ? picked?.fromIndex ?? -1
+    : agentIndexMap.get(pickedTask.agent) ?? -1
 
   const handleAssign = (task: HandoffTask, agent: HandoffAgent) => {
     setPicked(null)
@@ -150,37 +155,34 @@ function AgentHandoff({
     setAnnouncement(words.restored(item.label))
   }
 
-  const togglePickup = (task: HandoffTask, fromIndex: number, sourceId: string) => {
+  const togglePickup = (task: HandoffTask, fromIndex: number, sourceId: string, trigger: HTMLButtonElement) => {
     if (!onAssign) return
+    pickupRef.current = trigger
     setPicked((curr) => (curr && curr.sourceId === sourceId ? null : { task, fromIndex, sourceId }))
   }
-
-  React.useEffect(() => {
-    if (!picked) return
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
-      event.preventDefault()
-      setPicked(null)
-      setDragOverAgentId(null)
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [picked])
 
   return (
     <section
       data-slot="agent-handoff"
       data-animated={motionAllowed ? '' : undefined}
       aria-label={label ?? words.label}
+      onKeyDown={(event) => {
+        if (!picked || event.key !== 'Escape' || event.defaultPrevented) return
+        event.preventDefault()
+        event.stopPropagation()
+        pickupRef.current?.focus({ preventScroll: true })
+        setPicked(null)
+        setDragOverAgentId(null)
+      }}
       className={cn('w-full min-w-0 text-ink', className)}
     >
       <div data-slot="agent-handoff-relay" className="min-w-0">
         {agents.map((agent, agentIdx) => {
           const nextAgent = agents[agentIdx + 1]
           const { task: currentTask, upNext } = resolveAgentTask(tasks, agent.id, agentIdx === 0)
-          const columnHandoffs = nextAgent ? handoffsForColumn(handoffs, agent.id, nextAgent.id) : []
+          const columnHandoffs = nextAgent ? handoffsForColumn(handoffs, agent.id) : []
 
-          const isDropEligible = picked !== null && canAssignForward(picked.fromIndex, agentIdx)
+          const isDropEligible = pickedTask !== undefined && canAssignForward(pickedFrom, agentIdx)
           const isPassed = picked !== null && !isDropEligible
           const isDragOver = dragOverAgentId === agent.id && isDropEligible
 
@@ -198,9 +200,9 @@ function AgentHandoff({
                   if (dragOverAgentId === agent.id) setDragOverAgentId(null)
                 }}
                 onDrop={(event) => {
-                  if (!isDropEligible || !picked) return
+                  if (!isDropEligible || !pickedTask) return
                   event.preventDefault()
-                  handleAssign(picked.task, agent)
+                  handleAssign(pickedTask, agent)
                 }}
                 className="flex min-w-0 flex-col gap-2"
               >
@@ -210,6 +212,7 @@ function AgentHandoff({
                   data-drop-over={isDragOver ? '' : undefined}
                   data-passed={isPassed ? '' : undefined}
                   aria-label={agent.name}
+                  tabIndex={-1}
                   className={cn(
                     'flex min-w-0 flex-col gap-2.5 rounded-lg bg-raised p-3.5 shadow-xs transition-opacity',
                     isDropEligible && 'ring-2 ring-ring',
@@ -266,7 +269,7 @@ function AgentHandoff({
                         <span
                           data-slot="agent-handoff-status"
                           className={cn(
-                            'inline-flex shrink-0 items-center gap-1 text-2xs whitespace-nowrap',
+                            'inline-flex max-w-1/2 shrink-0 items-center gap-1 text-2xs',
                             currentTask.status === 'done' && 'text-success',
                             currentTask.status === 'working' && 'text-spot',
                             currentTask.status === 'warning' && 'text-warning',
@@ -277,7 +280,7 @@ function AgentHandoff({
                           {currentTask.status === 'working' ? <Dot tone="spot" /> : null}
                           {currentTask.status === 'done' ? <Icon name="checkCircle" aria-hidden="true" className="size-3.5" /> : null}
                           {currentTask.status === 'warning' ? <Icon name="alert" aria-hidden="true" className="size-3.5" /> : null}
-                          <span data-slot="agent-handoff-status-text">
+                          <span data-slot="agent-handoff-status-text" className="min-w-0 wrap-anywhere">
                             {currentTask.note ?? words.status[currentTask.status]}
                           </span>
                         </span>
@@ -285,7 +288,7 @@ function AgentHandoff({
                     </div>
                   ) : null}
 
-                  {isDropEligible && picked ? (
+                  {isDropEligible && pickedTask ? (
                     <div className="border-t border-line pt-2">
                       <Button
                         data-slot="agent-handoff-drop-btn"
@@ -293,7 +296,10 @@ function AgentHandoff({
                         size="xs"
                         animated={animated}
                         className="w-full"
-                        onClick={() => handleAssign(picked.task, agent)}
+                        onClick={(event) => {
+                          event.currentTarget.closest('article')?.focus({ preventScroll: true })
+                          handleAssign(pickedTask, agent)
+                        }}
                       >
                         <Icon name="moveRight" className="rtl:-scale-x-100" />
                         {words.dropOn(agent.name)}
@@ -318,12 +324,13 @@ function AgentHandoff({
                   </div>
 
                   {columnHandoffs.length > 0 ? (
-                    <ul role="list" aria-label={words.fromTo(agent.name, nextAgent.name)} className="m-0 flex list-none flex-col gap-2.5 p-0">
+                    <ul role="list" aria-label={agent.name} className="m-0 flex list-none flex-col gap-2.5 p-0">
                       {columnHandoffs.map((handoff) => {
                         const matchedTask = taskByTitle.get(handoff.task)
-                        const fromIdx = agentIndexMap.get(handoff.from) ?? agentIdx
+                        const destination = agents.find((receiver) => receiver.id === handoff.to)
+                        const fromIdx = agentIndexMap.get(matchedTask?.agent ?? handoff.to) ?? -1
                         const canPushForward =
-                          onAssign !== undefined && matchedTask !== undefined && fromIdx < agents.length - 1
+                          onAssign !== undefined && matchedTask !== undefined && canAssignForward(fromIdx, agents.length - 1)
                         const isPicked = picked?.sourceId === handoff.id
                         const isCardExpanded = expandedCards[handoff.id] === true
                         const lostItems = handoff.items.filter((item) => item.lost)
@@ -348,6 +355,7 @@ function AgentHandoff({
                             >
                               <article
                                 data-slot="agent-handoff-card"
+                                aria-label={words.fromTo(agent.name, destination?.name ?? handoff.to)}
                                 data-picked={isPicked ? '' : undefined}
                                 className={cn(
                                   'flex min-w-0 flex-col gap-2 rounded-lg bg-raised p-3 shadow-xs',
@@ -374,7 +382,7 @@ function AgentHandoff({
                                     animated={animated}
                                     aria-pressed={isPicked}
                                     aria-label={isPicked ? words.cancelAssign : words.assignTask(matchedTask.title)}
-                                    onClick={() => togglePickup(matchedTask, fromIdx, handoff.id)}
+                                    onClick={(event) => togglePickup(matchedTask, fromIdx, handoff.id, event.currentTarget)}
                                   >
                                     <Icon name={isPicked ? 'close' : 'forward'} className={cn(!isPicked && 'rtl:-scale-x-100')} />
                                     {isPicked ? words.cancelAssign : null}
@@ -384,6 +392,7 @@ function AgentHandoff({
 
                               {/* Summary pills: passed vs left behind */}
                               <div className="flex flex-wrap items-center gap-1.5">
+                                {handoff.to !== nextAgent.id ? <Badge variant="outline">{words.fromTo(agent.name, destination?.name ?? handoff.to)}</Badge> : null}
                                 <Badge variant="secondary">{words.passedCount(passedCount)}</Badge>
                                 {lostItems.length > 0 ? (
                                   <Badge variant="secondary" tone="warning">
@@ -411,6 +420,15 @@ function AgentHandoff({
                                     const lostKey = `${handoff.id}:${item.id}`
                                     const lostOpen = expandedLost[lostKey] === true
 
+                                    if (item.lost && !item.why && !onRestore) {
+                                      return (
+                                        <li key={item.id} data-slot="agent-handoff-item" data-lost="" className="flex min-h-6 min-w-0 items-center gap-1.5 px-1 text-xs text-ink-mute">
+                                          <Icon name={KIND_ICON[kind]} aria-hidden="true" className="size-3.5 shrink-0 text-warning" />
+                                          <span className="sr-only">{words.lostCount(1)}: </span>
+                                          <span dir="auto" className="min-w-0 flex-1 line-through wrap-anywhere">{item.label}</span>
+                                        </li>
+                                      )
+                                    }
                                     if (item.lost) {
                                       return (
                                         <li key={item.id} data-slot="agent-handoff-item" data-lost="" className="flex min-w-0 flex-col gap-1">
@@ -428,7 +446,7 @@ function AgentHandoff({
                                             )}
                                           >
                                             <Icon name={KIND_ICON[kind]} aria-hidden="true" className="size-3.5 shrink-0 text-warning" />
-                                            <span className="sr-only">{words.kinds[kind]}: </span>
+                                            <span className="sr-only">{words.lostCount(1)} · {words.kinds[kind]}: </span>
                                             <span dir="auto" className="min-w-0 flex-1 truncate line-through">
                                               {item.label}
                                             </span>

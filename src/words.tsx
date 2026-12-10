@@ -660,6 +660,7 @@ export interface Words {
     readonly empty: string
     readonly expand: (title: string) => string
     readonly decided: (title: string, answer: string) => string
+    readonly answerFailed: string
   }
   /** What `ToolCallCard` and `ToolCallGroup` say by itself. */
   readonly toolCall: {
@@ -736,6 +737,7 @@ export interface Words {
     readonly failed: string
     readonly slowest: string
     readonly duration: string
+    readonly startOffset: string
     readonly cost: string
     readonly tokens: string
     readonly tokensIn: string
@@ -1625,6 +1627,7 @@ export const DEFAULT_WORDS: Words = {
     empty: 'Nothing waiting on you – new decisions show up here.',
     expand: (title) => `Open decision: ${title}`,
     decided: (title, answer) => `${title}: ${answer}`,
+    answerFailed: 'The answer could not be saved. Try again.',
   },
   toolCall: {
     usedTools: (count, raw) => `Used ${count} ${raw === 1 ? 'tool' : 'tools'}`,
@@ -1697,6 +1700,7 @@ export const DEFAULT_WORDS: Words = {
     failed: 'Failed',
     slowest: 'Slowest',
     duration: 'Duration',
+    startOffset: 'Start offset',
     cost: 'Cost',
     tokens: 'Tokens',
     tokensIn: 'Input tokens',

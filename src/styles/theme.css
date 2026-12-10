@@ -1603,6 +1603,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   }
   [data-slot="change-summary-label"] {
     white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -1635,7 +1636,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   overscroll-behavior: contain;
 }
 
-/* AgentHandoff: container-responsive relay columns (wide horizontal, icon-only status under 760px, stacked under 620px). */
+/* AgentHandoff: use wider tracks for a longer relay and stack where names and states would otherwise be cramped. */
 [data-slot="agent-handoff"] {
   container-type: inline-size;
 }
@@ -1646,14 +1647,16 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   align-items: start;
   gap: 0.75rem;
 }
-@container (max-width: 760px) {
-  [data-slot="agent-handoff-status-text"] {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+@container (max-width: 860px) {
+  [data-slot="agent-handoff-relay"]:has(> :nth-child(5)) {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-slot="agent-handoff-relay"]:has(> :nth-child(5)) [data-slot="agent-handoff-arrow-wide"] {
+    display: none;
+  }
+  [data-slot="agent-handoff-relay"]:has(> :nth-child(5)) [data-slot="agent-handoff-arrow-narrow"] {
+    display: block;
   }
 }
 @container (max-width: 620px) {
@@ -1677,12 +1680,12 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 [data-slot="trace-waterfall-axis"],
 [data-slot="trace-waterfall-row"] {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.45fr) auto;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.45fr) 7rem;
   align-items: center;
   gap: 0.75rem;
 }
 [data-slot="trace-waterfall-label"] {
-  padding-inline-start: calc(var(--wf-depth, 0) * 1rem);
+  padding-inline-start: min(25%, calc(var(--wf-depth, 0) * 1rem));
 }
 [data-slot="trace-waterfall-bar"] {
   position: absolute;
@@ -1690,10 +1693,10 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   inline-size: var(--wf-width, 2%);
   block-size: 0.625rem;
   border-radius: var(--radius-sm);
-  background-color: color-mix(in srgb, var(--color-ink) 24%, transparent);
+  background-color: var(--color-ink-mute);
 }
 [data-slot="trace-waterfall-bar"][data-kind="subagent"] {
-  background-color: color-mix(in srgb, var(--color-harmony-1) 45%, transparent);
+  background-color: var(--color-spot-mark);
 }
 [data-slot="trace-waterfall-bar"][data-kind="llm"] {
   background-color: var(--color-accent-mark);
@@ -2055,6 +2058,12 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   }
   [data-slot="trace-waterfall"][data-animated] [data-slot="trace-waterfall-bar"] {
     transition: inset-inline-start var(--motion-t-progress) var(--motion-ease-move), inline-size var(--motion-t-progress) var(--motion-ease-move);
+  }
+  [data-slot="change-summary"][data-animated] [data-slot="change-summary-row"] {
+    transition: opacity var(--motion-t-row-enter) var(--motion-ease-enter);
+    @starting-style {
+      opacity: 0;
+    }
   }
   /* A row added to a moving list (`ItemList animated`) once it is shown comes in: it fades and comes down 4px. The
      hover background the list draws is not a row. */

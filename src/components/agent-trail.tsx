@@ -166,7 +166,8 @@ function AgentTrail({
   const [openApprovalId, setOpenApprovalId] = React.useState<string | null>(null)
   const [announcement, setAnnouncement] = React.useState('')
 
-  const approveBtnRef = React.useRef<HTMLButtonElement>(null)
+  const firstAnswerRef = React.useRef<HTMLButtonElement>(null)
+  const trailRef = React.useRef<HTMLElement>(null)
   const triggerRefs = React.useRef<Map<string, HTMLButtonElement>>(new Map())
 
   const isStepExpanded = (step: TrailStep): boolean => {
@@ -217,26 +218,14 @@ function AgentTrail({
     prevStatesRef.current = currentMap
   }, [steps, baseWords, words.untitled])
 
-  // Move focus onto Approve when opening an approval panel, and close on Escape restoring focus to «Needs you».
-  React.useEffect(() => {
-    if (openApprovalId === null) return
-    approveBtnRef.current?.focus({ preventScroll: true })
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
-      event.preventDefault()
-      const closingId = openApprovalId
-      setOpenApprovalId(null)
-      queueMicrotask(() => triggerRefs.current.get(closingId)?.focus({ preventScroll: true }))
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+  React.useLayoutEffect(() => {
+    if (openApprovalId !== null) firstAnswerRef.current?.focus({ preventScroll: true })
   }, [openApprovalId])
 
   const closeApproval = (stepId: string, restoreFocus: boolean) => {
+    const target = restoreFocus ? triggerRefs.current.get(stepId) : trailRef.current
+    target?.focus({ preventScroll: true })
     setOpenApprovalId((current) => (current === stepId ? null : current))
-    if (restoreFocus) {
-      queueMicrotask(() => triggerRefs.current.get(stepId)?.focus({ preventScroll: true }))
-    }
   }
 
   const doneCount = steps.filter((step) => step.state === 'done').length
@@ -247,6 +236,8 @@ function AgentTrail({
   return (
     <section
       data-slot="agent-trail"
+      tabIndex={-1}
+      ref={trailRef}
       data-variant={variant}
       data-animated={motionAllowed ? '' : undefined}
       aria-label={listLabel}
@@ -389,7 +380,7 @@ function AgentTrail({
                           aria-expanded={expanded}
                           onClick={() => toggleStep(step)}
                           className={cn(
-                            'flex min-h-8 min-w-0 flex-1 items-center gap-1.5 rounded-sm text-start text-sm transition-colors hover:text-ink pointer-coarse:min-h-10',
+                            'flex min-h-8 min-w-0 flex-1 items-center gap-1.5 rounded-sm text-start text-sm transition-colors hover:text-ink pointer-coarse:min-h-11',
                             step.state === 'running' && 'font-medium text-ink',
                             step.state === 'done' && 'text-ink-soft',
                             step.state === 'pending' && 'text-ink-mute',
@@ -511,6 +502,12 @@ function AgentTrail({
                     {isApprovalOpen && canDecide ? (
                       <div
                         data-slot="agent-trail-approval"
+                        onKeyDown={(event) => {
+                          if (event.key !== 'Escape' || event.defaultPrevented) return
+                          event.preventDefault()
+                          event.stopPropagation()
+                          closeApproval(step.id, true)
+                        }}
                         className="mt-2 flex flex-col gap-2 rounded-md border border-line p-3"
                       >
                         {step.ask ? (
@@ -521,7 +518,7 @@ function AgentTrail({
                         <div className="flex flex-wrap items-center gap-2">
                           {onApprove ? (
                             <Button
-                              ref={approveBtnRef}
+                              ref={firstAnswerRef}
                               data-slot="agent-trail-approve"
                               variant="outline"
                               size="xs"
@@ -537,6 +534,7 @@ function AgentTrail({
                           ) : null}
                           {onDecline ? (
                             <Button
+                              ref={onApprove ? undefined : firstAnswerRef}
                               data-slot="agent-trail-decline"
                               variant="ghost"
                               size="xs"
@@ -606,6 +604,7 @@ function AgentTrail({
                                   >
                                     {substep.title}
                                   </span>
+                                  {subState !== 'running' ? <span className="sr-only">{words[subState]}</span> : null}
                                 </span>
                                 {substep.detail ? (
                                   <span

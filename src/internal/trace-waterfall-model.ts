@@ -172,12 +172,12 @@ export function spanBarGeometry(start: number, end: number, range: number): { re
 }
 
 /** Compact trace duration formatting: `420ms`, `2.4s`, `1m 12s`. */
-export function formatTraceDuration(ms: number): string {
+export function formatTraceDuration(ms: number, locale = 'en'): string {
   const safe = Math.max(0, Number.isFinite(ms) ? ms : 0)
   if (safe < 1000) return `${Math.round(safe)}ms`
   if (safe < 60_000) {
     const secs = safe / 1000
-    return Number.isInteger(secs) ? `${secs}s` : `${secs.toFixed(1)}s`
+    return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(secs)}s`
   }
   const totalSec = Math.floor(safe / 1000)
   const minutes = Math.floor(totalSec / 60)
@@ -186,9 +186,13 @@ export function formatTraceDuration(ms: number): string {
 }
 
 /** Compact default USD formatter: `$0.004`, `$0.115`, `$1.24`. */
-export function formatTraceCost(amount: number): string {
-  if (!Number.isFinite(amount) || amount <= 0) return '$0.00'
-  if (amount < 0.01) return `$${amount.toFixed(4)}`
-  if (amount < 1) return `$${amount.toFixed(3)}`
-  return `$${amount.toFixed(2)}`
+export function formatTraceCost(amount: number, locale = 'en'): string {
+  const safe = Number.isFinite(amount) && amount > 0 ? amount : 0
+  const digits = safe === 0 || safe >= 1 ? 2 : safe < 0.01 ? 4 : 3
+  return new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(safe)
 }

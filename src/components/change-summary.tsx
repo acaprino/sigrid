@@ -43,7 +43,7 @@ export type ChangeSummaryProps = {
   icon?: IconName | React.ReactNode | undefined
   /** The rows to display, in order. */
   changes: readonly MetricChange[]
-  /** Staggered row entrance when added. Absent: follows `MotionProvider`. */
+  /** Rows fade in when added. Absent: follows `MotionProvider`. */
   animated?: boolean | undefined
   className?: string | undefined
 }
@@ -118,7 +118,7 @@ function ChangeSummary({ title, period, icon, changes, animated, className }: Ch
               tone === 'warning'
                 ? words.attention
                 : tone === 'neutral'
-                  ? words.unchanged
+                  ? undefined
                   : direction === 'down'
                     ? words.down
                     : words.up
@@ -128,7 +128,7 @@ function ChangeSummary({ title, period, icon, changes, animated, className }: Ch
                 key={item.id ?? `${index}-${item.label}`}
                 data-slot="change-summary-row"
                 data-tone={tone}
-                className="border-t border-line px-4 py-3 transition-colors hover:bg-ink/4 pointer-coarse:min-h-13"
+                className="border-t border-line px-4 py-3 pointer-coarse:min-h-13"
               >
                 <dt
                   data-slot="change-summary-label"
@@ -147,7 +147,7 @@ function ChangeSummary({ title, period, icon, changes, animated, className }: Ch
                   >
                     <Icon name={markIcon} className="size-3.5" />
                   </span>
-                  <span className="sr-only">{srTone}: </span>
+                  {srTone ? <span className="sr-only">{srTone}: </span> : null}
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span
                       data-slot="change-summary-text"
@@ -162,7 +162,7 @@ function ChangeSummary({ title, period, icon, changes, animated, className }: Ch
                         data-slot="change-summary-detail"
                         dir="auto"
                         title={item.detail}
-                        className="min-w-0 truncate text-start text-2xs text-ink-mute"
+                        className="min-w-0 text-start text-2xs text-ink-mute wrap-anywhere"
                       >
                         {item.detail}
                       </span>

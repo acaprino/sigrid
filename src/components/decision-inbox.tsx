@@ -40,8 +40,8 @@ export type DecisionItem = {
 export type DecisionInboxProps = {
   /** Decisions in priority order. */
   decisions: readonly DecisionItem[]
-  /** Called immediately when the person picks an answer. */
-  onDecide?: ((decision: DecisionItem, answer: DecisionAnswer) => void) | undefined
+  /** Called when the person picks an answer. A rejected promise leaves the decision open. */
+  onDecide?: ((decision: DecisionItem, answer: DecisionAnswer) => void | Promise<void>) | undefined
   /** Accessible region name. Absent: localized «Decisions» / «Decisioni». */
   label?: string | undefined
   /** Quiet message shown once all decisions are answered. Absent: localized default. */
@@ -57,6 +57,8 @@ type RowState = {
   open: boolean
   answered?: string | undefined
   gone?: boolean | undefined
+  pending?: boolean | undefined
+  error?: boolean | undefined
 }
 
 /** Triage inbox for open decisions with two quick answers each: confirms in place, folds away, and unfolds the next item. */
@@ -79,10 +81,20 @@ function DecisionInbox({
   const [announcement, setAnnouncement] = React.useState('')
   const rootRef = React.useRef<HTMLElement>(null)
   const timersRef = React.useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map())
-  const decisionsRef = React.useRef(decisions)
+  const pendingRef = React.useRef(new Set<string>())
+  const focusRequest = React.useRef<{ previous: HTMLElement; id?: string | undefined } | null>(null)
   React.useLayoutEffect(() => {
-    decisionsRef.current = decisions
-  }, [decisions])
+    const request = focusRequest.current
+    const root = rootRef.current
+    focusRequest.current = null
+    if (!request || !root) return
+    const doc = root.ownerDocument
+    if (doc.activeElement !== request.previous && doc.activeElement !== doc.body) return
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-slot="decision-inbox-row"]:not([data-answered])'))
+    const row = request.id ? items.find((item) => item.dataset['decisionId'] === request.id) : items[0]
+    const target = row?.querySelector<HTMLButtonElement>('button:not(:disabled)') ?? root
+    target.focus()
+  }, [rows])
 
   React.useEffect(() => {
     const timers = timersRef.current
@@ -98,7 +110,8 @@ function DecisionInbox({
   const formattedCount = new Intl.NumberFormat(locale).format(openCount)
   const allClear = openCount === 0
 
-  const expandRow = (id: string) => {
+  const expandRow = (id: string, trigger: HTMLButtonElement) => {
+    if (trigger === trigger.ownerDocument.activeElement) focusRequest.current = { previous: trigger, id }
     setRows((prev) => ({
       ...prev,
       [id]: { ...(prev[id] ?? { open: false }), open: true },
@@ -106,43 +119,21 @@ function DecisionInbox({
   }
 
   const foldRow = (decidedId: string) => {
-    setRows((prev) => {
-      const current = decisionsRef.current
-      const next: Record<string, RowState> = { ...prev }
-      const existing = next[decidedId] ?? { open: true }
-      next[decidedId] = { ...existing, gone: true }
-      const nextFolded = current.find((item) => {
-        if (item.id === decidedId) return false
-        const s = next[item.id] ?? { open: !item.collapsed }
-        return !s.open && !s.answered
-      })
-      if (nextFolded) {
-        next[nextFolded.id] = { ...(next[nextFolded.id] ?? { open: false }), open: true }
-      }
-      return next
-    })
-    // Restore focus cleanly if the answered row held focus and became inert.
-    queueMicrotask(() => {
-      const root = rootRef.current
-      if (!root) return
-      const doc = root.ownerDocument
-      const active = doc.activeElement
-      if (active === null || active === doc.body || (active instanceof HTMLElement && active.closest('[data-gone]'))) {
-        const nextBtn = root.querySelector<HTMLButtonElement>('[data-slot="decision-inbox-row"]:not([data-gone]) button:not(:disabled)')
-        if (nextBtn) nextBtn.focus({ preventScroll: true })
-        else root.focus({ preventScroll: true })
-      }
-    })
+    setRows((prev) => ({ ...prev, [decidedId]: { ...prev[decidedId]!, gone: true } }))
   }
 
-  const decide = (decision: DecisionItem, answer: DecisionAnswer) => {
+  const confirmAnswer = (decision: DecisionItem, answer: DecisionAnswer, source: HTMLButtonElement) => {
     const chosenText = answer === 'primary' ? decision.primary : decision.secondary
-    setRows((prev) => ({
-      ...prev,
-      [decision.id]: { ...(prev[decision.id] ?? { open: true }), open: true, answered: chosenText },
-    }))
+    const active = source.ownerDocument.activeElement
+    const row = source.closest('[data-slot="decision-inbox-row"]')
+    if (active instanceof HTMLElement && row?.contains(active)) focusRequest.current = { previous: active }
+    setRows((prev) => {
+      const next = { ...prev, [decision.id]: { open: true, answered: chosenText } }
+      const nextFolded = decisions.find((item) => !(next[item.id] ?? { open: !item.collapsed }).open)
+      if (nextFolded) next[nextFolded.id] = { open: true }
+      return next
+    })
     setAnnouncement(words.decided(decision.title, chosenText))
-    onDecide?.(decision, answer)
 
     const existingTimer = timersRef.current.get(decision.id)
     if (existingTimer !== undefined) clearTimeout(existingTimer)
@@ -156,6 +147,26 @@ function DecisionInbox({
       foldRow(decision.id)
     }, foldDelayMs)
     timersRef.current.set(decision.id, timer)
+  }
+
+  const decide = (decision: DecisionItem, answer: DecisionAnswer, source: HTMLButtonElement) => {
+    if (pendingRef.current.has(decision.id)) return false
+    const fail = () => {
+      setRows((prev) => ({ ...prev, [decision.id]: { open: true, error: true } }))
+      return false
+    }
+    try {
+      const response = onDecide?.(decision, answer)
+      if (response === undefined) {
+        confirmAnswer(decision, answer, source)
+        return
+      }
+      pendingRef.current.add(decision.id)
+      setRows((prev) => ({ ...prev, [decision.id]: { open: true, pending: true } }))
+      return response.then(() => confirmAnswer(decision, answer, source), fail).finally(() => pendingRef.current.delete(decision.id))
+    } catch {
+      return fail()
+    }
   }
 
   return (
@@ -197,11 +208,13 @@ function DecisionInbox({
           return (
             <div
               key={decision.id}
+              data-decision-id={decision.id}
               data-slot="decision-inbox-row"
               data-open={isOpen ? '' : undefined}
               data-answered={row.answered ? '' : undefined}
               data-gone={isGone ? '' : undefined}
               inert={isGone}
+              aria-busy={row.pending || undefined}
               className="min-w-0"
             >
               <div data-slot="decision-inbox-row-inner" className="min-h-0 overflow-hidden">
@@ -234,9 +247,8 @@ function DecisionInbox({
                       data-slot="decision-inbox-folded"
                       dir="auto"
                       title={decision.title}
-                      aria-expanded={false}
                       aria-label={words.expand(decision.title)}
-                      onClick={() => expandRow(decision.id)}
+                      onClick={(event) => expandRow(decision.id, event.currentTarget)}
                       className={cn(
                         'flex min-h-11 w-full items-center justify-between gap-2 px-4 py-3 text-start text-sm text-ink-mute transition-colors hover:bg-ink/4 hover:text-ink',
                         FOCUS_RING_INSET,
@@ -244,7 +256,7 @@ function DecisionInbox({
                     >
                       <span className="min-w-0 flex-1 truncate">{decision.title}</span>
                       {decision.tags && decision.tags.length > 0 ? (
-                        <span className="shrink-0 text-2xs text-ink-mute">{decision.tags.join(' · ')}</span>
+                        <span className="max-w-2/5 min-w-0 shrink truncate text-2xs text-ink-mute">{decision.tags.join(' · ')}</span>
                       ) : null}
                     </button>
                   )}
@@ -256,6 +268,7 @@ function DecisionInbox({
                           {decision.detail}
                         </p>
                       ) : null}
+                      {row.error ? <p role="alert" className="mt-1 text-sm text-destructive">{words.answerFailed}</p> : null}
 
                       <div data-slot="decision-inbox-actions" className="mt-3 flex min-h-8 flex-wrap items-center gap-2">
                         {row.answered ? (
@@ -276,7 +289,7 @@ function DecisionInbox({
                               variant="outline"
                               size="sm"
                               animated={animated}
-                              onClick={() => decide(decision, 'primary')}
+                              onAction={(event) => decide(decision, 'primary', event.currentTarget)}
                             >
                               {decision.primary}
                             </Button>
@@ -285,7 +298,7 @@ function DecisionInbox({
                               variant="ghost"
                               size="sm"
                               animated={animated}
-                              onClick={() => decide(decision, 'secondary')}
+                              onAction={(event) => decide(decision, 'secondary', event.currentTarget)}
                             >
                               {decision.secondary}
                             </Button>

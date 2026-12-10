@@ -29,16 +29,16 @@ export function canAssignForward(fromAgentIndex: number, targetAgentIndex: numbe
   return fromAgentIndex >= 0 && targetAgentIndex > fromAgentIndex
 }
 
-/** Return the handoffs connecting `fromId` -> `toId`, newest (last in source array) on top. */
+/** Return the outgoing handoffs, optionally filtered to one destination, newest first. */
 export function handoffsForColumn<T extends HandoffBase>(
   handoffs: readonly T[],
   fromId: string,
-  toId: string,
+  toId?: string,
 ): readonly T[] {
   const matched: T[] = []
   for (let i = handoffs.length - 1; i >= 0; i -= 1) {
     const entry = handoffs[i]!
-    if (entry.from === fromId && entry.to === toId) matched.push(entry)
+    if (entry.from === fromId && (toId === undefined || entry.to === toId)) matched.push(entry)
   }
   return matched
 }

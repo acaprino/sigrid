@@ -9,10 +9,13 @@ export type JsonToken = {
 }
 
 /** Format elapsed or final milliseconds cleanly: `420ms`, `2.4s`, `1m 05s`, `2h 12m`, `1d 4h`. */
-export function formatToolDuration(ms: number, live = false): string {
+export function formatToolDuration(ms: number, live = false, locale = 'en'): string {
   const safe = Math.max(0, Number.isFinite(ms) ? ms : 0)
   if (!live && safe < 1000) return `${Math.max(1, Math.round(safe))}ms`
-  if (safe < 60_000) return `${(Math.floor(safe / 100) / 10).toFixed(1)}s`
+  if (safe < 60_000) {
+    const format = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+    return `${format.format(Math.floor(safe / 100) / 10)}s`
+  }
   const seconds = Math.floor(safe / 1000)
   if (seconds < 3600) return `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, '0')}s`
   const hours = Math.floor(seconds / 3600)
