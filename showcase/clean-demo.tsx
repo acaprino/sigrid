@@ -7,6 +7,7 @@ import {
   Avatar,
   Badge,
   Button,
+  DropdownMenuItem,
   Card,
   Checkbox,
   Cluster,
@@ -46,6 +47,7 @@ import {
   SidebarGroup,
   ToolbarButton,
   type DirectionPlace,
+  type MenubarMenu,
 } from '../src/layout'
 import {
   AttachmentViewer,
@@ -441,6 +443,18 @@ function CleanDemoInner({ scheme, onToggleScheme, direction = 'clean', useDirect
     ? { direction }
     : { frame: directionFrame('clean') }
 
+  const menuOf = (id: string, label: string, entries: readonly (readonly [string, () => void])[]): MenubarMenu => ({
+    id,
+    label,
+    items: <>{entries.map(([text, run]) => <DropdownMenuItem key={text} inset onSelect={run}>{text}</DropdownMenuItem>)}</>,
+  })
+  const menus: MenubarMenu[] = [
+    menuOf('file', 'File', [['Nuova pratica', () => notify('Nuova pratica creata.')], ['Esporta…', () => notify('Esportazione avviata.')]]),
+    menuOf('view', 'Vista', [['Panoramica', () => setPlace('overview')], ['Posta', () => setPlace('mail')], [scheme === 'dark' ? 'Tema chiaro' : 'Tema scuro', onToggleScheme]]),
+    menuOf('tools', 'Strumenti', [['Comandi…', () => palette.setOpen(true)], ['Impostazioni', () => setPlace('settings')]]),
+    menuOf('help', 'Aiuto', [['Guida rapida', () => notify('Guida aperta.')]]),
+  ]
+
   return (
     <>
       <DirectionShell
@@ -448,6 +462,8 @@ function CleanDemoInner({ scheme, onToggleScheme, direction = 'clean', useDirect
         desktop={desktop}
         animated={animated}
         brand="Venti Workspace"
+        menus={menus}
+        menusLabel="Menu dell'applicazione"
         places={places}
         place={place}
         onPlaceChange={(id) => setPlace(id as PlaceId)}

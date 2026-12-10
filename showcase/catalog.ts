@@ -221,7 +221,7 @@ export const DIRECTION_CHAPTERS: readonly DirectionChapter[] = [
     appName: 'Venti Workspace',
     origin: 'Qamille & Ethel professional back-office tools',
     icon: 'mail',
-    description: 'Frameless pure white/charcoal workspace: 3-column mail, filtered case tables, team schedule & guided onboarding.',
+    description: 'Pure white/charcoal office workspace with a low menu bar: 3-column mail, filtered case tables, team schedule & guided onboarding.',
   },
 ] as const
 

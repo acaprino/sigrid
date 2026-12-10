@@ -144,7 +144,7 @@ export const DIRECTIONS: readonly DirectionDef[] = [
   {
     id: 'clean',
     label: 'Ashfall',
-    description: 'Sterile frameless workspace: pure white/charcoal canvas, sharp 3/4/6px corners, Inter, Lucide',
+    description: 'Quiet office workspace: pure white/charcoal canvas, a low menu bar over the sidebar, sharp 3/4/6px corners, Inter, Lucide',
     // design-check-ignore-next-line color-value: recommended seed colour for the Professional (clean) direction (corporate blue)
     color: '#3b6ef5',
     tone: 'balanced',
@@ -156,7 +156,7 @@ export const DIRECTIONS: readonly DirectionDef[] = [
     iconPack: 'lucide',
     soundPack: 'focus',
     motion: { ease: 'ease-out', pace: 1.05 },
-    frame: { id: 'workspace', shell: 'line', top: 'none', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full' },
+    frame: { id: 'workspace', shell: 'line', top: 'menu', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full', bar: 'low' },
   },
 ]
 
