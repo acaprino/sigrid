@@ -39,7 +39,7 @@ function SignupExample(props: AppProps) {
   return <Host {...props} app="field-studio" theme={signupTheme} address="field-studio.example/signup"><Signup /></Host>
 }
 function PlateExample(props: AppProps) {
-  return <Host {...props} app="plate" theme={plateTheme} address="plate.example"><Plate ambient={props.look.ambient} /></Host>
+  return <Host {...props} app="plate" theme={plateTheme} address="plate.example"><Plate ambient={props.look.ambient} direction={props.look.direction} /></Host>
 }
 function TrailsExample(props: AppProps) {
   return <Host {...props} app="ridge" theme={trailsTheme} address="ridge.example"><Trails /></Host>

@@ -22,8 +22,9 @@ import {
 import { fromHex, isAccentColor, presetTone, type ThemeScheme, type ThemeTone, type TonePreset } from './theme-engine'
 import { applyFont, applyHeadingFont, applyNumericFont, applyTheme, fontById, MONO_FONT_VARIABLE, type HeadingWeight } from './themes'
 
-/** The seven curated ambient ids offered by Sigrid. */
+/** @deprecated Use `DIRECTION_IDS` and `DIRECTIONS`. Ambients are folded into style directions (D1). */
 export const AMBIENT_IDS = ['neotokyo', 'desk', 'corporate', 'warm', 'focus', 'editorial', 'kinetic'] as const
+/** @deprecated Use `DirectionId`. */
 export type AmbientId = (typeof AMBIENT_IDS)[number]
 
 /** The seven curated frame ids paired with `AMBIENT_IDS`. */
@@ -55,7 +56,7 @@ export interface FrameDef {
 /** Recommended official Sigrid icon pack id paired with an ambient (kept as data so core imports no optional packs). */
 export type AmbientIconPackId = 'neotokyo' | 'tabler' | 'lucide' | 'phosphor' | 'dreamdiver' | 'xiox' | 'remix'
 
-/** The full specification of one Sigrid ambient direction. */
+/** @deprecated Use `DirectionDef`. */
 export interface AmbientDef {
   readonly id: AmbientId
   readonly label: string
@@ -97,6 +98,7 @@ export interface AmbientDef {
 }
 
 /**
+ * @deprecated Use `DIRECTIONS` (`neotokyo`, `kinetic`, `clean`). Ambients are consolidated into style directions (D1).
  * The seven curated Sigrid ambient directions:
  * - `neotokyo`: futuristic 2000s HUD (`Chakra Petch` titles, `Exo 2` UI, `JetBrains Mono` figures/code, `square` 0px, `strong` borders, `boxed` keys, `glass`, `compact`, `vivid`, `tetradic`, `deep` tinted dark, `NEOTOKYO_ICONS`);
  * - `desk`: trading terminal / dense multi-panel workstation (`IBM Plex Sans` UI + `JetBrains Mono` figures/code, signal amber on neutral deep black, `square` 0px, `strong` borders, `boxed` keys, `scura` sidebar, `solid`, `compact`, `vivid`, `complementary`, `TABLER_ICONS`);
@@ -282,7 +284,7 @@ export const AMBIENTS: readonly AmbientDef[] = [
 const GRAY = 0.02
 const NEUTRAL_SLATE_HUE = 248
 
-/** True when `value` is one of the curated Sigrid ambient ids. */
+/** @deprecated Use `isDirectionId`. True when `value` is one of the curated Sigrid ambient ids. */
 export function isAmbientId(value: unknown): value is AmbientId {
   return (AMBIENT_IDS as readonly unknown[]).includes(value)
 }
@@ -292,27 +294,27 @@ export function isFrameId(value: unknown): value is FrameId {
   return (FRAME_IDS as readonly unknown[]).includes(value)
 }
 
-/** Looks up an ambient definition by id. */
+/** @deprecated Use `directionById`. Looks up an ambient definition by id. */
 export function ambientById(id: AmbientId): AmbientDef {
   return AMBIENTS.find((a) => a.id === id) ?? AMBIENTS[0]!
 }
 
-/** Returns the recommended structural `FrameDef` paired with an ambient, ready for `AmbientShell`. */
+/** @deprecated Use `directionFrame`. Returns the recommended structural `FrameDef` paired with an ambient, ready for `DirectionShell` / `AmbientShell`. */
 export function ambientFrame(id: AmbientId): FrameDef {
   return ambientById(id).frame
 }
 
-/** Returns the `ThemeTone` preset recommended by an ambient (`null` for `balanced`), ready to pass to `applyTheme` or `applyKeptScheme`. */
+/** @deprecated Use `directionTone`. Returns the `ThemeTone` preset recommended by an ambient (`null` for `balanced`), ready to pass to `applyTheme` or `applyKeptScheme`. */
 export function ambientTone(id: AmbientId): ThemeTone | null {
   return presetTone(ambientById(id).tone)
 }
 
-/** Returns the seven-cue procedural sound map recommended for an ambient, ready to merge into `InteractionSound` or inspect. */
+/** @deprecated Use `directionSounds`. Returns the seven-cue procedural sound map recommended for an ambient, ready to merge into `InteractionSound` or inspect. */
 export function ambientSounds(id: AmbientId): InteractionSoundMap {
   return INTERACTION_SOUND_PACKS[ambientById(id).soundPack]
 }
 
-/** Inputs to build a `ThemeDef` from a Sigrid ambient, with optional per-app overrides. */
+/** @deprecated Use `DirectionThemePick`. Inputs to build a `ThemeDef` from a Sigrid ambient, with optional per-app overrides. */
 export interface AmbientThemePick {
   readonly ambient: AmbientId
   readonly id?: string | undefined
@@ -333,6 +335,7 @@ export interface AmbientThemePick {
 }
 
 /**
+ * @deprecated Use `directionTheme`.
  * Builds a contrast-safe `ThemeDef` from one of Sigrid's curated ambients. Pass `color` to vest the app's own brand
  * colour in that ambient's surfaces, corners, borders, material, harmony and dark ladder, or omit it to use the
  * ambient's recommended colour.
@@ -372,7 +375,7 @@ export function ambientTheme(pick: AmbientThemePick): ThemeDef {
   }
 }
 
-/** Optional overrides when calling `applyAmbient`. Pass `scheme` to apply the theme tokens in the same call. */
+/** @deprecated Use `ApplyDirectionOptions`. Optional overrides when calling `applyAmbient`. Pass `scheme` to apply the theme tokens in the same call. */
 export interface ApplyAmbientOptions extends Omit<AmbientThemePick, 'ambient'> {
   /** When given, also calls `applyTheme` with `ambientTheme` and the ambient's recommended `tone`. */
   readonly scheme?: ThemeScheme | undefined
@@ -383,6 +386,7 @@ export interface ApplyAmbientOptions extends Omit<AmbientThemePick, 'ambient'> {
 }
 
 /**
+ * @deprecated Use `applyDirection`.
  * Applies an ambient's typography (`applyFont`, `applyHeadingFont`, optional `--font-mono`), `applyDensity`, and
  * `data-ambient` on `el`. When `options.scheme` is provided, also applies the ambient's `ThemeDef` and `tone`.
  * Passing `null` clears the ambient attribute, monospace override, heading font, font and density back to defaults.

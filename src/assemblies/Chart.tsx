@@ -584,6 +584,10 @@ export type BarChartProps<Row extends Record<string, unknown>> = CartesianBasePr
   stacked?: boolean | undefined
   /** Horizontal bars (`layout="vertical"` in Recharts). Default false. */
   horizontal?: boolean | undefined
+  /** Draw background grid lines along the value axis. Defaults to `false` under `kinetic`, `true` otherwise. */
+  showGrid?: boolean | undefined
+  /** Show numeric tick labels along the value axis. Defaults to `false` under `kinetic`, `true` otherwise. */
+  showValueAxis?: boolean | undefined
 }
 
 /** A responsive vertical or horizontal bar chart styled with Sigrid's theme tokens and 12-step hues. */
@@ -601,39 +605,53 @@ export function BarChart<Row extends Record<string, unknown>>({
   tone,
   stacked = false,
   horizontal = false,
+  showGrid,
+  showValueAxis,
   showLegend,
   height = 240,
   className,
 }: BarChartProps<Row>) {
   const figureRef = React.useRef<HTMLElement>(null)
   const patternPrefix = React.useId().replace(/:/g, '')
-  const { scheme, harmony, tone: activeTone, accent, harmonyPalette } = useChartLook(figureRef)
+  const { scheme, harmony, tone: activeTone, direction, accent, harmonyPalette } = useChartLook(figureRef)
+  const kinetic = direction === 'kinetic'
+  const gridOn = showGrid ?? !kinetic
+  const valueAxisOn = showValueAxis ?? !kinetic
   const colors = chartSeriesColors(series, scheme, tone ?? activeTone, accent, harmony, harmonyPalette)
   const styles = series.map((s, index) => chartSeriesStyle(s, index, series.length, harmony))
   const tickFormatter = useNumericTick(formatAxis, formatValue)
   const legendOn = showLegend ?? series.length > 1
   const ticks = !horizontal && xTickCount !== undefined && xTickCount > 0 && data.length > xTickCount ? selectEvenlySpacedItems(data, xTickCount).map((row) => row[xKey] as string | number) : undefined
   const rows = data as Row[]
+  const margin = !valueAxisOn && !horizontal ? { top: 8, right: 2, left: 2, bottom: 0 } : CHART_MARGIN
 
   return (
     <ChartFrame figureRef={figureRef} label={ariaLabel} seriesCount={series.length} pointCount={data.length} height={height} empty={data.length === 0 || series.length === 0} className={className} legend={legendOn && <ChartLegend payload={legendItems(series, colors, styles)} />}>
       <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 640, height }}>
-        <RechartsBarChart title={ariaLabel} aria-label={ariaLabel} data={rows} layout={horizontal ? 'vertical' : 'horizontal'} margin={CHART_MARGIN} stackOffset={stacked ? 'sign' : undefined}>
+        <RechartsBarChart title={ariaLabel} aria-label={ariaLabel} data={rows} layout={horizontal ? 'vertical' : 'horizontal'} margin={margin} stackOffset={stacked ? 'sign' : undefined}>
           <ChartPatternDefs prefix={patternPrefix} entries={styles.map((st, index) => ({ color: colors[index]!, pattern: st.pattern }))} />
-          <CartesianGrid vertical={horizontal} horizontal={!horizontal} stroke="var(--line-subtle)" />
+          {kinetic ? (
+            <defs>
+              <linearGradient id={`${patternPrefix}-data-grad`} x1="0" y1="0" x2={horizontal ? '1' : '0'} y2={horizontal ? '0' : '1'}>
+                <stop offset="0%" stopColor="var(--data-gradient-end, var(--color-accent-mark))" />
+                <stop offset="100%" stopColor="var(--data-gradient-start, var(--color-accent-mark))" />
+              </linearGradient>
+            </defs>
+          ) : null}
+          {gridOn ? <CartesianGrid vertical={horizontal} horizontal={!horizontal} stroke="var(--line-subtle)" /> : null}
           {horizontal ? (
             <>
-              <XAxis type="number" tick={NUMERIC_AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={tickFormatter} />
+              <XAxis type="number" hide={!valueAxisOn} tick={NUMERIC_AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={tickFormatter} />
               <YAxis type="category" dataKey={xKey as string} tick={AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={formatX} />
             </>
           ) : (
             <>
               <XAxis dataKey={xKey as string} ticks={ticks} tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={formatX} />
-              <YAxis tick={NUMERIC_AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={tickFormatter} />
+              <YAxis hide={!valueAxisOn} tick={NUMERIC_AXIS_TICK} tickLine={false} axisLine={false} width={valueAxisOn ? 'auto' : 0} tickFormatter={tickFormatter} />
             </>
           )}
           {referenceBands(bands, horizontal)}
-          <ReferenceLine x={horizontal ? 0 : undefined} y={horizontal ? undefined : 0} stroke="var(--color-line)" />
+          {gridOn ? <ReferenceLine x={horizontal ? 0 : undefined} y={horizontal ? undefined : 0} stroke="var(--color-line)" /> : null}
           {referenceLines(targets, horizontal)}
           <Tooltip isAnimationActive={false} wrapperStyle={TOOLTIP_WRAPPER} content={<ChartTooltip series={series.map(({ key, label }, index) => ({ key, label, shape: styles[index]?.shape, color: colors[index] }))} formatLabel={formatX} formatValue={formatValue} />} cursor={{ fill: 'var(--line-subtle)' }} />
           {series.map((s, i) => (
@@ -642,9 +660,15 @@ export function BarChart<Row extends Record<string, unknown>>({
               dataKey={s.key}
               name={s.label}
               stackId={stacked ? 'stack' : undefined}
-              fill={styles[i]?.pattern && styles[i]!.pattern !== 'solid' ? `url(#${patternPrefix}-pat-${i})` : colors[i]!}
-              radius={stacked ? 0 : 4}
-              maxBarSize={32}
+              fill={
+                styles[i]?.pattern && styles[i]!.pattern !== 'solid'
+                  ? `url(#${patternPrefix}-pat-${i})`
+                  : kinetic && i === 0 && !s.hue
+                    ? `url(#${patternPrefix}-data-grad)`
+                    : colors[i]!
+              }
+              radius={stacked || kinetic ? 0 : 4}
+              maxBarSize={kinetic ? 48 : 32}
               isAnimationActive={false}
             />
           ))}
@@ -696,7 +720,8 @@ export function ComboChart<Row extends Record<string, unknown>>({
 }: ComboChartProps<Row>) {
   const figureRef = React.useRef<HTMLElement>(null)
   const patternPrefix = React.useId().replace(/:/g, '')
-  const { scheme, harmony, tone: activeTone, accent, harmonyPalette } = useChartLook(figureRef)
+  const { scheme, harmony, tone: activeTone, direction, accent, harmonyPalette } = useChartLook(figureRef)
+  const kinetic = direction === 'kinetic'
   const numberFormat = useChartNumberFormat()
   const colors = chartSeriesColors(series, scheme, tone ?? activeTone, accent, harmony, harmonyPalette)
   const styles = series.map((s, index) => chartSeriesStyle(s, index, series.length, harmony))
@@ -731,7 +756,7 @@ export function ComboChart<Row extends Record<string, unknown>>({
           {layers.map(({ s, index, color, seriesStyle, kind, axisId }) => {
             if (kind === 'bar') {
               const barFill = seriesStyle.pattern !== 'solid' ? `url(#${patternPrefix}-pat-${index})` : color
-              return <Bar key={s.key} {...axisId} dataKey={s.key} name={s.label} stackId={stacked ? `stack-${s.axis === 'end' && twoAxes ? 'end' : 'start'}` : undefined} fill={barFill} radius={stacked ? 0 : 4} maxBarSize={32} isAnimationActive={false} />
+              return <Bar key={s.key} {...axisId} dataKey={s.key} name={s.label} stackId={stacked ? `stack-${s.axis === 'end' && twoAxes ? 'end' : 'start'}` : undefined} fill={barFill} radius={stacked || kinetic ? 0 : 4} maxBarSize={32} isAnimationActive={false} />
             }
             const style = {
               type: 'monotone', dataKey: s.key, name: s.label, stroke: color, strokeWidth: 2,

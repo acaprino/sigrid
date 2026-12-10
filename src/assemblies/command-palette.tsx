@@ -24,7 +24,7 @@ import { GROUP_LABEL, ROW_HIGHLIGHT } from "../lib/rows"
 import { DEFAULT_WORDS, useWords } from "../words"
 import { CommandsContext, PALETTE_COMMAND, useCommands } from "./commands"
 import { Dialog, DialogContent, DialogTitle } from "../primitives/dialog"
-import { DirectionProvider } from "../internal/direction"
+import { WritingDirectionProvider } from "../internal/direction"
 import { useCloseFocus } from "../components/Dialog"
 import {
   buildSections,
@@ -604,7 +604,7 @@ function CommandPalette({
 
   return (
     // Often put beside the app's `AppShell` (in its `CommandsProvider`): it takes the page's direction itself.
-    <DirectionProvider>
+    <WritingDirectionProvider>
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent
           ref={dialogRef}
@@ -844,7 +844,7 @@ function CommandPalette({
           </span>
         </DialogContent>
       </Dialog>
-    </DirectionProvider>
+    </WritingDirectionProvider>
   )
 }
 

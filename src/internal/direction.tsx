@@ -57,17 +57,17 @@ function subscribe(notify: () => void): () => void {
   }
 }
 
-/** The `dir` of the nearest `DirectionProvider` above that was given one: what a provider without `dir` follows first. */
+/** The `dir` of the nearest `WritingDirectionProvider` above that was given one: what a provider without `dir` follows first. */
 const GivenDir = createContext<'ltr' | 'rtl' | null>(null)
 
 /**
  * The direction of writing of the Ark-based parts under it (their keys, where they open, how they slide): with `dir`,
- * that one; with no `dir`, the one of the nearest `DirectionProvider` above that has a `dir`, else the page's, followed
- * as `<html dir>` and `lang` change. `AppShell` already mounts one without `dir`, so `<DirectionProvider dir="rtl">`
+ * that one; with no `dir`, the one of the nearest `WritingDirectionProvider` above that has a `dir`, else the page's, followed
+ * as `<html dir>` and `lang` change. `AppShell` already mounts one without `dir`, so `<WritingDirectionProvider dir="rtl">`
  * around an `AppShell` turns the frame too. This is for the parts outside a frame, and for a subtree written the other
  * way from its page, whose element also carries that `dir` (for its text and its logical sides: this sets no attribute).
  */
-export function DirectionProvider({ dir, children }: { dir?: 'ltr' | 'rtl' | undefined; children: ReactNode }) {
+export function WritingDirectionProvider({ dir, children }: { dir?: 'ltr' | 'rtl' | undefined; children: ReactNode }) {
   const given = useContext(GivenDir)
   const pageDir = useSyncExternalStore(subscribe, readPageDir, () => 'ltr' as const)
   const pageLocale = useSyncExternalStore(subscribe, readPageLocale, () => LTR_LOCALE)
@@ -79,3 +79,9 @@ export function DirectionProvider({ dir, children }: { dir?: 'ltr' | 'rtl' | und
     </GivenDir.Provider>
   )
 }
+
+/**
+ * @deprecated Use `WritingDirectionProvider`. Kept as an alias for one version so writing direction (`ltr`/`rtl`) stays
+ * distinct from style directions (`DIRECTIONS`, `DirectionRoot`).
+ */
+export const DirectionProvider = WritingDirectionProvider

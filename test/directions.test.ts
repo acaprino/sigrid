@@ -1,11 +1,14 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { DIRECTIONS, DIRECTION_IDS, TOUCH_TARGET, applyDirection, colorTheme, copyTheme, directionById, directionTheme, tokensFor } from '../src'
+import { DIRECTIONS, DIRECTION_IDS, DirectionProvider, TOUCH_TARGET, WritingDirectionProvider, applyDirection, colorTheme, copyTheme, directionById, directionFrame, directionSounds, directionTheme, tokensFor } from '../src'
 import { root } from './helpers'
 
 const css = readFileSync(`${root}src/styles/theme.css`, 'utf8')
 
 test('a direction is one preset over one base: with none the toolkit draws as it is, and each restates only its physics', () => {
+  // D3: WritingDirectionProvider replaces DirectionProvider while keeping the alias for one version.
+  expect(DirectionProvider).toBe(WritingDirectionProvider)
+
   // `kinetic` states its own ladder and, with its own colour, its accent; `clean` keeps the engine's neutral grays.
   const kinetic = directionTheme({ direction: 'kinetic' })
   const light = tokensFor(kinetic, 'light').colors as Record<string, string>
@@ -18,8 +21,10 @@ test('a direction is one preset over one base: with none the toolkit draws as it
   expect(directionById('clean').density.control.md).toBe(36)
 
   for (const def of DIRECTIONS) {
-    // An unknown or missing colour is the direction's own seed, and every direction has its block.
+    // An unknown or missing colour is the direction's own seed, and every direction has its block, frame and sounds.
     expect(directionTheme({ direction: def.id, color: 'teal' })).toEqual(directionTheme({ direction: def.id }))
+    expect(directionFrame(def.id)).toEqual(def.frame)
+    expect(directionSounds(def.id)).not.toBeNull()
     expect(css).toContain(`[data-direction="${def.id}"],`)
     // No direction asks for a row under a finger's reach once the pointer is coarse: the floor is the stylesheet's.
     expect(def.density.row.height).toBeLessThanOrEqual(72)
@@ -27,7 +32,7 @@ test('a direction is one preset over one base: with none the toolkit draws as it
   }
   expect(DIRECTIONS.map((d) => d.id)).toEqual([...DIRECTION_IDS])
 
-  // On an element: the attribute, the fonts, the density and (with a scheme) the theme; a copy carries them; `null` clears.
+  // On an element: the attribute, the fonts, the density (including D4 density exception) and (with a scheme) the theme; a copy carries them; `null` clears.
   const el = document.createElement('div')
   document.body.append(el)
   applyDirection(el, 'kinetic', { scheme: 'dark', color: '#7c5cf0' })
@@ -36,6 +41,11 @@ test('a direction is one preset over one base: with none the toolkit draws as it
   expect(el.getAttribute('data-font')).toBe('figtree')
   expect(el.style.getPropertyValue('--density-control-md')).toBe('44px')
   expect(el.style.getPropertyValue('--radius-button')).toBe('12px')
+  // D4: `clean` accepts an explicit `density` override (e.g. `compact` for dense workbenches like Qamille).
+  applyDirection(el, 'clean', { density: 'compact' })
+  expect(el.getAttribute('data-direction')).toBe('clean')
+  expect(el.style.getPropertyValue('--density-control-md')).toBe('32px')
+  applyDirection(el, 'kinetic', { scheme: 'dark', color: '#7c5cf0' })
   const copy = document.createElement('div')
   copyTheme(el, copy)
   expect(copy.getAttribute('data-direction')).toBe('kinetic')

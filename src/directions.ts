@@ -8,12 +8,16 @@
 // app on a phone; `clean` is the quiet professional one. The same components, props and contrast floors in all three.
 import { ambientById, ambientTheme, type AmbientIconPackId, type FrameDef } from './ambients'
 import { colorTheme } from './color-theme'
-import { applyDensity, DEFAULT_DENSITY, densityById, densityWith, type DensityDef } from './density'
+import { applyDensity, DEFAULT_DENSITY, densityById, densityWith, isDensityId, type DensityDef, type DensityId } from './density'
 import { applyMotionFeel, DEFAULT_MOTION_FEEL, type MotionFeel } from './internal/motion'
-import type { InteractionSoundPackId } from './internal/interaction-sound-bank'
+import { INTERACTION_SOUND_PACKS, type InteractionSoundPackId } from './internal/interaction-sound-bank'
+import type { InteractionSoundMap } from './internal/interaction-sound'
 import type { FontId, Surfaces, ThemeDef } from './theme-catalog'
 import { isAccentColor, presetTone, type ThemeScheme, type ThemeTone, type TonePreset } from './theme-engine'
 import { applyFont, applyHeadingFont, applyNumericFont, applyTheme, fontById, MONO_FONT_VARIABLE, type HeadingWeight } from './themes'
+
+/** Official Sigrid icon pack id paired with a direction (kept as data so core imports no optional packs). */
+export type DirectionIconPackId = AmbientIconPackId
 
 /** The three style directions offered by Sigrid. */
 export const DIRECTION_IDS = ['neotokyo', 'kinetic', 'clean'] as const
@@ -37,7 +41,7 @@ export interface DirectionDef {
   readonly numeric: { readonly font: FontId } | null
   readonly monoFont: FontId | null
   /** The icon pack for `<IconProvider pack={…}>`, by its id (core imports no optional pack). */
-  readonly iconPack: AmbientIconPackId
+  readonly iconPack: DirectionIconPackId
   /** The sound pack for `<InteractionSound pack={…}>` and `<SoundSettings pack={…}>`; `null`, the toolkit's own sounds. */
   readonly soundPack: InteractionSoundPackId | null
   /** The curve and the pace of motion (`applyMotionFeel`, or `MotionProvider`'s `ease` and `pace`). */
@@ -126,6 +130,17 @@ export function directionTone(id: DirectionId): ThemeTone | null {
   return presetTone(directionById(id).tone)
 }
 
+/** The recommended structural `FrameDef` of a direction, ready for `DirectionShell` / `AmbientShell`. */
+export function directionFrame(id: DirectionId): FrameDef {
+  return directionById(id).frame
+}
+
+/** The seven-cue procedural sound map of a direction, ready for `InteractionSound`. */
+export function directionSounds(id: DirectionId): InteractionSoundMap | null {
+  const pack = directionById(id).soundPack
+  return pack ? INTERACTION_SOUND_PACKS[pack] : null
+}
+
 /** What a direction's theme is made from: the direction, and the app's own colour. */
 export interface DirectionThemePick {
   readonly direction: DirectionId
@@ -174,10 +189,16 @@ export function directionTheme(pick: DirectionThemePick): ThemeDef {
   return { ...base, controls: 'divider', keys: 'plain', radii: { sm: 6, md: 8, lg: 12, xl: 12 } }
 }
 
-/** What `applyDirection` may be told beside the direction. Pass `scheme` to apply the theme in the same call. */
+/**
+ * What `applyDirection` may be told beside the direction: a direction is closed with two app-level exceptions — the
+ * brand seed `color` and an optional `density` override (e.g. `compact` on `clean` for dense mail/workbenches). Pass
+ * `scheme` to apply the theme in the same call.
+ */
 export interface ApplyDirectionOptions extends Omit<DirectionThemePick, 'direction'> {
   /** When given, also calls `applyTheme` with `directionTheme` and the direction's tone. */
   readonly scheme?: ThemeScheme | undefined
+  /** Optional app-level density exception (`compact`, `normal`, `large` or custom `DensityDef`). Absent: the direction's density. */
+  readonly density?: DensityId | DensityDef | undefined
 }
 
 /** The attribute a direction is written as: `styles/theme.css` reads it for the physics of edges, cards and pages. */
@@ -210,7 +231,15 @@ export function applyDirection(el: HTMLElement, direction: DirectionId | null, o
   applyNumericFont(el, def.numeric ? def.numeric.font : null)
   if (def.monoFont) el.style.setProperty(MONO_FONT_VARIABLE, fontById(def.monoFont).stack)
   else el.style.removeProperty(MONO_FONT_VARIABLE)
-  applyDensity(el, def.density)
+  const chosenDensity =
+    options.density === undefined
+      ? def.density
+      : typeof options.density === 'string'
+        ? isDensityId(options.density)
+          ? densityById(options.density)
+          : def.density
+        : options.density
+  applyDensity(el, chosenDensity)
   if (root) applyMotionFeel(def.motion, el)
   if (options.scheme) applyTheme(el, { theme: directionTheme({ ...options, direction: def.id }), scheme: options.scheme, tone: presetTone(def.tone) })
 }

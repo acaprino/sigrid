@@ -3,8 +3,9 @@
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { AMBIENT_IDS, ambientFrame, type AmbientId } from '../src/index'
-import { AmbientShell, NavItem, SidebarGroup, type AmbientPlace } from '../src/layout'
-import { Icon } from '../src/primitives'
+import { AmbientShell, DirectionShell, NavItem, SidebarGroup, type AmbientPlace } from '../src/layout'
+import { Button, Icon } from '../src/primitives'
+import { primaryConflicts } from '../src/internal/primary-actions'
 
 const FOUR_PLACES: readonly AmbientPlace[] = [
   { id: 'today', label: 'Today', icon: 'now', count: 2, countLabel: 'due' },
@@ -214,5 +215,30 @@ describe('AmbientShell', () => {
     fireEvent.click(within(drawer).getByRole('button', { name: 'Settings' }))
     expect(onPick).toHaveBeenCalledWith('settings')
     six.unmount()
+
+    // DirectionShell + BottomTabs center action: sits between the halves, fires its handler, and counts for R3 one-primary.
+    const onAdd = vi.fn()
+    const kinetic = render(
+      <DirectionShell
+        direction="kinetic"
+        brand="Journal"
+        places={FOUR_PLACES}
+        place="today"
+        onPlaceChange={() => {}}
+        bottomAction={{ label: 'Add entry', onClick: onAdd }}
+      >
+        <Button variant="default">Conflicting primary</Button>
+      </DirectionShell>,
+    )
+    const nav = kinetic.container.querySelector<HTMLElement>('[data-slot="bottom-tabs"]')!
+    expect(nav.hasAttribute('data-has-action')).toBe(true)
+    const navChildren = Array.from(nav.children)
+    expect(navChildren[2]?.getAttribute('data-slot')).toBe('bottom-tabs-action')
+    const centerBtn = within(nav).getByRole('button', { name: 'Add entry' })
+    fireEvent.click(centerBtn)
+    expect(onAdd).toHaveBeenCalledTimes(1)
+    // R3: BottomTabs center action + a second solid button inside the shell triggers a conflict.
+    expect(primaryConflicts().some((c) => c.buttons.includes('Add entry') && c.buttons.includes('Conflicting primary'))).toBe(true)
+    kinetic.unmount()
   }, 20_000)
 })

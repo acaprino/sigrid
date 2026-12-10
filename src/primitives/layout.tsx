@@ -255,17 +255,19 @@ export type SectionProps = Omit<LayoutAttributes, "title"> & {
   icon?: React.ReactNode
   /** At the end of the heading's row: an action on the whole section, a count. */
   end?: React.ReactNode
+  /** Draws a quiet top hairline above the section (for flat sections on reading/log pages). */
+  hairline?: boolean | undefined
   /** The space under the heading and between the parts (default `sm`). */
   gap?: Space | undefined
   children?: React.ReactNode
 }
 
 /** A named part of a page: a heading with its icon, and under it the parts. It is a region named by its heading. */
-function Section({ title, level = 2, icon, end, gap = "sm", children, ...props }: SectionProps) {
+function Section({ title, level = 2, icon, end, hairline = false, gap = "sm", children, ...props }: SectionProps) {
   const id = React.useId()
   const Heading = `h${level}` as "h2" | "h3" | "h4"
   return (
-    <section aria-labelledby={id} {...own(props)} data-slot="section" className={cn("flex min-w-0 flex-col", GAP[gap])}>
+    <section aria-labelledby={id} {...own(props)} data-slot="section" data-hairline={hairline ? "" : undefined} className={cn("flex min-w-0 flex-col", hairline && "border-t border-line pt-4", GAP[gap])}>
       <div data-slot="section-heading" className="flex min-w-0 items-center gap-2">
         <span aria-hidden="true" data-slot="section-icon" className="inline-flex size-4 shrink-0 items-center justify-center text-ink-mute [&_svg]:size-4">
           {icon}

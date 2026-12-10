@@ -31,6 +31,10 @@ function readTone(doc: Document, el: Element | null): TonePreset {
   return isTonePreset(attr) ? attr : 'balanced'
 }
 
+function readDirection(doc: Document, el: Element | null): string | null {
+  return el?.closest('[data-direction]')?.getAttribute('data-direction') ?? doc.documentElement.getAttribute('data-direction')
+}
+
 /** Tracks the nearest `[data-scheme]` ancestor or document scheme so `hueScale` series colours update on theme switch. */
 export function useChartScheme(ref: React.RefObject<HTMLElement | null>): ThemeScheme {
   return useChartLook(ref, false).scheme
@@ -42,10 +46,11 @@ const HARMONY_VARS = ['--color-harmony-1', '--color-harmony-2', '--color-harmony
 export function useChartLook(
   ref: React.RefObject<HTMLElement | null>,
   readAccent = true,
-): { scheme: ThemeScheme; harmony: ColorHarmony; tone: TonePreset; accent?: string; harmonyPalette?: readonly (string | undefined)[] } {
+): { scheme: ThemeScheme; harmony: ColorHarmony; tone: TonePreset; direction: string | null; accent?: string; harmonyPalette?: readonly (string | undefined)[] } {
   const [scheme, setScheme] = React.useState<ThemeScheme>(() => (typeof document === 'undefined' ? 'light' : readScheme(document, null)))
   const [harmony, setHarmony] = React.useState<ColorHarmony>(() => (typeof document === 'undefined' ? DEFAULT_COLOR_HARMONY : readHarmony(document, null)))
   const [tone, setTone] = React.useState<TonePreset>(() => (typeof document === 'undefined' ? 'balanced' : readTone(document, null)))
+  const [direction, setDirection] = React.useState<string | null>(() => (typeof document === 'undefined' ? null : readDirection(document, null)))
   const [accent, setAccent] = React.useState<string>()
   const [harmonyPalette, setHarmonyPalette] = React.useState<readonly (string | undefined)[]>()
   React.useEffect(() => {
@@ -56,6 +61,7 @@ export function useChartLook(
       setScheme(readScheme(doc, element))
       setHarmony(readHarmony(doc, element))
       setTone(readTone(doc, element))
+      setDirection(readDirection(doc, element))
       if (readAccent) {
         const computed = doc.defaultView?.getComputedStyle(element)
         const mark = computed?.getPropertyValue('--color-accent-mark')
@@ -75,7 +81,7 @@ export function useChartLook(
     sync()
     const stopRoot = watchLook(doc, sync)
     const localObserver = new MutationObserver(sync)
-    const attributes = readAccent ? ['data-scheme', 'data-harmony', 'data-tone', 'data-theme', 'class', 'style'] : ['data-scheme', 'data-harmony', 'data-tone']
+    const attributes = readAccent ? ['data-scheme', 'data-harmony', 'data-tone', 'data-direction', 'data-theme', 'class', 'style'] : ['data-scheme', 'data-harmony', 'data-tone', 'data-direction']
     for (let ancestor: Element | null = element; ancestor && ancestor !== doc.documentElement; ancestor = ancestor.parentElement) {
       localObserver.observe(ancestor, { attributes: true, attributeFilter: attributes })
     }
@@ -84,5 +90,5 @@ export function useChartLook(
       localObserver.disconnect()
     }
   }, [ref, readAccent])
-  return { scheme, harmony, tone, ...(accent !== undefined ? { accent } : {}), ...(harmonyPalette !== undefined ? { harmonyPalette } : {}) }
+  return { scheme, harmony, tone, direction, ...(accent !== undefined ? { accent } : {}), ...(harmonyPalette !== undefined ? { harmonyPalette } : {}) }
 }

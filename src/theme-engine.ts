@@ -972,7 +972,8 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   // where step 11 falls short; then, as the last guarantee, the step is moved until it holds.
   const accentSoft = hex(s.accentSoft)
   const accentOk = (h: string) => atLeast([...backgrounds, accentSoft, selected], 4.5)(h)
-  const accentStep = pickTextStep(s.accent, s.accentStrong, accentOk)
+  const statedAccent = theme.surfaces?.[scheme].accent !== undefined
+  const accentStep = statedAccent ? { c: s.accent, step: 11 as const } : pickTextStep(s.accent, s.accentStrong, accentOk)
   if (accentStep.step === 12) corrected.add('accent')
   const accent = hex(take('accent', accentStep.c, dir, accentOk))
 

@@ -17,12 +17,13 @@
 //   or more, with `status` and `footer` strips omitted.
 import * as React from "react"
 import { ambientFrame, type AmbientId, type FrameDef, type FrameGround, type FrameMeasure, type FrameNav } from "../ambients"
+import { directionFrame, type DirectionId } from "../directions"
 import { Icon, isIconName, type IconName } from "../icons"
 import { Button } from "../primitives/button"
 import { Count } from "../primitives/count"
 import { useWords } from "../words"
 import { AppShell, useAppShell, type AppShellSteps } from "./app-shell"
-import { BottomTab, BottomTabs } from "./bottom-tabs"
+import { BottomTab, BottomTabs, type BottomTabsAction } from "./bottom-tabs"
 import { Drawer } from "./drawer"
 import { DrawerButton } from "./drawer-button"
 import { NavItem } from "./nav-list"
@@ -50,6 +51,8 @@ export type AmbientPlace = {
   readonly label: string
   /** Semantic `IconName` or 16px glyph drawn beside the label (R6). */
   readonly icon: IconName | React.ReactNode
+  /** Optional filled or emphasized icon drawn when this place is active in `BottomTabs`. */
+  readonly activeIcon?: IconName | React.ReactNode | undefined
   /** Optional actionable queue count shown on sidebar and drawer rows (R5: unread, inbox, due — never static totals). */
   readonly count?: number | undefined
   /** Accessible unit announced after `count` (e.g. `"items"`, `"unread"`). */
@@ -112,6 +115,8 @@ type AmbientShellBaseProps = {
   onDrawerOpenChange?: ((open: boolean) => void) | undefined
   /** Optional overrides and additions for the narrow-frame `PageHead` (`title`, `description`, `start`, `end`, `search`, `searching`, `children`, `level`, `titleRef`). */
   pageHead?: Partial<PageHeadProps> | undefined
+  /** Optional protruding center action in narrow `BottomTabs` (the screen's one solid primary action under R3). */
+  bottomAction?: BottomTabsAction | undefined
   /** Optional dialogs, sheets or command palettes mounted inside `AppShell` so desktop overlays open below the title bar. */
   overlays?: React.ReactNode | undefined
   /** Native desktop window mode forwarded to `AppShell desktop`. */
@@ -131,21 +136,35 @@ type AmbientShellBaseProps = {
   children?: React.ReactNode | undefined
 }
 
-/** Either `ambient` (with optional partial `frame` overrides) or a complete `frame` is required: no hidden default. */
+/** Either `direction`, deprecated `ambient` (with optional partial `frame` overrides), or a complete `frame` is required: no hidden default. */
 export type AmbientShellProps = AmbientShellBaseProps &
   (
     | {
-        /** Curated ambient id whose recommended `FrameDef` drives the shell. */
+        /** Curated style direction id whose recommended `FrameDef` drives the shell. */
+        direction: DirectionId
+        ambient?: undefined
+        /** Optional partial overrides applied on top of `directionFrame(direction)`. */
+        frame?: Partial<FrameDef> | undefined
+      }
+    | {
+        direction?: undefined
+        /** @deprecated Use `direction`. Curated ambient id whose recommended `FrameDef` drives the shell. */
         ambient: AmbientId
         /** Optional partial overrides applied on top of `ambientFrame(ambient)`. */
         frame?: Partial<FrameDef> | undefined
       }
     | {
+        direction?: undefined
         ambient?: undefined
-        /** Direct `FrameDef` driving the shell when not bound to an ambient id. */
+        /** Direct `FrameDef` driving the shell when not bound to a direction id. */
         frame: FrameDef
       }
   )
+
+/** Preferred direction-first aliases for `AmbientShell` (D1). */
+export type DirectionBrand = AmbientBrand
+export type DirectionPlace = AmbientPlace
+export type DirectionShellProps = AmbientShellProps
 
 // Matches `Column`'s own widths (`src/primitives/layout.tsx`) so `AmbientShell` introduces no new widths.
 const MEASURE: Readonly<Record<Exclude<FrameMeasure, "full">, string>> = {
@@ -168,8 +187,9 @@ function ShellSidebarSync({ onChange }: { onChange: (mode: "full" | "rail" | "dr
   return null
 }
 
-/** Ambient-driven application shell composing `AppShell` and Sigrid's navigation parts from a `FrameDef`. */
-function AmbientShell({
+/** Direction-driven application shell composing `AppShell` and Sigrid's navigation parts from a `FrameDef`. */
+function DirectionShell({
+  direction,
   ambient,
   frame,
   brand,
@@ -192,6 +212,7 @@ function AmbientShell({
   drawerOpen: drawerOpenProp,
   onDrawerOpenChange,
   pageHead,
+  bottomAction,
   overlays,
   desktop,
   dragProps,
@@ -218,7 +239,12 @@ function AmbientShell({
     [drawerOpenProp, onDrawerOpenChange],
   )
 
-  const resolved: FrameDef = ambient !== undefined ? { ...ambientFrame(ambient), ...frame } : frame
+  const resolved: FrameDef =
+    direction !== undefined
+      ? { ...directionFrame(direction), ...frame }
+      : ambient !== undefined
+        ? { ...ambientFrame(ambient), ...frame }
+        : frame
   // More than five places never fit as horizontal bar tabs: fall back to a full sidebar on wide frames too.
   const effectiveNav: FrameNav = resolved.nav === "tabs" && places.length > MAX_BAR_PLACES ? "sidebar" : resolved.nav
 
@@ -362,9 +388,15 @@ function AmbientShell({
           : undefined
 
   const narrowBottomBar = narrowUsesBottomTabs ? (
-    <BottomTabs aria-label={navAriaLabel} value={place} onValueChange={onPlaceChange} onReselect={onPlaceReselect}>
+    <BottomTabs aria-label={navAriaLabel} value={place} onValueChange={onPlaceChange} onReselect={onPlaceReselect} action={bottomAction}>
       {places.map((item) => (
-        <BottomTab key={item.id} value={item.id} icon={renderPlaceIcon(item.icon)} disabled={item.disabled}>
+        <BottomTab
+          key={item.id}
+          value={item.id}
+          icon={renderPlaceIcon(item.icon)}
+          activeIcon={item.activeIcon !== undefined ? renderPlaceIcon(item.activeIcon) : undefined}
+          disabled={item.disabled}
+        >
           {item.label}
         </BottomTab>
       ))}
@@ -427,4 +459,7 @@ function AmbientShell({
   )
 }
 
-export { AmbientShell }
+/** @deprecated Use `DirectionShell`. Kept as an alias while ambients consolidate into style directions (D1). */
+const AmbientShell = DirectionShell
+
+export { AmbientShell, DirectionShell }

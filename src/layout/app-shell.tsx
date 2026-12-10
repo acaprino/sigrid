@@ -84,7 +84,7 @@ import { useAppHeight, visibleHeight } from "../internal/app-height"
 import { BOTTOM_BAR_ROOM_VAR } from "../internal/overlay"
 import { useWords } from "../words"
 import { FramePortalContainerProvider, useNoticePortalContainer } from "../internal/portal-container"
-import { DirectionProvider } from "../internal/direction"
+import { WritingDirectionProvider } from "../internal/direction"
 import { Sheet, SheetContent, SheetTitle } from "../primitives/sheet"
 import { Button, QUIET_ICON } from "../primitives/button"
 import { Tooltip } from "../primitives/tooltip"
@@ -570,7 +570,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
         </div>
       </div>
       {bottomBar ? (
-        <div ref={bar} data-slot="app-shell-bottom" className="flex min-h-12 shrink-0 items-stretch border-t border-line px-2 select-none empty:hidden short:min-h-11 data-screen:pb-(--safe-area-max-inset-bottom)">
+        <div ref={bar} data-slot="app-shell-bottom" className="relative z-10 flex min-h-12 shrink-0 items-stretch border-t border-line px-2 select-none empty:hidden short:min-h-11 data-screen:pb-(--safe-area-max-inset-bottom)">
           <ShellBottomBarContext.Provider value>{bottomBar}</ShellBottomBarContext.Provider>
         </div>
       ) : null}
@@ -627,7 +627,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
   }, [scrollMotion])
   return (
     // The page's direction for every Ark-based part the frame holds, those that open over it among them.
-    <DirectionProvider>
+    <WritingDirectionProvider>
     <AppShellContext.Provider value={layout}>
       <ShellResizeContext.Provider value={resizeState}>
       <ShellScrollContext.Provider value={scrollContentToTop}>
@@ -664,7 +664,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
       </ShellScrollContext.Provider>
       </ShellResizeContext.Provider>
     </AppShellContext.Provider>
-    </DirectionProvider>
+    </WritingDirectionProvider>
   )
 }
 

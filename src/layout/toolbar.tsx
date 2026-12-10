@@ -368,8 +368,10 @@ function ToolbarTabs({ value, onValueChange, onReselect, scrollTopOnReselect = t
 
 export type ToolbarTabProps = {
   value: string
-  /** A 16px drawing before the word. */
+  /** A 16px drawing before the word (or 20px above it in `BottomTabs`). */
   icon?: React.ReactNode
+  /** Optional filled or emphasized icon drawn in place of `icon` when this tab is the current page. */
+  activeIcon?: React.ReactNode
   disabled?: boolean | undefined
   className?: string | undefined
   children?: React.ReactNode
@@ -397,10 +399,12 @@ const TAB_BOLD =
 const TAB_BOLD_CLEAR_BOTTOM = "[[data-tabs=bold]_&]:after:bottom-0.75"
 const TAB_BOLD_CLEAR_TOP = "[[data-tabs=bold]_&]:after:top-0.75"
 
-function ToolbarTab({ value, icon, disabled, className, children }: ToolbarTabProps) {
+function ToolbarTab({ value, icon, activeIcon, disabled, className, children }: ToolbarTabProps) {
   const tabs = React.useContext(TabsContext)
   const scrollTop = React.useContext(ShellScrollContext)
   const current = tabs?.value === value
+  const iconProps = current && activeIcon === undefined && React.isValidElement<{ name: string; filled?: boolean; className?: string }>(icon) && icon.type === Icon ? icon.props : null
+  const glyph = current && activeIcon !== undefined ? activeIcon : icon
   const look = cn(
     tabs?.edge === "top" ? "after:top-0" : "after:bottom-0",
     // Under bold tabs the line stops 3px short of the edge it is near, so clear ground is always seen between it and
@@ -433,7 +437,20 @@ function ToolbarTab({ value, icon, disabled, className, children }: ToolbarTabPr
       onClick={disabled ? (event) => event.preventDefault() : onSelect}
       className={cn(TAB, TAB_BOLD, look, className)}
     >
-      {icon}
+      {glyph !== undefined && glyph !== null && glyph !== false ? (
+        <span data-slot="toolbar-tab-icon" className="inline-flex shrink-0 items-center justify-center">
+          {iconProps ? (
+            <>
+              <span data-tab-glyph="regular" className="inline-flex items-center justify-center">{glyph}</span>
+              <span data-tab-glyph="filled" className="inline-flex items-center justify-center">
+                <Icon name={iconProps.name} filled className={iconProps.className} />
+              </span>
+            </>
+          ) : (
+            glyph
+          )}
+        </span>
+      ) : null}
       {/* As wide when it is the current view as when it is not: the views beside it never move. */}
       {steadyLabel(children)}
     </button>

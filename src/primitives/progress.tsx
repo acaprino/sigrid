@@ -97,7 +97,7 @@ const OWN_STROKE = "stroke-accent-mark"
 const OWN_RING_TRACK = "stroke-ink/10"
 
 const TRACK = "bg-ink/10"
-const BAR_HEIGHT = { sm: "h-1", md: "h-1.5" } as const
+const BAR_HEIGHT = { sm: "h-(--progress-height-sm,0.25rem)", md: "h-(--progress-height-md,0.375rem)" } as const
 
 /**
  * The text beside the shape: the value, or what became of the task. Said once to screen readers, by `aria-valuetext`.
@@ -119,11 +119,11 @@ function Progress({ size = "md", showValue, inline = false, color, className, ..
   const c = ownColor(color, p.mood)
   return (
     <div data-slot="progress" data-state={p.mood} {...c.attrs} className={cn("flex w-full min-w-0 flex-col gap-1", inline && "w-48 shrink-0 flex-row items-center gap-2", className)}>
-      <div {...p.aria} data-slot="progress-track" aria-label={props["aria-label"]} className={cn("w-full overflow-hidden rounded-lg", TRACK, BAR_HEIGHT[size], inline && "min-w-0 flex-1")}>
+      <div {...p.aria} data-slot="progress-track" aria-label={props["aria-label"]} className={cn("w-full overflow-hidden rounded-(--progress-radius,var(--radius-lg))", TRACK, BAR_HEIGHT[size], inline && "min-w-0 flex-1")}>
         <div
           data-slot="progress-range"
           className={cn(
-            "h-full rounded-lg",
+            "h-full rounded-(--progress-radius,var(--radius-lg))",
             c.own ? OWN_FILL : FILL[p.mood],
             p.mood === "active" && p.fraction > 0 && p.fraction < 1 &&
               "relative overflow-hidden after:absolute after:inset-y-0 after:end-0 after:w-0.5 after:bg-accent-mark-foreground/35",
@@ -150,6 +150,11 @@ export type ProgressRingProps = Omit<ProgressProps, "size"> & {
   children?: React.ReactNode
   /** What the figure inside is («kcal left», «of 12 done»), under it, inside the ring. `lg` only: a smaller ring has no room for it. */
   caption?: string | undefined
+  /**
+   * Optional mark at the moving end of a partial arc: `none` (plain arc, base default) or `dot` (hollow ring bead at
+   * the tip, automatic under `kinetic`). Omit to follow the active style direction.
+   */
+  tip?: "none" | "dot" | undefined
 }
 
 // Each ring draws in its own CSS-pixel coordinate space so strokes land crisply with no wasted outer margin, and
@@ -161,13 +166,14 @@ const RING = {
 } as const
 
 /** A ring that fills from the top, clockwise. With the value falling (the time left) it empties: a countdown. */
-function ProgressRing({ size = "md", showValue, children, caption, color, className, ...props }: ProgressRingProps) {
+function ProgressRing({ size = "md", showValue, children, caption, tip, color, className, ...props }: ProgressRingProps) {
   const p = useProgress(props)
   const c = ownColor(color, p.mood)
   const ring = RING[size]
   const large = size === "lg"
   const center = ring.view / 2
   const circumference = 2 * Math.PI * ring.r
+  const gradId = React.useId()
   // Shorten partial round-capped arcs by one stroke width and shift start by half a stroke so the outer edges of both
   // caps align accurately with 0% (12 o'clock) and `fraction`, while 100% closes seamlessly with no seam.
   const dash = p.fraction <= 0 ? 0 : p.fraction >= 1 ? circumference : Math.max(0.01, p.fraction * circumference - ring.stroke)
@@ -176,10 +182,22 @@ function ProgressRing({ size = "md", showValue, children, caption, color, classN
     children ?? (p.mood === "complete" ? <CheckIcon aria-hidden="true" className={ring.icon} /> : p.mood === "error" ? <Icon name="error" className={ring.icon} /> : (showValue || large) && p.mood === "active" ? p.text : null)
   // What a large ring holds is the figure of the screen: it is in the ink, and the mood is the ring's (and the check's, the X's).
   const ink = large && (children != null || p.mood === "active") ? "text-ink" : c.own ? TEXT.active : TEXT[p.mood]
+  const ringVars = {
+    "--ring-circ": `${circumference}`,
+    "--ring-frac": `${p.fraction}`,
+    "--ring-inset": `${((ring.view / 2 - ring.r) / ring.view) * 100}%`,
+    "--ring-grad": `url(#${gradId})`,
+  } as React.CSSProperties
   return (
-    <div data-slot="progress-ring" data-size={size} data-state={p.mood} {...c.attrs} className={cn("inline-flex flex-col items-center gap-1.5", className)}>
-      <div {...p.aria} aria-label={props["aria-label"]} className={cn("relative flex items-center justify-center", ring.box)}>
-        <svg viewBox={`0 0 ${ring.view} ${ring.view}`} aria-hidden="true" className="size-full -rotate-90">
+    <div data-slot="progress-ring" data-size={size} data-state={p.mood} data-ring-tip={tip} {...c.attrs} className={cn("inline-flex flex-col items-center gap-1.5", className)}>
+      <div {...p.aria} aria-label={props["aria-label"]} style={ringVars} className={cn("relative flex items-center justify-center", ring.box)}>
+        <svg viewBox={`0 0 ${ring.view} ${ring.view}`} overflow="visible" aria-hidden="true" className="size-full -rotate-90">
+          <defs>
+            <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="var(--data-gradient-start, var(--color-accent-mark))" />
+              <stop offset="100%" stopColor="var(--data-gradient-end, var(--color-accent-mark))" />
+            </linearGradient>
+          </defs>
           <circle data-slot="progress-ring-track" cx={center} cy={center} r={ring.r} fill="none" strokeWidth={ring.stroke} className={trackStroke} />
           <circle
             data-slot="progress-ring-range"
@@ -194,9 +212,12 @@ function ProgressRing({ size = "md", showValue, children, caption, color, classN
             className={c.own ? OWN_STROKE : STROKE[p.mood]}
           />
         </svg>
-        <span aria-hidden="true" className={cn("absolute flex max-w-full flex-col items-center font-numeric", ink, large && "gap-1.5 px-6 text-center")}>
+        {p.fraction > 0 && p.fraction < 1 && p.mood !== "indeterminate" ? (
+          <span aria-hidden="true" data-slot="progress-ring-tip" />
+        ) : null}
+        <span aria-hidden="true" className={cn("absolute flex max-w-full flex-col items-center font-numeric", ink, large && "gap-1.5 px-6 text-center", size === "md" && caption && "gap-0.5 px-2 text-center")}>
           {inside != null ? <span data-slot="progress-ring-value" className={cn("leading-none", ring.text)}>{inside}</span> : null}
-          {large && caption ? (
+          {(large || size === "md") && caption ? (
             <span data-slot="progress-ring-caption" className="max-w-32 font-sans font-stretch-normal text-2xs leading-4 font-medium tracking-normal text-balance text-ink-mute">
               {caption}
             </span>

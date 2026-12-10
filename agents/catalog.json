@@ -795,38 +795,31 @@
      "functions": [
       {
        "name": "ambientById",
-       "call": "(id: AmbientId) => AmbientDef",
-       "doc": "Looks up an ambient definition by id."
+       "call": "(id: AmbientId) => AmbientDef"
       },
       {
        "name": "ambientFrame",
-       "call": "(id: AmbientId) => FrameDef",
-       "doc": "Returns the recommended structural `FrameDef` paired with an ambient, ready for `AmbientShell`."
+       "call": "(id: AmbientId) => FrameDef"
       },
       {
        "name": "ambientSounds",
-       "call": "(id: AmbientId) => InteractionSoundMap",
-       "doc": "Returns the seven-cue procedural sound map recommended for an ambient, ready to merge into `InteractionSound` or inspect."
+       "call": "(id: AmbientId) => InteractionSoundMap"
       },
       {
        "name": "ambientTheme",
-       "call": "(pick: AmbientThemePick) => ThemeDef",
-       "doc": "Builds a contrast-safe `ThemeDef` from one of Sigrid's curated ambients. Pass `color` to vest the app's own brand colour in that ambient's surfaces, corners, borders, material, harmony and dark ladder, or omit it to use the ambient's recommended colour."
+       "call": "(pick: AmbientThemePick) => ThemeDef"
       },
       {
        "name": "ambientTone",
-       "call": "(id: AmbientId) => ThemeTone | null",
-       "doc": "Returns the `ThemeTone` preset recommended by an ambient (`null` for `balanced`), ready to pass to `applyTheme` or `applyKeptScheme`."
+       "call": "(id: AmbientId) => ThemeTone | null"
       },
       {
        "name": "applyAmbient",
-       "call": "(el: HTMLElement, ambient: AmbientId | null, options?: ApplyAmbientOptions) => void",
-       "doc": "Applies an ambient's typography (`applyFont`, `applyHeadingFont`, optional `--font-mono`), `applyDensity`, and `data-ambient` on `el`. When `options.scheme` is provided, also applies the ambient's `ThemeDef` and `tone`. Passing `null` clears the ambient attribute, monospace override, heading font, font and density back to defaults."
+       "call": "(el: HTMLElement, ambient: AmbientId | null, options?: ApplyAmbientOptions) => void"
       },
       {
        "name": "isAmbientId",
-       "call": "(value: unknown) => value is AmbientId",
-       "doc": "True when `value` is one of the curated Sigrid ambient ids."
+       "call": "(value: unknown) => value is AmbientId"
       },
       {
        "name": "isFrameId",
@@ -837,7 +830,6 @@
      "types": [
       {
        "name": "AmbientDef",
-       "doc": "The full specification of one Sigrid ambient direction.",
        "fields": [
         {
          "name": "id",
@@ -979,7 +971,6 @@
       },
       {
        "name": "AmbientThemePick",
-       "doc": "Inputs to build a `ThemeDef` from a Sigrid ambient, with optional per-app overrides.",
        "fields": [
         {
          "name": "ambient",
@@ -1044,7 +1035,6 @@
       },
       {
        "name": "ApplyAmbientOptions",
-       "doc": "Optional overrides when calling `applyAmbient`. Pass `scheme` to apply the theme tokens in the same call.",
        "fields": [
         {
          "name": "scheme",
@@ -1415,6 +1405,16 @@
        "doc": "Looks up a direction by id; an unknown id is the first one."
       },
       {
+       "name": "directionFrame",
+       "call": "(id: DirectionId) => FrameDef",
+       "doc": "The recommended structural `FrameDef` of a direction, ready for `DirectionShell` / `AmbientShell`."
+      },
+      {
+       "name": "directionSounds",
+       "call": "(id: DirectionId) => InteractionSoundMap | null",
+       "doc": "The seven-cue procedural sound map of a direction, ready for `InteractionSound`."
+      },
+      {
        "name": "directionTheme",
        "call": "(pick: DirectionThemePick) => ThemeDef",
        "doc": "Builds the contrast-safe `ThemeDef` of a direction from the app's own colour: the direction's surfaces, corners, borders, material, harmony and dark ladder around that one colour. Give it to `applyKeptScheme` and `useSchemeCommands` as `theme`, with `directionTone(direction)` as `tone`."
@@ -1433,12 +1433,17 @@
      "types": [
       {
        "name": "ApplyDirectionOptions",
-       "doc": "What `applyDirection` may be told beside the direction. Pass `scheme` to apply the theme in the same call.",
+       "doc": "What `applyDirection` may be told beside the direction: a direction is closed with two app-level exceptions — the brand seed `color` and an optional `density` override (e.g. `compact` on `clean` for dense mail/workbenches). Pass `scheme` to apply the theme in the same call.",
        "fields": [
         {
          "name": "scheme",
          "type": "ThemeScheme",
          "doc": "When given, also calls `applyTheme` with `directionTheme` and the direction's tone."
+        },
+        {
+         "name": "density",
+         "type": "DensityDef | \"compact\" | \"normal\" | \"large\"",
+         "doc": "Optional app-level density exception (`compact`, `normal`, `large` or custom `DensityDef`). Absent: the direction's density."
         },
         {
          "name": "id",
@@ -1578,6 +1583,7 @@
      "also": [
       "DIRECTION_ATTRIBUTE",
       "DIRECTION_IDS",
+      "DirectionIconPackId",
       "DirectionId",
       "DIRECTIONS"
      ]
@@ -1836,7 +1842,21 @@
      "components": [
       {
        "name": "DirectionProvider",
-       "doc": "The direction of writing of the Ark-based parts under it (their keys, where they open, how they slide): with `dir`, that one; with no `dir`, the one of the nearest `DirectionProvider` above that has a `dir`, else the page's, followed as `<html dir>` and `lang` change. `AppShell` already mounts one without `dir`, so `<DirectionProvider dir=\"rtl\">` around an `AppShell` turns the frame too. This is for the parts outside a frame, and for a subtree written the other way from its page, whose element also carries that `dir` (for its text and its logical sides: this sets no attribute).",
+       "props": [
+        {
+         "name": "dir",
+         "type": "\"ltr\" | \"rtl\""
+        },
+        {
+         "name": "children",
+         "type": "ReactNode",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "WritingDirectionProvider",
+       "doc": "The direction of writing of the Ark-based parts under it (their keys, where they open, how they slide): with `dir`, that one; with no `dir`, the one of the nearest `WritingDirectionProvider` above that has a `dir`, else the page's, followed as `<html dir>` and `lang` change. `AppShell` already mounts one without `dir`, so `<WritingDirectionProvider dir=\"rtl\">` around an `AppShell` turns the frame too. This is for the parts outside a frame, and for a subtree written the other way from its page, whose element also carries that `dir` (for its text and its logical sides: this sets no attribute).",
        "props": [
         {
          "name": "dir",
@@ -2039,6 +2059,11 @@
          "type": "Readonly<Record<\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\"…",
          "required": true,
          "doc": "Semantic drawings keyed by every `IconName`."
+        },
+        {
+         "name": "filled",
+         "type": "Partial<Readonly<Record<\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" |…",
+         "doc": "Optional solid/filled variants of semantic icons from the same pack (e.g. active bottom-tab icons)."
         },
         {
          "name": "chrome",
@@ -5016,6 +5041,10 @@
          "required": true
         },
         {
+         "name": "filled",
+         "type": "boolean"
+        },
+        {
          "name": "className",
          "type": "string"
         }
@@ -5221,6 +5250,11 @@
          "doc": "Renders the child in place of the `<button>` (for a link that looks like a button)."
         },
         {
+         "name": "shape",
+         "type": "\"default\" | \"pill\"",
+         "doc": "Corner form: `default` (the active theme's button radius) or `pill` (full capsule for secondary chip-like actions)."
+        },
+        {
          "name": "animated",
          "type": "boolean",
          "doc": "The button goes down a little while pressed (off by default, never with prefers-reduced-motion)."
@@ -5311,8 +5345,13 @@
      "components": [
       {
        "name": "Card",
-       "doc": "A group of content on a raised surface of its own, with the smallest layered shadow and no border.",
+       "doc": "A group of content on a raised surface of its own (`raised`), or a flat hairline-separated section (`section`).",
        "props": [
+        {
+         "name": "variant",
+         "type": "\"section\" | \"raised\"",
+         "doc": "Surface form: `raised` (the default raised card above the page) or `section` (a flat transparent section separated by a top hairline with no shadow or corner radius, for reading/log screens under `kinetic`)."
+        },
         {
          "name": "pad",
          "type": "Space",
@@ -6374,6 +6413,11 @@
          "doc": "At the end of the heading's row: an action on the whole section, a count."
         },
         {
+         "name": "hairline",
+         "type": "boolean",
+         "doc": "Draws a quiet top hairline above the section (for flat sections on reading/log pages)."
+        },
+        {
          "name": "gap",
          "type": "Space",
          "doc": "The space under the heading and between the parts (default `sm`)."
@@ -6892,6 +6936,11 @@
          "name": "caption",
          "type": "string",
          "doc": "What the figure inside is («kcal left», «of 12 done»), under it, inside the ring. `lg` only: a smaller ring has no room for it."
+        },
+        {
+         "name": "tip",
+         "type": "\"none\" | \"dot\"",
+         "doc": "Optional mark at the moving end of a partial arc: `none` (plain arc, base default) or `dot` (hollow ring bead at the tip, automatic under `kinetic`). Omit to follow the active style direction."
         }
        ]
       },
@@ -8724,6 +8773,11 @@
          "doc": "Surface behind the strip: `card` uses crisp paper chips on a tinted card; `sheet` uses quiet fills on white."
         },
         {
+         "name": "wrap",
+         "type": "boolean",
+         "doc": "Wrap chips onto multiple rows instead of scrolling horizontally (e.g. category/profile pill tabs)."
+        },
+        {
          "name": "animated",
          "type": "boolean",
          "doc": "Enables tactile press scale and post-mount chip entry. Absent: as `MotionProvider` says."
@@ -9024,6 +9078,11 @@
          "name": "cue",
          "type": "string",
          "doc": "Named target cue signaled on the interaction bridge when `onAction` commits (e.g. a `<Count cue=\"...\" />`)."
+        },
+        {
+         "name": "shape",
+         "type": "\"default\" | \"pill\"",
+         "doc": "Corner form: `default` (the active theme's button radius) or `pill` (full capsule for secondary chip-like actions)."
         },
         {
          "name": "tone",
@@ -9371,6 +9430,11 @@
          "name": "cue",
          "type": "string",
          "doc": "Named target cue signaled on the interaction bridge when `onAction` commits (e.g. a `<Count cue=\"...\" />`)."
+        },
+        {
+         "name": "shape",
+         "type": "\"default\" | \"pill\"",
+         "doc": "Corner form: `default` (the active theme's button radius) or `pill` (full capsule for secondary chip-like actions)."
         },
         {
          "name": "tone",
@@ -9809,7 +9873,7 @@
      "components": [
       {
        "name": "DayStrip",
-       "doc": "A week in one row of pills, one of them chosen.",
+       "doc": "A week in one row of pills (or discs under `kinetic`), one of them chosen.",
        "props": [
         {
          "name": "aria-label",
@@ -9833,6 +9897,11 @@
          "name": "onValueChange",
          "type": "(value: string) => void",
          "required": true
+        },
+        {
+         "name": "days",
+         "type": "\"pill\" | \"disc\"",
+         "doc": "Visual form of the days: `pill` (soft gray pills, base default) or `disc` (small weekday over day number, solid circle on the chosen day and status dot below, automatic under `kinetic`). Omit to follow the active direction."
         }
        ]
       }
@@ -9854,9 +9923,19 @@
          "doc": "Its short name: «Mon», or the number of the day."
         },
         {
+         "name": "day",
+         "type": "React.ReactNode",
+         "doc": "Optional day number («10», «11») shown large inside the disc under `days=\"disc\"` (or `kinetic`)."
+        },
+        {
          "name": "note",
          "type": "React.ReactNode",
-         "doc": "Under the name: a figure of that day (2,273), or nothing."
+         "doc": "Under the name: a figure of that day (2,273), or nothing. In `disc` mode without `day`, marks a day with data."
+        },
+        {
+         "name": "dot",
+         "type": "boolean | \"accent\" | \"success\" | \"warning\" | \"muted\"",
+         "doc": "Status dot drawn underneath in `disc` mode: `accent` (today), `success` (on target), `warning` (off target), `muted` (empty/future), or `true` (has data)."
         },
         {
          "name": "name",
@@ -9866,7 +9945,12 @@
         {
          "name": "today",
          "type": "boolean",
-         "doc": "It is today: a dot in its corner."
+         "doc": "It is today: a dot in its corner (or strong ink + accent dot in `disc` mode)."
+        },
+        {
+         "name": "future",
+         "type": "boolean",
+         "doc": "Future day with no records yet: softer number in `disc` mode."
         },
         {
          "name": "disabled",
@@ -11447,6 +11531,11 @@
          "doc": "A hairline between one row and the next: for rows of more than one line (a title over its facts, a control under them), where the gap between two rows is no wider than the gaps inside one and the eye cannot tell where a row ends. The line is as wide as the rows (to the fill's edge in a `flush` list) and is the list's only mark: no line before the first row or after the last, none in a list under a row (`below`) unless that list asks for it too. Absent: the rows are 2px apart with no line, as a list of one-line rows needs, unless the list is the rows of an `ItemGroup` with a `variant`, whose rows are always divided."
         },
         {
+         "name": "currentMark",
+         "type": "\"fill\" | \"ink\"",
+         "doc": "How the current row (`ItemRow current`) is marked: `fill` (selection tint + start accent bar, base default) or `ink` (title in accent ink with no background wash, automatic under `kinetic`). Omit to follow the active direction."
+        },
+        {
          "name": "className",
          "type": "string"
         },
@@ -11492,8 +11581,8 @@
         },
         {
          "name": "meta",
-         "type": "React.ReactNode",
-         "doc": "A short fact at the end of the row, in tabular figures: a date, a size."
+         "type": "React.ReactNode | ItemFigure",
+         "doc": "A short fact at the end of the row, in tabular figures: a date, a size, or a structured `ItemFigure` (bold value + muted total)."
         },
         {
          "name": "end",
@@ -11636,6 +11725,28 @@
          "name": "label",
          "type": "string",
          "doc": "The name of that control for screen readers («Filter by"
+        }
+       ]
+      },
+      {
+       "name": "ItemFigure",
+       "doc": "A structured numeric figure for `ItemRow meta`: prominent bold value with an optional small muted total or unit.",
+       "fields": [
+        {
+         "name": "value",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "Primary figure (e.g. \"620\", \"1,480\")."
+        },
+        {
+         "name": "total",
+         "type": "React.ReactNode",
+         "doc": "Optional muted total or unit beside the value (e.g. \"/ 739\", \"kcal\")."
+        },
+        {
+         "name": "empty",
+         "type": "boolean",
+         "doc": "Mutes the primary value when nothing has been recorded yet (e.g. \"0\")."
         }
        ]
       },
@@ -13416,7 +13527,6 @@
      "components": [
       {
        "name": "AmbientShell",
-       "doc": "Ambient-driven application shell composing `AppShell` and Sigrid's navigation parts from a `FrameDef`.",
        "props": [
         {
          "name": "brand",
@@ -13519,6 +13629,11 @@
          "doc": "Optional overrides and additions for the narrow-frame `PageHead` (`title`, `description`, `start`, `end`, `search`, `searching`, `children`, `level`, `titleRef`)."
         },
         {
+         "name": "bottomAction",
+         "type": "BottomTabsAction",
+         "doc": "Optional protruding center action in narrow `BottomTabs` (the screen's one solid primary action under R3)."
+        },
+        {
          "name": "overlays",
          "type": "React.ReactNode",
          "doc": "Optional dialogs, sheets or command palettes mounted inside `AppShell` so desktop overlays open below the title bar."
@@ -13563,14 +13678,187 @@
          "doc": "Application content; constrained to the active `measure` when `'page'` or `'prose'`."
         },
         {
+         "name": "direction",
+         "type": "\"neotokyo\" | \"kinetic\" | \"clean\"",
+         "doc": "Curated style direction id whose recommended `FrameDef` drives the shell."
+        },
+        {
          "name": "ambient",
-         "type": "\"neotokyo\" | \"desk\" | \"corporate\" | \"warm\" | \"focus\" | \"editorial\" | \"kinetic\"",
-         "doc": "Curated ambient id whose recommended `FrameDef` drives the shell."
+         "type": "undefined"
         },
         {
          "name": "frame",
          "type": "Partial<FrameDef>",
-         "doc": "Optional partial overrides applied on top of `ambientFrame(ambient)`."
+         "doc": "Optional partial overrides applied on top of `directionFrame(direction)`."
+        }
+       ]
+      },
+      {
+       "name": "DirectionShell",
+       "doc": "Direction-driven application shell composing `AppShell` and Sigrid's navigation parts from a `FrameDef`.",
+       "props": [
+        {
+         "name": "brand",
+         "type": "AmbientBrand",
+         "doc": "App identity shown in `ToolbarBrand` (wide frames) and fallback `Drawer` header."
+        },
+        {
+         "name": "places",
+         "type": "readonly AmbientPlace[]",
+         "doc": "Ordered primary destinations rendered identically in every frame (R6, R14)."
+        },
+        {
+         "name": "place",
+         "type": "string",
+         "doc": "Id of the current destination."
+        },
+        {
+         "name": "onPlaceChange",
+         "type": "(id: string) => void",
+         "doc": "Called when the user selects another destination."
+        },
+        {
+         "name": "onPlaceReselect",
+         "type": "((id: string) => void)",
+         "doc": "Called when the user taps the already-active tab in `ToolbarTabs` or `BottomTabs`."
+        },
+        {
+         "name": "navLabel",
+         "type": "string",
+         "doc": "Accessible name of the primary navigation landmark. Absent: toolkit's `words.shell.views`."
+        },
+        {
+         "name": "tools",
+         "type": "React.ReactNode",
+         "doc": "Toolbar actions placed at the end of the title bar (or `topActions` in `top=\"unified\"`) on wide frames."
+        },
+        {
+         "name": "status",
+         "type": "React.ReactNode",
+         "doc": "Status strip rendered in `AppShell`'s `status` region (under the title bar) when `frame.statusBar` is true on wide frames."
+        },
+        {
+         "name": "footer",
+         "type": "React.ReactNode",
+         "doc": "Optional footer strip forwarded to `AppShell`'s `footer` on wide frames (e.g. `KeyHints`)."
+        },
+        {
+         "name": "inspector",
+         "type": "React.ReactNode",
+         "doc": "Optional `Inspector` panel docked on wide frames and promoted to a full page on narrow frames."
+        },
+        {
+         "name": "inspectorAt",
+         "type": "\"sidebar\" | \"end\"",
+         "doc": "Where the docked inspector stands on wide frames: `'end'` (default) or `'sidebar'`."
+        },
+        {
+         "name": "actions",
+         "type": "React.ReactNode",
+         "doc": "Optional foot action bar forwarded to `AppShell actions`."
+        },
+        {
+         "name": "tabs",
+         "type": "React.ReactNode",
+         "doc": "Optional `DocumentTabs` (in `top=\"unified\"`) or view tabs strip under the title bar."
+        },
+        {
+         "name": "sidebarHeader",
+         "type": "React.ReactNode",
+         "doc": "Optional header placed above primary places in `Sidebar` when docked and in `Drawer` across `rail`, `tabs`, `drawer` and narrow frames (e.g. an account or workspace switcher)."
+        },
+        {
+         "name": "sidebarExtra",
+         "type": "React.ReactNode",
+         "doc": "Optional secondary sidebar groups (e.g. projects, folders, labels). Shown inside `Sidebar` when docked and reachable via the same `DrawerButton` → `Drawer` gesture in `rail`, `tabs`, `drawer` and narrow frames without duplicating primary `places`."
+        },
+        {
+         "name": "sidebarExtraLabel",
+         "type": "string",
+         "doc": "Accessible label for the `DrawerButton` / `Drawer` when opening `sidebarHeader` or `sidebarExtra` alone. Absent: `words.sidebar.open`."
+        },
+        {
+         "name": "sidebarFooter",
+         "type": "React.ReactNode",
+         "doc": "Optional footer for `Sidebar`, `Rail` or `Drawer` (e.g. `SidebarAccount`)."
+        },
+        {
+         "name": "drawerOpen",
+         "type": "boolean",
+         "doc": "Controlled open state of the navigation or secondary-groups `Drawer`. Omit for uncontrolled state."
+        },
+        {
+         "name": "onDrawerOpenChange",
+         "type": "((open: boolean) => void)",
+         "doc": "Called when the `Drawer` opens or closes."
+        },
+        {
+         "name": "pageHead",
+         "type": "Partial<PageHeadProps>",
+         "doc": "Optional overrides and additions for the narrow-frame `PageHead` (`title`, `description`, `start`, `end`, `search`, `searching`, `children`, `level`, `titleRef`)."
+        },
+        {
+         "name": "bottomAction",
+         "type": "BottomTabsAction",
+         "doc": "Optional protruding center action in narrow `BottomTabs` (the screen's one solid primary action under R3)."
+        },
+        {
+         "name": "overlays",
+         "type": "React.ReactNode",
+         "doc": "Optional dialogs, sheets or command palettes mounted inside `AppShell` so desktop overlays open below the title bar."
+        },
+        {
+         "name": "desktop",
+         "type": "boolean",
+         "doc": "Native desktop window mode forwarded to `AppShell desktop`."
+        },
+        {
+         "name": "dragProps",
+         "type": "Readonly<Record<`data-${string}`, string>>",
+         "doc": "Window drag attributes forwarded to `TitleBar` or the unified top row."
+        },
+        {
+         "name": "windowControls",
+         "type": "React.ReactNode",
+         "doc": "Window buttons (`WindowControls`) forwarded to `TitleBar` or the unified top row."
+        },
+        {
+         "name": "steps",
+         "type": "Partial<AppShellSteps>",
+         "doc": "Custom responsive width thresholds forwarded to `AppShell steps`."
+        },
+        {
+         "name": "contentLabel",
+         "type": "string",
+         "doc": "Accessible name of the main content region. Absent: the active place's label or brand name."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Enables gesture motion on `Sidebar`, `Rail`, `Drawer` and `DrawerButton`."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "doc": "Application content; constrained to the active `measure` when `'page'` or `'prose'`."
+        },
+        {
+         "name": "direction",
+         "type": "\"neotokyo\" | \"kinetic\" | \"clean\"",
+         "doc": "Curated style direction id whose recommended `FrameDef` drives the shell."
+        },
+        {
+         "name": "ambient",
+         "type": "undefined"
+        },
+        {
+         "name": "frame",
+         "type": "Partial<FrameDef>",
+         "doc": "Optional partial overrides applied on top of `directionFrame(direction)`."
         }
        ]
       }
@@ -13617,6 +13905,87 @@
          "doc": "Semantic `IconName` or 16px glyph drawn beside the label (R6)."
         },
         {
+         "name": "activeIcon",
+         "type": "React.ReactNode",
+         "doc": "Optional filled or emphasized icon drawn when this place is active in `BottomTabs`."
+        },
+        {
+         "name": "count",
+         "type": "number",
+         "doc": "Optional actionable queue count shown on sidebar and drawer rows (R5: unread, inbox, due — never static totals)."
+        },
+        {
+         "name": "countLabel",
+         "type": "string",
+         "doc": "Accessible unit announced after `count` (e.g. `\"items\"`, `\"unread\"`)."
+        },
+        {
+         "name": "description",
+         "type": "React.ReactNode",
+         "doc": "Optional quiet subtitle shown under the title in narrow `PageHead`."
+        },
+        {
+         "name": "measure",
+         "type": "FrameMeasure",
+         "doc": "Overrides the active frame's `measure` for this destination (e.g. `'full'` for a board or split pane)."
+        },
+        {
+         "name": "ground",
+         "type": "FrameGround",
+         "doc": "Overrides the active frame's `ground` for this destination (e.g. `'paper'` for a list/form on a `'quiet'` frame — R4)."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean",
+         "doc": "Disables the destination without removing it (R14)."
+        }
+       ]
+      },
+      {
+       "name": "DirectionBrand",
+       "doc": "Preferred direction-first aliases for `AmbientShell` (D1).",
+       "fields": [
+        {
+         "name": "name",
+         "type": "string"
+        },
+        {
+         "name": "mark",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "page",
+         "type": "string | readonly string[]"
+        }
+       ]
+      },
+      {
+       "name": "DirectionPlace",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Stable identifier matched against `place` and passed to `onPlaceChange`."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Visible label of the destination."
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "Semantic `IconName` or 16px glyph drawn beside the label (R6)."
+        },
+        {
+         "name": "activeIcon",
+         "type": "React.ReactNode",
+         "doc": "Optional filled or emphasized icon drawn when this place is active in `BottomTabs`."
+        },
+        {
          "name": "count",
          "type": "number",
          "doc": "Optional actionable queue count shown on sidebar and drawer rows (R5: unread, inbox, due — never static totals)."
@@ -13650,7 +14019,8 @@
       }
      ],
      "also": [
-      "AmbientShellProps"
+      "AmbientShellProps",
+      "DirectionShellProps"
      ]
     },
     {
@@ -13935,7 +14305,7 @@
     },
     {
      "file": "src/layout/bottom-tabs.tsx",
-     "about": "A bottom navigation bar of two to five equal-weight places: icon over word, each tab taking an equal share of the\nbar with a short accent bar along its top edge, single-Tab-stop roving arrow navigation, and automatic horizontal\ncollapse on short landscape phones (`short:`). Works standalone or inside `AppShell`'s `bottomBar` slot without\nduplicating its outer hairline or padding.",
+     "about": "A bottom navigation bar of two to five equal-weight places: icon over word, each tab taking an equal share of the\nbar with either a short accent bar along its top edge (`line`, default) or a pill behind the active icon with a\nstronger label (`pill`, the default under `kinetic`), single-Tab-stop roving arrow navigation, optional protruding\ncenter primary action (`action`, counted as the screen's one solid action under R3), and automatic horizontal\ncollapse on short landscape phones (`short:`). Works standalone or inside `AppShell`'s `bottomBar` slot without\nduplicating its outer hairline or padding.",
      "components": [
       {
        "name": "BottomTab",
@@ -13949,7 +14319,12 @@
         {
          "name": "icon",
          "type": "React.ReactNode",
-         "doc": "A 16px drawing before the word."
+         "doc": "A 16px drawing before the word (or 20px above it in `BottomTabs`)."
+        },
+        {
+         "name": "activeIcon",
+         "type": "React.ReactNode",
+         "doc": "Optional filled or emphasized icon drawn in place of `icon` when this tab is the current page."
         },
         {
          "name": "disabled",
@@ -13998,6 +14373,16 @@
          "doc": "Scroll the active `AppShell` view to top when tapping the active tab. Default `true`."
         },
         {
+         "name": "mark",
+         "type": "\"line\" | \"pill\"",
+         "doc": "How the active destination is marked: `line` (top hairline bar, base default) or `pill` (pill behind the active icon with stronger label, automatic under `kinetic`). Omit to follow the active style direction."
+        },
+        {
+         "name": "action",
+         "type": "BottomTabsAction",
+         "doc": "Optional protruding round accent action placed at the center of the bar (e.g. quick-add `+` opening a `Sheet`). Counted as the screen's single solid primary action (R3)."
+        },
+        {
          "name": "className",
          "type": "string"
         },
@@ -14005,6 +14390,54 @@
          "name": "children",
          "type": "React.ReactNode",
          "doc": "Two to five `BottomTab` (or `ToolbarTab`) entries, each with an icon and short label."
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "BottomTabsAction",
+       "doc": "Primary center action rendered in the middle of `BottomTabs` (the screen's one solid action under R3).",
+       "fields": [
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Accessible name of the action («Add entry», «New note»)."
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode",
+         "doc": "Optional glyph drawn inside the round action button; defaults to `<Icon name=\"plus\" />`."
+        },
+        {
+         "name": "onClick",
+         "type": "React.MouseEventHandler<HTMLButtonElement>",
+         "doc": "Click handler when not using `command` or `onAction`."
+        },
+        {
+         "name": "onAction",
+         "type": "((event: React.MouseEvent<HTMLButtonElement>) => unknown)",
+         "doc": "Async/interaction-bridge action handler (alternative to `onClick`)."
+        },
+        {
+         "name": "command",
+         "type": "string",
+         "doc": "Declared command id bound via `CommandsProvider` (alternative to `onClick`/`onAction`)."
+        },
+        {
+         "name": "expanded",
+         "type": "boolean",
+         "doc": "Whether the quick-add sheet or flow opened by this action is open (`aria-expanded`)."
+        },
+        {
+         "name": "controls",
+         "type": "string",
+         "doc": "ID of the sheet or panel controlled by this action (`aria-controls`)."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
         }
        ]
       }
@@ -14255,7 +14688,7 @@
         },
         {
          "name": "appearance",
-         "type": "\"auto\" | \"attached\" | \"pill\"",
+         "type": "\"pill\" | \"auto\" | \"attached\"",
          "doc": "`auto` (the default): `attached` inside `AppShell frame=\"sheet\" top=\"unified\"`, `pill` elsewhere."
         },
         {
@@ -15781,7 +16214,12 @@
         {
          "name": "icon",
          "type": "React.ReactNode",
-         "doc": "A 16px drawing before the word."
+         "doc": "A 16px drawing before the word (or 20px above it in `BottomTabs`)."
+        },
+        {
+         "name": "activeIcon",
+         "type": "React.ReactNode",
+         "doc": "Optional filled or emphasized icon drawn in place of `icon` when this tab is the current page."
         },
         {
          "name": "disabled",
@@ -25151,6 +25589,16 @@
          "name": "horizontal",
          "type": "boolean",
          "doc": "Horizontal bars (`layout=\"vertical\"` in Recharts). Default false."
+        },
+        {
+         "name": "showGrid",
+         "type": "boolean",
+         "doc": "Draw background grid lines along the value axis. Defaults to `false` under `kinetic`, `true` otherwise."
+        },
+        {
+         "name": "showValueAxis",
+         "type": "boolean",
+         "doc": "Show numeric tick labels along the value axis. Defaults to `false` under `kinetic`, `true` otherwise."
         }
        ]
       },
