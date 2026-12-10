@@ -74,6 +74,7 @@ import { LookPanel } from './look-panel'
 import { DemoSound } from './demo-sound'
 import { useLocalSoundSamples } from './local-sound-samples'
 import { SoundSetsSection } from './sound-sets'
+import { FrameComposer } from './frame-composer'
 import { DEMO_MOVEMENTS, DemoMotionSettings, MotionNavigation, MotionSettingsSection } from './motion-gallery'
 import { GuidelinesView, PhilosophyView, PracticesView } from './guide'
 import { AgentsView } from './agents-guide'
@@ -755,7 +756,7 @@ export function ShowcaseShell({
         content = (
           <PracticesView
             activeHash={id}
-            gallery={<Shells animated={animated} scheme={scheme} onScheme={setScheme} />}
+            gallery={<><FrameComposer animated={animated} density={density} /><Shells animated={animated} scheme={scheme} onScheme={setScheme} /></>}
             phones={<><NavPatterns animated={animated} /><PhoneLayouts animated={animated} density={density} /></>}
             parts={<CatalogGroups view="layouts" />}
           />

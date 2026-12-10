@@ -1014,7 +1014,7 @@ export function Shells({ animated, scheme, onScheme }: { animated: boolean; sche
   }
   const pickerLayout = 'max-w-full flex-wrap pointer-coarse:gap-y-2'
   return (
-    <Section id="patterns" icon="column" title="Layout patterns" note="Five complete screens made only of the toolkit's parts, to start from. Choose one, then narrow its frame and watch it give way.">
+    <Section id="patterns" icon="column" title="Layout patterns" note="Five frames composed whole, each a working screen with its menus, palette and keys. Choose one, then narrow its frame and watch it give way.">
       <Step n={1} title="Choose a pattern" hint={PATTERN_USE[pattern]}>
         <ChoiceGallery<PatternId>
           label="Pattern"
