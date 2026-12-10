@@ -275,25 +275,7 @@ Da fare per `desk`:
 - La scala di testo di Jupiter ha 15 e 11px, fuori dalla scala della base: stessa decisione di D7.
 - La cifra monospaziata della base è JetBrains Mono, non IBM Plex Mono.
 
-### 8.1c `workbench` [fatto in parte]
-
-Strumenti di creazione e gestori di file, sul modello di Blender e Directory Opus. Non è misurata su un'app vera: i
-grigi e il blu vengono dal tema scuro di Blender come lo si conosce, da verificare sull'app.
-
-| Voce | Valore |
-|---|---|
-| Colore | `#4772b3`, tono calmo, armonia monocromatica |
-| Superfici in scuro | finestra `#1d1d1d`, editor `#303030`, pannello `#3d3d3d`, menu `#181818`, filo `#4a4a4a`, testo `#e6e6e6` |
-| Superfici in chiaro | finestra `#c9c9c9`, editor `#e4e4e4`, pannello `#f0f0f0`, menu `#f7f7f7`, filo `#b0b0b0`, testo `#1a1a1a` |
-| Bordi e ombre | aree e controlli piatti, ombra solo sotto ciò che galleggia |
-| Angoli | 2/4/6px |
-| Densità | controlli 26/24/22px, righe 22px |
-| Carattere, icone, suoni | Inter, `TABLER_ICONS`, `corporate` |
-| Telaio | foglio, barra bassa con i menu a filo e le schede degli spazi di lavoro nella stessa riga, nessuna barra laterale, finestra con angoli da 8px, piede con stato e tasti |
-
-Da fare: le aree del `Dock` come riquadri arrotondati staccati sul fondo della finestra, come in Blender.
-
-### 8.1d Il telaio della finestra è della direzione [fatto]
+### 8.1c Il telaio della finestra è della direzione [fatto]
 
 Decisione del 2026-12-10: la cornice non è uguale per tutte le app, è uguale dentro una direzione. `FrameDef` sceglie,
 oltre a `shell`, `top`, `nav`, `statusBar`, `ground` e `measure`:

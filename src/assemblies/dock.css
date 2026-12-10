@@ -104,6 +104,20 @@
   z-index: 1;
 }
 
+/* Modular separated panes when the dock has a gap: outer gutter matches inner gaps, each docked group is cleanly framed. */
+[data-slot="dock"][data-gap] .sigrid-dock {
+  padding: 4px;
+  background: var(--color-paper-2);
+}
+[data-slot="dock"][data-gap] .sigrid-dock .dv-groupview {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-line);
+  overflow: hidden;
+}
+[data-slot="dock"][data-gap] .sigrid-dock .dv-resize-container .dv-groupview {
+  border: 0;
+}
+
 /* A floating group: the corners of a raised surface, its content clipped to them. */
 .sigrid-dock .dv-resize-container {
   border-radius: var(--radius-lg);
