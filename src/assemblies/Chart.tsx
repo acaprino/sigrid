@@ -484,6 +484,38 @@ export type LineChartProps<Row extends Record<string, unknown>> = CartesianBaseP
   area?: boolean | undefined
   /** Stack areas when `area` is true. Default false. */
   stacked?: boolean | undefined
+  /** Numeric y-axis domain: `'zero'` (default, starts at 0), `'auto'` (fits plotted values with calm padding for narrow series such as body weight), or an explicit `[min, max]` tuple. */
+  yDomain?: 'zero' | 'auto' | readonly [number, number] | undefined
+}
+
+function resolveLineDomain<Row extends Record<string, unknown>>(
+  data: readonly Row[],
+  series: readonly ChartSeries[],
+  yDomain: LineChartProps<Row>['yDomain'],
+): { domain: [number, number] | undefined; showZero: boolean } {
+  if (Array.isArray(yDomain)) {
+    const [min, max] = yDomain
+    return { domain: [min, max], showZero: min <= 0 && max >= 0 }
+  }
+  if (yDomain !== 'auto') return { domain: undefined, showZero: true }
+  let min = Infinity
+  let max = -Infinity
+  for (const row of data) {
+    for (const s of series) {
+      const value = Number(row[s.key])
+      if (Number.isFinite(value)) {
+        if (value < min) min = value
+        if (value > max) max = value
+      }
+    }
+  }
+  if (!Number.isFinite(min) || !Number.isFinite(max)) return { domain: undefined, showZero: true }
+  const span = Math.max(max - min, 1)
+  const pad = Math.max(span * 0.18, 0.5)
+  const step = span >= 4 ? 1 : 0.5
+  const lo = Math.floor((min - pad) / step) * step
+  const hi = Math.ceil((max + pad) / step) * step
+  return { domain: [lo, hi], showZero: lo <= 0 && hi >= 0 }
 }
 
 /** A responsive line (or flat-filled area) chart with theme-driven colours, subtle horizontal grid and raised tooltip. */
@@ -501,6 +533,7 @@ export function LineChart<Row extends Record<string, unknown>>({
   tone,
   area = false,
   stacked = false,
+  yDomain = 'zero',
   showLegend,
   height = 240,
   className,
@@ -512,6 +545,7 @@ export function LineChart<Row extends Record<string, unknown>>({
   const tickFormatter = useNumericTick(formatAxis, formatValue)
   const legendOn = showLegend ?? series.length > 1
   const ticks = xTickCount !== undefined && xTickCount > 0 && data.length > xTickCount ? selectEvenlySpacedItems(data, xTickCount).map((row) => row[xKey] as string | number) : undefined
+  const { domain: yBounds, showZero } = resolveLineDomain(data, series, yDomain)
   const Plot = area ? AreaChart : RechartsLineChart
 
   return (
@@ -520,9 +554,9 @@ export function LineChart<Row extends Record<string, unknown>>({
         <Plot title={ariaLabel} aria-label={ariaLabel} data={data as Row[]} margin={CHART_MARGIN}>
           <CartesianGrid vertical={false} stroke="var(--line-subtle)" />
           <XAxis dataKey={xKey as string} ticks={ticks} tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={formatX} />
-          <YAxis tick={NUMERIC_AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={tickFormatter} />
+          <YAxis domain={yBounds} tick={NUMERIC_AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={tickFormatter} />
           {referenceBands(bands)}
-          <ReferenceLine y={0} stroke="var(--color-line)" />
+          {showZero ? <ReferenceLine y={0} stroke="var(--color-line)" /> : null}
           {referenceLines(targets)}
           <Tooltip isAnimationActive={false} wrapperStyle={TOOLTIP_WRAPPER} cursor={{ stroke: 'var(--color-ink-mute)', strokeDasharray: '2 4' }} content={<ChartTooltip series={series.map((s, index) => ({ ...s, dash: styles[index]?.dash, shape: styles[index]?.shape, color: colors[index] }))} formatLabel={formatX} formatValue={formatValue} />} />
           {series.map((s, index) => {

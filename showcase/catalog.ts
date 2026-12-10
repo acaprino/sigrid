@@ -329,6 +329,10 @@ const GROUPS = {
       { id: 'overlays', title: 'Dialog', description: 'Modal, draggable, scrolling, and non-modal dialogs', importSnippet: "import { Dialog } from '@acaprino/sigrid/components'", keywords: 'modal drawer overlay DialogRoot' },
       { id: 'confirm', title: 'ConfirmDialog', description: 'Explicit confirmation for irreversible destructive actions', importSnippet: "import { ConfirmDialog } from '@acaprino/sigrid/components'", keywords: 'destructive confirm modal' },
       { id: 'permission-request', title: 'PermissionRequest', description: 'Structured allow/deny approval cards with scope choices', importSnippet: "import { PermissionRequest } from '@acaprino/sigrid/components'", keywords: 'permission allow deny firewall host network approval request scope' },
+      { id: 'change-summary', title: 'ChangeSummary', description: 'Compact metric and scan delta rows with direction marks', importSnippet: "import { ChangeSummary } from '@acaprino/sigrid/components'", keywords: 'change summary delta scan diff inventory metrics trend' },
+      { id: 'decision-inbox', title: 'DecisionInbox', description: 'Triage card for open decisions with inline confirmation and auto-fold', importSnippet: "import { DecisionInbox } from '@acaprino/sigrid/components'", keywords: 'decision inbox triage approve replace remove choices queue' },
+      { id: 'tool-call-card', title: 'ToolCallCard and ToolCallGroup', description: 'Expandable JSON tool cards folded under one quiet summary row', importSnippet: "import { ToolCallCard, ToolCallGroup } from '@acaprino/sigrid/components'", keywords: 'tool call card group json arguments result retry agent' },
+      { id: 'agent-trail', title: 'AgentTrail', description: 'Vertical execution trail with branching substeps and inline approval gates', importSnippet: "import { AgentTrail } from '@acaprino/sigrid/components'", keywords: 'agent trail phases steps substeps approval gate waiting' },
       { id: 'response-stream', title: 'ResponseStream', description: 'Streamed agent answer across writing, stopped, failed, and done states with steer/queued chips', importSnippet: "import { ResponseStream } from '@acaprino/sigrid/components'", keywords: 'response stream agent ai streaming stop continue retry dismiss steer queued bend code' },
     ] },
     { label: 'Content and navigation', icon: 'structure', items: [
@@ -347,6 +351,8 @@ const GROUPS = {
     { label: 'Workflows and communication', icon: 'inbox', items: [
       { id: 'chat', title: 'Chat and AI', description: 'Conversation threads, PromptInput, Reasoning, ToolCall, and ResponseStream', importSnippet: "import { Chat, Conversation, PromptInput } from '@acaprino/sigrid/assemblies'", keywords: 'Chat Conversation Message PromptInput Suggestions Reasoning ToolCall ResponseStream streaming' },
       { id: 'agent-steering', title: 'AgentSteering', description: 'Live agent plan steps, queued notes, and pause/steer controls', importSnippet: "import { AgentSteering } from '@acaprino/sigrid/assemblies'", keywords: 'agent run plan steps queue note interrupt pause steer' },
+      { id: 'agent-handoff', title: 'AgentHandoff', description: 'Multi-agent relay showing transferred items, lost context, resume commands and forward assignment', importSnippet: "import { AgentHandoff } from '@acaprino/sigrid/assemblies'", keywords: 'agent handoff relay transfer subagent lost context resume command' },
+      { id: 'trace-waterfall', title: 'TraceWaterfall', description: 'Hierarchical span timeline with cost/token roll-ups, slowest call tagging and span inspector', importSnippet: "import { TraceWaterfall } from '@acaprino/sigrid/assemblies'", keywords: 'trace waterfall span timeline latency cost tokens llm tool' },
       { id: 'lines-composer', title: 'LinesComposer', description: 'Fast multi-line inbox capture with inline commands and marks', importSnippet: "import { LinesComposer } from '@acaprino/sigrid/assemblies'", keywords: 'capture box lines dump inbox write many items Ctrl Enter commands marks' },
       { id: 'voice', title: 'Voice and audio', description: 'VoiceRecorder, AudioPlayer, TurntablePlayer, synced Transcript, Waveform, and Dictation', importSnippet: "import { VoiceRecorder, useVoiceRecorder, AudioPlayer, TurntablePlayer, Transcript, Dictation, useDictation } from '@acaprino/sigrid/assemblies'", keywords: 'VoiceRecorder useVoiceRecorder ai voice capture review AudioPlayer TurntablePlayer NowPlaying vinyl turntable Dictation Transcript Waveform useDictation microphone speech recording player speaker timestamp' },
       { id: 'command-palette', title: 'CommandPalette', description: 'Keyboard-first Ctrl+K launcher with fuzzy matching, nested pages, recents and async row status', importSnippet: "import { CommandPalette, CommandsProvider, useCommand } from '@acaprino/sigrid/assemblies'", keywords: 'Ctrl K search jump commands fuzzy nested pages recent async keyboard navigation' },
@@ -382,6 +388,7 @@ const GROUPS = {
   ],
   layouts: [
     { label: 'Frame and regions', icon: 'layout', items: [
+      { id: 'ambient-shell', title: 'AmbientShell', description: 'Ambient-driven shell that adapts frame, navigation, status strip, ground, and measure', importSnippet: "import { AmbientShell } from '@acaprino/sigrid/layout'", keywords: 'ambient frame hud workstation workspace feed focus reading scoreboard responsive AppShell' },
       { id: 'toolbar', title: 'Toolbar and TitleBar', description: 'Brand, breadcrumbs, actions, and window buttons', importSnippet: "import { TitleBar, Toolbar, ToolbarBrand, ToolbarButton } from '@acaprino/sigrid/layout'", keywords: 'ToolbarButton ToolbarBrand WindowControls' },
       { id: 'menubar', title: 'Menubar', description: 'Desktop File/Edit/View strip with arrow keys', importSnippet: "import { Menubar } from '@acaprino/sigrid/layout'", keywords: 'desktop file edit view commands keyboard' },
       { id: 'composition-panes', title: 'ContentSplit and SplitPane', description: 'Master-detail and resizable side-by-side panes', importSnippet: "import { ContentSplit, SplitPane } from '@acaprino/sigrid/layout'", keywords: 'list detail master panes width' },
@@ -412,6 +419,9 @@ const GROUPS = {
     ] },
     { label: 'Typography', icon: 'font', items: [
       { id: 'typography', title: 'Typography', description: '7-step UI scale, fonts, numeric pairing, icon strokes, and prose', importSnippet: "import { applyFont, applyHeadingFont, applyNumericFont } from '@acaprino/sigrid'", keywords: 'font system Instrument Sans Figtree Archivo numeric tabular titles body reading prose code' },
+    ] },
+    { label: 'Sound', icon: 'volume', items: [
+      { id: 'sound-sets', title: 'Sound sets', description: 'Listen to all 7 ambient sound sets, synthesized or recorded, cue by cue', importSnippet: "import { InteractionSound } from '@acaprino/sigrid'", keywords: 'sound sounds audio system packs sets ambient neotokyo desk corporate warm focus editorial kinetic starter wav recorded web audio cue listen play volume InteractionSound SoundSettings useKeptSound suoni' },
     ] },
     { label: 'Motion', icon: 'animations', items: [
       { id: 'motion-settings', title: 'Motion settings', description: 'Presets, curves, pace, and per-movement controls', importSnippet: "import { MotionChoice, useKeptMotion } from '@acaprino/sigrid/assemblies'", keywords: 'MotionChoice preset premium calm quiet bounce stagger speed useKeptMotion' },

@@ -644,6 +644,116 @@ export interface Words {
     readonly announceFailed: (error?: string) => string
     readonly announceDone: string
   }
+  /** What `ChangeSummary` says by itself. */
+  readonly changeSummary: {
+    readonly defaultTitle: string
+    readonly up: string
+    readonly down: string
+    readonly unchanged: string
+    readonly attention: string
+  }
+  /** What `DecisionInbox` says by itself. */
+  readonly decisionInbox: {
+    readonly label: string
+    readonly needsInput: (count: string, raw: number) => string
+    readonly allCaughtUp: string
+    readonly empty: string
+    readonly expand: (title: string) => string
+    readonly decided: (title: string, answer: string) => string
+    readonly answerFailed: string
+  }
+  /** What `ToolCallCard` and `ToolCallGroup` say by itself. */
+  readonly toolCall: {
+    readonly usedTools: (count: string, raw: number) => string
+    readonly usingTools: string
+    readonly failedCount: (count: number) => string
+    readonly arguments: string
+    readonly result: string
+    readonly waitingResult: string
+    readonly emptyDetails: string
+    readonly failed: string
+    readonly defaultError: string
+    readonly retry: string
+    readonly showAll: string
+    readonly showLess: string
+    readonly copyArguments: string
+    readonly copyResult: string
+    readonly announceRunning: (name: string) => string
+    readonly announceSuccess: (name: string) => string
+    readonly announceError: (name: string, error?: string) => string
+    readonly announcePending: (name: string) => string
+  }
+  /** What `AgentTrail` says by itself. */
+  readonly agentTrail: {
+    readonly defaultTitle: string
+    readonly progress: (done: number, total: number) => string
+    readonly done: string
+    readonly running: string
+    readonly pending: string
+    readonly approval: string
+    readonly waiting: string
+    readonly failed: string
+    readonly declined: string
+    readonly empty: string
+    readonly untitled: string
+    readonly earlier: (count: number) => string
+    readonly more: (count: number) => string
+    readonly fewer: string
+    readonly approve: string
+    readonly decline: string
+    readonly announceDone: (title: string) => string
+    readonly announceFailed: (title: string) => string
+    readonly announceWaiting: (title: string) => string
+  }
+  /** What `AgentHandoff` says by itself. */
+  readonly agentHandoff: {
+    readonly label: string
+    readonly fromTo: (from: string, to: string) => string
+    readonly itemsLabel: (task: string) => string
+    readonly tasksLabel: string
+    readonly upNext: string
+    readonly passedCount: (count: number) => string
+    readonly lostCount: (count: number) => string
+    readonly showAll: (count: number) => string
+    readonly showFewer: string
+    readonly restore: string
+    readonly restoreOf: (item: string) => string
+    readonly whyLost: (item: string) => string
+    readonly resumeCommand: string
+    readonly copyCommand: string
+    readonly assignTask: (task: string) => string
+    readonly cancelAssign: string
+    readonly dropOn: (agent: string) => string
+    readonly assigned: (task: string, agent: string) => string
+    readonly restored: (item: string) => string
+    readonly status: { readonly todo: string; readonly working: string; readonly done: string; readonly warning: string }
+    readonly kinds: { readonly file: string; readonly source: string; readonly fact: string; readonly decision: string; readonly note: string; readonly subagent: string }
+  }
+  /** What `TraceWaterfall` says by itself. */
+  readonly traceWaterfall: {
+    readonly defaultTitle: string
+    readonly live: string
+    readonly done: string
+    readonly failed: string
+    readonly slowest: string
+    readonly duration: string
+    readonly startOffset: string
+    readonly cost: string
+    readonly tokens: string
+    readonly tokensIn: string
+    readonly tokensOut: string
+    readonly model: string
+    readonly input: string
+    readonly output: string
+    readonly error: string
+    readonly closeDetails: string
+    readonly expand: (name: string) => string
+    readonly collapse: (name: string) => string
+    readonly kinds: { readonly agent: string; readonly subagent: string; readonly llm: string; readonly tool: string }
+    readonly announceLive: string
+    readonly announceDone: string
+    readonly announceFailed: string
+  }
   /** What a `PermissionRequest` says by itself. */
   readonly permission: {
     /** The two answers, and the button that takes an answer back. */
@@ -1502,6 +1612,110 @@ export const DEFAULT_WORDS: Words = {
     announceStopped: 'Answer stopped',
     announceFailed: (error) => (error ? `Answer failed – ${error}` : 'Answer failed'),
     announceDone: 'Answer finished',
+  },
+  changeSummary: {
+    defaultTitle: "What's changed",
+    up: 'Increased',
+    down: 'Decreased',
+    unchanged: 'Unchanged',
+    attention: 'Attention',
+  },
+  decisionInbox: {
+    label: 'Decisions',
+    needsInput: (count, raw) => `${count} ${raw === 1 ? 'needs' : 'need'} your input`,
+    allCaughtUp: 'All caught up',
+    empty: 'Nothing waiting on you – new decisions show up here.',
+    expand: (title) => `Open decision: ${title}`,
+    decided: (title, answer) => `${title}: ${answer}`,
+    answerFailed: 'The answer could not be saved. Try again.',
+  },
+  toolCall: {
+    usedTools: (count, raw) => `Used ${count} ${raw === 1 ? 'tool' : 'tools'}`,
+    usingTools: 'Using tools…',
+    failedCount: (count) => `${count} failed`,
+    arguments: 'Arguments',
+    result: 'Result',
+    waitingResult: 'Waiting for result…',
+    emptyDetails: 'No arguments or result.',
+    failed: 'Failed',
+    defaultError: 'The tool call failed.',
+    retry: 'Retry',
+    showAll: 'Show all',
+    showLess: 'Show less',
+    copyArguments: 'Copy arguments',
+    copyResult: 'Copy result',
+    announceRunning: (name) => `${name} running`,
+    announceSuccess: (name) => `${name} finished`,
+    announceError: (name, error) => (error ? `${name} failed: ${error}` : `${name} failed`),
+    announcePending: (name) => `${name} waiting`,
+  },
+  agentTrail: {
+    defaultTitle: 'Agent steps',
+    progress: (done, total) => `${done} of ${total} ${total === 1 ? 'step' : 'steps'} done`,
+    done: 'Done',
+    running: 'Running',
+    pending: 'Pending',
+    approval: 'Approval',
+    waiting: 'Needs you',
+    failed: 'Failed',
+    declined: 'Declined',
+    empty: 'No steps yet',
+    untitled: 'Untitled step',
+    earlier: (count) => `+${count} earlier`,
+    more: (count) => `+${count} more`,
+    fewer: 'Show fewer',
+    approve: 'Approve',
+    decline: 'Decline',
+    announceDone: (title) => `${title} finished`,
+    announceFailed: (title) => `${title} failed`,
+    announceWaiting: (title) => `${title} needs your approval`,
+  },
+  agentHandoff: {
+    label: 'Agent handoff',
+    fromTo: (from, to) => `Handoff from ${from} to ${to}`,
+    itemsLabel: (task) => `Items handed over for ${task}`,
+    tasksLabel: 'Tasks',
+    upNext: 'Up next',
+    passedCount: (count) => (count === 1 ? '1 passed' : `${count} passed`),
+    lostCount: (count) => (count === 1 ? '1 left behind' : `${count} left behind`),
+    showAll: (count) => `Show all (${count})`,
+    showFewer: 'Show fewer',
+    restore: 'Add back',
+    restoreOf: (item) => `Add back ${item}`,
+    whyLost: (item) => `Why ${item} was left behind`,
+    resumeCommand: 'Resume command',
+    copyCommand: 'Copy command',
+    assignTask: (task) => `Pass ${task} to a later agent`,
+    cancelAssign: 'Cancel pass',
+    dropOn: (agent) => `Pass to ${agent}`,
+    assigned: (task, agent) => `Passed ${task} to ${agent}`,
+    restored: (item) => `Added back ${item}`,
+    status: { todo: 'To do', working: 'Working', done: 'Done', warning: 'Attention' },
+    kinds: { file: 'File', source: 'Source', fact: 'Fact', decision: 'Decision', note: 'Note', subagent: 'Subagent' },
+  },
+  traceWaterfall: {
+    defaultTitle: 'Trace',
+    live: 'Live',
+    done: 'Done',
+    failed: 'Failed',
+    slowest: 'Slowest',
+    duration: 'Duration',
+    startOffset: 'Start offset',
+    cost: 'Cost',
+    tokens: 'Tokens',
+    tokensIn: 'Input tokens',
+    tokensOut: 'Output tokens',
+    model: 'Model',
+    input: 'Input',
+    output: 'Output',
+    error: 'Error',
+    closeDetails: 'Close details',
+    expand: (name) => `Expand ${name}`,
+    collapse: (name) => `Collapse ${name}`,
+    kinds: { agent: 'Agent', subagent: 'Subagent', llm: 'LLM', tool: 'Tool' },
+    announceLive: 'Trace running',
+    announceDone: 'Trace finished',
+    announceFailed: 'Trace failed',
   },
   permission: {
     allow: 'Allow',

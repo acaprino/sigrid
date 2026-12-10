@@ -381,7 +381,7 @@ export type ToolbarTabProps = {
 // motion on): the same look when still, and the choice is seen to move when it changes.
 const TAB = cn(
   "relative flex cursor-default items-center whitespace-nowrap text-ink-soft hover:text-ink not-aria-[current=page]:hover:bg-ink/6 active:bg-ink/10 active:text-ink data-disabled:pointer-events-none data-disabled:opacity-50 pointer-coarse:min-h-11 pointer-coarse:min-w-11 [&_svg]:size-4 [&_svg]:shrink-0",
-  "after:absolute after:inset-x-3 after:h-0.5 after:scale-x-0 after:rounded-full after:bg-accent-mark after:content-['']",
+  "after:absolute after:inset-x-3 after:h-0.5 after:scale-x-0 after:rounded-full after:bg-accent-mark [:where([data-selection=neutral])_&]:after:bg-ink after:content-['']",
   "aria-[current=page]:font-semibold aria-[current=page]:text-ink aria-[current=page]:after:scale-x-100",
   FOCUS_RING_INSET,
 )

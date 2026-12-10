@@ -66,6 +66,8 @@ export type AuthFormProps = {
   title?: string | undefined
   /** A line under the title: what signing up gives. */
   description?: string | undefined
+  /** Optional input placeholders for name, email and password fields. */
+  placeholders?: { name?: string | undefined; email?: string | undefined; password?: string | undefined } | undefined
   /** Its buttons answer the press. Absent: as `MotionProvider` says. */
   animated?: boolean | undefined
   className?: string | undefined
@@ -74,7 +76,7 @@ export type AuthFormProps = {
 type Wrong = { name?: string; email?: string; password?: string }
 
 /** The form a person signs in or signs up with. */
-function AuthForm({ mode, onModeChange, onSubmit, busy = false, error, sentTo, askName = false, providers, onProvider, onForgot, passwordMin = AUTH_PASSWORD_MIN, title, description, animated, className }: AuthFormProps) {
+function AuthForm({ mode, onModeChange, onSubmit, busy = false, error, sentTo, askName = false, providers, onProvider, onForgot, passwordMin = AUTH_PASSWORD_MIN, title, description, placeholders, animated, className }: AuthFormProps) {
   const words = useWords().auth
   const id = React.useId()
   const form = React.useRef<HTMLFormElement>(null)
@@ -174,11 +176,11 @@ function AuthForm({ mode, onModeChange, onSubmit, busy = false, error, sentTo, a
       {error ? <Note key={error} tone="error" title={error} {...(error !== first.error ? { 'data-reject': '' } : {})} /> : null}
       {withName ? (
         <FormField id={`${id}-name`} label={words.name} error={wrong.name} required>
-          <Input value={name} autoComplete="name" disabled={busy} onChange={(event) => { setName(event.target.value); setWrong((now) => ({ ...now, name: undefined })) }} />
+          <Input value={name} placeholder={placeholders?.name} autoComplete="name" disabled={busy} onChange={(event) => { setName(event.target.value); setWrong((now) => ({ ...now, name: undefined })) }} />
         </FormField>
       ) : null}
       <FormField id={`${id}-email`} label={words.email} error={wrong.email} required>
-        <Input type="email" inputMode="email" value={email} autoComplete="email" disabled={busy} onChange={(event) => { setEmail(event.target.value); setWrong((now) => ({ ...now, email: undefined })) }} />
+        <Input type="email" inputMode="email" value={email} placeholder={placeholders?.email} autoComplete="email" disabled={busy} onChange={(event) => { setEmail(event.target.value); setWrong((now) => ({ ...now, email: undefined })) }} />
       </FormField>
       {withPassword ? (
         <div className="flex flex-col gap-1.5">
@@ -186,14 +188,15 @@ function AuthForm({ mode, onModeChange, onSubmit, busy = false, error, sentTo, a
             <InputGroup
               type={shown ? 'text' : 'password'}
               value={password}
+              placeholder={placeholders?.password}
               autoComplete={mode === 'signUp' ? 'new-password' : 'current-password'}
               disabled={busy}
               onChange={(event) => { setPassword(event.target.value); setWrong((now) => ({ ...now, password: undefined })) }}
-              end={<InputGroupButton label={words.show} pressed={shown} onClick={() => setShown(!shown)} />}
+              end={<InputGroupButton icon={<Icon name={shown ? 'hide' : 'show'} />} label={words.show} pressed={shown} onClick={() => setShown(!shown)} />}
             />
           </FormField>
           {mode === 'signIn' && onForgot ? (
-            <Button type="button" variant="link" size="sm" className="h-auto min-w-0 self-start p-0" onClick={onForgot}>
+            <Button type="button" variant="ghost" size="xs" edge="start" className="self-start" onClick={onForgot}>
               {words.forgot}
             </Button>
           ) : null}

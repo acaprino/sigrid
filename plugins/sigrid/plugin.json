@@ -1,8 +1,8 @@
 {
-  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "sigrid",
   "displayName": "Sigrid UI",
-  "version": "0.0.30",
+  "version": "0.0.32",
   "description": "Start, build, theme and review React apps with the @acaprino/sigrid UI system.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

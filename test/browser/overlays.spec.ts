@@ -162,5 +162,14 @@ test.describe('narrow dialog', () => {
     await dialog.getByRole('textbox', { name: 'Search folders' }).fill('Invoices')
     await dialog.getByRole('button', { name: 'Done' }).tap()
     await expect(dialog).toBeHidden()
+
+    await page.setViewportSize({ width: 700, height: 800 })
+    await page.getByRole('button', { name: 'Dialog xl' }).click()
+    await expect(dialog).toBeVisible()
+    const midBox = (await dialog.boundingBox())!
+    expect(midBox.x).toBeGreaterThanOrEqual(12)
+    expect(700 - (midBox.x + midBox.width)).toBeGreaterThanOrEqual(12)
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
   })
 })

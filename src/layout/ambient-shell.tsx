@@ -1,0 +1,430 @@
+// An ambient-driven application shell: receives an app's brand, primary places, tools, status, inspector and content
+// once and lays them out according to a `FrameDef` — either looked up from a curated Sigrid `ambient` (with optional
+// partial overrides) or passed directly as `frame`. Every part is composed from Sigrid's existing layout components
+// (`AppShell`, `TitleBar`, `Toolbar`, `ToolbarBrand`, `ToolbarTabs`, `Sidebar`, `Rail`, `Drawer`, `DrawerButton`,
+// `BottomTabs`, `PageHead`): nothing is redrawn.
+// - On wide frames (`useAppShell().sidebar !== 'drawer'`), `FrameDef` picks the `AppShell` form (`line` or `sheet`),
+//   top row (`bar` or `unified`), primary navigation (`sidebar`, `rail`, `tabs` in the bar, or `drawer` folded behind
+//   `DrawerButton`), whether the `status` strip renders in `AppShell`'s `status` region under the bar, the default
+//   `ground` (`paper` or `quiet`), and the default content `measure` (`full`, `page`, or `prose`, matching `Column`).
+// - Individual places may override `measure` and `ground` (e.g. keeping a Kanban board or split pane at `full` width on
+//   `paper` while a card feed uses `quiet`, R4).
+// - When `nav` is `'tabs'` and there are more than five places, wide frames automatically fall back to `'sidebar'`.
+// - Optional `sidebarExtra` groups live inside `Sidebar` when docked and remain reachable via the same gesture
+//   (`DrawerButton` opening `Drawer`, without duplicating primary places) across `rail`, `tabs`, `drawer` and narrow frames.
+// - On narrow frames (`useAppShell().sidebar === 'drawer'`), all seven ambients converge to the same mobile layout
+//   (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` for up to five places, or `Drawer` for six
+//   or more, with `status` and `footer` strips omitted.
+import * as React from "react"
+import { ambientFrame, type AmbientId, type FrameDef, type FrameGround, type FrameMeasure, type FrameNav } from "../ambients"
+import { Icon, isIconName, type IconName } from "../icons"
+import { Button } from "../primitives/button"
+import { Count } from "../primitives/count"
+import { useWords } from "../words"
+import { AppShell, useAppShell, type AppShellSteps } from "./app-shell"
+import { BottomTab, BottomTabs } from "./bottom-tabs"
+import { Drawer } from "./drawer"
+import { DrawerButton } from "./drawer-button"
+import { NavItem } from "./nav-list"
+import { PageHead, type PageHeadProps } from "./page-head"
+import { Rail } from "./rail"
+import { Sidebar, SidebarGroup } from "./sidebar"
+import { SidebarRow } from "./sidebar-row"
+import { TitleBar, type TitleBarDragProps } from "./title-bar"
+import { Toolbar, ToolbarBrand, ToolbarSeparator, ToolbarSpacer, ToolbarTab, ToolbarTabs } from "./toolbar"
+
+/** App identity passed to `AmbientShell`: a plain name or `{ name, mark, page }` for `ToolbarBrand`. */
+export type AmbientBrand =
+  | string
+  | {
+      readonly name: string
+      readonly mark?: React.ReactNode | false | undefined
+      readonly page?: string | readonly string[] | undefined
+    }
+
+/** One primary destination of an app rendered across every frame form (R6: icon required; R5: actionable counts only). */
+export type AmbientPlace = {
+  /** Stable identifier matched against `place` and passed to `onPlaceChange`. */
+  readonly id: string
+  /** Visible label of the destination. */
+  readonly label: string
+  /** Semantic `IconName` or 16px glyph drawn beside the label (R6). */
+  readonly icon: IconName | React.ReactNode
+  /** Optional actionable queue count shown on sidebar and drawer rows (R5: unread, inbox, due — never static totals). */
+  readonly count?: number | undefined
+  /** Accessible unit announced after `count` (e.g. `"items"`, `"unread"`). */
+  readonly countLabel?: string | undefined
+  /** Optional quiet subtitle shown under the title in narrow `PageHead`. */
+  readonly description?: React.ReactNode | undefined
+  /** Overrides the active frame's `measure` for this destination (e.g. `'full'` for a board or split pane). */
+  readonly measure?: FrameMeasure | undefined
+  /** Overrides the active frame's `ground` for this destination (e.g. `'paper'` for a list/form on a `'quiet'` frame — R4). */
+  readonly ground?: FrameGround | undefined
+  /** Disables the destination without removing it (R14). */
+  readonly disabled?: boolean | undefined
+}
+
+type AmbientShellBaseProps = {
+  /** App identity shown in `ToolbarBrand` (wide frames) and fallback `Drawer` header. */
+  brand: AmbientBrand
+  /** Ordered primary destinations rendered identically in every frame (R6, R14). */
+  places: readonly AmbientPlace[]
+  /** Id of the current destination. */
+  place: string
+  /** Called when the user selects another destination. */
+  onPlaceChange: (id: string) => void
+  /** Called when the user taps the already-active tab in `ToolbarTabs` or `BottomTabs`. */
+  onPlaceReselect?: ((id: string) => void) | undefined
+  /** Accessible name of the primary navigation landmark. Absent: toolkit's `words.shell.views`. */
+  navLabel?: string | undefined
+  /** Toolbar actions placed at the end of the title bar (or `topActions` in `top="unified"`) on wide frames. */
+  tools?: React.ReactNode | undefined
+  /** Status strip rendered in `AppShell`'s `status` region (under the title bar) when `frame.statusBar` is true on wide frames. */
+  status?: React.ReactNode | undefined
+  /** Optional footer strip forwarded to `AppShell`'s `footer` on wide frames (e.g. `KeyHints`). */
+  footer?: React.ReactNode | undefined
+  /** Optional `Inspector` panel docked on wide frames and promoted to a full page on narrow frames. */
+  inspector?: React.ReactNode | undefined
+  /** Where the docked inspector stands on wide frames: `'end'` (default) or `'sidebar'`. */
+  inspectorAt?: "end" | "sidebar" | undefined
+  /** Optional foot action bar forwarded to `AppShell actions`. */
+  actions?: React.ReactNode | undefined
+  /** Optional `DocumentTabs` (in `top="unified"`) or view tabs strip under the title bar. */
+  tabs?: React.ReactNode | undefined
+  /**
+   * Optional header placed above primary places in `Sidebar` when docked and in `Drawer` across `rail`, `tabs`,
+   * `drawer` and narrow frames (e.g. an account or workspace switcher).
+   */
+  sidebarHeader?: React.ReactNode | undefined
+  /**
+   * Optional secondary sidebar groups (e.g. projects, folders, labels). Shown inside `Sidebar` when docked and
+   * reachable via the same `DrawerButton` → `Drawer` gesture in `rail`, `tabs`, `drawer` and narrow frames without
+   * duplicating primary `places`.
+   */
+  sidebarExtra?: React.ReactNode | undefined
+  /** Accessible label for the `DrawerButton` / `Drawer` when opening `sidebarHeader` or `sidebarExtra` alone. Absent: `words.sidebar.open`. */
+  sidebarExtraLabel?: string | undefined
+  /** Optional footer for `Sidebar`, `Rail` or `Drawer` (e.g. `SidebarAccount`). */
+  sidebarFooter?: React.ReactNode | undefined
+  /** Controlled open state of the navigation or secondary-groups `Drawer`. Omit for uncontrolled state. */
+  drawerOpen?: boolean | undefined
+  /** Called when the `Drawer` opens or closes. */
+  onDrawerOpenChange?: ((open: boolean) => void) | undefined
+  /** Optional overrides and additions for the narrow-frame `PageHead` (`title`, `description`, `start`, `end`, `search`, `searching`, `children`, `level`, `titleRef`). */
+  pageHead?: Partial<PageHeadProps> | undefined
+  /** Optional dialogs, sheets or command palettes mounted inside `AppShell` so desktop overlays open below the title bar. */
+  overlays?: React.ReactNode | undefined
+  /** Native desktop window mode forwarded to `AppShell desktop`. */
+  desktop?: boolean | undefined
+  /** Window drag attributes forwarded to `TitleBar` or the unified top row. */
+  dragProps?: TitleBarDragProps | undefined
+  /** Window buttons (`WindowControls`) forwarded to `TitleBar` or the unified top row. */
+  windowControls?: React.ReactNode | undefined
+  /** Custom responsive width thresholds forwarded to `AppShell steps`. */
+  steps?: Partial<AppShellSteps> | undefined
+  /** Accessible name of the main content region. Absent: the active place's label or brand name. */
+  contentLabel?: string | undefined
+  /** Enables gesture motion on `Sidebar`, `Rail`, `Drawer` and `DrawerButton`. */
+  animated?: boolean | undefined
+  className?: string | undefined
+  /** Application content; constrained to the active `measure` when `'page'` or `'prose'`. */
+  children?: React.ReactNode | undefined
+}
+
+/** Either `ambient` (with optional partial `frame` overrides) or a complete `frame` is required: no hidden default. */
+export type AmbientShellProps = AmbientShellBaseProps &
+  (
+    | {
+        /** Curated ambient id whose recommended `FrameDef` drives the shell. */
+        ambient: AmbientId
+        /** Optional partial overrides applied on top of `ambientFrame(ambient)`. */
+        frame?: Partial<FrameDef> | undefined
+      }
+    | {
+        ambient?: undefined
+        /** Direct `FrameDef` driving the shell when not bound to an ambient id. */
+        frame: FrameDef
+      }
+  )
+
+// Matches `Column`'s own widths (`src/primitives/layout.tsx`) so `AmbientShell` introduces no new widths.
+const MEASURE: Readonly<Record<Exclude<FrameMeasure, "full">, string>> = {
+  page: "mx-auto h-full w-full max-w-3xl",
+  prose: "mx-auto h-full w-full max-w-prose",
+}
+
+const MAX_BAR_PLACES = 5
+
+function renderPlaceIcon(icon: IconName | React.ReactNode): React.ReactNode {
+  return typeof icon === "string" && isIconName(icon) ? <Icon name={icon} /> : icon
+}
+
+/** Reads `AppShell`'s measured sidebar form synchronously before paint without adding DOM nodes. */
+function ShellSidebarSync({ onChange }: { onChange: (mode: "full" | "rail" | "drawer") => void }) {
+  const mode = useAppShell().sidebar
+  React.useLayoutEffect(() => {
+    onChange(mode)
+  }, [mode, onChange])
+  return null
+}
+
+/** Ambient-driven application shell composing `AppShell` and Sigrid's navigation parts from a `FrameDef`. */
+function AmbientShell({
+  ambient,
+  frame,
+  brand,
+  places,
+  place,
+  onPlaceChange,
+  onPlaceReselect,
+  navLabel,
+  tools,
+  status,
+  footer,
+  inspector,
+  inspectorAt,
+  actions,
+  tabs,
+  sidebarHeader,
+  sidebarExtra,
+  sidebarExtraLabel,
+  sidebarFooter,
+  drawerOpen: drawerOpenProp,
+  onDrawerOpenChange,
+  pageHead,
+  overlays,
+  desktop,
+  dragProps,
+  windowControls,
+  steps,
+  contentLabel,
+  animated,
+  className,
+  children,
+}: AmbientShellProps) {
+  const words = useWords()
+  const [sidebarMode, setSidebarMode] = React.useState<"full" | "rail" | "drawer">("full")
+  const [collapsed, setCollapsed] = React.useState(false)
+  const [internalDrawerOpen, setInternalDrawerOpen] = React.useState(false)
+
+  const narrow = sidebarMode === "drawer"
+  const sidebarIsRail = collapsed || sidebarMode === "rail"
+  const isDrawerOpen = drawerOpenProp ?? internalDrawerOpen
+  const setDrawerOpen = React.useCallback(
+    (next: boolean) => {
+      if (drawerOpenProp === undefined) setInternalDrawerOpen(next)
+      onDrawerOpenChange?.(next)
+    },
+    [drawerOpenProp, onDrawerOpenChange],
+  )
+
+  const resolved: FrameDef = ambient !== undefined ? { ...ambientFrame(ambient), ...frame } : frame
+  // More than five places never fit as horizontal bar tabs: fall back to a full sidebar on wide frames too.
+  const effectiveNav: FrameNav = resolved.nav === "tabs" && places.length > MAX_BAR_PLACES ? "sidebar" : resolved.nav
+
+  const brandName = typeof brand === "string" ? brand : brand.name
+  const brandMark = typeof brand === "string" ? undefined : brand.mark
+  const brandPageProp = typeof brand === "string" ? undefined : brand.page
+
+  const activePlace = places.find((item) => item.id === place)
+  const effectiveGround: FrameGround = activePlace?.ground ?? resolved.ground
+  const effectiveMeasure: FrameMeasure = activePlace?.measure ?? resolved.measure
+
+  const navAriaLabel = navLabel ?? words.shell.views
+  const extraAriaLabel = sidebarExtraLabel ?? words.sidebar.open
+  const hasHeader = sidebarHeader !== undefined && sidebarHeader !== null && sidebarHeader !== false
+  const hasExtra = sidebarExtra !== undefined && sidebarExtra !== null && sidebarExtra !== false
+  const hasSecondary = hasHeader || hasExtra
+  const resolvedContentLabel = contentLabel ?? activePlace?.label ?? brandName
+
+  const useUnifiedTop = !narrow && resolved.shell === "sheet" && resolved.top === "unified" && effectiveNav === "sidebar"
+  const narrowUsesBottomTabs = narrow && places.length <= MAX_BAR_PLACES
+  const narrowUsesPlacesDrawer = narrow && places.length > MAX_BAR_PLACES
+
+  // Drawer holds primary places in `focus` (`nav: 'drawer'`) and narrow >5 places; when primary places already live in
+  // `Rail`, `ToolbarTabs`, or narrow `BottomTabs`, the same drawer gesture exposes `sidebarHeader`/`sidebarExtra` without duplicating them.
+  const wideNeedsExtraDrawer = !narrow && hasSecondary && (effectiveNav === "rail" || effectiveNav === "tabs")
+  const narrowNeedsExtraDrawer = narrowUsesBottomTabs && hasSecondary
+  const drawerIncludesPlaces = (!narrow && effectiveNav === "drawer") || narrowUsesPlacesDrawer
+  const hasDrawer = drawerIncludesPlaces || wideNeedsExtraDrawer || narrowNeedsExtraDrawer
+
+  React.useEffect(() => {
+    if (!hasDrawer && isDrawerOpen) setDrawerOpen(false)
+  }, [hasDrawer, isDrawerOpen, setDrawerOpen])
+
+  const placeNavItems = places.map((item) => (
+    <NavItem
+      key={item.id}
+      current={place === item.id}
+      icon={renderPlaceIcon(item.icon)}
+      disabled={item.disabled}
+      end={item.count !== undefined ? <Count value={item.count} label={item.countLabel} reserve /> : undefined}
+      onClick={() => {
+        if (isDrawerOpen) setDrawerOpen(false)
+        onPlaceChange(item.id)
+      }}
+    >
+      {item.label}
+    </NavItem>
+  ))
+
+  const brandPage = brandPageProp ?? (effectiveNav === "tabs" ? undefined : activePlace?.label)
+  const wideDrawerTrigger =
+    !narrow && (effectiveNav === "drawer" || wideNeedsExtraDrawer) ? (
+      <DrawerButton
+        always
+        label={drawerIncludesPlaces ? words.sidebar.open : extraAriaLabel}
+        onOpen={() => setDrawerOpen(true)}
+        animated={animated}
+      />
+    ) : null
+
+  const wideTitleBar = useUnifiedTop ? undefined : (
+    <TitleBar dragProps={dragProps} windowControls={windowControls}>
+      <Toolbar aria-label={brandName}>
+        {wideDrawerTrigger}
+        <ToolbarBrand name={brandName} mark={brandMark} page={brandPage} />
+        {effectiveNav === "tabs" ? (
+          <>
+            <ToolbarSeparator />
+            <ToolbarTabs aria-label={navAriaLabel} value={place} onValueChange={onPlaceChange} onReselect={onPlaceReselect}>
+              {places.map((item) => (
+                <ToolbarTab key={item.id} value={item.id} icon={renderPlaceIcon(item.icon)} disabled={item.disabled}>
+                  {item.label}
+                </ToolbarTab>
+              ))}
+            </ToolbarTabs>
+          </>
+        ) : null}
+        <ToolbarSpacer />
+        {tools}
+      </Toolbar>
+    </TitleBar>
+  )
+
+  const narrowDrawerTrigger =
+    narrowUsesPlacesDrawer || narrowNeedsExtraDrawer ? (
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={narrowUsesPlacesDrawer ? words.sidebar.open : extraAriaLabel}
+        onClick={() => setDrawerOpen(true)}
+      >
+        <Icon name="sidebarOpen" />
+      </Button>
+    ) : undefined
+
+  const narrowTitleBar = (
+    <PageHead
+      level={pageHead?.level ?? 1}
+      title={pageHead?.title ?? activePlace?.label ?? brandName}
+      titleRef={pageHead?.titleRef}
+      description={pageHead?.description !== undefined ? pageHead.description : activePlace?.description}
+      start={pageHead?.start !== undefined ? pageHead.start : narrowDrawerTrigger}
+      end={pageHead?.end}
+      search={pageHead?.search}
+      searching={pageHead?.searching}
+    >
+      {pageHead?.children}
+    </PageHead>
+  )
+
+  const lineBorder = resolved.shell === "line" ? "border-e border-line" : undefined
+  const wideSidebar =
+    narrow
+      ? undefined
+      : effectiveNav === "sidebar"
+        ? (
+          <Sidebar
+            aria-label={navAriaLabel}
+            collapsed={useUnifiedTop ? undefined : collapsed}
+            onCollapsedChange={useUnifiedTop ? undefined : setCollapsed}
+            animated={animated}
+            header={useUnifiedTop ? undefined : sidebarHeader}
+            footer={sidebarFooter}
+            className={lineBorder}
+          >
+            {useUnifiedTop && hasHeader && !sidebarIsRail ? (
+              <div data-slot="ambient-shell-sidebar-header" className="shrink-0">
+                {sidebarHeader}
+              </div>
+            ) : null}
+            <SidebarGroup>{placeNavItems}</SidebarGroup>
+            {sidebarExtra}
+          </Sidebar>
+        )
+        : effectiveNav === "rail"
+          ? (
+            <Rail aria-label={navAriaLabel} animated={animated} footer={sidebarFooter} className={lineBorder}>
+              {placeNavItems}
+            </Rail>
+          )
+          : undefined
+
+  const narrowBottomBar = narrowUsesBottomTabs ? (
+    <BottomTabs aria-label={navAriaLabel} value={place} onValueChange={onPlaceChange} onReselect={onPlaceReselect}>
+      {places.map((item) => (
+        <BottomTab key={item.id} value={item.id} icon={renderPlaceIcon(item.icon)} disabled={item.disabled}>
+          {item.label}
+        </BottomTab>
+      ))}
+    </BottomTabs>
+  ) : undefined
+
+  const drawer = hasDrawer ? (
+    <Drawer
+      aria-label={drawerIncludesPlaces ? navAriaLabel : extraAriaLabel}
+      open={isDrawerOpen}
+      onOpenChange={setDrawerOpen}
+      animated={animated}
+      header={sidebarHeader ?? <SidebarRow>{drawerIncludesPlaces ? brandName : (sidebarExtraLabel ?? brandName)}</SidebarRow>}
+      footer={drawerIncludesPlaces || effectiveNav === "tabs" || narrow ? sidebarFooter : undefined}
+    >
+      {drawerIncludesPlaces ? <SidebarGroup>{placeNavItems}</SidebarGroup> : null}
+      {sidebarExtra}
+    </Drawer>
+  ) : null
+
+  const content =
+    effectiveMeasure === "full" ? (
+      children
+    ) : (
+      <div data-slot="ambient-shell-measure" data-measure={effectiveMeasure} className={MEASURE[effectiveMeasure]}>
+        {children}
+      </div>
+    )
+
+  return (
+    <AppShell
+      frame={resolved.shell}
+      top={useUnifiedTop ? "unified" : "bar"}
+      ground={effectiveGround}
+      desktop={desktop}
+      contentLabel={resolvedContentLabel}
+      steps={steps}
+      inspector={inspector}
+      inspectorAt={inspectorAt}
+      actions={actions}
+      titleBar={narrow ? narrowTitleBar : wideTitleBar}
+      sidebar={wideSidebar}
+      sidebarHead={useUnifiedTop ? <ToolbarBrand name={brandName} mark={brandMark} /> : undefined}
+      sidebarCollapsed={useUnifiedTop ? collapsed : undefined}
+      onSidebarCollapsedChange={useUnifiedTop ? setCollapsed : undefined}
+      dragProps={useUnifiedTop ? dragProps : undefined}
+      windowControls={useUnifiedTop ? windowControls : undefined}
+      topActions={useUnifiedTop && tools ? <Toolbar aria-label={brandName}>{tools}</Toolbar> : undefined}
+      tabs={narrow ? undefined : tabs}
+      status={!narrow && resolved.statusBar ? status : undefined}
+      footer={narrow ? undefined : footer}
+      bottomBar={narrowBottomBar}
+      className={className}
+    >
+      <ShellSidebarSync onChange={setSidebarMode} />
+      {content}
+      {drawer}
+      {overlays}
+    </AppShell>
+  )
+}
+
+export { AmbientShell }

@@ -1,0 +1,3 @@
+- insert:
+    - id: sigrid-skills
+      name: "@acaprino/sigrid-plugin/deepseek"

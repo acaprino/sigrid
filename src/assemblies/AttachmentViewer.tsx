@@ -165,7 +165,7 @@ export function AttachmentViewer({ open, onOpenChange, title, status, pages = []
 
   return (
     <Sheet open={open} onOpenChange={(next) => onOpenChange(next)}>
-      <SheetContent side="right" cover showCloseButton animated={animated} className="gap-0 overflow-hidden p-0 sm:max-w-3xl lg:max-w-4xl">
+      <SheetContent side="right" cover showCloseButton animated={animated} className="gap-0 overflow-hidden p-0 @[40rem]/sheet:max-w-3xl @[64rem]/sheet:max-w-4xl">
         {content}
       </SheetContent>
     </Sheet>

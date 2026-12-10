@@ -1096,7 +1096,7 @@ export function AgendaView<T extends ScheduleEvent>({
               data-date={day.date}
               data-today={isToday || undefined}
               aria-label={fmt.fullDay.format(local)}
-              className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:gap-6"
+              className="flex flex-col gap-2 py-3 @[40rem]/schedule:flex-row @[40rem]/schedule:items-start @[40rem]/schedule:gap-6"
             >
               <button
                 type="button"
@@ -1271,7 +1271,7 @@ export function UnscheduledTray<T extends ScheduleEvent>({
       </div>
       <ul className={cn('flex min-h-0 flex-wrap gap-1 overflow-y-auto overscroll-contain pb-2', inset)}>
         {events.map((event) => (
-          <li key={event.id} className="w-full min-w-0 sm:w-64">
+          <li key={event.id} className="w-full min-w-0 @[40rem]/schedule:w-64">
             <ScheduleEventItem
               title={event.title}
               color={event.color}

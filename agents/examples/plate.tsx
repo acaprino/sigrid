@@ -6,18 +6,20 @@
 // chosen day: its picture, its name, what is in it. A press on a card opens the meal, which on a phone is a page.
 // On a phone each screen begins with its own name, large (`PageHead`); in a window the app keeps its title bar.
 import { useState, type ReactNode } from 'react'
-import { Badge, Button, Card, Cluster, Column, Grid, Heading, Icon, Picture, Progress, ProgressRing, ProgressSegments, Section, Spacer, Split, Text, type IconName } from '@acaprino/sigrid/primitives'
+import { ambientFrame, type AmbientId, type FrameDef } from '@acaprino/sigrid'
+import { Badge, Button, Card, Cluster, Column, Grid, Heading, Icon, Picture, Progress, ProgressRing, ProgressSegments, Section, Spacer, Split, Text } from '@acaprino/sigrid/primitives'
 import { DayStrip, DescriptionList, ItemList, ItemRow, Metric, Sparkline, Toasts, type ToastItem } from '@acaprino/sigrid/components'
-import { AppShell, BottomTab, BottomTabs, Inspector, NavItem, PageHead, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarSpacer, useAppShell } from '@acaprino/sigrid/layout'
+import { AmbientShell, Inspector, StatusBar, StatusCell, ToolbarButton, useAppShell, type AmbientPlace } from '@acaprino/sigrid/layout'
 import { WidgetGrid, type WidgetGridItem, type WidgetSize } from '@acaprino/sigrid/widget-grid'
 
 const APP_NAME = 'Plate'
+const DEFAULT_FRAME: FrameDef = { ...ambientFrame('corporate'), shell: 'line', measure: 'page' }
 const VIEWS = [
-  { id: 'today', label: 'Today', icon: 'home' },
-  { id: 'plan', label: 'Plan', icon: 'date' },
-  { id: 'diary', label: 'Diary', icon: 'journal' },
-  { id: 'stats', label: 'Stats', icon: 'stats' },
-] as const satisfies readonly { id: string; label: string; icon: IconName }[]
+  { id: 'today', label: 'Today', icon: 'home', description: 'Monday 2 November', ground: 'quiet', measure: 'page' },
+  { id: 'plan', label: 'Plan', icon: 'date', description: '2 – 8 November', ground: 'quiet', measure: 'page' },
+  { id: 'diary', label: 'Diary', icon: 'journal', description: 'Monday 2 November', ground: 'paper' },
+  { id: 'stats', label: 'Stats', icon: 'stats', description: 'Monday 2 November', ground: 'paper' },
+] as const satisfies readonly AmbientPlace[]
 type ViewId = typeof VIEWS[number]['id']
 
 const TARGET = 2200
@@ -74,7 +76,7 @@ const INITIAL_WIDGETS: readonly WidgetGridItem[] = [
 
 const number = new Intl.NumberFormat('en')
 
-export function App() {
+export function App({ ambient }: { ambient?: AmbientId | null } = {}) {
   const [view, setView] = useState<ViewId>('today')
   const [eaten, setEaten] = useState<readonly string[]>(['breakfast'])
   const [glasses, setGlasses] = useState(5)
@@ -299,7 +301,7 @@ export function App() {
   }
 
   const today = (
-    <Column gap="xl" pad="lg" width="page">
+    <Column gap="xl" pad="lg">
       {/* The protagonist: one figure, the largest thing on the screen, with nothing beside it. */}
       <Column align="center" gap="sm">
         <ProgressRing size="lg" aria-label="Energy eaten today" value={sum('kcal')} max={TARGET} valueText={`${number.format(left)} kcal left of ${number.format(TARGET)}`} caption="kcal left">
@@ -347,19 +349,17 @@ export function App() {
     />
   )
   const plan = (
-    <Column gap="lg" pad="lg" width="page">
+    <Column gap="lg" pad="lg">
       {/* In a window the week's name and its days open the page; on a phone they are in the screen's head. */}
-      <ByWidth
-        wide={
-          <Column gap="md">
-            <Column gap="xs">
-              <Heading size="page">Weekly plan</Heading>
-              <Text variant="muted">2 – 8 November</Text>
-            </Column>
-            {days}
+      <WideOnly>
+        <Column gap="md">
+          <Column gap="xs">
+            <Heading size="page">Weekly plan</Heading>
+            <Text variant="muted">2 – 8 November</Text>
           </Column>
-        }
-      />
+          {days}
+        </Column>
+      </WideOnly>
       <Column gap="xs">
         <Heading size="card" level={2}>{chosen.name}</Heading>
         <Text variant="note">{mealsOf(chosen).length} meals · {number.format(energyOf(chosen))} kcal in all</Text>
@@ -383,7 +383,7 @@ export function App() {
   )
 
   const diary = (
-    <Column gap="xl" pad="lg" width="page">
+    <Column gap="xl" pad="lg">
       <Metric size="lg" variant="plain" label="Eaten today" value={`${number.format(sum('kcal'))} kcal`} caption={`of ${number.format(TARGET)}`} />
       <ItemList flush aria-label="What was eaten today">
         {logged.map((meal) => <ItemRow key={meal.id} plain title={meal.name} description={meal.dish} meta={`${meal.kcal} kcal`} />)}
@@ -392,7 +392,7 @@ export function App() {
   )
 
   const stats = (
-    <Column gap="xl" pad="lg" width="page">
+    <Column gap="xl" pad="lg">
       <Metric size="lg" variant="plain" label="Average this week" value={`${number.format(WEEKLY_AVERAGE)} kcal`} delta={{ value: '-3%', direction: 'down', tone: 'neutral' }} caption="against last week" sparkline={WEEKLY_KCAL} />
       <Grid min="sm">
         <Metric label="Protein" value="141 g" caption="a day" variant="quiet" />
@@ -405,12 +405,30 @@ export function App() {
   const logNext = <Button disabled={!next} onClick={() => next && log(next)}><Icon name="plus" /> Log meal</Button>
   const shop = () => setNotices((list) => [...list, { id: `shop-${Date.now()}`, text: 'Shopping list made for the week' }])
   const viewLabel = VIEWS.find((item) => item.id === view)?.label ?? APP_NAME
+  const shellFrame = ambient ? { ambient } : { frame: DEFAULT_FRAME }
+
   return (
     <>
-      <AppShell
+      <AmbientShell
+        {...shellFrame}
+        brand={APP_NAME}
+        places={VIEWS}
+        place={view}
+        onPlaceChange={(id) => setView(id as ViewId)}
+        navLabel="Views"
         contentLabel={viewLabel}
-        // Raised bento widgets and meal cards sit on the quiet ground; plain lists and figures on paper.
-        ground={view === 'today' || view === 'plan' ? 'quiet' : 'paper'}
+        tools={
+          <ToolbarButton label="Log the next meal" variant={detail && view === 'plan' ? 'outline' : 'default'} icon={<Icon name="plus" />} disabled={!next} onClick={() => next && log(next)}>
+            Log meal
+          </ToolbarButton>
+        }
+        status={
+          <StatusBar>
+            <StatusCell mono>{number.format(sum('kcal'))} / {number.format(TARGET)} kcal</StatusCell>
+            <StatusCell mono>{glasses} / {WATER_TARGET} glasses</StatusCell>
+            <StatusCell end>{logged.length} of {MEALS.length} logged</StatusCell>
+          </StatusBar>
+        }
         inspector={
           <Inspector
             title={opened.name}
@@ -432,75 +450,29 @@ export function App() {
             </Column>
           </Inspector>
         }
-        titleBar={
-          <ByWidth
-            wide={
-              <TitleBar>
-                <Toolbar aria-label={APP_NAME}>
-                  <ToolbarBrand name={APP_NAME} page={viewLabel} />
-                  <ToolbarSpacer />
-                  <ToolbarButton label="Log the next meal" variant={detail && view === 'plan' ? 'outline' : 'default'} icon={<Icon name="plus" />} disabled={!next} onClick={() => next && log(next)}>
-                    Log meal
-                  </ToolbarButton>
-                </Toolbar>
-              </TitleBar>
-            }
-            // On a phone the screen begins with its name. The plan's head holds what belongs to the whole week: its
-            // two actions and its days.
-            narrow={
-              view === 'plan' ? (
-                <PageHead
-                  title="Weekly plan"
-                  description="2 – 8 November"
-                  end={
-                    <Cluster gap="sm">
-                      <Button variant="outline" size="icon" aria-label="Shopping list" onClick={shop}><Icon name="cart" /></Button>
-                      {logNext}
-                    </Cluster>
-                  }
-                >
-                  {days}
-                </PageHead>
-              ) : (
-                <PageHead title={viewLabel} description="Monday 2 November" end={logNext} />
-              )
-            }
-          />
-        }
-        sidebar={
-          <ByWidth
-            wide={
-              <Sidebar aria-label="Views">
-                <SidebarGroup>
-                  {VIEWS.map((item) => (
-                    <NavItem key={item.id} current={view === item.id} onClick={() => setView(item.id)} icon={<Icon name={item.icon} />}>
-                      {item.label}
-                    </NavItem>
-                  ))}
-                </SidebarGroup>
-              </Sidebar>
-            }
-          />
-        }
-        bottomBar={
-          <ByWidth
-            narrow={
-              <BottomTabs aria-label="Views" value={view} onValueChange={(id) => setView(id as ViewId)}>
-                {VIEWS.map((item) => <BottomTab key={item.id} value={item.id} icon={<Icon name={item.icon} />}>{item.label}</BottomTab>)}
-              </BottomTabs>
-            }
-          />
+        pageHead={
+          view === 'plan'
+            ? {
+                title: 'Weekly plan',
+                description: '2 – 8 November',
+                end: (
+                  <Cluster gap="sm">
+                    <Button variant="outline" size="icon" aria-label="Shopping list" onClick={shop}><Icon name="cart" /></Button>
+                    {logNext}
+                  </Cluster>
+                ),
+                children: days,
+              }
+            : { end: logNext }
         }
       >
         {view === 'today' ? today : view === 'plan' ? plan : view === 'diary' ? diary : stats}
-      </AppShell>
+      </AmbientShell>
       <Toasts items={notices} onDismiss={(id) => setNotices((list) => list.filter((item) => item.id !== id))} />
     </>
   )
 }
 
-// One thing in a window, another on a phone: the views in the sidebar or as tabs at the foot, the title bar or the
-// screen's own head. The frame tells which (`useAppShell`), so the app follows its own width and not the window's.
-function ByWidth({ wide = null, narrow = null }: { wide?: ReactNode; narrow?: ReactNode }) {
-  return useAppShell().sidebar === 'drawer' ? narrow : wide
+function WideOnly({ children }: { children: ReactNode }) {
+  return useAppShell().sidebar === 'drawer' ? null : <>{children}</>
 }

@@ -3,15 +3,16 @@
 import * as React from 'react'
 import { RichTextField } from '../src/rich-text'
 import { VirtualList } from '../src/virtual'
-import { colorTheme, useInteraction, type InteractionUndo, type ThemeDef } from '../src/index'
-import { Avatar, Badge, Button, Cluster, Column, Count, Dot, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, Heading, Icon, Input, Kbd, ScrollArea, Select, Separator, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Spacer, Split, Text, ToggleGroup, ToggleGroupItem, type IconName } from '../src/primitives'
-import { ChipsInput, Disclosure, Empty, FormField, ItemGroup, ItemList, ItemRow, Prose, type ToastItem } from '../src/components'
-import { AppShell, ContentSplit, DrawerButton, NavItem, Panel, Sidebar, SidebarGroup, ToolbarBrand, ToolbarButton, ToolbarSearch, ToolbarSpacer } from '../src/layout'
+import { ambientFrame, colorTheme, useInteraction, type InteractionUndo, type ThemeDef } from '../src/index'
+import { Avatar, Badge, Button, Cluster, Column, Dot, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, Heading, Icon, Input, Kbd, ScrollArea, Select, Separator, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Spacer, Split, Text, ToggleGroup, ToggleGroupItem, type IconName } from '../src/primitives'
+import { ChipsInput, Disclosure, Empty, FormField, ItemGroup, ItemList, ItemRow, Prose, SearchField, type ToastItem } from '../src/components'
+import { AmbientShell, ContentSplit, NavItem, Panel, SidebarGroup, StatusBar, StatusCell, ToolbarButton, ToolbarSearch, WindowControls, type AmbientPlace } from '../src/layout'
 import { AttachmentMarks, CommandsProvider, KeyHints, UNDO_COMMAND, useCommand, useInteractionUndo } from '../src/assemblies'
-import { AppBar, Host, appKeys, type AppProps } from './hosts'
+import { Host, appKeys, type AppProps } from './hosts'
 
 const APP_SLUG = 'mailroom'
 const APP_NAME = 'Mailroom'
+const DEFAULT_FRAME = ambientFrame('corporate')
 
 /** Mailroom's own theme: its indigo, and the dark column for the sidebar in both schemes. */
 // design-check-ignore-next-line color-value: Mailroom's app accent enters through the theme engine.
@@ -336,55 +337,63 @@ function MailroomApp({ device, host, animated, density, look }: AppProps) {
   })
   useCommand({ id: 'mail.back', label: `Back to ${folderLabel}`, keys: 'Escape', when: reading && !draft && !attachmentOpen, run: goBack })
 
-  const sidebar = (
-    <Sidebar
-      aria-label="Accounts and folders" open={menu} onOpenChange={setMenu} animated={animated}
-      header={<Select
-        aria-label="Account" size="sm" value={account} animated={animated}
-        onValueChange={(next) => {
-          setAccount(next === 'work' || next === 'personal' ? next : 'all')
-          setOpenId(null)
-        }}
-        options={[{ value: 'all', label: 'All accounts' }, ...ACCOUNTS.map((item) => ({ value: item.id, label: item.name }))]}
-      />}
-    >
-      <SidebarGroup label="Folders" icon={<Icon name="inbox" />}>
-        {FOLDERS.map((item) => (
-          <NavItem
-            key={item.id} current={!label && folder === item.id} onClick={() => go(item.id)} icon={<Icon name={item.icon} />}
-            end={item.id === 'inbox' ? <Count value={unread} label="unread" /> : item.id === 'drafts' && draftCount > 0 ? <Count value={draftCount} label="drafts" /> : undefined}
-          >
-            {item.label}
-          </NavItem>
-        ))}
-      </SidebarGroup>
-      <SidebarGroup label="Labels" icon={<Icon name="labels" />} collapsible>
-        {(Object.keys(LABELS) as Label[]).map((name) => (
-          <NavItem key={name} current={label === name} icon={<Dot color={LABELS[name]} />} onClick={() => go('inbox', name)}>
-            {name}
-          </NavItem>
-        ))}
-      </SidebarGroup>
-    </Sidebar>
+  // Every folder holds Mailroom's split list-and-reader (`ContentSplit`), so each place keeps `measure: 'full'` and
+  // `ground: 'paper'` even when an ambient defaults to a narrow card feed or prose column. Six folders also exercise
+  // `AmbientShell`'s >5-place fallback (`tabs` → `sidebar` on wide frames, `Drawer` instead of `BottomTabs` on narrow).
+  const places: readonly AmbientPlace[] = FOLDERS.map((item) => ({
+    id: item.id,
+    label: item.label,
+    icon: item.icon,
+    count: item.id === 'inbox' ? unread : item.id === 'drafts' && draftCount > 0 ? draftCount : undefined,
+    countLabel: item.id === 'inbox' ? 'unread' : item.id === 'drafts' ? 'drafts' : undefined,
+    measure: 'full',
+    ground: 'paper',
+  }))
+
+  const sidebarHeader = (
+    <Select
+      aria-label="Account"
+      size="sm"
+      value={account}
+      animated={animated}
+      onValueChange={(next) => {
+        setAccount(next === 'work' || next === 'personal' ? next : 'all')
+        setOpenId(null)
+        setMenu(false)
+      }}
+      options={[{ value: 'all', label: 'All accounts' }, ...ACCOUNTS.map((item) => ({ value: item.id, label: item.name }))]}
+    />
   )
 
-  const bar = reading ? (
-    <>
-      <ToolbarButton label={`Back to ${folderLabel}`} icon={<Icon name="back" />} keepWord onClick={goBack} animated={animated}>
-        {folderLabel}
-      </ToolbarButton>
-      <ToolbarSpacer />
-    </>
+  const sidebarExtra = (
+    <SidebarGroup label="Labels" icon={<Icon name="labels" />} collapsible>
+      {(Object.keys(LABELS) as Label[]).map((name) => (
+        <NavItem key={name} current={label === name} icon={<Dot color={LABELS[name]} />} onClick={() => go('inbox', name)}>
+          {name}
+        </NavItem>
+      ))}
+    </SidebarGroup>
+  )
+
+  const desktopTools = reading ? (
+    <ToolbarButton label={`Back to ${folderLabel}`} icon={<Icon name="back" />} keepWord onClick={goBack} animated={animated}>
+      {folderLabel}
+    </ToolbarButton>
   ) : (
     <>
-      <DrawerButton onOpen={() => setMenu(true)} animated={animated} />
-      <ToolbarBrand name={APP_NAME} />
-      <ToolbarSpacer />
       <ToolbarSearch label="Search mail" closed={one ? 'icon' : 'field'} value={text} onValueChange={(value) => { setText(value); setOpenId(null) }} open={searching} onOpenChange={setSearching} animated={animated} />
       <ToolbarButton ref={composeButton} label="New message" shortcut="N" variant={opened || draft ? 'outline' : 'default'} icon={<Icon name="plus" />} onClick={() => write('new')} disabled={draft !== null} animated={animated}>
         Compose
       </ToolbarButton>
     </>
+  )
+
+  const statusStrip = (
+    <StatusBar>
+      <StatusCell>{account === 'all' ? 'All accounts' : accountDetails(account).name}</StatusCell>
+      <StatusCell mono>{unread} unread{draftCount > 0 ? ` · ${draftCount} drafts` : ''}</StatusCell>
+      <StatusCell end tone="success">Synced</StatusCell>
+    </StatusBar>
   )
 
   const row = (message: Mail) => (
@@ -442,24 +451,23 @@ function MailroomApp({ device, host, animated, density, look }: AppProps) {
       <ItemList flush aria-label={folderLabel} animated={animated}>{shown.map(row)}</ItemList>
     </Column>
   )
-  const list = (
-    <Panel
-      title={folderLabel}
-      subtitle={listSubtitle}
-      tools={isInbox && !word ? (
-        <ToggleGroup
-          aria-label="Show"
-          fill
-          value={filter}
-          onValueChange={(next) => { if (next) setFilter(next) }}
-          animated={animated}
-        >
-          <ToggleGroupItem value="smart">Smart</ToggleGroupItem>
-          <ToggleGroupItem value="all">All</ToggleGroupItem>
-          <ToggleGroupItem value="unread">Unread</ToggleGroupItem>
-        </ToggleGroup>
-      ) : undefined}
+  const filterToggle = isInbox && !word ? (
+    <ToggleGroup
+      aria-label="Show"
+      fill
+      value={filter}
+      onValueChange={(next) => { if (next) setFilter(next) }}
+      animated={animated}
     >
+      <ToggleGroupItem value="smart">Smart</ToggleGroupItem>
+      <ToggleGroupItem value="all">All</ToggleGroupItem>
+      <ToggleGroupItem value="unread">Unread</ToggleGroupItem>
+    </ToggleGroup>
+  ) : undefined
+  const list = phone ? (
+    listBody
+  ) : (
+    <Panel title={folderLabel} subtitle={listSubtitle} tools={filterToggle}>
       {listBody}
     </Panel>
   )
@@ -593,30 +601,91 @@ function MailroomApp({ device, host, animated, density, look }: AppProps) {
     </Sheet>
   ) : null
 
+  const isNativeDesktop = !phone && host === 'native'
+  const shellFrame = look.ambient
+    ? { ambient: look.ambient, ...(label ? { frame: { measure: 'full' as const, ground: 'paper' as const } } : {}) }
+    : { frame: DEFAULT_FRAME }
+
   return (
     <Host app={APP_SLUG} device={device} host={host} animated={animated} theme={THEME} look={look} density={density} address={`${APP_SLUG}.example/${folder}`} notices={notices} onDismiss={dismiss} wide>
-      <AppShell
-        desktop={!phone && host === 'native'}
-        frame={one ? 'line' : 'sheet'}
-        contentLabel={reading && opened ? opened.subject : folderLabel}
-        titleBar={
-          <AppBar device={device} host={host} label={APP_NAME} overlays={<>{composer}{attachment}</>}>
-            {bar}
-          </AppBar>
-        }
-        sidebar={sidebar}
+      <AmbientShell
+        {...shellFrame}
+        desktop={isNativeDesktop}
+        dragProps={isNativeDesktop ? { 'data-tauri-drag-region': '' } : undefined}
+        windowControls={isNativeDesktop ? (
+          <div inert aria-hidden="true" className="hidden self-stretch @xl/showcase:flex">
+            <WindowControls onMinimize={() => {}} onMaximizeToggle={() => {}} onClose={() => {}} />
+          </div>
+        ) : undefined}
+        brand={{ name: APP_NAME, page: folderLabel }}
+        places={places}
+        place={label ? `label:${label}` : folder}
+        onPlaceChange={(next) => go(next as Folder)}
+        navLabel="Accounts and folders"
+        sidebarHeader={sidebarHeader}
+        sidebarExtra={sidebarExtra}
+        sidebarExtraLabel="Accounts and labels"
+        drawerOpen={menu}
+        onDrawerOpenChange={setMenu}
+        tools={desktopTools}
+        status={statusStrip}
         actions={actions}
-        footer={one ? undefined : <>
-          <Text>Demo mailbox</Text>
-          <Text>{unread} unread</Text>
-          <Spacer />
-          <KeyHints ids={[UNDO_COMMAND]} />
-        </>}
+        footer={
+          <>
+            <Text>Demo mailbox</Text>
+            <Text>{unread} unread</Text>
+            <Spacer />
+            <KeyHints ids={[UNDO_COMMAND]} />
+          </>
+        }
+        pageHead={
+          reading
+            ? {
+                level: 2,
+                title: folderLabel,
+                start: (
+                  <Button variant="ghost" size="icon-sm" aria-label={`Back to ${folderLabel}`} onClick={goBack}>
+                    <Icon name="back" />
+                  </Button>
+                ),
+              }
+            : {
+                level: 2,
+                title: folderLabel,
+                description: listSubtitle,
+                end: (
+                  <Cluster gap="xs">
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label="Search mail"
+                      aria-expanded={searching || Boolean(word)}
+                      aria-pressed={searching || Boolean(word)}
+                      onClick={() => {
+                        if (searching && !word) setSearching(false)
+                        else setSearching((open) => !open)
+                      }}
+                    >
+                      <Icon name="search" />
+                    </Button>
+                    <Button ref={composeButton} variant={draft ? 'outline' : 'default'} size="icon-sm" aria-label="New message" onClick={() => write('new')} disabled={draft !== null}>
+                      <Icon name="plus" />
+                    </Button>
+                  </Cluster>
+                ),
+                search: <SearchField aria-label="Search mail" placeholder="Search mail" value={text} onValueChange={(value) => { setText(value); setOpenId(null) }} />,
+                searching: searching || Boolean(word),
+                children: filterToggle,
+              }
+        }
+        overlays={<>{composer}{attachment}</>}
+        contentLabel={reading && opened ? opened.subject : folderLabel}
+        animated={animated}
       >
         <ContentSplit aside={list} asideLabel={draftsVisible ? 'Drafts' : 'Messages'} width="md" show={opened ? 'main' : 'aside'} onPanesChange={(panes) => setOne(panes === 1)}>
           {reader}
         </ContentSplit>
-      </AppShell>
+      </AmbientShell>
     </Host>
   )
 }

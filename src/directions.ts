@@ -6,7 +6,7 @@
 // page and writes `data-direction`, which `styles/theme.css` reads for the physics. `imago` is the toolkit as it is
 // without a direction (the suite's desktop apps); `clean` is flat and airy on white and near-black; `pazly` is soft
 // and round for a phone; `neotokyo` is a square HUD. The same components, props and contrast floors in all four.
-import { ambientById, ambientTheme, type AmbientIconPackId } from './ambients'
+import { ambientById, ambientTheme, type AmbientIconPackId, type FrameDef } from './ambients'
 import { colorTheme } from './color-theme'
 import { applyDensity, DEFAULT_DENSITY, densityById, densityWith, type DensityDef } from './density'
 import { applyMotionFeel, DEFAULT_MOTION_FEEL, type MotionFeel } from './internal/motion'
@@ -45,8 +45,8 @@ export interface DirectionDef {
   readonly soundPack: InteractionSoundPackId | null
   /** The curve and the pace of motion (`applyMotionFeel`, or `MotionProvider`'s `ease` and `pace`). */
   readonly motion: MotionFeel
-  /** The form of the frame, for `<AppShell frame={…}>`. */
-  readonly frame: 'line' | 'sheet'
+  /** The frame of the app (its form, where its places sit, its ground and measure), for `<AmbientShell frame={…}>`. */
+  readonly frame: FrameDef
 }
 
 /**
@@ -77,7 +77,7 @@ export const DIRECTIONS: readonly DirectionDef[] = [
     iconPack: 'dreamdiver',
     soundPack: null,
     motion: DEFAULT_MOTION_FEEL,
-    frame: 'sheet',
+    frame: { id: 'workspace', shell: 'sheet', top: 'bar', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full' },
   },
   {
     id: 'clean',
@@ -94,7 +94,7 @@ export const DIRECTIONS: readonly DirectionDef[] = [
     iconPack: 'lucide',
     soundPack: 'corporate',
     motion: { ease: 'ease-out', pace: 0.9 },
-    frame: 'line',
+    frame: { id: 'workspace', shell: 'line', top: 'bar', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full' },
   },
   {
     id: 'pazly',
@@ -111,7 +111,7 @@ export const DIRECTIONS: readonly DirectionDef[] = [
     iconPack: 'phosphor',
     soundPack: 'warm',
     motion: { ease: 'ease-in-out', pace: 1.15 },
-    frame: 'line',
+    frame: { id: 'feed', shell: 'line', top: 'bar', nav: 'tabs', statusBar: false, ground: 'quiet', measure: 'prose' },
   },
   {
     id: 'neotokyo',
@@ -127,7 +127,7 @@ export const DIRECTIONS: readonly DirectionDef[] = [
     iconPack: 'neotokyo',
     soundPack: 'neotokyo',
     motion: { ease: 'ease-out', pace: 0.8 },
-    frame: 'line',
+    frame: ambientById('neotokyo').frame,
   },
 ]
 
@@ -222,8 +222,9 @@ export const DIRECTION_ATTRIBUTE = 'data-direction'
 /**
  * Puts a direction on an element: `data-direction` (the physics of the stylesheet), its fonts, its density and, on the
  * document's root, its motion feel. With `options.scheme` also its theme and tone. It turns neither motion nor sound
- * on, and chooses no icons: those are `MotionProvider`, `InteractionSound` and `IconProvider` at the app's root, given
- * `directionById(id).motion`, `.soundPack` and the pack named by `.iconPack`. `null` clears the direction and puts
+ * on, chooses no icons and draws no frame: those are `MotionProvider`, `InteractionSound`, `IconProvider` and
+ * `AmbientShell` at the app's root, given `directionById(id).motion`, `.soundPack`, the pack named by `.iconPack` and
+ * `.frame`. `null` clears the direction and puts
  * the fonts, the density and the motion feel back to the toolkit's own.
  */
 export function applyDirection(el: HTMLElement, direction: DirectionId | null, options: ApplyDirectionOptions = {}): void {

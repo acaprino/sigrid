@@ -1,17 +1,17 @@
 // The showcase's app prototype gallery: one live prototype at a time with a clean single-row selector + pager
 // (replacing the wall of buttons) and zero duplicated Look controls.
 import * as React from 'react'
-import { AMBIENTS, DEFAULT_SOUND_VOLUME, DIRECTIONS, directionById, directionTheme, directionTone, isDirectionId, INTERACTION_SOUND_CUES, IconProvider, ambientById, ambientTheme, ambientTone, colorTheme, fontById, interactionSoundFor, isAmbientId, playInteractionSound, themeVariables, useWords, type AmbientIconPackId, type AmbientId, type DensityId, type DirectionId, type FontId, type ThemeDef } from '../src/index'
-import { Badge, Button, Cluster, Column, Heading, Icon, Select, Text, ToggleGroup, ToggleGroupItem, type IconName, type SelectGroup, type SelectOption } from '../src/primitives'
+import { AMBIENTS, DEFAULT_SOUND_VOLUME, DIRECTIONS, directionById, directionTheme, directionTone, isDirectionId, INTERACTION_SOUND_CUES, IconProvider, ambientById, ambientTheme, ambientTone, colorTheme, fontById, interactionSoundFor, isAmbientId, playInteractionSound, themeVariables, useWords, type AmbientId, type AmbientIconPackId, type DirectionId, type FontId, type DensityId, type ThemeDef } from '../src/index'
+import { Badge, Button, Cluster, Column, Heading, Icon, Switch, Text, ToggleGroup, ToggleGroupItem, type IconName, type SelectGroup, type SelectOption } from '../src/primitives'
 import { Disclosure } from '../src/components'
-import { ToolbarPager } from '../src/layout'
+import type { KeptSound } from '../src/assemblies'
 import { PROTOTYPES, findPrototype, type PrototypeId } from './catalog'
 import { Almanac, THEME as almanacTheme } from './almanac'
 import { Daylist, THEME as daylistTheme } from './daylist'
 import { AMBIENT_PACKS, Host, type AppProps, type Device, type HostKind, type Look } from './hosts'
 import { useLocalAmbientSoundSamples } from './local-sound-samples'
 import { LeafNotes, THEME as leafNotesTheme } from './leaf-notes'
-import { Go } from './parts'
+import { ChoiceGallery, Go, See, Step } from './parts'
 import { Mailroom, THEME as mailroomTheme } from './mailroom'
 import { Runbench, THEME as runbenchTheme } from './runbench'
 import { DiskSweep, THEME as diskSweepTheme } from './disk-sweep'
@@ -39,7 +39,7 @@ function SignupExample(props: AppProps) {
   return <Host {...props} app="field-studio" theme={signupTheme} address="field-studio.example/signup"><Signup /></Host>
 }
 function PlateExample(props: AppProps) {
-  return <Host {...props} app="plate" theme={plateTheme} address="plate.example"><Plate /></Host>
+  return <Host {...props} app="plate" theme={plateTheme} address="plate.example"><Plate ambient={props.look.ambient} /></Host>
 }
 function TrailsExample(props: AppProps) {
   return <Host {...props} app="ridge" theme={trailsTheme} address="ridge.example"><Trails /></Host>
@@ -132,7 +132,7 @@ const STYLE_META: Readonly<Record<AmbientId, { readonly market: string; readonly
 
 /** A style of the preview: the app's own, a direction (the physics as well as the colours) or an ambient. */
 type StyleId = 'default' | AmbientId | `direction:${DirectionId}`
-type StyleOption = SelectOption & { ambient: AmbientId | null; direction: DirectionId | null }
+type StyleOption = SelectOption & { value: StyleId; ambient: AmbientId | null; direction: DirectionId | null }
 
 const directionStyle = (id: DirectionId): StyleId => `direction:${id}`
 const directionOf = (style: string | null): DirectionId | null => {
@@ -141,31 +141,13 @@ const directionOf = (style: string | null): DirectionId | null => {
 }
 const DIRECTION_ICON: Readonly<Record<DirectionId, IconName>> = { imago: 'layout', clean: 'file', pazly: 'home', neotokyo: 'threads' }
 
-const DEFAULT_STYLE: StyleOption = { value: 'default', label: 'App default', description: 'Follows Look & app seed', ambient: null, direction: null }
-const STYLE_GROUPS: { label: string; options: StyleOption[] }[] = [
-  { label: 'Directions', options: DIRECTIONS.map((d) => ({ value: directionStyle(d.id), label: d.label, description: d.description, ambient: null, direction: d.id })) },
-  { label: 'Ambients', options: AMBIENTS.map((a) => ({ value: a.id, label: a.label, description: STYLE_META[a.id].market, ambient: a.id, direction: null })) },
-]
-
-function SwatchBar({ vars }: { vars: Record<string, string> }) {
-  const style = {
-    '--sw-1': vars['--color-sidebar-paper'],
-    '--sw-2': vars['--color-primary'],
-    '--sw-3': vars['--color-spot'] ?? vars['--color-selected'],
-  } as React.CSSProperties
-  return (
-    <span aria-hidden="true" style={style} className="inline-flex h-3.5 w-7 shrink-0 overflow-hidden rounded-sm outline-1 -outline-offset-1 outline-(--image-outline)">
-      <span className="flex-1 bg-(--sw-1)" />
-      <span className="flex-1 bg-(--sw-2)" />
-      <span className="flex-1 bg-(--sw-3)" />
-    </span>
-  )
-}
+const DEFAULT_STYLE: StyleOption = { value: 'default', label: 'App default', description: 'The app’s own look', ambient: null, direction: null }
+const DIRECTION_STYLES: StyleOption[] = DIRECTIONS.map((d) => ({ value: directionStyle(d.id), label: d.label, description: d.description, ambient: null, direction: d.id }))
+const AMBIENT_STYLES: StyleOption[] = AMBIENTS.map((a) => ({ value: a.id, label: a.label, description: STYLE_META[a.id].market, ambient: a.id, direction: null }))
 
 function AmbientMiniPreview({ ambient, direction = null, vars }: { ambient: AmbientId | null; direction?: DirectionId | null; vars: Record<string, string> }) {
-  const style_ = direction ? directionById(direction) : null
-  const def: { id: string; font: FontId; heading: { font: FontId; stretch?: string | undefined } | null; numeric?: { font: FontId; stretch?: string | undefined } | null | undefined; iconPack: AmbientIconPackId } | null = style_ ?? (ambient ? ambientById(ambient) : null)
-  const sampleIcon = direction ? DIRECTION_ICON[direction] : ambient ? STYLE_META[ambient].sampleIcon : 'colors'
+  const def: { font: FontId; heading: { font: FontId; stretch?: string | undefined } | null; numeric?: { font: FontId; stretch?: string | undefined } | null | undefined; iconPack: AmbientIconPackId } | null = direction ? directionById(direction) : ambient ? ambientById(ambient) : null
+  const sampleIcon: IconName = direction ? DIRECTION_ICON[direction] : ambient ? STYLE_META[ambient].sampleIcon : 'colors'
   const style: React.CSSProperties = {
     ...(vars as React.CSSProperties),
     '--font-sans': fontById(def ? def.font : 'instrument').stack,
@@ -182,7 +164,7 @@ function AmbientMiniPreview({ ambient, direction = null, vars }: { ambient: Ambi
     <Icon name="colors" className="size-3 text-accent" />
   )
   return (
-    <div style={style} data-direction={direction ?? undefined} className="flex min-h-16 w-full overflow-hidden rounded-md bg-paper text-ink outline-1 -outline-offset-1 outline-(--image-outline)">
+    <div style={style} className="flex min-h-16 w-full overflow-hidden rounded-md bg-paper text-ink outline-1 -outline-offset-1 outline-(--image-outline)">
       <div className="flex w-8 shrink-0 flex-col gap-1 border-e border-line bg-sidebar-paper p-1.5">
         <span className="h-1.5 w-full rounded-sm bg-sidebar-selected" />
         <span className="h-1 w-3/4 rounded-sm bg-sidebar-ink/30" />
@@ -391,6 +373,7 @@ function StyleSnippet({ ambient, soundVolume }: { ambient: AmbientId; soundVolum
             </Button>
           ))}
         </Cluster>
+        <See view="foundations" id="sound-sets">Compare all sound sets</See>
         <pre className="overflow-x-auto rounded-md bg-paper-2 p-3 font-mono text-xs text-ink">
           <code>{code}</code>
         </pre>
@@ -419,12 +402,14 @@ export function ExamplesView({
   animated,
   density,
   look,
+  onSound,
   onOpenLook,
 }: {
   id: string
   animated: boolean
   density: DensityId
   look: Look
+  onSound?: (next: Partial<KeptSound>) => void
   onOpenLook?: () => void
 }) {
   const go = React.useContext(Go)
@@ -444,7 +429,6 @@ export function ExamplesView({
   const [run, setRun] = React.useState(0)
 
   const prototype = findPrototype(id) ?? PROTOTYPES[0]
-  const index = PROTOTYPES.findIndex((item) => item.id === prototype.id)
   const { app: App, mode, prompt } = PREVIEWS[prototype.id]
   const device = mode === 'native' ? 'desktop' : selectedDevice
   const host = mode === 'both' ? selectedHost : mode
@@ -476,102 +460,108 @@ export function ExamplesView({
     [look.scheme, seed],
   )
   const styleVarsFor = (option: StyleOption) => (option.direction ? directionVars[option.direction] : option.ambient ? ambientVars[option.ambient] : prototypeVars[prototype.id])
+  const styleTile = (option: StyleOption) => ({
+    value: option.value,
+    label: option.label,
+    description: option.description,
+    badge: option.ambient !== null && option.ambient === suggestedAmbient ? 'Suggested for this app' : undefined,
+    preview: <AmbientMiniPreview ambient={option.ambient} direction={option.direction} vars={styleVarsFor(option)} />,
+  })
 
   return (
     <div data-showcase-page="app prototypes" className="pt-4">
       <Column gap="md">
-        {/* Compact workbench bar: title, prototype selector, pager, and editor link on one row. */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-0 flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <Column gap="xs">
             <Heading id="showcase-title" tabIndex={-1} size="section">App prototypes</Heading>
-            <div className="w-56 max-w-full min-w-0">
-              <Select<PrototypeOption>
-                aria-label="Choose a prototype"
-                options={[]}
-                groups={PROTOTYPE_GROUPS}
-                value={prototype.id}
-                animated={animated}
-                onValueChange={(value) => value && go('prototypes', value)}
-                renderMark={({ icon }) => <Icon name={icon} />}
-                renderPreview={(o) => <PrototypeMiniPreview option={o} vars={prototypeVars[o.id]} />}
-              />
-            </div>
-          </div>
-          <Cluster gap="sm" align="center" wrap>
-            <ToolbarPager
-              position={index + 1}
-              total={PROTOTYPES.length}
-              previousLabel="Previous prototype"
-              nextLabel="Next prototype"
-              direction="horizontal"
-              onPrevious={() => {
-                const prev = PROTOTYPES[index - 1]
-                if (prev) go('prototypes', prev.id)
-              }}
-              onNext={() => {
-                const next = PROTOTYPES[index + 1]
-                if (next) go('prototypes', next.id)
-              }}
-            />
-            <Button size="sm" variant="outline" asChild>
-              <a href="builder.html" target="_blank" rel="noopener noreferrer">
-                <Icon name="external" />
-                App editor
-              </a>
-            </Button>
-          </Cluster>
+            <Text as="p" variant="soft">Fifteen whole apps made only of Sigrid&apos;s parts. Choose one, dress it in a style, then use it.</Text>
+          </Column>
+          <Button size="sm" variant="outline" asChild>
+            <a href="builder.html" target="_blank" rel="noopener noreferrer">
+              <Icon name="external" />
+              App editor
+            </a>
+          </Button>
         </div>
+
+        <Step n={1} title="Choose an app" hint={`${prototype.name} · ${prototype.title.split(' · ')[1] ?? prototype.title}`}>
+          <ChoiceGallery<PrototypeId>
+            label="App"
+            value={prototype.id}
+            onValueChange={(value) => go('prototypes', value)}
+            groups={PROTOTYPE_GROUPS.map((group) => ({
+              label: group.label,
+              options: group.options.map((option) => ({
+                value: option.id,
+                label: option.label,
+                description: option.description,
+                preview: <PrototypeMiniPreview option={option} vars={prototypeVars[option.id]} />,
+              })),
+            }))}
+          />
+        </Step>
+
+        <Step
+          n={2}
+          title="Choose a style"
+          hint="Colours, corners, type, icons, sounds and frame change together."
+          end={onOpenLook ? (
+            <Button variant="ghost" size="sm" onClick={onOpenLook}>
+              <Icon name="sliders" />
+              Fine-tune in Look
+            </Button>
+          ) : null}
+        >
+          <ChoiceGallery<StyleId>
+            label="Style"
+            value={selectedStyle}
+            onValueChange={setSelectedStyle}
+            options={[styleTile(DEFAULT_STYLE)]}
+            groups={[
+              { label: 'Directions', options: DIRECTION_STYLES.map(styleTile) },
+              { label: 'Ambients', options: AMBIENT_STYLES.map(styleTile) },
+            ]}
+          />
+        </Step>
 
         <section id={prototype.id} aria-labelledby={`${prototype.id}-title`}>
           <h2 id={`${prototype.id}-title`} tabIndex={-1} className="sr-only">{prototype.title}</h2>
           <Column gap="md">
-            <Cluster gap="sm" justify="between" wrap align="center">
-              <Cluster gap="sm" role="group" aria-label="Preview settings" wrap align="center">
-                {mode !== 'native' ? (
-                  <ToggleGroup aria-label="Preview device" value={device} onValueChange={selectDevice} animated={animated}>
-                    <ToggleGroupItem value="desktop">Computer</ToggleGroupItem>
-                    <ToggleGroupItem value="phone">Phone</ToggleGroupItem>
-                  </ToggleGroup>
-                ) : null}
-                {mode === 'both' ? (
-                  <ToggleGroup aria-label="Preview host" value={host} onValueChange={selectHost} animated={animated}>
-                    <ToggleGroupItem value="web">Browser</ToggleGroupItem>
-                    <ToggleGroupItem value="native">Tauri</ToggleGroupItem>
-                  </ToggleGroup>
-                ) : <Text variant="note">{mode === 'native' ? 'Desktop · Tauri simulation' : 'Browser preview'}</Text>}
-                <div className="w-52 max-w-full min-w-0">
-                  <Select<StyleOption>
-                    aria-label="Artistic style"
-                    options={[DEFAULT_STYLE]}
-                    groups={STYLE_GROUPS}
-                    value={selectedStyle}
-                    animated={animated}
-                    onValueChange={(v) => setSelectedStyle(isAmbientId(v) ? v : directionOf(v) ? directionStyle(directionOf(v)!) : 'default')}
-                    renderMark={(o) => <SwatchBar vars={styleVarsFor(o)} />}
-                    renderPreview={(o) => <AmbientMiniPreview ambient={o.ambient} direction={o.direction} vars={styleVarsFor(o)} />}
-                  />
-                </div>
-              </Cluster>
-
-              <Cluster gap="xs" align="center">
-                {!activeDirection && activeAmbient !== suggestedAmbient ? (
-                  <Button variant="ghost" size="sm" onClick={() => setSelectedStyle(suggestedAmbient)}>
-                    <Icon name="colors" />
-                    Try {ambientById(suggestedAmbient).label}
+            <Step n={3} title="Use it" hint={prompt}>
+              <Cluster gap="md" justify="between" wrap align="center">
+                <Cluster gap="md" role="group" aria-label="Preview settings" wrap align="center">
+                  {mode !== 'native' ? (
+                    <Cluster gap="sm" align="center">
+                      <Text variant="note">Device</Text>
+                      <ToggleGroup aria-label="Preview device" value={device} onValueChange={selectDevice} animated={animated}>
+                        <ToggleGroupItem value="desktop">Computer</ToggleGroupItem>
+                        <ToggleGroupItem value="phone">Phone</ToggleGroupItem>
+                      </ToggleGroup>
+                    </Cluster>
+                  ) : null}
+                  <Cluster gap="sm" align="center">
+                    <Text variant="note">Window</Text>
+                    {mode === 'both' ? (
+                      <ToggleGroup aria-label="Preview host" value={host} onValueChange={selectHost} animated={animated}>
+                        <ToggleGroupItem value="web">Browser</ToggleGroupItem>
+                        <ToggleGroupItem value="native">Tauri</ToggleGroupItem>
+                      </ToggleGroup>
+                    ) : <Text variant="note">{mode === 'native' ? 'Desktop app (Tauri) only' : 'Browser only'}</Text>}
+                  </Cluster>
+                </Cluster>
+                <Cluster gap="sm" align="center">
+                  {onSound ? (
+                    <Switch checked={look.sound?.enabled ?? false} onCheckedChange={(enabled) => onSound({ enabled })} animated={animated}>
+                      Sounds
+                    </Switch>
+                  ) : null}
+                  <Button variant="ghost" size="sm" onAction={() => setRun((current) => current + 1)}>
+                    <Icon name="refresh" />
+                    Start over
                   </Button>
-                ) : null}
-                {onOpenLook ? (
-                  <Button variant="ghost" size="sm" onClick={onOpenLook}>
-                    <Icon name="sliders" />
-                    Theme in Look
-                  </Button>
-                ) : null}
-                <Button variant="ghost" size="sm" onAction={() => setRun((current) => current + 1)}>
-                  <Icon name="refresh" />
-                  Reset preview
-                </Button>
+                </Cluster>
               </Cluster>
-            </Cluster>
+            </Step>
 
             <div
               className={device === 'phone' ? '-mx-4 flex min-w-0 justify-center pb-2 @md/showcase:mx-0' : 'min-w-0 pb-2'}
@@ -580,7 +570,6 @@ export function ExamplesView({
             >
               <App key={`${prototype.id}:${device}:${host}:${run}`} device={device} host={host} animated={animated} density={density} look={effectiveLook} />
             </div>
-            <Text as="p" variant="note">{prompt}</Text>
             <div role="status" className="sr-only">
               {run > 0 ? <span key={run}>Preview reset to sample data.</span> : null}
             </div>

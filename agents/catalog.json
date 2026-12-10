@@ -799,6 +799,11 @@
        "doc": "Looks up an ambient definition by id."
       },
       {
+       "name": "ambientFrame",
+       "call": "(id: AmbientId) => FrameDef",
+       "doc": "Returns the recommended structural `FrameDef` paired with an ambient, ready for `AmbientShell`."
+      },
+      {
        "name": "ambientSounds",
        "call": "(id: AmbientId) => InteractionSoundMap",
        "doc": "Returns the seven-cue procedural sound map recommended for an ambient, ready to merge into `InteractionSound` or inspect."
@@ -822,6 +827,11 @@
        "name": "isAmbientId",
        "call": "(value: unknown) => value is AmbientId",
        "doc": "True when `value` is one of the curated Sigrid ambient ids."
+      },
+      {
+       "name": "isFrameId",
+       "call": "(value: unknown) => value is FrameId",
+       "doc": "True when `value` is one of the curated Sigrid frame ids."
       }
      ],
      "types": [
@@ -895,6 +905,10 @@
          "required": true
         },
         {
+         "name": "selection",
+         "type": "\"accent\" | \"neutral\""
+        },
+        {
          "name": "keys",
          "type": "\"plain\" | \"boxed\"",
          "required": true
@@ -954,6 +968,12 @@
          "type": "\"neotokyo\" | \"desk\" | \"corporate\" | \"warm\" | \"focus\" | \"editorial\" | \"kinetic\"",
          "required": true,
          "doc": "Recommended interaction sound pack id for `<InteractionSound pack={…}>` and `<SoundSettings pack={…}>`."
+        },
+        {
+         "name": "frame",
+         "type": "FrameDef",
+         "required": true,
+         "doc": "Recommended shell frame (`AppShell` form, top row, navigation, status strip, ground and content measure)."
         }
        ]
       },
@@ -1007,6 +1027,10 @@
         {
          "name": "controls",
          "type": "\"divider\" | \"strong\""
+        },
+        {
+         "name": "selection",
+         "type": "\"accent\" | \"neutral\""
         },
         {
          "name": "keys",
@@ -1083,6 +1107,10 @@
          "type": "\"divider\" | \"strong\""
         },
         {
+         "name": "selection",
+         "type": "\"accent\" | \"neutral\""
+        },
+        {
          "name": "keys",
          "type": "\"plain\" | \"boxed\""
         },
@@ -1091,13 +1119,61 @@
          "type": "ThemeDark"
         }
        ]
+      },
+      {
+       "name": "FrameDef",
+       "doc": "Recommended structural frame carried by each Sigrid ambient and consumed by `AmbientShell`.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "\"focus\" | \"hud\" | \"workstation\" | \"workspace\" | \"feed\" | \"reading\" | \"scoreboard\"",
+         "required": true
+        },
+        {
+         "name": "shell",
+         "type": "FrameShell",
+         "required": true
+        },
+        {
+         "name": "top",
+         "type": "FrameTop",
+         "required": true
+        },
+        {
+         "name": "nav",
+         "type": "FrameNav",
+         "required": true
+        },
+        {
+         "name": "statusBar",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "ground",
+         "type": "FrameGround",
+         "required": true
+        },
+        {
+         "name": "measure",
+         "type": "FrameMeasure",
+         "required": true
+        }
+       ]
       }
      ],
      "also": [
       "AMBIENT_IDS",
       "AmbientIconPackId",
       "AmbientId",
-      "AMBIENTS"
+      "AMBIENTS",
+      "FRAME_IDS",
+      "FrameGround",
+      "FrameId",
+      "FrameMeasure",
+      "FrameNav",
+      "FrameShell",
+      "FrameTop"
      ]
     },
     {
@@ -1331,7 +1407,7 @@
       {
        "name": "applyDirection",
        "call": "(el: HTMLElement, direction: DirectionId | null, options?: ApplyDirectionOptions) => void",
-       "doc": "Puts a direction on an element: `data-direction` (the physics of the stylesheet), its fonts, its density and, on the document's root, its motion feel. With `options.scheme` also its theme and tone. It turns neither motion nor sound on, and chooses no icons: those are `MotionProvider`, `InteractionSound` and `IconProvider` at the app's root, given `directionById(id).motion`, `.soundPack` and the pack named by `.iconPack`. `null` clears the direction and puts the fonts, the density and the motion feel back to the toolkit's own."
+       "doc": "Puts a direction on an element: `data-direction` (the physics of the stylesheet), its fonts, its density and, on the document's root, its motion feel. With `options.scheme` also its theme and tone. It turns neither motion nor sound on, chooses no icons and draws no frame: those are `MotionProvider`, `InteractionSound`, `IconProvider` and `AmbientShell` at the app's root, given `directionById(id).motion`, `.soundPack`, the pack named by `.iconPack` and `.frame`. `null` clears the direction and puts the fonts, the density and the motion feel back to the toolkit's own."
       },
       {
        "name": "directionById",
@@ -1463,9 +1539,9 @@
         },
         {
          "name": "frame",
-         "type": "\"line\" | \"sheet\"",
+         "type": "FrameDef",
          "required": true,
-         "doc": "The form of the frame, for `<AppShell frame={…}>`."
+         "doc": "The frame of the app (its form, where its places sit, its ground and measure), for `<AmbientShell frame={…}>`."
         }
        ]
       },
@@ -1961,7 +2037,7 @@
         },
         {
          "name": "icons",
-         "type": "Readonly<Record<\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevr…",
+         "type": "Readonly<Record<\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\"…",
          "required": true,
          "doc": "Semantic drawings keyed by every `IconName`."
         },
@@ -2675,17 +2751,17 @@
         },
         {
          "name": "off",
-         "type": "readonly (\"reject\" | \"detent\" | \"cue\" | \"sidebar\" | \"dialog\" | \"progress\" | \"pop\" | \"palette\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"ava…",
+         "type": "readonly (\"reject\" | \"detent\" | \"cue\" | \"sidebar\" | \"drawer\" | \"dialog\" | \"progress\" | \"pop\" | \"palette\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"ava…",
          "required": true
         },
         {
          "name": "on",
-         "type": "readonly (\"reject\" | \"detent\" | \"cue\" | \"sidebar\" | \"dialog\" | \"progress\" | \"pop\" | \"palette\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"ava…",
+         "type": "readonly (\"reject\" | \"detent\" | \"cue\" | \"sidebar\" | \"drawer\" | \"dialog\" | \"progress\" | \"pop\" | \"palette\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"ava…",
          "required": true
         },
         {
          "name": "speed",
-         "type": "Readonly<Partial<Record<\"reject\" | \"detent\" | \"cue\" | \"sidebar\" | \"dialog\" | \"progress\" | \"pop\" | \"palette\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"…",
+         "type": "Readonly<Partial<Record<\"reject\" | \"detent\" | \"cue\" | \"sidebar\" | \"drawer\" | \"dialog\" | \"progress\" | \"pop\" | \"palette\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"t…",
          "required": true
         },
         {
@@ -3516,6 +3592,11 @@
          "doc": "The edge of outline actions and resting control borders. `divider` (default) uses `line` for outline buttons and a `1.65:1` resting hairline for `input` (`border-input`, snapping to `ring` >= 3:1 on focus). `strong` raises both outline buttons and resting control borders to `3:1` and sets `data-controls=\"strong\"`."
         },
         {
+         "name": "selection",
+         "type": "\"accent\" | \"neutral\"",
+         "doc": "Colour of selected states (active sidebar row, active tab pill, chosen day, toggled chips). `accent` (default) tints selection in the brand hue; `neutral` keeps structural selection in crisp neutral graphite so the brand accent stays reserved for data marks and the single primary action. Sets `data-selection=\"neutral\"`."
+        },
+        {
          "name": "tabs",
          "type": "\"plain\" | \"bold\"",
          "doc": "How the chosen view of a bar (`ToolbarTab`) and the chosen item of a segment (`ToggleGroup`) are marked. Absent, `plain` or any other value: as the toolkit draws them (weight 600; a round line under the view; a raised thumb in the segment). `bold`: the mark is the weight and the accent, an exception to R7 a theme asks for: the chosen one is weight 700 on the ink and the others 500 and muted; the view has a square 2px line that grows from its middle (with motion on); the segment is a track with 2px inside it and the chosen item has the accent at 16% as its fill and at 55% as its border. The engine writes `data-tabs=\"bold\"` on the root. The toolkit's own fonts stop at 600: a theme that asks for this takes a font with a 700 (`SYSTEM_FONT`)."
@@ -4311,6 +4392,42 @@
          "doc": "What `ResponseStream` says by itself: streaming states, steer/queued chips, bends, footer actions and live announcements."
         },
         {
+         "name": "changeSummary",
+         "type": "{ readonly defaultTitle: string; readonly up: string; readonly down: string; readonly unchanged: string; readonly attention: string; }",
+         "required": true,
+         "doc": "What `ChangeSummary` says by itself."
+        },
+        {
+         "name": "decisionInbox",
+         "type": "{ readonly label: string; readonly needsInput: (count: string, raw: number) => string; readonly allCaughtUp: string; readonly empty: string; readonly expand: (title: string) => string; readonly decid…",
+         "required": true,
+         "doc": "What `DecisionInbox` says by itself."
+        },
+        {
+         "name": "toolCall",
+         "type": "{ readonly usedTools: (count: string, raw: number) => string; readonly usingTools: string; readonly failedCount: (count: number) => string; readonly arguments: string; readonly result: string; readon…",
+         "required": true,
+         "doc": "What `ToolCallCard` and `ToolCallGroup` say by itself."
+        },
+        {
+         "name": "agentTrail",
+         "type": "{ readonly defaultTitle: string; readonly progress: (done: number, total: number) => string; readonly done: string; readonly running: string; readonly pending: string; readonly approval: string; read…",
+         "required": true,
+         "doc": "What `AgentTrail` says by itself."
+        },
+        {
+         "name": "agentHandoff",
+         "type": "{ readonly label: string; readonly fromTo: (from: string, to: string) => string; readonly itemsLabel: (task: string) => string; readonly tasksLabel: string; readonly upNext: string; readonly passedCo…",
+         "required": true,
+         "doc": "What `AgentHandoff` says by itself."
+        },
+        {
+         "name": "traceWaterfall",
+         "type": "{ readonly defaultTitle: string; readonly live: string; readonly done: string; readonly failed: string; readonly slowest: string; readonly duration: string; readonly startOffset: string; readonly cos…",
+         "required": true,
+         "doc": "What `TraceWaterfall` says by itself."
+        },
+        {
          "name": "permission",
          "type": "{ readonly allow: string; readonly deny: string; readonly change: string; readonly scope: string; readonly asks: string; }",
          "required": true,
@@ -4651,6 +4768,36 @@
          "doc": "What `ResponseStream` says by itself: streaming states, steer/queued chips, bends, footer actions and live announcements."
         },
         {
+         "name": "changeSummary",
+         "type": "Partial<{ readonly defaultTitle: string; readonly up: string; readonly down: string; readonly unchanged: string; readonly attention: string; }>",
+         "doc": "What `ChangeSummary` says by itself."
+        },
+        {
+         "name": "decisionInbox",
+         "type": "Partial<{ readonly label: string; readonly needsInput: (count: string, raw: number) => string; readonly allCaughtUp: string; readonly empty: string; readonly expand: (title: string) => string; readon…",
+         "doc": "What `DecisionInbox` says by itself."
+        },
+        {
+         "name": "toolCall",
+         "type": "Partial<{ readonly usedTools: (count: string, raw: number) => string; readonly usingTools: string; readonly failedCount: (count: number) => string; readonly arguments: string; readonly result: string…",
+         "doc": "What `ToolCallCard` and `ToolCallGroup` say by itself."
+        },
+        {
+         "name": "agentTrail",
+         "type": "Partial<{ readonly defaultTitle: string; readonly progress: (done: number, total: number) => string; readonly done: string; readonly running: string; readonly pending: string; readonly approval: stri…",
+         "doc": "What `AgentTrail` says by itself."
+        },
+        {
+         "name": "agentHandoff",
+         "type": "Partial<{ readonly label: string; readonly fromTo: (from: string, to: string) => string; readonly itemsLabel: (task: string) => string; readonly tasksLabel: string; readonly upNext: string; readonly …",
+         "doc": "What `AgentHandoff` says by itself."
+        },
+        {
+         "name": "traceWaterfall",
+         "type": "Partial<{ readonly defaultTitle: string; readonly live: string; readonly done: string; readonly failed: string; readonly slowest: string; readonly duration: string; readonly startOffset: string; read…",
+         "doc": "What `TraceWaterfall` says by itself."
+        },
+        {
          "name": "permission",
          "type": "Partial<{ readonly allow: string; readonly deny: string; readonly change: string; readonly scope: string; readonly asks: string; }>",
          "doc": "What a `PermissionRequest` says by itself."
@@ -4857,7 +5004,7 @@
        "props": [
         {
          "name": "name",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
          "required": true
         },
         {
@@ -4959,7 +5106,7 @@
         },
         {
          "name": "surface",
-         "type": "\"quiet\" | \"paper\" | \"raised\"",
+         "type": "\"paper\" | \"quiet\" | \"raised\"",
          "doc": "The surface behind the stack, for the ring that parts overlapping avatars. Default `paper`."
         },
         {
@@ -5553,11 +5700,11 @@
         {
          "name": "color",
          "type": "string",
-         "doc": "A colour the person chose, one of the palette's (`COLORS`): drawn in the theme's shade of it."
+         "doc": "A colour the person chose, one of the palette's (`COLORS`) or hue names (`HUE_NAMES`): drawn in the theme's shade of it."
         },
         {
          "name": "tone",
-         "type": "\"spot\" | \"neutral\" | \"accent\" | \"success\" | \"warning\" | \"danger\"",
+         "type": "\"accent\" | \"neutral\" | \"spot\" | \"success\" | \"warning\" | \"danger\"",
          "doc": "The state it marks, where there is no `color`: `neutral` (the default), `accent`, `success`, `warning`, `danger`; `spot` is the theme's second colour, for what asks for attention now and is not a status."
         }
        ]
@@ -5833,7 +5980,7 @@
        "props": [
         {
          "name": "size",
-         "type": "\"label\" | \"section\" | \"small\" | \"page\" | \"card\"",
+         "type": "\"label\" | \"page\" | \"section\" | \"small\" | \"card\"",
          "doc": "`page` 24px, `section` 20px (the default), `card` 18px, `small` 16px; `label` the small muted label over a group, in capitals (`GROUP_LABEL`)."
         },
         {
@@ -6089,8 +6236,8 @@
         },
         {
          "name": "width",
-         "type": "\"page\" | \"prose\"",
-         "doc": "The widest it grows, centred in its place: `prose` a column of text (about 65 characters), `page` a column of content that reads as one (768px). Absent: as wide as its place."
+         "type": "\"page\" | \"prose\" | \"form\"",
+         "doc": "The widest it grows, centred in its place: `form` a compact form (384px), `prose` a column of text (about 65 characters), `page` a column of content that reads as one (768px). Absent: as wide as its place."
         },
         {
          "name": "fill",
@@ -6422,7 +6569,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
          "doc": "One of Sigrid's icons, drawn in the box while the picture loads and when it fails. Without it the box is empty, at the same size."
         },
         {
@@ -7937,7 +8084,7 @@
         },
         {
          "name": "tone",
-         "type": "\"neutral\" | \"accent\"",
+         "type": "\"accent\" | \"neutral\"",
          "doc": "`accent` (the default): something is on. `neutral`: a wave only to look at."
         },
         {
@@ -7976,6 +8123,257 @@
   {
    "import": "@acaprino/sigrid/components",
    "files": [
+    {
+     "file": "src/components/agent-trail.tsx",
+     "about": "The steps an agent works through, as one quiet vertical trail: done steps with their duration, the current running\nstep branching into expandable live substeps (folding >6 rows to 5 around the active one), and gated steps that\nshow a dashed approval ring until reached, then an inline «Needs you» approval panel with Approve / Decline and Esc\nfocus return. Uses Sigrid tokens, icons across all packs, tabular figures, logical RTL alignment, coarse-pointer\nhit targets, non-looping state marks, forced-colors borders and English/Italian words.",
+     "components": [
+      {
+       "name": "AgentTrail",
+       "doc": "Sequential execution trail with expandable substeps and inline approval gates.",
+       "props": [
+        {
+         "name": "steps",
+         "type": "readonly TrailStep[]",
+         "required": true,
+         "doc": "Steps in execution order."
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "doc": "Task heading shown in the header beside the completion count. Omit both `title` and `agent` for no header."
+        },
+        {
+         "name": "agent",
+         "type": "TrailAgent",
+         "doc": "Agent or model working through the trail."
+        },
+        {
+         "name": "expanded",
+         "type": "readonly string[]",
+         "doc": "Controlled ids of expanded steps. Absent: running step opens automatically, others toggle on press."
+        },
+        {
+         "name": "onExpandedChange",
+         "type": "((ids: string[]) => void)"
+        },
+        {
+         "name": "onApprove",
+         "type": "((step: TrailStep) => void)",
+         "doc": "Called when the person approves a `waiting` step. Enables the inline «Needs you» approval panel."
+        },
+        {
+         "name": "onDecline",
+         "type": "((step: TrailStep) => void)",
+         "doc": "Called when the person declines a `waiting` step. Enables the inline «Needs you» approval panel."
+        },
+        {
+         "name": "labels",
+         "type": "Partial<{ readonly title: string; readonly running: string; readonly approval: string; readonly waiting: string; readonly failed: string; readonly declined: string; readonly done: string; readonly pe…",
+         "doc": "Override any built-in label."
+        },
+        {
+         "name": "variant",
+         "type": "\"plain\" | \"raised\"",
+         "doc": "Surface weight: `'raised'` (default standalone card) or `'plain'` (flush inside a card or message)."
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "AgentTrailLabels",
+       "doc": "Optional word overrides for `AgentTrail`. Absent entries fall back to `WordsProvider`.",
+       "fields": [
+        {
+         "name": "title",
+         "type": "string"
+        },
+        {
+         "name": "running",
+         "type": "string"
+        },
+        {
+         "name": "approval",
+         "type": "string"
+        },
+        {
+         "name": "waiting",
+         "type": "string"
+        },
+        {
+         "name": "failed",
+         "type": "string"
+        },
+        {
+         "name": "declined",
+         "type": "string"
+        },
+        {
+         "name": "done",
+         "type": "string"
+        },
+        {
+         "name": "pending",
+         "type": "string"
+        },
+        {
+         "name": "empty",
+         "type": "string"
+        },
+        {
+         "name": "untitled",
+         "type": "string"
+        },
+        {
+         "name": "earlier",
+         "type": "((count: number) => string)"
+        },
+        {
+         "name": "more",
+         "type": "((count: number) => string)"
+        },
+        {
+         "name": "fewer",
+         "type": "string"
+        },
+        {
+         "name": "approve",
+         "type": "string"
+        },
+        {
+         "name": "decline",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "TrailAgent",
+       "doc": "Agent identity shown in the optional `AgentTrail` header.",
+       "fields": [
+        {
+         "name": "name",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "logo",
+         "type": "React.ReactNode"
+        }
+       ]
+      },
+      {
+       "name": "TrailStep",
+       "doc": "One phase of an agent run in `AgentTrail`.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "state",
+         "type": "TrailStepState",
+         "required": true
+        },
+        {
+         "name": "duration",
+         "type": "string | number",
+         "doc": "Duration in milliseconds or custom formatted text for finished steps."
+        },
+        {
+         "name": "status",
+         "type": "string",
+         "doc": "Present-tense label while running (e.g. «Testing», «Saving»)."
+        },
+        {
+         "name": "startedAt",
+         "type": "number",
+         "doc": "Epoch ms when a running step started; drives the live timer while `state === 'running'`."
+        },
+        {
+         "name": "gate",
+         "type": "boolean",
+         "doc": "Step requires human approval before proceeding."
+        },
+        {
+         "name": "tool",
+         "type": "TrailTool",
+         "doc": "Tool or system this step acts in."
+        },
+        {
+         "name": "substeps",
+         "type": "readonly TrailSubstep[]",
+         "doc": "Nested sub-actions under this step."
+        },
+        {
+         "name": "ask",
+         "type": "string",
+         "doc": "Prompt shown above Approve / Decline when `state === 'waiting'`."
+        }
+       ]
+      },
+      {
+       "name": "TrailSubstep",
+       "doc": "One fine-grained action inside a `TrailStep`.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string"
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "state",
+         "type": "TrailSubstepState",
+         "doc": "`done` by default."
+        },
+        {
+         "name": "detail",
+         "type": "string",
+         "doc": "Short right-aligned fact (file path, line, diff count)."
+        }
+       ]
+      },
+      {
+       "name": "TrailTool",
+       "doc": "Tool or system mark shown before a step title.",
+       "fields": [
+        {
+         "name": "name",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "logo",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "icon",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "AgentTrailProps"
+     ]
+    },
     {
      "file": "src/components/article.tsx",
      "about": "The parts of a page that is read whole, around its text: an article, a page of a wiki, of help, of a handbook. The\ntext itself is a `Prose size=\"lg\"` (or a `MarkdownBlocks variant=\"article\" size=\"lg\"`); these are what stands at its\nhead, apart in its flow, and at its foot, each with one look in every app:\n- `ArticleHeader`: the head of the page. A small word over the name (the section of the wiki, the kind of page), the\n  name on the reading scale (40px with room, 30px in a narrow place), a lead in larger soft text that says what the\n  page is about, and one quiet line of facts (who wrote it, when it changed). The name is the page's `h1`.\n- `PullQuote`: a sentence of the text said again, larger, with a slim accent line at its start (R2: where to look),\n  and who said it. One on a screen at most: two compete.\n- `TextColumns`: text that is consulted, not read from end to end (a glossary, the terms of a setting, release\n  notes), in two columns of a short measure where its place is wide enough, and in one on a phone.\n- `Footnotes` and `FootnoteRef`: the notes of a page, numbered at its foot, and the mark of each in the text. The mark\n  leads to the note and the note back to the mark, as plain anchors.\n- `Infobox`: the facts of the thing the page is about (a `DescriptionList`), on a raised surface beside the text.\n- `PageTurn`: the page before and the page after, at the foot: two links, each with the name of where it leads.\nA callout in the flow is a `Note`; the index of the page is an `OnThisPage`; the frame that puts them side by side\nis `ReadingLayout` (`@acaprino/sigrid/layout`). None holds a control of its own beyond links: the actions on a page\n(edit, history, share) are the toolbar's.",
@@ -8197,6 +8595,93 @@
      "also": [
       "CALENDAR_WORDS",
       "CalendarProps"
+     ]
+    },
+    {
+     "file": "src/components/change-summary.tsx",
+     "about": "What changed since the last scan, checkpoint or period, one item per row inside a single raised card: a heading row\nwith an icon and optional period/context at the end, followed by hairline-separated definition rows pairing each\nlabel with a tinted direction/state mark (`good`, `bad`, `warning`, `neutral`) and its readable change text.\nAdapts to narrow containers via a container query in `theme.css` so each label stacks above its change without\nclipping numbers, uses Sigrid's own tokens, icons across all packs, tabular figures, logical RTL spacing, forced-\ncolors elevation borders and English/Italian words. Motion is gated on `useMotionAllowed` with no looping effects.",
+     "components": [
+      {
+       "name": "ChangeSummary",
+       "doc": "Compact summary card showing what changed since the last scan, run or period, one item per hairline row.",
+       "props": [
+        {
+         "name": "title",
+         "type": "string",
+         "doc": "Card heading. Absent: the toolkit's localized «What's changed» / «Cosa è cambiato»."
+        },
+        {
+         "name": "period",
+         "type": "string",
+         "doc": "Short muted context at the end of the heading («This week», «After scan»)."
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode",
+         "doc": "Leading 16px icon in the header: a Sigrid `IconName` or custom node. Defaults to `stats`."
+        },
+        {
+         "name": "changes",
+         "type": "readonly MetricChange[]",
+         "required": true,
+         "doc": "The rows to display, in order."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Rows fade in when added. Absent: follows `MotionProvider`."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "MetricChange",
+       "doc": "One metric or state delta shown in `ChangeSummary`.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "doc": "Optional stable identifier. Falls back to label + index."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "What is being measured or tracked («Installed copies», «Active version»)."
+        },
+        {
+         "name": "change",
+         "type": "string",
+         "required": true,
+         "doc": "What happened, in words and figures («Up 6.1% to 18.2K», «2 shadowed by PATH»)."
+        },
+        {
+         "name": "detail",
+         "type": "string",
+         "doc": "Optional quiet second line under `change` (a path, version range or hint)."
+        },
+        {
+         "name": "tone",
+         "type": "ChangeTone",
+         "doc": "`good`: success arrow, `bad`: destructive arrow, `warning`: warning alert mark, `neutral`: muted dash."
+        },
+        {
+         "name": "direction",
+         "type": "ChangeDirection",
+         "doc": "Arrow direction when `tone` is `good` or `bad`. Defaults to `up` for `good` and `down` for `bad`."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ChangeDirection",
+      "ChangeSummaryProps",
+      "ChangeTone"
      ]
     },
     {
@@ -8752,7 +9237,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
          "doc": "Its icon, by one of Sigrid's names; without one the row keeps the empty slot (R6)."
         },
         {
@@ -8789,7 +9274,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
          "doc": "Its icon, by one of Sigrid's names; without one the row keeps the empty slot (R6)."
         },
         {
@@ -8844,7 +9329,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…"
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…"
         },
         {
          "name": "disabled",
@@ -9384,6 +9869,108 @@
      ],
      "also": [
       "DayStripProps"
+     ]
+    },
+    {
+     "file": "src/components/decision-inbox.tsx",
+     "about": "Open decisions waiting for human input, in one raised card: a live count header at the top, hairline-separated\ndecision rows below, optional metadata/tags for scope (e.g. plugin and harness), and two quick answers per row.\nAnswering confirms the choice briefly in place, folds the row away and opens the next folded decision while keeping\nkeyboard focus anchored inside the card. Follows R3 (never renders multiple solid primary buttons in an inbox: main\nanswer is `outline`, alternative is `ghost`), R4 (one raised surface with hairlines, no nested cards), RTL logical\nproperties, coarse-pointer 44px hit areas, forced-colors borders and English/Italian words.",
+     "components": [
+      {
+       "name": "DecisionInbox",
+       "doc": "Triage inbox for open decisions with two quick answers each: confirms in place, folds away, and unfolds the next item.",
+       "props": [
+        {
+         "name": "decisions",
+         "type": "readonly DecisionItem[]",
+         "required": true,
+         "doc": "Decisions in priority order."
+        },
+        {
+         "name": "onDecide",
+         "type": "((decision: DecisionItem, answer: DecisionAnswer) => void | Promise<void>)",
+         "doc": "Called when the person picks an answer. A rejected promise leaves the decision open."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Accessible region name. Absent: localized «Decisions» / «Decisioni»."
+        },
+        {
+         "name": "emptyText",
+         "type": "string",
+         "doc": "Quiet message shown once all decisions are answered. Absent: localized default."
+        },
+        {
+         "name": "foldDelayMs",
+         "type": "number",
+         "doc": "Milliseconds to show the inline confirmation before folding the answered row away. Default `900`."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Row fold and confirmation transitions follow motion preferences. Absent: follows `MotionProvider`."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "DecisionItem",
+       "doc": "One open decision shown in `DecisionInbox`.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "required": true,
+         "doc": "What needs to be decided («Replace legacy hook?», «Remove unused manifest?»)."
+        },
+        {
+         "name": "detail",
+         "type": "string",
+         "doc": "Short context under the title explaining the impact."
+        },
+        {
+         "name": "tags",
+         "type": "readonly string[]",
+         "doc": "Quiet context tags shown beside or under the title (plugin, harness, target)."
+        },
+        {
+         "name": "tone",
+         "type": "\"default\" | \"warning\" | \"danger\"",
+         "doc": "Visual cue when the decision involves a warning or removal."
+        },
+        {
+         "name": "primary",
+         "type": "string",
+         "required": true,
+         "doc": "Main recommended answer label (`outline` button)."
+        },
+        {
+         "name": "secondary",
+         "type": "string",
+         "required": true,
+         "doc": "Alternative answer label (`ghost` button)."
+        },
+        {
+         "name": "collapsed",
+         "type": "boolean",
+         "doc": "Starts folded to one muted line — click or press Enter to expand."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "DecisionAnswer",
+      "DecisionInboxProps"
      ]
     },
     {
@@ -11120,13 +11707,13 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
          "required": true,
          "doc": "Icon name from Sigrid's icon set (`delete`, `archive`, `check`…)."
         },
         {
          "name": "tone",
-         "type": "\"neutral\" | \"accent\" | \"destructive\"",
+         "type": "\"accent\" | \"neutral\" | \"destructive\"",
          "doc": "Visual tone of the revealed rail: `destructive`, `accent`, or `neutral` (default)."
         },
         {
@@ -11519,7 +12106,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
          "doc": "The icon before the title: one of Sigrid's names. `key` by default."
         },
         {
@@ -12360,7 +12947,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
          "doc": "An icon that tells what kind of request it is; none for most."
         }
        ]
@@ -12516,6 +13103,163 @@
      ]
     },
     {
+     "file": "src/components/tool-call-card.tsx",
+     "about": "One tool call of an AI agent in a raised card (`ToolCallCard`), and a quiet disclosure group that folds several\ncalls into one summary line (`ToolCallGroup`, e.g. «Used 3 tools · 2.4s»). Opening a card reveals pretty-printed,\nsemantic-token-highlighted JSON arguments and results with Sigrid's `CopyButton`, height capping with «Show all»,\nand inline error details with optional «Retry». Uses Sigrid tokens, icons across all packs, tabular figures,\nlogical RTL sides, coarse-pointer 44px targets, forced-colors borders, non-looping state marks and EN/IT words.",
+     "components": [
+      {
+       "name": "ToolCallCard",
+       "doc": "Expandable raised card for a single agent tool call: icon, mono name, summary, status/duration, JSON args & result.",
+       "props": [
+        {
+         "name": "name",
+         "type": "string",
+         "required": true,
+         "doc": "Tool name as the agent calls it, shown in monospace (e.g. `search_web`)."
+        },
+        {
+         "name": "summary",
+         "type": "React.ReactNode",
+         "doc": "Short human summary shown beside the name («3 results», file path or query)."
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode",
+         "doc": "Leading 16px icon: a Sigrid `IconName` or custom node. Defaults to `wrench`."
+        },
+        {
+         "name": "status",
+         "type": "ToolCallCardStatus",
+         "required": true,
+         "doc": "Current execution status."
+        },
+        {
+         "name": "args",
+         "type": "unknown",
+         "doc": "Arguments passed to the tool — objects and JSON strings are pretty-printed and syntax-tinted."
+        },
+        {
+         "name": "result",
+         "type": "unknown",
+         "doc": "Value returned by the tool — objects and JSON strings are pretty-printed, plain text kept as written."
+        },
+        {
+         "name": "error",
+         "type": "string",
+         "doc": "Error message shown when `status` is `'error'`."
+        },
+        {
+         "name": "startedAt",
+         "type": "number",
+         "doc": "Epoch milliseconds when execution began (e.g. `Date.now()`); drives the live elapsed clock while running."
+        },
+        {
+         "name": "duration",
+         "type": "number",
+         "doc": "Final duration in milliseconds. Otherwise uses measured running duration when available."
+        },
+        {
+         "name": "defaultOpen",
+         "type": "boolean",
+         "doc": "Uncontrolled initial open state. Default `false`."
+        },
+        {
+         "name": "open",
+         "type": "boolean",
+         "doc": "Controlled open state."
+        },
+        {
+         "name": "onOpenChange",
+         "type": "((open: boolean) => void)"
+        },
+        {
+         "name": "openOnError",
+         "type": "boolean",
+         "doc": "Auto-open when `status` transitions to `'error'` (and close on next run unless manually toggled). Default `true`."
+        },
+        {
+         "name": "onRetry",
+         "type": "(() => void | Promise<void>)",
+         "doc": "Renders a «Retry» button inside the error banner when provided."
+        },
+        {
+         "name": "maxCodeHeight",
+         "type": "number",
+         "doc": "Maximum height in pixels before code blocks cap with a «Show all» toggle. Default `220`."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Follows motion preferences when opening/closing. Absent: follows `MotionProvider`."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "ToolCallGroup",
+       "doc": "Quiet collapsible group folding multiple `ToolCallCard` (or `ToolCall`) rows into one summary trigger.",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "`ToolCallCard` (or `ToolCall`) elements summarized by the group header."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Heading label once all calls finish. Absent: localized «Used N tools»."
+        },
+        {
+         "name": "runningLabel",
+         "type": "string",
+         "doc": "Heading label while any child call is running. Absent: localized «Using tools…»."
+        },
+        {
+         "name": "duration",
+         "type": "number",
+         "doc": "Total duration in milliseconds. Absent: sum of card durations or live elapsed clock while running."
+        },
+        {
+         "name": "defaultOpen",
+         "type": "boolean"
+        },
+        {
+         "name": "open",
+         "type": "boolean"
+        },
+        {
+         "name": "onOpenChange",
+         "type": "((open: boolean) => void)"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ToolCallCardProps",
+      "ToolCallCardStatus",
+      "ToolCallGroupProps"
+     ]
+    },
+    {
+     "file": "src/internal/agent-trail-model.ts",
+     "about": "Pure helpers for `AgentTrail`: duration formatting and bounded substep windowing (folding >6 substeps to 5 around\nthe active running substep so long traces stay scannable without scrolling a wall of micro-events).",
+     "also": [
+      "TrailStepState",
+      "TrailSubstepState"
+     ]
+    },
+    {
      "file": "src/internal/markdown.tsx",
      "about": "A small Markdown of our own, for a title and the notes under it. No dependencies and no `innerHTML`: the text becomes\nReact elements, so a `<script>` written in a note stays text. Links are not opened from here (the app that uses the\npackage does it): they are shown underlined, with the address as a hint.\n\nInline (title and notes): **bold** or __bold__, *italic* or _italic_, ~~strikethrough~~, `code`, [text](url).\nIn blocks (notes only): lines starting with «- », «* » or «1. » (lists), «- [ ] » and «- [x] » (checkboxes, read-only),\n«# » (heading), «> » (quote), a fenced block of code («```lang» to «```», or «~~~»; unclosed it runs to the end, so a\ntext still arriving shows as code from its first line); an empty line separates paragraphs. A «\\*» stays an asterisk.\nThe parser is here; `MarkdownBlocks` (`src/components/markdown-blocks.tsx`) draws the blocks.",
      "components": [
@@ -12641,7 +13385,7 @@
        "fields": [
         {
          "name": "sidebar",
-         "type": "\"drawer\" | \"full\" | \"rail\"",
+         "type": "\"rail\" | \"drawer\" | \"full\"",
          "required": true,
          "doc": "`full`: the user's choice holds. `rail`: forced to its icons. `drawer`: out of the layout, opened over the page."
         },
@@ -12656,6 +13400,249 @@
      ],
      "also": [
       "AppShellContext"
+     ]
+    },
+    {
+     "file": "src/layout/ambient-shell.tsx",
+     "about": "An ambient-driven application shell: receives an app's brand, primary places, tools, status, inspector and content\nonce and lays them out according to a `FrameDef` — either looked up from a curated Sigrid `ambient` (with optional\npartial overrides) or passed directly as `frame`. Every part is composed from Sigrid's existing layout components\n(`AppShell`, `TitleBar`, `Toolbar`, `ToolbarBrand`, `ToolbarTabs`, `Sidebar`, `Rail`, `Drawer`, `DrawerButton`,\n`BottomTabs`, `PageHead`): nothing is redrawn.\n- On wide frames (`useAppShell().sidebar !== 'drawer'`), `FrameDef` picks the `AppShell` form (`line` or `sheet`),\n  top row (`bar` or `unified`), primary navigation (`sidebar`, `rail`, `tabs` in the bar, or `drawer` folded behind\n  `DrawerButton`), whether the `status` strip renders in `AppShell`'s `status` region under the bar, the default\n  `ground` (`paper` or `quiet`), and the default content `measure` (`full`, `page`, or `prose`, matching `Column`).\n- Individual places may override `measure` and `ground` (e.g. keeping a Kanban board or split pane at `full` width on\n  `paper` while a card feed uses `quiet`, R4).\n- When `nav` is `'tabs'` and there are more than five places, wide frames automatically fall back to `'sidebar'`.\n- Optional `sidebarExtra` groups live inside `Sidebar` when docked and remain reachable via the same gesture\n  (`DrawerButton` opening `Drawer`, without duplicating primary places) across `rail`, `tabs`, `drawer` and narrow frames.\n- On narrow frames (`useAppShell().sidebar === 'drawer'`), all seven ambients converge to the same mobile layout\n  (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` for up to five places, or `Drawer` for six\n  or more, with `status` and `footer` strips omitted.",
+     "components": [
+      {
+       "name": "AmbientShell",
+       "doc": "Ambient-driven application shell composing `AppShell` and Sigrid's navigation parts from a `FrameDef`.",
+       "props": [
+        {
+         "name": "brand",
+         "type": "AmbientBrand",
+         "doc": "App identity shown in `ToolbarBrand` (wide frames) and fallback `Drawer` header."
+        },
+        {
+         "name": "places",
+         "type": "readonly AmbientPlace[]",
+         "doc": "Ordered primary destinations rendered identically in every frame (R6, R14)."
+        },
+        {
+         "name": "place",
+         "type": "string",
+         "doc": "Id of the current destination."
+        },
+        {
+         "name": "onPlaceChange",
+         "type": "(id: string) => void",
+         "doc": "Called when the user selects another destination."
+        },
+        {
+         "name": "onPlaceReselect",
+         "type": "((id: string) => void)",
+         "doc": "Called when the user taps the already-active tab in `ToolbarTabs` or `BottomTabs`."
+        },
+        {
+         "name": "navLabel",
+         "type": "string",
+         "doc": "Accessible name of the primary navigation landmark. Absent: toolkit's `words.shell.views`."
+        },
+        {
+         "name": "tools",
+         "type": "React.ReactNode",
+         "doc": "Toolbar actions placed at the end of the title bar (or `topActions` in `top=\"unified\"`) on wide frames."
+        },
+        {
+         "name": "status",
+         "type": "React.ReactNode",
+         "doc": "Status strip rendered in `AppShell`'s `status` region (under the title bar) when `frame.statusBar` is true on wide frames."
+        },
+        {
+         "name": "footer",
+         "type": "React.ReactNode",
+         "doc": "Optional footer strip forwarded to `AppShell`'s `footer` on wide frames (e.g. `KeyHints`)."
+        },
+        {
+         "name": "inspector",
+         "type": "React.ReactNode",
+         "doc": "Optional `Inspector` panel docked on wide frames and promoted to a full page on narrow frames."
+        },
+        {
+         "name": "inspectorAt",
+         "type": "\"sidebar\" | \"end\"",
+         "doc": "Where the docked inspector stands on wide frames: `'end'` (default) or `'sidebar'`."
+        },
+        {
+         "name": "actions",
+         "type": "React.ReactNode",
+         "doc": "Optional foot action bar forwarded to `AppShell actions`."
+        },
+        {
+         "name": "tabs",
+         "type": "React.ReactNode",
+         "doc": "Optional `DocumentTabs` (in `top=\"unified\"`) or view tabs strip under the title bar."
+        },
+        {
+         "name": "sidebarHeader",
+         "type": "React.ReactNode",
+         "doc": "Optional header placed above primary places in `Sidebar` when docked and in `Drawer` across `rail`, `tabs`, `drawer` and narrow frames (e.g. an account or workspace switcher)."
+        },
+        {
+         "name": "sidebarExtra",
+         "type": "React.ReactNode",
+         "doc": "Optional secondary sidebar groups (e.g. projects, folders, labels). Shown inside `Sidebar` when docked and reachable via the same `DrawerButton` → `Drawer` gesture in `rail`, `tabs`, `drawer` and narrow frames without duplicating primary `places`."
+        },
+        {
+         "name": "sidebarExtraLabel",
+         "type": "string",
+         "doc": "Accessible label for the `DrawerButton` / `Drawer` when opening `sidebarHeader` or `sidebarExtra` alone. Absent: `words.sidebar.open`."
+        },
+        {
+         "name": "sidebarFooter",
+         "type": "React.ReactNode",
+         "doc": "Optional footer for `Sidebar`, `Rail` or `Drawer` (e.g. `SidebarAccount`)."
+        },
+        {
+         "name": "drawerOpen",
+         "type": "boolean",
+         "doc": "Controlled open state of the navigation or secondary-groups `Drawer`. Omit for uncontrolled state."
+        },
+        {
+         "name": "onDrawerOpenChange",
+         "type": "((open: boolean) => void)",
+         "doc": "Called when the `Drawer` opens or closes."
+        },
+        {
+         "name": "pageHead",
+         "type": "Partial<PageHeadProps>",
+         "doc": "Optional overrides and additions for the narrow-frame `PageHead` (`title`, `description`, `start`, `end`, `search`, `searching`, `children`, `level`, `titleRef`)."
+        },
+        {
+         "name": "overlays",
+         "type": "React.ReactNode",
+         "doc": "Optional dialogs, sheets or command palettes mounted inside `AppShell` so desktop overlays open below the title bar."
+        },
+        {
+         "name": "desktop",
+         "type": "boolean",
+         "doc": "Native desktop window mode forwarded to `AppShell desktop`."
+        },
+        {
+         "name": "dragProps",
+         "type": "Readonly<Record<`data-${string}`, string>>",
+         "doc": "Window drag attributes forwarded to `TitleBar` or the unified top row."
+        },
+        {
+         "name": "windowControls",
+         "type": "React.ReactNode",
+         "doc": "Window buttons (`WindowControls`) forwarded to `TitleBar` or the unified top row."
+        },
+        {
+         "name": "steps",
+         "type": "Partial<AppShellSteps>",
+         "doc": "Custom responsive width thresholds forwarded to `AppShell steps`."
+        },
+        {
+         "name": "contentLabel",
+         "type": "string",
+         "doc": "Accessible name of the main content region. Absent: the active place's label or brand name."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Enables gesture motion on `Sidebar`, `Rail`, `Drawer` and `DrawerButton`."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "doc": "Application content; constrained to the active `measure` when `'page'` or `'prose'`."
+        },
+        {
+         "name": "ambient",
+         "type": "\"neotokyo\" | \"desk\" | \"corporate\" | \"warm\" | \"focus\" | \"editorial\" | \"kinetic\"",
+         "doc": "Curated ambient id whose recommended `FrameDef` drives the shell."
+        },
+        {
+         "name": "frame",
+         "type": "Partial<FrameDef>",
+         "doc": "Optional partial overrides applied on top of `ambientFrame(ambient)`."
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "AmbientBrand",
+       "doc": "App identity passed to `AmbientShell`: a plain name or `{ name, mark, page }` for `ToolbarBrand`.",
+       "fields": [
+        {
+         "name": "name",
+         "type": "string"
+        },
+        {
+         "name": "mark",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "page",
+         "type": "string | readonly string[]"
+        }
+       ]
+      },
+      {
+       "name": "AmbientPlace",
+       "doc": "One primary destination of an app rendered across every frame form (R6: icon required; R5: actionable counts only).",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Stable identifier matched against `place` and passed to `onPlaceChange`."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Visible label of the destination."
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "Semantic `IconName` or 16px glyph drawn beside the label (R6)."
+        },
+        {
+         "name": "count",
+         "type": "number",
+         "doc": "Optional actionable queue count shown on sidebar and drawer rows (R5: unread, inbox, due — never static totals)."
+        },
+        {
+         "name": "countLabel",
+         "type": "string",
+         "doc": "Accessible unit announced after `count` (e.g. `\"items\"`, `\"unread\"`)."
+        },
+        {
+         "name": "description",
+         "type": "React.ReactNode",
+         "doc": "Optional quiet subtitle shown under the title in narrow `PageHead`."
+        },
+        {
+         "name": "measure",
+         "type": "FrameMeasure",
+         "doc": "Overrides the active frame's `measure` for this destination (e.g. `'full'` for a board or split pane)."
+        },
+        {
+         "name": "ground",
+         "type": "FrameGround",
+         "doc": "Overrides the active frame's `ground` for this destination (e.g. `'paper'` for a list/form on a `'quiet'` frame — R4)."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean",
+         "doc": "Disables the destination without removing it (R14)."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "AmbientShellProps"
      ]
     },
     {
@@ -12802,7 +13789,7 @@
         },
         {
          "name": "ground",
-         "type": "\"quiet\" | \"paper\"",
+         "type": "\"paper\" | \"quiet\"",
          "doc": "What the content lies on. `paper` (the default) is the page: lists, text, forms. `quiet` is the sunken ground under a feed of cards (a `Card` for each thing, one under the other): the raised cards stand out from it by their fill, not only by their shadow, which is what tells them apart on a phone in daylight. On the quiet ground stand cards and the headings between them; a control with a sunken track of its own goes in a card or in a bar."
         },
         {
@@ -13188,7 +14175,7 @@
         },
         {
          "name": "tone",
-         "type": "\"spot\" | \"neutral\" | \"accent\" | \"success\" | \"warning\" | \"danger\"",
+         "type": "\"accent\" | \"neutral\" | \"spot\" | \"success\" | \"warning\" | \"danger\"",
          "doc": "A state of the document, as an 8px dot after its title: `accent` for changes not saved yet, `danger` for a save that failed. A dot is never the only sign (R2): the tab's name or what it shows says it in words."
         },
         {
@@ -13469,7 +14456,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
          "doc": "Optional Sigrid icon before the label."
         },
         {
@@ -14897,6 +15884,199 @@
    "import": "@acaprino/sigrid/assemblies",
    "files": [
     {
+     "file": "src/assemblies/agent-handoff.tsx",
+     "about": "A task passed from agent to agent like a relay: agents arranged in sequence with each agent's active or up-next\ntask, and handoff cards sitting between consecutive agents showing what transferred along, what got left behind\n(expandable to see why, with «Add back» when `onRestore` is supplied) and an optional copyable resume command.\nSupports both pointer drag-and-drop and full keyboard / tap-to-assign forward-only transfers (`onAssign`), adapts\nvia container queries (icon-only status below 760px, single-column vertical relay below 620px), and uses Sigrid's\nown tokens, icons across all packs, `CopyButton`, `Button`, `Badge`, `Dot`, forced-colors borders and EN/IT words.",
+     "components": [
+      {
+       "name": "AgentHandoff",
+       "doc": "Multi-agent relay board showing agents, active tasks, transferred vs lost handoff items, and forward assignment.",
+       "props": [
+        {
+         "name": "agents",
+         "type": "readonly HandoffAgent[]",
+         "required": true,
+         "doc": "Agents in relay order (left to right in LTR, top to bottom on narrow screens)."
+        },
+        {
+         "name": "handoffs",
+         "type": "readonly Handoff[]",
+         "required": true,
+         "doc": "Completed handoffs grouped after their source agent, latest on top."
+        },
+        {
+         "name": "tasks",
+         "type": "readonly HandoffTask[]",
+         "required": true,
+         "doc": "Tasks tracked across the relay; matched to agents by `agent` id and to handoffs by `title`."
+        },
+        {
+         "name": "onAssign",
+         "type": "((task: HandoffTask, agent: HandoffAgent) => void)",
+         "doc": "Called when a handoff card is dragged or assigned forward to a later agent. Never moves backwards."
+        },
+        {
+         "name": "onRestore",
+         "type": "((handoff: Handoff, item: HandoffItem) => void)",
+         "doc": "Called when «Add back» is clicked on a lost handoff item."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Accessible region label. Absent: localized «Agent handoff» / «Passaggio tra agenti»."
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "Handoff",
+       "doc": "One transfer between `from` and `to` agents for a task.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "from",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "to",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "task",
+         "type": "string",
+         "required": true,
+         "doc": "Task title matching a `HandoffTask.title` for logo and status context."
+        },
+        {
+         "name": "items",
+         "type": "readonly HandoffItem[]",
+         "required": true
+        },
+        {
+         "name": "command",
+         "type": "string",
+         "doc": "Optional shell or session command to resume work on the receiving agent (shown with `CopyButton`)."
+        },
+        {
+         "name": "note",
+         "type": "string",
+         "doc": "Optional short summary note on the transfer."
+        }
+       ]
+      },
+      {
+       "name": "HandoffAgent",
+       "doc": "One agent in the relay sequence.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "name",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "model",
+         "type": "string"
+        },
+        {
+         "name": "avatar",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "description",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "HandoffItem",
+       "doc": "One item included in (or dropped from) a handoff between two agents.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "kind",
+         "type": "HandoffItemKind",
+         "doc": "Item kind determines its leading Sigrid icon (`file`, `source`, `fact`, `decision`, `note`, `subagent`)."
+        },
+        {
+         "name": "lost",
+         "type": "boolean",
+         "doc": "True when this item did not survive the handoff (rendered struck through; opens to show `why`)."
+        },
+        {
+         "name": "why",
+         "type": "string",
+         "doc": "Short explanation of why a lost item was left behind."
+        }
+       ]
+      },
+      {
+       "name": "HandoffTask",
+       "doc": "A task moving through the agent relay.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "logo",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "status",
+         "type": "HandoffTaskStatus",
+         "required": true
+        },
+        {
+         "name": "agent",
+         "type": "string",
+         "doc": "Id of the agent currently holding this task."
+        },
+        {
+         "name": "note",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "AgentHandoffProps"
+     ]
+    },
+    {
      "file": "src/assemblies/agent-steering.tsx",
      "about": "An agent at work, steered while it runs: what it is doing as a path of steps, the notes that wait for its next step,\nand the field a note is written in. A note either waits its turn (Enter, or the field's button: it goes in the queue\nand the agent takes it when it starts its next step) or is applied to the step under way at once (Ctrl+Enter, Cmd on a\nMac, or «Now»). A note the agent took is shown under the step that took it, so a reader sees later which instruction\nchanged which step. The app holds the run as data (the steps, the queue, the state) and talks to its agent; this part\ndraws it and tells the app what the person did: queued a note, applied one now, took one away, paused, resumed.\nIt is the toolkit's parts and nothing more: `Steps` for the plan, `PromptInput` for the field, `Button` for the rest.\nWhat it decides, so every app's run behaves alike: the one solid button is the field's, which queues (R3), and every\nother is `outline` or `ghost`; «Pause» and «Resume» are one button in one place, off with its reason once the run has\nended, and the field is off then, neither left out (R14); the time is the app's words, written out, so a clock ticks\nonly when the app says a new one; nothing moves by itself. Queueing, applying, taking away and a note taken by a\nstep are said to screen readers in a polite live region.\nWith motion on (`animated`, or `MotionProvider`) a note that joins the queue, and one a step takes, rises into its\nplace as a row added to a list does (those that arrive together one after the other), and the icon of the pause\nbutton is stamped when the run changes state; never at the first paint. A run under way has the theme's second\ncolour as a dot before its state (the spot: what is running now); it stands still. A note confirmed by its id also\ncues its destination. The small mark travels only between nearby visible points.",
      "components": [
@@ -15575,6 +16755,11 @@
          "doc": "A line under the title: what signing up gives."
         },
         {
+         "name": "placeholders",
+         "type": "{ name?: string | undefined; email?: string | undefined; password?: string | undefined; }",
+         "doc": "Optional input placeholders for name, email and password fields."
+        },
+        {
          "name": "animated",
          "type": "boolean",
          "doc": "Its buttons answer the press. Absent: as `MotionProvider` says."
@@ -15609,7 +16794,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
          "doc": "One of Sigrid's icons, drawn while the logo loads, or in its place."
         }
        ]
@@ -16320,7 +17505,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…"
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…"
         },
         {
          "name": "items",
@@ -17375,7 +18560,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
          "doc": "An icon before the name, by one of Sigrid's names, when it tells what the command does."
         }
        ]
@@ -17672,7 +18857,7 @@
         },
         {
          "name": "movements",
-         "type": "readonly (\"reject\" | \"detent\" | \"cue\" | \"sidebar\" | \"dialog\" | \"progress\" | \"pop\" | \"palette\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"drawer\" | \"ava…",
+         "type": "readonly (\"reject\" | \"detent\" | \"cue\" | \"sidebar\" | \"drawer\" | \"dialog\" | \"progress\" | \"pop\" | \"palette\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"ava…",
          "doc": "Show only these individual movements beside the main switch. Omit for the full registry."
         }
        ]
@@ -19761,12 +20946,12 @@
         },
         {
          "name": "leftIcon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
          "doc": "The icons of the two buttons. Default the two arrows."
         },
         {
          "name": "rightIcon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…"
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…"
         },
         {
          "name": "layout",
@@ -19922,6 +21107,175 @@
      ],
      "also": [
       "ThemeGalleryProps"
+     ]
+    },
+    {
+     "file": "src/assemblies/trace-waterfall.tsx",
+     "about": "Hierarchical timeline waterfall of an agent run: every agent, sub-agent, LLM call and tool call plotted as a bar on\nan auto-scaling time axis, with recursive cost and token roll-ups, slowest finished call marking, collapsed parent\nchild-ticks, WAI-ARIA tree roving-tabindex navigation, and an inspectable Sigrid `Dialog` showing input, output,\nerror, model, tokens and cost. Adapts via container queries (stacked rows under 560px, hidden detail under 360px),\nuses Sigrid tokens, harmony/semantic tints, forced-colors rules, non-looping live marks and EN/IT words.",
+     "components": [
+      {
+       "name": "TraceWaterfall",
+       "doc": "Hierarchical execution waterfall with live/completed span bars, cost/token roll-ups, tree keyboarding and details dialog.",
+       "props": [
+        {
+         "name": "root",
+         "type": "TraceSpan",
+         "required": true,
+         "doc": "Root span of the run tree."
+        },
+        {
+         "name": "now",
+         "type": "number",
+         "doc": "Controlled elapsed clock in ms from run start (useful for demos and replays)."
+        },
+        {
+         "name": "startedAt",
+         "type": "number",
+         "doc": "Epoch ms when the run began; ticks an internal clock while any span is running if `now` is absent."
+        },
+        {
+         "name": "collapsed",
+         "type": "readonly string[]",
+         "doc": "Controlled ids of collapsed parent spans."
+        },
+        {
+         "name": "defaultCollapsed",
+         "type": "readonly string[]",
+         "doc": "Initial collapsed span ids when uncontrolled."
+        },
+        {
+         "name": "onCollapsedChange",
+         "type": "((ids: string[]) => void)"
+        },
+        {
+         "name": "openId",
+         "type": "string | null",
+         "doc": "Controlled id of the span whose details dialog is open."
+        },
+        {
+         "name": "defaultOpenId",
+         "type": "string | null",
+         "doc": "Initial open span id when uncontrolled."
+        },
+        {
+         "name": "onOpenChange",
+         "type": "((id: string | null, span?: TraceSpan) => void)"
+        },
+        {
+         "name": "markSlowest",
+         "type": "boolean",
+         "doc": "Mark the slowest finished LLM or tool call with a «Slowest» tag. Default `true`."
+        },
+        {
+         "name": "minRange",
+         "type": "number",
+         "doc": "Shortest time window on the axis in ms. Default `10000`."
+        },
+        {
+         "name": "formatCost",
+         "type": "((amount: number) => string)",
+         "doc": "Custom cost formatter. Defaults to USD formatting (e.g. `$0.042`)."
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "doc": "Heading in the summary bar. Absent: localized «Trace» / «Traccia»."
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "TraceSpan",
+       "doc": "One span in a `TraceWaterfall` execution tree. Times (`start`, `end`) are ms from run start.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "name",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "kind",
+         "type": "TraceSpanKind",
+         "required": true
+        },
+        {
+         "name": "status",
+         "type": "TraceSpanStatus",
+         "required": true
+        },
+        {
+         "name": "start",
+         "type": "number",
+         "required": true,
+         "doc": "Milliseconds from start of the run."
+        },
+        {
+         "name": "end",
+         "type": "number",
+         "doc": "Milliseconds from start of the run. Omit while `status === 'running'`."
+        },
+        {
+         "name": "detail",
+         "type": "string",
+         "doc": "Short muted context beside the name (model name, search query, file path)."
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode",
+         "doc": "Optional custom 14px icon or logo. Defaults to a Sigrid icon for `kind`."
+        },
+        {
+         "name": "model",
+         "type": "string"
+        },
+        {
+         "name": "tokensIn",
+         "type": "number"
+        },
+        {
+         "name": "tokensOut",
+         "type": "number"
+        },
+        {
+         "name": "cost",
+         "type": "number",
+         "doc": "Span's own cost (parent agents add up their children automatically)."
+        },
+        {
+         "name": "input",
+         "type": "string"
+        },
+        {
+         "name": "output",
+         "type": "string"
+        },
+        {
+         "name": "error",
+         "type": "string"
+        },
+        {
+         "name": "children",
+         "type": "readonly TraceSpan[]"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "TraceWaterfallProps"
      ]
     },
     {
@@ -20185,12 +21539,12 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
          "doc": "A meaning of Sigrid's icons (`folder`, `file`…); a name Sigrid does not draw is an empty slot. In a tree where some rows have one, a row without keeps an empty slot (R6)."
         },
         {
          "name": "openIcon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
          "doc": "The icon of a branch while it is open (`folderOpen` for a `folder`). Absent: `icon`, open or closed."
         },
         {
@@ -20931,6 +22285,14 @@
      ]
     },
     {
+     "file": "src/internal/agent-handoff-model.ts",
+     "about": "Pure relay indexing and assignment rules for `AgentHandoff`: forward-only relay direction, latest-on-top handoff\ngrouping between consecutive agents, and resolving each agent's visible active or up-next task.",
+     "also": [
+      "HandoffItemKind",
+      "HandoffTaskStatus"
+     ]
+    },
+    {
      "file": "src/internal/text-mirror.tsx",
      "about": "The pieces of a text box's text that an app recognized (a date, a place, a name), coloured under the words while\nthey are written: the `marks` of `PromptInput` and of `LinesComposer`, drawn here once for both. A text box cannot\ncolour part of its text, so the box is made transparent over a mirror of it: the same text in the same font,\npadding, line height and wrapping, which draws each piece on the soft ground of its colour with the ink that reads\non it, and scrolls with the box. The caret, the selection and every key stay the box's own; the mirror is hidden\nfrom screen readers and from the pointer. The part that uses it names its slots (`<slot>-body`, `<slot>-mirror`,\n`<slot>-mark`) and gives the classes of its text and its padding: the same constant it puts on its box, or the words\nof the two would sit apart.",
      "types": [
@@ -20955,6 +22317,14 @@
         }
        ]
       }
+     ]
+    },
+    {
+     "file": "src/internal/trace-waterfall-model.ts",
+     "about": "Pure tree flattening, recursive cost/token roll-up, slowest-call detection, and auto-scaling timeline axis math for\n`TraceWaterfall`. Zero React dependencies so every calculation stays deterministic and directly testable.",
+     "also": [
+      "TraceSpanKind",
+      "TraceSpanStatus"
      ]
     }
    ]
@@ -21139,7 +22509,7 @@
         },
         {
          "name": "surface",
-         "type": "\"quiet\" | \"paper\" | \"raised\"",
+         "type": "\"paper\" | \"quiet\" | \"raised\"",
          "doc": "The surface the table is on, for the headings that stay in sight, which must cover the rows under them in its colour: the page (default), a raised card or the quiet fill."
         },
         {
@@ -21617,7 +22987,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…"
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…"
         },
         {
          "name": "span",
@@ -22273,7 +23643,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
          "doc": "One of Sigrid's icons before the name."
         },
         {
@@ -22323,7 +23693,7 @@
         },
         {
          "name": "actionIcon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
          "doc": "The icon of that button, one of Sigrid's. Default `play`."
         },
         {
@@ -22763,7 +24133,7 @@
         },
         {
          "name": "cursorStyle",
-         "type": "\"underline\" | \"bar\" | \"block\"",
+         "type": "\"bar\" | \"underline\" | \"block\"",
          "doc": "The shape of the cursor."
         },
         {
@@ -23047,7 +24417,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
          "doc": "In place of the panel's `params` (`DockTabParams`)."
         },
         {
@@ -23121,7 +24491,7 @@
        "fields": [
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\" | \"chevr…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
          "doc": "An icon before the title."
         },
         {
@@ -23690,6 +25060,11 @@
          "name": "stacked",
          "type": "boolean",
          "doc": "Stack areas when `area` is true. Default false."
+        },
+        {
+         "name": "yDomain",
+         "type": "readonly [number, number] | \"auto\" | \"zero\"",
+         "doc": "Numeric y-axis domain: `'zero'` (default, starts at 0), `'auto'` (fits plotted values with calm padding for narrow series such as body weight), or an explicit `[min, max]` tuple."
         }
        ]
       },
@@ -24280,7 +25655,7 @@
     },
     {
      "file": "src/assemblies/Treemap.tsx",
-     "about": "A whole and the weight of its parts, as a map of tiles: each part is a rectangle whose area is its share (the\nlanguages of a repository by their files, the folders of a disk by their size, a budget by its entries). It reads\nwell where the parts are many and of very different weight, where a pie has too many slices and a bar chart too\nmany rows. It needs nothing of Recharts: the tiles are laid out here (squarified, so they stay close to squares)\nand drawn as the page's own elements.\nThe colours are Sigrid's, never the app's (R10, R11): each part takes a tint of the eighteen (`hue`, or the next\nfree one), drawn on the quiet steps of that tint's twelve-step scale in the page's scheme and the chart's tone: a\ntile is the background of a component (step 3; step 4 under the pointer, step 5 chosen), its words the tint's own\nink (step 12), so every tile has the same weight to the eye and the map stays calm. Never a saturated block.\nThe parts are drawn largest first; those beyond `maxItems` are one neutral tile, «Other». A tile too small for its\nname shows none: a line under the map says the part under the pointer or with the focus, whole, and the legend\n(an 8px dot, the name, the figures) holds every tint. For screen readers the map is a list, each part read whole\n(«Python: 412 files, 38%»). With `onSelect` a tile is a button, and the chosen one is pressed.\nTwo things make it the map of a tree of things: a part's `group` (the folder it is in) draws the parts of one group\ntogether in a quiet frame with the group's name, the frames themselves sized by what they hold; a part's `kind`\n(its language, its type) gives one tint to every part of that kind, and the legend then lists the kinds with their\nweight. `FileMap` is that map for the files of a repository, from their paths.\nWith motion on a tile's colour eases under the pointer, and when the parts change (a scan that goes on, a filter)\nthe tiles and the frames move to their new places and sizes in the time of a progress; a change of the box's width\nmoves nothing, and nothing moves at the first paint.",
+     "about": "A whole and the weight of its parts, as a map of tiles: each part is a rectangle whose area is its share (the\nlanguages of a repository by their files, the folders of a disk by their size, a budget by its entries). It reads\nwell where the parts are many and of very different weight, where a pie has too many slices and a bar chart too\nmany rows. It needs nothing of Recharts: the tiles are laid out here (squarified, so they stay close to squares)\nand drawn as the page's own elements.\nThe colours are Sigrid's, never the app's (R10, R11): each part takes a tint of the eighteen (`hue`, or the next\nfree one), drawn on the quiet steps of that tint's twelve-step scale in the page's scheme and the chart's tone: a\ntile is the background of a component (step 3; step 4 under the pointer, step 5 chosen), its words the tint's own\nink (step 12), so every tile has the same weight to the eye and the map stays calm. Never a saturated block.\nThe parts are drawn largest first; those beyond `maxItems` are one neutral tile, «Other». A tile too small for its\nname shows none: a line under the map says the part under the pointer or with the focus, whole, and the legend\n(an 8px dot, the name, the figures) holds every tint. For screen readers the map is a list, each part read whole\n(«Python: 412 files, 38%»). With `onSelect` a tile is a button, and the chosen one is pressed.\nTwo things make it the map of a tree of things: a part's `group` (the folder it is in) draws the parts of one group\ntogether in a quiet frame with the group's name, the frames themselves sized by what they hold; a part's `kind`\n(its language, its type) gives one tint to every part of that kind, and the legend then lists the kinds with their\nweight. `FileMap` is that map for the files of a repository, from their paths.\nThe shares are of the parts drawn, or of a larger whole the app names (`total`: a drive's size, beside the folders\nlisted on it), so that the map and a list beside it say the same share; the tiles still fill the map.\nWith motion on a tile's colour eases under the pointer, and when the parts change (a scan that goes on, a filter)\nthe tiles and the frames move to their new places and sizes in the time of a progress; a change of the box's width\nmoves nothing, and nothing moves at the first paint.",
      "components": [
       {
        "name": "FileMap",
@@ -24325,6 +25700,11 @@
          "name": "showLegend",
          "type": "boolean",
          "doc": "The list under the map: every part with its value and its share, or every kind when the parts have one. On by default."
+        },
+        {
+         "name": "total",
+         "type": "number",
+         "doc": "The whole the shares are of, where it is larger than the parts (a drive's size, beside the folders listed on it): the share of each part, in its tile, in the line under the map and in the legend, is of it. The tiles still fill the map. Absent, or not larger than the parts: the sum of the parts."
         },
         {
          "name": "files",
@@ -24394,6 +25774,11 @@
          "name": "height",
          "type": "number",
          "doc": "The height of the map, in pixels. 240 by default."
+        },
+        {
+         "name": "total",
+         "type": "number",
+         "doc": "The whole the shares are of, where it is larger than the parts (a drive's size, beside the folders listed on it): the share of each part, in its tile, in the line under the map and in the legend, is of it. The tiles still fill the map. Absent, or not larger than the parts: the sum of the parts."
         },
         {
          "name": "className",

@@ -187,20 +187,23 @@ Passing `null` to `applyHeadingFont` or `applyNumericFont` restores the inherite
 
 `AMBIENTS` exports seven artistic GUI directions matched to an app's purpose, target audience and market. Each pairs
 existing theme dials (`shape`/`radii`, `controls`, `keys`, `sidebar`, `material`, `harmony`, `tone`, `dark`),
-typography (`font`, `heading`, optional `numeric` and `--font-mono`), `density`, and a recommended icon pack id without custom CSS:
+typography (`font`, `heading`, optional `numeric` and `--font-mono`), `density`, a recommended icon pack id, a sound
+pack, and a recommended structural `FrameDef` (`frame`, read with `ambientFrame(id)` and consumed by `AmbientShell` from
+`@acaprino/sigrid/layout`) without custom CSS:
 
-- `neotokyo` (**Programming · DevOps · AI agents**): `Exo 2` UI, `Chakra Petch` headings, `JetBrains Mono` figures/code, `square` 0px, `controls: 'strong'`, `keys: 'boxed'`, `material: 'glass'`, `compact`, `vivid`, `tetradic`, `deep` tinted dark; pairs with `NEOTOKYO_ICONS`.
-- `desk` (**Finance · Trading · Operations**): `IBM Plex Sans` UI + `JetBrains Mono` figures/code, signal amber on deep neutral dark, `square` 0px, `controls: 'strong'`, `keys: 'boxed'`, `sidebar: 'scura'`, `solid`, `compact`, `vivid`, `complementary`; pairs with `TABLER_ICONS`.
-- `corporate` (**Management · B2B · Team work**): `Instrument Sans`, `sharp` 2/4/6px, `sidebar: 'piena'`, `solid`, `normal`, `balanced`, `monochromatic`, standard neutral dark; pairs with `LUCIDE_ICONS`.
-- `warm` (**Personal · Lifestyle · Consumer**): `Nunito`, plush 18px cards and `9999px` pill buttons/chips, `glass`, `analogous`, `vivid`, warm tinted surfaces; pairs with `PHOSPHOR_ICONS`.
-- `focus` (**Productivity · ADHD · Daily focus**): `Lexend`, `soft` 4/6/10px, `large` 48px density, `calm`, `monochromatic`, `solid`, soft neutral dark; pairs with `DREAMDIVER_ICONS`.
-- `editorial` (**Learning · Knowledge · Reading**): `Atkinson Hyperlegible Next` UI, `Source Serif 4` headings, warm paper, `soft`, `normal`, `calm`, `tetradic`; pairs with `XIOX_ICONS`.
-- `kinetic` (**Sport · Fitness · Nutrition**): `Figtree` across UI, titles and tabular figures, Nitro orange (`#d14500`, true seed fill) on cool off-white light surfaces and neutral charcoal dark surfaces (`standard`), `14px` cards, `10px` buttons + `9999px` pill chips, `controls: 'strong'`, `solid`, `normal`, `vivid`, `monochromatic`; pairs with `PHOSPHOR_ICONS`.
+- `neotokyo` (**Programming · DevOps · AI agents** · frame `hud`: `line`, `rail`, `statusBar`, `full`): `Exo 2` UI, `Chakra Petch` headings, `JetBrains Mono` figures/code, `square` 0px, `controls: 'strong'`, `keys: 'boxed'`, `material: 'glass'`, `compact`, `vivid`, `tetradic`, `deep` tinted dark; pairs with `NEOTOKYO_ICONS`.
+- `desk` (**Finance · Trading · Operations** · frame `workstation`: `line`, `tabs`, `statusBar`, `full`): `IBM Plex Sans` UI + `JetBrains Mono` figures/code, signal amber on deep neutral dark, `square` 0px, `controls: 'strong'`, `keys: 'boxed'`, `sidebar: 'scura'`, `solid`, `compact`, `vivid`, `complementary`; pairs with `TABLER_ICONS`.
+- `corporate` (**Management · B2B · Team work** · frame `workspace`: `sheet`, `sidebar`, `full`): `Instrument Sans`, `sharp` 2/4/6px, `sidebar: 'piena'`, `solid`, `normal`, `balanced`, `monochromatic`, standard neutral dark; pairs with `LUCIDE_ICONS`.
+- `warm` (**Personal · Lifestyle · Consumer** · frame `feed`: `sheet`, `tabs`, `quiet`, `prose`): `Nunito`, plush 18px cards and `9999px` pill buttons/chips, `glass`, `analogous`, `vivid`, warm tinted surfaces; pairs with `PHOSPHOR_ICONS`.
+- `focus` (**Productivity · ADHD · Daily focus** · frame `focus`: `sheet`, `drawer`, `prose`): `Lexend`, `soft` 4/6/10px, `large` 48px density, `calm`, `monochromatic`, `solid`, soft neutral dark; pairs with `DREAMDIVER_ICONS`.
+- `editorial` (**Learning · Knowledge · Reading** · frame `reading`: `sheet`, `top: 'unified'`, `sidebar`, `prose`): `Atkinson Hyperlegible Next` UI, `Source Serif 4` headings, warm paper, `soft`, `normal`, `calm`, `tetradic`; pairs with `XIOX_ICONS`.
+- `kinetic` (**Sport · Fitness · Nutrition** · frame `scoreboard`: `line`, `rail`, `page`): `Figtree` across UI, titles and tabular figures, Nitro orange (`#d14500`, true seed fill) on cool off-white light surfaces and neutral charcoal dark surfaces (`standard`), `14px` cards, `10px` buttons + `9999px` pill chips, `controls: 'strong'`, `solid`, `normal`, `vivid`, `monochromatic`; pairs with `PHOSPHOR_ICONS`.
 
 Build the `ThemeDef` with `ambientTheme({ ambient: 'kinetic', color })` (omit `color` to use the ambient's
-recommended seed), pair it with `ambientTone('kinetic')`, and call `applyAmbient(document.documentElement, 'kinetic')`
+recommended seed), pair it with `ambientTone('kinetic')`, read its structural frame with `ambientFrame('kinetic')` or
+pass `ambient="kinetic"` to `<AmbientShell>` (`@acaprino/sigrid/layout`), and call `applyAmbient(document.documentElement, 'kinetic')`
 for typography and density (or pass `{ scheme }` to apply theme tokens in the same call). Preview all seven styles live
-on any of the 15 apps in **App prototypes** (`?view=prototypes&ambient=kinetic`).
+in **Layouts → AmbientShell** (`?view=layouts#ambient-shell`) and on any of the 15 apps in **App prototypes** (`?view=prototypes&ambient=kinetic`).
 
 ## Style directions
 
@@ -233,7 +236,7 @@ applyDirection(document.documentElement, DIRECTION)
 motion feel. `theme.css` reads the attribute for the physics, so a direction changes at once on a running page with
 no stylesheet to load. The rest is data on `directionById(DIRECTION)` for the parts an app mounts once at its root:
 `iconPack` names the pack for `IconProvider`, `soundPack` the one for `InteractionSound` and `SoundSettings`, `motion`
-the `ease` and `pace` of `MotionProvider`, and `frame` the form of `AppShell`.
+the `ease` and `pace` of `MotionProvider`, and `frame` is the `FrameDef` for `<AmbientShell frame={…}>`.
 
 `imago` is the toolkit as it draws with no direction: no rule of the stylesheet names it, and an app that never calls
 `applyDirection` is unchanged. A direction may also be put on a part of the page (a preview), with a scheme:
@@ -803,6 +806,8 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   `items` (a `label`, a `value`, and when needed a `kind` that gives the tint and a `group` that frames the parts of
   one folder together), `FileMap` from `files` (a `path`, a `size`, a `kind` such as the language). The tints are
   Sigrid's, on the quiet steps of each tint's scale; an app passes no colour. With `onSelect` a tile is a button.
+  `total` names a whole larger than the parts (a drive's size, beside the folders listed on it): every share is of it,
+  so the map says the share a list beside it says, and the tiles still fill the map.
 - `AgentSteering` (`/assemblies`) is an agent steered while it runs: its plan as `Steps`, the notes that wait for its
   next step, and the field a note is written in. Enter or the field's button queues a note (`onQueue`); Ctrl+Enter or
   «Now» applies it to the step under way (`onInterrupt`); a waiting note can be applied now or taken away

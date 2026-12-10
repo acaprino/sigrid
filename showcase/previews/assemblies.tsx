@@ -1,7 +1,7 @@
 // Compact visual examples for the assemblies in the showcase catalog.
 import { WidgetGridExample } from '../widget-grid'
 import type { ReactNode } from 'react'
-import { AttachmentMarks, AuthForm, Board, BoardCard, CardCarousel, ContactForm, LinesComposer, ScheduleEventItem, ScheduleSpanBar, SwipeDeck, SwipePager, Tree } from '../../src/assemblies'
+import { AgentHandoff, AttachmentMarks, AuthForm, Board, BoardCard, CardCarousel, ContactForm, LinesComposer, ScheduleEventItem, ScheduleSpanBar, SwipeDeck, SwipePager, TraceWaterfall, Tree } from '../../src/assemblies'
 import { Heatmap } from '../../src/assemblies/Heatmap'
 import { Treemap } from '../../src/assemblies/Treemap'
 import { LineChart } from '../../src/chart'
@@ -77,6 +77,45 @@ export const assemblyPreviews = {
         ]}
       />
     </Column>
+  ),
+  'agent-handoff': (
+    <AgentHandoff
+      animated={false}
+      agents={[
+        { id: 'a1', name: 'Claude Code', model: 'Opus' },
+        { id: 'a2', name: 'Codex', model: 'GPT-5' },
+      ]}
+      handoffs={[
+        {
+          id: 'p-h1',
+          from: 'a1',
+          to: 'a2',
+          task: 'Session #42',
+          items: [
+            { id: 'i1', label: 'receipt.ts', kind: 'file' },
+            { id: 'i2', label: '3 logs', kind: 'note', lost: true, why: 'Trimmed for budget' },
+          ],
+        },
+      ]}
+      tasks={[{ id: 'p-t1', title: 'Session #42', status: 'working', agent: 'a2' }]}
+    />
+  ),
+  'trace-waterfall': (
+    <TraceWaterfall
+      animated={false}
+      root={{
+        id: 'p-root',
+        name: 'Orchestrator',
+        kind: 'agent',
+        status: 'done',
+        start: 0,
+        end: 4800,
+        children: [
+          { id: 'p-llm', name: 'Plan', kind: 'llm', status: 'done', start: 200, end: 2100, cost: 0.042 },
+          { id: 'p-tool', name: 'verify', kind: 'tool', status: 'done', start: 2200, end: 4600 },
+        ],
+      }}
+    />
   ),
   'lines-composer': (
     <LinesComposer

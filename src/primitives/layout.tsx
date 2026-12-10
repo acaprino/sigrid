@@ -50,9 +50,9 @@ function own(props: LayoutAttributes): LayoutAttributes {
 const listRole = (as: LayoutElement) => (as === "ul" || as === "ol" ? "list" : undefined)
 
 const ALIGN = { stretch: "items-stretch", start: "items-start", center: "items-center", end: "items-end" } as const
-// The widest a pile grows, centred in its place: a column of text (65 characters) or a column of content that reads as
+// The widest a pile grows, centred in its place: a compact form (384px), a column of text (65 characters) or a column of content that reads as
 // one (a list with a field over it, a message), 768px.
-const WIDTH = { prose: "mx-auto w-full max-w-prose", page: "mx-auto w-full max-w-3xl" } as const
+const WIDTH = { form: "mx-auto w-full max-w-sm", prose: "mx-auto w-full max-w-prose", page: "mx-auto w-full max-w-3xl" } as const
 // A pile that fills: the whole height of a region that is a block (`h-full`), what the other parts leave of one that is
 // a pile (`flex-1`), and it gives way (`min-h-0`), so a list in it scrolls instead of pushing.
 const FILL = "h-full min-h-0 flex-1"
@@ -78,7 +78,7 @@ export type ColumnProps = LayoutAttributes & {
   align?: keyof typeof ALIGN | undefined
   /** The element it is: a `div` (the default), or a list, a list item, a section, an aside, a navigation. A list keeps `role="list"`. */
   as?: LayoutElement | undefined
-  /** The widest it grows, centred in its place: `prose` a column of text (about 65 characters), `page` a column of content that reads as one (768px). Absent: as wide as its place. */
+  /** The widest it grows, centred in its place: `form` a compact form (384px), `prose` a column of text (about 65 characters), `page` a column of content that reads as one (768px). Absent: as wide as its place. */
   width?: keyof typeof WIDTH | undefined
   /**
    * As tall as the region that holds it, which gives it its height (the content of the frame, a pane, the body of a

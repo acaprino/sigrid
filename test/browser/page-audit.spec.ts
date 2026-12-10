@@ -6,7 +6,12 @@ import { expect, test, type Page } from 'playwright/test'
 import { auditPage } from '../../bin/page-audit.mjs'
 
 /** What an app would have to mend: the toolkit's own known shortfalls are counted apart. */
-const found = async (page: Page, touch: boolean) => (await page.evaluate(auditPage, { touch })).findings.filter((finding) => !finding.known)
+const found = async (page: Page, touch: boolean) => (await page.evaluate(auditPage, {
+  touch,
+  // The showcase's own galleries draw each choice in that choice's theme (other radii than the page's): they are
+  // drawings around the example app, not the app.
+  ignore: [{ selector: '[data-gallery-option]', reason: 'A drawing of another theme, in the showcase around the example app' }],
+})).findings.filter((finding) => !finding.known)
 
 test('the example apps pass on a computer', async ({ page }) => {
   for (const url of ['/settings.html', '/?view=prototypes&device=desktop#examples-daylist']) {
