@@ -767,7 +767,7 @@ function Phone({ direction, frame }: { direction: DirectionId; frame?: Partial<F
                 </SheetDescription>
               </SheetHeader>
               <SheetBody>
-                <Column gap="md">
+                <Column gap="md" pad="md">
                   <ToggleGroup aria-label="Side" value={side} onValueChange={(v) => setSide(v)} fill>
                     <ToggleGroupItem value="buy">Buy {px(quote.ask)}</ToggleGroupItem>
                     <ToggleGroupItem value="sell">Sell {px(quote.bid)}</ToggleGroupItem>
@@ -799,7 +799,7 @@ function Phone({ direction, frame }: { direction: DirectionId; frame?: Partial<F
       }
     >
       {place === 'markets' ? (
-        <ItemList aria-label="Markets" divided flush>
+        <ItemList aria-label="Markets" divided>
           {shown.map((q) => (
             <ItemRow
               key={q.symbol}
@@ -855,7 +855,7 @@ function Phone({ direction, frame }: { direction: DirectionId; frame?: Partial<F
           </ItemGroup>
         </Column>
       ) : more === 'signals' ? (
-        <ItemList aria-label="Signals" divided flush>
+        <ItemList aria-label="Signals" divided>
           {SIGNALS.map((sig) => (
             <ItemRow key={sig.id} title={sig.title} description={sig.about} leading={<Icon name={sig.icon} />} meta={sig.when} />
           ))}
@@ -863,7 +863,7 @@ function Phone({ direction, frame }: { direction: DirectionId; frame?: Partial<F
       ) : more === 'board' ? (
         <PhoneBoard />
       ) : more === 'strategy' ? (
-        <ItemList aria-label="Steps of the strategy" divided flush>
+        <ItemList aria-label="Steps of the strategy" divided>
           {FLOW_NODES.map((n) => (
             <ItemRow key={n.id} title={n.label} description={n.detail} leading={n.icon ? <Icon name={n.icon} /> : undefined} end={n.state ? <Badge tone={n.state === 'failed' ? 'danger' : n.state === 'waiting' ? 'warning' : n.state === 'running' ? 'spot' : 'success'}>{n.state}</Badge> : undefined} />
           ))}
@@ -873,7 +873,7 @@ function Phone({ direction, frame }: { direction: DirectionId; frame?: Partial<F
       ) : more === 'journal' ? (
         <Journal />
       ) : (
-        <ItemList aria-label="More" divided flush>
+        <ItemList aria-label="More" divided>
           {MORE.map((m) => (
             <ItemRow key={m.id} title={m.label} description={m.about} leading={<Icon name={m.icon} />} end={<Icon name="chevron" />} onClick={() => setMore(m.id)} />
           ))}
