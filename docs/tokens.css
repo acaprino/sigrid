@@ -302,6 +302,105 @@
     --surface-field: var(--surface-field-dark);
   }
 }
+:where(:root, :host) {
+  --card-pad: 1rem;
+  --card-gap: 0.75rem;
+  --card-title-size: 1rem;
+  --card-title-leading: 1.25rem;
+  --card-description-size: 0.75rem;
+  --card-description-leading: 1rem;
+  --page-pad: 1.5rem;
+  --page-gap: 1.5rem;
+}
+[data-direction="clean"], [data-direction="clean"] :where([data-scheme], [style*="--elevation-xs"]) {
+  --flat: 0 0 0 0 transparent;
+  --edge: 0 0 0 1px var(--color-line);
+  --elevation-light-xs: var(--edge);
+  --elevation-light-sm: var(--edge), 0 1px 2px 0 color-mix(in srgb, var(--color-drop) 6%, transparent);
+  --elevation-light-md: var(--edge), 0 4px 6px -1px color-mix(in srgb, var(--color-drop) 9%, transparent), 0 2px 4px -2px color-mix(in srgb, var(--color-drop) 8%, transparent);
+  --elevation-light-lg: var(--edge), 0 10px 15px -3px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 4px 6px -4px color-mix(in srgb, var(--color-drop) 8%, transparent);
+  --elevation-light-float: var(--edge), 0 20px 25px -5px color-mix(in srgb, var(--color-drop) 11%, transparent), 0 8px 10px -6px color-mix(in srgb, var(--color-drop) 9%, transparent);
+  --elevation-dark-xs: var(--edge);
+  --elevation-dark-sm: var(--edge), 0 1px 2px 0 color-mix(in srgb, var(--color-drop) 40%, transparent);
+  --elevation-dark-md: var(--edge), 0 4px 8px -2px color-mix(in srgb, var(--color-drop) 55%, transparent);
+  --elevation-dark-lg: var(--edge), 0 12px 20px -4px color-mix(in srgb, var(--color-drop) 65%, transparent);
+  --elevation-dark-float: var(--edge), 0 20px 28px -6px color-mix(in srgb, var(--color-drop) 72%, transparent);
+  --surface-button-solid-light: var(--flat);
+  --surface-button-solid-dark: var(--flat);
+  --surface-button-pressed: var(--flat);
+  --surface-button-outline-light: 0 1px 2px 0 color-mix(in srgb, var(--color-drop) 5%, transparent);
+  --surface-button-outline-dark: var(--flat);
+  --surface-field-light: 0 1px 2px 0 color-mix(in srgb, var(--color-drop) 5%, transparent);
+  --surface-field-dark: var(--flat);
+}
+[data-direction="clean"] {
+  --card-pad: 1.5rem;
+  --card-gap: 1.25rem;
+  --card-title-size: 1.125rem;
+  --card-title-leading: 1.5rem;
+  --card-description-size: 0.875rem;
+  --card-description-leading: 1.25rem;
+  --page-gap: 2rem;
+}
+@media (width >= 860px) {
+  [data-direction="clean"] {
+    --page-pad: 2rem;
+  }
+}
+[data-direction="pazly"], [data-direction="pazly"] :where([data-scheme], [style*="--elevation-xs"]) {
+  --flat: 0 0 0 0 transparent;
+  --elevation-light-xs: 0 1px 2px color-mix(in srgb, var(--color-drop) 4%, transparent), 0 6px 16px -6px color-mix(in srgb, var(--color-drop) 9%, transparent);
+  --elevation-light-sm: 0 2px 4px color-mix(in srgb, var(--color-drop) 4%, transparent), 0 10px 22px -8px color-mix(in srgb, var(--color-drop) 12%, transparent);
+  --elevation-light-md: 0 2px 6px color-mix(in srgb, var(--color-drop) 5%, transparent), 0 14px 30px -10px color-mix(in srgb, var(--color-drop) 14%, transparent);
+  --elevation-light-lg: 0 4px 10px color-mix(in srgb, var(--color-drop) 5%, transparent), 0 22px 44px -12px color-mix(in srgb, var(--color-drop) 17%, transparent);
+  --elevation-light-float: 0 6px 14px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 28px 56px -14px color-mix(in srgb, var(--color-drop) 20%, transparent);
+  --rim: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent);
+  --elevation-dark-xs: 0 4px 12px -4px color-mix(in srgb, var(--color-drop) 40%, transparent), var(--rim);
+  --elevation-dark-sm: 0 8px 18px -6px color-mix(in srgb, var(--color-drop) 48%, transparent), var(--rim);
+  --elevation-dark-md: 0 12px 28px -8px color-mix(in srgb, var(--color-drop) 56%, transparent), var(--rim);
+  --elevation-dark-lg: 0 20px 40px -10px color-mix(in srgb, var(--color-drop) 64%, transparent), var(--rim);
+  --elevation-dark-float: 0 26px 52px -12px color-mix(in srgb, var(--color-drop) 70%, transparent), var(--rim);
+  --surface-button-solid-light: var(--flat);
+  --surface-button-solid-dark: var(--flat);
+  --surface-button-pressed: var(--flat);
+  --surface-button-outline-light: var(--flat);
+  --surface-button-outline-dark: var(--flat);
+  --surface-field-light: var(--flat);
+  --surface-field-dark: var(--flat);
+}
+[data-direction="pazly"] {
+  --card-pad: 1.25rem;
+  --card-gap: 1rem;
+  --card-title-size: 1.125rem;
+  --card-title-leading: 1.5rem;
+  --card-description-size: 0.875rem;
+  --card-description-leading: 1.25rem;
+}
+[data-direction="neotokyo"], [data-direction="neotokyo"] :where([data-scheme], [style*="--elevation-xs"]) {
+  --flat: 0 0 0 0 transparent;
+  --edge: 0 0 0 1px var(--color-input);
+  --elevation-light-xs: var(--edge);
+  --elevation-light-sm: var(--edge);
+  --elevation-light-md: var(--edge), 0 6px 14px -6px color-mix(in srgb, var(--color-drop) 22%, transparent);
+  --elevation-light-lg: var(--edge), 0 10px 22px -8px color-mix(in srgb, var(--color-drop) 26%, transparent);
+  --elevation-light-float: var(--edge), 0 14px 28px -10px color-mix(in srgb, var(--color-drop) 30%, transparent);
+  --elevation-dark-xs: var(--edge);
+  --elevation-dark-sm: var(--edge);
+  --elevation-dark-md: var(--edge), 0 6px 14px -6px color-mix(in srgb, var(--color-drop) 60%, transparent);
+  --elevation-dark-lg: var(--edge), 0 10px 22px -8px color-mix(in srgb, var(--color-drop) 68%, transparent);
+  --elevation-dark-float: var(--edge), 0 14px 28px -10px color-mix(in srgb, var(--color-drop) 74%, transparent);
+  --surface-button-solid-light: var(--flat);
+  --surface-button-solid-dark: var(--flat);
+  --surface-button-pressed: var(--flat);
+  --surface-button-outline-light: var(--flat);
+  --surface-button-outline-dark: var(--flat);
+  --surface-field-light: var(--flat);
+  --surface-field-dark: var(--flat);
+}
+[data-direction="neotokyo"] {
+  --card-pad: 0.75rem;
+  --card-gap: 0.5rem;
+}
 :root {
   --touch-target: 44px;
   --touch-control: 36px;
@@ -338,7 +437,7 @@
   --text-xs: 0.875rem;
   --text-xs--line-height: calc(1.25 / 0.875);
 }
-[data-slot="card"][data-head], [data-slot="day-strip"], [data-slot="progress-ring"] {
+[data-slot="card"][data-head], [data-slot="day-strip"], [data-slot="progress-ring"], [data-slot="schedule-time-block"] {
   --text-sm: 0.875rem;
   --text-sm--line-height: calc(1.25 / 0.875);
   --text-xs: 0.8125rem;
@@ -586,15 +685,18 @@
   --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
   --image-outline: oklch(1 0 0 / 0.1);
 }
-:where( [data-slot="card"], [data-slot="preview-card"], [data-slot="field-group"][data-variant="raised"], [data-slot="graph-view-bar"], [data-picker-surface], [data-slot="color-picker-inline"], [data-slot="command-palette"], [data-slot="rich-text"], [data-slot="file-drop"], [data-scope="toast"][data-part="root"], [data-slot="choice-card"], [data-slot="message"][data-from="user"] [data-slot="message-body"], [data-slot="chart-tooltip"], [data-slot="heatmap-tooltip"], [data-slot="graph-words"], [data-slot="attachment-item"], [data-slot="color-match-sample"], [data-slot="prompt-input"], [data-slot="popover-content"], [data-slot="metric"], [data-slot="note"], [data-slot="swipe-deck-card"], [data-slot="swipe-deck-next"], [data-slot="swipe-deck-back"], [data-slot="card-carousel-card"], [data-slot="date-field-content"], [data-slot="dialog-content"] ) {
+:where( [data-slot="card"], [data-slot="preview-card"], [data-slot="field-group"][data-variant="raised"], [data-slot="item-group-rows"][data-variant="raised"], [data-slot="graph-view-bar"], [data-picker-surface], [data-slot="color-picker-inline"], [data-slot="command-palette"], [data-slot="rich-text"], [data-slot="file-drop"], [data-scope="toast"][data-part="root"], [data-slot="choice-card"], [data-slot="message"][data-from="user"] [data-slot="message-body"], [data-slot="chart-tooltip"], [data-slot="heatmap-tooltip"], [data-slot="graph-words"], [data-slot="attachment-item"], [data-slot="color-match-sample"], [data-slot="prompt-input"], [data-slot="popover-content"], [data-slot="metric"], [data-slot="note"], [data-slot="swipe-deck-card"], [data-slot="swipe-deck-next"], [data-slot="swipe-deck-back"], [data-slot="card-carousel-card"], [data-slot="date-field-content"], [data-slot="dialog-content"] ) {
   --surface-inner-radius: var(--radius-md, 6px);
   --surface-pad: 1rem;
 }
 [data-slot="preview-card"] {
   --surface-pad: 0.5rem;
 }
-[data-slot="field-group"][data-variant="raised"] {
+[data-slot="field-group"][data-variant="raised"], [data-slot="item-group-rows"][data-variant="raised"] {
   --surface-pad: 0.25rem;
+}
+[data-slot="card"][data-pad="auto"] {
+  --surface-pad: var(--card-pad, 1rem);
 }
 [data-slot="card"][data-pad="xs"] {
   --surface-pad: 0.25rem;

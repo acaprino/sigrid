@@ -25,7 +25,7 @@ export const RULES = {
  * selector matches, for one rule or (with no `rule`) for all; `touch` says the view is a finger's, which is when
  * `target-size` is measured.
  * @param {{ rules?: Record<string, string>, ignore?: { selector: string, rule?: string }[], touch?: boolean }} [options]
- * @returns {{ findings: { rule: string, where: string, text: string, message: string, known?: true }[], elements: number, checked: string[], notChecked: string[] }}
+ * @returns {{ findings: { rule: string, where: string, text: string, message: string, known?: true }[], elements: number, checked: string[], notChecked: string[], direction?: string }}
  */
 export function auditPage(options) {
   const { rules = {}, ignore = [], touch = false } = options ?? {}
@@ -313,9 +313,17 @@ export function auditPage(options) {
       const r = raw.endsWith('%') ? (parseFloat(raw) / 100) * Math.min(box.width, box.height) : parseFloat(raw)
       const roundShape = r >= Math.min(box.width, box.height) / 2 - 0.5
       // Between the smallest radius and the cap of a concentric container every value is a step of some part.
-      const onScale = r >= radiusSm - 0.05 && r <= radiusLg + 6 + 0.05
+      // The radii are those of the theme the part stands in: a direction or a theme put on a part of the page (a
+      // preview, a frame) has its own, which the root does not know.
+      const own = (name, fallback) => {
+        const px = parseFloat(style.getPropertyValue(name))
+        return Number.isFinite(px) ? px : fallback
+      }
+      const sm = own('--radius-sm', radiusSm)
+      const lg = own('--radius-lg', radiusLg)
+      const onScale = r >= sm - 0.05 && r <= lg + 6 + 0.05
       if (r > 0 && !roundShape && !onScale && !stepsOf(el, 'radii').some((step) => near(step, r))) {
-        report('radius', el, `${round(r)}px`, `A corner off the theme's radii (${round(radiusSm)} to ${round(radiusLg)}px, ${round(radiusLg + 6)}px at most around a padded part): the corners are the theme's, never a part's own.`)
+        report('radius', el, `${round(r)}px`, `A corner off the theme's radii (${round(sm)} to ${round(lg)}px, ${round(lg + 6)}px at most around a padded part): the corners are the theme's, never a part's own.`)
       }
     }
 
@@ -429,5 +437,8 @@ export function auditPage(options) {
 
   probe.remove()
   notChecked.push('a screen behind an interaction (an open dialog, a later step)', 'hover, focus and pressed states', 'the accent where it does not belong', 'a navigation row without an icon', 'the hierarchy of the screen')
-  return { findings, elements, checked: ALL.filter((rule) => on(rule)), notChecked }
+  // The style direction of the page (`applyDirection`), where it names one: the measures above are read from the
+  // tokens as computed, so they are the direction's own and no direction is held to another's geometry.
+  const direction = document.documentElement.getAttribute('data-direction')
+  return { findings, elements, checked: ALL.filter((rule) => on(rule)), notChecked, ...(direction ? { direction } : {}) }
 }

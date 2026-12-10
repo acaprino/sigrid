@@ -1,7 +1,7 @@
 // The showcase's app prototype gallery: one live prototype at a time with a clean single-row selector + pager
 // (replacing the wall of buttons) and zero duplicated Look controls.
 import * as React from 'react'
-import { AMBIENTS, DEFAULT_SOUND_VOLUME, INTERACTION_SOUND_CUES, IconProvider, ambientById, ambientTheme, ambientTone, colorTheme, fontById, interactionSoundFor, isAmbientId, playInteractionSound, themeVariables, useWords, type AmbientId, type DensityId, type ThemeDef } from '../src/index'
+import { AMBIENTS, DEFAULT_SOUND_VOLUME, DIRECTIONS, directionById, directionTheme, directionTone, isDirectionId, INTERACTION_SOUND_CUES, IconProvider, ambientById, ambientTheme, ambientTone, colorTheme, fontById, interactionSoundFor, isAmbientId, playInteractionSound, themeVariables, useWords, type AmbientIconPackId, type AmbientId, type DensityId, type DirectionId, type FontId, type ThemeDef } from '../src/index'
 import { Badge, Button, Cluster, Column, Heading, Icon, Select, Text, ToggleGroup, ToggleGroupItem, type IconName, type SelectGroup, type SelectOption } from '../src/primitives'
 import { Disclosure } from '../src/components'
 import { ToolbarPager } from '../src/layout'
@@ -130,11 +130,21 @@ const STYLE_META: Readonly<Record<AmbientId, { readonly market: string; readonly
   kinetic: { market: 'Sport · Fitness · Nutrition', fit: 'Athletic calm — calorie & macro trackers, workout logs, running splits and clean mobile-first telemetry', packSymbol: 'PHOSPHOR_ICONS', packEntry: '@acaprino/sigrid/icons-phosphor', sampleIcon: 'trophy' },
 }
 
-type StyleOption = SelectOption & { ambient: AmbientId | null }
+/** A style of the preview: the app's own, a direction (the physics as well as the colours) or an ambient. */
+type StyleId = 'default' | AmbientId | `direction:${DirectionId}`
+type StyleOption = SelectOption & { ambient: AmbientId | null; direction: DirectionId | null }
 
-const STYLE_OPTIONS: StyleOption[] = [
-  { value: 'default', label: 'App default', description: 'Follows Look & app seed', ambient: null },
-  ...AMBIENTS.map((a) => ({ value: a.id, label: a.label, description: STYLE_META[a.id].market, ambient: a.id })),
+const directionStyle = (id: DirectionId): StyleId => `direction:${id}`
+const directionOf = (style: string | null): DirectionId | null => {
+  const id = style?.startsWith('direction:') ? style.slice('direction:'.length) : null
+  return isDirectionId(id) ? id : null
+}
+const DIRECTION_ICON: Readonly<Record<DirectionId, IconName>> = { imago: 'layout', clean: 'file', pazly: 'home', neotokyo: 'threads' }
+
+const DEFAULT_STYLE: StyleOption = { value: 'default', label: 'App default', description: 'Follows Look & app seed', ambient: null, direction: null }
+const STYLE_GROUPS: { label: string; options: StyleOption[] }[] = [
+  { label: 'Directions', options: DIRECTIONS.map((d) => ({ value: directionStyle(d.id), label: d.label, description: d.description, ambient: null, direction: d.id })) },
+  { label: 'Ambients', options: AMBIENTS.map((a) => ({ value: a.id, label: a.label, description: STYLE_META[a.id].market, ambient: a.id, direction: null })) },
 ]
 
 function SwatchBar({ vars }: { vars: Record<string, string> }) {
@@ -152,8 +162,10 @@ function SwatchBar({ vars }: { vars: Record<string, string> }) {
   )
 }
 
-function AmbientMiniPreview({ ambient, vars }: { ambient: AmbientId | null; vars: Record<string, string> }) {
-  const def = ambient ? ambientById(ambient) : null
+function AmbientMiniPreview({ ambient, direction = null, vars }: { ambient: AmbientId | null; direction?: DirectionId | null; vars: Record<string, string> }) {
+  const style_ = direction ? directionById(direction) : null
+  const def: { id: string; font: FontId; heading: { font: FontId; stretch?: string | undefined } | null; numeric?: { font: FontId; stretch?: string | undefined } | null | undefined; iconPack: AmbientIconPackId } | null = style_ ?? (ambient ? ambientById(ambient) : null)
+  const sampleIcon = direction ? DIRECTION_ICON[direction] : ambient ? STYLE_META[ambient].sampleIcon : 'colors'
   const style: React.CSSProperties = {
     ...(vars as React.CSSProperties),
     '--font-sans': fontById(def ? def.font : 'instrument').stack,
@@ -164,13 +176,13 @@ function AmbientMiniPreview({ ambient, vars }: { ambient: AmbientId | null; vars
   } as React.CSSProperties
   const icon = def ? (
     <IconProvider pack={AMBIENT_PACKS[def.iconPack]}>
-      <Icon name={STYLE_META[def.id].sampleIcon} className="size-3 text-accent" />
+      <Icon name={sampleIcon} className="size-3 text-accent" />
     </IconProvider>
   ) : (
     <Icon name="colors" className="size-3 text-accent" />
   )
   return (
-    <div style={style} className="flex min-h-16 w-full overflow-hidden rounded-md bg-paper text-ink outline-1 -outline-offset-1 outline-(--image-outline)">
+    <div style={style} data-direction={direction ?? undefined} className="flex min-h-16 w-full overflow-hidden rounded-md bg-paper text-ink outline-1 -outline-offset-1 outline-(--image-outline)">
       <div className="flex w-8 shrink-0 flex-col gap-1 border-e border-line bg-sidebar-paper p-1.5">
         <span className="h-1.5 w-full rounded-sm bg-sidebar-selected" />
         <span className="h-1 w-3/4 rounded-sm bg-sidebar-ink/30" />
@@ -422,8 +434,11 @@ export function ExamplesView({
     return matchMedia('(width < 720px)').matches ? 'phone' : 'desktop'
   })
   const [selectedHost, selectHost] = React.useState<HostKind>(() => new URLSearchParams(location.search).get('host') === 'native' ? 'native' : 'web')
-  const [selectedStyle, setSelectedStyle] = React.useState<'default' | AmbientId>(() => {
-    const raw = new URLSearchParams(location.search).get('ambient')
+  const [selectedStyle, setSelectedStyle] = React.useState<StyleId>(() => {
+    const query = new URLSearchParams(location.search)
+    const direction = query.get('direction')
+    if (isDirectionId(direction)) return directionStyle(direction)
+    const raw = query.get('ambient')
     return isAmbientId(raw) ? raw : 'default'
   })
   const [run, setRun] = React.useState(0)
@@ -433,9 +448,10 @@ export function ExamplesView({
   const { app: App, mode, prompt } = PREVIEWS[prototype.id]
   const device = mode === 'native' ? 'desktop' : selectedDevice
   const host = mode === 'both' ? selectedHost : mode
-  const activeAmbient: AmbientId | null = selectedStyle === 'default' ? null : selectedStyle
+  const activeDirection = directionOf(selectedStyle)
+  const activeAmbient: AmbientId | null = isAmbientId(selectedStyle) ? selectedStyle : null
   const suggestedAmbient = RECOMMENDED_STYLE[prototype.id]
-  const effectiveLook: Look = activeAmbient ? { ...look, ambient: activeAmbient } : { ...look, ambient: null }
+  const effectiveLook: Look = { ...look, ambient: activeAmbient, direction: activeDirection }
   const prototypeVars = React.useMemo(
     () =>
       Object.fromEntries(
@@ -450,7 +466,16 @@ export function ExamplesView({
       ) as Record<AmbientId, Record<string, string>>,
     [look.scheme],
   )
-  const styleVarsFor = (ambient: AmbientId | null) => (ambient ? ambientVars[ambient] : prototypeVars[prototype.id])
+  // A direction is drawn around the colour of the app in the preview, as the preview itself is.
+  const seed = PREVIEWS[prototype.id].theme.surfaces?.light.accent
+  const directionVars = React.useMemo(
+    () =>
+      Object.fromEntries(
+        DIRECTIONS.map((d) => [d.id, themeVariables({ theme: directionTheme({ direction: d.id, color: seed }), scheme: look.scheme, tone: directionTone(d.id) })]),
+      ) as Record<DirectionId, Record<string, string>>,
+    [look.scheme, seed],
+  )
+  const styleVarsFor = (option: StyleOption) => (option.direction ? directionVars[option.direction] : option.ambient ? ambientVars[option.ambient] : prototypeVars[prototype.id])
 
   return (
     <div data-showcase-page="app prototypes" className="pt-4">
@@ -517,18 +542,19 @@ export function ExamplesView({
                 <div className="w-52 max-w-full min-w-0">
                   <Select<StyleOption>
                     aria-label="Artistic style"
-                    options={STYLE_OPTIONS}
+                    options={[DEFAULT_STYLE]}
+                    groups={STYLE_GROUPS}
                     value={selectedStyle}
                     animated={animated}
-                    onValueChange={(v) => setSelectedStyle(isAmbientId(v) ? v : 'default')}
-                    renderMark={(o) => <SwatchBar vars={styleVarsFor(o.ambient)} />}
-                    renderPreview={(o) => <AmbientMiniPreview ambient={o.ambient} vars={styleVarsFor(o.ambient)} />}
+                    onValueChange={(v) => setSelectedStyle(isAmbientId(v) ? v : directionOf(v) ? directionStyle(directionOf(v)!) : 'default')}
+                    renderMark={(o) => <SwatchBar vars={styleVarsFor(o)} />}
+                    renderPreview={(o) => <AmbientMiniPreview ambient={o.ambient} direction={o.direction} vars={styleVarsFor(o)} />}
                   />
                 </div>
               </Cluster>
 
               <Cluster gap="xs" align="center">
-                {activeAmbient !== suggestedAmbient ? (
+                {!activeDirection && activeAmbient !== suggestedAmbient ? (
                   <Button variant="ghost" size="sm" onClick={() => setSelectedStyle(suggestedAmbient)}>
                     <Icon name="colors" />
                     Try {ambientById(suggestedAmbient).label}

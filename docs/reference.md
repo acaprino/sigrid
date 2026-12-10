@@ -202,6 +202,48 @@ recommended seed), pair it with `ambientTone('kinetic')`, and call `applyAmbient
 for typography and density (or pass `{ scheme }` to apply theme tokens in the same call). Preview all seven styles live
 on any of the 15 apps in **App prototypes** (`?view=prototypes&ambient=kinetic`).
 
+## Style directions
+
+A direction is one level under an ambient. An ambient pairs the dials a theme already has. A direction also sets what
+those dials cannot reach: the ladder of the surfaces in light and in dark, how an edge is drawn, the room inside a
+`Card` and a `Page`, the size of a card's title, the pace of motion and the form of the frame. The components, their
+props and the contrast floors are the same in every direction.
+
+| Direction | For | Surfaces | Edges | Controls and corners | Card | Font, icons, sounds |
+|---|---|---|---|---|---|---|
+| `imago` | The suite's desktop apps | Gray page over a sunken ground, white sheets; deep neutral dark | Machined bevels on controls, layered shadows | 36px, 4/6/10px | 16px inside, 16px title | Instrument Sans, `DREAMDIVER_ICONS`, the toolkit's sounds |
+| `clean` | Web apps and SaaS | White page, zinc near-black in dark | Flat controls; a 1px hairline in the divider's colour around a card | 40px, 6/8/12px | 24px inside, 18px title | Inter, `LUCIDE_ICONS`, `corporate` |
+| `pazly` | Consumer apps on a phone | Near-white with a breath of the brand; soft tinted dark | Flat controls; a wide soft drop with no edge | 44px, pill buttons and chips, 20px cards | 20px inside, 18px title | Nunito, `PHOSPHOR_ICONS`, `warm` |
+| `neotokyo` | Technical HUDs | The `neotokyo` ambient's | Flat controls; a hard 1px edge in place of every shadow | 32px, square | 12px inside, 16px title | Exo 2 with Chakra Petch titles and JetBrains Mono figures, `NEOTOKYO_ICONS`, `neotokyo` |
+
+An app chooses the direction and its own colour, and nothing else of the look:
+
+```ts
+import { applyDirection, directionById, directionTheme, directionTone } from '@acaprino/sigrid'
+import { applyKeptScheme } from '@acaprino/sigrid/assemblies'
+
+const DIRECTION = 'clean'
+// design-check-ignore-next-line color-value: the app's own colour, the one value the theme engine starts from
+const theme = directionTheme({ direction: DIRECTION, id: 'my-app', label: 'My app', color: '#2563eb' })
+applyKeptScheme({ theme, tone: directionTone(DIRECTION), storageKey: 'my-app.scheme' })
+applyDirection(document.documentElement, DIRECTION)
+```
+
+`applyDirection` writes `data-direction`, the fonts and the density on the element and, on the document's root, the
+motion feel. `theme.css` reads the attribute for the physics, so a direction changes at once on a running page with
+no stylesheet to load. The rest is data on `directionById(DIRECTION)` for the parts an app mounts once at its root:
+`iconPack` names the pack for `IconProvider`, `soundPack` the one for `InteractionSound` and `SoundSettings`, `motion`
+the `ease` and `pace` of `MotionProvider`, and `frame` the form of `AppShell`.
+
+`imago` is the toolkit as it draws with no direction: no rule of the stylesheet names it, and an app that never calls
+`applyDirection` is unchanged. A direction may also be put on a part of the page (a preview), with a scheme:
+`applyDirection(el, 'pazly', { scheme: 'dark', color })`. `applyDirection(el, null)` clears it. `sigrid-look` measures
+corners against the radii of the theme each part stands in, so no direction is held to another's geometry. Preview
+the four live on any app in **App prototypes** (`?view=prototypes&direction=clean`).
+
+The ambients stay as they are. A direction and an ambient are not applied together: both set the fonts and the
+density, and the last one applied wins.
+
 ## Density
 
 Density is data, like the themes (`src/density.ts`). The toolkit ships three presets, `DENSITIES`; `normal` is the

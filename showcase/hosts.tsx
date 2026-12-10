@@ -17,7 +17,7 @@
 // also names the app it holds (`data-app`), so the keys of one example run only while the focus is in it
 // (`CommandsProvider keysIn`): the example's shortcuts stay inside its preview.
 import * as React from 'react'
-import { DREAMDIVER_ICONS, IconProvider, InteractionProvider, InteractionSound, PortalContainerProvider, ambientById, applyAmbient, applyTheme, cn, createInteractionBridge, densityOf, densityVariables, type AmbientIconPackId, type AmbientId, type ColorHarmony, type DensityDef, type DensityId, type IconPack, type SidebarKind, type ThemeDef, type ThemeRadii, type ThemeScheme, type ThemeShape, type ThemeTone } from '../src/index'
+import { DREAMDIVER_ICONS, IconProvider, InteractionProvider, InteractionSound, PortalContainerProvider, ambientById, applyAmbient, applyDirection, applyTheme, cn, createInteractionBridge, densityOf, densityVariables, directionById, type AmbientIconPackId, type AmbientId, type DirectionId, type ColorHarmony, type DensityDef, type DensityId, type IconPack, type SidebarKind, type ThemeDef, type ThemeRadii, type ThemeScheme, type ThemeShape, type ThemeTone } from '../src/index'
 import type { KeptSound } from '../src/assemblies'
 import { LUCIDE_ICONS } from '../src/icons-lucide'
 import { NEOTOKYO_ICONS } from '../src/icons-neotokyo'
@@ -50,6 +50,8 @@ export type Look = {
   sidebar?: SidebarKind | null
   ground?: string | null
   ambient?: AmbientId | null
+  /** A style direction: it replaces the app's theme, fonts and density with the direction's, around the app's own colour. */
+  direction?: DirectionId | null
   sound?: KeptSound
 }
 /** What every example app is given. */
@@ -145,10 +147,15 @@ export function Host({ app, device, host, animated, theme, look, address, densit
   const [layer, setLayer] = React.useState<HTMLDivElement | null>(null)
   const [foot, setFoot] = React.useState(0)
   const phone = device === 'phone'
-  const ambientDef = look.ambient ? ambientById(look.ambient) : null
-  const ambientSamples = useLocalAmbientSoundSamples(ambientDef?.id ?? null)
+  // A direction, where one is chosen, stands in for the ambient: one preset at a time.
+  const directionDef = look.direction ? directionById(look.direction) : null
+  const ambientDef = !directionDef && look.ambient ? ambientById(look.ambient) : null
+  const preset = directionDef ?? ambientDef
+  const ambientSamples = useLocalAmbientSoundSamples(ambientDef?.id ?? directionDef?.soundPack ?? null)
   const [ambientBridge] = React.useState(() => createInteractionBridge())
-  const activeDensity: DensityId = ambientDef ? ambientDef.density : density
+  const activeDensity: DensityId | DensityDef = preset ? preset.density : density
+  // The app's own colour, which the direction is built around: the accent its theme states, where it states one.
+  const seed = theme.surfaces?.light.accent
   const measures: DensityDef = phone ? touchDensity(activeDensity) : densityOf(activeDensity)
   // The notices sit above what the app keeps at its foot: the bar of the views, the status strip, the actions (a frame
   // that is the whole screen writes that room to `--bottom-bar-room`; this one is in a box, so the host measures it).
@@ -179,13 +186,21 @@ export function Host({ app, device, host, animated, theme, look, address, densit
   React.useLayoutEffect(() => {
     const el = frame.current
     if (!el) return
+    const onPhone = (touch: DensityDef) => {
+      if (!phone) return
+      for (const [k, v] of Object.entries(densityVariables(touch))) el.style.setProperty(k, v)
+      el.setAttribute('data-density', touch.id)
+    }
+    if (look.direction) {
+      applyAmbient(el, null)
+      applyDirection(el, look.direction, { scheme: look.scheme, color: seed })
+      onPhone(touchDensity(directionById(look.direction).density))
+      return
+    }
+    applyDirection(el, null)
     if (look.ambient) {
       applyAmbient(el, look.ambient, { scheme: look.scheme })
-      if (phone) {
-        const touch = touchDensity(ambientById(look.ambient).density)
-        for (const [k, v] of Object.entries(densityVariables(touch))) el.style.setProperty(k, v)
-        el.setAttribute('data-density', touch.id)
-      }
+      onPhone(touchDensity(ambientById(look.ambient).density))
       return
     }
     applyAmbient(el, null)
@@ -199,17 +214,17 @@ export function Host({ app, device, host, animated, theme, look, address, densit
       sidebar: look.sidebar ?? null,
       ground: look.ground ?? null,
     })
-  }, [theme, phone, measures, look.ambient, look.scheme, look.shape, look.radii, look.tone, look.harmony, look.sidebar, look.ground])
-  const content = ambientDef ? (
+  }, [theme, seed, phone, measures, look.ambient, look.direction, look.scheme, look.shape, look.radii, look.tone, look.harmony, look.sidebar, look.ground])
+  const content = preset ? (
     <InteractionProvider bridge={ambientBridge}>
       <InteractionSound
         enabled={look.sound?.enabled ?? false}
         volume={look.sound?.volume}
         sounds={look.sound?.sounds}
-        pack={ambientDef.soundPack}
+        pack={preset.soundPack ?? undefined}
         samples={ambientSamples}
       />
-      <IconProvider pack={AMBIENT_PACKS[ambientDef.iconPack]}>{children}</IconProvider>
+      <IconProvider pack={AMBIENT_PACKS[preset.iconPack]}>{children}</IconProvider>
     </InteractionProvider>
   ) : children
   return (

@@ -243,6 +243,124 @@
   }
 }
 
+/* Style directions (`applyDirection`, directions.ts), written as `data-direction` on the root or on the element a
+   theme is applied to. A direction restates the physics every part already reads, and nothing else: the recipes of
+   elevation and of a control's surface, and the room inside a card and a page. `imago`, and no direction at all, is
+   the toolkit as drawn above, so no rule here names it. The recipes are restated wherever a scheme is applied inside
+   the direction too, since each scheme scope computes its own (above). A recipe that draws nothing is a transparent
+   shadow, never `none`, which cannot stand in a list. */
+@layer theme {
+  :where(:root, :host) {
+    --card-pad: 1rem;
+    --card-gap: 0.75rem;
+    --card-title-size: 1rem;
+    --card-title-leading: 1.25rem;
+    --card-description-size: 0.75rem;
+    --card-description-leading: 1rem;
+    --page-pad: 1.5rem;
+    --page-gap: 1.5rem;
+  }
+
+  /* Clean: flat controls, and a hairline in the divider's colour where a surface had a shadow. What opens over the
+     page keeps the hairline and takes a short drop under it. */
+  [data-direction="clean"],
+  [data-direction="clean"] :where([data-scheme], [style*="--elevation-xs"]) {
+    --flat: 0 0 0 0 transparent;
+    --edge: 0 0 0 1px var(--color-line);
+    --elevation-light-xs: var(--edge);
+    --elevation-light-sm: var(--edge), 0 1px 2px 0 color-mix(in srgb, var(--color-drop) 6%, transparent);
+    --elevation-light-md: var(--edge), 0 4px 6px -1px color-mix(in srgb, var(--color-drop) 9%, transparent), 0 2px 4px -2px color-mix(in srgb, var(--color-drop) 8%, transparent);
+    --elevation-light-lg: var(--edge), 0 10px 15px -3px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 4px 6px -4px color-mix(in srgb, var(--color-drop) 8%, transparent);
+    --elevation-light-float: var(--edge), 0 20px 25px -5px color-mix(in srgb, var(--color-drop) 11%, transparent), 0 8px 10px -6px color-mix(in srgb, var(--color-drop) 9%, transparent);
+    --elevation-dark-xs: var(--edge);
+    --elevation-dark-sm: var(--edge), 0 1px 2px 0 color-mix(in srgb, var(--color-drop) 40%, transparent);
+    --elevation-dark-md: var(--edge), 0 4px 8px -2px color-mix(in srgb, var(--color-drop) 55%, transparent);
+    --elevation-dark-lg: var(--edge), 0 12px 20px -4px color-mix(in srgb, var(--color-drop) 65%, transparent);
+    --elevation-dark-float: var(--edge), 0 20px 28px -6px color-mix(in srgb, var(--color-drop) 72%, transparent);
+    --surface-button-solid-light: var(--flat);
+    --surface-button-solid-dark: var(--flat);
+    --surface-button-pressed: var(--flat);
+    --surface-button-outline-light: 0 1px 2px 0 color-mix(in srgb, var(--color-drop) 5%, transparent);
+    --surface-button-outline-dark: var(--flat);
+    --surface-field-light: 0 1px 2px 0 color-mix(in srgb, var(--color-drop) 5%, transparent);
+    --surface-field-dark: var(--flat);
+  }
+  [data-direction="clean"] {
+    --card-pad: 1.5rem;
+    --card-gap: 1.25rem;
+    --card-title-size: 1.125rem;
+    --card-title-leading: 1.5rem;
+    --card-description-size: 0.875rem;
+    --card-description-leading: 1.25rem;
+    --page-gap: 2rem;
+  }
+  @media (width >= 860px) {
+    [data-direction="clean"] { --page-pad: 2rem; }
+  }
+
+  /* Pazly: a wide soft drop and no edge in light; in dark, where a drop is not seen, a faint rim of the ink. Controls
+     are flat: their fill and their round shape are enough under a finger. */
+  [data-direction="pazly"],
+  [data-direction="pazly"] :where([data-scheme], [style*="--elevation-xs"]) {
+    --flat: 0 0 0 0 transparent;
+    --elevation-light-xs: 0 1px 2px color-mix(in srgb, var(--color-drop) 4%, transparent), 0 6px 16px -6px color-mix(in srgb, var(--color-drop) 9%, transparent);
+    --elevation-light-sm: 0 2px 4px color-mix(in srgb, var(--color-drop) 4%, transparent), 0 10px 22px -8px color-mix(in srgb, var(--color-drop) 12%, transparent);
+    --elevation-light-md: 0 2px 6px color-mix(in srgb, var(--color-drop) 5%, transparent), 0 14px 30px -10px color-mix(in srgb, var(--color-drop) 14%, transparent);
+    --elevation-light-lg: 0 4px 10px color-mix(in srgb, var(--color-drop) 5%, transparent), 0 22px 44px -12px color-mix(in srgb, var(--color-drop) 17%, transparent);
+    --elevation-light-float: 0 6px 14px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 28px 56px -14px color-mix(in srgb, var(--color-drop) 20%, transparent);
+    --rim: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent);
+    --elevation-dark-xs: 0 4px 12px -4px color-mix(in srgb, var(--color-drop) 40%, transparent), var(--rim);
+    --elevation-dark-sm: 0 8px 18px -6px color-mix(in srgb, var(--color-drop) 48%, transparent), var(--rim);
+    --elevation-dark-md: 0 12px 28px -8px color-mix(in srgb, var(--color-drop) 56%, transparent), var(--rim);
+    --elevation-dark-lg: 0 20px 40px -10px color-mix(in srgb, var(--color-drop) 64%, transparent), var(--rim);
+    --elevation-dark-float: 0 26px 52px -12px color-mix(in srgb, var(--color-drop) 70%, transparent), var(--rim);
+    --surface-button-solid-light: var(--flat);
+    --surface-button-solid-dark: var(--flat);
+    --surface-button-pressed: var(--flat);
+    --surface-button-outline-light: var(--flat);
+    --surface-button-outline-dark: var(--flat);
+    --surface-field-light: var(--flat);
+    --surface-field-dark: var(--flat);
+  }
+  [data-direction="pazly"] {
+    --card-pad: 1.25rem;
+    --card-gap: 1rem;
+    --card-title-size: 1.125rem;
+    --card-title-leading: 1.5rem;
+    --card-description-size: 0.875rem;
+    --card-description-leading: 1.25rem;
+  }
+
+  /* Neo-Tokyo: a hard 1px edge in the colour of a control's border where a surface had a shadow, and flat controls.
+     What opens over the page keeps the edge and takes one tight drop, so it is told from the page under it. */
+  [data-direction="neotokyo"],
+  [data-direction="neotokyo"] :where([data-scheme], [style*="--elevation-xs"]) {
+    --flat: 0 0 0 0 transparent;
+    --edge: 0 0 0 1px var(--color-input);
+    --elevation-light-xs: var(--edge);
+    --elevation-light-sm: var(--edge);
+    --elevation-light-md: var(--edge), 0 6px 14px -6px color-mix(in srgb, var(--color-drop) 22%, transparent);
+    --elevation-light-lg: var(--edge), 0 10px 22px -8px color-mix(in srgb, var(--color-drop) 26%, transparent);
+    --elevation-light-float: var(--edge), 0 14px 28px -10px color-mix(in srgb, var(--color-drop) 30%, transparent);
+    --elevation-dark-xs: var(--edge);
+    --elevation-dark-sm: var(--edge);
+    --elevation-dark-md: var(--edge), 0 6px 14px -6px color-mix(in srgb, var(--color-drop) 60%, transparent);
+    --elevation-dark-lg: var(--edge), 0 10px 22px -8px color-mix(in srgb, var(--color-drop) 68%, transparent);
+    --elevation-dark-float: var(--edge), 0 14px 28px -10px color-mix(in srgb, var(--color-drop) 74%, transparent);
+    --surface-button-solid-light: var(--flat);
+    --surface-button-solid-dark: var(--flat);
+    --surface-button-pressed: var(--flat);
+    --surface-button-outline-light: var(--flat);
+    --surface-button-outline-dark: var(--flat);
+    --surface-field-light: var(--flat);
+    --surface-field-dark: var(--flat);
+  }
+  [data-direction="neotokyo"] {
+    --card-pad: 0.75rem;
+    --card-gap: 0.5rem;
+  }
+}
+
 /* The gray baseline in dark. It follows the system (`prefers-color-scheme`, which the browser engine takes from the OS setting): no
    window permission and no JavaScript. It redefines the colors of the light theme with the same names. Intended
    differences: the accent as text is lightened to read on dark, while the solid button (`primary`) is a deep tone
@@ -1190,6 +1308,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 [data-slot="preview-card"] { --surface-pad: 0.5rem; }
 [data-slot="field-group"][data-variant="raised"],
 [data-slot="item-group-rows"][data-variant="raised"] { --surface-pad: 0.25rem; }
+[data-slot="card"][data-pad="auto"] { --surface-pad: var(--card-pad, 1rem); }
 [data-slot="card"][data-pad="xs"] { --surface-pad: 0.25rem; }
 [data-slot="card"][data-pad="sm"] { --surface-pad: 0.5rem; }
 [data-slot="card"][data-pad="md"] { --surface-pad: 0.75rem; }

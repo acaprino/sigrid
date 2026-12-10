@@ -315,7 +315,9 @@ export type PageProps = LayoutAttributes & {
   children?: React.ReactNode
 }
 
-const PAGE = "mx-auto flex w-full max-w-(--content-max) min-w-0 flex-col p-6"
+// The margins of a page and the space between its sections are the direction's (`--page-pad`, `--page-gap` in
+// theme.css; 24px each with no direction).
+const PAGE = "mx-auto flex w-full max-w-(--content-max) min-w-0 flex-col p-(--page-pad)"
 
 /**
  * The body of a page in the content region: as wide as the content may be (`--content-max`), centred, with its margins
@@ -326,7 +328,7 @@ function Page({ fit = false, header, footer, children, ...props }: PageProps) {
   const framed = React.useContext(AppShellContext) !== undefined
   if (!fit) {
     return (
-      <div {...own(props)} data-slot="page" className={cn(PAGE, "gap-6")}>
+      <div {...own(props)} data-slot="page" className={cn(PAGE, "gap-(--page-gap)")}>
         {header}
         {children}
         {footer}

@@ -1325,6 +1325,189 @@
      ]
     },
     {
+     "file": "src/directions.ts",
+     "about": "Style directions: closed presets one level under the ambients. An ambient pairs the dials a theme already has\n(colour, corners, font, density); a direction also chooses the physics those dials cannot reach: the ladder of the\nsurfaces in light and in dark, how an edge is drawn (a machined bevel, a flat hairline, a soft drop), the room inside\na card and a page, the size of a card's title, the pace of motion, the icon and sound packs and the frame. An app\nchooses one direction and its own colour: `directionTheme` builds the theme, `applyDirection` puts the rest on the\npage and writes `data-direction`, which `styles/theme.css` reads for the physics. `imago` is the toolkit as it is\nwithout a direction (the suite's desktop apps); `clean` is flat and airy on white and near-black; `pazly` is soft\nand round for a phone; `neotokyo` is a square HUD. The same components, props and contrast floors in all four.",
+     "functions": [
+      {
+       "name": "applyDirection",
+       "call": "(el: HTMLElement, direction: DirectionId | null, options?: ApplyDirectionOptions) => void",
+       "doc": "Puts a direction on an element: `data-direction` (the physics of the stylesheet), its fonts, its density and, on the document's root, its motion feel. With `options.scheme` also its theme and tone. It turns neither motion nor sound on, and chooses no icons: those are `MotionProvider`, `InteractionSound` and `IconProvider` at the app's root, given `directionById(id).motion`, `.soundPack` and the pack named by `.iconPack`. `null` clears the direction and puts the fonts, the density and the motion feel back to the toolkit's own."
+      },
+      {
+       "name": "directionById",
+       "call": "(id: DirectionId) => DirectionDef",
+       "doc": "Looks up a direction by id; an unknown id is `imago`."
+      },
+      {
+       "name": "directionTheme",
+       "call": "(pick: DirectionThemePick) => ThemeDef",
+       "doc": "Builds the contrast-safe `ThemeDef` of a direction from the app's own colour: the direction's surfaces, corners, borders, material, harmony and dark ladder around that one colour. Give it to `applyKeptScheme` and `useSchemeCommands` as `theme`, with `directionTone(direction)` as `tone`."
+      },
+      {
+       "name": "directionTone",
+       "call": "(id: DirectionId) => ThemeTone | null",
+       "doc": "The `ThemeTone` of a direction (`null` for `balanced`), ready for `applyTheme` or `applyKeptScheme`."
+      },
+      {
+       "name": "isDirectionId",
+       "call": "(value: unknown) => value is DirectionId",
+       "doc": "True when `value` is one of Sigrid's style direction ids."
+      }
+     ],
+     "types": [
+      {
+       "name": "ApplyDirectionOptions",
+       "doc": "What `applyDirection` may be told beside the direction. Pass `scheme` to apply the theme in the same call.",
+       "fields": [
+        {
+         "name": "scheme",
+         "type": "ThemeScheme",
+         "doc": "When given, also calls `applyTheme` with `directionTheme` and the direction's tone."
+        },
+        {
+         "name": "id",
+         "type": "string"
+        },
+        {
+         "name": "label",
+         "type": "string"
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "Brand seed colour (`#rrggbb`). Absent, or not a colour: the direction's recommended one."
+        },
+        {
+         "name": "spot",
+         "type": "string | null",
+         "doc": "A custom spot colour (`#rrggbb`), `null` for none, or omitted to follow the direction."
+        }
+       ]
+      },
+      {
+       "name": "DirectionDef",
+       "doc": "One style direction: everything an app does not choose once it has chosen the direction and its colour.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "\"neotokyo\" | \"imago\" | \"clean\" | \"pazly\"",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "description",
+         "type": "string",
+         "required": true,
+         "doc": "What it is for, in a line: shown beside the choice."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "required": true,
+         "doc": "Recommended seed colour (`#rrggbb`) used when an app does not supply its own brand colour."
+        },
+        {
+         "name": "tone",
+         "type": "\"calm\" | \"balanced\" | \"vivid\"",
+         "required": true,
+         "doc": "The tone of the colours (`calm`, `balanced`, `vivid`)."
+        },
+        {
+         "name": "density",
+         "type": "DensityDef",
+         "required": true,
+         "doc": "The measures of controls and rows (`applyDensity`)."
+        },
+        {
+         "name": "font",
+         "type": "FontId",
+         "required": true,
+         "doc": "The interface font, and the titles', figures' and code's where they have another."
+        },
+        {
+         "name": "heading",
+         "type": "{ readonly font: FontId; readonly weight: HeadingWeight; } | null",
+         "required": true
+        },
+        {
+         "name": "numeric",
+         "type": "{ readonly font: FontId; } | null",
+         "required": true
+        },
+        {
+         "name": "monoFont",
+         "type": "FontId | null",
+         "required": true
+        },
+        {
+         "name": "iconPack",
+         "type": "AmbientIconPackId",
+         "required": true,
+         "doc": "The icon pack for `<IconProvider pack={…}>`, by its id (core imports no optional pack)."
+        },
+        {
+         "name": "soundPack",
+         "type": "\"neotokyo\" | \"desk\" | \"corporate\" | \"warm\" | \"focus\" | \"editorial\" | \"kinetic\" | null",
+         "required": true,
+         "doc": "The sound pack for `<InteractionSound pack={…}>` and `<SoundSettings pack={…}>`; `null`, the toolkit's own sounds."
+        },
+        {
+         "name": "motion",
+         "type": "MotionFeel",
+         "required": true,
+         "doc": "The curve and the pace of motion (`applyMotionFeel`, or `MotionProvider`'s `ease` and `pace`)."
+        },
+        {
+         "name": "frame",
+         "type": "\"line\" | \"sheet\"",
+         "required": true,
+         "doc": "The form of the frame, for `<AppShell frame={…}>`."
+        }
+       ]
+      },
+      {
+       "name": "DirectionThemePick",
+       "doc": "What a direction's theme is made from: the direction, and the app's own colour.",
+       "fields": [
+        {
+         "name": "direction",
+         "type": "\"neotokyo\" | \"imago\" | \"clean\" | \"pazly\"",
+         "required": true
+        },
+        {
+         "name": "id",
+         "type": "string"
+        },
+        {
+         "name": "label",
+         "type": "string"
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "Brand seed colour (`#rrggbb`). Absent, or not a colour: the direction's recommended one."
+        },
+        {
+         "name": "spot",
+         "type": "string | null",
+         "doc": "A custom spot colour (`#rrggbb`), `null` for none, or omitted to follow the direction."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "DEFAULT_DIRECTION",
+      "DIRECTION_ATTRIBUTE",
+      "DIRECTION_IDS",
+      "DirectionId",
+      "DIRECTIONS"
+     ]
+    },
+    {
      "file": "src/harmony.ts",
      "about": "A theme from two colours, and the accents that go with a base colour (owner, 2026-11-22: «due colori: la base, che\ndi suo è il bianco ma si può cambiare, portata sulle tonalità chiarissime, e un accento scelto con i principi della\ncolorimetria, suggerito in automatico»).\n- The base is the page. Whatever colour is chosen, only its hue stays: it is brought to a very light tone (an OKLCH\n  lightness of 0.985 and a chroma of 0.018 at most), so the page is a white with a breath of that colour and the text\n  keeps its contrast. No base, or a gray one, is the neutral white. In dark the same hue is a very dark tone.\n- The accent is what the eye is led by (R2). It is not picked from the whole wheel: from the base's hue the classical\n  harmonies give the hues that go with it, all on one wheel, OKLCH's, where equal turns are equal steps for the eye:\n  the split complement (150° to either side), the complement (180°), the triad (120°), the neighbours (30°) and the\n  base's own hue. Each is drawn at the lightness and saturation of a button, inside what a screen can show.\n- They are ranked. A split complement comes first: it is clearly another colour without the vibration of the exact\n  opposite. A hue that would read as the red of an error is moved out of its room and ranked lower, and one beside\n  the green of success or the amber of a warning loses a little: an accent must never be taken for a status. A hue\n  between yellow and lime loses more: yellow is itself only when it is light, and at the lightness a button needs\n  under its label it turns to olive.\nA white or gray base has no hue to start from: the proposals are then eight hues spread round the wheel, the blue\nfirst. The theme engine then moves every colour until its contrast thresholds hold, as for any theme.",
      "functions": [
@@ -3103,7 +3286,7 @@
         },
         {
          "name": "combo",
-         "type": "\"soft\" | \"bold\" | \"clean\"",
+         "type": "\"soft\" | \"clean\" | \"bold\"",
          "required": true
         }
        ]
@@ -4978,12 +5161,12 @@
         {
          "name": "pad",
          "type": "Space",
-         "doc": "The space inside its edges (default `lg`, 16px)."
+         "doc": "The space inside its edges. Absent: the direction's (`--card-pad`; 16px with no direction)."
         },
         {
          "name": "gap",
          "type": "Space",
-         "doc": "The space between its parts (default `md`, 12px)."
+         "doc": "The space between its parts. Absent: the direction's (`--card-gap`; 12px with no direction)."
         },
         {
          "name": "as",
@@ -5655,7 +5838,7 @@
         },
         {
          "name": "level",
-         "type": "1 | 2 | 3 | 6 | 4 | 5",
+         "type": "1 | 2 | 3 | 4 | 6 | 5",
          "doc": "The level of the heading in the screen's outline (1 to 6). Absent: 1 for a page, 2 for a section, 3 for the others."
         },
         {
@@ -7538,7 +7721,7 @@
         },
         {
          "name": "size",
-         "type": "\"row\" | \"sheet\"",
+         "type": "\"sheet\" | \"row\"",
          "required": true,
          "doc": "64px in the details, 40px on the rows."
         },
@@ -8044,7 +8227,7 @@
         },
         {
          "name": "surface",
-         "type": "\"card\" | \"sheet\"",
+         "type": "\"sheet\" | \"card\"",
          "doc": "Surface behind the strip: `card` uses crisp paper chips on a tinted card; `sheet` uses quiet fills on white."
         },
         {
@@ -16753,7 +16936,7 @@
         },
         {
          "name": "headingLevel",
-         "type": "1 | 2 | 3 | 6 | 4 | 5",
+         "type": "1 | 2 | 3 | 4 | 6 | 5",
          "doc": "The level of the form and confirmation headings in the page outline. Defaults to 2."
         },
         {
@@ -17820,7 +18003,7 @@
         },
         {
          "name": "combos",
-         "type": "Readonly<Record<\"soft\" | \"bold\" | \"clean\", ChoiceText>>",
+         "type": "Readonly<Record<\"soft\" | \"clean\" | \"bold\", ChoiceText>>",
          "required": true
         }
        ]

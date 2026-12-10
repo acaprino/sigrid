@@ -31,12 +31,14 @@ const PRESS = "text-start outline-hidden before:absolute before:inset-0 before:r
 // The head of a card is small and tight, so a card holds much and a screen holds two or three of them: the title 16px,
 // told from the lines under it by its weight (the theme's heading weight, and never less than semibold), the
 // description 12px on two lines at most. With a finger the card's text keeps these sizes (theme.css, `data-head`).
-const TITLE = "min-w-0 flex-1 text-base leading-5 font-heading [font-weight:max(var(--font-heading-weight,500),600)] text-ink"
+// Those sizes, and the room inside a card when the caller names none, are the direction's (`--card-*` in theme.css,
+// `applyDirection`): 16px inside and a 16px title with no direction, more room and an 18px title in an airy one.
+const TITLE = "min-w-0 flex-1 text-(length:--card-title-size) leading-(--card-title-leading) font-heading [font-weight:max(var(--font-heading-weight,500),600)] text-ink"
 
 export type CardProps = Omit<LayoutAttributes, "title" | "onClick"> & {
-  /** The space inside its edges (default `lg`, 16px). */
+  /** The space inside its edges. Absent: the direction's (`--card-pad`; 16px with no direction). */
   pad?: Space | undefined
-  /** The space between its parts (default `md`, 12px). */
+  /** The space between its parts. Absent: the direction's (`--card-gap`; 12px with no direction). */
   gap?: Space | undefined
   /** The element it is: a `div` (the default), a section (name it with `aria-label`), an article, a list item. */
   as?: "div" | "section" | "article" | "li" | undefined
@@ -60,7 +62,7 @@ export type CardProps = Omit<LayoutAttributes, "title" | "onClick"> & {
 }
 
 /** A group of content on a raised surface of its own, with the smallest layered shadow and no border. */
-function Card({ pad = "lg", gap = "md", as = "div", media, mediaSide = "top", title, level = 3, description, end, href, onClick, children, ...props }: CardProps) {
+function Card({ pad, gap, as = "div", media, mediaSide = "top", title, level = 3, description, end, href, onClick, children, ...props }: CardProps) {
   const Tag = as
   const ref = React.useRef<HTMLElement>(null)
   React.useEffect(() => {
@@ -88,13 +90,13 @@ function Card({ pad = "lg", gap = "md", as = "div", media, mediaSide = "top", ti
           ) : null}
           {end != null ? <div data-slot="card-end" className="ms-auto flex shrink-0 items-center gap-2 text-xs text-ink-mute">{end}</div> : null}
         </div>
-        {description != null ? <p data-slot="card-description" className="m-0 line-clamp-2 text-2xs leading-4 text-ink-mute">{description}</p> : null}
+        {description != null ? <p data-slot="card-description" className="m-0 line-clamp-2 text-(length:--card-description-size) leading-(--card-description-leading) text-ink-mute">{description}</p> : null}
       </div>
     ) : null
   const surface = cn("min-w-0 rounded-lg bg-raised shadow-xs", pressed && "relative")
   if (media == null) {
     return (
-      <Tag ref={ref as React.Ref<never>} {...rest} data-slot="card" data-variant="raised" data-pad={pad} data-head={head ? "" : undefined} data-pressed={pressed ? "" : undefined} className={cn(surface, "flex flex-col", PAD[pad], GAP[gap])}>
+      <Tag ref={ref as React.Ref<never>} {...rest} data-slot="card" data-variant="raised" data-pad={pad ?? "auto"} data-head={head ? "" : undefined} data-pressed={pressed ? "" : undefined} className={cn(surface, "flex flex-col", pad ? PAD[pad] : "p-(--card-pad)", gap ? GAP[gap] : "gap-(--card-gap)")}>
         {head}
         {children}
       </Tag>
@@ -106,7 +108,7 @@ function Card({ pad = "lg", gap = "md", as = "div", media, mediaSide = "top", ti
       {...rest}
       data-slot="card"
       data-variant="raised"
-      data-pad={pad}
+      data-pad={pad ?? "auto"}
       data-media={mediaSide}
       data-head={head ? "" : undefined}
       data-pressed={pressed ? "" : undefined}
@@ -115,7 +117,7 @@ function Card({ pad = "lg", gap = "md", as = "div", media, mediaSide = "top", ti
       <div data-slot="card-media" className={cn("shrink-0", mediaSide === "start" && "relative w-1/3 max-w-40 self-stretch")}>
         <CardMediaContext.Provider value={mediaSide}>{media}</CardMediaContext.Provider>
       </div>
-      <div data-slot="card-body" className={cn("flex min-w-0 flex-1 flex-col", PAD[pad], GAP[gap])}>
+      <div data-slot="card-body" className={cn("flex min-w-0 flex-1 flex-col", pad ? PAD[pad] : "p-(--card-pad)", gap ? GAP[gap] : "gap-(--card-gap)")}>
         {head}
         {children}
       </div>
