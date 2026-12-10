@@ -7,7 +7,7 @@
 // as it always has (the suite's desktop apps). `neotokyo` is a square HUD; `kinetic` is the calm look of a consumer
 // app on a phone; `clean` is the quiet professional one. The same components, props and contrast floors in all three.
 import { profileTone, type ProfileId } from './profiles'
-import { ambientById, ambientTheme, type AmbientIconPackId, type FrameDef } from './ambients'
+import { type AmbientIconPackId, type FrameDef } from './ambients'
 import { colorTheme } from './color-theme'
 import { applyDensity, DEFAULT_DENSITY, densityById, densityWith, isDensityId, type DensityDef, type DensityId } from './density'
 import { applyMotionFeel, DEFAULT_MOTION_FEEL, type MotionFeel } from './internal/motion'
@@ -58,8 +58,9 @@ export interface DirectionDef {
  * - `dreamdiver`: the native desktop suite direction (Xiox, Muro, Mukade, Shinatama, Daodan; hosted natively by Imago). Slate-tinted
  *   ground carrying a rounded work sheet (`frame="sheet"`), bold 700 top tabs, boxed key hints, 4px chips,
  *   tall status strip, machined bevels and layered shadows, compact 32px controls, system UI font and fluent 0.9 pace.
- * - `neotokyo`: a technical HUD. The `neotokyo` ambient's colours and fonts with square corners, flat controls, a
- *   strong 1px edge in place of every shadow, 32px controls and a quick pace.
+ * - `neotokyo`: an industrial AI & DevOps HUD. Matte obsidian in dark and laboratory ceramic in light, machined 2px
+ *   edges, subtle 1px steel hairlines with zero drop shadows on cards, compact 32px controls, IBM Plex Sans with
+ *   JetBrains Mono figures and tracked uppercase telemetry labels, complementary vivid signal accent, rail frame.
  * - `desk`: a trading terminal or a dense operations dashboard, after Jupiter's desktop. Warm paper grays in light
  *   and a blue-slate near-black in dark under the one blue, every corner square, flat controls, a hard 1px edge in
  *   place of every shadow, 28px controls and 24px rows, 8px inside a panel, IBM Plex with every figure monospaced, a
@@ -92,18 +93,19 @@ export const DIRECTIONS: readonly DirectionDef[] = [
   {
     id: 'neotokyo',
     label: 'Neo-Tokyo',
-    description: 'Square technical HUDs with hard edges',
-    color: ambientById('neotokyo').color,
+    description: 'Industrial AI & DevOps HUD: matte obsidian/ceramic surfaces, 2px machined edges, IBM Plex + JetBrains Mono',
+    // design-check-ignore-next-line color-value: recommended seed colour for the Neo-Tokyo industrial HUD direction (electric cyan)
+    color: '#0099c6',
     tone: 'vivid',
     density: densityById('compact'),
-    font: 'exo',
-    heading: { font: 'chakra', weight: 600 },
+    font: 'plex',
+    heading: { font: 'plex', weight: 600 },
     numeric: { font: 'mono' },
     monoFont: 'mono',
     iconPack: 'neotokyo',
     soundPack: 'neotokyo',
-    motion: { ease: 'ease-out', pace: 0.8 },
-    frame: ambientById('neotokyo').frame,
+    motion: { ease: 'ease-out', pace: 0.75 },
+    frame: { id: 'hud', shell: 'line', top: 'bar', nav: 'rail', statusBar: true, ground: 'paper', measure: 'full', bar: 'low', window: 'square', foot: 'both' },
   },
   {
     id: 'desk',
@@ -228,15 +230,30 @@ function professionalSurfaces(from: { readonly light: Surfaces; readonly dark: S
 }
 
 /**
- * The ladder of `desk`: warm paper grays under white panels in light, and in dark a blue-slate near-black with each
- * panel a step lighter. The accent stays the engine's, from the app's colour.
+ * The ladder of `neotokyo`: matte laboratory ceramic in light and pure matte obsidian-carbon in dark, with crisp steel
+ * hairlines and distinct raised instrument panels. Zero cyan background haze.
+ */
+function neotokyoSurfaces(from: { readonly light: Surfaces; readonly dark: Surfaces }): { readonly light: Surfaces; readonly dark: Surfaces } {
+  const { glass: _light, ...light } = from.light
+  const { glass: _dark, ...dark } = from.dark
+  return {
+    // design-check-ignore-next-line color-value: the stated laboratory ceramic light ladder of the Neo-Tokyo direction
+    light: { ...light, paper: '#f4f5f2', sidebar: '#e8eae6', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#d3d7d1', input: '#9aa29d', ink: '#111418', mute: '#505761' },
+    // design-check-ignore-next-line color-value: the stated matte obsidian dark ladder of the Neo-Tokyo direction
+    dark: { ...dark, paper: '#0b0d11', sidebar: '#06080b', raised: '#12161e', overlay: '#161b24', popover: '#1b212c', line: '#232938', input: '#333b4e', ink: '#eef1f6', mute: '#8c95a6' },
+  }
+}
+
+/**
+ * The ladder of `desk` (Margin): crisp cool silver-slate gutters under pure white modular panels in light, and deep
+ * obsidian-slate gutters under blue-slate panels in dark. The accent stays the engine's, from the app's colour.
  */
 function deskSurfaces(from: { readonly light: Surfaces; readonly dark: Surfaces }): { readonly light: Surfaces; readonly dark: Surfaces } {
   const { glass: _light, ...light } = from.light
   const { glass: _dark, ...dark } = from.dark
   return {
-    // design-check-ignore-next-line color-value: the stated warm paper light ladder of the Margin (desk) direction
-    light: { ...light, paper: '#fcfbfa', sidebar: '#eceae5', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#dcd8d1', ink: '#1f1e19', mute: '#5c584c' },
+    // design-check-ignore-next-line color-value: the stated cool slate-white light ladder of the Margin (desk) direction
+    light: { ...light, paper: '#ffffff', sidebar: '#e9edf3', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#d4dce6', ink: '#0f172a', mute: '#475569' },
     // design-check-ignore-next-line color-value: the stated blue-slate dark ladder of the Margin (desk) direction
     dark: { ...dark, paper: '#11161e', sidebar: '#080b0f', raised: '#171d27', overlay: '#171d27', popover: '#222a36', line: '#2d3644', ink: '#edf0f5', mute: '#8b97a7' },
   }
@@ -258,7 +275,16 @@ export function directionTheme(pick: DirectionThemePick): ThemeDef {
     const base = colorTheme({ id, label, color, accentAt: 'scheme', ground: '#1a202c', harmony: 'complementary', spot: pick.spot, material: 'solid' })
     return { ...base, shape: 'soft', radii: { sm: 4, md: 6, lg: 10, xl: 10, chip: 4 }, controls: 'divider', keys: 'boxed', tabs: 'bold', statusStrip: 'tall' }
   }
-  if (def.id === 'neotokyo') return ambientTheme({ ambient: 'neotokyo', id, label, color, spot: pick.spot })
+  if (def.id === 'neotokyo') {
+    const base = colorTheme({ id, label, color, harmony: 'complementary', spot: pick.spot, sidebar: 'tenue', ground: 'neutral', material: 'solid' })
+    return {
+      ...base,
+      controls: 'divider',
+      keys: 'boxed',
+      radii: { sm: 0, md: 2, lg: 2, xl: 2, button: 2, chip: 2 },
+      surfaces: neotokyoSurfaces(base.surfaces!),
+    }
+  }
   if (def.id === 'desk') {
     const base = colorTheme({ id, label, color, spot: isAccentColor(pick.spot) ? pick.spot : null, harmony: 'monochromatic', sidebar: 'tenue', material: 'solid' })
     return { ...base, shape: 'sharp', controls: 'divider', keys: 'boxed', surfaces: deskSurfaces(base.surfaces!) }
