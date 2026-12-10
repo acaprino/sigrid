@@ -157,7 +157,7 @@ export const DIRECTIONS: readonly DirectionDef[] = [
   },
   {
     id: 'clean',
-    label: 'Airlock',
+    label: 'Ashfall',
     description: 'Sterile frameless workspace: pure white/charcoal canvas, sharp 3/4/6px corners, Inter, Lucide',
     // design-check-ignore-next-line color-value: recommended seed colour for the Professional (clean) direction (corporate blue)
     color: '#3b6ef5',

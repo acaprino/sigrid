@@ -1066,7 +1066,7 @@ type DeskStyle = 'desk' | 'workbench' | 'round'
 const DESK_STYLE: Record<DeskStyle, { direction: 'desk' | 'workbench' | 'clean'; label: string; color: string; corner: string; frame?: Partial<FrameDef> }> = {
   desk: { direction: 'desk', label: 'Margin', color: '#b86a00', corner: '' },
   workbench: { direction: 'workbench', label: 'Workbench', color: '#4772b3', corner: 'rounded-lg' },
-  round: { direction: 'clean', label: 'Airlock, finestra tonda', color: '#3b6ef5', corner: 'rounded-2xl', frame: { top: 'bar', nav: 'sidebar', bar: 'tall', window: 'round', foot: 'none', statusBar: false } },
+  round: { direction: 'clean', label: 'Ashfall, finestra tonda', color: '#3b6ef5', corner: 'rounded-2xl', frame: { top: 'bar', nav: 'sidebar', bar: 'tall', window: 'round', foot: 'none', statusBar: false } },
 }
 
 function DeskFrame({
@@ -1211,7 +1211,7 @@ function DirectionLab() {
                 }}
               >
                 <ToggleGroupItem value="dreamdiver">Dreamdiver (Imago)</ToggleGroupItem>
-                <ToggleGroupItem value="clean">Airlock</ToggleGroupItem>
+                <ToggleGroupItem value="clean">Ashfall</ToggleGroupItem>
                 <ToggleGroupItem value="kinetic">Kinetic (Phazly)</ToggleGroupItem>
                 <ToggleGroupItem value="desk">Margin</ToggleGroupItem>
               </ToggleGroup>
@@ -1228,7 +1228,7 @@ function DirectionLab() {
                   >
                     <ToggleGroupItem value="desk">Margin</ToggleGroupItem>
                     <ToggleGroupItem value="workbench">Workbench</ToggleGroupItem>
-                    <ToggleGroupItem value="round">Airlock tonda</ToggleGroupItem>
+                    <ToggleGroupItem value="round">Ashfall tonda</ToggleGroupItem>
                   </ToggleGroup>
                   <ToggleGroup aria-label="Dispositivo" value={deskPhone ? 'phone' : 'desktop'} onValueChange={(v) => setDeskPhone(v === 'phone')}>
                     <ToggleGroupItem value="desktop">Desktop</ToggleGroupItem>
@@ -1287,15 +1287,15 @@ function DirectionLab() {
                 </>
               ) : lab === 'clean' ? (
                 <>
-                  <ToggleGroup aria-label="Vista Airlock" value={cleanView} onValueChange={(v) => setCleanView(v as CleanView)}>
+                  <ToggleGroup aria-label="Vista Ashfall" value={cleanView} onValueChange={(v) => setCleanView(v as CleanView)}>
                     <ToggleGroupItem value="pair-responsive">Desktop + Mobile</ToggleGroupItem>
                     <ToggleGroupItem value="desktop">Desktop</ToggleGroupItem>
                     <ToggleGroupItem value="mobile">Mobile 390px</ToggleGroupItem>
                     <ToggleGroupItem value="pair-scheme">Chiaro + Scuro</ToggleGroupItem>
-                    <ToggleGroupItem value="pair-dreamdiver">Dreamdiver vs Airlock</ToggleGroupItem>
+                    <ToggleGroupItem value="pair-dreamdiver">Dreamdiver vs Ashfall</ToggleGroupItem>
                   </ToggleGroup>
 
-                  <ToggleGroup aria-label="Densità Airlock" value={cleanDensity} onValueChange={(v) => setCleanDensity(v as 'normal' | 'compact')}>
+                  <ToggleGroup aria-label="Densità Ashfall" value={cleanDensity} onValueChange={(v) => setCleanDensity(v as 'normal' | 'compact')}>
                     <ToggleGroupItem value="normal">Normale (Ethel)</ToggleGroupItem>
                     <ToggleGroupItem value="compact">Compatto (Qamille)</ToggleGroupItem>
                   </ToggleGroup>
@@ -1338,7 +1338,7 @@ function DirectionLab() {
                       <ToggleGroupItem value="kinetic">Kinetic (Phazly)</ToggleGroupItem>
                       <ToggleGroupItem value="dreamdiver">Dreamdiver</ToggleGroupItem>
                       <ToggleGroupItem value="base">Base</ToggleGroupItem>
-                      <ToggleGroupItem value="clean">Airlock</ToggleGroupItem>
+                      <ToggleGroupItem value="clean">Ashfall</ToggleGroupItem>
                       <ToggleGroupItem value="neotokyo">Neo-Tokyo</ToggleGroupItem>
                       <ToggleGroupItem value="desk">Margin</ToggleGroupItem>
                     </ToggleGroup>
@@ -1508,7 +1508,7 @@ function DirectionLab() {
                       scheme={scheme}
                       color={officeSeed}
                       density={cleanDensity}
-                      caption={`Airlock · Desktop Bento · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 1040×740`}
+                      caption={`Ashfall · Desktop Bento · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 1040×740`}
                       width={1040}
                       height={740}
                       desktop
@@ -1521,7 +1521,7 @@ function DirectionLab() {
                       scheme={scheme}
                       color={officeSeed}
                       density={cleanDensity}
-                      caption={`Airlock · Mobile · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 390×740`}
+                      caption={`Ashfall · Mobile · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 390×740`}
                       width={390}
                       height={740}
                       desktop={false}
@@ -1536,7 +1536,7 @@ function DirectionLab() {
                     scheme={scheme}
                     color={officeSeed}
                     density={cleanDensity}
-                    caption={`Airlock · ${cleanDensity === 'compact' ? 'Compatto' : 'Normale'} · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 1280×740`}
+                    caption={`Ashfall · ${cleanDensity === 'compact' ? 'Compatto' : 'Normale'} · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 1280×740`}
                     width={1280}
                     height={740}
                     desktop
@@ -1551,7 +1551,7 @@ function DirectionLab() {
                       scheme="light"
                       color={officeSeed}
                       density={cleanDensity}
-                      caption={`Airlock · Chiaro · ${cleanDensity === 'compact' ? 'Compatto' : 'Normale'} · 1240×660`}
+                      caption={`Ashfall · Chiaro · ${cleanDensity === 'compact' ? 'Compatto' : 'Normale'} · 1240×660`}
                       width={1240}
                       height={660}
                       desktop
@@ -1564,7 +1564,7 @@ function DirectionLab() {
                       scheme="dark"
                       color={officeSeed}
                       density={cleanDensity}
-                      caption={`Airlock · Scuro · ${cleanDensity === 'compact' ? 'Compatto' : 'Normale'} · 1240×660`}
+                      caption={`Ashfall · Scuro · ${cleanDensity === 'compact' ? 'Compatto' : 'Normale'} · 1240×660`}
                       width={1240}
                       height={660}
                       desktop
@@ -1593,7 +1593,7 @@ function DirectionLab() {
                       scheme={scheme}
                       color={officeSeed}
                       density={cleanDensity}
-                      caption={`Airlock · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 1240×640`}
+                      caption={`Ashfall · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 1240×640`}
                       width={1240}
                       height={640}
                       desktop
@@ -1608,7 +1608,7 @@ function DirectionLab() {
                     scheme={scheme}
                     color={officeSeed}
                     density={cleanDensity}
-                    caption={`Airlock · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 390×844`}
+                    caption={`Ashfall · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 390×844`}
                     width={390}
                     height={844}
                     desktop={false}
