@@ -495,6 +495,13 @@ Tre vincoli tengono insieme le cinque:
 `desk` su telefono tiene le schede al piede con l'azione al centro, come nel suo esempio: i menu non sono disegnati
 su un telaio stretto, ogni loro voce resta un comando.
 
+Gli stessi quattro schermi **[fatto]**: nello showcase la pagina di ogni direzione mostra una sola app di riferimento
+(`showcase/direction-screens.tsx`), uguale in tutte, nel telaio della direzione: una finestra da scrivania e quattro
+telefoni, uno per schermo. I quattro schermi sono i quattro impianti di cui un'app è fatta di solito: un protagonista
+sopra un elenco semplice, un elenco letto a colpo d'occhio, card, una pagina di impostazioni. L'app ha una sola azione:
+sta al centro delle schede in basso dove la direzione la mette lì (`kinetic`, `desk`), altrimenti nella testa della
+schermata. Così ciò che cambia da una pagina all'altra è la direzione e nient'altro.
+
 Schermate modello **[da fare]**, in `agents/examples` e nello showcase, una serie per direzione:
 
 - `kinetic`: casa con il protagonista e le card; diario di un giorno con la striscia della settimana; statistiche;

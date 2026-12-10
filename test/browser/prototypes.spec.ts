@@ -131,9 +131,12 @@ test.describe('phone flagship & R14 stability', () => {
     await expect(page).toHaveURL(/view=direction-neotokyo/)
     await expect(page.getByRole('heading', { name: /Neo-Tokyo · Relay HUD/, level: 1 })).toBeVisible()
 
-    // Daodan Studio phone frame uses DirectionShell's narrow layout: PageHead + BottomTabs with icons visible and labels untruncated.
+    // The same four reference screens stand on every direction's page, each in the direction's own narrow layout:
+    // under Dreamdiver, PageHead + BottomTabs with icons visible and labels untruncated.
     await page.goto('/?view=direction-dreamdiver')
-    const phoneFrame = page.getByRole('group', { name: 'Dreamdiver phone frame preview' })
+    const phones = page.getByRole('group', { name: 'Dreamdiver phone reference screens' })
+    await expect(phones.locator('[data-head="page"]')).toHaveText(['Today', 'Tasks', 'Projects', 'Settings'])
+    const phoneFrame = phones.getByRole('group', { name: /^Today/ })
     await expect(phoneFrame.locator('[data-head="page"]')).toBeVisible()
     const bottomTabs = phoneFrame.locator('[data-slot="bottom-tabs"]')
     await expect(bottomTabs).toBeVisible()

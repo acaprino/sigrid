@@ -1,6 +1,6 @@
 // Tier 2 · Style Directions page: every direction renders with the exact same four sections —
 // 1. Spec card (who it is for, real origin app, and closed choices: surfaces, edges, corners, density, fonts, icons, sounds)
-// 2. Window frame (Desktop and Phone 390px frames side by side)
+// 2. The same four screens (one reference app in the direction's frame: a desktop window and a strip of four phones)
 // 3. Flagship model app (one deep multi-place application built strictly with Sigrid parts)
 // 4. Side-by-side comparison (the active screen of the flagship app rendered in two directions at once)
 import * as React from 'react'
@@ -59,6 +59,7 @@ import {
   type DirectionPlace,
 } from '../src/layout'
 import { DIRECTION_CHAPTERS } from './catalog'
+import { REFERENCE_SCREENS, ReferenceApp, type ReferenceScreenId } from './direction-screens'
 import { CleanDemo, OFFICE_SEEDS, type CleanPlaceId } from './clean-demo'
 import { DESK_SEEDS, DeskDemo, type DeskPlaceId } from './desk-demo'
 import { DreamdiverDemo, SUITE_SEEDS, type DreamdiverPlaceId } from './dreamdiver-demo'
@@ -284,78 +285,28 @@ function IsolatedDirectionStage({
   )
 }
 
-/** Lightweight frame anatomy preview for Section 2 ("Telaio: desktop & phone side by side"). */
-function FrameAnatomyShell({
+/** One phone of the strip: the reference app opened on one of its four screens, moving on its own from there. */
+function ReferencePhone({
   direction,
-  appName,
-  places,
-  activePlace,
-  onPlaceChange,
-  desktop,
+  scheme,
+  color,
+  screen,
+  label,
   animated,
 }: {
   direction: DirectionId
-  appName: string
-  places: readonly DirectionPlace[]
-  activePlace: string
-  onPlaceChange: (place: string) => void
-  desktop: boolean
+  scheme: ThemeScheme
+  color: string
+  screen: ReferenceScreenId
+  label: string
   animated: boolean
 }) {
-  const def = directionById(direction)
-  const frame = directionFrame(direction)
-  const current = places.find((p) => p.id === activePlace) ?? places[0]!
-
+  const [current, setCurrent] = React.useState<ReferenceScreenId>(screen)
+  React.useEffect(() => setCurrent(screen), [screen, direction])
   return (
-    <DirectionShell
-      direction={direction}
-      desktop={desktop}
-      animated={animated}
-      brand={{ name: appName, page: [current.label] }}
-      places={places}
-      place={current.id}
-      onPlaceChange={onPlaceChange}
-      windowControls={
-        desktop && frame.top !== 'none' ? (
-          <div inert aria-hidden="true" className="flex self-stretch">
-            <WindowControls onMinimize={() => {}} onMaximizeToggle={() => {}} onClose={() => {}} />
-          </div>
-        ) : undefined
-      }
-      status={
-        (desktop ? frame.statusBar : frame.narrowStatus) ? (
-          <StatusBar aria-label="Frame status">
-            <StatusCell tone="success">{def.label.toUpperCase()} FRAME</StatusCell>
-            <StatusCell>{`${frame.shell} · nav:${frame.nav}`}</StatusCell>
-          </StatusBar>
-        ) : undefined
-      }
-    >
-      <InnerPage>
-        <Card
-          title={`${current.label} (${desktop ? 'Desktop frame' : 'Phone 390px frame'})`}
-          description={desktop ? def.signature.wide : def.signature.narrow}
-        >
-          <Cluster gap="xs" wrap>
-            {places.map((p) => {
-              const active = p.id === current.id
-              return (
-                <Button
-                  key={p.id}
-                  size="xs"
-                  variant={active ? 'outline' : 'ghost'}
-                  aria-pressed={active}
-                  onClick={() => onPlaceChange(p.id)}
-                >
-                  <Icon name={p.icon as IconName} />
-                  {p.label}
-                </Button>
-              )
-            })}
-          </Cluster>
-        </Card>
-      </InnerPage>
-    </DirectionShell>
+    <IsolatedDirectionStage skin={direction} scheme={scheme} color={color} desktop={false} width={390} height={640} label={`${label} on a phone`} caption={label}>
+      <ReferenceApp direction={direction} screen={current} onScreenChange={setCurrent} desktop={false} animated={animated} />
+    </IsolatedDirectionStage>
   )
 }
 
@@ -476,6 +427,7 @@ export default function DirectionPage({
 
   const [seedColor, setSeedColor] = React.useState<string>(def.color)
   const [activePlace, setActivePlace] = React.useState<string>(meta.places[0]!.id)
+  const [referenceScreen, setReferenceScreen] = React.useState<ReferenceScreenId>('today')
   const [appDevice, setAppDevice] = React.useState<'desktop' | 'phone'>(meta.defaultDevice)
   const [compareTarget, setCompareTarget] = React.useState<SkinChoice | 'phazly-ref'>('base')
 
@@ -660,58 +612,36 @@ export default function DirectionPage({
 
         <Separator decorative />
 
-        {/* 2. TELAIO (Window frame: Desktop & Phone side by side) */}
+        {/* 2. GLI STESSI QUATTRO SCHERMI (the same four screens in every direction, desktop and phone) */}
         <Column as="section" aria-labelledby="direction-frame-heading" gap="md">
           <Column gap="xs">
             <Heading level={2} size="section" id="direction-frame-heading">
-              2 · Window frame (Desktop &amp; Phone side by side)
+              2 · The same four screens
             </Heading>
             <Text variant="soft">
-              The exact same destinations ({meta.places.map((p) => p.label).join(', ')}) inside {def.label}&apos;s desktop chrome and its own 390 px form.
+              One small app ({REFERENCE_SCREENS.map((s) => s.label).join(', ')}) drawn the same way on every direction&apos;s page: what differs here is {def.label} alone, its look and where it puts the places.
             </Text>
           </Column>
 
-          <div className="grid items-start gap-6 @4xl/showcase:grid-cols-[minmax(0,1fr)_25rem]">
-            <IsolatedDirectionStage
-              skin={direction}
-              scheme={scheme}
-              color={seedColor}
-              desktop
-              height={360}
-              label={`${def.label} desktop frame preview`}
-              caption={`${def.label} · Desktop window (${def.frame.shell} · ${def.frame.nav})`}
-            >
-              <FrameAnatomyShell
-                direction={direction}
-                appName={chapter.appName}
-                places={meta.places}
-                activePlace={activePlace}
-                onPlaceChange={setActivePlace}
-                desktop
-                animated={animated}
-              />
-            </IsolatedDirectionStage>
+          <IsolatedDirectionStage
+            skin={direction}
+            scheme={scheme}
+            color={seedColor}
+            desktop
+            height={520}
+            label={`${def.label} desktop reference app`}
+            caption={`${def.label} · Desktop · ${def.signature.wide}`}
+          >
+            <ReferenceApp direction={direction} screen={referenceScreen} onScreenChange={setReferenceScreen} desktop animated={animated} />
+          </IsolatedDirectionStage>
 
-            <IsolatedDirectionStage
-              skin={direction}
-              scheme={scheme}
-              color={seedColor}
-              desktop={false}
-              width={390}
-              height={360}
-              label={`${def.label} phone frame preview`}
-              caption={`${def.label} · Phone 390 px (PageHead + ${def.frame.narrow === 'drawer' ? 'Drawer' : 'BottomTabs'}${def.frame.narrowStatus ? ' + status' : ''})`}
-            >
-              <FrameAnatomyShell
-                direction={direction}
-                appName={chapter.appName}
-                places={meta.places}
-                activePlace={activePlace}
-                onPlaceChange={setActivePlace}
-                desktop={false}
-                animated={animated}
-              />
-            </IsolatedDirectionStage>
+          <Text variant="caption">{`${def.label} · Phone 390 px · ${def.signature.narrow}`}</Text>
+          <div role="group" aria-label={`${def.label} phone reference screens`} className="flex max-w-full flex-wrap gap-4">
+            {REFERENCE_SCREENS.map((item) => (
+              <div key={item.id} className="shrink-0">
+                <ReferencePhone direction={direction} scheme={scheme} color={seedColor} screen={item.id} label={`${item.label} · ${item.layout}`} animated={animated} />
+              </div>
+            ))}
           </div>
         </Column>
 
