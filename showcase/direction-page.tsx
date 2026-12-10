@@ -138,9 +138,9 @@ const DIRECTION_META: Readonly<Record<DirectionId, DirectionMeta>> = {
     audience: 'Trading terminals, financial execution desks, ERP blotters, and high-density operations centers',
     originApp: 'Jupiter desktop workstation (acaprino/jupiter @ ff6590f)',
     // design-check-ignore-next-line color-value: documented direction surface hex
-    surfacesSummary: 'Cool slate gutters (#e9edf3) under pure white panels in light; obsidian-slate (#080b0f / #11161e) in dark',
+    surfacesSummary: 'Warm paper gutters under white panels in light; a terminal’s true black under near-black panels with warm ink in dark',
     physicsSummary: 'Flat controls, modular 4 px guttered Dock panes, flush menu + workspace tabs bar (expandable to icon ribbon), dual status + keys footer',
-    cornersSummary: 'Sharp 2 / 4 / 6 px modular panes',
+    cornersSummary: 'Square: no rounding on panes, controls or menus',
     selectionSummary: 'Monochromatic brand accent with tabular monospaced figures everywhere',
     seeds: DESK_SEEDS,
     defaultDevice: 'desktop',

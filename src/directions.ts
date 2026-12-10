@@ -112,7 +112,7 @@ export const DIRECTIONS: readonly DirectionDef[] = [
     label: 'Margin',
     description: 'Trading terminals and dense dashboards: modular docked panes, low menu+tabs bar, 22px rows, monospaced figures',
     // design-check-ignore-next-line color-value: recommended seed colour for the Desk direction
-    color: '#0b62c4',
+    color: '#b86a00',
     tone: 'balanced',
     density: densityWith('compact', { control: { md: 26, sm: 24, xs: 22 }, pad: { md: 8, sm: 6, xs: 4 }, row: { height: 22, pad: 2 } }),
     font: 'plex',
@@ -245,17 +245,17 @@ function neotokyoSurfaces(from: { readonly light: Surfaces; readonly dark: Surfa
 }
 
 /**
- * The ladder of `desk` (Margin): crisp cool silver-slate gutters under pure white modular panels in light, and deep
- * obsidian-slate gutters under blue-slate panels in dark. The accent stays the engine's, from the app's colour.
+ * The ladder of `desk` (Margin): warm paper gutters under white panels in light, and a terminal's true black under
+ * near-black panels with warm ink in dark, so the amber and the figures are what is seen. The accent stays the engine's, from the app's colour.
  */
 function deskSurfaces(from: { readonly light: Surfaces; readonly dark: Surfaces }): { readonly light: Surfaces; readonly dark: Surfaces } {
   const { glass: _light, ...light } = from.light
   const { glass: _dark, ...dark } = from.dark
   return {
-    // design-check-ignore-next-line color-value: the stated cool slate-white light ladder of the Margin (desk) direction
-    light: { ...light, paper: '#ffffff', sidebar: '#e9edf3', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#d4dce6', ink: '#0f172a', mute: '#475569' },
-    // design-check-ignore-next-line color-value: the stated blue-slate dark ladder of the Margin (desk) direction
-    dark: { ...dark, paper: '#11161e', sidebar: '#080b0f', raised: '#171d27', overlay: '#171d27', popover: '#222a36', line: '#2d3644', ink: '#edf0f5', mute: '#8b97a7' },
+    // design-check-ignore-next-line color-value: the stated warm paper light ladder of the Margin (desk) direction
+    light: { ...light, paper: '#fdfdfc', sidebar: '#f1eee9', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#d6d1c9', ink: '#1f1e19', mute: '#5f5b4e' },
+    // design-check-ignore-next-line color-value: the stated terminal black dark ladder of the Margin (desk) direction
+    dark: { ...dark, paper: '#0a0a0a', sidebar: '#000000', raised: '#121211', overlay: '#171716', popover: '#1e1d1b', line: '#2e2c28', ink: '#f3f0e8', mute: '#a39d8f' },
   }
 }
 
@@ -287,7 +287,7 @@ export function directionTheme(pick: DirectionThemePick): ThemeDef {
   }
   if (def.id === 'desk') {
     const base = colorTheme({ id, label, color, spot: isAccentColor(pick.spot) ? pick.spot : null, harmony: 'monochromatic', sidebar: 'tenue', material: 'solid' })
-    return { ...base, shape: 'sharp', controls: 'divider', keys: 'boxed', surfaces: deskSurfaces(base.surfaces!) }
+    return { ...base, shape: 'square', controls: 'strong', keys: 'boxed', surfaces: deskSurfaces(base.surfaces!) }
   }
   if (def.id === 'kinetic') {
     const base = colorTheme({ id, label, color, spot: pick.spot, material: 'solid' })
