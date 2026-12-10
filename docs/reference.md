@@ -207,10 +207,12 @@ in **Layouts → AmbientShell** (`?view=layouts#ambient-shell`) and on any of th
 
 ## Style directions
 
-A direction is one level under an ambient. An ambient pairs the dials a theme already has. A direction also sets what
-those dials cannot reach: the ladder of the surfaces in light and in dark, how an edge is drawn, the room inside a
-`Card` and a `Page`, the size of a card's title, the pace of motion and the form of the frame. The components, their
-props and the contrast floors are the same in every direction.
+A direction is a pure declarative preset built exclusively from Sigrid's base engine: a curated bundle of look-and-feel
+dials (`ThemeDef`: `elevation`, `room`, `typeScale`, `chrome`, `charts`, corners, surfaces, density, fonts, icons,
+sounds, motion), preferred navigation patterns (`FrameDef`), curated theme presets (`directionThemes`) and flagship
+reference prototypes. Zero CSS rules or core components branch on a direction's name — any app can construct the exact
+same look and feel natively with `colorTheme`, `applyTheme`, `applyDensity`, `applyFont`, `applyMotionFeel` and
+`AppShell`. The components, their props and the contrast floors are the same in every direction.
 
 | Direction | For | Surfaces | Edges | Controls and corners | Card | Font, icons, sounds |
 |---|---|---|---|---|---|---|
@@ -237,11 +239,14 @@ applyKeptScheme({ theme, tone: directionTone(DIRECTION), storageKey: 'my-app.sch
 applyDirection(document.documentElement, DIRECTION)
 ```
 
-`applyDirection` writes `data-direction`, the fonts and the density on the element and, on the document's root, the
-motion feel. `theme.css` reads the attribute for the physics, so a direction changes at once on a running page with
-no stylesheet to load. The rest is data on `directionById(DIRECTION)` for the parts an app mounts once at its root:
-`iconPack` names the pack for `IconProvider`, `soundPack` the one for `InteractionSound` and `SoundSettings`, `motion`
-the `ease` and `pace` of `MotionProvider`, and `frame` is the `FrameDef` for `<AmbientShell frame={…}>`.
+`applyDirection` applies the direction's base-engine dials (`data-elevation`, `data-room`, `data-type-scale`,
+`data-chrome`, `data-charts`, or via `applyTheme` when `scheme` is given), fonts, density and, on the document's root,
+motion feel, plus `data-direction` as pure metadata. Every rule in `theme.css` reads only those generic base attributes,
+so a direction changes at once on a running page with no stylesheet to load and zero direction-specific CSS. The rest
+is data on `directionById(DIRECTION)` for the parts an app mounts once at its root: `look` (forwarded to `colorTheme`),
+`themes` (curated theme presets via `directionThemes`), `iconPack` for `IconProvider`, `soundPack` for
+`InteractionSound` and `SoundSettings`, `motion` for `MotionProvider`, and `frame` (`FrameDef`, including
+`secondaryDock`, `tabSeparator`, `tabIcons`) for `<DirectionShell>` / `<AmbientShell>`.
 
 ### Profiles
 

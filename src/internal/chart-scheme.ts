@@ -2,7 +2,7 @@
 // look changes: categorical series start from the active theme's resolved `--color-harmony-1..4` roles and only draw
 // concrete `hueScale` fallbacks beyond the harmony's distinct slots.
 import * as React from 'react'
-import { DEFAULT_COLOR_HARMONY, isColorHarmony, type ColorHarmony } from '../theme-catalog'
+import { DEFAULT_CHARTS, DEFAULT_COLOR_HARMONY, isColorHarmony, isThemeCharts, type ColorHarmony, type ThemeCharts } from '../theme-catalog'
 import { TONE_PRESETS, type ThemeScheme, type TonePreset } from '../theme-engine'
 import { toHexColor, watchLook } from './look'
 
@@ -31,8 +31,11 @@ function readTone(doc: Document, el: Element | null): TonePreset {
   return isTonePreset(attr) ? attr : 'balanced'
 }
 
-function readDirection(doc: Document, el: Element | null): string | null {
-  return el?.closest('[data-direction]')?.getAttribute('data-direction') ?? doc.documentElement.getAttribute('data-direction')
+function readCharts(doc: Document, el: Element | null): ThemeCharts {
+  const local = el?.closest('[data-charts]')?.getAttribute('data-charts')
+  if (isThemeCharts(local)) return local
+  const attr = doc.documentElement.getAttribute('data-charts')
+  return isThemeCharts(attr) ? attr : DEFAULT_CHARTS
 }
 
 /** Tracks the nearest `[data-scheme]` ancestor or document scheme so `hueScale` series colours update on theme switch. */
@@ -42,15 +45,15 @@ export function useChartScheme(ref: React.RefObject<HTMLElement | null>): ThemeS
 
 const HARMONY_VARS = ['--color-harmony-1', '--color-harmony-2', '--color-harmony-3', '--color-harmony-4'] as const
 
-/** Read the local scheme, active wheel harmony, tone (`data-tone`) and resolved `--color-harmony-1..4` / `--color-accent-mark` hexes. */
+/** Read the local scheme, active wheel harmony, tone (`data-tone`), chart chrome (`data-charts`) and resolved `--color-harmony-1..4` / `--color-accent-mark` hexes. */
 export function useChartLook(
   ref: React.RefObject<HTMLElement | null>,
   readAccent = true,
-): { scheme: ThemeScheme; harmony: ColorHarmony; tone: TonePreset; direction: string | null; accent?: string; harmonyPalette?: readonly (string | undefined)[] } {
+): { scheme: ThemeScheme; harmony: ColorHarmony; tone: TonePreset; charts: ThemeCharts; accent?: string; harmonyPalette?: readonly (string | undefined)[] } {
   const [scheme, setScheme] = React.useState<ThemeScheme>(() => (typeof document === 'undefined' ? 'light' : readScheme(document, null)))
   const [harmony, setHarmony] = React.useState<ColorHarmony>(() => (typeof document === 'undefined' ? DEFAULT_COLOR_HARMONY : readHarmony(document, null)))
   const [tone, setTone] = React.useState<TonePreset>(() => (typeof document === 'undefined' ? 'balanced' : readTone(document, null)))
-  const [direction, setDirection] = React.useState<string | null>(() => (typeof document === 'undefined' ? null : readDirection(document, null)))
+  const [charts, setCharts] = React.useState<ThemeCharts>(() => (typeof document === 'undefined' ? DEFAULT_CHARTS : readCharts(document, null)))
   const [accent, setAccent] = React.useState<string>()
   const [harmonyPalette, setHarmonyPalette] = React.useState<readonly (string | undefined)[]>()
   React.useEffect(() => {
@@ -61,7 +64,7 @@ export function useChartLook(
       setScheme(readScheme(doc, element))
       setHarmony(readHarmony(doc, element))
       setTone(readTone(doc, element))
-      setDirection(readDirection(doc, element))
+      setCharts(readCharts(doc, element))
       if (readAccent) {
         const computed = doc.defaultView?.getComputedStyle(element)
         const mark = computed?.getPropertyValue('--color-accent-mark')
@@ -81,7 +84,7 @@ export function useChartLook(
     sync()
     const stopRoot = watchLook(doc, sync)
     const localObserver = new MutationObserver(sync)
-    const attributes = readAccent ? ['data-scheme', 'data-harmony', 'data-tone', 'data-direction', 'data-theme', 'class', 'style'] : ['data-scheme', 'data-harmony', 'data-tone', 'data-direction']
+    const attributes = readAccent ? ['data-scheme', 'data-harmony', 'data-tone', 'data-charts', 'data-theme', 'class', 'style'] : ['data-scheme', 'data-harmony', 'data-tone', 'data-charts']
     for (let ancestor: Element | null = element; ancestor && ancestor !== doc.documentElement; ancestor = ancestor.parentElement) {
       localObserver.observe(ancestor, { attributes: true, attributeFilter: attributes })
     }
@@ -90,5 +93,5 @@ export function useChartLook(
       localObserver.disconnect()
     }
   }, [ref, readAccent])
-  return { scheme, harmony, tone, direction, ...(accent !== undefined ? { accent } : {}), ...(harmonyPalette !== undefined ? { harmonyPalette } : {}) }
+  return { scheme, harmony, tone, charts, ...(accent !== undefined ? { accent } : {}), ...(harmonyPalette !== undefined ? { harmonyPalette } : {}) }
 }

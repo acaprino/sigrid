@@ -1,14 +1,14 @@
-// Style directions: closed presets one level under the ambients. An ambient pairs the dials a theme already has
-// (colour, corners, font, density); a direction also chooses the physics those dials cannot reach: the ladder of the
-// surfaces in light and in dark, how an edge is drawn (a flat hairline, a soft drop, a hard line), the room inside a
-// card and a page, the size of a card's title, the pace of motion, the icon and sound packs and the frame. An app
-// chooses one direction and its own colour: `directionTheme` builds the theme, `applyDirection` puts the rest on the
-// page and writes `data-direction`, which `styles/theme.css` reads for the physics. With no direction the toolkit draws
-// as it always has (the suite's desktop apps). `neotokyo` is a square HUD; `kinetic` is the calm look of a consumer
-// app on a phone; `clean` is the quiet professional one. The same components, props and contrast floors in all three.
+// Style directions: pure declarative presets built exclusively from Sigrid's base engine.
+// Every direction bundles four base-engine choices with zero custom CSS and zero component branches:
+//   1. Look & feel: generic base-engine dials (`colorTheme` options: surfaces, elevation, room, typeScale, chrome, charts, corners, controls, keys, tabs, statusStrip, density, typography, icons, sounds, motion).
+//   2. Preferred navigation pattern: a base `FrameDef` consumed by `DirectionShell` / `AmbientShell`.
+//   3. Preset themes: curated seed colours compiled by the base colour engine (`directionThemes`).
+//   4. Reference prototypes: showcase apps composed strictly from base parts.
+// Any app can assemble the exact same look and feel natively using `colorTheme`, `applyTheme`, `applyDensity`,
+// `applyFont`, `applyMotionFeel` and `AppShell` without calling `applyDirection`.
 import { profileTone, type ProfileId } from './profiles'
 import { type AmbientIconPackId, type FrameDef } from './ambients'
-import { colorTheme } from './color-theme'
+import { colorTheme, type ColorThemePick } from './color-theme'
 import { applyDensity, DEFAULT_DENSITY, densityById, densityWith, isDensityId, type DensityDef, type DensityId } from './density'
 import { applyMotionFeel, DEFAULT_MOTION_FEEL, type MotionFeel } from './internal/motion'
 import { INTERACTION_SOUND_PACKS, type InteractionSoundPackId } from './internal/interaction-sound-bank'
@@ -25,7 +25,26 @@ export type DirectionIconPackId = AmbientIconPackId
 export const DIRECTION_IDS = ['dreamdiver', 'neotokyo', 'desk', 'kinetic', 'clean'] as const
 export type DirectionId = (typeof DIRECTION_IDS)[number]
 
-/** One style direction: everything an app does not choose once it has chosen the direction and its colour. */
+/** A curated preset colour seed bundled with a direction and built by the base colour engine (`directionThemes`). */
+export interface DirectionThemePreset {
+  readonly id: string
+  readonly label: string
+  readonly color: string
+}
+
+/**
+ * Pure base-engine look-and-feel recipe passed straight to `colorTheme`. Every field is a public dial of Sigrid's
+ * base theme engine (`ColorThemePick`). `ownAccent` optionally tunes light/dark accent & fill when using the
+ * direction's default seed colour while letting any custom app seed be computed freely by the engine.
+ */
+export interface DirectionLook extends Omit<ColorThemePick, 'id' | 'label' | 'color'> {
+  readonly ownAccent?: {
+    readonly light?: Pick<Surfaces, 'accent' | 'fill'> | undefined
+    readonly dark?: Pick<Surfaces, 'accent' | 'fill'> | undefined
+  } | undefined
+}
+
+/** One style direction: a declarative bundle of base-engine look dials, navigation frame, and curated theme presets. */
 export interface DirectionDef {
   readonly id: DirectionId
   readonly label: string
@@ -33,6 +52,10 @@ export interface DirectionDef {
   readonly description: string
   /** Recommended seed colour (`#rrggbb`) used when an app does not supply its own brand colour. */
   readonly color: string
+  /** Base-engine look-and-feel dials forwarded verbatim to `colorTheme`. */
+  readonly look: DirectionLook
+  /** Curated theme presets suited to this direction, each compiled by `directionTheme` / `colorTheme`. */
+  readonly themes: readonly DirectionThemePreset[]
   /** The tone of the colours (`calm`, `balanced`, `vivid`). */
   readonly tone: TonePreset
   /** The measures of controls and rows (`applyDensity`). */
@@ -48,37 +71,48 @@ export interface DirectionDef {
   readonly soundPack: InteractionSoundPackId | null
   /** The curve and the pace of motion (`applyMotionFeel`, or `MotionProvider`'s `ease` and `pace`). */
   readonly motion: MotionFeel
-  /** The frame of the app (its form, where its places sit, its ground and measure), for `<AmbientShell frame={…}>`. */
+  /** Preferred navigation frame (`FrameDef`) for `<DirectionShell>` / `<AmbientShell>`. */
   readonly frame: FrameDef
 }
 
 /**
- * The five directions. An app that names none keeps the toolkit as it draws by itself: neutral grays, machined bevels
- * on controls, layered shadows, 36px controls, 4/6/10px corners.
- * - `dreamdiver`: the native desktop suite direction (Xiox, Muro, Mukade, Shinatama, Daodan; hosted natively by Imago). Slate-tinted
- *   ground carrying a rounded work sheet (`frame="sheet"`), bold 700 top tabs, boxed key hints, 4px chips,
- *   tall status strip, machined bevels and layered shadows, compact 32px controls, system UI font and fluent 0.9 pace.
- * - `neotokyo`: an industrial AI & DevOps HUD. Matte obsidian in dark and laboratory ceramic in light, machined 2px
- *   edges, subtle 1px steel hairlines with zero drop shadows on cards, compact 32px controls, IBM Plex Sans with
- *   JetBrains Mono figures and tracked uppercase telemetry labels, complementary vivid signal accent, rail frame.
- * - `desk`: a trading terminal or a dense operations dashboard, after Jupiter's desktop. Warm paper grays in light
- *   and a blue-slate near-black in dark under the one blue, every corner square, flat controls, a hard 1px edge in
- *   place of every shadow, 28px controls and 24px rows, 8px inside a panel, IBM Plex with every figure monospaced, a
- *   sidebar, docked panels and a status row at the foot, and an instant pace.
- * - `kinetic`: a calm consumer app on a phone, after Phazly's Calm look. A cool near-white page under white cards (a
- *   charcoal one under lighter cards in dark), 20px corners on a card with a hairline at its top and one soft drop,
- *   flat 12px buttons, pill chips, a graphite selection that leaves the accent to the one action and to the data.
- * - `clean`: a professional tool for long, quiet work (mail, records, a back office). The toolkit's neutral grays as
- *   its apps wear them, with everything loud taken away: flat controls, a 1px hairline around a card in place of its
- *   shadow, the calm tone, one colour and no second one, more room inside a card, an unhurried pace.
+ * The five built-in style directions. Each is purely data composed from Sigrid's base-engine dials and `FrameDef`
+ * options — an app with no direction keeps the toolkit's neutral base, and any new direction can be built out of the
+ * same base APIs without touching CSS or core components.
  */
 export const DIRECTIONS: readonly DirectionDef[] = [
   {
     id: 'dreamdiver',
     label: 'Dreamdiver',
     description: 'Native desktop suite: slate sheet frame, bold tabs, compact density, boxed keys',
-    // design-check-ignore-next-line color-value: recommended seed colour for the Dreamdiver direction (Daodan blue)
+    // design-check-ignore-next-line color-value: recommended seed colour for the Dreamdiver direction
     color: '#006398',
+    look: {
+      accentAt: 'scheme',
+      // design-check-ignore-next-line color-value: slate ground hue for the Dreamdiver suite direction
+      ground: '#1a202c',
+      harmony: 'complementary',
+      material: 'solid',
+      shape: 'soft',
+      radii: { sm: 4, md: 6, lg: 10, xl: 10, chip: 4 },
+      controls: 'divider',
+      keys: 'boxed',
+      tabs: 'bold',
+      statusStrip: 'tall',
+      room: 'compact',
+    },
+    themes: [
+      // design-check-ignore-next-line color-value: Dreamdiver cobalt theme preset seed
+      { id: 'cobalt', label: 'Cobalt', color: '#006398' },
+      // design-check-ignore-next-line color-value: Dreamdiver amber theme preset seed
+      { id: 'amber', label: 'Amber', color: '#844c00' },
+      // design-check-ignore-next-line color-value: Dreamdiver emerald theme preset seed
+      { id: 'emerald', label: 'Emerald', color: '#00714f' },
+      // design-check-ignore-next-line color-value: Dreamdiver rose theme preset seed
+      { id: 'rose', label: 'Rose', color: '#90355e' },
+      // design-check-ignore-next-line color-value: Dreamdiver violet theme preset seed
+      { id: 'violet', label: 'Violet', color: '#674698' },
+    ],
     tone: 'balanced',
     density: densityById('compact'),
     font: SYSTEM_FONT.id,
@@ -88,14 +122,56 @@ export const DIRECTIONS: readonly DirectionDef[] = [
     iconPack: 'dreamdiver',
     soundPack: 'corporate',
     motion: { ease: 'fluent', pace: 0.9 },
-    frame: { id: 'workspace', shell: 'sheet', top: 'bar', nav: 'tabs', statusBar: true, ground: 'paper', measure: 'full' },
+    frame: {
+      id: 'workspace',
+      shell: 'sheet',
+      top: 'bar',
+      nav: 'tabs',
+      statusBar: true,
+      ground: 'paper',
+      measure: 'full',
+      secondaryDock: 'sidebar',
+      tabSeparator: false,
+      tabIcons: false,
+    },
   },
   {
     id: 'neotokyo',
     label: 'Neo-Tokyo',
     description: 'Industrial AI & DevOps HUD: matte obsidian/ceramic surfaces, 2px machined edges, IBM Plex + JetBrains Mono',
-    // design-check-ignore-next-line color-value: recommended seed colour for the Neo-Tokyo industrial HUD direction (electric cyan)
+    // design-check-ignore-next-line color-value: recommended seed colour for the Neo-Tokyo industrial HUD direction
     color: '#0099c6',
+    look: {
+      harmony: 'complementary',
+      sidebar: 'tenue',
+      ground: 'neutral',
+      material: 'solid',
+      controls: 'divider',
+      keys: 'boxed',
+      radii: { sm: 0, md: 2, lg: 2, xl: 2, button: 2, chip: 2 },
+      elevation: 'anodized',
+      room: 'snug',
+      typeScale: 'telemetry',
+      chrome: 'instrument',
+      surfaces: {
+        // design-check-ignore-next-line color-value: laboratory ceramic light surface ladder for Neo-Tokyo
+        light: { paper: '#f4f5f2', sidebar: '#e8eae6', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#d3d7d1', input: '#9aa29d', ink: '#111418', mute: '#505761' },
+        // design-check-ignore-next-line color-value: matte obsidian dark surface ladder for Neo-Tokyo
+        dark: { paper: '#0b0d11', sidebar: '#06080b', raised: '#12161e', overlay: '#161b24', popover: '#1b212c', line: '#232938', input: '#333b4e', ink: '#eef1f6', mute: '#8c95a6' },
+      },
+    },
+    themes: [
+      // design-check-ignore-next-line color-value: Neo-Tokyo electric cyan theme preset seed
+      { id: 'cyber', label: 'Electric Cyan', color: '#0099c6' },
+      // design-check-ignore-next-line color-value: Neo-Tokyo amber HUD theme preset seed
+      { id: 'amber', label: 'Amber HUD', color: '#d97706' },
+      // design-check-ignore-next-line color-value: Neo-Tokyo phosphor green theme preset seed
+      { id: 'phosphor', label: 'Phosphor', color: '#10b981' },
+      // design-check-ignore-next-line color-value: Neo-Tokyo plasma violet theme preset seed
+      { id: 'plasma', label: 'Plasma', color: '#8b5cf6' },
+      // design-check-ignore-next-line color-value: Neo-Tokyo signal red theme preset seed
+      { id: 'signal', label: 'Signal Red', color: '#dc2626' },
+    ],
     tone: 'vivid',
     density: densityById('compact'),
     font: 'plex',
@@ -111,8 +187,36 @@ export const DIRECTIONS: readonly DirectionDef[] = [
     id: 'desk',
     label: 'Margin',
     description: 'Trading terminals and dense dashboards: modular docked panes, low menu+tabs bar, 22px rows, monospaced figures',
-    // design-check-ignore-next-line color-value: recommended seed colour for the Desk direction
+    // design-check-ignore-next-line color-value: recommended seed colour for the Margin (desk) direction
     color: '#b86a00',
+    look: {
+      spot: null,
+      harmony: 'monochromatic',
+      sidebar: 'tenue',
+      material: 'solid',
+      shape: 'square',
+      controls: 'strong',
+      keys: 'boxed',
+      elevation: 'flat',
+      room: 'tight',
+      typeScale: 'dense',
+      surfaces: {
+        // design-check-ignore-next-line color-value: warm paper light surface ladder for Margin (desk)
+        light: { paper: '#fdfdfc', sidebar: '#f1eee9', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#d6d1c9', ink: '#1f1e19', mute: '#5f5b4e' },
+        // design-check-ignore-next-line color-value: terminal black dark surface ladder for Margin (desk)
+        dark: { paper: '#0a0a0a', sidebar: '#000000', raised: '#121211', overlay: '#171716', popover: '#1e1d1b', line: '#2e2c28', ink: '#f3f0e8', mute: '#a39d8f' },
+      },
+    },
+    themes: [
+      // design-check-ignore-next-line color-value: Margin terminal amber theme preset seed
+      { id: 'amber', label: 'Terminal Amber', color: '#b86a00' },
+      // design-check-ignore-next-line color-value: Margin desk blue theme preset seed
+      { id: 'cobalt', label: 'Desk Blue', color: '#0b62c4' },
+      // design-check-ignore-next-line color-value: Margin phosphor green theme preset seed
+      { id: 'green', label: 'Phosphor Green', color: '#1f7a4d' },
+      // design-check-ignore-next-line color-value: Margin violet theme preset seed
+      { id: 'violet', label: 'Violet', color: '#6a4bc4' },
+    ],
     tone: 'balanced',
     density: densityWith('compact', { control: { md: 26, sm: 24, xs: 22 }, pad: { md: 8, sm: 6, xs: 4 }, row: { height: 22, pad: 2 } }),
     font: 'plex',
@@ -130,6 +234,42 @@ export const DIRECTIONS: readonly DirectionDef[] = [
     description: 'Calm consumer apps on a phone: white cards, graphite selection',
     // design-check-ignore-next-line color-value: recommended seed colour for the Kinetic direction
     color: '#d14500',
+    look: {
+      material: 'solid',
+      selection: 'neutral',
+      controls: 'divider',
+      keys: 'plain',
+      radii: { sm: 8, md: 12, lg: 20, xl: 20, button: 12, chip: 9999 },
+      elevation: 'soft',
+      room: 'compact',
+      typeScale: 'expressive',
+      chrome: 'tactile',
+      charts: 'minimal',
+      surfaces: {
+        // design-check-ignore-next-line color-value: cool near-white light surface ladder for Kinetic
+        light: { paper: '#f4f5f7', sidebar: '#e9ecef', raised: '#ffffff', line: '#e1e4e8', ink: '#212529', mute: '#5c636a', input: '#adb1b7' },
+        // design-check-ignore-next-line color-value: charcoal dark surface ladder for Kinetic
+        dark: { paper: '#161719', sidebar: '#111214', raised: '#212224', overlay: '#212224', popover: '#2b2d30', line: '#3a3d42', ink: '#f1f3f5', mute: '#b3b8be', input: '#777c83' },
+      },
+      ownAccent: {
+        // design-check-ignore-next-line color-value: curated default light accent and fill for Kinetic
+        light: { accent: '#b83a00', fill: '#d14500' },
+        // design-check-ignore-next-line color-value: curated default dark accent and fill for Kinetic
+        dark: { accent: '#ffa476', fill: '#ffa476' },
+      },
+    },
+    themes: [
+      // design-check-ignore-next-line color-value: Kinetic nitro orange theme preset seed
+      { id: 'nitro', label: 'Nitro', color: '#d14500' },
+      // design-check-ignore-next-line color-value: Kinetic ocean blue theme preset seed
+      { id: 'ocean', label: 'Ocean', color: '#0284c7' },
+      // design-check-ignore-next-line color-value: Kinetic emerald theme preset seed
+      { id: 'emerald', label: 'Emerald', color: '#059669' },
+      // design-check-ignore-next-line color-value: Kinetic berry violet theme preset seed
+      { id: 'berry', label: 'Berry', color: '#9333ea' },
+      // design-check-ignore-next-line color-value: Kinetic teal theme preset seed
+      { id: 'teal', label: 'Teal', color: '#00857a' },
+    ],
     tone: 'balanced',
     density: densityWith('large', { control: { md: 44, sm: 36, xs: 28 }, row: { height: 52, pad: 14 } }),
     font: 'figtree',
@@ -145,8 +285,40 @@ export const DIRECTIONS: readonly DirectionDef[] = [
     id: 'clean',
     label: 'Ashfall',
     description: 'Quiet office workspace: pure white/charcoal canvas, a low menu bar over the sidebar, sharp 3/4/6px corners, Inter, Lucide',
-    // design-check-ignore-next-line color-value: recommended seed colour for the Professional (clean) direction (corporate blue)
+    // design-check-ignore-next-line color-value: recommended seed colour for the Ashfall (clean) direction
     color: '#3b6ef5',
+    look: {
+      spot: null,
+      harmony: 'monochromatic',
+      sidebar: 'tenue',
+      ground: 'neutral',
+      material: 'solid',
+      controls: 'divider',
+      keys: 'plain',
+      radii: { sm: 3, md: 4, lg: 6, xl: 8, button: 4, chip: 4 },
+      elevation: 'hairline',
+      room: 'airy',
+      typeScale: 'editorial',
+      chrome: 'quiet',
+      surfaces: {
+        // design-check-ignore-next-line color-value: pure white corporate light surface ladder for Ashfall (clean)
+        light: { paper: '#ffffff', sidebar: '#f7f8fa', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#eceef2', ink: '#18191c', mute: '#636873' },
+        // design-check-ignore-next-line color-value: charcoal dark surface ladder for Ashfall (clean)
+        dark: { paper: '#111214', sidebar: '#0c0d0f', raised: '#18191d', overlay: '#18191d', popover: '#1e2025', line: '#23252a', ink: '#f4f5f7', mute: '#9ca0ab' },
+      },
+    },
+    themes: [
+      // design-check-ignore-next-line color-value: Ashfall corporate blue theme preset seed
+      { id: 'blue', label: 'Cobalt', color: '#3b6ef5' },
+      // design-check-ignore-next-line color-value: Ashfall emerald theme preset seed
+      { id: 'emerald', label: 'Emerald', color: '#16a34a' },
+      // design-check-ignore-next-line color-value: Ashfall indigo theme preset seed
+      { id: 'indigo', label: 'Indigo', color: '#4f46e5' },
+      // design-check-ignore-next-line color-value: Ashfall teal theme preset seed
+      { id: 'teal', label: 'Teal', color: '#00857a' },
+      // design-check-ignore-next-line color-value: Ashfall obsidian theme preset seed
+      { id: 'obsidian', label: 'Obsidian', color: '#18181b' },
+    ],
     tone: 'balanced',
     density: densityById(DEFAULT_DENSITY),
     font: 'inter',
@@ -198,116 +370,53 @@ export interface DirectionThemePick {
 }
 
 /**
- * The ladder of `kinetic`: a cool near-white page under white cards with graphite ink, and in dark a charcoal page with
- * each card a step lighter. With the direction's own colour the accent is stated too, as text and as a fill, in each
- * scheme; with an app's colour the engine works the accent out, and holds the contrast in either case.
- */
-function kineticSurfaces(from: { readonly light: Surfaces; readonly dark: Surfaces }, own: boolean): { readonly light: Surfaces; readonly dark: Surfaces } {
-  const { glass: _light, ...light } = from.light
-  const { glass: _dark, ...dark } = from.dark
-  return {
-    // design-check-ignore-next-line color-value: the stated light ladder of the Kinetic direction
-    light: { ...light, paper: '#f4f5f7', sidebar: '#e9ecef', raised: '#ffffff', line: '#e1e4e8', ink: '#212529', mute: '#5c636a', input: '#adb1b7', ...(own ? { accent: '#b83a00', fill: '#d14500' } : {}) },
-    // design-check-ignore-next-line color-value: the stated dark ladder of the Kinetic direction
-    dark: { ...dark, paper: '#161719', sidebar: '#111214', raised: '#212224', overlay: '#212224', popover: '#2b2d30', line: '#3a3d42', ink: '#f1f3f5', mute: '#b3b8be', input: '#777c83', ...(own ? { accent: '#ffa476', fill: '#ffa476' } : {}) },
-  }
-}
-
-/**
- * The ladder of `clean` (Professional): pure white work canvas, whisper cool-gray sidebar, ultra-quiet hairlines and
- * crisp near-black ink in light; crisp charcoal canvas with deeper sidebar and quiet hairline cards in dark — modern
- * corporate cleanliness with zero chrome clutter.
- */
-function professionalSurfaces(from: { readonly light: Surfaces; readonly dark: Surfaces }): { readonly light: Surfaces; readonly dark: Surfaces } {
-  const { glass: _light, ...light } = from.light
-  const { glass: _dark, ...dark } = from.dark
-  return {
-    // design-check-ignore-next-line color-value: the stated pure white corporate light ladder of the Professional (clean) direction
-    light: { ...light, paper: '#ffffff', sidebar: '#f7f8fa', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#eceef2', ink: '#18191c', mute: '#636873' },
-    // design-check-ignore-next-line color-value: the stated charcoal dark ladder of the Professional (clean) direction
-    dark: { ...dark, paper: '#111214', sidebar: '#0c0d0f', raised: '#18191d', overlay: '#18191d', popover: '#1e2025', line: '#23252a', ink: '#f4f5f7', mute: '#9ca0ab' },
-  }
-}
-
-/**
- * The ladder of `neotokyo`: matte laboratory ceramic in light and pure matte obsidian-carbon in dark, with crisp steel
- * hairlines and distinct raised instrument panels. Zero cyan background haze.
- */
-function neotokyoSurfaces(from: { readonly light: Surfaces; readonly dark: Surfaces }): { readonly light: Surfaces; readonly dark: Surfaces } {
-  const { glass: _light, ...light } = from.light
-  const { glass: _dark, ...dark } = from.dark
-  return {
-    // design-check-ignore-next-line color-value: the stated laboratory ceramic light ladder of the Neo-Tokyo direction
-    light: { ...light, paper: '#f4f5f2', sidebar: '#e8eae6', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#d3d7d1', input: '#9aa29d', ink: '#111418', mute: '#505761' },
-    // design-check-ignore-next-line color-value: the stated matte obsidian dark ladder of the Neo-Tokyo direction
-    dark: { ...dark, paper: '#0b0d11', sidebar: '#06080b', raised: '#12161e', overlay: '#161b24', popover: '#1b212c', line: '#232938', input: '#333b4e', ink: '#eef1f6', mute: '#8c95a6' },
-  }
-}
-
-/**
- * The ladder of `desk` (Margin): warm paper gutters under white panels in light, and a terminal's true black under
- * near-black panels with warm ink in dark, so the amber and the figures are what is seen. The accent stays the engine's, from the app's colour.
- */
-function deskSurfaces(from: { readonly light: Surfaces; readonly dark: Surfaces }): { readonly light: Surfaces; readonly dark: Surfaces } {
-  const { glass: _light, ...light } = from.light
-  const { glass: _dark, ...dark } = from.dark
-  return {
-    // design-check-ignore-next-line color-value: the stated warm paper light ladder of the Margin (desk) direction
-    light: { ...light, paper: '#fdfdfc', sidebar: '#f1eee9', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#d6d1c9', ink: '#1f1e19', mute: '#5f5b4e' },
-    // design-check-ignore-next-line color-value: the stated terminal black dark ladder of the Margin (desk) direction
-    dark: { ...dark, paper: '#0a0a0a', sidebar: '#000000', raised: '#121211', overlay: '#171716', popover: '#1e1d1b', line: '#2e2c28', ink: '#f3f0e8', mute: '#a39d8f' },
-  }
-}
-
-/**
- * Builds the contrast-safe `ThemeDef` of a direction from the app's own colour: the direction's surfaces, corners,
- * borders, material, harmony and dark ladder around that one colour. Give it to `applyKeptScheme` and
- * `useSchemeCommands` as `theme`, with `directionTone(direction)` as `tone`.
+ * Builds the contrast-safe `ThemeDef` of a direction purely through Sigrid's base `colorTheme` engine: the
+ * direction's surfaces, look dials, corners, borders, material and harmony around the app's brand colour. Give it to
+ * `applyKeptScheme` and `useSchemeCommands` as `theme`, with `directionTone(direction)` as `tone`.
  */
 export function directionTheme(pick: DirectionThemePick): ThemeDef {
   const def = directionById(pick.direction)
   const color = isAccentColor(pick.color) ? pick.color.toLowerCase() : def.color
-  const id = pick.id ?? def.id
-  const label = pick.label ?? def.label
+  const ownColor = color === def.color
+  const { ownAccent, surfaces: baseSurfaces, spot: defaultSpot, ...dials } = def.look
+  const spot =
+    pick.spot === null
+      ? null
+      : isAccentColor(pick.spot)
+        ? pick.spot
+        : defaultSpot
+  const surfaces =
+    baseSurfaces || (ownColor && ownAccent)
+      ? {
+          ...(baseSurfaces?.light || (ownColor && ownAccent?.light)
+            ? { light: { ...baseSurfaces?.light, ...(ownColor ? ownAccent?.light : undefined) } }
+            : {}),
+          ...(baseSurfaces?.dark || (ownColor && ownAccent?.dark)
+            ? { dark: { ...baseSurfaces?.dark, ...(ownColor ? ownAccent?.dark : undefined) } }
+            : {}),
+        }
+      : undefined
+  return colorTheme({
+    id: pick.id ?? def.id,
+    label: pick.label ?? def.label,
+    color,
+    ...dials,
+    ...(spot !== undefined ? { spot } : {}),
+    ...(surfaces ? { surfaces } : {}),
+  })
+}
 
-  if (def.id === 'dreamdiver') {
-    // design-check-ignore-next-line color-value: the slate ground hue of the Dreamdiver suite direction, turned into grays by the engine
-    const base = colorTheme({ id, label, color, accentAt: 'scheme', ground: '#1a202c', harmony: 'complementary', spot: pick.spot, material: 'solid' })
-    return { ...base, shape: 'soft', radii: { sm: 4, md: 6, lg: 10, xl: 10, chip: 4 }, controls: 'divider', keys: 'boxed', tabs: 'bold', statusStrip: 'tall' }
-  }
-  if (def.id === 'neotokyo') {
-    const base = colorTheme({ id, label, color, harmony: 'complementary', spot: pick.spot, sidebar: 'tenue', ground: 'neutral', material: 'solid' })
-    return {
-      ...base,
-      controls: 'divider',
-      keys: 'boxed',
-      radii: { sm: 0, md: 2, lg: 2, xl: 2, button: 2, chip: 2 },
-      surfaces: neotokyoSurfaces(base.surfaces!),
-    }
-  }
-  if (def.id === 'desk') {
-    const base = colorTheme({ id, label, color, spot: isAccentColor(pick.spot) ? pick.spot : null, harmony: 'monochromatic', sidebar: 'tenue', material: 'solid' })
-    return { ...base, shape: 'square', controls: 'strong', keys: 'boxed', surfaces: deskSurfaces(base.surfaces!) }
-  }
-  if (def.id === 'kinetic') {
-    const base = colorTheme({ id, label, color, spot: pick.spot, material: 'solid' })
-    return { ...base, selection: 'neutral', controls: 'divider', keys: 'plain', radii: { sm: 8, md: 12, lg: 20, xl: 20, button: 12, chip: 9999 }, surfaces: kineticSurfaces(base.surfaces!, color === def.color) }
-  }
-  // `clean` (Professional): crisp white/charcoal corporate surfaces with sharp 3/4/6px architectural corners and one accent.
-  const base = colorTheme({ id, label, color, spot: isAccentColor(pick.spot) ? pick.spot : null, harmony: 'monochromatic', sidebar: 'tenue', ground: 'neutral', material: 'solid' })
-  return {
-    ...base,
-    controls: 'divider',
-    keys: 'plain',
-    radii: { sm: 3, md: 4, lg: 6, xl: 8, button: 4, chip: 4 },
-    surfaces: professionalSurfaces(base.surfaces!),
-  }
+/** Builds all curated preset `ThemeDef`s bundled with a direction through the base colour engine. */
+export function directionThemes(id: DirectionId): readonly ThemeDef[] {
+  const def = directionById(id)
+  return def.themes.map((preset) =>
+    directionTheme({ direction: def.id, id: `${def.id}-${preset.id}`, label: preset.label, color: preset.color }),
+  )
 }
 
 /**
- * What `applyDirection` may be told beside the direction: a direction is closed with two app-level exceptions — the
- * brand seed `color` and an optional `density` override (e.g. `compact` on `clean` for dense mail/workbenches). Pass
- * `scheme` to apply the theme in the same call.
+ * What `applyDirection` may be told beside the direction: a direction is a preset with app-level overrides for brand
+ * `color`, `spot`, `profile`, `density` and optional `scheme` to apply theme tokens in the same call.
  */
 export interface ApplyDirectionOptions extends Omit<DirectionThemePick, 'direction'> {
   /** When given, also calls `applyTheme` with `directionTheme` and the direction's tone. */
@@ -318,21 +427,36 @@ export interface ApplyDirectionOptions extends Omit<DirectionThemePick, 'directi
   readonly density?: DensityId | DensityDef | undefined
 }
 
-/** The attribute a direction is written as: `styles/theme.css` reads it for the physics of edges, cards and pages. */
+/** Metadata attribute recording which direction preset was applied (`applyDirection`); zero CSS rules depend on it. */
 export const DIRECTION_ATTRIBUTE = 'data-direction'
 
+const DIRECTION_DIAL_ATTRIBUTES = ['data-elevation', 'data-room', 'data-type-scale', 'data-chrome', 'data-charts'] as const
+
+function syncLookDialAttributes(el: HTMLElement, look: DirectionLook | null): void {
+  const pairs: readonly (readonly [typeof DIRECTION_DIAL_ATTRIBUTES[number], string | undefined, string])[] = [
+    ['data-elevation', look?.elevation, 'layered'],
+    ['data-room', look?.room, 'regular'],
+    ['data-type-scale', look?.typeScale, 'default'],
+    ['data-chrome', look?.chrome, 'standard'],
+    ['data-charts', look?.charts, 'grid'],
+  ]
+  for (const [attr, value, fallback] of pairs) {
+    if (value && value !== fallback) el.setAttribute(attr, value)
+    else el.removeAttribute(attr)
+  }
+}
+
 /**
- * Puts a direction on an element: `data-direction` (the physics of the stylesheet), its fonts, its density and, on the
- * document's root, its motion feel. With `options.scheme` also its theme and tone. It turns neither motion nor sound
- * on, chooses no icons and draws no frame: those are `MotionProvider`, `InteractionSound`, `IconProvider` and
- * `AmbientShell` at the app's root, given `directionById(id).motion`, `.soundPack`, the pack named by `.iconPack` and
- * `.frame`. `null` clears the direction and puts
- * the fonts, the density and the motion feel back to the toolkit's own.
+ * Applies a direction preset onto an element using Sigrid's base engine APIs: `applyFont`, `applyHeadingFont`,
+ * `applyNumericFont`, `applyDensity`, `applyMotionFeel`, base look-dial attributes and (when `options.scheme` is
+ * given) `applyTheme`. Writes `data-direction` strictly as metadata — every visual and behavioral trait comes from
+ * base-engine tokens and attributes. Passing `null` clears the direction and restores the base defaults.
  */
 export function applyDirection(el: HTMLElement, direction: DirectionId | null, options: ApplyDirectionOptions = {}): void {
   const root = el === el.ownerDocument.documentElement
   if (direction === null) {
     el.removeAttribute(DIRECTION_ATTRIBUTE)
+    syncLookDialAttributes(el, null)
     el.style.removeProperty(MONO_FONT_VARIABLE)
     applyFont(el, 'instrument')
     applyHeadingFont(el, null)
@@ -358,7 +482,15 @@ export function applyDirection(el: HTMLElement, direction: DirectionId | null, o
         : options.density
   applyDensity(el, chosenDensity)
   if (root) applyMotionFeel(def.motion, el)
-  if (options.scheme) applyTheme(el, { theme: directionTheme({ ...options, direction: def.id }), scheme: options.scheme, tone: options.profile ? profileTone(options.profile) : presetTone(def.tone) })
+  if (options.scheme) {
+    applyTheme(el, {
+      theme: directionTheme({ ...options, direction: def.id }),
+      scheme: options.scheme,
+      tone: options.profile ? profileTone(options.profile) : presetTone(def.tone),
+    })
+  } else {
+    syncLookDialAttributes(el, def.look)
+  }
 }
 
 /** The profile of the dials a direction starts from: the one whose tone is the direction's. */

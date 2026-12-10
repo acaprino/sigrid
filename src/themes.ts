@@ -73,6 +73,11 @@ function tokensOf(pick: ThemePick): ThemeTokens {
       selection: pick.theme.selection,
       tabs: pick.theme.tabs,
       statusStrip: pick.theme.statusStrip,
+      elevation: pick.theme.elevation,
+      room: pick.theme.room,
+      typeScale: pick.theme.typeScale,
+      chrome: pick.theme.chrome,
+      charts: pick.theme.charts,
       material: pick.theme.material,
     }
     return tokensFor(withLookInputs(base, pick), pick.scheme, pick.tone)
@@ -87,11 +92,11 @@ function tokensOf(pick: ThemePick): ThemeTokens {
  */
 export const BASE_THEME: ThemeDef = { id: 'base', label: 'Base', hue: 0, chroma: 0, accent: [0, 0], sidebar: 'tenue', palette: 'mono', light: 'bright' }
 
-/** The root attributes that carry the theme, the font, the ambient, the direction and the density: another document that shows part of the app copies them (`copyTheme`). */
-export const THEME_ATTRIBUTES = ['data-theme', 'data-scheme', 'data-ambient', 'data-direction', 'data-sidebar', 'data-harmony', 'data-tone', 'data-keys', 'data-controls', 'data-selection', 'data-tabs', 'data-status-strip', 'data-material', 'data-float', 'data-font', 'data-font-heading', 'data-font-numeric', 'data-density'] as const
+/** The root attributes that carry the theme, look dials, font, ambient, direction metadata and density: another document that shows part of the app copies them (`copyTheme`). */
+export const THEME_ATTRIBUTES = ['data-theme', 'data-scheme', 'data-ambient', 'data-direction', 'data-sidebar', 'data-harmony', 'data-tone', 'data-keys', 'data-controls', 'data-selection', 'data-tabs', 'data-status-strip', 'data-elevation', 'data-room', 'data-type-scale', 'data-chrome', 'data-charts', 'data-material', 'data-float', 'data-font', 'data-font-heading', 'data-font-numeric', 'data-density'] as const
 
-/** The optional/material attributes written by a theme (`ThemeDef.keys`, `controls`, `selection`, `tabs`, `statusStrip`, `material`, and `data-float` with a stated `Surfaces.glass.float`): cleared whenever the next theme omits or turns them off. */
-const ASKED_ATTRIBUTES = ['data-keys', 'data-controls', 'data-selection', 'data-tabs', 'data-status-strip', 'data-material', 'data-float'] as const
+/** The optional look/material attributes written by a theme: cleared whenever the next theme omits or turns them off. */
+const ASKED_ATTRIBUTES = ['data-keys', 'data-controls', 'data-selection', 'data-tabs', 'data-status-strip', 'data-elevation', 'data-room', 'data-type-scale', 'data-chrome', 'data-charts', 'data-material', 'data-float'] as const
 
 /** The font variable, written by `applyFont`. */
 export const FONT_VARIABLE = '--font-sans'

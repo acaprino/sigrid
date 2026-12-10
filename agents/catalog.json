@@ -1163,6 +1163,21 @@
          "name": "foot",
          "type": "FrameFoot",
          "doc": "Absent: `'both'` (whatever the app gives the foot is drawn)."
+        },
+        {
+         "name": "secondaryDock",
+         "type": "\"sidebar\" | \"drawer\"",
+         "doc": "Where secondary navigation (`sidebarHeader`/`sidebarExtra`) lives on wide frames when primary `nav` is `'tabs'`: `'drawer'` (default) or docked collapsible `'sidebar'`."
+        },
+        {
+         "name": "tabSeparator",
+         "type": "boolean",
+         "doc": "Whether wide `ToolbarTabs` show a vertical separator after the brand. Default `true`."
+        },
+        {
+         "name": "tabIcons",
+         "type": "boolean",
+         "doc": "Whether wide `ToolbarTabs` show icons beside place labels (narrow `BottomTabs` always show icons). Default `true`."
         }
        ]
       }
@@ -1245,6 +1260,71 @@
          "name": "material",
          "type": "\"solid\" | \"glass\" | \"clear\"",
          "doc": "Surface material: `'glass'` (default, lets the host backdrop show through translucent `--glass-*` tokens), `'solid'` (fully opaque surfaces) or `'clear'` (transparent document ground)."
+        },
+        {
+         "name": "shape",
+         "type": "ThemeShape",
+         "doc": "Optional corner shape preset (`square`, `sharp`, `soft`, `round`)."
+        },
+        {
+         "name": "radii",
+         "type": "ThemeRadii",
+         "doc": "Optional explicit corner radii in px (`ThemeRadii`)."
+        },
+        {
+         "name": "keys",
+         "type": "\"plain\" | \"boxed\"",
+         "doc": "Optional key-hint presentation (`plain` or `boxed`)."
+        },
+        {
+         "name": "controls",
+         "type": "\"divider\" | \"strong\"",
+         "doc": "Optional resting control border strength (`divider` or `strong`)."
+        },
+        {
+         "name": "selection",
+         "type": "\"accent\" | \"neutral\"",
+         "doc": "Optional selected-row hue treatment (`accent` or `neutral`)."
+        },
+        {
+         "name": "tabs",
+         "type": "\"plain\" | \"bold\"",
+         "doc": "Optional tab/segment emphasis (`plain` or `bold`)."
+        },
+        {
+         "name": "statusStrip",
+         "type": "\"tall\" | \"slim\"",
+         "doc": "Optional status strip height (`slim` or `tall`)."
+        },
+        {
+         "name": "elevation",
+         "type": "ThemeElevation",
+         "doc": "Optional surface elevation & control bevel recipe (`layered`, `hairline`, `soft`, `anodized`, `flat`)."
+        },
+        {
+         "name": "room",
+         "type": "ThemeRoom",
+         "doc": "Optional inner room of pages, cards and panels (`tight`, `snug`, `compact`, `regular`, `airy`)."
+        },
+        {
+         "name": "typeScale",
+         "type": "ThemeTypeScale",
+         "doc": "Optional typographic hierarchy preset (`default`, `dense`, `editorial`, `telemetry`, `expressive`)."
+        },
+        {
+         "name": "chrome",
+         "type": "ThemeChrome",
+         "doc": "Optional interactive control & selection chrome family (`standard`, `quiet`, `instrument`, `tactile`)."
+        },
+        {
+         "name": "charts",
+         "type": "ThemeCharts",
+         "doc": "Optional default chart chrome (`grid` or `minimal`)."
+        },
+        {
+         "name": "surfaces",
+         "type": "{ readonly light?: Partial<Surfaces> | undefined; readonly dark?: Partial<Surfaces> | undefined; }",
+         "doc": "Optional per-scheme surface ladder overrides merged over the computed grounds; the engine still enforces contrast."
         }
        ]
       }
@@ -1407,12 +1487,12 @@
     },
     {
      "file": "src/directions.ts",
-     "about": "Style directions: closed presets one level under the ambients. An ambient pairs the dials a theme already has\n(colour, corners, font, density); a direction also chooses the physics those dials cannot reach: the ladder of the\nsurfaces in light and in dark, how an edge is drawn (a flat hairline, a soft drop, a hard line), the room inside a\ncard and a page, the size of a card's title, the pace of motion, the icon and sound packs and the frame. An app\nchooses one direction and its own colour: `directionTheme` builds the theme, `applyDirection` puts the rest on the\npage and writes `data-direction`, which `styles/theme.css` reads for the physics. With no direction the toolkit draws\nas it always has (the suite's desktop apps). `neotokyo` is a square HUD; `kinetic` is the calm look of a consumer\napp on a phone; `clean` is the quiet professional one. The same components, props and contrast floors in all three.",
+     "about": "Style directions: pure declarative presets built exclusively from Sigrid's base engine.\nEvery direction bundles four base-engine choices with zero custom CSS and zero component branches:\n  1. Look & feel: generic base-engine dials (`colorTheme` options: surfaces, elevation, room, typeScale, chrome, charts, corners, controls, keys, tabs, statusStrip, density, typography, icons, sounds, motion).\n  2. Preferred navigation pattern: a base `FrameDef` consumed by `DirectionShell` / `AmbientShell`.\n  3. Preset themes: curated seed colours compiled by the base colour engine (`directionThemes`).\n  4. Reference prototypes: showcase apps composed strictly from base parts.\nAny app can assemble the exact same look and feel natively using `colorTheme`, `applyTheme`, `applyDensity`,\n`applyFont`, `applyMotionFeel` and `AppShell` without calling `applyDirection`.",
      "functions": [
       {
        "name": "applyDirection",
        "call": "(el: HTMLElement, direction: DirectionId | null, options?: ApplyDirectionOptions) => void",
-       "doc": "Puts a direction on an element: `data-direction` (the physics of the stylesheet), its fonts, its density and, on the document's root, its motion feel. With `options.scheme` also its theme and tone. It turns neither motion nor sound on, chooses no icons and draws no frame: those are `MotionProvider`, `InteractionSound`, `IconProvider` and `AmbientShell` at the app's root, given `directionById(id).motion`, `.soundPack`, the pack named by `.iconPack` and `.frame`. `null` clears the direction and puts the fonts, the density and the motion feel back to the toolkit's own."
+       "doc": "Applies a direction preset onto an element using Sigrid's base engine APIs: `applyFont`, `applyHeadingFont`, `applyNumericFont`, `applyDensity`, `applyMotionFeel`, base look-dial attributes and (when `options.scheme` is given) `applyTheme`. Writes `data-direction` strictly as metadata — every visual and behavioral trait comes from base-engine tokens and attributes. Passing `null` clears the direction and restores the base defaults."
       },
       {
        "name": "directionById",
@@ -1437,7 +1517,12 @@
       {
        "name": "directionTheme",
        "call": "(pick: DirectionThemePick) => ThemeDef",
-       "doc": "Builds the contrast-safe `ThemeDef` of a direction from the app's own colour: the direction's surfaces, corners, borders, material, harmony and dark ladder around that one colour. Give it to `applyKeptScheme` and `useSchemeCommands` as `theme`, with `directionTone(direction)` as `tone`."
+       "doc": "Builds the contrast-safe `ThemeDef` of a direction purely through Sigrid's base `colorTheme` engine: the direction's surfaces, look dials, corners, borders, material and harmony around the app's brand colour. Give it to `applyKeptScheme` and `useSchemeCommands` as `theme`, with `directionTone(direction)` as `tone`."
+      },
+      {
+       "name": "directionThemes",
+       "call": "(id: DirectionId) => readonly ThemeDef[]",
+       "doc": "Builds all curated preset `ThemeDef`s bundled with a direction through the base colour engine."
       },
       {
        "name": "directionTone",
@@ -1453,7 +1538,7 @@
      "types": [
       {
        "name": "ApplyDirectionOptions",
-       "doc": "What `applyDirection` may be told beside the direction: a direction is closed with two app-level exceptions — the brand seed `color` and an optional `density` override (e.g. `compact` on `clean` for dense mail/workbenches). Pass `scheme` to apply the theme in the same call.",
+       "doc": "What `applyDirection` may be told beside the direction: a direction is a preset with app-level overrides for brand `color`, `spot`, `profile`, `density` and optional `scheme` to apply theme tokens in the same call.",
        "fields": [
         {
          "name": "scheme",
@@ -1492,7 +1577,7 @@
       },
       {
        "name": "DirectionDef",
-       "doc": "One style direction: everything an app does not choose once it has chosen the direction and its colour.",
+       "doc": "One style direction: a declarative bundle of base-engine look dials, navigation frame, and curated theme presets.",
        "fields": [
         {
          "name": "id",
@@ -1515,6 +1600,18 @@
          "type": "string",
          "required": true,
          "doc": "Recommended seed colour (`#rrggbb`) used when an app does not supply its own brand colour."
+        },
+        {
+         "name": "look",
+         "type": "DirectionLook",
+         "required": true,
+         "doc": "Base-engine look-and-feel dials forwarded verbatim to `colorTheme`."
+        },
+        {
+         "name": "themes",
+         "type": "readonly DirectionThemePreset[]",
+         "required": true,
+         "doc": "Curated theme presets suited to this direction, each compiled by `directionTheme` / `colorTheme`."
         },
         {
          "name": "tone",
@@ -1571,7 +1668,112 @@
          "name": "frame",
          "type": "FrameDef",
          "required": true,
-         "doc": "The frame of the app (its form, where its places sit, its ground and measure), for `<AmbientShell frame={…}>`."
+         "doc": "Preferred navigation frame (`FrameDef`) for `<DirectionShell>` / `<AmbientShell>`."
+        }
+       ]
+      },
+      {
+       "name": "DirectionLook",
+       "doc": "Pure base-engine look-and-feel recipe passed straight to `colorTheme`. Every field is a public dial of Sigrid's base theme engine (`ColorThemePick`). `ownAccent` optionally tunes light/dark accent & fill when using the direction's default seed colour while letting any custom app seed be computed freely by the engine.",
+       "fields": [
+        {
+         "name": "ownAccent",
+         "type": "{ readonly light?: Pick<Surfaces, \"accent\" | \"fill\"> | undefined; readonly dark?: Pick<Surfaces, \"accent\" | \"fill\"> | undefined; }"
+        },
+        {
+         "name": "spot",
+         "type": "string | null",
+         "doc": "The spot colour: a custom `#rrggbb` chosen by the app or person, `null` for no separate spot, or omitted to derive it automatically from the active `harmony`."
+        },
+        {
+         "name": "harmony",
+         "type": "ColorHarmony",
+         "doc": "Colour-wheel harmony mode (`monochromatic`, `complementary`, `analogous`, `tetradic`). Controls how CSS tokens (`--color-spot*`, `--color-harmony-1..4`) are derived from `color` while keeping primary controls and selection on the brand hue. Absent: `monochromatic`."
+        },
+        {
+         "name": "sidebar",
+         "type": "SidebarKind",
+         "doc": "Sidebar surface style: `'tenue'` (subtle ground step, default), `'piena'` (dark brand-tinted bar in both schemes) or `'scura'` (sober near-black column in both schemes)."
+        },
+        {
+         "name": "material",
+         "type": "\"solid\" | \"glass\" | \"clear\"",
+         "doc": "Surface material: `'glass'` (default, lets the host backdrop show through translucent `--glass-*` tokens), `'solid'` (fully opaque surfaces) or `'clear'` (transparent document ground)."
+        },
+        {
+         "name": "shape",
+         "type": "ThemeShape",
+         "doc": "Optional corner shape preset (`square`, `sharp`, `soft`, `round`)."
+        },
+        {
+         "name": "radii",
+         "type": "ThemeRadii",
+         "doc": "Optional explicit corner radii in px (`ThemeRadii`)."
+        },
+        {
+         "name": "controls",
+         "type": "\"divider\" | \"strong\"",
+         "doc": "Optional resting control border strength (`divider` or `strong`)."
+        },
+        {
+         "name": "selection",
+         "type": "\"accent\" | \"neutral\"",
+         "doc": "Optional selected-row hue treatment (`accent` or `neutral`)."
+        },
+        {
+         "name": "keys",
+         "type": "\"plain\" | \"boxed\"",
+         "doc": "Optional key-hint presentation (`plain` or `boxed`)."
+        },
+        {
+         "name": "tabs",
+         "type": "\"plain\" | \"bold\"",
+         "doc": "Optional tab/segment emphasis (`plain` or `bold`)."
+        },
+        {
+         "name": "statusStrip",
+         "type": "\"tall\" | \"slim\"",
+         "doc": "Optional status strip height (`slim` or `tall`)."
+        },
+        {
+         "name": "elevation",
+         "type": "ThemeElevation",
+         "doc": "Optional surface elevation & control bevel recipe (`layered`, `hairline`, `soft`, `anodized`, `flat`)."
+        },
+        {
+         "name": "room",
+         "type": "ThemeRoom",
+         "doc": "Optional inner room of pages, cards and panels (`tight`, `snug`, `compact`, `regular`, `airy`)."
+        },
+        {
+         "name": "typeScale",
+         "type": "ThemeTypeScale",
+         "doc": "Optional typographic hierarchy preset (`default`, `dense`, `editorial`, `telemetry`, `expressive`)."
+        },
+        {
+         "name": "chrome",
+         "type": "ThemeChrome",
+         "doc": "Optional interactive control & selection chrome family (`standard`, `quiet`, `instrument`, `tactile`)."
+        },
+        {
+         "name": "charts",
+         "type": "ThemeCharts",
+         "doc": "Optional default chart chrome (`grid` or `minimal`)."
+        },
+        {
+         "name": "accentAt",
+         "type": "\"given\" | \"scheme\"",
+         "doc": "How the colour becomes the accent. `given` (the default): as it is, in light, and lifted in dark; the engine then only moves it as far as its contrast needs. `scheme`: only its hue and its saturation count, and the accent of each scheme is that hue where it reads best there (a lightness of 0.47 in light, 0.82 in dark, the saturation held in what a screen shows): the same accent comes from a pale or a deep shade of one colour, the way a suite of apps gives each app one colour and has them all read alike."
+        },
+        {
+         "name": "ground",
+         "type": "string | null",
+         "doc": "The colour of the grounds (`#rrggbb`), or `'neutral'` / `null` / omitted for pure neutral grays (ADHD-first calm default). Pass a `#rrggbb` to apply a restrained ground tint."
+        },
+        {
+         "name": "surfaces",
+         "type": "{ readonly light?: Partial<Surfaces> | undefined; readonly dark?: Partial<Surfaces> | undefined; }",
+         "doc": "Optional per-scheme surface ladder overrides merged over the computed grounds; the engine still enforces contrast."
         }
        ]
       },
@@ -1601,6 +1803,27 @@
          "name": "spot",
          "type": "string | null",
          "doc": "A custom spot colour (`#rrggbb`), `null` for none, or omitted to follow the direction."
+        }
+       ]
+      },
+      {
+       "name": "DirectionThemePreset",
+       "doc": "A curated preset colour seed bundled with a direction and built by the base colour engine (`directionThemes`).",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "required": true
         }
        ]
       }
@@ -2081,13 +2304,13 @@
         },
         {
          "name": "icons",
-         "type": "Readonly<Record<\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\"…",
+         "type": "Readonly<Record<\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" …",
          "required": true,
          "doc": "Semantic drawings keyed by every `IconName`."
         },
         {
          "name": "filled",
-         "type": "Partial<Readonly<Record<\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" |…",
+         "type": "Partial<Readonly<Record<\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" |…",
          "doc": "Optional solid/filled variants of semantic icons from the same pack (e.g. active bottom-tab icons)."
         },
         {
@@ -3411,7 +3634,7 @@
         },
         {
          "name": "combo",
-         "type": "\"soft\" | \"clean\" | \"bold\"",
+         "type": "\"soft\" | \"bold\" | \"clean\"",
          "required": true
         }
        ]
@@ -3505,12 +3728,32 @@
        "call": "(value: unknown) => value is SidebarKind"
       },
       {
+       "name": "isThemeCharts",
+       "call": "(value: unknown) => value is ThemeCharts"
+      },
+      {
+       "name": "isThemeChrome",
+       "call": "(value: unknown) => value is ThemeChrome"
+      },
+      {
+       "name": "isThemeElevation",
+       "call": "(value: unknown) => value is ThemeElevation"
+      },
+      {
        "name": "isThemeRadii",
        "call": "(value: unknown) => value is ThemeRadii"
       },
       {
+       "name": "isThemeRoom",
+       "call": "(value: unknown) => value is ThemeRoom"
+      },
+      {
        "name": "isThemeShape",
        "call": "(value: unknown) => value is ThemeShape"
+      },
+      {
+       "name": "isThemeTypeScale",
+       "call": "(value: unknown) => value is ThemeTypeScale"
       },
       {
        "name": "themeDark",
@@ -3726,6 +3969,31 @@
          "doc": "The height of the status strip of `AppShell`. Absent, `slim` or any other value: a dense control tall (28px at compact). `tall`: 40px, so a 20px badge has room above and below it. The engine writes `data-status-strip=\"tall\"`."
         },
         {
+         "name": "elevation",
+         "type": "ThemeElevation",
+         "doc": "Surface elevation and control bevel recipe (`data-elevation`). Absent or `'layered'`: Sigrid default machined bevels and layered shadows."
+        },
+        {
+         "name": "room",
+         "type": "ThemeRoom",
+         "doc": "Inner spacing rhythm of pages, cards and panels (`data-room`). Absent or `'regular'`: default 16px cards and 24px pages."
+        },
+        {
+         "name": "typeScale",
+         "type": "ThemeTypeScale",
+         "doc": "Typographic hierarchy preset (`data-type-scale`). Absent or `'default'`: Sigrid standard R7 scale."
+        },
+        {
+         "name": "chrome",
+         "type": "ThemeChrome",
+         "doc": "Interactive control and selection chrome family (`data-chrome`). Absent or `'standard'`: default Sigrid controls."
+        },
+        {
+         "name": "charts",
+         "type": "ThemeCharts",
+         "doc": "Default chart chrome (`data-charts`). Absent or `'grid'`: axis and grid lines on; `'minimal'`: gridless gradient bars."
+        },
+        {
          "name": "material",
          "type": "\"solid\" | \"glass\" | \"clear\"",
          "doc": "What the page's ground is made of. Absent or `glass` (default): the window's own material (Windows' acrylic, which the host gives a transparent window) shows through the ground of the page and of the frame (the title bar, the bars, a sidebar in the content's colours); the work area, a sidebar with colours of its own and everything that opens over the page stay opaque unless the palette states its glass (`Surfaces.glass`). The toolkit draws no blur. The engine writes `data-material=\"glass\"` on the root and the ground as `--glass-ground`, as opaque as its text needs (see `glassGround` in theme-engine.ts). It is drawn only when the attribute is on the document's root, and opaque again under forced colours and where the person asked for less transparency. `solid`: every surface is opaque. `clear`: the page paints no ground at all (`html` and `body` are transparent), for a window of its own that is transparent and holds one part that has its own surface, such as a notice card that floats over the desktop. The engine writes `data-material=\"clear\"` and no variable; nothing else changes. A frame (`AppShell`) is not for it."
@@ -3810,11 +4078,16 @@
       "DARK_TINTS",
       "DarkDepth",
       "DarkTint",
+      "DEFAULT_CHARTS",
+      "DEFAULT_CHROME",
       "DEFAULT_COLOR_HARMONY",
       "DEFAULT_DARK_DEPTH",
       "DEFAULT_DARK_TINT",
+      "DEFAULT_ELEVATION",
       "DEFAULT_FONT",
+      "DEFAULT_ROOM",
       "DEFAULT_SHAPE",
+      "DEFAULT_TYPE_SCALE",
       "DISPLAY_FONT",
       "FontId",
       "FONTS",
@@ -3823,8 +4096,18 @@
       "SIDEBAR_KINDS",
       "SidebarKind",
       "SYSTEM_FONT",
+      "THEME_CHARTS",
+      "THEME_CHROMES",
+      "THEME_ELEVATIONS",
+      "THEME_ROOMS",
       "THEME_SHAPES",
-      "ThemeShape"
+      "THEME_TYPE_SCALES",
+      "ThemeCharts",
+      "ThemeChrome",
+      "ThemeElevation",
+      "ThemeRoom",
+      "ThemeShape",
+      "ThemeTypeScale"
      ]
     },
     {
@@ -5094,7 +5377,7 @@
        "fields": [
         {
          "name": "id",
-         "type": "\"files\" | \"time\" | \"security\" | \"media\" | \"navigation\" | \"actions\" | \"communication\" | \"finance\" | \"charts\" | \"development\" | \"lifestyle\"",
+         "type": "\"charts\" | \"files\" | \"time\" | \"security\" | \"media\" | \"navigation\" | \"actions\" | \"communication\" | \"finance\" | \"development\" | \"lifestyle\"",
          "required": true
         },
         {
@@ -5132,7 +5415,7 @@
        "props": [
         {
          "name": "name",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "required": true
         },
         {
@@ -5299,7 +5582,7 @@
        "props": [
         {
          "name": "variant",
-         "type": "\"link\" | \"default\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | null"
+         "type": "\"default\" | \"link\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | null"
         },
         {
          "name": "asChild",
@@ -5333,11 +5616,11 @@
        "props": [
         {
          "name": "variant",
-         "type": "\"link\" | \"default\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | null"
+         "type": "\"default\" | \"link\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | null"
         },
         {
          "name": "size",
-         "type": "\"sm\" | \"xs\" | \"default\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | \"inline\" | null"
+         "type": "\"default\" | \"sm\" | \"xs\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | \"inline\" | null"
         },
         {
          "name": "asChild",
@@ -5626,7 +5909,7 @@
         },
         {
          "name": "size",
-         "type": "\"sm\" | \"default\"",
+         "type": "\"default\" | \"sm\"",
          "doc": "Compact (`sm`) or standard (`default`) trigger height."
         },
         {
@@ -6736,7 +7019,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "One of Sigrid's icons, drawn in the box while the picture loads and when it fails. Without it the box is empty, at the same size."
         },
         {
@@ -7272,7 +7555,7 @@
         },
         {
          "name": "size",
-         "type": "\"sm\" | \"default\""
+         "type": "\"default\" | \"sm\""
         },
         {
          "name": "groups",
@@ -8537,7 +8820,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…"
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…"
         }
        ]
       }
@@ -9136,7 +9419,7 @@
         },
         {
          "name": "size",
-         "type": "\"sm\" | \"default\"",
+         "type": "\"default\" | \"sm\"",
          "doc": "Compact (`sm`, `--control-sm`) or default (`--control-md`) field height."
         },
         {
@@ -9221,11 +9504,11 @@
         },
         {
          "name": "variant",
-         "type": "\"link\" | \"default\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | null"
+         "type": "\"default\" | \"link\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | null"
         },
         {
          "name": "size",
-         "type": "\"sm\" | \"xs\" | \"default\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | \"inline\" | null"
+         "type": "\"default\" | \"sm\" | \"xs\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | \"inline\" | null"
         },
         {
          "name": "hoverScale",
@@ -9419,7 +9702,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "Its icon, by one of Sigrid's names; without one the row keeps the empty slot (R6)."
         },
         {
@@ -9456,7 +9739,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "Its icon, by one of Sigrid's names; without one the row keeps the empty slot (R6)."
         },
         {
@@ -9511,7 +9794,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…"
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…"
         },
         {
          "name": "disabled",
@@ -9568,11 +9851,11 @@
         },
         {
          "name": "variant",
-         "type": "\"link\" | \"default\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | null"
+         "type": "\"default\" | \"link\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | null"
         },
         {
          "name": "size",
-         "type": "\"sm\" | \"xs\" | \"default\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | \"inline\" | null"
+         "type": "\"default\" | \"sm\" | \"xs\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | \"inline\" | null"
         },
         {
          "name": "hoverScale",
@@ -9717,7 +10000,7 @@
         },
         {
          "name": "size",
-         "type": "\"sm\" | \"default\"",
+         "type": "\"default\" | \"sm\"",
          "doc": "Compact inline button (`sm`, `--control-sm`) or default full-width field (`default`, `--control-md`)."
         },
         {
@@ -9761,7 +10044,7 @@
         },
         {
          "name": "size",
-         "type": "\"sm\" | \"default\"",
+         "type": "\"default\" | \"sm\"",
          "doc": "Compact inline button (`sm`, `--control-sm`) or default full-width field (`default`, `--control-md`)."
         },
         {
@@ -9887,7 +10170,7 @@
         },
         {
          "name": "size",
-         "type": "\"sm\" | \"default\"",
+         "type": "\"default\" | \"sm\"",
          "doc": "Compact inline button (`sm`, `--control-sm`) or default full-width field (`default`, `--control-md`)."
         },
         {
@@ -11941,7 +12224,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "required": true,
          "doc": "Icon name from Sigrid's icon set (`delete`, `archive`, `check`…)."
         },
@@ -12340,7 +12623,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "The icon before the title: one of Sigrid's names. `key` by default."
         },
         {
@@ -12908,7 +13191,7 @@
         },
         {
          "name": "size",
-         "type": "\"sm\" | \"default\"",
+         "type": "\"default\" | \"sm\"",
          "doc": "Compact inline button (`sm`, `--control-sm`) or default full-width field (`default`, `--control-md`)."
         },
         {
@@ -13181,7 +13464,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "An icon that tells what kind of request it is; none for most."
         }
        ]
@@ -15062,7 +15345,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "Optional Sigrid icon before the label."
         },
         {
@@ -15477,7 +15760,7 @@
         },
         {
          "name": "hasPopup",
-         "type": "boolean | \"menu\" | \"dialog\" | \"tree\" | \"true\" | \"false\" | \"grid\" | \"listbox\"",
+         "type": "boolean | \"menu\" | \"grid\" | \"dialog\" | \"tree\" | \"true\" | \"false\" | \"listbox\"",
          "doc": "Type of popup opened by the button, when it opens one."
         },
         {
@@ -17435,7 +17718,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "One of Sigrid's icons, drawn while the logo loads, or in its place."
         }
        ]
@@ -18146,7 +18429,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…"
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…"
         },
         {
          "name": "items",
@@ -19201,7 +19484,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "An icon before the name, by one of Sigrid's names, when it tells what the command does."
         }
        ]
@@ -19829,7 +20112,7 @@
         },
         {
          "name": "combos",
-         "type": "Readonly<Record<\"soft\" | \"clean\" | \"bold\", ChoiceText>>",
+         "type": "Readonly<Record<\"soft\" | \"bold\" | \"clean\", ChoiceText>>",
          "required": true
         }
        ]
@@ -21587,12 +21870,12 @@
         },
         {
          "name": "leftIcon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "The icons of the two buttons. Default the two arrows."
         },
         {
          "name": "rightIcon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…"
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…"
         },
         {
          "name": "layout",
@@ -22180,12 +22463,12 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "A meaning of Sigrid's icons (`folder`, `file`…); a name Sigrid does not draw is an empty slot. In a tree where some rows have one, a row without keeps an empty slot (R6)."
         },
         {
          "name": "openIcon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "The icon of a branch while it is open (`folderOpen` for a `folder`). Absent: `icon`, open or closed."
         },
         {
@@ -23628,7 +23911,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…"
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…"
         },
         {
          "name": "span",
@@ -24607,7 +24890,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "One of Sigrid's icons before the name."
         },
         {
@@ -24657,7 +24940,7 @@
         },
         {
          "name": "actionIcon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "The icon of that button, one of Sigrid's. Default `play`."
         },
         {
@@ -25381,7 +25664,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "In place of the panel's `params` (`DockTabParams`)."
         },
         {
@@ -25455,7 +25738,7 @@
        "fields": [
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"chevronDown\"…",
+         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "An icon before the title."
         },
         {
@@ -25788,12 +26071,12 @@
         {
          "name": "showGrid",
          "type": "boolean",
-         "doc": "Draw background grid lines along the value axis. Defaults to `false` under `kinetic`, `true` otherwise."
+         "doc": "Draw background grid lines along the value axis. Defaults to `false` under `charts: 'minimal'`, `true` otherwise."
         },
         {
          "name": "showValueAxis",
          "type": "boolean",
-         "doc": "Show numeric tick labels along the value axis. Defaults to `false` under `kinetic`, `true` otherwise."
+         "doc": "Show numeric tick labels along the value axis. Defaults to `false` under `charts: 'minimal'`, `true` otherwise."
         }
        ]
       },

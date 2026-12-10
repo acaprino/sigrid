@@ -70,6 +70,12 @@ export interface FrameDef {
   readonly window?: FrameWindow | undefined
   /** Absent: `'both'` (whatever the app gives the foot is drawn). */
   readonly foot?: FrameFoot | undefined
+  /** Where secondary navigation (`sidebarHeader`/`sidebarExtra`) lives on wide frames when primary `nav` is `'tabs'`: `'drawer'` (default) or docked collapsible `'sidebar'`. */
+  readonly secondaryDock?: 'drawer' | 'sidebar' | undefined
+  /** Whether wide `ToolbarTabs` show a vertical separator after the brand. Default `true`. */
+  readonly tabSeparator?: boolean | undefined
+  /** Whether wide `ToolbarTabs` show icons beside place labels (narrow `BottomTabs` always show icons). Default `true`. */
+  readonly tabIcons?: boolean | undefined
 }
 
 /** Recommended official Sigrid icon pack id paired with an ambient (kept as data so core imports no optional packs). */

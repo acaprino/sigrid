@@ -59,17 +59,16 @@ export function auditPage(options) {
   const radiusSm = lengthOf('border-top-left-radius', 'var(--radius-sm, 4px)')
   const radiusLg = lengthOf('border-top-left-radius', 'var(--radius-lg, 10px)')
   const headingWeight = Number(getComputedStyle(document.documentElement).getPropertyValue('--font-heading-weight')) || 600
-  const rootDirection = document.documentElement.getAttribute('data-direction')
-  // Direction-specific R7 extensions (docs/specs/style-directions.md §11 & D7): `kinetic` adds Phazly Calm display,
-  // card, section, figure, day-strip and bottom-tab sizes plus weight 700; `dreamdiver`, `clean`, `neotokyo` and Base
-  // keep the base R7 scale.
-  const DIRECTION_STEPS = {
-    kinetic: {
+  const rootTypeScale = document.documentElement.getAttribute('data-type-scale')
+  // Extended R7 steps for base-engine `typeScale` presets (`ThemeDef.typeScale`): `expressive` adds display,
+  // card, section, figure, day-strip and bottom-tab sizes plus weight 700; all other scales keep the base R7 scale.
+  const TYPE_SCALE_STEPS = {
+    expressive: {
       sizes: [11, 12.5, 13.5, 15, 17, 19, 22, 26, 48],
       weights: [700],
     },
   }
-  const directionOf = (el) => el.closest('[data-direction]')?.getAttribute('data-direction') ?? rootDirection
+  const typeScaleOf = (el) => el.closest('[data-type-scale]')?.getAttribute('data-type-scale') ?? rootTypeScale
 
   // What the toolkit's own parts draw off the scale, on purpose, by the part's `data-slot`. A new part that leaves
   // the scale is named here, and an app's own part never is.
@@ -288,13 +287,13 @@ export function auditPage(options) {
     const said = [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim() !== '')
 
     if (said) {
-      const dirSteps = DIRECTION_STEPS[directionOf(el)]
+      const scaleSteps = TYPE_SCALE_STEPS[typeScaleOf(el)]
       const size = unit(parseFloat(style.fontSize))
-      if (on('type-size') && ![...TEXT_SIZES, ...stepsOf(el, 'sizes'), ...(dirSteps?.sizes ?? [])].some((step) => near(step, size))) {
+      if (on('type-size') && ![...TEXT_SIZES, ...stepsOf(el, 'sizes'), ...(scaleSteps?.sizes ?? [])].some((step) => near(step, size))) {
         report('type-size', el, `${round(size)}px`, 'A text size off the scale: take the size from `Text`, `Heading` or the part that holds the text.')
       }
       const weight = Number(style.fontWeight)
-      if (on('type-weight') && ![400, 500, 600, headingWeight, ...stepsOf(el, 'weights'), ...(dirSteps?.weights ?? [])].includes(weight)) {
+      if (on('type-weight') && ![400, 500, 600, headingWeight, ...stepsOf(el, 'weights'), ...(scaleSteps?.weights ?? [])].includes(weight)) {
         report('type-weight', el, String(weight), 'A weight off the scale: 400 for text, 500 for what is chosen or named, 600 for a title.')
       }
       if (on('contrast') && !el.closest(OFF) && !within(el, 'faint') && !within(el, 'mirrored')) {

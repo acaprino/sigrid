@@ -305,9 +305,9 @@ function DirectionShell({
 
   // Drawer holds primary places in `focus` (`nav: 'drawer'`) and narrow >5 places; when primary places already live in
   // `Rail`, `ToolbarTabs`, or narrow `BottomTabs`, the same drawer gesture exposes `sidebarHeader`/`sidebarExtra` without duplicating them.
-  // Exception: Dreamdiver (Imago's desktop `sheet` frame with top `tabs`) docks `sidebarHeader`/`sidebarExtra` as a
+  // When `frame.secondaryDock === 'sidebar'` on a wide `sheet` + `tabs` frame, secondary navigation docks as a
   // collapsible left `Sidebar` on the window ground beside the rounded work sheet.
-  const sheetTabsDockSidebar = !narrow && direction === "dreamdiver" && resolved.shell === "sheet" && effectiveNav === "tabs" && hasSecondary
+  const sheetTabsDockSidebar = !narrow && resolved.secondaryDock === "sidebar" && resolved.shell === "sheet" && effectiveNav === "tabs" && hasSecondary
   const wideNeedsExtraDrawer = !narrow && hasSecondary && (effectiveNav === "rail" || (effectiveNav === "tabs" && !sheetTabsDockSidebar))
   const narrowNeedsExtraDrawer = narrowUsesBottomTabs && hasSecondary
   const drawerIncludesPlaces = (!narrow && effectiveNav === "drawer") || narrowUsesPlacesDrawer
@@ -415,10 +415,10 @@ function DirectionShell({
         <ToolbarBrand name={brandName} mark={brandMark} page={brandPage} />
         {effectiveNav === "tabs" ? (
           <>
-            {direction === "dreamdiver" ? null : <ToolbarSeparator />}
+            {resolved.tabSeparator === false ? null : <ToolbarSeparator />}
             <ToolbarTabs aria-label={navAriaLabel} value={place} onValueChange={onPlaceChange} onReselect={onPlaceReselect}>
               {places.map((item) => (
-                <ToolbarTab key={item.id} value={item.id} icon={direction === "dreamdiver" ? undefined : renderPlaceIcon(item.icon)} disabled={item.disabled}>
+                <ToolbarTab key={item.id} value={item.id} icon={resolved.tabIcons === false ? undefined : renderPlaceIcon(item.icon)} disabled={item.disabled}>
                   {item.label}
                 </ToolbarTab>
               ))}

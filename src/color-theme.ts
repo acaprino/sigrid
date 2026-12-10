@@ -3,7 +3,7 @@
 // derives the remaining semantic CSS tokens (selection, spot, marks and `--color-harmony-1..4`) on the OKLCH wheel,
 // and all chromatic roles — including the spot — scale together across the three vividness presets (`calm`, `balanced`,
 // `vivid`) while holding WCAG/APCA contrast.
-import { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, isColorHarmony, isSidebarKind, type ColorHarmony, type SidebarKind, type Surfaces, type ThemeDef } from './theme-catalog'
+import { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, isColorHarmony, isSidebarKind, isThemeCharts, isThemeChrome, isThemeElevation, isThemeRadii, isThemeRoom, isThemeShape, isThemeTypeScale, type ColorHarmony, type SidebarKind, type Surfaces, type ThemeDef } from './theme-catalog'
 import { fit, fromHex, harmonyColors, isAccentColor, spotFor, toHex } from './theme-engine'
 
 export { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, harmonyColors, isColorHarmony, spotFor, type ColorHarmony }
@@ -52,6 +52,32 @@ export interface ColorThemePick {
    * `'solid'` (fully opaque surfaces) or `'clear'` (transparent document ground).
    */
   readonly material?: ThemeDef['material'] | undefined
+  /** Optional corner shape preset (`square`, `sharp`, `soft`, `round`). */
+  readonly shape?: ThemeDef['shape'] | undefined
+  /** Optional explicit corner radii in px (`ThemeRadii`). */
+  readonly radii?: ThemeDef['radii'] | undefined
+  /** Optional key-hint presentation (`plain` or `boxed`). */
+  readonly keys?: ThemeDef['keys'] | undefined
+  /** Optional resting control border strength (`divider` or `strong`). */
+  readonly controls?: ThemeDef['controls'] | undefined
+  /** Optional selected-row hue treatment (`accent` or `neutral`). */
+  readonly selection?: ThemeDef['selection'] | undefined
+  /** Optional tab/segment emphasis (`plain` or `bold`). */
+  readonly tabs?: ThemeDef['tabs'] | undefined
+  /** Optional status strip height (`slim` or `tall`). */
+  readonly statusStrip?: ThemeDef['statusStrip'] | undefined
+  /** Optional surface elevation & control bevel recipe (`layered`, `hairline`, `soft`, `anodized`, `flat`). */
+  readonly elevation?: ThemeDef['elevation'] | undefined
+  /** Optional inner room of pages, cards and panels (`tight`, `snug`, `compact`, `regular`, `airy`). */
+  readonly room?: ThemeDef['room'] | undefined
+  /** Optional typographic hierarchy preset (`default`, `dense`, `editorial`, `telemetry`, `expressive`). */
+  readonly typeScale?: ThemeDef['typeScale'] | undefined
+  /** Optional interactive control & selection chrome family (`standard`, `quiet`, `instrument`, `tactile`). */
+  readonly chrome?: ThemeDef['chrome'] | undefined
+  /** Optional default chart chrome (`grid` or `minimal`). */
+  readonly charts?: ThemeDef['charts'] | undefined
+  /** Optional per-scheme surface ladder overrides merged over the computed grounds; the engine still enforces contrast. */
+  readonly surfaces?: { readonly light?: Partial<Surfaces> | undefined; readonly dark?: Partial<Surfaces> | undefined } | undefined
 }
 
 const gray = (L: number) => toHex({ L, C: 0, h: 0 })
@@ -159,13 +185,37 @@ export function colorTheme(pick: ColorThemePick): ThemeDef {
   const lightAccent = atScheme ? at('light') : safeColor
   const darkAccent = atScheme ? at('dark') : toHex(fit({ L: Math.max(p.L, 0.8), C: Math.min(p.C * 0.82, 0.13), h: p.h }))
   const darkFill = atScheme ? darkAccent : toHex(fit({ L: p.L, C: p.C * 0.8, h: p.h }))
-  const surfaces = groundSurfacesFor(p.h, p.C >= GRAY, pick.ground, {
+  const baseSurfaces = groundSurfacesFor(p.h, p.C >= GRAY, pick.ground, {
     light: { accent: lightAccent, fill: lightAccent },
     dark: { accent: darkAccent, fill: darkFill },
   })
+  const mergeScheme = (base: Surfaces, extra?: Partial<Surfaces>): Surfaces => {
+    if (!extra) return base
+    const merged: Surfaces = { ...base, ...extra }
+    if (pick.material === 'solid' && extra.glass === undefined) {
+      const { glass: _glass, ...opaque } = merged
+      return opaque
+    }
+    return merged
+  }
+  const surfaces = pick.surfaces
+    ? { light: mergeScheme(baseSurfaces.light, pick.surfaces.light), dark: mergeScheme(baseSurfaces.dark, pick.surfaces.dark) }
+    : baseSurfaces
   return {
     id: pick.id, label: pick.label, hue: p.C >= GRAY ? p.h : NEUTRAL_SLATE_HUE, chroma: 0, accent: [chroma, p.h], sidebar, palette: 'crisp', harmony,
     ...(pick.material ? { material: pick.material } : {}),
+    ...(isThemeShape(pick.shape) ? { shape: pick.shape } : {}),
+    ...(isThemeRadii(pick.radii) ? { radii: pick.radii } : {}),
+    ...(pick.keys ? { keys: pick.keys } : {}),
+    ...(pick.controls ? { controls: pick.controls } : {}),
+    ...(pick.selection ? { selection: pick.selection } : {}),
+    ...(pick.tabs ? { tabs: pick.tabs } : {}),
+    ...(pick.statusStrip ? { statusStrip: pick.statusStrip } : {}),
+    ...(isThemeElevation(pick.elevation) ? { elevation: pick.elevation } : {}),
+    ...(isThemeRoom(pick.room) ? { room: pick.room } : {}),
+    ...(isThemeTypeScale(pick.typeScale) ? { typeScale: pick.typeScale } : {}),
+    ...(isThemeChrome(pick.chrome) ? { chrome: pick.chrome } : {}),
+    ...(isThemeCharts(pick.charts) ? { charts: pick.charts } : {}),
     // Keep auto spot unset on ThemeDef so switching `harmony` at runtime updates the derived spot dynamically.
     ...(customSpot ? { spot: customSpot } : pick.spot === null ? { spot: 'none' } : {}),
     surfaces,

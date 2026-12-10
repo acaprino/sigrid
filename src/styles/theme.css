@@ -243,12 +243,10 @@
   }
 }
 
-/* Style directions (`applyDirection`, directions.ts), written as `data-direction` on the root or on the element a
-   theme is applied to. A direction restates the physics every part already reads, and nothing else: the recipes of
-   elevation and of a control's surface, and the room inside a card and a page. With no direction the toolkit draws as
-   above. The recipes are restated wherever a scheme is applied inside
-   the direction too, since each scheme scope computes its own (above). A recipe that draws nothing is a transparent
-   shadow, never `none`, which cannot stand in a list. */
+/* Base-engine look dials (`ThemeDef`: `elevation`, `room`, `typeScale`, `chrome`, `charts`), written as semantic
+   `data-*` attributes by `applyTheme` (`theme-engine.ts` / `themes.ts`). Every direction and app theme composes these
+   generic dials — no stylesheet rule targets a direction name. The elevation and surface recipes are restated wherever
+   a nested `[data-scheme]` scope recomputes them. A flat recipe writes a transparent shadow, never `none`. */
 @layer theme {
   :where(:root, :host) {
     --card-pad: 1rem;
@@ -261,18 +259,9 @@
     --page-gap: 1.5rem;
   }
 
-  /* Dreamdiver (formerly Imago): keeps the suite's machined bevels and layered shadows over the slate-tinted window
-     ground and work sheet, with compact page spacing matching Imago's native desktop apps. */
-  [data-direction="dreamdiver"],
-  [data-direction="dreamdiver"] :where([data-scheme], [style*="--elevation-xs"]) {
-    --page-pad: 1rem;
-    --page-gap: 1rem;
-  }
-
-  /* Clean (Professional): modern editorial workspace — razor-sharp 1px zinc hairlines on pure white / obsidian zinc,
-     flat crisp controls, neutral chrome selection with no Fluent side bar, Inter tight headings, and quiet metadata. */
-  [data-direction="clean"],
-  [data-direction="clean"] :where([data-scheme], [style*="--elevation-xs"]) {
+  /* Elevation: `hairline` — crisp 1px edges with soft diffused light elevation and subtle top solid-button highlight. */
+  [data-elevation="hairline"],
+  [data-elevation="hairline"] :where([data-scheme], [style*="--elevation-xs"]) {
     --flat: 0 0 0 0 transparent;
     --edge: 0 0 0 1px var(--color-line);
     --elevation-light-xs: var(--edge), 0 1px 2px 0 color-mix(in srgb, var(--color-drop) 4%, transparent);
@@ -293,25 +282,10 @@
     --surface-field-light: 0 1px 2px 0 color-mix(in srgb, var(--color-drop) 4%, transparent);
     --surface-field-dark: var(--flat);
   }
-  [data-direction="clean"] {
-    --card-pad: 1.25rem;
-    --card-gap: 1rem;
-    --card-title-size: 1rem;
-    --card-title-leading: 1.375rem;
-    --card-description-size: 0.8125rem;
-    --card-description-leading: 1.125rem;
-    --page-gap: 1.75rem;
-    letter-spacing: -0.006em;
-  }
-  @media (width >= 860px) {
-    [data-direction="clean"] { --page-pad: 2rem; }
-  }
 
-  /* Kinetic: a card is white on the cool page with a hairline at its top and one soft drop under it; in dark the drop is
-     near black and tight. What opens over the page takes a 1px ring and a deeper drop. Controls are flat; an outline
-     button is the card's colour inside a hairline. */
-  [data-direction="kinetic"],
-  [data-direction="kinetic"] :where([data-scheme], [style*="--elevation-xs"]) {
+  /* Elevation: `soft` — top specular hairline with soft diffused drop, flat solid buttons and inset outline hairlines. */
+  [data-elevation="soft"],
+  [data-elevation="soft"] :where([data-scheme], [style*="--elevation-xs"]) {
     --flat: 0 0 0 0 transparent;
     --top-edge: inset 0 1px 0 rgb(255 255 255 / 0.9);
     --elevation-light-xs: var(--top-edge), 0 1px 2px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 10px 24px -14px color-mix(in srgb, var(--color-drop) 22%, transparent);
@@ -332,65 +306,11 @@
     --surface-button-outline-dark: inset 0 0 0 1px var(--color-input);
     --surface-field-light: var(--flat);
     --surface-field-dark: var(--flat);
-    --kinetic-muted: var(--color-paper-2);
-    --data-gradient-start: var(--color-accent-mark);
-    --data-gradient-end: color-mix(in oklab, var(--color-accent-mark) 94%, white);
-    --data-gradient: linear-gradient(135deg, var(--data-gradient-start) 0%, var(--data-gradient-end) 100%);
-  }
-  [data-direction="kinetic"][data-scheme="dark"],
-  [data-direction="kinetic"] [data-scheme="dark"] {
-    --kinetic-muted: var(--color-popover);
-    --data-gradient-end: color-mix(in oklab, var(--color-accent-mark) 96%, white);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root[data-direction="kinetic"]:not([data-scheme]) {
-      --kinetic-muted: var(--color-popover);
-      --data-gradient-end: color-mix(in oklab, var(--color-accent-mark) 96%, white);
-    }
-  }
-  [data-direction="kinetic"] {
-    --radius-nest: 0px;
-    --radius-icon-button: 9999px;
-    --card-pad: 1rem;
-    --card-gap: 0.75rem;
-    --card-title-size: 1.0625rem;
-    --card-title-leading: 1.375rem;
-    --card-title-weight: 600;
-    --card-title-tracking: -0.015em;
-    --card-description-size: 0.8125rem;
-    --card-description-leading: 1.125rem;
-    --page-pad: 1rem;
-    --page-gap: 0.875rem;
-    --page-title-size: 1.375rem;
-    --page-title-leading: 1.65rem;
-    --page-title-weight: 700;
-    --page-title-tracking: -0.025em;
-    --section-title-size: 0.9375rem;
-    --section-title-leading: 1.25rem;
-    --section-title-weight: 700;
-    --section-title-tracking: -0.01em;
-    --heading-weight: 700;
-    --heading-tracking: -0.015em;
-    --label-size: 0.8125rem;
-    --label-weight: 600;
-    --label-transform: uppercase;
-    --label-tracking: 0.08em;
-    --ring-stroke-sm: 3px;
-    --ring-stroke-md: 5px;
-    --ring-stroke-lg: 6.5px;
-    --ring-track: var(--kinetic-muted);
-    --progress-height-sm: 3px;
-    --progress-height-md: 3px;
-    --progress-radius: 0px;
-    --switch-width: 46px;
-    --switch-height: 28px;
-    --switch-thumb: 22px;
   }
 
-  /* Neo-Tokyo: industrial AI & DevOps HUD. Matte obsidian/ceramic surfaces, crisp 1px steel hairlines with an anodized
-     top rim in dark, machined 2px edges, flat controls, uppercase tracked telemetry labels and monospaced metadata. */
-  [data-direction="neotokyo"],
-  [data-direction="neotokyo"] :where([data-scheme], [style*="--elevation-xs"]) {
+  /* Elevation: `anodized` — 1px steel hairlines in light, anodized top rim + 1px edge in dark, flat controls. */
+  [data-elevation="anodized"],
+  [data-elevation="anodized"] :where([data-scheme], [style*="--elevation-xs"]) {
     --flat: 0 0 0 0 transparent;
     --edge: 0 0 0 1px var(--color-line);
     --edge-dark: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 1px var(--color-line);
@@ -412,44 +332,10 @@
     --surface-field-light: var(--flat);
     --surface-field-dark: var(--flat);
   }
-  [data-direction="neotokyo"] {
-    --card-pad: 0.875rem;
-    --card-gap: 0.625rem;
-    --card-title-size: 0.875rem;
-    --card-title-leading: 1.25rem;
-    --card-title-weight: 600;
-    --card-title-tracking: -0.01em;
-    --page-pad: 1rem;
-    --page-gap: 0.875rem;
-    --section-title-size: 0.75rem;
-    --section-title-leading: 1rem;
-    --section-title-weight: 600;
-    --section-title-tracking: 0.08em;
-    --label-size: 0.75rem;
-    --label-weight: 600;
-    --label-transform: uppercase;
-    --label-tracking: 0.08em;
-    --progress-height-sm: 2px;
-    --progress-height-md: 4px;
-    --progress-radius: 0px;
-    --switch-width: 38px;
-    --switch-height: 20px;
-    --switch-thumb: 14px;
-  }
-  [data-direction="neotokyo"] :where([data-slot="status-bar"], [data-slot="badge"], [data-slot="kbd"]) {
-    font-family: var(--font-mono);
-    letter-spacing: 0.03em;
-  }
-  [data-direction="neotokyo"] [data-slot="metric-label"] {
-    font-family: var(--font-mono);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
 
-  /* Desk: a terminal's panels. A hard 1px edge in the divider's colour where a surface had a shadow, flat controls,
-     and the least room inside a card and a page, so more rows of figures fit a screen. */
-  [data-direction="desk"],
-  [data-direction="desk"] :where([data-scheme], [style*="--elevation-xs"]) {
+  /* Elevation: `flat` — hard 1px divider edge in place of card shadows, flat controls and compact float drops. */
+  [data-elevation="flat"],
+  [data-elevation="flat"] :where([data-scheme], [style*="--elevation-xs"]) {
     --flat: 0 0 0 0 transparent;
     --edge: 0 0 0 1px var(--color-line);
     --elevation-light-xs: var(--edge);
@@ -470,13 +356,139 @@
     --surface-field-light: var(--flat);
     --surface-field-dark: var(--flat);
   }
-  [data-direction="desk"] {
+
+  /* Room: inner padding and rhythm of cards and pages (`data-room`). */
+  [data-room="tight"] {
     --card-pad: 0.5rem;
     --card-gap: 0.5rem;
-    --card-title-size: 0.8125rem;
-    --card-title-leading: 1.125rem;
     --page-pad: 0.5rem;
     --page-gap: 0.5rem;
+  }
+  [data-room="snug"] {
+    --card-pad: 0.875rem;
+    --card-gap: 0.625rem;
+    --page-pad: 1rem;
+    --page-gap: 0.875rem;
+  }
+  [data-room="compact"],
+  [data-room="compact"] :where([data-scheme], [style*="--elevation-xs"]) {
+    --card-pad: 1rem;
+    --card-gap: 0.75rem;
+    --page-pad: 1rem;
+    --page-gap: 1rem;
+  }
+  [data-room="airy"] {
+    --card-pad: 1.25rem;
+    --card-gap: 1rem;
+    --page-gap: 1.75rem;
+  }
+  @media (width >= 860px) {
+    [data-room="airy"] { --page-pad: 2rem; }
+  }
+
+  /* Type scale: typographic hierarchy presets (`data-type-scale`). */
+  [data-type-scale="dense"] {
+    --card-title-size: 0.8125rem;
+    --card-title-leading: 1.125rem;
+  }
+  [data-type-scale="editorial"] {
+    --card-title-size: 1rem;
+    --card-title-leading: 1.375rem;
+    --card-description-size: 0.8125rem;
+    --card-description-leading: 1.125rem;
+    letter-spacing: -0.006em;
+  }
+  [data-type-scale="telemetry"] {
+    --card-title-size: 0.875rem;
+    --card-title-leading: 1.25rem;
+    --card-title-weight: 600;
+    --card-title-tracking: -0.01em;
+    --section-title-size: 0.75rem;
+    --section-title-leading: 1rem;
+    --section-title-weight: 600;
+    --section-title-tracking: 0.08em;
+    --label-size: 0.75rem;
+    --label-weight: 600;
+    --label-transform: uppercase;
+    --label-tracking: 0.08em;
+  }
+  [data-type-scale="telemetry"] :where([data-slot="status-bar"], [data-slot="badge"], [data-slot="kbd"]) {
+    font-family: var(--font-mono);
+    letter-spacing: 0.03em;
+  }
+  [data-type-scale="telemetry"] [data-slot="metric-label"] {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  [data-type-scale="expressive"] {
+    --card-title-size: 1.0625rem;
+    --card-title-leading: 1.375rem;
+    --card-title-weight: 600;
+    --card-title-tracking: -0.015em;
+    --card-description-size: 0.8125rem;
+    --card-description-leading: 1.125rem;
+    --page-title-size: 1.375rem;
+    --page-title-leading: 1.65rem;
+    --page-title-weight: 700;
+    --page-title-tracking: -0.025em;
+    --section-title-size: 0.9375rem;
+    --section-title-leading: 1.25rem;
+    --section-title-weight: 700;
+    --section-title-tracking: -0.01em;
+    --heading-weight: 700;
+    --heading-tracking: -0.015em;
+    --label-size: 0.8125rem;
+    --label-weight: 600;
+    --label-transform: uppercase;
+    --label-tracking: 0.08em;
+  }
+
+  /* Chrome & data-viz tokens (`data-chrome`, `data-charts`). */
+  [data-chrome="instrument"] {
+    --progress-height-sm: 2px;
+    --progress-height-md: 4px;
+    --progress-radius: 0px;
+    --switch-width: 38px;
+    --switch-height: 20px;
+    --switch-thumb: 14px;
+  }
+  [data-chrome="tactile"],
+  [data-chrome="tactile"] :where([data-scheme], [style*="--elevation-xs"]),
+  [data-charts="minimal"],
+  [data-charts="minimal"] :where([data-scheme], [style*="--elevation-xs"]) {
+    --surface-muted: var(--color-paper-2);
+    --data-gradient-start: var(--color-accent-mark);
+    --data-gradient-end: color-mix(in oklab, var(--color-accent-mark) 94%, white);
+    --data-gradient: linear-gradient(135deg, var(--data-gradient-start) 0%, var(--data-gradient-end) 100%);
+  }
+  [data-chrome="tactile"][data-scheme="dark"],
+  [data-chrome="tactile"] [data-scheme="dark"],
+  [data-charts="minimal"][data-scheme="dark"],
+  [data-charts="minimal"] [data-scheme="dark"] {
+    --surface-muted: var(--color-popover);
+    --data-gradient-end: color-mix(in oklab, var(--color-accent-mark) 96%, white);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-chrome="tactile"]:not([data-scheme]),
+    :root[data-charts="minimal"]:not([data-scheme]) {
+      --surface-muted: var(--color-popover);
+      --data-gradient-end: color-mix(in oklab, var(--color-accent-mark) 96%, white);
+    }
+  }
+  [data-chrome="tactile"] {
+    --radius-nest: 0px;
+    --radius-icon-button: 9999px;
+    --ring-stroke-sm: 3px;
+    --ring-stroke-md: 5px;
+    --ring-stroke-lg: 6.5px;
+    --ring-track: var(--surface-muted);
+    --progress-height-sm: 3px;
+    --progress-height-md: 3px;
+    --progress-radius: 0px;
+    --switch-width: 46px;
+    --switch-height: 28px;
+    --switch-thumb: 22px;
   }
 }
 
@@ -1345,12 +1357,12 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 [data-slot="button"][data-shape="pill"] {
   border-radius: 9999px;
 }
-[data-direction="kinetic"] [data-slot="button"][data-variant="outline"] {
+[data-chrome="tactile"] [data-slot="button"][data-variant="outline"] {
   border-color: var(--color-input);
   background-color: var(--color-raised);
   box-shadow: none;
 }
-[data-direction="kinetic"] [data-slot="button"][data-variant="default"]:active:not(:disabled, [data-disabled]) {
+[data-chrome="tactile"] [data-slot="button"][data-variant="default"]:active:not(:disabled, [data-disabled]) {
   scale: 0.97;
 }
 /* Center protruding action in BottomTabs stays circular regardless of --radius-button. */
@@ -1358,27 +1370,27 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   border-radius: 9999px;
 }
 
-/* BottomTabs under kinetic (Phazly Calm shell): 52px translucent blur bar, 52x30 neutral pill behind 22px active
-   glyph, 11px/600 label, and protruding 54px round primary FAB ringed in the page colour (overflow visible on shell). */
-[data-direction="kinetic"] [data-slot="app-shell-bottom"] {
+/* Tactile mobile bottom bar (`data-chrome="tactile"`): 52px translucent blur bar, 52x30 neutral pill behind 22px
+   active glyph, 11px/600 label, and protruding 54px round primary FAB ringed in the page colour. */
+[data-chrome="tactile"] [data-slot="app-shell-bottom"] {
   overflow: visible;
   background-color: var(--color-raised);
   border-top-color: var(--color-line);
 }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  [data-direction="kinetic"] [data-slot="app-shell-bottom"],
-  [data-direction="kinetic"] [data-slot="bottom-tabs"]:not([data-slot="app-shell-bottom"] *) {
+  [data-chrome="tactile"] [data-slot="app-shell-bottom"],
+  [data-chrome="tactile"] [data-slot="bottom-tabs"]:not([data-slot="app-shell-bottom"] *) {
     background-color: color-mix(in oklab, var(--color-raised) 82%, transparent);
     -webkit-backdrop-filter: blur(20px) saturate(1.4);
     backdrop-filter: blur(20px) saturate(1.4);
   }
 }
-[data-direction="kinetic"] [data-slot="bottom-tabs"] {
+[data-chrome="tactile"] [data-slot="bottom-tabs"] {
   min-height: 3.25rem;
   padding-inline: 0;
   overflow: visible;
 }
-[data-direction="kinetic"] [data-slot="bottom-tabs-action"] > [data-slot="button"] {
+[data-chrome="tactile"] [data-slot="bottom-tabs-action"] > [data-slot="button"] {
   box-sizing: content-box;
   width: 54px;
   height: 54px;
@@ -1395,18 +1407,18 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     0 1px 2px rgb(0 0 0 / 0.08),
     0 6px 14px -6px rgb(0 0 0 / 0.22);
 }
-[data-direction="kinetic"] [data-slot="bottom-tabs-action"] > [data-slot="button"] svg {
+[data-chrome="tactile"] [data-slot="bottom-tabs-action"] > [data-slot="button"] svg {
   width: 22px;
   height: 22px;
 }
-[data-direction="kinetic"] [data-slot="bottom-tabs-action"] > [data-slot="button"][aria-expanded="true"] svg {
+[data-chrome="tactile"] [data-slot="bottom-tabs-action"] > [data-slot="button"][aria-expanded="true"] svg {
   rotate: 45deg;
 }
-:where(:root[data-motion]) [data-direction="kinetic"] [data-slot="bottom-tabs-action"] > [data-slot="button"] svg {
+:where(:root[data-motion]) [data-chrome="tactile"] [data-slot="bottom-tabs-action"] > [data-slot="button"] svg {
   transition: rotate 220ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 @media (height < 500px) {
-  [data-direction="kinetic"] [data-slot="bottom-tabs-action"] > [data-slot="button"] {
+  [data-chrome="tactile"] [data-slot="bottom-tabs-action"] > [data-slot="button"] {
     width: 40px;
     height: 40px;
     min-width: 40px;
@@ -1414,9 +1426,9 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   }
 }
 
-/* BottomTabs pill indicator (`data-tabs-mark="pill"`, default under `kinetic`): a pill behind the active icon,
-   stronger icon weight/fill, and clearer active label in place of the top hairline bar. Base (`line`) is untouched. */
-:is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-direction="kinetic"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab"] {
+/* BottomTabs pill indicator (`data-tabs-mark="pill"`, default under `data-chrome="tactile"`): a pill behind the active
+   icon, stronger icon weight/fill, and clearer active label in place of the top hairline bar. Base (`line`) is untouched. */
+:is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-chrome="tactile"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab"] {
   color: var(--color-ink-mute);
   font-size: 0.6875rem;
   font-weight: 600;
@@ -1425,74 +1437,74 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   padding-inline: 0.25rem;
   padding-block: 0.25rem;
 }
-:is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-direction="kinetic"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab"]::after {
+:is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-chrome="tactile"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab"]::after {
   display: none;
 }
-:is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-direction="kinetic"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab"]:not([aria-current="page"]):hover {
+:is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-chrome="tactile"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab"]:not([aria-current="page"]):hover {
   background-color: transparent;
   color: var(--color-ink);
 }
-:is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-direction="kinetic"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab-icon"] {
+:is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-chrome="tactile"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab-icon"] {
   width: 52px;
   height: 30px;
   border-radius: 9999px;
 }
-:is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-direction="kinetic"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab-icon"] svg {
+:is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-chrome="tactile"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab-icon"] svg {
   width: 22px;
   height: 22px;
 }
-:is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-direction="kinetic"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab"][aria-current="page"] {
+:is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-chrome="tactile"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab"][aria-current="page"] {
   color: var(--color-ink);
   font-weight: 600;
 }
-:is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-direction="kinetic"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab"][aria-current="page"] [data-slot="toolbar-tab-icon"] {
-  background-color: var(--kinetic-muted, var(--color-selected));
+:is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-chrome="tactile"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab"][aria-current="page"] [data-slot="toolbar-tab-icon"] {
+  background-color: var(--surface-muted, var(--color-selected));
   color: var(--color-ink);
 }
-/* Active tab filled glyph variant: hidden by default (line mark keeps regular); shown under pill / kinetic. */
+/* Active tab filled glyph variant: hidden by default (line mark keeps regular); shown under pill / tactile chrome. */
 [data-tab-glyph="filled"] {
   display: none;
 }
-:is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-direction="kinetic"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab"][aria-current="page"] [data-tab-glyph="regular"] {
+:is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-chrome="tactile"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab"][aria-current="page"] [data-tab-glyph="regular"] {
   display: none;
 }
-:is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-direction="kinetic"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab"][aria-current="page"] [data-tab-glyph="filled"] {
+:is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-chrome="tactile"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab"][aria-current="page"] [data-tab-glyph="filled"] {
   display: inline-flex;
 }
-:is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-direction="kinetic"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab"][aria-current="page"] [data-slot="toolbar-tab-icon"] [data-tab-glyph="filled"] svg[data-glyph=""] {
+:is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-chrome="tactile"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab"][aria-current="page"] [data-slot="toolbar-tab-icon"] [data-tab-glyph="filled"] svg[data-glyph=""] {
   stroke-width: calc(var(--font-icon-stroke, 1.5) * 1.3);
   fill: color-mix(in srgb, currentColor 20%, transparent);
 }
-:is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-direction="kinetic"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab"][aria-current="page"] [data-slot="toolbar-tab-icon"]:not(:has([data-tab-glyph="filled"])) svg[data-glyph=""] {
+:is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-chrome="tactile"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab"][aria-current="page"] [data-slot="toolbar-tab-icon"]:not(:has([data-tab-glyph="filled"])) svg[data-glyph=""] {
   stroke-width: calc(var(--font-icon-stroke, 1.5) * 1.3);
   fill: color-mix(in srgb, currentColor 20%, transparent);
 }
-:is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-direction="kinetic"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab"][aria-current="page"] [data-slot="toolbar-tab-icon"]:not(:has([data-tab-glyph="filled"])) svg[data-glyph="fill"][viewBox="0 0 256 256" i] {
+:is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-chrome="tactile"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab"][aria-current="page"] [data-slot="toolbar-tab-icon"]:not(:has([data-tab-glyph="filled"])) svg[data-glyph="fill"][viewBox="0 0 256 256" i] {
   stroke: currentColor;
   stroke-width: 10;
   stroke-linejoin: round;
   paint-order: stroke fill;
 }
-:is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-direction="kinetic"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab"][aria-current="page"] [data-slot="toolbar-tab-icon"]:not(:has([data-tab-glyph="filled"])) svg[data-glyph="fill"]:not([viewBox="0 0 256 256" i]) {
+:is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-chrome="tactile"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab"][aria-current="page"] [data-slot="toolbar-tab-icon"]:not(:has([data-tab-glyph="filled"])) svg[data-glyph="fill"]:not([viewBox="0 0 256 256" i]) {
   stroke: currentColor;
   stroke-width: 0.45;
   stroke-linejoin: round;
   paint-order: stroke fill;
 }
-:where(:root[data-motion]) :is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-direction="kinetic"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab-icon"] {
+:where(:root[data-motion]) :is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-chrome="tactile"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab-icon"] {
   transition: background-color 200ms cubic-bezier(0.32, 0.72, 0, 1), color 200ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 @media (height < 500px) {
-  :is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-direction="kinetic"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab"] {
+  :is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-chrome="tactile"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab"] {
     padding-block: 0;
   }
-  :is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-direction="kinetic"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab-icon"] {
+  :is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-chrome="tactile"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab-icon"] {
     width: 2rem;
     height: 1.5rem;
   }
 }
 
-/* ProgressRing tip dot & kinetic thin square-capped ring (Phazly CalorieRing). Base keeps round thick arc and no tip. */
+/* ProgressRing tip dot & thin square-capped ring (`data-chrome="tactile"`). Base keeps round thick arc and no tip. */
 [data-slot="progress-ring-tip"] {
   display: none;
   position: absolute;
@@ -1530,106 +1542,106 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 [data-slot="progress-ring"][data-state="error"] [data-slot="progress-ring-tip"]::after {
   border-color: var(--color-destructive);
 }
-:is([data-slot="progress-ring"][data-ring-tip="dot"], [data-direction="kinetic"] [data-slot="progress-ring"]:not([data-ring-tip="none"])) [data-slot="progress-ring-tip"] {
+:is([data-slot="progress-ring"][data-ring-tip="dot"], [data-chrome="tactile"] [data-slot="progress-ring"]:not([data-ring-tip="none"])) [data-slot="progress-ring-tip"] {
   display: block;
 }
-[data-direction="kinetic"] [data-slot="progress-ring"][data-size="sm"] {
+[data-chrome="tactile"] [data-slot="progress-ring"][data-size="sm"] {
   --ring-stroke: var(--ring-stroke-sm, 3px);
 }
-[data-direction="kinetic"] [data-slot="progress-ring"][data-size="md"] {
+[data-chrome="tactile"] [data-slot="progress-ring"][data-size="md"] {
   --ring-stroke: var(--ring-stroke-md, 3.6px);
 }
-[data-direction="kinetic"] [data-slot="progress-ring"][data-size="md"] > [role="progressbar"] {
+[data-chrome="tactile"] [data-slot="progress-ring"][data-size="md"] > [role="progressbar"] {
   width: 6.125rem;
   height: 6.125rem;
 }
-[data-direction="kinetic"] [data-slot="progress-ring"][data-size="md"] [data-slot="progress-ring-value"] {
+[data-type-scale="expressive"] [data-slot="progress-ring"][data-size="md"] [data-slot="progress-ring-value"] {
   font-size: 1.625rem;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.04em;
   color: var(--color-ink);
 }
-[data-direction="kinetic"] [data-slot="progress-ring"][data-size="md"] [data-slot="progress-ring-caption"] {
+[data-type-scale="expressive"] [data-slot="progress-ring"][data-size="md"] [data-slot="progress-ring-caption"] {
   font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.25;
   color: var(--color-ink-mute);
 }
-[data-direction="kinetic"] [data-slot="progress-ring"][data-size="lg"] {
+[data-chrome="tactile"] [data-slot="progress-ring"][data-size="lg"] {
   --ring-stroke: var(--ring-stroke-lg, 6.5px);
 }
-[data-direction="kinetic"] [data-slot="progress-ring"] [data-slot="progress-ring-track"] {
+[data-chrome="tactile"] [data-slot="progress-ring"] [data-slot="progress-ring-track"] {
   stroke-width: var(--ring-stroke);
   stroke: var(--ring-track);
 }
-[data-direction="kinetic"] [data-slot="progress-ring"] [data-slot="progress-ring-range"] {
+[data-chrome="tactile"] [data-slot="progress-ring"] [data-slot="progress-ring-range"] {
   stroke-width: var(--ring-stroke);
   stroke-linecap: butt;
   stroke-dasharray: calc(var(--ring-frac, 0) * var(--ring-circ, 0)) var(--ring-circ, 0);
   stroke-dashoffset: 0;
 }
-[data-direction="kinetic"] [data-slot="progress-ring"][data-state="active"]:not([data-own-color]) [data-slot="progress-ring-range"] {
+[data-chrome="tactile"] [data-slot="progress-ring"][data-state="active"]:not([data-own-color]) [data-slot="progress-ring-range"] {
   stroke: var(--color-accent-mark);
 }
-[data-direction="kinetic"] [data-slot="progress-ring"][data-size="lg"] [data-slot="progress-ring-value"] {
+[data-type-scale="expressive"] [data-slot="progress-ring"][data-size="lg"] [data-slot="progress-ring-value"] {
   font-size: 3rem;
   font-weight: 600;
   line-height: 1.12;
   letter-spacing: -0.022em;
 }
-[data-direction="kinetic"] [data-slot="progress-ring"][data-size="lg"] [data-slot="progress-ring-caption"] {
+[data-type-scale="expressive"] [data-slot="progress-ring"][data-size="lg"] [data-slot="progress-ring-caption"] {
   font-size: 0.8125rem;
   font-weight: 400;
   line-height: 1.3;
   color: var(--color-ink-mute);
 }
 
-/* Progress bar under kinetic: 3px square ends on flat sections/page, 4px rounded pill inside raised hero cards. */
-[data-direction="kinetic"] [data-slot="card"]:not([data-variant="section"]) [data-slot="progress"] {
+/* Progress bar under `data-chrome="tactile"`: 3px square ends on flat sections/page, 4px rounded pill inside raised cards. */
+[data-chrome="tactile"] [data-slot="card"]:not([data-variant="section"]) [data-slot="progress"] {
   --progress-height-sm: 4px;
   --progress-height-md: 4px;
   --progress-radius: 9999px;
 }
-[data-direction="kinetic"] [data-slot="progress-track"] {
-  background-color: var(--kinetic-muted);
+[data-chrome="tactile"] [data-slot="progress-track"] {
+  background-color: var(--surface-muted);
 }
-[data-direction="kinetic"] [data-slot="progress"][data-state="active"]:not([data-own-color]) [data-slot="progress-range"] {
+[data-chrome="tactile"] [data-slot="progress"][data-state="active"]:not([data-own-color]) [data-slot="progress-range"] {
   background: var(--data-gradient, var(--color-accent-mark));
 }
-[data-direction="kinetic"] [data-slot="progress-range"]::after {
+[data-chrome="tactile"] [data-slot="progress-range"]::after {
   display: none;
 }
 
-/* DayStrip disc mode (`data-days="disc"`, default under `kinetic`): small weekday, 32px graphite chosen disc, 5px status dot below. */
+/* DayStrip disc mode (`data-days="disc"`, default under `data-chrome="tactile"`): small weekday, 32px graphite chosen disc, 5px status dot below. */
 [data-slot="day-strip-dot"] {
   display: none;
 }
-:is([data-slot="day-strip"][data-days="disc"], [data-direction="kinetic"] [data-slot="day-strip"]:not([data-days="pill"])) {
+:is([data-slot="day-strip"][data-days="disc"], [data-chrome="tactile"] [data-slot="day-strip"]:not([data-days="pill"])) {
   justify-content: space-between;
   gap: 0.25rem;
   padding-inline: 2px;
 }
-:is([data-slot="day-strip"][data-days="disc"], [data-direction="kinetic"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-item"] {
+:is([data-slot="day-strip"][data-days="disc"], [data-chrome="tactile"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-item"] {
   background: transparent;
   color: var(--color-ink-mute);
   gap: 0.25rem;
   padding: 0;
   border-radius: 0.625rem;
 }
-:is([data-slot="day-strip"][data-days="disc"], [data-direction="kinetic"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-item"]:hover {
+:is([data-slot="day-strip"][data-days="disc"], [data-chrome="tactile"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-item"]:hover {
   background: transparent;
 }
-:is([data-slot="day-strip"][data-days="disc"], [data-direction="kinetic"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-today"] {
+:is([data-slot="day-strip"][data-days="disc"], [data-chrome="tactile"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-today"] {
   display: none;
 }
-:is([data-slot="day-strip"][data-days="disc"], [data-direction="kinetic"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-label"] {
+:is([data-slot="day-strip"][data-days="disc"], [data-chrome="tactile"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-label"] {
   font-size: 0.6875rem;
   font-weight: 500;
   line-height: 1.2;
   color: var(--color-ink-mute);
 }
-:is([data-slot="day-strip"][data-days="disc"], [data-direction="kinetic"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-num"] {
+:is([data-slot="day-strip"][data-days="disc"], [data-chrome="tactile"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-num"] {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1641,10 +1653,10 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   line-height: 1.2;
   color: var(--color-ink-soft);
 }
-:is([data-slot="day-strip"][data-days="disc"], [data-direction="kinetic"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-item"][data-has-day] [data-slot="day-strip-note"] {
+:is([data-slot="day-strip"][data-days="disc"], [data-chrome="tactile"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-item"][data-has-day] [data-slot="day-strip-note"] {
   display: none;
 }
-:is([data-slot="day-strip"][data-days="disc"], [data-direction="kinetic"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-item"]:not([data-has-day]) [data-slot="day-strip-note"] {
+:is([data-slot="day-strip"][data-days="disc"], [data-chrome="tactile"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-item"]:not([data-has-day]) [data-slot="day-strip-note"] {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1655,19 +1667,19 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   font-weight: 600;
   color: var(--color-ink-soft);
 }
-:is([data-slot="day-strip"][data-days="disc"], [data-direction="kinetic"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-item"][data-future] :is([data-slot="day-strip-num"], :not([data-has-day]) [data-slot="day-strip-note"]) {
+:is([data-slot="day-strip"][data-days="disc"], [data-chrome="tactile"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-item"][data-future] :is([data-slot="day-strip-num"], :not([data-has-day]) [data-slot="day-strip-note"]) {
   color: var(--color-ink-mute);
 }
-:is([data-slot="day-strip"][data-days="disc"], [data-direction="kinetic"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-item"][data-today][aria-checked="false"] :is([data-slot="day-strip-num"], [data-slot="day-strip-note"]) {
+:is([data-slot="day-strip"][data-days="disc"], [data-chrome="tactile"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-item"][data-today][aria-checked="false"] :is([data-slot="day-strip-num"], [data-slot="day-strip-note"]) {
   color: var(--color-ink);
   font-weight: 700;
 }
-:is([data-slot="day-strip"][data-days="disc"], [data-direction="kinetic"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-item"][aria-checked="true"] :is([data-slot="day-strip-num"], :not([data-has-day]) [data-slot="day-strip-note"]) {
+:is([data-slot="day-strip"][data-days="disc"], [data-chrome="tactile"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-item"][aria-checked="true"] :is([data-slot="day-strip-num"], :not([data-has-day]) [data-slot="day-strip-note"]) {
   background-color: var(--color-ink);
   color: var(--color-paper);
   font-weight: 700;
 }
-:is([data-slot="day-strip"][data-days="disc"], [data-direction="kinetic"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-item"][aria-checked="true"]:not([data-has-day]):not([data-has-note]) [data-slot="day-strip-label"] {
+:is([data-slot="day-strip"][data-days="disc"], [data-chrome="tactile"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-item"][aria-checked="true"]:not([data-has-day]):not([data-has-note]) [data-slot="day-strip-label"] {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1679,124 +1691,124 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   color: var(--color-paper);
   font-weight: 700;
 }
-:is([data-slot="day-strip"][data-days="disc"], [data-direction="kinetic"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-dot"] {
+:is([data-slot="day-strip"][data-days="disc"], [data-chrome="tactile"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-dot"] {
   display: block;
   width: 5px;
   height: 5px;
   border-radius: 9999px;
-  background-color: var(--kinetic-muted, var(--color-line));
+  background-color: var(--surface-muted, var(--color-line));
 }
-:is([data-slot="day-strip"][data-days="disc"], [data-direction="kinetic"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-item"][data-dot="accent"] [data-slot="day-strip-dot"] {
+:is([data-slot="day-strip"][data-days="disc"], [data-chrome="tactile"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-item"][data-dot="accent"] [data-slot="day-strip-dot"] {
   background-color: var(--color-accent-mark);
 }
-:is([data-slot="day-strip"][data-days="disc"], [data-direction="kinetic"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-item"][data-dot="success"] [data-slot="day-strip-dot"] {
+:is([data-slot="day-strip"][data-days="disc"], [data-chrome="tactile"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-item"][data-dot="success"] [data-slot="day-strip-dot"] {
   background-color: var(--color-success);
 }
-:is([data-slot="day-strip"][data-days="disc"], [data-direction="kinetic"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-item"][data-dot="warning"] [data-slot="day-strip-dot"] {
+:is([data-slot="day-strip"][data-days="disc"], [data-chrome="tactile"] [data-slot="day-strip"]:not([data-days="pill"])) [data-slot="day-strip-item"][data-dot="warning"] [data-slot="day-strip-dot"] {
   background-color: var(--color-warning);
 }
 
-/* Headings, PageHead, Section & Card titles under kinetic (Phazly Calm type scale: 22/700, 17/600, 15/700, 13/600 uppercase label). */
-[data-direction="kinetic"] [data-slot="page-head-title"],
-[data-direction="kinetic"] [data-slot="heading"][data-size="page"] {
+/* Expressive mobile type scale (`data-type-scale="expressive"`) and frosted collapsed page head (`data-chrome="tactile"`). */
+[data-type-scale="expressive"] [data-slot="page-head-title"],
+[data-type-scale="expressive"] [data-slot="heading"][data-size="page"] {
   font-size: var(--page-title-size, 1.375rem);
   line-height: var(--page-title-leading, 1.65rem);
   font-weight: var(--page-title-weight, 700);
   letter-spacing: var(--page-title-tracking, -0.025em);
 }
-[data-direction="kinetic"] [data-head="page"][data-collapsed] [data-slot="page-head-title"] {
+[data-type-scale="expressive"] [data-head="page"][data-collapsed] [data-slot="page-head-title"] {
   font-size: 1.0625rem;
   line-height: 1.375rem;
   font-weight: 700;
   letter-spacing: -0.015em;
 }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  [data-direction="kinetic"] [data-head="page"][data-collapsed] {
+  [data-chrome="tactile"] [data-head="page"][data-collapsed] {
     background-color: color-mix(in oklab, var(--color-raised) 82%, transparent);
     -webkit-backdrop-filter: blur(20px) saturate(1.4);
     backdrop-filter: blur(20px) saturate(1.4);
   }
 }
-[data-direction="kinetic"] [data-slot="page-head-description"] {
+[data-type-scale="expressive"] [data-slot="page-head-description"] {
   font-size: 0.84375rem;
   line-height: 1.4;
 }
-[data-direction="kinetic"] [data-slot="heading"][data-size="section"],
-[data-direction="kinetic"] [data-slot="section-heading"] > :is(h2, h3, h4) {
+[data-type-scale="expressive"] [data-slot="heading"][data-size="section"],
+[data-type-scale="expressive"] [data-slot="section-heading"] > :is(h2, h3, h4) {
   font-size: var(--section-title-size, 0.9375rem);
   line-height: var(--section-title-leading, 1.25rem);
   font-weight: var(--section-title-weight, 700);
   letter-spacing: var(--section-title-tracking, -0.01em);
 }
-[data-direction="kinetic"] [data-slot="section-icon"]:empty {
+[data-chrome="tactile"] [data-slot="section-icon"]:empty {
   display: none;
 }
-[data-direction="kinetic"] [data-slot="heading"][data-size="card"],
-[data-direction="kinetic"] [data-slot="card-title"] {
+[data-type-scale="expressive"] [data-slot="heading"][data-size="card"],
+[data-type-scale="expressive"] [data-slot="card-title"] {
   font-size: var(--card-title-size, 1.0625rem);
   line-height: var(--card-title-leading, 1.375rem);
   font-weight: var(--card-title-weight, 600);
   letter-spacing: var(--card-title-tracking, -0.015em);
 }
-[data-direction="kinetic"] [data-slot="card"][data-variant="section"] [data-slot="card-title"] {
+[data-type-scale="expressive"] [data-slot="card"][data-variant="section"] [data-slot="card-title"] {
   font-weight: 700;
 }
-[data-direction="kinetic"] [data-slot="heading"][data-size="label"] {
+[data-type-scale="expressive"] [data-slot="heading"][data-size="label"] {
   font-size: var(--label-size, 0.8125rem);
   font-weight: var(--label-weight, 600);
   text-transform: var(--label-transform, uppercase);
   letter-spacing: var(--label-tracking, 0.08em);
 }
 
-/* ItemRow current-mark (`ink` under kinetic: accent title, no gray fill or left bar) and figure meta (19px/700 + muted total). */
-:is([data-slot="item-list"][data-current-mark="ink"], [data-direction="kinetic"] [data-slot="item-list"]:not([data-current-mark="fill"])) [data-slot="item-row"]:is([aria-current="true"], [data-current]) {
+/* ItemRow current-mark (`ink` under `data-chrome="tactile"`: accent title, no gray fill or left bar) and expressive figure meta. */
+:is([data-slot="item-list"][data-current-mark="ink"], [data-chrome="tactile"] [data-slot="item-list"]:not([data-current-mark="fill"])) [data-slot="item-row"]:is([aria-current="true"], [data-current]) {
   background-color: transparent;
   color: var(--color-ink);
 }
-:is([data-slot="item-list"][data-current-mark="ink"], [data-direction="kinetic"] [data-slot="item-list"]:not([data-current-mark="fill"])) [data-slot="item-row"]:is([aria-current="true"], [data-current])::before {
+:is([data-slot="item-list"][data-current-mark="ink"], [data-chrome="tactile"] [data-slot="item-list"]:not([data-current-mark="fill"])) [data-slot="item-row"]:is([aria-current="true"], [data-current])::before {
   display: none;
 }
-:is([data-slot="item-list"][data-current-mark="ink"], [data-direction="kinetic"] [data-slot="item-list"]:not([data-current-mark="fill"])) [data-slot="item-row"]:is([aria-current="true"], [data-current]) [data-slot="item-row-title"] {
+:is([data-slot="item-list"][data-current-mark="ink"], [data-chrome="tactile"] [data-slot="item-list"]:not([data-current-mark="fill"])) [data-slot="item-row"]:is([aria-current="true"], [data-current]) [data-slot="item-row-title"] {
   color: var(--color-accent);
   font-weight: 600;
 }
-[data-direction="kinetic"] [data-slot="item-row-figure-value"] {
+[data-type-scale="expressive"] [data-slot="item-row-figure-value"] {
   font-size: 1.1875rem;
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.03em;
 }
-[data-direction="kinetic"] [data-slot="item-row-figure-total"] {
+[data-type-scale="expressive"] [data-slot="item-row-figure-total"] {
   font-size: 0.78125rem;
 }
-/* Airy meal/log rows inside flat hairline sections under kinetic (Phazly Calm Diario: 17px/700 headings, 14px vertical room). */
-[data-direction="kinetic"] [data-slot="card"][data-variant="section"] [data-slot="item-row"] {
+/* Airy figure rows inside flat hairline sections under tactile chrome / expressive type. */
+[data-chrome="tactile"] [data-slot="card"][data-variant="section"] [data-slot="item-row"] {
   padding-block: 0.625rem;
 }
-[data-direction="kinetic"] [data-slot="card"][data-variant="section"] [data-slot="item-row"]:has([data-slot="item-row-figure"]) [data-slot="item-row-title"] {
+[data-type-scale="expressive"] [data-slot="card"][data-variant="section"] [data-slot="item-row"]:has([data-slot="item-row-figure"]) [data-slot="item-row-title"] {
   font-size: 1.0625rem;
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.01em;
 }
 
-/* Switch under kinetic: Phazly switch-calm (46x28px track, 22px shadow knob stretching to 27px on press, accent checked track). */
-[data-direction="kinetic"] [data-slot="switch-control"] {
+/* Plush tactile switch (`data-chrome="tactile"`): 46x28px track, 22px shadow knob stretching to 27px on press, accent checked track. */
+[data-chrome="tactile"] [data-slot="switch-control"] {
   width: var(--switch-width, 46px);
   height: var(--switch-height, 28px);
   border: 3px solid transparent;
   background-image: linear-gradient(180deg, rgb(0 0 0 / 0.16), transparent 50%);
 }
-[data-direction="kinetic"] [data-slot="switch-control"][data-state="unchecked"] {
-  background-color: var(--kinetic-muted);
+[data-chrome="tactile"] [data-slot="switch-control"][data-state="unchecked"] {
+  background-color: var(--surface-muted);
   outline: 1.5px solid var(--color-ink-mute);
   outline-offset: -1.5px;
 }
-[data-direction="kinetic"] [data-slot="switch-control"][data-state="checked"] {
+[data-chrome="tactile"] [data-slot="switch-control"][data-state="checked"] {
   background-color: var(--color-primary);
   outline: none;
 }
-[data-direction="kinetic"] [data-slot="switch-thumb"] {
+[data-chrome="tactile"] [data-slot="switch-thumb"] {
   width: var(--switch-thumb, 22px);
   height: var(--switch-thumb, 22px);
   background-color: #ffffff;
@@ -1804,56 +1816,56 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   box-shadow: 0 1px 1px rgb(0 0 0 / 0.25), 0 3px 7px rgb(0 0 0 / 0.3);
   translate: 0 0;
 }
-[data-direction="kinetic"] [data-slot="switch-thumb"][data-state="checked"] {
+[data-chrome="tactile"] [data-slot="switch-thumb"][data-state="checked"] {
   translate: 18px 0;
   background-color: var(--color-primary-foreground);
 }
-[data-direction="kinetic"][dir="rtl"] [data-slot="switch-thumb"][data-state="checked"],
-[data-direction="kinetic"] [dir="rtl"] [data-slot="switch-thumb"][data-state="checked"] {
+[data-chrome="tactile"][dir="rtl"] [data-slot="switch-thumb"][data-state="checked"],
+[data-chrome="tactile"] [dir="rtl"] [data-slot="switch-thumb"][data-state="checked"] {
   translate: -18px 0;
 }
-[data-direction="kinetic"] [data-slot="switch-control"]:active:not([data-disabled]) [data-slot="switch-thumb"] {
+[data-chrome="tactile"] [data-slot="switch-control"]:active:not([data-disabled]) [data-slot="switch-thumb"] {
   width: 27px;
 }
-[data-direction="kinetic"] [data-slot="switch-control"][data-state="checked"]:active:not([data-disabled]) [data-slot="switch-thumb"] {
+[data-chrome="tactile"] [data-slot="switch-control"][data-state="checked"]:active:not([data-disabled]) [data-slot="switch-thumb"] {
   translate: 13px 0;
 }
-[data-direction="kinetic"][dir="rtl"] [data-slot="switch-control"][data-state="checked"]:active:not([data-disabled]) [data-slot="switch-thumb"],
-[data-direction="kinetic"] [dir="rtl"] [data-slot="switch-control"][data-state="checked"]:active:not([data-disabled]) [data-slot="switch-thumb"] {
+[data-chrome="tactile"][dir="rtl"] [data-slot="switch-control"][data-state="checked"]:active:not([data-disabled]) [data-slot="switch-thumb"],
+[data-chrome="tactile"] [dir="rtl"] [data-slot="switch-control"][data-state="checked"]:active:not([data-disabled]) [data-slot="switch-thumb"] {
   translate: -13px 0;
 }
-[data-direction="kinetic"] [data-slot="switch-thumb"][data-moving] {
+[data-chrome="tactile"] [data-slot="switch-thumb"][data-moving] {
   transition: translate 180ms cubic-bezier(0.32, 0.72, 0, 1), width 140ms ease, background-color 200ms ease;
 }
 
-/* Choice chips, pill-segmented ToggleGroup, Badges & round Checkboxes under kinetic (graphite selection, card+border idle). */
-[data-direction="kinetic"] [data-slot="chip-strip-item"] {
+/* Tactile choice chips, pill-segmented ToggleGroup, Badges, round Checkboxes & muted-pill Sidebar (`data-chrome="tactile"`). */
+[data-chrome="tactile"] [data-slot="chip-strip-item"] {
   min-height: 2.25rem;
   padding-inline: 0.875rem;
   font-size: 0.84375rem;
   font-weight: 600;
 }
-[data-direction="kinetic"] [data-slot="chip-strip-item"][aria-pressed="false"] {
+[data-chrome="tactile"] [data-slot="chip-strip-item"][aria-pressed="false"] {
   border: 1px solid var(--color-input);
   background-color: var(--color-raised);
   color: var(--color-ink);
 }
-/* In kinetic dark mode, graphite selection holds even when a nested [data-scheme="dark"] container sits inside a kinetic document. */
-[data-direction="kinetic"] [data-slot="chip-strip-item"][aria-pressed="true"],
-[data-direction="kinetic"] [data-scheme="dark"] [data-slot="chip-strip-item"][aria-pressed="true"] {
+/* Graphite selection holds even when a nested [data-scheme="dark"] container sits inside a tactile-chrome document. */
+[data-chrome="tactile"] [data-slot="chip-strip-item"][aria-pressed="true"],
+[data-chrome="tactile"] [data-scheme="dark"] [data-slot="chip-strip-item"][aria-pressed="true"] {
   border: 1px solid var(--color-ink);
   background-color: var(--color-ink);
   color: var(--color-paper);
   box-shadow: none;
 }
-[data-direction="kinetic"] [data-slot="toggle-group"] {
+[data-chrome="tactile"] [data-slot="toggle-group"] {
   border-radius: 9999px;
   padding: 3px;
   border: 1px solid var(--color-input);
   background-color: var(--color-raised);
   box-shadow: none;
 }
-[data-direction="kinetic"] [data-slot="toggle-group-item"] {
+[data-chrome="tactile"] [data-slot="toggle-group-item"] {
   border-radius: 9999px;
   min-height: 1.75rem;
   height: auto;
@@ -1862,24 +1874,24 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   font-weight: 600;
   color: var(--color-ink-mute);
 }
-[data-direction="kinetic"] [data-slot="toggle-group-item"][data-state="on"] {
+[data-chrome="tactile"] [data-slot="toggle-group-item"][data-state="on"] {
   background-color: var(--color-ink);
   color: var(--color-paper);
   box-shadow: none;
 }
-[data-direction="kinetic"] [data-slot="toggle-group-item"] [data-slot="highlight"] {
+[data-chrome="tactile"] [data-slot="toggle-group-item"] [data-slot="highlight"] {
   border-radius: 9999px;
   background-color: var(--color-ink);
   box-shadow: none;
 }
-[data-direction="kinetic"] [data-slot="toggle-group-item"][data-state="on"]:has([data-slot="highlight"]) {
+[data-chrome="tactile"] [data-slot="toggle-group-item"][data-state="on"]:has([data-slot="highlight"]) {
   background-color: transparent;
   color: var(--color-paper);
 }
-[data-direction="kinetic"] [data-slot="badge"] {
+[data-chrome="tactile"] [data-slot="badge"] {
   font-weight: 600;
 }
-[data-direction="kinetic"] [data-slot="checkbox-control"] {
+[data-chrome="tactile"] [data-slot="checkbox-control"] {
   width: 20px;
   height: 20px;
   border-radius: 9999px;
@@ -1887,150 +1899,149 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   border-color: var(--color-ink-mute);
   background-color: transparent;
 }
-[data-direction="kinetic"] [data-slot="checkbox-control"]:is([data-state="checked"], [data-state="indeterminate"]) {
+[data-chrome="tactile"] [data-slot="checkbox-control"]:is([data-state="checked"], [data-state="indeterminate"]) {
   border-color: var(--color-ink);
   background-color: var(--color-ink);
   color: var(--color-paper);
 }
-[data-direction="kinetic"] button[data-slot="setting-row"] {
+[data-chrome="tactile"] button[data-slot="setting-row"] {
   border-radius: 0;
 }
-/* Kinetic desktop sidebar (Phazly shell.css): neutral active pill in --kinetic-muted, no accent side bar. */
-[data-direction="kinetic"] [data-slot="sidebar"] {
+[data-chrome="tactile"] [data-slot="sidebar"] {
   background-color: var(--color-paper);
 }
-[data-direction="kinetic"] :is([data-slot="nav-item"], [data-slot="nav-item"] [data-slot="highlight"])::before {
+[data-chrome="tactile"] :is([data-slot="nav-item"], [data-slot="nav-item"] [data-slot="highlight"])::before {
   display: none;
 }
-[data-direction="kinetic"] [data-slot="nav-item"] {
+[data-chrome="tactile"] [data-slot="nav-item"] {
   border-radius: 12px;
 }
-[data-direction="kinetic"] [data-slot="nav-item"][aria-current="page"] {
-  background-color: var(--kinetic-muted);
+[data-chrome="tactile"] [data-slot="nav-item"][aria-current="page"] {
+  background-color: var(--surface-muted);
   color: var(--color-ink);
   font-weight: 600;
 }
-[data-direction="kinetic"] [data-slot="nav-item"][aria-current="page"]:has([data-slot="highlight"]) {
+[data-chrome="tactile"] [data-slot="nav-item"][aria-current="page"]:has([data-slot="highlight"]) {
   background-color: transparent;
 }
-[data-direction="kinetic"] [data-slot="nav-item"] [data-slot="highlight"] {
+[data-chrome="tactile"] [data-slot="nav-item"] [data-slot="highlight"] {
   border-radius: 12px;
-  background-color: var(--kinetic-muted);
+  background-color: var(--surface-muted);
 }
 
-/* Clean (Professional): Apple / TickTick / modern corporate workspace — frameless full-height columns, pure white
-   canvas, borderless soft-filled search/quick-add fields, borderless soft neutral selection pills (no Fluent side bar),
-   crisp 18px/600 pane headings, quiet tabular sidebar counts, 4px rounded-square checkboxes, whisper hairlines. */
-[data-direction="clean"] :is([data-slot="heading"], [data-slot="card-title"], [data-slot="page-head-title"]) {
+/* Editorial typography (`data-type-scale="editorial"`), airy panel room (`data-room="airy"`) and quiet workspace
+   chrome (`data-chrome="quiet"`): borderless soft-filled panel inputs, soft neutral selection pills with no side bar,
+   crisp tight headings, quiet sidebar counts, rounded-square checkboxes and whisper table headers. */
+[data-type-scale="editorial"] :is([data-slot="heading"], [data-slot="card-title"], [data-slot="page-head-title"]) {
   letter-spacing: -0.02em;
   font-weight: 600;
 }
-[data-direction="clean"] [data-slot="panel-header"] {
+[data-room="airy"] [data-slot="panel-header"] {
   padding: 1rem 1.25rem 0.5rem;
 }
-[data-direction="clean"] [data-slot="panel-title"] {
+[data-type-scale="editorial"] [data-slot="panel-title"] {
   font-size: 1.125rem;
   line-height: 1.5rem;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
-[data-direction="clean"] [data-slot="panel-tools"] {
+[data-room="airy"] [data-slot="panel-tools"] {
   padding-inline: 1.25rem;
   padding-bottom: 0.75rem;
 }
-[data-direction="clean"] [data-slot="panel-tools"] :is([data-slot="input"], [data-slot="search-field-input"]) {
+[data-chrome="quiet"] [data-slot="panel-tools"] :is([data-slot="input"], [data-slot="search-field-input"]) {
   background-color: color-mix(in srgb, var(--color-ink) 4.5%, transparent);
   border-color: transparent;
   box-shadow: none;
   border-radius: 4px;
 }
-[data-direction="clean"] [data-slot="panel-tools"] :is([data-slot="input"], [data-slot="search-field-input"]):focus {
+[data-chrome="quiet"] [data-slot="panel-tools"] :is([data-slot="input"], [data-slot="search-field-input"]):focus {
   background-color: var(--color-raised);
   border-color: var(--color-accent-mark);
 }
-[data-direction="clean"] :is([data-slot="nav-item"], [data-slot="item-row"], [data-slot="nav-item"] [data-slot="highlight"])::before {
+[data-chrome="quiet"] :is([data-slot="nav-item"], [data-slot="item-row"], [data-slot="nav-item"] [data-slot="highlight"])::before {
   display: none;
 }
-[data-direction="clean"] [data-slot="nav-item"] {
+[data-chrome="quiet"] [data-slot="nav-item"] {
   border-radius: 4px;
 }
-[data-direction="clean"] [data-slot="nav-item"]:not([aria-current="page"]):hover {
+[data-chrome="quiet"] [data-slot="nav-item"]:not([aria-current="page"]):hover {
   background-color: color-mix(in srgb, var(--color-ink) 4%, transparent);
   color: var(--color-ink);
 }
-[data-direction="clean"] [data-slot="nav-item"][aria-current="page"] {
+[data-chrome="quiet"] [data-slot="nav-item"][aria-current="page"] {
   background-color: color-mix(in srgb, var(--color-ink) 6.5%, transparent);
   color: var(--color-ink);
   font-weight: 500;
   box-shadow: none;
 }
-[data-direction="clean"] [data-slot="nav-item"][aria-current="page"]:has([data-slot="highlight"]) {
+[data-chrome="quiet"] [data-slot="nav-item"][aria-current="page"]:has([data-slot="highlight"]) {
   background-color: transparent;
   box-shadow: none;
 }
-[data-direction="clean"] [data-slot="nav-item"] [data-slot="highlight"] {
+[data-chrome="quiet"] [data-slot="nav-item"] [data-slot="highlight"] {
   border-radius: 4px;
   background-color: color-mix(in srgb, var(--color-ink) 6.5%, transparent);
   box-shadow: none;
 }
-[data-direction="clean"] [data-slot="item-row"] {
+[data-chrome="quiet"] [data-slot="item-row"] {
   border-radius: 4px;
 }
-[data-direction="clean"] [data-slot="item-row"]:not([aria-current="true"], [data-current]):hover {
+[data-chrome="quiet"] [data-slot="item-row"]:not([aria-current="true"], [data-current]):hover {
   background-color: color-mix(in srgb, var(--color-ink) 3%, transparent);
 }
-[data-direction="clean"] [data-slot="item-row"]:is([aria-current="true"], [data-current]) {
+[data-chrome="quiet"] [data-slot="item-row"]:is([aria-current="true"], [data-current]) {
   background-color: color-mix(in srgb, var(--color-ink) 5.5%, transparent);
   color: var(--color-ink);
 }
-[data-direction="clean"] [data-slot="sidebar"] [data-slot="count"] {
+[data-chrome="quiet"] [data-slot="sidebar"] [data-slot="count"] {
   background-color: transparent;
   color: var(--color-ink-mute);
   font-weight: 400;
 }
-[data-direction="clean"] [data-slot="checkbox-control"] {
+[data-chrome="quiet"] [data-slot="checkbox-control"] {
   border-radius: 3px;
   border-color: var(--color-input);
 }
-[data-direction="clean"] [data-slot="button"][data-variant="outline"] {
+[data-chrome="quiet"] [data-slot="button"][data-variant="outline"] {
   background-color: var(--color-raised);
   border-color: var(--color-line);
 }
-[data-direction="clean"] [data-slot="badge"][data-variant="secondary"] {
+[data-chrome="quiet"] [data-slot="badge"][data-variant="secondary"] {
   background-color: color-mix(in srgb, var(--color-ink) 4.5%, transparent);
   border: 0;
   color: var(--color-ink-soft);
   font-weight: 500;
 }
-[data-direction="clean"] [data-slot="toggle-group"] {
+[data-chrome="quiet"] [data-slot="toggle-group"] {
   background-color: color-mix(in srgb, var(--color-ink) 4.5%, transparent);
   border-radius: 4px;
   padding: 2px;
   box-shadow: none;
 }
-[data-direction="clean"] [data-slot="toggle-group-item"] {
+[data-chrome="quiet"] [data-slot="toggle-group-item"] {
   border-radius: 3px;
   font-size: 0.8125rem;
   font-weight: 500;
 }
-[data-direction="clean"] [data-slot="toggle-group-item"][data-state="on"] {
+[data-chrome="quiet"] [data-slot="toggle-group-item"][data-state="on"] {
   background-color: var(--color-raised);
   color: var(--color-ink);
   box-shadow: 0 1px 2px color-mix(in srgb, var(--color-drop) 8%, transparent);
 }
-[data-direction="clean"] [data-slot="toggle-group-item"] [data-slot="highlight"] {
+[data-chrome="quiet"] [data-slot="toggle-group-item"] [data-slot="highlight"] {
   border-radius: 3px;
   background-color: var(--color-raised);
   box-shadow: 0 1px 2px color-mix(in srgb, var(--color-drop) 8%, transparent);
 }
-[data-direction="clean"] [data-slot="toggle-group-item"][data-state="on"]:has([data-slot="highlight"]) {
+[data-chrome="quiet"] [data-slot="toggle-group-item"][data-state="on"]:has([data-slot="highlight"]) {
   background-color: transparent;
   box-shadow: none;
 }
-[data-direction="clean"] [data-slot="table-header"] {
+[data-chrome="quiet"] [data-slot="table-header"] {
   background-color: var(--color-sidebar);
 }
-[data-direction="clean"] [data-slot="table-head"] {
+[data-type-scale="editorial"] [data-slot="table-head"] {
   font-size: 0.75rem;
   font-weight: 500;
   color: var(--color-ink-mute);
@@ -3950,9 +3961,9 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   padding-inline: 1.5rem;
 }
 
-/* In dark mode active pills, badges and chips keep the calmer primary fill instead of inverting to light selected-ink (except under kinetic, where graphite selection holds in both schemes). */
+/* In dark mode active pills, badges and chips keep the calmer primary fill instead of inverting to light selected-ink (except under tactile chrome, where graphite selection holds in both schemes). */
 [data-scheme="dark"] [data-slot="sheet-pile-count"],
-[data-scheme="dark"]:not([data-direction="kinetic"]) [data-slot="chip-strip-item"][aria-pressed="true"],
+[data-scheme="dark"]:not([data-chrome="tactile"]) [data-slot="chip-strip-item"][aria-pressed="true"],
 [data-scheme="dark"] [data-slot="pill-bar-item"][aria-current="page"]:not(:active, :has([data-slot="highlight"])),
 [data-scheme="dark"] [data-slot="pill-bar-item"][aria-current="page"]:not(:active) [data-slot="highlight"] {
   background-color: var(--color-primary);
@@ -3964,7 +3975,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-scheme]) [data-slot="sheet-pile-count"],
-  :root:not([data-scheme]):not([data-direction="kinetic"]) [data-slot="chip-strip-item"][aria-pressed="true"],
+  :root:not([data-scheme]):not([data-chrome="tactile"]) [data-slot="chip-strip-item"][aria-pressed="true"],
   :root:not([data-scheme]) [data-slot="pill-bar-item"][aria-current="page"]:not(:active, :has([data-slot="highlight"])),
   :root:not([data-scheme]) [data-slot="pill-bar-item"][aria-current="page"]:not(:active) [data-slot="highlight"] {
     background-color: var(--color-primary);

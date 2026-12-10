@@ -584,9 +584,9 @@ export type BarChartProps<Row extends Record<string, unknown>> = CartesianBasePr
   stacked?: boolean | undefined
   /** Horizontal bars (`layout="vertical"` in Recharts). Default false. */
   horizontal?: boolean | undefined
-  /** Draw background grid lines along the value axis. Defaults to `false` under `kinetic`, `true` otherwise. */
+  /** Draw background grid lines along the value axis. Defaults to `false` under `charts: 'minimal'`, `true` otherwise. */
   showGrid?: boolean | undefined
-  /** Show numeric tick labels along the value axis. Defaults to `false` under `kinetic`, `true` otherwise. */
+  /** Show numeric tick labels along the value axis. Defaults to `false` under `charts: 'minimal'`, `true` otherwise. */
   showValueAxis?: boolean | undefined
 }
 
@@ -613,10 +613,10 @@ export function BarChart<Row extends Record<string, unknown>>({
 }: BarChartProps<Row>) {
   const figureRef = React.useRef<HTMLElement>(null)
   const patternPrefix = React.useId().replace(/:/g, '')
-  const { scheme, harmony, tone: activeTone, direction, accent, harmonyPalette } = useChartLook(figureRef)
-  const kinetic = direction === 'kinetic'
-  const gridOn = showGrid ?? !kinetic
-  const valueAxisOn = showValueAxis ?? !kinetic
+  const { scheme, harmony, tone: activeTone, charts, accent, harmonyPalette } = useChartLook(figureRef)
+  const minimal = charts === 'minimal'
+  const gridOn = showGrid ?? !minimal
+  const valueAxisOn = showValueAxis ?? !minimal
   const colors = chartSeriesColors(series, scheme, tone ?? activeTone, accent, harmony, harmonyPalette)
   const styles = series.map((s, index) => chartSeriesStyle(s, index, series.length, harmony))
   const tickFormatter = useNumericTick(formatAxis, formatValue)
@@ -630,7 +630,7 @@ export function BarChart<Row extends Record<string, unknown>>({
       <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 640, height }}>
         <RechartsBarChart title={ariaLabel} aria-label={ariaLabel} data={rows} layout={horizontal ? 'vertical' : 'horizontal'} margin={margin} stackOffset={stacked ? 'sign' : undefined}>
           <ChartPatternDefs prefix={patternPrefix} entries={styles.map((st, index) => ({ color: colors[index]!, pattern: st.pattern }))} />
-          {kinetic ? (
+          {minimal ? (
             <defs>
               <linearGradient id={`${patternPrefix}-data-grad`} x1="0" y1="0" x2={horizontal ? '1' : '0'} y2={horizontal ? '0' : '1'}>
                 <stop offset="0%" stopColor="var(--data-gradient-end, var(--color-accent-mark))" />
@@ -663,12 +663,12 @@ export function BarChart<Row extends Record<string, unknown>>({
               fill={
                 styles[i]?.pattern && styles[i]!.pattern !== 'solid'
                   ? `url(#${patternPrefix}-pat-${i})`
-                  : kinetic && i === 0 && !s.hue
+                  : minimal && i === 0 && !s.hue
                     ? `url(#${patternPrefix}-data-grad)`
                     : colors[i]!
               }
-              radius={stacked || kinetic ? 0 : 4}
-              maxBarSize={kinetic ? 48 : 32}
+              radius={stacked || minimal ? 0 : 4}
+              maxBarSize={minimal ? 48 : 32}
               isAnimationActive={false}
             />
           ))}
@@ -720,8 +720,8 @@ export function ComboChart<Row extends Record<string, unknown>>({
 }: ComboChartProps<Row>) {
   const figureRef = React.useRef<HTMLElement>(null)
   const patternPrefix = React.useId().replace(/:/g, '')
-  const { scheme, harmony, tone: activeTone, direction, accent, harmonyPalette } = useChartLook(figureRef)
-  const kinetic = direction === 'kinetic'
+  const { scheme, harmony, tone: activeTone, charts, accent, harmonyPalette } = useChartLook(figureRef)
+  const minimal = charts === 'minimal'
   const numberFormat = useChartNumberFormat()
   const colors = chartSeriesColors(series, scheme, tone ?? activeTone, accent, harmony, harmonyPalette)
   const styles = series.map((s, index) => chartSeriesStyle(s, index, series.length, harmony))
@@ -756,7 +756,7 @@ export function ComboChart<Row extends Record<string, unknown>>({
           {layers.map(({ s, index, color, seriesStyle, kind, axisId }) => {
             if (kind === 'bar') {
               const barFill = seriesStyle.pattern !== 'solid' ? `url(#${patternPrefix}-pat-${index})` : color
-              return <Bar key={s.key} {...axisId} dataKey={s.key} name={s.label} stackId={stacked ? `stack-${s.axis === 'end' && twoAxes ? 'end' : 'start'}` : undefined} fill={barFill} radius={stacked || kinetic ? 0 : 4} maxBarSize={32} isAnimationActive={false} />
+              return <Bar key={s.key} {...axisId} dataKey={s.key} name={s.label} stackId={stacked ? `stack-${s.axis === 'end' && twoAxes ? 'end' : 'start'}` : undefined} fill={barFill} radius={stacked || minimal ? 0 : 4} maxBarSize={32} isAnimationActive={false} />
             }
             const style = {
               type: 'monotone', dataKey: s.key, name: s.label, stroke: color, strokeWidth: 2,
