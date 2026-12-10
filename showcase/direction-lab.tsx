@@ -1105,7 +1105,7 @@ function DeskFrame({
       <div ref={ref} style={{ width, height, ['--app-height' as string]: `${height}px` }} className={`relative overflow-hidden border border-line bg-paper text-ink shadow-lg ${DESK_STYLE[style].corner}`}>
         <IconProvider pack={ICON_PACK_FOR[DESK_STYLE[style].direction]}>
           <PortalContainerProvider container={layer}>
-            <DeskDemo scheme={scheme} onToggleScheme={onToggleScheme} place={place} onPlaceChange={onPlaceChange} direction={DESK_STYLE[style].direction} frame={DESK_STYLE[style].frame} />
+            <DeskDemo scheme={scheme} onToggleScheme={onToggleScheme} place={place} onPlaceChange={onPlaceChange} direction={DESK_STYLE[style].direction} frame={DESK_STYLE[style].frame} phone={width < 600} />
           </PortalContainerProvider>
           <div ref={setLayer} className="pointer-events-none absolute inset-0 z-40 transform-gpu *:pointer-events-auto" />
         </IconProvider>

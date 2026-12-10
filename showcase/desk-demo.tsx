@@ -3,8 +3,8 @@
 // grid the person rearranges, a graph of the strategy as it runs, a wiki page of the playbook and a rich text journal.
 import * as React from 'react'
 import { DEFAULT_WORDS, WordsProvider, type DirectionId, type FrameDef, type ThemeScheme } from '../src/index'
-import { Badge, Cluster, Column, DropdownMenuCheckboxItem, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, Icon, Spacer, Text, type BadgeTone, type IconName } from '../src/primitives'
-import { ArticleHeader, DescriptionList, Infobox, ItemList, ItemRow, OnThisPage, Prose, Sparkline, Toasts, type ToastItem } from '../src/components'
+import { Badge, Button, Cluster, Column, Sheet, SheetBody, SheetContent, SheetDescription, SheetHeader, SheetTitle, ToggleGroup, ToggleGroupItem, DropdownMenuCheckboxItem, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, Icon, Spacer, Text, type BadgeTone, type IconName } from '../src/primitives'
+import { ArticleHeader, ChipStrip, DescriptionList, Infobox, ItemGroup, ItemList, ItemRow, Metric, OnThisPage, Prose, Sparkline, Toasts, type ToastItem } from '../src/components'
 import { DirectionShell, ReadingLayout, StatusBar, StatusCell, ToolbarButton, ToolbarSeparator, type DirectionPlace, type MenubarMenu } from '../src/layout'
 import { CommandPalette, CommandsProvider, KeyHints, formatKeys, useCommand, useCommandPalette } from '../src/assemblies'
 import { Dock, type DockTabParams, type DockviewApi, type IDockviewPanelProps } from '../src/dock'
@@ -664,12 +664,231 @@ function Workstation({ scheme, onToggleScheme, place, onPlaceChange, direction, 
   )
 }
 
-export function DeskDemo({ scheme, onToggleScheme, place, onPlaceChange, direction = 'desk', frame }: { scheme: ThemeScheme; onToggleScheme: () => void; place?: DeskPlaceId; onPlaceChange?: (place: DeskPlaceId) => void; direction?: DirectionId; frame?: Partial<FrameDef> }) {
+// The same desk on a phone is another app, not the workstation made narrow: four places a thumb reaches (markets as a
+// list, one symbol's page, the portfolio, the rest), one action in the middle of the bar that opens the order as a
+// sheet, and a single figure at the head of each screen.
+type PhonePlace = 'markets' | 'symbol' | 'portfolio' | 'more'
+type MorePage = 'signals' | 'board' | 'strategy' | 'playbook' | 'journal'
+
+const CLASSES = [
+  { id: 'all', label: 'All', has: (_: Quote) => true },
+  { id: 'fx', label: 'FX', has: (q: Quote) => /^(EUR|GBP|USD|AUD)[A-Z]{3}$/.test(q.symbol) && !q.symbol.startsWith('USO') },
+  { id: 'index', label: 'Indices', has: (q: Quote) => /\d/.test(q.symbol) },
+  { id: 'crypto', label: 'Crypto', has: (q: Quote) => q.symbol.startsWith('BTC') || q.symbol.startsWith('ETH') },
+  { id: 'commodity', label: 'Commodities', has: (q: Quote) => q.symbol === 'XAUUSD' || q.symbol === 'USOIL' },
+] as const
+
+const PHONE_PLACES: readonly DirectionPlace[] = [
+  { id: 'markets', label: 'Markets', icon: 'trend' },
+  { id: 'symbol', label: 'Chart', icon: 'candlestick' },
+  { id: 'portfolio', label: 'Portfolio', icon: 'wallet' },
+  { id: 'more', label: 'More', icon: 'more' },
+]
+
+const MORE: readonly { id: MorePage; label: string; about: string; icon: IconName }[] = [
+  { id: 'signals', label: 'Signals', about: '5 today, 1 needs you', icon: 'notifications' },
+  { id: 'board', label: 'Board', about: 'Equity, exposure, risk limits', icon: 'stats' },
+  { id: 'strategy', label: 'Strategy', about: 'Running: 1 step waits, 1 failed', icon: 'graph' },
+  { id: 'playbook', label: 'Playbook', about: 'Momentum 15m', icon: 'library' },
+  { id: 'journal', label: 'Journal', about: 'Tuesday, London session', icon: 'notebook' },
+]
+
+function PhoneBoard() {
+  return (
+    <Column gap="md" pad="md">
+      <Metric variant="plain" size="lg" label="Equity" value="254,118.40" delta={{ value: '+2.4% this week', direction: 'up' }} />
+      <ItemGroup title="Equity vs benchmark" variant="raised">
+        <LineChart aria-label="Equity against the benchmark this week" data={EQUITY} xKey="day" height={180} yDomain="auto" series={[{ key: 'equity', label: 'Equity (K)' }, { key: 'benchmark', label: 'Benchmark (K)', dashed: true }]} />
+      </ItemGroup>
+      <ItemGroup title="Exposure" variant="raised">
+        <PieChart aria-label="Exposure by asset class" data={EXPOSURE} donut centerValue="1.8×" centerLabel="Leverage" height={200} formatValue={(v) => `${v}%`} />
+      </ItemGroup>
+      <ItemGroup title="Risk limits" variant="raised">
+        <ItemList aria-label="Risk limits" divided flush>
+          <ItemRow title="Daily loss" meta={{ value: '0.6%', total: '2.0%' }} />
+          <ItemRow title="Margin used" meta={{ value: '38%' }} />
+          <ItemRow title="Open risk" meta={{ value: '1.42%' }} />
+        </ItemList>
+      </ItemGroup>
+    </Column>
+  )
+}
+
+function Phone({ direction, frame }: { direction: DirectionId; frame?: Partial<FrameDef> | undefined }) {
+  const [place, setPlace] = React.useState<PhonePlace>('markets')
+  const [symbol, setSymbol] = React.useState('EURUSD')
+  const [group, setGroup] = React.useState<(typeof CLASSES)[number]['id']>('all')
+  const [range, setRange] = React.useState('1D')
+  const [more, setMore] = React.useState<MorePage | null>(null)
+  const [ticket, setTicket] = React.useState(false)
+  const [side, setSide] = React.useState('buy')
+  const [notices, setNotices] = React.useState<ToastItem[]>([])
+  const quote = QUOTES.find((q) => q.symbol === symbol) ?? QUOTES[0]!
+  const shown = QUOTES.filter(CLASSES.find((c) => c.id === group)!.has)
+  const dayPnl = POSITIONS.reduce((sum, p) => sum + p.pnl, 0)
+  const page = more ? MORE.find((m) => m.id === more)! : null
+
+  return (
+    <DirectionShell
+      direction={direction}
+      frame={frame}
+      brand="Desk"
+      places={PHONE_PLACES}
+      place={place}
+      onPlaceChange={(id) => {
+        setMore(null)
+        setPlace(id as PhonePlace)
+      }}
+      swipePlaces={false}
+      bottomAction={{ label: 'New order', icon: <Icon name="plus" />, onClick: () => setTicket(true), expanded: ticket }}
+      pageHead={
+        place === 'markets'
+          ? {
+              title: 'Markets',
+              description: 'London open · CPI in 28 min',
+              children: <ChipStrip aria-label="Asset class" items={CLASSES.map((c) => ({ value: c.id, label: c.label, pressed: c.id === group }))} onToggle={(v) => setGroup(v as typeof group)} />,
+            }
+          : place === 'symbol'
+            ? { title: quote.symbol, description: quote.name }
+            : place === 'portfolio'
+              ? { title: 'Portfolio', description: 'Prime 01 · connected' }
+              : page
+                ? { title: page.label, start: <Button variant="ghost" size="icon-sm" aria-label="Back to More" onClick={() => setMore(null)}><Icon name="back" /></Button> }
+                : { title: 'More' }
+      }
+      overlays={
+        <>
+          <Sheet open={ticket} onOpenChange={(open) => setTicket(open)}>
+            <SheetContent side="bottom">
+              <SheetHeader>
+                <SheetTitle>New order</SheetTitle>
+                <SheetDescription>
+                  {quote.symbol} at {px(quote.last)}
+                </SheetDescription>
+              </SheetHeader>
+              <SheetBody>
+                <Column gap="md">
+                  <ToggleGroup aria-label="Side" value={side} onValueChange={(v) => setSide(v)} fill>
+                    <ToggleGroupItem value="buy">Buy {px(quote.ask)}</ToggleGroupItem>
+                    <ToggleGroupItem value="sell">Sell {px(quote.bid)}</ToggleGroupItem>
+                  </ToggleGroup>
+                  <DescriptionList
+                    values="end"
+                    items={[
+                      { name: 'Size', value: '2.00 lots' },
+                      { name: 'Stop', value: '1.0790', code: true },
+                      { name: 'Target', value: '1.0890', code: true },
+                      { name: 'Risk', value: '0.48% of equity' },
+                    ]}
+                  />
+                  <Button
+                    size="lg"
+                    onClick={() => {
+                      setTicket(false)
+                      setNotices([{ id: `${Date.now()}`, text: `${side === 'buy' ? 'Bought' : 'Sold'} 2.00 ${quote.symbol}`, undo: { label: 'Undo', onClick: () => setNotices([]) } }])
+                    }}
+                  >
+                    {side === 'buy' ? 'Buy' : 'Sell'} 2.00 {quote.symbol}
+                  </Button>
+                </Column>
+              </SheetBody>
+            </SheetContent>
+          </Sheet>
+          <Toasts items={notices} onDismiss={(id) => setNotices((list) => list.filter((n) => n.id !== id))} />
+        </>
+      }
+    >
+      {place === 'markets' ? (
+        <ItemList aria-label="Markets" divided flush>
+          {shown.map((q) => (
+            <ItemRow
+              key={q.symbol}
+              title={<Text mono>{q.symbol}</Text>}
+              description={q.name}
+              end={<Sparkline values={q.trend} label={`${q.symbol} today`} tone={q.change < 0 ? 'danger' : 'success'} height={24} width={56} />}
+              meta={{ value: px(q.last), total: <Text numeric tone={tone(q.change)}>{pct(q.change)}</Text> }}
+              onClick={() => {
+                setSymbol(q.symbol)
+                setPlace('symbol')
+              }}
+            />
+          ))}
+        </ItemList>
+      ) : place === 'symbol' ? (
+        <Column gap="md" pad="md">
+          <Metric variant="plain" size="lg" label={`Last · spread ${(quote.ask - quote.bid).toFixed(quote.last < 10 ? 4 : 2)}`} value={px(quote.last)} delta={{ value: `${pct(quote.change)} today`, direction: quote.change < 0 ? 'down' : 'up' }} />
+          <ToggleGroup aria-label="Range" value={range} onValueChange={setRange} fill>
+            {['1H', '1D', '1W', '1M', '1Y'].map((r) => (
+              <ToggleGroupItem key={r} value={r}>
+                {r}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+          <LineChart aria-label={`${quote.symbol} price`} data={PRICE} xKey="t" height={240} area yDomain={[1.079, 1.085]} xTickCount={4} series={[{ key: 'price', label: 'Price' }]} formatAxis={(v) => v.toFixed(3)} formatValue={(v) => v.toFixed(4)} referenceLines={[{ value: 1.0811, label: 'Entry' }]} showLegend={false} />
+          <ItemGroup title="Your position" variant="raised">
+            <ItemList aria-label="Your position" divided flush>
+              <ItemRow title="Long 2.00" description="Entry 1.0811 · stop 1.0790" meta={{ value: <Text numeric tone="success">+620.00</Text> }} />
+            </ItemList>
+          </ItemGroup>
+          <ItemGroup title="Signals" variant="raised">
+            <ItemList aria-label="Signals on this symbol" divided flush>
+              <ItemRow title="Breakout above 1.0840" description="Momentum 15m · confidence 0.81" leading={<Icon name="trendUp" />} meta="14:31" />
+            </ItemList>
+          </ItemGroup>
+        </Column>
+      ) : place === 'portfolio' ? (
+        <Column gap="md" pad="md">
+          <Metric variant="plain" size="lg" label="Today" value={money(dayPnl)} delta={{ value: 'Equity 254,118.40 · margin 38%', direction: dayPnl < 0 ? 'down' : 'up' }} />
+          <ItemGroup title="Positions" count={POSITIONS.length} variant="raised">
+            <ItemList aria-label="Positions" divided flush>
+              {POSITIONS.map((p) => (
+                <ItemRow key={p.id} title={<Text mono>{p.symbol}</Text>} description={`${p.side} ${p.size} · entry ${px(p.entry)}`} meta={{ value: <Text numeric tone={tone(p.pnl)}>{money(p.pnl)}</Text> }} onClick={() => { setSymbol(p.symbol); setPlace('symbol') }} />
+              ))}
+            </ItemList>
+          </ItemGroup>
+          <ItemGroup title="Working orders" count={ORDERS.filter((o) => o.state === 'Working').length} variant="raised">
+            <ItemList aria-label="Working orders" divided flush>
+              {ORDERS.filter((o) => o.state === 'Working').map((o) => (
+                <ItemRow key={o.id} title={<Text mono>{o.symbol}</Text>} description={`${o.side} ${o.type.toLowerCase()} ${o.size}`} meta={{ value: o.price }} />
+              ))}
+            </ItemList>
+          </ItemGroup>
+        </Column>
+      ) : more === 'signals' ? (
+        <ItemList aria-label="Signals" divided flush>
+          {SIGNALS.map((sig) => (
+            <ItemRow key={sig.id} title={sig.title} description={sig.about} leading={<Icon name={sig.icon} />} meta={sig.when} />
+          ))}
+        </ItemList>
+      ) : more === 'board' ? (
+        <PhoneBoard />
+      ) : more === 'strategy' ? (
+        <ItemList aria-label="Steps of the strategy" divided flush>
+          {FLOW_NODES.map((n) => (
+            <ItemRow key={n.id} title={n.label} description={n.detail} leading={n.icon ? <Icon name={n.icon} /> : undefined} end={n.state ? <Badge tone={n.state === 'failed' ? 'danger' : n.state === 'waiting' ? 'warning' : n.state === 'running' ? 'spot' : 'success'}>{n.state}</Badge> : undefined} />
+          ))}
+        </ItemList>
+      ) : more === 'playbook' ? (
+        <Playbook />
+      ) : more === 'journal' ? (
+        <Journal />
+      ) : (
+        <ItemList aria-label="More" divided flush>
+          {MORE.map((m) => (
+            <ItemRow key={m.id} title={m.label} description={m.about} leading={<Icon name={m.icon} />} end={<Icon name="chevron" />} onClick={() => setMore(m.id)} />
+          ))}
+        </ItemList>
+      )}
+    </DirectionShell>
+  )
+}
+
+export function DeskDemo({ scheme, onToggleScheme, place, onPlaceChange, direction = 'desk', frame, phone = false }: { scheme: ThemeScheme; onToggleScheme: () => void; place?: DeskPlaceId; onPlaceChange?: (place: DeskPlaceId) => void; direction?: DirectionId; frame?: Partial<FrameDef>; phone?: boolean }) {
   const [own, setOwn] = React.useState<DeskPlaceId>('terminal')
   return (
     <WordsProvider words={DEFAULT_WORDS} locale="en-US">
       <CommandsProvider>
-        <Workstation scheme={scheme} onToggleScheme={onToggleScheme} place={place ?? own} onPlaceChange={onPlaceChange ?? setOwn} direction={direction} frame={frame} />
+        {phone ? <Phone direction={direction} frame={frame} /> : <Workstation scheme={scheme} onToggleScheme={onToggleScheme} place={place ?? own} onPlaceChange={onPlaceChange ?? setOwn} direction={direction} frame={frame} />}
       </CommandsProvider>
     </WordsProvider>
   )
