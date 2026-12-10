@@ -5,7 +5,7 @@ import * as React from 'react'
 import { DEFAULT_WORDS, WordsProvider, type ThemeScheme } from '../src/index'
 import { Badge, Cluster, Column, DropdownMenuCheckboxItem, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, Icon, Spacer, Text, type BadgeTone, type IconName } from '../src/primitives'
 import { ArticleHeader, DescriptionList, Infobox, ItemList, ItemRow, OnThisPage, Prose, Sparkline, Toasts, type ToastItem } from '../src/components'
-import { AppShell, Menubar, ReadingLayout, StatusBar, StatusCell, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarSeparator, type MenubarMenu } from '../src/layout'
+import { DirectionShell, ReadingLayout, StatusBar, StatusCell, ToolbarButton, ToolbarSeparator, type DirectionPlace, type MenubarMenu } from '../src/layout'
 import { CommandPalette, CommandsProvider, KeyHints, formatKeys, useCommand, useCommandPalette } from '../src/assemblies'
 import { Dock, type DockTabParams, type DockviewApi, type IDockviewPanelProps } from '../src/dock'
 import { DataTable, type DataColumn } from '../src/table'
@@ -454,7 +454,7 @@ function Journal() {
   )
 }
 
-const PLACES: readonly { id: DeskPlaceId; label: string; icon: IconName; keys: string }[] = [
+const PLACES: readonly (DirectionPlace & { id: DeskPlaceId; icon: IconName; keys: string })[] = [
   { id: 'terminal', label: 'Terminal', icon: 'candlestick', keys: 'F1' },
   { id: 'board', label: 'Board', icon: 'stats', keys: 'F2' },
   { id: 'strategy', label: 'Strategy', icon: 'graph', keys: 'F3' },
@@ -478,7 +478,6 @@ function Workstation({ scheme, onToggleScheme, place, onPlaceChange }: { scheme:
   useCommand({ id: 'desk.sell', label: 'Sell', keys: 'F9', run: () => say('Sell ticket opened: EURUSD 2.00') })
   useCommand({ id: 'desk.reconnect', label: 'Reconnect', keys: 'F12', run: () => say('Gateway reconnected in 12 ms') })
   const dayPnl = POSITIONS.reduce((sum, p) => sum + p.pnl, 0)
-  const current = PLACES.find((p) => p.id === place) ?? PLACES[0]!
 
   const menus: MenubarMenu[] = [
     {
@@ -577,26 +576,21 @@ function Workstation({ scheme, onToggleScheme, place, onPlaceChange }: { scheme:
   ]
 
   return (
-    <AppShell
-      contentLabel={current.label}
-      titleBar={
-        <TitleBar size="compact">
-          <ToolbarBrand name="Desk" mark={<Icon name="candlestick" />} />
-          <Menubar aria-label="Application menu" variant="flush" windowKeys menus={menus} />
-          <Spacer />
-          <ToolbarButton label="Commands" icon={<Icon name="search" />} shortcut={formatKeys('Ctrl+K')} variant="quiet" onClick={() => palette.setOpen(true)}>
-            Commands
-          </ToolbarButton>
-        </TitleBar>
+    <DirectionShell
+      direction="desk"
+      brand={{ name: 'Desk', mark: <Icon name="candlestick" /> }}
+      places={PLACES}
+      place={place}
+      onPlaceChange={(id) => onPlaceChange(id as DeskPlaceId)}
+      menus={menus}
+      menusLabel="Application menu"
+      tools={
+        <ToolbarButton label="Commands" icon={<Icon name="search" />} shortcut={formatKeys('Ctrl+K')} variant="quiet" onClick={() => palette.setOpen(true)}>
+          Commands
+        </ToolbarButton>
       }
-      tabs={
-        <Toolbar aria-label="Main toolbar" size="sm">
-          {PLACES.map((p) => (
-            <ToolbarButton key={p.id} label={p.label} layout="stacked" keepWord icon={<Icon name={p.icon} />} pressed={p.id === place} onClick={() => onPlaceChange(p.id)}>
-              {p.label}
-            </ToolbarButton>
-          ))}
-          <ToolbarSeparator />
+      keys={
+        <>
           <ToolbarButton label="Buy" layout="stacked" keepWord icon={<Icon name="trendUp" />} onClick={() => say('Buy ticket opened: EURUSD 2.00')}>
             Buy
           </ToolbarButton>
@@ -616,7 +610,7 @@ function Workstation({ scheme, onToggleScheme, place, onPlaceChange }: { scheme:
           <ToolbarButton label={scheme === 'dark' ? 'Light' : 'Dark'} layout="stacked" keepWord icon={<Icon name={scheme === 'dark' ? 'sun' : 'moon'} />} onClick={onToggleScheme}>
             {scheme === 'dark' ? 'Light' : 'Dark'}
           </ToolbarButton>
-        </Toolbar>
+        </>
       }
       status={
         <StatusBar>
@@ -629,6 +623,12 @@ function Workstation({ scheme, onToggleScheme, place, onPlaceChange }: { scheme:
             </StatusCell>
           ))}
         </StatusBar>
+      }
+      overlays={
+        <>
+          <CommandPalette />
+          <Toasts items={notices} onDismiss={(id) => setNotices((list) => list.filter((n) => n.id !== id))} />
+        </>
       }
       footer={
         <StatusBar>
@@ -661,9 +661,7 @@ function Workstation({ scheme, onToggleScheme, place, onPlaceChange }: { scheme:
       ) : (
         <Journal />
       )}
-      <CommandPalette />
-      <Toasts items={notices} onDismiss={(id) => setNotices((list) => list.filter((n) => n.id !== id))} />
-    </AppShell>
+    </DirectionShell>
   )
 }
 

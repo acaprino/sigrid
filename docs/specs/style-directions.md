@@ -265,7 +265,7 @@ Un terminale di trading o una plancia operativa densa. È ricavata da Jupiter (`
 | Icone | `LUCIDE_ICONS` | `lucide-react` |
 | Suoni | `desk` | — |
 | Movimento | `ease-out`, passo 0,7 | — |
-| Telaio | `workstation`: fili, barra in alto, barra laterale, riga di stato, misura piena | `Sidebar`, pannelli `Dock`, `StatusBar` |
+| Telaio | `workstation`: fili, barra bassa con i menu a filo (`top: 'menu'`), i luoghi come riga di tasti con icona e parola (`nav: 'keys'`), nessuna barra laterale, riga di stato sotto i tasti, piede dell'app, misura piena | `AppHeader` con `AppMenuBar`, `AppToolbar`, pannelli `Dock`, `StatusBar` |
 
 Da fare per `desk`:
 

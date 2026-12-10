@@ -33,10 +33,16 @@ export type FrameId = (typeof FRAME_IDS)[number]
 
 /** Outer `AppShell` form: hairlines on paper (`'line'`) or a work sheet on the window ground (`'sheet'`). */
 export type FrameShell = 'line' | 'sheet'
-/** Top bar form: standard `TitleBar` (`'bar'`), single top row on a sheet frame (`'unified'`), or frameless full-height columns (`'none'`). */
-export type FrameTop = 'bar' | 'unified' | 'none'
-/** Where primary destinations sit on wide frames (`sidebar !== 'drawer'`). */
-export type FrameNav = 'sidebar' | 'rail' | 'tabs' | 'drawer'
+/**
+ * Top bar form: standard `TitleBar` (`'bar'`), single top row on a sheet frame (`'unified'`), frameless full-height
+ * columns (`'none'`), or the low bar of a classic desktop program with the app's menus flush in it (`'menu'`).
+ */
+export type FrameTop = 'bar' | 'unified' | 'none' | 'menu'
+/**
+ * Where primary destinations sit on wide frames (`sidebar !== 'drawer'`). `'keys'`: a row of labelled keys under the
+ * title bar (an icon over its word), with no sidebar, so the whole width is the work area's.
+ */
+export type FrameNav = 'sidebar' | 'rail' | 'tabs' | 'drawer' | 'keys'
 /** Content surface: base page (`'paper'`) or sunken ground under a card feed (`'quiet'`). */
 export type FrameGround = 'paper' | 'quiet'
 /** Horizontal content measure, matching `Column`'s widths (`'page'`, `'prose'`) or full width (`'full'`). */

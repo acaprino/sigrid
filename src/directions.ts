@@ -119,7 +119,7 @@ export const DIRECTIONS: readonly DirectionDef[] = [
     iconPack: 'lucide',
     soundPack: 'desk',
     motion: { ease: 'ease-out', pace: 0.7 },
-    frame: { id: 'workstation', shell: 'line', top: 'bar', nav: 'sidebar', statusBar: true, ground: 'paper', measure: 'full' },
+    frame: { id: 'workstation', shell: 'line', top: 'menu', nav: 'keys', statusBar: true, ground: 'paper', measure: 'full' },
   },
   {
     id: 'kinetic',

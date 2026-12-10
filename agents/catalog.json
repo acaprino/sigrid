@@ -13584,6 +13584,21 @@
          "doc": "Toolbar actions placed at the end of the title bar (or `topActions` in `top=\"unified\"`) on wide frames."
         },
         {
+         "name": "menus",
+         "type": "readonly MenubarMenu[]",
+         "doc": "The app's menus (File, View, …), drawn flush in the title bar where the frame's `top` is `'menu'` (a classic desktop program: F10 or Alt takes the focus to them). Another frame does not draw them: every entry is also a command."
+        },
+        {
+         "name": "menusLabel",
+         "type": "string",
+         "doc": "Accessible name of the menu bar. Absent: the brand's name."
+        },
+        {
+         "name": "keys",
+         "type": "React.ReactNode",
+         "doc": "More labelled keys after the places where the frame's `nav` is `'keys'`: `ToolbarButton layout=\"stacked\" keepWord` and `ToolbarSeparator`, for the few actions of the whole app (never a second solid action, R3)."
+        },
+        {
          "name": "status",
          "type": "React.ReactNode",
          "doc": "Status strip rendered in `AppShell`'s `status` region (under the title bar) when `frame.statusBar` is true on wide frames."
@@ -13756,6 +13771,21 @@
          "name": "tools",
          "type": "React.ReactNode",
          "doc": "Toolbar actions placed at the end of the title bar (or `topActions` in `top=\"unified\"`) on wide frames."
+        },
+        {
+         "name": "menus",
+         "type": "readonly MenubarMenu[]",
+         "doc": "The app's menus (File, View, …), drawn flush in the title bar where the frame's `top` is `'menu'` (a classic desktop program: F10 or Alt takes the focus to them). Another frame does not draw them: every entry is also a command."
+        },
+        {
+         "name": "menusLabel",
+         "type": "string",
+         "doc": "Accessible name of the menu bar. Absent: the brand's name."
+        },
+        {
+         "name": "keys",
+         "type": "React.ReactNode",
+         "doc": "More labelled keys after the places where the frame's `nav` is `'keys'`: `ToolbarButton layout=\"stacked\" keepWord` and `ToolbarSeparator`, for the few actions of the whole app (never a second solid action, R3)."
         },
         {
          "name": "status",
@@ -15342,7 +15372,7 @@
         },
         {
          "name": "hasPopup",
-         "type": "boolean | \"dialog\" | \"menu\" | \"tree\" | \"true\" | \"false\" | \"grid\" | \"listbox\"",
+         "type": "boolean | \"menu\" | \"dialog\" | \"tree\" | \"true\" | \"false\" | \"grid\" | \"listbox\"",
          "doc": "Type of popup opened by the button, when it opens one."
         },
         {

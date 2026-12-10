@@ -32,8 +32,9 @@ import { PageHead, type PageHeadProps } from "./page-head"
 import { Rail } from "./rail"
 import { Sidebar, SidebarGroup } from "./sidebar"
 import { SidebarRow } from "./sidebar-row"
+import { Menubar, type MenubarMenu } from "./menubar"
 import { TitleBar, type TitleBarDragProps } from "./title-bar"
-import { Toolbar, ToolbarBrand, ToolbarSeparator, ToolbarSpacer, ToolbarTab, ToolbarTabs } from "./toolbar"
+import { Toolbar, ToolbarBrand, ToolbarButton, ToolbarSeparator, ToolbarSpacer, ToolbarTab, ToolbarTabs } from "./toolbar"
 
 /** App identity passed to `AmbientShell`: a plain name or `{ name, mark, page }` for `ToolbarBrand`. */
 export type AmbientBrand =
@@ -83,6 +84,18 @@ type AmbientShellBaseProps = {
   navLabel?: string | undefined
   /** Toolbar actions placed at the end of the title bar (or `topActions` in `top="unified"`) on wide frames. */
   tools?: React.ReactNode | undefined
+  /**
+   * The app's menus (File, View, …), drawn flush in the title bar where the frame's `top` is `'menu'` (a classic desktop
+   * program: F10 or Alt takes the focus to them). Another frame does not draw them: every entry is also a command.
+   */
+  menus?: readonly MenubarMenu[] | undefined
+  /** Accessible name of the menu bar. Absent: the brand's name. */
+  menusLabel?: string | undefined
+  /**
+   * More labelled keys after the places where the frame's `nav` is `'keys'`: `ToolbarButton layout="stacked" keepWord`
+   * and `ToolbarSeparator`, for the few actions of the whole app (never a second solid action, R3).
+   */
+  keys?: React.ReactNode | undefined
   /** Status strip rendered in `AppShell`'s `status` region (under the title bar) when `frame.statusBar` is true on wide frames. */
   status?: React.ReactNode | undefined
   /** Optional footer strip forwarded to `AppShell`'s `footer` on wide frames (e.g. `KeyHints`). */
@@ -205,6 +218,9 @@ function DirectionShell({
   onPlaceReselect,
   navLabel,
   tools,
+  menus,
+  menusLabel,
+  keys,
   status,
   footer,
   inspector,
@@ -325,7 +341,37 @@ function DirectionShell({
       />
     ) : null
 
-  const wideTitleBar = useUnifiedTop || useFramelessTop ? undefined : (
+  const useMenuTop = !narrow && resolved.top === "menu"
+  const keysRow =
+    !narrow && effectiveNav === "keys" ? (
+      <Toolbar aria-label={navAriaLabel} size="sm">
+        {places.map((item) => (
+          <ToolbarButton
+            key={item.id}
+            label={item.label}
+            layout="stacked"
+            keepWord
+            icon={renderPlaceIcon(item.icon)}
+            pressed={place === item.id}
+            disabled={item.disabled}
+            onClick={() => (place === item.id ? onPlaceReselect?.(item.id) : onPlaceChange(item.id))}
+          >
+            {item.label}
+          </ToolbarButton>
+        ))}
+        {keys ? <ToolbarSeparator /> : null}
+        {keys}
+      </Toolbar>
+    ) : null
+
+  const wideTitleBar = useUnifiedTop || useFramelessTop ? undefined : useMenuTop ? (
+    <TitleBar size="compact" dragProps={dragProps} windowControls={windowControls}>
+      <ToolbarBrand name={brandName} mark={brandMark} page={menus?.length ? undefined : brandPage} />
+      {menus?.length ? <Menubar aria-label={menusLabel ?? brandName} variant="flush" windowKeys menus={menus} /> : null}
+      <ToolbarSpacer />
+      {tools}
+    </TitleBar>
+  ) : (
     <TitleBar dragProps={dragProps} windowControls={windowControls}>
       <Toolbar aria-label={brandName}>
         {wideDrawerTrigger}
@@ -498,7 +544,7 @@ function DirectionShell({
       dragProps={useUnifiedTop ? dragProps : undefined}
       windowControls={useUnifiedTop ? windowControls : undefined}
       topActions={useUnifiedTop && tools ? <Toolbar aria-label={brandName}>{tools}</Toolbar> : undefined}
-      tabs={narrow ? undefined : tabs}
+      tabs={narrow ? undefined : keysRow ? <>{keysRow}{tabs}</> : tabs}
       status={!narrow && resolved.statusBar ? status : undefined}
       footer={narrow ? undefined : footer}
       bottomBar={narrowBottomBar}
