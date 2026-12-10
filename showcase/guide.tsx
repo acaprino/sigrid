@@ -951,7 +951,7 @@ export function PracticesView({
           className="w-full flex-nowrap overflow-x-auto border-b border-line pb-2 [scrollbar-width:none]"
         >
           <TabsTrigger value="recipes" className="shrink-0 whitespace-nowrap">Shell recipes</TabsTrigger>
-          <TabsTrigger value="parts" className="shrink-0 whitespace-nowrap">Parts (16)</TabsTrigger>
+          <TabsTrigger value="parts" className="shrink-0 whitespace-nowrap">Parts (17)</TabsTrigger>
           <TabsTrigger value="mobile" className="shrink-0 whitespace-nowrap">Mobile &amp; nav</TabsTrigger>
           <TabsTrigger value="rules" className="shrink-0 whitespace-nowrap">Layout rules</TabsTrigger>
         </TabsList>
@@ -997,7 +997,7 @@ export function PracticesView({
         </TabsContent>
 
         <TabsContent value="parts" className="space-y-4">
-          {tab === 'parts' && parts ? <Section id="practices-parts" icon="layout" title="Shell and navigation parts" note="All 16 layout and navigation components exported from `@acaprino/sigrid/layout`. Click any card for live demos and code.">{parts}</Section> : null}
+          {tab === 'parts' && parts ? <Section id="practices-parts" icon="layout" title="Shell and navigation parts" note="All 17 layout and navigation components exported from `@acaprino/sigrid/layout`. Click any card for live demos and code.">{parts}</Section> : null}
         </TabsContent>
 
         <TabsContent value="mobile" className="space-y-4">

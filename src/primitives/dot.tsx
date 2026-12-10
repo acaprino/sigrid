@@ -6,13 +6,14 @@
 import type * as React from "react"
 
 import { colorHue } from "../colors"
+import { hueColor, isHueName } from "../hues"
 import { cn } from "../lib/utils"
 
 const TONE = { neutral: "bg-ink-mute", accent: "bg-accent-mark", success: "bg-success", warning: "bg-warning", danger: "bg-destructive", spot: "bg-spot-mark" } as const
 const HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/
 
 export type DotProps = {
-  /** A colour the person chose, one of the palette's (`COLORS`): drawn in the theme's shade of it. */
+  /** A colour the person chose, one of the palette's (`COLORS`) or hue names (`HUE_NAMES`): drawn in the theme's shade of it. */
   color?: string | undefined
   /** The state it marks, where there is no `color`: `neutral` (the default), `accent`, `success`, `warning`, `danger`; `spot` is the theme's second colour, for what asks for attention now and is not a status. */
   tone?: keyof typeof TONE | undefined
@@ -20,8 +21,9 @@ export type DotProps = {
 
 /** An 8px dot in a person's colour or in the colour of a state, beside the word that names it. */
 function Dot({ color, tone = "neutral" }: DotProps) {
-  const hue = color ? colorHue(color) : null
-  const custom = hue === null && typeof color === "string" && HEX.test(color) ? color : null
+  const resolved = color && isHueName(color) ? hueColor(color) : color
+  const hue = resolved ? colorHue(resolved) : null
+  const custom = hue === null && typeof resolved === "string" && HEX.test(resolved) ? resolved : null
   return (
     <span
       aria-hidden="true"

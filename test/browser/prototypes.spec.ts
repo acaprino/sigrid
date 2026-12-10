@@ -149,10 +149,33 @@ test.describe('phone prototype', () => {
     await app.getByRole('button', { name: 'Back to Pay' }).tap()
     await expect(app.getByRole('article', { name: 'Next bill' })).toContainText('City Water')
 
-    // Daylist at 390px keeps every PillBar icon visible and all four destination labels untruncated.
+    // Daylist at 390px uses AmbientShell's narrow layout: PageHead + BottomTabs with all four icons visible and labels untruncated.
     await page.goto('/?view=prototypes&device=phone#examples-daylist')
     const daylist = page.getByRole('group', { name: 'Daylist live preview' })
-    const pillBar = daylist.locator('[data-slot="pill-bar"]')
+    await expect(daylist.locator('[data-head="page"]')).toBeVisible()
+    const bottomTabs = daylist.locator('[data-slot="bottom-tabs"]')
+    await expect(bottomTabs).toBeVisible()
+    const tabs = await bottomTabs.evaluate((node) =>
+      [...node.querySelectorAll<HTMLElement>('[data-slot="toolbar-tab"]')].map((button) => {
+        const label = button.querySelector<HTMLElement>('[data-slot="steady-label"]') ?? button
+        const svg = button.querySelector<SVGElement>('svg')!
+        return {
+          text: label.textContent?.trim(),
+          truncated: label.scrollWidth > label.clientWidth + 1,
+          iconVisible: getComputedStyle(svg).display !== 'none' && svg.getBoundingClientRect().width > 0,
+        }
+      }),
+    )
+    expect(tabs).toEqual([
+      { text: 'Today', truncated: false, iconVisible: true },
+      { text: 'Stack', truncated: false, iconVisible: true },
+      { text: 'Upcoming', truncated: false, iconVisible: true },
+      { text: 'Projects', truncated: false, iconVisible: true },
+    ])
+
+    // PillBar at 390px keeps every icon visible and all destination labels untruncated.
+    await page.goto('/?view=layouts#pill-bar')
+    const pillBar = page.locator('[data-slot="pill-bar"]').first()
     await expect(pillBar).toBeVisible()
     const pills = await pillBar.evaluate((node) =>
       [...node.querySelectorAll<HTMLElement>('[data-slot="pill-bar-item"]')].map((button) => {
@@ -165,12 +188,7 @@ test.describe('phone prototype', () => {
         }
       }),
     )
-    expect(pills).toEqual([
-      { text: 'Today', truncated: false, iconVisible: true },
-      { text: 'Stack', truncated: false, iconVisible: true },
-      { text: 'Upcoming', truncated: false, iconVisible: true },
-      { text: 'Projects', truncated: false, iconVisible: true },
-    ])
+    expect(pills.every((p) => !p.truncated && p.iconVisible)).toBe(true)
 
     // Errands («A list read at a glance», «The frame holds still»): every row is one height, and nothing that is
     // not a row moves while the content changes by a filter, a grouping, a search and a tick.

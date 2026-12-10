@@ -1,26 +1,414 @@
 // Live demos for @acaprino/sigrid/layout (AppShell patterns, sidebars, toolbars, document tabs, panes).
 import * as React from 'react'
-import { COLORS, cn, useMedia, useWords, type ThemeScheme } from '../../src/index'
+import {
+  AMBIENTS, COLORS, IconProvider, PortalContainerProvider, ambientById, ambientFrame, ambientTheme, ambientTone,
+  applyAmbient, cn, densityVariables, fontById, isAmbientId, themeVariables, useMedia, useWords,
+  type AmbientId, type ThemeScheme,
+} from '../../src/index'
 import {
   Badge, Button, Card as SampleCard, Checkbox, Cluster, Column, Count, Dot, DropdownMenu,
   DropdownMenuContent, DropdownMenuItem, DropdownMenuShortcut, DropdownMenuTrigger, Heading,
-  Icon, Input, Kbd, Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle,
+  Icon, Input, Kbd, Select, Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle,
   Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem,
-  type SheetWidth,
+  type SelectOption, type SheetWidth,
 } from '../../src/primitives'
 import { DescriptionList, Empty, FormField, ItemList, ItemRow, Note, SearchField, SettingRow } from '../../src/components'
 import {
-  AppShell, AppShellContext, BottomTab, BottomTabs, ContentSplit, DocumentTab, DocumentTabs, DrawerButton,
-  Inspector, NavItem, NavList, Sidebar, SidebarGroup, SidebarRow, SplitPane, TitleBar,
+  AmbientShell, AppShell, AppShellContext, BottomTab, BottomTabs, ContentSplit, DocumentTab, DocumentTabs, DrawerButton,
+  Inspector, NavItem, NavList, Panel, Sidebar, SidebarGroup, SidebarRow, SplitPane, StatusBar, StatusCell, TitleBar,
   Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator,
-  ToolbarSpacer, ToolbarTab, ToolbarTabs, ToolbarTitle, WindowControls,
+  ToolbarSpacer, ToolbarTab, ToolbarTabs, ToolbarTitle, WindowControls, type AmbientPlace,
 } from '../../src/layout'
 import { CommandPalette, useCommandKey } from '../../src/assemblies'
 import { VirtualList } from '../../src/virtual'
+import { AMBIENT_PACKS } from '../hosts'
 import { AccountMenu } from '../nav-components'
 import { Cell, Code, Row, Section, See } from '../parts'
+import { touchDensity } from '../phone'
 import { Forced, useSampleTaskRows } from './shared'
 
+
+type AmbientFrameOption = SelectOption & { ambient: AmbientId }
+
+const AMBIENT_FRAME_OPTIONS: AmbientFrameOption[] = AMBIENTS.map((item) => ({
+  value: item.id,
+  label: item.label,
+  description: `${item.frame.id} · ${item.frame.shell} · ${item.frame.nav}${item.frame.statusBar ? ' · status' : ''}`,
+  ambient: item.id,
+}))
+
+const AMBIENT_SAMPLE_ROWS = [
+  { id: 'offers', title: 'Compare the electricity offers', project: 'Electricity contract', when: 'Today', note: 'Fixed vs market plan before Friday.' },
+  { id: 'kitchen', title: 'Send the kitchen measurements', project: 'Kitchen renovation', when: 'Today', note: 'Include wall units and worktop.' },
+  { id: 'transit', title: 'Renew the transit pass', project: 'Personal', when: 'Fri', note: 'Keep the transit card to hand.' },
+  { id: 'report', title: 'Draft the quarterly report', project: 'Quarterly report', when: 'Mon', note: 'Check the second chart before sending.' },
+] as const
+
+const AMBIENT_SAMPLE_PROJECTS = [
+  // design-check-ignore-next-line color-value: demo project dot colour is user data
+  { id: 'project:kitchen', label: 'Kitchen renovation', color: '#297abc' },
+  // design-check-ignore-next-line color-value: demo project dot colour is user data
+  { id: 'project:report', label: 'Quarterly report', color: '#2f9e6e' },
+] as const
+
+function AmbientFrameSwatch({ vars }: { vars: Record<string, string> }) {
+  const style = {
+    '--sw-1': vars['--color-sidebar-paper'],
+    '--sw-2': vars['--color-primary'],
+    '--sw-3': vars['--color-spot'] ?? vars['--color-selected'],
+  } as React.CSSProperties
+  return (
+    <span aria-hidden="true" style={style} className="inline-flex h-3.5 w-7 shrink-0 overflow-hidden rounded-sm outline-1 -outline-offset-1 outline-(--image-outline)">
+      <span className="flex-1 bg-(--sw-1)" />
+      <span className="flex-1 bg-(--sw-2)" />
+      <span className="flex-1 bg-(--sw-3)" />
+    </span>
+  )
+}
+
+/** Miniature anticipatory frame schematic rendered inside every option of the AmbientShell picker. */
+function AmbientFrameMiniPreview({ ambient, vars }: { ambient: AmbientId; vars: Record<string, string> }) {
+  const def = ambientById(ambient)
+  const frame = def.frame
+  const style: React.CSSProperties = {
+    ...(vars as React.CSSProperties),
+    '--font-sans': fontById(def.font).stack,
+    '--font-heading': fontById(def.heading ? def.heading.font : def.font).stack,
+  } as React.CSSProperties
+  const isSheet = frame.shell === 'sheet'
+  return (
+    <div
+      style={style}
+      className={cn(
+        'flex h-16 w-full flex-col overflow-hidden rounded-md text-ink outline-1 -outline-offset-1 outline-(--image-outline)',
+        isSheet ? (def.sidebar === 'tenue' ? 'bg-sidebar-paper' : 'bg-paper-2') : 'bg-paper',
+      )}
+    >
+      {/* Top bar / unified row */}
+      <div className={cn('flex h-3.5 shrink-0 items-center gap-1 px-1.5', !isSheet && 'border-b border-line')}>
+        {frame.nav === 'drawer' ? <span className="size-1.5 rounded-sm bg-ink/35" /> : null}
+        <span className="size-2 rounded-sm bg-primary" />
+        {frame.nav === 'tabs' ? (
+          <div className="flex items-center gap-1 ps-1">
+            <span className="h-1 w-4 rounded-sm bg-accent-mark" />
+            <span className="h-1 w-3 rounded-sm bg-ink/25" />
+            <span className="h-1 w-3 rounded-sm bg-ink/20" />
+          </div>
+        ) : frame.top === 'unified' ? (
+          <span className="ms-4 h-2.5 w-8 self-end rounded-t-sm border-x border-t border-line bg-paper" />
+        ) : null}
+        <span className="ms-auto h-1.5 w-3 rounded-sm bg-ink/20" />
+      </div>
+      {/* Body */}
+      <div className="flex min-h-0 flex-1">
+        {frame.nav === 'sidebar' ? (
+          <div className={cn('flex w-7 shrink-0 flex-col gap-1 bg-sidebar-paper p-1', !isSheet && 'border-e border-line')}>
+            <span className="h-1.5 w-full rounded-sm bg-sidebar-selected" />
+            <span className="h-1 w-3/4 rounded-sm bg-sidebar-ink/30" />
+            <span className="h-1 w-2/3 rounded-sm bg-sidebar-ink/20" />
+          </div>
+        ) : frame.nav === 'rail' ? (
+          <div className="flex w-3.5 shrink-0 flex-col items-center gap-1 border-e border-line bg-sidebar-paper py-1">
+            <span className="size-1.5 rounded-sm bg-sidebar-selected-accent" />
+            <span className="size-1.5 rounded-sm bg-sidebar-ink/30" />
+            <span className="size-1.5 rounded-sm bg-sidebar-ink/20" />
+          </div>
+        ) : null}
+        <div
+          className={cn(
+            'flex min-w-0 flex-1 flex-col',
+            isSheet && 'border-t border-line bg-paper',
+            isSheet && frame.nav === 'sidebar' && 'border-s rounded-ss-sm',
+            frame.ground === 'quiet' && 'bg-paper-2',
+          )}
+        >
+          {frame.statusBar ? <div className="h-1.5 shrink-0 border-b border-line bg-paper-2/60" /> : null}
+          <div className={cn('flex min-h-0 flex-1 items-stretch gap-1 p-1.5', frame.measure !== 'full' && 'justify-center')}>
+            {frame.id === 'hud' ? (
+              <>
+                <span className="w-1/3 rounded-sm border border-line bg-paper" />
+                <span className="flex-1 rounded-sm border border-line bg-paper" />
+                <span className="w-5 border-s border-line bg-paper-2/50" />
+              </>
+            ) : frame.id === 'workstation' ? (
+              <div className="grid flex-1 grid-cols-2 grid-rows-2 gap-0.5">
+                <span className="rounded-sm border border-line bg-paper" />
+                <span className="rounded-sm border border-line bg-paper" />
+                <span className="rounded-sm border border-line bg-paper" />
+                <span className="rounded-sm border border-line bg-paper" />
+              </div>
+            ) : frame.id === 'feed' ? (
+              <div className="flex w-3/5 flex-col gap-1">
+                <span className="h-3.5 rounded-sm bg-raised shadow-xs" />
+                <span className="h-3.5 rounded-sm bg-raised shadow-xs" />
+              </div>
+            ) : frame.id === 'focus' ? (
+              <div className="flex w-3/5 flex-col justify-center gap-1">
+                <span className="h-1.5 w-3/4 rounded-sm bg-ink/35" />
+                <span className="h-2 w-7 rounded-sm bg-primary" />
+              </div>
+            ) : frame.id === 'reading' ? (
+              <div className="flex w-2/3 flex-col gap-1">
+                <span className="h-1.5 w-2/3 rounded-sm bg-ink/40" />
+                <span className="h-1 w-full rounded-sm bg-ink/20" />
+                <span className="h-1 w-5/6 rounded-sm bg-ink/15" />
+              </div>
+            ) : frame.id === 'scoreboard' ? (
+              <div className="flex w-4/5 items-center gap-1.5">
+                <span className="size-5 shrink-0 rounded-full border-2 border-accent-mark" />
+                <div className="flex flex-1 flex-col gap-1">
+                  <span className="h-1.5 w-full rounded-sm bg-ink/25" />
+                  <span className="h-1 w-2/3 rounded-sm bg-ink/15" />
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="flex flex-1 flex-col gap-1">
+                  <span className="h-2 rounded-sm bg-selected" />
+                  <span className="h-1.5 w-4/5 rounded-sm bg-ink/15" />
+                </div>
+                <span className="w-6 border-s border-line bg-paper" />
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** Interactive AmbientShell showcase: switch all 7 ambients (with miniature frame previews) at 1440px and 390px. */
+export function AmbientShellSample({ animated, scheme }: { animated: boolean; scheme: ThemeScheme }) {
+  const [ambient, setAmbient] = React.useState<AmbientId>(() => {
+    const raw = new URLSearchParams(location.search).get('ambient')
+    return isAmbientId(raw) ? raw : 'neotokyo'
+  })
+  const [viewport, setViewport] = React.useState<'1440' | '390'>(() =>
+    new URLSearchParams(location.search).get('width') === '390' ? '390' : '1440',
+  )
+  const [place, setPlace] = React.useState<string>('today')
+  const [selectedId, setSelectedId] = React.useState<string>(AMBIENT_SAMPLE_ROWS[0].id)
+  const [detailsOpen, setDetailsOpen] = React.useState(() => viewport === '1440')
+  const [layer, setLayer] = React.useState<HTMLDivElement | null>(null)
+  const stageRef = React.useRef<HTMLDivElement>(null)
+
+  const selectViewport = (next: '1440' | '390') => {
+    setViewport(next)
+    setDetailsOpen(next === '1440')
+  }
+
+  const def = ambientById(ambient)
+  const frame = ambientFrame(ambient)
+  const phone = viewport === '390'
+
+  const ambientVars = React.useMemo(
+    () =>
+      Object.fromEntries(
+        AMBIENTS.map((item) => [item.id, themeVariables({ theme: ambientTheme({ ambient: item.id }), scheme, tone: ambientTone(item.id) })]),
+      ) as Record<AmbientId, Record<string, string>>,
+    [scheme],
+  )
+
+  React.useLayoutEffect(() => {
+    const el = stageRef.current
+    if (!el) return
+    applyAmbient(el, ambient, { scheme })
+    if (phone) {
+      const touch = touchDensity(def.density)
+      for (const [k, v] of Object.entries(densityVariables(touch))) el.style.setProperty(k, v)
+      el.setAttribute('data-density', touch.id)
+    }
+  }, [ambient, scheme, phone, def.density])
+
+  const places: readonly AmbientPlace[] = [
+    { id: 'today', label: 'Today', icon: 'now', count: 2, countLabel: 'due today', description: '2 tasks due today' },
+    { id: 'inbox', label: 'Inbox', icon: 'inbox', count: 3, countLabel: 'items', description: '3 items waiting', ground: 'paper' },
+    { id: 'projects', label: 'Projects', icon: 'folder', description: '2 active projects', ground: 'paper' },
+    { id: 'activity', label: 'Activity', icon: 'activity', description: 'Live split log', measure: 'full', ground: 'paper' },
+  ]
+
+  const selected = AMBIENT_SAMPLE_ROWS.find((row) => row.id === selectedId) ?? AMBIENT_SAMPLE_ROWS[0]
+  const activeProject = AMBIENT_SAMPLE_PROJECTS.find((item) => item.id === place)
+  const activeTitle = activeProject?.label ?? places.find((item) => item.id === place)?.label ?? 'Today'
+
+  const openDetails = (id: string) => {
+    setSelectedId(id)
+    setDetailsOpen(true)
+  }
+
+  const body =
+    place === 'activity' ? (
+      <SplitPane
+        startLabel="Recent events"
+        endLabel="Event detail"
+        label="Resize event list"
+        defaultSize={280}
+        start={
+          <Panel title="Events" subtitle={`${AMBIENT_SAMPLE_ROWS.length}`}>
+            <ItemList aria-label="Events">
+              {AMBIENT_SAMPLE_ROWS.map((row) => (
+                <ItemRow key={row.id} title={row.title} description={row.project} meta={row.when} current={row.id === selected.id} onClick={() => setSelectedId(row.id)} />
+              ))}
+            </ItemList>
+          </Panel>
+        }
+      >
+        <Panel title={selected.title} subtitle={selected.project}>
+          <Column gap="md" pad="lg">
+            <Text variant="soft">{selected.note}</Text>
+            <Text mono>place.measure = &quot;full&quot; · place.ground = &quot;paper&quot;</Text>
+          </Column>
+        </Panel>
+      </SplitPane>
+    ) : place === 'today' && frame.ground === 'quiet' ? (
+      <Column gap="md" pad="lg">
+        {phone ? null : <Heading size="page" level={3}>Today</Heading>}
+        {AMBIENT_SAMPLE_ROWS.map((row) => (
+          <SampleCard
+            key={row.id}
+            title={row.title}
+            description={`${row.project} · ${row.note}`}
+            end={<Badge variant="secondary">{row.when}</Badge>}
+            onClick={() => openDetails(row.id)}
+          />
+        ))}
+      </Column>
+    ) : (
+      <Column gap="lg" pad="lg">
+        {phone ? null : <Heading size="page" level={3}>{activeTitle}</Heading>}
+        <ItemList aria-label={activeTitle} flush divided>
+          {AMBIENT_SAMPLE_ROWS.filter((row) => !activeProject || row.project === activeProject.label).map((row) => (
+            <ItemRow
+              key={row.id}
+              title={row.title}
+              description={row.project}
+              meta={row.when}
+              current={row.id === selected.id}
+              onClick={() => openDetails(row.id)}
+            />
+          ))}
+        </ItemList>
+      </Column>
+    )
+
+  return (
+    <Section
+      id="ambient-shell"
+      title="AmbientShell"
+      note="Give AmbientShell your brand, places, tools, status, inspector and content once. Switching ambient changes the structural frame — line or sheet, unified top row, sidebar/rail/tabs/drawer, status strip under the bar, ground and content measure — while keeping every destination identical. Individual places can override measure and ground (see Activity at full width), and narrow frames (390px) always converge to PageHead + BottomTabs (or Drawer for six or more places)."
+    >
+      <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
+        <Column gap="xs">
+          <Text variant="note">Ambient</Text>
+          <div className="w-60 max-w-full min-w-0">
+            <Select<AmbientFrameOption>
+              aria-label="Choose an ambient frame"
+              options={AMBIENT_FRAME_OPTIONS}
+              value={ambient}
+              animated={animated}
+              onValueChange={(value) => isAmbientId(value) && setAmbient(value)}
+              renderMark={(option) => <AmbientFrameSwatch vars={ambientVars[option.ambient]} />}
+              renderPreview={(option) => <AmbientFrameMiniPreview ambient={option.ambient} vars={ambientVars[option.ambient]} />}
+            />
+          </div>
+        </Column>
+        <Column gap="xs">
+          <Text variant="note">Viewport width</Text>
+          <ToggleGroup aria-label="Preview viewport width" value={viewport} onValueChange={(v) => v && selectViewport(v as '1440' | '390')} animated={animated}>
+            <ToggleGroupItem value="1440">1440px</ToggleGroupItem>
+            <ToggleGroupItem value="390">390px</ToggleGroupItem>
+          </ToggleGroup>
+        </Column>
+      </div>
+
+      <Cluster gap="xs" align="center" wrap>
+        <Badge variant="secondary">{frame.id}</Badge>
+        <Badge variant="outline">shell: {frame.shell}</Badge>
+        <Badge variant="outline">top: {frame.top}</Badge>
+        <Badge variant="outline">nav: {frame.nav}</Badge>
+        <Badge variant="outline">status: {frame.statusBar ? 'on' : 'off'}</Badge>
+        <Badge variant="outline">ground: {frame.ground}</Badge>
+        <Badge variant="outline">measure: {frame.measure}</Badge>
+      </Cluster>
+
+      <div className="max-w-full overflow-x-auto p-1 pb-6">
+        <div
+          ref={stageRef}
+          data-sample="ambient-shell"
+          data-ambient-preview={ambient}
+          data-viewport={viewport}
+          data-touch-text={phone ? '' : undefined}
+          style={{ '--app-height': '100%' } as React.CSSProperties}
+          className={cn(
+            'relative overflow-hidden rounded-lg bg-paper text-ink shadow-lg',
+            phone ? 'h-172 w-full max-w-97.5' : 'h-140 w-full min-w-260 max-w-360',
+          )}
+        >
+          <PortalContainerProvider container={layer}>
+            <IconProvider pack={AMBIENT_PACKS[def.iconPack]}>
+              <AmbientShell
+                ambient={ambient}
+                brand="Workspace"
+                places={places}
+                place={place}
+                onPlaceChange={setPlace}
+                sidebarExtraLabel="Workspace projects"
+                sidebarExtra={
+                  <SidebarGroup label="Projects" icon={<Icon name="folder" />} collapsible>
+                    {AMBIENT_SAMPLE_PROJECTS.map((item) => (
+                      <NavItem key={item.id} current={place === item.id} icon={<Dot color={item.color} />} onClick={() => setPlace(item.id)}>
+                        {item.label}
+                      </NavItem>
+                    ))}
+                  </SidebarGroup>
+                }
+                tools={
+                  <>
+                    <ToolbarButton label="Toggle details" icon={<Icon name="info" />} pressed={detailsOpen} onClick={() => setDetailsOpen((open) => !open)} animated={animated}>
+                      Details
+                    </ToolbarButton>
+                    <ToolbarButton label="New item" variant="outline" icon={<Icon name="plus" />} onClick={() => openDetails(AMBIENT_SAMPLE_ROWS[0].id)} animated={animated}>
+                      New
+                    </ToolbarButton>
+                  </>
+                }
+                status={
+                  <StatusBar>
+                    <StatusCell>Synced 2 min ago</StatusCell>
+                    <StatusCell mono>4 tasks · 2 due</StatusCell>
+                    <StatusCell end tone="success">Online</StatusCell>
+                  </StatusBar>
+                }
+                inspector={
+                  <Inspector title="Details" open={detailsOpen} onOpenChange={setDetailsOpen} defaultWidth={260} animated={animated}>
+                    <Column gap="sm">
+                      <Text variant="strong">{selected.title}</Text>
+                      <Text variant="note">{selected.project} · {selected.when}</Text>
+                      <Text variant="soft">{selected.note}</Text>
+                    </Column>
+                  </Inspector>
+                }
+                pageHead={{
+                  level: 2,
+                  title: activeTitle,
+                  end: (
+                    <Button variant="ghost" size="icon-sm" aria-label="Show details" onClick={() => setDetailsOpen(true)}>
+                      <Icon name="info" />
+                    </Button>
+                  ),
+                }}
+                animated={animated}
+              >
+                {body}
+              </AmbientShell>
+            </IconProvider>
+          </PortalContainerProvider>
+          <div ref={setLayer} data-host-layer="" className="pointer-events-none absolute inset-0 z-40 transform-gpu *:pointer-events-auto" />
+        </div>
+      </div>
+    </Section>
+  )
+}
 
 /** The sidebar in a frame, as an app would hold it: wide or a rail on a wide window, a drawer behind «Menu» on a narrow one. */
 export function SidebarSample({ animated }: { animated: boolean }) {

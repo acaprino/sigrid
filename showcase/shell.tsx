@@ -179,6 +179,7 @@ import {
   Wizards,
 } from './demos/assemblies'
 import {
+  AmbientShellSample,
   CompositionPanes,
   DocumentTabsSample,
   Navigation,
@@ -576,6 +577,7 @@ export function ShowcaseShell({
       case 'overflow-list': return <OverflowLists />
       case 'markdown': return <Content />
       case 'hub-grid': return <HubGridSample />
+      case 'ambient-shell': return <AmbientShellSample animated={animated} scheme={scheme} />
       case 'nav-list': return <Navigation />
       case 'document-tabs': return <DocumentTabsSample animated={animated} />
       case 'sidebar': return <SidebarSample animated={animated} />

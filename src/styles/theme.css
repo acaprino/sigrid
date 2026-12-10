@@ -1120,6 +1120,9 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 [data-slot="radio-group-item"][data-variant="radio"][data-state="unchecked"] {
   box-shadow: var(--surface-field);
 }
+[data-slot="input-group"] > [data-slot="input"] {
+  box-shadow: none;
+}
 [data-slot="prompt-input"]:not(:has(textarea:focus-visible)) {
   box-shadow: var(--elevation-xs);
 }

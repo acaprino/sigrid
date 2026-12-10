@@ -2,6 +2,7 @@
 // toolbar, the sidebar and its rows, the inspector, a panel, the split of a list and its detail. It stands on the
 // primitives and the components; the parts a region is laid out with inside (`Column`, `Cluster`, `Text`…) are
 // primitives.
+export { AmbientShell, type AmbientBrand, type AmbientPlace, type AmbientShellProps } from './layout/ambient-shell'
 export { APP_SHELL_STEPS, AppShell, AppShellContext, Inspector, appShellLayout, useAppShell, type AppShellLayout, type AppShellProps, type AppShellSteps, type InspectorProps } from './layout/app-shell'
 export { BottomTab, BottomTabs, type BottomTabProps, type BottomTabsProps } from './layout/bottom-tabs'
 export { ContentSplit, type ContentSplitProps } from './layout/content-split'

@@ -6,7 +6,7 @@
 // assemblies that rest on a library an app may not need have entries of their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`,
 // `/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/chart`). No app concepts anywhere: each app composes its screens on top of this (the example
 // applications are in `agents/examples`).
-export { AMBIENTS, AMBIENT_IDS, ambientById, ambientSounds, ambientTheme, ambientTone, applyAmbient, isAmbientId, type AmbientDef, type AmbientIconPackId, type AmbientId, type AmbientThemePick, type ApplyAmbientOptions } from './ambients'
+export { AMBIENTS, AMBIENT_IDS, FRAME_IDS, ambientById, ambientFrame, ambientSounds, ambientTheme, ambientTone, applyAmbient, isAmbientId, isFrameId, type AmbientDef, type AmbientIconPackId, type AmbientId, type AmbientThemePick, type ApplyAmbientOptions, type FrameDef, type FrameGround, type FrameId, type FrameMeasure, type FrameNav, type FrameShell, type FrameTop } from './ambients'
 export { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, colorTheme, harmonyColors, isColorHarmony, spotFor, spotOf, type ColorHarmony, type ColorThemePick } from './color-theme'
 export { COLORS, COLOR_NAMES, colorHue, markHueAttrs } from './colors'
 export { DEFAULT_DENSITY, DENSITIES, DENSITY_LIMITS, DENSITY_VARIABLES, TOUCH_TARGET, applyDensity, densityById, densityOf, densityVariables, densityWith, isDensityId, type Density, type DensityDef, type DensityId, type DensityOverride } from './density'
