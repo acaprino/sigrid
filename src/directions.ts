@@ -4,8 +4,8 @@
 // a card and a page, the size of a card's title, the pace of motion, the icon and sound packs and the frame. An app
 // chooses one direction and its own colour: `directionTheme` builds the theme, `applyDirection` puts the rest on the
 // page and writes `data-direction`, which `styles/theme.css` reads for the physics. `imago` is the toolkit as it is
-// without a direction (the suite's desktop apps); `clean` is flat and airy on white and near-black; `pazly` is soft
-// and round for a phone; `neotokyo` is a square HUD. The same components, props and contrast floors in all four.
+// without a direction (the suite's desktop apps); `clean` is flat and airy on white and near-black; `phazly` is the
+// calm look of a consumer app on a phone; `neotokyo` is a square HUD. The same components, props and contrast floors in all four.
 import { ambientById, ambientTheme, type AmbientIconPackId, type FrameDef } from './ambients'
 import { colorTheme } from './color-theme'
 import { applyDensity, DEFAULT_DENSITY, densityById, densityWith, type DensityDef } from './density'
@@ -16,7 +16,7 @@ import { fit, fromHex, isAccentColor, presetTone, toHex, type Oklch, type ThemeS
 import { applyFont, applyHeadingFont, applyNumericFont, applyTheme, fontById, MONO_FONT_VARIABLE, type HeadingWeight } from './themes'
 
 /** The four style directions offered by Sigrid. */
-export const DIRECTION_IDS = ['imago', 'clean', 'pazly', 'neotokyo'] as const
+export const DIRECTION_IDS = ['imago', 'clean', 'phazly', 'neotokyo'] as const
 export type DirectionId = (typeof DIRECTION_IDS)[number]
 
 /** The direction of an app that names none: the toolkit as it has always drawn. */
@@ -56,8 +56,9 @@ export interface DirectionDef {
  *   with no direction at all, so `data-direction="imago"` changes nothing.
  * - `clean`: a web app or a SaaS. A white page and a zinc near-black one, flat controls, a 1px hairline around a card in
  *   place of its shadow, 40px controls, 6/8/12px corners, 24px inside a card under an 18px title, quiet secondary text.
- * - `pazly`: a consumer app on a phone. A near-white page with a breath of the brand, 44px controls, pill buttons and
- *   chips, 20px corners on cards under a soft wide drop with no edge, 20px inside a card, an unhurried pace.
+ * - `phazly`: a calm consumer app on a phone, after Phazly's Calm look. A cool near-white page under white cards (a
+ *   charcoal one under lighter cards in dark), 20px corners on a card with a hairline at its top and one soft drop,
+ *   flat 12px buttons, pill chips, a graphite selection that leaves the accent to the one action and to the data.
  * - `neotokyo`: a technical HUD. The `neotokyo` ambient's colours and fonts with square corners, flat controls, a
  *   strong 1px edge in place of every shadow, 32px controls and a quick pace.
  */
@@ -97,21 +98,21 @@ export const DIRECTIONS: readonly DirectionDef[] = [
     frame: { id: 'workspace', shell: 'line', top: 'bar', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full' },
   },
   {
-    id: 'pazly',
-    label: 'Pazly',
-    description: 'Soft, round consumer apps made for a phone',
-    // design-check-ignore-next-line color-value: recommended seed colour for the Pazly direction
-    color: '#7c5cf0',
-    tone: 'vivid',
-    density: densityWith('large', { control: { md: 44, sm: 40, xs: 32 }, pad: { md: 20, sm: 16, xs: 12 }, row: { height: 52, pad: 14 } }),
-    font: 'nunito',
+    id: 'phazly',
+    label: 'Phazly',
+    description: 'Calm consumer apps on a phone: white cards, graphite selection',
+    // design-check-ignore-next-line color-value: recommended seed colour for the Phazly direction
+    color: '#d14500',
+    tone: 'balanced',
+    density: densityWith('large', { control: { md: 44, sm: 36, xs: 28 }, row: { height: 52, pad: 14 } }),
+    font: 'figtree',
     heading: null,
     numeric: null,
     monoFont: null,
     iconPack: 'phosphor',
-    soundPack: 'warm',
-    motion: { ease: 'ease-in-out', pace: 1.15 },
-    frame: { id: 'feed', shell: 'line', top: 'bar', nav: 'tabs', statusBar: false, ground: 'quiet', measure: 'prose' },
+    soundPack: 'kinetic',
+    motion: { ease: 'ease-out', pace: 1 },
+    frame: { id: 'feed', shell: 'line', top: 'bar', nav: 'tabs', statusBar: false, ground: 'paper', measure: 'prose' },
   },
   {
     id: 'neotokyo',
@@ -178,6 +179,22 @@ function cleanSurfaces(from: { readonly light: Surfaces; readonly dark: Surfaces
 }
 
 /**
+ * The ladder of `phazly`: a cool near-white page under white cards with graphite ink, and in dark a charcoal page with
+ * each card a step lighter. With the direction's own colour the accent is stated too, as text and as a fill, in each
+ * scheme; with an app's colour the engine works the accent out, and holds the contrast in either case.
+ */
+function phazlySurfaces(from: { readonly light: Surfaces; readonly dark: Surfaces }, own: boolean): { readonly light: Surfaces; readonly dark: Surfaces } {
+  const { glass: _light, ...light } = from.light
+  const { glass: _dark, ...dark } = from.dark
+  return {
+    // design-check-ignore-next-line color-value: the stated light ladder of the Phazly direction
+    light: { ...light, paper: '#f4f5f7', sidebar: '#e9ecef', raised: '#ffffff', line: '#e1e4e8', ink: '#212529', mute: '#5c636a', input: '#adb1b7', ...(own ? { accent: '#b83a00', fill: '#d14500' } : {}) },
+    // design-check-ignore-next-line color-value: the stated dark ladder of the Phazly direction
+    dark: { ...dark, paper: '#161719', sidebar: '#111214', raised: '#212224', overlay: '#212224', popover: '#2b2d30', line: '#3a3d42', ink: '#f1f3f5', mute: '#b3b8be', input: '#777c83', ...(own ? { accent: '#ffa476', fill: '#ffa476' } : {}) },
+  }
+}
+
+/**
  * Builds the contrast-safe `ThemeDef` of a direction from the app's own colour: the direction's surfaces, corners,
  * borders, material, harmony and dark ladder around that one colour. Give it to `applyKeptScheme` and
  * `useSchemeCommands` as `theme`, with `directionTone(direction)` as `tone`.
@@ -198,12 +215,9 @@ export function directionTheme(pick: DirectionThemePick): ThemeDef {
     const base = colorTheme({ id, label, color, spot: pick.spot, material: 'solid' })
     return { ...base, radii: { sm: 6, md: 8, lg: 12, xl: 12 }, surfaces: cleanSurfaces(base.surfaces!) }
   }
-  if (def.id === 'pazly') {
-    return {
-      id, label, hue, chroma: 0.008, accent, sidebar: 'tenue', palette: 'soft', harmony: pick.spot === null ? 'monochromatic' : 'analogous', ...spot,
-      radii: { sm: 10, md: 14, lg: 20, xl: 24, button: 9999, chip: 9999 },
-      controls: 'divider', keys: 'plain', material: 'solid', light: 'bright', dark: { depth: 'soft', tint: 'theme' },
-    }
+  if (def.id === 'phazly') {
+    const base = colorTheme({ id, label, color, spot: pick.spot, material: 'solid' })
+    return { ...base, selection: 'neutral', controls: 'divider', keys: 'plain', radii: { sm: 8, md: 12, lg: 20, xl: 20, button: 12, chip: 9999 }, surfaces: phazlySurfaces(base.surfaces!, color === def.color) }
   }
   // `imago`: the catalogue's own ladder (a gray page a clear step over the sunken ground, under white sheets; the deep
   // neutral dark), the default corners and the window's material, exactly as a theme with no direction.

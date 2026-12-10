@@ -139,7 +139,7 @@ const directionOf = (style: string | null): DirectionId | null => {
   const id = style?.startsWith('direction:') ? style.slice('direction:'.length) : null
   return isDirectionId(id) ? id : null
 }
-const DIRECTION_ICON: Readonly<Record<DirectionId, IconName>> = { imago: 'layout', clean: 'file', pazly: 'home', neotokyo: 'threads' }
+const DIRECTION_ICON: Readonly<Record<DirectionId, IconName>> = { imago: 'layout', clean: 'file', phazly: 'home', neotokyo: 'threads' }
 
 const DEFAULT_STYLE: StyleOption = { value: 'default', label: 'App default', description: 'The app’s own look', ambient: null, direction: null }
 const DIRECTION_STYLES: StyleOption[] = DIRECTIONS.map((d) => ({ value: directionStyle(d.id), label: d.label, description: d.description, ambient: null, direction: d.id }))
@@ -450,14 +450,13 @@ export function ExamplesView({
       ) as Record<AmbientId, Record<string, string>>,
     [look.scheme],
   )
-  // A direction is drawn around the colour of the app in the preview, as the preview itself is.
-  const seed = PREVIEWS[prototype.id].theme.surfaces?.light.accent
+  // A direction is shown in its own colour: it is a whole look, seen as it was made.
   const directionVars = React.useMemo(
     () =>
       Object.fromEntries(
-        DIRECTIONS.map((d) => [d.id, themeVariables({ theme: directionTheme({ direction: d.id, color: seed }), scheme: look.scheme, tone: directionTone(d.id) })]),
+        DIRECTIONS.map((d) => [d.id, themeVariables({ theme: directionTheme({ direction: d.id }), scheme: look.scheme, tone: directionTone(d.id) })]),
       ) as Record<DirectionId, Record<string, string>>,
-    [look.scheme, seed],
+    [look.scheme],
   )
   const styleVarsFor = (option: StyleOption) => (option.direction ? directionVars[option.direction] : option.ambient ? ambientVars[option.ambient] : prototypeVars[prototype.id])
   const styleTile = (option: StyleOption) => ({

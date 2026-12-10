@@ -347,34 +347,37 @@
     --page-pad: 2rem;
   }
 }
-[data-direction="pazly"], [data-direction="pazly"] :where([data-scheme], [style*="--elevation-xs"]) {
+[data-direction="phazly"], [data-direction="phazly"] :where([data-scheme], [style*="--elevation-xs"]) {
   --flat: 0 0 0 0 transparent;
-  --elevation-light-xs: 0 1px 2px color-mix(in srgb, var(--color-drop) 4%, transparent), 0 6px 16px -6px color-mix(in srgb, var(--color-drop) 9%, transparent);
-  --elevation-light-sm: 0 2px 4px color-mix(in srgb, var(--color-drop) 4%, transparent), 0 10px 22px -8px color-mix(in srgb, var(--color-drop) 12%, transparent);
-  --elevation-light-md: 0 2px 6px color-mix(in srgb, var(--color-drop) 5%, transparent), 0 14px 30px -10px color-mix(in srgb, var(--color-drop) 14%, transparent);
-  --elevation-light-lg: 0 4px 10px color-mix(in srgb, var(--color-drop) 5%, transparent), 0 22px 44px -12px color-mix(in srgb, var(--color-drop) 17%, transparent);
-  --elevation-light-float: 0 6px 14px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 28px 56px -14px color-mix(in srgb, var(--color-drop) 20%, transparent);
-  --rim: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent);
-  --elevation-dark-xs: 0 4px 12px -4px color-mix(in srgb, var(--color-drop) 40%, transparent), var(--rim);
-  --elevation-dark-sm: 0 8px 18px -6px color-mix(in srgb, var(--color-drop) 48%, transparent), var(--rim);
-  --elevation-dark-md: 0 12px 28px -8px color-mix(in srgb, var(--color-drop) 56%, transparent), var(--rim);
-  --elevation-dark-lg: 0 20px 40px -10px color-mix(in srgb, var(--color-drop) 64%, transparent), var(--rim);
-  --elevation-dark-float: 0 26px 52px -12px color-mix(in srgb, var(--color-drop) 70%, transparent), var(--rim);
+  --top-edge: inset 0 1px 0 color-mix(in srgb, var(--color-line) 60%, transparent);
+  --elevation-light-xs: var(--top-edge), 0 1px 2px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 10px 24px -14px color-mix(in srgb, var(--color-drop) 22%, transparent);
+  --elevation-light-sm: var(--elevation-light-xs);
+  --elevation-light-md: 0 0 0 1px color-mix(in srgb, var(--color-drop) 5%, transparent), 0 2px 4px color-mix(in srgb, var(--color-drop) 5%, transparent), 0 12px 28px -6px color-mix(in srgb, var(--color-drop) 12%, transparent);
+  --elevation-light-lg: 0 0 0 1px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 4px 8px -2px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 16px 28px -8px color-mix(in srgb, var(--color-drop) 16%, transparent);
+  --elevation-light-float: var(--elevation-light-lg);
+  --ring: 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent);
+  --elevation-dark-xs: 0 1px 0 color-mix(in srgb, var(--color-drop) 50%, transparent), 0 14px 26px -18px color-mix(in srgb, var(--color-drop) 90%, transparent);
+  --elevation-dark-sm: var(--elevation-dark-xs);
+  --elevation-dark-md: var(--ring), 0 4px 10px color-mix(in srgb, var(--color-drop) 40%, transparent), 0 14px 30px -8px color-mix(in srgb, var(--color-drop) 60%, transparent);
+  --elevation-dark-lg: var(--ring), 0 6px 14px color-mix(in srgb, var(--color-drop) 48%, transparent), 0 20px 40px -10px color-mix(in srgb, var(--color-drop) 70%, transparent);
+  --elevation-dark-float: var(--elevation-dark-lg);
   --surface-button-solid-light: var(--flat);
   --surface-button-solid-dark: var(--flat);
   --surface-button-pressed: var(--flat);
-  --surface-button-outline-light: var(--flat);
-  --surface-button-outline-dark: var(--flat);
+  --surface-button-outline-light: inset 0 0 0 1px var(--color-input);
+  --surface-button-outline-dark: inset 0 0 0 1px var(--color-input);
   --surface-field-light: var(--flat);
   --surface-field-dark: var(--flat);
 }
-[data-direction="pazly"] {
-  --card-pad: 1.25rem;
-  --card-gap: 1rem;
-  --card-title-size: 1.125rem;
-  --card-title-leading: 1.5rem;
-  --card-description-size: 0.875rem;
-  --card-description-leading: 1.25rem;
+[data-direction="phazly"] {
+  --card-pad: 1rem;
+  --card-gap: 0.75rem;
+  --card-title-size: 1.0625rem;
+  --card-title-leading: 1.375rem;
+  --card-description-size: 0.8125rem;
+  --card-description-leading: 1.125rem;
+  --page-pad: 1rem;
+  --page-gap: 0.875rem;
 }
 [data-direction="neotokyo"], [data-direction="neotokyo"] :where([data-scheme], [style*="--elevation-xs"]) {
   --flat: 0 0 0 0 transparent;

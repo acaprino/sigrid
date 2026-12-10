@@ -1402,7 +1402,7 @@
     },
     {
      "file": "src/directions.ts",
-     "about": "Style directions: closed presets one level under the ambients. An ambient pairs the dials a theme already has\n(colour, corners, font, density); a direction also chooses the physics those dials cannot reach: the ladder of the\nsurfaces in light and in dark, how an edge is drawn (a machined bevel, a flat hairline, a soft drop), the room inside\na card and a page, the size of a card's title, the pace of motion, the icon and sound packs and the frame. An app\nchooses one direction and its own colour: `directionTheme` builds the theme, `applyDirection` puts the rest on the\npage and writes `data-direction`, which `styles/theme.css` reads for the physics. `imago` is the toolkit as it is\nwithout a direction (the suite's desktop apps); `clean` is flat and airy on white and near-black; `pazly` is soft\nand round for a phone; `neotokyo` is a square HUD. The same components, props and contrast floors in all four.",
+     "about": "Style directions: closed presets one level under the ambients. An ambient pairs the dials a theme already has\n(colour, corners, font, density); a direction also chooses the physics those dials cannot reach: the ladder of the\nsurfaces in light and in dark, how an edge is drawn (a machined bevel, a flat hairline, a soft drop), the room inside\na card and a page, the size of a card's title, the pace of motion, the icon and sound packs and the frame. An app\nchooses one direction and its own colour: `directionTheme` builds the theme, `applyDirection` puts the rest on the\npage and writes `data-direction`, which `styles/theme.css` reads for the physics. `imago` is the toolkit as it is\nwithout a direction (the suite's desktop apps); `clean` is flat and airy on white and near-black; `phazly` is the\ncalm look of a consumer app on a phone; `neotokyo` is a square HUD. The same components, props and contrast floors in all four.",
      "functions": [
       {
        "name": "applyDirection",
@@ -1466,7 +1466,7 @@
        "fields": [
         {
          "name": "id",
-         "type": "\"neotokyo\" | \"imago\" | \"clean\" | \"pazly\"",
+         "type": "\"neotokyo\" | \"imago\" | \"clean\" | \"phazly\"",
          "required": true
         },
         {
@@ -1551,7 +1551,7 @@
        "fields": [
         {
          "name": "direction",
-         "type": "\"neotokyo\" | \"imago\" | \"clean\" | \"pazly\"",
+         "type": "\"neotokyo\" | \"imago\" | \"clean\" | \"phazly\"",
          "required": true
         },
         {

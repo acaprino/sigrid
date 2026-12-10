@@ -154,8 +154,6 @@ export function Host({ app, device, host, animated, theme, look, address, densit
   const ambientSamples = useLocalAmbientSoundSamples(ambientDef?.id ?? directionDef?.soundPack ?? null)
   const [ambientBridge] = React.useState(() => createInteractionBridge())
   const activeDensity: DensityId | DensityDef = preset ? preset.density : density
-  // The app's own colour, which the direction is built around: the accent its theme states, where it states one.
-  const seed = theme.surfaces?.light.accent
   const measures: DensityDef = phone ? touchDensity(activeDensity) : densityOf(activeDensity)
   // The notices sit above what the app keeps at its foot: the bar of the views, the status strip, the actions (a frame
   // that is the whole screen writes that room to `--bottom-bar-room`; this one is in a box, so the host measures it).
@@ -193,7 +191,7 @@ export function Host({ app, device, host, animated, theme, look, address, densit
     }
     if (look.direction) {
       applyAmbient(el, null)
-      applyDirection(el, look.direction, { scheme: look.scheme, color: seed })
+      applyDirection(el, look.direction, { scheme: look.scheme })
       onPhone(touchDensity(directionById(look.direction).density))
       return
     }
@@ -214,7 +212,7 @@ export function Host({ app, device, host, animated, theme, look, address, densit
       sidebar: look.sidebar ?? null,
       ground: look.ground ?? null,
     })
-  }, [theme, seed, phone, measures, look.ambient, look.direction, look.scheme, look.shape, look.radii, look.tone, look.harmony, look.sidebar, look.ground])
+  }, [theme, phone, measures, look.ambient, look.direction, look.scheme, look.shape, look.radii, look.tone, look.harmony, look.sidebar, look.ground])
   const content = preset ? (
     <InteractionProvider bridge={ambientBridge}>
       <InteractionSound

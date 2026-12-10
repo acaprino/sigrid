@@ -216,7 +216,7 @@ props and the contrast floors are the same in every direction.
 |---|---|---|---|---|---|---|
 | `imago` | The suite's desktop apps | Gray page over a sunken ground, white sheets; deep neutral dark | Machined bevels on controls, layered shadows | 36px, 4/6/10px | 16px inside, 16px title | Instrument Sans, `DREAMDIVER_ICONS`, the toolkit's sounds |
 | `clean` | Web apps and SaaS | White page, zinc near-black in dark | Flat controls; a 1px hairline in the divider's colour around a card | 40px, 6/8/12px | 24px inside, 18px title | Inter, `LUCIDE_ICONS`, `corporate` |
-| `pazly` | Consumer apps on a phone | Near-white with a breath of the brand; soft tinted dark | Flat controls; a wide soft drop with no edge | 44px, pill buttons and chips, 20px cards | 20px inside, 18px title | Nunito, `PHOSPHOR_ICONS`, `warm` |
+| `phazly` | Calm consumer apps on a phone | A cool near-white under white cards; charcoal under lighter cards | Flat controls, a hairline around an outline button; a card has a hairline at its top and one soft drop | 44px, 12px buttons, pill chips, 20px cards, a graphite selection | 16px inside, 17px title | Figtree, `PHOSPHOR_ICONS`, `kinetic` |
 | `neotokyo` | Technical HUDs | The `neotokyo` ambient's | Flat controls; a hard 1px edge in place of every shadow | 32px, square | 12px inside, 16px title | Exo 2 with Chakra Petch titles and JetBrains Mono figures, `NEOTOKYO_ICONS`, `neotokyo` |
 
 An app chooses the direction and its own colour, and nothing else of the look:
@@ -240,7 +240,7 @@ the `ease` and `pace` of `MotionProvider`, and `frame` is the `FrameDef` for `<A
 
 `imago` is the toolkit as it draws with no direction: no rule of the stylesheet names it, and an app that never calls
 `applyDirection` is unchanged. A direction may also be put on a part of the page (a preview), with a scheme:
-`applyDirection(el, 'pazly', { scheme: 'dark', color })`. `applyDirection(el, null)` clears it. `sigrid-look` measures
+`applyDirection(el, 'phazly', { scheme: 'dark', color })`. `applyDirection(el, null)` clears it. `sigrid-look` measures
 corners against the radii of the theme each part stands in, so no direction is held to another's geometry. Preview
 the four live on any app in **App prototypes** (`?view=prototypes&direction=clean`).
 
