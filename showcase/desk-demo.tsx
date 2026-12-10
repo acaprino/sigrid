@@ -2,7 +2,7 @@
 // Five places, each one of the toolkit's dynamic assemblies: a dock of panels (quotes, chart, book, blotter), a bento
 // grid the person rearranges, a graph of the strategy as it runs, a wiki page of the playbook and a rich text journal.
 import * as React from 'react'
-import { DEFAULT_WORDS, WordsProvider, type DirectionId, type FrameDef, type ThemeScheme } from '../src/index'
+import { DEFAULT_WORDS, WordsProvider, directionFrame, type DirectionId, type FrameDef, type ThemeScheme } from '../src/index'
 import { Badge, Button, Cluster, Column, Sheet, SheetBody, SheetContent, SheetDescription, SheetHeader, SheetTitle, ToggleGroup, ToggleGroupItem, DropdownMenuCheckboxItem, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, Icon, Spacer, Text, type BadgeTone, type IconName } from '../src/primitives'
 import { ArticleHeader, ChipStrip, DescriptionList, Infobox, ItemGroup, ItemList, ItemRow, Metric, OnThisPage, Prose, Sparkline, Toasts, type ToastItem } from '../src/components'
 import { DirectionShell, ReadingLayout, StatusBar, StatusCell, ToolbarButton, ToolbarSeparator, type DirectionPlace, type MenubarMenu } from '../src/layout'
@@ -464,7 +464,7 @@ const PLACES: readonly (DirectionPlace & { id: DeskPlaceId; icon: IconName; keys
 
 const TAPE = QUOTES.slice(0, 8)
 
-function Workstation({ scheme, onToggleScheme, place, onPlaceChange, direction, frame, expandedToolbar = false, onExpandedToolbarChange }: { scheme: ThemeScheme; onToggleScheme: () => void; place: DeskPlaceId; onPlaceChange: (place: DeskPlaceId) => void; direction: DirectionId; frame?: Partial<FrameDef> | undefined; expandedToolbar?: boolean; onExpandedToolbarChange?: (expanded: boolean) => void }) {
+function Workstation({ scheme, onToggleScheme, place, onPlaceChange, direction, frame, expandedToolbar = false, onExpandedToolbarChange }: { scheme: ThemeScheme; onToggleScheme: () => void; place: DeskPlaceId; onPlaceChange: (place: DeskPlaceId) => void; direction: DirectionId | null; frame?: Partial<FrameDef> | undefined; expandedToolbar?: boolean; onExpandedToolbarChange?: (expanded: boolean) => void }) {
   const palette = useCommandPalette()
   const [muted, setMuted] = React.useState(false)
   const [notices, setNotices] = React.useState<ToastItem[]>([])
@@ -580,10 +580,17 @@ function Workstation({ scheme, onToggleScheme, place, onPlaceChange, direction, 
     },
   ]
 
+  const effectiveFrame: Partial<FrameDef> | undefined =
+    direction === 'desk' || expandedToolbar
+      ? { ...frame, nav: expandedToolbar ? 'keys' : 'tabs' }
+      : frame
+  const shellTarget = direction
+    ? { direction, frame: effectiveFrame }
+    : { frame: { ...directionFrame('dreamdiver'), ...effectiveFrame } }
+
   return (
     <DirectionShell
-      direction={direction}
-      frame={{ ...frame, nav: expandedToolbar ? 'keys' : 'tabs' }}
+      {...shellTarget}
       brand={{ name: 'Margin', mark: <Icon name="candlestick" /> }}
       places={PLACES}
       place={place}
@@ -738,12 +745,41 @@ function PhoneBoard() {
   )
 }
 
-function Phone({ direction, frame }: { direction: DirectionId; frame?: Partial<FrameDef> | undefined }) {
-  const [place, setPlace] = React.useState<PhonePlace>('markets')
+function Phone({
+  direction,
+  frame,
+  deskPlace,
+  onDeskPlaceChange,
+}: {
+  direction: DirectionId | null
+  frame?: Partial<FrameDef> | undefined
+  deskPlace?: DeskPlaceId | undefined
+  onDeskPlaceChange?: ((place: DeskPlaceId) => void) | undefined
+}) {
+  const [place, setPlace] = React.useState<PhonePlace>(() =>
+    deskPlace && deskPlace !== 'terminal' ? 'more' : 'markets',
+  )
   const [symbol, setSymbol] = React.useState('EURUSD')
   const [group, setGroup] = React.useState<(typeof CLASSES)[number]['id']>('all')
   const [range, setRange] = React.useState('1D')
-  const [more, setMore] = React.useState<MorePage | null>(null)
+  const [more, setMore] = React.useState<MorePage | null>(() =>
+    deskPlace && deskPlace !== 'terminal' ? deskPlace : null,
+  )
+
+  React.useEffect(() => {
+    if (!deskPlace) return
+    if (deskPlace === 'terminal') {
+      setPlace('markets')
+      setMore(null)
+    } else {
+      setPlace('more')
+      setMore(deskPlace)
+    }
+  }, [deskPlace])
+
+  const shellTarget = direction
+    ? { direction, frame }
+    : { frame: { ...directionFrame('dreamdiver'), ...frame } }
   const [ticket, setTicket] = React.useState(false)
   const [side, setSide] = React.useState('buy')
   const [notices, setNotices] = React.useState<ToastItem[]>([])
@@ -754,14 +790,14 @@ function Phone({ direction, frame }: { direction: DirectionId; frame?: Partial<F
 
   return (
     <DirectionShell
-      direction={direction}
-      frame={frame}
+      {...shellTarget}
       brand="Margin"
       places={PHONE_PLACES}
       place={place}
       onPlaceChange={(id) => {
         setMore(null)
         setPlace(id as PhonePlace)
+        if (id === 'markets') onDeskPlaceChange?.('terminal')
       }}
       swipePlaces={false}
       bottomAction={{ label: 'New order', icon: <Icon name="plus" />, onClick: () => setTicket(true), expanded: ticket }}
@@ -899,7 +935,17 @@ function Phone({ direction, frame }: { direction: DirectionId; frame?: Partial<F
       ) : (
         <ItemList aria-label="More" divided>
           {MORE.map((m) => (
-            <ItemRow key={m.id} title={m.label} description={m.about} leading={<Icon name={m.icon} />} end={<Icon name="chevron" />} onClick={() => setMore(m.id)} />
+            <ItemRow
+              key={m.id}
+              title={m.label}
+              description={m.about}
+              leading={<Icon name={m.icon} />}
+              end={<Icon name="chevron" />}
+              onClick={() => {
+                setMore(m.id)
+                if (m.id !== 'signals') onDeskPlaceChange?.(m.id)
+              }}
+            />
           ))}
         </ItemList>
       )}
@@ -912,38 +958,48 @@ export function DeskDemo({
   onToggleScheme,
   place,
   onPlaceChange,
-  direction = 'desk',
+  direction,
   frame,
   phone = false,
   expandedToolbar,
   onExpandedToolbarChange,
+  keysIn,
 }: {
   scheme: ThemeScheme
   onToggleScheme: () => void
   place?: DeskPlaceId
   onPlaceChange?: (place: DeskPlaceId) => void
-  direction?: DirectionId
+  direction?: DirectionId | null
   frame?: Partial<FrameDef>
   phone?: boolean
   expandedToolbar?: boolean
   onExpandedToolbarChange?: (expanded: boolean) => void
+  keysIn?: string
 }) {
+  const resolvedDirection: DirectionId | null = direction === undefined ? 'desk' : direction
   const [own, setOwn] = React.useState<DeskPlaceId>('terminal')
   const [ownExpanded, setOwnExpanded] = React.useState(false)
   const isExpanded = expandedToolbar ?? ownExpanded
   const setExpanded = onExpandedToolbarChange ?? setOwnExpanded
+  const activePlace = place ?? own
+  const setActivePlace = onPlaceChange ?? setOwn
   return (
     <WordsProvider words={DEFAULT_WORDS} locale="en-US">
-      <CommandsProvider>
+      <CommandsProvider keysIn={keysIn}>
         {phone ? (
-          <Phone direction={direction} frame={frame} />
+          <Phone
+            direction={resolvedDirection}
+            frame={frame}
+            deskPlace={activePlace}
+            onDeskPlaceChange={setActivePlace}
+          />
         ) : (
           <Workstation
             scheme={scheme}
             onToggleScheme={onToggleScheme}
-            place={place ?? own}
-            onPlaceChange={onPlaceChange ?? setOwn}
-            direction={direction}
+            place={activePlace}
+            onPlaceChange={setActivePlace}
+            direction={resolvedDirection}
             frame={frame}
             expandedToolbar={isExpanded}
             onExpandedToolbarChange={setExpanded}

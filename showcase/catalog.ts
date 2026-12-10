@@ -1,4 +1,9 @@
-// The showcase's navigation map, introductory tutorial chapters, and complete live demo catalog.
+// The showcase's two-tier navigation map:
+// - Tier 1 · Base (invariant engine): Rules (R1–R14 & ADHD flows), Parts (Primitives, Components, Layouts, Assemblies),
+//   and Engines (Color, Motion, Sound, Typography, Icons) — zero apps shown here.
+// - Tier 2 · Directions (closed artistic skins): one uniform page per direction (Dreamdiver, Neo-Tokyo, Margin,
+//   Kinetic, Ashfall) with Spec Card, Desktop + Phone Frame, Flagship Model App, and Side-by-Side Comparison.
+import type { DirectionId } from '../src/index'
 import type { IconName } from '../src/primitives'
 
 export type Chapter = {
@@ -12,7 +17,7 @@ export const OVERVIEW = {
   id: 'overview',
   label: 'Overview',
   icon: 'home',
-  description: 'Start here: live theme preview, core systems, and direct paths into the catalog.',
+  description: 'Start here: two-tier map of the Base engine and the five closed Style Directions.',
 } as const satisfies Chapter
 
 export const TUTORIAL = {
@@ -112,20 +117,118 @@ export const ADHD_PRACTICE = {
   id: 'adhd-flows',
   label: 'ADHD in practice',
   icon: 'focus',
-  description: 'Five interactive app mockups showing context recovery, capture-first, sensory profiles, concrete time, and shame-free focus.',
+  description: 'Nine interactive before-and-after stages for continuity, capture-first, sensory profile, concrete time, and still frames.',
 } as const satisfies Chapter
 
-export const START_CHAPTERS = [OVERVIEW, TUTORIAL, ADHD_PRACTICE] as const satisfies readonly Chapter[]
+export const PHILOSOPHY = {
+  id: 'philosophy',
+  label: 'Design principles',
+  icon: 'info',
+  description: 'The ADHD-first philosophy behind calm surfaces, one accent, and stable controls.',
+} as const satisfies Chapter
 
-export const SYSTEM_CHAPTERS = [
-  { id: 'foundations', label: 'Foundations', icon: 'colors', description: 'Color harmonies, semantic tokens, typography scale, and motion presets.' },
-  { id: 'icons', label: 'Icons', icon: 'changeIcon', description: 'Browse all 8 official icon packs and search icons in English or Italian.' },
-  { id: 'layouts', label: 'Layouts', icon: 'layout', description: 'AppShell frames, responsive navigation recipes, and phone patterns.' },
+export const GUIDELINES = {
+  id: 'guidelines',
+  label: 'Rules R1–R14',
+  icon: 'tasks',
+  description: 'Rules R1 to R14, screen review checklist, and automated verification tools.',
+} as const satisfies Chapter
+
+export const AGENTS_GUIDE = {
+  id: 'agents',
+  label: 'For agents',
+  icon: 'ai',
+  description: 'Scaffold, inspect, and check Sigrid apps with Claude Code, Codex, Cursor, or any agent.',
+} as const satisfies Chapter
+
+/** Tier 1 · Rules & principles (capped at 5 items in the sidebar). */
+export const BASE_RULES_CHAPTERS = [
+  OVERVIEW,
+  TUTORIAL,
+  GUIDELINES,
+  ADHD_PRACTICE,
+  PHILOSOPHY,
 ] as const satisfies readonly Chapter[]
 
-export const EXPLORE_CHAPTERS = [
-  ...SYSTEM_CHAPTERS,
+/** Tier 1 · Parts by architectural level (never shows whole apps). */
+export const BASE_PARTS_CHAPTERS = [
+  { id: 'primitives', label: 'Primitives', icon: 'package', description: 'Individual controls and surfaces: buttons, fields, overlays, and layout primitives.' },
+  { id: 'components', label: 'Components', icon: 'layers', description: 'Primitives composed for one task: form fields, date pickers, dialogs, and lists.' },
+  { id: 'layouts', label: 'Layouts', icon: 'layout', description: 'AppShell frames, responsive navigation recipes, and phone patterns.' },
+  { id: 'assemblies', label: 'Assemblies', icon: 'structure', description: 'Complete features: chat, agent steering, data tables, kanban, schedules, charts, graphs, and terminal.' },
+] as const satisfies readonly Chapter[]
+
+/** Tier 1 · Interactive engines (Color, Motion, Sound, Typography, Icons — capped at 5 items). */
+export const BASE_ENGINES_CHAPTERS = [
+  { id: 'foundations', label: 'Color', icon: 'colors', description: 'OKLCH seed generator, colour harmonies, semantic tokens, and hue scales.' },
+  { id: 'motion', label: 'Motion', icon: 'animations', description: 'Spring and tween registry, easing curves, pace scaling, and per-movement controls.' },
+  { id: 'sound', label: 'Sound', icon: 'volume', description: 'Seven procedural and recorded 48 kHz WAV interaction sound packs, cue by cue.' },
+  { id: 'typography', label: 'Typography', icon: 'font', description: '7-step UI type scale, 12 bundled faces, tabular numeric fonts, and icon stroke pairing.' },
+  { id: 'icons', label: 'Icons', icon: 'changeIcon', description: 'Browse all 8 official icon packs and search semantic icons in English or Italian.' },
+] as const satisfies readonly Chapter[]
+
+export type DirectionViewId = `direction-${DirectionId}`
+
+export type DirectionChapter = Chapter & {
+  readonly id: DirectionViewId
+  readonly direction: DirectionId
+  readonly appName: string
+  readonly origin: string
+}
+
+/** Tier 2 · Closed style directions (5 uniform pages: Spec Card, Frame, Flagship App, Comparison). */
+export const DIRECTION_CHAPTERS: readonly DirectionChapter[] = [
+  {
+    id: 'direction-dreamdiver',
+    direction: 'dreamdiver',
+    label: 'Dreamdiver',
+    appName: 'Daodan Studio',
+    origin: 'Imago desktop suite (Daodan, Xiox, Muro, Shinatama, Mukade)',
+    icon: 'layers',
+    description: 'Native desktop suite: slate sheet frame, bold tabs, boxed keys, decisions, Kanban, voice studio & vault.',
+  },
+  {
+    id: 'direction-neotokyo',
+    direction: 'neotokyo',
+    label: 'Neo-Tokyo',
+    appName: 'Relay HUD',
+    origin: 'Technical DevOps & multi-agent AI engineering HUD',
+    icon: 'threads',
+    description: 'Industrial AI & DevOps HUD: matte obsidian/ceramic surfaces, 2px machined edges, IBM Plex + JetBrains Mono, agent steering, traces & terminal.',
+  },
+  {
+    id: 'direction-desk',
+    direction: 'desk',
+    label: 'Margin',
+    appName: 'Margin Workstation',
+    origin: 'Jupiter desktop workstation (commit ff6590f)',
+    icon: 'stats',
+    description: 'Trading terminal & dense ops: low menu+tabs bar, 22px monospaced rows, docked blotters, bento board, strategy DAG & wiki.',
+  },
+  {
+    id: 'direction-kinetic',
+    direction: 'kinetic',
+    label: 'Kinetic',
+    appName: 'Phazly',
+    origin: 'Phazly Calm mobile app (commit 61cc37d)',
+    icon: 'trophy',
+    description: 'Calm consumer mobile app: cool ground, 20px white cards, graphite selection, macro ring, 7-day diary, AI coach & streaks.',
+  },
+  {
+    id: 'direction-clean',
+    direction: 'clean',
+    label: 'Ashfall',
+    appName: 'Venti Workspace',
+    origin: 'Qamille & Ethel professional back-office tools',
+    icon: 'mail',
+    description: 'Frameless pure white/charcoal workspace: 3-column mail, filtered case tables, team schedule & guided onboarding.',
+  },
 ] as const
+
+export const directionViewOf = (direction: DirectionId): DirectionViewId => `direction-${direction}`
+
+export const findDirectionChapter = (viewOrId: string): DirectionChapter | undefined =>
+  DIRECTION_CHAPTERS.find((chapter) => chapter.id === viewOrId || chapter.direction === viewOrId)
 
 export type AdhdFlowId =
   | 'adhd-continuity'
@@ -222,46 +325,17 @@ export const ADHD_FLOWS: readonly {
 
 export const findAdhdFlow = (id: string) => ADHD_FLOWS.find((flow) => flow.id === id)
 
-export const BUILDING_BLOCKS = [
-  { id: 'primitives', label: 'Primitives', icon: 'package', description: 'Individual controls and surfaces: buttons, fields, overlays, and layout primitives.' },
-  { id: 'components', label: 'Components', icon: 'layers', description: 'Primitives composed for one task: form fields, date pickers, dialogs, and lists.' },
-  { id: 'assemblies', label: 'Assemblies', icon: 'structure', description: 'Complete features: chat, data tables, kanban, schedules, charts, graphs, and terminal.' },
-  { id: 'prototypes', label: 'App prototypes', icon: 'device', description: '15 full working apps showing desktop and phone composition end to end.' },
-] as const satisfies readonly Chapter[]
+export const VIEWS = [
+  ...BASE_RULES_CHAPTERS,
+  ...BASE_PARTS_CHAPTERS,
+  ...BASE_ENGINES_CHAPTERS,
+  ...DIRECTION_CHAPTERS,
+  AGENTS_GUIDE,
+] as const
 
-export const GUIDE_CHAPTERS = [
-  { id: 'philosophy', label: 'Design principles', icon: 'info', description: 'The ADHD-first philosophy behind calm surfaces, one accent, and stable controls.' },
-  { id: 'guidelines', label: 'Guidelines', icon: 'tasks', description: 'Rules R1 to R14, screen review checklist, and automated verification tools.' },
-  { id: 'agents', label: 'For agents', icon: 'ai', description: 'Scaffold, inspect, and check Sigrid apps with Claude Code, Codex, Cursor, or any agent.' },
-] as const satisfies readonly Chapter[]
-
-export const REFERENCE = [...SYSTEM_CHAPTERS, ...GUIDE_CHAPTERS] as const
-
-export const VIEWS = [OVERVIEW, TUTORIAL, ADHD_PRACTICE, ...SYSTEM_CHAPTERS, ...BUILDING_BLOCKS, ...GUIDE_CHAPTERS] as const
 export type ViewId = (typeof VIEWS)[number]['id']
-// Existing guide links and bookmarks used these names before the chapters were reorganized.
-export type ViewTarget = ViewId | 'practices' | 'examples'
-
-export const PROTOTYPES = [
-  { id: 'examples-daylist', name: 'Daylist', title: 'Daylist · Tasks', icon: 'tasks', keywords: 'today stack capture kanban board' },
-  { id: 'examples-mailroom', name: 'Mailroom', title: 'Mailroom · Inbox', icon: 'mail', keywords: 'inbox triage reply' },
-  { id: 'examples-runbench', name: 'Runbench', title: 'Runbench · Terminal workspace', icon: 'threads', keywords: 'agent session code' },
-  { id: 'examples-disk-sweep', name: 'Disk Sweep', title: 'Disk Sweep · Cleanup', icon: 'layout', keywords: 'scan files reclaim space' },
-  { id: 'examples-leaf-notes', name: 'Leaf Notes', title: 'Leaf Notes · Notebook', icon: 'file', keywords: 'edit document archive' },
-  { id: 'examples-almanac', name: 'Almanac', title: 'Almanac · Wiki', icon: 'globe', keywords: 'wiki article reading handbook docs knowledge base pages index footnotes' },
-  { id: 'examples-field-studio', name: 'Field Studio', title: 'Field Studio · Signup', icon: 'account', keywords: 'account authentication onboarding wizard' },
-  { id: 'examples-plate', name: 'Plate', title: 'Plate · A day of meals', icon: 'meal', keywords: 'phone home protagonist hero ring figure meals diary stats plan week days strip head large title feed cards picture photo media quiet ground' },
-  { id: 'examples-ridge', name: 'Ridge', title: 'Ridge · Walks in the mountains', icon: 'globe', keywords: 'phone travel outdoor trails hikes feed cards picture over photo chips filter week days strip saved list page head' },
-  { id: 'examples-needle', name: 'Needle', title: 'Needle · A collection of records', icon: 'play', keywords: 'phone music records albums covers player turntable vinyl TurntablePlayer now playing library list picture thumbnail page head' },
-  { id: 'examples-farther', name: 'Farther', title: 'Farther · The screens every app needs', icon: 'location', keywords: 'phone welcome sign up signup cover picture continue with onboarding question permission alerts notifications home empty state profile settings paywall plan subscription' },
-  { id: 'examples-hours', name: 'Hours', title: 'Hours · A day in the calendar', icon: 'date', keywords: 'phone calendar day agenda week strip schedule events now line new event sheet' },
-  { id: 'examples-stride', name: 'Stride', title: 'Stride · A morning run', icon: 'stats', keywords: 'phone running run fitness detail map route splits pace distance week target ring records' },
-  { id: 'examples-pocket-ledger', name: 'Pocket Ledger', title: 'Pocket Ledger · Bills and payments', icon: 'structure', keywords: 'wallet bills payments receipt hub' },
-  { id: 'examples-errands', name: 'Errands', title: 'Errands · A list read at a glance', icon: 'tasks', keywords: 'phone tasks todo list rows same height ledger columns divided card group sticky heading chips filter search frame still anchors adhd' },
-] as const satisfies readonly { id: string; name: string; title: string; icon: IconName; keywords: string }[]
-
-export type PrototypeId = (typeof PROTOTYPES)[number]['id']
-export const findPrototype = (id: string) => PROTOTYPES.find((prototype) => prototype.id === id)
+// Preserves legacy guide links and bookmarks from earlier showcase layouts.
+export type ViewTarget = ViewId | 'practices' | 'examples' | 'prototypes'
 
 export type Demo<Id extends string = string> = {
   readonly id: Id
@@ -418,13 +492,9 @@ const GROUPS = {
       { id: 'hue-scales', title: 'Tints and scales', description: '18 OKLCH hues across 12 perceptual steps', importSnippet: "import { hueScale, grayScale } from '@acaprino/sigrid'", keywords: 'hue scale gray radix' },
       { id: 'theme-hooks', title: 'Theme hooks', description: 'Boxed keys, strong borders, bold tabs, glass', importSnippet: "import { applyTheme } from '@acaprino/sigrid'", keywords: 'boxed keys strong borders bold tabs tall strip glass' },
     ] },
-    { label: 'Typography', icon: 'font', items: [
-      { id: 'typography', title: 'Typography', description: '7-step UI scale, fonts, numeric pairing, icon strokes, and prose', importSnippet: "import { applyFont, applyHeadingFont, applyNumericFont } from '@acaprino/sigrid'", keywords: 'font system Instrument Sans Figtree Archivo numeric tabular titles body reading prose code' },
-    ] },
-    { label: 'Sound', icon: 'volume', items: [
-      { id: 'sound-sets', title: 'Sound sets', description: 'Listen to all 7 ambient sound sets, synthesized or recorded, cue by cue', importSnippet: "import { InteractionSound } from '@acaprino/sigrid'", keywords: 'sound sounds audio system packs sets ambient neotokyo desk corporate warm focus editorial kinetic starter wav recorded web audio cue listen play volume InteractionSound SoundSettings useKeptSound suoni' },
-    ] },
-    { label: 'Motion', icon: 'animations', items: [
+  ],
+  motion: [
+    { label: 'Motion engine', icon: 'animations', items: [
       { id: 'motion-settings', title: 'Motion settings', description: 'Presets, curves, pace, and per-movement controls', importSnippet: "import { MotionChoice, useKeptMotion } from '@acaprino/sigrid/assemblies'", keywords: 'MotionChoice preset premium calm quiet bounce stagger speed useKeptMotion' },
       { id: 'motion-feel', title: 'Curve and pace', description: 'Compare easing curves and global speed scaling', importSnippet: "import { MotionProvider, applyMotionFeel } from '@acaprino/sigrid'", keywords: 'MotionProvider easing fluent pace' },
       { id: 'motion-navigation', title: 'Moving around', description: 'Directional transitions for tabs and drawers', importSnippet: "import { MotionProvider } from '@acaprino/sigrid'", keywords: 'tabs pages drawer sidebar inspector direction' },
@@ -433,6 +503,16 @@ const GROUPS = {
       { id: 'motion-choices', title: 'Choosing and pressing', description: 'Press scale, sliding pills, and check pops', importSnippet: "import { ToggleGroup, Switch, Checkbox } from '@acaprino/sigrid/primitives'", keywords: 'tabs nav highlight switch checkbox' },
       { id: 'hover', title: 'Hover background', description: 'Pointer-following highlight on dense lists', importSnippet: "import { HoverFollow } from '@acaprino/sigrid/primitives'", keywords: 'HoverFollow pointer glide' },
       { id: 'motion-pieces', title: 'List, row and card motion', description: 'Rolling counts, list exits, and swipe resistance', importSnippet: "import { Count } from '@acaprino/sigrid/primitives'", keywords: 'Count rolling ItemList SwipeDeck' },
+    ] },
+  ],
+  sound: [
+    { label: 'Sound engine', icon: 'volume', items: [
+      { id: 'sound-sets', title: 'Sound sets', description: 'Listen to all 7 ambient sound sets, synthesized or recorded, cue by cue', importSnippet: "import { InteractionSound } from '@acaprino/sigrid'", keywords: 'sound sounds audio system packs sets ambient neotokyo desk corporate warm focus editorial kinetic starter wav recorded web audio cue listen play volume InteractionSound SoundSettings useKeptSound suoni' },
+    ] },
+  ],
+  typography: [
+    { label: 'Typography engine', icon: 'font', items: [
+      { id: 'typography', title: 'Typography', description: '7-step UI scale, fonts, numeric pairing, icon strokes, and prose', importSnippet: "import { applyFont, applyHeadingFont, applyNumericFont } from '@acaprino/sigrid'", keywords: 'font system Instrument Sans Figtree Archivo numeric tabular titles body reading prose code' },
     ] },
   ],
 } as const satisfies Partial<Record<ViewId, readonly DemoGroup[]>>
@@ -452,7 +532,6 @@ const demoById = new Map<string, DemoEntry>(DEMOS.map((demo) => [demo.id, demo])
 export const findDemo = (id: string) => demoById.get(id)
 
 export function demoCount(view: ViewId): number {
-  if (view === 'prototypes') return PROTOTYPES.length
   if (view === 'tutorial') return TUTORIAL_CHAPTERS.length
   if (view === 'adhd-flows') return ADHD_FLOWS.length
   return DEMOS.filter((item) => item.view === view).length
@@ -472,15 +551,32 @@ const openDemo: Record<string, string> = {
 }
 const demoForOpen = (name: string) => findDemo(openDemo[name] ?? '')
 
+/** Maps legacy `#examples-*` bookmarks to the closest Tier 2 Direction page. */
+const LEGACY_EXAMPLE_DIRECTION: Readonly<Record<string, DirectionViewId>> = {
+  'examples-runbench': 'direction-neotokyo',
+  'examples-plate': 'direction-kinetic',
+  'examples-stride': 'direction-kinetic',
+  'examples-ridge': 'direction-kinetic',
+  'examples-farther': 'direction-kinetic',
+  'examples-mailroom': 'direction-clean',
+  'examples-field-studio': 'direction-clean',
+  'examples-hours': 'direction-clean',
+  'examples-pocket-ledger': 'direction-clean',
+  'examples-almanac': 'direction-desk',
+}
+
 export type Destination = { view: ViewId; id: string }
 
 export function destination(rawView: string | null, id = '', open = ''): Destination {
   if (id === 'colors-generator' || id === 'theme-gallery') {
     return { view: 'foundations', id: 'themes-colors' }
   }
+  // Single-tool engines open their interactive workspace directly instead of a 1-card index.
+  if (rawView === 'sound' && !id) return { view: 'sound', id: 'sound-sets' }
+  if (rawView === 'typography' && !id) return { view: 'typography', id: 'typography' }
+
   const demo = findDemo(id)
   if (demo) {
-    // The old overlay page showed all three demos and accepted each open parameter.
     const overlay = id === 'overlays' ? open.split(',').map(demoForOpen).find((target) =>
       target?.id === 'sheet' || target?.id === 'attachment-viewer',
     ) : undefined
@@ -490,17 +586,26 @@ export function destination(rawView: string | null, id = '', open = ''): Destina
   if (id.startsWith('tutorial-')) return { view: 'tutorial', id }
   if (id.startsWith('adhd-')) return { view: 'adhd-flows', id }
   if (id === 'patterns' || id.startsWith('practices-')) return { view: 'layouts', id }
-  if (id.startsWith('examples-')) return { view: 'prototypes', id }
+  if (id.startsWith('examples-')) {
+    return { view: LEGACY_EXAMPLE_DIRECTION[id] ?? 'direction-dreamdiver', id: '' }
+  }
+  const directionChapter = findDirectionChapter(rawView ?? '') ?? findDirectionChapter(id)
+  if (directionChapter) return { view: directionChapter.id, id }
   if (id.startsWith('guidelines-')) return { view: 'guidelines', id }
   if (id.startsWith('philosophy-')) return { view: 'philosophy', id }
   if (id.startsWith('agents-')) return { view: 'agents', id }
   const view = VIEWS.find((entry) => entry.id === rawView)?.id
-  if (!id && rawView !== 'practices' && rawView !== 'examples') {
+  if (!id && rawView !== 'practices' && rawView !== 'examples' && rawView !== 'prototypes') {
     const opened = open.split(',').map(demoForOpen).find((target) =>
       target && (!view || view === 'components' || target.view === view),
     )
     if (opened) return { view: opened.view, id: opened.id }
   }
-  const legacyView = rawView === 'practices' ? 'layouts' : rawView === 'examples' ? 'prototypes' : undefined
+  const legacyView: ViewId | undefined =
+    rawView === 'practices'
+      ? 'layouts'
+      : rawView === 'examples' || rawView === 'prototypes'
+        ? 'direction-dreamdiver'
+        : undefined
   return { view: view ?? legacyView ?? 'overview', id }
 }

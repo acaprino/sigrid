@@ -10,6 +10,7 @@ import {
   isAccentColor,
   isColorHarmony,
   isDensityId,
+  isDirectionId,
   isSidebarKind,
   isThemeRadii,
   isThemeShape,
@@ -18,6 +19,7 @@ import {
   tonePresetOf,
   type ColorHarmony,
   type DensityId,
+  type DirectionId,
   type MotionEase,
   type MotionSettings,
   type SidebarKind,
@@ -285,10 +287,12 @@ const givenGround = initialParams.get('ground')
 const givenLanguage = initialParams.get('lang')
 const givenDensity = initialParams.get('density')
 const givenTone = initialParams.get('tone')
+const givenDirection = initialParams.get('direction')
 
 const resolvedGivenTheme = resolveThemeId(givenTheme)
 
 export const INITIAL_LOOK = {
+  direction: (isDirectionId(givenDirection) ? givenDirection : null) as DirectionId | null,
   theme: givenTheme === YOURS
     ? YOURS
     : resolvedGivenTheme
@@ -321,6 +325,7 @@ export const INITIAL_LOOK = {
 }
 
 export type LookQueryInput = {
+  direction?: DirectionId | null
   theme: ThemeId
   scheme: ThemeScheme
   tone: ThemeTone | null
@@ -351,6 +356,7 @@ export function buildLookSearch(input: LookQueryInput, currentSearch = location.
   const yours = input.theme === YOURS
   const toneName = tonePresetOf(input.tone)
   const entries: Record<string, string | null> = {
+    direction: input.direction ?? null,
     theme: input.theme !== DEFAULT_SHOWCASE_THEME ? input.theme : null,
     scheme: input.scheme !== 'light' ? input.scheme : null,
     tone: toneName !== 'balanced' ? toneName : null,
@@ -383,6 +389,7 @@ export function isLookCustomized(
   input: LookQueryInput & { ease: MotionEase; pace: number; motionSettings: MotionSettings },
 ): boolean {
   return (
+    Boolean(input.direction) ||
     input.theme !== DEFAULT_SHOWCASE_THEME ||
     input.scheme !== 'light' ||
     tonePresetOf(input.tone) !== 'balanced' ||
@@ -408,6 +415,7 @@ export function isLookCustomized(
 
 /** Generates copyable theme setup code matching the user's current Look choices. */
 export function lookConfigSnippet(input: {
+  direction?: DirectionId | null
   theme: ThemeId
   color: string
   harmony: ColorHarmony
@@ -419,6 +427,17 @@ export function lookConfigSnippet(input: {
   density: DensityId
   glass?: boolean
 }): string {
+  if (input.direction) {
+    return [
+      `import { applyDirection, applyKeptScheme, directionTheme, directionTone } from '@acaprino/sigrid'`,
+      ``,
+      `// design-check-ignore-next-line color-value: brand seed colour`,
+      `export const LOOK = { direction: '${input.direction}', color: '${input.color}' } as const`,
+      ``,
+      `applyDirection(document.documentElement, LOOK.direction)`,
+      `applyKeptScheme({ theme: directionTheme(LOOK), tone: directionTone(LOOK.direction), storageKey: 'app.scheme' })`,
+    ].join('\n')
+  }
   const toneName = tonePresetOf(input.tone)
   const opts: string[] = [
     `  id: 'my-app',`,

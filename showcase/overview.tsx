@@ -1,6 +1,6 @@
 // Calm, single-viewport ADHD-first front door (Overview) and group-filtered chapter indexes (ChapterIndex, CatalogGroups).
-// Overview offers strictly one primary action (R3), optional resume links, and three focused entry cards without
-// duplicating the sidebar or Look controls.
+// Overview explains the two-tier architecture (Tier 1 · Base vs Tier 2 · Directions) with strictly one primary action (R3)
+// and zero duplicate sidebar pill clusters.
 import * as React from 'react'
 import {
   Button,
@@ -21,7 +21,7 @@ import { Empty, PreviewCard, SearchField } from '../src/components'
 import {
   ADHD_FLOWS,
   DEMO_GROUPS,
-  PROTOTYPES,
+  DIRECTION_CHAPTERS,
   TUTORIAL_CHAPTERS,
   VIEWS,
   demoCount,
@@ -114,7 +114,7 @@ export function Overview({
           <Column gap="sm">
             <Heading id="showcase-title" tabIndex={-1} size="page">Build with Sigrid</Heading>
             <p className="max-w-prose text-base leading-7 text-ink-soft">
-              An ADHD-first React UI system: neutral surfaces, one guiding accent, verified OKLCH contrast, and controls that keep their place.
+              One invariant ADHD-first Base (rules, four levels of parts, and five interactive engines) dressed by five closed Style Directions — try any direction in place from the top bar.
             </p>
           </Column>
           <Cluster gap="sm" wrap>
@@ -124,7 +124,11 @@ export function Overview({
             </Button>
             <Button variant="outline" onClick={() => go('components')}>
               <Icon name="layers" />
-              Browse components
+              Browse parts
+            </Button>
+            <Button variant="outline" onClick={() => go('direction-neotokyo')}>
+              <Icon name="colors" />
+              Explore directions
             </Button>
           </Cluster>
 
@@ -150,33 +154,52 @@ export function Overview({
 
         <Separator decorative />
 
-        {/* Three focused starting tracks — each whole card opens one track, zero sidebar pill clutter. */}
-        <Column as="section" aria-labelledby="overview-tracks-title" gap="md">
-          <Heading level={2} size="label" id="overview-tracks-title">
-            Choose a guided track
+        {/* Tier 1 · Base — three focused starting tracks without showing whole apps. */}
+        <Column as="section" aria-labelledby="overview-base-title" gap="md">
+          <Heading level={2} size="label" id="overview-base-title">
+            Tier 1 · Base (Rules, Parts &amp; Engines)
           </Heading>
           <Grid min="sm" gap="md">
             <TrackCard
-              icon="lightbulb"
-              title="Guided tour"
-              meta={`${TUTORIAL_CHAPTERS.length} steps`}
-              description="Learn color, elevation, type, motion, undo, and shell — one clear step per screen."
-              view="tutorial"
-            />
-            <TrackCard
-              icon="focus"
-              title="ADHD in practice"
-              meta={`${ADHD_FLOWS.length} flows`}
-              description="Try interactive UI patterns for working memory, capture-first, sensory load, and focus."
+              icon="tasks"
+              title="Rules &amp; ADHD flows"
+              meta={`R1–R14 · ${ADHD_FLOWS.length} flows`}
+              description="Invariants that never change across directions: one action, monotonic depth, still frames, and shame-free focus."
               view="adhd-flows"
             />
             <TrackCard
-              icon="device"
-              title="App prototypes"
-              meta={`${PROTOTYPES.length} apps`}
-              description="Inspect complete desktop and phone apps built strictly with Sigrid components."
-              view="prototypes"
+              icon="layers"
+              title="Parts catalog"
+              meta="4 levels"
+              description="Primitives, Components, Layouts, and Assemblies — each shown once and re-dressed live by the top direction picker."
+              view="components"
             />
+            <TrackCard
+              icon="sliders"
+              title="Interactive engines"
+              meta="5 engines"
+              description="Color (OKLCH + APCA), Motion, Sound, Typography, and 8 official Icon packs ready to operate."
+              view="foundations"
+            />
+          </Grid>
+        </Column>
+
+        {/* Tier 2 · Directions — 5 closed skins, each with its flagship model app (capped at 5 cards). */}
+        <Column as="section" aria-labelledby="overview-directions-title" gap="md">
+          <Heading level={2} size="label" id="overview-directions-title">
+            Tier 2 · Style Directions (5 closed skins &amp; flagship apps)
+          </Heading>
+          <Grid min="sm" gap="md">
+            {DIRECTION_CHAPTERS.map((dir) => (
+              <TrackCard
+                key={dir.id}
+                icon={dir.icon}
+                title={dir.label}
+                meta={dir.appName}
+                description={dir.description}
+                view={dir.id}
+              />
+            ))}
           </Grid>
         </Column>
       </Column>

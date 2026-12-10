@@ -14,7 +14,7 @@ const found = async (page: Page, touch: boolean) => (await page.evaluate(auditPa
 })).findings.filter((finding) => !finding.known)
 
 test('the example apps pass on a computer', async ({ page }) => {
-  for (const url of ['/settings.html', '/?view=prototypes&device=desktop#examples-daylist']) {
+  for (const url of ['/settings.html', '/?view=direction-dreamdiver']) {
     await page.goto(url)
     await expect(page.locator('[data-slot="app-shell"]').first()).toBeVisible()
     expect(await found(page, false), url).toEqual([])

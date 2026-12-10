@@ -2204,12 +2204,12 @@ export default function AdhdFlowsView({
     case 'adhd-still-frame':
       stage = <StillFrameMockup animated={animated} />
       takeaway = 'R14 inside one screen: decide what stands still first. The head, its tools and its filters keep their place and height; what opens takes room that is already there; only the rows change.'
-      footerLink = <See view="prototypes" id="examples-errands">Open Errands, a whole app made so</See>
+      footerLink = <See view="direction-clean">Open Venti Workspace in Ashfall</See>
       break
     case 'adhd-glance-list':
       stage = <GlanceListMockup animated={animated} />
       takeaway = 'Order comes from taking away and lining up, not from styling: one height, two answers in fixed columns and one mark, the rest in the row’s own page.'
-      footerLink = <See view="prototypes" id="examples-errands">Open Errands, a whole app made so</See>
+      footerLink = <See view="direction-clean">Open Venti Workspace in Ashfall</See>
       break
   }
 
@@ -2221,8 +2221,8 @@ export default function AdhdFlowsView({
       onSelect={pickFlow}
       takeaway={takeaway}
       footerLink={footerLink}
-      finishLabel="Explore App prototypes"
-      onFinish={() => go('prototypes')}
+      finishLabel="Explore Style Directions"
+      onFinish={() => go('direction-neotokyo')}
       animated={animated}
     >
       {stage}

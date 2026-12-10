@@ -2,7 +2,7 @@
 // docs/specs/style-directions.md §8.3 & §12 (3-column Mail after Qamille, Tasks/Records with Inspector after Ethel,
 // and airy hairline Settings/Admin) using only Sigrid's `DirectionShell direction="clean"` and standard components.
 import * as React from 'react'
-import { ITALIAN_WORDS, WordsProvider, directionFrame, type ThemeScheme } from '../src/index'
+import { COLORS, ITALIAN_WORDS, WordsProvider, directionFrame, type DirectionId, type ThemeScheme } from '../src/index'
 import {
   Avatar,
   Badge,
@@ -16,6 +16,8 @@ import {
   Icon,
   Input,
   Page,
+  RadioGroup,
+  RadioGroupItem,
   Select,
   Separator,
   Spacer,
@@ -45,17 +47,35 @@ import {
   ToolbarButton,
   type DirectionPlace,
 } from '../src/layout'
-import { CommandPalette, CommandsProvider, formatKeys, useCommand, useCommandPalette } from '../src/assemblies'
+import {
+  AttachmentViewer,
+  CommandPalette,
+  CommandsProvider,
+  Schedule,
+  Wizard,
+  formatKeys,
+  useCommand,
+  useCommandPalette,
+  type ScheduleEvent,
+  type ScheduleRow,
+  type ScheduleSlot,
+} from '../src/assemblies'
 
 export const OFFICE_SEEDS = [
+  // design-check-ignore-next-line color-value: Corporate Blue seed
   { id: 'blue', label: 'Corporate Blue (TickTick / Apple)', color: '#3b6ef5' },
+  // design-check-ignore-next-line color-value: Emerald mail seed
   { id: 'green', label: 'Emerald (Mail)', color: '#16a34a' },
+  // design-check-ignore-next-line color-value: Qamille indigo seed
   { id: 'indigo', label: 'Indigo (Qamille)', color: '#4f46e5' },
+  // design-check-ignore-next-line color-value: Ethel teal seed
   { id: 'teal', label: 'Teal (Ethel)', color: '#00857a' },
+  // design-check-ignore-next-line color-value: Obsidian graphite seed
   { id: 'graphite', label: 'Obsidian', color: '#18181b' },
 ] as const
 
-type PlaceId = 'overview' | 'records' | 'mail' | 'settings'
+export type CleanPlaceId = 'overview' | 'records' | 'mail' | 'agenda' | 'settings'
+type PlaceId = CleanPlaceId
 type MailFilter = 'all' | 'unread' | 'flagged'
 
 const REVENUE_SERIES = [42, 48, 45, 53, 58, 54, 62, 66, 63, 71, 74, 79]
@@ -278,17 +298,33 @@ const TEAM_USERS = [
   { name: 'Giulia Ferri', handle: '@giulia', email: 'g.ferri@studio-venti.it', devices: '1 / 5', lastSeen: 'Ieri, 17:30' },
 ] as const
 
+const STUDIO_TEAMS: readonly ScheduleRow[] = [
+  { id: 'contratti', label: 'Contratti', color: COLORS[4] },
+  { id: 'progetti', label: 'Progetti', color: COLORS[3] },
+  { id: 'clienti', label: 'Clienti', color: COLORS[5] },
+]
+
+const INITIAL_AGENDA: readonly ScheduleEvent[] = [
+  { id: 'ev-1', title: 'Revisione clausole Q1', start: '2026-12-10T09:30', end: '2026-12-10T11:00', color: COLORS[4], meta: 'Sala A', row: 'contratti' },
+  { id: 'ev-2', title: 'Allineamento cliente Northline', start: '2026-12-10T13:00', end: '2026-12-10T14:00', color: COLORS[5], meta: 'Call', row: 'clienti' },
+  { id: 'ev-3', title: 'Chiusura milestone dicembre', start: '2026-12-11T10:00', end: '2026-12-11T11:30', color: COLORS[3], row: 'progetti' },
+  { id: 'ev-4', title: 'Firma fornitura annuale', start: '2026-12-11', end: '2026-12-12', allDay: true, color: COLORS[4], row: 'contratti' },
+]
+
 export type CleanDemoProps = {
   scheme: ThemeScheme
   onToggleScheme: () => void
+  direction?: DirectionId | null
   useDirectionFrame?: boolean
   desktop?: boolean
   initialPlace?: PlaceId
   place?: PlaceId
   onPlaceChange?: (place: PlaceId) => void
+  animated?: boolean
+  keysIn?: string
 }
 
-function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desktop = true, initialPlace = 'overview', place: controlledPlace, onPlaceChange }: CleanDemoProps) {
+function CleanDemoInner({ scheme, onToggleScheme, direction = 'clean', useDirectionFrame = true, desktop = true, initialPlace = 'overview', place: controlledPlace, onPlaceChange, animated = true }: CleanDemoProps) {
   const [internalPlace, setInternalPlace] = React.useState<PlaceId>(initialPlace)
   const place = controlledPlace ?? internalPlace
   const setPlace = React.useCallback((next: PlaceId) => {
@@ -315,6 +351,13 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
     autoArchive: false,
   })
   const [notices, setNotices] = React.useState<ToastItem[]>([])
+  const [viewerOpen, setViewerOpen] = React.useState(false)
+  const [viewerZoom, setViewerZoom] = React.useState(1)
+  const [viewerRotation, setViewerRotation] = React.useState(0)
+  const [agendaEvents, setAgendaEvents] = React.useState<readonly ScheduleEvent[]>(INITIAL_AGENDA)
+  const [wizardStep, setWizardStep] = React.useState(0)
+  const [workspaceName, setWorkspaceName] = React.useState('Studio Venti · Milano')
+  const [workspacePlan, setWorkspacePlan] = React.useState('team')
   const palette = useCommandPalette()
 
   const notify = React.useCallback((text: string) => {
@@ -329,12 +372,14 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
     { id: 'overview', label: 'Panoramica', icon: 'stats' },
     { id: 'records', label: 'Oggi', icon: 'check', count: openTaskCount, countLabel: 'aperte' },
     { id: 'mail', label: 'Posta', icon: 'mail', count: unreadCount, countLabel: 'non letti' },
+    { id: 'agenda', label: 'Agenda', icon: 'date' },
     { id: 'settings', label: 'Impostazioni', icon: 'settings' },
   ]
 
   useCommand({ id: 'clean.overview', label: 'Vai a Panoramica', group: 'Viste', icon: <Icon name="stats" />, run: () => setPlace('overview') })
   useCommand({ id: 'clean.mail', label: 'Vai a Posta', group: 'Viste', icon: <Icon name="mail" />, run: () => setPlace('mail') })
   useCommand({ id: 'clean.records', label: 'Vai a Oggi', group: 'Viste', icon: <Icon name="check" />, run: () => setPlace('records') })
+  useCommand({ id: 'clean.agenda', label: 'Vai ad Agenda', group: 'Viste', icon: <Icon name="date" />, run: () => setPlace('agenda') })
   useCommand({ id: 'clean.settings', label: 'Vai a Impostazioni', group: 'Viste', icon: <Icon name="settings" />, run: () => setPlace('settings') })
 
   const visibleMail = React.useMemo(() => {
@@ -392,15 +437,17 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
     notify(`Risposta inviata a ${activeMail.from}.`)
   }
 
-  const shellTarget = useDirectionFrame
-    ? { direction: 'clean' as const }
+  const shellTarget = useDirectionFrame && direction
+    ? { direction }
     : { frame: directionFrame('clean') }
 
   return (
     <>
       <DirectionShell
         {...shellTarget}
-        brand="Studio Desk"
+        desktop={desktop}
+        animated={animated}
+        brand="Venti Workspace"
         places={places}
         place={place}
         onPlaceChange={(id) => setPlace(id as PlaceId)}
@@ -423,7 +470,7 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
           </>
         }
         sidebarExtra={
-          <SidebarGroup label="Aree">
+          <SidebarGroup label="Aree" icon={<Icon name="folder" />}>
             <NavItem icon={<Icon name="folder" />} onClick={() => setPlace('records')}>Contratti</NavItem>
             <NavItem icon={<Icon name="folder" />} onClick={() => setPlace('records')}>Progetti</NavItem>
             <NavItem icon={<Icon name="folder" />} onClick={() => setPlace('records')}>Amministrazione</NavItem>
@@ -516,7 +563,6 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
             </Inspector>
           ) : undefined
         }
-        overlays={<CommandPalette />}
       >
         {place === 'overview' ? (
           <Page>
@@ -727,7 +773,7 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
 
                   <Column gap="md">
                     {activeMail.body.map((p, idx) => (
-                      <Text key={idx} as="p" variant="soft">
+                      <Text key={`${activeMail.id}-${idx}`} as="p" variant="soft">
                         {p}
                       </Text>
                     ))}
@@ -743,8 +789,8 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
                             <Text variant="caption">{activeMail.attachment.size}</Text>
                           </Column>
                         </Cluster>
-                        <Button variant="outline" size="sm" onClick={() => notify(`Aperto ${activeMail.attachment!.name}`)}>
-                          Apri
+                        <Button variant="outline" size="sm" onClick={() => setViewerOpen(true)}>
+                          Anteprima
                         </Button>
                       </Split>
                     </Card>
@@ -830,9 +876,91 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
               })}
             </Column>
           </Panel>
+        ) : place === 'agenda' ? (
+          <Page>
+            <Column gap="md">
+              <Heading level={1} size="section">Agenda dello studio</Heading>
+              <div className="h-128 overflow-hidden rounded-md border border-line">
+                <Schedule
+                  aria-label="Calendario Studio Venti"
+                  events={agendaEvents}
+                  rows={STUDIO_TEAMS}
+                  rowsLabel="Area"
+                  defaultView="week"
+                  defaultDate="2026-12-10"
+                  today="2026-12-10"
+                  nowMinutes={10 * 60 + 45}
+                  startHour={8}
+                  endHour={19}
+                  animated={animated}
+                  onSlotSelect={(slot: ScheduleSlot) => {
+                    const created: ScheduleEvent = {
+                      id: `ag-${Date.now()}`,
+                      title: 'Nuovo appuntamento',
+                      start: slot.allDay ? slot.date : `${slot.date}T${slot.startTime ?? '10:00'}`,
+                      end: slot.allDay ? slot.date : `${slot.date}T${slot.endTime ?? '11:00'}`,
+                      allDay: slot.allDay,
+                      color: COLORS[3],
+                      row: slot.row ?? undefined,
+                    }
+                    setAgendaEvents((prev) => [...prev, created])
+                    notify('Appuntamento aggiunto in Agenda.')
+                  }}
+                />
+              </div>
+            </Column>
+          </Page>
         ) : (
           <Page>
             <Column width="page" gap="lg">
+              <Card title="Nuova sede o reparto" description="Configurazione guidata che conserva le risposte tornando indietro.">
+                <Wizard
+                  label="Configurazione reparto"
+                  current={wizardStep}
+                  onCurrentChange={setWizardStep}
+                  finishLabel="Attiva reparto"
+                  animated={animated}
+                  onFinish={() => {
+                    notify(`Reparto «${workspaceName}» attivato (${workspacePlan}).`)
+                    setWizardStep(0)
+                  }}
+                  steps={[
+                    {
+                      id: 'ws-name',
+                      label: 'Reparto',
+                      title: 'Nome del reparto',
+                      canContinue: workspaceName.trim().length > 0,
+                      blockedReason: 'Inserisci un nome valido',
+                    },
+                    { id: 'ws-plan', label: 'Profilo', title: 'Scegli il profilo operativo' },
+                  ]}
+                >
+                  {(step) =>
+                    step.id === 'ws-name' ? (
+                      <FormField label="Nome reparto">
+                        <Input
+                          aria-label="Nome reparto"
+                          value={workspaceName}
+                          onChange={(e) => setWorkspaceName(e.target.value)}
+                        />
+                      </FormField>
+                    ) : (
+                      <RadioGroup
+                        aria-label="Profilo operativo"
+                        value={workspacePlan}
+                        onValueChange={setWorkspacePlan}
+                      >
+                        <RadioGroupItem value="team">
+                          Studio condiviso — posta a 3 colonne, pratiche e agenda team
+                        </RadioGroupItem>
+                        <RadioGroupItem value="audit">
+                          Conformità &amp; archivio — conservazione contratti e firma allegati
+                        </RadioGroupItem>
+                      </RadioGroup>
+                    )
+                  }
+                </Wizard>
+              </Card>
             <Card title="Utenti dello studio" description="Accessi attivi e dispositivi autorizzati." end={<Badge variant="secondary">3 attivi</Badge>}>
               <Table>
                 <TableHeader>
@@ -885,14 +1013,27 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
               </Column>
               <Cluster>
                 <Spacer />
-                <Button onClick={() => notify('Impostazioni salvate.')}>Salva modifiche</Button>
+                <Button variant="outline" onClick={() => notify('Impostazioni salvate.')}>Salva modifiche</Button>
               </Cluster>
             </Card>
             </Column>
           </Page>
         )}
       </DirectionShell>
-      <Toasts items={notices} onDismiss={(id) => setNotices((list) => list.filter((n) => n.id !== id))} />
+      <AttachmentViewer
+        open={viewerOpen}
+        onOpenChange={setViewerOpen}
+        title="Contratto-fornitura-v4.pdf"
+        status={{ kind: 'ready' }}
+        pages={[{ width: 800, height: 500, src: '/photos/cover.jpg' }]}
+        zoom={viewerZoom}
+        onZoomChange={setViewerZoom}
+        rotation={viewerRotation}
+        onRotationChange={setViewerRotation}
+        animated={animated}
+      />
+      <CommandPalette animated={animated} />
+      <Toasts items={notices} inline onDismiss={(id) => setNotices((list) => list.filter((n) => n.id !== id))} animated={animated} />
     </>
   )
 }
@@ -900,7 +1041,7 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
 export function CleanDemo(props: CleanDemoProps) {
   return (
     <WordsProvider words={ITALIAN_WORDS} locale="it-IT">
-      <CommandsProvider>
+      <CommandsProvider palette={false} keysIn={props.keysIn}>
         <CleanDemoInner {...props} />
       </CommandsProvider>
     </WordsProvider>

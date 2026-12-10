@@ -198,7 +198,7 @@ export function SoundSetsSection({ sound, onSound, animated }: { sound: KeptSoun
             {words.enabled.label} across the showcase
           </Switch>
           <Row label="Hear a set in a whole app">
-            <See view="prototypes">App prototypes</See>
+            <See view="direction-neotokyo">Style directions</See>
             <See view="adhd-flows" id="adhd-sensory">Sensory profile</See>
           </Row>
         </Card>

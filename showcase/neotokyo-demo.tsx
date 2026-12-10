@@ -1,0 +1,1070 @@
+// Live Neo-Tokyo HUD flagship preview ("Relay HUD"): multi-agent AI engineering studio built exclusively from
+// Sigrid's `DirectionShell direction="neotokyo"` and standard primitives, components, layout, code, terminal and assemblies.
+import * as React from 'react'
+import { DEFAULT_WORDS, WordsProvider, directionFrame, type DirectionId, type ThemeScheme } from '../src/index'
+import {
+  Badge,
+  Button,
+  Card,
+  Cluster,
+  Column,
+  Grid,
+  Heading,
+  Icon,
+  Page,
+  ScrollArea,
+  Separator,
+  Text,
+  ToggleGroup,
+  ToggleGroupItem,
+  type IconName,
+} from '../src/primitives'
+import {
+  AgentTrail,
+  ChangeSummary,
+  DecisionInbox,
+  Message,
+  Metric,
+  PermissionRequest,
+  Reasoning,
+  ResponseStream,
+  SaveStatus,
+  Suggestions,
+  Toasts,
+  ToolCallCard,
+  ToolCallGroup,
+  type DecisionItem,
+  type MetricChange,
+  type ResponseBend,
+  type ResponseSteer,
+  type ResponseStreamStatus,
+  type ToastItem,
+  type ToolCallCardStatus,
+  type TrailStep,
+} from '../src/components'
+import {
+  DirectionShell,
+  StatusBar,
+  StatusCell,
+  ToolbarButton,
+  WindowControls,
+  type DirectionPlace,
+} from '../src/layout'
+import {
+  AgentHandoff,
+  AgentSteering,
+  CommandPalette,
+  CommandsProvider,
+  Conversation,
+  KeyHints,
+  PromptInput,
+  TraceWaterfall,
+  Tree,
+  UNDO_COMMAND,
+  useCommand,
+  useCommandPalette,
+  useInteractionUndo,
+  type Handoff,
+  type HandoffAgent,
+  type HandoffTask,
+  type SteeringNote,
+  type SteeringStep,
+  type TraceSpan,
+  type TreeNode,
+} from '../src/assemblies'
+import { CodeView } from '../src/code'
+import { OverviewStrip, Terminal, textExtent, type OverviewMark, type TerminalBufferView, type TerminalHandle } from '../src/terminal'
+
+export const NEOTOKYO_SEEDS = [
+  // design-check-ignore-next-line color-value: Neo-Tokyo default electric cyan seed
+  { id: 'cyber', label: 'Electric Cyan', color: '#0099c6' },
+  // design-check-ignore-next-line color-value: Neo-Tokyo amber HUD seed
+  { id: 'tachikoma', label: 'Amber HUD', color: '#d97706' },
+  // design-check-ignore-next-line color-value: Neo-Tokyo phosphor matrix seed
+  { id: 'matrix', label: 'Phosphor', color: '#10b981' },
+  // design-check-ignore-next-line color-value: Neo-Tokyo plasma violet seed
+  { id: 'plasma', label: 'Plasma', color: '#8b5cf6' },
+  // design-check-ignore-next-line color-value: Neo-Tokyo crimson alert seed
+  { id: 'akira', label: 'Signal Red', color: '#dc2626' },
+] as const
+
+export type NeoTokyoPlaceId = 'session' | 'relay' | 'code' | 'traces' | 'gates'
+
+const PLACES: readonly DirectionPlace[] = [
+  { id: 'session', label: 'Session', icon: 'ai' },
+  { id: 'relay', label: 'Relay', icon: 'branch' },
+  { id: 'code', label: 'Code', icon: 'terminal' },
+  { id: 'traces', label: 'Traces', icon: 'stats' },
+  { id: 'gates', label: 'Gates', icon: 'key' },
+]
+
+const STREAM_PART_A =
+  'Isolated the session-lock race in `src/relay/checkpoint.ts`: two workers wrote `handoff.lock` without atomic rename. Switching the writer to `writeFileAtomic` with a monotonic revision tag keeps concurrent sub-agents conflict-free.'
+const STREAM_PART_B =
+  '\n\nPatch applied (+28 −9 lines) and verified across 42 unit cases.'
+const ALL_STREAM_WORDS = (STREAM_PART_A + STREAM_PART_B).match(/\S+\s*|\n+/g) ?? []
+const BEND_AT = STREAM_PART_A.length
+
+const INITIAL_STEER_STEPS: readonly SteeringStep[] = [
+  { id: 'scan', label: 'Inspect lock call sites', status: 'done', meta: '4 files' },
+  { id: 'patch', label: 'Write atomic checkpoint swap', status: 'running', meta: '2 of 3', progress: 68 },
+  { id: 'vitest', label: 'Run relay regression suite', status: 'todo', meta: '42 cases' },
+  { id: 'receipt', label: 'Sign handoff receipt #84', status: 'todo' },
+]
+
+const INITIAL_TRAIL: readonly TrailStep[] = [
+  { id: 'parse', title: 'Index workspace symbol graph', state: 'done', duration: 2400, tool: { name: 'AST', icon: 'fileText' } },
+  { id: 'plan', title: 'Synthesize atomic lock patch', state: 'done', duration: 6100, tool: { name: 'Planner', icon: 'branch' } },
+  {
+    id: 'verify',
+    title: 'Execute sandboxed test matrix',
+    state: 'running',
+    status: 'Running',
+    startedAt: Date.now() - 9000,
+    tool: { name: 'Runner', icon: 'terminal' },
+    substeps: [
+      { id: 'sub-1', title: 'Typecheck relay package', detail: '0 errors' },
+      { id: 'sub-2', title: 'Verify lock contention under 8 workers', detail: '8/8 ok' },
+      { id: 'sub-3', title: 'Replay interrupted handoff #84', detail: 'running', state: 'running' },
+      { id: 'sub-4', title: 'Export trace receipt', detail: 'pending', state: 'pending' },
+    ],
+  },
+  {
+    id: 'deploy',
+    title: 'Publish checkpoint schema v3',
+    state: 'waiting',
+    gate: true,
+    ask: 'Update shared checkpoint schema and invalidate 2 stale worker caches.',
+  },
+]
+
+const DELTA_METRICS: readonly MetricChange[] = [
+  { id: 'lock', label: 'Lock retries', change: 'Down from 14/min to 0', tone: 'good', direction: 'down' },
+  { id: 'lat', label: 'Handoff p95', change: 'Down 34% to 180 ms', tone: 'good', direction: 'down' },
+  { id: 'ctx', label: 'Retained context', change: '98.4% across 3 agents', tone: 'good', direction: 'up' },
+]
+
+const RELAY_AGENTS: readonly HandoffAgent[] = [
+  { id: 'architect', name: 'Architect', model: 'Gemini 3.1 Pro', description: 'Maps symbol graph and invariants.' },
+  { id: 'coder', name: 'Coder', model: 'Claude Opus 4.6', description: 'Writes atomic lock patch and unit tests.' },
+  { id: 'auditor', name: 'Auditor', model: 'Codex 5.3', description: 'Verifies race conditions and signs receipt.' },
+]
+
+const INITIAL_RELAY_TASKS: readonly HandoffTask[] = [
+  { id: 'task-84', title: 'Atomic checkpoint swap #84', status: 'working', agent: 'coder', note: 'Patch ready' },
+  { id: 'task-85', title: 'Prune orphan worker sockets', status: 'todo' },
+]
+
+const INITIAL_HANDOFFS: readonly Handoff[] = [
+  {
+    id: 'ho-84',
+    from: 'architect',
+    to: 'coder',
+    task: 'Atomic checkpoint swap #84',
+    command: 'relay resume sess_84f2 --receipt checkpoint-v3.json',
+    items: [
+      { id: 'f1', label: 'src/relay/checkpoint.ts', kind: 'file' },
+      { id: 'f2', label: 'test/relay-lock.test.ts', kind: 'file' },
+      { id: 'sa1', label: 'Subagent: race-fuzzer (attached)', kind: 'subagent' },
+      {
+        id: 'lost-log',
+        label: 'Raw strace dump (18 MB)',
+        kind: 'note',
+        lost: true,
+        why: 'Trimmed to fit 64k fast-tier budget; summary metrics preserved.',
+      },
+    ],
+  },
+]
+
+const REPO_TREE: readonly TreeNode[] = [
+  {
+    id: 'src',
+    name: 'src',
+    icon: 'folder',
+    openIcon: 'folderOpen',
+    children: [
+      {
+        id: 'src/relay',
+        name: 'relay',
+        icon: 'folder',
+        openIcon: 'folderOpen',
+        children: [
+          { id: 'checkpoint.ts', name: 'checkpoint.ts', icon: 'file', meta: '2.4 KB' },
+          { id: 'handoff.ts', name: 'handoff.ts', icon: 'file', meta: '4.1 KB' },
+        ],
+      },
+      { id: 'config.json', name: 'config.json', icon: 'file', meta: '0.8 KB' },
+    ],
+  },
+  {
+    id: 'test',
+    name: 'test',
+    icon: 'folder',
+    openIcon: 'folderOpen',
+    children: [{ id: 'relay-lock.test.ts', name: 'relay-lock.test.ts', icon: 'file', meta: '1.9 KB' }],
+  },
+]
+
+const REPO_FILES: Readonly<Record<string, string>> = {
+  'checkpoint.ts': `import { rename, writeFile } from 'node:fs/promises'
+
+export interface CheckpointReceipt {
+  readonly sessionId: string
+  readonly revision: number
+  readonly digest: string
+}
+
+export async function writeCheckpointAtomic(path: string, receipt: CheckpointReceipt): Promise<void> {
+  const staging = \`\${path}.\${receipt.revision}.tmp\`
+  await writeFile(staging, JSON.stringify(receipt, null, 2), 'utf8')
+  await rename(staging, path)
+}
+`,
+  'handoff.ts': `import { writeCheckpointAtomic, type CheckpointReceipt } from './checkpoint'
+
+export async function commitRelayHandoff(targetDir: string, receipt: CheckpointReceipt) {
+  await writeCheckpointAtomic(\`\${targetDir}/handoff.json\`, receipt)
+  return { ok: true, revision: receipt.revision }
+}
+`,
+  'config.json': `{
+  "cluster": "neotokyo-eu-1",
+  "workers": 8,
+  "atomicCheckpoints": true,
+  "maxContextTokens": 65536
+}
+`,
+  'relay-lock.test.ts': `import { expect, test } from 'vitest'
+import { commitRelayHandoff } from '../src/relay/handoff'
+
+test('commits monotonic checkpoint revisions atomically', async () => {
+  const res = await commitRelayHandoff('/tmp/relay', { sessionId: 's84', revision: 12, digest: 'sha256:9f2c' })
+  expect(res.ok).toBe(true)
+})
+`,
+}
+
+const TRACE_ROOT: TraceSpan = {
+  id: 'root',
+  name: 'Relay Session #84',
+  kind: 'agent',
+  status: 'done',
+  start: 0,
+  end: 7840,
+  input: 'Eliminate handoff.lock contention under parallel sub-agents',
+  children: [
+    {
+      id: 'llm-plan',
+      name: 'Analyze symbol graph & lock trace',
+      kind: 'llm',
+      model: 'Gemini 3.1 Pro',
+      detail: 'Gemini 3.1 Pro',
+      status: 'done',
+      start: 120,
+      end: 2350,
+      tokensIn: 4820,
+      tokensOut: 910,
+      cost: 0.042,
+      input: 'Inspect concurrent writers on handoff.lock',
+      output: 'Pinpointed non-atomic writeFile in src/relay/checkpoint.ts',
+    },
+    {
+      id: 'sub-patch',
+      name: 'Coder sub-agent',
+      kind: 'subagent',
+      status: 'done',
+      start: 2400,
+      end: 6500,
+      children: [
+        {
+          id: 'tool-edit',
+          name: 'edit_file',
+          kind: 'tool',
+          detail: 'src/relay/checkpoint.ts',
+          status: 'done',
+          start: 2500,
+          end: 3200,
+          output: '+28 -9 lines (atomic staging rename)',
+        },
+        {
+          id: 'tool-vitest',
+          name: 'run_vitest',
+          kind: 'tool',
+          detail: 'test/relay-lock.test.ts',
+          status: 'done',
+          start: 3300,
+          end: 6420,
+          input: 'vitest run test/relay-lock.test.ts',
+          output: '42 passed (3.12s)',
+        },
+      ],
+    },
+    {
+      id: 'llm-sign',
+      name: 'Sign handoff receipt v3',
+      kind: 'llm',
+      model: 'Claude Opus 4.6',
+      detail: 'Opus 4.6',
+      status: 'done',
+      start: 6580,
+      end: 7800,
+      tokensIn: 1840,
+      tokensOut: 340,
+      cost: 0.028,
+      output: 'relay resume sess_84f2 --receipt checkpoint-v3.json',
+    },
+  ],
+}
+
+const INITIAL_GATES_DECISIONS: readonly DecisionItem[] = [
+  {
+    id: 'gate-prune',
+    title: 'Prune 3 stale worker sockets in /tmp/relay',
+    detail: 'Frees orphaned IPC descriptors left by crashed debug sessions older than 24h.',
+    tags: ['ipc', 'cleanup'],
+    tone: 'warning',
+    primary: 'Prune sockets',
+    secondary: 'Keep for inspection',
+  },
+  {
+    id: 'gate-pin',
+    title: 'Pin checkpoint format to schema v3',
+    detail: 'Rejects legacy v2 unlocked handoffs across all 8 local workers.',
+    tags: ['schema-v3', 'strict'],
+    primary: 'Enforce v3',
+    secondary: 'Allow v2 fallback',
+  },
+]
+
+const ESC = String.fromCharCode(27)
+const sgr = (...codes: number[]) => `${ESC}[${codes.join(';')}m`
+const RESET = sgr(0)
+const TERM_PROMPT = `${sgr(1, 36)}relay@neotokyo${RESET}:${sgr(1, 34)}~/workspace${RESET}$ `
+const TERM_BOOT = [
+  `${sgr(1)}RELAY HUD v3.4${RESET} · cluster neotokyo-eu-1 · 8 workers online`,
+  `${sgr(32)}ok${RESET}  ast-index: 412 modules mapped in 140 ms`,
+  `${sgr(32)}ok${RESET}  vitest: 42/42 passed (test/relay-lock.test.ts)`,
+  `${sgr(31)}error${RESET}: stale socket /tmp/relay/worker-03.sock awaiting gate approval`,
+  '',
+].join('\r\n')
+
+export type NeoTokyoDemoProps = {
+  scheme: ThemeScheme
+  onToggleScheme: () => void
+  direction?: DirectionId | null
+  desktop?: boolean
+  place?: NeoTokyoPlaceId
+  onPlaceChange?: (place: NeoTokyoPlaceId) => void
+  animated?: boolean
+  keysIn?: string
+}
+
+function NeoTokyoDemoInner({
+  scheme,
+  onToggleScheme,
+  direction = 'neotokyo',
+  desktop = true,
+  place: controlledPlace,
+  onPlaceChange,
+  animated = true,
+}: NeoTokyoDemoProps) {
+  const [internalPlace, setInternalPlace] = React.useState<NeoTokyoPlaceId>('session')
+  const place = controlledPlace ?? internalPlace
+  const setPlace = React.useCallback((next: NeoTokyoPlaceId) => {
+    setInternalPlace(next)
+    onPlaceChange?.(next)
+  }, [onPlaceChange])
+
+  const palette = useCommandPalette()
+  const [notices, setNotices] = React.useState<ToastItem[]>([])
+
+  // Session (Chat + ResponseStream + AgentSteering) state
+  const [prompts, setPrompts] = React.useState<readonly { id: string; text: string }[]>([
+    { id: 'u1', text: 'Fix the intermittent lock failure during multi-agent session handoffs.' },
+  ])
+  const [chatDraft, setChatDraft] = React.useState('')
+  const [toolStatus, setToolStatus] = React.useState<ToolCallCardStatus>('success')
+  const [streamCount, setStreamCount] = React.useState(ALL_STREAM_WORDS.length)
+  const [streamStatus, setStreamStatus] = React.useState<ResponseStreamStatus>('done')
+  const [streamChips, setStreamChips] = React.useState<readonly ResponseSteer[]>([])
+  const [streamBends, setStreamBends] = React.useState<readonly ResponseBend[]>([
+    { at: BEND_AT, text: 'Keep summary concise with test count' },
+  ])
+
+  const [runStatus, setRunStatus] = React.useState<'running' | 'paused' | 'done'>('running')
+  const [steerSteps, setSteerSteps] = React.useState<readonly SteeringStep[]>(INITIAL_STEER_STEPS)
+  const [steerQueue, setSteerQueue] = React.useState<readonly SteeringNote[]>([
+    { id: 'n-init', text: 'Preserve backwards-compatible CLI exit codes' },
+  ])
+  const [steerDraft, setSteerDraft] = React.useState('')
+
+  // Relay (AgentTrail + AgentHandoff) state
+  const [trailSteps, setTrailSteps] = React.useState<readonly TrailStep[]>(INITIAL_TRAIL)
+  const [relayTasks, setRelayTasks] = React.useState<readonly HandoffTask[]>(INITIAL_RELAY_TASKS)
+  const [handoffs, setHandoffs] = React.useState<readonly Handoff[]>(INITIAL_HANDOFFS)
+
+  // Code + Terminal state
+  const [selectedFile, setSelectedFile] = React.useState<string>('checkpoint.ts')
+  const [files, setFiles] = React.useState<Record<string, string>>(() => ({ ...REPO_FILES }))
+  const [saveState, setSaveState] = React.useState<'saved' | 'saving' | 'unsaved'>('saved')
+  const [codePane, setCodePane] = React.useState<'split' | 'editor' | 'terminal'>('split')
+  const terminalRef = React.useRef<TerminalHandle>(null)
+  const typedRef = React.useRef('')
+  const [termBuffer, setTermBuffer] = React.useState<TerminalBufferView | null>(null)
+  const [termTick, setTermTick] = React.useState(0)
+
+  // Gates (PermissionRequest + DecisionInbox) state
+  const [netDecision, setNetDecision] = React.useState<{ allowed: boolean; text: string } | undefined>(undefined)
+  const [netScope, setNetScope] = React.useState('session')
+  const [fsDecision, setFsDecision] = React.useState<{ allowed: boolean; text: string } | undefined>(undefined)
+  const [decisionLog, setDecisionLog] = React.useState<string>('2 open gates awaiting operator decision')
+  const toolTimerRef = React.useRef<number | null>(null)
+  const saveTimerRef = React.useRef<number | null>(null)
+
+  React.useEffect(() => {
+    return () => {
+      if (toolTimerRef.current !== null) window.clearTimeout(toolTimerRef.current)
+      if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current)
+    }
+  }, [])
+
+  React.useEffect(() => {
+    if (streamStatus !== 'streaming') return
+    if (streamCount >= ALL_STREAM_WORDS.length) {
+      setStreamStatus('done')
+      return
+    }
+    const timer = window.setInterval(() => {
+      setStreamCount((prev) => Math.min(ALL_STREAM_WORDS.length, prev + 1))
+    }, 35)
+    return () => window.clearInterval(timer)
+  }, [streamStatus, streamCount])
+
+  React.useEffect(() => {
+    if (place !== 'code') return
+    const id = window.setTimeout(() => {
+      terminalRef.current?.clear()
+      terminalRef.current?.write(`${TERM_BOOT}\r\n${TERM_PROMPT}`)
+    }, 40)
+    return () => window.clearTimeout(id)
+  }, [place])
+
+  useInteractionUndo({
+    onOffer: (entry) =>
+      setNotices((list) => [
+        ...list.filter((n) => n.id !== entry.id),
+        { id: entry.id, text: entry.label, undo: { hint: entry.hint, onClick: entry.undo } },
+      ]),
+    onConsumed: (entry) => setNotices((list) => list.filter((n) => n.id !== entry.id)),
+  })
+
+  useCommand({ id: 'neotokyo.go.session', label: 'Open Session', group: 'Navigation', icon: <Icon name="ai" />, when: place !== 'session', run: () => setPlace('session') })
+  useCommand({ id: 'neotokyo.go.relay', label: 'Open Relay', group: 'Navigation', icon: <Icon name="branch" />, when: place !== 'relay', run: () => setPlace('relay') })
+  useCommand({ id: 'neotokyo.go.code', label: 'Open Code', group: 'Navigation', icon: <Icon name="terminal" />, when: place !== 'code', run: () => setPlace('code') })
+  useCommand({ id: 'neotokyo.go.traces', label: 'Open Traces', group: 'Navigation', icon: <Icon name="stats" />, when: place !== 'traces', run: () => setPlace('traces') })
+  useCommand({ id: 'neotokyo.go.gates', label: 'Open Gates', group: 'Navigation', icon: <Icon name="key" />, when: place !== 'gates', run: () => setPlace('gates') })
+
+  useCommand({
+    id: 'neotokyo.replay',
+    label: 'Replay agent response stream',
+    group: 'Session',
+    keys: 'R',
+    icon: <Icon name="refresh" />,
+    run: () => {
+      setPlace('session')
+      setStreamCount(0)
+      setStreamStatus('streaming')
+    },
+  })
+
+  useCommand({
+    id: 'neotokyo.scheme',
+    label: scheme === 'dark' ? 'Switch to light scheme' : 'Switch to dark scheme',
+    group: 'View',
+    icon: <Icon name={scheme === 'dark' ? 'sun' : 'moon'} />,
+    run: onToggleScheme,
+  })
+
+  const advanceSteerStep = () => {
+    const prevSteps = steerSteps
+    const prevQueue = steerQueue
+    const currentIdx = steerSteps.findIndex((s) => s.status === 'running')
+    if (currentIdx < 0) return
+    const nextSteps: readonly SteeringStep[] = steerSteps.map((step, idx) => {
+      if (idx === currentIdx) return { ...step, status: 'done' as const, progress: undefined }
+      if (idx === currentIdx + 1) {
+        return {
+          ...step,
+          status: 'running' as const,
+          progress: 45,
+          notes: [...(step.notes ?? []), ...steerQueue],
+        }
+      }
+      return step
+    })
+    const allDone = !nextSteps.some((s) => s.status === 'running')
+    setSteerSteps(nextSteps)
+    setSteerQueue([])
+    if (allDone) setRunStatus('done')
+    return { prevSteps, prevQueue }
+  }
+
+  const handleTerminalData = (data: string) => {
+    for (const ch of data) {
+      if (ch === '\r') {
+        const cmd = typedRef.current.trim()
+        typedRef.current = ''
+        const reply =
+          cmd === 'help'
+            ? 'commands: status, test, handoff, clear'
+            : cmd === 'status'
+              ? `${sgr(32)}8/8 workers healthy${RESET} · lock retries: 0`
+              : cmd === 'test'
+                ? `${sgr(32)}PASS${RESET} test/relay-lock.test.ts (42 tests in 1.18s)`
+                : cmd === 'clear'
+                  ? ''
+                  : cmd
+                    ? `executed: ${sgr(33)}${cmd}${RESET}`
+                    : ''
+        if (cmd === 'clear') {
+          terminalRef.current?.clear()
+          terminalRef.current?.write(TERM_PROMPT)
+        } else {
+          terminalRef.current?.write(`\r\n${reply ? `${reply}\r\n` : ''}${TERM_PROMPT}`)
+        }
+      } else if (ch === '\x7f') {
+        if (typedRef.current) {
+          typedRef.current = typedRef.current.slice(0, -1)
+          terminalRef.current?.write('\b \b')
+        }
+      } else if (ch >= ' ') {
+        typedRef.current += ch
+        terminalRef.current?.write(ch)
+      }
+    }
+  }
+
+  const termMarks = React.useMemo<OverviewMark[]>(() => {
+    if (!termBuffer) return []
+    return Array.from({ length: termBuffer.length }, (_, i) => i)
+      .filter((i) => /error/i.test(termBuffer.line(i)))
+      .map((line) => ({ line, tone: 'destructive' as const }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [termBuffer, termTick])
+
+  const openGatesCount = (netDecision === undefined ? 1 : 0) + (fsDecision === undefined ? 1 : 0)
+  const placesWithCounts = React.useMemo<readonly DirectionPlace[]>(
+    () => PLACES.map((p) => (p.id === 'gates' && openGatesCount > 0 ? { ...p, count: openGatesCount } : p)),
+    [openGatesCount],
+  )
+
+  const streamText = ALL_STREAM_WORDS.slice(0, streamCount).join('')
+
+  const shellTarget = direction ? { direction } : { frame: directionFrame('neotokyo') }
+
+  return (
+    <>
+      <DirectionShell
+        {...shellTarget}
+        desktop={desktop}
+        animated={animated}
+        brand={{ name: 'Relay HUD', page: [PLACES.find((p) => p.id === place)?.label ?? 'Session'] }}
+        places={placesWithCounts}
+        place={place}
+        onPlaceChange={(id) => setPlace(id as NeoTokyoPlaceId)}
+        contentLabel={PLACES.find((p) => p.id === place)?.label ?? 'Relay HUD'}
+        windowControls={
+          desktop ? (
+            <div inert aria-hidden="true" className="flex self-stretch">
+              <WindowControls onMinimize={() => {}} onMaximizeToggle={() => {}} onClose={() => {}} />
+            </div>
+          ) : undefined
+        }
+        tools={
+          <>
+            <ToolbarButton
+              variant="quiet"
+              label="Command palette"
+              shortcut="Ctrl K"
+              icon={<Icon name="search" />}
+              onClick={() => palette.setOpen(true)}
+            >
+              Commands
+            </ToolbarButton>
+            <ToolbarButton
+              variant="quiet"
+              label="Replay stream"
+              icon={<Icon name="refresh" />}
+              onClick={() => {
+                setPlace('session')
+                setStreamCount(0)
+                setStreamStatus('streaming')
+              }}
+            />
+            <ToolbarButton
+              variant="quiet"
+              label={scheme === 'dark' ? 'Switch to light scheme' : 'Switch to dark scheme'}
+              icon={<Icon name={scheme === 'dark' ? 'sun' : 'moon'} />}
+              onClick={onToggleScheme}
+            />
+          </>
+        }
+        status={
+          <StatusBar aria-label="Cluster telemetry">
+            <StatusCell tone="success">CLUSTER neotokyo-eu-1</StatusCell>
+            <StatusCell>WORKERS 8/8</StatusCell>
+            <StatusCell>TOKENS 7.9k · $0.070</StatusCell>
+            <StatusCell end>
+              <KeyHints ids={['neotokyo.replay', UNDO_COMMAND]} />
+            </StatusCell>
+          </StatusBar>
+        }
+      >
+        {place === 'session' ? (
+          <ScrollArea aria-label="Relay HUD workspace" fill>
+            <Page>
+              <Column gap="md">
+                <div className="@container">
+                  <Column gap="md">
+                    <div className="grid grid-cols-1 gap-3 @md:grid-cols-3">
+                      <Metric label="Workers" value="8 / 8" caption="neotokyo-eu-1 · healthy" />
+                      <Metric label="Lock retries" value="0 / min" delta={{ value: '−14/min', direction: 'down', tone: 'success' }} />
+                      <Metric label="Handoff p95" value="180 ms" delta={{ value: '−34%', direction: 'down', tone: 'success' }} />
+                    </div>
+                    <div className="grid items-start gap-3 @2xl:grid-cols-[minmax(0,1.3fr)_minmax(18rem,0.95fr)]">
+                  <div data-primary-region="" className="min-w-0">
+                    <Column gap="md">
+                      <Cluster justify="between" align="center">
+                        <Column gap="xs">
+                          <Heading level={2} size="card">Active agent thread</Heading>
+                          <Text variant="caption" mono>Opus 4.6 · atomic-checkpoint-v3</Text>
+                        </Column>
+                        <Badge tone={streamStatus === 'streaming' ? 'spot' : 'success'}>
+                          {streamStatus === 'streaming' ? 'Streaming' : 'Verified'}
+                        </Badge>
+                      </Cluster>
+                      <Conversation label="Relay engineering session" busy={streamStatus === 'streaming'}>
+                        {prompts.map((p) => (
+                          <Message key={p.id} from="user">
+                            {p.text}
+                          </Message>
+                        ))}
+                        <Reasoning seconds={2}>
+                          Traced concurrent handoff failures to unlocked `writeFile` calls in `src/relay/checkpoint.ts`. Verifying atomic staging rename across 8 worker processes.
+                        </Reasoning>
+                        <ToolCallGroup defaultOpen={false} animated={animated}>
+                          <ToolCallCard
+                            name="read_file"
+                            icon="fileText"
+                            summary="src/relay/checkpoint.ts (48 lines)"
+                            status="success"
+                            duration={95}
+                            args={{ path: 'src/relay/checkpoint.ts' }}
+                            result={{ lines: 48, writers: 2 }}
+                            animated={animated}
+                          />
+                          <ToolCallCard
+                            name="run_vitest"
+                            icon="terminal"
+                            summary={toolStatus === 'error' ? '1 lock timeout' : toolStatus === 'running' ? 'Re-running…' : '42/42 passed'}
+                            status={toolStatus}
+                            duration={toolStatus === 'success' ? 1180 : undefined}
+                            error="Worker #3 held stale socket lock."
+                            args={{ suite: 'test/relay-lock.test.ts', workers: 8 }}
+                            result={toolStatus === 'success' ? { passed: 42, failed: 0 } : undefined}
+                            onRetry={() => {
+                              setToolStatus('running')
+                              if (toolTimerRef.current !== null) window.clearTimeout(toolTimerRef.current)
+                              toolTimerRef.current = window.setTimeout(() => setToolStatus('success'), 450)
+                            }}
+                            animated={animated}
+                          />
+                        </ToolCallGroup>
+                        <ResponseStream
+                          agent={{ id: 'coder', name: 'Coder · Opus 4.6' }}
+                          text={streamText}
+                          status={streamStatus}
+                          bends={streamCount >= ALL_STREAM_WORDS.length ? streamBends : []}
+                          steer={streamChips}
+                          meta={{ tokens: 1250, ms: 3120 }}
+                          onStop={() => setStreamStatus('stopped')}
+                          onContinue={() => setStreamStatus('streaming')}
+                          onRegenerate={() => {
+                            setStreamCount(0)
+                            setStreamStatus('streaming')
+                          }}
+                          animated={animated}
+                        />
+                      </Conversation>
+
+                      <Suggestions
+                        label="Quick follow-ups"
+                        items={[
+                          { id: 's-bench', label: 'Benchmark 16 workers' },
+                          { id: 's-diff', label: 'Show checkpoint schema diff' },
+                          { id: 's-handoff', label: 'Prepare auditor handoff' },
+                        ]}
+                        onSelect={(item) => setChatDraft(item.label)}
+                      />
+
+                      <PromptInput
+                        value={chatDraft}
+                        onValueChange={setChatDraft}
+                        label="Ask or instruct Relay agent"
+                        placeholder="Send follow-up or steer active run…"
+                        onSubmit={(text) => {
+                          if (!text.trim()) return
+                          setPrompts((prev) => [...prev, { id: `u-${Date.now()}`, text }])
+                          setChatDraft('')
+                          setStreamChips((prev) => [...prev, { id: `c-${Date.now()}`, kind: 'steer', text }])
+                          setStreamCount(0)
+                          setStreamStatus('streaming')
+                        }}
+                      />
+                    </Column>
+                  </div>
+
+                  <Card data-primary-region="">
+                    <Column gap="md">
+                    <AgentSteering
+                      title="Atomic checkpoint migration"
+                      agent="Coder · Opus 4.6"
+                      elapsed="1 min 42 s"
+                      status={runStatus}
+                      steps={steerSteps}
+                      queue={steerQueue}
+                      draft={steerDraft}
+                      onDraftChange={setSteerDraft}
+                      placeholder="Queue note for next step (Ctrl+Enter applies now)…"
+                      onQueue={(text) => {
+                        setSteerQueue((prev) => [...prev, { id: `q-${Date.now()}`, text }])
+                        setSteerDraft('')
+                      }}
+                      onInterrupt={(text, queuedId) => {
+                        const note = { id: queuedId ?? `now-${Date.now()}`, text }
+                        if (queuedId) setSteerQueue((prev) => prev.filter((q) => q.id !== queuedId))
+                        else setSteerDraft('')
+                        setSteerSteps((prev) =>
+                          prev.map((s) => (s.status === 'running' ? { ...s, notes: [...(s.notes ?? []), note] } : s)),
+                        )
+                      }}
+                      onRemove={(id) => setSteerQueue((prev) => prev.filter((q) => q.id !== id))}
+                      onPause={() => setRunStatus('paused')}
+                      onResume={() => setRunStatus('running')}
+                      animated={animated}
+                    />
+                    <Cluster justify="between" align="center">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={runStatus === 'done'}
+                        disabledReason="All plan steps have completed"
+                        onAction={() => {
+                          advanceSteerStep()
+                        }}
+                        undo={{
+                          label: 'Advanced steering plan step',
+                          run: () => {
+                            setSteerSteps(INITIAL_STEER_STEPS)
+                            setRunStatus('running')
+                          },
+                        }}
+                      >
+                        <Icon name="play" />
+                        Consume queue &amp; advance step
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setSteerSteps(INITIAL_STEER_STEPS)
+                          setSteerQueue([{ id: 'n-init', text: 'Preserve backwards-compatible CLI exit codes' }])
+                          setRunStatus('running')
+                        }}
+                      >
+                        <Icon name="refresh" />
+                        Reset plan
+                      </Button>
+                    </Cluster>
+                    </Column>
+                  </Card>
+                    </div>
+                  </Column>
+                </div>
+              </Column>
+            </Page>
+          </ScrollArea>
+        ) : place === 'relay' ? (
+          <ScrollArea aria-label="Relay HUD workspace" fill>
+            <Page>
+              <div className="@container">
+                <Column gap="lg">
+                  <div className="grid items-start gap-3 @2xl:grid-cols-2">
+                  <AgentTrail
+                    title="Harmonize checkpoint protocol v3"
+                    agent={{ name: 'Orchestrator', logo: <Icon name="ai" className="size-4" /> }}
+                    steps={trailSteps}
+                    onApprove={(target) =>
+                      setTrailSteps((prev) =>
+                        prev.map((s) =>
+                          s.id === target.id
+                            ? { ...s, state: 'done', duration: 920 }
+                            : s.id === 'verify'
+                              ? { ...s, state: 'done', duration: 11_400, substeps: s.substeps?.map((sub) => ({ ...sub, state: 'done' as const })) }
+                              : s,
+                        ),
+                      )
+                    }
+                    onDecline={(target) =>
+                      setTrailSteps((prev) => prev.map((s) => (s.id === target.id ? { ...s, state: 'declined' } : s)))
+                    }
+                    animated={animated}
+                  />
+                  <ChangeSummary
+                    title="Telemetry delta after patch"
+                    period="Last 15 min"
+                    icon="stats"
+                    changes={DELTA_METRICS}
+                    animated={animated}
+                  />
+                </div>
+
+                <Separator decorative />
+
+                <AgentHandoff
+                  agents={RELAY_AGENTS}
+                  handoffs={handoffs}
+                  tasks={relayTasks}
+                  onAssign={(task, agent) => {
+                    setRelayTasks((prev) =>
+                      prev.map((t) => (t.id === task.id ? { ...t, agent: agent.id, status: 'working', note: `Routed to ${agent.name}` } : t)),
+                    )
+                    if (agent.id === 'auditor' && !handoffs.some((h) => h.id === 'ho-85')) {
+                      setHandoffs((prev) => [
+                        ...prev,
+                        {
+                          id: 'ho-85',
+                          from: 'coder',
+                          to: 'auditor',
+                          task: task.title,
+                          items: [
+                            { id: 'p1', label: 'Atomic staging rename (+28 −9)', kind: 'file' },
+                            { id: 'p2', label: '42/42 Vitest cases green', kind: 'fact' },
+                          ],
+                        },
+                      ])
+                    }
+                  }}
+                  onRestore={(handoff, item) =>
+                    setHandoffs((prev) =>
+                      prev.map((h) =>
+                        h.id !== handoff.id
+                          ? h
+                          : { ...h, items: h.items.map((it) => (it.id === item.id ? { ...it, lost: false, why: undefined } : it)) },
+                      ),
+                    )
+                  }
+                  animated={animated}
+                />
+                </Column>
+              </div>
+            </Page>
+          </ScrollArea>
+        ) : place === 'code' ? (
+          <ScrollArea aria-label="Relay HUD workspace" fill>
+            <Page>
+              <div className="@container">
+                <Column gap="md">
+                  <Cluster justify="between" align="center" wrap>
+                  <Cluster gap="sm" align="center">
+                    <Heading level={2} size="card">{selectedFile}</Heading>
+                    <SaveStatus
+                      state={saveState}
+                      onRetry={() => {
+                        setSaveState('saving')
+                        if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current)
+                        saveTimerRef.current = window.setTimeout(() => setSaveState('saved'), 280)
+                      }}
+                    />
+                  </Cluster>
+                  <ToggleGroup
+                    aria-label="Workspace panes"
+                    value={codePane}
+                    onValueChange={(v) => v && setCodePane(v as 'split' | 'editor' | 'terminal')}
+                    animated={animated}
+                  >
+                    <ToggleGroupItem value="split">Split</ToggleGroupItem>
+                    <ToggleGroupItem value="editor">Editor</ToggleGroupItem>
+                    <ToggleGroupItem value="terminal">Terminal</ToggleGroupItem>
+                  </ToggleGroup>
+                </Cluster>
+
+                <div className="grid gap-3 @2xl:grid-cols-[13rem_minmax(0,1fr)]">
+                  <div className="flex h-64 flex-col border border-line bg-raised p-1.5 @2xl:h-112">
+                    <Tree
+                      aria-label="Repository files"
+                      nodes={REPO_TREE}
+                      selected={selectedFile}
+                      defaultExpanded={['src', 'src/relay', 'test']}
+                      onSelect={(id) => {
+                        if (id && REPO_FILES[id]) setSelectedFile(id)
+                      }}
+                      animated={animated}
+                      className="h-full"
+                    />
+                  </div>
+
+                  <Column gap="sm">
+                    {codePane !== 'terminal' ? (
+                      <div className={codePane === 'split' ? 'h-60 border border-line' : 'h-112 border border-line'}>
+                        <CodeView
+                          className="h-full"
+                          fileName={selectedFile}
+                          docId={selectedFile}
+                          value={files[selectedFile] ?? ''}
+                          lineNumbers
+                          aria-label={`Editor for ${selectedFile}`}
+                          onChange={(next) => {
+                            setFiles((prev) => ({ ...prev, [selectedFile]: next }))
+                            setSaveState('unsaved')
+                          }}
+                        />
+                      </div>
+                    ) : null}
+
+                    {codePane !== 'editor' ? (
+                      <div className={codePane === 'split' ? 'flex h-48 gap-1 border border-line bg-paper p-1' : 'flex h-112 gap-1 border border-line bg-paper p-1'}>
+                        <Terminal
+                          ref={terminalRef}
+                          aria-label="Relay HUD shell"
+                          className="min-w-0 flex-1"
+                          onData={handleTerminalData}
+                          onBufferChange={(buf) => {
+                            setTermBuffer(buf)
+                            setTermTick((t) => t + 1)
+                          }}
+                        />
+                        {termBuffer ? (
+                          <OverviewStrip
+                            count={termBuffer.length}
+                            extent={(index) => textExtent(termBuffer.line(index))}
+                            viewport={{ start: termBuffer.viewportY, size: termBuffer.rows }}
+                            columns={Math.min(termBuffer.cols, 80)}
+                            marks={termMarks}
+                            revision={termTick}
+                            onSeek={(line) => terminalRef.current?.scrollToLine(line)}
+                          />
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </Column>
+                </div>
+                </Column>
+              </div>
+            </Page>
+          </ScrollArea>
+        ) : place === 'traces' ? (
+          <ScrollArea aria-label="Relay HUD workspace" fill>
+            <Page>
+              <Column gap="lg">
+                <Grid min="sm" gap="md">
+                  <Metric label="Total span duration" value="7.84 s" delta={{ value: '34% faster', direction: 'down', tone: 'success' }} />
+                  <Metric label="Prompt + output tokens" value="7,910" caption="6,660 in · 1,250 out" />
+                  <Metric label="Run cost" value="$0.070" caption="2 LLM calls · 2 tools" />
+                </Grid>
+                <TraceWaterfall root={TRACE_ROOT} animated={animated} />
+              </Column>
+            </Page>
+          </ScrollArea>
+        ) : (
+          <ScrollArea aria-label="Relay HUD workspace" fill>
+            <Page>
+              <div className="@container">
+                <Column gap="lg">
+                  <div className="grid items-start gap-3 @2xl:grid-cols-2">
+                  <PermissionRequest
+                    title="Coder agent wants to reach telemetry registry"
+                    target="Cluster neotokyo-eu-1"
+                    icon="globe"
+                    reason="Upload signed checkpoint receipt #84 and fetch peer worker checksums."
+                    caution={{ title: 'External HTTPS egress', text: 'Sends digest hashes only; source files stay local.' }}
+                    items={[
+                      {
+                        id: 'host-1',
+                        label: 'telemetry.relay.internal:443',
+                        code: true,
+                        facts: [
+                          { name: 'Protocol', value: 'TLS 1.3 · mTLS' },
+                          { name: 'Payload', value: 'checkpoint-v3.json (1.2 KB)', code: true },
+                        ],
+                      },
+                    ]}
+                    scopes={[
+                      { id: 'once', label: 'This run' },
+                      { id: 'session', label: 'This session' },
+                      { id: 'always', label: 'Always' },
+                    ]}
+                    scope={netScope}
+                    onScopeChange={setNetScope}
+                    decision={netDecision}
+                    onAllow={() => setNetDecision({ allowed: true, text: 'Allowed for selected scope' })}
+                    onDeny={() => setNetDecision({ allowed: false, text: 'Denied by operator' })}
+                    onChange={() => setNetDecision(undefined)}
+                  />
+
+                  <PermissionRequest
+                    title="Runner wants to remove stale UNIX socket"
+                    target="/tmp/relay/worker-03.sock"
+                    icon="terminal"
+                    reason="Unblocks worker #3 before running the 8-process stress suite."
+                    items={[
+                      {
+                        id: 'sock-1',
+                        label: 'rm -f /tmp/relay/worker-03.sock',
+                        code: true,
+                        facts: [{ name: 'Owner', value: 'relay-daemon (PID 4182, exited)' }],
+                      },
+                    ]}
+                    decision={fsDecision}
+                    onAllow={() => setFsDecision({ allowed: true, text: 'Allowed once' })}
+                    onDeny={() => setFsDecision({ allowed: false, text: 'Denied by operator' })}
+                    onChange={() => setFsDecision(undefined)}
+                  />
+                </div>
+
+                <Column gap="xs">
+                  <Cluster justify="between" align="center">
+                    <Heading level={2} size="card">Operator decision queue</Heading>
+                    <Text variant="note">{decisionLog}</Text>
+                  </Cluster>
+                  <DecisionInbox
+                    decisions={INITIAL_GATES_DECISIONS}
+                    animated={animated}
+                    onDecide={(item, answer) => {
+                      const pick = answer === 'primary' ? item.primary : item.secondary
+                      setDecisionLog(`Resolved: ${item.title} → ${pick}`)
+                    }}
+                  />
+                </Column>
+                </Column>
+              </div>
+            </Page>
+          </ScrollArea>
+        )}
+      </DirectionShell>
+      <CommandPalette animated={animated} />
+      <Toasts items={notices} inline onDismiss={(id) => setNotices((list) => list.filter((n) => n.id !== id))} animated={animated} />
+    </>
+  )
+}
+
+export function NeoTokyoDemo(props: NeoTokyoDemoProps) {
+  return (
+    <WordsProvider words={DEFAULT_WORDS}>
+      <CommandsProvider palette={false} keysIn={props.keysIn}>
+        <NeoTokyoDemoInner {...props} />
+      </CommandsProvider>
+    </WordsProvider>
+  )
+}

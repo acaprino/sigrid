@@ -7,15 +7,22 @@ import {
   DEFAULT_MOTION_FEEL,
   DEFAULT_MOTION_SETTINGS,
   DEFAULT_SHAPE,
+  DIRECTIONS,
+  DREAMDIVER_ICONS,
+  IconProvider,
   InteractionSound,
   applyDensity,
+  applyDirection,
   applyFont,
   applyTheme,
   colorTheme,
+  directionById,
+  isDirectionId,
   presetTone,
   themeVariables,
   type ColorHarmony,
   type DensityId,
+  type DirectionId,
   type MotionEase,
   type MotionSettings,
   type SidebarKind,
@@ -25,7 +32,7 @@ import {
   type ThemeShape,
   type ThemeTone,
 } from '../src/index'
-import { Button, Column, ICON_NAMES, Icon, Text } from '../src/primitives'
+import { Button, Column, ICON_NAMES, Icon, Select, Text, type SelectOption } from '../src/primitives'
 import { CopyButton, Empty } from '../src/components'
 import {
   APP_SHELL_STEPS,
@@ -59,9 +66,10 @@ import {
 } from './look-state'
 import {
   VIEWS,
+  directionViewOf,
   findAdhdFlow,
   findDemo,
-  findPrototype,
+  findDirectionChapter,
   findTutorialLesson,
   type DemoId,
   type TutorialLessonId,
@@ -72,13 +80,13 @@ import { Go, LookSearch, Page, Section, SectionTools, See, Code, showcaseHref } 
 import { CatalogGroups, ChapterIndex, Overview, type RecentVisit } from './overview'
 import { LookPanel } from './look-panel'
 import { DemoSound } from './demo-sound'
-import { useLocalSoundSamples } from './local-sound-samples'
+import { useLocalAmbientSoundSamples, useLocalSoundSamples } from './local-sound-samples'
 import { SoundSetsSection } from './sound-sets'
 import { FrameComposer } from './frame-composer'
 import { DEMO_MOVEMENTS, DemoMotionSettings, MotionNavigation, MotionSettingsSection } from './motion-gallery'
 import { GuidelinesView, PhilosophyView, PracticesView } from './guide'
 import { AgentsView } from './agents-guide'
-import { ExamplesView } from './examples'
+import { AMBIENT_PACKS } from './hosts'
 import { PhoneLayouts } from './phone'
 import { NavPatterns } from './nav-patterns'
 import {
@@ -203,6 +211,24 @@ import {
 const IconNavigator = React.lazy(() => import('./icon-navigator'))
 const TutorialView = React.lazy(() => import('./tutorial'))
 const AdhdFlowsView = React.lazy(() => import('./adhd-flows'))
+const DirectionPage = React.lazy(() => import('./direction-page'))
+
+type DirectionBarOption = SelectOption & { readonly swatch: string }
+
+const DIRECTION_BAR_OPTIONS: readonly DirectionBarOption[] = [
+  {
+    value: 'base',
+    label: 'Base',
+    description: 'Invariant neutral baseline (no direction)',
+    swatch: DEFAULT_SHOWCASE_SEED,
+  },
+  ...DIRECTIONS.map((d) => ({
+    value: d.id,
+    label: d.label,
+    description: d.description,
+    swatch: d.color,
+  })),
+]
 
 const TUTORIAL_STORAGE_KEY = 'sigrid.showcase.tutorial.v1'
 const RECENT_STORAGE_KEY = 'sigrid.showcase.recent.v1'
@@ -307,6 +333,7 @@ export function ShowcaseShell({
   onLanguage: (language: SigridLanguage) => void
 }) {
   const palette = useCommandPalette()
+  const [direction, setDirection] = React.useState<DirectionId | null>(INITIAL_LOOK.direction)
   const [theme, setTheme] = React.useState<ThemeId>(INITIAL_LOOK.theme)
   const [color, setColor] = React.useState(INITIAL_LOOK.color)
   const [harmony, setHarmony] = React.useState<ColorHarmony>(INITIAL_LOOK.harmony)
@@ -334,6 +361,10 @@ export function ShowcaseShell({
   const [recentVisits, setRecentVisits] = React.useState<RecentVisit[]>(readRecentVisits)
 
   const { view, id, revision, go: visit } = useShowcaseNav(initialParams)
+  const activeDirectionChapter = findDirectionChapter(view)
+  const rootDirection: DirectionId | null = activeDirectionChapter ? null : direction
+  const rootSoundPack = rootDirection ? directionById(rootDirection).soundPack : null
+  const ambientSoundSamples = useLocalAmbientSoundSamples(rootSoundPack)
   const yours = theme === YOURS
 
   const clearRecentVisits = React.useCallback(() => {
@@ -378,12 +409,13 @@ export function ShowcaseShell({
   }, [])
 
   const lookSnapshot = {
-    theme, scheme, tone, harmony, sidebar, ground, shape, radii, density,
+    direction, theme, scheme, tone, harmony, sidebar, ground, shape, radii, density,
     animated, boxedKeys, strongControls, boldTabs, tallStrip, systemFont, glass, color, spot, language,
   }
   const canResetLook = isLookCustomized({ ...lookSnapshot, ease, pace, motionSettings })
 
   const resetLook = React.useCallback(() => {
+    setDirection(null)
     setTheme(DEFAULT_SHOWCASE_THEME)
     setColor(DEFAULT_SHOWCASE_SEED)
     setScheme('light')
@@ -414,6 +446,17 @@ export function ShowcaseShell({
   )
 
   React.useLayoutEffect(() => {
+    if (rootDirection) {
+      applyDirection(document.documentElement, rootDirection, {
+        scheme,
+        color: yours ? color : undefined,
+        spot: yours ? spot : undefined,
+      })
+      return
+    }
+    if (document.documentElement.hasAttribute('data-direction')) {
+      applyDirection(document.documentElement, null)
+    }
     const asked = {
       shape,
       ...(radii ? { radii } : {}),
@@ -429,15 +472,9 @@ export function ShowcaseShell({
         ? { theme: { ...yoursTheme, ...asked }, scheme, tone, sidebar, ground }
         : { theme: { ...themeById(theme), ...asked }, scheme, tone, harmony, sidebar, ground },
     )
-  }, [theme, scheme, tone, yours, yoursTheme, harmony, sidebar, ground, shape, radii, boxedKeys, strongControls, boldTabs, tallStrip, glass])
-
-  React.useLayoutEffect(() => {
     applyFont(document.documentElement, systemFont ? 'system' : DEFAULT_FONT)
-  }, [systemFont])
-
-  React.useLayoutEffect(() => {
     applyDensity(document.documentElement, density)
-  }, [density])
+  }, [rootDirection, theme, scheme, tone, yours, yoursTheme, color, spot, harmony, sidebar, ground, shape, radii, boxedKeys, strongControls, boldTabs, tallStrip, glass, systemFont, density])
 
   const lookSearch = buildLookSearch(lookSnapshot)
   const demoOpen = new URLSearchParams(lookSearch).get('open') ?? ''
@@ -461,7 +498,6 @@ export function ShowcaseShell({
   const chapter = VIEWS.find((entry) => entry.id === view)!
   const activeLesson = view === 'tutorial' ? findTutorialLesson(id) : undefined
   const activeFlow = view === 'adhd-flows' ? findAdhdFlow(id) : undefined
-  const activePrototype = view === 'prototypes' ? findPrototype(id) : undefined
 
   // Track recent destinations for instant ADHD continuity ("Where you left off") on Overview.
   React.useEffect(() => {
@@ -472,8 +508,8 @@ export function ShowcaseShell({
         ? { view: 'tutorial', id: activeLesson.id, label: activeLesson.shortLabel, icon: activeLesson.icon }
         : activeFlow
           ? { view: 'adhd-flows', id: activeFlow.id, label: activeFlow.shortLabel, icon: activeFlow.icon }
-          : activePrototype
-            ? { view: 'prototypes', id: activePrototype.id, label: activePrototype.name, icon: activePrototype.icon }
+          : activeDirectionChapter
+            ? { view: activeDirectionChapter.id, id: '', label: `${activeDirectionChapter.label} · ${activeDirectionChapter.appName}`, icon: activeDirectionChapter.icon }
             : { view, id: '', label: chapter.label, icon: chapter.icon }
     setRecentVisits((prev) => {
       if (prev[0]?.view === next.view && prev[0]?.id === next.id) return prev
@@ -485,15 +521,15 @@ export function ShowcaseShell({
       }
       return merged
     })
-  }, [view, demo, activeLesson, activeFlow, activePrototype, chapter.label, chapter.icon])
+  }, [view, demo, activeLesson, activeFlow, activeDirectionChapter, chapter.label, chapter.icon])
   const breadcrumb: readonly string[] | undefined = demo
     ? [chapter.label, demo.title]
     : activeLesson
       ? ['Guided tour', activeLesson.shortLabel]
       : activeFlow
         ? [chapter.label, activeFlow.shortLabel]
-        : activePrototype
-          ? [chapter.label, activePrototype.name]
+        : activeDirectionChapter
+          ? ['Directions', activeDirectionChapter.label]
           : undefined
 
   const activeColor = React.useMemo(
@@ -505,8 +541,8 @@ export function ShowcaseShell({
     [yours, color, theme, activeColor],
   )
   const configSnippet = React.useMemo(
-    () => lookConfigSnippet({ theme, color: activeSeedColor, harmony, spot, sidebar, ground, tone, shape, density, glass }),
-    [theme, activeSeedColor, harmony, spot, sidebar, ground, tone, shape, density, glass],
+    () => lookConfigSnippet({ direction, theme, color: direction ? directionById(direction).color : activeSeedColor, harmony, spot, sidebar, ground, tone, shape, density, glass }),
+    [direction, theme, activeSeedColor, harmony, spot, sidebar, ground, tone, shape, density, glass],
   )
 
   // Only the active demo mounts so heavy assemblies stay off the initial render path.
@@ -778,34 +814,61 @@ export function ShowcaseShell({
           />
         )
         break
-      case 'prototypes':
-        content = (
-          <ExamplesView
-            id={id}
-            animated={animated}
-            density={density}
-            look={{ scheme, shape, radii, harmony, tone, sidebar, ground, sound }}
-            onSound={setSound}
-            onOpenLook={() => setLook(true)}
-          />
-        )
-        break
       default:
-        content = <ChapterIndex view={view} animated={animated} />
+        content = activeDirectionChapter ? (
+          <React.Suspense fallback={<Column pad="xl"><Text role="status">Loading direction…</Text></Column>}>
+            <DirectionPage
+              direction={activeDirectionChapter.direction}
+              scheme={scheme}
+              animated={animated}
+              sound={sound}
+              onScheme={setScheme}
+            />
+          </React.Suspense>
+        ) : (
+          <ChapterIndex view={view} animated={animated} />
+        )
     }
   }
 
+  const directionBarValue = activeDirectionChapter ? activeDirectionChapter.direction : (direction ?? 'base')
+  const handleDirectionBarChange = (raw: string) => {
+    const next: DirectionId | null = isDirectionId(raw) ? raw : null
+    if (activeDirectionChapter) {
+      if (next) {
+        go(directionViewOf(next))
+      } else {
+        setDirection(null)
+        go('overview')
+      }
+      return
+    }
+    setDirection(next)
+  }
+
+  const activeIconPack = rootDirection ? (AMBIENT_PACKS[directionById(rootDirection).iconPack] ?? DREAMDIVER_ICONS) : DREAMDIVER_ICONS
+
   return (
+    <IconProvider pack={activeIconPack}>
     <Go.Provider value={go}>
       <LookSearch.Provider value={lookSearch}>
-        <InteractionSound {...sound} samples={soundSamples} />
+        <InteractionSound
+          {...sound}
+          pack={rootSoundPack ?? undefined}
+          samples={rootSoundPack ? ambientSoundSamples : soundSamples}
+        />
         <ShowcaseCommands
           route={{ view, id }}
+          direction={direction}
           scheme={scheme}
           lookOpen={look}
           animated={animated}
           canResetLook={canResetLook}
           onGo={go}
+          onDirection={(next) => {
+            if (activeDirectionChapter && next) go(directionViewOf(next))
+            else setDirection(next)
+          }}
           onScheme={setScheme}
           onToggleLook={() => setLook((prev) => !prev)}
           onToggleAnimated={() => setAnimated((prev) => !prev)}
@@ -823,6 +886,22 @@ export function ShowcaseShell({
                 <DrawerButton label="Open navigation" onOpen={() => setMenu(true)} />
                 <ToolbarBrand name="Sigrid" page={breadcrumb} />
                 <ToolbarSpacer />
+                <Select
+                  size="sm"
+                  variant="quiet"
+                  aria-label="Style direction"
+                  options={DIRECTION_BAR_OPTIONS}
+                  value={directionBarValue}
+                  animated={animated}
+                  onValueChange={handleDirectionBarChange}
+                  renderMark={(opt) => (
+                    <span
+                      aria-hidden="true"
+                      className="size-2.5 shrink-0 rounded-full"
+                      style={{ background: opt.swatch }}
+                    />
+                  )}
+                />
                 <ToolbarButton
                   variant="quiet"
                   label="Search showcase"
@@ -955,5 +1034,6 @@ export function ShowcaseShell({
         <CommandPalette animated={animated} />
       </LookSearch.Provider>
     </Go.Provider>
+    </IconProvider>
   )
 }

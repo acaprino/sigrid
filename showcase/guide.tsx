@@ -137,7 +137,7 @@ const LEVELS: readonly { name: string; text: string; view?: 'components' | 'prac
   { name: 'Primitives', text: 'One control or one surface each, with no idea of what it holds: buttons, fields, checks, menus, sheets, hints, icons, and the parts a screen is laid out with. From the entry /primitives.', view: 'components', id: 'button', see: 'the primitives' },
   { name: 'Components', text: 'Primitives put together for one need: a field with its label and its error, a date, a search box, a note, a row that opens, a list of items, a message, a notice. From the entry /components.', view: 'components', id: 'note', see: 'a component' },
   { name: 'Assemblies', text: 'Components that do a whole function together: the command palette, a conversation and its field, a recording with its transcript, a dictation, a deck decided one card at a time, a tree, the attachments; and, each on an entry of its own, a table, a long list, a list put in order by hand, a rich text field and a graph canvas.', view: 'components', id: 'chat', see: 'a conversation' },
-  { name: 'Applications, as examples', text: 'Whole apps made of the three levels above and nothing else, in the one frame of an app (AppShell, from /layout), wired to a Tauri desktop or mobile host by @acaprino/sigrid/tauri; the app editor lays one out and exports it. They are there to start from.', view: 'examples', id: 'examples-disk-sweep', see: 'an app in the sheet frame' },
+  { name: 'Applications, in five directions', text: 'Whole flagship apps composed strictly from the three levels above inside DirectionShell, wired to a Tauri desktop or mobile host by @acaprino/sigrid/tauri; the app editor lays one out and exports it.', view: 'examples', see: 'the five flagship direction apps' },
 ]
 
 /** What the toolkit rests on, as the README says it, each with where to see it. */
@@ -709,7 +709,7 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
                     ))}
                   </div>
                 </div>
-                <See view="prototypes" id="examples-pocket-ledger">Follow one payment from review to receipt</See>
+                <See view="direction-clean">Follow multi-pane mail and case records in Ashfall</See>
               </Section>
               <Section id="guidelines-checks" icon="service" title="Automated design checks" note={<>These commands run in CI on every push alongside the typecheck. Document exceptions on the preceding line with <Code>{'design-check-ignore-next-line <rule>: <cause>'}</Code>.</>}>
                 <dl className="@container flex max-w-3xl flex-col">
@@ -981,11 +981,11 @@ export function PracticesView({
               ]}
             />
             <div className="flex flex-wrap gap-x-6 gap-y-2">
-              <See view="examples" id="examples-disk-sweep">
-                Disk Sweep, in the sheet frame
+              <See view="direction-dreamdiver">
+                Dreamdiver, in the sheet frame
               </See>
-              <See view="examples" id="examples-leaf-notes">
-                Leaf Notes, with one top row
+              <See view="direction-desk">
+                Margin, with a flush menu and docked panes
               </See>
               <See view="components" id="document-tabs">
                 DocumentTabs

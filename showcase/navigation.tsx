@@ -1,24 +1,25 @@
-// Calm, spatially stable (R14) showcase navigation, sibling switcher, and single unified Ctrl+K / `/` command palette.
+// Calm, spatially stable (R14) two-tier showcase navigation, sibling switcher, and unified Ctrl+K / `/` command palette.
 import * as React from 'react'
+import { DIRECTIONS, type DirectionId } from '../src/index'
 import { Button, Icon, Select } from '../src/primitives'
 import { NavItem, Sidebar, SidebarGroup } from '../src/layout'
 import { useCommand, useCommandPalette, type CommandDeclaration } from '../src/assemblies'
 import {
   ADHD_FLOWS,
-  ADHD_PRACTICE,
-  BUILDING_BLOCKS,
+  AGENTS_GUIDE,
+  BASE_ENGINES_CHAPTERS,
+  BASE_PARTS_CHAPTERS,
+  BASE_RULES_CHAPTERS,
   DEMOS,
-  GUIDE_CHAPTERS,
-  OVERVIEW,
-  PROTOTYPES,
-  SYSTEM_CHAPTERS,
+  DIRECTION_CHAPTERS,
   TUTORIAL,
   TUTORIAL_CHAPTERS,
   VIEWS,
   adjacentDemos,
   destination,
+  directionViewOf,
   findDemo,
-  findPrototype,
+  findDirectionChapter,
   findTutorialLesson,
   type DemoEntry,
   type Destination,
@@ -49,7 +50,6 @@ export function useShowcaseNav(initialParams: URLSearchParams) {
       if (!current.id) {
         const origin = current.view === target.view && target.id ? document.getElementById(`catalog-link-${target.id}`) : null
         const pane = origin?.closest('main')
-        // The shell scrolls its own pane, which browser history cannot restore for us.
         if (pane || history.state?.catalogReturn) {
           const catalogReturn = pane && origin ? { view: current.view, link: origin.id, top: pane.scrollTop } : null
           history.replaceState({ ...history.state, catalogReturn }, '')
@@ -75,7 +75,6 @@ export function useShowcaseNav(initialParams: URLSearchParams) {
 
   React.useLayoutEffect(() => {
     const { id, revision } = route
-    // Measure the destination after its page has committed.
     const frame = requestAnimationFrame(() => {
       const saved = history.state?.catalogReturn
       if (route.fromHistory && !id && saved?.view === route.view) {
@@ -91,7 +90,7 @@ export function useShowcaseNav(initialParams: URLSearchParams) {
       const target = id ? document.getElementById(id) : null
       const heading = document.getElementById(id ? `${id}-title` : 'showcase-title')
       if (revision > 0 && !new URLSearchParams(location.search).has('open')) heading?.focus({ preventScroll: true })
-      if (findDemo(id) || findPrototype(id) || findTutorialLesson(id) || id.startsWith('adhd-') || id.startsWith('philosophy-')) {
+      if (findDemo(id) || findDirectionChapter(route.view) || findTutorialLesson(id) || id.startsWith('adhd-') || id.startsWith('philosophy-')) {
         document.getElementById('showcase-content')?.closest('main')?.scrollTo(0, 0)
       } else if (target) {
         target.scrollIntoView({ block: 'start' })
@@ -163,8 +162,10 @@ export function DemoPager({ demo }: { demo: NonNullable<ReturnType<typeof findDe
 }
 
 /**
- * Spatially stable (R14) showcase navigation: three fixed groups (`Start`, `Catalog`, `Reference`) that never shift
- * length or inject 20+ sub-items while browsing. Global search lives in one place: `Search · Ctrl K` (or `/`).
+ * Spatially stable (R14) two-tier showcase navigation:
+ * - Tier 1 · Base: `Base · Rules`, `Base · Parts`, `Base · Engines` (each capped at <=5 items, zero apps).
+ * - Tier 2 · Directions: `Directions` (5 closed skins, each with its flagship model app).
+ * - Tools: `For agents` + standalone studio links at the foot.
  */
 export function ShowcaseIndex({
   route,
@@ -186,12 +187,13 @@ export function ShowcaseIndex({
   const { view } = route
   const link = useShowcaseLinks()
 
-  const nav = (entry: (typeof VIEWS)[number]) => (
+  const nav = (entry: (typeof VIEWS)[number], end?: React.ReactNode) => (
     <NavItem
       key={entry.id}
       {...link(entry.id)}
       current={view === entry.id}
       icon={<Icon name={entry.icon} />}
+      end={end}
     >
       {entry.label}
     </NavItem>
@@ -215,35 +217,48 @@ export function ShowcaseIndex({
       onOpenChange={onOpenChange}
       animated={animated}
       footer={
-        <Button variant="ghost" size="sm" asChild className="w-full justify-start text-sidebar-ink hover:bg-sidebar-ink/10 hover:text-sidebar-ink">
-          <a href="builder.html" target="_blank" rel="noopener noreferrer">
-            <Icon name="external" />
-            App editor
-          </a>
-        </Button>
+        <div className="flex w-full flex-col gap-0.5">
+          <Button variant="ghost" size="sm" asChild className="w-full justify-start text-sidebar-ink hover:bg-sidebar-ink/10 hover:text-sidebar-ink">
+            <a href="builder.html" target="_blank" rel="noopener noreferrer">
+              <Icon name="external" />
+              App editor
+            </a>
+          </Button>
+          <Button variant="ghost" size="sm" asChild className="w-full justify-start text-sidebar-ink hover:bg-sidebar-ink/10 hover:text-sidebar-ink">
+            <a href="chrome-lab.html" target="_blank" rel="noopener noreferrer">
+              <Icon name="layout" />
+              Chrome lab
+            </a>
+          </Button>
+          <Button variant="ghost" size="sm" asChild className="w-full justify-start text-sidebar-ink hover:bg-sidebar-ink/10 hover:text-sidebar-ink">
+            <a href="progress-study.html" target="_blank" rel="noopener noreferrer">
+              <Icon name="stats" />
+              Progress study
+            </a>
+          </Button>
+        </div>
       }
     >
-      <SidebarGroup label="Start" icon={<Icon name="home" />}>
-        {nav(OVERVIEW)}
-        <NavItem
-          key={TUTORIAL.id}
-          {...link(TUTORIAL.id)}
-          current={view === TUTORIAL.id}
-          icon={<Icon name={TUTORIAL.icon} />}
-          end={tutorialProgress}
-        >
-          {TUTORIAL.label}
-        </NavItem>
-        {nav(ADHD_PRACTICE)}
+      <SidebarGroup label="Base · Rules" icon={<Icon name="tasks" />}>
+        {BASE_RULES_CHAPTERS.map((entry) =>
+          entry.id === TUTORIAL.id ? nav(entry, tutorialProgress) : nav(entry),
+        )}
       </SidebarGroup>
 
-      <SidebarGroup label="Catalog" icon={<Icon name="all" />}>
-        {SYSTEM_CHAPTERS.map((entry) => nav(entry))}
-        {BUILDING_BLOCKS.map((entry) => nav(entry))}
+      <SidebarGroup label="Base · Parts" icon={<Icon name="layers" />}>
+        {BASE_PARTS_CHAPTERS.map((entry) => nav(entry))}
       </SidebarGroup>
 
-      <SidebarGroup label="Reference" icon={<Icon name="journal" />}>
-        {GUIDE_CHAPTERS.map((entry) => nav(entry))}
+      <SidebarGroup label="Base · Engines" icon={<Icon name="sliders" />}>
+        {BASE_ENGINES_CHAPTERS.map((entry) => nav(entry))}
+      </SidebarGroup>
+
+      <SidebarGroup label="Directions" icon={<Icon name="colors" />}>
+        {DIRECTION_CHAPTERS.map((entry) => nav(entry))}
+      </SidebarGroup>
+
+      <SidebarGroup label="Agents" icon={<Icon name="ai" />}>
+        {nav(AGENTS_GUIDE)}
       </SidebarGroup>
     </Sidebar>
   )
@@ -254,14 +269,16 @@ function CommandBinding(props: CommandDeclaration) {
   return null
 }
 
-/** One global search (`Ctrl+K` or `/`) reaches every chapter, tutorial lesson, ADHD flow, demo, prototype, and Look action. */
+/** One global search (`Ctrl+K` or `/`) reaches every chapter, tutorial lesson, ADHD flow, demo, direction, and Look action. */
 export function ShowcaseCommands({
   route,
+  direction,
   scheme,
   lookOpen,
   animated,
   canResetLook,
   onGo,
+  onDirection,
   onScheme,
   onToggleLook,
   onToggleAnimated,
@@ -269,11 +286,13 @@ export function ShowcaseCommands({
   onOpenEditor,
 }: {
   route: Destination
+  direction: DirectionId | null
   scheme: 'light' | 'dark'
   lookOpen: boolean
   animated: boolean
   canResetLook: boolean
   onGo: (view: ViewId, id?: string) => void
+  onDirection: (direction: DirectionId | null) => void
   onScheme: (scheme: 'light' | 'dark') => void
   onToggleLook: () => void
   onToggleAnimated: () => void
@@ -310,6 +329,15 @@ export function ShowcaseCommands({
     icon: <Icon name="moveRight" />,
     when: Boolean(after),
     run: () => { if (after) onGo(after.view, after.id) },
+  })
+  useCommand({
+    id: 'showcase.direction.base',
+    label: 'Dress in Base (no direction)',
+    group: 'Direction skin',
+    icon: <Icon name="layers" />,
+    checked: direction === null,
+    keywords: 'base neutral default direction skin',
+    run: () => onDirection(null),
   })
   useCommand({
     id: 'showcase.look.light',
@@ -366,6 +394,18 @@ export function ShowcaseCommands({
 
   return (
     <>
+      {DIRECTIONS.map((dir) => (
+        <CommandBinding
+          key={`skin-${dir.id}`}
+          id={`showcase.direction.${dir.id}`}
+          label={`Dress in ${dir.label}`}
+          group="Direction skin"
+          icon={<Icon name="colors" />}
+          checked={direction === dir.id}
+          keywords={`${dir.id} ${dir.label} ${dir.description} skin dress`}
+          run={() => onDirection(dir.id)}
+        />
+      ))}
       {VIEWS.map((entry) => (
         <CommandBinding
           key={entry.id}
@@ -376,6 +416,18 @@ export function ShowcaseCommands({
           checked={view === entry.id && !id}
           keywords={entry.description}
           run={() => onGo(entry.id)}
+        />
+      ))}
+      {DIRECTION_CHAPTERS.map((dir) => (
+        <CommandBinding
+          key={`app-${dir.id}`}
+          id={`showcase.flagship.${dir.direction}`}
+          label={`${dir.appName} (${dir.label} flagship app)`}
+          group="Flagship apps"
+          icon={<Icon name={dir.icon} />}
+          checked={view === dir.id}
+          keywords={`${dir.appName} ${dir.label} ${dir.origin} ${dir.description}`}
+          run={() => onGo(directionViewOf(dir.direction))}
         />
       ))}
       {TUTORIAL_CHAPTERS.map((lesson, index) => (
@@ -412,18 +464,6 @@ export function ShowcaseCommands({
           checked={id === demo.id}
           keywords={`${demo.id} ${demo.group} ${demo.description} ${demo.keywords ?? ''}`}
           run={() => onGo(demo.view, demo.id)}
-        />
-      ))}
-      {PROTOTYPES.map((prototype) => (
-        <CommandBinding
-          key={prototype.id}
-          id={`showcase.prototype.${prototype.id}`}
-          label={prototype.title}
-          group="App prototypes"
-          icon={<Icon name={prototype.icon} />}
-          checked={view === 'prototypes' && (id === prototype.id || (!id && prototype === PROTOTYPES[0]))}
-          keywords={prototype.keywords}
-          run={() => onGo('prototypes', prototype.id)}
         />
       ))}
     </>

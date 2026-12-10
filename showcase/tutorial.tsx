@@ -1152,7 +1152,7 @@ function LayoutStep({ animated }: { animated: boolean }) {
         footerLink={
           <>
             <See view="layouts">Explore Layouts</See>
-            <See view="prototypes">Inspect 14 App prototypes</See>
+            <See view="direction-neotokyo">Inspect 5 flagship direction apps</See>
           </>
         }
         animated={animated}
