@@ -464,7 +464,7 @@ const PLACES: readonly (DirectionPlace & { id: DeskPlaceId; icon: IconName; keys
 
 const TAPE = QUOTES.slice(0, 8)
 
-function Workstation({ scheme, onToggleScheme, place, onPlaceChange, direction, frame }: { scheme: ThemeScheme; onToggleScheme: () => void; place: DeskPlaceId; onPlaceChange: (place: DeskPlaceId) => void; direction: DirectionId; frame?: Partial<FrameDef> | undefined }) {
+function Workstation({ scheme, onToggleScheme, place, onPlaceChange, direction, frame, expandedToolbar = false, onExpandedToolbarChange }: { scheme: ThemeScheme; onToggleScheme: () => void; place: DeskPlaceId; onPlaceChange: (place: DeskPlaceId) => void; direction: DirectionId; frame?: Partial<FrameDef> | undefined; expandedToolbar?: boolean; onExpandedToolbarChange?: (expanded: boolean) => void }) {
   const palette = useCommandPalette()
   const [muted, setMuted] = React.useState(false)
   const [notices, setNotices] = React.useState<ToastItem[]>([])
@@ -477,6 +477,14 @@ function Workstation({ scheme, onToggleScheme, place, onPlaceChange, direction, 
   useCommand({ id: 'desk.buy', label: 'Buy', keys: 'F8', run: () => say('Buy ticket opened: EURUSD 2.00') })
   useCommand({ id: 'desk.sell', label: 'Sell', keys: 'F9', run: () => say('Sell ticket opened: EURUSD 2.00') })
   useCommand({ id: 'desk.reconnect', label: 'Reconnect', keys: 'F12', run: () => say('Gateway reconnected in 12 ms') })
+  useCommand({
+    id: 'desk.toolbar',
+    label: expandedToolbar ? 'Compact toolbar' : 'Expand toolbar',
+    group: 'View',
+    keys: 'Ctrl+Shift+T',
+    checked: expandedToolbar,
+    run: () => onExpandedToolbarChange?.(!expandedToolbar),
+  })
   const dayPnl = POSITIONS.reduce((sum, p) => sum + p.pnl, 0)
 
   const menus: MenubarMenu[] = [
@@ -509,6 +517,9 @@ function Workstation({ scheme, onToggleScheme, place, onPlaceChange, direction, 
             </DropdownMenuCheckboxItem>
           ))}
           <DropdownMenuSeparator />
+          <DropdownMenuCheckboxItem checked={expandedToolbar} onCheckedChange={(checked) => onExpandedToolbarChange?.(Boolean(checked))}>
+            Expanded toolbar <DropdownMenuShortcut>{formatKeys('Ctrl+Shift+T')}</DropdownMenuShortcut>
+          </DropdownMenuCheckboxItem>
           <DropdownMenuItem inset onSelect={onToggleScheme}>
             {scheme === 'dark' ? 'Light theme' : 'Dark theme'}
           </DropdownMenuItem>
@@ -544,19 +555,13 @@ function Workstation({ scheme, onToggleScheme, place, onPlaceChange, direction, 
           <DropdownMenuCheckboxItem checked={muted} onCheckedChange={() => setMuted((m) => !m)}>
             Mute sounds
           </DropdownMenuCheckboxItem>
+          <DropdownMenuItem inset onSelect={() => say('Gateway reconnected in 12 ms')}>
+            Reconnect gateway <DropdownMenuShortcut>F12</DropdownMenuShortcut>
+          </DropdownMenuItem>
           <DropdownMenuItem inset onSelect={() => palette.setOpen(true)}>
             Commands <DropdownMenuShortcut>{formatKeys('Ctrl+K')}</DropdownMenuShortcut>
           </DropdownMenuItem>
         </>
-      ),
-    },
-    {
-      id: 'agents',
-      label: 'Agents',
-      items: (
-        <DropdownMenuItem inset onSelect={() => say('Gateway reconnected in 12 ms')}>
-          Reconnect gateway <DropdownMenuShortcut>F12</DropdownMenuShortcut>
-        </DropdownMenuItem>
       ),
     },
     {
@@ -578,7 +583,7 @@ function Workstation({ scheme, onToggleScheme, place, onPlaceChange, direction, 
   return (
     <DirectionShell
       direction={direction}
-      frame={frame}
+      frame={{ ...frame, nav: expandedToolbar ? 'keys' : 'tabs' }}
       brand={{ name: 'Margin', mark: <Icon name="candlestick" /> }}
       places={PLACES}
       place={place}
@@ -586,9 +591,28 @@ function Workstation({ scheme, onToggleScheme, place, onPlaceChange, direction, 
       menus={menus}
       menusLabel="Application menu"
       tools={
-        <ToolbarButton label="Commands" icon={<Icon name="search" />} shortcut={formatKeys('Ctrl+K')} variant="quiet" onClick={() => palette.setOpen(true)}>
-          Commands
-        </ToolbarButton>
+        <>
+          {!expandedToolbar ? (
+            <>
+              <ToolbarButton label="Buy EURUSD" icon={<Icon name="trendUp" />} variant="quiet" onClick={() => say('Buy ticket opened: EURUSD 2.00')}>
+                Buy
+              </ToolbarButton>
+              <ToolbarButton label="Sell EURUSD" icon={<Icon name="trendDown" />} variant="quiet" onClick={() => say('Sell ticket opened: EURUSD 2.00')}>
+                Sell
+              </ToolbarButton>
+              <ToolbarSeparator />
+            </>
+          ) : null}
+          <ToolbarButton
+            label={expandedToolbar ? 'Flatten toolbar to tabs' : 'Expand icon toolbar'}
+            icon={<Icon name={expandedToolbar ? 'chevronUp' : 'chevronDown'} />}
+            pressed={expandedToolbar}
+            variant="quiet"
+            onClick={() => onExpandedToolbarChange?.(!expandedToolbar)}
+          />
+          <ToolbarButton label={scheme === 'dark' ? 'Switch to light' : 'Switch to dark'} icon={<Icon name={scheme === 'dark' ? 'sun' : 'moon'} />} variant="quiet" onClick={onToggleScheme} />
+          <ToolbarButton label="Commands" icon={<Icon name="search" />} shortcut={formatKeys('Ctrl+K')} variant="quiet" onClick={() => palette.setOpen(true)} />
+        </>
       }
       keys={
         <>
@@ -649,7 +673,7 @@ function Workstation({ scheme, onToggleScheme, place, onPlaceChange, direction, 
     >
       {place === 'terminal' ? (
         <div className="h-full">
-          <Dock label="Trading panels" components={DOCK_COMPONENTS} defaultLayout={layTerminal} groupActions={['float', 'maximize']} gap={0} />
+          <Dock label="Trading panels" components={DOCK_COMPONENTS} defaultLayout={layTerminal} groupActions={['float', 'maximize']} gap={4} />
         </div>
       ) : place === 'board' ? (
         <Board />
@@ -883,12 +907,48 @@ function Phone({ direction, frame }: { direction: DirectionId; frame?: Partial<F
   )
 }
 
-export function DeskDemo({ scheme, onToggleScheme, place, onPlaceChange, direction = 'desk', frame, phone = false }: { scheme: ThemeScheme; onToggleScheme: () => void; place?: DeskPlaceId; onPlaceChange?: (place: DeskPlaceId) => void; direction?: DirectionId; frame?: Partial<FrameDef>; phone?: boolean }) {
+export function DeskDemo({
+  scheme,
+  onToggleScheme,
+  place,
+  onPlaceChange,
+  direction = 'desk',
+  frame,
+  phone = false,
+  expandedToolbar,
+  onExpandedToolbarChange,
+}: {
+  scheme: ThemeScheme
+  onToggleScheme: () => void
+  place?: DeskPlaceId
+  onPlaceChange?: (place: DeskPlaceId) => void
+  direction?: DirectionId
+  frame?: Partial<FrameDef>
+  phone?: boolean
+  expandedToolbar?: boolean
+  onExpandedToolbarChange?: (expanded: boolean) => void
+}) {
   const [own, setOwn] = React.useState<DeskPlaceId>('terminal')
+  const [ownExpanded, setOwnExpanded] = React.useState(false)
+  const isExpanded = expandedToolbar ?? ownExpanded
+  const setExpanded = onExpandedToolbarChange ?? setOwnExpanded
   return (
     <WordsProvider words={DEFAULT_WORDS} locale="en-US">
       <CommandsProvider>
-        {phone ? <Phone direction={direction} frame={frame} /> : <Workstation scheme={scheme} onToggleScheme={onToggleScheme} place={place ?? own} onPlaceChange={onPlaceChange ?? setOwn} direction={direction} frame={frame} />}
+        {phone ? (
+          <Phone direction={direction} frame={frame} />
+        ) : (
+          <Workstation
+            scheme={scheme}
+            onToggleScheme={onToggleScheme}
+            place={place ?? own}
+            onPlaceChange={onPlaceChange ?? setOwn}
+            direction={direction}
+            frame={frame}
+            expandedToolbar={isExpanded}
+            onExpandedToolbarChange={setExpanded}
+          />
+        )}
       </CommandsProvider>
     </WordsProvider>
   )

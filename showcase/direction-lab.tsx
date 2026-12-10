@@ -1068,6 +1068,8 @@ function DeskFrame({
   place,
   onPlaceChange,
   onToggleScheme,
+  expandedToolbar,
+  onExpandedToolbarChange,
 }: {
   scheme: ThemeScheme
   color: string
@@ -1077,6 +1079,8 @@ function DeskFrame({
   place: DeskPlaceId
   onPlaceChange: (place: DeskPlaceId) => void
   onToggleScheme: () => void
+  expandedToolbar?: boolean
+  onExpandedToolbarChange?: (expanded: boolean) => void
 }) {
   const ref = React.useRef<HTMLDivElement>(null)
   const [layer, setLayer] = React.useState<HTMLDivElement | null>(null)
@@ -1085,7 +1089,7 @@ function DeskFrame({
     if (el) applyDirection(el, 'desk', { scheme, color })
   }, [scheme, color])
 
-  const corner = width < 600 ? 'rounded-[32px]' : ''
+  const corner = width < 600 ? 'rounded-[32px]' : 'rounded-lg'
 
   return (
     <div className="flex flex-col items-center gap-2">
@@ -1095,7 +1099,16 @@ function DeskFrame({
       <div ref={ref} style={{ width, height, ['--app-height' as string]: `${height}px` }} className={`relative overflow-hidden border border-line bg-paper text-ink shadow-lg ${corner}`}>
         <IconProvider pack={ICON_PACK_FOR.desk}>
           <PortalContainerProvider container={layer}>
-            <DeskDemo scheme={scheme} onToggleScheme={onToggleScheme} place={place} onPlaceChange={onPlaceChange} direction="desk" phone={width < 600} />
+            <DeskDemo
+              scheme={scheme}
+              onToggleScheme={onToggleScheme}
+              place={place}
+              onPlaceChange={onPlaceChange}
+              direction="desk"
+              phone={width < 600}
+              expandedToolbar={expandedToolbar}
+              onExpandedToolbarChange={onExpandedToolbarChange}
+            />
           </PortalContainerProvider>
           <div ref={setLayer} className="pointer-events-none absolute inset-0 z-40 transform-gpu *:pointer-events-auto" />
         </IconProvider>
@@ -1155,6 +1168,7 @@ function DirectionLab() {
   const [deskSeed, setDeskSeed] = React.useState<string>('#0b62c4')
   const [deskView, setDeskView] = React.useState<DeskView>(initialDeskView)
   const [deskPlace, setDeskPlace] = React.useState<DeskPlaceId>(initialDeskPlace)
+  const [deskExpandedToolbar, setDeskExpandedToolbar] = React.useState<boolean>(params.get('ribbon') === '1')
   const [cleanDensity, setCleanDensity] = React.useState<'normal' | 'compact'>(initialDensity)
   const [view, setView] = React.useState<ViewMode>(initialView)
   const [ddView, setDdView] = React.useState<DreamdiverView>(initialDdView)
@@ -1364,6 +1378,8 @@ function DirectionLab() {
                       place={deskPlace}
                       onPlaceChange={setDeskPlace}
                       onToggleScheme={toggleScheme}
+                      expandedToolbar={deskExpandedToolbar}
+                      onExpandedToolbarChange={setDeskExpandedToolbar}
                     />
                     <DeskFrame
                       scheme={scheme}
@@ -1387,6 +1403,8 @@ function DirectionLab() {
                       place={deskPlace}
                       onPlaceChange={setDeskPlace}
                       onToggleScheme={toggleScheme}
+                      expandedToolbar={deskExpandedToolbar}
+                      onExpandedToolbarChange={setDeskExpandedToolbar}
                     />
                     <DeskFrame
                       scheme="dark"
@@ -1397,6 +1415,8 @@ function DirectionLab() {
                       place={deskPlace}
                       onPlaceChange={setDeskPlace}
                       onToggleScheme={toggleScheme}
+                      expandedToolbar={deskExpandedToolbar}
+                      onExpandedToolbarChange={setDeskExpandedToolbar}
                     />
                   </div>
                 ) : (
@@ -1409,6 +1429,8 @@ function DirectionLab() {
                     place={deskPlace}
                     onPlaceChange={setDeskPlace}
                     onToggleScheme={toggleScheme}
+                    expandedToolbar={deskExpandedToolbar}
+                    onExpandedToolbarChange={setDeskExpandedToolbar}
                   />
                 )
               ) : lab === 'dreamdiver' ? (

@@ -107,11 +107,11 @@ export const DIRECTIONS: readonly DirectionDef[] = [
   {
     id: 'desk',
     label: 'Margin',
-    description: 'Trading terminals and dense dashboards: square panels, 24px rows, monospaced figures',
+    description: 'Trading terminals and dense dashboards: modular docked panes, low menu+tabs bar, 22px rows, monospaced figures',
     // design-check-ignore-next-line color-value: recommended seed colour for the Desk direction
     color: '#0b62c4',
     tone: 'balanced',
-    density: densityWith('compact', { control: { md: 28, sm: 24, xs: 24 }, pad: { md: 10, sm: 8, xs: 6 }, row: { height: 24, pad: 2 } }),
+    density: densityWith('compact', { control: { md: 26, sm: 24, xs: 22 }, pad: { md: 8, sm: 6, xs: 4 }, row: { height: 22, pad: 2 } }),
     font: 'plex',
     heading: null,
     numeric: { font: 'mono' },
@@ -119,7 +119,7 @@ export const DIRECTIONS: readonly DirectionDef[] = [
     iconPack: 'lucide',
     soundPack: 'desk',
     motion: { ease: 'ease-out', pace: 0.7 },
-    frame: { id: 'workstation', shell: 'line', top: 'menu', nav: 'keys', statusBar: true, ground: 'paper', measure: 'full', bar: 'low', window: 'square', foot: 'both' },
+    frame: { id: 'workstation', shell: 'sheet', top: 'menu', nav: 'tabs', statusBar: true, ground: 'paper', measure: 'full', bar: 'low', window: 'soft', foot: 'both' },
   },
   {
     id: 'kinetic',
@@ -234,10 +234,10 @@ function deskSurfaces(from: { readonly light: Surfaces; readonly dark: Surfaces 
   const { glass: _light, ...light } = from.light
   const { glass: _dark, ...dark } = from.dark
   return {
-    // design-check-ignore-next-line color-value: the stated warm paper light ladder of the Desk direction
-    light: { ...light, paper: '#fdfdfc', sidebar: '#f7f5f3', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#dddad5', ink: '#1f1e19', mute: '#5f5b4e' },
-    // design-check-ignore-next-line color-value: the stated blue-slate dark ladder of the Desk direction
-    dark: { ...dark, paper: '#0d1117', sidebar: '#090c10', raised: '#161b22', overlay: '#161b22', popover: '#23282f', line: '#323943', ink: '#eceff4', mute: '#8b97a7' },
+    // design-check-ignore-next-line color-value: the stated warm paper light ladder of the Margin (desk) direction
+    light: { ...light, paper: '#fcfbfa', sidebar: '#eceae5', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#dcd8d1', ink: '#1f1e19', mute: '#5c584c' },
+    // design-check-ignore-next-line color-value: the stated blue-slate dark ladder of the Margin (desk) direction
+    dark: { ...dark, paper: '#11161e', sidebar: '#080b0f', raised: '#171d27', overlay: '#171d27', popover: '#222a36', line: '#2d3644', ink: '#edf0f5', mute: '#8b97a7' },
   }
 }
 
@@ -260,7 +260,7 @@ export function directionTheme(pick: DirectionThemePick): ThemeDef {
   if (def.id === 'neotokyo') return ambientTheme({ ambient: 'neotokyo', id, label, color, spot: pick.spot })
   if (def.id === 'desk') {
     const base = colorTheme({ id, label, color, spot: isAccentColor(pick.spot) ? pick.spot : null, harmony: 'monochromatic', sidebar: 'tenue', material: 'solid' })
-    return { ...base, shape: 'square', controls: 'strong', keys: 'boxed', surfaces: deskSurfaces(base.surfaces!) }
+    return { ...base, shape: 'sharp', controls: 'divider', keys: 'boxed', surfaces: deskSurfaces(base.surfaces!) }
   }
   if (def.id === 'kinetic') {
     const base = colorTheme({ id, label, color, spot: pick.spot, material: 'solid' })
