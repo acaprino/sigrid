@@ -264,6 +264,7 @@ function DirectionShell({
   const resolvedContentLabel = contentLabel ?? activePlace?.label ?? brandName
 
   const useUnifiedTop = !narrow && resolved.shell === "sheet" && resolved.top === "unified" && effectiveNav === "sidebar"
+  const useFramelessTop = !narrow && resolved.top === "none" && effectiveNav === "sidebar"
   const narrowUsesBottomTabs = narrow && places.length <= MAX_BAR_PLACES
   const narrowUsesPlacesDrawer = narrow && places.length > MAX_BAR_PLACES
 
@@ -308,7 +309,7 @@ function DirectionShell({
       />
     ) : null
 
-  const wideTitleBar = useUnifiedTop ? undefined : (
+  const wideTitleBar = useUnifiedTop || useFramelessTop ? undefined : (
     <TitleBar dragProps={dragProps} windowControls={windowControls}>
       <Toolbar aria-label={brandName}>
         {wideDrawerTrigger}
@@ -359,6 +360,13 @@ function DirectionShell({
   )
 
   const lineBorder = resolved.shell === "line" ? "border-e border-line" : undefined
+  const framelessHeader = useFramelessTop ? (
+    <div data-slot="ambient-shell-frameless-head" className="flex min-w-0 items-center justify-between gap-1 px-1 py-1">
+      <ToolbarBrand name={brandName} mark={brandMark} />
+      {tools ? <div className="flex shrink-0 items-center gap-0.5">{tools}</div> : null}
+    </div>
+  ) : undefined
+
   const wideSidebar =
     narrow
       ? undefined
@@ -369,7 +377,7 @@ function DirectionShell({
             collapsed={useUnifiedTop ? undefined : collapsed}
             onCollapsedChange={useUnifiedTop ? undefined : setCollapsed}
             animated={animated}
-            header={useUnifiedTop ? undefined : sidebarHeader}
+            header={useUnifiedTop ? undefined : (sidebarHeader ?? framelessHeader)}
             footer={sidebarFooter}
             className={lineBorder}
           >

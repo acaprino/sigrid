@@ -18,6 +18,7 @@ import {
   type DirectionId,
   type ThemeScheme,
 } from '../src/index'
+import { LUCIDE_ICONS } from '../src/icons-lucide'
 import { NEOTOKYO_ICONS } from '../src/icons-neotokyo'
 import { PHOSPHOR_ICONS } from '../src/icons-phosphor'
 import {
@@ -114,7 +115,7 @@ const fmtInt = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!
 const ICON_PACK_FOR = {
   base: DREAMDIVER_ICONS,
   dreamdiver: DREAMDIVER_ICONS,
-  clean: DREAMDIVER_ICONS,
+  clean: LUCIDE_ICONS,
   kinetic: PHOSPHOR_ICONS,
   neotokyo: NEOTOKYO_ICONS,
 } as const
@@ -895,7 +896,7 @@ function DirectionLab() {
   const [scheme, setScheme] = React.useState<ThemeScheme>(initialScheme === 'dark' ? 'dark' : 'light')
   const [seed, setSeed] = React.useState<string>('#d14500')
   const [suiteSeed, setSuiteSeed] = React.useState<string>('#006398')
-  const [officeSeed, setOfficeSeed] = React.useState<string>('#00857a')
+  const [officeSeed, setOfficeSeed] = React.useState<string>('#4f46e5')
   const [cleanDensity, setCleanDensity] = React.useState<'normal' | 'compact'>(initialDensity)
   const [view, setView] = React.useState<ViewMode>(initialView)
   const [ddView, setDdView] = React.useState<DreamdiverView>(
@@ -927,7 +928,7 @@ function DirectionLab() {
     document.documentElement.lang = 'it'
   }, [lab, choice, scheme, seed, suiteSeed, officeSeed, cleanDensity, view, ddView, cleanView])
 
-  const activePack = lab === 'kinetic' ? ICON_PACK_FOR[choice] : DREAMDIVER_ICONS
+  const activePack = lab === 'kinetic' ? ICON_PACK_FOR[choice] : lab === 'clean' ? LUCIDE_ICONS : DREAMDIVER_ICONS
   const toggleScheme = () => setScheme((s) => (s === 'dark' ? 'light' : 'dark'))
 
   return (
@@ -949,7 +950,7 @@ function DirectionLab() {
                 }}
               >
                 <ToggleGroupItem value="dreamdiver">Dreamdiver (Imago)</ToggleGroupItem>
-                <ToggleGroupItem value="clean">Clean (Office)</ToggleGroupItem>
+                <ToggleGroupItem value="clean">Professional</ToggleGroupItem>
                 <ToggleGroupItem value="kinetic">Kinetic (Phazly)</ToggleGroupItem>
               </ToggleGroup>
 
@@ -986,10 +987,10 @@ function DirectionLab() {
                 </>
               ) : lab === 'clean' ? (
                 <>
-                  <ToggleGroup aria-label="Vista Clean" value={cleanView} onValueChange={(v) => setCleanView(v as CleanView)}>
-                    <ToggleGroupItem value="desktop">Desktop (Office)</ToggleGroupItem>
+                  <ToggleGroup aria-label="Vista Professional" value={cleanView} onValueChange={(v) => setCleanView(v as CleanView)}>
+                    <ToggleGroupItem value="desktop">Desktop (Professional)</ToggleGroupItem>
                     <ToggleGroupItem value="pair-scheme">Chiaro + Scuro</ToggleGroupItem>
-                    <ToggleGroupItem value="pair-dreamdiver">Dreamdiver vs Clean</ToggleGroupItem>
+                    <ToggleGroupItem value="pair-dreamdiver">Dreamdiver vs Professional</ToggleGroupItem>
                     <ToggleGroupItem value="mobile">Mobile 390px</ToggleGroupItem>
                   </ToggleGroup>
 
@@ -1152,7 +1153,7 @@ function DirectionLab() {
                     scheme={scheme}
                     color={officeSeed}
                     density={cleanDensity}
-                    caption={`Clean (Office) · ${cleanDensity === 'compact' ? 'Compatto' : 'Normale'} · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 1280×740`}
+                    caption={`Professional · ${cleanDensity === 'compact' ? 'Compatto' : 'Normale'} · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 1280×740`}
                     width={1280}
                     height={740}
                     desktop
@@ -1166,7 +1167,7 @@ function DirectionLab() {
                       scheme="light"
                       color={officeSeed}
                       density={cleanDensity}
-                      caption={`Clean (Office) · Chiaro · ${cleanDensity === 'compact' ? 'Compatto' : 'Normale'} · 1240×660`}
+                      caption={`Professional · Chiaro · ${cleanDensity === 'compact' ? 'Compatto' : 'Normale'} · 1240×660`}
                       width={1240}
                       height={660}
                       desktop
@@ -1178,7 +1179,7 @@ function DirectionLab() {
                       scheme="dark"
                       color={officeSeed}
                       density={cleanDensity}
-                      caption={`Clean (Office) · Scuro · ${cleanDensity === 'compact' ? 'Compatto' : 'Normale'} · 1240×660`}
+                      caption={`Professional · Scuro · ${cleanDensity === 'compact' ? 'Compatto' : 'Normale'} · 1240×660`}
                       width={1240}
                       height={660}
                       desktop
@@ -1205,7 +1206,7 @@ function DirectionLab() {
                       scheme={scheme}
                       color={officeSeed}
                       density={cleanDensity}
-                      caption={`Clean (Office) · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 1240×640`}
+                      caption={`Professional · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 1240×640`}
                       width={1240}
                       height={640}
                       desktop
@@ -1219,7 +1220,7 @@ function DirectionLab() {
                     scheme={scheme}
                     color={officeSeed}
                     density={cleanDensity}
-                    caption={`Clean (Office) · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 390×844`}
+                    caption={`Professional · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 390×844`}
                     width={390}
                     height={844}
                     desktop={false}

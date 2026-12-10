@@ -17,8 +17,13 @@ test('a direction is one preset over one base: with none the toolkit draws as it
   expect(tokensFor(kinetic, 'light').shape['--radius-lg']).toBe('20px')
   expect(directionById('kinetic').density.control.md).toBe(44)
   const clean = directionTheme({ direction: 'clean' })
-  expect(clean.surfaces).toEqual(colorTheme({ id: 'clean', label: 'Clean', color: '#00857a', spot: null, harmony: 'monochromatic', sidebar: 'tenue', ground: 'neutral', material: 'solid' }).surfaces)
+  const cleanLight = tokensFor(clean, 'light').colors as Record<string, string>
+  const cleanDark = tokensFor(clean, 'dark').colors as Record<string, string>
+  expect([cleanLight['paper'], cleanLight['raised'], cleanDark['paper'], cleanDark['raised']]).toEqual(['#ffffff', '#ffffff', '#111214', '#18191d'])
   expect(directionById('clean').density.control.md).toBe(36)
+  expect(directionById('clean').font).toBe('inter')
+  expect(directionById('clean').iconPack).toBe('lucide')
+  expect(directionFrame('clean').top).toBe('none')
   // `dreamdiver` (formerly Imago): slate-tinted ground (#1a202c), compact density, system font, boxed keys, bold tabs, tall status strip, 4px chips, sheet frame.
   const dd = directionTheme({ direction: 'dreamdiver' })
   expect(dd.keys).toBe('boxed')

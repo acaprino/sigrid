@@ -47,11 +47,11 @@ import {
 import { CommandPalette, CommandsProvider, formatKeys, useCommand, useCommandPalette } from '../src/assemblies'
 
 export const OFFICE_SEEDS = [
+  { id: 'indigo', label: 'Indigo (Linear / Qamille)', color: '#4f46e5' },
+  { id: 'graphite', label: 'Obsidian (Vercel / Notion)', color: '#18181b' },
+  { id: 'blue', label: 'Cobalt (Stripe)', color: '#2563eb' },
   { id: 'teal', label: 'Teal (Ethel)', color: '#00857a' },
-  { id: 'indigo', label: 'Indigo (Qamille)', color: '#4f46e5' },
-  { id: 'blue', label: 'Slate Blue', color: '#246fe0' },
   { id: 'green', label: 'Forest', color: '#058527' },
-  { id: 'graphite', label: 'Graphite', color: '#3d4350' },
 ] as const
 
 type PlaceId = 'mail' | 'records' | 'settings'
@@ -349,7 +349,7 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
           </SidebarGroup>
         }
         sidebarFooter={
-          <SidebarAccount name="Alfio Caprino" note="Studio Venti" />
+          <SidebarAccount name="Alfio Caprino" description="Studio Venti" />
         }
         inspector={
           place === 'records' ? (
@@ -488,7 +488,7 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
               <Panel
                 title={activeMail.subject}
                 subtitle={`${activeMail.from} · ${activeMail.time}`}
-                end={
+                actions={
                   <Cluster gap="xs">
                     {panes === 1 ? (
                       <Button variant="ghost" size="sm" onClick={() => setMailPane('aside')}>
@@ -502,7 +502,8 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
                   </Cluster>
                 }
               >
-                <Page width="prose">
+                <Page>
+                  <Column width="prose" gap="lg">
                   <Cluster wrap={false} gap="md" align="center">
                     <Avatar name={activeMail.from} size="sm" />
                     <Column gap="xs">
@@ -556,13 +557,15 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
                       </Button>
                     </Cluster>
                   </Card>
+                  </Column>
                 </Page>
               </Panel>
             ) : null}
           </ContentSplit>
         ) : place === 'records' ? (
-          <Page width="page">
-            {/* Now focus card: hairline border, zero shadow, calm teal primary action */}
+          <Page>
+            <Column width="page" gap="lg">
+            {/* Now focus card: hairline border, zero shadow; yields solid accent to docked Inspector (R3) */}
             <Card>
               <Split>
                 <Column gap="xs">
@@ -572,7 +575,7 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
                 </Column>
                 <Cluster gap="sm">
                   <Button variant="outline" onClick={() => setSelectedTaskId(focusTask.id)}>Dettagli</Button>
-                  <Button onClick={() => { toggleTaskDone(focusTask.id); notify('Pratica completata.') }}>
+                  <Button variant={activeTask ? 'outline' : 'default'} onClick={() => { toggleTaskDone(focusTask.id); notify('Pratica completata.') }}>
                     Completa
                   </Button>
                 </Cluster>
@@ -601,9 +604,11 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
                 ))}
               </ItemList>
             </Card>
+            </Column>
           </Page>
         ) : (
-          <Page width="page">
+          <Page>
+            <Column width="page" gap="lg">
             <Card title="Utenti dello studio" description="Accessi attivi e dispositivi autorizzati." end={<Badge variant="secondary">3 attivi</Badge>}>
               <Table>
                 <TableHeader>
@@ -619,7 +624,7 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
                     <TableRow key={u.handle}>
                       <TableCell><Text variant="strong">{u.name}</Text></TableCell>
                       <TableCell>{u.email}</TableCell>
-                      <TableCell numeric>{u.devices}</TableCell>
+                      <TableCell><Text numeric>{u.devices}</Text></TableCell>
                       <TableCell>{u.lastSeen}</TableCell>
                     </TableRow>
                   ))}
@@ -628,7 +633,7 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
             </Card>
 
             <Card title="Servizio AI" description="Riordina le note e prepara le bozze di risposta.">
-              <Grid columns={2} gap="md">
+              <Grid min="md" gap="md">
                 <FormField label="Indirizzo endpoint">
                   <Input value={settings.endpoint} onChange={(e) => setSettings((s) => ({ ...s, endpoint: e.target.value }))} />
                 </FormField>
@@ -659,6 +664,7 @@ function CleanDemoInner({ scheme, onToggleScheme, useDirectionFrame = true, desk
                 <Button onClick={() => notify('Impostazioni salvate.')}>Salva modifiche</Button>
               </Cluster>
             </Card>
+            </Column>
           </Page>
         )}
       </DirectionShell>

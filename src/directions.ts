@@ -119,20 +119,20 @@ export const DIRECTIONS: readonly DirectionDef[] = [
   },
   {
     id: 'clean',
-    label: 'Clean',
-    description: 'Quiet professional tools for long, focused work',
-    // design-check-ignore-next-line color-value: recommended seed colour for the Clean direction
-    color: '#00857a',
-    tone: 'calm',
+    label: 'Professional',
+    description: 'Frameless corporate workspace: pure white canvas, full-height columns, Inter, Lucide',
+    // design-check-ignore-next-line color-value: recommended seed colour for the Professional (clean) direction (corporate blue)
+    color: '#3b6ef5',
+    tone: 'balanced',
     density: densityById(DEFAULT_DENSITY),
-    font: 'instrument',
-    heading: null,
+    font: 'inter',
+    heading: { font: 'inter', weight: 600 },
     numeric: null,
     monoFont: null,
-    iconPack: 'dreamdiver',
+    iconPack: 'lucide',
     soundPack: 'focus',
-    motion: { ease: 'ease-out', pace: 1.1 },
-    frame: { id: 'workspace', shell: 'line', top: 'bar', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full' },
+    motion: { ease: 'ease-out', pace: 1.05 },
+    frame: { id: 'workspace', shell: 'line', top: 'none', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full' },
   },
 ]
 
@@ -190,6 +190,22 @@ function kineticSurfaces(from: { readonly light: Surfaces; readonly dark: Surfac
 }
 
 /**
+ * The ladder of `clean` (Professional): pure white work canvas (`#ffffff`), whisper cool-gray sidebar (`#f7f8fa`),
+ * ultra-quiet hairlines (`#eef0f3`) and crisp ink (`#18191c`) in light; crisp charcoal (`#111214` canvas, `#0c0d0f`
+ * sidebar, `#18191d` cards, `#23252a` hairlines) in dark — Apple / TickTick corporate cleanliness with zero chrome clutter.
+ */
+function professionalSurfaces(from: { readonly light: Surfaces; readonly dark: Surfaces }): { readonly light: Surfaces; readonly dark: Surfaces } {
+  const { glass: _light, ...light } = from.light
+  const { glass: _dark, ...dark } = from.dark
+  return {
+    // design-check-ignore-next-line color-value: the stated pure white corporate light ladder of the Professional (clean) direction
+    light: { ...light, paper: '#ffffff', sidebar: '#f7f8fa', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#eceef2', ink: '#18191c', mute: '#636873' },
+    // design-check-ignore-next-line color-value: the stated charcoal dark ladder of the Professional (clean) direction
+    dark: { ...dark, paper: '#111214', sidebar: '#0c0d0f', raised: '#18191d', overlay: '#18191d', popover: '#1e2025', line: '#23252a', ink: '#f4f5f7', mute: '#9ca0ab' },
+  }
+}
+
+/**
  * Builds the contrast-safe `ThemeDef` of a direction from the app's own colour: the direction's surfaces, corners,
  * borders, material, harmony and dark ladder around that one colour. Give it to `applyKeptScheme` and
  * `useSchemeCommands` as `theme`, with `directionTone(direction)` as `tone`.
@@ -210,9 +226,15 @@ export function directionTheme(pick: DirectionThemePick): ThemeDef {
     const base = colorTheme({ id, label, color, spot: pick.spot, material: 'solid' })
     return { ...base, selection: 'neutral', controls: 'divider', keys: 'plain', radii: { sm: 8, md: 12, lg: 20, xl: 20, button: 12, chip: 9999 }, surfaces: kineticSurfaces(base.surfaces!, color === def.color) }
   }
-  // `clean`: the engine's own neutral grays around the one colour, with no second colour unless the app states one.
+  // `clean` (Professional): crisp white/obsidian zinc surfaces with monochrome chrome and one focused brand accent.
   const base = colorTheme({ id, label, color, spot: isAccentColor(pick.spot) ? pick.spot : null, harmony: 'monochromatic', sidebar: 'tenue', ground: 'neutral', material: 'solid' })
-  return { ...base, controls: 'divider', keys: 'plain', radii: { sm: 6, md: 8, lg: 12, xl: 12 } }
+  return {
+    ...base,
+    controls: 'divider',
+    keys: 'plain',
+    radii: { sm: 6, md: 8, lg: 10, xl: 12, button: 8, chip: 6 },
+    surfaces: professionalSurfaces(base.surfaces!),
+  }
 }
 
 /**
