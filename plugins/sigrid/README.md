@@ -60,10 +60,10 @@ To pin a release tag, replace `#main` with `#v<version>`. You can also add the e
 
 From the Sigrid checkout, run `pi install ./plugins/sigrid` for Pi. DeepSeek requires pnpm on PATH. Run `dsh plugin --profile tui add "file:$PWD/plugins/sigrid"` and start dsh with the same profile.
 
-Hermes installs from Git. To use the committed version in the current checkout, run this from its root:
+Hermes installs from Git. Give it the absolute file URL of the committed checkout and the plugin's subdirectory. For example, for a checkout at `/projects/sigrid`, run:
 
 ```sh
-hermes plugins install "$(python3 -c 'from pathlib import Path; print(Path.cwd().as_uri())')#plugins/sigrid" --enable
+hermes plugins install 'file:///projects/sigrid#plugins/sigrid' --enable
 ```
 
 All three hosts receive the skills in this directory.
