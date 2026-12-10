@@ -245,8 +245,8 @@
 
 /* Style directions (`applyDirection`, directions.ts), written as `data-direction` on the root or on the element a
    theme is applied to. A direction restates the physics every part already reads, and nothing else: the recipes of
-   elevation and of a control's surface, and the room inside a card and a page. `imago`, and no direction at all, is
-   the toolkit as drawn above, so no rule here names it. The recipes are restated wherever a scheme is applied inside
+   elevation and of a control's surface, and the room inside a card and a page. With no direction the toolkit draws as
+   above. The recipes are restated wherever a scheme is applied inside
    the direction too, since each scheme scope computes its own (above). A recipe that draws nothing is a transparent
    shadow, never `none`, which cannot stand in a list. */
 @layer theme {
@@ -286,23 +286,21 @@
     --surface-field-dark: var(--flat);
   }
   [data-direction="clean"] {
-    --card-pad: 1.5rem;
-    --card-gap: 1.25rem;
-    --card-title-size: 1.125rem;
-    --card-title-leading: 1.5rem;
-    --card-description-size: 0.875rem;
-    --card-description-leading: 1.25rem;
+    --card-pad: 1.25rem;
+    --card-gap: 1rem;
+    --card-description-size: 0.8125rem;
+    --card-description-leading: 1.125rem;
     --page-gap: 2rem;
   }
   @media (width >= 860px) {
     [data-direction="clean"] { --page-pad: 2rem; }
   }
 
-  /* Phazly: a card is white on the cool page with a hairline at its top and one soft drop under it; in dark the drop is
+  /* Kinetic: a card is white on the cool page with a hairline at its top and one soft drop under it; in dark the drop is
      near black and tight. What opens over the page takes a 1px ring and a deeper drop. Controls are flat; an outline
      button is the card's colour inside a hairline. */
-  [data-direction="phazly"],
-  [data-direction="phazly"] :where([data-scheme], [style*="--elevation-xs"]) {
+  [data-direction="kinetic"],
+  [data-direction="kinetic"] :where([data-scheme], [style*="--elevation-xs"]) {
     --flat: 0 0 0 0 transparent;
     --top-edge: inset 0 1px 0 color-mix(in srgb, var(--color-line) 60%, transparent);
     --elevation-light-xs: var(--top-edge), 0 1px 2px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 10px 24px -14px color-mix(in srgb, var(--color-drop) 22%, transparent);
@@ -324,7 +322,7 @@
     --surface-field-light: var(--flat);
     --surface-field-dark: var(--flat);
   }
-  [data-direction="phazly"] {
+  [data-direction="kinetic"] {
     --card-pad: 1rem;
     --card-gap: 0.75rem;
     --card-title-size: 1.0625rem;

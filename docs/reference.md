@@ -214,10 +214,9 @@ props and the contrast floors are the same in every direction.
 
 | Direction | For | Surfaces | Edges | Controls and corners | Card | Font, icons, sounds |
 |---|---|---|---|---|---|---|
-| `imago` | The suite's desktop apps | Gray page over a sunken ground, white sheets; deep neutral dark | Machined bevels on controls, layered shadows | 36px, 4/6/10px | 16px inside, 16px title | Instrument Sans, `DREAMDIVER_ICONS`, the toolkit's sounds |
-| `clean` | Web apps and SaaS | White page, zinc near-black in dark | Flat controls; a 1px hairline in the divider's colour around a card | 40px, 6/8/12px | 24px inside, 18px title | Inter, `LUCIDE_ICONS`, `corporate` |
-| `phazly` | Calm consumer apps on a phone | A cool near-white under white cards; charcoal under lighter cards | Flat controls, a hairline around an outline button; a card has a hairline at its top and one soft drop | 44px, 12px buttons, pill chips, 20px cards, a graphite selection | 16px inside, 17px title | Figtree, `PHOSPHOR_ICONS`, `kinetic` |
 | `neotokyo` | Technical HUDs | The `neotokyo` ambient's | Flat controls; a hard 1px edge in place of every shadow | 32px, square | 12px inside, 16px title | Exo 2 with Chakra Petch titles and JetBrains Mono figures, `NEOTOKYO_ICONS`, `neotokyo` |
+| `kinetic` | Calm consumer apps on a phone | A cool near-white under white cards; charcoal under lighter cards | Flat controls, a hairline around an outline button; a card has a hairline at its top and one soft drop | 44px, 12px buttons, pill chips, 20px cards, a graphite selection | 16px inside, 17px title | Figtree, `PHOSPHOR_ICONS`, `kinetic` |
+| `clean` | Quiet professional tools for long work | The engine's neutral grays, a subtle sidebar | Flat controls; a 1px hairline in the divider's colour around a card | 36px, 6/8/12px | 20px inside, 16px title | Instrument Sans, `DREAMDIVER_ICONS`, `focus` |
 
 An app chooses the direction and its own colour, and nothing else of the look:
 
@@ -227,7 +226,7 @@ import { applyKeptScheme } from '@acaprino/sigrid/assemblies'
 
 const DIRECTION = 'clean'
 // design-check-ignore-next-line color-value: the app's own colour, the one value the theme engine starts from
-const theme = directionTheme({ direction: DIRECTION, id: 'my-app', label: 'My app', color: '#2563eb' })
+const theme = directionTheme({ direction: DIRECTION, id: 'my-app', label: 'My app', color: '#00857a' })
 applyKeptScheme({ theme, tone: directionTone(DIRECTION), storageKey: 'my-app.scheme' })
 applyDirection(document.documentElement, DIRECTION)
 ```
@@ -238,11 +237,11 @@ no stylesheet to load. The rest is data on `directionById(DIRECTION)` for the pa
 `iconPack` names the pack for `IconProvider`, `soundPack` the one for `InteractionSound` and `SoundSettings`, `motion`
 the `ease` and `pace` of `MotionProvider`, and `frame` is the `FrameDef` for `<AmbientShell frame={…}>`.
 
-`imago` is the toolkit as it draws with no direction: no rule of the stylesheet names it, and an app that never calls
+With no direction the toolkit draws as it always has (the suite's desktop apps): an app that never calls
 `applyDirection` is unchanged. A direction may also be put on a part of the page (a preview), with a scheme:
-`applyDirection(el, 'phazly', { scheme: 'dark', color })`. `applyDirection(el, null)` clears it. `sigrid-look` measures
+`applyDirection(el, 'kinetic', { scheme: 'dark', color })`. `applyDirection(el, null)` clears it. `sigrid-look` measures
 corners against the radii of the theme each part stands in, so no direction is held to another's geometry. Preview
-the four live on any app in **App prototypes** (`?view=prototypes&direction=clean`).
+the three live on any app in **App prototypes** (`?view=prototypes&direction=clean`).
 
 The ambients stay as they are. A direction and an ambient are not applied together: both set the fonts and the
 density, and the last one applied wins.

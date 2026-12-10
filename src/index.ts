@@ -9,7 +9,7 @@
 export { AMBIENTS, AMBIENT_IDS, FRAME_IDS, ambientById, ambientFrame, ambientSounds, ambientTheme, ambientTone, applyAmbient, isAmbientId, isFrameId, type AmbientDef, type AmbientIconPackId, type AmbientId, type AmbientThemePick, type ApplyAmbientOptions, type FrameDef, type FrameGround, type FrameId, type FrameMeasure, type FrameNav, type FrameShell, type FrameTop } from './ambients'
 export { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, colorTheme, harmonyColors, isColorHarmony, spotFor, spotOf, type ColorHarmony, type ColorThemePick } from './color-theme'
 export { COLORS, COLOR_NAMES, colorHue, markHueAttrs } from './colors'
-export { DEFAULT_DIRECTION, DIRECTIONS, DIRECTION_ATTRIBUTE, DIRECTION_IDS, applyDirection, directionById, directionTheme, directionTone, isDirectionId, type ApplyDirectionOptions, type DirectionDef, type DirectionId, type DirectionThemePick } from './directions'
+export { DIRECTIONS, DIRECTION_ATTRIBUTE, DIRECTION_IDS, applyDirection, directionById, directionTheme, directionTone, isDirectionId, type ApplyDirectionOptions, type DirectionDef, type DirectionId, type DirectionThemePick } from './directions'
 export { DEFAULT_DENSITY, DENSITIES, DENSITY_LIMITS, DENSITY_VARIABLES, TOUCH_TARGET, applyDensity, densityById, densityOf, densityVariables, densityWith, isDensityId, type Density, type DensityDef, type DensityId, type DensityOverride } from './density'
 export { HUE_NAMES, grayScale, hueColor, hueScale, isHueName, namedTheme, type HueName, type HueScale, type NamedThemePick } from './hues'
 export { HARMONIES, accentSuggestions, duoTheme, pageTint, type AccentSuggestion, type DuoPick, type Harmony } from './harmony'

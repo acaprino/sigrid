@@ -1402,7 +1402,7 @@
     },
     {
      "file": "src/directions.ts",
-     "about": "Style directions: closed presets one level under the ambients. An ambient pairs the dials a theme already has\n(colour, corners, font, density); a direction also chooses the physics those dials cannot reach: the ladder of the\nsurfaces in light and in dark, how an edge is drawn (a machined bevel, a flat hairline, a soft drop), the room inside\na card and a page, the size of a card's title, the pace of motion, the icon and sound packs and the frame. An app\nchooses one direction and its own colour: `directionTheme` builds the theme, `applyDirection` puts the rest on the\npage and writes `data-direction`, which `styles/theme.css` reads for the physics. `imago` is the toolkit as it is\nwithout a direction (the suite's desktop apps); `clean` is flat and airy on white and near-black; `phazly` is the\ncalm look of a consumer app on a phone; `neotokyo` is a square HUD. The same components, props and contrast floors in all four.",
+     "about": "Style directions: closed presets one level under the ambients. An ambient pairs the dials a theme already has\n(colour, corners, font, density); a direction also chooses the physics those dials cannot reach: the ladder of the\nsurfaces in light and in dark, how an edge is drawn (a flat hairline, a soft drop, a hard line), the room inside a\ncard and a page, the size of a card's title, the pace of motion, the icon and sound packs and the frame. An app\nchooses one direction and its own colour: `directionTheme` builds the theme, `applyDirection` puts the rest on the\npage and writes `data-direction`, which `styles/theme.css` reads for the physics. With no direction the toolkit draws\nas it always has (the suite's desktop apps). `neotokyo` is a square HUD; `kinetic` is the calm look of a consumer\napp on a phone; `clean` is the quiet professional one. The same components, props and contrast floors in all three.",
      "functions": [
       {
        "name": "applyDirection",
@@ -1412,7 +1412,7 @@
       {
        "name": "directionById",
        "call": "(id: DirectionId) => DirectionDef",
-       "doc": "Looks up a direction by id; an unknown id is `imago`."
+       "doc": "Looks up a direction by id; an unknown id is the first one."
       },
       {
        "name": "directionTheme",
@@ -1466,7 +1466,7 @@
        "fields": [
         {
          "name": "id",
-         "type": "\"neotokyo\" | \"imago\" | \"clean\" | \"phazly\"",
+         "type": "\"neotokyo\" | \"kinetic\" | \"clean\"",
          "required": true
         },
         {
@@ -1551,7 +1551,7 @@
        "fields": [
         {
          "name": "direction",
-         "type": "\"neotokyo\" | \"imago\" | \"clean\" | \"phazly\"",
+         "type": "\"neotokyo\" | \"kinetic\" | \"clean\"",
          "required": true
         },
         {
@@ -1576,7 +1576,6 @@
       }
      ],
      "also": [
-      "DEFAULT_DIRECTION",
       "DIRECTION_ATTRIBUTE",
       "DIRECTION_IDS",
       "DirectionId",
@@ -5994,7 +5993,7 @@
         },
         {
          "name": "level",
-         "type": "1 | 2 | 3 | 4 | 6 | 5",
+         "type": "1 | 2 | 3 | 6 | 4 | 5",
          "doc": "The level of the heading in the screen's outline (1 to 6). Absent: 1 for a page, 2 for a section, 3 for the others."
         },
         {
@@ -18130,7 +18129,7 @@
         },
         {
          "name": "headingLevel",
-         "type": "1 | 2 | 3 | 4 | 6 | 5",
+         "type": "1 | 2 | 3 | 6 | 4 | 5",
          "doc": "The level of the form and confirmation headings in the page outline. Defaults to 2."
         },
         {

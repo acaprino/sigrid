@@ -1,26 +1,23 @@
 // Style directions: closed presets one level under the ambients. An ambient pairs the dials a theme already has
 // (colour, corners, font, density); a direction also chooses the physics those dials cannot reach: the ladder of the
-// surfaces in light and in dark, how an edge is drawn (a machined bevel, a flat hairline, a soft drop), the room inside
-// a card and a page, the size of a card's title, the pace of motion, the icon and sound packs and the frame. An app
+// surfaces in light and in dark, how an edge is drawn (a flat hairline, a soft drop, a hard line), the room inside a
+// card and a page, the size of a card's title, the pace of motion, the icon and sound packs and the frame. An app
 // chooses one direction and its own colour: `directionTheme` builds the theme, `applyDirection` puts the rest on the
-// page and writes `data-direction`, which `styles/theme.css` reads for the physics. `imago` is the toolkit as it is
-// without a direction (the suite's desktop apps); `clean` is flat and airy on white and near-black; `phazly` is the
-// calm look of a consumer app on a phone; `neotokyo` is a square HUD. The same components, props and contrast floors in all four.
+// page and writes `data-direction`, which `styles/theme.css` reads for the physics. With no direction the toolkit draws
+// as it always has (the suite's desktop apps). `neotokyo` is a square HUD; `kinetic` is the calm look of a consumer
+// app on a phone; `clean` is the quiet professional one. The same components, props and contrast floors in all three.
 import { ambientById, ambientTheme, type AmbientIconPackId, type FrameDef } from './ambients'
 import { colorTheme } from './color-theme'
 import { applyDensity, DEFAULT_DENSITY, densityById, densityWith, type DensityDef } from './density'
 import { applyMotionFeel, DEFAULT_MOTION_FEEL, type MotionFeel } from './internal/motion'
 import type { InteractionSoundPackId } from './internal/interaction-sound-bank'
 import type { FontId, Surfaces, ThemeDef } from './theme-catalog'
-import { fit, fromHex, isAccentColor, presetTone, toHex, type Oklch, type ThemeScheme, type ThemeTone, type TonePreset } from './theme-engine'
+import { isAccentColor, presetTone, type ThemeScheme, type ThemeTone, type TonePreset } from './theme-engine'
 import { applyFont, applyHeadingFont, applyNumericFont, applyTheme, fontById, MONO_FONT_VARIABLE, type HeadingWeight } from './themes'
 
-/** The four style directions offered by Sigrid. */
-export const DIRECTION_IDS = ['imago', 'clean', 'phazly', 'neotokyo'] as const
+/** The three style directions offered by Sigrid. */
+export const DIRECTION_IDS = ['neotokyo', 'kinetic', 'clean'] as const
 export type DirectionId = (typeof DIRECTION_IDS)[number]
-
-/** The direction of an app that names none: the toolkit as it has always drawn. */
-export const DEFAULT_DIRECTION: DirectionId = 'imago'
 
 /** One style direction: everything an app does not choose once it has chosen the direction and its colour. */
 export interface DirectionDef {
@@ -50,70 +47,18 @@ export interface DirectionDef {
 }
 
 /**
- * The four directions:
- * - `imago`: the suite's desktop apps (Muro, Mukade, Xiox, Shinatama, Daodan). The catalogue's gray ladder, machined
- *   bevels on controls, layered shadows, 36px controls, 4/6/10px corners, 16px inside a card. What the toolkit draws
- *   with no direction at all, so `data-direction="imago"` changes nothing.
- * - `clean`: a web app or a SaaS. A white page and a zinc near-black one, flat controls, a 1px hairline around a card in
- *   place of its shadow, 40px controls, 6/8/12px corners, 24px inside a card under an 18px title, quiet secondary text.
- * - `phazly`: a calm consumer app on a phone, after Phazly's Calm look. A cool near-white page under white cards (a
- *   charcoal one under lighter cards in dark), 20px corners on a card with a hairline at its top and one soft drop,
- *   flat 12px buttons, pill chips, a graphite selection that leaves the accent to the one action and to the data.
+ * The three directions. An app that names none keeps the toolkit as it draws by itself: the catalogue's gray ladder,
+ * machined bevels on controls, layered shadows, 36px controls, 4/6/10px corners.
  * - `neotokyo`: a technical HUD. The `neotokyo` ambient's colours and fonts with square corners, flat controls, a
  *   strong 1px edge in place of every shadow, 32px controls and a quick pace.
+ * - `kinetic`: a calm consumer app on a phone, after Phazly's Calm look. A cool near-white page under white cards (a
+ *   charcoal one under lighter cards in dark), 20px corners on a card with a hairline at its top and one soft drop,
+ *   flat 12px buttons, pill chips, a graphite selection that leaves the accent to the one action and to the data.
+ * - `clean`: a professional tool for long, quiet work (mail, records, a back office). The toolkit's neutral grays as
+ *   its apps wear them, with everything loud taken away: flat controls, a 1px hairline around a card in place of its
+ *   shadow, the calm tone, one colour and no second one, more room inside a card, an unhurried pace.
  */
 export const DIRECTIONS: readonly DirectionDef[] = [
-  {
-    id: 'imago',
-    label: 'Imago',
-    description: 'Dense desktop tools with a tactile, machined finish',
-    // design-check-ignore-next-line color-value: recommended seed colour for the Imago direction
-    color: '#3f6dd7',
-    tone: 'balanced',
-    density: densityById(DEFAULT_DENSITY),
-    font: 'instrument',
-    heading: null,
-    numeric: null,
-    monoFont: null,
-    iconPack: 'dreamdiver',
-    soundPack: null,
-    motion: DEFAULT_MOTION_FEEL,
-    frame: { id: 'workspace', shell: 'sheet', top: 'bar', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full' },
-  },
-  {
-    id: 'clean',
-    label: 'Clean',
-    description: 'Flat, airy web apps on white and near-black',
-    // design-check-ignore-next-line color-value: recommended seed colour for the Clean direction
-    color: '#2563eb',
-    tone: 'balanced',
-    density: densityWith('large', { row: { height: 44, pad: 10 } }),
-    font: 'inter',
-    heading: null,
-    numeric: null,
-    monoFont: null,
-    iconPack: 'lucide',
-    soundPack: 'corporate',
-    motion: { ease: 'ease-out', pace: 0.9 },
-    frame: { id: 'workspace', shell: 'line', top: 'bar', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full' },
-  },
-  {
-    id: 'phazly',
-    label: 'Phazly',
-    description: 'Calm consumer apps on a phone: white cards, graphite selection',
-    // design-check-ignore-next-line color-value: recommended seed colour for the Phazly direction
-    color: '#d14500',
-    tone: 'balanced',
-    density: densityWith('large', { control: { md: 44, sm: 36, xs: 28 }, row: { height: 52, pad: 14 } }),
-    font: 'figtree',
-    heading: null,
-    numeric: null,
-    monoFont: null,
-    iconPack: 'phosphor',
-    soundPack: 'kinetic',
-    motion: { ease: 'ease-out', pace: 1 },
-    frame: { id: 'feed', shell: 'line', top: 'bar', nav: 'tabs', statusBar: false, ground: 'paper', measure: 'prose' },
-  },
   {
     id: 'neotokyo',
     label: 'Neo-Tokyo',
@@ -130,6 +75,40 @@ export const DIRECTIONS: readonly DirectionDef[] = [
     motion: { ease: 'ease-out', pace: 0.8 },
     frame: ambientById('neotokyo').frame,
   },
+  {
+    id: 'kinetic',
+    label: 'Kinetic',
+    description: 'Calm consumer apps on a phone: white cards, graphite selection',
+    // design-check-ignore-next-line color-value: recommended seed colour for the Kinetic direction
+    color: '#d14500',
+    tone: 'balanced',
+    density: densityWith('large', { control: { md: 44, sm: 36, xs: 28 }, row: { height: 52, pad: 14 } }),
+    font: 'figtree',
+    heading: null,
+    numeric: null,
+    monoFont: null,
+    iconPack: 'phosphor',
+    soundPack: 'kinetic',
+    motion: { ease: 'ease-out', pace: 1 },
+    frame: { id: 'feed', shell: 'line', top: 'bar', nav: 'tabs', statusBar: false, ground: 'paper', measure: 'prose' },
+  },
+  {
+    id: 'clean',
+    label: 'Clean',
+    description: 'Quiet professional tools for long, focused work',
+    // design-check-ignore-next-line color-value: recommended seed colour for the Clean direction
+    color: '#00857a',
+    tone: 'calm',
+    density: densityById(DEFAULT_DENSITY),
+    font: 'instrument',
+    heading: null,
+    numeric: null,
+    monoFont: null,
+    iconPack: 'dreamdiver',
+    soundPack: 'focus',
+    motion: { ease: 'ease-out', pace: 1.1 },
+    frame: { id: 'workspace', shell: 'line', top: 'bar', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full' },
+  },
 ]
 
 /** True when `value` is one of Sigrid's style direction ids. */
@@ -137,7 +116,7 @@ export function isDirectionId(value: unknown): value is DirectionId {
   return (DIRECTION_IDS as readonly unknown[]).includes(value)
 }
 
-/** Looks up a direction by id; an unknown id is `imago`. */
+/** Looks up a direction by id; an unknown id is the first one. */
 export function directionById(id: DirectionId): DirectionDef {
   return DIRECTIONS.find((d) => d.id === id) ?? DIRECTIONS[0]!
 }
@@ -158,38 +137,18 @@ export interface DirectionThemePick {
   readonly spot?: string | null | undefined
 }
 
-const GRAY = 0.02
-const NEUTRAL_SLATE_HUE = 248
-/** The hue of zinc, the gray of `clean`: a breath of violet, as in the palette it is named after. */
-const ZINC = 286
-const zinc = (L: number, C: number) => toHex(fit({ L, C, h: ZINC }))
-
 /**
- * The ladder of `clean`: a pure white page with its sheets on it (told apart by a hairline, not by a step), a sidebar
- * one small step under; in dark a zinc near-black with each level a small step above the last. The muted text starts
- * at zinc's quiet gray, and the engine moves it only as far as 4.5:1 asks on every surface.
- */
-function cleanSurfaces(from: { readonly light: Surfaces; readonly dark: Surfaces }): { readonly light: Surfaces; readonly dark: Surfaces } {
-  const { glass: _light, ...light } = from.light
-  const { glass: _dark, ...dark } = from.dark
-  return {
-    light: { ...light, paper: zinc(1, 0), sidebar: zinc(0.985, 0), raised: zinc(1, 0), line: zinc(0.92, 0.004), ink: zinc(0.141, 0.005), mute: zinc(0.552, 0.016) },
-    dark: { ...dark, paper: zinc(0.141, 0.005), sidebar: zinc(0.12, 0.004), raised: zinc(0.158, 0.005), overlay: zinc(0.178, 0.005), popover: zinc(0.198, 0.006), line: zinc(0.274, 0.006), ink: zinc(0.985, 0), mute: zinc(0.705, 0.015) },
-  }
-}
-
-/**
- * The ladder of `phazly`: a cool near-white page under white cards with graphite ink, and in dark a charcoal page with
+ * The ladder of `kinetic`: a cool near-white page under white cards with graphite ink, and in dark a charcoal page with
  * each card a step lighter. With the direction's own colour the accent is stated too, as text and as a fill, in each
  * scheme; with an app's colour the engine works the accent out, and holds the contrast in either case.
  */
-function phazlySurfaces(from: { readonly light: Surfaces; readonly dark: Surfaces }, own: boolean): { readonly light: Surfaces; readonly dark: Surfaces } {
+function kineticSurfaces(from: { readonly light: Surfaces; readonly dark: Surfaces }, own: boolean): { readonly light: Surfaces; readonly dark: Surfaces } {
   const { glass: _light, ...light } = from.light
   const { glass: _dark, ...dark } = from.dark
   return {
-    // design-check-ignore-next-line color-value: the stated light ladder of the Phazly direction
+    // design-check-ignore-next-line color-value: the stated light ladder of the Kinetic direction
     light: { ...light, paper: '#f4f5f7', sidebar: '#e9ecef', raised: '#ffffff', line: '#e1e4e8', ink: '#212529', mute: '#5c636a', input: '#adb1b7', ...(own ? { accent: '#b83a00', fill: '#d14500' } : {}) },
-    // design-check-ignore-next-line color-value: the stated dark ladder of the Phazly direction
+    // design-check-ignore-next-line color-value: the stated dark ladder of the Kinetic direction
     dark: { ...dark, paper: '#161719', sidebar: '#111214', raised: '#212224', overlay: '#212224', popover: '#2b2d30', line: '#3a3d42', ink: '#f1f3f5', mute: '#b3b8be', input: '#777c83', ...(own ? { accent: '#ffa476', fill: '#ffa476' } : {}) },
   }
 }
@@ -204,24 +163,15 @@ export function directionTheme(pick: DirectionThemePick): ThemeDef {
   const color = isAccentColor(pick.color) ? pick.color.toLowerCase() : def.color
   const id = pick.id ?? def.id
   const label = pick.label ?? def.label
-  const parsed: Oklch = fromHex(color)
-  const hasHue = parsed.C >= GRAY
-  const hue = hasHue ? parsed.h : NEUTRAL_SLATE_HUE
-  const accent = [Math.max(parsed.C, 0.001), parsed.h] as const
-  const spot = isAccentColor(pick.spot) ? { spot: pick.spot.toLowerCase() } : pick.spot === null ? { spot: 'none' } : {}
 
   if (def.id === 'neotokyo') return ambientTheme({ ambient: 'neotokyo', id, label, color, spot: pick.spot })
-  if (def.id === 'clean') {
+  if (def.id === 'kinetic') {
     const base = colorTheme({ id, label, color, spot: pick.spot, material: 'solid' })
-    return { ...base, radii: { sm: 6, md: 8, lg: 12, xl: 12 }, surfaces: cleanSurfaces(base.surfaces!) }
+    return { ...base, selection: 'neutral', controls: 'divider', keys: 'plain', radii: { sm: 8, md: 12, lg: 20, xl: 20, button: 12, chip: 9999 }, surfaces: kineticSurfaces(base.surfaces!, color === def.color) }
   }
-  if (def.id === 'phazly') {
-    const base = colorTheme({ id, label, color, spot: pick.spot, material: 'solid' })
-    return { ...base, selection: 'neutral', controls: 'divider', keys: 'plain', radii: { sm: 8, md: 12, lg: 20, xl: 20, button: 12, chip: 9999 }, surfaces: phazlySurfaces(base.surfaces!, color === def.color) }
-  }
-  // `imago`: the catalogue's own ladder (a gray page a clear step over the sunken ground, under white sheets; the deep
-  // neutral dark), the default corners and the window's material, exactly as a theme with no direction.
-  return { id, label, hue, chroma: 0, accent, sidebar: 'tenue', palette: 'crisp', harmony: 'monochromatic', ...spot, dark: { depth: 'deep', tint: 'neutral' } }
+  // `clean`: the engine's own neutral grays around the one colour, with no second colour unless the app states one.
+  const base = colorTheme({ id, label, color, spot: isAccentColor(pick.spot) ? pick.spot : null, harmony: 'monochromatic', sidebar: 'tenue', ground: 'neutral', material: 'solid' })
+  return { ...base, controls: 'divider', keys: 'plain', radii: { sm: 6, md: 8, lg: 12, xl: 12 } }
 }
 
 /** What `applyDirection` may be told beside the direction. Pass `scheme` to apply the theme in the same call. */
