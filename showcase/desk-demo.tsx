@@ -16,9 +16,13 @@ import { RichTextEditor } from '../src/rich-text'
 import '../src/styles/graph.css'
 
 export const DESK_SEEDS = [
+  // design-check-ignore-next-line color-value: desk brand seed
   { id: 'jupiter', label: 'Jupiter blue', color: '#0b62c4' },
+  // design-check-ignore-next-line color-value: desk brand seed
   { id: 'amber', label: 'Terminal amber', color: '#b86a00' },
+  // design-check-ignore-next-line color-value: desk brand seed
   { id: 'green', label: 'Phosphor green', color: '#1f7a4d' },
+  // design-check-ignore-next-line color-value: desk brand seed
   { id: 'violet', label: 'Violet', color: '#6a4bc4' },
 ] as const
 
