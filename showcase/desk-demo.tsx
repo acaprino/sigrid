@@ -1,0 +1,679 @@
+// Live Desk workstation preview: a trading terminal drawn only with Sigrid's parts in the `desk` direction, in the frame of a classic desktop program (a flush menu bar, a row of labelled keys, a tape of quotes, the status at the foot).
+// Five places, each one of the toolkit's dynamic assemblies: a dock of panels (quotes, chart, book, blotter), a bento
+// grid the person rearranges, a graph of the strategy as it runs, a wiki page of the playbook and a rich text journal.
+import * as React from 'react'
+import { DEFAULT_WORDS, WordsProvider, type ThemeScheme } from '../src/index'
+import { Badge, Cluster, Column, DropdownMenuCheckboxItem, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, Icon, Spacer, Text, type BadgeTone, type IconName } from '../src/primitives'
+import { ArticleHeader, DescriptionList, Infobox, ItemList, ItemRow, OnThisPage, Prose, Sparkline, Toasts, type ToastItem } from '../src/components'
+import { AppShell, Menubar, ReadingLayout, StatusBar, StatusCell, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarSeparator, type MenubarMenu } from '../src/layout'
+import { CommandPalette, CommandsProvider, KeyHints, formatKeys, useCommand, useCommandPalette } from '../src/assemblies'
+import { Dock, type DockTabParams, type DockviewApi, type IDockviewPanelProps } from '../src/dock'
+import { DataTable, type DataColumn } from '../src/table'
+import { BarChart, Heatmap, LineChart, PieChart, Treemap } from '../src/chart'
+import { WidgetGrid, type WidgetGridItem } from '../src/widget-grid'
+import { GraphCanvas, GraphLegend, type GraphEdge, type GraphNode } from '../src/graph'
+import { RichTextEditor } from '../src/rich-text'
+import '../src/styles/graph.css'
+
+export const DESK_SEEDS = [
+  { id: 'jupiter', label: 'Jupiter blue', color: '#0b62c4' },
+  { id: 'amber', label: 'Terminal amber', color: '#b86a00' },
+  { id: 'green', label: 'Phosphor green', color: '#1f7a4d' },
+  { id: 'violet', label: 'Violet', color: '#6a4bc4' },
+] as const
+
+export type DeskPlaceId = 'terminal' | 'board' | 'strategy' | 'playbook' | 'journal'
+
+type Quote = { symbol: string; name: string; last: number; change: number; bid: number; ask: number; volume: string; trend: readonly number[] }
+
+const QUOTES: readonly Quote[] = [
+  { symbol: 'EURUSD', name: 'Euro / US Dollar', last: 1.0842, change: 0.21, bid: 1.0841, ask: 1.0843, volume: '412K', trend: [3, 4, 4, 5, 4, 6, 7, 6, 8, 9] },
+  { symbol: 'GBPUSD', name: 'Pound / US Dollar', last: 1.2716, change: -0.14, bid: 1.2715, ask: 1.2718, volume: '208K', trend: [9, 8, 8, 7, 8, 6, 6, 5, 5, 4] },
+  { symbol: 'USDJPY', name: 'US Dollar / Yen', last: 151.38, change: 0.42, bid: 151.37, ask: 151.39, volume: '366K', trend: [2, 3, 3, 5, 6, 6, 7, 8, 8, 9] },
+  { symbol: 'XAUUSD', name: 'Gold spot', last: 2364.1, change: 0.63, bid: 2363.8, ask: 2364.4, volume: '94K', trend: [4, 4, 5, 5, 6, 7, 7, 8, 9, 9] },
+  { symbol: 'BTCUSD', name: 'Bitcoin', last: 67412, change: -1.82, bid: 67405, ask: 67419, volume: '31K', trend: [9, 9, 8, 7, 7, 6, 4, 4, 3, 2] },
+  { symbol: 'ETHUSD', name: 'Ether', last: 3284.5, change: -0.94, bid: 3284.1, ask: 3284.9, volume: '58K', trend: [8, 8, 7, 7, 6, 6, 5, 5, 4, 4] },
+  { symbol: 'US500', name: 'S&P 500 index', last: 5218.4, change: 0.31, bid: 5218.1, ask: 5218.7, volume: '1.2M', trend: [4, 5, 5, 6, 6, 6, 7, 7, 8, 8] },
+  { symbol: 'NAS100', name: 'Nasdaq 100 index', last: 18244, change: 0.48, bid: 18243, ask: 18246, volume: '860K', trend: [3, 4, 5, 5, 6, 7, 7, 8, 8, 9] },
+  { symbol: 'GER40', name: 'DAX index', last: 18102, change: -0.08, bid: 18101, ask: 18104, volume: '142K', trend: [6, 6, 7, 6, 6, 5, 6, 5, 5, 5] },
+  { symbol: 'USOIL', name: 'Crude oil WTI', last: 82.14, change: 1.12, bid: 82.12, ask: 82.16, volume: '276K', trend: [2, 3, 4, 4, 5, 6, 7, 8, 9, 9] },
+  { symbol: 'USDCHF', name: 'US Dollar / Franc', last: 0.9034, change: 0.05, bid: 0.9033, ask: 0.9035, volume: '88K', trend: [5, 5, 5, 6, 5, 5, 6, 6, 5, 6] },
+  { symbol: 'AUDUSD', name: 'Aussie / US Dollar', last: 0.6588, change: -0.27, bid: 0.6587, ask: 0.6589, volume: '131K', trend: [8, 7, 7, 6, 6, 5, 5, 4, 4, 3] },
+]
+
+type Position = { id: string; symbol: string; side: 'Long' | 'Short'; size: string; entry: number; mark: number; pnl: number; account: string }
+
+const POSITIONS: readonly Position[] = [
+  { id: 'p1', symbol: 'EURUSD', side: 'Long', size: '2.00', entry: 1.0811, mark: 1.0842, pnl: 620, account: 'Prime 01' },
+  { id: 'p2', symbol: 'XAUUSD', side: 'Long', size: '0.50', entry: 2341.2, mark: 2364.1, pnl: 1145, account: 'Prime 01' },
+  { id: 'p3', symbol: 'BTCUSD', side: 'Short', size: '0.10', entry: 68120, mark: 67412, pnl: 70.8, account: 'Crypto 02' },
+  { id: 'p4', symbol: 'USDJPY', side: 'Short', size: '1.50', entry: 150.92, mark: 151.38, pnl: -455.8, account: 'Prime 01' },
+  { id: 'p5', symbol: 'NAS100', side: 'Long', size: '1.00', entry: 18190, mark: 18244, pnl: 54, account: 'Index 03' },
+  { id: 'p6', symbol: 'USOIL', side: 'Long', size: '3.00', entry: 81.4, mark: 82.14, pnl: 222, account: 'Index 03' },
+]
+
+type Order = { id: string; time: string; symbol: string; side: 'Buy' | 'Sell'; type: string; size: string; price: string; state: 'Working' | 'Filled' | 'Rejected' }
+
+const ORDERS: readonly Order[] = [
+  { id: 'o1', time: '14:31:08', symbol: 'GBPUSD', side: 'Sell', type: 'Limit', size: '1.00', price: '1.2740', state: 'Working' },
+  { id: 'o2', time: '14:28:44', symbol: 'EURUSD', side: 'Buy', type: 'Market', size: '2.00', price: '1.0811', state: 'Filled' },
+  { id: 'o3', time: '14:12:19', symbol: 'XAUUSD', side: 'Buy', type: 'Stop', size: '0.50', price: '2341.2', state: 'Filled' },
+  { id: 'o4', time: '13:57:02', symbol: 'ETHUSD', side: 'Buy', type: 'Limit', size: '0.80', price: '3240.0', state: 'Working' },
+  { id: 'o5', time: '13:40:51', symbol: 'GER40', side: 'Sell', type: 'Market', size: '1.00', price: '18118', state: 'Rejected' },
+]
+
+const ORDER_TONE: Record<Order['state'], BadgeTone> = { Working: 'info', Filled: 'success', Rejected: 'danger' }
+
+const PRICE = [
+  { t: '09:00', price: 1.0802, volume: 22 },
+  { t: '09:30', price: 1.0808, volume: 31 },
+  { t: '10:00', price: 1.0805, volume: 18 },
+  { t: '10:30', price: 1.0814, volume: 40 },
+  { t: '11:00', price: 1.0811, volume: 27 },
+  { t: '11:30', price: 1.0819, volume: 34 },
+  { t: '12:00', price: 1.0823, volume: 21 },
+  { t: '12:30', price: 1.0818, volume: 16 },
+  { t: '13:00', price: 1.0827, volume: 38 },
+  { t: '13:30', price: 1.0834, volume: 46 },
+  { t: '14:00', price: 1.0829, volume: 29 },
+  { t: '14:30', price: 1.0842, volume: 52 },
+]
+
+const DEPTH = [
+  { level: '1.0838', bid: 120, ask: 0 },
+  { level: '1.0839', bid: 180, ask: 0 },
+  { level: '1.0840', bid: 260, ask: 0 },
+  { level: '1.0841', bid: 410, ask: 0 },
+  { level: '1.0843', bid: 0, ask: 380 },
+  { level: '1.0844', bid: 0, ask: 240 },
+  { level: '1.0845', bid: 0, ask: 170 },
+  { level: '1.0846', bid: 0, ask: 110 },
+]
+
+const SIGNALS: readonly { id: string; title: string; about: string; when: string; icon: IconName; tone: BadgeTone }[] = [
+  { id: 's1', title: 'EURUSD breakout above 1.0840', about: 'Momentum 15m · confidence 0.81', when: '14:31', icon: 'trendUp', tone: 'success' },
+  { id: 's2', title: 'USDJPY stop within 12 pips', about: 'Risk guard · Prime 01', when: '14:26', icon: 'alert', tone: 'warning' },
+  { id: 's3', title: 'US CPI release in 28 min', about: 'Economic calendar · high impact', when: '14:02', icon: 'calendarDays', tone: 'spot' },
+  { id: 's4', title: 'BTCUSD mean reversion short', about: 'Reversion 1h · confidence 0.64', when: '13:48', icon: 'trendDown', tone: 'danger' },
+  { id: 's5', title: 'GER40 order rejected: margin', about: 'Broker gateway · Index 03', when: '13:40', icon: 'error', tone: 'danger' },
+]
+
+const money = (value: number) => `${value < 0 ? '−' : '+'}${Math.abs(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+const pct = (value: number) => `${value < 0 ? '−' : '+'}${Math.abs(value).toFixed(2)}%`
+const px = (value: number) => value.toLocaleString('en-US', { minimumFractionDigits: value < 10 ? 4 : value < 1000 ? 2 : 0, maximumFractionDigits: value < 10 ? 4 : value < 1000 ? 2 : 1 })
+const tone = (value: number): BadgeTone => (value < 0 ? 'danger' : 'success')
+
+const QUOTE_COLUMNS: readonly DataColumn<Quote>[] = [
+  { id: 'symbol', header: 'Symbol', grow: true, sortValue: (q) => q.symbol, cell: (q) => <Text mono>{q.symbol}</Text> },
+  { id: 'last', header: 'Last', align: 'end', sortValue: (q) => q.last, cell: (q) => px(q.last) },
+  { id: 'change', header: 'Chg %', align: 'end', sortValue: (q) => q.change, cell: (q) => <Text numeric tone={tone(q.change)}>{pct(q.change)}</Text> },
+  { id: 'bid', header: 'Bid', align: 'end', cell: (q) => px(q.bid) },
+  { id: 'ask', header: 'Ask', align: 'end', cell: (q) => px(q.ask) },
+  { id: 'trend', header: 'Day', cell: (q) => <Sparkline values={q.trend} label={`${q.symbol} today`} tone={q.change < 0 ? 'danger' : 'success'} height={16} width={56} /> },
+]
+
+const POSITION_COLUMNS: readonly DataColumn<Position>[] = [
+  { id: 'symbol', header: 'Symbol', grow: true, sortValue: (p) => p.symbol, cell: (p) => <Text mono>{p.symbol}</Text> },
+  { id: 'side', header: 'Side', cell: (p) => <Text tone={p.side === 'Long' ? 'success' : 'danger'}>{p.side}</Text> },
+  { id: 'size', header: 'Size', align: 'end', cell: (p) => p.size },
+  { id: 'entry', header: 'Entry', align: 'end', cell: (p) => px(p.entry) },
+  { id: 'mark', header: 'Mark', align: 'end', cell: (p) => px(p.mark) },
+  { id: 'pnl', header: 'P&L', align: 'end', sortValue: (p) => p.pnl, cell: (p) => <Text numeric tone={tone(p.pnl)}>{money(p.pnl)}</Text> },
+  { id: 'account', header: 'Account', className: 'whitespace-nowrap', cell: (p) => p.account },
+]
+
+const ORDER_COLUMNS: readonly DataColumn<Order>[] = [
+  { id: 'time', header: 'Time', sortValue: (o) => o.time, cell: (o) => <Text mono>{o.time}</Text> },
+  { id: 'symbol', header: 'Symbol', grow: true, cell: (o) => <Text mono>{o.symbol}</Text> },
+  { id: 'side', header: 'Side', cell: (o) => <Text tone={o.side === 'Buy' ? 'success' : 'danger'}>{o.side}</Text> },
+  { id: 'type', header: 'Type', cell: (o) => o.type },
+  { id: 'size', header: 'Size', align: 'end', cell: (o) => o.size },
+  { id: 'price', header: 'Price', align: 'end', cell: (o) => o.price },
+  { id: 'state', header: 'State', cell: (o) => <Badge tone={ORDER_TONE[o.state]}>{o.state}</Badge> },
+]
+
+function QuotesPanel(_: IDockviewPanelProps<DockTabParams>) {
+  const [current, setCurrent] = React.useState<string | null>('EURUSD')
+  return <DataTable aria-label="Watchlist" columns={QUOTE_COLUMNS} rows={QUOTES} rowId={(q) => q.symbol} current={current} onRowPress={(q) => setCurrent(q.symbol)} defaultSort={{ column: 'symbol', descending: false }} fill />
+}
+
+function ChartPanel(_: IDockviewPanelProps<DockTabParams>) {
+  return (
+    <Column pad="sm" gap="sm" fill>
+      <Cluster gap="md">
+        <Text mono>EURUSD</Text>
+        <Text numeric>1.0842</Text>
+        <Text numeric tone="success">
+          +0.21%
+        </Text>
+        <Spacer />
+        <Text variant="soft">15m · London</Text>
+      </Cluster>
+      <LineChart
+        aria-label="EURUSD price today"
+        data={PRICE}
+        xKey="t"
+        height={300}
+        area
+        yDomain={[1.079, 1.085]}
+        xTickCount={6}
+        series={[{ key: 'price', label: 'Price' }]}
+        formatAxis={(v) => v.toFixed(4)}
+        formatValue={(v) => v.toFixed(4)}
+        referenceLines={[{ value: 1.0811, label: 'Entry 1.0811' }]}
+        showLegend={false}
+      />
+    </Column>
+  )
+}
+
+function DepthPanel(_: IDockviewPanelProps<DockTabParams>) {
+  return (
+    <Column pad="sm" fill>
+      <BarChart
+        aria-label="EURUSD order book depth"
+        data={DEPTH}
+        xKey="level"
+        horizontal
+        stacked
+        height={260}
+        series={[
+          { key: 'bid', label: 'Bid', hue: 'green' },
+          { key: 'ask', label: 'Ask', hue: 'red' },
+        ]}
+      />
+    </Column>
+  )
+}
+
+function PositionsPanel(_: IDockviewPanelProps<DockTabParams>) {
+  return <DataTable aria-label="Open positions" columns={POSITION_COLUMNS} rows={POSITIONS} rowId={(p) => p.id} defaultSort={{ column: 'pnl', descending: true }} fill />
+}
+
+function OrdersPanel(_: IDockviewPanelProps<DockTabParams>) {
+  return <DataTable aria-label="Orders" columns={ORDER_COLUMNS} rows={ORDERS} rowId={(o) => o.id} fill />
+}
+
+function SignalsPanel(_: IDockviewPanelProps<DockTabParams>) {
+  return (
+    <ItemList aria-label="Signals" divided flush>
+      {SIGNALS.map((s) => (
+        <ItemRow key={s.id} title={s.title} description={s.about} leading={<Icon name={s.icon} />} meta={s.when} />
+      ))}
+    </ItemList>
+  )
+}
+
+function TicketPanel(_: IDockviewPanelProps<DockTabParams>) {
+  return (
+    <Column pad="md" gap="md">
+      <DescriptionList
+        values="end"
+        items={[
+          { name: 'Symbol', value: 'EURUSD', code: true },
+          { name: 'Side', value: 'Buy' },
+          { name: 'Size', value: '2.00 lots' },
+          { name: 'Stop', value: '1.0790', code: true },
+          { name: 'Target', value: '1.0890', code: true },
+          { name: 'Risk', value: '0.48% of equity' },
+        ]}
+      />
+    </Column>
+  )
+}
+
+const DOCK_COMPONENTS = { quotes: QuotesPanel, chart: ChartPanel, depth: DepthPanel, positions: PositionsPanel, orders: OrdersPanel, signals: SignalsPanel, ticket: TicketPanel }
+
+function layTerminal(api: DockviewApi) {
+  api.addPanel({ id: 'chart', title: 'EURUSD · 15m', component: 'chart', params: { icon: 'candlestick' } })
+  api.addPanel({ id: 'depth', title: 'Depth', component: 'depth', params: { icon: 'stats' } })
+  api.addPanel({ id: 'quotes', title: 'Watchlist', component: 'quotes', params: { icon: 'trend', closable: false }, position: { referencePanel: 'chart', direction: 'left' }, initialWidth: 400 })
+  api.addPanel({ id: 'signals', title: 'Signals', component: 'signals', params: { icon: 'notifications' }, position: { referencePanel: 'chart', direction: 'right' }, initialWidth: 300 })
+  api.addPanel({ id: 'ticket', title: 'Ticket', component: 'ticket', params: { icon: 'receipt' }, position: { referencePanel: 'signals', direction: 'below' }, initialHeight: 220 })
+  api.addPanel({ id: 'positions', title: 'Positions', component: 'positions', params: { icon: 'wallet' }, position: { referencePanel: 'chart', direction: 'below' }, initialHeight: 290 })
+  api.addPanel({ id: 'orders', title: 'Orders', component: 'orders', params: { icon: 'clipboardList' }, position: { referencePanel: 'positions', direction: 'within' } })
+  api.getPanel('positions')?.api.setActive()
+  api.getPanel('chart')?.api.setActive()
+}
+
+const EQUITY = [
+  { day: 'Mon', equity: 248.2, benchmark: 247.9 },
+  { day: 'Tue', equity: 249.6, benchmark: 248.3 },
+  { day: 'Wed', equity: 248.9, benchmark: 248.8 },
+  { day: 'Thu', equity: 251.4, benchmark: 249.1 },
+  { day: 'Fri', equity: 252.8, benchmark: 249.6 },
+  { day: 'Sat', equity: 252.6, benchmark: 249.6 },
+  { day: 'Sun', equity: 254.1, benchmark: 250.2 },
+]
+
+const EXPOSURE = [
+  { name: 'FX', value: 46, hue: 'blue' },
+  { name: 'Metals', value: 21, hue: 'amber' },
+  { name: 'Indices', value: 19, hue: 'teal' },
+  { name: 'Crypto', value: 9, hue: 'violet' },
+  { name: 'Energy', value: 5, hue: 'coral' },
+] as const
+
+const BOOK = [
+  { id: 'eurusd', label: 'EURUSD', value: 216, hue: 'blue' },
+  { id: 'xauusd', label: 'XAUUSD', value: 118, hue: 'amber' },
+  { id: 'usdjpy', label: 'USDJPY', value: 96, hue: 'blue' },
+  { id: 'nas100', label: 'NAS100', value: 88, hue: 'teal' },
+  { id: 'usoil', label: 'USOIL', value: 54, hue: 'coral' },
+  { id: 'btcusd', label: 'BTCUSD', value: 42, hue: 'violet' },
+  { id: 'us500', label: 'US500', value: 30, hue: 'teal' },
+] as const
+
+const STRATEGY_PNL = [
+  { name: 'Momentum', pnl: 4.2 },
+  { name: 'Reversion', pnl: -1.1 },
+  { name: 'Carry', pnl: 2.6 },
+  { name: 'Breakout', pnl: 3.4 },
+  { name: 'Macro', pnl: 0.8 },
+]
+
+const HEAT = Array.from({ length: 84 }, (_, i) => {
+  const date = new Date(Date.UTC(2026, 8, 18 + i))
+  return { date: date.toISOString().slice(0, 10), value: date.getUTCDay() % 6 === 0 ? 0 : (i * 7) % 11 }
+})
+
+const BOARD: WidgetGridItem[] = [
+  { id: 'equity', title: 'Equity vs benchmark', icon: 'trendUp', span: 4 },
+  { id: 'exposure', title: 'Exposure by asset class', icon: 'layers', span: 2 },
+  { id: 'book', title: 'Book by notional', icon: 'wallet', span: 3 },
+  { id: 'strategies', title: 'P&L by strategy', icon: 'stats', span: 3 },
+  { id: 'days', title: 'Trades per day', icon: 'calendarDays', span: 4 },
+  { id: 'risk', title: 'Risk limits', icon: 'security', span: 2 },
+]
+
+function Board() {
+  const [items, setItems] = React.useState(BOARD)
+  return (
+    <div className="h-full overflow-auto p-2">
+      <WidgetGrid
+        aria-label="Desk board"
+        items={items}
+        onLayoutChange={setItems}
+        rowHeight={272}
+        renderItem={(item) => {
+          switch (item.id) {
+            case 'equity':
+              return (
+                <LineChart
+                  aria-label="Equity against the benchmark this week"
+                  data={EQUITY}
+                  xKey="day"
+                  height={180}
+                  yDomain="auto"
+                  series={[
+                    { key: 'equity', label: 'Equity (K)' },
+                    { key: 'benchmark', label: 'Benchmark (K)', dashed: true },
+                  ]}
+                />
+              )
+            case 'exposure':
+              return <PieChart aria-label="Exposure by asset class" data={EXPOSURE} donut centerValue="1.8×" centerLabel="Leverage" height={180} formatValue={(v) => `${v}%`} />
+            case 'book':
+              return <Treemap aria-label="Book by notional" items={BOOK} height={180} formatValue={(v) => `${v}K`} showLegend={false} />
+            case 'strategies':
+              return <BarChart aria-label="P&L by strategy this week" data={STRATEGY_PNL} xKey="name" height={180} series={[{ key: 'pnl', label: 'P&L (K)' }]} formatValue={(v) => `${v}K`} showLegend={false} />
+            case 'days':
+              return <Heatmap aria-label="Trades per day" data={HEAT} from="2026-09-18" to="2026-12-10" hue="blue" />
+            default:
+              return (
+                <DescriptionList
+                  values="end"
+                  items={[
+                    { name: 'Daily loss', value: '0.6 of 2.0%' },
+                    { name: 'Margin used', value: '38%' },
+                    { name: 'Largest position', value: 'EURUSD 12%' },
+                    { name: 'Open risk', value: '1.42%' },
+                    { name: 'Correlation', value: '0.31' },
+                  ]}
+                />
+              )
+          }
+        }}
+      />
+    </div>
+  )
+}
+
+const FLOW_NODES: readonly GraphNode[] = [
+  { id: 'feed', label: 'Market feed', detail: 'Tick stream · 12 symbols', icon: 'feed', state: 'running' },
+  { id: 'calendar', label: 'Economic calendar', detail: 'CPI in 28 min', icon: 'calendarDays', external: true },
+  { id: 'momentum', label: 'Momentum 15m', detail: '3 signals today', icon: 'trendUp', state: 'running' },
+  { id: 'reversion', label: 'Reversion 1h', detail: '1 signal today', icon: 'repeat', state: 'done' },
+  { id: 'filter', label: 'News filter', detail: 'Holds entries near releases', icon: 'filter', state: 'waiting', actionLabel: 'Release the hold', actionIcon: 'play' },
+  { id: 'risk', label: 'Risk guard', detail: 'Daily loss 0.6 of 2.0%', icon: 'security', state: 'running' },
+  { id: 'sizer', label: 'Position sizer', detail: '0.5% per trade', icon: 'calculator', state: 'done' },
+  { id: 'router', label: 'Order router', detail: '2 working orders', icon: 'gateway', state: 'running' },
+  { id: 'prime', label: 'Prime 01', detail: 'FX and metals', icon: 'bank', external: true, state: 'done' },
+  { id: 'index', label: 'Index 03', detail: 'Margin refused', icon: 'bank', external: true, state: 'failed', actionLabel: 'Retry the order', actionIcon: 'refresh' },
+  { id: 'journal', label: 'Trade journal', detail: 'Writes every fill', icon: 'notebook', state: 'done' },
+]
+
+const FLOW_EDGES: readonly GraphEdge[] = [
+  { from: 'feed', to: 'momentum' },
+  { from: 'feed', to: 'reversion' },
+  { from: 'calendar', to: 'filter', kind: 'link', label: 'releases', style: 'dashed' },
+  { from: 'momentum', to: 'filter' },
+  { from: 'reversion', to: 'filter' },
+  { from: 'filter', to: 'risk' },
+  { from: 'risk', to: 'sizer' },
+  { from: 'sizer', to: 'router' },
+  { from: 'router', to: 'prime' },
+  { from: 'router', to: 'index', tone: 'destructive' },
+  { from: 'router', to: 'journal', kind: 'link', label: 'fills', style: 'dotted' },
+]
+
+function Strategy() {
+  const [selected, setSelected] = React.useState<string | null>(null)
+  return (
+    <Column fill gap="xs" pad="sm">
+      <GraphCanvas aria-label="Strategy as it runs" model="graph" direction="right" nodes={FLOW_NODES} edges={FLOW_EDGES} selected={selected} onSelect={setSelected} onAction={() => undefined} minFitZoom={0.4} search minimap fill />
+      <GraphLegend
+        aria-label="Lines of the strategy"
+        entries={[
+          { label: 'feeds', count: 8 },
+          { label: 'releases', style: 'dashed', count: 1 },
+          { label: 'fills', style: 'dotted', count: 1 },
+          { label: 'refused', tone: 'destructive', count: 1 },
+        ]}
+      />
+    </Column>
+  )
+}
+
+const SECTIONS = [
+  { id: 'desk-entry', title: 'Entry' },
+  { id: 'desk-sizing', title: 'Sizing' },
+  { id: 'desk-exit', title: 'Exit' },
+  { id: 'desk-releases', title: 'Around releases' },
+]
+
+function Playbook() {
+  return (
+    <div className="h-full overflow-auto p-6">
+      <ReadingLayout
+        header={<ArticleHeader kicker="Playbook · Momentum" title="Momentum 15m" lead="A breakout of the London range, taken only with the hourly trend and never inside thirty minutes of a high-impact release." meta="Reviewed 4 Dec 2026 · 4 min read" />}
+        index={<OnThisPage items={SECTIONS} />}
+        aside={
+          <Infobox
+            title="Momentum 15m"
+            items={[
+              { name: 'Markets', value: 'FX majors, gold' },
+              { name: 'Session', value: 'London, 08:00 to 12:00' },
+              { name: 'Risk per trade', value: '0.5%' },
+              { name: 'Win rate, 90 days', value: '54%' },
+              { name: 'Profit factor', value: '1.62' },
+            ]}
+          />
+        }
+      >
+        <Prose size="lg">
+          <h2 id="desk-entry">Entry</h2>
+          <p>
+            Mark the high and the low of the first London hour. A fifteen-minute close beyond either side, in the direction of the hourly trend, is the signal. Enter on the next bar at market; a limit at the range edge is allowed when the close is more than half the range away.
+          </p>
+          <h2 id="desk-sizing">Sizing</h2>
+          <p>
+            The stop sits on the far side of the range. Size the position so that the stop costs half a percent of equity, and no more than three positions of this strategy are open at once.
+          </p>
+          <ul>
+            <li>One position per symbol.</li>
+            <li>Correlated pairs count as one.</li>
+            <li>The daily loss limit closes the book at two percent.</li>
+          </ul>
+          <h2 id="desk-exit">Exit</h2>
+          <p>
+            Half comes off at one range of profit and the stop moves to the entry. The rest trails under the last fifteen-minute swing until the session ends.
+          </p>
+          <h2 id="desk-releases">Around releases</h2>
+          <p>
+            The news filter holds every entry from thirty minutes before a high-impact release to five minutes after. An open position keeps its stop; nothing is added.
+          </p>
+        </Prose>
+      </ReadingLayout>
+    </div>
+  )
+}
+
+const JOURNAL = `<h2>Tuesday, London session</h2>
+<p>Took the <strong>EURUSD</strong> breakout at 1.0811 after the 15m close above the range. Stop at 1.0790, <em>half a percent</em> at risk.</p>
+<ul><li>Hourly trend up, no release inside the window.</li><li>Half off at 1.0832, stop to entry.</li><li>USDJPY short is against the trend: close it before CPI.</li></ul>
+<blockquote>The GER40 order was refused for margin on Index 03. Move the index book to Prime 01 before Thursday.</blockquote>
+<table><thead><tr><th>Symbol</th><th>Entry</th><th>Exit</th><th>R</th></tr></thead><tbody><tr><td>EURUSD</td><td>1.0811</td><td>1.0842</td><td>+1.5</td></tr><tr><td>XAUUSD</td><td>2341.2</td><td>open</td><td>+1.1</td></tr></tbody></table>`
+
+function Journal() {
+  const [doc, setDoc] = React.useState(JOURNAL)
+  return (
+    <div className="h-full overflow-auto p-2">
+      <RichTextEditor aria-label="Trade journal" value={doc} onChange={setDoc} toolbarMode="ribbon" toolbarViewMode="scroll" showCharCount placeholder="What happened, and why" />
+    </div>
+  )
+}
+
+const PLACES: readonly { id: DeskPlaceId; label: string; icon: IconName; keys: string }[] = [
+  { id: 'terminal', label: 'Terminal', icon: 'candlestick', keys: 'F1' },
+  { id: 'board', label: 'Board', icon: 'stats', keys: 'F2' },
+  { id: 'strategy', label: 'Strategy', icon: 'graph', keys: 'F3' },
+  { id: 'playbook', label: 'Playbook', icon: 'library', keys: 'F4' },
+  { id: 'journal', label: 'Journal', icon: 'notebook', keys: 'F5' },
+]
+
+const TAPE = QUOTES.slice(0, 8)
+
+function Workstation({ scheme, onToggleScheme, place, onPlaceChange }: { scheme: ThemeScheme; onToggleScheme: () => void; place: DeskPlaceId; onPlaceChange: (place: DeskPlaceId) => void }) {
+  const palette = useCommandPalette()
+  const [muted, setMuted] = React.useState(false)
+  const [notices, setNotices] = React.useState<ToastItem[]>([])
+  const say = (text: string) => setNotices((list) => [...list.slice(-2), { id: `${Date.now()}`, text }])
+  useCommand({ id: 'desk.terminal', label: 'Terminal', keys: 'F1', run: () => onPlaceChange('terminal') })
+  useCommand({ id: 'desk.board', label: 'Board', keys: 'F2', run: () => onPlaceChange('board') })
+  useCommand({ id: 'desk.strategy', label: 'Strategy', keys: 'F3', run: () => onPlaceChange('strategy') })
+  useCommand({ id: 'desk.playbook', label: 'Playbook', keys: 'F4', run: () => onPlaceChange('playbook') })
+  useCommand({ id: 'desk.journal', label: 'Journal', keys: 'F5', run: () => onPlaceChange('journal') })
+  useCommand({ id: 'desk.buy', label: 'Buy', keys: 'F8', run: () => say('Buy ticket opened: EURUSD 2.00') })
+  useCommand({ id: 'desk.sell', label: 'Sell', keys: 'F9', run: () => say('Sell ticket opened: EURUSD 2.00') })
+  useCommand({ id: 'desk.reconnect', label: 'Reconnect', keys: 'F12', run: () => say('Gateway reconnected in 12 ms') })
+  const dayPnl = POSITIONS.reduce((sum, p) => sum + p.pnl, 0)
+  const current = PLACES.find((p) => p.id === place) ?? PLACES[0]!
+
+  const menus: MenubarMenu[] = [
+    {
+      id: 'file',
+      label: 'File',
+      items: (
+        <>
+          <DropdownMenuItem inset onSelect={() => say('Workspace saved')}>
+            Save workspace <DropdownMenuShortcut>{formatKeys('Ctrl+S')}</DropdownMenuShortcut>
+          </DropdownMenuItem>
+          <DropdownMenuItem inset onSelect={() => say('Layout exported')}>
+            Export layout
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem inset onSelect={() => say('Signed out')}>
+            Log out
+          </DropdownMenuItem>
+        </>
+      ),
+    },
+    {
+      id: 'view',
+      label: 'View',
+      items: (
+        <>
+          {PLACES.map((p) => (
+            <DropdownMenuCheckboxItem key={p.id} checked={p.id === place} onCheckedChange={() => onPlaceChange(p.id)}>
+              {p.label} <DropdownMenuShortcut>{p.keys}</DropdownMenuShortcut>
+            </DropdownMenuCheckboxItem>
+          ))}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem inset onSelect={onToggleScheme}>
+            {scheme === 'dark' ? 'Light theme' : 'Dark theme'}
+          </DropdownMenuItem>
+          <DropdownMenuItem inset onSelect={() => say('Layout reset')}>
+            Reset layout
+          </DropdownMenuItem>
+        </>
+      ),
+    },
+    {
+      id: 'trade',
+      label: 'Trade',
+      items: (
+        <>
+          <DropdownMenuItem inset onSelect={() => say('Buy ticket opened: EURUSD 2.00')}>
+            Buy at market <DropdownMenuShortcut>F8</DropdownMenuShortcut>
+          </DropdownMenuItem>
+          <DropdownMenuItem inset onSelect={() => say('Sell ticket opened: EURUSD 2.00')}>
+            Sell at market <DropdownMenuShortcut>F9</DropdownMenuShortcut>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem inset onSelect={() => say('Working orders cancelled')}>
+            Cancel working orders
+          </DropdownMenuItem>
+        </>
+      ),
+    },
+    {
+      id: 'tools',
+      label: 'Tools',
+      items: (
+        <>
+          <DropdownMenuCheckboxItem checked={muted} onCheckedChange={() => setMuted((m) => !m)}>
+            Mute sounds
+          </DropdownMenuCheckboxItem>
+          <DropdownMenuItem inset onSelect={() => palette.setOpen(true)}>
+            Commands <DropdownMenuShortcut>{formatKeys('Ctrl+K')}</DropdownMenuShortcut>
+          </DropdownMenuItem>
+        </>
+      ),
+    },
+    {
+      id: 'agents',
+      label: 'Agents',
+      items: (
+        <DropdownMenuItem inset onSelect={() => say('Gateway reconnected in 12 ms')}>
+          Reconnect gateway <DropdownMenuShortcut>F12</DropdownMenuShortcut>
+        </DropdownMenuItem>
+      ),
+    },
+    {
+      id: 'help',
+      label: 'Help',
+      items: (
+        <>
+          <DropdownMenuItem inset onSelect={() => onPlaceChange('playbook')}>
+            Playbook
+          </DropdownMenuItem>
+          <DropdownMenuItem inset onSelect={() => say('Desk is up to date')}>
+            Check for updates
+          </DropdownMenuItem>
+        </>
+      ),
+    },
+  ]
+
+  return (
+    <AppShell
+      contentLabel={current.label}
+      titleBar={
+        <TitleBar size="compact">
+          <ToolbarBrand name="Desk" mark={<Icon name="candlestick" />} />
+          <Menubar aria-label="Application menu" variant="flush" windowKeys menus={menus} />
+          <Spacer />
+          <ToolbarButton label="Commands" icon={<Icon name="search" />} shortcut={formatKeys('Ctrl+K')} variant="quiet" onClick={() => palette.setOpen(true)}>
+            Commands
+          </ToolbarButton>
+        </TitleBar>
+      }
+      tabs={
+        <Toolbar aria-label="Main toolbar" size="sm">
+          {PLACES.map((p) => (
+            <ToolbarButton key={p.id} label={p.label} layout="stacked" keepWord icon={<Icon name={p.icon} />} pressed={p.id === place} onClick={() => onPlaceChange(p.id)}>
+              {p.label}
+            </ToolbarButton>
+          ))}
+          <ToolbarSeparator />
+          <ToolbarButton label="Buy" layout="stacked" keepWord icon={<Icon name="trendUp" />} onClick={() => say('Buy ticket opened: EURUSD 2.00')}>
+            Buy
+          </ToolbarButton>
+          <ToolbarButton label="Sell" layout="stacked" keepWord icon={<Icon name="trendDown" />} onClick={() => say('Sell ticket opened: EURUSD 2.00')}>
+            Sell
+          </ToolbarButton>
+          <ToolbarButton label="Alerts" layout="stacked" keepWord icon={<Icon name="notifications" />} onClick={() => say('2 alerts armed')}>
+            Alerts
+          </ToolbarButton>
+          <ToolbarSeparator />
+          <ToolbarButton label="Mute" layout="stacked" keepWord icon={<Icon name="mute" />} pressed={muted} onClick={() => setMuted((m) => !m)}>
+            Mute
+          </ToolbarButton>
+          <ToolbarButton label="Reconnect" layout="stacked" keepWord icon={<Icon name="refresh" />} onClick={() => say('Gateway reconnected in 12 ms')}>
+            Reconnect
+          </ToolbarButton>
+          <ToolbarButton label={scheme === 'dark' ? 'Light' : 'Dark'} layout="stacked" keepWord icon={<Icon name={scheme === 'dark' ? 'sun' : 'moon'} />} onClick={onToggleScheme}>
+            {scheme === 'dark' ? 'Light' : 'Dark'}
+          </ToolbarButton>
+        </Toolbar>
+      }
+      status={
+        <StatusBar>
+          {TAPE.map((q) => (
+            <StatusCell key={q.symbol} mono>
+              {q.symbol} {px(q.last)}
+              <Text numeric tone={tone(q.change)}>
+                {pct(q.change)}
+              </Text>
+            </StatusCell>
+          ))}
+        </StatusBar>
+      }
+      footer={
+        <StatusBar>
+          <StatusCell tone="success">Connected</StatusCell>
+          <StatusCell mono>Prime 01</StatusCell>
+          <StatusCell mono>Equity 254,118.40</StatusCell>
+          <StatusCell mono tone={dayPnl < 0 ? 'warning' : 'success'}>
+            Day {money(dayPnl)}
+          </StatusCell>
+          <StatusCell mono>Margin 38%</StatusCell>
+          <StatusCell>CPI in 28 min</StatusCell>
+          <StatusCell end>
+            <KeyHints ids={['desk.terminal', 'desk.board', 'desk.strategy', 'desk.playbook', 'desk.journal', 'desk.buy', 'desk.sell', 'desk.reconnect']} />
+          </StatusCell>
+          <StatusCell mono>14:32:07 UTC</StatusCell>
+          <StatusCell mono>12 ms</StatusCell>
+        </StatusBar>
+      }
+    >
+      {place === 'terminal' ? (
+        <div className="h-full">
+          <Dock label="Trading panels" components={DOCK_COMPONENTS} defaultLayout={layTerminal} groupActions={['float', 'maximize']} />
+        </div>
+      ) : place === 'board' ? (
+        <Board />
+      ) : place === 'strategy' ? (
+        <Strategy />
+      ) : place === 'playbook' ? (
+        <Playbook />
+      ) : (
+        <Journal />
+      )}
+      <CommandPalette />
+      <Toasts items={notices} onDismiss={(id) => setNotices((list) => list.filter((n) => n.id !== id))} />
+    </AppShell>
+  )
+}
+
+export function DeskDemo({ scheme, onToggleScheme, place, onPlaceChange }: { scheme: ThemeScheme; onToggleScheme: () => void; place?: DeskPlaceId; onPlaceChange?: (place: DeskPlaceId) => void }) {
+  const [own, setOwn] = React.useState<DeskPlaceId>('terminal')
+  return (
+    <WordsProvider words={DEFAULT_WORDS} locale="en-US">
+      <CommandsProvider>
+        <Workstation scheme={scheme} onToggleScheme={onToggleScheme} place={place ?? own} onPlaceChange={onPlaceChange ?? setOwn} />
+      </CommandsProvider>
+    </WordsProvider>
+  )
+}

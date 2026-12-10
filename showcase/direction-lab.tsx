@@ -57,9 +57,10 @@ import { useSwipePages } from '../src/internal/swipe-pages'
 import { BarChart } from '../src/chart'
 import { CleanDemo, OFFICE_SEEDS } from './clean-demo'
 import { DreamdiverDemo, SUITE_SEEDS } from './dreamdiver-demo'
+import { DeskDemo, DESK_SEEDS, type DeskPlaceId } from './desk-demo'
 
 type Choice = DirectionId | 'base'
-type LabMode = 'dreamdiver' | 'clean' | 'kinetic'
+type LabMode = 'dreamdiver' | 'clean' | 'kinetic' | 'desk'
 type ViewMode = 'pair-responsive' | 'pair-phazly' | 'desktop' | 'single' | 'pair-scheme' | 'pair-base'
 type DreamdiverView = 'pair-responsive' | 'desktop' | 'mobile' | 'pair-scheme' | 'pair-base'
 type CleanView = 'pair-responsive' | 'desktop' | 'mobile' | 'pair-scheme' | 'pair-dreamdiver'
@@ -1057,10 +1058,56 @@ function CleanFrame({
   )
 }
 
+function DeskFrame({
+  scheme,
+  color,
+  caption,
+  width,
+  height,
+  place,
+  onPlaceChange,
+  onToggleScheme,
+}: {
+  scheme: ThemeScheme
+  color: string
+  caption: string
+  width: number
+  height: number
+  place: DeskPlaceId
+  onPlaceChange: (place: DeskPlaceId) => void
+  onToggleScheme: () => void
+}) {
+  const ref = React.useRef<HTMLDivElement>(null)
+  const [layer, setLayer] = React.useState<HTMLDivElement | null>(null)
+  React.useLayoutEffect(() => {
+    const el = ref.current
+    if (el) applyDirection(el, 'desk', { scheme, color })
+  }, [scheme, color])
+
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <div className="flex items-center gap-2 text-xs font-medium text-ink-mute">
+        <span>{caption}</span>
+      </div>
+      <div ref={ref} style={{ width, height, ['--app-height' as string]: `${height}px` }} className="relative overflow-hidden border border-line bg-paper text-ink shadow-lg">
+        <IconProvider pack={LUCIDE_ICONS}>
+          <PortalContainerProvider container={layer}>
+            <DeskDemo scheme={scheme} onToggleScheme={onToggleScheme} place={place} onPlaceChange={onPlaceChange} />
+          </PortalContainerProvider>
+          <div ref={setLayer} className="pointer-events-none absolute inset-0 z-40 transform-gpu *:pointer-events-auto" />
+        </IconProvider>
+      </div>
+    </div>
+  )
+}
+
 function DirectionLab() {
   const params = new URLSearchParams(location.search)
   const initialDir = (params.get('direction') as Choice | null) ?? 'clean'
-  const initialLab: LabMode = initialDir === 'kinetic' ? 'kinetic' : initialDir === 'dreamdiver' ? 'dreamdiver' : 'clean'
+  const initialLab: LabMode = initialDir === 'kinetic' ? 'kinetic' : initialDir === 'dreamdiver' ? 'dreamdiver' : initialDir === 'desk' ? 'desk' : 'clean'
+  const initialDeskPlaceParam = params.get('deskPlace')
+  const initialDeskPlace: DeskPlaceId =
+    initialDeskPlaceParam === 'board' || initialDeskPlaceParam === 'strategy' || initialDeskPlaceParam === 'playbook' || initialDeskPlaceParam === 'journal' ? initialDeskPlaceParam : 'terminal'
   const initialScheme = (params.get('scheme') as ThemeScheme | null) ?? 'light'
   const initialTab = (params.get('tab') as TabId | null) ?? 'home'
   const initialPlaceParam = params.get('place')
@@ -1094,6 +1141,8 @@ function DirectionLab() {
   const [seed, setSeed] = React.useState<string>('#d14500')
   const [suiteSeed, setSuiteSeed] = React.useState<string>('#006398')
   const [officeSeed, setOfficeSeed] = React.useState<string>('#3b6ef5')
+  const [deskSeed, setDeskSeed] = React.useState<string>('#b86a00')
+  const [deskPlace, setDeskPlace] = React.useState<DeskPlaceId>(initialDeskPlace)
   const [cleanDensity, setCleanDensity] = React.useState<'normal' | 'compact'>(initialDensity)
   const [view, setView] = React.useState<ViewMode>(initialView)
   const [ddView, setDdView] = React.useState<DreamdiverView>(initialDdView)
@@ -1110,6 +1159,11 @@ function DirectionLab() {
       document.documentElement.lang = 'en'
       return
     }
+    if (lab === 'desk') {
+      applyDirection(document.documentElement, 'desk', { scheme, color: deskSeed })
+      document.documentElement.lang = 'en'
+      return
+    }
     if (lab === 'clean') {
       applyDirection(document.documentElement, 'clean', { scheme, color: officeSeed, density: cleanDensity })
       document.documentElement.lang = 'it'
@@ -1117,9 +1171,9 @@ function DirectionLab() {
     }
     applyLook(document.documentElement, view === 'pair-base' ? 'base' : choice, scheme, seed)
     document.documentElement.lang = 'it'
-  }, [lab, choice, scheme, seed, suiteSeed, officeSeed, cleanDensity, view, ddView, cleanView])
+  }, [lab, choice, scheme, seed, suiteSeed, officeSeed, deskSeed, cleanDensity, view, ddView, cleanView])
 
-  const activePack = lab === 'kinetic' ? ICON_PACK_FOR[choice] : lab === 'clean' ? LUCIDE_ICONS : DREAMDIVER_ICONS
+  const activePack = lab === 'kinetic' ? ICON_PACK_FOR[choice] : lab === 'clean' || lab === 'desk' ? LUCIDE_ICONS : DREAMDIVER_ICONS
   const toggleScheme = () => setScheme((s) => (s === 'dark' ? 'light' : 'dark'))
 
   return (
@@ -1143,9 +1197,31 @@ function DirectionLab() {
                 <ToggleGroupItem value="dreamdiver">Dreamdiver (Imago)</ToggleGroupItem>
                 <ToggleGroupItem value="clean">Professional</ToggleGroupItem>
                 <ToggleGroupItem value="kinetic">Kinetic (Phazly)</ToggleGroupItem>
+                <ToggleGroupItem value="desk">Desk (terminal)</ToggleGroupItem>
               </ToggleGroup>
 
-              {lab === 'dreamdiver' ? (
+              {lab === 'desk' ? (
+                <>
+                  <ToggleGroup aria-label="Tema" value={scheme} onValueChange={(v) => setScheme(v as ThemeScheme)}>
+                    <ToggleGroupItem value="light">Chiaro</ToggleGroupItem>
+                    <ToggleGroupItem value="dark">Scuro</ToggleGroupItem>
+                  </ToggleGroup>
+                  <div className="flex items-center gap-1.5">
+                    {DESK_SEEDS.map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        aria-label={s.label}
+                        aria-pressed={deskSeed === s.color}
+                        title={s.label}
+                        onClick={() => setDeskSeed(s.color)}
+                        style={{ backgroundColor: s.color }}
+                        className={`size-6 rounded-full transition-transform ${deskSeed === s.color ? 'ring-2 ring-ink ring-offset-2 ring-offset-paper' : 'opacity-75 hover:opacity-100'}`}
+                      />
+                    ))}
+                  </div>
+                </>
+              ) : lab === 'dreamdiver' ? (
                 <>
                   <ToggleGroup aria-label="Vista Dreamdiver" value={ddView} onValueChange={(v) => setDdView(v as DreamdiverView)}>
                     <ToggleGroupItem value="pair-responsive">Desktop + Mobile</ToggleGroupItem>
@@ -1271,7 +1347,18 @@ function DirectionLab() {
 
             {/* Live device preview stage */}
             <main className="flex flex-1 flex-wrap items-start justify-center gap-8 p-6">
-              {lab === 'dreamdiver' ? (
+              {lab === 'desk' ? (
+                <DeskFrame
+                  scheme={scheme}
+                  color={deskSeed}
+                  caption={`Desk · Workstation · ${scheme === 'light' ? 'Chiaro' : 'Scuro'} · 1440×860`}
+                  width={1440}
+                  height={860}
+                  place={deskPlace}
+                  onPlaceChange={setDeskPlace}
+                  onToggleScheme={toggleScheme}
+                />
+              ) : lab === 'dreamdiver' ? (
                 ddView === 'pair-responsive' ? (
                   <>
                     <DreamdiverFrame
