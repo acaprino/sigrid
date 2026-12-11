@@ -1002,7 +1002,7 @@ function InteractionSandbox({
         </ItemList>
       ) : (
         <Note tone="info" title="Inbox cleared">
-          Press <Kbd>Z</Kbd> or click Undo below, or{' '}
+          Press <Kbd inText>Z</Kbd> or click Undo below, or{' '}
           <Button size="xs" variant="ghost" onClick={() => { setItems(INITIAL_INBOX); setArchived(3) }}>restore list</Button>.
         </Note>
       )}

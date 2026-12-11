@@ -45,6 +45,31 @@ type PopoverState = {
 
 const PopoverStateContext = React.createContext<PopoverState | null>(null)
 
+type PopoverPart = "title" | "description"
+
+/**
+ * The card's own title and description, which name and describe it (`aria-labelledby`, `aria-describedby`). Zag looks
+ * for them once, a frame after opening, and the card is drawn later in its portal, so it would not find them: each says
+ * it is there itself, with the id Zag gives it.
+ */
+type PopoverParts = {
+  ids: Record<PopoverPart, string | undefined>
+  /** A part is drawn with this id, or is gone (`null`). */
+  name: (part: PopoverPart, id: string | null) => void
+}
+
+const PopoverPartsContext = React.createContext<PopoverParts | null>(null)
+
+/** Tells the card that this part is drawn, with its id, while it is. */
+function useNamesCard(part: PopoverPart, id: string | undefined) {
+  const name = React.useContext(PopoverPartsContext)?.name
+  React.useLayoutEffect(() => {
+    if (!name || !id) return
+    name(part, id)
+    return () => name(part, null)
+  }, [name, part, id])
+}
+
 function placementOf(side: Side, align: Align): `${Side}` | `${Side}-start` | `${Side}-end` {
   return align === "center" ? side : `${side}-${align}`
 }
@@ -247,25 +272,39 @@ function PopoverContent({
     setConfig?.({ side, align, sideOffset, alignOffset, collisionPadding, initialFocus })
   }, [setConfig, side, align, sideOffset, alignOffset, collisionPadding, initialFocus])
 
-  const { open } = usePopoverContext()
+  const popover = usePopoverContext()
+  const open = popover.open
   const motion = useMotionAllowed(animated)
+  // The title and the description drawn in the card name and describe it (`PopoverTitle`, `PopoverDescription`).
+  const [named, setNamed] = React.useState<Partial<Record<PopoverPart, string>>>({})
+  const name = React.useCallback((part: PopoverPart, id: string | null) => {
+    setNamed((was) => (was[part] === (id ?? undefined) ? was : { ...was, [part]: id ?? undefined }))
+  }, [])
+  const titleId = popover.getTitleProps().id
+  const descriptionId = popover.getDescriptionProps().id
+  const parts = React.useMemo<PopoverParts>(() => ({ ids: { title: titleId, description: descriptionId }, name }), [titleId, descriptionId, name])
   return (
     <PresentOverlayPortal>
       <PopoverPrimitive.Positioner data-slot="popover-positioner" className="outline-none">
-        <PopoverPrimitive.Content
-          data-slot="popover-content"
-          ref={ref}
-          data-surface-motion={motion ? "popup" : undefined}
-          data-anchor-side={motion ? side : undefined}
-          className={cn(
-            "w-80 max-w-[var(--available-width,calc(100%-1rem))] max-h-(--available-height) origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-lg bg-popover p-4 text-sm text-popover-foreground shadow-lg outline-hidden",
-            width && WIDTH_CLASS[width],
-            className,
-          )}
-          {...props}
-          {...tintAttrs(tint, { region: "menu", style })}
-          inert={!open || props.inert}
-        />
+        <PopoverPartsContext.Provider value={parts}>
+          <PopoverPrimitive.Content
+            data-slot="popover-content"
+            ref={ref}
+            data-surface-motion={motion ? "popup" : undefined}
+            data-anchor-side={motion ? side : undefined}
+            className={cn(
+              "w-80 max-w-[var(--available-width,calc(100%-1rem))] max-h-(--available-height) origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-lg bg-popover p-4 text-sm text-popover-foreground shadow-lg outline-hidden",
+              width && WIDTH_CLASS[width],
+              className,
+            )}
+            // A name given by the app (`aria-label`, `aria-labelledby`) stays the card's.
+            aria-labelledby={props["aria-label"] ? undefined : named.title}
+            aria-describedby={named.description}
+            {...props}
+            {...tintAttrs(tint, { region: "menu", style })}
+            inert={!open || props.inert}
+          />
+        </PopoverPartsContext.Provider>
       </PopoverPrimitive.Positioner>
     </PresentOverlayPortal>
   )
@@ -282,12 +321,20 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="popover-header" className={cn("flex flex-col gap-1.5 text-sm", className)} {...props} />
 }
 
-function PopoverTitle({ className, ...props }: React.ComponentProps<typeof PopoverPrimitive.Title>) {
-  return <PopoverPrimitive.Title data-slot="popover-title" className={cn("text-base font-heading", className)} {...props} />
+/** The card's title: it names the card for screen readers (`aria-labelledby` on the card). */
+function PopoverTitle({ className, id, ...props }: React.ComponentProps<typeof PopoverPrimitive.Title>) {
+  const parts = React.useContext(PopoverPartsContext)
+  const own = id ?? parts?.ids.title
+  useNamesCard("title", own)
+  return <PopoverPrimitive.Title data-slot="popover-title" className={cn("text-base font-heading", className)} {...props} {...(own ? { id: own } : {})} />
 }
 
-function PopoverDescription({ className, ...props }: React.ComponentProps<"p">) {
-  return <p data-slot="popover-description" className={cn("text-muted-foreground", className)} {...props} />
+/** The card's description: inside a `PopoverContent` it describes the card (`aria-describedby`); elsewhere a plain line. */
+function PopoverDescription({ className, id, ...props }: React.ComponentProps<"p">) {
+  const parts = React.useContext(PopoverPartsContext)
+  const own = id ?? parts?.ids.description
+  useNamesCard("description", own)
+  return <p data-slot="popover-description" id={own} className={cn("text-muted-foreground", className)} {...props} />
 }
 
 export type { PopoverWidth }
