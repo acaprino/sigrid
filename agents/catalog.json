@@ -4882,7 +4882,7 @@
         },
         {
          "name": "terminal",
-         "type": "{ readonly label: string; readonly overview: string; readonly overviewAt: (line: number, total: number) => string; }",
+         "type": "{ readonly label: string; readonly overview: string; readonly overviewAt: (line: number, total: number) => string; readonly leave: string; }",
          "required": true
         },
         {
@@ -5106,7 +5106,7 @@
         },
         {
          "name": "motionChoice",
-         "type": "{ readonly label: string; readonly hint: string; readonly sharedLabel?: string | undefined; readonly enabled: ChoiceWords; readonly presets: Readonly<Record<MotionPresetName, ChoiceWords>>; readonly …",
+         "type": "{ readonly label: string; readonly hint: string; readonly sharedLabel?: string | undefined; readonly enabled: ChoiceWords; readonly reducedMotion?: string | undefined; readonly presets: Readonly<Reco…",
          "required": true,
          "doc": "What `MotionChoice` says: how the interface moves, the presets, the behaviours and each movement. Its `text` prop, where given, wins."
         }
@@ -5268,7 +5268,7 @@
         },
         {
          "name": "terminal",
-         "type": "Partial<{ readonly label: string; readonly overview: string; readonly overviewAt: (line: number, total: number) => string; }>"
+         "type": "Partial<{ readonly label: string; readonly overview: string; readonly overviewAt: (line: number, total: number) => string; readonly leave: string; }>"
         },
         {
          "name": "code",
@@ -5452,7 +5452,7 @@
         },
         {
          "name": "motionChoice",
-         "type": "Partial<{ readonly label: string; readonly hint: string; readonly sharedLabel?: string | undefined; readonly enabled: ChoiceWords; readonly presets: Readonly<Record<MotionPresetName, ChoiceWords>>; r…",
+         "type": "Partial<{ readonly label: string; readonly hint: string; readonly sharedLabel?: string | undefined; readonly enabled: ChoiceWords; readonly reducedMotion?: string | undefined; readonly presets: Reado…",
          "doc": "What `MotionChoice` says: how the interface moves, the presets, the behaviours and each movement. Its `text` prop, where given, wins."
         }
        ]
@@ -17997,6 +17997,11 @@
          "doc": "A line under the title: what signing up gives."
         },
         {
+         "name": "headingLevel",
+         "type": "5 | 3 | 1 | 2 | 6 | 4",
+         "doc": "The level of the title, and of the line that says the link was sent, in the page's outline. Default 1: the form is the page; 2 or lower where it sits under a heading of the page (in a dialog, a card, a step of a path)."
+        },
+        {
          "name": "placeholders",
          "type": "{ name?: string | undefined; email?: string | undefined; password?: string | undefined; }",
          "doc": "Optional input placeholders for name, email and password fields."
@@ -18136,6 +18141,11 @@
         {
          "name": "onColumnChange",
          "type": "((columnId: string) => void)"
+        },
+        {
+         "name": "headingLevel",
+         "type": "5 | 3 | 2 | 6 | 4",
+         "doc": "The level of each column's name in the page's outline. Default 3: the board sits under the page's title and a section heading; 2 where the board is the page's one section."
         },
         {
          "name": "animated",
@@ -20067,7 +20077,7 @@
       },
       {
        "name": "MotionChoice",
-       "doc": "How the interface moves, among what the app offers: whether it moves at all, a preset (each card draws its three times to scale), the behaviours switched one by one (the bounce, the stagger, the follow-through, the wide refusal), the curve and the pace and, in a fold of its own, each movement of the registry (`MOVEMENTS`) turned on or off and at its own speed. Choosing a preset puts the behaviours back to what it says. `value` is what the person chose (`KeptMotion`, from `useKeptMotion`) and `onChange` receives the part that changed; the app keeps it and puts it on the page. The words are the toolkit's (`WordsProvider`, `motionChoice`), or the app's own for this one place (`text`).",
+       "doc": "How the interface moves, among what the app offers: whether it moves at all, a preset (each card draws its three times to scale), the behaviours switched one by one (the bounce, the stagger, the follow-through, the wide refusal), the curve and the pace and, in a fold of its own, each movement of the registry (`MOVEMENTS`) turned on or off and at its own speed. Choosing a preset puts the behaviours back to what it says. `value` is what the person chose (`KeptMotion`, from `useKeptMotion`) and `onChange` receives the part that changed; the app keeps it and puts it on the page. While the system asks for reduced motion the choices keep what the person set and a line under the switch says that nothing moves. The words are the toolkit's (`WordsProvider`, `motionChoice`), or the app's own for this one place (`text`).",
        "props": [
         {
          "name": "value",
@@ -20081,7 +20091,7 @@
         },
         {
          "name": "text",
-         "type": "{ readonly label: string; readonly hint: string; readonly sharedLabel?: string | undefined; readonly enabled: ChoiceWords; readonly presets: Readonly<Record<MotionPresetName, ChoiceWords>>; readonly …",
+         "type": "{ readonly label: string; readonly hint: string; readonly sharedLabel?: string | undefined; readonly enabled: ChoiceWords; readonly reducedMotion?: string | undefined; readonly presets: Readonly<Reco…",
          "doc": "The words of this choice, for this one place. Absent: the toolkit's words (`WordsProvider`, `motionChoice`)."
         },
         {
@@ -20323,6 +20333,11 @@
          "type": "ChoiceWords",
          "required": true,
          "doc": "The switch that turns the interface's movement on and off: its name and what it does."
+        },
+        {
+         "name": "reducedMotion",
+         "type": "string",
+         "doc": "Said under that switch while it is on and the system asks for reduced motion, which wins: nothing moves."
         },
         {
          "name": "presets",
@@ -22153,7 +22168,7 @@
     },
     {
      "file": "src/assemblies/swipe-pager.tsx",
-     "about": "Pages turned one at a time, up and down: the swipe itself is the way on (a feed of things looked at whole, one a\nscreen: a video, a card to read, a step of a walk-through). The pages are a real scrolling list that stops on each\npage, so the finger, the wheel, the keyboard and a screen reader all turn them the way the system does. Three ways\nto turn, all the same one: swipe; the arrows, Page Up and Down, Home and End with the pages in focus; and the two\nbuttons at the end side, which are always there and never move (R14), so nothing depends on a gesture.\nNot the sideways swipe between the steps of one flow: that is `useSwipePages`, behind a `PillBar`.\nThe app holds what the pages are and may hold which one is open (`index`); the pager keeps nothing else. A page is\nas tall as the pager, which is as tall as its place: give it one (`Page fit`, a `Column fill`).\nTurning with a button or a key glides only where motion is on; with it off the next page is simply there.",
+     "about": "Pages turned one at a time, up and down: the swipe itself is the way on (a feed of things looked at whole, one a\nscreen: a video, a card to read, a step of a walk-through). The pages are a real scrolling list that stops on each\npage, so the finger, the wheel, the keyboard and a screen reader all turn them the way the system does. Three ways\nto turn, all the same one: swipe; the arrows, Page Up and Down, Home and End with the pages in focus; and the two\nbuttons at the end side, which are always there and never move (R14), so nothing depends on a gesture. A page keeps\ntheir column free, so they never cover its words.\nNot the sideways swipe between the steps of one flow: that is `useSwipePages`, behind a `PillBar`.\nThe app holds what the pages are and may hold which one is open (`index`); the pager keeps nothing else. A page is\nas tall as the pager, which is as tall as its place: give it one (`Page fit`, a `Column fill`).\nTurning with a button or a key glides only where motion is on; with it off the next page is simply there.",
      "components": [
       {
        "name": "SwipePager",
@@ -22769,7 +22784,7 @@
         {
          "name": "status",
          "type": "React.ReactNode",
-         "doc": "Status eyebrow beside the equalizer bars. Defaults to «Now playing» (localized); pass `null` to hide."
+         "doc": "Status eyebrow beside the equalizer bars. Defaults to «Now playing» while it plays and «Paused» while it rests (localized); pass `null` to hide."
         },
         {
          "name": "defaultTrack",
@@ -25548,7 +25563,7 @@
     },
     {
      "file": "src/assemblies/Terminal.tsx",
-     "about": "A terminal: xterm.js on the toolkit's look. The emulation is xterm's (`@xterm/xterm` with its fit addon: npm\ndependencies, pinned, see THIRD_PARTY.md); the look is the toolkit's: the colours of the ground, the ink, the cursor,\nthe selection and the sixteen ANSI colours are made from the tokens as they resolve in the page (`terminalLook`),\nread again whenever the page's look changes (a theme, a scheme, a density), and the font is `--font-mono`, after the\nfamilies the app asks for (`fontFamily`), if any: the cells are measured again when the font changes and when a face that was not ready is. xterm's own\nstylesheet is put in the page by the part, so an app imports none. It has its own entry of the package\n(`./terminal`), with the strip that shows its lines in miniature: an app without a terminal does not load xterm.\n- The program is the app's: the part writes what it is given (`ref.write`) and says what the person typed (`onData`)\n  and how big the terminal is (`onResize`, at the first size and at every change: the size of the pseudo-terminal).\n- It fills the box it is in, as tall and as wide (a terminal has no height of its own): in a panel of a `Dock`, in a `Cluster fill`\n  beside its `OverviewStrip`, or in a box the app gives a size. It fits that box by itself (a `ResizeObserver` and the fit addon);\n  `ref.fit()` does it at once.\n- Keys. The terminal keeps every key that can go to the program, and stops it at itself (not even the screen reader's\n  view lets one through to the page's commands). The keys the app keeps for its own commands are named by `appKeys`:\n  for those the terminal leaves the key alone and does not stop it, so it reaches the document and the app's commands\n  (`CommandsProvider`) run. Do not put the terminal's place in `ownKeysIn` for that: `ownKeysIn` silences the app's\n  commands there, the keys of `appKeys` too. Paste (Ctrl or Command V, Shift Insert) is always left to the browser,\n  so the text arrives as a paste and not as a key.\n- Links: an address of the text, or a hyperlink the program wrote (OSC 8), opens through `onLinkOpen`: the app\n  decides what it opens. `linkFinder` says what in a line is a link (web addresses by default).\n- xterm's stylesheet paints its viewport black, outside the part's own colours: the part makes it clear, so the ground\n  of the terminal is the page's `paper` (or what is behind it, with `transparent`) all the way to the edge.\n- The screen reader's view of the screen is on (`screenReaderMode`), the part is named by `aria-label`.",
+     "about": "A terminal: xterm.js on the toolkit's look. The emulation is xterm's (`@xterm/xterm` with its fit addon: npm\ndependencies, pinned, see THIRD_PARTY.md); the look is the toolkit's: the colours of the ground, the ink, the cursor,\nthe selection and the sixteen ANSI colours are made from the tokens as they resolve in the page (`terminalLook`),\nread again whenever the page's look changes (a theme, a scheme, a density), and the font is `--font-mono`, after the\nfamilies the app asks for (`fontFamily`), if any: the cells are measured again when the font changes and when a face that was not ready is. xterm's own\nstylesheet is put in the page by the part, so an app imports none. It has its own entry of the package\n(`./terminal`), with the strip that shows its lines in miniature: an app without a terminal does not load xterm.\n- The program is the app's: the part writes what it is given (`ref.write`) and says what the person typed (`onData`)\n  and how big the terminal is (`onResize`, at the first size and at every change: the size of the pseudo-terminal).\n- It fills the box it is in, as tall and as wide (a terminal has no height of its own): in a panel of a `Dock`, in a `Cluster fill`\n  beside its `OverviewStrip`, or in a box the app gives a size. It fits that box by itself (a `ResizeObserver` and the fit addon);\n  `ref.fit()` does it at once.\n- Keys. The terminal keeps every key that can go to the program, and stops it at itself (not even the screen reader's\n  view lets one through to the page's commands). Tab goes to the program (a shell completes with it); the keyboard\n  leaves the terminal with Escape then Tab (forward), or Shift+Tab (back), which the program does not get, and a\n  screen reader is told so (the terminal's description). A terminal that takes no input (`readOnly`) leaves with\n  Tab. The box draws the focus ring while the keyboard is in it. The keys the app keeps for its own commands are named by `appKeys`:\n  for those the terminal leaves the key alone and does not stop it, so it reaches the document and the app's commands\n  (`CommandsProvider`) run. Do not put the terminal's place in `ownKeysIn` for that: `ownKeysIn` silences the app's\n  commands there, the keys of `appKeys` too. Paste (Ctrl or Command V, Shift Insert) is always left to the browser,\n  so the text arrives as a paste and not as a key.\n- Links: an address of the text, or a hyperlink the program wrote (OSC 8), opens through `onLinkOpen`: the app\n  decides what it opens. `linkFinder` says what in a line is a link (web addresses by default).\n- xterm's stylesheet paints its viewport black, outside the part's own colours: the part makes it clear, so the ground\n  of the terminal is the page's `paper` (or what is behind it, with `transparent`) all the way to the edge.\n- The screen reader's view of the screen is on (`screenReaderMode`), the part is named by `aria-label`.",
      "components": [
       {
        "name": "Terminal",
@@ -25814,7 +25829,7 @@
    "files": [
     {
      "file": "src/assemblies/Dock.tsx",
-     "about": "A dock: panels the person lays out, in groups of tabs they split, move, float, fill the dock with and close.\nThe docking is Dockview's (`dockview-react`: an npm dependency, pinned, see THIRD_PARTY.md), whole and as it is: the\ngrid, the floating groups, the windows of their own, the drags and their drop targets, the groups of tabs, the\nlayout saved and put back (`toJSON`/`fromJSON`), the announcements to a screen reader. The look and the words are the\ntoolkit's. It has its own entry of the package (`./dock`): an app without a dock does not load Dockview.\n- The look: a theme of Dockview (`sigrid-dock`, dock.css) whose variables are the toolkit's tokens, so the dock\n  follows the theme, the scheme, the shape (square corners under `square`) and the density, read live from the page.\n  Dockview's own stylesheet and the toolkit's are put in the page by the part: the app imports no CSS.\n- The tab is `DockTab`: the title (live), an icon or a colour, a count, the close button (and a middle press closes).\n  The app passes what a tab shows in the panel's `params` (`DockTabParams`), or makes its own tab around `DockTab`.\n- The bar of a group has its buttons (`groupActions`): float the group, put a floating group back in the layout,\n  fill the dock with the group and put it back, open it in a window of its own, close it. The menu of a tab (right\n  press, Menu key) closes it, the others or all, fills, floats, opens it in a window: in the app's words\n  (`useWords().dock`); `getTabContextMenuItems` replaces it, `dockTabMenu` gives it to an app that adds its own.\n- The layout is the app's to keep: `layout` is put back when the dock is made (checked first: `isDockLayout`; a\n  layout that cannot be put back gives way to `defaultLayout`), and `onLayoutChange` is told the layout once it\n  settles (`layoutDelay`), and when the dock goes away with a change not yet told.\n- Dragging works by pointer events (`dndStrategy=\"pointer\"`), which a desktop webview does not intercept; pass\n  `dndStrategy=\"html5\"` to take drops from outside the dock. Floating groups stay in the window. A window of its own\n  needs a page of the app to open (`popout`, its address): without one there is none.\n- What Dockview gives is all there: every other prop of `DockviewReact` passes through (`components`,\n  `tabComponents`, `onDidDrop`, `singleTabMode`, `locked`, ...), and `onReady` hands over Dockview's `DockviewApi`.",
+     "about": "A dock: panels the person lays out, in groups of tabs they split, move, float, fill the dock with and close.\nThe docking is Dockview's (`dockview-react`: an npm dependency, pinned, see THIRD_PARTY.md), whole and as it is: the\ngrid, the floating groups, the windows of their own, the drags and their drop targets, the groups of tabs, the\nlayout saved and put back (`toJSON`/`fromJSON`), the announcements to a screen reader. The look and the words are the\ntoolkit's. It has its own entry of the package (`./dock`): an app without a dock does not load Dockview.\n- The look: a theme of Dockview (`sigrid-dock`, dock.css) whose variables are the toolkit's tokens, so the dock\n  follows the theme, the scheme, the shape (square corners under `square`) and the density, read live from the page.\n  Dockview's own stylesheet and the toolkit's are put in the page by the part: the app imports no CSS.\n- The tab is `DockTab`: the title (live), an icon or a colour, a count, the close button (and a middle press closes).\n  The app passes what a tab shows in the panel's `params` (`DockTabParams`), or makes its own tab around `DockTab`.\n- The bar of a group has its buttons (`groupActions`): float the group, put a floating group back in the layout,\n  fill the dock with the group and put it back, open it in a window of its own, close it. The menu of a tab (right\n  press, Menu key) closes it, the others or all, moves it to another group or a new one, splits its group to the\n  right or below, fills, floats, opens it in a window: in the app's words (`useWords().dock`), and worked from the\n  keys as a menu is (the arrows, Enter, Escape); `getTabContextMenuItems` replaces it, `dockTabMenu` gives it to an\n  app that adds its own. So every move of a drag has a way without one.\n- A narrow dock (`tabsBelow`, a phone) shows its groups as the tabs of one group, each panel the whole width; the\n  person's layout comes back when it is wide again.\n- The layout is the app's to keep: `layout` is put back when the dock is made (checked first: `isDockLayout`; a\n  layout that cannot be put back gives way to `defaultLayout`), and `onLayoutChange` is told the layout once it\n  settles (`layoutDelay`), and when the dock goes away with a change not yet told.\n- Dragging works by pointer events (`dndStrategy=\"pointer\"`), which a desktop webview does not intercept; pass\n  `dndStrategy=\"html5\"` to take drops from outside the dock. Floating groups stay in the window. A window of its own\n  needs a page of the app to open (`popout`, its address): without one there is none.\n- What Dockview gives is all there: every other prop of `DockviewReact` passes through (`components`,\n  `tabComponents`, `onDidDrop`, `singleTabMode`, `locked`, ...), and `onReady` hands over Dockview's `DockviewApi`.",
      "components": [
       {
        "name": "Dock",
@@ -25875,6 +25890,11 @@
          "doc": "The space between the groups, in px (0: they meet at a hairline)."
         },
         {
+         "name": "tabsBelow",
+         "type": "number | false",
+         "doc": "Under this width of the dock, in px, the groups of the grid are shown as the tabs of one group, so each panel has the whole width (a phone, a narrow window); the person's layout comes back when the dock is wide again, with what they closed or opened meanwhile, and it is that layout `onLayoutChange` is told. `DOCK_TABS_BELOW` when absent; `false`: never."
+        },
+        {
          "name": "animated",
          "type": "boolean",
          "doc": "Motion for this dock only (the tabs sliding as one is dragged), over `MotionProvider`."
@@ -25922,7 +25942,7 @@
       {
        "name": "dockTabMenu",
        "call": "({ panel, group, api }: GetTabContextMenuItemsParams, words: Words[\"dock\"], options?: { floating?: boolean | undefined; popout?: boolean | undefined; }) => ReactContextMenuItemConfig[]",
-       "doc": "The menu of a tab, in the app's words: close it, close the others, close all (the tabs that can be closed); fill the dock with its group or put it back; float it or put its group back in the layout; open it in a window of its own (with `popout`). For an app that adds its own entries to it (`getTabContextMenuItems`)."
+       "doc": "The menu of a tab, in the app's words: close it, close the others, close all (the tabs that can be closed); move it to another group or a new one, or split its group to the right or below (so nothing needs a drag); fill the dock with its group or put it back; float it or put its group back in the layout; open it in a window of its own (with `popout`). For an app that adds its own entries to it (`getTabContextMenuItems`)."
       },
       {
        "name": "isDockLayout",
@@ -25996,6 +26016,7 @@
      "also": [
       "DOCK_GROUP_ACTIONS",
       "DOCK_LAYOUT_DELAY_MS",
+      "DOCK_TABS_BELOW",
       "DockGroupAction",
       "DockProps",
       "DockTabProps"
@@ -26023,7 +26044,7 @@
    "files": [
     {
      "file": "src/assemblies/code-theme.ts",
-     "about": "The colours of a code view, made from the toolkit's tokens, as a CodeMirror theme. A CodeMirror theme is a set of\nstyle rules, and the highlighting of the syntax is another (`HighlightStyle`): both are built here from the colours\nthe tokens resolve to where the view is (`readColor`), and built again when the page's look changes (the view\nreconfigures its theme compartment with the new extension). The ink, the ground, the lines, the selection and the\naccent are the page's own; the syntax uses the status colours the page already has: info for keywords, success for\nstrings, warning for numbers, destructive for what is wrong; comments and punctuation are the muted ink.\nThe font and the size are the page's too (`--font-mono`, `--text-xs`), written as the variables, so a font or a\ndensity change moves the code with everything else; the room around the text is the page's (`--pad-sm`).",
+     "about": "The colours of a code view, made from the toolkit's tokens, as a CodeMirror theme. A CodeMirror theme is a set of\nstyle rules, and the highlighting of the syntax is another (`HighlightStyle`): both are built here from the colours\nthe tokens resolve to where the view is (`readColor`), and built again when the page's look changes (the view\nreconfigures its theme compartment with the new extension). The ink, the ground, the lines and the accent are the\npage's own, and the selection is the accent laid over the ground; the syntax uses the status colours the page already has: info for keywords, success for\nstrings, warning for numbers, destructive for what is wrong; comments and punctuation are the muted ink.\nThe font and the size are the page's too (`--font-mono`, `--text-xs`), written as the variables, so a font or a\ndensity change moves the code with everything else; the room around the text is the page's (`--pad-sm`).",
      "functions": [
       {
        "name": "codeColors",
