@@ -290,6 +290,9 @@ function Toolbar({ size, wrap = false, tint, className, children, ...props }: To
         // the focus ring of the tools at its ends.
         "in-data-[window-controls]:overflow-x-clip in-data-[window-controls]:[overflow-clip-margin:--spacing(1)]",
         wrap && "flex-wrap gap-y-1 pointer-coarse:gap-y-2",
+        // On one row short of room the spacers give up their least room before a tool folds, so the menu of the
+        // folded tools is never pushed past the bar's end by empty room (read by `rowWidth` while it measures).
+        !wrap && "data-tight:[&>[data-slot=toolbar-spacer]]:min-w-0",
         own === "sm" ? "gap-x-0.5" : "gap-x-1",
         className,
       )}
