@@ -213,8 +213,9 @@ export function ShowcaseIndex({
   const tutorialProgress = tutorialDone ? (
     <Icon name="check" className="size-3.5 text-accent" aria-label="Completed" />
   ) : tutorialDoneCount > 0 ? (
+    // How many lessons are done, not the lesson in sight: said so, so it does not read as a step.
     <span className="text-2xs font-medium text-ink-mute tabular-nums">
-      {tutorialDoneCount}/{TUTORIAL_CHAPTERS.length}
+      {tutorialDoneCount}/{TUTORIAL_CHAPTERS.length} done
     </span>
   ) : undefined
 

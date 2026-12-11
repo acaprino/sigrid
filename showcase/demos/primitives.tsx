@@ -1,6 +1,6 @@
 // Live demos for @acaprino/sigrid/primitives.
 import * as React from 'react'
-import { COLOR_HARMONIES, COLORS, COLOR_NAMES, TAG_COLOR, TAG_HUES, TAG_PILL, cn, isColorHarmony, markHueAttrs, usePhone, type ColorHarmony } from '../../src/index'
+import { COLOR_HARMONIES, COLORS, COLOR_NAMES, TAG_COLOR, TAG_HUES, TAG_PILL, cn, harmonyColors, isColorHarmony, markHueAttrs, usePhone, type ColorHarmony } from '../../src/index'
 import {
   Avatar, Badge, Button, Card as SampleCard, Cell as LayoutCell, Checkbox, Cluster, ColorPicker, Column, Count, Dot,
   DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuHeader,
@@ -18,7 +18,7 @@ import { StatusBar, StatusCell } from '../../src/layout'
 import { CommandsProvider, KeyHints, PALETTE_COMMAND, useCommand } from '../../src/assemblies'
 import { Cell, Code, Row, Section, See } from '../parts'
 import { isOpenDemo } from '../look-state'
-import { Forced, PIXEL, SAMPLE_PICTURE, SELECT_GROUPS, SELECT_OPTIONS, STATES, TONE_SAMPLES, stateProps, type State } from './shared'
+import { Forced, SAMPLE_FACE, SAMPLE_LOGO, SAMPLE_PICTURE, SELECT_GROUPS, SELECT_OPTIONS, STATES, TONE_SAMPLES, stateProps, type State } from './shared'
 
 const VARIANTS = ['default', 'outline', 'secondary', 'ghost', 'destructive', 'link'] as const
 const SIZES = ['xs', 'sm', 'default', 'lg'] as const
@@ -546,20 +546,22 @@ export function Logos() {
   return (
     <Section id="logo" title="Logo" note="Identify a connected service." example={
         <Cluster wrap={false}>
-          <Logo src="data:," icon="package" decorative size="md" />
+          <Logo src={SAMPLE_LOGO} icon="package" decorative size="md" />
           <Column gap="xs"><Text variant="strong">Package registry</Text><Text variant="caption">Connected service</Text></Column>
         </Cluster>
       }>
       <Row label="logo: a small square picture, with the icon it falls back to">
-        <Logo src={PIXEL} name="Sample service" />
-        <Logo src={PIXEL} name="Sample service, larger" size="md" />
-        <Logo src={PIXEL} name="Sample service, at the head of a card" size="lg" />
+        <Cell label="sm, 16px"><Logo src={SAMPLE_LOGO} name="Sample service" /></Cell>
+        <Cell label="md, 20px"><Logo src={SAMPLE_LOGO} name="Sample service, larger" size="md" /></Cell>
+        <Cell label="lg, 44px"><Logo src={SAMPLE_LOGO} name="Sample service, at the head of a card" size="lg" /></Cell>
         {/* An address that answers nothing: the icon stays in the box. */}
-        <Logo src="missing-logo.svg" icon="layers" name="A service whose picture is missing" />
-        <div className="flex items-center gap-2">
-          <Logo src={PIXEL} icon="package" decorative />
-          <span className="text-sm">Sample library</span>
-        </div>
+        <Cell label="missing picture"><Logo src="missing-logo.svg" icon="layers" name="A service whose picture is missing" /></Cell>
+        <Cell label="beside its name">
+          <div className="flex items-center gap-2">
+            <Logo src={SAMPLE_LOGO} icon="package" decorative />
+            <span className="text-sm">Sample library</span>
+          </div>
+        </Cell>
       </Row>
     </Section>
   )
@@ -573,15 +575,17 @@ export function Avatars() {
           <Column gap="xs"><Text variant="strong">Ada Lovelace</Text><Text variant="caption">Workspace owner</Text></Column>
         </Cluster>
       }>
-      <Row label="avatar">
-        <Avatar name="Ada Lovelace" />
-        <Avatar name="Alan Turing" size="sm" />
-        <Avatar name="Grace" size="xs" />
-        <Avatar name="Sample picture" src={PIXEL} />
-        <div className="flex items-center gap-2">
-          <Avatar name="Ada Lovelace" size="xs" decorative />
-          <span className="text-sm">Ada Lovelace</span>
-        </div>
+      <Row label="avatar: the height of a control of its size">
+        <Cell label="md"><Avatar name="Ada Lovelace" /></Cell>
+        <Cell label="sm"><Avatar name="Alan Turing" size="sm" /></Cell>
+        <Cell label="xs"><Avatar name="Grace" size="xs" /></Cell>
+        <Cell label="with a picture"><Avatar name="Sample picture" src={SAMPLE_FACE} /></Cell>
+        <Cell label="beside its name">
+          <div className="flex items-center gap-2">
+            <Avatar name="Ada Lovelace" size="xs" decorative />
+            <span className="text-sm">Ada Lovelace</span>
+          </div>
+        </Cell>
       </Row>
     </Section>
   )
@@ -689,7 +693,8 @@ export function ColorPickers({ animated }: { animated: boolean }) {
         </Cell>
       </Row>
       <Row label="inline with harmony preview">
-        <div className="flex w-full max-w-xs flex-col gap-3">
+        <div className="flex w-full flex-col gap-3">
+          {/* Each harmony by its name, with the colours it gives the chosen colour (one for monochromatic). */}
           <ToggleGroup
             aria-label="ColorPicker harmony"
             value={harmony}
@@ -698,16 +703,21 @@ export function ColorPickers({ animated }: { animated: boolean }) {
           >
             {COLOR_HARMONIES.map((mode) => (
               <ToggleGroupItem key={mode} value={mode}>
-                {mode.slice(0, 4)}
+                {harmonyColors(color, mode).map((hex) => <Dot key={hex} color={hex} />)}
+                {HARMONY_WORDS[mode]}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
-          <ColorPicker aria-label="Inline palette colour" inline value={color} harmony={harmony} onValueChange={setColor} />
+          <div className="w-full max-w-xs">
+            <ColorPicker aria-label="Inline palette colour" inline value={color} harmony={harmony} onValueChange={setColor} />
+          </div>
         </div>
       </Row>
     </Section>
   )
 }
+
+const HARMONY_WORDS: Record<ColorHarmony, string> = { monochromatic: 'Monochromatic', complementary: 'Complementary', analogous: 'Analogous', tetradic: 'Tetradic' }
 
 export function Toggles({ animated }: { animated: boolean }) {
   const [view, setView] = React.useState('list')

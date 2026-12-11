@@ -168,7 +168,7 @@ export const componentPreviews = {
     </Column>
   ),
   'overflow-list': (
-    <OverflowList>
+    <OverflowList className="h-5.5 gap-2">
       <Badge>Design</Badge>
       <Badge>Research</Badge>
       <Badge>Planning</Badge>
@@ -198,7 +198,8 @@ export const componentPreviews = {
       ]}
     />
   ),
-  article: <ArticleHeader kicker="Design" title="A page of reading" lead="Larger steps, a narrower measure, more air." />,
+  // The tile centres what it holds: the header takes the tile's width, or its lines break at every word.
+  article: <div className="w-full"><ArticleHeader kicker="Design" title="A page of reading" lead="Larger steps, a narrower measure, more air." /></div>,
   'frame-surface': (
     <Card pad="sm" gap="sm">
       <Heading size="card" level={3} icon={<Icon name="device" />}>Remote view</Heading>

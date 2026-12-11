@@ -692,13 +692,14 @@ export function CommandPaletteSample({ animated }: { animated: boolean }) {
       note="Jump-by-name navigation and action launcher (`Ctrl K`): fuzzy matches labels, camelCase initials and nested pages with inline emphasis, tracks recent commands, opens nested sub-pages with breadcrumbs (`Backspace` to go back), shows calm in-row progress and completion for async actions, and keeps keyboard hints in the footer."
     >
       <Row label="in a window">
-        <div data-sample="command-palette" className="relative flex h-136 w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-line bg-paper">
+        <div data-sample="command-palette" className="relative flex h-136 w-full max-w-2xl flex-col @xl/showcase:h-112 overflow-hidden rounded-lg border border-line bg-paper">
           <PortalContainerProvider container={layer}>
             <TitleBar>
               <Toolbar aria-label="Sample app">
                 <ToolbarBrand name="Inbox" />
                 <ToolbarSpacer />
-                <ToolbarButton label="Open command palette" variant="outline" shortcut="Ctrl K" onClick={() => setOpen(true)}>
+                {/* No key here: Ctrl K on this page opens the showcase's own palette. */}
+                <ToolbarButton label="Open command palette" variant="outline" onClick={() => setOpen(true)}>
                   Commands
                 </ToolbarButton>
               </Toolbar>
