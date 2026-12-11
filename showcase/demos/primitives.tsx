@@ -1039,7 +1039,7 @@ function KeyHintsSample() {
       </Switch>
       <CommandsProvider palette={false} keysIn="[data-sample='key-hints']">
         <KeyHintsCommands canArchive={canArchive} />
-        <div data-sample="key-hints" className="overflow-hidden rounded-lg border border-line bg-paper">
+        <div data-sample="key-hints" className="overflow-hidden rounded-lg border border-line bg-paper px-4">
           <StatusBar>
             <StatusCell>3 items</StatusCell>
             <StatusCell end>
