@@ -897,17 +897,19 @@
   min-height: calc(var(--titlebar-height) + 0.5rem);
 }
 /* The corners of the window a theme's frame asks for (`FrameDef.window`, set by `ThemeShell`): the frame is
-   clipped to them, so a host with a transparent window shows a square, a soft or a round one. */
+   clipped to them, so a host with a transparent window shows a square, a soft or a round one. They are the theme's
+   corners too: a soft window is 8px at most its largest radius, a round one 14px at most that radius with what a padded
+   surface adds around it (the concentric cap), so under a square theme the window is square as well. */
 [data-slot="app-shell"].window-square {
   border-radius: 0;
 }
 [data-slot="app-shell"].window-soft {
   overflow: clip;
-  border-radius: 0.5rem;
+  border-radius: min(0.5rem, var(--radius-lg, 10px));
 }
 [data-slot="app-shell"].window-round {
   overflow: clip;
-  border-radius: 0.875rem;
+  border-radius: min(0.875rem, calc(var(--radius-lg, 10px) + var(--radius-nest, 6px)));
 }
 /* The head of a screen on a phone (src/layout/page-head.tsx) stands where the bar does and is the frame's bar for the
    keyboard, with the page's own margin at its sides: its title starts where the content under it does. */
