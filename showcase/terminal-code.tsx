@@ -263,11 +263,11 @@ export function CodeViews() {
   )
 }
 
-const BOX_SNIPPET = `import { colorTheme, applyTheme } from '@acaprino/sigrid'
+const BOX_SNIPPET = `import { colorPalette, applyTheme } from '@acaprino/sigrid'
 
 // Derive all semantic tokens from one brand seed in OKLCH.
-const theme = colorTheme({ id: 'studio', label: 'Studio', color: '#00857a' })
-applyTheme(document.documentElement, theme, 'light')
+const theme = colorPalette({ id: 'studio', label: 'Studio', color: '#00857a' })
+applyTheme(document.documentElement, { theme, scheme: 'light' })
 
 export function formatSummary(count: number, label = 'items'): string {
   const safe = Math.max(0, Math.round(count))

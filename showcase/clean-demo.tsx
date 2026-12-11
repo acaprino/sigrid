@@ -1,8 +1,7 @@
-// Live Clean (Office / Professional / Modern) direction preview: reproduces the three model office workflows from
-// docs/specs/style-directions.md §8.3 & §12 (3-column Mail after Qamille, Tasks/Records with Inspector after Ethel,
-// and airy hairline Settings/Admin) using only Sigrid's `ArchetypeShell archetype="clean"` and standard components.
+// Live Ashfall (Quiet Editorial Workspace) example: reproduces 3-column Mail, Tasks/Records with Inspector,
+// team schedule and airy hairline Settings/Admin using only Sigrid's `ThemeShell theme="ashfall"` and standard parts.
 import * as React from 'react'
-import { COLORS, ITALIAN_WORDS, WordsProvider, archetypeFrame, type ArchetypeId, type ThemeScheme } from '../src/index'
+import { COLORS, ITALIAN_WORDS, WordsProvider, themeFrame, type ThemePresetId, type ThemeScheme } from '../src/index'
 import {
   Avatar,
   Badge,
@@ -39,15 +38,15 @@ import { FormField, ItemList, ItemRow, SearchField, SettingRow, Sparkline, Toast
 import { BarChart } from '../src/chart'
 import {
   ContentSplit,
-  ArchetypeShell,
   Inspector,
   NavItem,
   Panel,
   SidebarAccount,
   SidebarGroup,
+  ThemeShell,
   ToolbarButton,
-  type ArchetypePlace,
   type MenubarMenu,
+  type ThemePlace,
 } from '../src/layout'
 import {
   AttachmentViewer,
@@ -316,8 +315,8 @@ const INITIAL_AGENDA: readonly ScheduleEvent[] = [
 export type CleanDemoProps = {
   scheme: ThemeScheme
   onToggleScheme: () => void
-  direction?: ArchetypeId | null
-  useDirectionFrame?: boolean
+  themePreset?: ThemePresetId | null
+  useThemeFrame?: boolean
   desktop?: boolean
   initialPlace?: PlaceId
   place?: PlaceId
@@ -326,7 +325,7 @@ export type CleanDemoProps = {
   keysIn?: string
 }
 
-function CleanDemoInner({ scheme, onToggleScheme, direction = 'clean', useDirectionFrame = true, desktop = true, initialPlace = 'overview', place: controlledPlace, onPlaceChange, animated = true }: CleanDemoProps) {
+function CleanDemoInner({ scheme, onToggleScheme, themePreset = 'ashfall', useThemeFrame = true, desktop = true, initialPlace = 'overview', place: controlledPlace, onPlaceChange, animated = true }: CleanDemoProps) {
   const [internalPlace, setInternalPlace] = React.useState<PlaceId>(initialPlace)
   const place = controlledPlace ?? internalPlace
   const setPlace = React.useCallback((next: PlaceId) => {
@@ -372,7 +371,7 @@ function CleanDemoInner({ scheme, onToggleScheme, direction = 'clean', useDirect
   const unreadCount = messages.filter((m) => m.unread).length
   const openTaskCount = tasks.filter((t) => !t.done).length
 
-  const places: readonly ArchetypePlace[] = [
+  const places: readonly ThemePlace[] = [
     { id: 'overview', label: 'Panoramica', icon: 'stats' },
     { id: 'records', label: 'Oggi', icon: 'check', count: openTaskCount, countLabel: 'aperte' },
     { id: 'mail', label: 'Posta', icon: 'mail', count: unreadCount, countLabel: 'non letti' },
@@ -448,9 +447,9 @@ function CleanDemoInner({ scheme, onToggleScheme, direction = 'clean', useDirect
     notify(`Risposta inviata a ${activeMail.from}.`)
   }
 
-  const shellTarget = useDirectionFrame && direction
-    ? { archetype: direction }
-    : { frame: archetypeFrame('clean') }
+  const shellTarget = useThemeFrame && themePreset
+    ? { theme: themePreset }
+    : { frame: themeFrame('ashfall') }
 
   const menuOf = (id: string, label: string, entries: readonly (readonly [string, () => void])[]): MenubarMenu => ({
     id,
@@ -466,7 +465,7 @@ function CleanDemoInner({ scheme, onToggleScheme, direction = 'clean', useDirect
 
   return (
     <>
-      <ArchetypeShell
+      <ThemeShell
         {...shellTarget}
         desktop={desktop}
         animated={animated}
@@ -1043,7 +1042,7 @@ function CleanDemoInner({ scheme, onToggleScheme, direction = 'clean', useDirect
             </Column>
           </Page>
         )}
-      </ArchetypeShell>
+      </ThemeShell>
       <AttachmentViewer
         open={viewerOpen}
         onOpenChange={setViewerOpen}

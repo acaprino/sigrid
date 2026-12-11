@@ -1,9 +1,9 @@
 // Compact thumbnails of the shell parts and navigation controls in their resting states.
 import type { ReactNode } from 'react'
 import {
-  ArchetypeShell, AppShellContext, BottomTab, BottomTabs, CoverLayout, DocumentTab, DocumentTabs, DrawerButton,
+  AppShellContext, BottomTab, BottomTabs, CoverLayout, DocumentTab, DocumentTabs, DrawerButton,
   NavItem, NavList, NavPages, PageHead, PillBar, Rail, SheetPile, Sidebar, SidebarAccount, SidebarGroup, SidebarRow,
-  SplitPane, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarPager, ToolbarSpacer,
+  SplitPane, ThemeShell, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarPager, ToolbarSpacer,
   ToolbarTab, ToolbarTabs, WindowControls,
 } from '../../src/layout'
 import { Button, Card, Cluster, Column, Count, Heading, Icon, Text } from '../../src/primitives'
@@ -29,10 +29,10 @@ const message = (
 )
 
 export const layoutPreviews = {
-  'archetype-shell': (
+  'theme-shell': (
     <div className="h-28 w-full overflow-hidden rounded-lg border border-line bg-paper">
-      <ArchetypeShell
-        archetype="dreamdiver"
+      <ThemeShell
+        theme="dreamdiver"
         brand="Ops"
         places={[
           { id: 'today', label: 'Today', icon: 'now' },
@@ -45,7 +45,7 @@ export const layoutPreviews = {
         className="h-full"
       >
         <Column pad="sm">{message}</Column>
-      </ArchetypeShell>
+      </ThemeShell>
     </div>
   ),
   'cover-layout': (

@@ -1,9 +1,9 @@
 // Live demos for @acaprino/sigrid/layout (AppShell patterns, sidebars, toolbars, document tabs, panes).
 import * as React from 'react'
 import {
-  ARCHETYPES, COLORS, IconProvider, PortalContainerProvider, archetypeById, archetypeFrame, archetypeTheme, archetypeTone,
-  applyArchetype, cn, densityVariables, fontById, isArchetypeId, themeVariables, useMedia, useWords,
-  type ArchetypeId, type ThemeScheme,
+  COLORS, IconProvider, PortalContainerProvider, THEME_PRESETS,
+  applyThemePreset, cn, densityVariables, fontById, isThemePresetId, themeFrame, themePresetById, themePresetTone, themeSpec, themeVariables, useMedia, useWords,
+  type ThemePresetId, type ThemeScheme,
 } from '../../src/index'
 import {
   Badge, Button, Card as SampleCard, Checkbox, Cluster, Column, Count, Dot, DropdownMenu,
@@ -14,27 +14,27 @@ import {
 } from '../../src/primitives'
 import { DescriptionList, Disclosure, Empty, FormField, ItemList, ItemRow, Note, SearchField, SettingRow } from '../../src/components'
 import {
-  ArchetypeShell, AppShell, AppShellContext, BottomTab, BottomTabs, ContentSplit, CoverLayout, DocumentTab, DocumentTabs, DrawerButton,
-  Inspector, NavItem, NavList, Panel, Sidebar, SidebarGroup, SidebarRow, SplitPane, StatusBar, StatusCell, TitleBar,
+  AppShell, AppShellContext, BottomTab, BottomTabs, ContentSplit, CoverLayout, DocumentTab, DocumentTabs, DrawerButton,
+  Inspector, NavItem, NavList, Panel, Sidebar, SidebarGroup, SidebarRow, SplitPane, StatusBar, StatusCell, ThemeShell, TitleBar,
   Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator,
-  ToolbarSpacer, ToolbarTab, ToolbarTabs, ToolbarTitle, WindowControls, type AmbientPlace,
+  ToolbarSpacer, ToolbarTab, ToolbarTabs, ToolbarTitle, WindowControls, type ThemePlace,
 } from '../../src/layout'
 import { CommandPalette, useCommandKey } from '../../src/assemblies'
 import { VirtualList } from '../../src/virtual'
-import { AMBIENT_PACKS } from '../hosts'
+import { THEME_ICON_PACKS } from '../hosts'
 import { AccountMenu } from '../nav-components'
 import { Cell, ChoiceGallery, Code, Row, Section, See, Step } from '../parts'
 import { touchDensity } from '../phone'
 import { Forced, SAMPLE_PICTURE, useSampleTaskRows } from './shared'
 
 
-type ArchetypeFrameOption = SelectOption & { archetype: ArchetypeId }
+type ThemeFrameOption = SelectOption & { themeId: ThemePresetId }
 
-const ARCHETYPE_FRAME_OPTIONS: ArchetypeFrameOption[] = ARCHETYPES.map((item) => ({
+const THEME_FRAME_OPTIONS: ThemeFrameOption[] = THEME_PRESETS.map((item) => ({
   value: item.id,
   label: item.label,
   description: `${item.frame.id} frame`,
-  archetype: item.id,
+  themeId: item.id as ThemePresetId,
 }))
 
 const AMBIENT_SAMPLE_ROWS = [
@@ -51,9 +51,9 @@ const AMBIENT_SAMPLE_PROJECTS = [
   { id: 'project:report', label: 'Quarterly report', color: '#2f9e6e' },
 ] as const
 
-/** Miniature anticipatory frame schematic rendered inside every option of the ArchetypeShell picker. */
-function ArchetypeFrameMiniPreview({ archetype, vars }: { archetype: ArchetypeId; vars: Record<string, string> }) {
-  const def = archetypeById(archetype)
+/** Miniature anticipatory frame schematic rendered inside every option of the ThemeShell picker. */
+function ThemeFrameMiniPreview({ themeId, vars }: { themeId: ThemePresetId; vars: Record<string, string> }) {
+  const def = themePresetById(themeId)
   const frame = def.frame
   const style: React.CSSProperties = {
     ...(vars as React.CSSProperties),
@@ -162,12 +162,13 @@ function ArchetypeFrameMiniPreview({ archetype, vars }: { archetype: ArchetypeId
   )
 }
 
-/** Interactive ArchetypeShell showcase: switch all 5 archetypes (with miniature frame previews) at 1440px and 390px. */
-export function ArchetypeShellSample({ animated, scheme }: { animated: boolean; scheme: ThemeScheme }) {
-  const [archetype, setArchetype] = React.useState<ArchetypeId>(() => {
+/** Interactive ThemeShell showcase: switch all 5 built-in themes (with miniature frame previews) at 1440px and 390px. */
+export function ThemeShellSample({ animated, scheme }: { animated: boolean; scheme: ThemeScheme }) {
+  const [themeId, setThemeId] = React.useState<ThemePresetId>(() => {
     const params = new URLSearchParams(location.search)
-    const raw = params.get('archetype') ?? params.get('ambient')
-    return isArchetypeId(raw) ? raw : 'dreamdiver'
+    const raw = params.get('theme') ?? params.get('archetype') ?? params.get('ambient')
+    const mapped = raw === 'desk' ? 'margin' : raw === 'clean' ? 'ashfall' : raw
+    return isThemePresetId(mapped) ? mapped : 'dreamdiver'
   })
   const [viewport, setViewport] = React.useState<'1440' | '390'>(() =>
     new URLSearchParams(location.search).get('width') === '390' ? '390' : '1440',
@@ -183,30 +184,30 @@ export function ArchetypeShellSample({ animated, scheme }: { animated: boolean; 
     setDetailsOpen(next === '1440')
   }
 
-  const def = archetypeById(archetype)
-  const frame = archetypeFrame(archetype)
+  const def = themePresetById(themeId)
+  const frame = themeFrame(themeId)
   const phone = viewport === '390'
 
-  const archetypeVars = React.useMemo(
+  const themeVars = React.useMemo(
     () =>
       Object.fromEntries(
-        ARCHETYPES.map((item) => [item.id, themeVariables({ theme: archetypeTheme({ archetype: item.id }), scheme, tone: archetypeTone(item.id) })]),
-      ) as Record<ArchetypeId, Record<string, string>>,
+        THEME_PRESETS.map((item) => [item.id, themeVariables({ theme: themeSpec(item), scheme, tone: themePresetTone(item) })]),
+      ) as Record<ThemePresetId, Record<string, string>>,
     [scheme],
   )
 
   React.useLayoutEffect(() => {
     const el = stageRef.current
     if (!el) return
-    applyArchetype(el, archetype, { scheme })
+    applyThemePreset(el, themeId, { scheme })
     if (phone) {
       const touch = touchDensity(def.density)
       for (const [k, v] of Object.entries(densityVariables(touch))) el.style.setProperty(k, v)
       el.setAttribute('data-density', touch.id)
     }
-  }, [archetype, scheme, phone, def.density])
+  }, [themeId, scheme, phone, def.density])
 
-  const places: readonly AmbientPlace[] = [
+  const places: readonly ThemePlace[] = [
     { id: 'today', label: 'Today', icon: 'now', count: 2, countLabel: 'due today', description: '2 tasks due today' },
     { id: 'inbox', label: 'Inbox', icon: 'inbox', count: 3, countLabel: 'items', description: '3 items waiting', ground: 'paper' },
     { id: 'projects', label: 'Projects', icon: 'folder', description: '2 active projects', ground: 'paper' },
@@ -279,20 +280,20 @@ export function ArchetypeShellSample({ animated, scheme }: { animated: boolean; 
 
   return (
     <Section
-      id="archetype-shell"
-      title="ArchetypeShell"
-      note="Give ArchetypeShell your brand, places, tools, status, inspector and content once. Switching archetype changes the structural frame — line or sheet, unified top row, menu bar, sidebar/rail/tabs/drawer, status strip, ground and measure — while keeping every destination identical. Individual places can override measure and ground (see Activity at full width), and narrow frames (390px) always converge to PageHead + BottomTabs (or Drawer for six or more places)."
+      id="theme-shell"
+      title="ThemeShell"
+      note="Give ThemeShell your brand, places, tools, status, inspector and content once. Switching theme changes the preferred structural frame — line or sheet, unified top row, menu bar, sidebar/rail/tabs/drawer, status strip, ground and measure — while keeping every destination identical. Individual places can override measure and ground (see Activity at full width), and narrow frames (390px) always converge to PageHead + BottomTabs (or Drawer for six or more places)."
     >
-      <Step n={1} title="Choose an archetype" hint="Each one brings a frame of its own; the places stay the same.">
-        <ChoiceGallery<ArchetypeId>
-          label="Choose an archetype frame"
-          value={archetype}
-          onValueChange={setArchetype}
-          options={ARCHETYPE_FRAME_OPTIONS.map((option) => ({
-            value: option.archetype,
+      <Step n={1} title="Choose a theme" hint="Each theme brings a preferred frame; the places stay the same.">
+        <ChoiceGallery<ThemePresetId>
+          label="Choose a theme frame"
+          value={themeId}
+          onValueChange={setThemeId}
+          options={THEME_FRAME_OPTIONS.map((option) => ({
+            value: option.themeId,
             label: option.label,
             description: option.description,
-            preview: <ArchetypeFrameMiniPreview archetype={option.archetype} vars={archetypeVars[option.archetype]} />,
+            preview: <ThemeFrameMiniPreview themeId={option.themeId} vars={themeVars[option.themeId]} />,
           }))}
         />
       </Step>
@@ -316,8 +317,8 @@ export function ArchetypeShellSample({ animated, scheme }: { animated: boolean; 
       <div className="max-w-full overflow-x-auto p-1 pb-6">
         <div
           ref={stageRef}
-          data-sample="archetype-shell"
-          data-archetype-preview={archetype}
+          data-sample="theme-shell"
+          data-theme-preview={themeId}
           data-viewport={viewport}
           data-touch-text={phone ? '' : undefined}
           style={{ '--app-height': '100%' } as React.CSSProperties}
@@ -327,9 +328,9 @@ export function ArchetypeShellSample({ animated, scheme }: { animated: boolean; 
           )}
         >
           <PortalContainerProvider container={layer}>
-            <IconProvider pack={AMBIENT_PACKS[def.iconPack]}>
-              <ArchetypeShell
-                archetype={archetype}
+            <IconProvider pack={THEME_ICON_PACKS[def.iconPack]}>
+              <ThemeShell
+                theme={themeId}
                 brand="Workspace"
                 places={places}
                 place={place}
@@ -382,7 +383,7 @@ export function ArchetypeShellSample({ animated, scheme }: { animated: boolean; 
                 animated={animated}
               >
                 {body}
-              </ArchetypeShell>
+              </ThemeShell>
             </IconProvider>
           </PortalContainerProvider>
           <div ref={setLayer} data-host-layer="" className="pointer-events-none absolute inset-0 z-40 transform-gpu *:pointer-events-auto" />

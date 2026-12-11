@@ -1,9 +1,9 @@
-// Unified Themes & Colors workbench:
-// - Tab 1 ("Themes"): curated Sigrid presets with live Harmony & Glass previews in ThemeGallery, a single unified
-//   theme recipe (Tone, Sidebar, Spot, Surface tint, Glass), a clickable strip of every colour composing the active
-//   theme, side-by-side Light/Dark glass-aware previews, and copy-ready `src/look.ts` setup code.
-// - Tab 2 ("Color generator"): analyze any individual colour from the active theme or any custom hex into a
-//   contrast-verified 12-step OKLCH scale, WCAG/APCA semantic roles, JSON/CSS export, and one-click apply to theme.
+// Unified Palettes & OKLCH Color workbench:
+// - Tab 1 ("Palettes"): curated Sigrid colour palettes with live Harmony & Glass previews in ThemeGallery, a single
+//   palette recipe (Tone, Sidebar, Spot, Surface tint, Glass), a clickable strip of every colour composing the active
+//   palette, side-by-side Light/Dark glass-aware previews, and copy-ready setup code.
+// - Tab 2 ("Color generator"): analyze any individual colour from the active palette or any custom hex into a
+//   contrast-verified 12-step OKLCH scale, WCAG/APCA semantic roles, JSON/CSS export, and one-click apply to palette.
 import * as React from 'react'
 import {
   BASE_THEME,
@@ -14,7 +14,7 @@ import {
   SIDEBAR_KINDS,
   TONE_PRESETS,
   apca,
-  colorTheme,
+  colorPalette,
   contrast,
   fit,
   fromHex,
@@ -34,6 +34,7 @@ import {
   type Oklch,
   type SidebarKind,
   type ThemeDef,
+  type ThemePresetId,
   type ThemeScheme,
   type ThemeShape,
   type ThemeTone,
@@ -64,13 +65,13 @@ import { CopyButton } from '../src/components'
 import { NavItem, NavList } from '../src/layout'
 import { ThemeGallery } from '../src/assemblies'
 import {
+  PALETTE_PRESETS,
   PRESET_META,
-  THEMES,
   YOURS,
   lookConfigSnippet,
-  themeById,
+  paletteById,
+  type PaletteId,
   type Spot,
-  type ThemeId,
 } from './look-state'
 import { Section } from './parts'
 
@@ -461,7 +462,8 @@ function SchemePreviewPanel({
 }
 
 export type ThemesAndColorsProps = {
-  theme: ThemeId
+  themePreset?: ThemePresetId | null
+  palette: PaletteId
   color: string
   activeColor: string
   harmony: ColorHarmony
@@ -476,7 +478,7 @@ export type ThemesAndColorsProps = {
   animated: boolean
   shareUrl: string
   initialTab?: 'themes' | 'generator'
-  onTheme: (next: ThemeId) => void
+  onPalette: (next: PaletteId) => void
   onColor: (next: string) => void
   onHarmony: (next: ColorHarmony) => void
   onSpot: (next: Spot) => void
@@ -487,7 +489,8 @@ export type ThemesAndColorsProps = {
 }
 
 export function ThemesAndColors({
-  theme,
+  themePreset = null,
+  palette,
   color,
   activeColor,
   harmony,
@@ -501,7 +504,7 @@ export function ThemesAndColors({
   glass,
   animated,
   initialTab = 'themes',
-  onTheme,
+  onPalette,
   onColor,
   onHarmony,
   onSpot,
@@ -517,17 +520,17 @@ export function ThemesAndColors({
 
   // 'preset' lets each ThemeGallery tile preview its own curated harmony; picking a harmony previews all tiles in it.
   const [harmonyMode, setHarmonyMode] = React.useState<'preset' | ColorHarmony>(() => {
-    const preset = PRESET_META.get(theme)
-    return theme === YOURS || (preset && preset.harmony !== harmony) ? harmony : 'preset'
+    const preset = PRESET_META.get(palette)
+    return palette === YOURS || (preset && preset.harmony !== harmony) ? harmony : 'preset'
   })
 
-  const yours = theme === YOURS
-  const presetMeta = !yours ? PRESET_META.get(theme) : undefined
+  const yours = palette === YOURS
+  const presetMeta = !yours ? PRESET_META.get(palette) : undefined
   const material = glass ? 'glass' : 'solid'
 
   const activeDef = React.useMemo<ThemeDef>(() => {
     const base = yours
-      ? colorTheme({
+      ? colorPalette({
           id: YOURS,
           label: 'Your colours',
           color,
@@ -537,9 +540,9 @@ export function ThemesAndColors({
           ground: ground ?? undefined,
           material,
         })
-      : themeById(theme)
+      : paletteById(palette)
     return { ...base, material }
-  }, [yours, color, harmony, spot, sidebar, ground, material, theme])
+  }, [yours, color, harmony, spot, sidebar, ground, material, palette])
 
   const seedHex = React.useMemo(
     () => (yours ? color : (presetMeta?.seed ?? themeVariables({ theme: activeDef, scheme: 'light' })['--color-primary'] ?? activeColor)),
@@ -605,14 +608,14 @@ export function ThemesAndColors({
       if ('spot' in patch) onSpot(patch.spot)
       if (patch.sidebar !== undefined) onSidebar(patch.sidebar)
       if ('ground' in patch) onGround(patch.ground ?? null)
-      onTheme(YOURS)
+      onPalette(YOURS)
     },
-    [yours, seedHex, effectiveSidebar, effectiveGround, onColor, onHarmony, onSpot, onSidebar, onGround, onTheme],
+    [yours, seedHex, effectiveSidebar, effectiveGround, onColor, onHarmony, onSpot, onSidebar, onGround, onPalette],
   )
 
   const selectPreset = React.useCallback(
     (next: ThemeDef) => {
-      onTheme(next.id)
+      onPalette(next.id)
       onSidebar(null)
       onGround(null)
       onSpot(undefined)
@@ -621,7 +624,7 @@ export function ThemesAndColors({
       }
       setInspected(null)
     },
-    [harmonyMode, onTheme, onSidebar, onGround, onSpot, onHarmony],
+    [harmonyMode, onPalette, onSidebar, onGround, onSpot, onHarmony],
   )
 
   const handleHarmonyToggle = React.useCallback(
@@ -738,7 +741,7 @@ export function ThemesAndColors({
   // Tab 2: 12-step OKLCH scale + semantic roles computed for the currently analyzed colour.
   const scale = React.useMemo(() => seedScale(analyzedHex, toneName, scaleScheme), [analyzedHex, toneName, scaleScheme])
   const analyzedThemeDef = React.useMemo(
-    () => colorTheme({ id: 'analyze', label: analyzedLabel, color: analyzedHex, harmony, spot, sidebar: effectiveSidebar, ground: effectiveGround ?? undefined, material }),
+    () => colorPalette({ id: 'analyze', label: analyzedLabel, color: analyzedHex, harmony, spot, sidebar: effectiveSidebar, ground: effectiveGround ?? undefined, material }),
     [analyzedLabel, analyzedHex, harmony, spot, effectiveSidebar, effectiveGround, material],
   )
   const analyzedTokens = React.useMemo(
@@ -788,15 +791,16 @@ export function ThemesAndColors({
   }, [analyzedTokens])
 
   const setupCode = React.useMemo(() => {
-    if (!yours && theme === BASE_THEME.id && harmony === DEFAULT_COLOR_HARMONY && !sidebar && !ground && glass) {
+    if (!yours && !themePreset && palette === BASE_THEME.id && harmony === DEFAULT_COLOR_HARMONY && !sidebar && !ground && glass) {
       return [
         `import { BASE_THEME, applyTheme } from '@acaprino/sigrid'`,
         ``,
-        `applyTheme(document.documentElement, { theme: BASE_THEME })`,
+        `applyTheme(document.documentElement, { theme: BASE_THEME, scheme: 'light' })`,
       ].join('\n')
     }
     return lookConfigSnippet({
-      theme,
+      themePreset,
+      palette,
       color: seedHex,
       harmony,
       spot,
@@ -807,7 +811,7 @@ export function ThemesAndColors({
       density,
       glass,
     })
-  }, [yours, theme, seedHex, harmony, spot, sidebar, effectiveSidebar, ground, effectiveGround, tone, shape, density, glass])
+  }, [yours, themePreset, palette, seedHex, harmony, spot, sidebar, effectiveSidebar, ground, effectiveGround, tone, shape, density, glass])
 
   const scaleArrayCode = React.useMemo(() => JSON.stringify(scale.steps, null, 2), [scale.steps])
 
@@ -831,12 +835,12 @@ export function ThemesAndColors({
   const galleryHarmony: ColorHarmony | null = harmonyMode === 'preset' ? null : harmonyMode
   const isCurrentSeed = analyzedHex.toLowerCase() === seedHex.toLowerCase()
   const activeTitle = yours ? `Your colours (${seedHex.toUpperCase()})` : activeDef.label
-  const activeSubtitle = presetMeta?.pair ?? (theme === BASE_THEME.id ? 'Pure neutral gray baseline' : 'Custom theme recipe')
+  const activeSubtitle = presetMeta?.pair ?? (palette === BASE_THEME.id ? 'Pure neutral gray baseline' : 'Custom palette recipe')
 
   return (
     <Section
       id="themes-colors"
-      title="Themes & Colors"
+      title="Palettes & OKLCH Generator"
       unframed
       note="Pick a curated theme preset with live harmony and glass previews, or click any colour in the active theme to inspect its 12-step OKLCH scale and contrast."
     >
@@ -854,7 +858,7 @@ export function ThemesAndColors({
             <TabsList aria-label="Themes and Color generator views">
               <TabsTrigger value="themes">
                 <Icon name="appearance" />
-                <span>Themes</span>
+                <span>Palettes</span>
               </TabsTrigger>
               <TabsTrigger value="generator">
                 <Icon name="colors" />
@@ -958,9 +962,9 @@ export function ThemesAndColors({
               </Cluster>
 
               <ThemeGallery
-                themes={THEMES}
-                selected={yours ? null : theme}
-                label="Choose a curated theme"
+                themes={PALETTE_PRESETS}
+                selected={yours ? null : palette}
+                label="Choose a curated palette"
                 scheme={scheme}
                 tone={tone}
                 harmony={galleryHarmony}

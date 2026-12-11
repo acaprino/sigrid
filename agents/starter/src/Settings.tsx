@@ -5,7 +5,7 @@ import { useLayoutEffect, useState } from 'react'
 import { WORDS_BY_LANGUAGE, type SigridLanguage } from '@acaprino/sigrid'
 import { Cluster, Column, Icon, Section, ToggleGroup, ToggleGroupItem } from '@acaprino/sigrid/primitives'
 import { MotionChoice, SoundSettings, useKeptMotion, useKeptSound } from '@acaprino/sigrid/assemblies'
-import { LANGUAGE, MOTION, SOUND } from './look'
+import { LANGUAGE, MOTION, SOUND, THEME } from './look'
 
 /** Each language the toolkit speaks, named in itself, so a person finds their own whatever the page speaks now. */
 const LANGUAGES: Record<SigridLanguage, string> = { en: 'English', it: 'Italiano' }
@@ -47,7 +47,7 @@ export function Settings({ language, onLanguage }: { language: SigridLanguage; o
   return (
     <Column gap="lg" pad="lg" width="prose">
       <Section title="Sound" icon={<Icon name="notifications" />}>
-        <SoundSettings value={sound} onChange={changeSound} />
+        <SoundSettings value={sound} pack={THEME.soundPack ?? undefined} onChange={changeSound} />
       </Section>
       <Section title="Motion" icon={<Icon name="play" />}>
         <MotionChoice value={motion} onChange={changeMotion} />

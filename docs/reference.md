@@ -105,28 +105,23 @@ to `@acaprino/sigrid`. Point local dependencies and Tailwind source paths at you
    the whole ladder: `depth` is how dark the page is and how far below it the sidebar sits (`deep` — the default — a near-black page,
    `standard` anthracite, `soft` a lighter charcoal closer to its sheets), and `tint`
    is `theme` (the default, taking the hue of the theme's grays at low chroma when the theme has chroma) or `neutral` (pure grays). Every contrast threshold holds on all six; `themeDark`
-   reads a saved value. A curated palette (`surfaces`, and so `colorTheme`) keeps its own backgrounds. A theme can also be made
-   from one colour (`src/color-theme.ts`): `colorTheme` takes the theme colour, an optional colour-wheel `harmony`
+   reads a saved value. A curated palette (`surfaces`, and so `colorPalette`) keeps its own backgrounds. A palette can be made
+   from one colour (`src/color-palette.ts`): `colorPalette` takes the brand colour, an optional colour-wheel `harmony`
    (`COLOR_HARMONIES`: `monochromatic`, `complementary`, `analogous`, `tetradic`), an optional custom `spot` colour
    (`#rrggbb` or `null`, tokens `spot`, `spot-foreground`, `spot-soft`, `spot-ink`), an optional `sidebar` style
    (`tenue`, `piena`, `scura`) and an optional `ground` tint (`null`/`'neutral'` for pure grays or `#rrggbb`);
-   `colorTheme`'s `accentAt: 'scheme'` takes only the hue of the colour given and puts it where each scheme reads it
+   `colorPalette`'s `accentAt: 'scheme'` takes only the hue of the colour given and puts it where each scheme reads it
    best (one colour per app, a suite that reads alike). Primary interactive controls (`primary`, `accent-mark`, `accent`,
-   `ring`) stay anchored on the brand hue `H`, `selected*` derives from `secondary.soft` (`H` in mono/comp, `H + 30°` in
-   analogous, `H + 90°` in tetradic), `spot*` derives from the harmony spot (`H + 180°` in comp/tetradic, `H − 30°` in
+   `ring`) stay anchored on the brand hue `H`, `selected*` stays anchored on brand hue `H`, `spot*` derives from the harmony spot (`H + 180°` in comp/tetradic, `H − 30°` in
    analogous, `H` in mono) and `--color-harmony-1..4` expose 3:1 contrast-solved role marks consumed by `LookPanel`,
    `ColorMatch` and categorical charts (`Chart` adds dashes, marker shapes and bar/slice textures in mono and comp for
    WCAG 1.4.1, while `Heatmap` stays a single-hue intensity scale). `TONE_PRESETS` (`calm`, `balanced`, `vivid`) scale
    vividness/lightness across accents and spot without changing hues, and `ThemePick` accepts `harmony`, `sidebar` and
    `ground` overrides uniformly across presets, palettes and saved preferences. `harmonyColors` returns the 1–4
    representative wheel colours, `spotFor` computes a harmony's derived spot (`Badge`, `Dot` and `Text` draw it with
-   `tone="spot"`), and `ColorMatch` lets a user configure theme colour, harmony, spot, sidebar, surface tint and tone. A
-   theme can also be made from a base
-   and an accent (`src/harmony.ts`): `pageTint` brings any base colour to a very light tone, the page (no base is the
-   white); `accentSuggestions(base)` proposes the accents that go with it by the classical harmonies, all on the
-   OKLCH wheel (split complement, complement, triad, neighbours, the same hue), ranked, with the first marked as
-   recommended, none in the red of errors; `duoTheme({ base, accent })` gives the two to `applyTheme` as its `own`.
-   The app editor's «Look» panel has it: choosing a base suggests its accents. A theme can also be written by
+   `tone="spot"`), and `ColorMatch` lets a user configure theme colour, harmony, spot, sidebar, surface tint and tone.
+   `src/harmony.ts` also exports `pageTint` (bringing any base colour to a very light tint) and `accentSuggestions(base)`
+   (proposing ranked OKLCH accents clear of error red). A theme can also be written by
    names (`src/hues.ts`): the eighteen free colours are the tints (`HUE_NAMES`, from `red` to `burgundy`), and
    `namedTheme({ id, label, accent: 'blue' })` is a theme definition with that colour as its accent on the tint's own
    gray (`ground` takes another tint or `gray`, `second` another tint for the selection). Each tint also has a scale
@@ -152,7 +147,7 @@ to `@acaprino/sigrid`. Point local dependencies and Tailwind source paths at you
    work area and what opens over the page stay opaque unless the palette states its glass (`surfaces.<scheme>.glass`: the
    `ground`, `sheet` and `float` as `#rrggbbaa`, each kept as stated or raised in opacity where its text needs it), the toolkit adds no backdrop filter, and with forced colours or less
    transparency asked every surface is opaque again (`docs/component-inventory.md`). In light a theme stands on the catalogue's ladder (a gray page with the sidebar a clear step below it) unless it
-   asks for the bright one (`ThemeDef.light: 'bright'`): the ground of a colour theme (`colorTheme`), a near-white page,
+   asks for the bright one (`ThemeDef.light: 'bright'`): the ground of a colour palette (`colorPalette`), a near-white page,
    the sidebar a small step under it and white sheets. The baseline (`BASE_THEME`) is on the bright ladder, so an app's
    first paint and its own colour theme share their surfaces.
 
@@ -183,94 +178,68 @@ Source Serif 4 as the title face and weight (plus optional `stretch`, e.g. `'108
 `applyNumericFont(el, 'archivo', { stretch: '108%' })` sets a dedicated tabular face for numeric figures (`Metric`, `Count`, `ProgressRing`, numeric `TableCell`, `Text numeric`, `Chart`, `ItemRow` numeric facts/meta, `DayStrip` notes and `font-numeric`) without affecting prose (`--font-sans`) or code (`--font-mono`). Load any face outside `BUNDLED_FONT_IDS` locally.
 Passing `null` to `applyHeadingFont` or `applyNumericFont` restores the inherited role. See **Foundations → Typography** in the showcase.
 
-## Ambients
+## Themes
 
-> Retired in favour of [Archetypes](#archetypes) (owner, 2026-12-10). The functions below are deprecated and
-> stay for one version so an app that used them keeps working: a new app takes an archetype and, for how loud it is, a
-> [profile](#profiles). The seven ids live on as the names of the sound packs.
+A Sigrid **Theme** (`ThemePreset` in `src/theme-presets.ts`) is a pure declarative bundle over Sigrid's base engine:
+look-and-feel dials (`elevation`, `room`, `typeScale`, `chrome`, `charts`, corners, surfaces, controls, keys, tabs,
+statusStrip), default OKLCH palette seed and curated palette presets (`palettes`), typography, density, icon pack,
+sound pack, motion feel, and preferred structural navigation frame (`FrameDef`). Zero CSS rules or core components
+branch on a theme's name — every theme is natively reproducible with `colorPalette`, `applyTheme`, `applyDensity`,
+`applyFont`, `applyMotionFeel` and `AppShell`. Any app can choose one of the five built-in themes (`THEME_PRESETS`),
+override only its brand colour or frame with `extendTheme`, or define a brand-new generic theme with `defineTheme`.
 
-`AMBIENTS` exports seven artistic GUI directions matched to an app's purpose, target audience and market. Each pairs
-existing theme dials (`shape`/`radii`, `controls`, `keys`, `sidebar`, `material`, `harmony`, `tone`, `dark`),
-typography (`font`, `heading`, optional `numeric` and `--font-mono`), `density`, a recommended icon pack id, a sound
-pack, and a recommended structural `FrameDef` (`frame`, read with `ambientFrame(id)` and consumed by `AmbientShell` from
-`@acaprino/sigrid/layout`) without custom CSS:
-
-- `neotokyo` (**Programming · DevOps · AI agents** · frame `hud`: `line`, `rail`, `statusBar`, `full`): `Exo 2` UI, `Chakra Petch` headings, `JetBrains Mono` figures/code, `square` 0px, `controls: 'strong'`, `keys: 'boxed'`, `material: 'glass'`, `compact`, `vivid`, `tetradic`, `deep` tinted dark; pairs with `NEOTOKYO_ICONS`.
-- `desk` (**Finance · Trading · Operations** · frame `workstation`: `line`, `tabs`, `statusBar`, `full`): `IBM Plex Sans` UI + `JetBrains Mono` figures/code, signal amber on deep neutral dark, `square` 0px, `controls: 'strong'`, `keys: 'boxed'`, `sidebar: 'scura'`, `solid`, `compact`, `vivid`, `complementary`; pairs with `TABLER_ICONS`.
-- `corporate` (**Management · B2B · Team work** · frame `workspace`: `sheet`, `sidebar`, `full`): `Instrument Sans`, `sharp` 2/4/6px, `sidebar: 'piena'`, `solid`, `normal`, `balanced`, `monochromatic`, standard neutral dark; pairs with `LUCIDE_ICONS`.
-- `warm` (**Personal · Lifestyle · Consumer** · frame `feed`: `sheet`, `tabs`, `quiet`, `prose`): `Nunito`, plush 18px cards and `9999px` pill buttons/chips, `glass`, `analogous`, `vivid`, warm tinted surfaces; pairs with `PHOSPHOR_ICONS`.
-- `focus` (**Productivity · ADHD · Daily focus** · frame `focus`: `sheet`, `drawer`, `prose`): `Lexend`, `soft` 4/6/10px, `large` 48px density, `calm`, `monochromatic`, `solid`, soft neutral dark; pairs with `DREAMDIVER_ICONS`.
-- `editorial` (**Learning · Knowledge · Reading** · frame `reading`: `sheet`, `top: 'unified'`, `sidebar`, `prose`): `Atkinson Hyperlegible Next` UI, `Source Serif 4` headings, warm paper, `soft`, `normal`, `calm`, `tetradic`; pairs with `XIOX_ICONS`.
-- `kinetic` (**Sport · Fitness · Nutrition** · frame `scoreboard`: `line`, `rail`, `page`): `Figtree` across UI, titles and tabular figures, Nitro orange (`#d14500`, true seed fill) on cool off-white light surfaces and neutral charcoal dark surfaces (`standard`), `14px` cards, `10px` buttons + `9999px` pill chips, `controls: 'strong'`, `solid`, `normal`, `vivid`, `monochromatic`; pairs with `PHOSPHOR_ICONS`.
-
-Build the `ThemeDef` with `ambientTheme({ ambient: 'kinetic', color })` (omit `color` to use the ambient's
-recommended seed), pair it with `ambientTone('kinetic')`, read its structural frame with `ambientFrame('kinetic')` or
-pass `ambient="kinetic"` to `<AmbientShell>` (`@acaprino/sigrid/layout`), and call `applyAmbient(document.documentElement, 'kinetic')`
-for typography and density (or pass `{ scheme }` to apply theme tokens in the same call). Preview all seven styles live
-in **Layouts → AmbientShell** (`?view=layouts#ambient-shell`) and on any of the 15 apps in **App prototypes** (`?view=prototypes&ambient=kinetic`).
-
-## Archetypes
-
-An archetype is a pure declarative preset built exclusively from Sigrid's base engine: a curated bundle of look-and-feel
-dials (`ThemeDef`: `elevation`, `room`, `typeScale`, `chrome`, `charts`, corners, surfaces, density, fonts, icons,
-sounds, motion), preferred navigation patterns (`FrameDef`), curated theme presets (`archetypeThemes`) and flagship
-reference prototypes. Zero CSS rules or core components branch on an archetype's name — any app can construct the exact
-same look and feel natively with `colorTheme`, `applyTheme`, `applyDensity`, `applyFont`, `applyMotionFeel` and
-`AppShell`. The components, their props and the contrast floors are the same in every archetype.
-
-| Direction | For | Surfaces | Edges | Controls and corners | Card | Font, icons, sounds |
+| Theme | Character | Surfaces | Edges | Controls and corners | Card | Font, icons, sounds |
 |---|---|---|---|---|---|---|
-| `dreamdiver` (Dreamdiver) | Native desktop suite apps (hosted by Imago) | Slate-tinted ground under a rounded work sheet (`frame="sheet"`) | Machined bevels, layered shadows, bold top tabs, boxed keys | 32px, 4/6/10px | 16px inside, 16px title | System UI, `DREAMDIVER_ICONS`, `corporate` |
-| `neotokyo` (Neo-Tokyo) | Industrial AI & DevOps HUDs | Matte laboratory ceramic in light; pure matte obsidian-carbon in dark | Flat controls; subtle 1px steel hairlines + dark anodized top rim, zero card shadows, tracked mono labels | 32px, machined 0/2/2px | 14px inside, 14px title | IBM Plex Sans with JetBrains Mono figures & badges, `NEOTOKYO_ICONS`, `neotokyo` |
-| `desk` (Margin) | Trading terminals and dense dashboards | Warm paper gutters under white panes in light; a terminal's true black under near-black panes with warm ink in dark | Flat controls; modular docked panes with 1px hairlines and 4px gutters | 26px, 22px rows, 2/4/6px | 8px inside, 13px title | IBM Plex Sans with monospaced figures, `LUCIDE_ICONS`, `desk` |
-| `kinetic` (Kinetic) | Calm consumer apps on a phone | A cool near-white under white cards; charcoal under lighter cards | Flat controls, a hairline around an outline button; a card has a hairline at its top and one soft drop | 44px, 12px buttons, pill chips, 20px cards, a graphite selection | 16px inside, 17px title | Figtree, `PHOSPHOR_ICONS`, `kinetic` |
-| `clean` (Ashfall) | Modern office workspace with a regular menu bar and inset search over its sidebar (mail, records, admin) | Pure white canvas / whisper gray sidebar; crisp charcoal in dark | Flat controls; quiet 1px hairlines, zero shadows on cards | 36px (or 32px compact), 3/4/6px | 16px inside, 16px title | Inter, `LUCIDE_ICONS`, `focus` |
+| `dreamdiver` (Dreamdiver) | Native desktop suite | Slate-tinted ground under a rounded work sheet (`frame="sheet"`) | Machined bevels, layered shadows, bold top tabs, boxed keys | 32px, 4/6/10px | 16px inside, 16px title | System UI, `DREAMDIVER_ICONS`, `corporate` |
+| `neotokyo` (Neo-Tokyo) | Industrial telemetry HUD | Matte ice-titanium in light; deep obsidian-carbon in dark | Divider controls, 45° card chamfers, anodized top rim, zero card shadows, boxed keys | 32px, 0/2/2px | 14px inside, 14px title | Exo 2 + Chakra Petch + JetBrains Mono, `NEOTOKYO_ICONS`, `neotokyo` |
+| `margin` (Margin) | High-density square workstation | Warm paper gutters under white panes in light; true black under near-black panes with warm ink in dark | Strong control borders; flat modular docked panes with 1px hairlines and 4px gutters | 26px, 22px rows, 0px square | 8px inside, 13px title | IBM Plex Sans + JetBrains Mono figures, `LUCIDE_ICONS`, `desk` |
+| `kinetic` (Kinetic) | Calm roomy consumer mobile look | Cool near-white under white cards; charcoal under lighter cards | Divider controls, top hairline + soft drop on cards, graphite selection | 44px, 12px buttons, pill chips, 20px cards | 16px inside, 17px title | Figtree, `PHOSPHOR_ICONS`, `kinetic` |
+| `ashfall` (Ashfall) | Quiet editorial workspace | Pure white canvas / whisper gray sidebar; crisp charcoal in dark | Quiet 1px hairlines, zero shadows on cards, regular menu bar + inset search | 36px (or 32px compact), 3/4/6px | 16px inside, 16px title | Inter, `LUCIDE_ICONS`, `focus` |
 
-An archetype's frame (`FrameDef`, read by `ArchetypeShell`) also chooses the window around the app: `top` (`'bar'`, `'unified'`, `'none'`, or `'menu'` for the app's `menus` in the bar), `nav` (`'sidebar'`, `'rail'`, `'tabs'`, `'drawer'`, or `'keys'` for a row of labelled keys), `bar` (the title bar `'low'`, `'regular'` or `'tall'`), `searchBar` (`'inset'` for a centered expanding inset search bar or `'icon'` for a compact button), `window` (corners `'square'`, `'soft'` 8px or `'round'` 14px, for a host that clips the page to the window) and `foot` (`'none'`, `'status'` for the app's `footer`, `'keys'` for its `footerKeys`, or `'both'`). An app overrides any of them with `frame`.
+A theme's preferred frame (`FrameDef` in `src/frame.ts`, read by `ThemeShell`) chooses the window around the app:
+`top` (`'bar'`, `'unified'`, `'none'`, or `'menu'`), `nav` (`'sidebar'`, `'rail'`, `'tabs'`, `'drawer'`, or `'keys'`),
+`bar` (`'low'`, `'regular'` or `'tall'`), `searchBar` (`'inset'` or `'icon'`), `window` (`'square'`, `'soft'` 8px or
+`'round'` 14px) and `foot` (`'none'`, `'status'`, `'keys'`, or `'both'`). An app overrides any field in `extendTheme`
+or directly on `<ThemeShell frame={…}>`.
 
-The frame of `desk` (`Margin`) puts menus and workspace tabs on one low bar (`shell: 'sheet'`, `top: 'menu'`, `nav: 'tabs'`, `bar: 'low'`, `window: 'soft'`, `foot: 'both'`; F10 or Alt takes the focus to the menus) with no sidebar so the whole width is the docked workspace's. `status` is the live strip under the bar and `footer` + `footerKeys` share the foot of the window. On a narrow frame the places are the `BottomTabs`, as in every archetype.
-
-An app chooses the archetype and its own colour, and nothing else of the look:
+An app configures its complete theme and brand colour once in `src/look.ts`:
 
 ```ts
-import { applyArchetype, archetypeById, archetypeTheme, archetypeTone } from '@acaprino/sigrid'
+import { extendTheme } from '@acaprino/sigrid'
 import { applyKeptScheme } from '@acaprino/sigrid/assemblies'
 
-const ARCHETYPE = 'clean'
-// design-check-ignore-next-line color-value: the app's own colour, the one value the theme engine starts from
-const theme = archetypeTheme({ archetype: ARCHETYPE, id: 'my-app', label: 'My app', color: '#00857a' })
-applyKeptScheme({ theme, tone: archetypeTone(ARCHETYPE), storageKey: 'my-app.scheme' })
-applyArchetype(document.documentElement, ARCHETYPE)
+export const THEME = extendTheme('ashfall', {
+  id: 'my-app',
+  label: 'My app',
+  // design-check-ignore-next-line color-value: the app's own colour, the one value the theme engine starts from
+  color: '#00857a',
+})
+
+applyKeptScheme({ theme: THEME, storageKey: 'my-app.scheme' })
 ```
 
-`applyArchetype` applies the archetype's base-engine dials (`data-elevation`, `data-room`, `data-type-scale`,
-`data-chrome`, `data-charts`, or via `applyTheme` when `scheme` is given), fonts, density and, on the document's root,
-motion feel, plus `data-archetype` as pure metadata. Every rule in `theme.css` reads only those generic base attributes,
-so an archetype changes at once on a running page with no stylesheet to load and zero archetype-specific CSS. The rest
-is data on `archetypeById(DIRECTION)` for the parts an app mounts once at its root: `look` (forwarded to `colorTheme`),
-`themes` (curated theme presets via `archetypeThemes`), `iconPack` for `IconProvider`, `soundPack` for
-`InteractionSound` and `SoundSettings`, `motion` for `MotionProvider`, and `frame` (`FrameDef`, including
-`secondaryDock`, `tabSeparator`, `tabIcons`) for `<ArchetypeShell>` / `<AmbientShell>`.
+Passing a `ThemePreset` to `applyKeptScheme` (and `useSchemeCommands`) calls `applyThemePreset` automatically, writing
+every base-engine dial (`data-elevation`, `data-room`, `data-type-scale`, `data-chrome`, `data-charts`), palette
+tokens, fonts, density and motion feel in one call. Every rule in `theme.css` reads only those generic base attributes,
+so switching themes requires zero extra CSS. The same `THEME` object supplies `THEME.iconPack` (for `IconProvider`),
+`THEME.soundPack` (for `InteractionSound` and `SoundSettings`), `THEME.motion` (for `MotionProvider`), and
+`THEME.frame` (consumed automatically by `<ThemeShell theme={THEME}>`).
 
 ### Profiles
 
-A profile is a named position of the dials an archetype leaves open: the tone of the colours, how much moves and how
-loud the sounds are. `PROFILES` has three: `calm` (soft colours, the `quiet` motion preset, half the default volume),
+A profile is a named position of the sensory dials a theme leaves open: colour vividness tone, motion preset and first
+sound volume. `PROFILES` has three: `calm` (soft colours, the `quiet` motion preset, half the default volume),
 `balanced` (the theme's own colours, the `calm` motion preset, the default volume) and `vivid` (vivid colours, the
-`premium` motion preset, a fuller volume). «Calm» is one of them: a setting, not a look, so it goes with any archetype.
-An archetype starts from the profile whose tone is its own (`archetypeProfile(id)`). An app that wants another gives
-`profileTone(profile)` as `tone` to `applyKeptScheme` (or `profile` to `applyArchetype` when it passes `scheme`),
-`profileMotion(profile)` as the settings a person starts from, and `profileById(profile).soundVolume` as the first
-volume. Motion and sound stay off until the app or the person turns them on, and the person's own choice always wins.
+`premium` motion preset, a fuller volume). «Calm» is a setting, not a look, so it pairs with any theme. A theme starts
+from the profile matching its tone (`themeProfile(theme)`). Pass `profile` to `extendTheme` or `applyThemePreset` to
+override it. Motion and sound stay off until the app or the person turns them on, and the person's own choice always
+wins.
 
-With no archetype the toolkit draws as it always has (the suite's desktop apps): an app that never calls
-`applyArchetype` is unchanged. An archetype may also be put on a part of the page (a preview), with a scheme:
-`applyArchetype(el, 'kinetic', { scheme: 'dark', color })`. `applyArchetype(el, null)` clears it. `sigrid-look` measures
-corners against the radii of the theme each part stands in, so no archetype is held to another's geometry. Preview
-the three live on any app in **App prototypes** (`?view=prototypes&direction=clean`).
-
-The ambients are retired: an archetype replaces one. The two are not applied together, since both set the fonts and
-the density and the last one applied wins.
+With no theme preset the toolkit draws its neutral Base (`BASE_THEME` + `colorPalette`). A theme can also be scoped to
+a single preview container: `applyThemePreset(el, 'kinetic', { scheme: 'dark', color })`, and cleared with
+`applyThemePreset(el, null)`. `sigrid-look` reads the computed radii of each scope so every theme is verified against
+its own geometry. Preview all five built-in themes and switch live examples across themes in **Themes**
+(`?view=theme-ashfall`).
 
 ## Density
 
@@ -518,10 +487,10 @@ coupling to notices or platform APIs:
   To use recordings in an app, pass the same `samples` map to `InteractionSound` and `SoundSettings`. Its seven
   keys are `commit`, `toggle`, `delete`, `reject`, `undo`, `detent` and `cue`; the values are URLs or inline `data:`
   audio URLs (decoded directly without `fetch` so strict Tauri CSPs need no extra `connect-src` rule). Apps can import
-  Sigrid's recorded per-ambient WAV sets with zero bundle cost for unused sets via `@acaprino/sigrid/sounds-<ambient>`
+  Sigrid's recorded per-pack WAV sets with zero bundle cost for unused sets via `@acaprino/sigrid/sounds-<pack>`
   (`NEOTOKYO_SOUNDS`, `DESK_SOUNDS`, `CORPORATE_SOUNDS`, `WARM_SOUNDS`, `FOCUS_SOUNDS`, `EDITORIAL_SOUNDS`,
-  `KINETIC_SOUNDS`), `@acaprino/sigrid/sounds-starter` (`STARTER_SOUNDS`), or lazy `loadAmbientSoundSamples` /
-  `useAmbientSoundSamples` from `@acaprino/sigrid/sounds`. Raw WAV files are also available under `@acaprino/sigrid/sounds/*`.
+  `KINETIC_SOUNDS`), `@acaprino/sigrid/sounds-starter` (`STARTER_SOUNDS`), or lazy `loadSoundPackSamples` /
+  `useSoundPackSamples` from `@acaprino/sigrid/sounds`. Raw WAV files are also available under `@acaprino/sigrid/sounds/*`.
   This set supplies both previews and live playback. Previously saved procedural assignments resolve to the equivalent
   recordings. The [sound provenance](component-provenance.md#interaction-sounds) records the source files and processing.
 - **Typed command & cue registries (`SigridCommands`, `SigridCues`) and `command-with-onclick` lint**: optionally augment
@@ -545,7 +514,7 @@ and `useSchemeCommands` inside its `CommandsProvider`, which declares the three 
 
 ```tsx
 // main.tsx, before createRoot(…).render(…)
-const LOOK = { theme: colorTheme({ id: 'tasks', label: 'Tasks', color: '#006398' }), storageKey: 'tasks.scheme' }
+const LOOK = { theme: colorPalette({ id: 'tasks', label: 'Tasks', color: '#006398' }), storageKey: 'tasks.scheme' }
 applyKeptScheme(LOOK)
 
 // in the app's component, inside <CommandsProvider>
@@ -1651,17 +1620,11 @@ explores different days. See [layout patterns](patterns.md#keep-a-reference-acro
   with each deviation approved (and why) or fixed; the tokens with the file each one comes from.
 - `docs/mui-reference.md`: Sigrid against MUI Core and MUI X (tokens, rendering, components, Data Grid, pickers,
   charts, tree), with the gaps ranked and what is left out on purpose. A reference for the owner, nothing adopted.
-- `showcase/`: the design system shown with its own frame (`AppShell`). The overview leads through Primitives,
-  Components, Assemblies, Layouts and App prototypes. Foundations, Guidelines and Design principles are in the
-  reference. The Layouts chapter includes live screen and phone layouts, navigation patterns and shell controls.
-  Catalog cards show a preview and title. Open a card for the interactive demo, with variants, sizes and states
-  in light and dark. The demos force hover, pressed and focus with `data-force`. App prototypes shows seven fictional
-  apps with working sample workflows. Daylist, Mailroom and Leaf Notes run in computer and phone previews with browser
-  and simulated Tauri chrome (`?view=prototypes&device=phone&host=native`). Runbench follows an agent session and Disk
-  Sweep reviews a cleanup in the native desktop sheet frame. Field Studio walks through workspace signup and Pocket
-  Ledger simulates a bill payment. Leaf Notes uses the unified sheet frame (`top="unified"`) and its open notes are
-  `DocumentTabs`. The one top row is also the «Documents»
-  pattern of the layout gallery, and `DocumentTabs` has a demo in Layouts. `npm run showcase`
+- `showcase/`: the design system shown with its own frame (`AppShell`). Tier 1 covers Foundations (Color & Palettes,
+  Typography, Icons, Motion, Sound, ADHD), Primitives, Components, Assemblies and Layouts, dressed in place by the top
+  Theme picker. Tier 2 showcases the five built-in complete themes (`Dreamdiver`, `Neo-Tokyo`, `Margin`, `Kinetic`,
+  `Ashfall`), each with its spec, preferred desktop/phone window frames, switchable interactive example apps and
+  side-by-side theme comparison. `npm run showcase`
   serves it (Vite, development only, not part of the package);
   `?view=primitives&theme=amber-bold&scheme=dark&density=compact&open=menu&animated=1` picks the view, the theme (`base`,
   or a palette built from one colour, `<colour>-<combination>`) and the density (`compact`, `normal` or `large`;

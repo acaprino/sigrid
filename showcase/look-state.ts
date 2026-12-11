@@ -1,4 +1,4 @@
-// URL address parsing, preset themes, and minimal query serialization for the Sigrid showcase.
+// URL address parsing, curated colour palettes, and minimal query serialization for the Sigrid showcase.
 import {
   BASE_THEME,
   COLORS,
@@ -7,24 +7,24 @@ import {
   DEFAULT_MOTION_SETTINGS,
   DEFAULT_SHAPE,
   WORDS_BY_LANGUAGE,
+  colorPalette,
   isAccentColor,
   isColorHarmony,
   isDensityId,
-  isArchetypeId,
   isSidebarKind,
+  isThemePresetId,
   isThemeRadii,
   isThemeShape,
-  colorTheme,
   presetTone,
   tonePresetOf,
   type ColorHarmony,
   type DensityId,
-  type ArchetypeId,
   type MotionEase,
   type MotionSettings,
   type SidebarKind,
   type SigridLanguage,
   type ThemeDef,
+  type ThemePresetId,
   type ThemeRadii,
   type ThemeScheme,
   type ThemeShape,
@@ -73,23 +73,23 @@ export const CURATED_ACCENTS = [
   { hex: '#18181b', label: 'Obsidian' },
 ] as const
 
-export type PresetThemeGroup = 'editorial' | 'signature' | 'calm'
+export type PresetPaletteGroup = 'editorial' | 'signature' | 'calm'
 
-export type PresetThemeMeta = {
-  readonly id: ThemeId
+export type PresetPaletteMeta = {
+  readonly id: PaletteId
   readonly label: string
-  readonly group: PresetThemeGroup
+  readonly group: PresetPaletteGroup
   readonly seed: string
   readonly harmony: ColorHarmony
   readonly sidebar: SidebarKind
   readonly ground?: string | undefined
   /** Descriptive subtitle naming the curated colour pair (e.g. "Royal Black + Redline"). */
   readonly pair: string
-  /** Optional named companion colour (e.g. Royal Black, Cosmic Latte) shown in the theme swatch strip. */
+  /** Optional named companion colour (e.g. Royal Black, Cosmic Latte) shown in the palette swatch strip. */
   readonly companion?: { readonly label: string; readonly hex: string } | undefined
 }
 
-const CURATED_PRESETS: readonly PresetThemeMeta[] = [
+const CURATED_PRESETS: readonly PresetPaletteMeta[] = [
   {
     id: 'ashfall-clean',
     label: 'Ashfall Clean',
@@ -230,7 +230,7 @@ const CURATED_PRESETS: readonly PresetThemeMeta[] = [
 ]
 
 const CURATED_THEME_DEFS: readonly ThemeDef[] = CURATED_PRESETS.map((preset) =>
-  colorTheme({
+  colorPalette({
     id: preset.id,
     label: preset.label,
     color: preset.seed,
@@ -251,21 +251,21 @@ const CURATED_THEME_DEFS: readonly ThemeDef[] = CURATED_PRESETS.map((preset) =>
   }),
 )
 
-/** Curated Sigrid preset themes plus the neutral gray baseline (`BASE_THEME`). */
-export const THEMES: readonly ThemeDef[] = [...CURATED_THEME_DEFS, BASE_THEME]
+/** Curated OKLCH colour palette presets plus the neutral gray baseline (`BASE_THEME`). */
+export const PALETTE_PRESETS: readonly ThemeDef[] = [...CURATED_THEME_DEFS, BASE_THEME]
 
-export type ThemeId = string
-export const DEFAULT_SHOWCASE_THEME = CURATED_PRESETS[0]!.id
+export type PaletteId = string
+export const DEFAULT_SHOWCASE_PALETTE = CURATED_PRESETS[0]!.id
 export const YOURS = 'yours'
 export type Spot = string | null | undefined
 
-/** Metadata for every curated preset theme in `THEMES`. */
-export const PRESET_META: ReadonlyMap<ThemeId, PresetThemeMeta> = new Map(
+/** Metadata for every curated palette preset in `PALETTE_PRESETS`. */
+export const PRESET_META: ReadonlyMap<PaletteId, PresetPaletteMeta> = new Map(
   CURATED_PRESETS.map((preset) => [preset.id, preset] as const),
 )
 
-/** Preserves existing `?theme=` bookmarks and browser test URLs from the former generated combo list. */
-const LEGACY_THEME_ALIASES: Readonly<Record<string, ThemeId>> = {
+/** Preserves existing `?palette=` / `?theme=` bookmarks from the former generated combo list. */
+const LEGACY_PALETTE_ALIASES: Readonly<Record<string, PaletteId>> = {
   'blue-clean': 'royal-blue',
   'blue-bold': 'tokyo-indigo',
   'blue-soft': 'fusion',
@@ -286,21 +286,21 @@ const LEGACY_THEME_ALIASES: Readonly<Record<string, ThemeId>> = {
   'pink-soft': 'orchid',
 }
 
-export function resolveThemeId(value: string | null | undefined): ThemeId | null {
+export function resolvePaletteId(value: string | null | undefined): PaletteId | null {
   if (!value) return null
-  if (THEMES.some((t) => t.id === value)) return value
-  return LEGACY_THEME_ALIASES[value] ?? null
+  if (PALETTE_PRESETS.some((t) => t.id === value)) return value
+  return LEGACY_PALETTE_ALIASES[value] ?? null
 }
 
-export const isThemeId = (value: unknown): value is ThemeId =>
-  typeof value === 'string' && resolveThemeId(value) !== null
-export const themeById = (id: ThemeId): ThemeDef => {
-  const resolved = resolveThemeId(id)
-  return THEMES.find((t) => t.id === resolved) ?? BASE_THEME
+export const isPaletteId = (value: unknown): value is PaletteId =>
+  typeof value === 'string' && resolvePaletteId(value) !== null
+export const paletteById = (id: PaletteId): ThemeDef => {
+  const resolved = resolvePaletteId(id)
+  return PALETTE_PRESETS.find((t) => t.id === resolved) ?? BASE_THEME
 }
 
-/** Three spaced themes used by the Palettes comparison strip. */
-export const STRIP: ThemeId[] = [BASE_THEME.id, 'royal-blue', 'redline']
+/** Three spaced palettes used by the Palettes comparison strip. */
+export const STRIP: PaletteId[] = [BASE_THEME.id, 'royal-blue', 'redline']
 
 /** The colours are the ones chosen: the engine's tone does not move them. */
 export const AS_CHOSEN: ThemeTone = { intensity: 'theme', light: 'theme' }
@@ -337,7 +337,16 @@ export function formatRadiiParam(radii: ThemeRadii | null): string | null {
 const isLanguage = (value: string | null): value is SigridLanguage =>
   value !== null && Object.keys(WORDS_BY_LANGUAGE).includes(value)
 
+function resolveThemePresetParam(raw: string | null): ThemePresetId | null {
+  if (!raw) return null
+  if (isThemePresetId(raw)) return raw
+  if (raw === 'desk') return 'margin'
+  if (raw === 'clean') return 'ashfall'
+  return null
+}
+
 const givenTheme = initialParams.get('theme')
+const givenPalette = initialParams.get('palette')
 const givenColor = hexParam('color')
 const givenSpot = initialParams.get('spot')
 const givenHarmony = initialParams.get('harmony')
@@ -346,24 +355,25 @@ const givenGround = initialParams.get('ground')
 const givenLanguage = initialParams.get('lang')
 const givenDensity = initialParams.get('density')
 const givenTone = initialParams.get('tone')
-const givenDirection = initialParams.get('direction')
+const givenLegacyDirection = initialParams.get('direction')
 
-const resolvedGivenTheme = resolveThemeId(givenTheme)
+const resolvedGivenPreset = resolveThemePresetParam(givenTheme) ?? resolveThemePresetParam(givenLegacyDirection)
+const resolvedGivenPalette = resolvePaletteId(givenPalette ?? (resolvedGivenPreset ? null : givenTheme))
 
 export const INITIAL_LOOK = {
-  direction: (isArchetypeId(givenDirection) ? givenDirection : null) as ArchetypeId | null,
-  theme: givenTheme === YOURS
+  themePreset: resolvedGivenPreset as ThemePresetId | null,
+  palette: (givenPalette === YOURS || (!resolvedGivenPreset && givenTheme === YOURS))
     ? YOURS
-    : resolvedGivenTheme
-      ? resolvedGivenTheme
+    : resolvedGivenPalette
+      ? resolvedGivenPalette
       : givenColor
         ? YOURS
-        : DEFAULT_SHOWCASE_THEME,
+        : DEFAULT_SHOWCASE_PALETTE,
   color: givenColor ?? DEFAULT_SHOWCASE_SEED,
   harmony: (
     isColorHarmony(givenHarmony)
       ? givenHarmony
-      : (resolvedGivenTheme ? PRESET_META.get(resolvedGivenTheme)?.harmony : undefined) ?? DEFAULT_COLOR_HARMONY
+      : (resolvedGivenPalette ? PRESET_META.get(resolvedGivenPalette)?.harmony : undefined) ?? DEFAULT_COLOR_HARMONY
   ) as ColorHarmony,
   spot: (givenSpot === 'none' ? null : (hexParam('spot') ?? undefined)) as Spot,
   sidebar: (isSidebarKind(givenSidebar) ? givenSidebar : null) as SidebarKind | null,
@@ -384,8 +394,8 @@ export const INITIAL_LOOK = {
 }
 
 export type LookQueryInput = {
-  direction?: ArchetypeId | null
-  theme: ThemeId
+  themePreset?: ThemePresetId | null
+  palette: PaletteId
   scheme: ThemeScheme
   tone: ThemeTone | null
   harmony: ColorHarmony
@@ -408,15 +418,16 @@ export type LookQueryInput = {
 
 /**
  * Serializes only non-default look choices into the URL search string so landing on `/` stays clean
- * while customized schemes, themes, and test query flags persist across navigation and reload.
+ * while customized schemes, themes, palettes, and test query flags persist across navigation and reload.
  */
 export function buildLookSearch(input: LookQueryInput, currentSearch = location.search || initialParams.toString()): string {
   const search = new URLSearchParams(currentSearch)
-  const yours = input.theme === YOURS
+  const yours = input.palette === YOURS
   const toneName = tonePresetOf(input.tone)
   const entries: Record<string, string | null> = {
-    direction: input.direction ?? null,
-    theme: input.theme !== DEFAULT_SHOWCASE_THEME ? input.theme : null,
+    direction: null,
+    theme: input.themePreset ?? null,
+    palette: input.palette !== DEFAULT_SHOWCASE_PALETTE ? input.palette : null,
     scheme: input.scheme !== 'light' ? input.scheme : null,
     tone: toneName !== 'balanced' ? toneName : null,
     harmony: input.harmony !== DEFAULT_COLOR_HARMONY ? input.harmony : null,
@@ -448,8 +459,8 @@ export function isLookCustomized(
   input: LookQueryInput & { ease: MotionEase; pace: number; motionSettings: MotionSettings },
 ): boolean {
   return (
-    Boolean(input.direction) ||
-    input.theme !== DEFAULT_SHOWCASE_THEME ||
+    Boolean(input.themePreset) ||
+    input.palette !== DEFAULT_SHOWCASE_PALETTE ||
     input.scheme !== 'light' ||
     tonePresetOf(input.tone) !== 'balanced' ||
     input.harmony !== DEFAULT_COLOR_HARMONY ||
@@ -474,8 +485,8 @@ export function isLookCustomized(
 
 /** Generates copyable theme setup code matching the user's current Look choices. */
 export function lookConfigSnippet(input: {
-  direction?: ArchetypeId | null
-  theme: ThemeId
+  themePreset?: ThemePresetId | null
+  palette: PaletteId
   color: string
   harmony: ColorHarmony
   spot: Spot
@@ -486,15 +497,27 @@ export function lookConfigSnippet(input: {
   density: DensityId
   glass?: boolean
 }): string {
-  if (input.direction) {
+  if (input.themePreset) {
+    const overrides: string[] = [
+      `  id: 'my-app',`,
+      `  label: 'My app',`,
+      `  // design-check-ignore-next-line color-value: brand seed colour`,
+      `  color: '${input.color}',`,
+    ]
+    if (input.harmony !== DEFAULT_COLOR_HARMONY) overrides.push(`  harmony: '${input.harmony}',`)
+    if (input.spot === null) overrides.push(`  spot: null,`)
+    else if (typeof input.spot === 'string') overrides.push(`  spot: '${input.spot}',`)
+    if (input.sidebar) overrides.push(`  sidebar: '${input.sidebar}',`)
+    if (input.ground) overrides.push(`  ground: '${input.ground}',`)
     return [
-      `import { applyArchetype, applyKeptScheme, archetypeTheme, archetypeTone } from '@acaprino/sigrid'`,
+      `import { extendTheme } from '@acaprino/sigrid'`,
+      `import { applyKeptScheme } from '@acaprino/sigrid/assemblies'`,
       ``,
-      `// design-check-ignore-next-line color-value: brand seed colour`,
-      `export const LOOK = { archetype: '${input.direction}', color: '${input.color}' } as const`,
+      `export const THEME = extendTheme('${input.themePreset}', {`,
+      ...overrides,
+      `})`,
       ``,
-      `applyArchetype(document.documentElement, LOOK.archetype)`,
-      `applyKeptScheme({ theme: archetypeTheme(LOOK), tone: archetypeTone(LOOK.archetype), storageKey: 'app.scheme' })`,
+      `applyKeptScheme({ theme: THEME, storageKey: 'app.scheme' })`,
     ].join('\n')
   }
   const toneName = tonePresetOf(input.tone)
@@ -513,17 +536,17 @@ export function lookConfigSnippet(input: {
   const imports = [
     ...(input.density !== 'normal' ? ['applyDensity'] : []),
     'applyTheme',
-    'colorTheme',
+    'colorPalette',
     ...(toneName !== 'balanced' ? ['presetTone'] : []),
   ]
   const lines = [
     `import { ${imports.join(', ')} } from '@acaprino/sigrid'`,
     ``,
-    `const theme = colorTheme({`,
+    `const palette = colorPalette({`,
     ...opts,
     `})`,
     ``,
-    `applyTheme(document.documentElement, { theme${toneName !== 'balanced' ? `, tone: presetTone('${toneName}')` : ''} })`,
+    `applyTheme(document.documentElement, { theme: palette, scheme: 'light'${toneName !== 'balanced' ? `, tone: presetTone('${toneName}')` : ''} })`,
   ]
   if (input.density !== 'normal') {
     lines.push(`applyDensity(document.documentElement, '${input.density}')`)

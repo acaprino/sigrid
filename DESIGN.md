@@ -12,8 +12,9 @@ x-zsd:
       - src/styles/theme.css
       - src/theme-engine.ts
       - src/theme-catalog.ts
-      - src/archetypes.ts
-      - src/ambients.ts
+      - src/theme-presets.ts
+      - src/color-palette.ts
+      - src/frame.ts
       - src/styles/fonts.css
       - src/internal/motion-registry.ts
       - src/internal/media.ts
@@ -73,7 +74,7 @@ x-zsd:
       - "Controls: 36px normal (32 compact, 40 large), 14px text; light sidebar and glass material default."
       - "Fields, checkboxes, radios, switches and sliders use control-border (1.65:1 hairline; 3:1 when controls strong)."
       - "Motion: registry movements (90-340ms), custom cubic-beziers, calm/lively springs, gesture/live-data only."
-      - "Colours: engine only (colorTheme neutral), opaque pressed tokens."
+      - "Colours: engine only (colorPalette neutral), opaque pressed tokens."
       - "Coarse pointer: >=44px rows and hit areas, >=36px controls, body-lg text/fields, phone bottom sheets."
       - "R10 exception: colour picker uses 24px swatches; part `color` prop overrides accent."
       - "Font system: Instrument Sans default; 12 OFL faces; numeric role."
@@ -88,8 +89,9 @@ x-zsd:
     style-sources:
       - src/theme-engine.ts
       - src/theme-catalog.ts
-      - src/archetypes.ts
-      - src/ambients.ts
+      - src/theme-presets.ts
+      - src/color-palette.ts
+      - src/frame.ts
       - src/styles/theme.css
     font-assets:
       - src/styles/fonts.css
@@ -495,32 +497,31 @@ Sigrid is component-first: `ground` holds tokens (primitives in token-first syst
 
 Read `agents/catalog.json` and `docs/tokens.css` before a UI change; `npm run showcase` shows every state.
 
-### Archetypes
+### Themes
 
-Closed archetypes (`applyArchetype`, `src/archetypes.ts`) keep every principle and pick its expression:
+Generic themes (`applyThemePreset`, `src/theme-presets.ts`) keep every principle:
 
-| Rule | Principle | Base | `dreamdiver` | `neotokyo` | `kinetic` | `clean` |
+| Rule | Base | `dreamdiver` | `neotokyo` | `margin` | `kinetic` | `ashfall` |
 |---|---|---|---|---|---|---|
-| R2 | One accent | Primary, selection, controls | Base (`complementary`) | Base (`vivid`) | Action + data; graphite selection | Base (`monochromatic`, neutral rows) |
-| R3 | One action/region | Solid button | Base | Base | `BottomTabs` action or solid button | Base |
-| R4 | Monotonic surfaces | Shadows | Slate sheet + shadows | 1px border | Top hairline + drop; flat `section` | 1px hairline on white/charcoal |
-| R7 | Fixed scale | 12–24px, 400–600, 36px, 4/6/10 | Base, 32px, `system` | Base, 32px, 0px, `Exo` | +15/17/22px & 700, 44px, 8/12/20+pill | Base, 36px/compact, 3/4/6px, `Inter` |
-| Gradients | No decoration | None | None | None | `--data-gradient` on data only | None |
-| Motion | Gesture/data only | `fluent` 1 | `fluent` 0.9 | `ease-out` 0.8 | `ease-out` 1 | `ease-out` 1.05 |
+| R2 | Accent + selection | `complementary` | `vivid` | `monochromatic` | Graphite selection | `monochromatic` |
+| R3 | 1 solid button | Base | Base | Base | `BottomTabs` action / solid | Base |
+| R4 | Shadows | Slate sheet | 1px + 45° chamfer | Flat panes, 4px gutter | Top hairline + drop | 1px hairline |
+| R7 | 12–24, 36px, 4/6/10 | 32px, `system` | 32px, 0/2/2, `Exo` | 26px, 0px, `Plex`+`Mono` | +15/17/22 & 700, 44px, 8/12/20 | 36px, 3/4/6, `Inter` |
+| Motion | `fluent` 1 | `fluent` 0.9 | `ease-out` 0.75 | `ease-out` 0.7 | `ease-out` 1 | `ease-out` 1.05 |
 
 ## Colors
 
-- `primary`, `primary-hover`, `primary-active`, `on-primary`: Solid button fill/label (|Lc| 65, 4.5:1).
-- `accent-mark`, `accent-mark-hover`, `accent-mark-active`, `on-accent-mark`: Accent graphics (`Checkbox`, `Switch`, `RadioGroup`, progress, charts; 3:1).
-- `accent-text`, `accent-soft`: Add actions, links, focus ring (4.5:1) and soft tint.
-- `spot`, `on-spot`, `spot-mark`, `spot-soft`, `spot-text`: Today, unread, due (4.5:1 fill; 3:1 mark).
-- `selected`, `on-selected`: Active row tint and ink; one tint per view.
-- `surface`, `on-surface`, `surface-ground`, `surface-raised`, `surface-overlay`, `surface-popover`: Monotonic surfaces and ink.
-- `text-soft`, `text-muted`: Secondary text, metadata, key hints (4.5:1).
-- `divider`, `control-border`: Hairlines and control borders (1.65:1; 3:1 when `controls` strong).
-- `destructive`, `destructive-hover`, `destructive-active`, `on-destructive`, `destructive-soft`: Delete actions and errors.
-- `success`, `success-soft`, `warning`, `warning-soft`, `info`, `info-soft`, `highlight`: Status pairs and match highlight.
-- `subtle-fill`, `backdrop`: Neutral fills and modal dim (`BACKDROP`, 40% drop).
+- `primary`, `primary-hover`, `primary-active`, `on-primary`: Solid action (|Lc| 65, 4.5:1).
+- `accent-mark`, `accent-mark-hover`, `accent-mark-active`, `on-accent-mark`: Checked controls, progress, charts (3:1).
+- `accent-text`, `accent-soft`: Add actions, links, focus ring (4.5:1), tint.
+- `spot`, `on-spot`, `spot-mark`, `spot-soft`, `spot-text`: Today, unread, due (4.5:1 / 3:1).
+- `selected`, `on-selected`: Active row tint and ink.
+- `surface`, `on-surface`, `surface-ground`, `surface-raised`, `surface-overlay`, `surface-popover`: Monotonic surfaces.
+- `text-soft`, `text-muted`: Secondary text, metadata, keys (4.5:1).
+- `divider`, `control-border`: Hairlines, borders (1.65:1; 3:1 `strong`).
+- `destructive`, `destructive-hover`, `destructive-active`, `on-destructive`, `destructive-soft`: Delete and errors.
+- `success`, `success-soft`, `warning`, `warning-soft`, `info`, `info-soft`, `highlight`: Status pairs and match.
+- `subtle-fill`, `backdrop`: Neutral fills, modal dim (`BACKDROP`, 40%).
 
 ### Data colours
 
@@ -528,14 +529,14 @@ Closed archetypes (`applyArchetype`, `src/archetypes.ts`) keep every principle a
 
 ## Typography
 
-- `reading-title-lg`, `reading-title-sm`: Article headlines (`ArticleHeader`, `Prose`) and hero figures (`Metric`, `ProgressRing`).
-- `title-lg`, `title-md`, `title-sm`, `headline-md`: Page, section, card and dialog titles.
+- `reading-title-lg`, `reading-title-sm`: Article headlines (`ArticleHeader`, `Prose`), hero figures (`Metric`, `ProgressRing`).
+- `title-lg`, `title-md`, `title-sm`, `headline-md`: Page, section, card, dialog titles.
 - `body-lg`: Coarse-pointer body and fields (`pointer-coarse:text-base`).
 - `body-md`, `body-md-plex`: Fine-pointer body in Instrument Sans or bundled OFL faces.
-- `body-sm`, `reading`: Metadata (`body-sm`) and long prose (`Column width="prose"`).
-- `label-md`, `label-sm`, `code-sm`: Labels, badges, key hints and inline code (`font-mono`).
+- `body-sm`, `reading`: Metadata (`body-sm`), long prose (`Column width="prose"`).
+- `label-md`, `label-sm`, `code-sm`: Labels, badges, key hints, inline code (`font-mono`).
 
-12 OFL faces via `applyFont`, `applyHeadingFont`, `applyNumericFont` and `applyArchetype`. Weights: 400 body, 500 labels, 600 titles, 700 bold tabs / `kinetic`; tabular counts.
+12 OFL faces via `applyFont`, `applyHeadingFont`, `applyNumericFont`, `applyThemePreset`. Weights 400/500/600 (700 bold tabs/`kinetic`); tabular counts.
 
 ## Layout
 
@@ -629,26 +630,26 @@ Play waves in `accent`; mark speech as selection and speakers with dots; settled
 ## Do's and Don'ts
 
 - Do keep one primary action per region (R3) and monotonic elevation (R4).
-- Do compose screens with Sigrid components (`own-class`) and keep a recognizable reference across views.
+- Do compose screens with Sigrid components (`own-class`) and keep references recognizable.
 - Do give navigation icons (R6) and keep shared controls still (R14).
 - Do write plain key hints (R5).
 - Do not add colours or decorative gradients by hand.
 
 ## Motion
 
-`MotionProvider` enables motion; `MotionChoice` tunes `premium`/`calm`/`quiet`; gestures track 1:1 on the calm spring; reduced motion is instant ([motion.md](docs/motion.md)).
+`MotionProvider` + `MotionChoice` (`premium`/`calm`/`quiet`); 1:1 calm spring; instant under reduced motion ([motion.md](docs/motion.md)).
 
 ## Iconography
 
-Use `DREAMDIVER_ICONS` (R6) or another official pack at root `IconProvider` (no cross-pack fallback). Size via `x-zsd.icons`, name icon buttons, weight-match text.
+`DREAMDIVER_ICONS` (R6) or root `IconProvider` pack (no cross-pack fallback). Size via `x-zsd.icons`.
 
 ## Imagery
 
-Crop thumbnails square with empty alt when named by row; `Thumbnail` blurs while loading.
+Square thumbnails with empty alt when named by row; `Thumbnail` blurs while loading.
 
 ## Accessibility
 
-Focus ring via `x-zsd.accessibility` (3:1). Text >=4.5:1; focus/marks >=3:1; resting `control-border` 1.65:1 (3:1 when `controls` strong).
+Focus ring via `x-zsd.accessibility` (3:1). Text >=4.5:1; focus/marks >=3:1; resting `control-border` 1.65:1 (3:1 `strong`).
 
 ### Review checks
 

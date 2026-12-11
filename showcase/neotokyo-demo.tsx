@@ -1,7 +1,7 @@
-// Live Neo-Tokyo HUD flagship preview ("Relay HUD"): multi-agent AI engineering studio built exclusively from
-// Sigrid's `ArchetypeShell archetype="neotokyo"` and standard primitives, components, layout, code, terminal and assemblies.
+// Live Neo-Tokyo HUD example ("Relay HUD"): multi-agent AI engineering studio built exclusively from
+// Sigrid's `ThemeShell theme="neotokyo"` and standard primitives, components, layout, code, terminal and assemblies.
 import * as React from 'react'
-import { DEFAULT_WORDS, WordsProvider, archetypeFrame, type ArchetypeId, type ThemeScheme } from '../src/index'
+import { DEFAULT_WORDS, WordsProvider, themeFrame, type ThemePresetId, type ThemeScheme } from '../src/index'
 import {
   Badge,
   Button,
@@ -43,12 +43,12 @@ import {
   type TrailStep,
 } from '../src/components'
 import {
-  ArchetypeShell,
   StatusBar,
   StatusCell,
+  ThemeShell,
   ToolbarButton,
   WindowControls,
-  type ArchetypePlace,
+  type ThemePlace,
 } from '../src/layout'
 import {
   AgentHandoff,
@@ -90,7 +90,7 @@ export const NEOTOKYO_SEEDS = [
 
 export type NeoTokyoPlaceId = 'session' | 'relay' | 'code' | 'traces' | 'gates'
 
-const PLACES: readonly ArchetypePlace[] = [
+const PLACES: readonly ThemePlace[] = [
   { id: 'session', label: 'Session', icon: 'ai' },
   { id: 'relay', label: 'Relay', icon: 'branch' },
   { id: 'code', label: 'Code', icon: 'terminal' },
@@ -362,7 +362,7 @@ const TERM_BOOT = [
 export type NeoTokyoDemoProps = {
   scheme: ThemeScheme
   onToggleScheme: () => void
-  direction?: ArchetypeId | null
+  themePreset?: ThemePresetId | null
   desktop?: boolean
   place?: NeoTokyoPlaceId
   onPlaceChange?: (place: NeoTokyoPlaceId) => void
@@ -373,7 +373,7 @@ export type NeoTokyoDemoProps = {
 function NeoTokyoDemoInner({
   scheme,
   onToggleScheme,
-  direction = 'neotokyo',
+  themePreset = 'neotokyo',
   desktop = true,
   place: controlledPlace,
   onPlaceChange,
@@ -564,18 +564,18 @@ function NeoTokyoDemoInner({
   }, [termBuffer, termTick])
 
   const openGatesCount = (netDecision === undefined ? 1 : 0) + (fsDecision === undefined ? 1 : 0)
-  const placesWithCounts = React.useMemo<readonly ArchetypePlace[]>(
+  const placesWithCounts = React.useMemo<readonly ThemePlace[]>(
     () => PLACES.map((p) => (p.id === 'gates' && openGatesCount > 0 ? { ...p, count: openGatesCount } : p)),
     [openGatesCount],
   )
 
   const streamText = ALL_STREAM_WORDS.slice(0, streamCount).join('')
 
-  const shellTarget = direction ? { archetype: direction } : { frame: archetypeFrame('neotokyo') }
+  const shellTarget = themePreset ? { theme: themePreset } : { frame: themeFrame('neotokyo') }
 
   return (
     <>
-      <ArchetypeShell
+      <ThemeShell
         {...shellTarget}
         desktop={desktop}
         animated={animated}
@@ -1056,7 +1056,7 @@ function NeoTokyoDemoInner({
             </Page>
           </ScrollArea>
         )}
-      </ArchetypeShell>
+      </ThemeShell>
       <CommandPalette animated={animated} />
       <Toasts items={notices} inline onDismiss={(id) => setNotices((list) => list.filter((n) => n.id !== id))} animated={animated} />
     </>

@@ -1,32 +1,38 @@
-// Verifies AmbientShell across all seven curated ambients (wide and narrow 390px), status placement,
-// per-place ground/measure overrides, >5-place tabs fallback, and consistent sidebarExtra drawer reachability.
+// Verifies ThemeShell across all five built-in themes plus custom drawer/quiet/prose frames (wide and narrow 390px),
+// status placement, per-place ground/measure overrides, >5-place tabs fallback, and consistent sidebarExtra drawer reachability.
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { AMBIENT_IDS, ambientFrame, type AmbientId } from '../src/index'
-import { AmbientShell, ArchetypeShell, NavItem, SidebarGroup, type AmbientPlace } from '../src/layout'
+import { THEME_PRESET_IDS, extendTheme, themeFrame, type ThemePreset, type ThemePresetId } from '../src/index'
+import { NavItem, SidebarGroup, ThemeShell, type ThemePlace } from '../src/layout'
 import { Button, Icon, ScrollArea } from '../src/primitives'
 import { primaryConflicts } from '../src/internal/primary-actions'
 
-const FOUR_PLACES: readonly AmbientPlace[] = [
+const FOUR_PLACES: readonly ThemePlace[] = [
   { id: 'today', label: 'Today', icon: 'now', count: 2, countLabel: 'due' },
   { id: 'inbox', label: 'Inbox', icon: 'inbox', count: 3 },
   { id: 'projects', label: 'Projects', icon: 'folder' },
   { id: 'activity', label: 'Activity', icon: 'activity', measure: 'full', ground: 'paper' },
 ]
 
-const SIX_PLACES: readonly AmbientPlace[] = [
+const SIX_PLACES: readonly ThemePlace[] = [
   ...FOUR_PLACES,
   { id: 'calendar', label: 'Calendar', icon: 'date' },
   { id: 'settings', label: 'Settings', icon: 'settings' },
 ]
+
+const DRAWER_QUIET_THEME: ThemePreset = extendTheme('ashfall', {
+  id: 'focus-custom',
+  label: 'Focus Custom',
+  frame: { id: 'focus', shell: 'line', top: 'bar', nav: 'drawer', statusBar: false, ground: 'quiet', measure: 'prose', bar: 'low', searchBar: 'icon' },
+})
 
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
 })
 
-describe('AmbientShell', () => {
-  test('all seven ambients keep the same primary places, put status in AppShell status, honor overrides and >5-place fallback, and keep sidebarExtra reachable', async () => {
+describe('ThemeShell', () => {
+  test('all built-in themes and custom drawer themes keep the same primary places, honor overrides and >5-place fallback, and keep sidebarExtra reachable', async () => {
     const extra = (onPick: (id: string) => void) => (
       <SidebarGroup label="Projects" icon={<Icon name="folder" />}>
         <NavItem icon={<Icon name="file" />} onClick={() => onPick('project:kitchen')}>
@@ -35,14 +41,17 @@ describe('AmbientShell', () => {
       </SidebarGroup>
     )
 
-    for (const ambient of AMBIENT_IDS) {
-      const def = ambientFrame(ambient)
+    const cases: readonly (ThemePresetId | ThemePreset)[] = [...THEME_PRESET_IDS, DRAWER_QUIET_THEME]
+
+    for (const theme of cases) {
+      const label = typeof theme === 'string' ? theme : theme.id
+      const def = themeFrame(theme)
       const onPlaceChange = vi.fn()
       const onExtraPick = vi.fn()
       const onDrawerChange = vi.fn()
       const { container, unmount } = render(
-        <AmbientShell
-          ambient={ambient}
+        <ThemeShell
+          theme={theme}
           brand="Workspace"
           places={FOUR_PLACES}
           place="today"
@@ -54,30 +63,31 @@ describe('AmbientShell', () => {
           status={<span>Synced · 2 due</span>}
         >
           <div>Main content</div>
-        </AmbientShell>,
+        </ThemeShell>,
       )
 
       const shell = container.querySelector('[data-slot="app-shell"]')!
-      expect(shell.getAttribute('data-frame'), ambient).toBe(def.shell)
-      expect(shell.getAttribute('data-top'), ambient).toBe(def.top)
+      expect(shell.getAttribute('data-frame'), label).toBe(def.shell)
+      expect(shell.getAttribute('data-top'), label).toBe(def.top === 'unified' ? 'unified' : 'bar')
+      if (def.top === 'none') expect(container.querySelector('[data-slot="title-bar"]'), `${label} frameless`).toBeNull()
 
       // Status strip goes in AppShell `status` (under the bar), never `footer`.
       const statusSlot = container.querySelector('[data-slot="app-shell-status"]')
-      expect(Boolean(statusSlot), `${ambient} status`).toBe(def.statusBar)
+      expect(Boolean(statusSlot), `${label} status`).toBe(def.statusBar)
       if (def.statusBar) expect(statusSlot?.textContent).toContain('Synced · 2 due')
-      expect(container.querySelector('[data-slot="app-shell-footer"]'), `${ambient} footer`).toBeNull()
+      expect(container.querySelector('[data-slot="app-shell-footer"]'), `${label} footer`).toBeNull()
 
       // Default ground and measure from FrameDef.
       const main = container.querySelector('[data-slot="app-shell-content"]')!
-      expect(main.getAttribute('data-ground'), `${ambient} ground`).toBe(def.ground === 'quiet' ? 'quiet' : null)
-      const measure = container.querySelector('[data-slot="ambient-shell-measure"]')
-      expect(measure?.getAttribute('data-measure') ?? 'full', `${ambient} measure`).toBe(def.measure)
+      expect(main.getAttribute('data-ground'), `${label} ground`).toBe(def.ground === 'quiet' ? 'quiet' : null)
+      const measure = container.querySelector('[data-slot="theme-shell-measure"]')
+      expect(measure?.getAttribute('data-measure') ?? 'full', `${label} measure`).toBe(def.measure)
 
-      // All four primary places exist and work in every ambient.
+      // All four primary places exist and work in every theme.
       if (def.nav === 'sidebar') {
         const sidebar = container.querySelector<HTMLElement>('[data-slot="sidebar"]')!
-        expect(sidebar, ambient).not.toBeNull()
-        expect(sidebar.querySelector('[data-test="account-switcher"]'), `${ambient} sidebarHeader`).not.toBeNull()
+        expect(sidebar, label).not.toBeNull()
+        expect(sidebar.querySelector('[data-test="account-switcher"]'), `${label} sidebarHeader`).not.toBeNull()
         for (const p of FOUR_PLACES) expect(within(sidebar).getByRole('button', { name: new RegExp(p.label) })).toBeTruthy()
         // sidebarExtra lives directly in Sidebar when docked.
         fireEvent.click(within(sidebar).getByRole('button', { name: 'Kitchen renovation' }))
@@ -86,7 +96,7 @@ describe('AmbientShell', () => {
         expect(onPlaceChange).toHaveBeenCalledWith('inbox')
       } else if (def.nav === 'rail') {
         const rail = container.querySelector<HTMLElement>('[data-slot="rail"]')!
-        expect(rail, ambient).not.toBeNull()
+        expect(rail, label).not.toBeNull()
         for (const p of FOUR_PLACES) expect(within(rail).getByRole('button', { name: p.label })).toBeTruthy()
         fireEvent.click(within(rail).getByRole('button', { name: 'Inbox' }))
         expect(onPlaceChange).toHaveBeenCalledWith('inbox')
@@ -94,41 +104,48 @@ describe('AmbientShell', () => {
         fireEvent.click(within(container).getByRole('button', { name: 'Workspace projects' }))
         const drawer = await waitFor(() => {
           const found = document.querySelector<HTMLElement>('[data-slot="drawer"]')
-          expect(found, `${ambient} drawer`).not.toBeNull()
+          expect(found, `${label} drawer`).not.toBeNull()
           return found!
         })
-        expect(drawer.querySelector('[data-test="account-switcher"]'), `${ambient} drawer header`).not.toBeNull()
+        expect(drawer.querySelector('[data-test="account-switcher"]'), `${label} drawer header`).not.toBeNull()
         expect(within(drawer).queryByRole('button', { name: /Inbox/ })).toBeNull()
         fireEvent.click(within(drawer).getByRole('button', { name: 'Kitchen renovation' }))
         expect(onExtraPick).toHaveBeenCalledWith('project:kitchen')
       } else if (def.nav === 'tabs') {
         const tabs = container.querySelector<HTMLElement>('[data-slot="toolbar-tabs"]')!
-        expect(tabs, ambient).not.toBeNull()
+        expect(tabs, label).not.toBeNull()
         for (const p of FOUR_PLACES) expect(within(tabs).getByRole('button', { name: p.label })).toBeTruthy()
         fireEvent.click(within(tabs).getByRole('button', { name: 'Inbox' }))
         expect(onPlaceChange).toHaveBeenCalledWith('inbox')
-        // Same DrawerButton gesture opens sidebarHeader & sidebarExtra without duplicating primary places.
-        fireEvent.click(within(container).getByRole('button', { name: 'Workspace projects' }))
-        const drawer = await waitFor(() => {
-          const found = document.querySelector<HTMLElement>('[data-slot="drawer"]')
-          expect(found, `${ambient} drawer`).not.toBeNull()
-          return found!
-        })
-        expect(drawer.querySelector('[data-test="account-switcher"]'), `${ambient} drawer header`).not.toBeNull()
-        expect(within(drawer).queryByRole('button', { name: /Inbox/ })).toBeNull()
-        fireEvent.click(within(drawer).getByRole('button', { name: 'Kitchen renovation' }))
-        expect(onExtraPick).toHaveBeenCalledWith('project:kitchen')
+        if (def.secondaryDock === 'sidebar') {
+          const sidebar = container.querySelector<HTMLElement>('[data-slot="sidebar"]')!
+          expect(sidebar, `${label} secondaryDock sidebar`).not.toBeNull()
+          fireEvent.click(within(sidebar).getByRole('button', { name: 'Kitchen renovation' }))
+          expect(onExtraPick).toHaveBeenCalledWith('project:kitchen')
+        } else {
+          // Same DrawerButton gesture opens sidebarHeader & sidebarExtra without duplicating primary places.
+          fireEvent.click(within(container).getByRole('button', { name: 'Workspace projects' }))
+          const drawer = await waitFor(() => {
+            const found = document.querySelector<HTMLElement>('[data-slot="drawer"]')
+            expect(found, `${label} drawer`).not.toBeNull()
+            return found!
+          })
+          expect(drawer.querySelector('[data-test="account-switcher"]'), `${label} drawer header`).not.toBeNull()
+          expect(within(drawer).queryByRole('button', { name: /Inbox/ })).toBeNull()
+          fireEvent.click(within(drawer).getByRole('button', { name: 'Kitchen renovation' }))
+          expect(onExtraPick).toHaveBeenCalledWith('project:kitchen')
+        }
       } else {
-        // Focus (`nav: 'drawer'`): DrawerButton opens Drawer holding sidebarHeader, primary places, and sidebarExtra.
+        // `nav: 'drawer'`: DrawerButton opens Drawer holding sidebarHeader, primary places, and sidebarExtra.
         expect(container.querySelector('[data-slot="sidebar"]')).toBeNull()
         expect(container.querySelector('[data-slot="rail"]')).toBeNull()
         fireEvent.click(within(container).getByRole('button', { name: 'Open the menu' }))
         const drawer = await waitFor(() => {
           const found = document.querySelector<HTMLElement>('[data-slot="drawer"]')
-          expect(found, `${ambient} drawer`).not.toBeNull()
+          expect(found, `${label} drawer`).not.toBeNull()
           return found!
         })
-        expect(drawer.querySelector('[data-test="account-switcher"]'), `${ambient} drawer header`).not.toBeNull()
+        expect(drawer.querySelector('[data-test="account-switcher"]'), `${label} drawer header`).not.toBeNull()
         for (const p of FOUR_PLACES) expect(within(drawer).getByRole('button', { name: new RegExp(p.label) })).toBeTruthy()
         fireEvent.click(within(drawer).getByRole('button', { name: /Inbox/ }))
         expect(onPlaceChange).toHaveBeenCalledWith('inbox')
@@ -138,32 +155,32 @@ describe('AmbientShell', () => {
       unmount()
     }
 
-    // Per-place measure & ground overrides beat FrameDef defaults (`warm` is quiet + prose, `activity` is paper + full).
-    const warmOverride = render(
-      <AmbientShell ambient="warm" brand="Workspace" places={FOUR_PLACES} place="activity" onPlaceChange={() => {}}>
+    // Per-place measure & ground overrides beat FrameDef defaults (custom theme is quiet + prose, `activity` is paper + full).
+    const quietOverride = render(
+      <ThemeShell theme={DRAWER_QUIET_THEME} brand="Workspace" places={FOUR_PLACES} place="activity" onPlaceChange={() => {}}>
         <div>Split view</div>
-      </AmbientShell>,
+      </ThemeShell>,
     )
-    expect(warmOverride.container.querySelector('[data-slot="app-shell-content"]')?.getAttribute('data-ground')).toBeNull()
-    expect(warmOverride.container.querySelector('[data-slot="ambient-shell-measure"]')).toBeNull()
-    warmOverride.unmount()
+    expect(quietOverride.container.querySelector('[data-slot="app-shell-content"]')?.getAttribute('data-ground')).toBeNull()
+    expect(quietOverride.container.querySelector('[data-slot="theme-shell-measure"]')).toBeNull()
+    quietOverride.unmount()
 
     // `nav: 'tabs'` with >5 places falls back to Sidebar on wide frames, and partial `frame` overrides work.
-    const deskMany = render(
-      <AmbientShell ambient="desk" frame={{ statusBar: false }} brand="Workspace" places={SIX_PLACES} place="today" onPlaceChange={() => {}} status={<span>Hidden</span>}>
+    const marginMany = render(
+      <ThemeShell theme="margin" frame={{ statusBar: false, foot: 'none' }} brand="Workspace" places={SIX_PLACES} place="today" onPlaceChange={() => {}} status={<span>Hidden</span>}>
         <div>Many places</div>
-      </AmbientShell>,
+      </ThemeShell>,
     )
-    expect(deskMany.container.querySelector('[data-slot="toolbar-tabs"]')).toBeNull()
-    expect(deskMany.container.querySelector('[data-slot="sidebar"]')).not.toBeNull()
-    expect(deskMany.container.querySelector('[data-slot="app-shell-status"]')).toBeNull()
-    deskMany.unmount()
+    expect(marginMany.container.querySelector('[data-slot="toolbar-tabs"]')).toBeNull()
+    expect(marginMany.container.querySelector('[data-slot="sidebar"]')).not.toBeNull()
+    expect(marginMany.container.querySelector('[data-slot="app-shell-status"]')).toBeNull()
+    marginMany.unmount()
 
-    // Ashfall (`clean`) uses a regular bar, button-style menubar, larger brand mark, and a centered expanding inset search bar.
+    // Ashfall uses a regular bar, button-style menubar, larger brand mark, and a centered expanding inset search bar.
     const onSearchChange = vi.fn()
     const ashfall = render(
-      <ArchetypeShell
-        archetype="clean"
+      <ThemeShell
+        theme="ashfall"
         brand="Venti Workspace"
         menus={[{ id: 'file', label: 'File', items: <></> }]}
         search={{ label: 'Search workspace', placeholder: 'Search…', shortcut: 'Ctrl K', value: '', onValueChange: onSearchChange }}
@@ -172,7 +189,7 @@ describe('AmbientShell', () => {
         onPlaceChange={() => {}}
       >
         <div>Workspace</div>
-      </ArchetypeShell>,
+      </ThemeShell>,
     )
     const ashTitleBar = ashfall.container.querySelector<HTMLElement>('[data-slot="title-bar"]')!
     expect(ashTitleBar.getAttribute('data-size')).toBe('default')
@@ -194,16 +211,16 @@ describe('AmbientShell', () => {
     ashfall.unmount()
   }, 20_000)
 
-  test('narrow frames (390px) converge to PageHead + BottomTabs up to five places across all seven ambients, and Drawer above five', async () => {
+  test('narrow frames (390px) converge to PageHead + BottomTabs up to five places across all themes, and Drawer above five', async () => {
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
       x: 0, y: 0, top: 0, left: 0, right: 390, bottom: 844, width: 390, height: 844, toJSON: () => ({}),
     })
 
-    for (const ambient of AMBIENT_IDS as readonly AmbientId[]) {
+    for (const theme of THEME_PRESET_IDS as readonly ThemePresetId[]) {
       const onPlaceChange = vi.fn()
       const { container, unmount } = render(
-        <AmbientShell
-          ambient={ambient}
+        <ThemeShell
+          theme={theme}
           brand="Workspace"
           places={FOUR_PLACES}
           place="today"
@@ -211,31 +228,31 @@ describe('AmbientShell', () => {
           status={<span>Status hidden on phone</span>}
         >
           <div>Phone content</div>
-        </AmbientShell>,
+        </ThemeShell>,
       )
 
       const shell = container.querySelector('[data-slot="app-shell"]')!
-      expect(shell.getAttribute('data-sidebar'), ambient).toBe('drawer')
-      expect(shell.getAttribute('data-top'), ambient).toBe('bar')
-      expect(container.querySelector('[data-head="page"]'), `${ambient} PageHead`).not.toBeNull()
-      expect(container.querySelector('[data-slot="sidebar"]'), `${ambient} no sidebar`).toBeNull()
-      expect(container.querySelector('[data-slot="rail"]'), `${ambient} no rail`).toBeNull()
-      expect(container.querySelector('[data-slot="app-shell-status"]'), `${ambient} no status`).toBeNull()
+      expect(shell.getAttribute('data-sidebar'), theme).toBe('drawer')
+      expect(shell.getAttribute('data-top'), theme).toBe('bar')
+      expect(container.querySelector('[data-head="page"]'), `${theme} PageHead`).not.toBeNull()
+      expect(container.querySelector('[data-slot="sidebar"]'), `${theme} no sidebar`).toBeNull()
+      expect(container.querySelector('[data-slot="rail"]'), `${theme} no rail`).toBeNull()
+      expect(container.querySelector('[data-slot="app-shell-status"]'), `${theme} no status`).toBeNull()
 
       const bottom = container.querySelector<HTMLElement>('[data-slot="bottom-tabs"]')!
-      expect(bottom, `${ambient} BottomTabs`).not.toBeNull()
+      expect(bottom, `${theme} BottomTabs`).not.toBeNull()
       for (const p of FOUR_PLACES) expect(within(bottom).getByRole('button', { name: p.label })).toBeTruthy()
       fireEvent.click(within(bottom).getByRole('button', { name: 'Projects' }))
       expect(onPlaceChange).toHaveBeenCalledWith('projects')
       unmount()
     }
 
-    // Six places on narrow: no BottomTabs, Drawer opened from PageHead start.
+    // Six places on narrow with direct FrameDef: no BottomTabs, Drawer opened from PageHead start.
     const onPick = vi.fn()
     const six = render(
-      <AmbientShell frame={ambientFrame('warm')} brand="Workspace" places={SIX_PLACES} place="today" onPlaceChange={onPick}>
+      <ThemeShell frame={themeFrame('ashfall')} brand="Workspace" places={SIX_PLACES} place="today" onPlaceChange={onPick}>
         <div>Six places</div>
-      </AmbientShell>,
+      </ThemeShell>,
     )
     expect(six.container.querySelector('[data-slot="bottom-tabs"]')).toBeNull()
     expect(six.container.querySelector('[data-head="page"]')).not.toBeNull()
@@ -250,11 +267,11 @@ describe('AmbientShell', () => {
     expect(onPick).toHaveBeenCalledWith('settings')
     six.unmount()
 
-    // ArchetypeShell + BottomTabs center action: sits between the halves, fires its handler, and counts for R3 one-primary.
+    // ThemeShell + BottomTabs center action: sits between the halves, fires its handler, and counts for R3 one-primary.
     const onAdd = vi.fn()
     const kinetic = render(
-      <ArchetypeShell
-        archetype="kinetic"
+      <ThemeShell
+        theme="kinetic"
         brand="Journal"
         places={FOUR_PLACES}
         place="today"
@@ -262,7 +279,7 @@ describe('AmbientShell', () => {
         bottomAction={{ label: 'Add entry', onClick: onAdd }}
       >
         <Button variant="default">Conflicting primary</Button>
-      </ArchetypeShell>,
+      </ThemeShell>,
     )
     const nav = kinetic.container.querySelector<HTMLElement>('[data-slot="bottom-tabs"]')!
     expect(nav.hasAttribute('data-has-action')).toBe(true)
@@ -275,12 +292,12 @@ describe('AmbientShell', () => {
     expect(primaryConflicts().some((c) => c.buttons.includes('Add entry') && c.buttons.includes('Conflicting primary'))).toBe(true)
     kinetic.unmount()
 
-    // Phase 6 mobile parts: PageHead collapse + stickyBar, ScrollArea onRefresh, and BottomTabs swipe between places.
+    // Mobile parts: PageHead collapse + stickyBar, ScrollArea onRefresh, and BottomTabs swipe between places.
     const onSwipePlace = vi.fn()
     const onRefresh = vi.fn(() => Promise.resolve())
     const mobileParts = render(
-      <ArchetypeShell
-        archetype="kinetic"
+      <ThemeShell
+        theme="kinetic"
         brand="Journal"
         places={FOUR_PLACES}
         place="today"
@@ -290,9 +307,8 @@ describe('AmbientShell', () => {
         <ScrollArea aria-label="Feed" onRefresh={onRefresh}>
           <div style={{ height: 1200 }}>Feed body</div>
         </ScrollArea>
-      </ArchetypeShell>,
+      </ThemeShell>,
     )
-    // 1) PageHead collapse & stickyBar appear when content scrolls past threshold, and tap scrolls back to top.
     const head = mobileParts.container.querySelector<HTMLElement>('[data-head="page"]')!
     const scroller = mobileParts.container.querySelector<HTMLElement>('[data-slot="scroll-area"]')!
     expect(head.hasAttribute('data-collapsed')).toBe(false)
@@ -309,15 +325,13 @@ describe('AmbientShell', () => {
     expect(scrollToSpy).toHaveBeenCalledWith(expect.objectContaining({ top: 0 }))
     expect(scroller.scrollTop).toBe(0)
 
-    // 2) ScrollArea onRefresh triggers on vertical pull past threshold at scrollTop 0.
     fireEvent.touchStart(scroller, { touches: [{ clientX: 100, clientY: 20 }] })
     fireEvent.touchMove(scroller, { touches: [{ clientX: 100, clientY: 320 }] })
     expect(mobileParts.container.querySelector('[data-slot="scroll-area-refresh"]')?.getAttribute('data-state')).toBe('armed')
     fireEvent.touchEnd(scroller)
     await waitFor(() => expect(onRefresh).toHaveBeenCalledTimes(1))
 
-    // 3) ArchetypeShell BottomTabs swipe moves to the next place on horizontal swipe.
-    const swipeArea = mobileParts.container.querySelector<HTMLElement>('[data-slot="archetype-shell-swipe"]')!
+    const swipeArea = mobileParts.container.querySelector<HTMLElement>('[data-slot="theme-shell-swipe"]')!
     fireEvent.touchStart(swipeArea, { touches: [{ clientX: 300, clientY: 200 }] })
     fireEvent.touchMove(swipeArea, { touches: [{ clientX: 140, clientY: 202 }] })
     fireEvent.touchEnd(swipeArea)

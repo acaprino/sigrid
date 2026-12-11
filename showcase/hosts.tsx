@@ -17,8 +17,9 @@
 // also names the app it holds (`data-app`), so the keys of one example run only while the focus is in it
 // (`CommandsProvider keysIn`): the example's shortcuts stay inside its preview.
 import * as React from 'react'
-import { DREAMDIVER_ICONS, IconProvider, InteractionProvider, InteractionSound, PortalContainerProvider, ambientById, applyAmbient, applyArchetype, applyTheme, cn, createInteractionBridge, densityOf, densityVariables, archetypeById, type AmbientIconPackId, type AmbientId, type ArchetypeId, type ColorHarmony, type DensityDef, type DensityId, type IconPack, type SidebarKind, type ThemeDef, type ThemeRadii, type ThemeScheme, type ThemeShape, type ThemeTone } from '../src/index'
+import { DREAMDIVER_ICONS, IconProvider, InteractionProvider, InteractionSound, PortalContainerProvider, applyTheme, applyThemePreset, cn, createInteractionBridge, densityOf, densityVariables, themePresetById, type ColorHarmony, type DensityDef, type DensityId, type IconPack, type IconPackId, type SidebarKind, type ThemeDef, type ThemePresetId, type ThemeRadii, type ThemeScheme, type ThemeShape, type ThemeTone } from '../src/index'
 import type { KeptSound } from '../src/assemblies'
+import { HUGEICONS } from '../src/icons-hugeicons'
 import { LUCIDE_ICONS } from '../src/icons-lucide'
 import { NEOTOKYO_ICONS } from '../src/icons-neotokyo'
 import { PHOSPHOR_ICONS } from '../src/icons-phosphor'
@@ -27,10 +28,10 @@ import { TABLER_ICONS } from '../src/icons-tabler'
 import { XIOX_ICONS } from '../src/icons-xiox'
 import { Toasts, type ToastItem } from '../src/components'
 import { TitleBar, Toolbar, WindowControls } from '../src/layout'
-import { useLocalAmbientSoundSamples } from './local-sound-samples'
+import { useLocalSoundPackSamples } from './local-sound-samples'
 import { touchDensity } from './phone'
 
-export const AMBIENT_PACKS: Readonly<Record<AmbientIconPackId, IconPack>> = {
+export const THEME_ICON_PACKS: Readonly<Record<IconPackId, IconPack>> = {
   neotokyo: NEOTOKYO_ICONS,
   tabler: TABLER_ICONS,
   lucide: LUCIDE_ICONS,
@@ -38,9 +39,10 @@ export const AMBIENT_PACKS: Readonly<Record<AmbientIconPackId, IconPack>> = {
   dreamdiver: DREAMDIVER_ICONS,
   xiox: XIOX_ICONS,
   remix: REMIX_ICONS,
+  hugeicons: HUGEICONS,
 }
 
-/** What the page chose in Look, which an app's own theme follows: scheme, shape, custom radii, harmony, tone, sidebar, ground, sound and optional artistic ambient. */
+/** What the page chose in Look, which an example app's preview follows: scheme, shape, custom radii, harmony, tone, sidebar, ground, sound and optional complete theme preset. */
 export type Look = {
   scheme: ThemeScheme
   shape: ThemeShape
@@ -49,9 +51,8 @@ export type Look = {
   tone?: ThemeTone | null
   sidebar?: SidebarKind | null
   ground?: string | null
-  ambient?: AmbientId | null
-  /** An archetype: it replaces the app's theme, fonts and density with the archetype's, around the app's own colour. */
-  direction?: ArchetypeId | null
+  /** Complete generic Sigrid theme: sets surfaces, look dials, fonts, density, icons and sounds. */
+  themePreset?: ThemePresetId | null
   sound?: KeptSound
 }
 /** What every example app is given. */
@@ -147,12 +148,9 @@ export function Host({ app, device, host, animated, theme, look, address, densit
   const [layer, setLayer] = React.useState<HTMLDivElement | null>(null)
   const [foot, setFoot] = React.useState(0)
   const phone = device === 'phone'
-  // An archetype, where one is chosen, stands in for the ambient: one preset at a time.
-  const directionDef = look.direction ? archetypeById(look.direction) : null
-  const ambientDef = !directionDef && look.ambient ? ambientById(look.ambient) : null
-  const preset = directionDef ?? ambientDef
-  const ambientSamples = useLocalAmbientSoundSamples(ambientDef?.id ?? directionDef?.soundPack ?? null)
-  const [ambientBridge] = React.useState(() => createInteractionBridge())
+  const preset = look.themePreset ? themePresetById(look.themePreset) : null
+  const packSamples = useLocalSoundPackSamples(preset?.soundPack ?? null)
+  const [hostBridge] = React.useState(() => createInteractionBridge())
   const activeDensity: DensityId | DensityDef = preset ? preset.density : density
   const measures: DensityDef = phone ? touchDensity(activeDensity) : densityOf(activeDensity)
   // The notices sit above what the app keeps at its foot: the bar of the views, the status strip, the actions (a frame
@@ -189,19 +187,12 @@ export function Host({ app, device, host, animated, theme, look, address, densit
       for (const [k, v] of Object.entries(densityVariables(touch))) el.style.setProperty(k, v)
       el.setAttribute('data-density', touch.id)
     }
-    if (look.direction) {
-      applyAmbient(el, null)
-      applyArchetype(el, look.direction, { scheme: look.scheme })
-      onPhone(touchDensity(archetypeById(look.direction).density))
+    if (look.themePreset) {
+      applyThemePreset(el, look.themePreset, { scheme: look.scheme })
+      onPhone(touchDensity(themePresetById(look.themePreset).density))
       return
     }
-    applyArchetype(el, null)
-    if (look.ambient) {
-      applyAmbient(el, look.ambient, { scheme: look.scheme })
-      onPhone(touchDensity(ambientById(look.ambient).density))
-      return
-    }
-    applyAmbient(el, null)
+    applyThemePreset(el, null)
     for (const [k, v] of Object.entries(densityVariables(measures))) el.style.setProperty(k, v)
     el.setAttribute('data-density', measures.id)
     applyTheme(el, {
@@ -212,17 +203,17 @@ export function Host({ app, device, host, animated, theme, look, address, densit
       sidebar: look.sidebar ?? null,
       ground: look.ground ?? null,
     })
-  }, [theme, phone, measures, look.ambient, look.direction, look.scheme, look.shape, look.radii, look.tone, look.harmony, look.sidebar, look.ground])
+  }, [theme, phone, measures, look.themePreset, look.scheme, look.shape, look.radii, look.tone, look.harmony, look.sidebar, look.ground])
   const content = preset ? (
-    <InteractionProvider bridge={ambientBridge}>
+    <InteractionProvider bridge={hostBridge}>
       <InteractionSound
         enabled={look.sound?.enabled ?? false}
         volume={look.sound?.volume}
         sounds={look.sound?.sounds}
         pack={preset.soundPack ?? undefined}
-        samples={ambientSamples}
+        samples={packSamples}
       />
-      <IconProvider pack={AMBIENT_PACKS[preset.iconPack]}>{children}</IconProvider>
+      <IconProvider pack={THEME_ICON_PACKS[preset.iconPack]}>{children}</IconProvider>
     </InteractionProvider>
   ) : children
   return (

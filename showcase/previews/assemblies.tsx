@@ -403,7 +403,7 @@ export const assemblyPreviews = {
         <Heading size="label" icon={<Icon name="code" />}>theme.ts</Heading>
         <Badge>TS</Badge>
       </Split>
-      <Text as="div" variant="caption" mono pre>{'1  const theme = colorTheme(...)\n2  + applyTheme(root, theme)'}</Text>
+      <Text as="div" variant="caption" mono pre>{'1  const theme = colorPalette(...)\n2  + applyTheme(root, { theme })'}</Text>
     </Card>
   ),
 } satisfies Record<string, ReactNode>

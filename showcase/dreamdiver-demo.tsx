@@ -1,7 +1,7 @@
-// Live Dreamdiver desktop suite flagship preview ("Daodan Studio"): built exclusively from Sigrid's
-// `ArchetypeShell archetype="dreamdiver"` and standard primitives, components, layout, reorder and assemblies.
+// Live Dreamdiver desktop example ("Daodan Studio"): built exclusively from Sigrid's
+// `ThemeShell theme="dreamdiver"` and standard primitives, components, layout, reorder and assemblies.
 import * as React from 'react'
-import { COLORS, DEFAULT_WORDS, WordsProvider, archetypeFrame, type ArchetypeId, type ThemeScheme } from '../src/index'
+import { COLORS, DEFAULT_WORDS, WordsProvider, themeFrame, type ThemePresetId, type ThemeScheme } from '../src/index'
 import {
   Badge,
   Button,
@@ -34,14 +34,14 @@ import {
   type ToastItem,
 } from '../src/components'
 import {
-  ArchetypeShell,
   DocumentTab,
   DocumentTabs,
   StatusBar,
   StatusCell,
+  ThemeShell,
   ToolbarButton,
   WindowControls,
-  type ArchetypePlace,
+  type ThemePlace,
 } from '../src/layout'
 import {
   AudioPlayer,
@@ -86,7 +86,7 @@ export const SUITE_SEEDS = [
 
 export type DreamdiverPlaceId = 'triage' | 'board' | 'studio' | 'vault' | 'preferences'
 
-const PLACES: readonly ArchetypePlace[] = [
+const PLACES: readonly ThemePlace[] = [
   { id: 'triage', label: 'Triage', icon: 'tasks' },
   { id: 'board', label: 'Board', icon: 'structure' },
   { id: 'studio', label: 'Voice', icon: 'volume' },
@@ -248,8 +248,8 @@ function marksForCapture(text: string): TextMark[] {
 export type DreamdiverDemoProps = {
   scheme: ThemeScheme
   onToggleScheme: () => void
-  direction?: ArchetypeId | null
-  useDirectionFrame?: boolean
+  themePreset?: ThemePresetId | null
+  useThemeFrame?: boolean
   desktop?: boolean
   place?: DreamdiverPlaceId
   onPlaceChange?: (place: DreamdiverPlaceId) => void
@@ -260,8 +260,8 @@ export type DreamdiverDemoProps = {
 function DreamdiverDemoInner({
   scheme,
   onToggleScheme,
-  direction = 'dreamdiver',
-  useDirectionFrame = true,
+  themePreset = 'dreamdiver',
+  useThemeFrame = true,
   desktop = true,
   place: controlledPlace,
   onPlaceChange,
@@ -391,16 +391,16 @@ function DreamdiverDemoInner({
     [cachePurged],
   )
 
-  const placesWithCounts = React.useMemo<readonly ArchetypePlace[]>(
+  const placesWithCounts = React.useMemo<readonly ThemePlace[]>(
     () => PLACES.map((p) => (p.id === 'triage' && tasks.length > 0 ? { ...p, count: tasks.length } : p)),
     [tasks.length],
   )
 
-  const shellTarget = useDirectionFrame && direction ? { archetype: direction } : { frame: archetypeFrame('dreamdiver') }
+  const shellTarget = useThemeFrame && themePreset ? { theme: themePreset } : { frame: themeFrame('dreamdiver') }
 
   return (
     <>
-      <ArchetypeShell
+      <ThemeShell
         {...shellTarget}
         desktop={desktop}
         animated={animated}
@@ -825,7 +825,7 @@ function DreamdiverDemoInner({
                   </Column>
                 </Card>
 
-                <Card title="Archetype profile" description="Closed Dreamdiver suite specification">
+                <Card title="Theme profile" description="Generic Dreamdiver theme specification">
                   <DescriptionList
                     values="end"
                     items={[
@@ -840,7 +840,7 @@ function DreamdiverDemoInner({
             </Page>
           </ScrollArea>
         )}
-      </ArchetypeShell>
+      </ThemeShell>
       <CommandPalette animated={animated} />
       <Toasts items={notices} inline onDismiss={(id) => setNotices((list) => list.filter((n) => n.id !== id))} animated={animated} />
     </>

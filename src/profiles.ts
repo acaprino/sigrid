@@ -1,6 +1,6 @@
-// Profiles: named presets of the dials an archetype leaves to the app and the person (the tone of the colours, how much
-// moves, how loud the sounds are). «Calm» is one of them: a position of those dials, not a look. An archetype names the
-// profile it starts from; an app or a person may choose another without changing direction.
+// Profiles: named sensory presets for the dials a theme leaves to the app and the person (the tone of the colours,
+// how much moves, how loud the sounds are). «Calm» is one of them: a position of those dials, not a separate theme.
+// A theme names the profile it starts from; an app or a person may choose another without changing theme.
 import { DEFAULT_SOUND_VOLUME } from './internal/interaction-sound'
 import { DEFAULT_MOTION_SETTINGS, type MotionPresetName, type MotionSettings } from './internal/motion-registry'
 import { presetTone, type ThemeTone, type TonePreset } from './theme-engine'

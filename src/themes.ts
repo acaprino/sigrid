@@ -4,13 +4,11 @@
  * blocks of `styles/theme.css` carry `BASE_THEME` for the first paint before the app sets its chosen theme.
  */
 import { DENSITY_VARIABLES } from './density'
-import { groundSurfacesFor } from './color-theme'
+import { groundSurfacesFor } from './color-palette'
 import { DEFAULT_FONT, DISPLAY_FONT, FONTS, SYSTEM_FONT, isColorHarmony, isSidebarKind } from './theme-catalog'
 import type { ColorHarmony, FontDef, FontId, SidebarKind, Surfaces, ThemeDef } from './theme-catalog'
-import { GLASS_VARIABLES, fromHex, isAccentColor, presetTone, themeTokens, tokensFor } from './theme-engine'
+import { GLASS_VARIABLES, fromHex, isAccentColor, presetTone, themeTokens } from './theme-engine'
 import type { OwnTheme, ThemeScheme, ThemeTokens, ThemeTone } from './theme-engine'
-import { paletteTheme } from './palette'
-import type { PalettePick } from './palette'
 
 export type { ThemeScheme } from './theme-engine'
 
@@ -18,12 +16,10 @@ export type { ThemeScheme } from './theme-engine'
 export interface ThemePick {
   readonly theme: ThemeDef
   readonly scheme: ThemeScheme
-  /** The user's own theme on top of this one (an accent, and how the rest follows); absent or null, the theme as it is. */
+  /** The user's own colours on top of this theme (an accent, and how the rest follows); absent or null, the theme as it is. */
   readonly own?: OwnTheme | null
   /** The tone of the colors (more or less saturated, lighter or darker); absent or null, as the theme was designed. */
   readonly tone?: ThemeTone | null
-  /** The user's palette from one base colour: when present it replaces the theme and its own colours. */
-  readonly palette?: PalettePick | null
   /** Optional colour-wheel harmony override (`monochromatic`, `complementary`, `analogous`, `tetradic`). */
   readonly harmony?: ColorHarmony | null
   /** Optional sidebar surface style override (`tenue`, `piena`, `scura`). */
@@ -60,47 +56,27 @@ function withLookInputs(def: ThemeDef, pick: Pick<ThemePick, 'harmony' | 'sideba
   return next
 }
 
-/** Converges presets, palettes, saved overrides and look inputs (`harmony`, `sidebar`, `ground`) into `tokensFor`. */
+/** Converges presets, saved overrides and palette inputs (`harmony`, `sidebar`, `ground`) into `themeTokens`. */
 function tokensOf(pick: ThemePick): ThemeTokens {
-  // A palette replaces the theme's colours, not how the app draws its keys, borders, corners or material.
-  if (pick.palette) {
-    const base: ThemeDef = {
-      ...paletteTheme(pick.palette),
-      shape: pick.theme.shape,
-      radii: pick.theme.radii,
-      keys: pick.theme.keys,
-      controls: pick.theme.controls,
-      selection: pick.theme.selection,
-      tabs: pick.theme.tabs,
-      statusStrip: pick.theme.statusStrip,
-      elevation: pick.theme.elevation,
-      room: pick.theme.room,
-      typeScale: pick.theme.typeScale,
-      chrome: pick.theme.chrome,
-      charts: pick.theme.charts,
-      material: pick.theme.material,
-    }
-    return tokensFor(withLookInputs(base, pick), pick.scheme, pick.tone)
-  }
   return themeTokens(withLookInputs(pick.theme, pick), pick.scheme, pick.own, pick.tone)
 }
 
 /**
  * A plain gray theme with no accent: the toolkit's baseline for the first paint and the names of the variables. In
- * light it stands on the bright ladder, the ground of the apps' colour themes (`colorTheme`), so the first paint of an
+ * light it stands on the bright ladder, the ground of the apps' colour palettes (`colorPalette`), so the first paint of an
  * app and its own theme share their page, sidebar and sheets (the owner, 2026-12-02).
  */
 export const BASE_THEME: ThemeDef = { id: 'base', label: 'Base', hue: 0, chroma: 0, accent: [0, 0], sidebar: 'tenue', palette: 'mono', light: 'bright' }
 
-/** The root attributes that carry the theme, look dials, font, ambient, direction metadata and density: another document that shows part of the app copies them (`copyTheme`). */
-export const THEME_ATTRIBUTES = ['data-theme', 'data-scheme', 'data-ambient', 'data-archetype', 'data-sidebar', 'data-harmony', 'data-tone', 'data-keys', 'data-controls', 'data-selection', 'data-tabs', 'data-status-strip', 'data-elevation', 'data-room', 'data-type-scale', 'data-chrome', 'data-charts', 'data-material', 'data-float', 'data-font', 'data-font-heading', 'data-font-numeric', 'data-density'] as const
+/** The root attributes that carry the theme, look dials, font and density: another document that shows part of the app copies them (`copyTheme`). */
+export const THEME_ATTRIBUTES = ['data-theme', 'data-scheme', 'data-sidebar', 'data-harmony', 'data-tone', 'data-keys', 'data-controls', 'data-selection', 'data-tabs', 'data-status-strip', 'data-elevation', 'data-room', 'data-type-scale', 'data-chrome', 'data-charts', 'data-material', 'data-float', 'data-font', 'data-font-heading', 'data-font-numeric', 'data-density'] as const
 
 /** The optional look/material attributes written by a theme: cleared whenever the next theme omits or turns them off. */
 const ASKED_ATTRIBUTES = ['data-keys', 'data-controls', 'data-selection', 'data-tabs', 'data-status-strip', 'data-elevation', 'data-room', 'data-type-scale', 'data-chrome', 'data-charts', 'data-material', 'data-float'] as const
 
 /** The font variable, written by `applyFont`. */
 export const FONT_VARIABLE = '--font-sans'
-/** The monospace font variable, written by `applyAmbient` when an ambient ships a monospace override. */
+/** The monospace font variable, written by `applyThemePreset` when a theme ships a monospace override. */
 export const MONO_FONT_VARIABLE = '--font-mono'
 const FONT_ICON_STROKE_VARIABLE = '--font-icon-stroke'
 

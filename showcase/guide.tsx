@@ -138,7 +138,7 @@ const LEVELS: readonly { name: string; text: string; view?: ViewTarget; id?: str
   { name: 'Primitives', text: 'One control or one surface each, with no idea of what it holds: buttons, fields, checks, menus, sheets, hints, icons, and the parts a screen is laid out with. From the entry /primitives.', view: 'primitives', id: 'button', see: 'the primitives' },
   { name: 'Components', text: 'Primitives put together for one need: a field with its label and its error, a date, a search box, a note, a row that opens, a list of items, a message, a notice. From the entry /components.', view: 'components', id: 'note', see: 'a component' },
   { name: 'Assemblies', text: 'Components that do a whole function together: the command palette, a conversation and its field, a recording with its transcript, a dictation, a deck decided one card at a time, a tree, the attachments; and, each on an entry of its own, a table, a long list, a list put in order by hand, a rich text field and a graph canvas.', view: 'assemblies', id: 'chat', see: 'a conversation' },
-  { name: 'Applications, in five archetypes', text: 'Whole flagship apps composed strictly from the three levels above inside ArchetypeShell, wired to a Tauri desktop or mobile host by @acaprino/sigrid/tauri; the app editor lays one out and exports it.', view: 'direction-dreamdiver', see: 'the five flagship archetype apps' },
+  { name: 'Applications, as examples', text: 'Whole interactive apps composed strictly from the three levels above inside ThemeShell, wired to a Tauri desktop or mobile host by @acaprino/sigrid/tauri; the app editor lays one out and exports it.', view: 'theme-dreamdiver', see: 'the five generic themes & example apps' },
 ]
 
 /** What the toolkit rests on, as the README says it, each with where to see it. */
@@ -146,7 +146,7 @@ const LAYERS: readonly { name: string; text: string; view: ViewTarget; id: strin
   { name: 'Behaviour', text: 'Ark UI and Zag state machines carry keyboard navigation, ARIA anatomy, focus restoration and swipeable sheets across every control and overlay.', view: 'primitives', id: 'select', see: 'Select' },
   { name: 'Form', text: "Park UI's recipes, translated by hand to Tailwind classes: the sizes, variants, corner levels and elevation of every primitive.", view: 'primitives', id: 'button', see: 'Button' },
   { name: 'Motion', text: 'One named registry: Fluent 2 tweens, a calm spring for direct gestures and sheet settle, and a lively spring for rare moments. Driven by gestures or live data, tuned by the person, and safe when off.', view: 'motion', id: 'motion-pieces', see: 'Motion pieces' },
-  { name: 'Colours', text: 'The theme engine computes every colour in OKLCH — including contrast-verified hover and opaque pressed fill tokens — from the chosen theme and scheme and writes it on the root.', view: 'foundations', id: 'themes-colors', see: 'Themes & Colors' },
+  { name: 'Colours', text: 'The theme engine computes every colour in OKLCH — including contrast-verified hover and opaque pressed fill tokens — from the chosen theme and scheme and writes it on the root.', view: 'foundations', id: 'themes-colors', see: 'Palettes & OKLCH Generator' },
 ]
 
 const PHILOSOPHY_STEPS: readonly StepMeta[] = [
@@ -739,7 +739,7 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
                     ))}
                   </div>
                 </div>
-                <See view="direction-clean">Follow multi-pane mail and case records in Ashfall</See>
+                <See view="theme-ashfall">Follow multi-pane mail and case records in Ashfall</See>
               </Section>
               <Section id="guidelines-checks" icon="service" title="Automated design checks" note={<>These commands run in CI on every push alongside the typecheck. Document exceptions on the preceding line with <Code>{'design-check-ignore-next-line <rule>: <cause>'}</Code>.</>}>
                 <dl className="@container flex max-w-3xl flex-col">
@@ -1013,10 +1013,10 @@ export function PracticesView({
               ]}
             />
             <div className="flex flex-wrap gap-x-6 gap-y-2">
-              <See view="direction-dreamdiver">
+              <See view="theme-dreamdiver">
                 Dreamdiver, in the sheet frame
               </See>
-              <See view="direction-desk">
+              <See view="theme-margin">
                 Margin, with a flush menu and docked panes
               </See>
               <See view="layouts" id="document-tabs">

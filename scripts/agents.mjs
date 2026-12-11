@@ -142,7 +142,7 @@ function propsOf(symbol) {
 }
 
 /**
- * A function or a hook an app calls (`applyKeptScheme`, `colorTheme`, `useKeptSound`): how it is called. What sets the
+ * A function or a hook an app calls (`applyKeptScheme`, `colorPalette`, `useKeptSound`): how it is called. What sets the
  * look of an app (its colours, its type, its density, its motion, its sounds) is functions, not components, so an
  * agent that looks a name up finds them here with their comment, as it finds a component with its props.
  */

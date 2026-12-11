@@ -1,6 +1,6 @@
 // Calm, spatially stable (R14) two-tier showcase navigation, sibling switcher, and unified Ctrl+K / `/` command palette.
 import * as React from 'react'
-import { ARCHETYPES, type ArchetypeId } from '../src/index'
+import { THEME_PRESETS, type ThemePresetId } from '../src/index'
 import { Button, Icon, Select } from '../src/primitives'
 import { NavItem, Sidebar, SidebarGroup } from '../src/layout'
 import { useCommand, useCommandPalette, type CommandDeclaration } from '../src/assemblies'
@@ -11,16 +11,16 @@ import {
   BASE_PARTS_CHAPTERS,
   BASE_RULES_CHAPTERS,
   DEMOS,
-  DIRECTION_CHAPTERS,
+  THEME_CHAPTERS,
   TUTORIAL,
   TUTORIAL_CHAPTERS,
   VIEWS,
   adjacentDemos,
   destination,
-  directionViewOf,
   findDemo,
-  findDirectionChapter,
+  findThemeChapter,
   findTutorialLesson,
+  themeViewOf,
   type DemoEntry,
   type Destination,
   type ViewId,
@@ -90,7 +90,7 @@ export function useShowcaseNav(initialParams: URLSearchParams) {
       const target = id ? document.getElementById(id) : null
       const heading = document.getElementById(id ? `${id}-title` : 'showcase-title')
       if (revision > 0 && !new URLSearchParams(location.search).has('open')) heading?.focus({ preventScroll: true })
-      if (findDemo(id) || findDirectionChapter(route.view) || findTutorialLesson(id) || id.startsWith('adhd-') || id.startsWith('philosophy-')) {
+      if (findDemo(id) || findThemeChapter(route.view) || findTutorialLesson(id) || id.startsWith('adhd-') || id.startsWith('philosophy-')) {
         document.getElementById('showcase-content')?.closest('main')?.scrollTo(0, 0)
       } else if (target) {
         target.scrollIntoView({ block: 'start' })
@@ -249,8 +249,8 @@ export function ShowcaseIndex({
         {BASE_ENGINES_CHAPTERS.map((entry) => nav(entry))}
       </SidebarGroup>
 
-      <SidebarGroup label="Archetypes" icon={<Icon name="colors" />}>
-        {DIRECTION_CHAPTERS.map((entry) => nav(entry))}
+      <SidebarGroup label="Themes" icon={<Icon name="colors" />}>
+        {THEME_CHAPTERS.map((entry) => nav(entry))}
       </SidebarGroup>
 
       <SidebarGroup label="Agents" icon={<Icon name="ai" />}>
@@ -265,16 +265,16 @@ function CommandBinding(props: CommandDeclaration) {
   return null
 }
 
-/** One global search (`Ctrl+K` or `/`) reaches every chapter, tutorial lesson, ADHD flow, demo, direction, and Look action. */
+/** One global search (`Ctrl+K` or `/`) reaches every chapter, tutorial lesson, ADHD flow, demo, theme, and Look action. */
 export function ShowcaseCommands({
   route,
-  direction,
+  themePreset,
   scheme,
   lookOpen,
   animated,
   canResetLook,
   onGo,
-  onDirection,
+  onThemePreset,
   onScheme,
   onToggleLook,
   onToggleAnimated,
@@ -282,13 +282,13 @@ export function ShowcaseCommands({
   onOpenEditor,
 }: {
   route: Destination
-  direction: ArchetypeId | null
+  themePreset: ThemePresetId | null
   scheme: 'light' | 'dark'
   lookOpen: boolean
   animated: boolean
   canResetLook: boolean
   onGo: (view: ViewId, id?: string) => void
-  onDirection: (direction: ArchetypeId | null) => void
+  onThemePreset: (themePreset: ThemePresetId | null) => void
   onScheme: (scheme: 'light' | 'dark') => void
   onToggleLook: () => void
   onToggleAnimated: () => void
@@ -327,13 +327,13 @@ export function ShowcaseCommands({
     run: () => { if (after) onGo(after.view, after.id) },
   })
   useCommand({
-    id: 'showcase.direction.base',
-    label: 'Dress in Base (no archetype)',
-    group: 'Archetype',
+    id: 'showcase.theme.base',
+    label: 'Use Base theme (neutral)',
+    group: 'Theme',
     icon: <Icon name="layers" />,
-    checked: direction === null,
-    keywords: 'base neutral default archetype direction skin',
-    run: () => onDirection(null),
+    checked: themePreset === null,
+    keywords: 'base neutral default theme preset',
+    run: () => onThemePreset(null),
   })
   useCommand({
     id: 'showcase.look.light',
@@ -390,16 +390,16 @@ export function ShowcaseCommands({
 
   return (
     <>
-      {ARCHETYPES.map((dir) => (
+      {THEME_PRESETS.map((preset) => (
         <CommandBinding
-          key={`skin-${dir.id}`}
-          id={`showcase.direction.${dir.id}`}
-          label={`Dress in ${dir.label}`}
-          group="Archetype"
+          key={`theme-${preset.id}`}
+          id={`showcase.theme.${preset.id}`}
+          label={`Use ${preset.label} theme`}
+          group="Theme"
           icon={<Icon name="colors" />}
-          checked={direction === dir.id}
-          keywords={`${dir.id} ${dir.label} ${dir.description} skin dress`}
-          run={() => onDirection(dir.id)}
+          checked={themePreset === preset.id}
+          keywords={`${preset.id} ${preset.label} ${preset.description} theme`}
+          run={() => onThemePreset(preset.id as ThemePresetId)}
         />
       ))}
       {VIEWS.map((entry) => (
@@ -414,16 +414,16 @@ export function ShowcaseCommands({
           run={() => onGo(entry.id)}
         />
       ))}
-      {DIRECTION_CHAPTERS.map((dir) => (
+      {THEME_CHAPTERS.map((entry) => (
         <CommandBinding
-          key={`app-${dir.id}`}
-          id={`showcase.flagship.${dir.direction}`}
-          label={`${dir.appName} (${dir.label} flagship app)`}
-          group="Flagship apps"
-          icon={<Icon name={dir.icon} />}
-          checked={view === dir.id}
-          keywords={`${dir.appName} ${dir.label} ${dir.origin} ${dir.description}`}
-          run={() => onGo(directionViewOf(dir.direction))}
+          key={`app-${entry.id}`}
+          id={`showcase.example.${entry.theme}`}
+          label={`${entry.appName} (${entry.label} example app)`}
+          group="Example apps"
+          icon={<Icon name={entry.icon} />}
+          checked={view === entry.id}
+          keywords={`${entry.appName} ${entry.label} ${entry.origin} ${entry.description}`}
+          run={() => onGo(themeViewOf(entry.theme))}
         />
       ))}
       {TUTORIAL_CHAPTERS.map((lesson, index) => (

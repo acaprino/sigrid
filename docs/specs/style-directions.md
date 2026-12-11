@@ -1,3 +1,5 @@
+> **Aggiornamento (modello unificato `Tema + Palette`):** i concetti sovrapposti `Ambient`, `Direction` e `Archetype` discussi in questa bozza sono stati unificati in un unico modello generico: **`ThemePreset`** (`src/theme-presets.ts`: `DREAMDIVER_THEME`, `NEOTOKYO_THEME`, `MARGIN_THEME`, `KINETIC_THEME`, `ASHFALL_THEME`, `defineTheme`, `extendTheme`, `applyThemePreset`), **`colorPalette`** (`src/color-palette.ts`, motore OKLCH unico) e **`ThemeShell`** (`src/layout/theme-shell.tsx` su `src/frame.ts`), con zero selettori CSS legati al nome del tema. Vedi [docs/reference.md](../reference.md#themes).
+
 # Direzioni: le vesti del sistema
 
 | | |

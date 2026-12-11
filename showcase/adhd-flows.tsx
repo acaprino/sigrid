@@ -10,7 +10,7 @@ import {
   InteractionProvider,
   InteractionSound,
   MotionProvider,
-  colorTheme,
+  colorPalette,
   createInteractionBridge,
   playInteractionSound,
   presetTone,
@@ -1220,7 +1220,7 @@ function SensoryProfileMockup({
   const scopedVars = React.useMemo(
     () =>
       themeVariables({
-        theme: colorTheme({ id: `adhd-sensory-${profile}`, label: cfg.label, color, harmony }),
+        theme: colorPalette({ id: `adhd-sensory-${profile}`, label: cfg.label, color, harmony }),
         scheme,
         harmony,
         tone: presetTone(cfg.tone),
@@ -2206,12 +2206,12 @@ export default function AdhdFlowsView({
     case 'adhd-still-frame':
       stage = <StillFrameMockup animated={animated} />
       takeaway = 'R14 inside one screen: decide what stands still first. The head, its tools and its filters keep their place and height; what opens takes room that is already there; only the rows change.'
-      footerLink = <See view="direction-clean">Open Venti Workspace in Ashfall</See>
+      footerLink = <See view="theme-ashfall">Open Venti Workspace in Ashfall</See>
       break
     case 'adhd-glance-list':
       stage = <GlanceListMockup animated={animated} />
       takeaway = 'Order comes from taking away and lining up, not from styling: one height, two answers in fixed columns and one mark, the rest in the row’s own page.'
-      footerLink = <See view="direction-clean">Open Venti Workspace in Ashfall</See>
+      footerLink = <See view="theme-ashfall">Open Venti Workspace in Ashfall</See>
       break
   }
 
@@ -2223,8 +2223,8 @@ export default function AdhdFlowsView({
       onSelect={pickFlow}
       takeaway={takeaway}
       footerLink={footerLink}
-      finishLabel="Explore Archetypes"
-      onFinish={() => go('direction-neotokyo')}
+      finishLabel="Explore Themes"
+      onFinish={() => go('theme-neotokyo')}
       animated={animated}
     >
       {stage}

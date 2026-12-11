@@ -2,7 +2,7 @@
 // Profilo and Quick-Add Sheet with live Voice Dictation & Undo notices) plus Coach AI (`Chat` & `CardCarousel`),
 // composed exclusively from Sigrid primitives, components, chart, avatar-picker, layout and assemblies.
 import * as React from 'react'
-import { ITALIAN_WORDS, WordsProvider, archetypeFrame, type ArchetypeId, type ThemeScheme } from '../src/index'
+import { ITALIAN_WORDS, WordsProvider, themeFrame, type ThemePresetId, type ThemeScheme } from '../src/index'
 import {
   Avatar,
   Badge,
@@ -48,7 +48,7 @@ import {
   type DayStripItem,
   type ToastItem,
 } from '../src/components'
-import { AppShell, BottomTab, BottomTabs, ArchetypeShell, PageHead, SidebarAccount } from '../src/layout'
+import { AppShell, BottomTab, BottomTabs, PageHead, SidebarAccount, ThemeShell } from '../src/layout'
 import {
   CardCarousel,
   Chat,
@@ -145,7 +145,7 @@ const fmtInt = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!
 export type KineticDemoProps = {
   scheme?: ThemeScheme
   onToggleScheme?: () => void
-  direction?: ArchetypeId | null
+  themePreset?: ThemePresetId | null
   desktop?: boolean
   place?: KineticPlaceId
   onPlaceChange?: (place: KineticPlaceId) => void
@@ -154,7 +154,7 @@ export type KineticDemoProps = {
 }
 
 function KineticDemoInner({
-  direction = 'kinetic',
+  themePreset = 'kinetic',
   desktop = false,
   place: controlledPlace,
   onPlaceChange,
@@ -993,10 +993,10 @@ function KineticDemoInner({
   )
 
   if (desktop) {
-    const shellTarget = direction ? { archetype: direction } : { frame: archetypeFrame('kinetic') }
+    const shellTarget = themePreset ? { theme: themePreset } : { frame: themeFrame('kinetic') }
     return (
       <>
-        <ArchetypeShell
+        <ThemeShell
           {...shellTarget}
           desktop
           animated={animated}
@@ -1021,7 +1021,7 @@ function KineticDemoInner({
           sidebarFooter={<SidebarAccount name="Marco" description="Definizione · sett. 5" />}
         >
           {body}
-        </ArchetypeShell>
+        </ThemeShell>
         {quickAddSheet}
         <Toasts items={notices} inline onDismiss={(id) => setNotices((l) => l.filter((n) => n.id !== id))} animated={animated} />
       </>

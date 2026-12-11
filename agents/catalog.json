@@ -790,994 +790,24 @@
    "import": "@acaprino/sigrid",
    "files": [
     {
-     "file": "src/ambients.ts",
-     "about": "Curated look directions (\"ambients\") that pair Sigrid's existing theme, typography, corner, border, material,\nharmony, tone and density dials into seven distinct, contrast-verified presets (`neotokyo`, `desk`, `corporate`,\n`warm`, `focus`, `editorial`, `kinetic`). Each ambient carries a recommended seed colour and icon pack id while\nletting any app override its brand colour, icon pack or individual dials without writing custom CSS.",
+     "file": "src/color-palette.ts",
+     "about": "An OKLCH colour palette from one seed colour, an optional wheel harmony (`monochromatic`, `complementary`, `analogous`,\n`tetradic`) and an optional custom spot colour: the seed sets primary controls, links and focus ring; the active harmony\nderives the remaining semantic CSS tokens (selection, spot, marks and `--color-harmony-1..4`) on the OKLCH wheel,\nand all chromatic roles — including the spot — scale together across the three vividness presets (`calm`, `balanced`,\n`vivid`) while holding WCAG/APCA contrast.",
      "functions": [
       {
-       "name": "ambientById",
-       "call": "(id: AmbientId) => AmbientDef"
-      },
-      {
-       "name": "ambientFrame",
-       "call": "(id: AmbientId) => FrameDef"
-      },
-      {
-       "name": "ambientSounds",
-       "call": "(id: AmbientId) => InteractionSoundMap"
-      },
-      {
-       "name": "ambientTheme",
-       "call": "(pick: AmbientThemePick) => ThemeDef"
-      },
-      {
-       "name": "ambientTone",
-       "call": "(id: AmbientId) => ThemeTone | null"
-      },
-      {
-       "name": "applyAmbient",
-       "call": "(el: HTMLElement, ambient: AmbientId | null, options?: ApplyAmbientOptions) => void"
-      },
-      {
-       "name": "isAmbientId",
-       "call": "(value: unknown) => value is AmbientId"
-      },
-      {
-       "name": "isFrameId",
-       "call": "(value: unknown) => value is FrameId",
-       "doc": "True when `value` is one of the curated Sigrid frame ids."
-      }
-     ],
-     "types": [
-      {
-       "name": "AmbientDef",
-       "fields": [
-        {
-         "name": "id",
-         "type": "\"neotokyo\" | \"desk\" | \"corporate\" | \"warm\" | \"focus\" | \"editorial\" | \"kinetic\"",
-         "required": true
-        },
-        {
-         "name": "label",
-         "type": "string",
-         "required": true
-        },
-        {
-         "name": "color",
-         "type": "string",
-         "required": true,
-         "doc": "Recommended seed colour (`#rrggbb`) used when an app does not supply its own brand colour."
-        },
-        {
-         "name": "strongFill",
-         "type": "boolean",
-         "doc": "Keep the seed colour's lightness and chroma on primary fills (`ThemeDef.fill`) instead of pulling them to the standard text-accent lightness."
-        },
-        {
-         "name": "groundHue",
-         "type": "number",
-         "doc": "Optional fixed OKLCH ground hue (degrees); absent derives the subtle ground tint from the brand colour."
-        },
-        {
-         "name": "chroma",
-         "type": "number",
-         "required": true,
-         "doc": "OKLCH chroma of the ground ladder (0 for pure neutral grays, up to 0.02 for warm paper or tinted glass)."
-        },
-        {
-         "name": "sidebar",
-         "type": "SidebarKind",
-         "required": true
-        },
-        {
-         "name": "palette",
-         "type": "PaletteProfile",
-         "required": true
-        },
-        {
-         "name": "harmony",
-         "type": "ColorHarmony",
-         "required": true
-        },
-        {
-         "name": "tone",
-         "type": "\"calm\" | \"balanced\" | \"vivid\"",
-         "required": true
-        },
-        {
-         "name": "shape",
-         "type": "ThemeShape"
-        },
-        {
-         "name": "radii",
-         "type": "ThemeRadii"
-        },
-        {
-         "name": "controls",
-         "type": "\"divider\" | \"strong\"",
-         "required": true
-        },
-        {
-         "name": "selection",
-         "type": "\"accent\" | \"neutral\""
-        },
-        {
-         "name": "keys",
-         "type": "\"plain\" | \"boxed\"",
-         "required": true
-        },
-        {
-         "name": "material",
-         "type": "\"solid\" | \"glass\"",
-         "required": true
-        },
-        {
-         "name": "light",
-         "type": "\"bright\""
-        },
-        {
-         "name": "dark",
-         "type": "ThemeDark",
-         "required": true
-        },
-        {
-         "name": "density",
-         "type": "\"compact\" | \"normal\" | \"large\"",
-         "required": true
-        },
-        {
-         "name": "font",
-         "type": "FontId",
-         "required": true
-        },
-        {
-         "name": "heading",
-         "type": "{ readonly font: FontId; readonly weight: HeadingWeight; readonly stretch?: string | undefined; } | null",
-         "required": true
-        },
-        {
-         "name": "numeric",
-         "type": "{ readonly font: FontId; readonly stretch?: string | undefined; } | null",
-         "doc": "Optional dedicated font for numeric figures (`applyNumericFont`), separate from prose and code (`--font-mono`)."
-        },
-        {
-         "name": "monoFont",
-         "type": "FontId",
-         "doc": "Optional monospace font id override (e.g. `'mono'` for JetBrains Mono HUD telemetry)."
-        },
-        {
-         "name": "iconStroke",
-         "type": "number",
-         "doc": "Optional standard icon stroke in px."
-        },
-        {
-         "name": "iconPack",
-         "type": "AmbientIconPackId",
-         "required": true,
-         "doc": "Recommended icon pack id for `<IconProvider pack={…}>`."
-        },
-        {
-         "name": "soundPack",
-         "type": "\"neotokyo\" | \"desk\" | \"corporate\" | \"warm\" | \"focus\" | \"editorial\" | \"kinetic\"",
-         "required": true,
-         "doc": "Recommended interaction sound pack id for `<InteractionSound pack={…}>` and `<SoundSettings pack={…}>`."
-        },
-        {
-         "name": "frame",
-         "type": "FrameDef",
-         "required": true,
-         "doc": "Recommended shell frame (`AppShell` form, top row, navigation, status strip, ground and content measure)."
-        }
-       ]
-      },
-      {
-       "name": "AmbientThemePick",
-       "fields": [
-        {
-         "name": "ambient",
-         "type": "\"neotokyo\" | \"desk\" | \"corporate\" | \"warm\" | \"focus\" | \"editorial\" | \"kinetic\"",
-         "required": true
-        },
-        {
-         "name": "id",
-         "type": "string"
-        },
-        {
-         "name": "label",
-         "type": "string"
-        },
-        {
-         "name": "color",
-         "type": "string",
-         "doc": "Brand seed colour (`#rrggbb`). Absent: the ambient's recommended seed colour."
-        },
-        {
-         "name": "spot",
-         "type": "string | null",
-         "doc": "Optional custom spot colour (`#rrggbb`), `null` to turn spot off, or omitted to follow `harmony`."
-        },
-        {
-         "name": "harmony",
-         "type": "ColorHarmony"
-        },
-        {
-         "name": "sidebar",
-         "type": "SidebarKind"
-        },
-        {
-         "name": "material",
-         "type": "\"solid\" | \"glass\""
-        },
-        {
-         "name": "shape",
-         "type": "ThemeShape"
-        },
-        {
-         "name": "radii",
-         "type": "ThemeRadii"
-        },
-        {
-         "name": "controls",
-         "type": "\"divider\" | \"strong\""
-        },
-        {
-         "name": "selection",
-         "type": "\"accent\" | \"neutral\""
-        },
-        {
-         "name": "keys",
-         "type": "\"plain\" | \"boxed\""
-        },
-        {
-         "name": "dark",
-         "type": "ThemeDark"
-        }
-       ]
-      },
-      {
-       "name": "ApplyAmbientOptions",
-       "fields": [
-        {
-         "name": "scheme",
-         "type": "ThemeScheme",
-         "doc": "When given, also calls `applyTheme` with `ambientTheme` and the ambient's recommended `tone`."
-        },
-        {
-         "name": "tone",
-         "type": "ThemeTone | null",
-         "doc": "Tone override when `scheme` is passed. Absent: `ambientTone(ambient)`."
-        },
-        {
-         "name": "density",
-         "type": "\"compact\" | \"normal\" | \"large\""
-        },
-        {
-         "name": "iconStroke",
-         "type": "number"
-        },
-        {
-         "name": "id",
-         "type": "string"
-        },
-        {
-         "name": "label",
-         "type": "string"
-        },
-        {
-         "name": "color",
-         "type": "string",
-         "doc": "Brand seed colour (`#rrggbb`). Absent: the ambient's recommended seed colour."
-        },
-        {
-         "name": "spot",
-         "type": "string | null",
-         "doc": "Optional custom spot colour (`#rrggbb`), `null` to turn spot off, or omitted to follow `harmony`."
-        },
-        {
-         "name": "harmony",
-         "type": "ColorHarmony"
-        },
-        {
-         "name": "sidebar",
-         "type": "SidebarKind"
-        },
-        {
-         "name": "material",
-         "type": "\"solid\" | \"glass\""
-        },
-        {
-         "name": "shape",
-         "type": "ThemeShape"
-        },
-        {
-         "name": "radii",
-         "type": "ThemeRadii"
-        },
-        {
-         "name": "controls",
-         "type": "\"divider\" | \"strong\""
-        },
-        {
-         "name": "selection",
-         "type": "\"accent\" | \"neutral\""
-        },
-        {
-         "name": "keys",
-         "type": "\"plain\" | \"boxed\""
-        },
-        {
-         "name": "dark",
-         "type": "ThemeDark"
-        }
-       ]
-      },
-      {
-       "name": "FrameDef",
-       "doc": "Recommended structural frame carried by each Sigrid ambient and consumed by `AmbientShell`.",
-       "fields": [
-        {
-         "name": "id",
-         "type": "\"focus\" | \"hud\" | \"workstation\" | \"workspace\" | \"feed\" | \"reading\" | \"scoreboard\"",
-         "required": true
-        },
-        {
-         "name": "shell",
-         "type": "FrameShell",
-         "required": true
-        },
-        {
-         "name": "top",
-         "type": "FrameTop",
-         "required": true
-        },
-        {
-         "name": "nav",
-         "type": "FrameNav",
-         "required": true
-        },
-        {
-         "name": "statusBar",
-         "type": "boolean",
-         "required": true
-        },
-        {
-         "name": "ground",
-         "type": "FrameGround",
-         "required": true
-        },
-        {
-         "name": "measure",
-         "type": "FrameMeasure",
-         "required": true
-        },
-        {
-         "name": "bar",
-         "type": "FrameBar",
-         "doc": "Absent: `'low'` where `top` is `'menu'`, else `'regular'`."
-        },
-        {
-         "name": "window",
-         "type": "FrameWindow",
-         "doc": "Absent: the host's own corners."
-        },
-        {
-         "name": "foot",
-         "type": "FrameFoot",
-         "doc": "Absent: `'both'` (whatever the app gives the foot is drawn)."
-        },
-        {
-         "name": "secondaryDock",
-         "type": "\"sidebar\" | \"drawer\"",
-         "doc": "Where secondary navigation (`sidebarHeader`/`sidebarExtra`) lives on wide frames when primary `nav` is `'tabs'`: `'drawer'` (default) or docked collapsible `'sidebar'`."
-        },
-        {
-         "name": "tabSeparator",
-         "type": "boolean",
-         "doc": "Whether wide `ToolbarTabs` show a vertical separator after the brand. Default `true`."
-        },
-        {
-         "name": "tabIcons",
-         "type": "boolean",
-         "doc": "Whether wide `ToolbarTabs` show icons beside place labels (narrow `BottomTabs` always show icons). Default `true`."
-        },
-        {
-         "name": "searchBar",
-         "type": "\"icon\" | \"inset\"",
-         "doc": "How `ArchetypeShell`'s `search` sits in wide title bars: `'inset'` (centered expanding inset search bar) or `'icon'` (default compact button)."
-        }
-       ]
-      }
-     ],
-     "also": [
-      "AMBIENT_IDS",
-      "AmbientIconPackId",
-      "AmbientId",
-      "AMBIENTS",
-      "FRAME_IDS",
-      "FrameGround",
-      "FrameId",
-      "FrameMeasure",
-      "FrameNav",
-      "FrameShell",
-      "FrameTop"
-     ]
-    },
-    {
-     "file": "src/archetypes.ts",
-     "about": "archetypes: pure declarative presets built exclusively from Sigrid's base engine.\nEvery archetype bundles four base-engine choices with zero custom CSS and zero component branches:\n  1. Look & feel: generic base-engine dials (`colorTheme` options: surfaces, elevation, room, typeScale, chrome, charts, corners, controls, keys, tabs, statusStrip, density, typography, icons, sounds, motion).\n  2. Preferred navigation pattern: a base `FrameDef` consumed by `ArchetypeShell` / `AmbientShell`.\n  3. Preset themes: curated seed colours compiled by the base colour engine (`archetypeThemes`).\n  4. Reference prototypes: showcase apps composed strictly from base parts.\nAny app can assemble the exact same look and feel natively using `colorTheme`, `applyTheme`, `applyDensity`,\n`applyFont`, `applyMotionFeel` and `AppShell` without calling `applyArchetype`.",
-     "functions": [
-      {
-       "name": "applyArchetype",
-       "call": "(el: HTMLElement, archetype: ArchetypeId | null, options?: ApplyArchetypeOptions) => void",
-       "doc": "Applies an archetype preset onto an element using Sigrid's base engine APIs: `applyFont`, `applyHeadingFont`, `applyNumericFont`, `applyDensity`, `applyMotionFeel`, base look-dial attributes and (when `options.scheme` is given) `applyTheme`. Writes `data-archetype` strictly as metadata — every visual and behavioral trait comes from base-engine tokens and attributes. Passing `null` clears the archetype and restores the base defaults."
-      },
-      {
-       "name": "applyDirection",
-       "call": "(el: HTMLElement, archetype: ArchetypeId | null, options?: ApplyArchetypeOptions) => void"
-      },
-      {
-       "name": "archetypeById",
-       "call": "(id: ArchetypeId) => ArchetypeDef",
-       "doc": "Looks up an archetype by id; an unknown id is the first one."
-      },
-      {
-       "name": "archetypeFrame",
-       "call": "(id: ArchetypeId) => FrameDef",
-       "doc": "The recommended structural `FrameDef` of an archetype, ready for `ArchetypeShell` / `AmbientShell`."
-      },
-      {
-       "name": "archetypeProfile",
-       "call": "(id: ArchetypeId) => ProfileId",
-       "doc": "The profile of the dials an archetype starts from: the one whose tone is the archetype's."
-      },
-      {
-       "name": "archetypeSounds",
-       "call": "(id: ArchetypeId) => InteractionSoundMap | null",
-       "doc": "The seven-cue procedural sound map of an archetype, ready for `InteractionSound`."
-      },
-      {
-       "name": "archetypeTheme",
-       "call": "(pick: ArchetypeThemePick) => ThemeDef",
-       "doc": "Builds the contrast-safe `ThemeDef` of an archetype purely through Sigrid's base `colorTheme` engine: the archetype's surfaces, look dials, corners, borders, material and harmony around the app's brand colour. Give it to `applyKeptScheme` and `useSchemeCommands` as `theme`, with `archetypeTone(archetype)` as `tone`."
-      },
-      {
-       "name": "archetypeThemes",
-       "call": "(id: ArchetypeId) => readonly ThemeDef[]",
-       "doc": "Builds all curated preset `ThemeDef`s bundled with an archetype through the base colour engine."
-      },
-      {
-       "name": "archetypeTone",
-       "call": "(id: ArchetypeId) => ThemeTone | null",
-       "doc": "The `ThemeTone` of an archetype (`null` for `balanced`), ready for `applyTheme` or `applyKeptScheme`."
-      },
-      {
-       "name": "directionById",
-       "call": "(id: ArchetypeId) => ArchetypeDef"
-      },
-      {
-       "name": "directionFrame",
-       "call": "(id: ArchetypeId) => FrameDef"
-      },
-      {
-       "name": "directionProfile",
-       "call": "(id: ArchetypeId) => ProfileId"
-      },
-      {
-       "name": "directionSounds",
-       "call": "(id: ArchetypeId) => InteractionSoundMap | null"
-      },
-      {
-       "name": "directionTheme",
-       "call": "(pick: ArchetypeThemePick) => ThemeDef"
-      },
-      {
-       "name": "directionThemes",
-       "call": "(id: ArchetypeId) => readonly ThemeDef[]"
-      },
-      {
-       "name": "directionTone",
-       "call": "(id: ArchetypeId) => ThemeTone | null"
-      },
-      {
-       "name": "isArchetypeId",
-       "call": "(value: unknown) => value is ArchetypeId",
-       "doc": "True when `value` is one of Sigrid's archetype ids."
-      },
-      {
-       "name": "isDirectionId",
-       "call": "(value: unknown) => value is ArchetypeId"
-      }
-     ],
-     "types": [
-      {
-       "name": "ApplyArchetypeOptions",
-       "doc": "What `applyArchetype` may be told beside the archetype: an archetype is a preset with app-level overrides for brand `color`, `spot`, `profile`, `density` and optional `scheme` to apply theme tokens in the same call.",
-       "fields": [
-        {
-         "name": "scheme",
-         "type": "ThemeScheme",
-         "doc": "When given, also calls `applyTheme` with `archetypeTheme` and the archetype's tone."
-        },
-        {
-         "name": "profile",
-         "type": "\"calm\" | \"balanced\" | \"vivid\"",
-         "doc": "Another profile of the dials than the archetype's own (`archetypeProfile`): here it changes the tone of the colours."
-        },
-        {
-         "name": "density",
-         "type": "DensityDef | \"compact\" | \"normal\" | \"large\"",
-         "doc": "Optional app-level density exception (`compact`, `normal`, `large` or custom `DensityDef`). Absent: the archetype's density."
-        },
-        {
-         "name": "id",
-         "type": "string"
-        },
-        {
-         "name": "label",
-         "type": "string"
-        },
-        {
-         "name": "color",
-         "type": "string",
-         "doc": "Brand seed colour (`#rrggbb`). Absent, or not a colour: the archetype's recommended one."
-        },
-        {
-         "name": "spot",
-         "type": "string | null",
-         "doc": "A custom spot colour (`#rrggbb`), `null` for none, or omitted to follow the archetype."
-        }
-       ]
-      },
-      {
-       "name": "ApplyDirectionOptions",
-       "fields": [
-        {
-         "name": "scheme",
-         "type": "ThemeScheme",
-         "doc": "When given, also calls `applyTheme` with `archetypeTheme` and the archetype's tone."
-        },
-        {
-         "name": "profile",
-         "type": "\"calm\" | \"balanced\" | \"vivid\"",
-         "doc": "Another profile of the dials than the archetype's own (`archetypeProfile`): here it changes the tone of the colours."
-        },
-        {
-         "name": "density",
-         "type": "DensityDef | \"compact\" | \"normal\" | \"large\"",
-         "doc": "Optional app-level density exception (`compact`, `normal`, `large` or custom `DensityDef`). Absent: the archetype's density."
-        },
-        {
-         "name": "id",
-         "type": "string"
-        },
-        {
-         "name": "label",
-         "type": "string"
-        },
-        {
-         "name": "color",
-         "type": "string",
-         "doc": "Brand seed colour (`#rrggbb`). Absent, or not a colour: the archetype's recommended one."
-        },
-        {
-         "name": "spot",
-         "type": "string | null",
-         "doc": "A custom spot colour (`#rrggbb`), `null` for none, or omitted to follow the archetype."
-        }
-       ]
-      },
-      {
-       "name": "ArchetypeDef",
-       "doc": "One archetype: a declarative bundle of base-engine look dials, navigation frame, and curated theme presets.",
-       "fields": [
-        {
-         "name": "id",
-         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"clean\"",
-         "required": true
-        },
-        {
-         "name": "label",
-         "type": "string",
-         "required": true
-        },
-        {
-         "name": "description",
-         "type": "string",
-         "required": true,
-         "doc": "What it is for, in a line: shown beside the choice."
-        },
-        {
-         "name": "color",
-         "type": "string",
-         "required": true,
-         "doc": "Recommended seed colour (`#rrggbb`) used when an app does not supply its own brand colour."
-        },
-        {
-         "name": "look",
-         "type": "ArchetypeLook",
-         "required": true,
-         "doc": "Base-engine look-and-feel dials forwarded verbatim to `colorTheme`."
-        },
-        {
-         "name": "themes",
-         "type": "readonly ArchetypeThemePreset[]",
-         "required": true,
-         "doc": "Curated theme presets suited to this archetype, each compiled by `archetypeTheme` / `colorTheme`."
-        },
-        {
-         "name": "tone",
-         "type": "\"calm\" | \"balanced\" | \"vivid\"",
-         "required": true,
-         "doc": "The tone of the colours (`calm`, `balanced`, `vivid`)."
-        },
-        {
-         "name": "density",
-         "type": "DensityDef",
-         "required": true,
-         "doc": "The measures of controls and rows (`applyDensity`)."
-        },
-        {
-         "name": "font",
-         "type": "FontId",
-         "required": true,
-         "doc": "The interface font, and the titles', figures' and code's where they have another."
-        },
-        {
-         "name": "heading",
-         "type": "{ readonly font: FontId; readonly weight: HeadingWeight; } | null",
-         "required": true
-        },
-        {
-         "name": "numeric",
-         "type": "{ readonly font: FontId; } | null",
-         "required": true
-        },
-        {
-         "name": "monoFont",
-         "type": "FontId | null",
-         "required": true
-        },
-        {
-         "name": "iconPack",
-         "type": "AmbientIconPackId",
-         "required": true,
-         "doc": "The icon pack for `<IconProvider pack={…}>`, by its id (core imports no optional pack)."
-        },
-        {
-         "name": "soundPack",
-         "type": "\"neotokyo\" | \"desk\" | \"corporate\" | \"warm\" | \"focus\" | \"editorial\" | \"kinetic\" | null",
-         "required": true,
-         "doc": "The sound pack for `<InteractionSound pack={…}>` and `<SoundSettings pack={…}>`; `null`, the toolkit's own sounds."
-        },
-        {
-         "name": "motion",
-         "type": "MotionFeel",
-         "required": true,
-         "doc": "The curve and the pace of motion (`applyMotionFeel`, or `MotionProvider`'s `ease` and `pace`)."
-        },
-        {
-         "name": "frame",
-         "type": "FrameDef",
-         "required": true,
-         "doc": "Preferred navigation frame (`FrameDef`) for `<ArchetypeShell>` / `<AmbientShell>`."
-        }
-       ]
-      },
-      {
-       "name": "ArchetypeLook",
-       "doc": "Pure base-engine look-and-feel recipe passed straight to `colorTheme`. Every field is a public dial of Sigrid's base theme engine (`ColorThemePick`). `ownAccent` optionally tunes light/dark accent & fill when using the archetype's default seed colour while letting any custom app seed be computed freely by the engine.",
-       "fields": [
-        {
-         "name": "ownAccent",
-         "type": "{ readonly light?: Pick<Surfaces, \"accent\" | \"fill\"> | undefined; readonly dark?: Pick<Surfaces, \"accent\" | \"fill\"> | undefined; }"
-        },
-        {
-         "name": "spot",
-         "type": "string | null",
-         "doc": "The spot colour: a custom `#rrggbb` chosen by the app or person, `null` for no separate spot, or omitted to derive it automatically from the active `harmony`."
-        },
-        {
-         "name": "harmony",
-         "type": "ColorHarmony",
-         "doc": "Colour-wheel harmony mode (`monochromatic`, `complementary`, `analogous`, `tetradic`). Controls how CSS tokens (`--color-spot*`, `--color-harmony-1..4`) are derived from `color` while keeping primary controls and selection on the brand hue. Absent: `monochromatic`."
-        },
-        {
-         "name": "sidebar",
-         "type": "SidebarKind",
-         "doc": "Sidebar surface style: `'tenue'` (subtle ground step, default), `'piena'` (dark brand-tinted bar in both schemes) or `'scura'` (sober near-black column in both schemes)."
-        },
-        {
-         "name": "material",
-         "type": "\"solid\" | \"glass\" | \"clear\"",
-         "doc": "Surface material: `'glass'` (default, lets the host backdrop show through translucent `--glass-*` tokens), `'solid'` (fully opaque surfaces) or `'clear'` (transparent document ground)."
-        },
-        {
-         "name": "shape",
-         "type": "ThemeShape",
-         "doc": "Optional corner shape preset (`square`, `sharp`, `soft`, `round`)."
-        },
-        {
-         "name": "radii",
-         "type": "ThemeRadii",
-         "doc": "Optional explicit corner radii in px (`ThemeRadii`)."
-        },
-        {
-         "name": "controls",
-         "type": "\"divider\" | \"strong\"",
-         "doc": "Optional resting control border strength (`divider` or `strong`)."
-        },
-        {
-         "name": "selection",
-         "type": "\"accent\" | \"neutral\"",
-         "doc": "Optional selected-row hue treatment (`accent` or `neutral`)."
-        },
-        {
-         "name": "keys",
-         "type": "\"plain\" | \"boxed\"",
-         "doc": "Optional key-hint presentation (`plain` or `boxed`)."
-        },
-        {
-         "name": "tabs",
-         "type": "\"plain\" | \"bold\"",
-         "doc": "Optional tab/segment emphasis (`plain` or `bold`)."
-        },
-        {
-         "name": "statusStrip",
-         "type": "\"tall\" | \"slim\"",
-         "doc": "Optional status strip height (`slim` or `tall`)."
-        },
-        {
-         "name": "elevation",
-         "type": "ThemeElevation",
-         "doc": "Optional surface elevation & control bevel recipe (`layered`, `hairline`, `soft`, `anodized`, `flat`)."
-        },
-        {
-         "name": "room",
-         "type": "ThemeRoom",
-         "doc": "Optional inner room of pages, cards and panels (`tight`, `snug`, `compact`, `regular`, `airy`)."
-        },
-        {
-         "name": "typeScale",
-         "type": "ThemeTypeScale",
-         "doc": "Optional typographic hierarchy preset (`default`, `dense`, `editorial`, `telemetry`, `expressive`)."
-        },
-        {
-         "name": "chrome",
-         "type": "ThemeChrome",
-         "doc": "Optional interactive control & selection chrome family (`standard`, `quiet`, `instrument`, `tactile`)."
-        },
-        {
-         "name": "charts",
-         "type": "ThemeCharts",
-         "doc": "Optional default chart chrome (`grid` or `minimal`)."
-        },
-        {
-         "name": "accentAt",
-         "type": "\"given\" | \"scheme\"",
-         "doc": "How the colour becomes the accent. `given` (the default): as it is, in light, and lifted in dark; the engine then only moves it as far as its contrast needs. `scheme`: only its hue and its saturation count, and the accent of each scheme is that hue where it reads best there (a lightness of 0.47 in light, 0.82 in dark, the saturation held in what a screen shows): the same accent comes from a pale or a deep shade of one colour, the way a suite of apps gives each app one colour and has them all read alike."
-        },
-        {
-         "name": "ground",
-         "type": "string | null",
-         "doc": "The colour of the grounds (`#rrggbb`), or `'neutral'` / `null` / omitted for pure neutral grays (ADHD-first calm default). Pass a `#rrggbb` to apply a restrained ground tint."
-        },
-        {
-         "name": "surfaces",
-         "type": "{ readonly light?: Partial<Surfaces> | undefined; readonly dark?: Partial<Surfaces> | undefined; }",
-         "doc": "Optional per-scheme surface ladder overrides merged over the computed grounds; the engine still enforces contrast."
-        }
-       ]
-      },
-      {
-       "name": "ArchetypeThemePick",
-       "doc": "What an archetype's theme is made from: the archetype, and the app's own colour.",
-       "fields": [
-        {
-         "name": "archetype",
-         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"clean\""
-        },
-        {
-         "name": "direction",
-         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"clean\""
-        },
-        {
-         "name": "id",
-         "type": "string"
-        },
-        {
-         "name": "label",
-         "type": "string"
-        },
-        {
-         "name": "color",
-         "type": "string",
-         "doc": "Brand seed colour (`#rrggbb`). Absent, or not a colour: the archetype's recommended one."
-        },
-        {
-         "name": "spot",
-         "type": "string | null",
-         "doc": "A custom spot colour (`#rrggbb`), `null` for none, or omitted to follow the archetype."
-        }
-       ]
-      },
-      {
-       "name": "ArchetypeThemePreset",
-       "doc": "A curated preset colour seed bundled with an archetype and built by the base colour engine (`archetypeThemes`).",
-       "fields": [
-        {
-         "name": "id",
-         "type": "string",
-         "required": true
-        },
-        {
-         "name": "label",
-         "type": "string",
-         "required": true
-        },
-        {
-         "name": "color",
-         "type": "string",
-         "required": true
-        }
-       ]
-      },
-      {
-       "name": "DirectionDef",
-       "fields": [
-        {
-         "name": "id",
-         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"clean\"",
-         "required": true
-        },
-        {
-         "name": "label",
-         "type": "string",
-         "required": true
-        },
-        {
-         "name": "description",
-         "type": "string",
-         "required": true,
-         "doc": "What it is for, in a line: shown beside the choice."
-        },
-        {
-         "name": "color",
-         "type": "string",
-         "required": true,
-         "doc": "Recommended seed colour (`#rrggbb`) used when an app does not supply its own brand colour."
-        },
-        {
-         "name": "look",
-         "type": "ArchetypeLook",
-         "required": true,
-         "doc": "Base-engine look-and-feel dials forwarded verbatim to `colorTheme`."
-        },
-        {
-         "name": "themes",
-         "type": "readonly ArchetypeThemePreset[]",
-         "required": true,
-         "doc": "Curated theme presets suited to this archetype, each compiled by `archetypeTheme` / `colorTheme`."
-        },
-        {
-         "name": "tone",
-         "type": "\"calm\" | \"balanced\" | \"vivid\"",
-         "required": true,
-         "doc": "The tone of the colours (`calm`, `balanced`, `vivid`)."
-        },
-        {
-         "name": "density",
-         "type": "DensityDef",
-         "required": true,
-         "doc": "The measures of controls and rows (`applyDensity`)."
-        },
-        {
-         "name": "font",
-         "type": "FontId",
-         "required": true,
-         "doc": "The interface font, and the titles', figures' and code's where they have another."
-        },
-        {
-         "name": "heading",
-         "type": "{ readonly font: FontId; readonly weight: HeadingWeight; } | null",
-         "required": true
-        },
-        {
-         "name": "numeric",
-         "type": "{ readonly font: FontId; } | null",
-         "required": true
-        },
-        {
-         "name": "monoFont",
-         "type": "FontId | null",
-         "required": true
-        },
-        {
-         "name": "iconPack",
-         "type": "AmbientIconPackId",
-         "required": true,
-         "doc": "The icon pack for `<IconProvider pack={…}>`, by its id (core imports no optional pack)."
-        },
-        {
-         "name": "soundPack",
-         "type": "\"neotokyo\" | \"desk\" | \"corporate\" | \"warm\" | \"focus\" | \"editorial\" | \"kinetic\" | null",
-         "required": true,
-         "doc": "The sound pack for `<InteractionSound pack={…}>` and `<SoundSettings pack={…}>`; `null`, the toolkit's own sounds."
-        },
-        {
-         "name": "motion",
-         "type": "MotionFeel",
-         "required": true,
-         "doc": "The curve and the pace of motion (`applyMotionFeel`, or `MotionProvider`'s `ease` and `pace`)."
-        },
-        {
-         "name": "frame",
-         "type": "FrameDef",
-         "required": true,
-         "doc": "Preferred navigation frame (`FrameDef`) for `<ArchetypeShell>` / `<AmbientShell>`."
-        }
-       ]
-      },
-      {
-       "name": "DirectionThemePick",
-       "fields": [
-        {
-         "name": "archetype",
-         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"clean\""
-        },
-        {
-         "name": "direction",
-         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"clean\""
-        },
-        {
-         "name": "id",
-         "type": "string"
-        },
-        {
-         "name": "label",
-         "type": "string"
-        },
-        {
-         "name": "color",
-         "type": "string",
-         "doc": "Brand seed colour (`#rrggbb`). Absent, or not a colour: the archetype's recommended one."
-        },
-        {
-         "name": "spot",
-         "type": "string | null",
-         "doc": "A custom spot colour (`#rrggbb`), `null` for none, or omitted to follow the archetype."
-        }
-       ]
-      }
-     ],
-     "also": [
-      "ARCHETYPE_ATTRIBUTE",
-      "ARCHETYPE_IDS",
-      "ArchetypeIconPackId",
-      "ArchetypeId",
-      "ARCHETYPES",
-      "DIRECTION_ATTRIBUTE",
-      "DIRECTION_IDS",
-      "DirectionId",
-      "DIRECTIONS"
-     ]
-    },
-    {
-     "file": "src/color-theme.ts",
-     "about": "A theme from one colour, an optional wheel harmony (`monochromatic`, `complementary`, `analogous`, `tetradic`) and\nan optional user-chosen spot colour: the theme colour sets the buttons, links and focus ring; the active harmony\nderives the remaining semantic CSS tokens (selection, spot, marks and `--color-harmony-1..4`) on the OKLCH wheel,\nand all chromatic roles — including the spot — scale together across the three vividness presets (`calm`, `balanced`,\n`vivid`) while holding WCAG/APCA contrast.",
-     "functions": [
-      {
-       "name": "colorTheme",
-       "call": "(pick: ColorThemePick) => ThemeDef"
+       "name": "colorPalette",
+       "call": "(pick: ColorPalettePick) => ThemeDef",
+       "doc": "Builds a contrast-verified OKLCH `ThemeDef` from one brand seed colour on neutral gray surfaces (or an optional tinted ground / surface ladder), with optional wheel harmony, spot, sidebar style and look dials."
       },
       {
        "name": "spotOf",
-       "call": "(pick: Pick<ColorThemePick, \"color\" | \"harmony\" | \"spot\">) => string | undefined",
+       "call": "(pick: Pick<ColorPalettePick, \"color\" | \"harmony\" | \"spot\">) => string | undefined",
        "doc": "The spot colour a pick resolves to, as `#rrggbb`, or `undefined` when none (monochromatic or `spot: null`)."
       }
      ],
      "types": [
       {
-       "name": "ColorThemePick",
-       "doc": "What a colour theme is made from.",
+       "name": "ColorPalettePick",
+       "doc": "What an OKLCH colour palette (and optional surface/look dials) is built from.",
        "fields": [
         {
          "name": "id",
@@ -1793,7 +823,7 @@
          "name": "color",
          "type": "string",
          "required": true,
-         "doc": "The theme colour, `#rrggbb`."
+         "doc": "The brand seed colour, `#rrggbb`."
         },
         {
          "name": "harmony",
@@ -2050,18 +1080,115 @@
      ]
     },
     {
+     "file": "src/frame.ts",
+     "about": "Structural application frames (`FrameDef`) and official icon pack identifiers shared by Sigrid's themes and `ThemeShell`.\nA theme carries a preferred `FrameDef`; any app may override individual fields or pass a `FrameDef` directly.",
+     "functions": [
+      {
+       "name": "isFrameId",
+       "call": "(value: unknown) => value is FrameId",
+       "doc": "True when `value` is one of Sigrid's named frame ids."
+      }
+     ],
+     "types": [
+      {
+       "name": "FrameDef",
+       "doc": "Structural application frame carried by a Sigrid theme and consumed by `ThemeShell`.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "\"hud\" | \"workstation\" | \"workspace\" | \"feed\" | \"focus\" | \"reading\" | \"scoreboard\"",
+         "required": true
+        },
+        {
+         "name": "shell",
+         "type": "FrameShell",
+         "required": true
+        },
+        {
+         "name": "top",
+         "type": "FrameTop",
+         "required": true
+        },
+        {
+         "name": "nav",
+         "type": "FrameNav",
+         "required": true
+        },
+        {
+         "name": "statusBar",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "ground",
+         "type": "FrameGround",
+         "required": true
+        },
+        {
+         "name": "measure",
+         "type": "FrameMeasure",
+         "required": true
+        },
+        {
+         "name": "bar",
+         "type": "FrameBar",
+         "doc": "Absent: `'low'` where `top` is `'menu'`, else `'regular'`."
+        },
+        {
+         "name": "window",
+         "type": "FrameWindow",
+         "doc": "Absent: the host's own corners."
+        },
+        {
+         "name": "foot",
+         "type": "FrameFoot",
+         "doc": "Absent: `'both'` (whatever the app gives the foot is drawn)."
+        },
+        {
+         "name": "secondaryDock",
+         "type": "\"sidebar\" | \"drawer\"",
+         "doc": "Where secondary navigation (`sidebarHeader`/`sidebarExtra`) lives on wide frames when primary `nav` is `'tabs'`: `'drawer'` (default) or docked collapsible `'sidebar'`."
+        },
+        {
+         "name": "tabSeparator",
+         "type": "boolean",
+         "doc": "Whether wide `ToolbarTabs` show a vertical separator after the brand. Default `true`."
+        },
+        {
+         "name": "tabIcons",
+         "type": "boolean",
+         "doc": "Whether wide `ToolbarTabs` show icons beside place labels (narrow `BottomTabs` always show icons). Default `true`."
+        },
+        {
+         "name": "searchBar",
+         "type": "\"icon\" | \"inset\"",
+         "doc": "How `ThemeShell`'s `search` sits in wide title bars: `'inset'` (centered expanding inset search bar) or `'icon'` (default compact button)."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "FRAME_IDS",
+      "FrameBar",
+      "FrameFoot",
+      "FrameGround",
+      "FrameId",
+      "FrameMeasure",
+      "FrameNav",
+      "FrameShell",
+      "FrameTop",
+      "FrameWindow",
+      "IconPackId"
+     ]
+    },
+    {
      "file": "src/harmony.ts",
-     "about": "A theme from two colours, and the accents that go with a base colour (owner, 2026-11-22: «due colori: la base, che\ndi suo è il bianco ma si può cambiare, portata sulle tonalità chiarissime, e un accento scelto con i principi della\ncolorimetria, suggerito in automatico»).\n- The base is the page. Whatever colour is chosen, only its hue stays: it is brought to a very light tone (an OKLCH\n  lightness of 0.985 and a chroma of 0.018 at most), so the page is a white with a breath of that colour and the text\n  keeps its contrast. No base, or a gray one, is the neutral white. In dark the same hue is a very dark tone.\n- The accent is what the eye is led by (R2). It is not picked from the whole wheel: from the base's hue the classical\n  harmonies give the hues that go with it, all on one wheel, OKLCH's, where equal turns are equal steps for the eye:\n  the split complement (150° to either side), the complement (180°), the triad (120°), the neighbours (30°) and the\n  base's own hue. Each is drawn at the lightness and saturation of a button, inside what a screen can show.\n- They are ranked. A split complement comes first: it is clearly another colour without the vibration of the exact\n  opposite. A hue that would read as the red of an error is moved out of its room and ranked lower, and one beside\n  the green of success or the amber of a warning loses a little: an accent must never be taken for a status. A hue\n  between yellow and lime loses more: yellow is itself only when it is light, and at the lightness a button needs\n  under its label it turns to olive.\nA white or gray base has no hue to start from: the proposals are then eight hues spread round the wheel, the blue\nfirst. The theme engine then moves every colour until its contrast thresholds hold, as for any theme.",
+     "about": "Accent colour suggestions paired with a page base colour on the OKLCH wheel:\n- The base is the page. Whatever colour is chosen, only its hue stays: it is brought to a very light tone (OKLCH\n  lightness 0.985 and chroma 0.018 at most), so the page stays calm and readable.\n- Accent candidates come from classical wheel relationships (split complement 150°, complement 180°, triad 120°,\n  analogous 30°, same hue 0°), ranked away from error red, status hues and olive-yellow mud.",
      "functions": [
       {
        "name": "accentSuggestions",
        "call": "(base: string | null | undefined) => AccentSuggestion[]",
        "doc": "The accents that go with a base colour, the best first. Eight at most, none two of which are the same hue to the eye. `recommended` marks the first."
-      },
-      {
-       "name": "duoTheme",
-       "call": "(pick: DuoPick) => OwnTheme",
-       "doc": "The two colours as the engine takes them (`applyTheme`'s `own`, on any theme): the page from the base, and the accent. The sidebar, the sheets, the lines and the ink follow from the page; in dark the base's hue is a very dark tone. Every contrast threshold is the engine's to hold."
       },
       {
        "name": "pageTint",
@@ -2081,7 +1208,7 @@
         },
         {
          "name": "harmony",
-         "type": "\"mono\" | \"analogous\" | \"split\" | \"complement\" | \"triad\" | \"spread\"",
+         "type": "AccentSuggestionHarmony",
          "required": true
         },
         {
@@ -2109,28 +1236,10 @@
          "doc": "The hue fell in the red of errors and was moved out of it."
         }
        ]
-      },
-      {
-       "name": "DuoPick",
-       "doc": "What a theme of two colours is made from.",
-       "fields": [
-        {
-         "name": "base",
-         "type": "string | null",
-         "doc": "The base: the colour of the page, brought to a very light tone. Absent, null or a gray: the neutral white."
-        },
-        {
-         "name": "accent",
-         "type": "string",
-         "required": true,
-         "doc": "The accent, `#rrggbb`: one of `accentSuggestions(base)`, or a colour of the user's own."
-        }
-       ]
       }
      ],
      "also": [
-      "HARMONIES",
-      "Harmony"
+      "AccentSuggestionHarmony"
      ]
     },
     {
@@ -2517,13 +1626,13 @@
         },
         {
          "name": "icons",
-         "type": "Readonly<Record<\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" …",
+         "type": "Readonly<Record<\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" …",
          "required": true,
          "doc": "Semantic drawings keyed by every `IconName`."
         },
         {
          "name": "filled",
-         "type": "Partial<Readonly<Record<\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" |…",
+         "type": "Partial<Readonly<Record<\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" |…",
          "doc": "Optional solid/filled variants of semantic icons from the same pack (e.g. active bottom-tab icons)."
         },
         {
@@ -2614,7 +1723,7 @@
         },
         {
          "name": "pack",
-         "type": "\"neotokyo\" | \"desk\" | \"corporate\" | \"warm\" | \"focus\" | \"editorial\" | \"kinetic\"",
+         "type": "\"focus\" | \"neotokyo\" | \"editorial\" | \"kinetic\" | \"desk\" | \"corporate\" | \"warm\"",
          "doc": "Ambient sound pack used for cues without an explicit override in `sounds`. Default `'corporate'`."
         }
        ]
@@ -3236,17 +2345,17 @@
         },
         {
          "name": "off",
-         "type": "readonly (\"reject\" | \"detent\" | \"cue\" | \"sidebar\" | \"drawer\" | \"dialog\" | \"progress\" | \"pop\" | \"palette\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"ava…",
+         "type": "readonly (\"sidebar\" | \"drawer\" | \"reject\" | \"detent\" | \"cue\" | \"dialog\" | \"progress\" | \"pop\" | \"palette\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"ava…",
          "required": true
         },
         {
          "name": "on",
-         "type": "readonly (\"reject\" | \"detent\" | \"cue\" | \"sidebar\" | \"drawer\" | \"dialog\" | \"progress\" | \"pop\" | \"palette\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"ava…",
+         "type": "readonly (\"sidebar\" | \"drawer\" | \"reject\" | \"detent\" | \"cue\" | \"dialog\" | \"progress\" | \"pop\" | \"palette\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"ava…",
          "required": true
         },
         {
          "name": "speed",
-         "type": "Readonly<Partial<Record<\"reject\" | \"detent\" | \"cue\" | \"sidebar\" | \"drawer\" | \"dialog\" | \"progress\" | \"pop\" | \"palette\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"t…",
+         "type": "Readonly<Partial<Record<\"sidebar\" | \"drawer\" | \"reject\" | \"detent\" | \"cue\" | \"dialog\" | \"progress\" | \"pop\" | \"palette\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"t…",
          "required": true
         },
         {
@@ -3821,46 +2930,8 @@
      ]
     },
     {
-     "file": "src/palette.ts",
-     "about": "Palettes from one base colour (owner, 2026-11-20: \"selezionando un colore di base deve in automatico creare una\npalette complementare + accento, e far scegliere solo tra 3 combinazioni\"). Material Color Utilities finds the hues\nthat go with the colour (its complement by temperature, its tertiary); the theme engine then builds the theme from\nthem, so every contrast threshold holds as for the catalogue's themes. Two mood colours set the theme, the accent\nmakes it the user's.",
-     "functions": [
-      {
-       "name": "palettePick",
-       "call": "(value: unknown) => PalettePick | null",
-       "doc": "A palette read from anywhere (a saved value): only a real colour and a real combination pass."
-      },
-      {
-       "name": "paletteTheme",
-       "call": "(pick: PalettePick) => ThemeDef",
-       "doc": "The theme the engine builds a palette's tokens from. In light it stands on the bright ladder (`ThemeDef.light`), as the baseline and the colour themes do, so every theme the toolkit builds shares its page, sidebar and sheets."
-      }
-     ],
-     "types": [
-      {
-       "name": "PalettePick",
-       "doc": "The user's palette: one base colour (`#rrggbb`) and how the rest follows from it.",
-       "fields": [
-        {
-         "name": "seed",
-         "type": "string",
-         "required": true
-        },
-        {
-         "name": "combo",
-         "type": "\"soft\" | \"bold\" | \"clean\"",
-         "required": true
-        }
-       ]
-      }
-     ],
-     "also": [
-      "PALETTE_COMBOS",
-      "PaletteCombo"
-     ]
-    },
-    {
      "file": "src/profiles.ts",
-     "about": "Profiles: named presets of the dials an archetype leaves to the app and the person (the tone of the colours, how much\nmoves, how loud the sounds are). «Calm» is one of them: a position of those dials, not a look. An archetype names the\nprofile it starts from; an app or a person may choose another without changing direction.",
+     "about": "Profiles: named sensory presets for the dials a theme leaves to the app and the person (the tone of the colours,\nhow much moves, how loud the sounds are). «Calm» is one of them: a position of those dials, not a separate theme.\nA theme names the profile it starts from; an app or a person may choose another without changing theme.",
      "functions": [
       {
        "name": "isProfileId",
@@ -4484,7 +3555,7 @@
         },
         {
          "name": "sidebar",
-         "type": "\"dark\" | \"light\" | \"theme\"",
+         "type": "\"theme\" | \"light\" | \"dark\"",
          "doc": "The sidebar. Default: the theme's."
         }
        ]
@@ -4535,7 +3606,7 @@
        "fields": [
         {
          "name": "intensity",
-         "type": "\"soft\" | \"vivid\" | \"bright\" | \"theme\" | \"faded\"",
+         "type": "\"soft\" | \"vivid\" | \"theme\" | \"bright\" | \"faded\"",
          "doc": "Absent: `DEFAULT_TONE_INTENSITY`. `theme` is a choice of its own: as the theme was designed."
         },
         {
@@ -4563,6 +3634,500 @@
       "TONE_LIGHTS",
       "TONE_PRESETS",
       "TonePreset"
+     ]
+    },
+    {
+     "file": "src/theme-presets.ts",
+     "about": "Generic complete themes built exclusively from Sigrid's base engine.\nEvery theme bundles base-engine dials with zero custom CSS and zero component branches:\n  1. Look & physics: base-engine dials (`colorPalette` options: surfaces, elevation, room, typeScale, chrome, charts, corners, controls, keys, tabs, statusStrip).\n  2. Palette & harmony: default brand seed (`color`), wheel harmony, spot, sidebar style and curated palette seeds (`palettes`).\n  3. Typography, density, icons, sounds & motion.\n  4. Preferred navigation frame (`FrameDef` consumed by `ThemeShell`).\nAny app can pick a built-in theme, override its palette with `extendTheme`, or author a brand-new generic theme with `defineTheme`.",
+     "functions": [
+      {
+       "name": "applyThemePreset",
+       "call": "(el: HTMLElement, theme: ThemePreset | ThemePresetId | null, options?: ApplyThemePresetOptions) => void",
+       "doc": "Applies a complete generic Sigrid theme (`ThemePreset` or built-in `ThemePresetId`) onto an element using Sigrid's base engine APIs: `applyFont`, `applyHeadingFont`, `applyNumericFont`, `applyDensity`, `applyMotionFeel`, base look-dial attributes and (when `options.scheme` is given) `applyTheme`. Passing `null` clears typography, density, motion feel and look-dial overrides back to Sigrid's neutral base defaults."
+      },
+      {
+       "name": "defineTheme",
+       "call": "(preset: ThemePreset) => ThemePreset",
+       "doc": "Identity helper for authoring a custom generic Sigrid theme with full type inference."
+      },
+      {
+       "name": "extendTheme",
+       "call": "(base: ThemePreset | ThemePresetId, overrides: ThemePresetOverride) => ThemePreset",
+       "doc": "Derives a customized `ThemePreset` from a built-in id or existing `ThemePreset` (for example swapping only the brand colour or frame)."
+      },
+      {
+       "name": "isThemePreset",
+       "call": "(value: unknown) => value is ThemePreset",
+       "doc": "True when `value` is a full `ThemePreset` object (as opposed to a low-level `ThemeDef`)."
+      },
+      {
+       "name": "isThemePresetId",
+       "call": "(value: unknown) => value is ThemePresetId",
+       "doc": "True when `value` is one of Sigrid's built-in theme preset ids."
+      },
+      {
+       "name": "themeFrame",
+       "call": "(theme: ThemePreset | ThemePresetId) => FrameDef",
+       "doc": "The preferred structural `FrameDef` of a theme preset, ready for `ThemeShell`."
+      },
+      {
+       "name": "themePalettes",
+       "call": "(theme: ThemePreset | ThemePresetId) => readonly ThemeDef[]",
+       "doc": "Compiles all curated palette presets bundled with a theme through the base OKLCH colour engine."
+      },
+      {
+       "name": "themePresetById",
+       "call": "(id: ThemePresetId) => ThemePreset",
+       "doc": "Looks up a built-in theme preset by id; an unknown id falls back to the first one."
+      },
+      {
+       "name": "themePresetTone",
+       "call": "(theme: ThemePreset | ThemePresetId) => ThemeTone | null",
+       "doc": "The `ThemeTone` of a theme preset (`null` for `balanced`), ready for `applyTheme` or `applyKeptScheme`."
+      },
+      {
+       "name": "themeProfile",
+       "call": "(theme: ThemePreset | ThemePresetId) => ProfileId",
+       "doc": "The starting sensory profile (`calm`, `balanced`, `vivid`) of a theme preset."
+      },
+      {
+       "name": "themeSounds",
+       "call": "(theme: ThemePreset | ThemePresetId) => InteractionSoundMap | null",
+       "doc": "The seven-cue procedural sound map of a theme preset, ready for `InteractionSound`."
+      },
+      {
+       "name": "themeSpec",
+       "call": "(input: ThemeSpecPick | ThemePreset | ThemePresetId) => ThemeDef",
+       "doc": "Compiles a `ThemePreset` (or `{ theme, color?, spot?, harmony?, sidebar?, ground? }`) into a contrast-safe `ThemeDef` purely through Sigrid's base `colorPalette` OKLCH engine."
+      }
+     ],
+     "types": [
+      {
+       "name": "ApplyThemePresetOptions",
+       "doc": "Options for `applyThemePreset`: override palette (`color`, `spot`, `harmony`, `sidebar`, `ground`), sensory `profile`, `density`, and pass `scheme` to write all colour & shape tokens in the same call.",
+       "fields": [
+        {
+         "name": "scheme",
+         "type": "ThemeScheme",
+         "doc": "When given, also calls `applyTheme` with `themeSpec` and the active profile/tone."
+        },
+        {
+         "name": "profile",
+         "type": "\"calm\" | \"balanced\" | \"vivid\"",
+         "doc": "Another sensory profile than the theme's own (`themeProfile`): adjusts colour vividness tone."
+        },
+        {
+         "name": "tone",
+         "type": "ThemeTone | null",
+         "doc": "Explicit tone override; takes precedence over `profile` and the theme's default tone when passed."
+        },
+        {
+         "name": "density",
+         "type": "\"compact\" | DensityDef | \"normal\" | \"large\"",
+         "doc": "Optional app-level density override (`compact`, `normal`, `large` or custom `DensityDef`). Absent: the theme's density."
+        },
+        {
+         "name": "sidebar",
+         "type": "SidebarKind",
+         "doc": "Optional sidebar surface override (`tenue`, `piena`, `scura`)."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "Brand seed colour (`#rrggbb`). Absent, or not a colour: the theme's default seed."
+        },
+        {
+         "name": "harmony",
+         "type": "ColorHarmony",
+         "doc": "Optional colour-wheel harmony override (`monochromatic`, `complementary`, `analogous`, `tetradic`)."
+        },
+        {
+         "name": "spot",
+         "type": "string | null",
+         "doc": "A custom spot colour (`#rrggbb`), `null` for none, or omitted to follow the theme."
+        },
+        {
+         "name": "id",
+         "type": "string"
+        },
+        {
+         "name": "label",
+         "type": "string"
+        },
+        {
+         "name": "ground",
+         "type": "string | null",
+         "doc": "Optional ground surface tint override (`'neutral'` / `null` or `#rrggbb`)."
+        }
+       ]
+      },
+      {
+       "name": "ThemeLook",
+       "doc": "Pure base-engine look-and-feel recipe passed straight to `colorPalette`. Every field is a public dial of Sigrid's base theme engine (`ColorPalettePick`). `ownAccent` optionally tunes light/dark accent & fill when using the theme's default seed colour while letting any custom app seed be computed freely by the engine.",
+       "fields": [
+        {
+         "name": "ownAccent",
+         "type": "{ readonly light?: Pick<Surfaces, \"accent\" | \"fill\"> | undefined; readonly dark?: Pick<Surfaces, \"accent\" | \"fill\"> | undefined; }"
+        },
+        {
+         "name": "sidebar",
+         "type": "SidebarKind",
+         "doc": "Sidebar surface style: `'tenue'` (subtle ground step, default), `'piena'` (dark brand-tinted bar in both schemes) or `'scura'` (sober near-black column in both schemes)."
+        },
+        {
+         "name": "tabs",
+         "type": "\"plain\" | \"bold\"",
+         "doc": "Optional tab/segment emphasis (`plain` or `bold`)."
+        },
+        {
+         "name": "keys",
+         "type": "\"plain\" | \"boxed\"",
+         "doc": "Optional key-hint presentation (`plain` or `boxed`)."
+        },
+        {
+         "name": "harmony",
+         "type": "ColorHarmony",
+         "doc": "Colour-wheel harmony mode (`monochromatic`, `complementary`, `analogous`, `tetradic`). Controls how CSS tokens (`--color-spot*`, `--color-harmony-1..4`) are derived from `color` while keeping primary controls and selection on the brand hue. Absent: `monochromatic`."
+        },
+        {
+         "name": "spot",
+         "type": "string | null",
+         "doc": "The spot colour: a custom `#rrggbb` chosen by the app or person, `null` for no separate spot, or omitted to derive it automatically from the active `harmony`."
+        },
+        {
+         "name": "material",
+         "type": "\"solid\" | \"glass\" | \"clear\"",
+         "doc": "Surface material: `'glass'` (default, lets the host backdrop show through translucent `--glass-*` tokens), `'solid'` (fully opaque surfaces) or `'clear'` (transparent document ground)."
+        },
+        {
+         "name": "shape",
+         "type": "ThemeShape",
+         "doc": "Optional corner shape preset (`square`, `sharp`, `soft`, `round`)."
+        },
+        {
+         "name": "radii",
+         "type": "ThemeRadii",
+         "doc": "Optional explicit corner radii in px (`ThemeRadii`)."
+        },
+        {
+         "name": "controls",
+         "type": "\"divider\" | \"strong\"",
+         "doc": "Optional resting control border strength (`divider` or `strong`)."
+        },
+        {
+         "name": "selection",
+         "type": "\"accent\" | \"neutral\"",
+         "doc": "Optional selected-row hue treatment (`accent` or `neutral`)."
+        },
+        {
+         "name": "statusStrip",
+         "type": "\"tall\" | \"slim\"",
+         "doc": "Optional status strip height (`slim` or `tall`)."
+        },
+        {
+         "name": "elevation",
+         "type": "ThemeElevation",
+         "doc": "Optional surface elevation & control bevel recipe (`layered`, `hairline`, `soft`, `anodized`, `flat`)."
+        },
+        {
+         "name": "room",
+         "type": "ThemeRoom",
+         "doc": "Optional inner room of pages, cards and panels (`tight`, `snug`, `compact`, `regular`, `airy`)."
+        },
+        {
+         "name": "typeScale",
+         "type": "ThemeTypeScale",
+         "doc": "Optional typographic hierarchy preset (`default`, `dense`, `editorial`, `telemetry`, `expressive`)."
+        },
+        {
+         "name": "chrome",
+         "type": "ThemeChrome",
+         "doc": "Optional interactive control & selection chrome family (`standard`, `quiet`, `instrument`, `tactile`)."
+        },
+        {
+         "name": "charts",
+         "type": "ThemeCharts",
+         "doc": "Optional default chart chrome (`grid` or `minimal`)."
+        },
+        {
+         "name": "ground",
+         "type": "string | null",
+         "doc": "The colour of the grounds (`#rrggbb`), or `'neutral'` / `null` / omitted for pure neutral grays (ADHD-first calm default). Pass a `#rrggbb` to apply a restrained ground tint."
+        },
+        {
+         "name": "accentAt",
+         "type": "\"given\" | \"scheme\"",
+         "doc": "How the colour becomes the accent. `given` (the default): as it is, in light, and lifted in dark; the engine then only moves it as far as its contrast needs. `scheme`: only its hue and its saturation count, and the accent of each scheme is that hue where it reads best there (a lightness of 0.47 in light, 0.82 in dark, the saturation held in what a screen shows): the same accent comes from a pale or a deep shade of one colour, the way a suite of apps gives each app one colour and has them all read alike."
+        },
+        {
+         "name": "surfaces",
+         "type": "{ readonly light?: Partial<Surfaces> | undefined; readonly dark?: Partial<Surfaces> | undefined; }",
+         "doc": "Optional per-scheme surface ladder overrides merged over the computed grounds; the engine still enforces contrast."
+        }
+       ]
+      },
+      {
+       "name": "ThemePalettePreset",
+       "doc": "A curated seed colour bundled with a theme and compiled by the OKLCH colour engine (`themePalettes`).",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "ThemePreset",
+       "doc": "One complete generic Sigrid theme: base-engine look dials, typography, density, icons, sounds, motion, preferred frame and palette seeds.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "description",
+         "type": "string",
+         "required": true,
+         "doc": "What it is for, in a line: shown beside the choice."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "required": true,
+         "doc": "Default brand seed colour (`#rrggbb`) used when an app does not supply its own brand colour."
+        },
+        {
+         "name": "look",
+         "type": "ThemeLook",
+         "required": true,
+         "doc": "Base-engine look-and-feel dials forwarded verbatim to `colorPalette`."
+        },
+        {
+         "name": "palettes",
+         "type": "readonly ThemePalettePreset[]",
+         "required": true,
+         "doc": "Curated palette seeds suited to this theme, each compiled by `themeSpec` / `colorPalette`."
+        },
+        {
+         "name": "tone",
+         "type": "\"calm\" | \"balanced\" | \"vivid\"",
+         "required": true,
+         "doc": "Default colour vividness tone (`calm`, `balanced`, `vivid`) and starting sensory profile."
+        },
+        {
+         "name": "density",
+         "type": "DensityDef",
+         "required": true,
+         "doc": "The measures of controls and rows (`applyDensity`)."
+        },
+        {
+         "name": "font",
+         "type": "FontId",
+         "required": true,
+         "doc": "The interface font, and the titles', figures' and code's where they have another."
+        },
+        {
+         "name": "heading",
+         "type": "{ readonly font: FontId; readonly weight: HeadingWeight; } | null",
+         "required": true
+        },
+        {
+         "name": "numeric",
+         "type": "{ readonly font: FontId; } | null",
+         "required": true
+        },
+        {
+         "name": "monoFont",
+         "type": "FontId | null",
+         "required": true
+        },
+        {
+         "name": "iconPack",
+         "type": "IconPackId",
+         "required": true,
+         "doc": "The icon pack for `<IconProvider pack={…}>`, by its id (core imports no optional pack)."
+        },
+        {
+         "name": "soundPack",
+         "type": "\"focus\" | \"neotokyo\" | \"editorial\" | \"kinetic\" | \"desk\" | \"corporate\" | \"warm\" | null",
+         "required": true,
+         "doc": "The sound pack for `<InteractionSound pack={…}>` and `<SoundSettings pack={…}>`; `null`, the toolkit's own sounds."
+        },
+        {
+         "name": "motion",
+         "type": "MotionFeel",
+         "required": true,
+         "doc": "The curve and the pace of motion (`applyMotionFeel`, or `MotionProvider`'s `ease` and `pace`)."
+        },
+        {
+         "name": "frame",
+         "type": "FrameDef",
+         "required": true,
+         "doc": "Preferred structural navigation frame (`FrameDef`) for `<ThemeShell>`."
+        }
+       ]
+      },
+      {
+       "name": "ThemePresetOverride",
+       "doc": "Partial overrides accepted by `extendTheme` to customize a built-in or custom theme without cloning its boilerplate.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string"
+        },
+        {
+         "name": "label",
+         "type": "string"
+        },
+        {
+         "name": "description",
+         "type": "string"
+        },
+        {
+         "name": "color",
+         "type": "string"
+        },
+        {
+         "name": "spot",
+         "type": "string | null"
+        },
+        {
+         "name": "harmony",
+         "type": "ColorHarmony"
+        },
+        {
+         "name": "sidebar",
+         "type": "SidebarKind"
+        },
+        {
+         "name": "ground",
+         "type": "string | null"
+        },
+        {
+         "name": "look",
+         "type": "Partial<ThemeLook>"
+        },
+        {
+         "name": "palettes",
+         "type": "readonly ThemePalettePreset[]"
+        },
+        {
+         "name": "tone",
+         "type": "\"calm\" | \"balanced\" | \"vivid\""
+        },
+        {
+         "name": "profile",
+         "type": "\"calm\" | \"balanced\" | \"vivid\""
+        },
+        {
+         "name": "density",
+         "type": "\"compact\" | DensityDef | \"normal\" | \"large\""
+        },
+        {
+         "name": "font",
+         "type": "FontId"
+        },
+        {
+         "name": "heading",
+         "type": "{ readonly font: FontId; readonly weight: HeadingWeight; } | null"
+        },
+        {
+         "name": "numeric",
+         "type": "{ readonly font: FontId; } | null"
+        },
+        {
+         "name": "monoFont",
+         "type": "FontId | null"
+        },
+        {
+         "name": "iconPack",
+         "type": "IconPackId"
+        },
+        {
+         "name": "soundPack",
+         "type": "\"focus\" | \"neotokyo\" | \"editorial\" | \"kinetic\" | \"desk\" | \"corporate\" | \"warm\" | null"
+        },
+        {
+         "name": "motion",
+         "type": "MotionFeel"
+        },
+        {
+         "name": "frame",
+         "type": "Partial<FrameDef>"
+        }
+       ]
+      },
+      {
+       "name": "ThemeSpecPick",
+       "doc": "Inputs for compiling a `ThemePreset` into a contrast-verified `ThemeDef` with optional palette overrides.",
+       "fields": [
+        {
+         "name": "theme",
+         "type": "\"dreamdiver\" | \"neotokyo\" | ThemePreset | \"margin\" | \"kinetic\" | \"ashfall\"",
+         "required": true
+        },
+        {
+         "name": "id",
+         "type": "string"
+        },
+        {
+         "name": "label",
+         "type": "string"
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "Brand seed colour (`#rrggbb`). Absent, or not a colour: the theme's default seed."
+        },
+        {
+         "name": "spot",
+         "type": "string | null",
+         "doc": "A custom spot colour (`#rrggbb`), `null` for none, or omitted to follow the theme."
+        },
+        {
+         "name": "harmony",
+         "type": "ColorHarmony",
+         "doc": "Optional colour-wheel harmony override (`monochromatic`, `complementary`, `analogous`, `tetradic`)."
+        },
+        {
+         "name": "sidebar",
+         "type": "SidebarKind",
+         "doc": "Optional sidebar surface override (`tenue`, `piena`, `scura`)."
+        },
+        {
+         "name": "ground",
+         "type": "string | null",
+         "doc": "Optional ground surface tint override (`'neutral'` / `null` or `#rrggbb`)."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ASHFALL_THEME",
+      "DREAMDIVER_THEME",
+      "KINETIC_THEME",
+      "MARGIN_THEME",
+      "NEOTOKYO_THEME",
+      "THEME_PRESET_IDS",
+      "THEME_PRESETS",
+      "ThemePresetId"
      ]
     },
     {
@@ -4651,17 +4216,12 @@
         {
          "name": "own",
          "type": "OwnTheme | null",
-         "doc": "The user's own theme on top of this one (an accent, and how the rest follows); absent or null, the theme as it is."
+         "doc": "The user's own colours on top of this theme (an accent, and how the rest follows); absent or null, the theme as it is."
         },
         {
          "name": "tone",
          "type": "ThemeTone | null",
          "doc": "The tone of the colors (more or less saturated, lighter or darker); absent or null, as the theme was designed."
-        },
-        {
-         "name": "palette",
-         "type": "PalettePick | null",
-         "doc": "The user's palette from one base colour: when present it replaces the theme and its own colours."
         },
         {
          "name": "harmony",
@@ -5628,7 +5188,7 @@
        "props": [
         {
          "name": "name",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "required": true
         },
         {
@@ -5975,7 +5535,7 @@
         },
         {
          "name": "level",
-         "type": "2 | 3 | 4",
+         "type": "3 | 2 | 4",
          "doc": "The level of the title's heading (default 3)."
         },
         {
@@ -6342,7 +5902,7 @@
         },
         {
          "name": "tone",
-         "type": "\"accent\" | \"neutral\" | \"spot\" | \"success\" | \"warning\" | \"danger\"",
+         "type": "\"spot\" | \"accent\" | \"neutral\" | \"success\" | \"warning\" | \"danger\"",
          "doc": "The state it marks, where there is no `color`: `neutral` (the default), `accent`, `success`, `warning`, `danger`; `spot` is the theme's second colour, for what asks for attention now and is not a status."
         }
        ]
@@ -6618,12 +6178,12 @@
        "props": [
         {
          "name": "size",
-         "type": "\"label\" | \"page\" | \"section\" | \"small\" | \"card\"",
+         "type": "\"page\" | \"label\" | \"section\" | \"small\" | \"card\"",
          "doc": "`page` 24px, `section` 20px (the default), `card` 18px, `small` 16px; `label` the small muted label over a group, in capitals (`GROUP_LABEL`)."
         },
         {
          "name": "level",
-         "type": "1 | 2 | 3 | 5 | 6 | 4",
+         "type": "5 | 3 | 1 | 2 | 4 | 6",
          "doc": "The level of the heading in the screen's outline (1 to 6). Absent: 1 for a page, 2 for a section, 3 for the others."
         },
         {
@@ -6787,7 +6347,7 @@
         },
         {
          "name": "span",
-         "type": "2 | \"full\"",
+         "type": "\"full\" | 2",
          "doc": "In a `Grid`: `2`, two columns wide where the grid has two, and one where it has one (a chart among numbers); `\"full\"`, the whole row at any width (a heading or a note between the rows of cells). Absent: one column."
         },
         {
@@ -7010,7 +6570,7 @@
         },
         {
          "name": "level",
-         "type": "2 | 3 | 4",
+         "type": "3 | 2 | 4",
          "doc": "The level of the heading: 2 (the default) for a part of a page, 3 or 4 for a part inside one."
         },
         {
@@ -7232,7 +6792,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "One of Sigrid's icons, drawn in the box while the picture loads and when it fails. Without it the box is empty, at the same size."
         },
         {
@@ -7273,7 +6833,7 @@
         },
         {
          "name": "ratio",
-         "type": "\"square\" | \"tall\" | \"wide\" | \"photo\"",
+         "type": "\"tall\" | \"square\" | \"wide\" | \"photo\"",
          "doc": "Its shape when it is as wide as its place: `photo` 4:3 (the default), `wide` 16:9, `square`, `tall` 3:4."
         },
         {
@@ -7483,14 +7043,14 @@
        "doc": "A ring that fills from the top, clockwise. With the value falling (the time left) it empties: a countdown.",
        "props": [
         {
-         "name": "color",
-         "type": "string",
-         "doc": "The colour of what is measured, in place of the accent: a tint of the toolkit's colour system by its name (`red`, `amber`, `blue`…, `HUE_NAMES`) or by its colour of the palette (`COLORS`), drawn in its Vivid scale, or any other `#rrggbb`, drawn as given. For bars that stand side by side and each measure a thing with a colour of its own (proteins, carbohydrates, fats). A failure stays red. Absent, or not a colour: the accent."
-        },
-        {
          "name": "status",
          "type": "\"error\"",
          "doc": "`error`: the task failed. The range stays where it stopped, in red, and the text says so, after Sigrid's `error` icon (the one look of a failure)."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "The colour of what is measured, in place of the accent: a tint of the toolkit's colour system by its name (`red`, `amber`, `blue`…, `HUE_NAMES`) or by its colour of the palette (`COLORS`), drawn in its Vivid scale, or any other `#rrggbb`, drawn as given. For bars that stand side by side and each measure a thing with a colour of its own (proteins, carbohydrates, fats). A failure stays red. Absent, or not a colour: the accent."
         },
         {
          "name": "value",
@@ -8063,7 +7623,7 @@
         },
         {
          "name": "shape",
-         "type": "\"round\" | \"bar\"",
+         "type": "\"bar\" | \"round\"",
          "doc": "`bar` (the default): text, a badge, a button, a picture. `round`: an avatar, a dot."
         },
         {
@@ -9033,7 +8593,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…"
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…"
         }
        ]
       }
@@ -9681,6 +9241,11 @@
        "name": "ConfirmButton",
        "props": [
         {
+         "name": "shape",
+         "type": "\"default\" | \"pill\"",
+         "doc": "Corner form: `default` (the active theme's button radius) or `pill` (full capsule for secondary chip-like actions)."
+        },
+        {
          "name": "undo",
          "type": "InteractionUndo",
          "doc": "Reversible undo handler emitted when `onAction` commits so a shell can offer Undo and bind Z (R12)."
@@ -9689,11 +9254,6 @@
          "name": "cue",
          "type": "string",
          "doc": "Named target cue signaled on the interaction bridge when `onAction` commits (e.g. a `<Count cue=\"...\" />`)."
-        },
-        {
-         "name": "shape",
-         "type": "\"default\" | \"pill\"",
-         "doc": "Corner form: `default` (the active theme's button radius) or `pill` (full capsule for secondary chip-like actions)."
         },
         {
          "name": "tone",
@@ -9915,7 +9475,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "Its icon, by one of Sigrid's names; without one the row keeps the empty slot (R6)."
         },
         {
@@ -9952,7 +9512,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "Its icon, by one of Sigrid's names; without one the row keeps the empty slot (R6)."
         },
         {
@@ -10007,7 +9567,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…"
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…"
         },
         {
          "name": "disabled",
@@ -10033,6 +9593,11 @@
        "name": "CopyButton",
        "props": [
         {
+         "name": "shape",
+         "type": "\"default\" | \"pill\"",
+         "doc": "Corner form: `default` (the active theme's button radius) or `pill` (full capsule for secondary chip-like actions)."
+        },
+        {
          "name": "undo",
          "type": "InteractionUndo",
          "doc": "Reversible undo handler emitted when `onAction` commits so a shell can offer Undo and bind Z (R12)."
@@ -10041,11 +9606,6 @@
          "name": "cue",
          "type": "string",
          "doc": "Named target cue signaled on the interaction bridge when `onAction` commits (e.g. a `<Count cue=\"...\" />`)."
-        },
-        {
-         "name": "shape",
-         "type": "\"default\" | \"pill\"",
-         "doc": "Corner form: `default` (the active theme's button radius) or `pill` (full capsule for secondary chip-like actions)."
         },
         {
          "name": "tone",
@@ -12042,7 +11602,7 @@
         },
         {
          "name": "level",
-         "type": "2 | 3 | 4",
+         "type": "3 | 2 | 4",
          "doc": "The level of its heading: 2 (the default) for a group of the page, 3 for a group inside a part."
         },
         {
@@ -12437,7 +11997,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "required": true,
          "doc": "Icon name from Sigrid's icon set (`delete`, `archive`, `check`…)."
         },
@@ -12633,7 +12193,7 @@
         },
         {
          "name": "variant",
-         "type": "\"plain\" | \"quiet\" | \"raised\"",
+         "type": "\"quiet\" | \"plain\" | \"raised\"",
          "doc": "Card surface: `raised` (`shadow-xs`, default) or `quiet` (`bg-paper-2`, no shadow). Never a border (R4). `plain`: no surface and no padding, on the page itself, for the figure a screen opens with."
         },
         {
@@ -12776,7 +12336,7 @@
         },
         {
          "name": "level",
-         "type": "2 | 3",
+         "type": "3 | 2",
          "doc": "The depth of the section: 2 (the default) a section of the page, 3 a part inside one, drawn further in."
         }
        ]
@@ -12836,7 +12396,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "The icon before the title: one of Sigrid's names. `key` by default."
         },
         {
@@ -13677,7 +13237,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "An icon that tells what kind of request it is; none for most."
         }
        ]
@@ -14130,939 +13690,6 @@
      ],
      "also": [
       "AppShellContext"
-     ]
-    },
-    {
-     "file": "src/layout/ambient-shell.tsx",
-     "about": "An ambient-driven application shell: receives an app's brand, primary places, tools, status, inspector and content\nonce and lays them out according to a `FrameDef` — either looked up from a curated Sigrid `ambient` (with optional\npartial overrides) or passed directly as `frame`. Every part is composed from Sigrid's existing layout components\n(`AppShell`, `TitleBar`, `Toolbar`, `ToolbarBrand`, `ToolbarTabs`, `Sidebar`, `Rail`, `Drawer`, `DrawerButton`,\n`BottomTabs`, `PageHead`): nothing is redrawn.\n- On wide frames (`useAppShell().sidebar !== 'drawer'`), `FrameDef` picks the `AppShell` form (`line` or `sheet`),\n  top row (`bar` or `unified`), primary navigation (`sidebar`, `rail`, `tabs` in the bar, or `drawer` folded behind\n  `DrawerButton`), whether the `status` strip renders in `AppShell`'s `status` region under the bar, the default\n  `ground` (`paper` or `quiet`), and the default content `measure` (`full`, `page`, or `prose`, matching `Column`).\n- Individual places may override `measure` and `ground` (e.g. keeping a Kanban board or split pane at `full` width on\n  `paper` while a card feed uses `quiet`, R4).\n- When `nav` is `'tabs'` and there are more than five places, wide frames automatically fall back to `'sidebar'`.\n- Optional `sidebarExtra` groups live inside `Sidebar` when docked and remain reachable via the same gesture\n  (`DrawerButton` opening `Drawer`, without duplicating primary places) across `rail`, `tabs`, `drawer` and narrow frames.\n- On narrow frames (`useAppShell().sidebar === 'drawer'`), all seven ambients converge to the same mobile layout\n  (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` for up to five places, or `Drawer` for six\n  or more, with `status` and `footer` strips omitted.",
-     "components": [
-      {
-       "name": "AmbientShell",
-       "props": [
-        {
-         "name": "brand",
-         "type": "AmbientBrand",
-         "doc": "App identity shown in `ToolbarBrand` (wide frames) and fallback `Drawer` header."
-        },
-        {
-         "name": "places",
-         "type": "readonly AmbientPlace[]",
-         "doc": "Ordered primary destinations rendered identically in every frame (R6, R14)."
-        },
-        {
-         "name": "place",
-         "type": "string",
-         "doc": "Id of the current destination."
-        },
-        {
-         "name": "onPlaceChange",
-         "type": "(id: string) => void",
-         "doc": "Called when the user selects another destination."
-        },
-        {
-         "name": "onPlaceReselect",
-         "type": "((id: string) => void)",
-         "doc": "Called when the user taps the already-active tab in `ToolbarTabs` or `BottomTabs`."
-        },
-        {
-         "name": "navLabel",
-         "type": "string",
-         "doc": "Accessible name of the primary navigation landmark. Absent: toolkit's `words.shell.views`."
-        },
-        {
-         "name": "tools",
-         "type": "React.ReactNode",
-         "doc": "Toolbar actions placed at the end of the title bar (or `topActions` in `top=\"unified\"`) on wide frames."
-        },
-        {
-         "name": "search",
-         "type": "AmbientSearch",
-         "doc": "Optional workspace search placed in wide title bars (centered inset well when `frame.searchBar === 'inset'`, or compact icon button otherwise)."
-        },
-        {
-         "name": "menus",
-         "type": "readonly MenubarMenu[]",
-         "doc": "The app's menus (File, View, …), drawn flush in the title bar where the frame's `top` is `'menu'` (a classic desktop program: F10 or Alt takes the focus to them). Another frame does not draw them: every entry is also a command."
-        },
-        {
-         "name": "menusLabel",
-         "type": "string",
-         "doc": "Accessible name of the menu bar. Absent: the brand's name."
-        },
-        {
-         "name": "keys",
-         "type": "React.ReactNode",
-         "doc": "More labelled keys after the places where the frame's `nav` is `'keys'`: `ToolbarButton layout=\"stacked\" keepWord` and `ToolbarSeparator`, for the few actions of the whole app (never a second solid action, R3)."
-        },
-        {
-         "name": "status",
-         "type": "React.ReactNode",
-         "doc": "Status strip rendered in `AppShell`'s `status` region (under the title bar) when `frame.statusBar` is true on wide frames."
-        },
-        {
-         "name": "footer",
-         "type": "React.ReactNode",
-         "doc": "The app's status at the foot of the window on wide frames (`StatusCell`s), where the frame's `foot` is `'status'` or `'both'`."
-        },
-        {
-         "name": "footerKeys",
-         "type": "React.ReactNode",
-         "doc": "The keys that work now (`KeyHints`), at the end of the foot on wide frames, where the frame's `foot` is `'keys'` or `'both'`."
-        },
-        {
-         "name": "inspector",
-         "type": "React.ReactNode",
-         "doc": "Optional `Inspector` panel docked on wide frames and promoted to a full page on narrow frames."
-        },
-        {
-         "name": "inspectorAt",
-         "type": "\"sidebar\" | \"end\"",
-         "doc": "Where the docked inspector stands on wide frames: `'end'` (default) or `'sidebar'`."
-        },
-        {
-         "name": "actions",
-         "type": "React.ReactNode",
-         "doc": "Optional foot action bar forwarded to `AppShell actions`."
-        },
-        {
-         "name": "tabs",
-         "type": "React.ReactNode",
-         "doc": "Optional `DocumentTabs` (in `top=\"unified\"`) or view tabs strip under the title bar."
-        },
-        {
-         "name": "sidebarHeader",
-         "type": "React.ReactNode",
-         "doc": "Optional header placed above primary places in `Sidebar` when docked and in `Drawer` across `rail`, `tabs`, `drawer` and narrow frames (e.g. an account or workspace switcher)."
-        },
-        {
-         "name": "sidebarExtra",
-         "type": "React.ReactNode",
-         "doc": "Optional secondary sidebar groups (e.g. projects, folders, labels). Shown inside `Sidebar` when docked and reachable via the same `DrawerButton` → `Drawer` gesture in `rail`, `tabs`, `drawer` and narrow frames without duplicating primary `places`."
-        },
-        {
-         "name": "sidebarExtraLabel",
-         "type": "string",
-         "doc": "Accessible label for the `DrawerButton` / `Drawer` when opening `sidebarHeader` or `sidebarExtra` alone. Absent: `words.sidebar.open`."
-        },
-        {
-         "name": "sidebarFooter",
-         "type": "React.ReactNode",
-         "doc": "Optional footer for `Sidebar`, `Rail` or `Drawer` (e.g. `SidebarAccount`)."
-        },
-        {
-         "name": "drawerOpen",
-         "type": "boolean",
-         "doc": "Controlled open state of the navigation or secondary-groups `Drawer`. Omit for uncontrolled state."
-        },
-        {
-         "name": "onDrawerOpenChange",
-         "type": "((open: boolean) => void)",
-         "doc": "Called when the `Drawer` opens or closes."
-        },
-        {
-         "name": "pageHead",
-         "type": "Partial<PageHeadProps>",
-         "doc": "Optional overrides and additions for the narrow-frame `PageHead` (`title`, `description`, `start`, `end`, `search`, `searching`, `children`, `level`, `titleRef`)."
-        },
-        {
-         "name": "bottomAction",
-         "type": "BottomTabsAction",
-         "doc": "Optional protruding center action in narrow `BottomTabs` (the screen's one solid primary action under R3)."
-        },
-        {
-         "name": "swipePlaces",
-         "type": "boolean",
-         "doc": "Enable horizontal touch swipe between primary `places` when `BottomTabs` is active on narrow frames. Defaults to `true`. Pass `false` for screens with full-bleed horizontal canvases or maps."
-        },
-        {
-         "name": "overlays",
-         "type": "React.ReactNode",
-         "doc": "Optional dialogs, sheets or command palettes mounted inside `AppShell` so desktop overlays open below the title bar."
-        },
-        {
-         "name": "desktop",
-         "type": "boolean",
-         "doc": "Native desktop window mode forwarded to `AppShell desktop`."
-        },
-        {
-         "name": "dragProps",
-         "type": "Readonly<Record<`data-${string}`, string>>",
-         "doc": "Window drag attributes forwarded to `TitleBar` or the unified top row."
-        },
-        {
-         "name": "windowControls",
-         "type": "React.ReactNode",
-         "doc": "Window buttons (`WindowControls`) forwarded to `TitleBar` or the unified top row."
-        },
-        {
-         "name": "steps",
-         "type": "Partial<AppShellSteps>",
-         "doc": "Custom responsive width thresholds forwarded to `AppShell steps`."
-        },
-        {
-         "name": "contentLabel",
-         "type": "string",
-         "doc": "Accessible name of the main content region. Absent: the active place's label or brand name."
-        },
-        {
-         "name": "animated",
-         "type": "boolean",
-         "doc": "Enables gesture motion on `Sidebar`, `Rail`, `Drawer` and `DrawerButton`."
-        },
-        {
-         "name": "className",
-         "type": "string"
-        },
-        {
-         "name": "children",
-         "type": "React.ReactNode",
-         "doc": "Application content; constrained to the active `measure` when `'page'` or `'prose'`."
-        },
-        {
-         "name": "archetype",
-         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"clean\"",
-         "doc": "Archetype id whose `FrameDef` drives the shell."
-        },
-        {
-         "name": "direction",
-         "type": "undefined"
-        },
-        {
-         "name": "ambient",
-         "type": "undefined"
-        },
-        {
-         "name": "frame",
-         "type": "Partial<FrameDef>",
-         "doc": "Optional partial overrides applied on top of `archetypeFrame(archetype)`."
-        }
-       ]
-      },
-      {
-       "name": "ArchetypeShell",
-       "doc": "Archetype-driven application shell composing `AppShell` and Sigrid's navigation parts from a `FrameDef`.",
-       "props": [
-        {
-         "name": "brand",
-         "type": "AmbientBrand",
-         "doc": "App identity shown in `ToolbarBrand` (wide frames) and fallback `Drawer` header."
-        },
-        {
-         "name": "places",
-         "type": "readonly AmbientPlace[]",
-         "doc": "Ordered primary destinations rendered identically in every frame (R6, R14)."
-        },
-        {
-         "name": "place",
-         "type": "string",
-         "doc": "Id of the current destination."
-        },
-        {
-         "name": "onPlaceChange",
-         "type": "(id: string) => void",
-         "doc": "Called when the user selects another destination."
-        },
-        {
-         "name": "onPlaceReselect",
-         "type": "((id: string) => void)",
-         "doc": "Called when the user taps the already-active tab in `ToolbarTabs` or `BottomTabs`."
-        },
-        {
-         "name": "navLabel",
-         "type": "string",
-         "doc": "Accessible name of the primary navigation landmark. Absent: toolkit's `words.shell.views`."
-        },
-        {
-         "name": "tools",
-         "type": "React.ReactNode",
-         "doc": "Toolbar actions placed at the end of the title bar (or `topActions` in `top=\"unified\"`) on wide frames."
-        },
-        {
-         "name": "search",
-         "type": "AmbientSearch",
-         "doc": "Optional workspace search placed in wide title bars (centered inset well when `frame.searchBar === 'inset'`, or compact icon button otherwise)."
-        },
-        {
-         "name": "menus",
-         "type": "readonly MenubarMenu[]",
-         "doc": "The app's menus (File, View, …), drawn flush in the title bar where the frame's `top` is `'menu'` (a classic desktop program: F10 or Alt takes the focus to them). Another frame does not draw them: every entry is also a command."
-        },
-        {
-         "name": "menusLabel",
-         "type": "string",
-         "doc": "Accessible name of the menu bar. Absent: the brand's name."
-        },
-        {
-         "name": "keys",
-         "type": "React.ReactNode",
-         "doc": "More labelled keys after the places where the frame's `nav` is `'keys'`: `ToolbarButton layout=\"stacked\" keepWord` and `ToolbarSeparator`, for the few actions of the whole app (never a second solid action, R3)."
-        },
-        {
-         "name": "status",
-         "type": "React.ReactNode",
-         "doc": "Status strip rendered in `AppShell`'s `status` region (under the title bar) when `frame.statusBar` is true on wide frames."
-        },
-        {
-         "name": "footer",
-         "type": "React.ReactNode",
-         "doc": "The app's status at the foot of the window on wide frames (`StatusCell`s), where the frame's `foot` is `'status'` or `'both'`."
-        },
-        {
-         "name": "footerKeys",
-         "type": "React.ReactNode",
-         "doc": "The keys that work now (`KeyHints`), at the end of the foot on wide frames, where the frame's `foot` is `'keys'` or `'both'`."
-        },
-        {
-         "name": "inspector",
-         "type": "React.ReactNode",
-         "doc": "Optional `Inspector` panel docked on wide frames and promoted to a full page on narrow frames."
-        },
-        {
-         "name": "inspectorAt",
-         "type": "\"sidebar\" | \"end\"",
-         "doc": "Where the docked inspector stands on wide frames: `'end'` (default) or `'sidebar'`."
-        },
-        {
-         "name": "actions",
-         "type": "React.ReactNode",
-         "doc": "Optional foot action bar forwarded to `AppShell actions`."
-        },
-        {
-         "name": "tabs",
-         "type": "React.ReactNode",
-         "doc": "Optional `DocumentTabs` (in `top=\"unified\"`) or view tabs strip under the title bar."
-        },
-        {
-         "name": "sidebarHeader",
-         "type": "React.ReactNode",
-         "doc": "Optional header placed above primary places in `Sidebar` when docked and in `Drawer` across `rail`, `tabs`, `drawer` and narrow frames (e.g. an account or workspace switcher)."
-        },
-        {
-         "name": "sidebarExtra",
-         "type": "React.ReactNode",
-         "doc": "Optional secondary sidebar groups (e.g. projects, folders, labels). Shown inside `Sidebar` when docked and reachable via the same `DrawerButton` → `Drawer` gesture in `rail`, `tabs`, `drawer` and narrow frames without duplicating primary `places`."
-        },
-        {
-         "name": "sidebarExtraLabel",
-         "type": "string",
-         "doc": "Accessible label for the `DrawerButton` / `Drawer` when opening `sidebarHeader` or `sidebarExtra` alone. Absent: `words.sidebar.open`."
-        },
-        {
-         "name": "sidebarFooter",
-         "type": "React.ReactNode",
-         "doc": "Optional footer for `Sidebar`, `Rail` or `Drawer` (e.g. `SidebarAccount`)."
-        },
-        {
-         "name": "drawerOpen",
-         "type": "boolean",
-         "doc": "Controlled open state of the navigation or secondary-groups `Drawer`. Omit for uncontrolled state."
-        },
-        {
-         "name": "onDrawerOpenChange",
-         "type": "((open: boolean) => void)",
-         "doc": "Called when the `Drawer` opens or closes."
-        },
-        {
-         "name": "pageHead",
-         "type": "Partial<PageHeadProps>",
-         "doc": "Optional overrides and additions for the narrow-frame `PageHead` (`title`, `description`, `start`, `end`, `search`, `searching`, `children`, `level`, `titleRef`)."
-        },
-        {
-         "name": "bottomAction",
-         "type": "BottomTabsAction",
-         "doc": "Optional protruding center action in narrow `BottomTabs` (the screen's one solid primary action under R3)."
-        },
-        {
-         "name": "swipePlaces",
-         "type": "boolean",
-         "doc": "Enable horizontal touch swipe between primary `places` when `BottomTabs` is active on narrow frames. Defaults to `true`. Pass `false` for screens with full-bleed horizontal canvases or maps."
-        },
-        {
-         "name": "overlays",
-         "type": "React.ReactNode",
-         "doc": "Optional dialogs, sheets or command palettes mounted inside `AppShell` so desktop overlays open below the title bar."
-        },
-        {
-         "name": "desktop",
-         "type": "boolean",
-         "doc": "Native desktop window mode forwarded to `AppShell desktop`."
-        },
-        {
-         "name": "dragProps",
-         "type": "Readonly<Record<`data-${string}`, string>>",
-         "doc": "Window drag attributes forwarded to `TitleBar` or the unified top row."
-        },
-        {
-         "name": "windowControls",
-         "type": "React.ReactNode",
-         "doc": "Window buttons (`WindowControls`) forwarded to `TitleBar` or the unified top row."
-        },
-        {
-         "name": "steps",
-         "type": "Partial<AppShellSteps>",
-         "doc": "Custom responsive width thresholds forwarded to `AppShell steps`."
-        },
-        {
-         "name": "contentLabel",
-         "type": "string",
-         "doc": "Accessible name of the main content region. Absent: the active place's label or brand name."
-        },
-        {
-         "name": "animated",
-         "type": "boolean",
-         "doc": "Enables gesture motion on `Sidebar`, `Rail`, `Drawer` and `DrawerButton`."
-        },
-        {
-         "name": "className",
-         "type": "string"
-        },
-        {
-         "name": "children",
-         "type": "React.ReactNode",
-         "doc": "Application content; constrained to the active `measure` when `'page'` or `'prose'`."
-        },
-        {
-         "name": "archetype",
-         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"clean\"",
-         "doc": "Archetype id whose `FrameDef` drives the shell."
-        },
-        {
-         "name": "direction",
-         "type": "undefined"
-        },
-        {
-         "name": "ambient",
-         "type": "undefined"
-        },
-        {
-         "name": "frame",
-         "type": "Partial<FrameDef>",
-         "doc": "Optional partial overrides applied on top of `archetypeFrame(archetype)`."
-        }
-       ]
-      },
-      {
-       "name": "DirectionShell",
-       "props": [
-        {
-         "name": "brand",
-         "type": "AmbientBrand",
-         "doc": "App identity shown in `ToolbarBrand` (wide frames) and fallback `Drawer` header."
-        },
-        {
-         "name": "places",
-         "type": "readonly AmbientPlace[]",
-         "doc": "Ordered primary destinations rendered identically in every frame (R6, R14)."
-        },
-        {
-         "name": "place",
-         "type": "string",
-         "doc": "Id of the current destination."
-        },
-        {
-         "name": "onPlaceChange",
-         "type": "(id: string) => void",
-         "doc": "Called when the user selects another destination."
-        },
-        {
-         "name": "onPlaceReselect",
-         "type": "((id: string) => void)",
-         "doc": "Called when the user taps the already-active tab in `ToolbarTabs` or `BottomTabs`."
-        },
-        {
-         "name": "navLabel",
-         "type": "string",
-         "doc": "Accessible name of the primary navigation landmark. Absent: toolkit's `words.shell.views`."
-        },
-        {
-         "name": "tools",
-         "type": "React.ReactNode",
-         "doc": "Toolbar actions placed at the end of the title bar (or `topActions` in `top=\"unified\"`) on wide frames."
-        },
-        {
-         "name": "search",
-         "type": "AmbientSearch",
-         "doc": "Optional workspace search placed in wide title bars (centered inset well when `frame.searchBar === 'inset'`, or compact icon button otherwise)."
-        },
-        {
-         "name": "menus",
-         "type": "readonly MenubarMenu[]",
-         "doc": "The app's menus (File, View, …), drawn flush in the title bar where the frame's `top` is `'menu'` (a classic desktop program: F10 or Alt takes the focus to them). Another frame does not draw them: every entry is also a command."
-        },
-        {
-         "name": "menusLabel",
-         "type": "string",
-         "doc": "Accessible name of the menu bar. Absent: the brand's name."
-        },
-        {
-         "name": "keys",
-         "type": "React.ReactNode",
-         "doc": "More labelled keys after the places where the frame's `nav` is `'keys'`: `ToolbarButton layout=\"stacked\" keepWord` and `ToolbarSeparator`, for the few actions of the whole app (never a second solid action, R3)."
-        },
-        {
-         "name": "status",
-         "type": "React.ReactNode",
-         "doc": "Status strip rendered in `AppShell`'s `status` region (under the title bar) when `frame.statusBar` is true on wide frames."
-        },
-        {
-         "name": "footer",
-         "type": "React.ReactNode",
-         "doc": "The app's status at the foot of the window on wide frames (`StatusCell`s), where the frame's `foot` is `'status'` or `'both'`."
-        },
-        {
-         "name": "footerKeys",
-         "type": "React.ReactNode",
-         "doc": "The keys that work now (`KeyHints`), at the end of the foot on wide frames, where the frame's `foot` is `'keys'` or `'both'`."
-        },
-        {
-         "name": "inspector",
-         "type": "React.ReactNode",
-         "doc": "Optional `Inspector` panel docked on wide frames and promoted to a full page on narrow frames."
-        },
-        {
-         "name": "inspectorAt",
-         "type": "\"sidebar\" | \"end\"",
-         "doc": "Where the docked inspector stands on wide frames: `'end'` (default) or `'sidebar'`."
-        },
-        {
-         "name": "actions",
-         "type": "React.ReactNode",
-         "doc": "Optional foot action bar forwarded to `AppShell actions`."
-        },
-        {
-         "name": "tabs",
-         "type": "React.ReactNode",
-         "doc": "Optional `DocumentTabs` (in `top=\"unified\"`) or view tabs strip under the title bar."
-        },
-        {
-         "name": "sidebarHeader",
-         "type": "React.ReactNode",
-         "doc": "Optional header placed above primary places in `Sidebar` when docked and in `Drawer` across `rail`, `tabs`, `drawer` and narrow frames (e.g. an account or workspace switcher)."
-        },
-        {
-         "name": "sidebarExtra",
-         "type": "React.ReactNode",
-         "doc": "Optional secondary sidebar groups (e.g. projects, folders, labels). Shown inside `Sidebar` when docked and reachable via the same `DrawerButton` → `Drawer` gesture in `rail`, `tabs`, `drawer` and narrow frames without duplicating primary `places`."
-        },
-        {
-         "name": "sidebarExtraLabel",
-         "type": "string",
-         "doc": "Accessible label for the `DrawerButton` / `Drawer` when opening `sidebarHeader` or `sidebarExtra` alone. Absent: `words.sidebar.open`."
-        },
-        {
-         "name": "sidebarFooter",
-         "type": "React.ReactNode",
-         "doc": "Optional footer for `Sidebar`, `Rail` or `Drawer` (e.g. `SidebarAccount`)."
-        },
-        {
-         "name": "drawerOpen",
-         "type": "boolean",
-         "doc": "Controlled open state of the navigation or secondary-groups `Drawer`. Omit for uncontrolled state."
-        },
-        {
-         "name": "onDrawerOpenChange",
-         "type": "((open: boolean) => void)",
-         "doc": "Called when the `Drawer` opens or closes."
-        },
-        {
-         "name": "pageHead",
-         "type": "Partial<PageHeadProps>",
-         "doc": "Optional overrides and additions for the narrow-frame `PageHead` (`title`, `description`, `start`, `end`, `search`, `searching`, `children`, `level`, `titleRef`)."
-        },
-        {
-         "name": "bottomAction",
-         "type": "BottomTabsAction",
-         "doc": "Optional protruding center action in narrow `BottomTabs` (the screen's one solid primary action under R3)."
-        },
-        {
-         "name": "swipePlaces",
-         "type": "boolean",
-         "doc": "Enable horizontal touch swipe between primary `places` when `BottomTabs` is active on narrow frames. Defaults to `true`. Pass `false` for screens with full-bleed horizontal canvases or maps."
-        },
-        {
-         "name": "overlays",
-         "type": "React.ReactNode",
-         "doc": "Optional dialogs, sheets or command palettes mounted inside `AppShell` so desktop overlays open below the title bar."
-        },
-        {
-         "name": "desktop",
-         "type": "boolean",
-         "doc": "Native desktop window mode forwarded to `AppShell desktop`."
-        },
-        {
-         "name": "dragProps",
-         "type": "Readonly<Record<`data-${string}`, string>>",
-         "doc": "Window drag attributes forwarded to `TitleBar` or the unified top row."
-        },
-        {
-         "name": "windowControls",
-         "type": "React.ReactNode",
-         "doc": "Window buttons (`WindowControls`) forwarded to `TitleBar` or the unified top row."
-        },
-        {
-         "name": "steps",
-         "type": "Partial<AppShellSteps>",
-         "doc": "Custom responsive width thresholds forwarded to `AppShell steps`."
-        },
-        {
-         "name": "contentLabel",
-         "type": "string",
-         "doc": "Accessible name of the main content region. Absent: the active place's label or brand name."
-        },
-        {
-         "name": "animated",
-         "type": "boolean",
-         "doc": "Enables gesture motion on `Sidebar`, `Rail`, `Drawer` and `DrawerButton`."
-        },
-        {
-         "name": "className",
-         "type": "string"
-        },
-        {
-         "name": "children",
-         "type": "React.ReactNode",
-         "doc": "Application content; constrained to the active `measure` when `'page'` or `'prose'`."
-        },
-        {
-         "name": "archetype",
-         "type": "\"neotokyo\" | \"desk\" | \"kinetic\" | \"dreamdiver\" | \"clean\"",
-         "doc": "Archetype id whose `FrameDef` drives the shell."
-        },
-        {
-         "name": "direction",
-         "type": "undefined"
-        },
-        {
-         "name": "ambient",
-         "type": "undefined"
-        },
-        {
-         "name": "frame",
-         "type": "Partial<FrameDef>",
-         "doc": "Optional partial overrides applied on top of `archetypeFrame(archetype)`."
-        }
-       ]
-      }
-     ],
-     "types": [
-      {
-       "name": "AmbientBrand",
-       "doc": "App identity passed to `AmbientShell`: a plain name or `{ name, mark, page }` for `ToolbarBrand`.",
-       "fields": [
-        {
-         "name": "name",
-         "type": "string"
-        },
-        {
-         "name": "mark",
-         "type": "React.ReactNode"
-        },
-        {
-         "name": "page",
-         "type": "string | readonly string[]"
-        }
-       ]
-      },
-      {
-       "name": "AmbientPlace",
-       "doc": "One primary destination of an app rendered across every frame form (R6: icon required; R5: actionable counts only).",
-       "fields": [
-        {
-         "name": "id",
-         "type": "string",
-         "required": true,
-         "doc": "Stable identifier matched against `place` and passed to `onPlaceChange`."
-        },
-        {
-         "name": "label",
-         "type": "string",
-         "required": true,
-         "doc": "Visible label of the destination."
-        },
-        {
-         "name": "icon",
-         "type": "React.ReactNode",
-         "required": true,
-         "doc": "Semantic `IconName` or 16px glyph drawn beside the label (R6)."
-        },
-        {
-         "name": "activeIcon",
-         "type": "React.ReactNode",
-         "doc": "Optional filled or emphasized icon drawn when this place is active in `BottomTabs`."
-        },
-        {
-         "name": "count",
-         "type": "number",
-         "doc": "Optional actionable queue count shown on sidebar and drawer rows (R5: unread, inbox, due — never static totals)."
-        },
-        {
-         "name": "countLabel",
-         "type": "string",
-         "doc": "Accessible unit announced after `count` (e.g. `\"items\"`, `\"unread\"`)."
-        },
-        {
-         "name": "description",
-         "type": "React.ReactNode",
-         "doc": "Optional quiet subtitle shown under the title in narrow `PageHead`."
-        },
-        {
-         "name": "measure",
-         "type": "FrameMeasure",
-         "doc": "Overrides the active frame's `measure` for this destination (e.g. `'full'` for a board or split pane)."
-        },
-        {
-         "name": "ground",
-         "type": "FrameGround",
-         "doc": "Overrides the active frame's `ground` for this destination (e.g. `'paper'` for a list/form on a `'quiet'` frame — R4)."
-        },
-        {
-         "name": "disabled",
-         "type": "boolean",
-         "doc": "Disables the destination without removing it (R14)."
-        }
-       ]
-      },
-      {
-       "name": "AmbientSearch",
-       "doc": "Search control placed in the shell's wide title bar: rendered as a centered expanding inset bar when `frame.searchBar === 'inset'`, or a compact toolbar button otherwise.",
-       "fields": [
-        {
-         "name": "label",
-         "type": "string",
-         "required": true,
-         "doc": "Accessible name of the search field or trigger («Search the workspace»)."
-        },
-        {
-         "name": "value",
-         "type": "string",
-         "required": true,
-         "doc": "Current search text."
-        },
-        {
-         "name": "onValueChange",
-         "type": "(value: string) => void",
-         "required": true,
-         "doc": "Called as the user types or clears the search."
-        },
-        {
-         "name": "placeholder",
-         "type": "string",
-         "doc": "Placeholder shown inside the bar when empty."
-        },
-        {
-         "name": "shortcut",
-         "type": "string",
-         "doc": "Optional keyboard shortcut hint («Ctrl K»)."
-        },
-        {
-         "name": "open",
-         "type": "boolean",
-         "doc": "Controlled expanded state when the app also opens search from a key."
-        },
-        {
-         "name": "onOpenChange",
-         "type": "((open: boolean) => void)"
-        }
-       ]
-      },
-      {
-       "name": "ArchetypeBrand",
-       "doc": "Preferred archetype-first aliases for `AmbientShell` (D1).",
-       "fields": [
-        {
-         "name": "name",
-         "type": "string"
-        },
-        {
-         "name": "mark",
-         "type": "React.ReactNode"
-        },
-        {
-         "name": "page",
-         "type": "string | readonly string[]"
-        }
-       ]
-      },
-      {
-       "name": "ArchetypePlace",
-       "fields": [
-        {
-         "name": "id",
-         "type": "string",
-         "required": true,
-         "doc": "Stable identifier matched against `place` and passed to `onPlaceChange`."
-        },
-        {
-         "name": "label",
-         "type": "string",
-         "required": true,
-         "doc": "Visible label of the destination."
-        },
-        {
-         "name": "icon",
-         "type": "React.ReactNode",
-         "required": true,
-         "doc": "Semantic `IconName` or 16px glyph drawn beside the label (R6)."
-        },
-        {
-         "name": "activeIcon",
-         "type": "React.ReactNode",
-         "doc": "Optional filled or emphasized icon drawn when this place is active in `BottomTabs`."
-        },
-        {
-         "name": "count",
-         "type": "number",
-         "doc": "Optional actionable queue count shown on sidebar and drawer rows (R5: unread, inbox, due — never static totals)."
-        },
-        {
-         "name": "countLabel",
-         "type": "string",
-         "doc": "Accessible unit announced after `count` (e.g. `\"items\"`, `\"unread\"`)."
-        },
-        {
-         "name": "description",
-         "type": "React.ReactNode",
-         "doc": "Optional quiet subtitle shown under the title in narrow `PageHead`."
-        },
-        {
-         "name": "measure",
-         "type": "FrameMeasure",
-         "doc": "Overrides the active frame's `measure` for this destination (e.g. `'full'` for a board or split pane)."
-        },
-        {
-         "name": "ground",
-         "type": "FrameGround",
-         "doc": "Overrides the active frame's `ground` for this destination (e.g. `'paper'` for a list/form on a `'quiet'` frame — R4)."
-        },
-        {
-         "name": "disabled",
-         "type": "boolean",
-         "doc": "Disables the destination without removing it (R14)."
-        }
-       ]
-      },
-      {
-       "name": "ArchetypeSearch",
-       "fields": [
-        {
-         "name": "label",
-         "type": "string",
-         "required": true,
-         "doc": "Accessible name of the search field or trigger («Search the workspace»)."
-        },
-        {
-         "name": "value",
-         "type": "string",
-         "required": true,
-         "doc": "Current search text."
-        },
-        {
-         "name": "onValueChange",
-         "type": "(value: string) => void",
-         "required": true,
-         "doc": "Called as the user types or clears the search."
-        },
-        {
-         "name": "placeholder",
-         "type": "string",
-         "doc": "Placeholder shown inside the bar when empty."
-        },
-        {
-         "name": "shortcut",
-         "type": "string",
-         "doc": "Optional keyboard shortcut hint («Ctrl K»)."
-        },
-        {
-         "name": "open",
-         "type": "boolean",
-         "doc": "Controlled expanded state when the app also opens search from a key."
-        },
-        {
-         "name": "onOpenChange",
-         "type": "((open: boolean) => void)"
-        }
-       ]
-      },
-      {
-       "name": "DirectionBrand",
-       "fields": [
-        {
-         "name": "name",
-         "type": "string"
-        },
-        {
-         "name": "mark",
-         "type": "React.ReactNode"
-        },
-        {
-         "name": "page",
-         "type": "string | readonly string[]"
-        }
-       ]
-      },
-      {
-       "name": "DirectionPlace",
-       "fields": [
-        {
-         "name": "id",
-         "type": "string",
-         "required": true,
-         "doc": "Stable identifier matched against `place` and passed to `onPlaceChange`."
-        },
-        {
-         "name": "label",
-         "type": "string",
-         "required": true,
-         "doc": "Visible label of the destination."
-        },
-        {
-         "name": "icon",
-         "type": "React.ReactNode",
-         "required": true,
-         "doc": "Semantic `IconName` or 16px glyph drawn beside the label (R6)."
-        },
-        {
-         "name": "activeIcon",
-         "type": "React.ReactNode",
-         "doc": "Optional filled or emphasized icon drawn when this place is active in `BottomTabs`."
-        },
-        {
-         "name": "count",
-         "type": "number",
-         "doc": "Optional actionable queue count shown on sidebar and drawer rows (R5: unread, inbox, due — never static totals)."
-        },
-        {
-         "name": "countLabel",
-         "type": "string",
-         "doc": "Accessible unit announced after `count` (e.g. `\"items\"`, `\"unread\"`)."
-        },
-        {
-         "name": "description",
-         "type": "React.ReactNode",
-         "doc": "Optional quiet subtitle shown under the title in narrow `PageHead`."
-        },
-        {
-         "name": "measure",
-         "type": "FrameMeasure",
-         "doc": "Overrides the active frame's `measure` for this destination (e.g. `'full'` for a board or split pane)."
-        },
-        {
-         "name": "ground",
-         "type": "FrameGround",
-         "doc": "Overrides the active frame's `ground` for this destination (e.g. `'paper'` for a list/form on a `'quiet'` frame — R4)."
-        },
-        {
-         "name": "disabled",
-         "type": "boolean",
-         "doc": "Disables the destination without removing it (R14)."
-        }
-       ]
-      }
-     ],
-     "also": [
-      "AmbientShellProps",
-      "ArchetypeShellProps",
-      "DirectionShellProps"
      ]
     },
     {
@@ -15568,7 +14195,7 @@
         },
         {
          "name": "ink",
-         "type": "\"dark\" | \"light\"",
+         "type": "\"light\" | \"dark\"",
          "doc": "The colour of the words over the picture: `light` over a dark picture (the default), `dark` over a light one."
         },
         {
@@ -15658,7 +14285,7 @@
         },
         {
          "name": "tone",
-         "type": "\"accent\" | \"neutral\" | \"spot\" | \"success\" | \"warning\" | \"danger\"",
+         "type": "\"spot\" | \"accent\" | \"neutral\" | \"success\" | \"warning\" | \"danger\"",
          "doc": "A state of the document, as an 8px dot after its title: `accent` for changes not saved yet, `danger` for a save that failed. A dot is never the only sign (R2): the tab's name or what it shows says it in words."
         },
         {
@@ -15939,7 +14566,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "Optional Sigrid icon before the label."
         },
         {
@@ -16254,7 +14881,7 @@
         },
         {
          "name": "level",
-         "type": "2 | 3",
+         "type": "3 | 2",
          "doc": "The level of the heading: 2 (the default), or 3 for a panel inside a region that has its own heading."
         },
         {
@@ -16931,6 +15558,332 @@
      ]
     },
     {
+     "file": "src/layout/theme-shell.tsx",
+     "about": "A theme-driven application shell: receives an app's brand, primary places, tools, status, inspector and content\nonce and lays them out according to a `FrameDef` — either looked up from a Sigrid `theme` preset (or custom\n`ThemePreset`, with optional partial overrides) or passed directly as `frame`. Every part is composed from Sigrid's\nexisting layout components (`AppShell`, `TitleBar`, `Toolbar`, `ToolbarBrand`, `ToolbarTabs`, `Sidebar`, `Rail`,\n`Drawer`, `DrawerButton`, `BottomTabs`, `PageHead`): nothing is redrawn.\n- On wide frames (`useAppShell().sidebar !== 'drawer'`), `FrameDef` picks the `AppShell` form (`line` or `sheet`),\n  top row (`bar`, `unified`, `none`, or `menu`), primary navigation (`sidebar`, `rail`, `tabs`, `drawer`, or `keys`),\n  whether the `status` strip renders in `AppShell`'s `status` region under the bar, the default `ground` (`paper` or\n  `quiet`), and the default content `measure` (`full`, `page`, or `prose`, matching `Column`).\n- Individual places may override `measure` and `ground` (e.g. keeping a Kanban board or split pane at `full` width on\n  `paper` while a card feed uses `quiet`, R4).\n- When `nav` is `'tabs'` and there are more than five places, wide frames automatically fall back to `'sidebar'`.\n- Optional `sidebarExtra` groups live inside `Sidebar` when docked and remain reachable via the same gesture\n  (`DrawerButton` opening `Drawer`, without duplicating primary places) across `rail`, `tabs`, `drawer` and narrow frames.\n- On narrow frames (`useAppShell().sidebar === 'drawer'`), all themes converge to the same mobile layout\n  (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` for up to five places, or `Drawer` for six\n  or more, with `status` and `footer` strips omitted.",
+     "components": [
+      {
+       "name": "ThemeShell",
+       "doc": "Theme-driven application shell composing `AppShell` and Sigrid's navigation parts from a `FrameDef`.",
+       "props": [
+        {
+         "name": "brand",
+         "type": "ThemeBrand",
+         "doc": "App identity shown in `ToolbarBrand` (wide frames) and fallback `Drawer` header."
+        },
+        {
+         "name": "places",
+         "type": "readonly ThemePlace[]",
+         "doc": "Ordered primary destinations rendered identically in every frame (R6, R14)."
+        },
+        {
+         "name": "place",
+         "type": "string",
+         "doc": "Id of the current destination."
+        },
+        {
+         "name": "onPlaceChange",
+         "type": "(id: string) => void",
+         "doc": "Called when the user selects another destination."
+        },
+        {
+         "name": "onPlaceReselect",
+         "type": "((id: string) => void)",
+         "doc": "Called when the user taps the already-active tab in `ToolbarTabs` or `BottomTabs`."
+        },
+        {
+         "name": "navLabel",
+         "type": "string",
+         "doc": "Accessible name of the primary navigation landmark. Absent: toolkit's `words.shell.views`."
+        },
+        {
+         "name": "tools",
+         "type": "React.ReactNode",
+         "doc": "Toolbar actions placed at the end of the title bar (or `topActions` in `top=\"unified\"`) on wide frames."
+        },
+        {
+         "name": "search",
+         "type": "ThemeSearch",
+         "doc": "Optional workspace search placed in wide title bars (centered inset well when `frame.searchBar === 'inset'`, or compact icon button otherwise)."
+        },
+        {
+         "name": "menus",
+         "type": "readonly MenubarMenu[]",
+         "doc": "The app's menus (File, View, …), drawn flush in the title bar where the frame's `top` is `'menu'` (a classic desktop program: F10 or Alt takes the focus to them). Another frame does not draw them: every entry is also a command."
+        },
+        {
+         "name": "menusLabel",
+         "type": "string",
+         "doc": "Accessible name of the menu bar. Absent: the brand's name."
+        },
+        {
+         "name": "keys",
+         "type": "React.ReactNode",
+         "doc": "More labelled keys after the places where the frame's `nav` is `'keys'`: `ToolbarButton layout=\"stacked\" keepWord` and `ToolbarSeparator`, for the few actions of the whole app (never a second solid action, R3)."
+        },
+        {
+         "name": "status",
+         "type": "React.ReactNode",
+         "doc": "Status strip rendered in `AppShell`'s `status` region (under the title bar) when `frame.statusBar` is true on wide frames."
+        },
+        {
+         "name": "footer",
+         "type": "React.ReactNode",
+         "doc": "The app's status at the foot of the window on wide frames (`StatusCell`s), where the frame's `foot` is `'status'` or `'both'`."
+        },
+        {
+         "name": "footerKeys",
+         "type": "React.ReactNode",
+         "doc": "The keys that work now (`KeyHints`), at the end of the foot on wide frames, where the frame's `foot` is `'keys'` or `'both'`."
+        },
+        {
+         "name": "inspector",
+         "type": "React.ReactNode",
+         "doc": "Optional `Inspector` panel docked on wide frames and promoted to a full page on narrow frames."
+        },
+        {
+         "name": "inspectorAt",
+         "type": "\"sidebar\" | \"end\"",
+         "doc": "Where the docked inspector stands on wide frames: `'end'` (default) or `'sidebar'`."
+        },
+        {
+         "name": "actions",
+         "type": "React.ReactNode",
+         "doc": "Optional foot action bar forwarded to `AppShell actions`."
+        },
+        {
+         "name": "tabs",
+         "type": "React.ReactNode",
+         "doc": "Optional `DocumentTabs` (in `top=\"unified\"`) or view tabs strip under the title bar."
+        },
+        {
+         "name": "sidebarHeader",
+         "type": "React.ReactNode",
+         "doc": "Optional header placed above primary places in `Sidebar` when docked and in `Drawer` across `rail`, `tabs`, `drawer` and narrow frames (e.g. an account or workspace switcher)."
+        },
+        {
+         "name": "sidebarExtra",
+         "type": "React.ReactNode",
+         "doc": "Optional secondary sidebar groups (e.g. projects, folders, labels). Shown inside `Sidebar` when docked and reachable via the same `DrawerButton` → `Drawer` gesture in `rail`, `tabs`, `drawer` and narrow frames without duplicating primary `places`."
+        },
+        {
+         "name": "sidebarExtraLabel",
+         "type": "string",
+         "doc": "Accessible label for the `DrawerButton` / `Drawer` when opening `sidebarHeader` or `sidebarExtra` alone. Absent: `words.sidebar.open`."
+        },
+        {
+         "name": "sidebarFooter",
+         "type": "React.ReactNode",
+         "doc": "Optional footer for `Sidebar`, `Rail` or `Drawer` (e.g. `SidebarAccount`)."
+        },
+        {
+         "name": "drawerOpen",
+         "type": "boolean",
+         "doc": "Controlled open state of the navigation or secondary-groups `Drawer`. Omit for uncontrolled state."
+        },
+        {
+         "name": "onDrawerOpenChange",
+         "type": "((open: boolean) => void)",
+         "doc": "Called when the `Drawer` opens or closes."
+        },
+        {
+         "name": "pageHead",
+         "type": "Partial<PageHeadProps>",
+         "doc": "Optional overrides and additions for the narrow-frame `PageHead` (`title`, `description`, `start`, `end`, `search`, `searching`, `children`, `level`, `titleRef`)."
+        },
+        {
+         "name": "bottomAction",
+         "type": "BottomTabsAction",
+         "doc": "Optional protruding center action in narrow `BottomTabs` (the screen's one solid primary action under R3)."
+        },
+        {
+         "name": "swipePlaces",
+         "type": "boolean",
+         "doc": "Enable horizontal touch swipe between primary `places` when `BottomTabs` is active on narrow frames. Defaults to `true`. Pass `false` for screens with full-bleed horizontal canvases or maps."
+        },
+        {
+         "name": "overlays",
+         "type": "React.ReactNode",
+         "doc": "Optional dialogs, sheets or command palettes mounted inside `AppShell` so desktop overlays open below the title bar."
+        },
+        {
+         "name": "desktop",
+         "type": "boolean",
+         "doc": "Native desktop window mode forwarded to `AppShell desktop`."
+        },
+        {
+         "name": "dragProps",
+         "type": "Readonly<Record<`data-${string}`, string>>",
+         "doc": "Window drag attributes forwarded to `TitleBar` or the unified top row."
+        },
+        {
+         "name": "windowControls",
+         "type": "React.ReactNode",
+         "doc": "Window buttons (`WindowControls`) forwarded to `TitleBar` or the unified top row."
+        },
+        {
+         "name": "steps",
+         "type": "Partial<AppShellSteps>",
+         "doc": "Custom responsive width thresholds forwarded to `AppShell steps`."
+        },
+        {
+         "name": "contentLabel",
+         "type": "string",
+         "doc": "Accessible name of the main content region. Absent: the active place's label or brand name."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Enables gesture motion on `Sidebar`, `Rail`, `Drawer` and `DrawerButton`."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "doc": "Application content; constrained to the active `measure` when `'page'` or `'prose'`."
+        },
+        {
+         "name": "theme",
+         "type": "\"dreamdiver\" | \"neotokyo\" | ThemePreset | \"margin\" | \"kinetic\" | \"ashfall\"",
+         "doc": "Built-in theme id or custom `ThemePreset` whose preferred `frame` drives the shell."
+        },
+        {
+         "name": "frame",
+         "type": "Partial<FrameDef>",
+         "doc": "Optional partial overrides applied on top of `themeFrame(theme)`."
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "ThemeBrand",
+       "doc": "App identity passed to `ThemeShell`: a plain name or `{ name, mark, page }` for `ToolbarBrand`.",
+       "fields": [
+        {
+         "name": "name",
+         "type": "string"
+        },
+        {
+         "name": "mark",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "page",
+         "type": "string | readonly string[]"
+        }
+       ]
+      },
+      {
+       "name": "ThemePlace",
+       "doc": "One primary destination of an app rendered across every frame form (R6: icon required; R5: actionable counts only).",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Stable identifier matched against `place` and passed to `onPlaceChange`."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Visible label of the destination."
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "Semantic `IconName` or 16px glyph drawn beside the label (R6)."
+        },
+        {
+         "name": "activeIcon",
+         "type": "React.ReactNode",
+         "doc": "Optional filled or emphasized icon drawn when this place is active in `BottomTabs`."
+        },
+        {
+         "name": "count",
+         "type": "number",
+         "doc": "Optional actionable queue count shown on sidebar and drawer rows (R5: unread, inbox, due — never static totals)."
+        },
+        {
+         "name": "countLabel",
+         "type": "string",
+         "doc": "Accessible unit announced after `count` (e.g. `\"items\"`, `\"unread\"`)."
+        },
+        {
+         "name": "description",
+         "type": "React.ReactNode",
+         "doc": "Optional quiet subtitle shown under the title in narrow `PageHead`."
+        },
+        {
+         "name": "measure",
+         "type": "FrameMeasure",
+         "doc": "Overrides the active frame's `measure` for this destination (e.g. `'full'` for a board or split pane)."
+        },
+        {
+         "name": "ground",
+         "type": "FrameGround",
+         "doc": "Overrides the active frame's `ground` for this destination (e.g. `'paper'` for a list/form on a `'quiet'` frame — R4)."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean",
+         "doc": "Disables the destination without removing it (R14)."
+        }
+       ]
+      },
+      {
+       "name": "ThemeSearch",
+       "doc": "Search control placed in the shell's wide title bar: rendered as a centered expanding inset bar when `frame.searchBar === 'inset'`, or a compact toolbar button otherwise.",
+       "fields": [
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Accessible name of the search field or trigger («Search the workspace»)."
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "required": true,
+         "doc": "Current search text."
+        },
+        {
+         "name": "onValueChange",
+         "type": "(value: string) => void",
+         "required": true,
+         "doc": "Called as the user types or clears the search."
+        },
+        {
+         "name": "placeholder",
+         "type": "string",
+         "doc": "Placeholder shown inside the bar when empty."
+        },
+        {
+         "name": "shortcut",
+         "type": "string",
+         "doc": "Optional keyboard shortcut hint («Ctrl K»)."
+        },
+        {
+         "name": "open",
+         "type": "boolean",
+         "doc": "Controlled expanded state when the app also opens search from a key."
+        },
+        {
+         "name": "onOpenChange",
+         "type": "((open: boolean) => void)"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ThemeShellProps"
+     ]
+    },
+    {
      "file": "src/layout/title-bar.tsx",
      "about": "The bar at the top of a window: the place of its name and of its toolbar, on the same row as the buttons that\nminimize, maximize and close it. It is plain web: on a page in a browser it is the app's top bar and nothing else.\nWhat makes it the frame of a window is given from outside, so the toolkit knows no window API:\n- the empty parts of the bar move the window. The standard way is the `app-region` property, set in theme.css on the\n  bar and taken off every control inside it; a host that marks its drag regions with an attribute of its own gets it\n  through `dragProps`, which the bar, the toolbar inside it, its title and its spacers all carry (such a mark often\n  counts only on the element under the pointer);\n- the room the system keeps for its own buttons over the page (the window-controls overlay of an installed web app)\n  is left free: theme.css reads it into `--titlebar-start` and `--titlebar-end`, and an app can set the two itself;\n- where the system draws no buttons, `WindowControls` draws them and calls the app back; the app talks to its host.\n  On Windows 11 a host can lay the system's own hit area over the maximize button, so the Snap Layouts open from it:\n  the pointer then never reaches the page's button. `maximizeRef` gives the host the button to measure, and\n  `maximizeState` shows on it the hover and the press the system reports (Imago's window does this).\nThe bar is as tall as a dense control and 8px above and below it (`--titlebar-height`), on the page's own surface\nwith a line under it (R4: a line, no shadow). With `size=\"compact\"` it is the thin caption of a classic desktop\nprogram: the smallest control and 2px above and below it (32px at normal density), and the toolbar inside it takes\nthe small size by itself. Nothing else changes: it is a measure, chosen with a parameter.",
      "components": [
@@ -16939,7 +15892,7 @@
        "props": [
         {
          "name": "size",
-         "type": "\"compact\" | \"tall\" | \"default\"",
+         "type": "\"tall\" | \"compact\" | \"default\"",
          "doc": "`compact`: the thin caption of a classic desktop program, with small controls. `tall`: 8px more than the default, for a roomy window."
         },
         {
@@ -18317,7 +17270,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "One of Sigrid's icons, drawn while the logo loads, or in its place."
         }
        ]
@@ -19028,7 +17981,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…"
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…"
         },
         {
          "name": "items",
@@ -19644,7 +18597,7 @@
         },
         {
          "name": "headingLevel",
-         "type": "1 | 2 | 3 | 5 | 6 | 4",
+         "type": "5 | 3 | 1 | 2 | 4 | 6",
          "doc": "The level of the form and confirmation headings in the page outline. Defaults to 2."
         },
         {
@@ -20083,7 +19036,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "An icon before the name, by one of Sigrid's names, when it tells what the command does."
         }
        ]
@@ -20099,16 +19052,11 @@
      "types": [
       {
        "name": "LookText",
-       "doc": "The words of the other choices of the look, one for each choice (`BaseColorChoice`, `PaletteComboChoice`…).",
+       "doc": "The words of the other choices of the look, one for each choice (`BaseColorChoice`, `TonePresetChoice`…).",
        "fields": [
         {
          "name": "baseColor",
          "type": "BaseColorText",
-         "required": true
-        },
-        {
-         "name": "paletteCombo",
-         "type": "PaletteComboText",
          "required": true
         },
         {
@@ -20149,11 +19097,11 @@
      "components": [
       {
        "name": "BaseColorChoice",
-       "doc": "The base colour: the theme's own colours, one of the ready colours, or any colour. A colour makes the palette (`palette.ts`); `seed` is the colour a new palette starts from (the one on the page, so nothing jumps).",
+       "doc": "The base colour: the theme's own colours (`null`), one of the ready colours, or any `#rrggbb` seed colour. `seed` is the fallback hex shown in the colour input while the theme's own colour is active.",
        "props": [
         {
-         "name": "palette",
-         "type": "PalettePick | null",
+         "name": "color",
+         "type": "string | null",
          "required": true
         },
         {
@@ -20162,8 +19110,8 @@
          "required": true
         },
         {
-         "name": "onPalette",
-         "type": "(palette: PalettePick | null) => void",
+         "name": "onColor",
+         "type": "(color: string | null) => void",
          "required": true
         },
         {
@@ -20218,7 +19166,7 @@
         },
         {
          "name": "columns",
-         "type": "2 | 3"
+         "type": "3 | 2"
         },
         {
          "name": "children",
@@ -20380,49 +19328,8 @@
         },
         {
          "name": "movements",
-         "type": "readonly (\"reject\" | \"detent\" | \"cue\" | \"sidebar\" | \"drawer\" | \"dialog\" | \"progress\" | \"pop\" | \"palette\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"ava…",
+         "type": "readonly (\"sidebar\" | \"drawer\" | \"reject\" | \"detent\" | \"cue\" | \"dialog\" | \"progress\" | \"pop\" | \"palette\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"ava…",
          "doc": "Show only these individual movements beside the main switch. Omit for the full registry."
-        }
-       ]
-      },
-      {
-       "name": "PaletteComboChoice",
-       "doc": "How the palette shares the page: each card shows the palette that combination makes from the base colour.",
-       "props": [
-        {
-         "name": "theme",
-         "type": "ThemeDef",
-         "required": true
-        },
-        {
-         "name": "scheme",
-         "type": "ThemeScheme",
-         "required": true
-        },
-        {
-         "name": "tone",
-         "type": "ThemeTone | null",
-         "required": true
-        },
-        {
-         "name": "palette",
-         "type": "PalettePick | null",
-         "required": true
-        },
-        {
-         "name": "seed",
-         "type": "string",
-         "required": true
-        },
-        {
-         "name": "onPalette",
-         "type": "(palette: PalettePick) => void",
-         "required": true
-        },
-        {
-         "name": "text",
-         "type": "PaletteComboText",
-         "required": true
         }
        ]
       },
@@ -20521,7 +19428,7 @@
       },
       {
        "name": "TonePresetChoice",
-       "doc": "The tone, among three: each card shows that tone on the colours in use (the palette, or the theme).",
+       "doc": "The tone, among three: each card shows that tone on the colours in use.",
        "props": [
         {
          "name": "theme",
@@ -20531,11 +19438,6 @@
         {
          "name": "scheme",
          "type": "ThemeScheme",
-         "required": true
-        },
-        {
-         "name": "palette",
-         "type": "PalettePick | null",
          "required": true
         },
         {
@@ -20693,26 +19595,6 @@
          "type": "{ readonly label: string; readonly groups: Readonly<Record<MovementGroup, string>>; readonly keyboard: string; readonly quiet: string; readonly speed: { readonly label: (movement: string) => string; …",
          "required": true,
          "doc": "The fold with each movement on its own."
-        }
-       ]
-      },
-      {
-       "name": "PaletteComboText",
-       "fields": [
-        {
-         "name": "label",
-         "type": "string",
-         "required": true
-        },
-        {
-         "name": "hint",
-         "type": "string",
-         "required": true
-        },
-        {
-         "name": "combos",
-         "type": "Readonly<Record<\"soft\" | \"bold\" | \"clean\", ChoiceText>>",
-         "required": true
         }
        ]
       },
@@ -21238,7 +20120,7 @@
         },
         {
          "name": "lines",
-         "type": "1 | 2 | 3",
+         "type": "3 | 1 | 2",
          "doc": "Line budget matching the block's height (`1` single compact line, `2` title over inline time and detail for 45–60 min slots, `3` stacked title, time and detail for 75+ min slots). Absent: `1` when `compact`, else `3`."
         },
         {
@@ -22246,7 +21128,7 @@
       {
        "name": "applyKeptScheme",
        "call": "(options: SchemeCommandsOptions) => SchemeState",
-       "doc": "Puts the kept choice on the document's root (`applyTheme`) and says it: for the app's entry file, before React renders, so the scheme kept is on the root as soon as that script runs (what the page painted before it is the stylesheet's, in the system's scheme). Without `matchMedia` the system's choice is light; without a document (a server) it puts nothing and says the system's choice, drawn light."
+       "doc": "Puts the kept choice on the document's root (`applyTheme` or `applyThemePreset`) and says it: for the app's entry file, before React renders, so the scheme kept is on the root as soon as that script runs (what the page painted before it is the stylesheet's, in the system's scheme). Without `matchMedia` the system's choice is light; without a document (a server) it puts nothing and says the system's choice, drawn light."
       },
       {
        "name": "useSchemeCommands",
@@ -22307,7 +21189,7 @@
         },
         {
          "name": "pack",
-         "type": "\"neotokyo\" | \"desk\" | \"corporate\" | \"warm\" | \"focus\" | \"editorial\" | \"kinetic\"",
+         "type": "\"focus\" | \"neotokyo\" | \"editorial\" | \"kinetic\" | \"desk\" | \"corporate\" | \"warm\"",
          "doc": "Ambient sound pack used as the default for each cue, shared with the app's `InteractionSound`. Default `'corporate'`."
         },
         {
@@ -22469,12 +21351,12 @@
         },
         {
          "name": "leftIcon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "The icons of the two buttons. Default the two arrows."
         },
         {
          "name": "rightIcon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…"
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…"
         },
         {
          "name": "layout",
@@ -23062,12 +21944,12 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "A meaning of Sigrid's icons (`folder`, `file`…); a name Sigrid does not draw is an empty slot. In a tree where some rows have one, a row without keeps an empty slot (R6)."
         },
         {
          "name": "openIcon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "The icon of a branch while it is open (`folderOpen` for a `folder`). Absent: `icon`, open or closed."
         },
         {
@@ -24482,7 +23364,7 @@
         },
         {
          "name": "headingLevel",
-         "type": "2 | 3 | 4",
+         "type": "3 | 2 | 4",
          "doc": "Heading level used for each widget title (default 3)."
         },
         {
@@ -24510,7 +23392,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…"
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…"
         },
         {
          "name": "span",
@@ -25489,7 +24371,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "One of Sigrid's icons before the name."
         },
         {
@@ -25539,7 +24421,7 @@
         },
         {
          "name": "actionIcon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "The icon of that button, one of Sigrid's. Default `play`."
         },
         {
@@ -26263,7 +25145,7 @@
         },
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "In place of the panel's `params` (`DockTabParams`)."
         },
         {
@@ -26337,7 +25219,7 @@
        "fields": [
         {
          "name": "icon",
-         "type": "\"focus\" | \"delete\" | \"undo\" | \"feed\" | \"bold\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
          "doc": "An icon before the title."
         },
         {
@@ -28057,12 +26939,12 @@
    "files": [
     {
      "file": "src/sounds.ts",
-     "about": "Lazy loader for Sigrid's recorded per-ambient and starter sound sets (`@acaprino/sigrid/sounds`).\nLoads only the requested ambient chunk on demand so apps pay zero bytes for sound sets they do not use.",
+     "about": "Lazy loader for Sigrid's recorded per-pack and starter sound sets (`@acaprino/sigrid/sounds`).\nLoads only the requested sound pack chunk on demand so apps pay zero bytes for sound sets they do not use.",
      "functions": [
       {
-       "name": "loadAmbientSoundSamples",
-       "call": "(ambient: AmbientId) => Promise<InteractionSoundSamples>",
-       "doc": "Dynamically loads the seven recorded WAV cues for a given Sigrid ambient."
+       "name": "loadSoundPackSamples",
+       "call": "(pack: InteractionSoundPackId) => Promise<InteractionSoundSamples>",
+       "doc": "Dynamically loads the seven recorded WAV cues for a given Sigrid sound pack."
       },
       {
        "name": "loadStarterSoundSamples",
@@ -28070,9 +26952,9 @@
        "doc": "Dynamically loads the seven recorded starter WAV cues."
       },
       {
-       "name": "useAmbientSoundSamples",
-       "call": "(ambient: AmbientId | null) => InteractionSoundSamples | undefined",
-       "doc": "React hook that lazily loads the recorded WAV sample set for an active `AmbientId` (or `undefined` when `null`)."
+       "name": "useSoundPackSamples",
+       "call": "(pack: InteractionSoundPackId | null) => InteractionSoundSamples | undefined",
+       "doc": "React hook that lazily loads the recorded WAV sample set for an active `InteractionSoundPackId` (or `undefined` when `null`)."
       }
      ]
     }
@@ -28818,7 +27700,7 @@
         },
         {
          "name": "scheme",
-         "type": "\"dark\" | \"light\"",
+         "type": "\"light\" | \"dark\"",
          "doc": "Explicit scheme (`'light' | 'dark'`). Omitted: observes `document.documentElement.dataset.scheme`."
         },
         {
@@ -28912,7 +27794,7 @@
         },
         {
          "name": "scheme",
-         "type": "\"dark\" | \"light\"",
+         "type": "\"light\" | \"dark\"",
          "doc": "Explicit scheme (`'light' | 'dark'`). Omitted: observes `document.documentElement.dataset.scheme`."
         },
         {

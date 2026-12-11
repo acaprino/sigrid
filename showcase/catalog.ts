@@ -1,9 +1,9 @@
 // The showcase's two-tier navigation map:
 // - Tier 1 · Base (invariant engine): Rules (R1–R14 & ADHD flows), Parts (Primitives, Components, Layouts, Assemblies),
-//   and Engines (Color, Motion, Sound, Typography, Icons) — zero apps shown here.
-// - Tier 2 · Archetypes (closed artistic skins): one uniform page per direction (Dreamdiver, Neo-Tokyo, Margin,
-//   Kinetic, Ashfall) with Spec Card, Desktop + Phone Frame, Flagship Model App, and Side-by-Side Comparison.
-import type { ArchetypeId } from '../src/index'
+//   and Engines (Color & Palettes, Motion, Sound, Typography, Icons) — zero apps shown here.
+// - Tier 2 · Themes (generic complete themes): one uniform page per built-in theme (Dreamdiver, Neo-Tokyo, Margin,
+//   Kinetic, Ashfall) with Spec Card, Desktop + Phone Frame, Example App, and Side-by-Side Comparison.
+import type { ThemePresetId } from '../src/index'
 import type { IconName } from '../src/primitives'
 
 export type Chapter = {
@@ -17,7 +17,7 @@ export const OVERVIEW = {
   id: 'overview',
   label: 'Overview',
   icon: 'home',
-  description: 'Start here: two-tier map of the Base engine and the five closed Archetypes.',
+  description: 'Start here: two-tier map of the Base engine and the five generic Themes.',
 } as const satisfies Chapter
 
 export const TUTORIAL = {
@@ -158,77 +158,91 @@ export const BASE_PARTS_CHAPTERS = [
   { id: 'assemblies', label: 'Assemblies', icon: 'structure', description: 'Complete features: chat, agent steering, data tables, kanban, schedules, charts, graphs, and terminal.' },
 ] as const satisfies readonly Chapter[]
 
-/** Tier 1 · Interactive engines (Color, Motion, Sound, Typography, Icons — capped at 5 items). */
+/** Tier 1 · Interactive engines (Color & Palettes, Motion, Sound, Typography, Icons — capped at 5 items). */
 export const BASE_ENGINES_CHAPTERS = [
-  { id: 'foundations', label: 'Color', icon: 'colors', description: 'OKLCH seed generator, colour harmonies, semantic tokens, and hue scales.' },
+  { id: 'foundations', label: 'Color & Palettes', icon: 'colors', description: 'OKLCH palette generator, colour harmonies, curated palettes, semantic tokens, and hue scales.' },
   { id: 'motion', label: 'Motion', icon: 'animations', description: 'Spring and tween registry, easing curves, pace scaling, and per-movement controls.' },
   { id: 'sound', label: 'Sound', icon: 'volume', description: 'Seven procedural and recorded 48 kHz WAV interaction sound packs, cue by cue.' },
   { id: 'typography', label: 'Typography', icon: 'font', description: '7-step UI type scale, 12 bundled faces, tabular numeric fonts, and icon stroke pairing.' },
   { id: 'icons', label: 'Icons', icon: 'changeIcon', description: 'Browse all 8 official icon packs and search semantic icons in English or Italian.' },
 ] as const satisfies readonly Chapter[]
 
-export type DirectionViewId = `direction-${ArchetypeId}`
+export type ThemeViewId = `theme-${ThemePresetId}`
 
-export type DirectionChapter = Chapter & {
-  readonly id: DirectionViewId
-  readonly direction: ArchetypeId
+export type ThemeChapter = Chapter & {
+  readonly id: ThemeViewId
+  readonly theme: ThemePresetId
   readonly appName: string
   readonly origin: string
 }
 
-/** Tier 2 · Closed archetypes (5 uniform pages: Spec Card, Frame, Flagship App, Comparison). */
-export const DIRECTION_CHAPTERS: readonly DirectionChapter[] = [
+/** Tier 2 · Generic complete themes (5 uniform pages: Spec Card, Frame, Example App, Comparison). */
+export const THEME_CHAPTERS: readonly ThemeChapter[] = [
   {
-    id: 'direction-dreamdiver',
-    direction: 'dreamdiver',
+    id: 'theme-dreamdiver',
+    theme: 'dreamdiver',
     label: 'Dreamdiver',
     appName: 'Daodan Studio',
     origin: 'Imago desktop suite (Daodan, Xiox, Muro, Shinatama, Mukade)',
     icon: 'layers',
-    description: 'Native desktop suite: slate sheet frame, bold tabs, boxed keys, decisions, Kanban, voice studio & vault.',
+    description: 'Native desktop theme: slate sheet frame, bold tabs, boxed keys, decisions, Kanban, voice studio & vault.',
   },
   {
-    id: 'direction-neotokyo',
-    direction: 'neotokyo',
+    id: 'theme-neotokyo',
+    theme: 'neotokyo',
     label: 'Neo-Tokyo',
     appName: 'Relay HUD',
-    origin: 'Section 9 technical DevOps & multi-agent AI engineering HUD',
+    origin: 'Technical DevOps & multi-agent engineering HUD',
     icon: 'threads',
-    description: 'Section 9 industrial AI & DevOps HUD: abyssal obsidian/ice-titanium surfaces, 45° chamfers, Chakra Petch + Exo 2 + JetBrains Mono, agent steering, traces & terminal.',
+    description: 'Industrial HUD theme: obsidian/ice-titanium surfaces, 45° chamfers, Chakra Petch + Exo 2 + JetBrains Mono, traces & terminal.',
   },
   {
-    id: 'direction-desk',
-    direction: 'desk',
+    id: 'theme-margin',
+    theme: 'margin',
     label: 'Margin',
     appName: 'Margin Workstation',
-    origin: 'Jupiter desktop workstation (commit ff6590f)',
+    origin: 'High-density trading & operations workstation',
     icon: 'stats',
-    description: 'Trading terminal & dense ops: low menu+tabs bar, 22px monospaced rows, docked blotters, bento board, strategy DAG & wiki.',
+    description: 'Dense workstation theme: low menu+tabs bar, 22px monospaced rows, docked blotters, bento board, strategy DAG & wiki.',
   },
   {
-    id: 'direction-kinetic',
-    direction: 'kinetic',
+    id: 'theme-kinetic',
+    theme: 'kinetic',
     label: 'Kinetic',
     appName: 'Phazly',
-    origin: 'Phazly Calm mobile app (commit 61cc37d)',
+    origin: 'Calm consumer mobile app',
     icon: 'trophy',
-    description: 'Calm consumer mobile app: cool ground, 20px white cards, graphite selection, macro ring, 7-day diary, AI coach & streaks.',
+    description: 'Tactile mobile theme: cool ground, 20px white cards, graphite selection, macro ring, 7-day diary, AI coach & streaks.',
   },
   {
-    id: 'direction-clean',
-    direction: 'clean',
+    id: 'theme-ashfall',
+    theme: 'ashfall',
     label: 'Ashfall',
     appName: 'Venti Workspace',
-    origin: 'Qamille & Ethel professional back-office tools',
+    origin: 'Quiet editorial office workspace',
     icon: 'mail',
-    description: 'Pure white/charcoal office workspace with a regular menu bar and inset search: 3-column mail, filtered case tables, team schedule & guided onboarding.',
+    description: 'Pure white/charcoal office theme with a regular menu bar and inset search: 3-column mail, filtered case tables, team schedule & onboarding.',
   },
 ] as const
 
-export const directionViewOf = (direction: ArchetypeId): DirectionViewId => `direction-${direction}`
+export const themeViewOf = (theme: ThemePresetId): ThemeViewId => `theme-${theme}`
 
-export const findDirectionChapter = (viewOrId: string): DirectionChapter | undefined =>
-  DIRECTION_CHAPTERS.find((chapter) => chapter.id === viewOrId || chapter.direction === viewOrId)
+const LEGACY_THEME_VIEW_MAP: Readonly<Record<string, ThemePresetId>> = {
+  'direction-dreamdiver': 'dreamdiver',
+  'direction-neotokyo': 'neotokyo',
+  'direction-desk': 'margin',
+  'direction-margin': 'margin',
+  'direction-kinetic': 'kinetic',
+  'direction-clean': 'ashfall',
+  'direction-ashfall': 'ashfall',
+  desk: 'margin',
+  clean: 'ashfall',
+}
+
+export const findThemeChapter = (viewOrId: string): ThemeChapter | undefined => {
+  const mapped = LEGACY_THEME_VIEW_MAP[viewOrId]
+  return THEME_CHAPTERS.find((chapter) => chapter.id === viewOrId || chapter.theme === viewOrId || (mapped !== undefined && chapter.theme === mapped))
+}
 
 export type AdhdFlowId =
   | 'adhd-continuity'
@@ -329,7 +343,7 @@ export const VIEWS = [
   ...BASE_RULES_CHAPTERS,
   ...BASE_PARTS_CHAPTERS,
   ...BASE_ENGINES_CHAPTERS,
-  ...DIRECTION_CHAPTERS,
+  ...THEME_CHAPTERS,
   AGENTS_GUIDE,
 ] as const
 
@@ -466,7 +480,7 @@ const GROUPS = {
   ],
   layouts: [
     { label: 'Frame and regions', icon: 'layout', items: [
-      { id: 'archetype-shell', title: 'ArchetypeShell', description: 'Archetype-driven shell that adapts frame, navigation, status strip, ground, and measure', importSnippet: "import { ArchetypeShell } from '@acaprino/sigrid/layout'", keywords: 'archetype ambient frame hud workstation workspace feed focus reading scoreboard responsive AppShell' },
+      { id: 'theme-shell', title: 'ThemeShell', description: 'Theme-driven shell that adapts frame, navigation, status strip, ground, and measure', importSnippet: "import { ThemeShell } from '@acaprino/sigrid/layout'", keywords: 'theme frame hud workstation workspace feed focus reading scoreboard responsive AppShell' },
       { id: 'cover-layout', title: 'CoverLayout', description: 'Full-bleed first screen with focal photo, headline, and bottom action sheet', importSnippet: "import { CoverLayout } from '@acaprino/sigrid/layout'", keywords: 'cover welcome splash onboarding hero photo first screen mobile' },
       { id: 'toolbar', title: 'Toolbar and TitleBar', description: 'Brand, breadcrumbs, actions, and window buttons', importSnippet: "import { TitleBar, Toolbar, ToolbarBrand, ToolbarButton } from '@acaprino/sigrid/layout'", keywords: 'ToolbarButton ToolbarBrand WindowControls' },
       { id: 'menubar', title: 'Menubar', description: 'Desktop File/Edit/View strip with arrow keys', importSnippet: "import { Menubar } from '@acaprino/sigrid/layout'", keywords: 'desktop file edit view commands keyboard' },
@@ -490,8 +504,8 @@ const GROUPS = {
   ],
   foundations: [
     { label: 'Color & tokens', icon: 'colors', items: [
-      { id: 'themes-colors', title: 'Themes & Colors', description: 'Curated colour themes with harmony & glass previews, plus a 12-step OKLCH analyzer', importSnippet: "import { colorTheme, applyTheme, tokensFor } from '@acaprino/sigrid'", keywords: 'theme themes gallery colors generator palette scale hex oklch harmony glass contrast redline fusion orchid wine ash cosmic latte laser lemon royal blue tokyo indigo' },
-      { id: 'palettes', title: 'Palettes', description: 'Compare light, dark, and all 3 tones side by side', importSnippet: "import { paletteTheme, presetTone } from '@acaprino/sigrid'", keywords: 'theme colors strip tone' },
+      { id: 'themes-colors', title: 'Palettes & OKLCH Generator', description: 'Curated colour palettes with harmony & glass previews, plus a 12-step OKLCH analyzer', importSnippet: "import { colorPalette, applyTheme, tokensFor } from '@acaprino/sigrid'", keywords: 'theme palette palettes gallery colors generator scale hex oklch harmony glass contrast redline fusion orchid wine ash cosmic latte laser lemon royal blue tokyo indigo' },
+      { id: 'palettes', title: 'Palette comparison', description: 'Compare light, dark, and all 3 tones side by side', importSnippet: "import { colorPalette, presetTone } from '@acaprino/sigrid'", keywords: 'theme colors strip tone' },
       { id: 'tokens', title: 'Tokens', description: 'Semantic surfaces, inks, accents, radii, shadows', importSnippet: "import { tokensFor, themeVariables } from '@acaprino/sigrid'", keywords: 'surfaces inks borders radii shadows spacing typography' },
       { id: 'hue-scales', title: 'Tints and scales', description: '18 OKLCH hues across 12 perceptual steps', importSnippet: "import { hueScale, grayScale } from '@acaprino/sigrid'", keywords: 'hue scale gray radix' },
       { id: 'theme-hooks', title: 'Theme hooks', description: 'Boxed keys, strong borders, bold tabs, glass', importSnippet: "import { applyTheme } from '@acaprino/sigrid'", keywords: 'boxed keys strong borders bold tabs tall strip glass' },
@@ -512,7 +526,7 @@ const GROUPS = {
   ],
   sound: [
     { label: 'Sound engine', icon: 'volume', items: [
-      { id: 'sound-sets', title: 'Sound sets', description: 'Listen to all 7 interaction sound sets across the 5 archetypes, synthesized or recorded, cue by cue', importSnippet: "import { InteractionSound } from '@acaprino/sigrid'", keywords: 'sound sounds audio system packs sets archetype ambient neotokyo desk corporate warm focus editorial kinetic starter wav recorded web audio cue listen play volume InteractionSound SoundSettings useKeptSound suoni' },
+      { id: 'sound-sets', title: 'Sound sets', description: 'Listen to all 7 interaction sound packs across Sigrid themes, synthesized or recorded, cue by cue', importSnippet: "import { InteractionSound } from '@acaprino/sigrid'", keywords: 'sound sounds audio system packs sets theme neotokyo margin desk corporate warm focus editorial kinetic starter wav recorded web audio cue listen play volume InteractionSound SoundSettings useKeptSound suoni' },
     ] },
   ],
   typography: [
@@ -556,18 +570,18 @@ const openDemo: Record<string, string> = {
 }
 const demoForOpen = (name: string) => findDemo(openDemo[name] ?? '')
 
-/** Maps legacy `#examples-*` bookmarks to the closest Tier 2 Direction page. */
-const LEGACY_EXAMPLE_DIRECTION: Readonly<Record<string, DirectionViewId>> = {
-  'examples-runbench': 'direction-neotokyo',
-  'examples-plate': 'direction-kinetic',
-  'examples-stride': 'direction-kinetic',
-  'examples-ridge': 'direction-kinetic',
-  'examples-farther': 'direction-kinetic',
-  'examples-mailroom': 'direction-clean',
-  'examples-field-studio': 'direction-clean',
-  'examples-hours': 'direction-clean',
-  'examples-pocket-ledger': 'direction-clean',
-  'examples-almanac': 'direction-desk',
+/** Maps legacy `#examples-*` bookmarks to the closest Tier 2 Theme page. */
+const LEGACY_EXAMPLE_THEME: Readonly<Record<string, ThemeViewId>> = {
+  'examples-runbench': 'theme-neotokyo',
+  'examples-plate': 'theme-kinetic',
+  'examples-stride': 'theme-kinetic',
+  'examples-ridge': 'theme-kinetic',
+  'examples-farther': 'theme-kinetic',
+  'examples-mailroom': 'theme-ashfall',
+  'examples-field-studio': 'theme-ashfall',
+  'examples-hours': 'theme-ashfall',
+  'examples-pocket-ledger': 'theme-ashfall',
+  'examples-almanac': 'theme-margin',
 }
 
 export type Destination = { view: ViewId; id: string }
@@ -576,8 +590,8 @@ export function destination(rawView: string | null, id = '', open = ''): Destina
   if (id === 'colors-generator' || id === 'theme-gallery') {
     return { view: 'foundations', id: 'themes-colors' }
   }
-  if (id === 'ambient-shell') {
-    return { view: 'layouts', id: 'archetype-shell' }
+  if (id === 'ambient-shell' || id === 'archetype-shell') {
+    return { view: 'layouts', id: 'theme-shell' }
   }
   // Single-tool engines open their interactive workspace directly instead of a 1-card index.
   if (rawView === 'sound' && !id) return { view: 'sound', id: 'sound-sets' }
@@ -595,10 +609,10 @@ export function destination(rawView: string | null, id = '', open = ''): Destina
   if (id.startsWith('adhd-')) return { view: 'adhd-flows', id }
   if (id === 'patterns' || id.startsWith('practices-')) return { view: 'layouts', id }
   if (id.startsWith('examples-')) {
-    return { view: LEGACY_EXAMPLE_DIRECTION[id] ?? 'direction-dreamdiver', id: '' }
+    return { view: LEGACY_EXAMPLE_THEME[id] ?? 'theme-dreamdiver', id: '' }
   }
-  const directionChapter = findDirectionChapter(rawView ?? '') ?? findDirectionChapter(id)
-  if (directionChapter) return { view: directionChapter.id, id }
+  const themeChapter = findThemeChapter(rawView ?? '') ?? findThemeChapter(id)
+  if (themeChapter) return { view: themeChapter.id, id }
   if (id.startsWith('guidelines-')) return { view: 'guidelines', id }
   if (id.startsWith('philosophy-')) return { view: 'philosophy', id }
   if (id.startsWith('agents-')) return { view: 'agents', id }
@@ -613,7 +627,7 @@ export function destination(rawView: string | null, id = '', open = ''): Destina
     rawView === 'practices'
       ? 'layouts'
       : rawView === 'examples' || rawView === 'prototypes'
-        ? 'direction-dreamdiver'
+        ? 'theme-dreamdiver'
         : undefined
   return { view: view ?? legacyView ?? 'overview', id }
 }

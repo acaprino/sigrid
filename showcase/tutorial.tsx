@@ -17,7 +17,7 @@ import {
   TOUCH_TARGET,
   apca,
   applyFont,
-  colorTheme,
+  colorPalette,
   contrast,
   createInteractionBridge,
   densityVariables,
@@ -150,7 +150,7 @@ function SeedStep({
   const [applied, setApplied] = React.useState(false)
 
   const previewTheme = React.useMemo(
-    () => colorTheme({ id: 'tutorial-seed', label: 'Preview', color: seed, harmony: 'monochromatic' }),
+    () => colorPalette({ id: 'tutorial-seed', label: 'Preview', color: seed, harmony: 'monochromatic' }),
     [seed],
   )
   const vars = React.useMemo(
@@ -170,9 +170,9 @@ function SeedStep({
   const textRatio = contrast(accentHex, paperHex)
 
   const code = [
-    `import { applyTheme, colorTheme } from '@acaprino/sigrid'`,
+    `import { applyTheme, colorPalette } from '@acaprino/sigrid'`,
     ``,
-    `const theme = colorTheme({ id: 'my-app', label: 'My App', color: '${seed}' })`,
+    `const palette = colorPalette({ id: 'my-app', label: 'My App', color: '${seed}' })`,
     `applyTheme(document.documentElement, { theme })`,
   ].join('\n')
 
@@ -298,7 +298,7 @@ function HarmonyStep({
 
   const allVars = React.useMemo(() => {
     const compute = (mode: ColorHarmony) => {
-      const theme = colorTheme({ id: `tutorial-${mode}`, label: mode, color: initialColor, harmony: mode })
+      const theme = colorPalette({ id: `tutorial-${mode}`, label: mode, color: initialColor, harmony: mode })
       return themeVariables({ theme, scheme, tone: presetTone(toneName), harmony: mode })
     }
     return {
@@ -315,7 +315,7 @@ function HarmonyStep({
     .filter((hex): hex is string => Boolean(hex))
 
   const code = [
-    `const theme = colorTheme({`,
+    `const palette = colorPalette({`,
     `  id: 'my-app',`,
     `  label: 'My App',`,
     `  color: '${initialColor}',`,
@@ -455,7 +455,7 @@ function SurfacesStep({
   } as React.CSSProperties), [density, radii])
 
   const code = [
-    `const theme = colorTheme({ id: 'app', label: 'App', color: '#00857a', shape: '${shape}' })`,
+    `const palette = colorPalette({ id: 'app', label: 'App', color: '#00857a', shape: '${shape}' })`,
     `applyTheme(document.documentElement, { theme })`,
     `applyDensity(document.documentElement, '${density}')`,
   ].join('\n')
@@ -1155,7 +1155,7 @@ function LayoutStep({ animated }: { animated: boolean }) {
         footerLink={
           <>
             <See view="layouts">Explore Layouts</See>
-            <See view="direction-neotokyo">Inspect 5 flagship direction apps</See>
+            <See view="theme-neotokyo">Explore the 5 built-in themes</See>
           </>
         }
         animated={animated}

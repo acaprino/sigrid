@@ -6,14 +6,13 @@
 // assemblies that rest on a library an app may not need have entries of their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`,
 // `/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/chart`). No app concepts anywhere: each app composes its screens on top of this (the example
 // applications are in `agents/examples`).
-export { AMBIENTS, AMBIENT_IDS, FRAME_IDS, ambientById, ambientFrame, ambientSounds, ambientTheme, ambientTone, applyAmbient, isAmbientId, isFrameId, type AmbientDef, type AmbientIconPackId, type AmbientId, type AmbientThemePick, type ApplyAmbientOptions, type FrameDef, type FrameGround, type FrameId, type FrameMeasure, type FrameNav, type FrameShell, type FrameTop } from './ambients'
-export { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, colorTheme, harmonyColors, isColorHarmony, spotFor, spotOf, type ColorHarmony, type ColorThemePick } from './color-theme'
+export { FRAME_IDS, isFrameId, type FrameBar, type FrameDef, type FrameFoot, type FrameGround, type FrameId, type FrameMeasure, type FrameNav, type FrameShell, type FrameTop, type FrameWindow, type IconPackId } from './frame'
+export { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, colorPalette, harmonyColors, isColorHarmony, spotFor, spotOf, type ColorHarmony, type ColorPalettePick } from './color-palette'
 export { COLORS, COLOR_NAMES, colorHue, markHueAttrs } from './colors'
-export { ARCHETYPES, ARCHETYPE_ATTRIBUTE, ARCHETYPE_IDS, applyArchetype, archetypeById, archetypeFrame, archetypeProfile, archetypeSounds, archetypeTheme, archetypeThemes, archetypeTone, isArchetypeId, type ApplyArchetypeOptions, type ArchetypeDef, type ArchetypeIconPackId, type ArchetypeId, type ArchetypeLook, type ArchetypeThemePick, type ArchetypeThemePreset } from './archetypes'
-export { DIRECTIONS, DIRECTION_ATTRIBUTE, DIRECTION_IDS, applyDirection, directionById, directionFrame, directionProfile, directionSounds, directionTheme, directionThemes, directionTone, isDirectionId, type ApplyDirectionOptions, type DirectionDef, type DirectionId, type DirectionThemePick } from './archetypes'
+export { ASHFALL_THEME, DREAMDIVER_THEME, KINETIC_THEME, MARGIN_THEME, NEOTOKYO_THEME, THEME_PRESETS, THEME_PRESET_IDS, applyThemePreset, defineTheme, extendTheme, isThemePreset, isThemePresetId, themeFrame, themePalettes, themePresetById, themePresetTone, themeProfile, themeSounds, themeSpec, type ApplyThemePresetOptions, type ThemeLook, type ThemePalettePreset, type ThemePreset, type ThemePresetId, type ThemePresetOverride, type ThemeSpecPick } from './theme-presets'
 export { DEFAULT_DENSITY, DENSITIES, DENSITY_LIMITS, DENSITY_VARIABLES, TOUCH_TARGET, applyDensity, densityById, densityOf, densityVariables, densityWith, isDensityId, type Density, type DensityDef, type DensityId, type DensityOverride } from './density'
 export { HUE_NAMES, grayScale, hueColor, hueScale, isHueName, namedTheme, type HueName, type HueScale, type NamedThemePick } from './hues'
-export { HARMONIES, accentSuggestions, duoTheme, pageTint, type AccentSuggestion, type DuoPick, type Harmony } from './harmony'
+export { accentSuggestions, pageTint, type AccentSuggestion, type AccentSuggestionHarmony } from './harmony'
 export { APP_HEIGHT_VAR, APP_OFFSET_TOP_VAR, useAppHeight } from './internal/app-height'
 export { guardDesktop, isBrowserKey, useDesktopGuard, type DesktopGuardOptions } from './internal/desktop-guard'
 export { DirectionProvider, WritingDirectionProvider } from './internal/direction'
@@ -37,7 +36,6 @@ export { PortalContainerProvider, usePortalContainer } from './internal/portal-c
 export { TAG_COLOR, TAG_HUES, TAG_PILL, tagColorAttrs, tagHue } from './internal/tag-color'
 export { PROFILES, PROFILE_IDS, isProfileId, profileById, profileMotion, profileTone, type ProfileDef, type ProfileId } from './profiles'
 export { cn } from './lib/utils'
-export { PALETTE_COMBOS, palettePick, paletteTheme, type PaletteCombo, type PalettePick } from './palette'
 export { BUNDLED_FONT_IDS, DARK_DEPTHS, DARK_TINTS, DEFAULT_CHARTS, DEFAULT_CHROME, DEFAULT_DARK_DEPTH, DEFAULT_DARK_TINT, DEFAULT_ELEVATION, DEFAULT_FONT, DEFAULT_ROOM, DEFAULT_SHAPE, DEFAULT_TYPE_SCALE, DISPLAY_FONT, FONTS, SHAPE_RADII, SIDEBAR_KINDS, SYSTEM_FONT, THEME_CHARTS, THEME_CHROMES, THEME_ELEVATIONS, THEME_ROOMS, THEME_SHAPES, THEME_TYPE_SCALES, isSidebarKind, isThemeCharts, isThemeChrome, isThemeElevation, isThemeRadii, isThemeRoom, isThemeShape, isThemeTypeScale, themeDark, type DarkDepth, type DarkTint, type FontDef, type FontId, type GlassLevels, type PaletteProfile, type SidebarKind, type Surfaces, type ThemeCharts, type ThemeChrome, type ThemeDark, type ThemeDef, type ThemeElevation, type ThemeRadii, type ThemeRoom, type ThemeShape, type ThemeTypeScale } from './theme-catalog'
 export { DARK_POLARITY_LC, FIXED, LABEL_LC, LABEL_WCAG, STATUS, activeOf, apca, contrast, fillLabel, fit, fromHex, hoverOf, labelReads, luminance, over, solveFill, solveMark, themeTokens, toHex, tokensFor, type Oklch, type ThemeScheme, type ThemeTokens } from './theme-engine'
 export { DEFAULT_TONE_INTENSITY, DEFAULT_TONE_LIGHT, OWN_BACKGROUNDS, OWN_SECONDS, OWN_SIDEBARS, OWN_TINTS, TONE_INTENSITIES, TONE_LIGHTS, TONE_PRESETS, isAccentColor, ownTheme, presetTone, themeTone, tonePresetOf, type OwnTheme, type ThemeTone, type TonePreset } from './theme-engine'

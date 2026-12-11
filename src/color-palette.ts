@@ -1,5 +1,5 @@
-// A theme from one colour, an optional wheel harmony (`monochromatic`, `complementary`, `analogous`, `tetradic`) and
-// an optional user-chosen spot colour: the theme colour sets the buttons, links and focus ring; the active harmony
+// An OKLCH colour palette from one seed colour, an optional wheel harmony (`monochromatic`, `complementary`, `analogous`,
+// `tetradic`) and an optional custom spot colour: the seed sets primary controls, links and focus ring; the active harmony
 // derives the remaining semantic CSS tokens (selection, spot, marks and `--color-harmony-1..4`) on the OKLCH wheel,
 // and all chromatic roles — including the spot — scale together across the three vividness presets (`calm`, `balanced`,
 // `vivid`) while holding WCAG/APCA contrast.
@@ -8,15 +8,15 @@ import { fit, fromHex, harmonyColors, isAccentColor, spotFor, toHex } from './th
 
 export { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, harmonyColors, isColorHarmony, spotFor, type ColorHarmony }
 
-/** Below this the theme colour is a gray and has no hue to start from. */
+/** Below this the seed colour is a gray and has no hue to start from. */
 const GRAY = 0.02
 const GRAY_HUE = 190
 
-/** What a colour theme is made from. */
-export interface ColorThemePick {
+/** What an OKLCH colour palette (and optional surface/look dials) is built from. */
+export interface ColorPalettePick {
   readonly id: string
   readonly label: string
-  /** The theme colour, `#rrggbb`. */
+  /** The brand seed colour, `#rrggbb`. */
   readonly color: string
   /**
    * Colour-wheel harmony mode (`monochromatic`, `complementary`, `analogous`, `tetradic`). Controls how CSS tokens
@@ -85,7 +85,7 @@ const gray = (L: number) => toHex({ L, C: 0, h: 0 })
 /** The accent of a hue in each scheme, for `accentAt: 'scheme'`: where it reads best as text and as a fill there. */
 const SCHEME_ACCENT = { light: { L: 0.47, C: 0.13 }, dark: { L: 0.82, C: 0.12 } } as const
 /**
- * The glass of a colour theme, read only under `material: 'glass'`: the ground, the work area and what floats, each its own
+ * The glass of a palette, read only under `material: 'glass'`: the ground, the work area and what floats, each its own
  * gray at this opacity. The engine raises one where its text would fall short.
  */
 const GLASS_ALPHA = { light: { ground: 'e0', sheet: 'f2', float: 'f7' }, dark: { ground: 'cc', sheet: 'f0', float: 'f5' } } as const
@@ -93,11 +93,11 @@ const glassOf = (scheme: 'light' | 'dark', ground: string, sheet: string, float:
 
 /** The most a ground's hue tints the grays, in each scheme: a breath, never a colour of its own. */
 const GROUND_TINT = { light: 0.004, dark: 0.02 } as const
-/** Fallback neutral slate hue when the theme colour itself has no hue. */
+/** Fallback neutral slate hue when the seed colour itself has no hue. */
 const NEUTRAL_SLATE_HUE = 248
 
 /** The spot colour a pick resolves to, as `#rrggbb`, or `undefined` when none (monochromatic or `spot: null`). */
-export function spotOf(pick: Pick<ColorThemePick, 'color' | 'harmony' | 'spot'>): string | undefined {
+export function spotOf(pick: Pick<ColorPalettePick, 'color' | 'harmony' | 'spot'>): string | undefined {
   if (pick.spot === null) return undefined
   if (isAccentColor(pick.spot)) return pick.spot.toLowerCase()
   const base = isAccentColor(pick.color) ? fromHex(pick.color) : { L: 0.5, C: 0, h: GRAY_HUE }
@@ -106,22 +106,9 @@ export function spotOf(pick: Pick<ColorThemePick, 'color' | 'harmony' | 'spot'>)
 }
 
 /**
- * The theme the engine builds a colour theme's tokens from: neutral grays in both schemes and in every tone (the theme
- * has no chroma of its own, and no tone moves a surface; `hue` only turns the user's colours, as in every theme). The
- * sidebar is the ground, a step below the page in both schemes (about 1.07:1 in light and 1.09:1 in dark with the tone as designed); the
- * sheets are a step above the page: pure white in light, and only there, on a near-white page about as light as the
- * catalog's, which does not glare; in dark the catalog's anthracite. The colour is in the buttons and the selection,
- * the spot in what asks for attention; in dark it is lifted to stay brilliant.
- *
- * The lightness values are bound by what the engine derives from them (`startOf` and `tokensFor` in theme-engine.ts).
- * In dark, muted text must hold 4.5:1 on both the raised surfaces and the selection tint. In light the soft background of the accent is the page
- * minus 0.035, and the picked colour must hold 4.5:1 on it to stay the accent as text: a darker page turns more picks
- * to the darker step. A light sidebar below 0.964 turns the label of some mid-tone fills in the default tone.
- */
-/**
  * Builds the neutral surface ladder (page, sidebar, raised, line, ink, dark muted ink and glass) for a scheme from a
  * theme hue and optional ground override (`undefined`/`null`/`'neutral'` for pure neutral grays, `#rrggbb` for an
- * explicit ground tint). Shared by `colorTheme` and `ThemePick.ground` so presets and custom themes converge on the
+ * explicit ground tint). Shared by `colorPalette` and `ThemePick.ground` so presets and custom themes converge on the
  * same surface calculation.
  */
 export function groundSurfacesFor(
@@ -170,7 +157,11 @@ export function groundSurfacesFor(
   }
 }
 
-export function colorTheme(pick: ColorThemePick): ThemeDef {
+/**
+ * Builds a contrast-verified OKLCH `ThemeDef` from one brand seed colour on neutral gray surfaces (or an optional
+ * tinted ground / surface ladder), with optional wheel harmony, spot, sidebar style and look dials.
+ */
+export function colorPalette(pick: ColorPalettePick): ThemeDef {
   const safeColor = isAccentColor(pick.color) ? pick.color.toLowerCase() : toHex({ L: 0.5, C: 0, h: GRAY_HUE })
   const p = fromHex(safeColor)
   // Never exactly zero: zero chroma would be a theme whose accent is the ink itself.

@@ -21,7 +21,7 @@ import { Empty, PreviewCard, SearchField } from '../src/components'
 import {
   ADHD_FLOWS,
   DEMO_GROUPS,
-  DIRECTION_CHAPTERS,
+  THEME_CHAPTERS,
   TUTORIAL_CHAPTERS,
   VIEWS,
   demoCount,
@@ -114,7 +114,7 @@ export function Overview({
           <Column gap="sm">
             <Heading id="showcase-title" tabIndex={-1} size="page">Build with Sigrid</Heading>
             <p className="max-w-prose text-base leading-7 text-ink-soft">
-              One invariant ADHD-first Base (rules, four levels of parts, and five interactive engines) dressed by five closed Archetypes — try any archetype in place from the top bar.
+              One invariant ADHD-first Base (rules, four levels of parts, and five interactive engines) styled by five generic Themes — try any theme in place from the top bar.
             </p>
           </Column>
           <Cluster gap="sm" wrap>
@@ -126,9 +126,9 @@ export function Overview({
               <Icon name="layers" />
               Browse parts
             </Button>
-            <Button variant="outline" onClick={() => go('direction-dreamdiver')}>
+            <Button variant="outline" onClick={() => go('theme-dreamdiver')}>
               <Icon name="colors" />
-              Explore archetypes
+              Explore themes
             </Button>
           </Cluster>
 
@@ -164,40 +164,40 @@ export function Overview({
               icon="tasks"
               title="Rules &amp; ADHD flows"
               meta={`R1–R14 · ${ADHD_FLOWS.length} flows`}
-              description="Invariants that never change across archetypes: one action, monotonic depth, still frames, and shame-free focus."
+              description="Invariants that never change across themes: one action, monotonic depth, still frames, and shame-free focus."
               view="adhd-flows"
             />
             <TrackCard
               icon="layers"
               title="Parts catalog"
               meta="4 levels"
-              description="Primitives, Components, Layouts, and Assemblies — each shown once and re-dressed live by the top archetype picker."
+              description="Primitives, Components, Layouts, and Assemblies — each shown once and re-styled live by the top theme picker."
               view="components"
             />
             <TrackCard
               icon="sliders"
               title="Interactive engines"
               meta="5 engines"
-              description="Color (OKLCH + APCA), Motion, Sound, Typography, and 8 official Icon packs ready to operate."
+              description="Color & Palettes (OKLCH + APCA), Motion, Sound, Typography, and 8 official Icon packs ready to operate."
               view="foundations"
             />
           </Grid>
         </Column>
 
-        {/* Tier 2 · Archetypes — 5 closed skins, each with its flagship model app (spacious 2/3-col grid, no title collisions). */}
-        <Column as="section" aria-labelledby="overview-directions-title" gap="md">
-          <Heading level={2} size="label" id="overview-directions-title">
-            Tier 2 · Archetypes (5 closed skins &amp; flagship apps)
+        {/* Tier 2 · Themes — 5 generic complete themes, each with an interactive example app. */}
+        <Column as="section" aria-labelledby="overview-themes-title" gap="md">
+          <Heading level={2} size="label" id="overview-themes-title">
+            Tier 2 · Themes (5 generic themes &amp; example apps)
           </Heading>
           <Grid min="md" gap="md">
-            {DIRECTION_CHAPTERS.map((dir) => (
+            {THEME_CHAPTERS.map((entry) => (
               <TrackCard
-                key={dir.id}
-                icon={dir.icon}
-                title={dir.label}
-                meta={dir.appName}
-                description={dir.description}
-                view={dir.id}
+                key={entry.id}
+                icon={entry.icon}
+                title={entry.label}
+                meta={entry.appName}
+                description={entry.description}
+                view={entry.id}
               />
             ))}
           </Grid>

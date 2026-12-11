@@ -8,8 +8,8 @@
 
 /** The rules of the audit, in the order they are reported, and what each one asks. */
 export const RULES = {
-  'type-size': 'Text uses the base R7 scale (12, 13, 14, 16, 18, 20, 24px) or the active archetype’s expression (R7)',
-  'type-weight': 'Text uses 400, 500 or 600, or 700 where the active archetype or role declares it (R7)',
+  'type-size': 'Text uses the base R7 scale (12, 13, 14, 16, 18, 20, 24px) or the active theme’s typeScale (R7)',
+  'type-weight': 'Text uses 400, 500 or 600, or 700 where the active theme or role declares it (R7)',
   spacing: 'Padding and gaps land on the 2px half step of the 4px grid (R7)',
   radius: "A corner is one of the theme's radii, concentric to one, or round (R7)",
   'inline-style': 'No colour, size, space, radius or shadow written by hand in a style attribute',
@@ -25,7 +25,7 @@ export const RULES = {
  * selector matches, for one rule or (with no `rule`) for all; `touch` says the view is a finger's, which is when
  * `target-size` is measured.
  * @param {{ rules?: Record<string, string>, ignore?: { selector: string, rule?: string }[], touch?: boolean }} [options]
- * @returns {{ findings: { rule: string, where: string, text: string, message: string, known?: true }[], elements: number, checked: string[], notChecked: string[], direction?: string }}
+ * @returns {{ findings: { rule: string, where: string, text: string, message: string, known?: true }[], elements: number, checked: string[], notChecked: string[], theme?: string }}
  */
 export function auditPage(options) {
   const { rules = {}, ignore = [], touch = false } = options ?? {}
@@ -332,7 +332,7 @@ export function auditPage(options) {
       const r = raw.endsWith('%') ? (parseFloat(raw) / 100) * Math.min(box.width, box.height) : parseFloat(raw)
       const roundShape = r >= Math.min(box.width, box.height) / 2 - 0.5
       // Between the smallest radius and the cap of a concentric container every value is a step of some part.
-      // The radii are those of the theme the part stands in: an archetype or a theme put on a part of the page (a
+      // The radii are those of the theme the part stands in: a complete theme or palette put on a part of the page (a
       // preview, a frame) has its own, which the root does not know.
       const own = (name, fallback) => {
         const px = parseFloat(style.getPropertyValue(name))
@@ -456,8 +456,8 @@ export function auditPage(options) {
 
   probe.remove()
   notChecked.push('a screen behind an interaction (an open dialog, a later step)', 'hover, focus and pressed states', 'the accent where it does not belong', 'a navigation row without an icon', 'the hierarchy of the screen')
-  // The archetype of the page (`applyArchetype`), where it names one: the measures above are read from the
-  // tokens as computed, so they are the archetype's own and no archetype is held to another's geometry.
-  const direction = document.documentElement.getAttribute('data-archetype')
-  return { findings, elements, checked: ALL.filter((rule) => on(rule)), notChecked, ...(direction ? { direction } : {}) }
+  // The theme of the page (`applyTheme` / `applyThemePreset`), where it names one: the measures above are read from
+  // the tokens as computed, so every theme is verified against its own geometry.
+  const theme = document.documentElement.getAttribute('data-theme')
+  return { findings, elements, checked: ALL.filter((rule) => on(rule)), notChecked, ...(theme ? { theme } : {}) }
 }

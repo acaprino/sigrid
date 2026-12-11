@@ -107,7 +107,7 @@ const SKILLS: readonly (readonly [string, React.ReactNode])[] = [
 ]
 
 const LOOK: readonly (readonly [string, React.ReactNode])[] = [
-  ['Colours', <>One colour of the app’s own, given to <Code>colorTheme</Code>. The engine works out every token from it in light and in dark and holds the contrast. <Code>sigrid-colors</Code> prints what a colour gives before it is chosen.</>],
+  ['Themes & palettes', <>Pick a generic theme (<Code>extendTheme</Code>) or a single-seed palette (<Code>colorPalette</Code>). The engine works out every token in light and dark and holds the contrast. <Code>sigrid-colors</Code> prints what a colour gives before it is chosen.</>],
   ['Light and dark', <>Three commands of the palette, the same in every app: <Code>applyKeptScheme</Code> in the entry file, <Code>useSchemeCommands</Code> inside <Code>CommandsProvider</Code>. No switch is drawn.</>],
   ['Typography', <>Seven sizes and three weights, through <Code>Text</Code> and <Code>Heading</Code>. The fonts are <Code>applyFont</Code> and <Code>applyHeadingFont</Code>.</>],
   ['Spacing and corners', <>A 4px grid through the layout parts (<Code>Column</Code>, <Code>Cluster</Code>, <Code>Grid</Code>); the density is <Code>applyDensity</Code>, the corners the theme’s <Code>shape</Code>.</>],

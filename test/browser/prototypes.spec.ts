@@ -1,10 +1,10 @@
-// Product-like flows across the two-tier showcase: persistent top Direction selector on Tier 1,
-// flagship multi-place direction apps on Tier 2, Undo feedback, Wizard continuity, and R14 frame stability.
+// Product-like flows across the two-tier showcase: persistent top Theme selector on Tier 1,
+// flagship multi-place theme apps on Tier 2, Undo feedback, Wizard continuity, and R14 frame stability.
 import { expect, test } from 'playwright/test'
 
 test('action feedback supports Undo and an honest save retry', async ({ page }) => {
   await test.step('undo restores the completed task to the same list in Daodan Studio (Dreamdiver)', async () => {
-    await page.goto('/?view=direction-dreamdiver')
+    await page.goto('/?view=theme-dreamdiver')
     const app = page.getByRole('group', { name: 'Daodan Studio live preview' })
     const task = 'Send the kitchen measurements'
     const row = app.getByRole('list', { name: 'Other due tasks' }).getByRole('button', { name: new RegExp(task) })
@@ -30,7 +30,7 @@ test('action feedback supports Undo and an honest save retry', async ({ page }) 
   })
 
   await test.step('a notice in the Phazly phone preview stays inside the frame and supports Undo', async () => {
-    await page.goto('/?view=direction-kinetic')
+    await page.goto('/?view=theme-kinetic')
     const phazly = page.getByRole('group', { name: 'Phazly live preview' })
     await expect(phazly).toContainText('2 di 4 registrati')
     await phazly.getByRole('button', { name: 'Registra pasto' }).click()
@@ -38,7 +38,7 @@ test('action feedback supports Undo and an honest save retry', async ({ page }) 
     const notice = phazly.getByRole('status', { name: 'Notifiche' })
     const card = notice.locator('[data-part="root"]').first()
     await expect(card).toContainText('Registrato «Pranzo»')
-    const frame = (await phazly.locator('[data-sample="direction-stage"]').boundingBox())!
+    const frame = (await phazly.locator('[data-sample="theme-stage"]').boundingBox())!
     const toast = (await card.boundingBox())!
     expect(toast.x).toBeGreaterThanOrEqual(frame.x)
     expect(toast.x + toast.width).toBeLessThanOrEqual(frame.x + frame.width)
@@ -91,24 +91,24 @@ test('action feedback supports Undo and an honest save retry', async ({ page }) 
   })
 })
 
-test('persistent top direction picker dresses Tier 1 parts in place and Venti Wizard preserves answers on Back', async ({ page }) => {
+test('persistent top theme picker dresses Tier 1 parts in place and Venti Wizard preserves answers on Back', async ({ page }) => {
   await page.goto('/?view=primitives#button')
   await expect(page.getByRole('heading', { name: 'Button', level: 1 })).toBeVisible()
-  await expect(page.locator('html')).not.toHaveAttribute('data-archetype')
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'neotokyo')
 
-  const picker = page.getByRole('combobox', { name: 'Archetype' })
+  const picker = page.getByRole('combobox', { name: 'Theme' })
   await picker.click()
   await page.getByRole('option', { name: /^Neo-Tokyo/ }).click()
-  await expect(page.locator('html')).toHaveAttribute('data-archetype', 'neotokyo')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'neotokyo')
   await expect(page.getByRole('heading', { name: 'Button', level: 1 })).toBeVisible()
-  expect(page.url()).toContain('direction=neotokyo')
+  expect(page.url()).toContain('theme=neotokyo')
 
   await picker.click()
   await page.getByRole('option', { name: /^Base/ }).click()
-  await expect(page.locator('html')).not.toHaveAttribute('data-archetype')
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'neotokyo')
 
-  await page.goto('/?view=direction-clean&direction=neotokyo')
-  await expect(page.locator('html')).not.toHaveAttribute('data-archetype')
+  await page.goto('/?view=theme-ashfall&theme=neotokyo')
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'neotokyo')
   const app = page.getByRole('group', { name: 'Venti Workspace live preview' })
   await app.getByRole('button', { name: 'Impostazioni' }).click()
   const name = app.getByRole('textbox', { name: 'Nome reparto' })
@@ -124,15 +124,15 @@ test('persistent top direction picker dresses Tier 1 parts in place and Venti Wi
 test.describe('phone flagship & R14 stability', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
-  test('direction-lab redirect, narrow BottomTabs labels, PillBar, and R14 still-frame checks pass', async ({ page }) => {
+  test('theme-lab redirect, narrow BottomTabs labels, PillBar, and R14 still-frame checks pass', async ({ page }) => {
     test.setTimeout(90_000)
 
-    await page.goto('/direction-lab.html?mode=neotokyo')
-    await expect(page).toHaveURL(/view=direction-neotokyo/)
-    await expect(page.getByRole('heading', { name: /Neo-Tokyo · Relay HUD/, level: 1 })).toBeVisible()
+    await page.goto('/theme-lab.html?mode=neotokyo')
+    await expect(page).toHaveURL(/view=theme-neotokyo/)
+    await expect(page.getByRole('heading', { name: 'Neo-Tokyo', level: 1 })).toBeVisible()
 
-    // Daodan Studio phone frame uses ArchetypeShell's narrow layout: PageHead + BottomTabs with icons visible and labels untruncated.
-    await page.goto('/?view=direction-dreamdiver')
+    // Daodan Studio phone frame uses ThemeShell's narrow layout: PageHead + BottomTabs with icons visible and labels untruncated.
+    await page.goto('/?view=theme-dreamdiver')
     const phoneFrame = page.getByRole('group', { name: 'Dreamdiver phone frame preview' })
     await expect(phoneFrame.locator('[data-head="page"]')).toBeVisible()
     const bottomTabs = phoneFrame.locator('[data-slot="bottom-tabs"]')

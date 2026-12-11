@@ -1,23 +1,23 @@
-// An ambient-driven application shell: receives an app's brand, primary places, tools, status, inspector and content
-// once and lays them out according to a `FrameDef` — either looked up from a curated Sigrid `ambient` (with optional
-// partial overrides) or passed directly as `frame`. Every part is composed from Sigrid's existing layout components
-// (`AppShell`, `TitleBar`, `Toolbar`, `ToolbarBrand`, `ToolbarTabs`, `Sidebar`, `Rail`, `Drawer`, `DrawerButton`,
-// `BottomTabs`, `PageHead`): nothing is redrawn.
+// A theme-driven application shell: receives an app's brand, primary places, tools, status, inspector and content
+// once and lays them out according to a `FrameDef` — either looked up from a Sigrid `theme` preset (or custom
+// `ThemePreset`, with optional partial overrides) or passed directly as `frame`. Every part is composed from Sigrid's
+// existing layout components (`AppShell`, `TitleBar`, `Toolbar`, `ToolbarBrand`, `ToolbarTabs`, `Sidebar`, `Rail`,
+// `Drawer`, `DrawerButton`, `BottomTabs`, `PageHead`): nothing is redrawn.
 // - On wide frames (`useAppShell().sidebar !== 'drawer'`), `FrameDef` picks the `AppShell` form (`line` or `sheet`),
-//   top row (`bar` or `unified`), primary navigation (`sidebar`, `rail`, `tabs` in the bar, or `drawer` folded behind
-//   `DrawerButton`), whether the `status` strip renders in `AppShell`'s `status` region under the bar, the default
-//   `ground` (`paper` or `quiet`), and the default content `measure` (`full`, `page`, or `prose`, matching `Column`).
+//   top row (`bar`, `unified`, `none`, or `menu`), primary navigation (`sidebar`, `rail`, `tabs`, `drawer`, or `keys`),
+//   whether the `status` strip renders in `AppShell`'s `status` region under the bar, the default `ground` (`paper` or
+//   `quiet`), and the default content `measure` (`full`, `page`, or `prose`, matching `Column`).
 // - Individual places may override `measure` and `ground` (e.g. keeping a Kanban board or split pane at `full` width on
 //   `paper` while a card feed uses `quiet`, R4).
 // - When `nav` is `'tabs'` and there are more than five places, wide frames automatically fall back to `'sidebar'`.
 // - Optional `sidebarExtra` groups live inside `Sidebar` when docked and remain reachable via the same gesture
 //   (`DrawerButton` opening `Drawer`, without duplicating primary places) across `rail`, `tabs`, `drawer` and narrow frames.
-// - On narrow frames (`useAppShell().sidebar === 'drawer'`), all seven ambients converge to the same mobile layout
+// - On narrow frames (`useAppShell().sidebar === 'drawer'`), all themes converge to the same mobile layout
 //   (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` for up to five places, or `Drawer` for six
 //   or more, with `status` and `footer` strips omitted.
 import * as React from "react"
-import { ambientFrame, type AmbientId, type FrameDef, type FrameGround, type FrameMeasure, type FrameNav } from "../ambients"
-import { archetypeFrame, type ArchetypeId } from "../archetypes"
+import type { FrameDef, FrameGround, FrameMeasure, FrameNav } from "../frame"
+import { themeFrame, type ThemePreset, type ThemePresetId } from "../theme-presets"
 import { Icon, isIconName, type IconName } from "../icons"
 import { useSwipePages } from "../internal/swipe-pages"
 import { Button } from "../primitives/button"
@@ -36,8 +36,8 @@ import { Menubar, type MenubarMenu } from "./menubar"
 import { TitleBar, type TitleBarDragProps } from "./title-bar"
 import { Toolbar, ToolbarBrand, ToolbarButton, ToolbarSearch, ToolbarSeparator, ToolbarSpacer, ToolbarTab, ToolbarTabs } from "./toolbar"
 
-/** App identity passed to `AmbientShell`: a plain name or `{ name, mark, page }` for `ToolbarBrand`. */
-export type AmbientBrand =
+/** App identity passed to `ThemeShell`: a plain name or `{ name, mark, page }` for `ToolbarBrand`. */
+export type ThemeBrand =
   | string
   | {
       readonly name: string
@@ -46,7 +46,7 @@ export type AmbientBrand =
     }
 
 /** Search control placed in the shell's wide title bar: rendered as a centered expanding inset bar when `frame.searchBar === 'inset'`, or a compact toolbar button otherwise. */
-export type AmbientSearch = {
+export type ThemeSearch = {
   /** Accessible name of the search field or trigger («Search the workspace»). */
   readonly label: string
   /** Current search text. */
@@ -63,7 +63,7 @@ export type AmbientSearch = {
 }
 
 /** One primary destination of an app rendered across every frame form (R6: icon required; R5: actionable counts only). */
-export type AmbientPlace = {
+export type ThemePlace = {
   /** Stable identifier matched against `place` and passed to `onPlaceChange`. */
   readonly id: string
   /** Visible label of the destination. */
@@ -86,11 +86,11 @@ export type AmbientPlace = {
   readonly disabled?: boolean | undefined
 }
 
-type AmbientShellBaseProps = {
+type ThemeShellBaseProps = {
   /** App identity shown in `ToolbarBrand` (wide frames) and fallback `Drawer` header. */
-  brand: AmbientBrand
+  brand: ThemeBrand
   /** Ordered primary destinations rendered identically in every frame (R6, R14). */
-  places: readonly AmbientPlace[]
+  places: readonly ThemePlace[]
   /** Id of the current destination. */
   place: string
   /** Called when the user selects another destination. */
@@ -102,7 +102,7 @@ type AmbientShellBaseProps = {
   /** Toolbar actions placed at the end of the title bar (or `topActions` in `top="unified"`) on wide frames. */
   tools?: React.ReactNode | undefined
   /** Optional workspace search placed in wide title bars (centered inset well when `frame.searchBar === 'inset'`, or compact icon button otherwise). */
-  search?: AmbientSearch | undefined
+  search?: ThemeSearch | undefined
   /**
    * The app's menus (File, View, …), drawn flush in the title bar where the frame's `top` is `'menu'` (a classic desktop
    * program: F10 or Alt takes the focus to them). Another frame does not draw them: every entry is also a command.
@@ -176,48 +176,23 @@ type AmbientShellBaseProps = {
   children?: React.ReactNode | undefined
 }
 
-/** Either `archetype` (or its deprecated names `direction` and `ambient`, with optional partial `frame` overrides), or a complete `frame` is required: no hidden default. */
-export type AmbientShellProps = AmbientShellBaseProps &
+/** Either `theme` (a built-in `ThemePresetId` or custom `ThemePreset`, with optional partial `frame` overrides), or a complete `frame` is required: no hidden default. */
+export type ThemeShellProps = ThemeShellBaseProps &
   (
     | {
-        /** Archetype id whose `FrameDef` drives the shell. */
-        archetype: ArchetypeId
-        direction?: undefined
-        ambient?: undefined
-        /** Optional partial overrides applied on top of `archetypeFrame(archetype)`. */
+        /** Built-in theme id or custom `ThemePreset` whose preferred `frame` drives the shell. */
+        theme: ThemePresetId | ThemePreset
+        /** Optional partial overrides applied on top of `themeFrame(theme)`. */
         frame?: Partial<FrameDef> | undefined
       }
     | {
-        archetype?: undefined
-        /** @deprecated Use `archetype`. */
-        direction: ArchetypeId
-        ambient?: undefined
-        frame?: Partial<FrameDef> | undefined
-      }
-    | {
-        archetype?: undefined
-        direction?: undefined
-        /** @deprecated Use `archetype`. Curated ambient id whose recommended `FrameDef` drives the shell. */
-        ambient: AmbientId
-        /** Optional partial overrides applied on top of `ambientFrame(ambient)`. */
-        frame?: Partial<FrameDef> | undefined
-      }
-    | {
-        archetype?: undefined
-        direction?: undefined
-        ambient?: undefined
-        /** Direct `FrameDef` driving the shell when not bound to an archetype id. */
+        theme?: undefined
+        /** Direct `FrameDef` driving the shell when not bound to a theme preset. */
         frame: FrameDef
       }
   )
 
-/** Preferred archetype-first aliases for `AmbientShell` (D1). */
-export type ArchetypeBrand = AmbientBrand
-export type ArchetypePlace = AmbientPlace
-export type ArchetypeSearch = AmbientSearch
-export type ArchetypeShellProps = AmbientShellProps
-
-// Matches `Column`'s own widths (`src/primitives/layout.tsx`) so `AmbientShell` introduces no new widths.
+// Matches `Column`'s own widths (`src/primitives/layout.tsx`) so `ThemeShell` introduces no new widths.
 const MEASURE: Readonly<Record<Exclude<FrameMeasure, "full">, string>> = {
   page: "mx-auto h-full w-full max-w-3xl",
   prose: "mx-auto h-full w-full max-w-prose",
@@ -238,11 +213,9 @@ function ShellSidebarSync({ onChange }: { onChange: (mode: "full" | "rail" | "dr
   return null
 }
 
-/** Archetype-driven application shell composing `AppShell` and Sigrid's navigation parts from a `FrameDef`. */
-function ArchetypeShell({
-  archetype: archetypeProp,
-  direction,
-  ambient,
+/** Theme-driven application shell composing `AppShell` and Sigrid's navigation parts from a `FrameDef`. */
+function ThemeShell({
+  theme,
   frame,
   brand,
   places,
@@ -280,7 +253,7 @@ function ArchetypeShell({
   animated,
   className,
   children,
-}: AmbientShellProps) {
+}: ThemeShellProps) {
   const words = useWords()
   const [sidebarMode, setSidebarMode] = React.useState<"full" | "rail" | "drawer">("full")
   const [collapsed, setCollapsed] = React.useState(false)
@@ -297,13 +270,10 @@ function ArchetypeShell({
     [drawerOpenProp, onDrawerOpenChange],
   )
 
-  const archetype = archetypeProp ?? direction
   const resolved: FrameDef =
-    archetype !== undefined
-      ? { ...archetypeFrame(archetype), ...frame }
-      : ambient !== undefined
-        ? { ...ambientFrame(ambient), ...frame }
-        : (frame as FrameDef)
+    theme !== undefined
+      ? { ...themeFrame(theme), ...frame }
+      : (frame as FrameDef)
   // More than five places never fit as horizontal bar tabs: fall back to a full sidebar on wide frames too.
   const effectiveNav: FrameNav = resolved.nav === "tabs" && places.length > MAX_BAR_PLACES ? "sidebar" : resolved.nav
 
@@ -387,12 +357,12 @@ function ArchetypeShell({
     footStatus && footKeys ? (
       <>
         <div
-          data-slot="archetype-shell-foot-status"
+          data-slot="theme-shell-foot-status"
           className="flex min-w-0 shrink items-stretch self-stretch overflow-clip has-[>[data-slot=status-bar]]:-ms-4 [&>[data-slot=status-bar]]:mx-0 [&>[data-slot=status-bar]]:flex-initial"
         >
           {footStatus}
         </div>
-        <div data-slot="archetype-shell-foot-keys" className="ms-auto flex min-w-0 flex-1 items-center justify-end overflow-clip">
+        <div data-slot="theme-shell-foot-keys" className="ms-auto flex min-w-0 flex-1 items-center justify-end overflow-clip">
           {footKeys}
         </div>
       </>
@@ -441,6 +411,7 @@ function ArchetypeShell({
 
   const wideTitleStart = useMenuTop ? (
     <>
+      {wideDrawerTrigger}
       <ToolbarBrand name={brandName} mark={brandMark} page={menus?.length ? undefined : brandPage} />
       {menus?.length ? <Menubar aria-label={menusLabel ?? brandName} variant={bar === "low" ? "flush" : "buttons"} windowKeys menus={menus} /> : null}
       {effectiveNav === "tabs" ? (
@@ -536,7 +507,7 @@ function ArchetypeShell({
 
   const lineBorder = resolved.shell === "line" ? "border-e border-line" : undefined
   const framelessHeader = useFramelessTop ? (
-    <div data-slot="ambient-shell-frameless-head" className="flex min-w-0 items-center justify-between gap-1 px-1 py-1">
+    <div data-slot="theme-shell-frameless-head" className="flex min-w-0 items-center justify-between gap-1 px-1 py-1">
       <ToolbarBrand name={brandName} mark={brandMark} />
       {tools ? <div className="flex shrink-0 items-center gap-0.5">{tools}</div> : null}
     </div>
@@ -557,7 +528,7 @@ function ArchetypeShell({
             className={lineBorder}
           >
             {useUnifiedTop && hasHeader && !sidebarIsRail ? (
-              <div data-slot="ambient-shell-sidebar-header" className="shrink-0">
+              <div data-slot="theme-shell-sidebar-header" className="shrink-0">
                 {sidebarHeader}
               </div>
             ) : null}
@@ -621,12 +592,12 @@ function ArchetypeShell({
     effectiveMeasure === "full" ? (
       children
     ) : (
-      <div data-slot="ambient-shell-measure" data-measure={effectiveMeasure} className={MEASURE[effectiveMeasure]}>
+      <div data-slot="theme-shell-measure" data-measure={effectiveMeasure} className={MEASURE[effectiveMeasure]}>
         {children}
       </div>
     )
   const content = swipeActive ? (
-    <div ref={swipe.page} {...swipe.area} data-slot="archetype-shell-swipe" className="h-full min-h-0">
+    <div ref={swipe.page} {...swipe.area} data-slot="theme-shell-swipe" className="h-full min-h-0">
       {measuredContent}
     </div>
   ) : (
@@ -666,16 +637,4 @@ function ArchetypeShell({
   )
 }
 
-/** @deprecated Use `ArchetypeShell`. Kept as an alias while ambients consolidate into archetypes (D1). */
-const AmbientShell = ArchetypeShell
-
-/** @deprecated Use `ArchetypeShell`. */
-const DirectionShell = ArchetypeShell
-/** @deprecated Use `ArchetypePlace`. */
-export type DirectionPlace = ArchetypePlace
-/** @deprecated Use `ArchetypeBrand`. */
-export type DirectionBrand = ArchetypeBrand
-/** @deprecated Use `ArchetypeShellProps`. */
-export type DirectionShellProps = ArchetypeShellProps
-
-export { AmbientShell, ArchetypeShell, DirectionShell }
+export { ThemeShell }
