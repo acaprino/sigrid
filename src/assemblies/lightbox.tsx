@@ -6,6 +6,7 @@
 // A file with pages, zoom and «open the original» is an `AttachmentViewer`; this is for pictures that are just looked at.
 import * as React from 'react'
 import { cn } from '../lib/utils'
+import { FOCUS_TARGET } from '../internal/focus-target'
 import { Icon } from '../icons'
 import { useWords } from '../words'
 import { Button } from '../primitives/button'
@@ -82,7 +83,7 @@ function Lightbox({ open, onOpenChange, title, images, index, onIndexChange, ori
       >
         {/* The title takes the focus when the viewer opens, so the name is read first: a place to start, not a control,
             drawn without a ring (as the title of `NavPages`). */}
-        <DialogTitle ref={heading} tabIndex={-1} className="pe-8 outline-none">{title}</DialogTitle>
+        <DialogTitle ref={heading} tabIndex={-1} className={cn("pe-8", FOCUS_TARGET)}>{title}</DialogTitle>
         {media.image ? (
           <figure data-slot="lightbox-figure" className="flex min-h-0 flex-1 flex-col gap-2">
             {/* The picture whole, on the quiet ground of what is looked at (as the pages of a file). */}

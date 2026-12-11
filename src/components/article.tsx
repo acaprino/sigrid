@@ -19,6 +19,7 @@ import * as React from 'react'
 import { Icon } from '../icons'
 import { FOCUS_RING } from '../lib/focus'
 import { cn } from '../lib/utils'
+import { FOCUS_TARGET } from '../internal/focus-target'
 import { Card } from '../primitives/card'
 import { useWords } from '../words'
 import { DescriptionList, type DescriptionItem } from './description-list'
@@ -49,7 +50,7 @@ export function ArticleHeader({ kicker, title, lead, meta, titleId, titleRef }: 
         id={titleId}
         tabIndex={-1}
         data-slot="article-title"
-        className="font-heading text-3xl text-balance text-ink outline-hidden @lg:text-4xl"
+        className={cn("font-heading text-3xl text-balance text-ink @lg:text-4xl", FOCUS_TARGET)}
       >
         {title}
       </h1>

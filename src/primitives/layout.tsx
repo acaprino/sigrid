@@ -211,8 +211,10 @@ function Spacer() {
 
 const SELF = { stretch: "self-stretch", start: "self-start", center: "self-center", end: "self-end" } as const
 // It takes the room the others leave, along the row or down the pile, and gives way (a long word in it wraps, a list
-// in it scrolls) instead of pushing the others out.
-const GROW = "min-h-0 flex-1"
+// in it scrolls) instead of pushing the others out. In a row that wraps (a `Cluster`, a `Split`) it starts from its own
+// size, not from nothing: a part that no longer fits beside the others goes to the next line and fills it, instead of
+// being squeezed to nothing. Elsewhere (a row that does not wrap, a pile) it starts from nothing and gives way first.
+const GROW = "min-h-0 flex-1 [.flex-wrap>&]:basis-auto"
 
 export type CellProps = LayoutAttributes & {
   /**
@@ -223,7 +225,8 @@ export type CellProps = LayoutAttributes & {
   align?: keyof typeof SELF | undefined
   /**
    * It takes the room the other parts leave: the width in a `Cluster`, the height in a `Column fill`. `Spacer` leaves
-   * that room empty; this fills it with a part. With two in one row they share it evenly.
+   * that room empty; this fills it with a part. With two in one row they share what is left evenly; in a row that
+   * wraps, one that no longer fits beside the others goes to the next line and fills it.
    */
   grow?: boolean | undefined
   /**

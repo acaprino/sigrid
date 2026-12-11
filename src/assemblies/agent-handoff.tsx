@@ -20,6 +20,7 @@ import {
 import { useMotionAllowed } from '../internal/motion'
 import { FOCUS_RING } from '../lib/focus'
 import { cn } from '../lib/utils'
+import { FOCUS_TARGET } from '../internal/focus-target'
 import { Badge } from '../primitives/badge'
 import { Button } from '../primitives/button'
 import { Dot } from '../primitives/dot'
@@ -215,6 +216,7 @@ function AgentHandoff({
                   tabIndex={-1}
                   className={cn(
                     'flex min-w-0 flex-col gap-2.5 rounded-lg bg-raised p-3.5 shadow-xs transition-opacity',
+                    FOCUS_TARGET,
                     isDropEligible && 'ring-2 ring-ring',
                     isDragOver && 'bg-accent-soft/40',
                     isPassed && 'opacity-60',

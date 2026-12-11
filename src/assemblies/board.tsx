@@ -10,6 +10,7 @@
 import * as React from "react"
 
 import { cn } from "../lib/utils"
+import { FOCUS_TARGET } from "../internal/focus-target"
 import { FOCUS_RING } from "../lib/focus"
 import { GROUP_LABEL } from "../lib/rows"
 import { COARSE, NARROW, useMedia } from "../internal/media"
@@ -573,6 +574,7 @@ function BoardLane<T>({ col, narrow, mark, itemTarget, laneRef, onDragOver, onDr
       className={cn(
         // As tall as its cards, up to the board's height: the foot sits right under the last card.
         "flex max-h-full min-h-40 max-w-full shrink-0 snap-start flex-col rounded-lg bg-paper-2 p-2",
+        FOCUS_TARGET,
         narrow ? "w-11/12 max-w-96" : "w-75",
         "data-item-target:bg-selected",
         // Where a column dragged by its heading would land: a line on that side of this one.

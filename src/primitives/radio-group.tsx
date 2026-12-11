@@ -164,7 +164,7 @@ const ITEM_CLASSES = {
     "peer relative inline-flex size-4.5 shrink-0 items-center justify-center rounded-full border border-control-edge bg-raised after:absolute after:-inset-1 after:content-[''] pointer-coarse:after:-inset-3.5",
     "outline-hidden data-[focus-visible]:outline-solid data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-ring",
     // Under the pointer the ring sharpens cleanly, as a field's border and a checkbox do.
-    "not-data-disabled:data-[state=unchecked]:hover:border-ink-mute not-data-disabled:data-[state=unchecked]:active:border-ink not-data-disabled:data-[state=unchecked]:active:bg-ink/6 data-[invalid]:border-destructive data-[state=checked]:border-accent-mark not-data-disabled:data-[state=checked]:hover:border-accent-mark-hover not-data-disabled:data-[state=checked]:active:border-accent-mark-active"
+    "not-data-disabled:data-[state=unchecked]:hover:border-ink-mute not-data-disabled:data-[state=unchecked]:active:border-ink not-data-disabled:data-[state=unchecked]:active:bg-ink/6 data-[invalid]:border-destructive! data-[state=checked]:border-accent-mark not-data-disabled:data-[state=checked]:hover:border-accent-mark-hover not-data-disabled:data-[state=checked]:active:border-accent-mark-active"
   ),
   // 24 px, 44 with touch; `ink` selection ring on `paper` (2 px, detached by 2 px) and the focus ring (accent text, R8)
   // at 6 px: the 2px offset of R8 is taken by the selection ring, so focus sits outside it (approved exception).

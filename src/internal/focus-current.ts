@@ -3,8 +3,11 @@
 // its first field in error. An app never looks for these by their attributes; it calls one of these with the region it
 // means.
 
-/** What a list, a tree, a table or a grid of rows marks as the one row Tab reaches, or the chosen one. */
-const CURRENT = '[role="treeitem"][tabindex="0"], [role="treeitem"][aria-selected="true"], [data-slot="table-row"][tabindex="0"], [role="row"][tabindex="0"], [role="option"][tabindex="0"], [role="option"][aria-selected="true"], [aria-current="true"][tabindex], [data-slot="item-row"][tabindex="0"]'
+/**
+ * What a list, a tree, a table or a grid of rows marks as the one row Tab reaches, or the chosen one: an `ItemRow` that
+ * is a button or a link (or holds one) is reached by its own, as the chosen one (`aria-current`).
+ */
+const CURRENT = '[role="treeitem"][tabindex="0"], [role="treeitem"][aria-selected="true"], [data-slot="table-row"][tabindex="0"], [role="row"][tabindex="0"], [role="option"][tabindex="0"], [role="option"][aria-selected="true"], [aria-current="true"][tabindex], [data-slot="item-row"][tabindex="0"], [data-slot="item-row"][aria-current="true"]:is(a[href], button:not(:disabled)), [data-slot="item-row-button"][aria-current="true"]:is(a[href], button:not(:disabled))'
 
 /** The frame's content (`AppShell`'s main region), or null outside a frame. */
 const content = (): HTMLElement | null => (typeof document === 'undefined' ? null : document.querySelector<HTMLElement>('[data-slot="app-shell-content"]'))

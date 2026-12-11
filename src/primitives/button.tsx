@@ -658,11 +658,13 @@ function Button({
   }
 
   // With `asChild` the child takes classes, attributes and handlers (merged by Ark's factory, with the ref composed);
-  // without a child element nothing is rendered.
+  // without a child element nothing is rendered. Its words are put in one label as a button's own are.
   if (asChild) {
+    const child = React.isValidElement<{ children?: React.ReactNode }>(content) ? content : null
+    const label = child ? oneLabel(held) : held
     return (
       <ark.button asChild ref={ref} {...own} {...mergedProps} {...interactionProps}>
-        {content}
+        {child && label !== held ? React.cloneElement(child, undefined, label) : content}
       </ark.button>
     )
   }

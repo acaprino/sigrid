@@ -12,6 +12,7 @@ import { FOCUS_RING_INSET } from "../lib/focus"
 import { ShellContentRefContext, ShellScrollContext } from "../internal/frame"
 import { useMotionAllowed } from "../internal/motion"
 import { cn } from "../lib/utils"
+import { FOCUS_TARGET } from "../internal/focus-target"
 import { useWords } from "../words"
 
 /** Default scroll offset (px) at which `PageHead collapse` switches to its compact single-line bar. */
@@ -172,6 +173,7 @@ function PageHead({
             tabIndex={titleRef ? -1 : undefined}
             data-slot="page-head-title"
             className={cn(
+              titleRef && FOCUS_TARGET,
               "m-0 truncate font-heading [font-weight:max(var(--font-heading-weight,500),600)] tracking-tight text-ink",
               isCollapsed ? "text-base leading-6" : "text-2xl leading-8",
             )}

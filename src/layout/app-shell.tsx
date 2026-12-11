@@ -82,6 +82,7 @@ import { ResizeHandle, useResizableWidth } from "../internal/resize-handle"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { Icon } from "../icons"
 import { cn } from "../lib/utils"
+import { FOCUS_TARGET } from "../internal/focus-target"
 import { FOCUS_RING, FOCUS_RING_INSET } from "../lib/focus"
 import { useAppHeight, visibleHeight } from "../internal/app-height"
 import { BOTTOM_BAR_ROOM_VAR } from "../internal/overlay"
@@ -590,7 +591,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
           <div data-slot="app-shell-columns" className={cn("flex min-h-0 flex-1", inspectorFirst && "overflow-hidden")}>
             <InspectorAtContext.Provider value={inspectorFirst ? "sidebar" : "end"}>
               {inspectorFirst ? <React.Fragment key="inspector">{inspector}</React.Fragment> : null}
-              <main key="content" ref={content} id={id} tabIndex={-1} aria-label={contentLabel} data-slot="app-shell-content" data-ground={ground === "quiet" ? "quiet" : undefined} className={cn("relative min-w-0 flex-1 overflow-y-auto overscroll-contain scroll-py-1 outline-hidden", ground === "quiet" && "bg-paper-2")}>
+              <main key="content" ref={content} id={id} tabIndex={-1} aria-label={contentLabel} data-slot="app-shell-content" data-ground={ground === "quiet" ? "quiet" : undefined} className={cn("relative min-w-0 flex-1 overflow-y-auto overscroll-contain scroll-py-1", FOCUS_TARGET, ground === "quiet" && "bg-paper-2")}>
                 {children}
               </main>
               {inspectorFirst ? null : <React.Fragment key="inspector">{inspector}</React.Fragment>}
@@ -924,7 +925,7 @@ function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth =
           <Icon name="back" className="rtl:-scale-x-100" />
         </Button>
       ) : null}
-      <h2 ref={onOpenChange ? undefined : (entry as React.RefObject<HTMLHeadingElement | null>)} tabIndex={onOpenChange ? undefined : -1} className={cn("min-w-0 flex-1 truncate text-base font-heading text-ink outline-none", !onOpenChange && "ps-3")}>{title}</h2>
+      <h2 ref={onOpenChange ? undefined : (entry as React.RefObject<HTMLHeadingElement | null>)} tabIndex={onOpenChange ? undefined : -1} className={cn("min-w-0 flex-1 truncate text-base font-heading text-ink", FOCUS_TARGET, !onOpenChange && "ps-3")}>{title}</h2>
     </div>
   ) : (
     <div data-slot="inspector-header" className="flex min-h-(--row-height) shrink-0 items-center gap-2 border-b border-line ps-4 pe-2">
