@@ -1067,7 +1067,7 @@ export function Keys() {
             <Text variant="strong">Command palette</Text>
             <Shortcut keys={['Ctrl', 'K']} />
           </div>
-          {phone && <Text variant="caption">Keyboard hints are hidden on touch phones.</Text>}
+          {phone && <Text variant="caption">Keyboard hints are hidden on touch phones; a key named in a sentence stays.</Text>}
         </>
       }>
       {!phone && <>
@@ -1083,15 +1083,18 @@ export function Keys() {
             <Shortcut keys={['G', 'T']} separator="then" />
           </Cell>
         </Row>
-        <Row label="in a line">
-          <p className="text-sm text-ink-soft">
-            Press <Kbd inText>N</Kbd> to add an item, <Kbd inText>Z</Kbd> to undo.
-          </p>
-        </Row>
+      </>}
+      {/* `inText`: the key is a word of the sentence, so it stays on a phone too. */}
+      <Row label="in a line">
+        <p className="text-sm text-ink-soft">
+          Press <Kbd inText>N</Kbd> to add an item, <Kbd inText>Z</Kbd> to undo.
+        </p>
+      </Row>
+      {!phone && (
         <Row label="KeyHints (live footer shortcuts)">
           <KeyHintsSample />
         </Row>
-      </>}
+      )}
     </Section>
   )
 }
