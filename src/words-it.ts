@@ -1108,6 +1108,7 @@ export const ITALIAN_WORDS: Words = {
     label: 'Movimento',
     hint: "Come l'interfaccia risponde ai gesti e ai cambiamenti visibili. La preferenza di sistema per ridurre il movimento ha la precedenza.",
     enabled: { name: 'Animazioni', note: 'Mostra le transizioni quando agisci o quando cambiano i dati visibili.' },
+    reducedMotion: 'Il sistema chiede di ridurre il movimento, quindi le animazioni restano in pausa.',
     sharedLabel: 'Preset, curva e ritmo',
     presets: {
       premium: { name: 'Ricco', note: 'Transizioni complete fino a 340 ms, piccolo rimbalzo ed elenchi in sequenza' },

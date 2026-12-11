@@ -1331,6 +1331,8 @@ export interface Words {
     readonly sharedLabel?: string | undefined
     /** The switch that turns the interface's movement on and off: its name and what it does. */
     readonly enabled: ChoiceWords
+    /** Said under that switch while it is on and the system asks for reduced motion, which wins: nothing moves. */
+    readonly reducedMotion?: string | undefined
     /** Each preset's name and note. */
     readonly presets: Readonly<Record<MotionPresetName, ChoiceWords>>
     /** The behaviours a person switches over what the preset says: the name of the group, and each one's name and note. */
@@ -2372,6 +2374,7 @@ export const DEFAULT_WORDS: Words = {
     label: 'Motion',
     hint: 'How the interface responds to gestures and visible changes. Your system’s reduced-motion preference takes priority.',
     enabled: { name: 'Animations', note: 'Show transitions when you act or when visible data changes.' },
+    reducedMotion: 'Your system asks for reduced motion, so animations stay paused.',
     sharedLabel: 'Presets, easing and pace',
     presets: {
       premium: { name: 'Rich', note: 'Full transitions up to 340 ms, subtle bounce and staggered lists' },
