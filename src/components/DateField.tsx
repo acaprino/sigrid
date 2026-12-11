@@ -211,7 +211,9 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
         {required ? <span id={requirement} hidden>{toolkit.common.required ?? DEFAULT_WORDS.common.required}</span> : null}
       </DatePicker.Control>
       <PresentOverlayPortal>
-        <DatePicker.Positioner data-slot="date-field-positioner" className={PHONE_SHEET_POSITIONER}>
+        {/* On a phone the card is a sheet as wide as the screen: Zag's `min-width: max-content` on the positioner would
+            keep it as wide as a calendar of 44px days, wider than a phone of 320px; the calendar fits its width instead. */}
+        <DatePicker.Positioner data-slot="date-field-positioner" className={cn(PHONE_SHEET_POSITIONER, 'max-md:pointer-coarse:min-w-0!')}>
           <DatePicker.Content
             ref={entered}
             data-slot="date-field-content"
