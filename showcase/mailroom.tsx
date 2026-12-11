@@ -9,6 +9,7 @@ import { ChipsInput, Disclosure, Empty, FormField, ItemGroup, ItemList, ItemRow,
 import { AmbientShell, ContentSplit, NavItem, Panel, SidebarGroup, StatusBar, StatusCell, ToolbarButton, ToolbarSearch, WindowControls, type AmbientPlace } from '../src/layout'
 import { AttachmentMarks, CommandsProvider, KeyHints, UNDO_COMMAND, useCommand, useInteractionUndo } from '../src/assemblies'
 import { Host, appKeys, type AppProps } from './hosts'
+import { focusLost, focusRowAt } from './parts'
 
 const APP_SLUG = 'mailroom'
 const APP_NAME = 'Mailroom'
@@ -181,6 +182,9 @@ function MailroomApp({ device, host, animated, density, look }: AppProps) {
   const [attachmentOpen, setAttachmentOpen] = React.useState(false)
   const [notices, setNotices] = React.useState<ToastItem[]>([])
   const lastRow = React.useRef<HTMLElement | null>(null)
+  // The list's rows, and the place of a row that just left it: the focus goes to the row now there.
+  const listRef = React.useRef<HTMLDivElement>(null)
+  const leftAt = React.useRef<number | null>(null)
   const composeButton = React.useRef<HTMLButtonElement>(null)
   const readTitle = React.useRef<HTMLHeadingElement>(null)
   const id = React.useId()
@@ -205,6 +209,14 @@ function MailroomApp({ device, host, animated, density, look }: AppProps) {
   React.useEffect(() => {
     if (reading) readTitle.current?.focus({ preventScroll: true })
   }, [reading, openId])
+  // A message filed away took the focus with its row (or with the reader's Archive): it goes to the row now at its
+  // place, or to New message when the list is empty, so Z still undoes.
+  React.useEffect(() => {
+    const at = leftAt.current
+    if (at === null) return
+    leftAt.current = null
+    if (focusLost() && !focusRowAt(listRef.current, at)) composeButton.current?.focus({ preventScroll: true })
+  })
 
   const dismiss = React.useCallback((notice: string) => setNotices((list) => list.filter((item) => item.id !== notice)), [])
   const say = (text: string, actions?: ToastItem['actions']) => setNotices((list) => [...list, { id: crypto.randomUUID(), text, actions }])
@@ -236,18 +248,18 @@ function MailroomApp({ device, host, animated, density, look }: AppProps) {
     lastRow.current = null
   }
   const undoFiling = (message: Mail, destination: FilableFolder): InteractionUndo => ({
-    label: FILING[destination],
+    label: `${FILING[destination]}: ${message.subject}`,
     run: () => setMail((list) => list.map((item) => (
       item.id === message.id && item.folder === destination ? { ...item, folder: message.folder } : item
     ))),
   })
+  // The message leaves the list and the reader closes: the next one is not opened for the person, so nothing is marked
+  // read that they did not open. The focus goes to the row now at its place.
   const fileMessage = (message: Mail, destination: FilableFolder) => {
     setMail((list) => list.map((item) => (item.id === message.id ? { ...item, folder: destination } : item)))
-    if (message.id !== openId || (label && destination !== 'trash')) return
-    const position = shown.findIndex((item) => item.id === message.id)
-    const next = shown[position + 1] ?? shown[position - 1]
-    if (one || !next) goBack()
-    else read(next)
+    if (label && destination !== 'trash') return
+    leftAt.current = Math.max(shown.findIndex((item) => item.id === message.id), 0)
+    if (message.id === openId) setOpenId(null)
   }
   const fileFromControl = (message: Mail, destination: FilableFolder) => {
     fileMessage(message, destination)
@@ -418,7 +430,7 @@ function MailroomApp({ device, host, animated, density, look }: AppProps) {
     : isInbox && !word
       ? unread > 0 ? `${unread} unread` : `${shown.length} messages`
       : `${shown.length} messages`
-  const listBody = empty ? (
+  const listRows = empty ? (
     <Empty fill
       title={word ? 'No matching messages' : label ? `No messages labeled ${label}` : isInbox && filter === 'unread' ? 'No unread messages' : EMPTY_FOLDER[folder]}
       action={word ? <Button variant="outline" onClick={() => setText('')}>Clear search</Button> : undefined}
@@ -451,6 +463,8 @@ function MailroomApp({ device, host, animated, density, look }: AppProps) {
       <ItemList flush aria-label={folderLabel} animated={animated}>{shown.map(row)}</ItemList>
     </Column>
   )
+  // A box of no layout of its own around the rows, for the focus to find the row that takes a filed one's place.
+  const listBody = <div ref={listRef} className="contents">{listRows}</div>
   const filterToggle = isInbox && !word ? (
     <ToggleGroup
       aria-label="Show"

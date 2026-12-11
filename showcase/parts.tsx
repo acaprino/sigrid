@@ -16,6 +16,23 @@ export const Code = ({ children }: { children: React.ReactNode }) => (
   <code className="rounded-sm bg-paper-2 px-1 py-0.5 font-mono text-xs text-ink">{children}</code>
 )
 
+/**
+ * After a row has left a list and taken the focus with it, puts the focus on the row now at its place, or on the last
+ * row when it was the last, so the app's keys (Z, E) still reach it. Returns whether there was a row. `ItemRow` takes no
+ * ref and `focusCurrent` reaches only a row with a roving stop, so for the showcase's own prototypes the rows are the
+ * presses under `region`, in order; an app with a control in each row keeps a ref on it instead (Errands).
+ */
+export function focusRowAt(region: Element | null, index: number): boolean {
+  const rows = [...(region?.querySelectorAll<HTMLElement>('button[data-slot="item-row"], a[data-slot="item-row"], [data-slot="item-row-button"]') ?? [])]
+    .filter((row) => typeof row.checkVisibility !== 'function' || row.checkVisibility())
+  const row = rows[Math.min(Math.max(index, 0), rows.length - 1)]
+  row?.focus()
+  return Boolean(row)
+}
+
+/** Whether the focus was lost (it fell back to the page's body): only then does a list put it back on a row. */
+export const focusLost = () => !document.activeElement || document.activeElement === document.body
+
 /** Takes the page to a view, and optionally to one of its sections. The frame provides it. */
 export const Go = React.createContext<(view: ViewTarget, id?: string) => void>(() => {})
 

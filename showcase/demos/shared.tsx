@@ -174,8 +174,22 @@ export function SwipeRowsDemo({ animated }: { animated: boolean }) {
   type SampleRow = (typeof SWIPE_DEMO_ITEMS)[number]
   const [history, setHistory] = React.useState<{ rows: readonly SampleRow[]; removed: { item: SampleRow; index: number }[] }>({ rows: SWIPE_DEMO_ITEMS, removed: [] })
   const { rows, removed } = history
+  // Each row's Delete, and the row whose Delete takes the focus after the render: a row that leaves would take the
+  // focus with it, so it goes to the row now at its place (or Undo, with none left), and back to a row Undo restores.
+  const deletes = React.useRef(new Map<string, HTMLButtonElement>())
+  const undoButton = React.useRef<HTMLButtonElement>(null)
+  const focusNext = React.useRef<{ id: string | null; back: boolean } | null>(null)
+  React.useEffect(() => {
+    const next = focusNext.current
+    if (next === null) return
+    focusNext.current = null
+    if (!next.back && document.activeElement && document.activeElement !== document.body) return
+    ;(next.id ? deletes.current.get(next.id) : undoButton.current)?.focus()
+  })
 
   const removeRow = (id: string) => {
+    const at = rows.findIndex((row) => row.id === id)
+    focusNext.current = { id: (rows[at + 1] ?? rows[at - 1])?.id ?? null, back: false }
     setHistory((previous) => {
       const index = previous.rows.findIndex((row) => row.id === id)
       const item = previous.rows[index]
@@ -184,6 +198,7 @@ export function SwipeRowsDemo({ animated }: { animated: boolean }) {
     })
   }
   const undoRow = () => {
+    if (removed[0]) focusNext.current = { id: removed[0].item.id, back: true }
     setHistory((previous) => {
       const [last, ...rest] = previous.removed
       if (!last) return previous
@@ -203,7 +218,7 @@ export function SwipeRowsDemo({ animated }: { animated: boolean }) {
           <ToggleGroupItem value="500">500 ms</ToggleGroupItem>
         </ToggleGroup>
         <Cluster gap="xs">
-          <Button variant="outline" size="sm" disabled={removed.length === 0} animated={animated} onClick={undoRow}>
+          <Button ref={undoButton} variant="outline" size="sm" disabled={removed.length === 0} animated={animated} onClick={undoRow}>
             Undo
           </Button>
           <Button variant="ghost" size="sm" disabled={rows.length === SWIPE_DEMO_ITEMS.length} animated={animated} onClick={resetRows}>
@@ -224,7 +239,14 @@ export function SwipeRowsDemo({ animated }: { animated: boolean }) {
               }}
               controlSide="end"
               control={
-                <Button variant="ghost" size="icon-sm" aria-label={`Delete ${item.title}`} animated={animated} onClick={() => removeRow(item.id)}>
+                <Button
+                  ref={(button: HTMLButtonElement | null) => { if (button) deletes.current.set(item.id, button); else deletes.current.delete(item.id) }}
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={`Delete ${item.title}`}
+                  animated={animated}
+                  onClick={() => removeRow(item.id)}
+                >
                   <Icon name="delete" />
                 </Button>
               }
