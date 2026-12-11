@@ -358,20 +358,22 @@ function AshfallDemoInner({ scheme, onToggleScheme, themePreset = 'ashfall', use
   const unreadCount = messages.filter((m) => m.unread).length
   const openTaskCount = tasks.filter((t) => !t.done).length
 
+  // The names of the places are short enough for a tab of the bar at the foot of a phone (about 60px at 12px), so
+  // none is cut there; the same names hold on a computer.
   const places: readonly ThemePlace[] = [
-    { id: 'overview', label: 'Panoramica', icon: 'stats' },
+    { id: 'overview', label: 'Sintesi', icon: 'stats' },
     { id: 'records', label: 'Oggi', icon: 'check', count: openTaskCount, countLabel: openTaskCount === 1 ? 'aperta' : 'aperte' },
     { id: 'mail', label: 'Posta', icon: 'mail', count: unreadCount, countLabel: unreadCount === 1 ? 'non letto' : 'non letti' },
     { id: 'agenda', label: 'Agenda', icon: 'date' },
-    { id: 'settings', label: 'Impostazioni', icon: 'settings' },
+    { id: 'settings', label: 'Opzioni', icon: 'settings' },
   ]
 
   useCommand({ id: 'clean.search', label: 'Cerca nel workspace', group: 'Strumenti', keys: 'Ctrl+K', icon: <Icon name="search" />, run: () => setSearchOpen(true) })
-  useCommand({ id: 'clean.overview', label: 'Vai a Panoramica', group: 'Viste', icon: <Icon name="stats" />, run: () => setPlace('overview') })
+  useCommand({ id: 'clean.overview', label: 'Vai a Sintesi', group: 'Viste', icon: <Icon name="stats" />, run: () => setPlace('overview') })
   useCommand({ id: 'clean.mail', label: 'Vai a Posta', group: 'Viste', icon: <Icon name="mail" />, run: () => setPlace('mail') })
   useCommand({ id: 'clean.records', label: 'Vai a Oggi', group: 'Viste', icon: <Icon name="check" />, run: () => setPlace('records') })
   useCommand({ id: 'clean.agenda', label: 'Vai ad Agenda', group: 'Viste', icon: <Icon name="date" />, run: () => setPlace('agenda') })
-  useCommand({ id: 'clean.settings', label: 'Vai a Impostazioni', group: 'Viste', icon: <Icon name="settings" />, run: () => setPlace('settings') })
+  useCommand({ id: 'clean.settings', label: 'Vai a Opzioni', group: 'Viste', icon: <Icon name="settings" />, run: () => setPlace('settings') })
 
   const visibleMail = React.useMemo(() => {
     const q = mailQuery.trim().toLowerCase()
@@ -445,8 +447,8 @@ function AshfallDemoInner({ scheme, onToggleScheme, themePreset = 'ashfall', use
   })
   const menus: MenubarMenu[] = [
     menuOf('file', 'File', [['Nuova pratica', () => notify('Nuova pratica creata.')], ['Esporta…', () => notify('Esportazione avviata.')]]),
-    menuOf('view', 'Vista', [['Panoramica', () => setPlace('overview')], ['Posta', () => setPlace('mail')], [scheme === 'dark' ? 'Tema chiaro' : 'Tema scuro', onToggleScheme]]),
-    menuOf('tools', 'Strumenti', [['Comandi…', () => palette.setOpen(true)], ['Impostazioni', () => setPlace('settings')]]),
+    menuOf('view', 'Vista', [['Sintesi', () => setPlace('overview')], ['Posta', () => setPlace('mail')], [scheme === 'dark' ? 'Tema chiaro' : 'Tema scuro', onToggleScheme]]),
+    menuOf('tools', 'Strumenti', [['Comandi…', () => palette.setOpen(true)], ['Opzioni', () => setPlace('settings')]]),
     menuOf('help', 'Aiuto', [['Guida rapida', () => notify('Guida aperta.')]]),
   ]
 

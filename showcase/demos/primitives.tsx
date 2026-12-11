@@ -700,6 +700,8 @@ export function ColorPickers({ animated }: { animated: boolean }) {
             value={harmony}
             onValueChange={(v) => isColorHarmony(v) && setHarmony(v)}
             animated={animated}
+            // Four names with their dots are wider than a phone: the items wrap onto a second line of the track.
+            className="max-w-full flex-wrap"
           >
             {COLOR_HARMONIES.map((mode) => (
               <ToggleGroupItem key={mode} value={mode}>
@@ -1039,7 +1041,9 @@ function KeyHintsSample() {
       </Switch>
       <CommandsProvider palette={false} keysIn="[data-sample='key-hints']">
         <KeyHintsCommands canArchive={canArchive} />
-        <div data-sample="key-hints" className="overflow-hidden rounded-lg border border-line bg-paper">
+        {/* The bar lies in the foot of a window: the strip around it has the foot's own side room and type, which
+            `StatusBar` reaches out into (it is drawn edge to edge of the strip), so no cell is cut. */}
+        <div data-sample="key-hints" className="flex min-h-(--control-xs) overflow-hidden rounded-lg border border-line bg-paper px-4 text-2xs text-ink-mute">
           <StatusBar>
             <StatusCell>3 items</StatusCell>
             <StatusCell end>
@@ -1083,15 +1087,16 @@ export function Keys() {
             <Shortcut keys={['G', 'T']} separator="then" />
           </Cell>
         </Row>
-        <Row label="in a line">
-          <p className="text-sm text-ink-soft">
-            Press <Kbd inText>N</Kbd> to add an item, <Kbd inText>Z</Kbd> to undo.
-          </p>
-        </Row>
         <Row label="KeyHints (live footer shortcuts)">
           <KeyHintsSample />
         </Row>
       </>}
+      {/* A key named in a sentence is read on a phone too (a keyboard may be attached), so this row stays there. */}
+      <Row label="in a line">
+        <p className="text-sm text-ink-soft">
+          Press <Kbd inText>N</Kbd> to add an item, <Kbd inText>Z</Kbd> to undo.
+        </p>
+      </Row>
     </Section>
   )
 }

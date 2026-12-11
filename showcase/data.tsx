@@ -764,7 +764,6 @@ export function Graphs() {
             onSelect={setStep}
             onAction={(id) => setStates((now) => flowAction(id, now)?.next ?? now)}
             search
-            minFitZoom={0.5}
             className="h-80"
           />
           <div className="flex flex-wrap items-center gap-4">
@@ -786,7 +785,7 @@ export function Graphs() {
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
-          <GraphCanvas aria-label="Ways of a request" model="graph" nodes={way.nodes} edges={way.edges} minFitZoom={0.5} className="h-80" />
+          <GraphCanvas aria-label="Ways of a request" model="graph" nodes={way.nodes} edges={way.edges} className="h-80" />
           <p className="text-xs text-ink-mute">
             Choose a route to see its new edges light up in order. Change Graph navigation and paths in Motion settings to try the same action at a different speed or with the light switched off.
           </p>

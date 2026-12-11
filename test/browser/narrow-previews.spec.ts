@@ -1,4 +1,6 @@
 // Schedule controls, attachments, inline notices and chart details must fit their narrow previews.
+// The parts are drawn on the showcase's own neutral shell: a theme is chosen only by its chapter (`?view=theme-<id>`),
+// and the shell no longer reads `?theme=`.
 import { expect, test, type Locator } from 'playwright/test'
 
 test.use({ viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true })
@@ -16,7 +18,7 @@ function clippedButtons(container: Locator) {
 }
 
 test('all schedule views and the new event action are reachable on a narrow phone', async ({ page }) => {
-  await page.goto('/?theme=blue-clean&view=assemblies#schedule')
+  await page.goto('/?view=assemblies#schedule')
   const schedule = page.getByRole('region', { name: 'Team schedule' })
   const header = schedule.locator('[data-slot="schedule-header"]')
   await expect(header.getByRole('button', { name: 'New event' })).toBeVisible()
@@ -53,7 +55,7 @@ test('all schedule views and the new event action are reachable on a narrow phon
 })
 
 test('attachments, toast actions and chart details stay readable on a narrow phone', async ({ page }) => {
-  await page.goto('/?theme=blue-clean&view=assemblies#attachments')
+  await page.goto('/?view=assemblies#attachments')
   await page.getByRole('button', { name: 'Simulate upload error' }).tap()
   const attachments = page.getByRole('list', { name: 'Attachments', exact: true })
   const cover = attachments.getByRole('listitem').filter({ hasText: 'Cover photo.jpg' })
@@ -84,7 +86,7 @@ test('attachments, toast actions and chart details stay readable on a narrow pho
   await expect(cover).toHaveCount(0)
   await expect(attachments.getByRole('button', { name: 'Remove: Meeting notes.pdf' })).toBeFocused()
 
-  await page.goto('/?theme=blue-clean&view=components#toasts')
+  await page.goto('/?view=components#toasts')
   const preview = page.getByRole('region', { name: 'Live preview' })
   const undo = preview.getByRole('button', { name: 'Undo' }).first()
   await expect(undo).toBeVisible()
@@ -112,7 +114,7 @@ test('attachments, toast actions and chart details stay readable on a narrow pho
   await expect(liveNotice).toBeHidden()
 
   await page.setViewportSize({ width: 390, height: 900 })
-  await page.goto('/?view=assemblies&theme=blue-clean&scheme=light#statistical-charts')
+  await page.goto('/?view=assemblies&scheme=light#statistical-charts')
   const revenue = page.getByRole('figure', { name: 'Monthly revenue' })
   const chart = revenue.getByRole('application', { name: 'Monthly revenue' })
   const tick = chart.getByText(/^€16,000$/)
@@ -140,7 +142,7 @@ test('attachments, toast actions and chart details stay readable on a narrow pho
 })
 
 test('all layout pattern choices fit in the chapter on a narrow phone', async ({ page }) => {
-  await page.goto('/?theme=blue-clean&view=layouts')
+  await page.goto('/?view=layouts')
   await expect(page.getByRole('heading', { name: 'Layout patterns', exact: true })).toHaveCSS('text-wrap-style', 'balance')
   const pattern = page.locator('#patterns').getByRole('radiogroup', { name: 'Pattern', exact: true })
   const documents = pattern.getByRole('radio', { name: /^Documents/ })

@@ -109,12 +109,14 @@ export function App() {
     content = (
       <Column gap="lg" pad="xl" align="center">
         <Card pad="lg">
-          {/* A kicker over the form, not a heading: the form's own title is the screen's one h1. */}
-          <Text variant="kicker">{APP_NAME} demo</Text>
+          {/* The screen's one h1, and where the focus lands on the way back to the account: the form's own title
+              is a level under it. */}
+          <Heading ref={stepHeading} tabIndex={-1} size="label" level={1}>{APP_NAME} demo</Heading>
           {accountDeleted ? <Note tone="success" title="Demo workspace deleted" /> : null}
           <WordsProvider words={DEMO_WORDS}>
             <AuthForm
               mode={mode}
+              headingLevel={2}
               description={mode === 'link' ? `Use ${DEMO_EMAIL} to create a sample link here.` : `Use the demo account or enter ${DEMO_EMAIL} and ${DEMO_PASSWORD}.`}
               providers={mode === 'link' ? undefined : [{ id: 'demo', name: 'demo account', icon: 'account' }]}
               onProvider={() => enterAccount(mode)}

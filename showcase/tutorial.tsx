@@ -506,7 +506,7 @@ function SurfacesStep({
       <StepExtras
         code={code}
         codeTitle="View shape & density code"
-        takeaway={`Control height: ${densityDef.control.md}px on desktop, automatically floored at ${TOUCH_TARGET}px for touch pointers.`}
+        takeaway={`Control height: ${densityDef.control.md}px on desktop. With a finger, rows and fields are floored at ${TOUCH_TARGET}px; other controls are drawn at least 36px with a ${TOUCH_TARGET}px area to press around them.`}
         footerLink={<See view="primitives" id="composition">See Card &amp; surfaces</See>}
         animated={animated}
       />
@@ -1080,7 +1080,9 @@ function LayoutStep({ animated }: { animated: boolean }) {
 
   return (
     <Column gap="lg">
-      <Card pad="lg" gap="lg">
+      {/* The stage lies on the page, not in a card: the window drawn in it has the page's own surfaces (the sidebar's
+          ground, the sheet, the inspector), and a page inside a raised card would turn the ladder upside down (R4). */}
+      <Column gap="lg">
         <Cluster justify="between" gap="md" wrap>
           <Column gap="xs">
             <Text variant="note">Viewport size</Text>
@@ -1144,7 +1146,7 @@ function LayoutStep({ animated }: { animated: boolean }) {
             ) : null}
           </div>
         </div>
-      </Card>
+      </Column>
 
       <StepExtras
         code={code}

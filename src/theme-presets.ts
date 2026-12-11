@@ -268,7 +268,7 @@ export const MARGIN_THEME: ThemePreset = {
   iconPack: 'lucide',
   soundPack: 'mechanical',
   motion: { ease: 'ease-out', pace: 0.7 },
-  frame: { id: 'workstation', shell: 'sheet', top: 'menu', nav: 'tabs', statusBar: true, ground: 'paper', measure: 'full', bar: 'low', window: 'soft', foot: 'both' },
+  frame: { id: 'workstation', shell: 'sheet', top: 'menu', nav: 'tabs', statusBar: true, ground: 'paper', measure: 'full', bar: 'low', window: 'square', foot: 'both' },
   tints: {
     sidebar: 'classic',
     titleBar: { role: 'surface', shade: 'soft', grade: -6, saturation: 45 },

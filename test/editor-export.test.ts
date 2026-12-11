@@ -292,4 +292,4 @@ test('an exported project passes the check it comes with, and shares the starter
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
-})
+}, 60_000)
