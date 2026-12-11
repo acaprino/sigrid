@@ -567,6 +567,8 @@ export interface Words {
     readonly overview: string
     /** What screen readers hear of the strip's position: the first line in sight and how many there are («Line 40 of 900»). */
     readonly overviewAt: (line: number, total: number) => string
+    /** Said with the terminal (its description): Tab goes to the program, so how the keyboard leaves it. */
+    readonly leave: string
   }
   readonly code: {
     /** The name of the code view when the app gives none. */
@@ -1728,6 +1730,7 @@ export const DEFAULT_WORDS: Words = {
     label: 'Terminal',
     overview: 'Lines of the terminal',
     overviewAt: (line, total) => `Line ${line} of ${total}`,
+    leave: 'Tab goes to the program. To leave the terminal, press Escape then Tab, or Shift+Tab.',
   },
   code: {
     label: 'Code',

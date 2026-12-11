@@ -467,6 +467,7 @@ export const ITALIAN_WORDS: Words = {
     label: 'Terminale',
     overview: 'Righe del terminale',
     overviewAt: (line, total) => `Riga ${line} di ${total}`,
+    leave: 'Tab va al programma. Per uscire dal terminale premi Esc e poi Tab, oppure Maiusc+Tab.',
   },
   code: {
     label: 'Codice',
