@@ -55,7 +55,7 @@ export type InteractionSoundOptions = PlayInteractionSoundOptions & {
   kinds?: readonly InteractionKind[] | undefined
   /** Sounds to use in place of each event's default. A null value mutes that event. */
   sounds?: InteractionSoundMap | undefined
-  /** Ambient sound pack used for cues without an explicit override in `sounds`. Default `'corporate'`. */
+  /** Acoustic sound pack used for cues without an explicit override in `sounds`. Default `'precision'`. */
   pack?: InteractionSoundPackId | undefined
 }
 

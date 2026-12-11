@@ -62,8 +62,8 @@ import {
   type ScheduleSlot,
 } from '../src/assemblies'
 
-export type CleanPlaceId = 'overview' | 'records' | 'mail' | 'agenda' | 'settings'
-type PlaceId = CleanPlaceId
+export type AshfallPlaceId = 'overview' | 'records' | 'mail' | 'agenda' | 'settings'
+type PlaceId = AshfallPlaceId
 type MailFilter = 'all' | 'unread' | 'flagged'
 
 const REVENUE_SERIES = [42, 48, 45, 53, 58, 54, 62, 66, 63, 71, 74, 79]
@@ -299,7 +299,7 @@ const INITIAL_AGENDA: readonly ScheduleEvent[] = [
   { id: 'ev-4', title: 'Firma fornitura annuale', start: '2026-12-11', end: '2026-12-12', allDay: true, color: COLORS[4], row: 'contratti' },
 ]
 
-export type CleanDemoProps = {
+export type AshfallDemoProps = {
   scheme: ThemeScheme
   onToggleScheme: () => void
   themePreset?: ThemePresetId | null
@@ -312,7 +312,7 @@ export type CleanDemoProps = {
   keysIn?: string
 }
 
-function CleanDemoInner({ scheme, onToggleScheme, themePreset = 'ashfall', useThemeFrame = true, desktop = true, initialPlace = 'overview', place: controlledPlace, onPlaceChange, animated = true }: CleanDemoProps) {
+function AshfallDemoInner({ scheme, onToggleScheme, themePreset = 'ashfall', useThemeFrame = true, desktop = true, initialPlace = 'overview', place: controlledPlace, onPlaceChange, animated = true }: AshfallDemoProps) {
   const [internalPlace, setInternalPlace] = React.useState<PlaceId>(initialPlace)
   const place = controlledPlace ?? internalPlace
   const setPlace = React.useCallback((next: PlaceId) => {
@@ -1048,11 +1048,11 @@ function CleanDemoInner({ scheme, onToggleScheme, themePreset = 'ashfall', useTh
   )
 }
 
-export function CleanDemo(props: CleanDemoProps) {
+export function AshfallDemo(props: AshfallDemoProps) {
   return (
     <WordsProvider words={ITALIAN_WORDS} locale="it-IT">
       <CommandsProvider palette={false} keysIn={props.keysIn}>
-        <CleanDemoInner {...props} />
+        <AshfallDemoInner {...props} />
       </CommandsProvider>
     </WordsProvider>
   )

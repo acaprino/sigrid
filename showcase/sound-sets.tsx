@@ -11,29 +11,18 @@ import { SettingRow } from '../src/components'
 import { CommandsProvider, type KeptSound } from '../src/assemblies'
 import { Row, Section, See } from './parts'
 
-const PACK_LABELS: Readonly<Record<InteractionSoundPackId, string>> = {
-  corporate: 'Corporate (Dreamdiver)',
-  neotokyo: 'Neo-Tokyo',
-  desk: 'Desk (Margin)',
-  kinetic: 'Kinetic',
-  focus: 'Focus (Ashfall)',
-  warm: 'Warm',
-  editorial: 'Editorial',
-}
-
-const PACK_OPTIONS: readonly { value: InteractionSoundPackId; label: string }[] = INTERACTION_SOUND_PACK_IDS.map((id) => ({
-  value: id,
-  label: PACK_LABELS[id],
-}))
-
 /** Milliseconds between two cues of «Play all seven», long enough for each to end before the next. */
 const SEQUENCE_GAP_MS = 520
 
 export function SoundSetsSection({ sound, onSound, animated }: { sound: KeptSound; onSound: (next: Partial<KeptSound>) => void; animated: boolean }) {
   const words = useWords().soundSettings
+  const packOptions = React.useMemo(
+    () => INTERACTION_SOUND_PACK_IDS.map((id) => ({ value: id, label: words.packs[id] })),
+    [words.packs],
+  )
   const [pack, setPack] = React.useState<InteractionSoundPackId>(() => {
     const raw = new URLSearchParams(location.search).get('pack') ?? new URLSearchParams(location.search).get('ambient')
-    return isInteractionSoundPackId(raw) ? raw : 'corporate'
+    return isInteractionSoundPackId(raw) ? raw : 'precision'
   })
   const [unavailable, setUnavailable] = React.useState(false)
   const [playing, setPlaying] = React.useState<InteractionSoundCue | null>(null)
@@ -80,7 +69,7 @@ export function SoundSetsSection({ sound, onSound, animated }: { sound: KeptSoun
       id="sound-sets"
       title="Sound sets"
       unframed
-      note="Seven procedural Web Audio interaction sound packs covering Sigrid's five built-in themes plus extra moods, each with a synthesized cue for the seven events an app answers at zero audio bytes. Listen to each cue here, then hear the pack on real controls."
+      note="Seven procedural Web Audio interaction sound packs, each with a synthesized cue for the seven events an app answers at zero audio bytes. Acoustic packs are independent of themes and can be paired with any look. Listen to each cue here, then hear the pack on real controls."
     >
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <Card pad="lg" gap="md">
@@ -92,7 +81,7 @@ export function SoundSetsSection({ sound, onSound, animated }: { sound: KeptSoun
             <div className="w-52 max-w-full min-w-0">
               <Select
                 aria-label="Sound set"
-                options={PACK_OPTIONS}
+                options={packOptions}
                 value={pack}
                 animated={animated}
                 onValueChange={(value) => { if (isInteractionSoundPackId(value)) setPack(value) }}

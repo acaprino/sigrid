@@ -164,7 +164,7 @@ describe('playInteractionSound', () => {
     // Full Web Audio contexts sculpt tonal partials with biquad filters, cache masterFilter + noise buffer, and clamp samples/Nyquist.
     const full = new FullAudioContext()
     const fullFactory = () => full as unknown as AudioContext
-    expect(playInteractionSound('hud-lock', { createContext: fullFactory })).toBe(true)
+    expect(playInteractionSound('telemetry-lock', { createContext: fullFactory })).toBe(true)
     expect(full.oscillators).toBe(2)
     expect(full.filters).toBe(4) // 1 cached master + 2 tone + 1 noise
     expect(full.buffers).toBe(1)
@@ -178,7 +178,7 @@ describe('playInteractionSound', () => {
     // Low sample-rate devices (e.g. 8 kHz Bluetooth HFP) clamp filter frequencies below Nyquist.
     const narrow = new FullAudioContext()
     narrow.sampleRate = 8000
-    expect(playInteractionSound('hud-notch', { createContext: () => narrow as unknown as AudioContext })).toBe(true)
+    expect(playInteractionSound('telemetry-notch', { createContext: () => narrow as unknown as AudioContext })).toBe(true)
     expect(narrow.maxFilterHz).toBeLessThanOrEqual(8000 * 0.45)
 
     // Every built-in theme pairs with a valid 7-cue sound pack, and every built-in sound synthesizes safely below Nyquist.
@@ -219,9 +219,9 @@ describe('playInteractionSound', () => {
     let resumed!: () => void
     context.resume.mockImplementation(() => new Promise<void>((resolve) => { resumed = resolve }))
     const bridge = createInteractionBridge()
-    const view = render(<InteractionProvider bridge={bridge}><InteractionSound enabled pack="desk" createContext={factory} /></InteractionProvider>)
+    const view = render(<InteractionProvider bridge={bridge}><InteractionSound enabled pack="mechanical" createContext={factory} /></InteractionProvider>)
     bridge.emit({ kind: 'commit', source: 'pointer', tone: 'commit' })
-    view.rerender(<InteractionProvider bridge={bridge}><InteractionSound enabled={false} pack="desk" createContext={factory} /></InteractionProvider>)
+    view.rerender(<InteractionProvider bridge={bridge}><InteractionSound enabled={false} pack="mechanical" createContext={factory} /></InteractionProvider>)
     context.state = 'running'
     resumed()
     await settle()
@@ -231,7 +231,7 @@ describe('playInteractionSound', () => {
     switched.context.state = 'suspended'
     let resumedSwitched!: () => void
     switched.context.resume.mockImplementation(() => new Promise<void>((resolve) => { resumedSwitched = resolve }))
-    const switchView = render(<InteractionProvider bridge={bridge}><InteractionSound enabled pack="desk" createContext={switched.factory} /></InteractionProvider>)
+    const switchView = render(<InteractionProvider bridge={bridge}><InteractionSound enabled pack="mechanical" createContext={switched.factory} /></InteractionProvider>)
     bridge.emit({ kind: 'commit', source: 'pointer', tone: 'commit', ts: 5000 })
     switchView.rerender(<InteractionProvider bridge={bridge}><InteractionSound enabled pack="warm" createContext={switched.factory} /></InteractionProvider>)
     switched.context.state = 'running'
@@ -311,12 +311,15 @@ describe('SoundSettings', () => {
 
   test('keeps previews when the app plays sound under reduced motion', () => {
     reduceMotion()
-    const view = render(<SoundSettings value={value} onChange={() => {}} pack="desk" respectReducedMotion={false} />)
+    const view = render(<SoundSettings value={value} onChange={() => {}} pack="mechanical" respectReducedMotion={false} />)
     expect(listen().getAttribute('aria-disabled')).toBeNull()
-    expect(screen.getByText(DEFAULT_SOUND_SETTINGS_TEXT.defaultSound(DEFAULT_SOUND_SETTINGS_TEXT.sounds['desk-commit']))).toBeTruthy()
-    expect(screen.getByRole('combobox', { name: DEFAULT_SOUND_SETTINGS_TEXT.library }).textContent).toContain(DEFAULT_SOUND_SETTINGS_TEXT.sounds['desk-commit'])
+    expect(screen.getByText(DEFAULT_SOUND_SETTINGS_TEXT.defaultSound(DEFAULT_SOUND_SETTINGS_TEXT.sounds['mechanical-commit']))).toBeTruthy()
+    expect(screen.getByRole('combobox', { name: DEFAULT_SOUND_SETTINGS_TEXT.library }).textContent).toContain(DEFAULT_SOUND_SETTINGS_TEXT.sounds['mechanical-commit'])
     view.rerender(<SoundSettings value={value} onChange={() => {}} pack="warm" respectReducedMotion={false} />)
     expect(screen.getByRole('combobox', { name: DEFAULT_SOUND_SETTINGS_TEXT.library }).textContent).toContain(DEFAULT_SOUND_SETTINGS_TEXT.sounds['warm-commit'])
+    for (const packId of INTERACTION_SOUND_PACK_IDS) {
+      expect(DEFAULT_SOUND_SETTINGS_TEXT.packs[packId]).not.toMatch(/\(|\)/)
+    }
   })
 
   test('auditions procedural Web Audio directly when clicking Play in SoundSettings', () => {

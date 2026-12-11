@@ -1,6 +1,6 @@
 // The built-in Web Audio micro-acoustic bank: filtered tonal partials paired with short filtered impulse transients
-// across seven cohesive ambient banks (Corporate precision default, Focus studio felt, Neo-Tokyo HUD telemetry,
-// Desk mechanical console, Warm organic marimba/ceramic, Editorial archival paper, and Kinetic stopwatch snap).
+// across seven cohesive acoustic packs (Precision default, Felt studio damper, Telemetry optics, Mechanical keyswitch,
+// Warm organic marimba/ceramic, Editorial archival paper, and Chrono stopwatch snap).
 export type ToneFilter = {
   readonly type: BiquadFilterType
   readonly fromHz: number
@@ -37,7 +37,7 @@ export type SoundRecipe = {
 }
 
 export const SOUND_RECIPES = {
-  // Corporate / Precision (default): crisp studio glass-ceramic micro-pops with damped harmonic intervals.
+  // Precision (default): crisp studio glass-ceramic micro-pops with damped harmonic intervals.
   commit: {
     tones: [
       { type: 'sine', fromHz: 430, toHz: 587, delaySec: 0, durationSec: 0.042, pitchSec: 0.014, attackSec: 0.0012, gain: 0.56, filter: { type: 'lowpass', fromHz: 3200, toHz: 1500, q: 0.8 } },
@@ -150,8 +150,8 @@ export const SOUND_RECIPES = {
     ],
   },
 
-  // Neo-Tokyo / HUD: cyber-tactical optic chimes and precision relay ticks.
-  'hud-lock': {
+  // Telemetry: cyber-tactical optic chimes and precision relay ticks.
+  'telemetry-lock': {
     tones: [
       { type: 'sine', fromHz: 880, toHz: 904, delaySec: 0, durationSec: 0.028, pitchSec: 0.01, attackSec: 0.0008, gain: 0.46, filter: { type: 'bandpass', fromHz: 2200, toHz: 1600, q: 1.6 } },
       { type: 'sine', fromHz: 1318, toHz: 1326, delaySec: 0.022, durationSec: 0.058, pitchSec: 0.014, attackSec: 0.001, gain: 0.42, filter: { type: 'lowpass', fromHz: 3800, toHz: 1900, q: 1.2 } },
@@ -160,7 +160,7 @@ export const SOUND_RECIPES = {
       { delaySec: 0, durationSec: 0.004, filterHz: 4400, filterType: 'bandpass', q: 3.2, gain: 0.28 },
     ],
   },
-  'hud-switch': {
+  'telemetry-switch': {
     tones: [
       { type: 'triangle', fromHz: 980, toHz: 1480, delaySec: 0, durationSec: 0.02, pitchSec: 0.009, attackSec: 0.0007, gain: 0.44, filter: { type: 'bandpass', fromHz: 2400, toHz: 3200, q: 1.8 } },
     ],
@@ -168,7 +168,7 @@ export const SOUND_RECIPES = {
       { delaySec: 0, durationSec: 0.004, filterHz: 4200, filterType: 'highpass', q: 1.4, gain: 0.28 },
     ],
   },
-  'hud-purge': {
+  'telemetry-purge': {
     tones: [
       { type: 'sawtooth', fromHz: 320, toHz: 112, delaySec: 0, durationSec: 0.064, pitchSec: 0.038, attackSec: 0.001, gain: 0.42, filter: { type: 'lowpass', fromHz: 1200, toHz: 220, q: 2.0 } },
     ],
@@ -176,7 +176,7 @@ export const SOUND_RECIPES = {
       { delaySec: 0, durationSec: 0.014, filterHz: 1400, filterType: 'bandpass', q: 1.4, gain: 0.24 },
     ],
   },
-  'hud-deny': {
+  'telemetry-deny': {
     tones: [
       { type: 'sawtooth', fromHz: 220, toHz: 196, delaySec: 0, durationSec: 0.036, pitchSec: 0.018, attackSec: 0.001, gain: 0.4, filter: { type: 'bandpass', fromHz: 680, toHz: 420, q: 2.2 } },
       { type: 'sawtooth', fromHz: 165, toHz: 142, delaySec: 0.044, durationSec: 0.048, pitchSec: 0.022, attackSec: 0.001, gain: 0.42, filter: { type: 'bandpass', fromHz: 540, toHz: 320, q: 2.2 } },
@@ -185,7 +185,7 @@ export const SOUND_RECIPES = {
       { delaySec: 0, durationSec: 0.005, filterHz: 1600, filterType: 'bandpass', q: 2.5, gain: 0.2 },
     ],
   },
-  'hud-revert': {
+  'telemetry-revert': {
     tones: [
       { type: 'sine', fromHz: 1174, toHz: 1110, delaySec: 0, durationSec: 0.028, pitchSec: 0.012, attackSec: 0.001, gain: 0.42, filter: { type: 'lowpass', fromHz: 3200, toHz: 1700, q: 1.1 } },
       { type: 'sine', fromHz: 880, toHz: 830, delaySec: 0.024, durationSec: 0.052, pitchSec: 0.015, attackSec: 0.001, gain: 0.44, filter: { type: 'lowpass', fromHz: 2600, toHz: 1400, q: 1.0 } },
@@ -194,7 +194,7 @@ export const SOUND_RECIPES = {
       { delaySec: 0, durationSec: 0.004, filterHz: 3600, filterType: 'bandpass', q: 2.6, gain: 0.2 },
     ],
   },
-  'hud-notch': {
+  'telemetry-notch': {
     tones: [
       { type: 'sine', fromHz: 1760, toHz: 1040, delaySec: 0, durationSec: 0.01, pitchSec: 0.007, attackSec: 0.0006, gain: 0.28, filter: { type: 'bandpass', fromHz: 2800, toHz: 1800, q: 2.2 } },
     ],
@@ -202,15 +202,15 @@ export const SOUND_RECIPES = {
       { delaySec: 0, durationSec: 0.003, filterHz: 5200, filterType: 'bandpass', q: 3.6, gain: 0.28 },
     ],
   },
-  'hud-ping': {
+  'telemetry-ping': {
     tones: [
       { type: 'sine', fromHz: 1046, toHz: 1046, delaySec: 0, durationSec: 0.095, attackSec: 0.0015, gain: 0.36, filter: { type: 'bandpass', fromHz: 2200, toHz: 1400, q: 1.8 } },
       { type: 'sine', fromHz: 1568, toHz: 1564, delaySec: 0.008, durationSec: 0.062, attackSec: 0.0015, gain: 0.2, filter: { type: 'lowpass', fromHz: 3400, toHz: 1800, q: 1.0 } },
     ],
   },
 
-  // Desk: dry mechanical workstation keyswitch and damped brass relay character (tight 10-110 ms).
-  'desk-commit': {
+  // Mechanical: dry mechanical workstation keyswitch and damped brass relay character (tight 10-110 ms).
+  'mechanical-commit': {
     tones: [
       { type: 'triangle', fromHz: 360, toHz: 520, delaySec: 0, durationSec: 0.032, pitchSec: 0.009, attackSec: 0.0007, gain: 0.52, filter: { type: 'bandpass', fromHz: 1400, toHz: 920, q: 1.3 } },
       { type: 'sine', fromHz: 1560, toHz: 1520, delaySec: 0.016, durationSec: 0.038, pitchSec: 0.012, attackSec: 0.0008, gain: 0.24, filter: { type: 'lowpass', fromHz: 2800, toHz: 1400, q: 1.0 } },
@@ -220,7 +220,7 @@ export const SOUND_RECIPES = {
       { delaySec: 0.016, durationSec: 0.004, filterHz: 1900, filterType: 'bandpass', q: 2.2, gain: 0.22 },
     ],
   },
-  'desk-toggle': {
+  'mechanical-toggle': {
     tones: [
       { type: 'triangle', fromHz: 840, toHz: 1320, delaySec: 0, durationSec: 0.02, pitchSec: 0.008, attackSec: 0.0006, gain: 0.46, filter: { type: 'bandpass', fromHz: 2600, toHz: 1800, q: 1.8 } },
     ],
@@ -228,7 +228,7 @@ export const SOUND_RECIPES = {
       { delaySec: 0, durationSec: 0.005, filterHz: 3800, filterType: 'bandpass', q: 3.1, gain: 0.38 },
     ],
   },
-  'desk-delete': {
+  'mechanical-delete': {
     tones: [
       { type: 'triangle', fromHz: 290, toHz: 135, delaySec: 0, durationSec: 0.056, pitchSec: 0.032, attackSec: 0.0009, gain: 0.58, filter: { type: 'lowpass', fromHz: 940, toHz: 260, q: 1.1 } },
     ],
@@ -236,7 +236,7 @@ export const SOUND_RECIPES = {
       { delaySec: 0, durationSec: 0.008, filterHz: 1100, filterType: 'bandpass', q: 1.6, gain: 0.34 },
     ],
   },
-  'desk-reject': {
+  'mechanical-reject': {
     tones: [
       { type: 'triangle', fromHz: 260, toHz: 208, delaySec: 0, durationSec: 0.036, pitchSec: 0.014, attackSec: 0.0008, gain: 0.52, filter: { type: 'bandpass', fromHz: 780, toHz: 460, q: 1.6 } },
       { type: 'triangle', fromHz: 210, toHz: 168, delaySec: 0.048, durationSec: 0.044, pitchSec: 0.018, attackSec: 0.0008, gain: 0.52, filter: { type: 'bandpass', fromHz: 640, toHz: 380, q: 1.6 } },
@@ -246,7 +246,7 @@ export const SOUND_RECIPES = {
       { delaySec: 0.048, durationSec: 0.004, filterHz: 1400, filterType: 'bandpass', q: 2.4, gain: 0.24 },
     ],
   },
-  'desk-undo': {
+  'mechanical-undo': {
     tones: [
       { type: 'triangle', fromHz: 660, toHz: 440, delaySec: 0, durationSec: 0.034, pitchSec: 0.014, attackSec: 0.0008, gain: 0.46, filter: { type: 'lowpass', fromHz: 2100, toHz: 1000, q: 1.0 } },
       { type: 'sine', fromHz: 440, toHz: 392, delaySec: 0.024, durationSec: 0.042, pitchSec: 0.016, attackSec: 0.0008, gain: 0.44, filter: { type: 'lowpass', fromHz: 1600, toHz: 860, q: 0.9 } },
@@ -255,7 +255,7 @@ export const SOUND_RECIPES = {
       { delaySec: 0, durationSec: 0.004, filterHz: 2500, filterType: 'bandpass', q: 2.6, gain: 0.24 },
     ],
   },
-  'desk-detent': {
+  'mechanical-detent': {
     tones: [
       { type: 'sine', fromHz: 1480, toHz: 920, delaySec: 0, durationSec: 0.01, pitchSec: 0.006, attackSec: 0.0005, gain: 0.3, filter: { type: 'bandpass', fromHz: 2400, toHz: 1500, q: 2.0 } },
     ],
@@ -263,7 +263,7 @@ export const SOUND_RECIPES = {
       { delaySec: 0, durationSec: 0.003, filterHz: 4400, filterType: 'bandpass', q: 3.4, gain: 0.34 },
     ],
   },
-  'desk-cue': {
+  'mechanical-cue': {
     tones: [
       { type: 'sine', fromHz: 1046, toHz: 1046, delaySec: 0, durationSec: 0.088, attackSec: 0.001, gain: 0.4, filter: { type: 'lowpass', fromHz: 3000, toHz: 1500, q: 1.0 } },
       { type: 'sine', fromHz: 2093, toHz: 2088, delaySec: 0, durationSec: 0.032, attackSec: 0.0008, gain: 0.16, filter: { type: 'bandpass', fromHz: 2600, toHz: 1800, q: 1.5 } },
@@ -390,8 +390,8 @@ export const SOUND_RECIPES = {
     ],
   },
 
-  // Kinetic: taut stopwatch bezel clicks, carbon-fiber snaps, and crisp athletic split chimes.
-  'kinetic-commit': {
+  // Chrono: taut stopwatch bezel clicks, carbon-fiber snaps, and crisp athletic split chimes.
+  'chrono-commit': {
     tones: [
       { type: 'triangle', fromHz: 523, toHz: 659, delaySec: 0, durationSec: 0.036, pitchSec: 0.01, attackSec: 0.0007, gain: 0.54, filter: { type: 'lowpass', fromHz: 3400, toHz: 1700, q: 1.0 } },
       { type: 'sine', fromHz: 1046, toHz: 1054, delaySec: 0.02, durationSec: 0.06, pitchSec: 0.012, attackSec: 0.0008, gain: 0.46, filter: { type: 'lowpass', fromHz: 3800, toHz: 1900, q: 1.0 } },
@@ -400,7 +400,7 @@ export const SOUND_RECIPES = {
       { delaySec: 0, durationSec: 0.004, filterHz: 3800, filterType: 'bandpass', q: 2.8, gain: 0.32 },
     ],
   },
-  'kinetic-toggle': {
+  'chrono-toggle': {
     tones: [
       { type: 'triangle', fromHz: 920, toHz: 1460, delaySec: 0, durationSec: 0.022, pitchSec: 0.009, attackSec: 0.0006, gain: 0.48, filter: { type: 'bandpass', fromHz: 2800, toHz: 1900, q: 1.5 } },
     ],
@@ -408,7 +408,7 @@ export const SOUND_RECIPES = {
       { delaySec: 0, durationSec: 0.004, filterHz: 3900, filterType: 'bandpass', q: 2.9, gain: 0.34 },
     ],
   },
-  'kinetic-delete': {
+  'chrono-delete': {
     tones: [
       { type: 'triangle', fromHz: 340, toHz: 130, delaySec: 0, durationSec: 0.054, pitchSec: 0.034, attackSec: 0.0009, gain: 0.58, filter: { type: 'lowpass', fromHz: 1100, toHz: 280, q: 1.1 } },
     ],
@@ -416,7 +416,7 @@ export const SOUND_RECIPES = {
       { delaySec: 0, durationSec: 0.009, filterHz: 1250, filterType: 'bandpass', q: 1.5, gain: 0.3 },
     ],
   },
-  'kinetic-reject': {
+  'chrono-reject': {
     tones: [
       { type: 'triangle', fromHz: 280, toHz: 210, delaySec: 0, durationSec: 0.038, pitchSec: 0.016, attackSec: 0.0008, gain: 0.56, filter: { type: 'lowpass', fromHz: 980, toHz: 380, q: 1.3 } },
       { type: 'triangle', fromHz: 230, toHz: 165, delaySec: 0.046, durationSec: 0.046, pitchSec: 0.018, attackSec: 0.0008, gain: 0.56, filter: { type: 'lowpass', fromHz: 820, toHz: 320, q: 1.3 } },
@@ -426,7 +426,7 @@ export const SOUND_RECIPES = {
       { delaySec: 0.046, durationSec: 0.004, filterHz: 1300, filterType: 'bandpass', q: 2.2, gain: 0.24 },
     ],
   },
-  'kinetic-undo': {
+  'chrono-undo': {
     tones: [
       { type: 'sine', fromHz: 880, toHz: 660, delaySec: 0, durationSec: 0.03, pitchSec: 0.012, attackSec: 0.0008, gain: 0.46, filter: { type: 'lowpass', fromHz: 2800, toHz: 1400, q: 1.0 } },
       { type: 'sine', fromHz: 660, toHz: 523, delaySec: 0.024, durationSec: 0.048, pitchSec: 0.014, attackSec: 0.0008, gain: 0.48, filter: { type: 'lowpass', fromHz: 2400, toHz: 1200, q: 0.9 } },
@@ -435,7 +435,7 @@ export const SOUND_RECIPES = {
       { delaySec: 0, durationSec: 0.004, filterHz: 3000, filterType: 'bandpass', q: 2.4, gain: 0.22 },
     ],
   },
-  'kinetic-detent': {
+  'chrono-detent': {
     tones: [
       { type: 'sine', fromHz: 1620, toHz: 980, delaySec: 0, durationSec: 0.01, pitchSec: 0.006, attackSec: 0.0005, gain: 0.32, filter: { type: 'bandpass', fromHz: 2700, toHz: 1700, q: 1.9 } },
     ],
@@ -443,7 +443,7 @@ export const SOUND_RECIPES = {
       { delaySec: 0, durationSec: 0.003, filterHz: 4800, filterType: 'bandpass', q: 3.4, gain: 0.32 },
     ],
   },
-  'kinetic-cue': {
+  'chrono-cue': {
     tones: [
       { type: 'sine', fromHz: 880, toHz: 880, delaySec: 0, durationSec: 0.088, attackSec: 0.0012, gain: 0.44, filter: { type: 'lowpass', fromHz: 3000, toHz: 1600, q: 0.9 } },
       { type: 'sine', fromHz: 1318, toHz: 1318, delaySec: 0.038, durationSec: 0.115, attackSec: 0.0012, gain: 0.4, filter: { type: 'lowpass', fromHz: 3600, toHz: 1800, q: 0.9 } },
@@ -462,40 +462,22 @@ export function isInteractionSoundName(value: unknown): value is InteractionSoun
   return typeof value === 'string' && Object.prototype.hasOwnProperty.call(SOUND_RECIPES, value)
 }
 
-/** Curated sound-pack identifiers, one per Sigrid ambient direction. */
-export const INTERACTION_SOUND_PACK_IDS = ['neotokyo', 'desk', 'corporate', 'warm', 'focus', 'editorial', 'kinetic'] as const
+/** Curated acoustic sound-pack identifiers, orthogonal to themes. */
+export const INTERACTION_SOUND_PACK_IDS = ['precision', 'telemetry', 'mechanical', 'chrono', 'felt', 'warm', 'editorial'] as const
 
-/** Identifier of one of Sigrid's seven per-ambient procedural sound packs. */
+/** Identifier of one of Sigrid's seven procedural Web Audio sound packs. */
 export type InteractionSoundPackId = (typeof INTERACTION_SOUND_PACK_IDS)[number]
 
-/** True when `value` names one of Sigrid's built-in per-ambient sound packs. */
+/** True when `value` names one of Sigrid's built-in acoustic sound packs. */
 export function isInteractionSoundPackId(value: unknown): value is InteractionSoundPackId {
   return typeof value === 'string' && (INTERACTION_SOUND_PACK_IDS as readonly string[]).includes(value)
 }
 
 type SoundCueKey = 'commit' | 'toggle' | 'delete' | 'reject' | 'undo' | 'detent' | 'cue'
 
-/** Complete seven-cue sound mapping for every Sigrid ambient direction. */
+/** Complete seven-cue sound mapping for every Sigrid procedural sound pack. */
 export const INTERACTION_SOUND_PACKS: Readonly<Record<InteractionSoundPackId, Readonly<Record<SoundCueKey, InteractionSoundName>>>> = {
-  neotokyo: {
-    commit: 'hud-lock',
-    toggle: 'hud-switch',
-    delete: 'hud-purge',
-    reject: 'hud-deny',
-    undo: 'hud-revert',
-    detent: 'hud-notch',
-    cue: 'hud-ping',
-  },
-  desk: {
-    commit: 'desk-commit',
-    toggle: 'desk-toggle',
-    delete: 'desk-delete',
-    reject: 'desk-reject',
-    undo: 'desk-undo',
-    detent: 'desk-detent',
-    cue: 'desk-cue',
-  },
-  corporate: {
+  precision: {
     commit: 'commit',
     toggle: 'toggle',
     delete: 'delete',
@@ -503,6 +485,42 @@ export const INTERACTION_SOUND_PACKS: Readonly<Record<InteractionSoundPackId, Re
     undo: 'undo',
     detent: 'detent',
     cue: 'cue',
+  },
+  telemetry: {
+    commit: 'telemetry-lock',
+    toggle: 'telemetry-switch',
+    delete: 'telemetry-purge',
+    reject: 'telemetry-deny',
+    undo: 'telemetry-revert',
+    detent: 'telemetry-notch',
+    cue: 'telemetry-ping',
+  },
+  mechanical: {
+    commit: 'mechanical-commit',
+    toggle: 'mechanical-toggle',
+    delete: 'mechanical-delete',
+    reject: 'mechanical-reject',
+    undo: 'mechanical-undo',
+    detent: 'mechanical-detent',
+    cue: 'mechanical-cue',
+  },
+  chrono: {
+    commit: 'chrono-commit',
+    toggle: 'chrono-toggle',
+    delete: 'chrono-delete',
+    reject: 'chrono-reject',
+    undo: 'chrono-undo',
+    detent: 'chrono-detent',
+    cue: 'chrono-cue',
+  },
+  felt: {
+    commit: 'felt-rise',
+    toggle: 'felt-click',
+    delete: 'felt-drop',
+    reject: 'felt-thud',
+    undo: 'felt-return',
+    detent: 'felt-tick',
+    cue: 'felt-ping',
   },
   warm: {
     commit: 'warm-commit',
@@ -513,15 +531,6 @@ export const INTERACTION_SOUND_PACKS: Readonly<Record<InteractionSoundPackId, Re
     detent: 'warm-detent',
     cue: 'warm-cue',
   },
-  focus: {
-    commit: 'felt-rise',
-    toggle: 'felt-click',
-    delete: 'felt-drop',
-    reject: 'felt-thud',
-    undo: 'felt-return',
-    detent: 'felt-tick',
-    cue: 'felt-ping',
-  },
   editorial: {
     commit: 'editorial-commit',
     toggle: 'editorial-toggle',
@@ -531,18 +540,9 @@ export const INTERACTION_SOUND_PACKS: Readonly<Record<InteractionSoundPackId, Re
     detent: 'editorial-detent',
     cue: 'editorial-cue',
   },
-  kinetic: {
-    commit: 'kinetic-commit',
-    toggle: 'kinetic-toggle',
-    delete: 'kinetic-delete',
-    reject: 'kinetic-reject',
-    undo: 'kinetic-undo',
-    detent: 'kinetic-detent',
-    cue: 'kinetic-cue',
-  },
 }
 
-/** Returns the default built-in sound for one cue in a given sound pack (or `'corporate'` when omitted). */
+/** Returns the default built-in sound for one cue in a given sound pack (or `'precision'` when omitted). */
 export function interactionSoundFor(pack: InteractionSoundPackId | undefined, cue: SoundCueKey): InteractionSoundName {
-  return INTERACTION_SOUND_PACKS[pack ?? 'corporate'][cue]
+  return INTERACTION_SOUND_PACKS[pack ?? 'precision'][cue]
 }

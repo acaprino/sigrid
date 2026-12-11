@@ -46,6 +46,7 @@ import {
   themeTints,
   themeVariables,
   tonePresetOf,
+  useWords,
   type CanonicalTintShade,
   type ColorHarmony,
   type ComponentTint,
@@ -92,8 +93,8 @@ import {
   type FramePlace,
 } from '../src/layout'
 import { THEME_CHAPTERS } from './catalog'
-import { CleanDemo, type CleanPlaceId } from './clean-demo'
-import { DeskDemo, type DeskPlaceId } from './desk-demo'
+import { AshfallDemo, type AshfallPlaceId } from './ashfall-demo'
+import { MarginDemo, type MarginPlaceId } from './margin-demo'
 import { DreamdiverDemo, type DreamdiverPlaceId } from './dreamdiver-demo'
 import { THEME_ICON_PACKS } from './hosts'
 import { KineticDemo, type KineticPlaceId } from './kinetic-demo'
@@ -129,15 +130,15 @@ const HARMONY_DOT_COUNT: Readonly<Record<ColorHarmony, number>> = {
 
 const HARMONY_KEYS = ['--color-harmony-1', '--color-harmony-2', '--color-harmony-3', '--color-harmony-4'] as const
 
-const FRAME_LABELS: Readonly<Record<FrameId, string>> = {
-  workspace: 'Workspace (Sidebar + Search)',
-  suite: 'Suite Sheet (Top Tabs)',
-  workstation: 'Workstation (Menu + Tabs)',
-  hud: 'HUD (Icon Rail + Status)',
-  feed: 'Feed (Frameless Sidebar)',
-  focus: 'Focus (Centered Page)',
-  reading: 'Reading (Prose Measure)',
-  scoreboard: 'Scoreboard (Labelled Keys)',
+const FRAME_META: Readonly<Record<FrameId, { readonly label: string; readonly description: string }>> = {
+  workspace: { label: 'Workspace', description: 'Sidebar + search' },
+  suite: { label: 'Suite', description: 'Top tabs on sheet' },
+  workstation: { label: 'Workstation', description: 'Menu bar + tabs' },
+  hud: { label: 'HUD', description: 'Icon rail + status' },
+  feed: { label: 'Feed', description: 'Frameless sidebar' },
+  focus: { label: 'Focus', description: 'Centered page' },
+  reading: { label: 'Reading', description: 'Prose measure' },
+  scoreboard: { label: 'Scoreboard', description: 'Labelled keys' },
 }
 
 const STAGE_TINT_REGIONS = ['sidebar', 'menu', 'titleBar', 'statusBar', 'card'] as const satisfies readonly ThemeTintRegion[]
@@ -152,9 +153,9 @@ const STAGE_REGION_LABELS: Readonly<Record<StageTintRegion, string>> = {
 }
 
 const STAGE_ROLE_OPTIONS: readonly SelectOption[] = [
-  { value: 'surface', label: 'Surface (theme neutral)' },
-  { value: 'primary', label: 'Primary (brand seed)' },
-  { value: 'spot', label: 'Spot (attention hue)' },
+  { value: 'surface', label: 'Surface', description: 'Theme neutral' },
+  { value: 'primary', label: 'Primary', description: 'Brand seed' },
+  { value: 'spot', label: 'Spot', description: 'Attention hue' },
   { value: 'harmony-2', label: 'Harmony 2' },
   { value: 'harmony-3', label: 'Harmony 3' },
 ]
@@ -573,12 +574,12 @@ function ExampleAppRenderer({
       )
     case 'margin':
       return (
-        <DeskDemo
+        <MarginDemo
           scheme={scheme}
           onToggleScheme={onToggleScheme}
           themePreset={effectivePreset ?? null}
           phone={!desktop}
-          place={activePlace as DeskPlaceId}
+          place={activePlace as MarginPlaceId}
           onPlaceChange={onPlaceChange}
           keysIn={keysIn}
         />
@@ -598,13 +599,13 @@ function ExampleAppRenderer({
       )
     case 'ashfall':
       return (
-        <CleanDemo
+        <AshfallDemo
           scheme={scheme}
           onToggleScheme={onToggleScheme}
           themePreset={effectivePreset}
           useThemeFrame={choice !== 'base'}
           desktop={desktop}
-          place={activePlace as CleanPlaceId}
+          place={activePlace as AshfallPlaceId}
           onPlaceChange={onPlaceChange}
           animated={animated}
           keysIn={keysIn}
@@ -633,6 +634,7 @@ export default function ThemePage({
   stagedLook = null,
 }: ThemePageProps) {
   const def = themePresetById(themeId)
+  const soundPackLabels = useWords().soundSettings.packs
   const chapter = THEME_CHAPTERS.find((c) => c.theme === themeId)!
   const meta = THEME_META[themeId]
   const defaultTints = React.useMemo(() => themeTints(def), [def])
@@ -823,7 +825,7 @@ export default function ThemePage({
     () =>
       FRAME_PRESETS.map((f) => ({
         value: f.id,
-        label: FRAME_LABELS[f.id],
+        ...FRAME_META[f.id],
       })),
     [],
   )
@@ -832,15 +834,17 @@ export default function ThemePage({
     () =>
       INTERACTION_SOUND_PACK_IDS.map((sp) => ({
         value: sp,
-        label: sp === def.soundPack ? `${sp} (theme default)` : sp,
+        label: soundPackLabels[sp],
       })),
-    [def.soundPack],
+    [soundPackLabels],
   )
+  const activeSoundLabel = effectiveSoundPack ? soundPackLabels[effectiveSoundPack] : 'Base'
+  const defaultSoundLabel = def.soundPack ? soundPackLabels[def.soundPack] : 'Base'
 
   const compareOptions = React.useMemo<readonly SwatchSelectOption<ThemeChoice>[]>(() => {
     const baseOpt: SwatchSelectOption<ThemeChoice> = {
       value: 'base',
-      label: 'Base (neutral)',
+      label: 'Base',
       description: 'Sigrid invariant neutral baseline',
       // design-check-ignore-next-line color-value: neutral baseline swatch
       swatch: '#71717a',
@@ -962,13 +966,13 @@ export default function ThemePage({
 
             <Disclosure
               label="Harmony, regional tonalities & sound overrides"
-              summary={`${HARMONY_LABELS[effectiveHarmony]} · ${STAGE_TONE_LABELS[effectiveTonePreset]} · ${customizedRegionCount > 0 ? `${customizedRegionCount} region tint${customizedRegionCount > 1 ? 's' : ''}` : 'theme tints'} · ${effectiveSoundPack ?? 'base'}`}
+              summary={`${HARMONY_LABELS[effectiveHarmony]} · ${STAGE_TONE_LABELS[effectiveTonePreset]} · ${customizedRegionCount > 0 ? `${customizedRegionCount} region tint${customizedRegionCount > 1 ? 's' : ''}` : 'theme tints'} · ${activeSoundLabel}`}
               animated={animated}
             >
               <Column gap="md">
                 <div className="grid gap-4 @3xl/showcase:grid-cols-3">
                   <Column gap="xs">
-                    <Text variant="caption">{`Harmony (theme default: ${HARMONY_LABELS[def.look.harmony ?? DEFAULT_COLOR_HARMONY]})`}</Text>
+                    <Text variant="caption">{`Harmony · default: ${HARMONY_LABELS[def.look.harmony ?? DEFAULT_COLOR_HARMONY]}`}</Text>
                     <div role="radiogroup" aria-label="Theme harmony override" onKeyDown={radioArrows} className="grid grid-cols-2 gap-1.5">
                       {COLOR_HARMONIES.map((mode) => {
                         const selected = effectiveHarmony === mode
@@ -999,7 +1003,7 @@ export default function ThemePage({
                   </Column>
 
                   <Column gap="xs">
-                    <Text variant="caption">{`Palette vividness (theme default: ${STAGE_TONE_LABELS[defaultTonePreset]})`}</Text>
+                    <Text variant="caption">{`Palette vividness · default: ${STAGE_TONE_LABELS[defaultTonePreset]}`}</Text>
                     <ToggleGroup
                       aria-label="Theme palette vividness"
                       value={effectiveTonePreset}
@@ -1019,7 +1023,7 @@ export default function ThemePage({
                   </Column>
 
                   <Column gap="xs">
-                    <Text variant="caption">{`Sound schema (theme default: ${def.soundPack ?? 'base'})`}</Text>
+                    <Text variant="caption">{`Sound pack · default: ${defaultSoundLabel}`}</Text>
                     <Cluster gap="xs" align="center" wrap>
                       <Select
                         size="sm"
@@ -1240,14 +1244,13 @@ export default function ThemePage({
                     { name: 'Motion feel', value: `${def.motion.ease} · pace ${def.motion.pace}×` },
                     {
                       name: 'Active sound pack',
-                      value: `${effectiveSoundPack ?? 'base'}${soundOverride ? ` (overridden from ${def.soundPack})` : ''}`,
-                      code: true,
+                      value: soundOverride ? `${activeSoundLabel} · default: ${defaultSoundLabel}` : activeSoundLabel,
                     },
                   ]}
                 />
                 <Separator />
                 <Cluster justify="between" align="center" wrap>
-                  <Text variant="caption">{`Audition ${effectiveSoundPack ?? 'base'} cues:`}</Text>
+                  <Text variant="caption">{`Audition ${activeSoundLabel} cues:`}</Text>
                   <Cluster gap="xs" wrap>
                     {INTERACTION_SOUND_CUES.slice(0, 5).map((cue) => (
                       <Button
@@ -1495,7 +1498,7 @@ export default function ThemePage({
                 width={compareIsPhone ? 390 : undefined}
                 height={compareIsPhone ? 740 : 620}
                 label={`${exampleChapter.appName} in ${compareTarget === 'base' ? 'Base' : themePresetById(compareTarget).label}`}
-                caption={`${compareTarget === 'base' ? 'Base (neutral)' : themePresetById(compareTarget).label} · ${scheme === 'dark' ? 'Dark' : 'Light'}`}
+                caption={`${compareTarget === 'base' ? 'Base' : themePresetById(compareTarget).label} · ${scheme === 'dark' ? 'Dark' : 'Light'}`}
               >
                 <ExampleAppRenderer
                   exampleId={exampleApp}

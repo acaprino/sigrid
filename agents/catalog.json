@@ -1735,17 +1735,17 @@
     },
     {
      "file": "src/internal/interaction-sound-bank.ts",
-     "about": "The built-in Web Audio micro-acoustic bank: filtered tonal partials paired with short filtered impulse transients\nacross seven cohesive ambient banks (Corporate precision default, Focus studio felt, Neo-Tokyo HUD telemetry,\nDesk mechanical console, Warm organic marimba/ceramic, Editorial archival paper, and Kinetic stopwatch snap).",
+     "about": "The built-in Web Audio micro-acoustic bank: filtered tonal partials paired with short filtered impulse transients\nacross seven cohesive acoustic packs (Precision default, Felt studio damper, Telemetry optics, Mechanical keyswitch,\nWarm organic marimba/ceramic, Editorial archival paper, and Chrono stopwatch snap).",
      "functions": [
       {
        "name": "interactionSoundFor",
        "call": "(pack: InteractionSoundPackId | undefined, cue: SoundCueKey) => InteractionSoundName",
-       "doc": "Returns the default built-in sound for one cue in a given sound pack (or `'corporate'` when omitted)."
+       "doc": "Returns the default built-in sound for one cue in a given sound pack (or `'precision'` when omitted)."
       },
       {
        "name": "isInteractionSoundPackId",
        "call": "(value: unknown) => value is InteractionSoundPackId",
-       "doc": "True when `value` names one of Sigrid's built-in per-ambient sound packs."
+       "doc": "True when `value` names one of Sigrid's built-in acoustic sound packs."
       }
      ],
      "also": [
@@ -1801,8 +1801,8 @@
         },
         {
          "name": "pack",
-         "type": "\"focus\" | \"neotokyo\" | \"editorial\" | \"kinetic\" | \"desk\" | \"corporate\" | \"warm\"",
-         "doc": "Ambient sound pack used for cues without an explicit override in `sounds`. Default `'corporate'`."
+         "type": "\"editorial\" | \"telemetry\" | \"precision\" | \"mechanical\" | \"chrono\" | \"felt\" | \"warm\"",
+         "doc": "Acoustic sound pack used for cues without an explicit override in `sounds`. Default `'precision'`."
         }
        ]
       }
@@ -4275,7 +4275,7 @@
         },
         {
          "name": "soundPack",
-         "type": "\"focus\" | \"neotokyo\" | \"editorial\" | \"kinetic\" | \"desk\" | \"corporate\" | \"warm\" | null",
+         "type": "\"editorial\" | \"telemetry\" | \"precision\" | \"mechanical\" | \"chrono\" | \"felt\" | \"warm\" | null",
          "required": true,
          "doc": "The sound pack for `<InteractionSound pack={…}>` and `<SoundSettings pack={…}>`; `null`, the toolkit's own sounds."
         },
@@ -4381,7 +4381,7 @@
         },
         {
          "name": "soundPack",
-         "type": "\"focus\" | \"neotokyo\" | \"editorial\" | \"kinetic\" | \"desk\" | \"corporate\" | \"warm\" | null"
+         "type": "\"editorial\" | \"telemetry\" | \"precision\" | \"mechanical\" | \"chrono\" | \"felt\" | \"warm\" | null"
         },
         {
          "name": "motion",
@@ -20132,7 +20132,7 @@
         },
         {
          "name": "previewSound",
-         "type": "\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\" | \"felt-rise\" | \"felt-click\" | \"felt-drop\" | \"felt-thud\" | \"felt-return\" | \"felt-tick\" | \"felt-ping\" | \"hud-lock\" | \"hud-switch\" …",
+         "type": "\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\" | \"felt-rise\" | \"felt-click\" | \"felt-drop\" | \"felt-thud\" | \"felt-return\" | \"felt-tick\" | \"felt-ping\" | \"telemetry-lock\" | \"teleme…",
          "doc": "Sound to preview on enable. Defaults to `toggle`; null keeps the switch silent."
         },
         {
@@ -21941,8 +21941,8 @@
         },
         {
          "name": "pack",
-         "type": "\"focus\" | \"neotokyo\" | \"editorial\" | \"kinetic\" | \"desk\" | \"corporate\" | \"warm\"",
-         "doc": "Ambient sound pack used as the default for each cue, shared with the app's `InteractionSound`. Default `'corporate'`."
+         "type": "\"editorial\" | \"telemetry\" | \"precision\" | \"mechanical\" | \"chrono\" | \"felt\" | \"warm\"",
+         "doc": "Acoustic sound pack used as the default for each cue, shared with the app's `InteractionSound`. Default `'precision'`."
         },
         {
          "name": "respectReducedMotion",
@@ -22020,6 +22020,12 @@
          "doc": "The option that gives an event no sound."
         },
         {
+         "name": "packs",
+         "type": "Readonly<Record<\"editorial\" | \"telemetry\" | \"precision\" | \"mechanical\" | \"chrono\" | \"felt\" | \"warm\", string>>",
+         "required": true,
+         "doc": "The name of each acoustic sound pack (`INTERACTION_SOUND_PACK_IDS`)."
+        },
+        {
          "name": "events",
          "type": "Readonly<Record<\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\", string>>",
          "required": true,
@@ -22027,7 +22033,7 @@
         },
         {
          "name": "sounds",
-         "type": "Readonly<Record<\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\" | \"felt-rise\" | \"felt-click\" | \"felt-drop\" | \"felt-thud\" | \"felt-return\" | \"felt-tick\" | \"felt-ping\" | \"hud-lock\"…",
+         "type": "Readonly<Record<\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\" | \"felt-rise\" | \"felt-click\" | \"felt-drop\" | \"felt-thud\" | \"felt-return\" | \"felt-tick\" | \"felt-ping\" | \"telemetry…",
          "required": true,
          "doc": "The name of each sound of the built-in library."
         }

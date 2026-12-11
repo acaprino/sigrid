@@ -138,22 +138,22 @@ the time of the discussion were unrecorded.
 | **Web Audio API**, [`AudioContext`](https://developer.mozilla.org/en-US/docs/Web/API/AudioContext) · [`createOscillator()`](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/createOscillator) · [`createGain()`](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/createGain) | Browser API used to synthesize all interaction sounds at playback at the selected volume. | [`SOUND_RECIPES`](../src/internal/interaction-sound-bank.ts) · [`interaction-sound.ts`](../src/internal/interaction-sound.ts) |
 | **Web Audio API** [`AnalyserNode`](https://developer.mozilla.org/en-US/docs/Web/API/AnalyserNode) · [`decodeAudioData()`](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/decodeAudioData), **Media Capture** [`getUserMedia()`](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) and **Web Speech API** [`SpeechRecognition`](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition) | Browser APIs used to read the microphone's level, to work out the peaks of a recording and, where the browser has it, to turn speech into text. No package is added. | [`useDictation`](../src/assemblies/use-dictation.ts) · [`loadPeaks`](../src/internal/audio-peaks.ts) |
 
-The 49 procedural sounds are synthesized at playback across seven per-ambient packs (`INTERACTION_SOUND_PACKS`, one
-for each Sigrid ambient direction in [ambients.ts](../src/ambients.ts)). Sigrid's **Corporate** (Precision) recipes
+The 49 procedural sounds are synthesized at playback across seven acoustic packs (`INTERACTION_SOUND_PACKS`,
+independent of themes and paired as defaults in [theme-presets.ts](../src/theme-presets.ts)). Sigrid's **Precision** recipes
 carry forward the original profiles in [`interaction-sound.ts` at `1e9598e`](https://github.com/acaprino/sigrid/blob/1e9598e4580676e4c835cdaf5be0ca97d699747b/src/internal/interaction-sound.ts),
-paired with **Focus** (Felt), **Neo-Tokyo** (HUD), **Desk**, **Warm**, **Editorial** and **Kinetic** profiles in
+paired with **Felt**, **Telemetry**, **Mechanical**, **Warm**, **Editorial** and **Chrono** profiles in
 [Sigrid's sound bank](../src/internal/interaction-sound-bank.ts#L1).
 The toolkit ships zero imported packages, recordings, rendered audio assets or recipe code from the two projects.
 
-| Ambient pack | `commit` | `toggle` | `delete` | `reject` | `undo` | `detent` | `cue` |
+| Sound pack | `commit` | `toggle` | `delete` | `reject` | `undo` | `detent` | `cue` |
 |---|---|---|---|---|---|---|---|
-| `corporate` (Precision) | `commit` | `toggle` | `delete` | `reject` | `undo` | `detent` | `cue` |
-| `focus` (Felt) | `felt-rise` | `felt-click` | `felt-drop` | `felt-thud` | `felt-return` | `felt-tick` | `felt-ping` |
-| `neotokyo` (HUD) | `hud-lock` | `hud-switch` | `hud-purge` | `hud-deny` | `hud-revert` | `hud-notch` | `hud-ping` |
-| `desk` | `desk-commit` | `desk-toggle` | `desk-delete` | `desk-reject` | `desk-undo` | `desk-detent` | `desk-cue` |
+| `precision` | `commit` | `toggle` | `delete` | `reject` | `undo` | `detent` | `cue` |
+| `felt` | `felt-rise` | `felt-click` | `felt-drop` | `felt-thud` | `felt-return` | `felt-tick` | `felt-ping` |
+| `telemetry` | `telemetry-lock` | `telemetry-switch` | `telemetry-purge` | `telemetry-deny` | `telemetry-revert` | `telemetry-notch` | `telemetry-ping` |
+| `mechanical` | `mechanical-commit` | `mechanical-toggle` | `mechanical-delete` | `mechanical-reject` | `mechanical-undo` | `mechanical-detent` | `mechanical-cue` |
 | `warm` | `warm-commit` | `warm-toggle` | `warm-delete` | `warm-reject` | `warm-undo` | `warm-detent` | `warm-cue` |
 | `editorial` | `editorial-commit` | `editorial-toggle` | `editorial-delete` | `editorial-reject` | `editorial-undo` | `editorial-detent` | `editorial-cue` |
-| `kinetic` | `kinetic-commit` | `kinetic-toggle` | `kinetic-delete` | `kinetic-reject` | `kinetic-undo` | `kinetic-detent` | `kinetic-cue` |
+| `chrono` | `chrono-commit` | `chrono-toggle` | `chrono-delete` | `chrono-reject` | `chrono-undo` | `chrono-detent` | `chrono-cue` |
 
 With the procedural bank, passing `pack` on `InteractionSound` and `SoundSettings` selects the pack's seven defaults
 while still letting any event pick from all 49 synthesized sounds or mute with `null`. [`useKeptSound`](../src/assemblies/kept-sound.ts#L71) stores the opt-in state, volume and assignments.
@@ -283,6 +283,8 @@ The [icon notice](../THIRD_PARTY.md#icons) records [Lucide](https://github.com/l
 | **Motion Primitives**, [Transition Panel](https://motion-primitives.com/docs/transition-panel) | [Wizard](../src/assemblies/wizard.tsx) and [ContentSplit](../src/layout/content-split.tsx) | Visual reference for continuity while changing panels. Sigrid implements the step height and pane direction with its own registry and focus rules. |
 | **Motion Primitives**, [Animated Group](https://motion-primitives.com/docs/animated-group) | [AttachmentsSection](../src/assemblies/Attachments.tsx) | Visual reference for staged group arrivals. The component uses Sigrid's existing row timing and stagger. |
 | **Motion Primitives**, [Animated Number](https://motion-primitives.com/docs/animated-number) and [Scroll Progress](https://motion-primitives.com/docs/scroll-progress) | [Count](../src/primitives/count.tsx) and [OnThisPage](../src/components/on-this-page.tsx) | Visual references for showing numeric change and reading position. Sigrid's implementation uses its own count transition and actual pane scroll position. |
+| **`@shiv.remastered`**, 13 UI microinteractions reference (press rebound, tab indicator, numeric counter, expandable card, magnetic button, pointer light, menu-to-X icon morph, expanding button, directional step nav, animated table sort, drag reorder, interruptible menu, undo restore) | [Motion registry](../src/internal/motion-registry.ts) · [Button](../src/primitives/button.tsx) · [Card](../src/primitives/card.tsx) · [Count](../src/primitives/count.tsx) · [Metric](../src/components/metric.tsx) · [MorphIcon](../src/primitives/morph-icon.tsx) · [DropdownMenu](../src/primitives/dropdown-menu.tsx) · [Select](../src/primitives/select.tsx) · [DataTable](../src/assemblies/DataTable.tsx) | Design inspiration (owner's 2026-12-11 materiality & ADHD focus update) for tactile gesture feedback and continuity. Sigrid implements every pattern natively with its own tokens, motion registry, presets (`Rich`/`Calm`/`Minimal`), RTL and reduced-motion rules. |
+| **`@arshan.adili`**, 5 UI spacing rules reference (single scale, proximity, max 3 spacing sizes per screen, generous space around large text, 8-unit alignment) | [Design laws](design-laws.md) · [Layout primitives](../src/primitives/layout.tsx) | Design guidance for capping per-screen spacing rhythm to at most three steps from Sigrid's 4/8/12/16/24/32 scale and giving large titles extra breathing room. |
 
 For a future entry, record the upstream project, component or symbol, revision or release where available, a direct source link, the Sigrid path or symbol, and the part that was copied, translated or used as inspiration. Cite the decision or commit when the relationship is historical. Keep copyright and licence notices in [`THIRD_PARTY.md`](../THIRD_PARTY.md).
 

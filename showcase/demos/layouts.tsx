@@ -193,8 +193,8 @@ export function ThemeShellSample({ animated, scheme }: { animated: boolean; sche
 
   const themeOptions = React.useMemo<readonly SelectOption[]>(
     () => [
-      { value: 'base', label: 'Base (neutral gray / anthracite)' },
-      ...THEME_PRESETS.map((t) => ({ value: t.id, label: `Theme: ${t.label}` })),
+      { value: 'base', label: 'Base', description: 'Neutral gray / anthracite' },
+      ...THEME_PRESETS.map((t) => ({ value: t.id, label: t.label })),
     ],
     [],
   )

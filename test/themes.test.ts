@@ -284,7 +284,7 @@ test('global PALETTE_PRESETS satisfy light/dark contrast invariants and compose 
   expect(extendTheme('ashfall', { palette: 'redline' }).look.sidebar).toBe(themePresetById('ashfall').look.sidebar)
   expect(latteNeo.font).toBe('exo')
   expect(latteNeo.iconPack).toBe('neotokyo')
-  expect(latteNeo.soundPack).toBe('neotokyo')
+  expect(latteNeo.soundPack).toBe('telemetry')
   expect(latteNeo.look.elevation).toBe('anodized')
   expect(latteNeo.look.chrome).toBe('instrument')
   expect(latteNeo.look.radii?.md).toBe(2)

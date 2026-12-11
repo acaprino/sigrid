@@ -255,9 +255,9 @@ const PREVIEW_TARGET_LABELS: Readonly<Record<PreviewTintTarget, { readonly label
 }
 
 const TINT_ROLE_OPTIONS: readonly SelectOption[] = [
-  { value: 'surface', label: 'Surface (theme neutral)' },
-  { value: 'primary', label: 'Primary (brand seed)' },
-  { value: 'spot', label: 'Spot (attention hue)' },
+  { value: 'surface', label: 'Surface', description: 'Theme neutral' },
+  { value: 'primary', label: 'Primary', description: 'Brand seed' },
+  { value: 'spot', label: 'Spot', description: 'Attention hue' },
   { value: 'harmony-2', label: 'Harmony 2' },
   { value: 'harmony-3', label: 'Harmony 3' },
 ]

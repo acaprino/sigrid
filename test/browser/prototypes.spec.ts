@@ -106,7 +106,7 @@ test('outer showcase shell stays neutral while isolated stages switch palettes, 
   await page.getByRole('radio', { name: /HUD/ }).click()
   await expect(frameSample).toHaveAttribute('data-frame-preview', 'hud')
   await page.getByRole('combobox', { name: 'Preview stage theme' }).click()
-  await page.getByRole('option', { name: 'Theme: Neo-Tokyo' }).click()
+  await page.getByRole('option', { name: 'Neo-Tokyo', exact: true }).click()
   await expect(frameSample).toHaveAttribute('data-theme-preview', 'neotokyo')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'base')
 
@@ -290,10 +290,15 @@ test('sound sets page auditions procedural Web Audio packs with zero recorded WA
   await expect(page.getByRole('heading', { name: 'Sound sets' })).toBeVisible()
   await expect(page.getByText('Web Audio', { exact: true })).toBeVisible()
   await expect(page.getByRole('group', { name: 'Sound source' })).toHaveCount(0)
-  await expect(page.getByText(/Recorded|48 kHz WAV|Starter recordings/i)).toHaveCount(0)
+  await expect(page.getByText(/Recorded|48 kHz WAV|Starter recordings|\(Dreamdiver\)|\(Margin\)|\(Ashfall\)/i)).toHaveCount(0)
 
   await page.getByRole('combobox', { name: 'Sound set' }).click()
-  await page.getByRole('option', { name: 'Warm' }).click()
+  await expect(page.getByRole('option', { name: 'Precision', exact: true })).toBeVisible()
+  await expect(page.getByRole('option', { name: 'Telemetry', exact: true })).toBeVisible()
+  await expect(page.getByRole('option', { name: 'Mechanical', exact: true })).toBeVisible()
+  await expect(page.getByRole('option', { name: 'Chrono', exact: true })).toBeVisible()
+  await expect(page.getByRole('option', { name: 'Felt', exact: true })).toBeVisible()
+  await page.getByRole('option', { name: 'Warm', exact: true }).click()
   await page.locator('button[data-sound-cue="commit"]').click()
 
   expect(audioRequests).toEqual([])

@@ -484,8 +484,8 @@ coupling to notices or platform APIs:
   passes `useKeptSound(storageKey, { defaultEnabled: true })`, and a choice the person made is kept either way. The [settings example](../agents/examples/settings.tsx) runs at `/settings.html`
   when the showcase is running (`npm run showcase`). Each component demo in the catalog also has a **Sound settings**
   panel. The panel keeps settings for that demo and lets you audition each assignment or try it on the live controls.
-  Pass `pack={THEME.soundPack}` (or any `InteractionSoundPackId`: `'corporate'`, `'neotokyo'`, `'desk'`, `'kinetic'`,
-  `'focus'`, `'warm'`, `'editorial'`) to `InteractionSound` and `SoundSettings` to select one of Sigrid's seven
+  Pass `pack={THEME.soundPack}` (or any `InteractionSoundPackId`: `'precision'`, `'telemetry'`, `'mechanical'`, `'chrono'`,
+  `'felt'`, `'warm'`, `'editorial'`) to `InteractionSound` and `SoundSettings` to select one of Sigrid's seven
   procedural Web Audio packs — every interaction sound is synthesized at playback with zero bundled audio files.
   The [sound provenance](component-provenance.md#interaction-sounds) documents the synthesis bank.
 - **Typed command & cue registries (`SigridCommands`, `SigridCues`) and `command-with-onclick` lint**: optionally augment

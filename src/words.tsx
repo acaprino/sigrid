@@ -15,7 +15,7 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
 import { COLOR_NAMES } from './colors'
 import type { InteractionSoundCue } from './internal/interaction-sound'
-import type { InteractionSoundName } from './internal/interaction-sound-bank'
+import type { InteractionSoundName, InteractionSoundPackId } from './internal/interaction-sound-bank'
 import type { MotionEase } from './internal/motion'
 import { MOVEMENTS, MOVEMENT_NAMES, type MotionEffect, type MotionPresetName, type MovementGroup, type MovementName } from './internal/motion-registry'
 
@@ -1319,6 +1319,8 @@ export interface Words {
     readonly defaultSound: (name: string) => string
     /** The option that gives an event no sound. */
     readonly silent: string
+    /** The name of each acoustic sound pack (`INTERACTION_SOUND_PACK_IDS`). */
+    readonly packs: Readonly<Record<InteractionSoundPackId, string>>
     /** The name of each event that sounds. */
     readonly events: Readonly<Record<InteractionSoundCue, string>>
     /** The name of each sound of the built-in library. */
@@ -2307,6 +2309,15 @@ export const DEFAULT_WORDS: Words = {
     playEvent: (event) => `Listen to ${event.toLowerCase()}`,
     defaultSound: (name) => `Default · ${name}`,
     silent: 'Silent',
+    packs: {
+      precision: 'Precision',
+      telemetry: 'Telemetry',
+      mechanical: 'Mechanical',
+      chrono: 'Chrono',
+      felt: 'Felt',
+      warm: 'Warm',
+      editorial: 'Editorial',
+    },
     events: {
       commit: 'Action completed',
       toggle: 'Switch or checkbox changed',
@@ -2331,20 +2342,20 @@ export const DEFAULT_WORDS: Words = {
       'felt-return': 'Felt · Return',
       'felt-tick': 'Felt · Tick',
       'felt-ping': 'Felt · Ping',
-      'hud-lock': 'HUD · Lock',
-      'hud-switch': 'HUD · Relay',
-      'hud-purge': 'HUD · Purge',
-      'hud-deny': 'HUD · Deny',
-      'hud-revert': 'HUD · Revert',
-      'hud-notch': 'HUD · Notch',
-      'hud-ping': 'HUD · Telemetry',
-      'desk-commit': 'Desk · Actuate',
-      'desk-toggle': 'Desk · Microswitch',
-      'desk-delete': 'Desk · Release',
-      'desk-reject': 'Desk · Halt',
-      'desk-undo': 'Desk · Backstep',
-      'desk-detent': 'Desk · Encoder',
-      'desk-cue': 'Desk · Ticker',
+      'telemetry-lock': 'Telemetry · Lock',
+      'telemetry-switch': 'Telemetry · Relay',
+      'telemetry-purge': 'Telemetry · Purge',
+      'telemetry-deny': 'Telemetry · Deny',
+      'telemetry-revert': 'Telemetry · Revert',
+      'telemetry-notch': 'Telemetry · Notch',
+      'telemetry-ping': 'Telemetry · Ping',
+      'mechanical-commit': 'Mechanical · Actuate',
+      'mechanical-toggle': 'Mechanical · Microswitch',
+      'mechanical-delete': 'Mechanical · Release',
+      'mechanical-reject': 'Mechanical · Halt',
+      'mechanical-undo': 'Mechanical · Backstep',
+      'mechanical-detent': 'Mechanical · Encoder',
+      'mechanical-cue': 'Mechanical · Ticker',
       'warm-commit': 'Warm · Marimba pop',
       'warm-toggle': 'Warm · Pebble',
       'warm-delete': 'Warm · Hollow drop',
@@ -2359,13 +2370,13 @@ export const DEFAULT_WORDS: Words = {
       'editorial-undo': 'Editorial · Return',
       'editorial-detent': 'Editorial · Nib tick',
       'editorial-cue': 'Editorial · Bookmark',
-      'kinetic-commit': 'Kinetic · Split lock',
-      'kinetic-toggle': 'Kinetic · Bezel',
-      'kinetic-delete': 'Kinetic · Drop',
-      'kinetic-reject': 'Kinetic · Fault',
-      'kinetic-undo': 'Kinetic · Rewind',
-      'kinetic-detent': 'Kinetic · Ratchet',
-      'kinetic-cue': 'Kinetic · Split chime',
+      'chrono-commit': 'Chrono · Split lock',
+      'chrono-toggle': 'Chrono · Bezel',
+      'chrono-delete': 'Chrono · Drop',
+      'chrono-reject': 'Chrono · Fault',
+      'chrono-undo': 'Chrono · Rewind',
+      'chrono-detent': 'Chrono · Ratchet',
+      'chrono-cue': 'Chrono · Split chime',
     },
   },
   motionChoice: {

@@ -49,7 +49,7 @@ export type SoundSettingsProps = {
   onChange: (next: Partial<KeptSound>) => void
   /** The words of these settings, for this one place. Absent: the toolkit's words (`WordsProvider`, `soundSettings`). */
   text?: SoundSettingsText | undefined
-  /** Ambient sound pack used as the default for each cue, shared with the app's `InteractionSound`. Default `'corporate'`. */
+  /** Acoustic sound pack used as the default for each cue, shared with the app's `InteractionSound`. Default `'precision'`. */
   pack?: InteractionSoundPackId | undefined
   /** Pauses previews when the system asks for reduced motion. Default `true`. Pass the app's `InteractionSound` value. */
   respectReducedMotion?: boolean | undefined

@@ -527,7 +527,7 @@ const GROUPS = {
   ],
   sound: [
     { label: 'Sound engine', icon: 'volume', items: [
-      { id: 'sound-sets', title: 'Sound sets', description: 'Listen to all 7 procedural Web Audio interaction sound packs across Sigrid themes, cue by cue', importSnippet: "import { InteractionSound } from '@acaprino/sigrid'", keywords: 'sound sounds audio system packs sets theme neotokyo margin desk corporate warm focus editorial kinetic web audio procedural cue listen play volume InteractionSound SoundSettings useKeptSound suoni' },
+      { id: 'sound-sets', title: 'Sound sets', description: 'Listen to all 7 procedural Web Audio interaction sound packs, cue by cue', importSnippet: "import { InteractionSound } from '@acaprino/sigrid'", keywords: 'sound sounds audio system packs sets precision telemetry mechanical chrono felt warm editorial web audio procedural cue listen play volume InteractionSound SoundSettings useKeptSound suoni' },
     ] },
   ],
   typography: [

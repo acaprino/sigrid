@@ -145,7 +145,7 @@ export const DREAMDIVER_THEME: ThemePreset = {
   numeric: null,
   monoFont: null,
   iconPack: 'dreamdiver',
-  soundPack: 'corporate',
+  soundPack: 'precision',
   motion: { ease: 'fluent', pace: 0.9 },
   frame: {
     id: 'workspace',
@@ -213,7 +213,7 @@ export const NEOTOKYO_THEME: ThemePreset = {
   numeric: { font: 'mono' },
   monoFont: 'mono',
   iconPack: 'neotokyo',
-  soundPack: 'neotokyo',
+  soundPack: 'telemetry',
   motion: { ease: 'ease-out', pace: 0.75 },
   frame: { id: 'hud', shell: 'line', top: 'bar', nav: 'rail', statusBar: true, ground: 'paper', measure: 'full', bar: 'low', window: 'square', foot: 'both' },
   tints: {
@@ -252,8 +252,8 @@ export const MARGIN_THEME: ThemePreset = {
   palettes: [
     // design-check-ignore-next-line color-value: Margin terminal amber palette seed
     { id: 'amber', label: 'Terminal Amber', color: '#b86a00' },
-    // design-check-ignore-next-line color-value: Margin desk blue palette seed
-    { id: 'cobalt', label: 'Desk Blue', color: '#0b62c4' },
+    // design-check-ignore-next-line color-value: Margin cobalt palette seed
+    { id: 'cobalt', label: 'Cobalt', color: '#0b62c4' },
     // design-check-ignore-next-line color-value: Margin phosphor green palette seed
     { id: 'green', label: 'Phosphor Green', color: '#1f7a4d' },
     // design-check-ignore-next-line color-value: Margin violet palette seed
@@ -266,7 +266,7 @@ export const MARGIN_THEME: ThemePreset = {
   numeric: { font: 'mono' },
   monoFont: 'mono',
   iconPack: 'lucide',
-  soundPack: 'desk',
+  soundPack: 'mechanical',
   motion: { ease: 'ease-out', pace: 0.7 },
   frame: { id: 'workstation', shell: 'sheet', top: 'menu', nav: 'tabs', statusBar: true, ground: 'paper', measure: 'full', bar: 'low', window: 'soft', foot: 'both' },
   tints: {
@@ -328,7 +328,7 @@ export const KINETIC_THEME: ThemePreset = {
   numeric: null,
   monoFont: null,
   iconPack: 'phosphor',
-  soundPack: 'kinetic',
+  soundPack: 'chrono',
   motion: { ease: 'ease-out', pace: 1 },
   frame: { id: 'feed', shell: 'line', top: 'none', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full' },
   tints: {
@@ -385,7 +385,7 @@ export const ASHFALL_THEME: ThemePreset = {
   numeric: null,
   monoFont: null,
   iconPack: 'lucide',
-  soundPack: 'focus',
+  soundPack: 'felt',
   motion: { ease: 'ease-out', pace: 1.05 },
   frame: { id: 'workspace', shell: 'line', top: 'menu', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full', bar: 'regular', searchBar: 'inset' },
   tints: {
